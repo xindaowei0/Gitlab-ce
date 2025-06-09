@@ -15,11 +15,13 @@ module Types
         description: 'Architecture provided by the runner manager.',
         method: :architecture
       field :contacted_at, Types::TimeType, null: true,
-        description: 'Timestamp of last contact from the runner manager.'
+        description: 'Timestamp of last contact from the runner manager.',
+        method: :contacted_at
       field :created_at, Types::TimeType, null: true,
         description: 'Timestamp of creation of the runner manager.'
       field :executor_name, GraphQL::Types::String, null: true,
-        description: 'Executor last advertised by the runner.'
+        description: 'Executor last advertised by the runner.',
+        method: :executor_name
       field :id, ::Types::GlobalIDType[::Ci::RunnerManager], null: false,
         description: 'ID of the runner manager.'
       field :ip_address, GraphQL::Types::String, null: true,
@@ -27,7 +29,8 @@ module Types
       field :job_execution_status,
         Types::Ci::RunnerJobExecutionStatusEnum,
         null: true,
-        description: 'Job execution status of the runner manager.'
+        description: 'Job execution status of the runner manager.',
+        alpha: { milestone: '16.3' }
       field :platform_name, GraphQL::Types::String, null: true,
         description: 'Platform provided by the runner manager.',
         method: :platform

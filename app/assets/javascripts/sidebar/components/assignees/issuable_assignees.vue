@@ -41,10 +41,10 @@ export default {
 </script>
 
 <template>
-  <div class="issuable-assignees gl-flex gl-flex-col">
+  <div class="gl-display-flex gl-flex-direction-column issuable-assignees">
     <div
       v-if="emptyUsers"
-      class="hide-collapsed gl-flex gl-items-center gl-text-subtle"
+      class="gl-display-flex gl-align-items-center gl-text-gray-500 hide-collapsed"
       data-testid="none"
     >
       <span> {{ __('None') }}</span>
@@ -52,11 +52,12 @@ export default {
         <span class="gl-ml-2">-</span>
         <gl-button
           data-testid="assign-yourself"
-          class="gl-ml-2 !gl-text-inherit hover:!gl-text-link"
+          category="tertiary"
           variant="link"
+          class="gl-ml-2"
           @click="$emit('assign-self')"
         >
-          {{ __('assign yourself') }}
+          <span class="gl-text-gray-500 gl-hover-text-blue-800">{{ __('assign yourself') }}</span>
         </gl-button>
       </template>
     </div>
@@ -64,7 +65,7 @@ export default {
       v-else
       :users="users"
       :issuable-type="issuableType"
-      class="hide-collapsed gl-pt-2"
+      class="gl-text-gray-800 hide-collapsed gl-pt-2"
     />
   </div>
 </template>

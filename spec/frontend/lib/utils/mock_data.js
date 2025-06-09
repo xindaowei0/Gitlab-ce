@@ -38,8 +38,8 @@ const encodedJavaScriptUrls = [
   '\\u006A\\u0061\\u0076\\u0061\\u0073\\u0063\\u0072\\u0069\\u0070\\u0074\\u003A\\u0061\\u006C\\u0065\\u0072\\u0074\\u0028\\u0027\\u0058\\u0053\\u0053\\u0027\\u0029',
 ];
 
-export const validURLs = [...absoluteUrls, ...rootRelativeUrls];
-export const invalidURLs = [
+export const safeUrls = [...absoluteUrls, ...rootRelativeUrls];
+export const unsafeUrls = [
   ...relativeUrls,
   ...urlsWithoutHost,
   ...nonHttpUrls,
@@ -71,7 +71,7 @@ export const sensitiveMessages = [
   'CI_JOB_TOKEN=glcbt-FFFF_cgyKc1k_AsnEpmP-5fRL',
   'Use this secret job token: glcbt-1_cgyKc1k_AsnEpmP-5fRL',
   'token: glffct-cgyKc1k_AsnEpmP-5fRL',
-  'Here is the runner token for this job:glrt-t1_abc123_x-yzABCDEF01234',
+  'Here is the runner token for this job:glrt-abc123_x-yzABCDEF01234',
   'token: glimt-abde52f19d2e53e987d14c8ea',
   'token: glagent-3ed828e723deff468979daf3bf007f9f528c959911bdeea90f',
   'token: glptt-dfc184477c9d3987c7b837e541063577f2ad6426',
@@ -80,25 +80,19 @@ export const sensitiveMessages = [
 export const secretDetectionFindings = [
   {
     message: 'Hello world! glpat-mGYFaXBmNLvLmrEb7xdf',
-    type: 'GitLab personal access token',
-    secret: 'glpat-mGYFaXBmNLvLmrEb7xdf',
+    type: 'GitLab Personal Access Token',
+    redactedString: 'glpat*****************7xdf',
   },
 
   {
     message: 'Second token: gldt-cgyKc1k_AsnEpmP-5fRL',
     type: 'GitLab Deploy Token',
-    secret: 'gldt-cgyKc1k_AsnEpmP-5fRL',
+    redactedString: 'gldt-****************5fRL',
   },
 
   {
-    message: 'Third token: feed_token=ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+    message: 'third token: feed_token=ABCDEFGHIJKLMNOPQRSTUVWXYZ',
     type: 'Feed Token',
-    secret: 'feed_token=ABCDEFGHIJKLMNOPQRST',
-  },
-
-  {
-    message: 'Repeated token: glpat-mGYFaXBmNLvLmrEb7xdf glpat-mGYFaXBmNLvLmrEb7xdf',
-    type: 'GitLab personal access token',
-    secret: 'glpat-mGYFaXBmNLvLmrEb7xdf',
+    redactedString: 'feed_**********************QRST',
   },
 ];

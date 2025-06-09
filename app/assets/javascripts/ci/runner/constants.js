@@ -7,7 +7,7 @@ export const RUNNER_PAGE_SIZE = 20;
 export const RUNNER_JOB_COUNT_LIMIT = 1000;
 
 export const RUNNER_DETAILS_PROJECTS_PAGE_SIZE = 5;
-export const RUNNER_DETAILS_JOBS_PAGE_SIZE = 20;
+export const RUNNER_DETAILS_JOBS_PAGE_SIZE = 30;
 
 export const I18N_FETCH_ERROR = s__('Runners|Something went wrong while fetching runner data.');
 export const I18N_CREATE_ERROR = s__(
@@ -15,7 +15,7 @@ export const I18N_CREATE_ERROR = s__(
 );
 
 export const FILTER_CSS_CLASSES =
-  'gl-bg-subtle gl-p-5 gl-border-solid gl-border-default gl-border-0 gl-border-t-1';
+  'gl-bg-gray-10 gl-p-5 gl-border-solid gl-border-gray-100 gl-border-0 gl-border-t-1';
 
 // Type
 
@@ -70,6 +70,7 @@ export const I18N_PAUSED_DESCRIPTION = s__('Runners|Not accepting jobs');
 export const I18N_RESUME = __('Resume');
 export const I18N_RESUME_TOOLTIP = s__('Runners|Resume accepting jobs');
 
+export const I18N_DELETE = s__('Runners|Delete');
 export const I18N_DELETE_RUNNER = s__('Runners|Delete runner');
 export const I18N_DELETED_TOAST = s__('Runners|Runner %{name} was deleted');
 
@@ -101,6 +102,10 @@ export const I18N_STILL_USING_REGISTRATION_TOKENS = s__('Runners|Still using reg
 export const I18N_CONTACT_ADMIN_TO_REGISTER = s__(
   'Runners|To register new runners, contact your administrator.',
 );
+
+// No runners found
+export const I18N_NO_RESULTS = s__('Runners|No results found');
+export const I18N_EDIT_YOUR_SEARCH = s__('Runners|Edit your search and try again');
 
 // Runner details
 
@@ -149,11 +154,6 @@ export const GROUP_TYPE = 'GROUP_TYPE';
 export const PROJECT_TYPE = 'PROJECT_TYPE';
 export const RUNNER_TYPES = [INSTANCE_TYPE, GROUP_TYPE, PROJECT_TYPE];
 
-// CiRunnerCreationState
-
-export const CREATION_STATE_STARTED = 'STARTED';
-export const CREATION_STATE_FINISHED = 'FINISHED';
-
 // CiRunnerStatus
 
 export const STATUS_ONLINE = 'ONLINE';
@@ -200,7 +200,6 @@ export const LINUX_PLATFORM = 'linux';
 export const MACOS_PLATFORM = 'osx';
 export const WINDOWS_PLATFORM = 'windows';
 export const GOOGLE_CLOUD_PLATFORM = 'google_cloud';
-export const GOOGLE_KUBERNETES_ENGINE = 'gke';
 
 // Stages for the google cloud setup
 export const GOOGLE_CLOUD_SETUP_START = 'google_cloud_setup_start';
@@ -220,4 +219,3 @@ export const CHANGELOG_URL = `https://gitlab.com/gitlab-org/gitlab-runner/blob/m
 export const DOCKER_HELP_URL = `${DOCS_URL}/runner/install/docker.html`;
 export const KUBERNETES_HELP_URL = `${DOCS_URL}/runner/install/kubernetes.html`;
 export const RUNNER_MANAGERS_HELP_URL = `${DOCS_URL}/runner/fleet_scaling/#workers-executors-and-autoscaling-capabilities`;
-export const SINGLE_RUNNER_ENTRY_HELP_URL = `${DOCS_URL}/runner/configuration/advanced-configuration#the-runners-section`;

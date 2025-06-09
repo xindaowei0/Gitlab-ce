@@ -8,8 +8,18 @@ class CommitStatus < Ci::ApplicationRecord
   include Presentable
   include BulkInsertableAssociations
   include TaggableQueries
+  include IgnorableColumns
 
-  ignore_column :trigger_request_id, remove_with: '18.2', remove_after: '2025-06-14'
+  ignore_columns %i[
+    auto_canceled_by_id_convert_to_bigint
+    commit_id_convert_to_bigint
+    erased_by_id_convert_to_bigint
+    project_id_convert_to_bigint
+    runner_id_convert_to_bigint
+    trigger_request_id_convert_to_bigint
+    upstream_pipeline_id_convert_to_bigint
+    user_id_convert_to_bigint
+  ], remove_with: '17.0', remove_after: '2024-04-22'
 
   self.table_name = :p_ci_builds
   self.sequence_name = :ci_builds_id_seq
@@ -20,27 +30,18 @@ class CommitStatus < Ci::ApplicationRecord
 
   belongs_to :user
   belongs_to :project
-  belongs_to :pipeline,
-    ->(build) { in_partition(build) },
-    class_name: 'Ci::Pipeline',
-    foreign_key: :commit_id,
-    inverse_of: :statuses,
-    partition_foreign_key: :partition_id
+  belongs_to :pipeline, ->(build) { in_partition(build) }, class_name: 'Ci::Pipeline', foreign_key: :commit_id, inverse_of: :statuses, partition_foreign_key: :partition_id
   belongs_to :auto_canceled_by, class_name: 'Ci::Pipeline', inverse_of: :auto_canceled_jobs
-  belongs_to :ci_stage,
-    ->(build) { in_partition(build) },
-    class_name: 'Ci::Stage',
-    foreign_key: :stage_id,
-    partition_foreign_key: :partition_id
+  belongs_to :ci_stage, ->(build) { in_partition(build) }, class_name: 'Ci::Stage', foreign_key: :stage_id, partition_foreign_key: :partition_id
 
   has_many :needs, class_name: 'Ci::BuildNeed', foreign_key: :build_id, inverse_of: :build
 
   attribute :retried, default: false
 
-  enum :scheduling_type, { stage: 0, dag: 1 }, prefix: true
+  enum scheduling_type: { stage: 0, dag: 1 }, _prefix: true
   # We use `Enums::Ci::CommitStatus.failure_reasons` here so that EE can more easily
   # extend this `Hash` with new values.
-  enum :failure_reason, Enums::Ci::CommitStatus.failure_reasons
+  enum failure_reason: Enums::Ci::CommitStatus.failure_reasons
 
   delegate :commit, to: :pipeline
   delegate :sha, :short_sha, :before_sha, to: :pipeline
@@ -49,11 +50,9 @@ class CommitStatus < Ci::ApplicationRecord
   validates :name, presence: true, unless: :importing?
   validates :ci_stage, presence: true, on: :create, unless: :importing?
   validates :ref, :target_url, :description, length: { maximum: 255 }
-  validates :project, presence: true
+  validates :project, presence: true, on: :create
 
-  alias_method :author, :user
-  alias_method :author=, :user=
-
+  alias_attribute :author, :user
   alias_attribute :pipeline_id, :commit_id
 
   scope :failed_but_allowed, -> do
@@ -74,7 +73,6 @@ class CommitStatus < Ci::ApplicationRecord
   scope :after_stage, ->(index) { where('stage_idx > ?', index) }
   scope :for_project, ->(project_id) { where(project_id: project_id) }
   scope :for_ref, ->(ref) { where(ref: ref) }
-  scope :for_user, ->(user) { where(user: user) }
   scope :by_name, ->(name) { where(name: name) }
   scope :in_pipelines, ->(pipelines) { where(pipeline: pipelines) }
   scope :with_pipeline, -> { joins(:pipeline) }
@@ -85,7 +83,6 @@ class CommitStatus < Ci::ApplicationRecord
   }
   scope :with_when_executed, ->(when_executed) { where(when: when_executed) }
   scope :with_type, ->(type) { where(type: type) }
-  scope :ref_protected, -> { where(protected: true) }
 
   # The scope applies `pluck` to split the queries. Use with care.
   scope :for_project_paths, ->(paths) do
@@ -156,16 +153,7 @@ class CommitStatus < Ci::ApplicationRecord
 
     event :drop do
       transition canceling: :canceled # runner returns success/failed
-      transition [
-        :created,
-        :waiting_for_resource,
-        :preparing,
-        :waiting_for_callback,
-        :pending,
-        :running,
-        :manual,
-        :scheduled
-      ] => :failed
+      transition [:created, :waiting_for_resource, :preparing, :waiting_for_callback, :pending, :running, :manual, :scheduled] => :failed
     end
 
     event :success do
@@ -178,18 +166,7 @@ class CommitStatus < Ci::ApplicationRecord
       transition CANCELABLE_STATUSES.map(&:to_sym) + [:manual] => :canceled
     end
 
-    event :force_cancel do
-      transition canceling: :canceled, if: :supports_force_cancel?
-    end
-
-    before_transition [
-      :created,
-      :waiting_for_resource,
-      :preparing,
-      :skipped,
-      :manual,
-      :scheduled
-    ] => :pending do |commit_status|
+    before_transition [:created, :waiting_for_resource, :preparing, :skipped, :manual, :scheduled] => :pending do |commit_status|
       commit_status.queued_at = Time.current
     end
 
@@ -209,7 +186,9 @@ class CommitStatus < Ci::ApplicationRecord
       commit_status.allow_failure = true if reason.force_allow_failure?
       # Windows exit codes can reach a max value of 32-bit unsigned integer
       # We only allow a smallint for exit_code in the db, hence the added limit of 32767
-      commit_status.exit_code = reason.exit_code
+      if reason.exit_code && Feature.enabled?(:ci_retry_on_exit_codes, Feature.current_request)
+        commit_status.exit_code = reason.exit_code % 32768
+      end
     end
 
     before_transition [:skipped, :manual] => :created do |commit_status, transition|
@@ -260,14 +239,16 @@ class CommitStatus < Ci::ApplicationRecord
   end
 
   def group_name
-    Gitlab::Utils::Job.group_name(name)
+    # [\b\s:] -> whitespace or column
+    # (\[.*\])|(\d+[\s:\/\\]+\d+) -> variables/matrix or parallel-jobs numbers
+    # {1,3} -> number of times that matches the variables/matrix or parallel-jobs numbers
+    #          we limit this to 3 because of possible abuse
+    regex = %r{([\b\s:]+((\[.*\])|(\d+[\s:\/\\]+\d+))){1,3}\s*\z}
+
+    name.to_s.sub(regex, '').strip
   end
 
   def supports_canceling?
-    false
-  end
-
-  def supports_force_cancel?
     false
   end
 
@@ -278,7 +259,7 @@ class CommitStatus < Ci::ApplicationRecord
 
   # Time spent in the pending state.
   def queued_duration
-    calculate_duration(queued_at, started_at || finished_at)
+    calculate_duration(queued_at, started_at)
   end
 
   def latest?
@@ -297,12 +278,8 @@ class CommitStatus < Ci::ApplicationRecord
     false
   end
 
-  def force_cancelable?
-    false
-  end
-
   def archived?
-    pipeline.archived?
+    false
   end
 
   def stuck?
@@ -356,19 +333,12 @@ class CommitStatus < Ci::ApplicationRecord
     ci_stage&.name
   end
 
-  # TODO: Temporary technical debt so we can ignore `stage`: https://gitlab.com/gitlab-org/gitlab/-/issues/507579
-  alias_method :stage, :stage_name
-
   # Handled only by ci_build
   def exit_code=(value); end
 
   # For AiAction
   def to_ability_name
     'build'
-  end
-
-  def test_suite_name
-    nil
   end
 
   # For AiAction

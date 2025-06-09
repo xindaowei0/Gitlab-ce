@@ -12,14 +12,7 @@ RSpec.describe ::SystemNotes::IssuablesService, feature_category: :team_planning
   let(:noteable)      { create(:issue, project: project) }
   let(:issue)         { noteable }
 
-  let(:service) { described_class.new(noteable: noteable, container: project, author: author) }
-
-  before_all do
-    # Ensure support bot user is created so creation doesn't count towards query limit
-    # and we don't try to obtain an exclusive lease within a transaction.
-    # See https://gitlab.com/gitlab-org/gitlab/-/issues/509629
-    Users::Internal.support_bot_id
-  end
+  let(:service) { described_class.new(noteable: noteable, project: project, author: author) }
 
   describe '#relate_issuable' do
     let_it_be(:issue1) { create(:issue, project: project) }
@@ -304,9 +297,9 @@ RSpec.describe ::SystemNotes::IssuablesService, feature_category: :team_planning
   end
 
   describe '#change_title' do
-    let(:noteable) { create(:issue, project: project, title: '_Lorem_ ipsum') }
+    let(:noteable) { create(:issue, project: project, title: 'Lorem ipsum') }
 
-    subject { service.change_title('Old **title**') }
+    subject { service.change_title('Old title') }
 
     context 'when noteable responds to `title`' do
       it_behaves_like 'a system note' do
@@ -317,7 +310,7 @@ RSpec.describe ::SystemNotes::IssuablesService, feature_category: :team_planning
 
       it 'sets the note text' do
         expect(subject.note)
-          .to eq %q(<p>changed title from <code class="idiff"><span class="idiff left right deletion">Old **title**</span></code> to <code class="idiff"><span class="idiff left right addition">_Lorem_ ipsum</span></code></p>)
+          .to eq "changed title from **{-Old title-}** to **{+Lorem ipsum+}**"
       end
     end
   end
@@ -449,18 +442,6 @@ RSpec.describe ::SystemNotes::IssuablesService, feature_category: :team_planning
               expect(subject.note).to eq "mentioned in issue #{mentioned_in.to_reference}"
             end
           end
-        end
-      end
-
-      describe 'note_date' do
-        let(:mentioned_in) { project.repository.commit }
-
-        it 'uses commit date with USE_COMMIT_DATE_FOR_CROSS_REFERENCE_NOTE' do
-          stub_const("#{described_class}::USE_COMMIT_DATE_FOR_CROSS_REFERENCE_NOTE", true)
-
-          note = service.cross_reference(mentioned_in)
-
-          expect(note.created_at).to be_like_time(mentioned_in.created_at)
         end
       end
 
@@ -972,7 +953,7 @@ RSpec.describe ::SystemNotes::IssuablesService, feature_category: :team_planning
     let_it_be_with_reload(:work_item) { create(:work_item, project: project) }
     let_it_be_with_reload(:task) { create(:work_item, :task, project: project) }
 
-    let(:service) { described_class.new(noteable: work_item, container: project, author: author) }
+    let(:service) { described_class.new(noteable: work_item, project: project, author: author) }
 
     subject { service.hierarchy_changed(task, hierarchy_change_action) }
 

@@ -1,28 +1,6 @@
-import { cloneDeep } from 'lodash';
 import { WIDGET_TYPE_HIERARCHY } from '~/work_items/constants';
-import {
-  addHierarchyChild,
-  removeHierarchyChild,
-  addHierarchyChildren,
-  setNewWorkItemCache,
-  updateCacheAfterCreatingNote,
-  updateCountsForParent,
-} from '~/work_items/graphql/cache_utils';
-import { findHierarchyWidget, findNotesWidget } from '~/work_items/utils';
+import { addHierarchyChild, removeHierarchyChild } from '~/work_items/graphql/cache_utils';
 import getWorkItemTreeQuery from '~/work_items/graphql/work_item_tree.query.graphql';
-import waitForPromises from 'helpers/wait_for_promises';
-import { apolloProvider } from '~/graphql_shared/issuable_client';
-import {
-  childrenWorkItems,
-  createWorkItemNoteResponse,
-  mockWorkItemNotesByIidResponse,
-  workItemHierarchyResponse,
-  workItemResponseFactory,
-  mockCreateWorkItemDraftData,
-  mockNewWorkItemCache,
-  restoredDraftDataWidgets,
-  restoredDraftDataWidgetsEmpty,
-} from '../mock_data';
 
 describe('work items graphql cache utils', () => {
   const id = 'gid://gitlab/WorkItem/10';
@@ -33,8 +11,6 @@ describe('work items graphql cache utils', () => {
       widgets: [
         {
           type: WIDGET_TYPE_HIERARCHY,
-          hasChildren: true,
-          count: 1,
           children: {
             nodes: [
               {
@@ -72,8 +48,6 @@ describe('work items graphql cache utils', () => {
             widgets: [
               {
                 type: WIDGET_TYPE_HIERARCHY,
-                hasChildren: true,
-                count: 2,
                 children: {
                   nodes: [
                     child,
@@ -107,73 +81,6 @@ describe('work items graphql cache utils', () => {
     });
   });
 
-  describe('addHierarchyChildren', () => {
-    it('updates the work item with new children', () => {
-      const mockCache = {
-        readQuery: () => mockCacheData,
-        writeQuery: jest.fn(),
-      };
-
-      addHierarchyChildren({
-        cache: mockCache,
-        id,
-        workItem: workItemHierarchyResponse.data.workspace.workItem,
-        childrenIds: [childrenWorkItems[1].id, childrenWorkItems[0].id],
-      });
-
-      expect(mockCache.writeQuery).toHaveBeenCalledWith({
-        query: getWorkItemTreeQuery,
-        variables: { id },
-        data: {
-          workItem: {
-            id: 'gid://gitlab/WorkItem/10',
-            title: 'Work item',
-            widgets: [
-              {
-                type: WIDGET_TYPE_HIERARCHY,
-                hasChildren: true,
-                count: 3,
-                children: {
-                  nodes: [
-                    childrenWorkItems[0],
-                    {
-                      id: 'gid://gitlab/WorkItem/20',
-                      title: 'Child',
-                    },
-                    // closed work item
-                    childrenWorkItems[1],
-                  ],
-                },
-              },
-            ],
-          },
-        },
-      });
-    });
-
-    it('does not update the work item when there is no cache data', () => {
-      const mockCache = {
-        readQuery: () => {},
-        writeQuery: jest.fn(),
-      };
-
-      const children = [
-        {
-          id: 'gid://gitlab/WorkItem/30',
-          title: 'New child 1',
-        },
-        {
-          id: 'gid://gitlab/WorkItem/31',
-          title: 'New child 3',
-        },
-      ];
-
-      addHierarchyChildren({ cache: mockCache, id, workItem: children });
-
-      expect(mockCache.writeQuery).not.toHaveBeenCalled();
-    });
-  });
-
   describe('removeHierarchyChild', () => {
     it('updates the work item with a new child', () => {
       const mockCache = {
@@ -198,8 +105,6 @@ describe('work items graphql cache utils', () => {
             widgets: [
               {
                 type: WIDGET_TYPE_HIERARCHY,
-                hasChildren: false,
-                count: 0,
                 children: {
                   nodes: [],
                 },
@@ -224,174 +129,6 @@ describe('work items graphql cache utils', () => {
       removeHierarchyChild({ cache: mockCache, id, workItem: childToRemove });
 
       expect(mockCache.writeQuery).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('setNewWorkItemCache', () => {
-    let originalWindowLocation;
-    let mockWriteQuery;
-
-    beforeEach(() => {
-      originalWindowLocation = window.location;
-      delete window.location;
-      window.location = new URL('https://gitlab.example.com');
-      window.gon.current_user_id = 1;
-
-      mockWriteQuery = jest.fn();
-      apolloProvider.clients.defaultClient.cache.writeQuery = mockWriteQuery;
-      localStorage.setItem(
-        `autosave/new-gitlab-org-epic-draft`,
-        JSON.stringify(mockCreateWorkItemDraftData),
-      );
-    });
-
-    afterEach(() => {
-      window.location = originalWindowLocation;
-    });
-
-    it('updates cache from localstorage to save cache data', async () => {
-      window.location.search = '';
-      await setNewWorkItemCache(mockNewWorkItemCache);
-      await waitForPromises();
-
-      expect(mockWriteQuery).toHaveBeenCalledWith(
-        expect.objectContaining({
-          data: expect.objectContaining({
-            workspace: expect.objectContaining({
-              workItem: expect.objectContaining({
-                title: mockCreateWorkItemDraftData.workspace.workItem.title,
-                widgets: expect.arrayContaining(restoredDraftDataWidgets),
-              }),
-            }),
-          }),
-        }),
-      );
-    });
-
-    it.each`
-      description                         | locationSearchString          | expectedTitle                                           | expectedWidgets
-      ${'restores cache with empty form'} | ${'?vulnerability_id=1'}      | ${''}                                                   | ${restoredDraftDataWidgetsEmpty}
-      ${'restores cache with empty form'} | ${'?discussion_to_resolve=1'} | ${''}                                                   | ${restoredDraftDataWidgetsEmpty}
-      ${'restores cache with draft'}      | ${'?type=ISSUE'}              | ${mockCreateWorkItemDraftData.workspace.workItem.title} | ${restoredDraftDataWidgets}
-    `(
-      '$description when URL params include $locationSearchString',
-      async ({ locationSearchString, expectedTitle, expectedWidgets }) => {
-        window.location.search = locationSearchString;
-        await setNewWorkItemCache(mockNewWorkItemCache);
-        await waitForPromises();
-
-        expect(mockWriteQuery).toHaveBeenCalledWith(
-          expect.objectContaining({
-            data: expect.objectContaining({
-              workspace: expect.objectContaining({
-                workItem: expect.objectContaining({
-                  title: expectedTitle,
-                  widgets: expect.arrayContaining(expectedWidgets),
-                }),
-              }),
-            }),
-          }),
-        );
-      },
-    );
-  });
-
-  describe('updateCacheAfterCreatingNote', () => {
-    const findDiscussions = ({ workspace }) =>
-      findNotesWidget(workspace.workItem).discussions.nodes;
-
-    it('adds a new discussion to the notes widget', () => {
-      const currentNotes = mockWorkItemNotesByIidResponse.data;
-      const newNote = createWorkItemNoteResponse().data.createNote.note;
-
-      expect(findDiscussions(currentNotes)).toHaveLength(3);
-
-      const updatedNotes = updateCacheAfterCreatingNote(currentNotes, newNote);
-
-      expect(findDiscussions(updatedNotes)).toHaveLength(4);
-      expect(findDiscussions(updatedNotes).at(-1)).toBe(newNote.discussion);
-    });
-
-    it('does not modify notes widget when newNote is undefined', () => {
-      const currentNotes = mockWorkItemNotesByIidResponse.data;
-      const newNote = undefined;
-
-      expect(findDiscussions(currentNotes)).toHaveLength(3);
-
-      const updatedNotes = updateCacheAfterCreatingNote(currentNotes, newNote);
-
-      expect(findDiscussions(updatedNotes)).toHaveLength(3);
-    });
-
-    it('does not add duplicate discussions', () => {
-      const currentNotes = cloneDeep(mockWorkItemNotesByIidResponse.data);
-      const newNote = createWorkItemNoteResponse().data.createNote.note;
-      findDiscussions(currentNotes).push(newNote.discussion);
-
-      expect(findDiscussions(currentNotes)).toHaveLength(4);
-
-      const updatedNotes = updateCacheAfterCreatingNote(currentNotes, newNote);
-
-      expect(findDiscussions(updatedNotes)).toHaveLength(4);
-    });
-  });
-
-  describe('updateCountsForParent', () => {
-    const mockWorkItemData = workItemResponseFactory();
-    const mockCache = {
-      readQuery: () => mockWorkItemData.data,
-      writeQuery: jest.fn(),
-    };
-    const workItemType = 'Task';
-
-    const getCounts = (data) =>
-      findHierarchyWidget(data.workItem).rolledUpCountsByType.find(
-        (i) => i.workItemType.name === workItemType,
-      );
-
-    it('updates the cache with new parent data', () => {
-      const updatedParent = updateCountsForParent({
-        cache: mockCache,
-        parentId: mockWorkItemData.data.workItem.id,
-        workItemType,
-        isClosing: true,
-      });
-
-      expect(mockCache.writeQuery).toHaveBeenCalledWith(
-        expect.objectContaining({
-          data: updatedParent,
-        }),
-      );
-    });
-
-    it('increases closed count and decreases opened count when closing', () => {
-      const updatedParent = updateCountsForParent({
-        cache: mockCache,
-        parentId: mockWorkItemData.data.workItem.id,
-        workItemType,
-        isClosing: true,
-      });
-
-      const oldCounts = getCounts(mockWorkItemData.data);
-      const newCounts = getCounts(updatedParent);
-
-      expect(newCounts.countsByState.opened).toBeLessThan(oldCounts.countsByState.opened);
-      expect(newCounts.countsByState.closed).toBeGreaterThan(oldCounts.countsByState.closed);
-    });
-
-    it('decreases closed count and increases opened count when reopening', () => {
-      const updatedParent = updateCountsForParent({
-        cache: mockCache,
-        parentId: mockWorkItemData.data.workItem.id,
-        workItemType,
-        isClosing: false,
-      });
-
-      const oldCounts = getCounts(mockWorkItemData.data);
-      const newCounts = getCounts(updatedParent);
-
-      expect(newCounts.countsByState.opened).toBeGreaterThan(oldCounts.countsByState.opened);
-      expect(newCounts.countsByState.closed).toBeLessThan(oldCounts.countsByState.closed);
     });
   });
 });

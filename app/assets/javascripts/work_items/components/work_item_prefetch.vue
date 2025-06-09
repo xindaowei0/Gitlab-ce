@@ -9,16 +9,10 @@ export default {
       default: '',
     },
   },
-  inheritAttrs: false,
   props: {
     workItemIid: {
       type: String,
       required: true,
-    },
-    workItemFullPath: {
-      type: String,
-      required: false,
-      default: '',
     },
   },
   data() {
@@ -27,14 +21,13 @@ export default {
     };
   },
   apollo: {
-    // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties
     workItem: {
       query() {
         return workItemByIidQuery;
       },
       variables() {
         return {
-          fullPath: this.workItemFullPath || this.fullPath,
+          fullPath: this.fullPath,
           iid: this.workItemIid,
         };
       },

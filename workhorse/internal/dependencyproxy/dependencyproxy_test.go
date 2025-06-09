@@ -8,10 +8,8 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
-	"os"
 	"strconv"
 	"strings"
-	"sync"
 	"testing"
 	"time"
 
@@ -26,16 +24,14 @@ import (
 )
 
 type fakeUploadHandler struct {
-	request              *http.Request
-	body                 []byte
-	skipBody             bool
-	handler              func(w http.ResponseWriter, r *http.Request)
-	serveHTTPUsed        bool
-	serveHTTPWithAPIUsed bool
+	request  *http.Request
+	body     []byte
+	skipBody bool
+	handler  func(w http.ResponseWriter, r *http.Request)
 }
 
 const (
-	tokenJSON = `{"ResponseHeaders": { "CustomHeader": ["Overridden"] }, "Token": "token", "Url": "`
+	tokenJSON = `{"Token": "token", "Url": "`
 	urlJSON   = `/url"}`
 )
 
@@ -46,18 +42,6 @@ func (f *fakeUploadHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		f.body, _ = io.ReadAll(r.Body)
 	}
 
-	f.serveHTTPUsed = true
-	f.handler(w, r)
-}
-
-func (f *fakeUploadHandler) ServeHTTPWithAPIResponse(w http.ResponseWriter, r *http.Request, _ *api.Response) {
-	f.request = r
-
-	if !f.skipBody {
-		f.body, _ = io.ReadAll(r.Body)
-	}
-
-	f.serveHTTPWithAPIUsed = true
 	f.handler(w, r)
 }
 
@@ -134,13 +118,9 @@ func TestInject(t *testing.T) {
 		r := httptest.NewRequest("GET", "/target", nil)
 		sendData := base64.StdEncoding.EncodeToString([]byte(tokenJSON + originResourceServer.URL + urlJSON))
 
-		// add metrics tracker
-		r = testhelper.RequestWithMetrics(t, r)
-
 		injector.Inject(tc.responseWriter, r, sendData)
 
 		require.Equal(t, tc.handlerMustBeCalled, handlerIsCalled, "a partial file must not be saved")
-		testhelper.AssertMetrics(t, r)
 	}
 }
 
@@ -150,17 +130,11 @@ func TestSuccessfullRequest(t *testing.T) {
 	contentType := "foo"
 	dockerContentDigest := "sha256:asdf1234"
 	overriddenHeader := "originResourceServer"
-	originResourceServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Header["Accept-Encoding"] != nil {
-			t.Error("Expected Accept-Encoding to be nil")
-		}
-
+	originResourceServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Length", contentLength)
 		w.Header().Set("Content-Type", contentType)
 		w.Header().Set("Docker-Content-Digest", dockerContentDigest)
 		w.Header().Set("Overridden-Header", overriddenHeader)
-		w.Header().Set("CustomHeader", "Upstream")
-		w.Header().Set("AnotherCustomHeader", "Upstream")
 		w.Write(content)
 	}))
 	defer originResourceServer.Close()
@@ -174,7 +148,7 @@ func TestSuccessfullRequest(t *testing.T) {
 	injector := NewInjector()
 	injector.SetUploadHandler(uploadHandler)
 
-	response := makeRequest(t, injector, tokenJSON+originResourceServer.URL+urlJSON)
+	response := makeRequest(injector, tokenJSON+originResourceServer.URL+urlJSON)
 
 	require.Equal(t, "/target/upload", uploadHandler.request.URL.Path)
 	require.Equal(t, int64(6), uploadHandler.request.ContentLength)
@@ -188,8 +162,6 @@ func TestSuccessfullRequest(t *testing.T) {
 	require.Equal(t, string(content), response.Body.String())
 	require.Equal(t, contentLength, response.Header().Get("Content-Length"))
 	require.Equal(t, dockerContentDigest, response.Header().Get("Docker-Content-Digest"))
-	require.Equal(t, "Overridden", response.Header().Get("CustomHeader"))
-	require.Equal(t, "Upstream", response.Header().Get("AnotherCustomHeader"))
 }
 
 func TestValidUploadConfiguration(t *testing.T) {
@@ -206,11 +178,9 @@ func TestValidUploadConfiguration(t *testing.T) {
 	defer originResourceServer.Close()
 
 	testCases := []struct {
-		desc                 string
-		uploadConfig         *uploadConfig
-		expectedConfig       uploadConfig
-		serveHTTPUsed        bool
-		serveHTTPWithAPIUsed bool
+		desc           string
+		uploadConfig   *uploadConfig
+		expectedConfig uploadConfig
 	}{
 		{
 			desc: "with the default values",
@@ -218,7 +188,6 @@ func TestValidUploadConfiguration(t *testing.T) {
 				Method: http.MethodPost,
 				URL:    "/target/upload",
 			},
-			serveHTTPUsed: true,
 		}, {
 			desc: "with overridden method",
 			uploadConfig: &uploadConfig{
@@ -228,7 +197,6 @@ func TestValidUploadConfiguration(t *testing.T) {
 				Method: http.MethodPut,
 				URL:    "/target/upload",
 			},
-			serveHTTPUsed: true,
 		}, {
 			desc: "with overridden url",
 			uploadConfig: &uploadConfig{
@@ -238,7 +206,6 @@ func TestValidUploadConfiguration(t *testing.T) {
 				Method: http.MethodPost,
 				URL:    "http://test.org/overriden/upload",
 			},
-			serveHTTPUsed: true,
 		}, {
 			desc: "with overridden headers",
 			uploadConfig: &uploadConfig{
@@ -249,17 +216,6 @@ func TestValidUploadConfiguration(t *testing.T) {
 				Method:  http.MethodPost,
 				URL:     "/target/upload",
 			},
-			serveHTTPUsed: true,
-		}, {
-			desc: "with authorized upload response",
-			uploadConfig: &uploadConfig{
-				AuthorizedUploadResponse: authorizeUploadResponse{TempPath: os.TempDir()},
-			},
-			expectedConfig: uploadConfig{
-				Method: http.MethodPost,
-				URL:    "/target/upload",
-			},
-			serveHTTPWithAPIUsed: true,
 		},
 	}
 
@@ -295,16 +251,13 @@ func TestValidUploadConfiguration(t *testing.T) {
 			sendDataJSONString, err := json.Marshal(sendData)
 			require.NoError(t, err)
 
-			response := makeRequest(t, injector, string(sendDataJSONString))
+			response := makeRequest(injector, string(sendDataJSONString))
 
-			// check the response
+			// checking the response
 			require.Equal(t, 200, response.Code)
 			require.Equal(t, string(content), response.Body.String())
-			// check remote file request
+			// checking remote file request
 			require.Equal(t, "/remote/file", response.Header().Get(testHeader))
-			// check upload handler
-			require.Equal(t, tc.serveHTTPUsed, uploadHandler.serveHTTPUsed)
-			require.Equal(t, tc.serveHTTPWithAPIUsed, uploadHandler.serveHTTPWithAPIUsed)
 		})
 	}
 }
@@ -349,7 +302,7 @@ func TestInvalidUploadConfiguration(t *testing.T) {
 			sendDataJSONString, err := json.Marshal(tc.sendData)
 			require.NoError(t, err)
 
-			response := makeRequest(t, NewInjector(), string(sendDataJSONString))
+			response := makeRequest(NewInjector(), string(sendDataJSONString))
 
 			require.Equal(t, 500, response.Code)
 			require.Equal(t, "Internal Server Error\n", response.Body.String())
@@ -365,14 +318,13 @@ func TestTimeoutConfiguration(t *testing.T) {
 
 	injector := NewInjector()
 
-	// Delete cached HTTP clients to set overridden transport options
-	httpClients = sync.Map{}
-
-	oldDefaultTransportOptions := defaultTransportOptions
-	defaultTransportOptions = []transport.Option{transport.WithResponseHeaderTimeout(10 * time.Millisecond)}
+	var oldHTTPClient = httpClient
+	httpClient = &http.Client{
+		Transport: transport.NewRestrictedTransport(transport.WithResponseHeaderTimeout(10 * time.Millisecond)),
+	}
 
 	t.Cleanup(func() {
-		defaultTransportOptions = oldDefaultTransportOptions
+		httpClient = oldHTTPClient
 	})
 
 	sendData := map[string]string{
@@ -382,56 +334,10 @@ func TestTimeoutConfiguration(t *testing.T) {
 	sendDataJSONString, err := json.Marshal(sendData)
 	require.NoError(t, err)
 
-	response := makeRequest(t, injector, string(sendDataJSONString))
+	response := makeRequest(injector, string(sendDataJSONString))
 	responseResult := response.Result()
 	defer responseResult.Body.Close()
 	require.Equal(t, http.StatusGatewayTimeout, responseResult.StatusCode)
-}
-
-func TestSSRFFilter(t *testing.T) {
-	originResourceServer := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, _ *http.Request) {}))
-	defer originResourceServer.Close()
-
-	sendData := map[string]interface{}{
-		"Url":        originResourceServer.URL,
-		"SSRFFilter": true,
-	}
-
-	sendDataJSONString, err := json.Marshal(sendData)
-	require.NoError(t, err)
-
-	response := makeRequest(t, NewInjector(), string(sendDataJSONString))
-
-	// Test uses loopback IP like 127.0.0.x and thus fails
-	require.Equal(t, http.StatusForbidden, response.Code)
-	require.Equal(t, "Forbidden\n", response.Body.String())
-}
-
-func TestSSRFFilterWithAllowLocalhost(t *testing.T) {
-	originResourceServer := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, _ *http.Request) {}))
-	defer originResourceServer.Close()
-
-	sendData := map[string]interface{}{
-		"Url":            originResourceServer.URL,
-		"SSRFFilter":     true,
-		"AllowLocalhost": true,
-	}
-
-	sendDataJSONString, err := json.Marshal(sendData)
-	require.NoError(t, err)
-
-	uploadHandler := &fakeUploadHandler{
-		handler: func(w http.ResponseWriter, _ *http.Request) {
-			w.WriteHeader(200)
-		},
-	}
-
-	injector := NewInjector()
-	injector.SetUploadHandler(uploadHandler)
-
-	response := makeRequest(t, injector, string(sendDataJSONString))
-
-	require.Equal(t, http.StatusOK, response.Code)
 }
 
 func mergeMap(from map[string]interface{}, into map[string]interface{}) map[string]interface{} {
@@ -441,73 +347,15 @@ func mergeMap(from map[string]interface{}, into map[string]interface{}) map[stri
 	return into
 }
 
-func TestRestrictForwardedResponseHeaders(t *testing.T) {
-	content := []byte("result")
-	contentLength := strconv.Itoa(len(content))
-	contentType := "multipart/x-mixed-replace"
-	acceptedHeader := "X-Accepted-Header"
-	notAcceptedHeader := "X-Not-Accepted-Header"
-	originResourceServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		w.Header().Set("Content-Length", contentLength)
-		w.Header().Set("Content-Type", contentType)
-		w.Header().Set(acceptedHeader, "test")
-		w.Header().Set(notAcceptedHeader, "test")
-		w.Write(content)
-	}))
-	defer originResourceServer.Close()
-
-	uploadHandler := &fakeUploadHandler{
-		handler: func(w http.ResponseWriter, _ *http.Request) {
-			w.WriteHeader(200)
-		},
-	}
-
-	injector := NewInjector()
-	injector.SetUploadHandler(uploadHandler)
-
-	entryParamsJSON := jsonEntryParams(t, &map[string]interface{}{
-		"Token":           "token",
-		"Url":             originResourceServer.URL + `/remote/file`,
-		"ResponseHeaders": http.Header{"CustomHeader": {"test"}},
-		"RestrictForwardedResponseHeaders": &map[string]interface{}{
-			"Enabled":   true,
-			"AllowList": []string{acceptedHeader, "Content-Type", "Content-Length"},
-		},
-	})
-
-	response := makeRequest(t, injector, entryParamsJSON)
-
-	require.Equal(t, "/target/upload", uploadHandler.request.URL.Path)
-	require.Equal(t, int64(6), uploadHandler.request.ContentLength)
-	require.Equal(t, content, uploadHandler.body)
-	require.Equal(t, http.StatusOK, response.Code)
-
-	expectedHeaders := http.Header{
-		"Content-Length": []string{contentLength},
-		"Content-Type":   []string{"application/octet-stream"},
-		acceptedHeader:   []string{"test"},
-		"Customheader":   []string{"test"},
-	}
-
-	require.Equal(t, expectedHeaders, response.Header())
-}
-
-func jsonEntryParams(t *testing.T, params *map[string]interface{}) string {
-	result, err := json.Marshal(params)
-	require.NoError(t, err)
-
-	return string(result)
-}
-
 func TestIncorrectSendData(t *testing.T) {
-	response := makeRequest(t, NewInjector(), "")
+	response := makeRequest(NewInjector(), "")
 
 	require.Equal(t, 500, response.Code)
 	require.Equal(t, "Internal Server Error\n", response.Body.String())
 }
 
 func TestIncorrectSendDataUrl(t *testing.T) {
-	response := makeRequest(t, NewInjector(), `{"Token": "token", "Url": "url"}`)
+	response := makeRequest(NewInjector(), `{"Token": "token", "Url": "url"}`)
 
 	require.Equal(t, http.StatusBadGateway, response.Code)
 	require.Equal(t, "Bad Gateway\n", response.Body.String())
@@ -521,14 +369,14 @@ func TestFailedOriginServer(t *testing.T) {
 
 	uploadHandler := &fakeUploadHandler{
 		handler: func(_ http.ResponseWriter, _ *http.Request) {
-			t.Error("the error response must not be uploaded")
+			assert.FailNow(t, "the error response must not be uploaded")
 		},
 	}
 
 	injector := NewInjector()
 	injector.SetUploadHandler(uploadHandler)
 
-	response := makeRequest(t, injector, tokenJSON+originResourceServer.URL+urlJSON)
+	response := makeRequest(injector, tokenJSON+originResourceServer.URL+urlJSON)
 
 	require.Equal(t, 404, response.Code)
 	require.Equal(t, "Not found", response.Body.String())
@@ -548,7 +396,7 @@ func TestLongUploadRequest(t *testing.T) {
 	defer originResourceServer.Close()
 
 	// the server receiving the upload request
-	// it makes the upload request artificially long with a sleep
+	// it makes the upload request artifically long with a sleep
 	uploadServer := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, _ *http.Request) {
 		time.Sleep(40 * time.Millisecond)
 	}))
@@ -563,8 +411,6 @@ func TestLongUploadRequest(t *testing.T) {
 		res, err := rt.RoundTrip(r)
 
 		assert.NoError(t, err, "RoundTripper should not receive an error")
-		defer res.Body.Close()
-
 		assert.Equal(t, http.StatusOK, res.StatusCode, "RoundTripper should receive a 200 status code")
 		w.WriteHeader(res.StatusCode)
 	}
@@ -579,7 +425,7 @@ func TestLongUploadRequest(t *testing.T) {
 	r := httptest.NewRequest("GET", uploadServer.URL+"/upload", nil).WithContext(ctx)
 	r.Header.Set("Overridden-Header", "request")
 
-	response := makeCustomRequest(t, injector, `{"Token": "token", "Url": "`+originResourceServer.URL+`/upstream"}`, r)
+	response := makeCustomRequest(injector, `{"Token": "token", "Url": "`+originResourceServer.URL+`/upstream"}`, r)
 
 	// wait for the slow upload to finish
 	require.Equal(t, http.StatusOK, response.Code)
@@ -587,50 +433,17 @@ func TestLongUploadRequest(t *testing.T) {
 	require.Equal(t, contentLength, response.Header().Get("Content-Length"))
 }
 
-func TestHttpClientReuse(t *testing.T) {
-	originResourceServer := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, _ *http.Request) {}))
-	defer originResourceServer.Close()
-
-	expectedKey := cacheKey{
-		ssrfFilter: false,
-	}
-	httpClients.Delete(expectedKey)
-
-	uploadHandler := &fakeUploadHandler{
-		handler: func(w http.ResponseWriter, _ *http.Request) {
-			w.WriteHeader(200)
-		},
-	}
-
-	injector := NewInjector()
-	injector.SetUploadHandler(uploadHandler)
-
-	response := makeRequest(t, injector, tokenJSON+originResourceServer.URL+urlJSON)
-	require.Equal(t, http.StatusOK, response.Code)
-	_, found := httpClients.Load(expectedKey)
-	require.True(t, found)
-
-	storedClient := &http.Client{}
-	httpClients.Store(expectedKey, storedClient)
-	require.Equal(t, cachedClient(&entryParams{}), storedClient)
-	require.NotEqual(t, cachedClient(&entryParams{SSRFFilter: true}), storedClient)
-}
-
-func makeRequest(t *testing.T, injector *Injector, data string) *httptest.ResponseRecorder {
+func makeRequest(injector *Injector, data string) *httptest.ResponseRecorder {
 	r := httptest.NewRequest("GET", "/target", nil)
 	r.Header.Set("Overridden-Header", "request")
-	return makeCustomRequest(t, injector, data, r)
+
+	return makeCustomRequest(injector, data, r)
 }
 
-func makeCustomRequest(t *testing.T, injector *Injector, data string, r *http.Request) *httptest.ResponseRecorder {
-	// add metrics tracker
-	r = testhelper.RequestWithMetrics(t, r)
-
+func makeCustomRequest(injector *Injector, data string, r *http.Request) *httptest.ResponseRecorder {
 	w := httptest.NewRecorder()
 	sendData := base64.StdEncoding.EncodeToString([]byte(data))
 	injector.Inject(w, r, sendData)
-
-	testhelper.AssertMetrics(t, r)
 
 	return w
 }

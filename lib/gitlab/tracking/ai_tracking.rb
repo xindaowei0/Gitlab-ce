@@ -3,22 +3,19 @@
 module Gitlab
   module Tracking
     class AiTracking
-      # events getting taken care of by instrumentation layer
-      EVENTS_MIGRATED_TO_INSTRUMENTATION_LAYER = %w[request_duo_chat_response code_suggestion_shown_in_ide].freeze
-
-      def self.track_event(*args, **kwargs)
-        new.track_event(*args, **kwargs)
+      def self.track_event(*args)
+        new.track_event(*args)
       end
 
-      def self.track_user_activity(*args)
-        new.track_user_activity(*args)
+      def self.track_via_code_suggestions?(*args)
+        new.track_via_code_suggestions?(*args)
       end
 
-      def track_event(_event_name, **_context_hash)
+      def track_event(_event_name, _context_hash = {})
         # no-op for CE
       end
 
-      def track_user_activity(_user)
+      def track_via_code_suggestions?(_event, _current_user)
         # no-op for CE
       end
     end

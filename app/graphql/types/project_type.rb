@@ -4,16 +4,11 @@ module Types
   class ProjectType < BaseObject
     graphql_name 'Project'
 
-    include ::Namespaces::DeletableHelper
-
     connection_type_class Types::CountableConnectionType
 
     authorize :read_project
 
     expose_permissions Types::PermissionTypes::Project
-
-    implements Types::TodoableInterface
-    implements ::Types::Projects::ProjectInterface
 
     field :id, GraphQL::Types::ID,
       null: false,
@@ -27,31 +22,11 @@ module Types
       null: true,
       calls_gitaly: true,
       authorize: :create_pipeline,
-      experiment: { milestone: '15.3' },
+      alpha: { milestone: '15.3' },
       description: 'CI/CD config variable.' do
       argument :ref, GraphQL::Types::String,
         required: true,
         description: 'Ref.'
-    end
-
-    field :ci_pipeline_creation_request, Types::Ci::PipelineCreation::RequestType,
-      authorize: :create_pipeline,
-      description: 'Get information about an asynchronous pipeline creation request.',
-      experiment: { milestone: '17.9' } do
-      argument :request_id, GraphQL::Types::String,
-        required: true,
-        description: 'ID of the pipeline creation request.'
-    end
-
-    field :ci_pipeline_creation_inputs, [Types::Ci::Inputs::SpecType],
-      authorize: :create_pipeline,
-      null: true,
-      calls_gitaly: true,
-      experiment: { milestone: '17.10' },
-      description: 'Inputs to create a pipeline.' do
-      argument :ref, GraphQL::Types::String,
-        required: true,
-        description: 'Ref where to create the pipeline.'
     end
 
     field :full_path, GraphQL::Types::ID,
@@ -65,7 +40,7 @@ module Types
     field :organization_edit_path, GraphQL::Types::String,
       null: true,
       description: 'Path for editing project at the organization level.',
-      experiment: { milestone: '16.11' }
+      alpha: { milestone: '16.11' }
 
     field :incident_management_timeline_event_tags, [Types::IncidentManagement::TimelineEventTagType],
       null: true,
@@ -78,11 +53,11 @@ module Types
 
     field :name, GraphQL::Types::String,
       null: false,
-      description: 'Name of the project without the namespace.'
+      description: 'Name of the project (without namespace).'
 
     field :name_with_namespace, GraphQL::Types::String,
       null: false,
-      description: 'Name of the project including the namespace.'
+      description: 'Full name of the project with its namespace.'
 
     field :description, GraphQL::Types::String,
       null: true,
@@ -136,24 +111,6 @@ module Types
       null: true,
       description: 'Indicates the archived status of the project.'
 
-    field :marked_for_deletion_on, ::Types::TimeType,
-      null: true,
-      description: 'Date when project was scheduled to be deleted.',
-      experiment: { milestone: '16.10' }
-
-    field :is_adjourned_deletion_enabled, GraphQL::Types::Boolean,
-      null: false,
-      description: 'Indicates if delayed project deletion is enabled.',
-      method: :adjourned_deletion?,
-      experiment: { milestone: '16.11' }
-
-    field :permanent_deletion_date, GraphQL::Types::String,
-      null: true,
-      description: "For projects pending deletion, returns the project's scheduled deletion date. " \
-        'For projects not pending deletion, returns a theoretical date based on current settings ' \
-        'if marked for deletion today.',
-      experiment: { milestone: '16.11' }
-
     field :visibility, GraphQL::Types::String,
       null: true,
       description: 'Visibility of the project.'
@@ -164,12 +121,12 @@ module Types
 
     field :max_access_level, Types::AccessLevelType,
       null: false,
-      description: 'Maximum access level of the current user in the project.'
+      description: 'The maximum access level of the current user in the project.'
 
     field :merge_requests_ff_only_enabled, GraphQL::Types::Boolean,
       null: true,
       description: 'Indicates if no merge commits should be created and all merges should instead be ' \
-        'fast-forwarded, which means that merging is only allowed if the branch could be fast-forwarded.'
+                   'fast-forwarded, which means that merging is only allowed if the branch could be fast-forwarded.'
 
     field :shared_runners_enabled, GraphQL::Types::Boolean,
       null: true,
@@ -186,26 +143,21 @@ module Types
     field :avatar_url, GraphQL::Types::String,
       null: true,
       calls_gitaly: true,
-      description: 'Avatar URL of the project.'
+      description: 'URL to avatar image file of the project.'
 
     field :jobs_enabled, GraphQL::Types::Boolean,
       null: true,
       description: 'Indicates if CI/CD pipeline jobs are enabled for the current user.'
 
     field :is_catalog_resource, GraphQL::Types::Boolean,
-      experiment: { milestone: '15.11' },
+      alpha: { milestone: '15.11' },
       null: true,
       description: 'Indicates if a project is a catalog resource.'
-
-    field :explore_catalog_path, GraphQL::Types::String,
-      experiment: { milestone: '17.6' },
-      null: true,
-      description: 'Path to the project catalog resource.'
 
     field :public_jobs, GraphQL::Types::Boolean,
       null: true,
       description: 'Indicates if there is public access to pipelines and job details of the project, ' \
-        'including output logs and artifacts.',
+                   'including output logs and artifacts.',
       method: :public_builds
 
     field :open_issues_count, GraphQL::Types::Int,
@@ -219,12 +171,12 @@ module Types
     field :allow_merge_on_skipped_pipeline, GraphQL::Types::Boolean,
       null: true,
       description: 'If `only_allow_merge_if_pipeline_succeeds` is true, indicates if merge requests of ' \
-        'the project can also be merged with skipped jobs.'
+                   'the project can also be merged with skipped jobs.'
 
     field :autoclose_referenced_issues, GraphQL::Types::Boolean,
       null: true,
       description: 'Indicates if issues referenced by merge requests and commits within the default branch ' \
-        'are closed automatically.'
+                   'are closed automatically.'
 
     field :import_status, GraphQL::Types::String,
       null: true,
@@ -236,8 +188,7 @@ module Types
 
     field :only_allow_merge_if_all_discussions_are_resolved, GraphQL::Types::Boolean,
       null: true,
-      description: 'Indicates if merge requests of the project can only be merged ' \
-        'when all the discussions are resolved.'
+      description: 'Indicates if merge requests of the project can only be merged when all the discussions are resolved.'
 
     field :only_allow_merge_if_pipeline_succeeds, GraphQL::Types::Boolean,
       null: true,
@@ -246,12 +197,12 @@ module Types
     field :printing_merge_request_link_enabled, GraphQL::Types::Boolean,
       null: true,
       description: 'Indicates if a link to create or view a merge request should display after a push to Git ' \
-        'repositories of the project from the command line.'
+                   'repositories of the project from the command line.'
 
     field :remove_source_branch_after_merge, GraphQL::Types::Boolean,
       null: true,
       description: 'Indicates if `Delete source branch` option should be enabled by default for all ' \
-        'new merge requests of the project.'
+                   'new merge requests of the project.'
 
     field :request_access_enabled, GraphQL::Types::Boolean,
       null: true,
@@ -311,7 +262,7 @@ module Types
     field :work_items,
       Types::WorkItemType.connection_type,
       null: true,
-      experiment: { milestone: '15.1' },
+      alpha: { milestone: '15.1' },
       description: 'Work items of the project.',
       extras: [:lookahead],
       resolver: Resolvers::WorkItemsResolver
@@ -319,7 +270,7 @@ module Types
     field :work_item_state_counts,
       Types::WorkItemStateCountsType,
       null: true,
-      experiment: { milestone: '16.7' },
+      alpha: { milestone: '16.7' },
       description: 'Counts of work items by state for the project.',
       resolver: Resolvers::WorkItemStateCountsResolver
 
@@ -342,7 +293,7 @@ module Types
       Types::EnvironmentType.connection_type,
       null: true,
       description: 'Environments of the project. ' \
-        'This field can only be resolved for one project in any single request.',
+                   'This field can only be resolved for one project in any single request.',
       resolver: Resolvers::EnvironmentsResolver do
       extension ::Gitlab::Graphql::Limit::FieldCallCount, limit: 1
     end
@@ -358,7 +309,7 @@ module Types
       null: true,
       calls_gitaly: true,
       description: 'Environments for this project with nested folders, ' \
-        'can only be resolved for one project in any single request',
+                   'can only be resolved for one project in any single request',
       resolver: Resolvers::Environments::NestedEnvironmentsResolver do
       extension ::Gitlab::Graphql::Limit::FieldCallCount, limit: 1
     end
@@ -388,7 +339,7 @@ module Types
       Types::Packages::Protection::RuleType.connection_type,
       null: true,
       description: 'Packages protection rules for the project.',
-      experiment: { milestone: '16.6' },
+      alpha: { milestone: '16.6' },
       resolver: Resolvers::ProjectPackagesProtectionRulesResolver
 
     field :jobs,
@@ -411,8 +362,7 @@ module Types
 
     field :pipelines,
       null: true,
-      calls_gitaly: true,
-      description: 'Pipelines of the project.',
+      description: 'Build pipelines of the project.',
       extras: [:lookahead],
       resolver: Resolvers::Ci::ProjectPipelinesResolver
 
@@ -427,18 +377,17 @@ module Types
       null: true,
       description: 'List of pipeline trigger tokens.',
       resolver: Resolvers::Ci::PipelineTriggersResolver,
-      experiment: { milestone: '16.3' }
+      alpha: { milestone: '16.3' }
 
     field :pipeline, Types::Ci::PipelineType,
       null: true,
-      description: 'Pipeline of the project. If no arguments are provided, returns the latest pipeline for the ' \
-        'head commit on the default branch',
+      description: 'Build pipeline of the project.',
       extras: [:lookahead],
       resolver: Resolvers::Ci::ProjectPipelineResolver
 
     field :pipeline_counts, Types::Ci::PipelineCountsType,
       null: true,
-      description: 'Pipeline counts of the project.',
+      description: 'Build pipeline counts of the project.',
       resolver: Resolvers::Ci::ProjectPipelineCountsResolver
 
     field :ci_variables, Types::Ci::ProjectVariableType.connection_type,
@@ -554,31 +503,18 @@ module Types
       resolver: Resolvers::ReleasesResolver.single,
       authorize: :read_release
 
-    field :container_tags_expiration_policy, Types::ContainerRegistry::ContainerTagsExpirationPolicyType,
-      null: true,
-      description: 'Container tags expiration policy of the project.',
-      method: :container_expiration_policy,
-      authorize: :read_container_image
-
     field :container_expiration_policy, Types::ContainerExpirationPolicyType,
       null: true,
-      deprecated: { reason: 'Use `container_tags_expiration_policy`', milestone: '17.5' },
       description: 'Container expiration policy of the project.'
 
-    field :container_protection_repository_rules,
+    field :container_registry_protection_rules,
       Types::ContainerRegistry::Protection::RuleType.connection_type,
       null: true,
       description: 'Container protection rules for the project.',
-      experiment: { milestone: '16.10' },
+      alpha: { milestone: '16.10' },
       resolver: Resolvers::ProjectContainerRegistryProtectionRulesResolver
 
-    field :container_protection_tag_rules,
-      Types::ContainerRegistry::Protection::TagRuleType.connection_type,
-      null: true,
-      experiment: { milestone: '17.8' },
-      description: 'Container repository tag protection rules for the project.'
-
-    field :container_repositories, Types::ContainerRegistry::ContainerRepositoryType.connection_type,
+    field :container_repositories, Types::ContainerRepositoryType.connection_type,
       null: true,
       description: 'Container repositories of the project.',
       resolver: Resolvers::ContainerRepositoriesResolver
@@ -589,7 +525,7 @@ module Types
 
     field :label, Types::LabelType,
       null: true,
-      description: 'Label available on the project.' do
+      description: 'Label available on this project.' do
       argument :title, GraphQL::Types::String,
         required: true,
         description: 'Title of the label.'
@@ -608,7 +544,7 @@ module Types
     field :pipeline_analytics, Types::Ci::AnalyticsType,
       null: true,
       description: 'Pipeline analytics.',
-      resolver: Resolvers::Ci::PipelineAnalyticsResolver
+      resolver: Resolvers::Ci::ProjectPipelineAnalyticsResolver
 
     field :ci_template, Types::Ci::TemplateType,
       null: true,
@@ -619,19 +555,6 @@ module Types
       null: true,
       description: 'The CI Job Tokens scope of access.',
       resolver: Resolvers::Ci::JobTokenScopeResolver
-
-    field :ci_job_token_scope_allowlist, Types::Ci::JobTokenScope::AllowlistType,
-      null: true,
-      experiment: { milestone: '17.6' },
-      description: 'List of CI job token scopes where the project is the source.',
-      resolver: Resolvers::Ci::JobTokenScopeAllowlistResolver
-
-    field :ci_job_token_auth_logs, Types::Ci::JobTokenAuthLogType.connection_type,
-      null: true,
-      experiment: { milestone: '17.6' },
-      description: 'The CI Job Tokens authorization logs.',
-      extras: [:lookahead],
-      resolver: Resolvers::Ci::JobTokenAuthLogsResolver
 
     field :timelogs, Types::TimelogType.connection_type,
       null: true,
@@ -676,10 +599,6 @@ module Types
       null: true,
       description: 'Template used to create squash commit message in merge requests.'
 
-    field :merge_request_title_regex, GraphQL::Types::String,
-      null: true,
-      description: 'Regex used to validate the title of merge requests.'
-
     field :labels, Types::LabelType.connection_type,
       null: true,
       description: 'Labels available on this project.',
@@ -692,7 +611,7 @@ module Types
     field :timelog_categories, Types::TimeTracking::TimelogCategoryType.connection_type,
       null: true,
       description: "Timelog categories for the project.",
-      experiment: { milestone: '15.3' }
+      alpha: { milestone: '15.3' }
 
     field :fork_targets, Types::NamespaceType.connection_type,
       resolver: Resolvers::Projects::ForkTargetsResolver,
@@ -700,15 +619,10 @@ module Types
 
     field :fork_details, Types::Projects::ForkDetailsType,
       calls_gitaly: true,
-      experiment: { milestone: '15.7' },
+      alpha: { milestone: '15.7' },
       authorize: :read_code,
       resolver: Resolvers::Projects::ForkDetailsResolver,
       description: 'Details of the fork project compared to its upstream project.'
-
-    field :forked_from, Types::ProjectType,
-      null: true,
-      description: 'Project the project was forked from.',
-      method: :forked_from_project
 
     field :branch_rules, Types::Projects::BranchRuleType.connection_type,
       null: true,
@@ -728,12 +642,11 @@ module Types
     field :data_transfer, Types::DataTransfer::ProjectDataTransferType,
       null: true, # disallow null once data_transfer_monitoring feature flag is rolled-out! https://gitlab.com/gitlab-org/gitlab/-/issues/391682
       resolver: Resolvers::DataTransfer::ProjectDataTransferResolver,
-      description: 'Data transfer data point for a specific period. ' \
-        'This is mocked data under a development feature flag.'
+      description: 'Data transfer data point for a specific period. This is mocked data under a development feature flag.'
 
     field :visible_forks, Types::ProjectType.connection_type,
       null: true,
-      experiment: { milestone: '15.10' },
+      alpha: { milestone: '15.10' },
       description: "Visible forks of the project." do
       argument :minimum_access_level,
         type: ::Types::AccessLevelEnum,
@@ -747,12 +660,12 @@ module Types
       description: 'Flow metrics for value stream analytics.',
       method: :project_namespace,
       authorize: :read_cycle_analytics,
-      experiment: { milestone: '15.10' }
+      alpha: { milestone: '15.10' }
 
     field :commit_references, ::Types::CommitReferencesType,
       null: true,
       resolver: Resolvers::Projects::CommitReferencesResolver,
-      experiment: { milestone: '16.0' },
+      alpha: { milestone: '16.0' },
       description: "Get tag names containing a given commit."
 
     field :autocomplete_users,
@@ -773,14 +686,9 @@ module Types
 
     field :ml_models, ::Types::Ml::ModelType.connection_type,
       null: true,
-      experiment: { milestone: '16.8' },
+      alpha: { milestone: '16.8' },
       description: 'Finds machine learning models',
       resolver: Resolvers::Ml::FindModelsResolver
-
-    field :ml_experiments, ::Types::Ml::ExperimentType.connection_type,
-      null: true,
-      description: 'Find machine learning experiments',
-      resolver: ::Resolvers::Ml::FindExperimentsResolver
 
     field :allows_multiple_merge_request_assignees,
       GraphQL::Types::Boolean,
@@ -802,16 +710,15 @@ module Types
 
     field :protectable_branches,
       [GraphQL::Types::String],
-      description: 'List of unprotected branches, ignoring any wildcard branch rules.',
+      description: 'List of unprotected branches, ignoring any wildcard branch rules',
       null: true,
       calls_gitaly: true,
-      experiment: { milestone: '16.9' },
-      authorize: :read_code
+      alpha: { milestone: '16.9' }
 
     field :project_plan_limits, Types::ProjectPlanLimitsType,
       resolver: Resolvers::Projects::PlanLimitsResolver,
       description: 'Plan limits for the current project.',
-      experiment: { milestone: '16.9' },
+      alpha: { milestone: '16.9' },
       null: true
 
     field :available_deploy_keys, Types::AccessLevels::DeployKeyType.connection_type,
@@ -822,41 +729,13 @@ module Types
       authorize: :admin_project do
         argument :title_query, GraphQL::Types::String,
           required: false,
-          description: 'Term by which to search deploy key titles.'
+          description: 'Term by which to search deploy key titles'
       end
 
     field :pages_deployments, Types::PagesDeploymentType.connection_type, null: true,
       resolver: Resolvers::PagesDeploymentsResolver,
       connection: true,
       description: "List of the project's Pages Deployments."
-
-    field :pages_force_https, GraphQL::Types::Boolean,
-      null: false,
-      description: "Project's Pages site redirects unsecured connections to HTTPS."
-
-    field :pages_use_unique_domain, GraphQL::Types::Boolean,
-      null: false,
-      description: "Project's Pages site uses a unique subdomain."
-
-    def ci_pipeline_creation_request(request_id:)
-      ::Ci::PipelineCreation::Requests.get_request(object, request_id)
-    end
-
-    def pages_force_https
-      project.pages_https_only?
-    end
-
-    def pages_use_unique_domain
-      lazy_project_settings = BatchLoader::GraphQL.for(object.id).batch do |project_ids, loader|
-        ::ProjectSetting.for_projects(project_ids).each do |project_setting|
-          loader.call(project_setting.project_id, project_setting)
-        end
-      end
-
-      Gitlab::Graphql::Lazy.with_value(lazy_project_settings) do |settings|
-        (settings || object.project_setting).pages_unique_domain_enabled?
-      end
-    end
 
     def protectable_branches
       ProtectableDropdown.new(project, :branches).protectable_ref_names
@@ -875,17 +754,12 @@ module Types
       end
     end
 
-    def container_protection_tag_rules
-      # Immutable tag rules are added in EE extension
-      object.container_registry_protection_tag_rules.mutable
-    end
-
     {
       issues: "Issues are",
-      merge_requests: "Merge requests are",
+      merge_requests: "Merge Requests are",
       wiki: 'Wikis are',
       snippets: 'Snippets are',
-      container_registry: 'Container registry is'
+      container_registry: 'Container Registry is'
     }.each do |feature, name_string|
       field "#{feature}_enabled", GraphQL::Types::Boolean, null: true,
         description: "Indicates if #{name_string} enabled for the current user"
@@ -909,6 +783,10 @@ module Types
     end
 
     markdown_field :description_html, null: true
+
+    def avatar_url
+      object.avatar_url(only_path: false)
+    end
 
     def jobs_enabled
       object.feature_available?(:builds, context[:current_user])
@@ -938,29 +816,12 @@ module Types
       Gitlab::Graphql::Lazy.with_value(lazy_catalog_resource, &:present?)
     end
 
-    def explore_catalog_path
-      return unless project.catalog_resource
-
-      Gitlab::Routing.url_helpers.explore_catalog_path(project.catalog_resource)
-    end
-
     def statistics
       Gitlab::Graphql::Loaders::BatchProjectStatisticsLoader.new(object.id).find
     end
 
     def container_repositories_count
       project.container_repositories.size
-    end
-
-    def ci_pipeline_creation_inputs(ref:)
-      response = ::Ci::PipelineCreation::FindPipelineInputsService.new(
-        current_user: context[:current_user],
-        project: object,
-        ref: ref).execute
-
-      raise Gitlab::Graphql::Errors::ArgumentError, response.message if response.error?
-
-      response.payload[:inputs].all_inputs
     end
 
     def ci_config_variables(ref:)
@@ -992,11 +853,7 @@ module Types
     def service_desk_address
       return unless Ability.allowed?(current_user, :admin_issue, project)
 
-      ::ServiceDesk::Emails.new(object).address
-    end
-
-    def service_desk_enabled
-      ::ServiceDesk.enabled?(project)
+      object.service_desk_address
     end
 
     def languages
@@ -1046,20 +903,6 @@ module Types
       )
     end
 
-    def marked_for_deletion_on
-      ## marked_for_deletion_at is deprecated in our v5 REST API in favor of marked_for_deletion_on
-      ## https://docs.gitlab.com/ee/api/projects.html#removals-in-api-v5
-      return unless project.adjourned_deletion?
-
-      project.marked_for_deletion_at
-    end
-
-    def permanent_deletion_date
-      return unless project.adjourned_deletion_configured?
-
-      permanent_deletion_date_formatted(project) || permanent_deletion_date_formatted
-    end
-
     private
 
     def project
@@ -1069,7 +912,7 @@ module Types
     def add_file_docs_link
       ActionController::Base.helpers.link_to _('add at least one file to the repository'),
         Rails.application.routes.url_helpers.help_page_url(
-          'user/project/repository/_index.md',
+          'user/project/repository/index.md',
           anchor: 'add-files-to-a-repository'),
         target: '_blank',
         rel: 'noopener noreferrer'

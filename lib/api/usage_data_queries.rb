@@ -23,9 +23,11 @@ module API
       end
 
       get 'queries' do
-        data = ::ServicePing::QueriesServicePing.for_current_reporting_cycle.pick(:payload) || {}
+        Gitlab::QueryLimiting.disable!('https://gitlab.com/gitlab-org/gitlab/-/issues/325534')
 
-        present data
+        queries = Gitlab::Usage::ServicePingReport.for(output: :metrics_queries)
+
+        present queries
       end
     end
   end

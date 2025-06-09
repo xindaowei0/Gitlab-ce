@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Ci::PersistentRef, feature_category: :continuous_integration do
+RSpec.describe Ci::PersistentRef do
   it 'cleans up persistent refs async after pipeline finished' do
     pipeline = create(:ci_pipeline, :running)
 
@@ -68,7 +68,7 @@ RSpec.describe Ci::PersistentRef, feature_category: :continuous_integration do
 
     context 'when a persistent ref does not exist' do
       it 'creates a persistent ref' do
-        expect(subject).to be_truthy
+        subject
 
         expect(pipeline.persistent_ref).to be_exist
       end
@@ -77,7 +77,7 @@ RSpec.describe Ci::PersistentRef, feature_category: :continuous_integration do
         let(:sha) { 'not-exist' }
 
         it 'fails to create a persistent ref' do
-          expect(subject).to be_falsy
+          subject
 
           expect(pipeline.persistent_ref).not_to be_exist
         end
@@ -92,7 +92,7 @@ RSpec.describe Ci::PersistentRef, feature_category: :continuous_integration do
       it 'overwrites a persistent ref' do
         expect(project.repository).to receive(:create_ref).and_call_original
 
-        expect(subject).to be_truthy
+        subject
       end
     end
   end

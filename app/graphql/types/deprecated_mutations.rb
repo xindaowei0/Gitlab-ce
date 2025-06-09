@@ -5,8 +5,7 @@ module Types
     extend ActiveSupport::Concern
 
     prepended do
-      mount_aliased_mutation 'WorkItemExport', Mutations::WorkItems::CSV::Export,
-        deprecated: { reason: 'Use WorkItemsCsvExport', milestone: '18.0' }
+      # placeholder for any FOSS mutations to be deprecated
     end
   end
 end

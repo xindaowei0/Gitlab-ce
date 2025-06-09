@@ -25,22 +25,14 @@ module Mutations
             reason: 'Outbound job token scope is being removed. This field can now only be set to INBOUND',
             milestone: '16.9'
           },
-          description: 'Direction of access, which defaults to inbound.'
+          description: 'Direction of access, which defaults to outbound.'
 
-        field :ci_job_token_scope_allowlist_entry,
-          Types::Ci::JobTokenScope::AllowlistEntryType,
-          null: true,
-          experiment: { milestone: '17.6' },
-          description: "Allowlist entry for the CI job token's access scope."
-
-        field :ci_job_token_scope, # rubocop: disable GraphQL/ExtractType -- no value for now
+        field :ci_job_token_scope,
           Types::Ci::JobTokenScopeType,
           null: true,
-          description: "CI job token's access scope."
+          description: "CI job token's scope of access."
 
-        def resolve(
-          project_path:, target_project_path:,
-          direction: ::Types::Ci::JobTokenScope::DirectionEnum.values["INBOUND"].value)
+        def resolve(project_path:, target_project_path:, direction: :outbound)
           project = authorized_find!(project_path)
           target_project = Project.find_by_full_path(target_project_path)
 
@@ -51,13 +43,11 @@ module Mutations
           if result.success?
             {
               ci_job_token_scope: ::Ci::JobToken::Scope.new(project),
-              ci_job_token_scope_allowlist_entry: result.payload,
               errors: []
             }
           else
             {
               ci_job_token_scope: nil,
-              ci_job_token_scope_allowlist_entry: nil,
               errors: [result.message]
             }
           end

@@ -155,9 +155,9 @@ RSpec.describe SearchController, feature_category: :global_search do
         using RSpec::Parameterized::TableSyntax
         render_views
 
-        context 'when global_search_block_anonymous_searches_enabled is disabled' do
+        context 'when block_anonymous_global_searches is disabled' do
           before do
-            stub_application_setting(global_search_block_anonymous_searches_enabled: false)
+            stub_feature_flags(block_anonymous_global_searches: false)
           end
 
           it 'omits pipeline status from load' do
@@ -212,11 +212,7 @@ RSpec.describe SearchController, feature_category: :global_search do
           end
         end
 
-        context 'when global_search_block_anonymous_searches_enabled is enabled' do
-          before do
-            stub_application_setting(global_search_block_anonymous_searches_enabled: true)
-          end
-
+        context 'when block_anonymous_global_searches is enabled' do
           context 'for unauthenticated user' do
             before do
               sign_out(user)
@@ -252,9 +248,9 @@ RSpec.describe SearchController, feature_category: :global_search do
           end
         end
 
-        context 'when anonymous_searches_allowed is disabled' do
+        context 'when allow_anonymous_searches is disabled' do
           before do
-            stub_application_setting(anonymous_searches_allowed: false)
+            stub_feature_flags(allow_anonymous_searches: false)
           end
 
           context 'for unauthenticated user' do
@@ -266,33 +262,36 @@ RSpec.describe SearchController, feature_category: :global_search do
               get :show, params: { scope: 'projects', search: '*' }
 
               expect(response).to redirect_to new_user_session_path
-              expect(flash[:alert]).to match(/You need to sign in or sign up before continuing/)
+              expect(flash[:alert]).to match(/You must be logged in/)
             end
           end
         end
 
-        context 'for tab feature flags' do
-          subject(:show) { get :show, params: { scope: scope, search: 'term' }, format: :html }
+        context 'tab feature flags' do
+          subject { get :show, params: { scope: scope, search: 'term' }, format: :html }
 
-          where(:admin_setting, :scope) do
-            :global_search_issues_enabled         | 'issues'
-            :global_search_merge_requests_enabled | 'merge_requests'
-            :global_search_users_enabled          | 'users'
+          where(:feature_flag, :scope) do
+            :global_search_code_tab           | 'blobs'
+            :global_search_issues_tab         | 'issues'
+            :global_search_merge_requests_tab | 'merge_requests'
+            :global_search_wiki_tab           | 'wiki_blobs'
+            :global_search_commits_tab        | 'commits'
+            :global_search_users_tab          | 'users'
           end
 
           with_them do
             it 'returns 200 if flag is enabled' do
-              stub_application_setting(admin_setting => true)
+              stub_feature_flags(feature_flag => true)
 
-              show
+              subject
 
               expect(response).to have_gitlab_http_status(:ok)
             end
 
             it 'redirects with alert if flag is disabled' do
-              stub_application_setting(admin_setting => false)
+              stub_feature_flags(feature_flag => false)
 
-              show
+              subject
 
               expect(response).to redirect_to search_path
               expect(controller).to set_flash[:alert].to(/Global Search is disabled for this scope/)
@@ -441,38 +440,6 @@ RSpec.describe SearchController, feature_category: :global_search do
           end
         end
       end
-
-      context 'when search term is invalid' do
-        it 'sets @scope even when search_term_valid? returns false' do
-          long_search_term = 'a' * (Gitlab::Search::Params::SEARCH_CHAR_LIMIT + 1)
-
-          get :show, params: { search: long_search_term, scope: 'issues' }
-
-          expect(assigns(:scope)).to be_present
-          expect(assigns(:search_type)).to be_present
-          expect(assigns(:scope)).to eq('issues')
-
-          expect(flash[:alert]).to include('characters')
-        end
-
-        it 'sets @scope even when terms count is invalid' do
-          too_many_terms = Array.new(Gitlab::Search::Params::SEARCH_TERM_LIMIT + 1, 'term').join(' ')
-
-          get :show, params: { search: too_many_terms, scope: 'projects' }
-          expect(assigns(:scope)).to be_present
-          expect(assigns(:search_type)).to be_present
-          expect(assigns(:scope)).to eq('projects')
-
-          expect(flash[:alert]).to include('terms')
-        end
-
-        it 'debugs scope behavior when term is empty' do
-          get :show, params: { search: '', scope: 'blobs', project_id: 1 }
-
-          expect(assigns(:scope)).to be_present
-          expect(assigns(:search_type)).to be_present
-        end
-      end
     end
 
     describe 'GET #count', :aggregate_failures do
@@ -613,7 +580,7 @@ RSpec.describe SearchController, feature_category: :global_search do
       it 'returns an empty array when given abusive search term' do
         get :autocomplete, params: { term: ('hal' * 4000), scope: 'projects' }
         expect(response).to have_gitlab_http_status(:ok)
-        expect(json_response).to be_empty
+        expect(json_response).to match_array([])
       end
 
       describe 'rate limit scope' do
@@ -783,43 +750,6 @@ RSpec.describe SearchController, feature_category: :global_search do
   end
 
   context 'unauthorized user' do
-    describe 'redirecting' do
-      using RSpec::Parameterized::TableSyntax
-
-      where(:restricted_visibility_levels, :anonymous_searches_allowed, :block_anonymous_global_searches, :redirect) do
-        [Gitlab::VisibilityLevel::PUBLIC]   | true  | false | true
-        [Gitlab::VisibilityLevel::PRIVATE]  | true  | false | false
-        nil                                 | true  | false | false
-        nil                                 | false | false | true
-        nil                                 | true  | true  | true
-        nil                                 | false | true  | true
-      end
-
-      with_them do
-        before do
-          stub_application_setting(restricted_visibility_levels: restricted_visibility_levels)
-          stub_application_setting(anonymous_searches_allowed: anonymous_searches_allowed)
-          stub_application_setting(global_search_block_anonymous_searches_enabled: block_anonymous_global_searches)
-        end
-
-        it 'redirects to the sign in/sign up page when it should' do
-          get :show, params: { search: 'hello', scope: 'projects' }
-
-          if redirect
-            expect(response).to redirect_to(new_user_session_path)
-          else
-            expect(response).not_to redirect_to(new_user_session_path)
-          end
-        end
-
-        it 'does not redirect for the opensearch endpoint' do
-          get :opensearch
-
-          expect(response).not_to redirect_to(new_user_session_path)
-        end
-      end
-    end
-
     describe 'search rate limits' do
       using RSpec::Parameterized::TableSyntax
 
@@ -856,28 +786,6 @@ RSpec.describe SearchController, feature_category: :global_search do
         expect(response).to have_gitlab_http_status(:ok)
         expect(doc.css('OpenSearchDescription ShortName').text).to eq('GitLab')
         expect(doc.css('OpenSearchDescription *').map(&:name)).to eq(%w[ShortName Description InputEncoding Image Url SearchForm])
-      end
-    end
-  end
-
-  context 'when CE edition', unless: Gitlab.ee? do
-    describe '#multi_match?' do
-      using RSpec::Parameterized::TableSyntax
-
-      where(:search_type, :scope) do
-        'basic'    | 'blobs'
-        'advanced' | 'blobs'
-        'zoekt'    | 'blobs'
-        'basic'    | 'issues'
-        'advanced' | 'issues'
-        'zoekt'    | 'issues'
-      end
-
-      with_them do
-        it 'returns false' do
-          result = subject.send(:multi_match?, search_type: search_type, scope: scope)
-          expect(result).to be(false)
-        end
       end
     end
   end

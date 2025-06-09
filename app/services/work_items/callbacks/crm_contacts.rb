@@ -18,8 +18,6 @@ module WorkItems
       private
 
       def clear_contacts
-        return unless work_item.customer_relations_contact_ids.present?
-
         call_service({ replace_ids: [] })
       end
 
@@ -29,7 +27,6 @@ module WorkItems
         contact_ids = params[:contact_ids]
         return if contact_ids.nil?
         return if operation_mode_attribute.nil?
-        return if work_item.customer_relations_contact_ids.sort == contact_ids.sort
 
         raise_error(unsupported_work_item_message) if group.nil?
         raise_error(feature_disabled_message) unless feature_enabled?
@@ -52,7 +49,7 @@ module WorkItems
       end
 
       def group
-        @group ||= work_item.resource_parent.crm_group
+        @group ||= work_item.resource_parent.root_ancestor
       end
 
       def operation_mode_attribute

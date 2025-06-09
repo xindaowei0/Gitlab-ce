@@ -2,7 +2,6 @@
 
 class Groups::GroupMembersController < Groups::ApplicationController
   include MembershipActions
-  include Members::InviteModalActions
   include MembersPresentation
   include SortingHelper
   include Gitlab::Utils::StrongMemoize
@@ -19,7 +18,8 @@ class Groups::GroupMembersController < Groups::ApplicationController
 
   before_action only: [:index] do
     push_frontend_feature_flag(:importer_user_mapping, current_user)
-    push_frontend_feature_flag(:importer_user_mapping_allow_bypass_of_confirmation, @group)
+    push_frontend_feature_flag(:service_accounts_crud, @group)
+    push_frontend_feature_flag(:webui_members_inherited_users, current_user)
   end
 
   skip_before_action :check_two_factor_requirement, only: :leave
@@ -56,18 +56,18 @@ class Groups::GroupMembersController < Groups::ApplicationController
 
   private
 
-  def members
-    @members ||= GroupMembersFinder
+  def group_members
+    @group_members ||= GroupMembersFinder
       .new(@group, current_user, params: filter_params)
       .execute(include_relations: requested_relations)
   end
 
   def invited_members
-    members.invite.with_invited_user_state
+    group_members.invite.with_invited_user_state
   end
 
   def non_invited_members
-    members.non_invite
+    group_members.non_invite
   end
 
   def present_invited_members(invited_members)
@@ -96,10 +96,6 @@ class Groups::GroupMembersController < Groups::ApplicationController
 
   def source_type
     _("group")
-  end
-
-  def source
-    group
   end
 
   def members_page_url

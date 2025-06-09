@@ -1,43 +1,35 @@
 ---
-stage: Tenant Scale
-group: Organizations
-info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
+stage: Data Stores
+group: Tenant Scale
 description: Project visibility, search, badges, layout.
-title: Organize work with projects
+info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
-Create projects to host your codebase in GitLab.
-You can also use projects to:
+# Organize work with projects
 
-- Track issues
-- Plan work
-- Collaborate on code
-- Use CI/CD tools to continuously build, test, and deploy your app
+In GitLab, you can create projects to host
+your codebase. You can also use projects to track issues, plan work,
+collaborate on code, and continuously build, test, and use
+built-in CI/CD to deploy your app.
 
 Projects can be available [publicly, internally, or privately](../public_access.md).
 GitLab does not limit the number of private projects you can create.
 
-{{< cards >}}
-
-- [Getting started](../get_started/get_started_projects.md)
-- [Create a project](_index.md)
+- [Getting started](../../user/get_started/get_started_projects.md)
+- [Create a project](index.md)
 - [Manage projects](working_with_projects.md)
 - [Project visibility](../public_access.md)
 - [Project settings](working_with_projects.md)
-- [Description templates](description_templates.md)
-- [Project access tokens](settings/project_access_tokens.md)
-- [Deploy keys](deploy_keys/_index.md)
-- [Deploy tokens](deploy_tokens/_index.md)
-- [Reserved project and group names](../reserved_names.md)
-- [Search](../search/_index.md)
-- [Badges](badges.md)
-- [Project topics](project_topics.md)
-- [Code intelligence](code_intelligence.md)
-- [Import and migrate](import/_index.md)
-- [System notes](system_notes.md)
-- [Transfer a project to another namespace](import/_index.md)
-- [Use a project as a Go package](use_project_as_go_package.md)
-- [Tutorial: Build a protected workflow for your project](../../tutorials/protected_workflow/_index.md)
-- [Troubleshooting](troubleshooting.md)
-
-{{< /cards >}}
+- [Description templates](../../user/project/description_templates.md)
+- [Project access tokens](../project/settings/project_access_tokens.md)
+- [Deploy keys](../../user/project/deploy_keys/index.md)
+- [Deploy tokens](../../user/project/deploy_tokens/index.md)
+- [Share projects](../project/members/share_project_with_groups.md)
+- [Reserved project and group names](../../user/reserved_names.md)
+- [Search](../../user/search/index.md)
+- [Badges](../../user/project/badges.md)
+- [Code intelligence](../../user/project/code_intelligence.md)
+- [Files](../../user/project/repository/files/index.md)
+- [Migrate projects by using file exports](../../user/project/settings/import_export.md)
+- [System notes](../../user/project/system_notes.md)
+- [Transfer a project to another namespace](../../user/project/import/index.md)

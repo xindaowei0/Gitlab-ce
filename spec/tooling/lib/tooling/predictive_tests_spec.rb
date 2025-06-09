@@ -11,7 +11,6 @@ RSpec.describe Tooling::PredictiveTests, feature_category: :tooling do
   let(:instance)                       { described_class.new }
   let(:matching_tests_initial_content) { 'initial_matching_spec' }
   let(:fixtures_mapping_content)       { '{}' }
-  let(:event_tracker) { instance_double(Tooling::Events::TrackPipelineEvents, send_event: nil) }
 
   attr_accessor :changed_files, :changed_files_path, :fixtures_mapping,
     :matching_js_files, :matching_tests, :views_with_partials
@@ -55,8 +54,7 @@ RSpec.describe Tooling::PredictiveTests, feature_category: :tooling do
       'FRONTEND_FIXTURES_MAPPING_PATH' => fixtures_mapping.path,
       'RSPEC_MATCHING_JS_FILES_PATH' => matching_js_files.path,
       'RSPEC_TESTS_MAPPING_ENABLED' => "false",
-      'RSPEC_TESTS_MAPPING_PATH' => '/tmp/does-not-exist.out',
-      'CI_JOB_ID' => '123'
+      'RSPEC_TESTS_MAPPING_PATH' => '/tmp/does-not-exist.out'
     )
 
     # We write some data to later on verify that we only append to this file.
@@ -64,7 +62,6 @@ RSpec.describe Tooling::PredictiveTests, feature_category: :tooling do
     File.write(fixtures_mapping.path, fixtures_mapping_content)
 
     allow(Gitlab).to receive(:configure)
-    allow(Tooling::Events::TrackPipelineEvents).to receive(:new).and_return(event_tracker)
   end
 
   describe '#execute' do
@@ -73,7 +70,7 @@ RSpec.describe Tooling::PredictiveTests, feature_category: :tooling do
     context 'when ENV variables are missing' do
       before do
         stub_env(
-          'RSPEC_CHANGED_FILES_PATH' => nil,
+          'RSPEC_CHANGED_FILES_PATH' => '',
           'FRONTEND_FIXTURES_MAPPING_PATH' => ''
         )
       end
@@ -109,15 +106,8 @@ RSpec.describe Tooling::PredictiveTests, feature_category: :tooling do
       context 'when some files used for frontend fixtures were changed' do
         let(:changed_files_content) { 'app/models/todo.rb' }
         let(:changed_files_matching_test) { 'spec/models/todo_spec.rb' }
+        let(:additional_matching_tests) { 'spec/models/every_model_spec.rb' }
         let(:matching_frontend_fixture) { 'tmp/tests/frontend/fixtures-ee/todos/todos.html' }
-
-        let(:additional_matching_tests) do
-          %w[
-            spec/models/every_model_spec.rb
-            spec/lib/gitlab/import_export/model_configuration_spec.rb
-          ].sort.join(' ')
-        end
-
         let(:fixtures_mapping_content) do
           JSON.dump(changed_files_matching_test => [matching_frontend_fixture]) # rubocop:disable Gitlab/Json
         end
@@ -138,18 +128,6 @@ RSpec.describe Tooling::PredictiveTests, feature_category: :tooling do
           expect { subject }.not_to change { File.read(views_with_partials.path) }
           expect { subject }.not_to change { File.read(fixtures_mapping.path) }
           expect { subject }.not_to change { File.read(matching_js_files.path) }
-        end
-
-        it "sends number of tests selected via internal events" do
-          subject
-
-          expect(event_tracker).to have_received(:send_event).with(
-            "glci_predictive_tests_count",
-            label: "test-count",
-            value: File.read(matching_tests.path).split(" ").length,
-            property: "described_class",
-            extra_properties: { ci_job_id: '123' }
-          )
         end
       end
     end

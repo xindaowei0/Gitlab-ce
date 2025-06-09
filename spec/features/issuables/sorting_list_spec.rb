@@ -13,13 +13,6 @@ RSpec.describe 'Sort Issuable List', feature_category: :team_planning do
   let(:first_updated_issuable) { issuables.order_updated_asc.first }
   let(:last_updated_issuable) { issuables.order_updated_desc.first }
 
-  before do
-    # TODO: When removing the feature flag,
-    # we won't need the tests for the issues listing page, since we'll be using
-    # the work items listing page.
-    stub_feature_flags(work_item_planning_view: false)
-  end
-
   context 'for merge requests' do
     include MergeRequestHelpers
 
@@ -53,7 +46,7 @@ RSpec.describe 'Sort Issuable List', feature_category: :team_planning do
         let(:issuable_type) { :merge_request }
 
         it 'is "created date"' do
-          visit_merge_requests_with_state(project, 'opened')
+          visit_merge_requests_with_state(project, 'open')
 
           expect(selected_sort_order).to eq('created date')
           expect(first_merge_request).to include(last_created_issuable.title)
@@ -102,7 +95,7 @@ RSpec.describe 'Sort Issuable List', feature_category: :team_planning do
       let(:issuable_type) { :merge_request }
 
       it 'supports sorting in asc and desc order' do
-        visit_merge_requests_with_state(project, 'opened')
+        visit_merge_requests_with_state(project, 'open')
 
         select_from_listbox('Updated date', from: 'Created date')
 
@@ -217,7 +210,7 @@ RSpec.describe 'Sort Issuable List', feature_category: :team_planning do
   end
 
   def selected_sort_order
-    find('.sort-dropdown-container').text.downcase
+    find('.filter-dropdown-container .gl-new-dropdown button').text.downcase
   end
 
   def visit_merge_requests_with_state(project, state)

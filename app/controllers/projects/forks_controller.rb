@@ -82,8 +82,7 @@ class Projects::ForksController < Projects::ApplicationController
     elsif continue_params[:to]
       redirect_to continue_params[:to], notice: continue_params[:notice]
     else
-      redirect_to project_path(@forked_project),
-        notice: "The project '#{@forked_project.name}' was successfully forked."
+      redirect_to project_path(@forked_project), notice: "The project '#{@forked_project.name}' was successfully forked."
     end
   end
 
@@ -136,11 +135,9 @@ class Projects::ForksController < Projects::ApplicationController
   end
 
   def load_namespaces_with_associations
-    @load_namespaces_with_associations ||= fork_service
-      .valid_fork_targets(only_groups: true)
-      .with_deletion_schedule_only
-      .with_route
-      .with_namespace_details
+    # rubocop: disable CodeReuse/ActiveRecord
+    @load_namespaces_with_associations ||= fork_service.valid_fork_targets(only_groups: true).preload(:route)
+    # rubocop: enable CodeReuse/ActiveRecord
   end
 
   def memberships_hash

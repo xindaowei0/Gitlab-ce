@@ -1,20 +1,10 @@
 # frozen_string_literal: true
 
 class GraphqlController < ApplicationController
-  include Gitlab::Auth::AuthFinders
   extend ::Gitlab::Utils::Override
 
   # Unauthenticated users have access to the API for public data
   skip_before_action :authenticate_user!
-  # This is already handled by authorize_access_api!
-  skip_before_action :active_user_check
-  # CSRF protection is only necessary when the request is authenticated via a session cookie.
-  # Also, we allow anonymous users to access the API without a CSRF token so that it is easier for users
-  # to get started with our GraphQL API.
-  skip_before_action :verify_authenticity_token, if: -> {
-    current_user.nil? || sessionless_user? || !any_mutating_query?
-  }
-  skip_before_action :check_two_factor_requirement, if: -> { sessionless_user? }
 
   # Header can be passed by tests to disable SQL query limits.
   DISABLE_SQL_QUERY_LIMIT_HEADER = 'HTTP_X_GITLAB_DISABLE_SQL_QUERY_LIMIT'
@@ -26,11 +16,29 @@ class GraphqlController < ApplicationController
   CACHED_INTROSPECTION_QUERY_STRING = CachedIntrospectionQuery.query_string
   INTROSPECTION_QUERY_OPERATION_NAME = 'IntrospectionQuery'
 
+  # If a user is using their session to access GraphQL, we need to have session
+  # storage, since the admin-mode check is session wide.
+  # We can't enable this for anonymous users because that would cause users using
+  # enforced SSO from using an auth token to access the API.
+  skip_around_action :set_session_storage, unless: :current_user
+
+  # Allow missing CSRF tokens, this would mean that if a CSRF is invalid or missing,
+  # the user won't be authenticated but can proceed as an anonymous user.
+  #
+  # If a CSRF is valid, the user is authenticated. This makes it easier to play
+  # around in GraphiQL.
+  protect_from_forgery with: :null_session, only: :execute
+
   # must come first: current_user is set up here
-  prepend_before_action { authenticate_sessionless_user!(:graphql_api) }
+  before_action(only: [:execute]) do
+    if Feature.enabled? :graphql_minimal_auth_methods # rubocop:disable Gitlab/FeatureFlagWithoutActor -- reverting MR
+      authenticate_graphql
+    else
+      authenticate_sessionless_user!(:api)
+    end
+  end
 
   before_action :authorize_access_api!
-  before_action(only: [:execute]) { check_dpop! }
   before_action :set_user_last_activity
   before_action :track_vs_code_usage
   before_action :track_jetbrains_usage
@@ -80,25 +88,6 @@ class GraphqlController < ApplicationController
     end
   end
 
-  rescue_from Gitlab::Auth::DpopValidationError do |exception|
-    log_exception(exception)
-
-    render_error(exception.message, status: :unauthorized)
-  end
-
-  # ApplicationController has similar rescues but we declare these again here because the
-  # `rescue_from StandardError` above would prevent these from bubbling up to ApplicationController.
-  # These also return errors in a JSON format similar to GraphQL errors.
-  rescue_from ActionController::InvalidAuthenticityToken do |exception|
-    render_error(exception.message, status: :unprocessable_entity)
-  end
-
-  rescue_from RateLimitedService::RateLimitedError do |e|
-    e.log_request(request, current_user)
-
-    render_error(e.message, status: :too_many_requests)
-  end
-
   rescue_from Gitlab::Auth::TooManyIps do |exception|
     log_exception(exception)
 
@@ -134,17 +123,21 @@ class GraphqlController < ApplicationController
 
   private
 
-  def check_dpop!
-    return unless !!sessionless_user? # DPoP is only enforced on token-based authentication
-    return unless current_user && Feature.enabled?(:dpop_authentication, current_user)
+  # unwound from SessionlessAuthentication concern
+  # use a minimal subset of Gitlab::Auth::RequestAuthenticator.find_sessionless_user
+  # so only token types allowed for GraphQL can authenticate users
+  # CI_JOB_TOKENs are not allowed for now, since their access is too broad
+  def authenticate_graphql
+    user = request_authenticator.find_user_from_web_access_token(:api, scopes: authorization_scopes)
+    user ||= request_authenticator.find_user_from_personal_access_token_for_api_or_git
+    sessionless_sign_in(user) if user
+  rescue Gitlab::Auth::AuthenticationError
+    nil
+  end
 
-    token = extract_personal_access_token
-    return unless PersonalAccessToken.find_by_token(token.to_s) # The token is not PAT, exit early
-
-    # For authenticated requests we check if the user has DPoP enabled
-    ::Auth::DpopAuthenticationService.new(current_user: current_user,
-      personal_access_token_plaintext: token,
-      request: current_request).execute
+  # Overridden in EE
+  def authorization_scopes
+    [:api, :read_api]
   end
 
   def permitted_params
@@ -197,12 +190,11 @@ class GraphqlController < ApplicationController
     disable_reference = request.headers[DISABLE_SQL_QUERY_LIMIT_HEADER]
     return unless disable_reference
 
-    first, second = disable_reference.split(',')
-
-    if first.match?(/^\d+$/)
-      Gitlab::QueryLimiting.disable!(second, new_threshold: first&.to_i)
+    disable_issue, new_threshold = disable_reference.split(';')
+    if new_threshold
+      Gitlab::QueryLimiting.disable!(disable_issue, new_threshold: new_threshold&.to_i)
     else
-      Gitlab::QueryLimiting.disable!(first)
+      Gitlab::QueryLimiting.disable!(disable_issue)
     end
   end
 
@@ -254,7 +246,7 @@ class GraphqlController < ApplicationController
   end
 
   def query
-    GraphQL::Language.escape_single_quoted_newlines(permitted_params.fetch(:query, '').to_s)
+    GraphQL::Language.escape_single_quoted_newlines(permitted_params.fetch(:query, ''))
   end
 
   def multiplex_param

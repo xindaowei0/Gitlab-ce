@@ -166,38 +166,6 @@ RSpec.describe API::Commits, feature_category: :source_code_management do
             it_behaves_like 'project commits'
           end
 
-          context 'with a range of refs' do
-            let(:route) { "/projects/#{project_id}/repository/commits?ref_name=#{Gitlab::Git::SHA1_EMPTY_TREE_ID}..HEAD" }
-
-            it_behaves_like 'project commits'
-          end
-
-          context 'with HEAD' do
-            let(:route) { "/projects/#{project_id}/repository/commits?ref_name=HEAD" }
-
-            it_behaves_like 'project commits'
-          end
-
-          context 'with incorrect ref_name parameter' do
-            context 'when starts with -' do
-              let(:route) { "/projects/#{project_id}/repository/commits?ref_name=-main" }
-
-              it_behaves_like '400 response' do
-                let(:request) { get api(route, user) }
-                let(:message) { 'ref_name is invalid' }
-              end
-            end
-
-            context 'when includes a whitespace' do
-              let(:route) { "/projects/#{project_id}/repository/commits?ref_name=main branch" }
-
-              it_behaves_like '400 response' do
-                let(:request) { get api(route, user) }
-                let(:message) { 'ref_name is invalid' }
-              end
-            end
-          end
-
           context 'with author parameter' do
             let(:params) { { author: 'Zaporozhets' } }
 
@@ -552,20 +520,6 @@ RSpec.describe API::Commits, feature_category: :source_code_management do
               let(:message) { '404 Project Not Found' }
             end
           end
-        end
-      end
-
-      context 'when authenticated with a token that has the ai_workflows scope' do
-        let(:oauth_token) { create(:oauth_access_token, user: user, scopes: [:ai_workflows]) }
-        let(:commits) { project.repository.commits("master", limit: 2) }
-
-        before do
-          get api("/projects/#{project_id}/repository/commits", oauth_access_token: oauth_token)
-        end
-
-        it 'is successful' do
-          expect(response).to have_gitlab_http_status(:ok)
-          expect(json_response.first["id"]).to eq(commits.first.id)
         end
       end
     end
@@ -1024,16 +978,6 @@ RSpec.describe API::Commits, feature_category: :source_code_management do
             end
           end
         end
-      end
-
-      context 'when authenticated with a token that has the ai_workflows scope' do
-        let(:oauth_token) { create(:oauth_access_token, user: user, scopes: [:ai_workflows]) }
-
-        before do
-          post api(url, user, oauth_access_token: oauth_token), params: valid_c_params
-        end
-
-        it_behaves_like 'successfully creates the commit'
       end
     end
 
@@ -1694,21 +1638,6 @@ RSpec.describe API::Commits, feature_category: :source_code_management do
         it_behaves_like 'ref with unaccessible pipeline'
       end
     end
-
-    context 'when authenticated', 'with a token that has the ai_workflows scope' do
-      let(:oauth_token) { create(:oauth_access_token, user: user, scopes: [:ai_workflows]) }
-      let(:commit) { project.repository.commit }
-      let(:commit_id) { commit.id }
-
-      before do
-        get api(route, oauth_access_token: oauth_token)
-      end
-
-      it 'is successful' do
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(json_response['id']).to eq(commit.id)
-      end
-    end
   end
 
   describe 'GET /projects/:id/repository/commits/:sha/diff' do
@@ -1937,17 +1866,7 @@ RSpec.describe API::Commits, feature_category: :source_code_management do
 
           create(:diff_note_on_commit, project: project, author: create(:user))
 
-          result = ActiveRecord::QueryRecorder.new { get api(route, current_user) }
-
-          notes_query = /SELECT "note_diff_files".*/
-          authors_query = /SELECT "users".*/
-
-          aggregate_failures "preloads authors and notes_diff_files" do
-            expect(result.occurrences_starting_with(authors_query).count)
-              .to eq(control.occurrences_starting_with(authors_query).count)
-            expect(result.occurrences_starting_with(notes_query).count)
-              .to eq(control.occurrences_starting_with(notes_query).count)
-          end
+          expect { get api(route, current_user) }.not_to exceed_query_limit(control)
         end
       end
     end
@@ -2410,17 +2329,6 @@ RSpec.describe API::Commits, feature_category: :source_code_management do
         expect(json_response['path']).to eq(path)
         expect(json_response['line']).to eq(1)
         expect(json_response['line_type']).to eq('new')
-      end
-
-      it 'creates a tag with /tag quick action' do
-        path = project.repository.commit.raw_diffs.first.new_path
-        post api(route, current_user), params: { note: '/tag quick-action-tag-test some commit message', path: path, line: 1, line_type: 'new' }
-
-        expect(response).to have_gitlab_http_status(:accepted)
-        expect(json_response['commands_changes']).to be_present
-        expect(json_response.dig('commands_changes', 'tag_message')).to eq('some commit message')
-        expect(json_response.dig('commands_changes', 'tag_name')).to eq('quick-action-tag-test')
-        expect(json_response['summary']).to eq(['Tagged this commit to quick-action-tag-test with "some commit message".'])
       end
 
       it 'correctly adds a note for the "old" line type' do

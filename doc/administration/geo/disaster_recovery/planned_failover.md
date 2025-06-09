@@ -1,16 +1,14 @@
 ---
-stage: Tenant Scale
+stage: Systems
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Disaster recovery for planned failover
 ---
 
-{{< details >}}
+# Disaster recovery for planned failover
 
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** Self-managed
 
 The primary use-case of Disaster Recovery is to ensure business continuity in
 the event of unplanned outage, but it can be used in conjunction with a planned
@@ -24,7 +22,7 @@ length of this window is determined by your replication capacity - when the
 data loss.
 
 This document assumes you already have a fully configured, working Geo setup.
-Read this document and the [Disaster Recovery](_index.md) failover
+Read this document and the [Disaster Recovery](index.md) failover
 documentation in full before proceeding. Planned failover is a major operation,
 and if performed incorrectly, there is a high risk of data loss. Consider
 rehearsing the procedure until you are comfortable with the necessary steps and
@@ -32,16 +30,16 @@ have a high degree of confidence in being able to perform them accurately.
 
 ## Not all data is automatically replicated
 
-If you are using any GitLab features that Geo doesn't support,
+If you are using any GitLab features that Geo [doesn't support](../replication/datatypes.md#limitations-on-replicationverification),
 you must make separate provisions to ensure that the **secondary** site has an
 up-to-date copy of any data associated with that feature. This may extend the
-required scheduled maintenance period significantly. A list of features supported by Geo can be found in the [replicated data types table](../replication/datatypes.md#replicated-data-types).
+required scheduled maintenance period significantly.
 
 A common strategy for keeping this period as short as possible for data stored
 in files is to use `rsync` to transfer the data. An initial `rsync` can be
 performed ahead of the maintenance window; subsequent `rsync`s (including a
 final transfer inside the maintenance window) then transfers only the
-changes between the **primary** site and the **secondary** sites.
+*changes* between the **primary** site and the **secondary** sites.
 
 Git repository-centric strategies for using `rsync` effectively can be found in the
 [moving repositories](../../operations/moving_repositories.md) documentation; these strategies can
@@ -61,12 +59,12 @@ site you are about to failover to:
 rsync --archive --perms --delete root@<geo-primary>:/var/opt/gitlab/gitlab-rails/shared/registry/. /var/opt/gitlab/gitlab-rails/shared/registry
 ```
 
-Alternatively, you can [back up](../../backup_restore/_index.md#back-up-gitlab)
+Alternatively, you can [back up](../../../administration/backup_restore/index.md#back-up-gitlab)
 the container registry on the primary site and restore it onto the secondary
 site:
 
 1. On your primary site, back up only the registry and
-   [exclude specific directories from the backup](../../backup_restore/backup_gitlab.md#excluding-specific-data-from-the-backup):
+   [exclude specific directories from the backup](../../../administration/backup_restore/backup_gitlab.md#excluding-specific-data-from-the-backup):
 
    ```shell
    # Create a backup in the /var/opt/gitlab/backups folder
@@ -76,7 +74,7 @@ site:
 1. Copy the backup tarball generated from your primary site to the `/var/opt/gitlab/backups` folder
    on your secondary site.
 
-1. On your secondary site, restore the registry following the [Restore GitLab](../../backup_restore/_index.md#restore-gitlab)
+1. On your secondary site, restore the registry following the [Restore GitLab](../../../administration/backup_restore/index.md#restore-gitlab)
    documentation.
 
 ## Preflight checks
@@ -91,7 +89,7 @@ Each step is described in more detail below.
 
 ### DNS TTL
 
-If you plan to [update the primary domain DNS record](_index.md#step-4-optional-updating-the-primary-domain-dns-record),
+If you plan to [update the primary domain DNS record](index.md#step-4-optional-updating-the-primary-domain-dns-record),
 you may wish to maintain a low TTL to ensure fast propagation of DNS changes.
 
 ### Object storage
@@ -106,7 +104,7 @@ In GitLab 15.1, you can optionally allow GitLab to manage replication of Object 
 
 ### Review the configuration of each **secondary** site
 
-Database settings are automatically replicated to the **secondary** site, but the
+Database settings are automatically replicated to the **secondary**  site, but the
 `/etc/gitlab/gitlab.rb` file must be set up manually, and differs between
 sites. If features such as Mattermost, OAuth or LDAP integration are enabled
 on the **primary** site but not the **secondary** site, they are lost during failover.
@@ -133,7 +131,7 @@ identical on all nodes. Check this by running the following on all nodes and
 comparing the output:
 
 ```shell
-sudo sha256sum /etc/ssh/sshhost /etc/gitlab/gitlab-secrets.json
+sudo sha256sum /etc/ssh/ssh_host* /etc/gitlab/gitlab-secrets.json
 ```
 
 If any files differ, [manually replicate GitLab secrets](../replication/configuration.md#step-1-manually-replicate-secret-gitlab-values) and [replicate SSH host keys](../replication/configuration.md#step-2-manually-replicate-the-primary-sites-ssh-host-keys)
@@ -153,18 +151,21 @@ ensure these processes are close to 100% as possible during active use.
 
 On the **secondary** site:
 
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin area**.
 1. Select **Geo > Sites**.
    Replicated objects (shown in green) should be close to 100%,
    and there should be no failures (shown in red). If a large proportion of
    objects aren't yet replicated (shown in gray), consider giving the site more
    time to complete
 
-   ![Geo admin dashboard showing the synchronization status of a secondary site](img/geo_dashboard_v14_0.png)
+   ![Replication status](../replication/img/geo_dashboard_v14_0.png)
 
 If any objects are failing to replicate, this should be investigated before
 scheduling the maintenance window. Following a planned failover, anything that
 failed to replicate is **lost**.
+
+You can use the [Geo status API](../../../api/geo_nodes.md#retrieve-project-sync-or-verification-failures-that-occurred-on-the-current-node) to review failed objects and
+the reasons for failure.
 
 A common cause of replication failures is the data being missing on the
 **primary** site - you can resolve these failures by restoring the data from backup,
@@ -178,7 +179,7 @@ This [content was moved to another location](background_verification.md).
 
 On the **primary** site:
 
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin area**.
 1. Select **Messages**.
 1. Add a message notifying users on the maintenance window.
    You can check under **Geo > Sites** to estimate how long it
@@ -202,8 +203,8 @@ If a runner is repeatedly unable to connect to a GitLab instance, it stops tryin
 To ensure that all data is replicated to a secondary site, updates (write requests) need to
 be disabled on the **primary** site:
 
-1. Enable [maintenance mode](../../maintenance_mode/_index.md) on the **primary** site.
-1. On the left sidebar, at the bottom, select **Admin**.
+1. Enable [maintenance mode](../../maintenance_mode/index.md) on the **primary** site.
+1. On the left sidebar, at the bottom, select **Admin area**.
 1. Select **Monitoring > Background jobs**.
 1. On the Sidekiq dashboard, select **Cron**.
 1. Select `Disable All` to disable non-Geo periodic background jobs.
@@ -222,7 +223,7 @@ be disabled on the **primary** site:
 1. If you are manually replicating any data not managed by Geo, trigger the
    final replication process now.
 1. On the **primary** site:
-   1. On the left sidebar, at the bottom, select **Admin**.
+   1. On the left sidebar, at the bottom, select **Admin area**.
    1. On the left sidebar, select **Monitoring > Background jobs**.
    1. On the Sidekiq dashboard, select **Queues**, and wait for all queues except
       those with `geo` in the name to drop to 0.
@@ -237,7 +238,7 @@ be disabled on the **primary** site:
       - The Geo log cursor is up to date (0 events behind).
 
 1. On the **secondary** site:
-   1. On the left sidebar, at the bottom, select **Admin**.
+   1. On the left sidebar, at the bottom, select **Admin area**.
    1. On the left sidebar, select **Monitoring > Background jobs**.
    1. On the Sidekiq dashboard, select **Queues**, and wait for all the `geo`
       queues to drop to 0 queued and 0 running jobs.
@@ -249,7 +250,7 @@ At this point, your **secondary** site contains an up-to-date copy of everything
 
 ## Promote the **secondary** site
 
-After the replication is finished, [promote the **secondary** site to a **primary** site](_index.md). This process causes a brief outage on the **secondary** site, and users may need to sign in again. If you follow the steps correctly, the old primary Geo site should still be disabled and user traffic should go to the newly-promoted site instead.
+After the replication is finished, [promote the **secondary** site to a **primary** site](index.md). This process causes a brief outage on the **secondary** site, and users may need to sign in again. If you follow the steps correctly, the old primary Geo site should still be disabled and user traffic should go to the newly-promoted site instead.
 
 When the promotion is completed, the maintenance window is over, and your new **primary** site now
 begins to diverge from the old one. If problems do arise at this point, failing
@@ -259,3 +260,69 @@ in the loss of any data uploaded to the new **primary** in the meantime.
 Don't forget to remove the broadcast message after the failover is complete.
 
 Finally, you can bring the [old site back as a secondary](bring_primary_back.md#configure-the-former-primary-site-to-be-a-secondary-site).
+
+# Recommendations for planned failover
+
+Before proceeding with a planned failover, consider these key recommendations to ensure a smooth transition and minimize risks:
+
+## Plan adequate time for data integrity resolution
+
+Leave sufficient time to resolve data integrity issues such as orphaned database records and files after Geo becomes fully operational. **We recommend 4-6 weeks** for this process.
+
+Data integrity issues are common after Geo replication and may include:
+- Orphaned database records that reference missing files
+- File system objects without corresponding database entries  
+- Inconsistent references between primary and secondary data
+
+Guidance for fixing these errors can be found in the [Geo troubleshooting documentation](/administration/geo/replication/troubleshooting/). When needed, the GitLab support team can help resolve complex data integrity issues.
+
+## Test in a staging environment
+
+Test your migration processes in a staging environment that's identical to your production setup. This allows you to:
+
+- Iron out problems before they impact production
+- Get comfortable with the operational procedures
+- Identify timing requirements for your specific configuration
+- Validate your rollback procedures
+
+The staging environment should match your production environment as closely as possible, including:
+
+- Same GitLab version and configuration
+- Similar data volumes
+- Identical network topology and security configurations
+- Same external integrations (where possible)
+
+## Prepare a fallback plan
+
+Have a comprehensive fallback plan if the cutover does not complete successfully. The original primary site remains intact during the planned failover process, so you should have a documented plan to fall back to it if needed.
+
+Your fallback plan should include:
+
+- Clear decision criteria for when to abort the failover
+- Step-by-step procedures to revert DNS changes
+- Process to re-enable the original primary site
+- Communication plan for notifying users of the rollback
+- Data synchronization strategy if any writes occurred on the new primary
+
+**Important:** Falling back after the promotion is completed may result in data loss, as the new primary site begins to diverge from the old one immediately after promotion. Plan your rollback decision points carefully and execute them before the point of no return.
+
+## Test backup procedures and timing
+
+Test how long a backup takes by performing one ahead of the cutover time to allow you to plan for the downtime required during the actual event.
+
+**Important consideration for Geo environments:** Taking a backup from the replica database used for Geo replication will be cancelled after a short window if WAL (Write-Ahead Logging) transactions are in flight. This is because the replica needs to stay synchronized with the primary.
+
+To work around this limitation, you have several options:
+
+- **Backup from primary** - Take the backup directly from the primary database, though this may slow down database performance during the backup process
+- **Use a dedicated read replica** - Test against another read replica that you disconnect from replication after the initial sync, allowing it to remain static during backup testing
+- **Schedule during low-activity periods** - Time your backup tests during periods of minimal database activity to reduce WAL transaction conflicts
+
+During your backup testing, measure and document:
+
+- Total backup duration for your data volume
+- Impact on system performance during backup
+- Restore time estimates
+- Storage requirements for backup files
+
+This timing information is crucial for planning your maintenance window and setting accurate expectations with stakeholders.

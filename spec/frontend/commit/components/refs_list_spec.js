@@ -1,4 +1,4 @@
-import { GlCollapse, GlButton, GlBadge, GlLoadingIcon, GlSkeletonLoader } from '@gitlab/ui';
+import { GlCollapse, GlButton, GlBadge, GlSkeletonLoader } from '@gitlab/ui';
 import RefsList from '~/projects/commit_box/info/components/refs_list.vue';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import {
@@ -23,16 +23,9 @@ describe('Commit references component', () => {
   const findSkeletonLoader = () => wrapper.findComponent(GlSkeletonLoader);
   const findTippingRefs = () => wrapper.findAllComponents(GlBadge);
   const findContainingRefs = () => wrapper.findComponent(GlCollapse);
-  const findEmptyMessage = () => wrapper.findByText('No related branches found');
-  const findLoadingIcon = () => wrapper.findComponent(GlLoadingIcon);
 
   beforeEach(() => {
     createComponent();
-  });
-
-  it('renders a loading icon when loading', () => {
-    createComponent({ isLoading: true });
-    expect(findLoadingIcon().exists()).toBe(true);
   });
 
   it('renders the namespace passed', () => {
@@ -72,7 +65,7 @@ describe('Commit references component', () => {
     expect(refBadge.attributes('href')).toBe(refUrl);
   });
 
-  it('does not render list of tipping branches or tags if there is no data', () => {
+  it('does not reneder list of tipping branches or tags if there is no data', () => {
     createComponent({ tippingRefs: [] });
     expect(findTippingRefs().exists()).toBe(false);
   });
@@ -81,18 +74,4 @@ describe('Commit references component', () => {
     createComponent({ isLoading: true, containingRefs: [] });
     expect(findSkeletonLoader().exists()).toBe(true);
   });
-
-  it.each`
-    tippingRefs               | hasContainingRefs | shouldShowEmptyMessage
-    ${[]}                     | ${false}          | ${true}
-    ${[]}                     | ${true}           | ${false}
-    ${containingBranchesMock} | ${false}          | ${false}
-    ${containingBranchesMock} | ${true}           | ${false}
-  `(
-    'renders empty message correctly when tippingRefs=$tippingRefs and hasContainingRefs=$hasContainingRefs',
-    ({ tippingRefs, hasContainingRefs, shouldShowEmptyMessage }) => {
-      createComponent({ tippingRefs, hasContainingRefs });
-      expect(findEmptyMessage().exists()).toBe(shouldShowEmptyMessage);
-    },
-  );
 });

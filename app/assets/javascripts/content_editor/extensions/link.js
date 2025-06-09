@@ -50,8 +50,7 @@ export default Link.extend({
       },
       title: {
         title: null,
-        parseHTML: (element) =>
-          element.classList.contains('gfm') ? null : element.getAttribute('title'),
+        parseHTML: (element) => element.getAttribute('title'),
       },
       // only for gollum links (wikis)
       isGollumLink: {
@@ -79,7 +78,7 @@ export default Link.extend({
     return {
       ...this.parent?.(),
       editLink:
-        (attrs = { href: '' }) =>
+        (attrs) =>
         ({ chain }) => {
           chain().setMeta('creatingLink', true).setLink(attrs).run();
         },

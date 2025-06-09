@@ -31,8 +31,7 @@ export default {
     };
   },
   methods: {
-    updateSilentModeSettings(value) {
-      this.silentModeEnabled = value;
+    updateSilentModeSettings() {
       this.isLoading = true;
 
       updateApplicationSettings({
@@ -56,7 +55,7 @@ export default {
 </script>
 <template>
   <gl-toggle
-    :value="silentModeEnabled"
+    v-model="silentModeEnabled"
     label-id="silent-mode-toggle"
     :label="$options.i18n.toggleLabel"
     :is-loading="isLoading"

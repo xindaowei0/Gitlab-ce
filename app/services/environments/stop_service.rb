@@ -12,32 +12,20 @@ module Environments
         )
       end
 
-      unsafe_execute!(environment)
-    end
-
-    ##
-    # Stops the environment without checking user permissions. This
-    # should only be used if initiated by a system action and a user
-    # cannot be specified.
-    def unsafe_execute!(environment)
       if params[:force]
-        actions = []
-
         environment.stop_complete!
       else
-        actions = environment.stop_with_actions!
+        environment.stop_with_actions!(current_user)
       end
 
-      if environment.stopped? || environment.stopping?
-        delete_managed_resources(environment)
-
-        ServiceResponse.success(payload: { environment: environment, actions: actions })
-      else
-        ServiceResponse.error(
+      unless environment.saved_change_to_attribute?(:state)
+        return ServiceResponse.error(
           message: 'Attempted to stop the environment but failed to change the status',
           payload: { environment: environment }
         )
       end
+
+      ServiceResponse.success(payload: { environment: environment })
     end
 
     def execute_for_branch(branch_name)
@@ -54,32 +42,17 @@ module Environments
       created_environments = merge_request.created_environments
 
       if created_environments.any?
-        created_environments.each do |env|
-          # This log message can be removed with https://gitlab.com/gitlab-org/gitlab/-/issues/372965
-          Gitlab::AppJsonLogger.info(
-            message: 'Running new dynamic environment stop logic',
-            project_id: project.id,
-            environment_id: env.id,
-            merge_request_id: merge_request.id,
-            pipeline_id: merge_request.diff_head_pipeline.id
-          )
-
-          execute(env)
-        end
+        # This log message can be removed with https://gitlab.com/gitlab-org/gitlab/-/issues/372965
+        Gitlab::AppJsonLogger.info(message: 'Running new dynamic environment stop logic', project_id: project.id)
+        created_environments.each { |env| execute(env) }
       else
         environments_in_head_pipeline = merge_request.environments_in_head_pipeline(deployment_status: :success)
+        environments_in_head_pipeline.each { |env| execute(env) }
 
-        environments_in_head_pipeline.each do |env|
-          # This log message can be removed with https://gitlab.com/gitlab-org/gitlab/-/issues/372965
-          Gitlab::AppJsonLogger.info(
-            message: 'Running legacy dynamic environment stop logic',
-            project_id: project.id,
-            environment_id: env.id,
-            merge_request_id: merge_request.id,
-            pipeline_id: merge_request.diff_head_pipeline.id
-          )
-
-          execute(env)
+        if environments_in_head_pipeline.any?
+          # If we don't see a message often, we'd be able to remove this path. (or likely in GitLab 16.0)
+          # See https://gitlab.com/gitlab-org/gitlab/-/issues/372965
+          Gitlab::AppJsonLogger.info(message: 'Running legacy dynamic environment stop logic', project_id: project.id)
         end
       end
     end
@@ -90,10 +63,6 @@ module Environments
       @environments ||= Environments::EnvironmentsByDeploymentsFinder
         .new(project, current_user, ref: @ref, recently_updated: true)
         .execute
-    end
-
-    def delete_managed_resources(environment)
-      Environments::DeleteManagedResourcesService.new(environment, current_user:).execute
     end
   end
 end

@@ -3,7 +3,6 @@
 module WorkItems
   class ParentLink < ApplicationRecord
     include RelativePositioning
-    include EachBatch
 
     self.table_name = 'work_item_parent_links'
 
@@ -18,7 +17,7 @@ module WorkItems
     validate :validate_cyclic_reference
     validate :validate_max_children
     validate :validate_confidentiality
-    validate :check_existing_related_link, on: :create
+    validate :check_existing_related_link
 
     scope :for_parents, ->(parent_ids) { where(work_item_parent_id: parent_ids) }
     scope :for_children, ->(children_ids) { where(work_item: children_ids) }
@@ -63,11 +62,8 @@ module WorkItems
       return unless work_item_parent && work_item
 
       if work_item_parent.confidential? && !work_item.confidential?
-        errors.add :work_item, format(
-          _("cannot assign a non-confidential %{work_item_type} to a confidential " \
-                    "parent. Make the %{work_item_type} confidential and try again."),
-          work_item_type: work_item.work_item_type.name.downcase
-        )
+        errors.add :work_item, _("cannot assign a non-confidential work item to a confidential "\
+                                 "parent. Make the work item confidential and try again.")
       end
     end
 

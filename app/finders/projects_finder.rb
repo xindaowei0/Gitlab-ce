@@ -30,14 +30,10 @@
 #     not_aimed_for_deletion: boolean
 #     full_paths: string[]
 #     organization: Scope the groups to the Organizations::Organization
-#     current_organization: Organizations::Organization - The current organization from the request
-#     language: int
-#     language_name: string
-#     active: boolean - Whether to include projects that are not archived.
+#
 class ProjectsFinder < UnionFinder
   include CustomAttributesFilter
   include UpdatedAtFilter
-  include Projects::SearchFilter
 
   attr_accessor :params
   attr_reader :current_user, :project_ids_relation
@@ -58,6 +54,10 @@ class ProjectsFinder < UnionFinder
       else
         init_collection
       end
+
+    if Feature.enabled?(:hide_projects_of_banned_users)
+      collection = without_created_and_owned_by_banned_user(collection)
+    end
 
     use_cte = params.delete(:use_cte)
     collection = Project.wrap_with_cte(collection) if use_cte
@@ -88,7 +88,6 @@ class ProjectsFinder < UnionFinder
     collection = by_topics(collection)
     collection = by_topic_id(collection)
     collection = by_search(collection)
-    collection = by_active(collection)
     collection = by_archived(collection)
     collection = by_custom_attributes(collection)
     collection = by_not_aimed_for_deletion(collection)
@@ -98,8 +97,6 @@ class ProjectsFinder < UnionFinder
     collection = by_feature_availability(collection)
     collection = by_updated_at(collection)
     collection = by_organization(collection)
-    collection = by_marked_for_deletion_on(collection)
-    collection = by_aimed_for_deletion(collection)
     by_repository_storage(collection)
   end
 
@@ -206,7 +203,7 @@ class ProjectsFinder < UnionFinder
 
     topics = params[:topic].instance_of?(String) ? params[:topic].split(',') : params[:topic]
     topics.map(&:strip).uniq.reject(&:empty?).each do |topic|
-      items = items.with_topic_by_name_and_organization_id(topic, topic_organization_ids)
+      items = items.with_topic_by_name(topic)
     end
 
     items
@@ -215,28 +212,26 @@ class ProjectsFinder < UnionFinder
   def by_topic_id(items)
     return items unless params[:topic_id].present?
 
-    topic = Projects::Topic.find_by_id_and_organization_id(params[:topic_id], topic_organization_ids)
+    topic = Projects::Topic.find_by(id: params[:topic_id]) # rubocop: disable CodeReuse/ActiveRecord
     return Project.none unless topic
 
     items.with_topic(topic)
   end
 
-  def by_marked_for_deletion_on(items)
-    return items unless params[:marked_for_deletion_on].present?
+  def by_search(items)
+    params[:search] ||= params[:name]
 
-    items.marked_for_deletion_on(params[:marked_for_deletion_on])
-  end
+    return items if Feature.enabled?(:disable_anonymous_project_search, type: :ops) && current_user.nil?
 
-  def by_aimed_for_deletion(items)
-    if ::Gitlab::Utils.to_boolean(params[:aimed_for_deletion])
-      items.self_or_ancestors_aimed_for_deletion
-    else
-      items
+    if params[:search].present? && params[:minimum_search_length].present? && params[:search].length < params[:minimum_search_length].to_i
+      return items.none
     end
+
+    items.optionally_search(params[:search], include_namespace: params[:search_namespaces].present?)
   end
 
   def by_not_aimed_for_deletion(items)
-    params[:not_aimed_for_deletion].present? ? items.self_and_ancestors_not_aimed_for_deletion : items
+    params[:not_aimed_for_deletion].present? ? items.not_aimed_for_deletion : items
   end
 
   def by_last_activity_after(items)
@@ -264,10 +259,11 @@ class ProjectsFinder < UnionFinder
   end
 
   def by_language(items)
-    return items.with_programming_language_id(params[:language]) if params[:language].present?
-    return items.with_programming_language(params[:language_name]) if params[:language_name].present?
-
-    items
+    if params[:language].present?
+      items.with_programming_language_id(params[:language])
+    else
+      items
+    end
   end
 
   def sort(items)
@@ -280,14 +276,14 @@ class ProjectsFinder < UnionFinder
 
   def by_archived(projects)
     if params[:non_archived]
-      projects.self_and_ancestors_non_archived
-    elsif params.key?(:archived) && !params[:archived].nil?
+      projects.non_archived
+    elsif params.key?(:archived)
       if params[:archived] == 'only'
-        projects.self_or_ancestors_archived
+        projects.archived
       elsif Gitlab::Utils.to_boolean(params[:archived])
         projects
       else
-        projects.self_and_ancestors_non_archived
+        projects.non_archived
       end
     else
       projects
@@ -307,27 +303,16 @@ class ProjectsFinder < UnionFinder
     items.in_organization(organization)
   end
 
-  def by_active(items)
-    return items if params[:active].nil?
-
-    params[:active] ? items.self_and_ancestors_active : items.self_or_ancestors_inactive
-  end
-
   def finder_params
     return {} unless min_access_level?
 
     { min_access_level: params[:min_access_level] }
   end
 
-  # Returns the available organizations to filter topics
-  def topic_organization_ids
-    @topic_organization_ids ||= begin
-      organization_ids = []
-      organization_ids << current_user.organization_ids if current_user
-      organization_ids << params[:organization].id if params[:organization]
-      organization_ids << params[:current_organization].id if params[:current_organization]
-      organization_ids.flatten.uniq.compact
-    end
+  def without_created_and_owned_by_banned_user(projects)
+    return projects if current_user&.can?(:admin_all_resources)
+
+    projects.without_created_and_owned_by_banned_user
   end
 end
 

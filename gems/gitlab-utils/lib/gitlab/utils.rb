@@ -58,14 +58,12 @@ module Gitlab
     #
     #   * Lowercased
     #   * Anything not matching [a-z0-9-] is replaced with a -
-    #   * Conditionally allows dots [a-z0-9-.]
     #   * Maximum length is 63 bytes
-    #   * First/Last Character is not a hyphen or a dot
-    def slugify(str, allow_dots: false)
-      pattern = allow_dots ? /[^a-z0-9.]/ : /[^a-z0-9]/
+    #   * First/Last Character is not a hyphen
+    def slugify(str)
       str.downcase
-        .gsub(pattern, '-')[0..62]
-        .gsub(/(\A[-.]+|[-.]+\z)/, '')
+        .gsub(/[^a-z0-9]/, '-')[0..62]
+        .gsub(/(\A-+|-+\z)/, '')
     end
 
     # Converts newlines into HTML line break elements
@@ -314,29 +312,12 @@ module Gitlab
       end
     end
 
-    # @param [Array, Hash] item - An Array or a Hash
-    # @return [Array, Hash]
-    #
-    # Use this method to recursively sort any nested Hashes of a collection (an Array or Hash), with
-    # the sort order based on the keys of the nested Hashes.
-    #
-    # - deeply nested Arrays are supported. For example: `[[[{b: 2, a: 1}]]]` will sort the nested Hash.
-    # - The order of any nested Arrays is preserved. For example: `[1, {b: 2, a: 1}, 3]` will sort the
-    #   nested Hash, but preserve the order of the Array.
-    # - Any non-Array/non-Hash items are returned as-is without further recursion.
-    def deep_sort_hashes(item)
-      case item
-      when Hash
-        item.keys.sort_by(&:to_s).each_with_object({}) do |key, sorted_hash|
-          value = item[key]
-          sorted_hash[key] = value.is_a?(Hash) || value.is_a?(Array) ? deep_sort_hashes(value) : value
-        end
-      when Array
-        item.map { |element| deep_sort_hashes(element) }
-      else
-        item
+    # Use this method to recursively sort a hash on its keys
+    def deep_sort_hash(hash)
+      hash.keys.sort.each_with_object({}) do |key, sorted_hash|
+        value = hash[key]
+        sorted_hash[key] = value.is_a?(Hash) ? deep_sort_hash(value) : value
       end
     end
-    alias_method :deep_sort_hash, :deep_sort_hashes
   end
 end

@@ -1,9 +1,10 @@
 ---
-stage: Data Access
+stage: Data Stores
 group: Database
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
-title: Query Count Limits
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 ---
+
+# Query Count Limits
 
 Each controller, API endpoint and Sidekiq worker is allowed to execute up to
 100 SQL queries.
@@ -25,14 +26,9 @@ is to blame as in this case reducing the number of SQL queries can take a lot of
 effort. Newly added controllers and endpoints are not allowed to execute more
 than 100 SQL queries and no exceptions are made for this rule.
 
-## Pipeline Stability
-
-If specs start getting a query limit error in default branch pipelines, follow the [instruction](#disable-query-limiting) to disable the query limit.
-Disabling the limit should always associate and prioritize an issue, so the excessive amount of queries can be investigated.
-
 ## Disable query limiting
 
-In the event that you have to disable query limits for a controller, you must first
+In the event that you _have_ to disable query limits for a controller, you must first
 create an issue. This issue should (preferably in the title) mention the
 controller or endpoint and include the appropriate labels (`database`,
 `performance`, and at least a team specific label such as `Discussion`).

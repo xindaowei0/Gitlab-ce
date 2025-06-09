@@ -21,7 +21,6 @@ module Ci
         Ci::DailyBuildGroupReportResult
         Ci::JobAnnotation
         Ci::JobArtifact
-        Ci::JobArtifactReport
         Ci::JobVariable
         Ci::Pipeline
         Ci::PendingBuild
@@ -37,7 +36,6 @@ module Ci
         Ci::Sources::Project
         Ci::Stage
         Ci::UnitTestFailure
-        Ci::Workloads::Workload
       ].freeze
 
       def self.check_inclusion(klass)

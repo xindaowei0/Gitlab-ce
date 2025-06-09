@@ -1,122 +1,79 @@
 ---
-stage: Foundations
+stage: Data Stores
 group: Global Search
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Elasticsearch
 ---
 
-{{< details >}}
+# Elasticsearch
 
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 This page describes how to enable advanced search. When enabled,
 advanced search provides faster search response times and [improved search features](../../user/search/advanced_search.md).
 
-To enable advanced search, you must:
+## Version requirements
 
-1. [Install an Elasticsearch or AWS OpenSearch cluster](#install-an-elasticsearch-or-aws-opensearch-cluster).
-1. [Enable advanced search](#enable-advanced-search).
+### Elasticsearch version requirements
 
-{{< alert type="note" >}}
-
-Advanced search stores all projects in the same Elasticsearch indices.
-However, private projects appear in search results only to users who have access.
-
-{{< /alert >}}
-
-## Elasticsearch glossary
-
-This glossary provides definitions for terms related to Elasticsearch.
-
-- **Lucene**: A full-text search library written in Java.
-- **Near real time (NRT)**: Refers to the slight latency from the time to index a
-  document to the time when it becomes searchable.
-- **Cluster**: A collection of one or more nodes that work together to hold all
-  the data, providing indexing and search capabilities.
-- **Node**: A single server that works as part of a cluster.
-- **Index**: A collection of documents that have somewhat similar characteristics.
-- **Document**: A basic unit of information that can be indexed.
-- **Shards**: Fully-functional and independent subdivisions of indices. Each shard is actually
-  a Lucene index.
-- **Replicas**: Failover mechanisms that duplicate indices.
-
-## Install an Elasticsearch or AWS OpenSearch cluster
-
-Elasticsearch and AWS OpenSearch are **not** included in the Linux package.
-You can install a search cluster yourself or use a cloud-hosted offering such as:
-
-- [Elasticsearch Service](https://www.elastic.co/elasticsearch/service) (available on Amazon Web Services, Google Cloud Platform, and Microsoft Azure)
-- [Amazon OpenSearch Service](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/gsg.html)
-
-You should install the search cluster on a separate server.
-Running the search cluster on the same server as GitLab might lead to performance issues.
-
-For a search cluster with a single node, the cluster status is always yellow because the primary shard is allocated.
-The cluster cannot assign replica shards to the same node as primary shards.
-
-{{< alert type="note" >}}
-
-Before you use a new Elasticsearch cluster in production, see
-[important Elasticsearch configuration](https://www.elastic.co/guide/en/elasticsearch/reference/current/important-settings.html).
-
-{{< /alert >}}
-
-### Version requirements
-
-#### Elasticsearch
-
-{{< history >}}
-
-- Support for Elasticsearch 6.8 [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/350275) in GitLab 15.0.
-
-{{< /history >}}
+> - Support for Elasticsearch 6.8 [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/350275) in GitLab 15.0.
 
 Advanced search works with the following versions of Elasticsearch.
 
 | GitLab version        | Elasticsearch version       |
 |-----------------------|-----------------------------|
-| GitLab 15.0 and later | Elasticsearch 7.x and 8.x   |
+| GitLab 15.0 and later | Elasticsearch 7.x and later |
 | GitLab 14.0 to 14.10  | Elasticsearch 6.8 to 7.x    |
 
 Advanced search follows the [Elasticsearch end-of-life policy](https://www.elastic.co/support/eol).
+When we change Elasticsearch supported versions in GitLab, we announce them in [deprecation notes](https://handbook.gitlab.com/handbook/marketing/blog/release-posts/#update-the-deprecations-doc) in monthly release posts
+before we remove them.
 
-#### OpenSearch
+### OpenSearch version requirements
 
-| GitLab version          | OpenSearch version             |
-|-------------------------|--------------------------------|
-| GitLab 18.1 and later   | OpenSearch 1.x and later       |
-| GitLab 17.6.3 and later | OpenSearch 1.x and 2.x         |
-| GitLab 15.5.3 to 17.6.2 | OpenSearch 1.x, 2.0 to 2.17    |
-| GitLab 15.0 to 15.5.2   | OpenSearch 1.x                 |
+| GitLab version          | OpenSearch version       |
+|-------------------------|--------------------------|
+| GitLab 15.5.3 and later | OpenSearch 1.x and later |
+| GitLab 15.0 to 15.5.2   | OpenSearch 1.x           |
 
 If your version of Elasticsearch or OpenSearch is incompatible, to prevent data loss, indexing pauses and
 a message is logged in the
-[`elasticsearch.log`](../../administration/logs/_index.md#elasticsearchlog) file.
+[`elasticsearch.log`](../../administration/logs/index.md#elasticsearchlog) file.
 
 If you are using a compatible version and after connecting to OpenSearch, you get the message `Elasticsearch version not compatible`, [resume indexing](#resume-indexing).
 
-### System requirements
+## System requirements
 
-Elasticsearch and AWS OpenSearch require more resources than
-[GitLab installation requirements](../../install/requirements.md).
+Elasticsearch requires additional resources to those documented in the
+[GitLab system requirements](../../install/requirements.md).
 
-Memory, CPU, and storage requirements depend on the amount of data you index into the cluster.
-Heavily used Elasticsearch clusters might require more resources.
-The [`estimate_cluster_size`](#gitlab-advanced-search-rake-tasks) Rake task uses the total repository size
-to estimate the advanced search storage requirements.
+Memory, CPU, and storage resource amounts vary depending on the amount of data you index into the Elasticsearch cluster. Heavily used Elasticsearch clusters may require more resources. The [`estimate_cluster_size`](#gitlab-advanced-search-rake-tasks) Rake task uses the total repository size to estimate the advanced search storage requirements.
 
-### Access requirements
+## Install Elasticsearch or AWS OpenSearch cluster
 
-GitLab supports both [HTTP and role-based authentication methods](#advanced-search-configuration)
-depending on your requirements and the backend service you use.
+Elasticsearch and AWS OpenSearch are **not** included in the Linux package or when you perform a direct package installation. Detailed information on how to install Elasticsearch is out of the scope of this page.
 
-#### Role-based access control for Elasticsearch
+You can install a search cluster yourself, or use a cloud hosted offering such as [Elasticsearch Service](https://www.elastic.co/elasticsearch/service) (available on AWS, GCP, or Azure) or the [Amazon OpenSearch](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/gsg.html)
+service.
 
-Elasticsearch can offer role-based access control to further secure a cluster. To access and perform operations in the
-Elasticsearch cluster, the `Username` configured in the **Admin** area must have roles that grant the following
+You should install the search cluster on a separate server. Running the search cluster on the same server as GitLab is not recommended and can cause a degradation in GitLab instance performance.
+
+For a single node search cluster, the functional cluster health status is always yellow due to the allocation of the primary shard. The cluster cannot assign replica shards to the same node as primary shards.
+
+The search index updates after you:
+
+- Add data to the database or repository.
+- [Enable advanced search](#enable-advanced-search) in the Admin area.
+
+NOTE:
+Before you use a new Elasticsearch cluster in production, see the
+[Elasticsearch documentation on important settings](https://www.elastic.co/guide/en/elasticsearch/reference/current/important-settings.html).
+
+### Elasticsearch access control configuration
+
+Elasticsearch offers role based access control to secure the cluster. To access and perform operations in the
+Elasticsearch cluster, the `Username` configured in the Admin UI must have role(s) assigned that grant the following
 privileges. The `Username` makes requests from GitLab to the search cluster.
 
 For more information,
@@ -142,63 +99,25 @@ and [Elasticsearch security privileges](https://www.elastic.co/guide/en/elastics
 }
 ```
 
-#### Access control for AWS OpenSearch Service
+### AWS OpenSearch service configuration
 
-Prerequisites:
+AWS OpenSearch offers multiple methods of access control which are supported by GitLab:
 
-- You must have a [service-linked role](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/slr.html)
-  in your AWS account named `AWSServiceRoleForAmazonOpenSearchService` when you create OpenSearch domains.
-- The domain access policy for AWS OpenSearch must allow `es:ESHttp*` actions.
+- [Domain level access policy](#domain-level-access-policy-configuration)
+- Fine-grained access control
+  - [With IAM ARN as master user](#connecting-with-an-iam-user)
+  - [With master user](#connecting-with-a-master-user-in-the-internal-database)
 
-`AWSServiceRoleForAmazonOpenSearchService` is used by **all** OpenSearch domains.
-In most cases, this role is created automatically when you use the AWS Management Console to create the first OpenSearch domain.
-To create a service-linked role manually, see the
-[AWS documentation](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/slr-aos.html#create-slr).
+For more details on fine-grained access control see
+[recommended configurations](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/fgac.html#fgac-recommendations)
 
-AWS OpenSearch Service has three main security layers:
+#### Domain level access policy configuration
 
-- [Network](#network)
-- [Domain access policy](#domain-access-policy)
-- [Fine-grained access control](#fine-grained-access-control)
+Configure the AWS OpenSearch domain access policy to allow `es:ESHttp*` actions. You can customize
+the following example configuration to limit principals or resources:
 
-##### Network
-
-With this security layer, you can select **Public access** when you create
-a domain so requests from any client can reach the domain endpoint.
-If you select **VPC access**, clients must connect to the VPC
-for requests to reach the endpoint.
-
-For more information, see the
-[AWS documentation](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/fgac.html#fgac-access-policies).
-
-##### Domain access policy
-
-GitLab supports the following methods of domain access control for AWS OpenSearch:
-
-- [**Resource-based (domain) access policy**](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/ac.html#ac-types-resource): where the AWS OpenSearch domain is configured with an IAM policy
-- [**Identity-based policy**](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/ac.html#ac-types-identity): where clients use IAM principals with policies to configure access
-
-###### Resource-based policy examples
-
-Here's an example of a resource-based (domain) access policy where `es:ESHttp*` actions are allowed:
-
-```json
-{
-  "Version": "2012-10-17",
-  "Statement": [
-    {
-      "Effect": "Allow",
-      "Principal": "*",
-      "Action": [
-        "es:ESHttp*"
-      ],
-      "Resource": "arn:aws:es:us-west-1:987654321098:domain/test-domain/*"
-    }
-  ]
-}
-```
-
-Here's an example of a resource-based (domain) access policy where `es:ESHttp*` actions are allowed only for a specific IAM principal:
+NOTE:
+All `es:ESHttp` actions are required by GitLab.
 
 ```json
 {
@@ -208,109 +127,100 @@ Here's an example of a resource-based (domain) access policy where `es:ESHttp*` 
       "Effect": "Allow",
       "Principal": {
         "AWS": [
-          "arn:aws:iam::123456789012:user/test-user"
+          "*"
         ]
       },
       "Action": [
         "es:ESHttp*"
       ],
-      "Resource": "arn:aws:es:us-west-1:987654321098:domain/test-domain/*"
+      "Resource": "arn:aws:es:REGION:AWS_ACCOUNT_ID:domain/DOMAIN_NAME/*"
     }
   ]
 }
 ```
 
-{{< alert type="note" >}}
+For more information,
+see [Identity and Access Management in Amazon OpenSearch Service](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/ac.html).
 
-The `aws_role_arn` must be provided if using [AWS `AssumeRole`](https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRole.html)
-across accounts. The ARN should be the role that has permissions to access OpenSearch.
+##### Service linked role configuration
 
-{{< /alert >}}
+The GitLab Rails and Sidekiq nodes require permissions to communicate with the search cluster.
 
-###### Identity-based policy examples
+Create an IAM role with the following options and attach the role to the GitLab Rails and Sidekiq nodes:
 
-Here's an example of an identity-based access policy attached to an IAM principal where `es:ESHttp*` actions are allowed:
+- Trusted entity type: `AWS Service` for `EC2` service
+- Permission policy: `AmazonOpenSearchServiceFullAccess`
+
+##### Connecting with a domain level access policy only
+
+When using a domain level access policy, you must check the box **Use AWS OpenSearch Service with IAM credentials** and
+fill in **AWS region** while leaving **AWS Access Key** and **AWS Secret Access Key** blank in the advanced search settings.
+
+NOTE:
+Domain level access policy can be used standalone or in addition to fine-grained access control policies.
+
+#### Fine-grained access control configuration
+
+To access and perform operations in the AWS OpenSearch cluster, the user in **Username** must have role(s) assigned that
+grant the following privileges. This user makes requests from GitLab to the search cluster.
+
+For more information,
+see [OpenSearch access control permissions](https://opensearch.org/docs/latest/security/access-control/permissions/)
+and [Creating roles](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/fgac.html#fgac-roles).
+
+NOTE:
+The index pattern `*` requires a few permissions for Advanced search to work.
 
 ```json
 {
-  "Version": "2012-10-17",
-  "Statement": [
+  "cluster_permissions": [
+    "cluster_composite_ops",
+    "cluster_monitor"
+  ],
+  "index_permissions": [
     {
-      "Action": [
-        "es:ESHttp*",
+      "index_patterns": [
+        "gitlab*"
       ],
-      "Effect": "Allow",
-      "Resource": "*"
+      "allowed_actions": [
+        "data_access",
+        "manage_aliases",
+        "search",
+        "create_index",
+        "delete",
+        "manage"
+      ]
+    },
+    {
+      "index_patterns": [
+        "*"
+      ],
+      "allowed_actions": [
+        "indices:admin/aliases/get",
+        "indices:monitor/stats"
+      ]
     }
   ]
 }
 ```
 
-##### Fine-grained access control
+##### Connecting with a master user in the internal database
 
-When you enable fine-grained access control, you must set a
-[master user](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/fgac.html#fgac-master-user) in one of the following ways:
+When using fine-grained access control with a user in the internal database, you should use HTTP basic
+authentication to connect to AWS OpenSearch. You can provide the master username and password as part of the
+AWS OpenSearch URL or in the **Username** and **Password** text boxes in the advanced search settings. See
+[Tutorial: Internal user database and HTTP basic authentication](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/fgac-walkthrough-basic.html)
+for details.
 
-- [Set an IAM ARN as a master user](#set-an-iam-arn-as-a-master-user).
-- [Create a master user](#create-a-master-user).
+##### Connecting with an IAM user
 
-###### Set an IAM ARN as a master user
+When using fine-grained access control with IAM credentials, you must check the box **Use AWS OpenSearch Service with
+IAM credentials** in the **AWS OpenSearch IAM credentials** section in the advanced search settings.
+Provide the **AWS region**, **AWS Access Key**, and **AWS Secret Access Key**.
 
-If you use an IAM principal as a master user, all requests
-to the cluster must be signed with AWS Signature Version 4.
-You can also specify an IAM ARN, which is the IAM role you assigned to your EC2 instance.
-For more information, see the
-[AWS documentation](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/fgac.html#fgac-master-user).
+## Upgrade to a new Elasticsearch major version
 
-To set an IAM ARN as a master user, you must
-use AWS OpenSearch Service with IAM credentials on your GitLab instance:
-
-1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings > Search**.
-1. Expand **Advanced Search**.
-1. In the **AWS OpenSearch IAM credentials** section:
-   1. Select the **Use AWS OpenSearch Service with IAM credentials** checkbox.
-   1. In **AWS region**, enter the AWS region where your OpenSearch domain
-      is located (for example, `us-east-1`).
-   1. In **AWS access key** and **AWS secret access key**,
-      enter your access keys for authentication.
-
-      {{< alert type="note" >}}
-
-      GitLab deployments that run directly on EC2 instances (not in containers)
-      don't have to enter access keys.
-      Your GitLab instance obtains these keys automatically from the
-      [AWS Instance Metadata Service (IMDS)](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configuring-instance-metadata-service.html).
-
-      {{< /alert >}}
-
-1. Select **Save changes**.
-
-###### Create a master user
-
-If you create a master user in the internal user database,
-you can use HTTP basic authentication to make requests to the cluster.
-For more information, see the
-[AWS documentation](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/fgac.html#fgac-master-user).
-
-To create a master user, you must configure the OpenSearch domain URL and
-the master username and password on your GitLab instance:
-
-1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings > Search**.
-1. Expand **Advanced Search**.
-1. In **OpenSearch domain URL**, enter the URL to the OpenSearch domain endpoint.
-1. In **Username**, enter the master username.
-1. In **Password**, enter the master password.
-1. Select **Save changes**.
-
-### Upgrade to a new Elasticsearch major version
-
-{{< history >}}
-
-- Support for Elasticsearch 6.8 [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/350275) in GitLab 15.0.
-
-{{< /history >}}
+> - Support for Elasticsearch 6.8 [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/350275) in GitLab 15.0.
 
 When you upgrade Elasticsearch, you do not have to change the GitLab configuration.
 
@@ -325,10 +235,16 @@ When you upgrade to GitLab 15.0 and later, you must use Elasticsearch 7.x and la
 
 ## Elasticsearch repository indexer
 
-To index Git repository data, GitLab uses [`gitlab-elasticsearch-indexer`](https://gitlab.com/gitlab-org/gitlab-elasticsearch-indexer).
-For self-compiled installations, see [install the indexer](#install-the-indexer).
+To index Git repository data, GitLab uses an [indexer written in Go](https://gitlab.com/gitlab-org/gitlab-elasticsearch-indexer).
 
-### Install the indexer
+Depending on your GitLab version, there are different installation procedures for the Go indexer:
+
+- For Linux package installations, the Go indexer is included.
+- For self-compiled installations, see [Install the indexer from source](#install-the-indexer-from-source).
+- If you're using the GitLab Development Kit, see [Elasticsearch in the GDK](https://gitlab.com/gitlab-org/gitlab-development-kit/-/blob/main/doc/howto/elasticsearch.md).
+- If you're using the GitLab Helm chart, [the indexer is already included](https://gitlab.com/gitlab-org/build/CNG/-/merge_requests/213).
+
+### Install the indexer from source
 
 You first install some dependencies and then build and install the indexer itself.
 
@@ -356,11 +272,8 @@ sudo yum install libicu-devel
 
 ##### macOS
 
-{{< alert type="note" >}}
-
+NOTE:
 You must first [install Homebrew](https://brew.sh/).
-
-{{< /alert >}}
 
 To install on macOS, run:
 
@@ -394,137 +307,94 @@ PREFIX=/usr sudo -E make install
 
 After installation, be sure to [enable Elasticsearch](#enable-advanced-search).
 
-{{< alert type="note" >}}
-
+NOTE:
 If you see an error such as `Permission denied - /home/git/gitlab-elasticsearch-indexer/` while indexing, you
 may need to set the `production -> elasticsearch -> indexer_path` setting in your `gitlab.yml` file to
 `/usr/local/bin/gitlab-elasticsearch-indexer`, which is where the binary is installed.
 
-{{< /alert >}}
-
 ### View indexing errors
 
 Errors from the [GitLab Elasticsearch Indexer](https://gitlab.com/gitlab-org/gitlab-elasticsearch-indexer) are reported in
-the [`elasticsearch.log`](../../administration/logs/_index.md#elasticsearchlog) file and the [`sidekiq.log`](../../administration/logs/_index.md#sidekiqlog) file with a `json.exception.class` of `Gitlab::Elastic::Indexer::Error`.
+the [`elasticsearch.log`](../../administration/logs/index.md#elasticsearchlog) file and the [`sidekiq.log`](../../administration/logs/index.md#sidekiqlog) file with a `json.exception.class` of `Gitlab::Elastic::Indexer::Error`.
 These errors may occur when indexing Git repository data.
 
 ## Enable advanced search
 
+DETAILS:
+**Offering:** Self-managed
+
 Prerequisites:
 
 - You must have administrator access to the instance.
-- Configure the [number of shards per index](#number-of-elasticsearch-shards).
-- Configure the [number of replicas per index](#number-of-elasticsearch-replicas).
-- Optional. Prepare for [indexing large instances](#index-large-instances-efficiently).
 
 To enable advanced search:
 
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin area**.
 1. Select **Settings > Search**.
 1. Configure the [advanced search settings](#advanced-search-configuration) for
    your Elasticsearch cluster. Do not select the **Search with Elasticsearch enabled** checkbox yet.
-1. [Index the instance](#index-the-instance).
-1. Optional. [Check indexing status](#check-indexing-status).
+1. Index all data with a Rake task. The task creates an empty index if one does not already exist and
+   enables Elasticsearch indexing if the indexing is not already enabled:
+
+   ```shell
+   # WARNING: THIS WILL DELETE ALL EXISTING INDICES
+   # Omnibus installations
+   sudo gitlab-rake gitlab:elastic:index
+
+   # WARNING: THIS WILL DELETE ALL EXISTING INDICES
+   # Installations from source
+   bundle exec rake gitlab:elastic:index RAILS_ENV=production
+   ```
+
+1. Optional. Monitor the status of background jobs.
+   1. On the left sidebar, select **Monitoring > Background jobs**.
+   1. On the Sidekiq dashboard, select **Queues** and wait for the `elastic_commit_indexer`
+      and `elastic_wiki_indexer` queues to drop to `0`.
+      These queues contain jobs to index code and wiki data for groups and projects.
 1. After the indexing is complete, select the **Search with Elasticsearch enabled** checkbox, then select **Save changes**.
 
-{{< alert type="note" >}}
-
+NOTE:
 When your Elasticsearch cluster is down while Elasticsearch is enabled,
 you might have problems updating documents such as issues because your
 instance queues a job to index the change, but cannot find a valid
 Elasticsearch cluster.
 
-{{< /alert >}}
-
 For GitLab instances with more than 50 GB of repository data, see [Index large instances efficiently](#index-large-instances-efficiently).
 
-### Index the instance
+### Index all projects
 
-#### From the user interface
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/271532) in GitLab 17.3.
-
-{{< /history >}}
+DETAILS:
+**Offering:** Self-managed
 
 Prerequisites:
 
 - You must have administrator access to the instance.
 
-You can perform initial indexing or re-create an index from the user interface.
+You can only use the **Index all projects** setting to perform
+initial indexing, not to re-create an index from scratch.
+To enable advanced search with **Index all projects**:
 
-To enable advanced search and index the instance from the user interface:
-
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin area**.
 1. Select **Settings > Search**.
 1. Select the **Elasticsearch indexing** checkbox, then select **Save changes**.
-1. Select **Index the instance**.
+1. Select **Index all projects**.
+1. Optional. Select **Check progress** to see the status of background jobs.
 
-#### With a Rake task
-
-Prerequisites:
-
-- You must have administrator access to the instance.
-
-To index the entire instance, use the following Rake tasks:
+To index epics, group wikis, personal snippets, and users, you must use Rake tasks:
 
 ```shell
-# WARNING: This task deletes all existing indices
-# For installations that use the Linux package
-sudo gitlab-rake gitlab:elastic:index
-
-# WARNING: This task deletes all existing indices
-# For self-compiled installations
-bundle exec rake gitlab:elastic:index RAILS_ENV=production
-```
-
-To index specific data, use the following Rake tasks:
-
-```shell
-# For installations that use the Linux package
+# Omnibus installations
 sudo gitlab-rake gitlab:elastic:index_epics
-sudo gitlab-rake gitlab:elastic:index_work_items
 sudo gitlab-rake gitlab:elastic:index_group_wikis
-sudo gitlab-rake gitlab:elastic:index_namespaces
-sudo gitlab-rake gitlab:elastic:index_projects
 sudo gitlab-rake gitlab:elastic:index_snippets
 sudo gitlab-rake gitlab:elastic:index_users
 
-# For self-compiled installations
+# Installations from source
 bundle exec rake gitlab:elastic:index_epics RAILS_ENV=production
-bundle exec rake gitlab:elastic:index_work_items RAILS_ENV=production
 bundle exec rake gitlab:elastic:index_group_wikis RAILS_ENV=production
-bundle exec rake gitlab:elastic:index_namespaces RAILS_ENV=production
-bundle exec rake gitlab:elastic:index_projects RAILS_ENV=production
 bundle exec rake gitlab:elastic:index_snippets RAILS_ENV=production
 bundle exec rake gitlab:elastic:index_users RAILS_ENV=production
 ```
-
-### Check indexing status
-
-Prerequisites:
-
-- You must have administrator access to the instance.
-
-To check indexing status:
-
-1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings > Search**.
-1. Expand **Indexing status**.
-
-### Monitor the status of background jobs
-
-Prerequisites:
-
-- You must have administrator access to the instance.
-
-To monitor the status of background jobs:
-
-1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Monitoring > Background jobs**.
-1. On the Sidekiq dashboard, select **Queues** and wait for the `elastic_commit_indexer` and `elastic_wiki_indexer` queues to drop to `0`.
-   These queues contain jobs to index code and wiki data for projects and groups.
 
 ### Advanced search configuration
 
@@ -540,8 +410,8 @@ The following Elasticsearch settings are available:
 | `Username`                                                 | The `username` of your Elasticsearch instance. |
 | `Password`                                                 | The password of your Elasticsearch instance. |
 | `Number of Elasticsearch shards and replicas per index`    | Elasticsearch indices are split into multiple shards for performance reasons. In general, you should use at least five shards. Indices with tens of millions of documents should have more shards ([see the guidance](#guidance-on-choosing-optimal-cluster-configuration)). Changes to this value do not take effect until you re-create the index. For more information about scalability and resilience, see the [Elasticsearch documentation](https://www.elastic.co/guide/en/elasticsearch/reference/current/scalability.html). Each Elasticsearch shard can have a number of replicas. These replicas are a complete copy of the shard and can provide increased query performance or resilience against hardware failure. Increasing this value increases the total disk space required by the index. You can set the number of shards and replicas for each of the indices. |
-| `Limit the amount of namespace and project data to index` | When you enable this setting, you can specify namespaces and projects to index. All other namespaces and projects use database search instead. If you enable this setting but do not specify any namespace or project, only project records are indexed. For more information, see [Limit the amount of namespace and project data to index](#limit-the-amount-of-namespace-and-project-data-to-index). |
-| `Use AWS OpenSearch Service with IAM credentials` | Sign your OpenSearch requests using [AWS IAM authorization](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html), [AWS EC2 Instance Profile Credentials](https://docs.aws.amazon.com/codedeploy/latest/userguide/getting-started-create-iam-instance-profile.html#getting-started-create-iam-instance-profile-cli), or [AWS ECS Tasks Credentials](https://docs.aws.amazon.com/AmazonECS/latest/userguide/task-iam-roles.html). Refer to [Identity and Access Management in Amazon OpenSearch Service](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/ac.html) for details of AWS hosted OpenSearch domain access policy configuration. |
+| `Limit the amount of namespace and project data to index` | When you enable this setting, you can specify namespaces and projects to index. All other namespaces and projects use database search instead. If you enable this setting but do not specify any namespace or project, [only project records are indexed](#all-project-records-are-indexed). For more information, see [Limit the amount of namespace and project data to index](#limit-the-amount-of-namespace-and-project-data-to-index). |
+| `Using AWS OpenSearch Service with IAM credentials` | Sign your OpenSearch requests using [AWS IAM authorization](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html), [AWS EC2 Instance Profile Credentials](https://docs.aws.amazon.com/codedeploy/latest/userguide/getting-started-create-iam-instance-profile.html#getting-started-create-iam-instance-profile-cli), or [AWS ECS Tasks Credentials](https://docs.aws.amazon.com/AmazonECS/latest/userguide/task-iam-roles.html). Refer to [Identity and Access Management in Amazon OpenSearch Service](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/ac.html) for details of AWS hosted OpenSearch domain access policy configuration. |
 | `AWS Region`                                          | The AWS region in which your OpenSearch Service is located. |
 | `AWS Access Key`                                      | The AWS access key. |
 | `AWS Secret Access Key`                               | The AWS secret access key. |
@@ -549,99 +419,59 @@ The following Elasticsearch settings are available:
 | `Maximum field length`                                | See [the explanation in instance limits.](../../administration/instance_limits.md#maximum-field-length). |
 | `Number of shards for non-code indexing` | Number of indexing worker shards. This improves non-code indexing throughput by enqueuing more parallel Sidekiq jobs. Increasing the number of shards is not recommended for smaller instances or instances with few Sidekiq processes. Default is `2`. |
 | `Maximum bulk request size (MiB)` | Used by the GitLab Ruby and Go-based indexer processes. This setting indicates how much data must be collected (and stored in memory) in a given indexing process before submitting the payload to the Elasticsearch Bulk API. For the GitLab Go-based indexer, you should use this setting with `Bulk request concurrency`. `Maximum bulk request size (MiB)` must accommodate the resource constraints of both the Elasticsearch hosts and the hosts running the GitLab Go-based indexer from either the `gitlab-rake` command or the Sidekiq tasks. |
-| `Bulk request concurrency`                            | The Bulk request concurrency indicates how many of the GitLab Go-based indexer processes (or threads) can run in parallel to collect data to subsequently submit to the Elasticsearch Bulk API. This increases indexing performance, but fills the Elasticsearch bulk requests queue faster. This setting should be used together with the `Maximum bulk request size` setting and needs to accommodate the resource constraints of both the Elasticsearch hosts and the hosts running the GitLab Go-based indexer either from the `gitlab-rake` command or the Sidekiq tasks. |
+| `Bulk request concurrency`                            | The Bulk request concurrency indicates how many of the GitLab Go-based indexer processes (or threads) can run in parallel to collect data to subsequently submit to the Elasticsearch Bulk API. This increases indexing performance, but fills the Elasticsearch bulk requests queue faster. This setting should be used together with the Maximum bulk request size setting (see above) and needs to accommodate the resource constraints of both the Elasticsearch hosts and the hosts running the GitLab Go-based indexer either from the `gitlab-rake` command or the Sidekiq tasks. |
 | `Client request timeout` | Elasticsearch HTTP client request timeout value in seconds. `0` means using the system default timeout value, which depends on the libraries that GitLab application is built upon. |
 | `Code indexing concurrency` | Maximum number of Elasticsearch code indexing background jobs allowed to run concurrently. This only applies to repository indexing operations. |
-| `Retry on failure` | Maximum number of possible retries for Elasticsearch search requests. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/486935) in GitLab 17.6. |
 
-{{< alert type="warning" >}}
-
+WARNING:
 Increasing the values of `Maximum bulk request size (MiB)` and `Bulk request concurrency` can negatively impact
 Sidekiq performance. Return them to their default values if you see increased `scheduling_latency_s` durations
 in your Sidekiq logs. For more information, see
 [issue 322147](https://gitlab.com/gitlab-org/gitlab/-/issues/322147).
 
-{{< /alert >}}
-
 ### Limit the amount of namespace and project data to index
 
-{{< history >}}
+When you select the **Limit the amount of namespace and project data to index**
+checkbox, you can specify namespaces and projects to index. If the namespace is a group,
+any subgroups and projects belonging to those subgroups are also indexed.
 
-- Indexing all project records [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/428070) in GitLab 16.7 [with a flag](../../administration/feature_flags.md) named `search_index_all_projects`. Disabled by default.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/148111) in GitLab 16.11. Feature flag `search_index_all_projects` removed.
-- Indexing vulnerability records [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/536299) on GitLab.com and GitLab Dedicated in GitLab 18.1 [with a flag](../../administration/feature_flags.md) named `vulnerability_es_ingestion`. Disabled by default.
+Advanced search only provides cross-group code/commit search (global) if all name-spaces are indexed. In this particular scenario where only a subset of namespaces are indexed, a global search does not provide a code or commit scope. This is possible only in the scope of an indexed namespace. There is no way to code/commit search in multiple indexed namespaces (when only a subset of namespaces has been indexed). For example if two groups are indexed, there is no way to run a single code search on both. You can only run a code search on the first group and then on the second.
 
-{{< /history >}}
+If you do not specify any namespace or project, [only project records are indexed](#all-project-records-are-indexed).
 
-{{< alert type="flag" >}}
+WARNING:
+If you have already indexed your instance, you must regenerate the index to delete all existing data
+for filtering to work correctly. To do this, run the Rake tasks `gitlab:elastic:recreate_index` and
+`gitlab:elastic:clear_index_status`. Afterwards, removing a namespace or a project from the list deletes the data
+from the Elasticsearch index as expected.
 
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
+#### All project records are indexed
 
-{{< /alert >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/428070) in GitLab 16.7 [with a flag](../../administration/feature_flags.md) named `search_index_all_projects`. Disabled by default.
+> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/148111) in GitLab 16.11. Feature flag `search_index_all_projects` removed.
 
-When you select the **Limit the amount of namespace and project data to index** checkbox,
-you can specify namespaces and projects to index.
-If the namespace is a group, any subgroups and projects in these subgroups are also indexed.
+When you select the **Limit the amount of namespace and project data to index** checkbox:
 
-When you enable this setting:
+- All project records are indexed.
+- Associated data (issues, merge requests, or code) is not indexed.
 
-- Namespaces or projects must be specified for full indexing.
-- Project records (metadata like project names and descriptions) are always indexed for all projects.
-- Vulnerability records are always indexed for all projects and namespaces
-  to support filtering in security reports.
-- [Associated data](#advanced-search-index-scopes) is indexed only for the namespaces and projects you specify.
-
-{{< alert type="warning" >}}
-
-If you do not specify any namespace or project after you enable this setting,
-only project records are indexed and no associated data can be searched.
-
-{{< /alert >}}
-
-#### Indexed namespaces
-
-{{< history >}}
-
-- Global search for limited indexing [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/41041) in GitLab 13.4 [with a flag](../../administration/feature_flags.md) named `advanced_global_search_for_limited_indexing`. Disabled by default.
-- [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/244276) in GitLab 14.2.
-- Global search for limited indexing [generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/186727) in GitLab 17.11 as a UI option, instead of the `advanced_global_search_for_limited_indexing` flag.
-
-{{< /history >}}
-
-When you index all namespaces, you can use advanced search for global code and commit search.
-When you index only some namespaces:
-
-- Global search does not include a code or commit search scope.
-- Code and commit searches are available only in a single indexed namespace.
-- A single code or commit search is not possible across multiple indexed namespaces.
-- Cross-project search is available in an indexed namespace.
-
-For example, if you index two separate groups, you must run separate code searches on each group individually.
-
-To enable global search for limited indexing:
-
-1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings > Search**.
-1. Expand **Advanced search**
-1. Select **Enable global search for limited indexing**.
-1. Select **Save changes**.
-1. If you've already indexed your instance, you must [reindex the instance](#index-the-instance).
-   This deletes existing search data, to enable filtering to work correctly.
+If you do not specify any namespace or project, only project records are indexed.
 
 ## Enable custom language analyzers
+
+DETAILS:
+**Offering:** Self-managed
 
 Prerequisites:
 
 - You must have administrator access to the instance.
 
-You can improve language support for Chinese and Japanese by using the [`smartcn`](https://www.elastic.co/guide/en/elasticsearch/plugins/current/analysis-smartcn.html)
-and [`kuromoji`](https://www.elastic.co/guide/en/elasticsearch/plugins/current/analysis-kuromoji.html) analysis plugins from Elastic.
+You can improve the language support for Chinese and Japanese languages by utilizing [`smartcn`](https://www.elastic.co/guide/en/elasticsearch/plugins/current/analysis-smartcn.html) and/or [`kuromoji`](https://www.elastic.co/guide/en/elasticsearch/plugins/current/analysis-kuromoji.html) analysis plugins from Elastic.
 
-To enable custom language analyzers:
+To enable language support:
 
 1. Install the desired plugins, refer to [Elasticsearch documentation](https://www.elastic.co/guide/en/elasticsearch/plugins/7.9/installation.html) for plugins installation instructions. The plugins must be installed on every node in the cluster, and each node must be restarted after installation. For a list of plugins, see the table later in this section.
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin area**.
 1. Select **Settings > Search**.
 1. Locate **Custom analyzers: language support**.
 1. Enable plugins support for **Indexing**.
@@ -660,27 +490,33 @@ For guidance on what to install, see the following Elasticsearch language plugin
 
 ## Disable advanced search
 
+DETAILS:
+**Offering:** Self-managed
+
 Prerequisites:
 
 - You must have administrator access to the instance.
 
 To disable advanced search in GitLab:
 
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin area**.
 1. Select **Settings > Search**.
 1. Clear the **Elasticsearch indexing** and **Search with Elasticsearch enabled** checkboxes.
 1. Select **Save changes**.
 1. Optional. For Elasticsearch instances that are still online, delete existing indices:
 
    ```shell
-   # For installations that use the Linux package
+   # Omnibus installations
    sudo gitlab-rake gitlab:elastic:delete_index
 
-   # For self-compiled installations
+   # Installations from source
    bundle exec rake gitlab:elastic:delete_index RAILS_ENV=production
    ```
 
 ## Resume indexing
+
+DETAILS:
+**Offering:** Self-managed
 
 Prerequisites:
 
@@ -688,7 +524,7 @@ Prerequisites:
 
 To resume indexing:
 
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin area**.
 1. Select **Settings > Search**.
 1. Expand **Advanced Search**.
 1. Clear the **Pause Elasticsearch indexing** checkbox.
@@ -708,14 +544,17 @@ You can use zero-downtime reindexing to configure index settings or mappings tha
 
 ### Trigger reindexing
 
+DETAILS:
+**Offering:** Self-managed
+
 Prerequisites:
 
 - You must have administrator access to the instance.
 
-To trigger reindexing:
+To trigger the reindexing process:
 
 1. Sign in to your GitLab instance as an administrator.
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin area**.
 1. Select **Settings > Search**.
 1. Expand **Elasticsearch zero-downtime reindexing**.
 1. Select **Trigger cluster reindexing**.
@@ -728,21 +567,22 @@ page you triggered the reindexing process.
 
 While the reindexing is running, you can follow its progress under that same section.
 
-#### Trigger zero-downtime reindexing
+#### Elasticsearch zero-downtime reindexing
+
+DETAILS:
+**Offering:** Self-managed
 
 Prerequisites:
 
 - You must have administrator access to the instance.
 
-To trigger zero-downtime reindexing:
-
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin area**.
 1. Select **Settings > Search**.
-1. Expand **Elasticsearch zero-downtime reindexing**.
-   The following settings are available:
+1. Expand **Elasticsearch zero-downtime reindexing**, and you'll
+   find the following options:
 
-   - [Slice multiplier](#slice-multiplier)
-   - [Maximum running slices](#maximum-running-slices)
+- [Slice multiplier](#slice-multiplier)
+- [Maximum running slices](#maximum-running-slices)
 
 ##### Slice multiplier
 
@@ -772,35 +612,34 @@ it is for the reindex to finish quickly and resume indexing.
 
 ### Mark the most recent reindexing job as failed and resume indexing
 
+DETAILS:
+**Offering:** Self-managed
+
 Prerequisites:
 
 - You must have administrator access to the instance.
 
-To abandon an unfinished reindexing job and resume indexing:
+To abandon the unfinished reindexing job and resume indexing:
 
 1. Mark the most recent reindexing job as failed:
 
    ```shell
-   # For installations that use the Linux package
+   # Omnibus installations
    sudo gitlab-rake gitlab:elastic:mark_reindex_failed
 
-   # For self-compiled installations
+   # Installations from source
    bundle exec rake gitlab:elastic:mark_reindex_failed RAILS_ENV=production
    ```
 
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin area**.
 1. Select **Settings > Search**.
 1. Expand **Advanced Search**.
 1. Clear the **Pause Elasticsearch indexing** checkbox.
 
 ## Index integrity
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/112369) in GitLab 15.10 [with a flag](../../administration/feature_flags.md) named `search_index_integrity`. Disabled by default.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/392981) in GitLab 16.4. Feature flag `search_index_integrity` removed.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/112369) in GitLab 15.10 [with a flag](../../administration/feature_flags.md) named `search_index_integrity`. Disabled by default.
+> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/392981) in GitLab 16.4. Feature flag `search_index_integrity` removed.
 
 Index integrity detects and fixes missing repository data.
 This feature is automatically used when code searches
@@ -808,21 +647,13 @@ scoped to a group or project return no results.
 
 ## Advanced search migrations
 
-Reindex migrations run in the background, which means
-you do not have to reindex the instance manually.
-
-[In GitLab 18.0 and later](https://gitlab.com/gitlab-org/gitlab/-/issues/352424),
-you can use the `elastic_migration_worker_enabled` application setting
-to enable or disable the migration worker.
-By default, the migration worker is enabled.
+With reindex migrations running in the background, there's no need for a manual
+intervention. This usually happens in situations where new features are added to
+advanced search, which means adding or changing the way content is indexed.
 
 ### Migration dictionary files
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/414674) in GitLab 16.3.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/414674) in GitLab 16.3.
 
 Every migration has a corresponding dictionary file in the `ee/elastic/docs/` folder with the following information:
 
@@ -881,26 +712,26 @@ This should return something similar to:
 }
 ```
 
-To debug issues with the migrations, check the [`elasticsearch.log`](../../administration/logs/_index.md#elasticsearchlog) file.
+To debug issues with the migrations, check the [`elasticsearch.log`](../../administration/logs/index.md#elasticsearchlog) file.
 
 ### Retry a halted migration
 
 Some migrations are built with a retry limit. If the migration cannot finish within the retry limit,
 it is halted and a notification is displayed in the advanced search integration settings.
 
-It is recommended to check the [`elasticsearch.log` file](../../administration/logs/_index.md#elasticsearchlog) to
+It is recommended to check the [`elasticsearch.log` file](../../administration/logs/index.md#elasticsearchlog) to
 debug why the migration was halted and make any changes before retrying the migration.
 
 When you believe you've fixed the cause of the failure:
 
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin area**.
 1. Select **Settings > Search**.
 1. Expand **Advanced Search**.
 1. Inside the **Elasticsearch migration halted** alert box, select **Retry migration**. The migration is scheduled to be retried in the background.
 
 If you cannot get the migration to succeed, you may
 consider the
-[last resort to recreate the index from scratch](../elasticsearch/troubleshooting/indexing.md#last-resort-to-recreate-an-index).
+[last resort to recreate the index from scratch](elasticsearch_troubleshooting.md#last-resort-to-recreate-an-index).
 This may allow you to skip over
 the problem because a newly created index skips all migrations as the index
 is recreated with the correct up-to-date schema.
@@ -910,14 +741,14 @@ is recreated with the correct up-to-date schema.
 Before upgrading to a major GitLab version, you must complete all
 migrations that exist up until the latest minor version before that major
 version. You must also resolve and [retry any halted migrations](#retry-a-halted-migration)
-before proceeding with a major version upgrade. For more information, see [Migrations for upgrades](../../update/background_migrations.md).
+before proceeding with a major version upgrade. For more information, see [Upgrading to a new major version](../../update/index.md#upgrading-to-a-new-major-version).
 
 Migrations that have been removed are
 [marked as obsolete](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/63001).
 If you upgrade GitLab before all pending advanced search migrations are completed,
 any pending migrations that have been removed in the new version cannot be executed or retried.
 In this case, you must
-[re-create your index from scratch](../elasticsearch/troubleshooting/indexing.md#last-resort-to-recreate-an-index).
+[re-create your index from scratch](elasticsearch_troubleshooting.md#last-resort-to-recreate-an-index).
 
 ### Skippable migrations
 
@@ -925,7 +756,7 @@ Skippable migrations are only executed when a condition is met.
 For example, if a migration depends on a specific version of Elasticsearch, it could be skipped until that version is reached.
 
 If a skippable migration is not executed by the time the migration is marked as obsolete, to apply the change you must
-[re-create the index](../elasticsearch/troubleshooting/indexing.md#last-resort-to-recreate-an-index).
+[re-create the index](elasticsearch_troubleshooting.md#last-resort-to-recreate-an-index).
 
 ## GitLab advanced search Rake tasks
 
@@ -951,14 +782,14 @@ The following are some available Rake tasks:
 | [`sudo gitlab-rake gitlab:elastic:clear_index_status`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/lib/tasks/gitlab/elastic.rake)               | Deletes all instances of IndexStatus for all projects. This command results in a complete wipe of the index, and it should be used with caution.                                                                                              |
 | [`sudo gitlab-rake gitlab:elastic:create_empty_index`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/lib/tasks/gitlab/elastic.rake) | Generates empty indices (the default index and a separate issues index) and assigns an alias for each on the Elasticsearch side only if it doesn't already exist.                                                                                                      |
 | [`sudo gitlab-rake gitlab:elastic:delete_index`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/lib/tasks/gitlab/elastic.rake)       | Removes the GitLab indices and aliases (if they exist) on the Elasticsearch instance.                                                                                                                                   |
-| [`sudo gitlab-rake gitlab:elastic:recreate_index`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/lib/tasks/gitlab/elastic.rake)     | Wrapper task for `gitlab:elastic:delete_index` and `gitlab:elastic:create_empty_index`. Does not queue any indexing jobs.                                                                       |
+| [`sudo gitlab-rake gitlab:elastic:recreate_index`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/lib/tasks/gitlab/elastic.rake)     | Wrapper task for `gitlab:elastic:delete_index` and `gitlab:elastic:create_empty_index`.                                                                       |
 | [`sudo gitlab-rake gitlab:elastic:index_snippets`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/lib/tasks/gitlab/elastic.rake)                   | Performs an Elasticsearch import that indexes the snippets data.                                                                                                                          |
 | [`sudo gitlab-rake gitlab:elastic:index_users`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/lib/tasks/gitlab/elastic.rake)                   | Imports all users into Elasticsearch.                                                                                                                 |
 | [`sudo gitlab-rake gitlab:elastic:projects_not_indexed`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/lib/tasks/gitlab/elastic.rake)             | Displays which projects do not have repository data indexed. This task does not include non-repository data such as issues, merge requests, or milestones.                                                                                                                                    |
 | [`sudo gitlab-rake gitlab:elastic:reindex_cluster`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/lib/tasks/gitlab/elastic.rake)                  | Schedules a zero-downtime cluster reindexing task. |
-| [`sudo gitlab-rake gitlab:elastic:mark_reindex_failed`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/lib/tasks/gitlab/elastic.rake)              | Mark the most recent reindex job as failed. |
+| [`sudo gitlab-rake gitlab:elastic:mark_reindex_failed`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/lib/tasks/gitlab/elastic.rake)              | Mark the most recent re-index job as failed. |
 | [`sudo gitlab-rake gitlab:elastic:list_pending_migrations`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/lib/tasks/gitlab/elastic.rake)          | List pending migrations. Pending migrations include those that have not yet started, have started but not finished, and those that are halted. |
-| [`sudo gitlab-rake gitlab:elastic:estimate_cluster_size`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/lib/tasks/gitlab/elastic.rake)            | Get an estimate of code and wiki index sizes and total cluster size based on the total repository size. |
+| [`sudo gitlab-rake gitlab:elastic:estimate_cluster_size`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/lib/tasks/gitlab/elastic.rake)            | Get an estimate of cluster size based on the total repository size. |
 | [`sudo gitlab-rake gitlab:elastic:estimate_shard_sizes`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/lib/tasks/gitlab/elastic.rake)            | Get an estimate of shard sizes for each index based on approximate database counts. This estimate does not include repository data (code, commits, and wikis). [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/146108) in GitLab 16.11. |
 | [`sudo gitlab-rake gitlab:elastic:enable_search_with_elasticsearch`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/lib/tasks/gitlab/elastic.rake)            | Enables advanced search with Elasticsearch. |
 | [`sudo gitlab-rake gitlab:elastic:disable_search_with_elasticsearch`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/lib/tasks/gitlab/elastic.rake)            | Disables advanced search with Elasticsearch. |
@@ -1007,11 +838,6 @@ When performing a search, the GitLab index uses the following scopes:
 | `users`          | Users                  |
 | `epics`          | Epic data              |
 
-On GitLab.com and GitLab Dedicated, vulnerability records are always indexed
-for all projects and namespaces to support features outside of search.
-Indexing vulnerability records on GitLab Self-Managed is proposed in
-[issue 525484](https://gitlab.com/gitlab-org/gitlab/-/issues/525484).
-
 ## Tuning
 
 ### Guidance on choosing optimal cluster configuration
@@ -1031,7 +857,7 @@ For basic guidance on choosing a cluster configuration you may refer to [Elastic
 #### Number of Elasticsearch shards
 
 For single-node clusters, set the number of Elasticsearch shards per index to the number of
-CPU cores on the Elasticsearch data nodes. Keep the average shard size between a few GB and 30 GB.
+CPU cores. Keep the average shard size between a few GB and 30 GB.
 
 For multi-node clusters, set the number of Elasticsearch shards per index to at least `5`.
 
@@ -1039,11 +865,7 @@ To update the shard size for an index, change the setting and trigger [zero-down
 
 ##### Indices with database data
 
-{{< history >}}
-
-- `gitlab:elastic:estimate_shard_sizes` [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/146108) in GitLab 16.11.
-
-{{< /history >}}
+> - `gitlab:elastic:estimate_shard_sizes` [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/146108) in GitLab 16.11.
 
 For indices that contain database data:
 
@@ -1065,9 +887,6 @@ For indices that contain repository data:
 - `gitlab-production-wikis`
 - `gitlab-production-commits`
 
-Run the Rake task `gitlab:elastic:estimate_cluster_size` to determine the number of shards.
-The task returns approximate index sizes for code (`gitlab-production`) and wiki (`gitlab-production-wikis`).
-
 Keep the average shard size between a few GB and 30 GB.
 If the average shard size grows to more than 30 GB, increase the shard size
 for the index and trigger [zero-downtime reindexing](#zero-downtime-reindexing).
@@ -1084,40 +903,40 @@ The number must not be `0` because losing one node corrupts the index.
 
 ### Index large instances efficiently
 
+DETAILS:
+**Offering:** Self-managed
+
 Prerequisites:
 
 - You must have administrator access to the instance.
 
-{{< alert type="warning" >}}
-
+WARNING:
 Indexing a large instance generates a lot of Sidekiq jobs.
 Make sure to prepare for this task by having a
-[scalable setup](../../administration/reference_architectures/_index.md) or by creating
+[scalable setup](../../administration/reference_architectures/index.md) or by creating
 [extra Sidekiq processes](../../administration/sidekiq/extra_sidekiq_processes.md).
 
-{{< /alert >}}
-
 If [enabling advanced search](#enable-advanced-search) causes problems
-due to large volumes of data being indexed:
+due to large volumes of data being indexed, follow these steps:
 
 1. [Configure your Elasticsearch host and port](#enable-advanced-search).
 1. Create empty indices:
 
    ```shell
-   # For installations that use the Linux package
+   # Omnibus installations
    sudo gitlab-rake gitlab:elastic:create_empty_index
 
-   # For self-compiled installations
+   # Installations from source
    bundle exec rake gitlab:elastic:create_empty_index RAILS_ENV=production
    ```
 
-1. If this is a reindex of your GitLab instance, clear the index status:
+1. If this is a re-index of your GitLab instance, clear the index status:
 
    ```shell
-   # For installations that use the Linux package
+   # Omnibus installations
    sudo gitlab-rake gitlab:elastic:clear_index_status
 
-   # For self-compiled installations
+   # Installations from source
    bundle exec rake gitlab:elastic:clear_index_status RAILS_ENV=production
    ```
 
@@ -1130,11 +949,8 @@ due to large volumes of data being indexed:
 
    You can expect a 20% decrease in indexing time. After the indexing is complete, you can set `refresh_interval` and `number_of_replicas` back to their desired values.
 
-   {{< alert type="note" >}}
-
+   NOTE:
    This step is optional but may help significantly speed up large indexing operations.
-
-   {{< /alert >}}
 
    ```shell
    curl --request PUT localhost:9200/gitlab-production/_settings --header 'Content-Type: application/json' \
@@ -1148,22 +964,22 @@ due to large volumes of data being indexed:
 1. Index projects and their associated data:
 
    ```shell
-   # For installations that use the Linux package
+   # Omnibus installations
    sudo gitlab-rake gitlab:elastic:index_projects
 
-   # For self-compiled installations
+   # Installations from source
    bundle exec rake gitlab:elastic:index_projects RAILS_ENV=production
    ```
 
    This enqueues a Sidekiq job for each project that needs to be indexed.
-   You can view the jobs in the **Admin** area under **Monitoring > Background jobs > Queues Tab**
+   You can view the jobs in the Admin area under **Monitoring > Background jobs > Queues Tab**
    and select `elastic_commit_indexer`, or you can query indexing status using a Rake task:
 
    ```shell
-   # For installations that use the Linux package
+   # Omnibus installations
    sudo gitlab-rake gitlab:elastic:index_projects_status
 
-   # For self-compiled installations
+   # Installations from source
    bundle exec rake gitlab:elastic:index_projects_status RAILS_ENV=production
 
    Indexing is 65.55% complete (6555/10000 projects)
@@ -1173,23 +989,20 @@ due to large volumes of data being indexed:
    `ID_FROM` and `ID_TO` parameters:
 
    ```shell
-   # For installations that use the Linux package
+   # Omnibus installations
    sudo gitlab-rake gitlab:elastic:index_projects ID_FROM=1001 ID_TO=2000
 
-   # For self-compiled installations
+   # Installations from source
    bundle exec rake gitlab:elastic:index_projects ID_FROM=1001 ID_TO=2000 RAILS_ENV=production
    ```
 
    Where `ID_FROM` and `ID_TO` are project IDs. Both parameters are optional.
-   The previous example indexes all projects from ID `1001` up to (and including) ID `2000`.
+   The above example indexes all projects from ID `1001` up to (and including) ID `2000`.
 
-   {{< alert type="note" >}}
-
+   NOTE:
    Sometimes the project indexing jobs queued by `gitlab:elastic:index_projects`
    can get interrupted. This may happen for many reasons, but it's always safe
    to run the indexing task again.
-
-   {{< /alert >}}
 
    You can also use the `gitlab:elastic:clear_index_status` Rake task to force the
    indexer to "forget" all progress, so it retries the indexing process from the
@@ -1198,13 +1011,13 @@ due to large volumes of data being indexed:
 1. Epics, group wikis, personal snippets, and users are not associated with a project and must be indexed separately:
 
    ```shell
-   # For installations that use the Linux package
+   # Omnibus installations
    sudo gitlab-rake gitlab:elastic:index_epics
    sudo gitlab-rake gitlab:elastic:index_group_wikis
    sudo gitlab-rake gitlab:elastic:index_snippets
    sudo gitlab-rake gitlab:elastic:index_users
 
-   # For self-compiled installations
+   # Installations from source
    bundle exec rake gitlab:elastic:index_epics RAILS_ENV=production
    bundle exec rake gitlab:elastic:index_group_wikis RAILS_ENV=production
    bundle exec rake gitlab:elastic:index_snippets RAILS_ENV=production
@@ -1222,7 +1035,7 @@ due to large volumes of data being indexed:
           } }'
    ```
 
-   A force merge should be called after enabling refreshing.
+   A force merge should be called after enabling the refreshing above.
 
    For Elasticsearch 6.x and later, ensure the index is in read-only mode before proceeding with the force merge:
 
@@ -1254,9 +1067,7 @@ due to large volumes of data being indexed:
 
 ### Deleted documents
 
-Whenever a change or deletion is made to an indexed GitLab object (a merge request description is changed, a file is deleted from the default branch in a repository, a project is deleted, etc), a document in the index is deleted. However, because these are "soft" deletes, the overall number of "deleted documents", and therefore wasted space, increases.
-
-Elasticsearch does intelligent merging of segments to remove these deleted documents. However, depending on the amount and type of activity in your GitLab installation, it's possible to see as much as 50% of wasted space in the index.
+Whenever a change or deletion is made to an indexed GitLab object (a merge request description is changed, a file is deleted from the default branch in a repository, a project is deleted, etc), a document in the index is deleted. However, since these are "soft" deletes, the overall number of "deleted documents", and therefore wasted space, increases. Elasticsearch does intelligent merging of segments to remove these deleted documents. However, depending on the amount and type of activity in your GitLab installation, it's possible to see as much as 50% wasted space in the index.
 
 In general, we recommend letting Elasticsearch merge and reclaim space automatically, with the default settings. From [Lucene's Handling of Deleted Documents](https://www.elastic.co/blog/lucenes-handling-of-deleted-documents "Lucene's Handling of Deleted Documents"), _"Overall, besides perhaps decreasing the maximum segment size, it is best to leave Lucene defaults as-is and not fret too much about when deletes are reclaimed."_
 
@@ -1288,12 +1099,9 @@ However, some larger installations may wish to tune the merge policy settings:
 
 ## Index large instances with dedicated Sidekiq nodes or processes
 
-{{< alert type="warning" >}}
-
+WARNING:
 Most instances should not need to configure this. The steps below use an advanced setting of Sidekiq called [routing rules](../../administration/sidekiq/processing_specific_job_classes.md#routing-rules).
 Be sure to fully understand about the implication of using routing rules to avoid losing jobs entirely.
-
-{{< /alert >}}
 
 Indexing a large instance can be a lengthy and resource-intensive process that has the potential
 of overwhelming Sidekiq nodes and processes. This negatively affects the GitLab performance and
@@ -1319,20 +1127,14 @@ For the steps below, consider the entry of `sidekiq['routing_rules']`:
 
 At least one process in `sidekiq['queue_groups']` has to include the `mailers` queue, otherwise mailers jobs are not processed at all.
 
-{{< alert type="note" >}}
-
+NOTE:
 Routing rules (`sidekiq['routing_rules']`) must be the same across all GitLab nodes (especially GitLab Rails and Sidekiq nodes).
 
-{{< /alert >}}
-
-{{< alert type="warning" >}}
-
+WARNING:
 When starting multiple processes, the number of processes cannot exceed the number of CPU
 cores you want to dedicate to Sidekiq. Each Sidekiq process can use only one CPU core, subject
 to the available workload and concurrency settings. For more details, see how to
 [run multiple Sidekiq processes](../../administration/sidekiq/extra_sidekiq_processes.md).
-
-{{< /alert >}}
 
 ### Single node, two processes
 
@@ -1358,7 +1160,7 @@ To create both an indexing and a non-indexing Sidekiq process in one node:
    ```
 
    If you are using GitLab 16.11 and earlier, explicitly disable any
-   [queue selectors](https://archives.docs.gitlab.com/16.11/ee/administration/sidekiq/processing_specific_job_classes.html#queue-selectors-deprecated):
+   [queue selectors](../../administration/sidekiq/processing_specific_job_classes.md#queue-selectors-deprecated):
 
    ```ruby
    sidekiq['queue_selector'] = false
@@ -1366,15 +1168,12 @@ To create both an indexing and a non-indexing Sidekiq process in one node:
 
 1. Save the file and [reconfigure GitLab](../../administration/restart_gitlab.md)
    for the changes to take effect.
-1. On all other Rails and Sidekiq nodes, ensure that `sidekiq['routing_rules']` is the same as the previous configuration.
+1. On all other Rails and Sidekiq nodes, ensure that `sidekiq['routing_rules']` is the same as above.
 1. Run the Rake task to [migrate existing jobs](../../administration/sidekiq/sidekiq_job_migration.md):
 
-{{< alert type="note" >}}
-
+NOTE:
 It is important to run the Rake task immediately after reconfiguring GitLab.
 After reconfiguring GitLab, existing jobs are not processed until the Rake task starts to migrate the jobs.
-
-{{< /alert >}}
 
 ### Two nodes, one process for each
 
@@ -1399,7 +1198,7 @@ To handle these queue groups on two nodes:
    ```
 
    If you are using GitLab 16.11 and earlier, explicitly disable any
-   [queue selectors](https://archives.docs.gitlab.com/16.11/ee/administration/sidekiq/processing_specific_job_classes.html#queue-selectors-deprecated):
+   [queue selectors](../../administration/sidekiq/processing_specific_job_classes.md#queue-selectors-deprecated):
 
    ```ruby
    sidekiq['queue_selector'] = false
@@ -1427,13 +1226,13 @@ To handle these queue groups on two nodes:
    ```
 
    If you are using GitLab 16.11 and earlier, explicitly disable any
-   [queue selectors](https://archives.docs.gitlab.com/16.11/ee/administration/sidekiq/processing_specific_job_classes.html#queue-selectors-deprecated):
+   [queue selectors](../../administration/sidekiq/processing_specific_job_classes.md#queue-selectors-deprecated):
 
    ```ruby
    sidekiq['queue_selector'] = false
    ```
 
-1. On all other Rails and Sidekiq nodes, ensure that `sidekiq['routing_rules']` is the same as the previous configuration.
+1. On all other Rails and Sidekiq nodes, ensure that `sidekiq['routing_rules']` is the same as above.
 1. Save the file and [reconfigure GitLab](../../administration/restart_gitlab.md)
    for the changes to take effect.
 1. Run the Rake task to [migrate existing jobs](../../administration/sidekiq/sidekiq_job_migration.md):
@@ -1442,12 +1241,9 @@ To handle these queue groups on two nodes:
    sudo gitlab-rake gitlab:sidekiq:migrate_jobs:retry gitlab:sidekiq:migrate_jobs:schedule gitlab:sidekiq:migrate_jobs:queued
    ```
 
-{{< alert type="note" >}}
-
+NOTE:
 It is important to run the Rake task immediately after reconfiguring GitLab.
 After reconfiguring GitLab, existing jobs are not processed until the Rake task starts to migrate the jobs.
-
-{{< /alert >}}
 
 ## Reverting to Basic Search
 
@@ -1458,35 +1254,9 @@ search" behaves as though you don't have advanced search enabled at all for
 your instance and search using other data sources (such as PostgreSQL data and Git
 data).
 
-## Disaster recovery
+## Data recovery: Elasticsearch is a secondary data store only
 
-Elasticsearch is a secondary data store for GitLab.
-All of the data stored in Elasticsearch can be derived again
-from other data sources, specifically PostgreSQL and Gitaly.
-If the Elasticsearch data store gets corrupted,
-you can reindex everything from scratch.
-
-If your Elasticsearch index is too large, it might cause
-too much downtime to reindex everything from scratch.
-You cannot automatically find discrepancies and resync an Elasticsearch index,
-but you can inspect the logs for any missing updates.
-To recover data more quickly, you can replay:
-
-1. All synced non-repository updates by searching in
-   [`elasticsearch.log`](../../administration/logs/_index.md#elasticsearchlog)
-   for [`track_items`](https://gitlab.com/gitlab-org/gitlab/-/blob/1e60ea99bd8110a97d8fc481e2f41cab14e63d31/ee/app/services/elastic/process_bookkeeping_service.rb#L25).
-   You must send these items again through
-   `::Elastic::ProcessBookkeepingService.track!`.
-1. All repository updates by searching in
-   [`elasticsearch.log`](../../administration/logs/_index.md#elasticsearchlog)
-   for [`indexing_commit_range`](https://gitlab.com/gitlab-org/gitlab/-/blob/6f9d75dd3898536b9ec2fb206e0bd677ab59bd6d/ee/lib/gitlab/elastic/indexer.rb#L41).
-   You must set [`IndexStatus#last_commit/last_wiki_commit`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/app/models/index_status.rb)
-   to the oldest `from_sha` in the logs and then trigger another index of
-   the project with [`Search::Elastic::CommitIndexerWorker`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/app/workers/search/elastic/commit_indexer_worker.rb) and [`ElasticWikiIndexerWorker`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/app/workers/elastic_wiki_indexer_worker.rb).
-1. All project deletes by searching in
-   [`sidekiq.log`](../../administration/logs/_index.md#sidekiqlog) for
-   [`ElasticDeleteProjectWorker`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/app/workers/elastic_delete_project_worker.rb).
-   You must trigger another `ElasticDeleteProjectWorker`.
-
-You can also take regular
-[Elasticsearch snapshots](https://www.elastic.co/guide/en/elasticsearch/reference/current/snapshot-restore.html) to reduce the time it takes to recover from data loss without reindexing everything from scratch.
+The use of Elasticsearch in GitLab is only ever as a secondary data store.
+This means that all of the data stored in Elasticsearch can always be derived
+again from other data sources, specifically PostgreSQL and Gitaly. Therefore, if
+the Elasticsearch data store is ever corrupted for whatever reason, you can reindex everything from scratch.

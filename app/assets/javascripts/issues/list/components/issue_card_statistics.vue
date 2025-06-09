@@ -1,8 +1,9 @@
 <script>
 import { GlIcon, GlTooltipDirective } from '@gitlab/ui';
-import { findAwardEmojiWidget, findDevelopmentWidget } from '~/work_items/utils';
+import { i18n } from '../constants';
 
 export default {
+  i18n,
   components: {
     GlIcon,
   },
@@ -15,57 +16,40 @@ export default {
       required: true,
     },
   },
-  computed: {
-    closingMergeRequestsCount() {
-      return (
-        this.issue.mergeRequestsCount ||
-        findDevelopmentWidget(this.issue)?.closingMergeRequests.count
-      );
-    },
-    downvotes() {
-      return this.issue.downvotes || findAwardEmojiWidget(this.issue)?.downvotes;
-    },
-    upvotes() {
-      return this.issue.upvotes || findAwardEmojiWidget(this.issue)?.upvotes;
-    },
-  },
 };
 </script>
 
 <template>
-  <ul class="gl-contents gl-list-none">
-    <li v-if="upvotes">
-      <span
-        v-gl-tooltip
-        class="gl-hidden sm:gl-block"
-        :title="__('Upvotes')"
-        data-testid="issuable-upvotes"
-      >
-        <gl-icon name="thumb-up" />
-        {{ upvotes }}
-      </span>
+  <ul class="gl-display-contents">
+    <li
+      v-if="issue.upvotes"
+      v-gl-tooltip
+      class="gl-hidden sm:gl-block"
+      :title="$options.i18n.upvotes"
+      data-testid="issuable-upvotes"
+    >
+      <gl-icon name="thumb-up" />
+      {{ issue.upvotes }}
     </li>
-    <li v-if="downvotes">
-      <span
-        v-gl-tooltip
-        class="gl-hidden sm:gl-block"
-        :title="__('Downvotes')"
-        data-testid="issuable-downvotes"
-      >
-        <gl-icon name="thumb-down" />
-        {{ downvotes }}
-      </span>
+    <li
+      v-if="issue.downvotes"
+      v-gl-tooltip
+      class="gl-hidden sm:gl-block"
+      :title="$options.i18n.downvotes"
+      data-testid="issuable-downvotes"
+    >
+      <gl-icon name="thumb-down" />
+      {{ issue.downvotes }}
     </li>
-    <li v-if="closingMergeRequestsCount">
-      <span
-        v-gl-tooltip
-        class="gl-hidden sm:gl-block"
-        :title="__('Related merge requests')"
-        data-testid="merge-requests"
-      >
-        <gl-icon name="merge-request" />
-        {{ closingMergeRequestsCount }}
-      </span>
+    <li
+      v-if="issue.mergeRequestsCount"
+      v-gl-tooltip
+      class="gl-hidden sm:gl-block"
+      :title="__('Related merge requests')"
+      data-testid="merge-requests"
+    >
+      <gl-icon name="merge-request" />
+      {{ issue.mergeRequestsCount }}
     </li>
     <slot></slot>
   </ul>

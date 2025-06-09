@@ -1,43 +1,32 @@
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
-import { GlAlert } from '@gitlab/ui';
-import namespaceWorkItemTypesQueryResponse from 'test_fixtures/graphql/work_items/project_namespace_work_item_types.query.graphql.json';
+import { GlLoadingIcon, GlToggle, GlIcon } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
-import setWindowLocation from 'helpers/set_window_location_helper';
 import { createAlert } from '~/alert';
-import CrudComponent from '~/vue_shared/components/crud_component.vue';
+import WidgetWrapper from '~/work_items/components/widget_wrapper.vue';
 import WorkItemTree from '~/work_items/components/work_item_links/work_item_tree.vue';
 import WorkItemChildrenWrapper from '~/work_items/components/work_item_links/work_item_children_wrapper.vue';
 import WorkItemLinksForm from '~/work_items/components/work_item_links/work_item_links_form.vue';
 import WorkItemActionsSplitButton from '~/work_items/components/work_item_links/work_item_actions_split_button.vue';
-import WorkItemMoreActions from '~/work_items/components/shared/work_item_more_actions.vue';
-import WorkItemToggleClosedItems from '~/work_items/components/shared/work_item_toggle_closed_items.vue';
-import WorkItemRolledUpData from '~/work_items/components/work_item_links/work_item_rolled_up_data.vue';
-import WorkItemRolledUpCount from '~/work_items/components/work_item_links/work_item_rolled_up_count.vue';
+import WorkItemTreeActions from '~/work_items/components/work_item_links/work_item_tree_actions.vue';
 import getWorkItemTreeQuery from '~/work_items/graphql/work_item_tree.query.graphql';
-import namespaceWorkItemTypesQuery from '~/work_items/graphql/namespace_work_item_types.query.graphql';
 import {
   FORM_TYPES,
-  WORK_ITEM_TYPE_NAME_EPIC,
-  WORK_ITEM_TYPE_NAME_OBJECTIVE,
-  WORK_ITEM_TYPE_NAME_TASK,
-  WORKITEM_TREE_SHOWLABELS_LOCALSTORAGEKEY,
-  WORKITEM_TREE_SHOWCLOSED_LOCALSTORAGEKEY,
-  WORK_ITEM_TYPE_NAME_KEY_RESULT,
-  WORK_ITEM_TYPE_NAME_ISSUE,
+  WORK_ITEM_TYPE_ENUM_OBJECTIVE,
+  WORK_ITEM_TYPE_ENUM_KEY_RESULT,
+  WORK_ITEM_TYPE_ENUM_EPIC,
+  WORK_ITEM_TYPE_ENUM_ISSUE,
+  WORK_ITEM_TYPE_VALUE_EPIC,
+  WORK_ITEM_TYPE_VALUE_OBJECTIVE,
 } from '~/work_items/constants';
-import { useLocalStorageSpy } from 'helpers/local_storage_helper';
-import * as utils from '~/work_items/utils';
 import {
-  mockRolledUpCountsByType,
   workItemHierarchyTreeResponse,
   workItemHierarchyPaginatedTreeResponse,
   workItemHierarchyTreeEmptyResponse,
   workItemHierarchyNoUpdatePermissionResponse,
-  workItemHierarchyTreeSingleClosedItemResponse,
-} from 'ee_else_ce_jest/work_items/mock_data';
+} from '../../mock_data';
 
 jest.mock('~/alert');
 
@@ -49,20 +38,17 @@ describe('WorkItemTree', () => {
   const workItemHierarchyTreeResponseHandler = jest
     .fn()
     .mockResolvedValue(workItemHierarchyTreeResponse);
-  const namespaceWorkItemTypesQueryHandler = jest
-    .fn()
-    .mockResolvedValue(namespaceWorkItemTypesQueryResponse);
 
-  const findEmptyState = () => wrapper.findByTestId('crud-empty');
+  const findEmptyState = () => wrapper.findByTestId('tree-empty');
+  const findLoadingIcon = () => wrapper.findComponent(GlLoadingIcon);
   const findToggleFormSplitButton = () => wrapper.findComponent(WorkItemActionsSplitButton);
   const findForm = () => wrapper.findComponent(WorkItemLinksForm);
-  const findErrorMessage = () => wrapper.findComponent(GlAlert);
+  const findWidgetWrapper = () => wrapper.findComponent(WidgetWrapper);
   const findWorkItemLinkChildrenWrapper = () => wrapper.findComponent(WorkItemChildrenWrapper);
-  const findMoreActions = () => wrapper.findComponent(WorkItemMoreActions);
-  const findShowClosedButton = () => wrapper.findComponent(WorkItemToggleClosedItems);
-  const findCrudComponent = () => wrapper.findComponent(CrudComponent);
-  const findRolledUpData = () => wrapper.findComponent(WorkItemRolledUpData);
-  const findRolledUpCount = () => wrapper.findComponent(WorkItemRolledUpCount);
+  const findShowLabelsToggle = () => wrapper.findComponent(GlToggle);
+  const findTreeActions = () => wrapper.findComponent(WorkItemTreeActions);
+  const findRolledUpWeight = () => wrapper.findByTestId('rollup-weight');
+  const findRolledUpWeightValue = () => wrapper.findByTestId('weight-value');
 
   const createComponent = async ({
     workItemType = 'Objective',
@@ -73,8 +59,8 @@ describe('WorkItemTree', () => {
     canUpdateChildren = true,
     hasSubepicsFeature = true,
     workItemHierarchyTreeHandler = workItemHierarchyTreeResponseHandler,
-    shouldWaitForPromise = true,
-    closedChildrenCount = 0,
+    showRolledUpWeight = false,
+    rolledUpWeight = 0,
   } = {}) => {
     wrapper = shallowMountExtended(WorkItemTree, {
       propsData: {
@@ -86,26 +72,17 @@ describe('WorkItemTree', () => {
         confidential,
         canUpdate,
         canUpdateChildren,
+        showRolledUpWeight,
+        rolledUpWeight,
       },
-      apolloProvider: createMockApollo([
-        [getWorkItemTreeQuery, workItemHierarchyTreeHandler],
-        [namespaceWorkItemTypesQuery, namespaceWorkItemTypesQueryHandler],
-      ]),
+      apolloProvider: createMockApollo([[getWorkItemTreeQuery, workItemHierarchyTreeHandler]]),
       provide: {
         hasSubepicsFeature,
-        closedChildrenCount,
       },
-      stubs: { CrudComponent },
+      stubs: { WidgetWrapper },
     });
-
-    if (shouldWaitForPromise) {
-      await waitForPromises();
-    }
+    await waitForPromises();
   };
-
-  beforeEach(() => {
-    utils.saveToggleToLocalStorage(WORKITEM_TREE_SHOWCLOSED_LOCALSTORAGEKEY, true);
-  });
 
   it('displays Add button', () => {
     createComponent();
@@ -124,7 +101,7 @@ describe('WorkItemTree', () => {
   it('displays loading-icon while children are being loaded', () => {
     createComponent();
 
-    expect(findCrudComponent().props('isLoading')).toBe(true);
+    expect(findLoadingIcon().exists()).toBe(true);
   });
 
   it('renders hierarchy widget children container', async () => {
@@ -133,20 +110,6 @@ describe('WorkItemTree', () => {
     expect(findWorkItemLinkChildrenWrapper().exists()).toBe(true);
     expect(findWorkItemLinkChildrenWrapper().props().children).toHaveLength(1);
   });
-
-  it.each`
-    workItemType                     | showTaskWeight
-    ${WORK_ITEM_TYPE_NAME_EPIC}      | ${false}
-    ${WORK_ITEM_TYPE_NAME_TASK}      | ${true}
-    ${WORK_ITEM_TYPE_NAME_OBJECTIVE} | ${true}
-  `(
-    'passes `showTaskWeight` as $showTaskWeight when the type is $workItemType',
-    async ({ workItemType, showTaskWeight }) => {
-      await createComponent({ workItemType });
-
-      expect(findWorkItemLinkChildrenWrapper().props().showTaskWeight).toBe(showTaskWeight);
-    },
-  );
 
   it('does not display form by default', () => {
     createComponent();
@@ -161,15 +124,15 @@ describe('WorkItemTree', () => {
     findWorkItemLinkChildrenWrapper().vm.$emit('error', errorMessage);
     await nextTick();
 
-    expect(findErrorMessage().text()).toBe(errorMessage);
+    expect(findWidgetWrapper().props('error')).toBe(errorMessage);
   });
 
   it.each`
     option                   | formType             | childType
-    ${'New objective'}       | ${FORM_TYPES.create} | ${WORK_ITEM_TYPE_NAME_OBJECTIVE}
-    ${'Existing objective'}  | ${FORM_TYPES.add}    | ${WORK_ITEM_TYPE_NAME_OBJECTIVE}
-    ${'New key result'}      | ${FORM_TYPES.create} | ${WORK_ITEM_TYPE_NAME_KEY_RESULT}
-    ${'Existing key result'} | ${FORM_TYPES.add}    | ${WORK_ITEM_TYPE_NAME_KEY_RESULT}
+    ${'New objective'}       | ${FORM_TYPES.create} | ${WORK_ITEM_TYPE_ENUM_OBJECTIVE}
+    ${'Existing objective'}  | ${FORM_TYPES.add}    | ${WORK_ITEM_TYPE_ENUM_OBJECTIVE}
+    ${'New key result'}      | ${FORM_TYPES.create} | ${WORK_ITEM_TYPE_ENUM_KEY_RESULT}
+    ${'Existing key result'} | ${FORM_TYPES.add}    | ${WORK_ITEM_TYPE_ENUM_KEY_RESULT}
   `(
     'when triggering action $option, renders the form passing $formType and $childType',
     async ({ formType, childType }) => {
@@ -191,8 +154,8 @@ describe('WorkItemTree', () => {
   describe('when subepics are not available', () => {
     it.each`
       option              | formType             | childType
-      ${'New issue'}      | ${FORM_TYPES.create} | ${WORK_ITEM_TYPE_NAME_ISSUE}
-      ${'Existing issue'} | ${FORM_TYPES.add}    | ${WORK_ITEM_TYPE_NAME_ISSUE}
+      ${'New issue'}      | ${FORM_TYPES.create} | ${WORK_ITEM_TYPE_ENUM_ISSUE}
+      ${'Existing issue'} | ${FORM_TYPES.add}    | ${WORK_ITEM_TYPE_ENUM_ISSUE}
     `(
       'when triggering action $option, renders the form passing $formType and $childType',
       async ({ formType, childType }) => {
@@ -213,10 +176,10 @@ describe('WorkItemTree', () => {
   describe('when subepics are available', () => {
     it.each`
       option              | formType             | childType
-      ${'New issue'}      | ${FORM_TYPES.create} | ${WORK_ITEM_TYPE_NAME_ISSUE}
-      ${'Existing issue'} | ${FORM_TYPES.add}    | ${WORK_ITEM_TYPE_NAME_ISSUE}
-      ${'New epic'}       | ${FORM_TYPES.create} | ${WORK_ITEM_TYPE_NAME_EPIC}
-      ${'Existing epic'}  | ${FORM_TYPES.add}    | ${WORK_ITEM_TYPE_NAME_EPIC}
+      ${'New issue'}      | ${FORM_TYPES.create} | ${WORK_ITEM_TYPE_ENUM_ISSUE}
+      ${'Existing issue'} | ${FORM_TYPES.add}    | ${WORK_ITEM_TYPE_ENUM_ISSUE}
+      ${'New epic'}       | ${FORM_TYPES.create} | ${WORK_ITEM_TYPE_ENUM_EPIC}
+      ${'Existing epic'}  | ${FORM_TYPES.add}    | ${WORK_ITEM_TYPE_ENUM_EPIC}
     `(
       'when triggering action $option, renders the form passing $formType and $childType',
       async ({ formType, childType }) => {
@@ -249,7 +212,7 @@ describe('WorkItemTree', () => {
       expect(findToggleFormSplitButton().exists()).toBe(false);
     });
 
-    it('passes correct `canUpdate` prop to children wrapper', () => {
+    it('does not display link menu on children', () => {
       expect(findWorkItemLinkChildrenWrapper().props('canUpdate')).toBe(false);
     });
   });
@@ -272,10 +235,6 @@ describe('WorkItemTree', () => {
       const loadMore = findWorkItemChildrenLoadMore();
       expect(loadMore.exists()).toBe(true);
       expect(loadMore.props('fetchNextPageInProgress')).toBe(false);
-    });
-
-    it('does not render the `work-item-toggle-closed-items` component when hasNextPage is true', () => {
-      expect(findShowClosedButton().exists()).toBe(false);
     });
 
     it('queries next page children when work-item-children-load-more emits "fetch-next-page"', async () => {
@@ -301,233 +260,69 @@ describe('WorkItemTree', () => {
   it('emits `addChild` event when form emits `addChild` event', async () => {
     createComponent();
 
-    wrapper.vm.showAddForm(FORM_TYPES.create, WORK_ITEM_TYPE_NAME_OBJECTIVE);
+    wrapper.vm.showAddForm(FORM_TYPES.create, WORK_ITEM_TYPE_ENUM_OBJECTIVE);
     await nextTick();
     findForm().vm.$emit('addChild');
 
     expect(wrapper.emitted('addChild')).toEqual([[]]);
   });
 
-  describe('more actions', () => {
-    useLocalStorageSpy();
-
-    beforeEach(async () => {
-      jest.spyOn(utils, 'getToggleFromLocalStorage');
-      jest.spyOn(utils, 'saveToggleToLocalStorage');
-      await createComponent();
-    });
-
-    afterEach(() => {
-      localStorage.clear();
-    });
-
-    it.each`
-      visible | workItemType
-      ${true} | ${WORK_ITEM_TYPE_NAME_EPIC}
-      ${true} | ${WORK_ITEM_TYPE_NAME_OBJECTIVE}
-    `('renders when the work item type is $workItemType', async ({ workItemType, visible }) => {
-      await createComponent({ workItemType });
-
-      expect(findMoreActions().exists()).toBe(visible);
-    });
-
-    it('renders `View on a roadmap` action', async () => {
+  it.each`
+    toggleValue
+    ${true}
+    ${false}
+  `(
+    'passes showLabels as $toggleValue to child items when toggle is $toggleValue',
+    async ({ toggleValue }) => {
       await createComponent();
 
-      expect(findMoreActions().props('showViewRoadmapAction')).toBe(true);
-    });
+      findShowLabelsToggle().vm.$emit('change', toggleValue);
 
+      await nextTick();
+
+      expect(findWorkItemLinkChildrenWrapper().props('showLabels')).toBe(toggleValue);
+    },
+  );
+
+  describe('action menu', () => {
     it.each`
-      toggleName      | toggleEvent
-      ${'showLabels'} | ${'toggle-show-labels'}
-      ${'showClosed'} | ${'toggle-show-closed'}
+      visible  | workItemType
+      ${true}  | ${WORK_ITEM_TYPE_VALUE_EPIC}
+      ${false} | ${WORK_ITEM_TYPE_VALUE_OBJECTIVE}
     `(
-      'toggles `$toggleName` when `$toggleEvent` is emitted',
-      async ({ toggleName, toggleEvent }) => {
-        await createComponent();
+      'When displaying a $workItemType, it is $visible that the action menu is rendered',
+      async ({ workItemType, visible }) => {
+        await createComponent({ workItemType });
 
-        expect(findMoreActions().props(toggleName)).toBe(true);
-
-        await findMoreActions().vm.$emit(toggleEvent);
-
-        expect(findMoreActions().props(toggleName)).toBe(false);
-
-        await findMoreActions().vm.$emit(toggleEvent);
-
-        expect(findMoreActions().props(toggleName)).toBe(true);
+        expect(findTreeActions().exists()).toBe(visible);
       },
     );
+  });
 
-    it('calls saveToggleToLocalStorage on toggle', () => {
-      findMoreActions().vm.$emit('toggle-show-labels');
-      expect(utils.saveToggleToLocalStorage).toHaveBeenCalled();
-    });
+  describe('rollup data', () => {
+    describe('rolledUp weight', () => {
+      it.each`
+        showRolledUpWeight | rolledUpWeight | expected
+        ${false}           | ${0}           | ${'rollup weight is not displayed'}
+        ${false}           | ${10}          | ${'rollup weight is not displayed'}
+        ${true}            | ${0}           | ${'rollup weight is displayed'}
+        ${true}            | ${10}          | ${'rollup weight is displayed'}
+      `(
+        'When showRolledUpWeight is $showRolledUpWeight and rolledUpWeight is $rolledUpWeight, $expected',
+        ({ showRolledUpWeight, rolledUpWeight }) => {
+          createComponent({ showRolledUpWeight, rolledUpWeight });
 
-    it('calls saveToggleToLocalStorage on toggle-show-closed', () => {
-      findMoreActions().vm.$emit('toggle-show-closed');
-      expect(utils.saveToggleToLocalStorage).toHaveBeenCalled();
-    });
-
-    it('calls getToggleFromLocalStorage on mount for showClosed', () => {
-      expect(utils.getToggleFromLocalStorage).toHaveBeenCalledWith(
-        WORKITEM_TREE_SHOWLABELS_LOCALSTORAGEKEY,
+          expect(findRolledUpWeight().exists()).toBe(showRolledUpWeight);
+        },
       );
-    });
 
-    it('calls getToggleFromLocalStorage on mount for showLabels', () => {
-      expect(utils.getToggleFromLocalStorage).toHaveBeenCalledWith(
-        WORKITEM_TREE_SHOWCLOSED_LOCALSTORAGEKEY,
-      );
-    });
-  });
+      it('should show the correct value when rolledUpWeight is visible', () => {
+        createComponent({ showRolledUpWeight: true, rolledUpWeight: 10 });
 
-  it('renders crud component', async () => {
-    await createComponent();
-
-    expect(findCrudComponent().exists()).toBe(true);
-  });
-
-  it('renders rolled up data only when query is loaded', async () => {
-    createComponent({ shouldWaitForPromise: false });
-
-    expect(findRolledUpData().exists()).toBe(false);
-    expect(findRolledUpCount().exists()).toBe(false);
-
-    await waitForPromises();
-
-    expect(findRolledUpData().exists()).toBe(true);
-    expect(findRolledUpCount().exists()).toBe(true);
-
-    expect(findRolledUpData().props()).toEqual({
-      workItemIid: '2',
-      workItemType: 'Objective',
-      fullPath: 'test/project',
-    });
-
-    expect(findRolledUpCount().props()).toEqual({
-      hideCountWhenZero: false,
-      infoType: 'badge',
-      rolledUpCountsByType: mockRolledUpCountsByType,
-    });
-  });
-
-  it('fetches widget definitions and passes formatted allowed children by type to children wrapper', async () => {
-    await createComponent();
-
-    expect(namespaceWorkItemTypesQueryHandler).toHaveBeenCalled();
-    await nextTick();
-
-    expect(findWorkItemLinkChildrenWrapper().props('allowedChildrenByType')).toMatchObject({
-      Incident: ['Task'],
-      Issue: ['Task'],
-      Objective: ['Key Result', 'Objective'],
-      Ticket: ['Task'],
-    });
-  });
-
-  describe('work item show closed button', () => {
-    beforeEach(async () => {
-      await createComponent({
-        workItemHierarchyTreeHandler: jest
-          .fn()
-          .mockResolvedValue(workItemHierarchyTreeSingleClosedItemResponse),
+        expect(findRolledUpWeight().exists()).toBe(true);
+        expect(findRolledUpWeight().findComponent(GlIcon).props('name')).toBe('weight');
+        expect(findRolledUpWeightValue().text()).toBe('10');
       });
-      await findMoreActions().vm.$emit('toggle-show-closed');
-    });
-
-    it('displays show closed button', () => {
-      expect(findShowClosedButton().exists()).toBe(true);
-    });
-
-    it('shows the closed item when the show closed button is clicked', async () => {
-      await findShowClosedButton().vm.$emit('show-closed');
-
-      expect(findShowClosedButton().exists()).toBe(false);
-
-      expect(wrapper.findByTestId('work-item-no-child-items-open').exists()).toBe(false);
-    });
-  });
-
-  it('displays no child items open message', async () => {
-    await createComponent({
-      workItemHierarchyTreeHandler: jest
-        .fn()
-        .mockResolvedValue(workItemHierarchyTreeSingleClosedItemResponse),
-    });
-
-    expect(wrapper.findByTestId('work-item-no-child-items-open').exists()).toBe(false);
-
-    await findMoreActions().vm.$emit('toggle-show-closed');
-
-    expect(wrapper.findByTestId('work-item-no-child-items-open').text()).toBe(
-      'No child items are currently open.',
-    );
-
-    expect(findShowClosedButton().exists()).toBe(true);
-  });
-
-  it('does not render the component if there are no children and user does not have permission to update children', async () => {
-    await createComponent({
-      workItemHierarchyTreeHandler: jest.fn().mockResolvedValue(workItemHierarchyTreeEmptyResponse),
-      canUpdateChildren: false,
-    });
-
-    expect(wrapper.findByTestId('work-item-tree').exists()).toBe(false);
-  });
-
-  describe('when there is show URL parameter', () => {
-    it('emits `show-modal` event when child work item id is encoded in the URL', async () => {
-      const encodedWorkItemId = btoa(JSON.stringify({ id: 31 }));
-      setWindowLocation(`?show=${encodedWorkItemId}`);
-      await createComponent();
-
-      expect(wrapper.emitted('show-modal')).toEqual([
-        [{ modalWorkItem: expect.objectContaining({ id: 'gid://gitlab/WorkItem/31' }) }],
-      ]);
-    });
-
-    it('does not emit `show-modal` event when child work item id is not encoded in the URL', async () => {
-      const encodedWorkItemId = btoa(JSON.stringify({ id: 1 }));
-      setWindowLocation(`?show=${encodedWorkItemId}`);
-      await createComponent();
-
-      expect(wrapper.emitted('show-modal')).toBeUndefined();
-    });
-
-    it('emits `show-modal` event with child work item id on window `popstate` event', async () => {
-      const encodedWorkItemId = btoa(JSON.stringify({ id: 31 }));
-      await createComponent();
-
-      expect(wrapper.emitted('show-modal')).toEqual([[{ modalWorkItem: null }]]);
-
-      setWindowLocation(`?show=${encodedWorkItemId}`);
-      window.dispatchEvent(new Event('popstate'));
-
-      await waitForPromises();
-
-      expect(wrapper.emitted('show-modal')).toEqual([
-        [{ modalWorkItem: null }],
-        [{ modalWorkItem: expect.objectContaining({ id: 'gid://gitlab/WorkItem/31' }) }],
-      ]);
-    });
-
-    it('emits `show-modal` event with `null` id on window `popstate` event when there is no show URL parameter', async () => {
-      const encodedWorkItemId = btoa(JSON.stringify({ id: 31 }));
-      setWindowLocation(`?show=${encodedWorkItemId}`);
-      await createComponent();
-
-      expect(wrapper.emitted('show-modal')).toEqual([
-        [{ modalWorkItem: expect.objectContaining({ id: 'gid://gitlab/WorkItem/31' }) }],
-      ]);
-
-      setWindowLocation('?otherThing=true');
-      window.dispatchEvent(new Event('popstate'));
-      await waitForPromises();
-
-      expect(wrapper.emitted('show-modal')).toEqual([
-        [{ modalWorkItem: expect.objectContaining({ id: 'gid://gitlab/WorkItem/31' }) }],
-        [{ modalWorkItem: null }],
-      ]);
     });
   });
 });

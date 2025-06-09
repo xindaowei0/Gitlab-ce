@@ -78,9 +78,13 @@ RSpec.describe Banzai::Filter::GollumTagsFilter, feature_category: :wiki do
       text = "]#{'[[a' * 200000}[]"
 
       expect do
-        Timeout.timeout(BANZAI_FILTER_TIMEOUT_MAX) { filter(text, context) }
+        Timeout.timeout(3.seconds) { filter(text, context) }
       end.not_to raise_error
     end
+  end
+
+  it_behaves_like 'gollum tag parsing' do
+    let_it_be(:context) { { markdown_engine: Banzai::Filter::MarkdownFilter::CMARK_ENGINE } }
   end
 
   it_behaves_like 'gollum tag parsing' do
@@ -99,9 +103,4 @@ RSpec.describe Banzai::Filter::GollumTagsFilter, feature_category: :wiki do
   end
 
   it_behaves_like 'pipeline timing check'
-
-  it_behaves_like 'limits the number of filtered items', context: { pipeline: :ascii_doc } do
-    let(:text) { '[[page name or url]] [[page name or url]] [[page name or url]]' }
-    let(:ends_with) { '</a> [[page name or url]]' }
-  end
 end

@@ -30,7 +30,6 @@ class NotificationRecipient
   end
 
   def notifiable?
-    return false if has_composite_identity?
     return false unless has_access?
     return false if emails_disabled?
     return false if own_activity?
@@ -122,10 +121,6 @@ class NotificationRecipient
     end
   end
 
-  def has_composite_identity?
-    user.has_composite_identity?
-  end
-
   def excluded_watcher_action?
     return false unless notification_level == :watch
     return false unless @custom_action
@@ -169,8 +164,7 @@ class NotificationRecipient
   def default_project
     return if @target.nil?
     return @target if @target.is_a?(Project)
-
-    @target.project if @target.respond_to?(:project)
+    return @target.project if @target.respond_to?(:project)
   end
 
   def find_notification_setting
@@ -178,11 +172,22 @@ class NotificationRecipient
 
     return project_setting unless project_setting.nil? || project_setting.global?
 
-    group_setting = user.closest_non_global_group_notification_setting(@group)
+    group_setting = closest_non_global_group_notification_setting
 
     return group_setting unless group_setting.nil?
 
     user.global_notification_setting
+  end
+
+  # Returns the notification_setting of the lowest group in hierarchy with non global level
+  def closest_non_global_group_notification_setting
+    return unless @group
+
+    @group
+      .notification_settings(hierarchy_order: :asc)
+      .where(user: user)
+      .where.not(level: NotificationSetting.levels[:global])
+      .first
   end
 
   def participating_custom_action?

@@ -1,67 +1,48 @@
 ---
+info: For assistance with this Style Guide page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments-to-other-projects-and-subjects.
 stage: none
 group: unassigned
-info: For assistance with this Style Guide page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments-to-other-projects-and-subjects.
-description: Writing styles, markup, formatting, and other standards for GitLab Documentation.
-title: Product availability details
+description: 'Writing styles, markup, formatting, and other standards for GitLab Documentation.'
 ---
 
-Product availability details provide information about a feature.
+# Product availability details
 
-- If the details apply to the whole page, place them at the top
-  of the page, but after the front matter.
-- If they apply to a specific section, place the details under the applicable
-  section titles.
+Product availability details provide information about a feature and are displayed under the topic title.
 
 Availability details include the tier, offering, status, and history.
 
 The Markdown for availability details should look like the following:
 
 ```markdown
-title: 'Topic title'
----
+# Topic title
 
-{{</* details */>}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Status:** Experiment
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-- Status: Experiment
-
-{{</* /details */>}}
-
-{{</* history */>}}
-
-- [Introduced](https://link-to-issue) in GitLab 16.3.
-- Updated in GitLab 16.4.
-
-{{</* /history */>}}
+> - [Introduced](https://link-to-issue) in GitLab 16.3.
+> - Updated in GitLab 16.4.
 ```
 
 ## Available options
 
-Use the following text for the tier, offering, add-on, status, and version history.
+Use the following text for the tier, offering, and status.
 
 ### Offering
 
-For offering, use any combination of these entries, in this order, separated by commas:
+For offering, use any combination of these words, in this order, separated by commas:
 
 - `GitLab.com`
-- `GitLab Self-Managed`
+- `Self-managed`
 - `GitLab Dedicated`
 
 For example:
 
 - `GitLab.com`
-- `GitLab.com, GitLab Self-Managed`
-- `GitLab Self-Managed`
-- `GitLab Self-Managed, GitLab Dedicated`
-
-{{< alert type="note" >}}
-
-If you have reviewed a page and it specifically doesn't apply to GitLab Dedicated,
-[assign metadata](../metadata.md#indicate-gitlab-dedicated-support).
-
-{{< /alert >}}
+- `GitLab.com, Self-managed`
+- `Self-managed`
+- `Self-managed, GitLab Dedicated`
 
 ### Tier
 
@@ -71,147 +52,24 @@ For tier, choose one:
 - `Premium, Ultimate`
 - `Ultimate`
 
-{{< alert type="note" >}}
-
-GitLab Dedicated always includes an Ultimate subscription.
-
-{{< /alert >}}
-
-#### Add-ons
-
-For add-ons, the possibilities are:
-
-```markdown
-- Add-on: GitLab Duo Pro
-- Add-on: GitLab Duo Enterprise
-- Add-on: GitLab Duo Pro or Enterprise
-- Add-on: GitLab Duo with Amazon Q
-```
-
 ### Status
 
 For status, choose one:
 
 - `Beta`
 - `Experiment`
-- `Limited availability`
 
 Generally available features should not have a status.
 
-### History
+### GitLab Duo Pro or Enterprise add-on
 
-The documentation site uses [shortcodes](../hugo_migration.md#shortcodes) to render the version history,
-for example:
-
-```markdown
-{{</* history */>}}
-
-- [Introduced](https://issue-link) in GitLab 16.3.
-- [Changed](https://issue-link) in GitLab 16.4.
-
-{{</* /history */>}}
-```
-
-In addition:
-
-- Ensure that history notes are listed after the details (if any), and immediately
-  after the heading.
-- Ensure that the output generates properly.
-- Ensure the version history begins with `-`.
-- If possible, include a link to the related issue. If there is no related issue, link to a merge request, or epic.
-- Do not link to [confidential issues](_index.md#confidential-or-restricted-access-links).
-- Do not link to the pricing page. Do not include the subscription tier.
-
-#### Updated features
-
-For features that have changed or been updated, add a new list item.
-Start the sentence with the feature name or a gerund.
-
+The add-ons belong with other subscription tiers. Document them by using the phrase `with` and the add-on.
+For example, `with GitLab Duo Pro`.
 For example:
 
 ```markdown
-- [Introduced](https://issue-link) in GitLab 13.1.
-- Creating an issue from an issue board [introduced](https://issue-link) in GitLab 14.1.
+**Tier:** Premium or Ultimate with GitLab Duo Pro
 ```
-
-Or:
-
-```markdown
-- [Introduced](https://issue-link) in GitLab 13.1.
-- Notifications for expiring tokens [introduced](https://issue-link) in GitLab 14.3.
-```
-
-#### Moved subscription tiers
-
-For features that move to another subscription tier, use `moved`:
-
-```markdown
-- [Moved](https://issue-link) from GitLab Ultimate to GitLab Premium in 11.8.
-- [Moved](https://issue-link) from GitLab Premium to GitLab Free in 12.0.
-```
-
-#### Changed feature status
-
-For a feature status change from experiment to beta, use `changed`:
-
-```markdown
-- [Introduced](https://issue-link) as an [experiment](../../policy/development_stages_support.md) in GitLab 15.7.
-- [Changed](https://issue-link) from experiment to beta in GitLab 16.0.
-```
-
-For a feature status change from beta to limited availability, use `changed`:
-
-```markdown
-- [Changed](https://issue-link) from experiment to beta in GitLab 16.0.
-- [Changed](https://issue-link) from beta to limited availability in GitLab 16.3.
-```
-
-For a change to generally available, use:
-
-```markdown
-- [Generally available](https://issue-link) in GitLab 16.10.
-```
-
-#### Features made available as part of a program
-
-For features made available to users as part of a program, add a new list item and link to the program.
-
-```markdown
-- [Introduced](https://issue-link) in GitLab 15.1.
-- Merged results pipelines [added](https://issue-link) to the [Registration Features Program](https://page-link) in GitLab 16.7.
-```
-
-#### Features behind feature flags
-
-For features introduced behind feature flags, add details about the feature flag. For more information, see [Document features deployed behind feature flags](../feature_flags.md).
-
-#### Removing versions
-
-Remove history items and inline text that refer to unsupported versions.
-
-GitLab supports the current major version and two previous major versions.
-For example, if 18.0 is the current major version, all major and minor releases of
-GitLab 18.0, 17.0, and 16.0 are supported.
-
-For the list of current supported versions, see [Version support](https://about.gitlab.com/support/statement-of-support/#version-support).
-
-Remove information about [features behind feature flags](../feature_flags.md)
-only if all events related to the feature flag happened in unsupported versions.
-If the flag hasn't been removed, readers should know when it was introduced.
-
-#### Timing version removals
-
-When a new major version is about to be released, create merge
-requests to remove mentions of the last unsupported version. Only merge
-them during the milestone of the new major release.
-
-For example, if GitLab 19.0 is the next major upcoming release:
-
-- The supported versions are 18, 17, and 16.
-- When GitLab 19.0 is released, GitLab 16 is no longer supported.
-
-Create merge requests to remove mentions of GitLab 16, but only
-merge them during the 19.0 milestone, after 18.11 is released.
 
 ## When to add availability details
 
@@ -225,8 +83,8 @@ for the features on the page. For example:
 
 - If some sections apply to Premium and Ultimate, and others apply to just Ultimate,
   the H1 `Tier:` should be `Premium, Ultimate`.
-- If some sections apply to all instances, and others apply to only `GitLab Self-Managed`,
-  the `Offering:` should be `GitLab.com, GitLab Self-Managed, GitLab Dedicated`.
+- If some sections apply to all instances, and others apply to only `Self-managed`,
+  the `Offering:` should be `GitLab.com, Self-managed, GitLab Dedicated`.
 - If some sections are beta, and others are experiment, the H1 `Status:` should be `Beta`.
   If some sections are beta, and others are generally available, then there should
   be no `Status:` for the H1.
@@ -241,13 +99,11 @@ Do not assign availability details to the following pages:
 - Pages in the `/solutions` folder. These pages are automatically assigned a `Solutions` badge.
 
 Also, do not assign them when a feature does not have one obvious subscription tier or offering.
-For example, if a feature applies to one tier for GitLab.com and a different availability for GitLab Self-Managed.
+For example, if a feature applies to one tier for GitLab.com and a different availability for self-managed.
 
 In this case, do any or all of the following:
 
-- Use [metadata](../metadata.md#indicate-lack-of-product-availability-details)
-  to indicate that the page has been reviewed and does not need availability details.
-- Use a [`type="note"`](_index.md#note) alert box to describe the availability details.
+- Use a [`NOTE`](index.md#note) alert box to describe the availability details.
 - Add availability details under other topic titles where this information makes more sense.
 - Do not add availability details under the H1.
 
@@ -257,19 +113,14 @@ If a subheading has the same tier, offering, or status as its parent
 topic, you don't need to repeat the information in the subheading's
 badge.
 
-For example, subheadings that have `Tier: Premium, Ultimate` and `Offering: GitLab.com`
-don't need to duplicate the details if the page details match:
+For example, if the H1 heading is:
 
 ```markdown
-title: My title
----
+# My title
 
-{{</* details */>}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com
-
-{{</* /details */>}}
+DETAILS:
+**Offering:** GitLab.com
+**Tier:** Premium, Ultimate
 ```
 
 Any lower-level heading that applies to a different tier but same offering would be:
@@ -277,11 +128,8 @@ Any lower-level heading that applies to a different tier but same offering would
 ```markdown
 ## My title
 
-{{</* details */>}}
-
-- Tier: Ultimate
-
-{{</* /details */>}}
+DETAILS:
+**Tier:** Ultimate
 ```
 
 ## Inline availability details
@@ -299,25 +147,14 @@ IDs of the users to assign the issue to. Ultimate only.
 
 For more examples, see the [REST API style guide](../restful_api_styleguide.md).
 
-## Inline history text
-
-If you're adding content to an existing topic, add historical information
-inline with the existing text. If possible, include a link to the related issue,
-merge request, or epic. For example:
-
-```markdown
-The voting strategy [in GitLab 13.4 and later](https://issue-link) requires the primary and secondary
-voters to agree.
-```
-
 ## Administrator documentation for availability details
 
-Topics that are only for instance administrators should have the `GitLab Self-Managed` tier.
+Topics that are only for instance administrators should have the `Self-managed` tier.
 Instance administrator documentation often includes sections that mention:
 
 - Changing the `gitlab.rb` or `gitlab.yml` files.
 - Accessing the rails console or running Rake tasks.
-- Doing things in the **Admin** area.
+- Doing things in the Admin area.
 
 These pages should also mention if the tasks can only be accomplished by an
 instance administrator.

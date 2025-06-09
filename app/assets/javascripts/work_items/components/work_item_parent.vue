@@ -1,52 +1,48 @@
 <script>
-import { GlIcon, GlLink, GlPopover } from '@gitlab/ui';
-import { uniqueId } from 'lodash';
+import { GlButton, GlForm, GlLink, GlLoadingIcon, GlCollapsibleListbox } from '@gitlab/ui';
+import { debounce } from 'lodash';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
-import { s__, sprintf } from '~/locale';
-import WorkItemSidebarDropdownWidget from '~/work_items/components/shared/work_item_sidebar_dropdown_widget.vue';
-import updateParentMutation from '~/work_items/graphql/update_parent.mutation.graphql';
-import { isValidURL } from '~/lib/utils/url_utility';
 
-import updateNewWorkItemMutation from '~/work_items/graphql/update_new_work_item.mutation.graphql';
-import {
-  findMilestoneWidget,
-  findHierarchyWidgetDefinition,
-  isReference,
-  newWorkItemId,
-} from '~/work_items/utils';
+import { DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/constants';
+import { s__ } from '~/locale';
+import updateWorkItemMutation from '~/work_items/graphql/update_work_item.mutation.graphql';
+
 import { updateParent } from '../graphql/cache_utils';
 import groupWorkItemsQuery from '../graphql/group_work_items.query.graphql';
 import projectWorkItemsQuery from '../graphql/project_work_items.query.graphql';
-import workItemsByReferencesQuery from '../graphql/work_items_by_references.query.graphql';
-import workItemAllowedParentTypesQuery from '../graphql/work_item_allowed_parent_types.query.graphql';
 import {
   I18N_WORK_ITEM_ERROR_UPDATING,
-  NAME_TO_ENUM_MAP,
-  NAME_TO_TEXT_LOWERCASE_MAP,
-  NO_WORK_ITEM_IID,
-  WORK_ITEM_TYPE_ENUM_EPIC,
-  WORK_ITEM_TYPE_NAME_EPIC,
-  WORK_ITEM_TYPE_NAME_ISSUE,
+  sprintfWorkItem,
+  SUPPORTED_PARENT_TYPE_MAP,
+  WORK_ITEM_TYPE_VALUE_ISSUE,
 } from '../constants';
 
 export default {
-  linkId: uniqueId('work-item-parent-link-'),
   name: 'WorkItemParent',
-  components: {
-    GlLink,
-    GlIcon,
-    GlPopover,
-    IssuePopover: () => import('~/issuable/popover/components/issue_popover.vue'),
-    WorkItemSidebarDropdownWidget,
+  inputId: 'work-item-parent-listbox-value',
+  noWorkItemId: 'no-work-item-id',
+  i18n: {
+    assignParentLabel: s__('WorkItem|Assign parent'),
+    parentLabel: s__('WorkItem|Parent'),
+    none: s__('WorkItem|None'),
+    noMatchingResults: s__('WorkItem|No matching results'),
+    unAssign: s__('WorkItem|Unassign'),
+    workItemsFetchError: s__(
+      'WorkItem|Something went wrong while fetching items. Please try again.',
+    ),
   },
+  components: {
+    GlButton,
+    GlLoadingIcon,
+    GlLink,
+    GlForm,
+    GlCollapsibleListbox,
+  },
+  inject: ['fullPath', 'isGroup'],
   props: {
     workItemId: {
       type: String,
       required: true,
-    },
-    fullPath: {
-      required: true,
-      type: String,
     },
     parent: {
       type: Object,
@@ -68,90 +64,56 @@ export default {
       required: false,
       default: '',
     },
-    hasParent: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    isGroup: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     return {
-      searchTerm: '',
+      isEditing: false,
+      search: '',
       updateInProgress: false,
       searchStarted: false,
+      availableWorkItems: [],
       localSelectedItem: this.parent?.id,
       oldParent: this.parent,
-      workspaceWorkItems: [],
-      workItemsByReference: [],
-      allowedParentTypes: [],
     };
   },
   computed: {
-    isIssue() {
-      return this.workItemType === WORK_ITEM_TYPE_NAME_ISSUE;
+    hasParent() {
+      return this.parent !== null;
     },
-    isEpic() {
-      return this.workItemType === WORK_ITEM_TYPE_NAME_EPIC;
+    isIssue() {
+      return this.workItemType === WORK_ITEM_TYPE_VALUE_ISSUE;
     },
     isLoading() {
-      return (
-        this.$apollo.queries.workspaceWorkItems.loading ||
-        this.$apollo.queries.workItemsByReference.loading
-      );
-    },
-    availableWorkItems() {
-      return this.isSearchingByReference ? this.workItemsByReference : this.workspaceWorkItems;
+      return this.$apollo.queries.availableWorkItems.loading;
     },
     listboxText() {
       return (
         this.workItems.find(({ value }) => this.localSelectedItem === value)?.text ||
         this.parent?.title ||
-        s__('WorkItem|None')
+        this.$options.i18n.none
       );
     },
     workItems() {
-      return this.availableWorkItems?.map(({ id, title }) => ({ text: title, value: id })) || [];
+      return this.availableWorkItems.map(({ id, title }) => ({ text: title, value: id }));
     },
-    parentWebUrl() {
-      return this.parent?.webUrl;
-    },
-    visibleWorkItems() {
-      return this.workItemsByReference.concat(this.workspaceWorkItems);
-    },
-    isSelectedParentAvailable() {
-      return this.localSelectedItem && this.visibleWorkItems.length;
-    },
-    selectedParentMilestone() {
-      const selectedParent = this.visibleWorkItems?.find(({ id }) => id === this.localSelectedItem);
-      return findMilestoneWidget(selectedParent)?.milestone || null;
-    },
-    showCustomNoneValue() {
-      return this.hasParent && this.parent === null;
-    },
-    isSearchingByReference() {
-      return isReference(this.searchTerm) || isValidURL(this.searchTerm);
-    },
-    allowedParentTypesForNewWorkItem() {
-      return this.workItemId === newWorkItemId(this.workItemType) ? [WORK_ITEM_TYPE_ENUM_EPIC] : [];
+    parentType() {
+      return SUPPORTED_PARENT_TYPE_MAP[this.workItemType];
     },
   },
   watch: {
     parent: {
       handler(newVal) {
-        this.localSelectedItem = newVal?.id;
+        if (!this.isEditing) {
+          this.localSelectedItem = newVal?.id;
+        }
       },
     },
-    localSelectedItem() {
-      if (this.isEpic) this.handleSelectedParentMilestone();
-    },
+  },
+  created() {
+    this.debouncedSearchKeyUpdate = debounce(this.setSearchKey, DEFAULT_DEBOUNCE_AND_THROTTLE_MS);
   },
   apollo: {
-    workspaceWorkItems: {
+    availableWorkItems: {
       query() {
         // TODO: Remove the this.isIssue check once issues are migrated to work items
         return this.isGroup || this.isIssue ? groupWorkItemsQuery : projectWorkItemsQuery;
@@ -160,123 +122,54 @@ export default {
         // TODO: Remove the this.isIssue check once issues are migrated to work items
         return {
           fullPath: this.isIssue ? this.groupPath : this.fullPath,
-          searchTerm: this.searchTerm,
-          types: [...this.allowedParentTypes, ...this.allowedParentTypesForNewWorkItem],
-          in: this.searchTerm ? 'TITLE' : undefined,
+          searchTerm: this.search,
+          types: this.parentType,
+          in: this.search ? 'TITLE' : undefined,
           iid: null,
           isNumber: false,
           includeAncestors: true,
         };
       },
       skip() {
-        return !this.searchStarted && !this.allowedChildTypes?.length;
+        return !this.searchStarted;
       },
       update(data) {
         return data.workspace.workItems.nodes.filter((wi) => this.workItemId !== wi.id) || [];
       },
       error() {
-        this.$emit(
-          'error',
-          s__('WorkItem|Something went wrong while fetching items. Please try again.'),
-        );
-      },
-    },
-    workItemsByReference: {
-      query: workItemsByReferencesQuery,
-      variables() {
-        return {
-          contextNamespacePath: this.fullPath,
-          refs: [this.searchTerm],
-        };
-      },
-      skip() {
-        return !this.isSearchingByReference;
-      },
-      update(data) {
-        return data?.workItemsByReference?.nodes || [];
-      },
-      error() {
-        this.$emit(
-          'error',
-          s__('WorkItem|Something went wrong while fetching items. Please try again.'),
-        );
-      },
-    },
-    allowedParentTypes: {
-      query: workItemAllowedParentTypesQuery,
-      variables() {
-        return {
-          id: this.workItemId,
-        };
-      },
-      skip() {
-        return this.workItemId === newWorkItemId(this.workItemType);
-      },
-      update(data) {
-        return (
-          findHierarchyWidgetDefinition(data.workItem)?.allowedParentTypes?.nodes.map(
-            (el) => NAME_TO_ENUM_MAP[el.name],
-          ) || []
-        );
+        this.$emit('error', this.$options.i18n.workItemsFetchError);
       },
     },
   },
   methods: {
-    searchWorkItems(value) {
-      this.searchTerm = value;
-      this.searchStarted = true;
+    blurInput() {
+      this.$refs.input.$el.blur();
+    },
+    handleFocus() {
+      this.isEditing = true;
+    },
+    setSearchKey(value) {
+      this.search = value;
     },
     async updateParent() {
+      if (this.parent?.id === this.localSelectedItem) return;
+
+      this.updateInProgress = true;
       try {
-        if (this.parent?.id === this.localSelectedItem) return;
-
-        this.updateInProgress = true;
-
-        if (this.workItemId === newWorkItemId(this.workItemType)) {
-          this.$apollo
-            .mutate({
-              mutation: updateNewWorkItemMutation,
-              variables: {
-                input: {
-                  fullPath: this.fullPath,
-                  parent: this.isSelectedParentAvailable
-                    ? {
-                        ...this.visibleWorkItems.find(({ id }) => id === this.localSelectedItem),
-                        webUrl: this.parentWebUrl ?? null,
-                      }
-                    : null,
-                  workItemType: this.workItemType,
-                },
-              },
-            })
-            .catch((error) => {
-              this.$emit(
-                'error',
-                sprintf(I18N_WORK_ITEM_ERROR_UPDATING, {
-                  workItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.workItemType],
-                }),
-              );
-              Sentry.captureException(error);
-            })
-            .finally(() => {
-              this.searchStarted = false;
-              this.updateInProgress = false;
-            });
-          return;
-        }
-
         const {
           data: {
             workItemUpdate: { errors },
           },
         } = await this.$apollo.mutate({
-          mutation: updateParentMutation,
+          mutation: updateWorkItemMutation,
           variables: {
             input: {
               id: this.workItemId,
               hierarchyWidget: {
                 parentId:
-                  this.localSelectedItem === NO_WORK_ITEM_IID ? null : this.localSelectedItem,
+                  this.localSelectedItem === this.$options.noWorkItemId
+                    ? null
+                    : this.localSelectedItem,
               },
             },
           },
@@ -285,35 +178,32 @@ export default {
               cache,
               fullPath: this.fullPath,
               iid: this.oldParent?.iid,
+              isGroup: this.isGroup,
               workItem: { id: this.workItemId },
             }),
         });
 
         if (errors.length) {
           this.$emit('error', errors.join('\n'));
-          this.localSelectedItem = this.parent?.id || NO_WORK_ITEM_IID;
+          this.localSelectedItem = this.parent?.id || this.$options.noWorkItemId;
         }
       } catch (error) {
-        this.$emit(
-          'error',
-          sprintf(I18N_WORK_ITEM_ERROR_UPDATING, {
-            workItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.workItemType],
-          }),
-        );
+        this.$emit('error', sprintfWorkItem(I18N_WORK_ITEM_ERROR_UPDATING, this.workItemType));
         Sentry.captureException(error);
       } finally {
-        this.searchStarted = false;
         this.updateInProgress = false;
+        this.isEditing = false;
       }
     },
     handleItemClick(item) {
       this.localSelectedItem = item;
       this.searchStarted = false;
-      this.searchTerm = '';
+      this.search = '';
       this.updateParent();
     },
     unassignParent() {
-      this.localSelectedItem = NO_WORK_ITEM_IID;
+      this.localSelectedItem = this.$options.noWorkItemId;
+      this.isEditing = false;
       this.updateParent();
     },
     onListboxShown() {
@@ -321,65 +211,93 @@ export default {
     },
     onListboxHide() {
       this.searchStarted = false;
-      this.searchTerm = '';
-    },
-    handleSelectedParentMilestone() {
-      this.$emit('parentMilestone', this.selectedParentMilestone);
+      this.search = '';
+      this.isEditing = false;
     },
   },
 };
 </script>
 
 <template>
-  <work-item-sidebar-dropdown-widget
-    :dropdown-label="__('Parent')"
-    :can-update="canUpdate"
-    dropdown-name="parent"
-    :list-items="workItems"
-    :loading="isLoading"
-    :item-value="localSelectedItem"
-    :header-text="s__('WorkItem|Select parent')"
-    :update-in-progress="updateInProgress"
-    :reset-button-label="s__('WorkItem|Clear')"
-    :toggle-dropdown-text="listboxText"
-    :search-placeholder="s__('WorkItem|Search or paste URL')"
-    data-testid="work-item-parent"
-    @dropdownShown="onListboxShown"
-    @dropdownHidden="onListboxHide"
-    @searchStarted="searchWorkItems"
-    @updateValue="handleItemClick"
-    @reset="unassignParent"
-  >
-    <template #readonly>
-      <template v-if="localSelectedItem">
-        <gl-link
-          :id="$options.linkId"
-          data-testid="work-item-parent-link"
-          class="gl-inline-block gl-max-w-full gl-overflow-hidden gl-text-ellipsis gl-whitespace-nowrap gl-align-top gl-text-default"
-          :href="parentWebUrl"
-          >{{ listboxText }}</gl-link
+  <div>
+    <div class="gl-display-flex gl-align-items-center">
+      <!-- hide header when editing, since we then have a form label. Keep it reachable for screenreader nav  -->
+      <h3 :class="{ 'gl-sr-only': isEditing }" class="gl-mb-0! gl-heading-5">
+        {{ __('Parent') }}
+      </h3>
+      <gl-loading-icon
+        v-if="updateInProgress"
+        data-testid="loading-icon-parent"
+        size="sm"
+        inline
+        class="gl-ml-2 gl-my-0"
+      />
+      <gl-button
+        v-if="canUpdate && !isEditing"
+        data-testid="edit-parent"
+        category="tertiary"
+        size="small"
+        class="gl-ml-auto"
+        :disabled="updateInProgress"
+        @click="isEditing = true"
+        >{{ __('Edit') }}</gl-button
+      >
+    </div>
+    <gl-form v-if="isEditing" class="gl-flex-nowrap" data-testid="work-item-parent-form">
+      <div class="gl-display-flex gl-justify-content-space-between gl-align-items-center">
+        <label :for="$options.inputId" class="gl-mb-0">{{ __('Parent') }}</label>
+        <gl-button
+          data-testid="apply-parent"
+          category="tertiary"
+          size="small"
+          :disabled="updateInProgress"
+          @click="isEditing = false"
+          >{{ __('Apply') }}</gl-button
         >
-        <issue-popover
-          v-if="parent"
-          :cached-title="parent.title"
-          :iid="parent.iid"
-          :namespace-path="parent.namespace.fullPath"
-          :target="$options.linkId"
-        />
-      </template>
-    </template>
-    <template v-if="showCustomNoneValue" #none>
-      <span id="parent-not-available" class="gl-cursor-help">
-        <gl-popover triggers="hover focus" placement="bottom" :target="'parent-not-available'">
-          <span>{{
-            s__(`WorkItem|You don't have the necessary permission to view the ancestor.`)
-          }}</span>
-        </gl-popover>
-        <gl-icon name="eye-slash" class="gl-mr-2" variant="subtle" />
-        <span data-testid="ancestor-not-available">{{
-          s__('WorkItem|Ancestor not available')
-        }}</span></span
+      </div>
+      <gl-collapsible-listbox
+        id="$options.inputId"
+        ref="input"
+        class="work-item-sidebar-dropdown gl-block"
+        data-testid="work-item-parent-listbox"
+        block
+        searchable
+        start-opened
+        is-check-centered
+        category="primary"
+        fluid-width
+        positioning-strategy="fixed"
+        :searching="isLoading"
+        :header-text="$options.i18n.assignParentLabel"
+        :no-results-text="$options.i18n.noMatchingResults"
+        :loading="updateInProgress"
+        :items="workItems"
+        :toggle-text="listboxText"
+        :selected="localSelectedItem"
+        :reset-button-label="$options.i18n.unAssign"
+        @reset="unassignParent"
+        @search="debouncedSearchKeyUpdate"
+        @select="handleItemClick"
+        @shown="onListboxShown"
+        @hidden="onListboxHide"
+      >
+        <template #list-item="{ item }">
+          <div @click="handleItemClick(item.value, $event)">
+            {{ item.text }}
+          </div>
+        </template>
+      </gl-collapsible-listbox>
+    </gl-form>
+    <template v-else-if="hasParent">
+      <gl-link
+        data-testid="work-item-parent-link"
+        class="gl-link gl-text-gray-900 gl-display-inline-block gl-max-w-full gl-whitespace-nowrap gl-text-overflow-ellipsis gl-overflow-hidden"
+        :href="parent.webUrl"
+        >{{ listboxText }}</gl-link
       >
     </template>
-  </work-item-sidebar-dropdown-widget>
+    <template v-else>
+      <div data-testid="work-item-parent-none" class="gl-text-secondary">{{ __('None') }}</div>
+    </template>
+  </div>
 </template>

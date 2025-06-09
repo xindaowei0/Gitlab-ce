@@ -25,13 +25,10 @@ end
 # Prometheus metrics needing to check ApplicationSetting. Disable the
 # instrumentation in that case. Code reloading should only be enabled in
 # development.
-if Rails.application.config.cache_classes || Rails.env.test?
+if Rails.application.config.cache_classes
   # this only instruments `RedisClient` used in `Sidekiq.redis`
   RedisClient.register(Gitlab::Instrumentation::RedisClientMiddleware)
   RedisClient.prepend(Gitlab::Patch::RedisClient)
-
-  # This specifically instruments for Redis Cluster node failures.
-  RedisClient::Cluster::Router.prepend(Gitlab::Instrumentation::RedisClusterRouter)
 end
 
 if Gitlab::Redis::Workhorse.params[:cluster].present?

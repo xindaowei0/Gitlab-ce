@@ -2,6 +2,7 @@ import MockAdapter from 'axios-mock-adapter';
 import Api, { DEFAULT_PER_PAGE } from '~/api';
 import axios from '~/lib/utils/axios_utils';
 import {
+  HTTP_STATUS_ACCEPTED,
   HTTP_STATUS_CREATED,
   HTTP_STATUS_INTERNAL_SERVER_ERROR,
   HTTP_STATUS_NO_CONTENT,
@@ -498,7 +499,6 @@ describe('Api', () => {
         group_id: sharedGroupId,
         group_access: 10,
         expires_at: undefined,
-        member_role_id: 88,
       };
 
       jest.spyOn(axios, 'post');
@@ -909,6 +909,26 @@ describe('Api', () => {
     });
   });
 
+  describe('pipelineJobs', () => {
+    it.each([undefined, {}, { foo: true }])(
+      'fetches the jobs for a given pipeline given %p params',
+      async (params) => {
+        const projectId = 123;
+        const pipelineId = 456;
+        const expectedUrl = `${dummyUrlRoot}/api/${dummyApiVersion}/projects/${projectId}/pipelines/${pipelineId}/jobs`;
+        const payload = [
+          {
+            name: 'test',
+          },
+        ];
+        mock.onGet(expectedUrl, { params }).reply(HTTP_STATUS_OK, payload);
+
+        const { data } = await Api.pipelineJobs(projectId, pipelineId, params);
+        expect(data).toEqual(payload);
+      },
+    );
+  });
+
   describe('createBranch', () => {
     it('creates new branch', () => {
       const ref = 'main';
@@ -927,31 +947,6 @@ describe('Api', () => {
       return Api.createBranch(dummyProjectPath, { ref, branch }).then(({ data }) => {
         expect(data.name).toBe(branch);
         expect(axios.post).toHaveBeenCalledWith(expectedUrl, { ref, branch });
-      });
-    });
-  });
-
-  describe('postMergeRequestPipeline', () => {
-    const dummyProjectId = 5;
-    const dummyMergeRequestIid = 123;
-    const expectedUrl = `${dummyUrlRoot}/api/${dummyApiVersion}/projects/5/merge_requests/123/pipelines`;
-
-    beforeEach(() => {
-      mock = new MockAdapter(axios);
-    });
-
-    it('creates a merge request pipeline async', () => {
-      jest.spyOn(axios, 'post');
-
-      mock.onPost(expectedUrl).replyOnce(HTTP_STATUS_OK, {
-        id: 456,
-      });
-
-      return Api.postMergeRequestPipeline(dummyProjectId, {
-        mergeRequestId: dummyMergeRequestIid,
-      }).then(({ data }) => {
-        expect(data.id).toBe(456);
-        expect(axios.post).toHaveBeenCalledWith(expectedUrl, { async: true });
       });
     });
   });
@@ -1569,6 +1564,15 @@ describe('Api', () => {
           });
         });
       });
+
+      describe('when internal event is called with unallowed additionalProperties', () => {
+        it('throws an error', () => {
+          expect(() => {
+            const unallowedProperties = { new_key: 'unallowed' };
+            Api.trackInternalEvent(event, unallowedProperties);
+          }).toThrow(/Disallowed additional properties were provided:/);
+        });
+      });
     });
   });
 
@@ -1667,6 +1671,18 @@ describe('Api', () => {
       mock.onDelete(expectedUrl).reply(HTTP_STATUS_NO_CONTENT, '');
       const { data } = await Api.deleteProjectSecureFile(projectId, secureFileId);
       expect(data).toEqual('');
+    });
+  });
+
+  describe('dependency proxy cache', () => {
+    it('schedules the cache list for deletion', async () => {
+      const groupId = 1;
+      const expectedUrl = `${dummyUrlRoot}/api/${dummyApiVersion}/groups/${groupId}/dependency_proxy/cache`;
+
+      mock.onDelete(expectedUrl).reply(HTTP_STATUS_ACCEPTED);
+      const { status } = await Api.deleteDependencyProxyCacheList(groupId, {});
+
+      expect(status).toBe(HTTP_STATUS_ACCEPTED);
     });
   });
 

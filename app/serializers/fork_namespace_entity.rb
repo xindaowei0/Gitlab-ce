@@ -30,17 +30,19 @@ class ForkNamespaceEntity < Grape::Entity
     markdown_description(namespace)
   end
 
-  expose :marked_for_deletion?, as: :marked_for_deletion
-
   private
 
+  # rubocop: disable CodeReuse/ActiveRecord
   def membership(user, object, memberships)
     return unless user
 
     memberships[object.id]
   end
+  # rubocop: enable CodeReuse/ActiveRecord
 
   def markdown_description(namespace)
-    markdown_field(namespace.namespace_details, :description)
+    markdown_field(namespace, :description)
   end
 end
+
+ForkNamespaceEntity.prepend_mod_with('ForkNamespaceEntity')

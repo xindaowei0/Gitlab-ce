@@ -42,6 +42,11 @@ export default {
       required: false,
       default: undefined,
     },
+    trackImportClick: {
+      type: Boolean,
+      required: false,
+      default: null,
+    },
   },
   data() {
     return {
@@ -71,7 +76,7 @@ export default {
 </script>
 
 <template>
-  <ul class="gl-contents">
+  <ul class="gl-display-contents">
     <gl-disclosure-dropdown-item
       v-if="showExportButton"
       v-gl-modal="exportModalId"

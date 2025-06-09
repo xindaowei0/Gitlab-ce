@@ -6,8 +6,8 @@ import TitleArea from '~/vue_shared/components/registry/title_area.vue';
 export default {
   name: 'PackageTitle',
   components: {
-    MetadataItem,
     TitleArea,
+    MetadataItem,
   },
   props: {
     count: {
@@ -19,11 +19,6 @@ export default {
       type: String,
       required: true,
     },
-    isLoading: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   computed: {
     showPackageCount() {
@@ -34,13 +29,13 @@ export default {
     },
   },
   i18n: {
-    LIST_TITLE_TEXT: s__('PackageRegistry|Package registry'),
+    LIST_TITLE_TEXT: s__('PackageRegistry|Package Registry'),
   },
 };
 </script>
 
 <template>
-  <title-area :title="$options.i18n.LIST_TITLE_TEXT" :metadata-loading="isLoading">
+  <title-area :title="$options.i18n.LIST_TITLE_TEXT">
     <template #metadata-amount>
       <metadata-item v-if="showPackageCount" icon="package" :text="packageAmountText" />
     </template>

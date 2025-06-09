@@ -81,21 +81,22 @@ export default {
 };
 </script>
 <template>
-  <div class="gl-py-4" :class="{ 'gl-border-b-1 gl-border-default gl-border-b-solid': !isLastRow }">
-    <div class="gl-inline-flex gl-w-full gl-items-center">
-      <span v-if="canBulkDestroyArtifacts" class="gl-ml-5 md:gl-ml-9">
+  <div
+    class="gl-py-4"
+    :class="{ 'gl-border-b-solid gl-border-b-1 gl-border-gray-100': !isLastRow }"
+  >
+    <div class="gl-inline-flex gl-align-items-center gl-w-full">
+      <span v-if="canBulkDestroyArtifacts" class="gl-pl-5">
         <gl-form-checkbox
           v-gl-tooltip.right
           :title="checkboxTooltip"
           :checked="isSelected"
           :disabled="isCheckboxDisabled"
-          class="gl-min-h-4 gl-w-0"
           @input="handleInput"
         />
       </span>
       <span
-        class="gl-flex gl-items-center gl-pl-5"
-        :class="canBulkDestroyArtifacts ? '' : 'md:gl-pl-8'"
+        class="gl-w-1/2 gl-pl-8 gl-display-flex gl-align-items-center"
         data-testid="job-artifact-row-name"
       >
         <gl-friendly-wrap :text="artifact.name" />
@@ -107,14 +108,11 @@ export default {
         </gl-badge>
       </span>
 
-      <span
-        class="gl-ml-5 gl-shrink-0 gl-pr-5 gl-text-right md:gl-ml-0 md:gl-grow"
-        data-testid="job-artifact-row-size"
-      >
+      <span class="gl-w-1/4 gl-text-right gl-pr-5" data-testid="job-artifact-row-size">
         {{ artifactSize }}
       </span>
 
-      <span class="!gl-w-3/8 gl-shrink-0 gl-grow gl-px-5 gl-text-right md:gl-grow-0">
+      <span class="gl-w-1/4 gl-text-right gl-pr-5">
         <gl-button-group>
           <gl-button
             category="tertiary"

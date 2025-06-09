@@ -2,12 +2,15 @@
 
 class Projects::ProjectMembersController < Projects::ApplicationController
   include MembershipActions
-  include Members::InviteModalActions
   include MembersPresentation
   include SortingHelper
 
   # Authorize
   before_action :authorize_admin_project_member!, except: [:index, :leave, :request_access]
+
+  before_action only: [:index] do
+    push_frontend_feature_flag(:webui_members_inherited_users, current_user)
+  end
 
   feature_category :groups_and_projects
   urgency :low
@@ -57,10 +60,6 @@ class Projects::ProjectMembersController < Projects::ApplicationController
 
   def source_type
     _("project")
-  end
-
-  def source
-    project
   end
 
   def members_page_url

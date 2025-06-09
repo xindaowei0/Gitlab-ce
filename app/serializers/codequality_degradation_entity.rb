@@ -4,13 +4,13 @@ class CodequalityDegradationEntity < Grape::Entity
   expose :description
   expose :fingerprint
   expose :severity do |degradation|
-    severity = degradation[:severity]&.downcase
+    severity = degradation.dig(:severity)&.downcase
 
     ::Gitlab::Ci::Reports::CodequalityReports::SEVERITY_PRIORITIES.key?(severity) ? severity : 'unknown'
   end
 
   expose :file_path do |degradation|
-    degradation.dig(:location, :path).sub(%r{^./}, '')
+    degradation.dig(:location, :path)
   end
 
   expose :line do |degradation|

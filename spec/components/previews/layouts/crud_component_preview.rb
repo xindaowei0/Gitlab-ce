@@ -7,30 +7,25 @@ module Layouts
     # @param count number
     # @param icon text
     # @param toggle_text text
-    # @param is_collapsible
     # rubocop:disable Metrics/ParameterLists -- allow all params
     def default(
       title: 'CRUD Component title',
       description: 'Description',
       count: 99,
       icon: 'rocket',
-      icon_class: 'gl-text-success',
       toggle_text: 'Add action',
       actions: 'Custom actions',
       body: 'Body slot',
       form: 'Form slot',
       footer: 'Footer slot',
-      pagination: 'Pagination slot',
-      is_collapsible: false
+      pagination: 'Pagination slot'
     )
       render(::Layouts::CrudComponent.new(
         title,
         description: description,
         count: count,
         icon: icon,
-        icon_class: icon_class,
-        toggle_text: toggle_text,
-        is_collapsible: is_collapsible)) do |c|
+        toggle_text: toggle_text)) do |c|
         c.with_description { description }
         c.with_actions { actions }
         c.with_body { body }

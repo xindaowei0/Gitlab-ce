@@ -1,21 +1,21 @@
 - sslStatus = hook.enable_ssl_verification ? _('enabled') : _('disabled')
 - sslBadgeText = _('SSL Verification:') + ' ' + sslStatus
 
-%li.gl-border-b
+%li.gl-border-b.gl-last-of-type-border-b-0
   .gl-flex.gl-flex-wrap.sm:gl-flex-nowrap.gl-justify-between.gl-gap-x-5.gl-gap-y-3
     .gl-basis-full.gl-flex.gl-flex-col
       - if hook.name?
         %p.gl-font-semibold.gl-mb-0
           = hook.name
-      %p.gl-mb-2{ class: hook.name ? 'gl-text-subtle' : 'gl-font-semibold' }
+      %p.gl-mb-2{ class: hook.name ? 'gl-text-secondary' : 'gl-font-semibold' }
         = hook.url
 
         - if hook.rate_limited?
-          = gl_badge_tag(_('Webhooks|Rate limited'), variant: :danger)
+          = gl_badge_tag(_('Disabled'), variant: :danger)
         - elsif hook.permanently_disabled?
-          = gl_badge_tag(s_('Webhooks|Disabled'), variant: :danger)
+          = gl_badge_tag(s_('Webhooks|Failed to connect'), variant: :danger)
         - elsif hook.temporarily_disabled?
-          = gl_badge_tag(s_('Webhooks|Temporarily disabled'), variant: :warning)
+          = gl_badge_tag(s_('Webhooks|Fails to connect'), variant: :warning)
 
       %div
         - hook.class.triggers.each_value do |trigger|
@@ -23,7 +23,7 @@
             = gl_badge_tag(integration_webhook_event_human_name(trigger), variant: :neutral)
         = gl_badge_tag(sslBadgeText, variant: :neutral)
 
-    .gl-text-sm
+    .gl-font-sm
       = truncate(hook.description, length: 200)
 
     .gl-flex.gl-items-baseline.gl-gap-3

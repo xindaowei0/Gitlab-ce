@@ -25,7 +25,6 @@ RSpec.describe Ci::Sources::Pipeline, feature_category: :continuous_integration 
 
   context 'loose foreign key on ci_sources_pipelines.source_project_id' do
     it_behaves_like 'cleanup by a loose foreign key' do
-      let(:lfk_column) { :source_project_id }
       let!(:parent) { create(:project, namespace: create(:group)) }
       let!(:model) { create(:ci_sources_pipeline, source_project: parent) }
     end
@@ -33,21 +32,20 @@ RSpec.describe Ci::Sources::Pipeline, feature_category: :continuous_integration 
 
   context 'loose foreign key on ci_sources_pipelines.project_id' do
     it_behaves_like 'cleanup by a loose foreign key' do
-      let(:lfk_column) { :project_id }
       let!(:parent) { create(:project, namespace: create(:group)) }
       let!(:model) { create(:ci_sources_pipeline, project: parent) }
     end
   end
 
-  describe 'partitioning', :aggregate_failures do
+  describe 'partitioning', :ci_partitionable, :aggregate_failures do
     include Ci::PartitioningHelpers
 
     before do
       stub_current_partition_id(current_partition)
     end
 
-    let_it_be(:current_partition) { ci_testing_partition_id }
-    let_it_be(:older_partition) { ci_testing_partition_id - 1 }
+    let_it_be(:current_partition) { ci_testing_partition_id_for_check_constraints }
+    let_it_be(:older_partition) { ci_testing_partition_id_for_check_constraints - 1 }
     let_it_be(:pipeline) { create(:ci_pipeline, partition_id: older_partition) }
 
     context 'with child pipelines' do

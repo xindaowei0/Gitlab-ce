@@ -1,16 +1,14 @@
 ---
-stage: Foundations
+stage: Manage
 group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Microsoft Teams notifications
 ---
 
-{{< details >}}
+# Microsoft Teams notifications
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 You can integrate Microsoft Teams notifications with GitLab and display notifications about GitLab projects
 in Microsoft Teams. To integrate the services, you must:
@@ -22,23 +20,17 @@ in Microsoft Teams. To integrate the services, you must:
 
 ## Configure Microsoft Teams
 
-{{< alert type="warning" >}}
-
-New Microsoft Teams integrations using Microsoft Connectors can no longer be created and
-existing integrations must be transitioned to workflow apps by December 2025.
-Microsoft [announced](https://devblogs.microsoft.com/microsoft365dev/retirement-of-office-365-connectors-within-microsoft-teams/) the retirement of Microsoft Teams integrations using Microsoft Connectors.
-
-{{< /alert >}}
-
 To configure Microsoft Teams to listen for notifications from GitLab:
 
-1. In Microsoft Teams, find and select the workflow template "Post to a channel when a webhook request is received".
+1. In Microsoft Teams, type `incoming webhook` in the search bar, and select
+   **Incoming Webhook**:
 
-   ![Selecting a workflow webhook in Microsoft Teams](img/microsoft_teams_select_webhook_workflow_v17_4.png)
+   ![Select Incoming Webhook](img/microsoft_teams_select_incoming_webhook.png)
 
-1. Enter a name for the webhook. The name is displayed next to every message that
-   comes in through the webhook. Select **Next**.
-1. Select the team and channel you want to add the integration to, then select **Add workflow**.
+1. Select **Add to a team**.
+1. Select the team and channel you want to add the integration to.
+1. Add a name for the webhook. The name is displayed next to every message that
+   comes in through the webhook.
 1. Copy the webhook URL, as you need it to configure GitLab.
 
 ## Configure your GitLab project

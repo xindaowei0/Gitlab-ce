@@ -5,9 +5,9 @@ module Packages
     class Package < ::Packages::Package
       self.allow_legacy_sti_class = true
 
-      has_one :rpm_metadatum, inverse_of: :package, class_name: 'Packages::Rpm::Metadatum'
+      INSTALLABLE_STATUSES = %i[default hidden].freeze
 
-      validates :name, format: { with: Gitlab::Regex.package_name_regex }
+      has_one :rpm_metadatum, inverse_of: :package, class_name: 'Packages::Rpm::Metadatum'
     end
   end
 end

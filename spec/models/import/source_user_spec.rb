@@ -12,139 +12,6 @@ RSpec.describe Import::SourceUser, type: :model, feature_category: :importers do
   describe 'validations' do
     it { is_expected.to validate_presence_of(:namespace_id) }
     it { is_expected.to validate_presence_of(:import_type) }
-    it { is_expected.to validate_presence_of(:placeholder_user_id) }
-    it { is_expected.to validate_presence_of(:source_hostname) }
-    it { is_expected.to validate_presence_of(:source_user_identifier) }
-    it { is_expected.to validate_presence_of(:status) }
-    it { is_expected.to validate_absence_of(:reassignment_token) }
-    it { is_expected.not_to validate_presence_of(:reassign_to_user_id) }
-
-    it 'validates source_hostname has port and scheme' do
-      create(:import_source_user)
-
-      is_expected.to allow_value("http://example.com:8080", "http://example.com").for(:source_hostname)
-      is_expected.not_to allow_values("http://", "example.com", "http://example.com/dir").for(:source_hostname)
-    end
-
-    it 'validates uniqueness of reassign_to_user_id' do
-      create(:import_source_user, :reassignment_in_progress)
-
-      is_expected.to validate_uniqueness_of(:reassign_to_user_id)
-        .scoped_to(:namespace_id, :source_hostname, :import_type)
-        .with_message('already assigned to another placeholder')
-    end
-
-    it 'validates uniqueness of source_user_identifier' do
-      create(:import_source_user)
-
-      is_expected.to validate_uniqueness_of(:source_user_identifier)
-        .scoped_to(:namespace_id, :source_hostname, :import_type)
-    end
-
-    context 'when completed' do
-      subject { build(:import_source_user, :completed) }
-
-      it { is_expected.not_to validate_presence_of(:placeholder_user_id) }
-      it { is_expected.to validate_presence_of(:reassign_to_user_id) }
-    end
-
-    context 'when awaiting_approval' do
-      subject { build(:import_source_user, :awaiting_approval) }
-
-      it { is_expected.to validate_presence_of(:reassign_to_user_id) }
-      it { is_expected.to validate_length_of(:reassignment_token).is_equal_to(32) }
-      it { is_expected.to validate_presence_of(:reassignment_token).with_message(/is the wrong length/) }
-    end
-
-    context 'when reassignment_in_progress' do
-      subject { build(:import_source_user, :reassignment_in_progress) }
-
-      it { is_expected.to validate_presence_of(:reassign_to_user_id) }
-    end
-
-    context 'when rejected' do
-      subject { build(:import_source_user, :rejected) }
-
-      it { is_expected.not_to validate_absence_of(:reassign_to_user_id) }
-    end
-
-    context 'when pending_reassignment' do
-      subject { build(:import_source_user, :pending_reassignment) }
-
-      it { is_expected.to validate_absence_of(:reassign_to_user_id) }
-    end
-
-    context 'when keep_as_placeholder' do
-      subject { build(:import_source_user, :keep_as_placeholder) }
-
-      it { is_expected.to validate_absence_of(:reassign_to_user_id) }
-    end
-
-    context 'for validate_source_hostname' do
-      let(:namespace) { create(:namespace) }
-      let(:placeholder_user) { create(:import_source_user, namespace: namespace).placeholder_user }
-      let(:import_source_user) do
-        build(:import_source_user, placeholder_user: placeholder_user, namespace: namespace,
-          source_hostname: 'example.com')
-      end
-
-      context 'when source_hostname is changed' do
-        it 'validates the format of source_hostname' do
-          expect(import_source_user).not_to be_valid
-          expect(import_source_user.errors[:source_hostname]).to include(
-            "must contain scheme and host, and not path"
-          )
-        end
-
-        it 'passes validation for correct hostname' do
-          import_source_user.source_hostname = 'http://example.com:8080'
-          expect(import_source_user).to be_valid
-        end
-      end
-
-      context 'when source_hostname is not changed' do
-        it 'skips validation' do
-          # First save with invalid hostname but skip validation
-          import_source_user.save!(validate: false)
-
-          # Now update a different attribute
-          import_source_user.source_name = 'New Name'
-
-          # Validation should be skipped since source_hostname didn't change
-          expect(import_source_user).to be_valid
-        end
-      end
-
-      context 'when updating an existing record with the same source_hostname' do
-        it 'skips validation' do
-          # First save with invalid hostname but skip validation
-          import_source_user.save!(validate: false)
-
-          # Reload and try to save again without changing source_hostname
-          reloaded_user = described_class.find(import_source_user.id)
-
-          # Should be valid because source_hostname_changed? is false
-          expect(reloaded_user).to be_valid
-        end
-      end
-
-      context 'when updating an existing record with a new invalid source_hostname' do
-        it 'fails validation' do
-          # First save with valid hostname
-          import_source_user.source_hostname = 'http://example.com'
-          import_source_user.save!
-
-          # Now update to an invalid hostname
-          import_source_user.source_hostname = 'example.com'
-
-          # Should fail validation because source_hostname_changed? is true
-          expect(import_source_user).not_to be_valid
-          expect(import_source_user.errors[:source_hostname]).to include(
-            "must contain scheme and host, and not path"
-          )
-        end
-      end
-    end
   end
 
   describe 'scopes' do
@@ -161,24 +28,14 @@ RSpec.describe Import::SourceUser, type: :model, feature_category: :importers do
       end
     end
 
-    describe '.for_placeholder_user' do
-      let(:placeholder_user) { source_user_2.placeholder_user }
-
-      it 'only returns source users for the given placeholder user' do
-        expect(described_class.for_placeholder_user(placeholder_user).to_a).to match_array(
-          [source_user_2]
-        )
-      end
-    end
-
     describe '.awaiting_reassignment' do
       it 'only returns source users that await reassignment' do
         namespace = create(:namespace)
-        pending_reassignment_user = create(:import_source_user, :pending_reassignment, namespace: namespace)
+        pending_assignment_user = create(:import_source_user, :pending_assignment, namespace: namespace)
         awaiting_approval_user = create(:import_source_user, :awaiting_approval, namespace: namespace)
 
         expect(namespace.import_source_users.awaiting_reassignment)
-          .to match_array([pending_reassignment_user, awaiting_approval_user])
+          .to match_array([pending_assignment_user, awaiting_approval_user])
       end
     end
 
@@ -198,57 +55,34 @@ RSpec.describe Import::SourceUser, type: :model, feature_category: :importers do
     it 'begins in pending state' do
       expect(described_class.new.pending_reassignment?).to eq(true)
     end
+  end
 
-    context 'when switching to awaiting_approval' do
-      subject(:source_user) { create(:import_source_user, :pending_reassignment) }
+  describe 'after_transition callback' do
+    subject(:source_user) { create(:import_source_user, :awaiting_approval, :with_reassign_to_user) }
 
-      it 'assigns a reassignment_token' do
-        expect { source_user.reassign }.to change { source_user.reassignment_token }.from(nil)
-      end
+    it 'does not unset reassign_to_user on other transitions' do
+      expect { source_user.accept! }
+        .not_to change { source_user.reload.reassign_to_user }
     end
 
-    context 'when switching from awaiting_approval' do
-      subject(:source_user) { create(:import_source_user, :awaiting_approval) }
-
-      it 'removes the reassignment_token' do
-        expect { source_user.cancel_reassignment }.to change { source_user.reassignment_token }.to(nil)
-      end
+    it 'unsets reassign_to_user when rejected' do
+      expect { source_user.reject! }
+        .to change { source_user.reload.reassign_to_user }
+        .from(an_instance_of(User)).to(nil)
     end
 
-    context 'when switching to reassignment_in_progress without reassigned to user approval' do
-      let_it_be(:reassign_to_user) { create(:user) }
-      let_it_be(:reassigned_by_user) { create(:user, :admin) }
+    it 'unsets reassign_to_user when assignment is cancelled' do
+      expect { source_user.cancel_reassignment! }
+        .to change { source_user.reload.reassign_to_user }
+              .from(an_instance_of(User)).to(nil)
+    end
 
-      subject(:source_user) { create(:import_source_user, :pending_reassignment) }
+    it 'unsets reassign_to_user when kept as placeholder' do
+      source_user = create(:import_source_user, :with_reassign_to_user)
 
-      before do
-        source_user.reassign_to_user = reassign_to_user
-        source_user.reassigned_by_user = reassigned_by_user
-      end
-
-      context 'and admin bypass placeholder user confirmation is allowed' do
-        before do
-          expect_next_instance_of(Import::UserMapping::AdminBypassAuthorizer, reassigned_by_user) do |authorizer|
-            allow(authorizer).to receive(:allowed?).and_return(true)
-          end
-        end
-
-        it 'allows the transition' do
-          expect(source_user.reassign_without_confirmation).to be(true)
-        end
-      end
-
-      context 'and admins bypass placeholder user confirmation is not allowed' do
-        before do
-          expect_next_instance_of(Import::UserMapping::AdminBypassAuthorizer, reassigned_by_user) do |authorizer|
-            allow(authorizer).to receive(:allowed?).and_return(false)
-          end
-        end
-
-        it 'does not allow the transition' do
-          expect(source_user.reassign_without_confirmation).to be(false)
-        end
-      end
+      expect { source_user.keep_as_placeholder! }
+        .to change { source_user.reload.reassign_to_user }
+        .from(an_instance_of(User)).to(nil)
     end
   end
 
@@ -263,7 +97,7 @@ RSpec.describe Import::SourceUser, type: :model, feature_category: :importers do
         source_user_identifier: '1',
         namespace: namespace_1,
         import_type: 'bitbucket',
-        source_hostname: 'https://bitbucket.org'
+        source_hostname: 'bitbucket.org'
       )
     end
 
@@ -271,7 +105,7 @@ RSpec.describe Import::SourceUser, type: :model, feature_category: :importers do
       create(:import_source_user,
         source_user_identifier: '1',
         namespace: namespace_1,
-        source_hostname: 'https://bitbucket-server-domain.com',
+        source_hostname: 'bitbucket-server-domain.com',
         import_type: 'bitbucket_server'
       )
     end
@@ -280,7 +114,7 @@ RSpec.describe Import::SourceUser, type: :model, feature_category: :importers do
       expect(described_class.find_source_user(
         source_user_identifier: '1',
         namespace: namespace_1,
-        source_hostname: 'https://github.com',
+        source_hostname: 'github.com',
         import_type: 'github'
       )).to eq(source_user_1)
     end
@@ -300,7 +134,7 @@ RSpec.describe Import::SourceUser, type: :model, feature_category: :importers do
       expect(described_class.find_source_user(
         source_user_identifier: '1',
         namespace: nil,
-        source_hostname: 'https://github.com',
+        source_hostname: 'github.com',
         import_type: 'github'
       )).to be_nil
     end
@@ -321,29 +155,10 @@ RSpec.describe Import::SourceUser, type: :model, feature_category: :importers do
 
   describe '.sort_by_attribute' do
     let_it_be(:namespace) { create(:namespace) }
-
-    let_it_be(:source_user_1) do
-      create(:import_source_user, namespace: namespace, status: 4, source_name: 'd')
-    end
-
-    let_it_be(:source_user_2) do
-      create(:import_source_user, namespace: namespace, status: 3, source_name: 'c')
-    end
-
-    let_it_be(:source_user_3) do
-      create(
-        :import_source_user,
-        :with_reassign_to_user,
-        namespace: namespace,
-        status: 1,
-        source_name: 'a',
-        reassignment_token: SecureRandom.hex
-      )
-    end
-
-    let_it_be(:source_user_4) do
-      create(:import_source_user, :with_reassign_to_user, namespace: namespace, status: 2, source_name: 'b')
-    end
+    let_it_be(:source_user_1) { create(:import_source_user, namespace: namespace, status: 4, source_name: 'd') }
+    let_it_be(:source_user_2) { create(:import_source_user, namespace: namespace, status: 2, source_name: 'b') }
+    let_it_be(:source_user_3) { create(:import_source_user, namespace: namespace, status: 1, source_name: 'a') }
+    let_it_be(:source_user_4) { create(:import_source_user, namespace: namespace, status: 3, source_name: 'c') }
 
     let(:sort_by_attribute) { described_class.sort_by_attribute(method).pluck(attribute) }
 
@@ -383,36 +198,8 @@ RSpec.describe Import::SourceUser, type: :model, feature_category: :importers do
       end
     end
 
-    context 'with method id_asc' do
-      let(:method) { 'id_asc' }
-      let(:attribute) { :id }
-
-      it 'order by id_asc ascending' do
-        expect(sort_by_attribute).to eq([
-          source_user_1.id,
-          source_user_2.id,
-          source_user_3.id,
-          source_user_4.id
-        ])
-      end
-    end
-
-    context 'with method id_desc' do
-      let(:method) { 'id_desc' }
-      let(:attribute) { :id }
-
-      it 'order by id_desc descending' do
-        expect(sort_by_attribute).to eq([
-          source_user_4.id,
-          source_user_3.id,
-          source_user_2.id,
-          source_user_1.id
-        ])
-      end
-    end
-
     context 'with an unexpected method' do
-      let(:method) { 'unknown_sort' }
+      let(:method) { 'id_asc' }
       let(:attribute) { :source_name }
 
       it 'order by source_name_asc ascending' do
@@ -421,83 +208,10 @@ RSpec.describe Import::SourceUser, type: :model, feature_category: :importers do
     end
   end
 
-  describe '.namespace_placeholder_user_count' do
-    let_it_be_with_refind(:namespace) { create(:namespace) }
-
-    subject(:namespace_placeholder_user_count) do
-      described_class.namespace_placeholder_user_count(namespace, limit: 100)
-    end
-
-    before_all do
-      placeholder_user = create(:import_source_user, namespace: namespace).placeholder_user
-      create_list(:import_source_user, 2, placeholder_user: placeholder_user, namespace: namespace)
-      create(:import_source_user, :completed, placeholder_user: nil, namespace: namespace)
-      create(:import_source_user)
-    end
-
-    it 'returns the count of records with unique placeholder users for the namespace' do
-      expect(namespace_placeholder_user_count).to eq(1)
-    end
-
-    it 'does not count the import user type' do
-      import_user = create(:namespace_import_user, namespace: namespace).import_user
-      create(:import_source_user, placeholder_user: import_user, namespace: namespace)
-
-      expect(namespace_placeholder_user_count).to eq(1)
-    end
-
-    it 'can limit the count to optimize the query' do
-      create(:import_source_user, namespace: namespace)
-
-      expect(described_class.namespace_placeholder_user_count(namespace, limit: 1)).to eq(1)
-      expect(described_class.namespace_placeholder_user_count(namespace, limit: 2)).to eq(2)
-      expect(described_class.namespace_placeholder_user_count(namespace, limit: 3)).to eq(2)
-    end
-  end
-
-  describe '.source_users_with_missing_information' do
-    let_it_be(:namespace) { create(:namespace) }
-    let_it_be(:import_type) { 'github' }
-    let_it_be(:source_hostname) { 'https://github.com' }
-
-    let_it_be(:source_user_1) do
-      create(:import_source_user, namespace: namespace, source_username: nil, source_name: nil,
-        import_type: import_type, source_hostname: source_hostname)
-    end
-
-    let_it_be(:source_user_2) do
-      create(:import_source_user, namespace: namespace, source_username: 'a', source_name: nil,
-        import_type: import_type, source_hostname: source_hostname)
-    end
-
-    let_it_be(:source_user_3) do
-      create(:import_source_user, namespace: namespace, source_username: nil, source_name: 'b',
-        import_type: import_type, source_hostname: source_hostname)
-    end
-
-    before_all do
-      create(:import_source_user, namespace: namespace, source_username: 'a', source_name: 'b',
-        import_type: import_type, source_hostname: source_hostname)
-      create(:import_source_user, source_username: nil, source_name: nil, import_type: import_type,
-        source_hostname: source_hostname)
-      create(:import_source_user, namespace: namespace, source_username: nil, source_name: nil,
-        import_type: 'gitlab_importer', source_hostname: source_hostname)
-      create(:import_source_user, namespace: namespace, source_username: nil, source_name: nil,
-        import_type: import_type, source_hostname: 'http://source_hostname')
-    end
-
-    it 'returns the count of records with unique placeholder users for the namespace' do
-      results = described_class.source_users_with_missing_information(namespace: namespace, import_type: import_type,
-        source_hostname: source_hostname)
-
-      expect(results).to match_array([source_user_1, source_user_2, source_user_3])
-    end
-  end
-
-  describe '#mapped_user' do
+  describe '#accepted_reassign_to_user' do
     let_it_be(:source_user) { build(:import_source_user, :with_reassign_to_user) }
 
-    subject(:mapped_user) { source_user.mapped_user }
+    subject(:accepted_reassign_to_user) { source_user.accepted_reassign_to_user }
 
     before do
       allow(source_user).to receive(:accepted_status?).and_return(accepted)
@@ -512,29 +226,7 @@ RSpec.describe Import::SourceUser, type: :model, feature_category: :importers do
     context 'when not accepted' do
       let(:accepted) { false }
 
-      it { is_expected.to eq(source_user.placeholder_user) }
-    end
-  end
-
-  describe '#mapped_user_id' do
-    let_it_be(:source_user) { build(:import_source_user, :with_reassign_to_user) }
-
-    subject(:mapped_user_id) { source_user.mapped_user_id }
-
-    before do
-      allow(source_user).to receive(:accepted_status?).and_return(accepted)
-    end
-
-    context 'when accepted' do
-      let(:accepted) { true }
-
-      it { is_expected.to eq(source_user.reassign_to_user_id) }
-    end
-
-    context 'when not accepted' do
-      let(:accepted) { false }
-
-      it { is_expected.to eq(source_user.placeholder_user_id) }
+      it { is_expected.to be_nil }
     end
   end
 

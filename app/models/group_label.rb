@@ -8,7 +8,7 @@ class GroupLabel < Label
 
   validates :group, presence: true
 
-  alias_method :subject, :group
+  alias_attribute :subject, :group
 
   def subject_foreign_key
     'group_id'

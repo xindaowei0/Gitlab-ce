@@ -22,23 +22,15 @@ const createMockReassignUser = (index) => {
   };
 };
 
-export const importSourceUserCreatedAt = '2024-09-17T00:41:28.000Z';
-
-const createMockSourceUser = (
-  index,
-  { status, placeholderUser = true, reassignToUser = false, sourceUserExists = true } = {},
-) => {
+const createMockSourceUser = (index, { status, reassignToUser = false } = {}) => {
   return {
     __typename: 'ImportSourceUser',
-    createdAt: importSourceUserCreatedAt,
     id: `gid://gitlab/Import::SourceUser/${index}`,
     sourceHostname: 'https://gitlab.com',
-    sourceName: sourceUserExists ? `Old User ${index}` : null,
-    sourceUsername: sourceUserExists ? `old_user_${index}` : null,
-    sourceUserIdentifier: index,
+    sourceName: `Old User ${index}`,
+    sourceUsername: `old_user_${index}`,
     status,
-    reassignmentError: null,
-    placeholderUser: placeholderUser ? createMockPlaceholderUser(index) : null,
+    placeholderUser: createMockPlaceholderUser(index),
     reassignToUser: reassignToUser ? createMockReassignUser(index) : null,
   };
 };
@@ -67,20 +59,18 @@ export const mockSourceUsers = [
   }),
   createMockSourceUser(7, {
     status: 'COMPLETED',
-    placeholderUser: false,
     reassignToUser: true,
-    sourceUserExists: false,
   }),
 ];
 
-export const mockSourceUsersQueryResponse = ({ nodes = mockSourceUsers, pageInfo = {} } = {}) => ({
+export const mockSourceUsersQueryResponse = ({ pageInfo = {} } = {}) => ({
   data: {
     namespace: {
       __typename: 'Namespace',
       id: 'gid://gitlab/Group/1',
       importSourceUsers: {
         __typename: 'ImportSourceUserConnection',
-        nodes,
+        nodes: mockSourceUsers,
         pageInfo: {
           __typename: 'PageInfo',
           hasNextPage: false,
@@ -144,15 +134,6 @@ export const mockCancelReassignmentMutationResponse = {
     },
   },
 };
-export const mockKeepAllAsPlaceholderMutationResponse = {
-  data: {
-    importSourceUserKeepAllAsPlaceholder: {
-      errors: [],
-      updatedImportSourceUserCount: 1,
-      __typename: 'ImportSourceUserKeepAllAsPlaceholderPayload',
-    },
-  },
-};
 
 export const mockUser1 = {
   __typename: 'UserCore',
@@ -204,10 +185,4 @@ export const mockUsersWithPaginationQueryResponse = {
       },
     },
   },
-};
-
-export const pagination = {
-  awaitingReassignmentItems: 5,
-  reassignedItems: 2,
-  totalItems: 7,
 };

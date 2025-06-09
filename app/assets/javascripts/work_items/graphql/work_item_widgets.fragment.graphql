@@ -2,6 +2,8 @@
 #import "~/graphql_shared/fragments/user.fragment.graphql"
 #import "~/work_items/graphql/milestone.fragment.graphql"
 #import "~/work_items/graphql/timelog.fragment.graphql"
+#import "ee_else_ce/work_items/graphql/work_item_metadata_widgets.fragment.graphql"
+#import "ee_else_ce/work_items/graphql/work_item_metadata_widgets_extras.fragment.graphql"
 
 fragment WorkItemWidgets on WorkItemWidget {
   type
@@ -9,10 +11,6 @@ fragment WorkItemWidgets on WorkItemWidget {
     description
     descriptionHtml
     lastEditedAt
-    # @graphql-eslint/eslint-plugin@4.0.0 reports missing IDs in `FragmentDefinition`. For now, we are
-    # ignoring the newly uncovered error on this fragment. Please consider addressing the violation
-    # if you are modifying this file and it turns out selecting the ID makes sense here.
-    # eslint-disable-next-line @graphql-eslint/require-selections
     lastEditedBy {
       name
       webPath
@@ -38,6 +36,13 @@ fragment WorkItemWidgets on WorkItemWidget {
       }
     }
   }
+  ... on WorkItemWidgetParticipants {
+    participants {
+      nodes {
+        ...User
+      }
+    }
+  }
   ... on WorkItemWidgetStartAndDueDate {
     dueDate
     startDate
@@ -53,28 +58,11 @@ fragment WorkItemWidgets on WorkItemWidget {
   }
   ... on WorkItemWidgetHierarchy {
     hasChildren
-    hasParent
-    rolledUpCountsByType {
-      countsByState {
-        opened
-        all
-        closed
-      }
-      workItemType {
-        id
-        name
-        iconName
-      }
-    }
     parent {
       id
       iid
       title
       confidential
-      namespace {
-        id
-        fullPath
-      }
       webUrl
       workItemType {
         id
@@ -101,26 +89,63 @@ fragment WorkItemWidgets on WorkItemWidget {
       }
     }
   }
-  ... on WorkItemWidgetCrmContacts {
-    contactsAvailable
-    contacts {
+  ... on WorkItemWidgetLinkedItems {
+    linkedItems {
       nodes {
-        id
-        email
-        firstName
-        lastName
-        phone
-        description
-        organization {
+        linkId
+        linkType
+        workItem {
           id
-          name
-          description
-          defaultRate
+          iid
+          confidential
+          workItemType {
+            id
+            name
+            iconName
+          }
+          title
+          state
+          createdAt
+          closedAt
+          webUrl
+          reference(full: true)
+          widgets {
+            ...WorkItemMetadataWidgets
+            ...WorkItemMetadataWidgetsExtras
+          }
         }
       }
     }
   }
-  ... on WorkItemWidgetErrorTracking {
-    identifier
+  ... on WorkItemWidgetDevelopment {
+    type
+    closingMergeRequests {
+      nodes {
+        fromMrDescription
+        mergeRequest {
+          iid
+          id
+          title
+          webUrl
+          state
+          project {
+            id
+            name
+            namespace {
+              path
+            }
+          }
+          assignees {
+            nodes {
+              webUrl
+              id
+              name
+              webPath
+              avatarUrl
+            }
+          }
+        }
+      }
+    }
   }
 }

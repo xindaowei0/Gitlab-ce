@@ -9,15 +9,15 @@ module Ci
     include Ci::Metadatable
     extend ::Gitlab::Utils::Override
 
-    ACTIONABLE_WHEN = %w[manual delayed].freeze
-
     self.allow_legacy_sti_class = true
 
     has_one :resource, class_name: 'Ci::Resource', foreign_key: 'build_id', inverse_of: :processable
     has_one :sourced_pipeline, class_name: 'Ci::Sources::Pipeline', foreign_key: :source_job_id, inverse_of: :source_job
-    has_one :trigger, through: :pipeline
 
+    belongs_to :trigger_request
     belongs_to :resource_group, class_name: 'Ci::ResourceGroup', inverse_of: :processables
+
+    delegate :trigger_short_token, to: :trigger_request, allow_nil: true
 
     accepts_nested_attributes_for :needs
 
@@ -97,7 +97,11 @@ module Ci
     end
 
     def assign_resource_from_resource_group(processable)
-      Ci::ResourceGroups::AssignResourceFromResourceGroupWorker.perform_async(processable.resource_group_id)
+      if Feature.enabled?(:assign_resource_worker_deduplicate_until_executing, processable.project)
+        Ci::ResourceGroups::AssignResourceFromResourceGroupWorkerV2.perform_async(processable.resource_group_id)
+      else
+        Ci::ResourceGroups::AssignResourceFromResourceGroupWorker.perform_async(processable.resource_group_id)
+      end
     end
 
     def self.select_with_aggregated_needs(project)
@@ -133,8 +137,6 @@ module Ci
       :merge_train_pipeline?,
       to: :pipeline
 
-    delegate :short_token, to: :trigger, prefix: true, allow_nil: true
-
     def clone(current_user:, new_job_variables_attributes: [])
       new_attributes = self.class.clone_accessors.index_with do |attribute|
         public_send(attribute) # rubocop:disable GitlabSecurity/PublicSend
@@ -149,20 +151,6 @@ module Ci
 
       self.class.new(new_attributes)
     end
-
-    # Scoped user is present when the user creating the pipeline supports composite identity.
-    # For example: a service account like GitLab Duo. The scoped user is used to further restrict
-    # the permissions of the CI job token associated to the `job.user`.
-    def scoped_user
-      # If jobs are retried by human users (not composite identity) we want to
-      # ignore the persisted `scoped_user_id`, because that is propagated
-      # together with `options` to cloned jobs.
-      # We also handle the case where `user` is `nil` (legacy behavior in specs).
-      return unless user&.has_composite_identity?
-
-      User.find_by_id(options[:scoped_user_id])
-    end
-    strong_memoize_attr :scoped_user
 
     def retryable?
       return false if retried? || archived? || deployment_rejected?
@@ -241,17 +229,20 @@ module Ci
     def dependency_variables
       return [] if all_dependencies.empty?
 
-      dependencies_with_accessible_artifacts = job_dependencies_with_accessible_artifacts(all_dependencies)
+      dependencies_with_accessible_artifacts = find_dependencies_with_accessible_artifacts(all_dependencies)
 
       Gitlab::Ci::Variables::Collection.new.concat(
         Ci::JobVariable.where(job: dependencies_with_accessible_artifacts).dotenv_source
       )
     end
 
-    def job_dependencies_with_accessible_artifacts(all_dependencies)
-      build_ids = all_dependencies.collect(&:id)
+    def find_dependencies_with_accessible_artifacts(all_dependencies)
+      ids = all_dependencies.collect(&:id)
 
-      Ci::Build.id_in(build_ids).builds_with_accessible_artifacts(self.project_id)
+      Ci::Build.joins(:job_artifacts).where(job_artifacts: { job_id: nil })
+        .or(Ci::Build.joins(:job_artifacts).where(job_artifacts: {
+          job_id: ids, file_type: 'dotenv', accessibility: 'public'
+        }))
     end
 
     def all_dependencies
@@ -277,3 +268,5 @@ module Ci
     end
   end
 end
+
+Ci::Processable.prepend_mod

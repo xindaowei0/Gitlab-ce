@@ -5,8 +5,6 @@ module Types
     graphql_name 'Todo'
     description 'Representing a to-do entry'
 
-    connection_type_class Types::CountableConnectionType
-
     present_using TodoPresenter
 
     authorize :read_todo
@@ -16,15 +14,15 @@ module Types
       null: false
 
     field :project, Types::ProjectType,
-      description: 'Project the to-do item is associated with.',
+      description: 'Project this to-do item is associated with.',
       null: true
 
     field :group, 'Types::GroupType',
-      description: 'Group the to-do item is associated with.',
+      description: 'Group this to-do item is associated with.',
       null: true
 
     field :author, Types::UserType,
-      description: 'Author of the to-do item.',
+      description: 'Author of this to-do item.',
       null: false
 
     field :action, Types::TodoActionEnum,
@@ -34,21 +32,11 @@ module Types
     field :target, Types::TodoableInterface,
       description: 'Target of the to-do item.',
       calls_gitaly: true,
-      deprecated: { reason: 'Use `target_entity` field', milestone: '17.4' },
       null: false
-
-    field :target_entity, Types::TodoableInterface,
-      description: 'Target of the to-do item.',
-      calls_gitaly: true,
-      null: true
 
     field :target_type, Types::TodoTargetEnum,
       description: 'Target type of the to-do item.',
       null: false
-
-    field :target_url, GraphQL::Types::String, # rubocop:disable GraphQL/ExtractType -- Target already exists
-      description: 'URL of the to-do item target.',
-      null: true
 
     field :body, GraphQL::Types::String,
       description: 'Body of the to-do item.',
@@ -60,19 +48,11 @@ module Types
       null: false
 
     field :created_at, Types::TimeType,
-      description: 'Timestamp the to-do item was created.',
+      description: 'Timestamp this to-do item was created.',
       null: false
 
     field :note, Types::Notes::NoteType,
-      description: 'Note which created the to-do item.',
-      null: true
-
-    field :member_access_type, GraphQL::Types::String,
-      description: 'Access type of access request to-do items.',
-      null: true
-
-    field :snoozed_until, Types::TimeType,
-      description: 'Time until when the todo is snoozed.',
+      description: 'Note which created this to-do item.',
       null: true
 
     def project
@@ -88,10 +68,6 @@ module Types
     end
 
     def target
-      target_entity
-    end
-
-    def target_entity
       if object.for_commit?
         Gitlab::Graphql::Loaders::BatchCommitLoader.new(
           container_class: Project,

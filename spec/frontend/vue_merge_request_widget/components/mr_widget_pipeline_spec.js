@@ -2,29 +2,18 @@ import Vue, { nextTick } from 'vue';
 import { GlLoadingIcon } from '@gitlab/ui';
 import { shallowMount, mount } from '@vue/test-utils';
 import VueApollo from 'vue-apollo';
+import axios from 'axios';
 import MockAdapter from 'axios-mock-adapter';
-import axios from '~/lib/utils/axios_utils';
 import { trimText } from 'helpers/text_helper';
 import { extendedWrapper } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import Api from '~/api';
 import { createAlert } from '~/alert';
-import {
-  HTTP_STATUS_OK,
-  HTTP_STATUS_INTERNAL_SERVER_ERROR,
-  HTTP_STATUS_UNAUTHORIZED,
-} from '~/lib/utils/http_status';
+import { HTTP_STATUS_OK } from '~/lib/utils/http_status';
 import MRWidgetPipelineComponent from '~/vue_merge_request_widget/components/mr_widget_pipeline.vue';
-import PipelineMiniGraph from '~/ci/pipeline_mini_graph/pipeline_mini_graph.vue';
-import HelpPopover from '~/vue_shared/components/help_popover.vue';
-import {
-  SUCCESS,
-  PIPELINE_EVENT_TYPE_MERGE_TRAIN,
-  PIPELINE_EVENT_TYPE_MERGED_RESULT,
-  PIPELINE_EVENT_TYPE_MERGE_REQUEST,
-  PIPELINE_EVENT_TYPE_MAP,
-} from '~/vue_merge_request_widget/constants';
+import LegacyPipelineMiniGraph from '~/ci/pipeline_mini_graph/legacy_pipeline_mini_graph/legacy_pipeline_mini_graph.vue';
+import { SUCCESS } from '~/vue_merge_request_widget/constants';
 import { localeDateFormat } from '~/lib/utils/datetime/locale_dateformat';
 import mergeRequestEventTypeQuery from '~/vue_merge_request_widget/queries/merge_request_event_type.query.graphql';
 import mockData from '../mock_data';
@@ -40,11 +29,8 @@ describe('MRWidgetPipeline', () => {
 
   const defaultProps = {
     pipeline: mockData.pipeline,
-    pipelineMiniGraphVariables: {
-      iid: '12',
-      fullPath: 'project/path',
-    },
     ciStatus: SUCCESS,
+    hasCi: true,
     mrTroubleshootingDocsPath: 'help',
     ciTroubleshootingDocsPath: 'ci-help',
     targetProjectId: 1,
@@ -68,12 +54,11 @@ describe('MRWidgetPipeline', () => {
     wrapper.findByTestId('pipeline-coverage-tooltip').text();
   const findPipelineCoverageDeltaTooltipText = () =>
     wrapper.findByTestId('pipeline-coverage-delta-tooltip').text();
-  const findPipelineMiniGraph = () => wrapper.findComponent(PipelineMiniGraph);
+  const findLegacyPipelineMiniGraph = () => wrapper.findComponent(LegacyPipelineMiniGraph);
   const findMonitoringPipelineMessage = () => wrapper.findByTestId('monitoring-pipeline-message');
   const findLoadingIcon = () => wrapper.findComponent(GlLoadingIcon);
   const findRetargetedMessage = () => wrapper.findByTestId('retargeted-message');
   const findRunPipelineButton = () => wrapper.findByTestId('run-pipeline-button');
-  const findHelpPopover = () => wrapper.findComponent(HelpPopover);
 
   const mockArtifactsRequest = () => new MockAdapter(axios).onGet().reply(HTTP_STATUS_OK, []);
 
@@ -144,8 +129,8 @@ describe('MRWidgetPipeline', () => {
     it('should render pipeline graph', () => {
       const stagesCount = mockData.pipeline.details.stages.length;
 
-      expect(findPipelineMiniGraph().exists()).toBe(true);
-      expect(findPipelineMiniGraph().props('pipelineStages')).toHaveLength(stagesCount);
+      expect(findLegacyPipelineMiniGraph().exists()).toBe(true);
+      expect(findLegacyPipelineMiniGraph().props('stages')).toHaveLength(stagesCount);
     });
 
     it('should render the latest downstream pipelines only', () => {
@@ -153,7 +138,7 @@ describe('MRWidgetPipeline', () => {
       // because we retried the trigger job, so the mini pipeline graph will only
       // render the newly created downstream pipeline instead
       expect(mockData.pipeline.triggered).toHaveLength(2);
-      expect(findPipelineMiniGraph().props('downstreamPipelines')).toHaveLength(1);
+      expect(findLegacyPipelineMiniGraph().props('downstreamPipelines')).toHaveLength(1);
     });
 
     describe('should render pipeline coverage information', () => {
@@ -185,10 +170,10 @@ describe('MRWidgetPipeline', () => {
       );
 
       describe.each`
-        style           | coverageState  | coverageChangeText | styleClass           | pipelineCoverageDelta
-        ${'no special'} | ${'the same'}  | ${'not change'}    | ${''}                | ${'0'}
-        ${'success'}    | ${'increased'} | ${'increase'}      | ${'gl-text-success'} | ${'10'}
-        ${'danger'}     | ${'decreased'} | ${'decrease'}      | ${'gl-text-danger'}  | ${'-10'}
+        style           | coverageState  | coverageChangeText | styleClass        | pipelineCoverageDelta
+        ${'no special'} | ${'the same'}  | ${'not change'}    | ${''}             | ${'0'}
+        ${'success'}    | ${'increased'} | ${'increase'}      | ${'text-success'} | ${'10'}
+        ${'danger'}     | ${'decreased'} | ${'decrease'}      | ${'text-danger'}  | ${'-10'}
       `(
         'if test coverage is $coverageState',
         ({ style, styleClass, coverageChangeText, pipelineCoverageDelta }) => {
@@ -225,8 +210,8 @@ describe('MRWidgetPipeline', () => {
     it('should render pipeline graph', () => {
       const stagesCount = mockData.pipeline.details.stages.length;
 
-      expect(findPipelineMiniGraph().exists()).toBe(true);
-      expect(findPipelineMiniGraph().props('pipelineStages')).toHaveLength(stagesCount);
+      expect(findLegacyPipelineMiniGraph().exists()).toBe(true);
+      expect(findLegacyPipelineMiniGraph().props('stages')).toHaveLength(stagesCount);
     });
 
     it('should render coverage information', () => {
@@ -258,7 +243,7 @@ describe('MRWidgetPipeline', () => {
     });
 
     it('should not render a pipeline graph', () => {
-      expect(findPipelineMiniGraph().exists()).toBe(false);
+      expect(findLegacyPipelineMiniGraph().exists()).toBe(false);
     });
   });
 
@@ -354,40 +339,6 @@ describe('MRWidgetPipeline', () => {
         expect(actual).toBe(expected);
       });
     });
-
-    describe('rendering help popover for a specific event types', () => {
-      it.each([
-        {
-          eventType: PIPELINE_EVENT_TYPE_MERGE_TRAIN,
-          expectedOptions: PIPELINE_EVENT_TYPE_MAP[PIPELINE_EVENT_TYPE_MERGE_TRAIN],
-        },
-        {
-          eventType: PIPELINE_EVENT_TYPE_MERGED_RESULT,
-          expectedOptions: PIPELINE_EVENT_TYPE_MAP[PIPELINE_EVENT_TYPE_MERGED_RESULT],
-        },
-        {
-          eventType: PIPELINE_EVENT_TYPE_MERGE_REQUEST,
-          expectedOptions: PIPELINE_EVENT_TYPE_MAP[PIPELINE_EVENT_TYPE_MERGE_REQUEST],
-        },
-      ])(
-        'renders help popover with options relevant to "$eventType" event type',
-        ({ eventType, expectedOptions }) => {
-          pipeline.details.event_type_name = eventType;
-
-          factory();
-
-          expect(findHelpPopover().props().options).toMatchObject(expectedOptions);
-        },
-      );
-
-      it('does not render a help popover for unknown event type', () => {
-        pipeline.details.event_type_name = 'unknown';
-
-        factory();
-
-        expect(findHelpPopover().exists()).toBe(false);
-      });
-    });
   });
 
   describe('when merge request is retargeted', () => {
@@ -435,7 +386,7 @@ describe('MRWidgetPipeline', () => {
         describe('when user has permission to create a pipeline', () => {
           beforeEach(() => {
             Api.postMergeRequestPipeline.mockRejectedValue({
-              response: { status: HTTP_STATUS_INTERNAL_SERVER_ERROR },
+              response: { status: 500 },
             });
           });
 
@@ -466,7 +417,7 @@ describe('MRWidgetPipeline', () => {
         describe('when user does not have permission to create a pipeline', () => {
           beforeEach(() => {
             Api.postMergeRequestPipeline.mockRejectedValue({
-              response: { status: HTTP_STATUS_UNAUTHORIZED },
+              response: { status: 401 },
             });
           });
 

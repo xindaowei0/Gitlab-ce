@@ -11,15 +11,6 @@ const BASE_FIELDS = [
   {
     key: 'name',
     label: __('Token name'),
-    isRowHeader: true,
-    sortable: true,
-  },
-  {
-    formatter(description) {
-      return description ?? '-';
-    },
-    key: 'description',
-    label: __('Description'),
     sortable: true,
   },
   {
@@ -51,14 +42,6 @@ const ROLE_FIELD = {
 export const FIELDS = [
   ...BASE_FIELDS,
   {
-    formatter(ips) {
-      return ips?.length ? ips?.join(', ') : '-';
-    },
-    key: 'lastUsedIps',
-    label: __('Last Used IPs'),
-    sortable: false,
-  },
-  {
     key: 'expiresAt',
     label: __('Expires'),
     sortable: true,
@@ -67,7 +50,7 @@ export const FIELDS = [
   {
     key: 'action',
     label: __('Action'),
-    tdClass: '!gl-py-3',
+    tdClass: 'gl-py-3!',
   },
 ];
 

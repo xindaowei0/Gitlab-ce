@@ -10,6 +10,7 @@ export const DISCUSSION_SINGLE_DIFF_FAILED = s__(
 export const DIFF_FILE_HEADER = {
   optionsDropdownTitle: __('Options'),
   fileReviewLabel: __('Viewed'),
+  fileReviewTooltip: __('Collapses this file (only for you) until it’s changed again.'),
 };
 
 export const DIFF_FILE = {
@@ -73,8 +74,4 @@ export const ERROR_LOADING_FULL_DIFF = s__(
 );
 export const ERROR_DISMISSING_SUGESTION_POPOVER = s__(
   'MergeRequest|Error dismissing suggestion popover. Please try again.',
-);
-export const ENCODED_FILE_PATHS_TITLE = __('Some changes are not shown.');
-export const ENCODED_FILE_PATHS_MESSAGE = __(
-  'Some files cannot be displayed due to their file path encoding.',
 );

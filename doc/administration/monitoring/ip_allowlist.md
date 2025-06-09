@@ -2,15 +2,13 @@
 stage: Systems
 group: Cloud Connector
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: IP allowlist
 ---
 
-{{< details >}}
+# IP allowlist
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
 GitLab provides some [monitoring endpoints](health_check.md)
 that provide health check information when probed.
@@ -18,9 +16,9 @@ that provide health check information when probed.
 To control access to those endpoints through IP allowlisting, you can add single
 hosts or use IP ranges:
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. Open `/etc/gitlab/gitlab.rb` and add or uncomment the following:
 
@@ -30,9 +28,7 @@ hosts or use IP ranges:
 
 1. Save the file and [reconfigure](../restart_gitlab.md#reconfigure-a-linux-package-installation) GitLab for the changes to take effect.
 
-{{< /tab >}}
-
-{{< tab title="Helm chart (Kubernetes)" >}}
+:::TabTitle Helm chart (Kubernetes)
 
 You can set the required IPs under the `gitlab.webservice.monitoring.ipWhitelist` key. For example:
 
@@ -45,9 +41,7 @@ gitlab:
          - 0.0.0.0/0 # Default
 ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 1. Edit `config/gitlab.yml`:
 
@@ -61,6 +55,4 @@ gitlab:
 
 1. Save the file and [restart](../restart_gitlab.md#self-compiled-installations) GitLab for the changes to take effect.
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs

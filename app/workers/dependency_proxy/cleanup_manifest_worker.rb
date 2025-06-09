@@ -3,11 +3,12 @@
 module DependencyProxy
   class CleanupManifestWorker
     include ApplicationWorker
-    include CronjobChildWorker
     include ::Packages::CleanupArtifactWorker
     include Gitlab::Utils::StrongMemoize
 
-    data_consistency :sticky
+    data_consistency :always
+
+    sidekiq_options retry: 3
 
     queue_namespace :dependency_proxy_manifest
     feature_category :virtual_registry

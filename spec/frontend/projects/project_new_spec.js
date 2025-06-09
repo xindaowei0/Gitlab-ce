@@ -33,9 +33,9 @@ describe('New Project', () => {
                   <input id="project_import_url_password" />
                 </div>
               </div>
-              <input id="project_name" aria-invalid="false" aria-describedby="js-project-name-description" />
+              <input id="project_name" />
               <small id="js-project-name-description" />
-              <div class="gl-field-error gl-hidden" id="js-project-name-error" />
+              <div class="gl-field-error gl-display-none" id="js-project-name-error" />
               <input id="project_path" />
             </div>
             <div class="js-user-readme-repo"></div>
@@ -103,29 +103,24 @@ describe('New Project', () => {
     });
 
     it('no error message by default', () => {
-      expect($projectNameError.classList.contains('gl-hidden')).toBe(true);
-      expect($projectNameDescription.classList.contains('gl-hidden')).toBe(false);
-      expect($projectName.getAttribute('aria-invalid')).toBe('false');
-      expect($projectName.getAttribute('aria-describedby')).toBe($projectNameDescription.id);
+      expect($projectNameError.classList.contains('gl-display-none')).toBe(true);
     });
 
-    it('shows error message if name is invalid', () => {
+    it('show error message if name is validate', () => {
       $projectName.value = '.validate!Name';
       triggerEvent($projectName, 'change');
 
       expect($projectNameError.innerText).toBe(
-        'Project name must start with a letter, digit, emoji, or underscore.',
+        'Name must start with a letter, digit, emoji, or underscore.',
       );
-      expect($projectNameError.classList.contains('gl-hidden')).toBe(false);
-      expect($projectNameDescription.classList.contains('gl-hidden')).toBe(true);
-      expect($projectName.getAttribute('aria-invalid')).toBe('true');
-      expect($projectName.getAttribute('aria-describedby')).toBe($projectNameError.id);
+      expect($projectNameError.classList.contains('gl-display-none')).toBe(false);
+      expect($projectNameDescription.classList.contains('gl-display-none')).toBe(true);
     });
   });
 
   describe('project name rule', () => {
-    describe("Project name must start with a letter, digit, emoji, or '_'", () => {
-      const errormsg = 'Project name must start with a letter, digit, emoji, or underscore.';
+    describe("Name must start with a letter, digit, emoji, or '_'", () => {
+      const errormsg = 'Name must start with a letter, digit, emoji, or underscore.';
       it("'.foo' should error", () => {
         const text = '.foo';
         expect(checkRules(text)).toBe(errormsg);
@@ -138,7 +133,7 @@ describe('New Project', () => {
 
     describe("Name can contain only letters, digits, emoji, '_', '.', '+', dashes, or spaces", () => {
       const errormsg =
-        'Project name can contain only lowercase or uppercase letters, digits, emoji, spaces, dots, underscores, dashes, or pluses.';
+        'Name can contain only lowercase or uppercase letters, digits, emoji, spaces, dots, underscores, dashes, or pluses.';
       it("'foo(#^.^#)foo' should error", () => {
         const text = 'foo(#^.^#)foo';
         expect(checkRules(text)).toBe(errormsg);

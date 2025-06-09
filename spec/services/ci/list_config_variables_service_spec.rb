@@ -3,7 +3,7 @@
 require 'spec_helper'
 
 RSpec.describe Ci::ListConfigVariablesService,
-  :use_clean_rails_memory_store_caching, feature_category: :ci_variables do
+  :use_clean_rails_memory_store_caching, feature_category: :secrets_management do
   include ReactiveCachingHelpers
 
   let(:ci_config) { {} }
@@ -284,7 +284,7 @@ RSpec.describe Ci::ListConfigVariablesService,
   end
 
   context 'when reading from cache' do
-    let(:reactive_cache_params) { [sha, ref] }
+    let(:reactive_cache_params) { [sha] }
     let(:return_value) { { 'KEY1' => { value: 'val 1', description: 'description 1' } } }
 
     before do
@@ -297,12 +297,12 @@ RSpec.describe Ci::ListConfigVariablesService,
   end
 
   context 'when the cache is empty' do
-    let(:reactive_cache_params) { [sha, ref] }
+    let(:reactive_cache_params) { [sha] }
 
     it 'returns nil and enquques the worker to fill cache' do
       expect(ExternalServiceReactiveCachingWorker)
         .to receive(:perform_async)
-        .with(service.class.name, service.id, *reactive_cache_params)
+        .with(service.class, service.id, *reactive_cache_params)
 
       expect(result).to be_nil
     end

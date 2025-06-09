@@ -28,13 +28,11 @@ describe('Group Settings App', () => {
 
   const defaultProvide = {
     groupPath: 'foo_group_path',
-    glAbilities: {},
   };
 
   const mountComponent = ({
     resolver = jest.fn().mockResolvedValue(groupPackageSettingsMock),
     provide = defaultProvide,
-    adminDependencyProxyAbility = true,
   } = {}) => {
     Vue.use(VueApollo);
 
@@ -44,12 +42,7 @@ describe('Group Settings App', () => {
 
     wrapper = shallowMount(component, {
       apolloProvider,
-      provide: {
-        ...provide,
-        glAbilities: {
-          adminDependencyProxy: adminDependencyProxyAbility,
-        },
-      },
+      provide,
       mocks: {
         $toast: {
           show,
@@ -80,11 +73,11 @@ describe('Group Settings App', () => {
   };
 
   describe.each`
-    finder                           | entitySpecificProps               | id
-    ${findPackageSettings}           | ${packageSettingsProps}           | ${'packages-settings'}
-    ${findPackageForwardingSettings} | ${packageForwardingSettingsProps} | ${'packages-forwarding-settings'}
-    ${findDependencyProxySettings}   | ${dependencyProxyProps}           | ${'dependency-proxy-settings'}
-  `('settings blocks', ({ finder, entitySpecificProps, id }) => {
+    finder                           | entitySpecificProps
+    ${findPackageSettings}           | ${packageSettingsProps}
+    ${findPackageForwardingSettings} | ${packageForwardingSettingsProps}
+    ${findDependencyProxySettings}   | ${dependencyProxyProps}
+  `('settings blocks', ({ finder, entitySpecificProps }) => {
     beforeEach(() => {
       mountComponent();
       return waitForApolloQueryAndRender();
@@ -92,10 +85,6 @@ describe('Group Settings App', () => {
 
     it('renders the settings block', () => {
       expect(finder().exists()).toBe(true);
-    });
-
-    it('has the correct id', () => {
-      expect(finder().attributes('id')).toBe(id);
     });
 
     it('binds the correctProps', () => {
@@ -144,23 +133,6 @@ describe('Group Settings App', () => {
 
         expect(findAlert().exists()).toBe(false);
       });
-    });
-  });
-
-  describe('when ability adminDependencyProxy is false', () => {
-    beforeEach(() => {
-      mountComponent({
-        adminDependencyProxyAbility: false,
-      });
-    });
-
-    it('does not render dependency proxy settings section', () => {
-      expect(findDependencyProxySettings().exists()).toBe(false);
-    });
-
-    it('renders other settings section', () => {
-      expect(findPackageSettings().exists()).toBe(true);
-      expect(findPackageForwardingSettings().exists()).toBe(true);
     });
   });
 });

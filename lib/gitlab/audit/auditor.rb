@@ -5,11 +5,16 @@ module Gitlab
     class Auditor
       attr_reader :scope, :name
 
-      include ::Gitlab::Audit::Logging
-
       PERMITTED_TARGET_CLASSES = [
         ::Operations::FeatureFlag
       ].freeze
+
+      ENTITY_TYPE_TO_CLASS = {
+        'User' => AuditEvents::UserAuditEvent,
+        'Project' => AuditEvents::ProjectAuditEvent,
+        'Group' => AuditEvents::GroupAuditEvent,
+        'Gitlab::Audit::InstanceScope' => AuditEvents::InstanceAuditEvent
+      }.freeze
 
       # Record audit events
       #
@@ -52,13 +57,11 @@ module Gitlab
       def self.audit(context, &block)
         auditor = new(context)
 
-        if block
-          return yield unless auditor.audit_enabled?
+        return unless auditor.audit_enabled?
 
+        if block
           auditor.multiple_audit(&block)
         else
-          return unless auditor.audit_enabled?
-
           auditor.single_audit
         end
       end
@@ -84,8 +87,8 @@ module Gitlab
         return if @is_audit_event_yaml_defined
 
         raise StandardError, "Audit event type YML file is not defined for #{@name}. Please read " \
-          "https://docs.gitlab.com/ee/development/audit_event_guide/" \
-          "#how-to-instrument-new-audit-events for adding a new audit event"
+                             "https://docs.gitlab.com/ee/development/audit_event_guide/" \
+                             "#how-to-instrument-new-audit-events for adding a new audit event"
       end
 
       def single_audit
@@ -106,7 +109,7 @@ module Gitlab
       def log_events_and_stream(events)
         log_authentication_event
         saved_events = log_to_database(events)
-        log_to_new_tables(saved_events, @name)
+        log_to_new_tables(saved_events)
 
         # we only want to override events with saved_events when it successfully saves into database.
         # we are doing so to ensure events in memory reflects events saved in database and have id column.
@@ -169,21 +172,17 @@ module Gitlab
         # Defined in EE
       end
 
-      def build_event(message_or_attrs)
-        params = {
+      def build_event(message)
+        AuditEvents::BuildService.new(
           author: @author,
           scope: @scope,
           target: @target,
           created_at: @created_at,
-          message: message_or_attrs,
+          message: message,
           additional_details: @additional_details,
           ip_address: @ip_address,
           target_details: @target_details
-        }
-
-        params.merge!(message_or_attrs.slice(*params.keys)) if message_or_attrs.is_a?(Hash)
-
-        AuditEvents::BuildService.new(**params).execute
+        ).execute
       end
 
       def log_to_database(events)
@@ -196,8 +195,15 @@ module Gitlab
         end
       rescue ActiveRecord::RecordInvalid => e
         ::Gitlab::ErrorTracking.track_exception(e, audit_operation: @name)
+      end
 
-        nil
+      def log_to_new_tables(events)
+        return if events.blank?
+        return unless Feature.enabled?(:sync_audit_events_to_new_tables, Feature.current_request)
+
+        events.each { |event| log_event(event) }
+      rescue ActiveRecord::RecordInvalid => e
+        ::Gitlab::ErrorTracking.track_exception(e, audit_operation: @name)
       end
 
       def log_to_file(events)
@@ -207,6 +213,40 @@ module Gitlab
       end
 
       private
+
+      def log_event(event)
+        event_class = ENTITY_TYPE_TO_CLASS[event.entity_type.to_s]
+        event_class.create!(build_event_attributes(event))
+      end
+
+      def build_event_attributes(event)
+        {
+          id: event.id,
+          created_at: event.created_at,
+          author_id: event.author_id,
+          target_id: event.target_id,
+          event_name: @name,
+          details: event.details,
+          ip_address: event.ip_address,
+          author_name: event.author_name,
+          entity_path: event.entity_path,
+          target_details: event.target_details,
+          target_type: event.target_type
+        }.merge(additional_attributes(event))
+      end
+
+      def additional_attributes(event)
+        case event.entity_type
+        when 'User'
+          { user_id: event.entity_id }
+        when 'Project'
+          { project_id: event.entity_id }
+        when 'Group'
+          { group_id: event.entity_id }
+        else
+          {}
+        end
+      end
 
       def log_payload(event)
         payload = event.as_json

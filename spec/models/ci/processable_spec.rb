@@ -7,7 +7,7 @@ RSpec.describe Ci::Processable, feature_category: :continuous_integration do
   let_it_be_with_refind(:pipeline) { create(:ci_pipeline, project: project) }
 
   describe 'associations' do
-    it { is_expected.to have_one(:trigger).through(:pipeline) }
+    it { is_expected.to belong_to(:trigger_request) }
   end
 
   describe 'delegations' do
@@ -16,6 +16,7 @@ RSpec.describe Ci::Processable, feature_category: :continuous_integration do
     it { is_expected.to delegate_method(:merge_request?).to(:pipeline) }
     it { is_expected.to delegate_method(:merge_request_ref?).to(:pipeline) }
     it { is_expected.to delegate_method(:legacy_detached_merge_request_pipeline?).to(:pipeline) }
+    it { is_expected.to delegate_method(:trigger_short_token).to(:trigger_request) }
   end
 
   describe '#clone' do
@@ -51,7 +52,7 @@ RSpec.describe Ci::Processable, feature_category: :continuous_integration do
         create(
           :ci_build, :failed, :picked, :expired, :erased, :queued, :coverage, :tags,
           :allowed_to_fail, :on_tag, :triggered, :teardown_environment, :resource_group,
-          description: 'my-job', stage_id: stage.id,
+          description: 'my-job', stage: 'test', stage_id: stage.id,
           pipeline: pipeline, auto_canceled_by: another_pipeline,
           scheduled_at: 10.seconds.since
         )
@@ -60,7 +61,7 @@ RSpec.describe Ci::Processable, feature_category: :continuous_integration do
       let_it_be(:internal_job_variable) { create(:ci_job_variable, job: processable) }
 
       let(:clone_accessors) do
-        %i[pipeline project ref tag options name allow_failure stage_idx yaml_variables
+        %i[pipeline project ref tag options name allow_failure stage stage_idx trigger_request yaml_variables
            when environment coverage_regex description tag_list protected needs_attributes job_variables_attributes
            resource_group scheduling_type ci_stage partition_id id_tokens interruptible]
       end
@@ -82,13 +83,13 @@ RSpec.describe Ci::Processable, feature_category: :continuous_integration do
            job_artifacts_requirements job_artifacts_coverage_fuzzing
            job_artifacts_requirements_v2 job_artifacts_repository_xray
            job_artifacts_api_fuzzing terraform_state_versions job_artifacts_cyclonedx
-           job_annotations job_artifacts_annotations job_artifacts_jacoco].freeze
+           job_annotations job_artifacts_annotations].freeze
       end
 
       let(:ignore_accessors) do
         %i[type namespace lock_version target_url base_tags trace_sections
            commit_id deployment erased_by_id project_id project_mirror
-           runner_id taggings tags trigger trigger_id
+           runner_id tag_taggings taggings tags trigger_request_id
            user_id auto_canceled_by_id retried failure_reason
            sourced_pipelines sourced_pipeline artifacts_file_store artifacts_metadata_store
            metadata runner_manager_build runner_manager runner_session trace_chunks
@@ -99,7 +100,7 @@ RSpec.describe Ci::Processable, feature_category: :continuous_integration do
            queuing_entry runtime_metadata trace_metadata
            dast_site_profile dast_scanner_profile stage_id dast_site_profiles_build
            dast_scanner_profiles_build auto_canceled_by_partition_id execution_config_id execution_config
-           build_source id_value].freeze
+           build_source].freeze
       end
 
       before_all do
@@ -120,7 +121,7 @@ RSpec.describe Ci::Processable, feature_category: :continuous_integration do
 
     shared_examples_for 'clones the processable' do
       before_all do
-        processable.assign_attributes(stage_id: stage.id, interruptible: true)
+        processable.assign_attributes(stage: 'test', stage_id: stage.id, interruptible: true)
         processable.save!
 
         create(:ci_build_need, build: processable)
@@ -194,7 +195,7 @@ RSpec.describe Ci::Processable, feature_category: :continuous_integration do
           Ci::Build.attribute_names.map(&:to_sym) +
           Ci::Build.attribute_aliases.keys.map(&:to_sym) +
           Ci::Build.reflect_on_all_associations.map(&:name) +
-          [:tag_list, :needs_attributes, :job_variables_attributes, :id_tokens, :interruptible, :trigger]
+          [:tag_list, :needs_attributes, :job_variables_attributes, :id_tokens, :interruptible]
 
         current_accessors.uniq!
 
@@ -440,8 +441,8 @@ RSpec.describe Ci::Processable, feature_category: :continuous_integration do
 
       it 'returns all needs attributes' do
         is_expected.to contain_exactly(
-          { 'artifacts' => true, 'name' => 'test1', 'optional' => false, 'partition_id' => build.partition_id, 'project_id' => build.project_id },
-          { 'artifacts' => true, 'name' => 'test2', 'optional' => false, 'partition_id' => build.partition_id, 'project_id' => build.project_id }
+          { 'artifacts' => true, 'name' => 'test1', 'optional' => false, 'partition_id' => build.partition_id },
+          { 'artifacts' => true, 'name' => 'test2', 'optional' => false, 'partition_id' => build.partition_id }
         )
       end
     end
@@ -458,11 +459,25 @@ RSpec.describe Ci::Processable, feature_category: :continuous_integration do
       let(:build) { create(:ci_build, :created, project: project, resource_group: resource_group) }
 
       it 'is waiting for resource when build is enqueued' do
-        expect(Ci::ResourceGroups::AssignResourceFromResourceGroupWorker).to receive(:perform_async).with(resource_group.id)
+        expect(Ci::ResourceGroups::AssignResourceFromResourceGroupWorkerV2).to receive(:perform_async).with(resource_group.id)
 
         expect { build.enqueue! }.to change { build.status }.from('created').to('waiting_for_resource')
 
         expect(build.waiting_for_resource_at).not_to be_nil
+      end
+
+      context 'when `assign_resource_worker_deduplicate_until_executing` FF is disabled' do
+        before do
+          stub_feature_flags(assign_resource_worker_deduplicate_until_executing: false)
+        end
+
+        it 'is waiting for resource when build is enqueued' do
+          expect(Ci::ResourceGroups::AssignResourceFromResourceGroupWorker).to receive(:perform_async).with(resource_group.id)
+
+          expect { build.enqueue! }.to change { build.status }.from('created').to('waiting_for_resource')
+
+          expect(build.waiting_for_resource_at).not_to be_nil
+        end
       end
 
       context 'when build is waiting for resource' do
@@ -476,7 +491,7 @@ RSpec.describe Ci::Processable, feature_category: :continuous_integration do
 
         it 'releases a resource when build finished' do
           expect(build.resource_group).to receive(:release_resource_from).with(build).and_return(true).and_call_original
-          expect(Ci::ResourceGroups::AssignResourceFromResourceGroupWorker).to receive(:perform_async).with(build.resource_group_id)
+          expect(Ci::ResourceGroups::AssignResourceFromResourceGroupWorkerV2).to receive(:perform_async).with(build.resource_group_id)
 
           build.enqueue_waiting_for_resource!
           build.success!
@@ -484,9 +499,30 @@ RSpec.describe Ci::Processable, feature_category: :continuous_integration do
 
         it 're-checks the resource group even if the processable does not retain a resource' do
           expect(build.resource_group).to receive(:release_resource_from).with(build).and_return(false).and_call_original
-          expect(Ci::ResourceGroups::AssignResourceFromResourceGroupWorker).to receive(:perform_async).with(build.resource_group_id)
+          expect(Ci::ResourceGroups::AssignResourceFromResourceGroupWorkerV2).to receive(:perform_async).with(build.resource_group_id)
 
           build.success!
+        end
+
+        context 'when `assign_resource_worker_deduplicate_until_executing` FF is disabled' do
+          before do
+            stub_feature_flags(assign_resource_worker_deduplicate_until_executing: false)
+          end
+
+          it 'releases a resource when build finished' do
+            expect(build.resource_group).to receive(:release_resource_from).with(build).and_return(true).and_call_original
+            expect(Ci::ResourceGroups::AssignResourceFromResourceGroupWorker).to receive(:perform_async).with(build.resource_group_id)
+
+            build.enqueue_waiting_for_resource!
+            build.success!
+          end
+
+          it 're-checks the resource group even if the processable does not retain a resource' do
+            expect(build.resource_group).to receive(:release_resource_from).with(build).and_return(false).and_call_original
+            expect(Ci::ResourceGroups::AssignResourceFromResourceGroupWorker).to receive(:perform_async).with(build.resource_group_id)
+
+            build.success!
+          end
         end
 
         context 'when build has prerequisites' do
@@ -629,63 +665,26 @@ RSpec.describe Ci::Processable, feature_category: :continuous_integration do
     end
   end
 
-  describe 'job_dependencies_with_accessible_artifacts' do
-    context 'in the same project' do
-      let(:build) { create(:ci_build, :created, project: project, pipeline: pipeline) }
-      let(:build2) { create(:ci_build, :created, project: project, pipeline: pipeline) }
-      let!(:job_artifact) { create(:ci_job_artifact, :dotenv, job: build2, accessibility: accessibility) }
+  describe 'find_dependencies_with_accessible_artifacts' do
+    let(:build) { create(:ci_build, :created, project: project, pipeline: pipeline) }
+    let(:build2) { create(:ci_build, :created, project: project, pipeline: pipeline) }
+    let!(:job_artifact) { create(:ci_job_artifact, :dotenv, job: build2, accessibility: accessibility) }
 
-      let!(:job_variable_1) { create(:ci_job_variable, :dotenv_source, job: build2) }
-      let!(:job_variable_2) { create(:ci_job_variable, job: build2) }
+    let!(:job_variable_1) { create(:ci_job_variable, :dotenv_source, job: build2) }
+    let!(:job_variable_2) { create(:ci_job_variable, job: build2) }
 
-      subject { build.job_dependencies_with_accessible_artifacts([build2]) }
+    subject { build.find_dependencies_with_accessible_artifacts([build2]) }
 
-      context 'inherits only jobs whose artifacts are public' do
-        let(:accessibility) { 'public' }
+    context 'inherits only jobs whose artifacts are public' do
+      let(:accessibility) { 'public' }
 
-        it { expect(subject).to eq([build2]) }
-      end
-
-      context 'inherits jobs whose artifacts are private' do
-        let(:accessibility) { 'private' }
-
-        it { expect(subject).to eq([build2]) }
-      end
+      it { expect(subject).to eq([build2]) }
     end
 
-    context 'in a different project' do
-      let_it_be(:public_project) { create(:project, :public) }
-      let(:build) { create(:ci_build, :created, project: project, pipeline: pipeline) }
-      let(:build2) { create(:ci_build, :created, project: public_project) }
-      let!(:job_artifact) { create(:ci_job_artifact, :dotenv, job: build2, accessibility: accessibility) }
+    context 'does not inherits jobs whose artifacts are private' do
+      let(:accessibility) { 'private' }
 
-      let!(:job_variable_1) { create(:ci_job_variable, :dotenv_source, job: build2) }
-      let!(:job_variable_2) { create(:ci_job_variable, job: build2) }
-
-      subject { build.job_dependencies_with_accessible_artifacts([build2]) }
-
-      context 'inherits only jobs whose artifacts are public' do
-        let(:accessibility) { 'public' }
-
-        it { expect(subject).to eq([build2]) }
-      end
-
-      context 'does not inherit jobs whose artifacts are private' do
-        let(:accessibility) { 'private' }
-
-        it { expect(subject).to eq([]) }
-      end
-    end
-  end
-
-  describe '#trigger_short_token' do
-    let_it_be(:pipeline) { create(:ci_pipeline, :triggered, project: project) }
-    let_it_be(:stage) { create(:ci_stage, project: project, pipeline: pipeline, name: 'test') }
-    let_it_be(:processable) { create(:ci_build, :triggered, stage_id: stage.id, pipeline: pipeline) }
-
-    it 'delegates to trigger' do
-      expect(processable.trigger).to receive(:short_token)
-      processable.trigger_short_token
+      it { expect(subject).to eq([]) }
     end
   end
 end

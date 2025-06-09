@@ -11,11 +11,13 @@ instrumentation_class: RedisHLLMetric
 options:
   events:
   - i_analytics_instance_statistics
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate
 milestone: "<13.9"
-introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/54332
 milestone_removed: "17.0"
 removed_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/150986

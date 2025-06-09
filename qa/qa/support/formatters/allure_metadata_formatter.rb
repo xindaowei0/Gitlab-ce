@@ -42,7 +42,7 @@ module QA
           example = example_notification.example
 
           add_quarantine_issue_link(example)
-          add_failure_issues_link(example, example_notification)
+          add_failure_issues_link(example)
           add_ci_job_link(example)
           set_flaky_status(example)
           set_behaviour_categories(example)
@@ -61,38 +61,21 @@ module QA
           return example.issue('Quarantine issue', issue_link) if issue_link.is_a?(String)
           return issue_link.each { |link| example.issue('Quarantine issue', link) } if issue_link.is_a?(Array)
         rescue StandardError => e
-          log(:error, "Failed to add quarantine issue link for example '#{example.description}', error: #{e}")
+          log(:error, "Failed to add quarantine issue linkt for example '#{example.description}', error: #{e}")
         end
 
         # Add failure issues link
         #
         # @param [RSpec::Core::Example] example
         # @return [void]
-        def add_failure_issues_link(example, example_notification)
+        def add_failure_issues_link(example)
           return unless example.execution_result.status == :failed
 
-          search_parameters = {
-            sort: 'updated_desc',
-            scope: 'all',
-            state: 'opened'
-          }.map { |key, value| "#{key}=#{value}" }.join('&')
-
-          exception_message = example.exception.message || ""
-          exception_message_lines = strip_ansi_codes(example_notification.message_lines) || []
-          search_terms = {
-            test_file_path: example.file_path.gsub('./qa/specs/features/', '').to_s,
-            exception_message: exception_message_lines.empty? ? exception_message : exception_message_lines.join("\n")
-          }.map { |_, value| "search=#{ERB::Util.url_encode(value)}" }.join('&')
-
-          search_url = "https://gitlab.com/gitlab-org/gitlab/-/issues?#{search_parameters}&#{search_terms}"
+          search_query = ERB::Util.url_encode("Failure in #{example.file_path.gsub('./qa/specs/features/', '')}")
+          search_url = "https://gitlab.com/gitlab-org/gitlab/-/issues?scope=all&state=opened&search=#{search_query}"
           example.issue('Failure issues', search_url)
         rescue StandardError => e
           log(:error, "Failed to add failure issue link for example '#{example.description}', error: #{e}")
-        end
-
-        def strip_ansi_codes(strings)
-          modified = Array(strings).map { |string| string.dup.gsub(/\x1b\[{1,2}[0-9;:?]*m/m, '') }
-          modified.size == 1 ? modified[0] : modified
         end
 
         # Add ci job link
@@ -104,7 +87,7 @@ module QA
 
           example.add_link(name: "Job(#{Runtime::Env.ci_job_name})", url: Runtime::Env.ci_job_url)
         rescue StandardError => e
-          log(:error, "Failed to add ci job link for example '#{example.description}', error: #{e}")
+          log(:error, "Failed to add failure issue link for example '#{example.description}', error: #{e}")
         end
 
         # Mark test as flaky

@@ -65,18 +65,9 @@ RSpec::Matchers.define :be_scheduled_migration_with_multiple_args do |*expected|
   end
 end
 
-RSpec::Matchers.define :have_scheduled_batched_migration do |gitlab_schema: nil, table_name: nil, column_name: nil, job_arguments: [], **attributes|
+RSpec::Matchers.define :have_scheduled_batched_migration do |gitlab_schema: :gitlab_main, table_name: nil, column_name: nil, job_arguments: [], **attributes|
   define_method :matches? do |migration|
     reset_column_information(Gitlab::Database::BackgroundMigration::BatchedMigration)
-
-    if gitlab_schema.nil?
-      expect(described_class.allowed_gitlab_schemas.count).to(
-        be(1),
-        "Please specify a gitlab_schema, since more than one schema is allowed for #{described_class}: " \
-          "#{described_class.allowed_gitlab_schemas}"
-      )
-      gitlab_schema = described_class.allowed_gitlab_schemas.first
-    end
 
     batched_migrations =
       Gitlab::Database::BackgroundMigration::BatchedMigration
@@ -90,11 +81,7 @@ RSpec::Matchers.define :have_scheduled_batched_migration do |gitlab_schema: nil,
     attributes[:min_value] = attributes.delete :batch_min_value if attributes.include?(:batch_min_value)
     attributes[:max_value] = attributes.delete :batch_max_value if attributes.include?(:batch_max_value)
 
-    if attributes.present?
-      expect(batched_migrations).to all(have_attributes(attributes))
-    else
-      true
-    end
+    expect(batched_migrations).to all(have_attributes(attributes)) if attributes.present?
   end
 
   define_method :does_not_match? do |migration|

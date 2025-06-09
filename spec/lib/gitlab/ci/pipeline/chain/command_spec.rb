@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::Ci::Pipeline::Chain::Command, feature_category: :pipeline_composition do
+RSpec.describe Gitlab::Ci::Pipeline::Chain::Command do
   let_it_be(:project) { create(:project, :repository) }
 
   describe '#initialize' do
@@ -18,8 +18,9 @@ RSpec.describe Gitlab::Ci::Pipeline::Chain::Command, feature_category: :pipeline
   describe '#dry_run?' do
     subject { command.dry_run? }
 
-    let(:command) { described_class.new(dry_run: dry_run) }
+    let(:command) { described_class.new(dry_run: dry_run, execution_policy_dry_run: execution_policy_dry_run) }
     let(:dry_run) { false }
+    let(:execution_policy_dry_run) { false }
 
     it { is_expected.to eq(false) }
 
@@ -28,38 +29,11 @@ RSpec.describe Gitlab::Ci::Pipeline::Chain::Command, feature_category: :pipeline
 
       it { is_expected.to eq(true) }
     end
-  end
 
-  describe '#linting?' do
-    subject { command.linting? }
-
-    let(:command) { described_class.new(linting: linting) }
-    let(:linting) { false }
-
-    it { is_expected.to eq(false) }
-
-    context 'when linting is true' do
-      let(:linting) { true }
+    context 'when execution_policy_dry_run is true' do
+      let(:execution_policy_dry_run) { true }
 
       it { is_expected.to eq(true) }
-    end
-  end
-
-  describe '#readonly?' do
-    using RSpec::Parameterized::TableSyntax
-
-    subject { command.readonly? }
-
-    let(:command) { described_class.new(dry_run: dry_run, linting: linting) }
-
-    where(:dry_run, :linting, :result) do
-      false | false | false
-      true  | false | true
-      false | true  | true
-    end
-
-    with_them do
-      it { is_expected.to eq(result) }
     end
   end
 
@@ -126,7 +100,6 @@ RSpec.describe Gitlab::Ci::Pipeline::Chain::Command, feature_category: :pipeline
       subject { command.merge_request_ref_exists? }
 
       let!(:merge_request) { create(:merge_request, source_project: project, target_project: project) }
-      let(:origin_ref) { merge_request.source_branch }
 
       context 'for existing merge request ref' do
         let(:origin_ref) { merge_request.ref_path }
@@ -135,25 +108,9 @@ RSpec.describe Gitlab::Ci::Pipeline::Chain::Command, feature_category: :pipeline
       end
 
       context 'for branch ref' do
+        let(:origin_ref) { merge_request.source_branch }
+
         it { is_expected.to eq(false) }
-      end
-
-      it 'does not memoize the result' do
-        expect(command).to receive(:check_merge_request_ref).twice
-
-        2.times { command.merge_request_ref_exists? }
-      end
-
-      context 'when pull_ref_directly_from_gitaly feature flag is disabled' do
-        before do
-          stub_feature_flags(pull_ref_directly_from_gitaly: false)
-        end
-
-        it 'memoizes the result' do
-          expect(command).to receive(:check_merge_request_ref).once
-
-          2.times { command.merge_request_ref_exists? }
-        end
       end
     end
 

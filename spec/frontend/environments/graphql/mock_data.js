@@ -555,7 +555,7 @@ export const resolvedEnvironment = {
     sha: 'f3ba6dd84f8f891373e9b869135622b954852db1',
     ref: { name: 'main', refPath: '/h5bp/html5-boilerplate/-/tree/main' },
     status: 'success',
-    createdAt: '2022-01-07T15:46:27.415Z',
+    createdAt: '2022-01-07T15:47:27.415Z',
     deployedAt: '2022-01-07T15:47:32.450Z',
     tierInYaml: 'staging',
     tag: false,
@@ -806,7 +806,6 @@ export const agent = {
   name: 'agent-name',
   webPath: 'path/to/agent-page',
   tokens: { nodes: [] },
-  project: { id: '1', fullPath: 'path/to/agent/project' },
 };
 
 export const kubernetesNamespace = 'agent-namespace';
@@ -870,7 +869,7 @@ export const resolvedEnvironmentToRollback = {
     sha: 'f3ba6dd84f8f891373e9b869135622b954852db1',
     ref: { name: 'main', refPath: '/h5bp/html5-boilerplate/-/tree/main' },
     status: 'success',
-    createdAt: '2022-01-07T15:46:27.415Z',
+    createdAt: '2022-01-07T15:47:27.415Z',
     deployedAt: '2022-01-07T15:47:32.450Z',
     tierInYaml: 'staging',
     tag: false,

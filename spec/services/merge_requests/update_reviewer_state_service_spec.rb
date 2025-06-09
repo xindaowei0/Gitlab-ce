@@ -3,8 +3,6 @@
 require 'spec_helper'
 
 RSpec.describe MergeRequests::UpdateReviewerStateService, feature_category: :code_review_workflow do
-  using RSpec::Parameterized::TableSyntax
-
   let_it_be(:current_user) { create(:user) }
   let_it_be(:merge_request) { create(:merge_request, reviewers: [current_user]) }
   let(:reviewer) { merge_request.merge_request_reviewers.find_by(user_id: current_user.id) }
@@ -39,26 +37,9 @@ RSpec.describe MergeRequests::UpdateReviewerStateService, feature_category: :cod
         expect(result[:status]).to eq :success
       end
 
-      context 'when updating reviewer state' do
-        where(:initial_state, :new_state) do
-          'unreviewed'        | 'requested_changes'
-          'unreviewed'        | 'reviewed'
-          'unreviewed'        | 'approved'
-          'unreviewed'        | 'unapproved'
-          'unreviewed'        | 'review_started'
-          'requested_changes' | 'unreviewed'
-        end
-
-        with_them do
-          it do
-            reviewer.update!(state: initial_state)
-
-            result = service.execute(merge_request, new_state)
-
-            expect(result[:status]).to eq :success
-            expect(reviewer.reload.state).to eq new_state
-          end
-        end
+      it 'updates reviewers state' do
+        expect(result[:status]).to eq :success
+        expect(reviewer.state).to eq 'requested_changes'
       end
 
       it 'calls SystemNoteService.requested_changes' do
@@ -76,12 +57,6 @@ RSpec.describe MergeRequests::UpdateReviewerStateService, feature_category: :cod
 
       it_behaves_like 'triggers GraphQL subscription mergeRequestReviewersUpdated' do
         let(:action) { result }
-      end
-
-      it 'triggers GraphQL subscription userMergeRequestUpdated' do
-        expect(GraphqlTriggers).to receive(:user_merge_request_updated).with(current_user, merge_request)
-
-        result
       end
 
       context 'when merge_request_dashboard feature flag is enabled' do
@@ -105,25 +80,6 @@ RSpec.describe MergeRequests::UpdateReviewerStateService, feature_category: :cod
       context 'when reviewer has approved' do
         before do
           create(:approval, user: current_user, merge_request: merge_request)
-        end
-
-        describe 'updating state of reviewer' do
-          where(:initial_state, :new_state, :status) do
-            'approved'       | 'reviewed'          | :error
-            'approved'       | 'review_started'    | :error
-            'approved'       | 'requested_changes' | :success
-            'approved'       | 'unapproved'        | :success
-          end
-
-          with_them do
-            it do
-              reviewer.update!(state: initial_state)
-
-              result = service.execute(merge_request, new_state)
-
-              expect(result[:status]).to eq status
-            end
-          end
         end
 
         it 'removes approval when state is requested_changes' do
@@ -151,17 +107,6 @@ RSpec.describe MergeRequests::UpdateReviewerStateService, feature_category: :cod
 
           expect(result[:status]).to eq :error
           expect(result[:message]).to eq "Failed to remove approval"
-        end
-      end
-
-      context 'when reviewer state is "reviewed"' do
-        let(:state) { 'reviewed' }
-
-        it 'calls SystemNoteService.reviewed' do
-          expect(SystemNoteService).to receive(:reviewed)
-            .with(merge_request, current_user)
-
-          expect(result[:status]).to eq :success
         end
       end
     end

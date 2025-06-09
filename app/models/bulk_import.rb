@@ -8,22 +8,19 @@ class BulkImport < ApplicationRecord
 
   MIN_MAJOR_VERSION = 14
   MIN_MINOR_VERSION_FOR_PROJECT = 4
-  PURGE_CONFIGURATION_DELAY = 24.hours
 
   belongs_to :user, optional: false
-  belongs_to :organization, class_name: 'Organizations::Organization'
 
   has_one :configuration, class_name: 'BulkImports::Configuration'
   has_many :entities, class_name: 'BulkImports::Entity'
 
   validates :source_type, :status, presence: true
 
-  enum :source_type, { gitlab: 0 }
+  enum source_type: { gitlab: 0 }
 
   scope :stale, -> { where('updated_at < ?', 24.hours.ago).where(status: [0, 1]) }
   scope :order_by_updated_at_and_id, ->(direction) { order(updated_at: direction, id: :asc) }
   scope :order_by_created_at, ->(direction) { order(created_at: direction) }
-  scope :with_configuration, -> { includes(:configuration) }
 
   state_machine :status, initial: :created do
     state :created, value: 0
@@ -54,15 +51,16 @@ class BulkImport < ApplicationRecord
       transition any => :canceled
     end
 
+    # rubocop:disable Style/SymbolProc
     after_transition any => [:finished, :failed, :timeout] do |bulk_import|
       bulk_import.update_has_failures
-      bulk_import.send_completion_notification
-      bulk_import.run_after_commit { bulk_import.schedule_configuration_purge }
+      bulk_import.notify_owners_of_completion
     end
+    # rubocop:enable Style/SymbolProc
+
     after_transition any => [:canceled] do |bulk_import|
       bulk_import.run_after_commit do
         bulk_import.propagate_cancel
-        bulk_import.schedule_configuration_purge
       end
     end
   end
@@ -104,44 +102,21 @@ class BulkImport < ApplicationRecord
     finished? || failed? || timeout? || canceled?
   end
 
-  def send_completion_notification
-    run_after_commit do
-      Notify.bulk_import_complete(user.id, id).deliver_later
+  def notify_owners_of_completion
+    users_to_notify = parent_group_entity&.group&.owners
+
+    return if users_to_notify.blank?
+
+    users_to_notify.each do |owner|
+      run_after_commit do
+        Notify.bulk_import_complete(owner.id, id).deliver_later
+      end
     end
   end
 
-  def destination_group_roots
-    entities.where(parent: nil).filter_map do |entity|
-      entity.group || entity.project
-    end.map(&:root_ancestor).uniq
-  end
-
-  def namespaces_with_unassigned_placeholders
-    namespaces = destination_group_roots
-    namespace_ids = namespaces.collect(&:id)
-
-    reassignable_statuses = Import::SourceUser::STATUSES.slice(*Import::SourceUser::REASSIGNABLE_STATUSES).values
-    source_users = Import::SourceUser.for_namespace(namespace_ids).by_statuses(reassignable_statuses)
-    valid_namespace_ids = source_users.collect(&:namespace_id).uniq
-
-    namespaces.select { |namespace| valid_namespace_ids.include?(namespace.id) }
-  end
-
-  def source_url
-    configuration&.url
-  end
-
-  def source_equals_destination?
-    return false unless configuration
-
-    source_uri = URI.parse(configuration.url.to_s)
-
-    source_uri.host == Settings.gitlab.host
-  end
-
-  def schedule_configuration_purge
-    return unless configuration
-
-    Import::BulkImports::ConfigurationPurgeWorker.perform_in(PURGE_CONFIGURATION_DELAY, configuration.id)
+  # Finds the root group entity of the BulkImport's entity tree.
+  # @return [BulkImports::Entity, nil]
+  def parent_group_entity
+    entities.group_entity.where(parent: nil).first
   end
 end

@@ -5,8 +5,8 @@ require 'spec_helper'
 RSpec.describe CommitStatus, feature_category: :continuous_integration do
   let_it_be(:project) { create(:project, :repository) }
 
-  let_it_be_with_reload(:pipeline) do
-    create(:ci_pipeline, project: project, sha: project.commit.id, user: create(:user))
+  let_it_be(:pipeline) do
+    create(:ci_pipeline, project: project, sha: project.commit.id)
   end
 
   let(:commit_status) { create_status }
@@ -20,11 +20,6 @@ RSpec.describe CommitStatus, feature_category: :continuous_integration do
   it do
     is_expected.to belong_to(:pipeline).class_name('Ci::Pipeline')
       .with_foreign_key(:commit_id).inverse_of(:statuses)
-  end
-
-  it do
-    is_expected.to belong_to(:ci_stage).class_name('Ci::Stage')
-      .with_foreign_key(:stage_id)
   end
 
   it { is_expected.to belong_to(:user) }
@@ -49,13 +44,6 @@ RSpec.describe CommitStatus, feature_category: :continuous_integration do
   it { is_expected.to respond_to :pending? }
   it { is_expected.not_to be_retried }
   it { expect(described_class.primary_key).to eq('id') }
-
-  describe 'partition query' do
-    subject { commit_status.reload }
-
-    it_behaves_like 'including partition key for relation', :pipeline
-    it_behaves_like 'including partition key for relation', :ci_stage
-  end
 
   describe '#author' do
     subject { commit_status.author }
@@ -202,12 +190,6 @@ RSpec.describe CommitStatus, feature_category: :continuous_integration do
         it { is_expected.to be_empty }
       end
     end
-  end
-
-  describe '#supports_force_cancel?' do
-    subject { commit_status.supports_force_cancel? }
-
-    it { is_expected.to eq(false) }
   end
 
   describe '#started?' do
@@ -385,7 +367,6 @@ RSpec.describe CommitStatus, feature_category: :continuous_integration do
       before do
         commit_status.queued_at = Time.current - 1.minute
         commit_status.started_at = nil
-        commit_status.finished_at = nil
       end
 
       it { is_expected.to eq(1.minute) }
@@ -609,44 +590,6 @@ RSpec.describe CommitStatus, feature_category: :continuous_integration do
 
     it 'returns statuses that match type' do
       expect(described_class.with_type(::Ci::Build)).to contain_exactly(have_attributes(name: 'build job'))
-    end
-  end
-
-  describe '.ref_protected' do
-    subject { described_class.ref_protected }
-
-    context 'when protected is true' do
-      let!(:job) { create_status(protected: true) }
-
-      it { is_expected.to include(job) }
-    end
-
-    context 'when protected is false' do
-      let!(:job) { create_status(protected: false) }
-
-      it { is_expected.not_to include(job) }
-    end
-
-    context 'when protected is nil' do
-      let!(:job) { create_status }
-
-      before do
-        job.update_attribute(:protected, nil)
-      end
-
-      it { is_expected.not_to include(job) }
-    end
-  end
-
-  describe '.for_user' do
-    subject { described_class.for_user(pipeline.user).order(:id) }
-
-    let(:statuses) do
-      [create_status(user: create(:user)), create_status(user: pipeline.user)]
-    end
-
-    it 'returns statuses for the specified user' do
-      is_expected.to eq(statuses.values_at(1))
     end
   end
 
@@ -1090,29 +1033,5 @@ RSpec.describe CommitStatus, feature_category: :continuous_integration do
     let(:attr_value) { :unknown_failure }
 
     it_behaves_like 'having enum with nil value'
-  end
-
-  describe '#archived?' do
-    before do
-      pipeline.update!(created_at: 1.day.ago)
-    end
-
-    subject { build_stubbed(:commit_status, pipeline: pipeline) }
-
-    context 'when archive_builds_in is set' do
-      before do
-        stub_application_setting(archive_builds_in_seconds: 3600)
-      end
-
-      it { is_expected.to be_archived }
-    end
-
-    context 'when archive_builds_in is not set' do
-      before do
-        stub_application_setting(archive_builds_in_seconds: nil)
-      end
-
-      it { is_expected.not_to be_archived }
-    end
   end
 end

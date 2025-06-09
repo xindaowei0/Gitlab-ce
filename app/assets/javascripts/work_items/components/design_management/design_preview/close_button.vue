@@ -1,27 +1,26 @@
 <script>
-import { GlButton } from '@gitlab/ui';
-import { ROUTES } from '../../../constants';
+import { GlIcon } from '@gitlab/ui';
+import { WORK_ITEM_ROUTE_NAME } from '../../../constants';
 
 export default {
   components: {
-    GlButton,
+    GlIcon,
   },
-  ROUTES,
+  WORK_ITEM_ROUTE_NAME,
 };
 </script>
 
 <template>
   <div class="gl-border-l">
-    <gl-button
-      :aria-label="s__('DesignManagement|Go back to designs')"
-      data-testid="close-design"
-      class="gl-mx-3"
-      icon="close"
-      category="tertiary"
+    <router-link
       :to="{
-        name: $options.ROUTES.workItem,
+        name: $options.WORK_ITEM_ROUTE_NAME,
         query: $route.query,
       }"
-    />
+      :aria-label="s__('DesignManagement|Go back to designs')"
+      class="btn btn-icon gl-px-3 gl-mx-3 gl-border-0"
+    >
+      <gl-icon name="close" />
+    </router-link>
   </div>
 </template>

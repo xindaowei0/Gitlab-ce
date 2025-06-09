@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Organizations::OrganizationHelper, feature_category: :organization do
+RSpec.describe Organizations::OrganizationHelper, feature_category: :cell do
   include Devise::Test::ControllerHelpers
 
   let_it_be(:user) { build_stubbed(:user, organization_groups_projects_sort: 'name_asc') }
@@ -47,37 +47,6 @@ RSpec.describe Organizations::OrganizationHelper, feature_category: :organizatio
       expect(
         Gitlab::Json.parse(helper.send(method, organization))
       ).to include('has_groups' => true)
-    end
-  end
-
-  shared_examples 'index app data' do
-    it 'returns expected data object' do
-      expect(data).to eq(
-        {
-          'new_organization_url' => new_organization_path,
-          'can_create_organization' => true
-        }
-      )
-    end
-
-    context 'when can_create_organization admin setting is disabled' do
-      before do
-        stub_application_setting(can_create_organization: false)
-      end
-
-      it 'returns false for can_create_organization' do
-        expect(data['can_create_organization']).to be(false)
-      end
-    end
-
-    context 'when allow_organization_creation feature flag is disabled' do
-      before do
-        stub_feature_flags(allow_organization_creation: false)
-      end
-
-      it 'returns false for can_create_organization' do
-        expect(data['can_create_organization']).to be(false)
-      end
     end
   end
 
@@ -152,16 +121,16 @@ RSpec.describe Organizations::OrganizationHelper, feature_category: :organizatio
             'id' => organization.id,
             'name' => organization.name,
             'description_html' => organization.description_html,
-            'avatar_url' => 'avatar.jpg',
-            'visibility' => organization.visibility
+            'avatar_url' => 'avatar.jpg'
           },
           'groups_and_projects_organization_path' => '/-/organizations/default/groups_and_projects',
           'users_organization_path' => '/-/organizations/default/users',
           'new_group_path' => '/-/organizations/default/groups/new',
+          'groups_path' => '/-/organizations/default/groups',
           'new_project_path' => '/projects/new',
           'association_counts' => stubbed_results,
           'organization_groups_projects_sort' => 'name_asc',
-          'organization_groups_projects_display' => 'groups'
+          'organization_groups_projects_display' => 'projects'
         }
       )
     end
@@ -201,20 +170,25 @@ RSpec.describe Organizations::OrganizationHelper, feature_category: :organizatio
         {
           'organization_gid' => 'gid://gitlab/Organizations::Organization/1',
           'new_group_path' => '/-/organizations/default/groups/new',
+          'groups_path' => '/-/organizations/default/groups',
           'new_project_path' => '/projects/new',
           'organization_groups_projects_sort' => 'name_asc',
-          'organization_groups_projects_display' => 'groups',
+          'organization_groups_projects_display' => 'projects',
           'user_preference_sort' => 'name_asc',
-          'user_preference_display' => 'groups'
+          'user_preference_display' => 'projects'
         }
       )
     end
   end
 
   describe '#organization_index_app_data' do
-    subject(:data) { Gitlab::Json.parse(helper.organization_index_app_data) }
-
-    it_behaves_like 'index app data'
+    it 'returns expected data object' do
+      expect(helper.organization_index_app_data).to eq(
+        {
+          new_organization_url: new_organization_path
+        }
+      )
+    end
   end
 
   describe '#organization_new_app_data' do
@@ -252,8 +226,7 @@ RSpec.describe Organizations::OrganizationHelper, feature_category: :organizatio
             'name' => organization.name,
             'path' => organization.path,
             'description' => organization.description,
-            'avatar' => 'avatar.jpg',
-            'visibility_level' => organization.visibility_level
+            'avatar' => 'avatar.jpg'
           },
           'organizations_path' => '/-/organizations',
           'root_url' => 'http://test.host/',
@@ -299,17 +272,6 @@ RSpec.describe Organizations::OrganizationHelper, feature_category: :organizatio
         }
       )
     end
-
-    context 'with private organization' do
-      let_it_be(:organization) { build_stubbed(:organization, :private) }
-
-      it 'returns correct available_visibility_levels' do
-        app_data = helper.organization_groups_new_app_data(organization)
-        available_visibility_levels = Gitlab::Json.parse(app_data)['available_visibility_levels']
-
-        expect(available_visibility_levels).to contain_exactly(Gitlab::VisibilityLevel::PRIVATE)
-      end
-    end
   end
 
   describe '#organization_groups_edit_app_data' do
@@ -340,24 +302,16 @@ RSpec.describe Organizations::OrganizationHelper, feature_category: :organizatio
         }
       )
     end
-
-    context 'with private organization' do
-      let_it_be(:organization) { build_stubbed(:organization, :private) }
-      let_it_be(:group) { build_stubbed(:group, organization: organization) }
-
-      it 'returns correct available_visibility_levels' do
-        app_data = helper.organization_groups_edit_app_data(organization, group)
-        available_visibility_levels = Gitlab::Json.parse(app_data)['available_visibility_levels']
-
-        expect(available_visibility_levels).to contain_exactly(Gitlab::VisibilityLevel::PRIVATE)
-      end
-    end
   end
 
   describe '#admin_organizations_index_app_data' do
-    subject(:data) { Gitlab::Json.parse(helper.admin_organizations_index_app_data) }
-
-    it_behaves_like 'index app data'
+    it 'returns expected json' do
+      expect(Gitlab::Json.parse(helper.admin_organizations_index_app_data)).to eq(
+        {
+          'new_organization_url' => new_organization_path
+        }
+      )
+    end
   end
 
   describe '#organization_projects_edit_app_data' do
@@ -386,27 +340,27 @@ RSpec.describe Organizations::OrganizationHelper, feature_category: :organizatio
           'organization_activity_path' => '/-/organizations/default/activity.json',
           'organization_activity_event_types' => array_including(
             {
-              'title' => 'Comment',
+              'title' => 'Comments',
               'value' => EventFilter::COMMENTS
             },
             {
-              'title' => 'Design',
+              'title' => 'Designs',
               'value' => EventFilter::DESIGNS
             },
             {
-              'title' => 'Issue',
+              'title' => 'Issue events',
               'value' => EventFilter::ISSUE
             },
             {
-              'title' => 'Merge',
+              'title' => 'Merge events',
               'value' => EventFilter::MERGED
             },
             {
-              'title' => 'Repository',
+              'title' => 'Push events',
               'value' => EventFilter::PUSH
             },
             {
-              'title' => 'Membership',
+              'title' => 'Team',
               'value' => EventFilter::TEAM
             },
             {
@@ -417,30 +371,6 @@ RSpec.describe Organizations::OrganizationHelper, feature_category: :organizatio
           'organization_activity_all_event' => EventFilter::ALL
         }
       )
-    end
-  end
-
-  describe '#available_visibility_levels_for_group' do
-    context 'with public organization' do
-      let_it_be(:organization) { build(:organization, :public) }
-
-      it 'returns all the visibility levels' do
-        expect(helper.send(:available_visibility_levels_for_group, organization)).to contain_exactly(
-          Gitlab::VisibilityLevel::PRIVATE,
-          Gitlab::VisibilityLevel::INTERNAL,
-          Gitlab::VisibilityLevel::PUBLIC
-        )
-      end
-    end
-
-    context 'with private organization' do
-      let_it_be(:organization) { build(:organization, :private) }
-
-      it 'returns only private visibility level' do
-        expect(helper.send(:available_visibility_levels_for_group, organization)).to contain_exactly(
-          Gitlab::VisibilityLevel::PRIVATE
-        )
-      end
     end
   end
 end

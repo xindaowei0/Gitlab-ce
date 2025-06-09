@@ -88,33 +88,18 @@ RSpec.describe 'Project Graph', :js, feature_category: :source_code_management d
   end
 
   context 'when CI enabled' do
-    subject(:visit_path) { visit ci_project_graph_path(project, 'master') }
-
     before do
       project.enable_ci
+
+      visit ci_project_graph_path(project, 'master')
     end
 
     it 'renders CI graphs' do
-      visit_path
-
       expect(page).to have_content 'CI/CD Analytics'
       expect(page).to have_content 'Last week'
       expect(page).to have_content 'Last month'
       expect(page).to have_content 'Last year'
       expect(page).to have_content 'Pipeline durations for the last 30 commits'
-    end
-
-    context 'when clickhouse is the data source', :click_house do
-      before do
-        allow(::Gitlab::ClickHouse).to receive(:enabled_for_analytics?).and_return(true)
-      end
-
-      it 'renders Pipeline graphs' do
-        expect(page).to have_content 'CI/CD Analytics'
-        expect(page).to have_content 'Total pipeline runs'
-        expect(page).to have_content 'Median duration'
-        expect(page).to have_content 'Success rate'
-      end
     end
   end
 end

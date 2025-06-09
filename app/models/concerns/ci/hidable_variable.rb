@@ -13,20 +13,32 @@ module Ci
     private
 
     def validate_masked_and_hidden_on_create
+      return if feature_flag_is_disabled?
       return unless masked == false && hidden == true
 
       errors.add(:masked, 'should be true when variable is hidden')
     end
 
     def validate_masked_and_hidden_on_update
+      return if feature_flag_is_disabled?
       return if !masked_changed? && !hidden_changed?
       return if hidden == false && !hidden_changed?
 
       if hidden_changed?
-        errors.add(:base, 'Only new variables can be set as masked and hidden.')
+        errors.add(:base, 'Updating hidden attribute is not allowed on updates.')
       else
-        errors.add(:base, 'The visibility setting cannot be changed for masked and hidden variables.')
+        errors.add(:base, 'Updating masked attribute is not allowed on updates for hidden variables.')
       end
+    end
+
+    def feature_flag_is_disabled?
+      parent = if is_a?(Ci::Variable)
+                 project
+               elsif is_a?(Ci::GroupVariable)
+                 group
+               end
+
+      ::Feature.disabled?(:ci_hidden_variables, parent)
     end
   end
 end

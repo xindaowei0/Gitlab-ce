@@ -7,7 +7,6 @@ class JwtController < ApplicationController
 
   # Add this before other actions, since we want to have the user or project
   prepend_before_action :auth_user, :authenticate_project_or_user
-  around_action :bypass_admin_mode!, if: :auth_user
 
   feature_category :container_registry
   # https://gitlab.com/gitlab-org/gitlab/-/issues/357037
@@ -18,9 +17,6 @@ class JwtController < ApplicationController
     ::Auth::DependencyProxyAuthenticationService::AUDIENCE => ::Auth::DependencyProxyAuthenticationService
   }.freeze
 
-  # Currently POST requests for this route return a 404 by default and are allowed through in our readonly middleware -
-  # ee/lib/ee/gitlab/middleware/read_only/controller.rb
-  # If the action here changes to allow POST requests then a check for maintenance mode should be added
   def auth
     service = SERVICES[params[:service]]
     return head :not_found unless service
@@ -34,12 +30,7 @@ class JwtController < ApplicationController
   private
 
   def authenticate_project_or_user
-    @authentication_result = Gitlab::Auth::Result.new(
-      nil,
-      nil,
-      :none,
-      Gitlab::Auth.read_only_authentication_abilities
-    )
+    @authentication_result = Gitlab::Auth::Result.new(nil, nil, :none, Gitlab::Auth.read_only_authentication_abilities)
 
     authenticate_with_http_basic do |login, password|
       @authentication_result = Gitlab::Auth.find_for_git_client(login, password, project: nil, request: request)
@@ -70,20 +61,15 @@ class JwtController < ApplicationController
 
   def render_access_denied
     help_page = help_page_url(
-      'user/profile/account/two_factor_authentication_troubleshooting.md',
-      anchor: 'error-http-basic-access-denied-if-a-password-was-provided-for-git-authentication-'
+      'user/profile/account/two_factor_authentication',
+      anchor: 'troubleshooting'
     )
 
     render(
-      json: {
-        errors: [{
-          code: 'UNAUTHORIZED',
-          message: format(_("HTTP Basic: Access denied. If a password was provided for Git authentication, the " \
-            "password was incorrect or you're required to use a token instead of a password. If a " \
-            "token was provided, it was either incorrect, expired, or improperly scoped. See " \
-            "%{help_page_url}"), help_page_url: help_page)
-        }]
-      },
+      json: { errors: [{
+        code: 'UNAUTHORIZED',
+        message: format(_("HTTP Basic: Access denied. The provided password or token is incorrect or your account has 2FA enabled and you must use a personal access token instead of a password. See %{help_page_url}"), help_page_url: help_page)
+      }] },
       status: :unauthorized
     )
   end
@@ -122,11 +108,5 @@ class JwtController < ApplicationController
     strong_memoize(:auth_user) do
       @authentication_result.auth_user
     end
-  end
-
-  def bypass_admin_mode!(&)
-    return yield unless Gitlab::CurrentSettings.admin_mode
-
-    Gitlab::Auth::CurrentUserMode.bypass_session!(auth_user.id, &)
   end
 end

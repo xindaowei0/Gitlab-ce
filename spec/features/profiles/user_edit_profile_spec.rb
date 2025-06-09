@@ -66,7 +66,7 @@ RSpec.describe 'User edit profile', feature_category: :user_profile do
   end
 
   it 'shows an error if the full name contains an emoji', :js do
-    fill_in 'user_name', with: 'Martin 😀'
+    simulate_input('#user_name', 'Martin 😀')
     submit_settings
 
     page.within('.rspec-full-name') do
@@ -549,11 +549,11 @@ RSpec.describe 'User edit profile', feature_category: :user_profile do
 
       page.find("li", text: "Arizona").click
 
-      expect(page).to have_field(:user_timezone, with: 'America/Phoenix')
+      expect(page).to have_field(:user_timezone, with: 'America/Phoenix', type: :hidden)
     end
 
     it 'timezone defaults to empty' do
-      expect(page).to have_field(:user_timezone, with: '')
+      expect(page).to have_field(:user_timezone, with: '', type: :hidden)
     end
   end
 

@@ -8,9 +8,8 @@ import LockedBadge from '~/issuable/components/locked_badge.vue';
 import WorkItemCreatedUpdated from '~/work_items/components/work_item_created_updated.vue';
 import ConfidentialityBadge from '~/vue_shared/components/confidentiality_badge.vue';
 import WorkItemTypeIcon from '~/work_items/components/work_item_type_icon.vue';
-import WorkItemStateBadge from '~/work_items/components/work_item_state_badge.vue';
 import workItemByIidQuery from '~/work_items/graphql/work_item_by_iid.query.graphql';
-import { workItemByIidResponseFactory, mockAssignees } from 'ee_else_ce_jest/work_items/mock_data';
+import { mockAssignees, workItemByIidResponseFactory } from '../mock_data';
 
 describe('WorkItemCreatedUpdated component', () => {
   let wrapper;
@@ -19,13 +18,13 @@ describe('WorkItemCreatedUpdated component', () => {
   Vue.use(VueApollo);
 
   const findCreatedAt = () => wrapper.find('[data-testid="work-item-created"]');
+  const findUpdatedAt = () => wrapper.find('[data-testid="work-item-updated"]');
 
   const findCreatedAtText = () => findCreatedAt().text().replace(/\s+/g, ' ');
   const findWorkItemTypeIcon = () => wrapper.findComponent(WorkItemTypeIcon);
   const findConfidentialityBadge = () => wrapper.findComponent(ConfidentialityBadge);
   const findLockedBadge = () => wrapper.findComponent(LockedBadge);
   const findLoadingIcon = () => wrapper.findComponent(GlLoadingIcon);
-  const findWorkItemStateBadge = () => wrapper.findComponent(WorkItemStateBadge);
 
   const createComponent = async ({
     workItemIid = '1',
@@ -34,22 +33,22 @@ describe('WorkItemCreatedUpdated component', () => {
     confidential = false,
     discussionLocked = false,
     updateInProgress = false,
-    movedToWorkItemUrl = null,
-    duplicatedToWorkItemUrl = null,
+    isGroup = false,
   } = {}) => {
     const workItemQueryResponse = workItemByIidResponseFactory({
       author,
       updatedAt,
       confidential,
       discussionLocked,
-      movedToWorkItemUrl,
-      duplicatedToWorkItemUrl,
     });
 
     successHandler = jest.fn().mockResolvedValue(workItemQueryResponse);
 
     wrapper = shallowMount(WorkItemCreatedUpdated, {
       apolloProvider: createMockApollo([[workItemByIidQuery, successHandler]]),
+      provide: {
+        isGroup,
+      },
       propsData: {
         fullPath: '/some/project',
         workItemIid,
@@ -64,46 +63,16 @@ describe('WorkItemCreatedUpdated component', () => {
     await waitForPromises();
   };
 
-  it('calls the successHandler when the query is completed', async () => {
+  it('calls the work item query', async () => {
     await createComponent();
 
     expect(successHandler).toHaveBeenCalled();
-    expect(findLoadingIcon().exists()).toBe(false);
-  });
-
-  it('shows loading icon when the query is still loading', () => {
-    createComponent();
-
-    expect(findLoadingIcon().exists()).toBe(true);
   });
 
   it('skips calling the work item query when workItemIid is not defined', async () => {
     await createComponent({ workItemIid: null });
 
     expect(successHandler).not.toHaveBeenCalled();
-  });
-
-  describe('WorkItemStateBadge props', () => {
-    it('passes URL props correctly when they exist', async () => {
-      // We'll never populate all of these attributes because
-      // a work item can only have one closed reason.
-      // For simplicity we're passing all of them to easily assert
-      // that the props are passed correctly.
-      //
-      // Leaves out promotedToEpicUrl because it's only available in
-      // the EE work items query which is not using in FOSS_ONLY mode
-      const workItemAttributes = {
-        movedToWorkItemUrl: 'http://example.com/moved',
-        duplicatedToWorkItemUrl: 'http://example.com/duplicated',
-      };
-
-      await createComponent(workItemAttributes);
-
-      const stateBadgeProps = findWorkItemStateBadge().props();
-      Object.entries(workItemAttributes).forEach(([prop, url]) => {
-        expect(stateBadgeProps[prop]).toBe(url);
-      });
-    });
   });
 
   it('shows work item type metadata with type and icon', async () => {
@@ -115,6 +84,7 @@ describe('WorkItemCreatedUpdated component', () => {
 
     expect(findWorkItemTypeIcon().props()).toMatchObject({
       showText: true,
+      workItemIconName: workItem.workItemType.iconName,
       workItemType: workItem.workItemType.name,
     });
   });
@@ -132,6 +102,18 @@ describe('WorkItemCreatedUpdated component', () => {
     expect(findCreatedAtText()).toBe('created');
   });
 
+  it('shows updated time', async () => {
+    await createComponent();
+
+    expect(findUpdatedAt().exists()).toBe(true);
+  });
+
+  it('does not show updated time for new work items', async () => {
+    await createComponent({ updatedAt: null });
+
+    expect(findUpdatedAt().exists()).toBe(false);
+  });
+
   describe('confidential badge', () => {
     it('renders badge when the work item is confidential', async () => {
       await createComponent({ confidential: true });
@@ -143,6 +125,12 @@ describe('WorkItemCreatedUpdated component', () => {
       await createComponent({ confidential: false });
 
       expect(findConfidentialityBadge().exists()).toBe(false);
+    });
+
+    it('shows loading icon badge when the work item is confidential', async () => {
+      await createComponent({ updateInProgress: true });
+
+      expect(findLoadingIcon().exists()).toBe(true);
     });
   });
 

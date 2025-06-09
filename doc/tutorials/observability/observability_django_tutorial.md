@@ -1,27 +1,32 @@
 ---
 stage: Monitor
-group: Platform Insights
+group: Observability
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: 'Tutorial: Use GitLab Observability with a Django application'
 ---
 
-{{< alert type="flag" >}}
+# Tutorial: Use GitLab Observability with a Django application
 
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab.com
+**Status:** Beta
+
+> - Observability features [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/124966) in GitLab 17.3 [with a flag](../../administration/feature_flags.md) named `observability_features`. Disabled by default.
+
+FLAG:
 The availability of this feature is controlled by a feature flag.
-<!-- Update this note when observability_features flag is removed -->
+For more information, see the history.
+This feature is available for testing, but not ready for production use.
 
-{{< /alert >}}
+In this tutorial, we'll show you how to create, configure, instrument and monitor a Django application using GitLab observability features.
 
-In this tutorial, we'll show you how to create, configure, instrument, and monitor a Django application using GitLab observability features.
-
-<!-- vale gitlab_base.SentenceSpacing = NO -->
-<!-- vale gitlab_base.FutureTense = NO -->
+<!-- vale gitlab.SentenceSpacing = NO -->
 
 ## Before you begin
 
 To follow along this tutorial, you should have:
 
-- A GitLab Ultimate subscription for GitLab.com or GitLab Self-Managed
+- A GitLab Ultimate subscription for GitLab.com
 - A local installation of Python 3 and Django (You can install it with `python -m pip install Django`.)
 - Basic knowledge of Git and Python
 - Basic knowledge of the core concepts of [OpenTelemetry](https://opentelemetry.io/)
@@ -31,13 +36,13 @@ To follow along this tutorial, you should have:
 First, create a GitLab project and a corresponding access token.
 This tutorial uses the project name `animals`.
 
-1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**.
+1. On the left sidebar, at the top, select **Create new** (**{plus}**) and **New project/repository**.
 1. Select **Create blank project**.
 1. Enter the project details.
    - In the **Project name** field, enter `animals`.
 1. Select **Create project**.
 1. In the `animals` project, on the left sidebar, select **Settings > Access tokens**.
-1. Create an access token with the `api` scope and Developer role. Store the token value somewhere safe because you need it later.
+1. Create an access token with the Owner role and the `read_api` and `write_observability` scopes. Store the token value somewhere safe—you'll need it later.
 
 ## Create a Django application
 
@@ -145,9 +150,7 @@ To create an application:
    from opentelemetry.sdk.metrics.export import PeriodicExportingMetricReader, ConsoleMetricExporter
    ```
 
-1. To instrument the application, in the `manage.py` file, add the following code.
-   - Replace `{{PROJECT_ACCESS_TOKEN}}` and `{{PROJECT_ID}}` with the values from your project.
-   - If you're using GitLab Self-Managed, replace `gitlab.com` with your GitLab Self-Managed instance hostname.
+1. To instrument the application, in the `manage.py` file add the following code (replacing `{{PROJECT_ACCESS_TOKEN}}`, `{{NAMESPACE_ID}}`, and `{{PROJECT_ID}}` with the values from your project and root namespace):
 
    ```python
    resource = Resource(attributes={
@@ -155,12 +158,12 @@ To create an application:
    })
    os.environ.setdefault('OTEL_EXPORTER_OTLP_HEADERS', "PRIVATE-TOKEN={{PROJECT_ACCESS_TOKEN}}")
    traceProvider = TracerProvider(resource=resource)
-   processor = BatchSpanProcessor(OTLPSpanExporter(endpoint="https://gitlab.com/api/v4/projects/{{PROJECT_ID}}/observability/v1/traces"))
+   processor = BatchSpanProcessor(OTLPSpanExporter(endpoint="https://observe.gitlab.com/v3/{{NAMESPACE_ID}}/{{PROJECT_ID}}/ingest/traces"))
    traceProvider.add_span_processor(processor)
    trace.set_tracer_provider(traceProvider)
 
    reader = PeriodicExportingMetricReader(
-       OTLPMetricExporter(endpoint="https://gitlab.com/api/v4/projects/{{PROJECT_ID}}/observability/v1/metrics")
+       OTLPMetricExporter(endpoint="https://observe.gitlab.com/v3/{{NAMESPACE_ID}}/{{PROEJCT_ID}}/ingest/metrics")
    )
    meterProvider = MeterProvider(resource=resource, metric_readers=[reader])
    metrics.set_meter_provider(meterProvider)
@@ -175,7 +178,7 @@ To create an application:
 
 1. To start collecting traces, restart the Django server. After refreshing `/animals` a few times, you should see traces in the GitLab UI.
 
-   ![Django traces](img/django_traces_v17_3.png)
+  ![Django traces](img/django_traces.png)
 
 1. Optional. Django will also export certain metrics by default to GitLab, but custom metrics are supported too. For example, to increment a counter metric every time a page is loaded, add the following code:
 
@@ -188,6 +191,6 @@ To create an application:
     work_counter.add(1)
    ```
 
-  ![Django metrics](img/django_metrics_v17_3.png)
+  ![Django metrics](img/django_metrics.png)
 
-<!-- vale gitlab_base.SentenceSpacing = YES -->
+<!-- vale gitlab.SentenceSpacing = YES -->

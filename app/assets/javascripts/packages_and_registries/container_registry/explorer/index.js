@@ -1,3 +1,4 @@
+import { GlToast } from '@gitlab/ui';
 import Vue from 'vue';
 import { parseBoolean } from '~/lib/utils/common_utils';
 import PerformancePlugin from '~/performance/vue_performance_plugin';
@@ -9,6 +10,7 @@ import RegistryExplorer from './pages/index.vue';
 import createRouter from './router';
 
 Vue.use(Translate);
+Vue.use(GlToast);
 
 Vue.use(PerformancePlugin, {
   components: [
@@ -40,7 +42,7 @@ export default () => {
     connectionError,
     invalidPathError,
     securityConfigurationPath,
-    vulnerabilityReportPath,
+    containerScanningForRegistryDocsPath,
     ...config
   } = el.dataset;
 
@@ -77,7 +79,7 @@ export default () => {
             invalidPathError: parseBoolean(invalidPathError),
             isMetadataDatabaseEnabled: parseBoolean(isMetadataDatabaseEnabled),
             securityConfigurationPath,
-            vulnerabilityReportPath,
+            containerScanningForRegistryDocsPath,
           },
           /* eslint-disable @gitlab/require-i18n-strings */
           dockerBuildCommand: `docker build -t ${config.repositoryUrl} .`,

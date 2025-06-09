@@ -4,6 +4,7 @@ import { GlButton, GlIcon, GlTooltipDirective } from '@gitlab/ui';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 
 import { __, s__ } from '~/locale';
+import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import toast from '~/vue_shared/plugins/global_toast';
 import { isLoggedIn } from '~/lib/utils/common_utils';
 
@@ -26,17 +27,35 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
+  mixins: [glFeatureFlagMixin()],
+  isLoggedIn: isLoggedIn(),
+  inject: ['isGroup'],
   props: {
+    fullPath: {
+      type: String,
+      required: true,
+    },
     workItemId: {
       type: String,
       required: false,
       default: null,
+    },
+    canUpdate: {
+      type: Boolean,
+      required: false,
+      default: false,
     },
     subscribedToNotifications: {
       type: Boolean,
       required: false,
       default: false,
     },
+  },
+  data() {
+    return {
+      isLockDiscussionUpdating: false,
+      emailsDisabled: false,
+    };
   },
   computed: {
     notificationTooltip() {
@@ -46,9 +65,6 @@ export default {
     },
     notificationIcon() {
       return this.subscribedToNotifications ? ICON_ON : ICON_OFF;
-    },
-    isLoggedIn() {
-      return isLoggedIn();
     },
   },
   methods: {
@@ -84,12 +100,10 @@ export default {
 
 <template>
   <gl-button
-    v-if="isLoggedIn"
     ref="tooltip"
     v-gl-tooltip.hover
     category="secondary"
     data-testid="subscribe-button"
-    :data-subscribed="subscribedToNotifications ? 'true' : 'false'"
     :title="notificationTooltip"
     class="btn-icon"
     @click="toggleNotifications(!subscribedToNotifications)"
@@ -97,7 +111,7 @@ export default {
     <gl-icon
       :name="notificationIcon"
       :size="16"
-      :class="{ '!gl-text-status-info': subscribedToNotifications }"
+      :class="{ '!gl-fill-blue-500': subscribedToNotifications }"
     />
   </gl-button>
 </template>

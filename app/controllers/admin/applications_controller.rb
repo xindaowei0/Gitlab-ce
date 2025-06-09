@@ -10,8 +10,7 @@ class Admin::ApplicationsController < Admin::ApplicationController
 
   def index
     applications = ApplicationsFinder.new.execute
-    @applications = applications.keyset_paginate(cursor: params[:cursor])
-    @applications_total_count = applications.count
+    @applications = Kaminari.paginate_array(applications).page(params[:page])
   end
 
   def show; end
@@ -20,7 +19,8 @@ class Admin::ApplicationsController < Admin::ApplicationController
     @application = Doorkeeper::Application.new
   end
 
-  def edit; end
+  def edit
+  end
 
   def create
     @application = Applications::CreateService.new(current_user, application_params).execute(request)

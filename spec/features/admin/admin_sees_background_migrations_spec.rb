@@ -97,12 +97,10 @@ RSpec.describe "Admin > Admin sees background migrations", feature_category: :da
       click_on('Pause')
       expect(page).not_to have_content('Active')
       expect(page).to have_content('Paused')
-      expect(page).to have_link(href: resume_admin_background_migration_path(active_migration))
 
       click_on('Resume')
       expect(page).not_to have_content('Paused')
       expect(page).to have_content('Active')
-      expect(page).to have_link(href: pause_admin_background_migration_path(active_migration))
     end
   end
 
@@ -195,7 +193,7 @@ RSpec.describe "Admin > Admin sees background migrations", feature_category: :da
     visit admin_background_migrations_path
 
     within '#content-body' do
-      expect(page).to have_link('Learn more', href: help_page_path('update/background_migrations.md'))
+      expect(page).to have_link('Learn more', href: help_page_path('update/background_migrations'))
     end
   end
 

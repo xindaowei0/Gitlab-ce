@@ -6,10 +6,6 @@ class Groups::MilestonesController < Groups::ApplicationController
   before_action :milestone, only: [:edit, :show, :update, :issues, :merge_requests, :participants, :labels, :destroy]
   before_action :authorize_admin_milestones!, only: [:edit, :new, :create, :update, :destroy]
 
-  before_action do
-    push_force_frontend_feature_flag(:work_item_epic_milestones, !!group&.work_item_epic_milestones_feature_flag_enabled?)
-  end
-
   feature_category :team_planning
   urgency :low
 
@@ -39,9 +35,11 @@ class Groups::MilestonesController < Groups::ApplicationController
     end
   end
 
-  def show; end
+  def show
+  end
 
-  def edit; end
+  def edit
+  end
 
   def update
     Milestones::UpdateService.new(@milestone.parent, current_user, milestone_params).execute(@milestone)
@@ -74,7 +72,7 @@ class Groups::MilestonesController < Groups::ApplicationController
         render json: {
           errors: [
             format(
-              _("Someone edited this %{model_name} at the same time you did. Please refresh your browser and make sure your changes will not unintentionally remove theirs."),
+              _("Someone edited this %{model_name} at the same time you did. Please refresh your browser and make sure your changes will not unintentionally remove theirs."), # rubocop:disable Layout/LineLength
               model_name: _('milestone')
             )
           ]

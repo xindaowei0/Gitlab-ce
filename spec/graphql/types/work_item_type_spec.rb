@@ -9,8 +9,6 @@ RSpec.describe GitlabSchema.types['WorkItem'], feature_category: :team_planning 
 
   specify { expect(described_class).to expose_permissions_using(Types::PermissionTypes::WorkItem) }
 
-  specify { expect(described_class.interfaces).to include(Types::TodoableInterface) }
-
   it 'has specific fields' do
     fields = %i[
       author
@@ -19,7 +17,6 @@ RSpec.describe GitlabSchema.types['WorkItem'], feature_category: :team_planning 
       description_html
       id
       iid
-      imported
       lock_version
       namespace
       project
@@ -35,15 +32,9 @@ RSpec.describe GitlabSchema.types['WorkItem'], feature_category: :team_planning 
       create_note_email
       reference
       archived
-      name
-      duplicatedToWorkItemUrl
-      movedToWorkItemUrl
-      comment_templates_paths
-      showPlanUpgradePromotion
-      hidden
     ]
 
-    expect(described_class).to have_graphql_fields(*fields).at_least
+    expect(described_class).to have_graphql_fields(*fields)
   end
 
   describe 'pagination and count' do
@@ -57,6 +48,12 @@ RSpec.describe GitlabSchema.types['WorkItem'], feature_category: :team_planning 
       let_it_be(:issuables) { create_list(:work_item, 10, project: project, created_at: now) }
       let(:container_name) { 'project' }
       let(:container) { project }
+    end
+
+    it_behaves_like 'issuables pagination and count' do
+      let_it_be(:issuables) { create_list(:work_item, 10, :epic, namespace: group, created_at: now) }
+      let(:container_name) { 'group' }
+      let(:container) { group }
     end
   end
 end

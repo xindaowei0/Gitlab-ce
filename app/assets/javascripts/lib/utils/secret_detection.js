@@ -2,7 +2,6 @@ import { escape } from 'lodash';
 import { confirmAction } from '~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import { __, n__, sprintf } from '~/locale';
-import { InternalEvents } from '~/tracking';
 import sensitiveDataPatterns from './secret_detection_patterns';
 
 const CONTENT_TYPE = {
@@ -12,10 +11,7 @@ const CONTENT_TYPE = {
 
 const defaultContentType = CONTENT_TYPE.COMMENT;
 
-const documentationHref = helpPagePath('user/application_security/secret_detection/client/_index');
-
-export const SHOW_CLIENT_SIDE_SECRET_DETECTION_WARNING =
-  'show_client_side_secret_detection_warning';
+const documentationHref = helpPagePath('user/application_security/secret_detection/client/index');
 
 const i18n = {
   title: (count) =>
@@ -35,11 +31,22 @@ const i18n = {
   helpString: __('Why am I seeing this warning?'),
 };
 
+const redactString = (inputString) => {
+  if (inputString.length <= 9) return inputString;
+
+  const prefix = inputString.substring(0, 5); // Keep the first 5 characters
+  const suffix = inputString.substring(inputString.length - 4); // Keep the last 4 characters
+  const redactLength = inputString.length - prefix.length - suffix.length;
+
+  return `${prefix}${'*'.repeat(redactLength)}${suffix}`;
+};
+
 const formatMessage = (findings, contentType) => {
   const header = sprintf(i18n.promptMessage(findings.length), { contentType });
 
   const matchedPatterns = findings.map(({ patternName, matchedString }) => {
-    return `<li class='gl-wrap-anywhere'>${escape(patternName)}: ${escape(matchedString)}</li>`;
+    const redactedString = redactString(matchedString);
+    return `<li>${escape(patternName)}: ${escape(redactedString)}</li>`;
   });
 
   const message = `
@@ -63,10 +70,10 @@ const containsSensitiveToken = (message) => {
 
   for (const rule of sensitiveDataPatterns()) {
     const regex = new RegExp(rule.regex, 'gi');
-    const uniqueMatches = new Set(message.match(regex));
+    const matches = message.match(regex);
 
-    if (uniqueMatches) {
-      uniqueMatches.forEach((match) => {
+    if (matches) {
+      matches.forEach((match) => {
         findings.push({
           patternName: rule.name,
           matchedString: match,
@@ -78,13 +85,13 @@ const containsSensitiveToken = (message) => {
   return findings.length > 0 ? findings : false;
 };
 
-const confirmSensitiveAction = async (findings = [], contentType = defaultContentType) => {
+const confirmSensitiveAction = (findings = [], contentType = defaultContentType) => {
   const title = i18n.title(findings.length);
   const modalHtmlMessage = formatMessage(findings, contentType);
   const primaryBtnText = sprintf(i18n.primaryBtnText, { contentType });
   const secondaryBtnText = sprintf(i18n.secondaryBtnText, { contentType });
 
-  const confirmed = await confirmAction('', {
+  return confirmAction('', {
     title,
     modalHtmlMessage,
     primaryBtnVariant: 'danger',
@@ -92,12 +99,6 @@ const confirmSensitiveAction = async (findings = [], contentType = defaultConten
     secondaryBtnText,
     hideCancel: true,
   });
-  InternalEvents.trackEvent(SHOW_CLIENT_SIDE_SECRET_DETECTION_WARNING, {
-    label: contentType,
-    property: findings[0].patternName,
-    value: confirmed ? 1 : 0,
-  });
-  return confirmed;
 };
 
 /**

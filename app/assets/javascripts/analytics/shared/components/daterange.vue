@@ -73,11 +73,11 @@ export default {
 <template>
   <div
     v-if="show"
-    class="align-items-lg-center justify-content-lg-end gl-flex gl-flex-col md:gl-flex-row"
+    class="gl-display-flex gl-flex-direction-column gl-lg-flex-direction-row align-items-lg-center justify-content-lg-end"
   >
     <gl-daterange-picker
       v-model="dateRange"
-      class="gl-flex gl-flex-col gl-flex-wrap gl-justify-end !gl-gap-3 sm:gl-flex-row md:gl-flex-nowrap"
+      class="gl-display-flex gl-flex-direction-column gl-lg-flex-direction-row"
       :default-start-date="startDate"
       :default-end-date="endDate"
       :default-min-date="minDate"
@@ -88,15 +88,12 @@ export default {
       :from-label="__('From')"
       :to-label="__('To')"
       theme="animate-picker"
-      width="xl"
-      start-picker-class="js-daterange-picker-from gl-flex gl-flex-col md:gl-flex-row md:gl-items-center gl-grow"
-      end-picker-class="js-daterange-picker-to gl-flex gl-flex-col md:gl-flex-row md:gl-items-center gl-grow"
-      label-class="gl-mb-3 sm:gl-mb-0"
+      start-picker-class="js-daterange-picker-from gl-display-flex gl-flex-direction-column gl-lg-flex-direction-row gl-lg-align-items-center gl-lg-mr-3 gl-mb-2 gl-lg-mb-0"
+      end-picker-class="js-daterange-picker-to gl-display-flex gl-flex-direction-column gl-lg-flex-direction-row gl-lg-align-items-center gl-mb-2 gl-lg-mb-0"
+      label-class="gl-mb-2 gl-lg-mb-0"
     >
       <template #default="{ daysSelected }">
-        <div class="gl-text-right">
-          {{ numberOfDays(daysSelected) }}
-        </div>
+        {{ numberOfDays(daysSelected) }}
       </template>
     </gl-daterange-picker>
   </div>

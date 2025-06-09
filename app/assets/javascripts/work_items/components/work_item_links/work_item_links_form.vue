@@ -2,25 +2,24 @@
 import { GlFormGroup, GlForm, GlButton, GlFormInput, GlFormCheckbox, GlTooltip } from '@gitlab/ui';
 import { __, s__, sprintf } from '~/locale';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import { fetchPolicies } from '~/lib/graphql';
 import WorkItemTokenInput from '../shared/work_item_token_input.vue';
-import { addHierarchyChild, addHierarchyChildren } from '../../graphql/cache_utils';
+import { addHierarchyChild } from '../../graphql/cache_utils';
 import namespaceWorkItemTypesQuery from '../../graphql/namespace_work_item_types.query.graphql';
 import updateWorkItemHierarchyMutation from '../../graphql/update_work_item_hierarchy.mutation.graphql';
 import createWorkItemMutation from '../../graphql/create_work_item.mutation.graphql';
 import {
   FORM_TYPES,
-  WORK_ITEM_TYPE_NAME_EPIC,
-  MAX_WORK_ITEMS,
+  WORK_ITEMS_TYPE_MAP,
+  WORK_ITEM_TYPE_ENUM_TASK,
+  I18N_WORK_ITEM_CREATE_BUTTON_LABEL,
+  I18N_WORK_ITEM_ADD_BUTTON_LABEL,
+  I18N_WORK_ITEM_ADD_MULTIPLE_BUTTON_LABEL,
+  I18N_WORK_ITEM_CONFIDENTIALITY_CHECKBOX_LABEL,
+  I18N_WORK_ITEM_CONFIDENTIALITY_CHECKBOX_TOOLTIP,
+  WORK_ITEM_TYPE_VALUE_EPIC,
   sprintfWorkItem,
-  WIDGET_TYPE_MILESTONE,
-  WIDGET_TYPE_ITERATION,
-  WORK_ITEM_TYPE_NAME_TASK,
-  NAME_TO_TEXT_LOWERCASE_MAP,
-  NAME_TO_TEXT_MAP,
 } from '../../constants';
 import WorkItemProjectsListbox from './work_item_projects_listbox.vue';
-import WorkItemGroupsListbox from './work_item_groups_listbox.vue';
 
 export default {
   components: {
@@ -32,21 +31,20 @@ export default {
     GlTooltip,
     WorkItemTokenInput,
     WorkItemProjectsListbox,
-    WorkItemGroupsListbox,
   },
   mixins: [glFeatureFlagsMixin()],
-  inject: ['hasIterationsFeature'],
+  inject: ['hasIterationsFeature', 'isGroup'],
   props: {
     fullPath: {
       type: String,
       required: true,
     },
-    isGroup: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
     issuableGid: {
+      type: String,
+      required: false,
+      default: null,
+    },
+    workItemIid: {
       type: String,
       required: false,
       default: null,
@@ -64,7 +62,7 @@ export default {
     parentIteration: {
       type: Object,
       required: false,
-      default: () => ({}),
+      default: () => {},
     },
     parentMilestone: {
       type: Object,
@@ -83,12 +81,7 @@ export default {
     childrenType: {
       type: String,
       required: false,
-      default: WORK_ITEM_TYPE_NAME_TASK,
-    },
-    fullName: {
-      type: String,
-      required: false,
-      default: '',
+      default: WORK_ITEM_TYPE_ENUM_TASK,
     },
   },
   apollo: {
@@ -113,8 +106,7 @@ export default {
       error: null,
       isInputValid: true,
       search: '',
-      selectedProjectFullPath: this.isGroup ? null : this.fullPath,
-      selectedGroupFullPath: null,
+      selectedProject: null,
       childToCreateTitle: null,
       confidential: this.parentConfidential,
       submitInProgress: false,
@@ -122,27 +114,22 @@ export default {
   },
   computed: {
     workItemChildIsEpic() {
-      return this.childrenType === WORK_ITEM_TYPE_NAME_EPIC;
+      return this.childrenTypeName === WORK_ITEM_TYPE_VALUE_EPIC;
     },
     workItemInput() {
       let workItemInput = {
         title: this.search?.title || this.search,
-        workItemTypeId: this.childWorkItemTypeId,
+        workItemTypeId: this.childWorkItemType,
         hierarchyWidget: {
           parentId: this.issuableGid,
         },
         confidential: this.parentConfidential || this.confidential,
       };
 
-      if (this.selectedProjectFullPath && !this.workItemChildIsEpic) {
+      if (this.selectedProject && !this.workItemChildIsEpic) {
         workItemInput = {
           ...workItemInput,
-          namespacePath: this.selectedProjectFullPath,
-        };
-      } else if (this.selectedGroupFullPath && this.workItemChildIsEpic) {
-        workItemInput = {
-          ...workItemInput,
-          namespacePath: this.selectedGroupFullPath,
+          namespacePath: this.selectedProject.fullPath,
         };
       } else {
         workItemInput = {
@@ -151,7 +138,7 @@ export default {
         };
       }
 
-      if (this.parentMilestoneId && this.isWidgetSupported(WIDGET_TYPE_MILESTONE)) {
+      if (this.parentMilestoneId) {
         workItemInput = {
           ...workItemInput,
           milestoneWidget: {
@@ -160,7 +147,7 @@ export default {
         };
       }
 
-      if (this.associateIteration && this.isWidgetSupported(WIDGET_TYPE_ITERATION)) {
+      if (this.associateIteration) {
         workItemInput = {
           ...workItemInput,
           iterationWidget: {
@@ -174,32 +161,28 @@ export default {
     isCreateForm() {
       return this.formType === FORM_TYPES.create;
     },
-    childrenTypeText() {
-      return NAME_TO_TEXT_MAP[this.childrenType];
+    childrenTypeName() {
+      return WORK_ITEMS_TYPE_MAP[this.childrenType]?.name;
+    },
+    childrenTypeValue() {
+      return WORK_ITEMS_TYPE_MAP[this.childrenType]?.value;
     },
     addOrCreateButtonLabel() {
       if (this.isCreateForm) {
-        return sprintfWorkItem(s__('WorkItem|Create %{workItemType}'), this.childrenTypeText);
+        return sprintfWorkItem(I18N_WORK_ITEM_CREATE_BUTTON_LABEL, this.childrenTypeName);
       }
       if (this.workItemsToAdd.length > 1) {
-        return sprintfWorkItem(s__('WorkItem|Add %{workItemType}s'), this.childrenTypeText);
+        return sprintfWorkItem(I18N_WORK_ITEM_ADD_MULTIPLE_BUTTON_LABEL, this.childrenTypeName);
       }
-      return sprintfWorkItem(s__('WorkItem|Add %{workItemType}'), this.childrenTypeText);
+      return sprintfWorkItem(I18N_WORK_ITEM_ADD_BUTTON_LABEL, this.childrenTypeName);
     },
     confidentialityCheckboxLabel() {
-      return sprintfWorkItem(
-        s__(
-          'WorkItem|This %{workItemType} is confidential and should only be visible to team members with at least the Planner role',
-        ),
-        this.childrenTypeText,
-      );
+      return sprintfWorkItem(I18N_WORK_ITEM_CONFIDENTIALITY_CHECKBOX_LABEL, this.childrenTypeName);
     },
     confidentialityCheckboxTooltip() {
       return sprintfWorkItem(
-        s__(
-          'WorkItem|A non-confidential %{workItemType} cannot be assigned to a confidential parent %{parentWorkItemType}.',
-        ),
-        this.childrenTypeText,
+        I18N_WORK_ITEM_CONFIDENTIALITY_CHECKBOX_TOOLTIP,
+        this.childrenTypeName,
         this.parentWorkItemType,
       );
     },
@@ -209,8 +192,8 @@ export default {
     addOrCreateMethod() {
       return this.isCreateForm ? this.createChild : this.addChild;
     },
-    childWorkItemTypeId() {
-      return this.workItemTypes.find((type) => type.name === this.childrenType)?.id;
+    childWorkItemType() {
+      return this.workItemTypes.find((type) => type.name === this.childrenTypeValue)?.id;
     },
     parentIterationId() {
       return this.parentIteration?.id;
@@ -228,7 +211,7 @@ export default {
       return this.search.length > 0;
     },
     hasSelectedProject() {
-      return Boolean(this.selectedProjectFullPath);
+      return this.selectedProject !== null && this.selectedProject !== undefined;
     },
     canSubmitForm() {
       if (this.isCreateForm) {
@@ -252,10 +235,10 @@ export default {
         : [];
     },
     areWorkItemsToAddValid() {
-      return this.invalidWorkItemsToAdd.length === 0 && this.areWorkItemsToAddWithinLimit;
+      return this.invalidWorkItemsToAdd.length === 0;
     },
     showWorkItemsToAddInvalidMessage() {
-      return !this.isCreateForm && this.invalidWorkItemsToAdd.length > 0;
+      return !this.isCreateForm && !this.areWorkItemsToAddValid;
     },
     workItemsToAddInvalidMessage() {
       return sprintf(
@@ -264,24 +247,15 @@ export default {
         ),
         {
           invalidWorkItemsList: this.invalidWorkItemsToAdd.map(({ title }) => title).join(', '),
-          childWorkItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.childrenTypeText],
-          parentWorkItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.parentWorkItemType],
+          childWorkItemType: this.childrenTypeName,
+          parentWorkItemType: this.parentWorkItemType,
         },
       );
-    },
-    areWorkItemsToAddWithinLimit() {
-      return this.workItemsToAdd.length <= MAX_WORK_ITEMS;
     },
   },
   watch: {
     workItemsToAdd() {
       this.unsetError();
-    },
-    workItemChildIsEpic: {
-      handler(isEpic) {
-        this.selectedGroupFullPath = isEpic ? this.fullPath : null;
-      },
-      immediate: true,
     },
   },
   methods: {
@@ -294,17 +268,11 @@ export default {
       this.error = null;
       this.isInputValid = true;
     },
-    markFormSubmitInProgress(value) {
-      this.submitInProgress = value;
-      this.$emit('update-in-progress', this.submitInProgress);
-      if (!value) this.$refs.wiTitleInput?.$el?.focus();
-    },
     addChild() {
-      this.markFormSubmitInProgress(true);
+      this.submitInProgress = true;
       this.$apollo
         .mutate({
           mutation: updateWorkItemHierarchyMutation,
-          fetchPolicy: fetchPolicies.NO_CACHE,
           variables: {
             input: {
               id: this.issuableGid,
@@ -313,25 +281,8 @@ export default {
               },
             },
           },
-          update: (
-            cache,
-            {
-              data: {
-                workItemUpdate: { workItem },
-              },
-            },
-          ) =>
-            addHierarchyChildren({
-              cache,
-              id: this.issuableGid,
-              workItem,
-              childrenIds: this.workItemsToAdd.map((wi) => wi.id),
-            }),
         })
         .then(({ data }) => {
-          // Marking submitInProgress cannot be in finally block
-          // as the form may get close before the event is emitted
-          this.markFormSubmitInProgress(false);
           if (data.workItemUpdate?.errors?.length) {
             [this.error] = data.workItemUpdate.errors;
           } else {
@@ -342,17 +293,17 @@ export default {
         .catch(() => {
           this.error = this.$options.i18n.addChildErrorMessage;
           this.isInputValid = false;
-          this.markFormSubmitInProgress(false);
         })
         .finally(() => {
           this.search = '';
+          this.submitInProgress = false;
         });
     },
     createChild() {
       if (!this.canSubmitForm) {
         return;
       }
-      this.markFormSubmitInProgress(true);
+      this.submitInProgress = true;
       this.$apollo
         .mutate({
           mutation: createWorkItemMutation,
@@ -367,9 +318,6 @@ export default {
             }),
         })
         .then(({ data }) => {
-          // Marking submitInProgress cannot be in finally block
-          // as the form may get close before the event is emitted
-          this.markFormSubmitInProgress(false);
           if (data.workItemCreate?.errors?.length) {
             [this.error] = data.workItemCreate.errors;
           } else {
@@ -380,26 +328,17 @@ export default {
         .catch(() => {
           this.error = this.$options.i18n.createChildErrorMessage;
           this.isInputValid = false;
-          this.markFormSubmitInProgress(false);
         })
         .finally(() => {
           this.search = '';
           this.childToCreateTitle = null;
+          this.submitInProgress = false;
         });
-    },
-    closeForm() {
-      this.$emit('cancel');
-    },
-    isWidgetSupported(widgetType) {
-      const childrenType = this.workItemTypes.find((type) => type.name === this.childrenType);
-      const widgetDefinitions = childrenType?.widgetDefinitions?.flatMap((i) => i.type) || [];
-      return widgetDefinitions.indexOf(widgetType) !== -1;
     },
   },
   i18n: {
     titleInputLabel: __('Title'),
     projectInputLabel: __('Project'),
-    groupInputLabel: __('Group'),
     addChildErrorMessage: s__(
       'WorkItem|Something went wrong when trying to add a child. Please try again.',
     ),
@@ -408,16 +347,19 @@ export default {
     ),
     titleInputPlaceholder: s__('WorkItem|Add a title'),
     projectInputPlaceholder: s__('WorkItem|Select a project'),
-    groupInputPlaceholder: s__('WorkItem|Select a group'),
     titleInputValidationMessage: __('Maximum of 255 characters'),
   },
 };
 </script>
 
 <template>
-  <gl-form data-testid="add-item-form" @submit.prevent="addOrCreateMethod">
+  <gl-form
+    class="gl-new-card-add-form"
+    data-testid="add-item-form"
+    @submit.prevent="addOrCreateMethod"
+  >
     <template v-if="isCreateForm">
-      <div class="gl-flex gl-gap-x-3">
+      <div class="gl-display-flex gl-gap-x-3">
         <gl-form-group
           class="gl-w-full"
           :label="$options.i18n.titleInputLabel"
@@ -443,25 +385,10 @@ export default {
           :description="$options.i18n.projectValidationMessage"
         >
           <work-item-projects-listbox
-            v-model="selectedProjectFullPath"
+            v-model="selectedProject"
             class="gl-w-full"
             :full-path="fullPath"
-            :current-project-name="fullName"
             :is-group="isGroup"
-          />
-        </gl-form-group>
-        <gl-form-group
-          v-else
-          class="gl-w-full"
-          :label="$options.i18n.groupInputLabel"
-          :description="$options.i18n.groupValidationMessage"
-        >
-          <work-item-groups-listbox
-            v-model="selectedGroupFullPath"
-            class="gl-w-full"
-            :full-path="fullPath"
-            :current-group-name="fullName"
-            @error="$emit('error', $event)"
           />
         </gl-form-group>
       </div>
@@ -469,7 +396,7 @@ export default {
         ref="confidentialityCheckbox"
         v-model="confidential"
         name="isConfidential"
-        class="gl-mb-5 md:!gl-mb-3"
+        class="gl-mb-5 gl-md-mb-3!"
         :disabled="parentConfidential"
         >{{ confidentialityCheckboxLabel }}</gl-form-checkbox
       >
@@ -484,7 +411,6 @@ export default {
       <work-item-token-input
         v-model="workItemsToAdd"
         :is-create-form="isCreateForm"
-        :is-group="isGroup"
         :parent-work-item-id="issuableGid"
         :children-type="childrenType"
         :children-ids="childrenIds"
@@ -493,37 +419,29 @@ export default {
       />
       <div
         v-if="showWorkItemsToAddInvalidMessage"
-        class="gl-text-danger"
+        class="gl-text-red-500"
         data-testid="work-items-invalid"
       >
         {{ workItemsToAddInvalidMessage }}
       </div>
-      <div v-if="error" class="gl-mt-3 gl-text-danger" data-testid="work-items-error">
+      <div v-if="error" class="gl-text-red-500 gl-mt-3" data-testid="work-items-error">
         {{ error }}
       </div>
-      <div
-        v-if="!areWorkItemsToAddWithinLimit"
-        class="gl-mb-2 gl-text-danger"
-        data-testid="work-items-limit-error"
-      >
-        {{ s__('WorkItem|Only 10 items can be added at a time.') }}
-      </div>
     </div>
-    <div class="gl-flex gl-gap-3">
-      <gl-button
-        category="primary"
-        variant="confirm"
-        size="small"
-        type="submit"
-        :disabled="!canSubmitForm"
-        :loading="submitInProgress"
-        data-testid="add-child-button"
-      >
-        {{ addOrCreateButtonLabel }}
-      </gl-button>
-      <gl-button category="secondary" size="small" @click="closeForm">
-        {{ s__('WorkItem|Cancel') }}
-      </gl-button>
-    </div>
+    <gl-button
+      category="primary"
+      variant="confirm"
+      size="small"
+      type="submit"
+      :disabled="!canSubmitForm"
+      :loading="submitInProgress"
+      data-testid="add-child-button"
+      class="gl-mr-2"
+    >
+      {{ addOrCreateButtonLabel }}
+    </gl-button>
+    <gl-button category="secondary" size="small" @click="$emit('cancel')">
+      {{ s__('WorkItem|Cancel') }}
+    </gl-button>
   </gl-form>
 </template>

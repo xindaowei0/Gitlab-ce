@@ -1,10 +1,9 @@
 <script>
 import { GlSprintf, GlAvatarLink, GlAvatar } from '@gitlab/ui';
+import $ from 'jquery';
 import { escape } from 'lodash';
 // eslint-disable-next-line no-restricted-imports
-import { mapGetters as mapVuexGetters, mapActions as mapVuexActions } from 'vuex';
-import { mapState } from 'pinia';
-import { getIdFromGraphQLId } from '~/graphql_shared/utils';
+import { mapGetters, mapActions } from 'vuex';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import { confirmAction } from '~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal';
 import { INLINE_DIFF_LINES_KEY } from '~/diffs/constants';
@@ -16,7 +15,6 @@ import TimelineEntryItem from '~/vue_shared/components/notes/timeline_entry_item
 import { __, s__, sprintf } from '~/locale';
 import { renderGFM } from '~/behaviors/markdown/render_gfm';
 import { detectAndConfirmSensitiveTokens } from '~/lib/utils/secret_detection';
-import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
 import eventHub from '../event_hub';
 import noteable from '../mixins/noteable';
 import resolvable from '../mixins/resolvable';
@@ -101,25 +99,20 @@ export default {
       required: false,
       default: false,
     },
+    shouldScrollToNote: {
+      type: Boolean,
+      required: false,
+      default: true,
+    },
     discussion: {
       type: Object,
       required: false,
       default: null,
     },
-    autosaveKey: {
-      type: String,
-      required: false,
-      default: '',
-    },
-    restoreFromAutosave: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     return {
-      isEditingLocal: false,
+      isEditing: false,
       isDeleting: false,
       isRequesting: false,
       isResolving: false,
@@ -128,26 +121,10 @@ export default {
     };
   },
   computed: {
-    ...mapState(useLegacyDiffs, ['getDiffFileByHash']),
-    ...mapVuexGetters(['targetNoteHash', 'getNoteableData', 'getUserData', 'commentsDisabled']),
-    isEditing: {
-      get() {
-        return this.note.isEditing ?? this.isEditingLocal;
-      },
-      set(value) {
-        this.isEditingLocal = value;
-        if (value) {
-          this.$emit('handleEdit');
-        } else {
-          this.$emit('cancelForm');
-        }
-      },
-    },
+    ...mapGetters('diffs', ['getDiffFileByHash']),
+    ...mapGetters(['targetNoteHash', 'getNoteableData', 'getUserData', 'commentsDisabled']),
     author() {
       return this.note.author;
-    },
-    authorId() {
-      return getIdFromGraphQLId(this.author.id);
     },
     commentType() {
       return this.note.internal ? __('internal note') : __('comment');
@@ -159,17 +136,11 @@ export default {
         'is-requesting being-posted': this.isRequesting,
         'disabled-content': this.isDeleting,
         target: this.isTarget,
-        'is-editable': this.canEdit,
+        'is-editable': this.note.current_user.can_edit,
       };
     },
-    canAwardEmoji() {
-      return this.note.current_user?.can_award_emoji ?? false;
-    },
-    canEdit() {
-      return this.note.current_user?.can_edit ?? false;
-    },
     canReportAsAbuse() {
-      return Boolean(this.reportAbusePath) && this.authorId !== this.getUserData.id;
+      return Boolean(this.reportAbusePath) && this.author.id !== this.getUserData.id;
     },
     noteAnchorId() {
       return `note_${this.note.id}`;
@@ -203,9 +174,8 @@ export default {
     },
     canResolve() {
       if (!this.discussionRoot) return false;
-      if (!this.note.resolvable) return false;
 
-      return this.note.current_user?.can_resolve_discussion;
+      return this.note.current_user.can_resolve_discussion;
     },
     lineRange() {
       return this.note.position?.line_range;
@@ -265,23 +235,31 @@ export default {
       if (noteId === this.note.id) {
         this.isEditing = true;
         this.setSelectedCommentPositionHover();
-        this.$el.scrollIntoView();
+        this.scrollToNoteIfNeeded($(this.$el));
       }
     });
   },
 
+  mounted() {
+    if (this.isTarget && this.shouldScrollToNote) {
+      this.scrollToNoteIfNeeded($(this.$el));
+    }
+  },
+
   methods: {
-    ...mapVuexActions([
+    ...mapActions([
       'deleteNote',
       'removeNote',
       'updateNote',
       'toggleResolveNote',
+      'scrollToNoteIfNeeded',
       'updateAssignees',
       'setSelectedCommentPositionHover',
     ]),
     editHandler() {
       this.isEditing = true;
       this.setSelectedCommentPositionHover();
+      this.$emit('handleEdit');
     },
     async deleteHandler() {
       let { commentType } = this;
@@ -318,7 +296,7 @@ export default {
       }
     },
     updateSuccess() {
-      this.isEditingLocal = false;
+      this.isEditing = false;
       this.isRequesting = false;
       this.oldContent = null;
       renderGFM(this.$refs.noteBody.$el);
@@ -404,6 +382,7 @@ export default {
       }
       this.recoverNoteContent();
       this.isEditing = false;
+      this.$emit('cancelForm');
     }),
     recoverNoteContent() {
       if (this.oldContent) {
@@ -433,7 +412,7 @@ export default {
     <div
       v-if="showMultiLineComment"
       data-testid="multiline-comment"
-      class="gl-border-b gl-border-section gl-px-5 gl-py-3 gl-text-subtle"
+      class="gl-text-gray-500 gl-border-gray-100 gl-border-b-solid gl-border-b-1 gl-px-5 gl-py-3"
     >
       <gl-sprintf :message="__('Comment on lines %{startLine} to %{endLine}')">
         <template #startLine>
@@ -448,7 +427,7 @@ export default {
     <div v-if="isMRDiffView" class="timeline-avatar gl-float-left gl-pt-2">
       <gl-avatar-link
         :href="author.path"
-        :data-user-id="authorId"
+        :data-user-id="author.id"
         :data-username="author.username"
         class="js-user-link"
       >
@@ -466,7 +445,7 @@ export default {
     <div v-else class="timeline-avatar gl-float-left">
       <gl-avatar-link
         :href="author.path"
-        :data-user-id="authorId"
+        :data-user-id="author.id"
         :data-username="author.username"
         class="js-user-link gl-relative"
       >
@@ -496,10 +475,11 @@ export default {
             <slot name="note-header-info"></slot>
           </template>
           <span v-if="commit" v-safe-html="actionText"></span>
+          <span v-else-if="note.created_at" class="gl-hidden sm:gl-inline">&middot;</span>
         </note-header>
         <note-actions
           :author="author"
-          :author-id="authorId"
+          :author-id="author.id"
           :note-id="note.id"
           :note-url="note.noteable_note_url"
           :access-level="note.human_access"
@@ -508,9 +488,9 @@ export default {
           :project-name="note.project_name"
           :noteable-type="note.noteable_type"
           :show-reply="showReplyButton"
-          :can-edit="canEdit"
-          :can-award-emoji="canAwardEmoji"
-          :can-delete="canEdit"
+          :can-edit="note.current_user.can_edit"
+          :can-award-emoji="note.current_user.can_award_emoji"
+          :can-delete="note.current_user.can_edit"
           :can-report-as-abuse="canReportAsAbuse"
           :can-resolve="canResolve"
           :resolvable="note.resolvable || note.isDraft"
@@ -530,21 +510,17 @@ export default {
       </div>
       <div class="timeline-discussion-body">
         <slot name="discussion-resolved-text"></slot>
-        <slot name="note-body">
-          <note-body
-            ref="noteBody"
-            :note="note"
-            :can-edit="canEdit"
-            :line="line"
-            :file="diffFile"
-            :is-editing="isEditing"
-            :autosave-key="autosaveKey"
-            :restore-from-autosave="restoreFromAutosave"
-            :help-page-path="helpPagePath"
-            @handleFormUpdate="formUpdateHandler"
-            @cancelForm="formCancelHandler"
-          />
-        </slot>
+        <note-body
+          ref="noteBody"
+          :note="note"
+          :can-edit="note.current_user.can_edit"
+          :line="line"
+          :file="diffFile"
+          :is-editing="isEditing"
+          :help-page-path="helpPagePath"
+          @handleFormUpdate="formUpdateHandler"
+          @cancelForm="formCancelHandler"
+        />
         <div class="timeline-discussion-body-footer">
           <slot name="after-note-body"></slot>
         </div>

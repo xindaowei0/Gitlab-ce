@@ -17,44 +17,44 @@ export default {
       required: false,
       default: null,
     },
-    expanded: {
+    defaultExpanded: {
       type: Boolean,
       default: false,
       required: false,
     },
+    largeTitle: {
+      type: Boolean,
+      required: false,
+      default: true,
+    },
   },
   data() {
     return {
-      localExpanded: window.location.hash?.replace('#', '') === this.id || this.expanded,
+      expanded: window.location.hash?.replace('#', '') === this.id || this.defaultExpanded,
     };
   },
-
   computed: {
     ariaExpanded() {
-      return this.localExpanded ? 'true' : 'false';
+      return this.expanded ? 'true' : 'false';
+    },
+    titleData() {
+      // Admin and group settings have different tags and styling for headers
+      // Should be removed when https://gitlab.com/groups/gitlab-org/gitlab-services/-/epics/19
+      // is completed
+      return this.largeTitle
+        ? { element: 'h2', class: 'gl-heading-2' }
+        : { element: 'h4', class: '' };
     },
     toggleButtonText() {
-      return this.localExpanded ? this.$options.i18n.collapseText : this.$options.i18n.expandText;
-    },
-    toggleButtonAriaLabel() {
-      return `${this.toggleButtonText} ${this.$scopedSlots.title || this.title}`;
-    },
-    expandedClass() {
-      return this.localExpanded ? 'expanded' : '';
+      return this.expanded ? this.$options.i18n.collapseText : this.$options.i18n.expandText;
     },
     collapseId() {
       return this.id || uniqueId('settings-block-');
     },
   },
-  watch: {
-    expanded(newValue) {
-      this.localExpanded = newValue;
-    },
-  },
   methods: {
     toggleExpanded() {
-      this.localExpanded = !this.localExpanded;
-      this.$emit('toggle-expand', this.localExpanded);
+      this.expanded = !this.expanded;
     },
   },
   i18n: {
@@ -67,43 +67,44 @@ export default {
 </script>
 
 <template>
-  <section :id="id" class="vue-settings-block settings no-animate" :class="expandedClass">
-    <div class="gl-flex gl-items-start gl-justify-between gl-gap-x-3">
-      <div class="-gl-mr-3 gl-shrink-0 gl-px-2 gl-py-0 sm:gl-mr-0 sm:gl-p-2">
-        <gl-button
-          category="tertiary"
-          size="small"
-          class="settings-toggle gl-shrink-0 !gl-pl-2 !gl-pr-0"
-          icon="chevron-lg-right"
-          button-text-classes="gl-sr-only"
-          :aria-label="toggleButtonAriaLabel"
+  <section class="vue-settings-block">
+    <div class="gl-flex gl-justify-between gl-items-start">
+      <div class="gl-grow">
+        <component
+          :is="titleData.element"
+          role="button"
+          tabindex="-1"
+          class="gl-cursor-pointer !gl-mb-2 gl-mt-0"
+          :class="titleData.class"
           :aria-expanded="ariaExpanded"
           :aria-controls="collapseId"
-          data-testid="settings-block-toggle"
           @click="toggleExpanded"
         >
-          {{ toggleButtonText }}
+          <slot v-if="$scopedSlots.title" name="title"></slot>
+          <template v-else>{{ title }}</template>
+        </component>
+        <p class="gl-text-secondary gl-m-0"><slot name="description"></slot></p>
+      </div>
+      <div class="gl-flex-shrink-0 gl-px-2">
+        <gl-button
+          class="gl-min-w-12 gl-shrink-0"
+          :aria-expanded="ariaExpanded"
+          :aria-controls="collapseId"
+          @click="toggleExpanded"
+        >
+          <span aria-hidden="true">
+            {{ toggleButtonText }}
+          </span>
+          <span class="gl-sr-only">
+            {{ toggleButtonText }}
+            <slot v-if="$scopedSlots.title" name="title"></slot>
+            <template v-else>{{ title }}</template>
+          </span>
         </gl-button>
       </div>
-      <div class="gl-grow">
-        <button
-          class="gl-w-full gl-border-0 gl-bg-transparent gl-p-0 gl-text-left"
-          tabindex="-1"
-          type="button"
-          :aria-expanded="ariaExpanded"
-          :aria-controls="collapseId"
-          data-testid="settings-block-title"
-          @click="toggleExpanded"
-        >
-          <h2 class="gl-heading-2 !gl-mb-2" data-settings-block-title>
-            {{ title }}
-          </h2>
-        </button>
-        <p class="gl-m-0 gl-text-subtle"><slot name="description"></slot></p>
-      </div>
     </div>
-    <gl-collapse :id="collapseId" :visible="localExpanded" data-testid="settings-block-content">
-      <div class="gl-pl-7 gl-pt-5 sm:gl-pl-8">
+    <gl-collapse :id="collapseId" v-model="expanded">
+      <div class="gl-pt-5">
         <slot></slot>
       </div>
     </gl-collapse>

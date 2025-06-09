@@ -13,7 +13,6 @@ module Gitlab
     COMMIT_ID = /\A#{Gitlab::Git::Commit::RAW_FULL_SHA_PATTERN}\z/
     TAG_REF_PREFIX = "refs/tags/"
     BRANCH_REF_PREFIX = "refs/heads/"
-    SHA_LIKE_REF = %r{\A(#{TAG_REF_PREFIX}|#{BRANCH_REF_PREFIX})#{Gitlab::Git::Commit::RAW_FULL_SHA_PATTERN}\z}
 
     # NOTE: We don't use linguist anymore, but we'd still want to support it
     # to be backward/GitHub compatible. Using `gitlab-*` prefixed overrides
@@ -59,8 +58,8 @@ module Gitlab
     class << self
       include Gitlab::EncodingHelper
 
-      def ref_name(ref, types: 'tags|heads|remotes')
-        encode_utf8_with_escaping!(ref).sub(%r{\Arefs/(#{types})/}, '')
+      def ref_name(ref)
+        encode_utf8_with_escaping!(ref).sub(%r{\Arefs/(tags|heads|remotes)/}, '')
       end
 
       def branch_name(ref)
@@ -126,9 +125,9 @@ module Gitlab
 
         # Optimization: prevent unnecessary substring creation
         if sha1.length == sha2.length
-          sha1.casecmp(sha2) == 0
+          sha1 == sha2
         else
-          sha1[0, length].casecmp(sha2[0, length]) == 0
+          sha1[0, length] == sha2[0, length]
         end
       end
     end

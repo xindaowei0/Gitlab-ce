@@ -5,7 +5,7 @@ module Gitlab
     class BackfillDefaultOrganizationUsers < BatchedMigrationJob
       operation_name :backfill_default_organization_users # This is used as the key on collecting metrics
       scope_to ->(relation) { relation.where(admin: false) } # true handled in BackfillDefaultOrganizationOwnersAgain
-      feature_category :organization
+      feature_category :cell
 
       DEFAULT_ACCESS_LEVEL = 10
       DEFAULT_ORGANIZATION_ID = 1
@@ -27,7 +27,7 @@ module Gitlab
             }
           end
 
-          ::Organizations::OrganizationUser.upsert_all(
+          Organizations::OrganizationUser.upsert_all(
             organization_users_attributes,
             returning: false,
             unique_by: [:organization_id, :user_id]

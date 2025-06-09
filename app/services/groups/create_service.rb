@@ -17,7 +17,7 @@ module Groups
       @group.name ||= @group.path.dup
 
       create_chat_team
-      create_group
+      Namespace.with_disabled_organization_validation { create_group }
 
       return error_response unless @group.persisted?
 
@@ -50,13 +50,11 @@ module Groups
 
       set_visibility_level
 
-      except_keys = ::NamespaceSetting.allowed_namespace_settings_params + [:organization_id, :import_export_upload]
+      except_keys = ::NamespaceSetting.allowed_namespace_settings_params + [:organization_id]
       @group = Group.new(params.except(*except_keys))
 
       set_organization
-      set_jwt_ci_cd_job_token_enabled
 
-      @group.import_export_uploads << params[:import_export_upload] if params[:import_export_upload]
       @group.build_namespace_settings
       handle_namespace_settings
     end
@@ -90,6 +88,8 @@ module Groups
       end
 
       params.delete(:allow_mfa_for_subgroups)
+      params.delete(:remove_dormant_members)
+      params.delete(:remove_dormant_members_period)
       params.delete(:math_rendering_limits_enabled)
       params.delete(:lock_math_rendering_limits_enabled)
     end
@@ -171,12 +171,6 @@ module Groups
       return if visibility_level.present?
 
       params[:visibility_level] = Gitlab::CurrentSettings.current_application_settings.default_group_visibility
-    end
-
-    def set_jwt_ci_cd_job_token_enabled
-      return unless @group.root?
-
-      params[:jwt_ci_cd_job_token_enabled] = true
     end
 
     def inherit_group_shared_runners_settings

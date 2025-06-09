@@ -8,7 +8,7 @@
 class FlushCounterIncrementsWorker
   include ApplicationWorker
 
-  data_consistency :delayed
+  data_consistency :always
 
   sidekiq_options retry: 3
   loggable_arguments 0, 2
@@ -18,7 +18,7 @@ class FlushCounterIncrementsWorker
   feature_category :not_owned # rubocop:disable Gitlab/AvoidFeatureCategoryNotOwned
 
   urgency :low
-  deduplicate :until_executed, including_scheduled: true, if_deduplicated: :reschedule_once
+  deduplicate :until_executing, including_scheduled: true
 
   idempotent!
 

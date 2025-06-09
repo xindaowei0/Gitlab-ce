@@ -1,4 +1,4 @@
-import axios from '~/lib/utils/axios_utils';
+import axios from 'axios';
 import { roleDropdownItems, initialSelectedRole } from '~/members/utils';
 import {
   GROUP_LINK_ACCESS_LEVEL_PROPERTY_NAME,
@@ -22,7 +22,7 @@ export const callRoleUpdateApi = async (member, role) => {
 
   return axios.put(member.memberPath, {
     [accessLevelProp]: role.accessLevel,
-    member_role_id: role.memberRoleId || null,
+    member_role_id: role.memberRoleId,
   });
 };
 

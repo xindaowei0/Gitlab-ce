@@ -4,15 +4,12 @@ module API
   module Ci
     class Jobs < ::API::Base
       include PaginationParams
-      include APIGuard
 
       helpers ::API::Helpers::ProjectStatsRefreshConflictsHelpers
 
-      allow_access_with_scope :ai_workflows, if: ->(request) { request.get? || request.head? }
+      before { authenticate! }
 
       resource :projects, requirements: API::NAMESPACE_OR_PROJECT_REQUIREMENTS do
-        before { authenticate! }
-
         params do
           requires :id, types: [String, Integer], desc: 'The ID or URL-encoded path of the project'
         end
@@ -123,7 +120,6 @@ module API
         end
         params do
           requires :job_id, type: Integer, desc: 'The ID of a job', documentation: { example: 88 }
-          optional :force, type: Boolean, desc: 'Force cancellation for a job with a state of `canceling`', documentation: { example: true }
         end
         post ':id/jobs/:job_id/cancel', urgency: :low, feature_category: :continuous_integration do
           authorize_cancel_builds!
@@ -131,12 +127,7 @@ module API
           build = find_build!(params[:job_id])
           authorize!(:cancel_build, build)
 
-          if params[:force]
-            authorize!(:maintainer_access, build)
-            build.force_cancel
-          else
-            build.cancel
-          end
+          build.cancel
 
           present build, with: Entities::Ci::Job
         end
@@ -154,8 +145,6 @@ module API
         end
         # This endpoint can be used for retrying both builds and bridges.
         post ':id/jobs/:job_id/retry', urgency: :low, feature_category: :continuous_integration do
-          Gitlab::QueryLimiting.disable!('https://gitlab.com/gitlab-org/gitlab/-/issues/473419')
-
           authorize_update_builds!
 
           job = find_job!(params[:job_id])
@@ -237,13 +226,6 @@ module API
       end
 
       resource :job do
-        before do
-          # Use primary for both main and ci database as authenticating in the scope of runners will load
-          # Ci::Build model and other standard authn related models like License, Project and User.
-          ::Gitlab::Database::LoadBalancing::SessionMap
-            .with_sessions([::ApplicationRecord, ::Ci::ApplicationRecord]).use_primary { authenticate! }
-        end
-
         desc 'Get current job using job token' do
           success code: 200, model: Entities::Ci::Job
           failure [
@@ -253,7 +235,6 @@ module API
           ]
         end
         route_setting :authentication, job_token_allowed: true
-        route_setting :authorization, skip_job_token_policies: true
         get '', feature_category: :continuous_integration, urgency: :low do
           validate_current_authenticated_job
 
@@ -270,7 +251,6 @@ module API
           ]
         end
         route_setting :authentication, job_token_allowed: true
-        route_setting :authorization, skip_job_token_policies: true
         get '/allowed_agents', urgency: :default, feature_category: :deployment_management do
           validate_current_authenticated_job
 
@@ -289,9 +269,7 @@ module API
 
           agent_authorizations = ::Clusters::Agents::Authorizations::CiAccess::FilterService.new(
             ::Clusters::Agents::Authorizations::CiAccess::Finder.new(project).execute,
-            { environment: persisted_environment&.name,
-              protected_ref: pipeline.protected_ref? },
-            pipeline.project
+            environment: persisted_environment&.name
           ).execute
 
           # See https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/blob/master/doc/kubernetes_ci_access.md#apiv4joballowed_agents-api

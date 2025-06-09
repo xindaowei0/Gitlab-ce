@@ -302,7 +302,7 @@ export default {
           class="sidebar-collapsed-icon"
         >
           <gl-icon :aria-label="attributeTypeTitle" :name="attributeTypeIcon" />
-          <span class="collapse-truncated-title gl-px-3 gl-pt-2 gl-text-sm">
+          <span class="collapse-truncated-title gl-pt-2 gl-px-3 gl-font-sm">
             {{ attributeTitle }}
           </span>
         </div>
@@ -313,10 +313,10 @@ export default {
       >
         <span v-if="updating">{{ selectedTitle }}</span>
         <template v-else-if="!currentAttribute && hasCurrentAttribute">
-          <gl-icon name="warning" variant="warning" />
-          <span class="gl-text-subtle">{{ i18n.noPermissionToView }}</span>
+          <gl-icon name="warning" class="gl-text-orange-500" />
+          <span class="gl-text-gray-500">{{ i18n.noPermissionToView }}</span>
         </template>
-        <span v-else-if="!currentAttribute" class="gl-text-subtle">
+        <span v-else-if="!currentAttribute" class="gl-text-gray-500">
           {{ $options.i18n.none }}
         </span>
         <slot
@@ -328,7 +328,7 @@ export default {
         >
           <gl-link
             v-gl-tooltip="tooltipText"
-            class="gl-text-inherit hover:gl-text-blue-800"
+            class="gl-text-inherit gl-hover-text-blue-800"
             :href="attributeUrl"
             :data-testid="`${formatIssuableAttribute.kebab}-link`"
           >
@@ -346,10 +346,10 @@ export default {
         boundary="viewport"
         triggers="click"
       >
-        <div class="gl-mb-4 gl-text-base">
+        <div class="gl-mb-4 gl-font-base">
           {{ i18n.editConfirmation }}
         </div>
-        <div class="gl-flex gl-items-center">
+        <div class="gl-display-flex gl-align-items-center">
           <gl-button
             size="small"
             variant="confirm"

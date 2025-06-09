@@ -1,7 +1,8 @@
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
-import { shallowMount } from '@vue/test-utils';
+import { mount } from '@vue/test-utils';
 import { GlDisclosureDropdown, GlDisclosureDropdownItem, GlModal } from '@gitlab/ui';
+import { __ } from '~/locale';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import { createMockDirective } from 'helpers/vue_mock_directive';
 import ListItem from '~/comment_templates/components/list_item.vue';
@@ -17,12 +18,12 @@ describe('Comment templates list item component', () => {
   let wrapper;
   let $router;
 
-  function createComponent(propsData = {}, apolloProvider = createMockApolloProvider()) {
+  function createComponent(propsData = {}, apolloProvider = createMockApolloProvider) {
     $router = {
       push: jest.fn(),
     };
 
-    return shallowMount(ListItem, {
+    return mount(ListItem, {
       propsData,
       directives: {
         GlModal: createMockDirective('gl-modal'),
@@ -34,16 +35,18 @@ describe('Comment templates list item component', () => {
       mocks: {
         $router,
       },
-      stubs: {
-        GlDisclosureDropdown,
-        GlDisclosureDropdownItem,
-      },
     });
   }
 
   const findDropdown = () => wrapper.findComponent(GlDisclosureDropdown);
   const findDropdownItems = () => wrapper.findAllComponents(GlDisclosureDropdownItem);
   const findModal = () => wrapper.findComponent(GlModal);
+
+  it('renders list item', () => {
+    wrapper = createComponent({ template: { name: 'test', content: '/assign_reviewer' } });
+
+    expect(wrapper.element).toMatchSnapshot();
+  });
 
   describe('comment template actions dropdown', () => {
     beforeEach(() => {
@@ -55,7 +58,7 @@ describe('Comment templates list item component', () => {
     });
 
     it('has correct toggle text', () => {
-      expect(findDropdown().props('toggleText')).toBe('Comment template actions');
+      expect(findDropdown().props('toggleText')).toBe(__('Comment template actions'));
     });
 
     it('has correct amount of dropdown items', () => {
@@ -69,15 +72,15 @@ describe('Comment templates list item component', () => {
       it('exists', () => {
         const items = findDropdownItems();
 
-        const editItem = items.filter((item) => item.text() === 'Edit');
+        const editItem = items.filter((item) => item.text() === __('Edit'));
 
-        expect(editItem.at(0).exists()).toBe(true);
+        expect(editItem.exists()).toBe(true);
       });
 
       it('shows as first dropdown item', () => {
         const items = findDropdownItems();
 
-        expect(items.at(0).text()).toBe('Edit');
+        expect(items.at(0).text()).toBe(__('Edit'));
       });
     });
 
@@ -85,15 +88,15 @@ describe('Comment templates list item component', () => {
       it('exists', () => {
         const items = findDropdownItems();
 
-        const deleteItem = items.filter((item) => item.text() === 'Delete');
+        const deleteItem = items.filter((item) => item.text() === __('Delete'));
 
-        expect(deleteItem.at(0).exists()).toBe(true);
+        expect(deleteItem.exists()).toBe(true);
       });
 
       it('shows as first dropdown item', () => {
         const items = findDropdownItems();
 
-        expect(items.at(1).text()).toBe('Delete');
+        expect(items.at(1).text()).toBe(__('Delete'));
       });
     });
   });
@@ -122,7 +125,7 @@ describe('Comment templates list item component', () => {
     });
 
     it('has correct title', () => {
-      expect(findModal().props('title')).toBe('Delete comment template');
+      expect(findModal().props('title')).toBe(__('Delete comment template'));
     });
 
     it('delete button calls Apollo mutate', async () => {

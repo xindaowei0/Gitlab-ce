@@ -7,7 +7,7 @@ import BoardForm from 'ee_else_ce/boards/components/board_form.vue';
 
 import { formType } from '~/boards/constants';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
-import { isModifierKey } from '~/lib/utils/common_utils';
+import { isMetaKey } from '~/lib/utils/common_utils';
 import { visitUrl } from '~/lib/utils/url_utility';
 import { DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/constants';
 import { s__, __ } from '~/locale';
@@ -126,8 +126,8 @@ export default {
     showCreate() {
       return this.multipleIssueBoardsAvailable;
     },
-    isLastBoard() {
-      return this.boards.length === 1;
+    showDelete() {
+      return this.boards.length > 1;
     },
     showDropdown() {
       return this.showCreate || this.hasMissingBoards;
@@ -241,7 +241,7 @@ export default {
       this.filterTerm = value;
     },
     async switchBoardKeyEvent(boardId, e) {
-      if (isModifierKey(e)) {
+      if (isMetaKey(e)) {
         e.stopPropagation();
         visitUrl(`${this.boardBaseUrl}/${boardId}`, true);
       }
@@ -282,15 +282,15 @@ export default {
         </template>
 
         <template #footer>
-          <div v-if="hasMissingBoards" class="gl-border-t gl-px-4 gl-pb-3 gl-pt-4 gl-text-sm">
+          <div v-if="hasMissingBoards" class="gl-border-t gl-font-sm gl-px-4 gl-pt-4 gl-pb-3">
             {{ s__('Boards|Some of your boards are hidden, add a license to see them again.') }}
           </div>
-          <div v-if="canAdminBoard" class="gl-border-t gl-px-2 gl-py-2">
+          <div v-if="canAdminBoard" class="gl-border-t gl-py-2 gl-px-2">
             <gl-button
               v-if="showCreate"
               v-gl-modal-directive="'board-config-modal'"
               block
-              class="!gl-justify-start"
+              class="gl-justify-content-start!"
               category="tertiary"
               data-testid="create-new-board-button"
               data-track-action="click_button"
@@ -311,8 +311,7 @@ export default {
         :weights="weights"
         :current-board="board"
         :current-page="boardModalForm"
-        :is-last-board="isLastBoard"
-        :parent-type="parentType"
+        :show-delete="showDelete"
         @addBoard="addBoard"
         @updateBoard="$emit('updateBoard', $event)"
         @showBoardModal="$emit('showBoardModal', $event)"

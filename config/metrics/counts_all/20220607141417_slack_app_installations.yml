@@ -10,7 +10,10 @@ time_frame: all
 data_source: database
 data_category: optional
 instrumentation_class: CountSlackAppInstallationsMetric
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate

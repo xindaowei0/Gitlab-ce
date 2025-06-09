@@ -1,16 +1,14 @@
 ---
-stage: Software Supply Chain Security
+stage: Govern
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Use Atlassian as an OAuth 2.0 authentication provider
 ---
 
-{{< details >}}
+# Use Atlassian as an OAuth 2.0 authentication provider
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
 To enable the Atlassian OmniAuth provider for passwordless authentication you must register an application with Atlassian.
 
@@ -26,9 +24,9 @@ To enable the Atlassian OmniAuth provider for passwordless authentication you mu
 1. Select **+ Add** in the left sidebar under **APIS AND FEATURES**.
 1. Select **Add** for **Jira platform REST API** and then **Configure**.
 1. Select **Add** next to the following scopes:
-   - **View Jira issue data**
-   - **View user profiles**
-   - **Create and manage issues**
+    - **View Jira issue data**
+    - **View user profiles**
+    - **Create and manage issues**
 
 ## GitLab configuration
 

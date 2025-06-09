@@ -1,11 +1,8 @@
 import { removeLastSlashInUrlPath, removeUrlProtocol } from '~/lib/utils/url_utility';
-import {
-  findChildWithMark,
-  openTag,
-  closeTag,
-  getMarkText,
-  preserveUnchangedMark,
-} from '../serialization_helpers';
+import { findChildWithMark, openTag, closeTag, getMarkText } from '../serialization_helpers';
+
+const LINK_HTML = 'linkHtml';
+const LINK_MARKDOWN = 'linkMarkdown';
 
 /**
  * Validates that the provided URL is a valid GFM autolink
@@ -24,9 +21,6 @@ const normalizeUrl = (url) => {
     return processedUrl;
   }
 };
-
-export const escape = (link) => link.replace(/[()"]/g, '\\$&');
-export const quote = (title) => `"${title.replace(/"/g, '\\"')}"`;
 
 /**
  * This function detects whether a link should be serialized
@@ -69,29 +63,41 @@ function getLinkHref(mark, useCanonicalSrc = true) {
   return href || '';
 }
 
-const link = preserveUnchangedMark({
-  escape: false,
+const linkType = (sourceMarkdown) => {
+  const expression = /^(\[|<a).*/.exec(sourceMarkdown)?.[1];
+
+  if (!expression || expression === '[') {
+    return LINK_MARKDOWN;
+  }
+
+  return LINK_HTML;
+};
+
+const link = {
   open(state, mark, parent) {
     if (isAutoLink(mark, parent)) {
       return isBracketAutoLink(mark.attrs.sourceMarkdown) ? '<' : '';
     }
 
-    const { href, title, isGollumLink, sourceTagName, sourceMarkdown } = mark.attrs;
+    const { href, title, sourceMarkdown, isGollumLink } = mark.attrs;
 
     // eslint-disable-next-line @gitlab/require-i18n-strings
     if (href.startsWith('data:') || href.startsWith('blob:')) return '';
 
+    if (linkType(sourceMarkdown) === LINK_MARKDOWN) {
+      if (isGollumLink) return '[[';
+      return '[';
+    }
+
     const attrs = {
-      href: escape(getLinkHref(mark, state.options.useCanonicalSrc)),
+      href: state.esc(getLinkHref(mark, state.options.useCanonicalSrc)),
     };
 
     if (title) {
       attrs.title = title;
     }
 
-    if (sourceTagName && !sourceMarkdown) return openTag(sourceTagName, attrs);
-    if (isGollumLink) return '[[';
-    return '[';
+    return openTag('a', attrs);
   },
   close(state, mark, parent) {
     if (isAutoLink(mark, parent)) {
@@ -101,7 +107,6 @@ const link = preserveUnchangedMark({
     const {
       href = '',
       title,
-      sourceTagName,
       sourceMarkdown,
       isReference,
       isGollumLink,
@@ -111,17 +116,17 @@ const link = preserveUnchangedMark({
     // eslint-disable-next-line @gitlab/require-i18n-strings
     if (href.startsWith('data:') || href.startsWith('blob:')) return '';
 
-    if (sourceTagName && !sourceMarkdown) {
-      return closeTag(sourceTagName);
+    if (isReference) {
+      return `][${state.esc(getLinkHref(mark, state.options.useCanonicalSrc))}]`;
     }
 
-    if (isReference) {
-      return `][${escape(getLinkHref(mark, state.options.useCanonicalSrc))}]`;
+    if (linkType(sourceMarkdown) === LINK_HTML) {
+      return closeTag('a');
     }
 
     if (isGollumLink) {
       const text = getMarkText(mark, parent);
-      const escapedCanonicalSrc = escape(canonicalSrc);
+      const escapedCanonicalSrc = state.esc(canonicalSrc);
 
       if (text.toLowerCase() === escapedCanonicalSrc.toLowerCase()) {
         return ']]';
@@ -130,10 +135,10 @@ const link = preserveUnchangedMark({
       return `|${escapedCanonicalSrc}]]`;
     }
 
-    return `](${escape(getLinkHref(mark, state.options.useCanonicalSrc))}${
-      title ? ` ${quote(title)}` : ''
+    return `](${state.esc(getLinkHref(mark, state.options.useCanonicalSrc))}${
+      title ? ` ${state.quote(title)}` : ''
     })`;
   },
-});
+};
 
 export default link;

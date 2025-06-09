@@ -30,11 +30,27 @@ RSpec.shared_examples 'common trace features' do
   end
 
   describe '#read' do
-    context 'read archived build logs with database reads consistency' do
+    context 'gitlab_ci_archived_trace_consistent_reads feature flag enabled' do
+      before do
+        stub_feature_flags(gitlab_ci_archived_trace_consistent_reads: trace.job.project)
+      end
+
       it 'calls ::Ci::Build.sticking.find_caught_up_replica' do
         expect(::Ci::Build.sticking).to receive(:find_caught_up_replica)
           .with(described_class::LOAD_BALANCING_STICKING_NAMESPACE, trace.job.id)
           .and_call_original
+
+        trace.read { |stream| stream }
+      end
+    end
+
+    context 'gitlab_ci_archived_trace_consistent_reads feature flag disabled' do
+      before do
+        stub_feature_flags(gitlab_ci_archived_trace_consistent_reads: false)
+      end
+
+      it 'does not call ::Ci::Build.sticking.find_caught_up_replica' do
+        expect(::Ci::Build.sticking).not_to receive(:find_caught_up_replica)
 
         trace.read { |stream| stream }
       end
@@ -267,7 +283,8 @@ RSpec.shared_examples 'common trace features' do
     context 'when live trace chunks exists' do
       before do
         # Build a trace_chunk manually
-        # It is possible to do so with trace.set but only if application setting ci_job_live_trace_enabled is true
+        # It is possible to do so with trace.set but only if ci_enable_live_trace FF is enabled
+        #
         # We need the job to have a trace_chunk because we only use #stick in
         # the case where trace_chunks exist.
         stream = Gitlab::Ci::Trace::Stream.new do
@@ -282,12 +299,30 @@ RSpec.shared_examples 'common trace features' do
         expect(trace.job.trace_chunks).to be_present
       end
 
-      it 'calls ::Ci::Build.sticking.stick' do
-        expect(::Ci::Build.sticking).to receive(:stick)
-                                          .with(described_class::LOAD_BALANCING_STICKING_NAMESPACE, trace.job.id)
-                                          .and_call_original
+      context 'gitlab_ci_archived_trace_consistent_reads feature flag enabled' do
+        before do
+          stub_feature_flags(gitlab_ci_archived_trace_consistent_reads: trace.job.project)
+        end
 
-        subject
+        it 'calls ::Ci::Build.sticking.stick' do
+          expect(::Ci::Build.sticking).to receive(:stick)
+            .with(described_class::LOAD_BALANCING_STICKING_NAMESPACE, trace.job.id)
+            .and_call_original
+
+          subject
+        end
+      end
+
+      context 'gitlab_ci_archived_trace_consistent_reads feature flag disabled' do
+        before do
+          stub_feature_flags(gitlab_ci_archived_trace_consistent_reads: false)
+        end
+
+        it 'does not call ::Ci::Build.sticking.stick' do
+          expect(::Ci::Build.sticking).not_to receive(:stick)
+
+          subject
+        end
       end
     end
 

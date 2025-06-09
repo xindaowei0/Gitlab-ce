@@ -8,9 +8,7 @@ module Gitlab
       def add_metric(metric, time_frame: 'none', options: {})
         metric_class = "Gitlab::Usage::Metrics::Instrumentations::#{metric}".constantize
 
-        Gitlab::UsageData.with_metadata do
-          metric_class.new(time_frame: time_frame, options: options).instrumentation
-        end
+        metric_class.new(time_frame: time_frame, options: options).instrumentation
       end
 
       def count(relation, column = nil, batch: true, batch_size: nil, start: nil, finish: nil)
@@ -37,9 +35,11 @@ module Gitlab
         SQL_METRIC_DEFAULT
       end
 
-      def maximum_id(model, column = nil); end
+      def maximum_id(model, column = nil)
+      end
 
-      def minimum_id(model, column = nil); end
+      def minimum_id(model, column = nil)
+      end
     end
   end
 end

@@ -7,17 +7,16 @@ class Projects::CompareController < Projects::ApplicationController
   include DiffHelper
   include RendersCommits
   include CompareHelper
-  include RapidDiffs::Resource
 
   # Authorize
   before_action :require_non_empty_project
   before_action :authorize_read_code!
   # Defining ivars
-  before_action :define_diffs, only: [:show, :diff_for_path, :rapid_diffs]
-  before_action :define_environment, only: [:show, :rapid_diffs]
-  before_action :define_diff_notes_disabled, only: [:show, :diff_for_path, :rapid_diffs]
-  before_action :define_commits, only: [:show, :diff_for_path, :signatures, :rapid_diffs]
-  before_action :merge_request, only: [:index, :show, :rapid_diffs]
+  before_action :define_diffs, only: [:show, :diff_for_path]
+  before_action :define_environment, only: [:show]
+  before_action :define_diff_notes_disabled, only: [:show, :diff_for_path]
+  before_action :define_commits, only: [:show, :diff_for_path, :signatures]
+  before_action :merge_request, only: [:index, :show]
   # Validation
   before_action :validate_refs!
 
@@ -35,11 +34,7 @@ class Projects::CompareController < Projects::ApplicationController
   def show
     apply_diff_view_cookie!
 
-    respond_to do |format|
-      format.html do
-        render locals: { pagination_params: params.permit(:page) }
-      end
-    end
+    render locals: { pagination_params: params.permit(:page) }
   end
 
   def diff_for_path
@@ -49,14 +44,17 @@ class Projects::CompareController < Projects::ApplicationController
   end
 
   def create
-    from_to_vars = build_from_to_vars
+    from_to_vars = {
+      from: compare_params[:from].presence,
+      to: compare_params[:to].presence,
+      from_project_id: compare_params[:from_project_id].presence,
+      straight: compare_params[:straight].presence
+    }
 
     if from_to_vars[:from].blank? || from_to_vars[:to].blank?
       flash[:alert] = "You must select a Source and a Target revision"
 
       redirect_to project_compare_index_path(source_project, from_to_vars)
-    elsif compare_params[:straight] == "true"
-      redirect_to project_compare_with_two_dots_path(source_project, from_to_vars)
     else
       redirect_to project_compare_path(source_project, from_to_vars)
     end
@@ -77,29 +75,7 @@ class Projects::CompareController < Projects::ApplicationController
     end
   end
 
-  def rapid_diffs
-    return render_404 unless ::Feature.enabled?(:rapid_diffs, current_user, type: :wip) &&
-      ::Feature.enabled?(:rapid_diffs_on_compare_show, current_user, type: :wip)
-
-    @show_whitespace_default = current_user.nil? || current_user.show_whitespace_in_diffs
-    @reload_stream_url = diffs_stream_namespace_project_compare_index_path(**compare_params)
-    @diff_files_endpoint = diff_files_metadata_namespace_project_compare_index_path(**compare_params)
-    @diff_file_endpoint = diff_file_namespace_project_compare_index_path(**compare_params)
-    @diffs_stats_endpoint = diffs_stats_namespace_project_compare_index_path(**compare_params)
-    @update_current_user_path = expose_path(api_v4_user_preferences_path)
-
-    show
-  end
-
   private
-
-  def build_from_to_vars
-    {
-      from: compare_params[:from].presence,
-      to: compare_params[:to].presence,
-      from_project_id: compare_params[:from_project_id].presence
-    }
-  end
 
   def validate_refs!
     invalid = [head_ref, start_ref].filter { |ref| !valid_ref?(ref) }
@@ -175,18 +151,9 @@ class Projects::CompareController < Projects::ApplicationController
 
   def define_environment
     if compare
-      environment_params = if source_project.repository.branch_exists?(head_ref)
-                             { ref: head_ref }
-                           else
-                             { commit: compare.commit }
-                           end
-
+      environment_params = source_project.repository.branch_exists?(head_ref) ? { ref: head_ref } : { commit: compare.commit }
       environment_params[:find_latest] = true
-      @environment = ::Environments::EnvironmentsByDeploymentsFinder.new(
-        source_project,
-        current_user,
-        environment_params
-      ).execute.last
+      @environment = ::Environments::EnvironmentsByDeploymentsFinder.new(source_project, current_user, environment_params).execute.last
     end
   end
 
@@ -202,10 +169,6 @@ class Projects::CompareController < Projects::ApplicationController
   # rubocop: enable CodeReuse/ActiveRecord
 
   def compare_params
-    @compare_params ||= params.permit(:from, :to, :from_project_id, :straight, :to_project_id)
-  end
-
-  def diffs_resource(options = {})
-    compare&.diffs(diff_options.merge(options))
+    @compare_params ||= params.permit(:from, :to, :from_project_id, :straight)
   end
 end

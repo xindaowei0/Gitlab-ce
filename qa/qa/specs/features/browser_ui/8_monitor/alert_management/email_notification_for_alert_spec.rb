@@ -1,9 +1,7 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Monitor', :orchestrated, :smtp, :requires_admin, product_group: :respond, feature_flag: {
-    name: :hide_incident_management_features
-  } do
+  RSpec.describe 'Monitor', :orchestrated, :smtp, :requires_admin, product_group: :respond do
     describe 'Alert' do
       shared_examples 'notification on new alert' do
         it 'sends email to user', :aggregate_failures do
@@ -50,7 +48,6 @@ module QA
       end
 
       before do
-        Runtime::Feature.disable(:hide_incident_management_features, project: project)
         Flow::Login.sign_in
         project.visit!
         Flow::AlertSettings.go_to_monitor_settings
@@ -63,7 +60,7 @@ module QA
         end
 
         context(
-          'when using HTTP endpoint integration',
+          'when using HTTP endpoint integration', :blocking,
           testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/389993'
         ) do
           before do
@@ -74,7 +71,7 @@ module QA
         end
 
         context(
-          'when using Prometheus integration',
+          'when using Prometheus integration', :blocking,
           testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/389994'
         ) do
           before do
@@ -91,7 +88,7 @@ module QA
         end
 
         context(
-          'when using HTTP endpoint integration',
+          'when using HTTP endpoint integration', :blocking,
           testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/390145'
         ) do
           before do
@@ -102,7 +99,7 @@ module QA
         end
 
         context(
-          'when using Prometheus integration',
+          'when using Prometheus integration', :blocking,
           testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/390144'
         ) do
           before do

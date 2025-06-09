@@ -103,10 +103,10 @@ RSpec.shared_examples 'pauses, resumes and deletes a runner' do
     end
 
     it 'confirms runner deletion' do
-      within_modal do
-        expect(page).to have_text "Delete runner ##{runner.id} (#{runner.short_sha})?"
-        expect(page).to have_text "Are you sure you want to continue?"
+      expect(page).to have_text "Delete runner ##{runner.id} (#{runner.short_sha})?"
+      expect(page).to have_text "Are you sure you want to continue?"
 
+      within_modal do
         click_on 'Permanently delete runner'
       end
 
@@ -169,7 +169,7 @@ RSpec.shared_examples 'shows locked field' do
 end
 
 RSpec.shared_examples 'submits edit runner form' do
-  it 'breadcrumb contains runner id and token', :js do
+  it 'breadcrumb contains runner id and token' do
     within_testid 'breadcrumb-links' do
       expect(page).to have_link("##{runner.id} (#{runner.short_sha})")
       expect(find('li:last-of-type')).to have_content("Edit")

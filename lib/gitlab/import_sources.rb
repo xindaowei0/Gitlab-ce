@@ -30,8 +30,8 @@ module Gitlab
         import_table.map(&:name)
       end
 
-      def has_importer?(name)
-        import_table.select(&:importer).map(&:name).include?(name)
+      def importer_names
+        import_table.select(&:importer).map(&:name)
       end
 
       def importer(name)

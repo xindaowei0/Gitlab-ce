@@ -8,8 +8,8 @@ import {
   GlFormCheckboxGroup,
   GlFormInput,
   GlFormSelect,
+  GlFormText,
   GlFormTextarea,
-  GlModal,
 } from '@gitlab/ui';
 import axios from '~/lib/utils/axios_utils';
 import { s__, __ } from '~/locale';
@@ -43,8 +43,8 @@ export default {
     GlFormCheckboxGroup,
     GlFormInput,
     GlFormSelect,
+    GlFormText,
     GlFormTextarea,
-    GlModal,
   },
   directives: {
     SafeHtml,
@@ -87,12 +87,6 @@ export default {
     showInCliDescription: s__(
       'BroadcastMessages|Show the broadcast message in a command-line interface as a Git remote response',
     ),
-    confirm: {
-      title: s__('BroadcastMessages|Security Notice'),
-      text: s__(
-        'BroadcastMessages|Broadcast messages must not contain sensitive information. All broadcast messages are publicly accessible through the API, regardless of path or role scoping.',
-      ),
-    },
   },
   messageThemes: THEMES,
   messageTypes: TYPES,
@@ -246,31 +240,14 @@ export default {
       }
       return TARGET_ALL;
     },
-    confirmSubmit() {
-      this.$refs.confirmModal.show();
-    },
   },
   safeHtmlConfig: {
     ADD_TAGS: ['use'],
   },
-  modal: {
-    actionPrimary: {
-      text: s__('BroadcastMessages|I understand and confirm'),
-      attributes: {
-        variant: 'confirm',
-      },
-    },
-    actionSecondary: {
-      text: __('Cancel'),
-      attributes: {
-        variant: 'default',
-      },
-    },
-  },
 };
 </script>
 <template>
-  <gl-form @submit.prevent="confirmSubmit">
+  <gl-form @submit.prevent="onSubmit">
     <gl-broadcast-message
       class="gl-my-6"
       :type="type"
@@ -358,11 +335,13 @@ export default {
     <gl-form-group
       v-show="showTargetPath"
       :label="$options.i18n.targetPath"
-      :description="targetPathDescription"
       label-for="target-path-input"
       data-testid="target-path-input"
     >
       <gl-form-input id="target-path-input" v-model="targetPath" />
+      <gl-form-text>
+        {{ targetPathDescription }}
+      </gl-form-text>
     </gl-form-group>
 
     <gl-form-group :label="$options.i18n.startsAt">
@@ -391,15 +370,5 @@ export default {
         {{ $options.i18n.cancel }}
       </gl-button>
     </div>
-
-    <gl-modal
-      ref="confirmModal"
-      modal-id="confirm-modal"
-      :title="$options.i18n.confirm.title"
-      :action-primary="$options.modal.actionPrimary"
-      :action-secondary="$options.modal.actionSecondary"
-      @primary="onSubmit"
-      >{{ $options.i18n.confirm.text }}</gl-modal
-    >
   </gl-form>
 </template>

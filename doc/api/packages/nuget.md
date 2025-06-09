@@ -2,35 +2,27 @@
 stage: Package
 group: Package Registry
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: NuGet API
 ---
 
-{{< details >}}
+# NuGet API
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-{{< /details >}}
+This is the API documentation for [NuGet Packages](../../user/packages/nuget_repository/index.md).
 
-This is the API documentation for [NuGet Packages](../../user/packages/nuget_repository/_index.md).
-
-{{< alert type="warning" >}}
-
+WARNING:
 This API is used by the [NuGet package manager client](https://www.nuget.org/)
 and is generally not meant for manual consumption.
 
-{{< /alert >}}
-
 For instructions on how to upload and install NuGet packages from the GitLab
-package registry, see the [NuGet package registry documentation](../../user/packages/nuget_repository/_index.md).
+Package Registry, see the [NuGet package registry documentation](../../user/packages/nuget_repository/index.md).
 
-{{< alert type="note" >}}
-
+NOTE:
 These endpoints do not adhere to the standard API authentication methods.
-See the [NuGet package registry documentation](../../user/packages/nuget_repository/_index.md)
+See the [NuGet package registry documentation](../../user/packages/nuget_repository/index.md)
 for details on which headers and token types are supported. Undocumented authentication methods might be removed in the future.
-
-{{< /alert >}}
 
 ## Package index
 
@@ -88,11 +80,7 @@ This writes the downloaded file to `MyNuGetPkg.1.3.0.17.nupkg` in the current di
 
 ## Upload a package file
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/416404) in GitLab 16.2 for NuGet v2 feed.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/416404) in GitLab 16.2 for NuGet v2 feed.
 
 Upload a NuGet package file:
 
@@ -218,11 +206,7 @@ Example response:
 
 ### V3 source feed/protocol
 
-{{< history >}}
-
-- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/214674) to be public in GitLab 16.1.
-
-{{< /history >}}
+> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/214674) to be public in GitLab 16.1.
 
 Returns a list of available API resources.
 Authentication is not required:
@@ -433,11 +417,7 @@ Example response:
 
 ## Delete service
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/38275) in GitLab 16.5.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/38275) in GitLab 16.5.
 
 Delete a NuGet package:
 
@@ -468,11 +448,7 @@ Possible request responses:
 
 ## Download a debugging symbol file `.pdb`
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/416178) in GitLab 16.7.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/416178) in GitLab 16.7.
 
 Download a debugging symbol file (`.pdb`):
 
@@ -507,11 +483,7 @@ Possible request responses:
 
 ## V2 Feed Metadata Endpoints
 
-{{< history >}}
-
-- Introduced in GitLab 16.3.
-
-{{< /history >}}
+> - Introduced in GitLab 16.3.
 
 ### $metadata endpoint
 
@@ -564,11 +536,7 @@ Example response:
 
 ### OData package entry endpoints
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/127667) in GitLab 16.4.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/127667) in GitLab 16.4.
 
 | Endpoint | Description |
 | -------- | ----------- |
@@ -594,14 +562,11 @@ Example response:
  </entry>
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 GitLab doesn't receive an authentication token for the `Packages()` and
 `FindPackagesByID()` endpoints, so the latest version of the package
 cannot be returned. You must provide the version when you install
 or upgrade a package with the NuGet v2 feed.
-
-{{< /alert >}}
 
 ```shell
 curl "https://gitlab.example.com/api/v4/projects/1/packages/nuget/v2/Packages()?$filter=(tolower(Id) eq 'mynugetpkg')"

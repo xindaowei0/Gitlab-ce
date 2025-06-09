@@ -13,7 +13,7 @@ module ContainerExpirationPolicies
     queue_namespace :container_repository
     feature_category :container_registry
     urgency :low
-    worker_resource_boundary :cpu
+    worker_resource_boundary :unknown
     idempotent!
 
     LOG_ON_DONE_FIELDS = %i[
@@ -121,7 +121,7 @@ module ContainerExpirationPolicies
     end
 
     def allowed_to_run?
-      return false unless policy&.enabled && policy.next_run_at
+      return false unless policy&.enabled && policy&.next_run_at
 
       now = Time.zone.now
 
@@ -185,9 +185,7 @@ module ContainerExpirationPolicies
     end
 
     def use_replica_if_available(&blk)
-      ::Gitlab::Database::LoadBalancing::SessionMap
-        .with_sessions([::ApplicationRecord, ::Ci::ApplicationRecord])
-        .use_replicas_for_read_queries(&blk)
+      ::Gitlab::Database::LoadBalancing::Session.current.use_replicas_for_read_queries(&blk)
     end
   end
 end

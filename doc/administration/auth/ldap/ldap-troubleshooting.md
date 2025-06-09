@@ -1,16 +1,14 @@
 ---
-stage: Software Supply Chain Security
+stage: Govern
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Troubleshooting LDAP
 ---
 
-{{< details >}}
+# Troubleshooting LDAP
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
 If you are an administrator, use the following information to troubleshoot LDAP.
 
@@ -54,19 +52,16 @@ the following:
 main: # 'main' is the GitLab 'provider ID' of this LDAP server
   label: 'LDAP'
   host: 'ldap.example.com'
-  # ...
+  ...
   group_base: 'cn=my_group,ou=groups,dc=example,dc=com'
   admin_group: 'my_admin_group'
 ```
 
 #### Query LDAP
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** Self-managed
 
 The following allows you to perform a search in LDAP using the rails console.
 Depending on what you're trying to do, it may make more sense to query [a user](#query-a-user-in-ldap)
@@ -124,10 +119,10 @@ established but GitLab doesn't show you LDAP users in the output, one of the
 following is most likely true:
 
 - The `bind_dn` user doesn't have enough permissions to traverse the user tree.
-- The users don't fall under the [configured `base`](_index.md#configure-ldap).
-- The [configured `user_filter`](_index.md#set-up-ldap-user-filter) blocks access to the users.
+- The users don't fall under the [configured `base`](index.md#configure-ldap).
+- The [configured `user_filter`](index.md#set-up-ldap-user-filter) blocks access to the users.
 
-In this case, you can confirm which of the previous is true using
+In this case, you con confirm which of the above is true using
 [ldapsearch](#ldapsearch) with the existing LDAP configuration in your
 `/etc/gitlab/gitlab.rb`.
 
@@ -136,14 +131,14 @@ In this case, you can confirm which of the previous is true using
 A user can have trouble signing in for any number of reasons. To get started,
 here are some questions to ask yourself:
 
-- Does the user fall under the [configured `base`](_index.md#configure-ldap) in
+- Does the user fall under the [configured `base`](index.md#configure-ldap) in
   LDAP? The user must fall under this `base` to sign in.
-- Does the user pass through the [configured `user_filter`](_index.md#set-up-ldap-user-filter)?
+- Does the user pass through the [configured `user_filter`](index.md#set-up-ldap-user-filter)?
   If one is not configured, this question can be ignored. If it is, then the
   user must also pass through this filter to be allowed to sign in.
   - Refer to our documentation on [debugging the `user_filter`](#debug-ldap-user-filter).
 
-If the previous questions are both okay, the next place to look for the problem is
+If the above are both okay, the next place to look for the problem is
 the logs themselves while reproducing the issue.
 
 - Ask the user to sign in and let it fail.
@@ -161,11 +156,7 @@ investigate further.
 
 #### Users see an error "Invalid login or password."
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/438144) in GitLab 16.10.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/438144) in GitLab 16.10.
 
 If users see this error, it might be because they are trying to sign in using the **Standard** sign-in form instead of the **LDAP** sign-in form.
 
@@ -191,7 +182,7 @@ may see the following message: `Access denied for your LDAP account`.
 
 We have a workaround, based on toggling the access level of affected users:
 
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin area**.
 1. Select **Overview > Users**.
 1. Select the name of the affected user.
 1. In the upper-right corner, select **Edit**.
@@ -206,7 +197,7 @@ The user should now be able to sign in.
 #### Email has already been taken
 
 A user tries to sign in with the correct LDAP credentials, is denied access,
-and the [production.log](../../logs/_index.md#productionlog) shows an error that looks like this:
+and the [production.log](../../logs/index.md#productionlog) shows an error that looks like this:
 
 ```plaintext
 (LDAP) Error saving user <USER DN> (email@example.com): ["Email has already been taken"]
@@ -236,7 +227,7 @@ This shows you which user has this email address. One of two steps must be taken
   associates this profile to the LDAP identity.
 
 The user can do either of these steps
-[in their profile](../../../user/profile/_index.md#access-your-user-profile) or an administrator can do it.
+[in their profile](../../../user/profile/index.md#access-your-user-profile) or an administrator can do it.
 
 #### Projects limit errors
 
@@ -248,7 +239,7 @@ field contains no data:
 
 To resolve this:
 
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin area**.
 1. Select **Settings > General**.
 1. Expand both of the following:
    - **Account and limit**.
@@ -259,7 +250,7 @@ To resolve this:
 #### Debug LDAP user filter
 
 [`ldapsearch`](#ldapsearch) allows you to test your configured
-[user filter](_index.md#set-up-ldap-user-filter)
+[user filter](index.md#set-up-ldap-user-filter)
 to confirm that it returns the users you expect it to return.
 
 ```shell
@@ -275,12 +266,9 @@ ldapsearch -H ldaps://$host:$port -D "$bind_dn" -y bind_dn_password.txt  -b "$ba
 
 #### Sync all users
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** Self-managed
 
 The output from a manual [user sync](ldap_synchronization.md#user-sync) can show you what happens when
 GitLab tries to sync its users against LDAP. Enter the [rails console](#rails-console)
@@ -296,12 +284,9 @@ Next, [learn how to read the output](#example-console-output-after-a-user-sync).
 
 ##### Example console output after a user sync
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** Self-managed
 
 The output from a [manual user sync](#sync-all-users) is very verbose, and a
 single user's successful sync can look like this:
@@ -363,14 +348,14 @@ memberof: cn=admin_staff,ou=people,dc=example,dc=com
 uid: John
 ```
 
-If the user wasn't found in LDAP with either the DN or email, you might see the
+If the user wasn't found in LDAP with either the DN or email, you may see the
 following message instead:
 
 ```shell
 LDAP search error: No Such Object
 ```
 
-In this case, the user is blocked:
+...in which case the user is blocked:
 
 ```shell
   User Update (0.4ms)  UPDATE "users" SET "state" = $1, "updated_at" = $2 WHERE "users"."id" = $3  [["state", "ldap_blocked"], ["updated_at", "2019-10-18 15:46:22.902177"], ["id", 20]]
@@ -394,16 +379,13 @@ Gitlab::Auth::Ldap::Person.find_by_uid('<uid>', adapter)
 
 ### Group memberships
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** Self-managed
 
 #### Memberships not granted
 
-Sometimes you may think a particular user should be added to a GitLab group through
+Sometimes you may think a particular user should be added to a GitLab group via
 LDAP group sync, but for some reason it's not happening. You can check several
 things to debug the situation.
 
@@ -412,7 +394,7 @@ things to debug the situation.
 - Ensure the correct [LDAP group link is added to the GitLab group](ldap_synchronization.md#add-group-links).
 - Check that the user has an LDAP identity:
   1. Sign in to GitLab as an administrator user.
-  1. On the left sidebar, at the bottom, select **Admin**.
+  1. On the left sidebar, at the bottom, select **Admin area**.
   1. On the left sidebar, select **Overview > Users**.
   1. Search for the user.
   1. Open the user by selecting their name. Do not select **Edit**.
@@ -424,18 +406,18 @@ things to debug the situation.
   and press **Sync now** (sync one group) or [run the group sync Rake task](../../raketasks/ldap.md#run-a-group-sync)
   (sync all groups).
 
-If all of the checks looks good, jump in to a little more advanced debugging in
+If all of the above looks good, jump in to a little more advanced debugging in
 the rails console.
 
 1. Enter the [rails console](#rails-console).
 1. Choose a GitLab group to test with. This group should have an LDAP group link
    already configured.
-1. Enable debug logging, find the chosen GitLab group, and [sync it with LDAP](#sync-one-group).
+1. [Enable debug logging, find the above GitLab group, and sync it with LDAP](#sync-one-group).
 1. Look through the output of the sync. See [example log output](#example-console-output-after-a-group-sync)
    for how to read the output.
 1. If you still aren't able to see why the user isn't being added, [query the LDAP group directly](#query-a-group-in-ldap)
    to see what members are listed.
-1. Is the user's DN or UID in one of the lists from the queried group? One of the DNs or
+1. Is the user's DN or UID in one of the lists from the above output? One of the DNs or
    UIDs here should match the 'Identifier' from the LDAP identity checked earlier. If it doesn't,
    the user does not appear to be in the LDAP group.
 
@@ -449,7 +431,7 @@ To resolve this issue in GitLab 16.8 and later, you can invite service accounts 
 
 When [Administrator sync](ldap_synchronization.md#administrator-sync) has been configured
 but the configured users aren't granted the correct administrator privileges, confirm
-that the following conditions are true:
+the following are true:
 
 - A [`group_base` is also configured](ldap_synchronization.md#group-sync).
 - The configured `admin_group` in the `gitlab.rb` is a CN, rather than a DN or an array.
@@ -458,7 +440,7 @@ that the following conditions are true:
   credentials. GitLab only grants administrator access to the users whose
   accounts are already connected to LDAP.
 
-If all the previous conditions are true and the users are still not getting access,
+If all the above are true and the users are still not getting access,
 [run a manual group sync](#sync-all-groups) in the rails console and
 [look through the output](#example-console-output-after-a-group-sync) to see what happens when
 GitLab syncs the `admin_group`.
@@ -504,7 +486,7 @@ but there was a typo in the domain. After the domain setting was fixed, the **Sy
 ##### Missing LDAP configuration on Sidekiq nodes
 
 The **Sync now** button becomes stuck when GitLab is scaled over multiple nodes and the LDAP configuration is missing from
-[the `/etc/gitlab/gitlab.rb` on the nodes running Sidekiq](../../sidekiq/_index.md#configure-ldap-and-user-or-group-synchronization).
+[the `/etc/gitlab/gitlab.rb` on the nodes running Sidekiq](../../sidekiq/index.md#configure-ldap-and-user-or-group-synchronization).
 In this case, the Sidekiq jobs seem to disappear.
 
 LDAP is required on the Sidekiq nodes because LDAP has multiple jobs that are
@@ -516,18 +498,15 @@ run asynchronously that require a local LDAP configuration:
 You can test whether missing LDAP configuration is the problem by running [the Rake task to check LDAP](#ldap-check)
 on each node that is running Sidekiq. If LDAP is set up correctly on this node, it connects to the LDAP server and returns users.
 
-To solve this issue, [configure LDAP](../../sidekiq/_index.md#configure-ldap-and-user-or-group-synchronization) on the Sidekiq nodes.
+To solve this issue, [configure LDAP](../../sidekiq/index.md#configure-ldap-and-user-or-group-synchronization) on the Sidekiq nodes.
 When configured, run [the Rake task to check LDAP](#ldap-check) to confirm
 that the GitLab node can connect to LDAP.
 
 #### Sync all groups
 
-{{< alert type="note" >}}
-
+NOTE:
 To sync all groups manually when debugging is unnecessary,
 [use the Rake task](../../raketasks/ldap.md#run-a-group-sync) instead.
-
-{{< /alert >}}
 
 The output from a manual [group sync](ldap_synchronization.md#group-sync) can show you what happens
 when GitLab syncs its LDAP group memberships against LDAP. Enter the [rails console](#rails-console)
@@ -569,19 +548,16 @@ Members in 'ldap_group_1' LDAP group: ["uid=john0,ou=people,dc=example,dc=com",
 "uid=mary4,ou=people,dc=example,dc=com"]
 ```
 
-Shortly after each of the entries, you see a hash of resolved member
+Shortly after each of the above entries, you see a hash of resolved member
 access levels. This hash represents all user DNs GitLab thinks should have
 access to this group, and at which access level (role). This hash is additive,
 and more DNs may be added, or existing entries modified, based on additional
 LDAP group lookups. The very last occurrence of this entry should indicate
 exactly which users GitLab believes should be added to the group.
 
-{{< alert type="note" >}}
-
+NOTE:
 10 is `Guest`, 20 is `Reporter`, 30 is `Developer`, 40 is `Maintainer`
 and 50 is `Owner`.
-
-{{< /alert >}}
 
 ```shell
 Resolved 'my_group' group member access: {"uid=john0,ou=people,dc=example,dc=com"=>30,
@@ -692,12 +668,9 @@ at least either:
 
 The following script updates the emails for all provided users so they aren't blocked or unable to access their accounts.
 
-{{< alert type="note" >}}
-
+NOTE:
 The following script requires that any new accounts with the new
 email address are removed first. Email addresses must be unique in GitLab.
-
-{{< /alert >}}
 
 Go to the [rails console](#rails-console) and then run:
 
@@ -774,11 +747,8 @@ You can solve this error in two ways.
 This solution is suitable when the LDAP servers are replicas of each other, and the affected users should be able to sign in using a configured LDAP server.
 For example, if a load balancer is now used to manage LDAP high availability and a separate secondary sign-in option is no longer needed.
 
-{{< alert type="note" >}}
-
+NOTE:
 If the LDAP servers aren't replicas of each other, this solution stops affected users from being able to sign in.
-
-{{< /alert >}}
 
 To [rename references to the LDAP server](../../raketasks/ldap.md#other-options) that is no longer configured, run:
 
@@ -809,7 +779,7 @@ end; nil
 
 ## Expired license causes errors with multiple LDAP servers
 
-Using [multiple LDAP servers](_index.md#use-multiple-ldap-servers) requires a valid license. An expired license can
+Using [multiple LDAP servers](index.md#use-multiple-ldap-servers) requires a valid license. An expired license can
 cause:
 
 - `502` errors in the web interface.
@@ -823,7 +793,7 @@ To resolve this error, you must apply a new license to the GitLab instance witho
 
 1. Remove or comment out the GitLab configuration lines for all non-primary LDAP servers.
 1. [Reconfigure GitLab](../../restart_gitlab.md#reconfigure-a-linux-package-installation) so that it temporarily uses only one LDAP server.
-1. Enter the [Rails console and add the license key](../../license_file.md#add-a-license-through-the-console).
+1. Enter the [Rails console and add the license key](../../../administration/license_file.md#add-a-license-through-the-console).
 1. Re-enable the additional LDAP servers in the GitLab configuration and reconfigure GitLab again.
 
 ## Users are being removed from group and re-added again
@@ -857,10 +827,10 @@ users, [see what to do when no users are found](#no-users-are-found).
 ### GitLab logs
 
 If a user account is blocked or unblocked due to the LDAP configuration, a
-message is [logged to `application_json.log`](../../logs/_index.md#application_jsonlog).
+message is [logged to `application_json.log`](../../logs/index.md#application_jsonlog).
 
 If there is an unexpected error during an LDAP lookup (configuration error,
-timeout), the sign-in is rejected and a message is [logged to `production.log`](../../logs/_index.md#productionlog).
+timeout), the sign-in is rejected and a message is [logged to `production.log`](../../logs/index.md#productionlog).
 
 ### ldapsearch
 
@@ -918,7 +888,7 @@ identical to what's configured in the `gitlab.rb`.
 
 #### Use ldapsearch with `start_tls` encryption
 
-The previous example performs an LDAP test in plaintext to port 389. If you are using [`start_tls` encryption](_index.md#basic-configuration-settings), in
+The previous example performs an LDAP test in plaintext to port 389. If you are using [`start_tls` encryption](index.md#basic-configuration-settings), in
 the `ldapsearch` command include:
 
 - The `-Z` flag.
@@ -936,7 +906,7 @@ ldapsearch -D "cn=admin,dc=ldap-testing,dc=example,dc=com" \
 
 #### Use ldapsearch with `simple_tls` encryption
 
-If you are using [`simple_tls` encryption](_index.md#basic-configuration-settings) (usually on port 636), include the following in the `ldapsearch` command:
+If you are using [`simple_tls` encryption](index.md#basic-configuration-settings) (usually on port 636), include the following in the `ldapsearch` command:
 
 - The LDAP server FQDN with the `-H` flag and the port.
 - The full constructed URI.
@@ -972,12 +942,9 @@ adfind -h ad.example.org:636 -ssl -u "CN=GitLabSRV,CN=Users,DC=GitLab,DC=org" -u
 
 ### Rails console
 
-{{< alert type="warning" >}}
-
+WARNING:
 It is very easy to create, read, modify, and destroy data with the rails
 console. Be sure to run commands exactly as listed.
-
-{{< /alert >}}
 
 The rails console is a valuable tool to help debug LDAP problems. It allows you to
 directly interact with the application by running commands and seeing how GitLab

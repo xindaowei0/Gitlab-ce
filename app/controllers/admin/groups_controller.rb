@@ -8,9 +8,9 @@ class Admin::GroupsController < Admin::ApplicationController
   feature_category :groups_and_projects, [:create, :destroy, :edit, :index, :members_update, :new, :show, :update]
 
   def index
-    @groups = groups.sort_by_attribute(@sort = pagination_params[:sort])
-    @groups = @groups.search(safe_params[:name]) if safe_params[:name].present?
-    @groups = @groups.page(pagination_params[:page])
+    @groups = groups.sort_by_attribute(@sort = params[:sort])
+    @groups = @groups.search(params[:name]) if params[:name].present?
+    @groups = @groups.page(params[:page])
   end
 
   # rubocop: disable CodeReuse/ActiveRecord
@@ -21,10 +21,10 @@ class Admin::GroupsController < Admin::ApplicationController
     # the Group with statistics).
     @group = Group.with_statistics.find(group&.id)
     @members = present_members(
-      group_members.order("access_level DESC").page(safe_params[:members_page]))
+      group_members.order("access_level DESC").page(params[:members_page]))
     @requesters = present_members(
       AccessRequestsFinder.new(@group).execute(current_user))
-    @projects = @group.projects.with_statistics.page(safe_params[:projects_page])
+    @projects = @group.projects.with_statistics.page(params[:projects_page])
   end
   # rubocop: enable CodeReuse/ActiveRecord
 
@@ -39,7 +39,7 @@ class Admin::GroupsController < Admin::ApplicationController
 
   def create
     response = ::Groups::CreateService.new(current_user,
-      group_params.with_defaults(organization_id: Current.organization.id)).execute
+      group_params.with_defaults(organization_id: Current.organization_id)).execute
     @group = response[:group]
 
     if response.success?
@@ -53,7 +53,7 @@ class Admin::GroupsController < Admin::ApplicationController
   def update
     @group.build_admin_note unless @group.admin_note
 
-    if Groups::UpdateService.new(@group, current_user, group_params).execute
+    if @group.update(group_params)
       unless Gitlab::Utils.to_boolean(group_params['runner_registration_enabled'])
         Ci::Runners::ResetRegistrationTokenService.new(@group, current_user).execute
       end
@@ -75,11 +75,11 @@ class Admin::GroupsController < Admin::ApplicationController
   private
 
   def groups
-    Group.with_statistics.with_namespace_details.with_route
+    Group.with_statistics.with_route
   end
 
   def group
-    @group ||= Group.find_by_full_path(params.permit(:id)[:id])
+    @group ||= Group.find_by_full_path(params[:id])
   end
 
   def group_members
@@ -110,10 +110,6 @@ class Admin::GroupsController < Admin::ApplicationController
         :note
       ] }
     ]
-  end
-
-  def safe_params
-    params.permit(:name, :members_page, :projects_page)
   end
 end
 

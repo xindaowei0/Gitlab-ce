@@ -24,6 +24,7 @@ describe('projects/settings/components/shared_runners', () => {
         isDisabledAndUnoverridable: false,
         isLoading: false,
         updatePath: TEST_UPDATE_PATH,
+        isCreditCardValidationRequired: false,
         ...props,
       },
       stubs: {
@@ -60,7 +61,7 @@ describe('projects/settings/components/shared_runners', () => {
     });
 
     it('renders text explaining why the toggle is disabled', () => {
-      expect(findSharedRunnersToggle().text()).toContain(
+      expect(findSharedRunnersToggle().text()).toEqual(
         'Instance runners are disabled in the group settings.',
       );
     });

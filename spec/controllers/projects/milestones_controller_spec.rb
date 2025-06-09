@@ -68,11 +68,11 @@ RSpec.describe Projects::MilestonesController, feature_category: :team_planning 
     context "as html" do
       def render_index(project:, page:, search_title: '')
         get :index, params: {
-          namespace_id: project.namespace.id,
-          project_id: project.id,
-          search_title: search_title,
-          page: page
-        }
+                      namespace_id: project.namespace.id,
+                      project_id: project.id,
+                      search_title: search_title,
+                      page: page
+                    }
       end
 
       it "queries only projects milestones" do
@@ -254,7 +254,7 @@ RSpec.describe Projects::MilestonesController, feature_category: :team_planning 
         expect(response).to have_gitlab_http_status(:conflict)
         expect(json_response).to include "errors" => [
           format(
-            _("Someone edited this %{model_name} at the same time you did. Please refresh your browser and make sure your changes will not unintentionally remove theirs."),
+            _("Someone edited this %{model_name} at the same time you did. Please refresh your browser and make sure your changes will not unintentionally remove theirs."), # rubocop:disable Layout/LineLength
             model_name: _('milestone')
           )
         ]

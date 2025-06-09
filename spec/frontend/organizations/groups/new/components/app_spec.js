@@ -15,7 +15,6 @@ import {
   VISIBILITY_LEVEL_PUBLIC_INTEGER,
   VISIBILITY_LEVEL_PUBLIC_STRING,
 } from '~/visibility_level/constants';
-import { HTTP_STATUS_OK, HTTP_STATUS_INTERNAL_SERVER_ERROR } from '~/lib/utils/http_status';
 import waitForPromises from 'helpers/wait_for_promises';
 
 jest.mock('~/lib/utils/url_utility');
@@ -79,11 +78,13 @@ describe('OrganizationGroupsNewApp', () => {
     expect(findAllParagraphs().at(0).text()).toMatchInterpolatedText(
       'Groups allow you to manage and collaborate across multiple projects. Members of a group have access to all of its projects.',
     );
-    expect(findAllLinks().at(0).props('href')).toBe(helpPagePath('user/group/index'));
+    expect(findAllLinks().at(0).attributes('href')).toBe(helpPagePath('user/group/index'));
     expect(findAllParagraphs().at(1).text()).toContain(
       'Groups can also be nested by creating subgroups.',
     );
-    expect(findAllLinks().at(1).props('href')).toBe(helpPagePath('user/group/subgroups/index'));
+    expect(findAllLinks().at(1).attributes('href')).toBe(
+      helpPagePath('user/group/subgroups/index'),
+    );
   });
 
   it('renders form and passes correct props', () => {
@@ -109,9 +110,7 @@ describe('OrganizationGroupsNewApp', () => {
   describe('when form is submitted', () => {
     describe('when API is loading', () => {
       beforeEach(async () => {
-        axiosMock
-          .onPost(defaultProvide.groupsOrganizationPath)
-          .reply(HTTP_STATUS_OK, createGroupResponse);
+        axiosMock.onPost(defaultProvide.groupsOrganizationPath).reply(200, createGroupResponse);
         createComponent();
 
         await submitForm();
@@ -125,9 +124,7 @@ describe('OrganizationGroupsNewApp', () => {
 
     describe('when API request is successful', () => {
       beforeEach(async () => {
-        axiosMock
-          .onPost(defaultProvide.groupsOrganizationPath)
-          .reply(HTTP_STATUS_OK, createGroupResponse);
+        axiosMock.onPost(defaultProvide.groupsOrganizationPath).reply(200, createGroupResponse);
         createComponent();
         await submitForm();
         await waitForPromises();
@@ -153,9 +150,7 @@ describe('OrganizationGroupsNewApp', () => {
 
     describe('when API request is not successful', () => {
       beforeEach(async () => {
-        axiosMock
-          .onPost(defaultProvide.groupsOrganizationPath)
-          .reply(HTTP_STATUS_INTERNAL_SERVER_ERROR);
+        axiosMock.onPost(defaultProvide.groupsOrganizationPath).reply(500);
         createComponent();
         await submitForm();
         await waitForPromises();

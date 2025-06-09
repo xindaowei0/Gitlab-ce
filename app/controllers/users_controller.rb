@@ -7,9 +7,6 @@ class UsersController < ApplicationController
   include RendersProjectsList
   include ControllerWithCrossProjectAccessCheck
   include Gitlab::NoteableMetadata
-  include SafeFormatHelper
-
-  FOLLOWERS_FOLLOWING_USERS_PER_PAGE = 21
 
   requires_cross_project_access show: false,
     groups: false,
@@ -24,24 +21,13 @@ class UsersController < ApplicationController
   skip_before_action :authenticate_user!
   prepend_before_action(only: [:show]) { authenticate_sessionless_user!(:rss) }
   before_action :user, except: [:exists]
-  before_action :set_legacy_data
   before_action :authorize_read_user_profile!, only: [
     :calendar, :calendar_activities, :groups, :projects, :contributed, :starred, :snippets, :followers, :following
   ]
   before_action only: [:exists] do
     check_rate_limit!(:username_exists, scope: request.ip)
   end
-  before_action only: [
-    :show,
-    :activity,
-    :groups,
-    :projects,
-    :contributed,
-    :starred,
-    :snippets,
-    :followers,
-    :following
-  ] do
+  before_action only: [:show] do
     push_frontend_feature_flag(:profile_tabs_vue, current_user)
   end
 
@@ -66,8 +52,7 @@ class UsersController < ApplicationController
       end
 
       format.json do
-        msg = safe_format("This endpoint is deprecated. Use %{user_activity_path} instead.",
-          user_activity_path: user_activity_path)
+        msg = "This endpoint is deprecated. Use %s instead." % user_activity_path
         render json: { message: msg }, status: :not_found
       end
     end
@@ -144,13 +129,13 @@ class UsersController < ApplicationController
 
   def followers
     present_users do
-      @user_followers = user.followers.page(params[:page]).per(FOLLOWERS_FOLLOWING_USERS_PER_PAGE)
+      @user_followers = user.followers.page(params[:page])
     end
   end
 
   def following
     present_users do
-      @user_following = user.followees.page(params[:page]).per(FOLLOWERS_FOLLOWING_USERS_PER_PAGE)
+      @user_following = user.followees.page(params[:page])
     end
   end
 
@@ -165,15 +150,7 @@ class UsersController < ApplicationController
       format.json do
         projects = yield
 
-        pager_json(
-          "shared/projects/_list",
-          projects.count,
-          projects: projects,
-          skip_pagination: skip_pagination,
-          skip_namespace: skip_namespace,
-          compact_mode: compact_mode,
-          card_mode: card_mode
-        )
+        pager_json("shared/projects/_list", projects.count, projects: projects, skip_pagination: skip_pagination, skip_namespace: skip_namespace, compact_mode: compact_mode, card_mode: card_mode)
       end
     end
   end
@@ -201,16 +178,14 @@ class UsersController < ApplicationController
     rescue StandardError
       Date.today
     end
-
     @events = contributions_calendar.events_by_date(@calendar_date).map(&:present)
-    Events::RenderService.new(current_user).execute(@events)
 
     render 'calendar_activities', layout: false
   end
 
   def exists
     if Gitlab::CurrentSettings.signup_enabled? || current_user
-      render json: { exists: Namespace.username_reserved?(params[:username]) }
+      render json: { exists: !!Namespace.without_project_namespaces.find_by_path_or_name(params[:username]) }
     else
       render json: { error: _('You must be authenticated to access this path.') }, status: :unauthorized
     end
@@ -253,9 +228,7 @@ class UsersController < ApplicationController
   end
 
   def contributed_projects
-    ContributedProjectsFinder.new(
-      user: user, current_user: current_user, params: { sort: 'latest_activity_desc' }
-    ).execute
+    ContributedProjectsFinder.new(user).execute(current_user, order_by: 'latest_activity_desc')
   end
 
   def starred_projects
@@ -294,7 +267,7 @@ class UsersController < ApplicationController
 
   def load_groups
     groups = JoinedGroupsFinder.new(user).execute(current_user)
-    @groups = groups.with_namespace_details.page(params[:page]).without_count
+    @groups = groups.page(params[:page]).without_count
 
     prepare_groups_for_rendering(@groups)
   end
@@ -333,12 +306,6 @@ class UsersController < ApplicationController
       # don't display projects marked for deletion
       not_aimed_for_deletion: true
     }
-  end
-
-  def set_legacy_data
-    controller_action = params[:action]
-    @action = controller_action.gsub('show', 'overview')
-    @endpoint = request.path
   end
 end
 

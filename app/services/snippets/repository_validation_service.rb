@@ -2,9 +2,6 @@
 
 module Snippets
   class RepositoryValidationService
-    INVALID_REPOSITORY = :invalid_snippet_repository
-    SNIPPET_NOT_FOUND = :snippet_not_found
-
     attr_reader :current_user, :snippet, :repository
 
     RepositoryValidationError = Class.new(StandardError)
@@ -12,12 +9,13 @@ module Snippets
     def initialize(user, snippet)
       @current_user = user
       @snippet = snippet
-
-      @repository = snippet&.repository
+      @repository = snippet.repository
     end
 
     def execute
-      return ServiceResponse.error(message: 'No snippet found.', reason: SNIPPET_NOT_FOUND) unless snippet
+      if snippet.nil?
+        return service_response_error('No snippet found.', 404)
+      end
 
       check_branch_count!
       check_branch_name_default!
@@ -27,7 +25,7 @@ module Snippets
 
       ServiceResponse.success(message: 'Valid snippet repository.')
     rescue RepositoryValidationError => e
-      ServiceResponse.error(message: "Error: #{e.message}", reason: INVALID_REPOSITORY)
+      ServiceResponse.error(message: "Error: #{e.message}", http_status: 400)
     end
 
     private

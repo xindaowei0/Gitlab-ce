@@ -12,14 +12,6 @@ RSpec.describe DeploymentMetrics do
       it { is_expected.to be_falsy }
     end
 
-    context 'when deployment is nil' do
-      let_it_be(:project) { create(:project) }
-
-      subject { described_class.new(project, nil).has_metrics? }
-
-      it { is_expected.to be_falsy }
-    end
-
     context 'when deployment is success' do
       let(:deployment) { create(:deployment, :success) }
 
@@ -34,7 +26,7 @@ RSpec.describe DeploymentMetrics do
           allow(deployment.project).to receive(:find_or_initialize_integration).with('prometheus').and_return prometheus_integration
         end
 
-        it { is_expected.to be_falsy }
+        it { is_expected.to be_truthy }
       end
 
       context 'with a Prometheus integration that cannot query' do

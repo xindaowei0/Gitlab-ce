@@ -1,16 +1,14 @@
 ---
-stage: Application Security Testing
+stage: Secure
 group: Secret Detection
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Automatic response to leaked secrets
 ---
 
-{{< details >}}
+# Automatic response to leaked secrets
 
-- Tier: Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 GitLab Secret Detection automatically responds when it finds certain types of leaked secrets.
 Automatic responses can:
@@ -22,9 +20,9 @@ Automatic responses can:
 
 GitLab supports automatic response for the following types of secrets:
 
-| Secret type | Action taken | Supported on GitLab.com | Supported in GitLab Self-Managed |
+| Secret type | Action taken | Supported on GitLab.com | Supported in self-managed |
 | ----- | --- | --- | --- |
-| GitLab [personal access tokens](../../profile/personal_access_tokens.md) | Immediately revoke token, send email to owner | ✅ | ✅ [15.9 and later](https://gitlab.com/gitlab-org/gitlab/-/issues/371658) |
+| GitLab [Personal access tokens](../../profile/personal_access_tokens.md) | Immediately revoke token, send email to owner | ✅ | ✅ [15.9 and later](https://gitlab.com/gitlab-org/gitlab/-/issues/371658) |
 | Amazon Web Services (AWS) [IAM access keys](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html) | Notify AWS | ✅ | ⚙ |
 | Google Cloud [service account keys](https://cloud.google.com/iam/docs/best-practices-for-managing-service-account-keys), [API keys](https://cloud.google.com/docs/authentication/api-keys), and [OAuth client secrets](https://support.google.com/cloud/answer/6158849#rotate-client-secret) | Notify Google Cloud | ✅ | ⚙ |
 | Postman [API keys](https://learning.postman.com/docs/developer/postman-api/authentication/) | Notify Postman; Postman [notifies the key owner](https://learning.postman.com/docs/administration/managing-your-team/secret-scanner/#protect-postman-api-keys-in-gitlab) | ✅ | ⚙ |
@@ -32,15 +30,11 @@ GitLab supports automatic response for the following types of secrets:
 **Component legend**
 
 - ✅ - Available by default
-- ⚙ - Requires manual integration using a Token Revocation API
+- ⚙ - Requires manual integration using a [Token Revocation API](../../../development/sec/token_revocation_api.md)
 
 ## Feature availability
 
-{{< history >}}
-
-- [Enabled for non-default branches](https://gitlab.com/gitlab-org/gitlab/-/issues/299212) in GitLab 15.11.
-
-{{< /history >}}
+> - [Enabled for non-default branches](https://gitlab.com/gitlab-org/gitlab/-/issues/299212) in GitLab 15.11.
 
 Credentials are only post-processed when Secret Detection finds them:
 
@@ -75,7 +69,8 @@ accDescr: How a post-processing hook revokes a secret in the GitLab application.
    (**4** and **5**) to determine which kinds of secrets can be automatically revoked.
 1. The worker sends (**6** and **7**) the list of detected secrets which the GitLab Token Revocation API is able to
    revoke.
-1. The GitLab Token Revocation API sends (**8** and **9**) each revocable token to their respective vendor's [Partner API](#implement-a-partner-api).
+1. The GitLab Token Revocation API sends (**8** and **9**) each revocable token to their respective vendor's [Partner API](#implement-a-partner-api). See the [GitLab Token Revocation API](../../../development/sec/token_revocation_api.md)
+   documentation for more information.
 
 ## Partner program for leaked-credential notifications
 
@@ -114,8 +109,8 @@ accDescr: How a Partner API should receive and respond to leaked token revocatio
 1. The Partner API [verifies the signature](#verifying-the-request) against the actual request body, using the public key (**4**).
 1. The Partner API processes the leaked tokens, which may involve automatic revocation (**5**).
 1. The Partner API responds to the GitLab Token Revocation API (**6**) with the appropriate HTTP status code:
-   - A successful response code (HTTP 200 through 299) acknowledges that the partner has received and processed the request.
-   - An error code (HTTP 400 or higher) causes the GitLab Token Revocation API to retry the request.
+    - A successful response code (HTTP 200 through 299) acknowledges that the partner has received and processed the request.
+    - An error code (HTTP 400 or higher) causes the GitLab Token Revocation API to retry the request.
 
 #### Revocation request
 

@@ -188,152 +188,12 @@ RSpec.describe Groups::ChildrenController, feature_category: :groups_and_project
           expect(response).to have_gitlab_http_status(:ok)
         end
 
-        context 'when items more than Kaminari.config.default_per_page' do
-          let_it_be(:filter) { 'filtered-group' }
-          let_it_be(:per_page) { 2 }
-          let_it_be(:params) { { group_id: group.to_param, filter: filter } }
-          let_it_be(:subgroups) { Array.new(per_page) { create(:group, parent: group) } }
-          let_it_be(:sub_subgroups) { subgroups.map { |subgroup| create(:group, parent: subgroup) } }
-          let_it_be(:matching_descendants) do
-            sub_subgroups.map.with_index do |sub_subgroup, index|
-              Array.new(per_page) do |descendant_index|
-                formatted_index = "#{index}#{descendant_index}"
-                create(:group, :public, parent: sub_subgroup, name: "#{filter}-#{formatted_index}")
-              end
-            end.flatten
-          end
-
-          before do
-            allow(Kaminari.config).to receive(:default_per_page).and_return(per_page)
-          end
-
-          it 'does not throw ArgumentError for N+1 queries' do
-            get :index, params: params, format: :json
-
-            expect(response).to have_gitlab_http_status(:ok)
-          end
-
-          it 'paginates correctly' do
-            expected_ids = [subgroups.last, sub_subgroups.last, matching_descendants.last(2)].flatten.pluck(:id)
-
-            get :index, params: params.merge(page: 2), format: :json
-
-            result_ids = descendant_ids(json_response)
-
-            expect(result_ids).to match_array(expected_ids)
-          end
-
-          context 'with a single page' do
-            let_it_be(:params) { params.merge(per_page: matching_descendants.size) }
-
-            it 'returns the correct pagination headers with per_page' do
-              get :index, params: params, format: :json
-
-              expect(response.header).to match(hash_including(
-                "X-Per-Page" => "4",
-                "X-Page" => "1",
-                "X-Next-Page" => "",
-                "X-Prev-Page" => "",
-                "X-Total" => "4",
-                "X-Total-Pages" => "1"
-              ))
-            end
-          end
-        end
-
         it 'includes pagination headers' do
-          create_list(:group, 2, :public, parent: public_subgroup)
+          2.times { |i| create(:group, :public, parent: public_subgroup, name: "filterme#{i}") }
 
-          get :index, params: { group_id: group.to_param, per_page: 1 }, format: :json
+          get :index, params: { group_id: group.to_param, filter: 'filter', per_page: 1 }, format: :json
 
           expect(response).to include_pagination_headers
-        end
-      end
-
-      context 'with active parameter' do
-        let_it_be(:group) { create(:group) }
-
-        let_it_be(:active_child) { create(:group, parent: group) }
-
-        let_it_be(:marked_for_deletion_child) { create(:group_with_deletion_schedule, parent: group) }
-        let_it_be(:marked_for_deletion_project) do
-          create(:project, :public, group: group, marked_for_deletion_at: Date.current)
-        end
-
-        let_it_be(:archived_project) { create(:project, :archived, :public, group: group) }
-        let_it_be(:archived_child) do
-          create(:group, parent: group, namespace_settings: create(:namespace_settings, archived: true))
-        end
-
-        shared_examples 'endpoint that returns all child' do
-          it 'returns all child', :aggregate_failures do
-            make_request
-
-            expect(response).to have_gitlab_http_status(:ok)
-            expect(descendant_ids(json_response))
-              .to contain_exactly(
-                active_child.id,
-                marked_for_deletion_child.id,
-                marked_for_deletion_project.id,
-                archived_child.id,
-                archived_project.id
-              )
-          end
-        end
-
-        context 'when true' do
-          subject(:make_request) { get :index, params: { group_id: group.to_param, active: true }, format: :json }
-
-          it 'returns active child', :aggregate_failures do
-            make_request
-
-            expect(response).to have_gitlab_http_status(:ok)
-            expect(descendant_ids(json_response)).to contain_exactly(active_child.id)
-          end
-
-          context 'when group_descendants_active_filter flag is disabled' do
-            before do
-              stub_feature_flags(group_descendants_active_filter: false)
-            end
-
-            it_behaves_like 'endpoint that returns all child'
-          end
-
-          context 'when group is inactive' do
-            let_it_be(:deletion_schedule) { create(:group_deletion_schedule, group: group) }
-
-            it_behaves_like 'endpoint that returns all child'
-          end
-        end
-
-        context 'when false' do
-          subject(:make_request) { get :index, params: { group_id: group.to_param, active: false }, format: :json }
-
-          it 'returns inactive child', :aggregate_failures do
-            make_request
-
-            expect(response).to have_gitlab_http_status(:ok)
-            expect(descendant_ids(json_response)).to contain_exactly(
-              marked_for_deletion_child.id,
-              marked_for_deletion_project.id,
-              archived_child.id,
-              archived_project.id
-            )
-          end
-
-          context 'when group_descendants_active_filter flag is disabled' do
-            before do
-              stub_feature_flags(group_descendants_active_filter: false)
-            end
-
-            it_behaves_like 'endpoint that returns all child'
-          end
-
-          context 'when group is inactive' do
-            let_it_be(:deletion_schedule) { create(:group_deletion_schedule, group: group) }
-
-            it_behaves_like 'endpoint that returns all child'
-          end
         end
       end
 
@@ -413,9 +273,7 @@ RSpec.describe Groups::ChildrenController, feature_category: :groups_and_project
 
             matched_project.update!(namespace: public_subgroup)
 
-            # TODO remove + 1 after we stop manually reloading namespace_details in
-            # https://gitlab.com/gitlab-org/gitlab/-/issues/545723
-            expect { get_filtered_list }.not_to exceed_query_limit(control).with_threshold(extra_queries_for_hierarchies + 1)
+            expect { get_filtered_list }.not_to exceed_query_limit(control).with_threshold(extra_queries_for_hierarchies)
           end
         end
       end
@@ -495,12 +353,6 @@ RSpec.describe Groups::ChildrenController, feature_category: :groups_and_project
 
         expect(response).to have_gitlab_http_status(:ok)
       end
-    end
-  end
-
-  def descendant_ids(data)
-    Array.wrap(data).flat_map do |item|
-      [item['id'], descendant_ids(item['children'])].flatten
     end
   end
 end

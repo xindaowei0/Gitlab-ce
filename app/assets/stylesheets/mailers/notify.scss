@@ -16,25 +16,25 @@
 
 // stylelint-disable-next-line gitlab/no-gl-class
 .gl-label-text-light {
-  color: $gl-label-dark-text-color;
+  color: $white;
 }
 
 // stylelint-disable-next-line gitlab/no-gl-class
 .gl-label-text-dark {
-  color: $gl-label-light-text-color;
+  color: $gl-text-color;
 }
 
 // stylelint-disable-next-line gitlab/no-gl-class
 .gl-label-text-scoped {
   padding: 0 5px;
-  color: $gl-label-scoped-text-color;
+  color: $gl-text-color;
 }
 
 .content {
   .markdown-code-block pre.code {
     padding: $gl-padding-8 $input-horizontal-padding;
     margin: 0 0 $gl-padding-8;
-    border: 1px solid $gl-border-color-default;
+    border: 1px solid $gray-100;
     border-radius: $border-radius-small;
   }
 }

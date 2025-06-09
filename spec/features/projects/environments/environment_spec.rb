@@ -184,7 +184,7 @@ RSpec.describe 'Environment', feature_category: :environment_management do
             it 'does allow to play manual action' do
               expect(action).to be_manual
 
-              click_button('Deploy to…')
+              click_button('Deploy to...')
 
               expect { click_button(action.name) }
                 .not_to change { Ci::Pipeline.count }
@@ -294,7 +294,7 @@ RSpec.describe 'Environment', feature_category: :environment_management do
     let(:project) { create(:project, :repository) }
 
     let!(:environment) do
-      create(:environment, :with_review_app, project: project, ref: 'feature', user: user)
+      create(:environment, :with_review_app, project: project, ref: 'feature')
     end
 
     it 'user visits environment page', :js do

@@ -15,18 +15,12 @@ exports[`SearchItem should render the item 1`] = `
     src="https://www.gravatar.com/avatar/a9638f4ec70148d51e56bf05ad41e993?s=80&d=identicon"
   />
   <span
-    class="gl-flex gl-gap-2 gl-items-center gl-min-w-0"
+    class="gl-flex gl-flex-col"
   >
     <span
-      class="gl-text-strong gl-truncate"
+      class="gl-text-gray-900"
     >
       Cole Dickinson
-    </span>
-    <span
-      aria-hidden="true"
-      class="gl-text-subtle"
-    >
-      ·
     </span>
   </span>
 </div>
@@ -37,24 +31,18 @@ exports[`SearchItem should render the item 2`] = `
   class="gl-flex gl-items-center"
 >
   <gl-icon-stub
-    class="gl-mr-3 gl-shrink-0"
+    class="gl-flex-shrink-0 gl-mr-3"
     name="users"
     size="16"
     variant="current"
   />
   <span
-    class="gl-flex gl-gap-2 gl-items-center gl-min-w-0"
+    class="gl-flex gl-flex-col"
   >
     <span
-      class="gl-text-strong gl-truncate"
+      class="gl-text-gray-900"
     >
       Manage &gt; Activity
-    </span>
-    <span
-      aria-hidden="true"
-      class="gl-text-subtle"
-    >
-      ·
     </span>
   </span>
 </div>
@@ -71,25 +59,19 @@ exports[`SearchItem should render the item 3`] = `
     entityid="1"
     entityname="MockProject1"
     shape="rect"
-    size="16"
+    size="32"
     src="/project/avatar/1/avatar.png"
   />
   <span
-    class="gl-flex gl-gap-2 gl-items-center gl-min-w-0"
+    class="gl-flex gl-flex-col"
   >
     <span
-      class="gl-text-strong gl-truncate"
+      class="gl-text-gray-900"
     >
       MockProject1
     </span>
     <span
-      aria-hidden="true"
-      class="gl-text-subtle"
-    >
-      ·
-    </span>
-    <span
-      class="gl-text-sm gl-text-subtle gl-truncate"
+      class="gl-text-gray-500 gl-text-sm"
     >
       Gitlab Org / MockProject1
     </span>
@@ -112,18 +94,12 @@ exports[`SearchItem should render the item 4`] = `
     src=""
   />
   <span
-    class="gl-flex gl-gap-2 gl-items-center gl-min-w-0"
+    class="gl-flex gl-flex-col"
   >
     <span
-      class="gl-text-strong gl-truncate"
+      class="gl-text-gray-900"
     >
       Dismiss Cipher with no integrity
-    </span>
-    <span
-      aria-hidden="true"
-      class="gl-text-subtle"
-    >
-      ·
     </span>
   </span>
 </div>

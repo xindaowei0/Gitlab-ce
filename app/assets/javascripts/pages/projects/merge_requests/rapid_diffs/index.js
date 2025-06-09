@@ -1,8 +1,7 @@
 import { initMrPage } from '~/pages/projects/merge_requests/page';
-import { createRapidDiffsApp } from '~/rapid_diffs/app';
+import { DiffFile } from '~/rapid_diffs/diff_file';
+import { DiffFileMounted } from '~/rapid_diffs/diff_file_mounted';
 
 initMrPage();
-
-const app = createRapidDiffsApp();
-app.streamRemainingDiffs();
-app.init();
+customElements.define('diff-file', DiffFile);
+customElements.define('diff-file-mounted', DiffFileMounted);

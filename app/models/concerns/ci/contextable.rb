@@ -9,11 +9,11 @@ module Ci
     ##
     # Variables in the environment name scope.
     #
-    def scoped_variables(environment: expanded_environment_name, dependencies: true)
+    def scoped_variables(environment: expanded_environment_name, dependencies: true, job_attributes: {})
       track_duration do
         pipeline
           .variables_builder
-          .scoped_variables(self, environment: environment, dependencies: dependencies)
+          .scoped_variables(self, environment: environment, dependencies: dependencies, job_attributes: job_attributes)
       end
     end
 
@@ -54,12 +54,6 @@ module Ci
     def simple_variables
       strong_memoize(:simple_variables) do
         scoped_variables(environment: nil)
-      end
-    end
-
-    def manual_variables
-      strong_memoize(:manual_variables) do
-        respond_to?(:job_variables) ? job_variables : []
       end
     end
 

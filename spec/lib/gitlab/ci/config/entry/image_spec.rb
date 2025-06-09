@@ -136,7 +136,7 @@ RSpec.describe Gitlab::Ci::Config::Entry::Image do
           it 'raises an error' do
             expect(entry).not_to be_valid
             expect(entry.errors.first)
-              .to match %r{image executor opts value at `/docker/platform` is not a string}
+              .to match %r{image executor opts '/docker/platform' must be a valid 'string'}
           end
         end
       end
@@ -184,7 +184,7 @@ RSpec.describe Gitlab::Ci::Config::Entry::Image do
           it 'raises an error' do
             expect(entry).not_to be_valid
             expect(entry.errors.first)
-              .to match %r{image executor opts value at `/docker/user` is not a string}
+              .to match %r{image executor opts '/docker/user' must be a valid 'string'}
           end
         end
       end
@@ -194,107 +194,8 @@ RSpec.describe Gitlab::Ci::Config::Entry::Image do
 
         it 'is not valid' do
           expect(entry).not_to be_valid
-          expect(entry.errors.first).to match(
-            %r{image executor opts object property at `/docker/unknown_key` is a disallowed additional property}
-          )
-        end
-      end
-    end
-
-    context 'when configuration specifies kubernetes' do
-      let(:config) { { name: 'image:1.0', kubernetes: {} } }
-
-      it 'is valid' do
-        expect(entry).to be_valid
-      end
-
-      describe '#value' do
-        it "returns kubernetes hash in value" do
-          expect(entry.value).to eq(
-            name: 'image:1.0',
-            executor_opts: {
-              kubernetes: {}
-            }
-          )
-        end
-      end
-
-      context "when kubernetes hash specifies user" do
-        let(:config) { { name: 'image:1.0', kubernetes: { user: 'dave' } } }
-
-        it 'is valid' do
-          expect(entry).to be_valid
-        end
-
-        describe '#value' do
-          it "returns value" do
-            expect(entry.value).to eq(
-              name: 'image:1.0',
-              executor_opts: {
-                kubernetes: { user: 'dave' }
-              }
-            )
-          end
-        end
-
-        context "when user is a UID" do
-          let(:config) { { name: 'image:1.0', kubernetes: { user: '1001' } } }
-
-          it 'is valid' do
-            expect(entry).to be_valid
-          end
-
-          describe '#value' do
-            it "returns value" do
-              expect(entry.value).to eq(
-                name: 'image:1.0',
-                executor_opts: {
-                  kubernetes: { user: '1001' }
-                }
-              )
-            end
-          end
-        end
-
-        context "when user is a UID as int" do
-          let(:config) { { name: 'image:1.0', kubernetes: { user: 1001 } } }
-
-          it 'is valid' do
-            expect(entry).to be_valid
-          end
-
-          describe '#value' do
-            it "returns value" do
-              expect(entry.value).to eq(
-                name: 'image:1.0',
-                executor_opts: {
-                  kubernetes: { user: 1001 }
-                }
-              )
-            end
-          end
-        end
-
-        context "when invalid data type is specified for user option" do
-          let(:config) { { name: 'image:1.0', kubernetes: { user: true } } }
-
-          it 'raises an error' do
-            expect(entry).not_to be_valid
-            expect(entry.errors.first).to eq(
-              'image executor opts value at `/kubernetes/user` is not one of the types: ["string", "integer"]'
-            )
-          end
-        end
-      end
-
-      context "when kubernetes specifies an invalid option" do
-        let(:config) { { name: 'image:1.0', kubernetes: { unknown_key: 'foo' } } }
-
-        it 'is not valid' do
-          expect(entry).not_to be_valid
-          expect(entry.errors.first).to match(
-            %r{image executor opts object property at `/kubernetes/unknown_key` is a disallowed additional property}
-          )
+          expect(entry.errors.first)
+            .to match %r{image executor opts '/docker/unknown_key' must be a valid 'schema'}
         end
       end
     end

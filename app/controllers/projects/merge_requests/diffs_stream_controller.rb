@@ -3,22 +3,30 @@
 module Projects
   module MergeRequests
     class DiffsStreamController < Projects::MergeRequests::ApplicationController
-      include RapidDiffs::StreamingResource
+      include ActionController::Live
 
-      private
+      urgency :low, [:diffs]
 
-      def resource
-        @merge_request
-      end
+      def diffs
+        return render_404 unless ::Feature.enabled?(:rapid_diffs, current_user, type: :wip)
 
-      def render_diff_files_collection(diff_files, view_context)
-        ::RapidDiffs::MergeRequestDiffFileComponent
-          .with_collection(diff_files, merge_request: @merge_request, parallel_view: view == :parallel)
-          .render_in(view_context)
-      end
+        stream_headers
 
-      def sorted?
-        true
+        offset = params[:offset].to_i
+
+        @merge_request.diffs(offset_index: offset).diff_files.each do |diff|
+          response.stream.write(
+            render_to_string(
+              ::RapidDiffs::DiffFileComponent.new(diff_file: diff),
+              layout: false
+            )
+          )
+        end
+
+      rescue StandardError => e
+        response.stream.write e.message
+      ensure
+        response.stream.close
       end
     end
   end

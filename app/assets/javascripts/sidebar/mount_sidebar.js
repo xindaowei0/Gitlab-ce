@@ -14,9 +14,9 @@ import { __ } from '~/locale';
 import { apolloProvider } from '~/graphql_shared/issuable_client';
 import Translate from '~/vue_shared/translate';
 import UserSelect from '~/vue_shared/components/user_select/user_select.vue';
-import SubmitReviewButton from '~/batch_comments/components/submit_review_button.vue';
 import CollapsedAssigneeList from './components/assignees/collapsed_assignee_list.vue';
 import SidebarAssigneesWidget from './components/assignees/sidebar_assignees_widget.vue';
+import SidebarConfidentialityWidget from './components/confidential/sidebar_confidentiality_widget.vue';
 import CopyEmailToClipboard from './components/copy/copy_email_to_clipboard.vue';
 import SidebarDueDateWidget from './components/date/sidebar_date_widget.vue';
 import SidebarEscalationStatus from './components/incidents/sidebar_escalation_status.vue';
@@ -46,21 +46,6 @@ Vue.use(VueApollo);
 
 function getSidebarOptions(sidebarOptEl = document.querySelector('.js-sidebar-options')) {
   return JSON.parse(sidebarOptEl.innerHTML);
-}
-
-function mountSubmitReviewButton(pinia) {
-  if (!window.gon?.features?.improvedReviewExperience) return;
-
-  const el = document.querySelector('#js-submit-review-button');
-
-  // eslint-disable-next-line no-new
-  new Vue({
-    el,
-    pinia,
-    render(h) {
-      return h(SubmitReviewButton);
-    },
-  });
 }
 
 function mountSidebarTodoWidget() {
@@ -142,32 +127,24 @@ function mountSidebarAssigneesWidget() {
   });
 }
 
-function mountSidebarReviewers(mediator, pinia) {
+function mountSidebarReviewers(mediator) {
   const el = document.querySelector('.js-sidebar-reviewers-root');
 
   if (!el) {
     return;
   }
 
-  const {
-    id,
-    iid,
-    fullPath,
-    multipleApprovalRulesAvailable = false,
-    directlyInviteMembers = false,
-  } = getSidebarOptions();
+  const { id, iid, fullPath, multipleApprovalRulesAvailable = false } = getSidebarOptions();
   // eslint-disable-next-line no-new
   new Vue({
     el,
     name: 'SidebarReviewersRoot',
     apolloProvider,
-    pinia,
     provide: {
       issuableIid: String(iid),
       issuableId: String(id),
       projectPath: fullPath,
       multipleApprovalRulesAvailable: parseBoolean(multipleApprovalRulesAvailable),
-      directlyInviteMembers: parseBoolean(directlyInviteMembers),
     },
     render: (createElement) =>
       createElement(SidebarReviewers, {
@@ -343,6 +320,39 @@ export function mountSidebarLabelsWidget() {
   });
 }
 
+function mountSidebarConfidentialityWidget() {
+  const el = document.querySelector('.js-sidebar-confidential-widget-root');
+
+  if (!el) {
+    return null;
+  }
+
+  const { fullPath, iid } = getSidebarOptions();
+  const dataNode = document.getElementById('js-confidential-issue-data');
+  const initialData = JSON.parse(dataNode.innerHTML);
+
+  return new Vue({
+    el,
+    name: 'SidebarConfidentialityWidgetRoot',
+    apolloProvider,
+    provide: {
+      canUpdate: initialData.is_editable,
+      isClassicSidebar: true,
+    },
+    render: (createElement) =>
+      createElement(SidebarConfidentialityWidget, {
+        props: {
+          iid: String(iid),
+          fullPath,
+          issuableType:
+            isInIssuePage() || isInIncidentPage() || isInDesignPage()
+              ? TYPE_ISSUE
+              : TYPE_MERGE_REQUEST,
+        },
+      }),
+  });
+}
+
 function mountSidebarDueDateWidget() {
   const el = document.querySelector('.js-sidebar-due-date-widget-root');
 
@@ -399,7 +409,7 @@ function mountSidebarReferenceWidget() {
   });
 }
 
-function mountIssuableLockForm(store, pinia) {
+function mountIssuableLockForm(store) {
   const el = document.querySelector('.js-sidebar-lock-root');
 
   if (!el || !store) {
@@ -411,7 +421,6 @@ function mountIssuableLockForm(store, pinia) {
   return new Vue({
     el,
     name: 'SidebarLockRoot',
-    pinia,
     store,
     provide: {
       fullPath,
@@ -739,16 +748,17 @@ export function mountAssigneesDropdown() {
   });
 }
 
-export function mountSidebar(mediator, store, pinia) {
+export function mountSidebar(mediator, store) {
   mountSidebarTodoWidget();
   mountSidebarAssigneesWidget();
-  mountSidebarReviewers(mediator, pinia);
+  mountSidebarReviewers(mediator);
   mountSidebarCrmContacts();
   mountSidebarLabelsWidget();
   mountSidebarMilestoneWidget();
+  mountSidebarConfidentialityWidget();
   mountSidebarDueDateWidget();
   mountSidebarReferenceWidget();
-  mountIssuableLockForm(store, pinia);
+  mountIssuableLockForm(store);
   mountSidebarParticipantsWidget();
   mountSidebarSubscriptionsWidget();
   mountCopyEmailToClipboard();
@@ -756,7 +766,6 @@ export function mountSidebar(mediator, store, pinia) {
   mountSidebarSeverityWidget();
   mountSidebarEscalationStatus();
   mountMoveIssueButton();
-  mountSubmitReviewButton(pinia);
 }
 
 export { getSidebarOptions };

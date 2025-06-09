@@ -39,7 +39,7 @@ export default {
 </script>
 
 <template>
-  <div class="gl-contents">
+  <div class="gl-display-contents">
     <dt class="gl-mb-5 gl-mr-6 gl-max-w-26" data-testid="label-slot">
       <template v-if="label || $scopedSlots.label">
         <slot name="label">{{ label }}</slot>
@@ -49,7 +49,7 @@ export default {
       <template v-if="value || $scopedSlots.value">
         <slot name="value">{{ value }}</slot>
       </template>
-      <span v-else class="gl-text-subtle">{{ emptyValue }}</span>
+      <span v-else class="gl-text-secondary">{{ emptyValue }}</span>
     </dd>
   </div>
 </template>

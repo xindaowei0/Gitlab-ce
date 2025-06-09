@@ -1,16 +1,14 @@
 ---
 stage: none
 group: unassigned
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
-title: Vuex
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 ---
 
-## DEPRECATED
+# Vuex
 
-**[Vuex](https://vuex.vuejs.org) is deprecated at GitLab** and no new Vuex stores should be created.
-You can still maintain existing Vuex stores but we strongly recommend [migrating away from Vuex entirely](migrating_from_vuex.md).
+[Vuex](https://vuex.vuejs.org) should no longer be considered a preferred path to store management and is currently in its legacy phase. This means it is acceptable to add upon existing `Vuex` stores, but we strongly recommend reducing store sizes over time and eventually [migrating away from VueX entirely](migrating_from_vuex.md). Before adding any new `Vuex` store to an application, first ensure that the `Vue` application you plan to add it into **does not use** `Apollo`. `Vuex` and `Apollo` should not be combined unless absolutely necessary. Consider reading through [our GraphQL documentation](../fe_guide/graphql.md) for more guidelines on how you can build `Apollo` based applications.
 
-The rest of the information included on this page is explained in more detail in the
+The information included in this page is explained in more detail in the
 official [Vuex documentation](https://vuex.vuejs.org).
 
 ## Separation of concerns
@@ -148,7 +146,7 @@ See the Vuex documentation for examples of [committing mutations from components
 
 When a request is made we often want to show a loading state to the user.
 
-Instead of creating a mutation to toggle the loading state, we should:
+Instead of creating an mutation to toggle the loading state, we should:
 
 1. A mutation with type `REQUEST_SOMETHING`, to toggle the loading state
 1. A mutation with type `RECEIVE_SOMETHING_SUCCESS`, to handle the success callback

@@ -1,16 +1,14 @@
 ---
-stage: GitLab Delivery
-group: Self Managed
+stage: Systems
+group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Project import and export Rake tasks
 ---
 
-{{< details >}}
+# Project import and export Rake tasks
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
 GitLab provides Rake tasks for [project import and export](../../user/project/settings/import_export.md).
 
@@ -33,25 +31,15 @@ Parameters:
 | `project_path` | string | yes | Project path |
 | `archive_path` | string | yes | Path to the exported project tarball you want to import |
 
-{{< tabs >}}
+```shell
+bundle exec rake "gitlab:import_export:import[root, group/subgroup, testingprojectimport, /path/to/file.tar.gz]"
+```
 
-{{< tab title="Linux package (Omnibus)" >}}
+If you're running a Linux package installation, run the following Rake task:
 
 ```shell
 gitlab-rake "gitlab:import_export:import[root, group/subgroup, testingprojectimport, /path/to/file.tar.gz]"
 ```
-
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
-
-```shell
-bundle exec rake "gitlab:import_export:import[root, group/subgroup, testingprojectimport, /path/to/file.tar.gz]" RAILS_ENV=production
-```
-
-{{< /tab >}}
-
-{{< /tabs >}}
 
 ## Export large projects
 

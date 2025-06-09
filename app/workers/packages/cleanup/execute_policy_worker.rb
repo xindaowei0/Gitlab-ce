@@ -4,11 +4,10 @@ module Packages
   module Cleanup
     class ExecutePolicyWorker
       include ApplicationWorker
-      include CronjobChildWorker
       include LimitedCapacity::Worker
       include Gitlab::Utils::StrongMemoize
 
-      data_consistency :sticky
+      data_consistency :always
       queue_namespace :package_cleanup
       feature_category :package_registry
       urgency :low

@@ -8,7 +8,7 @@ class Projects::IssuesController < Projects::ApplicationController
   include IssuesCalendar
   include RecordUserLastActivity
 
-  ISSUES_EXCEPT_ACTIONS = %i[index calendar new create bulk_update import_csv export_csv service_desk can_create_branch].freeze
+  ISSUES_EXCEPT_ACTIONS = %i[index calendar new create bulk_update import_csv export_csv service_desk].freeze
   SET_ISSUABLES_INDEX_ONLY_ACTIONS = %i[index calendar service_desk].freeze
 
   prepend_before_action(only: [:index]) { authenticate_sessionless_user!(:rss) }
@@ -17,12 +17,12 @@ class Projects::IssuesController < Projects::ApplicationController
   prepend_before_action :store_uri, only: [:new, :show, :designs]
 
   before_action :disable_query_limiting, only: [:create_merge_request, :move, :bulk_update]
-  before_action :disable_show_query_limit!, only: :show
-  before_action :disable_create_query_limit!, only: :create
-
   before_action :check_issues_available!
   before_action :issue, unless: ->(c) { ISSUES_EXCEPT_ACTIONS.include?(c.action_name.to_sym) }
+  before_action :redirect_if_work_item, unless: ->(c) { work_item_redirect_except_actions.include?(c.action_name.to_sym) }
   before_action :require_incident_for_incident_routes, only: :show
+
+  after_action :log_issue_show, only: :show
 
   before_action :set_issuables_index, if: ->(c) {
     SET_ISSUABLES_INDEX_ONLY_ACTIONS.include?(c.action_name.to_sym) && !index_html_request?
@@ -30,9 +30,6 @@ class Projects::IssuesController < Projects::ApplicationController
   before_action :check_search_rate_limit!, if: ->(c) {
     SET_ISSUABLES_INDEX_ONLY_ACTIONS.include?(c.action_name.to_sym) && !index_html_request? && params[:search].present?
   }
-
-  before_action :redirect_if_work_item, unless: ->(c) { work_item_redirect_except_actions.include?(c.action_name.to_sym) }
-  before_action :redirect_index_to_work_items, only: :index
 
   # Allow write(create) issue
   before_action :authorize_create_issue!, only: [:new, :create]
@@ -47,19 +44,10 @@ class Projects::IssuesController < Projects::ApplicationController
   before_action :authorize_read_code!, only: [:related_branches]
 
   before_action do
-    push_frontend_feature_flag(:preserve_markdown, project)
     push_frontend_feature_flag(:issues_grid_view)
     push_frontend_feature_flag(:service_desk_ticket)
     push_frontend_feature_flag(:issues_list_drawer, project)
     push_frontend_feature_flag(:notifications_todos_buttons, current_user)
-    push_frontend_feature_flag(:work_item_planning_view, project&.group)
-    push_force_frontend_feature_flag(:glql_integration, !!project&.glql_integration_feature_flag_enabled?)
-    push_force_frontend_feature_flag(:glql_load_on_click, !!project&.glql_load_on_click_feature_flag_enabled?)
-    push_force_frontend_feature_flag(:continue_indented_text, !!project&.continue_indented_text_feature_flag_enabled?)
-    push_force_frontend_feature_flag(:work_items_beta, !!project&.work_items_beta_feature_flag_enabled?)
-    push_force_frontend_feature_flag(:work_items_alpha, !!project&.work_items_alpha_feature_flag_enabled?)
-    push_frontend_feature_flag(:work_item_view_for_issues, project&.group)
-    push_frontend_feature_flag(:work_item_status_feature_flag, project&.root_ancestor)
   end
 
   before_action only: [:index, :show] do
@@ -68,17 +56,22 @@ class Projects::IssuesController < Projects::ApplicationController
 
   before_action only: [:index, :service_desk] do
     push_frontend_feature_flag(:frontend_caching, project&.group)
+    push_frontend_feature_flag(:group_multi_select_tokens, project)
   end
 
   before_action only: :show do
+    push_frontend_feature_flag(:work_items_beta, project&.group)
+    push_force_frontend_feature_flag(:work_items_beta, project&.work_items_beta_feature_flag_enabled?)
+    push_force_frontend_feature_flag(:work_items_alpha, project&.work_items_alpha_feature_flag_enabled?)
     push_frontend_feature_flag(:epic_widget_edit_confirmation, project)
+    push_frontend_feature_flag(:namespace_level_work_items, project&.group)
   end
-
-  after_action :log_issue_show, only: :show
 
   around_action :allow_gitaly_ref_name_caching, only: [:discussions]
 
   respond_to :html
+
+  alias_method :designs, :show
 
   feature_category :team_planning, [
     :index, :calendar, :show, :new, :create, :edit, :update,
@@ -126,7 +119,6 @@ class Projects::IssuesController < Projects::ApplicationController
     build_params = issue_params.merge(
       merge_request_to_resolve_discussions_of: params[:merge_request_to_resolve_discussions_of],
       discussion_to_resolve: params[:discussion_to_resolve],
-      observability_links: { metrics: params[:observability_metric_details], logs: params[:observability_log_details], tracing: params[:observability_trace_details] },
       confidential: !!Gitlab::Utils.to_boolean(issue_params[:confidential])
     )
     service = ::Issues::BuildService.new(container: project, current_user: current_user, params: build_params)
@@ -145,17 +137,6 @@ class Projects::IssuesController < Projects::ApplicationController
     respond_with(@issue)
   end
 
-  def show
-    return super unless show_work_item? && request.format.html?
-
-    @right_sidebar = false
-    @work_item = issue.becomes(::WorkItem) # rubocop:disable Cop/AvoidBecomes -- We need the instance to be a work item
-
-    render 'projects/work_items/show'
-  end
-
-  alias_method :designs, :show
-
   def edit
     respond_with(@issue)
   end
@@ -164,7 +145,6 @@ class Projects::IssuesController < Projects::ApplicationController
     create_params = issue_params.merge(
       add_related_issue: add_related_issue,
       merge_request_to_resolve_discussions_of: params[:merge_request_to_resolve_discussions_of],
-      observability_links: params[:observability_links],
       discussion_to_resolve: params[:discussion_to_resolve]
     )
 
@@ -201,9 +181,7 @@ class Projects::IssuesController < Projects::ApplicationController
       new_project = Project.find(params[:move_to_project_id])
       return render_404 unless issue.can_move?(current_user, new_project)
 
-      @issue = ::WorkItems::DataSync::MoveService.new(
-        work_item: issue, current_user: current_user, target_namespace: new_project.project_namespace
-      ).execute[:work_item]
+      @issue = ::Issues::MoveService.new(container: project, current_user: current_user).execute(issue, new_project)
     end
 
     respond_to do |format|
@@ -230,6 +208,7 @@ class Projects::IssuesController < Projects::ApplicationController
     @related_branches = ::Issues::RelatedBranchesService
       .new(container: project, current_user: current_user)
       .execute(issue)
+      .map { |branch| branch.merge(link: branch_link(branch)) }
 
     respond_to do |format|
       format.json do
@@ -243,11 +222,11 @@ class Projects::IssuesController < Projects::ApplicationController
   def can_create_branch
     can_create = current_user &&
       can?(current_user, :push_code, @project) &&
-      issue.can_be_worked_on?
+      @issue.can_be_worked_on?
 
     respond_to do |format|
       format.json do
-        render json: { can_create_branch: can_create, suggested_branch_name: issue.suggested_branch_name }
+        render json: { can_create_branch: can_create, suggested_branch_name: @issue.suggested_branch_name }
       end
     end
   end
@@ -268,8 +247,7 @@ class Projects::IssuesController < Projects::ApplicationController
     IssuableExportCsvWorker.perform_async(:issue, current_user.id, project.id, finder_options.to_h) # rubocop:disable CodeReuse/Worker
 
     index_path = project_issues_path(project)
-    message = safe_format(_('Your CSV export has started. It will be emailed to %{email} when complete.'),
-      email: current_user.notification_email_or_default)
+    message = _('Your CSV export has started. It will be emailed to %{email} when complete.') % { email: current_user.notification_email_or_default }
     redirect_to(index_path, notice: message)
   end
 
@@ -408,24 +386,6 @@ class Projects::IssuesController < Projects::ApplicationController
 
   private
 
-  def disable_show_query_limit!
-    Gitlab::QueryLimiting.disable!('https://gitlab.com/gitlab-org/gitlab/-/issues/544875', new_threshold: 120)
-  end
-
-  def disable_create_query_limit!
-    # TODO: Investigate threshold after epic-work item sync
-    # issue: https://gitlab.com/gitlab-org/gitlab/-/issues/438295
-    Gitlab::QueryLimiting.disable!('https://gitlab.com/gitlab-org/gitlab/-/issues/546668', new_threshold: 150)
-  end
-
-  def show_work_item?
-    # Service Desk issues and incidents should not use the work item view
-    !issue.from_service_desk? &&
-      !issue.work_item_type&.incident? &&
-      (Feature.enabled?(:work_item_view_for_issues, project&.group) ||
-      current_user&.user_preference&.use_work_items_view)
-  end
-
   def work_item_redirect_except_actions
     ISSUES_EXCEPT_ACTIONS
   end
@@ -436,7 +396,7 @@ class Projects::IssuesController < Projects::ApplicationController
       errors: result.errors,
       http_status: result.http_status
     )
-    error_method_name = :"render_#{result.http_status}"
+    error_method_name = "render_#{result.http_status}".to_sym
 
     if respond_to?(error_method_name, true)
       send(error_method_name) # rubocop:disable GitlabSecurity/PublicSend
@@ -465,6 +425,10 @@ class Projects::IssuesController < Projects::ApplicationController
     options
   end
 
+  def branch_link(branch)
+    project_compare_path(project, from: project.default_branch, to: branch[:name])
+  end
+
   def service_desk?
     action_name == 'service_desk'
   end
@@ -481,13 +445,6 @@ class Projects::IssuesController < Projects::ApplicationController
     return unless use_work_items_path?(issue)
 
     redirect_to project_work_item_path(project, issue.iid, params: request.query_parameters)
-  end
-
-  def redirect_index_to_work_items
-    return unless index_html_request? && ::Feature.enabled?(:work_item_planning_view, project.group)
-
-    params = request.query_parameters.except("type").merge('type[]' => 'issue')
-    redirect_to project_work_items_path(project, params: params)
   end
 
   def require_incident_for_incident_routes

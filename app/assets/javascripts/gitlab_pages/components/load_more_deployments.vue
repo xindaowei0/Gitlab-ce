@@ -19,13 +19,9 @@ export default {
 </script>
 
 <template>
-  <div class="gl-flex gl-items-center gl-justify-center gl-gap-2">
+  <div class="gl-flex gl-items-center gl-gap-2 gl-justify-center">
     <span>
-      {{
-        sprintf(n__('+ %{n} more deployment', '+ %{n} more deployments', totalDeploymentCount), {
-          n: totalDeploymentCount,
-        })
-      }}
+      {{ sprintf(__('+ %{n} more deployments'), { n: totalDeploymentCount }) }}
     </span>
     <gl-button
       category="tertiary"

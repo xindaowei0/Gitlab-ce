@@ -1,7 +1,12 @@
 <script>
 import { GlToggle, GlIcon, GlSprintf, GlLink } from '@gitlab/ui';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import { REQUIRED_ICON, NOT_REQUIRED_ICON } from './constants';
+import {
+  REQUIRED_ICON,
+  NOT_REQUIRED_ICON,
+  REQUIRED_ICON_CLASS,
+  NOT_REQUIRED_ICON_CLASS,
+} from './constants';
 
 export default {
   components: {
@@ -11,9 +16,6 @@ export default {
     GlLink,
   },
   mixins: [glFeatureFlagsMixin()],
-  inject: {
-    canAdminProtectedBranches: { default: false },
-  },
   props: {
     dataTestIdPrefix: {
       type: String,
@@ -55,8 +57,8 @@ export default {
     iconName() {
       return this.isProtected ? REQUIRED_ICON : NOT_REQUIRED_ICON;
     },
-    iconVariant() {
-      return this.isProtected ? 'success' : 'danger';
+    iconClass() {
+      return this.isProtected ? REQUIRED_ICON_CLASS : NOT_REQUIRED_ICON_CLASS;
     },
     iconDataTestId() {
       // eslint-disable-next-line @gitlab/require-i18n-strings
@@ -69,15 +71,12 @@ export default {
 
       return this.isProtected ? Boolean(this.description) : false;
     },
-    canEditProtectionToggles() {
-      return this.canAdminProtectedBranches && this.glFeatures.editBranchRules;
-    },
   },
 };
 </script>
 
 <template>
-  <div v-if="canEditProtectionToggles">
+  <div v-if="glFeatures.editBranchRules">
     <gl-toggle
       :label="label"
       :help="help"
@@ -97,7 +96,7 @@ export default {
   </div>
   <div v-else class="gl-mb-5">
     <div class="gl-flex gl-items-center">
-      <gl-icon :data-testid="iconDataTestId" :size="14" :name="iconName" :variant="iconVariant" />
+      <gl-icon :data-testid="iconDataTestId" :size="14" :name="iconName" :class="iconClass" />
       <strong class="gl-ml-2">{{ iconTitle }}</strong>
     </div>
     <gl-sprintf v-if="hasDescription" :message="description" data-testid="protection-description">

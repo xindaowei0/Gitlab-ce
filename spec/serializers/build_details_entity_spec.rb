@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe BuildDetailsEntity, feature_category: :continuous_integration do
+RSpec.describe BuildDetailsEntity do
   include ProjectForksHelper
 
   it 'inherits from Ci::JobEntity' do
@@ -302,22 +302,6 @@ RSpec.describe BuildDetailsEntity, feature_category: :continuous_integration do
             'url' => 'https://example.com/'
           )
         ))
-      end
-    end
-
-    context 'when triggered' do
-      let_it_be(:project) { create(:project, :repository) }
-      let_it_be(:user) { project.first_owner }
-      let_it_be(:trigger) { create(:ci_trigger, project: project) }
-      let_it_be(:pipeline) { create(:ci_empty_pipeline, project: project, trigger: trigger) }
-      let_it_be(:pipeline_variable) { create(:ci_pipeline_variable, pipeline: pipeline) }
-      let_it_be(:build) { create(:ci_build, pipeline: pipeline).present(current_user: user) }
-
-      it 'exposes trigger' do
-        expect(subject[:trigger]).to be_present
-        expect(subject[:trigger][:short_token]).to eq(build.trigger_short_token)
-        expect(subject[:trigger][:variables][0][:key]).to eq(pipeline_variable.key)
-        expect(subject[:trigger][:variables][0][:value]).to eq(pipeline_variable.value)
       end
     end
   end

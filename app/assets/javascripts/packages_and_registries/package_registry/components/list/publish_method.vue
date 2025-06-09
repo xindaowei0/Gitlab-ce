@@ -27,13 +27,13 @@ export default {
   },
   i18n: {
     COPY_COMMIT_SHA: __('Copy commit SHA'),
-    MANUALLY_PUBLISHED: s__('PackageRegistry|Manually published'),
+    MANUALLY_PUBLISHED: s__('PackageRegistry|Manually Published'),
   },
 };
 </script>
 
 <template>
-  <div class="gl-flex gl-items-center">
+  <div class="gl-display-flex gl-align-items-center">
     <template v-if="hasPipeline">
       <gl-icon name="merge-request" class="gl-mr-2" />
       <span data-testid="pipeline-ref" class="gl-mr-2">{{ pipeline.ref }}</span>
@@ -55,6 +55,7 @@ export default {
     </template>
 
     <template v-else>
+      <gl-icon name="upload" class="gl-mr-2" />
       <span data-testid="manually-published">
         {{ $options.i18n.MANUALLY_PUBLISHED }}
       </span>

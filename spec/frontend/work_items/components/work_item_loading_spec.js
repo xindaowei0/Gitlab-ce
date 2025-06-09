@@ -1,6 +1,6 @@
+import { GlSkeletonLoader } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import WorkItemLoading from '~/work_items/components/work_item_loading.vue';
-import WorkItemNotesLoading from '~/work_items/components/notes/work_item_notes_loading.vue';
 
 describe('Work Item Loading spec', () => {
   let wrapper;
@@ -15,9 +15,8 @@ describe('Work Item Loading spec', () => {
     wrapper.findByTestId('work-item-attributes-mdup-loading');
   const findWorkItemActivityPlaceholder = () =>
     wrapper.findByTestId('work-item-activity-placeholder-loading');
-  const findWorkItemNotesLoading = () => wrapper.findComponent(WorkItemNotesLoading);
-  const findLoaders = () =>
-    findWorkItemAttributesXsSmLoading().findAll('.gl-animate-skeleton-loader');
+  const findWorkItemNotesLoading = () => wrapper.findByTestId('work-item-notes-loading');
+  const findLoaders = () => findWorkItemAttributesXsSmLoading().findAllComponents(GlSkeletonLoader);
 
   const createComponent = () => {
     wrapper = shallowMountExtended(WorkItemLoading);
@@ -43,9 +42,7 @@ describe('Work Item Loading spec', () => {
     it('renders the attributes loading skeleton', () => {
       expect(findWorkItemAttributesXsSmLoading().exists()).toBe(true);
       expect(findWorkItemAttributesMdUpLoading().exists()).toBe(true);
-      // there are two separate loaders for each attribute, one representing the label
-      // and the other representing the value
-      expect(findLoaders()).toHaveLength(WorkItemLoading.loader.attributesRepeat * 2);
+      expect(findLoaders()).toHaveLength(WorkItemLoading.loader.attributesRepeat);
     });
 
     it('renders the activity placeholder loading skeleton', () => {

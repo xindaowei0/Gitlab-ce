@@ -153,7 +153,11 @@ describe('SidebarEscalationStatus', () => {
       });
 
       it('updates the status', () => {
-        const statusValue = findStatusComponent().props('value');
+        // Sometimes status has a intermediate wrapping component. A quirk of vue-test-utils
+        // means that in that case 'value' is exposed as a prop. If no wrapping component
+        // exists it is exposed as an attribute.
+        const statusValue =
+          findStatusComponent().props('value') || findStatusComponent().attributes('value');
         expect(statusValue).toBe(STATUS_ACKNOWLEDGED);
       });
     });

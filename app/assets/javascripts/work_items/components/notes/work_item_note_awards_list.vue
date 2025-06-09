@@ -2,12 +2,13 @@
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import AwardsList from '~/vue_shared/components/awards_list.vue';
-import { getMutation, optimisticAwardUpdate, getNewCustomEmojiPath } from '../../notes/award_utils';
+import { getMutation, optimisticAwardUpdate } from '../../notes/award_utils';
 
 export default {
   components: {
     AwardsList,
   },
+  inject: ['isGroup'],
   props: {
     fullPath: {
       type: String,
@@ -20,6 +21,11 @@ export default {
     note: {
       type: Object,
       required: true,
+    },
+    isModal: {
+      type: Boolean,
+      required: false,
+      default: false,
     },
   },
   computed: {
@@ -36,13 +42,6 @@ export default {
     },
     hasAwardEmojiPermission() {
       return this.note.userPermissions.awardEmoji;
-    },
-    customEmojiPath() {
-      return getNewCustomEmojiPath({
-        cache: this.$apollo.provider.clients.defaultClient,
-        fullPath: this.fullPath,
-        workItemIid: this.workItemIid,
-      });
     },
     currentUserId() {
       return window.gon.current_user_id;
@@ -72,6 +71,7 @@ export default {
             note: this.note,
             name,
             fullPath: this.fullPath,
+            isGroup: this.isGroup,
             workItemIid: this.workItemIid,
           }),
         });
@@ -90,7 +90,7 @@ export default {
     :awards="awards"
     :can-award-emoji="hasAwardEmojiPermission"
     :current-user-id="currentUserId"
-    :custom-emoji-path="customEmojiPath"
+    class="gl-px-2"
     @award="handleAward($event)"
   />
 </template>

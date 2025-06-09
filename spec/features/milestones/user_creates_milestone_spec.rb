@@ -29,13 +29,12 @@ RSpec.describe "User creates milestone", :js, feature_category: :team_planning d
   shared_examples 'renders not found' do
     specify do
       expect(page).to have_title('Not Found')
-      expect(page).to have_content('Page not found')
+      expect(page).to have_content('Page Not Found')
     end
   end
 
   before do
     sign_in(user)
-    stub_feature_flags(work_item_epic_milestones: false)
     visit(new_project_milestone_path(project))
   end
 

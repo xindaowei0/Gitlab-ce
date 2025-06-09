@@ -2,14 +2,14 @@
 
 require 'spec_helper'
 
-RSpec.describe Banzai::Filter::MarkdownFilter, feature_category: :markdown do
+RSpec.describe Banzai::Filter::MarkdownFilter, feature_category: :team_planning do
   using RSpec::Parameterized::TableSyntax
   include FilterSpecHelper
 
   describe 'markdown engine from context' do
     it 'finds the correct engine' do
-      expect(described_class.new('foo', { markdown_engine: :glfm_markdown }).render_engine)
-        .to eq Banzai::Filter::MarkdownEngines::GlfmMarkdown
+      expect(described_class.new('foo', { markdown_engine: :cmark }).render_engine)
+        .to eq Banzai::Filter::MarkdownEngines::Cmark
     end
 
     it 'defaults to the GLFM_ENGINE' do

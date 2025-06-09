@@ -21,7 +21,11 @@
 }
 
 .board-swimlanes-headers {
-  @apply gl-bg-default;
+  background-color: $white;
+
+  .gl-dark & {
+    background-color: var(--gray-10);
+  }
 }
 
 .boards-list,
@@ -72,7 +76,7 @@
 // pseudo-element that is the same size as our element, then
 // animate opacity/transform to give a soothing single pulse
 .board-column-highlighted::after {
-  @apply gl-focus;
+  @include gl-focus;
   content: '';
   position: absolute;
   top: -1px;
@@ -81,7 +85,7 @@
   right: -1px;
   pointer-events: none;
   opacity: 0;
-  @apply gl-rounded-base;
+  border-radius: $gl-border-radius-base;
   animation-name: board-column-flash-border;
   animation-duration: 1.2s;
   animation-fill-mode: forwards;
@@ -102,6 +106,7 @@
 
 .board-card {
   background: var(--gl-background-color-default);
+  box-shadow: 0 1px 2px rgba(var(--black, $black), 0.1);
 
   &:last-child {
     margin-bottom: 0;
@@ -180,7 +185,7 @@
   cursor: help;
 }
 
-.issue-boards-content {
+.issue-boards-content:not(.breadcrumbs) {
   isolation: isolate;
 }
 

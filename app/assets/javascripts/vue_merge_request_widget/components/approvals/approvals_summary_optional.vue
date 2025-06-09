@@ -1,11 +1,10 @@
 <script>
-import { GlTooltipDirective, GlLink } from '@gitlab/ui';
-import HelpIcon from '~/vue_shared/components/help_icon/help_icon.vue';
+import { GlTooltipDirective, GlLink, GlIcon } from '@gitlab/ui';
 
 export default {
   components: {
     GlLink,
-    HelpIcon,
+    GlIcon,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -26,16 +25,16 @@ export default {
 
 <template>
   <div class="gl-flex gl-items-center">
-    <span class="gl-text-subtle">{{ s__('mrWidget|Approval is optional') }}</span>
+    <span class="text-muted">{{ s__('mrWidget|Approval is optional') }}</span>
     <gl-link
       v-if="canApprove && helpPath"
       v-gl-tooltip
       :href="helpPath"
       :title="__('About this feature')"
       target="_blank"
-      class="gl-flex gl-items-center gl-justify-center"
+      class="d-flex-center"
     >
-      <help-icon class="gl-ml-3" />
+      <gl-icon name="question-o" class="gl-ml-3" />
     </gl-link>
   </div>
 </template>

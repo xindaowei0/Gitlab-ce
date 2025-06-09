@@ -35,16 +35,6 @@ RSpec.describe GroupDescendantsFinder, feature_category: :groups_and_projects do
       end
     end
 
-    context 'when archived is `false`' do
-      let(:params) { { archived: 'false' } }
-
-      it 'does not include archived projects' do
-        _archived_project = create(:project, :archived, namespace: group)
-
-        expect(finder.execute).to be_empty
-      end
-    end
-
     context 'when archived is `only`' do
       let(:params) { { archived: 'only' } }
 
@@ -54,6 +44,12 @@ RSpec.describe GroupDescendantsFinder, feature_category: :groups_and_projects do
 
         expect(finder.execute).to contain_exactly(archived_project)
       end
+    end
+
+    it 'does not include archived projects' do
+      _archived_project = create(:project, :archived, namespace: group)
+
+      expect(finder.execute).to be_empty
     end
 
     it 'does not include projects aimed for deletion' do
@@ -71,30 +67,6 @@ RSpec.describe GroupDescendantsFinder, feature_category: :groups_and_projects do
         matching_project = create(:project, namespace: group, name: 'testproject')
 
         expect(finder.execute).to contain_exactly(matching_project)
-      end
-    end
-
-    context 'with active parameter' do
-      let_it_be(:active_child) { create(:group, parent: group) }
-      let_it_be(:active_project) { create(:project, group: group) }
-
-      let_it_be(:inactive_child) { create(:group_with_deletion_schedule, parent: group) }
-      let_it_be(:inactive_project) { create(:project, :archived, group: group) }
-
-      context 'when parameter is true' do
-        let(:params) { { active: true } }
-
-        it 'returns active children' do
-          expect(finder.execute).to contain_exactly(active_child, active_project)
-        end
-      end
-
-      context 'when parameter is false' do
-        let(:params) { { active: false } }
-
-        it 'returns inactive children' do
-          expect(finder.execute).to contain_exactly(inactive_child, inactive_project)
-        end
       end
     end
 
@@ -289,34 +261,6 @@ RSpec.describe GroupDescendantsFinder, feature_category: :groups_and_projects do
             group.update!(name: 'test')
 
             expect(finder.execute).not_to include(group)
-          end
-        end
-
-        context 'when items more than Kaminari.config.default_per_page' do
-          let_it_be(:filter) { 'filtered-group' }
-          let_it_be(:per_page) { 2 }
-          let_it_be(:params) { { filter: filter } }
-          let_it_be(:subgroups) { Array.new(per_page) { create(:group, parent: group) } }
-          let_it_be(:sub_subgroups) { subgroups.map { |subgroup| create(:group, parent: subgroup) } }
-          let_it_be(:matching_descendants) do
-            sub_subgroups.map.with_index do |sub_subgroup, index|
-              Array.new(per_page) do |descendant_index|
-                formatted_index = "#{index}#{descendant_index}"
-                create(:group, :public, parent: sub_subgroup, name: "#{filter}-#{formatted_index}")
-              end
-            end.flatten
-          end
-
-          before do
-            allow(Kaminari.config).to receive(:default_per_page).and_return(per_page)
-          end
-
-          it 'returns the correct descendants with their ancestors' do
-            expect(finder.execute).to contain_exactly(
-              subgroups.first,
-              sub_subgroups.first,
-              *matching_descendants.first(2)
-            )
           end
         end
       end

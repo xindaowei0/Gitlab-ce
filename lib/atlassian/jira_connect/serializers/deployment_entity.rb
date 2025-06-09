@@ -7,8 +7,7 @@ module Atlassian
         include Gitlab::Routing
         include Gitlab::Utils::StrongMemoize
 
-        COMMITS_LIMIT = 2000
-        ISSUE_KEY_LIMIT = 500
+        COMMITS_LIMIT = 5_000
 
         format_with(:iso8601, &:iso8601)
 
@@ -24,11 +23,9 @@ module Atlassian
         expose :updated_at, as: :lastUpdated, format_with: :iso8601
         expose :pipeline_entity, as: :pipeline
         expose :environment_entity, as: :environment
-        expose :generate_deployment_commands_from_integration_configuration, as: :commands
 
         def issue_keys
-          @issue_keys ||= (issue_keys_from_pipeline + issue_keys_from_commits_since_last_deploy)
-            .uniq.first(ISSUE_KEY_LIMIT)
+          @issue_keys ||= (issue_keys_from_pipeline + issue_keys_from_commits_since_last_deploy).uniq
         end
 
         def associations
@@ -55,7 +52,12 @@ module Atlassian
         end
 
         def description
-          "Deployment #{deployment.iid} (deployment-#{deployment.id}) of #{project.name} (project-#{project.id})
+          unless Feature.enabled?(:enable_jira_connect_configuration) # rubocop:disable Gitlab/FeatureFlagWithoutActor -- flag must be global
+            return "Deployment #{deployment.iid} of #{project.name} at #{short_sha} (#{build&.name}) to
+             #{environment.name}"
+          end
+
+          "Deployment #{deployment.iid} of #{project.name} (project-#{project.id})
           at #{short_sha} (#{build&.name}) to #{environment.name}"
         end
 
@@ -68,7 +70,6 @@ module Atlassian
         def state
           case deployment.status
           when 'created' then 'pending'
-          when 'blocked' then 'pending'
           when 'running' then 'in_progress'
           when 'success' then 'successful'
           when 'failed' then 'failed'
@@ -111,20 +112,19 @@ module Atlassian
             .successful_deployments
             .id_not_in(deployment.id)
             .ordered
-            .first
+            .find_by_ref(deployment.ref)
             &.commit
 
-          commit_range = if last_deployed_commit
-                           "#{last_deployed_commit.id}..#{deployment.commit.id}"
-                         else
-                           deployment.commit.id
-                         end
-
           commits = project.repository.commits(
-            commit_range,
+            deployment.ref,
+            before: deployment.commit.created_at,
+            after: last_deployed_commit&.created_at,
             skip_merges: true,
             limit: COMMITS_LIMIT
           )
+
+          # Include this deploy's commit, as the `before:` param in `Repository#list_commits_by` excluded it.
+          commits << deployment.commit
 
           commits.flat_map do |commit|
             JiraIssueKeyExtractor.new(commit.message).issue_keys
@@ -132,27 +132,12 @@ module Atlassian
         end
 
         def service_ids_from_integration_configuration
+          return [] unless Feature.enabled?(:enable_jira_connect_configuration) # rubocop:disable Gitlab/FeatureFlagWithoutActor -- flag must be global
           return [] unless project.jira_cloud_app_integration&.active
           return [] if project.jira_cloud_app_integration&.jira_cloud_app_service_ids.blank?
 
           service_ids = project.jira_cloud_app_integration.jira_cloud_app_service_ids.gsub(/\s+/, '').split(',')
           [{ associationType: 'serviceIdOrKeys', values: service_ids }]
-        end
-
-        def generate_deployment_commands_from_integration_configuration
-          jira_cloud_app_integration = project.jira_cloud_app_integration
-
-          return unless jira_cloud_app_integration&.active
-          return unless jira_cloud_app_integration.jira_cloud_app_enable_deployment_gating
-          return if jira_cloud_app_integration.jira_cloud_app_deployment_gating_environments.blank?
-
-          environments = jira_cloud_app_integration.jira_cloud_app_deployment_gating_environments.split(',')
-          current_environment = environment.tier
-
-          return unless environments.include?(current_environment)
-          return unless state == "pending"
-
-          [{ command: 'initiate_deployment_gating' }]
         end
       end
     end

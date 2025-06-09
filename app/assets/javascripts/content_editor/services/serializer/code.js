@@ -1,15 +1,16 @@
-import { openTag, closeTag, getMarkText, preserveUnchangedMark } from '../serialization_helpers';
+import { openTag, closeTag, getMarkText } from '../serialization_helpers';
 
 const generateCodeTag = (wrapTagName = openTag) => {
   const isOpen = wrapTagName === openTag;
 
   return (_, mark, parent) => {
-    const { sourceTagName, sourceMarkdown } = mark.attrs;
-    if (sourceTagName && !sourceMarkdown) return wrapTagName(mark.attrs.sourceTagName);
+    const type = /^(`|<code).*/.exec(mark.attrs.sourceMarkdown)?.[1];
+
+    if (type === '<code') {
+      return wrapTagName(type.substring(1));
+    }
 
     const childText = getMarkText(mark, parent);
-    if (!childText) return '';
-
     if (childText.includes('`')) {
       let tag = '``';
       if (childText.startsWith('`') || childText.endsWith('`'))
@@ -21,11 +22,12 @@ const generateCodeTag = (wrapTagName = openTag) => {
   };
 };
 
-const code = preserveUnchangedMark({
+const code = {
   open: generateCodeTag(),
   close: generateCodeTag(closeTag),
   mixable: true,
   escape: false,
-});
+  expelEnclosingWhitespace: true,
+};
 
 export default code;

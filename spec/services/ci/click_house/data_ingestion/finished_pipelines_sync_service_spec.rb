@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Ci::ClickHouse::DataIngestion::FinishedPipelinesSyncService, '#execute',
+RSpec.describe Ci::ClickHouse::DataIngestion::FinishedPipelinesSyncService,
   :click_house, :freeze_time, feature_category: :fleet_visibility do
   subject(:execute) { service.execute }
 
@@ -14,7 +14,7 @@ RSpec.describe Ci::ClickHouse::DataIngestion::FinishedPipelinesSyncService, '#ex
   let_it_be(:pipeline1) do
     create(:ci_pipeline, :success, project: project1, ref: 'master', source: :push,
       committed_at: 2.hours.before(1.month.ago), started_at: 1.hour.before(1.month.ago), finished_at: 1.month.ago,
-      duration: 1.hour.in_seconds)
+      duration: 60 * 60)
   end
 
   let_it_be(:pipeline2) do
@@ -23,19 +23,10 @@ RSpec.describe Ci::ClickHouse::DataIngestion::FinishedPipelinesSyncService, '#ex
 
   let_it_be(:pipeline3) do
     create(:ci_pipeline, :failed, project: project2, ref: 'feature/a', source: :api,
-      committed_at: nil, started_at: 1.minute.before(1.day.ago), finished_at: 1.day.ago,
-      duration: -2) # we do actually have negative durations in the database
+      started_at: 1.minute.before(1.day.ago), finished_at: 1.day.ago, duration: 60)
   end
 
-  let_it_be(:pipeline4) do
-    create(:ci_pipeline, :failed, project: project2, ref: 'UAT', source: :api,
-      committed_at: nil, started_at: nil, finished_at: 1.day.ago,
-      duration: nil) # we do actually have null durations in the database
-  end
-
-  let_it_be(:pipeline5) { create(:ci_pipeline, :pending, project: project1, ref: 'feature/b') }
-
-  let_it_be(:pipeline_with_name) { create(:ci_pipeline, :success, name: 'name', finished_at: 1.week.ago) }
+  let_it_be(:pipeline4) { create(:ci_pipeline, :pending, project: project1, ref: 'feature/b') }
 
   before_all do
     create_sync_events(*Ci::Pipeline.finished.order(id: :desc))
@@ -45,26 +36,26 @@ RSpec.describe Ci::ClickHouse::DataIngestion::FinishedPipelinesSyncService, '#ex
     it 'processes the pipelines' do
       expect(ClickHouse::Client).to receive(:insert_csv).once.and_call_original
 
-      expect { execute }.to change { ci_finished_pipelines_row_count }.by(5)
+      expect { execute }.to change { ci_finished_pipelines_row_count }.by(3)
       expect(execute).to have_attributes({
         payload: {
           reached_end_of_table: true,
-          records_inserted: 5,
+          records_inserted: 3,
           worker_index: 0, total_workers: 1
         }
       })
 
       records = ci_finished_pipelines
-      expect(records.count).to eq 5
-      expect(records).to contain_exactly_pipelines(pipeline1, pipeline2, pipeline3, pipeline4, pipeline_with_name)
+      expect(records.count).to eq 3
+      expect(records).to contain_exactly_pipelines(pipeline1, pipeline2, pipeline3)
     end
 
     it 'processes only pipelines from Ci::FinishedPipelineChSyncEvent' do
       pipeline = create(:ci_pipeline, :failed, finished_at: 1.minute.ago)
 
-      expect { execute }.to change { ci_finished_pipelines_row_count }.by(5)
+      expect { execute }.to change { ci_finished_pipelines_row_count }.by(3)
       expect(execute).to have_attributes({
-        payload: a_hash_including(reached_end_of_table: true, records_inserted: 5)
+        payload: a_hash_including(reached_end_of_table: true, records_inserted: 3)
       })
 
       create_sync_events(pipeline)
@@ -78,7 +69,7 @@ RSpec.describe Ci::ClickHouse::DataIngestion::FinishedPipelinesSyncService, '#ex
           .tap(&:save!)
 
         expect { execute }
-          .to change { ci_finished_pipelines_row_count }.by(5)
+          .to change { ci_finished_pipelines_row_count }.by(3)
           .and change { sync_event.reload.processed }.to(true)
       end
     end
@@ -92,9 +83,9 @@ RSpec.describe Ci::ClickHouse::DataIngestion::FinishedPipelinesSyncService, '#ex
     it 'processes the pipelines' do
       expect(ClickHouse::Client).to receive(:insert_csv).once.and_call_original
 
-      expect { execute }.to change { ci_finished_pipelines_row_count }.by(5)
+      expect { execute }.to change { ci_finished_pipelines_row_count }.by(3)
       expect(execute).to have_attributes({
-        payload: a_hash_including(reached_end_of_table: true, records_inserted: 5)
+        payload: a_hash_including(reached_end_of_table: true, records_inserted: 3)
       })
     end
   end
@@ -102,7 +93,7 @@ RSpec.describe Ci::ClickHouse::DataIngestion::FinishedPipelinesSyncService, '#ex
   context 'when multiple CSV uploads are required' do
     before do
       stub_const("#{described_class}::PIPELINES_BATCH_SIZE", 1)
-      stub_const("#{described_class}::PIPELINES_BATCH_COUNT", 3)
+      stub_const("#{described_class}::PIPELINES_BATCH_COUNT", 2)
     end
 
     it 'processes the pipelines' do
@@ -112,9 +103,9 @@ RSpec.describe Ci::ClickHouse::DataIngestion::FinishedPipelinesSyncService, '#ex
 
       expect(ClickHouse::Client).to receive(:insert_csv).twice.and_call_original
 
-      expect { execute }.to change { ci_finished_pipelines_row_count }.by(5)
+      expect { execute }.to change { ci_finished_pipelines_row_count }.by(3)
       expect(execute).to have_attributes({
-        payload: a_hash_including(reached_end_of_table: true, records_inserted: 5)
+        payload: a_hash_including(reached_end_of_table: true, records_inserted: 3)
       })
     end
 
@@ -156,44 +147,39 @@ RSpec.describe Ci::ClickHouse::DataIngestion::FinishedPipelinesSyncService, '#ex
         expect(iterator).to receive(:each_batch).once.with(of: described_class::PIPELINES_BATCH_SIZE).and_call_original
       end
 
-      expect { execute }.to change { ci_finished_pipelines_row_count }.by(5)
+      expect { execute }.to change { ci_finished_pipelines_row_count }.by(3)
       expect(execute).to have_attributes({
-        payload: a_hash_including(reached_end_of_table: true, records_inserted: 5)
+        payload: a_hash_including(reached_end_of_table: true, records_inserted: 3)
       })
 
-      pipeline6 = create(:ci_pipeline, :failed, finished_at: 1.minute.ago)
-      create_sync_events(pipeline6)
+      pipeline5 = create(:ci_pipeline, :failed, finished_at: 1.minute.ago)
+      create_sync_events(pipeline5)
 
       expect { service.execute }.to change { ci_finished_pipelines_row_count }.by(1)
       records = ci_finished_pipelines
-      expect(records.count).to eq 6
-      expect(records).to contain_exactly_pipelines(
-        pipeline1, pipeline2, pipeline3, pipeline4, pipeline_with_name, pipeline6
-      )
+      expect(records.count).to eq 4
+      expect(records).to contain_exactly_pipelines(pipeline1, pipeline2, pipeline3, pipeline5)
     end
 
     context 'with same updated_at value' do
       it 'processes the pipelines' do
-        expect { service.execute }.to change { ci_finished_pipelines_row_count }.by(5)
+        expect { service.execute }.to change { ci_finished_pipelines_row_count }.by(3)
 
+        pipeline5 = create(:ci_pipeline, :failed, finished_at: 1.second.ago, updated_at: 1.second.ago)
         pipeline6 = create(:ci_pipeline, :failed, finished_at: 1.second.ago, updated_at: 1.second.ago)
-        pipeline7 = create(:ci_pipeline, :failed, finished_at: 1.second.ago, updated_at: 1.second.ago)
-        create_sync_events(pipeline6, pipeline7)
+        create_sync_events(pipeline5, pipeline6)
 
         expect { execute }.to change { ci_finished_pipelines_row_count }.by(2)
 
         records = ci_finished_pipelines
-        expect(records.count).to eq 7
-        expect(records).to contain_exactly_pipelines(
-          pipeline1, pipeline2, pipeline3, pipeline4, pipeline_with_name,
-          pipeline6, pipeline7
-        )
+        expect(records.count).to eq 5
+        expect(records).to contain_exactly_pipelines(pipeline1, pipeline2, pipeline3, pipeline5, pipeline6)
       end
     end
 
     context 'with older finished_at value' do
       it 'does not process the pipeline' do
-        expect { service.execute }.to change { ci_finished_pipelines_row_count }.by(5)
+        expect { service.execute }.to change { ci_finished_pipelines_row_count }.by(3)
 
         create(:ci_pipeline, :failed, finished_at: 2.days.ago)
 
@@ -237,6 +223,20 @@ RSpec.describe Ci::ClickHouse::DataIngestion::FinishedPipelinesSyncService, '#ex
     end
   end
 
+  context 'when the ci_pipelines_data_ingestion_to_click_house feature flag is off' do
+    before do
+      stub_feature_flags(ci_pipelines_data_ingestion_to_click_house: false)
+    end
+
+    it 'skips execution' do
+      is_expected.to have_attributes({
+        status: :error,
+        message: 'Feature ci_pipelines_data_ingestion_to_click_house is disabled',
+        reason: :disabled
+      })
+    end
+  end
+
   def create_sync_events(*pipelines)
     pipelines.each do |pipeline|
       Ci::FinishedPipelineChSyncEvent.new(
@@ -258,21 +258,19 @@ RSpec.describe Ci::ClickHouse::DataIngestion::FinishedPipelinesSyncService, '#ex
 
   def expected_pipeline_attributes(pipeline)
     project = pipeline.project
-    project.reload if project.project_namespace.traversal_ids.empty? # reload required to calculate traversal path
 
     {
       id: pipeline.id,
-      path: project.project_namespace.traversal_path,
+      path: [*project.namespace.traversal_ids, project.project_namespace_id].map { |id| "#{id}/" }.join,
       committed_at: a_value_within(0.001.seconds).of(pipeline.committed_at || Time.at(0).utc),
       created_at: a_value_within(0.001.seconds).of(pipeline.created_at || Time.at(0).utc),
       started_at: a_value_within(0.001.seconds).of(pipeline.started_at || Time.at(0).utc),
       finished_at: a_value_within(0.001.seconds).of(pipeline.finished_at),
-      duration: [0, pipeline.duration || 0].max,
+      duration: pipeline.duration || 0,
       status: pipeline.status || '',
       source: pipeline.source || '',
       ref: pipeline.ref || '',
-      date: pipeline.finished_at.beginning_of_month,
-      name: pipeline.name || ''
+      date: pipeline.finished_at.beginning_of_month
     }
   end
 

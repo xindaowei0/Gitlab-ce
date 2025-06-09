@@ -1,24 +1,15 @@
 ---
-stage: Data Access
+stage: Systems
 group: Gitaly
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Gitaly on Kubernetes
 ---
 
-{{< details >}}
+# Gitaly on Kubernetes
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-- Status: Beta
-
-{{< /details >}}
-
-{{< history >}}
-
-- Introduced in GitLab 17.3 as an [experiment](../../policy/development_stages_support.md#experiment).
-- Promoted to [beta](../../policy/development_stages_support.md#beta) status in GitLab 17.10.
-
-{{< /history >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Status:** Experiment
 
 Running Gitaly on Kubernetes has availability trade-offs, so consider these trade-offs when planing a production environment and set expectations accordingly.
 This document describes and provides guidance on how to minimize, and plan for existing limitations.
@@ -35,28 +26,14 @@ masks the problem by:
 
 1. Upgrading the Gitaly binary in-place.
 1. Performing a graceful reload.
-
+ 
 The same approach doesn't fit a container-based lifecycle where a container or pod needs to fully shutdown and start as a new container or pod.
 
 Gitaly Cluster (Praefect) solves the data and service high-availability aspect by replicating data across instances. However, Gitaly Cluster is unsuited to run in Kubernetes
-because of [existing issues and design constraints](_index.md#known-issues) that are augmented by a container-based platform.
+because of [existing issues and design constraints](index.md#known-issues) that are augmented by a container-based platform.
 
 To support a Cloud Native deployment, Gitaly (non-Cluster) is the only option.
 By leveraging the right Kubernetes and Gitaly features and configuration, you can minimize service disruption and provide a good user experience.
-
-## Requirements
-
-The information on this page assumes:
-
-- Kubernetes version equal to or greater than `1.29`.
-- Kubernetes node `runc` version equal to or greater than `1.1.9`.
-- Kubernetes node cgroup v2. Native, hybrid v1 mode is not supported. Only
-  [`systemd`-style cgroup structure](https://kubernetes.io/docs/setup/production-environment/container-runtimes/#systemd-cgroup-driver) is supported (Kubernetes default).
-- Pod access to node mountpoint `/sys/fs/cgroup`.
-- Containerd version 2.1.0 or later.
-- Pod init container (`init-cgroups`) access to `root` user filesystem permissions on `/sys/fs/cgroup`. Used to delegate the pod cgroup to the Gitaly container
-  (user `git`, UID `1000`).
-- The cgroups filesystem is not mounted with the `nsdelegate` flag. For more information, see Gitaly issue [6480](https://gitlab.com/gitlab-org/gitaly/-/issues/6480).
 
 ## Guidance
 
@@ -64,36 +41,13 @@ When running Gitaly in Kubernetes, you must:
 
 - [Address pod disruption](#address-pod-disruption).
 - [Address resource contention and saturation](#address-resource-contention-and-saturation).
-- [Optimize pod rotation time](#optimize-pod-rotation-time).
-
-### Enable cgroup_writable field in Containerd
-
-Cgroup support in Gitaly requires writable access to cgroups for unprivileged containers. Containerd v2.1.0 introduced the `cgroup_writable` configuration option. When enabled, this option ensures that the cgroups filesystem is mounted with read/write permissions.
-
-To enable this field, perform the following steps on the nodes where Gitaly will be deployed. If Gitaly is already deployed, then the pods must be recreated after the configuration is modified.
-
-1. Modify the Containerd configuration file located at `/etc/containerd/config.toml` to include the `cgroup_writable` field:
-
-   ```toml
-   [plugins."io.containerd.grpc.v1.cri".containerd.runtimes.runc]
-   runtime_type = "io.containerd.runc.v2"
-   cgroup_writable = true
-   ```
-
-1. Restart the Kubelet and Containerd services:
-
-   ```shell
-   sudo systemctl restart kubelet
-   sudo systemctl restart containerd
-   ```
-
-   These commands might mark the node as NotReady if the services take a long time to restart.
+- [Optimize pod start time](#optimize-pod-start-time).
 
 ### Address pod disruption
 
 A pod can rotate for many reasons. Understanding and planing the service lifecycle helps minimize disruption.
 
-For example, with Gitaly, a Kubernetes `StatefulSet` rotates on `spec.template` object changes, which can happen during Helm Chart upgrades (labels, or image tag) or pod resource requests or limits updates.
+For example, in Gitaly's case, a Kubernetes `StatefulSet` rotates on `spec.template` object changes, which can happen during Helm Chart upgrades (labels, or image tag) or pod resource requests or limits updates.
 
 This section focuses on common pod disruption cases and how to address them.
 
@@ -106,9 +60,9 @@ service disruption and helps set expectations. You should use maintenance window
 - Gitaly configuration changes.
 - Kubernetes node maintenance windows. For example, upgrades and patching. Isolating Gitaly into its own dedicated node pool might help.
 
-#### Use `PriorityClass`
+#### Use [PriorityClass](https://kubernetes.io/docs/concepts/scheduling-eviction/pod-priority-preemption/#priorityclass)
 
-Use [PriorityClass](https://kubernetes.io/docs/concepts/scheduling-eviction/pod-priority-preemption/#priorityclass) to assign Gitaly pods higher priority compared to other pods, to help with node saturation pressure, eviction priority, and scheduling latency:
+Assign Gitaly pods higher priority compared to other pods, to help with node saturation pressure, eviction priority, and scheduling latency:
 
 1. Create a priority class:
 
@@ -147,7 +101,7 @@ gitlab:
 ### Address resource contention and saturation
 
 Gitaly service resource usage can be unpredictable because of the indeterminable nature of Git operations. Not all repositories are the same and size
-heavily influences performance and resource usage, especially for [monorepos](../../user/project/repository/monorepos/_index.md).
+heavily influences performance and resource usage, especially for [monorepos](../../user/project/repository/monorepos/index.md).
 
 In Kubernetes, uncontrolled resource usage can lead to Out Of Memory (OOM) events, which forces the platform to terminate the pod and kill all its processes.
 Pod termination raises two important concerns:
@@ -155,13 +109,13 @@ Pod termination raises two important concerns:
 - Data/Repository corruption
 - Service disruption
 
-This section focuses on reducing the scope of impact and protecting the service as a whole.
+This section focuses on reducing the blast radius and protecting the service as a whole.
 
 #### Constrain Git processes resource usage
 
 Isolating Git processes provides safety in guaranteeing that a single Git call can't consume all service and pod resources.
 
-Gitaly can use Linux [Control Groups (cgroups)](cgroups.md) to impose smaller, per repository quotas on resource usage.
+Gitaly can use Linux [Control Groups (cgroups)](configure_gitaly.md#control-groups) to impose smaller, per repository quotas on resource usage.
 
 You should maintain cgroup quotas below the overall pod resource allocation.
 CPU is not critical because it only slows down the service. However, memory saturation can lead to pod termination. A 1 GiB memory buffer between pod request and Git cgroup
@@ -190,7 +144,7 @@ For more information, see [Gitaly configuration documentation](configure_gitaly.
 
 #### Right size Pod resources
 
-Sizing the Gitaly pod is critical and [reference architectures](../reference_architectures/_index.md#cloud-native-hybrid) provide some guidance as a starting
+Sizing the Gitaly pod is critical and [reference architectures](../reference_architectures/index.md#cloud-native-hybrid) provide some guidance as a starting
 point. However, different repositories and usage patterns consume varying degrees of resources.
 You should monitor resource usage and adjust accordingly over time.
 
@@ -224,9 +178,9 @@ gitlab:
           memory: 32Mi
 ```
 
-#### Configure concurrency limiting
+#### Configure concurrency rate limiting
 
-You can use concurrency limits to help protect the service from abnormal traffic patterns. For more information, see
+As well as using cgroups, you can use concurrency limits to further help protect the service from abnormal traffic patterns. For more information, see
 [concurrency configuration documentation](concurrency_limiting.md) and [how to monitor limits](monitoring.md#monitor-gitaly-concurrency-limiting).
 
 #### Isolate Gitaly pods
@@ -240,7 +194,7 @@ gitlab:
     antiAffinity: hard
 ```
 
-### Optimize pod rotation time
+### Optimize pod start time
 
 This section covers areas of optimization to reduce downtime during maintenance events or unplanned infrastructure events by reducing the time it takes the pod to start serving traffic.
 
@@ -277,21 +231,4 @@ gitlab:
         timeoutSeconds: 3
         successThreshold: 1
         failureThreshold: 3
-```
-
-#### Gitaly graceful shutdown timeout
-
-By default, when terminating, Gitaly grants a 1 minute timeout for in-flight requests to complete.
-While beneficial at first glance, this timeout:
-
-- Slows down pod rotation.
-- Reduces availability by rejecting requests during the shutdown process.
-
-A better approach in a container-based deployment is to rely on client-side retry logic. You can reconfigure the timeout by using the `gracefulRestartTimeout` field.
-For example, to grant a 1 second graceful timeout:
-
-```yaml
-gitlab:
-  gitaly:
-    gracefulRestartTimeout: 1
 ```

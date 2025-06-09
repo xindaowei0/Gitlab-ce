@@ -36,11 +36,6 @@ export default {
       default: false,
       required: false,
     },
-    noteableType: {
-      type: String,
-      default: '',
-      required: false,
-    },
   },
   computed: {
     showAiActions() {
@@ -56,13 +51,12 @@ export default {
 
 <template>
   <div
-    class="gl-flex gl-flex-col gl-justify-between gl-pb-3 gl-pt-5 sm:gl-flex-row sm:gl-items-center"
+    class="gl-display-flex gl-sm-align-items-center gl-flex-direction-column gl-sm-flex-direction-row gl-justify-content-space-between gl-pt-5 gl-pb-3"
   >
-    <h2 class="gl-heading-2 gl-m-0">{{ __('Activity') }}</h2>
-    <div class="gl-mt-3 gl-flex gl-w-full gl-gap-3 sm:gl-mt-0 sm:gl-w-auto">
+    <h2 class="gl-font-size-h1 gl-m-0">{{ __('Activity') }}</h2>
+    <div class="gl-display-flex gl-gap-3 gl-w-full gl-sm-w-auto gl-mt-3 gl-sm-mt-0">
       <ai-summarize-notes
         v-if="showAiActions"
-        :work-item-type="noteableType"
         :resource-global-id="resourceGlobalId"
         :loading="aiLoading"
       />

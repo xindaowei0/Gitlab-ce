@@ -5,26 +5,32 @@ resource :dashboard, controller: 'dashboard', only: [] do
   get :issues
   get :merge_requests
   get :activity
-  get 'merge_requests/following', to: 'dashboard#merge_requests'
-  get 'merge_requests/search', to: 'dashboard#search_merge_requests'
-  get 'merge_requests/merged', to: 'dashboard#merge_requests'
 
   scope module: :dashboard do
     resources :milestones, only: [:index]
     resources :labels, only: [:index]
 
-    resources :groups, only: [:index] do
-      collection do
-        get :member, :inactive, to: 'groups#index'
-      end
-    end
+    resources :groups, only: [:index]
     resources :snippets, only: [:index]
 
-    resources :todos, only: [:index, :destroy]
+    resources :todos, only: [:index, :destroy] do
+      collection do
+        delete :destroy_all
+        patch :bulk_restore
+      end
+      member do
+        patch :restore
+      end
+    end
 
     resources :projects, only: [:index] do
       collection do
-        get :contributed, :starred, :personal, :member, :inactive, to: 'projects#index'
+        ## TODO: Migrate this over to to: 'projects#index' as part of `:your_work_projects_vue` FF rollout
+        ## https://gitlab.com/gitlab-org/gitlab/-/issues/465889
+        get :starred
+        get :contributed, to: 'projects#index'
+        get :personal, to: 'projects#index'
+        get :member, to: 'projects#index'
       end
     end
   end

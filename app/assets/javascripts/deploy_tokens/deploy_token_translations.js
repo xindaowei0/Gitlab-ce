@@ -12,9 +12,7 @@ const translations = {
     'DeployTokens|Create a new deploy token for all projects in this group. %{link_start}What are deploy tokens?%{link_end}',
   ),
   addTokenNameLabel: s__('DeployTokens|Name'),
-  addTokenNameDescription: s__(
-    'DeployTokens|Enter a unique name for your deploy token. Name the token gitlab-deploy-token to expose it to CI/CD jobs.',
-  ),
+  addTokenNameDescription: s__('DeployTokens|Enter a unique name for your deploy token.'),
   addTokenScopesLabel: s__('DeployTokens|Scopes (select at least one)'),
   addTokenUsernameDescription: s__(
     'DeployTokens|Enter a username for your token. Defaults to %{code_start}gitlab+deploy-token-{n}%{code_end}.',
@@ -35,12 +33,6 @@ const translations = {
   readRegistryHelp: s__('DeployTokens|Allows read-only access to registry images.'),
   writeRegistryHelp: s__(
     'DeployTokens|Allows write access to registry images. You need both read and write access to push images.',
-  ),
-  readVirtualRegistryHelp: s__(
-    'DeployTokens|Allows read-only access to container images through the dependency proxy.',
-  ),
-  writeVirtualRegistryHelp: s__(
-    'DeployTokens|Allows read, write, and delete access to container images through the dependency proxy.',
   ),
   readPackageRegistryHelp: s__('DeployTokens|Allows read-only access to the package registry.'),
   groupWritePackageRegistryHelp: s__(

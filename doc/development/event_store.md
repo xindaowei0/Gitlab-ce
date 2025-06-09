@@ -1,9 +1,10 @@
 ---
 stage: none
 group: unassigned
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
-title: GitLab EventStore
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 ---
+
+# GitLab EventStore
 
 ## Background
 
@@ -124,54 +125,11 @@ back into Sidekiq to be retried.
   This makes it safe for other domains to subscribe to events without affecting the performance of the
   main business transaction.
 
-## EventStore disadvantages
-
-- `EventStore` is built on top of Sidekiq.
-  Although Sidekiq workers support retries and exponential backoff,
-  there are instances when a worker exceeds a retry limit and Sidekiq jobs are
-  lost. Also, as part of incidents, and disaster recovery, Sidekiq jobs may be
-  dropped. Although many important GitLab features rely on the assumption of durability in Sidekiq, this may not be acceptable for some critical data integrity features. If you need to be sure
-  the work is done eventually you may need to implement a queuing mechanism in
-  Postgres where the jobs are picked up by Sidekiq cron workers. You can see
-  examples of this approach in `::LooseForeignKeys::CleanupWorker` and
-  `::BatchedGitRefUpdates::ProjectCleanupWorker`. Typically a partitioned
-  table is created and you insert data which is then processed later by a cron
-  worker and marked as `processed` in the database after doing some work.
-  There are also strategies for implementing reliable queues in Redis such as that used in `::Elastic::ProcessBookkeepingService`. If you are introducing new patterns for queueing in the codebase you will want to seek advice from maintainers early in the process.
-- Alternatively, consider not using `EventStore` if the logic needs to be
-  processed as part of the main business transaction, and is not a
-  side-effect.
-- Sidekiq workers aren't limited by default but you should consider configuring a
-  [concurrency limit](sidekiq/worker_attributes.md#concurrency-limit) if there is a risk of saturating shared resources.
-
 ## Define an event
 
-An `Event` object represents a domain event that occurred in a [bounded context](https://gitlab.com/gitlab-org/gitlab/-/blob/master/config/bounded_contexts.yml).
-Producers can notify other bounded contexts about something that happened by publishing events, so that they can react to it. An event should be named `<domain_object><action>Event`, where the `action` is in past tense, for example, `ReviewerAddedEvent` instead of `AddReviewerEvent`. The `domain_object` may be elided when it is obvious based on the bounded context, for example, `MergeRequest::ApprovedEvent` instead of `MergeRequest::MergeRequestApprovedEvent`.
-
-### Guidance for good events
-
-Events are a public interface, just like an API or a UI. Collaborate with your
-product and design counterparts to ensure new events will address the needs of
-subscribers. Whenever possible, new events should strive to meet the following
-principles:
-
-- **Semantic**: Events should describe what occurred within the bounded context, not the intended
-  action for subscribers.
-- **Specific**: Events should be narrowly defined without being overly precise. This minimizes the
-  amount of event filtering that subscribers have to perform, as well as the number of unique events
-  to which they need to subscribe. Consider using properties to communicate additional information.
-- **Scoped**: Events should be scoped to their bounded context. Avoid publishing events about domain objects that are not contained by your bounded context.
-
-#### Examples
-
-| Principle | Good | Bad |
-| --- | --- | --- |
-| Semantic | `MergeRequest::ApprovedEvent` | `MergeRequest::NotifyAuthorEvent` |
-| Specific | `MergeRequest::ReviewerAddedEvent` | &bull;&nbsp;`MergeRequest::ChangedEvent` <br> &bull;&nbsp;`MergeRequest::CodeownerAddedAsReviewerEvent` |
-| Scoped | `MergeRequest::CreatedEvent` | `Project::MergeRequestCreatedEvent` |
-
-### Creating the event schema
+An `Event` object represents a domain event that occurred in a bounded context.
+Notify other bounded contexts about something
+that happened by publishing events, so that they can react to it.
 
 Define new event classes under `app/events/<namespace>/` with a name representing something that happened in the past:
 
@@ -220,9 +178,9 @@ represent the single source of truth.
 It's best to use this technique as a performance optimization. For example: when an event has many
 subscribers that all fetch the same data again from the database.
 
-### Update the event
+### Update the schema
 
-Changes to the schema or event name require multiple rollouts. While the new version is being deployed:
+Changes to the schema require multiple rollouts. While the new version is being deployed:
 
 - Existing publishers can publish events using the old version.
 - Existing subscribers can consume events using the old version.
@@ -230,16 +188,6 @@ Changes to the schema or event name require multiple rollouts. While the new ver
 
 As changing the schema ultimately impacts the Sidekiq arguments, refer to our
 [Sidekiq style guide](sidekiq/compatibility_across_updates.md#changing-the-arguments-for-a-worker) with regards to multiple rollouts.
-
-#### Rename event
-
-1. Rollout 1: Introduce new event and prepare the subscribers.
-   - Introduce a copy of the event with new name (you can have the old event inherit from the new).
-   - If the subscriber workers have knowledge of the event name, ensure that they are able to also process the new event.
-1. Rollout 2: Route new event to subscribers.
-   - Change the publisher to use the new event.
-   - Change all the subscriptions that used the old event to use the new event.
-   - Remove the old event class.
 
 #### Add properties
 
@@ -311,13 +259,9 @@ end
 To subscribe the worker to a specific event in `lib/gitlab/event_store.rb`,
 add a line like this to the `Gitlab::EventStore.configure!` method:
 
-{{< alert type="warning" >}}
-
-To [ensure compatibility with canary deployments](sidekiq/compatibility_across_updates.md#adding-new-workers)
-when registering subscriptions, the Sidekiq workers must be introduced in a previous deployment or we must
-use a feature flag.
-
-{{< /alert >}}
+NOTE:
+New workers should be introduced with a feature flag in order to
+[ensure compatibility with canary deployments](sidekiq/compatibility_across_updates.md#adding-new-workers).
 
 ```ruby
 module Gitlab
@@ -359,12 +303,9 @@ the condition is met.
 This technique can avoid scheduling Sidekiq jobs if the subscriber is interested in a
 small subset of events.
 
-{{< alert type="warning" >}}
-
+WARNING:
 When using conditional dispatch it must contain only cheap conditions because they are
 executed synchronously every time the given event is published.
-
-{{< /alert >}}
 
 For complex conditions it's best to subscribe to all the events and then handle the logic
 in the `handle_event` method of the subscriber worker.
@@ -403,15 +344,6 @@ store.subscribe ::Security::RefreshProjectPoliciesWorker,
 ```
 
 The `handle_event` method in the subscriber worker is called for each of the events in the group.
-
-## Remove a subscriber
-
-As `Gitlab::EventStore` is backed by Sidekiq we follow the same guides for
-[removing Sidekiq workers](sidekiq/compatibility_across_updates.md#removing-worker-classes) starting
-with:
-
-- Removing the subscription in order to remove any code that enqueues the job
-- Making the subscriber worker no-op. For this we need to remove the `Gitlab::EventStore::Subscriber` module from the worker.
 
 ## Testing
 
@@ -479,7 +411,7 @@ RSpec.describe MergeRequests::UpdateHeadPipelineWorker do
     let(:event) { pipeline_created_event }
   end
 
-  # This shared example ensures that a published event is ignored. This might be useful for
+  # This shared example ensures that an published event is ignored. This might be useful for
   # conditional dispatch testing.
   it_behaves_like 'ignores the published event' do
     let(:event) { pipeline_created_event }

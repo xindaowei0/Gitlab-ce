@@ -16,7 +16,7 @@ module LoadedInGroupList
     end
 
     def with_selects_for_list(archived: nil)
-      with_route.with_namespace_details.with_counts(archived: archived).preload(:deletion_schedule)
+      with_route.with_counts(archived: archived)
     end
 
     private
@@ -78,10 +78,6 @@ module LoadedInGroupList
 
   def guest_count
     @guest_count ||= members.guests.count
-  end
-
-  def has_subgroups?
-    subgroup_count > 0
   end
 end
 

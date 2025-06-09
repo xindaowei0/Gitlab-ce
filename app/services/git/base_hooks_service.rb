@@ -51,13 +51,8 @@ module Git
       EventCreateService.new.push(project, current_user, event_push_data)
     end
 
-    def removing_ref?
-      Gitlab::Git.blank_ref?(newrev)
-    end
-
     def create_pipelines
       return unless params.fetch(:create_pipelines, true)
-      return if removing_ref?
 
       response = Ci::CreatePipelineService
           .new(project, current_user, pipeline_params)
@@ -83,7 +78,7 @@ module Git
 
       return unless file_types.present?
 
-      ProjectCacheWorker.perform_async(project.id, file_types.map(&:to_s), [], false)
+      ProjectCacheWorker.perform_async(project.id, file_types, [], false)
     end
 
     def enqueue_notify_kas
@@ -98,17 +93,17 @@ module Git
           before: oldrev,
           after: newrev,
           ref: ref,
-          variables_attributes: ci_push_options.variables,
-          push_options: ci_push_options,
+          variables_attributes: generate_vars_from_push_options || [],
+          push_options: params[:push_options] || {},
           checkout_sha: Gitlab::DataBuilder::Push.checkout_sha(
             project.repository, newrev, ref)
         }
       end
     end
 
-    def ci_push_options
-      strong_memoize(:ci_push_options) do
-        Ci::PipelineCreation::PushOptions.fabricate(push_options)
+    def ci_variables_from_push_options
+      strong_memoize(:ci_variables_from_push_options) do
+        push_options&.dig(:ci, :variable)
       end
     end
 
@@ -122,6 +117,23 @@ module Git
       strong_memoize(:push_options) do
         params[:push_options]&.deep_symbolize_keys
       end
+    end
+
+    def generate_vars_from_push_options
+      return [] unless ci_variables_from_push_options
+
+      ci_variables_from_push_options.map do |var_definition, _count|
+        key, value = var_definition.to_s.split("=", 2)
+
+        # Accept only valid format. We ignore the following formats
+        # 1. "=123". In this case, `key` will be an empty string
+        # 2. "FOO". In this case, `value` will be nil.
+        # However, the format "FOO=" will result in key beign `FOO` and value
+        # being an empty string. This is acceptable.
+        next if key.blank? || value.nil?
+
+        { "key" => key, "variable_type" => "env_var", "secret_value" => value }
+      end.compact
     end
 
     def push_data_params(commits:, with_changed_files: true)
@@ -153,11 +165,9 @@ module Git
       @push_data.dup
     end
 
-    # merges with EE override
+    # to be overridden in EE
     def pipeline_options
-      {
-        inputs: ci_push_options.inputs
-      }
+      {}
     end
 
     def log_pipeline_errors(error_message)

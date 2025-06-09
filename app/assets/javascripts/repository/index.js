@@ -1,21 +1,21 @@
+import { GlButton } from '@gitlab/ui';
 import Vue from 'vue';
 // eslint-disable-next-line no-restricted-imports
 import Vuex from 'vuex';
 import { parseBoolean } from '~/lib/utils/common_utils';
-import { joinPaths, visitUrl } from '~/lib/utils/url_utility';
+import { joinPaths, escapeFileUrl, visitUrl } from '~/lib/utils/url_utility';
+import { __ } from '~/locale';
 import initWebIdeLink from '~/pages/projects/shared/web_ide_link';
 import PerformancePlugin from '~/performance/vue_performance_plugin';
 import createStore from '~/code_navigation/store';
 import RefSelector from '~/ref/components/ref_selector.vue';
 import HighlightWorker from '~/vue_shared/components/source_viewer/workers/highlight_worker?worker';
 import CodeDropdown from '~/vue_shared/components/code_dropdown/code_dropdown.vue';
-import CompactCodeDropdown from 'ee_else_ce/repository/components/code_dropdown/compact_code_dropdown.vue';
-import initFileTreeBrowser from '~/repository/file_tree_browser';
 import App from './components/app.vue';
-import Breadcrumbs from './components/header_area/breadcrumbs.vue';
+import Breadcrumbs from './components/breadcrumbs.vue';
 import ForkInfo from './components/fork_info.vue';
 import LastCommit from './components/last_commit.vue';
-import BlobControls from './components/header_area/blob_controls.vue';
+import BlobControls from './components/blob_controls.vue';
 import apolloProvider from './graphql';
 import commitsQuery from './queries/commits.query.graphql';
 import projectPathQuery from './queries/project_path.query.graphql';
@@ -23,9 +23,8 @@ import projectShortPathQuery from './queries/project_short_path.query.graphql';
 import refsQuery from './queries/ref.query.graphql';
 import createRouter from './router';
 import { updateFormAction } from './utils/dom';
-import { generateHistoryUrl } from './utils/url_utility';
+import { setTitle } from './utils/title';
 import { generateRefDestinationPath } from './utils/ref_switcher_utils';
-import initHeaderApp from './init_header_app';
 
 Vue.use(Vuex);
 Vue.use(PerformancePlugin, {
@@ -44,11 +43,8 @@ export default function setupVueRepositoryList() {
     resourceId,
     userId,
     explainCodeAvailable,
-    targetBranch,
-    refType,
   } = dataset;
-  const router = createRouter(projectPath, escapedRef, fullName);
-  initFileTreeBrowser(router, { projectPath, ref, refType });
+  const router = createRouter(projectPath, escapedRef);
 
   apolloProvider.clients.defaultClient.cache.writeQuery({
     query: commitsQuery,
@@ -117,24 +113,16 @@ export default function setupVueRepositoryList() {
     });
   };
 
-  const lastCommitEl = document.getElementById('js-last-commit');
-
   const initLastCommitApp = () =>
     new Vue({
-      el: lastCommitEl,
+      el: document.getElementById('js-last-commit'),
       router,
       apolloProvider,
       render(h) {
-        const historyUrl = generateHistoryUrl(
-          lastCommitEl.dataset.historyLink,
-          this.$route.params.path,
-          this.$route.meta.refType || this.$route.query.ref_type,
-        );
         return h(LastCommit, {
           props: {
             currentPath: this.$route.params.path,
             refType: this.$route.meta.refType || this.$route.query.ref_type,
-            historyUrl: historyUrl.href,
           },
         });
       },
@@ -160,7 +148,7 @@ export default function setupVueRepositoryList() {
 
     if (!refSwitcherEl) return false;
 
-    const { projectId, projectRootPath, refType: switcherRefType } = refSwitcherEl.dataset;
+    const { projectId, projectRootPath, refType } = refSwitcherEl.dataset;
 
     return new Vue({
       el: refSwitcherEl,
@@ -168,7 +156,7 @@ export default function setupVueRepositoryList() {
         return createElement(RefSelector, {
           props: {
             projectId,
-            value: switcherRefType ? joinPaths('refs', switcherRefType, ref) : ref,
+            value: refType ? joinPaths('refs', refType, ref) : ref,
             useSymbolicRefNames: true,
             queryParams: { sort: 'updated_desc' },
           },
@@ -187,26 +175,14 @@ export default function setupVueRepositoryList() {
 
     if (!codeDropdownEl) return false;
 
-    const {
-      sshUrl,
-      httpUrl,
-      kerberosUrl,
-      xcodeUrl,
-      directoryDownloadLinks,
-      newWorkspacePath,
-      projectId,
-    } = codeDropdownEl.dataset;
-
-    const CodeDropdownComponent = gon.features.directoryCodeDropdownUpdates
-      ? CompactCodeDropdown
-      : CodeDropdown;
+    const { sshUrl, httpUrl, kerberosUrl, xcodeUrl, directoryDownloadLinks } =
+      codeDropdownEl.dataset;
 
     return new Vue({
       el: codeDropdownEl,
       router,
-      apolloProvider,
       render(createElement) {
-        return createElement(CodeDropdownComponent, {
+        return createElement(CodeDropdown, {
           props: {
             sshUrl,
             httpUrl,
@@ -214,21 +190,21 @@ export default function setupVueRepositoryList() {
             xcodeUrl,
             currentPath: this.$route.params.path,
             directoryDownloadLinks: JSON.parse(directoryDownloadLinks),
-            projectId,
-            projectPath,
-            newWorkspacePath,
           },
         });
       },
     });
   };
 
-  initHeaderApp({ router });
   initCodeDropdown();
   initLastCommitApp();
   initBlobControlsApp();
   initRefSwitcher();
   initForkInfo();
+
+  router.afterEach(({ params: { path } }) => {
+    setTitle(path, ref, fullName);
+  });
 
   const breadcrumbEl = document.getElementById('js-repo-breadcrumb');
 
@@ -237,7 +213,6 @@ export default function setupVueRepositoryList() {
       canCollaborate,
       canEditTree,
       canPushCode,
-      canPushToBranch,
       selectedBranch,
       newBranchPath,
       newTagPath,
@@ -264,7 +239,6 @@ export default function setupVueRepositoryList() {
             currentPath: this.$route.params.path,
             refType: this.$route.query.ref_type,
             canCollaborate: parseBoolean(canCollaborate),
-            canPushToBranch: parseBoolean(canPushToBranch),
             canEditTree: parseBoolean(canEditTree),
             canPushCode: parseBoolean(canPushCode),
             originalBranch: ref,
@@ -283,6 +257,33 @@ export default function setupVueRepositoryList() {
     });
   }
 
+  const treeHistoryLinkEl = document.getElementById('js-tree-history-link');
+  const { historyLink } = treeHistoryLinkEl.dataset;
+  // eslint-disable-next-line no-new
+  new Vue({
+    el: treeHistoryLinkEl,
+    router,
+    render(h) {
+      const url = new URL(window.location.href);
+      url.pathname = `${historyLink}/${
+        this.$route.params.path ? escapeFileUrl(this.$route.params.path) : ''
+      }`;
+      url.searchParams.set('ref_type', this.$route.meta.refType || this.$route.query.ref_type);
+      return h(
+        GlButton,
+        {
+          attrs: {
+            href: url.href,
+            // Ideally passing this class to `props` should work
+            // But it doesn't work here. :(
+            class: 'btn btn-default btn-md gl-button',
+          },
+        },
+        [__('History')],
+      );
+    },
+  });
+
   initWebIdeLink({ el: document.getElementById('js-tree-web-ide-link'), router });
 
   // eslint-disable-next-line no-new
@@ -294,7 +295,6 @@ export default function setupVueRepositoryList() {
     provide: {
       resourceId,
       userId,
-      targetBranch,
       explainCodeAvailable: parseBoolean(explainCodeAvailable),
       highlightWorker: new HighlightWorker(),
     },

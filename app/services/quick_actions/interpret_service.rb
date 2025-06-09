@@ -122,19 +122,10 @@ module QuickActions
       end
     end
 
-    def find_milestones(container, params = {})
-      return [] unless container
+    def find_milestones(project, params = {})
+      group_ids = project.group.self_and_ancestors.select(:id) if project.group
 
-      group_ids =
-        if container.is_a?(Group)
-          group.self_and_ancestors.select(:id)
-        elsif container.is_a?(Project) && container.group
-          container.group.self_and_ancestors.select(:id)
-        else
-          []
-        end
-
-      MilestonesFinder.new(params.merge(project_ids: [project&.id], group_ids: group_ids)).execute
+      MilestonesFinder.new(params.merge(project_ids: [project.id], group_ids: group_ids)).execute
     end
 
     def parent
@@ -240,8 +231,7 @@ module QuickActions
       Gitlab::UsageDataCounters::QuickActionActivityUniqueCounter.track_unique_action(
         quick_action_name.to_s,
         args: arg&.strip,
-        user: current_user,
-        project: project
+        user: current_user
       )
     end
 

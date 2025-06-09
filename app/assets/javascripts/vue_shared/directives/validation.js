@@ -28,7 +28,7 @@ const getFeedbackForElement = (feedbackMap, el) => {
     elMessage = el.getAttribute('validation-message');
   }
 
-  return elMessage || field?.message || el.validationMessage;
+  return field?.message || elMessage || el.validationMessage;
 };
 
 const focusFirstInvalidInput = (e) => {
@@ -154,7 +154,7 @@ export default function initValidation(customFeedbackMap = {}) {
  * @param {*} fieldValues
  * @returns formObject
  */
-export const initFormField = ({ value, required = true, skipValidation = false }) => ({
+const initFormField = ({ value, required = true, skipValidation = false }) => ({
   value,
   required,
   state: skipValidation ? true : null,

@@ -142,7 +142,7 @@ RSpec.describe API::Ml::Mlflow::Runs, feature_category: :mlops do
         'experiment_id' => candidate.experiment.iid.to_s,
         'user_id' => candidate.user.id.to_s,
         'start_time' => candidate.start_time,
-        'artifact_uri' => "http://www.example.com/api/v4/projects/#{project_id}/packages/ml_models/candidate:#{candidate.iid}/files/",
+        'artifact_uri' => "http://www.example.com/api/v4/projects/#{project_id}/packages/generic/ml_experiment_#{experiment.iid}/#{candidate.iid}/",
         'status' => "RUNNING",
         'lifecycle_stage' => "active"
       }
@@ -174,7 +174,7 @@ RSpec.describe API::Ml::Mlflow::Runs, feature_category: :mlops do
       end
 
       it 'gets a run including a valid artifact_uri' do
-        expect(json_response['run']['info']['artifact_uri']).to eql("http://www.example.com/gitlab/root/api/v4/projects/#{project_id}/packages/ml_models/candidate:#{candidate.iid}/files/")
+        expect(json_response['run']['info']['artifact_uri']).to eql("http://www.example.com/gitlab/root/api/v4/projects/#{project_id}/packages/generic/ml_experiment_#{experiment.iid}/#{candidate.iid}/")
       end
     end
 
@@ -324,7 +324,7 @@ RSpec.describe API::Ml::Mlflow::Runs, feature_category: :mlops do
         'user_id' => candidate.user.id.to_s,
         'start_time' => candidate.start_time,
         'end_time' => params[:end_time],
-        'artifact_uri' => "http://www.example.com/api/v4/projects/#{project_id}/packages/ml_models/candidate:#{candidate.iid}/files/",
+        'artifact_uri' => "http://www.example.com/api/v4/projects/#{project_id}/packages/generic/ml_experiment_#{experiment.iid}/#{candidate.iid}/",
         'status' => 'FAILED',
         'lifecycle_stage' => 'active'
       }
@@ -488,46 +488,6 @@ RSpec.describe API::Ml::Mlflow::Runs, feature_category: :mlops do
       it_behaves_like 'MLflow|shared error cases'
       it_behaves_like 'MLflow|Requires api scope and write permission'
       it_behaves_like 'MLflow|run_id param error cases'
-    end
-  end
-
-  describe 'POST /projects/:id/ml/mlflow/api/2.0/mlflow/runs/delete' do
-    let(:route) { "/projects/#{project_id}/ml/mlflow/api/2.0/mlflow/runs/delete" }
-    let(:default_params) { { run_id: candidate.eid.to_s } }
-    let(:params) { default_params }
-    let(:request) { post api(route), params: params, headers: headers }
-
-    it 'deletes the run', :aggregate_failures do
-      is_expected.to have_gitlab_http_status(:ok)
-      expect { candidate.reload }.to raise_error(ActiveRecord::RecordNotFound)
-    end
-
-    describe 'Error States' do
-      context 'when run does not exist' do
-        let(:params) { default_params.merge(run_id: non_existing_record_iid.to_s) }
-
-        it_behaves_like 'MLflow|Not Found - Resource Does Not Exist'
-      end
-
-      context 'when run_id is not passed' do
-        let(:params) { {} }
-
-        it_behaves_like 'MLflow|Bad Request'
-      end
-
-      context 'when run has a model version associated' do
-        let(:model) { create(:ml_models, project: project, name: "abc") }
-        let(:model_version) { create(:ml_model_versions, project: project, model: model) }
-        let(:params) { default_params.merge(run_id: model_version.candidate.eid.to_s) }
-
-        it 'does not delete the candidate' do
-          expect(json_response).to include({ "message" => 'Cannot delete a candidate associated to a model version' })
-          expect(model_version.candidate.reload).to be_present
-        end
-      end
-
-      it_behaves_like 'MLflow|shared error cases'
-      it_behaves_like 'MLflow|Requires api scope and write permission'
     end
   end
 end

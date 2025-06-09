@@ -1,9 +1,8 @@
-import { GlLoadingIcon, GlTable, GlAvatar, GlEmptyState } from '@gitlab/ui';
+import { GlAlert, GlLoadingIcon, GlTable, GlAvatar, GlEmptyState } from '@gitlab/ui';
+import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
-import { mountExtended } from 'helpers/vue_test_utils_helper';
-import { stubComponent, RENDER_ALL_SLOTS_TEMPLATE } from 'helpers/stub_component';
+import { extendedWrapper } from 'helpers/vue_test_utils_helper';
 import IncidentsList from '~/incidents/components/incidents_list.vue';
-import PaginatedTableWithSearchAndTabs from '~/vue_shared/components/paginated_table_with_search_and_tabs/paginated_table_with_search_and_tabs.vue';
 import {
   I18N,
   TH_CREATED_AT_TEST_ID,
@@ -41,63 +40,61 @@ describe('Incidents List', () => {
     all: 26,
   };
 
-  const alertMessage = () =>
-    wrapper.findComponent(PaginatedTableWithSearchAndTabs).props('showErrorMsg');
   const findTable = () => wrapper.findComponent(GlTable);
   const findTableRows = () => wrapper.findAll('table tbody tr');
+  const findAlert = () => wrapper.findComponent(GlAlert);
   const findLoader = () => wrapper.findComponent(GlLoadingIcon);
   const findTimeAgo = () => wrapper.findAllComponents(TimeAgoTooltip);
-  const findAssignees = () => wrapper.findAllByTestId('incident-assignees');
-  const findCreateIncidentBtn = () => wrapper.findByTestId('create-incident-button');
-  const findClosedIcon = () => wrapper.findAllByTestId('incident-closed');
+  const findAssignees = () => wrapper.findAll('[data-testid="incident-assignees"]');
+  const findCreateIncidentBtn = () => wrapper.find('[data-testid="create-incident-button"]');
+  const findClosedIcon = () => wrapper.findAll("[data-testid='incident-closed']");
   const findEmptyState = () => wrapper.findComponent(GlEmptyState);
   const findSeverity = () => wrapper.findAllComponents(SeverityToken);
-  const findEscalationStatus = () => wrapper.findAllByTestId('incident-escalation-status');
+  const findEscalationStatus = () => wrapper.findAll('[data-testid="incident-escalation-status"]');
   const findIncidentLink = () => wrapper.findByTestId('incident-link');
 
   function mountComponent({ data = {}, loading = false, provide = {} } = {}) {
-    wrapper = mountExtended(IncidentsList, {
-      data() {
-        return {
-          incidents: [],
-          incidentsCount: {},
-          ...data,
-        };
-      },
-      mocks: {
-        $apollo: {
-          queries: {
-            incidents: {
-              loading,
+    wrapper = extendedWrapper(
+      mount(IncidentsList, {
+        data() {
+          return {
+            incidents: [],
+            incidentsCount: {},
+            ...data,
+          };
+        },
+        mocks: {
+          $apollo: {
+            queries: {
+              incidents: {
+                loading,
+              },
             },
           },
         },
-      },
-      provide: {
-        projectPath: '/project/path',
-        newIssuePath,
-        incidentTemplateName,
-        incidentType,
-        issuePath: '/project/issues',
-        publishedAvailable: true,
-        emptyListSvgPath,
-        textQuery: '',
-        authorUsernameQuery: '',
-        assigneeUsernameQuery: '',
-        slaFeatureAvailable: true,
-        canCreateIncident: true,
-        ...provide,
-      },
-      stubs: {
-        GlButton: true,
-        GlAvatar: true,
-        GlEmptyState: true,
-        ServiceLevelAgreementCell: true,
-        PaginatedTableWithSearchAndTabs: stubComponent(PaginatedTableWithSearchAndTabs, {
-          template: RENDER_ALL_SLOTS_TEMPLATE,
-        }),
-      },
-    });
+        provide: {
+          projectPath: '/project/path',
+          newIssuePath,
+          incidentTemplateName,
+          incidentType,
+          issuePath: '/project/issues',
+          publishedAvailable: true,
+          emptyListSvgPath,
+          textQuery: '',
+          authorUsernameQuery: '',
+          assigneeUsernameQuery: '',
+          slaFeatureAvailable: true,
+          canCreateIncident: true,
+          ...provide,
+        },
+        stubs: {
+          GlButton: true,
+          GlAvatar: true,
+          GlEmptyState: true,
+          ServiceLevelAgreementCell: true,
+        },
+      }),
+    );
   }
 
   it('shows the loading state', () => {
@@ -141,7 +138,7 @@ describe('Incidents List', () => {
       loading: false,
     });
     expect(findTable().text()).toContain(I18N.noIncidents);
-    expect(alertMessage()).toBe(true);
+    expect(findAlert().exists()).toBe(true);
   });
 
   describe('Incident Management list', () => {
@@ -166,7 +163,7 @@ describe('Incidents List', () => {
 
       expect(link.text()).toBe(title);
       expect(link.attributes('href')).toContain(`issues/incident/${iid}`);
-      expect(link.find('.gl-truncate').exists()).toBe(true);
+      expect(link.find('.gl-text-truncate').exists()).toBe(true);
     });
 
     describe('Assignees', () => {
@@ -203,7 +200,7 @@ describe('Incidents List', () => {
         expect(statuses.length).toBe(mockIncidents.length);
         statuses.forEach((status, index) => {
           expect(status.text()).toEqual(expectedStatuses[index]);
-          expect(status.classes('gl-truncate')).toBe(true);
+          expect(status.classes('gl-text-truncate')).toBe(true);
         });
       });
     });
@@ -229,21 +226,6 @@ describe('Incidents List', () => {
       findCreateIncidentBtn().trigger('click');
       expect(mergeUrlParams).toHaveBeenCalledWith(
         { issuable_template: incidentTemplateName, 'issue[issue_type]': incidentType },
-        newIssuePath,
-      );
-    });
-
-    it('shows the button linking to new incidents page with work items view', () => {
-      mountComponent({
-        data: { incidents: { list: mockIncidents }, incidentsCount: {} },
-        provide: { glFeatures: { workItemViewForIssues: true } },
-        loading: false,
-      });
-
-      expect(findCreateIncidentBtn().exists()).toBe(true);
-      findCreateIncidentBtn().trigger('click');
-      expect(mergeUrlParams).toHaveBeenCalledWith(
-        { issuable_template: incidentTemplateName, type: incidentType.toUpperCase() },
         newIssuePath,
       );
     });
@@ -322,9 +304,8 @@ describe('Incidents List', () => {
     });
 
     it('should track incident list views', () => {
-      expect(
-        wrapper.findComponent(PaginatedTableWithSearchAndTabs).props('trackViewsOptions'),
-      ).toEqual(trackIncidentListViewsOptions);
+      const { category, action } = trackIncidentListViewsOptions;
+      expect(Tracking.event).toHaveBeenCalledWith(category, action);
     });
 
     it('should track incident creation events', async () => {

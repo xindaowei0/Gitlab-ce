@@ -72,7 +72,7 @@ RSpec.describe Groups::GroupMembersController, feature_category: :groups_and_pro
 
       context 'when there are import source users available' do
         it 'returns import source users count' do
-          create(:import_source_user, :pending_reassignment, namespace: group)
+          create(:import_source_user, :pending_assignment, namespace: group)
           create(:import_source_user, :awaiting_approval, namespace: group)
           create(:import_source_user, :completed, namespace: group)
 
@@ -105,7 +105,7 @@ RSpec.describe Groups::GroupMembersController, feature_category: :groups_and_pro
           it 'returns 0 counts' do
             stub_feature_flags(importer_user_mapping: false)
 
-            create(:import_source_user, :pending_reassignment, namespace: group)
+            create(:import_source_user, :pending_assignment, namespace: group)
 
             get :index, params: { group_id: group }
 
@@ -180,6 +180,25 @@ RSpec.describe Groups::GroupMembersController, feature_category: :groups_and_pro
         expect(assigns(:members).map(&:user_id)).to contain_exactly(user.id, shared_group_user.id)
       end
     end
+
+    context 'when webui_members_inherited_users is disabled' do
+      let_it_be(:shared_group) { create(:group) }
+      let_it_be(:shared_group_user) { create(:user) }
+      let_it_be(:group_link) { create(:group_group_link, shared_group: shared_group, shared_with_group: group) }
+
+      before do
+        group.add_owner(user)
+        shared_group.add_owner(shared_group_user)
+        stub_feature_flags(webui_members_inherited_users: false)
+        sign_in(user)
+      end
+
+      it 'lists inherited group members only' do
+        get :index, params: { group_id: shared_group }
+
+        expect(assigns(:members).map(&:user_id)).to contain_exactly(shared_group_user.id)
+      end
+    end
   end
 
   describe 'PUT update' do
@@ -207,12 +226,12 @@ RSpec.describe Groups::GroupMembersController, feature_category: :groups_and_pro
     context 'access expiry date' do
       subject do
         put :update, xhr: true, params: {
-          group_member: {
-            expires_at: expires_at
-          },
-          group_id: group,
-          id: requester
-        }
+                                          group_member: {
+                                            expires_at: expires_at
+                                          },
+                                          group_id: group,
+                                          id: requester
+                                        }
       end
 
       context 'when set to a date in the past' do

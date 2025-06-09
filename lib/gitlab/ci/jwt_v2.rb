@@ -3,45 +3,33 @@
 module Gitlab
   module Ci
     class JwtV2 < Jwt
-      # CI_JOB_JWT_V2 variable is deprecated
       include Gitlab::Utils::StrongMemoize
 
       GITLAB_HOSTED_RUNNER = 'gitlab-hosted'
       SELF_HOSTED_RUNNER = 'self-hosted'
 
-      def self.for_build(
-        build, aud:, sub_components: [:project_path, :ref_type,
-          :ref], target_audience: nil)
-        new(build, ttl: build.metadata_timeout, aud: aud, sub_components: sub_components,
-          target_audience: target_audience).encoded
+      def self.for_build(build, aud:, target_audience: nil)
+        new(build, ttl: build.metadata_timeout, aud: aud, target_audience: target_audience).encoded
       end
 
-      def initialize(build, ttl:, aud:, sub_components:, target_audience:)
+      def initialize(build, ttl:, aud:, target_audience:)
         super(build, ttl: ttl)
 
         @aud = aud
-        @sub = sub_components.select { |claim_name| custom_claims[claim_name] }
-          .flat_map { |claim_name| [claim_name, custom_claims[claim_name]] }.join(':')
         @target_audience = target_audience
       end
 
       private
 
-      attr_reader :aud, :sub, :target_audience
+      attr_reader :aud, :target_audience
 
       def default_payload
         super.merge({
-          iss: issuer_url,
-          sub: sub,
+          iss: Gitlab.config.gitlab.url,
+          sub: "project_path:#{project.full_path}:ref_type:#{ref_type}:ref:#{source_ref}",
           aud: aud,
           target_audience: target_audience
         }.compact)
-      end
-
-      def custom_claims
-        { project_path: project.full_path,
-          ref_type: ref_type,
-          ref: source_ref }
       end
 
       def predefined_claims
@@ -83,17 +71,7 @@ module Gitlab
       def runner_environment
         return unless runner
 
-        # We do not check if it's dedicated_gitlab_hosted? since this is used by a deprecated predefined variable
-        # at the time of adding dedicated hosted runners
-        runner.dot_com_gitlab_hosted? ? GITLAB_HOSTED_RUNNER : SELF_HOSTED_RUNNER
-      end
-
-      def issuer_url
-        if Feature.enabled?(:allow_issuer_claim_customization_for_ci_id_tokens, project)
-          Gitlab.config.ci_id_tokens.issuer_url
-        else
-          Gitlab.config.gitlab.url
-        end
+        runner.gitlab_hosted? ? GITLAB_HOSTED_RUNNER : SELF_HOSTED_RUNNER
       end
     end
   end

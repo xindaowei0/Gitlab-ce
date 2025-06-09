@@ -1,92 +1,73 @@
 <script>
-import TabsWithList from '~/groups_projects/components/tabs_with_list.vue';
+import { GlTabs, GlTab, GlBadge, GlSprintf } from '@gitlab/ui';
+import { __ } from '~/locale';
 import {
-  FILTERED_SEARCH_TOKEN_LANGUAGE,
-  FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL,
-  PAGINATION_TYPE_KEYSET,
-} from '~/groups_projects/constants';
-import { RECENT_SEARCHES_STORAGE_KEY_PROJECTS } from '~/filtered_search/recent_searches_storage_keys';
-import {
-  SORT_OPTIONS,
-  SORT_OPTION_UPDATED,
-  SORT_OPTION_CREATED,
-  FILTERED_SEARCH_TERM_KEY,
-  FILTERED_SEARCH_NAMESPACE,
-} from '~/projects/filtered_search_and_sort/constants';
-import {
-  TIMESTAMP_TYPE_CREATED_AT,
-  TIMESTAMP_TYPE_LAST_ACTIVITY_AT,
-} from '~/vue_shared/components/resource_lists/constants';
-import projectCountsQuery from '../graphql/queries/project_counts.query.graphql';
-import { PROJECT_DASHBOARD_TABS, FIRST_TAB_ROUTE_NAMES } from '../constants';
+  PROJECT_DASHBOARD_TABS,
+  CONTRIBUTED_TAB,
+  CUSTOM_DASHBOARD_ROUTE_NAMES,
+} from 'ee_else_ce/projects/your_work/constants';
 
 export default {
-  PROJECT_DASHBOARD_TABS,
-  FIRST_TAB_ROUTE_NAMES,
-  SORT_OPTIONS,
-  SORT_OPTION_UPDATED,
-  RECENT_SEARCHES_STORAGE_KEY_PROJECTS,
-  FILTERED_SEARCH_TERM_KEY,
-  FILTERED_SEARCH_NAMESPACE,
-  filteredSearchSupportedTokens: [
-    FILTERED_SEARCH_TOKEN_LANGUAGE,
-    FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL,
-  ],
-  timestampTypeMap: {
-    [SORT_OPTION_CREATED.value]: TIMESTAMP_TYPE_CREATED_AT,
-    [SORT_OPTION_UPDATED.value]: TIMESTAMP_TYPE_LAST_ACTIVITY_AT,
-  },
-  eventTracking: {
-    filteredSearch: {
-      [FILTERED_SEARCH_TERM_KEY]: 'search_on_your_work_projects',
-      [FILTERED_SEARCH_TOKEN_LANGUAGE]: 'filter_by_language_on_your_work_projects',
-      [FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL]: 'filter_by_role_on_your_work_projects',
-    },
-    pagination: 'click_pagination_on_your_work_projects',
-    tabs: 'click_tab_on_your_work_projects',
-    sort: 'click_sort_on_your_work_projects',
-    clickStat: 'click_stat_on_your_work_projects',
-    hoverStat: 'hover_stat_on_your_work_projects',
-    hoverVisibility: 'hover_visibility_icon_on_your_work_projects',
-    initialLoad: 'initial_load_on_your_work_projects',
-    clickItemAfterFilter: 'click_project_after_filter_on_your_work_projects',
-    clickTopic: 'click_topic_on_your_work_projects',
-  },
-  tabCountsQuery: projectCountsQuery,
-  PAGINATION_TYPE_KEYSET,
   name: 'YourWorkProjectsApp',
-  components: {
-    TabsWithList,
+  i18n: {
+    heading: __('Projects'),
+    activeTab: __('Active tab: %{tab}'),
   },
-  props: {
-    initialSort: {
-      type: String,
-      required: true,
+  components: {
+    GlTabs,
+    GlTab,
+    GlBadge,
+    GlSprintf,
+  },
+  data() {
+    return {
+      activeTabIndex: this.initActiveTabIndex(),
+    };
+  },
+  computed: {
+    formattedTabs() {
+      return PROJECT_DASHBOARD_TABS.map((tab) => ({ ...tab, count: 0 }));
     },
-    programmingLanguages: {
-      type: Array,
-      required: true,
+  },
+  methods: {
+    initActiveTabIndex() {
+      return CUSTOM_DASHBOARD_ROUTE_NAMES.includes(this.$route.name)
+        ? 0
+        : PROJECT_DASHBOARD_TABS.findIndex((tab) => tab.value === this.$route.name);
+    },
+    onTabUpdate(index) {
+      // This return will prevent us overwriting the root `/` and `/dashboard/projects` paths
+      // when we don't need to.
+      if (index === this.activeTabIndex) return;
+
+      this.activeTabIndex = index;
+
+      const tab = PROJECT_DASHBOARD_TABS[index] || CONTRIBUTED_TAB;
+      this.$router.push({ name: tab.value });
     },
   },
 };
 </script>
 
 <template>
-  <tabs-with-list
-    :tabs="$options.PROJECT_DASHBOARD_TABS"
-    :filtered-search-supported-tokens="$options.filteredSearchSupportedTokens"
-    :filtered-search-term-key="$options.FILTERED_SEARCH_TERM_KEY"
-    :filtered-search-namespace="$options.FILTERED_SEARCH_NAMESPACE"
-    :filtered-search-recent-searches-storage-key="$options.RECENT_SEARCHES_STORAGE_KEY_PROJECTS"
-    :sort-options="$options.SORT_OPTIONS"
-    :default-sort-option="$options.SORT_OPTION_UPDATED"
-    :timestamp-type-map="$options.timestampTypeMap"
-    :first-tab-route-names="$options.FIRST_TAB_ROUTE_NAMES"
-    :initial-sort="initialSort"
-    :programming-languages="programmingLanguages"
-    :event-tracking="$options.eventTracking"
-    :tab-counts-query="$options.tabCountsQuery"
-    :tab-counts-query-error-message="__('An error occurred loading the project counts.')"
-    :pagination-type="$options.PAGINATION_TYPE_KEYSET"
-  />
+  <div>
+    <h1 class="page-title gl-font-size-h-display gl-mt-5">{{ $options.i18n.heading }}</h1>
+
+    <gl-tabs :value="activeTabIndex" @input="onTabUpdate">
+      <gl-tab v-for="tab in formattedTabs" :key="tab.text">
+        <template #title>
+          <span data-testid="projects-dashboard-tab-title">
+            <span>{{ tab.text }}</span>
+            <gl-badge size="sm" class="gl-tab-counter-badge">{{ tab.count }}</gl-badge>
+          </span>
+        </template>
+
+        <gl-sprintf :message="$options.i18n.activeTab">
+          <template #tab>
+            {{ tab.text }}
+          </template>
+        </gl-sprintf>
+      </gl-tab>
+    </gl-tabs>
+  </div>
 </template>

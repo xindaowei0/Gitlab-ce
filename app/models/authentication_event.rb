@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class AuthenticationEvent < ApplicationRecord
+class AuthenticationEvent < MainClusterwide::ApplicationRecord
   include UsageStatistics
 
   TWO_FACTOR = 'two-factor'
@@ -14,7 +14,7 @@ class AuthenticationEvent < ApplicationRecord
   validates :provider, :user_name, :result, presence: true
   validates :ip_address, ip_address: true
 
-  enum :result, {
+  enum result: {
     failed: 0,
     success: 1
   }

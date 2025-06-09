@@ -244,8 +244,7 @@ export default {
     onShow() {
       this.initBuyCIMinsCallout();
     },
-    openStatusModal() {
-      this.setStatusModalReady = true;
+    closeDropdown() {
       this.$refs.userDropdown.close();
     },
     initBuyCIMinsCallout() {
@@ -315,11 +314,11 @@ export default {
 
       <gl-disclosure-dropdown-group bordered>
         <gl-disclosure-dropdown-item
-          v-if="statusModalData"
+          v-if="setStatusModalReady && statusModalData"
           v-gl-modal="$options.SET_STATUS_MODAL_ID"
           :item="statusItem"
           data-testid="status-item"
-          @action="openStatusModal"
+          @action="closeDropdown"
         />
 
         <gl-disclosure-dropdown-item
@@ -346,11 +345,11 @@ export default {
           @action="trackBuyCIMins"
         >
           <template #list-item>
-            <span class="gl-flex gl-flex-col">
+            <span class="gl-display-flex gl-flex-direction-column">
               <span>{{ buyPipelineMinutesItem.text }} <gl-emoji data-name="clock9" /></span>
               <span
                 v-if="data.pipeline_minutes.show_with_subtext"
-                class="small gl-pt-2 gl-text-sm gl-text-orange-800"
+                class="gl-font-sm small gl-pt-2 gl-text-orange-800"
                 >{{ buyPipelineMinutesItem.warningText }}</span
               >
             </span>
@@ -384,9 +383,10 @@ export default {
       />
     </gl-disclosure-dropdown>
     <set-status-modal
-      v-if="setStatusModalReady"
+      v-if="statusModalData"
       default-emoji="speech_balloon"
       v-bind="statusModalData"
+      @mounted="setStatusModalReady = true"
     />
   </div>
 </template>

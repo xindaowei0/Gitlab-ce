@@ -17,7 +17,6 @@ module Gitlab
             @needs_attributes = dig(:needs_attributes)
             @resource_group_key = attributes.delete(:resource_group_key)
             @job_variables = @seed_attributes.delete(:job_variables)
-            @execution_config_attribute = @seed_attributes.delete(:execution_config)
             @root_variables_inheritance = @seed_attributes.delete(:root_variables_inheritance) { true }
 
             @using_rules  = attributes.key?(:rules)
@@ -72,8 +71,6 @@ module Gitlab
               .deep_merge(@cache.cache_attributes)
               .deep_merge(runner_tags)
               .deep_merge(build_execution_config_attribute)
-              .deep_merge(scoped_user_id_attribute)
-              .except(:stage)
           end
 
           def bridge?
@@ -99,9 +96,15 @@ module Gitlab
           delegate :logger, to: :@context
 
           def build_execution_config_attribute
-            return {} unless @execution_config_attribute
+            run_value = @seed_attributes.dig(:options, :run)
+            return {} unless ::Feature.enabled?(:pipeline_run_keyword, @pipeline.project) && run_value.present?
 
-            execution_config = @context.find_or_build_execution_config(@execution_config_attribute)
+            execution_config = ::Ci::BuildExecutionConfig.new(
+              project: @pipeline.project,
+              pipeline: @pipeline,
+              run_steps: run_value
+            )
+
             { execution_config: execution_config }
           end
 
@@ -129,11 +132,7 @@ module Gitlab
 
               result = need_present?(need)
 
-              unless result
-                "'#{name}' job needs '#{need[:name]}' job, but '#{need[:name]}' does not exist in the pipeline. " \
-                  'This might be because of the only, except, or rules keywords. ' \
-                  'To need a job that sometimes does not exist in the pipeline, use needs:optional.'
-              end
+              "'#{name}' job needs '#{need[:name]}' job, but '#{need[:name]}' is not in any previous stage" unless result
             end.compact
           end
 
@@ -148,7 +147,7 @@ module Gitlab
           end
 
           def variable_expansion_errors
-            expanded_collection = evaluate_context.variables_sorted_and_expanded
+            expanded_collection = evaluate_context.variables.sort_and_expand_all
             errors = expanded_collection.errors
             ["#{name}: #{errors}"] if errors
           end
@@ -160,21 +159,11 @@ module Gitlab
               user: @pipeline.user,
               ref: @pipeline.ref,
               tag: @pipeline.tag,
+              trigger_request: @pipeline.legacy_trigger,
               protected: @pipeline.protected_ref?,
               partition_id: @pipeline.partition_id,
               metadata_attributes: { partition_id: @pipeline.partition_id }
             }
-          end
-
-          # Scoped user is present when the user creating the pipeline supports composite identity.
-          # For example: a service account like GitLab Duo. The scoped user is used to further restrict
-          # the permissions of the CI job token associated to the `job.user`.
-          def scoped_user_id_attribute
-            user_identity = ::Gitlab::Auth::Identity.fabricate(@pipeline.user)
-
-            return {} unless user_identity&.composite? && user_identity.linked?
-
-            { options: { scoped_user_id: user_identity.scoped_user.id } }
           end
 
           def rules_attributes

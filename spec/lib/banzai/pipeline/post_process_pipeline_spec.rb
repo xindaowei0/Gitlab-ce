@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Banzai::Pipeline::PostProcessPipeline, feature_category: :markdown do
+RSpec.describe Banzai::Pipeline::PostProcessPipeline, feature_category: :team_planning do
   subject { described_class.call(doc, context) }
 
   let_it_be(:project) { create(:project, :public, :repository) }
@@ -36,7 +36,7 @@ RSpec.describe Banzai::Pipeline::PostProcessPipeline, feature_category: :markdow
     end
 
     let(:doc) { HTML::Pipeline.parse(html) }
-    let(:non_related_xpath_calls) { 2 }
+    let(:non_related_xpath_calls) { 1 }
 
     it 'searches for attributes only once' do
       expect(doc).to receive(:xpath).exactly(non_related_xpath_calls + 1).times

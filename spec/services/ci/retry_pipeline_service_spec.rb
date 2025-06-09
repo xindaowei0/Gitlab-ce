@@ -6,10 +6,9 @@ RSpec.describe Ci::RetryPipelineService, '#execute', feature_category: :continuo
   include ProjectForksHelper
 
   let_it_be_with_refind(:user) { create(:user) }
-  let_it_be_with_refind(:project) { create(:project, :repository) }
+  let_it_be_with_refind(:project) { create(:project) }
 
-  let(:sha) { project.repository.commit.sha }
-  let(:pipeline) { create(:ci_pipeline, sha: sha, project: project) }
+  let(:pipeline) { create(:ci_pipeline, project: project) }
   let(:build_stage) { create(:ci_stage, name: 'build', position: 0, pipeline: pipeline) }
   let(:test_stage) { create(:ci_stage, name: 'test', position: 1, pipeline: pipeline) }
   let(:deploy_stage) { create(:ci_stage, name: 'deploy', position: 2, pipeline: pipeline) }
@@ -393,22 +392,6 @@ RSpec.describe Ci::RetryPipelineService, '#execute', feature_category: :continuo
         expect(pipeline.reload).not_to be_running
       end
     end
-
-    context 'when the pipeline is archived' do
-      let(:pipeline) { create(:ci_pipeline, project: project, created_at: 1.day.ago) }
-
-      before do
-        stub_application_setting(archive_builds_in_seconds: 3600)
-      end
-
-      it 'returns an error' do
-        response = service.execute(pipeline)
-
-        expect(response.http_status).to eq(:forbidden)
-        expect(response.errors).to include('403 Forbidden')
-        expect(pipeline.reload).not_to be_running
-      end
-    end
   end
 
   context 'when user is not allowed to retry pipeline' do
@@ -462,10 +445,9 @@ RSpec.describe Ci::RetryPipelineService, '#execute', feature_category: :continuo
 
   context 'when maintainer is allowed to push to forked project' do
     let(:user) { create(:user) }
-    let(:project) { create(:project, :public, :repository) }
-    let(:forked_project) { fork_project(project, nil, repository: true) }
-    let(:sha) { forked_project.repository.commit.sha }
-    let(:pipeline) { create(:ci_pipeline, sha: sha, project: forked_project, ref: 'fixes') }
+    let(:project) { create(:project, :public) }
+    let(:forked_project) { fork_project(project) }
+    let(:pipeline) { create(:ci_pipeline, project: forked_project, ref: 'fixes') }
 
     before do
       project.add_maintainer(user)

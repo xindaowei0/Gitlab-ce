@@ -1,82 +1,149 @@
-import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
+import Vue, { nextTick } from 'vue';
+import VueRouter from 'vue-router';
+import { GlTabs } from '@gitlab/ui';
+import { mountExtended } from 'helpers/vue_test_utils_helper';
 import YourWorkProjectsApp from '~/projects/your_work/components/app.vue';
-import { PROJECT_DASHBOARD_TABS, FIRST_TAB_ROUTE_NAMES } from '~/projects/your_work/constants';
-import TabsWithList from '~/groups_projects/components/tabs_with_list.vue';
+import { createRouter } from '~/projects/your_work';
 import {
-  FILTERED_SEARCH_TOKEN_LANGUAGE,
-  FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL,
-  PAGINATION_TYPE_KEYSET,
-} from '~/groups_projects/constants';
-import { RECENT_SEARCHES_STORAGE_KEY_PROJECTS } from '~/filtered_search/recent_searches_storage_keys';
-import {
-  SORT_OPTIONS,
-  SORT_OPTION_UPDATED,
-  SORT_OPTION_CREATED,
-  FILTERED_SEARCH_TERM_KEY,
-  FILTERED_SEARCH_NAMESPACE,
-} from '~/projects/filtered_search_and_sort/constants';
-import projectCountsQuery from '~/projects/your_work/graphql/queries/project_counts.query.graphql';
-import {
-  TIMESTAMP_TYPE_CREATED_AT,
-  TIMESTAMP_TYPE_LAST_ACTIVITY_AT,
-} from '~/vue_shared/components/resource_lists/constants';
-import { programmingLanguages } from 'jest/groups_projects/components/mock_data';
+  ROOT_ROUTE_NAME,
+  DASHBOARD_ROUTE_NAME,
+  PROJECTS_DASHBOARD_ROUTE_NAME,
+  PROJECT_DASHBOARD_TABS,
+  CONTRIBUTED_TAB,
+  STARRED_TAB,
+  PERSONAL_TAB,
+  MEMBER_TAB,
+} from 'ee_else_ce/projects/your_work/constants';
+
+Vue.use(VueRouter);
+
+const defaultRoute = {
+  name: ROOT_ROUTE_NAME,
+};
 
 describe('YourWorkProjectsApp', () => {
   let wrapper;
+  let router;
 
-  const defaultPropsData = {
-    initialSort: 'created_desc',
-    programmingLanguages,
+  const createComponent = ({ route = defaultRoute } = {}) => {
+    router = createRouter();
+    router.push(route);
+
+    wrapper = mountExtended(YourWorkProjectsApp, {
+      router,
+    });
   };
 
-  const createComponent = () => {
-    wrapper = shallowMountExtended(YourWorkProjectsApp, { propsData: defaultPropsData });
-  };
+  const findPageTitle = () => wrapper.find('h1');
+  const findGlTabs = () => wrapper.findComponent(GlTabs);
+  const findAllTabTitles = () => wrapper.findAllByTestId('projects-dashboard-tab-title');
+  const findActiveTab = () => wrapper.find('.tab-pane.active');
 
-  beforeEach(() => {
-    createComponent();
+  afterEach(() => {
+    router = null;
   });
 
-  it('renders TabsWithList component and passes correct props', () => {
-    expect(wrapper.findComponent(TabsWithList).props()).toEqual({
-      tabs: PROJECT_DASHBOARD_TABS,
-      filteredSearchSupportedTokens: [
-        FILTERED_SEARCH_TOKEN_LANGUAGE,
-        FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL,
-      ],
-      filteredSearchTermKey: FILTERED_SEARCH_TERM_KEY,
-      filteredSearchNamespace: FILTERED_SEARCH_NAMESPACE,
-      filteredSearchRecentSearchesStorageKey: RECENT_SEARCHES_STORAGE_KEY_PROJECTS,
-      sortOptions: SORT_OPTIONS,
-      defaultSortOption: SORT_OPTION_UPDATED,
-      timestampTypeMap: {
-        [SORT_OPTION_CREATED.value]: TIMESTAMP_TYPE_CREATED_AT,
-        [SORT_OPTION_UPDATED.value]: TIMESTAMP_TYPE_LAST_ACTIVITY_AT,
-      },
-      firstTabRouteNames: FIRST_TAB_ROUTE_NAMES,
-      initialSort: defaultPropsData.initialSort,
-      programmingLanguages: defaultPropsData.programmingLanguages,
-      eventTracking: {
-        filteredSearch: {
-          [FILTERED_SEARCH_TERM_KEY]: 'search_on_your_work_projects',
-          [FILTERED_SEARCH_TOKEN_LANGUAGE]: 'filter_by_language_on_your_work_projects',
-          [FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL]: 'filter_by_role_on_your_work_projects',
-        },
-        pagination: 'click_pagination_on_your_work_projects',
-        tabs: 'click_tab_on_your_work_projects',
-        sort: 'click_sort_on_your_work_projects',
-        clickStat: 'click_stat_on_your_work_projects',
-        hoverStat: 'hover_stat_on_your_work_projects',
-        hoverVisibility: 'hover_visibility_icon_on_your_work_projects',
-        initialLoad: 'initial_load_on_your_work_projects',
-        clickItemAfterFilter: 'click_project_after_filter_on_your_work_projects',
-        clickTopic: 'click_topic_on_your_work_projects',
-      },
-      tabCountsQuery: projectCountsQuery,
-      tabCountsQueryErrorMessage: 'An error occurred loading the project counts.',
-      shouldUpdateActiveTabCountFromTabQuery: true,
-      paginationType: PAGINATION_TYPE_KEYSET,
+  describe('template', () => {
+    beforeEach(() => {
+      createComponent();
+    });
+
+    it('renders Vue app with Projects h1 tag', () => {
+      expect(findPageTitle().text()).toBe('Projects');
+    });
+
+    it('renders all expected tabs with counts', () => {
+      const wrapperTabTitles = findAllTabTitles().wrappers.map((w) => w.text().replace(/ /g, ''));
+      const expectedTabTitles = PROJECT_DASHBOARD_TABS.map(({ text }) => `${text}0`);
+
+      expect(wrapperTabTitles).toStrictEqual(expectedTabTitles);
+    });
+
+    it('defaults to Contributed tab as active', () => {
+      expect(findActiveTab().text()).toContain('Contributed');
+    });
+  });
+
+  describe.each`
+    name                             | expectedTab
+    ${ROOT_ROUTE_NAME}               | ${CONTRIBUTED_TAB}
+    ${DASHBOARD_ROUTE_NAME}          | ${CONTRIBUTED_TAB}
+    ${PROJECTS_DASHBOARD_ROUTE_NAME} | ${CONTRIBUTED_TAB}
+    ${CONTRIBUTED_TAB.value}         | ${CONTRIBUTED_TAB}
+    ${STARRED_TAB.value}             | ${STARRED_TAB}
+    ${PERSONAL_TAB.value}            | ${PERSONAL_TAB}
+    ${MEMBER_TAB.value}              | ${MEMBER_TAB}
+  `('onMount when route name is $name', ({ name, expectedTab }) => {
+    beforeEach(() => {
+      createComponent({ route: { name } });
+    });
+
+    it('initializes to the correct tab', () => {
+      expect(findActiveTab().text()).toContain(expectedTab.text);
+    });
+  });
+
+  describe('onTabUpdate', () => {
+    describe('when tab is already active', () => {
+      beforeEach(() => {
+        createComponent();
+        router.push = jest.fn();
+      });
+
+      it('does not push new route', async () => {
+        findGlTabs().vm.$emit('input', 0);
+
+        await nextTick();
+
+        expect(router.push).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('when tab is a valid tab', () => {
+      beforeEach(() => {
+        createComponent();
+        router.push = jest.fn();
+      });
+
+      it('pushes new route correctly', async () => {
+        findGlTabs().vm.$emit('input', 2);
+
+        await nextTick();
+
+        expect(router.push).toHaveBeenCalledWith({ name: PROJECT_DASHBOARD_TABS[2].value });
+      });
+    });
+
+    describe('when tab is an invalid tab', () => {
+      beforeEach(() => {
+        createComponent();
+        router.push = jest.fn();
+      });
+
+      it('pushes new route with default Contributed tab', async () => {
+        findGlTabs().vm.$emit('input', 100);
+
+        await nextTick();
+
+        expect(router.push).toHaveBeenCalledWith({ name: CONTRIBUTED_TAB.value });
+      });
+    });
+
+    describe('when gon.relative_url_root is set', () => {
+      beforeEach(() => {
+        gon.relative_url_root = '/gitlab';
+        createComponent();
+        router.push = jest.fn();
+      });
+
+      it('pushes new route correctly and respects relative url', async () => {
+        findGlTabs().vm.$emit('input', 3);
+
+        await nextTick();
+
+        expect(router.options.base).toBe('/gitlab');
+        expect(router.push).toHaveBeenCalledWith({ name: PROJECT_DASHBOARD_TABS[3].value });
+      });
     });
   });
 });
