@@ -20,5 +20,14 @@ module Enums # rubocop:disable Gitlab/BoundedContexts -- Existing module
     def self.analyzer_types
       ANALYZER_TYPES
     end
+
+    def self.analyzer_status_types
+      ANALYZER_TYPES.merge({
+        secret_push_protection: 10,
+        container_scanning_for_registry_enabled: 11,
+        any_secret_detection: 12,
+        any_container_scanning: 13
+      })
+    end
   end
 end
