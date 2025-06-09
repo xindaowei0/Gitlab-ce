@@ -22,10 +22,7 @@ module Clusters
         unhealthy: 2
       }
 
-      attr_encrypted :alert_manager_token,
-        mode: :per_attribute_iv,
-        key: :db_key_base_32,
-        algorithm: 'aes-256-gcm'
+      encrypts :alert_manager_token
 
       after_initialize :set_alert_manager_token, if: :new_record?
 

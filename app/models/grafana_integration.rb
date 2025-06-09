@@ -5,10 +5,7 @@ class GrafanaIntegration < ApplicationRecord
 
   belongs_to :project
 
-  attr_encrypted :token,
-    mode: :per_attribute_iv,
-    algorithm: 'aes-256-gcm',
-    key: :db_key_base_32
+  encrypts :token
 
   before_validation :check_token_changes
 

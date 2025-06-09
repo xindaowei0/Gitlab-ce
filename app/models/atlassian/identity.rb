@@ -11,18 +11,8 @@ module Atlassian
     validates :extern_uid, presence: true, uniqueness: true
     validates :user, presence: true, uniqueness: true
 
-    attr_encrypted :token,
-      mode: :per_attribute_iv,
-      key: :db_key_base_32,
-      algorithm: 'aes-256-gcm',
-      encode: false,
-      encode_iv: false
+    encrypts :token
 
-    attr_encrypted :refresh_token,
-      mode: :per_attribute_iv,
-      key: :db_key_base_32,
-      algorithm: 'aes-256-gcm',
-      encode: false,
-      encode_iv: false
+    encrypts :refresh_token
   end
 end

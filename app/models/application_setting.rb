@@ -893,46 +893,37 @@ class ApplicationSetting < ApplicationRecord
 
   validates :database_reindexing, json_schema: { filename: "application_setting_database_reindexing" }
 
-  attr_encrypted :external_auth_client_key, encryption_options_base_32_aes_256_gcm
-  attr_encrypted :external_auth_client_key_pass, encryption_options_base_32_aes_256_gcm
-  attr_encrypted :lets_encrypt_private_key, encryption_options_base_32_aes_256_gcm
-  attr_encrypted :eks_secret_access_key, encryption_options_base_32_aes_256_gcm
-  attr_encrypted :akismet_api_key, encryption_options_base_32_aes_256_gcm
-  attr_encrypted :spam_check_api_key, encryption_options_base_32_aes_256_gcm.merge(encode: false)
-  attr_encrypted :elasticsearch_aws_secret_access_key, encryption_options_base_32_aes_256_gcm
-  attr_encrypted :elasticsearch_password, encryption_options_base_32_aes_256_gcm.merge(encode: false)
-  attr_encrypted :recaptcha_private_key, encryption_options_base_32_aes_256_gcm
-  attr_encrypted :recaptcha_site_key, encryption_options_base_32_aes_256_gcm
-  attr_encrypted :slack_app_secret, encryption_options_base_32_aes_256_gcm
-  attr_encrypted :slack_app_signing_secret,
-    encryption_options_base_32_aes_256_gcm.merge(encode: false, encode_iv: false)
-  attr_encrypted :slack_app_verification_token, encryption_options_base_32_aes_256_gcm
-  attr_encrypted :ci_jwt_signing_key, encryption_options_base_32_aes_256_gcm
-  attr_encrypted :ci_job_token_signing_key,
-    encryption_options_base_32_aes_256_gcm.merge(encode: false, encode_iv: false)
-  attr_encrypted :customers_dot_jwt_signing_key, encryption_options_base_32_aes_256_gcm
-  attr_encrypted :secret_detection_token_revocation_token, encryption_options_base_32_aes_256_gcm
-  attr_encrypted :cloud_license_auth_token, encryption_options_base_32_aes_256_gcm
-  attr_encrypted :external_pipeline_validation_service_token, encryption_options_base_32_aes_256_gcm
-  attr_encrypted :mailgun_signing_key, encryption_options_base_32_aes_256_gcm.merge(encode: false)
-  attr_encrypted :database_grafana_api_key,
-    encryption_options_base_32_aes_256_gcm.merge(encode: false, encode_iv: false)
-  attr_encrypted :arkose_labs_client_xid, encryption_options_base_32_aes_256_gcm.merge(encode: false, encode_iv: false)
-  attr_encrypted :arkose_labs_client_secret,
-    encryption_options_base_32_aes_256_gcm.merge(encode: false, encode_iv: false)
-  attr_encrypted :arkose_labs_public_api_key,
-    encryption_options_base_32_aes_256_gcm.merge(encode: false, encode_iv: false)
-  attr_encrypted :arkose_labs_private_api_key,
-    encryption_options_base_32_aes_256_gcm.merge(encode: false, encode_iv: false)
-  attr_encrypted :arkose_labs_data_exchange_key,
-    encryption_options_base_32_aes_256_gcm.merge(encode: false, encode_iv: false)
-  attr_encrypted :cube_api_key, encryption_options_base_32_aes_256_gcm
-  attr_encrypted :telesign_customer_xid, encryption_options_base_32_aes_256_gcm.merge(encode: false, encode_iv: false)
-  attr_encrypted :telesign_api_key, encryption_options_base_32_aes_256_gcm.merge(encode: false, encode_iv: false)
-  attr_encrypted :product_analytics_configurator_connection_string,
-    encryption_options_base_32_aes_256_gcm.merge(encode: false, encode_iv: false)
-  attr_encrypted :secret_detection_service_auth_token,
-    encryption_options_base_32_aes_256_gcm.merge(encode: false, encode_iv: false)
+  encrypts :external_auth_client_key
+  encrypts :external_auth_client_key_pass
+  encrypts :lets_encrypt_private_key
+  encrypts :eks_secret_access_key
+  encrypts :akismet_api_key
+  encrypts :spam_check_api_key
+  encrypts :elasticsearch_aws_secret_access_key
+  encrypts :elasticsearch_password
+  encrypts :recaptcha_private_key
+  encrypts :recaptcha_site_key
+  encrypts :slack_app_secret
+  encrypts :slack_app_signing_secret
+  encrypts :slack_app_verification_token
+  encrypts :ci_jwt_signing_key
+  encrypts :ci_job_token_signing_key
+  encrypts :customers_dot_jwt_signing_key
+  encrypts :secret_detection_token_revocation_token
+  encrypts :cloud_license_auth_token
+  encrypts :external_pipeline_validation_service_token
+  encrypts :mailgun_signing_key
+  encrypts :database_grafana_api_key
+  encrypts :arkose_labs_client_xid
+  encrypts :arkose_labs_client_secret
+  encrypts :arkose_labs_public_api_key
+  encrypts :arkose_labs_private_api_key
+  encrypts :arkose_labs_data_exchange_key
+  encrypts :cube_api_key
+  encrypts :telesign_customer_xid
+  encrypts :telesign_api_key
+  encrypts :product_analytics_configurator_connection_string
+  encrypts :secret_detection_service_auth_token
 
   # Restricting the validation to `on: :update` only to avoid cyclical dependencies with
   # License <--> ApplicationSetting. This method calls a license check when we create

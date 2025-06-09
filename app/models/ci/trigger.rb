@@ -22,12 +22,7 @@ module Ci
 
     validate :expires_at_before_instance_max_expiry_date, on: :create
 
-    attr_encrypted :encrypted_token_tmp,
-      attribute: :encrypted_token,
-      mode: :per_attribute_iv,
-      algorithm: 'aes-256-gcm',
-      key: :db_key_base_32,
-      encode: false
+    encrypts :encrypted_token_tmp
 
     before_validation :set_default_values
 

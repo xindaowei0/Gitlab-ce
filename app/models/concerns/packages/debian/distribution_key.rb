@@ -19,14 +19,8 @@ module Packages
 
         validate :private_key_armored, :public_key_armored
 
-        attr_encrypted :private_key,
-          mode: :per_attribute_iv,
-          key: :db_key_base_32,
-          algorithm: 'aes-256-gcm'
-        attr_encrypted :passphrase,
-          mode: :per_attribute_iv,
-          key: :db_key_base_32,
-          algorithm: 'aes-256-gcm'
+        encrypts :private_key
+        encrypts :passphrase
 
         private
 

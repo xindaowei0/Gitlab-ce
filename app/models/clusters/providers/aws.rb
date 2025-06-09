@@ -17,10 +17,7 @@ module Clusters
       attribute :num_nodes, default: 3
       attribute :instance_type, default: "m5.large"
 
-      attr_encrypted :secret_access_key,
-        mode: :per_attribute_iv,
-        key: :db_key_base_32,
-        algorithm: 'aes-256-gcm'
+      encrypts :secret_access_key
 
       validates :role_arn,
         length: 1..2048,

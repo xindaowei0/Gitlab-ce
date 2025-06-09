@@ -9,10 +9,7 @@ module AlertManagement
 
     belongs_to :project, inverse_of: :alert_management_http_integrations
 
-    attr_encrypted :token,
-      mode: :per_attribute_iv,
-      key: :db_key_base_32,
-      algorithm: 'aes-256-gcm'
+    encrypts :token
 
     attribute :endpoint_identifier, default: -> { SecureRandom.hex(8) }
 

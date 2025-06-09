@@ -22,10 +22,7 @@ module Clusters
     delegate :ca_pem, to: :platform_kubernetes, allow_nil: true
     delegate :api_url, to: :platform_kubernetes, allow_nil: true
 
-    attr_encrypted :service_account_token,
-      mode: :per_attribute_iv,
-      key: :db_key_base_truncated,
-      algorithm: 'aes-256-cbc'
+    encrypts :service_account_token
 
     scope :has_service_account_token, -> { where.not(encrypted_service_account_token: nil) }
     scope :with_environment_name, ->(name) { joins(:environment).where(environments: { name: name }) }

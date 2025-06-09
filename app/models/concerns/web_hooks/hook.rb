@@ -16,33 +16,13 @@ module WebHooks
       include WebHooks::AutoDisabling
       include Gitlab::EncryptedAttribute
 
-      attr_encrypted :token,
-        mode: :per_attribute_iv,
-        algorithm: 'aes-256-gcm',
-        key: :db_key_base_32
+      encrypts :token
 
-      attr_encrypted :url,
-        mode: :per_attribute_iv,
-        algorithm: 'aes-256-gcm',
-        key: :db_key_base_32
+      encrypts :url
 
-      attr_encrypted :url_variables,
-        mode: :per_attribute_iv,
-        key: :db_key_base_32,
-        algorithm: 'aes-256-gcm',
-        marshal: true,
-        marshaler: ::Gitlab::Json,
-        encode: false,
-        encode_iv: false
+      encrypts :url_variables
 
-      attr_encrypted :custom_headers,
-        mode: :per_attribute_iv,
-        key: :db_key_base_32,
-        algorithm: 'aes-256-gcm',
-        marshal: true,
-        marshaler: ::Gitlab::Json,
-        encode: false,
-        encode_iv: false
+      encrypts :custom_headers
 
       validates :url, presence: true
       validates :url, public_url: true, if: ->(hook) { hook.validate_public_url? && !hook.url_variables? }

@@ -9,12 +9,7 @@ module CloudConnector
     scope :expired, -> { where('expires_at < :now', now: Time.current) }
     scope :active, -> { where('expires_at > :now', now: Time.current) }
 
-    attr_encrypted :token,
-      mode: :per_attribute_iv,
-      key: :db_key_base_32,
-      algorithm: 'aes-256-gcm',
-      encode: false,
-      encode_iv: false
+    encrypts :token
 
     validates :token, :expires_at, presence: true
 

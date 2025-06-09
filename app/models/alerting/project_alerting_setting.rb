@@ -10,10 +10,7 @@ module Alerting
 
     validates :token, presence: true
 
-    attr_encrypted :token,
-      mode: :per_attribute_iv,
-      key: :db_key_base_32,
-      algorithm: 'aes-256-gcm'
+    encrypts :token
 
     before_validation :ensure_token
     after_create :create_http_integration

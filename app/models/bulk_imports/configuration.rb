@@ -13,14 +13,8 @@ class BulkImports::Configuration < ApplicationRecord
   validates :url, public_url: { schemes: %w[http https], enforce_sanitization: true, ascii_only: true },
     allow_nil: true
 
-  attr_encrypted :url,
-    key: :db_key_base_32,
-    mode: :per_attribute_iv,
-    algorithm: 'aes-256-gcm'
-  attr_encrypted :access_token,
-    key: :db_key_base_32,
-    mode: :per_attribute_iv,
-    algorithm: 'aes-256-gcm'
+  encrypts :url
+  encrypts :access_token
 
   def safe_url
     return '' if url.blank?

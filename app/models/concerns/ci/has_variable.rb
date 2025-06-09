@@ -22,11 +22,7 @@ module Ci
       scope :order_key_asc, -> { reorder(key: :asc) }
       scope :order_key_desc, -> { reorder(key: :desc) }
 
-      attr_encrypted :value,
-        mode: :per_attribute_iv_and_salt,
-        insecure_mode: true,
-        key: :db_key_base,
-        algorithm: 'aes-256-cbc'
+      encrypts :value
 
       alias_method :secret_value, :value
       alias_method :secret_value=, :value=

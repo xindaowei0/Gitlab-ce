@@ -462,14 +462,7 @@ module Integrations
         self.allow_legacy_sti_class = true
         self.inheritance_column = :type_new # rubocop:disable Database/AvoidInheritanceColumn -- existing code moved as is
 
-        attr_encrypted :properties,
-          mode: :per_attribute_iv,
-          key: :db_key_base_32,
-          algorithm: 'aes-256-gcm',
-          marshal: true,
-          marshaler: ::Gitlab::Json,
-          encode: false,
-          encode_iv: false
+        encrypts :properties
 
         alias_method :name, :title
 

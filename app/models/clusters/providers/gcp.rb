@@ -17,10 +17,7 @@ module Clusters
 
       scope :cloud_run, -> { where(cloud_run: true) }
 
-      attr_encrypted :access_token,
-        mode: :per_attribute_iv,
-        key: :db_key_base_truncated,
-        algorithm: 'aes-256-cbc'
+      encrypts :access_token
 
       validates :gcp_project_id,
         length: 1..63,

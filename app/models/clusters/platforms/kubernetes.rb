@@ -33,15 +33,9 @@ module Clusters
 
       belongs_to :cluster, inverse_of: :platform_kubernetes, class_name: 'Clusters::Cluster'
 
-      attr_encrypted :password,
-        mode: :per_attribute_iv,
-        key: :db_key_base_truncated,
-        algorithm: 'aes-256-cbc'
+      encrypts :password
 
-      attr_encrypted :token,
-        mode: :per_attribute_iv,
-        key: :db_key_base_truncated,
-        algorithm: 'aes-256-cbc'
+      encrypts :token
 
       before_validation :enforce_namespace_to_lower_case
       before_validation :enforce_ca_whitespace_trimming
