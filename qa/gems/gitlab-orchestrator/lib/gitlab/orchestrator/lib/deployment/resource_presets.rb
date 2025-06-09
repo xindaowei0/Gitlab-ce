@@ -94,16 +94,14 @@ module Gitlab
               HIGH => {
                 gitlab: {
                   webservice: {
-                    workerProcesses: 4,
-                    minReplicas: 1,
+                    minReplicas: 2,
                     # See https://docs.gitlab.com/charts/charts/gitlab/webservice/#memory-requestslimits
-                    resources: resources(3, "5Gi", 3, "7Gi"),
+                    resources: resources(2, "2500Mi", 3, "4Gi"),
                     hpa: cpu_utilization
                   },
                   sidekiq: {
-                    concurrency: 30,
-                    minReplicas: 1,
-                    resources: resources("1200m", "2Gi"),
+                    minReplicas: 2,
+                    resources: resources(1, "2Gi"),
                     hpa: cpu_utilization
                   },
                   kas: {

@@ -98,11 +98,10 @@ RSpec.describe Gitlab::Orchestrator::Deployment::ResourcePresets do
     expect(described_class.resource_values(described_class::HIGH)).to eq({
       gitlab: {
         webservice: {
-          workerProcesses: 4,
-          minReplicas: 1,
+          minReplicas: 2,
           resources: {
-            requests: { cpu: 3, memory: "5Gi" },
-            limits: { cpu: 3, memory: "7Gi" }
+            requests: { cpu: 2, memory: "2500Mi" },
+            limits: { cpu: 3, memory: "4Gi" }
           },
           hpa: {
             cpu: {
@@ -112,11 +111,10 @@ RSpec.describe Gitlab::Orchestrator::Deployment::ResourcePresets do
           }
         },
         sidekiq: {
-          concurrency: 30,
-          minReplicas: 1,
+          minReplicas: 2,
           resources: {
-            requests: { cpu: "1200m", memory: "2Gi" },
-            limits: { cpu: "1200m", memory: "2Gi" }
+            requests: { cpu: 1, memory: "2Gi" },
+            limits: { cpu: 1, memory: "2Gi" }
           },
           hpa: {
             cpu: {
