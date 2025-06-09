@@ -395,13 +395,19 @@ RSpec.describe UserDetail, feature_category: :system_access do
           expect(user_detail).to be_valid
         end
 
-        context 'when orcid id is wrong' do
+        it 'accepts a valid orcid username' do
+          user_detail.orcid = '1234-1234-1234-123X'
+
+          expect(user_detail).to be_valid
+        end
+
+        context 'when orcid is wrong' do
           it 'throws an error when orcid username format is too long' do
             user_detail.orcid = '1234-1234-1234-1234-1234'
 
             expect(user_detail).not_to be_valid
             expect(user_detail.errors.full_messages)
-              .to match_array([_('Orcid must contain only a orcid ID.')])
+              .to match_array([_('Orcid must contain only a valid ORCID.')])
           end
 
           it 'throws an error when orcid username format is too short' do
@@ -409,7 +415,7 @@ RSpec.describe UserDetail, feature_category: :system_access do
 
             expect(user_detail).not_to be_valid
             expect(user_detail.errors.full_messages)
-              .to match_array([_('Orcid must contain only a orcid ID.')])
+              .to match_array([_('Orcid must contain only a valid ORCID.')])
           end
 
           it 'throws an error when orcid username format is letters' do
@@ -417,7 +423,15 @@ RSpec.describe UserDetail, feature_category: :system_access do
 
             expect(user_detail).not_to be_valid
             expect(user_detail.errors.full_messages)
-              .to match_array([_('Orcid must contain only a orcid ID.')])
+              .to match_array([_('Orcid must contain only a valid ORCID.')])
+          end
+
+          it 'throws an error when orcid end with another letter than X' do
+            user_detail.orcid = '1234-1234-1234-123Y'
+
+            expect(user_detail).not_to be_valid
+            expect(user_detail.errors.full_messages)
+              .to match_array([_('Orcid must contain only a valid ORCID.')])
           end
         end
       end
