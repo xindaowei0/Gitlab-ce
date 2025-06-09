@@ -140,7 +140,6 @@ module Ci
     delegate :google_play_integration, to: :project
     delegate :diffblue_cover_integration, to: :project
     delegate :ensure_persistent_ref, to: :pipeline
-    delegate :enable_debug_trace!, to: :metadata
 
     serialize :options # rubocop:disable Cop/ActiveRecordSerialize
     serialize :yaml_variables, coder: Gitlab::Serializer::Ci::Variables # rubocop:disable Cop/ActiveRecordSerialize
@@ -246,6 +245,10 @@ module Ci
         preload(:job_artifacts_archive, :job_artifacts, :tags, project: [:namespace])
       end
 
+      # TODO: need to propagate attributes for prototype_id and job_infos.*
+      # TODO: do the same for Ci::Bridge.
+      # TODO: the setter methods from metadatable will fail here! Need to explicitly
+      # propagate the metadata or prototype/info records.
       def clone_accessors
         %i[pipeline project ref tag options name
           allow_failure stage_idx
@@ -346,7 +349,7 @@ module Ci
       # rubocop:enable CodeReuse/ServiceClass
       #
       after_transition pending: :running do |build|
-        build.ensure_metadata.update_timeout_state
+        build.update_timeout_state
       end
 
       after_transition pending: :running do |build|
@@ -445,12 +448,6 @@ module Ci
 
     def auto_retry_allowed?
       auto_retry.allowed?
-    end
-
-    def exit_code=(value)
-      return unless value
-
-      ensure_metadata.exit_code = value.to_i.clamp(0, Gitlab::Database::MAX_SMALLINT_VALUE)
     end
 
     def auto_retry_expected?
@@ -1097,7 +1094,7 @@ module Ci
 
     def debug_mode?
       # perform the check on both sides in case the runner version is old
-      metadata&.debug_trace_enabled? ||
+      debug_trace_enabled? ||
         Gitlab::Utils.to_boolean(variables['CI_DEBUG_SERVICES']&.value, default: false) ||
         Gitlab::Utils.to_boolean(variables['CI_DEBUG_TRACE']&.value, default: false)
     end

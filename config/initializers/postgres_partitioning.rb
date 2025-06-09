@@ -25,6 +25,8 @@ Gitlab::Database::Partitioning.register_models(
     Ci::JobAnnotation,
     Ci::JobArtifact,
     Ci::JobArtifactReport,
+    Ci::JobInfo,
+    Ci::JobPrototype,
     Ci::Pipeline,
     Ci::PipelineConfig,
     Ci::PipelineVariable,

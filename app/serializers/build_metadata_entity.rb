@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class BuildMetadataEntity < Grape::Entity
+  # TODO: add Ci::JobInfoPresenter as abstraction
   expose :timeout_human_readable
   expose :timeout_source do |metadata|
     metadata.present.timeout_source

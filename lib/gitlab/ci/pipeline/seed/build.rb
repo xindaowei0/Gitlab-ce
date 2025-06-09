@@ -65,7 +65,7 @@ module Gitlab
           strong_memoize_attr :errors
 
           def attributes
-            @seed_attributes
+            attrs = @seed_attributes
               .deep_merge(pipeline_attributes)
               .deep_merge(rules_attributes)
               .deep_merge(allow_failure_criteria_attributes)
@@ -73,7 +73,10 @@ module Gitlab
               .deep_merge(runner_tags)
               .deep_merge(build_execution_config_attribute)
               .deep_merge(scoped_user_id_attribute)
-              .except(:stage)
+
+            attrs = add_prototype_association(attrs)
+            attrs = add_job_info_association(attrs)
+            attrs.except(:stage)
           end
 
           def bridge?
@@ -227,6 +230,46 @@ module Gitlab
           def calculate_yaml_variables!
             @seed_attributes[:yaml_variables] = Gitlab::Ci::Variables::Helpers.inherit_yaml_variables(
               from: @context.root_variables, to: @job_variables, inheritance: @root_variables_inheritance
+            )
+          end
+
+          # TODO: this currently fires N+1 queries when checking for existing prototypes.
+          # We should eventually look into querying prototypes in bulk.
+          def add_prototype_association(attrs)
+            return attrs if Feature.disabled?(:ci_job_prototypes)
+
+            # POC NOTES: we delete these because we want this data to move to new home
+            yaml_variables = attrs.delete(:yaml_variables)
+            options = attrs.delete(:options)
+            id_tokens = attrs.delete(:id_tokens)
+            secrets = attrs.delete(:secrets)
+
+            # TODO: need to decide on a structure and stick to it long term
+            # we can consider adding a version number for each record in the future.
+            config = {
+              options: options,
+              id_tokens: id_tokens,
+              yaml_variables: yaml_variables,
+              secrets: secrets
+            }
+
+            attrs.merge(
+              prototype: @context.find_or_build_prototype(
+                partition_id: attrs.fetch(:partition_id),
+                project_id: attrs.fetch(:project).id,
+                config: config)
+            )
+          end
+
+          def add_job_info_association(attrs)
+            return attrs if Feature.disabled?(:ci_job_prototypes)
+
+            interruptible = attrs.delete(:interruptible)
+            attrs.merge(
+              job_info: Ci::JobInfo.new(
+                partition_id: attrs.fetch(:partition_id),
+                project_id: attrs.fetch(:project).id,
+                interruptible: interruptible)
             )
           end
         end

@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 module Ci
+  # TODO: this needs to be Ci::JobInfoPresenter that internally delegates to
+  # metadata when prototype doesn't exist yet.
   class BuildMetadataPresenter < Gitlab::View::Presenter::Delegated
     TIMEOUT_SOURCES = {
       unknown_timeout_source: nil,

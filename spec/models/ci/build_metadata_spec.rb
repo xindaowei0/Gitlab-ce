@@ -26,6 +26,7 @@ RSpec.describe Ci::BuildMetadata, feature_category: :continuous_integration do
   it { is_expected.to belong_to(:build) }
   it { is_expected.to belong_to(:project) }
 
+  # TODO: move to metadatable concern specs
   describe '#update_timeout_state' do
     subject { metadata }
 

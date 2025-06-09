@@ -36,14 +36,20 @@ module Ci
       where('NOT EXISTS (?)', needs)
     end
 
+    # TODO: check if query performance remain acceptable
     scope :interruptible, -> do
-      joins(:metadata).merge(Ci::BuildMetadata.with_interruptible)
+      joins(:metadata, :job_info)
+        .merge(Ci::BuildMetadata.with_interruptible)
+        .or(Ci::JobInfo.with_interruptible)
     end
 
+    # TODO: check if query performance remain acceptable
     scope :not_interruptible, -> do
-      joins(:metadata).where.not(
-        Ci::BuildMetadata.table_name => { id: Ci::BuildMetadata.scoped_build.with_interruptible.select(:id) }
-      )
+      joins(:metadata, :job_info)
+        .where.not(
+          Ci::BuildMetadata.table_name => { id: Ci::BuildMetadata.scoped_build.with_interruptible.select(Ci::BuildMetadata.arel_table[:id]) })
+        .where.not(
+          Ci::JobInfo.table_name => { job_id: Ci::JobInfo.scoped_job.with_interruptible.select(Ci::JobInfo.arel_table[:job_id]) })
     end
 
     state_machine :status do

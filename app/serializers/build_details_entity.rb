@@ -8,7 +8,7 @@ class BuildDetailsEntity < Ci::JobEntity
   expose :stuck?, as: :stuck
   expose :user, using: UserEntity
   expose :runner, using: RunnerEntity
-  expose :metadata, using: BuildMetadataEntity
+  expose :metadata, using: BuildMetadataEntity # TODO: add Ci::JobInfoPresenter as abstraction
   expose :pipeline, using: Ci::PipelineEntity
 
   expose :deployment_status, if: ->(*) { build.deployment_job? } do

@@ -12,6 +12,7 @@ module Gitlab
             @root_variables = root_variables
             @logger = logger || build_logger
             @execution_configs = {}
+            @prototypes = {}
           end
 
           def find_or_build_execution_config(attributes)
@@ -21,6 +22,13 @@ module Gitlab
                 pipeline: @pipeline
               )
             )
+          end
+
+          def find_or_build_prototype(partition_id:, project_id:, config:)
+            @prototypes[config] ||= ::Ci::JobPrototype.find_or_initialize_for_seed(
+              partition_id: partition_id,
+              project_id: project_id,
+              config: config)
           end
 
           private

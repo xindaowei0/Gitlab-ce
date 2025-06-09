@@ -22,6 +22,8 @@ module Ci
         Ci::JobAnnotation
         Ci::JobArtifact
         Ci::JobArtifactReport
+        Ci::JobInfo
+        Ci::JobPrototype
         Ci::JobVariable
         Ci::Pipeline
         Ci::PendingBuild
