@@ -98,7 +98,19 @@ query getWorkItems(
         updatedAt
         userDiscussionsCount
         webUrl
-        widgets {
+        widgets(
+          onlyTypes: [
+            ASSIGNEES
+            AWARD_EMOJI
+            MILESTONE
+            START_AND_DUE_DATE
+            TIME_TRACKING
+            HEALTH_STATUS
+            WEIGHT
+            LINKED_ITEMS
+            ITERATION
+          ]
+        ) {
           type
           ...WorkItemWidgets
         }
@@ -170,7 +182,19 @@ query getWorkItems(
         updatedAt
         userDiscussionsCount
         webUrl
-        widgets {
+        widgets(
+          onlyTypes: [
+            ASSIGNEES
+            AWARD_EMOJI
+            MILESTONE
+            START_AND_DUE_DATE
+            TIME_TRACKING
+            HEALTH_STATUS
+            WEIGHT
+            LINKED_ITEMS
+            ITERATION
+          ]
+        ) {
           type
           ...WorkItemWidgets
         }

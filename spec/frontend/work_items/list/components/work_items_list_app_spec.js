@@ -50,6 +50,7 @@ import WorkItemsListApp from '~/work_items/pages/work_items_list_app.vue';
 import { sortOptions, urlSortParams } from '~/work_items/pages/list/constants';
 import getWorkItemStateCountsQuery from '~/work_items/graphql/list/get_work_item_state_counts.query.graphql';
 import getWorkItemsQuery from '~/work_items/graphql/list/get_work_items.query.graphql';
+import getWorkItemsSlimQuery from '~/work_items/graphql/list/get_work_items_slim.query.graphql';
 import WorkItemDrawer from '~/work_items/components/work_item_drawer.vue';
 import {
   DETAIL_VIEW_QUERY_PARAM_NAME,
@@ -64,13 +65,12 @@ import {
 } from '~/work_items/constants';
 import { createRouter } from '~/work_items/router';
 import {
-  groupWorkItemsQueryResponse,
   groupWorkItemsQueryResponseNoLabels,
   groupWorkItemsQueryResponseNoAssignees,
+  groupWorkItemsQueryResponseCombined,
   groupWorkItemStateCountsQueryResponse,
   combinedQueryResultExample,
 } from '../../mock_data';
-import { mockQueryFactory, mockListQueryFactory } from '../../graphql/mock_query_factory';
 
 jest.mock('~/lib/utils/scroll_utils', () => ({ scrollUp: jest.fn() }));
 jest.mock('~/sentry/sentry_browser_wrapper');
@@ -89,7 +89,10 @@ describeSkipVue3(skipReason, () => {
   Vue.use(VueApollo);
   Vue.use(VueRouter);
 
-  const defaultQueryHandler = jest.fn().mockResolvedValue(groupWorkItemsQueryResponse);
+  const defaultQueryHandler = jest.fn().mockResolvedValue(groupWorkItemsQueryResponseNoLabels);
+  const defaultSlimQueryHandler = jest
+    .fn()
+    .mockResolvedValue(groupWorkItemsQueryResponseNoAssignees);
   const defaultCountsQueryHandler = jest
     .fn()
     .mockResolvedValue(groupWorkItemStateCountsQueryResponse);
@@ -109,6 +112,7 @@ describeSkipVue3(skipReason, () => {
   const mountComponent = ({
     provide = {},
     queryHandler = defaultQueryHandler,
+    slimQueryHandler = defaultSlimQueryHandler,
     countsQueryHandler = defaultCountsQueryHandler,
     sortPreferenceMutationResponse = mutationHandler,
     workItemsToggleEnabled = true,
@@ -127,6 +131,7 @@ describeSkipVue3(skipReason, () => {
       router: createRouter({ fullPath: '/work_item' }),
       apolloProvider: createMockApollo([
         [getWorkItemsQuery, queryHandler],
+        [getWorkItemsSlimQuery, slimQueryHandler],
         [getWorkItemStateCountsQuery, countsQueryHandler],
         [setSortPreferenceMutation, sortPreferenceMutationResponse],
         ...additionalHandlers,
@@ -228,7 +233,7 @@ describeSkipVue3(skipReason, () => {
 
     it('renders work items', () => {
       expect(findIssuableList().props('issuables')).toEqual(
-        groupWorkItemsQueryResponse.data.group.workItems.nodes,
+        groupWorkItemsQueryResponseCombined.data.group.workItems.nodes,
       );
     });
 
@@ -265,9 +270,12 @@ describeSkipVue3(skipReason, () => {
       ${'when neither hasNextPage nor hasPreviousPage are true'} | ${{ hasNextPage: false, hasPreviousPage: false }} | ${false}
     `('$description', ({ pageInfo, exists }) => {
       it(`${exists ? 'renders' : 'does not render'} pagination controls`, async () => {
-        const response = cloneDeep(groupWorkItemsQueryResponse);
+        const response = cloneDeep(groupWorkItemsQueryResponseNoLabels);
         Object.assign(response.data.group.workItems.pageInfo, pageInfo);
-        mountComponent({ queryHandler: jest.fn().mockResolvedValue(response) });
+        mountComponent({
+          slimQueryHandler: jest.fn().mockResolvedValue(response),
+          queryHandler: jest.fn().mockResolvedValue(response),
+        });
         await waitForPromises();
 
         expect(findIssuableList().props('showPaginationControls')).toBe(exists);
@@ -305,70 +313,21 @@ describeSkipVue3(skipReason, () => {
         }),
       );
     });
+  });
 
-    it('uses the eeEpicListQuery prop rather than the regular query', async () => {
-      const handler = jest.fn();
-      const mockQuery = mockQueryFactory('eeQuery');
-      const mockEEQueryHandler = [mockQuery, handler];
-      mountComponent({
-        provide: {
-          workItemType: WORK_ITEM_TYPE_NAME_EPIC,
-        },
-        additionalHandlers: [mockEEQueryHandler],
-        props: {
-          eeEpicListFullQuery: mockQuery,
-        },
-      });
+  describe('slim and full queries', () => {
+    beforeEach(() => {
+      mountComponent();
 
-      await waitForPromises();
-
-      expect(handler).toHaveBeenCalled();
+      return waitForPromises();
     });
 
-    it('calls the slim EE query as well as the full EE query', async () => {
-      const fullHandler = jest.fn();
-      const fullMockQuery = mockQueryFactory('eeFullQuery');
-      const fullEEQueryHandler = [fullMockQuery, fullHandler];
-      const slimHandler = jest.fn();
-      const slimMockQuery = mockQueryFactory('eeSlimQuery');
-      const slimEEQueryHandler = [slimMockQuery, slimHandler];
-      mountComponent({
-        provide: {
-          workItemType: WORK_ITEM_TYPE_NAME_EPIC,
-        },
-        additionalHandlers: [fullEEQueryHandler, slimEEQueryHandler],
-        props: {
-          eeEpicListFullQuery: fullMockQuery,
-          eeEpicListSlimQuery: slimMockQuery,
-        },
-      });
-
-      await waitForPromises();
-
-      expect(fullHandler).toHaveBeenCalled();
-      expect(slimHandler).toHaveBeenCalled();
+    it('calls the slim query as well as the full query', () => {
+      expect(defaultQueryHandler).toHaveBeenCalled();
+      expect(defaultSlimQueryHandler).toHaveBeenCalled();
     });
 
-    it('combines the slim and full results correctly and passes the to the list component', async () => {
-      const fullHandler = jest.fn().mockResolvedValue(groupWorkItemsQueryResponseNoLabels);
-      const fullMockQuery = mockListQueryFactory('eeFullQuery');
-      const fullEEQueryHandler = [fullMockQuery, fullHandler];
-      const slimHandler = jest.fn().mockResolvedValue(groupWorkItemsQueryResponseNoAssignees);
-      const slimMockQuery = mockListQueryFactory('eeSlimQuery');
-      const slimEEQueryHandler = [slimMockQuery, slimHandler];
-      mountComponent({
-        provide: {
-          workItemType: WORK_ITEM_TYPE_NAME_EPIC,
-        },
-        additionalHandlers: [fullEEQueryHandler, slimEEQueryHandler],
-        props: {
-          eeEpicListFullQuery: fullMockQuery,
-          eeEpicListSlimQuery: slimMockQuery,
-        },
-      });
-
-      await waitForPromises();
-
+    it('combines the slim and full results correctly and passes the to the list component', () => {
       expect(findIssuableList().props('issuables')).toEqual(combinedQueryResultExample);
     });
   });
@@ -674,7 +633,7 @@ describeSkipVue3(skipReason, () => {
         });
 
         describe('selecting issues', () => {
-          const issue = groupWorkItemsQueryResponse.data.group.workItems.nodes[0];
+          const issue = groupWorkItemsQueryResponseCombined.data.group.workItems.nodes[0];
           const payload = {
             iid: issue.iid,
             webUrl: issue.webUrl,
@@ -782,7 +741,7 @@ describeSkipVue3(skipReason, () => {
 
     describe('When the `show` parameter matches an item in the list', () => {
       it('displays the item in the drawer', async () => {
-        const issue = groupWorkItemsQueryResponse.data.group.workItems.nodes[0];
+        const issue = groupWorkItemsQueryResponseCombined.data.group.workItems.nodes[0];
         await mountComponentWithShowParam(issue);
 
         expect(findDrawer().props('open')).toBe(true);
@@ -816,7 +775,7 @@ describeSkipVue3(skipReason, () => {
 
     describe('when window `popstate` event is triggered', () => {
       it('closes the drawer if there is no `show` param', async () => {
-        const issue = groupWorkItemsQueryResponse.data.group.workItems.nodes[0];
+        const issue = groupWorkItemsQueryResponseCombined.data.group.workItems.nodes[0];
         await mountComponentWithShowParam(issue);
         expect(findDrawer().props('open')).toBe(true);
         expect(findDrawer().props('activeItem')).toMatchObject(issue);
@@ -829,8 +788,8 @@ describeSkipVue3(skipReason, () => {
       });
 
       it('updates the drawer with the new item if there is a `show` param', async () => {
-        const issue = groupWorkItemsQueryResponse.data.group.workItems.nodes[0];
-        const nextIssue = groupWorkItemsQueryResponse.data.group.workItems.nodes[1];
+        const issue = groupWorkItemsQueryResponseCombined.data.group.workItems.nodes[0];
+        const nextIssue = groupWorkItemsQueryResponseCombined.data.group.workItems.nodes[1];
         await mountComponentWithShowParam(issue);
 
         expect(findDrawer().props('open')).toBe(true);
@@ -871,8 +830,11 @@ describeSkipVue3(skipReason, () => {
   });
 
   describe('empty states', () => {
-    const emptyWorkItemsResponse = cloneDeep(groupWorkItemsQueryResponse);
+    const emptyWorkItemsResponse = cloneDeep(groupWorkItemsQueryResponseNoLabels);
     emptyWorkItemsResponse.data.group.workItems.nodes = [];
+
+    const emptyWorkItemsSlimResponse = cloneDeep(groupWorkItemsQueryResponseNoAssignees);
+    emptyWorkItemsSlimResponse.data.group.workItems.nodes = [];
 
     const emptyCountsResponse = cloneDeep(groupWorkItemStateCountsQueryResponse);
     emptyCountsResponse.data.group.workItemStateCounts = {
@@ -886,6 +848,7 @@ describeSkipVue3(skipReason, () => {
         setWindowLocation('?label_name=bug');
         mountComponent({
           queryHandler: jest.fn().mockResolvedValue(emptyWorkItemsResponse),
+          slimQueryHandler: jest.fn().mockResolvedValue(emptyWorkItemsSlimResponse),
           countsQueryHandler: jest.fn().mockResolvedValue(emptyCountsResponse),
         });
         await waitForPromises();
@@ -901,6 +864,7 @@ describeSkipVue3(skipReason, () => {
       beforeEach(async () => {
         mountComponent({
           queryHandler: jest.fn().mockResolvedValue(emptyWorkItemsResponse),
+          slimQueryHandler: jest.fn().mockResolvedValue(emptyWorkItemsSlimResponse),
           countsQueryHandler: jest.fn().mockResolvedValue(emptyCountsResponse),
         });
         await waitForPromises();
