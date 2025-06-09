@@ -46,6 +46,11 @@ module Mutations
         description: 'Default list view for organization groups and projects.',
         experiment: { milestone: '17.2' }
 
+      argument :work_items_display_settings,
+        type: GraphQL::Types::JSON,
+        description: 'Display settings for the work item lists.',
+        required: false
+
       field :user_preferences,
         Types::UserPreferencesType,
         null: true,
@@ -57,6 +62,12 @@ module Mutations
         if attributes.include?(:extensions_marketplace_opt_in_status)
           attributes[:extensions_marketplace_opt_in_url] =
             ::WebIde::ExtensionMarketplace.marketplace_home_url(user: current_user)
+        end
+
+        if attributes.key?(:work_items_display_settings) && attributes[:work_items_display_settings].present?
+          user_preferences = current_user.user_preference
+          existing_settings = user_preferences.work_items_display_settings || {}
+          attributes[:work_items_display_settings] = existing_settings.merge(attributes[:work_items_display_settings])
         end
 
         user_preferences = current_user.user_preference

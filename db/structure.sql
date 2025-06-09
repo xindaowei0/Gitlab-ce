@@ -23367,7 +23367,8 @@ CREATE TABLE spam_logs (
     created_at timestamp without time zone NOT NULL,
     updated_at timestamp without time zone NOT NULL,
     submitted_as_ham boolean DEFAULT false NOT NULL,
-    recaptcha_verified boolean DEFAULT false NOT NULL
+    recaptcha_verified boolean DEFAULT false NOT NULL,
+    target_id bigint
 );
 
 CREATE SEQUENCE spam_logs_id_seq
@@ -24558,13 +24559,15 @@ CREATE TABLE user_preferences (
     text_editor_type smallint DEFAULT 0 NOT NULL,
     merge_request_dashboard_list_type smallint DEFAULT 0 NOT NULL,
     extensions_marketplace_opt_in_url text,
+    work_items_display_settings jsonb DEFAULT '{}'::jsonb NOT NULL,
     CONSTRAINT check_1d670edc68 CHECK ((time_display_relative IS NOT NULL)),
     CONSTRAINT check_89bf269f41 CHECK ((char_length(diffs_deletion_color) <= 7)),
     CONSTRAINT check_9b50d9f942 CHECK ((char_length(extensions_marketplace_opt_in_url) <= 512)),
     CONSTRAINT check_b1306f8875 CHECK ((char_length(organization_groups_projects_sort) <= 64)),
     CONSTRAINT check_b22446f91a CHECK ((render_whitespace_in_code IS NOT NULL)),
     CONSTRAINT check_d07ccd35f7 CHECK ((char_length(diffs_addition_color) <= 7)),
-    CONSTRAINT check_d3248b1b9c CHECK ((tab_width IS NOT NULL))
+    CONSTRAINT check_d3248b1b9c CHECK ((tab_width IS NOT NULL)),
+    CONSTRAINT check_work_items_display_settings_is_hash CHECK ((jsonb_typeof(work_items_display_settings) = 'object'::text))
 );
 
 CREATE SEQUENCE user_preferences_id_seq
