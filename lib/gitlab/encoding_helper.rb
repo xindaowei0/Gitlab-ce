@@ -15,6 +15,11 @@ module Gitlab
     # https://gitlab.com/gitlab-org/gitlab_git/merge_requests/77#note_4754193
     ENCODING_CONFIDENCE_THRESHOLD = 50
 
+    # 512 bytes should be enough to both detect a binary and text encoding
+    # https://unicode-org.github.io/icu-docs/apidoc/released/icu4c/ucsdet_8h.html#:~:text=For%20best%20accuracy%20in%20charset%20detection%2C%20the%20input%20data%20should%20be%20primarily%20in%20a%20single%20language%2C%20and%20a%20minimum%20of%20a%20few%20hundred%20bytes%20worth%20of%20plain%20text%20in%20the%20language%20are%20needed.
+    # this significantly speeds up encoding detection for large files
+    GOOD_ENOUGH_SCAN_LENGTH = 512
+
     UNICODE_REPLACEMENT_CHARACTER = "�"
     BOM_UTF8 = "\xEF\xBB\xBF"
 
@@ -40,13 +45,15 @@ module Gitlab
       "--broken encoding: #{encoding}"
     end
 
-    def detect_encoding(data, limit: CharlockHolmes::EncodingDetector::DEFAULT_BINARY_SCAN_LEN)
+    def detect_encoding(data, limit: GOOD_ENOUGH_SCAN_LENGTH)
       return if data.nil?
 
-      CharlockHolmes::EncodingDetector.new(limit).detect(data)
+      CharlockHolmes::EncodingDetector.new(limit).detect(data[0..limit])
     end
 
     def detect_binary?(data, detect = nil)
+      # we don't need more than 11 bytes to detect the encoding, save CPU and memory on smaller data transfers
+      # https://github.com/brianmario/charlock_holmes/blob/master/ext/charlock_holmes/encoding_detector.c#L92
       detect ||= detect_encoding(data)
       detect && detect[:type] == :binary && detect[:confidence] == 100
     end
