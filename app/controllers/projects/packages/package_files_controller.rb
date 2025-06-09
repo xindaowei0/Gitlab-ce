@@ -13,7 +13,23 @@ module Projects
 
         package_file.package.touch_last_downloaded_at
 
-        send_upload(package_file.file, attachment: package_file.file_name_for_download)
+        send_upload(package_file.file, attachment: package_file.file_name_for_download, ssrf_params: ssrf_params)
+      end
+
+      private
+
+      def ssrf_params
+        return {} if Feature.disabled?(:package_registry_ssrf_protection, project)
+
+        {
+          ssrf_filter: true,
+          allow_localhost: allow_localhost?,
+          allowed_uris: ObjectStoreSettings.enabled_endpoint_uris
+        }
+      end
+
+      def allow_localhost?
+        Gitlab.dev_or_test_env? || Gitlab::CurrentSettings.allow_local_requests_from_web_hooks_and_services?
       end
     end
   end

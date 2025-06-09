@@ -160,6 +160,10 @@ module PackagesHelper
     )
   end
 
+  def ssrf_filter
+    Feature.enabled?(:package_registry_ssrf_protection, project)
+  end
+
   private
 
   def packages_template_data

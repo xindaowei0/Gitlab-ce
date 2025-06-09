@@ -729,7 +729,7 @@ module API
     # @content_type controls the Content-Type response header. By default, it will rely on the 'application/octet-stream' value or the content type detected by carrierwave.
     # @extra_response_headers. Set additional response headers. Not used in the direct download supported case.
     # @extra_send_url_params. Additional parameters to send to workhorse send_url call. See Gitlab::Workhorse.send_url for more information
-    def present_carrierwave_file!(file, supports_direct_download: true, content_disposition: nil, content_type: nil, extra_response_headers: {}, extra_send_url_params: {})
+    def present_carrierwave_file!(file, supports_direct_download: true, content_disposition: nil, content_type: nil, extra_response_headers: {}, extra_send_url_params: {}, ssrf_filter: false)
       return not_found! unless file&.exists?
 
       if content_disposition
@@ -750,6 +750,13 @@ module API
         redirect(file_url.url)
       else
         response_headers = extra_response_headers.merge('Content-Type' => content_type, 'Content-Disposition' => response_disposition).compact_blank
+
+        if ssrf_filter
+          extra_send_url_params[:ssrf_filter] = true
+          extra_send_url_params[:allow_localhost] = Gitlab.dev_or_test_env? ||
+            Gitlab::CurrentSettings.allow_local_requests_from_web_hooks_and_services?
+          extra_send_url_params[:allowed_uris] = ObjectStoreSettings.enabled_endpoint_uris
+        end
 
         header(*Gitlab::Workhorse.send_url(file.url, response_headers: response_headers, **extra_send_url_params))
         status :ok

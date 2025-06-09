@@ -70,7 +70,7 @@ module API
                 no_content! # empty component files are not always persisted in DB
               end
 
-              present_carrierwave_file!(component_file.file)
+              present_carrierwave_file!(component_file.file, ssrf_filter:)
             end
           end
 
@@ -129,7 +129,7 @@ module API
 
             get 'Release' do
               distribution = distribution_from!(project_or_group)
-              present_carrierwave_file!(distribution.file)
+              present_carrierwave_file!(distribution.file, ssrf_filter:)
             end
 
             # GET {projects|groups}/:id/packages/debian/dists/*distribution/InRelease
@@ -148,7 +148,7 @@ module API
 
             get 'InRelease' do
               distribution = distribution_from!(project_or_group)
-              present_carrierwave_file!(distribution.signed_file)
+              present_carrierwave_file!(distribution.signed_file, ssr_filter:)
             end
 
             params do

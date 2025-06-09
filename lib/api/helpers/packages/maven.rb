@@ -65,7 +65,8 @@ module API
             file,
             supports_direct_download: false, # we can't support direct download if we have custom response headers
             extra_response_headers: headers,
-            extra_send_url_params: extra_send_url_params
+            extra_send_url_params: extra_send_url_params,
+            ssrf_filter: ssrf_filter
           )
         end
       end

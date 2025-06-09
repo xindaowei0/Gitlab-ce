@@ -90,7 +90,7 @@ module API
 
                 not_found!('Symbol') unless symbol
 
-                present_carrierwave_file!(symbol.file)
+                present_carrierwave_file!(symbol.file, ssrf_filter:)
               end
             end
 

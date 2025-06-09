@@ -163,7 +163,7 @@ module API
 
           if metadata_cache&.file&.exists?
             metadata_cache.touch_last_downloaded_at
-            present_carrierwave_file!(metadata_cache.file)
+            present_carrierwave_file!(metadata_cache.file, ssrf_filter:)
 
             break
           end

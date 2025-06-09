@@ -46,7 +46,7 @@ module API
             "#{params['file_name']}.#{params['format']}"
           )
 
-          present_carrierwave_file!(repository_file.file)
+          present_carrierwave_file!(repository_file.file, ssrf_filter:)
         end
 
         desc 'Download RPM package files' do

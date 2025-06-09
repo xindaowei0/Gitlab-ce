@@ -67,5 +67,25 @@ RSpec.describe Projects::Packages::PackageFilesController, feature_category: :pa
     end
 
     it_behaves_like 'bumping the package last downloaded at field'
+
+    context 'with ssrf_params' do
+      let(:ssrf_params) do
+        {
+          allow_localhost: true,
+          allowed_uris: ObjectStoreSettings.enabled_endpoint_uris,
+          ssrf_filter: Feature.enabled?(:package_registry_ssrf_protection, project)
+        }
+      end
+
+      it 'calls send_upload with the correct arguments' do
+        expect(controller).to receive(:send_upload).with(
+          package_file.file,
+          attachment: package_file.file_name_for_download,
+          ssrf_params: ssrf_params
+        ).and_call_original
+
+        subject
+      end
+    end
   end
 end
