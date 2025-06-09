@@ -9,6 +9,7 @@ def doc_path_to_url(path)
 end
 
 docs_paths_to_review = helper.changes_by_category[:docs]
+puts "DEBUG: All doc paths: #{helper.changes_by_category[:docs]}"
 
 # Some docs do not need a review from a Technical Writer.
 # In these cases, we'll output a message specific to the section.
@@ -23,6 +24,7 @@ sections_with_no_tw_review = {
 TW_DOCS_PATH = 'doc/development/documentation'
 
 docs_paths_to_review.reject! do |doc|
+  puts "DEBUG: Checking doc path: #{doc}" if doc.include?("doc--locale")
   section_with_no_tw_review = sections_with_no_tw_review.keys.find { |skip_path| doc.start_with?(skip_path) && !doc.start_with?(TW_DOCS_PATH) }
   next unless section_with_no_tw_review
 
