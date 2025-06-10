@@ -98,8 +98,12 @@ module Ci
         next unless result
 
         if result.valid?
-          @metrics.register_success(result.build_presented)
-          @metrics.observe_queue_depth(:found, depth)
+          begin
+            @metrics.register_success(result.build_presented)
+            @metrics.observe_queue_depth(:found, depth)
+          rescue StandardError => ex
+            track_exception_for_build(ex, result.build)
+          end
 
           return result # rubocop:disable Cop/AvoidReturnFromBlocks
         else

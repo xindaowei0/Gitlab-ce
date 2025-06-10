@@ -893,6 +893,92 @@ module Ci
             end
           end
         end
+
+        context 'when metrics recording fails' do
+          before do
+            project.update!(shared_runners_enabled: true)
+            pending_job.reload.create_queuing_entry!
+
+            # Mock metrics to raise an exception
+            allow_any_instance_of(::Gitlab::Ci::Queue::Metrics).to receive(:register_success)
+              .and_raise(StandardError, 'metrics failure')
+          end
+
+          it 'handles the exception and still returns the build' do
+            expect(Gitlab::ErrorTracking).to receive(:track_exception)
+              .with(
+                instance_of(StandardError),
+                hash_including(
+                  build_id: pending_job.id,
+                  build_name: pending_job.name,
+                  build_stage: pending_job.stage_name,
+                  pipeline_id: pending_job.pipeline_id,
+                  project_id: pending_job.project_id
+                )
+              )
+
+            result = described_class.new(shared_runner, nil).execute
+
+            expect(result).to be_valid
+            expect(result.build).to eq(pending_job)
+            expect(result.build_json).to be_present
+            expect(pending_job.reload).to be_running
+          end
+
+          it 'continues processing even when observe_queue_depth fails' do
+            # Reset the mock to only fail on observe_queue_depth
+            allow_any_instance_of(::Gitlab::Ci::Queue::Metrics).to receive(:register_success)
+              .and_call_original
+            allow_any_instance_of(::Gitlab::Ci::Queue::Metrics).to receive(:observe_queue_depth)
+              .with(:found, anything)
+              .and_raise(StandardError, 'queue depth metrics failure')
+
+            expect(Gitlab::ErrorTracking).to receive(:track_exception)
+              .with(
+                instance_of(StandardError),
+                hash_including(
+                  build_id: pending_job.id,
+                  build_name: pending_job.name,
+                  build_stage: pending_job.stage_name,
+                  pipeline_id: pending_job.pipeline_id,
+                  project_id: pending_job.project_id
+                )
+              )
+
+            result = described_class.new(shared_runner, nil).execute
+
+            expect(result).to be_valid
+            expect(result.build).to eq(pending_job)
+            expect(result.build_json).to be_present
+            expect(pending_job.reload).to be_running
+          end
+
+          context 'with runner manager' do
+            let(:runner_manager) { create(:ci_runner_machine, runner: shared_runner) }
+
+            it 'handles metrics exceptions and assigns runner manager correctly' do
+              expect(Gitlab::ErrorTracking).to receive(:track_exception)
+                .with(
+                  instance_of(StandardError),
+                  hash_including(
+                    build_id: pending_job.id,
+                    build_name: pending_job.name,
+                    build_stage: pending_job.stage_name,
+                    pipeline_id: pending_job.pipeline_id,
+                    project_id: pending_job.project_id
+                  )
+                )
+
+              result = described_class.new(shared_runner, runner_manager).execute
+
+              expect(result).to be_valid
+              expect(result.build).to eq(pending_job)
+              expect(result.build_json).to be_present
+              expect(pending_job.reload).to be_running
+              expect(pending_job.runner_manager).to eq(runner_manager)
+            end
+          end
+        end
       end
 
       context 'when using pending builds table' do
