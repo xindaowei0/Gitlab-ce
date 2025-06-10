@@ -308,6 +308,30 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
     end
   end
 
+  describe '#objects_size_info' do
+    subject(:objects_size_info) { repository.objects_size_info }
+
+    it { is_expected.to be_a(Float) }
+
+    it 'uses objects_size to return the size' do
+      expect(repository.gitaly_repository_client).to receive(:objects_size).and_call_original
+
+      objects_size_info
+    end
+
+    it 'returns the repository size' do
+      allow(repository.gitaly_repository_client).to receive(:objects_size).and_return(
+        Gitaly::ObjectsSizeResponse.new(size: 10.megabytes)
+      )
+
+      expect(objects_size_info).to eq 10.0
+    end
+
+    it_behaves_like 'wrapping gRPC errors', Gitaly::ObjectsSizeResponse, :size do
+      subject { objects_size_info }
+    end
+  end
+
   describe '#to_s' do
     subject { repository.to_s }
 

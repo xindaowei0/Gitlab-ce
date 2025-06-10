@@ -17,8 +17,7 @@ module RapidDiffs
         title: _("Copy file path"),
         placement: "top",
         boundary: "viewport",
-        testid: "rd-diff-file-copy-clipboard",
-        class: 'rd-copy-path'
+        testid: "rd-diff-file-copy-clipboard"
       )
     end
 

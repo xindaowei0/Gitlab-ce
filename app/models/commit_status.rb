@@ -278,7 +278,7 @@ class CommitStatus < Ci::ApplicationRecord
 
   # Time spent in the pending state.
   def queued_duration
-    calculate_duration(queued_at, started_at || finished_at)
+    calculate_duration(queued_at, started_at)
   end
 
   def latest?
@@ -365,10 +365,6 @@ class CommitStatus < Ci::ApplicationRecord
   # For AiAction
   def to_ability_name
     'build'
-  end
-
-  def test_suite_name
-    nil
   end
 
   # For AiAction

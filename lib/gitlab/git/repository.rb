@@ -347,6 +347,14 @@ module Gitlab
         end
       end
 
+      def objects_size_info
+        wrapped_gitaly_errors do
+          objects_size_in_bytes = gitaly_repository_client.objects_size.size
+
+          Gitlab::Utils.bytes_to_megabytes(objects_size_in_bytes)
+        end
+      end
+
       # Return git object directory size in bytes
       def object_directory_size
         gitaly_repository_client.get_object_directory_size.to_f * 1024

@@ -52,6 +52,19 @@ module Gitlab
         response.size
       end
 
+      def objects_size
+        revisions = if @repository.project&.forked?
+                      %w[--all --not --alternate-refs]
+                    else
+                      ['--all']
+                    end
+
+        requests = [Gitaly::ObjectsSizeRequest.new(repository: @gitaly_repo, revisions: revisions)]
+        response = gitaly_client_call(@storage, :repository_service, :objects_size, requests, timeout: GitalyClient.long_timeout)
+
+        response.size
+      end
+
       def repository_info
         request = Gitaly::RepositoryInfoRequest.new(repository: @gitaly_repo)
 
@@ -60,21 +73,9 @@ module Gitlab
 
       def get_object_directory_size
         request = Gitaly::GetObjectDirectorySizeRequest.new(repository: @gitaly_repo)
-        response = gitaly_client_call(@storage, :repository_service, :get_object_directory_size, request, timeout: GitalyClient.medium_timeout)
+        response = gitaly_client_call(@storage, :repository_service, :objects_size, request, timeout: GitalyClient.medium_timeout)
 
         response.size
-      end
-
-      def migrate_reference_backend(to_reftable: false)
-        target = if to_reftable
-                   Gitaly::MigrateReferenceBackendRequest::ReferenceBackend::REFERENCE_BACKEND_REFTABLE
-                 else
-                   Gitaly::MigrateReferenceBackendRequest::ReferenceBackend::REFERENCE_BACKEND_FILES
-                 end
-
-        request = Gitaly::MigrateReferenceBackendRequest.new(repository: @gitaly_repo, target_reference_backend: target)
-
-        gitaly_client_call(@storage, :repository_service, :migrate_reference_backend, request, timeout: GitalyClient.medium_timeout)
       end
 
       def info_attributes

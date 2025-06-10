@@ -55,8 +55,7 @@ RSpec.describe Tooling::PredictiveTests, feature_category: :tooling do
       'FRONTEND_FIXTURES_MAPPING_PATH' => fixtures_mapping.path,
       'RSPEC_MATCHING_JS_FILES_PATH' => matching_js_files.path,
       'RSPEC_TESTS_MAPPING_ENABLED' => "false",
-      'RSPEC_TESTS_MAPPING_PATH' => '/tmp/does-not-exist.out',
-      'CI_JOB_ID' => '123'
+      'RSPEC_TESTS_MAPPING_PATH' => '/tmp/does-not-exist.out'
     )
 
     # We write some data to later on verify that we only append to this file.
@@ -146,9 +145,8 @@ RSpec.describe Tooling::PredictiveTests, feature_category: :tooling do
           expect(event_tracker).to have_received(:send_event).with(
             "glci_predictive_tests_count",
             label: "test-count",
-            value: File.read(matching_tests.path).split(" ").length,
-            property: "described_class",
-            extra_properties: { ci_job_id: '123' }
+            value: File.read(matching_tests.path).lines.length,
+            property: "described_class"
           )
         end
       end

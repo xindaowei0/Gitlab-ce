@@ -73,9 +73,40 @@ RSpec.describe Gitlab::GitalyClient::RepositoryService, feature_category: :gital
       expect_any_instance_of(Gitaly::RepositoryService::Stub)
         .to receive(:repository_size)
         .with(gitaly_request_with_path(storage_name, relative_path), kind_of(Hash))
-        .and_return(size: 0)
+        .and_return(size: 10)
 
       client.repository_size
+    end
+  end
+
+  describe '#objects_size' do
+    it 'sends an objects_size message' do
+      expect_any_instance_of(Gitaly::RepositoryService::Stub)
+        .to receive(:objects_size)
+              .with(gitaly_request_with_params(revisions: ['--all']), kind_of(Hash))
+              .and_return(size: 0)
+
+      client.objects_size
+    end
+
+    context 'with forked repository' do
+      let_it_be_with_refind(:project_fork) { create(:project, namespace: project.namespace) }
+      let_it_be(:fork_network) { create(:fork_network, root_project: project) }
+      let_it_be(:fork_network_member) do
+        create(:fork_network_member, project: project_fork,
+          fork_network: fork_network, forked_from_project: project)
+      end
+
+      let(:client) { described_class.new(project_fork.repository) }
+
+      it 'sends an objects_size message' do
+        expect_any_instance_of(Gitaly::RepositoryService::Stub)
+          .to receive(:objects_size)
+                .with(gitaly_request_with_params(revisions: %w[--all --not --alternate-refs]), kind_of(Hash))
+                .and_return(size: 0)
+
+        client.objects_size
+      end
     end
   end
 
@@ -102,28 +133,6 @@ RSpec.describe Gitlab::GitalyClient::RepositoryService, feature_category: :gital
         .and_return(size: 0)
 
       client.get_object_directory_size
-    end
-  end
-
-  describe '#migrate_reference_backend' do
-    it 'sends a migrate_reference_backend message with reftable target' do
-      expect_any_instance_of(Gitaly::RepositoryService::Stub)
-        .to receive(:migrate_reference_backend)
-              .with(gitaly_request_with_params(
-                target_reference_backend: :REFERENCE_BACKEND_REFTABLE
-              ), kind_of(Hash))
-
-      client.migrate_reference_backend(to_reftable: true)
-    end
-
-    it 'sends a migrate_reference_backend message with files target' do
-      expect_any_instance_of(Gitaly::RepositoryService::Stub)
-        .to receive(:migrate_reference_backend)
-              .with(gitaly_request_with_params(
-                target_reference_backend: :REFERENCE_BACKEND_FILES
-              ), kind_of(Hash))
-
-      client.migrate_reference_backend(to_reftable: false)
     end
   end
 

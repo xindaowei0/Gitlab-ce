@@ -6,7 +6,7 @@ export default {
       required: false,
       default: () => [],
     },
-    rootPageFullPath: {
+    urlFullPath: {
       type: String,
       required: false,
       default: undefined,
@@ -29,7 +29,7 @@ export default {
   <router-view
     :key="pageKey"
     :new-comment-template-paths="newCommentTemplatePaths"
-    :root-page-full-path="rootPageFullPath"
+    :url-full-path="urlFullPath"
     :with-tabs="withTabs"
     data-testid="work-item-router-view"
   />

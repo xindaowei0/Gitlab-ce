@@ -27,8 +27,9 @@ export default {
   },
   props: {
     staticBreadcrumbs: {
-      type: Array,
-      required: true,
+      type: Object,
+      required: false,
+      default: () => ({ items: [] }),
     },
   },
   computed: {
@@ -52,7 +53,8 @@ export default {
     issueAsWorkItem() {
       return (
         !this.isGroup &&
-        (this.glFeatures.workItemViewForIssues || gon.current_user_use_work_items_view) &&
+        (this.glFeatures.workItemViewForIssues ||
+          (this.glFeatures.workItemsViewPreference && gon.current_user_use_work_items_view)) &&
         this.glFeatures.workItemsAlpha
       );
     },
@@ -67,7 +69,9 @@ export default {
         indexCrumb.href = this.listPath;
       }
 
-      const crumbs = [...this.staticBreadcrumbs, indexCrumb];
+      const staticCrumbs = this.staticBreadcrumbs.items;
+
+      const crumbs = [...staticCrumbs, indexCrumb];
 
       if (this.$route.name === ROUTES.new) {
         crumbs.push({
