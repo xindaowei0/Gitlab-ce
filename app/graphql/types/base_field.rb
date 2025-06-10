@@ -23,7 +23,7 @@ module Types
 
       @authorize = Array.wrap(kwargs.delete(:authorize))
       @skip_type_authorization = Array.wrap(kwargs.delete(:skip_type_authorization))
-      @scopes = Array.wrap(kwargs.delete(:scopes) || %i[api read_api])
+      @scopes = Array.wrap(kwargs.delete(:scopes) || %i[api read_api ai_workflows])
       after_connection_extensions = kwargs.delete(:late_extensions) || []
 
       super(**kwargs, &block)

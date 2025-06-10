@@ -170,7 +170,10 @@ module Resolvers
     end
 
     def self.authorization
-      @authorization ||= ::Gitlab::Graphql::Authorize::ObjectAuthorization.new(try(:required_permissions))
+      authorization_scopes = [:read_api, :ai_workflows]
+
+      @authorization ||= ::Gitlab::Graphql::Authorize::ObjectAuthorization
+                           .new(try(:required_permissions), authorization_scopes)
     end
 
     def self.authorized?(object, context)

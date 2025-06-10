@@ -28,7 +28,7 @@ module Types
     end
 
     def self.authorization_scopes
-      [:api, :read_api]
+      [:api, :read_api, :ai_workflows]
     end
 
     def self.authorization
