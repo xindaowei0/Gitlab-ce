@@ -1,14 +1,14 @@
 ---
 stage: Monitor
 group: Analytics Instrumentation
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Local setup and debugging
 ---
 
 {{< alert type="note" >}}
 
-To track user interactions in the browser, browser settings, such as privacy filters (for example,
-AdBlock, uBlock) and Do-Not-Track (DNT). For more information, see [settings that affect tracking](https://snowplow.io/blog/how-many-of-your-visitors-block-your-snowplow-tracking).
+To track user interactions in the browser, browser settings, such as privacy filters (e.g.
+AdBlock, uBlock) and Do-Not-Track (DNT). [Read more about settings that affects tracking](https://snowplow.io/blog/how-many-visitors-block-your-tracking/).
 
 {{< /alert >}}
 
@@ -114,7 +114,7 @@ By default, GitLab Self-Managed instances do not collect event data through Snow
    gdk restart
    ```
 
-1. You can now see all events being sent by your local instance in the Snowplow Micro UI and can filter for specific events. Snowplow Micro UI can be found under the `/micro/ui` path, for example `http://localhost:9092/micro/ui`.
+1. You can now see all events being sent by your local instance in the [Snowplow Micro UI](http://localhost:9091/micro/ui) and can filter for specific events.
 
 ### Introduction to Snowplow Micro UI and API
 

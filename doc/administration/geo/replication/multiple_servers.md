@@ -1,5 +1,5 @@
 ---
-stage: Tenant Scale
+stage: Systems
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Geo for multiple nodes
@@ -16,17 +16,13 @@ This document describes a minimal reference architecture for running Geo
 in a multi-node configuration. If your multi-node setup differs from the one
 described, it is possible to adapt these instructions to your needs.
 
-This guide applies to installations with multiple application nodes (Sidekiq or GitLab Rails). 
-For single-node installations with external PostgreSQL, follow [Set up Geo for two single-node sites (with external PostgreSQL services)](../setup/two_single_node_external_services.md),
-and adapt your configuration if you use other external services.
-
 ## Architecture overview
 
 ![Architecture for running Geo in a multi-node configuration with primary and secondary backend services](img/geo-ha-diagram_v11_11.png)
 
-**[diagram source - GitLab team members only](https://docs.google.com/drawings/d/1z0VlizKiLNXVVVaERFwgsIOuEgjcUqDTWPdQYsE7Z4c/edit)**
+_[diagram source - GitLab employees only](https://docs.google.com/drawings/d/1z0VlizKiLNXVVVaERFwgsIOuEgjcUqDTWPdQYsE7Z4c/edit)_
 
-The topology diagram assumes the **primary** and **secondary** Geo sites
+The topology above assumes the **primary** and **secondary** Geo sites
 are located in two separate locations, on their own virtual network
 with private IP addresses. The network is configured such that all machines in
 one geographic location can communicate with each other using their private IP addresses.
@@ -34,7 +30,7 @@ The IP addresses given are examples and may be different depending on the
 network topology of your deployment.
 
 The only external way to access the two Geo sites is by HTTPS at
-`gitlab.us.example.com` and `gitlab.eu.example.com` in the previous example.
+`gitlab.us.example.com` and `gitlab.eu.example.com` in the example above.
 
 {{< alert type="note" >}}
 
@@ -198,8 +194,6 @@ You can run the Geo tracking database on a single node as follows:
    gitlab_rails['auto_migrate'] = false
    ```
 
-1. [Opt out of automatic PostgreSQL upgrades](https://docs.gitlab.com/omnibus/settings/database/#opt-out-of-automatic-postgresql-upgrades) to avoid unintended downtime when upgrading GitLab. Be aware of the known [caveats when upgrading PostgreSQL with Geo](https://docs.gitlab.com/omnibus/settings/database/#caveats-when-upgrading-postgresql-with-geo). Especially for larger environments, PostgreSQL upgrades must be planned and executed consciously. As a result and going forward, ensure PostgreSQL upgrades are part of the regular maintenance activities.
-
 After making these changes, [reconfigure GitLab](../../restart_gitlab.md#reconfigure-a-linux-package-installation) so the changes take effect.
 
 If using an external PostgreSQL instance, refer also to
@@ -212,7 +206,7 @@ Follow the [Geo database replication instructions](../setup/database.md).
 If using an external PostgreSQL instance, refer also to
 [Geo with external PostgreSQL instances](../setup/external_database.md).
 
-After enabling streaming replication, `gitlab-rake db:migrate:status:geo` fails until [configuration of the secondary site is complete](#step-7-copy-secrets-and-add-the-secondary-site-in-the-application), specifically [Geo configuration - Step 3. Add the secondary site](configuration.md#step-3-add-the-secondary-site).
+After streaming replication is enabled in the secondary Geo site's read-replica database, then commands such as `gitlab-rake db:migrate:status:geo` will fail, until [configuration of the secondary site is complete](#step-7-copy-secrets-and-add-the-secondary-site-in-the-application), specifically [Geo configuration - Step 3. Add the secondary site](configuration.md#step-3-add-the-secondary-site).
 
 ### Step 4: Configure the frontend application nodes on the Geo **secondary** site
 
@@ -222,7 +216,7 @@ Do not use [`geo_secondary_role`](https://docs.gitlab.com/omnibus/roles/#gitlab-
 
 {{< /alert >}}
 
-In the minimal [architecture diagram](#architecture-overview), there are two
+In the minimal [architecture diagram](#architecture-overview) above, there are two
 machines running the GitLab application services. These services are enabled
 selectively in the configuration.
 
@@ -296,18 +290,18 @@ then make the following modifications:
    ```
 
 {{< alert type="note" >}}
-`postgresql['sql_user_password'] = 'md5 digest of secret'`
+
 If you had set up PostgreSQL cluster using the Linux package and had set
 `postgresql['sql_user_password'] = 'md5 digest of secret'`, keep in
 mind that `gitlab_rails['db_password']` and `geo_secondary['db_password']`
-contains the plaintext passwords. These configurations are used to let the Rails
+contains the plaintext passwords. This is used to let the Rails
 nodes connect to the databases.
 
 {{< /alert >}}
 
 {{< alert type="note" >}}
 
- Ensure that the current node's IP is listed in
+Make sure that current node's IP is listed in
 `postgresql['md5_auth_cidr_addresses']` setting of the read-replica database to
 allow Rails on this node to connect to PostgreSQL.
 {{< /alert >}}
@@ -332,7 +326,7 @@ application nodes.
 
 ### Step 5: Set up the LoadBalancer for the Geo **secondary** site
 
-The minimal [architecture diagram](#architecture-overview) shows a load
+The minimal [architecture diagram](#architecture-overview) above shows a load
 balancer at each geographic location to route traffic to the application nodes.
 
 See [Load Balancer for GitLab with multiple nodes](../../load_balancer.md) for
@@ -340,12 +334,12 @@ more information.
 
 ### Step 6: Configure the backend application nodes on the Geo **secondary** site
 
-The minimal [architecture diagram](#architecture-overview) shows all application services
+The minimal [architecture diagram](#architecture-overview) above shows all application services
 running together on the same machines. However, for multiple nodes we
 [strongly recommend running all services separately](../../reference_architectures/_index.md).
 
 For example, a Sidekiq node could be configured similarly to the frontend
-application nodes documented previously, with some changes to run only the `sidekiq` service:
+application nodes above, with some changes to run only the `sidekiq` service:
 
 1. Edit `/etc/gitlab/gitlab.rb` on each Sidekiq node in the Geo **secondary**
    site, and add the following:

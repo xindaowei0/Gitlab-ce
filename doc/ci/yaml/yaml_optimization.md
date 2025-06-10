@@ -173,7 +173,7 @@ You can see that the hidden jobs are conveniently used as templates, and
 
 {{< history >}}
 
-- Support for anchors with the [`stages`](_index.md#stages) keyword [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/439451) in GitLab 16.9.
+- Support for anchors with the [`stages`](../yaml/_index.md#stages) keyword [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/439451) in GitLab 16.9.
 
 {{< /history >}}
 
@@ -326,7 +326,8 @@ to the contents of the `script`:
 ### Merge details
 
 You can use `extends` to merge hashes but not arrays.
-When there are duplicate keys, GitLab performs a reverse deep merge based on the keys.
+The algorithm used for merge is "closest scope wins". When there are
+duplicate keys, GitLab performs a reverse deep merge based on the keys.
 Keys from the last member always override anything defined on other
 levels. For example:
 

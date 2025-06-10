@@ -1256,32 +1256,4 @@ RSpec.describe ContainerRepository, :aggregate_failures, feature_category: :cont
       expect(registry2.object_id).not_to be(registry.object_id)
     end
   end
-
-  describe '#protected_from_delete_by_tag_rules?' do
-    let_it_be_with_refind(:project) { create(:project, path: 'test') }
-    let_it_be(:current_user) { create(:user) }
-
-    subject { repository.protected_from_delete_by_tag_rules?(current_user) }
-
-    it_behaves_like 'checking mutable tag rules on a container repository'
-
-    context 'when the project has immutable tag protection rules' do
-      before_all do
-        create(
-          :container_registry_protection_tag_rule,
-          :immutable,
-          tag_name_pattern: 'i',
-          project: project
-        )
-      end
-
-      it_behaves_like 'checking mutable tag rules on a container repository'
-    end
-
-    context 'when the user is nil' do
-      let(:current_user) { nil }
-
-      it { is_expected.to be_truthy }
-    end
-  end
 end

@@ -3,7 +3,6 @@ stage: Foundations
 group: Personal Productivity
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: To-Do List
-description: Task management, actions, and access changes.
 ---
 
 {{< details >}}
@@ -26,31 +25,13 @@ To access your To-Do List:
 
 On the left sidebar, at the top, select **To-Do List** ({{< icon name="task-done" >}}).
 
-### Filter the To-Do List
+### Search the To-Do List
 
-To filter your To-Do List:
+You can search your To-Do List by `to do` and `done`.
 
-1. Above the list, put your cursor in the text box.
-1. Select from one of the predefined filters.
-1. Press <kbd>Enter</kbd>.
-
-### Sort the To-Do List
-
-To sort the To-Do List:
-
-1. On the **To Do** tab, in the upper-right corner, select from the options:
-
-   - **Recommended** sorts by the combination of created date and previously snoozed dates, with previously snoozed items at the top.
-   - **Updated** sorts by the date the item was most recently updated.
-   - **Label priority** sorts [by priorities you've set](project/labels.md#set-label-priority).
-
-1. Optional. Select the sort direction.
-
-{{< alert type="note" >}}
-
-On the **Snoozed** and **Done** tabs, **Recommended** sorts items by their creation date only.
-
-{{< /alert >}}
+You can filter to-do items per project, author, type, and action.
+Also, you can sort them by [**Label priority**](project/labels.md#set-label-priority),
+**Last created**, and **Oldest created**.
 
 ## Actions that create to-do items
 
@@ -93,7 +74,7 @@ For other actions that create to-do items like assignments or review requests,
 you receive only one notification per action type, even if that action occurs multiple times in the same issue or merge request.
 
 To-do items aren't affected by [GitLab notification email settings](profile/notifications.md).
-The only exception: If your notification setting is set to **Custom** and **Merge request you're eligible to approve is created** is
+The only exception: If your notification setting is set to **Custom** and **Added as approver** is
 selected, you get a to-do item when you are eligible to approve a merge request.
 
 ## Create a to-do item
@@ -144,7 +125,7 @@ If you marked a to-do item as done by mistake, you can re-add it from the **Done
 
 1. On the left sidebar, at the top, select **To-Do List** ({{< icon name="task-done" >}}).
 1. At the top, select **Done**.
-1. [Find the to-do item](#filter-the-to-do-list) you want to re-add.
+1. [Find the to-do item](#search-the-to-do-list) you want to re-add.
 1. Next to this to-do item, select **Re-add this to-do item** {{< icon name="redo" >}}.
 
 The to-do item is now visible in the **To Do** tab of the To-Do List.
@@ -211,7 +192,7 @@ To bulk edit to-do items:
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/17712) in GitLab 17.9.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/17712) in GitLab 17.10.
 
 {{< /history >}}
 
@@ -234,7 +215,7 @@ When the snooze period ends, the to-do item automatically returns to your main T
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/17712) in GitLab 17.9.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/17712) in GitLab 17.10.
 
 {{< /history >}}
 

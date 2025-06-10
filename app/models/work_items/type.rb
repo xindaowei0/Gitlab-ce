@@ -7,6 +7,7 @@
 module WorkItems
   class Type < ApplicationRecord
     include Gitlab::Utils::StrongMemoize
+    include SafelyChangeColumnDefault
 
     DEFAULT_TYPES_NOT_SEEDED = Class.new(StandardError)
 
@@ -55,11 +56,11 @@ module WorkItems
 
     EE_BASE_TYPES = %w[objective epic key_result requirement].freeze
 
-    ignore_column :correct_id, remove_with: '18.1', remove_after: '2025-05-15'
+    columns_changing_default :id
 
     cache_markdown_field :description, pipeline: :single_line
 
-    enum :base_type, BASE_TYPES.transform_values { |value| value[:enum_value] }
+    enum base_type: BASE_TYPES.transform_values { |value| value[:enum_value] }
 
     has_many :widget_definitions, foreign_key: :work_item_type_id, inverse_of: :work_item_type
     has_many :enabled_widget_definitions, -> { where(disabled: false) }, foreign_key: :work_item_type_id,
@@ -90,6 +91,20 @@ module WorkItems
 
     scope :order_by_name_asc, -> { order(arel_table[:name].lower.asc) }
     scope :by_type, ->(base_type) { where(base_type: base_type) }
+    scope :with_id_and_fallback, ->(ids) {
+      # This shouldn't work for nil ids as we expect newer instances to have NULL values in old_id
+      ids = Array(ids).compact
+      return none if ids.blank?
+
+      where(id: ids).or(where(old_id: ids))
+    }
+
+    def self.find_by_id_with_fallback(id)
+      results = with_id_and_fallback(id)
+      return results.first if results.to_a.size <= 1 # Using to_a to avoid an additional query. Loads the relationship.
+
+      results.find { |type| type.id == id }
+    end
 
     def self.default_by_type(type)
       found_type = find_by(base_type: type)
@@ -157,13 +172,6 @@ module WorkItems
       WorkItems::Type.by_type(type_names).order_by_name_asc
     end
 
-    def unavailable_widgets_on_conversion(target_type, resource_parent)
-      source_widgets = widgets(resource_parent)
-      target_widgets = target_type.widgets(resource_parent)
-      target_widget_types = target_widgets.map(&:widget_type).to_set
-      source_widgets.reject { |widget| target_widget_types.include?(widget.widget_type) }
-    end
-
     def allowed_child_types(cache: false, authorize: false, resource_parent: nil)
       cached_data = cache ? with_reactive_cache { |query_data| query_data[:allowed_child_types_by_name] } : nil
 
@@ -214,7 +222,7 @@ module WorkItems
       WorkItems::Type.base_types.keys.excluding(*EE_BASE_TYPES)
     end
 
-    # overridden in EE to check for EE-specific restrictions
+    # overriden in EE to check for EE-specific restrictions
     def authorized_types(types, _resource_parent, _relation)
       types
     end

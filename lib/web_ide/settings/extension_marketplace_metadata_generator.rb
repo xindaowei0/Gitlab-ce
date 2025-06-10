@@ -23,20 +23,17 @@ module WebIde
       def self.generate(context)
         return context unless context.fetch(:requested_setting_names).include?(:vscode_extension_marketplace_metadata)
 
-        context => {
-          options: Hash => options,
-          settings: {
-            vscode_extension_marketplace_home_url: String => marketplace_home_url,
-          }
-        }
-        options_with_defaults = { user: nil }.merge(options)
+        context => { options: Hash => options }
+        options_with_defaults = { user: nil, vscode_extension_marketplace_feature_flag_enabled: nil }.merge(options)
         options_with_defaults => {
-          user: ::User | NilClass => user
+          user: ::User | NilClass => user,
+          vscode_extension_marketplace_feature_flag_enabled: TrueClass | FalseClass | NilClass =>
+            extension_marketplace_feature_flag_enabled
         }
 
         extension_marketplace_metadata = build_metadata(
           user: user,
-          marketplace_home_url: marketplace_home_url
+          flag_enabled: extension_marketplace_feature_flag_enabled
         )
 
         context[:settings][:vscode_extension_marketplace_metadata] = extension_marketplace_metadata
@@ -46,14 +43,16 @@ module WebIde
       # @param [User, nil] user
       # @param [Boolean, nil] flag_enabled
       # @return [Hash]
-      def self.build_metadata(user:, marketplace_home_url:)
+      def self.build_metadata(user:, flag_enabled:)
         return metadata_disabled(:no_user) unless user
+        return metadata_disabled(:no_flag) if flag_enabled.nil?
+        return metadata_disabled(:instance_disabled) unless flag_enabled
 
-        unless ::WebIde::ExtensionMarketplace.feature_enabled_from_application_settings?
+        unless ::WebIde::ExtensionMarketplace.feature_enabled_from_application_settings?(user: user)
           return metadata_disabled(:instance_disabled)
         end
 
-        build_metadata_for_user(user: user, marketplace_home_url: marketplace_home_url)
+        build_metadata_for_user(user)
       end
 
       def self.disabled_reasons
@@ -64,12 +63,9 @@ module WebIde
       #
       # @param [User] user
       # @return [Hash]
-      def self.build_metadata_for_user(user:, marketplace_home_url:)
+      def self.build_metadata_for_user(user)
         # noinspection RubyNilAnalysis -- RubyMine doesn't realize user can't be nil because of guard clause above
-        opt_in_status = ::WebIde::ExtensionMarketplaceOptIn.opt_in_status(
-          user: user,
-          marketplace_home_url: marketplace_home_url
-        ).to_sym
+        opt_in_status = user.extensions_marketplace_opt_in_status.to_sym
 
         case opt_in_status
         when :enabled

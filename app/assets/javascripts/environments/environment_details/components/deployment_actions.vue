@@ -69,15 +69,8 @@ export default {
       type: String,
       required: true,
     },
-    status: {
-      type: String,
-      required: true,
-    },
   },
   computed: {
-    environment() {
-      return this.approvalEnvironment.environment;
-    },
     isRollbackAvailable() {
       return Boolean(this.rollback?.lastDeployment);
     },
@@ -86,6 +79,12 @@ export default {
     },
     isActionsShown() {
       return this.actions.length > 0;
+    },
+    deploymentIid() {
+      return this.approvalEnvironment.deploymentIid;
+    },
+    environment() {
+      return this.approvalEnvironment.environment;
     },
     rollbackButtonTitle() {
       return this.rollback.lastDeployment?.isLast
@@ -107,7 +106,7 @@ export default {
 </script>
 <template>
   <div>
-    <actions-component v-if="isActionsShown" :actions="actions" />
+    <actions-component v-if="isActionsShown" :actions="actions" graphql />
     <gl-button
       v-if="isRollbackAvailable"
       v-gl-modal.confirm-rollback-modal
@@ -119,10 +118,9 @@ export default {
     />
     <environment-approval
       v-if="approvalEnvironment.isApprovalActionAvailable"
-      :deployment-web-path="deploymentWebPath"
       :required-approval-count="environment.requiredApprovalCount"
+      :deployment-web-path="deploymentWebPath"
       :show-text="false"
-      :status="status"
     />
   </div>
 </template>

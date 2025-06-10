@@ -2,7 +2,7 @@
 import { GlBreadcrumb } from '@gitlab/ui';
 import { s__, __ } from '~/locale';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import { ROUTES, WORK_ITEM_TYPE_NAME_EPIC } from '../constants';
+import { ROUTES, WORK_ITEM_TYPE_ENUM_EPIC } from '../constants';
 
 const BREADCRUMB_LABELS = {
   workItemList: s__('WorkItem|Work items'),
@@ -25,18 +25,12 @@ export default {
       default: false,
     },
   },
-  props: {
-    staticBreadcrumbs: {
-      type: Array,
-      required: true,
-    },
-  },
   computed: {
     isWorkItemOnly() {
       return this.glFeatures.workItemPlanningView;
     },
     isEpicsList() {
-      return this.workItemType === WORK_ITEM_TYPE_NAME_EPIC;
+      return this.workItemType === WORK_ITEM_TYPE_ENUM_EPIC;
     },
     listName() {
       if (this.isWorkItemOnly) {
@@ -52,7 +46,8 @@ export default {
     issueAsWorkItem() {
       return (
         !this.isGroup &&
-        (this.glFeatures.workItemViewForIssues || gon.current_user_use_work_items_view) &&
+        this.glFeatures.workItemsViewPreference &&
+        gon.current_user_use_work_items_view &&
         this.glFeatures.workItemsAlpha
       );
     },
@@ -67,7 +62,7 @@ export default {
         indexCrumb.href = this.listPath;
       }
 
-      const crumbs = [...this.staticBreadcrumbs, indexCrumb];
+      const crumbs = [indexCrumb];
 
       if (this.$route.name === ROUTES.new) {
         crumbs.push({

@@ -38,10 +38,9 @@ module MergeRequests
       if merge_request.previous_changes.include?('title') ||
           merge_request.previous_changes.include?('description')
         todo_service.update_merge_request(merge_request, current_user, old_mentioned_users)
-        handle_title_and_desc_edits(merge_request, merge_request.previous_changes.keys)
       end
 
-      handle_target_branch_change(merge_request, changed_fields)
+      handle_target_branch_change(merge_request)
       handle_draft_status_change(merge_request, changed_fields)
 
       track_title_and_desc_edits(changed_fields)
@@ -56,8 +55,8 @@ module MergeRequests
       #   state machine, we want to push this as far down in the process so we
       #   avoid resetting #ActiveModel::Dirty
       #
-      if changed_fields.include?('target_branch') ||
-          changed_fields.include?('source_branch')
+      if merge_request.previous_changes.include?('target_branch') ||
+          merge_request.previous_changes.include?('source_branch')
         merge_request.mark_as_unchecked unless merge_request.unchecked?
       end
     end
@@ -135,24 +134,6 @@ module MergeRequests
       update_task_event(merge_request) || update(merge_request)
     end
 
-    def handle_title_and_desc_edits(merge_request, changed_fields)
-      fields = %w[title description]
-
-      return unless changed_fields.any? { |field| fields.include?(field) }
-      return unless merge_request.auto_merge_enabled?
-      return unless should_publish_update_event?(merge_request, changed_fields)
-
-      ::Gitlab::EventStore.publish(
-        ::MergeRequests::AutoMerge::TitleDescriptionUpdateEvent.new(data: { current_user_id: current_user.id, merge_request_id: merge_request.id })
-      )
-    end
-
-    def should_publish_update_event?(merge_request, changed_fields)
-      ::Feature.enabled?(:merge_request_title_regex, merge_request.project) &&
-        changed_fields.include?('title') &&
-        merge_request.project.merge_request_title_regex.present?
-    end
-
     def track_title_and_desc_edits(changed_fields)
       tracked_fields = %w[title description]
 
@@ -217,8 +198,8 @@ module MergeRequests
       resolve_todos_for(merge_request)
     end
 
-    def handle_target_branch_change(merge_request, changes)
-      return unless changes.include?('target_branch')
+    def handle_target_branch_change(merge_request)
+      return unless merge_request.previous_changes.include?('target_branch')
 
       create_branch_change_note(
         merge_request,

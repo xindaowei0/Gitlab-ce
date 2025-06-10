@@ -157,8 +157,6 @@ To delete only the custom HTTP headers for a streaming destination:
 Each streaming destination has a unique verification token (`verificationToken`) that can be used to verify the authenticity of the event. This
 token is either specified by the Owner or generated automatically when the event destination is created and cannot be changed.
 
-The `verificationToken` parameter can only be set by using the [GraphQL API](../../api/graphql/audit_event_streaming_groups.md#add-a-new-streaming-destination).
-
 Each streamed event contains the verification token in the `X-Gitlab-Event-Streaming-Token` HTTP header that can be verified against
 the destination's value when listing streaming destinations.
 
@@ -223,7 +221,7 @@ To update a streaming destination's namespace filters:
 ### Override default content type header
 
 By default, streaming destinations use a `content-type` header of `application/x-www-form-urlencoded`. However, you
-might want to set the `content-type` header to something else. For example, `application/json`.
+might want to set the `content-type` header to something else. For example ,`application/json`.
 
 To override the `content-type` header default value for a top-level group streaming destination, use either:
 

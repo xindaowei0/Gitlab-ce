@@ -372,7 +372,10 @@ describe('Tags List', () => {
 
       const rows = findTagsListRow();
 
-      expect(rows.at(0).attributes('first')).toBe('true');
+      expect(rows.at(0).attributes()).toMatchObject({
+        first: 'true',
+        disabled: 'true',
+      });
     });
 
     describe('events', () => {

@@ -68,7 +68,6 @@ module BulkImports
             saver.execute
 
             capture_invalid_subrelations(saver.invalid_subrelations)
-            capture_failed_subrelations(saver.failed_subrelations)
           else
             if object.invalid?
               Gitlab::Import::Errors.merge_nested_errors(object)
@@ -177,22 +176,6 @@ module BulkImports
         end
       end
 
-      def capture_failed_subrelations(failed_subrelations)
-        failed_subrelations.each do |failure|
-          record = failure[:record]
-          exception = failure[:exception]
-
-          BulkImports::Failure.create(
-            bulk_import_entity_id: tracker.entity.id,
-            pipeline_class: tracker.pipeline_name,
-            exception_class: exception.class.to_s,
-            exception_message: exception.message,
-            correlation_id_value: Labkit::Correlation::CorrelationId.current_or_new_id,
-            subrelation: record.class.to_s
-          )
-        end
-      end
-
       # Creates an Import::SourceUser objects for each source_user_identifier
       # found in the relation_hash and associate it with the ImportUser.
       #
@@ -215,10 +198,6 @@ module BulkImports
           # These may reference users that no longer exist in the source instance
           # as they lack a foreign key constraint.
           next if IGNORE_PLACEHOLDER_USER_CREATION[relation_key]&.include?(reference)
-
-          # Skip creating placeholder users for imported ghost users.
-          # Ghost user contributions are assigned directly to the destination ghost user
-          next if context.source_ghost_user_id.to_s == relation_hash[reference].to_s
 
           source_user_mapper.find_or_create_source_user(
             source_name: nil,

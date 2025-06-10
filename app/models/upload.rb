@@ -3,9 +3,6 @@
 class Upload < ApplicationRecord
   include Checksummable
   include EachBatch
-  include ObjectStorable
-
-  STORE_COLUMN = :store
 
   # Upper limit for foreground checksum processing
   CHECKSUM_THRESHOLD = 100.megabytes
@@ -18,6 +15,8 @@ class Upload < ApplicationRecord
   validates :model, presence: true
   validates :uploader, presence: true
 
+  scope :with_files_stored_locally, -> { where(store: ObjectStorage::Store::LOCAL) }
+  scope :with_files_stored_remotely, -> { where(store: ObjectStorage::Store::REMOTE) }
   scope :for_model_type_and_id, ->(type, id) { where(model_type: type, model_id: id) }
   scope :for_uploader, ->(uploader_class) { where(uploader: uploader_class.to_s) }
   scope :order_by_created_at_desc, -> { reorder(created_at: :desc) }
@@ -63,16 +62,6 @@ class Upload < ApplicationRecord
       items_to_remove.each do |store_class, keys|
         store_class.new.delete_keys_async(keys)
       end
-    end
-
-    def destroy_for_associations!(records, uploader = AttachmentUploader)
-      return if records.blank?
-
-      for_model_type_and_id(records.klass, records.pluck_primary_key)
-        .for_uploader(uploader)
-        .then { |uploads| [uploads, uploads.begin_fast_destroy] }
-        .tap { |uploads, _| uploads.delete_all }
-        .tap { |_, files| finalize_fast_destroy(files) }
     end
   end
 

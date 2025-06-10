@@ -227,12 +227,6 @@ module Gitlab
       end
 
       def user_with_password_for_git(login, password)
-        if Feature.enabled?(:prevent_token_prefixed_password_fallback_sessionless, :instance) &&
-            password.present? &&
-            Authn::AgnosticTokenIdentifier.token?(password)
-          return
-        end
-
         user = find_with_user_password(login, password)
         return unless user
 
@@ -253,8 +247,7 @@ module Gitlab
             identity = ::Gitlab::Auth::Identity.link_from_oauth_token(token)
             return if identity && !identity.valid?
 
-            resource_owner_id = identity&.composite? ? identity.scoped_user.id : token.resource_owner_id
-            user = User.id_in(resource_owner_id).first
+            user = User.id_in(token.resource_owner_id).first
             return unless user && user.can_log_in_with_non_expired_password?
 
             Gitlab::Auth::Result.new(user, nil, :oauth, abilities_for_scopes(token.scopes))
@@ -490,8 +483,7 @@ module Gitlab
 
       def unavailable_scopes_for_resource(resource)
         unavailable_ai_features_scopes +
-          unavailable_observability_scopes_for_resource(resource) +
-          unavailable_virtual_registry_scopes_for_resource(resource)
+          unavailable_observability_scopes_for_resource(resource)
       end
 
       def unavailable_ai_features_scopes
@@ -503,12 +495,6 @@ module Gitlab
           Gitlab::Observability.should_enable_observability_auth_scopes?(resource)
 
         OBSERVABILITY_SCOPES
-      end
-
-      def unavailable_virtual_registry_scopes_for_resource(resource)
-        return VIRTUAL_REGISTRY_SCOPES if resource.is_a?(Project)
-
-        []
       end
 
       def non_admin_available_scopes

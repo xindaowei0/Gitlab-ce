@@ -22,7 +22,7 @@ Automatic responses can:
 
 GitLab supports automatic response for the following types of secrets:
 
-| Secret type | Action taken | Supported on GitLab.com | Supported in GitLab Self-Managed |
+| Secret type | Action taken | Supported on GitLab.com | Supported in self-managed |
 | ----- | --- | --- | --- |
 | GitLab [personal access tokens](../../profile/personal_access_tokens.md) | Immediately revoke token, send email to owner | ✅ | ✅ [15.9 and later](https://gitlab.com/gitlab-org/gitlab/-/issues/371658) |
 | Amazon Web Services (AWS) [IAM access keys](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html) | Notify AWS | ✅ | ⚙ |
@@ -32,7 +32,7 @@ GitLab supports automatic response for the following types of secrets:
 **Component legend**
 
 - ✅ - Available by default
-- ⚙ - Requires manual integration using a Token Revocation API
+- ⚙ - Requires manual integration using a [Token Revocation API](../../../development/sec/token_revocation_api.md)
 
 ## Feature availability
 
@@ -75,7 +75,8 @@ accDescr: How a post-processing hook revokes a secret in the GitLab application.
    (**4** and **5**) to determine which kinds of secrets can be automatically revoked.
 1. The worker sends (**6** and **7**) the list of detected secrets which the GitLab Token Revocation API is able to
    revoke.
-1. The GitLab Token Revocation API sends (**8** and **9**) each revocable token to their respective vendor's [Partner API](#implement-a-partner-api).
+1. The GitLab Token Revocation API sends (**8** and **9**) each revocable token to their respective vendor's [Partner API](#implement-a-partner-api). See the [GitLab Token Revocation API](../../../development/sec/token_revocation_api.md)
+   documentation for more information.
 
 ## Partner program for leaked-credential notifications
 

@@ -2,14 +2,13 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-gitlab_dedicated: yes
 title: Troubleshooting two-factor authentication
 ---
 
 {{< details >}}
 
 - Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+- Offering: GitLab.com, GitLab Self-Managed
 
 {{< /details >}}
 
@@ -18,9 +17,7 @@ title: Troubleshooting two-factor authentication
 When making a request, you might get an error that states:
 
 ```plaintext
-HTTP Basic: Access denied. If a password was provided for Git authentication,
-the password was incorrect or you're required to use a token instead of a password.
-If a token was provided, it was either incorrect, expired, or improperly scoped.
+HTTP Basic: Access denied. If a password was provided for Git authentication, the password was incorrect or you're required to use a token instead of a password. If a token was provided, it was either incorrect, expired, or improperly scoped.
 ```
 
 This error occurs when:
@@ -40,7 +37,7 @@ To resolve this error:
   - For [dependency proxy](../../packages/dependency_proxy/_index.md#authenticate-with-the-dependency-proxy-for-container-images)
   requests: `read_registry` and `write_registry`
 - If you configured LDAP, use an [LDAP password](../../../administration/auth/ldap/_index.md).
-- Use an [OAuth credential helper](two_factor_authentication.md#oauth-credential-helpers).
+- Use an [OAuth credential helper](../../profile/account/two_factor_authentication.md#oauth-credential-helpers).
 
 ## Error: `invalid pin code`
 
@@ -140,4 +137,4 @@ To create a support request:
 ### Reset 2FA for enterprise users
 
 If you are a top-level group Owner on a paid plan, you can disable 2FA for enterprise users.
-For more information, see [disable 2FA for enterprise users](../../../security/two_factor_authentication.md#enterprise-users).
+For more information, see [Disable two-factor-authentication](../../enterprise_user/_index.md#disable-two-factor-authentication).

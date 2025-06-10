@@ -14,12 +14,12 @@ import { DEFAULT_PAGE_SIZE_EMOJIS } from '~/work_items/constants';
 import { EMOJI_THUMBS_UP, EMOJI_THUMBS_DOWN } from '~/emoji/constants';
 
 import {
+  workItemByIidResponseFactory,
   mockAwardsWidget,
   mockAwardEmojiThumbsUp,
   getAwardEmojiResponse,
   mockMoreThanDefaultAwardEmojisWidget,
-  workItemByIidResponseFactory,
-} from 'ee_else_ce_jest/work_items/mock_data';
+} from '../mock_data';
 
 jest.mock('~/lib/utils/common_utils');
 jest.mock('~/work_items/constants', () => ({
@@ -34,15 +34,13 @@ describe('WorkItemAwardEmoji component', () => {
   let mockApolloProvider;
 
   const mutationErrorMessage = 'Failed to update the award';
-  const newCustomEmojiPath = '/groups/gitlab-org/-/custom_emoji/new';
 
-  const workItemQueryResponse = workItemByIidResponseFactory({ newCustomEmojiPath });
+  const workItemQueryResponse = workItemByIidResponseFactory();
   const mockWorkItem = workItemQueryResponse.data.workspace.workItem;
 
   const awardEmojiQuerySuccessHandler = jest.fn().mockResolvedValue(workItemQueryResponse);
   const awardEmojiQueryEmptyHandler = jest.fn().mockResolvedValue(
     workItemByIidResponseFactory({
-      newCustomEmojiPath,
       awardEmoji: {
         ...mockAwardsWidget,
         nodes: [],
@@ -51,7 +49,6 @@ describe('WorkItemAwardEmoji component', () => {
   );
   const awardEmojiQueryThumbsUpHandler = jest.fn().mockResolvedValue(
     workItemByIidResponseFactory({
-      newCustomEmojiPath,
       awardEmoji: {
         ...mockAwardsWidget,
         nodes: [mockAwardEmojiThumbsUp],
@@ -138,7 +135,6 @@ describe('WorkItemAwardEmoji component', () => {
 
     expect(findAwardsList().exists()).toBe(true);
     expect(findAwardsList().props()).toEqual({
-      customEmojiPath: newCustomEmojiPath,
       canAwardEmoji: true,
       currentUserId: 5,
       defaultAwards: [EMOJI_THUMBS_UP, EMOJI_THUMBS_DOWN],
@@ -180,7 +176,6 @@ describe('WorkItemAwardEmoji component', () => {
 
   it('renders awards list given by multiple users', async () => {
     const mockWorkItemAwardEmojiDifferentUser = workItemByIidResponseFactory({
-      newCustomEmojiPath,
       awardEmoji: {
         ...mockAwardsWidget,
         nodes: [mockAwardEmojiThumbsUp, mockAwardEmojiDifferentUser],
@@ -296,7 +291,6 @@ describe('WorkItemAwardEmoji component', () => {
     describe('when there is no next page', () => {
       const awardEmojiQuerySingleItemHandler = jest.fn().mockResolvedValue(
         workItemByIidResponseFactory({
-          newCustomEmojiPath,
           awardEmoji: {
             ...mockAwardsWidget,
             nodes: [mockAwardEmojiThumbsUp],
@@ -321,7 +315,6 @@ describe('WorkItemAwardEmoji component', () => {
     describe('when there is next page', () => {
       const awardEmojisQueryMoreThanDefaultHandler = jest.fn().mockResolvedValueOnce(
         workItemByIidResponseFactory({
-          newCustomEmojiPath,
           awardEmoji: mockMoreThanDefaultAwardEmojisWidget,
         }),
       );

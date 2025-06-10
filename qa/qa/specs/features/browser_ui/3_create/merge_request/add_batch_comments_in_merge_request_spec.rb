@@ -2,7 +2,6 @@
 
 module QA
   RSpec.describe 'Create' do
-    # admin required to check if feature flag is enabled
     describe 'Batch comments in merge request', :smoke, product_group: :code_review do
       let(:project) { create(:project, name: 'project-with-merge-request') }
       let(:merge_request) do
@@ -26,8 +25,7 @@ module QA
         end
       end
 
-      it 'user submits a diff review',
-        testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347778' do
+      it 'user submits a diff review', testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347778' do
         Flow::Login.sign_in
 
         merge_request.visit!

@@ -5,7 +5,6 @@ module Snippets
     include Gitlab::InternalEventsTracking
 
     COMMITTABLE_ATTRIBUTES = %w[file_name content].freeze
-    FAILED_TO_UPDATE_ERROR = :failed_to_update_error
 
     UpdateError = Class.new(StandardError)
 
@@ -34,7 +33,7 @@ module Snippets
 
         ServiceResponse.success(payload: { snippet: snippet })
       else
-        snippet_error_response(snippet, FAILED_TO_UPDATE_ERROR)
+        snippet_error_response(snippet, 400)
       end
     end
 

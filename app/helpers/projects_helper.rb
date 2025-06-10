@@ -5,6 +5,8 @@ module ProjectsHelper
   include CompareHelper
   include Gitlab::Allowable
 
+  BANNED = 'banned'
+
   def project_incident_management_setting
     @project_incident_management_setting ||= @project.incident_management_setting ||
       @project.build_incident_management_setting
@@ -116,19 +118,10 @@ module ProjectsHelper
   end
 
   def remove_project_message(project)
-    if project.delayed_deletion_ready?
-      format(
-        _("Deleting a project places it into a read-only state until %{date}, " \
-          "at which point the project will be permanently deleted. Are you ABSOLUTELY sure?"),
-        date: permanent_deletion_date_formatted(Date.current)
-      )
-    else
-      format(
-        _("You are going to delete %{project_full_name}. Deleted projects " \
-          "CANNOT be restored! Are you ABSOLUTELY sure?"),
-        project_full_name: project.full_name
-      )
-    end
+    _(
+      "You are going to delete %{project_full_name}. Deleted projects " \
+        "CANNOT be restored! Are you ABSOLUTELY sure?"
+    ) % { project_full_name: project.full_name }
   end
 
   def link_to_namespace_change_doc
@@ -300,13 +293,13 @@ module ProjectsHelper
   def show_auto_devops_implicitly_enabled_banner?(project, user)
     return false unless user_can_see_auto_devops_implicitly_enabled_banner?(project, user)
 
-    cookies[:"hide_auto_devops_implicitly_enabled_banner_#{project.id}"].blank?
+    cookies["hide_auto_devops_implicitly_enabled_banner_#{project.id}".to_sym].blank?
   end
 
   def show_mobile_devops_project_promo?(project)
     return false unless (project.project_setting.target_platforms & ::ProjectSetting::ALLOWED_TARGET_PLATFORMS).any?
 
-    cookies[:"hide_mobile_devops_promo_#{project.id}"].blank?
+    cookies["hide_mobile_devops_promo_#{project.id}".to_sym].blank?
   end
 
   def no_password_message
@@ -351,6 +344,16 @@ module ProjectsHelper
     else
       projects.except(:offset).any?
     end
+  end
+
+  def show_projects?(projects, params)
+    !!(
+      params[:personal] ||
+      params[:name] ||
+      params[:language] ||
+      params[:archived] == 'only' ||
+      any_projects?(projects)
+    )
   end
 
   def push_to_create_project_command(user = current_user)
@@ -468,7 +471,7 @@ module ProjectsHelper
         anchor: 'delete-a-git-lfs-file-from-repository-history'),
       pagesAvailable: Gitlab.config.pages.enabled,
       pagesAccessControlEnabled: Gitlab.config.pages.access_control,
-      pagesAccessControlForced: project.pages_access_control_forced_by_ancestor?,
+      pagesAccessControlForced: ::Gitlab::Pages.access_control_is_forced?(project.group),
       pagesHelpPath: help_page_path('user/project/pages/pages_access_control.md'),
       issuesHelpPath: help_page_path('user/project/issues/_index.md'),
       membersPagePath: project_project_members_path(project),
@@ -567,11 +570,10 @@ module ProjectsHelper
       cicd_catalog_path: cicd_catalog_path,
       is_project_archived: project.archived.to_s,
       is_project_empty: project.empty_repo?.to_s,
-      is_project_marked_for_deletion: project.marked_for_deletion?.to_s,
       project_avatar: project.avatar_url,
       project_name: project.name,
       project_id: project.id,
-      project_visibility_level: Gitlab::VisibilityLevel.string_level(project.visibility_level)
+      project_visibility_level: visibility_level_name(project)
     }.merge(
       dropdown_attributes,
       fork_button_attributes,
@@ -584,23 +586,17 @@ module ProjectsHelper
     configure_oauth_import_message('Bitbucket', help_page_path("integration/bitbucket.md"))
   end
 
-  def archiving_available?(project)
-    return false unless project
-
-    project.persisted? && !project.marked_for_deletion? && can?(current_user, :archive_project, project)
-  end
-
   def show_archived_project_banner?(project)
-    return false unless project
+    return false unless project.present? && project.saved?
 
-    project.persisted? && project.archived?
+    project.archived?
   end
 
   def show_inactive_project_deletion_banner?(project)
-    return false unless project
+    return false unless project.present? && project.saved?
     return false unless delete_inactive_projects?
 
-    project.persisted? && project.inactive?
+    project.inactive?
   end
 
   def inactive_project_deletion_date(project)
@@ -676,6 +672,10 @@ module ProjectsHelper
   end
 
   def visibility_level_content(project, css_class: nil, icon_css_class: nil, icon_variant: nil)
+    if project.created_and_owned_by_banned_user? && Feature.enabled?(:hide_projects_of_banned_users)
+      return hidden_resource_icon(project, css_class: css_class, variant: icon_variant)
+    end
+
     title = visibility_icon_description(project)
     container_class = [
       'has-tooltip gl-border-0 gl-bg-transparent gl-p-0 gl-leading-0 gl-text-inherit',
@@ -724,7 +724,9 @@ module ProjectsHelper
   def dashboard_projects_app_data
     {
       initial_sort: project_list_sort_by,
-      programming_languages: programming_languages
+      programming_languages: programming_languages,
+      empty_state_projects_svg_path: image_path('illustrations/empty-state/empty-projects-md.svg'),
+      empty_state_search_svg_path: image_path('illustrations/empty-state/empty-search-md.svg')
     }.to_json
   end
 
@@ -737,6 +739,16 @@ module ProjectsHelper
     ]
 
     dashboard_projects_landing_paths.include?(request.path) && !current_user.authorized_projects.exists?
+  end
+
+  def delete_immediately_message(project)
+    _('This action will permanently delete this project, including all its resources.')
+  end
+
+  def project_delete_immediately_button_data(project, button_text = nil)
+    project_delete_button_shared_data(project, button_text).merge({
+      form_path: project_path(project, permanently_delete: true)
+    })
   end
 
   def project_pages_domain_choices
@@ -752,6 +764,42 @@ module ProjectsHelper
   end
 
   private
+
+  def delete_message_data(project)
+    {
+      project_path_with_namespace: project.path_with_namespace,
+      project: project.path,
+      strongOpen: '<strong>'.html_safe,
+      strongClose: '</strong>'.html_safe,
+      codeOpen: '<code>'.html_safe,
+      codeClose: '</code>'.html_safe
+    }
+  end
+
+  def project_delete_button_shared_data(project, button_text = nil)
+    merge_requests_count = Projects::AllMergeRequestsCountService.new(project).count
+    issues_count = Projects::AllIssuesCountService.new(project).count
+    forks_count = Projects::ForksCountService.new(project).count
+
+    {
+      confirm_phrase: delete_confirm_phrase(project),
+      name_with_namespace: project.name_with_namespace,
+      is_fork: project.forked? ? 'true' : 'false',
+      issues_count: number_with_delimiter(issues_count),
+      merge_requests_count: number_with_delimiter(merge_requests_count),
+      forks_count: number_with_delimiter(forks_count),
+      stars_count: number_with_delimiter(project.star_count),
+      button_text: button_text.presence || _('Delete project')
+    }
+  end
+
+  def visibility_level_name(project)
+    if project.created_and_owned_by_banned_user? && Feature.enabled?(:hide_projects_of_banned_users)
+      BANNED
+    else
+      Gitlab::VisibilityLevel.string_level(project.visibility_level)
+    end
+  end
 
   def can_admin_project_clusters?(project)
     project.clusters.any? && can?(current_user, :admin_cluster, project)

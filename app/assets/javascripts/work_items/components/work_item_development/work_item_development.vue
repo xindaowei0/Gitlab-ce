@@ -1,17 +1,20 @@
 <script>
 import { GlIcon, GlAlert, GlTooltipDirective } from '@gitlab/ui';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
-import { ERROR_POLICY_ALL } from '~/lib/graphql';
-import { s__, __, sprintf } from '~/locale';
+
+import { s__, __ } from '~/locale';
+import { findWidget } from '~/issues/list/utils';
+
 import workItemByIidQuery from '~/work_items/graphql/work_item_by_iid.query.graphql';
 import workItemDevelopmentQuery from '~/work_items/graphql/work_item_development.query.graphql';
 import workItemDevelopmentUpdatedSubscription from '~/work_items/graphql/work_item_development.subscription.graphql';
 import {
-  DEVELOPMENT_ITEMS_ANCHOR,
-  NAME_TO_TEXT_LOWERCASE_MAP,
+  sprintfWorkItem,
+  WIDGET_TYPE_DEVELOPMENT,
   STATE_OPEN,
+  DEVELOPMENT_ITEMS_ANCHOR,
 } from '~/work_items/constants';
-import { findDevelopmentWidget } from '~/work_items/utils';
+
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
 import WorkItemActionsSplitButton from '~/work_items/components/work_item_links/work_item_actions_split_button.vue';
 import WorkItemDevelopmentRelationshipList from './work_item_development_relationship_list.vue';
@@ -56,22 +59,18 @@ export default {
       workItemDevelopment: {},
       showCreateBranchAndMrModal: false,
       showBranchFlow: true,
+      showMergeRequestFlow: false,
       showCreateOptions: true,
     };
   },
   computed: {
-    itemCount() {
-      return (
-        this.relatedMergeRequests.length + this.relatedBranches.length + this.featureFlags.length
-      );
-    },
     canUpdate() {
       return this.workItem?.userPermissions?.updateWorkItem;
     },
     workItemState() {
       return this.workItem?.state;
     },
-    workItemType() {
+    workItemTypeName() {
       return this.workItem?.workItemType?.name;
     },
     isLoading() {
@@ -112,21 +111,21 @@ export default {
     },
     openStateText() {
       return this.closingMergeRequests.length > 1
-        ? sprintf(
+        ? sprintfWorkItem(
             s__(
               'WorkItem|This %{workItemType} will be closed when any of the following is merged.',
             ),
-            { workItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.workItemType] },
+            this.workItemTypeName,
           )
-        : sprintf(
+        : sprintfWorkItem(
             s__('WorkItem|This %{workItemType} will be closed when the following is merged.'),
-            { workItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.workItemType] },
+            this.workItemTypeName,
           );
     },
     closedStateText() {
-      return sprintf(
+      return sprintfWorkItem(
         s__('WorkItem|The %{workItemType} was closed automatically when a branch was merged.'),
-        { workItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.workItemType] },
+        this.workItemTypeName,
       );
     },
     tooltipText() {
@@ -200,12 +199,11 @@ export default {
         };
       },
       update(data) {
-        return findDevelopmentWidget(data?.workItem) || {};
+        return findWidget(WIDGET_TYPE_DEVELOPMENT, data?.workItem) || {};
       },
       skip() {
         return !this.workItemIid;
       },
-      errorPolicy: ERROR_POLICY_ALL,
       error(error) {
         this.error = s__(
           "WorkItem|One or more items cannot be shown. If you're using SAML authentication, this could mean your session has expired.",
@@ -226,9 +224,10 @@ export default {
     },
   },
   methods: {
-    openModal(createBranch = true) {
+    openModal(createBranch = true, createMergeRequest = false) {
       this.toggleCreateModal(true);
       this.showBranchFlow = createBranch;
+      this.showMergeRequestFlow = createMergeRequest;
     },
     toggleCreateModal(showOrhide) {
       this.showCreateBranchAndMrModal = showOrhide;
@@ -247,7 +246,6 @@ export default {
       v-if="shouldShowDevWidget"
       ref="workItemDevelopment"
       :title="s__('WorkItem|Development')"
-      :count="itemCount"
       :anchor-id="$options.DEVELOPMENT_ITEMS_ANCHOR"
       :is-loading="isLoading"
       is-collapsible
@@ -289,9 +287,6 @@ export default {
           v-if="!isRelatedDevelopmentListEmpty"
           :is-modal="isModal"
           :work-item-dev-widget="workItemDevelopment"
-          :work-item-full-path="workItemFullPath"
-          :work-item-iid="workItemIid"
-          :can-create-merge-request="showAddButton"
         />
       </template>
     </crud-component>
@@ -299,8 +294,10 @@ export default {
       v-if="!isLoading"
       :show-modal="showCreateBranchAndMrModal"
       :show-branch-flow="showBranchFlow"
+      :show-merge-request-flow="showMergeRequestFlow"
       :work-item-iid="workItemIid"
-      :work-item-type="workItemType"
+      :work-item-id="workItemId"
+      :work-item-type="workItemTypeName"
       :work-item-full-path="workItemFullPath"
       :is-confidential-work-item="isConfidentialWorkItem"
       :project-id="projectId"

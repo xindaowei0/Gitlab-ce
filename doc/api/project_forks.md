@@ -12,7 +12,7 @@ title: Project forks API
 
 {{< /details >}}
 
-Use this API to manage forks of GitLab projects. For more information, see [forks](../user/project/repository/forking_workflow.md).
+You can manage [project forks](../user/project/repository/forking_workflow.md) by using the REST API.
 
 ## Fork a project
 

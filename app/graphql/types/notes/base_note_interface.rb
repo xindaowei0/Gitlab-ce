@@ -28,7 +28,6 @@ module Types
       field :body_html, GraphQL::Types::String,
         method: :note_html,
         null: true,
-        calls_gitaly: true,
         description: "GitLab Flavored Markdown rendering of the content of the note."
 
       field :created_at, Types::TimeType,
@@ -56,10 +55,7 @@ module Types
       end
 
       def url
-        # compute note url if noteable_url is not already precomputed
-        return ::Gitlab::UrlBuilder.build(object) unless context[:noteable_url]
-
-        context[:noteable_url] + "#note_#{object.id}"
+        ::Gitlab::UrlBuilder.build(object)
       end
     end
   end

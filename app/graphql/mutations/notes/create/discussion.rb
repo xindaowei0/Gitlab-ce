@@ -9,7 +9,7 @@ module Mutations
         private
 
         def create_note_params(noteable, args)
-          super.merge({ type: 'DiscussionNote' })
+          super(noteable, args).merge({ type: 'DiscussionNote' })
         end
       end
     end

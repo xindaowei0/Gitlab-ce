@@ -1,9 +1,8 @@
 <script>
 import { GlIcon, GlIntersperse, GlLink, GlSprintf, GlSkeletonLoader } from '@gitlab/ui';
+import { helpPagePath } from '~/helpers/help_page_helper';
 import { __ } from '~/locale';
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
-import GlqlFooter from '../common/footer.vue';
-import GlqlActions from '../common/actions.vue';
 
 export default {
   name: 'ListPresenter',
@@ -14,10 +13,8 @@ export default {
     GlSprintf,
     GlSkeletonLoader,
     CrudComponent,
-    GlqlActions,
-    GlqlFooter,
   },
-  inject: ['presenter', 'queryKey'],
+  inject: ['presenter'],
   props: {
     data: {
       required: true,
@@ -41,11 +38,6 @@ export default {
       default: false,
     },
   },
-  data() {
-    return {
-      isCollapsed: false,
-    };
-  },
   computed: {
     title() {
       return this.config.title || __('GLQL list');
@@ -56,45 +48,26 @@ export default {
     fields() {
       return this.config.fields?.filter((item) => item.key !== 'title');
     },
-    showCopyContentsAction() {
-      return Boolean(this.items.length) && !this.isCollapsed && !this.isPreview;
+    docsPath() {
+      return `${helpPagePath('user/glql/_index')}#glql-views`;
     },
-    showEmptyState() {
-      return !this.items.length && !this.isPreview;
-    },
-    liMarginClass() {
-      if (this.listType === 'ul') return '';
-
-      if (this.items.length >= 100) return '!gl-ml-9';
-      if (this.items.length >= 10) return '!gl-ml-8';
-
-      return '!gl-ml-7';
-    },
+  },
+  i18n: {
+    generatedMessage: __('%{linkStart}View%{linkEnd} powered by GLQL'),
   },
 };
 </script>
 <template>
   <crud-component
-    :anchor-id="queryKey"
     :title="title"
     :description="config.description"
     :count="items.length"
-    persist-collapsed-state
     is-collapsible
     class="!gl-mt-5"
-    @collapsed="isCollapsed = true"
-    @expanded="isCollapsed = false"
   >
-    <template #actions>
-      <glql-actions :show-copy-contents="showCopyContentsAction" :modal-title="title" />
-    </template>
     <component :is="listType" class="content-list !gl-mb-0" data-testid="list">
       <template v-if="isPreview">
-        <li
-          v-for="i in 5"
-          :key="i"
-          :class="['gl-py-3', liMarginClass, { 'gl-border-b gl-border-b-section': i !== 4 }]"
-        >
+        <li v-for="i in 5" :key="i">
           <gl-skeleton-loader :width="400" :lines="1" />
         </li>
       </template>
@@ -102,11 +75,8 @@ export default {
         <li
           v-for="(item, itemIndex) in items"
           :key="itemIndex"
-          :class="[
-            'gl-py-3',
-            liMarginClass,
-            { 'gl-border-b gl-border-b-section': itemIndex !== items.length - 1 },
-          ]"
+          class="gl-py-3"
+          :class="{ 'gl-border-b gl-border-b-section': itemIndex !== items.length - 1 }"
           :data-testid="`list-item-${itemIndex}`"
         >
           <h3 class="!gl-heading-5 !gl-mb-1">
@@ -121,10 +91,19 @@ export default {
       </template>
     </component>
 
-    <template v-if="showEmptyState" #empty>
+    <template v-if="!items.length && !isPreview" #empty>
       {{ __('No data found for this query.') }}
     </template>
 
-    <template #footer><glql-footer /></template>
+    <template #footer>
+      <div class="gl-flex gl-items-center gl-gap-1 gl-text-sm gl-text-subtle" data-testid="footer">
+        <gl-icon class="gl-mb-1 gl-mr-1" :size="12" name="tanuki" />
+        <gl-sprintf :message="$options.i18n.generatedMessage">
+          <template #link="{ content }">
+            <gl-link :href="docsPath" target="_blank">{{ content }}</gl-link>
+          </template>
+        </gl-sprintf>
+      </div>
+    </template>
   </crud-component>
 </template>

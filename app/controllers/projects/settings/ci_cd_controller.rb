@@ -18,6 +18,7 @@ module Projects
       before_action do
         push_frontend_feature_flag(:ci_variables_pages, current_user)
         push_frontend_feature_flag(:allow_push_repository_for_job_token, @project)
+        push_frontend_feature_flag(:add_policies_to_ci_job_token, @project)
         push_frontend_ability(ability: :admin_project, resource: @project, user: current_user)
         push_frontend_ability(ability: :admin_protected_environments, resource: @project, user: current_user)
       end
@@ -32,7 +33,7 @@ module Projects
         @variable_limit = ::Plan.default.actual_limits.project_ci_variables
 
         triggers = ::Ci::TriggerSerializer.new.represent(
-          @project.triggers.with_last_used, current_user: current_user, project: @project
+          @project.triggers, current_user: current_user, project: @project
         )
 
         @triggers_json = Gitlab::Json.dump(triggers)
@@ -142,7 +143,6 @@ module Projects
           :runners_token, :builds_enabled, :build_allow_git_fetch,
           :build_timeout_human_readable, :public_builds, :ci_separated_caches,
           :auto_cancel_pending_pipelines, :ci_config_path, :auto_rollback_enabled,
-          :protect_merge_request_pipelines,
           { auto_devops_attributes: [:id, :domain, :enabled, :deploy_strategy],
             ci_cd_settings_attributes: permitted_project_ci_cd_settings_params }
         ].tap do |list|
@@ -206,7 +206,7 @@ module Projects
       end
 
       def define_triggers_variables
-        @triggers = @project.triggers.with_last_used
+        @triggers = @project.triggers
           .present(current_user: current_user)
 
         @trigger = ::Ci::Trigger.new

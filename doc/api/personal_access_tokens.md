@@ -175,7 +175,7 @@ POST /personal_access_tokens/:id/rotate
 | Attribute | Type      | Required | Description         |
 |-----------|-----------|----------|---------------------|
 | `id` | integer or string | yes      | ID of a personal access token or the keyword `self`. |
-| `expires_at` | date   | no       | Expiration date of the access token in ISO format (`YYYY-MM-DD`). If the token requires an expiration date, defaults to 1 week. If not required, defaults to the [maximum allowable lifetime limit](../user/profile/personal_access_tokens.md#access-token-expiration). |
+| `expires_at` | date   | no       | Expiration date of the access token in ISO format (`YYYY-MM-DD`). The date must be one year or less from the rotation date. If undefined, the token expires after one week. |
 
 ```shell
 curl --request POST \
@@ -278,8 +278,8 @@ If successful, returns `204: No Content`.
 Other possible responses:
 
 - `400: Bad Request` if not revoked successfully.
-- `401: Unauthorized` if the request is not authorized.
-- `403: Forbidden` if the request is not allowed.
+- `401: Unauthorized` if the access token is invalid.
+- `403: Forbidden` if the access token does not have the required permissions.
 
 ### Self-revoke
 
@@ -308,7 +308,7 @@ curl --request DELETE \
 
 {{< /history >}}
 
-Lists all groups and projects accessible by the personal access token used to authenticate the request. Generally, this includes any groups or projects that the user is a member of.
+Lists all groups, subgroups, and projects associated with the personal access token used to authenticate the request.
 
 ```plaintext
 GET /personal_access_tokens/self/associations

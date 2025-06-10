@@ -10,12 +10,14 @@ module Ci
       @variables = variables
     end
 
-    def execute
+    def execute(&transition)
+      transition ||= ->(job) { job.enqueue! }
+
       Gitlab::OptimisticLocking.retry_lock(job, name: 'ci_enqueue_job') do |job|
         job.user = current_user
         job.job_variables_attributes = variables if variables
 
-        job.enqueue!
+        transition.call(job)
       end
 
       ResetSkippedJobsService.new(job.project, current_user).execute(job)

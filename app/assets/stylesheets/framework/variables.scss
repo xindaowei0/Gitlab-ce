@@ -15,10 +15,6 @@ $super-sidebar-z-index: 600;
 $super-sidebar-skip-to-z-index: 601;
 $super-sidebar-overlay-z-index: 599;
 $top-bar-z-index: 210;
-$settings-sticky-header-height: 3rem;
-$settings-sticky-header-z-index: 98;
-$settings-sticky-footer-height: 3rem;
-$settings-sticky-footer-z-index: #{$settings-sticky-header-z-index +1};
 
 /**
   🚨 Do not use this spacing scale — it is deprecated and being removed. 🚨
@@ -92,6 +88,7 @@ $gl-font-size-16: 16px;
 /*
  * Lists
  */
+$list-border: rgba(0, 0, 0, 0.05);
 $list-text-height: 42px;
 
 /*
@@ -127,7 +124,7 @@ $browser-scrollbar-size: 10px;
  * Misc
  */
 $header-height: 48px;
-$content-wrapper-padding: 56px;
+$content-wrapper-padding: 100px;
 $header-zindex: 1000;
 $zindex-dropdown-menu: 300;
 $ide-statusbar-height: 25px;
@@ -137,8 +134,6 @@ $container-margin: $gl-padding;
 $container-margin-xl: $gl-padding-24;
 $gl-border-radius-base: 4px;
 $gl-border-radius-base-inner: $gl-border-radius-base - 1px;
-$gl-border-radius-lg: 8px;
-$gl-border-radius-lg-inner: $gl-border-radius-lg - 1px;
 $border-radius-small: 2px;
 $border-radius-large: 8px;
 $default-icon-size: 16px;
@@ -184,6 +179,8 @@ $gl-btn-active-background: rgba(0, 0, 0, 0.16);
 /*
  * Commit Diff Colors
  */
+$added: #63c363;
+$deleted: #f77;
 $line-added: #ecfdf0;
 $line-added-dark: #c7f0d2 !default;
 $line-removed: #fbe9eb;
@@ -207,6 +204,7 @@ $line-removed-transparent: rgba(235, 145, 155, 0.2);
 $line-removed-dark-transparent: rgba(246, 53, 85, 0.2);
 $line-number-old: #f9d7dc;
 $line-number-new: #ddfbe6;
+$line-target-blue: $blue-50;
 $dark-diff-match-bg: rgba($white, 0.3);
 $dark-diff-match-color: rgba($white, 0.1);
 $diff-jagged-border-gradient-color: $gray-200;

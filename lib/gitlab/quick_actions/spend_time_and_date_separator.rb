@@ -14,9 +14,8 @@ module Gitlab
       DATE_REGEX = %r{(\d{2,4}[/\-.]\d{1,2}[/\-.]\d{1,2})}
       CATEGORY_REGEX = %r{\[timecategory:(.*)\]}
 
-      def initialize(spend_command_arg, timezone)
+      def initialize(spend_command_arg)
         @spend_arg = spend_command_arg
-        @timezone = timezone || Time.zone.name
       end
 
       def execute
@@ -39,9 +38,7 @@ module Gitlab
         return DateTime.current unless date_present?
 
         string_date = @spend_arg.match(DATE_REGEX)[0]
-        date = Date.parse(string_date)
-        date = date.in_time_zone(@timezone)
-        date.midday
+        Date.parse(string_date)
       end
 
       def date_present?

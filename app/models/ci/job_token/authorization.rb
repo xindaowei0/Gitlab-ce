@@ -39,7 +39,11 @@ module Ci
           }
         )
 
-        # We are tracking ci job token access to project resources, but we
+        # Skip self-referential accesses as they are always allowed and don't need
+        # to be logged neither added to the allowlist.
+        return if label == 'same-project'
+
+        # We are tracking an attempt of cross-project utilization but we
         # are not yet persisting this log until a request successfully
         # completes. We will do that in a middleware. This is because the policy
         # rule about job token scope may be satisfied but a subsequent rule in
@@ -63,9 +67,8 @@ module Ci
         origin_project_id = authorizations[:origin_project_id]
         return unless accessed_project_id && origin_project_id
 
-        policies = authorizations.fetch(:policies, []).map(&:to_s)
         Ci::JobToken::LogAuthorizationWorker # rubocop:disable CodeReuse/Worker -- This method is called from a middleware and it's better tested
-          .perform_in(CAPTURE_DELAY, accessed_project_id, origin_project_id, policies)
+          .perform_in(CAPTURE_DELAY, accessed_project_id, origin_project_id)
       end
 
       def self.log_captures!(accessed_project_id:, origin_project_id:, policies: [])
