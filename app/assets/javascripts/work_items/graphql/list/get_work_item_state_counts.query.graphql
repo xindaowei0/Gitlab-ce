@@ -24,6 +24,7 @@ query getWorkItemStateCounts(
   $types: [IssueType!]
   $updatedAfter: Time
   $updatedBefore: Time
+  $customField: [WorkItemWidgetCustomFieldFilterInputType!]
   $in: [IssuableSearchableField!]
   $not: NegatedWorkItemFilterInput
   $or: UnionedWorkItemFilterInput
@@ -54,6 +55,7 @@ query getWorkItemStateCounts(
       types: $types
       updatedAfter: $updatedAfter
       updatedBefore: $updatedBefore
+      customField: $customField
       in: $in
       not: $not
       or: $or

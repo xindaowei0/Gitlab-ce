@@ -145,6 +145,7 @@ export default {
     'hasIssueDateFilterFeature',
     'hasOkrsFeature',
     'hasQualityManagementFeature',
+    'hasCustomFieldsFeature',
     'initialSort',
     'isGroup',
     'isSignedIn',
@@ -333,7 +334,9 @@ export default {
       return BASE_ALLOWED_CREATE_TYPES;
     },
     apiFilterParams() {
-      return convertToApiParams(this.filterTokens);
+      return convertToApiParams(this.filterTokens, {
+        hasCustomFieldsFeature: this.hasCustomFieldsFeature,
+      });
     },
     defaultWorkItemTypes() {
       return getDefaultWorkItemTypes({
@@ -611,7 +614,9 @@ export default {
       });
     },
     urlFilterParams() {
-      return convertToUrlParams(this.filterTokens);
+      return convertToUrlParams(this.filterTokens, {
+        hasCustomFieldsFeature: this.hasCustomFieldsFeature,
+      });
     },
     urlParams() {
       return {
@@ -874,6 +879,7 @@ export default {
 
       this.filterTokens = getFilterTokens(window.location.search, {
         includeStateToken: !this.withTabs,
+        hasCustomFieldsFeature: this.hasCustomFieldsFeature,
       });
       if (!this.hasStateToken && this.state === STATUS_ALL) {
         this.filterTokens = this.filterTokens.filter(
