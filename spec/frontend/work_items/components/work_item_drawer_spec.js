@@ -50,6 +50,7 @@ describe('WorkItemDrawer', () => {
     issuableType = TYPE_ISSUE,
     clickOutsideExcludeSelector = undefined,
     isGroup = true,
+    workItemsViewPreference = false,
     mountFn = shallowMountExtended,
     stubs = { WorkItemDetail },
   } = {}) => {
@@ -74,6 +75,9 @@ describe('WorkItemDrawer', () => {
         hasSubepicsFeature: false,
         hasLinkedItemsEpicsFeature: true,
         isGroup,
+        glFeatures: {
+          workItemsViewPreference,
+        },
       },
       mocks: {
         $router: {
@@ -304,7 +308,7 @@ describe('WorkItemDrawer', () => {
       expect(mockRouterPush).toHaveBeenCalledWith({ name: 'workItem', params: { iid: '1' } });
     });
 
-    it('calls `router.push` when link is a group level work item and we are at the project level', () => {
+    it('does not call `router.push` when link is a group level work item and we are at the project level', () => {
       createComponent({
         isGroup: false,
         activeItem: {
@@ -315,12 +319,14 @@ describe('WorkItemDrawer', () => {
       });
       findLinkButton().vm.$emit('click', new MouseEvent('click'));
 
-      expect(mockRouterPush).toHaveBeenCalledWith({ name: 'workItem', params: { iid: '1' } });
+      expect(visitUrl).toHaveBeenCalledWith('/groups/gitlab-org/gitlab/-/work_items/1');
+      expect(mockRouterPush).not.toHaveBeenCalled();
     });
 
-    it('calls `router.push` when work item is in same project', () => {
+    it('calls `router.push` when issue as work item view is enabled and work item is in same project', () => {
       createComponent({
         isGroup: false,
+        workItemsViewPreference: true,
         activeItem: {
           iid: '1',
           webUrl: '/gitlab-org/gitlab/-/work_items/1',
@@ -334,9 +340,10 @@ describe('WorkItemDrawer', () => {
       expect(mockRouterPush).toHaveBeenCalledWith({ name: 'workItem', params: { iid: '1' } });
     });
 
-    it('does not call `router.push` when work item is in different project', () => {
+    it('does not call `router.push` when issue as work item view is enabled and work item is in different project', () => {
       createComponent({
         isGroup: false,
+        workItemsViewPreference: true,
         activeItem: {
           iid: '1',
           webUrl: '/gitlab-org/gitlab-other/-/work_items/1',

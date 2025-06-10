@@ -6555,6 +6555,9 @@ msgstr ""
 msgid "All threads resolved!"
 msgstr ""
 
+msgid "All to-do items"
+msgstr ""
+
 msgid "All users"
 msgstr ""
 
@@ -15778,6 +15781,9 @@ msgstr ""
 msgid "ComplianceFrameworks|Selected projects"
 msgstr ""
 
+msgid "ComplianceFrameworks|Send via:"
+msgstr ""
+
 msgid "ComplianceFrameworks|Set as default"
 msgstr ""
 
@@ -16435,6 +16441,9 @@ msgid "ComplianceStandardsAdherence|Establish a process to periodically review a
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Establish a process to periodically review and remove inactive users."
+msgstr ""
+
+msgid "ComplianceStandardsAdherence|External control"
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Failed"
@@ -18850,9 +18859,6 @@ msgid "CreateValueStreamForm|All default stages are currently visible"
 msgstr ""
 
 msgid "CreateValueStreamForm|An error occurred while creating the custom value stream. Try again."
-msgstr ""
-
-msgid "CreateValueStreamForm|An error occurred while updating the custom value stream. Try again."
 msgstr ""
 
 msgid "CreateValueStreamForm|Code stage start"
@@ -22404,9 +22410,6 @@ msgid "Details (default)"
 msgstr ""
 
 msgid "Details block"
-msgstr ""
-
-msgid "Details of vio-%{violationId}"
 msgstr ""
 
 msgid "Detect host keys"
@@ -32280,9 +32283,6 @@ msgstr ""
 msgid "In progress, queued for %{queuedDuration} seconds"
 msgstr ""
 
-msgid "In review"
-msgstr ""
-
 msgid "In the background, we're attempting to connect you again."
 msgstr ""
 
@@ -36017,6 +36017,9 @@ msgstr ""
 msgid "Latest pipeline for the most recent commit on this ref"
 msgstr ""
 
+msgid "Latest to-do items"
+msgstr ""
+
 msgid "Latest version"
 msgstr ""
 
@@ -38826,7 +38829,7 @@ msgstr ""
 msgid "Microsoft|Client secret"
 msgstr ""
 
-msgid "Microsoft|Enable Microsoft Azure integration"
+msgid "Microsoft|Enable Microsoft Azure integration for this group"
 msgstr ""
 
 msgid "Microsoft|Graph API endpoint"
@@ -44958,9 +44961,6 @@ msgstr ""
 msgid "PipelineEditor|Current content in the Edit tab will be used for the simulation."
 msgstr ""
 
-msgid "PipelineEditor|Editor accessibility guide"
-msgstr ""
-
 msgid "PipelineEditor|Git push event to the default branch"
 msgstr ""
 
@@ -49019,9 +49019,6 @@ msgid "ProjectTemplates|Tencent Serverless Framework/NextjsSSR"
 msgstr ""
 
 msgid "ProjectTemplates|iOS (Swift)"
-msgstr ""
-
-msgid "ProjectToolCoverageDetails|Manage configuration"
 msgstr ""
 
 msgid "ProjectTransfer|An error occurred fetching the transfer locations, please refresh the page and try again."
@@ -55323,7 +55320,7 @@ msgstr ""
 msgid "SecurityInventory|This group doesn't have any subgroups."
 msgstr ""
 
-msgid "SecurityInventory|Tool coverage: %{coverage}"
+msgid "SecurityInventory|Tool coverage: %{coverage}%%"
 msgstr ""
 
 msgid "SecurityInventory|View security coverage and vulnerabilities for all the projects in this group."
@@ -55348,9 +55345,6 @@ msgid "SecurityOrchestration| or "
 msgstr ""
 
 msgid "SecurityOrchestration| that is %{licenseState} and is"
-msgstr ""
-
-msgid "SecurityOrchestration| triggered by %{sources}"
 msgstr ""
 
 msgid "SecurityOrchestration|%d project which has compliance framework:"
@@ -55398,9 +55392,6 @@ msgid "SecurityOrchestration|%{scanners} of %{severities} severity level"
 msgid_plural "SecurityOrchestration|%{scanners} of %{severities} severity levels"
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "SecurityOrchestration|%{sources} or %{lastSource}"
-msgstr ""
 
 msgid "SecurityOrchestration|%{state} and %{statuses}"
 msgstr ""
@@ -55735,7 +55726,7 @@ msgstr ""
 msgid "SecurityOrchestration|Enforce the following pipeline execution policy:"
 msgstr ""
 
-msgid "SecurityOrchestration|Every time a pipeline runs for %{branches}%{pipelineSource}%{branchExceptionsString}"
+msgid "SecurityOrchestration|Every time a pipeline runs for %{branches}%{branchExceptionsString}"
 msgstr ""
 
 msgid "SecurityOrchestration|Except"
@@ -56574,12 +56565,6 @@ msgstr ""
 msgid "SecurityOrchestration|any branch"
 msgstr ""
 
-msgid "SecurityOrchestration|any branch that targets a protected branch"
-msgstr ""
-
-msgid "SecurityOrchestration|any branch that targets the default branch"
-msgstr ""
-
 msgid "SecurityOrchestration|any default branch"
 msgstr ""
 
@@ -57402,9 +57387,6 @@ msgid "Select groups"
 msgstr ""
 
 msgid "Select health status"
-msgstr ""
-
-msgid "Select item"
 msgstr ""
 
 msgid "Select iteration"
@@ -63588,9 +63570,6 @@ msgstr ""
 msgid "TimeTracking|Add estimate"
 msgstr ""
 
-msgid "TimeTracking|Add time entry"
-msgstr ""
-
 msgid "TimeTracking|An error occurred while removing the timelog."
 msgstr ""
 
@@ -64080,6 +64059,9 @@ msgstr ""
 msgid "Today"
 msgstr ""
 
+msgid "Today's highlights"
+msgstr ""
+
 msgid "Todos| What actions create to-do items?"
 msgstr ""
 
@@ -64525,7 +64507,7 @@ msgstr ""
 msgid "Tool Coverage"
 msgstr ""
 
-msgid "ToolCoverage|Project coverage"
+msgid "ToolCoverageDetails|Manage configuration"
 msgstr ""
 
 msgid "Topic %{source_topic} was successfully merged into topic %{target_topic}."
@@ -67781,15 +67763,6 @@ msgstr ""
 msgid "Violation"
 msgstr ""
 
-msgid "Violation Details"
-msgstr ""
-
-msgid "Violations"
-msgstr ""
-
-msgid "Virtual registry"
-msgstr ""
-
 msgid "VirtualRegistries|API endpoints rate limit"
 msgstr ""
 
@@ -68061,19 +68034,7 @@ msgstr ""
 msgid "Vulnerabilities|%{link_start}Download the export%{link_end}."
 msgstr ""
 
-msgid "Vulnerabilities|All records must be instances of Vulnerability"
-msgstr ""
-
 msgid "Vulnerabilities|Follow the link below to download the export."
-msgstr ""
-
-msgid "Vulnerabilities|Internal tracking failed: %{message}"
-msgstr ""
-
-msgid "Vulnerabilities|Missing required attributes: %{attributes}"
-msgstr ""
-
-msgid "Vulnerabilities|No valid vulnerabilities to track"
 msgstr ""
 
 msgid "Vulnerabilities|The vulnerabilities list was successfully exported for %{exportable}."
@@ -74233,9 +74194,6 @@ msgid "nounSeries|%{item}, and %{lastItem}"
 msgstr ""
 
 msgid "objective"
-msgstr ""
-
-msgid "of"
 msgstr ""
 
 msgid "on or after"

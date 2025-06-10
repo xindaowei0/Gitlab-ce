@@ -461,6 +461,10 @@ describe('TodosApp', () => {
     });
 
     describe('bulk actions', () => {
+      it('renders TodoItems with `selectable` prop', () => {
+        expect(findFirstTodoItem().props('selectable')).toBe(true);
+      });
+
       it('shows bulk bar when items are selected', async () => {
         expect(findBulkBar().isVisible()).toBe(false);
 
