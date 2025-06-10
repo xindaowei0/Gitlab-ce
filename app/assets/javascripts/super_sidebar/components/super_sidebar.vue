@@ -248,7 +248,7 @@ export default {
             class="gl-relative gl-mb-1 gl-flex gl-items-center gl-rounded-base gl-p-3 gl-leading-normal !gl-text-default !gl-no-underline"
           />
         </div>
-        <div class="gl-p-2">
+        <div class="gl-p-4">
           <help-center ref="helpCenter" :sidebar-data="sidebarData" />
           <gl-button
             v-if="isAdmin"

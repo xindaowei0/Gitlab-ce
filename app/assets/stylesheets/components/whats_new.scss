@@ -3,6 +3,11 @@
   overflow-y: hidden;
   width: 500px;
 
+   // stylelint-disable-next-line gitlab/no-gl-class
+  .gl-drawer-header{
+    @apply gl-border-b-0;
+  }
+
   // stylelint-disable-next-line gitlab/no-gl-class
   .gl-infinite-scroll-legend {
     display: none;
@@ -11,6 +16,7 @@
   // stylelint-disable-next-line gitlab/no-gl-class
   .gl-tabs {
     overflow-y: auto;
+    @apply gl-px-0 gl-pt-0;
   }
 
   // stylelint-disable-next-line gitlab/no-gl-class

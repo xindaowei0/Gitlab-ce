@@ -11354,6 +11354,9 @@ msgstr ""
 msgid "Browse files"
 msgstr ""
 
+msgid "Browse our comprehensive documentation"
+msgstr ""
+
 msgid "Build cannot be erased"
 msgstr ""
 
@@ -26606,6 +26609,9 @@ msgstr ""
 msgid "FeatureFlag|User List"
 msgstr ""
 
+msgid "Featured"
+msgstr ""
+
 msgid "Feb"
 msgstr ""
 
@@ -26835,6 +26841,9 @@ msgid "Find file"
 msgstr ""
 
 msgid "Find the activation code for a purchased or renewed subscription in the Customers Portal or purchase confirmation email."
+msgstr ""
+
+msgid "Find the right plan for your needs"
 msgstr ""
 
 msgid "FindFile|Switch branch/tag"
@@ -28070,6 +28079,12 @@ msgstr ""
 msgid "Get free trial"
 msgstr ""
 
+msgid "Get help from the GitLab community"
+msgstr ""
+
+msgid "Get help with GitLab features and functionality"
+msgstr ""
+
 msgid "Get more information about troubleshooting pipelines"
 msgstr ""
 
@@ -28080,6 +28095,9 @@ msgid "Get started with error tracking"
 msgstr ""
 
 msgid "Get started!"
+msgstr ""
+
+msgid "Get support"
 msgstr ""
 
 msgid "GetStarted|Download the extension to access GitLab features and GitLab Duo AI capabilities to handle everyday tasks."
@@ -31072,6 +31090,12 @@ msgstr ""
 msgid "Help"
 msgstr ""
 
+msgid "Help center"
+msgstr ""
+
+msgid "Help make GitLab better"
+msgstr ""
+
 msgid "Help page"
 msgstr ""
 
@@ -31109,6 +31133,9 @@ msgid "Helps reduce request volume for protected paths."
 msgstr ""
 
 msgid "Helps reduce unauthenticated Git HTTP request volume for git paths."
+msgstr ""
+
+msgid "Here's the info on the big news"
 msgstr ""
 
 msgid "Hi %{recipient_name},"
@@ -35387,6 +35414,9 @@ msgstr ""
 msgid "Keyboard shortcuts"
 msgstr ""
 
+msgid "Keyboard shortcuts (?)"
+msgstr ""
+
 msgid "KeyboardKey|Alt"
 msgstr ""
 
@@ -35436,6 +35466,9 @@ msgid "Ki"
 msgstr ""
 
 msgid "KiB"
+msgstr ""
+
+msgid "Knowledge base"
 msgstr ""
 
 msgid "Kroki"
@@ -46799,9 +46832,6 @@ msgid "Priority"
 msgstr ""
 
 msgid "Privacy"
-msgstr ""
-
-msgid "Privacy statement"
 msgstr ""
 
 msgid "Private"
@@ -58325,6 +58355,9 @@ msgstr ""
 msgid "Share the %{strong_open}GitLab single sign-on URL%{strong_close} with members so they can sign in to your group through your identity provider"
 msgstr ""
 
+msgid "Share your thoughts and suggestions"
+msgstr ""
+
 msgid "Shared groups"
 msgstr ""
 
@@ -61244,9 +61277,6 @@ msgstr ""
 msgid "Terms"
 msgstr ""
 
-msgid "Terms and privacy"
-msgstr ""
-
 msgid "Terms of Service Agreement and Privacy Policy"
 msgstr ""
 
@@ -61577,6 +61607,9 @@ msgid "TestReports|There was an error fetching the test suite."
 msgstr ""
 
 msgid "TestReports|You can configure your job to use unit test reports, and GitLab displays a report here and in the related merge request."
+msgstr ""
+
+msgid "Testing an announcement"
 msgstr ""
 
 msgid "Tests"
@@ -71898,9 +71931,6 @@ msgstr ""
 msgid "Your GitLab instance is currently being updated. Please try again later."
 msgstr ""
 
-msgid "Your GitLab version"
-msgstr ""
-
 msgid "Your Groups"
 msgstr ""
 
@@ -72314,6 +72344,9 @@ msgid "about 1 hour"
 msgid_plural "about %d hours"
 msgstr[0] ""
 msgstr[1] ""
+
+msgid "about."
+msgstr ""
 
 msgid "access:"
 msgstr ""
@@ -73226,6 +73259,9 @@ msgid "for this project"
 msgstr ""
 
 msgid "fork"
+msgstr ""
+
+msgid "forum."
 msgstr ""
 
 msgid "from"
