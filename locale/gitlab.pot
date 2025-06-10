@@ -1581,6 +1581,9 @@ msgstr ""
 msgid "%{title} webhook (for example, `%{example}`)."
 msgstr ""
 
+msgid "%{title}: %{exceptions}"
+msgstr ""
+
 msgid "%{tooltipText} image"
 msgstr ""
 
@@ -1744,6 +1747,9 @@ msgid "(%d closed)"
 msgid_plural "(%d closed)"
 msgstr[0] ""
 msgstr[1] ""
+
+msgid "(%{count}) %{exceptions}"
+msgstr ""
 
 msgid "(%{mrCount} merged)"
 msgstr ""
@@ -3340,9 +3346,6 @@ msgid "Account:"
 msgstr ""
 
 msgid "Account: %{account}"
-msgstr ""
-
-msgid "AccountTokens|Service Account"
 msgstr ""
 
 msgid "Achievements"
@@ -25561,6 +25564,11 @@ msgstr ""
 
 msgid "Except policy:"
 msgstr ""
+
+msgid "Exception"
+msgid_plural "Exceptions"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Exceptions"
 msgstr ""
@@ -53892,6 +53900,12 @@ msgstr ""
 msgid "ScanResultPolicy|%{listType} according to the %{buttonType}"
 msgstr ""
 
+msgid "ScanResultPolicy|%{roleName} (custom role)"
+msgstr ""
+
+msgid "ScanResultPolicy|Add custom role"
+msgstr ""
+
 msgid "ScanResultPolicy|Add exception"
 msgstr ""
 
@@ -53952,10 +53966,19 @@ msgstr ""
 msgid "ScanResultPolicy|Choose criteria type"
 msgstr ""
 
+msgid "ScanResultPolicy|Choose which groups can bypass this policy"
+msgstr ""
+
+msgid "ScanResultPolicy|Choose which service accounts can bypass this policy."
+msgstr ""
+
 msgid "ScanResultPolicy|Clear all"
 msgstr ""
 
 msgid "ScanResultPolicy|Customized CI Variables"
+msgstr ""
+
+msgid "ScanResultPolicy|Define branch patterns that can bypass policy requirements using wildcards and regex patterns. Use * for simple wildcards or regex patterns for advanced matching."
 msgstr ""
 
 msgid "ScanResultPolicy|Define branch patterns that can bypass policy requirements using wildcards and regex patterns. Use * for simple wildcards or regex patterns for advanced matching. %{linkStart}Learn more%{linkEnd}."
@@ -54025,6 +54048,9 @@ msgid "ScanResultPolicy|Fix available is only applicable to container and depend
 msgstr ""
 
 msgid "ScanResultPolicy|For scanners that require builds, when a project does not have a build pipeline."
+msgstr ""
+
+msgid "ScanResultPolicy|Frequently Used/Recommended"
 msgstr ""
 
 msgid "ScanResultPolicy|Grant bypass permissions to users based on their organizational role or custom role assignments."
@@ -54177,6 +54203,15 @@ msgstr ""
 msgid "ScanResultPolicy|Select all"
 msgstr ""
 
+msgid "ScanResultPolicy|Select group exceptions"
+msgstr ""
+
+msgid "ScanResultPolicy|Select group exceptions. Choose which groups can bypass this policy."
+msgstr ""
+
+msgid "ScanResultPolicy|Select instance group or project level access tokens that can bypass this policy."
+msgstr ""
+
 msgid "ScanResultPolicy|Select license types"
 msgstr ""
 
@@ -54186,10 +54221,19 @@ msgstr ""
 msgid "ScanResultPolicy|Select list type"
 msgstr ""
 
+msgid "ScanResultPolicy|Select role exceptions. Choose which roles can bypass this policy."
+msgstr ""
+
+msgid "ScanResultPolicy|Service Account"
+msgstr ""
+
 msgid "ScanResultPolicy|Service accounts/tokens"
 msgstr ""
 
 msgid "ScanResultPolicy|Severity is:"
+msgstr ""
+
+msgid "ScanResultPolicy|Source Branch Patterns"
 msgstr ""
 
 msgid "ScanResultPolicy|Specify the packages where this license requires approval before use"
@@ -59515,9 +59559,6 @@ msgid "Source project cannot be found."
 msgstr ""
 
 msgid "Source-Branch"
-msgstr ""
-
-msgid "SourceBranchPattern|Source Branch Patterns"
 msgstr ""
 
 msgid "SourceEditor|\"el\" parameter is required for createInstance()"
