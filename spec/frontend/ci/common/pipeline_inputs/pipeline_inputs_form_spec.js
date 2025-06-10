@@ -267,6 +267,18 @@ describe('PipelineInputsForm', () => {
           expect(findInputsTable().exists()).toBe(false);
           expect(findEmptySelectionState().exists()).toBe(true);
         });
+
+        it('selects all inputs on select all button click', async () => {
+          findInputsSelector().vm.$emit('select-all');
+          await nextTick();
+
+          const updatedSelection = [
+            { ...expectedInputs[0], isSelected: true },
+            { ...expectedInputs[1], isSelected: true },
+            { ...expectedInputs[2], isSelected: true },
+          ];
+          expect(findInputsTable().props('inputs')).toEqual(updatedSelection);
+        });
       });
     });
 
