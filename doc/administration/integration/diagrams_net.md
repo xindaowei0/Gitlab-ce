@@ -20,15 +20,15 @@ title: Diagrams.net
 
 {{< /history >}}
 
-Use the [diagrams.net](https://www.drawio.com/) integration to create and embed SVG diagrams in wikis.
+With the [diagrams.net](https://www.drawio.com/) integration, you can create and embed SVG diagrams in wikis.
 The diagram editor is available in both the plain text editor and the rich text editor.
 
-GitLab.com enables this integration for all SaaS users. No additional configuration is required.
+On GitLab.com, this integration is enabled for all SaaS users and does not require any additional configuration.
 
-For GitLab Self-Managed and GitLab Dedicated, integrate with either the free [diagrams.net](https://www.drawio.com/)
+On GitLab Self-Managed and GitLab Dedicated, you can choose to integrate with the free [diagrams.net](https://www.drawio.com/)
 website, or host your own diagrams.net site in offline environments.
 
-To set up the integration:
+To set up the integration, you must:
 
 1. Choose to integrate with the free diagrams.net website or
    [configure your diagrams.net server](#configure-your-diagramsnet-server).

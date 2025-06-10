@@ -11815,9 +11815,6 @@ msgstr ""
 msgid "CICD|Allow Git push requests to the repository"
 msgstr ""
 
-msgid "CICD|Allow pipeline variables by default"
-msgstr ""
-
 msgid "CICD|An error occurred while adding the authentication log entries. Please try again."
 msgstr ""
 
@@ -11873,9 +11870,6 @@ msgid "CICD|Continuous deployment to production"
 msgstr ""
 
 msgid "CICD|Continuous deployment to production using timed incremental rollout"
-msgstr ""
-
-msgid "CICD|Control whether pipeline variables are allowed by default in new projects in new groups."
 msgstr ""
 
 msgid "CICD|Default (user membership and role)"
@@ -12011,9 +12005,6 @@ msgid "CICD|Unprotected branches will not have access to the cache from protecte
 msgstr ""
 
 msgid "CICD|Use separate caches for protected branches"
-msgstr ""
-
-msgid "CICD|When disabled (recommended), the %{default_role_link_start}default role to use pipeline variables%{default_role_link_end} setting is set to %{strongStart}No one allowed%{strongEnd} for new groups, which cascades to new projects in the new groups. When enabled, the setting defaults to %{strongStart}Developer%{strongEnd} instead. %{link_start}Learn more%{link_end}."
 msgstr ""
 
 msgid "CICD|When enabled, all projects must use their allowlist to control CI/CD job token access between projects. The option to allow access from all groups and projects is hidden. %{link_start}Learn More.%{link_end}"
@@ -15787,6 +15778,9 @@ msgstr ""
 msgid "ComplianceFrameworks|Selected projects"
 msgstr ""
 
+msgid "ComplianceFrameworks|Send via:"
+msgstr ""
+
 msgid "ComplianceFrameworks|Set as default"
 msgstr ""
 
@@ -16444,6 +16438,9 @@ msgid "ComplianceStandardsAdherence|Establish a process to periodically review a
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Establish a process to periodically review and remove inactive users."
+msgstr ""
+
+msgid "ComplianceStandardsAdherence|External control"
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Failed"
@@ -18859,9 +18856,6 @@ msgid "CreateValueStreamForm|All default stages are currently visible"
 msgstr ""
 
 msgid "CreateValueStreamForm|An error occurred while creating the custom value stream. Try again."
-msgstr ""
-
-msgid "CreateValueStreamForm|An error occurred while updating the custom value stream. Try again."
 msgstr ""
 
 msgid "CreateValueStreamForm|Code stage start"
@@ -22415,9 +22409,6 @@ msgstr ""
 msgid "Details block"
 msgstr ""
 
-msgid "Details of vio-%{violationId}"
-msgstr ""
-
 msgid "Detect host keys"
 msgstr ""
 
@@ -23992,9 +23983,6 @@ msgid "Email could not be sent"
 msgstr ""
 
 msgid "Email display name"
-msgstr ""
-
-msgid "Email exclusion pattern"
 msgstr ""
 
 msgid "Email must be provided."
@@ -25885,9 +25873,6 @@ msgid "External storage authentication token"
 msgstr ""
 
 msgid "External storage for repository static objects"
-msgstr ""
-
-msgid "External users"
 msgstr ""
 
 msgid "ExternalAuthorizationService|Classification label"
@@ -32295,9 +32280,6 @@ msgstr ""
 msgid "In progress, queued for %{queuedDuration} seconds"
 msgstr ""
 
-msgid "In review"
-msgstr ""
-
 msgid "In the background, we're attempting to connect you again."
 msgstr ""
 
@@ -33286,6 +33268,9 @@ msgid "Internal error occurred while delivering this webhook."
 msgstr ""
 
 msgid "Internal note"
+msgstr ""
+
+msgid "Internal users"
 msgstr ""
 
 msgid "Internal users cannot be deactivated"
@@ -36029,6 +36014,9 @@ msgstr ""
 msgid "Latest pipeline for the most recent commit on this ref"
 msgstr ""
 
+msgid "Latest to-do items"
+msgstr ""
+
 msgid "Latest version"
 msgstr ""
 
@@ -36955,9 +36943,6 @@ msgid "Make changes to the diagram"
 msgstr ""
 
 msgid "Make everyone on your team more productive regardless of their location. GitLab Geo creates read-only mirrors of your GitLab instance so you can reduce the time it takes to clone and fetch large repos."
-msgstr ""
-
-msgid "Make new users external by default"
 msgstr ""
 
 msgid "Make protected CI/CD variables and runners available in merge request pipelines. Protected resources will only be available in merge request pipelines if both the source and target branches of the merge request are protected."
@@ -38841,7 +38826,7 @@ msgstr ""
 msgid "Microsoft|Client secret"
 msgstr ""
 
-msgid "Microsoft|Enable Microsoft Azure integration"
+msgid "Microsoft|Enable Microsoft Azure integration for this group"
 msgstr ""
 
 msgid "Microsoft|Graph API endpoint"
@@ -40676,6 +40661,9 @@ msgstr ""
 msgid "New topic"
 msgstr ""
 
+msgid "New users set to external"
+msgstr ""
+
 msgid "New work item"
 msgstr ""
 
@@ -40740,6 +40728,9 @@ msgid "NewFramework|Why scope policies?"
 msgstr ""
 
 msgid "Newest first"
+msgstr ""
+
+msgid "Newly-registered users are external by default"
 msgstr ""
 
 msgid "Next"
@@ -44967,9 +44958,6 @@ msgstr ""
 msgid "PipelineEditor|Current content in the Edit tab will be used for the simulation."
 msgstr ""
 
-msgid "PipelineEditor|Editor accessibility guide"
-msgstr ""
-
 msgid "PipelineEditor|Git push event to the default branch"
 msgstr ""
 
@@ -46299,9 +46287,6 @@ msgid "Please review the updated escalation policies for %{project}. It is recom
 msgstr ""
 
 msgid "Please select a Jira project"
-msgstr ""
-
-msgid "Please select a group for your trial."
 msgstr ""
 
 msgid "Please select a valid target branch"
@@ -49033,9 +49018,6 @@ msgstr ""
 msgid "ProjectTemplates|iOS (Swift)"
 msgstr ""
 
-msgid "ProjectToolCoverageDetails|Manage configuration"
-msgstr ""
-
 msgid "ProjectTransfer|An error occurred fetching the transfer locations, please refresh the page and try again."
 msgstr ""
 
@@ -50704,9 +50686,6 @@ msgstr ""
 msgid "Regex pattern"
 msgstr ""
 
-msgid "Regex pattern. To use, select external by default setting"
-msgstr ""
-
 msgid "Region"
 msgstr ""
 
@@ -52049,9 +52028,6 @@ msgid "Restricted access and user cap cannot be turned on. The group or one of i
 msgstr ""
 
 msgid "Restricted shift times are not available for hourly shifts"
-msgstr ""
-
-msgid "Resubmit request"
 msgstr ""
 
 msgid "Results limit reached"
@@ -55341,7 +55317,7 @@ msgstr ""
 msgid "SecurityInventory|This group doesn't have any subgroups."
 msgstr ""
 
-msgid "SecurityInventory|Tool coverage: %{coverage}"
+msgid "SecurityInventory|Tool coverage: %{coverage}%%"
 msgstr ""
 
 msgid "SecurityInventory|View security coverage and vulnerabilities for all the projects in this group."
@@ -55366,9 +55342,6 @@ msgid "SecurityOrchestration| or "
 msgstr ""
 
 msgid "SecurityOrchestration| that is %{licenseState} and is"
-msgstr ""
-
-msgid "SecurityOrchestration| triggered by %{sources}"
 msgstr ""
 
 msgid "SecurityOrchestration|%d project which has compliance framework:"
@@ -55416,9 +55389,6 @@ msgid "SecurityOrchestration|%{scanners} of %{severities} severity level"
 msgid_plural "SecurityOrchestration|%{scanners} of %{severities} severity levels"
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "SecurityOrchestration|%{sources} or %{lastSource}"
-msgstr ""
 
 msgid "SecurityOrchestration|%{state} and %{statuses}"
 msgstr ""
@@ -55753,7 +55723,7 @@ msgstr ""
 msgid "SecurityOrchestration|Enforce the following pipeline execution policy:"
 msgstr ""
 
-msgid "SecurityOrchestration|Every time a pipeline runs for %{branches}%{pipelineSource}%{branchExceptionsString}"
+msgid "SecurityOrchestration|Every time a pipeline runs for %{branches}%{branchExceptionsString}"
 msgstr ""
 
 msgid "SecurityOrchestration|Except"
@@ -56592,12 +56562,6 @@ msgstr ""
 msgid "SecurityOrchestration|any branch"
 msgstr ""
 
-msgid "SecurityOrchestration|any branch that targets a protected branch"
-msgstr ""
-
-msgid "SecurityOrchestration|any branch that targets the default branch"
-msgstr ""
-
 msgid "SecurityOrchestration|any default branch"
 msgstr ""
 
@@ -57420,9 +57384,6 @@ msgid "Select groups"
 msgstr ""
 
 msgid "Select health status"
-msgstr ""
-
-msgid "Select item"
 msgstr ""
 
 msgid "Select iteration"
@@ -59646,7 +59607,7 @@ msgstr ""
 msgid "Specify IP ranges that are always allowed for inbound traffic, for use with group-level IP restrictions. Runner and Pages daemon internal IPs should be listed here so that they can access project artifacts."
 msgstr ""
 
-msgid "Specify a regular expression for emails. New users with matching emails are not made external users."
+msgid "Specify an email address regex pattern to identify default internal users."
 msgstr ""
 
 msgid "Specify the input values to use in this pipeline. Any inputs left unselected will use their default values."
@@ -59874,9 +59835,6 @@ msgid "Status list requires either a system defined status or custom status"
 msgstr ""
 
 msgid "Status lists not available with your current license"
-msgstr ""
-
-msgid "Status not found for given params"
 msgstr ""
 
 msgid "Status not supported"
@@ -63609,9 +63567,6 @@ msgstr ""
 msgid "TimeTracking|Add estimate"
 msgstr ""
 
-msgid "TimeTracking|Add time entry"
-msgstr ""
-
 msgid "TimeTracking|An error occurred while removing the timelog."
 msgstr ""
 
@@ -63928,6 +63883,9 @@ msgstr ""
 msgid "To continue, you need to select the link in the confirmation email we sent to verify your email address. If you didn't get our email, select %{strongStart}Resend confirmation email.%{strongEnd}"
 msgstr ""
 
+msgid "To define internal users, first enable new users set to external"
+msgstr ""
+
 msgid "To disable the setting, set this value to 0."
 msgstr ""
 
@@ -64096,6 +64054,9 @@ msgid "To-Do List"
 msgstr ""
 
 msgid "Today"
+msgstr ""
+
+msgid "Today's highlights"
 msgstr ""
 
 msgid "Todos| What actions create to-do items?"
@@ -64543,7 +64504,7 @@ msgstr ""
 msgid "Tool Coverage"
 msgstr ""
 
-msgid "ToolCoverage|Project coverage"
+msgid "ToolCoverageDetails|Manage configuration"
 msgstr ""
 
 msgid "Topic %{source_topic} was successfully merged into topic %{target_topic}."
@@ -64912,9 +64873,6 @@ msgid "Trend"
 msgstr ""
 
 msgid "Trending"
-msgstr ""
-
-msgid "Trial registration unsuccessful"
 msgstr ""
 
 msgid "TrialWidget|%{daysLeft} days left in trial"
@@ -67802,15 +67760,6 @@ msgstr ""
 msgid "Violation"
 msgstr ""
 
-msgid "Violation Details"
-msgstr ""
-
-msgid "Violations"
-msgstr ""
-
-msgid "Virtual registry"
-msgstr ""
-
 msgid "VirtualRegistries|API endpoints rate limit"
 msgstr ""
 
@@ -68082,19 +68031,7 @@ msgstr ""
 msgid "Vulnerabilities|%{link_start}Download the export%{link_end}."
 msgstr ""
 
-msgid "Vulnerabilities|All records must be instances of Vulnerability"
-msgstr ""
-
 msgid "Vulnerabilities|Follow the link below to download the export."
-msgstr ""
-
-msgid "Vulnerabilities|Internal tracking failed: %{message}"
-msgstr ""
-
-msgid "Vulnerabilities|Missing required attributes: %{attributes}"
-msgstr ""
-
-msgid "Vulnerabilities|No valid vulnerabilities to track"
 msgstr ""
 
 msgid "Vulnerabilities|The vulnerabilities list was successfully exported for %{exportable}."
@@ -68803,9 +68740,6 @@ msgid "We're sorry, your GitLab Duo Enterprise trial could not be created becaus
 msgstr ""
 
 msgid "We're sorry, your trial could not be created because our system did not respond successfully."
-msgstr ""
-
-msgid "We're sorry, your trial could not be created. Please resubmit below to complete your registration."
 msgstr ""
 
 msgid "We've detected some unusual activity"
@@ -72235,9 +72169,6 @@ msgstr ""
 msgid "Your top-level group is over the user limit and has been placed in a read-only state."
 msgstr ""
 
-msgid "Your trial will be applied to this group."
-msgstr ""
-
 msgid "Your update failed. You can only upload one design when dropping onto an existing design."
 msgstr ""
 
@@ -74133,7 +74064,7 @@ msgstr ""
 msgid "must contain only a mastodon handle."
 msgstr ""
 
-msgid "must contain only a valid ORCID."
+msgid "must contain only a orcid ID."
 msgstr ""
 
 msgid "must have a repository"
@@ -74260,9 +74191,6 @@ msgid "nounSeries|%{item}, and %{lastItem}"
 msgstr ""
 
 msgid "objective"
-msgstr ""
-
-msgid "of"
 msgstr ""
 
 msgid "on or after"

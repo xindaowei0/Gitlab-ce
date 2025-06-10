@@ -13,8 +13,6 @@ title: Repositories API
 
 {{< /details >}}
 
-Use this API to manage your [GitLab repository](../user/project/repository/_index.md).
-
 ## List repository tree
 
 Get a list of repository files and directories in a project. This endpoint can
@@ -27,7 +25,7 @@ in the Git internals documentation.
 
 {{< alert type="warning" >}}
 
-GitLab version 17.7 changes the error handling behavior when a requested path is not found.
+In version 17.7, the error handling behavior when a requested path is not found is updated.
 The endpoint now returns a status code `404 Not Found`. Previously, the status code was `200 OK`.
 
 If your implementation relies on receiving a `200` status code with an empty array for
@@ -124,7 +122,7 @@ Supported attributes:
 | `id`      | integer or string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
 | `sha`     | string         | yes      | The blob SHA. |
 
-## Get raw blob content
+## Raw blob content
 
 Get the raw file contents for a blob, by blob SHA. This endpoint can be accessed
 without authentication if the repository is publicly accessible.
@@ -242,7 +240,7 @@ Example response:
 }
 ```
 
-## Get contributor list
+## Contributors
 
 {{< history >}}
 
@@ -293,7 +291,7 @@ Example response:
 }]
 ```
 
-## Get merge base
+## Merge Base
 
 Get the common ancestor for 2 or more refs, such as commit SHAs, branch names, or tags.
 
