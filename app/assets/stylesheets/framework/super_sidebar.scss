@@ -738,6 +738,10 @@ $scroll-scrim-height: 2.25rem;
   }
 }
 
-.custom-gradient-progress .gl-progress {
-  background: linear-gradient(90deg, #ffb177 0%, #936fff 100%);
+.custom-gradient-progress {
+  @apply gl-bg-purple-50 dark:gl-bg-purple-900;
+
+  .gl-progress {
+    background: linear-gradient(90deg, #ffb177 0%, #936fff 100%);
+  }
 }
