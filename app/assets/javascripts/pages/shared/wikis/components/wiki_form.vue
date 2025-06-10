@@ -73,7 +73,7 @@ export default {
   i18n: {
     title: {
       label: s__('WikiPage|Title'),
-      placeholder: s__('WikiPage|Page title'),
+      placeholder: s__('WikiPage|Give this page a title'),
       templatePlaceholder: s__('WikiPage|Template title'),
       helpText: {
         existingPage: s__(
@@ -143,10 +143,23 @@ export default {
     'wikiUrl',
   ],
   data() {
-    const title = window.location.href.includes('random_title=true')
+    // Check for random_title but preserve parent parameter
+    const urlParams = new URLSearchParams(window.location.search);
+    const hasRandomTitle = urlParams.get('random_title') === 'true';
+    const parentSlug = urlParams.get('parent') || '';
+    
+    const rawTitle = hasRandomTitle
       ? ''
       : getTitle(this.pageInfo, this.pageInfo.frontMatter);
-    const path = window.location.href.includes('random_title=true') ? '' : this.pageInfo.slug;
+
+    // Clear title if it contains the placeholder pattern
+    const title = rawTitle && rawTitle.includes('{new_page_title}') ? '' : rawTitle;
+    
+    // If random_title is true, still preserve parent in path
+    const path = hasRandomTitle 
+      ? (parentSlug ? parentSlug + '/' : '') 
+      : this.pageInfo.slug;
+    
     return {
       editingMode: 'source',
       title,
@@ -166,7 +179,8 @@ export default {
         id: 'wiki_content',
         class: 'note-textarea',
       },
-      generatePathFromTitle: !this.pageInfo.persisted,
+      parentSlug: parentSlug,
+      generatePathFromTitle: true,
     };
   },
   computed: {
@@ -271,6 +285,13 @@ export default {
       this.updateFrontMatterTitle();
     },
   },
+  created() {
+    // Extract parent parameter from URL
+    const urlParams = new URLSearchParams(window.location.search);
+    
+    // Capture parent parameter for nested page creation
+    this.parentSlug = urlParams.get('parent') || '';
+  },
   mounted() {
     if (!this.commitMessage) this.updateCommitMessage();
 
@@ -282,22 +303,44 @@ export default {
   methods: {
     async handleFormSubmit(e) {
       this.isFormDirty = false;
-
       e.preventDefault();
+
+      // Only prevent submission if title is truly empty or still has placeholder
+      if (!this.pageTitle || !this.pageTitle.trim()) {
+        // Re-enable the button and show error
+        e.stopPropagation();
+        return false;
+      }
 
       this.trackFormSubmit();
       this.trackWikiFormat();
 
       // Wait until form field values are refreshed
       await this.$nextTick();
-
       e.target.submit();
     },
 
     updateFrontMatterTitle() {
       if (this.generatePathFromTitle) {
         delete this.frontMatter.title;
-        this.path = this.title.replace(/ +/g, '-');
+        
+        // Use the stored parent slug
+        let prefix = '';
+        if (!this.pageInfo.persisted && this.parentSlug) {
+          prefix = this.parentSlug + '/';
+        }
+
+        // Generate the full path with parent context
+        const slugifiedTitle = this.pageTitle
+          .toLowerCase()
+          .replace(/\s+/g, '-')
+          .replace(/[^\w\-]+/g, '') // Remove special characters
+          .replace(/\-\-+/g, '-')   // Replace multiple hyphens with single
+          .replace(/^-+/, '')       // Remove leading hyphens
+          .replace(/-+$/, '');      // Remove trailing hyphens
+
+        this.path = prefix + slugifiedTitle;
+        
       } else {
         this.frontMatter.title = this.pageTitle;
         if (this.pageInfo.persisted) {
@@ -435,8 +478,10 @@ export default {
           />
         </gl-form-group>
       </div>
+      <!-- Hidden input to submit the generated path as the wiki title -->
+      <input type="hidden" name="wiki[title]" :value="path" />
 
-      <div class="col-12">
+      <div class="col-12" v-if="false">
         <gl-form-group :label="$options.i18n.path.label" label-for="wiki_path">
           <gl-form-input
             id="wiki_path"

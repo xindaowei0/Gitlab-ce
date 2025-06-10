@@ -46,10 +46,29 @@ export default {
       if (this.page.title === 'home') return s__('Wiki|Home');
       return this.page.title;
     },
+    createChildPageUrl() {
+      // Extract base path (everything before /wikis/)
+      const basePath = this.page.path.substring(0, this.page.path.indexOf('/wikis/') + 6);
+      // Use the page's slug as the parent
+      const url = `${basePath}/new?parent=${encodeURIComponent(this.page.slug)}`;
+      return url;
+    }
   },
   methods: {
     toggleCollapsed() {
       this.isCollapsed = !this.isCollapsed;
+    },
+    createChildPage(event) {
+      // Prevent default navigation
+      event.preventDefault();
+      event.stopPropagation();
+      
+      // Build the URL with all necessary parameters
+      const basePath = this.page.path.substring(0, this.page.path.indexOf('/wikis/') + 6);
+      const url = `${basePath}/new?random_title=true&view=create&parent=${encodeURIComponent(this.page.slug)}`;
+      
+      // Navigate to the URL
+      window.location.href = url;
     },
     highlight(text) {
       if (!this.searchTerm) {
@@ -91,11 +110,10 @@ export default {
         size="small"
         category="tertiary"
         data-testid="wiki-list-create-child-button"
-        :href="`${page.path}/{new_page_title}?view=create`"
         class="wiki-list-create-child-button has-tooltip gl-ml-3"
         :title="plusButtonTooltip"
         :aria-label="plusButtonTooltip"
-        @click.stop
+        @click.stop="createChildPage"
       />
       <gl-icon
         v-if="page.children.length"
