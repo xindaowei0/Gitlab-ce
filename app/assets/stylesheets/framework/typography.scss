@@ -228,6 +228,16 @@
       min-width: -webkit-fill-available;
       /* stylelint-disable-next-line value-no-vendor-prefix */
       min-width: -moz-available;
+
+      td:first-of-type,
+      th:first-of-type {
+        @apply gl-border-l-0;
+      }
+
+      td:last-of-type,
+      th:last-of-type {
+        @apply gl-border-r-0;
+      }
     }
   }
 
