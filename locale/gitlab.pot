@@ -11815,9 +11815,6 @@ msgstr ""
 msgid "CICD|Allow Git push requests to the repository"
 msgstr ""
 
-msgid "CICD|Allow pipeline variables by default"
-msgstr ""
-
 msgid "CICD|An error occurred while adding the authentication log entries. Please try again."
 msgstr ""
 
@@ -11873,9 +11870,6 @@ msgid "CICD|Continuous deployment to production"
 msgstr ""
 
 msgid "CICD|Continuous deployment to production using timed incremental rollout"
-msgstr ""
-
-msgid "CICD|Control whether pipeline variables are allowed by default in new projects in new groups."
 msgstr ""
 
 msgid "CICD|Default (user membership and role)"
@@ -12011,9 +12005,6 @@ msgid "CICD|Unprotected branches will not have access to the cache from protecte
 msgstr ""
 
 msgid "CICD|Use separate caches for protected branches"
-msgstr ""
-
-msgid "CICD|When disabled (recommended), the %{default_role_link_start}default role to use pipeline variables%{default_role_link_end} setting is set to %{strongStart}No one allowed%{strongEnd} for new groups, which cascades to new projects in the new groups. When enabled, the setting defaults to %{strongStart}Developer%{strongEnd} instead. %{link_start}Learn more%{link_end}."
 msgstr ""
 
 msgid "CICD|When enabled, all projects must use their allowlist to control CI/CD job token access between projects. The option to allow access from all groups and projects is hidden. %{link_start}Learn More.%{link_end}"
@@ -18861,9 +18852,6 @@ msgstr ""
 msgid "CreateValueStreamForm|An error occurred while creating the custom value stream. Try again."
 msgstr ""
 
-msgid "CreateValueStreamForm|An error occurred while updating the custom value stream. Try again."
-msgstr ""
-
 msgid "CreateValueStreamForm|Code stage start"
 msgstr ""
 
@@ -22413,9 +22401,6 @@ msgid "Details (default)"
 msgstr ""
 
 msgid "Details block"
-msgstr ""
-
-msgid "Details of vio-%{violationId}"
 msgstr ""
 
 msgid "Detect host keys"
@@ -32287,9 +32272,6 @@ msgid "In progress"
 msgstr ""
 
 msgid "In progress, queued for %{queuedDuration} seconds"
-msgstr ""
-
-msgid "In review"
 msgstr ""
 
 msgid "In the background, we're attempting to connect you again."
@@ -55359,9 +55341,6 @@ msgstr ""
 msgid "SecurityOrchestration| that is %{licenseState} and is"
 msgstr ""
 
-msgid "SecurityOrchestration| triggered by %{sources}"
-msgstr ""
-
 msgid "SecurityOrchestration|%d project which has compliance framework:"
 msgid_plural "SecurityOrchestration|%d projects which have compliance framework:"
 msgstr[0] ""
@@ -55407,9 +55386,6 @@ msgid "SecurityOrchestration|%{scanners} of %{severities} severity level"
 msgid_plural "SecurityOrchestration|%{scanners} of %{severities} severity levels"
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "SecurityOrchestration|%{sources} or %{lastSource}"
-msgstr ""
 
 msgid "SecurityOrchestration|%{state} and %{statuses}"
 msgstr ""
@@ -55744,7 +55720,7 @@ msgstr ""
 msgid "SecurityOrchestration|Enforce the following pipeline execution policy:"
 msgstr ""
 
-msgid "SecurityOrchestration|Every time a pipeline runs for %{branches}%{pipelineSource}%{branchExceptionsString}"
+msgid "SecurityOrchestration|Every time a pipeline runs for %{branches}%{branchExceptionsString}"
 msgstr ""
 
 msgid "SecurityOrchestration|Except"
@@ -56583,12 +56559,6 @@ msgstr ""
 msgid "SecurityOrchestration|any branch"
 msgstr ""
 
-msgid "SecurityOrchestration|any branch that targets a protected branch"
-msgstr ""
-
-msgid "SecurityOrchestration|any branch that targets the default branch"
-msgstr ""
-
 msgid "SecurityOrchestration|any default branch"
 msgstr ""
 
@@ -57411,9 +57381,6 @@ msgid "Select groups"
 msgstr ""
 
 msgid "Select health status"
-msgstr ""
-
-msgid "Select item"
 msgstr ""
 
 msgid "Select iteration"
@@ -63597,9 +63564,6 @@ msgstr ""
 msgid "TimeTracking|Add estimate"
 msgstr ""
 
-msgid "TimeTracking|Add time entry"
-msgstr ""
-
 msgid "TimeTracking|An error occurred while removing the timelog."
 msgstr ""
 
@@ -67791,9 +67755,6 @@ msgid "Violation"
 msgstr ""
 
 msgid "Violation Details"
-msgstr ""
-
-msgid "Violations"
 msgstr ""
 
 msgid "Virtual registry"
