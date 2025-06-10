@@ -98,7 +98,8 @@ class Issue < ApplicationRecord
   has_many :zoom_meetings
   has_many :user_mentions, class_name: "IssueUserMention", dependent: :delete_all # rubocop:disable Cop/ActiveRecordDependent
   has_many :sent_notifications, as: :noteable
-  has_many :designs, class_name: 'DesignManagement::Design', inverse_of: :issue
+  # designs must be destroyed by Ruby callbacks in order to properly remove actions' carrierwave uploads
+  has_many :designs, class_name: 'DesignManagement::Design', inverse_of: :issue, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent -- See above
   has_many :design_versions, class_name: 'DesignManagement::Version', inverse_of: :issue do
     def most_recent
       ordered.first

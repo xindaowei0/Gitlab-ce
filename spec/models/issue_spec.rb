@@ -1376,6 +1376,16 @@ RSpec.describe Issue, feature_category: :team_planning do
         BatchLoader::Executor.clear_current
       end.to change { project.open_issues_count }.from(1).to(0)
     end
+
+    it 'destroys associated designs with their actions and uploads' do
+      issue = create(:issue, project: reusable_project)
+      design = create(:design, issue: issue)
+      create(:design_action, :with_image_v432x230, design: design)
+
+      expect { issue.destroy! }.to change { DesignManagement::Action.count }.by(-1)
+                               .and change { DesignManagement::Design.count }.by(-1)
+                               .and change { Upload.count }.by(-1)
+    end
   end
 
   describe '.public_only' do

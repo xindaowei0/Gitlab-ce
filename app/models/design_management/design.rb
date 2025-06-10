@@ -23,7 +23,11 @@ module DesignManagement
     belongs_to :project, inverse_of: :designs
     belongs_to :issue
 
-    has_many :actions
+    # actions must be destroyed by Ruby callbacks in order to properly remove carrierwave uploads
+    has_many :actions,
+      class_name: 'DesignManagement::Action',
+      dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent -- See above
+
     has_many :versions, through: :actions, class_name: 'DesignManagement::Version', inverse_of: :designs
     has_many :authors, -> { distinct }, through: :versions, class_name: 'User'
     # This is a polymorphic association, so we can't count on FK's to delete the

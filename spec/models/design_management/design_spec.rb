@@ -90,6 +90,18 @@ RSpec.describe DesignManagement::Design, feature_category: :design_management do
     end
   end
 
+  describe 'callbacks' do
+    describe '#destroy!' do
+      it 'destroys associated actions and their uploads' do
+        design = create(:design, issue: issue)
+        create(:design_action, :with_image_v432x230, design: design)
+
+        expect { design.destroy! }.to change { DesignManagement::Action.count }.by(-1)
+                                  .and change { Upload.count }.by(-1)
+      end
+    end
+  end
+
   describe 'scopes' do
     describe '.visible_at_version' do
       let(:versions) { DesignManagement::Version.where(issue: issue).ordered }

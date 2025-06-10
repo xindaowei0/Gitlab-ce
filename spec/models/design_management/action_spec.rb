@@ -139,4 +139,12 @@ RSpec.describe DesignManagement::Action do
       expect(design_action.uploads_sharding_key).to eq(namespace_id: namespace.id)
     end
   end
+
+  context 'with uploads' do
+    it_behaves_like 'model with uploads', false do
+      let(:model_object) { create(:design_action, :with_image_v432x230) }
+      let(:upload_attribute) { :image_v432x230 }
+      let(:uploader_class) { DesignManagement::DesignV432x230Uploader }
+    end
+  end
 end
