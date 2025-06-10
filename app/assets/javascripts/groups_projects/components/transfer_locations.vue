@@ -129,6 +129,7 @@ export default {
     },
     async handleShow() {
       if (this.initialTransferLocationsLoaded) {
+        await this.$nextTick();
         return;
       }
 
@@ -141,6 +142,9 @@ export default {
 
       this.isLoading = false;
       this.initialTransferLocationsLoaded = true;
+
+      await this.$nextTick();
+      window.dispatchEvent(new Event('scroll'));
     },
     async getGroupTransferLocations() {
       try {
@@ -237,6 +241,7 @@ export default {
         :text="selectedText"
         data-testid="transfer-locations-dropdown"
         block
+        dropup
         toggle-class="gl-mb-0"
         class="gl-form-input-xl"
         @show="handleShow"
