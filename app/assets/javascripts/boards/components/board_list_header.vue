@@ -119,6 +119,9 @@ export default {
     listTitle() {
       return this.list?.label?.description || this.list?.assignee?.name || this.list.title || '';
     },
+    listStatus() {
+      return this.list?.status || {};
+    },
     isIterationList() {
       return this.listType === ListType.iteration;
     },
@@ -377,6 +380,17 @@ export default {
           class="gl-mr-3"
         />
       </a>
+      <gl-icon
+        v-if="listType === 'status'"
+        :name="listStatus.iconName"
+        :size="12"
+        :class="{
+          'gl-mt-2': list.collapsed,
+          'gl-mx-2': !list.collapsed,
+          'gl-shrink-0': true,
+        }"
+        :style="{ color: listStatus.color }"
+      />
       <!-- EE end -->
       <div
         class="board-title-text"
@@ -387,6 +401,7 @@ export default {
         }"
       >
         <!-- EE start -->
+
         <span
           v-if="listType !== 'label'"
           v-gl-tooltip.hover
