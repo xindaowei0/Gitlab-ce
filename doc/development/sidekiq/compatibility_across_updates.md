@@ -37,9 +37,31 @@ Jobs need to be backward and forward compatible between consecutive versions
 of the application. Adding or removing an argument may cause problems.
 
 During any deployment, there's a period of time where some application nodes have been updated while others haven't.
-If an updated node queues a job with new arguments, but an older Sidekiq node processes it, the job will fail due to an argument mismatch.
+
+If an updated node queues a job with a different number of arguments (a different _method arity_), but an older Sidekiq node processes it, the job will fail due to the arity mismatch.
 
 For GitLab.com, this can occur if there are multiple deployments in the same milestone. Most self-managed deployments update all nodes sequentially in a single deployment cycle each release, so we need to spread the changes across multiple releases.
+
+All workers should accept a [parameter hash argument](#parameter-hash-argument) even if they do not use it,
+so new properties can be passed to a worker through the hash without changing the worker's method arity,
+and so avoids the multiversion compatibility issue.
+
+### Parameter hash argument
+
+Use a parameter hash argument in the worker to allow future flexibility.
+A worker that accepts a parameter hash, and has done since at least the release prior,
+can avoid requiring [multiple releases](#multi-step-release) to accept new data in future.
+The new data is passed into the parameter hash instead of as a new argument.
+
+Add the argument even when you do not need it today.
+
+```ruby
+class ExampleWorker
+  def perform(object_id, _params = {})
+    # ...
+  end
+end
+```
 
 ### Deprecate and remove an argument
 
@@ -78,8 +100,11 @@ following example deprecates and then removes `arg2` from the `perform_async` me
 
 There are two options for safely adding new arguments to Sidekiq workers:
 
-- Set up a [multi-step release](#multi-step-release) in which the new argument is first added to the worker. Consider using a [parameter hash](#parameter-hash) for future flexibility.
-- If a worker already uses a [parameter hash](#parameter-hash) for additional arguments, pass the new argument in the hash. Workers that don't use a parameter hash yet need to go through the multi-step release to add it first.
+- If a worker already uses a [parameter hash](#parameter-hash-argument) instead of adding an additional argument,
+  pass the new argument in the hash. Workers that don't use a parameter hash yet need to go through the
+  [multi-step release](#multi-step-release) to add it first.
+- Set up a [multi-step release](#multi-step-release) in which the new argument is first added to the worker.
+  Consider using a [parameter hash](#parameter-hash-argument) for future flexibility.
 
 #### Multi-step release
 
@@ -111,21 +136,6 @@ This approach requires multiple releases.
    end
    ```
 
-#### Parameter hash
-
-This approach doesn't require multiple releases if an existing worker already
-uses a parameter hash.
-
-1. Use a parameter hash in the worker to allow future flexibility.
-
-   ```ruby
-   class ExampleWorker
-     def perform(object_id, params = {})
-       # ...
-     end
-   end
-   ```
-
 ## Removing worker classes
 
 To remove a worker class, follow these steps over three minor releases:
@@ -145,7 +155,7 @@ To remove a worker class, follow these steps over three minor releases:
 
    ```ruby
      class ExampleWorker
-       def perform(object_id)
+       def perform(object_id, _params = {})
          SomeService.run!(object_id)
        end
      end
@@ -155,7 +165,7 @@ To remove a worker class, follow these steps over three minor releases:
 
    ```ruby
      class ExampleWorker
-       def perform(object_id); end
+       def perform(object_id, _params = {}); end
      end
    ```
 

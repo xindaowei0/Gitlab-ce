@@ -72,7 +72,7 @@ is deleted.
 Instead of:
 
 ```ruby
-def perform(project_id)
+def perform(project_id, params = {})
   project = Project.find(project_id)
   # ...
 end
@@ -81,7 +81,7 @@ end
 Do this:
 
 ```ruby
-def perform(project_id)
+def perform(project_id, params = {})
   project = Project.find_by_id(project_id)
   return unless project
   # ...
@@ -116,7 +116,7 @@ use an exception class inherited from `Gitlab::SidekiqMiddleware::RetryError`.
 ```ruby
 ServiceUnavailable = Class.new(::Gitlab::SidekiqMiddleware::RetryError)
 
-def perform
+def perform(params = {})
   ...
 
   raise ServiceUnavailable if external_service_unavailable?
@@ -137,7 +137,7 @@ sidekiq_retries_exhausted do |msg, ex|
   project.perform_a_rollback # handle the permanent failure
 end
 
-def perform(project_id)
+def perform(project_id, _params = {})
   project = Project.find_by_id(project_id)
   return unless project
 
@@ -243,7 +243,7 @@ Sidekiq workers are deferred by two ways,
 
         defer_on_database_health_signal :gitlab_main, [:users], 1.minute
 
-        def perform(duration_s)
+        def perform(duration_s, _params = {})
           Gitlab::Chaos.sleep(duration_s)
         end
       end

@@ -64,7 +64,7 @@ class ScheduleMyDummyCronWorker
   include ApplicationWorker
   include CronjobQueue
 
-  def perform
+  def perform(_params = {})
     MyDummyWorker.perform_with_capacity
   end
 end

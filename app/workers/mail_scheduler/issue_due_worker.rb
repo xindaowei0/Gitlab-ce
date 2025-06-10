@@ -12,7 +12,7 @@ module MailScheduler
     feature_category :team_planning
 
     # rubocop: disable CodeReuse/ActiveRecord
-    def perform(project_id)
+    def perform(project_id, _params = {})
       Issue
         .with_issue_type(:issue)
         .opened

@@ -12,13 +12,13 @@ module Integrations
 
     worker_has_external_dependencies!
 
-    def perform(args)
-      args = args.with_indifferent_access
+    def perform(params)
+      params = params.with_indifferent_access
 
-      mentionable_type = args[:mentionable_type]
-      mentionable_id = args[:mentionable_id]
-      hook_data = args[:hook_data]
-      is_confidential = args[:is_confidential]
+      mentionable_type = params[:mentionable_type]
+      mentionable_id = params[:mentionable_id]
+      hook_data = params[:hook_data]
+      is_confidential = params[:is_confidential]
 
       mentionable = case mentionable_type
                     when 'Issue'

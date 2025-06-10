@@ -54,7 +54,7 @@ somewhere within the worker:
 1. Wrap the code that schedules jobs in the `with_context` helper:
 
    ```ruby
-     def perform
+     def perform(_params = {})
        deletion_cutoff = Gitlab::CurrentSettings
                            .deletion_adjourned_period.days.ago.to_date
        projects = Project.with_route.with_namespace
