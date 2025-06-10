@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::Chat::Responder, feature_category: :integrations do
+RSpec.describe Gitlab::Chat::Responder, feature_category: :not_owned do # rubocop:todo RSpec/FeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
   describe '.responder_for' do
     context 'using a regular build' do
       it 'returns nil' do

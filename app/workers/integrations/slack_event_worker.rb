@@ -8,7 +8,7 @@ module Integrations
       'app_home_opened' => SlackEvents::AppHomeOpenedService
     }.freeze
 
-    feature_category :integrations
+    feature_category :not_owned # rubocop:todo Gitlab/AvoidFeatureCategoryNotOwned -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
     data_consistency :delayed
     urgency :low
     deduplicate :until_executed

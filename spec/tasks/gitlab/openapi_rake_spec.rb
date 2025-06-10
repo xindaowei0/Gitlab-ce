@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe 'gitlab:openapi namespace rake tasks', :silence_stdout, feature_category: :api do
+RSpec.describe 'gitlab:openapi namespace rake tasks', :silence_stdout, feature_category: :not_owned do # rubocop:todo RSpec/FeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
   before :all do
     Rake.application.rake_require 'tasks/gitlab/openapi'
     Rake::Task.define_task(:environment)

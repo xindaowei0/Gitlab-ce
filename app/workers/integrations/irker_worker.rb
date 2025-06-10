@@ -10,7 +10,7 @@ module Integrations
 
     data_consistency :sticky
     sidekiq_options retry: 3
-    feature_category :integrations
+    feature_category :not_owned # rubocop:todo Gitlab/AvoidFeatureCategoryNotOwned -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
     urgency :low
 
     def perform(project_id, channels, colors, push_data, settings)

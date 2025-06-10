@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe PropagateIntegrationWorker, feature_category: :integrations do
+RSpec.describe PropagateIntegrationWorker, feature_category: :not_owned do # rubocop:todo RSpec/FeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
   shared_examples 'propagated integration' do
     it 'calls the propagate service with the integration' do
       expect_next_instance_of(Integrations::PropagateService, integration) do |service|

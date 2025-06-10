@@ -3,7 +3,7 @@
 require 'spec_helper'
 
 RSpec.describe Integrations::SlackEventWorker, :clean_gitlab_redis_shared_state,
-  feature_category: :integrations do
+  feature_category: :not_owned do # rubocop:todo RSpec/FeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
   describe '.event?' do
     subject { described_class.event?(event) }
 

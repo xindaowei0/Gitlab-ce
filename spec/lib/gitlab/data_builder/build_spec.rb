@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::DataBuilder::Build, feature_category: :integrations do
+RSpec.describe Gitlab::DataBuilder::Build, feature_category: :not_owned do # rubocop:todo RSpec/FeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
   let_it_be(:runner) { create(:ci_runner, :instance, :tagged_only) }
   let_it_be(:user) { create(:user, :public_email) }
   let_it_be(:pipeline) { create(:ci_pipeline, started_at: 1.hour.ago, finished_at: 1.minute.ago, name: 'Build pipeline') }

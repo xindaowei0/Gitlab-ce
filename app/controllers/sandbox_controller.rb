@@ -5,7 +5,7 @@ class SandboxController < ApplicationController # rubocop:disable Gitlab/Namespa
   skip_before_action :enforce_terms!
   skip_before_action :check_two_factor_requirement
 
-  feature_category :not_owned # rubocop:todo Gitlab/AvoidFeatureCategoryNotOwned
+  feature_category :not_owned # rubocop:todo Gitlab/AvoidFeatureCategoryNotOwned -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
 
   def mermaid
     render layout: false

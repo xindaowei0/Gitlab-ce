@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Integrations::SlackOptions::UserSearchHandler, feature_category: :integrations do
+RSpec.describe Integrations::SlackOptions::UserSearchHandler, feature_category: :not_owned do # rubocop:todo RSpec/FeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
   describe '#execute' do
     let_it_be(:project) { create(:project, :private) }
     let_it_be(:current_user) { create(:user) }

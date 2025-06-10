@@ -8,7 +8,7 @@ class ChatNotificationWorker # rubocop:disable Scalability/IdempotentWorker
   TimeoutExceeded = Class.new(StandardError)
 
   sidekiq_options retry: false
-  feature_category :integrations
+  feature_category :not_owned # rubocop:todo Gitlab/AvoidFeatureCategoryNotOwned -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
   urgency :low # Can't be high as it has external dependencies
   weight 2
   worker_has_external_dependencies!

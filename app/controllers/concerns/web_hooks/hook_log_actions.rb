@@ -11,7 +11,7 @@ module WebHooks
 
       respond_to :html
 
-      feature_category :webhooks
+      feature_category :not_owned # rubocop:todo Gitlab/AvoidFeatureCategoryNotOwned -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
       urgency :low, [:retry]
     end
 

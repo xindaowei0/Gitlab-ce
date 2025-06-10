@@ -7,7 +7,7 @@ module Integrations
     data_consistency :delayed
     sidekiq_options retry: 3
     sidekiq_options dead: false
-    feature_category :integrations
+    feature_category :not_owned # rubocop:todo Gitlab/AvoidFeatureCategoryNotOwned -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
     urgency :low
 
     worker_has_external_dependencies!

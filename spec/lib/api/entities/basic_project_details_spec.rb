@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe API::Entities::BasicProjectDetails, feature_category: :api do
+RSpec.describe API::Entities::BasicProjectDetails, feature_category: :not_owned do # rubocop:todo RSpec/FeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
   let_it_be(:project_with_repository_restriction) { create(:project, :public, :repository_private) }
   let(:member_user) { project_with_repository_restriction.first_owner }
 

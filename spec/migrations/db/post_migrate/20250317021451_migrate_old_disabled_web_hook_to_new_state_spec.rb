@@ -3,7 +3,7 @@
 require 'spec_helper'
 require_migration!
 
-RSpec.describe MigrateOldDisabledWebHookToNewState, :freeze_time, feature_category: :webhooks, migration_version: 20250206114301 do
+RSpec.describe MigrateOldDisabledWebHookToNewState, :freeze_time, feature_category: :not_owned, migration_version: 20250206114301 do # rubocop:todo RSpec/FeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
   let!(:web_hooks) { table(:web_hooks) }
 
   let!(:non_disabled_webhook) { web_hooks.create!(recent_failures: 3, backoff_count: 1) }

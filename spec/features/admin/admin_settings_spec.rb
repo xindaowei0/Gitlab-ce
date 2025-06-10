@@ -356,7 +356,7 @@ RSpec.describe 'Admin updates settings', feature_category: :shared do
         end
       end
 
-      context 'GitLab for Jira App settings', feature_category: :integrations do
+      context 'GitLab for Jira App settings', feature_category: :not_owned do # rubocop:todo RSpec/FeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
         it 'changes the settings' do
           page.within('#js-jira_connect-settings') do
             fill_in 'Jira Connect Application ID', with: '1234'
@@ -372,7 +372,7 @@ RSpec.describe 'Admin updates settings', feature_category: :shared do
         end
       end
 
-      context 'GitLab for Slack app settings', feature_category: :integrations do
+      context 'GitLab for Slack app settings', feature_category: :not_owned do # rubocop:todo RSpec/FeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
         let(:create_heading) { 'Create your GitLab for Slack app' }
         let(:configure_heading) { 'Configure the app settings' }
         let(:update_heading) { 'Update your Slack app' }

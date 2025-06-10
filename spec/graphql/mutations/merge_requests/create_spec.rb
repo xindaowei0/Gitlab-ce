@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Mutations::MergeRequests::Create, feature_category: :api do
+RSpec.describe Mutations::MergeRequests::Create, feature_category: :not_owned do # rubocop:todo RSpec/FeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
   include GraphqlHelpers
 
   subject(:mutation) { described_class.new(object: nil, context: context, field: nil) }

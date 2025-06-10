@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe ::Integrations::Field, feature_category: :integrations do
+RSpec.describe ::Integrations::Field, feature_category: :not_owned do # rubocop:todo RSpec/FeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
   subject(:field) { described_class.new(**attrs) }
 
   let(:attrs) { { name: nil, integration_class: test_integration } }

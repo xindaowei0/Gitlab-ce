@@ -10,7 +10,7 @@ module ObjectStorage
     sidekiq_options retry: 3
     include ObjectStorageQueue
 
-    feature_category :not_owned # rubocop:todo Gitlab/AvoidFeatureCategoryNotOwned
+    feature_category :not_owned # rubocop:todo Gitlab/AvoidFeatureCategoryNotOwned -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
     loggable_arguments 0
 
     SanityCheckError = Class.new(StandardError)

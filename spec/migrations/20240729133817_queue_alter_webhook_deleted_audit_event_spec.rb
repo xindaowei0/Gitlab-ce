@@ -3,7 +3,7 @@
 require 'spec_helper'
 require_migration!
 
-RSpec.describe QueueAlterWebhookDeletedAuditEvent, feature_category: :webhooks do
+RSpec.describe QueueAlterWebhookDeletedAuditEvent, feature_category: :not_owned do # rubocop:todo RSpec/FeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
   let!(:batched_migration) { described_class::MIGRATION }
 
   it 'schedules a new batched migration' do

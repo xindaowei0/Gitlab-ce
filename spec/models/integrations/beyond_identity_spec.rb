@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Integrations::BeyondIdentity, feature_category: :integrations do
+RSpec.describe Integrations::BeyondIdentity, feature_category: :not_owned do # rubocop:todo RSpec/FeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
   subject(:integration) { create(:beyond_identity_integration) }
 
   describe 'validations' do

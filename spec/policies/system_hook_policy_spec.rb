@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe SystemHookPolicy, feature_category: :webhooks do
+RSpec.describe SystemHookPolicy, feature_category: :not_owned do # rubocop:todo RSpec/FeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
   let(:hook) { create(:system_hook) }
 
   subject(:policy) { described_class.new(user, hook) }

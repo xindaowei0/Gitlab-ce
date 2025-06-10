@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::BackgroundMigration::CreateJiraCloudAppIntegrationForJiraConnectSubscription, :sidekiq_inline, feature_category: :integrations do
+RSpec.describe Gitlab::BackgroundMigration::CreateJiraCloudAppIntegrationForJiraConnectSubscription, :sidekiq_inline, feature_category: :not_owned do # rubocop:todo RSpec/FeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
   let(:jira_connect_installation) { table(:jira_connect_installations) }
   let(:jira_connect_subscriptions) { table(:jira_connect_subscriptions) }
 

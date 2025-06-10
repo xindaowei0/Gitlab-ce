@@ -33,7 +33,7 @@ module Admin
     feature_category :continuous_integration, [:ci_cd, :reset_registration_token]
     urgency :low, [:ci_cd, :reset_registration_token]
     feature_category :service_ping, [:usage_data]
-    feature_category :integrations, [:integrations, :slack_app_manifest_share, :slack_app_manifest_download]
+    feature_category :not_owned, [:integrations, :slack_app_manifest_share, :slack_app_manifest_download] # rubocop:todo Gitlab/AvoidFeatureCategoryNotOwned
     feature_category :pages, [:lets_encrypt_terms_of_service]
     feature_category :observability, [:reset_error_tracking_access_token]
     feature_category :global_search, [:search]

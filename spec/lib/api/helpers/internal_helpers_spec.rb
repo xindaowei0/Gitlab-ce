@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe API::Helpers::InternalHelpers, feature_category: :api do
+RSpec.describe API::Helpers::InternalHelpers, feature_category: :not_owned do # rubocop:todo RSpec/FeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
   describe 'log user git operation activity' do
     let_it_be(:project) { create(:project) }
     let(:user) { project.first_owner }

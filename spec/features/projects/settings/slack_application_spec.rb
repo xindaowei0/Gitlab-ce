@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe 'Slack application', :js, feature_category: :integrations do
+RSpec.describe 'Slack application', :js, feature_category: :not_owned do # rubocop:todo RSpec/FeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
   include Spec::Support::Helpers::ModalHelpers
 
   let_it_be(:project) { create(:project) }

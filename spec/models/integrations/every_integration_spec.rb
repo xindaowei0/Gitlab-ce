@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe 'Every integration', feature_category: :integrations do
+RSpec.describe 'Every integration', feature_category: :not_owned do # rubocop:todo RSpec/FeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
   all_integration_names = Integration.available_integration_names
 
   all_integration_names.each do |integration_name|

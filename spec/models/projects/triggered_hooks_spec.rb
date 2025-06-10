@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Projects::TriggeredHooks, feature_category: :webhooks do
+RSpec.describe Projects::TriggeredHooks, feature_category: :not_owned do # rubocop:todo RSpec/FeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
   let_it_be(:project) { create(:project) }
 
   let_it_be(:universal_push_hook) { create(:project_hook, project: project, push_events: true) }

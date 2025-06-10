@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe 'admin/application_settings/_jira_connect.html.haml', feature_category: :integrations do
+RSpec.describe 'admin/application_settings/_jira_connect.html.haml', feature_category: :not_owned do # rubocop:todo RSpec/FeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
   let_it_be(:admin) { create(:admin) }
   let(:application_setting) { build(:application_setting) }
 

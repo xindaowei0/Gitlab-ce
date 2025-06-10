@@ -5,7 +5,7 @@ require 'rspec-parameterized'
 
 require_relative '../../../../rubocop/cop/gettext/static_identifier'
 
-RSpec.describe RuboCop::Cop::Gettext::StaticIdentifier, feature_category: :internationalization do
+RSpec.describe RuboCop::Cop::Gettext::StaticIdentifier, feature_category: :not_owned do # rubocop:todo RSpec/FeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669 do
   describe '#_()' do
     it 'does not flag correct use' do
       expect_no_offenses(<<~'RUBY')

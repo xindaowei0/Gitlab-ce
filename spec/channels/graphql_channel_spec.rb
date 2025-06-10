@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe GraphqlChannel, feature_category: :api do
+RSpec.describe GraphqlChannel, feature_category: :not_owned do # rubocop:todo RSpec/FeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
   let_it_be(:merge_request) { create(:merge_request) }
   let_it_be(:user) { create(:user, developer_of: merge_request.project) }
   let_it_be(:read_api_token) { create(:personal_access_token, scopes: ['read_api'], user: user) }

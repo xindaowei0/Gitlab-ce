@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::Graphql::Loaders::BatchModelLoader, feature_category: :api do
+RSpec.describe Gitlab::Graphql::Loaders::BatchModelLoader, feature_category: :not_owned do # rubocop:todo RSpec/FeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
   describe '#find' do
     let_it_be(:issue) { create(:issue) }
     let_it_be(:other_user) { create(:user) }

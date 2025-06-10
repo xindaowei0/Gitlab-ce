@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe ActivityPub::InboxResolverService, feature_category: :integrations do
+RSpec.describe ActivityPub::InboxResolverService, feature_category: :not_owned do # rubocop:todo RSpec/FeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
   let_it_be(:project) { create(:project, :public) }
   let_it_be_with_reload(:existing_subscription) { create(:activity_pub_releases_subscription, project: project) }
   let(:service) { described_class.new(existing_subscription) }

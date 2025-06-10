@@ -5,7 +5,7 @@ module Gitlab
     class BackfillJiraTrackerDataProjectKeys < BatchedMigrationJob
       operation_name :backfill_jira_tracker_data_project_keys
 
-      feature_category :integrations
+      feature_category :not_owned # rubocop:todo BackgroundMigration/FeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
 
       def perform
         each_sub_batch do |sub_batch|

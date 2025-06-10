@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Mutations::Issues::SetConfidential, feature_category: :api do
+RSpec.describe Mutations::Issues::SetConfidential, feature_category: :not_owned do # rubocop:todo RSpec/FeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
   include GraphqlHelpers
   let(:project) { create(:project, :private) }
   let(:issue) { create(:issue, project: project, assignees: [current_user]) }

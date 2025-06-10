@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe JiraConnect::JiraCloudAppDeactivationWorker, feature_category: :integrations do
+RSpec.describe JiraConnect::JiraCloudAppDeactivationWorker, feature_category: :not_owned do # rubocop:todo RSpec/FeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
   describe '#perform' do
     let_it_be(:group) { create(:group) }
     let_it_be(:subgroup_1) { create(:group, parent: group) }

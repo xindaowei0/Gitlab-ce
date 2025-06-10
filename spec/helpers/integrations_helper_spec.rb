@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe IntegrationsHelper, feature_category: :integrations do
+RSpec.describe IntegrationsHelper, feature_category: :not_owned do # rubocop:todo RSpec/FeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
   using RSpec::Parameterized::TableSyntax
 
   let_it_be_with_refind(:project) { create(:project) }

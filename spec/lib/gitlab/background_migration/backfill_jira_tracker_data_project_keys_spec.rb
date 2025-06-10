@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::BackgroundMigration::BackfillJiraTrackerDataProjectKeys, feature_category: :integrations do
+RSpec.describe Gitlab::BackgroundMigration::BackfillJiraTrackerDataProjectKeys, feature_category: :not_owned do # rubocop:todo RSpec/FeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
   let(:integrations_table) { table(:integrations) }
   let(:jira_tracker_data_table) { table(:jira_tracker_data) }
   let(:jira_integration) { integrations_table.create!(id: 1, type_new: 'JiraService') }

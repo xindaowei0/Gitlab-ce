@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe JiraConnect::SendUninstalledHookWorker, feature_category: :integrations do
+RSpec.describe JiraConnect::SendUninstalledHookWorker, feature_category: :not_owned do # rubocop:todo RSpec/FeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
   describe '#perform' do
     let_it_be(:jira_connect_installation) { create(:jira_connect_installation) }
     let(:instance_url) { 'http://example.com' }

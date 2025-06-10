@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe 'gitlab:web_hook namespace rake tasks', :silence_stdout, feature_category: :webhooks do
+RSpec.describe 'gitlab:web_hook namespace rake tasks', :silence_stdout, feature_category: :not_owned do # rubocop:todo RSpec/FeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
   let!(:group) { create(:group) }
   let!(:project1) { create(:project, namespace: group) }
   let!(:project2) { create(:project, namespace: group) }

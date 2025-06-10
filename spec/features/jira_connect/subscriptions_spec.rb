@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe 'Subscriptions Content Security Policy', feature_category: :integrations do
+RSpec.describe 'Subscriptions Content Security Policy', feature_category: :not_owned do # rubocop:todo RSpec/FeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
   include ContentSecurityPolicyHelpers
 
   let(:installation) { create(:jira_connect_installation) }

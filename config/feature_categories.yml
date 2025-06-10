@@ -15,7 +15,6 @@
 - ai_agents
 - ai_evaluation
 - ai_research
-- api
 - api_security
 - application_instrumentation
 - artifact_security
@@ -83,8 +82,6 @@
 - infrastructure_as_code
 - insider_threat
 - instance_resiliency
-- integrations
-- internationalization
 - job_artifacts
 - knowledge_graph
 - markdown
@@ -133,7 +130,6 @@
 - sidekiq
 - software_composition_analysis
 - source_code_management
-- sscs
 - static_application_security_testing
 - subscription_management
 - switchboard
@@ -146,6 +142,5 @@
 - virtual_registry
 - vulnerability_management
 - web_ide
-- webhooks
 - wiki
 - workspaces

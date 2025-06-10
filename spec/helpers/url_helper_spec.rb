@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe UrlHelper, feature_category: :integrations do
+RSpec.describe UrlHelper, feature_category: :not_owned do # rubocop:todo RSpec/FeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
   describe '#escaped_url' do
     it 'escapes url' do
       expect(helper.escaped_url('https://example.com?param=test value')).to eq('https://example.com?param=test%20value')

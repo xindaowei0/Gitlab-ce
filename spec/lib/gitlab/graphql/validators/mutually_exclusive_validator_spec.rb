@@ -3,7 +3,7 @@
 require 'fast_spec_helper'
 require 'graphql'
 
-RSpec.describe Gitlab::Graphql::Validators::MutuallyExclusiveValidator, feature_category: :integrations do
+RSpec.describe Gitlab::Graphql::Validators::MutuallyExclusiveValidator, feature_category: :not_owned do # rubocop:todo RSpec/FeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
   let(:schema) do
     Class.new(GraphQL::Schema) do
       query(Class.new(GraphQL::Schema::Object) do

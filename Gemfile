@@ -156,17 +156,17 @@ gem 'gitlab_omniauth-ldap', '~> 2.2.0', require: 'omniauth-ldap', feature_catego
 gem 'net-ldap', '~> 0.17.1', feature_category: :system_access
 
 # API
-gem 'grape', '~> 2.0.0', feature_category: :api
-gem 'grape-entity', '~> 1.0.1', feature_category: :api
-gem 'grape-swagger', '~> 2.1.2', group: [:development, :test], feature_category: :api
-gem 'grape-swagger-entity', '~> 0.5.5', group: [:development, :test], feature_category: :api
-gem 'grape-path-helpers', '~> 2.0.1', feature_category: :api
+gem 'grape', '~> 2.0.0', feature_category: :not_owned # rubocop:todo Gemfile/MissingFeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
+gem 'grape-entity', '~> 1.0.1', feature_category: :not_owned # rubocop:todo Gemfile/MissingFeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
+gem 'grape-swagger', '~> 2.1.2', group: [:development, :test], feature_category: :not_owned # rubocop:todo Gemfile/MissingFeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
+gem 'grape-swagger-entity', '~> 0.5.5', group: [:development, :test], feature_category: :not_owned # rubocop:todo Gemfile/MissingFeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
+gem 'grape-path-helpers', '~> 2.0.1', feature_category: :not_owned # rubocop:todo Gemfile/MissingFeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
 gem 'rack-cors', '~> 2.0.1', require: 'rack/cors', feature_category: :shared
 
 # GraphQL API
-gem 'graphql', '2.4.13', feature_category: :api
-gem 'graphql-docs', '~> 5.0.0', group: [:development, :test], feature_category: :api
-gem 'apollo_upload_server', '~> 2.1.6', feature_category: :api
+gem 'graphql', '2.4.13', feature_category: :not_owned # rubocop:todo Gemfile/MissingFeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
+gem 'graphql-docs', '~> 5.0.0', group: [:development, :test], feature_category: :not_owned # rubocop:todo Gemfile/MissingFeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
+gem 'apollo_upload_server', '~> 2.1.6', feature_category: :not_owned # rubocop:todo Gemfile/MissingFeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
 
 # Cells
 gem 'gitlab-topology-service-client', '~> 0.1',
@@ -338,11 +338,11 @@ gem 'connection_pool', '~> 2.5.3', feature_category: :shared
 gem 'redis-actionpack', '~> 5.5.0', feature_category: :redis
 
 # Jira integration
-gem 'jira-ruby', '~> 2.3.0', feature_category: :integrations
-gem 'atlassian-jwt', '~> 0.2.1', feature_category: :integrations
+gem 'jira-ruby', '~> 2.3.0', feature_category: :not_owned # rubocop:todo Gemfile/MissingFeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
+gem 'atlassian-jwt', '~> 0.2.1', feature_category: :not_owned # rubocop:todo Gemfile/MissingFeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
 
 # Slack integration
-gem 'slack-messenger', '~> 2.3.5', feature_category: :integrations
+gem 'slack-messenger', '~> 2.3.5', feature_category: :not_owned # rubocop:todo Gemfile/MissingFeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
 
 # FogBugz integration
 gem 'ruby-fogbugz', '~> 0.3.0', feature_category: :importers
@@ -408,12 +408,12 @@ gem 'gitlab-labkit', '~> 0.37.0', feature_category: :shared
 gem 'thrift', '>= 0.16.0', feature_category: :shared
 
 # I18n
-gem 'rails-i18n', '~> 7.0', '>= 7.0.9', feature_category: :internationalization
-gem 'gettext_i18n_rails', '~> 1.13.0', feature_category: :internationalization
+gem 'rails-i18n', '~> 7.0', '>= 7.0.9', feature_category: :not_owned # rubocop:todo Gemfile/MissingFeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
+gem 'gettext_i18n_rails', '~> 1.13.0', feature_category: :not_owned # rubocop:todo Gemfile/MissingFeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
 gem 'gettext', '~> 3.5', '>= 3.5.1',
   require: false,
   group: [:development, :test],
-  feature_category: :internationalization
+  feature_category: :not_owned # rubocop:todo Gemfile/MissingFeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
 
 gem 'batch-loader', '~> 2.0.5', feature_category: :shared
 
@@ -663,7 +663,7 @@ gem 'gitlab-experiment', '~> 0.9.1', feature_category: :shared
 
 # Structured logging
 gem 'lograge', '~> 0.5', feature_category: :shared
-gem 'grape_logging', '~> 1.8', '>= 1.8.4', feature_category: :api
+gem 'grape_logging', '~> 1.8', '>= 1.8.4', feature_category: :not_owned # rubocop:todo Gemfile/MissingFeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
 
 # DNS Lookup
 gem 'gitlab-net-dns', '~> 0.12.0', feature_category: :shared

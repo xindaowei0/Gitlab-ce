@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Bitbucket::Connection, feature_category: :integrations do
+RSpec.describe Bitbucket::Connection, feature_category: :not_owned do # rubocop:todo RSpec/FeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
   subject(:bitbucket_connection) { described_class.new(options) }
 
   let(:options) do

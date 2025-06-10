@@ -2,7 +2,7 @@
 
 module JiraConnect
   class RepositoriesController < JiraConnect::ApplicationController
-    feature_category :integrations
+    feature_category :not_owned # rubocop:todo Gitlab/AvoidFeatureCategoryNotOwned -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
 
     def search
       repositories = available_repositories.by_name(search_query).page(query_params[:page]).per(query_params[:limit])

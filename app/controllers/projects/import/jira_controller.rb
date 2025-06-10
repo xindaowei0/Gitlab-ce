@@ -7,7 +7,7 @@ module Projects
       before_action :authorize_read_project!
       before_action :validate_jira_import_settings!
 
-      feature_category :integrations
+      feature_category :not_owned # rubocop:todo Gitlab/AvoidFeatureCategoryNotOwned -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
 
       def show; end
 

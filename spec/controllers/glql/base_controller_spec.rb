@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Glql::BaseController, feature_category: :integrations do
+RSpec.describe Glql::BaseController, feature_category: :not_owned do # rubocop:todo RSpec/FeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
   let(:query) { 'query GLQL { __typename }' }
   let(:query_sha) { Digest::SHA256.hexdigest(query) }
 

@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Types::BaseEnum, feature_category: :api do
+RSpec.describe Types::BaseEnum, feature_category: :not_owned do # rubocop:todo RSpec/FeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
   describe '.from_rails_enum' do
     let(:enum_type) { Class.new(described_class) }
     let(:template) { "The name is '%{name}', James %{name}." }

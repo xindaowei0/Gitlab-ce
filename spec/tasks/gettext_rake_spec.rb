@@ -4,7 +4,7 @@ require 'spec_helper'
 require_relative '../../tooling/lib/tooling/gettext_extractor'
 require_relative '../support/matchers/abort_matcher'
 
-RSpec.describe 'gettext', :silence_stdout, feature_category: :internationalization do
+RSpec.describe 'gettext', :silence_stdout, feature_category: :not_owned do # rubocop:todo RSpec/FeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669 do
   let(:locale_path) { Rails.root.join('tmp/gettext_spec') }
   let(:pot_file_path) { File.join(locale_path, 'gitlab.pot') }
 

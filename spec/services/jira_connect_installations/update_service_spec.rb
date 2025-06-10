@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe JiraConnectInstallations::UpdateService, feature_category: :integrations do
+RSpec.describe JiraConnectInstallations::UpdateService, feature_category: :not_owned do # rubocop:todo RSpec/FeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
   describe '.execute' do
     it 'creates an instance and calls execute' do
       expect_next_instance_of(described_class, 'param1', 'param2') do |update_service|

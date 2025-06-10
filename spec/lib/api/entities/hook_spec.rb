@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe API::Entities::Hook, feature_category: :webhooks do
+RSpec.describe API::Entities::Hook, feature_category: :not_owned do # rubocop:todo RSpec/FeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
   let(:hook) { create(:project_hook) }
   let(:with_url_variables) { true }
   let(:with_custom_headers) { true }

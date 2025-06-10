@@ -3,7 +3,7 @@
 require 'spec_helper'
 require_migration!
 
-RSpec.describe BackfillIntegrationsOrganizationId, feature_category: :integrations do
+RSpec.describe BackfillIntegrationsOrganizationId, feature_category: :not_owned do # rubocop:todo RSpec/FeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
   let(:organizations) { table(:organizations) }
   let(:integrations) { table(:integrations) }
   let(:namespaces) { table(:namespaces) }

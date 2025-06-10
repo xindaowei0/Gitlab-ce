@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::Chat::Responder::Slack, feature_category: :integrations do
+RSpec.describe Gitlab::Chat::Responder::Slack, feature_category: :not_owned do # rubocop:todo RSpec/FeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
   let(:chat_name) { create(:chat_name, chat_id: 'U123') }
 
   let(:pipeline) do

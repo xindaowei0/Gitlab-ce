@@ -6,7 +6,7 @@ require 'rspec-parameterized'
 require 'rails/version'
 require 'gettext_i18n_rails'
 
-RSpec.describe Gitlab::I18n::Pluralization, feature_category: :internationalization do
+RSpec.describe Gitlab::I18n::Pluralization, feature_category: :not_owned do # rubocop:todo RSpec/FeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669 do
   describe '.call' do
     subject(:rule) { described_class.call(1) }
 

@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe HooksHelper, feature_category: :integrations do
+RSpec.describe HooksHelper, feature_category: :not_owned do # rubocop:todo RSpec/FeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
   let(:project) { build_stubbed(:project) }
   let(:project_hook) { build_stubbed(:project_hook, project: project) }
   let(:service_hook) { build_stubbed(:service_hook, integration: build_stubbed(:drone_ci_integration)) }

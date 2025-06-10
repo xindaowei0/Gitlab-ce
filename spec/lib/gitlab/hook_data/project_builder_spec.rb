@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::HookData::ProjectBuilder, feature_category: :webhooks do
+RSpec.describe Gitlab::HookData::ProjectBuilder, feature_category: :not_owned do # rubocop:todo RSpec/FeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
   let_it_be(:user) { create(:user, name: 'John', email: 'john@example.com') }
   let_it_be(:user2) { create(:user, name: 'Peter') }
   let_it_be(:user3_non_owner) { create(:user, name: 'Not_Owner') }

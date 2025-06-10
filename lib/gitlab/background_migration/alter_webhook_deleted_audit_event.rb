@@ -5,7 +5,7 @@ module Gitlab
     class AlterWebhookDeletedAuditEvent < Gitlab::BackgroundMigration::BatchedMigrationJob
       include Gitlab::Database::DynamicModelHelpers
 
-      feature_category :webhooks
+      feature_category :not_owned # rubocop:todo BackgroundMigration/FeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
       operation_name :alter_webhook_deleted_audit_event
 
       def perform

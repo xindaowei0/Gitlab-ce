@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe 'Integration settings', :with_current_organization, feature_category: :integrations do
+RSpec.describe 'Integration settings', :with_current_organization, feature_category: :not_owned do # rubocop:todo RSpec/FeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
   context 'when the integration is for a project ' do
     let_it_be(:project) { create(:project) }
     let_it_be(:user) { create(:user) }

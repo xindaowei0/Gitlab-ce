@@ -3,7 +3,7 @@
 require 'fast_spec_helper'
 require 'active_model'
 
-RSpec.describe ::Gitlab::Graphql::Deprecations::Deprecation, feature_category: :integrations do
+RSpec.describe ::Gitlab::Graphql::Deprecations::Deprecation, feature_category: :not_owned do # rubocop:todo RSpec/FeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
   let(:options) { {} }
 
   subject(:deprecation) { described_class.new(**options) }

@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::Auth::Atlassian::TokenRefresher, feature_category: :integrations do
+RSpec.describe Gitlab::Auth::Atlassian::TokenRefresher, feature_category: :not_owned do # rubocop:todo RSpec/FeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
   subject(:token_refresher) { described_class.new(atlassian_identity) }
 
   let(:atlassian_identity) { build(:atlassian_identity) }

@@ -4,7 +4,7 @@ module Gitlab
   module BackgroundMigration
     class CreateJiraCloudAppIntegrationForJiraConnectSubscription < BatchedMigrationJob
       operation_name :create_jira_cloud_app_integration_for_jira_connect_subscriptions # for metrics
-      feature_category :integrations
+      feature_category :not_owned # rubocop:todo BackgroundMigration/FeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
 
       class Integration < ::ApplicationRecord
         self.table_name = 'integrations'

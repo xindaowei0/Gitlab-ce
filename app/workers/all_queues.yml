@@ -1891,7 +1891,7 @@
   :queue_namespace: :incident_management
 - :name: jira_connect:integrations_jira_connect_remove_branch
   :worker_name: Integrations::JiraConnect::RemoveBranchWorker
-  :feature_category: :integrations
+  :feature_category: :not_owned
   :has_external_dependencies: true
   :urgency: :low
   :resource_boundary: :unknown
@@ -1901,7 +1901,7 @@
   :queue_namespace: :jira_connect
 - :name: jira_connect:jira_connect_forward_event
   :worker_name: JiraConnect::ForwardEventWorker
-  :feature_category: :integrations
+  :feature_category: :not_owned
   :has_external_dependencies: true
   :urgency: :low
   :resource_boundary: :unknown
@@ -1911,7 +1911,7 @@
   :queue_namespace: :jira_connect
 - :name: jira_connect:jira_connect_jira_cloud_app_deactivation
   :worker_name: JiraConnect::JiraCloudAppDeactivationWorker
-  :feature_category: :integrations
+  :feature_category: :not_owned
   :has_external_dependencies: true
   :urgency: :low
   :resource_boundary: :unknown
@@ -1921,7 +1921,7 @@
   :queue_namespace: :jira_connect
 - :name: jira_connect:jira_connect_retry_request
   :worker_name: JiraConnect::RetryRequestWorker
-  :feature_category: :integrations
+  :feature_category: :not_owned
   :has_external_dependencies: true
   :urgency: :low
   :resource_boundary: :unknown
@@ -1931,7 +1931,7 @@
   :queue_namespace: :jira_connect
 - :name: jira_connect:jira_connect_send_uninstalled_hook
   :worker_name: JiraConnect::SendUninstalledHookWorker
-  :feature_category: :integrations
+  :feature_category: :not_owned
   :has_external_dependencies: true
   :urgency: :low
   :resource_boundary: :unknown
@@ -1941,7 +1941,7 @@
   :queue_namespace: :jira_connect
 - :name: jira_connect:jira_connect_sync_branch
   :worker_name: JiraConnect::SyncBranchWorker
-  :feature_category: :integrations
+  :feature_category: :not_owned
   :has_external_dependencies: true
   :urgency: :low
   :resource_boundary: :unknown
@@ -1951,7 +1951,7 @@
   :queue_namespace: :jira_connect
 - :name: jira_connect:jira_connect_sync_builds
   :worker_name: JiraConnect::SyncBuildsWorker
-  :feature_category: :integrations
+  :feature_category: :not_owned
   :has_external_dependencies: true
   :urgency: :low
   :resource_boundary: :unknown
@@ -1961,7 +1961,7 @@
   :queue_namespace: :jira_connect
 - :name: jira_connect:jira_connect_sync_deployments
   :worker_name: JiraConnect::SyncDeploymentsWorker
-  :feature_category: :integrations
+  :feature_category: :not_owned
   :has_external_dependencies: true
   :urgency: :low
   :resource_boundary: :unknown
@@ -1971,7 +1971,7 @@
   :queue_namespace: :jira_connect
 - :name: jira_connect:jira_connect_sync_feature_flags
   :worker_name: JiraConnect::SyncFeatureFlagsWorker
-  :feature_category: :integrations
+  :feature_category: :not_owned
   :has_external_dependencies: true
   :urgency: :low
   :resource_boundary: :unknown
@@ -1981,7 +1981,7 @@
   :queue_namespace: :jira_connect
 - :name: jira_connect:jira_connect_sync_merge_request
   :worker_name: JiraConnect::SyncMergeRequestWorker
-  :feature_category: :integrations
+  :feature_category: :not_owned
   :has_external_dependencies: true
   :urgency: :low
   :resource_boundary: :unknown
@@ -1991,7 +1991,7 @@
   :queue_namespace: :jira_connect
 - :name: jira_connect:jira_connect_sync_project
   :worker_name: JiraConnect::SyncProjectWorker
-  :feature_category: :integrations
+  :feature_category: :not_owned
   :has_external_dependencies: true
   :urgency: :low
   :resource_boundary: :unknown
@@ -3337,7 +3337,7 @@
   :queue_namespace:
 - :name: chat_notification
   :worker_name: ChatNotificationWorker
-  :feature_category: :integrations
+  :feature_category: :not_owned
   :has_external_dependencies: true
   :urgency: :low
   :resource_boundary: :unknown
@@ -3770,7 +3770,7 @@
   :queue_namespace:
 - :name: file_hook
   :worker_name: FileHookWorker
-  :feature_category: :webhooks
+  :feature_category: :not_owned
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
@@ -3970,7 +3970,7 @@
   :queue_namespace:
 - :name: integrations_create_external_cross_reference
   :worker_name: Integrations::CreateExternalCrossReferenceWorker
-  :feature_category: :integrations
+  :feature_category: :not_owned
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
@@ -3980,7 +3980,7 @@
   :queue_namespace:
 - :name: integrations_execute
   :worker_name: Integrations::ExecuteWorker
-  :feature_category: :integrations
+  :feature_category: :not_owned
   :has_external_dependencies: true
   :urgency: :low
   :resource_boundary: :unknown
@@ -3990,7 +3990,7 @@
   :queue_namespace:
 - :name: integrations_group_mention
   :worker_name: Integrations::GroupMentionWorker
-  :feature_category: :integrations
+  :feature_category: :not_owned
   :has_external_dependencies: true
   :urgency: :low
   :resource_boundary: :unknown
@@ -4000,7 +4000,7 @@
   :queue_namespace:
 - :name: integrations_irker
   :worker_name: Integrations::IrkerWorker
-  :feature_category: :integrations
+  :feature_category: :not_owned
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
@@ -4010,7 +4010,7 @@
   :queue_namespace:
 - :name: integrations_propagate_integration_descendant
   :worker_name: Integrations::PropagateIntegrationDescendantWorker
-  :feature_category: :integrations
+  :feature_category: :not_owned
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
@@ -4020,7 +4020,7 @@
   :queue_namespace:
 - :name: integrations_slack_event
   :worker_name: Integrations::SlackEventWorker
-  :feature_category: :integrations
+  :feature_category: :not_owned
   :has_external_dependencies: true
   :urgency: :low
   :resource_boundary: :unknown
@@ -4690,7 +4690,7 @@
   :queue_namespace:
 - :name: propagate_integration
   :worker_name: PropagateIntegrationWorker
-  :feature_category: :integrations
+  :feature_category: :not_owned
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
@@ -4700,7 +4700,7 @@
   :queue_namespace:
 - :name: propagate_integration_group
   :worker_name: PropagateIntegrationGroupWorker
-  :feature_category: :integrations
+  :feature_category: :not_owned
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
@@ -4710,7 +4710,7 @@
   :queue_namespace:
 - :name: propagate_integration_inherit
   :worker_name: PropagateIntegrationInheritWorker
-  :feature_category: :integrations
+  :feature_category: :not_owned
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
@@ -4720,7 +4720,7 @@
   :queue_namespace:
 - :name: propagate_integration_inherit_descendant
   :worker_name: PropagateIntegrationInheritDescendantWorker
-  :feature_category: :integrations
+  :feature_category: :not_owned
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
@@ -4730,7 +4730,7 @@
   :queue_namespace:
 - :name: propagate_integration_project
   :worker_name: PropagateIntegrationProjectWorker
-  :feature_category: :integrations
+  :feature_category: :not_owned
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
@@ -4961,7 +4961,7 @@
   :queue_namespace:
 - :name: web_hook
   :worker_name: WebHookWorker
-  :feature_category: :webhooks
+  :feature_category: :not_owned
   :has_external_dependencies: true
   :urgency: :low
   :resource_boundary: :unknown
@@ -4971,7 +4971,7 @@
   :queue_namespace:
 - :name: web_hooks_log_destroy
   :worker_name: WebHooks::LogDestroyWorker
-  :feature_category: :webhooks
+  :feature_category: :not_owned
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
@@ -4981,7 +4981,7 @@
   :queue_namespace:
 - :name: web_hooks_log_execution
   :worker_name: WebHooks::LogExecutionWorker
-  :feature_category: :webhooks
+  :feature_category: :not_owned
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown

@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe JiraConnectSubscriptions::CreateService, feature_category: :integrations do
+RSpec.describe JiraConnectSubscriptions::CreateService, feature_category: :not_owned do # rubocop:todo RSpec/FeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
   let_it_be(:installation) { create(:jira_connect_installation) }
   let_it_be(:current_user) { create(:user) }
   let_it_be(:group) { create(:group, maintainers: current_user) }

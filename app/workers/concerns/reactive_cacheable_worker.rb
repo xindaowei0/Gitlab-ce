@@ -10,7 +10,7 @@ module ReactiveCacheableWorker
 
     # Feature category is different depending on the model that is using the
     # reactive cache. Identified by the `related_class` attribute.
-    feature_category :not_owned # rubocop:todo Gitlab/AvoidFeatureCategoryNotOwned
+    feature_category :not_owned # rubocop:todo Gitlab/AvoidFeatureCategoryNotOwned -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
 
     loggable_arguments 0
 

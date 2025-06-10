@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe 'Net::Http patch', feature_category: :integrations do
+RSpec.describe 'Net::Http patch', feature_category: :not_owned do # rubocop:todo RSpec/FeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
   def gzip_compress(content)
     buffer = StringIO.new
     gzip = Zlib::GzipWriter.new(buffer)

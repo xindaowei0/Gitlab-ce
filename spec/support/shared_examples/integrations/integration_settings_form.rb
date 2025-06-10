@@ -9,7 +9,7 @@ RSpec.shared_examples 'integration settings form' do
 
   # Note: these specs don't validate channel fields
   # which are present on a few integrations
-  it 'displays all the integrations', feature_category: :integrations do
+  it 'displays all the integrations', feature_category: :not_owned do # rubocop:todo RSpec/FeatureCategory -- feature category removed in https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/139669
     aggregate_failures do
       integrations.each do |integration|
         navigate_to_integration(integration)
