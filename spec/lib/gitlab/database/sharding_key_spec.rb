@@ -219,27 +219,59 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
     end
   end
 
-  it 'ensures all organization_id columns are not nullable, have no default, and have a foreign key',
-    quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/527615' do
+  it 'ensures all organization_id columns are not nullable, have no default, and have a foreign key' do
     loose_foreign_keys = Gitlab::Database::LooseForeignKeys.definitions.group_by(&:from_table)
 
-    sql = <<~SQL
-      SELECT c.table_name,
-        CASE WHEN c.column_default IS NOT NULL THEN 'has default' ELSE NULL END,
-        CASE WHEN c.is_nullable::boolean THEN 'nullable / not null constraint missing' ELSE NULL END,
-        CASE WHEN fk.name IS NULL THEN 'no foreign key' ELSE
-          CASE WHEN fk.is_valid THEN NULL ELSE 'foreign key exist but it is not validated' END
-        END
-      FROM information_schema.columns c
-      LEFT JOIN postgres_foreign_keys fk
-      ON fk.constrained_table_name = c.table_name AND fk.constrained_columns = '{organization_id}' and fk.referenced_columns = '{id}'
-      WHERE c.column_name = 'organization_id'
-        AND (fk.referenced_table_name = 'organizations' OR fk.referenced_table_name IS NULL)
-        AND (c.column_default IS NOT NULL OR c.is_nullable::boolean OR fk.name IS NULL OR NOT fk.is_valid)
-        AND (c.table_schema = 'public')
-      ORDER BY c.table_name;
+    # Step 1: Get all tables with organization_id columns
+    tables_sql = <<~SQL
+      SELECT table_name
+      FROM information_schema.columns
+      WHERE column_name = 'organization_id'
+        AND table_schema = 'public'
+      ORDER BY table_name;
     SQL
 
+    table_names = ApplicationRecord.connection.select_values(tables_sql)
+
+    # Step 2: Check each table individually to avoid complex joins
+    organization_id_columns = []
+
+    # Process in batches of 50 to avoid statement timeout issues with large queries
+    table_names.each_slice(50) do |table_batch|
+      batch_conditions = table_batch.map { |table| "c.table_name = #{ApplicationRecord.connection.quote(table)}" }.join(' OR ')
+
+      batch_sql = <<~SQL
+        SELECT c.table_name,
+          CASE WHEN c.column_default IS NOT NULL THEN 'has default' ELSE NULL END,
+          CASE WHEN c.is_nullable::boolean THEN 'nullable / not null constraint missing' ELSE NULL END
+        FROM information_schema.columns c
+        WHERE c.column_name = 'organization_id'
+          AND c.table_schema = 'public'
+          AND (#{batch_conditions})
+        ORDER BY c.table_name;
+      SQL
+
+      batch_results = ApplicationRecord.connection.select_rows(batch_sql)
+      organization_id_columns.concat(batch_results)
+    end
+
+    # Step 3: Check foreign keys separately
+    fk_sql = <<~SQL
+      SELECT constrained_table_name,
+        CASE WHEN name IS NULL THEN 'no foreign key' ELSE
+          CASE WHEN is_valid THEN NULL ELSE 'foreign key exist but it is not validated' END
+        END as fk_issue
+      FROM postgres_foreign_keys
+      WHERE constrained_columns = '{organization_id}'
+        AND referenced_columns = '{id}'
+        AND referenced_table_name = 'organizations'
+    SQL
+
+    foreign_key_issues = ApplicationRecord.connection.select_rows(fk_sql).to_h
+
+    # Step 4: Combine results in Ruby instead of using complex SQL joins
+    # This avoids statement timeout issues that were occurring with the previous approach
+    #
     # To add a table to this list, create an issue under https://gitlab.com/groups/gitlab-org/-/epics/11670.
     # Use https://gitlab.com/gitlab-org/gitlab/-/issues/476206 as an example.
     work_in_progress = {
@@ -302,17 +334,26 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
 
     has_lfk = ->(lfks) { lfks.any? { |k| k.options[:column] == 'organization_id' && k.to_table == 'organizations' } }
 
-    organization_id_columns = ApplicationRecord.connection.select_rows(sql)
-    checks = organization_id_columns.reject { |column| work_in_progress[column[0]] }
-    messages = checks.filter_map do |check|
-      table_name, *violations = check
+    columns_to_check = organization_id_columns.reject { |column| work_in_progress[column[0]] }
+    messages = columns_to_check.filter_map do |column|
+      table_name = column[0]
+      violations = column[1..].compact
+
+      # Add foreign key issues
+      fk_issue = foreign_key_issues[table_name]
+      violations << fk_issue if fk_issue
+
+      # Handle tables without any foreign key record
+      unless foreign_key_issues.key?(table_name) || has_lfk.call(loose_foreign_keys.fetch(table_name, {}))
+        violations << 'no foreign key'
+      end
 
       violations.delete_if do |v|
         (v == 'nullable / not null constraint missing' && has_null_check_constraint?(table_name, 'organization_id')) ||
           (v == 'no foreign key' && has_lfk.call(loose_foreign_keys.fetch(table_name, {})))
       end
 
-      "  #{table_name} - #{violations.compact.join(', ')}" if violations.any?
+      "  #{table_name} - #{violations.join(', ')}" if violations.any?
     end
 
     expect(messages).to be_empty, "Expected all organization_id columns to be not nullable, have no default, " \
