@@ -6481,4 +6481,29 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
       expect(pipeline.queued_duration).to be_nil
     end
   end
+
+  describe "association dependent", :sidekiq_inline do
+    describe 'trigger_id' do
+      let!(:pipeline) { create(:ci_pipeline, trigger: trigger) }
+      let!(:trigger) { create(:ci_trigger) }
+
+      context 'for trigger destroy' do
+        it "nullifies trigger_id but shouldn't be deleted" do
+          expect { trigger.destroy! }
+            .not_to change { pipeline.reload.trigger_id }
+          expect { LooseForeignKeys::CleanupWorker.perform_inline }
+            .to change { pipeline.reload.trigger_id }.to(nil)
+        end
+      end
+
+      context 'for trigger delete' do
+        it "nullifies trigger_id but shouldn't be deleted" do
+          expect { trigger.delete }
+            .not_to change { pipeline.reload.trigger_id }
+          expect { LooseForeignKeys::CleanupWorker.perform_inline }
+            .to change { pipeline.reload.trigger_id }.to(nil)
+        end
+      end
+    end
+  end
 end
