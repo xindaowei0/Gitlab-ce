@@ -315,6 +315,8 @@
   - 1
 - - counters_cleanup_refresh
   - 1
+- - counters_flush_stale_counter_increments
+  - 1
 - - create_commit_signature
   - 2
 - - create_github_webhook
@@ -448,6 +450,8 @@
 - - gitlab_subscriptions_refresh_seats
   - 1
 - - gitlab_subscriptions_seat_assignments_group_links_create_or_update_seats
+  - 1
+- - gitlab_subscriptions_seat_assignments_member_transfers_remove_seats
   - 1
 - - gitlab_subscriptions_self_managed_duo_core_todo_notification
   - 1
