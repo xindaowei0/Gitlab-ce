@@ -1,0 +1,10 @@
+---
+table_name: ai_catalog_agents
+classes:
+  - Ai::Catalog::Agent
+feature_categories:
+  - todo
+description: TODO
+introduced_by_url: TODO
+milestone: "18.1"
+gitlab_schema: gitlab_main
