@@ -103,18 +103,18 @@ RSpec.describe Gitlab::Database, feature_category: :database do
         before do
           # CI config might not be configured
           allow(ActiveRecord::Base.configurations).to receive(:configs_for)
-            .with(env_name: 'test', name: 'ci', include_hidden: true)
+            .with(env_name: 'test', include_hidden: true)
             .and_return(ci_db_config)
         end
 
-        let(:ci_db_config) { instance_double('ActiveRecord::DatabaseConfigurations::HashConfig') }
+        let(:ci_db_config) { [instance_double('ActiveRecord::DatabaseConfigurations::HashConfig', name: 'ci')] }
 
         it 'returns true for ci' do
           expect(described_class.has_config?(:ci)).to eq(true)
         end
 
         context 'ci database.yml not configured' do
-          let(:ci_db_config) { nil }
+          let(:ci_db_config) { [] }
 
           it 'returns false for ci' do
             expect(described_class.has_config?(:ci)).to eq(false)
@@ -177,7 +177,7 @@ RSpec.describe Gitlab::Database, feature_category: :database do
     let(:superuser) { Gitlab::Database::PgUser.new(usename: 'bar', usesuper: true) }
 
     it 'prints user details if not superuser' do
-      allow(Gitlab::Database::PgUser).to receive(:find_by).with('usename = CURRENT_USER').and_return(non_superuser)
+      allow(described_class::PgUser).to receive(:find_by).with('usename = CURRENT_USER').and_return(non_superuser)
 
       expect(Gitlab::AppLogger).to receive(:info).with("Account details: User: \"foo\", UseSuper: (false)")
 
@@ -185,14 +185,14 @@ RSpec.describe Gitlab::Database, feature_category: :database do
     end
 
     it 'raises an exception if superuser' do
-      allow(Gitlab::Database::PgUser).to receive(:find_by).with('usename = CURRENT_USER').and_return(superuser)
+      allow(described_class::PgUser).to receive(:find_by).with('usename = CURRENT_USER').and_return(superuser)
 
       expect(Gitlab::AppLogger).to receive(:info).with("Account details: User: \"bar\", UseSuper: (true)")
       expect { subject }.to raise_error('Error: detected superuser')
     end
 
     it 'catches exception if find_by fails' do
-      allow(Gitlab::Database::PgUser).to receive(:find_by).with('usename = CURRENT_USER').and_raise(ActiveRecord::StatementInvalid)
+      allow(described_class::PgUser).to receive(:find_by).with('usename = CURRENT_USER').and_raise(ActiveRecord::StatementInvalid)
 
       expect { subject }.to raise_error('User CURRENT_USER not found')
     end

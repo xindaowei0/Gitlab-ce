@@ -167,9 +167,13 @@ module Gitlab
 
     # Database configured. Returns true even if the database is shared
     def self.has_config?(database_name)
+      active_record_configurations.select { |db_config| db_config.name == database_name.to_s }.present?
+    end
+
+    # Database configurations
+    def self.active_record_configurations
       ActiveRecord::Base.configurations
-        .configs_for(env_name: Rails.env, name: database_name.to_s, include_hidden: true)
-        .present?
+        .configs_for(env_name: Rails.env, include_hidden: true)
     end
 
     # Database configured. Returns false if the database is shared
@@ -179,12 +183,16 @@ module Gitlab
     end
 
     def self.database_mode
-      if !has_config?(CI_DATABASE_NAME)
+      secondary_connections = all_database_connections.select { |_, db| db.name != :main && db.has_gitlab_shared? }
+      no_secondary_connections_enabled = secondary_connections.none? { |name, _| has_config?(name) }
+      all_connections_using_the_same_database = active_record_configurations.map(&:name).uniq.count == 1
+
+      if no_secondary_connections_enabled
         MODE_SINGLE_DATABASE
-      elsif has_database?(CI_DATABASE_NAME)
-        MODE_MULTIPLE_DATABASES
-      else
+      elsif all_connections_using_the_same_database
         MODE_SINGLE_DATABASE_CI_CONNECTION
+      else
+        MODE_MULTIPLE_DATABASES
       end
     end
 
