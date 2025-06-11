@@ -1,0 +1,8 @@
+---
+table_name: p_catalog_resource_component_usages
+classes: []
+feature_categories: []
+description:
+introduced_by_url:
+milestone: '18.1'
+table_size: small
