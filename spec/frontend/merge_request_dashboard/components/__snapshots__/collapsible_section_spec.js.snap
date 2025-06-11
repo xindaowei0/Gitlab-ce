@@ -32,7 +32,6 @@ exports[`Merge request dashboard collapsible section renders section 1`] = `
       data-testid="crud-actions"
     >
       <gl-button-stub
-        aria-label="Approved list help popover"
         buttontextclasses=""
         category="primary"
         class="gl-mr-2 gl-self-center"
@@ -50,18 +49,13 @@ exports[`Merge request dashboard collapsible section renders section 1`] = `
           aria-label="Collapse"
           buttontextclasses=""
           category="tertiary"
-          class="-gl-mr-2 btn-icon gl-self-start"
+          class="-gl-mr-2 gl-self-start"
           data-testid="crud-collapse-toggle"
-          icon=""
+          icon="chevron-lg-up"
           size="small"
           title="Collapse"
           variant="default"
-        >
-          <gl-animated-chevron-lg-down-up-icon-stub
-            is-on="true"
-            variant="default"
-          />
-        </gl-button-stub>
+        />
       </div>
     </div>
   </header>
