@@ -1286,8 +1286,7 @@ format `field operator value`.
 
 **Allowed value types**:
 
-- `Number` (only positive integers or 0)
-- `Nullable` (either of `null`, `none`, or `any`)
+- `Number` (only positive integers)
 
 **Supported for object types**:
 

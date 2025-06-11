@@ -13,7 +13,7 @@ import { fixWebComponentsStreamingOnSafari } from '~/rapid_diffs/app/safari_fix'
 import { DIFF_FILE_MOUNTED } from '~/rapid_diffs/dom_events';
 import { VIEWER_ADAPTERS } from '~/rapid_diffs/adapters';
 import { camelizeKeys } from '~/lib/utils/object_utils';
-import { disableBrokenContentVisibility } from '~/rapid_diffs/app/content_visibility_fix';
+import { disableContentVisibilityOnOlderChrome } from '~/rapid_diffs/app/chrome_fix';
 
 // This facade interface joins together all the bits and pieces of Rapid Diffs: DiffFile, Settings, File browser, etc.
 // It's a unified entrypoint for Rapid Diffs and all external communications should happen through this interface.
@@ -86,11 +86,7 @@ export class RapidDiffsFacade {
     window.customElements.define('diff-file', this.#DiffFileImplementation);
     window.customElements.define('diff-file-mounted', this.#DiffFileMounted);
     window.customElements.define('streaming-error', StreamingError);
-    fixWebComponentsStreamingOnSafari(
-      this.root,
-      this.#DiffFileImplementation,
-      this.#DiffFileMounted,
-    );
+    fixWebComponentsStreamingOnSafari(this.root, this.#DiffFileImplementation);
   }
 
   get #DiffFileMounted() {
@@ -134,7 +130,7 @@ export class RapidDiffsFacade {
   }
 
   #initDiffsList() {
-    disableBrokenContentVisibility(this.root);
+    disableContentVisibilityOnOlderChrome(this.root);
     initHiddenFilesWarning(this.root.querySelector('[data-hidden-files-warning]'));
     this.root.addEventListener(DIFF_FILE_MOUNTED, useDiffsList(pinia).addLoadedFile);
   }
