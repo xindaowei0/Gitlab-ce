@@ -327,7 +327,7 @@ export default {
     class="board-header gl-relative"
     data-testid="board-list-header"
   >
-    <h3
+    <h2
       :class="{
         'gl-cursor-grab': userCanDrag,
         'gl-h-full gl-py-3': list.collapsed && !isSwimlanesHeader,
@@ -531,6 +531,6 @@ export default {
           @click="openSidebarSettings"
         />
       </gl-button-group>
-    </h3>
+    </h2>
   </header>
 </template>
