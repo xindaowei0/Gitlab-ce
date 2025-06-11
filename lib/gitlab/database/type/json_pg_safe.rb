@@ -15,15 +15,8 @@ module Gitlab
       #     attribute :a_field, Gitlab::Database::Type::JsonPgSafe.new
       #   end
       class JsonPgSafe < ActiveRecord::Type::Json
-        def initialize(replace_with: '')
-          super()
-
-          @replace_with = replace_with
-        end
-
         def serialize(value)
-          # Replace unicode null character(\u0000) that isn't escaped (not preceded by odd number of backslashes)
-          super&.gsub(/(?<!\\)(?:\\\\)*\\u0000/, @replace_with)
+          super&.gsub('\u0000', '')
         end
       end
     end

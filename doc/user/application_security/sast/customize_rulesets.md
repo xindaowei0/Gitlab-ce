@@ -36,7 +36,7 @@ You can disable predefined rules for any SAST analyzer.
 When you disable a rule:
 
 - Most analyzers still scan for the vulnerability. The results are removed as a processing step after the scan completes, and they don't appear in the [`gl-sast-report.json` artifact](_index.md#download-a-sast-report).
-- Findings for the disabled rule no longer appear in the [pipeline security tab](../vulnerability_report/pipeline.md).
+- Findings for the disabled rule no longer appear in the [pipeline security tab](../detect/security_scanning_results.md#branch-pipeline).
 - Existing findings for the disabled rule on the default branch are marked as [`No longer detected`](../vulnerability_report/_index.md#activity-filter) in the [vulnerability report](../vulnerability_report/_index.md).
 
 The Semgrep-based analyzer handles disabled rules differently:
@@ -132,7 +132,7 @@ If remote configuration file doesn't seem to be applying customizations correctl
 
 ### The top-level section
 
-The top-level section contains one or more configuration sections, defined as [TOML tables](https://toml.io/en/v1.0.0#table).
+The top-level section contains one or more _configuration sections_, defined as [TOML tables](https://toml.io/en/v1.0.0#table).
 
 | Setting | Description |
 | --------| ----------- |
