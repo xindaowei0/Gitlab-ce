@@ -1125,19 +1125,28 @@ export function fetchLinkedExpandedLine({ fileHash, oldLine, newLine }) {
   if (!file || file.file_hash !== fileHash) return Promise.resolve();
 
   const lines = file[INLINE_DIFF_LINES_KEY];
+
   if (lineExists(lines, oldLine, newLine)) return Promise.resolve();
 
   const matchLine = findClosestMatchLine(lines, newLine);
+
+  // If no match line with meta_data is found, we can't expand
+  if (!matchLine || !matchLine.meta_data) {
+    console.warn('No expandable match line found for target line', newLine);
+    return Promise.resolve();
+  }
+
   const { new_pos: matchNewPosition, old_pos: matchOldPosition } = matchLine.meta_data;
   const matchLineIndex = lines.indexOf(matchLine);
   const linesInBetween = countLinesInBetween(lines, matchLineIndex);
   const isExpandBoth = linesInBetween !== -1 && linesInBetween < 20;
   const previousLine = lines[matchLineIndex - 1];
-  const previousLineNumber = previousLine?.new_line;
+  const previousLineNumber = previousLine ? (previousLine.left || previousLine).new_line : 0;
   const isLastMatchLine = matchLineIndex === lines.length - 1;
   const isExpandDown =
     isLastMatchLine ||
     (previousLine && !isExpandBoth && newLine - previousLineNumber < matchNewPosition - newLine);
+
   const loadLines = (params, rest) => {
     return this.loadMoreLines({
       endpoint: file.context_lines_path,

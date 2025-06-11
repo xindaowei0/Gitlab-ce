@@ -162,19 +162,24 @@ export function countLinesInBetween(lines, index) {
   return Number((next.left || next).new_line) - Number((prev.left || prev).new_line);
 }
 
-export function findClosestMatchLine(lines, target) {
-  return (
-    lines.find((line, index) => {
-      if (!line.meta_data) return false;
-      const prevLine = lines[index - 1];
-      if (prevLine) {
-        return prevLine.new_line < target && target <= line.meta_data.new_pos;
-      }
-      return target <= line.meta_data.new_pos;
-    }) || lines[lines.length - 1]
-  );
+export function findClosestMatchLine(lines, target){
+  return lines.find((line, index) => {
+    if (!line.meta_data) return false;
+    const prevLine = lines[index - 1];
+    if (prevLine) {
+      const prevLineNumber = (prevLine.left || prevLine).new_line;
+      return prevLineNumber < target && target <= line.meta_data.new_pos;
+    }
+    return target <= line.meta_data.new_pos;
+  }) || lines.find(line => line.meta_data) || lines[lines.length - 1];
 }
 
-export function lineExists(lines, oldLineNumber, newLineNumber) {
-  return lines.some((line) => line.old_line === oldLineNumber && line.new_line === newLineNumber);
+export function lineExists(lines, oldLineNumber, newLineNumber){
+  return lines.some((line) => {
+    // Check both regular lines and line sides (for side-by-side view)
+    const leftLine = line.left || line;
+    const rightLine = line.right || line;
+    return (leftLine.old_line === oldLineNumber && leftLine.new_line === newLineNumber) ||
+           (rightLine.old_line === oldLineNumber && rightLine.new_line === newLineNumber);
+  });
 }
