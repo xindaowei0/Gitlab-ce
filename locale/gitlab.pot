@@ -930,6 +930,9 @@ msgstr ""
 msgid "%{failures} of %{total} failed"
 msgstr ""
 
+msgid "%{feedbackStart}Leave feedback%{feedbackEnd} | %{docStart}Documentation%{docEnd}"
+msgstr ""
+
 msgid "%{filePath} deleted"
 msgstr ""
 
@@ -5703,6 +5706,30 @@ msgid "Agent Information"
 msgstr ""
 
 msgid "Agent not found for provided id."
+msgstr ""
+
+msgid "Agents"
+msgstr ""
+
+msgid "Agents Platform Index"
+msgstr ""
+
+msgid "AgentsPlatform|Agent runs"
+msgstr ""
+
+msgid "AgentsPlatform|Agents"
+msgstr ""
+
+msgid "AgentsPlatform|Failed to fetch workflows"
+msgstr ""
+
+msgid "AgentsPlatform|Last updated"
+msgstr ""
+
+msgid "AgentsPlatform|Prompt"
+msgstr ""
+
+msgid "AgentsPlatform|Status"
 msgstr ""
 
 msgid "AiAgents|Agent Name"
