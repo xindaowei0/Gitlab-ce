@@ -10127,6 +10127,47 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
+  describe '#job_token_policies_enabled?' do
+    let_it_be(:project) { build_stubbed(:project) }
+
+    subject { project.job_token_policies_enabled? }
+
+    where(:setting_enabled) { [true, false] }
+
+    before do
+      project.clear_memoization(:job_token_policies_enabled?)
+      allow(project).to receive_message_chain(:namespace, :root_ancestor, :namespace_settings,
+        :job_token_policies_enabled?).and_return(setting_enabled)
+    end
+
+    with_them do
+      it { is_expected.to eq(setting_enabled) }
+    end
+  end
+
+  context 'with loose foreign key on projects.pool_repository_id' do
+    it_behaves_like 'cleanup by a loose foreign key' do
+      let_it_be(:parent) { create(:pool_repository) }
+      let_it_be(:model) { create(:project, pool_repository: parent) }
+    end
+  end
+
+  describe '#valid_lfs_oids' do
+    let_it_be(:project) { create(:project) }
+    let_it_be(:lfs_object) { create(:lfs_object) }
+    let_it_be(:another_lfs_object) { create(:lfs_object) }
+
+    let(:oids) { [lfs_object.oid, another_lfs_object.oid] }
+
+    before do
+      create(:lfs_objects_project, lfs_object: lfs_object, project: project)
+    end
+
+    it 'returns only the OIDs of LFS objects owned by the project' do
+      expect(project.valid_lfs_oids(oids)).to eq([lfs_object.oid])
+    end
+  end
+
   describe '#has_container_registry_protected_tag_rules?' do
     let_it_be_with_refind(:project) { create(:project) }
     let(:include_immutable) { true }
@@ -10205,79 +10246,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       end
 
       expect(project.container_registry_protection_tag_rules).to have_received(:for_actions_and_access).with(%w[push], :maintainer, include_immutable: true).once
-    end
-  end
-
-  describe '#has_container_registry_immutable_tag_rules?' do
-    let_it_be_with_refind(:project) { create(:project) }
-
-    subject { project.has_container_registry_immutable_tag_rules? }
-
-    before_all do
-      create(:container_registry_protection_tag_rule, project: project)
-    end
-
-    context 'when there is no immutable tag rule' do
-      it { is_expected.to be false }
-    end
-
-    context 'when there is an immutable tag rule' do
-      before_all do
-        create(:container_registry_protection_tag_rule, :immutable, tag_name_pattern: 'immutable', project: project)
-      end
-
-      it { is_expected.to be true }
-    end
-
-    it 'memoizes calls with the same parameters' do
-      allow(project.container_registry_protection_tag_rules).to receive(:immutable).and_call_original
-
-      2.times do
-        project.has_container_registry_immutable_tag_rules?
-      end
-
-      expect(project.container_registry_protection_tag_rules).to have_received(:immutable).once
-    end
-  end
-
-  describe '#job_token_policies_enabled?' do
-    let_it_be(:project) { build_stubbed(:project) }
-
-    subject { project.job_token_policies_enabled? }
-
-    where(:setting_enabled) { [true, false] }
-
-    before do
-      project.clear_memoization(:job_token_policies_enabled?)
-      allow(project).to receive_message_chain(:namespace, :root_ancestor, :namespace_settings,
-        :job_token_policies_enabled?).and_return(setting_enabled)
-    end
-
-    with_them do
-      it { is_expected.to eq(setting_enabled) }
-    end
-  end
-
-  context 'with loose foreign key on projects.pool_repository_id' do
-    it_behaves_like 'cleanup by a loose foreign key' do
-      let_it_be(:parent) { create(:pool_repository) }
-      let_it_be(:model) { create(:project, pool_repository: parent) }
-    end
-  end
-
-  describe '#valid_lfs_oids' do
-    let_it_be(:project) { create(:project) }
-    let_it_be(:lfs_object) { create(:lfs_object) }
-    let_it_be(:another_lfs_object) { create(:lfs_object) }
-
-    let(:oids) { [lfs_object.oid, another_lfs_object.oid] }
-
-    before do
-      create(:lfs_objects_project, lfs_object: lfs_object, project: project)
-    end
-
-    it 'returns only the OIDs of LFS objects owned by the project' do
-      expect(project.valid_lfs_oids(oids)).to eq([lfs_object.oid])
     end
   end
 end

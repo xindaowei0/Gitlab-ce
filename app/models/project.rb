@@ -3438,6 +3438,10 @@ class Project < ApplicationRecord
     group&.continue_indented_text_feature_flag_enabled? || Feature.enabled?(:continue_indented_text, self, type: :wip)
   end
 
+  def markdown_placeholders_feature_flag_enabled?
+    group&.markdown_placeholders_feature_flag_enabled? || Feature.enabled?(:markdown_placeholders, self, type: :gitlab_com_derisk)
+  end
+
   def enqueue_record_project_target_platforms
     return unless Gitlab.com?
 
@@ -3588,12 +3592,6 @@ class Project < ApplicationRecord
   def has_container_registry_protected_tag_rules?(action:, access_level:, include_immutable: true)
     strong_memoize_with(:has_container_registry_protected_tag_rules, action, access_level, include_immutable) do
       container_registry_protection_tag_rules.for_actions_and_access([action], access_level, include_immutable:).exists?
-    end
-  end
-
-  def has_container_registry_immutable_tag_rules?
-    strong_memoize_with(:has_container_registry_immutable_tag_rules) do
-      container_registry_protection_tag_rules.immutable.exists?
     end
   end
 

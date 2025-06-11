@@ -275,7 +275,7 @@ describe('WorkItemActions component', () => {
         text: 'Copy issue email address',
       },
       {
-        group: true,
+        divider: true,
       },
       {
         testId: 'report-abuse-action',
