@@ -6,7 +6,6 @@ import getBlobSearchQuery from '~/search/graphql/blob_search_zoekt.query.graphql
 import { ERROR_POLICY_NONE } from '~/lib/graphql';
 import { parseBoolean } from '~/lib/utils/common_utils';
 import { logError } from '~/lib/logger';
-import { EXCLUDE_FORKS_FILTER_PARAM } from '~/search/sidebar/constants';
 import { DEFAULT_FETCH_CHUNKS } from '../constants';
 import { RECEIVE_NAVIGATION_COUNT } from '../../store/mutation_types';
 import EmptyResult from './result_empty.vue';
@@ -49,7 +48,7 @@ export default {
           chunkCount: DEFAULT_FETCH_CHUNKS,
           regex: parseBoolean(this.query?.regex),
           includeArchived: parseBoolean(this.query?.include_archived),
-          excludeForks: parseBoolean(this.query?.[EXCLUDE_FORKS_FILTER_PARAM]),
+          includeForked: parseBoolean(this.query?.include_forked),
         };
 
         if (this.query?.group_id) {
@@ -61,6 +60,9 @@ export default {
         }
 
         return variables;
+      },
+      skip() {
+        return !this.query.search;
       },
       result({ data }) {
         this.hasError = false;
@@ -88,7 +90,6 @@ export default {
       if (!this.loaded && !this.$apollo?.queries?.blobSearch?.loading) {
         return true;
       }
-
       return this.$apollo.queries.blobSearch.loading;
     },
     hasResults() {

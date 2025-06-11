@@ -269,8 +269,7 @@ describe('ml/model_registry/apps/show_ml_model', () => {
     it('shows model version list when clicks versions tabs', async () => {
       await createWrapper({ mountFn: mountExtended });
 
-      findVersionsTab().vm.$emit('click');
-      await waitForPromises();
+      await findVersionsTab().vm.$emit('click');
 
       expect(findTabs().props('value')).toBe(1);
       expect(findModelDetail().exists()).toBe(false);
@@ -281,8 +280,7 @@ describe('ml/model_registry/apps/show_ml_model', () => {
     it('shows candidate list when user clicks candidates tab', async () => {
       await createWrapper({ mountFn: mountExtended });
 
-      findCandidateTab().vm.$emit('click');
-      await waitForPromises();
+      await findCandidateTab().vm.$emit('click');
 
       expect(findTabs().props('value')).toBe(2);
       expect(findModelDetail().exists()).toBe(false);
@@ -311,8 +309,7 @@ describe('ml/model_registry/apps/show_ml_model', () => {
       });
 
       it(`on click on ${tab}, navigates to ${JSON.stringify(navigatedTo)}`, async () => {
-        tab().vm.$emit('click');
-        await waitForPromises();
+        await tab().vm.$emit('click');
 
         expect(findTabs().props('value')).toBe(navigatedTo);
       });
