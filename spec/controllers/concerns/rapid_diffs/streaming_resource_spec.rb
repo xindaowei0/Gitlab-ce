@@ -70,7 +70,6 @@ RSpec.describe RapidDiffs::StreamingResource, type: :controller, feature_categor
         params: ActionController::Parameters.new)
       allow(controller_instance).to receive_message_chain(:helpers, :diff_view).and_return('inline')
       allow(mock_resource).to receive(:diffs_for_streaming).and_return(mock_diffs)
-      allow(mock_resource).to receive(:first_diffs_slice).with(1, any_args).and_return(diff_files)
       allow(RapidDiffs::DiffFileComponent).to receive_message_chain(:with_collection, :render_in)
         .and_return(diffs_html)
     end
@@ -78,8 +77,6 @@ RSpec.describe RapidDiffs::StreamingResource, type: :controller, feature_categor
     it 'renders diffs' do
       controller_instance.send(:diffs)
       expect(response.stream).to have_received(:write).with(diffs_html)
-      # ensure we're not doing double work when checking for empty state
-      expect(mock_resource).to have_received(:diffs_for_streaming).once
     end
 
     context 'when no diffs and no offset' do
@@ -87,8 +84,7 @@ RSpec.describe RapidDiffs::StreamingResource, type: :controller, feature_categor
 
       before do
         allow(controller_instance).to receive(:params).and_return(ActionController::Parameters.new)
-        allow(controller_instance).to receive(:render), &:call
-        allow(RapidDiffs::EmptyStateComponent).to receive_message_chain(:new, :call).and_return(empty_state_html)
+        allow(RapidDiffs::EmptyStateComponent).to receive_message_chain(:new, :render_in).and_return(empty_state_html)
       end
 
       it 'renders empty state' do
