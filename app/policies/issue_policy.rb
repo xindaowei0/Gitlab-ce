@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class IssuePolicy < IssuablePolicy
+  include CrudPolicyHelpers
+
   # In FOSS there is no license.
   # This method is overridden in EE
   def epics_license_available?
@@ -82,16 +84,8 @@ class IssuePolicy < IssuablePolicy
   end
 
   rule { confidential & ~can_read_confidential }.policy do
-    prevent :read_issue
-    prevent :create_issue
-    prevent :update_issue
-    prevent :admin_issue
-    prevent :destroy_issue
-    prevent :read_work_item
-    prevent :create_work_item
-    prevent :update_work_item
-    prevent :admin_work_item
-    prevent :destroy_work_item
+    prevent(*create_read_update_admin_destroy(:issue))
+    prevent(*create_read_update_admin_destroy(:work_item))
     prevent :read_issue_iid
   end
 

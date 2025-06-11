@@ -43,7 +43,6 @@ import {
   TOKEN_TYPE_ENVIRONMENT,
   TOKEN_TYPE_STATE,
   TOKEN_TYPE_SUBSCRIBED,
-  TOKEN_TYPE_STATUS,
 } from '~/vue_shared/components/filtered_search_bar/constants';
 
 export const ISSUE_REFERENCE = /^#\d+$/;
@@ -106,11 +105,13 @@ export const i18n = {
   closedMoved: CLOSED_MOVED,
   confidentialNo: __('No'),
   confidentialYes: __('Yes'),
+  downvotes: __('Downvotes'),
   errorFetchingCounts: __('An error occurred while getting issue counts'),
   errorFetchingIssues: __('An error occurred while loading issues'),
   issueRepositioningMessage: __(
     'Issues are being rebalanced at the moment, so manual reordering is disabled.',
   ),
+  upvotes: __('Upvotes'),
   titles: __('Titles'),
   descriptions: __('Descriptions'),
   subscribedExplicitly: __('Explicitly subscribed'),
@@ -594,16 +595,6 @@ export const filtersMap = {
     [URL_PARAM]: {
       [OPERATOR_IS]: {
         [NORMAL_FILTER]: 'subscribed',
-      },
-    },
-  },
-  [TOKEN_TYPE_STATUS]: {
-    [API_PARAM]: {
-      [NORMAL_FILTER]: 'status',
-    },
-    [URL_PARAM]: {
-      [OPERATOR_IS]: {
-        [NORMAL_FILTER]: 'status',
       },
     },
   },

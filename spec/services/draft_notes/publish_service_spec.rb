@@ -10,9 +10,6 @@ RSpec.describe DraftNotes::PublishService, feature_category: :code_review_workfl
   let(:commit) { project.commit(sample_commit.id) }
   let(:internal) { false }
   let(:executing_user) { nil }
-  let(:service) { described_class.new(merge_request, user) }
-  let(:todo_service) { instance_double(TodoService) }
-  let(:notification_service) { instance_double(NotificationService) }
 
   let(:position) do
     Gitlab::Diff::Position.new(
@@ -24,15 +21,8 @@ RSpec.describe DraftNotes::PublishService, feature_category: :code_review_workfl
     )
   end
 
-  before do
-    allow(service).to receive_messages(todo_service: todo_service, notification_service: notification_service)
-    allow(todo_service).to receive(:new_review)
-    allow(notification_service).to receive_message_chain(:async, :new_review)
-    allow(::Gitlab::EventStore).to receive(:publish)
-  end
-
   def publish(draft: nil)
-    service.execute(draft: draft, executing_user: executing_user)
+    DraftNotes::PublishService.new(merge_request, user).execute(draft: draft, executing_user: executing_user)
   end
 
   context 'single draft note' do
@@ -144,10 +134,18 @@ RSpec.describe DraftNotes::PublishService, feature_category: :code_review_workfl
       expect(notes.last.note).to eq('second note')
     end
 
-    it 'creates the correct pub-sub event' do
-      expect(::Gitlab::EventStore).to receive(:publish).with(
-        an_instance_of(MergeRequests::DraftNotePublishedEvent)
-      ).and_call_original
+    it 'sends batch notification' do
+      expect_next_instance_of(NotificationService) do |notification_service|
+        expect(notification_service).to receive_message_chain(:async, :new_review).with(kind_of(Review))
+      end
+
+      publish
+    end
+
+    it 'resolves todos for the MR' do
+      expect_any_instance_of(TodoService) do |todo_service|
+        expect(todo_service).to receive(:new_review).with(kind_of(Review), user)
+      end
 
       publish
     end
@@ -254,17 +252,6 @@ RSpec.describe DraftNotes::PublishService, feature_category: :code_review_workfl
       recorder = ActiveRecord::QueryRecorder.new(skip_cached: false) { publish }
 
       expect(recorder.count).not_to be > 116
-    end
-  end
-
-  context 'with no draft notes' do
-    let(:merge_request) { create(:merge_request) }
-
-    it 'creates the correct pub-sub event' do
-      expect(::Gitlab::EventStore).to receive(:publish)
-      expect(MergeRequests::DraftNotePublishedEvent).to receive(:new)
-
-      publish
     end
   end
 
@@ -393,9 +380,9 @@ RSpec.describe DraftNotes::PublishService, feature_category: :code_review_workfl
       expect(Note.find(note.id).discussion.resolved?).to be true
     end
 
-    it 'handles resolved discussions without sending notifications' do
+    it 'sends notifications if all threads are resolved' do
       expect_next_instance_of(MergeRequests::ResolvedDiscussionNotificationService) do |instance|
-        expect(instance).to receive(:execute).with(merge_request, send_notifications: false)
+        expect(instance).to receive(:execute).with(merge_request)
       end
 
       publish

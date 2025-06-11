@@ -18,8 +18,6 @@ import projectBoardQuery from './graphql/project_board.query.graphql';
 import listIssuesQuery from './graphql/lists_issues.query.graphql';
 import listDeferredQuery from './graphql/board_lists_deferred.query.graphql';
 
-export const BOARDS_ROUTE_NAME = 'boards';
-
 export const BoardType = {
   project: 'project',
   group: 'group',
@@ -32,14 +30,12 @@ export const ListType = {
   backlog: 'backlog',
   closed: 'closed',
   label: 'label',
-  status: 'status',
 };
 
 export const ListTypeTitles = {
   assignee: __('Assignee'),
   milestone: __('Milestone'),
   iteration: __('Iteration'),
-  status: __('Status'),
   label: __('Label'),
   backlog: __('Open'),
 };
@@ -163,7 +159,6 @@ export const FilterFields = {
     'search',
     'types',
     'weight',
-    'status',
   ],
 };
 

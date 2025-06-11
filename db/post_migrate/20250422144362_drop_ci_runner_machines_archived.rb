@@ -1,10 +1,10 @@
 # frozen_string_literal: true
 
-class DropCiRunnerMachinesArchived < Gitlab::Database::Migration[2.3]
+class DropCiRunnerMachinesArchived < Gitlab::Database::Migration[2.2]
   include Gitlab::Database::PartitioningMigrationHelpers::IndexHelpers
   include Gitlab::Database::PartitioningMigrationHelpers::TableManagementHelpers
 
-  milestone '18.0'
+  milestone '17.11'
 
   disable_ddl_transaction!
 
@@ -47,13 +47,14 @@ class DropCiRunnerMachinesArchived < Gitlab::Database::Migration[2.3]
   ].freeze
 
   def up
+    return unless table_exists?(ARCHIVED_TABLE_NAME)
+
     indexes = indexes_by_definition_for_table(ARCHIVED_TABLE_NAME, schema_name: connection.current_schema)
     indexes = fix_index_names(indexes)
 
     # rubocop:disable Migration/WithLockRetriesDisallowedMethod -- these are just helpers over allowed methods
     with_lock_retries do
-      # The archive table will be deleted, not TABLE_NAME
-      drop_nonpartitioned_archive_table(TABLE_NAME) if table_exists?(ARCHIVED_TABLE_NAME)
+      drop_nonpartitioned_archive_table(TABLE_NAME) # The archive table will be deleted, not TABLE_NAME
       rename_indexes_for_table(TABLE_NAME, indexes)
     end
     # rubocop:enable Migration/WithLockRetriesDisallowedMethod
@@ -105,6 +106,8 @@ class DropCiRunnerMachinesArchived < Gitlab::Database::Migration[2.3]
 
       ALTER TABLE ONLY #{ARCHIVED_TABLE_NAME}
         ADD CONSTRAINT #{ARCHIVED_TABLE_NAME}_pkey PRIMARY KEY (id);
+      ALTER TABLE ONLY #{ARCHIVED_TABLE_NAME}
+        ADD CONSTRAINT fk_rails_666b61f04f FOREIGN KEY (runner_id) REFERENCES ci_runners_archived(id) ON DELETE CASCADE;
 
       CREATE INDEX index_ci_runner_machines_on_contacted_at_desc_and_id_desc ON #{ARCHIVED_TABLE_NAME} USING btree (contacted_at DESC, id DESC);
       CREATE INDEX index_ci_runner_machines_on_created_at_and_id_desc ON #{ARCHIVED_TABLE_NAME} USING btree (created_at, id DESC);
