@@ -1,6 +1,5 @@
-import { shallowMount } from '@vue/test-utils';
+import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import YourWorkGroupsApp from '~/groups/your_work/components/app.vue';
-import groupCountsQuery from '~/groups/your_work/graphql/queries/group_counts.query.graphql';
 import {
   GROUP_DASHBOARD_TABS,
   SORT_OPTIONS,
@@ -25,7 +24,7 @@ describe('YourWorkGroupsApp', () => {
   };
 
   const createComponent = () => {
-    wrapper = shallowMount(YourWorkGroupsApp, { propsData: defaultPropsData });
+    wrapper = shallowMountExtended(YourWorkGroupsApp, { propsData: defaultPropsData });
   };
 
   beforeEach(() => {
@@ -49,9 +48,8 @@ describe('YourWorkGroupsApp', () => {
       initialSort: defaultPropsData.initialSort,
       programmingLanguages: [],
       eventTracking: {},
-      tabCountsQuery: groupCountsQuery,
-      tabCountsQueryErrorMessage: 'An error occurred loading the group counts.',
-      shouldUpdateActiveTabCountFromTabQuery: false,
+      tabCountsQuery: {},
+      tabCountsQueryErrorMessage: 'An error occurred loading the tab counts.',
       paginationType: PAGINATION_TYPE_OFFSET,
     });
   });
