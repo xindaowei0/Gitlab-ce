@@ -177,7 +177,7 @@
 }
 
 .job-log-line-number {
-  @apply gl-text-neutral-400 dark:gl-text-neutral-300;
+  @apply gl-text-neutral-400 dark:gl-text-neutral-300 gl-relative;
   padding-right: $gl-padding-8;
   margin-right: $gl-padding-8;
   min-width: $job-line-number-width;
@@ -190,6 +190,17 @@
     text-decoration: underline;
     @apply gl-text-neutral-400 dark:gl-text-neutral-300;
   }
+
+  &::before {
+    content: ' ';
+    display: block;
+    height: 24px;
+    position: absolute;
+    left: 0;
+    right: 0;
+    transform: translateY(-2.25px);
+  }
+
 }
 
 .job-log-time {

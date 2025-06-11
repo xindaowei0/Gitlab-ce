@@ -89,6 +89,16 @@
           visibility: visible;
         }
       }
+
+      &::after {
+        content: ' ';
+        display: block;
+        height: 24px;
+        position: absolute;
+        right: 0;
+        width: 24px;
+        transform: translateY(-2.5px);
+      }
     }
 
     &:last-of-type {
