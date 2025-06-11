@@ -53,7 +53,7 @@ module Gitlab
 
         # This is both the new and old paths for the diff_file
         def diff_paths
-          diff_files.flat_map(&:paths).uniq
+          diff_files.map(&:paths).flatten.uniq
         end
 
         def pagination_data

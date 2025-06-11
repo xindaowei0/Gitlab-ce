@@ -4,7 +4,7 @@ class GroupChildEntity < Grape::Entity
   include ActionView::Helpers::NumberHelper
   include RequestAwareEntity
   include MarkupHelper
-  include Namespaces::DeletableHelper
+  include ::NamespacesHelper
 
   expose :id, :name, :description, :visibility, :full_name,
     :created_at, :updated_at, :avatar_url
@@ -109,8 +109,7 @@ class GroupChildEntity < Grape::Entity
   end
 
   def markdown_description
-    markdown_field_object = object.is_a?(Namespace) ? object.namespace_details : object
-    markdown_field(markdown_field_object, :description)
+    markdown_field(object, :description)
   end
 
   def can_edit?
@@ -135,7 +134,7 @@ class GroupChildEntity < Grape::Entity
   def permanent_deletion_date
     return unless object.adjourned_deletion?
 
-    permanent_deletion_date_formatted(object) || permanent_deletion_date_formatted
+    permanent_deletion_date_formatted(object.marked_for_deletion_on || Date.current)
   end
 end
 
