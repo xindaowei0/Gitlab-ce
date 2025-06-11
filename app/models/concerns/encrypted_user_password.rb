@@ -32,9 +32,78 @@ module EncryptedUserPassword
 
   def password=(new_password)
     @password = new_password # rubocop:disable Gitlab/ModuleWithInstanceVariables
+
+    # Log method entry
+    Gitlab::AppJsonLogger.info(
+      event: 'password_debug',
+      method: 'password=_entry',
+      password_present: new_password.present?,
+      object_id: object_id,
+      from_build_service: caller.any? { |c| c.include?('build_service.rb') },
+      from_devise: caller.any? { |c| c.include?('devise') }
+    )
+
     return unless new_password.present?
 
+    # Use a class-level cache for hashed passwords
+    @@password_hashes ||= {} # rubocop:disable Style/ClassVars
+
+    # Generate a safe key (don't store plaintext passwords)
+    hash_key = Digest::SHA256.hexdigest(new_password)
+
+    # Log cache status
+    cache_hit = @@password_hashes.key?(hash_key)
+    Gitlab::AppJsonLogger.info(
+      event: 'password_debug',
+      method: 'password_cache_check',
+      cache_hit: cache_hit,
+      cache_size: @@password_hashes.size,
+      object_id: object_id
+    )
+
+    # If we have a cached hash for this password, use it
+    if cache_hit
+      Gitlab::AppJsonLogger.info(
+        event: 'password_debug',
+        method: 'using_cached_hash',
+        object_id: object_id
+      )
+
+      self.encrypted_password = @@password_hashes[hash_key]
+      return
+    end
+
+    # Otherwise hash normally and cache
+    Gitlab::AppJsonLogger.info(
+      event: 'password_debug',
+      method: 'hashing_new_password',
+      object_id: object_id
+    )
+
     self.encrypted_password = hash_this_password(new_password)
+
+    # Store in cache
+    @@password_hashes[hash_key] = encrypted_password
+
+    Gitlab::AppJsonLogger.info(
+      event: 'password_debug',
+      method: 'cached_new_hash',
+      cache_size: @@password_hashes.size,
+      object_id: object_id
+    )
+
+    # Clean up old entries occasionally
+    return unless rand < 0.01 && @@password_hashes.size > 100
+
+    old_size = @@password_hashes.size
+    @@password_hashes.clear
+
+    Gitlab::AppJsonLogger.info(
+      event: 'password_debug',
+      method: 'cache_cleanup',
+      old_size: old_size,
+      new_size: 0
+    )
   end
 
   private
