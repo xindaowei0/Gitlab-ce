@@ -1,9 +1,9 @@
 import { GlAlert, GlCollapsibleListbox, GlListboxItem } from '@gitlab/ui';
 import { GlAreaChart } from '@gitlab/ui/dist/charts';
-import { nextTick } from 'vue';
+import { shallowMount } from '@vue/test-utils';
 import MockAdapter from 'axios-mock-adapter';
 
-import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
+import { nextTick } from 'vue';
 import waitForPromises from 'helpers/wait_for_promises';
 import axios from '~/lib/utils/axios_utils';
 import { HTTP_STATUS_BAD_REQUEST, HTTP_STATUS_OK } from '~/lib/utils/http_status';
@@ -26,10 +26,10 @@ describe('Code Coverage', () => {
   const findListBoxItems = () => wrapper.findAllComponents(GlListboxItem);
   const findFirstListBoxItem = () => findListBoxItems().at(0);
   const findSecondListBoxItem = () => findListBoxItems().at(1);
-  const findDownloadButton = () => wrapper.findByTestId('download-button');
+  const findDownloadButton = () => wrapper.find('[data-testid="download-button"]');
 
   const createComponent = () => {
-    wrapper = shallowMountExtended(CodeCoverage, {
+    wrapper = shallowMount(CodeCoverage, {
       propsData: {
         graphEndpoint,
         graphStartDate,

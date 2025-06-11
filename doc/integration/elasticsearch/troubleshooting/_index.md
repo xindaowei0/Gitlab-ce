@@ -14,6 +14,6 @@ title: Troubleshooting Elasticsearch
 
 When working with Elasticsearch, you might encounter issues with:
 
-- [Access](access.md)
-- [Indexing and searching](indexing.md)
-- [Migrations](migrations.md)
+- [Elasticsearch access](access.md)
+- [Elasticsearch indexing](indexing.md)
+- [Elasticsearch migrations](migrations.md)

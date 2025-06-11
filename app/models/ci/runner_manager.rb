@@ -39,20 +39,18 @@ module Ci
 
     belongs_to :runner, class_name: 'Ci::Runner', inverse_of: :runner_managers
 
-    enum :creation_state, {
+    enum creation_state: {
       started: 0,
       finished: 100
-    }, suffix: true
+    }, _suffix: true
 
-    enum :runner_type, Runner.runner_types
+    enum runner_type: Runner.runner_types
 
     has_many :runner_manager_builds, inverse_of: :runner_manager, foreign_key: :runner_machine_id,
       class_name: 'Ci::RunnerManagerBuild'
     has_many :builds, through: :runner_manager_builds, class_name: 'Ci::Build'
     belongs_to :runner_version, inverse_of: :runner_managers, primary_key: :version, foreign_key: :version,
       class_name: 'Ci::RunnerVersion'
-
-    before_validation :ensure_organization_id, on: :update, if: :runner
 
     validates :runner, presence: true
     validates :runner_type, presence: true, on: :create
@@ -68,8 +66,7 @@ module Ci
 
     validate :no_sharding_key_id, if: :instance_type?
 
-    cached_attr_reader :version, :revision, :platform, :architecture, :ip_address, :contacted_at,
-      :executor_type, :creation_state
+    cached_attr_reader :version, :revision, :platform, :architecture, :ip_address, :contacted_at, :executor_type
 
     # The `STALE_TIMEOUT` constant defines the how far past the last contact or creation date a runner manager
     # will be considered stale
@@ -138,15 +135,11 @@ module Ci
         .transform_values { |s| Ci::RunnerVersion.statuses.key(s).to_sym }
     end
 
-    def self.ip_address_exists?(ip_address)
-      exists?(ip_address:)
-    end
-
     def uncached_contacted_at
       read_attribute(:contacted_at)
     end
 
-    def heartbeat(values)
+    def heartbeat(values, update_contacted_at: true)
       ##
       # We can safely ignore writes performed by a runner heartbeat. We do
       # not want to upgrade database connection proxy to use the primary
@@ -156,7 +149,7 @@ module Ci
         values = values&.slice(:version, :revision, :platform, :architecture, :ip_address, :config,
           :executor, :runtime_features) || {}
 
-        values.merge!(contacted_at: Time.current, creation_state: :finished)
+        values.merge!(contacted_at: Time.current, creation_state: :finished) if update_contacted_at
 
         if values.include?(:executor)
           values[:executor_type] = EXECUTOR_NAME_TO_TYPES.fetch(values.delete(:executor), :unknown)
@@ -170,10 +163,6 @@ module Ci
         # We save data without validation, it will always change due to `contacted_at`
         update_columns(values) if persist_cached_data?
       end
-    end
-
-    def supports_after_script_on_cancel?
-      !!runtime_features['cancel_gracefully']
     end
 
     private
@@ -194,13 +183,9 @@ module Ci
     end
 
     def no_sharding_key_id
-      errors.add(:runner_manager, 'cannot have sharding_key_id assigned') if sharding_key_id
-    end
+      return if sharding_key_id.nil?
 
-    def ensure_organization_id
-      return if Feature.disabled?(:populate_organization_id_in_runner_tables, runner.owner)
-
-      self.organization_id = runner.organization_id
+      errors.add(:runner_manager, 'cannot have sharding_key_id assigned')
     end
 
     def self.version_regex_expression_for_version(version)

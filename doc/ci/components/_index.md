@@ -3,7 +3,6 @@ stage: Verify
 group: Pipeline Authoring
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: CI/CD components
-description: Reusable, versioned CI/CD components for pipelines.
 ---
 
 {{< details >}}
@@ -26,7 +25,7 @@ description: Reusable, versioned CI/CD components for pipelines.
 A CI/CD component is a reusable single pipeline configuration unit. Use components
 to create a small part of a larger pipeline, or even to compose a complete pipeline configuration.
 
-A component can be configured with [input parameters](../inputs/_index.md) for more
+A component can be configured with [input parameters](../yaml/inputs.md) for more
 dynamic behavior.
 
 CI/CD components are similar to the other kinds of [configuration added with the `include` keyword](../yaml/includes.md),
@@ -95,7 +94,7 @@ The repository must contain:
 - A top level `templates/` directory that contains all the component configurations.
   You can define components in this directory:
   - In single files ending in `.yml` for each component, like `templates/secret-detection.yml`.
-  - In subdirectories containing `template.yml` files as entry points, for components
+  - In sub-directories containing `template.yml` files as entry points, for components
     that bundle together multiple related files. For example, `templates/secret-detection/template.yml`.
 
 {{< alert type="note" >}}
@@ -144,12 +143,6 @@ For example:
   - The `my-complex-component` component's configuration contains multiple files in a directory.
 
 ## Use a component
-
-Prerequisites:
-
-If you are a member of a parent group that contains the current group or project:
-
-- You must have the minimum role set by the visibility level of the project's parent group. For example, you must have at least the Reporter role if a parent project is set to **Private**.
 
 To add a component to a project's CI/CD configuration, use the [`include: component`](../yaml/_index.md#includecomponent)
 keyword. The component reference is formatted as `<fully-qualified-domain-name>/<project-path>/<component-name>@<specific-version>`,
@@ -475,7 +468,7 @@ stage is hardcoded, all pipelines using the component **must** either define
 the exact same stage, or [override](../yaml/includes.md#override-included-configuration-values)
 the configuration.
 
-The preferred method is to use the [`input` keyword](../inputs/_index.md) for dynamic
+The preferred method is to use the [`input` keyword](../yaml/inputs.md) for dynamic
 component configuration. The component user can specify the exact value they need.
 
 For example, to create a component with `stage` configuration that can be defined by users:
@@ -619,7 +612,7 @@ in your project, you can select **CI/CD Catalog**.
 Visibility of components in the CI/CD catalog follows the component source project's
 [visibility setting](../../user/public_access.md). Components with source projects set to:
 
-- Private are visible only to users assigned at least the Guest role for the source component project. To use a component, you must have at least the Reporter role.
+- Private are visible only to users assigned at least the Guest role for the source component project.
 - Internal are visible only to users logged into the GitLab instance.
 - Public are visible to anyone with access to the GitLab instance.
 
@@ -727,23 +720,22 @@ To publish the component project in the catalog again, you need to [publish a ne
 
 {{< history >}}
 
-- [Introduced for GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/433443) in GitLab 16.11
-- [Introduced for GitLab Self-Managed and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/issues/460125) in GitLab 18.1
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/433443) in GitLab 16.11
 
 {{< /history >}}
 
 Some CI/CD components are badged with an icon to show that the component was created
-and is maintained by users verified by GitLab or the instance administrator:
+and is maintained by users verified by GitLab:
 
-- GitLab-maintained ({{< icon name="tanuki-verified" >}}): GitLab.com components that are created and maintained by GitLab.
-- GitLab Partner ({{< icon name="partner-verified" >}}): GitLab.com components that are independently created
+- GitLab-maintained ({{< icon name="tanuki-verified" >}}): Components that are created and maintained by GitLab.
+- GitLab Partner ({{< icon name="partner-verified" >}}): Components that are independently created
   and maintained by a GitLab-verified partner.
 
   GitLab partners can contact a member of the GitLab Partner Alliance to have their
-  namespace on GitLab.com flagged as GitLab-verified. Then any CI/CD components located in the
+  namespace flagged as GitLab-verified. Then any CI/CD components located in the
   namespace are badged as GitLab Partner components. The Partner Alliance member
-  creates an [internal request issue (GitLab team members only)](https://gitlab.com/gitlab-com/support/internal-requests/-/issues/new?issuable_template=CI%20Catalog%20Badge%20Request)
-  on behalf of the verified partner.
+  creates an internal request issue on behalf of the verified partner (GitLab team members only):
+  `https://gitlab.com/gitlab-com/support/internal-requests/-/issues/new?issuable_template=CI%20Catalog%20Badge%20Request`.
 
   {{< alert type="warning" >}}
 
@@ -754,44 +746,6 @@ and is maintained by users verified by GitLab or the instance administrator:
   and any liability related thereto shall be between the publisher of the content and the end user.
 
   {{< /alert >}}
-
-- Verified creator ({{< icon name="check-sm" >}}): Components created and maintained by
-  a user verified by an administrator.
-
-#### Set a component as maintained by a verified creator
-
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced for GitLab Self-Managed and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/issues/460125) in GitLab 18.1
-
-{{< /history >}}
-
-A GitLab administrator can set a CI/CD component as created and maintained by a verified creator:
-
-1. Open GraphiQL in the instance with your administrator account, for example at: `https://gitlab.example.com/-/graphql-explorer`.
-1. Run this query, replacing `root-level-group` with the root namespace of the component to verify:
-
-   ```graphql
-   mutation {
-     verifiedNamespaceCreate(input: { namespacePath: "root-level-group",
-       verificationLevel: VERIFIED_CREATOR_SELF_MANAGED
-       }) {
-       errors
-     }
-   }
-   ```
-
-After the query completes, all components in projects in the root namespace are verified.
-The **Verified creator** badge displays next to the component names in the CI/CD catalog.
-
-To remove the badge from a component, repeat the query with `UNVERIFIED` for `verificationLevel`.
 
 ## Convert a CI/CD template to a component
 
@@ -882,7 +836,7 @@ you deliver to users, follow these best practices:
 - **Use protected branches**:
   - Use [protected branches](../../user/project/repository/branches/protected.md)
     for component project releases.
-  - Protect the default branch, and protect all release branches [using wildcard rules](../../user/project/repository/branches/protected.md#use-wildcard-rules).
+  - Protect the default branch, and protect all release branches [using wildcard rules](../../user/project/repository/branches/protected.md#protect-multiple-branches-with-wildcard-rules).
   - Require everyone submit merge requests for changes to protected branches. Set the
     **Allowed to push and merge** option to `No one` for protected branches.
   - Block force pushes to protected branches.

@@ -41,11 +41,18 @@
     }
 
     &.ui-gray {
-      @apply gl-bg-neutral-900;
+      background-color: $gray-900;
+      @apply gl-border;
     }
 
     &.ui-neutral {
-      @apply gl-bg-subtle gl-border;
+      background-color: $gray-50;
+
+      // stylelint-disable-next-line gitlab/no-gl-class
+      .gl-dark & {
+        background-color: $gray-950;
+        @apply gl-border;
+      }
     }
   }
 }

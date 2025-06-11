@@ -523,9 +523,9 @@ RSpec.describe Issues::UpdateService, :mailer, feature_category: :team_planning 
         end
 
         it 'creates system note about title change' do
-          note = find_note('<p>changed title')
+          note = find_note('changed title')
 
-          expect(note.note).to eq '<p>changed title from <code class="idiff"><span class="idiff left right deletion">Old</span> title</code> to <code class="idiff"><span class="idiff left right addition">New</span> title</code></p>'
+          expect(note.note).to eq 'changed title from **{-Old-} title** to **{+New+} title**'
         end
 
         it 'creates system note about discussion lock' do
@@ -1428,7 +1428,7 @@ RSpec.describe Issues::UpdateService, :mailer, feature_category: :team_planning 
       end
     end
 
-    context 'move issue to another project or group' do
+    context 'move issue to another project' do
       shared_examples 'move issue to another project' do
         let_it_be(:target_project) { create(:project) }
 
@@ -1438,11 +1438,11 @@ RSpec.describe Issues::UpdateService, :mailer, feature_category: :team_planning 
           end
 
           it 'calls the move service with the proper issue and project' do
-            expect_next_instance_of(::WorkItems::DataSync::MoveService) do |service|
+            expect_next_instance_of(move_service_class) do |service|
               expect(service).to receive(:execute).and_call_original
             end
 
-            new_issue = update_issue(target_container: target_project)
+            new_issue = update_issue(target_project: target_project)
 
             expect(new_issue.project).to eq(target_project)
             expect(new_issue.title).to eq(issue.title)
@@ -1450,16 +1450,22 @@ RSpec.describe Issues::UpdateService, :mailer, feature_category: :team_planning 
         end
       end
 
-      it_behaves_like 'move issue to another project'
+      context 'with work_item_move_and_clone disabled' do
+        it_behaves_like 'move issue to another project' do
+          let(:move_service_class) { Issues::MoveService }
 
-      context 'when target container is a group' do
-        context 'without access to the group' do
-          let_it_be(:target_container) { create(:group) }
+          before do
+            stub_feature_flags(work_item_move_and_clone: false)
+          end
+        end
+      end
 
-          it 'does not call any clone service' do
-            expect(WorkItems::DataSync::MoveService).not_to receive(:new)
+      context 'with work_item_move_and_clone enabled' do
+        it_behaves_like 'move issue to another project' do
+          let(:move_service_class) { ::WorkItems::DataSync::MoveService }
 
-            update_issue(target_container: target_container)
+          before do
+            stub_feature_flags(work_item_move_and_clone: true)
           end
         end
       end
@@ -1475,11 +1481,11 @@ RSpec.describe Issues::UpdateService, :mailer, feature_category: :team_planning 
           end
 
           it 'calls the move service with the proper issue and project' do
-            expect_next_instance_of(::WorkItems::DataSync::CloneService) do |service|
+            expect_next_instance_of(clone_service_class) do |service|
               expect(service).to receive(:execute).and_call_original
             end
 
-            new_issue = update_issue(target_clone_container: target_project)
+            new_issue = update_issue(target_clone_project: target_project)
 
             expect(new_issue.project).to eq(target_project)
             expect(new_issue.title).to eq(issue.title)
@@ -1487,11 +1493,11 @@ RSpec.describe Issues::UpdateService, :mailer, feature_category: :team_planning 
 
           context 'clone an issue with notes' do
             it 'calls the move service with the proper issue and project' do
-              expect_next_instance_of(::WorkItems::DataSync::CloneService) do |service|
+              expect_next_instance_of(clone_service_class) do |service|
                 expect(service).to receive(:execute).and_call_original
               end
 
-              new_issue = update_issue(target_clone_container: target_project, clone_with_notes: true)
+              new_issue = update_issue(target_clone_project: target_project, clone_with_notes: true)
 
               expect(new_issue.project).to eq(target_project)
               expect(new_issue.title).to eq(issue.title)
@@ -1501,17 +1507,23 @@ RSpec.describe Issues::UpdateService, :mailer, feature_category: :team_planning 
         end
       end
 
-      it_behaves_like 'clone an issue'
+      context 'with work_item_move_and_clone disabled' do
+        before do
+          stub_feature_flags(work_item_move_and_clone: false)
+        end
 
-      context 'when target container is a group' do
-        context 'without access to the group' do
-          let_it_be(:target_container) { create(:group) }
+        it_behaves_like 'clone an issue' do
+          let(:clone_service_class) { Issues::CloneService }
+        end
+      end
 
-          it 'does not call any clone service' do
-            expect(WorkItems::DataSync::CloneService).not_to receive(:new)
+      context 'with work_item_move_and_clone enabled' do
+        before do
+          stub_feature_flags(work_item_move_and_clone: true)
+        end
 
-            update_issue(target_clone_container: target_container, clone_with_notes: true)
-          end
+        it_behaves_like 'clone an issue' do
+          let(:clone_service_class) { ::WorkItems::DataSync::CloneService }
         end
       end
     end

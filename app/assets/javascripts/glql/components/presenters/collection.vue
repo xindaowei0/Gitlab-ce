@@ -1,12 +1,10 @@
 <script>
-import { GlIntersperse } from '@gitlab/ui';
 import NullPresenter from './null.vue';
 
 export default {
   name: 'CollectionPresenter',
   components: {
     NullPresenter,
-    GlIntersperse,
   },
   inject: ['presenter'],
   props: {
@@ -19,10 +17,10 @@ export default {
 };
 </script>
 <template>
-  <gl-intersperse separator=" ">
-    <span v-for="(field, index) in data.nodes" :key="index" class="gl-inline-block gl-pr-2">
+  <span>
+    <div v-for="(field, index) in data.nodes" :key="index" class="gl-inline-block gl-pr-2">
       <component :is="presenter.forField(field)" />
-    </span>
+    </div>
     <null-presenter v-if="!data.nodes.length" />
-  </gl-intersperse>
+  </span>
 </template>

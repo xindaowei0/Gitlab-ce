@@ -889,14 +889,10 @@ RSpec.describe API::Ci::Pipelines, feature_category: :continuous_integration do
             { 'Content-Type' => 'application/x-www-form-urlencoded' }
           end
 
-          let(:transformed_values) do
-            inputs.transform_values { |value| value.is_a?(String) ? value : value.to_json }
-          end
-
           subject(:post_request) do
             post api("/projects/#{project.id}/pipeline", user),
               headers: headers,
-              params: { ref: project.default_branch, inputs: transformed_values }
+              params: { ref: project.default_branch, inputs: inputs.transform_values(&:to_json) }
           end
 
           it_behaves_like 'creating a succesful pipeline'
@@ -1095,11 +1091,11 @@ RSpec.describe API::Ci::Pipelines, feature_category: :continuous_integration do
 
           expect(response).to have_gitlab_http_status(:ok)
           expect(json_response).to contain_exactly({
-            "variable_type" => "env_var",
-            "key" => "foo",
-            "value" => "bar",
-            "raw" => false
-          })
+                                                     "variable_type" => "env_var",
+                                                     "key" => "foo",
+                                                     "value" => "bar",
+                                                     "raw" => false
+                                                   })
         end
       end
     end
@@ -1121,11 +1117,11 @@ RSpec.describe API::Ci::Pipelines, feature_category: :continuous_integration do
 
           expect(response).to have_gitlab_http_status(:ok)
           expect(json_response).to contain_exactly({
-            "variable_type" => "env_var",
-            "key" => "foo",
-            "value" => "bar",
-            "raw" => false
-          })
+                                                     "variable_type" => "env_var",
+                                                     "key" => "foo",
+                                                     "value" => "bar",
+                                                     "raw" => false
+                                                   })
         end
       end
 
@@ -1232,7 +1228,7 @@ RSpec.describe API::Ci::Pipelines, feature_category: :continuous_integration do
       put api("/projects/#{project.id}/pipelines/#{pipeline.id}/metadata", current_user), params: { name: name }
     end
 
-    it_behaves_like 'enforcing job token policies', :admin_pipelines do
+    it_behaves_like 'enforcing job token policies', :admin_jobs do
       let(:request) do
         put api("/projects/#{source_project.id}/pipelines/#{pipeline.id}/metadata"),
           params: { name: name, job_token: target_job.token }
@@ -1365,14 +1361,14 @@ RSpec.describe API::Ci::Pipelines, feature_category: :continuous_integration do
           expect(response).to have_gitlab_http_status(:ok)
           expect(json_response['status']).to eq('canceling')
         end
-      end
 
-      context 'when cancel_gracefully is not supported by the runner' do
-        it 'cancels builds', :sidekiq_inline do
-          post api("/projects/#{project.id}/pipelines/#{pipeline.id}/cancel", user)
+        context 'when cancel_gracefully is not supported by the runner' do
+          it 'cancels builds', :sidekiq_inline do
+            post api("/projects/#{project.id}/pipelines/#{pipeline.id}/cancel", user)
 
-          expect(response).to have_gitlab_http_status(:ok)
-          expect(json_response['status']).to eq('canceled')
+            expect(response).to have_gitlab_http_status(:ok)
+            expect(json_response['status']).to eq('canceled')
+          end
         end
       end
     end

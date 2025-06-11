@@ -1,17 +1,7 @@
 <script>
-import {
-  GlIcon,
-  GlLink,
-  GlDisclosureDropdown,
-  GlDisclosureDropdownItem,
-  GlTooltipDirective,
-  GlDropdownDivider,
-} from '@gitlab/ui';
-import { __ } from '~/locale';
+import { GlIcon, GlLink, GlDisclosureDropdown, GlDisclosureDropdownItem } from '@gitlab/ui';
 import TooltipOnTruncate from '~/vue_shared/directives/tooltip_on_truncate';
 import toast from '~/vue_shared/plugins/global_toast';
-import { visitUrl } from '~/lib/utils/url_utility';
-import { createBranchMRApiPathHelper } from '~/work_items/utils';
 
 export default {
   components: {
@@ -19,10 +9,8 @@ export default {
     GlLink,
     GlDisclosureDropdown,
     GlDisclosureDropdownItem,
-    GlDropdownDivider,
   },
   directives: {
-    GlTooltip: GlTooltipDirective,
     TooltipOnTruncate,
   },
   props: {
@@ -35,19 +23,6 @@ export default {
       required: false,
       default: false,
     },
-    canCreateMergeRequest: {
-      type: Boolean,
-      required: false,
-      default: true,
-    },
-    workItemFullPath: {
-      type: String,
-      required: true,
-    },
-    workItemIid: {
-      type: String,
-      required: true,
-    },
   },
   computed: {
     branchName() {
@@ -55,9 +30,6 @@ export default {
     },
     branchComparePath() {
       return this.itemContent?.comparePath;
-    },
-    iconTooltip() {
-      return __('Branch');
     },
   },
   methods: {
@@ -71,29 +43,14 @@ export default {
     closeDropdown() {
       this.$refs.branchMoreActions.close();
     },
-    createMergeRequest() {
-      const path = createBranchMRApiPathHelper.createMR({
-        fullPath: this.workItemFullPath,
-        workItemIid: this.workItemIid,
-        sourceBranch: this.branchName,
-      });
-
-      visitUrl(path);
-    },
   },
 };
 </script>
 
 <template>
-  <div class="gl-flex gl-w-full gl-justify-between gl-gap-3">
-    <div class="flex-xl-nowrap gl-flex gl-w-19/20 gl-flex-wrap gl-items-center gl-gap-3">
-      <gl-icon
-        v-gl-tooltip
-        :title="iconTooltip"
-        name="branch"
-        variant="default"
-        class="gl-shrink-0"
-      />
+  <div class="gl-flex gl-w-full gl-justify-between">
+    <div class="flex-xl-nowrap gl-flex gl-w-19/20 gl-flex-wrap gl-items-center gl-gap-2">
+      <gl-icon name="branch" variant="default" class="gl-shrink-0" />
       <gl-link
         v-tooltip-on-truncate
         :href="branchComparePath"
@@ -115,14 +72,6 @@ export default {
       no-caret
       placement="bottom-end"
     >
-      <gl-disclosure-dropdown-item
-        v-if="canCreateMergeRequest"
-        data-testid="branch-create-merge-request"
-        @action="createMergeRequest"
-      >
-        <template #list-item>{{ __('Create merge request') }}</template>
-      </gl-disclosure-dropdown-item>
-      <gl-dropdown-divider v-if="canCreateMergeRequest" />
       <gl-disclosure-dropdown-item
         data-testid="branch-copy-name"
         :data-clipboard-text="branchName"

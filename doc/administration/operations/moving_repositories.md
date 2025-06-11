@@ -1,5 +1,5 @@
 ---
-stage: Data Access
+stage: Systems
 group: Gitaly
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Moving repositories managed by GitLab
@@ -19,7 +19,7 @@ You can move all repositories managed by GitLab to another file system or anothe
 The GitLab API is the recommended way to move Git repositories:
 
 - Between servers.
-- Between different storages.
+- Between different storage.
 - From single-node Gitaly to Gitaly Cluster.
 
 For more information, see:
@@ -88,7 +88,7 @@ To move all projects by using the API:
    "https://gitlab.example.com/api/v4/projects?repository_storage=<original_storage_name>"
    ```
 
-   Alternatively use [the rails console](rails_console.md) to confirm that all
+   Alternatively use [the rails console](../operations/rails_console.md) to confirm that all
    projects have moved. Run the following in the rails console:
 
    ```ruby
@@ -116,7 +116,7 @@ To move all snippets by using the API:
    - The moves are in progress. Re-query the repository move until it completes successfully.
    - The moves have failed. Most failures are temporary and are solved by rescheduling the move.
 
-1. After the moves are complete, use [the rails console](rails_console.md) to confirm
+1. After the moves are complete, use [the rails console](../operations/rails_console.md) to confirm
    that all snippets have moved. No snippets should be returned for the original storage. Run the
    following in the rails console:
 
@@ -153,7 +153,7 @@ To move all groups by using the API:
    - The moves are in progress. Re-query the repository move until it completes successfully.
    - The moves have failed. Most failures are temporary and are solved by rescheduling the move.
 
-1. After the moves are complete, use [the rails console](rails_console.md) to confirm
+1. After the moves are complete, use [the rails console](../operations/rails_console.md) to confirm
    that all groups have moved. No groups should be returned for the original storage. Run the
    following in the rails console:
 
@@ -250,7 +250,7 @@ sudo -u git  sh -c 'rsync -a --delete /var/opt/gitlab/git-data/repositories/. \
   /mnt/gitlab/repositories'
 ```
 
-The `/.` in the previous command is very important, without it you can
+The `/.` in the command above is very important, without it you can
 get the wrong directory structure in the target directory.
 If you want to see progress, replace `-a` with `-av`.
 

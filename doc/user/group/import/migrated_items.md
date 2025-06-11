@@ -37,24 +37,23 @@ Group items that are migrated to the destination GitLab instance include:
 
 <!-- vale gitlab_base.OutdatedVersions = NO -->
 
-| Group item                | Introduced in |
-| ------------------------- | ------------- |
-| Badges                    | [GitLab 13.11](https://gitlab.com/gitlab-org/gitlab/-/issues/292431) |
-| Board lists               | [GitLab 13.7](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/24863) |
-| Boards                    | [GitLab 13.7](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/18938) |
-| Epics <sup>1</sup>        | [GitLab 13.7](https://gitlab.com/gitlab-org/gitlab/-/issues/250281) |
-| Group labels <sup>2</sup> | [GitLab 13.9](https://gitlab.com/gitlab-org/gitlab/-/issues/292429) |
-| Group milestones          | [GitLab 13.10](https://gitlab.com/gitlab-org/gitlab/-/issues/292427) |
-| Iteration cadences        | [GitLab 15.4](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/96570) |
-| Iterations                | [GitLab 13.10](https://gitlab.com/gitlab-org/gitlab/-/issues/292428) |
-| Members <sup>3</sup>      | [GitLab 13.9](https://gitlab.com/gitlab-org/gitlab/-/issues/299415) |
-| Namespace settings        | [GitLab 14.10](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/85128) |
-| Release milestones        | [GitLab 15.0](https://gitlab.com/gitlab-org/gitlab/-/issues/339422) |
-| Subgroups                 | [GitLab 13.7](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/18938) |
-| Uploads                   | [GitLab 13.7](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/18938) |
-| Wikis                     | [GitLab 14.6](https://gitlab.com/gitlab-org/gitlab/-/issues/345923) |
+| Group item           | Introduced in                                                               |
+|:---------------------|:----------------------------------------------------------------------------|
+| Badges               | [GitLab 13.11](https://gitlab.com/gitlab-org/gitlab/-/issues/292431)        |
+| Boards               | [GitLab 13.7](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/18938)  |
+| Board lists          | [GitLab 13.7](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/24863)  |
+| Epics <sup>1</sup>   | [GitLab 13.7](https://gitlab.com/gitlab-org/gitlab/-/issues/250281)         |
+| Group labels <sup>2</sup> | [GitLab 13.9](https://gitlab.com/gitlab-org/gitlab/-/issues/292429)    |
+| Iterations           | [GitLab 13.10](https://gitlab.com/gitlab-org/gitlab/-/issues/292428)        |
+| Iteration cadences   | [GitLab 15.4](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/96570)  |
+| Members <sup>3</sup> | [GitLab 13.9](https://gitlab.com/gitlab-org/gitlab/-/issues/299415) |
+| Group milestones     | [GitLab 13.10](https://gitlab.com/gitlab-org/gitlab/-/issues/292427)        |
+| Namespace settings   | [GitLab 14.10](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/85128) |
+| Release milestones   | [GitLab 15.0](https://gitlab.com/gitlab-org/gitlab/-/issues/339422)         |
+| Subgroups            | [GitLab 13.7](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/18938)  |
+| Uploads              | [GitLab 13.7](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/18938)  |
 
-**Footnotes**:
+**Footnotes:**
 
 1. State and state ID [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/28203) in GitLab 13.7.
    Label associations [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/62074) in GitLab 13.12.
@@ -75,10 +74,8 @@ Some group items are excluded from migration because they:
   - Deploy tokens
   - Webhooks
 - Are not supported:
-  - Custom fields
-  - Iteration cadence settings
-  - Pending member invitations
   - Push rules
+  - Iteration cadence settings
 
 ## Migrated project items
 
@@ -155,7 +152,7 @@ Project items that are migrated to the destination GitLab instance include:
 
 <!-- vale gitlab_base.OutdatedVersions = YES -->
 
-**Footnotes**:
+**Footnotes:**
 
 1. Imported branches respect the [default branch protection settings](../../project/repository/branches/protected.md) of the destination group.
    These settings might cause an unprotected branch to be imported as protected.
@@ -222,8 +219,8 @@ Setting-related project items that are migrated to the destination GitLab instan
 Some project items are excluded from migration because they:
 
 - Might contain sensitive information:
-  - CI/CD job logs
   - CI/CD variables
+  - CI/CD job logs
   - Container registry images
   - Deploy keys
   - Deploy tokens
@@ -234,16 +231,7 @@ Some project items are excluded from migration because they:
   - Webhooks
 - Are not supported:
   - Agents
-  - Container registry
-  - Custom fields
-  - Environments
-  - Feature flags
-  - Infrastructure registry
-  - Instance administrators in branch protection rules when migrating
-    from GitLab Self-Managed to GitLab.com or GitLab Dedicated
-  - Linked issues
   - Merge request approval rules
-  - Wiki comments
 
     {{< alert type="note" >}}
 
@@ -251,11 +239,10 @@ Some project items are excluded from migration because they:
 
     {{< /alert >}}
 
-  - Merge request dependencies
+  - Container registry
+  - Environments
+  - Feature flags
+  - Infrastructure registry
   - Package registry
   - Pages domains
-  - Pending member invitations
   - Remote mirrors
-- Do not contain recoverable data:
-  - Merge requests with no diff or source information
-    (for more information, see [issue 537943](https://gitlab.com/gitlab-org/gitlab/-/issues/537943))

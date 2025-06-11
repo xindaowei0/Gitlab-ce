@@ -56,7 +56,7 @@ export const CLUSTER_TYPES = {
 export const MAX_REQUESTS = 3;
 
 export const STATUSES = {
-  default: { className: 'gl-bg-default', title: __('Unknown') },
+  default: { className: 'gl-bg-white', title: __('Unknown') },
   disabled: { className: 'disabled', title: __('Disabled') },
   created: { className: 'bg-success', title: __('Connected') },
   unreachable: { className: 'bg-danger', title: __('Unreachable') },
@@ -98,12 +98,17 @@ export const I18N_AGENT_TOKEN = {
   ),
   tokenSubtitle: s__('ClusterAgents|The agent uses the token to connect with GitLab.'),
 
-  basicInstallTitle: s__('ClusterAgents|Install using Helm'),
+  basicInstallTitle: s__('ClusterAgents|Install using Helm (recommended)'),
   basicInstallBody: s__(
     'ClusterAgents|From a terminal, connect to your cluster and run this command. The token is included in the command.',
   ),
   helmVersionText: s__(
     'ClusterAgents|Use a Helm version compatible with your Kubernetes version (see %{linkStart}Helm version support policy%{linkEnd}).',
+  ),
+
+  advancedInstallTitle: s__('ClusterAgents|Advanced installation methods'),
+  advancedInstallBody: s__(
+    'ClusterAgents|%{linkStart}View the documentation%{linkEnd} for advanced installation. Ensure you have your access token available.',
   ),
 };
 
@@ -113,7 +118,7 @@ export const I18N_AGENT_MODAL = {
   registerAgentButton: s__('ClusterAgents|Create and register'),
   close: __('Close'),
   cancel: __('Cancel'),
-  learnMore: __('Learn more'),
+  learMore: __('Learn more.'),
 
   modalTitle: s__('ClusterAgents|Connect a Kubernetes cluster'),
   modalBody: s__('ClusterAgents|Create a new agent to register with GitLab.'),
@@ -153,7 +158,7 @@ export const AGENT_STATUSES = {
   inactive: {
     name: s__('ClusterAgents|Not connected'),
     icon: 'status-alert',
-    class: 'gl-text-danger',
+    class: 'gl-text-red-500',
     tooltip: {
       title: s__('ClusterAgents|Agent might not be connected to GitLab'),
       body: sprintf(

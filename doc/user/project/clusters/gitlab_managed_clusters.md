@@ -65,7 +65,7 @@ To clear the cache:
 
 ## Base domain
 
-Specifying a base domain automatically sets `KUBE_INGRESS_BASE_DOMAIN` as a deployment variable.
+Specifying a base domain automatically sets `KUBE_INGRESS_BASE_DOMAIN` as an deployment variable.
 If you are using [Auto DevOps](../../../topics/autodevops/_index.md), this domain is used for the different
 stages. For example, Auto Review Apps and Auto Deploy.
 
@@ -77,20 +77,20 @@ You can either:
 
 To determine the external Ingress IP address, or external Ingress hostname:
 
-- If the cluster is on GKE:
+- *If the cluster is on GKE*:
   1. Select the **Google Kubernetes Engine** link in the **Advanced settings**,
      or go directly to the [Google Kubernetes Engine dashboard](https://console.cloud.google.com/kubernetes/).
   1. Select the proper project and cluster.
   1. Select **Connect**.
   1. Execute the `gcloud` command in a local terminal or using the **Cloud Shell**.
 
-- If the cluster is not on GKE: Follow the specific instructions for your
+- *If the cluster is not on GKE*: Follow the specific instructions for your
   Kubernetes provider to configure `kubectl` with the right credentials.
   The output of the following examples show the external endpoint of your
   cluster. This information can then be used to set up DNS entries and forwarding
   rules that allow external access to your deployed applications.
 
-Depending on your Ingress, the external IP address can be retrieved in various ways.
+Depending an your Ingress, the external IP address can be retrieved in various ways.
 This list provides a generic solution, and some GitLab-specific approaches:
 
 - In general, you can list the IP addresses of all load balancers by running:

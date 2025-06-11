@@ -25,7 +25,11 @@ module Gitlab
         @email = email
         @gl_id = gl_id
 
-        @timezone = convert_timezone(timezone)
+        @timezone = if Feature.enabled?(:add_timezone_to_web_operations)
+                      convert_timezone(timezone)
+                    else
+                      system_timezone
+                    end
       end
 
       def ==(other)

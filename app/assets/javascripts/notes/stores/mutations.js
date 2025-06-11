@@ -2,7 +2,6 @@ import { isEqual } from 'lodash';
 import { STATUS_CLOSED, STATUS_REOPENED } from '~/issues/constants';
 import { isInMRPage } from '~/lib/utils/common_utils';
 import * as constants from '../constants';
-import createState from './state';
 import * as types from './mutation_types';
 import * as utils from './utils';
 
@@ -38,10 +37,11 @@ export default {
         discussion.truncated_diff_lines = utils.prepareDiffLines(discussion.truncated_diff_lines);
       }
 
-      const notes = [{ ...note }];
-      delete notes[0].base_discussion;
+      // note.base_discussion = undefined; // No point keeping a reference to this
+      delete note.base_discussion;
+      discussion.notes = [note];
 
-      state.discussions.push({ ...discussion, notes });
+      state.discussions.push(discussion);
     }
   },
 
@@ -450,8 +450,5 @@ export default {
   },
   [types.SET_MERGE_REQUEST_FILTERS](state, value) {
     state.mergeRequestFilters = value;
-  },
-  reset(state) {
-    Object.assign(state, createState());
   },
 };

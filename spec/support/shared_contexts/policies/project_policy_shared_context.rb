@@ -29,7 +29,7 @@ RSpec.shared_context 'ProjectPolicy context' do
       award_emoji create_issue create_note
       create_project read_issue_board read_issue read_issue_iid read_issue_link
       read_label read_issue_board_list read_milestone read_note read_project
-      read_project_for_iids read_project_member read_project_metadata read_release read_snippet
+      read_project_for_iids read_project_member read_release read_snippet
       read_wiki upload_file
     ]
   end
@@ -100,7 +100,7 @@ RSpec.shared_context 'ProjectPolicy context' do
       archive_project change_namespace change_visibility_level destroy_issue
       destroy_merge_request manage_owners remove_fork_project remove_project
       set_issue_created_at set_issue_iid set_issue_updated_at
-      set_note_created_at create_container_registry_protection_immutable_tag_rule
+      set_note_created_at
     ]
   end
 

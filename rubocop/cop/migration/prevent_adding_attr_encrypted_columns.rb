@@ -7,7 +7,7 @@ module RuboCop
     module Migration
       # Cop that prevents introducing `encrypted_*` columns (used by the `attr_encrypted` gem).
       #
-      # @example
+      # @examples
       #
       #   # bad
       #   class CreateAuditEventsInstanceAmazonS3Configurations < ActiveRecord::Migration[6.0]
@@ -61,8 +61,6 @@ module RuboCop
           )
         PATTERN
 
-        # @!method attr_encrypted_columns(node) {yield(send_node, column_name)}
-        #   @param [RuboCop::AST::Node] node
         def_node_matcher :attr_encrypted_columns, <<~PATTERN
           (def !:down args {#{ADD_COLUMN_PATTERN} | #{CREATE_TABLE_PATTERN}})
         PATTERN
@@ -95,7 +93,7 @@ module RuboCop
         end
 
         def resolve_constant(node)
-          return node.value unless node.const_type?
+          return node.value unless node.type == :const
 
           node.ancestors.each do |ancestor|
             constant = find_constant(ancestor, node.short_name)
@@ -114,7 +112,7 @@ module RuboCop
         end
 
         def constant_assignment_matches?(node, name)
-          node.casgn_type? && node.name == name
+          node.type == :casgn && node.name == name
         end
 
         def valid_node?(node)

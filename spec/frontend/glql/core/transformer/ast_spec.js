@@ -1,6 +1,5 @@
 import { transformAstToDisplayFields } from '~/glql/core/transformer/ast';
 import * as ast from '~/glql/core/parser/ast';
-import { derivedFields } from '~/glql/core/transformer/derived_fields';
 
 describe('transformAstToDisplayFields', () => {
   it('transforms a single field name', () => {
@@ -24,21 +23,6 @@ describe('transformAstToDisplayFields', () => {
       { key: 'title', label: 'Title', name: 'title' },
       { key: 'descriptionHtml', label: 'Description', name: 'descriptionHtml' },
       { key: 'createdAt', label: 'Created at', name: 'createdAt' },
-    ]);
-  });
-
-  it('transforms multiple field names with aliases correctly', () => {
-    const input = ast.collection(
-      ast.fieldName('title').withAlias(ast.string('Custom Title')),
-      ast.fieldName('description').withAlias(ast.string('Details')),
-      ast.fieldName('createdAt').withAlias(ast.string('Created')),
-    );
-
-    const result = transformAstToDisplayFields(input);
-    expect(result).toEqual([
-      { key: 'title', label: 'Custom Title', name: 'title' },
-      { key: 'descriptionHtml', label: 'Details', name: 'descriptionHtml' },
-      { key: 'createdAt', label: 'Created', name: 'createdAt' },
     ]);
   });
 
@@ -89,17 +73,6 @@ describe('transformAstToDisplayFields', () => {
       },
       { key: 'descriptionHtml', label: 'Description', name: 'descriptionHtml' },
     ]);
-  });
-
-  it('gets transformer for derived field', () => {
-    const input = ast.fieldName('lastComment');
-    const result = transformAstToDisplayFields(input);
-    expect(result).toEqual({
-      key: 'lastComment',
-      label: 'Last comment',
-      name: 'lastComment',
-      transform: derivedFields.lastComment,
-    });
   });
 
   it('throws an error for unknown AST node types', () => {

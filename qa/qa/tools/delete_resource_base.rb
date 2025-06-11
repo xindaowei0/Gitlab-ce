@@ -12,13 +12,15 @@ module QA
 
       ITEMS_PER_PAGE = '100'
       PAGE_CUTOFF = '10'
-      SANDBOX_GROUPS = %w[gitlab-e2e-sandbox-group-1
-        gitlab-e2e-sandbox-group-2
-        gitlab-e2e-sandbox-group-3
-        gitlab-e2e-sandbox-group-4
-        gitlab-e2e-sandbox-group-5
-        gitlab-e2e-sandbox-group-6
-        gitlab-e2e-sandbox-group-7].freeze
+      SANDBOX_GROUPS = %w[gitlab-qa-sandbox-group
+        gitlab-qa-sandbox-group-0
+        gitlab-qa-sandbox-group-1
+        gitlab-qa-sandbox-group-2
+        gitlab-qa-sandbox-group-3
+        gitlab-qa-sandbox-group-4
+        gitlab-qa-sandbox-group-5
+        gitlab-qa-sandbox-group-6
+        gitlab-qa-sandbox-group-7].freeze
 
       def initialize(dry_run: false)
         %w[GITLAB_ADDRESS GITLAB_QA_ACCESS_TOKEN].each do |var|

@@ -49,7 +49,7 @@ module Sidebars
           end
 
           ::Sidebars::MenuItem.new(
-            title: _('Container registry'),
+            title: _('Container Registry'),
             link: group_container_registries_path(context.group),
             super_sidebar_parent: ::Sidebars::Groups::SuperSidebarMenus::DeployMenu,
             active_routes: { controller: 'groups/registry/repositories' },
@@ -107,5 +107,3 @@ module Sidebars
     end
   end
 end
-
-Sidebars::Groups::Menus::PackagesRegistriesMenu.prepend_mod_with('Sidebars::Groups::Menus::PackagesRegistriesMenu')

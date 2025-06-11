@@ -8,6 +8,7 @@ import { __ } from '~/locale';
 import { DRAG_DELAY } from '~/sortable/constants';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import FilteredSearchBar from '~/vue_shared/components/filtered_search_bar/filtered_search_bar_root.vue';
+import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 
 import issuableEventHub from '~/issues/list/eventhub';
 import { DEFAULT_SKELETON_COUNT, PAGE_SIZE_STORAGE_KEY } from '../constants';
@@ -43,6 +44,7 @@ export default {
     LocalStorageSync,
     EmptyResult,
   },
+  mixins: [glFeatureFlagMixin()],
   props: {
     namespace: {
       type: String,
@@ -227,7 +229,7 @@ export default {
       required: false,
       default: '',
     },
-    detailLoading: {
+    addPadding: {
       type: Boolean,
       required: false,
       default: false,
@@ -258,6 +260,9 @@ export default {
     },
     issuablesWrapper() {
       return this.isManualOrdering ? VueDraggable : 'ul';
+    },
+    gridViewFeatureEnabled() {
+      return Boolean(this.glFeatures?.issuesGridView);
     },
     hasItems() {
       return this.issuables.length > 0;
@@ -324,19 +329,21 @@ export default {
 
 <template>
   <div class="issuable-list-container">
-    <slot name="list-header">
-      <issuable-tabs
-        :tabs="tabs"
-        :tab-counts="tabCounts"
-        :current-tab="currentTab"
-        :truncate-counts="truncateCounts"
-        @click="$emit('click-tab', $event)"
-      >
-        <template #nav-actions>
-          <slot name="nav-actions"></slot>
-        </template>
-      </issuable-tabs>
-    </slot>
+    <issuable-tabs
+      :add-padding="addPadding"
+      :tabs="tabs"
+      :tab-counts="tabCounts"
+      :current-tab="currentTab"
+      :truncate-counts="truncateCounts"
+      @click="$emit('click-tab', $event)"
+    >
+      <template #nav-actions>
+        <slot name="nav-actions"></slot>
+      </template>
+      <template #title>
+        <slot name="title"></slot>
+      </template>
+    </issuable-tabs>
     <filtered-search-bar
       :namespace="namespace"
       :recent-searches-storage-key="recentSearchesStorageKey"
@@ -404,7 +411,6 @@ export default {
           :show-work-item-type-icon="showWorkItemTypeIcon"
           :prevent-redirect="preventRedirect"
           :is-active="isIssuableActive(issuable)"
-          :detail-loading="detailLoading"
           @checked-input="handleIssuableCheckedInput(issuable, $event)"
           @select-issuable="$emit('select-issuable', $event)"
         >
@@ -444,9 +450,6 @@ export default {
           <template #health-status>
             <slot name="health-status" :issuable="issuable"></slot>
           </template>
-          <template #custom-status>
-            <slot name="custom-status" :issuable="issuable"></slot>
-          </template>
         </issuable-item>
       </component>
       <div v-else-if="issuables.length > 0 && isGridView">
@@ -456,10 +459,7 @@ export default {
       <slot v-else-if="!error" name="empty-state"></slot>
     </template>
 
-    <div
-      data-testid="list-footer"
-      class="gl-relative gl-mt-6 gl-flex gl-justify-between md:!gl-justify-center"
-    >
+    <div class="gl-relative gl-mt-6 gl-flex gl-justify-between md:!gl-justify-center">
       <gl-keyset-pagination
         v-if="showPaginationControls && useKeysetPagination"
         :has-next-page="hasNextPage"

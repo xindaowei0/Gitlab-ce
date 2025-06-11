@@ -2,7 +2,7 @@
 
 require "spec_helper"
 
-RSpec.describe "Compare", :js, feature_category: :source_code_management do
+RSpec.describe "Compare", :js, feature_category: :groups_and_projects do
   let(:user)    { create(:user) }
   let(:project) { create(:project, :repository) }
 
@@ -11,20 +11,16 @@ RSpec.describe "Compare", :js, feature_category: :source_code_management do
     sign_in user
   end
 
-  describe "compare view of branches" do
+  shared_examples "compare view of branches" do
     shared_examples 'compares branches' do
       it 'compares branches' do
         visit project_compare_index_path(project, from: 'master', to: 'master')
 
         select_using_dropdown 'from', 'feature'
-        within('.js-compare-from-dropdown') do
-          expect(find_by_testid('base-dropdown-toggle')).to have_content("feature")
-        end
+        expect(find('.js-compare-from-dropdown .gl-dropdown-button-text')).to have_content('feature')
 
         select_using_dropdown 'to', 'binary-encoding'
-        within('.js-compare-to-dropdown') do
-          expect(find_by_testid('base-dropdown-toggle')).to have_content("binary-encoding")
-        end
+        expect(find('.js-compare-to-dropdown .gl-dropdown-button-text')).to have_content('binary-encoding')
 
         click_button 'Compare'
 
@@ -36,12 +32,8 @@ RSpec.describe "Compare", :js, feature_category: :source_code_management do
     it "pre-populates fields" do
       visit project_compare_index_path(project, from: "master", to: "master")
 
-      within('.js-compare-from-dropdown') do
-        expect(find_by_testid('base-dropdown-toggle')).to have_content("master")
-      end
-      within('.js-compare-to-dropdown') do
-        expect(find_by_testid('base-dropdown-toggle')).to have_content("master")
-      end
+      expect(find(".js-compare-from-dropdown .gl-dropdown-button-text")).to have_content("master")
+      expect(find(".js-compare-to-dropdown .gl-dropdown-button-text")).to have_content("master")
     end
 
     it_behaves_like 'compares branches'
@@ -107,7 +99,7 @@ RSpec.describe "Compare", :js, feature_category: :source_code_management do
 
       find(".js-compare-from-dropdown .compare-dropdown-toggle").click
 
-      expect(find(".js-compare-from-dropdown .gl-new-dropdown-contents")).to have_selector('li.gl-new-dropdown-item', count: 1)
+      expect(find(".js-compare-from-dropdown .gl-dropdown-contents")).to have_selector('li.gl-dropdown-item', count: 1)
     end
 
     context 'when commit has overflow', :js do
@@ -156,36 +148,17 @@ RSpec.describe "Compare", :js, feature_category: :source_code_management do
         expect(page).not_to have_content 'Commits on Source (29)'
       end
     end
-
-    context 'when displayed with rapid_diffs' do
-      let(:from) { RepoHelpers.sample_commit.parent_id }
-      let(:to) { RepoHelpers.sample_commit.id }
-      let(:compare) { CompareService.new(project, to).execute(project, from) }
-      let(:diffs) { compare.diffs }
-
-      before do
-        visit project_compare_path(project, from: from, to: to, rapid_diffs: true)
-
-        wait_for_requests
-      end
-
-      it_behaves_like 'Rapid Diffs application'
-    end
   end
 
-  describe "compare view of tags" do
+  shared_examples "compare view of tags" do
     it "compares tags" do
       visit project_compare_index_path(project, from: "master", to: "master")
 
       select_using_dropdown "from", "v1.0.0"
-      within('.js-compare-from-dropdown') do
-        expect(find_by_testid('base-dropdown-toggle')).to have_content("v1.0.0")
-      end
+      expect(find(".js-compare-from-dropdown .gl-dropdown-button-text")).to have_content("v1.0.0")
 
       select_using_dropdown "to", "v1.1.0"
-      within('.js-compare-to-dropdown') do
-        expect(find_by_testid('base-dropdown-toggle')).to have_content("v1.1.0")
-      end
+      expect(find(".js-compare-to-dropdown .gl-dropdown-button-text")).to have_content("v1.1.0")
 
       click_button "Compare"
       expect(page).to have_content "Commits on Source"
@@ -198,21 +171,20 @@ RSpec.describe "Compare", :js, feature_category: :source_code_management do
     dropdown = find(".js-compare-#{dropdown_type}-dropdown")
     dropdown.find(".compare-dropdown-toggle").click
     # find input before using to wait for the inputs visibility
-    dropdown.find('.gl-new-dropdown-panel')
+    dropdown.find('.dropdown-menu')
     dropdown.fill_in("Filter by Git revision", with: selection)
 
     wait_for_requests
 
     if commit
-      # wait for searching for commits to finish
-      has_testid?('listbox-no-results-text')
-
-      find_by_testid('listbox-search-input').send_keys(:return)
+      dropdown.find('.gl-search-box-by-type-input').send_keys(:return)
     else
       # find before all to wait for the items visibility
-      within(".js-compare-#{dropdown_type}-dropdown") do
-        all_by_testid("listbox-item-#{selection}").first.click
-      end
+      dropdown.find(".js-compare-#{dropdown_type}-dropdown .dropdown-item", text: selection, match: :first)
+      dropdown.all(".js-compare-#{dropdown_type}-dropdown .dropdown-item", text: selection).first.click
     end
   end
+
+  it_behaves_like "compare view of branches"
+  it_behaves_like "compare view of tags"
 end

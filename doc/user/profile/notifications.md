@@ -51,42 +51,22 @@ You might receive notifications for one of the following reasons:
 > - [A comment is edited to include a user mention](../discussions/_index.md#edit-a-comment-to-add-a-mention).
 > - An administrator has blocked notifications.
 
-## Global notification settings
+## Edit notification settings
 
-Your global notification settings are the default settings, unless you specify
-different settings for a project or a group.
+Getting many notifications can be overwhelming. You can tune the notifications you receive.
 For example, you might want to be notified about all activity in a specific project.
 For other projects, you only want to be notified when you are mentioned by name.
 
 These notification settings apply only to you. They do not affect the notifications received by
 anyone else.
 
-### Edit notification settings
-
 To edit your notification settings:
 
 1. On the left sidebar, select your avatar.
 1. Select **Preferences**.
 1. On the left sidebar, select **Notifications**.
-1. In **Global notification email**, enter the email address your notifications are sent to.
-   Defaults to your primary email address.
-1. For **Global notification level**, select the default [notification level](#notification-levels)
-   to apply to your notifications.
-1. Select the **Receive notifications about your own activity** checkbox to receive
-   notifications about your own activity. Not selected by default.
-
-### Notification levels
-
-For each project and group you can select one of the following levels:
-
-| Level       | Description |
-| ----------- | ----------- |
-| Global      | Your default global settings apply. |
-| Watch       | Receive notifications for [most activity](#events-not-included-in-the-watch-level). |
-| Participate | Receive notifications for threads you have participated in. |
-| On mention  | Receive notifications when you are [mentioned](../discussions/_index.md#mentions) in a comment. |
-| Disabled    | Receive no notifications. |
-| Custom      | Receive notifications for selected events and threads you have participated in. |
+1. Edit the desired global, group, or project notification settings.
+   Edited settings are automatically saved.
 
 ### Notification scope
 
@@ -95,38 +75,35 @@ project and group.
 
 Notification scope is applied from the broadest to most specific levels:
 
-- Your global, or _default_, notification level applies if you
+- Your **global**, or _default_, notification level applies if you
   have not selected a notification level for the project or group in which the activity occurred.
-- Your group setting overrides your default setting.
-- Your project setting overrides the group setting.
+- Your **group** setting overrides your default setting.
+- Your **project** setting overrides the group setting.
 
-When you set the notification level to **Global** for a project or subgroup, it does not directly inherit your global notification settings.
-Instead, it goes up the hierarchy and inherits the next non-global notification level that is configured, in the following order:
+### Notification levels
 
-1. The project setting.
-1. The parent group setting.
-1. The ancestor groups' settings (going up the hierarchy).
-1. The global notification setting as the final fallback setting.
+For each project and group you can select one of the following levels:
 
-For example, you set your default global notification setting to **Watch**, and your group and project notification levels as follows:
+| Level       | Description                                                 |
+| ----------- | ----------------------------------------------------------- |
+| Global      | Your global settings apply.                                 |
+| Watch       | Receive notifications for any activity.                     |
+| Participate | Receive notifications for threads you have participated in. |
+| On mention  | Receive notifications when you are [mentioned](../discussions/_index.md#mentions) in a comment. |
+| Disabled    | Receive no notifications.                                   |
+| Custom      | Receive notifications for selected events and threads you have participated in.                  |
 
-```mermaid
-%%{init: { "fontFamily": "GitLab Sans", 'theme':'neutral' }}%%
-flowchart TD
-  accTitle: Notification hierarchy
-  accDescr: Example of a group, subgroup, and project
+### Global notification settings
 
-    N[Default/global notification level set to Watch]
-    N --> A
-    A[Group A: Notification level set to Global]
-    A-. Inherits Watch level .-> N
-    A --> B[Subgroup B: Notification level set to Participate]
-    B --> C[Project C: Notification level set to Global]
-    C-. Inherits Participate level .-> B
-```
+Your **Global notification settings** are the default settings unless you select
+different values for a project or a group.
 
-Project C inherits the **Participate** notification level from subgroup B.
-It does not inherit the **Watch** notification level from your global notification settings.
+- **Notification email**: the email address your notifications are sent to.
+  Defaults to your primary email address.
+- **Global notification level**: the default [notification level](#notification-levels)
+  which applies to all your notifications.
+- **Receive notifications about your own activity**: select this checkbox to receive
+  notifications about your own activity. Not selected by default.
 
 ### Group notifications
 
@@ -212,8 +189,6 @@ Users are notified of the following events:
 | User added to project                    | User            | Sent when user is added to project.                                                                                                     |
 | Group access expired                     | Group members   | Sent when user's access to a group expires in seven days. _[Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/12704) in GitLab 16.3._                                                                                 |
 | Project access expired                   | Project members | Sent when user's access to a project expires in seven days. _[Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/12704) in GitLab 16.3._                                                                                                   |
-| Group scheduled for deletion             | Group Owners    | Sent when group is scheduled for deletion. _[Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/522883) in GitLab 17.11_         |
-| Project scheduled for deletion           | Project Owners  | Sent when project is scheduled for deletion. _[Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/522883) in GitLab 17.11_          |
 
 ## Notifications on issues, merge requests, and epics
 
@@ -230,28 +205,13 @@ In issues, merge requests, and epics, for most events, the notification is sent 
   - Anyone [mentioned](../discussions/_index.md#mentions) by username in the title
     or description.
   - Anyone mentioned by username in a comment if their notification level is "Participating" or higher.
-- Watchers: users with notification level "Watch" ([with some exceptions](#events-not-included-in-the-watch-level)).
+- Watchers: users with notification level "Watch".
 - Subscribers: anyone who manually subscribed to notifications.
 - Custom: users with notification level "Custom" who turned on notifications for a fitting type of events.
 
 To minimize the number of notifications that do not require any action, eligible
-approvers are not notified for all the activities in their projects.
-
-To get notified about all events, change your user notification settings to **Custom** and select
-all the options.
-
-#### Events not included in the Watch level
-
-If you set the notification level to **Watch**, you get notified about almost all events, with
-these exceptions:
-
-- Somebody pushes to a merge request.
-- Issue is due the next day.
-- Pipeline succeeds.
-- Merge request that you're eligible to approve is created.
-
-Issue [501083](https://gitlab.com/gitlab-org/gitlab/-/issues/501083) tracks adding these events to
-the **Watch** level.
+approvers are not notified for all the activities in their projects. To turn on such notifications, they have
+to change their user notification settings to **Watch** instead.
 
 ### Edit notification settings for issues, merge requests, and epics
 
@@ -289,16 +249,8 @@ Learn how to [opt out of all emails from GitLab](#opt-out-of-all-gitlab-emails).
 
 ### Notification events on issues, merge requests, and epics
 
-{{< history >}}
-
-- Service account pipeline notifications [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/178740) in GitLab 18.1.
-
-{{< /history >}}
-
 The following table presents the events that generate notifications for issues, merge requests, and
 epics:
-
-<!-- For issue due timing source, see 'issue_due_scheduler_worker' in https://gitlab.com/gitlab-org/gitlab/-/blob/master/config/initializers/1_settings.rb -->
 
 | Type | Event | Sent to |
 |------|-------|---------|
@@ -307,7 +259,7 @@ epics:
 | Epic | New note | Participants, Watchers, Subscribers, and Custom notification level with this event selected. Also anyone mentioned by username in the comment, with notification level "Mention" or higher. |
 | Epic | Reopened | Subscribers and participants. |
 | Issue | Closed | Subscribers and participants. |
-| Issue | Due tomorrow. The notification is sent at 00:50 in the server's time zone (for GitLab.com this is UTC) for open issues with a due date of the next calendar day. | Participants and Custom notification level with this event selected. |
+| Issue | Due | Participants and Custom notification level with this event selected. |
 | Issue | Milestone changed | Subscribers and participants. |
 | Issue | Milestone removed | Subscribers and participants. |
 | Issue | New | Anyone mentioned by username in the description, with notification level "Mention" or higher. |
@@ -329,13 +281,10 @@ epics:
 | Merge Request | Review requested | Participants, Watchers, Subscribers, Custom notification level with this event selected, and the old reviewer. |
 | Merge Request | Reopened | Subscribers and participants. |
 | Merge Request | Title or description changed | Any new mentions by username. |
-| Merge Request | Merge request you're [eligible to approve](../project/merge_requests/approvals/rules.md#eligible-approvers) is created | Custom notification level with this event selected. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/12855) in GitLab 16.7. [Renamed](https://gitlab.com/gitlab-org/gitlab/-/issues/465347) from "Added as approver" in GitLab 17.11. |
+| Merge Request | Added as approver | Custom notification level with this event selected. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/12855) in GitLab 16.7. |
 | Pipeline | Failed | The author of the pipeline. |
 | Pipeline | Fixed | The author of the pipeline. Enabled by default. |
 | Pipeline | Successful | The author of the pipeline, with Custom notification level for successful pipelines. If the pipeline failed previously, a "Fixed pipeline" message is sent for the first successful pipeline after the failure, and then a "Successful pipeline" message for any further successful pipelines. |
-| Pipeline by service account | Failed | Custom notification level for failed pipelines triggered by service accounts. |
-| Pipeline by service account | Fixed | Custom notification level for fixed pipelines triggered by service accounts. |
-| Pipeline by service account | Successful | Custom notification level for successful pipelines triggered by service accounts. |
 
 By default, you don't receive notifications for issues, merge requests, or epics created by yourself.
 To always receive notifications on your own issues, merge requests, and so on, turn on
@@ -352,7 +301,7 @@ To always receive notifications on your own issues, merge requests, and so on, t
 
 {{< alert type="note" >}}
 
-This feature is enabled by default for GitLab Self-Managed instances. Administrators may disable this feature
+This feature is enabled by default for self-managed instances. Administrators may disable this feature
 through the [Sign-in restrictions](../../administration/settings/sign_in_restrictions.md#email-notification-for-unknown-sign-ins) section of the UI.
 The feature is always enabled on GitLab.com.
 

@@ -3,7 +3,6 @@ stage: Application Security Testing
 group: Static Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Triage
-description: Vulnerability separation by status.
 ---
 
 Triage is the second phase of the vulnerability management lifecycle: detect, triage, analyze,
@@ -28,7 +27,7 @@ and effectively.
 The scope of the triage phase is all those vulnerabilities that have not been triaged. To list these
 vulnerabilities, use the following filter criteria in the vulnerability report:
 
-- **Status**: Needs triage
+- **Status:** Needs triage
 
 ## Risk analysis
 
@@ -46,8 +45,8 @@ threshold for vulnerabilities.
 
 After you triage a vulnerability you should change its status to either:
 
-- **Confirmed**: You have triaged this vulnerability and decided it requires analysis.
-- **Dismissed**: You have triaged this vulnerability and decided against analysis.
+- **Confirmed:** You have triaged this vulnerability and decided it requires analysis.
+- **Dismissed:** You have triaged this vulnerability and decided against analysis.
 
 When you dismiss a vulnerability you must provide a brief comment that states why it has been
 dismissed. Dismissed vulnerabilities are ignored if detected in subsequent scans. Vulnerability
@@ -62,10 +61,10 @@ strategies may also help.
 
 Prioritize vulnerabilities according to their risk.
 
-- Use the [Vulnerability Prioritizer CI/CD component](../vulnerabilities/risk_assessment_data.md#vulnerability-prioritizer)
-  to help prioritize vulnerabilities. For example, vulnerabilities in the CISA Known Exploited
-  Vulnerabilities (KEV) catalogue should be analyzed and remediated as highest priority because
-  these are known to have been exploited.
+- Vulnerabilities in the CISA Known Exploited Vulnerabilities (KEV) catalog should have high
+  priority because these are known to have been exploited. To identify these vulnerabilities, and
+  other high-priority vulnerabilities, use the
+  [Vulnerability Prioritizer CI/CD component](../vulnerabilities/risk_assessment_data.md#vulnerability-prioritizer).
 - For each group, go to the **Security dashboard** and view the **Project security status** panel. This groups
   projects by their highest-severity vulnerability. Use this grouping to prioritize triaging
   vulnerabilities in each project.
@@ -73,6 +72,8 @@ Prioritize vulnerabilities according to their risk.
   deployed to customers.
 - For each project, view the vulnerability report. Group the vulnerabilities by severity and change
   the status of all vulnerabilities of critical and high severity to "Confirmed".
+- Use the [Vulnerability Prioritizer CI/CD component](../vulnerabilities/risk_assessment_data.md#vulnerability-prioritizer)
+  to help prioritize vulnerabilities. For example, vulnerabilities in the CISA Known Exploited Vulnerabilities (KEV) catalogue should be analyzed and remediated as highest priority because these are known to have been exploited.
 
 ### Dismiss vulnerabilities of low risk
 

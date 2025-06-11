@@ -45,16 +45,11 @@ module Ci
 
           safe_regex = ::Gitlab::UntrustedRegexp.new(regex)
 
-          return if safe_regex.match?(value, allow_empty_string: true)
+          return if safe_regex.match?(value)
 
           error("#{default ? 'default' : 'provided'} value does not match required RegEx pattern")
         rescue RegexpError
           error('invalid regular expression')
-        end
-
-        override :coerced_value
-        def coerced_value(value)
-          value.to_s
         end
       end
     end

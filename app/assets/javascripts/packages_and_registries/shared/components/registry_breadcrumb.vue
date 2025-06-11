@@ -9,12 +9,6 @@ export default {
   components: {
     GlBreadcrumb,
   },
-  props: {
-    staticBreadcrumbs: {
-      type: Array,
-      required: true,
-    },
-  },
   computed: {
     rootRoute() {
       return this.$router.options.routes.find((r) => r.meta.root);
@@ -26,14 +20,13 @@ export default {
       return this.$route.name === this.rootRoute.name;
     },
     detailsRouteName() {
-      return `${this.$route.params?.id}`;
+      return this.detailsRoute.meta.nameGenerator();
     },
     isLoaded() {
       return this.isRootRoute || this.detailsRouteName;
     },
     allCrumbs() {
       const crumbs = [
-        ...this.staticBreadcrumbs,
         {
           text: this.rootRoute.meta.nameGenerator(),
           to: this.rootRoute.path,
@@ -42,7 +35,7 @@ export default {
       if (!this.isRootRoute) {
         crumbs.push({
           text: this.detailsRouteName,
-          href: this.detailsRoute.path,
+          href: this.detailsRoute.meta.path,
         });
       }
       return crumbs;

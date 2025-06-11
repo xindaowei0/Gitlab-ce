@@ -3,9 +3,7 @@
 - user_theme_id = Gitlab::Themes.for_user(@user).id
 - user_color_mode_id = Gitlab::ColorModes.for_user(@user).id
 - user_color_schema_id = Gitlab::ColorSchemes.for_user(@user).id
-- marketplace_home_url = ::WebIde::ExtensionMarketplace.marketplace_home_url(user: @user)
-- extensions_marketplace_enabled = ::WebIde::ExtensionMarketplaceOptIn.enabled?(user: @user, marketplace_home_url: marketplace_home_url)
-- user_fields = { color_mode_id: user_color_mode_id, theme: user_theme_id, gitpod_enabled: @user.gitpod_enabled, sourcegraph_enabled: @user.sourcegraph_enabled, extensions_marketplace_enabled: extensions_marketplace_enabled }.to_json
+- user_fields = { color_mode_id: user_color_mode_id, theme: user_theme_id, gitpod_enabled: @user.gitpod_enabled, sourcegraph_enabled: @user.sourcegraph_enabled, extensions_marketplace_enabled: @user.extensions_marketplace_enabled }.to_json
 - fixed_help_text = s_('Preferences|Content will be a maximum of 1280 pixels wide.')
 - fluid_help_text = s_('Preferences|Content will span %{percentage} of the page width.').html_safe % { percentage: '100%' }
 - plain_text_editor_help_text = s_('Preferences|Type in plain text, using Markdown.')
@@ -19,40 +17,18 @@
 = gitlab_ui_form_for @user, url: profile_preferences_path, remote: true, method: :put, html: { id: "profile-preferences-form" } do |f|
   = render_if_exists 'profiles/preferences/code_suggestions_settings_self_assignment'
 
-  = render ::Layouts::SettingsSectionComponent.new(s_('Preferences|Mode'),
+  = render ::Layouts::SettingsSectionComponent.new(s_('Preferences|Appearance'),
     id: 'appearance',
     options: { class: 'js-preferences-form' }) do |c|
     - c.with_description do
-      = s_('Preferences|Choose a color mode.')
+      = s_('Preferences|Choose the appearance of the application.')
     - c.with_body do
       - Gitlab::ColorModes.each do |mode|
         = f.gitlab_ui_radio_component :color_mode_id, mode.id,
           mode.name,
           radio_options: { checked: user_color_mode_id == mode.id }
 
-  = render ::Layouts::SettingsSectionComponent.new(s_('Preferences|Syntax highlights'),
-    id: 'syntax-highlighting-theme',
-    options: { class: 'js-preferences-form' }) do |c|
-    - c.with_description do
-      = s_('Preferences|Choose a highlight color scheme for viewing and editing code.')
-    - c.with_body do
-      .syntax-theme.row
-        - Gitlab::ColorSchemes.each do |scheme|
-          %label.col-6.col-sm-3.col-md-2.col-lg-auto.gl-mb-5
-            .preview= image_tag "#{scheme.css_class}-scheme-preview.png", alt: "#{scheme.css_class} scheme preview"
-            = f.gitlab_ui_radio_component :color_scheme_id, scheme.id,
-              scheme.name,
-              radio_options: { checked: user_color_schema_id == scheme.id }
-
-  = render ::Layouts::SettingsSectionComponent.new(s_('Preferences|Diffs'),
-    id: 'diffs-colors',
-    options: { class: 'js-preferences-form' }) do |c|
-    - c.with_description do
-      = s_('Preferences|Choose a color scheme for removed and added lines in diffs.')
-    - c.with_body do
-      #js-profile-preferences-diffs-colors-app{ data: user_diffs_colors }
-
-  = render ::Layouts::SettingsSectionComponent.new(s_('Preferences|Navigation'),
+  = render ::Layouts::SettingsSectionComponent.new(s_('Preferences|Navigation theme'),
     id: 'navigation-theme',
     options: { class: 'js-preferences-form application-theme' }) do |c|
     - c.with_description do
@@ -65,6 +41,32 @@
             = f.gitlab_ui_radio_component :theme_id, theme.id,
               theme.name,
               radio_options: { checked: user_theme_id == theme.id }
+
+  = render ::Layouts::SettingsSectionComponent.new(s_('Preferences|Syntax highlighting theme'),
+    id: 'syntax-highlighting-theme',
+    options: { class: 'js-preferences-form' }) do |c|
+    - c.with_description do
+      = s_('Preferences|Choose the syntax highlighting theme used when viewing or editing code in GitLab.')
+      = succeed '.' do
+        = link_to _('Learn more'), help_page_path('user/profile/preferences.md', anchor: 'change-the-syntax-highlighting-theme'), target: '_blank', rel: 'noopener noreferrer'
+    - c.with_body do
+      .syntax-theme.row
+        - Gitlab::ColorSchemes.each do |scheme|
+          %label.col-6.col-sm-4.col-md-3.col-lg-auto.gl-mb-5
+            .preview= image_tag "#{scheme.css_class}-scheme-preview.png", alt: "#{scheme.css_class} scheme preview"
+            = f.gitlab_ui_radio_component :color_scheme_id, scheme.id,
+              scheme.name,
+              radio_options: { checked: user_color_schema_id == scheme.id }
+
+  = render ::Layouts::SettingsSectionComponent.new(s_('Preferences|Diff colors'),
+    id: 'diffs-colors',
+    options: { class: 'js-preferences-form' }) do |c|
+    - c.with_description do
+      = s_('Preferences|Customize the colors of removed and added lines in diffs.')
+      = succeed '.' do
+        = link_to _('Learn more'), help_page_path('user/profile/preferences.md', anchor: 'change-the-syntax-highlighting-theme'), target: '_blank', rel: 'noopener noreferrer'
+    - c.with_body do
+      #js-profile-preferences-diffs-colors-app{ data: user_diffs_colors }
 
   = render ::Layouts::SettingsSectionComponent.new(s_('Preferences|Behavior'),
     id: 'behavior',

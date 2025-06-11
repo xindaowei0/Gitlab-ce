@@ -25,7 +25,7 @@ module QA
         # @return [Hash]
         RUNTIME_COEFFICIENT = {
           test_on_cng: 0.7, # cng supports parallel_tests, so less jobs are needed to retain target runtime
-          test_on_gdk: 0.8, # gdk supports parallel_tests but is in general slower than other environments
+          test_on_gdk: 1.0,
           test_on_omnibus: 1.0,
           test_on_omnibus_nightly: 1.0
         }.freeze
@@ -64,7 +64,9 @@ module QA
 
           updated_pipeline_definitions(pipeline_types).each do |type, yaml|
             file_name = generated_yml_file_name(type)
-            File.write(file_name, yaml)
+            # mark pipeline as gitlab project pipeline due to issue with variables not working with 'include' keyword
+            # https://gitlab.com/gitlab-org/gitlab/-/issues/378717
+            File.write(file_name, yaml.gsub("$GITLAB_PROJECT_PIPELINE", '"true"'))
             logger.info("Pipeline definition file created: '#{file_name}'")
           end
         end

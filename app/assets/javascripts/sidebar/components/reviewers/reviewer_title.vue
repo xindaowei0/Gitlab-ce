@@ -52,9 +52,8 @@ export default {
     <template v-if="editable">
       <reviewer-dropdown
         class="gl-ml-auto"
-        usage="simple"
         :selected-reviewers="reviewers"
-        :eligible-reviewers="reviewers"
+        :visible-reviewers="reviewers"
       />
     </template>
   </div>

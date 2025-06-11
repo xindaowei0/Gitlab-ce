@@ -1,7 +1,7 @@
 ---
 stage: none
 group: unassigned
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: API style guide
 ---
 
@@ -116,7 +116,7 @@ The endpoints continue to respond with the same fields and accept the same
 arguments, although the underlying feature interaction is no longer operational.
 
 The intended changes must be documented ahead of time
-[following the v4 deprecation guide](documentation/restful_api_styleguide.md#deprecations).
+[following the v4 deprecation guide](../development/documentation/restful_api_styleguide.md#deprecations).
 
 For example, when we removed an application setting, we
 [kept the old API field](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/83984)
@@ -178,12 +178,16 @@ When the feature becomes [generally available](../policy/development_stages_supp
 
 Grape allows you to access only the parameters that have been declared by your
 `params` block. It filters out the parameters that have been passed, but are not
-allowed. For more details, see the Ruby Grape [documentation for `declared()`](https://github.com/ruby-grape/grape#declared).
+allowed.
+
+– <https://github.com/ruby-grape/grape#declared>
 
 ### Exclude parameters from parent namespaces
 
-By default `declared(params)` includes parameters that were defined in all
-parent namespaces. For more details, see the Ruby Grape [documetation for `include_parent_namespaces`](https://github.com/ruby-grape/grape#include-parent-namespaces).
+By default `declared(params)`includes parameters that were defined in all
+parent namespaces.
+
+– <https://github.com/ruby-grape/grape#include-parent-namespaces>
 
 In most cases you should exclude parameters from the parent namespaces:
 
@@ -280,9 +284,9 @@ the `update` method in controllers. With Grape, the framework we use to write
 the GitLab API, you must explicitly set the `PATCH` or `PUT` HTTP verb for an
 endpoint that does updates.
 
-If the endpoint updates all attributes of a given resource, use the
+If the endpoint updates *all* attributes of a given resource, use the
 [`PUT`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/PUT) request
-method. If the endpoint updates some attributes of a given resource, use the
+method. If the endpoint updates *some* attributes of a given resource, use the
 [`PATCH`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/PATCH)
 request method.
 
