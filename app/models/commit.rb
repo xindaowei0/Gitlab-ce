@@ -600,7 +600,9 @@ class Commit
   end
 
   def first_diffs_slice(limit, diff_options = {})
-    diffs(diff_options.merge(max_files: limit)).diff_files
+    diff_options[:max_files] = limit
+
+    diffs(diff_options).diff_files
   end
 
   private

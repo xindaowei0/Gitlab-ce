@@ -137,6 +137,18 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
       end
     end
 
+    context 'when rate_limit_groups_and_projects_api feature flag is disabled' do
+      before do
+        stub_feature_flags(rate_limit_groups_and_projects_api: false)
+      end
+
+      it_behaves_like 'unthrottled endpoint'
+
+      def request
+        get api("/groups")
+      end
+    end
+
     context "when unauthenticated" do
       it "returns public groups", :aggregate_failures do
         get api("/groups")
@@ -642,6 +654,18 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
       end
     end
 
+    context 'when rate_limit_groups_and_projects_api feature flag is disabled' do
+      before do
+        stub_feature_flags(rate_limit_groups_and_projects_api: false)
+      end
+
+      it_behaves_like 'unthrottled endpoint'
+
+      def request
+        get api("/groups/#{group2.id}")
+      end
+    end
+
     context 'when unauthenticated' do
       it 'returns 404 for a private group' do
         get api("/groups/#{group2.id}")
@@ -684,9 +708,6 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
 
     context "when authenticated as user" do
       it "returns one of user1's groups", :aggregate_failures do
-        # TODO remove this in https://gitlab.com/gitlab-org/gitlab/-/issues/545723.
-        allow(Gitlab::QueryLimiting::Transaction).to receive(:threshold).and_return(102)
-
         project = create(:project, namespace: group2, path: 'Foo')
         create(:project_group_link, project: project, group: group1)
         group = create(:group)
@@ -1390,6 +1411,18 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
       end
     end
 
+    context 'when rate_limit_groups_and_projects_api feature flag is disabled' do
+      before do
+        stub_feature_flags(rate_limit_groups_and_projects_api: false)
+      end
+
+      it_behaves_like 'unthrottled endpoint'
+
+      def request
+        get api("/groups/#{group1.id}/projects")
+      end
+    end
+
     context "when authenticated as user" do
       context 'with min access level' do
         it 'returns projects with min access level or higher' do
@@ -2000,6 +2033,18 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
     end
 
     it_behaves_like 'rate limited endpoint', rate_limit_key: :group_shared_groups_api do
+      def request
+        get api(path)
+      end
+    end
+
+    context 'when rate_limit_groups_and_projects_api feature flag is disabled' do
+      before do
+        stub_feature_flags(rate_limit_groups_and_projects_api: false)
+      end
+
+      it_behaves_like 'unthrottled endpoint'
+
       def request
         get api(path)
       end
