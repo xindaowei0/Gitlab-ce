@@ -29,7 +29,7 @@ Each table of GitLab needs to have a `gitlab_schema` assigned:
 | -------- | ----------- | ------- |
 | `gitlab_main`| All tables that are being stored in the `main:` database. | Currently, this is being replaced with `gitlab_main_cell`, for the purpose of building the [Cells](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/cells/) architecture. |
 | `gitlab_main_cell` | See [Cells / Organizations schemas](../cells/_index.md#available-cells--organization-schemas) | |
-| `gitlab_main_cell_setting` | See [Cells / Organizations schemas](../cells/_index.md#available-cells--organization-schemas) | |
+| `gitlab_main_clusterwide_setting` | See [Cells / Organizations schemas](../cells/_index.md#available-cells--organization-schemas) | |
 | `gitlab_main_clusterwide` | See [Cells / Organizations schemas](../cells/_index.md#available-cells--organization-schemas) | |
 | `gitlab_main_cell_local` | See [Cells / Organizations schemas](../cells/_index.md#available-cells--organization-schemas) | |
 | `gitlab_ci` | All CI tables that are being stored in the `ci:` database (for example, `ci_pipelines`, `ci_builds`) | |
@@ -51,10 +51,15 @@ The usage of schema enforces the base class to be used:
 - `PackageMetadata::ApplicationRecord` for `gitlab_pm`
 - `SecApplicationRecord` for `gitlab_sec`
 
+### Choose either the `gitlab_main_cell` or `gitlab_main_clusterwide` schema
+
+This content has been moved to a
+[new location](../cells/_index.md#choose-either-the-gitlab_main_cell-or-gitlab_main_clusterwide-schema)
+
 ### Defining a sharding key for all cell-local tables
 
 This content has been moved to a
-[new location](../organization/_index.md#defining-a-sharding-key-for-all-organizational-tables)
+[new location](../cells/_index.md#defining-a-sharding-key-for-all-organizational-tables)
 
 ### The impact of `gitlab_schema`
 

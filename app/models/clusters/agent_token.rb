@@ -13,6 +13,12 @@ module Clusters
       format_with_prefix: :glagent_prefix
     cached_attr_reader :last_used_at
 
+    scope :with_encrypted_tokens, ->(tokens) {
+      return none if tokens.empty?
+
+      where(token_encrypted: tokens)
+    }
+
     self.table_name = 'cluster_agent_tokens'
 
     belongs_to :agent, class_name: 'Clusters::Agent', optional: false

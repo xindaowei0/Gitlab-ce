@@ -4,7 +4,7 @@ module Types
   class ProjectType < BaseObject
     graphql_name 'Project'
 
-    include ::Namespaces::DeletableHelper
+    include ::NamespacesHelper
 
     connection_type_class Types::CountableConnectionType
 
@@ -140,6 +140,12 @@ module Types
       null: true,
       description: 'Date when project was scheduled to be deleted.',
       experiment: { milestone: '16.10' }
+
+    field :is_adjourned_deletion_enabled, GraphQL::Types::Boolean,
+      null: false,
+      description: 'Indicates if delayed project deletion is enabled.',
+      method: :adjourned_deletion?,
+      experiment: { milestone: '16.11' }
 
     field :permanent_deletion_date, GraphQL::Types::String,
       null: true,
@@ -870,8 +876,12 @@ module Types
     end
 
     def container_protection_tag_rules
-      # Immutable tag rules are added in EE extension
-      object.container_registry_protection_tag_rules.mutable
+      rules = object.container_registry_protection_tag_rules
+
+      return rules.mutable unless Feature.enabled?(:container_registry_immutable_tags, object)
+
+      # mutable tag rules come first before immutable
+      rules.mutable + rules.immutable
     end
 
     {
@@ -1040,14 +1050,18 @@ module Types
       )
     end
 
-    # marked_for_deletion_at is deprecated in our v5 REST API in favor of marked_for_deletion_on
-    # https://docs.gitlab.com/ee/api/projects.html#removals-in-api-v5
     def marked_for_deletion_on
+      ## marked_for_deletion_at is deprecated in our v5 REST API in favor of marked_for_deletion_on
+      ## https://docs.gitlab.com/ee/api/projects.html#removals-in-api-v5
+      return unless project.adjourned_deletion?
+
       project.marked_for_deletion_at
     end
 
     def permanent_deletion_date
-      permanent_deletion_date_formatted(project) || permanent_deletion_date_formatted
+      return unless project.adjourned_deletion_configured?
+
+      permanent_deletion_date_formatted(project.marked_for_deletion_on || Date.current)
     end
 
     private

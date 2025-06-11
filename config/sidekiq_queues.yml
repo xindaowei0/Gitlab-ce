@@ -315,8 +315,6 @@
   - 1
 - - counters_cleanup_refresh
   - 1
-- - counters_flush_stale_counter_increments
-  - 1
 - - create_commit_signature
   - 2
 - - create_github_webhook
@@ -640,8 +638,6 @@
 - - ml_experiment_tracking_associate_ml_candidate_to_package
   - 1
 - - namespaces_cascade_duo_features_enabled
-  - 1
-- - namespaces_cascade_web_based_commit_signing_enabled
   - 1
 - - namespaces_free_user_cap_group_over_limit_notification
   - 1

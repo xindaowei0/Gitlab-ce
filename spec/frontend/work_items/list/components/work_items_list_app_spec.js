@@ -111,6 +111,7 @@ describeSkipVue3(skipReason, () => {
     queryHandler = defaultQueryHandler,
     countsQueryHandler = defaultCountsQueryHandler,
     sortPreferenceMutationResponse = mutationHandler,
+    workItemsViewPreference = false,
     workItemsToggleEnabled = true,
     workItemPlanningView = false,
     props = {},
@@ -119,6 +120,7 @@ describeSkipVue3(skipReason, () => {
     window.gon = {
       ...window.gon,
       features: {
+        workItemsViewPreference,
         workItemsClientSideBoards: false,
       },
       current_user_use_work_items_view: workItemsToggleEnabled,
@@ -139,6 +141,7 @@ describeSkipVue3(skipReason, () => {
         autocompleteAwardEmojisPath: 'autocomplete/award/emojis/path',
         canBulkUpdate: true,
         canBulkEditEpics: true,
+        fullPath: 'full/path',
         hasEpicsFeature: false,
         hasGroupBulkEditFeature: true,
         hasOkrsFeature: false,
@@ -153,7 +156,6 @@ describeSkipVue3(skipReason, () => {
         ...provide,
       },
       propsData: {
-        rootPageFullPath: 'full/path',
         ...props,
       },
     });

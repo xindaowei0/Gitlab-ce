@@ -115,17 +115,10 @@ consume system resources. You can use the following settings and configuration d
 mattermost_external_url 'http://mattermost.example.com'
 
 # Shut down GitLab services on the Mattermost server
-alertmanager['enable'] = false
-gitlab_exporter['enable'] = false
-gitlab_kas['enable'] = false
 gitlab_rails['enable'] = false
-grafana['enable'] = false
-letsencrypt['enable'] = false
-node_exporter['enable'] = false
-postgres_exporter['enable'] = false
-prometheus['enable'] = false
-redis_exporter['enable'] = false
 redis['enable'] = false
+postgres_exporter['enable'] = false
+grafana['enable'] = false
 ```
 
 Then follow the appropriate steps in the [Authorize GitLab Mattermost section](#authorize-gitlab-mattermost). Last, to enable
@@ -374,8 +367,6 @@ Below is a list of Mattermost version changes for GitLab 15.0 and later:
 
 | GitLab version | Mattermost version | Notes                                                                                    |
 | :------------- | :----------------- | ---------------------------------------------------------------------------------------- |
-| 18.1           | 10.8               |                                                                                          |
-| 18.0           | 10.7               |                                                                                          |
 | 17.11          | 10.6               |                                                                                          |
 | 17.9           | 10.4               |                                                                                          |
 | 17.7           | 10.2               |                                                                                          |

@@ -10,7 +10,6 @@
   font-family: $monospace-font;
   line-height: constants.$code-line-height;
   font-size: constants.$code-font-size;
-  border-radius: 0 0 var(--rd-diff-file-border-radius) var(--rd-diff-file-border-radius);
 }
 
 // we can only use gl-dark for now because prefers-color-scheme can be overridden by user setting
@@ -81,12 +80,9 @@
   display: none;
 }
 
+.rd-hunk-header-parallel,
 .rd-hunk-lines-parallel {
   grid-template-columns: 50px 1fr 50px 1fr;
-}
-
-.rd-hunk-header-parallel {
-  grid-template-columns: 50px 1fr;
 }
 
 .rd-hunk-header-inline {
@@ -99,7 +95,7 @@
 
 .rd-hunk-header-buttons {
   display: grid;
-  grid-auto-flow: column;
+  grid-auto-flow: row;
   padding: 0;
 }
 
@@ -111,21 +107,15 @@
   // this causes jumps when the icons change from idle to loading
   font-size: 0;
   border: 0;
-  padding: 0;
 
   background-color: var(--code-diff-expand-button-background-color, $gray-100);
   color: var(--code-diff-expand-button-color, var(--gl-text-color-subtle));
   border-radius: 0 0 var(--rd-row-bottom-right-radius) var(--rd-row-bottom-left-radius);
 
-  &:hover {
+  &:hover,
+  &:focus {
     background-color:var(--code-diff-expand-button-hover-background-color, $gray-200);
     color: var(--code-diff-expand-button-hover-color, $gray-800);
-  }
-
-  &:focus-visible {
-    outline: 1px solid var(--gl-focus-ring-outer-color);
-    position: relative;
-    margin: 0 1px;
   }
 }
 
@@ -240,10 +230,6 @@
     color: var(--rd-line-link-color);
   }
 
-  &:focus {
-    outline: none;
-  }
-
   &::before {
     content: attr(data-line-number);
   }
@@ -255,15 +241,6 @@
   }
 }
 
-.rd-line-link:focus-visible::after {
-  outline: 1px solid var(--gl-focus-ring-outer-color);
-  inset: 1px 0;
-}
-
-.rd-line-number:has(> .rd-line-link:focus-visible) {
-  z-index: constants.$diff-file-cell-focused-z-index;
-}
-
 .rd-line-content,
 .rd-hunk-header-content {
   padding: 0 1.5em;
@@ -272,9 +249,6 @@
 
 .rd-hunk-header-content {
   align-self: center;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .rd-line-content {
@@ -282,7 +256,7 @@
 
   &::before {
     position: absolute;
-    margin-left: -13px;
+    margin-left: -14px;
   }
 }
 
