@@ -127,10 +127,9 @@ describe('Repository table row component', () => {
   });
 
   it.each`
-    type        | component         | componentName
-    ${'tree'}   | ${RouterLinkStub} | ${'RouterLink'}
-    ${'blob'}   | ${RouterLinkStub} | ${'RouterLink'}
-    ${'commit'} | ${'a'}            | ${'hyperlink'}
+    type      | component         | componentName   | findMethod
+    ${'tree'} | ${RouterLinkStub} | ${'RouterLink'} | ${'RouterLink'}
+    ${'blob'} | ${RouterLinkStub} | ${'RouterLink'} | ${'RouterLink'}
   `('renders a $componentName for type $type', ({ type, component }) => {
     factory({
       propsData: {
@@ -143,6 +142,20 @@ describe('Repository table row component', () => {
     });
 
     expect(wrapper.findComponent(component).exists()).toBe(true);
+  });
+
+  it('renders a hyperlink for type commit', () => {
+    factory({
+      propsData: {
+        id: '1',
+        sha: '123',
+        path: 'test',
+        type: 'commit',
+        currentPath: '/',
+      },
+    });
+
+    expect(wrapper.find('a').exists()).toBe(true);
   });
 
   it.each`
