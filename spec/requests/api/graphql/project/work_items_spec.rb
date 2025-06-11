@@ -524,14 +524,6 @@ RSpec.describe 'getting a work item list for a project', feature_category: :team
     end
 
     it_behaves_like 'query with limited N+1 queries'
-
-    context 'when batch_load_linked_items feature flag is disabled' do
-      before do
-        stub_feature_flags(batch_load_linked_items: false)
-      end
-
-      it_behaves_like 'query with limited N+1 queries', threshold: 33
-    end
   end
 
   context 'when fetching work item participants widget' do
