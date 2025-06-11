@@ -16,7 +16,7 @@ export function initNewProjectCreation() {
 
   const {
     pushToCreateProjectCommand,
-    projectHelpPath,
+    createProjectHelpPath,
     newProjectGuidelines,
     hasErrors,
     isCiCdAvailable,
@@ -39,7 +39,7 @@ export function initNewProjectCreation() {
   };
 
   const provide = {
-    projectHelpPath,
+    createProjectHelpPath,
     pushToCreateProjectCommand,
   };
 

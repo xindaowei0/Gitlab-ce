@@ -13,7 +13,7 @@ export default {
   directives: {
     SafeHtml,
   },
-  inject: ['projectHelpPath', 'pushToCreateProjectCommand'],
+  inject: ['createProjectHelpPath', 'pushToCreateProjectCommand'],
 };
 </script>
 
@@ -30,7 +30,7 @@ export default {
       data-testid="new-project-with-command"
     >
       <template #label-description>
-        <gl-link :href="`${projectHelpPath}#create-a-new-project-with-git-push`" target="_blank">
+        <gl-link :href="`${createProjectHelpPath}`" target="_blank">
           {{ s__('ProjectNew|What does this command do?') }}
         </gl-link>
       </template>

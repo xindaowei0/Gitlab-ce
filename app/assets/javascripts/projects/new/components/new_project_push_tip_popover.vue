@@ -9,7 +9,7 @@ export default {
     GlFormInputGroup,
     ClipboardButton,
   },
-  inject: ['pushToCreateProjectCommand', 'projectHelpPath'],
+  inject: ['pushToCreateProjectCommand', 'createProjectHelpPath'],
   props: {
     target: {
       type: [Function, HTMLElement],
@@ -55,12 +55,9 @@ export default {
       </gl-form-input-group>
     </p>
     <p>
-      <a
-        :href="`${projectHelpPath}#create-a-new-project-with-git-push`"
-        class="gl-text-sm"
-        target="_blank"
-        >{{ $options.i18n.helpLinkText }}</a
-      >
+      <a :href="`${createProjectHelpPath}`" class="gl-text-sm" target="_blank">{{
+        $options.i18n.helpLinkText
+      }}</a>
     </p>
   </gl-popover>
 </template>

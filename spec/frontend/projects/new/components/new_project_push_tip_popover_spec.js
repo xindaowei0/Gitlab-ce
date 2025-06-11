@@ -8,7 +8,7 @@ describe('New project push tip popover', () => {
   let wrapper;
   const targetId = 'target';
   const pushToCreateProjectCommand = 'command';
-  const projectHelpPath = 'path';
+  const createProjectHelpPath = 'path';
 
   const findPopover = () => wrapper.findComponent(GlPopover);
   const findClipboardButton = () => wrapper.findComponent(ClipboardButton);
@@ -27,7 +27,7 @@ describe('New project push tip popover', () => {
       },
       provide: {
         pushToCreateProjectCommand,
-        projectHelpPath,
+        createProjectHelpPath,
       },
     });
   };
@@ -74,8 +74,6 @@ describe('New project push tip popover', () => {
   });
 
   it('displays a link to open the push command help page reference', () => {
-    expect(findHelpLink().attributes().href).toBe(
-      `${projectHelpPath}#create-a-new-project-with-git-push`,
-    );
+    expect(findHelpLink().attributes().href).toBe(`${createProjectHelpPath}`);
   });
 });
