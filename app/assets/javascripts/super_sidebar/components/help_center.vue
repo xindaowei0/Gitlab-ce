@@ -72,7 +72,7 @@ export default {
             },
             {
               text: this.$options.i18n.plans,
-              href: `${PROMO_URL}/pricing`,
+              href: this.comparePlansUrl,
               extraAttrs: {
                 ...this.trackingAttrs('compare_gitlab_plans'),
               },
@@ -163,6 +163,18 @@ export default {
     },
     updateSeverity() {
       return this.sidebarData.gitlab_version_check?.severity;
+    },
+    comparePlansUrl() {
+      const context = this.sidebarData.current_context;
+      console.log(context.item.namespace)
+      console.log(context.item.webUrl)
+      console.log(context.item.fullPath)
+      console.log(context.item.id)
+      if (this.sidebarData.is_logged_in && context?.namespace) {
+        const groupPath = context.item.fullPath;
+        return `/groups/${groupPath}/-/billings`;
+      }
+      return `${PROMO_URL}/pricing`
     },
   },
   methods: {
