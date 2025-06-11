@@ -1203,6 +1203,10 @@ module Ci
       super
     end
 
+    def provenance_statement
+      Ci::Slsa::ProvenanceStatement.from_build(self)
+    end
+
     protected
 
     def run_status_commit_hooks!

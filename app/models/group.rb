@@ -232,10 +232,6 @@ class Group < Namespace
   scope :with_non_invite_group_members, -> { includes(:non_invite_group_members) }
   scope :with_request_group_members, -> { includes(:request_group_members) }
 
-  scope :in_accessible_sub_namespaces, -> do
-    where('id IN (SELECT id FROM accessible_sub_namespace_ids)')
-  end
-
   scope :by_id, ->(groups) { where(id: groups) }
 
   scope :by_ids_or_paths, ->(ids, paths) do
@@ -1105,6 +1101,10 @@ class Group < Namespace
 
   def continue_indented_text_feature_flag_enabled?
     feature_flag_enabled_for_self_or_ancestor?(:continue_indented_text, type: :wip)
+  end
+
+  def markdown_placeholders_feature_flag_enabled?
+    feature_flag_enabled_for_self_or_ancestor?(:markdown_placeholders, type: :gitlab_com_derisk)
   end
 
   def glql_integration_feature_flag_enabled?

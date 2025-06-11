@@ -3139,6 +3139,45 @@ msgstr ""
 msgid "AccessTokens|Forces new personal, group, project and impersonation tokens to require an expiration date. Does not affect existing token expiration dates or personal access tokens for service accounts. This setting overrides the group-level %{link_start}service account token expiration%{link_end} setting."
 msgstr ""
 
+msgid "AccessTokens|Grant access to download Service Ping payload via API when authenticated as an admin user."
+msgstr ""
+
+msgid "AccessTokens|Grants access to GitLab Duo related API endpoints."
+msgstr ""
+
+msgid "AccessTokens|Grants access to manage the runners."
+msgstr ""
+
+msgid "AccessTokens|Grants complete read/write access to the API, including all groups and projects, the container registry, the dependency proxy, and the package registry."
+msgstr ""
+
+msgid "AccessTokens|Grants create access to the runners."
+msgstr ""
+
+msgid "AccessTokens|Grants permission for token to rotate itself."
+msgstr ""
+
+msgid "AccessTokens|Grants permission to perform API actions as an administrator, when Admin Mode is enabled."
+msgstr ""
+
+msgid "AccessTokens|Grants permission to perform API actions as any user in the system, when authenticated as an admin user."
+msgstr ""
+
+msgid "AccessTokens|Grants permission to perform Kubernetes API calls using the agent for Kubernetes."
+msgstr ""
+
+msgid "AccessTokens|Grants read access to the API, including all groups and projects, the container registry, and the package registry."
+msgstr ""
+
+msgid "AccessTokens|Grants read-only access to repositories on private projects using Git-over-HTTP or the Repository Files API."
+msgstr ""
+
+msgid "AccessTokens|Grants read-only access to your profile through the /user API endpoint, which includes username, public email, and full name. Also grants access to read-only API endpoints under /users."
+msgstr ""
+
+msgid "AccessTokens|Grants read-write access to repositories on private projects using Git-over-HTTP (not using the API)."
+msgstr ""
+
 msgid "AccessTokens|How do I use DPoP?"
 msgstr ""
 
@@ -11776,9 +11815,6 @@ msgstr ""
 msgid "CICD|Allow Git push requests to the repository"
 msgstr ""
 
-msgid "CICD|Allow pipeline variables by default"
-msgstr ""
-
 msgid "CICD|An error occurred while adding the authentication log entries. Please try again."
 msgstr ""
 
@@ -11834,9 +11870,6 @@ msgid "CICD|Continuous deployment to production"
 msgstr ""
 
 msgid "CICD|Continuous deployment to production using timed incremental rollout"
-msgstr ""
-
-msgid "CICD|Control whether pipeline variables are allowed by default in new projects in new groups."
 msgstr ""
 
 msgid "CICD|Default (user membership and role)"
@@ -11972,9 +12005,6 @@ msgid "CICD|Unprotected branches will not have access to the cache from protecte
 msgstr ""
 
 msgid "CICD|Use separate caches for protected branches"
-msgstr ""
-
-msgid "CICD|When disabled (recommended), the %{default_role_link_start}default role to use pipeline variables%{default_role_link_end} setting is set to %{strongStart}No one allowed%{strongEnd} for new groups, which cascades to new projects in the new groups. When enabled, the setting defaults to %{strongStart}Developer%{strongEnd} instead. %{link_start}Learn more%{link_end}."
 msgstr ""
 
 msgid "CICD|When enabled, all projects must use their allowlist to control CI/CD job token access between projects. The option to allow access from all groups and projects is hidden. %{link_start}Learn More.%{link_end}"
@@ -22376,9 +22406,6 @@ msgstr ""
 msgid "Details block"
 msgstr ""
 
-msgid "Details of vio-%{violationId}"
-msgstr ""
-
 msgid "Detect host keys"
 msgstr ""
 
@@ -23953,9 +23980,6 @@ msgid "Email could not be sent"
 msgstr ""
 
 msgid "Email display name"
-msgstr ""
-
-msgid "Email exclusion pattern"
 msgstr ""
 
 msgid "Email must be provided."
@@ -25846,9 +25870,6 @@ msgid "External storage authentication token"
 msgstr ""
 
 msgid "External storage for repository static objects"
-msgstr ""
-
-msgid "External users"
 msgstr ""
 
 msgid "ExternalAuthorizationService|Classification label"
@@ -27810,9 +27831,6 @@ msgid "Geo|Replication status"
 msgstr ""
 
 msgid "Geo|Replication summary"
-msgstr ""
-
-msgid "Geo|Replication: %{status}"
 msgstr ""
 
 msgid "Geo|Repository synchronization concurrency limit"
@@ -32259,9 +32277,6 @@ msgstr ""
 msgid "In progress, queued for %{queuedDuration} seconds"
 msgstr ""
 
-msgid "In review"
-msgstr ""
-
 msgid "In the background, we're attempting to connect you again."
 msgstr ""
 
@@ -33250,6 +33265,9 @@ msgid "Internal error occurred while delivering this webhook."
 msgstr ""
 
 msgid "Internal note"
+msgstr ""
+
+msgid "Internal users"
 msgstr ""
 
 msgid "Internal users cannot be deactivated"
@@ -36919,9 +36937,6 @@ msgid "Make changes to the diagram"
 msgstr ""
 
 msgid "Make everyone on your team more productive regardless of their location. GitLab Geo creates read-only mirrors of your GitLab instance so you can reduce the time it takes to clone and fetch large repos."
-msgstr ""
-
-msgid "Make new users external by default"
 msgstr ""
 
 msgid "Make protected CI/CD variables and runners available in merge request pipelines. Protected resources will only be available in merge request pipelines if both the source and target branches of the merge request are protected."
@@ -40640,6 +40655,9 @@ msgstr ""
 msgid "New topic"
 msgstr ""
 
+msgid "New users set to external"
+msgstr ""
+
 msgid "New work item"
 msgstr ""
 
@@ -40704,6 +40722,9 @@ msgid "NewFramework|Why scope policies?"
 msgstr ""
 
 msgid "Newest first"
+msgstr ""
+
+msgid "Newly-registered users are external by default"
 msgstr ""
 
 msgid "Next"
@@ -46265,9 +46286,6 @@ msgstr ""
 msgid "Please select a Jira project"
 msgstr ""
 
-msgid "Please select a group for your trial."
-msgstr ""
-
 msgid "Please select a valid target branch"
 msgstr ""
 
@@ -50668,9 +50686,6 @@ msgstr ""
 msgid "Regex pattern"
 msgstr ""
 
-msgid "Regex pattern. To use, select external by default setting"
-msgstr ""
-
 msgid "Region"
 msgstr ""
 
@@ -52013,9 +52028,6 @@ msgid "Restricted access and user cap cannot be turned on. The group or one of i
 msgstr ""
 
 msgid "Restricted shift times are not available for hourly shifts"
-msgstr ""
-
-msgid "Resubmit request"
 msgstr ""
 
 msgid "Results limit reached"
@@ -59610,7 +59622,7 @@ msgstr ""
 msgid "Specify IP ranges that are always allowed for inbound traffic, for use with group-level IP restrictions. Runner and Pages daemon internal IPs should be listed here so that they can access project artifacts."
 msgstr ""
 
-msgid "Specify a regular expression for emails. New users with matching emails are not made external users."
+msgid "Specify an email address regex pattern to identify default internal users."
 msgstr ""
 
 msgid "Specify the input values to use in this pipeline. Any inputs left unselected will use their default values."
@@ -59838,9 +59850,6 @@ msgid "Status list requires either a system defined status or custom status"
 msgstr ""
 
 msgid "Status lists not available with your current license"
-msgstr ""
-
-msgid "Status not found for given params"
 msgstr ""
 
 msgid "Status not supported"
@@ -63892,6 +63901,9 @@ msgstr ""
 msgid "To continue, you need to select the link in the confirmation email we sent to verify your email address. If you didn't get our email, select %{strongStart}Resend confirmation email.%{strongEnd}"
 msgstr ""
 
+msgid "To define internal users, first enable new users set to external"
+msgstr ""
+
 msgid "To disable the setting, set this value to 0."
 msgstr ""
 
@@ -64876,9 +64888,6 @@ msgid "Trend"
 msgstr ""
 
 msgid "Trending"
-msgstr ""
-
-msgid "Trial registration unsuccessful"
 msgstr ""
 
 msgid "TrialWidget|%{daysLeft} days left in trial"
@@ -67769,9 +67778,6 @@ msgstr ""
 msgid "Violation Details"
 msgstr ""
 
-msgid "Violations"
-msgstr ""
-
 msgid "Virtual registry"
 msgstr ""
 
@@ -68767,9 +68773,6 @@ msgid "We're sorry, your GitLab Duo Enterprise trial could not be created becaus
 msgstr ""
 
 msgid "We're sorry, your trial could not be created because our system did not respond successfully."
-msgstr ""
-
-msgid "We're sorry, your trial could not be created. Please resubmit below to complete your registration."
 msgstr ""
 
 msgid "We've detected some unusual activity"
@@ -72199,9 +72202,6 @@ msgstr ""
 msgid "Your top-level group is over the user limit and has been placed in a read-only state."
 msgstr ""
 
-msgid "Your trial will be applied to this group."
-msgstr ""
-
 msgid "Your update failed. You can only upload one design when dropping onto an existing design."
 msgstr ""
 
@@ -74097,7 +74097,7 @@ msgstr ""
 msgid "must contain only a mastodon handle."
 msgstr ""
 
-msgid "must contain only a valid ORCID."
+msgid "must contain only a orcid ID."
 msgstr ""
 
 msgid "must have a repository"

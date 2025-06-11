@@ -1,36 +1,27 @@
 import { omit } from 'lodash';
 
-const DATA_SOURCES = ['epics', 'issues', 'mergeRequests', 'workItems'];
-
-const transformWorkItems = (workItems) => {
-  for (const workItem of workItems.nodes || []) {
-    for (const widget of workItem.widgets || []) {
-      Object.assign(workItem, omit(widget, ['type', '__typename']));
+const dataSourceTransformers = {
+  issues: (data) => (data.project || data.group).issues,
+  mergeRequests: (data) => (data.project || data.group).mergeRequests,
+  workItems: (data) => {
+    const { workItems } = structuredClone(data.project || data.group);
+    for (const workItem of workItems.nodes || []) {
+      for (const widget of workItem.widgets || []) {
+        Object.assign(workItem, omit(widget, ['type', '__typename']));
+      }
+      delete workItem.widgets;
     }
-    delete workItem.widgets;
-  }
 
-  return workItems;
+    return workItems;
+  },
 };
 
 const transformForDataSource = (data) => {
-  const scope = data.project || data.group;
-
-  let source;
-  let transformed;
-
-  for (source of DATA_SOURCES) {
-    if (source in scope) {
-      transformed = scope[source];
-      break;
-    }
+  for (const [source, transformer] of Object.entries(dataSourceTransformers)) {
+    const transformed = transformer(data);
+    if (transformed) return { source, transformed };
   }
-
-  if (source === 'workItems') {
-    transformed = transformWorkItems(structuredClone(transformed));
-  }
-
-  return { source, transformed };
+  return undefined;
 };
 
 const transformField = (data, field) => {

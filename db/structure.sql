@@ -15701,8 +15701,7 @@ CREATE TABLE incident_management_oncall_shifts (
     participant_id bigint NOT NULL,
     starts_at timestamp with time zone NOT NULL,
     ends_at timestamp with time zone NOT NULL,
-    project_id bigint,
-    CONSTRAINT check_a37955f387 CHECK ((project_id IS NOT NULL))
+    project_id bigint
 );
 
 CREATE SEQUENCE incident_management_oncall_shifts_id_seq
@@ -17053,7 +17052,7 @@ CREATE TABLE merge_request_diff_commit_users (
     id bigint NOT NULL,
     name text,
     email text,
-    organization_id bigint DEFAULT 1 NOT NULL,
+    organization_id bigint,
     CONSTRAINT check_147358fc42 CHECK ((char_length(name) <= 512)),
     CONSTRAINT check_f5fa206cf7 CHECK ((char_length(email) <= 512)),
     CONSTRAINT merge_request_diff_commit_users_name_or_email_existence CHECK (((COALESCE(name, ''::text) <> ''::text) OR (COALESCE(email, ''::text) <> ''::text)))
@@ -21240,8 +21239,7 @@ CREATE TABLE project_relation_export_uploads (
     updated_at timestamp with time zone NOT NULL,
     export_file text NOT NULL,
     project_id bigint,
-    CONSTRAINT check_d8ee243e9e CHECK ((char_length(export_file) <= 255)),
-    CONSTRAINT check_f8d6cd1562 CHECK ((project_id IS NOT NULL))
+    CONSTRAINT check_d8ee243e9e CHECK ((char_length(export_file) <= 255))
 );
 
 CREATE SEQUENCE project_relation_export_uploads_id_seq
@@ -26121,26 +26119,6 @@ CREATE SEQUENCE workspace_agentk_states_id_seq
 
 ALTER SEQUENCE workspace_agentk_states_id_seq OWNED BY workspace_agentk_states.id;
 
-CREATE TABLE workspace_tokens (
-    id bigint NOT NULL,
-    workspace_id bigint NOT NULL,
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    project_id bigint NOT NULL,
-    token_encrypted text NOT NULL,
-    CONSTRAINT check_35b32b26d3 CHECK ((char_length(token_encrypted) <= 512)),
-    CONSTRAINT chk_rails_78f4622c4e CHECK ((char_length(token_encrypted) <= 512))
-);
-
-CREATE SEQUENCE workspace_tokens_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-ALTER SEQUENCE workspace_tokens_id_seq OWNED BY workspace_tokens.id;
-
 CREATE TABLE workspace_variables (
     id bigint NOT NULL,
     workspace_id bigint NOT NULL,
@@ -26190,7 +26168,7 @@ CREATE TABLE workspaces (
     workspaces_agent_config_version integer NOT NULL,
     desired_config_generator_version integer,
     project_ref text,
-    actual_state_updated_at timestamp with time zone NOT NULL,
+    actual_state_updated_at timestamp with time zone DEFAULT '1970-01-01 00:00:00+00'::timestamp with time zone NOT NULL,
     CONSTRAINT check_15543fb0fa CHECK ((char_length(name) <= 64)),
     CONSTRAINT check_157d5f955c CHECK ((char_length(namespace) <= 64)),
     CONSTRAINT check_2b401b0034 CHECK ((char_length(deployment_resource_version) <= 64)),
@@ -28373,8 +28351,6 @@ ALTER TABLE ONLY work_item_type_user_preferences ALTER COLUMN id SET DEFAULT nex
 ALTER TABLE ONLY work_item_widget_definitions ALTER COLUMN id SET DEFAULT nextval('work_item_widget_definitions_id_seq'::regclass);
 
 ALTER TABLE ONLY workspace_agentk_states ALTER COLUMN id SET DEFAULT nextval('workspace_agentk_states_id_seq'::regclass);
-
-ALTER TABLE ONLY workspace_tokens ALTER COLUMN id SET DEFAULT nextval('workspace_tokens_id_seq'::regclass);
 
 ALTER TABLE ONLY workspace_variables ALTER COLUMN id SET DEFAULT nextval('workspace_variables_id_seq'::regclass);
 
@@ -31616,9 +31592,6 @@ ALTER TABLE ONLY work_item_widget_definitions
 ALTER TABLE ONLY workspace_agentk_states
     ADD CONSTRAINT workspace_agentk_states_pkey PRIMARY KEY (id);
 
-ALTER TABLE ONLY workspace_tokens
-    ADD CONSTRAINT workspace_tokens_pkey PRIMARY KEY (id);
-
 ALTER TABLE ONLY workspace_variables
     ADD CONSTRAINT workspace_variables_pkey PRIMARY KEY (id);
 
@@ -33355,7 +33328,7 @@ CREATE UNIQUE INDEX i_sbom_occurrences_vulnerabilities_on_occ_id_and_vuln_id ON 
 
 CREATE INDEX i_software_license_policies_on_custom_software_license_id ON software_license_policies USING btree (custom_software_license_id);
 
-CREATE UNIQUE INDEX i_uniq_external_control_name_per_requirement ON compliance_requirements_controls USING btree (compliance_requirement_id, external_control_name) WHERE ((external_control_name IS NOT NULL) AND (external_control_name <> ''::text));
+CREATE UNIQUE INDEX i_unique_external_control_name_per_requirement ON compliance_requirements_controls USING btree (compliance_requirement_id, external_control_name) WHERE (external_control_name IS NOT NULL);
 
 CREATE INDEX i_vuln_occurrences_on_proj_report_loc_dep_pkg_ver_file_img ON vulnerability_occurrences USING btree (project_id, report_type, ((((location -> 'dependency'::text) -> 'package'::text) ->> 'name'::text)), (((location -> 'dependency'::text) ->> 'version'::text)), COALESCE((location ->> 'file'::text), (location ->> 'image'::text))) WHERE (report_type = ANY (ARRAY[2, 1]));
 
@@ -38251,10 +38224,6 @@ CREATE INDEX index_workspace_agentk_states_on_project_id ON workspace_agentk_sta
 
 CREATE UNIQUE INDEX index_workspace_agentk_states_on_workspace_id ON workspace_agentk_states USING btree (workspace_id);
 
-CREATE INDEX index_workspace_tokens_on_project_id ON workspace_tokens USING btree (project_id);
-
-CREATE UNIQUE INDEX index_workspace_tokens_on_workspace_id ON workspace_tokens USING btree (workspace_id);
-
 CREATE INDEX index_workspace_variables_on_project_id ON workspace_variables USING btree (project_id);
 
 CREATE INDEX index_workspace_variables_on_workspace_id ON workspace_variables USING btree (workspace_id);
@@ -42702,9 +42671,6 @@ ALTER TABLE ONLY merge_request_diffs
 ALTER TABLE ONLY ml_candidates
     ADD CONSTRAINT fk_56d6ed4d3d FOREIGN KEY (experiment_id) REFERENCES ml_experiments(id) ON DELETE CASCADE;
 
-ALTER TABLE ONLY workspace_tokens
-    ADD CONSTRAINT fk_5724f2499d FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
-
 ALTER TABLE ONLY projects_branch_rules_squash_options
     ADD CONSTRAINT fk_574b8d531f FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
@@ -44978,9 +44944,6 @@ ALTER TABLE ONLY work_item_parent_links
 
 ALTER TABLE ONLY system_access_microsoft_graph_access_tokens
     ADD CONSTRAINT fk_rails_604908851f FOREIGN KEY (system_access_microsoft_application_id) REFERENCES system_access_microsoft_applications(id) ON DELETE CASCADE;
-
-ALTER TABLE ONLY workspace_tokens
-    ADD CONSTRAINT fk_rails_60666321a4 FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY vulnerability_state_transitions
     ADD CONSTRAINT fk_rails_60e4899648 FOREIGN KEY (vulnerability_id) REFERENCES vulnerabilities(id) ON DELETE CASCADE;

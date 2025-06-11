@@ -30,6 +30,7 @@
 - :db_load_balancing
 - :delete
 - :deliver_mails_inline
+- :edge_cases
 - :described_class
 - :description
 - :description_args
@@ -95,6 +96,7 @@
 - :orphan_final_artifacts_cleanup
 - :path
 - :pending
+- :performance
 - :permit_dns
 - :praefect
 - :prometheus

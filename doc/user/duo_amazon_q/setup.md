@@ -24,7 +24,7 @@ title: Set up GitLab Duo with Amazon Q
 
 {{< alert type="note" >}}
 
-GitLab Duo with Amazon Q cannot be combined with other GitLab Duo add-ons.
+If you have a GitLab Duo Pro or Duo Enterprise add-on, this feature is not available.
 
 {{< /alert >}}
 
