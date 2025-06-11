@@ -208,6 +208,7 @@ Naming/FileName:
     - 'ee/elastic/migrate/*'
     - 'lib/tasks/**/*.rake'
     - 'ee/lib/tasks/**/*.rake'
+    - 'ee/lib/gitlab/analytics/ai_usage_events/**/*'
     - 'lib/generators/**/*'
     - 'ee/lib/generators/**/*'
     - 'scripts/**/*'

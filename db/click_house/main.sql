@@ -1,3 +1,16 @@
+CREATE TABLE ai_usage_events
+(
+    `user_id` UInt64 DEFAULT 0,
+    `event` UInt16 DEFAULT 0,
+    `timestamp` DateTime64(6, 'UTC') DEFAULT now64(),
+    `namespace_path` String DEFAULT '0/',
+    `payload` JSON DEFAULT '{}'
+)
+ENGINE = ReplacingMergeTree
+PARTITION BY toYear(timestamp)
+ORDER BY (namespace_path, user_id, event, timestamp)
+SETTINGS index_granularity = 8192;
+
 CREATE TABLE ci_finished_builds
 (
     `id` UInt64 DEFAULT 0,
