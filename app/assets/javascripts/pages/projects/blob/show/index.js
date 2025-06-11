@@ -29,18 +29,10 @@ import { HISTORY_BUTTON_CLICK } from '~/tracking/constants';
 import { initFindFileShortcut } from '~/projects/behaviors';
 import initHeaderApp from '~/repository/init_header_app';
 import createRouter from '~/repository/router';
-import initFileTreeBrowser from '~/repository/file_tree_browser';
-
-import PerformancePlugin from '~/performance/vue_performance_plugin';
 
 Vue.use(Vuex);
 Vue.use(VueApollo);
 Vue.use(VueRouter);
-
-Vue.use(PerformancePlugin, {
-  // eslint-disable-next-line @gitlab/require-i18n-strings
-  components: ['SourceViewer', 'Chunk'],
-});
 
 const apolloProvider = new VueApollo({
   defaultClient: createDefaultClient(),
@@ -94,7 +86,6 @@ if (viewBlobEl) {
     ...dataset
   } = viewBlobEl.dataset;
   const router = createRouter(projectPath, originalBranch);
-  initFileTreeBrowser(router, { projectPath, ref: originalBranch, refType });
 
   initHeaderApp({ router, isBlobView: true });
 

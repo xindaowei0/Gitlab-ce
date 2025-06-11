@@ -58,7 +58,7 @@ function mountSubmitReviewButton(pinia) {
     el,
     pinia,
     render(h) {
-      return h(SubmitReviewButton);
+      return h(SubmitReviewButton, { attrs: { class: 'gl-mr-3' } });
     },
   });
 }
