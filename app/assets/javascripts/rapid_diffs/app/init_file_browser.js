@@ -1,24 +1,26 @@
 import Vue from 'vue';
-import axios from '~/lib/utils/axios_utils';
+import axios from 'axios';
+import store from '~/mr_notes/stores';
 import { pinia } from '~/pinia/instance';
 import { DiffFile } from '~/rapid_diffs/diff_file';
 import FileBrowserToggle from '~/diffs/components/file_browser_toggle.vue';
 import { generateTreeList } from '~/diffs/utils/tree_worker_utils';
 import { SET_TREE_DATA } from '~/diffs/store/mutation_types';
-import { linkTreeNodes, sortTree } from '~/ide/stores/utils';
-import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
+import { sortTree } from '~/ide/stores/utils';
 import FileBrowser from './file_browser.vue';
 
-const loadFileBrowserData = async (diffFilesEndpoint, shouldSort) => {
+const loadFileBrowserData = async (diffFilesEndpoint) => {
   const { data } = await axios.get(diffFilesEndpoint);
   const { treeEntries, tree } = generateTreeList(data.diff_files);
-  useLegacyDiffs()[SET_TREE_DATA]({
+  store.commit(`diffs/${SET_TREE_DATA}`, {
     treeEntries,
-    tree: shouldSort ? sortTree(tree) : linkTreeNodes(tree),
+    tree: sortTree(tree),
   });
 };
 
-const initToggle = (el) => {
+const initToggle = () => {
+  const el = document.querySelector('[data-file-browser-toggle]');
+
   // eslint-disable-next-line no-new
   new Vue({
     el,
@@ -29,16 +31,15 @@ const initToggle = (el) => {
   });
 };
 
-const initBrowserComponent = async (el, shouldSort) => {
+const initBrowserComponent = async () => {
+  const el = document.querySelector('[data-file-browser]');
   // eslint-disable-next-line no-new
   new Vue({
     el,
+    store,
     pinia,
     render(h) {
       return h(FileBrowser, {
-        props: {
-          groupBlobsListItems: shouldSort,
-        },
         on: {
           clickFile(file) {
             DiffFile.findByFileHash(file.fileHash).selectFile();
@@ -49,8 +50,8 @@ const initBrowserComponent = async (el, shouldSort) => {
   });
 };
 
-export async function initFileBrowser({ toggleTarget, browserTarget, appData }) {
-  initToggle(toggleTarget);
-  await loadFileBrowserData(appData.diffFilesEndpoint, appData.shouldSortMetadataFiles);
-  initBrowserComponent(browserTarget, appData.shouldSortMetadataFiles);
+export async function initFileBrowser(diffFilesEndpoint) {
+  initToggle();
+  await loadFileBrowserData(diffFilesEndpoint);
+  initBrowserComponent();
 }

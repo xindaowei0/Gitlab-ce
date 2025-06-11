@@ -9,7 +9,6 @@ import {
   GlLink,
   GlPopover,
 } from '@gitlab/ui';
-import ImmutableBadge from 'ee_component/packages_and_registries/container_registry/explorer/components/details_page/immutable_badge.vue';
 import { localeDateFormat, newDate } from '~/lib/utils/datetime_utility';
 import { numberToHumanSize } from '~/lib/utils/number_utils';
 import { n__ } from '~/locale';
@@ -51,7 +50,6 @@ export default {
     DetailsRow,
     SignatureDetailsModal,
     GlPopover,
-    ImmutableBadge,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -229,8 +227,6 @@ export default {
           </gl-popover>
         </template>
 
-        <immutable-badge :tag="tag" :tag-row-id="tagRowId" />
-
         <clipboard-button
           v-if="tag.location"
           :title="$options.i18n.COPY_IMAGE_PATH_TITLE"
@@ -249,11 +245,12 @@ export default {
           variant="warning"
         />
       </div>
+    </template>
 
+    <template v-if="signatures.length" #left-after-toggle>
       <gl-badge
-        v-if="signatures.length"
         v-gl-tooltip.d0="$options.i18n.SIGNATURE_BADGE_TOOLTIP"
-        class="sm:gl-ml-3"
+        class="gl-ml-4"
         data-testid="signed-badge"
       >
         {{ s__('ContainerRegistry|Signed') }}

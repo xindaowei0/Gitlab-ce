@@ -1,34 +1,47 @@
-import { GlButton } from '@gitlab/ui';
-import { mount } from '@vue/test-utils';
+import { shallowMount } from '@vue/test-utils';
 import Vue from 'vue';
 import VueRouter from 'vue-router';
+import waitForPromises from 'helpers/wait_for_promises';
 import CloseButton from '~/work_items/components/design_management/design_preview/close_button.vue';
+import { ROUTES } from '~/work_items/constants';
+
+Vue.use(VueRouter);
+const router = new VueRouter();
+
+const RouterLinkStub = {
+  props: {
+    to: {
+      type: Object,
+    },
+  },
+  render(createElement) {
+    return createElement('button', {}, this.$slots.default);
+  },
+};
 
 describe('Design management toolbar close button', () => {
   let wrapper;
 
-  Vue.use(VueRouter);
-  const router = new VueRouter({
-    routes: [
-      { path: '/', name: 'workItemList', component: { template: '<div>Work items list</div>' } },
-      {
-        path: '/workItem',
-        name: 'workItem',
-        component: { template: '<div>Work items detail</div>' },
-      },
-    ],
-    mode: 'history',
-  });
-
-  const createComponent = () => {
-    wrapper = mount(CloseButton, {
+  function createComponent() {
+    wrapper = shallowMount(CloseButton, {
       router,
+      stubs: {
+        'router-link': RouterLinkStub,
+      },
     });
-  };
+  }
 
-  it('links back to designs list', () => {
+  it('links back to designs list', async () => {
     createComponent();
 
-    expect(wrapper.findComponent(GlButton).attributes().href).toEqual('/workItem');
+    await waitForPromises();
+    const link = wrapper.find('button');
+
+    expect(link.props('to')).toEqual({
+      name: ROUTES.workItem,
+      query: {
+        version: undefined,
+      },
+    });
   });
 });
