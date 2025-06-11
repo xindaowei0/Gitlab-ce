@@ -27,10 +27,6 @@
     "AbuseReportNote",
     "Note"
   ],
-  "CiJobInterface": [
-    "CiJob",
-    "CiJobMinimalAccess"
-  ],
   "CiJobTokenScopeTarget": [
     "CiJobTokenAccessibleGroup",
     "CiJobTokenAccessibleProject"
@@ -59,14 +55,6 @@
     "Issue",
     "MergeRequest",
     "WorkItemWidgetCurrentUserTodos"
-  ],
-  "CustomRoleInterface": [
-    "AdminMemberRole",
-    "MemberRole"
-  ],
-  "DependencyInterface": [
-    "Dependency",
-    "DependencyAggregation"
   ],
   "DependencyLinkMetadata": [
     "NugetDependencyLinkMetadata"
@@ -137,34 +125,15 @@
     "AbuseReportLabel",
     "Label"
   ],
-  "MarkdownPaths": [
-    "GroupNamespaceMarkdownPaths",
-    "ProjectNamespaceMarkdownPaths",
-    "UserNamespaceMarkdownPaths"
-  ],
   "MemberInterface": [
     "GroupMember",
     "PendingGroupMember",
     "PendingProjectMember",
     "ProjectMember"
   ],
-  "MemberRoleInterface": [
-    "MemberRole",
-    "StandardRole"
-  ],
-  "NamespaceUnion": [
-    "CiDeletedNamespace",
-    "Namespace"
-  ],
-  "NamespacesLinkPaths": [
-    "GroupNamespaceLinks",
-    "ProjectNamespaceLinks",
-    "UserNamespaceLinks"
-  ],
   "NoteableInterface": [
     "AlertManagementAlert",
     "BoardEpic",
-    "CountableVulnerability",
     "Design",
     "Epic",
     "EpicIssue",
@@ -182,10 +151,8 @@
   "OrchestrationPolicy": [
     "ApprovalPolicy",
     "PipelineExecutionPolicy",
-    "PipelineExecutionSchedulePolicy",
     "ScanExecutionPolicy",
     "ScanResultPolicy",
-    "SecurityPolicyType",
     "VulnerabilityManagementPolicy"
   ],
   "PackageFileMetadata": [
@@ -207,13 +174,6 @@
   "PipelineInterface": [
     "Pipeline",
     "PipelineMinimalAccess"
-  ],
-  "PolicyAttributesUnion": [
-    "ApprovalPolicyAttributesType",
-    "PipelineExecutionPolicyAttributesType",
-    "PipelineExecutionScheduledPolicyAttributesType",
-    "ScanExecutionPolicyAttributesType",
-    "VulnerabilityManagementPolicyAttributesType"
   ],
   "ProjectInterface": [
     "Project",
@@ -271,7 +231,6 @@
     "AutocompletedUser",
     "BoardEpic",
     "Commit",
-    "CountableVulnerability",
     "CurrentUser",
     "Design",
     "Epic",
@@ -301,11 +260,6 @@
     "MergeRequestReviewer",
     "UserCore"
   ],
-  "UserLevelPermissions": [
-    "GroupNamespaceUserLevelPermissions",
-    "ProjectNamespaceUserLevelPermissions",
-    "UserNamespaceUserLevelPermissions"
-  ],
   "VulnerabilityDetail": [
     "VulnerabilityDetailBase",
     "VulnerabilityDetailBoolean",
@@ -332,10 +286,6 @@
     "VulnerabilityLocationGeneric",
     "VulnerabilityLocationSast",
     "VulnerabilityLocationSecretDetection"
-  ],
-  "VulnerabilityStatisticInterface": [
-    "VulnerabilityNamespaceStatisticType",
-    "VulnerabilityStatisticType"
   ],
   "WorkItemCustomFieldValue": [
     "WorkItemNumberFieldValue",

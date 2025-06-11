@@ -37,17 +37,11 @@ With GitLab Query Language (GLQL), fields are used to:
 
 The following fields are available:
 
-## Fields inside query
-
-In a GLQL view, the `query` parameter can be used to include one more expressions of the
-format `field operator value`.
-
-### Type
+## Type
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/491246) in GitLab 17.8.
-- Support for querying epics [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/192680) in GitLab 18.1.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/merge_requests/81) in GitLab 17.8.
 
 {{< /history >}}
 
@@ -59,24 +53,17 @@ format `field operator value`.
 
 **Allowed value types**:
 
-- `Enum`, one of:
-  - `Issue`
-  - `Incident`
-  - `Epic`
-  - `TestCase`
-  - `Requirement`
-  - `Task`
-  - `Ticket`
-  - `Objective`
-  - `KeyResult`
-  - `MergeRequest`
-- `List` (containing one or more `enum` values)
+- `Enum` (one of `Issue`, `Incident`, `TestCase`, `Requirement`, `Task`, `Ticket`, `Objective`,
+  `KeyResult`, or `MergeRequest`)
+- `List` (containing one or more `enum` values above)
+
+**Allowed in columns of a GLQL view**: Only for issue and work item types.
 
 **Additional details**:
 
 - If omitted when used inside a GLQL view, all issue and work item types are included by default.
-- Certain work item types (like `Issue`, `Task`, or `Objective`) cannot be used together with `MergeRequest` and `Epic` types.
-- `type = Epic` queries can only be used together with the [group](#group) field.
+- Work item types (like `Issue`, `Task`, or `Objective`) cannot be used together with `MergeRequest` types.
+- The type field isn't allowed in columns of a GLQL view for `MergeRequest` types.
 
 **Examples**:
 
@@ -98,26 +85,17 @@ format `field operator value`.
   type = MergeRequest and assignee = currentUser()
   ```
 
-- List all epics authored by the current user in the group `gitlab-org`
-
-  ```plaintext
-  group = "gitlab-org" and type = Epic and author = currentUser()
-  ```
-
-### Approved by user
+## Approved by user
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/491246) in GitLab 17.8.
-- Aliases `approvedBy` and `approvers` [introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/merge_requests/137) in GitLab 18.0.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/merge_requests/81) in GitLab 17.8.
 
 {{< /history >}}
 
 **Description**: Query merge requests by one or more users who approved the merge request.
 
 **Field name**: `approver`
-
-**Aliases**: `approvedBy`, `approvers`
 
 **Allowed operators**: `=`, `!=`
 
@@ -127,6 +105,8 @@ format `field operator value`.
 - `User` (for example, `@username`)
 - `List` (containing `String` or `User` values)
 - `Nullable` (either of `null`, `none`, or `any`)
+
+**Allowed in columns of a GLQL view**: Yes
 
 **Supported for object types**: `MergeRequest`
 
@@ -138,19 +118,11 @@ format `field operator value`.
   type = MergeRequest and approver = (currentUser(), @johndoe)
   ```
 
-### Assignees
-
-{{< history >}}
-
-- Alias `assignees` [introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/merge_requests/137) in GitLab 18.0.
-
-{{< /history >}}
+## Assignees
 
 **Description**: Query issues or merge requests by one or more users who are assigned to the issue or merge request.
 
 **Field name**: `assignee`
-
-**Aliases**: `assignees`
 
 **Allowed operators**: `=`, `in`, `!=`
 
@@ -161,13 +133,15 @@ format `field operator value`.
 - `List` (containing `String` or `User` values)
 - `Nullable` (either of `null`, `none`, or `any`)
 
+**Allowed in columns of a GLQL view**: Yes
+
 **Supported for object types**:
 
 - `Issue`
 - Work item types like `Task` or `Objective`
 - `MergeRequest`
 
-**Additional details**:
+**Additional details:**
 
 - `List` values and the `in` operator are not supported for `MergeRequest` types.
 
@@ -203,31 +177,34 @@ format `field operator value`.
   type = MergeRequest and assignee = @johndoe
   ```
 
-### Author
-
-{{< history >}}
-
-- Support for querying epics by author [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/192680) in GitLab 18.1.
-
-{{< /history >}}
+## Author
 
 **Description**: Query issues or merge request by their author.
 
 **Field name**: `author`
 
-**Allowed operators**: `=`, `!=`
+**Allowed operators**: `=`, `in`, `!=`
 
 **Allowed value types**:
 
 - `String`
 - `User` (for example, `@username`)
+- `List` (containing `String` or `User` values)
+- `Nullable` (either of `null`, `none`, or `any`)
+
+**Allowed in columns of a GLQL view**: Yes
 
 **Supported for object types**:
 
 - `Issue`
-- `Epic`
 - Work item types like `Task` or `Objective`
 - `MergeRequest`
+
+**Additional details**:
+
+- Because an issue can have only one author, the `=` operator cannot be used with `List` type for
+  the `author` field.
+- `List` values and the `in` operator are not supported for `MergeRequest` types.
 
 **Examples**:
 
@@ -237,13 +214,25 @@ format `field operator value`.
   author = @johndoe
   ```
 
+- List all issues where author is either of `@johndoe` or `@janedoe`:
+
+  ```plaintext
+  author in (@johndoe, @janedoe)
+  ```
+
+- List all issues where author is neither of `@johndoe` or `@janedoe`:
+
+  ```plaintext
+  author != (@johndoe, @janedoe)
+  ```
+
 - List all merge requests where author is `@johndoe`:
 
   ```plaintext
   type = MergeRequest and author = @johndoe
   ```
 
-### Cadence
+## Cadence
 
 {{< history >}}
 
@@ -262,6 +251,8 @@ format `field operator value`.
 - `Number` (only positive integers)
 - `List` (containing `Number` values)
 - `Nullable` (either of `none`, or `any`)
+
+**Allowed in columns of a GLQL view**: No
 
 **Supported for object types**:
 
@@ -286,28 +277,21 @@ format `field operator value`.
   cadence in (123, 456)
   ```
 
-### Closed at
-
-{{< history >}}
-
-- Alias `closedAt` [introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/merge_requests/137) in GitLab 18.0.
-- Operators `>=` and `<=` [introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/work_items/58) in GitLab 18.0.
-
-{{< /history >}}
+## Closed at
 
 **Description**: Query issues or merge requests by the date when they were closed.
 
 **Field name**: `closed`
 
-**Aliases**: `closedAt`
-
-**Allowed operators**: `=`, `>`, `<`, `>=`, `<=`
+**Allowed operators**: `=`, `>`, `<`
 
 **Allowed value types**:
 
 - `AbsoluteDate` (in the format `YYYY-MM-DD`)
 - `RelativeDate` (in the format `<sign><digit><unit>`, where sign is `+`, `-`, or omitted,
   digit is an integer, and `unit` is one of `d` (days), `w` (weeks), `m` (months) or `y` (years))
+
+**Allowed in columns of a GLQL view**: Yes
 
 **Supported for object types**:
 
@@ -317,7 +301,6 @@ format `field operator value`.
 **Additional details**:
 
 - For the `=` operator, the time range is considered from 00:00 to 23:59 in the user's time zone.
-- `>=` and `<=` operators are inclusive of the dates being queried, whereas `>` and `<` are not.
 
 **Examples**:
 
@@ -339,13 +322,7 @@ format `field operator value`.
   closed > 2023-02-01 and closed < 2023-02-28
   ```
 
-### Confidential
-
-{{< history >}}
-
-- Support for querying epics by their confidentiality [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/192680) in GitLab 18.1.
-
-{{< /history >}}
+## Confidential
 
 **Description**: Query issues by their visibility to project members.
 
@@ -357,10 +334,11 @@ format `field operator value`.
 
 - `Boolean` (either of `true` or `false`)
 
+**Allowed in columns of a GLQL view**: Yes
+
 **Supported for object types**:
 
 - `Issue`
-- `Epic`
 - Work item types like `Task` or `Objective`
 
 **Additional details**:
@@ -381,23 +359,13 @@ format `field operator value`.
   confidential = false
   ```
 
-### Created at
-
-{{< history >}}
-
-- Aliases `createdAt`, `opened`, and `openedAt` [introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/merge_requests/137) in GitLab 18.0.
-- Operators `>=` and `<=` [introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/work_items/58) in GitLab 18.0.
-- Support for querying epics by creation date [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/192680) in GitLab 18.1.
-
-{{< /history >}}
+## Created at
 
 **Description**: Query issues or merge requests by the date when they were created.
 
 **Field name**: `created`
 
-**Aliases**: `createdAt`, `opened`, `openedAt`
-
-**Allowed operators**: `=`, `>`, `<`, `>=`, `<=`
+**Allowed operators**: `=`, `>`, `<`
 
 **Allowed value types**:
 
@@ -405,17 +373,17 @@ format `field operator value`.
 - `RelativeDate` (in the format `<sign><digit><unit>`, where sign is `+`, `-`, or omitted,
   digit is an integer, and `unit` is one of `d` (days), `w` (weeks), `m` (months) or `y` (years))
 
+**Allowed in columns of a GLQL view**: Yes
+
 **Supported for object types**:
 
 - `Issue`
-- `Epic`
 - Work item types like `Task` or `Objective`
 - `MergeRequests`
 
 **Additional details**:
 
 - For the `=` operator, the time range is considered from 00:00 to 23:59 in the user's time zone.
-- `>=` and `<=` operators are inclusive of the dates being queried, whereas `>` and `<` are not.
 
 **Examples**:
 
@@ -437,13 +405,11 @@ format `field operator value`.
   created > 2025-01-01 and created < 2025-01-31 and state = opened
   ```
 
-### Deployed at
+## Deployed at
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/491246) in GitLab 17.8.
-- Alias `deployedAt` [introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/merge_requests/137) in GitLab 18.0.
-- Operators `>=` and `<=` [introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/work_items/58) in GitLab 18.0.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/merge_requests/81) in GitLab 17.8.
 
 {{< /history >}}
 
@@ -451,9 +417,7 @@ format `field operator value`.
 
 **Field name**: `deployed`
 
-**Aliases**: `deployedAt`
-
-**Allowed operators**: `=`, `>`, `<`, `>=`, `<=`
+**Allowed operators**: `=`, `>`, `<`
 
 **Allowed value types**:
 
@@ -461,12 +425,13 @@ format `field operator value`.
 - `RelativeDate` (in the format `<sign><digit><unit>`, where sign is `+`, `-`, or omitted,
   digit is an integer, and `unit` is one of `d` (days), `w` (weeks), `m` (months) or `y` (years))
 
+**Allowed in columns of a GLQL view**: Yes
+
 **Supported for object types**: `MergeRequest`
 
 **Additional details**:
 
 - For the `=` operator, the time range is considered from 00:00 to 23:59 in the user's time zone.
-- `>=` and `<=` operators are inclusive of the dates being queried, whereas `>` and `<` are not.
 
 **Examples**:
 
@@ -482,11 +447,11 @@ format `field operator value`.
   type = MergeRequest and deployed > 2025-01-01 and deployed < 2025-01-31
   ```
 
-### Draft
+## Draft
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/491246) in GitLab 17.8.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/merge_requests/81) in GitLab 17.8.
 
 {{< /history >}}
 
@@ -499,6 +464,8 @@ format `field operator value`.
 **Allowed value types**:
 
 - `Boolean` (either of `true` or `false`)
+
+**Allowed in columns of a GLQL view**: Yes
 
 **Supported for object types**: `MergeRequest`
 
@@ -516,28 +483,21 @@ format `field operator value`.
   type = MergeRequest and draft = false
   ```
 
-### Due date
-
-{{< history >}}
-
-- Alias `dueDate` [introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/merge_requests/137) in GitLab 18.0.
-- Operators `>=` and `<=` [introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/work_items/58) in GitLab 18.0.
-
-{{< /history >}}
+## Due date
 
 **Description**: Query issues by the date when they are due.
 
 **Field name**: `due`
 
-**Aliases**: `dueDate`
-
-**Allowed operators**: `=`, `>`, `<`, `>=`, `<=`
+**Allowed operators**: `=`, `>`, `<`
 
 **Allowed value types**:
 
 - `AbsoluteDate` (in the format `YYYY-MM-DD`)
 - `RelativeDate` (in the format `<sign><digit><unit>`, where sign is `+`, `-`, or omitted,
   digit is an integer, and `unit` is one of `d` (days), `w` (weeks), `m` (months) or `y` (years))
+
+**Allowed in columns of a GLQL view**: Yes
 
 **Supported for object types**:
 
@@ -547,7 +507,6 @@ format `field operator value`.
 **Additional details**:
 
 - For the `=` operator, the time range is considered from 00:00 to 23:59 in the user's time zone.
-- `>=` and `<=` operators are inclusive of the dates being queried, whereas `>` and `<` are not.
 
 **Examples**:
 
@@ -575,11 +534,11 @@ format `field operator value`.
   due > -1m and due < today()
   ```
 
-### Environment
+## Environment
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/491246) in GitLab 17.8.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/merge_requests/81) in GitLab 17.8.
 
 {{< /history >}}
 
@@ -591,6 +550,8 @@ format `field operator value`.
 
 **Allowed value types**: `String`
 
+**Allowed in columns of a GLQL view**: No
+
 **Supported for object types**: `MergeRequest`
 
 **Examples**:
@@ -601,43 +562,13 @@ format `field operator value`.
   environment = "production"
   ```
 
-### Epic
+## Group
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/issues/30) in GitLab 18.1.
+- [Changed](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/merge_requests/106) in GitLab 17.10: Group queries no longer search the entire hierarchy by default.
 
 {{< /history >}}
-
-**Description**: Query issues by their parent epic ID or reference.
-
-**Field name**: `epic`
-
-**Allowed operators**: `=`
-
-**Allowed value types**:
-
-- `Number` (epic ID)
-- `String` (containing an epic reference like `&123`)
-- `Epic` (for example, `&123`, `gitlab-org&123`)
-
-**Supported for object types**: `Issue`
-
-**Examples**:
-
-- List all issues that have epic `&123` as their parent in project `gitlab-org/gitlab`:
-
-  ```plaintext
-  project = "gitlab-org/gitlab" and epic = &123
-  ```
-
-- List all issues that have epic `gitlab-com&123` as their parent in project `gitlab-org/gitlab`:
-
-  ```plaintext
-  project = "gitlab-org/gitlab" and epic = gitlab-com&123
-  ```
-
-### Group
 
 **Description**: Query issues or merge requests within all projects in a given group.
 
@@ -646,6 +577,8 @@ format `field operator value`.
 **Allowed operators**: `=`
 
 **Allowed value types**: `String`
+
+**Allowed in columns of a GLQL view**: No
 
 **Supported for object types**:
 
@@ -677,19 +610,11 @@ format `field operator value`.
   group = "gitlab-org" and type = Task
   ```
 
-### Health status
-
-{{< history >}}
-
-- Alias `healthStatus` [introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/merge_requests/137) in GitLab 18.0.
-
-{{< /history >}}
+## Health status
 
 **Description**: Query issues by their health status.
 
 **Field name**: `health`
-
-**Aliases**: `healthStatus`
 
 **Allowed operators**: `=`
 
@@ -697,6 +622,8 @@ format `field operator value`.
 
 - `StringEnum` (one of `"needs attention"`, `"at risk"` or `"on track"`)
 - `Nullable` (either of `null`, `none`, or `any`)
+
+**Allowed in columns of a GLQL view**: Yes
 
 **Supported for object types**:
 
@@ -717,12 +644,11 @@ format `field operator value`.
   health = "needs attention"
   ```
 
-### ID
+## ID
 
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/merge_requests/92) in GitLab 17.8.
-- Support for querying epics by ID [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/192680) in GitLab 18.1.
 
 {{< /history >}}
 
@@ -737,10 +663,11 @@ format `field operator value`.
 - `Number` (only positive integers)
 - `List` (containing `Number` values)
 
+**Allowed in columns of a GLQL view**: Yes
+
 **Supported for object types**:
 
 - `Issue`
-- `Epic`
 - Work item types like `Task` or `Objective`
 - `MergeRequest`
 
@@ -764,12 +691,11 @@ format `field operator value`.
   type = MergeRequest and id in (1, 2, 3)
   ```
 
-### Include subgroups
+## Include subgroups
 
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/merge_requests/106) in GitLab 17.10.
-- Support for this field to be used with epics [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/192680) in GitLab 18.1.
 
 {{< /history >}}
 
@@ -783,10 +709,11 @@ format `field operator value`.
 
 - `Boolean` (either of `true` or `false`)
 
+**Allowed in columns of a GLQL view**: Yes
+
 **Supported for object types**:
 
 - `Issue`
-- `Epic`
 - Work item types like `Task` or `Objective`
 - `MergeRequest`
 
@@ -809,7 +736,7 @@ format `field operator value`.
   group = "gitlab-org" and includeSubgroups = true
   ```
 
-### Iteration
+## Iteration
 
 {{< history >}}
 
@@ -831,6 +758,8 @@ format `field operator value`.
 - `List` (containing `Number` or `Iteration` values)
 - `Enum` (only `current` is supported)
 - `Nullable` (either of `none`, or `any`)
+
+**Allowed in columns of a GLQL view**: Yes
 
 **Supported for object types**:
 
@@ -874,21 +803,17 @@ format `field operator value`.
   iteration = current
   ```
 
-### Labels
+## Labels
 
 {{< history >}}
 
 - Support for label value types [introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/merge_requests/79) in GitLab 17.8.
-- Alias `labels` [introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/merge_requests/137) in GitLab 18.0.
-- Support for querying epics by labels [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/192680) in GitLab 18.1.
 
 {{< /history >}}
 
 **Description**: Query issues or merge requests by their associated labels.
 
 **Field name**: `label`
-
-**Aliases**: `labels`
 
 **Allowed operators**: `=`, `in`, `!=`
 
@@ -899,10 +824,11 @@ format `field operator value`.
 - `List` (containing `String` or `Label` values)
 - `Nullable` (either of `none`, or `any`)
 
+**Allowed in columns of a GLQL view**: Yes
+
 **Supported for object types**:
 
 - `Issue`
-- `Epic`
 - Work item types like `Task` or `Objective`
 - `MergeRequest`
 
@@ -955,13 +881,11 @@ format `field operator value`.
   type = MergeRequest and label = (~bug, ~"team::planning")
   ```
 
-### Merged at
+## Merged at
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/491246) in GitLab 17.8.
-- Alias `mergedAt` [introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/merge_requests/137) in GitLab 18.0.
-- Operators `>=` and `<=` [introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/work_items/58) in GitLab 18.0.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/merge_requests/81) in GitLab 17.8.
 
 {{< /history >}}
 
@@ -969,9 +893,7 @@ format `field operator value`.
 
 **Field name**: `merged`
 
-**Aliases**: `mergedAt`
-
-**Allowed operators**: `=`, `>`, `<`, `>=`, `<=`
+**Allowed operators**: `=`, `>`, `<`
 
 **Allowed value types**:
 
@@ -979,12 +901,13 @@ format `field operator value`.
 - `RelativeDate` (in the format `<sign><digit><unit>`, where sign is `+`, `-`, or omitted,
   digit is an integer, and `unit` is one of `d` (days), `w` (weeks), `m` (months) or `y` (years))
 
+**Allowed in columns of a GLQL view**: Yes
+
 **Supported for object types**: `MergeRequest`
 
 **Additional details**:
 
 - For the `=` operator, the time range is considered from 00:00 to 23:59 in the user's time zone.
-- `>=` and `<=` operators are inclusive of the dates being queried, whereas `>` and `<` are not.
 
 **Examples**:
 
@@ -1000,20 +923,17 @@ format `field operator value`.
   type = MergeRequest and merged > 2025-01-01 and merged < 2025-01-31
   ```
 
-### Merged by user
+## Merged by user
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/491246) in GitLab 17.8.
-- Alias `mergedBy` [introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/merge_requests/137) in GitLab 18.0.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/merge_requests/81) in GitLab 17.8.
 
 {{< /history >}}
 
 **Description**: Query merge requests by the user that merged the merge request.
 
 **Field name**: `merger`
-
-**Aliases**: `mergedBy`
 
 **Allowed operators**: `=`
 
@@ -1023,6 +943,8 @@ format `field operator value`.
 - `User` (for example, `@username`)
 - `List` (containing `String` or `User` values)
 - `Nullable` (either of `null`, `none`, or `any`)
+
+**Allowed in columns of a GLQL view**: No
 
 **Supported for object types**: `MergeRequest`
 
@@ -1034,12 +956,11 @@ format `field operator value`.
   type = MergeRequest and merger = currentUser()
   ```
 
-### Milestone
+## Milestone
 
 {{< history >}}
 
 - Support for milestone value types [introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/merge_requests/77) in GitLab 17.8.
-- Support for querying epics by milestone [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/192680) in GitLab 18.1.
 
 {{< /history >}}
 
@@ -1056,10 +977,11 @@ format `field operator value`.
 - `List` (containing `String` or `Milestone` values)
 - `Nullable` (either of `none`, or `any`)
 
+**Allowed in columns of a GLQL view**: Yes
+
 **Supported for object types**:
 
 - `Issue`
-- `Epic`
 - Work item types like `Task` or `Objective`
 - `MergeRequest`
 
@@ -1101,7 +1023,7 @@ format `field operator value`.
   milestone != (%17.7, %17.8)
   ```
 
-### Project
+## Project
 
 **Description**: Query issues or merge requests within a particular project.
 
@@ -1110,6 +1032,8 @@ format `field operator value`.
 **Allowed operators**: `=`
 
 **Allowed value types**: `String`
+
+**Allowed in columns of a GLQL view**: No
 
 **Supported for object types**:
 
@@ -1131,19 +1055,11 @@ format `field operator value`.
   project = "gitlab-org/gitlab"
   ```
 
-### Reviewers
-
-{{< history >}}
-
-- Aliases `reviewers` and `reviewedBy` [introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/merge_requests/137) in GitLab 18.0.
-
-{{< /history >}}
+## Reviewers
 
 **Description**: Query merge requests that were reviewed by one or more users.
 
 **Field name**: `reviewer`
-
-**Aliases**: `reviewers`, `reviewedBy`
 
 **Allowed operators**: `=`, `!=`
 
@@ -1153,6 +1069,8 @@ format `field operator value`.
 - `User` (for example, `@username`)
 - `List` (containing `String` or `User` values)
 - `Nullable` (either of `null`, `none`, or `any`)
+
+**Allowed in columns of a GLQL view**: Yes
 
 **Supported for object types**: `MergeRequest`
 
@@ -1164,12 +1082,11 @@ format `field operator value`.
   type = MergeRequest and reviewer = (currentUser(), @johndoe)
   ```
 
-### State
+## State
 
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/merge_requests/96) in GitLab 17.8.
-- Support for querying epics by state [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/192680) in GitLab 18.1.
 
 {{< /history >}}
 
@@ -1178,6 +1095,8 @@ format `field operator value`.
 **Field name**: `state`
 
 **Allowed operators**: `=`
+
+**Allowed in columns of a GLQL view**: Yes
 
 **Allowed value types**:
 
@@ -1188,7 +1107,6 @@ format `field operator value`.
 **Supported for object types**:
 
 - `Issue`
-- `Epic`
 - Work item types like `Task` or `Objective`
 - `MergeRequest`
 
@@ -1222,28 +1140,21 @@ format `field operator value`.
   type = MergeRequest and state = merged
   ```
 
-### Updated at
-
-{{< history >}}
-
-- Alias `updatedAt` [introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/merge_requests/137) in GitLab 18.0.
-- Operators `>=` and `<=` [introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/work_items/58) in GitLab 18.0.
-
-{{< /history >}}
+## Updated at
 
 **Description**: Query issues or merge requests by when they were last updated.
 
 **Field name**: `updated`
 
-**Aliases**: `updatedAt`
-
-**Allowed operators**: `=`, `>`, `<`, `>=`, `<=`
+**Allowed operators**: `=`, `>`, `<`
 
 **Allowed value types**:
 
 - `AbsoluteDate` (in the format `YYYY-MM-DD`)
 - `RelativeDate` (in the format `<sign><digit><unit>`, where sign is `+`, `-`, or omitted,
   digit is an integer, and `unit` is one of `d` (days), `w` (weeks), `m` (months) or `y` (years))
+
+**Allowed in columns of a GLQL view**: Yes
 
 **Supported for object types**:
 
@@ -1254,7 +1165,6 @@ format `field operator value`.
 **Additional details**:
 
 - For the `=` operator, the time range is considered from 00:00 to 23:59 in the user's time zone.
-- `>=` and `<=` operators are inclusive of the dates being queried, whereas `>` and `<` are not.
 
 **Examples**:
 
@@ -1276,7 +1186,7 @@ format `field operator value`.
   type = MergeRequest and state = opened and updated < -1w
   ```
 
-### Weight
+## Weight
 
 **Description**: Query issues by their weight.
 
@@ -1286,8 +1196,9 @@ format `field operator value`.
 
 **Allowed value types**:
 
-- `Number` (only positive integers or 0)
-- `Nullable` (either of `null`, `none`, or `any`)
+- `Number` (only positive integers)
+
+**Allowed in columns of a GLQL view**: Yes
 
 **Supported for object types**:
 
@@ -1311,257 +1222,3 @@ format `field operator value`.
   ```plaintext
   weight != 5
   ```
-
-## Fields in GLQL views
-
-In GLQL views, the `fields` view parameter is a comma-separated list of fields, or field functions that
-can be used to indicate what fields to include in the rendered GLQL view.
-
-### Approved by user
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/491246) in GitLab 17.8.
-
-{{< /history >}}
-
-**Description**: Display all users who have approved a merge request listed in the view.
-
-**Field name**: `approver`
-
-**Aliases**: `approvers`, `approvedBy`
-
-**Supported for**: Merge requests
-
-### Assignees
-
-**Description**: Display all users who are assigned to an issue or a merge request listed in the view.
-
-**Field name**: `assignee`
-
-**Aliases**: `assignees`
-
-**Supported for**: Issues, merge requests
-
-### Author
-
-**Description**: Display the author of an issue or a merge request listed in the view.
-
-**Field name**: `author`
-
-**Supported for**: Issues, merge requests
-
-### Closed at
-
-**Description**: Display relative time since today when an issue or a merge request listed in the view was closed.
-
-**Field name**: `closed`
-
-**Aliases**: `closedAt`
-
-**Supported for**: Issues, merge requests
-
-### Confidential
-
-**Description**: Display either `Yes` or `No` indicating whether an issue listed in the view is confidential.
-
-**Field name**: `confidential`
-
-**Supported for**: Issues
-
-### Created at
-
-**Description**: Display relative time since today when an issue or a merge request listed in the view was opened.
-
-**Field name**: `created`
-
-**Aliases**: `createdAt`
-
-**Supported for**: Issues, merge requests
-
-### Deployed at
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/491246) in GitLab 17.8.
-
-{{< /history >}}
-
-**Description**: Display relative time since today when a merge request listed in the view was deployed.
-
-**Field name**: `deployed`
-
-**Aliases**: `deployedAt`
-
-**Supported for**: Merge requests
-
-### Draft
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/491246) in GitLab 17.8.
-
-{{< /history >}}
-
-**Description**: Display either `Yes` or `No` indicating whether a merge request listed in the view is in draft state.
-
-**Field name**: `draft`
-
-**Supported for**: Merge requests
-
-### Description
-
-**Description**: Displays the description of an issue or a merge request listed in the view.
-
-**Field name**: `description`
-
-**Supported for**: Issues, merge requests
-
-### Due date
-
-**Description**: Display relative time since today when an issue listed in the view is due.
-
-**Field name**: `due`
-
-**Aliases**: `dueDate`
-
-**Supported for**: Issues
-
-### Health status
-
-**Description**: Display a badge indicating the health status of an issue listed in the view.
-
-**Field name**: `health`
-
-**Aliases**: `healthStatus`
-
-**Supported for**: Issues
-
-### ID
-
-**Description**: Display the ID of an issue or merge request listed in the view.
-
-**Field name**: `id`
-
-**Supported for**: Issues, merge requests
-
-### Iteration
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-haskell/-/issues/74) in GitLab 17.6.
-
-{{< /history >}}
-
-**Description**: Display the iteration an issue listed in the view may be associated with.
-
-**Field name**: `iteration`
-
-**Supported for**: Issues
-
-### Labels
-
-**Description**: Display all the labels associated with an issue or a merge request listed in the view.
-
-**Field name**: `label`
-
-**Aliases**: `labels`
-
-**Supported for**: Issues, merge requests
-
-### Last comment
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/512154) in GitLab 17.11.
-
-{{< /history >}}
-
-**Description**: Display the last comment made on an issue or a merge request listed in the view.
-
-**Field name**: `lastComment`
-
-**Supported for**: Issues, merge requests
-
-### Merged at
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/491246) in GitLab 17.8.
-
-{{< /history >}}
-
-**Description**: Display relative time since today when a merge request listed in the view was merged.
-
-**Field name**: `merged`
-
-**Aliases**: `mergedAt`
-
-**Supported for**: Merge requests
-
-### Milestone
-
-**Description**: Display the milestone associated with an issue or a merge request listed in the view.
-
-**Field name**: `milestone`
-
-**Supported for**: Issues, merge requests
-
-### Reviewers
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/491246) in GitLab 17.8.
-
-{{< /history >}}
-
-**Description**: Display all users who are assigned to a merge request listed in the view for review.
-
-**Field name**: `reviewer`
-
-**Aliases**: `reviewers`
-
-**Supported for**: Merge requests
-
-### State
-
-**Description**: Display a badge indicating the state of an issue or merge request listed in the view. For issues,
-the state values can include `Open` or `Closed`. For merge requests, these include `Open`, `Closed` and `Merged`.
-
-**Field name**: `state`
-
-**Supported for**: Issues, merge requests
-
-### Title
-
-**Description**: Displays the title of an issue or a merge request listed in the view.
-
-**Field name**: `title`
-
-**Supported for**: Issues, merge requests
-
-### Type
-
-**Description**: Displays the type of the work item listed in the view, for example Issue, Task, Objective, or Key Result.
-
-**Field name**: `type`
-
-**Supported for**: Issues
-
-### Updated at
-
-**Description**: Display relative time since today when an issue or a merge request listed in the view was last updated.
-
-**Field name**: `updated`
-
-**Aliases**: `updatedAt`
-
-**Supported for**: Issues, merge requests
-
-### Weight
-
-**Description**: Display the weight of an issue listed in the view.
-
-**Field name**: `weight`
-
-**Supported for**: Issues

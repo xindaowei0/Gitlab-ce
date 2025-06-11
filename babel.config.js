@@ -1,7 +1,5 @@
 const coreJSVersion = require('./node_modules/core-js/package.json').version;
 
-console.debug(`BABEL_ENV inside Babel config is: ${process.env.BABEL_ENV}`);
-
 let presets = [
   [
     '@babel/preset-env',
@@ -29,7 +27,6 @@ const plugins = [
   '@babel/plugin-transform-class-static-block',
 ];
 
-const env = {};
 // Jest is running in node environment
 const isJest = Boolean(process.env.JEST_WORKER_ID);
 if (isJest) {
@@ -43,22 +40,6 @@ if (isJest) {
       },
     ],
   ];
-} else {
-  env.istanbul = {
-    plugins: [
-      [
-        'istanbul',
-        {
-          extension: ['.js', '.vue', '.mjs', '.cjs'],
-        },
-      ],
-    ],
-  };
 }
 
-module.exports = {
-  presets,
-  plugins,
-  sourceType: 'unambiguous',
-  env,
-};
+module.exports = { presets, plugins, sourceType: 'unambiguous' };
