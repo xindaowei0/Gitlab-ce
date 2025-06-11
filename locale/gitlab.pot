@@ -1159,9 +1159,6 @@ msgstr ""
 msgid "%{listToShow}, and %{awardsListLength} more"
 msgstr ""
 
-msgid "%{list} list help popover"
-msgstr ""
-
 msgid "%{locker} has a lock on \"%{path}\". %{additionalPhrase}"
 msgstr ""
 
@@ -3140,6 +3137,45 @@ msgid "AccessTokens|Forces new personal access tokens for service accounts to re
 msgstr ""
 
 msgid "AccessTokens|Forces new personal, group, project and impersonation tokens to require an expiration date. Does not affect existing token expiration dates or personal access tokens for service accounts. This setting overrides the group-level %{link_start}service account token expiration%{link_end} setting."
+msgstr ""
+
+msgid "AccessTokens|Grant access to download Service Ping payload via API when authenticated as an admin user."
+msgstr ""
+
+msgid "AccessTokens|Grants access to GitLab Duo related API endpoints."
+msgstr ""
+
+msgid "AccessTokens|Grants access to manage the runners."
+msgstr ""
+
+msgid "AccessTokens|Grants complete read/write access to the API, including all groups and projects, the container registry, the dependency proxy, and the package registry."
+msgstr ""
+
+msgid "AccessTokens|Grants create access to the runners."
+msgstr ""
+
+msgid "AccessTokens|Grants permission for token to rotate itself."
+msgstr ""
+
+msgid "AccessTokens|Grants permission to perform API actions as an administrator, when Admin Mode is enabled."
+msgstr ""
+
+msgid "AccessTokens|Grants permission to perform API actions as any user in the system, when authenticated as an admin user."
+msgstr ""
+
+msgid "AccessTokens|Grants permission to perform Kubernetes API calls using the agent for Kubernetes."
+msgstr ""
+
+msgid "AccessTokens|Grants read access to the API, including all groups and projects, the container registry, and the package registry."
+msgstr ""
+
+msgid "AccessTokens|Grants read-only access to repositories on private projects using Git-over-HTTP or the Repository Files API."
+msgstr ""
+
+msgid "AccessTokens|Grants read-only access to your profile through the /user API endpoint, which includes username, public email, and full name. Also grants access to read-only API endpoints under /users."
+msgstr ""
+
+msgid "AccessTokens|Grants read-write access to repositories on private projects using Git-over-HTTP (not using the API)."
 msgstr ""
 
 msgid "AccessTokens|How do I use DPoP?"
@@ -9174,12 +9210,6 @@ msgid "Authenticated API rate limit period in seconds"
 msgstr ""
 
 msgid "Authenticated API requests"
-msgstr ""
-
-msgid "Authenticated Git HTTP rate limit period in seconds"
-msgstr ""
-
-msgid "Authenticated Git HTTP request rate limit"
 msgstr ""
 
 msgid "Authenticated Git LFS rate limit period in seconds"
@@ -16254,16 +16284,16 @@ msgstr ""
 msgid "ComplianceStandardsAdherence|Ensure your project has an appropriate number of administrators assigned."
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|Ensures API security scanning is configured and running in the project's default branch pipeline."
+msgid "ComplianceStandardsAdherence|Ensures API security scanning is configured and running in the project pipelines."
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Ensures CI/CD job token scope restrictions are enabled."
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|Ensures Dynamic Application Security Testing (DAST) is configured and running in the project's default branch pipeline."
+msgid "ComplianceStandardsAdherence|Ensures Dynamic Application Security Testing (DAST) is configured and running in the project pipelines."
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|Ensures Infrastructure as Code (IaC) scanning is configured and running in the project's default branch pipeline."
+msgid "ComplianceStandardsAdherence|Ensures Infrastructure as Code (IaC) scanning is configured and running in the project pipelines."
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Ensures Multi-Factor Authentication is required at the organization level."
@@ -16272,7 +16302,7 @@ msgstr ""
 msgid "ComplianceStandardsAdherence|Ensures Single Sign-On (SSO) authentication is enabled for the project."
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|Ensures Static Application Security Testing (SAST) is configured and running in the project's default branch pipeline."
+msgid "ComplianceStandardsAdherence|Ensures Static Application Security Testing (SAST) is configured and running in the project pipelines."
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Ensures Terraform integration is enabled for the project."
@@ -16302,16 +16332,16 @@ msgstr ""
 msgid "ComplianceStandardsAdherence|Ensures code changes require approval from code owners."
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|Ensures code quality scanning is configured and running in the project's default branch pipeline."
+msgid "ComplianceStandardsAdherence|Ensures code quality scanning is configured and running in the project pipelines."
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|Ensures container scanning is configured and running in the project's default branch pipeline."
+msgid "ComplianceStandardsAdherence|Ensures container scanning is configured and running in the project pipelines."
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Ensures contributors have Multi-Factor Authentication enabled."
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|Ensures dependency scanning is configured and running in the project's default branch pipeline."
+msgid "ComplianceStandardsAdherence|Ensures dependency scanning is configured and running in the project pipelines."
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Ensures error tracking is enabled for the project."
@@ -16320,7 +16350,7 @@ msgstr ""
 msgid "ComplianceStandardsAdherence|Ensures fewer administrators are assigned to the project than total members."
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|Ensures fuzz testing is configured and running in the project's default branch pipeline."
+msgid "ComplianceStandardsAdherence|Ensures fuzz testing is configured and running in the project pipelines."
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Ensures inactive users are reviewed and removed."
@@ -16329,7 +16359,7 @@ msgstr ""
 msgid "ComplianceStandardsAdherence|Ensures issue tracking functionality is enabled for the project."
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|Ensures license compliance scanning is configured and running in the project's default branch pipeline."
+msgid "ComplianceStandardsAdherence|Ensures license compliance scanning is configured and running in the project pipelines."
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Ensures merge requests require approval from code owners."
@@ -16350,7 +16380,7 @@ msgstr ""
 msgid "ComplianceStandardsAdherence|Ensures push protection is enabled for sensitive files."
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|Ensures secret detection scanning is configured and running in the project's default branch pipeline."
+msgid "ComplianceStandardsAdherence|Ensures secret detection scanning is configured and running in the project pipelines."
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Ensures stale repositories are reviewed and archived."
@@ -16761,6 +16791,18 @@ msgstr ""
 msgid "ComplianceViolations|Your Compliance Violations CSV export for the group %{group_link} has been attached to this email."
 msgstr ""
 
+msgid "ComplianceViolation|Detected"
+msgstr ""
+
+msgid "ComplianceViolation|Dismissed"
+msgstr ""
+
+msgid "ComplianceViolation|In Review"
+msgstr ""
+
+msgid "ComplianceViolation|Resolved"
+msgstr ""
+
 msgid "Compliance|Framework deleted successfully"
 msgstr ""
 
@@ -16921,9 +16963,6 @@ msgid "Configure feature \"%{name}\""
 msgstr ""
 
 msgid "Configure import sources and settings related to import and export features."
-msgstr ""
-
-msgid "Configure instance-wide Editor Extensions settings"
 msgstr ""
 
 msgid "Configure it later"
@@ -21209,6 +21248,9 @@ msgstr ""
 msgid "Deleting branches"
 msgstr ""
 
+msgid "Deleting project '%{project_name}'. All data will be removed on %{date}."
+msgstr ""
+
 msgid "Deleting protected branches is blocked by security policies"
 msgstr ""
 
@@ -23895,9 +23937,6 @@ msgstr ""
 msgid "Editing this file is not supported"
 msgstr ""
 
-msgid "Editor Extensions"
-msgstr ""
-
 msgid "Editor toolbar"
 msgstr ""
 
@@ -24157,9 +24196,6 @@ msgid "Enable and disable Service Desk. Some additional configuration might be r
 msgstr ""
 
 msgid "Enable authenticated API request rate limit"
-msgstr ""
-
-msgid "Enable authenticated Git HTTP request rate limit"
 msgstr ""
 
 msgid "Enable authenticated Git LFS request rate limit"
@@ -26320,6 +26356,9 @@ msgstr ""
 msgid "Failed to update compliance requirement control. Error: %{error_message}"
 msgstr ""
 
+msgid "Failed to update compliance violation status. Please try again later."
+msgstr ""
+
 msgid "Failed to update framework"
 msgstr ""
 
@@ -27825,9 +27864,6 @@ msgid "Geo|Replication status"
 msgstr ""
 
 msgid "Geo|Replication summary"
-msgstr ""
-
-msgid "Geo|Replication: %{status}"
 msgstr ""
 
 msgid "Geo|Repository synchronization concurrency limit"
@@ -30180,6 +30216,9 @@ msgstr ""
 msgid "GroupSAML|SCIM Token"
 msgstr ""
 
+msgid "GroupSAML|SHA1 fingerprint of the SAML token signing certificate. Get this from your identity provider, where it can also be called \"Thumbprint\"."
+msgstr ""
+
 msgid "GroupSAML|SHA1 or SHA256 fingerprint of the SAML token signing certificate. Get this from your identity provider, where it can also be called \"Thumbprint\"."
 msgstr ""
 
@@ -31091,9 +31130,6 @@ msgid "Helps prevent bots from creating issues."
 msgstr ""
 
 msgid "Helps prevent malicious users hide their activity."
-msgstr ""
-
-msgid "Helps reduce authenticated Git HTTP request volume for git paths."
 msgstr ""
 
 msgid "Helps reduce request volume (for example, from crawlers or abusive bots)"
@@ -32272,9 +32308,6 @@ msgid "In progress"
 msgstr ""
 
 msgid "In progress, queued for %{queuedDuration} seconds"
-msgstr ""
-
-msgid "In review"
 msgstr ""
 
 msgid "In the background, we're attempting to connect you again."
@@ -35868,9 +35901,6 @@ msgstr ""
 msgid "Language"
 msgstr ""
 
-msgid "Language Server restrictions enabled"
-msgstr ""
-
 msgid "Language type"
 msgstr ""
 
@@ -36009,9 +36039,6 @@ msgid "LastPushEvent|at"
 msgstr ""
 
 msgid "Latest pipeline for the most recent commit on this ref"
-msgstr ""
-
-msgid "Latest to-do items"
 msgstr ""
 
 msgid "Latest version"
@@ -37368,9 +37395,6 @@ msgstr ""
 msgid "Maximum authenticated API requests per rate limit period per user"
 msgstr ""
 
-msgid "Maximum authenticated Git HTTP requests per period per user"
-msgstr ""
-
 msgid "Maximum authenticated requests to %{open}project/:id/jobs%{close} per minute"
 msgstr ""
 
@@ -37980,13 +38004,7 @@ msgstr ""
 msgid "MemberRole|This role is available by default and cannot be changed."
 msgstr ""
 
-msgid "MemberRole|To delete custom admin role, remove role from all users."
-msgstr ""
-
-msgid "MemberRole|To delete custom member role, remove role from all group and project members."
-msgstr ""
-
-msgid "MemberRole|To delete custom member role, remove role from the following security policies:"
+msgid "MemberRole|To delete custom role, remove role from all users."
 msgstr ""
 
 msgid "MemberRole|Unable to export role report. Contact support if this error persists."
@@ -38008,6 +38026,12 @@ msgid "MemberRole|View LDAP synced users"
 msgstr ""
 
 msgid "MemberRole|View permissions"
+msgstr ""
+
+msgid "MemberRole|You can't delete this custom role until you remove it from all group members."
+msgstr ""
+
+msgid "MemberRole|You can't delete this custom role until you remove it from all security policies:"
 msgstr ""
 
 msgid "MemberRole|You must fill out all required fields."
@@ -38383,9 +38407,6 @@ msgid "Merge request reports"
 msgstr ""
 
 msgid "Merge request status"
-msgstr ""
-
-msgid "Merge request title must match expected format."
 msgstr ""
 
 msgid "Merge request was set to auto-merge"
@@ -39056,13 +39077,7 @@ msgstr ""
 msgid "Minimal Access"
 msgstr ""
 
-msgid "Minimum GitLab Language Server client version"
-msgstr ""
-
 msgid "Minimum capacity to be available before we schedule more mirrors preemptively."
-msgstr ""
-
-msgid "Minimum client version to enforce for editor extensions using the GitLab Language Server."
 msgstr ""
 
 msgid "Minimum required approvals"
@@ -55347,9 +55362,6 @@ msgstr ""
 msgid "SecurityInventory|View vulnerability report"
 msgstr ""
 
-msgid "SecurityInventory|You're already viewing this subgroup"
-msgstr ""
-
 msgid "SecurityOrchestration| and "
 msgstr ""
 
@@ -62263,6 +62275,9 @@ msgstr ""
 msgid "The time period in seconds that the maximum requests per project limit applies to."
 msgstr ""
 
+msgid "The title must match the required regex."
+msgstr ""
+
 msgid "The update action will time out after %{number_of_minutes} minutes. For big repositories, use a clone/push combination."
 msgstr ""
 
@@ -62750,6 +62765,9 @@ msgid "This action cannot be undone, and will permanently delete the %{key} SSH 
 msgstr ""
 
 msgid "This action will permanently delete this group, including its subgroups and projects."
+msgstr ""
+
+msgid "This action will permanently delete this project, including all its resources."
 msgstr ""
 
 msgid "This action will place this group, including its subgroups and projects, in a pending deletion state for %{deletion_adjourned_period} days, and delete it permanently on %{date}."
@@ -64090,9 +64108,6 @@ msgid "To-Do List"
 msgstr ""
 
 msgid "Today"
-msgstr ""
-
-msgid "Today's highlights"
 msgstr ""
 
 msgid "Todos| What actions create to-do items?"
@@ -65756,7 +65771,7 @@ msgstr ""
 msgid "UpdateProject|Cancel"
 msgstr ""
 
-msgid "UpdateProject|Cannot rename or delete project because it contains container registry tags. Delete all container registry tags first. https://docs.gitlab.com/user/packages/container_registry/#move-or-rename-container-registry-repositories"
+msgid "UpdateProject|Cannot rename project because it contains container registry tags!"
 msgstr ""
 
 msgid "UpdateProject|Cannot rename project, the container registry path rename validation failed: %{error}"
@@ -69310,9 +69325,6 @@ msgstr[1] ""
 msgid "When:"
 msgstr ""
 
-msgid "Whether to enforce minimum language server version."
-msgstr ""
-
 msgid "Which API requests are affected?"
 msgstr ""
 
@@ -70011,9 +70023,6 @@ msgstr ""
 msgid "WorkItem|Edit custom field %{fieldName}"
 msgstr ""
 
-msgid "WorkItem|Edit statuses"
-msgstr ""
-
 msgid "WorkItem|Edit work item"
 msgstr ""
 
@@ -70045,9 +70054,6 @@ msgid "WorkItem|Failed to create a branch for this %{workItemType}. Please try a
 msgstr ""
 
 msgid "WorkItem|Failed to load custom fields."
-msgstr ""
-
-msgid "WorkItem|Failed to load statuses."
 msgstr ""
 
 msgid "WorkItem|Failed to unarchive custom field %{fieldName}."
@@ -70458,12 +70464,6 @@ msgid "WorkItem|Something went wrong while updating the work item. Please try ag
 msgstr ""
 
 msgid "WorkItem|Start"
-msgstr ""
-
-msgid "WorkItem|Statuses"
-msgstr ""
-
-msgid "WorkItem|Statuses are used to manage workflow of planning items, helping you and your team understand how far an item has progressed."
 msgstr ""
 
 msgid "WorkItem|Task"
@@ -71090,6 +71090,9 @@ msgid "You are being redirected away from GitLab"
 msgstr ""
 
 msgid "You are currently offline, or the GitLab instance is not reachable."
+msgstr ""
+
+msgid "You are going to delete %{project_full_name}. Deleted projects CANNOT be restored! Are you ABSOLUTELY sure?"
 msgstr ""
 
 msgid "You are going to remove the fork relationship from %{project_full_name}. Are you ABSOLUTELY sure?"
@@ -73844,9 +73847,6 @@ msgid "mrWidget|Deployment statistics are not available currently"
 msgstr ""
 
 msgid "mrWidget|Did not close"
-msgstr ""
-
-msgid "mrWidget|Edit merge request"
 msgstr ""
 
 msgid "mrWidget|Failed to load deployment statistics"
