@@ -11,8 +11,9 @@ export default {
   },
   props: {
     staticBreadcrumbs: {
-      type: Array,
-      required: true,
+      type: Object,
+      required: false,
+      default: () => ({ items: [] }),
     },
   },
   computed: {
@@ -33,7 +34,7 @@ export default {
     },
     allCrumbs() {
       const crumbs = [
-        ...this.staticBreadcrumbs,
+        ...this.staticBreadcrumbs.items,
         {
           text: this.rootRoute.meta.nameGenerator(),
           to: this.rootRoute.path,

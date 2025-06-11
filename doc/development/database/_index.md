@@ -15,10 +15,6 @@ title: Database development guidelines
 
 - If you're a database reviewer or want to become one, check out our [introduction to reviewing database changes](database_reviewer_guidelines.md).
 
-## Upgrade
-
-- [Timeline for version upgrades](pg_upgrade_timeline.md)
-
 ## Tooling
 
 - [Understanding EXPLAIN plans](understanding_explain_plans.md)
@@ -136,4 +132,3 @@ including the major methods:
 - [Update multiple database objects](setting_multiple_values.md)
 - [Batch iteration in a tree hierarchy proof of concept](poc_tree_iterator.md)
 - [Scalability Patterns](scalability/patterns/_index.md)
-- [Group hierarchy query optimization](group_hierarchy_optimization.md)

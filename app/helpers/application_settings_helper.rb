@@ -444,9 +444,6 @@ module ApplicationSettingsHelper
       :throttle_authenticated_api_enabled,
       :throttle_authenticated_api_period_in_seconds,
       :throttle_authenticated_api_requests_per_period,
-      :throttle_authenticated_git_http_enabled,
-      :throttle_authenticated_git_http_period_in_seconds,
-      :throttle_authenticated_git_http_requests_per_period,
       :throttle_authenticated_git_lfs_enabled,
       :throttle_authenticated_git_lfs_period_in_seconds,
       :throttle_authenticated_git_lfs_requests_per_period,
@@ -619,8 +616,6 @@ module ApplicationSettingsHelper
       :global_search_issues_enabled,
       :global_search_merge_requests_enabled,
       :global_search_block_anonymous_searches_enabled,
-      :enable_language_server_restrictions,
-      :minimum_language_server_version,
       :vscode_extension_marketplace,
       :vscode_extension_marketplace_enabled,
       :reindexing_minimum_index_size,
@@ -725,6 +720,9 @@ module ApplicationSettingsHelper
   end
 
   def vscode_extension_marketplace_settings_view
+    # NOTE: This is intentionally not scoped to a specific actor since it affects instance-level settings.
+    return unless Feature.enabled?(:vscode_extension_marketplace_settings, nil)
+
     presets = ::WebIde::ExtensionMarketplacePreset.all.map do |preset|
       preset.to_h.deep_transform_keys { |key| key.to_s.camelize(:lower) }
     end

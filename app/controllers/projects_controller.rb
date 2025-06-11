@@ -42,6 +42,8 @@ class ProjectsController < Projects::ApplicationController
     push_frontend_feature_flag(:edit_branch_rules, @project)
     # TODO: We need to remove the FF eventually when we rollout page_specific_styles
     push_frontend_feature_flag(:page_specific_styles, current_user)
+    push_frontend_feature_flag(:blob_repository_vue_header_app, @project)
+    push_frontend_feature_flag(:blob_overflow_menu, current_user)
     push_frontend_feature_flag(:filter_blob_path, current_user)
     push_licensed_feature(:file_locks) if @project.present? && @project.licensed_feature_available?(:file_locks)
     push_frontend_feature_flag(:directory_code_dropdown_updates, current_user)
@@ -192,12 +194,23 @@ class ProjectsController < Projects::ApplicationController
   def destroy
     return access_denied! unless can?(current_user, :remove_project, @project)
 
+    return destroy_immediately unless @project.adjourned_deletion_configured?
     return destroy_immediately if @project.marked_for_deletion_at? && params[:permanently_delete].present?
 
     result = ::Projects::MarkForDeletionService.new(@project, current_user, {}).execute
 
     if result[:status] == :success
-      redirect_to project_path(@project), status: :found
+      if @project.adjourned_deletion?
+        redirect_to project_path(@project), status: :found
+      else
+        # This is a free project, it will use delayed deletion but can only be restored by an admin.
+        flash[:toast] = format(
+          _("Deleting project '%{project_name}'. All data will be removed on %{date}."),
+          project_name: @project.full_name,
+          date: helpers.permanent_deletion_date_formatted(@project)
+        )
+        redirect_to dashboard_projects_path, status: :found
+      end
     else
       flash.now[:alert] = result[:message]
 
@@ -623,7 +636,7 @@ class ProjectsController < Projects::ApplicationController
   end
 
   def check_export_rate_limit!
-    prefixed_action = :"project_#{params[:action]}"
+    prefixed_action = "project_#{params[:action]}".to_sym
 
     project_scope = params[:action] == 'download_export' ? @project : nil
 
