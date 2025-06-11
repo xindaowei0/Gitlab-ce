@@ -21,7 +21,7 @@ namespace :gitlab do
     namespace :rollback do
       click_house_database_names.each do |database|
         desc "GitLab | ClickHouse | Rolls the #{database} database back to the previous version " \
-               "(specify steps w/ STEP=n)"
+             "(specify steps w/ STEP=n)"
         task database => :environment do
           migrate(:down, database)
         end
@@ -56,7 +56,6 @@ namespace :gitlab do
       require_relative '../../../../lib/click_house/migration_support/schema_migration'
       require_relative '../../../../lib/click_house/migration_support/migration_context'
       require_relative '../../../../lib/click_house/migration_support/migrator'
-      require_relative '../../../../lib/click_house/schema_migrations'
 
       check_target_version
 
@@ -73,20 +72,14 @@ namespace :gitlab do
       schema_migration = ClickHouse::MigrationSupport::SchemaMigration.new(connection)
       schema_migration.ensure_table
 
-      migration_context = ClickHouse::MigrationSupport::MigrationContext.new(
-        connection,
-        migrations_paths,
-        schema_migration
-      )
+      migration_context = ClickHouse::MigrationSupport::MigrationContext.new(connection, migrations_paths,
+        schema_migration)
 
-      migration_context.public_send(direction, target_version, step) do |migration|
+      migrations_ran = migration_context.public_send(direction, target_version, step) do |migration|
         scope.blank? || scope == migration.scope
       end
 
-      # Save migration files reflecting current migration state
-      # This ensures files are added for new migrations and removed for rolled back ones
-      ClickHouse::SchemaMigrations.touch_all(connection, database)
-      Rake::Task["gitlab:clickhouse:schema:dump:#{database}"].invoke unless Rails.env.test?
+      puts('No migrations ran.') unless migrations_ran&.any?
     ensure
       ClickHouse::Migration.verbose = verbose_was
     end

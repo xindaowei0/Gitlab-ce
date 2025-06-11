@@ -4,7 +4,9 @@
 .top-area
   .row
     .col-sm-6
-      = render ::Layouts::PageHeadingComponent.new("#{_("Terminal for environment")} #{@environment.name}")
+      %h1.page-title.gl-text-size-h-display
+        = _("Terminal for environment")
+        = @environment.name
 
     .col-sm-6
       .nav-controls
