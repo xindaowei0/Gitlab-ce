@@ -19,6 +19,9 @@ describe('Blob Header Default Actions', () => {
     wrapper = shallowMountExtended(BlobHeaderActions, {
       provide: {
         blobHash,
+        glFeatures: {
+          blobOverflowMenu: false,
+        },
         ...provided,
       },
       propsData: {
@@ -133,9 +136,9 @@ describe('Blob Header Default Actions', () => {
     });
   });
 
-  describe('default actions layout', () => {
+  describe('when blob_overflow_menu is enabled', () => {
     it('hides default actions for mobile layout', () => {
-      createComponent();
+      createComponent({}, { glFeatures: { blobOverflowMenu: true } });
 
       expect(wrapper.findComponent(GlButtonGroup).attributes('class')).toBe(
         'gl-hidden sm:gl-inline-flex',

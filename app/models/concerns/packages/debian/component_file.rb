@@ -10,7 +10,7 @@ module Packages
         include FileStoreMounter
 
         def self.container_foreign_key
-          :"#{container_type}_id"
+          "#{container_type}_id".to_sym
         end
 
         def self.distribution_class

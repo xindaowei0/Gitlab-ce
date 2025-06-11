@@ -29,6 +29,8 @@
   - 1
 - - admin_emails
   - 1
+- - ai_active_context_code_initial_indexing_event
+  - 1
 - - ai_repository_xray_scan_dependencies
   - 1
 - - analytics_code_review_metrics
@@ -314,8 +316,6 @@
 - - container_repository_delete
   - 1
 - - counters_cleanup_refresh
-  - 1
-- - counters_flush_stale_counter_increments
   - 1
 - - create_commit_signature
   - 2

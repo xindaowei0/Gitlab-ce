@@ -10,8 +10,16 @@ import getRefMixin from '~/repository/mixins/get_ref';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import initSourcegraph from '~/sourcegraph';
 import Shortcuts from '~/behaviors/shortcuts/shortcuts';
+import { addShortcutsExtension } from '~/behaviors/shortcuts';
 import { shouldDisableShortcuts } from '~/behaviors/shortcuts/shortcuts_toggle';
-import { keysFor, START_SEARCH_PROJECT_FILE } from '~/behaviors/shortcuts/keybindings';
+import ShortcutsBlob from '~/behaviors/shortcuts/shortcuts_blob';
+import { shortcircuitPermalinkButton } from '~/blob/utils';
+import BlobLinePermalinkUpdater from '~/blob/blob_line_permalink_updater';
+import {
+  keysFor,
+  START_SEARCH_PROJECT_FILE,
+  PROJECT_FILES_GO_TO_PERMALINK,
+} from '~/behaviors/shortcuts/keybindings';
 import { sanitize } from '~/lib/dompurify';
 import { InternalEvents } from '~/tracking';
 import { FIND_FILE_BUTTON_CLICK, BLAME_BUTTON_CLICK } from '~/tracking/constants';
@@ -24,7 +32,7 @@ import {
 import { showBlameButton, isUsingLfs } from '~/repository/utils/storage_info_utils';
 import blobControlsQuery from '~/repository/queries/blob_controls.query.graphql';
 import userGitpodInfo from '~/repository/queries/user_gitpod_info.query.graphql';
-import applicationInfoQuery from '~/repository/queries/application_info.query.graphql';
+import applicationInfoQuery from '~/blob/queries/application_info.query.graphql';
 import { getRefType } from '~/repository/utils/ref_type';
 import OpenMrBadge from '~/repository/components/header_area/open_mr_badge.vue';
 import BlobOverflowMenu from 'ee_else_ce/repository/components/header_area/blob_overflow_menu.vue';
@@ -35,6 +43,8 @@ export default {
   i18n: {
     findFile: __('Find file'),
     blame: __('Blame'),
+    permalink: __('Permalink'),
+    permalinkTooltip: __('Go to permalink'),
     errorMessage: __('An error occurred while loading the blob controls.'),
   },
   buttonClassList: 'sm:gl-w-auto gl-w-full sm:gl-mt-0 gl-mt-3',
@@ -65,7 +75,6 @@ export default {
         return !this.filePath;
       },
       error(error) {
-        this.hasProjectQueryErrors = true;
         createAlert({ message: this.$options.i18n.errorMessage });
         logError(
           `Failed to fetch blob controls. See exception details for more information.`,
@@ -130,7 +139,6 @@ export default {
       currentUser: {},
       gitpodEnabled: false,
       isForkSuggestionModalVisible: false,
-      hasProjectQueryErrors: false,
     };
   },
   computed: {
@@ -142,9 +150,6 @@ export default {
     },
     blobInfo() {
       return this.project?.repository?.blobs?.nodes[0] || {};
-    },
-    repository() {
-      return this.project?.repository || DEFAULT_BLOB_INFO.repository;
     },
     userPermissions() {
       return this.project?.userPermissions || DEFAULT_BLOB_INFO.userPermissions;
@@ -162,18 +167,35 @@ export default {
           this.blobInfo.simpleViewer?.fileType !== EMPTY_FILE)
       );
     },
+    rawPath() {
+      return this.blobInfo.externalStorageUrl || this.blobInfo.rawPath;
+    },
     shortcuts() {
+      const findFileKey = keysFor(START_SEARCH_PROJECT_FILE)[0];
+      const permalinkKey = keysFor(PROJECT_FILES_GO_TO_PERMALINK)[0];
+
       return {
-        findFile: keysFor(START_SEARCH_PROJECT_FILE)[0],
+        findFile: findFileKey,
+        permalink: permalinkKey,
       };
+    },
+    findFileShortcutKey() {
+      return this.shortcuts.findFile;
     },
     findFileTooltip() {
       if (shouldDisableShortcuts()) return null;
 
       const { description } = START_SEARCH_PROJECT_FILE;
-      const shortcutKey = this.shortcuts.findFile;
+      return this.formatTooltipWithShortcut(description, this.shortcuts.findFile);
+    },
+    permalinkShortcutKey() {
+      return this.shortcuts.permalink;
+    },
+    permalinkTooltip() {
+      if (shouldDisableShortcuts()) return null;
 
-      return this.formatTooltipWithShortcut(description, shortcutKey);
+      const description = this.$options.i18n.permalinkTooltip;
+      return this.formatTooltipWithShortcut(description, this.shortcuts.permalink);
     },
     showWebIdeLink() {
       return !this.blobInfo.archived && this.blobInfo.editBlobPath;
@@ -196,11 +218,27 @@ export default {
   watch: {
     blobInfo() {
       initSourcegraph();
+      this.$nextTick(() => {
+        this.initShortcuts();
+        this.initLinksUpdate();
+      });
     },
   },
   methods: {
     formatTooltipWithShortcut(description, key) {
       return sanitize(`${description} <kbd class="flat gl-ml-1" aria-hidden=true>${key}</kbd>`);
+    },
+    initShortcuts() {
+      shortcircuitPermalinkButton();
+      addShortcutsExtension(ShortcutsBlob);
+    },
+    initLinksUpdate() {
+      // eslint-disable-next-line no-new
+      new BlobLinePermalinkUpdater(
+        document.querySelector('.tree-holder'),
+        '.file-line-num[data-line-number], .file-line-num[data-line-number] *',
+        document.querySelectorAll('.js-data-file-blob-permalink-url, .js-blob-blame-link'),
+      );
     },
     handleFindFile() {
       this.trackEvent(FIND_FILE_BUTTON_CLICK);
@@ -247,10 +285,12 @@ export default {
     />
     <gl-button
       v-gl-tooltip.html="findFileTooltip"
-      :title="findFileTooltip"
-      :aria-keyshortcuts="shortcuts.findFile"
+      :aria-keyshortcuts="findFileShortcutKey"
       data-testid="find"
-      :class="[$options.buttonClassList, 'gl-hidden sm:gl-inline-flex']"
+      :class="[
+        $options.buttonClassList,
+        { 'gl-hidden sm:gl-inline-flex': glFeatures.blobOverflowMenu },
+      ]"
       @click="handleFindFile"
     >
       {{ $options.i18n.findFile }}
@@ -259,15 +299,30 @@ export default {
       v-if="showBlameButton"
       data-testid="blame"
       :href="blobInfo.blamePath"
-      :class="[$options.buttonClassList, 'gl-hidden sm:gl-inline-flex']"
+      :class="[
+        $options.buttonClassList,
+        { 'gl-hidden sm:gl-inline-flex': glFeatures.blobOverflowMenu },
+      ]"
       class="js-blob-blame-link"
       @click="handleBlameClick"
     >
       {{ $options.i18n.blame }}
     </gl-button>
 
+    <gl-button
+      v-if="!glFeatures.blobOverflowMenu"
+      v-gl-tooltip.html="permalinkTooltip"
+      :aria-keyshortcuts="permalinkShortcutKey"
+      data-testid="permalink"
+      :href="blobInfo.permalinkPath"
+      :class="$options.buttonClassList"
+      class="js-data-file-blob-permalink-url"
+    >
+      {{ $options.i18n.permalink }}
+    </gl-button>
+
     <web-ide-link
-      v-if="showWebIdeLink && !hasProjectQueryErrors"
+      v-if="glFeatures.blobOverflowMenu && showWebIdeLink"
       :show-edit-button="!isBinaryFileType"
       class="!gl-m-0"
       :edit-url="blobInfo.editBlobPath"
@@ -289,7 +344,7 @@ export default {
       @edit="onEdit"
     />
     <fork-suggestion-modal
-      v-if="!isLoadingRepositoryBlob && !hasProjectQueryErrors"
+      v-if="!isLoadingRepositoryBlob"
       :visible="isForkSuggestionModalVisible"
       :fork-path="blobInfo.forkAndViewPath"
       @hide="isForkSuggestionModalVisible = false"
@@ -305,11 +360,11 @@ export default {
       :inline="false"
     />
     <blob-overflow-menu
-      v-if="!isLoadingRepositoryBlob && !hasProjectQueryErrors"
+      v-if="!isLoadingRepositoryBlob && glFeatures.blobOverflowMenu"
       :project-path="projectPath"
       :is-binary-file-type="isBinaryFileType"
       :override-copy="true"
-      :is-empty-repository="repository.empty"
+      :is-empty-repository="project.repository.empty"
       :is-using-lfs="isUsingLfs"
       @copy="onCopy"
       @showForkSuggestion="onShowForkSuggestion"

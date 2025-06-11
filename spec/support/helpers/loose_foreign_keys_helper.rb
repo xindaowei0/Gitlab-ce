@@ -19,4 +19,10 @@ module LooseForeignKeysHelper
       modification_tracker: SpecModificationTracker.new
     ).execute
   end
+
+  def run_loose_foreign_key_cleanup
+    [ActiveRecord::Base, Ci::ApplicationRecord].each do |base|
+      LooseForeignKeys::ProcessDeletedRecordsService.new(connection: base.connection).execute
+    end
+  end
 end

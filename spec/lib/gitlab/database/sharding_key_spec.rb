@@ -93,6 +93,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       'ci_builds_runner_session.project_id', # LFK already present on p_ci_builds and cascade delete all ci resources
       'p_ci_pipelines_config.project_id', # LFK already present on p_ci_pipelines and cascade delete all ci resources
       'ci_resources.project_id', # LFK already present on ci_resource_groups and cascade delete all ci resources
+      'ci_trigger_requests.project_id', # LFK already present on ci_triggers and cascade delete all ci resources
       'ci_unit_test_failures.project_id', # LFK already present on ci_unit_tests and cascade delete all ci resources
       'dast_profiles_pipelines.project_id', # LFK already present on dast_profiles and will cascade delete
       'dast_scanner_profiles_builds.project_id', # LFK already present on dast_scanner_profiles and will cascade delete
@@ -129,6 +130,22 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
     ]
   end
 
+  let(:allowed_lfk_to_tables_exempted_from_sharding) do
+    {
+      # instance runners are exempted from sharding, but Ci::Build is prepared to handle missing runners
+      "p_ci_builds" => %w[ci_runners],
+      # instance runners are exempted from sharding, but Ci::RunnerManagerBuild is prepared to handle missing
+      # runner managers
+      "p_ci_runner_machine_builds" => %w[ci_runner_machines],
+      # instance runners are exempted from sharding, but Ci::Minutes::InstanceRunnerMonthlyUsage is prepared to handle
+      # missing runners
+      "ci_instance_runner_monthly_usages" => %w[ci_runners],
+      # we only care about the LFK for group and project-type runners. Instance type runners might be missing in a cell
+      # but Ci::RunningBuild is a short-lived model that will eventually be deleted
+      "ci_running_builds" => %w[ci_runners]
+    }
+  end
+
   let(:starting_from_milestone) { 16.6 }
 
   it 'requires a sharding_key for all cell-local tables, after milestone 16.6', :aggregate_failures do
@@ -143,7 +160,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       expect(allowed_to_be_missing_sharding_key).to include(table_name),
         "This table #{table_name} is missing `sharding_key` in the `db/docs` YML file. " \
           "Alternatively, set either a `sharding_key_issue_url`, or desired_sharding_key` attribute. " \
-          "Please refer to https://docs.gitlab.com/development/organization/#defining-a-sharding-key-for-all-organizational-tables."
+          "Please refer to https://docs.gitlab.com/development/cells/#defining-a-sharding-key-for-all-organizational-tables."
     end
   end
 
@@ -286,18 +303,8 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       "vulnerability_export_part_uploads" => "https://gitlab.com/gitlab-org/gitlab/-/issues/398199",
       "vulnerability_export_uploads" => "https://gitlab.com/gitlab-org/gitlab/-/issues/398199",
       "vulnerability_archive_export_uploads" => "https://gitlab.com/gitlab-org/gitlab/-/issues/398199",
-      "vulnerability_remediation_uploads" => "https://gitlab.com/gitlab-org/gitlab/-/issues/398199",
+      "vulnerability_remediation_uploads" => "https://gitlab.com/gitlab-org/gitlab/-/issues/398199"
       # End of uploads related tables
-      "ci_runner_machines" => "https://gitlab.com/gitlab-org/gitlab/-/issues/525293",
-      "instance_type_ci_runners" => "https://gitlab.com/gitlab-org/gitlab/-/issues/525293",
-      "group_type_ci_runner_machines" => "https://gitlab.com/gitlab-org/gitlab/-/issues/525293",
-      "project_type_ci_runner_machines" => "https://gitlab.com/gitlab-org/gitlab/-/issues/525293",
-      "ci_runner_taggings" => "https://gitlab.com/gitlab-org/gitlab/-/issues/525293",
-      "ci_runner_taggings_instance_type" => "https://gitlab.com/gitlab-org/gitlab/-/issues/525293",
-      "ci_runners" => "https://gitlab.com/gitlab-org/gitlab/-/issues/525293",
-      "group_type_ci_runners" => "https://gitlab.com/gitlab-org/gitlab/-/issues/525293",
-      "instance_type_ci_runner_machines" => "https://gitlab.com/gitlab-org/gitlab/-/issues/525293",
-      "project_type_ci_runners" => "https://gitlab.com/gitlab-org/gitlab/-/issues/525293"
     }
 
     has_lfk = ->(lfks) { lfks.any? { |k| k.options[:column] == 'organization_id' && k.to_table == 'organizations' } }
@@ -391,6 +398,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
 
       lfks = referenced_loose_foreign_keys(entry.table_name)
       lfks.reject! { |lfk| lfk.from_table.in?(tables_exempted_from_sharding_table_names) }
+      lfks.reject! { |lfk| allowed_lfk_to_tables_exempted_from_sharding[lfk.from_table]&.include?(lfk.to_table) }
 
       expect(lfks).to be_empty,
         "#{entry.table_name} is exempted from sharding, but has loose foreign key references to it.\n" \
@@ -435,7 +443,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       Starting from GitLab #{starting_from_milestone}, we expect all new tables to define a `sharding_key`.
 
       To choose an appropriate sharding_key for this table please refer
-      to our guidelines at https://docs.gitlab.com/ee/development/organization/#defining-a-sharding-key-for-all-cell-local-tables, or consult with the Tenant Scale group.
+      to our guidelines at https://docs.gitlab.com/ee/development/cells/#defining-a-sharding-key-for-all-cell-local-tables, or consult with the Tenant Scale group.
     HEREDOC
   end
 

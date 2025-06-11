@@ -45,7 +45,6 @@ import {
   OPERATOR_IS,
   OPERATORS_AFTER_BEFORE,
   OPERATORS_IS,
-  OPERATORS_IS_NOT,
   OPERATORS_IS_NOT_OR,
   TOKEN_TITLE_ASSIGNEE,
   TOKEN_TITLE_AUTHOR,
@@ -297,11 +296,6 @@ export default {
       }
       return this.workItemsFull;
     },
-    shouldShowList() {
-      return (
-        this.hasAnyIssues || this.error || this.initialLoadWasFiltered || this.workItems.length > 0
-      );
-    },
     detailLoading() {
       return this.$apollo.queries.workItemsFull.loading;
     },
@@ -474,9 +468,8 @@ export default {
           type: TOKEN_TYPE_TYPE,
           title: TOKEN_TITLE_TYPE,
           icon: 'issues',
-          unique: true,
           token: GlFilteredSearchToken,
-          operators: OPERATORS_IS_NOT,
+          operators: OPERATORS_IS,
           options: this.typeTokenOptions,
         });
       }
@@ -950,7 +943,7 @@ export default {
 <template>
   <gl-loading-icon v-if="!isInitialLoadComplete && !error" class="gl-mt-5" size="lg" />
 
-  <div v-else-if="shouldShowList">
+  <div v-else-if="hasAnyIssues || error || initialLoadWasFiltered">
     <div v-if="showLocalBoard">
       <local-board :work-item-list-data="workItems" @back="showLocalBoard = false" />
     </div>

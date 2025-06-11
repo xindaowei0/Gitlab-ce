@@ -248,9 +248,6 @@ class ApplicationSetting < ApplicationRecord
   validates :container_expiration_policies_enable_historic_entries,
     inclusion: { in: [true, false], message: N_('must be a boolean value') }
 
-  validates :pipeline_variables_default_allowed,
-    inclusion: { in: [true, false], message: N_('must be a boolean value') }
-
   validate :check_repository_storages_weighted
 
   validates :auto_devops_domain,
@@ -518,7 +515,6 @@ class ApplicationSetting < ApplicationRecord
     if: ->(setting) { setting.external_auth_client_cert.present? }
 
   jsonb_accessor :ci_cd_settings,
-    pipeline_variables_default_allowed: [:boolean, { default: true }],
     ci_job_live_trace_enabled: [:boolean, { default: false }],
     ci_partitions_size_limit: [::Gitlab::Database::Type::JsonbInteger.new, { default: 100.gigabytes }],
     ci_delete_pipelines_in_seconds_limit: [:integer, { default: ChronicDuration.parse('1 year') }],
@@ -983,13 +979,6 @@ class ApplicationSetting < ApplicationRecord
 
   jsonb_accessor :vscode_extension_marketplace,
     vscode_extension_marketplace_enabled: [:boolean, { default: false, store_key: :enabled }]
-
-  jsonb_accessor :editor_extensions,
-    enable_language_server_restrictions: [:boolean, { default: false }],
-    minimum_language_server_version: [:string, { default: '0.1.0' }]
-
-  validates :editor_extensions,
-    json_schema: { filename: 'application_setting_editor_extensions', detail_errors: true }
 
   before_validation :ensure_uuid!
   before_validation :coerce_repository_storages_weighted, if: :repository_storages_weighted_changed?

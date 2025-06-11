@@ -1875,10 +1875,6 @@ RSpec.describe Group, feature_category: :groups_and_projects do
   describe '#add_user' do
     let(:user) { create(:user) }
 
-    before do
-      allow(Notify).to receive(:member_access_granted_email).and_call_original
-    end
-
     it 'adds the user' do
       expect_next_instance_of(GroupMember) do |member|
         expect(member).to receive(:refresh_member_authorized_projects).and_call_original
@@ -1887,38 +1883,6 @@ RSpec.describe Group, feature_category: :groups_and_projects do
       group.add_member(user, GroupMember::MAINTAINER)
 
       expect(group.group_members.maintainers.map(&:user)).to include(user)
-    end
-
-    it 'notifies the user of membership' do
-      member = group.add_member(user, GroupMember::MAINTAINER)
-
-      expect(Notify)
-        .to have_received(:member_access_granted_email)
-        .with(member.real_source_type, member.id)
-    end
-
-    context 'when importing' do
-      let(:owner) { create(:user, owner_of: group) }
-
-      before do
-        group.importing = true
-      end
-
-      it 'does not notify the user of membership' do
-        member = group.add_member(user, GroupMember::MAINTAINER)
-
-        expect(Notify)
-          .not_to have_received(:member_access_granted_email)
-          .with(member.real_source_type, member.id)
-      end
-
-      it 'notifies the user when invited by a user regardless of importing status' do
-        member = group.add_member(user, GroupMember::MAINTAINER, current_user: owner)
-
-        expect(Notify)
-          .to have_received(:member_access_granted_email)
-          .with(member.real_source_type, member.id)
-      end
     end
   end
 
@@ -4343,14 +4307,6 @@ RSpec.describe Group, feature_category: :groups_and_projects do
 
   describe '#work_item_status_feature_available?' do
     subject { group.work_item_status_feature_available? }
-
-    it { is_expected.to be false }
-  end
-
-  describe '#supports_group_work_items?' do
-    let(:group) { build(:group) }
-
-    subject { group.supports_group_work_items? }
 
     it { is_expected.to be false }
   end
