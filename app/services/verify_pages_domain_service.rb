@@ -48,12 +48,12 @@ class VerifyPagesDomainService
       notify(:verification_succeeded)
     end
 
-    after_successful_verification
+    after_verification(domain_was_unverified: was_unverified)
 
     ServiceResponse.success
   end
 
-  def after_successful_verification
+  def after_verification(domain_was_unverified:)
     # method overridden in EE
   end
 
