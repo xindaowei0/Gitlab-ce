@@ -3,7 +3,7 @@ import { GlToast } from '@gitlab/ui';
 import VueApollo from 'vue-apollo';
 import { convertObjectPropsToCamelCase, parseBoolean } from '~/lib/utils/common_utils';
 import { apolloProvider } from '~/graphql_shared/issuable_client';
-import { JS_TOGGLE_EXPAND_CLASS, CONTEXT_NAMESPACE_GROUPS } from './constants';
+import { JS_TOGGLE_EXPAND_CLASS, JS_TOGGLE_COLLAPSE_CLASS, CONTEXT_NAMESPACE_GROUPS } from './constants';
 import createStore from './components/global_search/store';
 import {
   bindSuperSidebarCollapsedEvents,
@@ -11,6 +11,10 @@ import {
 } from './super_sidebar_collapsed_state_manager';
 import SuperSidebar from './components/super_sidebar.vue';
 import SuperSidebarToggle from './components/super_sidebar_toggle.vue';
+import AdvancedSearchModal from './components/global_search/components/global_search_header_app.vue';
+import OrganizationSwitcher from './components/organization_switcher.vue';
+import UserMenu from './components/user_menu.vue';
+import UserCounters from './components/user_counters.vue';
 
 export { initPageBreadcrumbs } from './super_sidebar_breadcrumbs';
 
@@ -180,7 +184,22 @@ export const initSuperSidebar = ({
 let toggleInstantiated = false;
 
 export const initSuperSidebarToggle = () => {
-  const el = document.querySelector(`.${JS_TOGGLE_EXPAND_CLASS}`);
+  // Look for either toggle class, but prioritize the element that has both
+  let el = document.querySelector(`.${JS_TOGGLE_EXPAND_CLASS}, .${JS_TOGGLE_COLLAPSE_CLASS}`);
+  
+  // If we found an element with collapse class but not expand, or vice versa,
+  // try to find one that has both (the actual toggle button)
+  const expandEl = document.querySelector(`.${JS_TOGGLE_EXPAND_CLASS}`);
+  const collapseEl = document.querySelector(`.${JS_TOGGLE_COLLAPSE_CLASS}`);
+  
+  if (expandEl && collapseEl && expandEl === collapseEl) {
+    // Same element has both classes - this is our toggle button
+    el = expandEl;
+  } else if (expandEl && !collapseEl) {
+    el = expandEl;
+  } else if (collapseEl && !expandEl) {
+    el = collapseEl;
+  }
 
   if (!el || toggleInstantiated) return false;
 
@@ -191,8 +210,109 @@ export const initSuperSidebarToggle = () => {
     name: 'SuperSidebarToggleRoot',
     render(h) {
       // Copy classes from HAML-defined button to ensure same positioning,
-      // including JS_TOGGLE_EXPAND_CLASS.
+      // including both toggle classes if present.
       return h(SuperSidebarToggle, { class: el.className });
     },
   });
 };
+
+export function initAdvancedSearchModal({
+  rootPath,
+  isSaas,
+  sidebarData,
+  searchPath,
+  issuesPath,
+  mrPath,
+  autocompletePath,
+  searchContext,
+  projectsPath,
+  groupsPath,
+  projectFilesPath,
+  projectBlobPath,
+  commandPaletteCommands,
+  commandPaletteLinks,
+  contextSwitcherLinks,
+  isGroup,
+}) {
+  const el = document.querySelector('#js-advanced-search-modal');
+
+  if (!el) return false;
+
+  return new Vue({
+    el,
+    name: 'SuperSidebarRoot',
+    apolloProvider,
+    provide: {
+      rootPath,
+      commandPaletteCommands,
+      commandPaletteLinks,
+      contextSwitcherLinks,
+      autocompletePath,
+      searchContext,
+      projectFilesPath,
+      projectBlobPath,
+      projectsPath,
+      groupsPath,
+      fullPath: sidebarData.work_items?.full_path,
+      isGroup,
+      isSaas: parseBoolean(isSaas),
+    },
+    store: createStore({
+      searchPath,
+      issuesPath,
+      mrPath,
+      autocompletePath,
+      searchContext,
+      search: '',
+    }),
+    render(h) {
+      return h(AdvancedSearchModal);
+    },
+  });
+}
+export function initOrganizationSwitcher() {
+  const el = document.querySelector('#js-organization-switcher');
+
+  if (!el || !window.gon?.current_organization) return false;
+
+  return new Vue({
+    el,
+    name: 'OrganizationSwitcherRoot',
+    apolloProvider,
+    render(h) {
+      return h(OrganizationSwitcher);
+    },
+  });
+}
+export function initUserMenu() {
+  const el = document.querySelector('#js-user-menu');
+
+  if (!el) return false;
+
+  const userData = JSON.parse(el.dataset.user || '{}');
+
+  if (!userData || !Object.keys(userData).length) return false;
+
+  return new Vue({
+    el,
+    name: 'UserMenuRoot',
+    apolloProvider,
+    render: (h) => h(UserMenu, { props: { data: userData } }),
+  });
+}
+export function initUserCounters() {
+  const el = document.querySelector('#js-user-counters');
+
+  if (!el) return false;
+
+  const userData = JSON.parse(el.dataset.user || '{}');
+
+  if (!userData || !Object.keys(userData).length) return false;
+
+  return new Vue({
+    el,
+    name: 'UserCountersRoot',
+    apolloProvider,
+    render: (h) => h(UserCounters, { props: { data: userData } }),
+  });
+}

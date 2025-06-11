@@ -1,11 +1,12 @@
 <!-- eslint-disable vue/multi-word-component-names -->
 <script>
-import { GlIcon } from '@gitlab/ui';
+import { GlIcon, GlBadge } from '@gitlab/ui';
 import { highCountTrim } from '~/lib/utils/text_utility';
 
 export default {
   components: {
     GlIcon,
+    GlBadge,
   },
   props: {
     count: {
@@ -48,9 +49,15 @@ export default {
     :is="component"
     :aria-label="ariaLabel"
     :href="href"
-    class="user-bar-button gl-block gl-grow gl-rounded-base gl-py-3 gl-text-center gl-text-sm gl-leading-1 hover:gl-no-underline"
+    class="user-items gl-relative gl-block gl-grow gl-whitespace-nowrap gl-rounded-base gl-bg-transparent gl-p-[6px] gl-text-center gl-text-default hover:gl-no-underline"
   >
     <gl-icon aria-hidden="true" :name="icon" />
-    <span v-if="count" aria-hidden="true" class="gl-ml-1">{{ formattedCount }}</span>
+    <gl-badge
+      v-if="count"
+      variant="danger"
+      aria-hidden="true"
+      class="active-count gl-absolute gl-ml-1 gl-h-3 gl-w-3 !gl-px-2 !gl-py-0 gl-text-[0px] gl-font-semibold gl-top-[5.5px] gl-right-[2.5px]"
+      >{{ formattedCount }}</gl-badge
+    >
   </component>
 </template>

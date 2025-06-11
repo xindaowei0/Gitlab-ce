@@ -1,6 +1,9 @@
 <script>
 import { GlBadge, GlDisclosureDropdown } from '@gitlab/ui';
 import { userCounts } from '~/super_sidebar/user_counts_manager';
+import { DROPDOWN_Y_OFFSET } from '../constants';
+
+const DROPDOWN_X_OFFSET_BASE = 47;
 
 export default {
   components: {
@@ -11,6 +14,14 @@ export default {
     items: {
       type: Array,
       required: true,
+    },
+  },
+  computed: {
+    dropdownOffset() {
+      return {
+        mainAxis: DROPDOWN_Y_OFFSET,
+        crossAxis: DROPDOWN_X_OFFSET_BASE,
+      };
     },
   },
   methods: {
@@ -25,6 +36,8 @@ export default {
   <gl-disclosure-dropdown
     :items="items"
     placement="bottom"
+    :dropdown-offset="dropdownOffset"
+    class="super-sidebar-mr-menu-dropdown"
     @shown="$emit('shown')"
     @hidden="$emit('hidden')"
   >

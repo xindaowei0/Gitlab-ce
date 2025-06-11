@@ -1,3 +1,5 @@
+@import 'super_sidebar';
+
 .navbar-gitlab {
   padding: 0 16px;
   z-index: $header-zindex;
@@ -157,4 +159,397 @@
 // performance bar when present
 .fixed-top {
   top: $calc-system-headers-height;
+}
+
+body.has-global-nav {
+  --header-height: #{$header-height};
+  
+  // Try targeting the specific elements that might have the gap
+  .content-wrapper,
+  .layout-page {
+    // padding-top: calc(var(--performance-bar-height) + #{$header-height}) !important;
+  }
+
+  .content-wrapper {
+    margin-top: -1px !important;
+  }
+  
+  // Also try the container
+  .container-fluid {
+    padding-top: 0 !important;
+  }
+}
+
+// Update the positioning rule
+body.has-global-nav .header-global-nav[data-testid="global-navbar"] {
+  top: var(--performance-bar-height) !important;
+}
+
+// Global Navigation - Copy logged-out styling as base
+.header-global-nav {
+  z-index: $header-zindex;
+  min-height: var(--header-height);
+  position: fixed;
+  top: var(--performance-bar-height);
+  left: 0;
+  right: 0;
+
+  // Import super sidebar user bar button variables
+  --super-sidebar-user-bar-button-bg: var(--gl-background-color-default);
+  --super-sidebar-user-bar-button-color: var(--gl-text-color-default);
+  --super-sidebar-user-bar-button-border-color: var(--gl-color-alpha-dark-24);
+  --super-sidebar-user-bar-button-border-hover-color: var(--gl-control-border-color-hover);
+  --super-sidebar-user-bar-button-hover-bg: var(--gl-color-alpha-dark-8);
+  --super-sidebar-user-bar-button-hover-color: var(--gl-text-color-default);
+  --super-sidebar-user-bar-button-active-bg: var(--gl-color-alpha-dark-16);
+
+  // Dark mode support
+  .gl-dark & {
+    --super-sidebar-user-bar-button-bg: var(--gl-color-alpha-light-16);
+    --super-sidebar-user-bar-button-border-color: transparent;
+    --super-sidebar-user-bar-button-hover-bg: var(--gl-color-alpha-light-24);
+    --super-sidebar-user-bar-button-active-bg: var(--gl-color-alpha-light-36);
+  }
+
+  // Search button hover interactions
+  #super-sidebar-search {
+    &:hover,
+    &:focus,
+    &:active {
+      border: solid 1px var(--gl-color-neutral-950) !important;
+      color: var(--gl-text-color-strong);
+    }
+
+    &:active {
+      background-color: var(--super-sidebar-user-bar-button-active-bg);
+    }
+
+    &:focus,
+    &:active {
+      @apply gl-focus;
+    }
+  }
+
+  @media (forced-colors: active) {
+    border-bottom: 1px solid;
+  }
+}
+
+.header-global-nav-nav {
+  position: relative;
+  min-height: var(--header-height);
+}
+
+.header-global-nav-logo {
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  margin-left: -4px;
+  height: 32px;
+  width: auto;
+  @apply gl-rounded-base;
+
+  &:hover,
+  &:focus {
+    background-color: var(--gl-button-default-tertiary-background-color-hover);
+  }
+
+  &:focus,
+  &:active {
+    @apply gl-focus;
+  }
+
+  &:active {
+    background-color: var(--gl-button-default-tertiary-background-color-active)
+  }
+
+  img {
+    height: 100%;
+    width: auto;
+  }
+}
+
+.header-global-nav-toggle {
+  appearance: none;
+  border: 0;
+  background-color: transparent;
+  @apply gl-rounded-base;
+}
+
+.header-global-nav-dropdown {
+  position: static;
+
+  .dropdown-menu {
+    position: absolute;
+    width: 100%;
+    min-width: 100%;
+  }
+}
+
+/* Fix user menu dropdown positioning in global nav */
+.header-global-nav .super-sidebar-user-dropdown {
+  position: static !important;
+}
+
+.header-global-nav .super-sidebar-user-dropdown .gl-new-dropdown-panel {
+  right: 0 !important;
+  left: auto !important;
+  transform: none !important;
+}
+
+body.has-toolbar {
+  --toolbar-height: 40px; // Or whatever height you want
+  
+  // Target the specific elements that need bottom padding
+  .content-wrapper,
+  .layout-page {
+    padding-bottom: var(--toolbar-height) !important;
+  }
+}
+
+// Toolbar global styles - mirroring header-global-nav
+.toolbar-global {
+  z-index: #{$header-zindex - 1}; // Slightly lower than header
+  min-height: var(--toolbar-height);
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+
+  // Copy the same variable pattern from header-global-nav
+  --toolbar-user-bar-button-bg: var(--gl-background-color-default);
+  --toolbar-user-bar-button-color: var(--gl-text-color-default);
+  --toolbar-user-bar-button-border-color: var(--gl-color-alpha-dark-24);
+  --toolbar-user-bar-button-border-hover-color: var(--gl-control-border-color-hover);
+  --toolbar-user-bar-button-hover-bg: var(--gl-color-alpha-dark-8);
+  --toolbar-user-bar-button-hover-color: var(--gl-text-color-default);
+  --toolbar-user-bar-button-active-bg: var(--gl-color-alpha-dark-16);
+
+  // Dark mode support
+  .gl-dark & {
+    --toolbar-user-bar-button-bg: var(--gl-color-alpha-light-16);
+    --toolbar-user-bar-button-border-color: transparent;
+    --toolbar-user-bar-button-hover-bg: var(--gl-color-alpha-light-24);
+    --toolbar-user-bar-button-active-bg: var(--gl-color-alpha-light-36);
+  }
+
+  @media (forced-colors: active) {
+    border-top: 1px solid;
+  }
+}
+
+.toolbar-global-nav {
+  position: relative;
+  min-height: var(--toolbar-height);
+}
+
+.toolbar-global {
+  .toolbar-small-icon {
+    svg {
+      width: 14px !important;
+      height: 14px !important;
+    }
+  }
+
+  .toolbar-tiny-icon {
+    svg {
+      width: 6px !important;
+      height: 6px !important;
+    }
+  }
+
+  .next{
+    svg {
+      @apply gl-fill-status-success;
+    }
+  }
+
+  .pipeline{
+    svg {
+      @apply gl-fill-status-danger;
+    }
+  }
+}
+
+.agent-icon {
+  svg {
+    width: 6px !important;
+    height: 6px !important;
+    @apply gl-fill-status-success;
+  }
+}
+
+button[data-testid="user-menu-toggle"]{
+  padding: 0 !important;
+}
+
+// Agentic AI Panel Styles
+.main-container {
+  display: flex;
+  height: calc(100vh - var(--header-height) - var(--performance-bar-height) - var(--toolbar-height, 0px));
+  
+  .layout-page {
+    flex: 1;
+    min-width: 0; // Allows flex shrinking
+  }
+}
+
+// Agentic Panel Component
+
+:root {
+  --agentic-panel-width: 480px;
+  --agentic-panel-gap: 16px;
+  --agentic-panel-total: calc(var(--agentic-panel-width) + var(--agentic-panel-gap));
+}
+
+// Higher specificity selector
+body.has-global-nav.agentic-panel-open .layout-page {
+  padding-right: var(--agentic-panel-total) !important;
+  transition: padding-right 0.3s ease;
+}
+
+.agentic-panel {
+  position: fixed;
+  top: calc(var(--header-height) + var(--performance-bar-height));
+  right: 8px;
+  width: 0;
+  height: calc(100vh - var(--header-height) - var(--performance-bar-height) - var(--toolbar-height, 0px));
+  background: var(--gl-background-color-default);
+  overflow: hidden;
+  transition: width 0.1s ease;
+  border: none;
+  z-index: 999;
+  
+  &.is-open {
+    width: var(--agentic-panel-width);
+    background: var(--gl-background-color-default);
+    border: 1px solid var(--gl-border-color-default);
+    border-radius: .5rem;
+  }
+
+  .tab-content {
+    flex: 1;
+    overflow: auto;
+  }
+}
+
+// Header integration - add the agentic panel trigger button
+.header-global-nav {
+  .agentic-panel-trigger {
+    background: var(--super-sidebar-user-bar-button-bg);
+    color: var(--super-sidebar-user-bar-button-color);
+    border: 1px solid var(--super-sidebar-user-bar-button-border-color);
+    padding: 6px 12px;
+    margin-left: var(--gl-spacing-scale-2);
+    @apply gl-rounded-base;
+    font-size: var(--gl-font-size-sm);
+    transition: all 0.2s ease;
+
+    &:hover,
+    &:focus {
+      background: var(--super-sidebar-user-bar-button-hover-bg);
+      color: var(--super-sidebar-user-bar-button-hover-color);
+      border-color: var(--super-sidebar-user-bar-button-border-hover-color);
+    }
+
+    &:focus,
+    &:active {
+      @apply gl-focus;
+    }
+
+    &:active {
+      background: var(--super-sidebar-user-bar-button-active-bg);
+    }
+
+    &.active {
+      background: var(--gl-accent-100);
+      color: var(--gl-accent-900);
+      border-color: var(--gl-accent-200);
+    }
+  }
+}
+
+// Suggestion card styles
+.suggestion-card {
+  border: 1px solid var(--gl-border-color-default);
+  background: var(--gl-background-color-default);
+  transition: all 0.2s ease;
+  
+  &:hover {
+    border-color: var(--gl-link-color);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  }
+
+  .suggestion-title {
+    color: var(--gl-text-color-default);
+  }
+
+  .suggestion-description {
+    color: var(--gl-text-color-secondary);
+  }
+
+  .suggestion-metadata {
+    color: var(--gl-text-color-tertiary);
+  }
+
+  .suggestion-actions {
+    gap: var(--gl-spacing-scale-2);
+  }
+}
+
+// Dark mode adjustments
+.gl-dark {
+  .agentic-panel {
+    background: var(--gl-background-color-default);
+    border-left-color: var(--gl-border-color-default);
+  }
+
+  .suggestion-card {
+    &:hover {
+      box-shadow: 0 2px 8px rgba(255, 255, 255, 0.1);
+    }
+  }
+}
+
+// Responsive adjustments
+@media (max-width: 768px) {
+  body.has-agentic-panel {
+    .layout-page.agentic-panel-open {
+      margin-right: 0;
+    }
+  }
+
+  .agentic-panel {
+    &.is-open {
+      position: fixed;
+      top: calc(var(--header-height) + var(--performance-bar-height));
+      right: 0;
+      width: 100%;
+      max-width: 480px;
+      height: calc(100vh - var(--header-height) - var(--performance-bar-height));
+      z-index: 1000;
+      box-shadow: -2px 0 10px rgba(0, 0, 0, 0.1);
+    }
+  }
+}
+
+.user-items {
+  width: 32px !important;
+  height: 32px !important;
+
+  &:hover,
+  &:focus {
+    background-color: var(--gl-button-default-tertiary-background-color-hover);
+    @apply gl-text-default;
+  }
+
+  &:focus,
+  &:active {
+    @apply gl-focus;
+  }
+
+  &:active {
+    background-color: var(--gl-button-default-tertiary-background-color-active);
+    @apply gl-text-strong;
+  }
 }

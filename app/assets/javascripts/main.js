@@ -27,6 +27,7 @@ import initLogoAnimation, { initPortraitLogoDetection } from './logo';
 import initBreadcrumbs from './breadcrumb';
 import initPersistentUserCallouts from './persistent_user_callouts';
 import { initUserTracking, initDefaultTrackers } from './tracking';
+import './agentic_ai';
 import GlFieldErrors from './gl_field_errors';
 import initUserPopovers from './user_popovers';
 import initWorkItemAttributePopovers from './work_item_attribute_popovers';

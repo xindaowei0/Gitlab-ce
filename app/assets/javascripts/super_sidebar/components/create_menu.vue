@@ -19,11 +19,10 @@ import {
   NAME_TO_TEXT_LOWERCASE_MAP,
   sprintfWorkItem,
 } from '~/work_items/constants';
-import { DROPDOWN_Y_OFFSET, IMPERSONATING_OFFSET } from '../constants';
+import { DROPDOWN_Y_OFFSET } from '../constants';
 
 // Left offset required for the dropdown to be aligned with the super sidebar
-const DROPDOWN_X_OFFSET_BASE = -177;
-const DROPDOWN_X_OFFSET_IMPERSONATING = DROPDOWN_X_OFFSET_BASE + IMPERSONATING_OFFSET;
+const DROPDOWN_X_OFFSET_BASE = -190;
 
 export default {
   components: {
@@ -39,7 +38,7 @@ export default {
   i18n: {
     createNew: __('Create new…'),
   },
-  inject: ['isImpersonating', 'fullPath', 'workItemPlanningViewEnabled'],
+  inject: ['fullPath', 'workItemPlanningViewEnabled'],
   props: {
     groups: {
       type: Array,
@@ -57,7 +56,7 @@ export default {
     dropdownOffset() {
       return {
         mainAxis: DROPDOWN_Y_OFFSET,
-        crossAxis: this.isImpersonating ? DROPDOWN_X_OFFSET_IMPERSONATING : DROPDOWN_X_OFFSET_BASE,
+        crossAxis: DROPDOWN_X_OFFSET_BASE,
       };
     },
   },
@@ -117,6 +116,7 @@ export default {
     :toggle-text="$options.i18n.createNew"
     :toggle-id="$options.toggleId"
     :dropdown-offset="dropdownOffset"
+    class="super-sidebar-new-menu-dropdown"
     data-testid="new-menu-toggle"
     @shown="dropdownOpen = true"
     @hidden="dropdownOpen = false"
@@ -154,7 +154,6 @@ export default {
     <create-work-item-modal
       v-if="showCreateGroupWorkItemModal"
       visible
-      :full-path="fullPath"
       hide-button
       is-group
       data-testid="new-group-work-item-modal"

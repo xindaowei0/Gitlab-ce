@@ -12,12 +12,11 @@ import { s__, __, sprintf } from '~/locale';
 import Tracking from '~/tracking';
 import PersistentUserCallout from '~/persistent_user_callout';
 import { SET_STATUS_MODAL_ID } from '~/set_status_modal/constants';
-import { USER_MENU_TRACKING_DEFAULTS, DROPDOWN_Y_OFFSET, IMPERSONATING_OFFSET } from '../constants';
+import { USER_MENU_TRACKING_DEFAULTS, DROPDOWN_Y_OFFSET } from '../constants';
 import UserMenuProfileItem from './user_menu_profile_item.vue';
 
 // Left offset required for the dropdown to be aligned with the super sidebar
-const DROPDOWN_X_OFFSET_BASE = -211;
-const DROPDOWN_X_OFFSET_IMPERSONATING = DROPDOWN_X_OFFSET_BASE + IMPERSONATING_OFFSET;
+const DROPDOWN_X_OFFSET_BASE = -192;
 
 export default {
   SET_STATUS_MODAL_ID,
@@ -51,7 +50,6 @@ export default {
     GlModal: GlModalDirective,
   },
   mixins: [Tracking.mixin()],
-  inject: ['isImpersonating'],
   props: {
     data: {
       required: true,
@@ -227,7 +225,7 @@ export default {
     dropdownOffset() {
       return {
         mainAxis: DROPDOWN_Y_OFFSET,
-        crossAxis: this.isImpersonating ? DROPDOWN_X_OFFSET_IMPERSONATING : DROPDOWN_X_OFFSET_BASE,
+        crossAxis: DROPDOWN_X_OFFSET_BASE,
       };
     },
   },
@@ -244,8 +242,7 @@ export default {
     onShow() {
       this.initBuyCIMinsCallout();
     },
-    openStatusModal() {
-      this.setStatusModalReady = true;
+    closeDropdown() {
       this.$refs.userDropdown.close();
     },
     initBuyCIMinsCallout() {
@@ -281,6 +278,7 @@ export default {
     <gl-disclosure-dropdown
       ref="userDropdown"
       :dropdown-offset="dropdownOffset"
+      class="super-sidebar-user-dropdown"
       data-testid="user-dropdown"
       :auto-close="false"
       @shown="onShow"
@@ -290,9 +288,6 @@ export default {
           category="tertiary"
           class="user-bar-dropdown-toggle btn-with-notification"
           data-testid="user-menu-toggle"
-          data-track-action="click_dropdown"
-          data-track-label="user_profile_menu"
-          data-track-property="nav_core_menu"
         >
           <span class="gl-sr-only">{{ toggleText }}</span>
           <gl-avatar
@@ -318,11 +313,11 @@ export default {
 
       <gl-disclosure-dropdown-group bordered>
         <gl-disclosure-dropdown-item
-          v-if="statusModalData"
+          v-if="setStatusModalReady && statusModalData"
           v-gl-modal="$options.SET_STATUS_MODAL_ID"
           :item="statusItem"
           data-testid="status-item"
-          @action="openStatusModal"
+          @action="closeDropdown"
         />
 
         <gl-disclosure-dropdown-item
@@ -387,9 +382,10 @@ export default {
       />
     </gl-disclosure-dropdown>
     <set-status-modal
-      v-if="setStatusModalReady"
+      v-if="statusModalData"
       default-emoji="speech_balloon"
       v-bind="statusModalData"
+      @mounted="setStatusModalReady = true"
     />
   </div>
 </template>

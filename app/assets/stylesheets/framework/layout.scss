@@ -22,14 +22,36 @@ html {
 }
 
 .layout-page {
-  padding-top: $calc-application-bars-height;
-  padding-bottom: $calc-application-footer-height;
+  padding-top: calc(#{$calc-application-bars-height} + 1px);
+  padding-bottom: calc(#{$calc-application-footer-height} + 1px);
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+  background-color: $gl-background-color-subtle;
+  min-height: 100vh;
+  min-width: 100vw;
+  border-radius: 0;
+  position: fixed;
+  overflow: hidden;
 }
 
 .content-wrapper {
-  padding-top: var(--top-bar-height);
-  padding-bottom: $content-wrapper-padding;
+  margin-bottom: var(--top-bar-height);
+  min-height: calc(100vh - $calc-application-bars-height - $calc-application-footer-height);
+  max-height: calc(100vh - $calc-application-bars-height - $calc-application-footer-height);
+  height: calc(100vh - $calc-application-bars-height - $calc-application-footer-height);
+  border-radius: 0.5rem;
+  border: 1px solid $gl-border-color-default;
+  box-shadow: 0 3px 6px -2px rgba(0, 0, 0, 0.02), 0 1px 1px 0 rgba(0, 0, 0, 0.05);
+  overflow-y: auto;
+  background-color: $gl-background-color-default;
 }
+
+.content-wrapper {
+  .content {
+    margin: 0;
+  }
+}
+
 
 .container {
   padding-top: 0;
@@ -162,4 +184,9 @@ html {
     -moz-tab-size: $i;
     tab-size: $i;
   }
+}
+
+
+.header-global-nav > .container-fluid{
+  padding-right: .5rem !important;
 }

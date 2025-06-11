@@ -43,7 +43,7 @@ describe('Board card component', () => {
 
   const itemWithNoLinkedItems = {
     ...mockIssue,
-    blockedByCount: 0,
+    linkedWorkItems: { ...mockIssue.linkedWorkItems, nodes: [] },
   };
 
   let wrapper;

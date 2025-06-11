@@ -3,11 +3,12 @@ import Vue from 'vue';
 import { GlDisclosureDropdownItem, GlToast } from '@gitlab/ui';
 import { __ } from '~/locale';
 import { InternalEvents } from '~/tracking';
-import { keysFor, PROJECT_FILES_COPY_FILE_PERMALINK } from '~/behaviors/shortcuts/keybindings';
+import { keysFor, PROJECT_FILES_GO_TO_PERMALINK } from '~/behaviors/shortcuts/keybindings';
 import { Mousetrap } from '~/lib/mousetrap';
 import { shouldDisableShortcuts } from '~/behaviors/shortcuts/shortcuts_toggle';
-import { hashState, updateHash } from '~/blob/state';
-import { getAbsolutePermalinkPath } from './utils';
+import { getBaseURL, relativePathToAbsolute } from '~/lib/utils/url_utility';
+import { hashState } from '~/blob/state';
+import { getPageParamValue, getPageSearchString } from '~/blob/utils';
 
 Vue.use(GlToast);
 
@@ -34,28 +35,32 @@ export default {
   },
   computed: {
     permalinkShortcutKey() {
-      return keysFor(PROJECT_FILES_COPY_FILE_PERMALINK)[0];
+      return keysFor(PROJECT_FILES_GO_TO_PERMALINK)[0];
     },
     shortcutsDisabled() {
       return shouldDisableShortcuts();
     },
     absolutePermalinkPath() {
-      return getAbsolutePermalinkPath(this.permalinkPath, hashState.currentHash);
+      const baseAbsolutePath = relativePathToAbsolute(this.permalinkPath, getBaseURL());
+      if (hashState.currentHash) {
+        const page = getPageParamValue(hashState.currentHash);
+        const searchString = getPageSearchString(baseAbsolutePath, page);
+        if (Number.isNaN(Number(hashState.currentHash))) {
+          return `${baseAbsolutePath}${searchString}${hashState.currentHash}`;
+        }
+        return `${baseAbsolutePath}${searchString}#L${hashState.currentHash}`;
+      }
+      return baseAbsolutePath;
     },
   },
   mounted() {
     this.mousetrap = new Mousetrap();
-    this.mousetrap.bind(keysFor(PROJECT_FILES_COPY_FILE_PERMALINK), this.triggerCopyPermalink);
-    window.addEventListener('hashchange', this.onHashChange);
+    this.mousetrap.bind(keysFor(PROJECT_FILES_GO_TO_PERMALINK), this.triggerCopyPermalink);
   },
   beforeDestroy() {
-    this.mousetrap.unbind(keysFor(PROJECT_FILES_COPY_FILE_PERMALINK));
-    window.removeEventListener('hashchange', this.onHashChange);
+    this.mousetrap.unbind(keysFor(PROJECT_FILES_GO_TO_PERMALINK));
   },
   methods: {
-    onHashChange() {
-      updateHash(window.location.hash || '');
-    },
     triggerCopyPermalink() {
       const buttonElement = this.$refs.copyPermalinkButton.$el;
       buttonElement.click();

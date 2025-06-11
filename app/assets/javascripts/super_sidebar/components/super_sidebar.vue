@@ -1,7 +1,6 @@
 <script>
 import { GlButton } from '@gitlab/ui';
 import { GlBreakpointInstance, breakpoints } from '@gitlab/ui/dist/utils';
-import ExtraInfo from 'jh_else_ce/super_sidebar/components/extra_info.vue';
 import { Mousetrap } from '~/lib/mousetrap';
 import { TAB_KEY_CODE } from '~/lib/utils/keycodes';
 import { keysFor, TOGGLE_SUPER_SIDEBAR } from '~/behaviors/shortcuts/keybindings';
@@ -16,9 +15,7 @@ import {
 } from '../constants';
 import { isCollapsed, toggleSuperSidebarCollapsed } from '../super_sidebar_collapsed_state_manager';
 import { trackContextAccess } from '../utils';
-import UserBar from './user_bar.vue';
 import SidebarPortalTarget from './sidebar_portal_target.vue';
-import HelpCenter from './help_center.vue';
 import SidebarMenu from './sidebar_menu.vue';
 import SidebarPeekBehavior from './sidebar_peek_behavior.vue';
 import SidebarHoverPeekBehavior from './sidebar_hover_peek_behavior.vue';
@@ -27,9 +24,6 @@ import ScrollScrim from './scroll_scrim.vue';
 export default {
   components: {
     GlButton,
-    UserBar,
-    HelpCenter,
-    ExtraInfo,
     SidebarMenu,
     SidebarPeekBehavior,
     SidebarHoverPeekBehavior,
@@ -42,6 +36,7 @@ export default {
     skipToMainContent: __('Skip to main content'),
     primaryNavigation: s__('Navigation|Primary navigation'),
     adminArea: s__('Navigation|Admin'),
+    invite: s__('Navigation|Invite'),
   },
   inject: ['showTrialWidget'],
   props: {
@@ -220,17 +215,19 @@ export default {
       @mouseleave="isMouseover = false"
       @keydown.esc="handleEscKey"
     >
-      <h2 id="super-sidebar-heading" class="gl-sr-only">
-        {{ $options.i18n.primaryNavigation }}
-      </h2>
-      <user-bar ref="userBar" :has-collapse-button="!showOverlay" :sidebar-data="sidebarData" />
-      <div class="contextual-nav gl-flex gl-grow gl-flex-col gl-overflow-hidden">
-        <div
-          v-if="sidebarData.current_context_header"
-          id="super-sidebar-context-header"
-          class="super-sidebar-context-header gl-m-0 gl-px-4 gl-py-3 gl-font-bold gl-leading-reset"
-        >
-          {{ sidebarData.current_context_header }}
+      <div class="contextual-nav gl-flex gl-grow gl-flex-col gl-justify-between gl-overflow-hidden">
+        <div class="gl-flex gl-min-h-8 gl-items-center gl-overflow-hidden gl-px-4 gl-py-3">
+          <div
+            v-if="sidebarData.current_context_header"
+            id="super-sidebar-context-header"
+            class="super-sidebar-context-header gl-m-0 gl-font-semibold gl-leading-reset"
+          >
+            {{ sidebarData.current_context_header }}
+          </div>
+          <div class="gl-flex gl-grow gl-justify-end gl-gap-2">
+            <gl-button size="small"> {{ $options.i18n.invite }} </gl-button>
+            <gl-button size="small" icon="pencil-square" />
+          </div>
         </div>
         <scroll-scrim class="gl-grow" data-testid="nav-container">
           <sidebar-menu
@@ -248,21 +245,6 @@ export default {
             class="gl-relative gl-mb-1 gl-flex gl-items-center gl-rounded-base gl-p-3 gl-leading-normal !gl-text-default !gl-no-underline"
           />
         </div>
-        <div class="gl-p-2">
-          <help-center ref="helpCenter" :sidebar-data="sidebarData" />
-          <gl-button
-            v-if="isAdmin"
-            ref="adminAreaLink"
-            class="gl-fixed gl-right-0 gl-mr-3 gl-mt-2"
-            data-testid="sidebar-admin-link"
-            :href="sidebarData.admin_url"
-            icon="admin"
-            size="small"
-          >
-            {{ $options.i18n.adminArea }}
-          </gl-button>
-          <extra-info />
-        </div>
       </div>
     </nav>
     <a
@@ -276,9 +258,11 @@ export default {
     </a>
 
     <!--
+      PEEK BEHAVIOR DISABLED FOR NOW
       Only mount peek behavior components if the sidebar is peekable, to avoid
       setting up event listeners unnecessarily.
     -->
+    <!--
     <sidebar-peek-behavior
       v-if="sidebarState.isPeekable && !sidebarState.isHoverPeek"
       :is-mouse-over-sidebar="isMouseover"
@@ -289,5 +273,6 @@ export default {
       :is-mouse-over-sidebar="isMouseover"
       @change="onHoverPeekChange"
     />
+    -->
   </div>
 </template>

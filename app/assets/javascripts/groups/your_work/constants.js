@@ -30,20 +30,13 @@ export const MEMBER_TAB = {
   ...baseTab,
   text: __('Member'),
   value: 'member',
-  countsQueryPath: 'member',
 };
 
 export const INACTIVE_TAB = {
   ...baseTab,
   text: __('Inactive'),
   value: 'inactive',
-  countsQueryPath: 'inactive',
   variables: { active: false },
-  emptyStateComponentProps: {
-    svgPath: groupsEmptyStateIllustration,
-    title: s__("Groups|You don't have any inactive groups."),
-    description: s__('Groups|Groups that are archived or pending deletion will appear here.'),
-  },
 };
 
 export const SORT_OPTION_NAME = {

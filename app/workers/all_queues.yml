@@ -113,16 +113,6 @@
   :idempotent: false
   :tags: []
   :queue_namespace: :batched_background_migrations
-- :name: batched_background_migrations:database_batched_background_migration_sec_execution
-  :worker_name: Database::BatchedBackgroundMigration::SecExecutionWorker
-  :feature_category: :database
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: false
-  :tags: []
-  :queue_namespace: :batched_background_migrations
 - :name: chaos:chaos_cpu_spin
   :worker_name: Chaos::CpuSpinWorker
   :feature_category: :not_owned
@@ -516,16 +506,6 @@
   :idempotent: true
   :tags: []
   :queue_namespace: :cronjob
-- :name: cronjob:counters_flush_stale_counter_increments_cron
-  :worker_name: Gitlab::Counters::FlushStaleCounterIncrementsCronWorker
-  :feature_category: :continuous_integration
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace: :cronjob
 - :name: cronjob:database_batched_background_migration
   :worker_name: Database::BatchedBackgroundMigrationWorker
   :feature_category: :database
@@ -538,16 +518,6 @@
   :queue_namespace: :cronjob
 - :name: cronjob:database_batched_background_migration_ci_database
   :worker_name: Database::BatchedBackgroundMigration::CiDatabaseWorker
-  :feature_category: :database
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace: :cronjob
-- :name: cronjob:database_batched_background_migration_sec_database
-  :worker_name: Database::BatchedBackgroundMigration::SecDatabaseWorker
   :feature_category: :database
   :has_external_dependencies: false
   :urgency: :low
@@ -3528,16 +3498,6 @@
   :idempotent: true
   :tags: []
   :queue_namespace:
-- :name: counters_flush_stale_counter_increments
-  :worker_name: Gitlab::Counters::FlushStaleCounterIncrementsWorker
-  :feature_category: :continuous_integration
-  :has_external_dependencies: false
-  :urgency: :throttled
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace:
 - :name: create_commit_signature
   :worker_name: CreateCommitSignatureWorker
   :feature_category: :source_code_management
@@ -3800,7 +3760,7 @@
   :queue_namespace:
 - :name: flush_counter_increments
   :worker_name: FlushCounterIncrementsWorker
-  :feature_category: :continuous_integration
+  :feature_category: :not_owned
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
@@ -4602,8 +4562,7 @@
   :resource_boundary: :memory
   :weight: 1
   :idempotent: true
-  :tags:
-  - :import_shared_storage
+  :tags: []
   :queue_namespace:
 - :name: projects_import_export_relation_export
   :worker_name: Projects::ImportExport::RelationExportWorker

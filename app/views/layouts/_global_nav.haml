@@ -1,0 +1,23 @@
+%header.header-global-nav{ data: { testid: 'global-navbar' } }
+  %a.gl-sr-only.gl-accessibility{ href: "#content-body" } Skip to content
+  .container-fluid
+    %nav.header-global-nav-nav.gl-flex.gl-gap-3.gl-justify-between{ 'aria-label': s_('GlobalNavHeader|Global navigation') }
+      .gl-flex.gl-items-center.gl-gap-1
+        %span.gl-sr-only GitLab
+        = link_to root_path, title: _('Homepage'), id: 'logo', class: 'header-global-nav-logo has-tooltip', aria: { label: _('Homepage') }, **tracking_attrs('main_navigation', 'click_gitlab_logo_link', 'navigation_top') do
+          = brand_header_logo
+
+        = render "layouts/nav/organization_switcher"
+
+      %div{class: "gl-absolute gl-flex gl-flex-row gl-mt-[6px] gl-left-1/2 gl-transform gl--translate-x-1/2 gl-gap-2 gl-items-center", style: "min-width: 450px;"}
+        = render "layouts/nav/search_button"
+        - tooltip = _("GitLab Duo")
+        = render Pajamas::ButtonComponent.new(icon: 'duo-chat', button_options: { class: '!gl-rounded-lg agentic-panel-trigger has-tooltip', title: tooltip, 'data-placement': 'right', style: "min-width: 2.25rem; min-height: 2.25rem;", id: 'agentic-panel-button' })
+
+      %ul.gl-list-none.gl-p-0.gl-m-0.gl-flex.gl-gap-3.gl-items-center.gl-justify-end
+        %li.gl-flex.header-global-nav-item
+          = render "layouts/nav/user_counters"
+          .gl-flex.gl-border-default.gl-border-solid.gl-items-center.gl-border-1.gl-rounded-lg.gl-justify-between
+            = render Pajamas::ButtonComponent.new(category: :tertiary, href: admin_root_path, button_options: { class: 'gl-font-semibold !gl-text-sm' }) do |c|
+              = _('Admin')
+            = render "layouts/nav/user_menu"

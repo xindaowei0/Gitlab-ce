@@ -10,7 +10,7 @@ $right-sidebar-inner-width: 250px;
 $sidebar-breakpoint: 1024px;
 $default-transition-duration: 0.15s;
 $toggle-sidebar-height: 48px;
-$super-sidebar-width: 16rem;
+$super-sidebar-width: 15rem;
 $super-sidebar-z-index: 600;
 $super-sidebar-skip-to-z-index: 601;
 $super-sidebar-overlay-z-index: 599;
@@ -167,7 +167,7 @@ $file-header-height: 42px;
 $calc-system-headers-height: calc(var(--system-header-height) + var(--performance-bar-height));
 $calc-application-bars-height: calc(var(--header-height) + #{$calc-system-headers-height});
 $calc-application-header-height: calc(#{$calc-application-bars-height} + var(--top-bar-height));
-$calc-application-footer-height: var(--system-footer-height);
+$calc-application-footer-height: calc(var(--toolbar-height) + var(--system-footer-height));
 $calc-application-viewport-height: calc(100vh - #{$calc-application-header-height} - #{$calc-application-footer-height});
 
 /* tanuki logo colors */

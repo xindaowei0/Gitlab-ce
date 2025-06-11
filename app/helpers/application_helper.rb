@@ -396,12 +396,6 @@ module ApplicationHelper
     external_redirect_path(url: "https://bsky.app/profile/#{user.bluesky}")
   end
 
-  def orcid_url(user)
-    return '' if user.orcid.blank?
-
-    external_redirect_path(url: "https://orcid.org/#{user.orcid}")
-  end
-
   def mastodon_url(user)
     return '' if user.mastodon.blank?
 
@@ -553,6 +547,99 @@ module ApplicationHelper
   def appearance
     ::Appearance.current
   end
+end
+
+private
+
+def browser_id
+  browser.unknown? ? 'generic' : browser.id.to_s
+end
+
+def platform_id
+  browser.platform.unknown? ? 'other' : browser.platform.id.to_s
+end
+
+def appearance
+  ::Appearance.current
+end
+
+def global_nav_user_data
+  return {} unless current_user
+
+  user_data = base_user_data
+  user_data.merge!(status_data)
+  user_data.merge!(admin_mode_data)
+  user_data.merge!(feature_data)
+  user_data.merge!(counters_data)
+
+  user_data
+end
+
+def base_user_data
+  {
+    name: current_user.name,
+    username: current_user.username,
+    avatar_url: current_user.avatar_url,
+    settings: {
+      profile_path: '/-/profile',
+      profile_preferences_path: '/-/profile/preferences'
+    },
+    sign_out_link: '/users/sign_out',
+    can_sign_out: true
+  }
+end
+
+def status_data
+  {
+    status: {
+      can_update: true,
+      busy: current_user.status&.busy || false,
+      customized: current_user.status&.message.present? || false,
+      emoji: current_user.status&.emoji || '',
+      message: current_user.status&.message || '',
+      availability: current_user.status&.availability || '',
+      clear_after: current_user.status&.clear_status_after || ''
+    }
+  }
+end
+
+def admin_mode_data
+  {
+    admin_mode: {
+      user_is_admin: current_user.can_admin_all_resources?,
+      admin_mode_feature_enabled: false,
+      admin_mode_active: false
+    }
+  }
+end
+
+def feature_data
+  {
+    trial: {
+      has_start_trial: false
+    },
+    pipeline_minutes: {
+      show_buy_pipeline_minutes: false,
+      show_notification_dot: false
+    },
+    gitlab_com_but_not_canary: false,
+    canary_toggle_com_url: ''
+  }
+end
+
+def counters_data
+  {
+    is_logged_in: true,
+    user_counts: {
+      assigned_issues: current_user.assigned_issues.opened.count,
+      total_merge_requests: current_user.assigned_merge_requests.opened.count,
+      todos: current_user.todos.pending.count
+    },
+    issues_dashboard_path: issues_dashboard_path,
+    merge_request_dashboard_path: merge_requests_dashboard_path,
+    todos_dashboard_path: dashboard_todos_path,
+    merge_request_menu: []
+  }
 end
 
 ApplicationHelper.prepend_mod

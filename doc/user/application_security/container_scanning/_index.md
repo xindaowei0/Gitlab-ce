@@ -250,7 +250,7 @@ across different types of scanning tools. To understand which types of dependenc
 
 #### Running jobs in merge request pipelines
 
-See [Use security scanning tools with merge request pipelines](../detect/security_configuration.md#use-security-scanning-tools-with-merge-request-pipelines).
+See [Use security scanning tools with merge request pipelines](../detect/roll_out_security_scanning.md#use-security-scanning-tools-with-merge-request-pipelines).
 
 #### Available CI/CD variables
 
@@ -430,7 +430,7 @@ To allowlist specific vulnerabilities, follow these steps:
 
 #### `vulnerability-allowlist.yml` data format
 
-The `vulnerability-allowlist.yml` file is a YAML file that specifies a list of CVE IDs of vulnerabilities that are **allowed** to exist, because they're false positives, or they're not applicable.
+The `vulnerability-allowlist.yml` file is a YAML file that specifies a list of CVE IDs of vulnerabilities that are **allowed** to exist, because they're _false positives_, or they're _not applicable_.
 
 If a matching entry is found in the `vulnerability-allowlist.yml` file, the following happens:
 
@@ -454,9 +454,9 @@ images:
 
 This example excludes from `gl-container-scanning-report.json`:
 
-1. All vulnerabilities with CVE IDs: `CVE-2019-8696`, `CVE-2014-8166`, `CVE-2017-18248`.
-1. All vulnerabilities found in the `registry.gitlab.com/gitlab-org/security-products/dast/webgoat-8.0@sha256` container image with CVE ID `CVE-2018-4180`.
-1. All vulnerabilities found in `your.private.registry:5000/centos` container with CVE IDs `CVE-2015-1419`, `CVE-2015-1447`.
+1. All vulnerabilities with CVE IDs: _CVE-2019-8696_, _CVE-2014-8166_, _CVE-2017-18248_.
+1. All vulnerabilities found in the `registry.gitlab.com/gitlab-org/security-products/dast/webgoat-8.0@sha256` container image with CVE ID _CVE-2018-4180_.
+1. All vulnerabilities found in `your.private.registry:5000/centos` container with CVE IDs _CVE-2015-1419_, _CVE-2015-1447_.
 
 ##### File format
 
@@ -579,7 +579,7 @@ For details on saving and transporting Docker images as a file, see the Docker d
    ```
 
 1. If your local Docker container registry is running securely over `HTTPS`, but you're using a
-   self-signed certificate, then you must set `CS_DOCKER_INSECURE: "true"` in the
+   self-signed certificate, then you must set `CS_DOCKER_INSECURE: "true"` in the above
    `container_scanning` section of your `.gitlab-ci.yml`.
 
 #### Automating container scanning vulnerability database updates with a pipeline
@@ -606,7 +606,7 @@ update-scanner-image:
     - docker push $TARGET_IMAGE
 ```
 
-The previous template works for a GitLab Docker registry running on a local installation. However, if
+The above template works for a GitLab Docker registry running on a local installation. However, if
 you're using a non-GitLab Docker registry, you must change the `$CI_REGISTRY` value and the
 `docker login` credentials to match your local registry's details.
 
@@ -663,7 +663,7 @@ mirror trivy java db:
 The vulnerability database is not a regular Docker image, so it is not possible to pull it by using `docker pull`.
 The image shows an error if you go to it in the GitLab UI.
 
-If the container registry is `gitlab.example.com/trivy-java-db-mirror`, then the container scanning job should be configured in the following way. Do not add the tag `:1` at the end, it is added by `trivy`:
+If the above container registry is `gitlab.example.com/trivy-java-db-mirror`, then the container scanning job should be configured in the following way. Do not add the tag `:1` at the end, it is added by `trivy`:
 
 ```yaml
 include:
@@ -889,7 +889,7 @@ Database update information for other analyzers is available in the
 Some vulnerabilities can be fixed by applying the solution that GitLab
 automatically generates.
 
-To enable remediation support, the scanning tool must have access to the `Dockerfile` specified by
+To enable remediation support, the scanning tool _must_ have access to the `Dockerfile` specified by
 the [`CS_DOCKERFILE_PATH`](#available-cicd-variables) CI/CD variable. To ensure that the scanning tool
 has access to this
 file, it's necessary to set [`GIT_STRATEGY: fetch`](../../../ci/runners/configure_runners.md#git-strategy) in
@@ -948,11 +948,3 @@ This error means a timeout occurred. To resolve it, add the `TRIVY_TIMEOUT` envi
 
 Changes to the container scanning analyzer can be found in the project's
 [changelog](https://gitlab.com/gitlab-org/security-products/analyzers/container-scanning/-/blob/master/CHANGELOG.md).
-
-### Container Scanning v6.x: outdated vulnerability database error
-
-Using Container Scanning with `registry.gitlab.com/security-products/container-scanning/grype:6` and `registry.gitlab.com/security-products/container-scanning/grype:6-fips` analyzer images may fail with an outdated vulnerability database error, for example:
-
-`1 error occurred: * the vulnerability database was built 6 days ago (max allowed age is 5 days)`
-
-This happens when one of the Container Scanning images above is copied to a user's own repository and not updated to the image (images are rebuilt daily).

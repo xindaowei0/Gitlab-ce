@@ -1,0 +1,24 @@
+%div{ class: 'toolbar-global container-fluid', data: { testid: 'global-toolbar' } }
+  .toolbar-global-nav.gl-flex.gl-items-center.gl-gap-2
+    .gl-grow.gl-basis-0.gl-flex.gl-items-center.gl-justify-start.gl-gap-3
+      -tooltip = _("Toggle sidebar")
+      = render Pajamas::ButtonComponent.new(icon: 'sidebar', category: :tertiary, button_options: { class: 'js-super-sidebar-toggle js-super-sidebar-toggle-expand super-sidebar-toggle has-tooltip', title: tooltip })
+      .toolbar-breadcrumbs
+      = render "layouts/nav/breadcrumbs/breadcrumbs"
+    .gl-grow.gl-basis-0.gl-flex.gl-items-center.gl-justify-end.gl-gap-3
+      = render Pajamas::ButtonComponent.new(size: :small, category: :tertiary, button_options: { class: 'gl-font-semibold gl-font-monospace !gl-text-sm' }) do |c|
+        = _('Future UI: On')
+      = render Pajamas::ButtonComponent.new(size: :small, category: :tertiary, button_options: { class: 'gl-font-semibold gl-font-monospace !gl-text-sm' }) do |c|
+        = _('Get started: 95%')
+      = render Pajamas::ButtonComponent.new(icon: 'status-active', size: :small, category: :tertiary, button_options: { class: 'toolbar-tiny-icon next gl-font-semibold gl-font-monospace !gl-text-sm' }) do |c|
+        = _('Next')
+      = render Pajamas::ButtonComponent.new(icon: 'status_failed_borderless', size: :small, category: :tertiary, button_options: { class: 'pipeline gl-font-semibold gl-font-monospace !gl-text-sm' }) do |c|
+        = _('Pipeline failed')
+      - tooltip = _("Create new...")
+      = render Pajamas::ButtonComponent.new(icon: 'plus-square-o', size: :small, category: :tertiary, button_options: { class: 'has-tooltip', title: tooltip })
+      - tooltip = _("Dashboards")
+      = render Pajamas::ButtonComponent.new(icon: 'dashboard', size: :small, category: :tertiary, button_options: { class: 'toolbar-small-icon has-tooltip', title: tooltip })
+      - tooltip = _("Bookmarks")
+      = render Pajamas::ButtonComponent.new(icon: 'bookmark', size: :small, category: :tertiary, button_options: { class: 'toolbar-small-icon has-tooltip', title: tooltip })
+      - tooltip = _("Help center")
+      = render Pajamas::ButtonComponent.new(icon: 'status_notfound_borderless', size: :small, category: :tertiary, button_options: { class: 'has-tooltip', title: tooltip })

@@ -354,17 +354,12 @@ export default {
       this.isEditing = true;
       this.wasEdited = true;
 
-      if (this.createFlow) {
-        this.descriptionText = this.workItemDescription?.description;
+      const draftDescription = getDraft(this.autosaveKey) || '';
+      if (draftDescription.trim() !== '') {
+        this.descriptionText = draftDescription;
       } else {
-        const draftDescription = getDraft(this.autosaveKey) || '';
-        if (draftDescription.trim() !== '') {
-          this.descriptionText = draftDescription;
-        } else {
-          this.descriptionText = this.workItemDescription?.description;
-        }
+        this.descriptionText = this.workItemDescription?.description;
       }
-
       this.initialDescriptionText = this.descriptionText;
 
       await this.$nextTick();
@@ -412,15 +407,9 @@ export default {
       this.conflictedDescription = '';
       this.initialDescriptionText = this.descriptionText;
     },
-    setDescriptionText(newText, onMountInit = false) {
+    setDescriptionText(newText) {
       this.descriptionText = newText;
-      // Ensure that we don't update the draft on mount during create mode as
-      // it will otherwise overwrite localStorage and previously saved data
-      // will be lost. See vue_shared/components/markdown/markdown_editor.vue
-      // mounted hook where onMountInit boolean is passed with $emit('input').
-      if (!onMountInit || !this.isCreateFlow) {
-        this.$emit('updateDraft', this.descriptionText);
-      }
+      this.$emit('updateDraft', this.descriptionText);
       updateDraft(this.autosaveKey, this.descriptionText);
     },
     handleDescriptionTextUpdated(newText) {
@@ -482,11 +471,7 @@ export default {
           .querySelector('textarea')
           ?.classList.contains('at-who-active')
       ) {
-        if (this.isCreateFlow) {
-          this.$emit('cancelCreate');
-        } else {
-          this.cancelEditing();
-        }
+        this.cancelEditing();
       }
     },
   },
@@ -614,7 +599,6 @@ export default {
     </gl-form>
     <work-item-description-rendered
       v-else
-      :full-path="fullPath"
       :work-item-description="workItemDescription"
       :work-item-id="workItemId"
       :work-item-type="workItemType"

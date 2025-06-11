@@ -17,7 +17,7 @@ export default {
     type: {
       type: String,
       required: false,
-      default: 'expand',
+      default: 'toggle', // Changed default to 'toggle'
     },
   },
   i18n: {
@@ -36,13 +36,18 @@ export default {
     return sidebarState;
   },
   computed: {
+    // For backwards compatibility
     isTypeCollapse() {
-      return this.type === 'collapse';
+      return this.type === 'collapse' || (this.type === 'toggle' && !this.isCollapsed);
     },
     isTypeExpand() {
-      return this.type === 'expand';
+      return this.type === 'expand' || (this.type === 'toggle' && this.isCollapsed);
     },
     tooltip() {
+      // When peeking, show the expand tooltip since clicking will make it permanent
+      if (this.type === 'toggle' && this.isPeek) {
+        return this.$options.tooltipExpand;
+      }
       return this.isTypeExpand ? this.$options.tooltipExpand : this.$options.tooltipCollapse;
     },
     ariaExpanded() {
@@ -52,22 +57,43 @@ export default {
   mounted() {
     this.$root.$on('bv::tooltip::show', this.onTooltipShow);
   },
-  beforeUnmount() {
+  beforeDestroy() {
     this.$root.$off('bv::tooltip::show', this.onTooltipShow);
   },
   methods: {
     toggle() {
-      this.track(this.isTypeExpand ? 'nav_show' : 'nav_hide', {
+      // For toggle type, determine action based on current state
+      let shouldCollapse;
+      
+      if (this.type === 'toggle') {
+        // Simple logic: always expand when collapsed, always collapse when expanded
+        // The peek state should not affect the basic collapsed/expanded logic
+        shouldCollapse = !this.isCollapsed;
+      } else {
+        // Legacy behavior for separate expand/collapse buttons
+        shouldCollapse = !this.isTypeExpand;
+      }
+      
+      this.track(shouldCollapse ? 'nav_hide' : 'nav_show', {
         label: 'nav_toggle',
         property: 'nav_sidebar',
       });
-      toggleSuperSidebarCollapsed(!this.isTypeExpand, true);
-      this.focusOtherToggle();
+      
+      // Apply the determined state
+      toggleSuperSidebarCollapsed(shouldCollapse, true);
+      
+      // Only focus other toggle if we're not in toggle mode
+      if (this.type !== 'toggle') {
+        this.focusOtherToggle();
+      }
     },
     focusOtherToggle() {
       this.$nextTick(() => {
         if (!this.isTypeExpand) {
-          document.querySelector(`.${JS_TOGGLE_EXPAND_CLASS}`).focus();
+          const expandToggle = document.querySelector(`.${JS_TOGGLE_EXPAND_CLASS}`);
+          if (expandToggle && expandToggle !== this.$el) {
+            expandToggle.focus();
+          }
         }
       });
     },
@@ -89,7 +115,7 @@ export default {
 
 <template>
   <gl-button
-    v-gl-tooltip="tooltip"
+    v-gl-tooltip.top="tooltip"
     aria-controls="super-sidebar"
     :aria-expanded="ariaExpanded"
     :aria-label="$options.i18n.primaryNavigationSidebar"

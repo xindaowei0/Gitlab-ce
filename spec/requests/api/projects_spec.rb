@@ -1348,7 +1348,7 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
       it 'does not create new project and respond with 403' do
         allow_any_instance_of(User).to receive(:projects_limit_left).and_return(0)
         expect { post api(path, user2), params: { name: 'foo' } }
-          .not_to change { Project.count }
+          .to change { Project.count }.by(0)
         expect(response).to have_gitlab_http_status(:forbidden)
       end
     end
@@ -5606,6 +5606,14 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
 
           it_behaves_like 'immediately delete project error'
         end
+      end
+
+      context 'when deletion adjourned period is 0' do
+        before do
+          stub_application_setting(deletion_adjourned_period: 0)
+        end
+
+        it_behaves_like 'deletes project immediately'
       end
     end
   end

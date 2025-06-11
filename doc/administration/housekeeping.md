@@ -176,7 +176,7 @@ To trigger a manual prune of unreachable objects:
 
 While GitLab automatically performs housekeeping tasks based on the number of
 pushes, it does not maintain repositories that don't receive any pushes at all.
-As a result, dormant repositories or repositories that are only getting read
+As a result, inactive repositories or repositories that are only getting read
 requests may not benefit from improvements in the repository housekeeping
 strategy.
 
@@ -268,7 +268,7 @@ your [Gitaly log](logs/_index.md#gitaly-logs):
 ```
 
 The `actual_duration` (in nanoseconds) indicates how long the scheduled maintenance
-took to execute. In the previous example, the scheduled housekeeping completed
+took to execute. In the example above, the scheduled housekeeping completed
 in just over 5 minutes.
 
 ## Object pool repositories

@@ -34,8 +34,6 @@ module RapidDiffs
         return Viewers::Text::InlineViewComponent
       end
 
-      return Viewers::ImageViewComponent if @diff_file.image_diff?
-
       Viewers::NoPreviewComponent
     end
 
@@ -52,7 +50,7 @@ module RapidDiffs
 
       count = 0
       @diff_file.viewer_hunks.each do |hunk|
-        count += 1 if hunk.header
+        count += hunk.header.expand_directions.count if hunk.header
         count += @parallel_view ? hunk.parallel_lines.count : hunk.lines.count
       end
       count

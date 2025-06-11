@@ -1,10 +1,10 @@
 import { nextTick } from 'vue';
 import { GlDisclosureDropdownItem } from '@gitlab/ui';
 import PermalinkDropdownItem from '~/repository/components/header_area/permalink_dropdown_item.vue';
-import { keysFor, PROJECT_FILES_COPY_FILE_PERMALINK } from '~/behaviors/shortcuts/keybindings';
+import { keysFor, PROJECT_FILES_GO_TO_PERMALINK } from '~/behaviors/shortcuts/keybindings';
 import { shouldDisableShortcuts } from '~/behaviors/shortcuts/shortcuts_toggle';
 import { Mousetrap } from '~/lib/mousetrap';
-import { hashState, updateHash } from '~/blob/state';
+import { hashState } from '~/blob/state';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
 
@@ -46,24 +46,6 @@ describe('PermalinkDropdownItem', () => {
     expect(findPermalinkLinkDropdown().exists()).toBe(true);
   });
 
-  describe('hash change handling', () => {
-    it('calls updateHash when hash changes', () => {
-      window.location.hash = 'L42';
-      createComponent();
-      window.dispatchEvent(new Event('hashchange'));
-
-      expect(updateHash).toHaveBeenCalledWith('#L42');
-    });
-
-    it('handles empty hash correctly', () => {
-      window.location.hash = '';
-      createComponent();
-      window.dispatchEvent(new Event('hashchange'));
-
-      expect(updateHash).toHaveBeenCalledWith('');
-    });
-  });
-
   describe('updatedPermalinkPath', () => {
     it('returns absolutePermalinkPath when no line number is set', () => {
       expect(findPermalinkLinkDropdown().attributes('data-clipboard-text')).toBe(
@@ -72,7 +54,7 @@ describe('PermalinkDropdownItem', () => {
     });
 
     it('returns updated path with line number when set', () => {
-      hashState.currentHash = '#L10';
+      hashState.currentHash = 10;
       createComponent();
 
       expect(findPermalinkLinkDropdown().attributes('data-clipboard-text')).toBe(
@@ -169,23 +151,12 @@ describe('PermalinkDropdownItem', () => {
 
       createComponent();
       expect(bindSpy).toHaveBeenCalledWith(
-        keysFor(PROJECT_FILES_COPY_FILE_PERMALINK),
+        keysFor(PROJECT_FILES_GO_TO_PERMALINK),
         expect.any(Function),
       );
 
       wrapper.destroy();
-      expect(unbindSpy).toHaveBeenCalledWith(keysFor(PROJECT_FILES_COPY_FILE_PERMALINK));
-    });
-
-    it('add and remove event listener for hashChange event', () => {
-      const addEventListenerSpy = jest.spyOn(window, 'addEventListener');
-      const removeEventListenerSpy = jest.spyOn(window, 'removeEventListener');
-
-      createComponent();
-      expect(addEventListenerSpy).toHaveBeenCalledWith('hashchange', expect.any(Function));
-
-      wrapper.destroy();
-      expect(removeEventListenerSpy).toHaveBeenCalledWith('hashchange', expect.any(Function));
+      expect(unbindSpy).toHaveBeenCalledWith(keysFor(PROJECT_FILES_GO_TO_PERMALINK));
     });
   });
 
@@ -193,7 +164,7 @@ describe('PermalinkDropdownItem', () => {
     shouldDisableShortcuts.mockReturnValue(false);
     createComponent();
     expect(wrapper.find('kbd').exists()).toBe(true);
-    expect(wrapper.find('kbd').text()).toBe(keysFor(PROJECT_FILES_COPY_FILE_PERMALINK)[0]);
+    expect(wrapper.find('kbd').text()).toBe(keysFor(PROJECT_FILES_GO_TO_PERMALINK)[0]);
   });
 
   it('does not display the shortcut key when shortcuts are disabled', () => {
