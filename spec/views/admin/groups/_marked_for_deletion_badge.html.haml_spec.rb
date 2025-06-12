@@ -6,7 +6,7 @@ RSpec.describe 'admin/groups/_marked_for_deletion_badge.html.haml', feature_cate
   let(:group) { build(:group) }
 
   before do
-    allow(group).to receive(:marked_for_deletion?).and_return(marked_for_deletion)
+    allow(group).to receive(:self_deletion_scheduled?).and_return(marked_for_deletion)
 
     render 'admin/groups/marked_for_deletion_badge', group: group
   end
