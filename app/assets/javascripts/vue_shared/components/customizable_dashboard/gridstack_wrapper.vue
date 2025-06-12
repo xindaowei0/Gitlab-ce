@@ -50,6 +50,20 @@ export default {
       },
       deep: true,
     },
+    'value.panels': {
+      handler(newPanels) {
+        if (!this.gridPanels.length > 0) return;
+
+        this.gridPanels = this.gridPanels.map((panel) => {
+          const updatedPanel = newPanels.find((p) => p.id === panel.id);
+          return {
+            ...panel,
+            ...(updatedPanel ? { props: { ...updatedPanel } } : {}),
+          };
+        });
+      },
+      deep: true,
+    },
   },
   mounted() {
     this.mounted = true;

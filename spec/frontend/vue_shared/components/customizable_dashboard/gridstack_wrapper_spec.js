@@ -244,6 +244,40 @@ describe('GridstackWrapper', () => {
     });
   });
 
+  describe('when panel properties change', () => {
+    beforeEach(async () => {
+      loadCSSFile.mockResolvedValue();
+      createWrapper();
+
+      await waitForPromises();
+    });
+
+    it('updates the UI when panel properties change', async () => {
+      const updatedPanel = {
+        ...dashboard.panels[0],
+        loading: true,
+      };
+
+      // Verify initial state
+      const initialPanelProps = wrapper.findAllByTestId('grid-stack-panel').at(0).props();
+      expect(initialPanelProps.loading).toBeUndefined();
+
+      // Update the panel properties
+      wrapper.setProps({
+        value: {
+          ...dashboard,
+          panels: [updatedPanel, dashboard.panels[1]],
+        },
+      });
+
+      await nextTick();
+
+      // Verify that the panel slot receives the updated props
+      const updatedPanelSlot = panelSlots.find((slot) => slot.panel.id === updatedPanel.id);
+      expect(updatedPanelSlot.panel).toMatchObject(updatedPanel);
+    });
+  });
+
   describe('when an error occurs while loading the CSS', () => {
     const sentryError = new Error('Network error');
 
