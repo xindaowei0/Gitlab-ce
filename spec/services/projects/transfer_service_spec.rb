@@ -743,20 +743,33 @@ RSpec.describe Projects::TransferService, feature_category: :groups_and_projects
       execute_transfer
     end
 
-    it 'calls AuthorizedProjectUpdate::UserRefreshFromReplicaWorker with a delay to update project authorizations' do
-      stub_feature_flags(do_not_run_safety_net_auth_refresh_jobs: false)
+    it 'enqueues a EnqueueGroupMembersRefreshAuthorizedProjectsWorker job' do
+      expect(AuthorizedProjectUpdate::EnqueueGroupMembersRefreshAuthorizedProjectsWorker)
+        .to receive(:perform_async).with(project.group.id)
 
-      user_ids = [user.id, member_of_old_group.id, member_of_new_group.id].map { |id| [id] }
+      execute_transfer
+    end
 
-      expect(AuthorizedProjectUpdate::UserRefreshFromReplicaWorker).to(
-        receive(:bulk_perform_in).with(
-          1.hour,
-          user_ids,
-          batch_delay: 30.seconds, batch_size: 100
+    context 'when project_authorizations_update_in_background feature flag is disabled' do
+      before do
+        stub_feature_flags(project_authorizations_update_in_background: false)
+      end
+
+      it 'calls AuthorizedProjectUpdate::UserRefreshFromReplicaWorker with a delay to update project authorizations' do
+        stub_feature_flags(do_not_run_safety_net_auth_refresh_jobs: false)
+
+        user_ids = [user.id, member_of_old_group.id, member_of_new_group.id].map { |id| [id] }
+
+        expect(AuthorizedProjectUpdate::UserRefreshFromReplicaWorker).to(
+          receive(:bulk_perform_in).with(
+            1.hour,
+            user_ids,
+            batch_delay: 30.seconds, batch_size: 100
+          )
         )
-      )
 
-      subject
+        subject
+      end
     end
 
     it 'refreshes the permissions of the members of the old and new namespace', :sidekiq_inline do

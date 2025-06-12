@@ -252,19 +252,24 @@ module Projects
     end
 
     def refresh_permissions
-      # This ensures we only schedule 1 job for every user that has access to
-      # the namespaces.
-      user_ids = @old_namespace.user_ids_for_project_authorizations |
-        @new_namespace.user_ids_for_project_authorizations
-
       AuthorizedProjectUpdate::ProjectRecalculateWorker.perform_async(project.id)
 
       # Until we compare the inconsistency rates of the new specialized worker and
       # the old approach, we still run AuthorizedProjectsWorker
       # but with some delay and lower urgency as a safety net.
-      UserProjectAccessChangedService.new(user_ids).execute(
-        priority: UserProjectAccessChangedService::LOW_PRIORITY
-      )
+      if Feature.enabled?(:project_authorizations_update_in_background, project.group.root_ancestor)
+        ## Unsure if we want the current group or the previous group, or both?
+        AuthorizedProjectUpdate::EnqueueGroupMembersRefreshAuthorizedProjectsWorker.perform_async(project.group.id)
+      else
+        # This ensures we only schedule 1 job for every user that has access to
+        # the namespaces.
+        user_ids = @old_namespace.user_ids_for_project_authorizations |
+          @new_namespace.user_ids_for_project_authorizations
+
+        UserProjectAccessChangedService.new(user_ids).execute(
+          priority: UserProjectAccessChangedService::LOW_PRIORITY
+        )
+      end
     end
 
     def rollback_side_effects
