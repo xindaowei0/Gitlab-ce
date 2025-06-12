@@ -13703,8 +13703,7 @@ CREATE TABLE design_management_designs_versions (
     version_id bigint NOT NULL,
     event smallint DEFAULT 0 NOT NULL,
     image_v432x230 character varying(255),
-    namespace_id bigint,
-    CONSTRAINT check_ae7359f44b CHECK ((namespace_id IS NOT NULL))
+    namespace_id bigint
 );
 
 CREATE SEQUENCE design_management_designs_versions_id_seq
@@ -18103,7 +18102,6 @@ CREATE TABLE namespace_settings (
     disable_invite_members boolean DEFAULT false NOT NULL,
     web_based_commit_signing_enabled boolean,
     lock_web_based_commit_signing_enabled boolean DEFAULT false NOT NULL,
-    allow_enterprise_bypass_placeholder_confirmation boolean DEFAULT false NOT NULL,
     CONSTRAINT check_0ba93c78c7 CHECK ((char_length(default_branch_name) <= 255)),
     CONSTRAINT check_namespace_settings_security_policies_is_hash CHECK ((jsonb_typeof(security_policies) = 'object'::text)),
     CONSTRAINT namespace_settings_unique_project_download_limit_alertlist_size CHECK ((cardinality(unique_project_download_limit_alertlist) <= 100)),
@@ -24565,7 +24563,6 @@ CREATE TABLE user_preferences (
     text_editor_type smallint DEFAULT 0 NOT NULL,
     merge_request_dashboard_list_type smallint DEFAULT 0 NOT NULL,
     extensions_marketplace_opt_in_url text,
-    dark_color_scheme_id smallint,
     CONSTRAINT check_1d670edc68 CHECK ((time_display_relative IS NOT NULL)),
     CONSTRAINT check_89bf269f41 CHECK ((char_length(diffs_deletion_color) <= 7)),
     CONSTRAINT check_9b50d9f942 CHECK ((char_length(extensions_marketplace_opt_in_url) <= 512)),
@@ -29420,7 +29417,7 @@ ALTER TABLE ONLY ci_build_pending_states
     ADD CONSTRAINT ci_build_pending_states_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY ci_build_report_results
-    ADD CONSTRAINT ci_build_report_results_pkey PRIMARY KEY (build_id, partition_id);
+    ADD CONSTRAINT ci_build_report_results_pkey PRIMARY KEY (build_id);
 
 ALTER TABLE ONLY ci_build_trace_chunks
     ADD CONSTRAINT ci_build_trace_chunks_pkey PRIMARY KEY (id);
@@ -34463,6 +34460,8 @@ CREATE INDEX index_ci_build_needs_on_project_id ON ci_build_needs USING btree (p
 CREATE UNIQUE INDEX index_ci_build_pending_states_on_build_id ON ci_build_pending_states USING btree (build_id);
 
 CREATE INDEX index_ci_build_pending_states_on_project_id ON ci_build_pending_states USING btree (project_id);
+
+CREATE UNIQUE INDEX index_ci_build_report_results_on_partition_id_build_id ON ci_build_report_results USING btree (partition_id, build_id);
 
 CREATE INDEX index_ci_build_report_results_on_project_id ON ci_build_report_results USING btree (project_id);
 

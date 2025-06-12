@@ -115,12 +115,20 @@ module ProjectsHelper
     push_to_schema_breadcrumb(simple_sanitize(project.name), project_path(project), project.try(:avatar_url))
   end
 
-  def remove_project_message
-    format(
-      _("Deleting a project places it into a read-only state until %{date}, " \
-        "at which point the project will be permanently deleted. Are you ABSOLUTELY sure?"),
-      date: permanent_deletion_date_formatted(Date.current)
-    )
+  def remove_project_message(project)
+    if project.delayed_deletion_ready?
+      format(
+        _("Deleting a project places it into a read-only state until %{date}, " \
+          "at which point the project will be permanently deleted. Are you ABSOLUTELY sure?"),
+        date: permanent_deletion_date_formatted(Date.current)
+      )
+    else
+      format(
+        _("You are going to delete %{project_full_name}. Deleted projects " \
+          "CANNOT be restored! Are you ABSOLUTELY sure?"),
+        project_full_name: project.full_name
+      )
+    end
   end
 
   def link_to_namespace_change_doc
@@ -402,6 +410,10 @@ module ProjectsHelper
       "ExternalAuthorizationService|When no classification label is set the "\
         "default label `%{default_label}` will be used."
     ) % { default_label: default_label }
+  end
+
+  def can_admin_project_member?(project)
+    Ability.allowed?(current_user, :admin_project_member, project) && !membership_locked?
   end
 
   def project_can_be_shared?
