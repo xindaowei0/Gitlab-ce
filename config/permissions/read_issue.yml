@@ -1,0 +1,197 @@
+# Permission Definition: read_issue
+# This YAML file defines the read_issue permission in a language-agnostic way
+# to enable automatic documentation, test generation, and license checking
+
+permission:
+  name: read_issue
+  description: Allows reading issues within a project
+  feature_category: :team_planning
+  resource: :project
+
+  licenses:
+    free: true
+    premium: true
+    ultimate: true
+
+  documentation:
+    short_description: Read project issues
+    long_description: |
+      Grants the ability to view and read issues within a project. This includes
+      viewing issue details, comments, attachments, and metadata. Does not include
+      the ability to create, edit, or delete issues.
+
+    related_permissions:
+      - create_issue
+      - update_issue
+      - admin_issue
+
+    examples:
+      - Viewing an issue on the Issues page
+      - Accessing issue via API endpoints
+
+  # Policy conditions that grant this permission
+  granted_by:
+    # Basic access levels
+    - condition: "guest_access"
+      description: "Guest users can read issues"
+
+    - condition: "public_access"
+      description: "Public project access allows reading issues"
+      notes: "May be overridden by IssuePolicy for confidential issues"
+
+    # Feature-specific conditions
+    - condition: "issues_visible_to_user"
+      description: "When project has issues feature enabled for the user"
+      combined_with: "read_project_for_iids"
+
+  # Conditions that prevent this permission
+  prevented_by:
+    - condition: "issues_disabled"
+      description: "When issues feature is disabled for the project"
+
+    - condition: "archived"
+      description: "Archived projects prevent issue reading"
+
+    - condition: "~classification_label_authorized"
+      description: "External authorization denies access"
+      combined_with: "~read_cross_project"
+
+  # What this permission enables
+  enables:
+    - read_issue_iid
+    - read_design # If designs are attached to issues
+    - read_design_activity # Design activity on issues
+    - read_issue_link # Links between issues
+    - read_work_item # Work items related to issues
+
+  # Project/Namespace settings that affect this permission
+  settings_dependencies:
+    project:
+      # Project feature settings
+      - setting: "issues_access_level"
+        required_value: ["enabled", "private", "public"]
+        prevents_when: "disabled"
+
+      - setting: "visibility_level"
+        affects: "public_access"
+
+    namespace:
+      # Namespace-level toggles
+      - setting: "issues_enabled"
+        required_value: true
+        prevents_when: false
+
+      # Custom namespace permissions
+      - setting: "external_users_can_read_issues"
+        applies_when: "user.external?"
+        required_value: true
+
+  # Feature flags that affect this permission
+  feature_flags: []
+
+  # Test generation metadata
+  testing:
+    # Scenarios to auto-generate tests for
+    positive_scenarios:
+      - description: "Guest user can read issues in public project"
+        user_role: "guest"
+        project_visibility: "public"
+        expected_result: true
+
+      - description: "Reporter can read issues in private project"
+        user_role: "reporter"
+        project_visibility: "private"
+        expected_result: true
+
+    negative_scenarios:
+      - description: "Anonymous user cannot read issues in private project"
+        user_role: "anonymous"
+        project_visibility: "private"
+        expected_result: false
+
+      - description: "User cannot read issues when feature disabled"
+        user_role: "developer"
+        project_settings:
+          issues_access_level: "disabled"
+        expected_result: false
+
+  # Performance considerations
+  performance:
+    # Caching information
+    cacheable: true
+    cache_key_components:
+      - user_id
+      - project_id
+      - project_features_hash
+    
+    # Query complexity
+    query_complexity: "low"
+    database_queries:
+      - table: "project_features"
+        type: "read"
+      - table: "project_authorizations"
+        type: "read"
+
+  # External authorization integration
+  external_authorization:
+    # Whether this permission requires external auth when enabled
+    subject_to_external_auth: true
+    # Context sent to external auth service
+    auth_context:
+      resource_type: "issue"
+      action: "read"
+
+  # Dependencies - other permissions required
+  dependencies:
+    soft:
+      - read_project_for_iids  # Allows reading issue IIDs
+    hard: []  # No hard dependencies
+
+  # Audit and compliance
+  audit:
+    # Whether access should be logged
+    log_access: false
+    # Whether denials should be logged
+    log_denials: true
+    # Compliance frameworks this affects
+    compliance_frameworks:
+      - "SOX"
+      - "GDPR"
+
+  # API and UI integration
+  api_endpoints:
+    - "GET /projects/:id/issues"
+    - "GET /projects/:id/issues/:issue_iid"
+    - "GET /projects/:id/issues/:issue_iid/notes"
+    - "GET /groups/:id/issues"
+
+  ui_locations:
+    - "Project Issues page"
+    - "Issue detail page"
+    - "Issue boards (read-only)"
+    - "Merge request related issues"
+    - "Group Issues page"
+
+# Additional metadata for tooling
+metadata:
+  version: "1.0"
+  last_updated: "2025-01-06"
+  owner: "group::project_management"
+  reviewers:
+    - "backend-team"
+    - "security-team"
+
+  # Migration information
+  migration:
+    # How this permission maps to current code
+    current_implementation:
+      file: "app/policies/project_policy.rb"
+      lines: [378, 1002]
+      method: "enable :read_issue"
+
+    # Backward compatibility
+    legacy_names: []
+    deprecated: false
+
+  # Schema version for validation
+  schema_version: "1.0"
