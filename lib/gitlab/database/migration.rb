@@ -7,9 +7,7 @@ module Gitlab
         extend ActiveSupport::Concern
 
         class_methods do
-          def enable_lock_retries!
-            @enable_lock_retries = true
-          end
+          def enable_lock_retries!; end
 
           def enable_lock_retries?
             @enable_lock_retries
