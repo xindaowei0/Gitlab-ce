@@ -173,6 +173,7 @@ to the following APIs:
 - [Issues API](../../api/issues.md)
 - [Notes API](../../api/notes.md)
 - [Usage Data API](../../api/usage_data.md)
+- [Audit Event API](../../api/audit_events.md)
 
 ## Audit log
 

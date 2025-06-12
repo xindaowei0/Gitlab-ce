@@ -64,6 +64,8 @@ pagination when requesting consecutive pages of results.
 
 Read more on [pagination](rest/_index.md#pagination).
 
+This API is accessible to [GitLab Duo Workflow](../user/duo_workflow/_index.md) for tasks related to audit events. Workflow's access is subject to the same permissions as the user who triggered it. For example, if a user doesn't have permission to view audit event reports, Workflow won't be able to access audit event data on their behalf.
+
 ```shell
 curl --header "PRIVATE-TOKEN: <your_access_token>" "https://primary.example.com/api/v4/audit_events"
 ```
