@@ -125,10 +125,26 @@ export default {
       });
     },
     nameValuePairs() {
-      return this.inputsToEmit.map((input) => ({
-        name: input.name,
-        value: this.formatInputValue(input),
-      }));
+      return this.inputsToEmit.flatMap((input) => {
+        if (input.isSelected) {
+          return [
+            {
+              name: input.name,
+              value: this.formatInputValue(input),
+            },
+          ];
+        }
+        if (input.savedValue !== undefined) {
+          return [
+            {
+              name: input.name,
+              value: this.formatInputValue(input),
+              destroy: true,
+            },
+          ];
+        }
+        return [];
+      });
     },
     inputsList() {
       return this.inputs.map((input) => ({ text: input.name, value: input.name }));
@@ -217,15 +233,15 @@ export default {
       this.$emit('update-inputs', this.nameValuePairs);
     },
     selectInputs(items) {
-      const changedInputs = [];
+      const selectionChangedInputs = [];
 
       this.inputs = this.inputs.map((input) => {
-        const oldValue = input.value;
+        const wasSelected = input.isSelected;
         const isSelected = items.includes(input.name);
         const newValue = isSelected ? input.value : input.default;
 
-        if (newValue !== oldValue) {
-          changedInputs.push(input.name);
+        if (isSelected !== wasSelected) {
+          selectionChangedInputs.push(input.name);
         }
 
         return {
@@ -237,10 +253,14 @@ export default {
 
       this.selectedInputNames = items;
 
-      // Note: we need to emit an event from here as the input value of deselected input changed
-      if (changedInputs.length > 0) {
+      // Emit events for inputs that had selection changes
+      if (selectionChangedInputs.length > 0) {
         this.emitEvents();
       }
+    },
+    selectAll() {
+      const allInputs = this.searchFilteredInputs.map((input) => input.value);
+      this.selectInputs(allInputs);
     },
     deselectAll() {
       this.inputs = this.inputs.map((input) => ({
@@ -277,6 +297,7 @@ export default {
         :toggle-text="s__('Pipelines|Select inputs')"
         :header-text="s__('Pipelines|Inputs')"
         :search-placeholder="s__('Pipelines|Search input name')"
+        :show-select-all-button-label="__('Select all')"
         :reset-button-label="__('Clear')"
         :disabled="!hasInputs"
         searchable
@@ -286,6 +307,7 @@ export default {
         size="small"
         @reset="deselectAll"
         @select="selectInputs"
+        @select-all="selectAll"
         @search="handleSearch"
       />
     </template>
