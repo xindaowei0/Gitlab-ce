@@ -11,6 +11,7 @@ module Types
       class UrlHelpers
         include GitlabRoutingHelper
         include Gitlab::Routing
+        include TreeHelper
 
         # required for the new_comment_template_paths
         include ::IssuablesHelper
@@ -71,6 +72,12 @@ module Types
         GraphQL::Types::String,
         null: true,
         description: 'Namespace sign_in_path.'
+
+      field :contribution_guide_path,
+        GraphQL::Types::String,
+        null: true,
+        description: 'Namespace contribution guide path.',
+        fallback_value: nil
 
       def self.type_mappings
         TYPE_MAPPINGS

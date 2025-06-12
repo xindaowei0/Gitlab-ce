@@ -23,6 +23,13 @@ module Types
           url_helpers.new_comment_template_paths(group, project)&.dig(0, :href)
         end
 
+        def contribution_guide_path
+          return unless project&.repository&.contribution_guide
+
+          url_helpers.project_blob_path(project,
+            url_helpers.tree_join(project.default_branch, project.repository.contribution_guide.name))
+        end
+
         private
 
         def project
