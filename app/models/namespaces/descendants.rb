@@ -35,14 +35,16 @@ module Namespaces
         .pluck_primary_key
     end
 
-    def self.upsert_with_consistent_data(namespace:, self_and_descendant_group_ids:, all_project_ids:)
+    def self.upsert_with_consistent_data(
+      namespace:, self_and_descendant_group_ids:, all_project_ids:, all_active_project_ids:)
       query = <<~SQL
         INSERT INTO namespace_descendants
-        (namespace_id, traversal_ids, self_and_descendant_group_ids, all_project_ids, outdated_at, calculated_at)
+        (namespace_id, traversal_ids, self_and_descendant_group_ids, all_project_ids, all_active_project_ids, outdated_at, calculated_at)
         VALUES
         (
           ?,
           ARRAY[?]::bigint[],
+          ARRAY_REMOVE(ARRAY[?]::bigint[], NULL),
           ARRAY_REMOVE(ARRAY[?]::bigint[], NULL),
           ARRAY_REMOVE(ARRAY[?]::bigint[], NULL),
           NULL,
@@ -53,6 +55,7 @@ module Namespaces
           traversal_ids = EXCLUDED.traversal_ids,
           self_and_descendant_group_ids = EXCLUDED.self_and_descendant_group_ids,
           all_project_ids = EXCLUDED.all_project_ids,
+          all_active_project_ids = EXCLUDED.all_active_project_ids,
           outdated_at = EXCLUDED.outdated_at,
           calculated_at = EXCLUDED.calculated_at
       SQL
@@ -63,6 +66,7 @@ module Namespaces
         namespace.traversal_ids,
         self_and_descendant_group_ids,
         all_project_ids,
+        all_active_project_ids,
         Time.current
       ]))
     end

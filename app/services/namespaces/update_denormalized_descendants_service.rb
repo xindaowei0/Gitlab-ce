@@ -46,7 +46,9 @@ module Namespaces
       Namespaces::Descendants.upsert_with_consistent_data(
         namespace: namespace,
         self_and_descendant_group_ids: ids[:self_and_descendant_group_ids].sort,
-        all_project_ids: Project.where(project_namespace_id: ids[:all_project_ids]).order(:id).pluck_primary_key # rubocop: disable CodeReuse/ActiveRecord -- Service specific record lookup
+        all_project_ids: Project.where(project_namespace_id: ids[:all_project_ids]).order(:id).pluck_primary_key, # rubocop: disable CodeReuse/ActiveRecord -- Service specific record lookup
+        all_active_project_ids: Project.non_archived.where(project_namespace_id: ids[:all_project_ids]) # rubocop: disable CodeReuse/ActiveRecord -- Service specific record lookup
+          .order(:id).pluck_primary_key # rubocop: disable CodeReuse/ActiveRecord -- Service specific record lookup
       )
     end
 
