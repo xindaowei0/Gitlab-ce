@@ -8,7 +8,6 @@ import {
   GlIcon,
   GlSprintf,
   GlTooltipDirective,
-  GlAnimatedChevronLgRightDownIcon,
 } from '@gitlab/ui';
 import { isListDraggable } from '~/boards/boards_util';
 import { isScopedLabel, parseBoolean } from '~/lib/utils/common_utils';
@@ -47,7 +46,6 @@ export default {
     GlTooltip,
     GlIcon,
     GlSprintf,
-    GlAnimatedChevronLgRightDownIcon,
     ItemCount,
   },
   directives: {
@@ -119,15 +117,6 @@ export default {
     listTitle() {
       return this.list?.label?.description || this.list?.assignee?.name || this.list.title || '';
     },
-    listStatus() {
-      return this.list?.status || {};
-    },
-    listStatusColor() {
-      return this.listStatus?.color;
-    },
-    listStatusIconName() {
-      return this.listStatus?.iconName;
-    },
     isIterationList() {
       return this.listType === ListType.iteration;
     },
@@ -163,6 +152,9 @@ export default {
     },
     chevronTooltip() {
       return this.list.collapsed ? this.$options.i18n.expand : this.$options.i18n.collapse;
+    },
+    chevronIcon() {
+      return this.list.collapsed ? 'chevron-lg-right' : 'chevron-lg-down';
     },
     isNewIssueShown() {
       return (this.listType === ListType.backlog || this.showListHeaderButton) && !this.isEpicBoard;
@@ -352,7 +344,8 @@ export default {
         v-gl-tooltip.hover
         :aria-label="chevronTooltip"
         :title="chevronTooltip"
-        class="board-title-caret no-drag btn-icon gl-cursor-pointer hover:gl-bg-strong"
+        :icon="chevronIcon"
+        class="board-title-caret no-drag gl-cursor-pointer hover:gl-bg-strong"
         :class="{
           '-gl-mt-1': list.collapsed && isLabelList,
           'gl-mb-2': list.collapsed && isLabelList && !isSwimlanesHeader,
@@ -363,9 +356,7 @@ export default {
         size="small"
         data-testid="board-title-caret"
         @click="toggleExpanded"
-      >
-        <gl-animated-chevron-lg-right-down-icon :is-on="!list.collapsed" />
-      </gl-button>
+      />
       <!-- EE start -->
 
       <a
@@ -386,18 +377,6 @@ export default {
           class="gl-mr-3"
         />
       </a>
-      <gl-icon
-        v-if="listType === 'status'"
-        data-testid="status-icon"
-        :name="listStatusIconName"
-        :size="12"
-        :class="{
-          'gl-mt-2': list.collapsed,
-          'gl-mx-2': !list.collapsed,
-          'gl-shrink-0': true,
-        }"
-        :style="{ color: listStatusColor }"
-      />
       <!-- EE end -->
       <div
         class="board-title-text"
@@ -408,7 +387,6 @@ export default {
         }"
       >
         <!-- EE start -->
-
         <span
           v-if="listType !== 'label'"
           v-gl-tooltip.hover
@@ -469,7 +447,7 @@ export default {
       <!-- EE end -->
 
       <div
-        class="issue-count-badge no-drag gl-inline-flex gl-pr-2"
+        class="issue-count-badge no-drag gl-inline-flex gl-pr-2 gl-text-sm gl-text-subtle"
         data-testid="issue-count-badge"
         :class="{
           '!gl-hidden': list.collapsed && isSwimlanesHeader,
@@ -477,42 +455,26 @@ export default {
         }"
       >
         <span class="gl-inline-flex" :class="{ 'gl-rotate-90': list.collapsed }">
-          <gl-button
-            ref="itemCount"
-            v-gl-tooltip
-            :title="itemsTooltipLabel"
-            class="!gl-bg-transparent !gl-p-0"
-            data-testid="item-count"
-            category="tertiary"
-            size="small"
-            button-text-classes="gl-flex gl-text-subtle gl-text-sm gl-font-bold"
-          >
+          <gl-tooltip :target="() => $refs.itemCount" :title="itemsTooltipLabel" />
+          <span ref="itemCount" class="gl-inline-flex gl-items-center" data-testid="item-count">
             <gl-icon class="gl-mr-2" :name="countIcon" :size="14" />
             <item-count
               v-if="!isLoading"
               :current-count="itemsCount"
               :max-count="list.maxIssueCount"
             />
-          </gl-button>
+          </span>
           <!-- EE start -->
           <template v-if="canShowTotalWeight">
-            <gl-button
-              ref="weightTooltip"
-              v-gl-tooltip
-              :title="weightCountToolTip"
-              class="gl-ml-3 !gl-bg-transparent !gl-p-0"
-              data-testid="weight"
-              category="tertiary"
-              size="small"
-              button-text-classes="gl-flex gl-text-subtle gl-text-sm gl-font-bold"
-            >
+            <gl-tooltip :target="() => $refs.weightTooltip" :title="weightCountToolTip" />
+            <span ref="weightTooltip" class="gl-ml-3 gl-inline-flex" data-testid="weight">
               <gl-icon class="gl-mr-2" name="weight" :size="14" />
               <item-count
                 v-if="!isLoading"
                 :current-count="totalIssueWeight"
                 :max-count="list.maxIssueWeight"
               />
-            </gl-button>
+            </span>
           </template>
           <!-- EE end -->
         </span>
