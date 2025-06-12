@@ -99,6 +99,13 @@ module Gitlab
                     }
                   }
                 }
+              },
+              redis: {
+                master: {
+                  extraPodSpec: {
+                    restartPolicy: "Never"
+                  }
+                }
               }
             }.deep_merge(ResourcePresets.resource_values(resource_preset))
           end

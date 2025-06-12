@@ -148,6 +148,13 @@ RSpec.describe Gitlab::Orchestrator::Deployment::Configurations::Kind do
             }
           }
         }
+      },
+      redis: {
+        master: {
+          extraPodSpec: {
+            restartPolicy: "Never"
+          }
+        }
       }
     }.deep_merge(Gitlab::Orchestrator::Deployment::ResourcePresets.resource_values(resource_preset)))
   end
