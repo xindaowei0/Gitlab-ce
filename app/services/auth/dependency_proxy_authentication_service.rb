@@ -42,7 +42,13 @@ module Auth
     attr_reader :authentication_abilities
 
     def valid_user_actor?
-      has_required_abilities? && (!deploy_token || deploy_token.valid_for_dependency_proxy?)
+      has_required_abilities? && (!deploy_token || valid_deploy_token?)
+    end
+
+    def valid_deploy_token?
+      return unless Gitlab::ExternalAuthorization.allow_deploy_tokens_and_deploy_keys?
+
+      deploy_token&.valid_for_dependency_proxy?
     end
 
     def has_required_abilities?
@@ -66,8 +72,6 @@ module Auth
     end
 
     def deploy_token
-      return unless Gitlab::ExternalAuthorization.allow_deploy_tokens_and_deploy_keys?
-
       params[:deploy_token]
     end
 

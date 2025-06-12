@@ -89,16 +89,16 @@ RSpec.describe Auth::DependencyProxyAuthenticationService, feature_category: :vi
             let(:authentication_abilities) { abilities }
 
             it_behaves_like 'returning a token with an encoded field', 'deploy_token'
+
+            context 'when the the deploy token is restricted with external_authorization' do
+              before do
+                allow(Gitlab::ExternalAuthorization).to receive(:allow_deploy_tokens_and_deploy_keys?).and_return(false)
+              end
+
+              it_behaves_like 'returning', status: 403, message: 'access forbidden'
+            end
           end
         end
-      end
-
-      context 'when the the deploy token is restricted with external_authorization' do
-        before do
-          allow(Gitlab::ExternalAuthorization).to receive(:allow_deploy_tokens_and_deploy_keys?).and_return(false)
-        end
-
-        it_behaves_like 'returning', status: 403, message: 'access forbidden'
       end
     end
 
