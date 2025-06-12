@@ -5714,6 +5714,18 @@ msgstr ""
 msgid "Agent not found for provided id."
 msgstr ""
 
+msgid "Agents"
+msgstr ""
+
+msgid "Agents Platform Index"
+msgstr ""
+
+msgid "AgentsPlatform|Agent runs"
+msgstr ""
+
+msgid "AgentsPlatform|Agents"
+msgstr ""
+
 msgid "AiAgents|Agent Name"
 msgstr ""
 
@@ -72483,6 +72495,9 @@ msgid "already being used for another group or project %{timebox_name}."
 msgstr ""
 
 msgid "already being used for another iteration within this cadence."
+msgstr ""
+
+msgid "already exists for the given recipe revision, package reference, and package revision"
 msgstr ""
 
 msgid "already has a \"created\" issue link"
