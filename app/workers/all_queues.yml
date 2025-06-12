@@ -516,16 +516,6 @@
   :idempotent: true
   :tags: []
   :queue_namespace: :cronjob
-- :name: cronjob:counters_flush_stale_counter_increments_cron
-  :worker_name: Gitlab::Counters::FlushStaleCounterIncrementsCronWorker
-  :feature_category: :continuous_integration
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace: :cronjob
 - :name: cronjob:database_batched_background_migration
   :worker_name: Database::BatchedBackgroundMigrationWorker
   :feature_category: :database
@@ -3487,16 +3477,6 @@
   :idempotent: true
   :tags: []
   :queue_namespace:
-- :name: ci_safe_disable_pipeline_variables
-  :worker_name: Ci::SafeDisablePipelineVariablesWorker
-  :feature_category: :ci_variables
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace:
 - :name: ci_unlock_pipelines_in_queue
   :worker_name: Ci::UnlockPipelinesInQueueWorker
   :feature_category: :job_artifacts
@@ -3533,16 +3513,6 @@
   :feature_category: :not_owned
   :has_external_dependencies: false
   :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace:
-- :name: counters_flush_stale_counter_increments
-  :worker_name: Gitlab::Counters::FlushStaleCounterIncrementsWorker
-  :feature_category: :continuous_integration
-  :has_external_dependencies: false
-  :urgency: :throttled
   :resource_boundary: :unknown
   :weight: 1
   :idempotent: true
@@ -3810,7 +3780,7 @@
   :queue_namespace:
 - :name: flush_counter_increments
   :worker_name: FlushCounterIncrementsWorker
-  :feature_category: :continuous_integration
+  :feature_category: :not_owned
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown

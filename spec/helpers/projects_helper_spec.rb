@@ -709,6 +709,37 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
     end
   end
 
+  describe '#can_admin_project_member?' do
+    context 'when user is project owner' do
+      let(:user) { project.owner }
+
+      it 'returns true for owner of project' do
+        expect(helper.can_admin_project_member?(project)).to eq true
+      end
+    end
+
+    context 'when user is not a project owner' do
+      using RSpec::Parameterized::TableSyntax
+
+      where(:user_project_role, :can_admin) do
+        :maintainer | true
+        :developer | false
+        :reporter | false
+        :guest | false
+      end
+
+      with_them do
+        before do
+          project.add_role(user, user_project_role)
+        end
+
+        it 'resolves if the user can import members' do
+          expect(helper.can_admin_project_member?(project)).to eq can_admin
+        end
+      end
+    end
+  end
+
   describe '#project_license_name(project)', :request_store do
     let_it_be(:repository) { project.repository }
 
@@ -909,13 +940,30 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
   end
 
   describe '#remove_project_message' do
-    subject(:message) { helper.remove_project_message }
+    subject(:message) { helper.remove_project_message(project) }
 
-    specify do
-      deletion_date = helper.permanent_deletion_date_formatted(Date.current)
+    before do
+      allow(project).to receive(:delayed_deletion_ready?).and_return(enabled)
+    end
 
-      expect(message).to eq "Deleting a project places it into a read-only state until #{deletion_date}, " \
-        "at which point the project will be permanently deleted. Are you ABSOLUTELY sure?"
+    context 'when project has delayed deletion enabled' do
+      let(:enabled) { true }
+
+      specify do
+        deletion_date = helper.permanent_deletion_date_formatted(Date.current)
+
+        expect(message).to eq "Deleting a project places it into a read-only state until #{deletion_date}, " \
+          "at which point the project will be permanently deleted. Are you ABSOLUTELY sure?"
+      end
+    end
+
+    context 'when project has delayed deletion disabled' do
+      let(:enabled) { false }
+
+      specify do
+        expect(message).to eq "You are going to delete #{project.full_name}. Deleted projects CANNOT be " \
+          "restored! Are you ABSOLUTELY sure?"
+      end
     end
   end
 

@@ -232,10 +232,6 @@ class Group < Namespace
   scope :with_non_invite_group_members, -> { includes(:non_invite_group_members) }
   scope :with_request_group_members, -> { includes(:request_group_members) }
 
-  scope :in_accessible_sub_namespaces, -> do
-    where('id IN (SELECT id FROM accessible_sub_namespace_ids)')
-  end
-
   scope :by_id, ->(groups) { where(id: groups) }
 
   scope :by_ids_or_paths, ->(ids, paths) do
@@ -1107,6 +1103,10 @@ class Group < Namespace
     feature_flag_enabled_for_self_or_ancestor?(:continue_indented_text, type: :wip)
   end
 
+  def markdown_placeholders_feature_flag_enabled?
+    feature_flag_enabled_for_self_or_ancestor?(:markdown_placeholders, type: :gitlab_com_derisk)
+  end
+
   def glql_integration_feature_flag_enabled?
     feature_flag_enabled_for_self_or_ancestor?(:glql_integration)
   end
@@ -1116,7 +1116,7 @@ class Group < Namespace
   end
 
   def work_item_epics_list_enabled?
-    ::Feature.enabled?(:work_item_epics_list, root_ancestor, type: :beta)
+    ::Feature.enabled?(:work_item_epics_list, root_ancestor, type: :wip)
   end
 
   # overriden in EE
@@ -1125,7 +1125,7 @@ class Group < Namespace
   end
 
   def create_group_level_work_items_feature_flag_enabled?
-    ::Feature.enabled?(:create_group_level_work_items, self, type: :wip) && supports_group_work_items?
+    ::Feature.enabled?(:create_group_level_work_items, self, type: :wip)
   end
 
   def supports_lock_on_merge?

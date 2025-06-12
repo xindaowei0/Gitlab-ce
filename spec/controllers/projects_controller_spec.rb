@@ -459,39 +459,6 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
       end
     end
 
-    context 'redirection from http://someproject?format=git' do
-      let_it_be_with_reload(:public_project) { create(:project, :public) }
-
-      context 'with git in project path' do
-        before do
-          public_project.update!(path: 'my.gitlab')
-
-          request.env['PATH_INFO'] = "/#{public_project.namespace.path}/#{public_project.path}"
-          request.env['QUERY_STRING'] = 'format=git'
-        end
-
-        it 'does not trigger a redirect' do
-          get :show,
-            params: { namespace_id: public_project.namespace.path, id: public_project.path },
-            format: :git
-
-          expect(response).to have_gitlab_http_status(:not_found)
-          expect(response).not_to redirect_to(project_path(public_project))
-        end
-      end
-
-      context 'with git not in project path' do
-        it 'does trigger a redirect' do
-          get :show,
-            params: { namespace_id: public_project.namespace.path, id: public_project.path },
-            format: :git
-
-          expect(response).to have_gitlab_http_status(:found)
-          expect(response).to redirect_to(project_path(public_project))
-        end
-      end
-    end
-
     context 'when project is moved and git format is requested' do
       let(:old_path) { project.path + 'old' }
 
@@ -912,7 +879,7 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
           create(:container_repository, project: project, name: :image)
         end
 
-        let(:message) { 'UpdateProject|Cannot rename or delete project because it contains container registry tags. Delete all container registry tags first. https://docs.gitlab.com/user/packages/container_registry/#move-or-rename-container-registry-repositories' }
+        let(:message) { 'UpdateProject|Cannot rename project because it contains container registry tags!' }
 
         shared_examples 'not allowing the rename of the project' do
           it 'does not allow to rename the project' do
@@ -1259,6 +1226,18 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
       expect(flash[:alert]).to include(message)
     end
 
+    context 'when instance setting is set to 0 days' do
+      it 'deletes project right away' do
+        stub_application_setting(deletion_adjourned_period: 0)
+
+        delete :destroy, params: { namespace_id: project.namespace, id: project }
+
+        expect(project.marked_for_deletion?).to be_falsey
+        expect(response).to have_gitlab_http_status(:found)
+        expect(response).to redirect_to(dashboard_projects_path)
+      end
+    end
+
     context 'when project is already marked for deletion' do
       let_it_be(:project) { create(:project, group: group, marked_for_deletion_at: Date.current) }
 
@@ -1328,6 +1307,18 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
         expect(response).to have_gitlab_http_status(:ok)
         expect(response).to render_template(:edit)
         expect(flash[:alert]).to include(message)
+      end
+
+      context 'when instance setting is set to 0 days' do
+        it 'deletes project right away' do
+          stub_application_setting(deletion_adjourned_period: 0)
+
+          delete :destroy, params: { namespace_id: project.namespace, id: project }
+
+          expect(project.marked_for_deletion?).to be_falsey
+          expect(response).to have_gitlab_http_status(:found)
+          expect(response).to redirect_to(dashboard_projects_path)
+        end
       end
 
       context 'when project is already marked for deletion' do

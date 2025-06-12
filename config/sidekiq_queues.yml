@@ -215,8 +215,6 @@
   - 1
 - - ci_runners_update_project_runners_owner
   - 1
-- - ci_safe_disable_pipeline_variables
-  - 1
 - - ci_unlock_pipelines_in_queue
   - 1
 - - ci_update_approval_rules_for_related_mrs
@@ -316,8 +314,6 @@
 - - container_repository_delete
   - 1
 - - counters_cleanup_refresh
-  - 1
-- - counters_flush_stale_counter_increments
   - 1
 - - create_commit_signature
   - 2
