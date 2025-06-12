@@ -416,7 +416,11 @@ class Note < ApplicationRecord
   end
 
   def human_max_access
-    project&.team&.human_max_access(self.author_id)
+    return project.team&.human_max_access(self.author_id) if project
+
+    return unless namespace
+
+    Gitlab::Access.human_access(namespace&.max_member_access_for_user(self.author)) if namespace.is_a?(Group)
   end
 
   def noteable_author?(noteable)

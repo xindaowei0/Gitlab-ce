@@ -2118,4 +2118,34 @@ RSpec.describe Note, feature_category: :team_planning do
       end
     end
   end
+
+  describe '#human_max_access' do
+    let_it_be(:user) { create(:user) }
+
+    subject { note.human_max_access }
+
+    context 'when parent is a project' do
+      let_it_be(:project) { create(:project) }
+      let_it_be(:noteable) { create(:wiki_page_meta, project: project) }
+      let(:note) { create(:note, project: project, author: user, noteable: noteable) }
+
+      before do
+        project.add_developer(user)
+      end
+
+      it { is_expected.to be('Developer') }
+    end
+
+    context 'when parent is a group' do
+      let_it_be(:group) { create(:group) }
+      let(:noteable) { create(:wiki_page_meta, container: group) }
+      let(:note) { create(:note, author: user, noteable: noteable, namespace: group, project: nil) }
+
+      before do
+        group.add_owner(user)
+      end
+
+      it { is_expected.to be('Owner') }
+    end
+  end
 end
