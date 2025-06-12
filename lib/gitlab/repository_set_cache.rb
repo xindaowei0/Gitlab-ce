@@ -47,7 +47,12 @@ module Gitlab
 
       return smembers if exists
 
-      write(key, yield)
+      result = write(key, yield)
+
+      log_cache_operation(key, false, result&.size, cache_miss: true) if Feature.enabled?(
+        :repository_set_cache_logging, repository.project)
+
+      result
     end
 
     # Searches the cache set using SSCAN with the MATCH option. The MATCH
@@ -66,6 +71,18 @@ module Gitlab
     end
 
     private
+
+    def log_cache_operation(key, cache_hit, result_size, cache_miss: false)
+      Gitlab::AppLogger.info(
+        message: 'RepositorySetCache operation',
+        correlation_id: Labkit::Correlation::CorrelationId.current_id,
+        cache_key: key,
+        cache_hit: cache_hit,
+        cache_miss: cache_miss,
+        result_size: result_size,
+        class: self.class.name
+      )
+    end
 
     def cache
       Gitlab::Redis::RepositoryCache
