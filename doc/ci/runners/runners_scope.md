@@ -781,6 +781,28 @@ project.
 
 ![Screenshot showing where to find the IP address for a project runner in the runner details](img/project_runner_ip_address_v17_6.png)
 
+## Document your runner's configuration with a maintenance note
+
+{{< details >}}
+
+- Tier: Ultimate
+- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+
+{{< /details >}}
+
+{{< history >}}
+
+- [Introduced for administrators](https://gitlab.com/gitlab-org/gitlab/-/issues/348299) in GitLab 15.1
+- [Made available for groups and projects](https://gitlab.com/gitlab-org/gitlab/-/issues/422621) in GitLab 18.2
+
+{{< /history >}}
+
+You can add a free-form maintenance note to document the runner. Users that can edit the runner see the note when
+viewing the runner details.
+
+We suggest to use this feature to inform others about consequences or problems related to changing the
+configuration of the runner.
+
 ## Enable use of runner registration tokens in projects and groups
 
 {{< history >}}
