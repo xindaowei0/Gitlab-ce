@@ -52,6 +52,7 @@ export default class ZenMode {
     });
     $(document).on('zen_mode:leave', () => {
       this.exit();
+      document.querySelector('textarea.note-textarea')?.focus();
     });
     // eslint-disable-next-line consistent-return
     $(document).on('keydown', (e) => {
