@@ -23,16 +23,6 @@
   :idempotent: true
   :tags: []
   :queue_namespace: :authorized_project_update
-- :name: authorized_project_update:authorized_project_update_enqueue_users_refresh_authorized_projects
-  :worker_name: AuthorizedProjectUpdate::EnqueueUsersRefreshAuthorizedProjectsWorker
-  :feature_category: :permissions
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace: :authorized_project_update
 - :name: authorized_project_update:authorized_project_update_project_recalculate
   :worker_name: AuthorizedProjectUpdate::ProjectRecalculateWorker
   :feature_category: :permissions
@@ -115,16 +105,6 @@
   :queue_namespace: :batched_background_migrations
 - :name: batched_background_migrations:database_batched_background_migration_main_execution
   :worker_name: Database::BatchedBackgroundMigration::MainExecutionWorker
-  :feature_category: :database
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: false
-  :tags: []
-  :queue_namespace: :batched_background_migrations
-- :name: batched_background_migrations:database_batched_background_migration_sec_execution
-  :worker_name: Database::BatchedBackgroundMigration::SecExecutionWorker
   :feature_category: :database
   :has_external_dependencies: false
   :urgency: :low
@@ -526,16 +506,6 @@
   :idempotent: true
   :tags: []
   :queue_namespace: :cronjob
-- :name: cronjob:counters_flush_stale_counter_increments_cron
-  :worker_name: Gitlab::Counters::FlushStaleCounterIncrementsCronWorker
-  :feature_category: :continuous_integration
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace: :cronjob
 - :name: cronjob:database_batched_background_migration
   :worker_name: Database::BatchedBackgroundMigrationWorker
   :feature_category: :database
@@ -548,16 +518,6 @@
   :queue_namespace: :cronjob
 - :name: cronjob:database_batched_background_migration_ci_database
   :worker_name: Database::BatchedBackgroundMigration::CiDatabaseWorker
-  :feature_category: :database
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace: :cronjob
-- :name: cronjob:database_batched_background_migration_sec_database
-  :worker_name: Database::BatchedBackgroundMigration::SecDatabaseWorker
   :feature_category: :database
   :has_external_dependencies: false
   :urgency: :low
@@ -3497,16 +3457,6 @@
   :idempotent: true
   :tags: []
   :queue_namespace:
-- :name: ci_safe_disable_pipeline_variables
-  :worker_name: Ci::SafeDisablePipelineVariablesWorker
-  :feature_category: :ci_variables
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace:
 - :name: ci_unlock_pipelines_in_queue
   :worker_name: Ci::UnlockPipelinesInQueueWorker
   :feature_category: :job_artifacts
@@ -3543,16 +3493,6 @@
   :feature_category: :not_owned
   :has_external_dependencies: false
   :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace:
-- :name: counters_flush_stale_counter_increments
-  :worker_name: Gitlab::Counters::FlushStaleCounterIncrementsWorker
-  :feature_category: :continuous_integration
-  :has_external_dependencies: false
-  :urgency: :throttled
   :resource_boundary: :unknown
   :weight: 1
   :idempotent: true
@@ -3820,7 +3760,7 @@
   :queue_namespace:
 - :name: flush_counter_increments
   :worker_name: FlushCounterIncrementsWorker
-  :feature_category: :continuous_integration
+  :feature_category: :not_owned
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
@@ -4301,16 +4241,6 @@
   :idempotent: true
   :tags: []
   :queue_namespace:
-- :name: merge_requests_process_draft_note_published
-  :worker_name: MergeRequests::ProcessDraftNotePublishedWorker
-  :feature_category: :code_review_workflow
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace:
 - :name: merge_requests_resolve_todos
   :worker_name: MergeRequests::ResolveTodosWorker
   :feature_category: :code_review_workflow
@@ -4531,8 +4461,7 @@
   :resource_boundary: :memory
   :weight: 1
   :idempotent: false
-  :tags:
-  - :import_shared_storage
+  :tags: []
   :queue_namespace:
 - :name: projects_after_import
   :worker_name: Projects::AfterImportWorker
@@ -4622,8 +4551,7 @@
   :resource_boundary: :memory
   :weight: 1
   :idempotent: true
-  :tags:
-  - :import_shared_storage
+  :tags: []
   :queue_namespace:
 - :name: projects_import_export_relation_export
   :worker_name: Projects::ImportExport::RelationExportWorker
@@ -4633,8 +4561,7 @@
   :resource_boundary: :memory
   :weight: 1
   :idempotent: true
-  :tags:
-  - :import_shared_storage
+  :tags: []
   :queue_namespace:
 - :name: projects_import_export_relation_import
   :worker_name: Projects::ImportExport::RelationImportWorker
