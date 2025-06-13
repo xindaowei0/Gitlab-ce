@@ -2096,8 +2096,7 @@ class User < ApplicationRecord
 
   def ci_owned_runners
     @ci_owned_runners ||= Ci::Runner
-        .from_union([ci_owned_project_runners_from_project_members,
-          ci_owned_project_runners_from_group_members,
+        .from_union([ci_owned_project_runners,
           ci_owned_group_runners])
   end
 
@@ -2897,32 +2896,10 @@ class User < ApplicationRecord
     ::Gitlab::Auth::Ldap::Access.allowed?(self)
   end
 
-  def ci_owned_project_runners_from_project_members
-    project_ids = ci_project_ids_for_project_members(Gitlab::Access::MAINTAINER)
+  def ci_owned_project_runners
+    project_ids = project_authorizations.where('access_level >= ?', Gitlab::Access::MAINTAINER).pluck(:project_id)
 
-    Ci::Runner
-      .joins(:runner_projects)
-      .where(runner_projects: { project: project_ids })
-  end
-
-  def ci_owned_project_runners_from_group_members
-    cte_namespace_ids = Gitlab::SQL::CTE.new(
-      :cte_namespace_ids,
-      ci_namespace_mirrors_for_group_members(Gitlab::Access::MAINTAINER).select(:namespace_id)
-    )
-
-    cte_project_ids = Gitlab::SQL::CTE.new(
-      :cte_project_ids,
-      Ci::ProjectMirror
-        .select(:project_id)
-        .where('ci_project_mirrors.namespace_id IN (SELECT namespace_id FROM cte_namespace_ids)')
-    )
-
-    Ci::Runner
-      .with(cte_namespace_ids.to_arel)
-      .with(cte_project_ids.to_arel)
-      .joins(:runner_projects)
-      .where('ci_runner_projects.project_id IN (SELECT project_id FROM cte_project_ids)')
+    Ci::Runner.belonging_to_project(project_ids)
   end
 
   def ci_owned_group_runners
