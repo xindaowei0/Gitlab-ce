@@ -147,7 +147,7 @@ module Gitlab
 
         blob.load_all_data!
 
-        blob.present.highlight(used_on: :diff).lines
+        blob.present.highlight(used_on: :diff, skip_binary_check: @diff_file.text?).lines
       end
 
       def blobs_too_large?

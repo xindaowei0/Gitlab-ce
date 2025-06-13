@@ -362,14 +362,12 @@ module Gitlab
       end
 
       def binary?
-        strong_memoize(:is_binary) do
-          try_blobs(:binary?)
-        end
+        diff.binary?
       end
 
       def text?
         strong_memoize(:is_text) do
-          !binary? && !different_type?
+          !binary?
         end
       end
 
@@ -494,9 +492,10 @@ module Gitlab
       end
 
       def total_blob_lines(blob)
+        blob_lines = blob.lines(binary?)
         @total_lines ||= begin
-          line_count = blob.lines.size
-          line_count -= 1 if line_count > 0 && blob.lines.last.blank?
+          line_count = blob_lines.size
+          line_count -= 1 if line_count > 0 && blob_lines.last.blank?
           line_count
         end
       end

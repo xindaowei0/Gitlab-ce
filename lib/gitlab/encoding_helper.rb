@@ -43,7 +43,7 @@ module Gitlab
     def detect_encoding(data, limit: CharlockHolmes::EncodingDetector::DEFAULT_BINARY_SCAN_LEN)
       return if data.nil?
 
-      CharlockHolmes::EncodingDetector.new(limit).detect(data)
+      CharlockHolmes::EncodingDetector.new(limit).detect(data[0..limit])
     end
 
     def detect_binary?(data, detect = nil)

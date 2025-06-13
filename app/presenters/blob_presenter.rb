@@ -23,13 +23,13 @@ class BlobPresenter < Gitlab::View::Presenter::Delegated
     )
   end
 
-  def highlight(to: nil, plain: nil, used_on: :blob)
+  def highlight(to: nil, plain: nil, used_on: :blob, skip_binary_check: false)
     load_all_blob_data
 
     Gitlab::Highlight.highlight(
       blob.path,
-      blob_data(to),
-      language: blob_language,
+      blob_data(to, skip_binary_check: skip_binary_check),
+      language: blob_language(skip_binary_check),
       plain: plain,
       used_on: used_on
     )
@@ -45,12 +45,12 @@ class BlobPresenter < Gitlab::View::Presenter::Delegated
     @_trimmed_blob_data ||= limited_trimmed_blob_data(trim_length)
   end
 
-  def blob_data(to)
-    @_blob_data ||= limited_blob_data(to: to)
+  def blob_data(to, skip_binary_check: false)
+    @_blob_data ||= limited_blob_data(to: to, skip_binary_check: skip_binary_check)
   end
 
-  def blob_language
-    @_blob_language ||= gitattr_language || detect_language
+  def blob_language(skip_binary_check = false)
+    @_blob_language ||= gitattr_language || detect_language(skip_binary_check)
   end
 
   def raw_plain_data
@@ -227,8 +227,8 @@ class BlobPresenter < Gitlab::View::Presenter::Delegated
     [trimmed_lines.join, trimmed_idx]
   end
 
-  def limited_blob_data(to: nil)
-    return blob.data if to.blank?
+  def limited_blob_data(to: nil, skip_binary_check: false)
+    return blob.data(skip_binary_check) if to.blank?
 
     # Even though we don't need all the lines at the start of the file (e.g
     # viewing the middle part of a file), they still need to be highlighted
@@ -245,10 +245,10 @@ class BlobPresenter < Gitlab::View::Presenter::Delegated
     blob.language_from_gitattributes
   end
 
-  def detect_language
-    return if blob.binary?
+  def detect_language(skip_binary_check = false)
+    return if !skip_binary_check && blob.binary?
 
-    Rouge::Lexer.guess(filename: blob.path, source: blob_data(nil)) { |lex| lex.min_by(&:tag) }.tag
+    Rouge::Lexer.guess(filename: blob.path, source: blob_data(nil, skip_binary_check:)) { |lex| lex.min_by(&:tag) }.tag
   end
 end
 

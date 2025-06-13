@@ -13,8 +13,17 @@ module Gitlab
       LanguageData.extensions.include?(extname)
     end
 
-    def viewable?
-      !large? && text_in_repo?
+    def viewable?(binary = nil)
+      is_binary = if binary.nil? || binary
+                    text_in_repo?
+                  else
+                    # 'binary' check is coming from a Gitaly diff response which checks both blobs
+                    # we can't tell if both files are binary when diff is 'binary: true'
+                    # but we can guarantee that both files are text when diff is 'binary: false'
+                    false
+                  end
+
+      !large? && !is_binary
     end
 
     MEGABYTE = 1024 * 1024
@@ -82,9 +91,9 @@ module Gitlab
       _mime_type ? _mime_type.binary? : false
     end
 
-    def lines
+    def lines(binary = nil)
       @lines ||=
-        if viewable? && data
+        if viewable?(binary) && data
           # `data` is usually encoded as ASCII-8BIT even when the content has
           # been detected as a different encoding. However, we are not allowed
           # to change the encoding of `data` because we've made the implicit
@@ -137,8 +146,11 @@ module Gitlab
     end
 
     def ruby_encoding
-      if hash = find_encoding
-        hash[:ruby_encoding]
+      strong_memoize(:ruby_encoding) do
+        next unless data
+
+        result = Gitlab::EncodingHelper.detect_encoding(data, limit: 128)
+        result[:ruby_encoding] if result
       end
     end
 

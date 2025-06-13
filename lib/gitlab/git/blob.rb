@@ -143,7 +143,7 @@ module Gitlab
         @binary.nil? ? super : @binary == true
       end
 
-      def data
+      def data(_ = nil)
         encode! @data
       end
 

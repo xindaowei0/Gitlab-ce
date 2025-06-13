@@ -160,13 +160,17 @@ module Gitlab
         @collapsed_safe_files || @collapsed_safe_lines || @collapsed_safe_bytes
       end
 
-      def expand_diff?(raw)
+      def expand_diff?(raw, binary = nil)
         # For binary files only check @enforce_limits and @expanded,
         # for non-binary files also auto-expand when it's a single file diff
         allow_expansion = !@enforce_limits || @expanded
-        diff_content = raw.is_a?(Hash) ? raw[:diff] : raw.patch
 
-        return allow_expansion if detect_binary?(diff_content) || Gitlab::Git::Diff.has_binary_notice?(diff_content)
+        if binary.nil?
+          diff_content = raw.is_a?(Hash) ? raw[:diff] : raw.patch
+          return allow_expansion if detect_binary?(diff_content) || Gitlab::Git::Diff.has_binary_notice?(diff_content)
+        elsif binary
+          return allow_expansion
+        end
 
         @iterator.size == 1 || allow_expansion
       end
@@ -175,7 +179,7 @@ module Gitlab
         @iterator.each_with_index do |raw, iterator_index|
           @empty = false
 
-          options = { expanded: expand_diff?(raw) }
+          options = { expanded: expand_diff?(raw, raw.binary) }
           options[:generated] = @generated_files.include?(raw.from_path) if @generated_files
 
           diff = Gitlab::Git::Diff.new(raw, **options)
@@ -213,7 +217,7 @@ module Gitlab
             break
           end
 
-          expand_diff = expand_diff?(raw)
+          expand_diff = expand_diff?(raw, raw[:binary])
           diff = Gitlab::Git::Diff.new(raw, expanded: expand_diff)
 
           if !expand_diff && over_safe_limits?(i) && diff.line_count > 0

@@ -118,8 +118,8 @@ class Blob < SimpleDelegator
   #
   # If the blob is a text based blob the content is converted to UTF-8 and any
   # invalid byte sequences are replaced.
-  def data
-    if binary_in_repo?
+  def data(skip_binary_check = false)
+    if !skip_binary_check && binary_in_repo?
       super
     else
       @data ||= super.encode(Encoding::UTF_8, invalid: :replace, undef: :replace)

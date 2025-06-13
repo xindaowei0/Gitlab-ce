@@ -10,11 +10,12 @@ module Gitlab
       attr_accessor :old_path, :new_path, :a_mode, :b_mode, :diff
 
       # Stats properties
-      attr_accessor :new_file, :renamed_file, :deleted_file, :generated, :encoded_file_path
+      attr_accessor :new_file, :renamed_file, :deleted_file, :generated, :encoded_file_path, :binary
 
       alias_method :new_file?, :new_file
       alias_method :deleted_file?, :deleted_file
       alias_method :renamed_file?, :renamed_file
+      alias_method :binary?, :binary
 
       attr_accessor :expanded
       attr_writer :too_large
@@ -44,6 +45,7 @@ module Gitlab
         too_large
         generated
         encoded_file_path
+        binary
       ].freeze
 
       BINARY_NOTICE_PATTERN = %r{Binary files (.*) and (.*) differ}
@@ -283,7 +285,7 @@ module Gitlab
       end
 
       def diff_should_be_converted?
-        !detect_binary?(@diff) || !@diff&.valid_encoding?
+        !binary? || !@diff&.valid_encoding?
       end
 
       def init_from_hash(hash)
@@ -313,6 +315,7 @@ module Gitlab
         # Diffs exceeding limits returned from gitaly when "collect_all_paths" are enabled
         # are already pruned, but should be "collapsed" as they have no content
         @collapsed = true if @overflow
+        @binary = gitaly_diff.binary
       end
 
       def prune_diff_if_eligible
