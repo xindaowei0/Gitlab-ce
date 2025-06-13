@@ -69911,6 +69911,9 @@ msgstr ""
 msgid "WorkItem|Add %{workItemType}s"
 msgstr ""
 
+msgid "WorkItem|Add Status"
+msgstr ""
+
 msgid "WorkItem|Add a title"
 msgstr ""
 
@@ -69926,7 +69929,13 @@ msgstr ""
 msgid "WorkItem|An error occurred while getting work item counts."
 msgstr ""
 
+msgid "WorkItem|An error occurred while removing the status."
+msgstr ""
+
 msgid "WorkItem|An error occurred while saving the custom field."
+msgstr ""
+
+msgid "WorkItem|An error occurred while saving the status."
 msgstr ""
 
 msgid "WorkItem|Ancestor"
@@ -69971,6 +69980,9 @@ msgstr ""
 msgid "WorkItem|Are you sure you want to delete the %{workItemType}? This action cannot be reversed."
 msgstr ""
 
+msgid "WorkItem|Are you sure you want to remove the \"%{statusName}\" status?"
+msgstr ""
+
 msgid "WorkItem|Assignee"
 msgstr ""
 
@@ -69996,6 +70008,9 @@ msgid "WorkItem|Blue"
 msgstr ""
 
 msgid "WorkItem|Cancel"
+msgstr ""
+
+msgid "WorkItem|Cancelled"
 msgstr ""
 
 msgid "WorkItem|Change appearance for all issues, epics, and tasks"
@@ -70100,6 +70115,15 @@ msgstr ""
 msgid "WorkItem|Dates"
 msgstr ""
 
+msgid "WorkItem|Default Closed"
+msgstr ""
+
+msgid "WorkItem|Default Duplicate"
+msgstr ""
+
+msgid "WorkItem|Default Open"
+msgstr ""
+
 msgid "WorkItem|Delete %{workItemType}"
 msgstr ""
 
@@ -70122,6 +70146,9 @@ msgid "WorkItem|Due"
 msgstr ""
 
 msgid "WorkItem|Edit %{fieldName}"
+msgstr ""
+
+msgid "WorkItem|Edit Status"
 msgstr ""
 
 msgid "WorkItem|Edit custom field %{fieldName}"
@@ -70197,6 +70224,9 @@ msgid "WorkItem|History only"
 msgstr ""
 
 msgid "WorkItem|How do I use custom fields?"
+msgstr ""
+
+msgid "WorkItem|In Progress"
 msgstr ""
 
 msgid "WorkItem|Incident"
@@ -70283,6 +70313,9 @@ msgid "WorkItem|Multi select"
 msgstr ""
 
 msgid "WorkItem|Must be a valid hex code"
+msgstr ""
+
+msgid "WorkItem|Must be a valid hex color."
 msgstr ""
 
 msgid "WorkItem|Needs attention"
@@ -70400,6 +70433,9 @@ msgid "WorkItem|Related vulnerabilities"
 msgstr ""
 
 msgid "WorkItem|Remove"
+msgstr ""
+
+msgid "WorkItem|Remove Status"
 msgstr ""
 
 msgid "WorkItem|Reopen %{workItemType}"
@@ -70636,6 +70672,9 @@ msgstr ""
 msgid "WorkItem|This %{workItemType} will be closed when the following is merged."
 msgstr ""
 
+msgid "WorkItem|This action cannot be undone."
+msgstr ""
+
 msgid "WorkItem|This group has no active custom fields. Create a custom field to track data that matters to your team."
 msgstr ""
 
@@ -70648,10 +70687,22 @@ msgstr ""
 msgid "WorkItem|Time tracking"
 msgstr ""
 
+msgid "WorkItem|Title"
+msgstr ""
+
+msgid "WorkItem|Title is required."
+msgstr ""
+
+msgid "WorkItem|To do"
+msgstr ""
+
 msgid "WorkItem|To-do item"
 msgstr ""
 
 msgid "WorkItem|Toggle details"
+msgstr ""
+
+msgid "WorkItem|Triage"
 msgstr ""
 
 msgid "WorkItem|Truncate descriptions"
@@ -70682,6 +70733,9 @@ msgid "WorkItem|Usage"
 msgstr ""
 
 msgid "WorkItem|Usage:"
+msgstr ""
+
+msgid "WorkItem|Used for work item types"
 msgstr ""
 
 msgid "WorkItem|View current version"
