@@ -201,6 +201,7 @@ describe('HeaderArea', () => {
             directoryCodeDropdownUpdates: true,
           },
           newWorkspacePath: '/workspaces/new',
+          organizationId: '1',
         },
       });
     });
@@ -335,6 +336,7 @@ describe('HeaderArea', () => {
               directoryCodeDropdownUpdates: true,
             },
             newWorkspacePath: '/workspaces/new',
+            organizationId: '1',
             isReadmeView: true,
           },
         });

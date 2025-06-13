@@ -64,6 +64,7 @@ export default function initHeaderApp({ router, isReadmeView = false, isBlobView
       projectShortPath,
       isBinary,
       newWorkspacePath,
+      organizationId,
     } = headerEl.dataset;
 
     const {
@@ -131,6 +132,7 @@ export default function initHeaderApp({ router, isReadmeView = false, isBlobView
         isBlobView,
         isBinary: parseBoolean(isBinary),
         rootRef,
+        organizationId,
       },
       apolloProvider,
       router: router || createRouter(projectPath, escapedRef),
