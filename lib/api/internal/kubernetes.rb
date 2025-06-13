@@ -168,6 +168,7 @@ module API
               optional :register_agent_at_kas, type: Array, desc: 'An array of events that indicate an agent has been registered' do
                 optional :project_id, type: Integer, desc: 'Project ID'
                 optional :agent_version, type: String, desc: 'Agent version'
+                optional :agent_type, type: String, desc: 'Agent type'
                 optional :architecture, type: String, desc: 'CPU architecture of the agent'
                 optional :agent_id, type: Integer, desc: 'Agent ID'
                 optional :kubernetes_version, type: String, desc: 'Kubernetes version of the agent'
