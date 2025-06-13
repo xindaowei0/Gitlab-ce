@@ -249,6 +249,32 @@ To set the number of parallel processes per indexing task:
 1. In the **Number of parallel processes per indexing task** text box, enter a value.
 1. Select **Save changes**.
 
+## Set the maximum number of files in a project to be indexed
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/539526) in GitLab 18.2.
+
+{{< /history >}}
+
+Prerequisites:
+
+- You must have administrator access to the instance.
+
+You can set the maximum number of files in a project that needs to be indexed. Any project having files count more
+than this limit in the default branch will not be indexed.
+
+The default value is `500,000`.
+
+You can adjust this value based on the node's performance and workload.
+To set the maximum number of files in a project to be indexed:
+
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > Search**.
+1. Expand **Exact code search configuration**.
+1. In the **Maximum number of files in a project to be indexed** text box, enter a number greater than zero.
+1. Select **Save changes**.
+
 ## Set the number of namespaces per indexing rollout
 
 {{< history >}}
