@@ -31,6 +31,19 @@ module API
         additional_properties = params.fetch(:additional_properties, {}).symbolize_keys
         send_snowplow_event = !!params[:send_to_snowplow]
 
+        track_event(event_name,
+          send_snowplow_event: send_snowplow_event,
+          user: current_user,
+          namespace_id: namespace_id,
+          project_id: project_id,
+          additional_properties: additional_properties
+        )
+
+        if Gitlab::Tracking::AiTracking::EVENTS_MIGRATED_TO_INSTRUMENTATION_LAYER.exclude?(event_name)
+          Gitlab::Tracking::AiTracking.track_event(event_name,
+**additional_properties.merge(user: current_user, project_id: project_id, namespace_id: namespace_id))
+        end
+
         track_event(
           event_name,
           send_snowplow_event: send_snowplow_event,
