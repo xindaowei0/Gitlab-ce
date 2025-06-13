@@ -66,7 +66,7 @@ module Integrations
                 'message' => commit[:message]
               }
             }
-            Clients::HTTP.post(
+            Gitlab::HTTP.post(
               API_ENDPOINT,
               body: Gitlab::Json.dump(message),
               headers: {

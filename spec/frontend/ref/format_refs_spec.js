@@ -39,14 +39,9 @@ describe('formatListBoxItems', () => {
   );
 
   it('filters selectedRef from other sections', () => {
-    const branches = [
-      { name: 'main', value: 'main' },
-      { name: 'feature', value: 'feature' },
-      { name: 'bugfix', value: 'bugfix' },
-    ];
-    const branchSelectedRef = branches[0]; // Assume first branch is selected
+    const branchSelectedRef = MOCK_BRANCHES[0]; // Assume first branch is selected
     const result = formatListBoxItems({
-      branches,
+      branches: MOCK_BRANCHES,
       tags: MOCK_TAGS,
       commits: MOCK_COMMITS,
       selectedRef: branchSelectedRef,

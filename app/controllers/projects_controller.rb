@@ -192,12 +192,23 @@ class ProjectsController < Projects::ApplicationController
   def destroy
     return access_denied! unless can?(current_user, :remove_project, @project)
 
+    return destroy_immediately unless @project.adjourned_deletion_configured?
     return destroy_immediately if @project.marked_for_deletion_at? && params[:permanently_delete].present?
 
     result = ::Projects::MarkForDeletionService.new(@project, current_user, {}).execute
 
     if result[:status] == :success
-      redirect_to project_path(@project), status: :found
+      if @project.adjourned_deletion?
+        redirect_to project_path(@project), status: :found
+      else
+        # This is a free project, it will use delayed deletion but can only be restored by an admin.
+        flash[:toast] = format(
+          _("Deleting project '%{project_name}'. All data will be removed on %{date}."),
+          project_name: @project.full_name,
+          date: helpers.permanent_deletion_date_formatted(@project)
+        )
+        redirect_to dashboard_projects_path, status: :found
+      end
     else
       flash.now[:alert] = result[:message]
 
@@ -603,16 +614,13 @@ class ProjectsController < Projects::ApplicationController
   def redirect_git_extension
     return unless params[:format] == 'git'
 
-    git_extension_regex = %r{\.git/?\Z}
-    return unless request.path.match?(git_extension_regex)
-
     # `project` calls `find_routable!`, so this will trigger the usual not-found
     # behaviour when the user isn't authorized to see the project
     return if project.nil? || performed?
 
     uri = URI(request.original_url)
     # Strip the '.git' part from the path
-    uri.path = uri.path.sub(git_extension_regex, '')
+    uri.path = uri.path.sub(%r{\.git/?\Z}, '')
 
     redirect_to(uri.to_s)
   end

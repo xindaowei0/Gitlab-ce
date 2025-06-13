@@ -9,7 +9,7 @@ export default {
     GlModal,
   },
   expose: ['show', 'hide'],
-  inject: ['addBeforeSubmitHook', 'beforeSubmitHookContexts', 'pendingUserCount'],
+  inject: ['beforeSubmitHook', 'beforeSubmitHookContexts', 'pendingUserCount'],
   props: {
     id: {
       type: String,
@@ -29,6 +29,9 @@ export default {
         },
       };
     },
+    modal() {
+      return this.$refs[this.id];
+    },
     text() {
       return n__(
         'ApplicationSettings|By changing this setting, you can also automatically approve %d user who is pending approval.',
@@ -38,14 +41,14 @@ export default {
     },
   },
   mounted() {
-    this.addBeforeSubmitHook(this.verifyApproveUsers);
+    this.beforeSubmitHook(this.verifyApproveUsers);
   },
   methods: {
     show() {
-      this.$refs.modal.show();
+      this.modal.show();
     },
     hide() {
-      this.$refs.modal.hide();
+      this.modal.hide();
     },
     verifyApproveUsers() {
       const context = this.beforeSubmitHookContexts[this.id];
@@ -79,7 +82,7 @@ export default {
 
 <template>
   <gl-modal
-    ref="modal"
+    :ref="id"
     :modal-id="id"
     :action-cancel="$options.modal.actionCancel"
     :action-primary="actionPrimary"
