@@ -6548,6 +6548,9 @@ msgstr ""
 msgid "All threads resolved!"
 msgstr ""
 
+msgid "All to-do items"
+msgstr ""
+
 msgid "All users"
 msgstr ""
 
@@ -51071,6 +51074,9 @@ msgstr ""
 msgid "Reload page"
 msgstr ""
 
+msgid "Remaining countries"
+msgstr ""
+
 msgid "Remediations"
 msgstr ""
 
@@ -59604,6 +59610,9 @@ msgid "SortOptions|Title"
 msgstr ""
 
 msgid "SortOptions|Weight"
+msgstr ""
+
+msgid "Sorted to the top countries"
 msgstr ""
 
 msgid "Source"
