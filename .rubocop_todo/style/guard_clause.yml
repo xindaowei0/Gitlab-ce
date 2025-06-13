@@ -93,7 +93,6 @@ Style/GuardClause:
     - 'app/models/project_label.rb'
     - 'app/models/project_setting.rb'
     - 'app/models/repository.rb'
-    - 'app/models/sent_notification.rb'
     - 'app/models/sentry_issue.rb'
     - 'app/models/service_desk_setting.rb'
     - 'app/models/snippet_input_action.rb'

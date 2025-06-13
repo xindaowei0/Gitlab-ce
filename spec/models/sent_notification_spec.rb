@@ -169,6 +169,20 @@ RSpec.describe SentNotification, :request_store, feature_category: :shared do
     end
   end
 
+  describe '.partitioned_model' do
+    subject { described_class.partitioned_model }
+
+    it { is_expected.to eq(PartitionedSentNotification) }
+
+    context 'when use_partitioned_sent_notifications_table FF is disabled' do
+      before do
+        stub_feature_flags(use_partitioned_sent_notifications_table: false)
+      end
+
+      it { is_expected.to eq(described_class) }
+    end
+  end
+
   describe '#unsubscribable?' do
     shared_examples 'an unsubscribable notification' do |noteable_type|
       subject { described_class.record(noteable, user.id) }

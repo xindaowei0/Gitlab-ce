@@ -428,7 +428,6 @@ Style/InlineDisableAnnotation:
     - 'app/models/repository.rb'
     - 'app/models/repository_language.rb'
     - 'app/models/route.rb'
-    - 'app/models/sent_notification.rb'
     - 'app/models/slack_integration.rb'
     - 'app/models/snippet.rb'
     - 'app/models/subscription.rb'

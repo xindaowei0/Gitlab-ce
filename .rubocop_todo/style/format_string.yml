@@ -42,7 +42,6 @@ Style/FormatString:
     - 'app/models/pages_domain.rb'
     - 'app/models/project.rb'
     - 'app/models/resource_event.rb'
-    - 'app/models/sent_notification.rb'
     - 'app/models/user.rb'
     - 'app/models/wiki_page.rb'
     - 'app/presenters/ci/pipeline_presenter.rb'
