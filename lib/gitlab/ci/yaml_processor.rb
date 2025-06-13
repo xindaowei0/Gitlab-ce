@@ -85,7 +85,10 @@ module Gitlab
         return unless job[:stage]
 
         unless job[:stage].is_a?(String) && job[:stage].in?(@stages)
-          error!("#{name} job: chosen stage #{job[:stage]} does not exist; available stages are #{@stages.join(', ')}")
+          truncated_stage = job[:stage].to_s.length > 50 ? "#{job[:stage].to_s[0..47]}..." : job[:stage]
+          truncated_stages = @stages.map { |stage| stage.length > 50 ? "#{stage[0..47]}..." : stage }
+          error!("#{name} job: chosen stage #{truncated_stage} does not exist; " \
+                 "available stages are #{truncated_stages.join(', ')}")
         end
       end
 

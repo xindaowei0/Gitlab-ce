@@ -12,6 +12,7 @@ module Gitlab
 
           validations do
             validates :config, type: String
+            validates :config, length: { maximum: 255 }
           end
 
           def self.default
