@@ -329,3 +329,66 @@ e2e:fulfillment-quarantine-report:
       else
         echo 'No quarantined tests found'
       fi
+
+# ==========================================
+# Performance Testing
+# ==========================================
+
+perf:test-on-cng:
+  extends:
+    - .qa-job-base
+    - .default-retry
+  image: "${REGISTRY_HOST}/${REGISTRY_GROUP}/gitlab-build-images/ci/${BUILD_OS}-${OS_VERSION}-slim-ruby-${RUBY_VERSION}:rubygems-${RUBYGEMS_VERSION}-git-${GIT_VERSION}-lfs-${LFS_VERSION}-chrome-${CHROME_VERSION}-docker-${DOCKER_VERSION}-kubectl-${KUBECTL_VERSION}-helm-${HELM_VERSION}-kind-${KIND_VERSION}"
+  stage: qa
+  tags:
+    - e2e
+  variables:
+    NAMESPACE: gitlab
+    KUBECONFIG: /root/.kube/config
+    BUNDLE_WITHOUT: development
+    ORCHESTRATOR_FORCE_COLOR: "true"
+    DEPLOYMENT_TYPE: kind
+    GITLAB_QA_ADMIN_ACCESS_TOKEN: $QA_ADMIN_ACCESS_TOKEN
+    GIT_STRATEGY: "none"
+  needs:
+    - compile-production-assets
+    - build-qa-image
+  script:
+    - curl -L https://github.com/grafana/k6/releases/download/v1.0.0/k6-v1.0.0-linux-amd64.tar.gz | tar -xz --strip-components=1 -C /tmp
+    - mv /tmp/k6 /usr/local/bin/k6
+    - k6 version
+    - export QA_GITLAB_URL="http://gitlab.example.com"
+    - echo "GitLab URL is $QA_GITLAB_URL"
+    - bundle exec ruby perf/k6_runner.rb --scenario homepage --output tmp/homepage-results.json || true
+    - bundle exec ruby perf/k6_runner.rb --scenario mr_endpoints --output tmp/mr-results.json || true
+    - echo "Performance tests completed"
+    - ls -la tmp/
+  after_script:
+    - |
+      if [ -f tmp/perf-summary.md ]; then
+        echo "📊 Performance Test Results:"
+        cat tmp/perf-summary.md
+      fi
+  artifacts:
+    expire_in: 1 day
+    when: always
+    paths:
+      - qa/tmp/perf-*.json
+      - qa/tmp/perf-summary.md
+      - qa/tmp/*.xml
+    reports:
+      junit: qa/tmp/*-junit.xml
+  allow_failure: true
+  rules:
+    # Manual trigger by default
+    - if: '$CI_MERGE_REQUEST_IID'
+      when: manual
+      allow_failure: true
+    # Auto-run on main branch
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: always
+      allow_failure: true
+    # Auto-run if performance label is added
+    - if: '$CI_MERGE_REQUEST_LABELS =~ /performance/'
+      when: always
+      allow_failure: true
