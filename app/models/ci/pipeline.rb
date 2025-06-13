@@ -1539,12 +1539,7 @@ module Ci
     end
 
     def observe_age_in_minutes
-      return unless age_metric_enabled?
-      return unless persisted? && has_attribute?(:created_at)
-
-      ::Gitlab::Ci::Pipeline::Metrics
-        .pipeline_age_histogram
-        .observe({}, age_in_minutes)
+      ::Gitlab::Ci::Pipeline::AccessLogger.new(pipeline: self).observe
     end
 
     def age_metric_enabled?
