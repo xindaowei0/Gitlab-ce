@@ -66,7 +66,7 @@ RSpec.describe 'CI configuration validation - branch pipelines', feature_categor
   end
 
   context 'when MR labeled with `pipeline:run-as-if-foss` is changing app/models/user.rb' do
-    let(:mr_labels) { ['pipeline:run-as-if-foss'] }
+    let(:mr_labels) { ['pipeline:run-as-if-foss', 'pipeline::tier-3'] }
     let(:changed_files) { ['app/models/user.rb'] }
     let(:expected_job_name) { 'start-as-if-foss' }
 
@@ -77,6 +77,19 @@ RSpec.describe 'CI configuration validation - branch pipelines', feature_categor
     it_behaves_like 'merge request pipeline'
 
     it_behaves_like 'merge train pipeline'
+  end
+
+  context 'when MR labeled with `pipeline:run-as-if-foss` and `pipeline::tier-1`' do
+    let(:mr_labels) { ['pipeline:run-as-if-foss', 'pipeline::tier-1'] }
+    let(:changed_files) { ['app/models/user.rb'] }
+
+    let(:mr_pipeline_variables_attributes) do
+      super() << { key: 'AS_IF_FOSS_TOKEN', value: 'foss token' }
+    end
+
+    it "does not run as-if-foss pipeline" do
+      expect(jobs).not_to include('start-as-if-foss')
+    end
   end
 
   context 'when MR labeled with `pipeline:force-run-as-if-jh` is changing app/models/user.rb' do
