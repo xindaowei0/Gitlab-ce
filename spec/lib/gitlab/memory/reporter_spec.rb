@@ -136,7 +136,9 @@ RSpec.describe Gitlab::Memory::Reporter, :aggregate_failures, feature_category: 
         end
 
         context 'when cause was compression command failing' do
-          let(:error_message) { "StandardError.+exit 1: cat:" }
+          # Errno::EPIPE was added because of the accidental flakiness we observed, likely related to race condition;
+          # more details in https://gitlab.com/gitlab-org/gitlab/-/issues/446129
+          let(:error_message) { "(StandardError.+exit 1: cat:|Errno::EPIPE: Broken pipe)" }
 
           before do
             stub_const('Gitlab::Memory::Reporter::COMPRESS_CMD', %w[cat --bad-flag])
