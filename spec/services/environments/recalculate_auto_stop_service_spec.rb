@@ -90,6 +90,24 @@ RSpec.describe Environments::RecalculateAutoStopService, feature_category: :envi
             it 'does not update the environment' do
               expect { recalculate }.not_to change { environment.reload.auto_stop_at }
             end
+
+            context 'when the latest_configured_auto_stop_in is stored on the environment' do
+              before do
+                environment.update!(latest_configured_auto_stop_in: '1 week')
+              end
+
+              if can_reset_timer
+                it 'updates the environment auto_stop_at' do
+                  expected_stop_at = be_like_time(1.week.from_now)
+
+                  expect { recalculate }.to change { environment.reload.auto_stop_at }.from(nil).to(expected_stop_at)
+                end
+              else
+                it 'does not update the environment' do
+                  expect { recalculate }.not_to change { environment.reload.auto_stop_at }
+                end
+              end
+            end
           end
         end
       end

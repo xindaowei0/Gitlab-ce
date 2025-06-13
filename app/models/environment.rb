@@ -84,6 +84,10 @@ class Environment < ApplicationRecord
     allow_nil: true,
     if: :description_html_changed?
 
+  validates :latest_configured_auto_stop_in,
+    length: { maximum: 255 },
+    allow_nil: true
+
   validates :kubernetes_namespace,
     allow_nil: true,
     length: 1..63,
@@ -527,6 +531,10 @@ class Environment < ApplicationRecord
 
     parser = ::Gitlab::Ci::Build::DurationParser.new(value)
 
+    # The raw value is stored to allow the auto stop
+    # time to be recalculated without needing to fetch
+    # the original value from the CI job that set it.
+    self.latest_configured_auto_stop_in = value
     self.auto_stop_at = parser.seconds_from_now
   rescue ChronicDuration::DurationParseError => ex
     Gitlab::ErrorTracking.track_exception(ex, project_id: self.project_id, environment_id: self.id)

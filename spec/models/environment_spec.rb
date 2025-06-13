@@ -43,6 +43,7 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
   it { is_expected.to validate_length_of(:flux_resource_path).is_at_most(255) }
   it { is_expected.to validate_length_of(:description).is_at_most(10000) }
   it { is_expected.to validate_length_of(:description_html).is_at_most(50000) }
+  it { is_expected.to validate_length_of(:latest_configured_auto_stop_in).is_at_most(255) }
 
   describe 'validation' do
     it 'does not become invalid record when external_url is empty' do
@@ -1978,6 +1979,7 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
             if expected_result.is_a?(Integer) || expected_result.nil?
               subject
 
+              expect(environment.latest_configured_auto_stop_in).to eq(value)
               expect(environment.auto_stop_in).to eq(expected_result)
             else
               expect { subject }.to raise_error(expected_result)

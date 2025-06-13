@@ -14224,7 +14224,9 @@ CREATE TABLE environments (
     description_html text,
     cached_markdown_version integer,
     auto_stop_setting smallint DEFAULT 0 NOT NULL,
+    latest_configured_auto_stop_in text,
     CONSTRAINT check_23b1eb18a2 CHECK ((char_length(flux_resource_path) <= 255)),
+    CONSTRAINT check_4a037337eb CHECK ((char_length(latest_configured_auto_stop_in) <= 255)),
     CONSTRAINT check_ad5e1ed5e1 CHECK ((char_length(description) <= 10000)),
     CONSTRAINT check_b5373a1804 CHECK ((char_length(kubernetes_namespace) <= 63)),
     CONSTRAINT check_d26221226f CHECK ((char_length(description_html) <= 50000))
