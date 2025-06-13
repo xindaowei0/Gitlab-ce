@@ -17,7 +17,24 @@ Doorkeeper.configure do
     else
       # Ensure user is redirected to redirect_uri after login
       session[:user_return_to] = request.fullpath
-      redirect_to(new_user_session_url)
+      redirect_uri = request.query_parameters['redirect_uri']
+
+      # Determine appropriate redirect URL
+      login_url = begin
+        namespace_path = request.query_parameters['top_level_namespace_path']
+
+        next new_user_session_url if namespace_path.blank? || !Gitlab.ee?
+
+        group = Namespace.find_by_full_path(namespace_path.strip)
+
+        if group.is_a?(Group)
+          redirector = EE::RoutableActions::SsoEnforcementRedirect.new(group, redirect_uri)
+          redirector.sso_redirect_url
+        end
+      end
+
+      # Redirect to group SSO or fall back to regular login
+      redirect_to(login_url || new_user_session_url)
       nil
     end
   end
