@@ -111,7 +111,7 @@ module QA
 
       def fetch_qa_username(user_id)
         response = get Runtime::API::Request.new(@api_client, "/users/#{user_id}").url
-        exit 1 if response.code == HTTP_STATUS_UNAUTHORIZED
+        exit 1 if fatal_response?(response.code)
         parsed_response = parse_body(response)
         parsed_response[:username]
       end
