@@ -68219,6 +68219,9 @@ msgstr ""
 msgid "Vulnerabilities|All records must be instances of Vulnerability"
 msgstr ""
 
+msgid "Vulnerabilities|Either old_value or new_value must be provided"
+msgstr ""
+
 msgid "Vulnerabilities|Follow the link below to download the export."
 msgstr ""
 
@@ -68229,6 +68232,9 @@ msgid "Vulnerabilities|Missing required attributes: %{attributes}"
 msgstr ""
 
 msgid "Vulnerabilities|No valid vulnerabilities to track"
+msgstr ""
+
+msgid "Vulnerabilities|Only one of old_value or new_value should be provided"
 msgstr ""
 
 msgid "Vulnerabilities|The vulnerabilities list was successfully exported for %{exportable}."
