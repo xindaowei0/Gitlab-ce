@@ -52607,9 +52607,6 @@ msgstr ""
 msgid "Runners|Assigned Group"
 msgstr ""
 
-msgid "Runners|Assigned Projects (%{projectCount})"
-msgstr ""
-
 msgid "Runners|Assigned project runners"
 msgstr ""
 
@@ -52748,9 +52745,6 @@ msgid "Runners|Deploy GitLab Runner in AWS"
 msgstr ""
 
 msgid "Runners|Description"
-msgstr ""
-
-msgid "Runners|Details"
 msgstr ""
 
 msgid "Runners|Don't see what you are looking for? See the full list of options, including a fully customizable option %{linkStart}here%{linkEnd}."
@@ -52999,6 +52993,9 @@ msgstr ""
 msgid "Runners|No project runners found, you can create one by selecting \"New project runner\"."
 msgstr ""
 
+msgid "Runners|No runners managers found"
+msgstr ""
+
 msgid "Runners|No spot. Default choice for Windows Shell executor."
 msgstr ""
 
@@ -53180,6 +53177,9 @@ msgstr ""
 msgid "Runners|Runner"
 msgstr ""
 
+msgid "Runners|Runner %{name}"
+msgstr ""
+
 msgid "Runners|Runner %{name} was assigned to this project."
 msgstr ""
 
@@ -53244,6 +53244,9 @@ msgid "Runners|Runner is stale; it has never contacted this instance"
 msgstr ""
 
 msgid "Runners|Runner is stale; last contact was %{runner_contact} ago"
+msgstr ""
+
+msgid "Runners|Runner managers registered under this configuration are listed here. Register and start at least one runner manager."
 msgstr ""
 
 msgid "Runners|Runner performance insights"
@@ -53431,9 +53434,6 @@ msgid "Runners|This may not be needed if you manage your runner as a %{linkStart
 msgstr ""
 
 msgid "Runners|This runner has not run any jobs"
-msgstr ""
-
-msgid "Runners|This runner has not run any jobs."
 msgstr ""
 
 msgid "Runners|This runner is outdated, an upgrade is recommended"
