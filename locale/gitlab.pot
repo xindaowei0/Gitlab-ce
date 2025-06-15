@@ -1713,9 +1713,6 @@ msgstr ""
 msgid "'%{template_name}' is unknown or invalid"
 msgstr ""
 
-msgid "'%{type}' command '%{command}' must specify a 'component'"
-msgstr ""
-
 msgid "'%{value}' days of inactivity must be greater than or equal to 90"
 msgstr ""
 
@@ -1738,15 +1735,6 @@ msgid "'memory: %{memory}' must be a string"
 msgstr ""
 
 msgid "'memory: %{memory}' must match the regex '%{memory_regex}'"
-msgstr ""
-
-msgid "'projects' is not yet supported"
-msgstr ""
-
-msgid "'schemaVersion' '%{given_version}' is not supported, it must be '%{required_version}'"
-msgstr ""
-
-msgid "'starterProjects' is not yet supported"
 msgstr ""
 
 msgid "(%d closed)"
@@ -8948,12 +8936,6 @@ msgstr ""
 msgid "Attempted to update the pipeline trigger token but failed"
 msgstr ""
 
-msgid "Attribute 'container-overrides' is not yet supported"
-msgstr ""
-
-msgid "Attribute 'pod-overrides' is not yet supported"
-msgstr ""
-
 msgid "Audit events"
 msgstr ""
 
@@ -15040,9 +15022,6 @@ msgstr ""
 msgid "Command"
 msgstr ""
 
-msgid "Command '%{command}' must have one of the supported command types: %{supported_types}"
-msgstr ""
-
 msgid "Command id '%{command}' must not start with '%{prefix}'"
 msgstr ""
 
@@ -16845,15 +16824,6 @@ msgid "Component"
 msgstr ""
 
 msgid "Component name '%{component}' for command id '%{command}' must not start with '%{prefix}'"
-msgstr ""
-
-msgid "Component name '%{component}' must not start with '%{prefix}'"
-msgstr ""
-
-msgid "Component type '%{type}' is not yet supported"
-msgstr ""
-
-msgid "Components must have a 'name'"
 msgstr ""
 
 msgid "CompromisedPasswordDetection|Change GitLab Password"
@@ -22489,9 +22459,6 @@ msgstr ""
 msgid "Development widget is not enabled for this work item type"
 msgstr ""
 
-msgid "Devfile size (%{current_size}) exceeds the maximum allowed size of %{max_size}"
-msgstr ""
-
 msgid "Device name"
 msgstr ""
 
@@ -24440,9 +24407,6 @@ msgstr ""
 msgid "Ended %{dueDate}"
 msgstr ""
 
-msgid "Endpoint name '%{endpoint}' of component '%{component}' must not start with '%{prefix}'"
-msgstr ""
-
 msgid "Ends"
 msgstr ""
 
@@ -25493,16 +25457,10 @@ msgstr ""
 msgid "Even if you reach the number of seats in your subscription, you can continue to add users, and GitLab will bill you for the overage."
 msgstr ""
 
-msgid "Event '%{event}' of type '%{event_type}' must not start with '%{prefix}'"
-msgstr ""
-
 msgid "Event tag (optional)"
 msgstr ""
 
 msgid "Event tracking"
-msgstr ""
-
-msgid "Event type '%{type}' is not yet supported"
 msgstr ""
 
 msgid "EventFilterBy|Filter by all"
@@ -32882,9 +32840,6 @@ msgstr ""
 msgid "Inherited:"
 msgstr ""
 
-msgid "Inheriting from 'parent' is not yet supported"
-msgstr ""
-
 msgid "Initial account configured! Please sign in."
 msgstr ""
 
@@ -33396,9 +33351,6 @@ msgid "Interval"
 msgstr ""
 
 msgid "Introducing your DevOps adoption analytics"
-msgstr ""
-
-msgid "Invalid 'schemaVersion' '%{schema_version}'"
 msgstr ""
 
 msgid "Invalid Insights config file detected"
@@ -41002,12 +40954,6 @@ msgstr ""
 msgid "No committers"
 msgstr ""
 
-msgid "No component has '%{attribute}' attribute"
-msgstr ""
-
-msgid "No components present in devfile"
-msgstr ""
-
 msgid "No confirmation email received? Check your spam folder or %{request_link_start}request new confirmation email%{request_link_end}."
 msgstr ""
 
@@ -46548,9 +46494,6 @@ msgstr ""
 msgid "Possible to override in each project."
 msgstr ""
 
-msgid "PostStart event references command '%{command}' which is not an exec command. Only exec commands are supported in postStart events"
-msgstr ""
-
 msgid "Postman collection"
 msgstr ""
 
@@ -49800,12 +49743,6 @@ msgid "Prompt Cache"
 msgstr ""
 
 msgid "Prompt users to upload SSH keys"
-msgstr ""
-
-msgid "Property 'dedicatedPod' of component '%{name}' is not yet supported"
-msgstr ""
-
-msgid "Property 'hotReloadCapable' for exec command '%{command}' must be false when specified"
 msgstr ""
 
 msgid "Protect"
@@ -65806,9 +65743,6 @@ msgstr ""
 msgid "Unsupported node type for alias: %{type}"
 msgstr ""
 
-msgid "Unsupported options '%{options}' for exec command '%{command}'. Only '%{supported_options}' are supported."
-msgstr ""
-
 msgid "Unsupported signature"
 msgstr ""
 
@@ -67647,9 +67581,6 @@ msgid "Variable"
 msgstr ""
 
 msgid "Variable (default)"
-msgstr ""
-
-msgid "Variable name '%{variable}' must not start with '%{prefix}'"
 msgstr ""
 
 msgid "Variables"
