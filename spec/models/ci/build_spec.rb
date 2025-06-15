@@ -6220,4 +6220,16 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       it { is_expected.to eq(expected_token) }
     end
   end
+
+  describe '#provenance_statement' do
+    it 'returns the appropriate JSON object' do
+      hash = "5db1fee4b5703808c48078a76768b155b421b210c0761cd6a5d223f4d99f1eaa"
+      expected_result = { statement: [{ name: "test.txt", digest: { sha256: hash } }] }
+
+      expect(Ci::Slsa::ProvenanceStatement).to receive(:from_build).with(build).and_return(expected_result)
+
+      json = build.provenance_statement
+      expect(json).to eq(expected_result)
+    end
+  end
 end
