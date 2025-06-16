@@ -1540,6 +1540,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
           'forward_deployment_enabled' => 'ci_',
           'forward_deployment_rollback_allowed' => 'ci_',
           'keep_latest_artifact' => '',
+          'restrict_user_defined_variables' => '',
           'pipeline_variables_minimum_override_role' => 'ci_',
           'runner_token_expiration_interval' => '',
           'separated_caches' => 'ci_',
@@ -10239,18 +10240,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
     it 'returns only the OIDs of LFS objects owned by the project' do
       expect(project.valid_lfs_oids(oids)).to eq([lfs_object.oid])
-    end
-  end
-
-  describe '#merge_base_commit' do
-    let_it_be(:project) { create(:project, :repository) }
-    let(:commit1) { project.repository.commit }
-    let(:commit2) { project.repository.commit('feature') }
-
-    it 'memoizes the result' do
-      expect(project.repository).to receive(:merge_base).once.and_call_original
-
-      2.times { project.merge_base_commit(commit1.id, commit2.id) }
     end
   end
 end

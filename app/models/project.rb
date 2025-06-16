@@ -1562,10 +1562,8 @@ class Project < ApplicationRecord
   end
 
   def merge_base_commit(first_commit_id, second_commit_id)
-    strong_memoize(:"merge_base_commit_#{first_commit_id}_#{second_commit_id}") do
-      sha = repository.merge_base(first_commit_id, second_commit_id)
-      commit_by(oid: sha) if sha
-    end
+    sha = repository.merge_base(first_commit_id, second_commit_id)
+    commit_by(oid: sha) if sha
   end
 
   def saved?
@@ -2729,7 +2727,7 @@ class Project < ApplicationRecord
     Gitlab::Ci::Variables::Collection.new
       .append(key: 'CI', value: 'true')
       .append(key: 'GITLAB_CI', value: 'true')
-      .append(key: 'CI_SERVER_FQDN', value: Gitlab.config.gitlab.server_fqdn)
+      .append(key: 'CI_SERVER_FQDN', value: Gitlab.config.gitlab_ci.server_fqdn)
       .append(key: 'CI_SERVER_URL', value: Gitlab.config.gitlab.url)
       .append(key: 'CI_SERVER_HOST', value: Gitlab.config.gitlab.host)
       .append(key: 'CI_SERVER_PORT', value: Gitlab.config.gitlab.port.to_s)

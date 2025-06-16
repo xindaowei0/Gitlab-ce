@@ -2395,9 +2395,6 @@ msgstr ""
 msgid "AISummary|View summary"
 msgstr ""
 
-msgid "AI|AI Catalog"
-msgstr ""
-
 msgid "AI|Accept & Insert"
 msgstr ""
 
@@ -3962,14 +3959,6 @@ msgstr ""
 msgid "Adds this %{issuable_type} as related to the %{issuable_type} it was created from"
 msgstr ""
 
-msgid "AdherenceReport|%{pendingCount}/%{totalCount} control is pending"
-msgid_plural "AdherenceReport|%{pendingCount}/%{totalCount} controls are pending"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "AdherenceReport|Completed controls"
-msgstr ""
-
 msgid "AdherenceReport|Have questions or thoughts on the new improvements we made? %{linkStart}Please provide feedback on your experience%{linkEnd}."
 msgstr ""
 
@@ -3977,9 +3966,6 @@ msgid "AdherenceReport|Learn more about the changes in our %{linkStart}documenta
 msgstr ""
 
 msgid "AdherenceReport|No statuses found."
-msgstr ""
-
-msgid "AdherenceReport|Pending controls"
 msgstr ""
 
 msgid "AdherenceReport|Show old report"
@@ -5728,12 +5714,6 @@ msgstr ""
 msgid "Agent not found for provided id."
 msgstr ""
 
-msgid "Agents"
-msgstr ""
-
-msgid "Agents Platform Index"
-msgstr ""
-
 msgid "AiAgents|Agent Name"
 msgstr ""
 
@@ -6546,9 +6526,6 @@ msgid "All required approvals must be given."
 msgstr ""
 
 msgid "All threads resolved!"
-msgstr ""
-
-msgid "All to-do items"
 msgstr ""
 
 msgid "All users"
@@ -9928,12 +9905,6 @@ msgstr ""
 msgid "BillingPlans|Introducing GitLab Duo Enterprise"
 msgstr ""
 
-msgid "BillingPlans|Learn more about Premium"
-msgstr ""
-
-msgid "BillingPlans|Learn more about Ultimate"
-msgstr ""
-
 msgid "BillingPlans|Learn more about each plan by visiting our %{pricing_page_link}."
 msgstr ""
 
@@ -10034,6 +10005,9 @@ msgid "BillingPlans|Try GitLab Duo Pro"
 msgstr ""
 
 msgid "BillingPlans|Ultimate"
+msgstr ""
+
+msgid "BillingPlans|Upgrade"
 msgstr ""
 
 msgid "BillingPlans|Upgrade to Premium"
@@ -11393,9 +11367,6 @@ msgid "Bulk request concurrency"
 msgstr ""
 
 msgid "Bulk update"
-msgstr ""
-
-msgid "BulkImports|Placeholder user confirmation"
 msgstr ""
 
 msgid "BulkImport|%{count} placeholder user has been matched to a user."
@@ -15972,9 +15943,6 @@ msgstr ""
 msgid "ComplianceReport|Full target branch name"
 msgstr ""
 
-msgid "ComplianceReport|Have questions or thoughts on the new improvements? %{linkStart}Please provide feedback on your experience%{linkEnd}."
-msgstr ""
-
 msgid "ComplianceReport|However, there is still a configured compliance pipeline that must be removed. Otherwise, the compliance pipeline will continue to take precedence over the new pipeline execution policy."
 msgstr ""
 
@@ -16020,9 +15988,6 @@ msgstr ""
 msgid "ComplianceReport|Select frameworks"
 msgstr ""
 
-msgid "ComplianceReport|Show old report"
-msgstr ""
-
 msgid "ComplianceReport|This compliance framework's compliance pipeline has been migrated to a pipeline execution policy."
 msgstr ""
 
@@ -16044,9 +16009,6 @@ msgstr ""
 msgid "ComplianceReport|View the framework details"
 msgstr ""
 
-msgid "ComplianceReport|We are replacing the violations report with a new version that includes enhanced features for your compliance workflow."
-msgstr ""
-
 msgid "ComplianceReport|You are viewing the compliance centre for %{project}. To see information for all projects, go to %{linkStart}group%{linkEnd}."
 msgstr ""
 
@@ -16060,9 +16022,6 @@ msgid "ComplianceStandardsAdherence|%d control"
 msgid_plural "ComplianceStandardsAdherence|%d controls"
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "ComplianceStandardsAdherence|%{failedCount} failed"
-msgstr ""
 
 msgid "ComplianceStandardsAdherence|%{failedCount}/%{totalCount} failed"
 msgstr ""
@@ -16826,18 +16785,6 @@ msgstr ""
 msgid "ComplianceViolations|Your Compliance Violations CSV export for the group %{group_link} has been attached to this email."
 msgstr ""
 
-msgid "ComplianceViolation|Detected"
-msgstr ""
-
-msgid "ComplianceViolation|Dismissed"
-msgstr ""
-
-msgid "ComplianceViolation|In review"
-msgstr ""
-
-msgid "ComplianceViolation|Resolved"
-msgstr ""
-
 msgid "Compliance|Framework deleted successfully"
 msgstr ""
 
@@ -16943,9 +16890,6 @@ msgstr ""
 msgid "Configure Dependency Scanning in `.gitlab-ci.yml`, creating this file if it does not already exist"
 msgstr ""
 
-msgid "Configure Editor Extensions settings for your instance"
-msgstr ""
-
 msgid "Configure Error Tracking"
 msgstr ""
 
@@ -17001,6 +16945,9 @@ msgid "Configure feature \"%{name}\""
 msgstr ""
 
 msgid "Configure import sources and settings related to import and export features."
+msgstr ""
+
+msgid "Configure instance-wide Editor Extensions settings"
 msgstr ""
 
 msgid "Configure it later"
@@ -19978,7 +19925,7 @@ msgstr ""
 msgid "DastProfiles|A URL that is compared to the URL in the browser to determine if authentication has succeeded after the login form is submitted."
 msgstr ""
 
-msgid "DastProfiles|A comma-separated list of actions to take after login but before login verification. Supports `click` and `select` actions. See [Taking additional actions after submitting the login form](%{documentation_link})."
+msgid "DastProfiles|A comma-separated list of actions to take after login but before login verification. Supports `click` and `select` actions. See [Taking additional actions after submitting the login form](authentication.md#taking-additional-actions-after-submitting-the-login-form)."
 msgstr ""
 
 msgid "DastProfiles|A comma-separated list of selectors representing elements to click on prior to entering the DAST_AUTH_USERNAME and DAST_AUTH_PASSWORD into the login form."
@@ -20086,10 +20033,10 @@ msgstr ""
 msgid "DastProfiles|Clear input fields"
 msgstr ""
 
-msgid "DastProfiles|Comma-separated list of check identifiers to exclude from the scan. For identifiers, see [vulnerability checks](%{documentation_link})."
+msgid "DastProfiles|Comma-separated list of check identifiers to exclude from the scan. For identifiers, see [vulnerability checks](../checks/_index.md)."
 msgstr ""
 
-msgid "DastProfiles|Comma-separated list of check identifiers to use for the scan. For identifiers, see [vulnerability checks](%{documentation_link})."
+msgid "DastProfiles|Comma-separated list of check identifiers to use for the scan. For identifiers, see [vulnerability checks](../checks/_index.md)."
 msgstr ""
 
 msgid "DastProfiles|Comma-separated list of selectors that are ignored when scanning."
@@ -20434,7 +20381,7 @@ msgstr ""
 msgid "DastProfiles|Set the Docker registry base address from which to download the analyzer."
 msgstr ""
 
-msgid "DastProfiles|Set the default level for the file log. See [SECURE_LOG_LEVEL](%{documentation_link})."
+msgid "DastProfiles|Set the default level for the file log. See [SECURE_LOG_LEVEL](../troubleshooting.md#secure_log_level)."
 msgstr ""
 
 msgid "DastProfiles|Set to `false` to disable caching. Default: `true`. **Note**: Disabling cache can cause OOM events or DAST job timeouts."
@@ -23325,27 +23272,6 @@ msgstr ""
 msgid "Duo Workflow|Something went wrong saving Duo Workflow settings"
 msgstr ""
 
-msgid "DuoAgentsPlatform|Agents"
-msgstr ""
-
-msgid "DuoAgentsPlatform|Failed to fetch workflows"
-msgstr ""
-
-msgid "DuoAgentsPlatform|Last updated"
-msgstr ""
-
-msgid "DuoAgentsPlatform|New Agent runs will appear here."
-msgstr ""
-
-msgid "DuoAgentsPlatform|No Agent runs yet"
-msgstr ""
-
-msgid "DuoAgentsPlatform|Prompt"
-msgstr ""
-
-msgid "DuoAgentsPlatform|Status"
-msgstr ""
-
 msgid "DuoChat|%{linkStart}Learn how%{linkEnd} to set up Code Suggestions and Chat in your IDE. You can also use Chat in GitLab. Ask questions about:"
 msgstr ""
 
@@ -23740,15 +23666,6 @@ msgid "DuoProTrial|You have successfully started a Duo Pro trial that will expir
 msgstr ""
 
 msgid "DuoTrialDiscover|Ask questions, explore concepts, test ideas, and receive instant feedback directly in your workflow."
-msgstr ""
-
-msgid "DuoWorkflowSettings|Model Context Protocol"
-msgstr ""
-
-msgid "DuoWorkflowSettings|Turn on MCP support for GitLab Duo Agentic Chat and GitLab Duo Workflow"
-msgstr ""
-
-msgid "DuoWorkflowSettings|Turn on Model Context Protocol (MCP) support"
 msgstr ""
 
 msgid "Duplicate entries found for compliance controls for the requirement."
@@ -25844,9 +25761,6 @@ msgstr ""
 msgid "Expiring soon"
 msgstr ""
 
-msgid "Expiry date"
-msgstr ""
-
 msgid "Explain current vulnerability."
 msgstr ""
 
@@ -26434,9 +26348,6 @@ msgid "Failed to update compliance requirement"
 msgstr ""
 
 msgid "Failed to update compliance requirement control. Error: %{error_message}"
-msgstr ""
-
-msgid "Failed to update compliance violation status. Please try again later."
 msgstr ""
 
 msgid "Failed to update framework"
@@ -28403,9 +28314,6 @@ msgid "GitLab Pages"
 msgstr ""
 
 msgid "GitLab Premium"
-msgstr ""
-
-msgid "GitLab Query Language (GLQL) view"
 msgstr ""
 
 msgid "GitLab Security"
@@ -32184,6 +32092,9 @@ msgstr ""
 msgid "ImportProjects|Importing the project failed: %{reason}"
 msgstr ""
 
+msgid "ImportProjects|Namespace required"
+msgstr ""
+
 msgid "ImportProjects|Organization"
 msgstr ""
 
@@ -32203,6 +32114,15 @@ msgid "ImportProjects|Requesting namespaces failed"
 msgstr ""
 
 msgid "ImportProjects|Requesting your %{provider} repositories failed"
+msgstr ""
+
+msgid "ImportProjects|Select a destination namespace for each repository before importing all."
+msgstr ""
+
+msgid "ImportProjects|Select a destination namespace."
+msgstr ""
+
+msgid "ImportProjects|Select namespace"
 msgstr ""
 
 msgid "ImportProjects|Select the repositories you want to import"
@@ -32394,6 +32314,9 @@ msgid "In progress"
 msgstr ""
 
 msgid "In progress, queued for %{queuedDuration} seconds"
+msgstr ""
+
+msgid "In review"
 msgstr ""
 
 msgid "In the background, we're attempting to connect you again."
@@ -32826,9 +32749,6 @@ msgid "Indexing CPU to tasks multiplier"
 msgstr ""
 
 msgid "Indexing status"
-msgstr ""
-
-msgid "Indexing timeout per project"
 msgstr ""
 
 msgid "Inform users without uploaded SSH keys that they can't push over SSH until one is added"
@@ -34019,9 +33939,6 @@ msgid "Issues and merge requests"
 msgstr ""
 
 msgid "Issues are being rebalanced at the moment, so manual reordering is disabled."
-msgstr ""
-
-msgid "Issues assigned to current user"
 msgstr ""
 
 msgid "Issues can be bugs, tasks or ideas to be discussed. Also, issues are searchable and filterable."
@@ -37307,9 +37224,6 @@ msgstr ""
 msgid "MarkdownEditor|Indent line (%{modifier_key}])"
 msgstr ""
 
-msgid "MarkdownEditor|No records"
-msgstr ""
-
 msgid "MarkdownEditor|Outdent line (%{modifierKey}[)"
 msgstr ""
 
@@ -40118,9 +40032,6 @@ msgid "Must be 90 days or more. Applies only to users with sign-in history. User
 msgstr ""
 
 msgid "Must be in the following format: `30m`, `2h`, or `1d`"
-msgstr ""
-
-msgid "Must be in the following format: `30m`, `2h`, or `1d`."
 msgstr ""
 
 msgid "Must be in the following format: `30m`, `2h`, or `1d`. Set to `%{val}` for no retries."
@@ -48624,6 +48535,9 @@ msgstr ""
 msgid "ProjectSettings|Configure your instance"
 msgstr ""
 
+msgid "ProjectSettings|Contact an admin to change this setting."
+msgstr ""
+
 msgid "ProjectSettings|Container registry"
 msgstr ""
 
@@ -49002,10 +48916,13 @@ msgstr ""
 msgid "ProjectSettings|This project can use Amazon Q."
 msgstr ""
 
-msgid "ProjectSettings|This setting is on for the instance."
+msgid "ProjectSettings|This setting is applied on the server level and can be overridden by an admin."
 msgstr ""
 
-msgid "ProjectSettings|This setting will be applied to all projects unless overridden for a project."
+msgid "ProjectSettings|This setting is applied on the server level but has been overridden for this project."
+msgstr ""
+
+msgid "ProjectSettings|This setting will be applied to all projects unless overridden by an admin."
 msgstr ""
 
 msgid "ProjectSettings|Title regex"
@@ -50421,15 +50338,6 @@ msgstr ""
 msgid "PushRules|Commit messages cannot match this %{wiki_syntax_link_start}regular expression%{wiki_syntax_link_end}. If empty, commit messages are not rejected based on any expression."
 msgstr ""
 
-msgid "PushRules|Configure push rules for this project. Project settings override group and instance defaults."
-msgstr ""
-
-msgid "PushRules|Define push rules for newly created projects and groups. Some settings apply to new groups, all settings apply to new projects."
-msgstr ""
-
-msgid "PushRules|Define push rules for newly created projects in this group. Group settings override instance defaults."
-msgstr ""
-
 msgid "PushRules|Do not allow users to remove Git tags with %{code_block_start}git push%{code_block_end}"
 msgstr ""
 
@@ -50461,6 +50369,9 @@ msgid "PushRules|Require expression in commit messages"
 msgstr ""
 
 msgid "PushRules|Restrict commits to existing GitLab users."
+msgstr ""
+
+msgid "PushRules|Restrict push operations for this project."
 msgstr ""
 
 msgid "PushRules|Save push rules"
@@ -52376,6 +52287,12 @@ msgstr ""
 msgid "Rule name is already taken."
 msgstr ""
 
+msgid "Rules that define what git pushes are accepted for a project in this group. All newly created projects in this group will use these settings."
+msgstr ""
+
+msgid "Rules that define what git pushes are accepted for a project. All newly created projects will use these settings."
+msgstr ""
+
 msgid "Run"
 msgstr ""
 
@@ -53660,9 +53577,6 @@ msgstr ""
 msgid "Running"
 msgstr ""
 
-msgid "Runs"
-msgstr ""
-
 msgid "Runs a number of housekeeping tasks within the current repository, such as compressing file revisions and removing unreachable objects."
 msgstr ""
 
@@ -54243,6 +54157,9 @@ msgid "ScanResultPolicy|Is not"
 msgstr ""
 
 msgid "ScanResultPolicy|License is:"
+msgstr ""
+
+msgid "ScanResultPolicy|License scanning allows only one criteria: Status"
 msgstr ""
 
 msgid "ScanResultPolicy|License status"
@@ -65537,7 +65454,7 @@ msgstr ""
 msgid "Unarchiving the project restores its members' ability to make commits, and create issues, comments, and other entities. %{strong_start}After you unarchive the project, it displays in the search and on the dashboard.%{strong_end} %{link_start}Learn more.%{link_end}"
 msgstr ""
 
-msgid "Unassign all"
+msgid "Unassign"
 msgstr ""
 
 msgid "Unassign from commenting user"
@@ -66956,9 +66873,6 @@ msgid "UserMapping|Placeholder users were created in %{group_names}. These users
 msgstr ""
 
 msgid "UserMapping|Placeholders"
-msgstr ""
-
-msgid "UserMapping|Placeholders can be reassigned to enterprise users without user confirmation."
 msgstr ""
 
 msgid "UserMapping|Please upload a valid CSV file."
@@ -70867,9 +70781,6 @@ msgstr ""
 msgid "Workspaces|Available"
 msgstr ""
 
-msgid "Workspaces|Available agents for workspaces"
-msgstr ""
-
 msgid "Workspaces|Block agent"
 msgstr ""
 
@@ -70879,10 +70790,10 @@ msgstr ""
 msgid "Workspaces|Blocked"
 msgstr ""
 
-msgid "Workspaces|Blocked agents are not deleted and existing workspaces continue running. You can delete agents in their source project."
+msgid "Workspaces|Blocking an agent doesn't delete it. Agents can only be deleted in the project where they were created."
 msgstr ""
 
-msgid "Workspaces|Blocking an agent doesn't delete it. Agents can only be deleted in the project where they were created."
+msgid "Workspaces|Blocking an agent doesn't delete it. Agents can only be deleted in the project where they were created. In addition, existing workspaces using a blocked agent will continue to run."
 msgstr ""
 
 msgid "Workspaces|Cancel"
@@ -70891,7 +70802,7 @@ msgstr ""
 msgid "Workspaces|Cluster agent"
 msgstr ""
 
-msgid "Workspaces|Configure which Kubernetes agents are available for new workspaces. %{learnMore}"
+msgid "Workspaces|Configure which Kubernetes agents are available for new workspaces. These settings do not affect existing workspaces."
 msgstr ""
 
 msgid "Workspaces|Connected"
@@ -70975,9 +70886,6 @@ msgstr ""
 msgid "Workspaces|Instant development environments"
 msgstr ""
 
-msgid "Workspaces|Learn more about agents."
-msgstr ""
-
 msgid "Workspaces|Learn more."
 msgstr ""
 
@@ -70990,10 +70898,10 @@ msgstr ""
 msgid "Workspaces|No active workspaces"
 msgstr ""
 
-msgid "Workspaces|No agents available to create workspaces. Please consult %{linkStart}Workspaces documentation%{linkEnd} for troubleshooting."
+msgid "Workspaces|No agents available"
 msgstr ""
 
-msgid "Workspaces|No agents found."
+msgid "Workspaces|No agents available to create workspaces. Please consult %{linkStart}Workspaces documentation%{linkEnd} for troubleshooting."
 msgstr ""
 
 msgid "Workspaces|No terminated workspaces"
@@ -71059,6 +70967,9 @@ msgstr ""
 msgid "Workspaces|This agent is already allowed."
 msgstr ""
 
+msgid "Workspaces|This agent is already available."
+msgstr ""
+
 msgid "Workspaces|This agent is already blocked."
 msgstr ""
 
@@ -71069,9 +70980,6 @@ msgid "Workspaces|This group has no available agents. Select the %{strongStart}A
 msgstr ""
 
 msgid "Workspaces|To create a workspace, add a devfile to this project. A devfile is a configuration file for your workspace."
-msgstr ""
-
-msgid "Workspaces|Unable to complete request. Please try again."
 msgstr ""
 
 msgid "Workspaces|Unable to complete this action"
@@ -71096,6 +71004,9 @@ msgid "Workspaces|When no devfile is provided, the GitLab default devfile will b
 msgstr ""
 
 msgid "Workspaces|Workspaces"
+msgstr ""
+
+msgid "Workspaces|Workspaces Agent Availability"
 msgstr ""
 
 msgid "Workspaces|Workspaces Settings"
@@ -72563,9 +72474,6 @@ msgid "already being used for another group or project %{timebox_name}."
 msgstr ""
 
 msgid "already being used for another iteration within this cadence."
-msgstr ""
-
-msgid "already exists for the given recipe revision, package reference, and package revision"
 msgstr ""
 
 msgid "already has a \"created\" issue link"
@@ -74673,9 +74581,6 @@ msgid "security policy bot users cannot be added to other projects"
 msgstr ""
 
 msgid "selective_code_owner_removals can only be enabled when retain_approvals_on_push is enabled"
-msgstr ""
-
-msgid "service %{service_num} doesn't exist"
 msgstr ""
 
 msgid "service accounts"
