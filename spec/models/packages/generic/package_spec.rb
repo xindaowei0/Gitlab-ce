@@ -8,12 +8,15 @@ RSpec.describe Packages::Generic::Package, type: :model, feature_category: :pack
       it { is_expected.to allow_value('123').for(:name) }
       it { is_expected.to allow_value('foo').for(:name) }
       it { is_expected.to allow_value('foo.bar.baz-2.0-20190901.47283-1').for(:name) }
+      it { is_expected.to allow_value('test-filename~with-tildes').for(:name) }
       it { is_expected.not_to allow_value('../../foo').for(:name) }
       it { is_expected.not_to allow_value('..\..\foo').for(:name) }
       it { is_expected.not_to allow_value('%2f%2e%2e%2f%2essh%2fauthorized_keys').for(:name) }
       it { is_expected.not_to allow_value('$foo/bar').for(:name) }
       it { is_expected.not_to allow_value('my file name').for(:name) }
       it { is_expected.not_to allow_value('!!().for(:name)().for(:name)').for(:name) }
+      it { is_expected.not_to allow_value('~test-filename').for(:name) }
+      it { is_expected.not_to allow_value('test-filename~').for(:name) }
     end
 
     describe '#version' do
