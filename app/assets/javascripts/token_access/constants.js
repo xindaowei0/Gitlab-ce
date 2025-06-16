@@ -8,6 +8,7 @@ export const RESOURCE_PACKAGES = { value: 'PACKAGES', text: s__('JobToken|Packag
 export const RESOURCE_PIPELINES = { value: 'PIPELINES', text: s__('JobToken|Pipelines') };
 export const RESOURCE_RELEASES = { value: 'RELEASES', text: s__('JobToken|Releases') };
 export const RESOURCE_SECURE_FILES = { value: 'SECURE_FILES', text: s__('JobToken|Secure files') };
+export const RESOURCE_TAGS = { value: 'TAGS', text: s__('JobToken|Tags') };
 export const RESOURCE_TERRAFORM_STATE = {
   value: 'TERRAFORM_STATE',
   text: s__('JobToken|Terraform state'),
@@ -86,6 +87,16 @@ export const POLICY_ADMIN_SECURE_FILES = {
   text: READ_AND_WRITE,
   resource: RESOURCE_SECURE_FILES,
 };
+export const POLICY_READ_TAGS = {
+  value: 'READ_TAGS',
+  text: READ,
+  resource: RESOURCE_TAGS,
+};
+export const POLICY_ADMIN_TAGS = {
+  value: 'ADMIN_TAGS',
+  text: READ_AND_WRITE,
+  resource: RESOURCE_TAGS,
+};
 export const POLICY_READ_TERRAFORM_STATE = {
   value: 'READ_TERRAFORM_STATE',
   text: READ,
@@ -126,6 +137,10 @@ export const POLICIES_BY_RESOURCE = [
   {
     resource: RESOURCE_SECURE_FILES,
     policies: [POLICY_NONE, POLICY_READ_SECURE_FILES, POLICY_ADMIN_SECURE_FILES],
+  },
+  {
+    resource: RESOURCE_TAGS,
+    policies: [POLICY_NONE, POLICY_READ_TAGS, POLICY_ADMIN_TAGS],
   },
   {
     resource: RESOURCE_TERRAFORM_STATE,

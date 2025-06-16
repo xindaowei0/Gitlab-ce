@@ -246,6 +246,11 @@ The following endpoints are available for CI/CD job tokens.
 | Secure files: Read | `READ_SECURE_FILES` | `GET /projects/:id/secure_files/:secure_file_id/download` | Download secure file |
 | Secure files: Read | `READ_SECURE_FILES` | `GET /projects/:id/secure_files/:secure_file_id` | Get the details of a specific secure file in a project |
 | Secure files: Read | `READ_SECURE_FILES` | `GET /projects/:id/secure_files` | Get list of secure files in a project |
+| Tags: Read and write | `ADMIN_TAGS` | `DELETE /projects/:id/repository/tags/:tag_name` | Delete a repository tag |
+| Tags: Read and write | `ADMIN_TAGS` | `POST /projects/:id/repository/tags` | Create a new repository tag |
+| Tags: Read | `READ_TAGS` | `GET /projects/:id/repository/tags/:tag_name/signature` | Get a tag's signature |
+| Tags: Read | `READ_TAGS` | `GET /projects/:id/repository/tags/:tag_name` | Get a single repository tag |
+| Tags: Read | `READ_TAGS` | `GET /projects/:id/repository/tags` | Get a project repository tags |
 | Terraform state: Read and write | `ADMIN_TERRAFORM_STATE` | `DELETE /projects/:id/terraform/state/:name/lock` | Unlock a Terraform state of a certain name |
 | Terraform state: Read and write | `ADMIN_TERRAFORM_STATE` | `DELETE /projects/:id/terraform/state/:name/versions/:serial` | Delete a Terraform state version |
 | Terraform state: Read and write | `ADMIN_TERRAFORM_STATE` | `DELETE /projects/:id/terraform/state/:name` | Delete a Terraform state of a certain name |

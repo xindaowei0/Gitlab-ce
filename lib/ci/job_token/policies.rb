@@ -18,6 +18,8 @@ module Ci
         :admin_releases,
         :read_secure_files,
         :admin_secure_files,
+        :read_tags,
+        :admin_tags,
         :read_terraform_state,
         :admin_terraform_state
       ].freeze

@@ -19,6 +19,13 @@ RSpec.describe API::Tags, feature_category: :source_code_management do
   describe 'GET /projects/:id/repository/tags', :use_clean_rails_memory_store_caching do
     let(:route) { "/projects/#{project_id}/repository/tags" }
 
+    it_behaves_like 'enforcing job token policies', :read_tags,
+      allow_public_access_for_enabled_project_features: :repository do
+      let(:request) do
+        get api(route), params: { job_token: target_job.token }
+      end
+    end
+
     context 'sorting' do
       let(:current_user) { user }
 
@@ -308,6 +315,13 @@ RSpec.describe API::Tags, feature_category: :source_code_management do
   describe 'GET /projects/:id/repository/tags/:tag_name' do
     let(:route) { "/projects/#{project_id}/repository/tags/#{tag_name}" }
 
+    it_behaves_like 'enforcing job token policies', :read_tags,
+      allow_public_access_for_enabled_project_features: :repository do
+      let(:request) do
+        get api(route), params: { job_token: target_job.token }
+      end
+    end
+
     shared_examples_for 'repository tag' do
       it 'returns the repository branch' do
         get api(route, current_user)
@@ -403,6 +417,12 @@ RSpec.describe API::Tags, feature_category: :source_code_management do
   describe 'POST /projects/:id/repository/tags' do
     let(:tag_name) { 'new_tag' }
     let(:route) { "/projects/#{project_id}/repository/tags" }
+
+    it_behaves_like 'enforcing job token policies', :admin_tags do
+      let(:request) do
+        post api(route), params: { tag_name: tag_name, ref: 'master', job_token: target_job.token }
+      end
+    end
 
     shared_examples_for 'repository new tag' do
       it 'creates a new tag' do
@@ -505,6 +525,12 @@ RSpec.describe API::Tags, feature_category: :source_code_management do
     before do
       allow_next_instance_of(Repository) do |instance|
         allow(instance).to receive(:rm_tag).and_return(true)
+      end
+    end
+
+    it_behaves_like 'enforcing job token policies', :admin_tags do
+      let(:request) do
+        delete api(route), params: { job_token: target_job.token }
       end
     end
 
@@ -623,6 +649,13 @@ RSpec.describe API::Tags, feature_category: :source_code_management do
       let(:signature) { tag.signature }
       let(:x509_certificate) { signature.x509_certificate }
       let(:x509_issuer) { x509_certificate.x509_issuer }
+
+      it_behaves_like 'enforcing job token policies', :read_tags,
+        allow_public_access_for_enabled_project_features: :repository do
+        let(:request) do
+          get api(route), params: { job_token: target_job.token }
+        end
+      end
 
       it 'returns correct JSON' do
         get api(route, current_user)

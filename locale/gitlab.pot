@@ -35132,6 +35132,9 @@ msgstr ""
 msgid "JobToken|Secure files"
 msgstr ""
 
+msgid "JobToken|Tags"
+msgstr ""
+
 msgid "JobToken|Terraform state"
 msgstr ""
 

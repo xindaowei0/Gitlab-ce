@@ -19,6 +19,8 @@ RSpec.describe ::Types::Ci::JobTokenScope::PoliciesEnum, feature_category: :secr
       ADMIN_RELEASES
       READ_SECURE_FILES
       ADMIN_SECURE_FILES
+      READ_TAGS
+      ADMIN_TAGS
       READ_TERRAFORM_STATE
       ADMIN_TERRAFORM_STATE
     ])

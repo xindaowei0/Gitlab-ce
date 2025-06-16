@@ -16,11 +16,21 @@ title: Tags API
 Use the tags API to create, manage, and delete Git tags. This API also returns X.509 signature information
 from signed tags.
 
+## Authentication
+
+For authentication, the Tags API accepts either:
+
+- A [personal access token](../user/profile/personal_access_tokens.md) using the
+  `PRIVATE-TOKEN` header.
+- The [GitLab CI/CD job token](../ci/jobs/ci_job_token.md) `$CI_JOB_TOKEN` using
+  the `JOB-TOKEN` header.
+
 ## List project repository tags
 
 {{< history >}}
 
 - `created_at` response attribute [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/451011) in GitLab 16.11.
+- `$CI_JOB_TOKEN` support [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/194626) in GitLab 18.2.
 
 {{< /history >}}
 
@@ -91,6 +101,7 @@ Example Response:
 {{< history >}}
 
 - `created_at` response attribute [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/451011) in GitLab 16.11.
+- `$CI_JOB_TOKEN` support [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/194626) in GitLab 18.2.
 
 {{< /history >}}
 
@@ -147,6 +158,7 @@ Example Response:
 {{< history >}}
 
 - `created_at` response attribute [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/451011) in GitLab 16.11.
+- `$CI_JOB_TOKEN` support [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/194626) in GitLab 18.2.
 
 {{< /history >}}
 
@@ -215,6 +227,12 @@ Errors return status code `405` with an explanatory error message.
 
 ## Delete a tag
 
+{{< history >}}
+
+- `$CI_JOB_TOKEN` support [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/194626) in GitLab 18.2.
+
+{{< /history >}}
+
 Deletes a tag of a repository with given name.
 
 ```plaintext
@@ -229,6 +247,12 @@ Parameters:
 | `tag_name` | string            | yes      | The name of a tag. |
 
 ## Get X.509 signature of a tag
+
+{{< history >}}
+
+- `$CI_JOB_TOKEN` support [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/194626) in GitLab 18.2.
+
+{{< /history >}}
 
 Get the [X.509 signature from a tag](../user/project/repository/signed_commits/x509.md),
 if it is signed. Unsigned tags return a `404 Not Found` response.
