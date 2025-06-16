@@ -3,6 +3,8 @@
 module Gitlab
   module Current
     class Organization
+      SESSION_KEY = :organization_id
+
       attr_reader :params, :user
 
       def initialize(params: {}, user: nil)

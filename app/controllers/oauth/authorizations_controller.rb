@@ -8,7 +8,7 @@ class Oauth::AuthorizationsController < Doorkeeper::AuthorizationsController
 
   alias_method :auth_user, :current_user
 
-  prepend_before_action :set_current_organization
+  prepend_before_action :ensure_current_organization
 
   before_action :add_gon_variables
   before_action :verify_confirmed_email!, :verify_admin_allowed!
@@ -146,10 +146,6 @@ class Oauth::AuthorizationsController < Doorkeeper::AuthorizationsController
       *::Gitlab::Auth::ADMIN_SCOPES, *::Gitlab::Auth::REPOSITORY_SCOPES,
       *::Gitlab::Auth::REGISTRY_SCOPES
     ) && !doorkeeper_application&.trusted?
-  end
-
-  def set_current_organization
-    ::Current.organization = Gitlab::Current::Organization.new(user: current_user).organization
   end
 end
 
