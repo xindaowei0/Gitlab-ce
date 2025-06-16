@@ -1,6 +1,7 @@
 <script>
 import { computed } from 'vue';
 import { GlButton, GlTooltipDirective } from '@gitlab/ui';
+import emptyTodosAllDoneSvg from '@gitlab/svgs/dist/illustrations/empty-todos-all-done-md.svg';
 import { TABS_INDICES } from '~/todos/constants';
 import TodoItem from '~/todos/components/todo_item.vue';
 import getTodosQuery from '~/todos/components/queries/get_todos.query.graphql';
@@ -45,6 +46,7 @@ export default {
       },
     },
   },
+  emptyTodosAllDoneSvg,
 };
 </script>
 
@@ -65,8 +67,19 @@ export default {
       />
     </div>
 
+    <div
+      v-if="!$apollo.queries.todos.loading && !todos.length"
+      class="gl-flex gl-items-center gl-gap-5 gl-bg-subtle gl-p-4"
+    >
+      <img class="gl-h-11" :src="$options.emptyTodosAllDoneSvg" />
+      <span>
+        <strong>{{ __('Good job!') }}</strong>
+        {{ __('All your to-do items are done.') }}
+      </span>
+    </div>
     <todo-item
       v-for="todo in todos"
+      v-else
       :key="todo.id"
       :todo="todo"
       @change="$apollo.queries.todos.refetch()"

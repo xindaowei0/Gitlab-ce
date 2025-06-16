@@ -34,6 +34,7 @@ describe('TodosWidget', () => {
   const findTodoItems = () => wrapper.findAllComponents(TodoItem);
   const findFirstTodoItem = () => wrapper.findComponent(TodoItem);
   const findRefreshButton = () => wrapper.findComponent(GlButton);
+  const findEmptyState = () => wrapper.findByText('All your to-do items are done.');
   const findAllTodosLink = () => wrapper.find('a[href="/dashboard/todos"]');
 
   describe('rendering', () => {
@@ -67,6 +68,48 @@ describe('TodosWidget', () => {
       await waitForPromises();
 
       expect(findRefreshButton().props('loading')).toBe(false);
+    });
+  });
+
+  describe('empty state', () => {
+    it('shows empty state when there are no todos', async () => {
+      const emptyResponse = {
+        data: {
+          currentUser: {
+            id: 'user-1',
+            todos: {
+              nodes: [],
+              pageInfo: {
+                hasNextPage: false,
+                hasPreviousPage: false,
+                startCursor: null,
+                endCursor: null,
+              },
+            },
+          },
+        },
+      };
+
+      const emptyQueryHandler = jest.fn().mockResolvedValue(emptyResponse);
+      createComponent({ todosQueryHandler: emptyQueryHandler });
+      await waitForPromises();
+
+      expect(findEmptyState().exists()).toBe(true);
+      expect(findTodoItems()).toHaveLength(0);
+    });
+
+    it('does not show empty state when loading', () => {
+      createComponent();
+
+      expect(findEmptyState().exists()).toBe(false);
+    });
+
+    it('does not show empty state when there are todos', async () => {
+      createComponent();
+      await waitForPromises();
+
+      expect(findEmptyState().exists()).toBe(false);
+      expect(findTodoItems().length).toBeGreaterThan(0);
     });
   });
 
