@@ -5282,9 +5282,19 @@ RSpec.describe User, feature_category: :user_profile do
     let_it_be(:project_group) { create(:group, parent: project_group_parent) }
     let_it_be(:project) { create(:project, group: project_group) }
 
+    # Create a public group and project in a different organization
+    let_it_be(:public_group_other_org) { create(:group, :public, organization: create(:organization)) }
+    let_it_be(:public_project_other_org) { create(:project, :public, group: public_group_other_org) }
+
+    before do
+      allow(Current).to receive(:organization).and_return(private_group.organization)
+    end
+
     before_all do
       private_group.add_member(user, Gitlab::Access::MAINTAINER)
       project.add_maintainer(user)
+      public_group_other_org.add_member(user, Gitlab::Access::MAINTAINER)
+      public_project_other_org.add_maintainer(user)
     end
 
     subject { user.authorized_groups }
@@ -5485,9 +5495,14 @@ RSpec.describe User, feature_category: :user_profile do
   end
 
   describe '#authorized_projects', :delete do
+    let!(:user) { create(:user) }
+
+    before do
+      allow(Current).to receive(:organization).and_return(user.namespace.organization)
+    end
+
     context 'with a minimum access level' do
       it 'includes projects for which the user is an owner' do
-        user = create(:user)
         project = create(:project, :private, namespace: user.namespace)
 
         expect(user.authorized_projects(Gitlab::Access::REPORTER))
@@ -5495,7 +5510,6 @@ RSpec.describe User, feature_category: :user_profile do
       end
 
       it 'includes projects for which the user is a maintainer' do
-        user = create(:user)
         project = create(:project, :private)
 
         project.add_maintainer(user)
@@ -5506,16 +5520,14 @@ RSpec.describe User, feature_category: :user_profile do
     end
 
     it "includes user's personal projects" do
-      user    = create(:user)
       project = create(:project, :private, namespace: user.namespace)
 
       expect(user.authorized_projects).to include(project)
     end
 
     it 'includes personal projects user has been given access to' do
-      user1   = create(:user)
       user2   = create(:user)
-      project = create(:project, :private, namespace: user1.namespace)
+      project = create(:project, :private, namespace: user.namespace)
 
       project.add_developer(user2)
 
@@ -5525,7 +5537,6 @@ RSpec.describe User, feature_category: :user_profile do
     it 'includes projects of groups user has been added to' do
       group   = create(:group)
       project = create(:project, group: group)
-      user    = create(:user)
 
       group.add_developer(user)
 
@@ -5535,7 +5546,6 @@ RSpec.describe User, feature_category: :user_profile do
     it 'does not include projects of groups user has been removed from', :sidekiq_inline do
       group   = create(:group)
       project = create(:project, group: group)
-      user    = create(:user)
 
       member = group.add_developer(user)
 
@@ -5547,7 +5557,6 @@ RSpec.describe User, feature_category: :user_profile do
     end
 
     it "includes projects shared with user's group" do
-      user    = create(:user)
       project = create(:project, :private)
       group   = create(:group) do |group|
         group.add_reporter(user)
@@ -5558,9 +5567,8 @@ RSpec.describe User, feature_category: :user_profile do
     end
 
     it 'does not include destroyed projects user had access to' do
-      user1   = create(:user)
       user2   = create(:user)
-      project = create(:project, :private, namespace: user1.namespace)
+      project = create(:project, :private, namespace: user.namespace)
 
       project.add_developer(user2)
 
@@ -5574,7 +5582,6 @@ RSpec.describe User, feature_category: :user_profile do
     it 'does not include projects of destroyed groups user had access to' do
       group   = create(:group)
       project = create(:project, namespace: group)
-      user    = create(:user)
 
       group.add_developer(user)
 

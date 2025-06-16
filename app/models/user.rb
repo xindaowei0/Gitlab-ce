@@ -1368,14 +1368,16 @@ class User < ApplicationRecord
   end
 
   # Returns the groups a user has access to, either through direct or inherited membership or a project authorization
+  # rubocop:disable Gitlab/AvoidCurrentOrganization -- Experiment
   def authorized_groups
     Group.unscoped do
-      direct_groups_cte = Gitlab::SQL::CTE.new(:direct_groups, groups)
+      direct_groups_cte = Gitlab::SQL::CTE.new(:direct_groups, groups.where(organization: Current.organization.id))
       direct_groups_cte_alias = direct_groups_cte.table.alias(Group.table_name)
 
-      groups_from_authorized_projects = Group.id_in(authorized_projects.select(:namespace_id)).self_and_ancestors
+      groups_from_authorized_projects = Group.id_in(authorized_projects.select(:namespace_id)).self_and_ancestors.where(organization: Current.organization.id)
       groups_from_shares = Group.joins(:shared_with_group_links)
                              .where(group_group_links: { shared_with_group_id: Group.from(direct_groups_cte_alias) })
+                             .where(organization: Current.organization.id)
                              .self_and_descendants
 
       Group
@@ -1387,6 +1389,7 @@ class User < ApplicationRecord
         ])
     end
   end
+  # rubocop:enable Gitlab/AvoidCurrentOrganization
 
   # Used to search on the user's authorized_groups effeciently by using a CTE
   def search_on_authorized_groups(query, use_minimum_char_limit: true)
@@ -1439,10 +1442,11 @@ class User < ApplicationRecord
   end
   # rubocop: enable CodeReuse/ServiceClass
 
+  # rubocop:disable Gitlab/AvoidCurrentOrganization -- Experiment
   def authorized_projects(min_access_level = nil)
     # We're overriding an association, so explicitly call super with no
     # arguments or it would be passed as `force_reload` to the association
-    projects = super()
+    projects = super().where(organization_id: Current.organization.id)
 
     if min_access_level
       projects = projects
@@ -1451,6 +1455,7 @@ class User < ApplicationRecord
 
     projects
   end
+  # rubocop:enable Gitlab/AvoidCurrentOrganization
 
   def authorized_project?(project, min_access_level = nil)
     authorized_projects(min_access_level).exists?({ id: project.id })
