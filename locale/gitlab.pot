@@ -6563,6 +6563,9 @@ msgstr ""
 msgid "All users with matching phone numbers"
 msgstr ""
 
+msgid "All your to-do items are done."
+msgstr ""
+
 msgid "Allow"
 msgstr ""
 
@@ -29461,6 +29464,9 @@ msgid "Go to your review requests"
 msgstr ""
 
 msgid "Go to your snippets"
+msgstr ""
+
+msgid "Good job!"
 msgstr ""
 
 msgid "Google Artifact Registry"
@@ -64258,6 +64264,9 @@ msgstr ""
 msgid "Todos|Alert"
 msgstr ""
 
+msgid "Todos|All"
+msgstr ""
+
 msgid "Todos|Approval required"
 msgstr ""
 
@@ -64498,6 +64507,9 @@ msgid "Todos|To Do"
 msgstr ""
 
 msgid "Todos|Undo"
+msgstr ""
+
+msgid "Todos|Unmergable"
 msgstr ""
 
 msgid "Todos|Unmergeable"
