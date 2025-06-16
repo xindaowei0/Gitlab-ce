@@ -324,7 +324,9 @@ the migration that was used to enqueue it. Pay careful attention to:
 When finalizing a batched background migration you also need to update the
 `finalized_by` in the corresponding `db/docs/batched_background_migrations`
 file. The value should be the timestamp/version of the migration you added to
-finalize it.
+finalize it. The [schema version of the RSpec tests](../testing_guide/testing_migrations_guide.md#testing-a-non-activerecordmigration-class)
+associated with the migration should also be set to this version to avoid having the tests fail due
+to future schema changes.
 
 See the below [Examples](#examples) for specific details on what the actual
 migration code should be.
@@ -1483,13 +1485,14 @@ background migration.
 
    ```ruby
    class FinalizeBackfillRouteNamespaceId < Gitlab::Database::Migration[2.1]
+     MIGRATION = 'BackfillRouteNamespaceId'
      disable_ddl_transaction!
 
      restrict_gitlab_migration gitlab_schema: :gitlab_main
 
      def up
        ensure_batched_background_migration_is_finished(
-         job_class_name: 'BackfillRouteNamespaceId',
+         job_class_name: MIGRATION,
          table_name: :routes,
          column_name: :id,
          job_arguments: [],

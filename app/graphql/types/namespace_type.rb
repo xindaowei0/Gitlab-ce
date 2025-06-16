@@ -97,13 +97,7 @@ module Types
       null: true,
       resolver: Resolvers::Namespaces::WorkItemResolver,
       experiment: { milestone: '16.10' },
-      description: 'Find a work item by IID directly associated with the namespace (project or group)'
-
-    field :work_items,
-      null: true,
-      description: 'Work items that belong to the namespace (project or group). Returns `null` for user namespaces.',
-      experiment: { milestone: '18.1' },
-      resolver: ::Resolvers::Namespaces::WorkItemsResolver
+      description: 'Find a work item by IID directly associated with the namespace(project or group)'
 
     field :work_item_types, Types::WorkItems::TypeType.connection_type,
       resolver: Resolvers::WorkItems::TypesResolver,
@@ -142,6 +136,13 @@ module Types
       Types::Namespaces::LinkPaths,
       null: true,
       description: 'Namespace relevant paths to create links on the UI.',
+      method: :itself,
+      experiment: { milestone: '18.1' }
+
+    field :user_level_permissions,
+      Types::Namespaces::UserLevelPermissions,
+      null: true,
+      description: 'User permissions on the namespace.',
       method: :itself,
       experiment: { milestone: '18.1' }
 

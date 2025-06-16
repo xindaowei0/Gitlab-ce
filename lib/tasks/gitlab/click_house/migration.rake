@@ -4,29 +4,6 @@ click_house_database_names = %i[main]
 
 namespace :gitlab do
   namespace :clickhouse do
-    namespace :drop do
-      click_house_database_names.each do |database|
-        desc "GitLab | ClickHouse | Drop the #{database} database (options: VERSION=x, VERBOSE=false, SCOPE=y)"
-        task database, [:skip_unless_configured] => :environment do |_t, args|
-          if args[:skip_unless_configured] && !::ClickHouse::Client.database_configured?(database)
-            puts "The '#{database}' ClickHouse database is not configured, cannot drop"
-            next
-          end
-
-          drop_db(database)
-        end
-      end
-    end
-
-    namespace :create do
-      click_house_database_names.each do |database|
-        desc "GitLab | ClickHouse | Create the #{database} database (options: VERSION=x, VERBOSE=false, SCOPE=y)"
-        task database, :environment do
-          create_db(database)
-        end
-      end
-    end
-
     namespace :migrate do
       click_house_database_names.each do |database|
         desc "GitLab | ClickHouse | Migrate the #{database} database (options: VERSION=x, VERBOSE=false, SCOPE=y)"
@@ -44,9 +21,25 @@ namespace :gitlab do
     namespace :rollback do
       click_house_database_names.each do |database|
         desc "GitLab | ClickHouse | Rolls the #{database} database back to the previous version " \
-               "(specify steps w/ STEP=n)"
+             "(specify steps w/ STEP=n)"
         task database => :environment do
           migrate(:down, database)
+        end
+      end
+    end
+
+    namespace :schema do
+      namespace :dump do
+        click_house_database_names.each do |database|
+          desc "GitLab | ClickHouse | Dump the #{database} ClickHouse database schema"
+          task database, [:skip_unless_configured] => :environment do |_t, args|
+            if args[:skip_unless_configured] && !::ClickHouse::Client.database_configured?(database)
+              puts "The '#{database}' ClickHouse database is not configured, skipping load"
+              next
+            end
+
+            dump(database)
+          end
         end
       end
     end
@@ -59,37 +52,7 @@ namespace :gitlab do
       end
     end
 
-    desc 'GitLab | ClickHouse | Drop the databases'
-    task :drop, [:skip_unless_configured] => :environment do |_t, args|
-      click_house_database_names.each do |database|
-        puts "Running gitlab:clickhouse:drop:#{database} rake task"
-        Rake::Task["gitlab:clickhouse:drop:#{database}"].invoke(args[:skip_unless_configured])
-      end
-    end
-
-    desc 'GitLab | ClickHouse | Create the databases'
-    task :create, [:skip_unless_configured] => :environment do
-      click_house_database_names.each do |database|
-        puts "Running gitlab:clickhouse:create:#{database} rake task"
-        Rake::Task["gitlab:clickhouse:create:#{database}"].invoke
-      end
-    end
-
     private
-
-    def drop_db(database)
-      db = ClickHouse::Client.configuration.databases[database]
-      ClickHouse::Client.configuration.databases[:default] = db.with_default_database
-
-      ClickHouse::Client.execute("DROP DATABASE IF EXISTS #{db.database}", :default)
-    end
-
-    def create_db(database)
-      main_db = ClickHouse::Client.configuration.databases[database]
-      ClickHouse::Client.configuration.databases[:default] = main_db.with_default_database
-
-      ClickHouse::Client.execute("CREATE DATABASE IF NOT EXISTS #{main_db.database}", :default)
-    end
 
     def check_target_version
       return unless target_version
@@ -105,11 +68,46 @@ namespace :gitlab do
       ENV['VERSION'].to_i if ENV['VERSION'] && !ENV['VERSION'].empty?
     end
 
+    def dump(database)
+      connection = ClickHouse::Connection.new(database)
+      database_name = connection.database_name
+
+      tables_query = <<~SQL
+        SELECT
+        	groupConcat(';\n\n')(formatted_statement) AS all_statements
+        FROM
+          (
+            SELECT
+              replaceRegexpAll (formatQuery (create_table_query), {database_pattern:String}, '') AS formatted_statement            FROM
+              system.tables
+            WHERE
+              database = {database:String}
+            ORDER BY
+              CASE
+                WHEN engine LIKE '%View%' THEN 1
+                ELSE 0
+              END,
+              name
+          );
+      SQL
+
+      query = ClickHouse::Client::Query.new(
+        raw_query: tables_query,
+        placeholders: {
+          database: database_name,
+          database_pattern: "#{database_name}\\."
+        }
+      )
+
+      result = connection.select(query).dig(0, 'all_statements')
+
+      File.write(Rails.root.join('db', 'click_house', "#{database}.sql"), result)
+    end
+
     def migrate(direction, database)
       require_relative '../../../../lib/click_house/migration_support/schema_migration'
       require_relative '../../../../lib/click_house/migration_support/migration_context'
       require_relative '../../../../lib/click_house/migration_support/migrator'
-      require_relative '../../../../lib/click_house/schema_migrations'
 
       check_target_version
 
@@ -126,20 +124,15 @@ namespace :gitlab do
       schema_migration = ClickHouse::MigrationSupport::SchemaMigration.new(connection)
       schema_migration.ensure_table
 
-      migration_context = ClickHouse::MigrationSupport::MigrationContext.new(
-        connection,
-        migrations_paths,
-        schema_migration
-      )
+      migration_context = ClickHouse::MigrationSupport::MigrationContext.new(connection, migrations_paths,
+        schema_migration)
 
-      migration_context.public_send(direction, target_version, step) do |migration|
+      migrations_ran = migration_context.public_send(direction, target_version, step) do |migration|
         scope.blank? || scope == migration.scope
       end
 
-      # Save migration files reflecting current migration state
-      # This ensures files are added for new migrations and removed for rolled back ones
-      ClickHouse::SchemaMigrations.touch_all(connection, database)
-      Rake::Task["gitlab:clickhouse:schema:dump:#{database}"].invoke unless Rails.env.test?
+      Rake::Task["gitlab:clickhouse:schema:dump:#{database}"].invoke
+      puts('No migrations ran.') unless migrations_ran&.any?
     ensure
       ClickHouse::Migration.verbose = verbose_was
     end

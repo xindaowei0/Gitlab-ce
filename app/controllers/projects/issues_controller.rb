@@ -72,6 +72,7 @@ class Projects::IssuesController < Projects::ApplicationController
 
   before_action only: :show do
     push_frontend_feature_flag(:epic_widget_edit_confirmation, project)
+    push_frontend_feature_flag(:work_items_view_preference, current_user)
   end
 
   after_action :log_issue_show, only: :show
@@ -88,7 +89,8 @@ class Projects::IssuesController < Projects::ApplicationController
     :can_create_branch, :create_merge_request
   ]
   urgency :low, [
-    :index, :calendar, :show, :new, :update, :move, :reorder, :designs, :toggle_subscription,
+    :index, :calendar, :show, :new, :create, :edit, :update,
+    :destroy, :move, :reorder, :designs, :toggle_subscription,
     :discussions, :bulk_update, :realtime_changes,
     :toggle_award_emoji, :mark_as_spam, :related_branches,
     :can_create_branch, :create_merge_request
@@ -422,7 +424,8 @@ class Projects::IssuesController < Projects::ApplicationController
     !issue.from_service_desk? &&
       !issue.work_item_type&.incident? &&
       (Feature.enabled?(:work_item_view_for_issues, project&.group) ||
-      current_user&.user_preference&.use_work_items_view)
+      (Feature.enabled?(:work_items_view_preference, current_user) &&
+      current_user&.user_preference&.use_work_items_view))
   end
 
   def work_item_redirect_except_actions

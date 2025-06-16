@@ -125,20 +125,10 @@ export default {
       });
     },
     nameValuePairs() {
-      return this.inputsToEmit.flatMap((input) => {
-        const baseNameValuePair = {
-          name: input.name,
-          value: this.formatInputValue(input),
-        };
-
-        if (input.isSelected) {
-          return [baseNameValuePair];
-        }
-        if (input.savedValue !== undefined) {
-          return [{ ...baseNameValuePair, destroy: true }];
-        }
-        return [];
-      });
+      return this.inputsToEmit.map((input) => ({
+        name: input.name,
+        value: this.formatInputValue(input),
+      }));
     },
     inputsList() {
       return this.inputs.map((input) => ({ text: input.name, value: input.name }));
@@ -227,15 +217,15 @@ export default {
       this.$emit('update-inputs', this.nameValuePairs);
     },
     selectInputs(items) {
-      const selectionChangedInputs = [];
+      const changedInputs = [];
 
       this.inputs = this.inputs.map((input) => {
-        const wasSelected = input.isSelected;
+        const oldValue = input.value;
         const isSelected = items.includes(input.name);
         const newValue = isSelected ? input.value : input.default;
 
-        if (isSelected !== wasSelected) {
-          selectionChangedInputs.push(input.name);
+        if (newValue !== oldValue) {
+          changedInputs.push(input.name);
         }
 
         return {
@@ -247,14 +237,10 @@ export default {
 
       this.selectedInputNames = items;
 
-      // Emit events for inputs that had selection changes
-      if (selectionChangedInputs.length > 0) {
+      // Note: we need to emit an event from here as the input value of deselected input changed
+      if (changedInputs.length > 0) {
         this.emitEvents();
       }
-    },
-    selectAll() {
-      const allInputs = this.searchFilteredInputs.map((input) => input.value);
-      this.selectInputs(allInputs);
     },
     deselectAll() {
       this.inputs = this.inputs.map((input) => ({
@@ -291,7 +277,6 @@ export default {
         :toggle-text="s__('Pipelines|Select inputs')"
         :header-text="s__('Pipelines|Inputs')"
         :search-placeholder="s__('Pipelines|Search input name')"
-        :show-select-all-button-label="__('Select all')"
         :reset-button-label="__('Clear')"
         :disabled="!hasInputs"
         searchable
@@ -301,7 +286,6 @@ export default {
         size="small"
         @reset="deselectAll"
         @select="selectInputs"
-        @select-all="selectAll"
         @search="handleSearch"
       />
     </template>

@@ -47,12 +47,13 @@ export default {
         return __('Epics');
       }
 
-      return __('Issues');
+      return this.isGroup ? s__('WorkItem|Work items') : __('Issues');
     },
     issueAsWorkItem() {
       return (
         !this.isGroup &&
-        (this.glFeatures.workItemViewForIssues || gon.current_user_use_work_items_view) &&
+        (this.glFeatures.workItemViewForIssues ||
+          (this.glFeatures.workItemsViewPreference && gon.current_user_use_work_items_view)) &&
         this.glFeatures.workItemsAlpha
       );
     },

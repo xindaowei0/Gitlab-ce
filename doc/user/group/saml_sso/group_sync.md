@@ -285,7 +285,7 @@ To link the SAML groups:
 
 {{< details >}}
 
-- Offering: GitLab.com, GitLab Self-Managed
+- Offering: GitLab.com
 
 {{< /details >}}
 

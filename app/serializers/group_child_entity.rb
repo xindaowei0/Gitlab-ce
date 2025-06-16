@@ -36,12 +36,7 @@ class GroupChildEntity < Grape::Entity
   end
 
   expose :marked_for_deletion_on
-
-  # It is always enabled since 18.0
-  expose :is_adjourned_deletion_enabled do |_instance|
-    true
-  end
-
+  expose :adjourned_deletion?, as: :is_adjourned_deletion_enabled
   expose :permanent_deletion_date
 
   # Project only attributes
@@ -132,10 +127,14 @@ class GroupChildEntity < Grape::Entity
   end
 
   def marked_for_deletion_on
+    return unless object.adjourned_deletion?
+
     object.marked_for_deletion_on
   end
 
   def permanent_deletion_date
+    return unless object.adjourned_deletion?
+
     permanent_deletion_date_formatted(object) || permanent_deletion_date_formatted
   end
 end

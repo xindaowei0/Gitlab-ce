@@ -103,6 +103,13 @@ module Projects
         raise_api_error(s_("UpdateProject|Changing the ci_pipeline_variables_minimum_override_role to the owner role is not allowed"))
       end
 
+      # If this is disabled via API we want to ensure we convert to the backwards compatible minimum
+      # override role 'developer'. We want to keep this attribute always "true" until removal.
+      if params[:restrict_user_defined_variables] == false
+        params[:restrict_user_defined_variables] = true
+        params[:ci_pipeline_variables_minimum_override_role] = 'developer'
+      end
+
       return if can?(current_user, :change_restrict_user_defined_variables, project)
 
       raise_api_error(s_("UpdateProject|Changing the restrict_user_defined_variables or ci_pipeline_variables_minimum_override_role is not allowed"))
@@ -136,7 +143,7 @@ module Projects
       return unless renaming_project_with_container_registry_tags?
 
       unless ContainerRegistry::GitlabApiClient.supports_gitlab_api?
-        raise ValidationError, s_('UpdateProject|Cannot rename or delete project because it contains container registry tags. Delete all container registry tags first. https://docs.gitlab.com/user/packages/container_registry/#move-or-rename-container-registry-repositories')
+        raise ValidationError, s_('UpdateProject|Cannot rename project because it contains container registry tags!')
       end
 
       dry_run = ContainerRegistry::GitlabApiClient.rename_base_repository_path(
@@ -258,7 +265,7 @@ module Projects
       new_restrict_user_defined_variables = params[:restrict_user_defined_variables]
       return false if new_restrict_user_defined_variables.nil?
 
-      project.restrict_user_defined_variables? != new_restrict_user_defined_variables
+      project.restrict_user_defined_variables != new_restrict_user_defined_variables
     end
 
     def changing_pipeline_variables_minimum_override_role?

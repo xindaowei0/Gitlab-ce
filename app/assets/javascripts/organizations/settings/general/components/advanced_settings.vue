@@ -9,9 +9,7 @@ export default {
   i18n: {
     settingsBlock: {
       title: __('Advanced'),
-      description: s__(
-        'Organization|Perform advanced options such as changing the organization URL.',
-      ),
+      description: s__('Organization|Perform advanced options such as deleting the organization.'),
     },
   },
   props: {
