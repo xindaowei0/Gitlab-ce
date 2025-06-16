@@ -60,6 +60,7 @@ class ApplicationSetting < ApplicationRecord
 
   belongs_to :push_rule
   belongs_to :web_ide_oauth_application, class_name: 'Doorkeeper::Application'
+  belongs_to :workspaces_oauth_application, class_name: 'Doorkeeper::Application'
 
   alias_attribute :housekeeping_optimize_repository_period, :housekeeping_incremental_repack_period
 
