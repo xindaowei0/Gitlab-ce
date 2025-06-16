@@ -1,0 +1,18 @@
+query MergeRequestsWidgetMetadata {
+  currentUser {
+    reviewRequestedMergeRequests(first: 1, sort: UPDATED_DESC, state: opened) {
+      count
+      nodes {
+        id
+        updatedAt
+      }
+    }
+    assignedMergeRequests(first: 1, sort: UPDATED_DESC, state: opened) {
+      count
+      nodes {
+        id
+        updatedAt
+      }
+    }
+  }
+}
