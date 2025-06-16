@@ -96,13 +96,13 @@ module API
       def delete_project(user_project)
         permanently_remove = ::Gitlab::Utils.to_boolean(params[:permanently_remove])
 
-        if permanently_remove
+        if permanently_remove && user_project.adjourned_deletion_configured?
           error = immediately_delete_project_error(user_project)
 
           return render_api_error!(error, 400) if error
         end
 
-        if permanently_remove
+        if permanently_remove || !user_project.adjourned_deletion_configured?
           destroy_conditionally!(user_project) do
             ::Projects::DestroyService.new(user_project, current_user, {}).async_execute
           end
@@ -126,7 +126,7 @@ module API
       end
 
       def validate_projects_api_rate_limit!
-        if current_user
+        if current_user && Feature.enabled?(:rate_limit_groups_and_projects_api, current_user)
           check_rate_limit_by_user_or_ip!(:projects_api)
         else
           validate_projects_api_rate_limit_for_unauthenticated_users!
@@ -269,7 +269,9 @@ module API
         use :with_custom_attributes
       end
       get ":user_id/projects", feature_category: :groups_and_projects, urgency: :low do
-        check_rate_limit_by_user_or_ip!(:user_projects_api)
+        if Feature.enabled?(:rate_limit_groups_and_projects_api, current_user)
+          check_rate_limit_by_user_or_ip!(:user_projects_api)
+        end
 
         user = find_user(params[:user_id])
         not_found!('User') unless user
@@ -294,7 +296,9 @@ module API
           desc: 'Return only the ID, URL, name, and path of each project'
       end
       get ":user_id/contributed_projects", feature_category: :groups_and_projects, urgency: :low do
-        check_rate_limit_by_user_or_ip!(:user_contributed_projects_api)
+        if Feature.enabled?(:rate_limit_groups_and_projects_api, current_user)
+          check_rate_limit_by_user_or_ip!(:user_contributed_projects_api)
+        end
 
         user = find_user(params[:user_id])
         not_found!('User') unless user
@@ -315,7 +319,9 @@ module API
         use :statistics_params
       end
       get ":user_id/starred_projects", feature_category: :groups_and_projects, urgency: :low do
-        check_rate_limit_by_user_or_ip!(:user_starred_projects_api)
+        if Feature.enabled?(:rate_limit_groups_and_projects_api, current_user)
+          check_rate_limit_by_user_or_ip!(:user_starred_projects_api)
+        end
 
         user = find_user(params[:user_id])
         not_found!('User') unless user
@@ -333,6 +339,7 @@ module API
       end
       post ':id/restore', feature_category: :system_access do
         authorize!(:remove_project, user_project)
+        break not_found! unless user_project.adjourned_deletion?
 
         result = ::Projects::RestoreService.new(user_project, current_user).execute
         if result[:status] == :success
@@ -482,7 +489,9 @@ module API
       end
       # TODO: Set higher urgency https://gitlab.com/gitlab-org/gitlab/-/issues/357622
       get ":id", feature_category: :groups_and_projects, urgency: :low do
-        check_rate_limit_by_user_or_ip!(:project_api)
+        if Feature.enabled?(:rate_limit_groups_and_projects_api, current_user)
+          check_rate_limit_by_user_or_ip!(:project_api)
+        end
 
         options = {
           with: current_user ? Entities::ProjectWithAccess : Entities::ProjectDetails,
@@ -1021,7 +1030,6 @@ module API
       end
       put ":id/transfer", feature_category: :groups_and_projects do
         authorize! :change_namespace, user_project
-        Gitlab::QueryLimiting.disable!('https://gitlab.com/gitlab-org/gitlab/-/issues/546376')
 
         namespace = find_namespace!(params[:namespace])
         result = ::Projects::TransferService.new(user_project, current_user).execute(namespace)
