@@ -9,6 +9,7 @@ description: Contacts, against which time can be spent by users on issues using 
 introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/67985
 milestone: '14.3'
 gitlab_schema: gitlab_main_cell
+sharding_key_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/549029
 sharding_key:
   group_id: namespaces
 table_size: small
