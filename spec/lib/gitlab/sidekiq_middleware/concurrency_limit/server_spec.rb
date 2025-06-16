@@ -150,8 +150,8 @@ RSpec.describe Gitlab::SidekiqMiddleware::ConcurrencyLimit::Server, feature_cate
 
     context 'when sidekiq_workers are stubbed' do
       before do
-        allow(::Gitlab::SidekiqMiddleware::ConcurrencyLimit::WorkersMap).to receive(:over_the_limit?)
-          .and_return(over_the_limit)
+        allow(::Gitlab::SidekiqMiddleware::ConcurrencyLimit::ConcurrencyLimitService).to receive(:over_the_limit?)
+                                                                                           .and_return(over_the_limit)
       end
 
       context 'when under the limit' do
