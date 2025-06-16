@@ -21,6 +21,7 @@ end
 
 extend ignore_feature_category
 
+gem 'nats-pure', feature_category: :shared
 gem 'bundler-checksum', '~> 0.1.0', path: 'vendor/gems/bundler-checksum', require: false, feature_category: :shared
 
 # See https://docs.gitlab.com/ee/development/gemfile.html#upgrade-rails for guidelines when upgrading Rails

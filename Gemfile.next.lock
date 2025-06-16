@@ -1202,6 +1202,12 @@ GEM
       mustermann (>= 1.0.0)
     mutex_m (0.3.0)
     nap (1.1.0)
+    nats-pure (2.5.0)
+      base64
+      concurrent-ruby (~> 1.0)
+      json
+      securerandom
+      uri
     nenv (0.3.0)
     net-http (0.6.0)
       uri
@@ -2255,6 +2261,7 @@ DEPENDENCIES
   minitest (~> 5.11.0)
   multi_json (~> 1.14.1)
   mutex_m (~> 0.3)
+  nats-pure
   net-http (= 0.6.0)
   net-ldap (~> 0.17.1)
   net-ntp

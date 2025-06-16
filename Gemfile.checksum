@@ -412,6 +412,7 @@
 {"name":"mustermann-grape","version":"1.0.2","platform":"ruby","checksum":"6f5309d6a338f801f211c644e8c2d3cc2577a8693f9cd51dadfdb29c1260f5fe"},
 {"name":"mutex_m","version":"0.3.0","platform":"ruby","checksum":"cfcb04ac16b69c4813777022fdceda24e9f798e48092a2b817eb4c0a782b0751"},
 {"name":"nap","version":"1.1.0","platform":"ruby","checksum":"949691660f9d041d75be611bb2a8d2fd559c467537deac241f4097d9b5eea576"},
+{"name":"nats-pure","version":"2.5.0","platform":"ruby","checksum":"95e03c6aa6afaa33c6938928a04efbef8474844b11c95c8219c1c397ce030a4a"},
 {"name":"nenv","version":"0.3.0","platform":"ruby","checksum":"d9de6d8fb7072228463bf61843159419c969edb34b3cef51832b516ae7972765"},
 {"name":"net-http","version":"0.6.0","platform":"ruby","checksum":"9621b20c137898af9d890556848c93603716cab516dc2c89b01a38b894e259fb"},
 {"name":"net-http-persistent","version":"4.0.5","platform":"ruby","checksum":"6e42880b347e650ffeaf679ae59c9d5a6ed8a22cda6e1b959d9c270050aefa8e"},
