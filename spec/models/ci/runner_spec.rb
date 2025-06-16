@@ -2605,4 +2605,53 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
       expect(encoded_token).to eq('fake_encrypted_token')
     end
   end
+
+  describe 'scopes' do
+    let_it_be(:runner_contacted_yesterday) { create(:ci_runner, contacted_at: 1.day.ago) }
+    let_it_be(:runner_never_contacted) { create(:ci_runner, contacted_at: nil) }
+    let_it_be(:runner_contacted_today) { create(:ci_runner, contacted_at: Time.current) }
+    let_it_be(:runner_contacted_week_ago) { create(:ci_runner, contacted_at: 1.week.ago) }
+
+    describe '.order_contacted_at_asc' do
+      it 'orders runners by contacted_at in ascending order with nulls first' do
+        result = described_class.order_contacted_at_asc.to_a
+
+        expect(result).to eq([
+          runner_never_contacted,
+          runner_contacted_week_ago,
+          runner_contacted_yesterday,
+          runner_contacted_today
+        ])
+      end
+
+      it 'handles multiple runners with null contacted_at' do
+        runner_never_contacted_2 = create(:ci_runner, contacted_at: nil)
+        result = described_class.order_contacted_at_asc.to_a
+
+        expect(result.first(2)).to contain_exactly(runner_never_contacted, runner_never_contacted_2)
+        expect(result.last(2)).to eq([runner_contacted_yesterday, runner_contacted_today])
+      end
+    end
+
+    describe '.order_contacted_at_desc' do
+      it 'orders runners by contacted_at in descending order with nulls last' do
+        result = described_class.order_contacted_at_desc.to_a
+
+        expect(result).to eq([
+          runner_contacted_today,
+          runner_contacted_yesterday,
+          runner_contacted_week_ago,
+          runner_never_contacted
+        ])
+      end
+
+      it 'handles multiple runners with null contacted_at' do
+        runner_never_contacted_2 = create(:ci_runner, contacted_at: nil)
+        result = described_class.order_contacted_at_desc.to_a
+
+        expect(result.first(2)).to eq([runner_contacted_today, runner_contacted_yesterday])
+        expect(result.last(2)).to contain_exactly(runner_never_contacted, runner_never_contacted_2)
+      end
+    end
+  end
 end
