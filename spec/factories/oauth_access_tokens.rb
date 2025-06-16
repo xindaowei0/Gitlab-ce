@@ -8,5 +8,9 @@ FactoryBot.define do
     token { Doorkeeper::OAuth::Helpers::UniqueToken.generate }
     refresh_token { Doorkeeper::OAuth::Helpers::UniqueToken.generate }
     scopes { application.scopes }
+
+    trait :revoked do
+      revoked_at { Time.current }
+    end
   end
 end

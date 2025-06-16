@@ -13,6 +13,8 @@ class OauthAccessToken < Doorkeeper::AccessToken
 
   scope :latest_per_application, -> { select('distinct on(application_id) *').order(application_id: :desc, created_at: :desc) }
   scope :preload_application, -> { preload(:application) }
+  scope :expired, -> { where(created_at: ...(Time.now.utc - Doorkeeper.config.access_token_expires_in)) }
+  scope :revoked, -> { where.not(revoked_at: nil) }
 
   # user scope format is: `user:$USER_ID`
   SCOPED_USER_REGEX = /\Auser:(\d+)\z/

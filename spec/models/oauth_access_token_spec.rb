@@ -22,6 +22,28 @@ RSpec.describe OauthAccessToken, feature_category: :system_access do
           .to match_array([app_two_token2.id, app_three_token2.id])
       end
     end
+
+    describe '.expired' do
+      before do
+        create(:oauth_access_token, created_at: 4.hours.ago)
+        create(:oauth_access_token, created_at: 2.minutes.ago)
+      end
+
+      it 'returns only the expired tokens' do
+        expect(described_class.expired.count).to eq(1)
+      end
+    end
+
+    describe '.revoked' do
+      before do
+        create(:oauth_access_token, :revoked)
+        create(:oauth_access_token, created_at: 2.minutes.ago)
+      end
+
+      it 'returns only the revoked tokens' do
+        expect(described_class.revoked.count).to eq(1)
+      end
+    end
   end
 
   describe 'Doorkeeper secret storing' do
