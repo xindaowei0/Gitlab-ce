@@ -257,4 +257,40 @@ RSpec.describe 'getting a collection of projects', feature_category: :source_cod
       expect(returned_marked_for_deletion_on).to contain_exactly(marked_for_deletion_on.iso8601)
     end
   end
+
+  context 'when providing namespace_path filter' do
+    let_it_be(:path) { %i[projects nodes] }
+    let_it_be(:group) { create(:group, owners: [current_user]) }
+    let_it_be(:project) { create(:project, group: group, owners: [current_user]) }
+
+    context 'when `namespace_path` has matches group' do
+      let(:filters) { { namespace_path: group.full_path } }
+
+      context 'when user has access' do
+        it 'returns project under the group' do
+          post_graphql(query, current_user: current_user)
+
+          expect(graphql_data_at(*path).pluck('id')).to contain_exactly(project.to_global_id.to_s)
+        end
+      end
+
+      context 'when user has no access' do
+        it 'returns no results' do
+          post_graphql(query, current_user: create(:user))
+
+          expect(graphql_data_at(*path)).to be_empty
+        end
+      end
+    end
+
+    context 'when `namespace_path` has no match' do
+      let(:filters) { { namespace_path: 'non_existent_path' } }
+
+      it 'returns no results' do
+        post_graphql(query, current_user: current_user)
+
+        expect(graphql_data_at(*path)).to be_empty
+      end
+    end
+  end
 end

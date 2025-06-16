@@ -81,6 +81,7 @@ class ProjectsFinder < UnionFinder
     collection = by_deleted_status(collection)
     collection = by_ids(collection)
     collection = by_full_paths(collection)
+    collection = by_namespace_id(collection)
     collection = by_personal(collection)
     collection = by_starred(collection)
     collection = by_trending(collection)
@@ -177,6 +178,10 @@ class ProjectsFinder < UnionFinder
 
   def by_full_paths(items)
     params[:full_paths].present? ? items.where_full_path_in(params[:full_paths], preload_routes: false) : items
+  end
+
+  def by_namespace_id(items)
+    params[:namespace_id].present? ? items.in_namespace(params[:namespace_id]) : items
   end
 
   def union(items)

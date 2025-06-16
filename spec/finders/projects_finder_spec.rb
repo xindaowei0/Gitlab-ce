@@ -561,6 +561,14 @@ RSpec.describe ProjectsFinder, feature_category: :groups_and_projects do
         it { is_expected.to match_array([organization_project]) }
       end
 
+      context 'filter by namespace_id' do
+        let_it_be(:project) { create(:project, :public, group: create(:group, :public)) }
+
+        let(:params) { { namespace_id: project.namespace.id } }
+
+        it { is_expected.to match_array([project]) }
+      end
+
       describe 'when with_issues_enabled is true' do
         let(:params) { { with_issues_enabled: true } }
 

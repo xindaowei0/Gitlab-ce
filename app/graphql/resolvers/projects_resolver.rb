@@ -3,7 +3,9 @@
 module Resolvers
   class ProjectsResolver < BaseResolver
     prepend ::Projects::LookAheadPreloads
+
     include ProjectSearchArguments
+    include Gitlab::Graphql::Authorize::AuthorizeResource
 
     type Types::ProjectType.connection_type, null: true
 
@@ -14,6 +16,10 @@ module Resolvers
     argument :full_paths, [GraphQL::Types::String],
       required: false,
       description: 'Filter projects by full paths. You cannot provide more than 50 full paths.'
+
+    argument :namespace_path, GraphQL::Types::ID,
+      required: false,
+      description: "Filter projects by their namespace's full path (group or user)."
 
     argument :with_issues_enabled, GraphQL::Types::Boolean,
       required: false,
@@ -62,14 +68,24 @@ module Resolvers
     def resolve_with_lookahead(**args)
       validate_args!(args)
 
-      projects = ProjectsFinder
-        .new(current_user: current_user, params: finder_params(args), project_ids_relation: parse_gids(args[:ids]))
-        .execute
-
+      projects = find_projects(args)
       apply_lookahead(projects)
     end
 
     private
+
+    def find_projects(args)
+      params = finder_params(args)
+
+      if args[:namespace_path]
+        params[:namespace_id] = find_namespace_id(args[:namespace_path])
+        return Project.none unless params[:namespace_id]
+      end
+
+      ProjectsFinder
+        .new(current_user: current_user, params: params, project_ids_relation: parse_gids(args[:ids]))
+        .execute
+    end
 
     def validate_args!(args)
       return unless args[:full_paths].present? && args[:full_paths].length > 50
@@ -101,6 +117,13 @@ module Resolvers
 
     def parse_gids(gids)
       gids&.map { |gid| GitlabSchema.parse_gid(gid, expected_type: ::Project).model_id }
+    end
+
+    def find_namespace_id(path)
+      namespace = Namespace.find_by_full_path(path)
+      return unless current_user&.can?(:read_namespace, namespace)
+
+      namespace.id
     end
   end
 end
