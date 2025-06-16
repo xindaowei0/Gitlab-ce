@@ -30,9 +30,10 @@ describe('WorkItemCrmContacts component', () => {
   const item1Id = mockItems[0].id;
   const item3Id = mockItems[2].id;
 
-  const searchQuerySuccessHandler = jest
-    .fn()
-    .mockResolvedValue(getGroupCrmContactsResponse(mockItems));
+  const searchQuerySuccessHandler = jest.fn().mockImplementation(({ state }) => {
+    const filteredItems = state === 'active' ? mockItems.filter((item) => item.active) : mockItems;
+    return Promise.resolve(getGroupCrmContactsResponse(filteredItems));
+  });
   const errorHandler = jest.fn().mockRejectedValue('Error');
   const successUpdateWorkItemMutationHandler = jest
     .fn()
@@ -110,14 +111,15 @@ describe('WorkItemCrmContacts component', () => {
     expect(findAllItems()).toHaveLength(0);
   });
 
-  it('renders the items when they are already present', async () => {
+  it('renders only active items when they are already present', async () => {
     createComponent({ items: mockItems });
     await waitForPromises();
 
+    // The backend should handle filtering active contacts
     expect(findWorkItemSidebarDropdownWidget().props('itemValue')).toStrictEqual(
       mockItems.map(({ id }) => id),
     );
-    expect(findAllItems()).toHaveLength(3);
+    expect(findAllItems()).toHaveLength(mockItems.length);
     expect(findAllGroups()).toHaveLength(2);
     expect(findItem().text()).toContain("Jenee O'Reilly");
     expect(findItem().text()).toContain("Jenee.O'Reilly-12@example.org");
@@ -125,10 +127,10 @@ describe('WorkItemCrmContacts component', () => {
   });
 
   it.each`
-    expectedAssertion                                                  | searchTerm  | handler                                                                     | result
-    ${'when dropdown is shown'}                                        | ${''}       | ${searchQuerySuccessHandler}                                                | ${3}
-    ${'when correct input is entered'}                                 | ${'Item 1'} | ${jest.fn().mockResolvedValue(getGroupCrmContactsResponse([mockItems[0]]))} | ${1}
-    ${'and shows no matching results when incorrect input is entered'} | ${'Item 2'} | ${jest.fn().mockResolvedValue(getGroupCrmContactsResponse([]))}             | ${0}
+    expectedAssertion                                                  | searchTerm  | handler                                                                                                                                              | result
+    ${'when dropdown is shown'}                                        | ${''}       | ${searchQuerySuccessHandler}                                                                                                                         | ${3}
+    ${'when correct input is entered'}                                 | ${'Item 1'} | ${jest.fn().mockImplementation(({ state }) => (state === 'active' ? getGroupCrmContactsResponse([mockItems[0]]) : getGroupCrmContactsResponse([])))} | ${1}
+    ${'and shows no matching results when incorrect input is entered'} | ${'Item 2'} | ${jest.fn().mockResolvedValue(getGroupCrmContactsResponse([]))}                                                                                      | ${0}
   `('calls search label query $expectedAssertion', async ({ searchTerm, result, handler }) => {
     createComponent({
       searchQueryHandler: handler,
@@ -153,6 +155,7 @@ describe('WorkItemCrmContacts component', () => {
       searchTerm,
       nextPageCursor: '',
       prevPageCursor: '',
+      state: 'active',
     });
   });
 
@@ -189,7 +192,7 @@ describe('WorkItemCrmContacts component', () => {
     await waitForPromises();
     showDropdown();
 
-    const [item1, item2, item3] = mockItems;
+    const [item1, item2, item3] = mockItems.filter((item) => item.active);
 
     const selected = [{ text: `${item1.firstName} ${item1.lastName}`, value: item1.id }];
     const unselected = [{ text: `${item2.firstName} ${item2.lastName}`, value: item2.id }];

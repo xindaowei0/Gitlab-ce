@@ -6,6 +6,7 @@ import WorkItemSidebarDropdownWidget from '~/work_items/components/shared/work_i
 import Tracking from '~/tracking';
 import getGroupContactsQuery from '~/crm/contacts/components/graphql/get_group_contacts.query.graphql';
 import workItemByIidQuery from '~/work_items/graphql/work_item_by_iid.query.graphql';
+import { CONTACT_STATE_ACTIVE } from '~/gfm_auto_complete';
 import updateWorkItemMutation from '../graphql/update_work_item.mutation.graphql';
 import updateNewWorkItemMutation from '../graphql/update_new_work_item.mutation.graphql';
 import { i18n, TRACKING_CATEGORY_SHOW } from '../constants';
@@ -107,6 +108,7 @@ export default {
         return {
           groupFullPath: this.fullPath.split('/')[0],
           searchTerm: this.searchTerm,
+          state: CONTACT_STATE_ACTIVE,
         };
       },
       skip() {
