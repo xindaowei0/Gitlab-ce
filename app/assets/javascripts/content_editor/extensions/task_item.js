@@ -1,4 +1,6 @@
 import { TaskItem } from '@tiptap/extension-task-item';
+import { __ } from '~/locale';
+import { truncate } from '~/lib/utils/text_utility';
 import { PARSE_HTML_PRIORITY_HIGHEST } from '../constants';
 
 export default TaskItem.extend({
@@ -55,12 +57,28 @@ export default TaskItem.extend({
     const nodeView = this.parent?.();
     return ({ node, ...args }) => {
       const nodeViewInstance = nodeView({ node, ...args });
+      const checkbox = nodeViewInstance.dom.querySelector('input[type=checkbox]');
+      const initialValue = node.textContent;
+      const initialLabel = `${__('Check option')}: ${truncate(initialValue, 100)}`;
+
+      checkbox.setAttribute('aria-label', initialLabel);
 
       if (node.attrs.inapplicable) {
-        nodeViewInstance.dom.querySelector('input[type=checkbox]').disabled = true;
+        checkbox.disabled = true;
       }
 
-      return nodeViewInstance;
+      return {
+        ...nodeViewInstance,
+        update: (updatedNode) => {
+          const updatedValue = updatedNode.textContent;
+          const result = nodeViewInstance.update(updatedNode);
+          const updatedLabel = `${__('Check option')}: ${truncate(updatedValue, 100)}`;
+
+          checkbox.setAttribute('aria-label', updatedLabel);
+
+          return result;
+        },
+      };
     };
   },
 });

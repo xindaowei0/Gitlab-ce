@@ -12651,6 +12651,9 @@ msgstr ""
 msgid "Check feature availability on namespace plan"
 msgstr ""
 
+msgid "Check option"
+msgstr ""
+
 msgid "Check out branch"
 msgstr ""
 
