@@ -13595,12 +13595,6 @@ paths:
         type: string
         required: true
       - in: query
-        name: state
-        description: Filter merge-requests by state
-        type: string
-        required: false
-        example: merged
-      - in: query
         name: page
         description: Current page number
         type: integer
@@ -44386,8 +44380,6 @@ definitions:
         type: string
       lock_duo_features_enabled:
         type: string
-      web_based_commit_signing_enabled:
-        type: string
     description: API_Entities_Group model
   API_Entities_Namespace_RootStorageStatistics:
     type: object
@@ -44941,9 +44933,6 @@ definitions:
         type: boolean
         description: Indicates if the GitLab Duo features enabled setting is enforced
           for all subgroups
-      web_based_commit_signing_enabled:
-        type: boolean
-        description: Enable web based commit signing for this group
     description: Update a group. Available only for users who can administrate groups.
   API_Entities_GroupDetail:
     type: object
@@ -45059,8 +45048,6 @@ definitions:
       duo_features_enabled:
         type: string
       lock_duo_features_enabled:
-        type: string
-      web_based_commit_signing_enabled:
         type: string
       shared_with_groups:
         type: string
