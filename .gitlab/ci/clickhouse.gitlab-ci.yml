@@ -1,0 +1,23 @@
+include:
+  - local: .gitlab/ci/rails/shared.gitlab-ci.yml
+
+clickhouse:check-schema:
+  extends:
+    - .clickhouse-job-base
+#    - .rails:rules:clickhouse-changes
+  script:
+    - |
+      function clickhouse_check_schema() {
+        scripts/validate_clickhouse_schema
+      }
+
+      run_with_custom_exit_code clickhouse_check_schema
+
+.clickhouse-job-base:
+  extends:
+    - .rails-job-base
+    - .use-pg16-clickhouse25
+  stage: test
+  needs: ["setup-test-env"]
+  script:
+    - !reference [.clickhouse-setup, script]
