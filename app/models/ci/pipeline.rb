@@ -934,7 +934,11 @@ module Ci
 
     def protected_ref?
       strong_memoize(:protected_ref) do
-        merge_request? ? protected_for_merge_request? : project.protected_for?(git_ref)
+        if Feature.enabled?(:protect_merge_request_pipelines, project)
+          merge_request? ? protected_for_merge_request? : project.protected_for?(git_ref)
+        else
+          project.protected_for?(git_ref)
+        end
       end
     end
 
@@ -952,11 +956,9 @@ module Ci
     end
 
     def queued_duration
-      queueing_finished_time = started_at || finished_at
-      return unless queueing_finished_time
-      return unless created_at
+      return unless started_at
 
-      seconds = (queueing_finished_time - created_at).to_i
+      seconds = (started_at - created_at).to_i
       seconds unless seconds == 0
     end
 
@@ -1592,9 +1594,6 @@ module Ci
 
       project.protected_for?(merge_request.source_branch) &&
         project.protected_for?(merge_request.target_branch)
-
-    rescue Repository::AmbiguousRefError
-      false
     end
   end
 end

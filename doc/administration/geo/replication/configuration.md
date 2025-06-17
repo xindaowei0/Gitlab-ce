@@ -226,6 +226,16 @@ In the following steps, replace `<ssh_host_key_path>` with the one you're using:
    gitlab_rails['geo_node_name'] = '<site_name_here>'
    ```
 
+{{< alert type="warning" >}}
+
+When the site name is configured to match the external URL, it is important to ensure
+that you add the trailing slash of the URL to the `gitlab_rails['geo_node_name']`
+definition in `/etc/gitlab/gitlab.rb`. Otherwise, it can cause the site to be
+misconfigured after updating the site's data from the Admin page.
+For more information, see [issue 536444](https://gitlab.com/gitlab-org/gitlab/-/issues/536444).
+
+{{< /alert >}}
+
 1. Reconfigure **each Rails and Sidekiq node on your secondary** site for the change to take effect:
 
    ```shell
@@ -277,8 +287,8 @@ in a process known as **backfill**.
 Meanwhile, the **primary** site starts to notify each **secondary** site of any changes, so
 that the **secondary** site can act on those notifications immediately.
 
-Be sure the secondary site is running and accessible. You can sign in to the
-secondary site with the same credentials as were used with the primary site.
+Be sure the _secondary_ site is running and accessible. You can sign in to the
+_secondary_ site with the same credentials as were used with the _primary_ site.
 
 ## Step 4. (Optional) Using custom certificates
 

@@ -46,6 +46,8 @@ If an authenticated user does not have permission to
 [view vulnerability report](../user/permissions.md#application-security),
 this request returns a `403 Forbidden` status code.
 
+This API is accessible to [GitLab Duo Workflow](../user/duo_workflow/_index.md) for tasks related to vulnerability management. Workflow's access is subject to the same permissions as the user who triggered it. For example, if a user doesn't have permission to view vulnerability reports, Workflow won't be able to access vulnerability data on their behalf.
+
 ## Single vulnerability
 
 Gets a single vulnerability

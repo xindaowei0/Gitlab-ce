@@ -2542,34 +2542,9 @@ RSpec.describe API::Commits, feature_category: :source_code_management do
 
       control = ActiveRecord::QueryRecorder.new { perform_request(user) }
 
-      # 5 queries are intermittently seen to update user_preferences, and select scan_result_policy_violations
-      query_buffer = 5
+      create(:merge_request, :closed, source_project: project, source_branch: 'master', target_branch: 'feature')
 
-      # Make query_buffer + 1 new merge requests to ensure an n + 1 introduces more than query_buffer queries
-      (query_buffer + 1).times do
-        create(:merge_request, :closed, source_project: project, source_branch: 'master', target_branch: 'feature')
-      end
-
-      expect { perform_request(user) }.not_to exceed_query_limit(control).with_threshold(query_buffer)
-    end
-
-    context 'merge-requests filtered by state' do
-      it 'returns the correct opened merge-request' do
-        get api("/projects/#{project.id}/repository/commits/#{commit.id}/merge_requests?state=opened", user)
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(response).to include_limited_pagination_headers
-        expect(json_response.length).to eq(1)
-        expect(json_response[0]['id']).to eq(merged_mr.id)
-      end
-
-      it 'does not found closed merge-request' do
-        get api("/projects/#{project.id}/repository/commits/#{commit.id}/merge_requests?state=closed", user)
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(response).to include_limited_pagination_headers
-        expect(json_response.length).to eq(0)
-      end
+      expect { perform_request(user) }.not_to exceed_query_limit(control)
     end
   end
 

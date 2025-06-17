@@ -90,12 +90,6 @@ RSpec.describe Users::MigrateRecordsToGhostUserService, feature_category: :user_
       end
     end
 
-    context 'for label change events' do
-      include_examples 'migrating records to the ghost user', ResourceLabelEvent, [:user] do
-        let(:created_record) { create(:resource_label_event, issue: create(:issue), user: user) }
-      end
-    end
-
     context 'for abuse reports' do
       include_examples 'migrating records to the ghost user', AbuseReport do
         let(:created_record) { create(:abuse_report, reporter: user, user: create(:user)) }
@@ -180,18 +174,6 @@ RSpec.describe Users::MigrateRecordsToGhostUserService, feature_category: :user_
       end
     end
 
-    context 'for pipelines' do
-      include_examples 'migrating records to the ghost user', Ci::Pipeline, [:user] do
-        let(:created_record) { create(:ci_pipeline, project: project, user: user) }
-      end
-    end
-
-    context 'for builds' do
-      include_examples 'migrating records to the ghost user', Ci::Build, [:user] do
-        let(:created_record) { create(:ci_build, project: project, user: user) }
-      end
-    end
-
     context 'when user is a bot user and has associated access tokens' do
       let_it_be(:user) { create(:user, :project_bot) }
       let_it_be(:token) { create(:personal_access_token, user: user) }
@@ -228,12 +210,6 @@ RSpec.describe Users::MigrateRecordsToGhostUserService, feature_category: :user_
       end
       # rubocop:enable Layout/LineLength
 
-      # rubocop:disable Layout/LineLength -- long regex
-      def delete_all_in_batches_regexp(table, column, user, batch_size: 1000)
-        %r{^DELETE FROM "#{table}" WHERE \("#{table}"."id"\) IN \(SELECT "#{table}"."id" FROM "#{table}" WHERE "#{table}"."#{column}" = #{user.id} LIMIT #{batch_size}\)}
-      end
-      # rubocop:enable Layout/LineLength
-
       it 'nullifies related associations in batches' do
         expect(user).to receive(:nullify_dependent_associations_in_batches).and_call_original
 
@@ -241,32 +217,29 @@ RSpec.describe Users::MigrateRecordsToGhostUserService, feature_category: :user_
       end
 
       it 'nullifies associations marked as `dependent: :nullify` and'\
-         'destroys the associations marked as `dependent: :destroy`, in batches and'\
-         'deletes associations marked as delete_all', :aggregate_failures do
+         'destroys the associations marked as `dependent: :destroy`, in batches', :aggregate_failures do
         # associations to be nullified
         issue = create(:issue, closed_by: user, updated_by: user)
+        resource_label_event = create(:resource_label_event, user: user)
         resource_state_event = create(:resource_state_event, user: user)
         created_project = create(:project, creator: user)
 
         # associations to be destroyed
-        pats = create_list(:personal_access_token, 2, user: user)
-
-        # associations to be delete_all'd
-        create_list(:todo, 2, project: issue.project, user: user, author: create(:user), target: issue)
-        create(:event, project: issue.project, author: user)
-
-        expect(user).to receive(:delete_dependent_associations_in_batches).and_call_original
+        todos = create_list(:todo, 2, project: issue.project, user: user, author: create(:user), target: issue)
+        event = create(:event, project: issue.project, author: user)
 
         query_recorder = ActiveRecord::QueryRecorder.new do
           service.execute
         end
 
         issue.reload
+        resource_label_event.reload
         resource_state_event.reload
         created_project.reload
 
         expect(issue.closed_by).to be_nil
         expect(issue.updated_by_id).to be_nil
+        expect(resource_label_event.user_id).to be_nil
         expect(resource_state_event.user_id).to be_nil
         expect(created_project.creator_id).to be_nil
         expect(user.todos).to be_empty
@@ -275,13 +248,13 @@ RSpec.describe Users::MigrateRecordsToGhostUserService, feature_category: :user_
         expected_queries = [
           nullify_in_batches_regexp(:issues, :updated_by_id, user),
           nullify_in_batches_regexp(:issues, :closed_by_id, user),
+          nullify_in_batches_regexp(:resource_label_events, :user_id, user),
           nullify_in_batches_regexp(:resource_state_events, :user_id, user),
-          nullify_in_batches_regexp(:projects, :creator_id, user),
-          delete_all_in_batches_regexp(:todos, :user_id, user),
-          delete_all_in_batches_regexp(:events, :author_id, user)
+          nullify_in_batches_regexp(:projects, :creator_id, user)
         ]
 
-        expected_queries += delete_in_batches_regexps(:personal_access_tokens, :user_id, user, pats)
+        expected_queries += delete_in_batches_regexps(:todos, :user_id, user, todos)
+        expected_queries += delete_in_batches_regexps(:events, :author_id, user, [event])
 
         expect(query_recorder.log).to include(*expected_queries)
       end

@@ -45,7 +45,6 @@ import {
   OPERATOR_IS,
   OPERATORS_AFTER_BEFORE,
   OPERATORS_IS,
-  OPERATORS_IS_NOT,
   OPERATORS_IS_NOT_OR,
   TOKEN_TITLE_ASSIGNEE,
   TOKEN_TITLE_AUTHOR,
@@ -82,7 +81,6 @@ import DateToken from '~/vue_shared/components/filtered_search_bar/tokens/date_t
 import IssuableList from '~/vue_shared/issuable/list/components/issuable_list_root.vue';
 import { DEFAULT_PAGE_SIZE, issuableListTabs } from '~/vue_shared/issuable/list/constants';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import getWorkItemStateCountsQuery from 'ee_else_ce/work_items/graphql/list/get_work_item_state_counts.query.graphql';
 import CreateWorkItemModal from '../components/create_work_item_modal.vue';
 import WorkItemHealthStatus from '../components/work_item_health_status.vue';
 import WorkItemDrawer from '../components/work_item_drawer.vue';
@@ -98,6 +96,7 @@ import {
   WORK_ITEM_TYPE_NAME_KEY_RESULT,
   WORK_ITEM_TYPE_NAME_OBJECTIVE,
 } from '../constants';
+import getWorkItemStateCountsQuery from '../graphql/list/get_work_item_state_counts.query.graphql';
 import getWorkItemsQuery from '../graphql/list/get_work_items.query.graphql';
 import { sortOptions, urlSortParams } from './list/constants';
 
@@ -145,7 +144,6 @@ export default {
     'hasIssueDateFilterFeature',
     'hasOkrsFeature',
     'hasQualityManagementFeature',
-    'hasCustomFieldsFeature',
     'initialSort',
     'isGroup',
     'isSignedIn',
@@ -298,11 +296,6 @@ export default {
       }
       return this.workItemsFull;
     },
-    shouldShowList() {
-      return (
-        this.hasAnyIssues || this.error || this.initialLoadWasFiltered || this.workItems.length > 0
-      );
-    },
     detailLoading() {
       return this.$apollo.queries.workItemsFull.loading;
     },
@@ -334,9 +327,7 @@ export default {
       return BASE_ALLOWED_CREATE_TYPES;
     },
     apiFilterParams() {
-      return convertToApiParams(this.filterTokens, {
-        hasCustomFieldsFeature: this.hasCustomFieldsFeature,
-      });
+      return convertToApiParams(this.filterTokens);
     },
     defaultWorkItemTypes() {
       return getDefaultWorkItemTypes({
@@ -477,9 +468,8 @@ export default {
           type: TOKEN_TYPE_TYPE,
           title: TOKEN_TITLE_TYPE,
           icon: 'issues',
-          unique: true,
           token: GlFilteredSearchToken,
-          operators: OPERATORS_IS_NOT,
+          operators: OPERATORS_IS,
           options: this.typeTokenOptions,
         });
       }
@@ -614,9 +604,7 @@ export default {
       });
     },
     urlFilterParams() {
-      return convertToUrlParams(this.filterTokens, {
-        hasCustomFieldsFeature: this.hasCustomFieldsFeature,
-      });
+      return convertToUrlParams(this.filterTokens);
     },
     urlParams() {
       return {
@@ -879,7 +867,6 @@ export default {
 
       this.filterTokens = getFilterTokens(window.location.search, {
         includeStateToken: !this.withTabs,
-        hasCustomFieldsFeature: this.hasCustomFieldsFeature,
       });
       if (!this.hasStateToken && this.state === STATUS_ALL) {
         this.filterTokens = this.filterTokens.filter(
@@ -956,7 +943,7 @@ export default {
 <template>
   <gl-loading-icon v-if="!isInitialLoadComplete && !error" class="gl-mt-5" size="lg" />
 
-  <div v-else-if="shouldShowList">
+  <div v-else-if="hasAnyIssues || error || initialLoadWasFiltered">
     <div v-if="showLocalBoard">
       <local-board :work-item-list-data="workItems" @back="showLocalBoard = false" />
     </div>

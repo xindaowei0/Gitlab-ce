@@ -164,6 +164,3 @@ Rake/TopLevelMethodDefinition:
 
 Scalability/RandomCronSchedule:
   Enabled: false
-
-Database/AvoidUsingConnectionExecute:
-  Enabled: false

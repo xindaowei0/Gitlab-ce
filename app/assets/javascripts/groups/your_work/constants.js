@@ -52,12 +52,12 @@ export const SORT_OPTION_NAME = {
 };
 
 export const SORT_OPTION_CREATED = {
-  value: 'created_at',
+  value: 'created',
   text: SORT_LABEL_CREATED,
 };
 
 export const SORT_OPTION_UPDATED = {
-  value: 'updated_at',
+  value: 'latest_activity',
   text: SORT_LABEL_UPDATED,
 };
 

@@ -324,7 +324,9 @@ the migration that was used to enqueue it. Pay careful attention to:
 When finalizing a batched background migration you also need to update the
 `finalized_by` in the corresponding `db/docs/batched_background_migrations`
 file. The value should be the timestamp/version of the migration you added to
-finalize it.
+finalize it. The [schema version of the RSpec tests](../testing_guide/testing_migrations_guide.md#testing-a-non-activerecordmigration-class)
+associated with the migration should also be set to this version to avoid having the tests fail due
+to future schema changes.
 
 See the below [Examples](#examples) for specific details on what the actual
 migration code should be.
@@ -378,7 +380,7 @@ To requeue a batched background migration, you must:
 
 #### Example
 
-**Original Migration**:
+**Original Migration:**
 
 ```ruby
 # frozen_string_literal: true
@@ -400,7 +402,7 @@ class QueueResolveVulnerabilitiesForRemovedAnalyzers < Gitlab::Database::Migrati
 end
 ```
 
-**Requeued migration**:
+**Requeued migration:**
 
 ```ruby
 # frozen_string_literal: true
@@ -433,7 +435,7 @@ class RequeueResolveVulnerabilitiesForRemovedAnalyzers < Gitlab::Database::Migra
 end
 ```
 
-**Batched migration dictionary**:
+**Batched migration dictionary:**
 
 The `milestone` and `queued_migration_version` should be the ones of requeued migration (in this example: RequeueResolveVulnerabilitiesForRemovedAnalyzers).
 
@@ -1006,14 +1008,14 @@ Output example:
 
 Definitions of the batched background migration states:
 
-- **Active**: Either:
+- **Active:** Either:
   - Ready to be picked by the runner.
   - Running batched jobs.
-- **Finalizing**: Running batched jobs.
-- **Failed**: Failed batched background migration.
-- **Finished**: All jobs were executed successfully and the batched background migration is complete.
-- **Paused**: Not visible to the runner.
-- **Finalized**: Batched migration was verified with
+- **Finalizing:** Running batched jobs.
+- **Failed:** Failed batched background migration.
+- **Finished:** All jobs were executed successfully and the batched background migration is complete.
+- **Paused:** Not visible to the runner.
+- **Finalized:** Batched migration was verified with
   [`ensure_batched_background_migration_is_finished`](#finalize-a-batched-background-migration) and is complete.
 
 ### Pause a batched background migration
@@ -1483,13 +1485,14 @@ background migration.
 
    ```ruby
    class FinalizeBackfillRouteNamespaceId < Gitlab::Database::Migration[2.1]
+     MIGRATION = 'BackfillRouteNamespaceId'
      disable_ddl_transaction!
 
      restrict_gitlab_migration gitlab_schema: :gitlab_main
 
      def up
        ensure_batched_background_migration_is_finished(
-         job_class_name: 'BackfillRouteNamespaceId',
+         job_class_name: MIGRATION,
          table_name: :routes,
          column_name: :id,
          job_arguments: [],

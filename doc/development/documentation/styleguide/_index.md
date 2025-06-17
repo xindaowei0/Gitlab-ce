@@ -181,7 +181,6 @@ GitLab documentation uses the following shortcodes:
 - [Icons](#gitlab-svg-icons)
 - [Tabs](#tabs)
 - [Cards](#cards)
-- [Maintained versions](#maintained-versions)
 
 ## Language
 
@@ -702,7 +701,7 @@ indentation:
 
 - Unordered list item 4
 
-  ![An image nested under list item 4.](image.png)
+  ![an image that will nest inside list item 4](image.png)
 ````
 
 For ordered lists, use three spaces for each level of indentation:
@@ -1085,10 +1084,12 @@ Examples:
 
 ### Link to specific lines of code
 
+<!-- when blob_overflow_menu is removed, change 'button' to 'dropdown item' -->
+
 When linking to specific lines in a file, link to a commit instead of to the
 branch. Lines of code change over time. Linking to a line by using
 the commit link ensures the user lands on the line you're referring to. The
-**Permalink** dropdown item in the ellipsis menu, displayed when viewing a file in a project,
+**Permalink** button, displayed when viewing a file in a project,
 provides a link to the most recent commit of that file.
 
 - Do: `[link to line 3](https://gitlab.com/gitlab-org/gitlab/-/blob/11f17c56d8b7f0b752562d78a4298a3a95b5ce66/.gitlab/issue_templates/Feature%20proposal.md#L3)`
@@ -1324,7 +1325,7 @@ When you take screenshots:
   review app in the merge request. Make sure the image isn't blurry or overwhelming.
 - **Be consistent.** Coordinate screenshots with the other screenshots already on
   a documentation page for a consistent reading experience. Ensure your navigation theme
-  is set to the default preference **Indigo** and the syntax highlighting theme is also set to the default preference **Light**.
+  is set to the default preference **Indigo** and the syntax highlighting theme is also set to the default preference **Light**. 
 
 #### Add callouts
 
@@ -1335,7 +1336,7 @@ To emphasize an area in a screenshot, use an arrow.
 - Use the arrow style shown in the following image.
 - If you have multiple arrows, make them parallel when possible.
 
-![Red arrow callouts highlighting issue and merge request icons in the GitLab user interface.](img/callouts_v14_6.png)
+![callout example](img/callouts_v14_6.png)
 
 #### Image requirements
 
@@ -1695,7 +1696,7 @@ covered in the documentation, you should:
 - Add this detail to the documentation text.
 - Create an issue to review the video and update the page.
 
-Do not upload videos to the product repositories. [Add a link](#link-to-video) or
+Do not upload videos to the product repositories. [Link](#link-to-video) or
 [embed](#embed-videos) them instead.
 
 ### Link to video
@@ -1718,7 +1719,7 @@ The [GitLab documentation site](https://docs.gitlab.com) supports embedded
 videos.
 
 You can embed videos from [the official YouTube account for GitLab](https://www.youtube.com/channel/UCnMGQ8QHMAnVIsI3xJrihhg) only.
-For videos from other sources, [link them](#link-to-video) instead.
+For videos from other sources, [link](#link-to-video) them instead.
 
 In most cases, [link to a video](#link-to-video), because
 embedded videos take up a lot of space on the page and can be distracting to readers.
@@ -1990,20 +1991,6 @@ Cards render only on the GitLab documentation site (`https://docs.gitlab.com`).
 In the GitLab product help, a set of cards appears as an unordered list of links.
 
 Card descriptions are populated from the `description` metadata on the Markdown page headers.
-
-## Maintained versions
-
-Use the maintained versions shortcode to create an unordered list of the currently
-maintained GitLab versions as specified by the
-[maintenance policy](../../../policy/maintenance.md):
-
-```markdown
-{{</* maintained-versions */>}}
-```
-
-Maintained versions render only on the pre-release version of the GitLab
-documentation site (`https://docs.gitlab.com`). In all other cases and in
-`/help`, a link to the documentation site is shown instead.
 
 ## Plagiarism
 

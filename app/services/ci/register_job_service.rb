@@ -65,7 +65,7 @@ module Ci
       valid = true
       depth = 0
 
-      each_build(params) do |build, queue_size|
+      each_build(params) do |build|
         depth += 1
         @metrics.increment_queue_operation(:queue_iteration)
 
@@ -93,12 +93,13 @@ module Ci
         end
 
         result = @logger.instrument(:process_build) do
-          process_build(build, params, queue_size: queue_size, queue_depth: depth)
+          process_build(build, params)
         end
         next unless result
 
         if result.valid?
-          track_success(result, depth)
+          @metrics.register_success(result.build_presented)
+          @metrics.observe_queue_depth(:found, depth)
 
           return result # rubocop:disable Cop/AvoidReturnFromBlocks
         else
@@ -108,7 +109,10 @@ module Ci
         end
       end
 
-      track_conflict(depth, valid)
+      @metrics.increment_queue_operation(:queue_conflict) unless valid
+      @metrics.observe_queue_depth(:conflict, depth) unless valid
+      @metrics.observe_queue_depth(:not_found, depth) if valid
+      @metrics.register_failure
 
       Result.new(nil, nil, nil, valid)
     end
@@ -119,12 +123,11 @@ module Ci
       builds = queue.build_candidates
 
       build_and_partition_ids = retrieve_queue(-> { queue.execute(builds) })
-      queue_size = build_and_partition_ids.size
 
-      @metrics.observe_queue_size(-> { queue_size }, @runner.runner_type)
+      @metrics.observe_queue_size(-> { build_and_partition_ids.size }, @runner.runner_type)
 
       build_and_partition_ids.each do |build_id, partition_id|
-        yield Ci::Build.find_by!(partition_id: partition_id, id: build_id), queue_size
+        yield Ci::Build.find_by!(partition_id: partition_id, id: build_id)
       end
     end
     # rubocop: enable CodeReuse/ActiveRecord
@@ -143,7 +146,7 @@ module Ci
       end
     end
 
-    def process_build(build, params, queue_size:, queue_depth:)
+    def process_build(build, params)
       return remove_from_queue!(build) unless build.pending?
 
       if runner_matched?(build)
@@ -161,7 +164,7 @@ module Ci
       # In case when 2 runners try to assign the same build, second runner will be declined
       # with StateMachines::InvalidTransition or StaleObjectError when doing run! or save method.
       if assign_runner_with_instrumentation!(build, params)
-        present_build_with_instrumentation!(build, queue_size: queue_size, queue_depth: queue_depth)
+        present_build_with_instrumentation!(build)
       end
     rescue ActiveRecord::StaleObjectError
       # We are looping to find another build that is not conflicting
@@ -213,18 +216,17 @@ module Ci
       end
     end
 
-    def present_build_with_instrumentation!(build, queue_size:, queue_depth:)
+    def present_build_with_instrumentation!(build)
       @logger.instrument(:process_build_present_build) do
-        present_build!(build, queue_size: queue_size, queue_depth: queue_depth)
+        present_build!(build)
       end
     end
 
     # Force variables evaluation to occur now
-    def present_build!(build, queue_size:, queue_depth:)
+    def present_build!(build)
       # We need to use the presenter here because Gitaly calls in the presenter
       # may fail, and we need to ensure the response has been generated.
       presented_build = ::Ci::BuildRunnerPresenter.new(build) # rubocop:disable CodeReuse/Presenter -- old code
-      presented_build.set_queue_metrics(size: queue_size, depth: queue_depth)
 
       @logger.instrument(:present_build_logs) do
         log_artifacts_context(build)
@@ -304,40 +306,14 @@ module Ci
       track_exception_for_build(ex, build)
     end
 
-    def track_success(result, depth)
-      @metrics.register_success(result.build_presented)
-      @metrics.observe_queue_depth(:found, depth)
-    rescue StandardError => ex
-      # We should know about any errors during tracking but we don't want them to prevent
-      # reporting a result to the runner
-      Gitlab::ErrorTracking.track_and_raise_for_dev_exception(
-        ex, **build_tracking_data(result.build)
-      )
-    end
-
-    def track_conflict(depth, valid)
-      @metrics.increment_queue_operation(:queue_conflict) unless valid
-      @metrics.observe_queue_depth(:conflict, depth) unless valid
-      @metrics.observe_queue_depth(:not_found, depth) if valid
-      @metrics.register_failure
-    rescue StandardError => ex
-      # We should know about any errors during tracking but we don't want them to prevent
-      # reporting a result to the runner
-      Gitlab::ErrorTracking.track_and_raise_for_dev_exception(ex)
-    end
-
     def track_exception_for_build(ex, build)
-      Gitlab::ErrorTracking.track_exception(ex, **build_tracking_data(build))
-    end
-
-    def build_tracking_data(build)
-      {
+      Gitlab::ErrorTracking.track_exception(ex,
         build_id: build.id,
         build_name: build.name,
         build_stage: build.stage_name,
         pipeline_id: build.pipeline_id,
         project_id: build.project_id
-      }
+      )
     end
 
     def pre_assign_runner_checks
