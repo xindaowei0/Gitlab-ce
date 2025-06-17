@@ -113,6 +113,7 @@ class GroupsFinder < UnionFinder
     groups = by_ids(groups)
     groups = top_level_only(groups)
     groups = marked_for_deletion_on(groups)
+    groups = by_archived(groups)
     by_search(groups)
   end
 
@@ -149,6 +150,12 @@ class GroupsFinder < UnionFinder
     return groups unless params[:marked_for_deletion_on].present?
 
     groups.marked_for_deletion_on(params[:marked_for_deletion_on])
+  end
+
+  def by_archived(groups)
+    return groups if params[:archived].nil?
+
+    params[:archived] ? groups.self_or_ancestors_archived : groups.self_and_ancestors_non_archived
   end
 
   def filter_group_ids(groups)
