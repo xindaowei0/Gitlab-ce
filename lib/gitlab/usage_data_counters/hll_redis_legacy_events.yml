@@ -387,7 +387,6 @@
 - p_ci_templates_implicit_jobs_code_intelligence
 - p_ci_templates_implicit_jobs_code_quality
 - p_ci_templates_implicit_jobs_container_scanning
-- p_ci_templates_implicit_jobs_dast_default_branch_deploy
 - p_ci_templates_implicit_jobs_dependency_scanning
 - p_ci_templates_implicit_jobs_deploy
 - p_ci_templates_implicit_jobs_deploy_ec2

@@ -14,3 +14,8 @@ tiers:
 - free
 - premium
 - ultimate
+additional_properties:
+  label:
+    description: Template event name
+  property:
+    description: Implicit or not
