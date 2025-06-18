@@ -136,12 +136,6 @@ module Types
       null: true,
       description: 'Indicates the archived status of the project.'
 
-    field :marked_for_deletion, GraphQL::Types::Boolean,
-      null: true,
-      description: 'Indicates if the project or any ancestor is scheduled for deletion.',
-      method: :scheduled_for_deletion_in_hierarchy_chain?,
-      experiment: { milestone: '18.1' }
-
     field :marked_for_deletion_on, ::Types::TimeType,
       null: true,
       description: 'Date when project was scheduled to be deleted.',
@@ -525,7 +519,8 @@ module Types
     field :alert_management_integrations, Types::AlertManagement::IntegrationType.connection_type,
       null: true,
       description: 'Integrations which can receive alerts for the project.',
-      resolver: Resolvers::AlertManagement::IntegrationsResolver
+      resolver: Resolvers::AlertManagement::IntegrationsResolver,
+      deprecated: { reason: 'Use `alert_management_http_integrations`', milestone: '18.2' }
 
     field :alert_management_http_integrations, Types::AlertManagement::HttpIntegrationType.connection_type,
       null: true,

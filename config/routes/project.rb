@@ -123,7 +123,6 @@ constraints(::Constraints::ProjectUrlConstrainer.new) do
 
           resource :operations, only: [:show, :update] do
             member do
-              post :reset_alerting_token
               post :reset_pagerduty_token
             end
           end
@@ -550,13 +549,6 @@ constraints(::Constraints::ProjectUrlConstrainer.new) do
             post :retry_auto_ssl # rubocop:todo Cop/PutProjectRoutesUnderScope
             delete :clean_certificate # rubocop:todo Cop/PutProjectRoutesUnderScope
           end
-        end
-      end
-
-      namespace :prometheus do
-        resources :metrics, constraints: { id: %r{[^\/]+} }, only: [:index, :new, :create, :edit, :update, :destroy] do # rubocop: disable Cop/PutProjectRoutesUnderScope
-          get :active_common, on: :collection # rubocop:todo Cop/PutProjectRoutesUnderScope
-          post :validate_query, on: :collection # rubocop:todo Cop/PutProjectRoutesUnderScope
         end
       end
 

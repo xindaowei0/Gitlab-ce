@@ -11,7 +11,6 @@ RSpec.describe API::ProjectTemplates, feature_category: :source_code_management 
   let(:url_encoded_path) { "#{public_project.namespace.path}%2F#{public_project.path}" }
 
   before do
-    stub_feature_flags(remove_monitor_metrics: false)
     private_project.add_developer(reporter)
     private_project.add_guest(guest)
   end

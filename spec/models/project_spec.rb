@@ -113,7 +113,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     it { is_expected.to have_one(:auto_devops).class_name('ProjectAutoDevops') }
     it { is_expected.to have_one(:error_tracking_setting).class_name('ErrorTracking::ProjectErrorTrackingSetting') }
     it { is_expected.to have_one(:project_setting) }
-    it { is_expected.to have_one(:alerting_setting).class_name('Alerting::ProjectAlertingSetting') }
     it { is_expected.to have_one(:mock_ci_integration) }
     it { is_expected.to have_one(:mock_monitoring_integration) }
     it { is_expected.to have_one(:service_desk_custom_email_verification).class_name('ServiceDesk::CustomEmailVerification') }
@@ -1540,6 +1539,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
           'forward_deployment_enabled' => 'ci_',
           'forward_deployment_rollback_allowed' => 'ci_',
           'keep_latest_artifact' => '',
+          'restrict_user_defined_variables' => '',
           'pipeline_variables_minimum_override_role' => 'ci_',
           'runner_token_expiration_interval' => '',
           'separated_caches' => 'ci_',
@@ -2927,10 +2927,10 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
   describe '.include_integration' do
     it 'avoids n + 1', :aggregate_failures do
-      create(:prometheus_integration)
-      run_test = -> { described_class.include_integration(:prometheus_integration).map(&:prometheus_integration) }
+      create(:confluence_integration)
+      run_test = -> { described_class.include_integration(:confluence_integration).map(&:confluence_integration) }
       control = ActiveRecord::QueryRecorder.new { run_test.call }
-      create(:prometheus_integration)
+      create(:confluence_integration)
 
       expect(run_test.call.count).to eq(2)
       expect { run_test.call }.not_to exceed_query_limit(control)
@@ -7468,8 +7468,8 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
     context 'with disabled integrations' do
       before do
-        allow(Integration).to receive(:available_integration_names).and_return(%w[prometheus pushover teamcity])
-        allow(subject).to receive(:disabled_integrations).and_return(%w[prometheus])
+        allow(Integration).to receive(:available_integration_names).and_return(%w[zentao pushover teamcity])
+        allow(subject).to receive(:disabled_integrations).and_return(%w[zentao])
       end
 
       it 'returns only enabled integrations sorted' do
@@ -7497,19 +7497,19 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
   describe '#find_or_initialize_integration' do
     it 'avoids N+1 database queries' do
-      allow(Integration).to receive(:available_integration_names).and_return(%w[prometheus pushover])
+      allow(Integration).to receive(:available_integration_names).and_return(%w[asana pushover])
 
-      control = ActiveRecord::QueryRecorder.new { subject.find_or_initialize_integration('prometheus') }
+      control = ActiveRecord::QueryRecorder.new { subject.find_or_initialize_integration('asana') }
 
       allow(Integration).to receive(:available_integration_names).and_call_original
 
-      expect { subject.find_or_initialize_integration('prometheus') }.not_to exceed_query_limit(control)
+      expect { subject.find_or_initialize_integration('asana') }.not_to exceed_query_limit(control)
     end
 
     it 'returns nil if integration is disabled' do
-      allow(subject).to receive(:disabled_integrations).and_return(%w[prometheus])
+      allow(subject).to receive(:disabled_integrations).and_return(%w[zentao])
 
-      expect(subject.find_or_initialize_integration('prometheus')).to be_nil
+      expect(subject.find_or_initialize_integration('zentao')).to be_nil
     end
 
     it 'returns nil if integration does not exist' do
@@ -7520,28 +7520,28 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       subject { create(:project) }
 
       before do
-        create(:prometheus_integration, project: subject, api_url: 'https://prometheus.project.com/')
+        create(:confluence_integration, project: subject, confluence_url: 'https://project.atlassian.net/wiki')
       end
 
       it 'retrieves the integration' do
-        expect(subject.find_or_initialize_integration('prometheus').api_url).to eq('https://prometheus.project.com/')
+        expect(subject.find_or_initialize_integration('confluence').confluence_url).to eq('https://project.atlassian.net/wiki')
       end
     end
 
     context 'with an instance-level integration' do
       before do
-        create(:prometheus_integration, :instance, api_url: 'https://prometheus.instance.com/')
+        create(:confluence_integration, :instance, confluence_url: 'https://instance.atlassian.net/wiki')
       end
 
       it 'builds the integration from the instance integration' do
-        expect(subject.find_or_initialize_integration('prometheus').api_url).to eq('https://prometheus.instance.com/')
+        expect(subject.find_or_initialize_integration('confluence').confluence_url).to eq('https://instance.atlassian.net/wiki')
       end
     end
 
     context 'without an existing integration or instance-level' do
       it 'builds the integration' do
-        expect(subject.find_or_initialize_integration('prometheus')).to be_a(::Integrations::Prometheus)
-        expect(subject.find_or_initialize_integration('prometheus').api_url).to be_nil
+        expect(subject.find_or_initialize_integration('confluence')).to be_a(::Integrations::Confluence)
+        expect(subject.find_or_initialize_integration('confluence').confluence_url).to be_nil
       end
     end
 
@@ -8315,30 +8315,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     context 'when project has no associated LFS objects' do
       it 'returns empty array' do
         expect(subject).to be_empty
-      end
-    end
-  end
-
-  describe '#prometheus_integration_active?' do
-    let(:project) { create(:project) }
-
-    subject { project.prometheus_integration_active? }
-
-    before do
-      create(:prometheus_integration, project: project, manual_configuration: manual_configuration)
-    end
-
-    context 'when project has an activated prometheus integration' do
-      let(:manual_configuration) { true }
-
-      it { is_expected.to be_truthy }
-    end
-
-    context 'when project has an inactive prometheus integration' do
-      let(:manual_configuration) { false }
-
-      it 'the integration is marked as inactive' do
-        expect(subject).to be_falsey
       end
     end
   end
@@ -10201,6 +10177,38 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
+  describe '#has_container_registry_immutable_tag_rules?' do
+    let_it_be_with_refind(:project) { create(:project) }
+
+    subject { project.has_container_registry_immutable_tag_rules? }
+
+    before_all do
+      create(:container_registry_protection_tag_rule, project: project)
+    end
+
+    context 'when there is no immutable tag rule' do
+      it { is_expected.to be false }
+    end
+
+    context 'when there is an immutable tag rule' do
+      before_all do
+        create(:container_registry_protection_tag_rule, :immutable, tag_name_pattern: 'immutable', project: project)
+      end
+
+      it { is_expected.to be true }
+    end
+
+    it 'memoizes calls with the same parameters' do
+      allow(project.container_registry_protection_tag_rules).to receive(:immutable).and_call_original
+
+      2.times do
+        project.has_container_registry_immutable_tag_rules?
+      end
+
+      expect(project.container_registry_protection_tag_rules).to have_received(:immutable).once
+    end
+  end
+
   describe '#job_token_policies_enabled?' do
     let_it_be(:project) { build_stubbed(:project) }
 
@@ -10239,18 +10247,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
     it 'returns only the OIDs of LFS objects owned by the project' do
       expect(project.valid_lfs_oids(oids)).to eq([lfs_object.oid])
-    end
-  end
-
-  describe '#merge_base_commit' do
-    let_it_be(:project) { create(:project, :repository) }
-    let(:commit1) { project.repository.commit }
-    let(:commit2) { project.repository.commit('feature') }
-
-    it 'memoizes the result' do
-      expect(project.repository).to receive(:merge_base).once.and_call_original
-
-      2.times { project.merge_base_commit(commit1.id, commit2.id) }
     end
   end
 end

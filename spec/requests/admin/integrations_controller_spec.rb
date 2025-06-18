@@ -9,17 +9,6 @@ RSpec.describe Admin::IntegrationsController, :with_current_organization, :enabl
     sign_in(admin)
   end
 
-  describe 'GET #edit' do
-    context 'for prometheus integration' do
-      # feature flag remove_monitor_metrics is enabled by default in specs
-      it 'renders a 404' do
-        get edit_admin_application_settings_integration_path(:prometheus)
-
-        expect(response).to have_gitlab_http_status(:not_found)
-      end
-    end
-  end
-
   describe 'GET #overrides' do
     let(:overrides_path) { overrides_admin_application_settings_integration_path(integration, format: format) }
 
@@ -58,19 +47,6 @@ RSpec.describe Admin::IntegrationsController, :with_current_organization, :enabl
             }
           )
         end
-      end
-    end
-
-    context 'for prometheus integration' do
-      # feature flag remove_monitor_metrics is enabled by default in specs
-      let_it_be(:integration) { create(:prometheus_integration, :instance) }
-
-      let(:format) { :html }
-
-      it 'renders a 404' do
-        get overrides_path
-
-        expect(response).to have_gitlab_http_status(:not_found)
       end
     end
   end

@@ -1751,8 +1751,6 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
     end
 
     context 'when the environment is unavailable' do
-      let_it_be(:project) { create(:project, :with_prometheus_integration) }
-
       before do
         environment.stop
       end

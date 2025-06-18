@@ -6,6 +6,7 @@ FactoryBot.define do
     active { true }
     name { 'DataDog' }
     endpoint_identifier { SecureRandom.hex(4) }
+    type_identifier { :http }
 
     trait :inactive do
       active { false }
@@ -19,9 +20,16 @@ FactoryBot.define do
       endpoint_identifier { 'legacy' }
     end
 
+    trait :prometheus do
+      type_identifier { :prometheus }
+    end
+
     initialize_with { new(**attributes) }
 
     factory :alert_management_prometheus_integration, traits: [:prometheus] do
+      name { 'Prometheus' }
+      type_identifier { :prometheus }
+
       trait :legacy do
         endpoint_identifier { 'legacy-prometheus' }
       end

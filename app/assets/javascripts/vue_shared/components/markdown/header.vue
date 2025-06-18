@@ -2,7 +2,6 @@
 <script>
 import { GlPopover, GlButton, GlTooltipDirective, GlFormInput } from '@gitlab/ui';
 import $ from 'jquery';
-import { escapeRegExp } from 'lodash';
 import {
   keysFor,
   BOLD_TEXT,
@@ -27,13 +26,6 @@ import CommentTemplatesModal from './comment_templates_modal.vue';
 import HeaderDivider from './header_divider.vue';
 
 export default {
-  findAndReplace: {
-    highlightColor: '#fdf1dd',
-    highlightColorActive: '#e6e4f2',
-    highlightClass: 'js-highlight',
-    highlightClassActive: 'js-highlight-active',
-  },
-
   components: {
     ToolbarButton,
     ToolbarTableButton,
@@ -172,10 +164,6 @@ export default {
       );
     },
     findAndReplace_MatchCountText() {
-      if (!this.findAndReplace.totalMatchCount) {
-        return s__('MarkdownEditor|No records');
-      }
-
       return sprintf(s__('MarkdownEditor|%{currentHighlight} of %{totalHighlights}'), {
         currentHighlight: this.findAndReplace.highlightedMatchIndex,
         totalHighlights: this.findAndReplace.totalMatchCount,
@@ -185,26 +173,6 @@ export default {
   watch: {
     showSuggestPopover() {
       this.updateSuggestPopoverVisibility();
-    },
-    'findAndReplace.highlightedMatchIndex': {
-      handler(newValue) {
-        const options = this.$options.findAndReplace;
-        const previousActive = this.cloneDiv.querySelector(`.${options.highlightClassActive}`);
-
-        if (previousActive) {
-          previousActive.classList.remove(options.highlightClassActive);
-          previousActive.style.backgroundColor = options.highlightColor;
-        }
-
-        const newActive = this.cloneDiv
-          .querySelectorAll(`.${options.highlightClass}`)
-          .item(newValue - 1);
-
-        if (newActive) {
-          newActive.classList.add(options.highlightClassActive);
-          newActive.style.backgroundColor = options.highlightColorActive;
-        }
-      },
     },
   },
   mounted() {
@@ -338,11 +306,7 @@ export default {
       }
     },
     findAndReplace_handleKeyUp(e) {
-      if (e.key === 'Enter') {
-        this.findAndReplace_handleNext();
-      } else {
-        this.findAndReplace_highlightMatchingText(e.target.value);
-      }
+      this.findAndReplace_highlightMatchingText(e.target.value);
     },
     findAndReplace_syncScroll() {
       const textArea = this.getCurrentTextArea();
@@ -356,38 +320,22 @@ export default {
         return;
       }
 
-      // RegExp.escape is not available in jest environment and some older browsers
-      const escapedText = (RegExp.escape || escapeRegExp).call(null, textToFind);
-
-      // Regex with global modifier maintains state between calls, causing inconsistent behaviour.
-      // So we have to test against a regexp without the global flag when matching segments.
-      const regexWithoutG = new RegExp(escapedText, 'gi');
-
-      const segments = textArea.value.split(new RegExp(`(${escapedText})`, 'gi'));
-      const options = this.$options.findAndReplace;
+      const regex = new RegExp(`(${textToFind})`, 'g');
+      const segments = textArea.value.split(regex);
 
       // Clear previous contents
       this.cloneDiv.innerHTML = '';
-      let counter = 0;
 
       segments.forEach((segment) => {
         // If the segment matches the text we're highlighting
-        if (regexWithoutG.test(segment)) {
+        if (segment === textToFind) {
           const span = document.createElement('span');
-          span.classList.add(options.highlightClass);
-          span.style.backgroundColor = options.highlightColor;
+          span.classList.add('js-highlight');
+          span.style.backgroundColor = 'orange';
           span.style.display = 'inline-block';
           span.textContent = segment; // Use textContent for safe text insertion
-
-          // Highlight first match
-          if (counter === 0) {
-            span.classList.add(options.highlightClassActive);
-            span.style.backgroundColor = options.highlightColorActive;
-          }
-
           this.cloneDiv.appendChild(span);
           this.findAndReplace.totalMatchCount += 1;
-          counter += 1;
         } else {
           // Otherwise, just append the plain text
           const textNode = document.createTextNode(segment);
@@ -460,20 +408,6 @@ export default {
 
       // Required to align the clone div
       this.cloneDiv.scrollTop = textArea.scrollTop;
-    },
-    findAndReplace_handlePrev() {
-      this.findAndReplace.highlightedMatchIndex -= 1;
-
-      if (this.findAndReplace.highlightedMatchIndex <= 0) {
-        this.findAndReplace.highlightedMatchIndex = this.findAndReplace.totalMatchCount;
-      }
-    },
-    findAndReplace_handleNext() {
-      this.findAndReplace.highlightedMatchIndex += 1;
-
-      if (this.findAndReplace.highlightedMatchIndex > this.findAndReplace.totalMatchCount) {
-        this.findAndReplace.highlightedMatchIndex = 1;
-      }
     },
   },
   shortcuts: {
@@ -804,24 +738,6 @@ export default {
       />
       <div class="gl-ml-4 gl-min-w-12 gl-whitespace-nowrap">
         {{ findAndReplace_MatchCountText }}
-      </div>
-      <div class="gl-ml-2 gl-flex gl-items-center">
-        <gl-button
-          category="tertiary"
-          icon="arrow-up"
-          size="small"
-          data-testid="find-prev"
-          :aria-label="s__('MarkdownEditor|Find previous')"
-          @click="findAndReplace_handlePrev"
-        />
-        <gl-button
-          category="tertiary"
-          icon="arrow-down"
-          size="small"
-          data-testid="find-next"
-          :aria-label="s__('MarkdownEditor|Find next')"
-          @click="findAndReplace_handleNext"
-        />
       </div>
     </div>
   </div>

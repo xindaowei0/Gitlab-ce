@@ -250,7 +250,6 @@ class Project < ApplicationRecord
   has_one :phorge_integration, class_name: 'Integrations::Phorge'
   has_one :pipelines_email_integration, class_name: 'Integrations::PipelinesEmail'
   has_one :pivotaltracker_integration, class_name: 'Integrations::Pivotaltracker'
-  has_one :prometheus_integration, class_name: 'Integrations::Prometheus', inverse_of: :project
   has_one :pumble_integration, class_name: 'Integrations::Pumble'
   has_one :pushover_integration, class_name: 'Integrations::Pushover'
   has_one :redmine_integration, class_name: 'Integrations::Redmine'
@@ -311,7 +310,6 @@ class Project < ApplicationRecord
   has_one :error_tracking_setting, inverse_of: :project, class_name: 'ErrorTracking::ProjectErrorTrackingSetting'
   has_one :grafana_integration, inverse_of: :project
   has_one :project_setting, inverse_of: :project, autosave: true
-  has_one :alerting_setting, inverse_of: :project, class_name: 'Alerting::ProjectAlertingSetting'
   has_one :service_desk_setting, class_name: 'ServiceDeskSetting'
   has_one :service_desk_custom_email_verification, class_name: 'ServiceDesk::CustomEmailVerification'
   has_one :service_desk_custom_email_credential, class_name: 'ServiceDesk::CustomEmailCredential'
@@ -531,8 +529,6 @@ class Project < ApplicationRecord
   accepts_nested_attributes_for :incident_management_setting, update_only: true
   accepts_nested_attributes_for :error_tracking_setting, update_only: true
   accepts_nested_attributes_for :grafana_integration, update_only: true, allow_destroy: true
-  accepts_nested_attributes_for :prometheus_integration, update_only: true
-  accepts_nested_attributes_for :alerting_setting, update_only: true
 
   delegate :deletion_schedule, to: :project_namespace, allow_nil: true
   delegate :merge_requests_access_level, :forking_access_level, :issues_access_level, :wiki_access_level, :snippets_access_level, :builds_access_level, :repository_access_level, :package_registry_access_level, :pages_access_level, :metrics_dashboard_access_level, :analytics_access_level, :operations_access_level, :security_and_compliance_access_level, :container_registry_access_level, :environments_access_level, :feature_flags_access_level, :monitor_access_level, :releases_access_level, :infrastructure_access_level, :model_experiments_access_level, :model_registry_access_level, to: :project_feature, allow_nil: true
@@ -1303,10 +1299,6 @@ class Project < ApplicationRecord
     !!namespace&.certificate_based_clusters_enabled?
   end
 
-  def prometheus_integration_active?
-    !!prometheus_integration&.active?
-  end
-
   def jenkins_integration_active?
     !!jenkins_integration&.active?
   end
@@ -1562,10 +1554,8 @@ class Project < ApplicationRecord
   end
 
   def merge_base_commit(first_commit_id, second_commit_id)
-    strong_memoize(:"merge_base_commit_#{first_commit_id}_#{second_commit_id}") do
-      sha = repository.merge_base(first_commit_id, second_commit_id)
-      commit_by(oid: sha) if sha
-    end
+    sha = repository.merge_base(first_commit_id, second_commit_id)
+    commit_by(oid: sha) if sha
   end
 
   def saved?
@@ -1648,28 +1638,11 @@ class Project < ApplicationRecord
     notes.where(noteable_type: "Commit")
   end
 
-  # Returns sanitized import URL.
-  #
-  # @param `masked:` [Boolean] Toggles how URL will be sanitized. Defaults to `true`.
-  #  when `true` the userinfo credentials will be masked,
-  #  when `false` the userinfo credentials will be stripped.
-  #
-  # @example project.safe_import_url #=> "https://*****:*****@example.com"
-  # @example project.safe_import_url(masked: false) # => "https://example.com"
-  #
-  # @return [String] Sanitized import URL.
-  def safe_import_url(masked: true)
-    url = Gitlab::UrlSanitizer.new(import_url)
-    masked ? url.masked_url : url.sanitized_url
-  end
-
   def import_url=(value)
     if Gitlab::UrlSanitizer.valid?(value)
-      # Assign sanitized URL, stripped of userinfo credentials, to `Project#import_url` attribute.
       import_url = Gitlab::UrlSanitizer.new(value)
       super(import_url.sanitized_url)
 
-      # Assign any userinfo credentials to the `ProjectImportData#credentials` attribute.
       credentials = import_url.credentials.to_h.transform_values { |value| CGI.unescape(value.to_s) }
       build_or_assign_import_data(credentials: credentials)
     else
@@ -1677,17 +1650,6 @@ class Project < ApplicationRecord
     end
   end
 
-  # WARNING - This method returns sensitive userinfo credentials of the import URL.
-  # Use `#safe_import_url` instead unless it is necessary to include sensitive credentials.
-  #
-  # Builds an import URL including userinfo credentials from the `import_url` attribute
-  # and the encrypted `ProjectImportData#credentials`.
-  #
-  # @see #safe_import_url
-  #
-  # @example project.import_url #=> "https://user:secretpassword@example.com"
-  #
-  # @return [String] Unsanitized import URL.
   def import_url
     if import_data && super.present?
       import_url = Gitlab::UrlSanitizer.new(super, credentials: import_data.credentials)
@@ -1697,6 +1659,10 @@ class Project < ApplicationRecord
     end
   rescue StandardError
     super
+  end
+
+  def valid_import_url?
+    valid?(:import_url) || errors.messages[:import_url].nil?
   end
 
   def build_or_assign_import_data(data: nil, credentials: nil)
@@ -1720,6 +1686,11 @@ class Project < ApplicationRecord
     return false if import_type.nil? || mirror? || forked?
 
     gitea_import? || github_import? || bitbucket_import? || bitbucket_server_import?
+  end
+
+  def safe_import_url(masked: true)
+    url = Gitlab::UrlSanitizer.new(import_url)
+    masked ? url.masked_url : url.sanitized_url
   end
 
   def jira_import?
@@ -1752,7 +1723,7 @@ class Project < ApplicationRecord
 
   def github_enterprise_import?
     github_import? &&
-      URI.parse(safe_import_url).host != URI.parse(Octokit::Default::API_ENDPOINT).host
+      URI.parse(import_url).host != URI.parse(Octokit::Default::API_ENDPOINT).host
   end
 
   # Determine whether any kind of import is in progress.
@@ -2748,7 +2719,7 @@ class Project < ApplicationRecord
     Gitlab::Ci::Variables::Collection.new
       .append(key: 'CI', value: 'true')
       .append(key: 'GITLAB_CI', value: 'true')
-      .append(key: 'CI_SERVER_FQDN', value: Gitlab.config.gitlab.server_fqdn)
+      .append(key: 'CI_SERVER_FQDN', value: Gitlab.config.gitlab_ci.server_fqdn)
       .append(key: 'CI_SERVER_URL', value: Gitlab.config.gitlab.url)
       .append(key: 'CI_SERVER_HOST', value: Gitlab.config.gitlab.host)
       .append(key: 'CI_SERVER_PORT', value: Gitlab.config.gitlab.port.to_s)
@@ -3439,7 +3410,7 @@ class Project < ApplicationRecord
   end
 
   def work_item_epic_milestones_feature_flag_enabled?
-    ::Feature.enabled?(:work_item_epic_milestones, root_ancestor, type: :beta)
+    group&.work_item_epic_milestones_feature_flag_enabled? || Feature.enabled?(:work_item_epic_milestones, type: :beta)
   end
 
   def work_item_status_feature_available?
@@ -3609,6 +3580,12 @@ class Project < ApplicationRecord
   def has_container_registry_protected_tag_rules?(action:, access_level:, include_immutable: true)
     strong_memoize_with(:has_container_registry_protected_tag_rules, action, access_level, include_immutable) do
       container_registry_protection_tag_rules.for_actions_and_access([action], access_level, include_immutable:).exists?
+    end
+  end
+
+  def has_container_registry_immutable_tag_rules?
+    strong_memoize_with(:has_container_registry_immutable_tag_rules) do
+      container_registry_protection_tag_rules.immutable.exists?
     end
   end
 

@@ -516,8 +516,6 @@ pool_repositories:
 - source_project_id
 programming_languages:
 - id
-project_alerting_settings:
-- project_id
 project_aliases:
 - project_id
 project_authorizations:

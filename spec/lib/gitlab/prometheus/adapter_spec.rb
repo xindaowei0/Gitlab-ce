@@ -24,35 +24,5 @@ RSpec.describe Gitlab::Prometheus::Adapter do
         end
       end
     end
-
-    context "prometheus integration can't execute queries" do
-      let(:prometheus_integration) { double(:prometheus_integration, can_query?: false) }
-
-      before do
-        allow(project).to receive(:find_or_initialize_integration).with('prometheus').and_return prometheus_integration
-      end
-
-      context 'with cluster with prometheus disabled' do
-        let!(:prometheus) { create(:clusters_integrations_prometheus, enabled: false, cluster: cluster) }
-
-        it 'returns nil' do
-          expect(subject.prometheus_adapter).to be_nil
-        end
-      end
-
-      context 'with cluster with prometheus available' do
-        let!(:prometheus) { create(:clusters_integrations_prometheus, cluster: cluster) }
-
-        it 'returns application handling all environments' do
-          expect(subject.prometheus_adapter).to eq(prometheus)
-        end
-      end
-
-      context 'with cluster without prometheus installed' do
-        it 'returns nil' do
-          expect(subject.prometheus_adapter).to be_nil
-        end
-      end
-    end
   end
 end

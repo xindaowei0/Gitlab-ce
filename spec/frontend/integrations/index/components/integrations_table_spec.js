@@ -1,4 +1,4 @@
-import { GlTable, GlLink, GlButton } from '@gitlab/ui';
+import { GlTable, GlButton } from '@gitlab/ui';
 import { mount } from '@vue/test-utils';
 import IntegrationsTable from '~/integrations/index/components/integrations_table.vue';
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
@@ -51,19 +51,6 @@ describe('IntegrationsTable', () => {
       );
     });
   });
-
-  describe.each([true, false])(
-    'when `remove_monitor_metrics` flag  is %p',
-    (removeMonitorMetrics) => {
-      beforeEach(() => {
-        createComponent({ integrations: [mockInactiveIntegrations[3]] }, { removeMonitorMetrics });
-      });
-
-      it(`${removeMonitorMetrics ? 'does not render' : 'renders'} prometheus integration`, () => {
-        expect(findTable().findComponent(GlLink).exists()).toBe(!removeMonitorMetrics);
-      });
-    },
-  );
 
   describe('when no integrations are received', () => {
     beforeEach(() => {

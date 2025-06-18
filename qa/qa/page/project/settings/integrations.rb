@@ -17,10 +17,6 @@ module QA
           end
           # rubocop:enable QA/ElementWithPattern
 
-          def click_on_prometheus_integration
-            click_element('prometheus-link')
-          end
-
           def click_pipelines_email_link
             click_element('pipelines_email-link')
           end

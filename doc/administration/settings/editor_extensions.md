@@ -13,28 +13,31 @@ title: Configure Editor Extensions
 
 {{< /details >}}
 
-Configure Editor Extensions settings for your GitLab instance.
+Configure Editor Extensions settings for your GitLab instance in the Admin area.
 
-## Require a minimum language server version
+You can enforce the following restrictions on Editor Extensions:
+
+- Enforce a minimum language server version.
+
+## Enforce a minimum language server version
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/541744) in GitLab 18.1 [with a flag](../feature_flags/_index.md) named `enforce_language_server_version`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/541744) in GitLab 18.1 [with a flag](../feature_flags.md) named `enforce_language_server_version`. Disabled by default.
 
 {{< /history >}}
 
 {{< alert type="flag" >}}
 
-On GitLab Self-Managed, by default this feature is not available. To make it available, an administrator can [enable the feature flag](../feature_flags/_index.md) named `enforce_language_server_version`.
+On GitLab Self-Managed, by default this feature is not available. To make it available, an administrator can [enable the feature flag](../feature_flags.md) named `enforce_language_server_version`.
 On GitLab.com, this feature is available but can be configured by GitLab.com administrators only.
 On GitLab Dedicated, this feature is available.
 
 {{< /alert >}}
 
 By default, any GitLab Language Server version can connect to your GitLab instance when
-personal access tokens are enabled. To block requests from clients on older versions,
-configure a minimum language server version. Clients older than the minimum allowed
-Language Server version receive an API error.
+Personal Access Tokens are enabled. You can configure a minimum language server version and
+block requests from clients on older versions. Existing clients will receive an API error
 
 Prerequisites:
 
@@ -66,8 +69,7 @@ To allow any GitLab Language Server clients:
 
 {{< alert type="note" >}}
 
-Allowing all requests is not recommended. It can cause incompatibility if your
-GitLab version is ahead of your extension version. You should update your extensions
-to receive the latest feature improvements, bug fixes, and security fixes.
+Allowing all requests is **not recommended** because it can cause incompatibility if your GitLab version is ahead of your Editor Extensions.
+Updating your Editor Extensions is **recommended** to receive the latest feature improvements, bug fixes, and security fixes.
 
 {{< /alert >}}

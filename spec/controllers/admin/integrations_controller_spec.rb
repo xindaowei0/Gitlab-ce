@@ -7,7 +7,6 @@ RSpec.describe Admin::IntegrationsController, :with_current_organization, featur
   let_it_be(:organization) { current_organization }
 
   before do
-    stub_feature_flags(remove_monitor_metrics: false)
     sign_in(admin)
   end
 

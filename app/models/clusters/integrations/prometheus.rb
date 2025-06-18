@@ -10,6 +10,8 @@ module Clusters
       self.table_name = 'clusters_integration_prometheus'
       self.primary_key = :cluster_id
 
+      PROMETHEUS_PARAM = 'prometheus'
+
       belongs_to :cluster, class_name: 'Clusters::Cluster', foreign_key: :cluster_id
 
       validates :cluster, presence: true
@@ -61,12 +63,12 @@ module Clusters
 
       def activate_project_integrations
         ::Clusters::Applications::ActivateIntegrationWorker
-          .perform_async(cluster_id, ::Integrations::Prometheus.to_param)
+          .perform_async(cluster_id, PROMETHEUS_PARAM)
       end
 
       def deactivate_project_integrations
         ::Clusters::Applications::DeactivateIntegrationWorker
-          .perform_async(cluster_id, ::Integrations::Prometheus.to_param)
+          .perform_async(cluster_id, PROMETHEUS_PARAM)
       end
     end
   end

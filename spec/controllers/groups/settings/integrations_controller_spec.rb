@@ -7,7 +7,6 @@ RSpec.describe Groups::Settings::IntegrationsController, feature_category: :inte
   let_it_be(:group) { create(:group) }
 
   before do
-    stub_feature_flags(remove_monitor_metrics: false)
     sign_in(user)
   end
 

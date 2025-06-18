@@ -1,6 +1,6 @@
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
-import { GlCollapsibleListbox, GlButton } from '@gitlab/ui';
+import { GlCollapsibleListbox } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
@@ -10,7 +10,6 @@ import CrudComponent from '~/vue_shared/components/crud_component.vue';
 import InputsTableSkeletonLoader from '~/ci/common/pipeline_inputs/pipeline_inputs_table/inputs_table_skeleton_loader.vue';
 import PipelineInputsForm from '~/ci/common/pipeline_inputs/pipeline_inputs_form.vue';
 import PipelineInputsTable from '~/ci/common/pipeline_inputs/pipeline_inputs_table/pipeline_inputs_table.vue';
-import PipelineInputsPreviewDrawer from '~/ci/common/pipeline_inputs/pipeline_inputs_preview_drawer.vue';
 import getPipelineInputsQuery from '~/ci/common/pipeline_inputs/graphql/queries/pipeline_creation_inputs.query.graphql';
 /** mock data to be replaced with fixtures - https://gitlab.com/gitlab-org/gitlab/-/issues/525243 */
 import {
@@ -96,8 +95,6 @@ describe('PipelineInputsForm', () => {
   const findEmptyState = () => wrapper.findByText('There are no inputs for this configuration.');
   const findEmptySelectionState = () => wrapper.findByTestId('empty-selection-state');
   const findInputsSelector = () => wrapper.findComponent(GlCollapsibleListbox);
-  const findPreviewButton = () => wrapper.findComponent(GlButton);
-  const findPreviewDrawer = () => wrapper.findComponent(PipelineInputsPreviewDrawer);
 
   const selectInputs = async (inputs = ['deploy_environment', 'api_token', 'tags']) => {
     findInputsSelector().vm.$emit('select', inputs);
@@ -121,15 +118,6 @@ describe('PipelineInputsForm', () => {
 
     it('renders a loading state', () => {
       expect(findSkeletonLoader().exists()).toBe(true);
-    });
-
-    it('renders preview button', () => {
-      expect(findPreviewButton().exists()).toBe(true);
-      expect(findPreviewButton().text()).toBe('Preview inputs');
-    });
-
-    it('renders preview drawer', () => {
-      expect(findPreviewDrawer().exists()).toBe(true);
     });
   });
 
@@ -279,59 +267,6 @@ describe('PipelineInputsForm', () => {
           expect(findInputsTable().exists()).toBe(false);
           expect(findEmptySelectionState().exists()).toBe(true);
         });
-
-        it('selects all inputs on select all button click', async () => {
-          findInputsSelector().vm.$emit('select-all');
-          await nextTick();
-
-          const updatedSelection = [
-            { ...expectedInputs[0], isSelected: true },
-            { ...expectedInputs[1], isSelected: true },
-            { ...expectedInputs[2], isSelected: true },
-          ];
-          expect(findInputsTable().props('inputs')).toEqual(updatedSelection);
-        });
-
-        it('selects only filtered inputs when search is active', async () => {
-          findInputsSelector().vm.$emit('search', 'api');
-          await nextTick();
-
-          findInputsSelector().vm.$emit('select-all');
-          await nextTick();
-
-          const updatedSelection = findInputsTable().props('inputs');
-          const apiTokenInput = updatedSelection.find((i) => i.name === 'api_token');
-          const otherInputs = updatedSelection.filter((i) => i.name !== 'api_token');
-
-          expect(apiTokenInput.isSelected).toBe(true);
-          expect(otherInputs.every((i) => !i.isSelected)).toBe(true);
-        });
-      });
-
-      describe('inputs preview', () => {
-        it('enables preview button', () => {
-          expect(findPreviewButton().props('disabled')).toBe(false);
-        });
-
-        it('opens drawer when preview button is clicked', async () => {
-          expect(findPreviewDrawer().props('open')).toBe(false);
-
-          await findPreviewButton().vm.$emit('click');
-
-          expect(findPreviewDrawer().props('open')).toBe(true);
-        });
-
-        it('passes inputs to drawer', () => {
-          expect(findPreviewDrawer().props('inputs')).toEqual(expectedInputs);
-        });
-
-        it('closes drawer when close event is emitted', async () => {
-          await findPreviewButton().vm.$emit('click');
-          expect(findPreviewDrawer().props('open')).toBe(true);
-
-          await findPreviewDrawer().vm.$emit('close');
-          expect(findPreviewDrawer().props('open')).toBe(false);
-        });
       });
     });
 
@@ -355,14 +290,6 @@ describe('PipelineInputsForm', () => {
 
       it('does not display the empty selection state message', () => {
         expect(findEmptySelectionState().exists()).toBe(false);
-      });
-
-      it('disables inputs selector', () => {
-        expect(findInputsSelector().props('disabled')).toBe(true);
-      });
-
-      it('disables preview button', () => {
-        expect(findPreviewButton().props('disabled')).toBe(true);
       });
     });
 
@@ -448,13 +375,10 @@ describe('PipelineInputsForm', () => {
       await createComponent();
       await selectInputs();
 
-      // Emits an event on inputs select
-      expect(wrapper.emitted()['update-inputs']).toHaveLength(1);
-
-      const updatedInput = { ...expectedInputs[0], value: 'updated-value', isSelected: true };
+      const updatedInput = { ...expectedInputs[0], value: 'updated-value' };
       findInputsTable().vm.$emit('update', updatedInput);
 
-      expect(wrapper.emitted()['update-inputs']).toHaveLength(2);
+      expect(wrapper.emitted()['update-inputs']).toHaveLength(1);
 
       const expectedEmittedValue = [
         { name: 'deploy_environment', value: 'updated-value' },
@@ -462,7 +386,7 @@ describe('PipelineInputsForm', () => {
         { name: 'tags', value: '' },
       ];
 
-      expect(wrapper.emitted('update-inputs')[1][0]).toEqual(expectedEmittedValue);
+      expect(wrapper.emitted()['update-inputs'][0][0]).toEqual(expectedEmittedValue);
     });
 
     it('only emits modified inputs when emitModifiedOnly is true', async () => {
@@ -472,28 +396,14 @@ describe('PipelineInputsForm', () => {
 
       const inputs = findInputsTable().props('inputs');
       const totalInputsCount = inputs.length;
-      const inputToModify = { ...inputs[0], value: 'modified-value', isSelected: true };
+      const inputToModify = { ...inputs[0], value: 'modified-value' };
 
       findInputsTable().vm.$emit('update', inputToModify);
 
-      const emittedNameValuePairs = wrapper.emitted('update-inputs')[1][0];
+      const emittedNameValuePairs = wrapper.emitted()['update-inputs'][0][0];
 
       expect(emittedNameValuePairs).toHaveLength(1);
       expect(emittedNameValuePairs.length).toBeLessThan(totalInputsCount);
-    });
-
-    it('when saved input is unselected restores value to default and emits destroy property', async () => {
-      pipelineInputsHandler = jest.fn().mockResolvedValue(mockPipelineInputsResponse);
-      const savedInputs = [{ name: 'deploy_environment', value: 'saved-value' }];
-      await createComponent({ props: { savedInputs } });
-
-      await selectInputs([]);
-
-      const expectedEmittedValue = [
-        { name: 'deploy_environment', value: 'staging', destroy: true },
-      ];
-
-      expect(wrapper.emitted('update-inputs')[0][0]).toEqual(expectedEmittedValue);
     });
 
     it('converts string values to arrays for ARRAY type inputs', async () => {
@@ -513,7 +423,7 @@ describe('PipelineInputsForm', () => {
       findInputsTable().vm.$emit('update', updatedInput);
 
       // Check that the emitted value contains the converted array
-      const emittedValues = wrapper.emitted('update-inputs')[1][0];
+      const emittedValues = wrapper.emitted()['update-inputs'][0][0];
       const emittedArrayValue = emittedValues.find((item) => item.name === 'tags').value;
 
       expect(Array.isArray(emittedArrayValue)).toBe(true);
@@ -535,24 +445,22 @@ describe('PipelineInputsForm', () => {
 
       findInputsTable().vm.$emit('update', updatedInput);
 
-      const emittedValues = wrapper.emitted('update-inputs')[1][0];
+      const emittedValues = wrapper.emitted()['update-inputs'][0][0];
       const emittedArrayValue = emittedValues.find((item) => item.name === 'tags').value;
 
       expect(Array.isArray(emittedArrayValue)).toBe(true);
       expect(emittedArrayValue).toEqual([{ key: 'value' }, { another: 'object' }]);
     });
 
-    it('restores input defaults and emits empty array when all inputs are deselected', async () => {
+    it('restores default values when inputs are deselected', async () => {
       pipelineInputsHandler = jest.fn().mockResolvedValue(mockPipelineInputsResponse);
       await createComponent();
       await selectInputs();
 
-      expect(wrapper.emitted('update-inputs')).toHaveLength(1);
-
-      const updatedInput = { ...expectedInputs[0], value: 'updated-value', isSelected: true };
+      const updatedInput = { ...expectedInputs[0], value: 'updated-value' };
       findInputsTable().vm.$emit('update', updatedInput);
 
-      expect(wrapper.emitted('update-inputs')).toHaveLength(2);
+      expect(wrapper.emitted()['update-inputs']).toHaveLength(1);
 
       const expectedEmittedValue = [
         { name: 'deploy_environment', value: 'updated-value' },
@@ -560,13 +468,19 @@ describe('PipelineInputsForm', () => {
         { name: 'tags', value: '' },
       ];
 
-      expect(wrapper.emitted('update-inputs')[1][0]).toEqual(expectedEmittedValue);
+      expect(wrapper.emitted()['update-inputs'][0][0]).toEqual(expectedEmittedValue);
 
       findInputsSelector().vm.$emit('reset');
       await nextTick();
 
-      expect(wrapper.emitted('update-inputs')).toHaveLength(3);
-      expect(wrapper.emitted('update-inputs')[2][0]).toEqual([]);
+      // Note: 'staging' is a default value
+      const newExpectedEmittedValue = [
+        { name: 'deploy_environment', value: 'staging' },
+        { name: 'api_token', value: '' },
+        { name: 'tags', value: '' },
+      ];
+      expect(wrapper.emitted()['update-inputs']).toHaveLength(2);
+      expect(wrapper.emitted()['update-inputs'][1][0]).toEqual(newExpectedEmittedValue);
     });
   });
 
@@ -578,7 +492,7 @@ describe('PipelineInputsForm', () => {
     });
 
     it('emits total available and modified counts when receives the inputs', () => {
-      expect(wrapper.emitted()['update-inputs-metadata']).toHaveLength(2);
+      expect(wrapper.emitted()['update-inputs-metadata']).toHaveLength(1);
       expect(wrapper.emitted()['update-inputs-metadata'][0][0]).toEqual({
         totalAvailable: 3,
         totalModified: 0,
@@ -590,8 +504,8 @@ describe('PipelineInputsForm', () => {
       const updatedInput = { ...inputs[0], savedValue: 'saved-value', value: 'new-updated-value' };
       findInputsTable().vm.$emit('update', updatedInput);
 
-      expect(wrapper.emitted()['update-inputs-metadata']).toHaveLength(3);
-      expect(wrapper.emitted()['update-inputs-metadata'][2][0]).toEqual({
+      expect(wrapper.emitted()['update-inputs-metadata']).toHaveLength(2);
+      expect(wrapper.emitted()['update-inputs-metadata'][1][0]).toEqual({
         totalModified: 1,
         newlyModified: 1,
       });

@@ -50,7 +50,7 @@ export default {
   },
   computed: {
     fields() {
-      if (this.filteredIntegrations.length === 0) {
+      if (this.integrations.length === 0) {
         return [];
       }
 
@@ -71,7 +71,7 @@ export default {
         },
       );
 
-      if (!this.inactive && this.filteredIntegrations.length > 0) {
+      if (!this.inactive && this.integrations.length > 0) {
         fields.push({
           key: 'updated_at',
           label: this.showUpdatedAt ? __('Last updated') : '',
@@ -89,12 +89,6 @@ export default {
       });
 
       return fields;
-    },
-    filteredIntegrations() {
-      return this.integrations.filter(
-        (integration) =>
-          !(integration.name === 'prometheus' && this.glFeatures.removeMonitorMetrics),
-      );
     },
   },
   methods: {

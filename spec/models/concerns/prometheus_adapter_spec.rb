@@ -6,8 +6,8 @@ RSpec.describe PrometheusAdapter, :use_clean_rails_memory_store_caching do
   include PrometheusHelpers
   include ReactiveCachingHelpers
 
-  let_it_be(:project) { create(:project, :with_prometheus_integration) }
-  let(:integration) { project.prometheus_integration }
+  let_it_be(:cluster) { create(:cluster, :project) }
+  let_it_be(:integration) { create(:clusters_integrations_prometheus, cluster: cluster) }
 
   let(:described_class) do
     Class.new do

@@ -13,7 +13,8 @@ title: Using Redis
 {{< /details >}}
 
 As many applications depend on Redis as their key-value store, you
-have to use it to run your tests.
+eventually need it in order for your tests to run. Below you are guided how to
+do this with the Docker and Shell executors of GitLab Runner.
 
 ## Use Redis with the Docker executor
 
