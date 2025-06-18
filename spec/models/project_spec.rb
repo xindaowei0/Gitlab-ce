@@ -1540,6 +1540,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
           'forward_deployment_enabled' => 'ci_',
           'forward_deployment_rollback_allowed' => 'ci_',
           'keep_latest_artifact' => '',
+          'restrict_user_defined_variables' => '',
           'pipeline_variables_minimum_override_role' => 'ci_',
           'runner_token_expiration_interval' => '',
           'separated_caches' => 'ci_',
@@ -5534,6 +5535,12 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       let_it_be(:private_project3) { create(:project, :private, description: 'Mismatch') }
 
       subject { described_class.all.public_or_visible_to_user(user) }
+
+      context 'deploy token user without project' do
+        let_it_be(:user) { create(:deploy_token) }
+
+        it { is_expected.to eq [] }
+      end
 
       context 'deploy token user with projects' do
         let_it_be(:user) { create(:deploy_token, projects: [private_project, private_project2, private_project3]) }
@@ -10201,6 +10208,38 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
+  describe '#has_container_registry_immutable_tag_rules?' do
+    let_it_be_with_refind(:project) { create(:project) }
+
+    subject { project.has_container_registry_immutable_tag_rules? }
+
+    before_all do
+      create(:container_registry_protection_tag_rule, project: project)
+    end
+
+    context 'when there is no immutable tag rule' do
+      it { is_expected.to be false }
+    end
+
+    context 'when there is an immutable tag rule' do
+      before_all do
+        create(:container_registry_protection_tag_rule, :immutable, tag_name_pattern: 'immutable', project: project)
+      end
+
+      it { is_expected.to be true }
+    end
+
+    it 'memoizes calls with the same parameters' do
+      allow(project.container_registry_protection_tag_rules).to receive(:immutable).and_call_original
+
+      2.times do
+        project.has_container_registry_immutable_tag_rules?
+      end
+
+      expect(project.container_registry_protection_tag_rules).to have_received(:immutable).once
+    end
+  end
+
   describe '#job_token_policies_enabled?' do
     let_it_be(:project) { build_stubbed(:project) }
 
@@ -10239,18 +10278,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
     it 'returns only the OIDs of LFS objects owned by the project' do
       expect(project.valid_lfs_oids(oids)).to eq([lfs_object.oid])
-    end
-  end
-
-  describe '#merge_base_commit' do
-    let_it_be(:project) { create(:project, :repository) }
-    let(:commit1) { project.repository.commit }
-    let(:commit2) { project.repository.commit('feature') }
-
-    it 'memoizes the result' do
-      expect(project.repository).to receive(:merge_base).once.and_call_original
-
-      2.times { project.merge_base_commit(commit1.id, commit2.id) }
     end
   end
 end

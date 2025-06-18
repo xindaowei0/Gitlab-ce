@@ -10525,8 +10525,7 @@ CREATE TABLE boards_epic_list_user_preferences (
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
     collapsed boolean DEFAULT false NOT NULL,
-    group_id bigint,
-    CONSTRAINT check_c18068ad9c CHECK ((group_id IS NOT NULL))
+    group_id bigint
 );
 
 CREATE SEQUENCE boards_epic_list_user_preferences_id_seq
@@ -10746,8 +10745,7 @@ CREATE TABLE bulk_import_export_uploads (
     batch_id bigint,
     project_id bigint,
     group_id bigint,
-    CONSTRAINT check_5add76239d CHECK ((char_length(export_file) <= 255)),
-    CONSTRAINT check_e1d215df28 CHECK ((num_nonnulls(group_id, project_id) = 1))
+    CONSTRAINT check_5add76239d CHECK ((char_length(export_file) <= 255))
 );
 
 CREATE SEQUENCE bulk_import_export_uploads_id_seq
@@ -13705,8 +13703,7 @@ CREATE TABLE design_management_designs_versions (
     version_id bigint NOT NULL,
     event smallint DEFAULT 0 NOT NULL,
     image_v432x230 character varying(255),
-    namespace_id bigint,
-    CONSTRAINT check_ae7359f44b CHECK ((namespace_id IS NOT NULL))
+    namespace_id bigint
 );
 
 CREATE SEQUENCE design_management_designs_versions_id_seq
@@ -13775,8 +13772,7 @@ CREATE TABLE design_user_mentions (
     mentioned_projects_ids bigint[],
     mentioned_groups_ids bigint[],
     note_id bigint NOT NULL,
-    namespace_id bigint,
-    CONSTRAINT check_6e9fbd8673 CHECK ((namespace_id IS NOT NULL))
+    namespace_id bigint
 );
 
 CREATE SEQUENCE design_user_mentions_id_seq
@@ -15640,8 +15636,7 @@ CREATE TABLE incident_management_oncall_participants (
     color_palette smallint NOT NULL,
     color_weight smallint NOT NULL,
     is_removed boolean DEFAULT false NOT NULL,
-    project_id bigint,
-    CONSTRAINT check_d53b689825 CHECK ((project_id IS NOT NULL))
+    project_id bigint
 );
 
 CREATE SEQUENCE incident_management_oncall_participants_id_seq
@@ -18107,7 +18102,6 @@ CREATE TABLE namespace_settings (
     disable_invite_members boolean DEFAULT false NOT NULL,
     web_based_commit_signing_enabled boolean,
     lock_web_based_commit_signing_enabled boolean DEFAULT false NOT NULL,
-    allow_enterprise_bypass_placeholder_confirmation boolean DEFAULT false NOT NULL,
     CONSTRAINT check_0ba93c78c7 CHECK ((char_length(default_branch_name) <= 255)),
     CONSTRAINT check_namespace_settings_security_policies_is_hash CHECK ((jsonb_typeof(security_policies) = 'object'::text)),
     CONSTRAINT namespace_settings_unique_project_download_limit_alertlist_size CHECK ((cardinality(unique_project_download_limit_alertlist) <= 100)),
@@ -20916,8 +20910,7 @@ CREATE TABLE project_compliance_violations (
     project_id bigint NOT NULL,
     audit_event_id bigint NOT NULL,
     compliance_requirements_control_id bigint NOT NULL,
-    status smallint NOT NULL,
-    audit_event_table_name smallint NOT NULL
+    status smallint NOT NULL
 );
 
 CREATE SEQUENCE project_compliance_violations_id_seq
@@ -21496,7 +21489,7 @@ CREATE TABLE project_settings (
     pages_primary_domain text,
     extended_prat_expiry_webhooks_execute boolean DEFAULT false NOT NULL,
     merge_request_title_regex text,
-    protect_merge_request_pipelines boolean DEFAULT true NOT NULL,
+    protect_merge_request_pipelines boolean DEFAULT false NOT NULL,
     auto_duo_code_review_enabled boolean DEFAULT false NOT NULL,
     model_prompt_cache_enabled boolean,
     web_based_commit_signing_enabled boolean DEFAULT false NOT NULL,
@@ -23070,8 +23063,7 @@ CREATE TABLE sentry_issues (
     id bigint NOT NULL,
     issue_id bigint NOT NULL,
     sentry_issue_identifier bigint NOT NULL,
-    namespace_id bigint,
-    CONSTRAINT check_7c50ed861c CHECK ((namespace_id IS NOT NULL))
+    namespace_id bigint
 );
 
 CREATE SEQUENCE sentry_issues_id_seq
@@ -24571,8 +24563,6 @@ CREATE TABLE user_preferences (
     text_editor_type smallint DEFAULT 0 NOT NULL,
     merge_request_dashboard_list_type smallint DEFAULT 0 NOT NULL,
     extensions_marketplace_opt_in_url text,
-    dark_color_scheme_id smallint,
-    work_items_display_settings jsonb DEFAULT '{}'::jsonb NOT NULL,
     CONSTRAINT check_1d670edc68 CHECK ((time_display_relative IS NOT NULL)),
     CONSTRAINT check_89bf269f41 CHECK ((char_length(diffs_deletion_color) <= 7)),
     CONSTRAINT check_9b50d9f942 CHECK ((char_length(extensions_marketplace_opt_in_url) <= 512)),
@@ -26461,7 +26451,6 @@ CREATE TABLE zoekt_nodes (
     usable_storage_bytes bigint DEFAULT 0 NOT NULL,
     usable_storage_bytes_locked_until timestamp with time zone,
     schema_version smallint DEFAULT 0 NOT NULL,
-    services smallint[] DEFAULT '{0}'::smallint[] NOT NULL,
     CONSTRAINT check_32f39efba3 CHECK ((char_length(search_base_url) <= 1024)),
     CONSTRAINT check_38c354a3c2 CHECK ((char_length(index_base_url) <= 1024))
 );
@@ -29428,7 +29417,7 @@ ALTER TABLE ONLY ci_build_pending_states
     ADD CONSTRAINT ci_build_pending_states_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY ci_build_report_results
-    ADD CONSTRAINT ci_build_report_results_pkey PRIMARY KEY (build_id, partition_id);
+    ADD CONSTRAINT ci_build_report_results_pkey PRIMARY KEY (build_id);
 
 ALTER TABLE ONLY ci_build_trace_chunks
     ADD CONSTRAINT ci_build_trace_chunks_pkey PRIMARY KEY (id);
@@ -34472,6 +34461,8 @@ CREATE UNIQUE INDEX index_ci_build_pending_states_on_build_id ON ci_build_pendin
 
 CREATE INDEX index_ci_build_pending_states_on_project_id ON ci_build_pending_states USING btree (project_id);
 
+CREATE UNIQUE INDEX index_ci_build_report_results_on_partition_id_build_id ON ci_build_report_results USING btree (partition_id, build_id);
+
 CREATE INDEX index_ci_build_report_results_on_project_id ON ci_build_report_results USING btree (project_id);
 
 CREATE UNIQUE INDEX index_ci_build_trace_chunks_on_build_id_and_chunk_index ON ci_build_trace_chunks USING btree (build_id, chunk_index);
@@ -36777,12 +36768,6 @@ CREATE INDEX index_pats_on_expiring_at_seven_days_notification_sent_at ON person
 CREATE INDEX index_pats_on_expiring_at_sixty_days_notification_sent_at ON personal_access_tokens USING btree (expires_at, id) WHERE ((impersonation = false) AND (revoked = false) AND (sixty_days_notification_sent_at IS NULL));
 
 CREATE INDEX index_pats_on_expiring_at_thirty_days_notification_sent_at ON personal_access_tokens USING btree (expires_at, id) WHERE ((impersonation = false) AND (revoked = false) AND (thirty_days_notification_sent_at IS NULL));
-
-CREATE INDEX index_pats_on_user_id_and_created_at_and_pat_id ON personal_access_tokens USING btree (user_id, created_at, id) WHERE (impersonation = false);
-
-CREATE INDEX index_pats_on_user_id_and_expires_at_and_pat_id ON personal_access_tokens USING btree (user_id, expires_at, id DESC) WHERE (impersonation = false);
-
-CREATE INDEX index_pats_on_user_id_and_last_used_at_and_pat_id ON personal_access_tokens USING btree (user_id, last_used_at, id) WHERE (impersonation = false);
 
 CREATE INDEX index_pe_approval_rules_on_required_approvals_and_created_at ON protected_environment_approval_rules USING btree (required_approvals, created_at);
 

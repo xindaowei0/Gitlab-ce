@@ -47,7 +47,7 @@ export default {
         return __('Epics');
       }
 
-      return __('Issues');
+      return this.isGroup ? s__('WorkItem|Work items') : __('Issues');
     },
     issueAsWorkItem() {
       return (

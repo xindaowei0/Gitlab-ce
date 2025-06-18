@@ -11,12 +11,11 @@ import { apolloProvider } from '~/graphql_shared/issuable_client';
 import App from './components/app.vue';
 import WorkItemBreadcrumb from './components/work_item_breadcrumb.vue';
 import activeDiscussionQuery from './components/design_management/graphql/client/active_design_discussion.query.graphql';
-import { WORK_ITEM_TYPE_NAME_EPIC } from './constants';
 import { createRouter } from './router';
 
 Vue.use(VueApollo);
 
-export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}) => {
+export const initWorkItemsRoot = ({ workspaceType, withTabs } = {}) => {
   const el = document.querySelector('#js-work-items');
 
   if (!el) {
@@ -42,12 +41,12 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
     hasOkrsFeature,
     hasSubepicsFeature,
     hasIssuableHealthStatusFeature,
-    hasCustomFieldsFeature,
     newCommentTemplatePaths,
     reportAbusePath,
     defaultBranch,
     initialSort,
     isSignedIn,
+    workItemType,
     hasEpicsFeature,
     showNewWorkItem,
     canCreateEpic,
@@ -72,7 +71,7 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
 
   const breadcrumbParams = { workItemType, isGroup };
 
-  if (workItemType === WORK_ITEM_TYPE_NAME_EPIC) {
+  if (isGroup) {
     listPath = epicsListPath;
     breadcrumbParams.listPath = epicsListPath;
   } else {
@@ -114,7 +113,6 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
       signInPath,
       hasIterationsFeature: parseBoolean(hasIterationsFeature),
       hasIssuableHealthStatusFeature: parseBoolean(hasIssuableHealthStatusFeature),
-      hasCustomFieldsFeature: parseBoolean(hasCustomFieldsFeature),
       reportAbusePath,
       groupPath,
       groupId,

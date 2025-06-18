@@ -13,8 +13,7 @@ Below are available schemas related to Cells and Organizations:
 
 | Schema | Description |
 | ------ | ----------- |
-| `gitlab_main` (deprecated) | This is being replaced with `gitlab_main_cell`, for the purpose of building the [Cells](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/cells/) architecture. |
-| `gitlab_main_cell`| To be renamed to `gitlab_main_org`. Use for all tables in the `main:` database that are for an Organization. For example, `projects` and `groups` |
+| `gitlab_main_cell`| Use for all tables in the `main:` database that are for an Organization. For example, `projects` and `groups` |
 | `gitlab_main_cell_setting` | All tables in the `main:` database related to cell settings. For example, `application_settings`. |
 | `gitlab_main_clusterwide` (deprecated) | All tables in the `main:` database where all rows, or a subset of rows needs to be present across the cluster, in the [Cells](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/cells/) architecture. For example, `plans`. For the [Cells 1.0 architecture](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/cells/iterations/cells-1.0/), there are no real clusterwide tables as each cell will have its own database. In effect, these tables will still be stored locally in each cell. |
 | `gitlab_main_cell_local` | For tables in the `main:` database that are related to features that is distinct for each cell. For example, `zoekt_nodes`, or `shards`. These cell-local tables should not have any foreign key references from/to organization tables. |
@@ -24,7 +23,7 @@ Below are available schemas related to Cells and Organizations:
 
 Most tables will require a [sharding key](../organization/_index.md#defining-a-sharding-key-for-all-organizational-tables) to be defined.
 
-To understand how existing tables are classified, you can use [this dashboard](https://cells-progress-tracker-gitlab-org-tenant-scale-g-f4ad96bf01d25f.gitlab.io/schema_migration).
+To understand how existing tables are classified, you can use [this dashboard](https://manojmj.gitlab.io/tenant-scale-schema-progress/).
 
 After a schema has been assigned, the merge request pipeline might fail due to one or more of the following reasons, which can be rectified by following the linked guidelines:
 
@@ -49,44 +48,25 @@ table in the table is related to `projects`, or `namespaces`.
 Another alternative is the `gitlab_main_cell_local` schema.
 
 Consult with the [Tenant Scale group](https://handbook.gitlab.com/handbook/engineering/infrastructure-platforms/tenant-scale/):
-If you believe you require a clusterwide feature, seek design input from the
-Tenant Scale group.
-Here are some considerations to think about:
+If you believe that the `gitlab_main_clusterwide` schema is more suitable for a
+table, seek approval from the Tenant Scale group. Here are some considerations
+to think about:
 
-- Can the feature to be scoped per Organization (or lower) instead ?
+- Can the feature be changed to be scoped to an Organization ?
 - The related feature must work on multiple cells, not just the legacy cell.
 - How would the related feature scale across many Organizations and Cells ?
-- How will data be stored ?
-- How will organizations reference the data consistently ?
-  Can you use globally unique identifiers ?
-- Does the data need to be consistent across different cells ?
-- Do not use database tables to store [static data](#static-data).
-
-## Creating a new schema
-
-Schemas should default to require a sharding key, as features should be scoped to an Organization by default.
-
-```yaml
-# db/gitlab_schemas/gitlab_ci.yaml
-require_sharding_key: true
-sharding_root_tables:
-  - projects
-  - namespaces
-  - organizations
-```
-
-Setting `require_sharding_key` to `true` means that tables assigned to that
-schema will require a `sharding_key` to be set.
-You will also need to configure the list of allowed `sharding_root_tables` that can be used as sharding keys for tables in this schema.
+- The underlying data must be consistent on different cells.
+  For example, do not use cell-local IDs as the primary identifier.
+  Rather use global IDs.
+- Do not use cluster-wide database tables to store [static data](#static-data).
+- Should only have a tiny amount of rows. Larger tables with many rows are not suitable to be cluster-wide tables.
+- Must not have references to / from other tables that will cause data issues when synchronized to other cells.
 
 ## Static data
 
-Problem: A database table is used to store static data.
-However, the primary key is not static because it uses an auto-incrementing sequence.
-This means the primary key is not globally consistent.
-
-References to this inconsistent primary key will create problems because the
-reference clashes across cells / organizations.
+Problem: A clusterwide database table is used to store static data.
+But, the primary key of the table is used as a global reference.
+This primary key is not globally consistent which creates problems.
 
 Example: The `plans` table on a given Cell has the following data:
 
