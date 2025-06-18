@@ -1095,7 +1095,7 @@ class Group < Namespace
   end
 
   def work_item_epic_milestones_feature_flag_enabled?
-    ::Feature.enabled?(:work_item_epic_milestones, root_ancestor, type: :beta)
+    feature_flag_enabled_for_self_or_ancestor?(:work_item_epic_milestones, type: :beta)
   end
 
   def work_item_status_feature_available?

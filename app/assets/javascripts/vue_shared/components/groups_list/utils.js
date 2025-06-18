@@ -51,7 +51,7 @@ export const renderDeleteSuccessToast = (item) => {
 
 export const renderLeaveSuccessToast = (group) => {
   toast(
-    sprintf(__('You left the "%{group_name}" group.'), {
+    sprintf(__("Left the '%{group_name}' group successfully."), {
       group_name: group.fullName,
     }),
   );

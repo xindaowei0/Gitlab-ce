@@ -1587,9 +1587,6 @@ msgstr ""
 msgid "%{title} webhook (for example, `%{example}`)."
 msgstr ""
 
-msgid "%{title}: %{exceptions}"
-msgstr ""
-
 msgid "%{tooltipText} image"
 msgstr ""
 
@@ -1756,9 +1753,6 @@ msgid "(%d closed)"
 msgid_plural "(%d closed)"
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "(%{count}) %{exceptions}"
-msgstr ""
 
 msgid "(%{mrCount} merged)"
 msgstr ""
@@ -4639,12 +4633,6 @@ msgstr ""
 msgid "AdminSettings|Enabled"
 msgstr ""
 
-msgid "AdminSettings|Enforce PIPL compliance"
-msgstr ""
-
-msgid "AdminSettings|Enforce PIPL compliance for all users"
-msgstr ""
-
 msgid "AdminSettings|Enforce invitation flow for groups and projects"
 msgstr ""
 
@@ -4720,9 +4708,6 @@ msgstr ""
 msgid "AdminSettings|Make new users' profiles private by default"
 msgstr ""
 
-msgid "AdminSettings|Manage PIPL compliance for all users"
-msgstr ""
-
 msgid "AdminSettings|Manage which integrations can be enabled on this instance."
 msgstr ""
 
@@ -4778,9 +4763,6 @@ msgid "AdminSettings|No required configuration"
 msgstr ""
 
 msgid "AdminSettings|Only enable search after installing the plugin, enabling indexing, and recreating the index."
-msgstr ""
-
-msgid "AdminSettings|PIPL compliance"
 msgstr ""
 
 msgid "AdminSettings|Package registry metadata to sync"
@@ -5741,6 +5723,9 @@ msgid "Agent not found for provided id."
 msgstr ""
 
 msgid "Agents"
+msgstr ""
+
+msgid "Agents Platform Index"
 msgstr ""
 
 msgid "AiAgents|Agent Name"
@@ -12817,9 +12802,6 @@ msgid "CiCatalogComponent|Mandatory"
 msgstr ""
 
 msgid "CiCatalogComponent|Name"
-msgstr ""
-
-msgid "CiCatalogComponent|The number of projects that used the component in the last 30 days."
 msgstr ""
 
 msgid "CiCatalogComponent|There was an error fetching this resource's components"
@@ -23346,6 +23328,9 @@ msgstr ""
 msgid "DuoAgentsPlatform|Failed to fetch workflows"
 msgstr ""
 
+msgid "DuoAgentsPlatform|Last updated"
+msgstr ""
+
 msgid "DuoAgentsPlatform|New Agent runs will appear here."
 msgstr ""
 
@@ -23356,9 +23341,6 @@ msgid "DuoAgentsPlatform|Prompt"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Status"
-msgstr ""
-
-msgid "DuoAgentsPlatform|Updated"
 msgstr ""
 
 msgid "DuoChat|%{linkStart}Learn how%{linkEnd} to set up Code Suggestions and Chat in your IDE. You can also use Chat in GitLab. Ask questions about:"
@@ -25702,11 +25684,6 @@ msgstr ""
 msgid "Except policy:"
 msgstr ""
 
-msgid "Exception"
-msgid_plural "Exceptions"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "Exceptions"
 msgstr ""
 
@@ -27837,10 +27814,10 @@ msgstr ""
 msgid "Geo|Must match with the %{codeStart}geo_node_name%{codeEnd} in %{codeStart}/etc/gitlab/gitlab.rb%{codeEnd}."
 msgstr ""
 
-msgid "Geo|No %{itemTitle} were found. If you believe this may be an error, please refer to the %{linkStart}Geo Troubleshooting%{linkEnd} documentation for more information."
+msgid "Geo|No %{replicable_type} were found. If you believe this may be an error, please refer to the %{linkStart}Geo Troubleshooting%{linkEnd} documentation for more information."
 msgstr ""
 
-msgid "Geo|No %{replicable_type} were found. If you believe this may be an error, please refer to the %{linkStart}Geo Troubleshooting%{linkEnd} documentation for more information."
+msgid "Geo|No %{replicable} were found. If you believe this may be an error, please refer to the %{linkStart}Geo Troubleshooting%{linkEnd} documentation for more information."
 msgstr ""
 
 msgid "Geo|No Geo site found"
@@ -28080,10 +28057,10 @@ msgstr ""
 msgid "Geo|The site is currently %{minutes_behind} behind the primary site."
 msgstr ""
 
-msgid "Geo|There are no %{itemTitle} to show"
+msgid "Geo|There are no %{replicable_type} to show"
 msgstr ""
 
-msgid "Geo|There are no %{replicable_type} to show"
+msgid "Geo|There are no %{replicable} to show"
 msgstr ""
 
 msgid "Geo|There was an error deleting the Geo Site"
@@ -31672,9 +31649,6 @@ msgstr ""
 msgid "IdentityVerification|Country or region"
 msgstr ""
 
-msgid "IdentityVerification|Email Verification"
-msgstr ""
-
 msgid "IdentityVerification|Email update is only offered once."
 msgstr ""
 
@@ -31723,12 +31697,6 @@ msgstr ""
 msgid "IdentityVerification|Maximum login attempts exceeded. Wait %{interval} and try again."
 msgstr ""
 
-msgid "IdentityVerification|Payment Method Verification"
-msgstr ""
-
-msgid "IdentityVerification|Phone Number Verification"
-msgstr ""
-
 msgid "IdentityVerification|Phone number"
 msgstr ""
 
@@ -31763,9 +31731,6 @@ msgid "IdentityVerification|Send code in %{timer}"
 msgstr ""
 
 msgid "IdentityVerification|Something went wrong. Please try again."
-msgstr ""
-
-msgid "IdentityVerification|Step %{stepIndex} of %{totalSteps}"
 msgstr ""
 
 msgid "IdentityVerification|Step %{stepNumber}: Verify a payment method"
@@ -36521,6 +36486,9 @@ msgstr ""
 msgid "Leave project"
 msgstr ""
 
+msgid "Left the '%{group_name}' group successfully."
+msgstr ""
+
 msgid "Legacy Prometheus integrations cannot currently be removed"
 msgstr ""
 
@@ -37642,9 +37610,6 @@ msgstr ""
 msgid "Maximum number of comments exceeded"
 msgstr ""
 
-msgid "Maximum number of files per project to be indexed"
-msgstr ""
-
 msgid "Maximum number of mirrors that can be synchronizing at the same time."
 msgstr ""
 
@@ -38174,9 +38139,6 @@ msgid "MemberRole|View LDAP synced users"
 msgstr ""
 
 msgid "MemberRole|View permissions"
-msgstr ""
-
-msgid "MemberRole|You can't delete this admin custom role until you delete all LDAP syncs that use it."
 msgstr ""
 
 msgid "MemberRole|You must fill out all required fields."
@@ -45759,12 +45721,6 @@ msgstr ""
 msgid "Pipelines|Pipeline syntax is correct. %{linkStart}Learn more%{linkEnd}"
 msgstr ""
 
-msgid "Pipelines|Preview inputs"
-msgstr ""
-
-msgid "Pipelines|Preview your inputs"
-msgstr ""
-
 msgid "Pipelines|Project cache successfully reset."
 msgstr ""
 
@@ -45835,9 +45791,6 @@ msgid "Pipelines|The GitLab CI configuration could not be updated."
 msgstr ""
 
 msgid "Pipelines|The branch or tag does not exist"
-msgstr ""
-
-msgid "Pipelines|The pipeline will run with these inputs:"
 msgstr ""
 
 msgid "Pipelines|There are currently no finished pipelines."
@@ -52148,9 +52101,6 @@ msgstr ""
 msgid "Reset token"
 msgstr ""
 
-msgid "Resize sidebar"
-msgstr ""
-
 msgid "Resolve"
 msgstr ""
 
@@ -55754,6 +55704,9 @@ msgstr ""
 msgid "SecurityOrchestration|Automate %{strongStart}vulnerability management%{strongEnd} workflows."
 msgstr ""
 
+msgid "SecurityOrchestration|Automatically configures scans to run only where needed for MR approval policies"
+msgstr ""
+
 msgid "SecurityOrchestration|Automatically selected runners"
 msgstr ""
 
@@ -55814,7 +55767,7 @@ msgstr ""
 msgid "SecurityOrchestration|Configuration"
 msgstr ""
 
-msgid "SecurityOrchestration|Configuration type"
+msgid "SecurityOrchestration|Configure exactly when and where scans should run"
 msgstr ""
 
 msgid "SecurityOrchestration|Configure policies to control whether individual users or service accounts can use %{linkStart}skip_ci%{linkEnd} to skip pipelines."
@@ -55838,7 +55791,7 @@ msgstr ""
 msgid "SecurityOrchestration|Create security policy"
 msgstr ""
 
-msgid "SecurityOrchestration|Custom"
+msgid "SecurityOrchestration|Custom configuration"
 msgstr ""
 
 msgid "SecurityOrchestration|Custom roles"
@@ -56114,6 +56067,9 @@ msgstr ""
 msgid "SecurityOrchestration|Merge request pipeline"
 msgstr ""
 
+msgid "SecurityOrchestration|Merge request security"
+msgstr ""
+
 msgid "SecurityOrchestration|Never"
 msgstr ""
 
@@ -56320,9 +56276,6 @@ msgstr ""
 msgid "SecurityOrchestration|Scan execution"
 msgstr ""
 
-msgid "SecurityOrchestration|Scan execution configuration"
-msgstr ""
-
 msgid "SecurityOrchestration|Scan execution policies can only be created by project owners."
 msgstr ""
 
@@ -56333,6 +56286,9 @@ msgid "SecurityOrchestration|Scan execution policies using `custom` scan action 
 msgstr ""
 
 msgid "SecurityOrchestration|Scan execution policy"
+msgstr ""
+
+msgid "SecurityOrchestration|Scan execution strategy"
 msgstr ""
 
 msgid "SecurityOrchestration|Scan will automatically choose a runner to run on because there are no tags exist on runners. You can %{linkStart}create a new tag in settings%{linkEnd}."
@@ -56483,9 +56439,6 @@ msgid "SecurityOrchestration|Summary"
 msgstr ""
 
 msgid "SecurityOrchestration|Summary of syntax changes:"
-msgstr ""
-
-msgid "SecurityOrchestration|Template"
 msgstr ""
 
 msgid "SecurityOrchestration|The compliance pipeline will continue to override the new pipeline execution policy until it is removed from the compliance framework configuration."
@@ -68131,7 +68084,7 @@ msgstr ""
 msgid "VirtualRegistry|Maven upstream has been updated."
 msgstr ""
 
-msgid "VirtualRegistry|Maven virtual registries"
+msgid "VirtualRegistry|Maven virtual registry"
 msgstr ""
 
 msgid "VirtualRegistry|Maven virtual registry was created"
@@ -71852,9 +71805,6 @@ msgstr ""
 msgid "You have used all seats in your subscription, so you cannot add new users."
 msgstr ""
 
-msgid "You left the \"%{group_name}\" group."
-msgstr ""
-
 msgid "You left the \"%{membershipable_human_name}\" %{source_type}."
 msgstr ""
 
@@ -73343,9 +73293,6 @@ msgid "does not belong to the top-level group of the namespace."
 msgstr ""
 
 msgid "does not exist"
-msgstr ""
-
-msgid "does not exist in %{table_name}"
 msgstr ""
 
 msgid "does not have a supported extension. Only %{extension_list} are supported"
