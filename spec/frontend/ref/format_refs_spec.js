@@ -13,9 +13,9 @@ import {
 describe('formatListBoxItems', () => {
   const FORMATTED_SELECTED = {
     text: DEFAULT_I18N.selected,
-    options: [{ text: 'selected', value: 'selected', default: undefined, protected: undefined }],
+    options: [{ text: 'main', value: 'main', default: undefined, protected: undefined }],
   };
-  const selected = { name: 'selected', value: 'selected' };
+  const selected = { name: 'main', value: 'main' };
 
   it.each`
     branches         | tags         | commits         | selectedRef  | expectedResult
@@ -39,14 +39,9 @@ describe('formatListBoxItems', () => {
   );
 
   it('filters selectedRef from other sections', () => {
-    const branches = [
-      { name: 'main', value: 'main' },
-      { name: 'feature', value: 'feature' },
-      { name: 'bugfix', value: 'bugfix' },
-    ];
-    const branchSelectedRef = branches[0]; // Assume first branch is selected
+    const branchSelectedRef = MOCK_BRANCHES[0]; // Assume first branch is selected
     const result = formatListBoxItems({
-      branches,
+      branches: MOCK_BRANCHES,
       tags: MOCK_TAGS,
       commits: MOCK_COMMITS,
       selectedRef: branchSelectedRef,

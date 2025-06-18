@@ -147,7 +147,7 @@ To skip confirmation when administrators reassign placeholder users:
 1. Under **Skip confirmation when administrators reassign placeholder users**, select the **Enabled** checkbox.
 
 When this setting is enabled, administrators can reassign contributions and memberships
-to non-bot users with any of the following states:
+to users with any of the following states:
 
 - `active`
 - `banned`
@@ -317,19 +317,6 @@ If you have enough resources, you can increase this number to process more concu
 
 To modify this setting, send an API request to `/api/v4/application/settings`
 with `concurrent_relation_batch_export_limit`.
-For more information, see [application settings API](../../api/settings.md).
-
-### Export batch size
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/194607) in GitLab 18.2.
-
-{{< /history >}}
-
-To further manage memory usage and database load, use the `relation_export_batch_size` setting to control the number of records processed in each batch during export operations.
-
-The default value is `50` records per batch. To modify this setting, send an API request to `/api/v4/application/settings` with `relation_export_batch_size`.
 For more information, see [application settings API](../../api/settings.md).
 
 ## Troubleshooting

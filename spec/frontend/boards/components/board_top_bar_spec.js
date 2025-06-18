@@ -62,7 +62,7 @@ describe('BoardTopBar', () => {
         healthStatusFeatureAvailable: false,
         hasCustomFieldsFeature: false,
         statusListsAvailable: false,
-        hasStatusFeature: false,
+        workItemStatusAvailable: false,
         ...provide,
       },
       stubs: { IssueBoardFilteredSearch },

@@ -83,7 +83,7 @@ module Integrations
             text: text
           }
 
-          Integrations::Clients::HTTP.post(
+          Gitlab::HTTP.post(
             response_url,
             body: Gitlab::Json.dump(body),
             headers: { 'Content-Type' => 'application/json' }

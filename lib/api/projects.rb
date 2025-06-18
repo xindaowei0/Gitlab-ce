@@ -96,13 +96,13 @@ module API
       def delete_project(user_project)
         permanently_remove = ::Gitlab::Utils.to_boolean(params[:permanently_remove])
 
-        if permanently_remove
+        if permanently_remove && user_project.adjourned_deletion_configured?
           error = immediately_delete_project_error(user_project)
 
           return render_api_error!(error, 400) if error
         end
 
-        if permanently_remove
+        if permanently_remove || !user_project.adjourned_deletion_configured?
           destroy_conditionally!(user_project) do
             ::Projects::DestroyService.new(user_project, current_user, {}).async_execute
           end
@@ -333,6 +333,7 @@ module API
       end
       post ':id/restore', feature_category: :system_access do
         authorize!(:remove_project, user_project)
+        break not_found! unless user_project.adjourned_deletion?
 
         result = ::Projects::RestoreService.new(user_project, current_user).execute
         if result[:status] == :success
