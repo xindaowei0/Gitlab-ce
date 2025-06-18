@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Organizations::GroupsController, feature_category: :organization do
+RSpec.describe Organizations::GroupsController, feature_category: :cell do
   let_it_be(:organization) { create(:organization) }
 
   describe 'GET #new' do

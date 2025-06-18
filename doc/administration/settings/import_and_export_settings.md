@@ -120,42 +120,6 @@ To allow mapping of imported user contributions to administrators:
 1. Scroll to **Allow contribution mapping to administrators**.
 1. Select the **Enabled** checkbox.
 
-## Skip confirmation when administrators reassign placeholder users
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/534330) in GitLab 18.1 [with a flag](../feature_flags.md) named `importer_user_mapping_allow_bypass_of_confirmation`. Disabled by default.
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
-
-{{< /alert >}}
-
-Prerequisites:
-
-- [User impersonation](../admin_area.md#user-impersonation) must be enabled on the GitLab instance.
-
-To skip confirmation when administrators reassign placeholder users:
-
-1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings > General**.
-1. Expand **Import and export settings**.
-1. Under **Skip confirmation when administrators reassign placeholder users**, select the **Enabled** checkbox.
-
-When this setting is enabled, administrators can reassign contributions and memberships
-to non-bot users with any of the following states:
-
-- `active`
-- `banned`
-- `blocked`
-- `blocked_pending_approval`
-- `deactivated`
-- `ldap_blocked`
-
 ## Max export size
 
 {{< history >}}
@@ -317,19 +281,6 @@ If you have enough resources, you can increase this number to process more concu
 
 To modify this setting, send an API request to `/api/v4/application/settings`
 with `concurrent_relation_batch_export_limit`.
-For more information, see [application settings API](../../api/settings.md).
-
-### Export batch size
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/194607) in GitLab 18.2.
-
-{{< /history >}}
-
-To further manage memory usage and database load, use the `relation_export_batch_size` setting to control the number of records processed in each batch during export operations.
-
-The default value is `50` records per batch. To modify this setting, send an API request to `/api/v4/application/settings` with `relation_export_batch_size`.
 For more information, see [application settings API](../../api/settings.md).
 
 ## Troubleshooting

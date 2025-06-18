@@ -54,12 +54,7 @@ if Gitlab.ee?
       Ai::TroubleshootJobEvent,
       Vulnerabilities::Archive,
       Vulnerabilities::ArchivedRecord,
-      Vulnerabilities::ArchiveExport,
-      Ai::ActiveContext::Code::EnabledNamespace,
-      Ai::ActiveContext::Code::Repository,
-      Ai::KnowledgeGraph::EnabledNamespace,
-      Ai::KnowledgeGraph::Replica,
-      Ai::KnowledgeGraph::Task
+      Vulnerabilities::ArchiveExport
     ])
 else
   Gitlab::Database::Partitioning.register_tables(

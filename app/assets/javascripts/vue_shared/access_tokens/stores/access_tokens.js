@@ -11,12 +11,11 @@ import {
 import { joinPaths } from '~/lib/utils/url_utility';
 import { s__ } from '~/locale';
 import { SORT_OPTIONS, DEFAULT_SORT } from '~/access_tokens/constants';
-import { serializeParams, update15DaysFromNow, updateUrlWithQueryParams } from '../utils';
+import { serializeParams, update2WeekFromNow, updateUrlWithQueryParams } from '../utils';
 
 /**
  * @typedef {{type: string, value: {data: string, operator: string}}} Filter
  * @typedef {Array<string|Filter>} Filters
- * @typedef {{isAsc: boolean, value: string}} Sorting
  */
 
 /**
@@ -24,12 +23,13 @@ import { serializeParams, update15DaysFromNow, updateUrlWithQueryParams } from '
  *
  * @param {Object} options
  * @param {string} options.url
+ * @param {string|number} options.id
  * @param {Object<string, string|number>} options.params
  * @param {string} options.sort
  */
-const fetchTokens = async ({ url, params, sort }) => {
+const fetchTokens = async ({ url, id, params, sort }) => {
   const { data, headers } = await axios.get(url, {
-    params: { sort, ...params },
+    params: { user_id: id, sort, ...params },
   });
   const { perPage, total } = parseIntPagination(normalizeHeaders(headers));
 
@@ -98,13 +98,14 @@ export const useAccessTokens = defineStore('accessTokens', {
     },
     async fetchStatistics() {
       try {
-        const updatedFilters = update15DaysFromNow();
+        const updatedFilters = update2WeekFromNow();
         this.statistics = await Promise.all(
           updatedFilters.map(async (stat) => {
             const params = serializeParams(stat.filters);
             const url = Api.buildUrl(this.urlShow.replace(':id', this.id));
             const { total } = await fetchTokens({
               url,
+              id: this.id,
               params,
               sort: this.sort,
             });
@@ -135,6 +136,7 @@ export const useAccessTokens = defineStore('accessTokens', {
         updateUrlWithQueryParams({ params: this.params, sort: this.sort });
         const { data, perPage, total } = await fetchTokens({
           url,
+          id: this.id,
           params: this.params,
           sort: this.sort,
         });
@@ -237,7 +239,7 @@ export const useAccessTokens = defineStore('accessTokens', {
       this.token = token;
     },
     /**
-     * @param {Sorting} sorting
+     * @param {{isAsc: boolean, value: string}} sorting
      */
     setSorting(sorting) {
       this.sorting = sorting;
@@ -246,29 +248,15 @@ export const useAccessTokens = defineStore('accessTokens', {
      * @param {Object} options
      *    @param {Filters} options.filters
      *    @param {number} options.id
-     *    @param {number} options.page
-     *    @param {boolean} options.showCreateForm
-     *    @param {Sorting} options.sorting
      *    @param {string} options.urlCreate
      *    @param {string} options.urlRevoke
      *    @param {string} options.urlRotate
      *    @param {string} options.urlShow
      */
-    setup({
-      filters,
-      id,
-      page,
-      showCreateForm,
-      sorting,
-      urlCreate,
-      urlRevoke,
-      urlRotate,
-      urlShow,
-    }) {
+    setup({ filters, id, page, sorting, urlCreate, urlRevoke, urlRotate, urlShow }) {
       this.filters = filters;
       this.id = id;
       this.page = page;
-      this.showCreateForm = showCreateForm;
       this.sorting = sorting;
       this.urlCreate = urlCreate;
       this.urlRevoke = urlRevoke;

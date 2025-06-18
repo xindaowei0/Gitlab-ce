@@ -140,7 +140,6 @@ describe('WorkItemDetail component', () => {
   const findDesignDropzone = () => wrapper.findComponent(DesignDropzone);
   const findWorkItemDetailInfo = () => wrapper.findByTestId('info-alert');
   const findShowSidebarButton = () => wrapper.findByTestId('work-item-show-sidebar-button');
-  const findRootNode = () => wrapper.findByTestId('work-item-detail');
 
   const mockDragEvent = ({ types = ['Files'], files = [], items = [] }) => {
     return { dataTransfer: { types, files, items } };
@@ -178,7 +177,6 @@ describe('WorkItemDetail component', () => {
       ]),
       isLoggedIn: isLoggedIn(),
       propsData: {
-        workItemFullPath: 'group/project',
         workItemId,
         isModal,
         workItemIid,
@@ -197,6 +195,7 @@ describe('WorkItemDetail component', () => {
           workItemsAlpha: workItemsAlphaEnabled,
         },
         hasSubepicsFeature,
+        fullPath: 'group/project',
         groupPath: 'group',
         hasLinkedItemsEpicsFeature,
       },
@@ -276,7 +275,7 @@ describe('WorkItemDetail component', () => {
     });
 
     it('updates the document title', () => {
-      expect(document.title).toEqual('Updated _title_ (#1) · Task · test-project-path');
+      expect(document.title).toEqual('Updated title (#1) · Task · test-project-path');
     });
 
     it('renders todos widget if logged in', () => {
@@ -930,11 +929,11 @@ describe('WorkItemDetail component', () => {
           items: [{ type: 'image/png' }],
         });
 
-        findRootNode().trigger('dragenter', dragEvent);
+        wrapper.trigger('dragenter', dragEvent);
         glIntersectionObserver.vm.$emit('appear');
         await nextTick();
 
-        findRootNode().trigger('dragover', dragEvent);
+        wrapper.trigger('dragover', dragEvent);
         glIntersectionObserver.vm.$emit('appear');
         await nextTick();
 
@@ -1374,32 +1373,5 @@ describe('WorkItemDetail component', () => {
         expect(findWorkItemDescription().props('uploadsPath')).toBe(uploadsPath);
       },
     );
-  });
-
-  it('sets `canPasteDesign` to true on work item notes focus event', async () => {
-    createComponent();
-    await waitForPromises();
-
-    expect(findWorkItemDesigns().props('canPasteDesign')).toBe(true);
-
-    findNotesWidget().vm.$emit('focus');
-    await nextTick();
-
-    expect(findWorkItemDesigns().props('canPasteDesign')).toBe(false);
-  });
-
-  it('sets `canPasteDesign` to false on work item notes blur event', async () => {
-    createComponent();
-    await waitForPromises();
-
-    findNotesWidget().vm.$emit('focus');
-    await nextTick();
-
-    expect(findWorkItemDesigns().props('canPasteDesign')).toBe(false);
-
-    findNotesWidget().vm.$emit('blur');
-    await nextTick();
-
-    expect(findWorkItemDesigns().props('canPasteDesign')).toBe(true);
   });
 });
