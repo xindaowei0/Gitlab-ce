@@ -57,6 +57,7 @@ spec/frontend/admin/abuse_report/components/reported_content_spec.js
 spec/frontend/admin/abuse_reports/components/abuse_reports_filtered_search_bar_spec.js
 spec/frontend/admin/broadcast_messages/components/base_spec.js
 spec/frontend/alert_management/components/alert_management_table_spec.js
+spec/frontend/analytics/shared/components/date_ranges_dropdown_spec.js
 spec/frontend/boards/board_list_spec.js
 spec/frontend/boards/components/board_content_sidebar_spec.js
 spec/frontend/boards/components/board_content_spec.js
@@ -124,6 +125,7 @@ spec/frontend/packages_and_registries/package_registry/components/details/pypi_i
 spec/frontend/packages_and_registries/settings/group/components/forwarding_settings_spec.js
 spec/frontend/packages_and_registries/settings/project/settings/components/cleanup_image_tags_spec.js
 spec/frontend/packages_and_registries/settings/project/settings/components/container_expiration_policy_spec.js
+spec/frontend/pages/projects/pipeline_schedules/shared/components/interval_pattern_input_spec.js
 spec/frontend/wikis/components/delete_wiki_modal_spec.js
 spec/frontend/performance_bar/index_spec.js
 spec/frontend/pipeline_wizard/components/step_spec.js

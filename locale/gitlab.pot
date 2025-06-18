@@ -12804,9 +12804,6 @@ msgstr ""
 msgid "CiCatalogComponent|Name"
 msgstr ""
 
-msgid "CiCatalogComponent|The number of projects that used the component in the last 30 days."
-msgstr ""
-
 msgid "CiCatalogComponent|There was an error fetching this resource's components"
 msgstr ""
 
@@ -21287,9 +21284,6 @@ msgid "Deleting branches"
 msgstr ""
 
 msgid "Deleting protected branches is blocked by security policies"
-msgstr ""
-
-msgid "Deletion in progress"
 msgstr ""
 
 msgid "Deletion scheduled at: %{time}"
@@ -38144,9 +38138,6 @@ msgstr ""
 msgid "MemberRole|View permissions"
 msgstr ""
 
-msgid "MemberRole|You can't delete this admin custom role until you delete all LDAP syncs that use it."
-msgstr ""
-
 msgid "MemberRole|You must fill out all required fields."
 msgstr ""
 
@@ -52107,9 +52098,6 @@ msgstr ""
 msgid "Reset token"
 msgstr ""
 
-msgid "Resize sidebar"
-msgstr ""
-
 msgid "Resolve"
 msgstr ""
 
@@ -62265,6 +62253,9 @@ msgstr ""
 msgid "The parent epic is confidential and can only contain confidential epics and issues"
 msgstr ""
 
+msgid "The parent group of this %{context} is pending deletion, so this %{context} will also be deleted on %{date}."
+msgstr ""
+
 msgid "The password for your GitLab account on %{gitlab_url} has successfully been changed."
 msgstr ""
 
@@ -63099,9 +63090,6 @@ msgstr ""
 msgid "This group and its subgroups and projects are pending deletion, and will be deleted on %{date}."
 msgstr ""
 
-msgid "This group and its subgroups are being deleted."
-msgstr ""
-
 msgid "This group can be restored until %{date}. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
@@ -63142,9 +63130,6 @@ msgid "This group is scheduled for deletion on %{date}. This action will permane
 msgstr ""
 
 msgid "This group is scheduled to be deleted on %{date}. You are about to delete this group, including its subgroups and projects, immediately. This action cannot be undone."
-msgstr ""
-
-msgid "This group will be deleted on %{date} because its parent group is scheduled for deletion."
 msgstr ""
 
 msgid "This incident is already escalated with '%{escalation_policy_name}'."
@@ -63464,9 +63449,6 @@ msgstr ""
 msgid "This project is archived and read-only. To resume pull mirroring, unarchive the project."
 msgstr ""
 
-msgid "This project is being deleted. Repository and other project resources are read-only."
-msgstr ""
-
 msgid "This project is licensed under the %{strong_start}%{license_name}%{strong_end}."
 msgstr ""
 
@@ -63492,9 +63474,6 @@ msgid "This project reached the limit of custom domains. (Max %d)"
 msgstr ""
 
 msgid "This project was scheduled for deletion, but failed with the following message:"
-msgstr ""
-
-msgid "This project will be deleted on %{date} because its parent group is scheduled for deletion."
 msgstr ""
 
 msgid "This project's pipeline configuration is located outside this repository"
@@ -71835,9 +71814,6 @@ msgstr ""
 msgid "You must have maintainer access to force delete a lock"
 msgstr ""
 
-msgid "You must provide a commit message"
-msgstr ""
-
 msgid "You must provide a file path"
 msgstr ""
 
@@ -73302,9 +73278,6 @@ msgid "does not belong to the top-level group of the namespace."
 msgstr ""
 
 msgid "does not exist"
-msgstr ""
-
-msgid "does not exist in %{table_name}"
 msgstr ""
 
 msgid "does not have a supported extension. Only %{extension_list} are supported"
