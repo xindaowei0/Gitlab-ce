@@ -81,14 +81,14 @@ class Projects::CompareController < Projects::ApplicationController
     return render_404 unless ::Feature.enabled?(:rapid_diffs, current_user, type: :wip) &&
       ::Feature.enabled?(:rapid_diffs_on_compare_show, current_user, type: :wip)
 
-    @show_whitespace_default = current_user.nil? || current_user.show_whitespace_in_diffs
-    @reload_stream_url = diffs_stream_namespace_project_compare_index_path(**compare_params)
-    @diff_files_endpoint = diff_files_metadata_namespace_project_compare_index_path(**compare_params)
-    @diff_file_endpoint = diff_file_namespace_project_compare_index_path(**compare_params)
-    @diffs_stats_endpoint = diffs_stats_namespace_project_compare_index_path(**compare_params)
-    @update_current_user_path = expose_path(api_v4_user_preferences_path)
+    @rapid_diffs_presenter = ::RapidDiffs::ComparePresenter.new(compare, self)
 
     show
+  end
+
+  # public because it's used for presenter method lookup
+  def compare_params
+    @compare_params ||= params.permit(:from, :to, :from_project_id, :straight, :to_project_id)
   end
 
   private
@@ -200,10 +200,6 @@ class Projects::CompareController < Projects::ApplicationController
       .find_by(source_project: source_project, source_branch: head_ref, target_branch: start_ref)
   end
   # rubocop: enable CodeReuse/ActiveRecord
-
-  def compare_params
-    @compare_params ||= params.permit(:from, :to, :from_project_id, :straight, :to_project_id)
-  end
 
   def diffs_resource(options = {})
     compare&.diffs(diff_options.merge(options))
