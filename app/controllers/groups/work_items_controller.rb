@@ -37,9 +37,11 @@ module Groups
     def handle_new_work_item_path
       return unless show_params[:iid] == 'new'
 
-      authenticate_user!
-
-      render :show
+      if group.supports_group_work_items?
+        render :show
+      else
+        not_found
+      end
     end
 
     def show_params

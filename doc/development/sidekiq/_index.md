@@ -173,13 +173,6 @@ class LimitedWorker
 end
 ```
 
-{{< alert type="warning" >}}
-
-Use only boolean feature flags (fully on/off) when rolling out the concurrency limit.
-Percentage-based rollouts with `Feature.current_request` can cause inconsistent behavior.
-
-{{< /alert >}}
-
 Alternatively, you can set a fixed limit directly:
 
 ```ruby
@@ -224,7 +217,7 @@ Sidekiq workers are deferred by two ways,
 
    To use the automatic deferring mechanism, worker has to opt-in by calling `defer_on_database_health_signal` with `gitlab_schema`, `delay_by` (time to delay) and tables (which is used by autovacuum db indicator) as it's parameters.
 
-   **Example**:
+   **Example:**
 
    ```ruby
     module Chaos

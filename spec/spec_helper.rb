@@ -224,7 +224,6 @@ RSpec.configure do |config|
   config.include_context 'when rendered has no HTML escapes', type: :view
   config.include_context 'with STI disabled', type: :model
 
-  include StubCurrentOrganization
   include StubFeatureFlags
   include StubSnowplow
   include StubMember
@@ -336,6 +335,10 @@ RSpec.configure do |config|
 
       # we need the `cleanup_data_source_work_item_data` disabled by default to prevent deletion of some data
       stub_feature_flags(cleanup_data_source_work_item_data: false)
+
+      # Since we are very early in the Vue migration, there isn't much value in testing when the feature flag is enabled
+      # Please see https://gitlab.com/gitlab-org/gitlab/-/issues/523493 for tracking revisiting this.
+      stub_feature_flags(your_work_groups_vue: false)
 
       # Since we are very early in development of this feature, it might cause unexpected behaviors when the flag is enabled
       # Please see https://gitlab.com/groups/gitlab-org/-/epics/17781 for tracking the progress.

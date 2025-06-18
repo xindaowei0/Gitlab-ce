@@ -686,10 +686,6 @@ class User < ApplicationRecord
     .includes(:projects)
   end
 
-  scope :with_organization_user_details, -> do
-    includes(organization_user_details: [:organization])
-  end
-
   scope :left_join_user_detail, -> { left_joins(:user_detail) }
   scope :preload_user_detail, -> { preload(:user_detail) }
 
@@ -2217,7 +2213,7 @@ class User < ApplicationRecord
 
   def todos_pending_count(force: false)
     Rails.cache.fetch(['users', id, 'todos_pending_count'], force: force, expires_in: COUNT_CACHE_VALIDITY_PERIOD) do
-      TodosFinder.new(users: self, state: :pending).execute.count
+      TodosFinder.new(self, state: :pending).execute.count
     end
   end
 

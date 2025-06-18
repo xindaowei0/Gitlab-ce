@@ -228,7 +228,7 @@ export default {
   },
   i18n: {
     selectReviewer: __('Select reviewer'),
-    unassign: __('Unassign all'),
+    unassign: __('Unassign'),
   },
 };
 </script>
