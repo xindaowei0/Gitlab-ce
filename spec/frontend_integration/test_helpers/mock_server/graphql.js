@@ -20,10 +20,4 @@ const graphqlResolvers = {
 const buildGraphqlSchema = memoize(() => buildSchema(getGraphqlSchema().loc.source.body));
 
 export const graphqlQuery = (query, variables, schema) =>
-  graphql({
-    schema: buildGraphqlSchema(),
-    source: query,
-    rootValue: graphqlResolvers,
-    contextValue: schema,
-    variableValues: variables,
-  });
+  graphql(buildGraphqlSchema(), query, graphqlResolvers, schema, variables);

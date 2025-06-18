@@ -81,10 +81,16 @@ describe('WorkItemProjectsListbox', () => {
       removeLocalstorageFrequentItems();
 
       findDropdown().vm.$emit('shown');
+
       await nextTick();
+
       await findDropdownItemFor(namespaceProjectsData[0].fullPath).trigger('click');
 
-      expect(wrapper.emitted('selectProject').pop()).toEqual([namespaceProjectsData[0].fullPath]);
+      await nextTick();
+
+      const emitted = wrapper.emitted('selectProject');
+
+      expect(emitted[0][0]).toBe(namespaceProjectsData[0].fullPath);
     });
 
     it('renders recent projects if present', async () => {
@@ -106,10 +112,16 @@ describe('WorkItemProjectsListbox', () => {
       setLocalstorageFrequentItems();
 
       findDropdown().vm.$emit('shown');
+
       await nextTick();
+
       await findRecentDropdownItemAt(0).trigger('click');
 
-      expect(wrapper.emitted('selectProject').pop()).toEqual([namespaceProjectsData[1].fullPath]);
+      await nextTick();
+
+      const emitted = wrapper.emitted('selectProject');
+
+      expect(emitted[0][0]).toBe(namespaceProjectsData[1].fullPath);
     });
 
     it('supports filtering recent projects via search input', async () => {
@@ -133,11 +145,12 @@ describe('WorkItemProjectsListbox', () => {
       expect(content.at(0).text()).toContain(namespaceProjectsData[0].name);
     });
 
-    it('default-selects the first project from the API when there is no `selectedProjectFullPath`', async () => {
-      findDropdown().vm.$emit('shown');
-      await nextTick();
-
-      expect(wrapper.emitted('selectProject')).toEqual([[namespaceProjectsData[0].fullPath]]);
+    it('filters out archived projects', () => {
+      expect(namespaceProjectsFormLinksWidgetResolver).toHaveBeenCalledWith(
+        expect.objectContaining({
+          includeArchived: false,
+        }),
+      );
     });
   });
 
@@ -161,17 +174,23 @@ describe('WorkItemProjectsListbox', () => {
     it('auto-selects the current project', async () => {
       await nextTick();
 
-      expect(findDropdownToggle().text()).toBe(namespaceProjectsData[0].name);
+      expect(findDropdownToggle().text()).toContain(namespaceProjectsData[0].nameWithNamespace);
     });
 
     it('supports selecting a project', async () => {
       removeLocalstorageFrequentItems();
 
       findDropdown().vm.$emit('shown');
+
       await nextTick();
+
       await findDropdownItemFor(namespaceProjectsData[1].fullPath).trigger('click');
 
-      expect(wrapper.emitted('selectProject').pop()).toEqual([namespaceProjectsData[1].fullPath]);
+      await nextTick();
+
+      const emitted = wrapper.emitted('selectProject');
+
+      expect(emitted[0][0]).toBe(namespaceProjectsData[1].fullPath);
     });
 
     it('renders recent projects if present', async () => {
@@ -193,10 +212,16 @@ describe('WorkItemProjectsListbox', () => {
       setLocalstorageFrequentItems();
 
       findDropdown().vm.$emit('shown');
+
       await nextTick();
+
       await findRecentDropdownItemAt(0).trigger('click');
 
-      expect(wrapper.emitted('selectProject').pop()).toEqual([namespaceProjectsData[1].fullPath]);
+      await nextTick();
+
+      const emitted = wrapper.emitted('selectProject');
+
+      expect(emitted[0][0]).toBe(namespaceProjectsData[1].fullPath);
     });
 
     it('supports filtering recent projects via search input', async () => {
@@ -218,6 +243,14 @@ describe('WorkItemProjectsListbox', () => {
 
       expect(content).toHaveLength(1);
       expect(content.at(0).text()).toContain(namespaceProjectsData[0].name);
+    });
+
+    it('filters out archived projects', () => {
+      expect(namespaceProjectsFormLinksWidgetResolver).toHaveBeenCalledWith(
+        expect.objectContaining({
+          includeArchived: false,
+        }),
+      );
     });
   });
 

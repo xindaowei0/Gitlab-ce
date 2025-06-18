@@ -5,7 +5,7 @@ require 'spec_helper'
 RSpec.describe GroupsController, :with_current_organization, factory_default: :keep, feature_category: :code_review_workflow do
   include ExternalAuthorizationServiceHelpers
   include AdminModeHelper
-  include Namespaces::DeletableHelper
+  include NamespacesHelper
 
   let_it_be(:group_organization) { current_organization }
   let_it_be_with_refind(:group) { create_default(:group, :public, organization: group_organization) }
@@ -112,7 +112,7 @@ RSpec.describe GroupsController, :with_current_organization, factory_default: :k
 
       let_it_be(:subgroup) { create(:group, :private, parent: group) }
       let(:ancestor_notice_regex) do
-        /This group will be deleted on .* because its parent group is scheduled for deletion\./
+        /The parent group of this group is pending deletion, so this group will also be deleted on .*./
       end
 
       subject(:get_show) { get :show, params: { id: subgroup.to_param } }
@@ -588,10 +588,11 @@ RSpec.describe GroupsController, :with_current_organization, factory_default: :k
           it 'returns json with message' do
             subject
 
+            # FIXME: Replace `group.marked_for_deletion_on` with `group` after https://gitlab.com/gitlab-org/gitlab/-/work_items/527085
             expect(json_response['message'])
             .to eq(
               "'#{group.name}' has been scheduled for deletion and will be deleted on " \
-                "#{permanent_deletion_date_formatted(group)}.")
+                "#{permanent_deletion_date_formatted(group.marked_for_deletion_on)}.")
           end
         end
       end
