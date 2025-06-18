@@ -140,7 +140,6 @@ describe('WorkItemDetail component', () => {
   const findDesignDropzone = () => wrapper.findComponent(DesignDropzone);
   const findWorkItemDetailInfo = () => wrapper.findByTestId('info-alert');
   const findShowSidebarButton = () => wrapper.findByTestId('work-item-show-sidebar-button');
-  const findRootNode = () => wrapper.findByTestId('work-item-detail');
 
   const mockDragEvent = ({ types = ['Files'], files = [], items = [] }) => {
     return { dataTransfer: { types, files, items } };
@@ -930,11 +929,11 @@ describe('WorkItemDetail component', () => {
           items: [{ type: 'image/png' }],
         });
 
-        findRootNode().trigger('dragenter', dragEvent);
+        wrapper.trigger('dragenter', dragEvent);
         glIntersectionObserver.vm.$emit('appear');
         await nextTick();
 
-        findRootNode().trigger('dragover', dragEvent);
+        wrapper.trigger('dragover', dragEvent);
         glIntersectionObserver.vm.$emit('appear');
         await nextTick();
 
