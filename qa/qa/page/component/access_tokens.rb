@@ -70,7 +70,7 @@ module QA
         end
 
         def check_api
-          click_element('api-label')
+          check_element('api-checkbox', true)
         end
 
         def click_create_token_button
@@ -78,9 +78,7 @@ module QA
         end
 
         def created_access_token
-          within_element('access-token-section') do
-            find_element('created-access-token-field').value
-          end
+          find_element('created-access-token-field').value
         end
 
         def fill_expiry_date(date)
@@ -92,10 +90,6 @@ module QA
           end
 
           fill_element('expiry-date-field', date)
-        end
-
-        def has_token_row_for_name?(token_name)
-          page.has_css?('tr', text: token_name, wait: 1.0)
         end
 
         def first_token_row_for_name(token_name)
