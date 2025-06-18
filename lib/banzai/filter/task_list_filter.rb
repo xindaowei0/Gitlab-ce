@@ -59,8 +59,13 @@ module Banzai
 
       override :render_item_checkbox
       def render_item_checkbox(item)
+        source = item.source.gsub(/^\s*\[[ x]\]\s*/, '').strip
+        truncated_source = source.length > 100 ? source[0..100].gsub(/\s\w+\s*$/, '…') : source
+        aria_label = format(_('Check option: %{option}'), option: truncated_source)
+
         %(<task-button></task-button><input type="checkbox"
           class="task-list-item-checkbox"
+          aria-label="#{aria_label}"
           #{'checked="checked"' if item.complete?}
           #{'data-inapplicable' if inapplicable?(item)}
           disabled="disabled"/>)
