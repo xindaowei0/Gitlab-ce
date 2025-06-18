@@ -68,7 +68,7 @@ of a merge request. Each **Reviewer** shows the status to the right of the user'
 
 {{< history >}}
 
-- Enhanced reviewer drawer [introduced](https://gitlab.com/groups/gitlab-org/-/epics/12878) in GitLab 17.5 [with a flag](../../../../administration/feature_flags/_index.md) named `reviewer_assign_drawer`.
+- Enhanced reviewer drawer [introduced](https://gitlab.com/groups/gitlab-org/-/epics/12878) in GitLab 17.5 [with a flag](../../../../administration/feature_flags.md) named `reviewer_assign_drawer`.
 - [Enabled](https://gitlab.com/gitlab-org/gitlab/-/issues/467205) on GitLab.com and GitLab Self-Managed in GitLab 17.5.
 - [Feature flag](https://gitlab.com/gitlab-org/gitlab/-/issues/467205) `reviewer_assign_drawer` removed in GitLab 17.8.
 
@@ -172,14 +172,14 @@ Pending comments display information about delayed actions. GitLab does not perf
 
 ## Submit a review
 
-To submit your completed review:
+To submit your completed review, you can:
 
 - Use the `/submit_review` [quick action](../../quick_actions.md) in the text of a non-review comment.
-- On the top right, select **Your review**, then select **Submit review**.
+- Select **Finish review**, then select **Submit review** at the bottom of the dialog.
   In the dialog, you can supply a **Summary comment**, approve (or reject) the merge request, and
   include quick actions:
 
-  ![Finish review with comment](img/mr_summary_comment_v18_0.png)
+  ![Finish review with comment](img/mr_summary_comment_v16_9.png)
 
 When you submit your review, GitLab:
 
@@ -204,7 +204,7 @@ When you submit your review, GitLab:
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/430728) in GitLab 16.11 [with a flag](../../../../administration/feature_flags/_index.md) named `mr_reviewer_requests_changes`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/430728) in GitLab 16.11 [with a flag](../../../../administration/feature_flags.md) named `mr_reviewer_requests_changes`. Disabled by default.
 - Enabled by default [on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/451211) and [GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/158226) in GitLab 17.2.
 - [Feature flag removed](https://gitlab.com/gitlab-org/gitlab/-/issues/451211) in GitLab 17.3.
 
@@ -212,7 +212,7 @@ When you submit your review, GitLab:
 
 A reviewer [requesting changes](#submit-a-review) blocks a merge request from merging.
 When this happens, the merge request reports area shows the message
-**The change requests must be completed or resolved**. To unblock the merge request,
+**The change requests must be completed or resolved.** To unblock the merge request,
 the reviewer who requested changes should [re-review and approve](#re-request-a-review) the merge request.
 
 ### Remove a change request
