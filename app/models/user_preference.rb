@@ -12,7 +12,7 @@ class UserPreference < ApplicationRecord
   belongs_to :user
   belongs_to :home_organization, class_name: "Organizations::Organization", optional: true
 
-  columns_changing_default :organization_groups_projects_display
+  columns_changing_default :organization_groups_projects_display, :text_editor_type
 
   scope :with_user, -> { joins(:user) }
   scope :gitpod_enabled, -> { where(gitpod_enabled: true) }
@@ -52,6 +52,7 @@ class UserPreference < ApplicationRecord
   attribute :project_shortcut_buttons, default: true
   attribute :keyboard_shortcuts_enabled, default: true
   attribute :dpop_enabled, default: false
+  attribute :text_editor_type, default: 2
 
   enum :visibility_pipeline_id_type, { id: 0, iid: 1 }, scopes: false
 

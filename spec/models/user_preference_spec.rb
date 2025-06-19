@@ -372,6 +372,15 @@ RSpec.describe UserPreference, feature_category: :user_profile do
         end
       end
     end
+
+    context 'when creating a new user' do
+      it 'sets rich text editor as default' do
+        pref = described_class.new
+        expect(pref.text_editor_type).to eq('rich_text_editor')
+        expect(pref.text_editor).to eq('rich_text_editor')
+        expect(pref.default_text_editor_enabled).to be true
+      end
+    end
   end
 
   describe '#default_text_editor_enabled' do
