@@ -107,7 +107,6 @@ export async function mountIssuesListApp() {
     releasesPath,
     resetPath,
     rssPath,
-    projectNamespaceFullPath,
     showNewIssueLink,
     signInPath,
     wiCanAdminLabel,
@@ -117,8 +116,6 @@ export async function mountIssuesListApp() {
     wiNewCommentTemplatePaths,
     hasLinkedItemsEpicsFeature,
     timeTrackingLimitToHours,
-    hasSubepicsFeature,
-    hasStatusFeature,
   } = el.dataset;
 
   return new Vue({
@@ -180,7 +177,6 @@ export async function mountIssuesListApp() {
       newProjectPath,
       releasesPath,
       rssPath,
-      projectNamespaceFullPath,
       showNewIssueLink: parseBoolean(showNewIssueLink),
       signInPath,
       // For CsvImportExportButtons component
@@ -204,11 +200,10 @@ export async function mountIssuesListApp() {
       issuesListPath: wiIssuesListPath,
       labelsManagePath: wiLabelsManagePath,
       reportAbusePath: wiReportAbusePath,
-      hasSubepicsFeature: parseBoolean(hasSubepicsFeature),
+      hasSubepicsFeature: false,
       hasLinkedItemsEpicsFeature: parseBoolean(hasLinkedItemsEpicsFeature),
       commentTemplatePaths: JSON.parse(wiNewCommentTemplatePaths),
       timeTrackingLimitToHours: parseBoolean(timeTrackingLimitToHours),
-      hasStatusFeature: parseBoolean(hasStatusFeature),
     },
     render: (createComponent) => createComponent(IssuesListApp),
   });

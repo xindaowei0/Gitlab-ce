@@ -8,10 +8,10 @@ module Gitlab
         class LabelFilter < Issuables::LabelFilter
           extend ::Gitlab::Utils::Override
 
-          def initialize(stage:, **kwargs)
+          def initialize(stage:, project:, group:, **kwargs)
             @stage = stage
 
-            super(**kwargs)
+            super(project: project, group: group, **kwargs)
           end
 
           private

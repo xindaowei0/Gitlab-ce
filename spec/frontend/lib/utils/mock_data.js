@@ -81,24 +81,18 @@ export const secretDetectionFindings = [
   {
     message: 'Hello world! glpat-mGYFaXBmNLvLmrEb7xdf',
     type: 'GitLab personal access token',
-    secret: 'glpat-mGYFaXBmNLvLmrEb7xdf',
+    redactedString: 'glpat*****************7xdf',
   },
 
   {
     message: 'Second token: gldt-cgyKc1k_AsnEpmP-5fRL',
     type: 'GitLab Deploy Token',
-    secret: 'gldt-cgyKc1k_AsnEpmP-5fRL',
+    redactedString: 'gldt-****************5fRL',
   },
 
   {
-    message: 'Third token: feed_token=ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+    message: 'third token: feed_token=ABCDEFGHIJKLMNOPQRSTUVWXYZ',
     type: 'Feed Token',
-    secret: 'feed_token=ABCDEFGHIJKLMNOPQRST',
-  },
-
-  {
-    message: 'Repeated token: glpat-mGYFaXBmNLvLmrEb7xdf glpat-mGYFaXBmNLvLmrEb7xdf',
-    type: 'GitLab personal access token',
-    secret: 'glpat-mGYFaXBmNLvLmrEb7xdf',
+    redactedString: 'feed_**********************QRST',
   },
 ];

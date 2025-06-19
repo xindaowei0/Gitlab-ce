@@ -33,7 +33,7 @@
 
   .sidebar-collapsed-icon {
     .btn {
-      @apply gl-bg-subtle;
+      background-color: $gray-10;
     }
 
     &:not(.disabled) {
@@ -362,7 +362,7 @@
 
     &:hover {
       @apply gl-text-default;
-      @apply gl-bg-strong;
+      background: $gray-50;
     }
 
     &:hover,

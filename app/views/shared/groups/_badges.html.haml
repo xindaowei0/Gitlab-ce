@@ -1,8 +1,3 @@
-- return unless deletion_in_progress_or_scheduled_in_hierarchy_chain?(group)
+- return unless group.self_or_ancestor_marked_for_deletion
 
-- css_class = local_assigns.fetch(:css_class, '')
-
-- if group.self_deletion_in_progress?
-  = render Pajamas::BadgeComponent.new(_('Deletion in progress'), variant: 'warning', class: css_class)
-- else
-  = render Pajamas::BadgeComponent.new(_('Pending deletion'), variant: 'warning', class: css_class)
+= render Pajamas::BadgeComponent.new(_('Pending deletion'), variant: 'warning')

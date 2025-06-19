@@ -330,9 +330,7 @@ RSpec.describe Atlassian::JiraConnect::Serializers::DeploymentEntity, feature_ca
           last_deploy.update!(ref: 'foo')
         end
 
-        it 'extracts issue keys from commits made since the last deploy regardless of ref' do
-          expect(subject.issue_keys).to contain_exactly('add a', 'add d')
-        end
+        it_behaves_like 'ignores that deployment'
       end
 
       context 'when the deploy was not successful' do
