@@ -11,8 +11,7 @@ time_frame: 7d
 data_source: redis_hll
 instrumentation_class: RedisHLLMetric
 options:
-  events:
-  - i_package_debian_user
+  events: []
 tiers:
 - free
 - premium

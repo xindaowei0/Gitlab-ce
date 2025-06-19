@@ -16,8 +16,7 @@ data_category: optional
 instrumentation_class: RedisHLLMetric
 performance_indicator_type: []
 options:
-  events:
-  - i_quickactions_remind_me
+  events: []
 tiers:
 - free
 - premium

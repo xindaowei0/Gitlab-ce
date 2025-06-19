@@ -9,8 +9,7 @@ time_frame: 28d
 data_source: redis_hll
 instrumentation_class: RedisHLLMetric
 options:
-  events:
-  - g_edit_by_sse
+  events: []
 tiers:
 - free
 - premium

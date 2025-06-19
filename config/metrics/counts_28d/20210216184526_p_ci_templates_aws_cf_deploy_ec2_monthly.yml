@@ -13,8 +13,7 @@ time_frame: 28d
 data_source: redis_hll
 instrumentation_class: RedisHLLMetric
 options:
-  events:
-  - p_ci_templates_aws_cf_deploy_ec2
+  events: []
 tiers:
 - free
 - premium

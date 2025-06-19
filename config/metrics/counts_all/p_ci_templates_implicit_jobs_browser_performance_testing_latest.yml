@@ -17,7 +17,6 @@ tiers:
 - premium
 - ultimate
 options:
-  events:
-  - p_ci_templates_implicit_jobs_browser_performance_testing_latest
+  events: []
 removed_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/90163
 milestone_removed: '15.5'

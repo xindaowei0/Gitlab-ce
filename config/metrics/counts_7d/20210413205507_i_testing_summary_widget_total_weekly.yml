@@ -15,8 +15,7 @@ time_frame: 7d
 data_source: redis_hll
 instrumentation_class: RedisHLLMetric
 options:
-  events:
-    - i_testing_summary_widget_total
+  events: []
 tiers:
 - free
 - premium

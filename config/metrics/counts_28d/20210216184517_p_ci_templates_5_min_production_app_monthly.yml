@@ -10,8 +10,7 @@ time_frame: 28d
 data_source: redis_hll
 instrumentation_class: RedisHLLMetric
 options:
-  events:
-  - p_ci_templates_5_min_production_app
+  events: []
 tiers:
 - free
 - premium

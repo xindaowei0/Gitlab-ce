@@ -15,8 +15,7 @@ time_frame:
 data_source: redis_hll
 instrumentation_class: RedisHLLMetric
 options:
-  events:
-    - users_visiting_testing_manage_license_compliance
+  events: []
 tiers:
   - free
   - premium

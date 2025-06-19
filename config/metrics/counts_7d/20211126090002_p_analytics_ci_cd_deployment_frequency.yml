@@ -11,8 +11,7 @@ time_frame: 7d
 data_source: redis_hll
 instrumentation_class: RedisHLLMetric
 options:
-  events:
-  - p_analytics_ci_cd_deployment_frequency
+  events: []
 tiers:
   - free
   - premium
