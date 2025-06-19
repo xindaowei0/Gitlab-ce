@@ -266,16 +266,13 @@ export default {
   },
   mounted() {
     const DEFAULT_TEMPLATE_NAME = 'default';
-    const templateNameFromRoute =
-      this.$route.query[paramName] || this.$route.query[oldParamNameFromPreWorkItems];
-    const templateName = !this.isNewWorkItemRoute
-      ? DEFAULT_TEMPLATE_NAME
-      : templateNameFromRoute || DEFAULT_TEMPLATE_NAME;
+    if (this.isCreateFlow) {
+      const templateName = !this.isNewWorkItemRoute
+        ? DEFAULT_TEMPLATE_NAME
+        : this.$route.query[paramName] ||
+          this.$route.query[oldParamNameFromPreWorkItems] ||
+          DEFAULT_TEMPLATE_NAME;
 
-    // Ensure that template is set during Create Flow only if any of the following is true:;
-    // - Template name is present in URL.
-    // - Description is empty.
-    if (this.isCreateFlow && (templateNameFromRoute || this.descriptionText.trim() === '')) {
       this.selectedTemplate = {
         name: templateName,
         projectId: null,
@@ -331,7 +328,6 @@ export default {
         if (this.descriptionTemplate === this.descriptionText) {
           return;
         }
-
         if (!isUnchangedTemplate && (isDirty || hasContent)) {
           this.showTemplateApplyWarning = true;
         } else {
@@ -354,17 +350,9 @@ export default {
       this.isEditing = true;
       this.wasEdited = true;
 
-      if (this.createFlow) {
-        this.descriptionText = this.workItemDescription?.description;
-      } else {
-        const draftDescription = getDraft(this.autosaveKey) || '';
-        if (draftDescription.trim() !== '') {
-          this.descriptionText = draftDescription;
-        } else {
-          this.descriptionText = this.workItemDescription?.description;
-        }
-      }
-
+      this.descriptionText = this.createFlow
+        ? this.workItemDescription?.description
+        : getDraft(this.autosaveKey) || this.workItemDescription?.description;
       this.initialDescriptionText = this.descriptionText;
 
       await this.$nextTick();
@@ -412,15 +400,9 @@ export default {
       this.conflictedDescription = '';
       this.initialDescriptionText = this.descriptionText;
     },
-    setDescriptionText(newText, onMountInit = false) {
+    setDescriptionText(newText) {
       this.descriptionText = newText;
-      // Ensure that we don't update the draft on mount during create mode as
-      // it will otherwise overwrite localStorage and previously saved data
-      // will be lost. See vue_shared/components/markdown/markdown_editor.vue
-      // mounted hook where onMountInit boolean is passed with $emit('input').
-      if (!onMountInit || !this.isCreateFlow) {
-        this.$emit('updateDraft', this.descriptionText);
-      }
+      this.$emit('updateDraft', this.descriptionText);
       updateDraft(this.autosaveKey, this.descriptionText);
     },
     handleDescriptionTextUpdated(newText) {
@@ -475,20 +457,6 @@ export default {
         this.onInput();
       }
     },
-    handleEscape() {
-      // Don't cancel if autosuggest open in plain text editor
-      if (
-        !this.$refs.markdownEditor.$el
-          .querySelector('textarea')
-          ?.classList.contains('at-who-active')
-      ) {
-        if (this.isCreateFlow) {
-          this.$emit('cancelCreate');
-        } else {
-          this.cancelEditing();
-        }
-      }
-    },
   },
 };
 </script>
@@ -536,7 +504,6 @@ export default {
           </template>
         </gl-alert>
         <markdown-editor
-          ref="markdownEditor"
           :value="descriptionText"
           :render-markdown-path="markdownPreviewPath"
           :markdown-docs-path="$options.markdownDocsPath"
@@ -552,7 +519,6 @@ export default {
           @input="setDescriptionText"
           @keydown.meta.enter="updateWorkItem"
           @keydown.ctrl.enter="updateWorkItem"
-          @keydown.esc.stop="handleEscape"
         />
         <div class="gl-flex">
           <gl-alert
@@ -614,7 +580,6 @@ export default {
     </gl-form>
     <work-item-description-rendered
       v-else
-      :full-path="fullPath"
       :work-item-description="workItemDescription"
       :work-item-id="workItemId"
       :work-item-type="workItemType"
