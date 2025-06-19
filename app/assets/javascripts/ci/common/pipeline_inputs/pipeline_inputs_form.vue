@@ -6,6 +6,7 @@ import { s__ } from '~/locale';
 import { createAlert } from '~/alert';
 import { reportToSentry } from '~/ci/utils';
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
+import HelpPageLink from '~/vue_shared/components/help_page_link/help_page_link.vue';
 import { DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/constants';
 import InputsTableSkeletonLoader from './pipeline_inputs_table/inputs_table_skeleton_loader.vue';
 import PipelineInputsTable from './pipeline_inputs_table/pipeline_inputs_table.vue';
@@ -23,6 +24,7 @@ export default {
     GlCollapsibleListbox,
     GlButton,
     PipelineInputsPreviewDrawer,
+    HelpPageLink,
   },
   inject: ['projectPath'],
   props: {
@@ -288,12 +290,11 @@ export default {
     "
     :title="s__('Pipelines|Inputs')"
   >
-    <template #actions>
+    <template v-if="hasInputs" #actions>
       <gl-button
         category="secondary"
         variant="confirm"
         size="small"
-        :disabled="!hasInputs"
         @click="showPreviewDrawer = true"
       >
         {{ s__('Pipelines|Preview inputs') }}
@@ -307,7 +308,6 @@ export default {
         :search-placeholder="s__('Pipelines|Search input name')"
         :show-select-all-button-label="__('Select all')"
         :reset-button-label="__('Clear')"
-        :disabled="!hasInputs"
         searchable
         multiple
         placement="bottom-end"
@@ -338,12 +338,17 @@ export default {
         />
         {{ emptySelectionText }}
       </div>
-      <div v-else class="gl-flex gl-justify-center gl-text-subtle">
+      <div v-else class="gl-text-center gl-text-subtle" data-testid="no-inputs-empty-state">
         {{ s__('Pipelines|There are no inputs for this configuration.') }}
+
+        <help-page-link href="ci/inputs/_index.md">
+          {{ s__('Pipelines|How do I use inputs?') }}
+        </help-page-link>
       </div>
     </template>
 
     <pipeline-inputs-preview-drawer
+      v-if="hasInputs"
       :open="showPreviewDrawer"
       :inputs="inputs"
       @close="showPreviewDrawer = false"
