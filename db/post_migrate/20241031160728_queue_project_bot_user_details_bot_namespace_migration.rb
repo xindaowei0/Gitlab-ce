@@ -3,7 +3,7 @@
 class QueueProjectBotUserDetailsBotNamespaceMigration < Gitlab::Database::Migration[2.2]
   milestone '17.6'
 
-  restrict_gitlab_migration gitlab_schema: :gitlab_main_user
+  restrict_gitlab_migration gitlab_schema: :gitlab_main_clusterwide
 
   MIGRATION = "ProjectBotUserDetailsBotNamespaceMigration"
   DELAY_INTERVAL = 2.minutes
