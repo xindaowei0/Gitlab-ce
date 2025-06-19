@@ -36,8 +36,17 @@ include:
 .clickhouse-setup:
   script:
     - !reference [.base-script, script]
-    - cp config/click_house.yml.example config/click_house.yml
-    - 'sed -i "s|url:.*$|url: http://clickhouse:8123|g" config/click_house.yml'
+    - |
+      cat > config/click_house.yml << EOF
+      test:
+        main:
+          database: ${CLICKHOUSE_DB:-gitlab_clickhouse_test}
+          url: 'http://clickhouse:8123'
+          username: ${CLICKHOUSE_USER:-default}
+          password: ''
+          variables:
+            mutations_sync: 1
+      EOF
 
 .single-db:
   variables:

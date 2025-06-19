@@ -255,23 +255,6 @@ export const workItemQueryResponse = {
         updateWorkItem: false,
         __typename: 'WorkItemPermissions',
       },
-      commentTemplatesPaths: [
-        {
-          text: 'Your comment templates',
-          href: '/-/profile/comment_templates',
-          __typename: 'CommentTemplatePathType',
-        },
-        {
-          text: 'Project comment templates',
-          href: '/gitlab-org/gitlab-test/-/comment_templates',
-          __typename: 'CommentTemplatePathType',
-        },
-        {
-          text: 'Group comment templates',
-          href: '/groups/gitlab-org/-/comment_templates',
-          __typename: 'CommentTemplatePathType',
-        },
-      ],
       widgets: [
         {
           __typename: 'WorkItemWidgetDescription',
@@ -487,7 +470,6 @@ export const updateWorkItemMutationResponse = {
           updateWorkItem: false,
           __typename: 'WorkItemPermissions',
         },
-        commentTemplatesPaths: [],
         reference: 'test-project-path#1',
         createNoteEmail:
           'gitlab-incoming+test-project-path-13fp7g6i9agekcv71s0jx9p58-issue-1@gmail.com',
@@ -644,7 +626,6 @@ export const convertWorkItemMutationResponse = {
           updateWorkItem: false,
           __typename: 'WorkItemPermissions',
         },
-        commentTemplatesPaths: [],
         reference: 'gitlab-org/gitlab-test#1',
         createNoteEmail:
           'gitlab-incoming+gitlab-org-gitlab-test-2-ddpzuq0zd2wefzofcpcdr3dg7-issue-1@gmail.com',
@@ -1726,7 +1707,6 @@ export const workItemResponseFactory = ({
   movedToWorkItemUrl = null,
   duplicatedToWorkItemUrl = null,
   promotedToEpicUrl = null,
-  commentTemplatesPaths = null,
 } = {}) => ({
   data: {
     workItem: {
@@ -1773,7 +1753,6 @@ export const workItemResponseFactory = ({
         updateWorkItem: canUpdate,
         __typename: 'WorkItemPermissions',
       },
-      commentTemplatesPaths,
       reference: 'test-project-path#1',
       createNoteEmail:
         'gitlab-incoming+test-project-path-13fp7g6i9agekcv71s0jx9p58-issue-1@gmail.com',
@@ -2174,7 +2153,6 @@ export const createWorkItemMutationResponse = {
           updateWorkItem: false,
           __typename: 'WorkItemPermissions',
         },
-        commentTemplatesPaths: [],
         reference: 'test-project-path#1',
         createNoteEmail:
           'gitlab-incoming+test-project-path-13fp7g6i9agekcv71s0jx9p58-issue-1@gmail.com',
@@ -2264,7 +2242,6 @@ export const workItemHierarchyNoUpdatePermissionResponse = {
       },
       confidential: false,
       reference: 'test-project-path#1',
-
       widgets: [
         {
           type: 'HIERARCHY',
@@ -2709,7 +2686,6 @@ export const workItemHierarchyResponse = {
         reference: 'test-project-path#1',
         createNoteEmail:
           'gitlab-incoming+test-project-path-13fp7g6i9agekcv71s0jx9p58-issue-1@gmail.com',
-
         widgets: [
           {
             type: 'HIERARCHY',
@@ -2912,7 +2888,6 @@ export const workItemHierarchyTreeEmptyResponse = {
         updateWorkItem: true,
         __typename: 'WorkItemPermissions',
       },
-
       confidential: false,
       reference: 'test-project-path#2',
       namespace: {
@@ -3182,7 +3157,6 @@ export const workItemHierarchyTreeResponse = {
         updateWorkItem: true,
         __typename: 'WorkItemPermissions',
       },
-
       confidential: false,
       reference: 'test-project-path#2',
       namespace: {
@@ -3231,7 +3205,6 @@ export const workItemHierarchyTreeSingleClosedItemResponse = {
         updateWorkItem: true,
         __typename: 'WorkItemPermissions',
       },
-
       confidential: false,
       reference: 'test-project-path#2',
       namespace: {
@@ -3443,7 +3416,6 @@ export const changeWorkItemParentMutationResponse = {
           updateWorkItem: true,
           __typename: 'WorkItemPermissions',
         },
-        commentTemplatesPaths: [],
         description: null,
         webUrl: 'http://gdk.test/gitlab-org/gitlab/-/issues/1',
         id: 'gid://gitlab/WorkItem/2',
@@ -5508,9 +5480,9 @@ export const groupEpicsWithMilestonesQueryResponse = {
   },
 };
 
-export const workItemsQueryResponse = {
+export const groupWorkItemsQueryResponse = {
   data: {
-    namespace: {
+    group: {
       id: 'gid://gitlab/Group/3',
       __typename: 'Group',
       name: 'Test',
@@ -5639,9 +5611,9 @@ export const workItemsQueryResponse = {
   },
 };
 
-export const workItemsQueryResponseNoLabels = {
+export const groupWorkItemsQueryResponseNoLabels = {
   data: {
-    namespace: {
+    group: {
       id: 'gid://gitlab/Group/3',
       __typename: 'Group',
       name: 'Test',
@@ -5738,9 +5710,9 @@ export const workItemsQueryResponseNoLabels = {
   },
 };
 
-export const workItemsQueryResponseNoAssignees = {
+export const groupWorkItemsQueryResponseNoAssignees = {
   data: {
-    namespace: {
+    group: {
       id: 'gid://gitlab/Group/3',
       __typename: 'Group',
       name: 'Test',
@@ -5969,7 +5941,6 @@ export const updateWorkItemNotificationsMutationResponse = (subscribed) => ({
     workItemSubscribe: {
       workItem: {
         id: 'gid://gitlab/WorkItem/1',
-
         widgets: [
           {
             __typename: 'WorkItemWidgetNotifications',
@@ -6243,7 +6214,6 @@ export const createWorkItemQueryResponse = (widgets = []) => ({
           updateWorkItem: true,
           __typename: 'WorkItemPermissions',
         },
-        commentTemplatesPaths: [],
         widgets: [
           {
             type: 'ASSIGNEES',
@@ -6693,7 +6663,6 @@ export const workItemHierarchyNoChildrenTreeResponse = {
         updateWorkItem: true,
         __typename: 'WorkItemPermissions',
       },
-
       confidential: false,
       reference: 'test-project-path#2',
       namespace: {
@@ -6917,7 +6886,6 @@ export const mockCreateWorkItemDraftData = {
         summarizeComments: true,
         updateWorkItem: true,
       },
-
       widgets: [
         {
           __typename: 'WorkItemWidgetDescription',
@@ -7149,90 +7117,8 @@ export const mockNewWorkItemCache = {
     },
   ],
   workItemType: 'EPIC',
-  workItemTypeId: 'gid://gitlab/WorkItems::Type/8',
+  workItemTypeId: 'gid://gitlab/WorkItems::Type/8 ',
   workItemTypeIconName: 'issue-type-epic',
-};
-
-export const mockNewWorkItemIssueCache = {
-  fullPath: 'gitlab-org',
-  widgetDefinitions: [
-    {
-      __typename: 'WorkItemWidgetDefinitionGeneric',
-      type: 'AWARD_EMOJI',
-    },
-    {
-      __typename: 'WorkItemWidgetDefinitionGeneric',
-      type: 'CURRENT_USER_TODOS',
-    },
-    {
-      __typename: 'WorkItemWidgetDefinitionGeneric',
-      type: 'DESCRIPTION',
-    },
-    {
-      __typename: 'WorkItemWidgetDefinitionGeneric',
-      type: 'HEALTH_STATUS',
-    },
-    {
-      __typename: 'WorkItemWidgetDefinitionHierarchy',
-      type: 'HIERARCHY',
-      allowedChildTypes: {
-        __typename: 'WorkItemTypeConnection',
-        nodes: [
-          {
-            __typename: 'WorkItemType',
-            id: 'gid://gitlab/WorkItems::Type/5',
-            name: 'Task',
-          },
-        ],
-      },
-    },
-    {
-      __typename: 'WorkItemWidgetDefinitionLabels',
-      type: 'LABELS',
-      allowsScopedLabels: true,
-    },
-    {
-      __typename: 'WorkItemWidgetDefinitionGeneric',
-      type: 'LINKED_ITEMS',
-    },
-    {
-      __typename: 'WorkItemWidgetDefinitionGeneric',
-      type: 'NOTES',
-    },
-    {
-      __typename: 'WorkItemWidgetDefinitionGeneric',
-      type: 'NOTIFICATIONS',
-    },
-    {
-      __typename: 'WorkItemWidgetDefinitionGeneric',
-      type: 'PARTICIPANTS',
-    },
-    {
-      __typename: 'WorkItemWidgetDefinitionGeneric',
-      type: 'START_AND_DUE_DATE',
-    },
-    {
-      __typename: 'WorkItemWidgetDefinitionGeneric',
-      type: 'STATUS',
-    },
-    {
-      __typename: 'WorkItemWidgetDefinitionGeneric',
-      type: 'TIME_TRACKING',
-    },
-    {
-      __typename: 'WorkItemWidgetDefinitionWeight',
-      type: 'WEIGHT',
-      editable: false,
-      rollUp: true,
-    },
-    {
-      __typename: 'WorkItemWidgetDefinitionCustomFields',
-      type: WIDGET_TYPE_CUSTOM_FIELDS,
-    },
-  ],
-  workItemType: 'Issue',
-  workItemTypeId: 'gid://gitlab/WorkItems::Type/2',
-  workItemTypeIconName: 'issue-type-issue',
 };
 
 export const restoredDraftDataWidgets = [
@@ -7354,29 +7240,6 @@ export const restoredDraftDataWidgets = [
     __typename: 'WorkItemWidgetTimeTracking',
   },
 ];
-
-export const restoredDraftDataWidgetsForIssue = restoredDraftDataWidgets
-  // Drop any unsupported widget for Issue type
-  .filter((widget) => !['COLOR'].includes(widget.type))
-  // Override specific widgets for Issue type
-  .map((widget) => {
-    if (widget.type === 'HIERARCHY') {
-      return {
-        type: 'HIERARCHY',
-        hasChildren: false,
-        hasParent: false,
-        parent: null,
-        depthLimitReachedByType: [],
-        rolledUpCountsByType: [],
-        children: {
-          nodes: [],
-          __typename: 'WorkItemConnection',
-        },
-        __typename: 'WorkItemWidgetHierarchy',
-      };
-    }
-    return { ...widget };
-  });
 
 export const restoredDraftDataWidgetsEmpty = [
   {

@@ -14,7 +14,7 @@ msgstr ""
 "X-Crowdin-Language: ru\n"
 "X-Crowdin-File: /master/locale/gitlab.pot\n"
 "X-Crowdin-File-ID: 16\n"
-"PO-Revision-Date: 2025-05-28 11:04\n"
+"PO-Revision-Date: 2025-05-27 10:58\n"
 
 msgid " %{start} to %{end}"
 msgstr " %{start} по %{end}"
@@ -2527,9 +2527,6 @@ msgstr "Артефакт задания — это архив файлов и д
 msgid "A limit of %{ci_project_subscriptions_limit} subscriptions to or from a project applies."
 msgstr ""
 
-msgid "A list for this status already exists on the board"
-msgstr "Список для этого статуса уже существует на доске"
-
 msgid "A management, operational, or technical control (that is, safeguard or countermeasure) employed by an organization that provides equivalent or comparable protection for an information system."
 msgstr ""
 
@@ -3299,7 +3296,7 @@ msgid "Access levels should either both be present or both be nil"
 msgstr ""
 
 msgid "Access protected resources in merge request pipelines"
-msgstr "Доступ к защищённым ресурсам в конвейерах запросов на слияние"
+msgstr ""
 
 msgid "Access requests"
 msgstr "Запросы доступа"
@@ -5248,7 +5245,7 @@ msgid "AdminSettings|Size and domain settings for Pages static sites."
 msgstr "Настройки размеров и домена для статических сайтов Pages."
 
 msgid "AdminSettings|Skip confirmation when administrators reassign placeholder users %{link_start}%{icon}%{link_end}"
-msgstr "Пропускать подтверждение при переназначении администраторами временных пользователей %{link_start}%{icon}%{link_end}"
+msgstr ""
 
 msgid "AdminSettings|The URL of your Cube instance."
 msgstr ""
@@ -5308,7 +5305,7 @@ msgid "AdminSettings|Use for cluster and index migrations. When indexing is paus
 msgstr "Используйте для миграций кластера и индекса. Когда индексирование приостановлено, GitLab продолжает отслеживать изменения."
 
 msgid "AdminSettings|User impersonation is not enabled on the GitLab instance."
-msgstr "Олицетворение пользователей отключено для этого экземпляра GitLab."
+msgstr ""
 
 msgid "AdminSettings|Users and groups must accept the invitation before they're added to a group or project."
 msgstr ""
@@ -12724,9 +12721,6 @@ msgstr "Невозможно отправить в исходную ветку."
 msgid "Cannot refer to a group milestone by an internal id!"
 msgstr "Нельзя ссылаться на этап группы по внутреннему идентификатору!"
 
-msgid "Cannot set both system defined status and custom status"
-msgstr "Нельзя одновременно установить стандартный и пользовательский статус"
-
 msgid "Cannot show preview. For previews on sketch files, they must have the file format introduced by Sketch version 43 and above."
 msgstr "Невозможно отобразить предпросмотр. Для предпросмотра файлов эскизов они должны иметь формат файла, представленный в Sketch версии 43 и выше."
 
@@ -12884,10 +12878,10 @@ msgid "ChangeTypeAction|Pick into project"
 msgstr ""
 
 msgid "ChangeTypeAction|Revert"
-msgstr "Откатить"
+msgstr "Отменить"
 
 msgid "ChangeTypeAction|Revert in branch"
-msgstr "Откатить в ветке"
+msgstr ""
 
 msgid "ChangeTypeAction|Search branches"
 msgstr "Поиск веток"
@@ -12905,7 +12899,7 @@ msgid "ChangeTypeAction|Switch project"
 msgstr ""
 
 msgid "ChangeTypeAction|This will create a new commit in order to revert the existing changes."
-msgstr "Для отката существующих изменений будет создан новый коммит."
+msgstr "Это создаст новый коммит для того, чтобы откатить существующие изменения."
 
 msgid "ChangeTypeAction|Your changes will be committed to %{branchName} because a merge request is open."
 msgstr ""
@@ -16042,9 +16036,6 @@ msgstr "Ошибка при загрузке проектов."
 msgid "ComplianceFrameworks|External"
 msgstr "Внешний"
 
-msgid "ComplianceFrameworks|External Control Name"
-msgstr "Название внешней меры контроля"
-
 msgid "ComplianceFrameworks|External URL"
 msgstr "Внешний URL"
 
@@ -16119,9 +16110,6 @@ msgstr "Необязательно"
 
 msgid "ComplianceFrameworks|Please enter a valid URL"
 msgstr "Введите корректный URL"
-
-msgid "ComplianceFrameworks|Please enter a valid name"
-msgstr "Введите корректное название"
 
 msgid "ComplianceFrameworks|Policies"
 msgstr "Политики"
@@ -17283,13 +17271,13 @@ msgid "Configure Container Scanning in `.gitlab-ci.yml` using the GitLab managed
 msgstr "Настройте сканирование контейнеров в `.gitlab-ci.yml`, используя шаблон, управляемый GitLab. Вы можете [добавить переопределения переменных](https://docs.gitlab.com/ee/user/application_security/container_scanning/#customizing-the-container-scanning-settings) для настройки параметров сканирования контейнеров."
 
 msgid "Configure Container Scanning in `.gitlab-ci.yml`, creating this file if it does not already exist"
-msgstr "Настроить сканирование контейнеров в `.gitlab-ci.yml`, при необходимости создать файл"
+msgstr ""
 
 msgid "Configure Dependency Scanning in `.gitlab-ci.yml` using the GitLab managed template. You can [add variable overrides](https://docs.gitlab.com/ee/user/application_security/dependency_scanning/#customizing-the-dependency-scanning-settings) to customize Dependency Scanning settings."
 msgstr ""
 
 msgid "Configure Dependency Scanning in `.gitlab-ci.yml`, creating this file if it does not already exist"
-msgstr "Настроить сканирование зависимостей в `.gitlab-ci.yml`, при необходимости создать файл"
+msgstr ""
 
 msgid "Configure Error Tracking"
 msgstr "Настройка отслеживания ошибок"
@@ -17307,22 +17295,19 @@ msgid "Configure SAST IaC in `.gitlab-ci.yml` using the GitLab managed template.
 msgstr ""
 
 msgid "Configure SAST IaC in `.gitlab-ci.yml`, creating this file if it does not already exist"
-msgstr "Настроить SAST для IaC в `.gitlab-ci.yml`, при необходимости создать файл"
-
-msgid "Configure SAST and Secret Detection in `.gitlab-ci.yml`, creating this file if it does not already exist"
-msgstr "Настроить SAST и обнаружение секретов в `.gitlab-ci.yml`, при необходимости создать файл"
+msgstr ""
 
 msgid "Configure SAST in `.gitlab-ci.yml` using the GitLab managed template. You can [add variable overrides](https://docs.gitlab.com/ee/user/application_security/sast/#customizing-the-sast-settings) to customize SAST settings."
 msgstr ""
 
 msgid "Configure SAST in `.gitlab-ci.yml`, creating this file if it does not already exist"
-msgstr "Настроить SAST в `.gitlab-ci.yml`, при необходимости создать файл"
+msgstr ""
 
 msgid "Configure Secret Detection in `.gitlab-ci.yml` using the GitLab managed template. You can [add variable overrides](https://docs.gitlab.com/user/application_security/secret_detection/pipeline/configure) to customize Secret Detection settings."
 msgstr "Настройте обнаружение секретов в `.gitlab-ci.yml`, используя управляемый шаблон GitLab. Вы можете [добавить переопределения переменных](https://docs.gitlab.com/user/application_security/secret_detection/pipeline/configure) для настройки параметров обнаружения секретов."
 
 msgid "Configure Secret Detection in `.gitlab-ci.yml`, creating this file if it does not already exist"
-msgstr "Настроить обнаружение секретов в `.gitlab-ci.yml`, при необходимости создать файл"
+msgstr ""
 
 msgid "Configure Sentry integration for error tracking"
 msgstr "Настройте интеграцию с Sentry для отслеживания ошибок"
@@ -17927,10 +17912,10 @@ msgid "ContainerRegistry|Protected container repositories"
 msgstr "Защищённые репозитории контейнеров"
 
 msgid "ContainerRegistry|Protection rule created."
-msgstr "Правило защиты создано."
+msgstr ""
 
 msgid "ContainerRegistry|Protection rule updated."
-msgstr "Правило защиты изменено."
+msgstr ""
 
 msgid "ContainerRegistry|Protection type"
 msgstr "Тип защиты"
@@ -18912,7 +18897,7 @@ msgid "Could not revoke access token %{access_token_name}."
 msgstr "Не удалось отозвать токен доступа %{access_token_name}."
 
 msgid "Could not revoke impersonation token %{token_name}."
-msgstr "Не удалось отозвать токен олицетворения %{token_name}."
+msgstr "Не удалось отозвать токен имитирования %{token_name}."
 
 msgid "Could not revoke personal access token \"%{personal_access_token_name}\"."
 msgstr "Не удалось отозвать личный токен доступа «%{personal_access_token_name}»."
@@ -25364,9 +25349,6 @@ msgstr "Доски целей"
 msgid "Epic actions"
 msgstr ""
 
-msgid "Epic and its work item parent must be the same"
-msgstr "Цель и её родительский рабочий элемент должны совпадать"
-
 msgid "Epic boards"
 msgstr "Доски целей"
 
@@ -27966,18 +27948,6 @@ msgstr "Разрешённый Geo IP должен содержать от 1 д�
 msgid "Geo|Allowed Geo IP should contain valid IP addresses"
 msgstr "Разрешённые Geo IP должны содержать действительные IP-адреса"
 
-msgid "Geo|CI Job Artifact"
-msgstr "Артефакт задания CI"
-
-msgid "Geo|CI Job Artifacts"
-msgstr "Артефакт заданий CI"
-
-msgid "Geo|CI Secure File"
-msgstr "Защищённый файл CI"
-
-msgid "Geo|CI Secure Files"
-msgstr "Защищённые файлы CI"
-
 msgid "Geo|Checksum: %{verificationChecksum}"
 msgstr "Контрольная сумма: %{verificationChecksum}"
 
@@ -27986,6 +27956,12 @@ msgstr ""
 
 msgid "Geo|Choose specific groups or storage shards"
 msgstr ""
+
+msgid "Geo|Ci Secure File"
+msgstr "Защищённый файл CI"
+
+msgid "Geo|Ci Secure Files"
+msgstr "Защищённые файлы CI"
 
 msgid "Geo|Comma-separated, e.g. '1.1.1.1, 2.2.2.0/24'"
 msgstr ""
@@ -28146,11 +28122,11 @@ msgstr "Внутренний URL"
 msgid "Geo|Internal URL (optional)"
 msgstr "Внутренний URL (необязательно)"
 
-msgid "Geo|LFS Object"
-msgstr "Объект LFS"
+msgid "Geo|Job Artifact"
+msgstr "Артефакт задания"
 
-msgid "Geo|LFS Objects"
-msgstr "Объекты LFS"
+msgid "Geo|Job Artifacts"
+msgstr "Артефакты задания"
 
 msgid "Geo|Last event ID"
 msgstr ""
@@ -28175,6 +28151,12 @@ msgstr "Подробнее о Geo"
 
 msgid "Geo|Learn more about Geo site statuses"
 msgstr "Подробнее о статусах сайтов Geo"
+
+msgid "Geo|Lfs Object"
+msgstr "Объект LFS"
+
+msgid "Geo|Lfs Objects"
+msgstr "Объекты LFS"
 
 msgid "Geo|Limit the number of concurrent operations this secondary site can run in the background."
 msgstr "Ограничить количество одновременных операций, которые этот вторичный сайт может выполнять в фоновом режиме."
@@ -31284,7 +31266,7 @@ msgid "Groups|Group path is unavailable. Path has been replaced with a suggested
 msgstr ""
 
 msgid "Groups|Groups that are archived or pending deletion will appear here."
-msgstr "Группы, которые заархивированы или ожидают удаления, будут отображаться здесь."
+msgstr ""
 
 msgid "Groups|Learn more about subgroups"
 msgstr "Подробнее о подгруппах"
@@ -31323,7 +31305,7 @@ msgid "Groups|This will create a project %{path} and add a README.md."
 msgstr "Это создаст проект %{path} и добавит файл README.md."
 
 msgid "Groups|You don't have any inactive groups."
-msgstr "У вас нет неактивных групп."
+msgstr ""
 
 msgid "Groups|You're creating a new top-level group"
 msgstr "Вы создаёте новую группу верхнего уровня"
@@ -32385,7 +32367,7 @@ msgid "Impersonation Tokens"
 msgstr "Токены олицетворения"
 
 msgid "Impersonation has been disabled"
-msgstr "Олицетворение отключено"
+msgstr "Персонализация отключена"
 
 msgid "Impersonation tokens"
 msgstr "Токены олицетворения"
@@ -32586,6 +32568,12 @@ msgstr ""
 
 msgid "ImportProjects|Requesting your %{provider} repositories failed"
 msgstr "Не удалось запросить %{provider} репозиториев"
+
+msgid "ImportProjects|Select a destination namespace."
+msgstr ""
+
+msgid "ImportProjects|Select namespace"
+msgstr ""
 
 msgid "ImportProjects|Select the repositories you want to import"
 msgstr ""
@@ -32823,7 +32811,7 @@ msgid "InProductMarketing|GitLab Duo Enterprise: AI across the software developm
 msgstr "GitLab Duo Enterprise: ИИ на всех этапах жизненного цикла разработки программного обеспечения."
 
 msgid "InProductMarketing|Invite unlimited colleagues"
-msgstr "Приглашайте неограниченное количество коллег"
+msgstr ""
 
 msgid "InProductMarketing|No credit card required."
 msgstr ""
@@ -33936,7 +33924,7 @@ msgid "InviteMembersBanner|Collaborate with your team"
 msgstr "Работайте вместе с командой"
 
 msgid "InviteMembersBanner|Invite your colleagues"
-msgstr "Пригласить коллег"
+msgstr "Приглашайте коллег"
 
 msgid "InviteMembersBanner|We noticed that you haven't invited anyone to this group. Invite your colleagues so you can discuss issues, collaborate on merge requests, and share your knowledge."
 msgstr "Мы заметили, что вы никого не пригласили в эту группу. Пригласите коллег, чтобы вы могли участвовать в обсуждениях, вместе работать над запросами на слияние и делиться знаниями."
@@ -37434,7 +37422,7 @@ msgid "Make everyone on your team more productive regardless of their location. 
 msgstr "Сделайте всех в своей команде более производительными независимо от местоположения. GitLab Geo создаёт доступные только для чтения зеркала вашего экземпляра GitLab так, чтобы сократить время, необходимое для клонирования и скачивания больших репозиториев."
 
 msgid "Make protected CI/CD variables and runners available in merge request pipelines. Protected resources will only be available in merge request pipelines if both the source and target branches of the merge request are protected."
-msgstr "Сделать защищённые переменные CI/CD и средства выполнения доступными в конвейерах запросов на слияние. Защищённые ресурсы будут доступны в таких конвейерах только если обе ветки — исходная и целевая — защищены."
+msgstr ""
 
 msgid "Make sure you choose a strong, unique password."
 msgstr ""
@@ -38177,8 +38165,8 @@ msgstr "Роль администратора назначена одному и
 msgid "MemberRole|Are you sure you want to delete this role?"
 msgstr "Вы уверены, что хотите удалить эту роль?"
 
-msgid "MemberRole|Automatically sync your LDAP directory to custom admin roles. For users matched to multiple LDAP syncs, the oldest sync entry will be used."
-msgstr "Автоматическая синхронизация вашего каталога LDAP с пользовательскими ролями администраторов. Для пользователей, сопоставленных с несколькими синхронизациями LDAP, будет использована самая старая запись синхронизации."
+msgid "MemberRole|Automatically sync your LDAP directory to custom admin roles."
+msgstr "Автоматическая синхронизация вашего каталога LDAP с настраиваемыми ролями администраторов."
 
 msgid "MemberRole|Base role"
 msgstr "Базовая роль"
@@ -38444,8 +38432,8 @@ msgstr "Роль Репортер подходит для участников �
 msgid "MemberRole|This member is an LDAP user. Changing their role will override the settings from the LDAP group sync."
 msgstr "Этот участник — пользователь LDAP. Изменение его роли перезапишет настройки синхронизации с группой LDAP."
 
-msgid "MemberRole|This removes automatic syncing with your LDAP server. Users will have their current role unassigned on the next sync. %{confirmStart}Are you sure you want to remove LDAP synchronization?%{confirmEnd}"
-msgstr "Это действие отключит автоматическую синхронизацию с вашим сервером LDAP. При следующей синхронизации у пользователей будут сняты текущие роли. %{confirmStart}Вы уверены, что хотите отключить синхронизацию с LDAP?%{confirmEnd}"
+msgid "MemberRole|This removes automatic syncing with your LDAP server. Users will keep their current role but future changes will require manual updates. %{confirmStart}Are you sure you want to remove LDAP synchronization?%{confirmEnd}"
+msgstr "Это действие удаляет автоматическую синхронизацию с вашим LDAP-сервером. Пользователи сохранят текущую роль, но будущие изменения потребуют ручных обновлений. %{confirmStart}Вы уверены, что хотите удалить синхронизацию с LDAP?%{confirmEnd}"
 
 msgid "MemberRole|This role has been manually selected and will not sync to the LDAP sync role."
 msgstr "Эта роль была выбрана вручную и не будет синхронизирована с ролью LDAP."
@@ -38458,9 +38446,6 @@ msgstr "Чтобы удалить настраиваемую роль, снач�
 
 msgid "MemberRole|Unable to export role report. Contact support if this error persists."
 msgstr "Не удалось экспортировать отчёт о роли. Обратитесь в службу поддержки, если ошибка повторится."
-
-msgid "MemberRole|Unknown LDAP server. Please check your server settings."
-msgstr "Неизвестный сервер LDAP. Проверьте настройки сервера."
 
 msgid "MemberRole|Update role"
 msgstr "Обновить роль"
@@ -39021,7 +39006,7 @@ msgid "MergeRequests|Commit cherry-pick failed"
 msgstr "Не удалось выборочно применить коммит"
 
 msgid "MergeRequests|Commit revert failed"
-msgstr "Не удалось откатить коммит"
+msgstr ""
 
 msgid "MergeRequests|Create issue to resolve thread"
 msgstr "Создать обсуждение для решения темы"
@@ -39042,7 +39027,7 @@ msgid "MergeRequests|Merge request cherry-pick failed"
 msgstr "Не удалось выборочно применить запрос на слияние"
 
 msgid "MergeRequests|Merge request revert failed"
-msgstr "Не удалось откатить запрос на слияние"
+msgstr ""
 
 msgid "MergeRequests|Reference copied"
 msgstr ""
@@ -39099,7 +39084,7 @@ msgid "MergeRequests|started a thread on commit %{linkStart}%{commitDisplay}%{li
 msgstr "начал тему про коммит %{linkStart}%{commitDisplay}%{linkEnd}"
 
 msgid "MergeRequest|Allow merge request pipelines to access protected variables and runners"
-msgstr "Разрешить конвейерам запросов на слияние доступ к защищённым переменным и средствам выполнения"
+msgstr ""
 
 msgid "MergeRequest|Awaiting review"
 msgstr "Ожидание рецензии"
@@ -39129,7 +39114,7 @@ msgid "MergeRequest|Compare %{target} and %{source}"
 msgstr "Сравнить %{target} и %{source}"
 
 msgid "MergeRequest|Control access to protected variables and runners in merge request pipelines"
-msgstr "Управление доступом к защищённым переменным и средствам выполнения в конвейерах запросов на слияние"
+msgstr ""
 
 msgid "MergeRequest|Error dismissing suggestion popover. Please try again."
 msgstr "Ошибка при закрытии всплывающего окна с предложением. Повторите попытку."
@@ -47797,8 +47782,8 @@ msgstr "Отключить %{provider}"
 msgid "Profiles|Disconnect SAML for %{group_name}"
 msgstr "Отключить SAML для %{group_name}"
 
-msgid "Profiles|Disconnecting your SAML provider will remove your access from groups, subgroups and projects which require SAML authentication. Are you sure?"
-msgstr ""
+msgid "Profiles|Disconnecting your SAML provider will remove your access from groups, subgroups and projects which require SAML authentication. Are your sure?"
+msgstr "Отключение поставщика SAML приведёт к потере доступа к группам, подгруппам и проектам, для которых требуется аутентификация через SAML. Вы уверены?"
 
 msgid "Profiles|Discord ID is too long (maximum is %{max_length} characters)."
 msgstr "Discord ID слишком длинный (максимум %{max_length} символов)."
@@ -49640,9 +49625,6 @@ msgstr "Напишите несколько слов про проект"
 msgid "ProjectsNew|Direct transfer projects with a top-level Group"
 msgstr "Прямой перенос проектов с группой верхнего уровня"
 
-msgid "ProjectsNew|Enable Secret Detection"
-msgstr ""
-
 msgid "ProjectsNew|Enable Static Application Security Testing (SAST)"
 msgstr "Включить Static Application Security Testing (SAST)"
 
@@ -49780,9 +49762,6 @@ msgstr "Рекомендуется, если вы новичок в GitLab"
 
 msgid "ProjectsNew|Run CI/CD for external repository"
 msgstr "Запустить CI/CD для внешнего репозитория"
-
-msgid "ProjectsNew|Scan your code for secrets and credentials to prevent unauthorized access."
-msgstr ""
 
 msgid "ProjectsNew|Select"
 msgstr "Выбрать"
@@ -50553,9 +50532,6 @@ msgstr "Провайдер"
 
 msgid "Provider ID"
 msgstr "ID провайдера"
-
-msgid "Provider is invalid"
-msgstr ""
 
 msgid "Provision instructions"
 msgstr ""
@@ -52541,10 +52517,10 @@ msgid "Reveal values"
 msgstr "Показать значения"
 
 msgid "Revert this commit"
-msgstr "Откат коммита"
+msgstr "Отменить это коммит"
 
 msgid "Revert this merge request"
-msgstr "Откат запроса на слияние"
+msgstr "Отменить этот запрос на слияние"
 
 msgid "Review App|View app"
 msgstr "Просмотр приложения"
@@ -60289,12 +60265,6 @@ msgid "Status checks"
 msgstr ""
 
 msgid "Status checks must pass."
-msgstr ""
-
-msgid "Status feature not available"
-msgstr ""
-
-msgid "Status list requires either a system defined status or custom status"
 msgstr ""
 
 msgid "Status lists not available with your current license"
@@ -71154,19 +71124,10 @@ msgstr ""
 msgid "Workspaces|Allowed agents"
 msgstr ""
 
-msgid "Workspaces|Availability"
-msgstr ""
-
-msgid "Workspaces|Available"
-msgstr ""
-
 msgid "Workspaces|Block agent"
 msgstr ""
 
 msgid "Workspaces|Block this agent for all group members?"
-msgstr ""
-
-msgid "Workspaces|Blocked"
 msgstr ""
 
 msgid "Workspaces|Blocking an agent doesn't delete it. Agents can only be deleted in the project where they were created."
@@ -71176,12 +71137,6 @@ msgid "Workspaces|Cancel"
 msgstr "Отмена"
 
 msgid "Workspaces|Cluster agent"
-msgstr ""
-
-msgid "Workspaces|Configure which Kubernetes agents are available for new workspaces. These settings do not affect existing workspaces."
-msgstr ""
-
-msgid "Workspaces|Connected"
 msgstr ""
 
 msgid "Workspaces|Could not load available agents. Refresh the page to try again."
@@ -71241,9 +71196,6 @@ msgstr ""
 msgid "Workspaces|GitLab devfile"
 msgstr ""
 
-msgid "Workspaces|Group"
-msgstr ""
-
 msgid "Workspaces|Group agents"
 msgstr ""
 
@@ -71262,25 +71214,16 @@ msgstr ""
 msgid "Workspaces|Learn more."
 msgstr "Подробнее."
 
-msgid "Workspaces|Name"
-msgstr ""
-
 msgid "Workspaces|New workspace"
 msgstr ""
 
 msgid "Workspaces|No active workspaces"
 msgstr "Нет активных рабочих пространств"
 
-msgid "Workspaces|No agents available"
-msgstr ""
-
 msgid "Workspaces|No agents available to create workspaces. Please consult %{linkStart}Workspaces documentation%{linkEnd} for troubleshooting."
 msgstr ""
 
 msgid "Workspaces|No terminated workspaces"
-msgstr ""
-
-msgid "Workspaces|Not connected"
 msgstr ""
 
 msgid "Workspaces|Open workspace"
@@ -71311,9 +71254,6 @@ msgid "Workspaces|Starting"
 msgstr ""
 
 msgid "Workspaces|Starting workspace"
-msgstr ""
-
-msgid "Workspaces|Status"
 msgstr ""
 
 msgid "Workspaces|Stop"
@@ -71375,9 +71315,6 @@ msgstr ""
 
 msgid "Workspaces|Workspaces"
 msgstr "Рабочие пространства"
-
-msgid "Workspaces|Workspaces Agent Availability"
-msgstr ""
 
 msgid "Workspaces|Workspaces Settings"
 msgstr ""
