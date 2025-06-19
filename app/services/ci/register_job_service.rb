@@ -12,20 +12,6 @@ module Ci
 
     Result = Struct.new(:build, :build_json, :build_presented, :valid?)
 
-    class ResultFactory
-      def self.success(build, build_json, build_presented)
-        Result.new(build: build, build_json: build_json, build_presented: build_presented, valid?: true)
-      end
-
-      def self.conflict(valid:)
-        Result.new(build: nil, build_json: nil, build_presented: nil, valid?: valid)
-      end
-
-      def self.invalid
-        conflict(valid: false)
-      end
-    end
-
     ##
     # The queue depth limit number has been determined by observing 95
     # percentile of effective queue depth on gitlab.com. This is only likely to
@@ -56,7 +42,7 @@ module Ci
       if !replica_caught_up && !result.build
         metrics.increment_queue_operation(:queue_replication_lag)
 
-        ResultFactory.invalid
+        ::Ci::RegisterJobService::Result.new(nil, nil, nil, false)
       else
         result
       end
@@ -124,7 +110,7 @@ module Ci
 
       track_conflict(depth, valid)
 
-      ResultFactory.conflict(valid: valid)
+      Result.new(nil, nil, nil, valid)
     end
 
     # rubocop: disable CodeReuse/ActiveRecord
@@ -189,11 +175,11 @@ module Ci
       # to make sure that this is properly handled by runner.
       @metrics.increment_queue_operation(:build_conflict_lock)
 
-      ResultFactory.invalid
+      Result.new(nil, nil, nil, false)
     rescue StateMachines::InvalidTransition
       @metrics.increment_queue_operation(:build_conflict_transition)
 
-      ResultFactory.invalid
+      Result.new(nil, nil, nil, false)
     rescue StandardError => ex
       @metrics.increment_queue_operation(:build_conflict_exception)
 
@@ -218,7 +204,7 @@ module Ci
       # `ci_pending_builds` table, we need to respond with 409 to retry
       # this operation.
       #
-      ResultFactory.invalid if ::Ci::UpdateBuildQueueService.new.remove!(build)
+      Result.new(nil, nil, nil, false) if ::Ci::UpdateBuildQueueService.new.remove!(build)
     end
 
     def runner_matched?(build)
@@ -248,8 +234,7 @@ module Ci
       build_json = @logger.instrument(:present_build_response_json) do
         Gitlab::Json.dump(::API::Entities::Ci::JobRequest::Response.new(presented_build))
       end
-
-      ResultFactory.success(build, build_json, presented_build)
+      Result.new(build, build_json, presented_build, true)
     end
 
     def log_build_dependencies_size(presented_build)
