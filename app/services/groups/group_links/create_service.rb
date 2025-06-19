@@ -34,7 +34,10 @@ module Groups
       end
 
       def setup_authorizations
-        shared_with_group.refresh_members_authorized_projects(direct_members_only: true)
+        shared_with_group.refresh_members_authorized_projects(
+          priority: UserProjectAccessChangedService::MEDIUM_PRIORITY,
+          direct_members_only: true
+        )
       end
     end
   end

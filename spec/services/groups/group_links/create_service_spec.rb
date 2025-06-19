@@ -79,8 +79,10 @@ RSpec.describe Groups::GroupLinks::CreateService, '#execute', feature_category: 
 
       context 'project authorizations refresh' do
         it 'is executed only for the direct members of the group' do
-          expect(UserProjectAccessChangedService).to receive(:new).with(contain_exactly(group_user.id))
-                                                                  .and_call_original
+          expect(shared_with_group)
+            .to receive(:refresh_members_authorized_projects)
+            .with(direct_members_only: true, priority: UserProjectAccessChangedService::MEDIUM_PRIORITY)
+            .once
 
           subject.execute
         end

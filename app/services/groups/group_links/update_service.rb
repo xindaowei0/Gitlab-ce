@@ -17,7 +17,10 @@ module Groups
         group_link.update!(group_link_params)
 
         if requires_authorization_refresh?(group_link_params)
-          group_link.shared_with_group.refresh_members_authorized_projects(direct_members_only: true)
+          group_link.shared_with_group.refresh_members_authorized_projects(
+            priority: UserProjectAccessChangedService::MEDIUM_PRIORITY,
+            direct_members_only: true
+          )
         end
 
         group_link

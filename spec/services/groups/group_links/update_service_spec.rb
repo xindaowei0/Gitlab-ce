@@ -41,9 +41,10 @@ RSpec.describe Groups::GroupLinks::UpdateService, '#execute', feature_category: 
   end
 
   it 'executes UserProjectAccessChangedService' do
-    expect_next_instance_of(UserProjectAccessChangedService, [group_member_user.id]) do |service|
-      expect(service).to receive(:execute)
-    end
+    expect(group)
+      .to receive(:refresh_members_authorized_projects)
+      .with(direct_members_only: true, priority: UserProjectAccessChangedService::MEDIUM_PRIORITY)
+      .once
 
     subject
   end
