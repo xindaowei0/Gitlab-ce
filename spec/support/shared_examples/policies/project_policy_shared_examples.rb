@@ -3,12 +3,7 @@
 RSpec.shared_examples 'archived project policies' do
   let(:feature_write_abilities) do
     described_class.archived_features.flat_map do |feature|
-      [
-        :"create_#{feature}",
-        :"update_#{feature}",
-        :"admin_#{feature}",
-        :"destroy_#{feature}"
-      ]
+      described_class.create_update_admin_destroy(feature)
     end + additional_maintainer_permissions
   end
 
@@ -91,10 +86,6 @@ end
 
 RSpec.shared_examples 'deploy token does not get confused with user' do
   before do
-    # We force the id of the deploy token and the user to be the same,
-    # which requires deleting the joining record as we cannot update
-    # the id while foreign keys reference it.
-    deploy_token.project_deploy_tokens.delete_all(:delete_all)
     deploy_token.update!(id: user_id)
 
     # Project with public builds are available to all

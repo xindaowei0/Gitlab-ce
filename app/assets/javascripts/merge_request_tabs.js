@@ -173,7 +173,7 @@ export function toggleLoader(state) {
 }
 
 export function getActionFromHref(pathName) {
-  let action = pathName.match(/\/(\d+|new)\/(commits|diffs|pipelines|reports).*$/);
+  let action = pathName.match(/\/(\d+)\/(commits|diffs|pipelines|reports).*$/);
 
   if (action) {
     action = action.at(-1).replace(/(^\/|\.html)/g, '');
@@ -337,7 +337,6 @@ export default class MergeRequestTabs {
       }
 
       this.expandSidebar?.forEach((el) => el.classList.toggle('!gl-hidden', action !== 'show'));
-      this.rapidDiffsApp?.hide?.();
 
       if (action === 'commits') {
         if (!this.commitsLoaded) {
@@ -351,14 +350,7 @@ export default class MergeRequestTabs {
         this.resetViewContainer();
         this.mergeRequestPipelinesTable = destroyPipelines(this.mergeRequestPipelinesTable);
       } else if (this.isDiffAction(action)) {
-        if (this.createRapidDiffsApp) {
-          if (!this.rapidDiffsApp) {
-            this.rapidDiffsApp = this.createRapidDiffsApp();
-            this.rapidDiffsApp.init();
-          } else {
-            this.rapidDiffsApp.show();
-          }
-        } else if (!isInVueNoteablePage()) {
+        if (!isInVueNoteablePage()) {
           /*
             for pages where we have not yet converted to the new vue
             implementation we load the diff tab content the old way,
@@ -540,7 +532,15 @@ export default class MergeRequestTabs {
 
   // Initialize the Changes tab
   async startDiffs(options = {}) {
-    this.loadDiff(options);
+    if (this.createRapidDiffsApp) {
+      if (!this.rapidDiffsApp) {
+        this.rapidDiffsApp = this.createRapidDiffsApp();
+        this.rapidDiffsApp.reloadDiffs();
+        this.rapidDiffsApp.init();
+      }
+    } else {
+      this.loadDiff(options);
+    }
   }
   // load the legacy diff tab content from the backend
   loadDiff({ endpoint, strip = true }) {

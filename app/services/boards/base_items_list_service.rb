@@ -108,7 +108,6 @@ module Boards
 
     def set_state
       return if params[:all_lists]
-      return if list&.list_type == 'status'
 
       params[:state] = list && list.closed? ? 'closed' : 'opened'
     end
@@ -148,8 +147,16 @@ module Boards
     # rubocop: enable CodeReuse/ActiveRecord
 
     def labels_filter
-      Issuables::LabelFilter.new(params: {}, parent: parent)
+      Issuables::LabelFilter.new(params: {}, project: project, group: group)
     end
     strong_memoize_attr :labels_filter
+
+    def group
+      parent if parent.is_a?(Group)
+    end
+
+    def project
+      parent if parent.is_a?(Project)
+    end
   end
 end

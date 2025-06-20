@@ -3,8 +3,8 @@ stages:
     display_name: "Manage"
     section: core_platform
     groups:
-      import:
-        name: Import
+      import_and_integrate:
+        name: Import and Integrate
       foundations:
         name: Foundations
 

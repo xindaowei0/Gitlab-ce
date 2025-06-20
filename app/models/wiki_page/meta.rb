@@ -5,7 +5,6 @@ class WikiPage
     include Gitlab::Utils::StrongMemoize
     include Mentionable
     include Noteable
-    include Subscribable
     include Todoable
 
     self.table_name = 'wiki_page_meta'
@@ -29,10 +28,7 @@ class WikiPage
     scope :with_canonical_slug, ->(slug) do
       slug_table_name = klass.reflect_on_association(:slugs).table_name
 
-      joins(:slugs).where(slug_table_name => { canonical: true, slug: slug })
-    end
-    scope :for_project, ->(project) do
-      where(project: project)
+      joins(:slugs).where(slug_table_name => { canonical: true, slug: slug }).order(created_at: :asc)
     end
 
     delegate :wiki, to: :container
@@ -77,13 +73,6 @@ class WikiPage
           .limit(2)
 
         if conflict.present?
-          # Ensure the conflict record will be the orphaned record when doing a page update
-          if canonical_slug.size > 1
-            old_slug, _new_slug = canonical_slug
-
-            meta, conflict = conflict, meta if conflict.canonical_slug == old_slug
-          end
-
           transaction(requires_new: false) do
             conflict.todos.each_batch do |batch|
               batch.update_all(target_id: meta.id)
@@ -171,13 +160,7 @@ class WikiPage
       self.canonical_slug = wiki_page.slug
     end
 
-    def gfm_reference(from = nil)
-      "#{container.class.name.downcase} wiki page #{to_reference(from)}"
-    end
-
-    def to_reference(_from = nil)
-      return "[[#{canonical_slug}]]" unless for_group_wiki?
-
+    def to_reference
       canonical_slug
     end
 
@@ -188,10 +171,6 @@ class WikiPage
     # Used by app/policies/todo_policy.rb
     def readable_by?(user)
       Ability.allowed?(user, :read_wiki, self)
-    end
-
-    def to_ability_name
-      'wiki_page'
     end
 
     private
