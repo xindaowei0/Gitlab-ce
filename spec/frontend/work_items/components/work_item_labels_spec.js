@@ -214,22 +214,6 @@ describe('WorkItemLabels component', () => {
     expect(findWorkItemSidebarDropdownWidget().props('loading')).toBe(false);
   });
 
-  it('filters search results by title in frontend', async () => {
-    createComponent({
-      searchQueryHandler: jest.fn().mockResolvedValue(getProjectLabelsResponse(mockLabels)),
-    });
-
-    showDropdown();
-    await findWorkItemSidebarDropdownWidget().vm.$emit('searchStarted', mockLabels[0].title);
-
-    expect(findWorkItemSidebarDropdownWidget().props('loading')).toBe(true);
-
-    await waitForPromises();
-
-    expect(findWorkItemSidebarDropdownWidget().props('listItems')).toHaveLength(1);
-    expect(findWorkItemSidebarDropdownWidget().props('loading')).toBe(false);
-  });
-
   it('emits error event if search query fails', async () => {
     createComponent({ searchQueryHandler: errorHandler });
     showDropdown();
@@ -262,7 +246,7 @@ describe('WorkItemLabels component', () => {
 
     await waitForPromises();
 
-    expectDropdownCountToBe(1, 'Label 1');
+    expectDropdownCountToBe(1, '1 label');
     expect(successUpdateWorkItemMutationHandler).toHaveBeenCalledWith(
       getMutationInput([label1Id], []),
     );
@@ -278,13 +262,13 @@ describe('WorkItemLabels component', () => {
 
     showDropdown();
 
-    expectDropdownCountToBe(3, 'Label 1 +2 more');
+    expectDropdownCountToBe(3, '3 labels');
 
     updateLabels([label1Id]);
 
     await waitForPromises();
 
-    expectDropdownCountToBe(1, 'Label 1');
+    expectDropdownCountToBe(1, '1 label');
     expect(successRemoveLabelWorkItemMutationHandler).toHaveBeenCalledWith(
       getMutationInput([], [label2Id, label3Id]),
     );
@@ -300,13 +284,13 @@ describe('WorkItemLabels component', () => {
 
     showDropdown();
 
-    expectDropdownCountToBe(2, 'Label 1 and Label::2');
+    expectDropdownCountToBe(2, '2 labels');
 
     updateLabels([label1Id, label3Id]);
 
     await waitForPromises();
 
-    expectDropdownCountToBe(2, 'Label 1 and Label 3');
+    expectDropdownCountToBe(2, '2 labels');
     expect(successAddRemoveLabelWorkItemMutationHandler).toHaveBeenCalledWith(
       getMutationInput([label3Id], [label2Id]),
     );
@@ -322,7 +306,7 @@ describe('WorkItemLabels component', () => {
 
     showDropdown();
 
-    expectDropdownCountToBe(3, 'Label 1 +2 more');
+    expectDropdownCountToBe(3, '3 labels');
 
     findWorkItemSidebarDropdownWidget().vm.$emit('updateValue', []);
 

@@ -237,7 +237,7 @@ export default {
             </gl-sprintf>
           </div>
         </div>
-        <div class="gl-flex gl-w-full gl-justify-between">
+        <div class="gl-flex gl-w-full">
           <ul
             class="merge-request-tabs nav-tabs nav nav-links gl-m-0 gl-flex gl-flex-nowrap gl-border-b-0 gl-p-0"
           >
@@ -259,9 +259,10 @@ export default {
               </gl-link>
             </li>
           </ul>
-          <div class="gl-hidden gl-items-center gl-gap-3 lg:gl-flex">
+          <div class="gl-ml-auto gl-hidden gl-items-center lg:gl-flex">
             <discussion-counter :blocks-merge="blocksMerge" hide-options />
-            <template v-if="isSignedIn">
+            <submit-review-button v-if="glFeatures.improvedReviewExperience" class="gl-mr-3" />
+            <div v-if="isSignedIn" :class="{ 'gl-flex gl-gap-3': isNotificationsTodosButtons }">
               <todo-widget
                 :issuable-id="issuableId"
                 :issuable-iid="issuableIid"
@@ -274,8 +275,7 @@ export default {
                 :full-path="projectPath"
                 issuable-type="merge_request"
               />
-            </template>
-            <submit-review-button v-if="glFeatures.improvedReviewExperience" />
+            </div>
           </div>
         </div>
       </div>

@@ -390,9 +390,12 @@ export const PROJECT_FILES_GO_BACK = {
   overrideGlobalHotkey: true,
 };
 
-export const PROJECT_FILES_COPY_FILE_PERMALINK = {
-  id: 'projectFiles.copyFilePermalink',
-  description: __('Copy file permalink'),
+const { blobOverflowMenu } = gon.features ?? {};
+export const PROJECT_FILES_GO_TO_PERMALINK = {
+  id: 'projectFiles.goToFilePermalink',
+  description: blobOverflowMenu
+    ? __('Copy file permalink')
+    : __('Go to file permalink (while viewing a file)'),
   defaultKeys: ['y'],
 };
 
@@ -480,13 +483,6 @@ export const MR_ADD_COMMENT_NOW = {
   customizable: false,
 };
 
-export const MR_TOGGLE_REVIEW = {
-  id: 'mergeRequests.toggleReview',
-  description: s__('MergeRequest|Viewed by me'),
-  defaultKeys: ['v'],
-  customizable: false,
-};
-
 export const MR_NEXT_UNRESOLVED_DISCUSSION = {
   id: 'mergeRequests.nextUnresolvedDiscussion',
   description: __('Next unresolved thread'),
@@ -561,8 +557,7 @@ export const SIDEBAR_CLOSE_WIDGET = {
 export const WORK_ITEM_TOGGLE_SIDEBAR = {
   id: 'workitems.toggleSidebar',
   description: __('Show or hide sidebar'),
-  defaultKeys: ['mod+/', 'shift+mod+7'], // eslint-disable-line @gitlab/require-i18n-strings
-  // Shift+7 is equivalent to forward-slash on some keyboards without a dedicated key
+  defaultKeys: ['mod+/'], // eslint-disable-line @gitlab/require-i18n-strings
   customizable: false,
 };
 
@@ -678,7 +673,7 @@ const PROJECT_FILES_SHORTCUTS_GROUP = {
     PROJECT_FILES_MOVE_SELECTION_DOWN,
     PROJECT_FILES_OPEN_SELECTION,
     PROJECT_FILES_GO_BACK,
-    PROJECT_FILES_COPY_FILE_PERMALINK,
+    PROJECT_FILES_GO_TO_PERMALINK,
     PROJECT_FILES_GO_TO_COMPARE,
   ],
 };
@@ -713,7 +708,6 @@ const MR_SHORTCUTS_GROUP = {
     MR_TOGGLE_FILE_BROWSER,
     MR_ADD_TO_REVIEW,
     MR_ADD_COMMENT_NOW,
-    MR_TOGGLE_REVIEW,
   ],
 };
 

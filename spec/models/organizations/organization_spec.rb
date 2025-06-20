@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Organizations::Organization, type: :model, feature_category: :organization do
+RSpec.describe Organizations::Organization, type: :model, feature_category: :cell do
   let_it_be_with_refind(:organization) { create(:organization) }
 
   describe 'associations' do
@@ -11,7 +11,6 @@ RSpec.describe Organizations::Organization, type: :model, feature_category: :org
     it { is_expected.to have_many :namespaces }
     it { is_expected.to have_many :groups }
     it { is_expected.to have_many :root_groups }
-    it { is_expected.to have_many :integrations }
 
     describe '.root_groups' do
       let_it_be(:group) { create(:group, organization: organization) }

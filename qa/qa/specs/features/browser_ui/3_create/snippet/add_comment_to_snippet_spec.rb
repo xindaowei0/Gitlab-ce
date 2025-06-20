@@ -2,12 +2,18 @@
 
 module QA
   RSpec.describe 'Create', product_group: :source_code do
-    describe 'Adding comments to project snippets' do
+    describe 'Adding comments on snippets' do
       let(:comment_author) { Runtime::User::Store.additional_test_user }
       let(:comment_content) { 'Comment 123' }
       let(:edited_comment_content) { 'Nice snippet!' }
 
-      let!(:project_snippet) do
+      let(:personal_snippet) do
+        Resource::Snippet.fabricate! do |snippet|
+          snippet.title = 'Personal snippet with a comment'
+        end
+      end
+
+      let(:project_snippet) do
         Resource::ProjectSnippet.fabricate! do |snippet|
           snippet.title = 'Project snippet with a comment'
         end
@@ -17,23 +23,29 @@ module QA
         Flow::Login.sign_in
       end
 
-      it "adds, edits, and deletes a comment on a project snippet",
-        testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347817' do
-        Page::Main::Menu.perform(&:sign_out)
+      shared_examples 'comments on snippets' do |snippet_type, testcase|
+        it "adds, edits, and deletes a comment on a #{snippet_type}", testcase: testcase do
+          send(snippet_type)
 
-        Flow::Login.sign_in(as: comment_author)
+          Page::Main::Menu.perform(&:sign_out)
 
-        project_snippet.visit!
+          Flow::Login.sign_in(as: comment_author)
 
-        create_comment
-        verify_comment_content(comment_author.username, comment_content)
+          send(snippet_type).visit!
 
-        edit_comment
-        verify_comment_content(comment_author.username, edited_comment_content)
+          create_comment
+          verify_comment_content(comment_author.username, comment_content)
 
-        delete_comment
-        verify_comment_deleted
+          edit_comment
+          verify_comment_content(comment_author.username, edited_comment_content)
+
+          delete_comment
+          verify_comment_deleted
+        end
       end
+
+      it_behaves_like 'comments on snippets', :personal_snippet, 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347816'
+      it_behaves_like 'comments on snippets', :project_snippet, 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347817'
 
       def create_comment
         Page::Dashboard::Snippet::Show.perform do |snippet|
