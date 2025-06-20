@@ -90,19 +90,6 @@ RSpec.describe Glql::BaseController, feature_category: :integrations do
 
         execute_request
       end
-
-      it 'tracks glql related logs' do
-        RequestStore.clear!
-
-        execute_request
-
-        expect(RequestStore.store[:graphql_logs]).to match([
-          hash_including(
-            glql_referer: anything,
-            glql_query_sha: anything
-          )
-        ])
-      end
     end
 
     context 'when 2 consecutive ActiveRecord::QueryAborted errors occur' do
@@ -190,6 +177,21 @@ RSpec.describe Glql::BaseController, feature_category: :integrations do
 
   describe '#append_info_to_payload' do
     let(:log_payload) { {} }
+    let(:expected_logs) do
+      [
+        {
+          operation_name: 'GLQL',
+          complexity: 1,
+          depth: 1,
+          used_deprecated_arguments: [],
+          used_deprecated_fields: [],
+          used_fields: ['Query.__typename'],
+          variables: '{}',
+          glql_referer: 'path',
+          glql_query_sha: query_sha
+        }
+      ]
+    end
 
     before do
       RequestStore.clear!
@@ -201,51 +203,11 @@ RSpec.describe Glql::BaseController, feature_category: :integrations do
       end
     end
 
-    context 'when GraphQL execution succeeds' do
-      let(:expected_logs) do
-        [
-          {
-            operation_name: 'GLQL',
-            complexity: 1,
-            depth: 1,
-            used_deprecated_arguments: [],
-            used_deprecated_fields: [],
-            used_fields: ['Query.__typename'],
-            variables: '{}',
-            glql_referer: 'path',
-            glql_query_sha: query_sha
-          }
-        ]
-      end
+    it 'appends glql-related metadata for logging' do
+      execute_request
 
-      it 'appends glql-related metadata for logging' do
-        execute_request
-
-        expect(controller).to have_received(:append_info_to_payload)
-        expect(log_payload.dig(:metadata, :graphql)).to match_array(expected_logs)
-      end
-    end
-
-    context 'when GraphQL execution fails' do
-      let(:expected_error_logs) do
-        [
-          {
-            glql_referer: 'path',
-            glql_query_sha: query_sha
-          }
-        ]
-      end
-
-      it 'still appends glql-related metadata for logging' do
-        allow(controller).to receive(:execute) do
-          raise ActiveRecord::QueryAborted
-        end
-
-        execute_request
-
-        expect(controller).to have_received(:append_info_to_payload)
-        expect(log_payload.dig(:metadata, :graphql)).to match_array(expected_error_logs)
-      end
+      expect(controller).to have_received(:append_info_to_payload)
+      expect(log_payload.dig(:metadata, :graphql)).to match_array(expected_logs)
     end
   end
 

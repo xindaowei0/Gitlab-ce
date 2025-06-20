@@ -3,9 +3,8 @@
 require 'spec_helper'
 
 RSpec.describe Gitlab::ImportExport::Project::ObjectBuilder do
-  let!(:organization_id) { create(:organization, id: 1).id }
-  let!(:group) { create(:group, :private, organization_id: organization_id) }
-  let!(:subgroup) { create(:group, :private, parent: group, organization_id: organization_id) }
+  let!(:group) { create(:group, :private) }
+  let!(:subgroup) { create(:group, :private, parent: group) }
   let!(:project) do
     create(
       :project,
@@ -14,8 +13,7 @@ RSpec.describe Gitlab::ImportExport::Project::ObjectBuilder do
       :issues_disabled,
       name: 'project',
       path: 'project',
-      group: subgroup,
-      organization_id: organization_id
+      group: subgroup
     )
   end
 
@@ -224,13 +222,12 @@ RSpec.describe Gitlab::ImportExport::Project::ObjectBuilder do
 
   context 'merge request diff commit users' do
     it 'finds the existing user' do
-      user = MergeRequest::DiffCommitUser.find_or_create('Alice', 'alice@example.com', project.organization_id)
+      user = MergeRequest::DiffCommitUser.find_or_create('Alice', 'alice@example.com')
 
       found = described_class.build(
         MergeRequest::DiffCommitUser,
         'name' => 'Alice',
-        'email' => 'alice@example.com',
-        'project' => project
+        'email' => 'alice@example.com'
       )
 
       expect(found).to eq(user)
@@ -240,8 +237,7 @@ RSpec.describe Gitlab::ImportExport::Project::ObjectBuilder do
       found = described_class.build(
         MergeRequest::DiffCommitUser,
         'name' => 'Alice',
-        'email' => 'alice@example.com',
-        'project' => project
+        'email' => 'alice@example.com'
       )
 
       expect(found.name).to eq('Alice')
@@ -253,7 +249,7 @@ RSpec.describe Gitlab::ImportExport::Project::ObjectBuilder do
     context 'when the "committer" object is present' do
       it 'uses this object as the committer' do
         user = MergeRequest::DiffCommitUser
-          .find_or_create('Alice', 'alice@example.com', project.organization_id)
+          .find_or_create('Alice', 'alice@example.com')
 
         commit = described_class.build(
           MergeRequestDiffCommit,
@@ -262,8 +258,7 @@ RSpec.describe Gitlab::ImportExport::Project::ObjectBuilder do
             'committer_name' => 'Bla',
             'committer_email' => 'bla@example.com',
             'author_name' => 'Bla',
-            'author_email' => 'bla@example.com',
-            'project' => project
+            'author_email' => 'bla@example.com'
           }
         )
 
@@ -279,8 +274,7 @@ RSpec.describe Gitlab::ImportExport::Project::ObjectBuilder do
             'committer_name' => 'Alice',
             'committer_email' => 'alice@example.com',
             'author_name' => 'Alice',
-            'author_email' => 'alice@example.com',
-            'project' => project
+            'author_email' => 'alice@example.com'
           }
         )
 
@@ -292,7 +286,7 @@ RSpec.describe Gitlab::ImportExport::Project::ObjectBuilder do
     context 'when the "commit_author" object is present' do
       it 'uses this object as the author' do
         user = MergeRequest::DiffCommitUser
-          .find_or_create('Alice', 'alice@example.com', project.organization_id)
+          .find_or_create('Alice', 'alice@example.com')
 
         commit = described_class.build(
           MergeRequestDiffCommit,
@@ -301,8 +295,7 @@ RSpec.describe Gitlab::ImportExport::Project::ObjectBuilder do
             'committer_email' => 'alice@example.com',
             'commit_author' => user,
             'author_name' => 'Bla',
-            'author_email' => 'bla@example.com',
-            'project' => project
+            'author_email' => 'bla@example.com'
           }
         )
 
@@ -318,8 +311,7 @@ RSpec.describe Gitlab::ImportExport::Project::ObjectBuilder do
             'committer_name' => 'Alice',
             'committer_email' => 'alice@example.com',
             'author_name' => 'Alice',
-            'author_email' => 'alice@example.com',
-            'project' => project
+            'author_email' => 'alice@example.com'
           }
         )
 
@@ -333,10 +325,10 @@ RSpec.describe Gitlab::ImportExport::Project::ObjectBuilder do
     context 'when the user already exists' do
       it 'returns the existing user' do
         user = MergeRequest::DiffCommitUser
-          .find_or_create('Alice', 'alice@example.com', project.organization_id)
+          .find_or_create('Alice', 'alice@example.com')
 
         found = described_class
-          .new(MergeRequestDiffCommit, { 'project' => project })
+          .new(MergeRequestDiffCommit, {})
           .send(:find_or_create_diff_commit_user, user.name, user.email)
 
         expect(found).to eq(user)
@@ -346,7 +338,7 @@ RSpec.describe Gitlab::ImportExport::Project::ObjectBuilder do
     context 'when the user does not exist' do
       it 'creates the user' do
         found = described_class
-          .new(MergeRequestDiffCommit, { 'project' => project })
+          .new(MergeRequestDiffCommit, {})
           .send(:find_or_create_diff_commit_user, 'Alice', 'alice@example.com')
 
         expect(found.name).to eq('Alice')
@@ -355,7 +347,7 @@ RSpec.describe Gitlab::ImportExport::Project::ObjectBuilder do
     end
 
     it 'caches the results' do
-      builder = described_class.new(MergeRequestDiffCommit, { 'project' => project })
+      builder = described_class.new(MergeRequestDiffCommit, {})
 
       builder.send(:find_or_create_diff_commit_user, 'Alice', 'alice@example.com')
 
