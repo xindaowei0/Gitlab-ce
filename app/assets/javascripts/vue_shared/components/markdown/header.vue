@@ -2,7 +2,6 @@
 <script>
 import { GlPopover, GlButton, GlTooltipDirective, GlFormInput } from '@gitlab/ui';
 import $ from 'jquery';
-import { escapeRegExp } from 'lodash';
 import {
   keysFor,
   BOLD_TEXT,
@@ -327,17 +326,14 @@ export default {
 
       this.findAndReplace.shouldShowBar = true;
     },
-    findAndReplace_close() {
-      this.findAndReplace.shouldShowBar = false;
-      this.getCurrentTextArea()?.removeEventListener('scroll', this.findAndReplace_syncScroll);
-      this.cloneDiv?.parentElement.removeChild(this.cloneDiv);
-      this.cloneDiv = undefined;
-    },
     findAndReplace_handleKeyDown(e) {
       if (e.key === 'Enter') {
         e.preventDefault();
       } else if (e.key === 'Escape') {
-        this.findAndReplace_close();
+        this.findAndReplace.shouldShowBar = false;
+        this.getCurrentTextArea()?.removeEventListener('scroll', this.findAndReplace_syncScroll);
+        this.cloneDiv?.parentElement.removeChild(this.cloneDiv);
+        this.cloneDiv = undefined;
       }
     },
     findAndReplace_handleKeyUp(e) {
@@ -359,14 +355,8 @@ export default {
         return;
       }
 
-      // RegExp.escape is not available in jest environment and some older browsers
-      const escapedText = (RegExp.escape || escapeRegExp).call(null, textToFind);
-
-      // Regex with global modifier maintains state between calls, causing inconsistent behaviour.
-      // So we have to test against a regexp without the global flag when matching segments.
-      const regexWithoutG = new RegExp(escapedText, 'gi');
-
-      const segments = textArea.value.split(new RegExp(`(${escapedText})`, 'gi'));
+      const regex = new RegExp(`(${textToFind})`, 'g');
+      const segments = textArea.value.split(regex);
       const options = this.$options.findAndReplace;
 
       // Clear previous contents
@@ -375,7 +365,7 @@ export default {
 
       segments.forEach((segment) => {
         // If the segment matches the text we're highlighting
-        if (regexWithoutG.test(segment)) {
+        if (segment === textToFind) {
           const span = document.createElement('span');
           span.classList.add(options.highlightClass);
           span.style.backgroundColor = options.highlightColor;
@@ -826,14 +816,6 @@ export default {
           @click="findAndReplace_handleNext"
         />
       </div>
-      <gl-button
-        category="tertiary"
-        icon="close"
-        size="small"
-        data-testid="find-and-replace-close"
-        :aria-label="s__('MarkdownEditor|Close find and replace bar')"
-        @click="findAndReplace_close"
-      />
     </div>
   </div>
 </template>

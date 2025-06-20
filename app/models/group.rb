@@ -1095,7 +1095,7 @@ class Group < Namespace
   end
 
   def work_item_epic_milestones_feature_flag_enabled?
-    ::Feature.enabled?(:work_item_epic_milestones, root_ancestor, type: :beta)
+    feature_flag_enabled_for_self_or_ancestor?(:work_item_epic_milestones, type: :beta)
   end
 
   def work_item_status_feature_available?
@@ -1113,6 +1113,10 @@ class Group < Namespace
 
   def glql_load_on_click_feature_flag_enabled?
     feature_flag_enabled_for_self_or_ancestor?(:glql_load_on_click)
+  end
+
+  def work_item_epics_list_enabled?
+    ::Feature.enabled?(:work_item_epics_list, root_ancestor, type: :beta)
   end
 
   # overriden in EE
