@@ -3,7 +3,6 @@ stage: Tenant Scale
 group: Organizations
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Use a project as a Go package
-description: Go modules and import calls.
 ---
 
 {{< details >}}
@@ -79,8 +78,8 @@ Configure Git to either:
 
 ## Disable Go module fetching for private projects
 
-To fetch modules or packages, Go uses
-the environment variables:
+To [fetch modules or packages](../../development/go_guide/dependencies.md#fetching), Go uses
+the [environment variables](../../development/go_guide/dependencies.md#proxies):
 
 - `GOPRIVATE`
 - `GONOPROXY`

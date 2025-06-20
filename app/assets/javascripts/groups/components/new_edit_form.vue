@@ -96,7 +96,7 @@ export default {
           ],
           inputAttrs: {
             width: { md: 'lg' },
-            placeholder: __('My group'),
+            placeholder: __('My awesome group'),
           },
           groupAttrs: {
             description: s__(
