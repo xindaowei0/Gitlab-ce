@@ -228,10 +228,8 @@ module Ci
         .project_type
     end
 
-    # Never contacted runners (NULL contacted_at) appear first when sorting ascending
-    scope :order_contacted_at_asc, -> { order(arel_table[:contacted_at].asc.nulls_first) }
-    # Never contacted runners (NULL contacted_at) appear last when sorting descending
-    scope :order_contacted_at_desc, -> { order(arel_table[:contacted_at].desc.nulls_last) }
+    scope :order_contacted_at_asc, -> { order(contacted_at: :asc) }
+    scope :order_contacted_at_desc, -> { order(contacted_at: :desc) }
     scope :order_created_at_asc, -> { order(created_at: :asc) }
     scope :order_created_at_desc, -> { order(created_at: :desc) }
     scope :order_token_expires_at_asc, -> { order(token_expires_at: :asc) }
@@ -239,6 +237,10 @@ module Ci
 
     scope :with_tags, -> { preload(:tags) }
     scope :with_creator, -> { preload(:creator) }
+
+    scope :with_encrypted_tokens, ->(token_values) do
+      where(token_encrypted: Array.wrap(token_values))
+    end
 
     scope :with_api_entity_associations, -> { preload(:creator) }
 

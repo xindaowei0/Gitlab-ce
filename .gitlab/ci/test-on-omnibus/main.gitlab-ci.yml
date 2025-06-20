@@ -79,6 +79,7 @@ instance:
   rules:
     - !reference [.rules:test:omnibus-base, rules]
     - !reference [.rules:test:smoke-for-omnibus-mr, rules]
+    - !reference [.rules:test:gitlab-project-never, rules]
     - if: $QA_SUITES =~ /Test::Instance::All/
 
 # ========== praefect ===========
