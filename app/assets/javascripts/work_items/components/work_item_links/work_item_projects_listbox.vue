@@ -39,16 +39,6 @@ export default {
       type: String,
       default: null,
     },
-    toggleId: {
-      type: String,
-      required: false,
-      default: undefined,
-    },
-    projectNamespaceFullPath: {
-      required: false,
-      type: String,
-      default: '',
-    },
   },
   data() {
     return {
@@ -65,19 +55,16 @@ export default {
       },
       variables() {
         return {
-          // The `projectNamespaceFullPath` is available in case
-          // project belongs to user's personal namespace.
-          fullPath: this.projectNamespaceFullPath || this.fullPath,
+          fullPath: this.fullPath,
           projectSearch: this.searchKey,
+          includeArchived: false,
         };
       },
       update(data) {
         return data.namespace?.projects?.nodes;
       },
       result() {
-        this.selectedProject =
-          this.findSelectedProject(this.selectedProjectFullPath) || this.projects?.at(0);
-        this.$emit('selectProject', this.selectedProject?.fullPath);
+        this.selectedProject = this.findSelectedProject(this.selectedProjectFullPath);
       },
     },
   },
@@ -91,7 +78,7 @@ export default {
          * name_with_namespace doesn't exist. Therefore we rely on
          * namespace directly.
          * */
-        return this.selectedProject.name || this.selectedProject.namespace;
+        return this.selectedProject.nameWithNamespace || this.selectedProject.namespace;
       }
       return this.selectedProjectFullPath && this.currentProjectName
         ? this.currentProjectName
@@ -226,7 +213,6 @@ export default {
     is-check-centered
     :items="listItems"
     :selected="selectedProjectFullPath"
-    :toggle-id="toggleId"
     :toggle-text="dropdownToggleText"
     :searching="projectsLoading"
     fluid-width

@@ -31,7 +31,6 @@ query getYourWorkUserProjects(
       pageInfo {
         ...PageInfo
       }
-      count
     }
     starredProjects(
       first: $first
@@ -49,7 +48,6 @@ query getYourWorkUserProjects(
       pageInfo {
         ...PageInfo
       }
-      count
     }
   }
 }

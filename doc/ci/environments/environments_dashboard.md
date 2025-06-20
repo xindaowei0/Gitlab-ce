@@ -32,8 +32,9 @@ a more systemic problem you need to investigate.
 The Environments dashboard displays a paginated list of projects that includes
 up to three environments per project.
 
-Each project displays its configured environments.
-Review apps and other grouped environments are not displayed.
+The listed environments for each project are unique, such as
+"production" and "staging". Review apps and other grouped
+environments are not displayed.
 
 ## Adding a project to the dashboard
 
