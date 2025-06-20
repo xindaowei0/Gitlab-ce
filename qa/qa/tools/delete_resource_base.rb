@@ -12,13 +12,15 @@ module QA
 
       ITEMS_PER_PAGE = '100'
       PAGE_CUTOFF = '10'
-      SANDBOX_GROUPS = %w[gitlab-e2e-sandbox-group-1
-        gitlab-e2e-sandbox-group-2
-        gitlab-e2e-sandbox-group-3
-        gitlab-e2e-sandbox-group-4
-        gitlab-e2e-sandbox-group-5
-        gitlab-e2e-sandbox-group-6
-        gitlab-e2e-sandbox-group-7].freeze
+      SANDBOX_GROUPS = %w[gitlab-qa-sandbox-group
+        gitlab-qa-sandbox-group-0
+        gitlab-qa-sandbox-group-1
+        gitlab-qa-sandbox-group-2
+        gitlab-qa-sandbox-group-3
+        gitlab-qa-sandbox-group-4
+        gitlab-qa-sandbox-group-5
+        gitlab-qa-sandbox-group-6
+        gitlab-qa-sandbox-group-7].freeze
 
       def initialize(dry_run: false)
         %w[GITLAB_ADDRESS GITLAB_QA_ACCESS_TOKEN].each do |var|
@@ -129,7 +131,7 @@ module QA
 
         unless user_response.code == HTTP_STATUS_OK
           logger.error("Request for #{qa_username} returned (#{user_response.code}): `#{user_response}` ")
-          exit 1 if fatal_response?(user_response.code)
+          exit 1 if user_response.code == HTTP_STATUS_UNAUTHORIZED
           return
         end
 
@@ -167,7 +169,7 @@ module QA
             resources.concat(parse_body(response).select { |r| Date.parse(r[:created_at]) < @delete_before })
           else
             logger.error("Request for #{@type} returned (#{response.code}): `#{response}` ")
-            exit 1 if fatal_response?(response.code)
+            exit 1 if response.code == HTTP_STATUS_UNAUTHORIZED
           end
 
           page_no = response.headers[:x_next_page].to_s

@@ -1,9 +1,9 @@
-import { mapActions } from 'pinia';
-import { useNotes } from '~/notes/store/legacy_notes';
+// eslint-disable-next-line no-restricted-imports
+import { mapActions } from 'vuex';
 
 export default {
   methods: {
-    ...mapActions(useNotes, ['toggleDiscussion']),
+    ...mapActions(['toggleDiscussion']),
     clickedToggle(discussion) {
       this.toggleDiscussion({ discussionId: discussion.id });
     },

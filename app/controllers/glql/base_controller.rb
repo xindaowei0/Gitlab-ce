@@ -3,7 +3,6 @@
 module Glql
   class BaseController < GraphqlController
     before_action :check_rate_limit, only: [:execute]
-    before_action :set_namespace_context, only: [:execute]
 
     GlqlQueryLockedError = Class.new(StandardError)
 
@@ -15,15 +14,11 @@ module Glql
     # failures within the time window trigger throttling.
     def execute
       start_time = Gitlab::Metrics::System.monotonic_time
-
-      ::Gitlab::Database::LoadBalancing::SessionMap.use_replica_if_available do
-        super
-      end
+      super
     rescue StandardError => error
       # We catch all errors here so they are tracked by SLIs.
       # But we only increment the rate limiter failure count for ActiveRecord::QueryAborted.
       increment_rate_limit_counter if error.is_a?(ActiveRecord::QueryAborted)
-      ensure_logs_populated
 
       raise error
     ensure
@@ -41,34 +36,13 @@ module Glql
 
     private
 
-    # When `set_current_context` in app/controllers/application_controller.rb calls
-    # `to_lazy_hash` on Gitlab::ApplicationContext, the meta fields (meta.project and
-    # meta.root_namespace) will be populated using @group or @project variables.
-    def set_namespace_context
-      @project ||= Project.find_by_full_path(permitted_params[:project]) if permitted_params[:project].present?
-      @group ||= Group.find_by_full_path(permitted_params[:group]) if permitted_params[:group].present?
-    end
-
-    # Overrides GraphqlController#permitted_params to permit project and group params
-    def permitted_standalone_query_params
-      params.permit(:query, :operationName, :remove_deprecated, :group, :project, variables: {})
-    end
-
     def logs
-      graphql_logs = super.presence || [{}]
-      graphql_logs.map { |log| log.merge(log_data) }
-    end
-
-    def ensure_logs_populated
-      RequestStore.store[:graphql_logs] ||= []
-      RequestStore.store[:graphql_logs] << log_data
-    end
-
-    def log_data
-      {
-        glql_referer: request.headers["Referer"],
-        glql_query_sha: query_sha
-      }
+      super.map do |log|
+        log.merge(
+          glql_referer: request.headers["Referer"],
+          glql_query_sha: query_sha
+        )
+      end
     end
 
     def check_rate_limit

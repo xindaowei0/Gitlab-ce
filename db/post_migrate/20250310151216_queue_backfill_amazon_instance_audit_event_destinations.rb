@@ -11,9 +11,17 @@ class QueueBackfillAmazonInstanceAuditEventDestinations < Gitlab::Database::Migr
   SUB_BATCH_SIZE = 100
 
   def up
-    # no-op because there was a bug in the original migration (double JSON encoding),
-    # which has been fixed by QueueBackfillAmazonInstanceAuditEventDestinationsFixed
+    queue_batched_background_migration(
+      MIGRATION,
+      :audit_events_instance_amazon_s3_configurations,
+      :id,
+      job_interval: DELAY_INTERVAL,
+      batch_size: BATCH_SIZE,
+      sub_batch_size: SUB_BATCH_SIZE
+    )
   end
 
-  def down; end
+  def down
+    delete_batched_background_migration(MIGRATION, :audit_events_instance_amazon_s3_configurations, :id, [])
+  end
 end
