@@ -665,6 +665,7 @@ four standard [pagination arguments](#pagination-arguments):
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
+| <a id="queryduoworkflowworkflowsexecutionmode"></a>`executionMode` | [`WorkflowExecutionMode`](#workflowexecutionmode) | Execution mode, e.g., local or remote. |
 | <a id="queryduoworkflowworkflowsprojectpath"></a>`projectPath` | [`ID`](#id) | Full path of the project containing the workflows. |
 | <a id="queryduoworkflowworkflowssort"></a>`sort` | [`Sort`](#sort) | Sort workflows by the criteria. |
 | <a id="queryduoworkflowworkflowstype"></a>`type` | [`String`](#string) | Type of workflow to filter by (e.g., software_development). |
@@ -47666,6 +47667,15 @@ Type of a work item widget.
 | <a id="workitemwidgettypeverification_status"></a>`VERIFICATION_STATUS` | Verification Status widget. |
 | <a id="workitemwidgettypevulnerabilities"></a>`VULNERABILITIES` | Vulnerabilities widget. |
 | <a id="workitemwidgettypeweight"></a>`WEIGHT` | Weight widget. |
+
+### `WorkflowExecutionMode`
+
+The execution mode of a workflow.
+
+| Value | Description |
+| ----- | ----------- |
+| <a id="workflowexecutionmodelocal"></a>`LOCAL` | Local execution mode. |
+| <a id="workflowexecutionmoderemote"></a>`REMOTE` | Remote execution mode. |
 
 ### `WorkspaceVariableInputType`
 
