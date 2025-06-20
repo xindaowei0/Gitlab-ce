@@ -1416,3 +1416,11 @@ Database/AvoidScopeTo:
   Enabled: true
   Include:
     - 'lib/gitlab/background_migration/**/*.rb'
+
+Migration/JsonbColumnValidation:
+  Enabled: true
+  Include:
+    - db/migrate/*.rb
+    - db/post_migrate/*.rb
+    - ee/db/geo/migrate/*.rb
+    - ee/db/geo/post_migrate/*.rb
