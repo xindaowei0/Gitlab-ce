@@ -7,7 +7,6 @@ fragment WorkItem on WorkItem {
   iid
   archived
   title
-  titleHtml
   state
   description
   confidential
@@ -38,10 +37,6 @@ fragment WorkItem on WorkItem {
   }
   userPermissions {
     ...WorkItemPermissions
-  }
-  commentTemplatesPaths {
-    text
-    href
   }
   widgets {
     ...WorkItemWidgets

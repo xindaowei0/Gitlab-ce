@@ -53,9 +53,6 @@ RSpec.describe User, feature_category: :user_profile do
     it { is_expected.to delegate_method(:view_diffs_file_by_file).to(:user_preference) }
     it { is_expected.to delegate_method(:view_diffs_file_by_file=).to(:user_preference).with_arguments(:args) }
 
-    it { is_expected.to delegate_method(:dark_color_scheme_id).to(:user_preference) }
-    it { is_expected.to delegate_method(:dark_color_scheme_id=).to(:user_preference).with_arguments(:args) }
-
     it { is_expected.to delegate_method(:tab_width).to(:user_preference) }
     it { is_expected.to delegate_method(:tab_width=).to(:user_preference).with_arguments(:args) }
 
@@ -153,9 +150,6 @@ RSpec.describe User, feature_category: :user_profile do
     it { is_expected.to delegate_method(:skype).to(:user_detail).allow_nil }
     it { is_expected.to delegate_method(:skype=).to(:user_detail).with_arguments(:args).allow_nil }
 
-    it { is_expected.to delegate_method(:orcid).to(:user_detail).allow_nil }
-    it { is_expected.to delegate_method(:orcid=).to(:user_detail).with_arguments(:args).allow_nil }
-
     it { is_expected.to delegate_method(:website_url).to(:user_detail).allow_nil }
     it { is_expected.to delegate_method(:website_url=).to(:user_detail).with_arguments(:args).allow_nil }
 
@@ -189,7 +183,6 @@ RSpec.describe User, feature_category: :user_profile do
     it { is_expected.to have_many(:snippets).dependent(:destroy) }
     it { is_expected.to have_many(:members) }
     it { is_expected.to have_many(:member_namespaces) }
-    it { is_expected.to have_many(:namespace_deletion_schedules).class_name('::Namespaces::DeletionSchedule').inverse_of(:deleting_user) }
     it { is_expected.to have_many(:project_members) }
     it { is_expected.to have_many(:group_members) }
     it { is_expected.to have_many(:groups) }
@@ -239,6 +232,7 @@ RSpec.describe User, feature_category: :user_profile do
     it { is_expected.to have_many(:merge_request_assignment_events).class_name('ResourceEvents::MergeRequestAssignmentEvent') }
     it { is_expected.to have_many(:admin_abuse_report_assignees).class_name('Admin::AbuseReportAssignee') }
     it { is_expected.to have_many(:early_access_program_tracking_events).class_name('EarlyAccessProgram::TrackingEvent') }
+    it { is_expected.to have_many(:project_deletion_schedules).class_name('::Projects::DeletionSchedule').inverse_of(:deleting_user) }
 
     describe '#triggers' do
       let(:user) { create(:user) }
@@ -2526,7 +2520,7 @@ RSpec.describe User, feature_category: :user_profile do
     end
 
     context 'with instance prefix configured' do
-      let(:instance_prefix) { 'instanceprefix' }
+      let(:instance_prefix) { 'instance-prefix-' }
 
       before do
         stub_application_setting(instance_token_prefix: instance_prefix)
@@ -2535,7 +2529,7 @@ RSpec.describe User, feature_category: :user_profile do
       it 'returns feed token with instance prefix' do
         user = create(:user)
 
-        expect(user.feed_token).to start_with("#{instance_prefix}glft-")
+        expect(user.feed_token).to start_with("#{instance_prefix}ft-")
       end
     end
 
@@ -5663,11 +5657,15 @@ RSpec.describe User, feature_category: :user_profile do
     end
   end
 
-  describe '#ci_owned_runners', feature_category: :runner do
-    let_it_be_with_refind(:user) { create(:user) }
+  shared_context '#ci_owned_runners' do
+    let(:user) { create(:user) }
 
     shared_examples 'nested groups owner' do
       context 'when the user is the owner of a multi-level group' do
+        before do
+          set_permissions_for_users
+        end
+
         it 'loads all the runners in the tree of groups' do
           expect(user.ci_owned_runners).to contain_exactly(runner, group_runner)
         end
@@ -5679,10 +5677,38 @@ RSpec.describe User, feature_category: :user_profile do
       end
     end
 
+    shared_examples 'group owner' do
+      context 'when the user is the owner of a one level group' do
+        before do
+          group.add_owner(user)
+        end
+
+        it 'loads the runners in the group' do
+          expect(user.ci_owned_runners).to contain_exactly(group_runner)
+        end
+
+        it 'returns true for owns_runner?' do
+          expect(user.owns_runner?(group_runner)).to eq(true)
+        end
+      end
+    end
+
+    shared_examples 'project owner' do
+      context 'when the user is the owner of a project' do
+        it 'loads the runner belonging to the project' do
+          expect(user.ci_owned_runners).to contain_exactly(runner)
+        end
+
+        it 'returns true for owns_runner?' do
+          expect(user.owns_runner?(runner)).to eq(true)
+        end
+      end
+    end
+
     shared_examples 'project member' do
       context 'when the user is a maintainer' do
         before do
-          project.add_maintainer(user)
+          add_user(:maintainer)
         end
 
         it 'loads the runners of the project' do
@@ -5696,7 +5722,7 @@ RSpec.describe User, feature_category: :user_profile do
 
       context 'when the user is a developer' do
         before do
-          project.add_developer(user)
+          add_user(:developer)
         end
 
         it 'does not load any runner' do
@@ -5710,7 +5736,7 @@ RSpec.describe User, feature_category: :user_profile do
 
       context 'when the user is a reporter' do
         before do
-          project.add_reporter(user)
+          add_user(:reporter)
         end
 
         it 'does not load any runner' do
@@ -5724,7 +5750,7 @@ RSpec.describe User, feature_category: :user_profile do
 
       context 'when the user is a guest' do
         before do
-          project.add_guest(user)
+          add_user(:guest)
         end
 
         it 'does not load any runner' do
@@ -5740,7 +5766,7 @@ RSpec.describe User, feature_category: :user_profile do
     shared_examples 'group member' do
       context 'when the user is a maintainer' do
         before do
-          group.add_maintainer(user)
+          add_user(:maintainer)
         end
 
         it 'does not load the runners of the group' do
@@ -5754,7 +5780,7 @@ RSpec.describe User, feature_category: :user_profile do
 
       context 'when the user is a developer' do
         before do
-          group.add_developer(user)
+          add_user(:developer)
         end
 
         it 'does not load any runner' do
@@ -5768,7 +5794,7 @@ RSpec.describe User, feature_category: :user_profile do
 
       context 'when the user is a reporter' do
         before do
-          group.add_reporter(user)
+          add_user(:reporter)
         end
 
         it 'does not load any runner' do
@@ -5782,7 +5808,7 @@ RSpec.describe User, feature_category: :user_profile do
 
       context 'when the user is a guest' do
         before do
-          group.add_guest(user)
+          add_user(:guest)
         end
 
         it 'does not load any runner' do
@@ -5806,104 +5832,175 @@ RSpec.describe User, feature_category: :user_profile do
     end
 
     context 'with runner in a personal project' do
-      let_it_be(:namespace) { create(:user_namespace, owner: user) }
-      let_it_be(:project) { create(:project, namespace: namespace) }
-      let_it_be(:runner) { create(:ci_runner, :project, projects: [project]) }
+      let!(:namespace) { create(:user_namespace, owner: user) }
+      let!(:project) { create(:project, namespace: namespace) }
+      let!(:runner) { create(:ci_runner, :project, projects: [project]) }
 
-      context 'when the user is the owner of a project' do
-        it 'loads the runner belonging to the project' do
-          expect(user.ci_owned_runners).to contain_exactly(runner)
-        end
-
-        it 'returns true for owns_runner?' do
-          expect(user.owns_runner?(runner)).to eq(true)
-        end
-      end
+      it_behaves_like 'project owner'
     end
 
-    context 'with group runner' do
-      let_it_be(:group) { create(:group) }
-      let_it_be(:runner) { create(:ci_runner, :group, groups: [group]) }
+    context 'with group runner in a non owned group' do
+      let!(:group) { create(:group) }
+      let!(:runner) { create(:ci_runner, :group, groups: [group]) }
 
-      context 'when owner is a non-owned group' do
-        it_behaves_like 'group member'
+      def add_user(access)
+        group.add_member(user, access)
       end
 
-      context 'when in an owned group' do
-        before_all do
-          group.add_owner(user)
-        end
-
-        context 'and the user is the owner of a one level group' do
-          it 'loads the runners in the group' do
-            expect(user.ci_owned_runners).to contain_exactly(runner)
-          end
-
-          it 'returns true for owns_runner?' do
-            expect(user.owns_runner?(runner)).to eq(true)
-          end
-        end
-
-        context 'and group runner in a different owner subgroup' do
-          let_it_be(:subgroup) { create(:group, parent: group) }
-          let_it_be(:group_runner) { create(:ci_runner, :group, groups: [subgroup]) }
-          let_it_be(:another_user) { create(:user) }
-
-          before_all do
-            subgroup.add_owner(another_user)
-          end
-
-          it_behaves_like 'nested groups owner'
-        end
-      end
-
-      context 'when in a subgroup of a group owned by another user' do
-        let_it_be(:parent_group) { group }
-        let_it_be(:group) { create(:group, parent: parent_group) }
-        let_it_be(:runner) { create(:ci_runner, :group, groups: [group]) }
-        let_it_be(:another_user) { create(:user) }
-
-        before_all do
-          parent_group.add_owner(another_user)
-        end
-
-        it_behaves_like 'group member'
-      end
+      it_behaves_like 'group member'
     end
 
-    context 'with project runner' do
-      let_it_be(:group) { create(:group) }
-      let_it_be(:project) { create(:project, group: group) }
-      let_it_be(:runner) { create(:ci_runner, :project, projects: [project]) }
+    context 'with group runner in an owned group' do
+      let!(:group) { create(:group) }
+      let!(:group_runner) { create(:ci_runner, :group, groups: [group]) }
+
+      it_behaves_like 'group owner'
+    end
+
+    context 'with group runner in an owned group and group runner in a different owner subgroup' do
+      let!(:group) { create(:group) }
+      let!(:runner) { create(:ci_runner, :group, groups: [group]) }
+      let!(:subgroup) { create(:group, parent: group) }
+      let!(:group_runner) { create(:ci_runner, :group, groups: [subgroup]) }
+      let!(:another_user) { create(:user) }
+
+      def set_permissions_for_users
+        group.add_owner(user)
+        subgroup.add_owner(another_user)
+      end
+
+      it_behaves_like 'nested groups owner'
+    end
+
+    context 'with personal project runner in an an owned group and a group runner in that same group' do
+      let!(:group) { create(:group) }
+      let!(:group_runner) { create(:ci_runner, :group, groups: [group]) }
+      let!(:project) { create(:project, group: group) }
+      let!(:runner) { create(:ci_runner, :project, projects: [project]) }
+
+      def set_permissions_for_users
+        group.add_owner(user)
+      end
+
+      it_behaves_like 'nested groups owner'
+    end
+
+    context 'with personal project runner in an owned group and a group runner in a subgroup' do
+      let!(:group) { create(:group) }
+      let!(:subgroup) { create(:group, parent: group) }
+      let!(:group_runner) { create(:ci_runner, :group, groups: [subgroup]) }
+      let!(:project) { create(:project, group: group) }
+      let!(:runner) { create(:ci_runner, :project, projects: [project]) }
+
+      def set_permissions_for_users
+        group.add_owner(user)
+      end
+
+      it_behaves_like 'nested groups owner'
+    end
+
+    context 'with personal project runner in an owned group in an owned namespace and a group runner in that group' do
+      let!(:namespace) { create(:user_namespace, owner: user) }
+      let!(:group) { create(:group) }
+      let!(:group_runner) { create(:ci_runner, :group, groups: [group]) }
+      let!(:project) { create(:project, namespace: namespace, group: group) }
+      let!(:runner) { create(:ci_runner, :project, projects: [project]) }
+
+      def set_permissions_for_users
+        group.add_owner(user)
+      end
+
+      it_behaves_like 'nested groups owner'
+    end
+
+    context 'with personal project runner in an owned namespace, an owned group, a subgroup and a group runner in that subgroup' do
+      let!(:namespace) { create(:user_namespace, owner: user) }
+      let!(:group) { create(:group) }
+      let!(:subgroup) { create(:group, parent: group) }
+      let!(:group_runner) { create(:ci_runner, :group, groups: [subgroup]) }
+      let!(:project) { create(:project, namespace: namespace, group: group) }
+      let!(:runner) { create(:ci_runner, :project, projects: [project]) }
+
+      def set_permissions_for_users
+        group.add_owner(user)
+      end
+
+      it_behaves_like 'nested groups owner'
+    end
+
+    context 'with a project runner that belong to projects that belong to a not owned group' do
+      let!(:group) { create(:group) }
+      let!(:project) { create(:project, group: group) }
+      let!(:project_runner) { create(:ci_runner, :project, projects: [project]) }
+
+      def add_user(access)
+        project.add_member(user, access)
+      end
+
+      it_behaves_like 'project member'
+    end
+
+    context 'with project runners that belong to projects that do not belong to any group' do
+      let!(:project) { create(:project) }
+      let!(:runner) { create(:ci_runner, :project, projects: [project]) }
 
       it 'does not load any runner' do
         expect(user.ci_owned_runners).to be_empty
       end
+    end
 
-      context 'when project belongs to an owned group' do
-        before_all do
-          group.add_owner(user)
-        end
+    context 'with a group runner that belongs to a subgroup of a group owned by another user' do
+      let!(:group) { create(:group) }
+      let!(:subgroup) { create(:group, parent: group) }
+      let!(:runner) { create(:ci_runner, :group, groups: [subgroup]) }
+      let!(:another_user) { create(:user) }
 
-        context 'with a group runner in that same group' do
-          let_it_be(:group_runner) { create(:ci_runner, :group, groups: [group]) }
-
-          it_behaves_like 'nested groups owner'
-        end
-
-        context 'with a group runner in a subgroup' do
-          let_it_be(:subgroup) { create(:group, parent: group) }
-          let_it_be(:group_runner) { create(:ci_runner, :group, groups: [subgroup]) }
-
-          it_behaves_like 'nested groups owner'
-        end
+      def add_user(access)
+        subgroup.add_member(user, access)
+        group.add_member(another_user, :owner)
       end
 
-      context 'when user is member of project' do
-        let(:project_runner) { runner }
+      it_behaves_like 'group member'
+    end
+  end
 
-        it_behaves_like 'project member'
-      end
+  describe '#ci_owned_runners' do
+    it_behaves_like '#ci_owned_runners'
+  end
+
+  describe '#projects_with_reporter_access_limited_to' do
+    let(:project1) { create(:project) }
+    let(:project2) { create(:project) }
+    let(:user) { create(:user) }
+
+    before do
+      project1.add_reporter(user)
+      project2.add_guest(user)
+    end
+
+    it 'returns the projects when using a single project ID' do
+      projects = user.projects_with_reporter_access_limited_to(project1.id)
+
+      expect(projects).to eq([project1])
+    end
+
+    it 'returns the projects when using an Array of project IDs' do
+      projects = user.projects_with_reporter_access_limited_to([project1.id])
+
+      expect(projects).to eq([project1])
+    end
+
+    it 'returns the projects when using an ActiveRecord relation' do
+      projects = user
+        .projects_with_reporter_access_limited_to(Project.select(:id))
+
+      expect(projects).to eq([project1])
+    end
+
+    it 'does not return projects you do not have reporter access to' do
+      projects = user.projects_with_reporter_access_limited_to(project2.id)
+
+      expect(projects).to be_empty
     end
   end
 
@@ -6383,7 +6480,7 @@ RSpec.describe User, feature_category: :user_profile do
     it 'invalidates cache for Merge Request counter' do
       cache_mock = double
 
-      expect(cache_mock).to receive(:delete).with(['users', user.id, 'assigned_open_merge_requests_count', false, true])
+      expect(cache_mock).to receive(:delete).with(['users', user.id, 'assigned_open_merge_requests_count', false])
       expect(cache_mock).to receive(:delete).with(['users', user.id, 'review_requested_open_merge_requests_count', false])
 
       allow(Rails).to receive(:cache).and_return(cache_mock)
@@ -6480,7 +6577,6 @@ RSpec.describe User, feature_category: :user_profile do
     context 'when merge_request_dashboard feature flag is enabled' do
       before do
         stub_feature_flags(merge_request_dashboard: true)
-        stub_feature_flags(merge_request_dashboard_author_or_assignee: false)
       end
 
       it 'returns number of open merge requests from non-archived projects where there are no reviewers' do
@@ -6493,38 +6589,7 @@ RSpec.describe User, feature_category: :user_profile do
         create(:merge_request, :closed, source_project: project, author: user, assignees: [user])
         create(:merge_request, source_project: archived_project, author: user, assignees: [user])
 
-        mr = create(:merge_request, :unique_branches, source_project: project, author: user, assignees: [user], reviewers: [user])
-        mr2 = create(:merge_request, :unique_branches, source_project: project, author: user, assignees: [user], reviewers: [user])
-
-        mr.merge_request_reviewers.update_all(state: :reviewed)
-        mr2.merge_request_reviewers.update_all(state: :requested_changes)
-
-        expect(user.assigned_open_merge_requests_count(force: true)).to eq 3
-      end
-
-      context 'when merge_request_dashboard_author_or_assignee is enabed' do
-        before do
-          stub_feature_flags(merge_request_dashboard_author_or_assignee: true)
-        end
-
-        it 'returns number of open merge requests assigned or author by the user, that have no review or a review' do
-          user    = create(:user)
-          project = create(:project, :public)
-          archived_project = create(:project, :public, :archived)
-
-          create(:merge_request, source_project: project, author: user, reviewers: [user])
-          create(:merge_request, source_project: project, source_branch: 'feature_conflict', author: user, assignees: [user])
-          create(:merge_request, :closed, source_project: project, author: user, assignees: [user])
-          create(:merge_request, source_project: archived_project, author: user, assignees: [user])
-
-          mr = create(:merge_request, :unique_branches, source_project: project, author: user, assignees: [user], reviewers: [user])
-          mr2 = create(:merge_request, :unique_branches, source_project: project, author: user, assignees: [user], reviewers: [user])
-
-          mr.merge_request_reviewers.update_all(state: :reviewed)
-          mr2.merge_request_reviewers.update_all(state: :requested_changes)
-
-          expect(user.assigned_open_merge_requests_count(force: true)).to eq 3
-        end
+        expect(user.assigned_open_merge_requests_count(force: true)).to eq 1
       end
     end
   end
@@ -6553,14 +6618,14 @@ RSpec.describe User, feature_category: :user_profile do
         archived_project = create(:project, :public, :archived)
 
         mr = create(:merge_request, source_project: project, author: user, reviewers: [user])
-        mr2 = create(:merge_request, :unique_branches, source_project: project, author: user, reviewers: [user])
+        mr2 = create(:merge_request, source_project: project, source_branch: 'feature_conflict', author: user, assignees: [user], reviewers: create_list(:user, 2))
         create(:merge_request, :closed, source_project: project, author: user, reviewers: [user])
         create(:merge_request, source_project: archived_project, author: user, reviewers: [user])
 
         mr.merge_request_reviewers.update_all(state: :unreviewed)
         mr2.merge_request_reviewers.update_all(state: :requested_changes)
 
-        expect(user.review_requested_open_merge_requests_count(force: true)).to eq 1
+        expect(user.review_requested_open_merge_requests_count(force: true)).to eq 2
       end
     end
   end
@@ -8561,14 +8626,6 @@ RSpec.describe User, feature_category: :user_profile do
 
       it_behaves_like 'does not require password to be present'
     end
-
-    context 'when user is a placeholder user' do
-      before do
-        user.user_type = 'placeholder'
-      end
-
-      it_behaves_like 'does not require password to be present'
-    end
   end
 
   describe 'can_trigger_notifications?' do
@@ -9393,7 +9450,7 @@ RSpec.describe User, feature_category: :user_profile do
     end
   end
 
-  describe 'support pin methods', :freeze_time do
+  describe 'support pin methods' do
     let_it_be(:user_with_pin) { create(:user) }
     let_it_be(:user_no_pin) { create(:user) }
     let(:pin_data) { { pin: '123456', expires_at: 7.days.from_now } }
@@ -9424,10 +9481,10 @@ RSpec.describe User, feature_category: :user_profile do
     end
 
     describe '#support_pin_expires_at' do
-      it 'returns the expiration time when it exists', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/546655' do
+      it 'returns the expiration time when it exists' do
         allow(retrieve_service).to receive(:execute).and_return(pin_data)
 
-        expect(user_with_pin.support_pin_expires_at).to eq(pin_data[:expires_at])
+        expect(user_with_pin.support_pin_expires_at).to be_within(2.seconds).of(pin_data[:expires_at])
       end
 
       it 'returns nil when no expiration time exists' do

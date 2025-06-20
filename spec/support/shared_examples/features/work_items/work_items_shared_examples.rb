@@ -443,6 +443,7 @@ RSpec.shared_examples 'work items lock discussion' do
   it 'locks and unlocks discussion', :aggregate_failures do
     click_button _('More actions'), match: :first
     click_button 'Lock discussion'
+    click_button _('More actions'), match: :first # click again to close the dropdown
 
     expect(page).to have_text "Discussion is locked. Only members can comment."
 
@@ -737,7 +738,7 @@ RSpec.shared_examples 'work items crm contacts' do
       click_button _('Edit')
       wait_for_requests
 
-      expect(page).to be_axe_clean.within_testid('work-item-crm-contacts')
+      expect(page).to be_axe_clean.within('[data-testid="work-item-crm-contacts"]')
     end
   end
 end
