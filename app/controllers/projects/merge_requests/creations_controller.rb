@@ -150,13 +150,9 @@ class Projects::MergeRequests::CreationsController < Projects::MergeRequests::Ap
   end
 
   def rapid_diffs?
-    ::Feature.enabled?(:rapid_diffs, current_user, type: :wip) &&
-      ::Feature.enabled?(:rapid_diffs_on_mr_creation, current_user, type: :wip) &&
-      !rapid_diffs_disabled?
-  end
-
-  def rapid_diffs_disabled?
-    ::Feature.enabled?(:rapid_diffs_debug, current_user, type: :ops) && params[:rapid_diffs_disabled] == 'true'
+    params[:rapid_diffs_disabled] != 'true' &&
+      ::Feature.enabled?(:rapid_diffs, current_user, type: :wip) &&
+      ::Feature.enabled?(:rapid_diffs_on_mr_creation, current_user, type: :wip)
   end
 
   def define_rapid_diffs_vars

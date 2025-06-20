@@ -12,7 +12,7 @@
       ],
       "description": "This object should include an SVG asset to be rendered in PDF reports"
     },
-    "group_vulnerabilities_over_time": {
+    "group_vulnerabilities_history": {
       "type": [
         "object",
         "null"
@@ -32,9 +32,9 @@
         "null"
       ],
       "enum": [
-        "project",
+        "product",
         "group",
-        "instance",
+        "dashboard",
         null
       ],
       "description": "The type of vulnerability grouping this report is being created for"

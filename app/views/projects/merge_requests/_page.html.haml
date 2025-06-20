@@ -13,7 +13,9 @@
 - add_page_specific_style 'page_bundles/reports'
 - add_page_specific_style 'page_bundles/ci_status'
 
-- unless rapid_diffs_page_enabled?
+- rapid_diffs_enabled = ::Feature.enabled?(:rapid_diffs, current_user, type: :wip) && params[:rapid_diffs] == 'true'
+
+- unless rapid_diffs_enabled
   - add_page_startup_api_call @endpoint_metadata_url
   - add_page_startup_api_call @linked_file_url if @linked_file_url
   - if mr_action == 'diffs' && !@file_by_file_default
@@ -24,10 +26,10 @@
   #js-review-drawer{ data: review_bar_data(@merge_request, current_user) }
   #js-merge-sticky-header{ data: { data: sticky_header_data(@project, @merge_request).to_json } }
   .merge-request-details.issuable-details{ data: { id: @merge_request.project.id } }
-    .merge-request-sticky-header.gl-border-b{ class: "!gl-h-auto" }
-      = render "projects/merge_requests/mr_box"
-      .merge-request-tabs-container.gl-flex.gl-justify-between.gl-relative.md:gl-z-1{ class: "#{'is-merge-request' if !fluid_layout} #{'js-tabs-affix' unless ENV['RAILS_ENV'] == 'test'}" }
-        %ul.merge-request-tabs.nav-tabs.nav.nav-links.gl-flex.gl-flex-nowrap.gl-m-0.gl-p-0.gl-w-full.lg:gl-w-auto.gl-border-0.gl-h-9
+    = render "projects/merge_requests/mr_box"
+    .gl-static.merge-request-tabs-holder{ class: "#{'js-tabs-affix' unless ENV['RAILS_ENV'] == 'test'}" }
+      .merge-request-tabs-container.gl-flex.gl-justify-between{ class: "#{'is-merge-request' if !fluid_layout}" }
+        %ul.merge-request-tabs.nav-tabs.nav.nav-links.gl-flex.gl-flex-nowrap.gl-m-0.gl-p-0.gl-w-full.lg:gl-w-auto
           = render "projects/merge_requests/tabs/tab", class: "notes-tab", testid: "notes-tab" do
             = tab_link_for @merge_request, :show, force_link: @commit.present? do
               = _("Overview")
@@ -92,10 +94,7 @@
         - if @project.builds_enabled?
           = render 'projects/commit/pipelines_list', disable_initialization: true, endpoint: pipelines_project_merge_request_path(@project, @merge_request)
       = render_if_exists "projects/merge_requests/reports_tab_pane"
-      - if rapid_diffs_page_enabled?
-        = render "projects/merge_requests/tabs/pane", name: "diffs", class: "diffs", id: 'diffs' do
-          = render 'projects/merge_requests/rapid_diffs_app'
-      - else
+      - unless rapid_diffs_enabled
         - params = request.query_parameters.merge(ck: @diffs_batch_cache_key, diff_head: true)
         = render "projects/merge_requests/tabs/pane", name: "diffs", id: "js-diffs-app", class: "diffs", data: diffs_tab_pane_data(@project, @merge_request, params)
 
