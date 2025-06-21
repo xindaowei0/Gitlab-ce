@@ -2,7 +2,7 @@
 
 module API
   class Organizations < ::API::Base
-    feature_category :organization
+    feature_category :cell
 
     before { authenticate! }
 

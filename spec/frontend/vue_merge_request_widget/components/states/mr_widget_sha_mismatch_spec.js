@@ -21,9 +21,7 @@ describe('ShaMismatch', () => {
   });
 
   it('should render warning message', () => {
-    expect(wrapper.text()).toContain(
-      'Merge blocked: to see new changes and rerun this merge check, refresh this page.',
-    );
+    expect(wrapper.text()).toContain('Merge blocked: new changes were just added.');
   });
 
   it('action button should have correct label', () => {

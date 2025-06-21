@@ -30,8 +30,8 @@ export const availableGraphQLGroupActions = ({ userPermissions, markedForDeletio
 };
 
 export const renderDeleteSuccessToast = (item) => {
-  // If the project/group is already marked for deletion
-  if (item.markedForDeletionOn) {
+  // If delayed deletion is disabled or the project/group is already marked for deletion
+  if (!item.isAdjournedDeletionEnabled || item.markedForDeletionOn) {
     toast(
       sprintf(__("Group '%{group_name}' is being deleted."), {
         group_name: item.fullName,
@@ -51,7 +51,7 @@ export const renderDeleteSuccessToast = (item) => {
 
 export const renderLeaveSuccessToast = (group) => {
   toast(
-    sprintf(__('You left the "%{group_name}" group.'), {
+    sprintf(__("Left the '%{group_name}' group successfully."), {
       group_name: group.fullName,
     }),
   );
@@ -66,8 +66,8 @@ export const renderRestoreSuccessToast = (group) => {
 };
 
 export const deleteParams = (item) => {
-  // If the project/group is not yet marked for deletion
-  if (!item.markedForDeletionOn) {
+  // If delayed deletion is disabled or the project/group is not yet marked for deletion
+  if (!item.isAdjournedDeletionEnabled || !item.markedForDeletionOn) {
     return {};
   }
 

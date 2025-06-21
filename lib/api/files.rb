@@ -53,9 +53,7 @@ module API
       end
 
       def authorize_ai_access!
-        return if can?(current_user, :duo_workflow, user_project) || can?(current_user, :access_duo_agentic_chat, user_project)
-
-        forbidden!('Insufficient permissions for Duo Workflow')
+        forbidden!('Insufficient permissions for Duo Workflow') unless can?(current_user, :duo_workflow, user_project)
       end
 
       def commit_response(attrs)

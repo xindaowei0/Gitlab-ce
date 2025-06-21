@@ -2,9 +2,9 @@
 
 module ActiveContext
   module CollectionCache
-    TTL = 1.minute
-
     class << self
+      TTL = 1.minute
+
       def collections
         refresh_cache if cache_expired?
 
@@ -25,14 +25,10 @@ module ActiveContext
 
       private
 
-      def ttl
-        Rails.env.test? ? 0.seconds : TTL
-      end
-
       def cache_expired?
         return true unless @last_refreshed_at
 
-        Time.current - @last_refreshed_at > ttl
+        Time.current - @last_refreshed_at > TTL
       end
 
       def refresh_cache
