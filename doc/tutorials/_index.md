@@ -3,10 +3,9 @@ stage: none
 group: Tutorials
 info: For assistance with this tutorials page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments-to-other-projects-and-subjects.
 title: Learn GitLab with tutorials
-description: Help learn key GitLab workflows by following guided instructions.
 ---
 
-Learn about GitLab fundamentals by following guided instructions.
+These tutorials can help you learn how to use GitLab.
 
 {{< cards >}}
 
