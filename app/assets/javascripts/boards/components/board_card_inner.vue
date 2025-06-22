@@ -201,11 +201,8 @@ export default {
     targetId() {
       return uniqueId(`${this.item.iid}`);
     },
-    isNotListStatus() {
-      return this.item?.status?.id !== this.list?.status?.id;
-    },
     showStatus() {
-      return this.hasStatus && this.glFeatures.workItemStatusFeatureFlag && this.isNotListStatus;
+      return this.hasStatus && this.glFeatures.workItemStatusFeatureFlag;
     },
     hasStatus() {
       return Boolean(this.item.status);
@@ -260,7 +257,7 @@ export default {
 <template>
   <div class="gl-p-4">
     <div class="gl-flex" dir="auto">
-      <h3
+      <h4
         class="board-card-title gl-isolate gl-mb-0 gl-mt-0 gl-min-w-0 gl-hyphens-auto gl-break-words gl-text-base"
         :class="{ 'gl-mr-6': hasActions }"
       >
@@ -297,7 +294,7 @@ export default {
           @click.prevent
           >{{ item.title }}</a
         >
-      </h3>
+      </h4>
       <slot></slot>
     </div>
     <div v-if="showLabelFooter" class="board-card-labels gl-mt-2 gl-flex gl-flex-wrap">
@@ -320,7 +317,7 @@ export default {
       <div
         class="align-items-start board-card-number-container gl-flex gl-flex-wrap-reverse gl-overflow-hidden"
       >
-        <span class="board-info-items gl-inline-block gl-leading-20">
+        <span class="board-info-items gl-flex gl-items-center gl-leading-20">
           <gl-loading-icon v-if="isLoading" size="lg" class="gl-mt-5" />
           <span
             v-if="showBoardCardNumber"

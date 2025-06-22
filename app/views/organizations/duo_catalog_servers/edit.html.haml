@@ -1,0 +1,7 @@
+- page_title _("Edit"), @server.server_name, _("Catalog Servers")
+- add_page_specific_style 'page_bundles/catalog_servers'
+
+.page-title-holder.d-flex.align-items-center
+  %h1.page-title.gl-font-size-h-display= _("Edit Catalog Server")
+
+= render 'form', server: @server

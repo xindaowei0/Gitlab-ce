@@ -213,7 +213,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
         recaptcha_enabled: false,
         reindexing_minimum_index_size: 1.gigabyte,
         reindexing_minimum_relative_bloat_size: 0.2,
-        relation_export_batch_size: 50,
         remember_me_enabled: true,
         repository_checks_enabled: true,
         repository_storages_weighted: { 'default' => 100 },
@@ -255,11 +254,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
         spam_check_endpoint_enabled: false,
         suggest_pipeline_enabled: true,
         terminal_max_session_time: 0,
-        throttle_authenticated_git_http_enabled: false,
-        throttle_authenticated_git_http_requests_per_period:
-          ApplicationSetting::DEFAULT_AUTHENTICATED_GIT_HTTP_LIMIT,
-        throttle_authenticated_git_http_period_in_seconds:
-          ApplicationSetting::DEFAULT_AUTHENTICATED_GIT_HTTP_PERIOD,
         throttle_unauthenticated_git_http_enabled: false,
         throttle_unauthenticated_git_http_period_in_seconds: 3600,
         throttle_unauthenticated_git_http_requests_per_period: 3600,
@@ -598,7 +592,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
           max_yaml_size_bytes
           namespace_aggregation_schedule_lease_duration_in_seconds
           project_jobs_api_rate_limit
-          relation_export_batch_size
           session_expire_delay
           snippet_size_limit
           throttle_authenticated_api_period_in_seconds
@@ -607,8 +600,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
           throttle_authenticated_deprecated_api_requests_per_period
           throttle_authenticated_files_api_period_in_seconds
           throttle_authenticated_files_api_requests_per_period
-          throttle_authenticated_git_http_requests_per_period
-          throttle_authenticated_git_http_period_in_seconds
           throttle_authenticated_git_lfs_period_in_seconds
           throttle_authenticated_git_lfs_requests_per_period
           throttle_authenticated_packages_api_period_in_seconds

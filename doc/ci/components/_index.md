@@ -15,7 +15,7 @@ description: Reusable, versioned CI/CD components for pipelines.
 
 {{< history >}}
 
-- Introduced as an [experimental feature](../../policy/development_stages_support.md#experiment) in GitLab 16.0, [with a flag](../../administration/feature_flags/_index.md) named `ci_namespace_catalog_experimental`. Disabled by default.
+- Introduced as an [experimental feature](../../policy/development_stages_support.md#experiment) in GitLab 16.0, [with a flag](../../administration/feature_flags.md) named `ci_namespace_catalog_experimental`. Disabled by default.
 - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/groups/gitlab-org/-/epics/9897) in GitLab 16.2.
 - [Feature flag `ci_namespace_catalog_experimental` removed](https://gitlab.com/gitlab-org/gitlab/-/issues/394772) in GitLab 16.3.
 - [Moved](https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/130824) to [beta](../../policy/development_stages_support.md#beta) in GitLab 16.6.
@@ -93,12 +93,10 @@ The repository must contain:
 
 - A `README.md` Markdown file documenting the details of all the components in the repository.
 - A top level `templates/` directory that contains all the component configurations.
-  In this directory:
-  - For simple components, use single files ending in `.yml` for each component, like `templates/secret-detection.yml`.
-  - For complex components, create subdirectories with a `template.yml` for each component,
-    like `templates/secret-detection/template.yml`. Only the `template.yml` file is used by other projects
-    using the component. Other files in these directories are not released with the component,
-    but can be used for things like tests or building container images.
+  You can define components in this directory:
+  - In single files ending in `.yml` for each component, like `templates/secret-detection.yml`.
+  - In subdirectories containing `template.yml` files as entry points, for components
+    that bundle together multiple related files. For example, `templates/secret-detection/template.yml`.
 
 {{< alert type="note" >}}
 

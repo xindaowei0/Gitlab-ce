@@ -1,0 +1,24 @@
+= gitlab_ui_form_for [:organization, @server, version], html: { class: 'gl-show-field-errors' } do |f|
+  = form_errors(version)
+
+  .form-group
+    = f.label :version_string, _('Version string'), class: 'label-bold'
+    = f.text_field :version_string, class: 'form-control gl-form-input', required: true, autofocus: true
+
+  .form-group
+    = f.label :release_date, _('Release date'), class: 'label-bold'
+    = f.date_field :release_date, class: 'form-control gl-form-input'
+
+  .form-group
+    = f.label :is_latest, _('Is latest version'), class: 'label-bold'
+    = f.check_box :is_latest, class: 'form-check-input'
+
+  .form-group
+    = f.label :definition, _('Definition'), class: 'label-bold'
+    = f.text_area :definition, class: 'form-control gl-form-input', rows: 10
+
+  .form-actions
+    = f.submit _('Save'), class: 'gl-button btn btn-confirm'
+    = link_to _('Cancel'),
+      version.persisted? ? organization_duo_catalog_server_version_path(organization, @server, version) : organization_duo_catalog_server_path(organization, @server),
+      class: 'gl-button btn btn-default'

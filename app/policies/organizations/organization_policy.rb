@@ -30,6 +30,16 @@ module Organizations
       enable :read_organization
       enable :create_group
     end
+
+    rule { can?(:read_organization) }.enable :read_duo_catalog_server
+    rule { can?(:admin_organization) }.enable :create_duo_catalog_server
+    rule { can?(:admin_organization) }.enable :update_duo_catalog_server
+    rule { can?(:admin_organization) }.enable :destroy_duo_catalog_server
+
+    rule { can?(:read_organization) }.enable :read_duo_catalog_server_version
+    rule { can?(:admin_organization) }.enable :create_duo_catalog_server_version
+    rule { can?(:admin_organization) }.enable :update_duo_catalog_server_version
+    rule { can?(:admin_organization) }.enable :destroy_duo_catalog_server_version
   end
 end
 

@@ -42,4 +42,8 @@ resources(:organizations, only: [:show, :index, :new], param: :organization_path
       )
     end
   end
+
+  resources :duo_catalog_servers, param: :id do
+    resources :duo_catalog_server_versions, param: :id
+  end
 end

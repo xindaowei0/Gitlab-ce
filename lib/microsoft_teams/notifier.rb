@@ -11,7 +11,7 @@ module MicrosoftTeams
       result = false
 
       begin
-        response = Integrations::Clients::HTTP.post(
+        response = Gitlab::HTTP.post(
           @webhook.to_str,
           headers: @header,
           body: body(**options)

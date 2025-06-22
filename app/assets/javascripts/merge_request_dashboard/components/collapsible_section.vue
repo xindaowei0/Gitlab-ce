@@ -136,7 +136,9 @@ export default {
     </template>
 
     <template #default>
-      <slot></slot>
+      <div class="gl-contents" data-testid="section-content">
+        <slot></slot>
+      </div>
     </template>
 
     <template v-if="open" #pagination>

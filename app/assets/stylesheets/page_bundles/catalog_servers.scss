@@ -1,0 +1,67 @@
+/* Minimal styles for server cards */
+.server-card {
+  transition: all 0.2s;
+}
+
+.server-card:hover {
+  transform: translateY(-4px);
+}
+
+/* Card body spacing */
+.gl-card-body {
+  min-height: 150px;
+}
+
+/* Active dropdown items */
+.dropdown-item.active {
+  background-color: #f0f0f0;
+  font-weight: bold;
+}
+
+/* Search input styling */
+.gl-form-input-group {
+  border-radius: 4px;
+  position: relative;
+}
+
+.gl-form-input {
+  height: 36px;
+  border-color: #e5e7eb;
+  border-radius: 4px;
+}
+
+.gl-pl-9 {
+  padding-left: 2.25rem;
+}
+
+.gl-pl-10 {
+  padding-left: 2.5rem; /* Increased padding to prevent cursor overlap with icon */
+}
+
+.gl-pl-12 {
+  padding-left: 3rem; /* Further increased padding to ensure cursor doesn't overlap with icon */
+}
+
+/* Ensure the search icon container is properly centered */
+.gl-form-input-group .gl-absolute {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  width: 2rem; /* Give the icon container a fixed width */
+}
+
+@media (max-width: 767.98px) {
+  .page-title-holder {
+    flex-direction: column;
+    align-items: flex-start !important;
+  }
+  
+  .page-title-holder .page-title-controls {
+    margin-top: 1rem;
+  }
+}
+
+.search-input {
+  padding-left: 2.5em !important;
+}

@@ -60,11 +60,6 @@ export default {
       required: false,
       default: true,
     },
-    hideOnNarrowScreen: {
-      type: Boolean,
-      required: false,
-      default: true,
-    },
   },
   computed: {
     expandButtonInfo() {
@@ -106,15 +101,14 @@ export default {
 </script>
 
 <template>
-  <div class="gl-items-center" :class="hideOnNarrowScreen ? 'gl-hidden md:gl-flex' : 'gl-flex'">
+  <div class="gl-hidden gl-items-center md:gl-flex">
     <template v-if="hasChanges">
       <diff-stats
         v-if="diffsCount !== ''"
-        class="inline-parallel-buttons ml-auto"
+        class="inline-parallel-buttons ml-auto gl-hidden md:gl-flex"
         :diffs-count="diffsCount"
         :added-lines="addedLines"
         :removed-lines="removedLines"
-        :hide-on-narrow-screen="hideOnNarrowScreen"
       />
       <gl-button-group class="gl-mr-3">
         <gl-button

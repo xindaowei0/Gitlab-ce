@@ -1,11 +1,10 @@
 <script>
-import { GlBadge, GlIcon, GlCollapsibleListbox, GlTooltipDirective } from '@gitlab/ui';
+import { GlBadge, GlIcon, GlCollapsibleListbox } from '@gitlab/ui';
 import { debounce, isArray } from 'lodash';
 // eslint-disable-next-line no-restricted-imports
 import { mapActions, mapGetters, mapState } from 'vuex';
-import { sprintf, __ } from '~/locale';
+import { sprintf } from '~/locale';
 import ProtectedBadge from '~/vue_shared/components/badges/protected_badge.vue';
-import toast from '~/vue_shared/plugins/global_toast';
 import {
   ALL_REF_TYPES,
   SEARCH_DEBOUNCE_MS,
@@ -29,7 +28,6 @@ export default {
     GlCollapsibleListbox,
     ProtectedBadge,
   },
-  directives: { GlTooltip: GlTooltipDirective },
   inheritAttrs: false,
   props: {
     disabled: {
@@ -118,18 +116,10 @@ export default {
     },
     listBoxItems() {
       const { branches, tags, commits } = this;
-      let selectedRef;
-      if (this.selectedRef) {
-        const selectedRefFallback = !this.query && {
-          name: this.selectedRefForDisplay,
-          value: this.selectedRef,
-        };
-        selectedRef =
-          this.branches.find((ref) => (ref.value ?? ref.name) === this.selectedRef) ||
-          this.tags.find((ref) => (ref.value ?? ref.name) === this.selectedRef) ||
-          this.commits.find((ref) => (ref.value ?? ref.name) === this.selectedRef) ||
-          selectedRefFallback;
-      }
+      const selectedRef =
+        this.branches.find((ref) => (ref.value ?? ref.name) === this.selectedRef) ||
+        this.tags.find((ref) => (ref.value ?? ref.name) === this.selectedRef) ||
+        this.commits.find((ref) => (ref.value ?? ref.name) === this.selectedRef);
 
       return formatListBoxItems({ branches, tags, commits, selectedRef });
     },
@@ -273,13 +263,6 @@ export default {
     isSelectedGroup(text) {
       return text === this.i18n.selected;
     },
-    onCopyToClipboard() {
-      if (this.selectedRef.startsWith(`refs/${TAG_REF_TYPE}`)) {
-        toast(__('Tag name copied to clipboard.'));
-        return;
-      }
-      toast(__('Branch name copied to clipboard.'));
-    },
   },
 };
 </script>
@@ -307,29 +290,10 @@ export default {
       @select="selectRef"
     >
       <template #group-label="{ group }">
-        <div class="gl-flex gl-items-center gl-justify-between gl-pb-1">
-          <div>
-            {{ group.text }}
-            <gl-badge v-if="!isSelectedGroup(group.text)" data-testid="count">{{
-              totalCountText(group.options.length)
-            }}</gl-badge>
-          </div>
-
-          <div
-            v-if="isSelectedGroup(group.text) && selectedRef"
-            v-gl-tooltip.hover.focus.click.html="{
-              placement: 'left',
-              boundary: 'scrollParent',
-            }"
-            :title="__('Copy selected ref')"
-            data-testid="clipboard"
-            :data-clipboard-text="selectedRefForDisplay"
-            class="gl-mr-3 gl-cursor-pointer"
-            @click="onCopyToClipboard"
-          >
-            <gl-icon name="copy-to-clipboard" />
-          </div>
-        </div>
+        {{ group.text }}
+        <gl-badge v-if="!isSelectedGroup(group.text)" data-testid="count">{{
+          totalCountText(group.options.length)
+        }}</gl-badge>
       </template>
       <template #list-item="{ item }">
         {{ item.text }}

@@ -1,0 +1,11 @@
+- page_title _("Catalog Servers")
+- add_page_specific_style 'page_bundles/catalog_servers'
+
+#js-duo-catalog-servers{ data: { 
+  organization_path: organization.path,
+  servers: @servers.to_json(methods: [:versions]),
+  can_create_server: can?(current_user, :create_duo_catalog_server, organization).to_s,
+  search_query: params[:search],
+  sort_by: params[:sort],
+  filter_by: params[:filter]
+} }

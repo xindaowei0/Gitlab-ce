@@ -1,0 +1,51 @@
+- page_title _("New Catalog Resource")
+- add_page_specific_style 'page_bundles/catalog_servers'
+- content_for :page_specific_javascripts do
+  = javascript_include_tag 'catalog_servers/search'
+
+.page-title-holder.d-flex.align-items-center
+  %h1.page-title.gl-font-size-h-display
+    = _('New Catalog Resource')
+
+.gl-mt-5
+  %h4= _('Available Catalog Servers')
+  %p.gl-text-secondary= _('Select a catalog server to add to your project')
+
+  .gl-mb-5
+    .gl-form-group
+      %label.gl-form-label{for: "catalog-server-search"}= _('Search catalog servers')
+      .gl-form-input-group
+        .gl-form-input-group-prepend
+          .gl-form-input-group-text
+            = sprite_icon('search')
+        %input#catalog-server-search.form-control{type: 'text', placeholder: _('Filter by name, description, or repository'), 'aria-label': _('Search catalog servers')}
+
+  .row.gl-mt-5#catalog-servers-container
+    - @catalog_servers.each do |server|
+      .col-12.col-sm-6.col-md-4.gl-mb-5.catalog-server-card{data: {name: server.server_name.downcase, description: server.description&.downcase, repository: server.repository&.downcase}}
+        .gl-card.gl-new-card
+          .gl-card-header
+            %h5.gl-card-title= server.server_name
+          .gl-card-body
+            - if server.description.present?
+              %p.gl-text-secondary= server.description
+            - else
+              %p.gl-text-secondary.gl-font-italic= _("No description available")
+            
+            .gl-mt-3
+              %strong= _("Repository:")
+              %p= server.repository
+              
+            - latest_version = server.latest_version
+            - if latest_version
+              .gl-mt-3
+                %strong= _("Latest Version:")
+                %p= latest_version.version_string
+                
+          .gl-card-footer.gl-display-flex.gl-justify-content-end
+            = form_for [:namespace, @resource], html: { class: 'gl-show-field-errors' } do |f|
+              = f.hidden_field :duo_catalog_server_version_id, value: server.latest_version&.id
+              = f.submit _('Add to Project'), class: 'gl-button btn btn-confirm btn-sm', disabled: !server.latest_version
+
+.gl-mt-5.gl-display-flex.gl-justify-content-end
+  = link_to _("Back"), namespace_project_duo_catalog_resources_path(@project.namespace, @project), class: "gl-button btn btn-default"

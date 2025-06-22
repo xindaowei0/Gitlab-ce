@@ -1,0 +1,36 @@
+- page_title @version.version_string, @server.server_name, _("Catalog Servers")
+- add_page_specific_style 'page_bundles/catalog_servers'
+
+.page-title-holder.d-flex.align-items-center
+  %h1.page-title.gl-font-size-h-display
+    = link_to @server.server_name, organization_duo_catalog_server_path(organization, @server)
+    %span.gl-text-secondary /
+    = @version.version_string
+    - if @version.is_latest
+      %span.gl-badge.gl-badge-success.gl-ml-3= _("Latest")
+
+  .page-title-controls
+    - if can?(current_user, :update_duo_catalog_server_version, organization)
+      = link_to _("Edit"), edit_organization_duo_catalog_server_version_path(organization, @server, @version),
+        class: "gl-button btn btn-default"
+
+.gl-mt-3
+  .gl-card.gl-new-card
+    .gl-card-body
+      .gl-display-flex.gl-flex-direction-column.gl-gap-3
+        - if @version.release_date
+          .gl-display-flex.gl-flex-direction-column
+            %span.gl-text-secondary= _("Release date")
+            %p= @version.release_date.strftime("%B %d, %Y")
+        
+        .gl-display-flex.gl-flex-direction-column
+          %span.gl-text-secondary= _("Is latest version")
+          %p= @version.is_latest ? _("Yes") : _("No")
+        
+        - if @version.definition.present?
+          .gl-display-flex.gl-flex-direction-column
+            %span.gl-text-secondary= _("Definition")
+            %pre.gl-code.gl-mt-2= @version.definition
+
+.form-actions.gl-mt-3
+  = link_to _("Back to versions"), organization_duo_catalog_server_path(organization, @server), class: "gl-button btn btn-default"

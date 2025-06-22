@@ -1,0 +1,25 @@
+= form_for [:namespace, resource], html: { class: 'gl-show-field-errors' } do |f|
+  = form_errors(resource)
+
+  .form-group
+    = f.label :duo_catalog_server_version_id, _('Catalog Server Version'), class: 'label-bold'
+    = f.select :duo_catalog_server_version_id, 
+      options_for_select(server_versions.map { |v| ["#{v.duo_catalog_server.server_name} - #{v.version_string}", v.id] }, resource.duo_catalog_server_version_id),
+      { include_blank: _('Select a catalog server version') },
+      { class: 'form-control gl-form-input', required: true }
+
+  .form-group
+    = f.label :configuration, _('Configuration'), class: 'label-bold'
+    = f.text_area :configuration, class: 'form-control gl-form-input', rows: 10
+
+  .form-group
+    = f.label :is_active, _('Status'), class: 'label-bold'
+    .gl-form-checkbox.form-check
+      = f.check_box :is_active, class: 'form-check-input'
+      = f.label :is_active, _('Active'), class: 'form-check-label'
+      .form-text.text-muted
+        = _('When active, this catalog resource will be available for use in the project.')
+
+  .form-actions
+    = f.submit _('Save'), class: 'gl-button btn btn-confirm'
+    = link_to _('Cancel'), resource.persisted? ? namespace_project_duo_catalog_resource_path(project.namespace, project, resource) : namespace_project_duo_catalog_resources_path(project.namespace, project), class: 'gl-button btn btn-default'

@@ -125,6 +125,14 @@ module Organizations
       raise ActiveRecord::RecordNotDestroyed, _('Cannot delete the default organization')
     end
   end
+
+  def self.find_by_path(path)
+    if path == 'default'
+      default_organization
+    else
+      find_by(path: path)
+    end
+  end
 end
 
 ::Organizations::Organization.prepend_mod_with('Organizations::Organization')

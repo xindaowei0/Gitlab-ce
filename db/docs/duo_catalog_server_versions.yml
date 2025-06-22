@@ -1,0 +1,14 @@
+---
+table_name: duo_catalog_server_versions
+classes:
+- Ai::DuoCatalog::Catalog
+- DuoCatalogServerVersion
+feature_categories:
+- duo_workflow
+description:
+introduced_by_url:
+milestone: '18.2'
+gitlab_schema: gitlab_main_cell
+sharding_key:
+  organization_id: organizations
+table_size: small

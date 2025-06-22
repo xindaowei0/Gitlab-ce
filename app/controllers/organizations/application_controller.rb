@@ -5,15 +5,25 @@ module Organizations
     before_action :check_feature_flag!
     before_action :organization
 
+    helper_method :organization
+
     layout 'organization'
 
     private
 
     def organization
       organization_path = params.permit(:organization_path)[:organization_path]
-      return unless organization_path
 
-      @organization = Organizations::Organization.find_by_path(organization_path)
+      @organization = if organization_path.nil?
+                        Organizations::Organization.default_organization
+                      else
+                        Organizations::Organization.find_by_path(organization_path)
+                      end
+
+      # Redirect or show 404 if organization not found
+      render_404 if @organization.nil?
+
+      @organization
     end
     strong_memoize_attr :organization
 

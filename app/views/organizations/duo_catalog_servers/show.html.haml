@@ -1,0 +1,53 @@
+- page_title @server.server_name, _("Catalog Servers")
+- add_page_specific_style 'page_bundles/catalog_servers'
+
+.page-title-holder.d-flex.align-items-center
+  %h1.page-title.gl-font-size-h-display= @server.server_name
+
+  .page-title-controls
+    - if can?(current_user, :update_duo_catalog_server, organization)
+      = link_to _("Edit"), edit_organization_duo_catalog_server_path(organization, @server), class: "gl-button btn btn-default"
+    - if can?(current_user, :create_duo_catalog_server_version, organization)
+      = link_to _("Add version"), new_organization_duo_catalog_server_duo_catalog_server_version_path(organization, @server), class: "gl-button btn btn-confirm"
+
+.gl-mt-3
+  .gl-card.gl-new-card
+    .gl-card-body
+      .gl-display-flex.gl-flex-direction-column.gl-gap-3
+        .gl-display-flex.gl-flex-direction-column
+          %span.gl-text-secondary= _("Description")
+          %p= @server.description
+        .gl-display-flex.gl-flex-direction-column
+          %span.gl-text-secondary= _("Repository")
+          %p= @server.repository
+
+%h2.gl-mt-5= _("Versions")
+
+- if @versions.any?
+  .gl-mt-3
+    .gl-display-flex.gl-flex-wrap.gl-gap-3
+      - @versions.each do |version|
+        .gl-card.gl-new-card
+          .gl-card-header
+            .gl-card-title.gl-display-flex.gl-align-items-center
+              = link_to version.version_string, organization_duo_catalog_server_duo_catalog_server_version_path(organization, @server, version), class: "gl-font-weight-bold"
+              - if version.is_latest
+                %span.gl-badge.gl-badge-success.gl-ml-3= _("Latest")
+          .gl-card-body
+            - if version.release_date
+              %p
+                %span.gl-text-secondary= _("Release date:")
+                = version.release_date.strftime("%B %d, %Y")
+            - if version.definition.present?
+              %p
+                %span.gl-text-secondary= _("Definition:")
+                %pre.gl-code.gl-mt-2= version.definition
+- else
+  .gl-empty-state.gl-mt-3
+    .gl-empty-state-title
+      = _("No versions found")
+    .gl-empty-state-description
+      = _("Add a version to this catalog server.")
+    - if can?(current_user, :create_duo_catalog_server_version, organization)
+      .gl-empty-state-actions
+        = link_to _("Add version"), new_organization_duo_catalog_server_duo_catalog_server_version_path(organization, @server), class: "gl-button btn btn-confirm"

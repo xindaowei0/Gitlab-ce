@@ -1,0 +1,18 @@
+- page_title _("Catalog Resources")
+- add_page_specific_style 'page_bundles/catalog_servers'
+
+- resources_json = @resources.map do |resource|
+  - hash = {}
+  - hash[:id] = resource.id
+  - hash[:server_name] = resource.server_name
+  - hash[:version_string] = resource.version_string
+  - hash[:is_active] = resource.is_active
+  - hash[:last_used_at] = resource.last_used_at ? time_ago_in_words(resource.last_used_at) : nil
+  - hash
+
+#js-project-duo-catalog-resources{ data: { project_path: @project.full_path, 
+                                          can_create_resource: can?(current_user, :create_duo_catalog_resource, @project).to_s,
+                                          resources: resources_json.to_json } }
+
+-# - content_for :page_specific_javascripts do
+-#   = webpack_bundle_tag 'pages/projects/duo_catalog_resources/index'

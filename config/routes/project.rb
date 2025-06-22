@@ -500,6 +500,9 @@ constraints(::Constraints::ProjectUrlConstrainer.new) do
         namespace :service_desk do
           resource :custom_email, only: [:show, :create, :update, :destroy], controller: 'custom_email'
         end
+        
+        # get '/duo_catalog_resources' => 'projects/duo_catalog_resources#index'
+        resources :duo_catalog_resources
 
         scope path: ':noteable_type/:noteable_id' do
           resources :discussions, only: [:show], constraints: { id: /\h{40}/ } do

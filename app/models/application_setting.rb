@@ -44,9 +44,6 @@ class ApplicationSetting < ApplicationRecord
 
   DEFAULT_HELM_MAX_PACKAGES_COUNT = 1000
 
-  DEFAULT_AUTHENTICATED_GIT_HTTP_LIMIT = 3600
-  DEFAULT_AUTHENTICATED_GIT_HTTP_PERIOD = 3600
-
   enum :whats_new_variant, { all_tiers: 0, current_tier: 1, disabled: 2 }, prefix: true
   enum :email_confirmation_setting, { off: 0, soft: 1, hard: 2 }, prefix: true
 
@@ -598,7 +595,6 @@ class ApplicationSetting < ApplicationRecord
       :max_yaml_size_bytes,
       :namespace_aggregation_schedule_lease_duration_in_seconds,
       :project_jobs_api_rate_limit,
-      :relation_export_batch_size,
       :session_expire_delay,
       :snippet_size_limit,
       :throttle_authenticated_api_period_in_seconds,
@@ -607,8 +603,6 @@ class ApplicationSetting < ApplicationRecord
       :throttle_authenticated_deprecated_api_requests_per_period,
       :throttle_authenticated_files_api_period_in_seconds,
       :throttle_authenticated_files_api_requests_per_period,
-      :throttle_authenticated_git_http_period_in_seconds,
-      :throttle_authenticated_git_http_requests_per_period,
       :throttle_authenticated_git_lfs_period_in_seconds,
       :throttle_authenticated_git_lfs_requests_per_period,
       :throttle_authenticated_packages_api_period_in_seconds,
@@ -656,8 +650,6 @@ class ApplicationSetting < ApplicationRecord
       :max_export_size,
       :max_github_response_size_limit,
       :max_github_response_json_value_count,
-      :max_http_decompressed_size,
-      :max_http_response_size_limit,
       :max_import_remote_file_size,
       :max_import_size,
       :max_pages_custom_domains_per_project,
@@ -709,8 +701,6 @@ class ApplicationSetting < ApplicationRecord
   validates :clickhouse, json_schema: { filename: "application_setting_clickhouse" }
 
   jsonb_accessor :response_limits,
-    max_http_response_size_limit: [:integer, { default: 100 }],
-    max_http_decompressed_size: [:integer, { default: 100 }],
     max_github_response_size_limit: [:integer, { default: 8 }],
     max_github_response_json_value_count: [:integer, { default: 250_000 }]
 
@@ -726,8 +716,7 @@ class ApplicationSetting < ApplicationRecord
   jsonb_accessor :importers,
     silent_admin_exports_enabled: [:boolean, { default: false }],
     allow_contribution_mapping_to_admins: [:boolean, { default: false }],
-    allow_bypass_placeholder_confirmation: [:boolean, { default: false }],
-    relation_export_batch_size: [:integer, { default: 50 }]
+    allow_bypass_placeholder_confirmation: [:boolean, { default: false }]
 
   jsonb_accessor :sign_in_restrictions,
     disable_password_authentication_for_users_with_sso_identities: [:boolean, { default: false }],
@@ -1137,11 +1126,6 @@ class ApplicationSetting < ApplicationRecord
       group_archive_unarchive_api_limit: [:integer, { default: 60 }],
       project_invited_groups_api_limit: [:integer, { default: 60 }],
       projects_api_limit: [:integer, { default: 2000 }],
-      throttle_authenticated_git_http_enabled: [:boolean, { default: false }],
-      throttle_authenticated_git_http_requests_per_period:
-        [:integer, { default: DEFAULT_AUTHENTICATED_GIT_HTTP_LIMIT }],
-      throttle_authenticated_git_http_period_in_seconds:
-        [:integer, { default: DEFAULT_AUTHENTICATED_GIT_HTTP_PERIOD }],
       user_contributed_projects_api_limit: [:integer, { default: 100 }],
       user_projects_api_limit: [:integer, { default: 300 }],
       user_starred_projects_api_limit: [:integer, { default: 100 }],

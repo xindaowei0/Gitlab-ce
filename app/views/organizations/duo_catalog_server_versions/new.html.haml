@@ -1,0 +1,10 @@
+- page_title _("New Version"), @server.server_name, _("Catalog Servers")
+- add_page_specific_style 'page_bundles/catalog_servers'
+
+.page-title-holder.d-flex.align-items-center
+  %h1.page-title.gl-font-size-h-display
+    = link_to @server.server_name, organization_duo_catalog_server_path(organization, @server)
+    %span.gl-text-secondary /
+    = _("New Version")
+
+= render 'form', version: @version

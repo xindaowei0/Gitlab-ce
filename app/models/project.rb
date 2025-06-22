@@ -204,6 +204,7 @@ class Project < ApplicationRecord
   has_many :ci_component_last_usages, class_name: 'Ci::Catalog::Resources::Components::LastUsage', inverse_of: :component_project
   has_many :catalog_resource_versions, class_name: 'Ci::Catalog::Resources::Version', inverse_of: :project
   has_many :catalog_resource_sync_events, class_name: 'Ci::Catalog::Resources::SyncEvent', inverse_of: :project
+  has_many :project_duo_catalog_resources, dependent: :destroy
 
   has_one :last_event, -> { order 'events.created_at DESC' }, class_name: 'Event'
   has_many :boards
@@ -1562,10 +1563,8 @@ class Project < ApplicationRecord
   end
 
   def merge_base_commit(first_commit_id, second_commit_id)
-    strong_memoize(:"merge_base_commit_#{first_commit_id}_#{second_commit_id}") do
-      sha = repository.merge_base(first_commit_id, second_commit_id)
-      commit_by(oid: sha) if sha
-    end
+    sha = repository.merge_base(first_commit_id, second_commit_id)
+    commit_by(oid: sha) if sha
   end
 
   def saved?
@@ -1648,28 +1647,11 @@ class Project < ApplicationRecord
     notes.where(noteable_type: "Commit")
   end
 
-  # Returns sanitized import URL.
-  #
-  # @param `masked:` [Boolean] Toggles how URL will be sanitized. Defaults to `true`.
-  #  when `true` the userinfo credentials will be masked,
-  #  when `false` the userinfo credentials will be stripped.
-  #
-  # @example project.safe_import_url #=> "https://*****:*****@example.com"
-  # @example project.safe_import_url(masked: false) # => "https://example.com"
-  #
-  # @return [String] Sanitized import URL.
-  def safe_import_url(masked: true)
-    url = Gitlab::UrlSanitizer.new(import_url)
-    masked ? url.masked_url : url.sanitized_url
-  end
-
   def import_url=(value)
     if Gitlab::UrlSanitizer.valid?(value)
-      # Assign sanitized URL, stripped of userinfo credentials, to `Project#import_url` attribute.
       import_url = Gitlab::UrlSanitizer.new(value)
       super(import_url.sanitized_url)
 
-      # Assign any userinfo credentials to the `ProjectImportData#credentials` attribute.
       credentials = import_url.credentials.to_h.transform_values { |value| CGI.unescape(value.to_s) }
       build_or_assign_import_data(credentials: credentials)
     else
@@ -1677,17 +1659,6 @@ class Project < ApplicationRecord
     end
   end
 
-  # WARNING - This method returns sensitive userinfo credentials of the import URL.
-  # Use `#safe_import_url` instead unless it is necessary to include sensitive credentials.
-  #
-  # Builds an import URL including userinfo credentials from the `import_url` attribute
-  # and the encrypted `ProjectImportData#credentials`.
-  #
-  # @see #safe_import_url
-  #
-  # @example project.import_url #=> "https://user:secretpassword@example.com"
-  #
-  # @return [String] Unsanitized import URL.
   def import_url
     if import_data && super.present?
       import_url = Gitlab::UrlSanitizer.new(super, credentials: import_data.credentials)
@@ -1697,6 +1668,10 @@ class Project < ApplicationRecord
     end
   rescue StandardError
     super
+  end
+
+  def valid_import_url?
+    valid?(:import_url) || errors.messages[:import_url].nil?
   end
 
   def build_or_assign_import_data(data: nil, credentials: nil)
@@ -1720,6 +1695,11 @@ class Project < ApplicationRecord
     return false if import_type.nil? || mirror? || forked?
 
     gitea_import? || github_import? || bitbucket_import? || bitbucket_server_import?
+  end
+
+  def safe_import_url(masked: true)
+    url = Gitlab::UrlSanitizer.new(import_url)
+    masked ? url.masked_url : url.sanitized_url
   end
 
   def jira_import?
@@ -1752,7 +1732,7 @@ class Project < ApplicationRecord
 
   def github_enterprise_import?
     github_import? &&
-      URI.parse(safe_import_url).host != URI.parse(Octokit::Default::API_ENDPOINT).host
+      URI.parse(import_url).host != URI.parse(Octokit::Default::API_ENDPOINT).host
   end
 
   # Determine whether any kind of import is in progress.
@@ -2748,7 +2728,7 @@ class Project < ApplicationRecord
     Gitlab::Ci::Variables::Collection.new
       .append(key: 'CI', value: 'true')
       .append(key: 'GITLAB_CI', value: 'true')
-      .append(key: 'CI_SERVER_FQDN', value: Gitlab.config.gitlab.server_fqdn)
+      .append(key: 'CI_SERVER_FQDN', value: Gitlab.config.gitlab_ci.server_fqdn)
       .append(key: 'CI_SERVER_URL', value: Gitlab.config.gitlab.url)
       .append(key: 'CI_SERVER_HOST', value: Gitlab.config.gitlab.host)
       .append(key: 'CI_SERVER_PORT', value: Gitlab.config.gitlab.port.to_s)
@@ -2942,16 +2922,6 @@ class Project < ApplicationRecord
 
   def archived
     super && !marked_for_deletion?
-  end
-
-  def self_or_ancestors_archived?
-    BatchLoader.for(id).batch(default_value: false) do |project_ids, loader|
-      Project
-        .self_or_ancestors_archived
-        .where(id: project_ids)
-        .pluck(:id)
-        .each { |project_id| loader.call(project_id, true) }
-    end
   end
 
   def renamed?
@@ -3449,7 +3419,7 @@ class Project < ApplicationRecord
   end
 
   def work_item_epic_milestones_feature_flag_enabled?
-    ::Feature.enabled?(:work_item_epic_milestones, root_ancestor, type: :beta)
+    group&.work_item_epic_milestones_feature_flag_enabled? || Feature.enabled?(:work_item_epic_milestones, type: :beta)
   end
 
   def work_item_status_feature_available?
@@ -3619,6 +3589,12 @@ class Project < ApplicationRecord
   def has_container_registry_protected_tag_rules?(action:, access_level:, include_immutable: true)
     strong_memoize_with(:has_container_registry_protected_tag_rules, action, access_level, include_immutable) do
       container_registry_protection_tag_rules.for_actions_and_access([action], access_level, include_immutable:).exists?
+    end
+  end
+
+  def has_container_registry_immutable_tag_rules?
+    strong_memoize_with(:has_container_registry_immutable_tag_rules) do
+      container_registry_protection_tag_rules.immutable.exists?
     end
   end
 

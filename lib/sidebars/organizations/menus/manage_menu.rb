@@ -24,6 +24,7 @@ module Sidebars
           activity_menu_item
           groups_and_projects_menu_item
           users_menu_item
+          registry_menu_item
         end
 
         private
@@ -69,6 +70,18 @@ module Sidebars
               super_sidebar_parent: ::Sidebars::Organizations::Menus::ManageMenu,
               active_routes: { path: 'organizations/organizations#users' },
               item_id: :organization_users
+            )
+          )
+        end
+
+        def registry_menu_item
+          add_item(
+            ::Sidebars::MenuItem.new(
+              title: _('Registry'),
+              link: organization_duo_catalog_servers_path(context.container),
+              active_routes: { controller: 'organizations/duo_catalog_servers' },
+              item_id: :registry
+              # condition: -> { organization.default? }
             )
           )
         end

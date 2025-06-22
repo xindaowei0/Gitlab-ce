@@ -1,0 +1,50 @@
+- page_title _("Catalog Resource"), @resource.server_name
+- add_page_specific_style 'page_bundles/catalog_servers'
+
+.page-title-holder.d-flex.align-items-center.justify-content-between
+  %h1.page-title.gl-font-size-h-display
+    = _('Catalog Resource')
+  .page-title-controls
+    - if can?(current_user, :update_duo_catalog_resource, @project)
+      = link_to _("Edit"), edit_namespace_project_duo_catalog_resource_path(@project.namespace, @project, @resource), class: "gl-button btn btn-default"
+    - if can?(current_user, :destroy_duo_catalog_resource, @project)
+      = link_to _("Remove"), namespace_project_duo_catalog_resource_path(@project.namespace, @project, @resource), method: :delete, data: { confirm: _("Are you sure you want to remove this catalog resource?") }, class: "gl-button btn btn-danger gl-ml-3"
+
+.gl-mt-3
+  .gl-card.gl-new-card
+    .gl-card-header
+      .gl-card-title
+        = @resource.server_name
+        - if @resource.is_active
+          %span.gl-badge.gl-badge-success.gl-ml-3= _("Active")
+        - else
+          %span.gl-badge.gl-badge-neutral.gl-ml-3= _("Inactive")
+    .gl-card-body
+      .row
+        .col-md-6
+          .gl-mb-5
+            %span.gl-text-secondary= _("Server")
+            %p= link_to @resource.server_name, organization_duo_catalog_server_path(@project.organization, @resource.duo_catalog_server)
+          
+          .gl-mb-5
+            %span.gl-text-secondary= _("Version")
+            %p= @resource.version_string
+          
+          - if @resource.last_used_at
+            .gl-mb-5
+              %span.gl-text-secondary= _("Last used")
+              %p= time_ago_with_tooltip(@resource.last_used_at)
+        
+        .col-md-6
+          - if @resource.configuration.present?
+            .gl-mb-5
+              %span.gl-text-secondary= _("Configuration")
+              %pre.gl-code.gl-p-5.gl-mt-3
+                %code= @resource.configuration
+          - else
+            .gl-mb-5
+              %span.gl-text-secondary= _("Configuration")
+              %p.gl-text-secondary.gl-font-italic= _("No configuration provided")
+
+.gl-mt-5
+  = link_to _("Back"), namespace_project_duo_catalog_resources_path(@project.namespace, @project), class: "gl-button btn btn-default"
