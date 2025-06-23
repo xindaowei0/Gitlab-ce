@@ -11,12 +11,11 @@ import { apolloProvider } from '~/graphql_shared/issuable_client';
 import App from './components/app.vue';
 import WorkItemBreadcrumb from './components/work_item_breadcrumb.vue';
 import activeDiscussionQuery from './components/design_management/graphql/client/active_design_discussion.query.graphql';
-import { WORK_ITEM_TYPE_NAME_EPIC } from './constants';
 import { createRouter } from './router';
 
 Vue.use(VueApollo);
 
-export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}) => {
+export const initWorkItemsRoot = ({ workspaceType, withTabs } = {}) => {
   const el = document.querySelector('#js-work-items');
 
   if (!el) {
@@ -37,18 +36,17 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
     labelsManagePath,
     registerPath,
     signInPath,
-    hasBlockedIssuesFeature,
     hasGroupBulkEditFeature,
     hasIterationsFeature,
     hasOkrsFeature,
     hasSubepicsFeature,
     hasIssuableHealthStatusFeature,
-    hasCustomFieldsFeature,
     newCommentTemplatePaths,
     reportAbusePath,
     defaultBranch,
     initialSort,
     isSignedIn,
+    workItemType,
     hasEpicsFeature,
     showNewWorkItem,
     canCreateEpic,
@@ -61,11 +59,9 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
     hasLinkedItemsEpicsFeature,
     canCreateProjects,
     newProjectPath,
-    projectNamespaceFullPath,
     hasIssueDateFilterFeature,
     timeTrackingLimitToHours,
     hasStatusFeature,
-    workItemPlanningViewEnabled,
   } = el.dataset;
 
   const isGroup = workspaceType === WORKSPACE_GROUP;
@@ -74,14 +70,17 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
 
   const breadcrumbParams = { workItemType, isGroup };
 
-  if (workItemType === WORK_ITEM_TYPE_NAME_EPIC) {
+  if (isGroup) {
     listPath = epicsListPath;
     breadcrumbParams.listPath = epicsListPath;
   } else {
     breadcrumbParams.listPath = issuesListPath;
   }
 
-  injectVueAppBreadcrumbs(router, WorkItemBreadcrumb, apolloProvider, breadcrumbParams);
+  injectVueAppBreadcrumbs(router, WorkItemBreadcrumb, apolloProvider, breadcrumbParams, {
+    // Cf. https://gitlab.com/gitlab-org/gitlab/-/merge_requests/186906
+    singleNavOptIn: true,
+  });
 
   apolloProvider.clients.defaultClient.cache.writeQuery({
     query: activeDiscussionQuery,
@@ -105,7 +104,6 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
       fullPath,
       isGroup,
       isProject: !isGroup,
-      hasBlockedIssuesFeature: parseBoolean(hasBlockedIssuesFeature),
       hasGroupBulkEditFeature: parseBoolean(hasGroupBulkEditFeature),
       hasIssueWeightsFeature: parseBoolean(hasIssueWeightsFeature),
       hasOkrsFeature: parseBoolean(hasOkrsFeature),
@@ -117,7 +115,6 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
       signInPath,
       hasIterationsFeature: parseBoolean(hasIterationsFeature),
       hasIssuableHealthStatusFeature: parseBoolean(hasIssuableHealthStatusFeature),
-      hasCustomFieldsFeature: parseBoolean(hasCustomFieldsFeature),
       reportAbusePath,
       groupPath,
       groupId,
@@ -136,11 +133,9 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
       canCreateProjects: parseBoolean(canCreateProjects),
       newIssuePath: '',
       newProjectPath,
-      projectNamespaceFullPath,
       hasIssueDateFilterFeature: parseBoolean(hasIssueDateFilterFeature),
       timeTrackingLimitToHours: parseBoolean(timeTrackingLimitToHours),
       hasStatusFeature: parseBoolean(hasStatusFeature),
-      workItemPlanningViewEnabled: parseBoolean(workItemPlanningViewEnabled),
     },
     mounted() {
       performanceMarkAndMeasure({

@@ -388,12 +388,12 @@ module MergeRequestsHelper
     link_to branch,
       branch_path,
       title: branch_title,
-      class: 'ref-container gl-inline-block gl-truncate gl-max-w-26 gl-ml-2 gl-shrink-0'
+      class: 'ref-container gl-inline-block gl-truncate gl-max-w-26 gl-ml-2'
   end
 
   def merge_request_header(merge_request)
     link_to_author = link_to_member(merge_request.author, size: 24, extra_class: 'gl-font-bold gl-mr-2', avatar: false)
-    target_branch_class = "ref-container gl-inline-block gl-truncate gl-max-w-26 gl-shrink-0"
+    target_branch_class = "ref-container gl-inline-block gl-truncate gl-max-w-26"
     copy_action_description = _('Copy branch name')
     copy_action_shortcut = 'b'
     copy_button_title = "#{copy_action_description} <kbd class='flat ml-1' " \
@@ -431,9 +431,7 @@ module MergeRequestsHelper
       copy_button: copy_button.html_safe,
       target_branch: target_branch.html_safe,
       target_copy_button: " ",
-      created_at: time_ago_with_tooltip(merge_request.created_at, html_class: 'gl-inline-block').html_safe,
-      author_container_start: '<div class="merge-request-author-container">'.html_safe,
-      author_container_end: '</div>'.html_safe
+      created_at: time_ago_with_tooltip(merge_request.created_at, html_class: 'gl-inline-block').html_safe
     }
 
     if @project.default_branch != merge_request.target_branch
@@ -441,7 +439,7 @@ module MergeRequestsHelper
     end
 
     safe_format(_(
-      '%{author_container_start}%{author}requested to merge %{author_container_end}%{source_branch} %{copy_button} ' \
+      '%{author} requested to merge %{source_branch} %{copy_button} ' \
         'into %{target_branch} %{target_copy_button} %{created_at}'
     ), copy_button_data)
   end
@@ -503,7 +501,7 @@ module MergeRequestsHelper
                 variables: {
                   or: {
                     reviewerWildcard: "NONE",
-                    onlyReviewerUsername: duo_code_review_bot.username,
+                    onlyReviewerUsername: ::Users::Internal.duo_code_review_bot.username,
                     reviewStates: %w[REVIEWED REQUESTED_CHANGES]
                   },
                   perPage: 10
@@ -523,7 +521,7 @@ module MergeRequestsHelper
                   not: {
                     reviewStates: %w[REQUESTED_CHANGES REVIEWED]
                   },
-                  ignoredReviewerUsername: duo_code_review_bot.username,
+                  ignoredReviewerUsername: ::Users::Internal.duo_code_review_bot.username,
                   perPage: 10
                 }
               }
@@ -568,7 +566,10 @@ module MergeRequestsHelper
     is_author_or_assignee = ::Feature.enabled?(:merge_request_dashboard_author_or_assignee, current_user,
       type: :gitlab_com_derisk)
 
-    return merge_request_dashboard_role_based_data if current_user.user_preference.role_based?
+    if Feature.enabled?(:mr_dashboard_list_type_toggle, current_user, type: :beta) &&
+        current_user.merge_request_dashboard_list_type == 'role_based'
+      return merge_request_dashboard_role_based_data
+    end
 
     {
       tabs: [
@@ -584,7 +585,7 @@ module MergeRequestsHelper
                 query: is_author_or_assignee ? 'authorOrAssigneeMergeRequests' : 'assignedMergeRequests',
                 variables: {
                   reviewStates: %w[REVIEWED REQUESTED_CHANGES],
-                  ignoredReviewerUsername: duo_code_review_bot.username
+                  ignoredReviewerUsername: ::Users::Internal.duo_code_review_bot.username
                 }
               },
               {
@@ -611,7 +612,7 @@ module MergeRequestsHelper
                 variables: {
                   or: {
                     reviewerWildcard: 'NONE',
-                    onlyReviewerUsername: duo_code_review_bot.username
+                    onlyReviewerUsername: ::Users::Internal.duo_code_review_bot.username
                   }
                 }
               }
@@ -637,7 +638,7 @@ module MergeRequestsHelper
                 helpContent: _('Your merge requests that are waiting for approvals.'),
                 query: is_author_or_assignee ? 'authorOrAssigneeMergeRequests' : 'assignedMergeRequests',
                 variables: {
-                  ignoredReviewerUsername: duo_code_review_bot.username,
+                  ignoredReviewerUsername: ::Users::Internal.duo_code_review_bot.username,
                   reviewStates: %w[UNREVIEWED UNAPPROVED REVIEW_STARTED],
                   not: {
                     reviewStates: %w[REQUESTED_CHANGES REVIEWED]
@@ -661,7 +662,7 @@ module MergeRequestsHelper
                 helpContent: _('Your merge requests with approvals by all assigned reviewers.'),
                 query: is_author_or_assignee ? 'authorOrAssigneeMergeRequests' : 'assignedMergeRequests',
                 variables: {
-                  ignoredReviewerUsername: duo_code_review_bot.username,
+                  ignoredReviewerUsername: ::Users::Internal.duo_code_review_bot.username,
                   reviewState: 'APPROVED',
                   not: {
                     reviewStates: %w[REQUESTED_CHANGES REVIEWED UNREVIEWED REVIEW_STARTED UNAPPROVED]
@@ -693,11 +694,6 @@ module MergeRequestsHelper
       ]
     }
   end
-
-  def duo_code_review_bot
-    ::Users::Internal.duo_code_review_bot
-  end
-  strong_memoize_attr :duo_code_review_bot
 end
 
 MergeRequestsHelper.prepend_mod_with('MergeRequestsHelper')

@@ -8,7 +8,6 @@ import {
   GlIcon,
   GlSprintf,
   GlTooltipDirective,
-  GlAnimatedChevronLgRightDownIcon,
 } from '@gitlab/ui';
 import { isListDraggable } from '~/boards/boards_util';
 import { isScopedLabel, parseBoolean } from '~/lib/utils/common_utils';
@@ -47,7 +46,6 @@ export default {
     GlTooltip,
     GlIcon,
     GlSprintf,
-    GlAnimatedChevronLgRightDownIcon,
     ItemCount,
   },
   directives: {
@@ -119,15 +117,6 @@ export default {
     listTitle() {
       return this.list?.label?.description || this.list?.assignee?.name || this.list.title || '';
     },
-    listStatus() {
-      return this.list?.status || {};
-    },
-    listStatusColor() {
-      return this.listStatus?.color;
-    },
-    listStatusIconName() {
-      return this.listStatus?.iconName;
-    },
     isIterationList() {
       return this.listType === ListType.iteration;
     },
@@ -163,6 +152,9 @@ export default {
     },
     chevronTooltip() {
       return this.list.collapsed ? this.$options.i18n.expand : this.$options.i18n.collapse;
+    },
+    chevronIcon() {
+      return this.list.collapsed ? 'chevron-lg-right' : 'chevron-lg-down';
     },
     isNewIssueShown() {
       return (this.listType === ListType.backlog || this.showListHeaderButton) && !this.isEpicBoard;
@@ -336,7 +328,7 @@ export default {
     class="board-header gl-relative"
     data-testid="board-list-header"
   >
-    <div
+    <h3
       :class="{
         'gl-cursor-grab': userCanDrag,
         'gl-h-full gl-py-3': list.collapsed && !isSwimlanesHeader,
@@ -352,7 +344,8 @@ export default {
         v-gl-tooltip.hover
         :aria-label="chevronTooltip"
         :title="chevronTooltip"
-        class="board-title-caret no-drag btn-icon gl-cursor-pointer hover:gl-bg-strong"
+        :icon="chevronIcon"
+        class="board-title-caret no-drag gl-cursor-pointer hover:gl-bg-strong"
         :class="{
           '-gl-mt-1': list.collapsed && isLabelList,
           'gl-mb-2': list.collapsed && isLabelList && !isSwimlanesHeader,
@@ -363,9 +356,7 @@ export default {
         size="small"
         data-testid="board-title-caret"
         @click="toggleExpanded"
-      >
-        <gl-animated-chevron-lg-right-down-icon :is-on="!list.collapsed" />
-      </gl-button>
+      />
       <!-- EE start -->
 
       <a
@@ -386,21 +377,9 @@ export default {
           class="gl-mr-3"
         />
       </a>
-      <gl-icon
-        v-if="listType === 'status'"
-        data-testid="status-icon"
-        :name="listStatusIconName"
-        :size="12"
-        :class="{
-          'gl-mt-2': list.collapsed,
-          'gl-mx-2': !list.collapsed,
-          'gl-shrink-0': true,
-        }"
-        :style="{ color: listStatusColor }"
-      />
       <!-- EE end -->
-      <h2
-        class="gl-text-bold board-title-text gl-text-base"
+      <div
+        class="board-title-text"
         :class="{
           'gl-hidden': list.collapsed && isSwimlanesHeader,
           'gl-mx-0 gl-my-3 gl-flex-grow-0 gl-rotate-90 gl-py-0': list.collapsed,
@@ -408,7 +387,6 @@ export default {
         }"
       >
         <!-- EE start -->
-
         <span
           v-if="listType !== 'label'"
           v-gl-tooltip.hover
@@ -438,7 +416,7 @@ export default {
           :scoped="showScopedLabels(list.label)"
           :title="list.label.title"
         />
-      </h2>
+      </div>
 
       <!-- EE start -->
       <span
@@ -553,6 +531,6 @@ export default {
           @click="openSidebarSettings"
         />
       </gl-button-group>
-    </div>
+    </h3>
   </header>
 </template>

@@ -29,8 +29,8 @@ For more in depth details on the dashboard layout framework, see the [architectu
 
 Try it in your browser using our interactive examples:
 
-- [dashboard_layout](https://gitlab-org.gitlab.io/gitlab/storybook/?path=/docs/vue-shared-components-customizable-dashboard-dashboard-layout--docs)
-- [panels_base](https://gitlab-org.gitlab.io/gitlab/storybook/?path=/docs/vue-shared-components-customizable-dashboard-panels-base--docs)
+- [dashboard_layout](https://gitlab-org.gitlab.io/gitlab/storybook/?path=/docs/vue-shared-components-dashboard-layout--docs)
+- [panels_base](https://gitlab-org.gitlab.io/gitlab/storybook/?path=/docs/vue-shared-components-panels-base--docs)
 
 ## When to use this component
 
@@ -59,8 +59,7 @@ customizable dashboard layout as part of GitLab issue [#546201](https://gitlab.c
 
 The `dashboard_layout.vue` component takes a dashboard configuration object as input
 and renders a dashboard layout with title, description, actions, and panels in a
-cross-browser 12-column grid system. The grid is responsive and collapses down
-to a single column at the [medium breakpoint](https://design.gitlab.com/product-foundations/layout/#breakpoints).
+cross-browser 12-column grid system.
 
 ### Dashboard panels
 

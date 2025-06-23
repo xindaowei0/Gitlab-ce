@@ -30,7 +30,6 @@ import PageHeading from '~/vue_shared/components/page_heading.vue';
 import {
   getDisplayReference,
   getNewWorkItemAutoSaveKey,
-  getNewWorkItemWidgetsAutoSaveKey,
   newWorkItemFullPath,
 } from '~/work_items/utils';
 import {
@@ -72,7 +71,6 @@ import namespaceWorkItemTypesQuery from '../graphql/namespace_work_item_types.qu
 import workItemByIidQuery from '../graphql/work_item_by_iid.query.graphql';
 import updateNewWorkItemMutation from '../graphql/update_new_work_item.mutation.graphql';
 import WorkItemProjectsListbox from './work_item_links/work_item_projects_listbox.vue';
-import WorkItemNamespaceListbox from './shared/work_item_namespace_listbox.vue';
 import WorkItemTitle from './work_item_title.vue';
 import WorkItemDescription from './work_item_description.vue';
 import WorkItemAssignees from './work_item_assignees.vue';
@@ -101,7 +99,6 @@ export default {
     WorkItemLoading,
     WorkItemCrmContacts,
     WorkItemProjectsListbox,
-    WorkItemNamespaceListbox,
     TitleSuggestions,
     WorkItemParent,
     WorkItemDates,
@@ -116,17 +113,7 @@ export default {
     PageHeading,
   },
   mixins: [glFeatureFlagMixin()],
-  inject: {
-    groupPath: {
-      default: '',
-    },
-    projectNamespaceFullPath: {
-      default: '',
-    },
-    workItemPlanningViewEnabled: {
-      default: false,
-    },
-  },
+  inject: ['groupPath'],
   i18n: {
     suggestionTitle: s__('WorkItem|Similar items'),
     similarWorkItemHelpText: s__(
@@ -228,7 +215,6 @@ export default {
       loading: false,
       initialLoadingWorkItem: true,
       initialLoadingWorkItemTypes: true,
-      selectedNamespacePath: null,
       showWorkItemTypeSelect: false,
       discussionToResolve: getParameterByName('discussion_to_resolve'),
       mergeRequestToResolveDiscussionsOf: getParameterByName('merge_request_id'),
@@ -287,28 +273,25 @@ export default {
           ?.textContent.trim();
 
         for await (const workItemType of this.workItemTypes) {
-          await setNewWorkItemCache({
-            fullPath: this.selectedProjectFullPath,
-            widgetDefinitions: workItemType?.widgetDefinitions,
-            workItemType: workItemType.name,
-            workItemTypeId: workItemType.id,
-            workItemTypeIconName: workItemType.iconName,
+          await setNewWorkItemCache(
+            this.selectedProjectFullPath,
+            workItemType?.widgetDefinitions,
+            workItemType.name,
+            workItemType.id,
+            workItemType.iconName,
             workItemTitle,
             workItemDescription,
-            confidential: this.isConfidential,
-          });
+          );
         }
 
-        const selectedWorkItemType = this.findWorkItemType(this.preselectedWorkItemType);
+        const selectedWorkItemType = this.workItemTypes?.find(
+          (workItemType) => workItemType.name === this.preselectedWorkItemType,
+        );
 
         if (selectedWorkItemType) {
           this.selectedWorkItemTypeId = selectedWorkItemType?.id;
         } else {
           this.showWorkItemTypeSelect = true;
-          const defaultSelectedWorkItemType =
-            this.findWorkItemType(WORK_ITEM_TYPE_NAME_ISSUE) || this.workItemTypes?.at(0);
-          this.selectedWorkItemTypeId = defaultSelectedWorkItemType?.id;
-          this.$emit('changeType', defaultSelectedWorkItemType);
         }
       },
       error() {
@@ -573,18 +556,6 @@ export default {
       }
       return this.isGroupWorkItem ? `${rootPath}/-/uploads` : `${rootPath}/uploads`;
     },
-    inputNamespacePath() {
-      if (this.workItemPlanningViewEnabled) {
-        return this.selectedNamespacePath;
-      }
-      return this.selectedProjectFullPath;
-    },
-    showItemTypeSelect() {
-      if (this.workItemPlanningViewEnabled) {
-        return true;
-      }
-      return this.showWorkItemTypeSelect || this.alwaysShowWorkItemTypeSelect;
-    },
   },
   watch: {
     shouldDiscardDraft: {
@@ -620,9 +591,6 @@ export default {
     document.removeEventListener('keydown', this.handleKeydown);
   },
   methods: {
-    findWorkItemType(workItemTypeName) {
-      return this.workItemTypes?.find((workItemType) => workItemType.name === workItemTypeName);
-    },
     initialSelectedProject() {
       if (this.relatedItem) {
         return this.relatedItem.reference.substring(0, this.relatedItem.reference.lastIndexOf('#'));
@@ -655,28 +623,6 @@ export default {
         this.numberOfDiscussionsResolved =
           this.discussionToResolve && this.mergeRequestToResolveDiscussionsOf ? '1' : 'all';
       }
-    },
-    clearAutosaveDraft({ fullPath, workItemType }) {
-      const fullDraftAutosaveKey = getNewWorkItemAutoSaveKey({
-        fullPath,
-        workItemType,
-      });
-      clearDraft(fullDraftAutosaveKey);
-
-      const widgetsAutosaveKey = getNewWorkItemWidgetsAutoSaveKey({
-        fullPath,
-      });
-      clearDraft(widgetsAutosaveKey);
-    },
-    handleChangeType() {
-      setNewWorkItemCache({
-        fullPath: this.selectedProjectFullPath,
-        widgetDefinitions: this.selectedWorkItemType?.widgetDefinitions || [],
-        workItemType: this.selectedWorkItemTypeName,
-        workItemTypeId: this.selectedWorkItemTypeId,
-        workItemTypeIconName: this.selectedWorkItemTypeIconName,
-      });
-      this.$emit('changeType', this.selectedWorkItemTypeName);
     },
     async updateDraftData(type, value) {
       if (type === 'title') {
@@ -711,7 +657,7 @@ export default {
       const workItemCreateInput = {
         title: this.workItemTitle,
         workItemTypeId: this.selectedWorkItemTypeId,
-        namespacePath: this.inputNamespacePath || this.fullPath,
+        namespacePath: this.selectedProjectFullPath,
         confidential: this.workItem.confidential,
         descriptionWidget: {
           description: this.workItemDescription || '',
@@ -879,10 +825,11 @@ export default {
           numberOfDiscussionsResolved: this.numberOfDiscussionsResolved,
         });
 
-        this.clearAutosaveDraft({
-          fullPath: this.selectedProjectFullPath,
-          workItemType: this.selectedWorkItemTypeName,
-        });
+        const autosaveKey = getNewWorkItemAutoSaveKey(
+          this.selectedProjectFullPath,
+          this.selectedWorkItemTypeName,
+        );
+        clearDraft(autosaveKey);
       } catch {
         this.error = this.createErrorText;
         this.loading = false;
@@ -901,20 +848,21 @@ export default {
       }
     },
     handleDiscardDraft() {
-      this.clearAutosaveDraft({
-        fullPath: this.selectedProjectFullPath,
-        workItemType: this.selectedWorkItemTypeName,
-      });
+      const autosaveKey = getNewWorkItemAutoSaveKey(
+        this.selectedProjectFullPath,
+        this.selectedWorkItemTypeName,
+      );
+      clearDraft(autosaveKey);
 
       const selectedWorkItemWidgets = this.selectedWorkItemType?.widgetDefinitions || [];
 
-      setNewWorkItemCache({
-        fullPath: this.selectedProjectFullPath,
-        widgetDefinitions: selectedWorkItemWidgets,
-        workItemType: this.selectedWorkItemTypeName,
-        workItemTypeId: this.selectedWorkItemTypeId,
-        workItemTypeIconName: this.selectedWorkItemTypeIconName,
-      });
+      setNewWorkItemCache(
+        this.selectedProjectFullPath,
+        selectedWorkItemWidgets,
+        this.selectedWorkItemTypeName,
+        this.selectedWorkItemTypeId,
+        this.selectedWorkItemTypeIconName,
+      );
     },
     onParentMilestone(parentMilestone) {
       this.selectedParentMilestone = parentMilestone;
@@ -933,39 +881,23 @@ export default {
         {{ error }}
       </gl-alert>
       <page-heading v-if="!hideFormTitle" :heading="titleText" />
-
       <div class="gl-flex gl-items-center gl-gap-4">
-        <template v-if="workItemPlanningViewEnabled">
-          <gl-form-group class="gl-mr-4 gl-max-w-26 gl-flex-grow" :label="__('Group/project')">
-            <work-item-namespace-listbox
-              v-model="selectedNamespacePath"
-              :full-path="fullPath"
-              :is-group="isGroup"
-            />
-          </gl-form-group>
-        </template>
-
-        <template v-else>
-          <gl-form-group
-            v-if="showProjectSelector"
-            class="gl-max-w-26 gl-flex-grow"
-            :label="__('Project')"
-            label-for="create-work-item-project"
-          >
-            <work-item-projects-listbox
-              v-model="selectedProjectFullPath"
-              :full-path="fullPath"
-              :is-group="isGroup"
-              :current-project-name="namespaceFullName"
-              :project-namespace-full-path="projectNamespaceFullPath"
-              toggle-id="create-work-item-project"
-            />
-          </gl-form-group>
-        </template>
+        <gl-form-group
+          v-if="showProjectSelector"
+          class="gl-max-w-26 gl-flex-grow"
+          :label="__('Project')"
+        >
+          <work-item-projects-listbox
+            v-model="selectedProjectFullPath"
+            :full-path="fullPath"
+            :is-group="isGroup"
+            :current-project-name="namespaceFullName"
+          />
+        </gl-form-group>
 
         <gl-loading-icon v-if="$apollo.queries.namespace.loading" size="lg" />
         <gl-form-group
-          v-else-if="showItemTypeSelect"
+          v-else-if="showWorkItemTypeSelect || alwaysShowWorkItemTypeSelect"
           class="gl-max-w-26 gl-flex-grow"
           :label="__('Type')"
           label-for="work-item-type"
@@ -975,7 +907,7 @@ export default {
             v-model="selectedWorkItemTypeId"
             data-testid="work-item-types-select"
             :options="formOptions"
-            @change="handleChangeType"
+            @change="$emit('changeType', selectedWorkItemTypeName)"
           />
         </gl-form-group>
       </div>

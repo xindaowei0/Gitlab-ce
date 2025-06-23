@@ -127,7 +127,7 @@ For more information, view the [permissions table](../../permissions.md#group-me
 
 {{< history >}}
 
-- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/219230) to display invited group members on the Members tab of the Members page in GitLab 16.10 [with a flag](../../../administration/feature_flags/_index.md) named `webui_members_inherited_users`. Disabled by default.
+- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/219230) to display invited group members on the Members tab of the Members page in GitLab 16.10 [with a flag](../../../administration/feature_flags.md) named `webui_members_inherited_users`. Disabled by default.
 - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/219230) in GitLab 17.0.
 - Feature flag `webui_members_inherited_users` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/163627) in GitLab 17.4. Members of invited groups displayed by default.
 
@@ -184,7 +184,7 @@ To see if a member has inherited the permissions from a parent group:
 1. Select **Manage > Members**.
    The member's inheritance is displayed in the **Source** column.
 
-Members list for an example subgroup **Four**:
+Members list for an example subgroup _Four_:
 
 ![Group members page](img/group_members_v14_4.png)
 
@@ -215,11 +215,11 @@ You can't give a user a role in a subgroup that is lower than the roles the user
 To override a user's role in a parent group, add the user to the subgroup again with a higher role.
 For example:
 
-- If User 1 is added to group **Two** with the Developer role, User 1 inherits that role in every subgroup of group **Two**.
-- To give User 1 the Maintainer role in group **Four** (under **One / Two / Three**), add User 1 again to group **Four** with
+- If User 1 is added to group _Two_ with the Developer role, User 1 inherits that role in every subgroup of group _Two_.
+- To give User 1 the Maintainer role in group _Four_ (under _One / Two / Three_), add User 1 again to group _Four_ with
   the Maintainer role.
-- If User 1 is removed from group **Four**, the user's role falls back to their role in group **Two**. User 1 has the Developer
-  role in group **Four** again.
+- If User 1 is removed from group _Four_, the user's role falls back to their role in group _Two_. User 1 has the Developer
+  role in group _Four_ again.
 
 ## Mention subgroups
 

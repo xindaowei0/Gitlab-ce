@@ -239,10 +239,7 @@ describe('Interval Pattern Input Component', () => {
 
   describe('cronValue event', () => {
     it('emits cronValue event with cron value', async () => {
-      // Provide initial value to prevent immediate watch trigger
-      createWrapper({
-        initialCronInterval: '0 * * * *',
-      });
+      createWrapper();
 
       findCustomInput().element.value = '0 16 * * *';
       findCustomInput().trigger('input');

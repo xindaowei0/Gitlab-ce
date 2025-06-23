@@ -1,17 +1,12 @@
 # frozen_string_literal: true
 
 RSpec.shared_examples 'clone quick action' do
-  before do
-    allow(Gitlab::QueryLimiting::Transaction).to receive(:threshold).and_return(150)
-  end
-
   context 'clone the issue to another project' do
     let(:target_project) { create(:project, :public) }
 
     context 'when no target is given' do
       it 'clones the issue in the current project' do
-        fill_in('Add a reply', with: '/clone')
-        click_button 'Comment'
+        add_note("/clone")
 
         expect(page).to have_content "Cloned this item to #{project.full_path}."
         expect(issue.reload).to be_open
@@ -28,8 +23,7 @@ RSpec.shared_examples 'clone quick action' do
       end
 
       it 'clones the issue' do
-        fill_in('Add a reply', with: "/clone #{target_project.full_path}")
-        click_button 'Comment'
+        add_note("/clone #{target_project.full_path}")
 
         expect(page).to have_content "Cloned this item to #{target_project.full_path}."
         expect(issue.reload).to be_open
@@ -41,12 +35,10 @@ RSpec.shared_examples 'clone quick action' do
 
       context 'when cloning with notes', :aggregate_failures do
         it 'clones the issue with all notes' do
-          fill_in('Add a reply', with: 'Some random note')
-          click_button 'Comment'
-          fill_in('Add a reply', with: 'Another note')
-          click_button 'Comment'
-          fill_in('Add a reply', with: "/clone --with_notes #{target_project.full_path}")
-          click_button 'Comment'
+          add_note("Some random note")
+          add_note("Another note")
+
+          add_note("/clone --with_notes #{target_project.full_path}")
 
           expect(page).to have_content "Cloned this item to #{target_project.full_path}."
           expect(issue.reload).to be_open
@@ -60,8 +52,7 @@ RSpec.shared_examples 'clone quick action' do
 
         it 'returns an error if the params are malformed' do
           # Note that this is missing one `-`
-          fill_in('Add a reply', with: "/clone -with_notes #{target_project.full_path}")
-          click_button 'Comment'
+          add_note("/clone -with_notes #{target_project.full_path}")
 
           expect(page).to have_content 'Failed to clone this item: wrong parameters.'
           expect(issue.reload).to be_open
@@ -73,8 +64,7 @@ RSpec.shared_examples 'clone quick action' do
       let(:project_unauthorized) { create(:project, :public) }
 
       it 'does not clone the issue' do
-        fill_in('Add a reply', with: "/clone #{project_unauthorized.full_path}")
-        click_button 'Comment'
+        add_note("/clone #{project_unauthorized.full_path}")
 
         expect(page).to have_content "Unable to clone. Insufficient permissions."
         expect(issue.reload).to be_open
@@ -87,8 +77,7 @@ RSpec.shared_examples 'clone quick action' do
 
     context 'when the project is invalid' do
       it 'does not clone the issue' do
-        fill_in('Add a reply', with: '/clone not/valid')
-        click_button 'Comment'
+        add_note("/clone not/valid")
 
         expect(page).to have_content "Unable to clone. Target project or group doesn't exist or doesn't support this item type."
         expect(issue.reload).to be_open
@@ -101,7 +90,6 @@ RSpec.shared_examples 'clone quick action' do
       let(:wontfix)  { create(:label, project: project, title: 'wontfix') }
 
       before do
-        allow(Gitlab::QueryLimiting::Transaction).to receive(:threshold).and_return(250)
         target_project.add_maintainer(user)
 
         # create equivalent labels and milestones in the target project
@@ -130,8 +118,7 @@ RSpec.shared_examples 'clone quick action' do
 
       context 'applies multiple commands with clone command in the end' do
         before do
-          fill_in('Add a reply', with: "/label ~#{bug.title} ~#{wontfix.title}\n\n/milestone %\"#{milestone.title}\"\n\n/clone #{target_project.full_path}")
-          click_button 'Comment'
+          add_note("/label ~#{bug.title} ~#{wontfix.title}\n\n/milestone %\"#{milestone.title}\"\n\n/clone #{target_project.full_path}")
         end
 
         it_behaves_like 'applies the commands to issues in both projects, target and source'
@@ -139,8 +126,7 @@ RSpec.shared_examples 'clone quick action' do
 
       context 'applies multiple commands with clone command in the begining' do
         before do
-          fill_in('Add a reply', with: "/clone #{target_project.full_path}\n\n/label ~#{bug.title} ~#{wontfix.title}\n\n/milestone %\"#{milestone.title}\"")
-          click_button 'Comment'
+          add_note("/clone #{target_project.full_path}\n\n/label ~#{bug.title} ~#{wontfix.title}\n\n/milestone %\"#{milestone.title}\"")
         end
 
         it_behaves_like 'applies the commands to issues in both projects, target and source'
@@ -160,16 +146,11 @@ RSpec.shared_examples 'clone quick action' do
 
       it 'clones the issue after quickcommand note was updated' do
         # misspelled quick action
-        fill_in('Add a reply', with: "test note.\n/cloe #{target_project.full_path}")
-        click_button 'Comment'
+        add_note("test note.\n/cloe #{target_project.full_path}")
 
         expect(issue.reload).not_to be_closed
 
-        within('li.note', text: "/cloe #{target_project.full_path}") do
-          click_button 'Edit comment'
-          fill_in('Edit comment', with: "test note.\n/clone #{target_project.full_path}")
-          click_button 'Save comment'
-        end
+        edit_note("/cloe #{target_project.full_path}", "test note.\n/clone #{target_project.full_path}")
 
         expect(page).to have_content 'test note.'
         expect(issue.reload).to be_open
@@ -182,16 +163,11 @@ RSpec.shared_examples 'clone quick action' do
 
       it 'deletes the note if it was updated to just contain a command' do
         # missspelled quick action
-        fill_in('Add a reply', with: "test note.\n/cloe #{target_project.full_path}")
-        click_button 'Comment'
+        add_note("test note.\n/cloe #{target_project.full_path}")
 
         expect(page).not_to have_content 'Commands applied'
 
-        within('li.note', text: "/cloe #{target_project.full_path}") do
-          click_button 'Edit comment'
-          fill_in('Edit comment', with: "/clone #{target_project.full_path}")
-          click_button 'Save comment'
-        end
+        edit_note("/cloe #{target_project.full_path}", "/clone #{target_project.full_path}")
 
         expect(page).not_to have_content "/clone #{target_project.full_path}"
         expect(issue.reload).to be_open

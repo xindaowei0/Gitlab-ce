@@ -2,7 +2,7 @@
 stage: AI-powered
 group: Duo Workflow
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Troubleshooting GitLab Duo Workflow
+title: Troubleshoot GitLab Duo Workflow
 ---
 
 {{< details >}}

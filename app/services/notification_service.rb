@@ -576,12 +576,6 @@ class NotificationService
     end
   end
 
-  def pipeline_schedule_owner_unavailable(schedule)
-    schedule.project.owners_and_maintainers.each do |recipient|
-      mailer.pipeline_schedule_owner_unavailable_email(schedule, recipient).deliver_later
-    end
-  end
-
   def autodevops_disabled(pipeline, recipients)
     return if pipeline.project.emails_disabled?
 
@@ -875,7 +869,7 @@ class NotificationService
   private
 
   def send_new_note_notifications(note)
-    notify_method = :"note_#{note.noteable_ability_name}_email"
+    notify_method = "note_#{note.noteable_ability_name}_email".to_sym
 
     recipients = NotificationRecipients::BuildService.build_new_note_recipients(note)
     recipients.each do |recipient|

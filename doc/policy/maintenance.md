@@ -40,20 +40,6 @@ The following table describes the version types and their release cadence:
 | Minor        | For when new backward-compatible functionality is introduced to the public API, a minor feature is introduced, or when a set of smaller features is rolled out. | Monthly, scheduled for the third Thursday of each month. |
 | Patch        | For backward-compatible bug fixes that fix incorrect behavior. See [Patch releases](#patch-releases). | Twice monthly, scheduled for the Wednesday the week before and the Wednesday the week after the monthly minor release. |
 
-<!-- Do not edit the following section whithout consulting the Technical Writing team -->
-
-<!-- vale gitlab_base.CurrentStatus = NO -->
-
-## Maintained versions
-
-The following versions are currently maintained:
-
-{{< maintained-versions >}}
-
-<!-- vale gitlab_base.CurrentStatus = YES -->
-
-<!-- END -->
-
 ## Upgrade recommendations
 
 We encourage everyone to run the [latest stable release](https://about.gitlab.com/releases/categories/releases/)
@@ -120,7 +106,7 @@ the eventual risk to stability. We always address high and critical security iss
 ### Backporting to older releases
 
 Backporting to more than one stable release is usually reserved for [security fixes](#patch-releases).
-In some cases, however, we may need to backport a bug fix to more than one stable
+In some cases, however, we may need to backport *a bug fix* to more than one stable
 release, depending on the severity of the bug.
 
 The decision on whether backporting a change is performed is done at the discretion of the
