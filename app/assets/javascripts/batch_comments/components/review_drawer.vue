@@ -14,6 +14,7 @@ import {
 } from '@gitlab/ui';
 import { __ } from '~/locale';
 import { createAlert } from '~/alert';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import PreviewItem from '~/batch_comments/components/preview_item.vue';
 import { useBatchComments } from '~/batch_comments/store';
 import { setUrlParams, visitUrl } from '~/lib/utils/url_utility';
@@ -71,6 +72,7 @@ export default {
       import('ee_component/batch_comments/components/summarize_my_review.vue'),
   },
   directives: { GlTooltip },
+  mixins: [glFeatureFlagsMixin()],
   inject: {
     canSummarize: { default: false },
   },
@@ -150,6 +152,7 @@ export default {
       'scrollToDraft',
       'setDrawerOpened',
       'publishReview',
+      'publishReviewInBatches',
       'discardDrafts',
       'clearDrafts',
     ]),
@@ -183,7 +186,11 @@ export default {
       try {
         const { note, reviewer_state: reviewerState } = this.noteData;
 
-        await this.publishReview({ ...this.noteData });
+        if (this.draftsCount > 0 && this.glFeatures.mrReviewBatchSubmit) {
+          await this.publishReviewInBatches(this.noteData);
+        } else {
+          await this.publishReview({ ...this.noteData });
+        }
 
         markdownEditorEventHub.$emit(CLEAR_AUTOSAVE_ENTRY_EVENT, this.autosaveKey);
 
@@ -204,7 +211,9 @@ export default {
               setTimeout(() => {
                 scrollToElement(document.getElementById(`note_${this.getCurrentUserLastNote.id}`));
 
-                this.clearDrafts();
+                if (!this.glFeatures.mrReviewBatchSubmit) {
+                  this.clearDrafts();
+                }
                 this.setDrawerOpened(false);
                 this.isSubmitting = false;
               });
@@ -218,7 +227,9 @@ export default {
             window.mrTabs?.tabShown('show');
           }
 
-          this.clearDrafts();
+          if (!this.glFeatures.mrReviewBatchSubmit) {
+            this.clearDrafts();
+          }
           this.setDrawerOpened(false);
           this.isSubmitting = false;
         }

@@ -103,8 +103,8 @@ const initReviewDrawer = () => {
   });
 };
 
-export function initMrPage(createRapidDiffsApp) {
-  initMrNotes(createRapidDiffsApp);
+export function initMrPage() {
+  initMrNotes();
   initShow(store, pinia);
   initMrMoreDropdown();
   startCodeReviewMessaging({ signalBus: diffsEventHub });

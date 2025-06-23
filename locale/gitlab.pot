@@ -6379,9 +6379,6 @@ msgstr ""
 msgid "AlertSettings|The form has unsaved changes. How would you like to proceed?"
 msgstr ""
 
-msgid "AlertSettings|To create a custom mapping, enter a single JSON object from the array under the %{codeStart}alerts%{codeEnd} key of a payload from your Prometheus instance. Select the \"Parse payload fields\" button to continue."
-msgstr ""
-
 msgid "AlertSettings|To create a custom mapping, enter an example payload from your monitoring tool, in JSON format. Select the \"Parse payload fields\" button to continue."
 msgstr ""
 
@@ -23352,22 +23349,10 @@ msgstr ""
 msgid "DuoAgentsPlatform|Agents"
 msgstr ""
 
-msgid "DuoAgentsPlatform|Convert Jenkins to CI"
-msgstr ""
-
-msgid "DuoAgentsPlatform|Enter the path to your Jenkinsfile."
-msgstr ""
-
 msgid "DuoAgentsPlatform|Failed to fetch workflows"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Fetching logs..."
-msgstr ""
-
-msgid "DuoAgentsPlatform|New"
-msgstr ""
-
-msgid "DuoAgentsPlatform|New Agent Flow"
 msgstr ""
 
 msgid "DuoAgentsPlatform|New Agent runs will appear here."
@@ -23382,25 +23367,13 @@ msgstr ""
 msgid "DuoAgentsPlatform|Output"
 msgstr ""
 
-msgid "DuoAgentsPlatform|Path must be a Jenkinsfile with the exact matching case."
-msgstr ""
-
 msgid "DuoAgentsPlatform|Prompt"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Prompt is unavailable"
 msgstr ""
 
-msgid "DuoAgentsPlatform|Run an Agent Flow"
-msgstr ""
-
-msgid "DuoAgentsPlatform|Select Agent Flow"
-msgstr ""
-
 msgid "DuoAgentsPlatform|Something went wrong while fetching Agent Flows"
-msgstr ""
-
-msgid "DuoAgentsPlatform|Start Agent Flow"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Status"
@@ -37369,9 +37342,6 @@ msgstr ""
 msgid "MarkdownEditor|Click to expand"
 msgstr ""
 
-msgid "MarkdownEditor|Close find and replace bar"
-msgstr ""
-
 msgid "MarkdownEditor|Find and replace"
 msgstr ""
 
@@ -49381,9 +49351,6 @@ msgstr ""
 msgid "ProjectsNew|Analyze your source code for known security vulnerabilities."
 msgstr ""
 
-msgid "ProjectsNew|Analyze your source code for known security vulnerabilities. %{linkStart}Learn more%{linkEnd}."
-msgstr ""
-
 msgid "ProjectsNew|Authenticate through GitHub"
 msgstr ""
 
@@ -52750,6 +52717,9 @@ msgstr ""
 msgid "Runners|Assigned Group"
 msgstr ""
 
+msgid "Runners|Assigned Projects (%{projectCount})"
+msgstr ""
+
 msgid "Runners|Assigned project runners"
 msgstr ""
 
@@ -52888,6 +52858,9 @@ msgid "Runners|Deploy GitLab Runner in AWS"
 msgstr ""
 
 msgid "Runners|Description"
+msgstr ""
+
+msgid "Runners|Details"
 msgstr ""
 
 msgid "Runners|Don't see what you are looking for? See the full list of options, including a fully customizable option %{linkStart}here%{linkEnd}."
@@ -53568,6 +53541,9 @@ msgid "Runners|This may not be needed if you manage your runner as a %{linkStart
 msgstr ""
 
 msgid "Runners|This runner has not run any jobs"
+msgstr ""
+
+msgid "Runners|This runner has not run any jobs."
 msgstr ""
 
 msgid "Runners|This runner is outdated, an upgrade is recommended"
@@ -58104,7 +58080,7 @@ msgstr ""
 msgid "ServiceDesk|On public projects, tickets are always confidential by default."
 msgstr ""
 
-msgid "ServiceDesk|Only project members with at least the Planner role can view new tickets."
+msgid "ServiceDesk|Only project members with at least the Reporter role can view new tickets."
 msgstr ""
 
 msgid "ServiceDesk|Or reset and connect a new custom email address to this Service Desk."

@@ -2941,17 +2941,7 @@ class Project < ApplicationRecord
   end
 
   def archived
-    super && !self_deletion_scheduled?
-  end
-
-  def self_or_ancestors_archived?
-    BatchLoader.for(id).batch(default_value: false) do |project_ids, loader|
-      Project
-        .self_or_ancestors_archived
-        .where(id: project_ids)
-        .pluck(:id)
-        .each { |project_id| loader.call(project_id, true) }
-    end
+    super && !marked_for_deletion?
   end
 
   def renamed?
