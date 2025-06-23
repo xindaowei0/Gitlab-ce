@@ -136,7 +136,7 @@ describe('JobActionButton', () => {
     });
 
     it('passes correct props', () => {
-      expect(findActionButton().props()).toMatchObject({
+      expect(findActionButton().props()).toStrictEqual({
         block: false,
         buttonTextClasses: '',
         category: 'primary',

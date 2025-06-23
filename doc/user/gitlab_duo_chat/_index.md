@@ -134,7 +134,7 @@ The **GitLab Duo Chat** button is **not available** on:
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/16108) in GitLab 17.10 [with a flag](../../administration/feature_flags/_index.md) named `duo_chat_multi_thread`. Disabled by default.
+- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/16108) in GitLab 17.10 [with a flag](../../administration/feature_flags.md) named `duo_chat_multi_thread`. Disabled by default.
 - [Enabled on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/187443) in GitLab 17.11.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/190042) in GitLab 18.1. Feature flag `duo_chat_multi_thread` removed.
 
@@ -367,9 +367,9 @@ After Quick Chat opens:
 
 Prerequisites:
 
-- You've [installed and configured the GitLab for Eclipse plugin](../../editor_extensions/eclipse/setup.md).
+- You've [installed and configured the GitLab Eclipse Plugin](../../editor_extensions/eclipse/setup.md).
 
-To use GitLab Duo Chat in the GitLab for Eclipse plugin:
+To use GitLab Duo Chat in the GitLab Eclipse Plugin:
 
 1. Open a project in Eclipse.
 1. To open the chat window, select **GitLab Duo Chat** ({{< icon name="duo-chat" >}}), or use the keyboard shortcut:

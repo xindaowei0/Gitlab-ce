@@ -201,11 +201,8 @@ export default {
     targetId() {
       return uniqueId(`${this.item.iid}`);
     },
-    isNotListStatus() {
-      return this.item?.status?.id !== this.list?.status?.id;
-    },
     showStatus() {
-      return this.hasStatus && this.glFeatures.workItemStatusFeatureFlag && this.isNotListStatus;
+      return this.hasStatus && this.glFeatures.workItemStatusFeatureFlag;
     },
     hasStatus() {
       return Boolean(this.item.status);
