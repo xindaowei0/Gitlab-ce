@@ -64,7 +64,7 @@ module Integrations
             markdown: true
           }
 
-          response = Clients::HTTP.post(webhook, body: Gitlab::Json.dump(body))
+          response = Gitlab::HTTP.post(webhook, body: Gitlab::Json.dump(body))
 
           response if response.success?
         end

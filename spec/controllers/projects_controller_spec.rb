@@ -459,39 +459,6 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
       end
     end
 
-    context 'redirection from http://someproject?format=git' do
-      let_it_be_with_reload(:public_project) { create(:project, :public) }
-
-      context 'with git in project path' do
-        before do
-          public_project.update!(path: 'my.gitlab')
-
-          request.env['PATH_INFO'] = "/#{public_project.namespace.path}/#{public_project.path}"
-          request.env['QUERY_STRING'] = 'format=git'
-        end
-
-        it 'does not trigger a redirect' do
-          get :show,
-            params: { namespace_id: public_project.namespace.path, id: public_project.path },
-            format: :git
-
-          expect(response).to have_gitlab_http_status(:not_found)
-          expect(response).not_to redirect_to(project_path(public_project))
-        end
-      end
-
-      context 'with git not in project path' do
-        it 'does trigger a redirect' do
-          get :show,
-            params: { namespace_id: public_project.namespace.path, id: public_project.path },
-            format: :git
-
-          expect(response).to have_gitlab_http_status(:found)
-          expect(response).to redirect_to(project_path(public_project))
-        end
-      end
-    end
-
     context 'when project is moved and git format is requested' do
       let(:old_path) { project.path + 'old' }
 
@@ -536,7 +503,7 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
       subject { get :show, params: { namespace_id: public_project.namespace.path, id: public_project.path } }
 
       let(:ancestor_notice_regex) do
-        /This project will be deleted on .* because its parent group is scheduled for deletion\./
+        /The parent group of this project is pending deletion, so this project will also be deleted on .*./
       end
 
       context 'when the parent group has not been scheduled for deletion' do
@@ -1227,7 +1194,7 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
       specify :aggregate_failures do
         delete :destroy, params: { namespace_id: project.namespace, id: project }
 
-        expect(project.self_deletion_scheduled?).to be_falsey
+        expect(project.marked_for_deletion?).to be_falsey
         expect(response).to have_gitlab_http_status(:found)
         expect(response).to redirect_to(dashboard_projects_path)
       end
@@ -1237,7 +1204,7 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
       specify :aggregate_failures do
         delete :destroy, params: { namespace_id: project.namespace, id: project }
 
-        expect(project.reload.self_deletion_scheduled?).to be_truthy
+        expect(project.reload.marked_for_deletion?).to be_truthy
         expect(project.reload.hidden?).to be_falsey
         expect(response).to have_gitlab_http_status(:found)
         expect(response).to redirect_to(project_path(project))
@@ -1298,7 +1265,7 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
         specify :aggregate_failures do
           delete :destroy, params: { namespace_id: project.namespace, id: project }
 
-          expect(project.self_deletion_scheduled?).to be_falsey
+          expect(project.marked_for_deletion?).to be_falsey
           expect(response).to have_gitlab_http_status(:found)
           expect(response).to redirect_to(dashboard_projects_path)
         end
@@ -1308,7 +1275,7 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
         specify :aggregate_failures do
           delete :destroy, params: { namespace_id: project.namespace, id: project }
 
-          expect(project.reload.self_deletion_scheduled?).to be_truthy
+          expect(project.reload.marked_for_deletion?).to be_truthy
           expect(project.reload.hidden?).to be_falsey
           expect(response).to have_gitlab_http_status(:found)
           expect(response).to redirect_to(project_path(project))

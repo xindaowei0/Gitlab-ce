@@ -31,15 +31,6 @@ A Workspace can exist for a maximum of approximately one calendar year, `8760` h
 
 For a click-through demo, see [GitLab workspaces](https://tech-marketing.gitlab.io/static-demos/workspaces/ws_html.html).
 
-{{< alert type="note" >}}
-
-A Workspace runs on any `linux/amd64` Kubernetes cluster. If you need to run sudo commands, or
-build and run containers in your workspace, there might be platform-specific requirements.
-
-For more information, see [Platform compatibility](configuration.md#platform-compatibility).
-
-{{< /alert >}}
-
 ## Workspaces and projects
 
 Workspaces are scoped to a project.
@@ -293,7 +284,7 @@ For more information, see [GitLab Workflow extension for VS Code](https://gitlab
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/438491) as a [beta](../../policy/development_stages_support.md#beta) in GitLab 16.9 [with a flag](../../administration/feature_flags/_index.md) named `allow_extensions_marketplace_in_workspace`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/438491) as a [beta](../../policy/development_stages_support.md#beta) in GitLab 16.9 [with a flag](../../administration/feature_flags.md) named `allow_extensions_marketplace_in_workspace`. Disabled by default.
 - Feature flag `allow_extensions_marketplace_in_workspace` [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/454669) in GitLab 17.6.
 
 {{< /history >}}

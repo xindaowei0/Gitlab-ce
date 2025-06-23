@@ -709,6 +709,37 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
     end
   end
 
+  describe '#can_admin_project_member?' do
+    context 'when user is project owner' do
+      let(:user) { project.owner }
+
+      it 'returns true for owner of project' do
+        expect(helper.can_admin_project_member?(project)).to eq true
+      end
+    end
+
+    context 'when user is not a project owner' do
+      using RSpec::Parameterized::TableSyntax
+
+      where(:user_project_role, :can_admin) do
+        :maintainer | true
+        :developer | false
+        :reporter | false
+        :guest | false
+      end
+
+      with_them do
+        before do
+          project.add_role(user, user_project_role)
+        end
+
+        it 'resolves if the user can import members' do
+          expect(helper.can_admin_project_member?(project)).to eq can_admin
+        end
+      end
+    end
+  end
+
   describe '#project_license_name(project)', :request_store do
     let_it_be(:repository) { project.repository }
 
@@ -1249,7 +1280,7 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
 
     context "when project is not marked for deletion" do
       before do
-        allow(project).to receive(:self_deletion_scheduled?).and_return(false)
+        allow(project).to receive(:marked_for_deletion?).and_return(false)
       end
 
       subject { helper.home_panel_data_attributes }
@@ -1259,7 +1290,7 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
 
     context "when project is marked for deletion" do
       before do
-        allow(project).to receive(:self_deletion_scheduled?).and_return(true)
+        allow(project).to receive(:marked_for_deletion?).and_return(true)
       end
 
       subject { helper.home_panel_data_attributes }

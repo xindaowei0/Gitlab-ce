@@ -2182,6 +2182,17 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
           expect { runner.save! }
             .to change { runner.organization_id }.from(nil).to(runner.owner.organization_id)
         end
+
+        context 'when populate_organization_id_in_runner_tables FF is disabled' do
+          before do
+            stub_feature_flags(populate_organization_id_in_runner_tables: false)
+          end
+
+          it 'does not populate organization_id from owner on save', :aggregate_failures do
+            expect { runner.save! }
+              .not_to change { runner.organization_id }.from(nil)
+          end
+        end
       end
     end
 
@@ -2201,6 +2212,17 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
         it 'populates organization_id from owner on save', :aggregate_failures do
           expect { runner.save! }
             .to change { runner.organization_id }.from(nil).to(runner.owner.organization_id)
+        end
+
+        context 'when populate_organization_id_in_runner_tables FF is disabled' do
+          before do
+            stub_feature_flags(populate_organization_id_in_runner_tables: false)
+          end
+
+          it 'does not populate organization_id from owner on save', :aggregate_failures do
+            expect { runner.save! }
+              .not_to change { runner.organization_id }.from(nil)
+          end
         end
       end
     end
@@ -2603,39 +2625,6 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
       encoded_token = described_class.encode(token_string)
 
       expect(encoded_token).to eq('fake_encrypted_token')
-    end
-  end
-
-  describe 'scopes' do
-    let_it_be(:runner_contacted_yesterday) { create(:ci_runner, contacted_at: 1.day.ago) }
-    let_it_be(:runner_contacted_today) { create(:ci_runner, contacted_at: Time.current) }
-    let_it_be(:runner_contacted_week_ago) { create(:ci_runner, contacted_at: 1.week.ago) }
-    let_it_be(:runner_never_contacted) { create_list(:ci_runner, 2, contacted_at: nil) }
-
-    describe '.order_contacted_at_asc' do
-      subject { described_class.order_contacted_at_asc }
-
-      it 'orders runners by contacted_at in ascending order with nulls first' do
-        is_expected.to eq([
-          *runner_never_contacted,
-          runner_contacted_week_ago,
-          runner_contacted_yesterday,
-          runner_contacted_today
-        ])
-      end
-    end
-
-    describe '.order_contacted_at_desc' do
-      subject { described_class.order_contacted_at_desc }
-
-      it 'orders runners by contacted_at in descending order with nulls last' do
-        is_expected.to eq([
-          runner_contacted_today,
-          runner_contacted_yesterday,
-          runner_contacted_week_ago,
-          *runner_never_contacted
-        ])
-      end
     end
   end
 end
