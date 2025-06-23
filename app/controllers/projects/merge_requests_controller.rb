@@ -527,7 +527,6 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
     # Disable the CI check if auto_merge_strategy is specified since we have
     # to wait until CI completes to know
     skipped_checks = @merge_request.skipped_mergeable_checks(
-      auto_merge_requested: auto_merge_requested?,
       auto_merge_strategy: params[:auto_merge_strategy]
     )
 
