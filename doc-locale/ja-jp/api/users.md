@@ -196,7 +196,6 @@ GET /users
     "is_admin": false,
     "bio": "",
     "location": null,
-    "skype": "",
     "linkedin": "",
     "twitter": "",
     "discord": "",
@@ -240,7 +239,6 @@ GET /users
     "is_admin": false,
     "bio": "",
     "location": null,
-    "skype": "",
     "linkedin": "",
     "twitter": "",
     "discord": "",
@@ -392,7 +390,6 @@ GET /users/:id
   "bot": false,
   "location": null,
   "public_email": "john@example.com",
-  "skype": "",
   "linkedin": "",
   "twitter": "",
   "discord": "",
@@ -453,7 +450,6 @@ GET /users/:id
   "bio": "",
   "location": null,
   "public_email": "john@example.com",
-  "skype": "",
   "linkedin": "",
   "twitter": "",
   "discord": "",
@@ -588,7 +584,6 @@ GET /user
   "bio": "",
   "location": null,
   "public_email": "john@example.com",
-  "skype": "",
   "linkedin": "",
   "twitter": "",
   "discord": "",
@@ -667,7 +662,6 @@ GET /user
   "bio": "",
   "location": null,
   "public_email": "john@example.com",
-  "skype": "",
   "linkedin": "",
   "twitter": "",
   "discord": "",
@@ -781,7 +775,6 @@ POST /users
 | `reset_password`                     | いいえ       | ユーザーパスワードリセットリンクを送信します（trueまたはfalse（デフォルト））。 |
 | `shared_runners_minutes_limit`       | いいえ       | 管理者のみが設定できます。このユーザーの1か月あたりのコンピューティング時間の最大数。`nil`（デフォルト、システムのデフォルトを継承）、`0`（無制限）、または`> 0`のいずれかですPremiumおよびUltimateのみ。 |
 | `skip_confirmation`                  | いいえ       | 確認をスキップします（trueまたはfalse（デフォルト））。 |
-| `skype`                              | いいえ       | Skype ID    |
 | `theme_id`                           | いいえ       | ユーザーのGitLabテーマ（詳細については、[ユーザー設定のドキュメント](../user/profile/preferences.md#change-the-color-theme)を参照してください）。 |
 | `twitter`                            | いいえ       | X（旧Twitter）アカウント |
 | `discord`                            | いいえ       | Discordアカウント |
@@ -846,7 +839,6 @@ PUT /users/:id
 | `public_email`                       | いいえ       | ユーザーの公開メール（すでに検証済みである必要があります）。 |
 | `shared_runners_minutes_limit`       | いいえ       | 管理者のみが設定できます。このユーザーの1か月あたりのコンピューティング時間の最大数。`nil`（デフォルト、システムのデフォルトを継承）、`0`（無制限）、または`> 0`のいずれかですPremiumおよびUltimateのみ。 |
 | `skip_reconfirmation`                | いいえ       | 確認をスキップします（trueまたはfalse（デフォルト））。 |
-| `skype`                              | いいえ       | Skype ID    |
 | `theme_id`                           | いいえ       | ユーザーのGitLabテーマ（詳細については、[ユーザー設定のドキュメント](../user/profile/preferences.md#change-the-color-theme)を参照してください）。 |
 | `twitter`                            | いいえ       | X（旧Twitter）アカウント |
 | `discord`                            | いいえ       | Discordアカウント |

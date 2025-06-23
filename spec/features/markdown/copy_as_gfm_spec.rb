@@ -838,7 +838,7 @@ RSpec.describe 'Copy as GFM', :js, feature_category: :markdown do
             <<~GFM
               ```json
                   "bio": null,
-                  "skype": "",
+                  "linkedin": "",
               ```
             GFM
           )

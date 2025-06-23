@@ -198,7 +198,7 @@ GitLabは、コントリビューショングラフの下にREADMEの内容を�
 
 {{< /history >}}
 
-SkypeやX（旧Twitter）など、他の特定の外部アカウントへのリンクを追加できます。他のユーザーが他のプラットフォームであなたとつながるのに役立ちます。
+DiscordやX（旧Twitter）など、他の特定の外部アカウントへのリンクを追加できます。他のユーザーが他のプラットフォームであなたとつながるのに役立ちます。
 
 他のアカウントへのリンクを追加するには:
 
@@ -209,7 +209,7 @@ SkypeやX（旧Twitter）など、他の特定の外部アカウントへのリ�
    - LinkedInのプロフィール名。
    - Blueskyの[did:plc識別子](https://atproto.com/specs/did)。識別子を検索するには、[ユーザーハンドルを解決](https://bsky.social/xrpc/com.atproto.identity.resolveHandle?handle=USER_HANDLE)します。
    - Mastodonハンドル。GitLab 17.4以降では、[GitLabプロファイル](#access-your-user-profile)を使用してMastodonアカウントを確認できます。
-   - Skypeのユーザー名。
+   - Discordのユーザー名。
    - X（旧Twitter）の@ユーザー名。
 
    ユーザーIDまたはユーザー名は500文字以下である必要があります。

@@ -490,7 +490,6 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/a
             "bio": null,
             "location": null,
             "public_email": "",
-            "skype": "",
             "linkedin": "",
             "twitter": "",
             "website_url": "",
