@@ -754,8 +754,9 @@ module Keeps
 
       def skip_markdown_file?(file)
         file_path = file.to_s.downcase
+        skip_patterns = ['doc-locale', 'changelog', 'graphql/reference/_index.md']
 
-        file_path.include?('doc-locale')
+        skip_patterns.any? { |pattern| file_path.include?(pattern) }
       end
     end
   end
