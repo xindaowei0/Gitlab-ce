@@ -61,7 +61,7 @@ RSpec.describe RuboCop::Cop::Search::NamespacedClass, feature_category: :global_
 
     context 'when Search root namespace is used' do
       it 'does not flag a class definition with Search as root namespace module' do
-        expect_no_offenses(<<~SOURCE, keyword: keyword)
+        expect_no_offenses(<<~SOURCE)
           module Search
             class %{keyword}::MyClass < ApplicationRecord
               def some_method
@@ -73,7 +73,7 @@ RSpec.describe RuboCop::Cop::Search::NamespacedClass, feature_category: :global_
       end
 
       it 'does not a flag a class definition with Search as root namespace inline' do
-        expect_no_offenses(<<~SOURCE, keyword: keyword)
+        expect_no_offenses(<<~SOURCE)
           class Search::%{keyword}::MyClass < ApplicationRecord
             def some_method
               true
@@ -83,7 +83,7 @@ RSpec.describe RuboCop::Cop::Search::NamespacedClass, feature_category: :global_
       end
 
       it 'does not a flag a class definition with Search as root namespace in EE' do
-        expect_no_offenses(<<~SOURCE, keyword: keyword)
+        expect_no_offenses(<<~SOURCE)
           module EE
             module Search
               class %{keyword}::MyClass < ApplicationRecord

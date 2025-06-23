@@ -96,7 +96,7 @@ RSpec.describe RuboCop::Cop::Gitlab::NamespacedClass, feature_category: :shared 
     end
 
     it 'does not flag a truly compact namespaced class definition' do
-      expect_no_offenses(<<~SOURCE, namespace: namespace)
+      expect_no_offenses(<<~SOURCE)
         class %{namespace}::MyModule::MyClass < ApplicationRecord
         end
       SOURCE
