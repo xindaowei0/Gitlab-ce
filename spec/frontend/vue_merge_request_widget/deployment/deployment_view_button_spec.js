@@ -29,8 +29,7 @@ describe('Deployment View App button', () => {
 
   const findReviewAppLink = () => wrapper.findComponent(ReviewAppLink);
   const findMrWidgetDeploymentDropdown = () => wrapper.findComponent(GlCollapsibleListbox);
-  const findDeployUrlMenuItems = () =>
-    wrapper.findByTestId('deploy-url-menu').findAllComponents(GlLink);
+  const findDeployUrlMenuItems = () => wrapper.findAllComponents(GlLink);
 
   describe('text', () => {
     it('renders text as passed', () => {

@@ -40,10 +40,10 @@ RSpec.describe RuboCop::Cop::Capybara::TestidFinders, feature_category: :shared 
 
     with_them do
       it 'does not register an offense' do
-        expect_offense(<<~RUBY, node: code)
+        expect_offense(<<~CODE, node: code)
           %{node}
           ^{node} Prefer to use custom helper method[...]
-        RUBY
+        CODE
       end
     end
   end
