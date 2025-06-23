@@ -21,6 +21,7 @@ describe('TopicsTokenSelector', () => {
       propsData: {
         organizationId: '1',
         selected,
+        organizationId: '1',
       },
       data() {
         return {
@@ -55,7 +56,7 @@ describe('TopicsTokenSelector', () => {
 
   const tokenSelectorTriggerEnter = (event) => {
     const tokenSelectorInput = findTokenSelectorInput();
-    tokenSelectorInput.trigger('keydown.enter', event);
+    return tokenSelectorInput.trigger('keydown.enter', event);
   };
 
   beforeEach(() => {
