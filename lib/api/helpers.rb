@@ -376,8 +376,7 @@ module API
     end
 
     def authorize_read_application_statistics!
-      authenticate!
-      forbidden! unless current_user.can?(:read_application_statistics)
+      authenticated_as_admin!
     end
 
     def authorize!(action, subject = :global, reason = nil)
@@ -811,7 +810,6 @@ module API
       finder_params[:non_public] = true if params[:membership].present?
       finder_params[:starred] = true if params[:starred].present?
       finder_params[:archived] = archived_param unless params[:archived].nil?
-      finder_params[:active] = params[:active] unless params[:active].nil?
       finder_params
     end
 
@@ -837,11 +835,9 @@ module API
       finder_params[:user] = params.delete(:user) if params[:user]
       finder_params[:id_after] = sanitize_id_param(params[:id_after]) if params[:id_after]
       finder_params[:id_before] = sanitize_id_param(params[:id_before]) if params[:id_before]
-
-      %i[updated_after updated_before include_pending_delete marked_for_deletion_on].each do |param|
-        finder_params[param] = declared_params[param] if declared_params[param]
-      end
-
+      finder_params[:updated_after] = declared_params[:updated_after] if declared_params[:updated_after]
+      finder_params[:updated_before] = declared_params[:updated_before] if declared_params[:updated_before]
+      finder_params[:include_pending_delete] = declared_params[:include_pending_delete] if declared_params[:include_pending_delete]
       finder_params
     end
 
@@ -1029,7 +1025,7 @@ module API
     end
 
     def handle_job_token_failure!(project)
-      if current_user&.from_ci_job_token? && current_user.ci_job_token_scope
+      if current_user&.from_ci_job_token? && current_user&.ci_job_token_scope
         source_project = current_user.ci_job_token_scope.current_project
         error_message = format("Authentication by CI/CD job token not allowed from %{source_project_path} to %{target_project_path}.", source_project_path: source_project.path, target_project_path: project.path)
 

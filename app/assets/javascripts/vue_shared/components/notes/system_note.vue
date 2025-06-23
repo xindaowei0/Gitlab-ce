@@ -176,7 +176,7 @@ export default {
           :author="note.author"
           :created-at="note.created_at"
           :note-id="note.id"
-          is-system-note
+          :is-system-note="true"
           :is-imported="note.imported"
         >
           <span ref="gfm-content" v-safe-html="actionTextHtml"></span>
@@ -206,10 +206,7 @@ export default {
           </template>
         </note-header>
       </div>
-      <div
-        class="note-body gl-pb-0 gl-pl-3"
-        :class="{ '!gl-block': showLines || shouldShowDescriptionVersion }"
-      >
+      <div class="note-body gl-pb-3 gl-pl-3">
         <div
           v-safe-html="note.note_html"
           :class="{

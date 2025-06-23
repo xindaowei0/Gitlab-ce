@@ -254,7 +254,7 @@
   font-size: 0.875rem;
   font-weight: $gl-font-weight-normal;
   padding: 8px 0;
-  @apply gl-bg-dropdown gl-border gl-border-dropdown gl-rounded-base gl-shadow-md gl-text-default;
+  @apply gl-bg-dropdown gl-border gl-border-dropdown gl-rounded-base gl-shadow-md;
 
   &.dropdown-open-top {
     margin-bottom: $dropdown-vertical-offset;

@@ -251,7 +251,6 @@ module IssuableActions
       :state_event,
       :subscription_event,
       :confidential,
-      :status,
       { assignee_ids: [],
         add_label_ids: [],
         remove_label_ids: [] }

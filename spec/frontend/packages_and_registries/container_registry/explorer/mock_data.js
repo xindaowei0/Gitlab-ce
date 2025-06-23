@@ -200,7 +200,10 @@ export const tagsMock = [
     userPermissions: {
       destroyContainerRepositoryTag: true,
     },
-    protection: null,
+    protection: {
+      minimumAccessLevelForPush: null,
+      minimumAccessLevelForDelete: null,
+    },
     __typename: 'ContainerRepositoryTag',
   },
   {
@@ -218,7 +221,10 @@ export const tagsMock = [
     userPermissions: {
       destroyContainerRepositoryTag: true,
     },
-    protection: null,
+    protection: {
+      minimumAccessLevelForPush: null,
+      minimumAccessLevelForDelete: null,
+    },
     __typename: 'ContainerRepositoryTag',
   },
   {
@@ -236,7 +242,10 @@ export const tagsMock = [
     userPermissions: {
       destroyContainerRepositoryTag: true,
     },
-    protection: null,
+    protection: {
+      minimumAccessLevelForPush: null,
+      minimumAccessLevelForDelete: null,
+    },
     __typename: 'ContainerRepositoryTag',
   },
   {
@@ -254,7 +263,10 @@ export const tagsMock = [
     userPermissions: {
       destroyContainerRepositoryTag: true,
     },
-    protection: null,
+    protection: {
+      minimumAccessLevelForPush: null,
+      minimumAccessLevelForDelete: null,
+    },
     __typename: 'ContainerRepositoryTag',
   },
 ];

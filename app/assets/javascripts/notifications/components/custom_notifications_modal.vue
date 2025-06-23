@@ -52,8 +52,7 @@ export default {
       this.$refs.modal.show();
     },
     buildEvents(events) {
-      const eventKeys = Object.keys(events).filter((key) => key in this.$options.i18n.eventNames);
-      const rawEvents = eventKeys.map((key) => ({
+      const rawEvents = Object.keys(events).map((key) => ({
         id: key,
         enabled: Boolean(events[key]),
         name: this.$options.i18n.eventNames[key] || '',

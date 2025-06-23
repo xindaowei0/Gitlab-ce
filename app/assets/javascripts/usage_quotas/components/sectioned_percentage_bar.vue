@@ -1,6 +1,5 @@
 <script>
-import { colorFromDefaultPalette, colorFromDarkPalette } from '@gitlab/ui/dist/utils/charts/theme';
-import { darkModeEnabled } from '~/lib/utils/color_utils';
+import { colorFromDefaultPalette } from '@gitlab/ui/dist/utils/charts/theme';
 import { roundOffFloat } from '~/lib/utils/common_utils';
 import { formatNumber } from '~/locale';
 
@@ -32,9 +31,7 @@ export default {
         const percentage = section.value / this.sectionsCombinedValue;
         return {
           ...section,
-          backgroundColor:
-            section.color ??
-            (darkModeEnabled() ? colorFromDarkPalette(index) : colorFromDefaultPalette(index)),
+          backgroundColor: section.color ?? colorFromDefaultPalette(index),
           cssPercentage: `${roundOffFloat(percentage * 100, 4)}%`,
           srLabelPercentage: formatNumber(percentage, {
             style: 'percent',
