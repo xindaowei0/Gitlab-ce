@@ -32,5 +32,10 @@ FactoryBot.define do
     trait :private do
       visibility_level { Organizations::Organization::PRIVATE }
     end
+
+    factory :common_organization do
+      path { 'common-org' }
+      name { 'Common Organization' }
+    end
   end
 end

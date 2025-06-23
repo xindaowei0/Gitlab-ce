@@ -45,12 +45,6 @@ FactoryBot.define do
       namespace { assign_personal_namespace(in_organization) }
     end
 
-    trait :with_organization do
-      after(:create) do |user, evaluator|
-        create(:organization_user, user: user, organization: evaluator.in_organization)
-      end
-    end
-
     trait :admin do
       admin { true }
     end
@@ -238,6 +232,12 @@ FactoryBot.define do
       Array.wrap(evaluator.developer_of).each { |target| target.add_developer(user) }
       Array.wrap(evaluator.maintainer_of).each { |target| target.add_maintainer(user) }
       Array.wrap(evaluator.owner_of).each { |target| target.add_owner(user) }
+
+      unless user.organizations.exists?
+        common_org_path = build(:common_organization).path
+        org = Organizations::Organization.find_by(path: common_org_path) || create(:common_organization)
+        user.organizations << org
+      end
     end
 
     factory :omniauth_user do

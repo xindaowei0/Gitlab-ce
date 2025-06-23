@@ -167,8 +167,8 @@ RSpec.describe Organizations::Organization, type: :model, feature_category: :org
     end
 
     describe '.with_user' do
-      let_it_be(:user) { create(:user) }
-      let_it_be(:second_organization) { create(:organization, users: [user]) }
+      let_it_be(:second_organization) { create(:organization) }
+      let_it_be(:user) { create(:user, organizations: [second_organization]) }
 
       subject(:organizations_for_user) { described_class.with_user(user) }
 
