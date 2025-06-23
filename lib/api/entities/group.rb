@@ -47,8 +47,9 @@ module API
         end
       end
 
-      # It is always enabled since 18.0
-      expose :marked_for_deletion_on
+      expose :marked_for_deletion_on, if: ->(group, _) {
+        group.adjourned_deletion?
+      }
 
       expose :root_storage_statistics, using: Entities::Namespace::RootStorageStatistics,
         if: ->(group, opts) {

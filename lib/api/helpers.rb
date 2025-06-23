@@ -376,8 +376,7 @@ module API
     end
 
     def authorize_read_application_statistics!
-      authenticate!
-      forbidden! unless current_user.can?(:read_application_statistics)
+      authenticated_as_admin!
     end
 
     def authorize!(action, subject = :global, reason = nil)

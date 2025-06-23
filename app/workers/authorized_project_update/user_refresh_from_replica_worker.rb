@@ -14,8 +14,7 @@ module AuthorizedProjectUpdate
     deduplicate :until_executing, including_scheduled: true
 
     def perform(user_id)
-      sessions = [::ApplicationRecord, ::Ci::ApplicationRecord]
-      ::Gitlab::Database::LoadBalancing::SessionMap.use_replica_if_available(sessions) do
+      use_replica_if_available do
         user = User.find_by_id(user_id)
 
         if user && project_authorizations_needs_refresh?(user)
@@ -25,6 +24,12 @@ module AuthorizedProjectUpdate
     end
 
     private
+
+    def use_replica_if_available(&block)
+      ::Gitlab::Database::LoadBalancing::SessionMap
+        .with_sessions([::ApplicationRecord, ::Ci::ApplicationRecord])
+        .use_replicas_for_read_queries(&block)
+    end
 
     def project_authorizations_needs_refresh?(user)
       AuthorizedProjectUpdate::FindRecordsDueForRefreshService.new(user).needs_refresh?

@@ -188,7 +188,7 @@ For language-specific configuration details see:
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/363301) in GitLab 15.1 [with a flag](../../../administration/feature_flags/_index.md) named `ci_child_pipeline_coverage_reports`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/363301) in GitLab 15.1 [with a flag](../../../administration/feature_flags.md) named `ci_child_pipeline_coverage_reports`. Disabled by default.
 - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/363557) in GitLab 15.2. Feature flag `ci_child_pipeline_coverage_reports` removed.
 
 {{< /history >}}
@@ -229,7 +229,7 @@ After a pipeline runs successfully, you can view code coverage results in:
 
 - Merge request widget: See the coverage percentage and changes compared to the target branch.
 
-  ![Merge request widget showing code coverage percentage](img/pipelines_test_coverage_mr_widget_v17_3.png)
+  ![Merge request widget showing code coverage percentage](../img/pipelines_test_coverage_mr_widget_v17_3.png)
 
 - Merge request diff: Review which lines are covered by tests. Available with Cobertura and JaCoCo reports.
 - Pipeline jobs: Monitor coverage results for individual jobs.
