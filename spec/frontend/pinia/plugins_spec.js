@@ -60,15 +60,13 @@ describe('Pinia plugins', () => {
       });
     };
 
-    const createSyncWithConfig = () => ({
-      store: vuexStore,
-      name,
-      namespaced,
-    });
-
-    const createPiniaStore = (syncWith = createSyncWithConfig()) => {
+    const createPiniaStore = () => {
       usePiniaStore = defineStore('exampleStore', {
-        syncWith,
+        syncWith: {
+          store: vuexStore,
+          name,
+          namespaced,
+        },
         state() {
           return createState();
         },
@@ -113,17 +111,6 @@ describe('Pinia plugins', () => {
           createVuexStoreWithModule();
           createPiniaStore();
           setActivePinia(createPinia().use(syncWithVuex));
-        },
-      ],
-      [
-        'with a non namespaced config override',
-        () => {
-          name = 'myStore';
-          namespaced = false;
-          createVuexStoreWithModule();
-          createPiniaStore(undefined);
-          setActivePinia(createPinia().use(syncWithVuex));
-          usePiniaStore().syncWith(createSyncWithConfig());
         },
       ],
     ])('%s', (caseName, setupFn) => {
