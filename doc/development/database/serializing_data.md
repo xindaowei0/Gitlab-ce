@@ -5,7 +5,7 @@ info: Any user with at least the Maintainer role can merge updates to this conte
 title: Serializing Data
 ---
 
-**Summary**: don't store serialized data in the database, use separate columns
+**Summary:** don't store serialized data in the database, use separate columns
 and/or tables instead. This includes storing of comma separated values as a
 string.
 
@@ -68,7 +68,7 @@ can take hours or even days to complete.
 
 When storing data as JSON or YAML you're essentially using your database as if
 it were a document store (for example, MongoDB), except you're not using any of the
-powerful features provided by a typical RDBMS nor are you using any of the
+powerful features provided by a typical RDBMS _nor_ are you using any of the
 features provided by a typical document store (for example, the ability to index fields
 of documents with variable fields). In other words, it's a waste.
 

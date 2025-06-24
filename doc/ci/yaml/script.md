@@ -102,7 +102,7 @@ job2:
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/10158) in GitLab 17.0 [with a flag](../../administration/feature_flags/_index.md) named `ci_canceling_status`. Enabled by default. Requires GitLab Runner version 16.11.1.
+- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/10158) in GitLab 17.0 [with a flag](../../administration/feature_flags.md) named `ci_canceling_status`. Enabled by default. Requires GitLab Runner version 16.11.1.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/460285) in GitLab 17.3. Feature flag `ci_canceling_status` removed.
 
 {{< /history >}}
@@ -209,7 +209,7 @@ lines to form the command. Make sure the lines can run when concatenated.
 <!-- vale gitlab_base.MeaningfulLinkWords = NO -->
 
 [Shell here documents](https://en.wikipedia.org/wiki/Here_document) work with the
-`|` and `>` operators as well. The following example transliterates lowercase letters
+`|` and `>` operators as well. The example below transliterates lowercase letters
 to upper case:
 
 <!-- vale gitlab_base.MeaningfulLinkWords = YES -->

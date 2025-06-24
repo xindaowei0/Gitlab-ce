@@ -7,6 +7,7 @@ import {
   GlTooltipDirective,
 } from '@gitlab/ui';
 import { sprintf, s__ } from '~/locale';
+import { visitUrl } from '~/lib/utils/url_utility';
 import getOpenMrCountForBlobPath from '~/repository/queries/open_mr_count.query.graphql';
 import getOpenMrsForBlobPath from '~/repository/queries/open_mrs.query.graphql';
 import { nDaysBefore } from '~/lib/utils/datetime/date_calculation_utility';
@@ -106,12 +107,7 @@ export default {
       skip() {
         return !this.isDropdownOpen;
       },
-      update: (data) =>
-        data?.project?.mergeRequests?.nodes?.map((node) => ({
-          ...node,
-          text: node.title,
-          href: node.webUrl,
-        })) || [],
+      update: (data) => data?.project?.mergeRequests?.nodes || [],
       error(error) {
         logError(
           `Failed to fetch merge requests. See exception details for more information.`,
@@ -119,6 +115,11 @@ export default {
         );
         Sentry.captureException(error);
       },
+    },
+  },
+  methods: {
+    handleMergeRequestClick(webUrl) {
+      visitUrl(webUrl);
     },
   },
 };
@@ -156,7 +157,7 @@ export default {
     </template>
 
     <template #header>
-      <div class="gl-border-b-1 gl-border-default gl-p-4 gl-font-bold gl-border-b-solid">
+      <div class="gl-border-b-1 gl-border-gray-100 gl-p-4 gl-font-bold gl-border-b-solid">
         {{ s__('OpenMrBadge|Open merge requests') }}
         <gl-badge>{{ openMrsCount }}</gl-badge>
       </div>
@@ -171,7 +172,7 @@ export default {
       <gl-disclosure-dropdown-item
         v-for="mergeRequest in openMrs"
         :key="mergeRequest.iid"
-        :item="mergeRequest"
+        @action="handleMergeRequestClick(mergeRequest.webUrl)"
       >
         <template #list-item>
           <merge-request-list-item :merge-request="mergeRequest" />

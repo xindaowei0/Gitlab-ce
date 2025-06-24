@@ -15,7 +15,7 @@ Offering: GitLab Self-Managed
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/8939) in GitLab 17.0 [with a flag](../feature_flags/_index.md) named `gitaly_bundle_uri`. Disabled by default.
+- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/8939) in GitLab 17.0 [with a flag](../feature_flags.md) named `gitaly_bundle_uri`. Disabled by default.
 
 {{< /history >}}
 
@@ -330,7 +330,7 @@ You can schedule this command with a tool like `cron(8)`.
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/16007) in GitLab 18.0 [with a flag](../feature_flags/_index.md) named `gitaly_bundle_generation`. Disabled by default.
+- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/16007) in GitLab 18.0 [with a flag](../feature_flags.md) named `gitaly_bundle_generation`. Disabled by default.
 
 {{< /history >}}
 
@@ -376,14 +376,14 @@ Checking connectivity: 1381139, done.
 Updating files: 100% (71304/71304), done.
 ```
 
-In the previous example:
+In the above example:
 
 - When not using a Bundle URI, there were 5,271,177 objects received from the
   GitLab server.
 - When using a Bundle URI, there were 1,322,255 objects received from the GitLab
   server.
 
-This reduction means GitLab needs to pack together fewer objects (in the previous
+This reduction means GitLab needs to pack together fewer objects (in the above
 example, roughly a quarter of the number of objects) because the client first
 downloaded the bundle from the storage server.
 

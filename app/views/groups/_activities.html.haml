@@ -3,6 +3,6 @@
   .controls
     = render Pajamas::ButtonComponent.new(href: group_path(@group, rss_url_options), icon: 'rss', button_options: { class: 'gl-hidden sm:gl-inline-flex has-tooltip', title: _('Subscribe') })
 
-%ul.content_list.gl-list-none.gl-pl-0
+.content_list
 .loading
   = render Pajamas::SpinnerComponent.new(size: :md)

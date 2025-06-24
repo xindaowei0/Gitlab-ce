@@ -30,16 +30,42 @@ RSpec.describe 'cross-database foreign keys', feature_category: :database do
       'snippet_repositories.snippet_organization_id',                    # https://gitlab.com/groups/gitlab-org/-/epics/17347
       'snippet_repositories.snippet_project_id',                         # https://gitlab.com/groups/gitlab-org/-/epics/17347
       'upload_states.upload_id',                                         # https://gitlab.com/groups/gitlab-org/-/epics/17347
+      'application_settings.web_ide_oauth_application_id',          # https://gitlab.com/gitlab-org/gitlab/-/issues/531355
+      'ai_settings.amazon_q_oauth_application_id',                  # https://gitlab.com/gitlab-org/gitlab/-/issues/531356
+      'ai_settings.duo_workflow_oauth_application_id',              # https://gitlab.com/gitlab-org/gitlab/-/issues/531356
       'ai_settings.duo_workflow_service_account_user_id',           # https://gitlab.com/gitlab-org/gitlab/-/issues/531356
       'ai_settings.amazon_q_service_account_user_id',               # https://gitlab.com/gitlab-org/gitlab/-/issues/531356
       'targeted_message_dismissals.targeted_message_id',            # https://gitlab.com/gitlab-org/gitlab/-/issues/531357
       'user_broadcast_message_dismissals.broadcast_message_id',     # https://gitlab.com/gitlab-org/gitlab/-/issues/531358
       'targeted_message_namespaces.targeted_message_id',            # https://gitlab.com/gitlab-org/gitlab/-/issues/531357
+      'plan_limits.plan_id',                                        # https://gitlab.com/gitlab-org/gitlab/-/issues/519892
       'term_agreements.term_id',                                    # https://gitlab.com/gitlab-org/gitlab/-/issues/531367
       'appearance_uploads.uploaded_by_user_id',                     # https://gitlab.com/gitlab-org/gitlab/-/issues/534207
       'appearance_uploads.project_id',                              # https://gitlab.com/gitlab-org/gitlab/-/issues/534207
       'appearance_uploads.namespace_id',                            # https://gitlab.com/gitlab-org/gitlab/-/issues/534207
       'appearance_uploads.organization_id'                          # https://gitlab.com/gitlab-org/gitlab/-/issues/534207
+    ]
+
+    # gitlab_main_user <=> gitlab_main_clusterwide issues
+    # Issue: https://gitlab.com/gitlab-org/gitlab/-/issues/505754
+    # NOTE: Likely converting FK to LFK is not enough.
+    #       The tables here needs to be reworked, or shifted to gitlab_main_user
+    keys += [
+      'abuse_reports.assignee_id',
+      'abuse_reports.resolved_by_id',
+      'abuse_report_notes.updated_by_id',
+      'abuse_report_notes.author_id',
+      'abuse_report_notes.resolved_by_id',
+      'abuse_report_events.user_id',
+      'deploy_tokens.creator_id',
+      'user_admin_roles.admin_role_id',
+      'abuse_events.user_id',
+      'abuse_report_uploads.uploaded_by_user_id',
+      'gpg_keys.user_id',
+      'authentication_events.user_id',
+      'abuse_trust_scores.user_id',
+      'user_permission_export_upload_uploads.uploaded_by_user_id',
+      'user_permission_export_uploads.user_id'
     ]
 
     keys

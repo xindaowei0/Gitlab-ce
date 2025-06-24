@@ -49,7 +49,7 @@ Enable static reachability analysis to identify high-risk dependencies.
 
 Prerequisites:
 
-- Enable [Dependency Scanning by using SBOM](dependency_scanning_sbom/_index.md#getting-started).
+- Enable [Dependency Scanning by using SBOM](dependency_scanning_sbom/_index.md#configuration).
 
   Make sure you follow the [pip](dependency_scanning_sbom/_index.md#pip) or [pipenv](dependency_scanning_sbom/_index.md#pipenv)
   related instructions for dependency scanning using SBOM. You can also use any other Python package manager that is [supported](https://gitlab.com/gitlab-org/security-products/analyzers/dependency-scanning#supported-files) by the DS analyzer.
@@ -132,20 +132,12 @@ dependency scanning without adding reachability data to the SBOM.
 
 ## How static reachability analysis works
 
-SRA (Static reachability analysis) identifies dependencies used in a project's code and marks them and their dependencies as reachable.
-
-The following are marked as not found:
-
-- Dependencies that are found in the project's lock files but are not imported in the code.
-- Tools that are included in the project's lock files for local usage but are not imported in the code.
-  For example, tools such as coverage testing or linting packages are marked as not found even if used locally.
-
-SRA requires two key components:
+Static reachability analysis requires two key components:
 
 - Dependency scanning (DS): Generates an SBOM report that identifies all components and their transitive dependencies.
 - GitLab Advanced SAST (GLAS): Performs static reachability analysis to provide a report showing direct dependencies usage in the codebase.
 
-SRA adds reachability data to the SBOM output by dependency scanning. The enriched SBOM is then ingested by the GitLab instance.
+Static reachability analysis adds reachability data to the SBOM output by dependency scanning. The enriched SBOM is then ingested by the GitLab instance.
 
 Reachability data in the UI can have one of the following values:
 

@@ -36,6 +36,12 @@ For more information, see [issue 389582](https://gitlab.com/gitlab-org/gitlab/-/
 
 ## List repository commits
 
+{{< history >}}
+
+- Commits by author [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/114417) in GitLab 15.10.
+
+{{< /history >}}
+
 Get a list of repository commits in a project.
 
 ```plaintext
@@ -870,27 +876,20 @@ Example response:
 
 ## List merge requests associated with a commit
 
-{{< history >}}
-
-- `state` attribute [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/191169) in GitLab 18.2.
-
-{{< /history >}}
-
 Returns information about the merge request that originally introduced a specific commit.
 
 ```plaintext
 GET /projects/:id/repository/commits/:sha/merge_requests
 ```
 
-| Attribute | Type           | Required | Description |
-|-----------|----------------|----------|-------------|
-| `id`      | integer/string | Yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) |
-| `sha`     | string         | Yes      | The commit SHA |
-| `state`   | string         | No       | Returns merge requests with the specified state: `opened`, `closed`, `locked`, or `merged`. Omit this parameter to get all merge requests regardless of state. |
+| Attribute | Type | Required | Description |
+| --------- | ---- | -------- | ----------- |
+| `id`      | integer/string | yes | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) |
+| `sha`     | string  | yes   | The commit SHA |
 
 ```shell
 curl --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/5/repository/commits/af5b13261899fb2c0db30abdd0af8b07cb44fdc5/merge_requests?state=opened"
+  --url "https://gitlab.example.com/api/v4/projects/5/repository/commits/af5b13261899fb2c0db30abdd0af8b07cb44fdc5/merge_requests"
 ```
 
 Example response:

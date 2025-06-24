@@ -91,10 +91,11 @@ if (viewBlobEl) {
     explainCodeAvailable,
     refType,
     canDownloadCode,
-    fullName,
+    showDuoWorkflowAction,
+    duoWorkflowInvokePath,
     ...dataset
   } = viewBlobEl.dataset;
-  const router = createRouter(projectPath, originalBranch, fullName);
+  const router = createRouter(projectPath, originalBranch);
   initFileTreeBrowser(router, { projectPath, ref: originalBranch, refType });
 
   initHeaderApp({ router, isBlobView: true });
@@ -113,6 +114,8 @@ if (viewBlobEl) {
       userId,
       explainCodeAvailable: parseBoolean(explainCodeAvailable),
       canDownloadCode: parseBoolean(canDownloadCode),
+      duoWorkflowInvokePath,
+      showDuoWorkflowAction: parseBoolean(showDuoWorkflowAction),
       ...provideWebIdeLink(dataset),
     },
     render(createElement) {

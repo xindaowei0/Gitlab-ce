@@ -439,8 +439,8 @@ On GitLab Self-Managed, you can [increase the size limits](../administration/ins
 
 ### `500` error when editing the `.gitlab-ci.yml` file
 
-A loop of included configuration files can cause a `500` error when editing the `.gitlab-ci.yml` file
-with the [web editor](../user/project/repository/web_editor.md).
+A [loop of included configuration files](pipeline_editor/_index.md#configuration-validation-currently-not-available-message)
+can cause a `500` error when editing the `.gitlab-ci.yml` file with the [web editor](../user/project/repository/web_editor.md).
 
 Ensure that included configuration files do not create a loop of references to each other.
 
@@ -448,7 +448,7 @@ Ensure that included configuration files do not create a loop of references to e
 
 {{< history >}}
 
-- **Allow access to this project with a CI_JOB_TOKEN** setting [renamed to **Limit access to this project**](https://gitlab.com/gitlab-org/gitlab/-/issues/411406) in GitLab 16.3.
+- **Allow access to this project with a CI_JOB_TOKEN** setting [renamed to **Limit access _to_ this project**](https://gitlab.com/gitlab-org/gitlab/-/issues/411406) in GitLab 16.3.
 
 {{< /history >}}
 
@@ -474,7 +474,7 @@ For example:
 
 These errors can happen if the following are both true:
 
-- The [**Limit access to this project**](jobs/ci_job_token.md#limit-job-token-scope-for-public-or-internal-projects)
+- The [**Limit access _to_ this project**](jobs/ci_job_token.md#limit-job-token-scope-for-public-or-internal-projects)
   option is enabled in the private project hosting the image.
 - The job attempting to fetch the image is running in a project that is not listed in
   the private project's allowlist.

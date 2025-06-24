@@ -459,18 +459,15 @@ describe('MergeRequestTabs', () => {
       describe('Rapid Diffs', () => {
         let createRapidDiffsApp;
         let init;
-        let hide;
-        let show;
+        let reloadDiffs;
 
         beforeEach(() => {
           setWindowLocation('https://example.com?rapid_diffs=true');
+          reloadDiffs = jest.fn();
           init = jest.fn();
-          hide = jest.fn();
-          show = jest.fn();
           createRapidDiffsApp = jest.fn(() => ({
             init,
-            hide,
-            show,
+            reloadDiffs,
           }));
         });
 
@@ -482,6 +479,7 @@ describe('MergeRequestTabs', () => {
           testContext.class.tabShown('diffs', 'not-a-vue-page');
           expect(createRapidDiffsApp).toHaveBeenCalledTimes(1);
           expect(init).toHaveBeenCalledTimes(1);
+          expect(reloadDiffs).toHaveBeenCalledTimes(1);
         });
 
         it('creates a single Rapid Diffs app instance', () => {
@@ -494,27 +492,7 @@ describe('MergeRequestTabs', () => {
           testContext.class.tabShown('diffs', 'not-a-vue-page');
           expect(createRapidDiffsApp).toHaveBeenCalledTimes(1);
           expect(init).toHaveBeenCalledTimes(1);
-        });
-
-        it('hides Rapid Diffs', () => {
-          testContext.class = new MergeRequestTabs({
-            stubLocation,
-            createRapidDiffsApp,
-          });
-          testContext.class.tabShown('diffs', 'not-a-vue-page');
-          testContext.class.tabShown('new', 'not-a-vue-page');
-          expect(hide).toHaveBeenCalledTimes(1);
-        });
-
-        it('shows Rapid Diffs', () => {
-          testContext.class = new MergeRequestTabs({
-            stubLocation,
-            createRapidDiffsApp,
-          });
-          testContext.class.tabShown('diffs', 'not-a-vue-page');
-          testContext.class.tabShown('new', 'not-a-vue-page');
-          testContext.class.tabShown('diffs', 'not-a-vue-page');
-          expect(show).toHaveBeenCalledTimes(1);
+          expect(reloadDiffs).toHaveBeenCalledTimes(1);
         });
       });
     });
@@ -596,7 +574,6 @@ describe('MergeRequestTabs', () => {
       ${'/user/diffs/-/merge_requests/1/pipelines'}          | ${'pipelines'}
       ${'/user/pipelines/-/merge_requests/1/commits'}        | ${'commits'}
       ${'/user/pipelines/1/-/merge_requests/1/diffs'}        | ${'diffs'}
-      ${'/user/gitlab/-/merge_requests/new/diffs'}           | ${'diffs'}
       ${'/user/pipelines/-/merge_requests/1'}                | ${'show'}
       ${'/user/pipelines/-/merge_requests/1/reports'}        | ${'reports'}
       ${'/group/reports/project/-/merge_requests/1/reports'} | ${'reports'}

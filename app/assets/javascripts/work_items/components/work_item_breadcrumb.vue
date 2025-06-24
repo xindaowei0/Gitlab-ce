@@ -27,8 +27,9 @@ export default {
   },
   props: {
     staticBreadcrumbs: {
-      type: Array,
-      required: true,
+      type: Object,
+      required: false,
+      default: () => ({ items: [] }),
     },
   },
   computed: {
@@ -47,12 +48,13 @@ export default {
         return __('Epics');
       }
 
-      return __('Issues');
+      return this.isGroup ? s__('WorkItem|Work items') : __('Issues');
     },
     issueAsWorkItem() {
       return (
         !this.isGroup &&
-        (this.glFeatures.workItemViewForIssues || gon.current_user_use_work_items_view) &&
+        (this.glFeatures.workItemViewForIssues ||
+          (this.glFeatures.workItemsViewPreference && gon.current_user_use_work_items_view)) &&
         this.glFeatures.workItemsAlpha
       );
     },
@@ -61,13 +63,15 @@ export default {
         text: this.listName,
       };
 
-      if (this.isWorkItemOnly || this.isGroup || this.issueAsWorkItem) {
+      if (this.isWorkItemOnly || this.glFeatures.workItemEpicsList || this.issueAsWorkItem) {
         indexCrumb.to = { name: ROUTES.index, query: this.$route.query };
       } else {
         indexCrumb.href = this.listPath;
       }
 
-      const crumbs = [...this.staticBreadcrumbs, indexCrumb];
+      const staticCrumbs = this.staticBreadcrumbs.items;
+
+      const crumbs = [...staticCrumbs, indexCrumb];
 
       if (this.$route.name === ROUTES.new) {
         crumbs.push({

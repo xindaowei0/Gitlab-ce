@@ -304,20 +304,12 @@ To install the Helm chart for the GitLab workspaces proxy:
 
 1. Install the chart:
 
-   {{< alert type="note" >}}
-
-   Before chart version 0.1.16, the Helm chart installation created secrets automatically.
-   If you're upgrading from a version earlier than 0.1.16,
-   [create the required Kubernetes secrets](#create-kubernetes-secrets) before running the upgrade command.
-
-   {{< /alert >}}
-
    ```shell
    helm repo update
 
    helm upgrade --install gitlab-workspaces-proxy \
      gitlab-workspaces-proxy/gitlab-workspaces-proxy \
-     --version=0.1.19 \
+     --version=0.1.18 \
      --namespace="gitlab-workspaces" \
      --set="ingress.enabled=true" \
      --set="ingress.hosts[0].host=${GITLAB_WORKSPACES_PROXY_DOMAIN}" \

@@ -28,7 +28,10 @@ secondary Geo site, you can:
 
 ### Resync and reverify individual components
 
-On the secondary site, visit **Admin > Geo > Replication** to force a resync or reverify of individual items. 
+[You can force a resync and reverify individual items](https://gitlab.com/gitlab-org/gitlab/-/issues/364727)
+for all component types managed by the
+self-service framework using the UI. On the secondary
+site, visit **Admin > Geo > Replication**.
 
 However, if this doesn't work, you can perform the same action using the Rails console. The
 following sections describe how to use internal application commands in the
@@ -555,7 +558,7 @@ def delete_orphaned_uploads(dry_run: true)
 end
 ```
 
-The previous script defines a method named `delete_orphaned_uploads` which you can call like this to do a dry run:
+The above script defines a method named `delete_orphaned_uploads` which you can call like this to do a dry run:
 
 ```ruby
 delete_orphaned_uploads(dry_run: true)

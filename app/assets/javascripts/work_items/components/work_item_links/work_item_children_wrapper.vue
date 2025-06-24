@@ -596,7 +596,8 @@ export default {
       @mouseout="clearPrefetching"
       @removeChild="removeChild"
       @error="$emit('error', $event)"
-      @toggleDrawer="onClick($event, child)"
+      @click.stop="onClick($event, child)"
+      @click.native="onClick($event, child)"
     />
   </component>
 </template>
