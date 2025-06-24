@@ -6,8 +6,6 @@ fragment WorkItem on WorkItem {
   id
   iid
   archived
-  hidden
-  imported
   title
   titleHtml
   state
