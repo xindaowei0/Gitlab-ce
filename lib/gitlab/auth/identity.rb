@@ -111,9 +111,8 @@ module Gitlab
 
       def valid?
         return true unless composite?
-        return false unless linked?
 
-        !scoped_user.has_composite_identity?
+        linked?
       end
 
       def scoped_user

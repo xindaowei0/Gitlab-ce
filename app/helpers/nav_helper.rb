@@ -85,12 +85,13 @@ module NavHelper
   end
 
   def work_item_epic_page?
-    current_controller?('epics')
+    current_controller?('epics') && @group.work_item_epics_enabled?
   end
 
   def new_issue_look?
     current_controller?('issues') &&
-      Feature.enabled?(:work_item_view_for_issues, @project&.group) &&
+      (Feature.enabled?(:work_item_view_for_issues, @project&.group) ||
+      current_user&.user_preference&.use_work_items_view) &&
       !@issue&.work_item_type&.incident? &&
       !@issue&.from_service_desk?
   end

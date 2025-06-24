@@ -94,22 +94,12 @@ To change the subscription contact:
 
 ### Add a billing account manager
 
-Billing account managers can view and edit subscriptions, payment methods, and account settings, as well as pay and download invoices.
+Billing account managers can view and manage subscriptions and billing account information in the Customers Portal.
 
 To add another billing account manager for your account:
 
 1. Ensure an account exists in the [Customers Portal](https://customers.gitlab.com/customers/sign_in) for the user you want to add.
-1. Sign in to the [Customers Portal](https://customers.gitlab.com/customers/sign_in).
-1. On the left sidebar, select **Billing account settings**.
-1. Scroll to the **Billing account managers** section.
-1. Select **Invite billing account manager**.
-1. Enter the email address of the user you want to add.
-1. Select **Invite**.
-
-The invited user receives an email with an invitation to the Customers Portal.
-The invitation is valid for seven days.
-If the user does not accept the invitation before it expires, you can send them a new invitation.
-You can have maximum 15 pending invitations at a time.
+1. [Create a ticket with the Support team](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=360000071293). Include any relevant material in your request.
 
 ### Change your billing contact
 
@@ -178,10 +168,6 @@ method as the default:
 1. **Edit** the selected payment method and check the **Make default payment method** checkbox.
 1. Select **Save Changes**.
 
-### Delete a default payment method
-
-You cannot delete your default payment method directly through the Customers Portal. To delete a default payment method, [contact our Billing team](https://customers.gitlab.com/contact_us) for assistance.
-
 ## Pay for an invoice
 
 You can pay for your invoices in the Customers Portal with a credit card.
@@ -227,16 +213,6 @@ To change the GitLab.com account linked to your Customers Portal profile:
 1. On the Customers Portal page, select **My profile > Profile settings**.
 1. Under **Your GitLab.com account**, select **Change linked account**.
 1. Sign in to the [GitLab.com](https://gitlab.com/users/sign_in) account you want to link to the Customers Portal profile.
-
-## Tax ID for non-US customers
-
-A Tax ID is a unique number assigned by tax authorities to businesses registered for Value Added Tax (VAT), Goods and Services Tax (GST), or similar indirect taxes.
-
-Providing a valid Tax ID may reduce your tax burden by allowing us to apply reverse charge mechanisms instead of charging VAT/GST on your invoices. Without a valid Tax ID, we charge applicable VAT/GST rates based on your location.
-
-If your business isn't registered for indirect taxes (due to size thresholds or other reasons), we apply the standard VAT/GST rate according to local regulations.
-
-For detailed Tax ID formats by country and additional information, see our [complete Tax ID reference guide](https://handbook.gitlab.com/handbook/finance/tax/#frequently-asked-questions---tax-id-for-non-us-customers).
 
 ## Customers that purchased through a reseller
 

@@ -67,8 +67,6 @@ class Projects::CommitController < Projects::ApplicationController
   def pipelines
     @pipelines = @commit.pipelines.order(id: :desc)
     @pipelines = @pipelines.where(ref: params[:ref]) if params[:ref]
-    # Capture total count before pagination to ensure accurate count regardless of current page
-    @pipelines_count = @pipelines.count
     @pipelines = @pipelines.page(params[:page])
 
     respond_to do |format|
@@ -82,7 +80,7 @@ class Projects::CommitController < Projects::ApplicationController
             .with_pagination(request, response)
             .represent(@pipelines),
           count: {
-            all: @pipelines_count
+            all: @pipelines.count
           }
         }
       end
@@ -104,6 +102,20 @@ class Projects::CommitController < Projects::ApplicationController
         render json: Gitlab::Json.dump(@merge_requests)
       end
     end
+  end
+
+  def branches
+    return git_not_found! unless commit
+
+    # branch_names_contains/tag_names_contains can take a long time when there are thousands of
+    # branches/tags - each `git branch --contains xxx` request can consume a cpu core.
+    # so only do the query when there are a manageable number of branches/tags
+    @branches_limit_exceeded = @project.repository.branch_count > BRANCH_SEARCH_LIMIT
+    @branches = @branches_limit_exceeded ? [] : @project.repository.branch_names_contains(commit.id)
+
+    @tags_limit_exceeded = @project.repository.tag_count > BRANCH_SEARCH_LIMIT
+    @tags = @tags_limit_exceeded ? [] : @project.repository.tag_names_contains(commit.id)
+    render layout: false
   end
 
   def revert
@@ -155,7 +167,6 @@ class Projects::CommitController < Projects::ApplicationController
     @stream_url = diffs_stream_url(@commit, streaming_offset, diff_view)
     @diffs_slice = @commit.first_diffs_slice(streaming_offset, commit_diff_options)
     @diff_files_endpoint = diff_files_metadata_namespace_project_commit_path
-    @diff_file_endpoint = diff_file_namespace_project_commit_path
     @diffs_stats_endpoint = diffs_stats_namespace_project_commit_path
     @update_current_user_path = expose_path(api_v4_user_preferences_path)
 
@@ -293,8 +304,8 @@ class Projects::CommitController < Projects::ApplicationController
     check_rate_limit!(:expanded_diff_files, scope: current_user || request.ip)
   end
 
-  def diffs_resource(options = {})
-    commit&.diffs(commit_diff_options.merge(options))
+  def diffs_resource
+    commit&.diffs(commit_diff_options)
   end
 
   def complete_diff_path

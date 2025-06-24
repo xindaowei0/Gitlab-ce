@@ -8,7 +8,6 @@ class ProjectExportWorker # rubocop:disable Scalability/IdempotentWorker
 
   feature_category :importers
   worker_resource_boundary :memory
-  tags :import_shared_storage
   urgency :low
   loggable_arguments 2, 3
   sidekiq_options retry: false, dead: false
@@ -35,7 +34,7 @@ class ProjectExportWorker # rubocop:disable Scalability/IdempotentWorker
     export_job&.finish
   rescue ActiveRecord::RecordNotFound => e
     log_failure(project_id, e)
-  rescue Import::AfterExportStrategies::AfterExportStrategyBuilder::StrategyNotFoundError => e
+  rescue Gitlab::ImportExport::AfterExportStrategyBuilder::StrategyNotFoundError => e
     log_failure(project_id, e)
     export_job&.finish
   rescue StandardError => e
@@ -49,7 +48,7 @@ class ProjectExportWorker # rubocop:disable Scalability/IdempotentWorker
   def build!(after_export_strategy)
     strategy_klass = after_export_strategy&.delete('klass')
 
-    Import::AfterExportStrategies::AfterExportStrategyBuilder.build!(strategy_klass, after_export_strategy)
+    Gitlab::ImportExport::AfterExportStrategyBuilder.build!(strategy_klass, after_export_strategy)
   end
 
   def log_failure(project_id, ex)
@@ -58,7 +57,7 @@ class ProjectExportWorker # rubocop:disable Scalability/IdempotentWorker
 
   def log_exporters_duration(export_service)
     export_service.exporters.each do |exporter|
-      exporter_key = :"#{exporter.class.name.demodulize.underscore}_duration_s" # e.g. uploads_saver_duration_s
+      exporter_key = "#{exporter.class.name.demodulize.underscore}_duration_s".to_sym # e.g. uploads_saver_duration_s
       exporter_duration = exporter.duration_s&.round(6)
 
       log_extra_metadata_on_done(exporter_key, exporter_duration)

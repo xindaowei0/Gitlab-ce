@@ -21,6 +21,7 @@ module Ci
 
       delegate :timeout, to: :metadata, prefix: true, allow_nil: true
       delegate :interruptible, to: :metadata, prefix: false, allow_nil: true
+      delegate :environment_auto_stop_in, to: :metadata, prefix: false, allow_nil: true
       delegate :id_tokens, to: :metadata, allow_nil: true
       delegate :exit_code, to: :metadata, allow_nil: true
 
@@ -66,6 +67,7 @@ module Ci
       ensure_metadata.tap do |metadata|
         # Store presence of exposed artifacts in build metadata to make it easier to query
         metadata.has_exposed_artifacts = value&.dig(:artifacts, :expose_as).present?
+        metadata.environment_auto_stop_in = value&.dig(:environment, :auto_stop_in)
       end
     end
 
@@ -90,21 +92,13 @@ module Ci
     end
 
     def enqueue_immediately?
-      if Feature.enabled?(:ci_redis_enqueue_immediately, project)
-        redis_state.enqueue_immediately?
-      else
-        !!options[:enqueue_immediately]
-      end
+      !!options[:enqueue_immediately]
     end
 
     def set_enqueue_immediately!
-      if Feature.enabled?(:ci_redis_enqueue_immediately, project)
-        redis_state.enqueue_immediately = true
-      else
-        # ensures that even if `config_options: nil` in the database we set the
-        # new value correctly.
-        self.options = options.merge(enqueue_immediately: true)
-      end
+      # ensures that even if `config_options: nil` in the database we set the
+      # new value correctly.
+      self.options = options.merge(enqueue_immediately: true)
     end
 
     private

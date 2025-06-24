@@ -3,7 +3,6 @@ stage: Application Security Testing
 group: Dynamic Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Dynamic Application Security Testing (DAST)
-description: Automated penetration testing, vulnerability detection, web application scanning, security assessment, and CI/CD integration.
 ---
 
 {{< details >}}
@@ -62,7 +61,7 @@ target branches.
 
 ## View scan results
 
-Detected vulnerabilities appear in [merge requests](../detect/security_scanning_results.md), the [pipeline security tab](../detect/security_scanning_results.md),
+Detected vulnerabilities appear in [merge requests](../detect/security_scan_results.md#merge-request), the [pipeline security tab](../vulnerability_report/pipeline.md),
 and the [vulnerability report](../vulnerability_report/_index.md).
 
 {{< alert type="note" >}}

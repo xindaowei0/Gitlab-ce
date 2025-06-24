@@ -7,12 +7,17 @@ module QA
         include Page::Component::Note
         include Page::Component::Issuable::Sidebar
 
-        view 'app/assets/javascripts/batch_comments/components/review_drawer.vue' do
-          element 'submit-review-button'
+        view 'app/assets/javascripts/batch_comments/components/preview_dropdown.vue' do
+          element 'review-preview-dropdown'
         end
 
-        view 'app/assets/javascripts/batch_comments/components/submit_review_button.vue' do
-          element 'review-drawer-toggle'
+        view 'app/assets/javascripts/batch_comments/components/review_bar.vue' do
+          element 'review-bar-content'
+        end
+
+        view 'app/assets/javascripts/batch_comments/components/submit_dropdown.vue' do
+          element 'submit-review-dropdown'
+          element 'submit-review-button'
         end
 
         view 'app/assets/javascripts/diffs/components/compare_dropdown_layout.vue' do
@@ -180,7 +185,11 @@ module QA
             end
           end
 
-          all_elements('review-drawer-toggle', minimum: 1).first.click
+          within_element('review-bar-content') do
+            click_element('review-preview-dropdown')
+          end
+
+          click_element('submit-review-dropdown')
           click_element('submit-review-button')
 
           # After clicking the button, wait for the review bar to disappear
