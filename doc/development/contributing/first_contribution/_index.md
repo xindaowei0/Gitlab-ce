@@ -1,7 +1,7 @@
 ---
 stage: none
 group: unassigned
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: 'Tutorial: Make a GitLab contribution'
 ---
 
@@ -29,7 +29,7 @@ You can follow this tutorial to familiarize yourself with the contribution proce
    members and the wider community are ready and waiting to answer your questions and offer support
    for making contributions.
 1. Once your community forks access request is approved you can start using [GitLab Duo](../../../user/gitlab_duo/_index.md),
-   our AI-native features including Code Suggestions, Chat, Root Cause Analysis, and more.
+   our AI-powered features including Code Suggestions, Chat, Root Cause Analysis, and more.
 
 ## Choose how you want to contribute
 

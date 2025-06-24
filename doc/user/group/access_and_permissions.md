@@ -5,13 +5,6 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Group access and permissions
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
 Configure your groups to control group permissions and access.
 For more information, see also [Sharing projects and groups](../project/members/sharing_projects_groups.md).
 
@@ -33,10 +26,16 @@ For more information, see also [Sharing projects and groups](../project/members/
 Group push rules allow group maintainers to set
 [push rules](../project/repository/push_rules.md) for newly created projects in the specific group.
 
-To configure push rules for a group:
+In GitLab 15.4 and later, to configure push rules for a group:
 
 1. On the left sidebar, select **Settings > Repository**.
 1. Expand the **Pre-defined push rules** section.
+1. Select the settings you want.
+1. Select **Save push rules**.
+
+In GitLab 15.3 and earlier, to configure push rules for a group:
+
+1. On the left sidebar, select **Push rules**.
 1. Select the settings you want.
 1. Select **Save push rules**.
 
@@ -80,25 +79,12 @@ address. This top-level group setting applies to:
 
 - The GitLab UI, including subgroups, projects, and issues. It does not apply to GitLab Pages.
 - The API.
-- On GitLab Self-Managed you can also configure
+- On GitLab Self-Managed, in 15.1 and later, you can also configure
   [globally-allowed IP address ranges](../../administration/settings/visibility_and_access_controls.md#configure-globally-allowed-ip-address-ranges)
   for the group.
 
 Administrators can combine restricted access by IP address with
 [globally-allowed IP addresses](../../administration/settings/visibility_and_access_controls.md#configure-globally-allowed-ip-address-ranges).
-
-{{< alert type="warning" >}}
-
-The server that receives direct requests from users must use the
-`X-Forwarded-For` header to correctly capture the user's original IP address.
-
-In NGINX, you can modify your configuration file to include:
-
-```plaintext
-proxy_set_header X-Forwarded-For $remote_addr;
-```
-
-{{< /alert >}}
 
 To restrict group access by IP address:
 
@@ -373,33 +359,6 @@ LDAP user permissions can be manually overridden by an administrator. To overrid
 1. Select **Edit permissions** in the dialog.
 
 Now you can edit the user's permissions from the **Members** page.
-
-## Set the default role that can use pipeline variables
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/513117) in GitLab 17.10.
-
-{{< /history >}}
-
-This setting controls the default value of the [minimum role allowed to run a new pipeline with pipeline variables](../../ci/variables/_index.md#restrict-pipeline-variables)
-project setting, for new projects created in the group.
-
-This setting is not an enforced option. After the project is created, the project setting
-can be changed by a Maintainer or Owner.
-
-Prerequisites:
-
-- You must be a maintainer in the group.
-- The group must be the top level group, not a subgroup.
-
-To set the default minimum role:
-
-1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings > CI/CD > Variables**.
-1. Under **Default role to use pipeline variables** select a minimum role, or select
-   **No one allowed** to prevent any user from using pipeline variables.
-1. Select **Save changes**.
 
 ## Troubleshooting
 

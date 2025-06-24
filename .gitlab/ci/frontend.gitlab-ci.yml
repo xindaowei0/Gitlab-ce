@@ -1,7 +1,6 @@
 .with-fixtures-needs:
   needs:
     - "rspec-all frontend_fixture"
-    - "rspec-all frontend_fixture clickhouse"
 
 .with-graphql-schema-dump-needs:
   needs:
@@ -44,26 +43,21 @@ compile-production-assets:
     - $GLCI_PRODUCTION_ASSETS_RUNNER_OPTIONAL
   variables:
     GLCI_BUILD_ASSETS_IMAGE: "true"
-    GLCI_ASSETS_TAG_ENV_FILE_PATH: "assets-tag-env.env"
     ARCH: linux/amd64,linux/arm64
   before_script:
     - !reference [.compile-assets-base, before_script]
     - !reference [.buildx-setup, before_script]
-  after_script:
-    - source scripts/utils.sh
-    - echo "GLCI_ASSETS_IMAGE_TAG=$(assets_image_tag)" > $GLCI_ASSETS_TAG_ENV_FILE_PATH
   artifacts:
     name: webpack-report
     expire_in: 31d
     paths:
-      # These assets are used in:
+      # These assets are used in multiple locations:
+      # - in `build-assets-image` job to create assets image for packaging systems
       # - GitLab UI for integration tests: https://gitlab.com/gitlab-org/gitlab-ui/-/blob/e88493b3c855aea30bf60baee692a64606b0eb1e/.storybook/preview-head.pug#L1
       - cached-assets-hash.txt
       - public/assets/
       - "${WEBPACK_COMPILE_LOG_PATH}"
     when: always
-    reports:
-      dotenv: $GLCI_ASSETS_TAG_ENV_FILE_PATH
 
 compile-production-assets as-if-foss:
   extends:
@@ -82,24 +76,6 @@ compile-test-assets:
       - config/helpers/tailwind/  # Assets created during tailwind compilation
       - "${WEBPACK_COMPILE_LOG_PATH}"
     when: always
-
-build-vite-prod:
-  extends:
-    - .production
-    - .default-retry
-    - .with-ci-node-image
-    - .frontend:rules:compile-production-assets
-  artifacts:
-    expire_in: 1h
-    paths:
-      - public/vite-dev/
-  stage: prepare
-  needs: []
-  script:
-    - source scripts/utils.sh
-    - yarn_install_script
-    - yarn vite-prod
-  allow_failure: true
 
 gdk:compile-test-assets:
   extends:
@@ -168,13 +144,13 @@ retrieve-frontend-fixtures:
     - .default-retry
     - .default-before_script
     - .ruby-cache
+    - .use-pg16
     - .repo-from-artifacts
   stage: fixtures
   needs:
     - "setup-test-env"
     - "retrieve-tests-metadata"
     - "retrieve-frontend-fixtures"
-    - "compile-test-assets"
     # it's ok to wait for the repo artifact as we're waiting for setup-test-env (which takes longer than clone-gitlab-repo) anyway
     - !reference [.repo-from-artifacts, needs]
   variables:
@@ -190,6 +166,7 @@ retrieve-frontend-fixtures:
         exit 0
       fi
     - !reference [.base-script, script]
+    - run_with_custom_exit_code rspec_parallelized_job
   artifacts:
     name: frontend-fixtures
     expire_in: 31d
@@ -204,23 +181,12 @@ retrieve-frontend-fixtures:
 # Builds FOSS fixtures in the FOSS project.
 rspec-all frontend_fixture:
   extends:
-    - .use-pg16
     - .frontend-fixtures-base
     - .frontend:rules:frontend_fixture
-  script:
-    - !reference [.frontend-fixtures-base, script]
-    - run_with_custom_exit_code rspec_parallelized_job "--tag ~click_house"
+  needs:
+    - !reference [.frontend-fixtures-base, needs]
+    - "compile-test-assets"
   parallel: 7
-
-rspec-all frontend_fixture clickhouse:
-  extends:
-    - .use-pg16-clickhouse25
-    - .frontend-fixtures-base
-    - .frontend:rules:frontend_fixture
-  script:
-    - !reference [.clickhouse-setup, script]
-    - !reference [.frontend-fixtures-base, script]
-    - run_with_custom_exit_code rspec_parallelized_job "--tag click_house"
 
 # Uploads EE fixtures in the EE project.
 # Uploads FOSS fixtures in the FOSS project.

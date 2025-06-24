@@ -30,8 +30,8 @@ module Keeps
     ].freeze
     ROLLOUT_ISSUE_URL_REGEX = %r{\Ahttps://gitlab\.com/(?<project_path>.*)/-/issues/(?<issue_iid>\d+)\z}
     API_ISSUE_URL = "https://gitlab.com/api/v4/projects/%<project_path>s/issues/%<issue_iid>s"
+    API_ISSUE_DISCUSSIONS_URL = "https://gitlab.com/api/v4/projects/%<project_path>s/issues/%<issue_iid>s/notes?per_page=100"
     FEATURE_FLAG_LOG_ISSUES_URL = "https://gitlab.com/gitlab-com/gl-infra/feature-flag-log/-/issues/?search=%<feature_flag_name>s&sort=created_date&state=all&label_name%%5B%%5D=host%%3A%%3Agitlab.com"
-    MISSING_URL_PLACEHOLDER = '(missing URL)'
 
     def each_change
       each_feature_flag do |feature_flag|
@@ -43,37 +43,19 @@ module Keeps
 
     private
 
-    def parse_date(date_string)
-      Date.parse(date_string)
-    rescue Date::Error
-      nil
-    end
-
     def can_remove_ff?(feature_flag, identifiers, latest_feature_flag_status)
-      intended_to_rollout_by_date = feature_flag.intended_to_rollout_by
-      if intended_to_rollout_by_date.present?
-        rollout_date = parse_date(intended_to_rollout_by_date)
-        if !rollout_date.nil? && rollout_date.future?
-          @logger.puts "#{feature_flag.name} cannot be removed, intended rollout date is #{intended_to_rollout_by_date}"
-          return false
-        elsif rollout_date.nil?
-          message = "#{feature_flag.name} intended_to_rollout_by #{intended_to_rollout_by_date}"
-          @logger.puts "#{message}, is ignored as it cannot be parsed."
-        end
-      end
-
       if feature_flag.milestone.nil?
         @logger.puts "#{feature_flag.name} has no milestone set!"
         return false
       end
 
-      if latest_feature_flag_status.nil?
-        @logger.puts "#{feature_flag.name} cannot be removed as we cannot get the status from the rollout issue."
+      if feature_flag_rollout_issue_url(feature_flag) == "(missing URL)"
+        @logger.puts "#{feature_flag.name} cannot be removed as it is not having a rollout issue."
         return false
       end
 
-      if latest_feature_flag_status == :conditional
-        @logger.puts "#{feature_flag.name} cannot be removed as it is partially rolled out."
+      if latest_feature_flag_status.nil?
+        @logger.puts "#{feature_flag.name} cannot be removed as we cannot get the status from the rollout issue."
         return false
       end
 
@@ -90,6 +72,11 @@ module Keeps
 
       unless matches_filter_identifiers?(identifiers)
         @logger.puts "#{feature_flag.name} cannot be removed as it is not matching passed filter."
+        return false
+      end
+
+      if latest_feature_flag_status == :conditional
+        @logger.puts "#{feature_flag.name} cannot be removed as it is partially rolled out."
         return false
       end
 
@@ -118,7 +105,7 @@ module Keeps
       It is possible that this MR will still need some changes to remove references to the feature flag in the code.
       At the moment the `gitlab-housekeeper` is not always capable of removing all references so you must check the diff and pipeline failures to confirm if there are any issues.
       It is the responsibility of ~"#{feature_flag.group}" to push those changes to this branch.
-      If they are already removing this feature flag in another merge request then they can just close this merge request and add `intended_to_rollout_by` date in the yml file.
+      If they are already removing this feature flag in another merge request then they can just close this merge request.
 
       ## TODO for the reviewers before merging this MR
       - [ ] See the status of the rollout by checking #{feature_flag_rollout_issue_url(feature_flag)}, #{format(FEATURE_FLAG_LOG_ISSUES_URL, feature_flag_name: feature_flag.name)}
@@ -147,7 +134,6 @@ module Keeps
 
       unless applied
         @logger.puts "#{feature_flag.name} aborting because change not applied."
-        @logger.puts "Change #{change.to_json}"
         change.abort!
         return change
       end
@@ -155,7 +141,6 @@ module Keeps
       change.description = build_description(feature_flag, latest_feature_flag_status)
 
       change.labels = [
-        'automation:feature-flag-removal',
         'maintenance::removal',
         'feature flag',
         feature_flag.group
@@ -173,69 +158,39 @@ module Keeps
     end
 
     def feature_flag_grep(feature_flag_name)
-      all_results = ''
-
-      git_patterns(feature_flag_name).each do |pattern|
-        result = execute_grep(pattern)
-        all_results += "#{result}\n" if result.present?
-      end
-
-      all_results.empty? ? nil : all_results
-    end
-
-    def execute_grep(pattern)
       Gitlab::Housekeeper::Shell.execute(
         'git',
         'grep',
         '--heading',
         '--line-number',
         '--break',
-        pattern,
+        feature_flag_name,
         '--',
         *(GREP_IGNORE.map { |path| ":^#{path}" })
       )
     rescue ::Gitlab::Housekeeper::Shell::Error
       # git grep returns error status if nothing is found
-      ""
     end
 
     def ai_patch(feature_flag, change)
-      failed_files = []
-
       files_mentioning_feature_flag(feature_flag.name).each do |file|
         flag_enabled = get_latest_feature_flag_status(feature_flag) == :enabled
         user_message = remove_feature_flag_prompts.fetch(feature_flag, file, flag_enabled)
 
-        unless user_message
-          @logger.puts "#{feature_flag.name}: No prompt generated for #{file}, skipping"
-          failed_files << file
-          next
-        end
+        return false unless user_message
 
         applied = ai_helper.ask_for_and_apply_patch(user_message, file)
+        return false unless applied
 
-        unless applied
-          @logger.puts "#{feature_flag.name}: Failed to apply AI patch for #{file}, skipping"
-          failed_files << file
-          next
-        end
-
-        begin
-          ::Gitlab::Housekeeper::Shell.rubocop_autocorrect(file) unless file.end_with?('.vue', '.js')
-        rescue ::Gitlab::Housekeeper::Shell::Error => e
-          @logger.puts "#{feature_flag.name}: Rubocop error for #{file}, but continuing: #{e.message}"
+        unless ::Gitlab::Housekeeper::Shell.rubocop_autocorrect(file)
+          @logger.puts "#{feature_flag.name} aborting because autocorrect failed for file #{file}"
+          change.changed_files << file # Adding file so debugging becomes easier.
+          change.abort!
+          return change
         end
 
         change.changed_files << file
       end
-
-      if failed_files.any?
-        @logger.puts "#{feature_flag.name}: Successfully processed #{success_count} files"
-        @logger.puts "failed on #{failed_files.size} files"
-        @logger.puts "Failed files: #{failed_files.join(', ')}"
-      end
-
-      failed_files.empty?
     end
 
     def apply_patch_or_ask_ai(feature_flag, change)
@@ -251,7 +206,6 @@ module Keeps
       begin
         Gitlab::Housekeeper::Shell.execute('git', 'apply', patch_path(feature_flag))
       rescue ::Gitlab::Housekeeper::Shell::Error
-        @logger.puts "#{patch_path(feature_flag)} git apply error"
         return false
       end
 
@@ -272,7 +226,7 @@ module Keeps
     end
 
     def feature_flag_rollout_issue_url(feature_flag)
-      feature_flag.rollout_issue_url || MISSING_URL_PLACEHOLDER
+      feature_flag.rollout_issue_url || '(missing URL)'
     end
 
     def assignees(rollout_issue_url)
@@ -295,7 +249,7 @@ module Keeps
 
       unless (200..299).cover?(response.code)
         raise Error,
-          "Get URL: #{rollout_issue_url} Failed with response code: #{response.code} and body:\n#{response.body}"
+          "Failed with response code: #{response.code} and body:\n#{response.body}"
       end
 
       Gitlab::Json.parse(response.body, symbolize_names: true)
@@ -305,30 +259,40 @@ module Keeps
       return :enabled if feature_flag.default_enabled
 
       rollout_issue_url = feature_flag_rollout_issue_url(feature_flag)
-      if rollout_issue_url == MISSING_URL_PLACEHOLDER
-        @logger.puts "Can't fetch ff status for #{feature_flag.name} due to absence of rollout issue."
-        return
+      matches = ROLLOUT_ISSUE_URL_REGEX.match(rollout_issue_url)
+
+      return unless matches
+
+      # rubocop:disable Gitlab/HttpV2 -- Not running inside rails application
+      response = Gitlab::HTTP_V2.try_get(
+        format(API_ISSUE_DISCUSSIONS_URL, project_path: CGI.escape(matches[:project_path]),
+          issue_iid: matches[:issue_iid]), { headers: { 'Private-Token' => ENV.fetch('HOUSEKEEPER_GITLAB_API_TOKEN') } }
+      )
+      # rubocop:enable Gitlab/HttpV2
+
+      unless (200..299).cover?(response.code)
+        raise Error, "Failed with response code: #{response.code} and body:\n#{response.body}"
       end
 
-      rollout_issue = get_rollout_issue(rollout_issue_url)
-      return unless rollout_issue
+      parse_latest_feature_flag_status(Gitlab::Json.parse(response.body, symbolize_names: true))
+    end
 
-      state_label = rollout_issue[:labels].find { |label| label.start_with?('feature flag state::') }
-
-      if state_label.nil?
-        @logger.puts(
-          "Can't fetch ff status for #{feature_flag.name} due to absence of feature flag state label on rollout issue."
-        )
-        return
+    def parse_latest_feature_flag_status(notes)
+      # Filter notes by cogbot and gprd mentions
+      cogbot_notes = notes.select do |note|
+        note[:author][:username] == 'cogbot' && !note[:system] && note[:body].include?('on **gprd**')
       end
 
-      case state_label
-      when 'feature flag state::enabled'
-        :enabled
-      when 'feature flag state::disabled'
-        :disabled
-      when 'feature flag state::rolling out'
-        :conditional
+      return if cogbot_notes.empty?
+
+      # Get latest note
+      latest_note = cogbot_notes.max_by { |note| Time.parse(note[:created_at]) }
+      message = latest_note[:body]
+
+      case message
+      when /set to `false`/ then :disabled
+      when /scoped to/ then :conditional
+      when /set to `true`/ then :enabled
       end
     end
 
@@ -336,13 +300,18 @@ module Keeps
       all_feature_flag_files.map do |f|
         feature_definition = Feature::Definition.new(f,
           YAML.safe_load_file(f, permitted_classes: [Symbol], symbolize_names: true))
+        next unless global_search_flag?(feature_definition)
 
         yield(feature_definition)
       end
     end
 
+    def global_search_flag?(feature_flag)
+      feature_flag.group == 'group::global search'
+    end
+
     def all_feature_flag_files
-      Dir.glob("{,ee/}config/feature_flags/{development,gitlab_com_derisk,beta}/*.yml")
+      Dir.glob("{,ee/}config/feature_flags/{development,gitlab_com_derisk,ops,beta}/*.yml")
     end
 
     def remove_feature_flag_prompts
@@ -365,46 +334,19 @@ module Keeps
       ::Keeps::Helpers::AiEditor.new
     end
 
-    def git_patterns(feature_flag_name)
-      camel_case_flag = feature_flag_name.camelize(:lower)
-      [
-        "feature.*#{feature_flag_name}",
-        "push_frontend_feature_flag.*#{feature_flag_name}",
-        "glFeatures.*#{camel_case_flag}",
-        "gon.*#{camel_case_flag}",
-        camel_case_flag,
-        feature_flag_name
-      ]
-    end
-
     def files_mentioning_feature_flag(feature_flag_name)
-      all_files = []
-
-      git_patterns(feature_flag_name).each do |pattern|
-        result = find_files_with_pattern(pattern)
-        all_files += result if result.any?
-      end
-
-      @logger.puts "All files mentioning feature flag #{feature_flag_name}"
-      all_files.uniq
-    end
-
-    def find_files_with_pattern(pattern)
-      result = Gitlab::Housekeeper::Shell.execute(
+      files = Gitlab::Housekeeper::Shell.execute(
         'git',
         'grep',
         '--name-only',
-        pattern,
+        '-i',
+        "feature.*#{feature_flag_name}",
         '--',
         *(GREP_IGNORE.map { |path| ":^#{path}" })
       )
+      return [] unless files
 
-      return [] if result.blank?
-
-      result.split("\n")
-    rescue ::Gitlab::Housekeeper::Shell::Error
-      @logger.puts "No files found for pattern: #{pattern}" if @logger
-      []
+      files.split("\n")
     end
   end
 end

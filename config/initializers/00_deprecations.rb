@@ -7,12 +7,19 @@
 # Can be removed with Rails 7.0.
 Warning.ignore(/PG::Coder.new\(hash\) is deprecated/)
 
-deprecators = Rails.application.deprecators
+deprecators =
+  if ::Gitlab.next_rails?
+    Rails.application.deprecators
+  else
+    ActiveSupport::Deprecation
+  end
 
 silenced = Rails.env.production? && !Gitlab::Utils.to_boolean(ENV['GITLAB_LOG_DEPRECATIONS'])
 deprecators.silenced = silenced
 
 ignored_warnings = [
+  /Your `secret_key_base` is configured in `Rails.application.secrets`, which is deprecated in favor of/,
+  /Please pass the (coder|class) as a keyword argument/,
   /Support for `config.active_support.cache_format_version/
 ]
 
@@ -37,12 +44,16 @@ else
   view_component_3_warnings = []
   deprecators.disallowed_warnings = rails7_deprecation_warnings + view_component_3_warnings
 
-  deprecators.behavior = ->(message, callstack, deprecator) do
-    if ignored_warnings.none? { |warning| warning.match?(message) }
-      ActiveSupport::Deprecation::DEFAULT_BEHAVIORS.slice(:stderr, :notify).each_value do |behavior|
-        behavior.call(message, callstack, deprecator)
+  if ::Gitlab.next_rails?
+    deprecators.behavior = ->(message, callstack, deprecator) do
+      if ignored_warnings.none? { |warning| warning.match?(message) }
+        ActiveSupport::Deprecation::DEFAULT_BEHAVIORS.slice(:stderr, :notify).each_value do |behavior|
+          behavior.call(message, callstack, deprecator)
+        end
       end
     end
+  else
+    deprecators.behavior = [:stderr, :notify]
   end
 end
 
@@ -62,7 +73,7 @@ unless silenced
 
   # Log deprecation warnings emitted from Rails (see ActiveSupport::Deprecation).
   ActiveSupport::Notifications.subscribe('deprecation.rails') do |_name, _start, _finish, _id, payload|
-    if ignored_warnings.none? { |warning| warning.match?(payload[:message]) }
+    if !::Gitlab.next_rails? || ignored_warnings.none? { |warning| warning.match?(payload[:message]) }
       Gitlab::DeprecationJsonLogger.info(message: payload[:message].strip, source: 'rails')
     end
   end

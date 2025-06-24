@@ -1,7 +1,7 @@
 ---
 stage: Application Security Testing
 group: Static Analysis
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Security scanner integration
 ---
 
@@ -26,7 +26,7 @@ in the [CI documentation](../../ci/yaml/_index.md#image).
 
 ### Name
 
-For consistency, scanning jobs should be named after the scanner, in lowercase.
+For consistency, scanning jobs should be named after the scanner, in lower case.
 The job name is suffixed after the type of scanning:
 
 - `_dependency_scanning`
@@ -80,7 +80,6 @@ Valid reports are:
 - `api_fuzzing`
 - `coverage_fuzzing`
 - `sast`
-- `secret_detection`
 
 For example, here is the definition of a SAST job that generates a file named `gl-sast-report.json`,
 and uploads it as a SAST report:
@@ -245,7 +244,7 @@ Success also includes the case when vulnerabilities are found.
 
 When a CI job fails, security report results are not ingested by GitLab, even if the job
 [allows failure](../../ci/yaml/_index.md#allow_failure). However, the report artifacts are still uploaded to GitLab and available
-for [download in the pipeline security tab](../../user/application_security/detect/security_scanning_results.md#download-a-security-report).
+for [download in the pipeline security tab](../../user/application_security/vulnerability_report/pipeline.md#downloading-security-scan-results).
 
 ### Logging
 
@@ -474,7 +473,7 @@ the risk. End-users interact with this field, whereas GitLab automatically proce
 ##### Identifiers
 
 The `identifiers` array describes the detected vulnerability. An identifier object's `type` and
-`value` fields are used to [tell if two identifiers are the same](../../user/application_security/detect/vulnerability_deduplication.md).
+`value` fields are used to [tell if two identifiers are the same](../../user/application_security/vulnerability_report/pipeline.md#deduplication-process).
 The user interface uses the object's `name` and `url` fields to display the identifier.
 
 We recommend that you use the identifiers the GitLab scanners already [define](https://gitlab.com/gitlab-org/security-products/analyzers/report/-/blob/main/identifier.go):
@@ -505,7 +504,7 @@ Not all vulnerabilities have CVEs, and a CVE can be identified multiple times. A
 isn't a stable identifier and you shouldn't assume it as such when tracking vulnerabilities.
 
 The maximum number of identifiers for a vulnerability is set as 20. If a vulnerability has more than 20 identifiers,
-the system saves only the first 20 of them. The vulnerabilities in the [Pipeline Security](../../user/application_security/detect/security_scanning_results.md)
+the system saves only the first 20 of them. The vulnerabilities in the [Pipeline Security](../../user/application_security/vulnerability_report/pipeline.md#view-vulnerabilities-in-a-pipeline)
 tab do not enforce this limit and all identifiers present in the report artifact are displayed.
 
 #### Details
@@ -632,7 +631,7 @@ For instance, user feedback on a SAST vulnerability is lost
 if the affected file is renamed or the affected line moves down.
 This is addressed in [issue #7586](https://gitlab.com/gitlab-org/gitlab/-/issues/7586).
 
-See also [deduplication process](../../user/application_security/detect/vulnerability_deduplication.md).
+See also [deduplication process](../../user/application_security/vulnerability_report/pipeline.md#deduplication-process).
 
 ##### Severity
 
