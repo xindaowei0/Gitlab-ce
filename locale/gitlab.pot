@@ -613,13 +613,7 @@ msgstr ""
 msgid "%{argument_name} must be formatted correctly. For example: 1h 30m."
 msgstr ""
 
-msgid "%{argument_name} must start with a number."
-msgstr ""
-
 msgid "%{attribute} already taken."
-msgstr ""
-
-msgid "%{author_container_start}%{author}requested to merge %{author_container_end}%{source_branch} %{copy_button} into %{target_branch} %{target_copy_button} %{created_at}"
 msgstr ""
 
 msgid "%{author_link} cloned %{original_issue} to %{new_issue}."
@@ -638,6 +632,9 @@ msgid "%{author} commented %{time}"
 msgstr ""
 
 msgid "%{author} has created a merge request that you can approve."
+msgstr ""
+
+msgid "%{author} requested to merge %{source_branch} %{copy_button} into %{target_branch} %{target_copy_button} %{created_at}"
 msgstr ""
 
 msgid "%{board_target} not found"
@@ -1590,9 +1587,6 @@ msgstr ""
 msgid "%{title} webhook (for example, `%{example}`)."
 msgstr ""
 
-msgid "%{title}: %{exceptions}"
-msgstr ""
-
 msgid "%{tooltipText} image"
 msgstr ""
 
@@ -1759,9 +1753,6 @@ msgid "(%d closed)"
 msgid_plural "(%d closed)"
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "(%{count}) %{exceptions}"
-msgstr ""
 
 msgid "(%{mrCount} merged)"
 msgstr ""
@@ -2398,19 +2389,13 @@ msgstr ""
 msgid "AIAgent|Your agent's system prompt will be applied to the chat input."
 msgstr ""
 
-msgid "AICatalog|AI Catalog"
-msgstr ""
-
-msgid "AICatalog|Agents"
-msgstr ""
-
-msgid "AICatalog|Edit agent"
-msgstr ""
-
 msgid "AISummary|Generates a summary of this issue"
 msgstr ""
 
 msgid "AISummary|View summary"
+msgstr ""
+
+msgid "AI|AI Catalog"
 msgstr ""
 
 msgid "AI|Accept & Insert"
@@ -4648,12 +4633,6 @@ msgstr ""
 msgid "AdminSettings|Enabled"
 msgstr ""
 
-msgid "AdminSettings|Enforce PIPL compliance"
-msgstr ""
-
-msgid "AdminSettings|Enforce PIPL compliance for all users"
-msgstr ""
-
 msgid "AdminSettings|Enforce invitation flow for groups and projects"
 msgstr ""
 
@@ -4729,9 +4708,6 @@ msgstr ""
 msgid "AdminSettings|Make new users' profiles private by default"
 msgstr ""
 
-msgid "AdminSettings|Manage PIPL compliance for all users"
-msgstr ""
-
 msgid "AdminSettings|Manage which integrations can be enabled on this instance."
 msgstr ""
 
@@ -4787,9 +4763,6 @@ msgid "AdminSettings|No required configuration"
 msgstr ""
 
 msgid "AdminSettings|Only enable search after installing the plugin, enabling indexing, and recreating the index."
-msgstr ""
-
-msgid "AdminSettings|PIPL compliance"
 msgstr ""
 
 msgid "AdminSettings|Package registry metadata to sync"
@@ -5752,6 +5725,9 @@ msgstr ""
 msgid "Agents"
 msgstr ""
 
+msgid "Agents Platform Index"
+msgstr ""
+
 msgid "AiAgents|Agent Name"
 msgstr ""
 
@@ -6388,9 +6364,6 @@ msgstr ""
 msgid "AlertSettings|The form has unsaved changes. How would you like to proceed?"
 msgstr ""
 
-msgid "AlertSettings|To create a custom mapping, enter a single JSON object from the array under the %{codeStart}alerts%{codeEnd} key of a payload from your Prometheus instance. Select the \"Parse payload fields\" button to continue."
-msgstr ""
-
 msgid "AlertSettings|To create a custom mapping, enter an example payload from your monitoring tool, in JSON format. Select the \"Parse payload fields\" button to continue."
 msgstr ""
 
@@ -6588,9 +6561,6 @@ msgid "All users with matching cards"
 msgstr ""
 
 msgid "All users with matching phone numbers"
-msgstr ""
-
-msgid "All your to-do items are done."
 msgstr ""
 
 msgid "Allow"
@@ -7074,6 +7044,9 @@ msgid "An error occurred when trying to display this GLQL view:"
 msgstr ""
 
 msgid "An error occurred when updating the title"
+msgstr ""
+
+msgid "An error occurred while acknowledging the notification. Refresh the page and try again."
 msgstr ""
 
 msgid "An error occurred while adding approvers"
@@ -8512,7 +8485,7 @@ msgstr ""
 msgid "Archive"
 msgstr ""
 
-msgid "Archive pipelines"
+msgid "Archive jobs"
 msgstr ""
 
 msgid "Archive project"
@@ -12678,9 +12651,6 @@ msgstr ""
 msgid "Check feature availability on namespace plan"
 msgstr ""
 
-msgid "Check option: %{option}"
-msgstr ""
-
 msgid "Check out branch"
 msgstr ""
 
@@ -13152,9 +13122,6 @@ msgid "CiVariables|Input variable key"
 msgstr ""
 
 msgid "CiVariables|Input variable value"
-msgstr ""
-
-msgid "CiVariables|Insufficient permissions to view Group CI/CD variable."
 msgstr ""
 
 msgid "CiVariables|Key"
@@ -14816,9 +14783,6 @@ msgstr ""
 msgid "CodeSuggestions|GitLab Duo Pro"
 msgstr ""
 
-msgid "CodeSuggestions|GitLab Duo Self-Hosted"
-msgstr ""
-
 msgid "CodeSuggestions|GitLab Duo should be operational."
 msgstr ""
 
@@ -15309,9 +15273,6 @@ msgstr ""
 msgid "Company"
 msgstr ""
 
-msgid "Company email"
-msgstr ""
-
 msgid "Company name"
 msgstr ""
 
@@ -15357,7 +15318,7 @@ msgstr ""
 msgid "CompareRevisions|Changes are shown as if the %{boldStart}source%{boldEnd} revision was being merged into the %{boldStart}target%{boldEnd} revision. %{linkStart}Learn more about comparing revisions.%{linkEnd}"
 msgstr ""
 
-msgid "CompareRevisions|Commits on Source"
+msgid "CompareRevisions|Commits on Source (%{commits_amount})"
 msgstr ""
 
 msgid "CompareRevisions|Compare"
@@ -23364,28 +23325,13 @@ msgstr ""
 msgid "Duo Workflow|Something went wrong saving Duo Workflow settings"
 msgstr ""
 
-msgid "DuoAgenticChat|GitLab Duo Agentic Chat"
-msgstr ""
-
 msgid "DuoAgentsPlatform|Agents"
-msgstr ""
-
-msgid "DuoAgentsPlatform|Convert Jenkins to CI"
-msgstr ""
-
-msgid "DuoAgentsPlatform|Enter the path to your Jenkinsfile."
 msgstr ""
 
 msgid "DuoAgentsPlatform|Failed to fetch workflows"
 msgstr ""
 
-msgid "DuoAgentsPlatform|Fetching logs..."
-msgstr ""
-
-msgid "DuoAgentsPlatform|New"
-msgstr ""
-
-msgid "DuoAgentsPlatform|New Agent Flow"
+msgid "DuoAgentsPlatform|Last updated"
 msgstr ""
 
 msgid "DuoAgentsPlatform|New Agent runs will appear here."
@@ -23394,37 +23340,10 @@ msgstr ""
 msgid "DuoAgentsPlatform|No Agent runs yet"
 msgstr ""
 
-msgid "DuoAgentsPlatform|No logs available yet."
-msgstr ""
-
-msgid "DuoAgentsPlatform|Output"
-msgstr ""
-
-msgid "DuoAgentsPlatform|Path must be a Jenkinsfile with the exact matching case."
-msgstr ""
-
 msgid "DuoAgentsPlatform|Prompt"
 msgstr ""
 
-msgid "DuoAgentsPlatform|Prompt is unavailable"
-msgstr ""
-
-msgid "DuoAgentsPlatform|Run an Agent Flow"
-msgstr ""
-
-msgid "DuoAgentsPlatform|Select Agent Flow"
-msgstr ""
-
-msgid "DuoAgentsPlatform|Something went wrong while fetching Agent Flows"
-msgstr ""
-
-msgid "DuoAgentsPlatform|Start Agent Flow"
-msgstr ""
-
 msgid "DuoAgentsPlatform|Status"
-msgstr ""
-
-msgid "DuoAgentsPlatform|Updated"
 msgstr ""
 
 msgid "DuoChat|%{linkStart}Learn how%{linkEnd} to set up Code Suggestions and Chat in your IDE. You can also use Chat in GitLab. Ask questions about:"
@@ -25768,11 +25687,6 @@ msgstr ""
 msgid "Except policy:"
 msgstr ""
 
-msgid "Exception"
-msgid_plural "Exceptions"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "Exceptions"
 msgstr ""
 
@@ -27066,6 +26980,9 @@ msgstr ""
 msgid "Finish editing this message first!"
 msgstr ""
 
+msgid "Finish review"
+msgstr ""
+
 msgid "Finished"
 msgstr ""
 
@@ -27900,10 +27817,10 @@ msgstr ""
 msgid "Geo|Must match with the %{codeStart}geo_node_name%{codeEnd} in %{codeStart}/etc/gitlab/gitlab.rb%{codeEnd}."
 msgstr ""
 
-msgid "Geo|No %{itemTitle} were found. If you believe this may be an error, please refer to the %{linkStart}Geo Troubleshooting%{linkEnd} documentation for more information."
+msgid "Geo|No %{replicable_type} were found. If you believe this may be an error, please refer to the %{linkStart}Geo Troubleshooting%{linkEnd} documentation for more information."
 msgstr ""
 
-msgid "Geo|No %{replicable_type} were found. If you believe this may be an error, please refer to the %{linkStart}Geo Troubleshooting%{linkEnd} documentation for more information."
+msgid "Geo|No %{replicable} were found. If you believe this may be an error, please refer to the %{linkStart}Geo Troubleshooting%{linkEnd} documentation for more information."
 msgstr ""
 
 msgid "Geo|No Geo site found"
@@ -28143,10 +28060,10 @@ msgstr ""
 msgid "Geo|The site is currently %{minutes_behind} behind the primary site."
 msgstr ""
 
-msgid "Geo|There are no %{itemTitle} to show"
+msgid "Geo|There are no %{replicable_type} to show"
 msgstr ""
 
-msgid "Geo|There are no %{replicable_type} to show"
+msgid "Geo|There are no %{replicable} to show"
 msgstr ""
 
 msgid "Geo|There was an error deleting the Geo Site"
@@ -29547,9 +29464,6 @@ msgid "Go to your review requests"
 msgstr ""
 
 msgid "Go to your snippets"
-msgstr ""
-
-msgid "Good job!"
 msgstr ""
 
 msgid "Google Artifact Registry"
@@ -31442,6 +31356,9 @@ msgstr ""
 msgid "Hostname used in private commit emails. %{learn_more}"
 msgstr ""
 
+msgid "Hotspot indicator"
+msgstr ""
+
 msgid "Hour"
 msgstr ""
 
@@ -31491,6 +31408,9 @@ msgid "How do I set up this service?"
 msgstr ""
 
 msgid "How do I use a web terminal?"
+msgstr ""
+
+msgid "How does it work?"
 msgstr ""
 
 msgid "How does pull mirroring work?"
@@ -31732,9 +31652,6 @@ msgstr ""
 msgid "IdentityVerification|Country or region"
 msgstr ""
 
-msgid "IdentityVerification|Email Verification"
-msgstr ""
-
 msgid "IdentityVerification|Email update is only offered once."
 msgstr ""
 
@@ -31783,12 +31700,6 @@ msgstr ""
 msgid "IdentityVerification|Maximum login attempts exceeded. Wait %{interval} and try again."
 msgstr ""
 
-msgid "IdentityVerification|Payment Method Verification"
-msgstr ""
-
-msgid "IdentityVerification|Phone Number Verification"
-msgstr ""
-
 msgid "IdentityVerification|Phone number"
 msgstr ""
 
@@ -31823,9 +31734,6 @@ msgid "IdentityVerification|Send code in %{timer}"
 msgstr ""
 
 msgid "IdentityVerification|Something went wrong. Please try again."
-msgstr ""
-
-msgid "IdentityVerification|Step %{stepIndex} of %{totalSteps}"
 msgstr ""
 
 msgid "IdentityVerification|Step %{stepNumber}: Verify a payment method"
@@ -32545,9 +32453,6 @@ msgstr ""
 msgid "InProductMarketing|Start a Self-Managed trial"
 msgstr ""
 
-msgid "InProductMarketing|Start with Self-Managed"
-msgstr ""
-
 msgid "InProductMarketing|Team members collaborating"
 msgstr ""
 
@@ -32663,9 +32568,6 @@ msgid "IncidentManagement|Page your team with escalation policies"
 msgstr ""
 
 msgid "IncidentManagement|Paged"
-msgstr ""
-
-msgid "IncidentManagement|Paging status"
 msgstr ""
 
 msgid "IncidentManagement|Published"
@@ -34113,9 +34015,6 @@ msgstr ""
 msgid "Issues and merge requests"
 msgstr ""
 
-msgid "Issues and merge requests you visit will appear here."
-msgstr ""
-
 msgid "Issues are being rebalanced at the moment, so manual reordering is disabled."
 msgstr ""
 
@@ -35248,6 +35147,9 @@ msgstr ""
 msgid "Jobs fail if they run longer than the timeout time. Input value is in seconds by default. Human readable input is also accepted, for example %{code_open}1 hour%{code_close}."
 msgstr ""
 
+msgid "Jobs older than the configured time are considered expired and are archived. Archived jobs can no longer be retried. Leave empty to never archive jobs automatically. The default unit is in days, but you can use other units, for example %{code_open}15 days%{code_close}, %{code_open}1 month%{code_close}, %{code_open}2 years%{code_close}. Minimum value is 1 day."
+msgstr ""
+
 msgid "Jobs|All"
 msgstr ""
 
@@ -36231,6 +36133,9 @@ msgstr ""
 msgid "Latest pipeline for the most recent commit on this ref"
 msgstr ""
 
+msgid "Latest to-do items"
+msgstr ""
+
 msgid "Latest version"
 msgstr ""
 
@@ -36582,6 +36487,9 @@ msgid "Leave group"
 msgstr ""
 
 msgid "Leave project"
+msgstr ""
+
+msgid "Left the '%{group_name}' group successfully."
 msgstr ""
 
 msgid "Legacy Prometheus integrations cannot currently be removed"
@@ -37384,9 +37292,6 @@ msgstr ""
 msgid "MarkdownEditor|Click to expand"
 msgstr ""
 
-msgid "MarkdownEditor|Close find and replace bar"
-msgstr ""
-
 msgid "MarkdownEditor|Find and replace"
 msgstr ""
 
@@ -37706,9 +37611,6 @@ msgid "Maximum number of changes (branches or tags) in a single push above which
 msgstr ""
 
 msgid "Maximum number of comments exceeded"
-msgstr ""
-
-msgid "Maximum number of files per project to be indexed"
 msgstr ""
 
 msgid "Maximum number of mirrors that can be synchronizing at the same time."
@@ -42259,9 +42161,6 @@ msgstr ""
 msgid "Number of files touched"
 msgstr ""
 
-msgid "Number of merge requests not available"
-msgstr ""
-
 msgid "Number of namespaces per indexing rollout"
 msgstr ""
 
@@ -44782,6 +44681,9 @@ msgstr ""
 msgid "Pending"
 msgstr ""
 
+msgid "Pending comments"
+msgstr ""
+
 msgid "Pending comments are hidden until you submit your review."
 msgstr ""
 
@@ -45622,9 +45524,6 @@ msgstr ""
 msgid "Pipelines for new changes cause older pending or running pipelines on the same branch to be cancelled."
 msgstr ""
 
-msgid "Pipelines older than the configured time are considered archived. Jobs in archived pipelines can no longer be retried. Leave empty to never archive pipelines automatically. The default unit is in days, but you can use other units, for example %{code_open}15 days%{code_close}, %{code_open}1 month%{code_close}, %{code_open}2 years%{code_close}. Minimum value is 1 day."
-msgstr ""
-
 msgid "Pipelines settings for '%{project_name}' were successfully updated."
 msgstr ""
 
@@ -45828,12 +45727,6 @@ msgstr ""
 msgid "Pipelines|Pipeline syntax is correct. %{linkStart}Learn more%{linkEnd}"
 msgstr ""
 
-msgid "Pipelines|Preview inputs"
-msgstr ""
-
-msgid "Pipelines|Preview your inputs"
-msgstr ""
-
 msgid "Pipelines|Project cache successfully reset."
 msgstr ""
 
@@ -45904,9 +45797,6 @@ msgid "Pipelines|The GitLab CI configuration could not be updated."
 msgstr ""
 
 msgid "Pipelines|The branch or tag does not exist"
-msgstr ""
-
-msgid "Pipelines|The pipeline will run with these inputs:"
 msgstr ""
 
 msgid "Pipelines|There are currently no finished pipelines."
@@ -49396,9 +49286,6 @@ msgstr ""
 msgid "ProjectsNew|Analyze your source code for known security vulnerabilities."
 msgstr ""
 
-msgid "ProjectsNew|Analyze your source code for known security vulnerabilities. %{linkStart}Learn more%{linkEnd}."
-msgstr ""
-
 msgid "ProjectsNew|Authenticate through GitHub"
 msgstr ""
 
@@ -50893,9 +50780,6 @@ msgid "Recent searches"
 msgstr ""
 
 msgid "Recently used"
-msgstr ""
-
-msgid "Recently viewed"
 msgstr ""
 
 msgid "Reconfigure"
@@ -52696,9 +52580,6 @@ msgstr ""
 msgid "Runners|Add notes such as the runner owner or what it should be used for."
 msgstr ""
 
-msgid "Runners|Add notes such as the runner owner or what it should be used for. Users with runner update permissions see this note."
-msgstr ""
-
 msgid "Runners|Add tags to specify jobs that the runner can run. %{helpLinkStart}Learn more%{helpLinkEnd}."
 msgstr ""
 
@@ -52763,6 +52644,9 @@ msgid "Runners|Assign this runner to projects"
 msgstr ""
 
 msgid "Runners|Assigned Group"
+msgstr ""
+
+msgid "Runners|Assigned Projects (%{projectCount})"
 msgstr ""
 
 msgid "Runners|Assigned project runners"
@@ -52903,6 +52787,9 @@ msgid "Runners|Deploy GitLab Runner in AWS"
 msgstr ""
 
 msgid "Runners|Description"
+msgstr ""
+
+msgid "Runners|Details"
 msgstr ""
 
 msgid "Runners|Don't see what you are looking for? See the full list of options, including a fully customizable option %{linkStart}here%{linkEnd}."
@@ -53585,6 +53472,9 @@ msgstr ""
 msgid "Runners|This runner has not run any jobs"
 msgstr ""
 
+msgid "Runners|This runner has not run any jobs."
+msgstr ""
+
 msgid "Runners|This runner is outdated, an upgrade is recommended"
 msgstr ""
 
@@ -54190,12 +54080,6 @@ msgstr ""
 msgid "ScanResultPolicy|%{listType} according to the %{buttonType}"
 msgstr ""
 
-msgid "ScanResultPolicy|Access Token"
-msgstr ""
-
-msgid "ScanResultPolicy|Access tokens"
-msgstr ""
-
 msgid "ScanResultPolicy|Add exception"
 msgstr ""
 
@@ -54238,9 +54122,6 @@ msgstr ""
 msgid "ScanResultPolicy|Allowlist or Denylist"
 msgstr ""
 
-msgid "ScanResultPolicy|Apply this approval rule to any branch or a specific protected branch."
-msgstr ""
-
 msgid "ScanResultPolicy|Attribute is:"
 msgstr ""
 
@@ -54259,16 +54140,10 @@ msgstr ""
 msgid "ScanResultPolicy|Choose criteria type"
 msgstr ""
 
-msgid "ScanResultPolicy|Choose which service accounts can bypass this policy."
-msgstr ""
-
 msgid "ScanResultPolicy|Clear all"
 msgstr ""
 
 msgid "ScanResultPolicy|Customized CI Variables"
-msgstr ""
-
-msgid "ScanResultPolicy|Define branch patterns that can bypass policy requirements using wildcards and regex patterns. Use * for simple wildcards or regex patterns for advanced matching."
 msgstr ""
 
 msgid "ScanResultPolicy|Define branch patterns that can bypass policy requirements using wildcards and regex patterns. Use * for simple wildcards or regex patterns for advanced matching. %{linkStart}Learn more%{linkEnd}."
@@ -54296,9 +54171,6 @@ msgid "ScanResultPolicy|Edit denylist"
 msgstr ""
 
 msgid "ScanResultPolicy|Enable automated systems and bots to bypass policies for approved workflows."
-msgstr ""
-
-msgid "ScanResultPolicy|Error occurred while fetching access tokens."
 msgstr ""
 
 msgid "ScanResultPolicy|Except"
@@ -54427,6 +54299,9 @@ msgstr ""
 msgid "ScanResultPolicy|Override project approval settings"
 msgstr ""
 
+msgid "ScanResultPolicy|Personal Access Token"
+msgstr ""
+
 msgid "ScanResultPolicy|Policy Exception settings"
 msgstr ""
 
@@ -54457,9 +54332,6 @@ msgstr ""
 msgid "ScanResultPolicy|Protected branch settings"
 msgstr ""
 
-msgid "ScanResultPolicy|Recently created"
-msgstr ""
-
 msgid "ScanResultPolicy|Recommended settings"
 msgstr ""
 
@@ -54484,19 +54356,10 @@ msgstr ""
 msgid "ScanResultPolicy|Save denylist"
 msgstr ""
 
-msgid "ScanResultPolicy|Security team project"
-msgstr ""
-
 msgid "ScanResultPolicy|Select a scan type before adding criteria"
 msgstr ""
 
 msgid "ScanResultPolicy|Select all"
-msgstr ""
-
-msgid "ScanResultPolicy|Select group exceptions. Choose which groups can bypass this policy."
-msgstr ""
-
-msgid "ScanResultPolicy|Select instance group or project level access tokens that can bypass this policy."
 msgstr ""
 
 msgid "ScanResultPolicy|Select license types"
@@ -54508,13 +54371,7 @@ msgstr ""
 msgid "ScanResultPolicy|Select list type"
 msgstr ""
 
-msgid "ScanResultPolicy|Select role exceptions. Choose which roles can bypass this policy."
-msgstr ""
-
-msgid "ScanResultPolicy|Select token exceptions"
-msgstr ""
-
-msgid "ScanResultPolicy|Select tokens"
+msgid "ScanResultPolicy|Service accounts/tokens"
 msgstr ""
 
 msgid "ScanResultPolicy|Severity is:"
@@ -54526,13 +54383,7 @@ msgstr ""
 msgid "ScanResultPolicy|Status is:"
 msgstr ""
 
-msgid "ScanResultPolicy|Target project documentation"
-msgstr ""
-
 msgid "ScanResultPolicy|The product %{verb} use the selected licenses"
-msgstr ""
-
-msgid "ScanResultPolicy|There are no access tokens created"
 msgstr ""
 
 msgid "ScanResultPolicy|Unknown"
@@ -54587,9 +54438,6 @@ msgid "ScanResultPolicy|You can specify either a license state (allowlist or den
 msgstr ""
 
 msgid "ScanResultPolicy|You have selected all protected branches in this policy's rules. To better protect your project, you should leave this setting enabled. %{linkStart}What are the risks of allowing pushing and force pushing?%{linkEnd}"
-msgstr ""
-
-msgid "ScanResultPolicy|access token"
 msgstr ""
 
 msgid "ScanResultPolicy|allowlist (%{licenseCount} %{licenses})"
@@ -55865,6 +55713,9 @@ msgstr ""
 msgid "SecurityOrchestration|Automate %{strongStart}vulnerability management%{strongEnd} workflows."
 msgstr ""
 
+msgid "SecurityOrchestration|Automatically configures scans to run only where needed for MR approval policies"
+msgstr ""
+
 msgid "SecurityOrchestration|Automatically selected runners"
 msgstr ""
 
@@ -55925,7 +55776,7 @@ msgstr ""
 msgid "SecurityOrchestration|Configuration"
 msgstr ""
 
-msgid "SecurityOrchestration|Configuration type"
+msgid "SecurityOrchestration|Configure exactly when and where scans should run"
 msgstr ""
 
 msgid "SecurityOrchestration|Configure policies to control whether individual users or service accounts can use %{linkStart}skip_ci%{linkEnd} to skip pipelines."
@@ -55949,7 +55800,7 @@ msgstr ""
 msgid "SecurityOrchestration|Create security policy"
 msgstr ""
 
-msgid "SecurityOrchestration|Custom"
+msgid "SecurityOrchestration|Custom configuration"
 msgstr ""
 
 msgid "SecurityOrchestration|Custom roles"
@@ -56204,12 +56055,6 @@ msgstr ""
 msgid "SecurityOrchestration|Maximum security policy project schedule rule count exceeded"
 msgstr ""
 
-msgid "SecurityOrchestration|Merge Release Security"
-msgstr ""
-
-msgid "SecurityOrchestration|Merge Request Security"
-msgstr ""
-
 msgid "SecurityOrchestration|Merge request approval"
 msgstr ""
 
@@ -56229,6 +56074,9 @@ msgid "SecurityOrchestration|Merge request approval policy syntax changes"
 msgstr ""
 
 msgid "SecurityOrchestration|Merge request pipeline"
+msgstr ""
+
+msgid "SecurityOrchestration|Merge request security"
 msgstr ""
 
 msgid "SecurityOrchestration|Never"
@@ -56425,15 +56273,6 @@ msgstr ""
 msgid "SecurityOrchestration|Run a %{scannerStart}%{scanner}%{scannerEnd} scan with the following options:"
 msgstr ""
 
-msgid "SecurityOrchestration|Runs comprehensive scans during release processes and when merging to main/production branches"
-msgstr ""
-
-msgid "SecurityOrchestration|Runs scans on a schedule for maintenance and continuous monitoring of protected branches"
-msgstr ""
-
-msgid "SecurityOrchestration|Runs scans on source branches targeting protected branches. Optimized for MR approval policy compatibility"
-msgstr ""
-
 msgid "SecurityOrchestration|Save allowlist"
 msgstr ""
 
@@ -56444,9 +56283,6 @@ msgid "SecurityOrchestration|Scan actions exceed the limit of %{maxScanExecution
 msgstr ""
 
 msgid "SecurityOrchestration|Scan execution"
-msgstr ""
-
-msgid "SecurityOrchestration|Scan execution configuration"
 msgstr ""
 
 msgid "SecurityOrchestration|Scan execution policies can only be created by project owners."
@@ -56474,9 +56310,6 @@ msgid "SecurityOrchestration|Schedule the following pipeline execution policy to
 msgstr ""
 
 msgid "SecurityOrchestration|Schedule to run for %{branchSelector}"
-msgstr ""
-
-msgid "SecurityOrchestration|Scheduled Scanning"
 msgstr ""
 
 msgid "SecurityOrchestration|Scheduled pipeline"
@@ -56615,9 +56448,6 @@ msgid "SecurityOrchestration|Summary"
 msgstr ""
 
 msgid "SecurityOrchestration|Summary of syntax changes:"
-msgstr ""
-
-msgid "SecurityOrchestration|Template"
 msgstr ""
 
 msgid "SecurityOrchestration|The compliance pipeline will continue to override the new pipeline execution policy until it is removed from the compliance framework configuration."
@@ -56987,9 +56817,6 @@ msgid "SecurityOrchestration|have no fix available"
 msgstr ""
 
 msgid "SecurityOrchestration|in timezone %{timezone}"
-msgstr ""
-
-msgid "SecurityOrchestration|instance policy"
 msgstr ""
 
 msgid "SecurityOrchestration|latest"
@@ -58185,7 +58012,7 @@ msgstr ""
 msgid "ServiceDesk|On public projects, tickets are always confidential by default."
 msgstr ""
 
-msgid "ServiceDesk|Only project members with at least the Planner role can view new tickets."
+msgid "ServiceDesk|Only project members with at least the Reporter role can view new tickets."
 msgstr ""
 
 msgid "ServiceDesk|Or reset and connect a new custom email address to this Service Desk."
@@ -60957,6 +60784,9 @@ msgstr ""
 msgid "Summary"
 msgstr ""
 
+msgid "Summary comment (optional)"
+msgstr ""
+
 msgid "Summary generated by AI"
 msgstr ""
 
@@ -62418,9 +62248,6 @@ msgstr ""
 msgid "The number of direct members in the current group. Members in subgroups are not included. %{link_start}What is a direct member%{link_end}?"
 msgstr ""
 
-msgid "The number of merge requests is not available. Please refresh the page to try again."
-msgstr ""
-
 msgid "The number of merge requests merged by month."
 msgstr ""
 
@@ -63754,9 +63581,6 @@ msgstr ""
 msgid "This user is the author of this %{workItemType}."
 msgstr ""
 
-msgid "This user is the author of this page."
-msgstr ""
-
 msgid "This value is not valid."
 msgstr ""
 
@@ -63866,9 +63690,6 @@ msgid "Time spent can't be zero."
 msgstr ""
 
 msgid "Time spent must be formatted correctly. For example: 1h 30m."
-msgstr ""
-
-msgid "Time spent must start with a number."
 msgstr ""
 
 msgid "Time to Merge"
@@ -64435,9 +64256,6 @@ msgstr ""
 msgid "To-Do List"
 msgstr ""
 
-msgid "To-do items"
-msgstr ""
-
 msgid "Today"
 msgstr ""
 
@@ -64465,9 +64283,6 @@ msgid "Todos|Added approver"
 msgstr ""
 
 msgid "Todos|Alert"
-msgstr ""
-
-msgid "Todos|All"
 msgstr ""
 
 msgid "Todos|Approval required"
@@ -65417,6 +65232,9 @@ msgid "Trigger|Trigger description"
 msgstr ""
 
 msgid "Troubleshoot failed CI/CD jobs with Root Cause Analysis."
+msgstr ""
+
+msgid "Troubleshoot failed jobs with Root Cause Analysis"
 msgstr ""
 
 msgid "True"
@@ -66658,6 +66476,9 @@ msgid "Use %{code_start}authorized_keys%{code_end} file to authenticate SSH keys
 msgstr ""
 
 msgid "Use .gitlab-ci.yml"
+msgstr ""
+
+msgid "Use AI to quickly identify the cause of job failures and get example fixes to get your pipeline running."
 msgstr ""
 
 msgid "Use Amazon Q to streamline development workflow and project upgrades"
@@ -68272,7 +68093,7 @@ msgstr ""
 msgid "VirtualRegistry|Maven upstream has been updated."
 msgstr ""
 
-msgid "VirtualRegistry|Maven virtual registries"
+msgid "VirtualRegistry|Maven virtual registry"
 msgstr ""
 
 msgid "VirtualRegistry|Maven virtual registry was created"
@@ -68468,9 +68289,6 @@ msgid "Vulnerability"
 msgstr ""
 
 msgid "Vulnerability Explanation currently only supports vulnerabilities reported by SAST."
-msgstr ""
-
-msgid "Vulnerability History"
 msgstr ""
 
 msgid "Vulnerability Report"
@@ -69062,6 +68880,9 @@ msgid "Waiting for approval"
 msgstr ""
 
 msgid "Waiting for approvals"
+msgstr ""
+
+msgid "Waiting for assignee"
 msgstr ""
 
 msgid "Waiting for author or assignee"
@@ -71993,9 +71814,6 @@ msgstr ""
 msgid "You have used all seats in your subscription, so you cannot add new users."
 msgstr ""
 
-msgid "You left the \"%{group_name}\" group."
-msgstr ""
-
 msgid "You left the \"%{membershipable_human_name}\" %{source_type}."
 msgstr ""
 
@@ -72123,6 +71941,9 @@ msgid "You're about to reduce the visibility of the project %{strong_start}%{pro
 msgstr ""
 
 msgid "You're about to reduce the visibility of the project %{strong_start}%{project_name}%{strong_end}."
+msgstr ""
+
+msgid "You're assigned to these merge requests, but they don't have reviewers yet."
 msgstr ""
 
 msgid "You're at the first commit"

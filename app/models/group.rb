@@ -473,14 +473,7 @@ class Group < Namespace
     end
 
     def with_api_scopes
-      preload(
-        :namespace_settings,
-        :namespace_settings_with_ancestors_inherited_settings,
-        :namespace_details,
-        :group_feature,
-        :parent,
-        :deletion_schedule
-      )
+      preload(:namespace_settings, :namespace_details, :group_feature, :parent, :deletion_schedule)
     end
 
     # Handle project creation permissions based on application setting and group setting. The `default_project_creation`
@@ -1120,6 +1113,10 @@ class Group < Namespace
 
   def glql_load_on_click_feature_flag_enabled?
     feature_flag_enabled_for_self_or_ancestor?(:glql_load_on_click)
+  end
+
+  def work_item_epics_list_enabled?
+    ::Feature.enabled?(:work_item_epics_list, root_ancestor, type: :beta)
   end
 
   # overriden in EE
