@@ -159,6 +159,7 @@ export default {
     {
       key: 'progress',
       label: __('Status'),
+      tdClass: '!gl-align-middle',
       tdAttr: { 'data-testid': 'import-status-indicator' },
     },
     {
@@ -224,8 +225,7 @@ export default {
         this.hasSelectedGroups &&
         this.groupsTableData.some(
           (group) =>
-            this.selectedGroupsIds.includes(group.id) &&
-            group.flags.isProjectCreationAllowed === false,
+            this.selectedGroupsIds.includes(group.id) && !group.flags.isProjectCreationAllowed,
         )
       );
     },
@@ -916,7 +916,7 @@ export default {
             />
           </template>
           <template #cell(progress)="{ item: group }">
-            <div class="gl-mt-2 gl-pt-1">
+            <div class="gl-mt-3">
               <import-status-cell
                 class="gl-items-end lg:gl-items-start"
                 :status="group.visibleStatus"
