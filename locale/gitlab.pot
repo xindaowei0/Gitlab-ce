@@ -2404,6 +2404,9 @@ msgstr ""
 msgid "AICatalog|Agents"
 msgstr ""
 
+msgid "AICatalog|Edit agent"
+msgstr ""
+
 msgid "AISummary|Generates a summary of this issue"
 msgstr ""
 
@@ -13149,6 +13152,9 @@ msgid "CiVariables|Input variable key"
 msgstr ""
 
 msgid "CiVariables|Input variable value"
+msgstr ""
+
+msgid "CiVariables|Insufficient permissions to view Group CI/CD variable."
 msgstr ""
 
 msgid "CiVariables|Key"
@@ -63683,6 +63689,9 @@ msgid "This user is the author of this %{noteable}."
 msgstr ""
 
 msgid "This user is the author of this %{workItemType}."
+msgstr ""
+
+msgid "This user is the author of this page."
 msgstr ""
 
 msgid "This value is not valid."
