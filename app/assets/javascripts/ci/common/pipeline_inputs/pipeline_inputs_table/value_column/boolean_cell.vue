@@ -17,10 +17,10 @@ export default {
   computed: {
     inputValue: {
       get() {
-        return this.convertToDisplayValue(this.input.value);
+        return this.convertToDisplayValue(this.input.default);
       },
       set(newValue) {
-        if (newValue === this.convertToDisplayValue(this.input.value)) return;
+        if (newValue === this.convertToDisplayValue(this.input.default)) return;
 
         const value = newValue === 'true';
         this.$emit('update', {

@@ -92,7 +92,9 @@ describe('Merge requests sticky header component', () => {
 
   describe('submit review', () => {
     it('renders submit review button', () => {
-      createComponent();
+      createComponent({
+        provide: { glFeatures: { improvedReviewExperience: true } },
+      });
 
       expect(wrapper.findComponent(SubmitReviewButton).exists()).toBe(true);
     });
