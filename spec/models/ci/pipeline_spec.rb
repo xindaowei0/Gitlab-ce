@@ -6431,7 +6431,7 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
   end
 
   describe '#archived?' do
-    subject(:pipeline) { build_stubbed(:ci_pipeline, created_at: 1.day.ago, project: project) }
+    subject { build_stubbed(:ci_pipeline, created_at: 1.day.ago, project: project) }
 
     context 'when archive_builds_in is set' do
       before do
@@ -6439,23 +6439,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
       end
 
       it { is_expected.to be_archived }
-
-      it 'does not log by default' do
-        expect(::Gitlab::Ci::Pipeline::AccessLogger).not_to receive(:new)
-
-        expect(pipeline.archived?).to be_truthy
-      end
-
-      context 'when logging is requested' do
-        it 'calls access logger' do
-          expect(::Gitlab::Ci::Pipeline::AccessLogger)
-            .to receive(:new)
-            .with(pipeline: pipeline, archived: true)
-            .and_call_original
-
-          expect(pipeline.archived?(log: true)).to be_truthy
-        end
-      end
     end
 
     context 'when archive_builds_in is not set' do
@@ -6464,40 +6447,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
       end
 
       it { is_expected.not_to be_archived }
-
-      context 'when logging is requested' do
-        it 'calls access logger' do
-          expect(::Gitlab::Ci::Pipeline::AccessLogger)
-            .to receive(:new)
-            .with(pipeline: pipeline, archived: false)
-            .and_call_original
-
-          expect(pipeline.archived?(log: true)).to be_falsey
-        end
-      end
-    end
-  end
-
-  describe '.not_archived' do
-    let_it_be(:old_pipeline) { create(:ci_pipeline, created_at: 3.months.ago, project: project) }
-    let_it_be(:fresh_pipeline) { create(:ci_pipeline, project: project) }
-
-    subject { described_class.not_archived }
-
-    context 'when archive_builds_in is set' do
-      before do
-        stub_application_setting(archive_builds_in_seconds: 1.week)
-      end
-
-      it { is_expected.to match_array([fresh_pipeline]) }
-    end
-
-    context 'when archive_builds_in is not set' do
-      before do
-        stub_application_setting(archive_builds_in_seconds: nil)
-      end
-
-      it { is_expected.to match_array([old_pipeline, fresh_pipeline]) }
     end
   end
 
