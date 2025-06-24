@@ -29,7 +29,7 @@ Make sure to read the whole page as it contains information related to every upg
 To upgrade GitLab:
 
 1. Create an [upgrade plan](plan_your_upgrade.md) to document your upgrade steps.
-1. Familiarize yourself with the [maintenance policy documentation](../policy/maintenance.md) and the [currently maintained versions](../policy/maintenance.md#maintained-versions).
+1. Familiarize yourself with the [maintenance policy documentation](../policy/maintenance.md) and the [currently maintained versions](https://about.gitlab.com/releases/#currently-maintained-versions).
 1. Read the [release posts](https://about.gitlab.com/releases/categories/releases/) for versions you're passing over.
    In particular, deprecations, removals, and important notes on upgrading.
 1. Using the [upgrade path tool](upgrade_paths.md#upgrade-path-tool), determine what [upgrade path](upgrade_paths.md) you should take.
@@ -43,7 +43,6 @@ To upgrade GitLab:
 1. If available in your starting version, consider [turning on maintenance mode](../administration/maintenance_mode/_index.md)
    during the upgrade.
 1. Consult changes for different versions of GitLab to ensure compatibility before upgrading:
-   - [GitLab 18 changes](versions/gitlab_18_changes.md)
    - [GitLab 17 changes](versions/gitlab_17_changes.md)
    - [GitLab 16 changes](versions/gitlab_16_changes.md)
    - [GitLab 15 changes](versions/gitlab_15_changes.md)
@@ -133,8 +132,6 @@ to ensure the major components of GitLab are working:
    ```shell
    sudo gitlab-rake gitlab:check
    ```
-
-1. [Check the status of all background database migrations](background_migrations.md#check-for-pending-migrations).
 
 1. Confirm that encrypted database values [can be decrypted](../administration/raketasks/check.md#verify-database-values-can-be-decrypted-using-the-current-secrets):
 
@@ -241,7 +238,6 @@ If you're using Geo:
 
 - Review [Geo upgrade documentation](../administration/geo/replication/upgrading_the_geo_sites.md).
 - Read about the Geo version-specific update instructions:
-  - [GitLab 18](versions/gitlab_18_changes.md)
   - [GitLab 17](versions/gitlab_17_changes.md)
   - [GitLab 16](versions/gitlab_16_changes.md)
   - [GitLab 15](versions/gitlab_15_changes.md)

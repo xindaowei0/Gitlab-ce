@@ -26,7 +26,7 @@ This feature was [deprecated](https://gitlab.com/groups/gitlab-org/configure/-/e
 
 {{< alert type="flag" >}}
 
-On GitLab Self-Managed, by default this feature is not available. To make it available, an administrator can [enable the feature flag](../feature_flags/_index.md) named `certificate_based_clusters`.
+On GitLab Self-Managed, by default this feature is not available. To make it available, an administrator can [enable the feature flag](../feature_flags.md) named `certificate_based_clusters`.
 
 {{< /alert >}}
 
@@ -122,7 +122,7 @@ Linux package installations. In this case, you need to:
   `Connection` and `Upgrade` lines.
 
 For your own load balancer, just reverse the configuration changes recommended
-by the previously listed guides.
+by the above guides.
 
 When these headers are not passed through, Workhorse returns a
 `400 Bad Request` response to users attempting to use a web terminal. In turn,

@@ -1,6 +1,6 @@
 ---
 stage: AI-powered
-group: AI Framework
+group: AI Model Validation
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: AI-native features and functionality.
 title: GitLab Duo data usage
@@ -95,6 +95,3 @@ Your code goes through a pre-scan security workflow when using GitLab Duo:
 
 When you are using [GitLab Duo Self-Hosted](../../administration/gitlab_duo_self_hosted/_index.md)
 and the self-hosted AI gateway, you do not share any data with GitLab.
-
-GitLab Self-Managed administrators can use [Service Ping](../../administration/settings/usage_statistics.md#service-ping)
-to send usage statistics to GitLab. This is separate to the [telemetry data](#telemetry). 

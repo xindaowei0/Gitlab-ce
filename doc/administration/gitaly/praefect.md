@@ -275,15 +275,6 @@ instructions only work on the Linux package-provided PostgreSQL:
    Replace `<PRAEFECT_SQL_PASSWORD_HASH>` with the hash of the password you generated in the
    preparation step. It is prefixed with `md5` literal.
 
-1. Create a new user `pgbouncer` to be used by PgBouncer:
-
-   ```sql
-   CREATE ROLE pgbouncer WITH LOGIN;
-   ALTER USER pgbouncer WITH password 'md5<PGBOUNCER_SQL_PASSWORD_HASH>';
-   ```
-
-   Replace `PGBOUNCER_SQL_PASSWORD_HASH` with the strong password hash you generated in the preparation step.
-
 1. The PgBouncer that is shipped with the Linux package is configured to use [`auth_query`](https://www.pgbouncer.org/config.html#generic-settings)
    and uses `pg_shadow_lookup` function. You need to create this function in `praefect_production`
    database:
@@ -370,7 +361,7 @@ Praefect makes a low number of connections. If you choose to use PgBouncer, you 
 both the GitLab application database and the Praefect database.
 
 To configure PgBouncer in front of the PostgreSQL instance, you must point Praefect to PgBouncer by setting database
-parameters on the Praefect configuration:
+parameters on Praefect configuration:
 
 ```ruby
 praefect['configuration'] = {
@@ -401,17 +392,15 @@ To configure the additional connection, you must either:
   but with different pool mode (`pool_mode = session`).
 - Connect Praefect directly to PostgreSQL and bypass PgBouncer.
 
-##### Configure a new PgBouncer database with `pool_mode = session`
+#### Configure a new PgBouncer database with `pool_mode = session`
 
 You should use PgBouncer with `session` pool mode. You can use the
 [bundled PgBouncer](../postgresql/pgbouncer.md) or use an external PgBouncer and
 [configure it manually](https://www.pgbouncer.org/config.html).
 
-The following example uses the bundled PgBouncer and sets up two separate connection pools on the PostgreSQL host,
+The following example uses the bundled PgBouncer and sets up two separate connection pools on PostgreSQL host,
 one in `session` pool mode and the other in `transaction` pool mode. For this example to work,
-you need to prepare PostgreSQL server as documented in [the setup instructions](#manual-database-setup). 
-
-Then, configure the separate connection pools on the PgBouncer host:
+you need to prepare PostgreSQL server as documented in [the setup instructions](#manual-database-setup):
 
 ```ruby
 pgbouncer['databases'] = {
@@ -496,7 +485,7 @@ configuration option is set. For more details, consult the PgBouncer documentati
 
 {{< /alert >}}
 
-##### Configure Praefect to connect directly to PostgreSQL
+#### Configure Praefect to connect directly to PostgreSQL
 
 As an alternative to configuring PgBouncer with `session` pool mode, Praefect can be configured to use different
 connection parameters for direct access to PostgreSQL. This connection supports the `LISTEN` feature.

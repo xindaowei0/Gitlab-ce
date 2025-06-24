@@ -1,7 +1,6 @@
 <script>
 import { GlDisclosureDropdown, GlTooltipDirective } from '@gitlab/ui';
 import { computed } from 'vue';
-import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { __ } from '~/locale';
 import { createAlert } from '~/alert';
 import { isLoggedIn } from '~/lib/utils/common_utils';
@@ -32,7 +31,6 @@ export default {
   directives: {
     GlTooltipDirective,
   },
-  mixins: [glFeatureFlagMixin()],
   inject: ['blobInfo', 'currentRef'],
   provide() {
     return {
@@ -67,22 +65,22 @@ export default {
     eeCanModifyFile: {
       type: Boolean,
       required: false,
-      default: false,
+      default: undefined,
     },
     eeCanCreateLock: {
       type: Boolean,
       required: false,
-      default: false,
+      default: undefined,
     },
     eeCanDestroyLock: {
       type: Boolean,
       required: false,
-      default: false,
+      default: undefined,
     },
     eeIsLocked: {
       type: Boolean,
       required: false,
-      default: false,
+      default: undefined,
     },
   },
   apollo: {
@@ -122,10 +120,10 @@ export default {
       return Boolean(this.viewer.renderError);
     },
     canModifyFile() {
-      return this.glFeatures.fileLocks ? this.eeCanModifyFile : true;
+      return this.eeCanModifyFile !== undefined ? this.eeCanModifyFile : true;
     },
     isLocked() {
-      return this.glFeatures.fileLocks ? this.eeIsLocked : false;
+      return this.eeIsLocked !== undefined ? this.eeIsLocked : false;
     },
   },
   watch: {

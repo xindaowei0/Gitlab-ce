@@ -41,7 +41,3 @@ GitLab Metrics and KPI Dashboard and Solution
 ## GenAI and Data Science
 
 [Agentic Workflow: Apply Coding Style Guide](duo_workflow/duo_workflow_codestyle.md)
-
-## Compliance and Best Practice
-
-[Guide on Separation of Duties](guide_on_sod.md)

@@ -115,12 +115,20 @@ module ProjectsHelper
     push_to_schema_breadcrumb(simple_sanitize(project.name), project_path(project), project.try(:avatar_url))
   end
 
-  def remove_project_message
-    format(
-      _("Deleting a project places it into a read-only state until %{date}, " \
-        "at which point the project will be permanently deleted. Are you ABSOLUTELY sure?"),
-      date: permanent_deletion_date_formatted(Date.current)
-    )
+  def remove_project_message(project)
+    if project.delayed_deletion_ready?
+      format(
+        _("Deleting a project places it into a read-only state until %{date}, " \
+          "at which point the project will be permanently deleted. Are you ABSOLUTELY sure?"),
+        date: permanent_deletion_date_formatted(Date.current)
+      )
+    else
+      format(
+        _("You are going to delete %{project_full_name}. Deleted projects " \
+          "CANNOT be restored! Are you ABSOLUTELY sure?"),
+        project_full_name: project.full_name
+      )
+    end
   end
 
   def link_to_namespace_change_doc
@@ -292,13 +300,13 @@ module ProjectsHelper
   def show_auto_devops_implicitly_enabled_banner?(project, user)
     return false unless user_can_see_auto_devops_implicitly_enabled_banner?(project, user)
 
-    cookies[:"hide_auto_devops_implicitly_enabled_banner_#{project.id}"].blank?
+    cookies["hide_auto_devops_implicitly_enabled_banner_#{project.id}".to_sym].blank?
   end
 
   def show_mobile_devops_project_promo?(project)
     return false unless (project.project_setting.target_platforms & ::ProjectSetting::ALLOWED_TARGET_PLATFORMS).any?
 
-    cookies[:"hide_mobile_devops_promo_#{project.id}"].blank?
+    cookies["hide_mobile_devops_promo_#{project.id}".to_sym].blank?
   end
 
   def no_password_message
@@ -343,6 +351,16 @@ module ProjectsHelper
     else
       projects.except(:offset).any?
     end
+  end
+
+  def show_projects?(projects, params)
+    !!(
+      params[:personal] ||
+      params[:name] ||
+      params[:language] ||
+      params[:archived] == 'only' ||
+      any_projects?(projects)
+    )
   end
 
   def push_to_create_project_command(user = current_user)
@@ -402,6 +420,10 @@ module ProjectsHelper
       "ExternalAuthorizationService|When no classification label is set the "\
         "default label `%{default_label}` will be used."
     ) % { default_label: default_label }
+  end
+
+  def can_admin_project_member?(project)
+    Ability.allowed?(current_user, :admin_project_member, project) && !membership_locked?
   end
 
   def project_can_be_shared?
@@ -555,7 +577,7 @@ module ProjectsHelper
       cicd_catalog_path: cicd_catalog_path,
       is_project_archived: project.archived.to_s,
       is_project_empty: project.empty_repo?.to_s,
-      is_project_marked_for_deletion: project.self_deletion_scheduled?.to_s,
+      is_project_marked_for_deletion: project.marked_for_deletion?.to_s,
       project_avatar: project.avatar_url,
       project_name: project.name,
       project_id: project.id,
@@ -575,7 +597,7 @@ module ProjectsHelper
   def archiving_available?(project)
     return false unless project
 
-    project.persisted? && !project.self_deletion_scheduled? && can?(current_user, :archive_project, project)
+    project.persisted? && !project.marked_for_deletion? && can?(current_user, :archive_project, project)
   end
 
   def show_archived_project_banner?(project)

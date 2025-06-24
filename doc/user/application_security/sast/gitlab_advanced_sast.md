@@ -134,14 +134,14 @@ variables.
 
 GitLab Advanced SAST can be configured using the following CI/CD variables.
 
-| CI/CD variable                 | Default | Description                                                                   |
-|--------------------------------|---------|-------------------------------------------------------------------------------|
-| `GITLAB_ADVANCED_SAST_ENABLED` | `false` | Set to `true` to enable GitLab Advanced SAST scanning, or `false` to disable. |
-| `FF_GLAS_ENABLE_PHP_SUPPORT`   | `true`  | Set to `true` to analyze PHP files, or false to disable.                      |
+| **CI/CD variable**             | **Description**                                                                                 |
+|--------------------------------|-------------------------------------------------------------------------------------------------|
+| `GITLAB_ADVANCED_SAST_ENABLED` | Set to `true` to enable GitLab Advanced SAST scanning, or `false` to disable. Default: `false`. |
+| `FF_GLAS_ENABLE_PHP_SUPPORT`   | Set to `true` to analyze PHP files, or false to disable. Default: `true`.                       |
 
 ### Requirements
 
-Like other GitLab SAST analyzers, the GitLab Advanced SAST analyzer requires a runner and a CI/CD pipeline; see [SAST requirements](_index.md#getting-started) for details.
+Like other GitLab SAST analyzers, the GitLab Advanced SAST analyzer requires a runner and a CI/CD pipeline; see [SAST requirements](_index.md#requirements) for details.
 
 On GitLab Self-Managed, you must also use a GitLab version that supports GitLab Advanced SAST:
 
@@ -219,7 +219,7 @@ You can set this variable anywhere you can configure CI/CD variables, including 
 
 {{< history >}}
 
-- Introduced in GitLab 17.3 [with several flags](../../../administration/feature_flags/_index.md). Enabled by default.
+- Introduced in GitLab 17.3 [with several flags](../../../administration/feature_flags.md). Enabled by default.
 - Enabled on GitLab Self-Managed and GitLab Dedicated in GitLab 17.7.
 - Generally available in GitLab 17.7. All feature flags removed.
 
