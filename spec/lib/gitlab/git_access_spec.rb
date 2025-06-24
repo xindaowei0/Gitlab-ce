@@ -667,7 +667,9 @@ RSpec.describe Gitlab::GitAccess, :aggregate_failures, feature_category: :system
 
       context 'pull code' do
         context 'when project is authorized' do
-          let(:deploy_token) { create(:deploy_token, projects: [project]) }
+          before do
+            deploy_token.projects << project
+          end
 
           it { expect { pull_access_check }.not_to raise_error }
         end

@@ -1,14 +1,11 @@
 # frozen_string_literal: true
 
 require 'spec_helper'
+require 'open3'
 
 RSpec.describe Gitlab::Backup::Cli::Services::GitalyBackup do
-  let(:context) { build_test_context }
+  let(:context) { Gitlab::Backup::Cli::Context.build }
   let(:gitaly_backup) { described_class.new(context) }
-
-  before do
-    Gitlab::Backup::Cli::Models::Base.initialize_connection!(context: context)
-  end
 
   describe '#start' do
     context 'when creating a backup' do
@@ -95,7 +92,7 @@ RSpec.describe Gitlab::Backup::Cli::Services::GitalyBackup do
     context 'when not started' do
       it 'raises an error' do
         expect do
-          gitaly_backup.enqueue(double)
+          gitaly_backup.enqueue(double, :project)
         end.to raise_error(Gitlab::Backup::Cli::Errors::GitalyBackupError, /not started/)
       end
     end
@@ -109,95 +106,92 @@ RSpec.describe Gitlab::Backup::Cli::Services::GitalyBackup do
       end
 
       context 'with a project repository' do
-        let(:container) { build(:project) }
+        let(:container) do
+          instance_double('Project', repository_storage: 'storage', disk_path: 'disk/path', full_path: 'group/project')
+        end
 
         it 'schedules a backup job with the correct parameters' do
           expected_json = {
             storage_name: 'storage',
-            relative_path: container.disk_path,
+            relative_path: 'disk/path',
             gl_project_path: 'group/project',
             always_create: true
           }.to_json
 
           expect(input_stream).to receive(:puts).with(expected_json)
 
-          gitaly_backup.enqueue(container, always_create: true)
+          gitaly_backup.enqueue(container, :project)
         end
       end
 
       context 'with a wiki repository' do
-        let(:container) { build(:project_wiki) }
+        let(:wiki) do
+          instance_double('Wiki', repository_storage: 'wiki_storage', disk_path: 'wiki/disk/path',
+            full_path: 'group/project.wiki')
+        end
+
+        let(:container) { instance_double('Project', wiki: wiki) }
 
         it 'schedules a backup job with the correct parameters' do
           expected_json = {
             storage_name: 'wiki_storage',
-            relative_path: container.disk_path,
+            relative_path: 'wiki/disk/path',
             gl_project_path: 'group/project.wiki',
             always_create: false
           }.to_json
 
           expect(input_stream).to receive(:puts).with(expected_json)
 
-          gitaly_backup.enqueue(container)
+          gitaly_backup.enqueue(container, :wiki)
         end
       end
 
-      context 'with a personal snippet repository' do
-        let(:container) { build(:personal_snippet, id: 1) }
+      context 'with a snippet repository' do
+        let(:container) do
+          instance_double('Snippet', repository_storage: 'storage', disk_path: 'disk/path', full_path: 'snippets/1')
+        end
 
         it 'schedules a backup job with the correct parameters' do
           expected_json = {
-            storage_name: 'snippets_storage',
-            relative_path: container.disk_path,
+            storage_name: 'storage',
+            relative_path: 'disk/path',
             gl_project_path: 'snippets/1',
             always_create: false
           }.to_json
 
           expect(input_stream).to receive(:puts).with(expected_json)
 
-          gitaly_backup.enqueue(container)
-        end
-      end
-
-      context 'with a project snippet repository' do
-        let(:container) { build(:project_snippet, id: 1) }
-
-        it 'schedules a backup job with the correct parameters' do
-          expected_json = {
-            storage_name: 'snippets_storage',
-            relative_path: container.disk_path,
-            gl_project_path: 'group/myproject/snippets/1',
-            always_create: false
-          }.to_json
-
-          expect(input_stream).to receive(:puts).with(expected_json)
-
-          gitaly_backup.enqueue(container)
+          gitaly_backup.enqueue(container, :snippet)
         end
       end
 
       context 'with a design repository' do
-        let(:container) { build(:project_design_management) }
+        let(:project) { instance_double('Project', disk_path: 'disk/path', full_path: 'group/project') }
+        let(:container) do
+          instance_double('DesignRepository', project: project,
+            repository: instance_double('Repository', repository_storage: 'storage'))
+        end
 
         it 'schedules a backup job with the correct parameters' do
           expected_json = {
-            storage_name: 'design_storage',
-            relative_path: container.disk_path,
-            gl_project_path: 'group/project.design',
+            storage_name: 'storage',
+            relative_path: 'disk/path',
+            gl_project_path: 'group/project',
             always_create: false
           }.to_json
 
           expect(input_stream).to receive(:puts).with(expected_json)
 
-          gitaly_backup.enqueue(container)
+          gitaly_backup.enqueue(container, :design)
         end
       end
 
-      context 'with an invalid container class' do
+      context 'with an invalid repository type' do
         it 'raises an error' do
           expect do
-            gitaly_backup.enqueue(nil)
-          end.to raise_error(Gitlab::Backup::Cli::Errors::GitalyBackupError, /not a valid container/)
+            gitaly_backup.enqueue(nil,
+              :invalid)
+          end.to raise_error(Gitlab::Backup::Cli::Errors::GitalyBackupError, /no container for repo type/)
         end
       end
     end

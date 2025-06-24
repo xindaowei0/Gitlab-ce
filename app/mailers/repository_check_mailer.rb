@@ -2,7 +2,7 @@
 
 class RepositoryCheckMailer < ApplicationMailer
   # rubocop: disable CodeReuse/ActiveRecord
-  layout 'mailer'
+  layout 'empty_mailer'
 
   helper EmailsHelper
 

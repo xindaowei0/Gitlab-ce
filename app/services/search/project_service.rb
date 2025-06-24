@@ -9,9 +9,9 @@ module Search
 
     attr_accessor :project, :current_user, :params
 
-    def initialize(user, project, params)
+    def initialize(user, project_or_projects, params)
       @current_user = user
-      @project = project
+      @project = project_or_projects
       @params = params.dup
     end
 

@@ -368,10 +368,6 @@ RSpec.describe NamespaceSetting, feature_category: :groups_and_projects, type: :
     it_behaves_like 'a cascading namespace setting boolean attribute', settings_attribute_name: :resource_access_token_notify_inherited
   end
 
-  describe '#web_based_commit_signing_enabled' do
-    it_behaves_like 'a cascading namespace setting boolean attribute', settings_attribute_name: :web_based_commit_signing_enabled
-  end
-
   describe 'default_branch_protection_defaults' do
     let(:defaults) { { name: 'main', push_access_level: 30, merge_access_level: 30, unprotect_access_level: 40 } }
 
@@ -422,14 +418,14 @@ RSpec.describe NamespaceSetting, feature_category: :groups_and_projects, type: :
       let(:group) { create(:group) }
       let(:variables_default_role) { group.namespace_settings.pipeline_variables_default_role }
 
-      it { expect(variables_default_role).to eq('developer') }
+      it { expect(variables_default_role).to eq('no_one_allowed') }
 
-      context 'when application setting `pipeline_variables_default_allowed` is false' do
+      context 'when feature flag `change_namespace_default_role_for_pipeline_variables` is disabled' do
         before do
-          stub_application_setting(pipeline_variables_default_allowed: false)
+          stub_feature_flags(change_namespace_default_role_for_pipeline_variables: false)
         end
 
-        it { expect(variables_default_role).to eq('no_one_allowed') }
+        it { expect(variables_default_role).to eq('developer') }
       end
     end
 

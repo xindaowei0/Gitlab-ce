@@ -79,7 +79,7 @@ export default Link.extend({
     return {
       ...this.parent?.(),
       editLink:
-        (attrs = { href: '' }) =>
+        (attrs) =>
         ({ chain }) => {
           chain().setMeta('creatingLink', true).setLink(attrs).run();
         },

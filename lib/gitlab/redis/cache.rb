@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require 'gitlab/redis/rails61_coder_backwards_compatible'
+
 module Gitlab
   module Redis
     class Cache < ::Gitlab::Redis::Wrapper
@@ -15,13 +17,19 @@ module Gitlab
         # and
         # https://github.com/rails/rails/blob/ad790cb2f6bc724a89e4266b505b3c57d5089dae/activesupport/lib/active_support/cache.rb#L206
         def active_support_config
-          {
+          config = {
             redis: pool,
             pool: false,
             compress: Gitlab::Utils.to_boolean(ENV.fetch('ENABLE_REDIS_CACHE_COMPRESSION', '1')),
             namespace: CACHE_NAMESPACE,
             expires_in: default_ttl_seconds
           }
+
+          if ActiveSupport::Cache.format_version == 6.1 # rubocop:disable Lint/FloatComparison -- only represented in float, other versions have very distinct float
+            config[:coder] = ::Gitlab::Redis::Rails61CoderBackwardsCompatible
+          end
+
+          config
         end
 
         def default_ttl_seconds
