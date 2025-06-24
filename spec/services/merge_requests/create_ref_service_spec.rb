@@ -14,6 +14,8 @@ RSpec.describe MergeRequests::CreateRefService, feature_category: :merge_trains 
     let(:source_sha) { project.commit(source_branch).sha }
     let(:squash) { false }
     let(:default_commit_message) { merge_request.default_merge_commit_message(user: user) }
+    let(:expected_commit_message) { "#{merge_request.title}\n" }
+    let(:merge_params) { {} }
 
     let(:merge_request) do
       create(
@@ -34,7 +36,8 @@ RSpec.describe MergeRequests::CreateRefService, feature_category: :merge_trains 
         merge_request: merge_request,
         target_ref: target_ref,
         source_sha: source_sha,
-        first_parent_ref: first_parent_ref
+        first_parent_ref: first_parent_ref,
+        merge_params: merge_params
       ).execute
     end
 
@@ -119,7 +122,7 @@ RSpec.describe MergeRequests::CreateRefService, feature_category: :merge_trains 
             match(
               [
                 expected_merge_commit,
-                "#{merge_request.title}\n",
+                expected_commit_message,
                 'Base parent commit 2',
                 'Base parent commit 1'
               ]
@@ -139,7 +142,7 @@ RSpec.describe MergeRequests::CreateRefService, feature_category: :merge_trains 
           expect(project.repository.commits(target_ref, limit: 10, order: 'topo').map(&:message)).to(
             match(
               [
-                "#{merge_request.title}\n",
+                expected_commit_message,
                 'Base parent commit 2',
                 'Base parent commit 1'
               ]
@@ -201,6 +204,13 @@ RSpec.describe MergeRequests::CreateRefService, feature_category: :merge_trains 
           end
 
           it_behaves_like 'writing with a squash and merge commit'
+
+          context 'when squash commit message is passed as a param' do
+            let(:merge_params) { { 'squash_commit_message' => '1111' } }
+            let(:expected_commit_message) { "1111\n" }
+
+            it_behaves_like 'writing with a squash and merge commit'
+          end
         end
       end
 
@@ -220,6 +230,8 @@ RSpec.describe MergeRequests::CreateRefService, feature_category: :merge_trains 
 
         context 'when squash set' do
           let(:squash) { true }
+          let(:merge_params) { { 'squash_commit_message' => '1111' } }
+          let(:expected_commit_message) { "1111\n" }
 
           it_behaves_like 'writing with a squash and merge commit'
         end
@@ -274,6 +286,13 @@ RSpec.describe MergeRequests::CreateRefService, feature_category: :merge_trains 
           let(:squash) { true }
 
           it_behaves_like 'writing with a squash and no merge commit'
+
+          context 'when squash commit message is passed as a param' do
+            let(:merge_params) { { 'squash_commit_message' => '1111' } }
+            let(:expected_commit_message) { "1111\n" }
+
+            it_behaves_like 'writing with a squash and no merge commit'
+          end
         end
       end
     end
