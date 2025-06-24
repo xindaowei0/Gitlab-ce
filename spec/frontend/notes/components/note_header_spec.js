@@ -111,7 +111,7 @@ describe('NoteHeader component', () => {
         createdAt: '2017-08-02T10:51:58.559Z',
         noteId: 123,
       });
-      findTimestampLink().vm.$emit('click');
+      findTimestampLink().trigger('click');
 
       expect(actions.setTargetNoteHash).toHaveBeenCalled();
     });

@@ -210,7 +210,6 @@ export default {
       info: getParameterByName('resolves_discussion'),
       showSidebar: true,
       truncationEnabled: true,
-      lastRealtimeUpdatedAt: new Date(),
     };
   },
   apollo: {
@@ -453,7 +452,7 @@ export default {
     },
     titleClassHeader() {
       return {
-        'sm:!gl-hidden !gl-mt-3': this.shouldShowAncestors,
+        'sm:!gl-hidden gl-mt-3': this.shouldShowAncestors,
         'sm:!gl-block': !this.shouldShowAncestors,
         'gl-w-full': !this.shouldShowAncestors && !this.editMode,
         'editable-wi-title': this.editMode && !this.shouldShowAncestors,
@@ -462,7 +461,7 @@ export default {
     titleClassComponent() {
       return {
         'sm:!gl-block': !this.shouldShowAncestors,
-        'gl-hidden sm:!gl-block !gl-mt-3': this.shouldShowAncestors,
+        'gl-hidden sm:!gl-block gl-mt-3': this.shouldShowAncestors,
         'editable-wi-title': this.workItemsAlphaEnabled,
       };
     },
@@ -592,12 +591,8 @@ export default {
         : this.newCommentTemplatePaths;
     },
   },
-  beforeDestroy() {
-    document.removeEventListener('actioncable:reconnected', this.refetchIfStale);
-  },
   mounted() {
     addShortcutsExtension(ShortcutsWorkItems);
-    document.addEventListener('actioncable:reconnected', this.refetchIfStale);
   },
   methods: {
     handleWorkItemCreated() {
@@ -868,14 +863,6 @@ export default {
       this.trackEvent('change_work_item_description_truncation', {
         label: this.truncationEnabled.toString(), // New user truncation setting
       });
-    },
-    refetchIfStale() {
-      const now = new Date();
-      const staleThreshold = 5 * 60 * 1000; // 5 minutes in milliseconds
-      if (now - this.lastRealtimeUpdatedAt > staleThreshold) {
-        this.$apollo.queries.workItem.refetch();
-        this.lastRealtimeUpdatedAt = now;
-      }
     },
   },
   WORK_ITEM_TYPE_NAME_OBJECTIVE,

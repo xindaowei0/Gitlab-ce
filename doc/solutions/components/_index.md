@@ -44,4 +44,4 @@ GitLab Metrics and KPI Dashboard and Solution
 
 ## Compliance and Best Practice
 
-[Guide on Separation of Duties](guide_on_sod.md)
+[Guild on Separation of Duties](guild_on_sod.md)
