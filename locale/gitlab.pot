@@ -5371,9 +5371,6 @@ msgstr ""
 msgid "AdminUsers|Send email to users"
 msgstr ""
 
-msgid "AdminUsers|Skype"
-msgstr ""
-
 msgid "AdminUsers|Stop monitoring %{username} for possible spam?"
 msgstr ""
 
@@ -37384,6 +37381,9 @@ msgstr ""
 msgid "MarkdownEditor|Close find and replace bar"
 msgstr ""
 
+msgid "MarkdownEditor|Continue editing (%{shiftKey}%{modifierKey}P)"
+msgstr ""
+
 msgid "MarkdownEditor|Find and replace"
 msgstr ""
 
@@ -37406,6 +37406,9 @@ msgid "MarkdownEditor|Outdent line (%{modifierKey}[)"
 msgstr ""
 
 msgid "MarkdownEditor|Outdent line (%{modifier_key}[)"
+msgstr ""
+
+msgid "MarkdownEditor|Preview (%{shiftKey}%{modifierKey}P)"
 msgstr ""
 
 msgid "MarkdownEditor|header"
@@ -59093,9 +59096,6 @@ msgid "Skipped"
 msgstr ""
 
 msgid "Skipped deployment to"
-msgstr ""
-
-msgid "Skype:"
 msgstr ""
 
 msgid "Slack logo"
