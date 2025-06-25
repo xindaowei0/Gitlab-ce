@@ -31,6 +31,8 @@ describe('noteActions', () => {
   const findTimelineButton = () => wrapper.findComponent(TimelineEventButton);
   const findReportAbuseButton = () => wrapper.find(`[data-testid="report-abuse-button"]`);
   const findDisclosureDropdownGroup = () => wrapper.findComponent(GlDisclosureDropdownGroup);
+  const findFeedbackButton = () => wrapper.find('[data-testid="amazon-q-feedback-button"]');
+  const findDeleteButton = () =>  wrapper.find('.js-note-delete');
 
   const setupStoreForIncidentTimelineEvents = ({
     userCanAdd,
@@ -183,7 +185,7 @@ describe('noteActions', () => {
       });
 
       it('should be possible to delete comment', () => {
-        expect(wrapper.find('.js-note-delete').exists()).toBe(true);
+        expect(findDeleteButton().exists()).toBe(true);
       });
 
       it('should not be possible to assign or unassign the comment author in a merge request', () => {
@@ -395,6 +397,73 @@ describe('noteActions', () => {
         expect(store.dispatch).toHaveBeenCalledTimes(1);
         expect(store.dispatch).toHaveBeenCalledWith('promoteCommentToTimelineEvent');
       });
+    });
+  });
+
+  describe('Amazon Q code review feedback', () => {
+    beforeEach(() => {
+      store.dispatch('setUserData', userDataMock);
+      wrapper = mountNoteActions({
+        ...props,
+        isAmazonQCodeReview: true,
+        canEdit: true,
+        canReportAsAbuse: true,
+      });
+    });
+
+    it('renders the feedback button when isAmazonQCodeReview is true', () => {
+      expect(findFeedbackButton().exists()).toBe(true);
+      expect(findFeedbackButton().text()).toBe('Provide feedback on code review');
+    });
+
+    it('shows the feedback modal when the button is clicked', () => {
+      const showSpy = jest.fn();
+      wrapper.vm.$refs = { feedbackModal: { show: showSpy } };
+
+      wrapper.vm.showFeedbackModal();
+
+      expect(showSpy).toHaveBeenCalled();
+    });
+
+    it('tracks feedback with correct parameters when submitted', () => {
+      const trackSpy = jest.spyOn(wrapper.vm, 'track').mockImplementation(() => {});
+      const feedbackData = {
+        feedbackOptions: ['helpful'],
+        extendedFeedback: 'Great review!',
+      };
+
+      wrapper.vm.trackFeedback(feedbackData);
+
+      expect(trackSpy).toHaveBeenCalledWith('amazon_q_code_review_feedback', {
+        action: 'amazon_q',
+        label: 'code_review_feedback',
+        property: feedbackData.feedbackOptions,
+        extra: {
+          extendedFeedback: feedbackData.extendedFeedback,
+          note_id: wrapper.vm.noteId,
+        },
+      });
+    });
+  });
+
+  describe('When Amazon Q code review feedback is not available', () => {
+    beforeEach(() => {
+      store.dispatch('setUserData', userDataMock);
+      wrapper = mountNoteActions({
+        ...props,
+        isAmazonQCodeReview: false,
+        canEdit: true,
+        canReportAsAbuse: true,
+      });
+    });
+
+    it('does not render the feedback button when isAmazonQCodeReview is false', () => {
+      expect(findFeedbackButton().exists()).toBe(false);
+    });
+
+    it('still renders other action buttons correctly', () => {
+      // Verify that other buttons like delete are still rendered
+      expect(findDeleteButton().exists()).toBe(true);
     });
   });
 

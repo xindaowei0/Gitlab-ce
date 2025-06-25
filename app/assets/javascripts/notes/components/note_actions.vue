@@ -12,10 +12,12 @@ import Api from '~/api';
 import resolvedStatusMixin from '~/batch_comments/mixins/resolved_status';
 import { createAlert } from '~/alert';
 import { TYPE_ISSUE } from '~/issues/constants';
-import { __, sprintf } from '~/locale';
+import { __, sprintf, s__ } from '~/locale';
 import UserAccessRoleBadge from '~/vue_shared/components/user_access_role_badge.vue';
 import { splitCamelCase } from '~/lib/utils/text_utility';
 import AbuseCategorySelector from '~/abuse_reports/components/abuse_category_selector.vue';
+import DuoChatFeedbackModal from 'ee/ai/components/duo_chat_feedback_modal.vue';
+import Tracking from '~/tracking';
 import ReplyButton from './note_actions/reply_button.vue';
 import TimelineEventButton from './note_actions/timeline_event_button.vue';
 
@@ -25,10 +27,12 @@ export default {
     deleteCommentLabel: __('Delete comment'),
     moreActionsLabel: __('More actions'),
     reportAbuse: __('Report abuse'),
+    GENIE_CHAT_FEEDBACK_THANKS: s__('AI|Thanks for your feedback!'),
   },
   name: 'NoteActions',
   components: {
     AbuseCategorySelector,
+    FeedbackModal: DuoChatFeedbackModal,
     EmojiPicker: () => import('~/emoji/components/picker.vue'),
     GlButton,
     GlDisclosureDropdown,
@@ -41,7 +45,7 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
-  mixins: [resolvedStatusMixin],
+  mixins: [resolvedStatusMixin, Tracking.mixin()],
   props: {
     author: {
       type: Object,
@@ -64,6 +68,11 @@ export default {
       type: String,
       required: false,
       default: '',
+    },
+    isAmazonQCodeReview: {
+      type: Boolean,
+      required: false,
+      default: false,
     },
     isAuthor: {
       type: Boolean,
@@ -143,6 +152,7 @@ export default {
   data() {
     return {
       isReportAbuseDrawerOpen: false,
+      feedbackReceived: false,
     };
   },
   computed: {
@@ -216,6 +226,28 @@ export default {
     },
     onAbuse() {
       this.toggleReportAbuseDrawer(true);
+    },
+    showFeedbackModal() {
+      this.$refs.feedbackModal.show();
+    },
+    /**
+     * Tracks feedback submitted for Amazon Q code reviews
+     * @param {Object} options - The feedback options
+     * @param {Array<string>} [options.feedbackOptions] - Array of selected feedback options (e.g. ['helpful', 'incorrect'])
+     * @param {string} [options.extendedFeedback] - Additional text feedback provided by the user
+     */
+    trackFeedback({ feedbackOptions, extendedFeedback } = {}) {
+      this.track('amazon_q_code_review_feedback', {
+        action: 'amazon_q',
+        label: 'code_review_feedback',
+        property: feedbackOptions,
+        extra: {
+          extendedFeedback,
+          note_id: this.noteId,
+        },
+      });
+
+      this.feedbackReceived = true;
     },
     onCopyUrl() {
       this.$toast.show(__('Link copied to clipboard.'));
@@ -381,6 +413,15 @@ export default {
             </template>
           </gl-disclosure-dropdown-item>
           <gl-disclosure-dropdown-item
+            v-if="isAmazonQCodeReview && !feedbackReceived"
+            data-testid="amazon-q-feedback-button"
+            @action="showFeedbackModal"
+          >
+            <template #list-item>
+              {{ s__('AmazonQ|Provide feedback on code review') }}
+            </template>
+          </gl-disclosure-dropdown-item>
+          <gl-disclosure-dropdown-item
             v-if="canEdit"
             class="js-note-delete"
             variant="danger"
@@ -395,6 +436,11 @@ export default {
     </div>
     <!-- IMPORTANT: show this component lazily because it causes layout thrashing -->
     <!-- https://gitlab.com/gitlab-org/gitlab/-/issues/331172#note_1269378396 -->
+    <feedback-modal
+      v-if="!feedbackReceived"
+      ref="feedbackModal"
+      @feedback-submitted="trackFeedback"
+    />
     <abuse-category-selector
       v-if="canReportAsAbuse && isReportAbuseDrawerOpen"
       :reported-user-id="authorId"
