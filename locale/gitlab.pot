@@ -5371,9 +5371,6 @@ msgstr ""
 msgid "AdminUsers|Send email to users"
 msgstr ""
 
-msgid "AdminUsers|Skype"
-msgstr ""
-
 msgid "AdminUsers|Stop monitoring %{username} for possible spam?"
 msgstr ""
 
@@ -40173,21 +40170,6 @@ msgstr ""
 msgid "MrReports|Reports"
 msgstr ""
 
-msgid "MrSurvey|By continuing, you acknowledge that responses will be used to improve GitLab and in accordance with the %{linkStart}GitLab Privacy Policy%{linkEnd}."
-msgstr ""
-
-msgid "MrSurvey|How satisfied are you with %{strongStart}speed/performance%{strongEnd} of merge requests?"
-msgstr ""
-
-msgid "MrSurvey|Merge request experience survey"
-msgstr ""
-
-msgid "MrSurvey|Overall, how satisfied are you with merge requests?"
-msgstr ""
-
-msgid "MrSurvey|Thank you for your feedback!"
-msgstr ""
-
 msgid "Multi-project"
 msgstr ""
 
@@ -59095,9 +59077,6 @@ msgstr ""
 msgid "Skipped deployment to"
 msgstr ""
 
-msgid "Skype:"
-msgstr ""
-
 msgid "Slack logo"
 msgstr ""
 
@@ -61156,21 +61135,6 @@ msgid "Support for custom certificates is disabled. Ask your system's administra
 msgstr ""
 
 msgid "Support page URL"
-msgstr ""
-
-msgid "Surveys|Delighted"
-msgstr ""
-
-msgid "Surveys|Happy"
-msgstr ""
-
-msgid "Surveys|Neutral"
-msgstr ""
-
-msgid "Surveys|Sad"
-msgstr ""
-
-msgid "Surveys|Unhappy"
 msgstr ""
 
 msgid "Switch Branches"
