@@ -153,12 +153,13 @@ export default {
     },
     {
       key: 'importTarget',
-      label: s__('BulkImport|Path of the new group'),
+      label: s__('BulkImport|New group'),
       thClass: `gl-w-1/2`,
     },
     {
       key: 'progress',
       label: __('Status'),
+      tdClass: '!gl-align-middle',
       tdAttr: { 'data-testid': 'import-status-indicator' },
     },
     {
@@ -224,8 +225,7 @@ export default {
         this.hasSelectedGroups &&
         this.groupsTableData.some(
           (group) =>
-            this.selectedGroupsIds.includes(group.id) &&
-            group.flags.isProjectCreationAllowed === false,
+            this.selectedGroupsIds.includes(group.id) && !group.flags.isProjectCreationAllowed,
         )
       );
     },
@@ -886,7 +886,14 @@ export default {
             />
           </template>
           <template #head(importTarget)="data">
-            {{ data.label }}
+            <span data-testid="new-path-col">
+              <span class="gl-mr-2">{{ data.label }}</span
+              ><gl-icon
+                v-gl-tooltip="s__('BulkImport|Path of the new group')"
+                name="information"
+                :size="12"
+              />
+            </span>
           </template>
           <template #cell(selected)="{ rowSelected, selectRow, unselectRow, item: group }">
             <gl-form-checkbox
@@ -909,7 +916,7 @@ export default {
             />
           </template>
           <template #cell(progress)="{ item: group }">
-            <div class="gl-mt-2 gl-pt-1">
+            <div class="gl-mt-3">
               <import-status-cell
                 class="gl-items-end lg:gl-items-start"
                 :status="group.visibleStatus"

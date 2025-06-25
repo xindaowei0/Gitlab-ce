@@ -4,15 +4,11 @@ module Types
   class ProjectType < BaseObject
     graphql_name 'Project'
 
-    include ::Namespaces::DeletableHelper
+    include ::NamespacesHelper
 
     connection_type_class Types::CountableConnectionType
 
     authorize :read_project
-
-    def self.authorization_scopes
-      super + [:ai_workflows]
-    end
 
     expose_permissions Types::PermissionTypes::Project
 
@@ -21,8 +17,7 @@ module Types
 
     field :id, GraphQL::Types::ID,
       null: false,
-      description: 'ID of the project.',
-      scopes: [:api, :read_api, :ai_workflows]
+      description: 'ID of the project.'
 
     field :ci_config_path_or_default, GraphQL::Types::String,
       null: false,
@@ -141,22 +136,20 @@ module Types
       null: true,
       description: 'Indicates the archived status of the project.'
 
-    field :marked_for_deletion, GraphQL::Types::Boolean,
-      null: true,
-      description: 'Indicates if the project or any ancestor is scheduled for deletion.',
-      method: :scheduled_for_deletion_in_hierarchy_chain?,
-      experiment: { milestone: '18.1' }
-
     field :marked_for_deletion_on, ::Types::TimeType,
       null: true,
       description: 'Date when project was scheduled to be deleted.',
       experiment: { milestone: '16.10' }
 
+    field :is_adjourned_deletion_enabled, GraphQL::Types::Boolean,
+      null: false,
+      description: 'Indicates if delayed project deletion is enabled.',
+      method: :adjourned_deletion?,
+      experiment: { milestone: '16.11' }
+
     field :permanent_deletion_date, GraphQL::Types::String,
       null: true,
-      description: "For projects pending deletion, returns the project's scheduled deletion date. " \
-        'For projects not pending deletion, returns a theoretical date based on current settings ' \
-        'if marked for deletion today.',
+      description: 'Date when project will be deleted if delayed project deletion is enabled.',
       experiment: { milestone: '16.11' }
 
     field :visibility, GraphQL::Types::String,
@@ -416,7 +409,6 @@ module Types
 
     field :pipelines,
       null: true,
-      calls_gitaly: true,
       description: 'Pipelines of the project.',
       extras: [:lookahead],
       resolver: Resolvers::Ci::ProjectPipelinesResolver
@@ -579,6 +571,7 @@ module Types
 
     field :container_protection_tag_rules,
       Types::ContainerRegistry::Protection::TagRuleType.connection_type,
+      method: :container_registry_protection_tag_rules,
       null: true,
       experiment: { milestone: '17.8' },
       description: 'Container repository tag protection rules for the project.'
@@ -880,11 +873,6 @@ module Types
       end
     end
 
-    def container_protection_tag_rules
-      # Immutable tag rules are added in EE extension
-      object.container_registry_protection_tag_rules.mutable
-    end
-
     {
       issues: "Issues are",
       merge_requests: "Merge requests are",
@@ -1051,14 +1039,18 @@ module Types
       )
     end
 
-    # marked_for_deletion_at is deprecated in our v5 REST API in favor of marked_for_deletion_on
-    # https://docs.gitlab.com/ee/api/projects.html#removals-in-api-v5
     def marked_for_deletion_on
+      ## marked_for_deletion_at is deprecated in our v5 REST API in favor of marked_for_deletion_on
+      ## https://docs.gitlab.com/ee/api/projects.html#removals-in-api-v5
+      return unless project.adjourned_deletion?
+
       project.marked_for_deletion_at
     end
 
     def permanent_deletion_date
-      permanent_deletion_date_formatted(project) || permanent_deletion_date_formatted
+      return unless project.adjourned_deletion_configured?
+
+      permanent_deletion_date_formatted(Date.current)
     end
 
     private

@@ -57,11 +57,7 @@ namespace :admin do
     put 'renew', on: :member
   end
 
-  resources :groups, only: [:index, :new, :create] do
-    collection do
-      get :active, :inactive, to: 'groups#index'
-    end
-  end
+  resources :groups, only: [:index, :new, :create]
 
   resources :organizations, only: [:index]
 

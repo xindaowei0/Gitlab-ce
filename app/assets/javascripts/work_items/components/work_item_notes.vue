@@ -151,7 +151,6 @@ export default {
       workItemNamespace: null,
       previewNote: null,
       workItemNotes: [],
-      notesCached: null,
     };
   },
   computed: {
@@ -208,13 +207,8 @@ export default {
         parentId: this.parentId,
       };
     },
-    // On the first component load, we want to show per-page skeleton notes
-    // On any subsequent refetch, we want to show the cached notes until all notes are loaded
-    notesSource() {
-      return this.notesCached ?? this.workItemNotes;
-    },
     notesArray() {
-      const notes = this.notesSource.nodes || [];
+      const notes = this.workItemNotes?.nodes || [];
 
       let visibleNotes = collapseSystemNotes(notes);
 
@@ -279,7 +273,7 @@ export default {
         });
       }
 
-      const notes = this.notesSource?.nodes || [];
+      const notes = this.workItemNotes?.nodes || [];
       const n = notes.find(matchingNoteId);
       return Boolean(n);
     },
@@ -353,7 +347,6 @@ export default {
           this.fetchMoreNotes();
         } else {
           this.cleanupScrollListener?.();
-          this.notesCached = this.workItemNotes;
         }
       },
       subscribeToMore: [
@@ -470,7 +463,7 @@ export default {
     },
     getDiscussionKey(discussion) {
       // discussion key is important like this since after first comment changes
-      const discussionId = discussion.id;
+      const discussionId = discussion.notes.nodes[0].id;
       return discussionId.split('/')[discussionId.split('/').length - 1];
     },
     isSystemNote(note) {
@@ -495,7 +488,10 @@ export default {
       );
     },
     isDiscussionExpandedOnLoad(discussion) {
-      return !discussion.resolved || this.isHashTargeted(discussion);
+      return !this.isDiscussionResolved(discussion) || this.isHashTargeted(discussion);
+    },
+    isDiscussionResolved(discussion) {
+      return discussion.notes.nodes[0]?.discussion?.resolved;
     },
     async fetchMoreNotes() {
       this.isLoadingMore = true;
@@ -512,14 +508,14 @@ export default {
     showDeleteNoteModal(note, discussion) {
       const isLastNote = discussion.notes.nodes.length === 1;
       this.$refs.deleteNoteModal.show();
-      this.noteToDelete = { ...note, isLastNote, discussionId: discussion.id };
+      this.noteToDelete = { ...note, isLastNote };
     },
     cancelDeletingNote() {
       this.noteToDelete = null;
     },
     async deleteNote() {
       try {
-        const { id, isLastNote, discussionId } = this.noteToDelete;
+        const { id, isLastNote, discussion } = this.noteToDelete;
         await this.$apollo.mutate({
           mutation: deleteNoteMutation,
           variables: {
@@ -529,7 +525,7 @@ export default {
           },
           update(cache) {
             const deletedObject = isLastNote
-              ? { __typename: TYPENAME_DISCUSSION, id: discussionId }
+              ? { __typename: TYPENAME_DISCUSSION, id: discussion.id }
               : { __typename: TYPENAME_NOTE, id };
             cache.modify({
               id: cache.identify(deletedObject),
@@ -582,7 +578,7 @@ export default {
           />
         </ul>
       </div>
-      <work-item-notes-loading v-if="formAtTop && isLoadingMore && !notesCached" />
+      <work-item-notes-loading v-if="formAtTop && isLoadingMore" />
       <ul class="notes main-notes-list timeline">
         <template v-for="discussion in notesArray">
           <system-note
@@ -594,7 +590,7 @@ export default {
             <work-item-discussion
               :key="getDiscussionKey(discussion)"
               ref="workItemDiscussion"
-              :discussion="discussion"
+              :discussion="discussion.notes.nodes"
               :full-path="fullPath"
               :work-item-id="workItemId"
               :work-item-iid="workItemIid"
@@ -621,7 +617,7 @@ export default {
 
         <work-item-history-only-filter-note v-if="commentsDisabled" @changeFilter="setFilter" />
       </ul>
-      <work-item-notes-loading v-if="!formAtTop && isLoadingMore && !notesCached" />
+      <work-item-notes-loading v-if="!formAtTop && isLoadingMore" />
       <div v-if="!formAtTop && !commentsDisabled" class="js-comment-form">
         <ul class="notes notes-form timeline">
           <work-item-add-note
@@ -633,8 +629,6 @@ export default {
             @startEditing="$emit('startEditing')"
             @stopEditing="$emit('stopEditing')"
             @error="$emit('error', $event)"
-            @focus="$emit('focus')"
-            @blur="$emit('blur')"
           />
         </ul>
       </div>

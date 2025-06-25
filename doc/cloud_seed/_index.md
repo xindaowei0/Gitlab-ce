@@ -2,7 +2,6 @@
 stage: none
 group: unassigned
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-ignore_in_report: true
 title: Cloud Seed
 ---
 
@@ -15,7 +14,7 @@ title: Cloud Seed
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/371332) in GitLab 15.4 [with a flag](../administration/feature_flags/_index.md) named `google_cloud`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/371332) in GitLab 15.4 [with a flag](../administration/feature_flags.md) named `google_cloud`. Disabled by default.
 - [Enabled on GitLab Self-Managed and GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/100545) in GitLab 15.5.
 
 {{< /history >}}
@@ -29,7 +28,7 @@ services on a hyper-cloud based on a foundation of Terraform and infrastructure-
 
 ## Purpose
 
-We believe that it should be trivial to deploy web applications (and other workloads) from GitLab to major cloud
+We believe that it should be **trivial** to deploy web applications (and other workloads) from GitLab to major cloud
 providers.
 
 To support this effort, Cloud Seed makes it straightforward and intuitive to consume appropriate Google Cloud services
