@@ -114,7 +114,6 @@ To administer all users from the **Admin** area's Users page:
    - User **access level**.
    - Whether **two-factor authentication** is enabled or disabled.
    - User **state**.
-   - Whether the user **type** is [placeholder](../user/project/import/_index.md#placeholder-users).
 
 1. Optional. In the user search field, enter text, then press <kbd>Enter</kbd>. This case-insensitive
    text search applies partial matching to name, username, and email.
@@ -142,7 +141,6 @@ To impersonate a user:
   1. On the left sidebar, select **Overview > Users**.
   1. From the list of users, select a user.
   1. On the top right, select **Impersonate**.
-  1. To stop impersonating, on the left sidebar at the top, select **Stop impersonating** ({{< icon name="incognito">}}).
 - With the API, using [impersonation tokens](../api/rest/authentication.md#impersonation-tokens).
 
 All impersonation activities are [captured with audit events](compliance/audit_event_reports.md#user-impersonation).
@@ -372,14 +370,14 @@ The page includes this information about each Gitaly server:
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/419540) in GitLab 16.10 [with a flag](feature_flags/_index.md) named `ui_for_organizations`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/419540) in GitLab 16.10 [with a flag](feature_flags.md) named `ui_for_organizations`. Disabled by default.
 
 {{< /history >}}
 
 {{< alert type="flag" >}}
 
 On GitLab Self-Managed, by default this feature is not available. To make it available, an administrator
-can [enable the feature flag](feature_flags/_index.md) named `ui_for_organizations`.
+can [enable the feature flag](feature_flags.md) named `ui_for_organizations`.
 On GitLab.com and GitLab Dedicated, this feature is not available.
 This feature is not ready for production use.
 
@@ -417,7 +415,7 @@ This information is shown for each runner:
 
 | Attribute    | Description |
 |--------------|-------------|
-| Status       | The status of the runner. In [GitLab 15.1 and later](https://gitlab.com/gitlab-org/gitlab/-/issues/22224), for the Ultimate tier, the upgrade status is available. |
+| Status       | The status of the runner. In [GitLab 15.1 and later](https://gitlab.com/gitlab-org/gitlab/-/issues/22224), for the **Ultimate** tier, the upgrade status is available. |
 | Runner details | Information about the runner, including partial token and details about the computer the runner was registered from. |
 | Version      | GitLab Runner version. |
 | Jobs         | Total number of jobs run by the runner. |

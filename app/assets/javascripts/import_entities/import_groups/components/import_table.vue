@@ -153,12 +153,13 @@ export default {
     },
     {
       key: 'importTarget',
-      label: s__('BulkImport|Path of the new group'),
+      label: s__('BulkImport|New group'),
       thClass: `gl-w-1/2`,
     },
     {
       key: 'progress',
       label: __('Status'),
+      tdClass: '!gl-align-middle',
       tdAttr: { 'data-testid': 'import-status-indicator' },
     },
     {
@@ -224,8 +225,7 @@ export default {
         this.hasSelectedGroups &&
         this.groupsTableData.some(
           (group) =>
-            this.selectedGroupsIds.includes(group.id) &&
-            group.flags.isProjectCreationAllowed === false,
+            this.selectedGroupsIds.includes(group.id) && !group.flags.isProjectCreationAllowed,
         )
       );
     },
@@ -277,13 +277,10 @@ export default {
     },
 
     unavailableFeaturesAlertTitle() {
-      return sprintf(
-        s__('BulkImport|%{host} is running an outdated GitLab version (v%{version})'),
-        {
-          host: this.sourceUrl,
-          version: this.bulkImportSourceGroups.versionValidation.features.sourceInstanceVersion,
-        },
-      );
+      return sprintf(s__('BulkImport| %{host} is running outdated GitLab version (v%{version})'), {
+        host: this.sourceUrl,
+        version: this.bulkImportSourceGroups.versionValidation.features.sourceInstanceVersion,
+      });
     },
 
     pageInfo() {
@@ -704,7 +701,7 @@ export default {
       <gl-sprintf
         :message="
           s__(
-            'BulkImport|The following items are not migrated: %{bullets} To include these items, ask the administrator of %{host} to upgrade GitLab.',
+            'BulkImport|Following data will not be migrated: %{bullets} Contact system administrator of %{host} to upgrade GitLab if you need this data in your migration',
           )
         "
       >
@@ -767,7 +764,9 @@ export default {
         <help-popover :options="$options.popoverOptions">
           <gl-sprintf
             :message="
-              s__('BulkImport|Only groups you have the %{role} role for are listed for import.')
+              s__(
+                'BulkImport|Only groups that you have the %{role} role for are listed as groups you can import.',
+              )
             "
           >
             <template #role>
@@ -813,7 +812,7 @@ export default {
           class="import-table-bar gl-sticky gl-z-3 gl-flex-col gl-bg-subtle gl-px-5 md:gl-flex md:gl-flex-row md:gl-items-center md:gl-justify-between"
         >
           <div class="gl-flex gl-w-full gl-items-center gl-gap-4 gl-pb-4">
-            <span data-testid="selection-count">
+            <span data-test-id="selection-count">
               <gl-sprintf :message="__('%{count} selected')">
                 <template #count>
                   {{ selectedGroupsIds.length }}
@@ -836,7 +835,7 @@ export default {
             <span v-if="showImportProjectsWarning" class="gl-shrink-0">
               <gl-icon
                 v-gl-tooltip
-                :title="s__('BulkImport|Some groups are imported without projects.')"
+                :title="s__('BulkImport|Some groups will be imported without projects.')"
                 name="warning"
                 variant="warning"
                 data-testid="import-projects-warning"
@@ -886,7 +885,14 @@ export default {
             />
           </template>
           <template #head(importTarget)="data">
-            {{ data.label }}
+            <span data-test-id="new-path-col">
+              <span class="gl-mr-2">{{ data.label }}</span
+              ><gl-icon
+                v-gl-tooltip="s__('BulkImport|Path of the new group.')"
+                name="information"
+                :size="12"
+              />
+            </span>
           </template>
           <template #cell(selected)="{ rowSelected, selectRow, unselectRow, item: group }">
             <gl-form-checkbox
@@ -909,7 +915,7 @@ export default {
             />
           </template>
           <template #cell(progress)="{ item: group }">
-            <div class="gl-mt-2 gl-pt-1">
+            <div class="gl-mt-3">
               <import-status-cell
                 class="gl-items-end lg:gl-items-start"
                 :status="group.visibleStatus"

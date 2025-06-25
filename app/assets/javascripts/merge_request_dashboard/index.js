@@ -2,6 +2,7 @@ import { concatPagination } from '@apollo/client/utilities';
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
 import VueRouter from 'vue-router';
+import { parseBoolean } from '~/lib/utils/common_utils';
 import { TYPENAME_USER } from '~/graphql_shared/constants';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
 import createDefaultClient from '~/lib/graphql';
@@ -69,10 +70,6 @@ export function initMergeRequestDashboard(el) {
                   keyArgs,
                   merge: true,
                 },
-                authoredMergeRequests: {
-                  keyArgs,
-                  merge: true,
-                },
               },
             },
             MergeRequestConnection: {
@@ -107,6 +104,9 @@ export function initMergeRequestDashboard(el) {
   new Vue({
     el: document.getElementById('js-merge-request-dashboard-config'),
     apolloProvider,
+    provide: {
+      listTypeToggleEnabled: parseBoolean(el.dataset.listTypeToggleEnabled),
+    },
     render(h) {
       return h(ConfigDropdown);
     },
@@ -118,6 +118,7 @@ export function initMergeRequestDashboard(el) {
     apolloProvider,
     provide: {
       mergeRequestsSearchDashboardPath: el.dataset.mergeRequestsSearchDashboardPath,
+      listTypeToggleEnabled: parseBoolean(el.dataset.listTypeToggleEnabled),
     },
     render(createElement) {
       return createElement(App, {

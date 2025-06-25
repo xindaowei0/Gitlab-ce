@@ -1,11 +1,11 @@
-import { GlEmptyState, GlLoadingIcon } from '@gitlab/ui';
+import { GlEmptyState, GlIcon, GlLoadingIcon } from '@gitlab/ui';
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
 import MockAdapter from 'axios-mock-adapter';
 import { mountExtended, extendedWrapper } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
-import { createMockDirective } from 'helpers/vue_mock_directive';
+import { createMockDirective, getBinding } from 'helpers/vue_mock_directive';
 import { createAlert } from '~/alert';
 import { HTTP_STATUS_OK, HTTP_STATUS_TOO_MANY_REQUESTS } from '~/lib/utils/http_status';
 import axios from '~/lib/utils/axios_utils';
@@ -54,7 +54,8 @@ describe('import table', () => {
     },
   };
 
-  const findImportSelectedDropdown = () => wrapper.findByTestId('import-selected-groups-dropdown');
+  const findImportSelectedDropdown = () =>
+    wrapper.find('[data-testid="import-selected-groups-dropdown"]');
   const findRowImportDropdownAtIndex = (idx) =>
     wrapper.findAll('tbody td button').wrappers.filter((w) => w.text() === 'Import with projects')[
       idx
@@ -63,7 +64,8 @@ describe('import table', () => {
   const findTargetNamespaceInput = (rowWrapper) =>
     extendedWrapper(rowWrapper).findByTestId('target-namespace-input');
   const findPaginationDropdownText = () => findPaginationDropdown().find('button').text();
-  const findSelectionCount = () => wrapper.findByTestId('selection-count');
+  const findSelectionCount = () => wrapper.find('[data-test-id="selection-count"]');
+  const findNewPathCol = () => wrapper.find('[data-test-id="new-path-col"]');
   const findHistoryLink = () => wrapper.findByTestId('history-link');
   const findUnavailableFeaturesWarning = () => wrapper.findByTestId('unavailable-features-alert');
   const findImportProjectsWarning = () => wrapper.findByTestId('import-projects-warning');
@@ -239,13 +241,13 @@ describe('import table', () => {
       });
 
       it('does not validate by default', () => {
-        expect(wrapper.find('tbody tr').text()).not.toContain('Select a parent group.');
+        expect(wrapper.find('tbody tr').text()).not.toContain('Please select a parent group.');
       });
 
       it('triggers validations when import button is clicked', async () => {
         await findRowImportDropdownAtIndex(0).trigger('click');
 
-        expect(wrapper.find('tbody tr').text()).toContain('Select a parent group.');
+        expect(wrapper.find('tbody tr').text()).toContain('Please select a parent group.');
       });
 
       it('is valid when root namespace is selected', async () => {
@@ -254,7 +256,7 @@ describe('import table', () => {
         });
         await findRowImportDropdownAtIndex(0).trigger('click');
 
-        expect(wrapper.find('tbody tr').text()).not.toContain('Select a parent group.');
+        expect(wrapper.find('tbody tr').text()).not.toContain('Please select a parent group.');
         expect(findFirstImportTargetNamespaceText()).toBe('No parent');
       });
 
@@ -264,7 +266,7 @@ describe('import table', () => {
         });
         await findRowImportDropdownAtIndex(0).trigger('click');
 
-        expect(wrapper.find('tbody tr').text()).not.toContain('Select a parent group.');
+        expect(wrapper.find('tbody tr').text()).not.toContain('Please select a parent group.');
         expect(findFirstImportTargetNamespaceText()).toBe('gitlab-org');
       });
     });
@@ -452,7 +454,7 @@ describe('import table', () => {
 
     expect(createAlert).not.toHaveBeenCalled();
     expect(wrapper.find('tbody tr').text()).toContain(
-      'More than six imports were attempted in one minute. Try again after a minute.',
+      'Over six imports in one minute were attempted. Wait at least one minute and try again.',
     );
   });
 
@@ -744,7 +746,7 @@ describe('import table', () => {
 
       expect(findImportProjectsWarning().props('name')).toBe('warning');
       expect(findImportProjectsWarning().attributes('title')).toBe(
-        'Some groups are imported without projects.',
+        'Some groups will be imported without projects.',
       );
     });
 
@@ -847,6 +849,26 @@ describe('import table', () => {
     expect(wrapper.getComponent(PaginationBar).props('storageKey')).toBe(
       ImportTable.LOCAL_STORAGE_KEY,
     );
+  });
+
+  it('displays info icon with a tooltip', async () => {
+    const NEW_GROUPS = [generateFakeEntry({ id: 1, status: STATUSES.NONE })];
+
+    createComponent({
+      bulkImportSourceGroups: () => ({
+        nodes: NEW_GROUPS,
+        pageInfo: FAKE_PAGE_INFO,
+        versionValidation: FAKE_VERSION_VALIDATION,
+      }),
+    });
+    jest.spyOn(apolloProvider.defaultClient, 'mutate');
+    await waitForPromises();
+
+    const icon = findNewPathCol().findComponent(GlIcon);
+    const tooltip = getBinding(icon.element, 'gl-tooltip');
+
+    expect(tooltip).toBeDefined();
+    expect(tooltip.value).toBe('Path of the new group.');
   });
 
   describe('re-import', () => {

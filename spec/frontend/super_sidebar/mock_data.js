@@ -153,9 +153,7 @@ export const contextSwitcherLinks = [
 
 export const sidebarData = {
   is_logged_in: true,
-  admin_mode: {
-    user_is_admin: false,
-  },
+  is_admin: false,
   admin_url: '/admin',
   current_menu_items: [],
   current_context: {},

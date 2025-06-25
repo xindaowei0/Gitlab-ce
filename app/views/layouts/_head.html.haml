@@ -65,13 +65,10 @@
 
   = webpack_bundle_tag 'super_sidebar'
 
-  - if ENV['BABEL_ENV'] == 'istanbul'
-    = webpack_bundle_tag 'coverage_persistence'
-
   - if vite_enabled?
     = render 'layouts/vite_main'
   - else
-    = webpack_controller_bundle_tags(@js_action_name)
+    = webpack_controller_bundle_tags
 
   = yield :page_specific_javascripts
 

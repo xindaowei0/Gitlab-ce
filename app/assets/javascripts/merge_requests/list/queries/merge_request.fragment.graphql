@@ -12,7 +12,7 @@ fragment MergeRequestFragment on MergeRequest {
   upvotes
   resolvedDiscussionsCount @include(if: $isSignedIn)
   resolvableDiscussionsCount @include(if: $isSignedIn)
-  webPath
+  webUrl
   assignees @skip(if: $hideUsers) {
     nodes {
       ...User
