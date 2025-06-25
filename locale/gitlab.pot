@@ -31421,6 +31421,12 @@ msgstr ""
 msgid "Home page URL"
 msgstr ""
 
+msgid "HomePageWorkItemsWidget|Assigned to you"
+msgstr ""
+
+msgid "HomePageWorkItemsWidget|Authored by you"
+msgstr ""
+
 msgid "Homepage"
 msgstr ""
 
@@ -45735,6 +45741,9 @@ msgstr ""
 msgid "Pipelines|Go to the pipeline editor"
 msgstr ""
 
+msgid "Pipelines|How do I use inputs?"
+msgstr ""
+
 msgid "Pipelines|If you are unsure, ask a project maintainer to review it for you."
 msgstr ""
 
@@ -47991,6 +48000,9 @@ msgid "Project \"%{name}\" is no longer available. Select another project to con
 msgstr ""
 
 msgid "Project %{code_open}%{source_project}%{code_close} has more restricted access settings than %{code_open}%{target_project}%{code_close}. To avoid exposing private changes, make sure you're submitting changes to the correct project."
+msgstr ""
+
+msgid "Project %{project_name} and framework %{framework_name} are not from same namespace."
 msgstr ""
 
 msgid "Project %{project_name} and framework are not from same namespace."
@@ -57292,6 +57304,9 @@ msgstr ""
 msgid "SecurityReports|Failed updating vulnerabilities with the following IDs: %{ids}"
 msgstr ""
 
+msgid "SecurityReports|Filter results..."
+msgstr ""
+
 msgid "SecurityReports|GitLab Duo (AI)"
 msgstr ""
 
@@ -58714,6 +58729,9 @@ msgid "Should you ever lose your phone or access to your one time password secre
 msgstr ""
 
 msgid "Show %{count} closed %{itemText}"
+msgstr ""
+
+msgid "Show %{count} more"
 msgstr ""
 
 msgid "Show Pipeline ID"

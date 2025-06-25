@@ -12,7 +12,12 @@ export default () => {
     return false;
   }
 
-  const { reviewRequestedPath, assignedToYouPath } = el.dataset;
+  const {
+    reviewRequestedPath,
+    assignedMergeRequestsPath,
+    assignedWorkItemsPath,
+    authoredWorkItemsPath,
+  } = el.dataset;
 
   return new Vue({
     el,
@@ -23,7 +28,9 @@ export default () => {
       return createElement(HomepageApp, {
         props: {
           reviewRequestedPath,
-          assignedToYouPath,
+          assignedMergeRequestsPath,
+          assignedWorkItemsPath,
+          authoredWorkItemsPath,
         },
       });
     },
