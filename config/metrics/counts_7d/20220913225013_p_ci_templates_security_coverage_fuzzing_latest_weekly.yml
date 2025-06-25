@@ -10,7 +10,10 @@ time_frame: 7d
 data_source: redis_hll
 data_category: optional
 instrumentation_class: RedisHLLMetric
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate

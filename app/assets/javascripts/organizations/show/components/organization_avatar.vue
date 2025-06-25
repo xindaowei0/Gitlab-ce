@@ -50,12 +50,11 @@ export default {
         <gl-icon
           v-gl-tooltip="visibilityTooltip"
           :name="visibilityIcon"
-          class="gl-ml-3"
-          variant="subtle"
+          class="gl-ml-3 gl-text-secondary"
         />
       </div>
       <div class="gl-flex gl-items-center">
-        <span class="gl-text-sm gl-text-subtle"
+        <span class="gl-text-sm gl-text-secondary"
           >{{ $options.i18n.orgId }}: {{ organization.id }}</span
         >
         <clipboard-button

@@ -7,10 +7,8 @@ import {
   GlDisclosureDropdown,
   GlBadge,
   GlLink,
-  GlPopover,
 } from '@gitlab/ui';
-import ImmutableBadge from 'ee_component/packages_and_registries/container_registry/explorer/components/details_page/immutable_badge.vue';
-import { localeDateFormat, newDate } from '~/lib/utils/datetime_utility';
+import { localeDateFormat } from '~/lib/utils/datetime_utility';
 import { numberToHumanSize } from '~/lib/utils/number_utils';
 import { n__ } from '~/locale';
 import ClipboardButton from '~/vue_shared/components/clipboard_button.vue';
@@ -23,7 +21,6 @@ import {
   CREATED_AT_LABEL,
   PUBLISHED_DETAILS_ROW_TEXT,
   MANIFEST_DETAILS_ROW_TEST,
-  MANIFEST_MEDIA_TYPE_ROW_TEXT,
   CONFIGURATION_DETAILS_ROW_TEST,
   MISSING_MANIFEST_WARNING_TOOLTIP,
   NOT_AVAILABLE_TEXT,
@@ -33,7 +30,8 @@ import {
   SIGNATURE_BADGE_TOOLTIP,
   DOCKER_MEDIA_TYPE,
   OCI_MEDIA_TYPE,
-  MinimumAccessLevelText,
+  DOCKER_MANIFEST_LIST_TOOLTIP,
+  OCI_INDEX_TOOLTIP,
 } from '../../constants/index';
 import SignatureDetailsModal from './signature_details_modal.vue';
 
@@ -50,8 +48,6 @@ export default {
     TimeAgoTooltip,
     DetailsRow,
     SignatureDetailsModal,
-    GlPopover,
-    ImmutableBadge,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -83,12 +79,13 @@ export default {
     CREATED_AT_LABEL,
     PUBLISHED_DETAILS_ROW_TEXT,
     MANIFEST_DETAILS_ROW_TEST,
-    MANIFEST_MEDIA_TYPE_ROW_TEXT,
     CONFIGURATION_DETAILS_ROW_TEST,
     MISSING_MANIFEST_WARNING_TOOLTIP,
     MORE_ACTIONS_TEXT,
     COPY_IMAGE_PATH_TITLE,
     SIGNATURE_BADGE_TOOLTIP,
+    DOCKER_MANIFEST_LIST_TOOLTIP,
+    OCI_INDEX_TOOLTIP,
   },
   data() {
     return {
@@ -100,8 +97,8 @@ export default {
       return [
         {
           text: this.$options.i18n.REMOVE_TAG_BUTTON_TITLE,
-          variant: 'danger',
           extraAttrs: {
+            class: '!gl-text-red-500',
             'data-testid': 'single-delete-button',
           },
           action: () => {
@@ -119,7 +116,7 @@ export default {
       return this.tag.layers ? n__('%d layer', '%d layers', this.tag.layers) : '';
     },
     mobileClasses() {
-      return this.isMobile ? 'gl-max-w-20' : '';
+      return this.isMobile ? 'mw-s' : '';
     },
     shortDigest() {
       // remove sha256: from the string, and show only the first 7 char
@@ -129,7 +126,7 @@ export default {
       return this.tag.publishedAt || this.tag.createdAt;
     },
     publishedDateTime() {
-      return localeDateFormat.asDateTimeFull.format(newDate(this.publishDateTime));
+      return localeDateFormat.asDateTimeFull.format(this.publishDateTime);
     },
     formattedRevision() {
       // to be removed when API response is adjusted
@@ -149,9 +146,6 @@ export default {
     showConfigDigest() {
       return !this.isInvalidTag && !this.isEmptyRevision;
     },
-    showManifestMediaType() {
-      return !this.isInvalidTag && this.tag.mediaType;
-    },
     signatures() {
       const referrers = this.tag.referrers || [];
       // All referrers should be signatures, but we'll filter by signature artifact types as a sanity check.
@@ -159,30 +153,20 @@ export default {
         ({ artifactType }) => artifactType === 'application/vnd.dev.cosign.artifact.sig.v1+json',
       );
     },
-    isDockerOrOciMediaType() {
+    shouldDisplayLabelsIcon() {
       return this.tag.mediaType === DOCKER_MEDIA_TYPE || this.tag.mediaType === OCI_MEDIA_TYPE;
     },
-    isProtected() {
-      return (
-        this.tag.protection?.minimumAccessLevelForDelete != null ||
-        this.tag.protection?.minimumAccessLevelForPush != null
-      );
-    },
-    tagRowId() {
-      return `${this.tag.name}_badge`;
-    },
-    accessLevelForDelete() {
-      return MinimumAccessLevelText[this.tag.protection?.minimumAccessLevelForDelete];
-    },
-    accessLevelForPush() {
-      return MinimumAccessLevelText[this.tag.protection?.minimumAccessLevelForPush];
+    labelsIconTooltipText() {
+      return this.tag.mediaType === DOCKER_MEDIA_TYPE
+        ? this.$options.i18n.DOCKER_MANIFEST_LIST_TOOLTIP
+        : this.$options.i18n.OCI_INDEX_TOOLTIP;
     },
   },
 };
 </script>
 
 <template>
-  <list-item v-bind="$attrs" :selected="selected">
+  <list-item v-bind="$attrs" :selected="selected" :disabled="disabled">
     <template #left-action>
       <gl-form-checkbox
         v-if="tag.userPermissions.destroyContainerRepositoryTag"
@@ -203,34 +187,6 @@ export default {
           {{ tag.name }}
         </div>
 
-        <template v-if="isProtected">
-          <gl-badge
-            :id="tagRowId"
-            boundary="viewport"
-            class="gl-ml-4"
-            data-testid="protected-badge"
-          >
-            {{ __('protected') }}
-          </gl-badge>
-          <gl-popover :target="tagRowId" data-testid="protected-popover">
-            <strong>{{ s__('ContainerRegistry|This tag is protected') }}</strong>
-            <br />
-            <br />
-            <ul class="gl-m-0 gl-list-none gl-p-0">
-              <li>
-                <strong>{{ s__('ContainerRegistry|Minimum role to push: ') }}</strong>
-                {{ accessLevelForPush }}
-              </li>
-              <li>
-                <strong>{{ s__('ContainerRegistry|Minimum role to delete: ') }}</strong>
-                {{ accessLevelForDelete }}
-              </li>
-            </ul>
-          </gl-popover>
-        </template>
-
-        <immutable-badge :tag="tag" :tag-row-id="tagRowId" />
-
         <clipboard-button
           v-if="tag.location"
           :title="$options.i18n.COPY_IMAGE_PATH_TITLE"
@@ -245,27 +201,27 @@ export default {
           v-if="isInvalidTag"
           v-gl-tooltip.d0="$options.i18n.MISSING_MANIFEST_WARNING_TOOLTIP"
           name="warning"
+          class="gl-mr-2 gl-text-orange-500"
+        />
+
+        <gl-icon
+          v-if="shouldDisplayLabelsIcon"
+          v-gl-tooltip.d0="labelsIconTooltipText"
+          name="labels"
           class="gl-mr-2"
-          variant="warning"
+          data-testid="labels-icon"
         />
       </div>
+    </template>
 
-      <gl-badge
-        v-if="signatures.length"
-        v-gl-tooltip.d0="$options.i18n.SIGNATURE_BADGE_TOOLTIP"
-        class="sm:gl-ml-3"
-        data-testid="signed-badge"
-      >
+    <template v-if="signatures.length" #left-after-toggle>
+      <gl-badge v-gl-tooltip.d0="$options.i18n.SIGNATURE_BADGE_TOOLTIP" class="gl-ml-4">
         {{ s__('ContainerRegistry|Signed') }}
       </gl-badge>
     </template>
 
     <template #left-secondary>
-      <gl-badge v-if="isDockerOrOciMediaType" data-testid="index-badge">
-        {{ s__('ContainerRegistry|index') }}
-      </gl-badge>
-
-      <span v-else data-testid="size">
+      <span data-testid="size">
         {{ formattedSize }}
         <template v-if="formattedSize && layers">&middot;</template>
         {{ layers }}
@@ -329,15 +285,6 @@ export default {
           size="small"
           :disabled="disabled"
         />
-      </details-row>
-    </template>
-    <template v-if="showManifestMediaType" #details-manifest-media-type>
-      <details-row icon="media" data-testid="manifest-media-type">
-        <gl-sprintf :message="$options.i18n.MANIFEST_MEDIA_TYPE_ROW_TEXT">
-          <template #mediaType>
-            {{ tag.mediaType }}
-          </template>
-        </gl-sprintf>
       </details-row>
     </template>
     <template v-if="showConfigDigest" #details-configuration-digest>

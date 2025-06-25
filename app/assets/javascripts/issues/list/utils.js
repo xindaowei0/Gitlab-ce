@@ -23,20 +23,20 @@ import {
   TOKEN_TYPE_LABEL,
   TOKEN_TYPE_EPIC,
   TOKEN_TYPE_WEIGHT,
-  TOKEN_TYPE_STATE,
 } from '~/vue_shared/components/filtered_search_bar/constants';
 import { DEFAULT_PAGE_SIZE } from '~/vue_shared/issuable/list/constants';
 import {
   WORK_ITEM_TO_ISSUABLE_MAP,
   WIDGET_TYPE_MILESTONE,
   WIDGET_TYPE_AWARD_EMOJI,
+  EMOJI_THUMBSUP,
+  EMOJI_THUMBSDOWN,
   WIDGET_TYPE_ASSIGNEES,
   WIDGET_TYPE_LABELS,
   WORK_ITEM_TYPE_ENUM_ISSUE,
   WORK_ITEM_TYPE_ENUM_INCIDENT,
   WORK_ITEM_TYPE_ENUM_TASK,
 } from '~/work_items/constants';
-import { EMOJI_THUMBS_UP, EMOJI_THUMBS_DOWN } from '~/emoji/constants';
 import { BoardType } from '~/boards/constants';
 import { STATUS_CLOSED, STATUS_OPEN, TYPE_EPIC } from '../constants';
 import {
@@ -74,10 +74,6 @@ import {
   urlSortParams,
   WEIGHT_ASC,
   WEIGHT_DESC,
-  MERGED_AT_ASC,
-  MERGED_AT_DESC,
-  START_DATE_ASC,
-  START_DATE_DESC,
 } from './constants';
 
 /**
@@ -129,17 +125,10 @@ export const getSortOptions = ({
   hasBlockedIssuesFeature,
   hasIssuableHealthStatusFeature,
   hasIssueWeightsFeature,
-  hasPriority = true,
-  hasMilestoneDueDate = true,
-  hasDueDate = true,
-  hasLabelPriority = true,
   hasManualSort = true,
-  hasStartDate = false,
-  hasMergedDate = false,
-  hasWeight = true,
 } = {}) => {
   const sortOptions = [
-    hasPriority && {
+    {
       id: 1,
       title: __('Priority'),
       sortDirection: {
@@ -171,7 +160,7 @@ export const getSortOptions = ({
         descending: CLOSED_AT_DESC,
       },
     },
-    hasMilestoneDueDate && {
+    {
       id: 5,
       title: __('Milestone due date'),
       sortDirection: {
@@ -179,7 +168,7 @@ export const getSortOptions = ({
         descending: MILESTONE_DUE_DESC,
       },
     },
-    hasDueDate && {
+    {
       id: 6,
       title: __('Due date'),
       sortDirection: {
@@ -195,7 +184,7 @@ export const getSortOptions = ({
         descending: POPULARITY_DESC,
       },
     },
-    hasLabelPriority && {
+    {
       id: 8,
       title: __('Label priority'),
       sortDirection: {
@@ -219,26 +208,7 @@ export const getSortOptions = ({
         descending: TITLE_DESC,
       },
     },
-    hasStartDate && {
-      id: 11,
-      title: __('Start date'),
-      sortDirection: {
-        ascending: START_DATE_ASC,
-        descending: START_DATE_DESC,
-      },
-    },
   ];
-
-  if (hasMergedDate) {
-    sortOptions.push({
-      id: sortOptions.length + 1,
-      title: s__('SortOptions|Merged date'),
-      sortDirection: {
-        ascending: MERGED_AT_ASC,
-        descending: MERGED_AT_DESC,
-      },
-    });
-  }
 
   if (hasIssuableHealthStatusFeature) {
     sortOptions.push({
@@ -251,7 +221,7 @@ export const getSortOptions = ({
     });
   }
 
-  if (hasIssueWeightsFeature && hasWeight) {
+  if (hasIssueWeightsFeature) {
     sortOptions.push({
       id: sortOptions.length + 1,
       title: __('Weight'),
@@ -291,12 +261,9 @@ const getOperatorFromUrlParamKey = (tokenType, urlParamKey) =>
     Object.values(filterObj).includes(urlParamKey),
   )[0];
 
-export const getFilterTokens = (locationSearch, options = {}) =>
+export const getFilterTokens = (locationSearch) =>
   Array.from(new URLSearchParams(locationSearch).entries())
-    .filter(
-      ([key]) =>
-        urlParamKeys.includes(key) && (options.includeStateToken || key !== TOKEN_TYPE_STATE),
-    )
+    .filter(([key]) => urlParamKeys.includes(key))
     .map(([key, data]) => {
       const type = getTokenTypeFromUrlParamKey(key);
       const operator = getOperatorFromUrlParamKey(type, key);
@@ -536,7 +503,6 @@ export function mapWorkItemWidgetsToIssuableFields({
 
     activeItem.title = workItem.title;
     activeItem.confidential = workItem.confidential;
-    activeItem.type = workItem?.workItemType?.name?.toUpperCase();
   });
 }
 
@@ -555,10 +521,9 @@ export function updateUpvotesCount({ list, workItem, namespace = BoardType.proje
     }
 
     const upvotesCount =
-      currentWidget[property].nodes.filter((emoji) => emoji.name === EMOJI_THUMBS_UP)?.length ?? 0;
+      currentWidget[property].nodes.filter((emoji) => emoji.name === EMOJI_THUMBSUP)?.length ?? 0;
     const downvotesCount =
-      currentWidget[property].nodes.filter((emoji) => emoji.name === EMOJI_THUMBS_DOWN)?.length ??
-      0;
+      currentWidget[property].nodes.filter((emoji) => emoji.name === EMOJI_THUMBSDOWN)?.length ?? 0;
     activeItem.upvotes = upvotesCount;
     activeItem.downvotes = downvotesCount;
   });

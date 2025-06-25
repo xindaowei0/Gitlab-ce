@@ -124,17 +124,6 @@ module CommitsHelper
     end
   end
 
-  def path_to_browse_file_or_directory(project, ref, path)
-    return project_tree_path(project, ref) if path.blank?
-
-    path_to_item = tree_join(ref, path)
-    if commit_blob.present?
-      project_blob_path(project, path_to_item)
-    else
-      project_tree_path(project, path_to_item)
-    end
-  end
-
   def commit_options_dropdown_data(project, commit)
     can_collaborate = current_user && can_collaborate_with_project?(project)
 
@@ -155,8 +144,10 @@ module CommitsHelper
       project = diffs.project
       repo = project.repository
 
+      # While Feature flag increase_diff_file_performance exists, we clear both
       Gitlab::Utils::BatchLoader.clear_key([:repository_blobs, repo, Gitlab::Diff::FileCollection::MergeRequestDiffBase.max_blob_size(project)])
       Gitlab::Utils::BatchLoader.clear_key([:repository_blobs, repo, Gitlab::Git::Blob::MAX_DATA_DISPLAY_SIZE])
+      Gitlab::Utils::BatchLoader.clear_key([:repository_blobs, repo])
 
       Kaminari.paginate_array(diff_files).page(page).per(per).tap do |diff_files|
         diff_files.each(&:add_blobs_to_batch_loader)
@@ -285,7 +276,9 @@ module CommitsHelper
     external_url = environment.external_url_for(diff_new_path, commit_sha)
     return unless external_url
 
-    render Pajamas::ButtonComponent.new(href: external_url, icon: 'external-link', target: '_blank', button_options: { rel: 'noopener noreferrer', title: "View on #{environment.formatted_external_url}", class: 'has-tooltip', data: { container: 'body' } })
+    render Pajamas::ButtonComponent.new(href: external_url, target: '_blank', button_options: { rel: 'noopener noreferrer', title: "View on #{environment.formatted_external_url}", data: { container: 'body' } }) do
+      sprite_icon('external-link')
+    end
   end
 
   def truncate_sha(sha)

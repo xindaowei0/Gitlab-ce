@@ -35,6 +35,9 @@ instance_audit_events_streaming_headers:
 issue_links:
   index_issue_links_on_source_id_and_target_id:
   - index_issue_links_on_source_id
+issues:
+  index_issues_on_author_id_and_id_and_created_at:
+  - index_issues_on_author_id
 list_user_preferences:
   index_list_user_preferences_on_user_id_and_list_id:
   - index_list_user_preferences_on_user_id
@@ -79,6 +82,11 @@ related_epic_links:
 requirements_management_test_reports:
   idx_test_reports_on_issue_id_created_at_and_id:
   - index_requirements_management_test_reports_on_issue_id
+search_namespace_index_assignments:
+  index_search_namespace_index_assignments_uniqueness_index_type:
+  - index_search_namespace_index_assignments_on_namespace_id
+  index_search_namespace_index_assignments_uniqueness_on_index_id:
+  - index_search_namespace_index_assignments_on_namespace_id
 sprints:
   sequence_is_unique_per_iterations_cadence_id:
   - index_sprints_iterations_cadence_id
@@ -88,6 +96,9 @@ taggings:
 term_agreements:
   term_agreements_unique_index:
   - index_term_agreements_on_user_id
+todos:
+  index_todos_on_author_id_and_created_at:
+  - index_todos_on_author_id
 work_item_hierarchy_restrictions:
   index_work_item_hierarchy_restrictions_on_parent_and_child:
   - index_work_item_hierarchy_restrictions_on_parent_type_id

@@ -8,6 +8,7 @@ import {
   GlFormTextarea,
 } from '@gitlab/ui';
 import MarkdownField from '~/vue_shared/components/markdown/field.vue';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { __, sprintf } from '~/locale';
 import TimelineEventsTagsPopover from './timeline_events_tags_popover.vue';
 import { MAX_TEXT_LENGTH, TIMELINE_EVENT_TAGS, timelineFormI18n } from './constants';
@@ -36,6 +37,7 @@ export default {
     GlCollapsibleListbox,
     GlFormTextarea,
   },
+  mixins: [glFeatureFlagsMixin()],
   i18n: timelineFormI18n,
   MAX_TEXT_LENGTH,
   props: {
@@ -81,6 +83,7 @@ export default {
     return {
       timelineText: this.previousNote,
       timelineTextIsDirty: this.isEditing,
+      placeholderDate,
       hourPickerInput: placeholderDate.getHours(),
       minutePickerInput: placeholderDate.getMinutes(),
       datePickerInput: placeholderDate,
@@ -127,7 +130,6 @@ export default {
     this.focusDate();
   },
   methods: {
-    // eslint-disable-next-line vue/no-unused-properties
     clear() {
       const newPlaceholderDate = getUtcShiftedDate();
       this.datePickerInput = newPlaceholderDate;
@@ -171,7 +173,7 @@ export default {
 </script>
 
 <template>
-  <form class="gl-grow gl-border-subtle">
+  <form class="gl-grow gl-border-gray-50">
     <div class="gl-mt-3 gl-flex gl-flex-col sm:gl-flex-row">
       <gl-form-group :label="__('Date')" class="gl-mr-5">
         <gl-datepicker id="incident-date" ref="datepicker" v-model="datePickerInput" />
@@ -224,12 +226,13 @@ export default {
       <gl-form-group class="gl-mb-3" :label="$options.i18n.areaLabel">
         <markdown-field
           :can-attach-file="false"
+          :add-spacing-classes="false"
           :show-comment-tool-bar="false"
           :textarea-value="timelineText"
           :restricted-tool-bar-items="$options.restrictedToolBarItems"
           markdown-docs-path=""
           :enable-preview="false"
-          class="gl-border gl-mt-0 gl-rounded-base gl-border-section"
+          class="bordered-box gl-mt-0"
         >
           <template #textarea>
             <gl-form-textarea
@@ -248,7 +251,7 @@ export default {
             <div id="timeline-form-hint" class="gl-sr-only">{{ $options.i18n.hint }}</div>
             <div
               aria-hidden="true"
-              class="gl-absolute gl-bottom-2 gl-right-4 gl-text-sm gl-text-subtle"
+              class="gl-absolute gl-bottom-2 gl-right-4 gl-text-sm gl-text-gray-500"
             >
               {{ timelineTextRemainingCount }}
             </div>
@@ -275,25 +278,19 @@ export default {
           v-if="showSaveAndAdd"
           variant="confirm"
           category="secondary"
-          data-testid="save-and-add-button"
           :disabled="!isTimelineTextValid"
           :loading="isEventProcessed"
           @click="handleSave(true)"
         >
           {{ $options.i18n.saveAndAdd }}
         </gl-button>
-        <gl-button
-          :disabled="isEventProcessed"
-          data-testid="cancel-button"
-          @click="$emit('cancel')"
-        >
+        <gl-button :disabled="isEventProcessed" @click="$emit('cancel')">
           {{ $options.i18n.cancel }}
         </gl-button>
         <gl-button
           v-if="isEditing"
           variant="danger"
           class="gl-ml-auto"
-          data-testid="delete-button"
           :disabled="isEventProcessed"
           @click="$emit('delete')"
         >

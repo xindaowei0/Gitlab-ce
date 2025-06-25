@@ -1,7 +1,6 @@
 <script>
 import { GlAvatar, GlLink } from '@gitlab/ui';
 import { s__ } from '~/locale';
-import LinkCell from '~/ci/runner/components/cells/link_cell.vue';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 
 export default {
@@ -11,7 +10,6 @@ export default {
   components: {
     GlAvatar,
     GlLink,
-    LinkCell,
   },
   props: {
     job: {
@@ -43,11 +41,11 @@ export default {
 <template>
   <div>
     <div class="-gl-mx-3 -gl-mt-3 gl-p-3">
-      <link-cell :href="pipelinePath" class="gl-truncate" data-testid="pipeline-id">
+      <gl-link class="gl-truncate" :href="pipelinePath" data-testid="pipeline-id">
         {{ pipelineId }}
-      </link-cell>
+      </gl-link>
 
-      <span class="gl-text-subtle">
+      <span class="gl-text-secondary">
         <span>{{ __('created by') }}</span>
         <gl-link v-if="showAvatar" :href="userPath" data-testid="pipeline-user-link">
           <gl-avatar :src="pipelineUserAvatar" :size="16" />
@@ -56,7 +54,7 @@ export default {
       </span>
     </div>
 
-    <div v-if="job.stage" class="gl-mt-1 gl-truncate gl-text-sm gl-text-subtle">
+    <div v-if="job.stage" class="gl-mt-1 gl-truncate gl-text-sm gl-text-secondary">
       <span data-testid="job-stage-name">{{ $options.i18n.stageLabel }}: {{ job.stage.name }}</span>
     </div>
   </div>

@@ -12,13 +12,7 @@
   minor: 5
 
 - major: 10
-  minor: 0
-
-- major: 10
   minor: 8
-
-- major: 11
-  minor: 0
 
 - major: 11
   minor: 11
@@ -78,10 +72,6 @@
   minor: 11
 
 - major: 17
-  minor: 1
-  comments: "[Conditional stop](https://docs.gitlab.com/ee/update/versions/gitlab_17_changes.html#long-running-pipeline-messages-data-change). Not required by all instances."
-
-- major: 17
   minor: 3
 
 - major: 17
@@ -92,16 +82,4 @@
   minor: 8
 
 - major: 17
-  minor: 11
-
-- major: 18
-  minor: 2
-
-- major: 18
-  minor: 5
-
-- major: 18
-  minor: 8
-
-- major: 18
   minor: 11

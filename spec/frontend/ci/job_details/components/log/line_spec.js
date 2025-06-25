@@ -1,4 +1,4 @@
-import { shallowMount, mount } from '@vue/test-utils';
+import { shallowMount } from '@vue/test-utils';
 import Line from '~/ci/job_details/components/log/line.vue';
 import LineNumber from '~/ci/job_details/components/log/line_number.vue';
 import setWindowLocation from 'helpers/set_window_location_helper';
@@ -24,8 +24,8 @@ describe('Job Log Line', () => {
   let wrapper;
   let data;
 
-  const createComponent = (props, mountFn = shallowMount) => {
-    wrapper = mountFn(Line, {
+  const createComponent = (props) => {
+    wrapper = shallowMount(Line, {
       propsData: {
         path: '/',
         ...props,
@@ -215,17 +215,14 @@ describe('Job Log Line', () => {
       const time = '00:00:01Z';
       const text = 'text';
 
-      createComponent(
-        {
-          line: {
-            time,
-            content: [{ text }],
-            lineNumber,
-          },
-          path: '/',
+      createComponent({
+        line: {
+          time,
+          content: [{ text }],
+          lineNumber,
         },
-        mount,
-      );
+        path: '/',
+      });
 
       expect(wrapper.text()).toBe(`${lineNumber}${time}${text}`);
     });
@@ -244,7 +241,7 @@ describe('Job Log Line', () => {
         isHighlighted: true,
       });
 
-      expect(wrapper.classes()).toContain('job-log-line-highlight');
+      expect(wrapper.classes()).toContain('gl-bg-gray-700');
     });
 
     it('does not apply highlight class to search result elements', () => {
@@ -258,7 +255,7 @@ describe('Job Log Line', () => {
         path: '/root/ci-project/-/jobs/1089',
       });
 
-      expect(wrapper.classes()).not.toContain('job-log-line-highlight');
+      expect(wrapper.classes()).not.toContain('gl-bg-gray-700');
     });
   });
 
@@ -279,7 +276,7 @@ describe('Job Log Line', () => {
           path: '/root/ci-project/-/jobs/6353',
         });
 
-        expect(wrapper.classes()).toContain('job-log-line-highlight');
+        expect(wrapper.classes()).toContain('gl-bg-gray-700');
       });
     });
 
@@ -299,7 +296,7 @@ describe('Job Log Line', () => {
           path: '/root/ci-project/-/jobs/6353',
         });
 
-        expect(wrapper.classes()).not.toContain('job-log-line-highlight');
+        expect(wrapper.classes()).not.toContain('gl-bg-gray-700');
       });
     });
   });

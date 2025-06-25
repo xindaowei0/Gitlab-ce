@@ -44,9 +44,6 @@ export const i18n = {
       help: s__(
         'AlertSettings|To create a custom mapping, enter an example payload from your monitoring tool, in JSON format. Select the "Parse payload fields" button to continue.',
       ),
-      prometheusHelp: s__(
-        'AlertSettings|To create a custom mapping, enter a single JSON object from the array under the %{codeStart}alerts%{codeEnd} key of a payload from your Prometheus instance. Select the "Parse payload fields" button to continue.',
-      ),
       placeholder: s__('AlertSettings|{ "events": [{ "application": "Name of application" }] }'),
       editPayload: s__('AlertSettings|Edit payload'),
       parsePayload: s__('AlertSettings|Parse payload fields'),
@@ -105,6 +102,21 @@ export const integrationSteps = {
   enableHttpIntegration: 'ENABLE_HTTP_INTEGRATION',
   enablePrometheusIntegration: 'ENABLE_PROMETHEUS_INTEGRATION',
   customizeMapping: 'CUSTOMIZE_MAPPING',
+};
+
+export const createStepNumbers = {
+  [integrationSteps.selectType]: 1,
+  [integrationSteps.nameIntegration]: 2,
+  [integrationSteps.enableHttpIntegration]: 3,
+  [integrationSteps.enablePrometheusIntegration]: 2,
+  [integrationSteps.customizeMapping]: 4,
+};
+
+export const editStepNumbers = {
+  [integrationSteps.nameIntegration]: 1,
+  [integrationSteps.enableHttpIntegration]: 2,
+  [integrationSteps.enablePrometheusIntegration]: null,
+  [integrationSteps.customizeMapping]: 3,
 };
 
 export const integrationTypes = {

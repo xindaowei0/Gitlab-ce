@@ -1,84 +1,75 @@
-import { GlSprintf } from '@gitlab/ui';
 import { shallowMount } from '@vue/test-utils';
 import IssueCount from '~/boards/components/item_count.vue';
 
 describe('IssueCount', () => {
   let wrapper;
-  let maxCount;
-  let currentCount;
+  let maxIssueCount;
+  let itemsSize;
 
   const createComponent = (props) => {
     wrapper = shallowMount(IssueCount, { propsData: props });
   };
 
-  const findGlSprintf = () => wrapper.findComponent(GlSprintf);
-
   afterEach(() => {
-    maxCount = 0;
-    currentCount = 0;
+    maxIssueCount = 0;
+    itemsSize = 0;
   });
 
-  describe('when maxCount is zero', () => {
+  describe('when maxIssueCount is zero', () => {
     beforeEach(() => {
-      currentCount = 3;
+      itemsSize = 3;
 
-      createComponent({ maxCount: 0, currentCount });
+      createComponent({ maxIssueCount: 0, itemsSize });
     });
 
-    it('contains currentCount in the template', () => {
-      expect(wrapper.find('[data-testid="board-items-count"]').text()).toEqual(
-        String(currentCount),
-      );
+    it('contains issueSize in the template', () => {
+      expect(wrapper.find('[data-testid="board-items-count"]').text()).toEqual(String(itemsSize));
     });
 
-    it('does not contains maxCount in the template', () => {
+    it('does not contains maxIssueCount in the template', () => {
       expect(wrapper.find('.max-issue-size').exists()).toBe(false);
     });
   });
 
-  describe('when maxCount is greater than zero', () => {
+  describe('when maxIssueCount is greater than zero', () => {
     beforeEach(() => {
-      maxCount = 2;
-      currentCount = 1;
+      maxIssueCount = 2;
+      itemsSize = 1;
 
-      createComponent({ maxCount, currentCount });
+      createComponent({ maxIssueCount, itemsSize });
     });
 
     it('contains issueSize in the template', () => {
-      expect(wrapper.find('[data-testid="board-items-count"]').text()).toEqual(
-        String(currentCount),
-      );
+      expect(wrapper.find('[data-testid="board-items-count"]').text()).toEqual(String(itemsSize));
     });
 
-    it('contains maxCount in the template', () => {
-      expect(findGlSprintf().attributes('message')).toContain(`/ %{maxCount}`);
+    it('contains maxIssueCount in the template', () => {
+      expect(wrapper.find('.max-issue-size').text()).toContain(String(maxIssueCount));
     });
 
-    it('does not have red text when issueSize is less than maxCount', () => {
+    it('does not have red text when issueSize is less than maxIssueCount', () => {
       expect(wrapper.classes('.gl-text-red-700')).toBe(false);
     });
   });
 
-  describe('when issueSize is greater than maxCount', () => {
+  describe('when issueSize is greater than maxIssueCount', () => {
     beforeEach(() => {
-      currentCount = 3;
-      maxCount = 2;
+      itemsSize = 3;
+      maxIssueCount = 2;
 
-      createComponent({ maxCount, currentCount });
+      createComponent({ maxIssueCount, itemsSize });
     });
 
     it('contains issueSize in the template', () => {
-      expect(wrapper.find('[data-testid="board-items-count"]').text()).toEqual(
-        String(currentCount),
-      );
+      expect(wrapper.find('[data-testid="board-items-count"]').text()).toEqual(String(itemsSize));
     });
 
-    it('contains maxCount in the template', () => {
-      expect(findGlSprintf().attributes('message')).toContain(`/ %{maxCount}`);
+    it('contains maxIssueCount in the template', () => {
+      expect(wrapper.find('.max-issue-size').text()).toContain(String(maxIssueCount));
     });
 
     it('has red text', () => {
-      expect(wrapper.find('.gl-text-red-700').text()).toEqual(String(currentCount));
+      expect(wrapper.find('.gl-text-red-700').text()).toEqual(String(itemsSize));
     });
   });
 });

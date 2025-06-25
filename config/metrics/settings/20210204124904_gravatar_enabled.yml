@@ -10,7 +10,10 @@ data_source: system
 instrumentation_class: GitlabSettingsMetric
 options:
   setting_method: gravatar_enabled?
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate

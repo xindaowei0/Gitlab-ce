@@ -2,18 +2,16 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Use approval rules to define the users or groups who should approve merge requests. Approvers can be optional or required.
-title: Merge request approval rules
+description: "Use approval rules to define the users or groups who should approve merge requests. Approvers can be optional or required."
 ---
 
-{{< details >}}
+# Merge request approval rules
 
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-{{< /details >}}
-
-Approval rules define how many [approvals](_index.md) a merge request must receive before it can
+Approval rules define how many [approvals](index.md) a merge request must receive before it can
 be merged, and which users should do the approving. They can be used in conjunction
 with [code owners](#code-owners-as-eligible-approvers) to ensure that changes are
 reviewed both by the group maintaining the feature, and any groups responsible
@@ -26,7 +24,7 @@ You can define approval rules:
 
 You can configure approval rules:
 
-- [For the entire instance](../../../../administration/merge_requests_approvals.md).
+- [At the instance level](../../../../administration/merge_requests_approvals.md).
 
 If you don't define a [default approval rule](#add-an-approval-rule),
 any user can approve a merge request. Even if you don't define a rule, you can still
@@ -35,9 +33,11 @@ enforce a [minimum number of required approvers](settings.md) in the project's s
 Merge requests that target a different project, such as from a fork to the upstream project,
 use the default approval rules from the target (upstream) project, not the source (fork).
 
-Merge request approvals can be configured globally to apply across all (or a subset) projects with [policies](../../../application_security/policies/_index.md). [Merge request approval policies](../../../application_security/policies/merge_request_approval_policies.md) also provide additional flexibility with more granular configuration options.
+Merge request approvals can be configured globally to apply across all (or a subset) projects with [policies](../../../application_security/policies/index.md). [Merge request approval policies](../../../application_security/policies/merge_request_approval_policies.md) also provide additional flexibility with more granular configuration options.
 
 ## Add an approval rule
+
+> - Approval rules for all protected branches introduced in GitLab 15.3.
 
 Prerequisites:
 
@@ -91,7 +91,7 @@ To edit a merge request approval rule:
      creates a required rule.
      Maximum number of required approvals is `100`.
    - To remove users or groups, identify the group or user to remove, and select **Remove**
-     ({{< icon name="remove" >}}).
+     (**{remove}**).
 1. Select **Save changes**.
 
 ## Delete an approval rule
@@ -104,7 +104,7 @@ To delete a merge request approval rule:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Settings > Merge requests**.
-1. In the **Merge request approvals** section, next to the rule you want to delete, select the trash can ({{< icon name="remove" >}}).
+1. In the **Merge request approvals** section, next to the rule you want to delete, select the trash can (**{remove}**).
 1. Select **Remove approvers**.
 
 ## Multiple approval rules
@@ -114,20 +114,18 @@ To enforce multiple approval rules on a merge request, add multiple default appr
 When an [eligible approver](#eligible-approvers) approves a merge request, it
 reduces the number of approvals left (the **Approvals** column) for all rules that the approver belongs to:
 
-![Merge request approvals widget](img/mr_approvals_widget_v16_0.png)
+![Merge request approvals widget](img/mr_approvals_widget_16_0.png)
 
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For an overview, see [Multiple Approvers](https://www.youtube.com/watch?v=8JQJ5821FrA).
 
 ## Eligible approvers
 
-To be eligible as an approver for your project, a user must be a direct member of at least one of the following:
+To be eligible as an approver for a project, a user must be a member of at least one of the following:
 
-- Your project.
-- Your project's group.
-- Any of your project's group's parent groups.
-- Another group that has been [shared with your project](../../members/sharing_projects_groups.md#sharing-projects).
-- Another group that has been [shared with your project's group or any of the group's parents](../../members/sharing_projects_groups.md#sharing-groups).
+- The project.
+- The project's immediate parent [group](#group-approvers).
+- A group that has been [shared](../../members/sharing_projects_groups.md) with the project.
 - A [group added as approvers](#group-approvers).
 
 Users with the Developer role can approve merge requests if one of the following is true:
@@ -136,12 +134,13 @@ Users with the Developer role can approve merge requests if one of the following
 - Users who are [Code owners](#code-owners-as-eligible-approvers) of the files
   changed in the merge request.
 
-Users with the Reporter role can approve only if all of the following are true:
+Users with the Reporter role can approve only if both of the following are true:
 
 - The users are part of a group that has been [shared](../../members/sharing_projects_groups.md) with the project.
   The group must have at least the Reporter role.
 - The group has been added as merge request approvers.
-- Approval permissions for users with the reporter role [are enabled](#enable-approval-permissions-for-users-with-the-reporter-role).
+
+For detailed instructions, see [Merge request approval segregation of duties](#enable-approval-permissions-for-users-with-the-reporter-role).
 
 To show who has participated in the merge request review, the Approvals widget in
 a merge request displays a **Commented by** column. This column lists eligible approvers
@@ -153,43 +152,33 @@ approvals from other users with at least the Developer role
 in the project count toward meeting the required number of approvals, even if the
 users were not explicitly listed in the approval rules.
 
-### Get notified about all merge requests you can approve
-
-To get email notifications every time a merge request you're eligible to approve is created:
-
-- [Set your notification level](../../../profile/notifications.md#edit-notification-settings) to **Custom**
-and select the **Merge request you're eligible to approve is created** event.
-
 ### Group approvers
 
-You can add a group of users as approvers. All direct members of this group
-can approve the rule. Inherited members cannot approve the rule.
+You can add a group of users as approvers. All **direct members** of this group
+can approve the rule. **Inherited members** cannot approve the rule.
 
 Typically the group is a subgroup in your top-level namespace, unless you are
-collaborating with an external group. If you are collaborating with another group
-and want to use members of that group as approvers, you can either:
+collaborating with an external group. If you are collaborating with another group,
+you must [share access to the project](../../members/sharing_projects_groups.md)
+before assigning the group as a group approver.
 
-- [Share access to the project](../../members/sharing_projects_groups.md#sharing-projects).
-- [Share access to your project's group](../../members/sharing_projects_groups.md#sharing-groups),
-  which gives the external group approval access to all projects in your project's group.
-
-A user's membership in an approver group determines their individual approval permissions
-in the following ways:
+A user's membership in an approver group affects their individual ability to
+approve in the following ways:
 
 - Inherited members are not considered approvers. Only direct members can approve merge requests.
-- A user from a group approver group who is later also added as an individual approver
+- A user from a group approver group who is later _also_ added as an individual approver
   counts as one approver, not two.
 - Merge request authors do not count as eligible approvers on their own merge requests by default.
   To change this behavior, disable the
   [**Prevent author approval**](settings.md#prevent-approval-by-author)
   project setting.
-- By default, committers to merge requests can approve a merge request. To change this behavior, enable
-  the [**Prevent committers approval**](settings.md#prevent-approvals-by-users-who-add-commits)
+- Committers to merge requests can approve a merge request. To change this behavior, enable the
+  [**Prevent committers approval**](settings.md#prevent-approvals-by-users-who-add-commits)
   project setting.
 
 ### Code owners as eligible approvers
 
-If you add [code owners](../../codeowners/_index.md) to your repository, the owners of files
+If you add [code owners](../../codeowners/index.md) to your repository, the owners of files
 become eligible approvers in the project. To enable this merge request approval rule:
 
 1. On the left sidebar, select **Search or go to** and find your project.
@@ -198,7 +187,7 @@ become eligible approvers in the project. To enable this merge request approval 
 1. In the **Approvals required** column, enter the number of approvals required.
 
 You can also
-[require code owner approval](../../repository/branches/protected.md#require-code-owner-approval)
+[require code owner approval](../../repository/branches/protected.md#require-code-owner-approval-on-a-protected-branch)
 for protected branches.
 
 ## Enable approval permissions for users with the Reporter role
@@ -208,23 +197,17 @@ permission to approve merge requests.
 Some users (like managers) might not need permission to push or merge code, but still need
 oversight on proposed work.
 
-Users with the Reporter role can approve merge requests only through regular approval rules.
-Code owner approval rules require users to have at least the Developer role. For more information,
-see [Eligible approvers](#eligible-approvers).
-
 Prerequisites:
 
-- You must select a specific branch, as this method does not work with `All Branches` or `All protected branches` settings.
+- You must select a specific branch, as this method does **not** work with `All Branches` or `All protected branches` settings.
 - The shared group must be added to an approval rule and not individual users, even when the added user is part of the group.
 
 To enable approval permissions for these users without granting them push access:
 
 1. [Create a protected branch](../../repository/branches/protected.md)
-1. [Create a new group](../../../group/_index.md#create-a-group).
-1. [Add the user to the group](../../../group/_index.md#add-users-to-a-group),
-   and select the Reporter role for the user. Do not assign roles with higher permissions than
-   Reporter due to a [known issue](https://gitlab.com/gitlab-org/gitlab/-/issues/492467).
-   Assigning higher roles may result in unexpected behavior.
+1. [Create a new group](../../../group/index.md#create-a-group).
+1. [Add the user to the group](../../../group/index.md#add-users-to-a-group),
+   and select the Reporter role for the user.
 1. [Share the project with your group](../../members/sharing_projects_groups.md#invite-a-group-to-a-project),
    with at least the Reporter role.
 1. On the left sidebar, select **Search or go to** and find your project.
@@ -270,7 +253,7 @@ To create an approval rule which requires more than one approval:
 
 - When you [create](#add-an-approval-rule) or [edit](#edit-an-approval-rule) a rule, set **Approvals required** to `2` or more.
 
-To require multiple approvals for a rule, you can also [use the API](../../../../api/merge_request_approvals.md#update-merge-request-rule) to set the `approvals_required` attribute to `2` or more.
+To require multiple approvals for a rule, you can also [use the API](../../../../api/merge_request_approvals.md#update-merge-request-level-rule) to set the `approvals_required` attribute to `2` or more.
 
 ## Configure optional approval rules
 
@@ -279,9 +262,11 @@ appreciated, but not required. To make an approval rule optional:
 
 - When you [create or edit a rule](#edit-an-approval-rule), set **Approvals required** to `0`.
 
-To make an approval rule optional, you can also [use the API](../../../../api/merge_request_approvals.md#update-merge-request-rule) to set the `approvals_required` attribute to `0`.
+To make an approval rule optional, you can also [use the API](../../../../api/merge_request_approvals.md#update-merge-request-level-rule) to set the `approvals_required` attribute to `0`.
 
 ## Approvals for protected branches
+
+> - **All protected branches** target branch option [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/360930) in GitLab 15.3.
 
 Approval rules are often relevant only to specific branches, like your
 [default branch](../../repository/branches/default.md). To configure an
@@ -294,23 +279,17 @@ approval rule for certain branches:
    - To apply the rule to all protected branches, select **All protected branches**.
    - To apply the rule to a specific branch, select it from the list.
 1. To enable this configuration, follow
-   [Require Code Owner approval on a protected branch](../../repository/branches/protected.md#require-code-owner-approval).
+   [Require Code Owner approval on a protected branch](../../repository/branches/protected.md#require-code-owner-approval-on-a-protected-branch).
 
 ## Security Approvals
 
-{{< details >}}
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-- Tier: Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< history >}}
-
-- Bot comment for approvals [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/411656) in GitLab 16.2 [with a flag](../../../../administration/feature_flags/_index.md) named `security_policy_approval_notification`. Enabled by default.
-- Bot comment for approvals [generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/130827) in GitLab 16.3. Feature flag `security_policy_approval_notification` removed.
-
-{{< /history >}}
+> - Security approvals moved to merge request approvals settings [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/357021) in GitLab 15.0.
+> - Bot comment for approvals [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/411656) in GitLab 16.2 [with a flag](../../../../administration/feature_flags.md) named `security_policy_approval_notification`. Enabled by default.
+> - Bot comment for approvals [generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/130827) in GitLab 16.3. Feature flag `security_policy_approval_notification` removed.
 
 You can use [merge request approval policies](../../../application_security/policies/merge_request_approval_policies.md#merge-request-approval-policy-editor) to define security approvals based on the status of vulnerabilities in the merge request and the default branch.
 Details for each security policy is shown in the Security Approvals section of your Merge Request configuration.
@@ -323,7 +302,7 @@ on the merge request to indicate which steps are needed to proceed.
 
 ![Security Approvals](img/security_approvals_v15_0.png)
 
-These policies are both created and edited in the [security policy editor](../../../application_security/policies/_index.md#policy-editor).
+These policies are both created and edited in the [security policy editor](../../../application_security/policies/index.md#policy-editor).
 
 ## Troubleshooting
 
@@ -332,8 +311,8 @@ These policies are both created and edited in the [security policy editor](../..
 As a workaround for this validation error, you can delete the approval rule through
 the API.
 
-1. [GET a rule set for a project](../../../../api/merge_request_approvals.md#get-all-approval-rules-for-project).
-1. [DELETE the rule](../../../../api/merge_request_approvals.md#delete-project-approval-rule).
+1. [GET a project-level rule](../../../../api/merge_request_approvals.md#get-a-single-project-level-rule).
+1. [DELETE the rule](../../../../api/merge_request_approvals.md#delete-project-level-rule).
 
 For more information about this validation error, read
 [issue 285129](https://gitlab.com/gitlab-org/gitlab/-/issues/285129).
@@ -342,7 +321,7 @@ For more information about this validation error, read
 
 A group created to handle approvals may be created in a different area of the
 project hierarchy than the project requiring review. If this happens, members of the
-group may not have permission to approve the merge request as they do not have access to it.
+group may not be able to approve the merge request as they do not have access to it.
 
 For example:
 
@@ -350,8 +329,8 @@ In the group structure below, project 1 belongs to subgroup 1 and subgroup 4 has
 
 ![Example scenario - project and group hierarchy](img/group_access_example_01_v16_8.png)
 
-Project 1 has configured an approval rule for the project, which assigns subgroup 4 as approvers.
-When a merge request is created, approvers from subgroup 4 appear in the eligible approvers list.
+Project 1 has a project level approval rule which assigns subgroup 4 as approvers.
+When a merge request is created approvers from subgroup 4 appear in the eligible approvers list.
 However, as users from subgroup 4 do not have permission to view the merge request, the `404` error is returned.
 To grant membership, the group must be invited as a project member. It is now possible for users from subgroup 4 to approve.
 

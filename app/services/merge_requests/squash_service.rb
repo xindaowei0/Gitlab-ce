@@ -39,7 +39,7 @@ module MergeRequests
     end
 
     def squash_forbidden?
-      merge_request.squash_never?
+      target_project.squash_never?
     end
 
     def repository

@@ -8,7 +8,7 @@ module Projects
       OidError = Class.new(StandardError)
       ResponseError = Class.new(StandardError)
 
-      LARGE_FILE_SIZE = 1.megabyte
+      LARGE_FILE_SIZE = 1.megabytes
 
       attr_reader :lfs_download_object
 
@@ -79,10 +79,7 @@ module Projects
       end
 
       def download_options
-        # Set accept-encoding to identity to request web servers not to send a compressed response to avoid using too
-        # much memory to decompress the file. In case the response is encoded, the response size will be limited by
-        # `max_http_decompressed_size application` application setting.
-        http_options = { headers: lfs_headers.merge('accept-encoding' => 'identity'), stream_body: true }
+        http_options = { headers: lfs_headers, stream_body: true }
 
         return http_options if lfs_download_object.has_authorization_header?
 
@@ -116,7 +113,7 @@ module Projects
           # when it is added to the project's lfs files.
           # Nevertheless if any exception raises the file would remain
           # in the file system. Here we ensure to remove it
-          FileUtils.rm_f(file)
+          File.unlink(file) if File.exist?(file)
 
           raise e
         end
@@ -127,7 +124,7 @@ module Projects
       end
 
       def create_tmp_storage_dir
-        FileUtils.makedirs(tmp_storage_dir)
+        FileUtils.makedirs(tmp_storage_dir) unless Dir.exist?(tmp_storage_dir)
       end
 
       def tmp_storage_dir

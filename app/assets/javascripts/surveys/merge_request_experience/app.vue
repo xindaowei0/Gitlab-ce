@@ -133,7 +133,7 @@ export default {
       <transition name="survey-slide-up">
         <div
           v-if="visible"
-          class="mr-experience-survey-body gl-border gl-relative gl-flex gl-flex-col gl-rounded-base gl-bg-overlap gl-p-5"
+          class="mr-experience-survey-body gl-border gl-relative gl-flex gl-flex-col gl-rounded-base gl-bg-white gl-p-5"
         >
           <gl-button
             v-tooltip="$options.i18n.close"
@@ -146,14 +146,14 @@ export default {
           />
           <div
             v-if="stepIndex === 0"
-            class="mr-experience-survey-legal gl-border-t gl-mt-5 gl-pt-3 gl-text-sm gl-text-subtle"
+            class="mr-experience-survey-legal gl-border-t gl-mt-5 gl-pt-3 gl-text-sm gl-text-gray-500"
             role="note"
           >
             <p class="gl-m-0">
               <gl-sprintf :message="$options.i18n.legal">
                 <template #link="{ content }">
                   <a
-                    class="gl-text-subtle gl-underline"
+                    class="gl-text-gray-500 gl-underline"
                     :href="$options.privacyLink"
                     target="_blank"
                     rel="noreferrer nofollow"

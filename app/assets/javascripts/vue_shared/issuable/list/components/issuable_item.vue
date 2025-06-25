@@ -7,36 +7,19 @@ import {
   GlFormCheckbox,
   GlSprintf,
   GlTooltipDirective,
-  GlSkeletonLoader,
 } from '@gitlab/ui';
+import { escapeRegExp } from 'lodash';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { STATUS_OPEN, STATUS_CLOSED } from '~/issues/constants';
 import { isScopedLabel } from '~/lib/utils/common_utils';
-import { isExternal, visitUrl } from '~/lib/utils/url_utility';
+import { isExternal, setUrlFragment, visitUrl } from '~/lib/utils/url_utility';
 import { __, n__, sprintf } from '~/locale';
 import IssuableAssignees from '~/issuable/components/issue_assignees.vue';
-
 import timeagoMixin from '~/vue_shared/mixins/timeago';
-import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import WorkItemTypeIcon from '~/work_items/components/work_item_type_icon.vue';
 import WorkItemPrefetch from '~/work_items/components/work_item_prefetch.vue';
-import {
-  STATE_OPEN,
-  STATE_CLOSED,
-  WORK_ITEM_TYPE_NAME_INCIDENT,
-  WORK_ITEM_TYPE_NAME_ISSUE,
-  WORK_ITEM_TYPE_ENUM_INCIDENT,
-  WORK_ITEM_TYPE_ENUM_ISSUE,
-  WORK_ITEM_TYPE_NAME_TEST_CASE,
-  WORK_ITEM_TYPE_ENUM_TEST_CASE,
-} from '~/work_items/constants';
-import {
-  isAssigneesWidget,
-  findLabelsWidget,
-  findLinkedItemsWidget,
-  canRouterNav,
-} from '~/work_items/utils';
-import { SUPPORT_BOT_USERNAME } from '~/issues/show/utils/issuable_data';
+import { STATE_OPEN, STATE_CLOSED } from '~/work_items/constants';
+import { isAssigneesWidget, isLabelsWidget } from '~/work_items/utils';
 
 export default {
   components: {
@@ -46,22 +29,14 @@ export default {
     GlLabel,
     GlFormCheckbox,
     GlSprintf,
-    GlSkeletonLoader,
     IssuableAssignees,
     WorkItemTypeIcon,
     WorkItemPrefetch,
-    WorkItemRelationshipIcons: () =>
-      import('~/work_items/components/shared/work_item_relationship_icons.vue'),
   },
   directives: {
     GlTooltip: GlTooltipDirective,
   },
-  mixins: [timeagoMixin, glFeatureFlagMixin()],
-  inject: {
-    isGroup: {
-      default: false,
-    },
-  },
+  mixins: [timeagoMixin],
   props: {
     hasScopedLabelsFeature: {
       type: Boolean,
@@ -110,11 +85,6 @@ export default {
       required: false,
       default: false,
     },
-    detailLoading: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   computed: {
     issuableId() {
@@ -124,28 +94,7 @@ export default {
       return this.issuable.iid;
     },
     workItemFullPath() {
-      return (
-        this.issuable.namespace?.fullPath || this.issuable.reference?.split(this.issuableSymbol)[0]
-      );
-    },
-    isIncident() {
-      return (
-        this.issuable.workItemType?.name === WORK_ITEM_TYPE_NAME_INCIDENT ||
-        this.issuable?.type === WORK_ITEM_TYPE_ENUM_INCIDENT
-      );
-    },
-    isServiceDeskIssue() {
-      return (
-        (this.issuable?.type === WORK_ITEM_TYPE_ENUM_ISSUE ||
-          this.issuable.workItemType?.name === WORK_ITEM_TYPE_NAME_ISSUE) &&
-        this.issuable?.author?.username === SUPPORT_BOT_USERNAME
-      );
-    },
-    isTestCase() {
-      return (
-        this.issuable.workItemType?.name === WORK_ITEM_TYPE_NAME_TEST_CASE ||
-        this.issuable?.type === WORK_ITEM_TYPE_ENUM_TEST_CASE
-      );
+      return this.issuable.namespace?.fullPath;
     },
     author() {
       return this.issuable.author || {};
@@ -172,7 +121,7 @@ export default {
       return (
         this.issuable.labels?.nodes ||
         this.issuable.labels ||
-        findLabelsWidget(this.issuable)?.labels?.nodes ||
+        this.issuable.widgets?.find(isLabelsWidget)?.labels.nodes ||
         []
       );
     },
@@ -183,33 +132,18 @@ export default {
       return (
         this.issuable.assignees?.nodes ||
         this.issuable.assignees ||
-        this.issuable.widgets?.find(isAssigneesWidget)?.assignees?.nodes ||
+        this.issuable.widgets?.find(isAssigneesWidget)?.assignees.nodes ||
         []
       );
     },
-    linkedItemsWidget() {
-      return findLinkedItemsWidget(this.issuable);
-    },
-    blockingCount() {
-      return this.linkedItemsWidget?.blockingCount || 0;
-    },
-    blockedByCount() {
-      return this.linkedItemsWidget?.blockedByCount || 0;
-    },
-    hasBlockingRelationships() {
-      return this.blockingCount > 0 || this.blockedByCount > 0;
-    },
     createdAt() {
-      return this.issuable.createdAt ? this.timeFormatted(this.issuable.createdAt) : undefined;
+      return this.timeFormatted(this.issuable.createdAt);
     },
-    isOpen() {
-      return [STATUS_OPEN, STATE_OPEN].includes(this.issuable.state);
+    isNotOpen() {
+      return ![STATUS_OPEN, STATE_OPEN].includes(this.issuable.state);
     },
     isClosed() {
       return [STATUS_CLOSED, STATE_CLOSED].includes(this.issuable.state);
-    },
-    statusTooltip() {
-      return this.issuable.mergedAt ? this.tooltipTitle(this.issuable.mergedAt) : '';
     },
     timestamp() {
       return this.isClosed && this.issuable.closedAt
@@ -266,6 +200,9 @@ export default {
           this.issuable.assignees,
       );
     },
+    issuableNotesLink() {
+      return setUrlFragment(this.issuableLinkHref, 'notes');
+    },
     statusBadgeVariant() {
       if (this.isMergeRequest && this.isClosed) {
         return 'danger';
@@ -277,31 +214,6 @@ export default {
       // eslint-disable-next-line no-underscore-dangle
       return this.issuable.__typename === 'MergeRequest';
     },
-    issueAsWorkItem() {
-      return (
-        !this.isGroup &&
-        // Use legacy view for unsupported work item types
-        // incidents and Service Desk issues
-        !this.isIncident &&
-        !this.isServiceDeskIssue &&
-        !this.isTestCase &&
-        this.glFeatures.workItemViewForIssues
-      );
-    },
-    hiddenIssuableTitle() {
-      if (this.isMergeRequest) {
-        return __('This merge request is hidden because its author has been banned.');
-      }
-
-      return __('This issue is hidden because its author has been banned.');
-    },
-    listItemUniqueId() {
-      const availableFullPath = this.workItemFullPath || this.fullPath;
-      return `listItem-${availableFullPath}/${getIdFromGraphQLId(this.issuable.id)}`;
-    },
-    isClickableLink() {
-      return this.preventRedirect && !this.showCheckbox;
-    },
   },
   methods: {
     hasSlotContents(slotName) {
@@ -310,7 +222,8 @@ export default {
     },
     scopedLabel(label) {
       const allowsScopedLabels =
-        this.hasScopedLabelsFeature || findLabelsWidget(this.issuable)?.allowsScopedLabels;
+        this.hasScopedLabelsFeature ||
+        this.issuable.widgets?.find(isLabelsWidget)?.allowsScopedLabels;
       return allowsScopedLabels && isScopedLabel(label);
     },
     labelTitle(label) {
@@ -320,19 +233,23 @@ export default {
       const value = encodeURIComponent(this.labelTitle(label));
       return `?${this.labelFilterParam}[]=${value}`;
     },
+    /**
+     * This is needed as an independent method since
+     * when user changes current page, `$refs.authorLink`
+     * will be null until next page results are loaded & rendered.
+     */
+    getAuthorPopoverTarget() {
+      if (this.$refs.authorLink) {
+        return this.$refs.authorLink.$el;
+      }
+      return '';
+    },
     handleIssuableItemClick(e) {
-      if (e.metaKey || e.ctrlKey || e.shiftKey || this.showCheckbox || e.button === 1) {
+      if (e.metaKey || e.ctrlKey || !this.preventRedirect || this.showCheckbox) {
         return;
       }
       e.preventDefault();
-      // Unsupported types incidents and Service Desk issues
-      // should not open in drawer
-      if (this.isIncident || this.isServiceDeskIssue || this.isTestCase || !this.preventRedirect) {
-        this.navigateToIssuable();
-        return;
-      }
       this.$emit('select-issuable', {
-        id: this.issuable.id,
         iid: this.issuableIid,
         webUrl: this.issuable.webUrl,
         fullPath: this.workItemFullPath,
@@ -343,14 +260,12 @@ export default {
       if (!this.fullPath) {
         visitUrl(this.issuableLinkHref);
       }
-      const shouldRouterNav = canRouterNav({
-        fullPath: this.fullPath,
-        webUrl: this.issuableLinkHref,
-        isGroup: this.isGroup,
-        issueAsWorkItem: this.issueAsWorkItem,
-      });
+      const escapedFullPath = escapeRegExp(this.fullPath);
+      // eslint-disable-next-line no-useless-escape
+      const regex = new RegExp(`groups\/${escapedFullPath}\/-\/(work_items|epics)\/\\d+`);
+      const isWorkItemPath = regex.test(this.issuableLinkHref);
 
-      if (shouldRouterNav) {
+      if (isWorkItemPath) {
         this.$router.push({
           name: 'workItem',
           params: {
@@ -359,11 +274,6 @@ export default {
         });
       } else {
         visitUrl(this.issuableLinkHref);
-      }
-    },
-    handleRowClick(e) {
-      if (this.preventRedirect) {
-        this.handleIssuableItemClick(e);
       }
     },
   },
@@ -376,27 +286,17 @@ export default {
     class="issue !gl-flex !gl-px-5"
     :class="{
       closed: issuable.closedAt,
-      '!gl-bg-feedback-info': isActive,
-      'issue-clickable gl-relative gl-cursor-pointer': isClickableLink,
-      'hover:gl-bg-subtle': isClickableLink && !isActive,
+      'gl-bg-blue-50': isActive,
+      'gl-cursor-pointer': preventRedirect,
+      'hover:gl-bg-subtle': preventRedirect && !isActive,
     }"
     :data-labels="labelIdsString"
     :data-qa-issue-id="issuableId"
     data-testid="issuable-item-wrapper"
-    @click="handleRowClick"
+    @click="handleIssuableItemClick"
   >
-    <a
-      v-if="isClickableLink && issuableLinkHref"
-      tabindex="-1"
-      :href="issuableLinkHref"
-      class="!gl-absolute gl-left-0 gl-top-0 !gl-z-1 !gl-flex gl-h-full gl-w-full"
-      aria-hidden="true"
-      data-testid="issuable-card-link-overlay"
-    ></a>
-
     <gl-form-checkbox
       v-if="showCheckbox"
-      class="gl-pr-3 gl-pt-2"
       :checked="checked"
       :data-id="issuableId"
       :data-iid="issuableIid"
@@ -406,32 +306,28 @@ export default {
       <span class="gl-sr-only">{{ issuable.title }}</span>
     </gl-form-checkbox>
     <div class="issuable-main-info">
-      <div data-testid="issuable-title" class="issue-title title">
+      <div data-testid="issuable-title" class="issue-title title gl-font-size-0">
         <work-item-type-icon
           v-if="showWorkItemTypeIcon"
           class="gl-mr-2"
           :work-item-type="type"
           show-tooltip-on-hover
         />
-        <span
+        <gl-icon
           v-if="issuable.confidential"
           v-gl-tooltip
+          name="eye-slash"
           :title="__('Confidential')"
-          class="gl-mr-2 gl-inline-block gl-w-5"
-          data-testid="confidential-icon-container"
-        >
-          <gl-icon name="eye-slash" />
-        </span>
-        <span
+          :aria-label="__('Confidential')"
+          class="gl-mr-2"
+        />
+        <gl-icon
           v-if="issuable.hidden"
           v-gl-tooltip
-          :title="hiddenIssuableTitle"
-          class="gl-mr-2 gl-inline-block gl-w-5"
-          data-testid="hidden-icon-container"
+          name="spam"
+          :title="__('This issue is hidden because its author has been banned.')"
           :aria-label="__('Hidden')"
-        >
-          <gl-icon name="spam" />
-        </span>
+        />
         <work-item-prefetch
           v-if="preventRedirect"
           :work-item-iid="issuableIid"
@@ -440,7 +336,6 @@ export default {
         >
           <template #default="{ prefetchWorkItem, clearPrefetching }">
             <gl-link
-              :id="listItemUniqueId"
               class="issue-title-text gl-text-base"
               dir="auto"
               :href="issuableLinkHref"
@@ -457,7 +352,6 @@ export default {
         </work-item-prefetch>
         <gl-link
           v-else
-          :id="listItemUniqueId"
           class="issue-title-text gl-text-base"
           dir="auto"
           :href="issuableLinkHref"
@@ -488,7 +382,6 @@ export default {
             <gl-sprintf v-if="author.name" :message="__('created %{timeAgo} by %{author}')">
               <template #timeAgo>
                 <span
-                  v-if="issuable.createdAt"
                   v-gl-tooltip.bottom
                   :title="tooltipTitle(issuable.createdAt)"
                   data-testid="issuable-created-at"
@@ -509,7 +402,7 @@ export default {
                   :data-avatar-url="author.avatarUrl"
                   :href="author.webPath"
                   data-testid="issuable-author"
-                  class="author-link js-user-link gl-text-sm !gl-text-subtle"
+                  class="author-link js-user-link gl-text-sm !gl-text-gray-500"
                   @click.stop
                 >
                   <span class="author">{{ author.name }}</span>
@@ -519,7 +412,6 @@ export default {
             <gl-sprintf v-else :message="__('created %{timeAgo}')">
               <template #timeAgo>
                 <span
-                  v-if="issuable.createdAt"
                   v-gl-tooltip.bottom
                   :title="tooltipTitle(issuable.createdAt)"
                   data-testid="issuable-created-at"
@@ -530,7 +422,6 @@ export default {
             </gl-sprintf>
           </span>
           <slot name="timeframe"></slot>
-          <slot name="target-branch"></slot>
         </span>
         <p
           v-if="labels.length"
@@ -555,16 +446,12 @@ export default {
       <ul v-if="showIssuableMeta" class="controls gl-gap-3">
         <!-- eslint-disable-next-line @gitlab/vue-prefer-dollar-scopedslots -->
         <li v-if="$slots.status" data-testid="issuable-status" class="!gl-mr-0">
-          <gl-badge
-            v-if="!isOpen"
-            v-gl-tooltip.top
-            :variant="statusBadgeVariant"
-            :title="statusTooltip"
-          >
+          <gl-badge v-if="isNotOpen" :variant="statusBadgeVariant">
             <slot name="status"></slot>
           </gl-badge>
           <slot v-else name="status"></slot>
         </li>
+        <slot name="approval-status"></slot>
         <slot name="pipeline-status"></slot>
         <li v-if="assignees.length" class="!gl-mr-0">
           <issuable-assignees
@@ -574,67 +461,29 @@ export default {
             class="gl-flex gl-items-center"
           />
         </li>
-        <li v-else-if="detailLoading" class="!gl-mr-0">
-          <gl-skeleton-loader :width="20" :lines="1" equal-width-lines />
-        </li>
-        <li class="!gl-mr-0 empty:gl-hidden">
-          <slot name="reviewers"></slot>
-        </li>
-        <li class="!gl-mr-0 empty:gl-hidden">
-          <slot name="approval-status"></slot>
-        </li>
-        <slot name="discussions">
-          <li
-            v-if="showDiscussions && notesCount"
-            class="!gl-mr-0 gl-hidden sm:gl-inline-flex"
-            data-testid="issuable-comments"
+        <li
+          v-if="showDiscussions && notesCount"
+          class="!gl-mr-0 gl-hidden sm:gl-block"
+          data-testid="issuable-comments"
+        >
+          <div
+            v-gl-tooltip.top
+            :title="__('Comments')"
+            class="gl-flex gl-items-center !gl-text-inherit"
           >
-            <span
-              v-gl-tooltip
-              :title="__('Comments')"
-              class="gl-flex gl-items-center !gl-text-inherit"
-            >
-              <gl-icon name="comments" class="gl-mr-2" />
-              {{ notesCount }}
-            </span>
-          </li>
-          <li v-else-if="detailLoading" class="!gl-mr-0">
-            <gl-skeleton-loader :width="30" :lines="1" equal-width-lines />
-          </li>
-        </slot>
-        <li class="!gl-mr-0 [&:not(:has(li))]:gl-hidden">
-          <slot name="statistics"></slot>
+            <gl-icon name="comments" class="gl-mr-2" />
+            {{ notesCount }}
+          </div>
         </li>
-        <li v-if="isOpen && hasBlockingRelationships" class="!gl-mr-0 empty:gl-hidden">
-          <work-item-relationship-icons
-            :work-item-type="type"
-            :work-item-full-path="workItemFullPath"
-            :work-item-iid="issuableIid"
-            :work-item-web-url="issuableLinkHref"
-            :blocking-count="blockingCount"
-            :blocked-by-count="blockedByCount"
-          />
-        </li>
-        <li v-else-if="detailLoading" class="!gl-mr-0">
-          <gl-skeleton-loader :width="45" :lines="1" equal-width-lines />
-        </li>
-        <li class="!gl-mr-0 empty:gl-hidden">
-          <slot name="custom-status"></slot>
-        </li>
+        <slot name="statistics"></slot>
       </ul>
       <div
-        class="gl-hidden sm:gl-flex sm:gl-flex-col sm:gl-items-end md:gl-flex-row md:gl-items-center"
+        v-gl-tooltip.bottom
+        class="gl-hidden gl-text-gray-500 sm:gl-inline-block"
+        :title="tooltipTitle(timestamp)"
+        data-testid="issuable-timestamp"
       >
-        <slot name="health-status"></slot>
-        <span
-          v-if="timestamp"
-          v-gl-tooltip.bottom
-          class="gl-text-subtle sm:gl-inline-block"
-          :title="tooltipTitle(timestamp)"
-          data-testid="issuable-timestamp"
-        >
-          {{ formattedTimestamp }}
-        </span>
+        {{ formattedTimestamp }}
       </div>
     </div>
   </li>

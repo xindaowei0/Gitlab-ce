@@ -13,12 +13,11 @@ import {
 } from '@gitlab/ui';
 import { STATUS_CLOSED } from '~/issues/constants';
 import { visitUrl, mergeUrlParams, joinPaths } from '~/lib/utils/url_utility';
-import { isValidDateString } from '~/lib/utils/datetime_utility';
+import { isValidDateString } from '~/lib/utils/datetime_range';
 import { s__, n__ } from '~/locale';
 import { INCIDENT_SEVERITY } from '~/sidebar/constants';
 import SeverityToken from '~/sidebar/components/severity/severity.vue';
 import Tracking from '~/tracking';
-import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import {
   tdClass,
   bodyTrClass,
@@ -91,8 +90,7 @@ export default {
       key: 'incidentSla',
       label: s__('IncidentManagement|Time to SLA'),
       variant: 'secondary',
-      thAlignRight: true,
-      thClass: `gl-w-2/20`,
+      thClass: `gl-text-right gl-w-2/20`,
       tdClass: `${tdClass} gl-text-right`,
       thAttr: TH_INCIDENT_SLA_TEST_ID,
       actualSortKey: 'SLA_DUE_AT',
@@ -137,7 +135,6 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
-  mixins: [glFeatureFlagMixin()],
   inject: [
     'projectPath',
     'newIssuePath',
@@ -232,16 +229,13 @@ export default {
       };
     },
     newIncidentPath() {
-      const urlParams = {
-        issuable_template: this.incidentTemplateName,
-      };
-      if (this.glFeatures.workItemViewForIssues) {
-        // Work Items router needs type in all-caps
-        urlParams.type = this.incidentType.toUpperCase();
-      } else {
-        urlParams['issue[issue_type]'] = this.incidentType;
-      }
-      return mergeUrlParams(urlParams, this.newIssuePath);
+      return mergeUrlParams(
+        {
+          issuable_template: this.incidentTemplateName,
+          'issue[issue_type]': this.incidentType,
+        },
+        this.newIssuePath,
+      );
     },
     availableFields() {
       const isHidden = {
@@ -349,6 +343,9 @@ export default {
       :show-items="showList"
       :show-error-msg="showErrorMsg"
       :i18n="$options.i18n"
+      :items="
+        incidents.list || [] /* eslint-disable-line @gitlab/vue-no-new-non-primitive-in-template */
+      "
       :page-info="incidents.pageInfo"
       :items-count="incidentsCount"
       :status-tabs="$options.statusTabs"
@@ -424,10 +421,9 @@ export default {
               <gl-icon
                 v-if="isClosed(item)"
                 name="issue-close"
-                class="gl-ml-2 gl-shrink-0"
+                class="gl-ml-2 gl-shrink-0 gl-fill-blue-500"
                 :size="16"
                 data-testid="incident-closed"
-                variant="info"
               />
             </div>
           </template>
@@ -476,12 +472,7 @@ export default {
                       :href="avatar.webUrl"
                       :title="avatar.name"
                     >
-                      <gl-avatar
-                        :alt="avatar.name"
-                        :src="avatar.avatarUrl"
-                        :label="avatar.name"
-                        :size="24"
-                      />
+                      <gl-avatar :src="avatar.avatarUrl" :label="avatar.name" :size="24" />
                     </gl-avatar-link>
                   </template>
                 </gl-avatars-inline>

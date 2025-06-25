@@ -3,8 +3,9 @@ stage: none
 group: unassigned
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Data Seeder test data harness created by the Test Data Working Group https://handbook.gitlab.com/handbook/company/working-groups/demo-test-data/
-title: Data Seeder
 ---
+
+# Data Seeder
 
 The Data Seeder is a test data seeding harness, that can seed test data into a user or group namespace.
 
@@ -44,8 +45,6 @@ FactoryBot already reflects the change.
 
 ### Without GDK
 
-Requires Git v2.26.0 or later.
-
 1. Start a containerized GitLab instance
 
    ```shell
@@ -75,11 +74,9 @@ To fetch the password for the GitLab instance that was created, execute the foll
 docker exec gitlab cat /etc/gitlab/initial_root_password
 ```
 
-{{< alert type="note" >}}
-
-If you receive `cat: /etc/gitlab/initialize_root_password: No such file or directory`, wait for a bit for GitLab to boot and try again.
-
-{{< /alert >}}
+NOTE:
+If you receive `cat: /etc/gitlab/initialize_root_password: No such file or directory`,
+please wait for a bit for GitLab to boot and try again.
 
 You can then sign in to `http://localhost:8080/users/sign_in` using the credentials: `root / <Password taken from initial_root_password>`
 
@@ -120,13 +117,8 @@ Where `:file` is the file path. (This path reflects relative `.rb`, `.yml`, or `
 
 ## Linux package Setup
 
-{{< alert type="warning" >}}
-
+WARNING:
 While it is possible to use the Data Seeder with an Linux package installation, **use caution** if you do this when the instance is being used in a production setting.
-
-{{< /alert >}}
-
-Requires Git v2.26.0 or later.
 
 1. Change the working directory to the GitLab installation:
 
@@ -187,7 +179,7 @@ The `DataSeeder` class contains the following instance variables defined upon se
 - `@seed_file` - The `File` object.
 - `@owner` - The owner of the seed data.
 - `@name` - The name of the seed. This is the seed file name without the extension.
-- `@group` - The top-level group that all seeded data is created under.
+- `@group` - The root group that all seeded data is created under.
 - `@logger` - The logger object to log output. Logging output may be found in `log/data_seeder.log`.
 
 ```ruby
@@ -365,7 +357,7 @@ See the issue for [allowing parsing of raw Ruby objects](https://gitlab.com/gitl
 
 ## YAML Factories
 
-### Generator to generate `n` amount of records
+### Generator to generate _n_ amount of records
 
 ### Group Labels
 
@@ -409,7 +401,7 @@ group_milestones:
 
 #### Quirks
 
-- You must specify `group:` and have it be empty. This is because the Milestones factory manipulates the factory in an `after(:build)`. If this is not present, the Milestone cannot be associated properly with the Group.
+- You _must_ specify `group:` and have it be empty. This is because the Milestones factory manipulates the factory in an `after(:build)`. If this is not present, the Milestone cannot be associated properly with the Group.
 
 ### Epics
 
@@ -462,11 +454,8 @@ projects:
 
 Variables:
 
-{{< alert type="note" >}}
-
+NOTE:
 It is not advised, but you may specify variables with spaces. These variables may be referred back to with underscores.
-
-{{< /alert >}}
 
 ### Referencing a variable
 

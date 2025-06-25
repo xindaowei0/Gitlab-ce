@@ -106,7 +106,6 @@ module Spam
           user_id: user.id,
           title: target.spam_title,
           description: target.spam_description,
-          target_id: target.id,
           source_ip: spam_params&.ip_address,
           user_agent: spam_params&.user_agent,
           noteable_type: noteable_type,
@@ -133,8 +132,10 @@ module Spam
         verdict: result
       }
 
+      base_class = Feature.enabled?(:rename_abuse_workers, user, type: :worker) ? AntiAbuse : Abuse
+
       target.run_after_commit_or_now do
-        AntiAbuse::SpamAbuseEventsWorker.perform_async(params)
+        base_class::SpamAbuseEventsWorker.perform_async(params)
       end
     end
 

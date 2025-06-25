@@ -50,11 +50,6 @@ export default {
       type: Boolean,
       required: true,
     },
-    isSidebarOpen: {
-      type: Boolean,
-      required: false,
-      default: true,
-    },
   },
   data() {
     return {
@@ -163,10 +158,8 @@ export default {
       const yScrollRatio =
         presentationViewport.scrollTop > 0 ? presentationViewport.scrollTop / scrollBarHeight : 0;
       const xScrollOffset =
-        // eslint-disable-next-line no-implicit-coercion
         (presentationViewport.scrollWidth - presentationViewport.offsetWidth - 0) * xScrollRatio;
       const yScrollOffset =
-        // eslint-disable-next-line no-implicit-coercion
         (presentationViewport.scrollHeight - presentationViewport.offsetHeight - 0) * yScrollRatio;
 
       const viewportCenterX = presentationViewport.offsetWidth / 2;
@@ -333,7 +326,7 @@ export default {
         :notes="discussionStartingNotes"
         :current-comment-form="currentCommentForm"
         :disable-commenting="!isLoggedIn || isDraggingDesign || disableCommenting"
-        :disable-notes="!isSidebarOpen"
+        :disable-notes="false"
         :resolved-discussions-expanded="resolvedDiscussionsExpanded"
         @openCommentForm="openCommentForm"
         @closeCommentForm="closeCommentForm"

@@ -2,16 +2,14 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: How comma-separated values (CSV) files display in GitLab projects.
-title: CSV files
+description: "How comma-separated values (CSV) files display in GitLab projects."
 ---
 
-{{< details >}}
+# CSV files
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 A comma-separated values (CSV) file is a delimited text file that uses a comma to separate values.
 Each line of the file is a data record. Each record consists of one or more fields, separated by
@@ -23,6 +21,6 @@ The CSV file format is not fully standardized. Other characters can be used as c
 Fields may or may not be surrounded to escape special characters.
 
 When added to a repository, files with a `.csv` extension are rendered as a table when viewed in
-GitLab:
+GitLab.
 
-![CSV file rendered as a table](img/csv_as_table_v17_10.png)
+![CSV file rendered as a table](img/csv_file_rendered_as_table_v14_1.png)

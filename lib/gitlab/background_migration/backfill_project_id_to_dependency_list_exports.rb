@@ -7,7 +7,7 @@ module Gitlab
       scope_to ->(relation) { relation.where.not(pipeline_id: nil) }
       feature_category :dependency_management
 
-      class DependencyListExport < SecApplicationRecord
+      class DependencyListExport < ::ApplicationRecord
         FINISHED = 2
         FAILED = -1
 
@@ -15,10 +15,7 @@ module Gitlab
       end
 
       class Pipeline < ::Ci::ApplicationRecord
-        include PartitionedTable
-
         self.table_name = 'p_ci_pipelines'
-        self.primary_key = :id
       end
 
       def perform

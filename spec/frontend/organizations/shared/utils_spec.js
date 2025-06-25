@@ -1,9 +1,8 @@
 import organizationGroupsGraphQlResponse from 'test_fixtures/graphql/organizations/groups.query.graphql.json';
-import organizationProjectsGraphQlResponse from 'test_fixtures/graphql/organizations/projects.query.graphql.json';
-import { formatGroups, formatProjects, timestampType } from '~/organizations/shared/utils';
-import { formatGraphQLProjects } from '~/vue_shared/components/projects_list/formatter';
-import { formatGraphQLGroups } from '~/vue_shared/components/groups_list/formatter';
+import { formatGroups, onPageChange, timestampType } from '~/organizations/shared/utils';
 import { SORT_CREATED_AT, SORT_UPDATED_AT, SORT_NAME } from '~/organizations/shared/constants';
+import { ACTION_EDIT, ACTION_DELETE } from '~/vue_shared/components/list_actions/constants';
+import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import {
   TIMESTAMP_TYPE_CREATED_AT,
   TIMESTAMP_TYPE_UPDATED_AT,
@@ -19,33 +18,76 @@ const {
   },
 } = organizationGroupsGraphQlResponse;
 
-const {
-  data: {
-    organization: {
-      projects: { nodes: organizationProjects },
-    },
-  },
-} = organizationProjectsGraphQlResponse;
-
 describe('formatGroups', () => {
-  it('returns result from formatGraphQLGroups and adds editPath', () => {
-    expect(formatGroups(organizationGroups)).toEqual(
-      formatGraphQLGroups(organizationGroups).map((group) => ({
-        ...group,
-        editPath: group.organizationEditPath,
-      })),
-    );
+  it('correctly formats the groups with edit and delete permissions', () => {
+    const [firstMockGroup] = organizationGroups;
+    const formattedGroups = formatGroups(organizationGroups);
+    const [firstFormattedGroup] = formattedGroups;
+
+    expect(firstFormattedGroup).toMatchObject({
+      id: getIdFromGraphQLId(firstMockGroup.id),
+      name: firstMockGroup.fullName,
+      fullName: firstMockGroup.fullName,
+      parent: null,
+      editPath: firstMockGroup.organizationEditPath,
+      accessLevel: {
+        integerValue: 50,
+      },
+      availableActions: [ACTION_EDIT, ACTION_DELETE],
+      actionLoadingStates: {
+        [ACTION_DELETE]: false,
+      },
+    });
+    expect(formattedGroups.length).toBe(organizationGroups.length);
+  });
+
+  it('correctly formats the groups without edit or delete permissions', () => {
+    const nonDeletableGroup = organizationGroups[1];
+    const formattedGroups = formatGroups(organizationGroups);
+    const nonDeletableFormattedGroup = formattedGroups[1];
+
+    expect(nonDeletableFormattedGroup).toMatchObject({
+      id: getIdFromGraphQLId(nonDeletableGroup.id),
+      name: nonDeletableGroup.fullName,
+      fullName: nonDeletableGroup.fullName,
+      parent: null,
+      editPath: nonDeletableGroup.organizationEditPath,
+      accessLevel: {
+        integerValue: 0,
+      },
+      availableActions: [],
+      actionLoadingStates: {
+        [ACTION_DELETE]: false,
+      },
+    });
+
+    expect(formattedGroups.length).toBe(organizationGroups.length);
   });
 });
 
-describe('formatProjects', () => {
-  it('returns result from formatGraphQLProjects and adds editPath', () => {
-    expect(formatProjects(organizationProjects)).toEqual(
-      formatGraphQLProjects(organizationProjects).map((project) => ({
-        ...project,
-        editPath: project.organizationEditPath,
-      })),
-    );
+describe('onPageChange', () => {
+  const mockRouteQuery = { start_cursor: 'mockStartCursor', end_cursor: 'mockEndCursor' };
+
+  describe('when `startCursor` is defined', () => {
+    it('sets start cursor query param', () => {
+      expect(
+        onPageChange({
+          startCursor: 'newMockStartCursor',
+          routeQuery: mockRouteQuery,
+        }),
+      ).toEqual({ start_cursor: 'newMockStartCursor' });
+    });
+  });
+
+  describe('when `endCursor` is defined', () => {
+    it('sets end cursor query param', () => {
+      expect(
+        onPageChange({
+          endCursor: 'newMockEndCursor',
+          routeQuery: mockRouteQuery,
+        }),
+      ).toEqual({ end_cursor: 'newMockEndCursor' });
+    });
   });
 });
 

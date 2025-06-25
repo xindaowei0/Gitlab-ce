@@ -9,10 +9,10 @@ RSpec.describe 'Email Verification On Login', :clean_gitlab_redis_rate_limiting,
   let_it_be(:another_user) { create(:user) }
   let_it_be(:new_email) { build_stubbed(:user).email }
 
-  let(:email_verification_required) { true }
+  let(:require_email_verification_enabled) { user }
 
   before do
-    stub_application_setting(require_email_verification_on_account_locked: email_verification_required)
+    stub_feature_flags(require_email_verification: require_email_verification_enabled)
     stub_feature_flags(skip_require_email_verification: false)
   end
 
@@ -96,31 +96,6 @@ RSpec.describe 'Email Verification On Login', :clean_gitlab_redis_rate_limiting,
         # Expect an error alert
         expect(page).to have_content format(s_("IdentityVerification|You've reached the maximum amount of resends. "\
                                                'Wait %{interval} and try again.'), interval: 'about 1 hour')
-      end
-
-      describe 'to a verified secondary email' do
-        let(:secondary_email) { create(:email, :confirmed, user: user) }
-
-        it 'resends a new code' do
-          perform_enqueued_jobs do
-            gitlab_sign_in(user)
-
-            code_from_primary_email = expect_instructions_email_and_extract_code
-
-            click_button s_('IdentityVerification|send a code to another address associated with this account')
-
-            fill_in _('Email'), with: secondary_email.email
-
-            click_button s_('IdentityVerification|Resend code')
-
-            expect(page).to have_content(s_('IdentityVerification|A new code has been sent.'))
-            expect_log_message('Instructions Sent', 2)
-
-            code_from_secondary_email = expect_instructions_email_and_extract_code(email: secondary_email.email)
-
-            expect(code_from_primary_email).not_to eq(code_from_secondary_email)
-          end
-        end
       end
     end
 
@@ -270,7 +245,7 @@ RSpec.describe 'Email Verification On Login', :clean_gitlab_redis_rate_limiting,
     end
   end
 
-  shared_examples 'no email verification required when 2fa enabled' do
+  shared_examples 'no email verification required when 2fa enabled or ff disabled' do
     context 'when 2FA is enabled' do
       let_it_be(:user) { create(:user, :two_factor) }
 
@@ -278,7 +253,7 @@ RSpec.describe 'Email Verification On Login', :clean_gitlab_redis_rate_limiting,
     end
 
     context 'when the feature flag is disabled' do
-      let(:email_verification_required) { false }
+      let(:require_email_verification_enabled) { false }
 
       it_behaves_like 'no email verification required'
     end
@@ -299,7 +274,7 @@ RSpec.describe 'Email Verification On Login', :clean_gitlab_redis_rate_limiting,
     end
 
     it_behaves_like 'email verification required'
-    it_behaves_like 'no email verification required when 2fa enabled'
+    it_behaves_like 'no email verification required when 2fa enabled or ff disabled'
 
     describe 'when waiting for the auto unlock time' do
       before do
@@ -320,7 +295,15 @@ RSpec.describe 'Email Verification On Login', :clean_gitlab_redis_rate_limiting,
     end
 
     it_behaves_like 'email verification required'
-    it_behaves_like 'no email verification required when 2fa enabled'
+    it_behaves_like 'no email verification required when 2fa enabled or ff disabled'
+
+    context 'when the check_ip_address_for_email_verification feature flag is disabled' do
+      before do
+        stub_feature_flags(check_ip_address_for_email_verification: false)
+      end
+
+      it_behaves_like 'no email verification required'
+    end
   end
 
   describe 'when a previous authentication event exists for the same ip address' do
@@ -357,8 +340,8 @@ RSpec.describe 'Email Verification On Login', :clean_gitlab_redis_rate_limiting,
           expect(page).to have_content(s_('IdentityVerification|Help us protect your account'))
           code = expect_instructions_email_and_extract_code
 
-          # We toggle the application setting off
-          stub_application_setting(require_email_verification_on_account_locked: false)
+          # We toggle the feature flag off
+          stub_feature_flags(require_email_verification: false)
 
           # Resending and veryfying the code work as expected
           click_button s_('IdentityVerification|Resend code')
@@ -384,7 +367,7 @@ RSpec.describe 'Email Verification On Login', :clean_gitlab_redis_rate_limiting,
     end
 
     context 'when the feature flag is toggled on after Devise sent unlock instructions' do
-      let(:email_verification_required) { false }
+      let(:require_email_verification_enabled) { false }
 
       before do
         perform_enqueued_jobs do
@@ -406,8 +389,8 @@ RSpec.describe 'Email Verification On Login', :clean_gitlab_redis_rate_limiting,
         expect(mail.subject).to eq('Unlock instructions')
         unlock_url = mail.body.parts.first.to_s[/http.*/]
 
-        # We toggle the application setting on
-        stub_application_setting(require_email_verification_on_account_locked: true)
+        # We toggle the feature flag on
+        stub_feature_flags(require_email_verification: true)
 
         # Unlocking works as expected
         visit unlock_url
@@ -453,9 +436,9 @@ RSpec.describe 'Email Verification On Login', :clean_gitlab_redis_rate_limiting,
     instructions_email.body.parts.first.to_s[/\d{#{Users::EmailVerification::GenerateTokenService::TOKEN_LENGTH}}/o]
   end
 
-  def expect_instructions_email_and_extract_code(email: nil)
-    mail = find_email_for(email || user)
-    expect(mail.to).to match_array([email || user.email])
+  def expect_instructions_email_and_extract_code
+    mail = find_email_for(user)
+    expect(mail.to).to match_array([user.email])
     expect(mail.subject).to eq(s_('IdentityVerification|Verify your identity'))
     code = mail.body.parts.first.to_s[/\d{#{Users::EmailVerification::GenerateTokenService::TOKEN_LENGTH}}/o]
     reset_delivered_emails!

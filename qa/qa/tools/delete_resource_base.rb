@@ -12,13 +12,15 @@ module QA
 
       ITEMS_PER_PAGE = '100'
       PAGE_CUTOFF = '10'
-      SANDBOX_GROUPS = %w[gitlab-e2e-sandbox-group-1
-        gitlab-e2e-sandbox-group-2
-        gitlab-e2e-sandbox-group-3
-        gitlab-e2e-sandbox-group-4
-        gitlab-e2e-sandbox-group-5
-        gitlab-e2e-sandbox-group-6
-        gitlab-e2e-sandbox-group-7].freeze
+      SANDBOX_GROUPS = %w[gitlab-qa-sandbox-group
+        gitlab-qa-sandbox-group-0
+        gitlab-qa-sandbox-group-1
+        gitlab-qa-sandbox-group-2
+        gitlab-qa-sandbox-group-3
+        gitlab-qa-sandbox-group-4
+        gitlab-qa-sandbox-group-5
+        gitlab-qa-sandbox-group-6
+        gitlab-qa-sandbox-group-7].freeze
 
       def initialize(dry_run: false)
         %w[GITLAB_ADDRESS GITLAB_QA_ACCESS_TOKEN].each do |var|
@@ -87,41 +89,27 @@ module QA
       #
       # @param [<Hash>] resource
       # @param [Boolean] wait until the end of the script to verify deletion
-      # @param [Integer] max retries for unlinking security policy projects
       # @param [Hash] API call options
       # @return [Array<String, Hash>] results
-      def delete_resource(resource, delayed_verification = false, max_retries = 6, **options)
-        retry_count = 0
+      def delete_resource(resource, delayed_verification = false, **options)
+        # If delayed deletion is not enabled, resource will be permanently deleted
+        response = delete(resource_request(resource, **options))
 
-        while retry_count <= max_retries
-          # If delayed deletion is not enabled, resource will be permanently deleted
-          response = delete(resource_request(resource, **options))
+        if success?(response&.code) || response.include?("already marked for deletion")
+          return resource if delayed_verification
 
-          case
-          when success?(response&.code) || response.include?("already marked for deletion")
-            return resource if delayed_verification
+          wait_for_resource_deletion(resource)
 
-            wait_for_resource_deletion(resource)
+          return log_permanent_deletion(resource) if permanently_deleted?(resource)
 
-            return log_permanent_deletion(resource) if permanently_deleted?(resource)
+          return log_failure(resource, response) unless mark_for_deletion_possible?(resource)
 
-            return log_failure(resource, response) unless mark_for_deletion_possible?(resource)
-
-            return @permanently_delete ? delete_permanently(resource) : log_marked_for_deletion(resource)
-          when response&.code == HTTP_STATUS_NOT_FOUND
-            return log_permanent_deletion(resource)
-          when response&.code == HTTP_STATUS_BAD_REQUEST && response&.include?("security policy project")
-            if retry_count < max_retries
-              find_and_unassign_security_policy_project(resource)
-              retry_count += 1
-              next
-            end
-          end
-
-          return log_failure(resource, response)
+          @permanently_delete ? delete_permanently(resource) : log_marked_for_deletion(resource)
+        elsif response&.code == HTTP_STATUS_NOT_FOUND
+          log_permanent_deletion(resource)
+        else
+          log_failure(resource, response)
         end
-
-        log_failure(resource, response)
       end
 
       def fetch_qa_user_id(qa_username)
@@ -129,7 +117,7 @@ module QA
 
         unless user_response.code == HTTP_STATUS_OK
           logger.error("Request for #{qa_username} returned (#{user_response.code}): `#{user_response}` ")
-          exit 1 if fatal_response?(user_response.code)
+          exit 1 if user_response.code == HTTP_STATUS_UNAUTHORIZED
           return
         end
 
@@ -167,7 +155,7 @@ module QA
             resources.concat(parse_body(response).select { |r| Date.parse(r[:created_at]) < @delete_before })
           else
             logger.error("Request for #{@type} returned (#{response.code}): `#{response}` ")
-            exit 1 if fatal_response?(response.code)
+            exit 1 if response.code == HTTP_STATUS_UNAUTHORIZED
           end
 
           page_no = response.headers[:x_next_page].to_s
@@ -281,7 +269,7 @@ module QA
       # @param resource [Hash] Resource to check
       # @param fetch_again [Boolean] Whether to fetch the resource again before checking
       # @return [Boolean]
-      def self_deletion_scheduled?(resource, fetch_again: false)
+      def marked_for_deletion?(resource, fetch_again: false)
         if fetch_again
           resource = get_resource(resource)
           return false unless resource
@@ -358,48 +346,9 @@ module QA
           if permanent
             deleted
           else
-            deleted || (success?(response&.code) && self_deletion_scheduled?(parse_body(response)))
+            deleted || (success?(response&.code) && marked_for_deletion?(parse_body(response)))
           end
         end
-      end
-
-      # Finds and unassigns a security policy project from a resource
-      # Note: full_path is used for REST API resources and fullPath is used for GraphQL resources
-      # We can only unassign a security policy project through GraphQL and not the REST API.
-      #
-      # @param resource [Hash] Resource to remove security policy project from
-      # @return [void]
-      def find_and_unassign_security_policy_project(resource)
-        if has_security_policy_project?(resource)
-          unassign_security_policy_project(resource[:full_path])
-        elsif projects_with_security_policy_projects(resource).present?
-          projects_with_security_policy_projects(resource).each do |project|
-            unassign_security_policy_project(project[:fullPath])
-          end
-        elsif subgroups_with_security_policy_projects(resource).present?
-          subgroups_with_security_policy_projects(resource).each do |subgroup|
-            unassign_security_policy_project(subgroup[:fullPath])
-          end
-        end
-      end
-
-      def unassign_security_policy_project(path)
-        logger.info("Unassigning security policy project for #{path}")
-
-        mutation = <<~GQL
-          mutation {
-            securityPolicyProjectUnassign(input: { fullPath: "#{path}" }) {
-              errors
-            }
-          }
-        GQL
-
-        graphql_request(mutation)
-      end
-
-      def graphql_request(query)
-        response = post(Runtime::API::Request.new(@api_client, '/graphql').url, { query: query })
-        parse_body(response)
       end
     end
   end

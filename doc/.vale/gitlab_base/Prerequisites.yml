@@ -1,11 +1,12 @@
 ---
-name: gitlab_base.Prerequisites
-description: |
-  The "Prerequisites:" line should always be plural.
+# Error: gitlab_base.Prerequisites
+#
+# The "Prerequisites:" line should always be plural.
+#
+# For a list of all options, see https://vale.sh/docs/topics/styles/
 extends: existence
 message: "Pluralize 'Prerequisites', even if it includes only one item."
-link: https://docs.gitlab.com/development/documentation/topic_types/task/#task-prerequisites
-vocab: false
+link: https://docs.gitlab.com/ee/development/documentation/topic_types/task.html#task-prerequisites
 level: warning
 nonword: true
 scope: text

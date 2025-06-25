@@ -30,10 +30,10 @@ module Gitlab
               validates :config, mutually_exclusive_keys: %i[run trigger]
 
               validates :config, disallowed_keys: {
-                in: %i[only except start_in],
-                message: 'key may not be used with `rules`',
-                ignore_nil: true
-              }, if: :has_rules_value?
+                  in: %i[only except start_in],
+                  message: 'key may not be used with `rules`',
+                  ignore_nil: true
+                }, if: :has_rules_value?
 
               with_options allow_nil: true do
                 validates :extends, array_of_strings_or_string: true
@@ -113,7 +113,7 @@ module Gitlab
             last_rule = rules_value.last
 
             if last_rule&.keys == [:when] && last_rule[:when] != 'never'
-              docs_url = 'read more: https://docs.gitlab.com/ee/ci/jobs/job_troubleshooting.html#job-may-allow-multiple-pipelines-to-run-for-a-single-action-warning'
+              docs_url = 'read more: https://docs.gitlab.com/ee/ci/troubleshooting.html#pipeline-warnings'
               add_warning("may allow multiple pipelines to run for a single action due to `rules:when` clause with no `workflow:rules` - #{docs_url}")
             end
           end

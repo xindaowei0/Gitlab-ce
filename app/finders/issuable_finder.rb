@@ -21,7 +21,6 @@
 #     author_id: integer
 #     author_username: string
 #     assignee_id: integer or 'None' or 'Any'
-#     closed_by_id: integer
 #     assignee_username: string
 #     search: string
 #     in: 'title', 'description', or a string joining them with comma
@@ -62,19 +61,17 @@ class IssuableFinder
     def scalar_params
       @scalar_params ||= %i[
         assignee_id
-        closed_by_id
         assignee_username
         author_id
         author_username
         crm_contact_id
         crm_organization_id
-        in
         label_name
         milestone_title
         release_tag
         my_reaction_emoji
         search
-        subscribed
+        in
       ]
     end
 
@@ -124,6 +121,8 @@ class IssuableFinder
     items = filter_negated_items(items) if should_filter_negated_args?
 
     # This has to be last as we use a CTE as an optimization fence
+    # for counts by passing the force_cte param and passing the
+    # attempt_group_search_optimizations param
     # https://www.postgresql.org/docs/current/static/queries-with.html
     items = by_search(items)
 
@@ -138,7 +137,6 @@ class IssuableFinder
     items = by_closed_at(items)
     items = by_state(items)
     items = by_assignee(items)
-    items = by_closed_by(items)
     items = by_author(items)
     items = by_non_archived(items)
     items = by_iids(items)
@@ -147,7 +145,6 @@ class IssuableFinder
     items = by_label(items)
     items = by_my_reaction_emoji(items)
     items = by_crm_contact(items)
-    items = by_subscribed(items)
     by_crm_organization(items)
   end
 
@@ -177,7 +174,7 @@ class IssuableFinder
   #
   # rubocop: disable CodeReuse/ActiveRecord
   def count_by_state
-    count_params = params.merge(state: nil, sort: nil)
+    count_params = params.merge(state: nil, sort: nil, force_cte: true)
     finder = self.class.new(current_user, count_params)
 
     state_counts = finder
@@ -237,13 +234,16 @@ class IssuableFinder
 
         # These are "helper" params that modify the results, like :in and :search. They usually come in at the top-level
         # params, but if they do come in inside the `:not` params, the inner ones should take precedence.
-        not_helpers = params.slice(*NEGATABLE_PARAMS_HELPER_KEYS)
-                            .merge(params[:not].to_h.slice(*NEGATABLE_PARAMS_HELPER_KEYS))
+        not_helpers = params.slice(*NEGATABLE_PARAMS_HELPER_KEYS).merge(params[:not].to_h.slice(*NEGATABLE_PARAMS_HELPER_KEYS))
         not_helpers.each do |key, value|
           not_params[key] = value unless not_params[key].present?
         end
       end
     end
+  end
+
+  def force_cte?
+    !!params[:force_cte]
   end
 
   def init_collection
@@ -310,54 +310,20 @@ class IssuableFinder
     end
   end
 
-  def by_parent(items)
-    return items.none unless accessible_projects
-
-    if use_namespace_filtering?
-      filter_by_namespace(items)
-    else
-      filter_by_project(items)
-    end
-  end
-
   # rubocop: disable CodeReuse/ActiveRecord
-  def filter_by_namespace(items)
-    if use_join_strategy_for_project?
-      # When finding issues for multiple projects it's more efficient
-      # to use a JOIN instead of running a sub-query
-      # See https://gitlab.com/gitlab-org/gitlab/-/commit/8591cc02be6b12ed60f763a5e0147f2cbbca99e1
-      items.join_project_through_namespace.merge(accessible_projects.reorder(nil))
+  def by_parent(items)
+    # When finding issues for multiple projects it's more efficient
+    # to use a JOIN instead of running a sub-query
+    # See https://gitlab.com/gitlab-org/gitlab/-/commit/8591cc02be6b12ed60f763a5e0147f2cbbca99e1
+    if params.projects.is_a?(ActiveRecord::Relation)
+      items.merge(params.projects.reorder(nil)).join_project
+    elsif params.projects
+      items.of_projects(params.projects).references_project
     else
-      items.in_namespaces(accessible_projects.map(&:project_namespace_id)).references_project
-    end
-  end
-
-  def filter_by_project(items)
-    if use_join_strategy_for_project?
-      # When finding issues for multiple projects it's more efficient
-      # to use a JOIN instead of running a sub-query
-      # See https://gitlab.com/gitlab-org/gitlab/-/commit/8591cc02be6b12ed60f763a5e0147f2cbbca99e1
-      items.merge(accessible_projects.reorder(nil)).join_project
-    else
-      items.of_projects(accessible_projects).references_project
+      items.none
     end
   end
   # rubocop: enable CodeReuse/ActiveRecord
-
-  def accessible_projects
-    params.projects
-  end
-
-  def use_namespace_filtering?
-    ::Feature.enabled?(:use_namespace_id_for_issue_and_work_item_finders, current_user, type: :wip) &&
-      [::Issue, ::WorkItem].include?(klass)
-  end
-
-  def use_join_strategy_for_project?
-    strong_memoize(:use_join_strategy_for_project) do
-      accessible_projects.is_a?(ActiveRecord::Relation)
-    end
-  end
 
   # rubocop: disable CodeReuse/ActiveRecord
   def by_search(items)
@@ -401,14 +367,7 @@ class IssuableFinder
   def sort(items)
     # Ensure we always have an explicit sort order (instead of inheriting
     # multiple orders when combining ActiveRecord::Relation objects).
-    if params[:sort]
-      items.sort_by_attribute(
-        params[:sort],
-        excluded_labels: label_filter.label_names_excluded_from_priority_sort
-      )
-    else
-      items.reorder(id: :desc)
-    end
+    params[:sort] ? items.sort_by_attribute(params[:sort], excluded_labels: label_filter.label_names_excluded_from_priority_sort) : items.reorder(id: :desc)
   end
   # rubocop: enable CodeReuse/ActiveRecord
 
@@ -430,14 +389,6 @@ class IssuableFinder
     end
   end
 
-  # rubocop: disable CodeReuse/ActiveRecord
-  def by_closed_by(items)
-    return items if params[:closed_by_id].blank?
-
-    items.where(closed_by_id: params[:closed_by_id])
-  end
-  # rubocop: enable CodeReuse/ActiveRecord
-
   def by_label(items)
     label_filter.filter(items)
   end
@@ -446,7 +397,8 @@ class IssuableFinder
     strong_memoize(:label_filter) do
       Issuables::LabelFilter.new(
         params: original_params,
-        parent: params.parent
+        project: params.project,
+        group: params.group
       )
     end
   end
@@ -460,12 +412,10 @@ class IssuableFinder
     elsif params.filter_by_any_milestone?
       items.any_milestone
     elsif params.filter_by_upcoming_milestone?
-      upcoming_ids = Milestone.upcoming_ids(accessible_projects, params.related_groups,
-        legacy_filtering_logic: use_legacy_milestone_filtering?)
+      upcoming_ids = Milestone.upcoming_ids(params.projects, params.related_groups)
       items.left_joins_milestones.where(milestone_id: upcoming_ids)
     elsif params.filter_by_started_milestone?
-      items.left_joins_milestones
-           .merge(Milestone.started(legacy_filtering_logic: use_legacy_milestone_filtering?))
+      items.left_joins_milestones.merge(Milestone.started)
     else
       items.with_milestone(params[:milestone_title])
     end
@@ -477,8 +427,7 @@ class IssuableFinder
     return items unless not_params.milestones?
 
     if not_params.filter_by_upcoming_milestone?
-      items.joins(:milestone)
-           .merge(Milestone.not_upcoming(legacy_filtering_logic: use_legacy_milestone_filtering?))
+      items.joins(:milestone).merge(Milestone.not_upcoming)
     elsif not_params.filter_by_started_milestone?
       items.joins(:milestone).merge(Milestone.not_started)
     else
@@ -510,66 +459,58 @@ class IssuableFinder
     return items unless params[:my_reaction_emoji] && current_user
 
     if params.filter_by_no_reaction?
-      items.not_awarded(current_user)
+      items.not_awarded(current_user, reaction_emoji_filter_params)
     elsif params.filter_by_any_reaction?
-      items.awarded(current_user)
+      items.awarded(current_user, reaction_emoji_filter_params)
     else
-      items.awarded(current_user, name: params[:my_reaction_emoji])
+      items.awarded(current_user, reaction_emoji_filter_params.merge(name: params[:my_reaction_emoji]))
     end
+  end
+
+  # Overriden on EE::WorKItemsFinder and EE::EpicsFinder.
+  #
+  # Used to check if epic_and_work_item_associations_unification
+  # feature flag is enabled for the group and apply filtering over award emoji
+  # unified association. Should be removed with the feature flag.
+  def reaction_emoji_filter_params
+    {}
   end
 
   def by_negated_my_reaction_emoji(items)
     return items unless not_params[:my_reaction_emoji] && current_user
 
-    items.not_awarded(current_user, name: not_params[:my_reaction_emoji])
+    items.not_awarded(current_user, reaction_emoji_filter_params.merge(name: not_params[:my_reaction_emoji]))
   end
 
   def by_non_archived(items)
-    if params[:non_archived].present?
-      if use_namespace_filtering?
-        # If use_join_strategy_for_project? is true, items has been joined onto project already, and we don't need to
-        # perform the join again
-        items.non_archived(use_existing_join: use_join_strategy_for_project?)
-      else
-        items.non_archived
-      end
-    else
-      items
-    end
+    params[:non_archived].present? ? items.non_archived : items
   end
 
   def by_crm_contact(items)
-    Issuables::CrmContactFilter.new(
-      params: original_params,
-      parent: params.parent,
-      current_user: current_user
-    ).filter(items)
+    return items unless can_filter_by_crm_contact?
+
+    Issuables::CrmContactFilter.new(params: original_params).filter(items)
   end
 
   def by_crm_organization(items)
-    Issuables::CrmOrganizationFilter.new(
-      params: original_params,
-      parent: params.parent,
-      current_user: current_user
-    ).filter(items)
+    return items unless can_filter_by_crm_organization?
+
+    Issuables::CrmOrganizationFilter.new(params: original_params).filter(items)
   end
 
-  def by_subscribed(items)
-    return items unless current_user
-
-    case params[:subscribed]
-    when :explicitly_subscribed
-      items.explicitly_subscribed(current_user)
-    when :explicitly_unsubscribed
-      items.explicitly_unsubscribed(current_user)
-    else
-      items
-    end
+  def can_filter_by_crm_contact?
+    current_user&.can?(:read_crm_contact, root_group)
   end
 
-  def use_legacy_milestone_filtering?
-    strong_memoize(:use_legacy_milestone_filtering) do
-      params[:use_legacy_milestone_filtering].present?
+  def can_filter_by_crm_organization?
+    current_user&.can?(:read_crm_organization, root_group)
+  end
+
+  def root_group
+    strong_memoize(:root_group) do
+      base_group = params.group || params.project&.group
+
+      base_group&.root_ancestor
     end
   end
 end

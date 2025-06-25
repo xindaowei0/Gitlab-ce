@@ -2,10 +2,6 @@
 # Base Markdownlint configuration
 # Extended Markdownlint configuration in doc/.markdownlint/
 # See https://github.com/DavidAnson/markdownlint/blob/main/doc/Rules.md for explanations of each rule
-ignores:
-  - "doc/architecture"
-customRules:
-  - "./doc/.markdownlint/rules/unnecessary_traversal.js"
 config:
   # First, set the default
   default: true
@@ -14,6 +10,8 @@ config:
   code-block-style:                 # MD046
     style: "fenced"
   emphasis-style: false             # MD049
+  first-header-h1: true             # MD002
+  first-line-h1: false              # MD041
   header-style:                     # MD003
     style: "atx"
   hr-style:                         # MD035
@@ -29,7 +27,7 @@ config:
   no-emphasis-as-heading: false     # MD036
   no-inline-html: false             # MD033
   no-trailing-punctuation:          # MD026
-    punctuation: ".,;:!。，；：！"
+    punctuation: ".,;:!。，；：！？"
   no-trailing-spaces: false         # MD009
   ol-prefix:                        # MD029
     style: "one"
@@ -164,3 +162,8 @@ config:
       "YAML",
       "YouTrack"
     ]
+customRules:
+  - "./doc/.markdownlint/rules/tabs_blank_lines.js"
+  - "./doc/.markdownlint/rules/tabs_title_markup.js"
+  - "./doc/.markdownlint/rules/tabs_title_text.js"
+  - "./doc/.markdownlint/rules/tabs_wrapper_tags.js"

@@ -100,28 +100,6 @@ RSpec.describe Ci::PipelineArtifact, type: :model, feature_category: :job_artifa
     end
   end
 
-  it_behaves_like 'object storable' do
-    let(:locally_stored) do
-      ci_pipeline_artifact = create(:ci_pipeline_artifact)
-
-      if ci_pipeline_artifact.file_store == ObjectStorage::Store::REMOTE
-        ci_pipeline_artifact.update_column(described_class::STORE_COLUMN, ObjectStorage::Store::LOCAL)
-      end
-
-      ci_pipeline_artifact
-    end
-
-    let(:remotely_stored) do
-      ci_pipeline_artifact = create(:ci_pipeline_artifact)
-
-      if ci_pipeline_artifact.file_store == ObjectStorage::Store::LOCAL
-        ci_pipeline_artifact.update_column(described_class::STORE_COLUMN, ObjectStorage::Store::REMOTE)
-      end
-
-      ci_pipeline_artifact
-    end
-  end
-
   describe '.report_exists?' do
     subject(:pipeline_artifact) { described_class.report_exists?(file_type) }
 
@@ -332,18 +310,18 @@ RSpec.describe Ci::PipelineArtifact, type: :model, feature_category: :job_artifa
     end
   end
 
-  describe 'partitioning' do
+  describe 'partitioning', :ci_partitionable do
     include Ci::PartitioningHelpers
 
     let(:pipeline) { create(:ci_pipeline) }
     let(:pipeline_artifact) { create(:ci_pipeline_artifact, pipeline: pipeline) }
 
     before do
-      stub_current_partition_id(ci_testing_partition_id)
+      stub_current_partition_id(ci_testing_partition_id_for_check_constraints)
     end
 
     it 'assigns the same partition id as the one that pipeline has' do
-      expect(pipeline_artifact.partition_id).to eq(ci_testing_partition_id)
+      expect(pipeline_artifact.partition_id).to eq(ci_testing_partition_id_for_check_constraints)
     end
   end
 end

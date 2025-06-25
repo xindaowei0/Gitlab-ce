@@ -3,7 +3,6 @@
 class ProfilesController < Profiles::ApplicationController
   include ActionView::Helpers::SanitizeHelper
   include Gitlab::Tracking
-  include SafeFormatHelper
 
   before_action :user
   before_action :authorize_change_username!, only: :update_username
@@ -12,10 +11,12 @@ class ProfilesController < Profiles::ApplicationController
   end
 
   feature_category :user_profile, [:reset_incoming_email_token, :reset_feed_token,
-    :reset_static_object_token, :update_username]
+    :reset_static_object_token, :update_username, :join_early_access_program]
 
   def reset_incoming_email_token
-    Users::UpdateService.new(current_user, user: @user).execute!(&:reset_incoming_email_token!)
+    Users::UpdateService.new(current_user, user: @user).execute! do |user|
+      user.reset_incoming_email_token!
+    end
 
     flash[:notice] = s_("Profiles|Incoming email token was successfully reset")
 
@@ -35,7 +36,9 @@ class ProfilesController < Profiles::ApplicationController
   end
 
   def reset_static_object_token
-    Users::UpdateService.new(current_user, user: @user).execute!(&:reset_static_object_token!)
+    Users::UpdateService.new(current_user, user: @user).execute! do |user|
+      user.reset_static_object_token!
+    end
 
     redirect_to user_settings_personal_access_tokens_path,
       notice: s_('Profiles|Static object token was successfully reset')
@@ -51,7 +54,7 @@ class ProfilesController < Profiles::ApplicationController
         format.html { redirect_back_or_default(default: user_settings_profile_path, options: { notice: message }) }
         format.json { render json: { message: message }, status: :ok }
       else
-        message = safe_format(s_("Profiles|Username change failed - %{message}"), message: result[:message])
+        message = s_("Profiles|Username change failed - %{message}") % { message: result[:message] }
 
         format.html { redirect_back_or_default(default: user_settings_profile_path, options: { alert: message }) }
         format.json { render json: { message: message }, status: :unprocessable_entity }
@@ -104,7 +107,6 @@ class ProfilesController < Profiles::ApplicationController
       :username,
       :validation_password,
       :website_url,
-      :github,
       { status: [:emoji, :message, :availability, :clear_status_after] }
     ]
   end
@@ -114,4 +116,4 @@ class ProfilesController < Profiles::ApplicationController
   end
 end
 
-ProfilesController.prepend_mod
+ProfilesController.prepend_mod_with('ProfilesController')

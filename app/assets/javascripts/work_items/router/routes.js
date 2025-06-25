@@ -1,71 +1,22 @@
 import WorkItemList from 'ee_else_ce/work_items/pages/work_items_list_app.vue';
-import CreateWorkItem from '../pages/create_work_item.vue';
-import WorkItemDetail from '../pages/work_item_root.vue';
 import DesignDetail from '../components/design_management/design_preview/design_details.vue';
-import {
-  ROUTES,
-  WORK_ITEM_BASE_ROUTE_MAP,
-  WORK_ITEM_TYPE_ENUM_INCIDENT,
-  WORK_ITEM_TYPE_ENUM_ISSUE,
-} from '../constants';
+import { ROUTES } from '../constants';
 
-function generateTypeRegex(routeMap) {
-  const types = Object.keys(routeMap);
-  return types.join('|');
-}
-
-/**
- * For `.params-issue-type`, the backend only returns "incident" or "issue"
- *
- * @returns {string|null}
- */
-function getIssueTypeEnumFromDocument() {
-  const issueType = document.querySelector('.params-issue-type')?.textContent.toUpperCase().trim();
-  if ([WORK_ITEM_TYPE_ENUM_INCIDENT, WORK_ITEM_TYPE_ENUM_ISSUE].includes(issueType)) {
-    return issueType;
-  }
-  return null;
-}
-
-function getRoutes() {
+function getRoutes(isGroup) {
   const routes = [
     {
-      path: `/:type(${generateTypeRegex(WORK_ITEM_BASE_ROUTE_MAP)})`,
-      name: ROUTES.index,
-      component: WorkItemList,
-    },
-    {
-      path: `/:type(${generateTypeRegex(WORK_ITEM_BASE_ROUTE_MAP)})/new`,
-      name: ROUTES.new,
-      component: CreateWorkItem,
-      props: ({ params, query }) => ({
-        workItemTypeEnum:
-          query.type || getIssueTypeEnumFromDocument() || WORK_ITEM_BASE_ROUTE_MAP[params.type],
-      }),
-    },
-    {
-      path: `/:type(${generateTypeRegex(WORK_ITEM_BASE_ROUTE_MAP)})/:iid`,
+      path: '/:iid',
       name: ROUTES.workItem,
-      component: WorkItemDetail,
+      component: () => import('../pages/work_item_root.vue'),
       props: true,
       children: [
         {
           name: ROUTES.design,
-          path: 'designs/:id?',
+          path: 'designs/:id',
           component: DesignDetail,
-          beforeEnter(to, _, next) {
-            if (to.params.id) {
-              if (typeof to.params.id === 'string') {
-                next();
-              }
-            } else {
-              // If no ID route to main work item view.
-              // This supports design version notes with format /designs?version=##
-              next({
-                name: ROUTES.workItem,
-                params: to.params,
-                query: to.query,
-              });
+          beforeEnter({ params: { id } }, _, next) {
+            if (typeof id === 'string') {
+              next();
             }
           },
           props: ({ params: { id, iid } }) => ({ id, iid }),
@@ -73,6 +24,22 @@ function getRoutes() {
       ],
     },
   ];
+
+  if (isGroup) {
+    routes.unshift({
+      path: '/',
+      name: ROUTES.index,
+      component: WorkItemList,
+    });
+  }
+
+  if (gon.features?.workItemsAlpha) {
+    routes.unshift({
+      path: '/new',
+      name: ROUTES.new,
+      component: () => import('../pages/create_work_item.vue'),
+    });
+  }
 
   return routes;
 }

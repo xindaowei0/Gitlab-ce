@@ -2,16 +2,14 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Set and configure Git protocol v2 for GitLab Self-Managed.
-title: Configuring Git Protocol v2
+description: "Set and configure Git protocol v2 for your self-managed GitLab instance."
 ---
 
-{{< details >}}
+# Configuring Git Protocol v2
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
 Git protocol v2 improves the v1 wire protocol in several ways and is
 enabled by default in GitLab for HTTP requests. To enable SSH, additional
@@ -23,13 +21,13 @@ and the [protocol documentation](https://github.com/git/git/blob/master/Document
 
 ## Prerequisites
 
-From the client side, `git` `v2.18.0` or later must be installed.
+From the client side, `git` `v2.18.0` or newer must be installed.
 
 From the server side, if we want to configure SSH we need to set the `sshd`
 server to accept the `GIT_PROTOCOL` environment.
 
 In installations using [GitLab Helm Charts](https://docs.gitlab.com/charts/)
-and [All-in-one Docker image](../install/docker/_index.md), the SSH
+and [All-in-one Docker image](../install/docker/index.md), the SSH
 service is already configured to accept the `GIT_PROTOCOL` environment. Users
 need not do anything more.
 

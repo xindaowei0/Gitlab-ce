@@ -300,7 +300,7 @@ RSpec.describe Gitlab::Ci::Parsers::Security::Common, feature_category: :vulnera
             empty_report = Gitlab::Ci::Reports::Security::Report.new(artifact.file_type, pipeline, 2.weeks.ago)
             described_class.parse!({}.to_json, empty_report)
 
-            expect(empty_report.scan).to be_nil
+            expect(empty_report.scan).to be(nil)
           end
         end
 
@@ -368,9 +368,9 @@ RSpec.describe Gitlab::Ci::Parsers::Security::Common, feature_category: :vulnera
 
             expect(all_evidences.size).to eq(7)
             expect(evidences.size).to eq(2)
-            expect(evidences).to all(be_a(::Gitlab::Ci::Reports::Security::Evidence))
-            expect(data).to all(have_values)
-            expect(summaries).to all(match(/The Origin header was changed/))
+            expect(evidences).to all( be_a(::Gitlab::Ci::Reports::Security::Evidence) )
+            expect(data).to all( have_values )
+            expect(summaries).to all( match(/The Origin header was changed/) )
           end
         end
 

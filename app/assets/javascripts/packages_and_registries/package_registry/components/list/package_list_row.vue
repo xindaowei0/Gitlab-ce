@@ -1,13 +1,13 @@
 <script>
 import {
-  GlBadge,
   GlDisclosureDropdown,
   GlDisclosureDropdownItem,
   GlFormCheckbox,
   GlIcon,
   GlTruncate,
+  GlBadge,
+  GlTooltipDirective,
 } from '@gitlab/ui';
-import ProtectedBadge from '~/vue_shared/components/badges/protected_badge.vue';
 import { s__, __ } from '~/locale';
 import ListItem from '~/vue_shared/components/registry/list_item.vue';
 import {
@@ -16,8 +16,6 @@ import {
   ERROR_PUBLISHING,
   PACKAGE_ERROR_STATUS,
   PACKAGE_DEFAULT_STATUS,
-  PACKAGE_DEPRECATED_STATUS,
-  PACKAGE_TYPE_CONAN,
   WARNING_TEXT,
 } from '~/packages_and_registries/package_registry/constants';
 import { getPackageTypeLabel } from '~/packages_and_registries/package_registry/utils';
@@ -25,22 +23,26 @@ import PackageTags from '~/packages_and_registries/shared/components/package_tag
 import PublishMessage from '~/packages_and_registries/shared/components/publish_message.vue';
 import PublishMethod from '~/packages_and_registries/package_registry/components/list/publish_method.vue';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 
 export default {
   name: 'PackageListRow',
   components: {
-    GlBadge,
     GlDisclosureDropdown,
     GlDisclosureDropdownItem,
     GlFormCheckbox,
     GlIcon,
     GlTruncate,
+    GlBadge,
     PackageTags,
     PublishMessage,
     PublishMethod,
     ListItem,
-    ProtectedBadge,
   },
+  directives: {
+    GlTooltip: GlTooltipDirective,
+  },
+  mixins: [glFeatureFlagsMixin()],
   inject: ['isGroupPage', 'canDeletePackages'],
   props: {
     packageEntity: {
@@ -83,29 +85,20 @@ export default {
         ? this.packageEntity.statusMessage
         : ERRORED_PACKAGE_TEXT;
     },
-    showBadges() {
-      return this.showTags || this.showBadgeProtected || this.showDeprecatedBadge;
-    },
     showTags() {
       return Boolean(this.packageEntity.tags?.nodes?.length);
     },
     showBadgeProtected() {
-      return this.packageEntity.protectionRuleExists;
-    },
-    showDeprecatedBadge() {
-      return this.packageEntity.status === PACKAGE_DEPRECATED_STATUS;
+      return this.glFeatures.packagesProtectedPackages && this.packageEntity.protectionRuleExists;
     },
     nonDefaultRow() {
       return this.packageEntity.status && this.packageEntity.status !== PACKAGE_DEFAULT_STATUS;
     },
     errorPackageStyle() {
       return {
-        'gl-text-danger': this.errorStatusRow,
+        'gl-text-red-500': this.errorStatusRow,
         'gl-font-normal': this.errorStatusRow,
       };
-    },
-    isPackageTypeConan() {
-      return this.packageEntity.packageType === PACKAGE_TYPE_CONAN;
     },
   },
   i18n: {
@@ -131,32 +124,20 @@ export default {
     </template>
     <template #left-primary>
       <div class="gl-mr-5 gl-flex gl-min-w-0 gl-items-center gl-gap-3" data-testid="package-name">
-        <div class="gl-gap-2 sm:gl-flex">
-          <router-link
-            v-if="containsWebPathLink"
-            :class="errorPackageStyle"
-            class="gl-min-w-0 gl-break-all gl-text-default"
-            data-testid="details-link"
-            :to="{ name: 'details', params: { id: packageId } }"
-          >
-            {{ packageEntity.name }}
-          </router-link>
-          <span v-else :class="errorPackageStyle">
-            {{ packageEntity.name }}
-          </span>
+        <router-link
+          v-if="containsWebPathLink"
+          :class="errorPackageStyle"
+          class="gl-min-w-0 gl-break-all gl-text-primary"
+          data-testid="details-link"
+          :to="{ name: 'details', params: { id: packageId } }"
+        >
+          {{ packageEntity.name }}
+        </router-link>
+        <span v-else :class="errorPackageStyle">
+          {{ packageEntity.name }}
+        </span>
 
-          <div v-if="isPackageTypeConan" data-testid="conan-metadata">
-            <span class="gl-hidden sm:gl-inline">&middot;</span>
-            <span class="gl-font-normal gl-text-subtle" data-testid="package-username">
-              {{ packageEntity.metadata.packageUsername }}
-            </span>
-            <gl-badge class="gl-ml-2" variant="info" data-testid="package-channel">
-              {{ packageEntity.metadata.packageChannel }}
-            </gl-badge>
-          </div>
-        </div>
-
-        <div v-if="showBadges" class="gl-flex gl-gap-3">
+        <div v-if="showTags || showBadgeProtected" class="gl-flex gl-gap-3">
           <package-tags
             v-if="showTags"
             :tags="packageEntity.tags.nodes"
@@ -164,13 +145,13 @@ export default {
             :tag-display-limit="1"
           />
 
-          <protected-badge
+          <gl-badge
             v-if="showBadgeProtected"
-            :tooltip-text="$options.i18n.badgeProtectedTooltipText"
-          />
-
-          <gl-badge v-if="showDeprecatedBadge" variant="warning">
-            {{ s__('PackageRegistry|deprecated') }}
+            v-gl-tooltip="{ title: $options.i18n.badgeProtectedTooltipText }"
+            icon-size="sm"
+            variant="neutral"
+          >
+            {{ __('protected') }}
           </gl-badge>
         </div>
       </div>
@@ -188,7 +169,7 @@ export default {
         />
         <span class="gl-ml-2" data-testid="package-type">&middot; {{ packageType }}</span>
       </div>
-      <div v-else class="gl-text-danger">
+      <div v-else class="gl-text-red-500">
         <gl-icon name="warning" :aria-label="$options.i18n.warning" data-testid="warning-icon" />
         <span data-testid="error-message"
           >{{ $options.i18n.errorPublishing }} &middot; {{ errorStatusMessage }}</span
@@ -218,13 +199,11 @@ export default {
         text-sr-only
         no-caret
       >
-        <gl-disclosure-dropdown-item
-          data-testid="action-delete"
-          variant="danger"
-          @action="$emit('delete')"
-        >
+        <gl-disclosure-dropdown-item data-testid="action-delete" @action="$emit('delete')">
           <template #list-item>
-            {{ $options.i18n.deletePackage }}
+            <span class="gl-text-red-500">
+              {{ $options.i18n.deletePackage }}
+            </span>
           </template>
         </gl-disclosure-dropdown-item>
       </gl-disclosure-dropdown>

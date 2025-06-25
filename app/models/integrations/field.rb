@@ -12,7 +12,7 @@ module Integrations
       non_empty_password_title
     ].concat(BOOLEAN_ATTRIBUTES).freeze
 
-    TYPES = %i[text textarea password checkbox number string_array select].freeze
+    TYPES = %i[text textarea password checkbox select].freeze
 
     attr_reader :name, :integration_class
 
@@ -63,16 +63,7 @@ module Integrations
     end
 
     def api_type
-      case type
-      when :checkbox
-        ::API::Integrations::Boolean
-      when :number
-        Integer
-      when :string_array
-        Array[String]
-      else
-        String
-      end
+      checkbox? ? ::API::Integrations::Boolean : String
     end
 
     private

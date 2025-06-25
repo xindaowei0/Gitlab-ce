@@ -1,5 +1,4 @@
 <script>
-import { GlSprintf } from '@gitlab/ui';
 import { s__, __ } from '~/locale';
 import { createAlert } from '~/alert';
 import { visitUrlWithAlerts } from '~/lib/utils/url_utility';
@@ -10,24 +9,21 @@ import {
   FORM_FIELD_DESCRIPTION,
   FORM_FIELD_AVATAR,
 } from '~/organizations/shared/constants';
-import FormErrorsAlert from '~/organizations/shared/components/errors_alert.vue';
 import SettingsBlock from '~/vue_shared/components/settings/settings_block.vue';
-import HelpPageLink from '~/vue_shared/components/help_page_link/help_page_link.vue';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
 import { TYPE_ORGANIZATION } from '~/graphql_shared/constants';
+import FormErrorsAlert from '~/vue_shared/components/form/errors_alert.vue';
 import organizationUpdateMutation from '../graphql/mutations/organization_update.mutation.graphql';
 
 export default {
   name: 'OrganizationSettings',
-  components: { NewEditForm, SettingsBlock, FormErrorsAlert, HelpPageLink, GlSprintf },
+  components: { NewEditForm, SettingsBlock, FormErrorsAlert },
   inject: ['organization'],
   i18n: {
     submitButtonText: __('Save changes'),
     settingsBlock: {
       title: s__('Organization|Organization settings'),
-      description: s__(
-        'Organization|Update your organization name, description, and avatar. %{linkStart}Learn more about organizations%{linkEnd}.',
-      ),
+      description: s__('Organization|Update your organization name, description, and avatar.'),
     },
     errorMessage: s__(
       'Organization|An error occurred updating your organization. Please try again.',
@@ -35,16 +31,6 @@ export default {
     successMessage: s__('Organization|Organization was successfully updated.'),
   },
   fieldsToRender: [FORM_FIELD_NAME, FORM_FIELD_ID, FORM_FIELD_DESCRIPTION, FORM_FIELD_AVATAR],
-  props: {
-    id: {
-      type: String,
-      required: true,
-    },
-    expanded: {
-      type: Boolean,
-      required: true,
-    },
-  },
   data() {
     return {
       loading: false,
@@ -114,21 +100,9 @@ export default {
 </script>
 
 <template>
-  <settings-block
-    :id="id"
-    :expanded="expanded"
-    :title="$options.i18n.settingsBlock.title"
-    @toggle-expand="$emit('toggle-expand', $event)"
-  >
-    <template #description>
-      <gl-sprintf :message="$options.i18n.settingsBlock.description">
-        <template #link="{ content }">
-          <help-page-link href="user/organization/_index.md" target="_blank">{{
-            content
-          }}</help-page-link>
-        </template>
-      </gl-sprintf>
-    </template>
+  <settings-block id="organization-settings" default-expanded>
+    <template #title>{{ $options.i18n.settingsBlock.title }}</template>
+    <template #description>{{ $options.i18n.settingsBlock.description }}</template>
     <template #default>
       <form-errors-alert v-model="errors" :scroll-on-error="true" />
       <new-edit-form

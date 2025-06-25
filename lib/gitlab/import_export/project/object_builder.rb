@@ -25,7 +25,6 @@ module Gitlab
           return find_diff_commit_user if diff_commit_user?
           return find_diff_commit if diff_commit?
           return find_work_item_type if work_item_type?
-          return find_pipeline if pipeline?
 
           super
         end
@@ -101,10 +100,6 @@ module Gitlab
           author = row.delete('commit_author')
           committer = row.delete('committer')
 
-          # We temporarily add 'project' to the attributes for DiffCommitUser processing,
-          # but MergeRequestDiffCommit doesn't have a project_id column, so we remove it
-          row.delete('project')
-
           row['commit_author'] = author ||
             find_or_create_diff_commit_user(aname, amail)
 
@@ -116,12 +111,7 @@ module Gitlab
 
         def find_or_create_diff_commit_user(name, email)
           find_with_cache([MergeRequest::DiffCommitUser, name, email]) do
-            MergeRequest::DiffCommitUser.find_or_create(
-              name,
-              email,
-              project.organization_id,
-              with_organization: Feature.enabled?(:add_organization_to_diff_commit_users, project)
-            )
+            MergeRequest::DiffCommitUser.find_or_create(name, email)
           end
         end
 
@@ -155,10 +145,6 @@ module Gitlab
 
         def work_item_type?
           klass == ::WorkItems::Type
-        end
-
-        def pipeline?
-          klass == ::Ci::Pipeline
         end
 
         # If an existing group milestone used the IID
@@ -196,12 +182,6 @@ module Gitlab
               ::WorkItems::Type.default_issue_type
             end
           end
-        end
-
-        def find_pipeline
-          # Here we should referencing only existing pipelines
-          # Only the 'iid' and `project` attributes should be present
-          ::Ci::Pipeline.find_by(iid: attributes['iid'], project_id: project.id)
         end
       end
     end

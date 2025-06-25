@@ -3,14 +3,11 @@ import axios from '../lib/utils/axios_utils';
 import { buildApiUrl } from './api_utils';
 
 const GROUP_PATH = '/api/:version/groups/:id';
-const GROUP_RESTORE_PATH = '/api/:version/groups/:id/restore';
 const GROUPS_PATH = '/api/:version/groups.json';
 const GROUP_MEMBERS_PATH = '/api/:version/groups/:id/members';
-const GROUP_MEMBER_PATH = '/api/:version/groups/:id/members/:user_id';
 const GROUP_ALL_MEMBERS_PATH = '/api/:version/groups/:id/members/all';
 const DESCENDANT_GROUPS_PATH = '/api/:version/groups/:id/descendant_groups';
 const GROUP_TRANSFER_LOCATIONS_PATH = 'api/:version/groups/:id/transfer_locations';
-const SHARED_GROUPS_PATH = 'api/:version/groups/:id/groups/shared';
 
 // eslint-disable-next-line max-params
 const axiosGet = (url, query, options, callback, axiosOptions = {}) => {
@@ -60,12 +57,6 @@ export function deleteGroup(groupId) {
   return axios.delete(url);
 }
 
-export function restoreGroup(groupId) {
-  const url = buildApiUrl(GROUP_RESTORE_PATH).replace(':id', groupId);
-
-  return axios.post(url);
-}
-
 export const getGroupTransferLocations = (groupId, params = {}) => {
   const url = buildApiUrl(GROUP_TRANSFER_LOCATIONS_PATH).replace(':id', groupId);
   const defaultParams = { per_page: DEFAULT_PER_PAGE };
@@ -80,23 +71,7 @@ export const getGroupMembers = (groupId, inherited = false, params = {}) => {
   return axios.get(url, { params });
 };
 
-export const deleteGroupMember = (groupId, userId) => {
-  const url = buildApiUrl(GROUP_MEMBER_PATH).replace(':id', groupId).replace(':user_id', userId);
-
-  return axios.delete(url);
-};
-
 export const createGroup = (params) => {
   const url = buildApiUrl(GROUPS_PATH);
   return axios.post(url, params);
 };
-
-export const getSharedGroups = (groupId, params = {}) => {
-  const url = buildApiUrl(SHARED_GROUPS_PATH).replace(':id', groupId);
-  const defaultParams = { per_page: DEFAULT_PER_PAGE };
-
-  return axios.get(url, { params: { ...defaultParams, ...params } });
-};
-
-// no-op: See EE code for implementation
-export const fetchGroupEnterpriseUsers = () => {};

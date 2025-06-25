@@ -21,22 +21,8 @@ describe('VisibilityLevel', () => {
     },
   };
 
-  const defaultPropsData = {
-    id: 'organization-settings-visibility',
-    expanded: false,
-  };
-
-  const createComponent = ({ propsData = {} } = {}) => {
-    wrapper = mountExtended(VisibilityLevel, {
-      provide: defaultProvide,
-      propsData: {
-        ...defaultPropsData,
-        ...propsData,
-      },
-      stubs: {
-        SettingsBlock,
-      },
-    });
+  const createComponent = () => {
+    wrapper = mountExtended(VisibilityLevel, { provide: defaultProvide });
   };
 
   const findSettingsBlock = () => wrapper.findComponent(SettingsBlock);
@@ -47,19 +33,10 @@ describe('VisibilityLevel', () => {
     createComponent();
   });
 
-  it('renders settings block with correct props and description', () => {
-    expect(findSettingsBlock().props()).toEqual({ title: 'Visibility', ...defaultPropsData });
-    expect(findSettingsBlock().text()).toContain('Choose organization visibility level.');
-  });
-
-  describe('when SettingsBlock component emits `toggle-expand` event', () => {
-    beforeEach(() => {
-      findSettingsBlock().vm.$emit('toggle-expand', true);
-    });
-
-    it('emits `toggle-expand` event', () => {
-      expect(wrapper.emitted('toggle-expand')).toEqual([[true]]);
-    });
+  it('renders settings block with title and description', () => {
+    expect(findSettingsBlock().text()).toContain(
+      'Visibility Choose organization visibility level.',
+    );
   });
 
   it('renders visibility level field with the current visibility as the only option', () => {
@@ -73,7 +50,7 @@ describe('VisibilityLevel', () => {
   it('renders label description with link to docs', () => {
     expect(wrapper.text()).toContain('Who can see this organization?');
     expect(findHelpPageLink().props()).toEqual({
-      href: 'user/organization/_index',
+      href: 'user/organization/index',
       anchor: 'view-an-organizations-visibility-level',
     });
     expect(findHelpPageLink().text()).toBe('Learn more about visibility levels');

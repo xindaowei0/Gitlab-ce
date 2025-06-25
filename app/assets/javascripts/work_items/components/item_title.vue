@@ -11,7 +11,7 @@ export default {
     placeholder: {
       type: String,
       required: false,
-      default: __('Add a title…'),
+      default: __('Add a title...'),
     },
     disabled: {
       type: Boolean,
@@ -65,8 +65,8 @@ export default {
       :aria-label="__('Title')"
       :data-placeholder="placeholder"
       :contenteditable="!disabled"
-      class="gl-border -gl-ml-4 gl-block gl-rounded-base gl-px-4 gl-py-3"
-      :class="{ 'gl-pseudo-placeholder hover:gl-border-strong': !disabled }"
+      class="hide-unfocused-input-decoration gl-border -gl-ml-4 gl-block gl-rounded-base gl-px-4 gl-py-3"
+      :class="{ 'gl-pseudo-placeholder hover:gl-border-gray-200': !disabled }"
       @paste="handlePaste"
       @blur="handleBlur"
       @keyup="handleInput"

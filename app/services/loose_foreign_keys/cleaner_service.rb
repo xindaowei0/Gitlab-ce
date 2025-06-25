@@ -41,7 +41,7 @@ module LooseForeignKeys
                 delete_query
               elsif async_nullify?
                 update_query
-              elsif update_column_to?
+              elsif update_column_to? && Feature.enabled?(:loose_foreign_keys_update_column_to, Feature.current_request)
                 update_target_column_query
               else
                 logger.error("Invalid on_delete argument: #{loose_foreign_key_definition.on_delete}")
@@ -72,7 +72,7 @@ module LooseForeignKeys
       query = Arel::DeleteManager.new
       query.from(quoted_table_name)
 
-      add_in_query_with_limit(query, loose_foreign_key_definition.options[:delete_limit] || DELETE_LIMIT)
+      add_in_query_with_limit(query, DELETE_LIMIT)
     end
 
     def update_query
@@ -109,9 +109,6 @@ module LooseForeignKeys
       in_query = Arel::SelectManager.new
       in_query.from(quoted_table_name)
       in_query.where(arel_table[loose_foreign_key_definition.column].in(deleted_parent_records.map(&:primary_key_value)))
-      loose_foreign_key_definition.options[:conditions]&.each do |condition|
-        in_query.where(arel_table[condition[:column]].eq(condition[:value]))
-      end
       in_query.projections = primary_keys
       in_query.take(limit)
       in_query.lock(Arel.sql('FOR UPDATE SKIP LOCKED')) if with_skip_locked

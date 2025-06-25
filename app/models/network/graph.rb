@@ -27,8 +27,12 @@ module Network
       # https://gitlab.com/gitlab-org/gitlab-foss/issues/58013
       Gitlab::GitalyClient.allow_n_plus_1_calls do
         # Decorate with app/model/network/commit.rb
-        list_commits(count_to_display_commit_in_center).map do |commit|
-          Network::Commit.new(commit)
+        if Feature.enabled?(:use_list_commits_rpc_network_graph, @project, type: :gitlab_com_derisk)
+          list_commits.map { |commit| Network::Commit.new(commit) }
+        else
+          find_commits(count_to_display_commit_in_center).map do |commit|
+            Network::Commit.new(commit)
+          end
         end
       end
     end
@@ -70,7 +74,7 @@ module Network
       offset = -1
       skip = 0
       while offset == -1
-        tmp_commits = list_commits(skip)
+        tmp_commits = find_commits(skip)
 
         if tmp_commits.present?
           index = tmp_commits.index do |c|
@@ -111,14 +115,13 @@ module Network
       end
     end
 
-    def list_commits(skip = 0)
-      Gitlab::SafeRequestStore.fetch([@project, :network_graph_commits, skip]) do
+    def list_commits
+      Gitlab::SafeRequestStore.fetch([@project, :network_graph_commits, @commit.id]) do
         opts = {
           revisions: %w[--tags --branches],
           pagination_params: { limit: self.class.max_count },
           reverse: false,
-          order: :date,
-          skip: skip
+          order: :date
         }
 
         if @filter_ref

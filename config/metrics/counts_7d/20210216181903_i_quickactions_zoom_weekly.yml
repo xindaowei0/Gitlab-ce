@@ -11,7 +11,10 @@ instrumentation_class: RedisHLLMetric
 options:
   events:
   - i_quickactions_zoom
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate

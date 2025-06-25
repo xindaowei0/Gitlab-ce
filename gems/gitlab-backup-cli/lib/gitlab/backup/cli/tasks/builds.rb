@@ -7,14 +7,14 @@ module Gitlab
         class Builds < Task
           def self.id = 'builds'
 
-          def human_name = 'CI Builds'
+          def human_name = _('builds')
 
           def destination_path = 'builds.tar.gz'
 
           private
 
           def target
-            Gitlab::Backup::Cli::Targets::Files.new(context, storage_path)
+            ::Backup::Targets::Files.new(nil, storage_path, options: options)
           end
 
           def storage_path = context.ci_builds_path

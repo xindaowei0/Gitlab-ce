@@ -26,30 +26,26 @@ RSpec.describe Projects::UpdateService, feature_category: :groups_and_projects d
   describe '#execute' do
     let(:admin) { create(:admin) }
 
-    let_it_be(:guest) { create(:user) }
     let_it_be(:maintainer) { create(:user) }
     let_it_be(:developer) { create(:user) }
     let_it_be(:owner) { create(:user) }
 
-    before do
-      stub_container_registry_config(enabled: false)
-    end
-
     context 'when changing restrict_user_defined_variables' do
       using RSpec::Parameterized::TableSyntax
 
-      where(:current_user_role, :project_minimum_role, :to_value, :expected_value, :expected_role, :status) do
-        :owner      | :maintainer | false | false | :developer  | :success
-        :owner      | :developer  | true  | true  | :maintainer | :success
-        :maintainer | :maintainer | false | false | :developer  | :success
-        :maintainer | :maintainer | false | false | :developer  | :success
-        :maintainer | :owner      | false | true  | :owner      | :api_error
-        :maintainer | :developer  | true  | true  | :maintainer | :success
-        :maintainer | :owner      | true  | true  | :owner      | :success
-        :developer  | :owner      | false | true  | :owner      | :api_error
-        :developer  | :maintainer | false | true  | :maintainer | :api_error
-        :developer  | :developer  | true  | false | :developer  | :api_error
-        :guest      | :developer  | true  | false | :developer  | :api_error
+      where(:current_user_role, :project_minimum_role, :from_value, :to_value, :status) do
+        :owner      | :developer  | true  | false | :success
+        :owner      | :maintainer | true  | false | :success
+        :owner      | :developer  | false | true  | :success
+        :owner      | :maintainer | false | true  | :success
+        :maintainer | :developer  | true  | false | :success
+        :maintainer | :maintainer | true  | false | :success
+        :maintainer | :owner      | true  | false | :api_error
+        :maintainer | :owner      | false | true  | :api_error
+        :maintainer | :owner      | true  | true  | :success
+        :developer  | :owner      | true  | false | :api_error
+        :developer  | :developer  | true  | false | :api_error
+        :developer  | :maintainer | true  | false | :api_error
       end
 
       with_them do
@@ -59,20 +55,16 @@ RSpec.describe Projects::UpdateService, feature_category: :groups_and_projects d
           project.add_maintainer(maintainer)
           project.add_developer(developer)
           project.add_owner(owner)
-          project.add_guest(guest)
 
           ci_cd_settings = project.ci_cd_settings
-          ci_cd_settings[:pipeline_variables_minimum_override_role] = project_minimum_role
+          ci_cd_settings.pipeline_variables_minimum_override_role = project_minimum_role
+          ci_cd_settings.restrict_user_defined_variables = from_value
           ci_cd_settings.save!
         end
 
         it 'allows/disallows to change restrict_user_defined_variables' do
           result = update_project(project, current_user, restrict_user_defined_variables: to_value)
           expect(result[:status]).to eq(status)
-
-          project.reload
-          expect(project.restrict_user_defined_variables?).to eq(expected_value)
-          expect(project.ci_pipeline_variables_minimum_override_role).to eq(expected_role.to_s)
         end
       end
     end
@@ -80,16 +72,18 @@ RSpec.describe Projects::UpdateService, feature_category: :groups_and_projects d
     context 'when changing ci_pipeline_variables_minimum_override_role' do
       using RSpec::Parameterized::TableSyntax
 
-      where(:current_user_role, :from_value, :to_value, :status) do
-        :owner      | :owner      | :developer  | :success
-        :owner      | :owner      | :maintainer | :success
-        :owner      | :developer  | :maintainer | :success
-        :owner      | :maintainer | :owner      | :success
-        :maintainer | :owner      | :developer  | :api_error
-        :maintainer | :owner      | :maintainer | :api_error
-        :maintainer | :developer  | :maintainer | :success
-        :maintainer | :maintainer | :owner      | :api_error
-        :developer  | :maintainer | :owner      | :api_error
+      where(:current_user_role, :restrict_user_defined_variables, :from_value, :to_value, :status) do
+        :owner      | true  | :owner      | :developer  | :success
+        :owner      | true  | :owner      | :maintainer | :success
+        :owner      | true  | :developer  | :maintainer | :success
+        :owner      | true  | :maintainer | :owner      | :success
+        :maintainer | true  | :owner      | :developer  | :api_error
+        :maintainer | true  | :owner      | :maintainer | :api_error
+        :maintainer | true  | :developer  | :maintainer | :success
+        :maintainer | true  | :maintainer | :owner      | :api_error
+        :owner      | false | :owner      | :maintainer | :success
+        :maintainer | false | :owner      | :developer  | :api_error
+        :maintainer | false | :maintainer | :owner      | :api_error
       end
 
       with_them do
@@ -101,54 +95,14 @@ RSpec.describe Projects::UpdateService, feature_category: :groups_and_projects d
           project.add_owner(owner)
 
           ci_cd_settings = project.ci_cd_settings
-          ci_cd_settings[:pipeline_variables_minimum_override_role] = from_value
+          ci_cd_settings.pipeline_variables_minimum_override_role = from_value
+          ci_cd_settings.restrict_user_defined_variables = restrict_user_defined_variables
           ci_cd_settings.save!
         end
 
         it 'allows/disallows to change ci_pipeline_variables_minimum_override_role' do
           result = update_project(project, current_user, ci_pipeline_variables_minimum_override_role: to_value.to_s)
           expect(result[:status]).to eq(status)
-        end
-      end
-
-      context 'when changing both restrict_user_defined_variables and ci_pipeline_variables_minimum_override_role' do
-        using RSpec::Parameterized::TableSyntax
-
-        where(:current_user_role, :to_restrict, :from_role, :to_role, :expected_restrict, :expected_role, :status) do
-          :owner      | false | :owner      | :developer  | false | :developer  | :success
-          :owner      | false | :owner      | :maintainer | true  | :maintainer | :success
-          :owner      | true  | :developer  | :maintainer | true  | :maintainer | :success
-          :owner      | true  | :maintainer | :developer  | false | :developer  | :success
-          :maintainer | false | :owner      | :developer  | true  | :owner      | :api_error
-          :maintainer | true  | :developer  | :maintainer | true  | :maintainer | :success
-          :maintainer | true  | :maintainer | :developer  | false | :developer  | :success
-          :developer  | false | :maintainer | :owner      | true  | :maintainer | :api_error
-          :developer  | true  | :owner      | :maintainer | true  | :owner      | :api_error
-        end
-
-        with_them do
-          let(:current_user) { public_send(current_user_role) }
-
-          before do
-            project.add_maintainer(maintainer)
-            project.add_developer(developer)
-            project.add_owner(owner)
-
-            ci_cd_settings = project.ci_cd_settings
-            ci_cd_settings[:pipeline_variables_minimum_override_role] = from_role
-            ci_cd_settings.save!
-          end
-
-          it 'allows/disallows changes to both settings' do
-            result = update_project(project, current_user,
-              restrict_user_defined_variables: to_restrict,
-              ci_pipeline_variables_minimum_override_role: to_role.to_s)
-            expect(result[:status]).to eq(status)
-
-            project.reload
-            expect(project.restrict_user_defined_variables?).to eq(expected_restrict)
-            expect(project.ci_pipeline_variables_minimum_override_role).to eq(expected_role.to_s)
-          end
         end
       end
     end
@@ -509,12 +463,6 @@ RSpec.describe Projects::UpdateService, feature_category: :groups_and_projects d
     end
 
     context 'when archiving a project' do
-      before do
-        allow(Projects::UnlinkForkService).to receive(:new).and_return(unlink_fork_service)
-      end
-
-      let(:unlink_fork_service) { instance_double(Projects::UnlinkForkService, execute: true) }
-
       it_behaves_like 'publishing Projects::ProjectAttributesChangedEvent',
         params: { archived: true },
         attributes: %w[updated_at archived]
@@ -527,38 +475,6 @@ RSpec.describe Projects::UpdateService, feature_category: :groups_and_projects d
             namespace_id: project.namespace_id,
             root_namespace_id: project.root_namespace.id
           )
-      end
-
-      context 'when the destroy_fork_network_on_archive feature flag is enabled' do
-        context 'when project is being archived' do
-          it 'calls UnlinkForkService' do
-            project.update!(archived: false)
-
-            expect(Projects::UnlinkForkService).to receive(:new).with(project, user).and_return(unlink_fork_service)
-
-            update_project(project, user, archived: true)
-          end
-        end
-
-        context 'when project is not being archived' do
-          it 'does not call UnlinkForkService' do
-            expect(Projects::UnlinkForkService).not_to receive(:new)
-
-            update_project(project, user, archived: false)
-          end
-        end
-      end
-
-      context 'when the destroy_fork_network_on_archive feature flag is disabled' do
-        before do
-          stub_feature_flags(destroy_fork_network_on_archive: false)
-        end
-
-        it 'does not call UnlinkForkService' do
-          expect(Projects::UnlinkForkService).not_to receive(:new)
-
-          update_project(project, user, archived: true)
-        end
       end
     end
 
@@ -649,7 +565,7 @@ RSpec.describe Projects::UpdateService, feature_category: :groups_and_projects d
         end
 
         def stub_rename_base_repository_in_registry(dry_run:, result: nil)
-          options = { name: new_name, project: project }
+          options = { name: new_name }
           options[:dry_run] = true if dry_run
 
           allow(ContainerRegistry::GitlabApiClient)
@@ -659,7 +575,7 @@ RSpec.describe Projects::UpdateService, feature_category: :groups_and_projects d
         end
 
         def expect_rename_of_base_repository_in_registry(dry_run:, path: nil)
-          options = { name: new_name, project: project }
+          options = { name: new_name }
           options[:dry_run] = true if dry_run
 
           expect(ContainerRegistry::GitlabApiClient)
@@ -757,28 +673,6 @@ RSpec.describe Projects::UpdateService, feature_category: :groups_and_projects d
 
         expect { update_project(project, maintainer, emails_enabled: false) }
           .not_to change { project.emails_enabled }
-      end
-    end
-
-    context 'when updating #max_artifacts_size' do
-      context 'for users who have the ability to update max_artifacts_size', :enable_admin_mode do
-        let(:admin_user) { create(:admin) }
-
-        it 'updates max_artifacts_size' do
-          expect { update_project(project, admin_user, max_artifacts_size: 10) }
-            .to change { project.max_artifacts_size }
-                  .to(10)
-        end
-      end
-
-      context 'for users who do not have the ability to update max_artifacts_size' do
-        it 'does not update max_artifacts_size' do
-          maintainer = create(:user)
-          project.add_member(maintainer, :maintainer)
-
-          expect { update_project(project, maintainer, max_artifacts_size: 10) }
-            .not_to change { project.max_artifacts_size }
-        end
       end
     end
 
@@ -894,8 +788,6 @@ RSpec.describe Projects::UpdateService, feature_category: :groups_and_projects d
           .to receive(:access_allowed?).with(user, 'default_label') { true }
 
         update_project(project, user, { external_authorization_classification_label: '' })
-
-        expect(project.reload.external_authorization_classification_label).to eq('default_label')
       end
 
       it 'does not check the label when it does not change' do
@@ -1075,216 +967,6 @@ RSpec.describe Projects::UpdateService, feature_category: :groups_and_projects d
 
           expect { update_project(project, user, project_setting_attributes: { pages_unique_domain_enabled: false }) }
             .not_to change { project.project_setting.pages_unique_domain_enabled }
-        end
-      end
-    end
-
-    describe 'when updating pages primary domain', feature_category: :pages do
-      let(:domain_present) { true }
-
-      before do
-        stub_pages_setting(enabled: true)
-        allow(project).to receive(:pages_domain_present?).and_return(domain_present)
-      end
-
-      context 'when selecting an existing domain' do
-        it 'updates the pages primary domain setting' do
-          expect { update_project(project, user, project_setting_attributes: { pages_primary_domain: "http://example.com" }) }
-            .to change { project.project_setting.pages_primary_domain }
-                  .from(nil).to("http://example.com")
-        end
-      end
-
-      context 'when clearing the primary domain' do
-        let(:project_settings) { create(:project_setting, pages_primary_domain: "http://example.com") }
-        let(:project) { build(:project, project_setting: project_settings) }
-
-        it 'removes the pages primary domain setting' do
-          expect(project.project_setting.pages_primary_domain).to eq("http://example.com")
-
-          expect { update_project(project, user, project_setting_attributes: { pages_primary_domain: "" }) }
-            .to change { project.project_setting.pages_primary_domain }
-                  .from("http://example.com").to(nil)
-        end
-      end
-
-      context 'when selecting a non-existing domain' do
-        let(:domain_present) { false }
-
-        it 'returns an error to the user' do
-          result = update_project(project, user, project_setting_attributes: { pages_primary_domain: "http://example.com" })
-
-          expect(result).to include(status: :error)
-          expect(result[:message]).to include(_("The `pages_primary_domain` attribute is missing from the domain list in the Pages project configuration. Assign `pages_primary_domain` to the Pages project or reset it."))
-
-          expect(project.project_setting.pages_primary_domain).to be_nil
-        end
-      end
-    end
-
-    describe 'when project has missing CI/CD settings record' do
-      before do
-        project.ci_cd_settings.destroy!
-        project.reload
-      end
-
-      it 'does not fail and creates a ci_cd_settings record for the project' do
-        result = update_project(project, user, topics: 'topics')
-        expect(result[:status]).to eq(:success)
-
-        expect(project.reload.ci_cd_settings).to be_present
-      end
-    end
-
-    describe 'when updating ci_inbound_job_token_scope_enabled' do
-      let(:category) { described_class }
-      let(:user) { admin }
-
-      subject(:service_action) { update_project(project, admin, ci_inbound_job_token_scope_enabled: ci_inbound_job_token_scope_enabled) }
-
-      context 'when it is changed from false to true' do
-        let(:ci_inbound_job_token_scope_enabled) { true }
-
-        before do
-          project.update!(ci_inbound_job_token_scope_enabled: false)
-          project.reload
-        end
-
-        it 'updates the setting' do
-          service_action
-          expect(project.reload.ci_inbound_job_token_scope_enabled).to eq(true)
-        end
-
-        it_behaves_like 'internal event tracking' do
-          let(:event) { 'enable_inbound_job_token_scope' }
-        end
-      end
-
-      context 'when it is changed from true to false' do
-        let(:ci_inbound_job_token_scope_enabled) { false }
-
-        before do
-          project.update!(ci_inbound_job_token_scope_enabled: true)
-          project.reload
-        end
-
-        it 'updates the setting' do
-          service_action
-          expect(project.reload.ci_inbound_job_token_scope_enabled).to eq(false)
-        end
-
-        it_behaves_like 'internal event tracking' do
-          let(:event) { 'disable_inbound_job_token_scope' }
-        end
-      end
-
-      context 'when current value is true and is unchanged' do
-        let(:ci_inbound_job_token_scope_enabled) { true }
-
-        before do
-          project.update!(ci_inbound_job_token_scope_enabled: true)
-          project.reload
-        end
-
-        it 'does not trigger event' do
-          expect { service_action }.not_to trigger_internal_events('enable_inbound_job_token_scope')
-        end
-      end
-
-      context 'when current value is false and is unchanged' do
-        let(:ci_inbound_job_token_scope_enabled) { false }
-
-        before do
-          project.update!(ci_inbound_job_token_scope_enabled: false)
-          project.reload
-        end
-
-        it 'does not trigger event' do
-          expect { service_action }.not_to trigger_internal_events('disable_inbound_job_token_scope')
-        end
-      end
-    end
-
-    describe 'with `remove_deletion_schedule` param' do
-      subject(:service_action) { update_project(project, admin, **params) }
-
-      context 'when true' do
-        let(:params) { { remove_deletion_schedule: true } }
-
-        context 'when project is marked for deletion' do
-          let_it_be_with_reload(:project) { create(:project, :aimed_for_deletion) }
-
-          it 'destroys deletion schedule' do
-            service_action
-
-            expect(project.project_namespace.reload.deletion_schedule).to be_nil
-          end
-
-          context 'when deletion schedule destroy failed' do
-            before do
-              allow(project.deletion_schedule)
-                .to receive(:destroy!).and_raise(ActiveRecord::RecordNotDestroyed, 'destroy failed')
-            end
-
-            it 'returns error result', :aggregate_failures do
-              result = service_action
-
-              expect(result[:status]).to eq(:error)
-              expect(result[:message]).to eq('Project could not be updated!')
-            end
-
-            it 'does not destroy deletion schedule' do
-              service_action
-
-              expect(project.project_namespace.reload.deletion_schedule).not_to be_nil
-            end
-
-            context 'when updating other columns' do
-              let(:params) { { remove_deletion_schedule: true, description: 'new' } }
-
-              it 'does not persist other changes' do
-                service_action
-
-                expect(project.reload.description).not_to eq('new')
-              end
-            end
-          end
-
-          context 'when `replicate_deletion_schedule_operations` flag is disabled' do
-            before do
-              stub_feature_flags(replicate_deletion_schedule_operations: false)
-            end
-
-            it 'does not destroy deletion schedule', :aggregate_failures do
-              result = service_action
-
-              expect(result[:status]).to eq(:success)
-              expect(project.project_namespace.reload.deletion_schedule).not_to be_nil
-            end
-          end
-        end
-
-        context 'when project is not marked for deletion' do
-          let_it_be(:project) { create(:project) }
-
-          it 'does not raise error' do
-            result = service_action
-
-            expect(result[:status]).to eq(:success)
-          end
-        end
-      end
-
-      context 'when false' do
-        let_it_be(:project) { create(:project, :aimed_for_deletion) }
-
-        let(:params) { { remove_deletion_schedule: false } }
-
-        it 'does not destroy deletion schedule', :aggregate_failures do
-          result = service_action
-
-          expect(result[:status]).to eq(:success)
-          expect(project.project_namespace.reload.deletion_schedule).not_to be_nil
         end
       end
     end

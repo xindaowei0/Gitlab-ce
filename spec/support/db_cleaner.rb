@@ -2,10 +2,7 @@
 
 module DbCleaner
   def all_connection_classes
-    ::ActiveRecord::Base.connection_handler
-      .connection_pool_list(:writing)
-      .map { |pool| pool.connection.connection_class }
-      .uniq
+    ::TestProf::BeforeAll::Adapters::ActiveRecord.all_connections.map(&:connection_class).uniq
   end
 
   def delete_from_all_tables!(except: [])
@@ -112,29 +109,8 @@ module DbCleaner
       connection.execute(cmd)
     end
 
-    ActiveRecord::Base.connection_handler.clear_all_connections!
+    ActiveRecord::Base.clear_all_connections! # rubocop:disable Database/MultipleDatabases
   end
 end
 
 DbCleaner.prepend_mod_with('DbCleaner')
-
-# We patch the establish_master_connection so that it establishes a connection
-# using a ActiveRecord::DatabaseConfigurations::HashConfig instead of a hash.
-#
-# Using a HashConfig avoids resetting the name of the connection.
-module PostgreSQLDatabaseTasksPatch
-  def establish_master_connection
-    establish_connection(
-      ActiveRecord::DatabaseConfigurations::HashConfig.new(
-        db_config.env_name,
-        db_config.name,
-        db_config.configuration_hash.merge(
-          database: "postgres",
-          schema_search_path: "public"
-        )
-      )
-    )
-  end
-end
-
-ActiveRecord::Tasks::PostgreSQLDatabaseTasks.prepend(PostgreSQLDatabaseTasksPatch)

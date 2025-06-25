@@ -39,7 +39,7 @@ class Admin::GroupsController < Admin::ApplicationController
 
   def create
     response = ::Groups::CreateService.new(current_user,
-      group_params.with_defaults(organization_id: Current.organization.id)).execute
+      group_params.with_defaults(organization_id: Current.organization_id)).execute
     @group = response[:group]
 
     if response.success?
@@ -53,7 +53,7 @@ class Admin::GroupsController < Admin::ApplicationController
   def update
     @group.build_admin_note unless @group.admin_note
 
-    if Groups::UpdateService.new(@group, current_user, group_params).execute
+    if @group.update(group_params)
       unless Gitlab::Utils.to_boolean(group_params['runner_registration_enabled'])
         Ci::Runners::ResetRegistrationTokenService.new(@group, current_user).execute
       end
@@ -75,7 +75,7 @@ class Admin::GroupsController < Admin::ApplicationController
   private
 
   def groups
-    Group.with_statistics.with_namespace_details.with_route
+    Group.with_statistics.with_route
   end
 
   def group

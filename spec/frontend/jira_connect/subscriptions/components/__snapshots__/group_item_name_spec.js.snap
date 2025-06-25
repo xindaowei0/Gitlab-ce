@@ -24,13 +24,13 @@ exports[`GroupItemName template matches the snapshot 1`] = `
   </div>
   <div>
     <span
-      class="!gl-text-default gl-font-bold gl-mr-3"
+      class="!gl-text-gray-900 gl-font-bold gl-mr-3"
     >
       Gitlab Org
     </span>
     <div>
       <p
-        class="!gl-mt-2 gl-mb-0 gl-text-subtle"
+        class="!gl-mt-2 gl-mb-0 gl-text-gray-600"
       >
         Open source software to collaborate on code
       </p>

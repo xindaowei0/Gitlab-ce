@@ -2,25 +2,22 @@
 
 require 'spec_helper'
 
-RSpec.describe API::Ci::Runners, :aggregate_failures, factory_default: :keep, feature_category: :fleet_visibility do
+RSpec.describe API::Ci::Runners, :aggregate_failures, feature_category: :fleet_visibility do
   using RSpec::Parameterized::TableSyntax
 
-  let_it_be(:organization) { create_default(:organization) }
-  let_it_be(:admin) { create(:user, :admin, last_activity_on: Time.current) }
-  let_it_be(:users) { create_list(:user, 2) }
+  let_it_be(:admin) { create(:user, :admin) }
+  let_it_be(:user) { create(:user) }
+  let_it_be(:user2) { create(:user) }
   let_it_be(:group_guest) { create(:user, guest_of: group) }
   let_it_be(:group_reporter) { create(:user, reporter_of: group) }
   let_it_be(:group_developer) { create(:user, developer_of: group) }
   let_it_be(:group_maintainer) { create(:user, maintainer_of: group) }
 
-  let_it_be(:group) { create(:group, owners: users.first) }
+  let_it_be(:project) { create(:project, creator_id: user.id, maintainers: user, reporters: user2) }
+  let_it_be(:project2) { create(:project, creator_id: user.id, maintainers: user, organization: project.organization) }
+
+  let_it_be(:group) { create(:group, owners: user) }
   let_it_be(:subgroup) { create(:group, parent: group) }
-
-  let_it_be(:project) do
-    create(:project, creator_id: users.first.id, maintainers: users.first, reporters: users.second)
-  end
-
-  let_it_be(:project2) { create(:project, creator_id: users.first.id, maintainers: users.first) }
 
   let_it_be(:shared_runner, reload: true) { create(:ci_runner, :instance, :with_runner_manager, description: 'Shared runner') }
   let_it_be(:project_runner, reload: true) { create(:ci_runner, :project, description: 'Project runner', projects: [project]) }
@@ -34,7 +31,7 @@ RSpec.describe API::Ci::Runners, :aggregate_failures, factory_default: :keep, fe
 
   shared_context 'access token setup' do
     let(:current_user) { nil }
-    let(:pat_user) { users.first }
+    let(:pat_user) { user }
     let(:pat) { create(:personal_access_token, user: pat_user, scopes: [scope]) }
     let(:extra_query_parts) { { private_token: pat.token } }
   end
@@ -69,7 +66,7 @@ RSpec.describe API::Ci::Runners, :aggregate_failures, factory_default: :keep, fe
     subject(:perform_request) { get api(path, current_user) }
 
     context 'authorized user' do
-      let(:current_user) { users.first }
+      let(:current_user) { user }
 
       it 'returns response status and headers' do
         perform_request
@@ -203,41 +200,6 @@ RSpec.describe API::Ci::Runners, :aggregate_failures, factory_default: :keep, fe
           end
         end
       end
-
-      context 'job_execution_status attribute' do
-        context 'when no executing builds present for runners' do
-          it 'returns "idle" as job execution status' do
-            perform_request
-
-            expect(json_response.find { |runner| runner['id'] == project_runner.id }['job_execution_status']).to eq 'idle'
-          end
-        end
-
-        context 'when executing build present' do
-          before do
-            create(:ci_build, :running, runner: project_runner, project: project)
-          end
-
-          it 'returns "active" as job execution status' do
-            perform_request
-
-            expect(json_response.find { |runner| runner['id'] == project_runner.id }['job_execution_status']).to eq 'active'
-          end
-        end
-
-        context 'N+1 query performance' do
-          it 'does not trigger N+1 query for job_execution_status', :use_sql_query_cache do
-            control = ActiveRecord::QueryRecorder.new(skip_cached: false) { get api(path, current_user) }
-            create_list(:ci_runner, 5, :project, projects: [project], creator: users.first)
-
-            expect do
-              perform_request
-
-              expect(json_response).to all(include('job_execution_status'))
-            end.not_to exceed_query_limit(control)
-          end
-        end
-      end
     end
 
     context 'unauthorized user' do
@@ -257,15 +219,11 @@ RSpec.describe API::Ci::Runners, :aggregate_failures, factory_default: :keep, fe
     subject(:perform_request) { get api(path, current_user) }
 
     context 'authorized user' do
-      let(:current_user) { users.first }
+      let(:current_user) { user }
 
       context 'when runner has managers' do
         let(:runner) { shared_runner }
         let(:manager) { runner.runner_managers.first }
-
-        before do
-          create(:ci_build, :running, runner_manager: manager, runner: shared_runner)
-        end
 
         it 'returns all managers of the runner' do
           perform_request
@@ -273,35 +231,8 @@ RSpec.describe API::Ci::Runners, :aggregate_failures, factory_default: :keep, fe
           expect(response).to have_gitlab_http_status(:ok)
 
           expect(json_response).to contain_exactly(
-            a_hash_including('id' => manager.id, 'version' => manager.version, 'architecture' => manager.architecture,
-              'job_execution_status' => 'active')
+            a_hash_including('id' => manager.id, 'version' => manager.version, 'architecture' => manager.architecture)
           )
-        end
-
-        context 'job_execution_status' do
-          before do
-            create(:ci_build, :running, runner_manager: manager, project: project)
-          end
-
-          it 'returns job execution status' do
-            perform_request
-
-            expect(json_response).to all(include('job_execution_status'))
-            expect(json_response.find { |runner_manager| runner_manager['id'] == manager.id }['job_execution_status']).to eq 'active'
-          end
-
-          context 'N+1 query performance' do
-            it 'does not trigger N+1 query for job_execution_status', :use_sql_query_cache do
-              control = ActiveRecord::QueryRecorder.new(skip_cached: false) { get api(path, current_user) }
-              create_list(:ci_runner_machine, 5, runner: runner)
-
-              expect do
-                perform_request
-
-                expect(json_response).to all(include('job_execution_status'))
-              end.not_to exceed_query_limit(control)
-            end
-          end
         end
       end
 
@@ -359,30 +290,6 @@ RSpec.describe API::Ci::Runners, :aggregate_failures, factory_default: :keep, fe
             a_hash_including('description' => 'Group runner B', 'is_shared' => false, 'runner_type' => 'group_type'),
             a_hash_including('description' => 'Shared runner', 'is_shared' => true, 'runner_type' => 'instance_type')
           ]
-        end
-
-        context 'created_by' do
-          let_it_be(:runner_with_creator) { create(:ci_runner, :project, creator: admin, projects: [project]) }
-
-          it 'returns created_at and created_by in the response' do
-            perform_request
-
-            expect(json_response.find { |runner| runner['id'] == runner_with_creator.id }['created_by']['username'])
-              .to eq(admin.username)
-            expect(json_response).to all(include('created_at'))
-          end
-
-          it 'does not trigger N+1 query for creator', :use_sql_query_cache do
-            control = ActiveRecord::QueryRecorder.new(skip_cached: false) do
-              get api(path, current_user)
-            end
-
-            create_list(:ci_runner, 5, :project, projects: [project], creator: users.first)
-
-            expect do
-              perform_request
-            end.not_to exceed_query_limit(control)
-          end
         end
 
         context 'with request authorized with access token' do
@@ -532,8 +439,8 @@ RSpec.describe API::Ci::Runners, :aggregate_failures, factory_default: :keep, fe
 
         describe 'with ci_runner_machines' do
           before_all do
-            version_ci_runner = create(:ci_runner, description: 'Runner with machine')
-            version_16_ci_runner = create(:ci_runner, description: 'Runner with machine version 16')
+            version_ci_runner = create(:ci_runner, :project, description: 'Runner with machine')
+            version_16_ci_runner = create(:ci_runner, :project, description: 'Runner with machine version 16')
             create(:ci_runner_machine, runner: version_ci_runner, version: '15.0.3')
             create(:ci_runner_machine, runner: version_16_ci_runner, version: '16.0.1')
           end
@@ -571,7 +478,7 @@ RSpec.describe API::Ci::Runners, :aggregate_failures, factory_default: :keep, fe
               it 'filters runners by version_prefix' do
                 perform_request
 
-                expect(json_response).to be_empty
+                expect(json_response).to match_array []
               end
             end
 
@@ -589,7 +496,7 @@ RSpec.describe API::Ci::Runners, :aggregate_failures, factory_default: :keep, fe
       end
 
       context 'without admin privileges' do
-        let(:current_user) { users.first }
+        let(:current_user) { user }
 
         it 'does not return runners list' do
           perform_request
@@ -690,7 +597,7 @@ RSpec.describe API::Ci::Runners, :aggregate_failures, factory_default: :keep, fe
       end
 
       context "runner project's administrative user" do
-        let(:current_user) { users.first }
+        let(:current_user) { user }
 
         context 'when runner is not shared' do
           let(:runner) { project_runner }
@@ -717,7 +624,7 @@ RSpec.describe API::Ci::Runners, :aggregate_failures, factory_default: :keep, fe
     end
 
     context 'authorized user' do
-      let(:current_user) { users.first }
+      let(:current_user) { user }
 
       it_behaves_like 'an endpoint returning expected results'
 
@@ -739,7 +646,7 @@ RSpec.describe API::Ci::Runners, :aggregate_failures, factory_default: :keep, fe
     end
 
     context 'other authorized user' do
-      let(:current_user) { users.second }
+      let(:current_user) { user2 }
       let(:runner) { project_runner }
 
       it "does not return project runner's details" do
@@ -991,7 +898,7 @@ RSpec.describe API::Ci::Runners, :aggregate_failures, factory_default: :keep, fe
     end
 
     context 'authorized user' do
-      let(:current_user) { users.first }
+      let(:current_user) { user }
       let(:params) { { description: 'test' } }
 
       context 'when runner is shared' do
@@ -1038,7 +945,7 @@ RSpec.describe API::Ci::Runners, :aggregate_failures, factory_default: :keep, fe
         end
 
         context 'when user does not have access to runner' do
-          let(:current_user) { users.second }
+          let(:current_user) { user2 }
 
           it 'does not update runner' do
             perform_request
@@ -1152,7 +1059,7 @@ RSpec.describe API::Ci::Runners, :aggregate_failures, factory_default: :keep, fe
     end
 
     context 'authorized user' do
-      let(:current_user) { users.first }
+      let(:current_user) { user }
 
       context 'when runner is shared' do
         let(:runner) { shared_runner }
@@ -1174,7 +1081,7 @@ RSpec.describe API::Ci::Runners, :aggregate_failures, factory_default: :keep, fe
         let(:runner) { project_runner }
 
         context 'when user does not have access to runner' do
-          let(:current_user) { users.second }
+          let(:current_user) { user2 }
 
           it 'does not delete runner without access to it' do
             perform_request
@@ -1272,7 +1179,7 @@ RSpec.describe API::Ci::Runners, :aggregate_failures, factory_default: :keep, fe
         end
 
         context 'when user has owner access' do
-          let(:current_user) { users.first }
+          let(:current_user) { user }
 
           it 'deletes runner' do
             expect do
@@ -1310,7 +1217,7 @@ RSpec.describe API::Ci::Runners, :aggregate_failures, factory_default: :keep, fe
         let(:runner) { group_runner_b }
 
         context 'when user has owner access' do
-          let(:current_user) { users.first }
+          let(:current_user) { user }
 
           it 'deletes group runner' do
             expect do
@@ -1422,7 +1329,7 @@ RSpec.describe API::Ci::Runners, :aggregate_failures, factory_default: :keep, fe
         let(:runner) { project_runner }
 
         context 'when user does not have access to runner' do
-          let(:current_user) { users.second }
+          let(:current_user) { user2 }
 
           it 'does not reset runner' do
             expect do
@@ -1434,7 +1341,7 @@ RSpec.describe API::Ci::Runners, :aggregate_failures, factory_default: :keep, fe
 
           context 'with request authorized with access token' do
             include_context 'access token setup' do
-              let(:pat_user) { users.second }
+              let(:pat_user) { user2 }
             end
 
             it_behaves_like 'when scope is forbidden', forbidden_scopes: %i[manage_runner create_runner read_api]
@@ -1442,7 +1349,7 @@ RSpec.describe API::Ci::Runners, :aggregate_failures, factory_default: :keep, fe
         end
 
         context 'when user has access to runner' do
-          let(:current_user) { users.first }
+          let(:current_user) { user }
 
           it_behaves_like 'a runner accepting authentication token reset'
 
@@ -1512,7 +1419,7 @@ RSpec.describe API::Ci::Runners, :aggregate_failures, factory_default: :keep, fe
         end
 
         context 'when user has owner access' do
-          let(:current_user) { users.first }
+          let(:current_user) { user }
 
           it_behaves_like 'a runner accepting authentication token reset'
 
@@ -1569,17 +1476,15 @@ RSpec.describe API::Ci::Runners, :aggregate_failures, factory_default: :keep, fe
     let_it_be(:jobs) do
       project_runner_manager1 = create(:ci_runner_machine, runner: project_runner, system_xid: 'id1')
       project_runner_manager2 = create(:ci_runner_machine, runner: two_projects_runner, system_xid: 'id1')
-      pipeline_args = { pipeline: create(:ci_pipeline, project: project) }
-      pipeline2_args = { pipeline: create(:ci_pipeline, project: project2) }
 
       [
-        create(:ci_build, pipeline: create(:ci_pipeline)),
-        create(:ci_build, :running, runner_manager: shared_runner_manager1, **pipeline_args),
-        create(:ci_build, :failed, runner_manager: shared_runner_manager1, **pipeline_args),
-        create(:ci_build, :running, runner_manager: project_runner_manager1, **pipeline_args),
-        create(:ci_build, :failed, runner_manager: project_runner_manager1, **pipeline_args),
-        create(:ci_build, :running, runner_manager: project_runner_manager2, **pipeline_args),
-        create(:ci_build, :running, runner_manager: project_runner_manager2, **pipeline2_args)
+        create(:ci_build),
+        create(:ci_build, :running, runner_manager: shared_runner_manager1, project: project),
+        create(:ci_build, :failed, runner_manager: shared_runner_manager1, project: project),
+        create(:ci_build, :running, runner_manager: project_runner_manager1, project: project),
+        create(:ci_build, :failed, runner_manager: project_runner_manager1, project: project),
+        create(:ci_build, :running, runner_manager: project_runner_manager2, project: project),
+        create(:ci_build, :running, runner_manager: project_runner_manager2, project: project2)
       ]
     end
 
@@ -1681,11 +1586,11 @@ RSpec.describe API::Ci::Runners, :aggregate_failures, factory_default: :keep, fe
 
           context 'when user does not have authorization to see all jobs' do
             let(:runner) { two_projects_runner }
-            let(:current_user) { users.second }
+            let(:current_user) { user2 }
 
             before_all do
-              project.add_guest(users.second)
-              project2.add_maintainer(users.second)
+              project.add_guest(user2)
+              project2.add_maintainer(user2)
             end
 
             it 'shows only jobs it has permission to see' do
@@ -1698,7 +1603,7 @@ RSpec.describe API::Ci::Runners, :aggregate_failures, factory_default: :keep, fe
 
             context 'with request authorized with access token' do
               include_context 'access token setup' do
-                let(:pat_user) { users.second }
+                let(:pat_user) { user2 }
               end
 
               it_behaves_like 'when scope is forbidden', forbidden_scopes: %i[create_runner]
@@ -1797,21 +1702,20 @@ RSpec.describe API::Ci::Runners, :aggregate_failures, factory_default: :keep, fe
       end
 
       describe 'eager loading' do
-        let!(:runner) { shared_runner }
+        let(:runner) { shared_runner }
 
-        it 'avoids N+1 DB queries', :use_sql_query_cache, :freeze_time do
-          another_admin = create(:admin, last_activity_on: Time.current) # Avoid noise from Users::ActivityService
-          pipeline = create(:ci_pipeline, project: project2, sha: 'ddd0f15ae83993f5cb66a927a28673882e99100b')
+        it 'avoids N+1 DB queries' do
+          get api(path, current_user)
 
-          control = ActiveRecord::QueryRecorder.new(skip_cached: false) do
+          control = ActiveRecord::QueryRecorder.new do
             get api(path, current_user)
           end
 
-          create(:ci_build, :failed, runner: shared_runner, project: project2, pipeline: pipeline)
+          create(:ci_build, :failed, runner: shared_runner, project: project)
 
           expect do
-            get api(path, another_admin)
-          end.not_to exceed_all_query_limit(control)
+            get api(path, current_user)
+          end.not_to exceed_query_limit(control.count)
         end
 
         it 'batches loading of commits' do
@@ -1851,7 +1755,7 @@ RSpec.describe API::Ci::Runners, :aggregate_failures, factory_default: :keep, fe
     end
 
     context "runner project's administrative user" do
-      let(:current_user) { users.first }
+      let(:current_user) { user }
 
       context 'when runner exists' do
         context 'when runner is shared' do
@@ -1917,7 +1821,7 @@ RSpec.describe API::Ci::Runners, :aggregate_failures, factory_default: :keep, fe
       end
 
       context 'other authorized user' do
-        let(:current_user) { users.second }
+        let(:current_user) { user2 }
         let(:runner) { shared_runner }
 
         it 'does not return jobs' do
@@ -1941,7 +1845,7 @@ RSpec.describe API::Ci::Runners, :aggregate_failures, factory_default: :keep, fe
 
     context 'with system_id param' do
       let(:extra_query_parts) { { system_id: 'id1' } }
-      let(:current_user) { users.first }
+      let(:current_user) { user }
 
       context 'with project runner' do
         let(:runner) { project_runner }
@@ -1976,7 +1880,7 @@ RSpec.describe API::Ci::Runners, :aggregate_failures, factory_default: :keep, fe
 
   shared_examples_for 'unauthorized access to runners list' do
     context 'authorized user without maintainer privileges' do
-      let(:current_user) { users.second }
+      let(:current_user) { user2 }
 
       it "does not return group's runners" do
         perform_request
@@ -2013,7 +1917,7 @@ RSpec.describe API::Ci::Runners, :aggregate_failures, factory_default: :keep, fe
     end
 
     context 'authorized user with maintainer privileges' do
-      let(:current_user) { users.first }
+      let(:current_user) { user }
 
       it 'returns all runners' do
         perform_request
@@ -2034,10 +1938,10 @@ RSpec.describe API::Ci::Runners, :aggregate_failures, factory_default: :keep, fe
           expect(response).to have_gitlab_http_status(:ok)
           expect(response).to include_pagination_headers
 
-          expect(json_response).to contain_exactly(
+          expect(json_response).to match_array [
             a_hash_including('description' => 'Project runner'),
             a_hash_including('description' => 'Two projects runner')
-          )
+          ]
         end
 
         context 'and scope is unknown' do
@@ -2057,10 +1961,10 @@ RSpec.describe API::Ci::Runners, :aggregate_failures, factory_default: :keep, fe
         it 'filters runners by type' do
           perform_request
 
-          expect(json_response).to contain_exactly(
+          expect(json_response).to match_array [
             a_hash_including('description' => 'Project runner'),
             a_hash_including('description' => 'Two projects runner')
-          )
+          ]
         end
 
         context 'and type is invalid' do
@@ -2159,7 +2063,7 @@ RSpec.describe API::Ci::Runners, :aggregate_failures, factory_default: :keep, fe
     subject(:perform_request) { get api(path, current_user) }
 
     context 'authorized user with maintainer privileges' do
-      let(:current_user) { users.first }
+      let(:current_user) { user }
 
       it 'returns all runners' do
         perform_request
@@ -2304,53 +2208,53 @@ RSpec.describe API::Ci::Runners, :aggregate_failures, factory_default: :keep, fe
     context 'authorized user' do
       let_it_be(:project_runner2) { create(:ci_runner, :project, projects: [project2]) }
 
-      let(:current_user) { users.first }
+      let(:current_user) { user }
       let(:runner) { project_runner2 }
 
-      it 'assigns project runner' do
+      it 'enables project runner' do
         expect { perform_request }.to change { project.runners.count }.by(+1)
 
         expect(response).to have_gitlab_http_status(:created)
       end
 
-      context 'when assigning already assigned runner' do
+      context 'when enabling already enabled runner' do
         let(:runner) { project_runner }
 
         it 'avoids changes' do
-          expect { perform_request }.not_to change { project.runners.count }
+          expect { perform_request }.to change { project.runners.count }.by(0)
 
           expect(response).to have_gitlab_http_status(:bad_request)
         end
       end
 
-      context 'when assigning locked runner' do
+      context 'when enabling locked runner' do
         let(:runner) { project_runner2 }
 
         before_all do
           project_runner2.update!(locked: true)
         end
 
-        it 'does not assign runner' do
+        it 'does not enable runner' do
           expect { perform_request }.not_to change { project.runners.count }
 
           expect(response).to have_gitlab_http_status(:forbidden)
         end
       end
 
-      context 'when assigning shared runner' do
+      context 'when enabling shared runner' do
         let(:runner) { shared_runner }
 
-        it 'does not assign runner' do
+        it 'does not enable runner' do
           perform_request
 
           expect(response).to have_gitlab_http_status(:forbidden)
         end
       end
 
-      context 'when assigning group runner' do
+      context 'when enabling group runner' do
         let(:runner) { group_runner_a }
 
-        it 'does not assign runner' do
+        it 'does not enable runner' do
           perform_request
 
           expect(response).to have_gitlab_http_status(:forbidden)
@@ -2364,7 +2268,7 @@ RSpec.describe API::Ci::Runners, :aggregate_failures, factory_default: :keep, fe
           let!(:new_project_runner) { create(:ci_runner, :project, projects: [project2]) }
           let(:runner) { new_project_runner }
 
-          it 'assigns any project runner' do
+          it 'enables any project runner' do
             expect { perform_request }.to change { project.runners.count }.by(+1)
 
             expect(response).to have_gitlab_http_status(:created)
@@ -2375,7 +2279,7 @@ RSpec.describe API::Ci::Runners, :aggregate_failures, factory_default: :keep, fe
               create(:plan_limits, :default_plan, ci_registered_project_runners: 1)
             end
 
-            it 'does not assign runner' do
+            it 'does not enable runner' do
               expect { perform_request }.not_to change { project.runners.count }
 
               expect(response).to have_gitlab_http_status(:bad_request)
@@ -2403,10 +2307,10 @@ RSpec.describe API::Ci::Runners, :aggregate_failures, factory_default: :keep, fe
       end
 
       context 'when user does not have permissions' do
-        let(:current_user) { users.second }
+        let(:current_user) { user2 }
         let(:runner) { project_runner }
 
-        it 'does not assign runner' do
+        it 'does not enable runner' do
           perform_request
 
           expect(response).to have_gitlab_http_status(:forbidden)
@@ -2415,12 +2319,11 @@ RSpec.describe API::Ci::Runners, :aggregate_failures, factory_default: :keep, fe
     end
 
     context 'user is not admin and does not have access to project runner' do
-      let_it_be(:new_project_runner) { create(:ci_runner, :project, projects: [project]) }
-
+      let!(:new_project_runner) { create(:ci_runner, :project) }
       let(:runner) { new_project_runner }
-      let(:current_user) { create(:user, guest_of: project) }
+      let(:current_user) { user }
 
-      it 'does not assign runner' do
+      it 'does not enable runner' do
         perform_request
 
         expect(response).to have_gitlab_http_status(:forbidden)
@@ -2431,7 +2334,7 @@ RSpec.describe API::Ci::Runners, :aggregate_failures, factory_default: :keep, fe
       let(:current_user) { nil }
       let(:runner) { project_runner }
 
-      it 'does not assign runner' do
+      it 'does not enable runner' do
         perform_request
 
         expect(response).to have_gitlab_http_status(:unauthorized)
@@ -2440,32 +2343,21 @@ RSpec.describe API::Ci::Runners, :aggregate_failures, factory_default: :keep, fe
   end
 
   describe 'DELETE /projects/:id/runners/:runner_id' do
-    let(:runner_id) { two_projects_runner.id }
-    let(:project_to_delete_from) { project2 }
-    let(:path) { "/projects/#{project_to_delete_from.id}/runners/#{runner_id}" }
+    let(:runner_id) { runner.id }
+    let(:path) { "/projects/#{project.id}/runners/#{runner_id}" }
 
     subject(:perform_request) { delete api(path, current_user) }
 
     context 'authorized user' do
-      let(:current_user) { users.first }
+      let(:current_user) { user }
 
-      context 'when runner have more than one associated project' do
-        let(:runner_id) { two_projects_runner.id }
+      context 'when runner have more than one associated projects' do
+        let(:runner) { two_projects_runner }
 
-        it "unassigns project's runner", :aggregate_failures do
-          expect { perform_request }.to change { project_to_delete_from.runners.count }.by(-1)
+        it "disables project's runner" do
+          expect { perform_request }.to change { project.runners.count }.by(-1)
 
           expect(response).to have_gitlab_http_status(:no_content)
-        end
-
-        context 'when runner is unassigned from project owner' do
-          let(:project_to_delete_from) { project }
-
-          it "does not unassign project's runner" do
-            expect { perform_request }.not_to change { project_to_delete_from.runners.count }
-
-            expect(response).to have_gitlab_http_status(:forbidden)
-          end
         end
 
         it_behaves_like '412 response' do
@@ -2479,12 +2371,11 @@ RSpec.describe API::Ci::Runners, :aggregate_failures, factory_default: :keep, fe
         end
       end
 
-      context 'when runner have a single associated project' do
-        let(:runner_id) { project_runner.id }
-        let(:project_to_delete_from) { project }
+      context 'when runner have one associated projects' do
+        let(:runner) { project_runner }
 
-        it "does not unassign project's runner" do
-          expect { perform_request }.not_to change { project_to_delete_from.runners.count }
+        it "does not disable project's runner" do
+          expect { perform_request }.not_to change { project.runners.count }
 
           expect(response).to have_gitlab_http_status(:forbidden)
         end
@@ -2502,9 +2393,10 @@ RSpec.describe API::Ci::Runners, :aggregate_failures, factory_default: :keep, fe
     end
 
     context 'authorized user without permissions' do
-      let(:current_user) { create(:user, developer_of: project_to_delete_from) }
+      let(:current_user) { user2 }
+      let(:runner) { project_runner }
 
-      it "does not unassign project's runner" do
+      it "does not disable project's runner" do
         perform_request
 
         expect(response).to have_gitlab_http_status(:forbidden)
@@ -2513,8 +2405,9 @@ RSpec.describe API::Ci::Runners, :aggregate_failures, factory_default: :keep, fe
 
     context 'unauthorized user' do
       let(:current_user) { nil }
+      let(:runner) { project_runner }
 
-      it "does not unassign project's runner" do
+      it "does not disable project's runner" do
         perform_request
 
         expect(response).to have_gitlab_http_status(:unauthorized)

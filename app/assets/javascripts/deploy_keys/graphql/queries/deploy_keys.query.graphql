@@ -1,12 +1,7 @@
-query getDeployKeys(
-  $projectPath: ID!
-  $scope: DeployKeysScope
-  $page: Integer
-  $search: DeployKeysSearch
-) {
+query getDeployKeys($projectPath: ID!, $scope: DeployKeysScope, $page: Integer) {
   project(fullPath: $projectPath) {
     id
-    deployKeys(scope: $scope, page: $page, search: $search) @client {
+    deployKeys(scope: $scope, page: $page) @client {
       id
       title
       fingerprintSha256

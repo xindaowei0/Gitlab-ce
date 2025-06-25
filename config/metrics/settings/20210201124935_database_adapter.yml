@@ -4,14 +4,15 @@ key_path: database.adapter
 description: This metric only returns a value of PostgreSQL in supported versions
   of GitLab. It could be removed from the usage ping. Historically MySQL was also
   supported.
-product_group: self_managed
-product_categories:
-- build
+product_group: distribution_deploy
 value_type: string
 status: active
 time_frame: none
 data_source: system
-tiers:
+distribution:
+- ee
+- ce
+tier:
 - free
 - premium
 - ultimate

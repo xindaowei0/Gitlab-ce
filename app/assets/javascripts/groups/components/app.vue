@@ -1,5 +1,6 @@
 <script>
 import { GlLoadingIcon, GlModal } from '@gitlab/ui';
+import EmptyResult from '~/vue_shared/components/empty_result.vue';
 import { createAlert } from '~/alert';
 import { HTTP_STATUS_FORBIDDEN } from '~/lib/utils/http_status';
 import { mergeUrlParams, getParameterByName } from '~/lib/utils/url_utility';
@@ -14,6 +15,7 @@ export default {
     GroupsComponent,
     GlModal,
     GlLoadingIcon,
+    EmptyResult,
   },
   props: {
     action: {
@@ -51,12 +53,11 @@ export default {
         text: __('Cancel'),
       };
     },
-    groupLeaveConfirmationTitle() {
+    groupLeaveConfirmationMessage() {
       if (!this.targetGroup) {
         return '';
       }
-
-      return sprintf(s__('GroupsTree|Are you sure you want to leave "%{fullName}"?'), {
+      return sprintf(s__('GroupsTree|Are you sure you want to leave the "%{fullName}" group?'), {
         fullName: this.targetGroup.fullName,
       });
     },
@@ -77,6 +78,8 @@ export default {
     eventHub.$on(`${this.action}fetchPage`, this.fetchPage);
     eventHub.$on(`${this.action}toggleChildren`, this.toggleChildren);
     eventHub.$on(`${this.action}showLeaveGroupModal`, this.showLeaveGroupModal);
+    eventHub.$on(`${this.action}updatePagination`, this.updatePagination);
+    eventHub.$on(`${this.action}updateGroups`, this.updateGroups);
     eventHub.$on(`${this.action}fetchFilteredAndSortedGroups`, this.fetchFilteredAndSortedGroups);
   },
   mounted() {
@@ -86,6 +89,8 @@ export default {
     eventHub.$off(`${this.action}fetchPage`, this.fetchPage);
     eventHub.$off(`${this.action}toggleChildren`, this.toggleChildren);
     eventHub.$off(`${this.action}showLeaveGroupModal`, this.showLeaveGroupModal);
+    eventHub.$off(`${this.action}updatePagination`, this.updatePagination);
+    eventHub.$off(`${this.action}updateGroups`, this.updateGroups);
     eventHub.$off(`${this.action}fetchFilteredAndSortedGroups`, this.fetchFilteredAndSortedGroups);
   },
   methods: {
@@ -160,7 +165,7 @@ export default {
           currentPath,
         );
 
-        this.updateGroups(res, Boolean(filterGroupsBy));
+        this.updateGroups(res);
       });
     },
     toggleChildren(group) {
@@ -233,29 +238,19 @@ export default {
     />
     <template v-else>
       <groups-component v-if="hasGroups" :groups="groups" :page-info="pageInfo" :action="action" />
+      <empty-result v-else-if="fromSearch" data-testid="search-empty-state" />
       <slot v-else name="empty-state"></slot>
     </template>
     <gl-modal
       modal-id="leave-group-modal"
       :visible="isModalVisible"
-      :title="groupLeaveConfirmationTitle"
+      :title="__('Are you sure?')"
       :action-primary="primaryProps"
       :action-cancel="cancelProps"
       @primary="leaveGroup"
       @hide="hideModal"
     >
-      <p>{{ s__('GroupsTree|When you leave this group:') }}</p>
-      <ul>
-        <li>{{ s__('GroupsTree|You lose access to all projects within this group') }}</li>
-        <li>
-          {{
-            s__(
-              'GroupsTree|Your assigned issues and merge requests remain, but you cannot view or modify them',
-            )
-          }}
-        </li>
-        <li>{{ s__('GroupsTree|You need an invitation to rejoin') }}</li>
-      </ul>
+      {{ groupLeaveConfirmationMessage }}
     </gl-modal>
   </div>
 </template>

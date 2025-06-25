@@ -3,26 +3,56 @@
 module Projects
   module MergeRequests
     class DiffsStreamController < Projects::MergeRequests::ApplicationController
-      include RapidDiffs::StreamingResource
+      include ActionController::Live
+
+      urgency :low, [:diffs]
+
+      def diffs
+        return render_404 unless ::Feature.enabled?(:rapid_diffs, current_user, type: :wip)
+
+        stream_headers
+
+        offset = params[:offset].to_i
+
+        # NOTE: This is a temporary flag to test out the new diff_blobs
+        if !!ActiveModel::Type::Boolean.new.cast(params[:diff_blobs])
+          stream_diff_blobs(offset)
+        else
+          stream_diff_files(offset)
+        end
+
+      rescue StandardError => e
+        Gitlab::AppLogger.error("Error streaming diffs: #{e.message}")
+        response.stream.write e.message
+      ensure
+        response.stream.close
+      end
 
       private
 
-      def resource
-        @merge_request
+      def view
+        helpers.diff_view
       end
 
-      def diff_file_component(diff_file)
-        ::RapidDiffs::MergeRequestDiffFileComponent
-          .new(diff_file: diff_file, merge_request: @merge_request, parallel_view: view == :parallel)
+      def stream_diff_blobs(offset)
+        @merge_request.diffs_for_streaming(offset_index: offset) do |diff_files_batch|
+          diff_files_batch.each do |diff_file|
+            response.stream.write(render_diff_file(diff_file))
+          end
+        end
       end
 
-      def diff_files_collection(diff_files)
-        ::RapidDiffs::MergeRequestDiffFileComponent
-          .with_collection(diff_files, merge_request: @merge_request, parallel_view: view == :parallel)
+      def stream_diff_files(offset)
+        @merge_request.diffs_for_streaming(offset_index: offset).diff_files.each do |diff_file|
+          response.stream.write(render_diff_file(diff_file))
+        end
       end
 
-      def sorted?
-        true
+      def render_diff_file(diff_file)
+        render_to_string(
+          ::RapidDiffs::DiffFileComponent.new(diff_file: diff_file, parallel_view: view == :parallel),
+          layout: false
+        )
       end
     end
   end

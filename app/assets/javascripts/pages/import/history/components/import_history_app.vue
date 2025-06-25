@@ -126,7 +126,9 @@ export default {
 
 <template>
   <div>
-    <div class="gl-flex gl-items-center gl-border-0 gl-border-b-1 gl-border-solid gl-border-strong">
+    <div
+      class="gl-flex gl-items-center gl-border-0 gl-border-b-1 gl-border-solid gl-border-gray-200"
+    >
       <h1 class="gl-my-0 gl-py-4 gl-text-size-h1">
         <img :src="assets.gitlabLogo" class="gl-mb-2 gl-mr-2 gl-inline gl-h-6 gl-w-6" />
         {{ s__('BulkImport|Project import history') }}
@@ -136,7 +138,7 @@ export default {
     <gl-empty-state
       v-else-if="!hasHistoryItems"
       :title="s__('BulkImport|No history is available')"
-      :description="s__('BulkImport|Your imported projects appear here.')"
+      :description="s__('BulkImport|Your imported projects will appear here.')"
     />
     <template v-else>
       <gl-table :fields="$options.fields" :items="historyItems" class="gl-w-full">
@@ -152,9 +154,7 @@ export default {
             </gl-link>
             <span v-else>{{ item.import_url }}</span>
           </template>
-          <span v-else>{{
-            s__('BulkImport|Template, file-based import, or direct transfer')
-          }}</span>
+          <span v-else>{{ s__('BulkImport|Template / File-based import / Direct transfer') }}</span>
         </template>
         <template #cell(destination)="{ item }">
           <gl-link :href="item.http_url_to_repo">

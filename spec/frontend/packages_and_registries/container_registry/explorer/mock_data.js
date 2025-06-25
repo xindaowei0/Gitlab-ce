@@ -100,28 +100,6 @@ export const graphQLEmptyGroupImageListMock = {
   },
 };
 
-export const graphQLImageListNullContainerRepositoriesMock = {
-  data: {
-    project: {
-      __typename: 'Project',
-      id: '1',
-      containerRepositoriesCount: 0,
-      containerRepositories: null,
-    },
-  },
-};
-
-export const graphQLGroupImageListNullContainerRepositoriesMock = {
-  data: {
-    group: {
-      __typename: 'Group',
-      id: '1',
-      containerRepositoriesCount: 0,
-      containerRepositories: null,
-    },
-  },
-};
-
 export const deletedContainerRepository = {
   id: 'gid://gitlab/ContainerRepository/11',
   status: 'DELETE_SCHEDULED',
@@ -167,7 +145,7 @@ export const containerRepositoryMock = {
     visibility: 'public',
     path: 'gitlab-test',
     id: '1',
-    containerTagsExpirationPolicy: {
+    containerExpirationPolicy: {
       enabled: false,
       nextRunAt: '2020-11-27T08:59:27Z',
     },
@@ -200,7 +178,6 @@ export const tagsMock = [
     userPermissions: {
       destroyContainerRepositoryTag: true,
     },
-    protection: null,
     __typename: 'ContainerRepositoryTag',
   },
   {
@@ -218,7 +195,6 @@ export const tagsMock = [
     userPermissions: {
       destroyContainerRepositoryTag: true,
     },
-    protection: null,
     __typename: 'ContainerRepositoryTag',
   },
   {
@@ -236,7 +212,6 @@ export const tagsMock = [
     userPermissions: {
       destroyContainerRepositoryTag: true,
     },
-    protection: null,
     __typename: 'ContainerRepositoryTag',
   },
   {
@@ -254,7 +229,6 @@ export const tagsMock = [
     userPermissions: {
       destroyContainerRepositoryTag: true,
     },
-    protection: null,
     __typename: 'ContainerRepositoryTag',
   },
 ];

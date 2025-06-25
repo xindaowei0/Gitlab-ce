@@ -1,18 +1,10 @@
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
-import {
-  GlPagination,
-  GlSkeletonLoader,
-  GlTabs,
-  GlTab,
-  GlLoadingIcon,
-  GlSearchBoxByType,
-} from '@gitlab/ui';
+import { GlPagination, GlSkeletonLoader } from '@gitlab/ui';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import setWindowLocation from 'helpers/set_window_location_helper';
-import { stubComponent } from 'helpers/stub_component';
 import { sprintf } from '~/locale';
 import EnvironmentsApp from '~/environments/components/environments_app.vue';
 import EnvironmentsFolder from '~/environments/components/environment_folder.vue';
@@ -32,10 +24,6 @@ describe('~/environments/components/environments_app.vue', () => {
   let environmentToStopMock;
   let environmentToChangeCanaryMock;
   let weightMock;
-
-  const GlTabStub = stubComponent(GlTab, {
-    template: '<li><slot name="title" /></li>',
-  });
 
   const createApolloProvider = () => {
     const mockResolvers = {
@@ -64,9 +52,6 @@ describe('~/environments/components/environments_app.vue', () => {
         projectId: '1',
         projectPath: '/1',
         ...provide,
-      },
-      stubs: {
-        GlTab: GlTabStub,
       },
       apolloProvider,
     });
@@ -126,49 +111,18 @@ describe('~/environments/components/environments_app.vue', () => {
     );
   });
 
-  describe('loading state', () => {
-    it('should show loading state while loading data', () => {
-      createWrapperWithMocked({});
+  it('should show loading state while loading data', () => {
+    createWrapperWithMocked({});
 
-      const loader = wrapper.findComponent(GlSkeletonLoader);
-      expect(loader.exists()).toBe(true);
-    });
+    const loader = wrapper.findComponent(GlSkeletonLoader);
+    expect(loader.exists()).toBe(true);
+  });
 
-    it('should show tabs while loading data', () => {
-      createWrapperWithMocked({});
+  it('should hide loading state once received data', async () => {
+    await createWrapperWithMocked({ environmentsApp: resolvedEnvironmentsApp });
 
-      const findTabs = wrapper.findComponent(GlTabs);
-      expect(findTabs.exists()).toBe(true);
-    });
-
-    it('should hide loading state once received data', async () => {
-      await createWrapperWithMocked({ environmentsApp: resolvedEnvironmentsApp });
-
-      const loader = wrapper.findComponent(GlSkeletonLoader);
-      expect(loader.exists()).toBe(false);
-    });
-
-    it('should show tabs title as loading when performing search', async () => {
-      await createWrapperWithMocked({
-        environmentsApp: resolvedEnvironmentsApp,
-      });
-
-      const searchBox = wrapper.findByRole('searchbox', {
-        name: 'Search by environment name',
-      });
-      searchBox.setValue('hello');
-      await nextTick();
-
-      const [active, stopped] = wrapper.findAllComponents(GlTab).wrappers;
-
-      expect(active.findComponent(GlLoadingIcon).exists()).toBe(true);
-      expect(stopped.findComponent(GlLoadingIcon).exists()).toBe(true);
-
-      await waitForPromises();
-
-      expect(active.findComponent(GlLoadingIcon).exists()).toBe(false);
-      expect(stopped.findComponent(GlLoadingIcon).exists()).toBe(false);
-    });
+    const loader = wrapper.findComponent(GlSkeletonLoader);
+    expect(loader.exists()).toBe(false);
   });
 
   it('should show all the folders that are fetched', async () => {
@@ -195,31 +149,12 @@ describe('~/environments/components/environments_app.vue', () => {
     expect(text).toContainEqual(expect.stringMatching('production'));
   });
 
-  it('should show environments table headers when there are environments are present', async () => {
-    await createWrapperWithMocked({
-      environmentsApp: resolvedEnvironmentsApp,
-      folder: resolvedFolder,
-    });
-
-    const tableHeaders = wrapper.findByTestId('environments-table-header');
-    expect(tableHeaders.text()).toBe('Name Deployments Actions');
-  });
-
   it('should show an empty state with no environments', async () => {
     await createWrapperWithMocked({
       environmentsApp: { ...resolvedEnvironmentsApp, environments: [] },
     });
 
     expect(wrapper.findComponent(EmptyState).exists()).toBe(true);
-  });
-
-  it('should not show environments table headers with no environment', async () => {
-    await createWrapperWithMocked({
-      environmentsApp: { ...resolvedEnvironmentsApp, environments: [] },
-    });
-
-    const tableHeaders = wrapper.findByTestId('environments-table-header');
-    expect(tableHeaders.exists()).toBe(false);
   });
 
   it('should show a button to create a new environment', async () => {
@@ -304,13 +239,13 @@ describe('~/environments/components/environments_app.vue', () => {
   });
 
   describe('tabs', () => {
-    it('should show tabs for active and stopped environments', async () => {
+    it('should show tabs for active and stopped environmets', async () => {
       await createWrapperWithMocked({
         environmentsApp: resolvedEnvironmentsApp,
         folder: resolvedFolder,
       });
 
-      const [active, stopped] = wrapper.findAllComponents(GlTab).wrappers;
+      const [active, stopped] = wrapper.findAllByRole('tab').wrappers;
 
       expect(active.text()).toContain('Active');
       expect(active.text()).toContain(resolvedEnvironmentsApp.activeCount.toString());
@@ -323,10 +258,11 @@ describe('~/environments/components/environments_app.vue', () => {
         environmentsApp: resolvedEnvironmentsApp,
         folder: resolvedFolder,
       });
+      const stopped = wrapper.findByRole('tab', {
+        name: `${'Stopped'} ${resolvedEnvironmentsApp.stoppedCount}`,
+      });
 
-      const stopped = wrapper.findAllComponents(GlTab).at(1);
-
-      stopped.vm.$emit('click');
+      stopped.trigger('click');
 
       await nextTick();
       await waitForPromises();
@@ -474,11 +410,15 @@ describe('~/environments/components/environments_app.vue', () => {
         environmentsApp: resolvedEnvironmentsApp,
         folder: resolvedFolder,
       });
-      searchBox = wrapper.findComponent(GlSearchBoxByType);
+      searchBox = wrapper.findByRole('searchbox', {
+        name: 'Search by environment name',
+      });
     });
 
-    it('should sync the query params to the new search', () => {
-      searchBox.vm.$emit('input', 'hello');
+    it('should sync the query params to the new search', async () => {
+      searchBox.setValue('hello');
+
+      await waitForDebounce();
 
       expect(window.location.search).toBe('?scope=active&page=1&search=hello');
     });
@@ -486,7 +426,7 @@ describe('~/environments/components/environments_app.vue', () => {
     it('should query for the entered parameter', async () => {
       const search = 'hello';
 
-      searchBox.vm.$emit('input', search);
+      searchBox.setValue(search);
 
       await waitForDebounce();
       await waitForPromises();
@@ -500,7 +440,7 @@ describe('~/environments/components/environments_app.vue', () => {
     });
 
     it('should sync search term from query params on load', () => {
-      expect(searchBox.props('value')).toBe('prod');
+      expect(searchBox.element.value).toBe('prod');
     });
   });
 });

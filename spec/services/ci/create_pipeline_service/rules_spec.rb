@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 require 'spec_helper'
 
-RSpec.describe Ci::CreatePipelineService, feature_category: :pipeline_composition do
+RSpec.describe Ci::CreatePipelineService, :ci_config_feature_flag_correctness, feature_category: :pipeline_composition do
   include Ci::PipelineMessageHelpers
 
   let(:project)     { create(:project, :repository) }
@@ -15,10 +15,6 @@ RSpec.describe Ci::CreatePipelineService, feature_category: :pipeline_compositio
 
   let(:base_initialization_params) { { ref: ref, before: '00000000', after: project.commit(ref).sha, variables_attributes: nil } }
   let(:initialization_params)      { base_initialization_params }
-
-  before do
-    project.update!(ci_pipeline_variables_minimum_override_role: :maintainer)
-  end
 
   context 'job:rules' do
     let(:regular_job) { find_job('regular-job') }
@@ -231,7 +227,7 @@ RSpec.describe Ci::CreatePipelineService, feature_category: :pipeline_compositio
           script: echo Hello, World!
           rules:
             - exists:
-              - $VAR_NESTED
+              - $VAR_NESTED # does not match because of https://gitlab.com/gitlab-org/gitlab/-/issues/411344
         YAML
       end
 
@@ -251,7 +247,7 @@ RSpec.describe Ci::CreatePipelineService, feature_category: :pipeline_compositio
 
         it 'creates all relevant jobs' do
           expect(pipeline).to be_persisted
-          expect(build_names).to contain_exactly('job1', 'job2', 'job4')
+          expect(build_names).to contain_exactly('job1', 'job2')
         end
       end
     end
@@ -299,8 +295,8 @@ RSpec.describe Ci::CreatePipelineService, feature_category: :pipeline_compositio
       end
 
       it 'removes exit_codes if allow_failure is specified' do
-        expect(find_job('job-1').options[:allow_failure_criteria]).to be_nil
-        expect(find_job('job-2').options[:allow_failure_criteria]).to be_nil
+        expect(find_job('job-1').options.dig(:allow_failure_criteria)).to be_nil
+        expect(find_job('job-2').options.dig(:allow_failure_criteria)).to be_nil
         expect(find_job('job-3').options.dig(:allow_failure_criteria, :exit_codes)).to eq([42])
       end
     end
@@ -812,10 +808,6 @@ RSpec.describe Ci::CreatePipelineService, feature_category: :pipeline_compositio
                 VALID_BRANCH_NAME: feature_1
                 FEATURE_BRANCH_NAME_PREFIX: feature_
                 INVALID_BRANCH_NAME: invalid-branch
-                VALID_FILENAME: file2.txt
-                INVALID_FILENAME: file1.txt
-                VALID_BASENAME: file2
-                VALID_NESTED_VARIABLE: ${VALID_BASENAME}.txt
               job1:
                 script: exit 0
                 rules:
@@ -863,42 +855,6 @@ RSpec.describe Ci::CreatePipelineService, feature_category: :pipeline_compositio
                 expect(pipeline.errors.full_messages).to eq(
                   ['Failed to parse rule for job1: rules:changes:compare_to is not a valid ref']
                 )
-              end
-            end
-
-            context 'when paths is defined by a variable' do
-              let(:compare_to) { '${VALID_BRANCH_NAME}' }
-
-              context 'when the variable does not exist' do
-                let(:changed_file) { '$NON_EXISTENT_VAR' }
-
-                it 'does not create job1' do
-                  expect(build_names).to contain_exactly('job2')
-                end
-              end
-
-              context 'when the variable contains a matching filename' do
-                let(:changed_file) { '$VALID_FILENAME' }
-
-                it 'creates both jobs' do
-                  expect(build_names).to contain_exactly('job1', 'job2')
-                end
-              end
-
-              context 'when the variable does not contain a matching filename' do
-                let(:changed_file) { '$INVALID_FILENAME' }
-
-                it 'does not create job1' do
-                  expect(build_names).to contain_exactly('job2')
-                end
-              end
-
-              context 'when the variable is nested and contains a matching filename' do
-                let(:changed_file) { '$VALID_NESTED_VARIABLE' }
-
-                it 'creates both jobs' do
-                  expect(build_names).to contain_exactly('job1', 'job2')
-                end
               end
             end
           end

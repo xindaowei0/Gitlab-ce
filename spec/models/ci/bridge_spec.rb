@@ -82,68 +82,6 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
     end
   end
 
-  describe '#downstream_pipeline_params' do
-    it 'returns an empty hash' do
-      expect(bridge.downstream_pipeline_params).to eq({})
-    end
-
-    context 'when there is a downstream project present' do
-      it 'returns cross project params' do
-        downstream_project = create(:project)
-        options = { trigger: { project: 'our/project', inputs: {} } }
-        bridge = create(:ci_bridge, status: :created, options: options, downstream: downstream_project)
-
-        cross_project_params = {
-          project: downstream_project,
-          source: :pipeline,
-          target_revision: {
-            ref: downstream_project.default_branch,
-            variables_attributes: []
-          },
-          execute_params: {
-            ignore_skip_ci: true,
-            bridge: bridge,
-            inputs: {}
-          }
-        }
-
-        expect(bridge.downstream_pipeline_params).to eq(cross_project_params)
-      end
-    end
-
-    context 'when a child pipeline is triggered' do
-      let(:options) do
-        {
-          trigger: {
-            include: 'path/to/child.yml'
-          }
-        }
-      end
-
-      it 'returns child params' do
-        child_params = {
-          project: project,
-          source: :parent_pipeline,
-          target_revision: {
-            ref: pipeline.ref,
-            checkout_sha: pipeline.sha,
-            before: pipeline.before_sha,
-            source_sha: pipeline.source_sha,
-            target_sha: pipeline.target_sha,
-            variables_attributes: bridge.downstream_variables
-          },
-          execute_params: {
-            ignore_skip_ci: true,
-            bridge: bridge,
-            merge_request: pipeline.merge_request
-          }
-        }
-
-        expect(bridge.downstream_pipeline_params).to eq(child_params)
-      end
-    end
-  end
-
   describe '#tags' do
     it 'only has a bridge tag' do
       expect(bridge.tags).to eq [:bridge]
@@ -334,37 +272,6 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
       with_them do
         it 'inherits the downstream status' do
           expect { subject }.to change { bridge.status }.from('pending').to(upstream_status)
-        end
-      end
-    end
-
-    Ci::HasStatus::COMPLETED_STATUSES.each do |bridge_starting_status|
-      context "when initial bridge status is a completed status #{bridge_starting_status}" do
-        before do
-          bridge.status = bridge_starting_status
-          create(:ci_sources_pipeline, pipeline: downstream_pipeline, source_job: bridge)
-        end
-
-        using RSpec::Parameterized::TableSyntax
-        where(:downstream_status, :expected_bridge_status) do
-          [
-            %w[success success],
-            %w[failed failed],
-            %w[skipped failed]
-          ]
-        end
-
-        with_them do
-          it 'inherits the downstream status' do
-            perform_transition = -> { subject }
-            if bridge.status == expected_bridge_status
-              expect { perform_transition.call }.not_to change { bridge.status }
-            else
-              expect { perform_transition.call }.to change { bridge.status }
-                .from(bridge_starting_status)
-                .to(expected_bridge_status)
-            end
-          end
         end
       end
     end
@@ -1258,9 +1165,9 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
     end
   end
 
-  describe 'metadata partitioning' do
+  describe 'metadata partitioning', :ci_partitionable do
     let(:pipeline) do
-      create(:ci_pipeline, project: project, partition_id: ci_testing_partition_id)
+      create(:ci_pipeline, project: project, partition_id: ci_testing_partition_id_for_check_constraints)
     end
 
     let(:ci_stage) { create(:ci_stage, pipeline: pipeline) }
@@ -1279,7 +1186,7 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
 
       expect(bridge.metadata).to be_present
       expect(bridge.metadata).to be_valid
-      expect(bridge.metadata.partition_id).to eq(ci_testing_partition_id)
+      expect(bridge.metadata.partition_id).to eq(ci_testing_partition_id_for_check_constraints)
     end
   end
 

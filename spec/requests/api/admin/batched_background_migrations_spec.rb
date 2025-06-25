@@ -113,10 +113,7 @@ RSpec.describe API::Admin::BatchedBackgroundMigrations, feature_category: :datab
         let(:params) { { database: database } }
 
         context 'when CI database is provided' do
-          let(:db_config) do
-            instance_double(ActiveRecord::DatabaseConfigurations::HashConfig, name: 'fake_db', database: 'db')
-          end
-
+          let(:db_config) { instance_double(ActiveRecord::DatabaseConfigurations::HashConfig, name: 'fake_db') }
           let(:default_model) { ActiveRecord::Base }
           let(:base_models) { { 'fake_db' => default_model, 'ci' => ci_model }.with_indifferent_access }
 
@@ -160,19 +157,6 @@ RSpec.describe API::Admin::BatchedBackgroundMigrations, feature_category: :datab
               expect(json_response.first['progress']).to be_zero
             end
           end
-        end
-      end
-
-      context 'when filtering by job class name' do
-        let!(:my_job) { create(:batched_background_migration, job_class_name: "MyJob") }
-
-        let(:params) { { job_class_name: "MyJob" } }
-
-        it 'returns only relevant records' do
-          get api(path, admin, admin_mode: true), params: params
-
-          expect(json_response.count).to eq(1)
-          expect(json_response.first['id']).to eq(my_job.id)
         end
       end
     end

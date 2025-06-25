@@ -5,7 +5,7 @@ import { s__ } from '~/locale';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import MarkdownEditor from '~/vue_shared/components/markdown/markdown_editor.vue';
 import { renderGFM } from '~/behaviors/markdown/render_gfm';
-import { toggleCheckbox } from '~/behaviors/markdown/utils';
+import { toggleMarkCheckboxes } from '~/behaviors/markdown/utils';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { trackSavedUsingEditor } from '~/vue_shared/components/markdown/tracking';
 import updateDesignDescriptionMutation from '../../graphql/mutations/update_design_description.mutation.graphql';
@@ -148,7 +148,7 @@ export default {
         if (!sourcepos) return;
 
         // Toggle checkboxes based on user input
-        this.descriptionText = toggleCheckbox({
+        this.descriptionText = toggleMarkCheckboxes({
           rawMarkdown: this.descriptionText,
           checkboxChecked: target.checked,
           sourcepos,
@@ -191,7 +191,7 @@ export default {
         @keydown.ctrl.enter="updateDesignDescription"
         @keydown.exact.esc.stop="closeForm"
       />
-      <div class="gl-mt-3 gl-flex gl-gap-3">
+      <div class="gl-mt-3 gl-flex">
         <gl-button
           category="primary"
           variant="confirm"
@@ -200,7 +200,7 @@ export default {
           @click="updateDesignDescription"
           >{{ s__('DesignManagement|Save changes') }}
         </gl-button>
-        <gl-button category="tertiary" data-testid="cancel" @click="closeForm"
+        <gl-button category="tertiary" class="gl-ml-3" data-testid="cancel" @click="closeForm"
           >{{ s__('DesignManagement|Cancel') }}
         </gl-button>
       </div>

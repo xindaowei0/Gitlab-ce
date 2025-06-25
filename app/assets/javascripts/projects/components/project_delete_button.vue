@@ -10,10 +10,6 @@ export default {
       type: String,
       required: true,
     },
-    nameWithNamespace: {
-      type: String,
-      required: true,
-    },
     formPath: {
       type: String,
       required: true,
@@ -38,10 +34,6 @@ export default {
       type: Number,
       required: true,
     },
-    buttonText: {
-      type: String,
-      required: true,
-    },
   },
 };
 </script>
@@ -49,13 +41,11 @@ export default {
 <template>
   <shared-delete-button
     :confirm-phrase="confirmPhrase"
-    :name-with-namespace="nameWithNamespace"
     :form-path="formPath"
     :is-fork="isFork"
     :issues-count="issuesCount"
     :merge-requests-count="mergeRequestsCount"
     :forks-count="forksCount"
     :stars-count="starsCount"
-    :button-text="buttonText"
   />
 </template>

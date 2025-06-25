@@ -10,7 +10,6 @@ import {
   FETCH_PROJECT_ERROR,
 } from './constants';
 import EntitySelector from './entity_select.vue';
-import { initialSelectionPropValidator } from './utils';
 
 export default {
   components: {
@@ -29,11 +28,6 @@ export default {
     label: {
       type: String,
       required: true,
-    },
-    description: {
-      type: String,
-      required: false,
-      default: '',
     },
     hasHtmlLabel: {
       type: Boolean,
@@ -79,10 +73,9 @@ export default {
       default: 'similarity',
     },
     initialSelection: {
-      type: [String, Number, Object],
+      type: String,
       required: false,
       default: null,
-      validator: initialSelectionPropValidator,
     },
     emptyText: {
       type: String,
@@ -173,7 +166,6 @@ export default {
 <template>
   <entity-selector
     :label="label"
-    :description="description"
     :input-name="inputName"
     :input-id="inputId"
     :initial-selection="initialSelection"

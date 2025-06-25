@@ -83,7 +83,7 @@ export default {
       :variant="variant"
       :category="category"
       :size="size"
-      :selected="showActiveState && isActive"
+      :class="{ '!gl-bg-gray-100': showActiveState && isActive }"
       :aria-label="label"
       :title="label"
       :icon="iconName"

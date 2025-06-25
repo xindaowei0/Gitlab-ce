@@ -28,8 +28,8 @@ export default {
     },
     icon() {
       return this.canPlay
-        ? { name: 'check-circle-filled', variant: 'success' }
-        : { name: 'timer', variant: 'current' };
+        ? { name: 'check-circle-filled', class: 'gl-fill-green-500' }
+        : { name: 'timer', class: 'gl-fill-current' };
     },
     text() {
       return this.canPlay ? this.$options.i18n.ready : this.$options.i18n.waiting;
@@ -70,7 +70,7 @@ export default {
     ready: s__('Deployment|Ready to be deployed.'),
     deploy: s__('Deployment|Deploy'),
     genericError: s__(
-      'Deployment|Something went wrong starting the deployment. Please try again later.',
+      'Deloyment|Something went wrong starting the deployment. Please try again later.',
     ),
   },
 };

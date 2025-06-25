@@ -3,15 +3,13 @@ stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Require approvals prior to deploying to a Protected Environment
-title: Deployment approvals
 ---
 
-{{< details >}}
+# Deployment approvals
 
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 You can require additional approvals for deployments to protected
 environments. Deployments are blocked until all required approvals are
@@ -55,12 +53,8 @@ The environments in your project require approval before deployment.
 
 ### Add multiple approval rules
 
-{{< history >}}
-
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/345678) in GitLab 15.0. [Feature flag `deployment_approval_rules`](https://gitlab.com/gitlab-org/gitlab/-/issues/345678) removed.
-- UI configuration [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/378445) in GitLab 15.11.
-
-{{< /history >}}
+> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/345678) in GitLab 15.0. [Feature flag `deployment_approval_rules`](https://gitlab.com/gitlab-org/gitlab/-/issues/345678) removed.
+> - UI configuration [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/378445) in GitLab 15.11.
 
 Add multiple approval rules to control who can approve and execute deployment jobs.
 
@@ -70,19 +64,12 @@ You can [also use the API](../../api/group_protected_environments.md#protect-a-s
 All jobs deploying to the environment are blocked and wait for approvals before running.
 Make sure the number of required approvals is less than the number of users allowed to deploy.
 
-A user can give only one approval per deployment, 
-even if the user is a member of multiple approver groups. [Issue 457541](https://gitlab.com/gitlab-org/gitlab/-/issues/457541) proposes to change this behavior so that the same user can give multiple approvals per deployment from different approver groups.
-
 After a deployment job is approved, you must [run the job manually](../jobs/job_control.md#run-a-manual-job).
 
 ### Allow self-approval
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/381418) in GitLab 15.8.
-- Automatic approval [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/124638) in GitLab 16.2 due to [usability issues](https://gitlab.com/gitlab-org/gitlab/-/issues/391258).
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/381418) in GitLab 15.8.
+> - Automatic approval [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/124638) in GitLab 16.2 due to [usability issues](https://gitlab.com/gitlab-org/gitlab/-/issues/391258).
 
 By default, the user who triggers a deployment pipeline can't also approve the deployment job.
 
@@ -116,11 +103,6 @@ To approve or reject a deployment:
 1. Select **Approve** or **Reject**.
 
 You can also [use the API](../../api/deployments.md#approve-or-reject-a-blocked-deployment).
-
-You can give only one approval per deployment, even if you are a member of multiple 
-approver groups. [Issue 457541](https://gitlab.com/gitlab-org/gitlab/-/issues/457541) 
-proposes to change this behavior so that the same user can give multiple 
-approvals per deployment from different approver groups.
 
 The corresponding deployment job does not run automatically after a deployment is approved.
 
@@ -165,3 +147,15 @@ The `status` field indicates whether a deployment is blocked.
 ## Related topics
 
 - [Deployment approvals feature epic](https://gitlab.com/groups/gitlab-org/-/epics/6832)
+
+<!-- ## Troubleshooting
+
+Include any troubleshooting steps that you can foresee. If you know beforehand what issues
+one might have when setting this up, or when something is changed, or on upgrading, it's
+important to describe those, too. Think of things that may go wrong and include them here.
+This is important to minimize requests for support, and to avoid doc comments with
+questions that you know someone might ask.
+
+Each scenario can be a third-level heading, for example `### Getting error message X`.
+If you have none to add when creating a doc, leave this section in place
+but commented out to help encourage others to add to it in the future. -->

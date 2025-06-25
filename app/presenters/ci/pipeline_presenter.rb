@@ -3,7 +3,6 @@
 module Ci
   class PipelinePresenter < Gitlab::View::Presenter::Delegated
     include Gitlab::Utils::StrongMemoize
-    include SafeFormatHelper
 
     delegator_override_with Gitlab::Utils::StrongMemoize # This module inclusion is expected. See https://gitlab.com/gitlab-org/gitlab/-/issues/352884.
 
@@ -19,10 +18,7 @@ module Ci
         deployments_limit_exceeded: 'The pipeline deployments limit was exceeded.',
         project_deleted: 'The project associated with this pipeline was deleted.',
         filtered_by_rules: Ci::Pipeline.rules_failure_message,
-        filtered_by_workflow_rules: Ci::Pipeline.workflow_rules_failure_message,
-        composite_identity_forbidden: 'This pipeline did not run because the code should be reviewed by a non-AI ' \
-          'user first. Verify that all changes in this merge request are safe before running a new pipeline.',
-        pipeline_ref_creation_failure: 'Failed to create pipeline ref.' }
+        filtered_by_workflow_rules: Ci::Pipeline.workflow_rules_failure_message }
     end
 
     presents ::Ci::Pipeline, as: :pipeline
@@ -53,7 +49,7 @@ module Ci
     def localized_names
       {
         merge_train: s_('Pipeline|Merge train pipeline'),
-        merged_result: s_('Pipeline|Merged results pipeline'),
+        merged_result: s_('Pipeline|Merged result pipeline'),
         detached: s_('Pipeline|Merge request pipeline')
       }.freeze
     end
@@ -73,9 +69,18 @@ module Ci
 
     def ref_text
       if pipeline.detached_merge_request_pipeline?
-        safe_format(_("Related merge request %{link_to_merge_request} to merge %{link_to_merge_request_source_branch}"), link_to_merge_request: link_to_merge_request, link_to_merge_request_source_branch: link_to_merge_request_source_branch)
+        _("Related merge request %{link_to_merge_request} to merge %{link_to_merge_request_source_branch}")
+          .html_safe % {
+            link_to_merge_request: link_to_merge_request,
+            link_to_merge_request_source_branch: link_to_merge_request_source_branch
+          }
       elsif pipeline.merged_result_pipeline?
-        safe_format(_("Related merge request %{link_to_merge_request} to merge %{link_to_merge_request_source_branch} into %{link_to_merge_request_target_branch}"), link_to_merge_request: link_to_merge_request, link_to_merge_request_source_branch: link_to_merge_request_source_branch, link_to_merge_request_target_branch: link_to_merge_request_target_branch)
+        _("Related merge request %{link_to_merge_request} to merge %{link_to_merge_request_source_branch} into %{link_to_merge_request_target_branch}")
+          .html_safe % {
+            link_to_merge_request: link_to_merge_request,
+            link_to_merge_request_source_branch: link_to_merge_request_source_branch,
+            link_to_merge_request_target_branch: link_to_merge_request_target_branch
+          }
       elsif all_related_merge_requests.any?
         (_("%{count} related %{pluralized_subject}: %{links}") % {
           count: all_related_merge_requests.count,
@@ -83,9 +88,10 @@ module Ci
           links: all_related_merge_request_links.join(', ')
         }).html_safe
       elsif pipeline.ref && pipeline.ref_exists?
-        safe_format(_("For %{link_to_pipeline_ref}"), link_to_pipeline_ref: link_to_pipeline_ref)
+        _("For %{link_to_pipeline_ref}")
+        .html_safe % { link_to_pipeline_ref: link_to_pipeline_ref }
       elsif pipeline.ref
-        safe_format(_("For %{ref}"), ref: plain_ref_name)
+        _("For %{ref}").html_safe % { ref: plain_ref_name }
       end
     end
 

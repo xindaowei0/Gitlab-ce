@@ -11,7 +11,7 @@ RSpec.describe BulkImports::Projects::Pipelines::CiPipelinesPipeline, feature_ca
     create(
       :bulk_import_entity,
       :project_entity,
-      project_id: project.id,
+      project: project,
       bulk_import: bulk_import,
       source_full_path: 'source/full/path',
       destination_slug: 'My-Destination-Project',
@@ -27,7 +27,7 @@ RSpec.describe BulkImports::Projects::Pipelines::CiPipelinesPipeline, feature_ca
     {
       sha: "fakesha",
       ref: "fakeref",
-      project_id: project.id,
+      project: project,
       source: "web"
     }.merge(ci_pipeline_attributes)
   end
@@ -36,7 +36,7 @@ RSpec.describe BulkImports::Projects::Pipelines::CiPipelinesPipeline, feature_ca
     {
       sha: "fakesha2",
       ref: "fakeref2",
-      project_id: project.id,
+      project: project,
       source: "web"
     }.merge(ci_pipeline_attributes)
   end
@@ -192,15 +192,6 @@ RSpec.describe BulkImports::Projects::Pipelines::CiPipelinesPipeline, feature_ca
     end
 
     context 'when importer_user_mapping is enabled' do
-      let_it_be(:source_user) do
-        create(:import_source_user,
-          import_type: ::Import::SOURCE_DIRECT_TRANSFER,
-          namespace: group,
-          source_user_identifier: 101,
-          source_hostname: bulk_import.configuration.url
-        )
-      end
-
       let(:importer_user_mapping_enabled) { true }
       let(:extract_data) { [ci_pipeline] }
       let(:ci_pipeline) do

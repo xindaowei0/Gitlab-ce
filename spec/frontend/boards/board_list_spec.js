@@ -1,8 +1,7 @@
 import { GlIntersectionObserver } from '@gitlab/ui';
 import Draggable from 'vuedraggable';
 import { nextTick } from 'vue';
-import { DraggableItemTypes, ListType, WIP_ITEMS, WIP_WEIGHT } from 'ee_else_ce/boards/constants';
-import { DETAIL_VIEW_QUERY_PARAM_NAME, WORK_ITEM_TYPE_ENUM_ISSUE } from '~/work_items/constants';
+import { DraggableItemTypes, ListType } from 'ee_else_ce/boards/constants';
 import { useFakeRequestAnimationFrame } from 'helpers/fake_request_animation_frame';
 import waitForPromises from 'helpers/wait_for_promises';
 import createComponent from 'jest/boards/board_list_helper';
@@ -11,15 +10,10 @@ import BoardCard from '~/boards/components/board_card.vue';
 import BoardCutLine from '~/boards/components/board_cut_line.vue';
 import BoardCardMoveToPosition from '~/boards/components/board_card_move_to_position.vue';
 import listIssuesQuery from '~/boards/graphql/lists_issues.query.graphql';
-import { getParameterByName } from '~/lib/utils/url_utility';
-import setWindowLocation from 'helpers/set_window_location_helper';
 
 import { mockIssues, mockIssuesMore, mockGroupIssuesResponse } from './mock_data';
 
-jest.mock('~/lib/utils/url_utility');
-
 describe('Board list component', () => {
-  /** @type {import('@vue/test-utils').Wrapper} */
   let wrapper;
 
   const findByTestId = (testId) => wrapper.find(`[data-testid="${testId}"]`);
@@ -27,9 +21,8 @@ describe('Board list component', () => {
   const findMoveToPositionComponent = () => wrapper.findComponent(BoardCardMoveToPosition);
   const findIntersectionObserver = () => wrapper.findComponent(GlIntersectionObserver);
   const findBoardListCount = () => wrapper.find('.board-list-count');
-  const findBoardCardButtons = () => wrapper.findAll('a.board-card-button');
 
-  const maxIssueWeightOrCountWarningClass = '.gl-bg-red-50';
+  const maxIssueCountWarningClass = '.gl-bg-red-50';
 
   const triggerInfiniteScroll = () => findIntersectionObserver().vm.$emit('appear');
 
@@ -38,7 +31,6 @@ describe('Board list component', () => {
       item: {
         dataset: {
           draggableItemType: DraggableItemTypes.card,
-          itemId: mockIssues[0].id,
         },
       },
     },
@@ -158,7 +150,7 @@ describe('Board list component', () => {
         await waitForPromises();
       });
       it('sets background to warning color', () => {
-        const block = wrapper.find(maxIssueWeightOrCountWarningClass);
+        const block = wrapper.find(maxIssueCountWarningClass);
 
         expect(block.exists()).toBe(true);
         expect(block.attributes('class').split(' ')).toEqual(
@@ -168,7 +160,7 @@ describe('Board list component', () => {
       it('shows cut line', () => {
         const cutline = wrapper.findComponent(BoardCutLine);
         expect(cutline.exists()).toBe(true);
-        expect(cutline.props('cutLineText')).toEqual('Work in progress limit: 2 items');
+        expect(cutline.props('cutLineText')).toEqual('Work in progress limit: 2');
       });
     });
 
@@ -178,7 +170,7 @@ describe('Board list component', () => {
         await waitForPromises();
       });
       it('does not sets background to warning color', () => {
-        expect(wrapper.find(maxIssueWeightOrCountWarningClass).exists()).toBe(false);
+        expect(wrapper.find(maxIssueCountWarningClass).exists()).toBe(false);
       });
       it('does not show cut line', () => {
         expect(wrapper.findComponent(BoardCutLine).exists()).toBe(false);
@@ -191,25 +183,22 @@ describe('Board list component', () => {
         await waitForPromises();
       });
       it('does not sets background to warning color', () => {
-        expect(wrapper.find(maxIssueWeightOrCountWarningClass).exists()).toBe(false);
+        expect(wrapper.find(maxIssueCountWarningClass).exists()).toBe(false);
       });
       it('does not show cut line', () => {
         expect(wrapper.findComponent(BoardCutLine).exists()).toBe(false);
       });
     });
   });
+
   describe('drag & drop issue', () => {
     describe('when dragging is allowed', () => {
-      beforeEach(async () => {
+      beforeEach(() => {
         wrapper = createComponent({
-          apolloQueryHandlers: [
-            [listIssuesQuery, jest.fn().mockResolvedValue(mockGroupIssuesResponse())],
-          ],
           componentProps: {
             disabled: false,
           },
         });
-        await waitForPromises();
       });
 
       it('Draggable is used', () => {
@@ -244,14 +233,6 @@ describe('Board list component', () => {
           await nextTick();
 
           expect(document.addEventListener).toHaveBeenCalledWith('keyup', expect.any(Function));
-        });
-
-        it('emits the `dragStart` event with the item type to the parent', () => {
-          startDrag();
-
-          expect(wrapper.emitted('dragStart')[0]).toEqual([
-            { itemType: WORK_ITEM_TYPE_ENUM_ISSUE },
-          ]);
         });
       });
 
@@ -297,12 +278,6 @@ describe('Board list component', () => {
 
           expect(document.removeEventListener).toHaveBeenCalledWith('keyup', expect.any(Function));
         });
-
-        it('emits the `dragStop` event with the item type to the parent', () => {
-          endDrag(getDragEndParam(DraggableItemTypes.card));
-
-          expect(wrapper.emitted('dragStop')).toEqual([[]]);
-        });
       });
 
       describe('handleKeyUp', () => {
@@ -336,139 +311,6 @@ describe('Board list component', () => {
       it('Board card move to position is not visible', () => {
         expect(findMoveToPositionComponent().exists()).toBe(false);
       });
-    });
-  });
-
-  describe('when using keyboard', () => {
-    beforeEach(async () => {
-      wrapper = createComponent({
-        apolloQueryHandlers: [
-          [
-            listIssuesQuery,
-            jest
-              .fn()
-              .mockResolvedValue(mockGroupIssuesResponse('gid://gitlab/List/1', mockIssuesMore)),
-          ],
-        ],
-        mountOptions: { attachTo: document.body },
-      });
-      await waitForPromises();
-    });
-
-    it('traverses up and down cards in list', async () => {
-      findBoardCardButtons().at(0).trigger('focusin');
-      await findBoardCardButtons().at(0).trigger('keydown.down');
-      expect(document.activeElement).toEqual(findBoardCardButtons().at(1).element);
-      await findBoardCardButtons().at(1).trigger('keydown.up');
-      expect(document.activeElement).toEqual(findBoardCardButtons().at(0).element);
-    });
-  });
-
-  describe('when the URL contains a `show` parameter', () => {
-    const mutationHandler = jest.fn();
-    const listResolver = jest.fn().mockResolvedValue(mockGroupIssuesResponse());
-    const { id, iid, referencePath } = mockIssues[0];
-    const mountForShowParamTests = async ({
-      showParams = { id, iid, full_path: referencePath },
-      drawerEnabled = false,
-    } = {}) => {
-      const show = btoa(JSON.stringify(showParams));
-      setWindowLocation(`?${DETAIL_VIEW_QUERY_PARAM_NAME}=${show}`);
-
-      getParameterByName.mockReturnValue(show);
-
-      wrapper = createComponent({
-        apolloQueryHandlers: [[listIssuesQuery, listResolver]],
-        apolloResolvers: {
-          Mutation: {
-            setActiveBoardItem: mutationHandler,
-          },
-        },
-        provide: {
-          glFeatures: { issuesListDrawer: drawerEnabled },
-        },
-      });
-      await waitForPromises();
-    };
-
-    it('does not call `getParameterByName` if the drawer is disabled', async () => {
-      await mountForShowParamTests();
-      expect(getParameterByName).not.toHaveBeenCalled();
-    });
-
-    it('calls `getParameterByName` to get the `show` parameter', async () => {
-      await mountForShowParamTests({ drawerEnabled: true });
-      expect(getParameterByName).toHaveBeenCalledWith(DETAIL_VIEW_QUERY_PARAM_NAME);
-    });
-
-    describe('when the item is found in the list', () => {
-      it('calls the `setActiveWorkItem` mutation', async () => {
-        await mountForShowParamTests({ drawerEnabled: true });
-        expect(mutationHandler).toHaveBeenCalled();
-      });
-    });
-
-    describe('when the item is not found in the list', () => {
-      it('emits `cannot-find-active-item`', async () => {
-        await mountForShowParamTests({
-          showParams: {
-            id: 'gid://gitlab/Issue/9999',
-            iid: '9999',
-            full_path: 'does-not-match/at-all',
-          },
-          drawerEnabled: true,
-        });
-        expect(wrapper.emitted('cannot-find-active-item')).toHaveLength(1);
-      });
-    });
-
-    describe('when the list component has already tried to find the show parameter item in the list', () => {
-      it('does not call `getParameterName` to get the `show` parameter', async () => {
-        await mountForShowParamTests({
-          showParams: {
-            id: 'gid://gitlab/Issue/9999',
-            iid: '9999',
-            full_path: 'does-not-match/at-all',
-          },
-          drawerEnabled: true,
-        });
-        await wrapper.setProps({ filterParams: { first: 50 } });
-        expect(listResolver).toHaveBeenCalledTimes(2);
-        expect(getParameterByName).toHaveBeenCalledTimes(1);
-      });
-    });
-
-    describe('on window `popstate` event', () => {
-      it('calls `getParameterByName` to get the `show` parameter', async () => {
-        await mountForShowParamTests({ drawerEnabled: true });
-        window.dispatchEvent(new Event('popstate'));
-        expect(getParameterByName).toHaveBeenCalledWith(DETAIL_VIEW_QUERY_PARAM_NAME);
-      });
-    });
-  });
-  describe('when handling Weight vs Items in the wipLimitText', () => {
-    it('displays weight-based WIP limit when limitMetric is WIP_WEIGHT', () => {
-      wrapper = createComponent({
-        listProps: {
-          maxIssueWeight: 5,
-          maxIssueCount: 0,
-          limitMetric: WIP_WEIGHT,
-        },
-      });
-
-      expect(wrapper.vm.wipLimitText).toBe('Work in progress limit: 5 weight');
-    });
-
-    it('displays item-based WIP limit when limitMetric is WIP_ITEMS', () => {
-      wrapper = createComponent({
-        listProps: {
-          maxIssueWeight: 0,
-          maxIssueCount: 3,
-          limitMetric: WIP_ITEMS,
-        },
-      });
-
-      expect(wrapper.vm.wipLimitText).toBe('Work in progress limit: 3 items');
     });
   });
 });

@@ -25,11 +25,6 @@ import { k8sResourceType } from '~/environments/graphql/resolvers/kubernetes/con
 import ConnectToAgentModal from '~/clusters_list/components/connect_to_agent_modal.vue';
 import { mockPodsTableItems } from 'jest/kubernetes_dashboard/graphql/mock_data';
 import { CONNECT_MODAL_ID } from '~/clusters_list/constants';
-import {
-  FLUX_RECONCILE_ACTION,
-  FLUX_SUSPEND_ACTION,
-  FLUX_RESUME_ACTION,
-} from '~/environments/constants';
 import { agent, kubernetesNamespace } from '../../../graphql/mock_data';
 import { mockKasTunnelUrl, fluxResourceStatus, fluxKustomization } from '../../../mock_data';
 
@@ -120,12 +115,6 @@ describe('~/environments/environment_details/components/kubernetes/kubernetes_ov
   const findDisclosureDropdownItem = () => wrapper.findComponent(GlDisclosureDropdownItem);
   const findConnectModal = () => wrapper.findComponent(ConnectToAgentModal);
 
-  const itemHasAction = (action) => {
-    const { lastCall } = toggleDetailsDrawerSpy.mock;
-    const itemActions = lastCall?.[0]?.actions;
-    return Array.isArray(itemActions) && itemActions.includes(action);
-  };
-
   beforeEach(() => {
     updateFluxResourceMutationMock = jest.fn().mockResolvedValue({ errors: [] });
     fluxKustomizationQuery = jest.fn().mockReturnValue({});
@@ -154,15 +143,14 @@ describe('~/environments/environment_details/components/kubernetes/kubernetes_ov
       wrapper = createWrapper();
 
       expect(findKubernetesStatusBar().props()).toEqual({
-        clusterHealthStatus: '',
+        clusterHealthStatus: 'success',
         configuration,
         environmentName: defaultProps.environmentName,
         fluxResourcePath: kustomizationResourcePath,
-        fluxNamespace: '',
         namespace: kubernetesNamespace,
         resourceType: k8sResourceType.k8sPods,
         fluxApiError: '',
-        fluxResourceStatus: { conditions: [] },
+        fluxResourceStatus: [],
       });
     });
 
@@ -199,15 +187,31 @@ describe('~/environments/environment_details/components/kubernetes/kubernetes_ov
         wrapper = createWrapper();
       });
 
-      it('sets cluster `clusterHealthStatus` status when receives cluster state update event from tabs', async () => {
-        findKubernetesTabs().vm.$emit('update-cluster-state', '');
+      it("doesn't set `clusterHealthStatus` when pods are still loading", async () => {
+        findKubernetesTabs().vm.$emit('loading', true);
         await nextTick();
 
         expect(findKubernetesStatusBar().props('clusterHealthStatus')).toBe('');
+      });
 
-        findKubernetesTabs().vm.$emit('update-cluster-state', 'success');
+      it('sets `clusterHealthStatus` as error when pods emitted a failure', async () => {
+        findKubernetesTabs().vm.$emit('update-failed-state', { pods: true });
         await nextTick();
 
+        expect(findKubernetesStatusBar().props('clusterHealthStatus')).toBe('error');
+      });
+
+      it('sets `clusterHealthStatus` as success when data is loaded and no failures where emitted', () => {
+        expect(findKubernetesStatusBar().props('clusterHealthStatus')).toBe('success');
+      });
+
+      it('sets `clusterHealthStatus` as success after state update if there are no failures', async () => {
+        findKubernetesTabs().vm.$emit('update-failed-state', { pods: true });
+        await nextTick();
+        expect(findKubernetesStatusBar().props('clusterHealthStatus')).toBe('error');
+
+        findKubernetesTabs().vm.$emit('update-failed-state', { pods: false });
+        await nextTick();
         expect(findKubernetesStatusBar().props('clusterHealthStatus')).toBe('success');
       });
     });
@@ -224,7 +228,7 @@ describe('~/environments/environment_details/components/kubernetes/kubernetes_ov
         });
 
         it('provides empty `fluxResourceStatus` to KubernetesStatusBar', () => {
-          expect(findKubernetesStatusBar().props('fluxResourceStatus')).toEqual({ conditions: [] });
+          expect(findKubernetesStatusBar().props('fluxResourceStatus')).toEqual([]);
         });
 
         it('provides empty `fluxKustomization` to KubernetesTabs', () => {
@@ -289,14 +293,8 @@ describe('~/environments/environment_details/components/kubernetes/kubernetes_ov
             await waitForPromises();
           });
           it('provides correct `fluxResourceStatus` to KubernetesStatusBar', () => {
-            expect(findKubernetesStatusBar().props('fluxResourceStatus')).toEqual({
-              conditions: fluxResourceStatus,
-            });
-          });
-
-          it('provides correct `fluxNamespace` to KubernetesStatusBar', () => {
-            expect(findKubernetesStatusBar().props('fluxNamespace')).toBe(
-              fluxKustomization.metadata.namespace,
+            expect(findKubernetesStatusBar().props('fluxResourceStatus')).toEqual(
+              fluxResourceStatus,
             );
           });
 
@@ -338,7 +336,7 @@ describe('~/environments/environment_details/components/kubernetes/kubernetes_ov
       it('toggles the details drawer when receives select-item event from the tabs', () => {
         findKubernetesTabs().vm.$emit('select-item', mockPodsTableItems[0]);
 
-        expect(toggleDetailsDrawerSpy).toHaveBeenCalledWith(mockPodsTableItems[0], undefined);
+        expect(toggleDetailsDrawerSpy).toHaveBeenCalledWith(mockPodsTableItems[0]);
       });
 
       describe('when receives show-flux-resource-details event from the status bar', () => {
@@ -350,7 +348,7 @@ describe('~/environments/environment_details/components/kubernetes/kubernetes_ov
           });
           await waitForPromises();
 
-          findKubernetesStatusBar().vm.$emit('show-flux-resource-details', 'actions');
+          findKubernetesStatusBar().vm.$emit('show-flux-resource-details', fluxKustomization);
         });
 
         it('toggles the details drawer', () => {
@@ -363,173 +361,27 @@ describe('~/environments/environment_details/components/kubernetes/kubernetes_ov
             kind: fluxKustomization.kind,
             spec: fluxKustomization.spec,
             fullStatus: fluxKustomization.status.conditions,
-            actions: [FLUX_RECONCILE_ACTION, FLUX_SUSPEND_ACTION],
+            actions: [
+              {
+                name: 'flux-reconcile',
+                text: 'Trigger reconciliation',
+                icon: 'retry',
+              },
+            ],
           };
 
-          expect(toggleDetailsDrawerSpy).toHaveBeenCalledWith(selectedItem, 'actions');
+          expect(toggleDetailsDrawerSpy).toHaveBeenCalledWith(selectedItem);
         });
       });
     });
 
-    describe('flux actions', () => {
+    describe('flux reconciliation', () => {
       const { bindInternalEventDocument } = useMockInternalEventsTracking();
 
-      it('contains reconcile action for the Flux resource', async () => {
-        fluxKustomizationQuery = jest.fn().mockReturnValue(fluxKustomization);
-        wrapper = createWrapper({
-          apolloProvider: createApolloProvider(),
-          fluxResourcePath: kustomizationResourcePath,
-        });
-        await waitForPromises();
-
-        findKubernetesStatusBar().vm.$emit('show-flux-resource-details', fluxKustomization);
-        await nextTick();
-
-        expect(itemHasAction(FLUX_RECONCILE_ACTION)).toBe(true);
-      });
-
-      it("contains suspend action for the Flux resource if it's not already suspended", async () => {
-        fluxKustomizationQuery = jest.fn().mockReturnValue(fluxKustomization);
-        wrapper = createWrapper({
-          apolloProvider: createApolloProvider(),
-          fluxResourcePath: kustomizationResourcePath,
-        });
-        await waitForPromises();
-
-        findKubernetesStatusBar().vm.$emit('show-flux-resource-details', fluxKustomization);
-        await nextTick();
-
-        expect(itemHasAction(FLUX_SUSPEND_ACTION)).toBe(true);
-        expect(itemHasAction(FLUX_RESUME_ACTION)).toBe(false);
-      });
-
-      it('contains resume action for the Flux resource if it is already suspended', async () => {
-        const suspendedKustomization = {
-          ...fluxKustomization,
-          spec: {
-            ...fluxKustomization.spec,
-            suspend: true,
-          },
-        };
-        fluxKustomizationQuery = jest.fn().mockReturnValue(suspendedKustomization);
-        wrapper = createWrapper({
-          apolloProvider: createApolloProvider(),
-          fluxResourcePath: kustomizationResourcePath,
-        });
-        await waitForPromises();
-
-        findKubernetesStatusBar().vm.$emit('show-flux-resource-details', suspendedKustomization);
-        await nextTick();
-
-        expect(itemHasAction(FLUX_SUSPEND_ACTION)).toBe(false);
-        expect(itemHasAction(FLUX_RESUME_ACTION)).toBe(true);
-      });
-
-      const fluxReconcileUpdateData = {
-        path: '/metadata/annotations',
-        value: { 'reconcile.fluxcd.io/requestedAt': new Date() },
-      };
-
-      describe.each`
-        action              | event                                  | updateData
-        ${'flux-reconcile'} | ${'click_trigger_flux_reconciliation'} | ${fluxReconcileUpdateData}
-        ${'flux-suspend'}   | ${'click_trigger_flux_suspend'}        | ${{ path: '/spec/suspend', value: true }}
-        ${'flux-resume'}    | ${'click_trigger_flux_resume'}         | ${{ path: '/spec/suspend', value: false }}
-      `('with $action action', ({ action, event, updateData }) => {
-        describe('when successful', () => {
-          beforeEach(async () => {
-            fluxKustomizationQuery = jest.fn().mockReturnValue(fluxKustomization);
-            updateFluxResourceMutationMock = jest.fn().mockResolvedValue({ errors: [] });
-            wrapper = createWrapper({
-              apolloProvider: createApolloProvider(),
-              fluxResourcePath: kustomizationResourcePath,
-            });
-            await waitForPromises();
-
-            findKubernetesStatusBar().vm.$emit('show-flux-resource-details', fluxKustomization);
-            await nextTick();
-            findWorkloadDetailsDrawer().vm.$emit(action, fluxKustomization);
-          });
-
-          it(`tracks '${event}' event`, () => {
-            const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
-            expect(trackEventSpy).toHaveBeenCalledWith(event, {}, undefined);
-          });
-
-          it(`calls the mutation when receives '${action}' event`, () => {
-            const body = JSON.stringify([
-              {
-                op: 'replace',
-                ...updateData,
-              },
-            ]);
-
-            expect(updateFluxResourceMutationMock).toHaveBeenCalledWith(
-              {},
-              {
-                configuration,
-                fluxResourcePath: kustomizationResourcePath,
-                data: body,
-              },
-              expect.anything(),
-              expect.anything(),
-            );
-          });
-
-          it('closes the details drawer when mutation is successful', async () => {
-            expect(closeDetailsDrawerSpy).not.toHaveBeenCalled();
-            await waitForPromises();
-            expect(closeDetailsDrawerSpy).toHaveBeenCalledTimes(1);
-          });
-        });
-
-        describe('when errored', () => {
-          const errorMessage = 'something went wrong';
-
-          beforeEach(async () => {
-            fluxKustomizationQuery = jest.fn().mockReturnValue(fluxKustomization);
-            updateFluxResourceMutationMock = jest
-              .fn()
-              .mockResolvedValue({ errors: [errorMessage] });
-            wrapper = createWrapper({
-              apolloProvider: createApolloProvider(),
-              fluxResourcePath: kustomizationResourcePath,
-            });
-            await waitForPromises();
-
-            findKubernetesStatusBar().vm.$emit('show-flux-resource-details', fluxKustomization);
-            await nextTick();
-            findWorkloadDetailsDrawer().vm.$emit(action, fluxKustomization);
-            await waitForPromises();
-          });
-
-          it(`tracks '${event}' event`, () => {
-            const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
-            expect(trackEventSpy).toHaveBeenCalledWith(event, {}, undefined);
-          });
-
-          it('shows error alert', () => {
-            expect(createAlert).toHaveBeenCalledWith({
-              message: `Error: ${errorMessage}`,
-              variant: 'danger',
-            });
-          });
-        });
-      });
-
-      it.each`
-        condition                                             | annotations                       | updateData
-        ${'annotations if they are not present'}              | ${{}}                             | ${fluxReconcileUpdateData}
-        ${'requestedAt field if the annotations are present'} | ${{ 'some-annotation': 'value' }} | ${{ path: '/metadata/annotations/reconcile.fluxcd.io~1requestedAt', value: new Date() }}
-      `(
-        'updates $condition when receives flux-reconcile event',
-        async ({ annotations, updateData }) => {
-          const kustomization = {
-            ...fluxKustomization,
-            metadata: { ...fluxKustomization.metadata, annotations },
-          };
-          fluxKustomizationQuery = jest.fn().mockReturnValue(kustomization);
-
+      describe('when successful', () => {
+        beforeEach(async () => {
+          fluxKustomizationQuery = jest.fn().mockReturnValue(fluxKustomization);
+          updateFluxResourceMutationMock = jest.fn().mockResolvedValue({ errors: [] });
           wrapper = createWrapper({
             apolloProvider: createApolloProvider(),
             fluxResourcePath: kustomizationResourcePath,
@@ -539,12 +391,23 @@ describe('~/environments/environment_details/components/kubernetes/kubernetes_ov
           findKubernetesStatusBar().vm.$emit('show-flux-resource-details', fluxKustomization);
           await nextTick();
           findWorkloadDetailsDrawer().vm.$emit('flux-reconcile', fluxKustomization);
-          await waitForPromises();
+        });
 
+        it('tracks `click_trigger_flux_reconciliation` event', () => {
+          const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
+          expect(trackEventSpy).toHaveBeenCalledWith(
+            'click_trigger_flux_reconciliation',
+            {},
+            undefined,
+          );
+        });
+
+        it('calls the mutation when receives `flux-reconcile` event', () => {
           const body = JSON.stringify([
             {
               op: 'replace',
-              ...updateData,
+              path: '/metadata/annotations/reconcile.fluxcd.io~1requestedAt',
+              value: new Date(),
             },
           ]);
 
@@ -558,8 +421,49 @@ describe('~/environments/environment_details/components/kubernetes/kubernetes_ov
             expect.anything(),
             expect.anything(),
           );
-        },
-      );
+        });
+
+        it('closes the details drawer when mutation is successful', async () => {
+          expect(closeDetailsDrawerSpy).not.toHaveBeenCalled();
+          await waitForPromises();
+          expect(closeDetailsDrawerSpy).toHaveBeenCalledTimes(1);
+        });
+      });
+
+      describe('when errored', () => {
+        const errorMessage = 'something went wrong';
+
+        beforeEach(async () => {
+          fluxKustomizationQuery = jest.fn().mockReturnValue(fluxKustomization);
+          updateFluxResourceMutationMock = jest.fn().mockResolvedValue({ errors: [errorMessage] });
+          wrapper = createWrapper({
+            apolloProvider: createApolloProvider(),
+            fluxResourcePath: kustomizationResourcePath,
+          });
+          await waitForPromises();
+
+          findKubernetesStatusBar().vm.$emit('show-flux-resource-details', fluxKustomization);
+          await nextTick();
+          findWorkloadDetailsDrawer().vm.$emit('flux-reconcile', fluxKustomization);
+          await waitForPromises();
+        });
+
+        it('tracks `click_trigger_flux_reconciliation` event', () => {
+          const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
+          expect(trackEventSpy).toHaveBeenCalledWith(
+            'click_trigger_flux_reconciliation',
+            {},
+            undefined,
+          );
+        });
+
+        it('shows error alert if the pod was not deleted', () => {
+          expect(createAlert).toHaveBeenCalledWith({
+            message: `Error: ${errorMessage}`,
+            variant: 'danger',
+          });
+        });
+      });
     });
 
     describe('pod delete modal', () => {

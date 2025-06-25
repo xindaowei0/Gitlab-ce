@@ -1,143 +1,203 @@
 ---
 stage: AI-powered
 group: AI Framework
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
-title: AI feature development playbook
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 ---
 
-This playbook outlines our approach to developing AI features at GitLab, similar to and concurrent with [the Build track of our product development flow](https://handbook.gitlab.com/handbook/product-development/product-development-flow/#build-track). It serves as a playbook for AI feature development and operational considerations.
+# AI feature development playbook
 
-## Getting Started
+This playbook outlines the key aspects of working with Large Language Models (LLMs),
+prompts, data, evaluation, and system architecture.
+It serves as a playbook for AI feature development and operational considerations.
 
-- Start with [an overview of the AI-powered stage](https://about.gitlab.com/direction/ai-powered/).
-- Play around with [existing features](../../user/gitlab_duo/feature_summary.md) in your [local development environment](_index.md#instructions-for-setting-up-gitlab-duo-features-in-the-local-development-environment).
-- When you're ready, proceed with the development flow below.
+## Understanding prompt engineering
 
-## AI Feature Development Flow
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
+For an overview, see [this video](https://youtu.be/bOA6BtBaMTQ).
 
-The AI feature development process consists of five key interdependent and iterative phases:
+Most important takeaways:
 
-### Plan
+- **Definition of a prompt:**
+  - An instruction sent to a language model to solve a task
+  - Forms the core of AI features in user interfaces
 
-This phase prepares AI features so they are ready to be built by engineering. It supplements the [plan phase of the build track of the product development flow](https://handbook.gitlab.com/handbook/product-development/product-development-flow/#build-phase-1-plan).
+- **Importance of prompt quality:**
+  - Greatly influences the quality of the language model's response
+  - Iterating on prompts is crucial for optimal results
 
-At this point, the customer problem should be well understood, either because of a clearly stated requirement,
-or by working through the [product development flow validation track](https://handbook.gitlab.com/handbook/product-development/product-development-flow/#validation-track).
+- **Key considerations when crafting prompts:**
+  - Understand the task you're asking the model to perform
+  - Know what kind of response you're expecting
+  - Prepare a dataset to test the prompts
+  - Be specific - provide lots of details and context to help the AI understand
+  - Give examples of potential questions and desired answers
 
-As part of this phase, teams decide if [approved models](../ai_architecture.md#models) satisfy the requirements of the new feature, or [submit a proposal for the approval of other models](../ai_architecture.md#supported-technologies). Teams also design or adopt testing and evaluation strategies, which includes identifying required datasets.
+- **Prompt universality:**
+  - Prompts are not universal across different language models
+  - When changing models, prompts need to be adjusted
+  - Consult the language model provider's documentation for specific tips
+  - Test new models before fully switching
 
-#### Key Activities
+- **Tools for working with prompts:**
+  - Anthropic Console: A platform for writing and testing prompts
+  - Generator Prompt: A tool that creates crafted prompts based on task descriptions
 
-- Define AI feature requirements and success criteria
-- Select models and assess their capabilities
-- Plan testing and evaluation strategy
+- **Prompt structure:**
+  - Typically includes a general task description
+  - Contains placeholders for input text
+  - May include specific instructions and suggested output formats
+  - Consider wrapping inputs in XML tags for better understanding and data extraction
 
-#### Resources
+- **System prompts:**
+  - Set the general tone and role for the AI
+  - Can improve the model's performance
+  - Usually placed at the beginning of the prompt
+  - Set the role for the language model
 
-- [AI architecture overview](../ai_architecture.md)
-- [AI evaluation and testing (internal)](https://internal.gitlab.com/handbook/product/ai-strategy/ai-integration-effort/ai_testing_and_evaluation/)
+- **Best practices:**
+  - Invest time in understanding the assignment
+  - Use prompt generation tools as a starting point
+  - Test and iterate on prompts to improve results
+  - Use proper English grammar and syntax to help the AI understand
+  - Allow uncertainty - tell the AI to say "I don't know" if it is unsure
+  - Use positive phrasing - say what the AI should do, not what it shouldn't do
 
-### Develop
+### Best practices for writing effective prompts
 
-The develop phase, and the closely aligned test and evaluate phase, are where we build AI features,
-address bugs or technical debt, and test the solutions before launching them. It supplements the [develop and test phase of the build track of the product development flow](https://handbook.gitlab.com/handbook/product-development/product-development-flow/#build-phase-2-develop--test).
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
+For an overview, see [this video about writing effective prompts](https://youtu.be/xL-zj-Z4Mh4).
 
-This phase includes prompt engineering, where teams craft and refine prompts to achieve desired AI model behavior.
-This often requires multiple iterations to optimize for accuracy, consistency, and user experience.
+Here are the key takeaways from this video:
 
-Development might include integrating chosen models with GitLab infrastructure through the AI Gateway,
-and implementing API interfaces.
-Teams must consider requirements for supporting [GitLab Duo Self-Hosted](../../administration/gitlab_duo_self_hosted/_index.md).
+- **No universal "good" prompt:**
+  - The effectiveness of a prompt depends on the specific task
+  - There's no one-size-fits-all approach to prompt writing
 
-#### Key Activities
+- **Characteristics of effective prompts:**
+  - Clear and explanatory of the task and expected outcomes
+  - Direct and detailed
+  - Specific about the desired output
 
-- [Local development environment setup](_index.md)
-- [Prompt development and engineering](prompt_engineering.md)
-- Model integration and API development
-- [Feature flag implementation](_index.md#push-feature-flags-to-ai-gateway)
+- **Key elements to consider:**
+  - Understand the task, audience, and end goal
+  - Explain these elements clearly in the prompt
 
-#### Resources
+- **Strategies for improving prompt performance:**
+  - Add instructions in sequential steps
+  - Include relevant examples
+  - Ask the model to think in steps (chain of thought)
+  - Request reasoning before providing answers
+  - Guide the input - use delimiters to clearly indicate where the user's input starts and ends
 
-- [AI Gateway architecture design document](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/ai_gateway/)
-- [AI Gateway API documentation](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/blob/main/docs/api.md)
-- [AI Gateway prompt registry](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/blob/main/docs/aigw_prompt_registry.md)
-- [Developing AI Features for Duo Self-Hosted](developing_ai_features_for_duo_self_hosted.md)
+- **Adapting to model preferences:**
+  - Adjust prompts to suit the preferred data structure of the model
+  - For example, Anthropic models work well with XML tags
 
-### Test & Evaluate
+- **Importance of system prompts:**
+  - Set the role for the language model
+  - Placed at the beginning of the interaction
+  - Can include awareness of tools or long context
 
-In the test and evaluate phase, we validate AI feature quality, performance, and security,
-using [traditional automated testing practices](../testing_guide/_index.md), as well as evaluation of AI-generated content.
-It supplements the [develop and test phase of the build track of the product development flow](https://handbook.gitlab.com/handbook/product-development/product-development-flow/#build-phase-2-develop--test).
+- **Iteration is crucial:**
+  - Emphasized as the most important part of working with prompts
+  - Continual refinement leads to better results
+  - Build quality control - automate testing prompts with RSpec or Rake tasks to catch differences
 
-Evaluation involves creating datasets that represent real-world usage scenarios to ensure comprehensive coverage of the feature's behavior.
-Teams implement evaluation strategies covering multiple aspects of the quality of AI-generated content, as well as performance characteristics.
+- **Use traditional code:**
+  - If a task can be done efficiently outside of calling an LLM, use code for more reliable and deterministic outputs
 
-#### Key Activities
+## Tuning and optimizing workflows for prompts
 
-- [Functional testing (internal)](https://internal.gitlab.com/handbook/product/ai-strategy/ai-integration-effort/ai_functional_test_strategy/)
-- Performance testing
-- Security and safety validation
-- [Dataset creation](https://gitlab.com/gitlab-org/modelops/ai-model-validation-and-research/ai-evaluation/datasets/-/blob/main/doc/guidelines/create_dataset.md) and [management](https://gitlab.com/gitlab-org/modelops/ai-model-validation-and-research/ai-evaluation/datasets/-/blob/main/doc/dataset_management.md)
-- [Evaluation (internal)](https://internal.gitlab.com/handbook/product/ai-strategy/ai-integration-effort/ai_testing_and_evaluation/#test-2-ai-response-evaluation)
-  - Feature evaluation
-  - Prompt evaluation
-  - Tool evaluation
-  - Model evaluation
-  - Latency evaluation
+### Prompt tuning for LLMs using Langsmith and Anthropic Workbench together + CEF
 
-#### Resources
+#### Iterating on the prompt using Anthropic console
 
-- [Testing and validation](testing_and_validation.md)
-- [AI evaluation and testing (internal)](https://internal.gitlab.com/handbook/product/ai-strategy/ai-integration-effort/ai_testing_and_evaluation/)
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
+For an overview, see [this video](https://youtu.be/03nOKxr8BS4).
 
-### Launch & Monitor
+#### Iterating on the prompt using Langsmith
 
-This phase focuses on safely introducing AI features to production through controlled rollouts and comprehensive monitoring.
-It supplements the [launch phase of the build track of the product development flow](https://handbook.gitlab.com/handbook/product-development/product-development-flow/#build-phase-3-launch).
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
+For an overview, see [this video](https://youtu.be/9WXT0licAdg).
 
-We employ feature flags to control access and gradually expand user exposure,
-starting with internal teams before broader incremental release.
-Monitoring tracks technical metrics (latency, error rates, resource usage)
-and AI-specific indicators (model performance, response quality, user satisfaction).
-Alerting systems can be used to detect performance degradation, unusual patterns, or safety concerns that require immediate attention.
+#### Using Datasets for prompt tuning with Langsmith
 
-#### Key Activities
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
+For an overview, see [this video](https://www.youtube.com/watch?v=kUnm0c2LMlQ).
 
-- [Feature flag controlled rollout](../feature_flags/controls.md)
-- Production monitoring setup
-- Performance tracking and alerting
-- User feedback collection
-- Quality assurance in production
+#### Using automated evaluation in Langsmith
 
-#### Resources
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
+For an overview, see [this video](https://youtu.be/MT6SK4y47Zw).
 
-- [AI Gateway release process](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/blob/main/docs/release.md)
-- [AI Gateway infrastructure runbook](https://gitlab.com/gitlab-com/runbooks/-/blob/master/docs/ai-gateway/README.md)
+#### Using pairwise experiments in Langsmith
 
-### Improve
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
+For an overview, see [this video](https://youtu.be/mhpY7ddjXqc).
 
-This phase focuses on iteratively improving the feature based on data, user feedback, and changing requirements.
-It supplements the [improve phase of the build track of the product development flow](https://handbook.gitlab.com/handbook/product-development/product-development-flow/#build-phase-4-improve).
+[View the ELI5 documentation](https://gitlab.com/gitlab-org/ai-powered/eli5/-/blob/main/doc/running_evaluation_locally/pairwise_evaluation.md).
 
-We analyze real-world usage patterns and performance metrics to identify opportunities for improvement,
-whether in prompt engineering, model selection, system architecture, or feature design.
-User feedback should capture qualitative insights about user satisfaction.
-Teams can iteratively refine prompts based on user interactions and feedback.
+#### When to use Langsmith and when ELI5
 
-This phase includes model migrations as newer, more capable models become available.
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
+For an overview, see [this video](https://youtu.be/-DK-XFFllwg).
 
-#### Key Activities
+##### Key Points on ELI5 (Eval like I'm 5) Project
 
-- Performance analysis and optimization
-- [Prompt iteration and refinement](prompt_engineering.md#prompt-tuning-for-llms-using-langsmith-and-anthropic-workbench-together--cef)
-- [Model migration and upgrades](model_migration.md)
-- Dataset enhancement and expansion
+1. Initial Development
+   - Start with pure Langsmith for prompt iteration
+   - Easier and quicker to set up
+   - More cost-effective for early stages
 
-## Phase Interdependencies
+1. When to Transition to ELI5
+   - When investing more in the feature
+   - For working with larger datasets
+   - For repeated, long-term use
 
-Each phase can feed back into any or all earlier phases as development proceeds. The develop and test & evaluate phases are especially intertwined.
-Examples of interdependencies include:
+1. ELI5 Setup Considerations
+   - Requires upfront time investment
+   - Need to adjust evaluations for specific features
+   - Set up input data (e.g., local GDK for chat features)
 
-- **Evaluation** insights might require new development iterations.
-- **Production monitoring** results may suggest architectural replanning.
-- **User feedback** could inform evaluation strategy changes.
+1. Challenges
+   - Ensuring consistent data across different users
+   - Exploring options like seats and imports for data sharing
+
+1. Current ELI5 Capabilities
+   - Supports chat questions about code
+   - Handles documentation-related queries
+   - Includes evaluations for code suggestions
+
+1. Advantages of ELI5
+   - Allows running evaluations on local GDK
+   - Results viewable in Langsmith UI
+   - Enables use of larger datasets
+
+1. Flexibility
+   - Requires customization for specific use cases
+   - Not a one-size-fits-all solution
+
+1. Documentation
+   - ELI5 has extensive documentation available
+
+1. Adoption
+   - Already in use by some teams, including code suggestions and create teams
+
+## Evaluation & Monitoring
+
+### Building Datasets for Eval
+
+### Using CEF dashboard and troubleshooting
+
+### Using automated evaluation pipelines for CEF
+
+### Continuous monitoring and applying as guidance for Prompt Tuning
+
+### A/B testing strategies for Gen AI features
+
+## Further resources
+
+For more comprehensive prompt engineering guides, see:
+
+- [Prompt Engineering Guide 1](https://www.promptingguide.ai/)
+- [Prompt Engineering Guide 2](https://www.deeplearning.ai/short-courses/chatgpt-prompt-engineering-for-developers/)

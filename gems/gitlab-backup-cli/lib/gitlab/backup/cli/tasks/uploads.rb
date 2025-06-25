@@ -7,14 +7,14 @@ module Gitlab
         class Uploads < Task
           def self.id = 'uploads'
 
-          def human_name = 'Uploads'
+          def human_name = _('uploads')
 
           def destination_path = 'uploads.tar.gz'
 
           private
 
-          def local
-            Gitlab::Backup::Cli::Targets::Files.new(context, storage_path, excludes: ['tmp'])
+          def target
+            check_object_storage(::Backup::Targets::Files.new(nil, storage_path, options: options, excludes: ['tmp']))
           end
 
           def storage_path = context.upload_path

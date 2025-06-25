@@ -51,7 +51,7 @@ export default {
       { kbdOpen: '<kbd>', kbdClose: '</kbd>' },
       false,
     ),
-    todoList: __('To-Do List'),
+    todoList: __('To-Do list'),
     stopImpersonating: __('Stop impersonating'),
     searchBtnText: __('Search or go to…'),
   },
@@ -81,13 +81,11 @@ export default {
     };
   },
   computed: {
+    mergeRequestTotalCount() {
+      return userCounts.assigned_merge_requests + userCounts.review_requested_merge_requests;
+    },
     mergeRequestMenuComponent() {
       return this.sidebarData.merge_request_menu ? 'merge-request-menu' : 'div';
-    },
-    shouldShowOrganizationSwitcher() {
-      return (
-        this.glFeatures.uiForOrganizations && this.isLoggedIn && window.gon.current_organization
-      );
     },
   },
   created() {
@@ -155,7 +153,7 @@ export default {
         data-testid="stop-impersonation-btn"
       />
     </div>
-    <organization-switcher v-if="shouldShowOrganizationSwitcher" />
+    <organization-switcher v-if="glFeatures.uiForOrganizations && isLoggedIn" />
     <div v-if="sidebarData.is_logged_in" class="gl-flex gl-justify-between gl-gap-2">
       <counter
         v-gl-tooltip:super-sidebar.bottom="$options.i18n.issues"
@@ -179,12 +177,9 @@ export default {
         <counter
           v-gl-tooltip:super-sidebar.bottom="mrMenuShown ? '' : $options.i18n.mergeRequests"
           class="gl-w-full"
-          :class="{
-            'js-merge-request-dashboard-shortcut': !sidebarData.merge_request_menu,
-          }"
           icon="merge-request"
           :href="sidebarData.merge_request_dashboard_path"
-          :count="userCounts.total_merge_requests"
+          :count="mergeRequestTotalCount"
           :label="$options.i18n.mergeRequests"
           data-testid="merge-requests-shortcut-button"
           data-track-action="click_dropdown"
@@ -205,21 +200,17 @@ export default {
         data-track-property="nav_core_menu"
       />
     </div>
-
-    <div class="gl-grow">
-      <gl-button
-        id="super-sidebar-search"
-        v-gl-tooltip.bottom.html="searchTooltip"
-        v-gl-modal="$options.SEARCH_MODAL_ID"
-        class="user-bar-button gl-border-none"
-        block
-        data-testid="super-sidebar-search-button"
-        @click="trackEvent('click_search_button_to_activate_command_palette')"
-      >
-        <gl-icon name="search" />
-        {{ $options.i18n.searchBtnText }}
-      </gl-button>
-      <search-modal @shown="hideSearchTooltip" @hidden="showSearchTooltip" />
-    </div>
+    <button
+      id="super-sidebar-search"
+      v-gl-tooltip.bottom.html="searchTooltip"
+      v-gl-modal="$options.SEARCH_MODAL_ID"
+      class="user-bar-button gl-block gl-w-full gl-rounded-base gl-border-none gl-bg-gray-10 gl-py-3 gl-leading-1 gl-text-gray-900"
+      data-testid="super-sidebar-search-button"
+      @click="trackEvent('click_search_button_to_activate_command_palette')"
+    >
+      <gl-icon name="search" />
+      {{ $options.i18n.searchBtnText }}
+    </button>
+    <search-modal @shown="hideSearchTooltip" @hidden="showSearchTooltip" />
   </div>
 </template>

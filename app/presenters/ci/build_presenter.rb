@@ -13,11 +13,13 @@ module Ci
     end
 
     def trigger_variables
+      return [] unless trigger_request
+
       @trigger_variables ||=
-        if pipeline.trigger_id.blank?
-          []
+        if pipeline.variables.any?
+          pipeline.variables.map(&:to_runner_variable)
         else
-          pipeline.variables.map(&:to_hash_variable)
+          trigger_request.user_variables
         end
     end
 

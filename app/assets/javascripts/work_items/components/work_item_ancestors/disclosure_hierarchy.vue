@@ -86,7 +86,7 @@ export default {
 <template>
   <div
     v-gl-resize-observer="handleResize"
-    class="disclosure-hierarchy gl-relative gl-z-2 gl-flex gl-min-w-0 gl-grow-2"
+    class="disclosure-hierarchy gl-relative gl-flex gl-min-w-0 gl-grow-2"
   >
     <ul class="gl-relative gl-m-0 gl-inline-flex gl-max-w-full gl-list-none gl-flex-row gl-p-0">
       <template v-if="withEllipsis || isMobile">
@@ -101,7 +101,7 @@ export default {
                 class="disclosure-hierarchy-button"
                 :aria-label="ellipsisTooltipLabel"
               >
-                <gl-icon name="ellipsis_h" class="gl-z-200 gl-ml-3" />
+                <gl-icon name="ellipsis_h" class="gl-z-200 gl-ml-3 gl-text-gray-600" />
               </button>
             </template>
             <template #list-item="{ item }">
@@ -109,7 +109,7 @@ export default {
                 <gl-icon
                   v-if="item.icon"
                   :name="item.icon"
-                  class="gl-mr-3 gl-shrink-0 gl-align-middle"
+                  class="gl-mr-3 gl-shrink-0 gl-align-middle gl-text-gray-600"
                 />
                 {{ item.title }}
               </span>

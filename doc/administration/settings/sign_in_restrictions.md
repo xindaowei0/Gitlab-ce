@@ -2,18 +2,15 @@
 stage: none
 group: unassigned
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-gitlab_dedicated: yes
-title: Sign-in restrictions
 ---
 
-{{< details >}}
+# Sign-in restrictions
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
-{{< /details >}}
-
-Use sign-in restrictions to customize authentication restrictions for web interfaces, and Git over HTTP(S).
+You can use **Sign-in restrictions** to customize authentication restrictions for web interfaces as well as Git over HTTP(S).
 
 ## Settings
 
@@ -28,20 +25,12 @@ To access sign-in restriction settings:
 You can restrict the password authentication for web interface and Git over HTTP(S):
 
 - **Web interface**: When this feature is disabled, the **Standard** sign-in tab
-  is removed and an [external authentication provider](../auth/_index.md)
+  is removed and an [external authentication provider](../auth/index.md)
   must be used.
 - **Git over HTTP(S)**: When this feature is disabled, a [personal access token](../../user/profile/personal_access_tokens.md)
   or LDAP password must be used to authenticate.
 
-In the event of an external authentication provider outage, use the [GitLab Rails console](../operations/rails_console.md) to [re-enable the standard web sign-in form](#re-enable-standard-web-sign-in-form-in-rails-console). This configuration can also be changed over the [Application settings REST API](../../api/settings.md#update-application-settings) while authenticating with an administrator account's personal access token.
-
-### Disable password authentication for users with an SSO identity
-
-Even when password authentication is enabled, it may be desirable to restrict SSO users ability to sign in with a
-password. Select **Disable password authentication for users with an SSO identity** to ensure SSO users always sign in
-with their external provider.
-
-This restricts password authentication for both the web interface and Git over HTTP(S).
+In the event of an external authentication provider outage, use the [GitLab Rails console](../operations/rails_console.md) to [re-enable the standard web sign-in form](#re-enable-standard-web-sign-in-form-in-rails-console). This configuration can also be changed over the [Application settings REST API](../../api/settings.md#change-application-settings) while authenticating with an administrator account's personal access token.
 
 ## Admin Mode
 
@@ -51,14 +40,14 @@ administrator access or use Admin Mode.
 
 With Admin Mode, your account does not have administrator access by default.
 You can continue to access groups and projects you're a member of. However, for administrative tasks,
-you must authenticate (except for [certain features](#known-issues)).
+you must authenticate (except for [certain features](#limitations-of-admin-mode)).
 
 When Admin Mode is enabled, it applies to all administrators on the instance.
 
 When Admin Mode is enabled for an instance, administrators:
 
 - Are allowed to access group and projects for which they are members.
-- Cannot access the **Admin** area.
+- Cannot access the **Admin area**.
 
 ### Enable Admin Mode for your instance
 
@@ -77,12 +66,6 @@ Replace `<gitlab.example.com>` with your instance URL.
 For more information, see the [list of settings that can be accessed through API calls](../../api/settings.md).
 
 #### Use the Rails console to enable Admin Mode
-
-{{< details >}}
-
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
 
 Open the [Rails console](../operations/rails_console.md) and run the following:
 
@@ -120,13 +103,9 @@ authentication are supported by Admin Mode. Admin Mode status is stored in the c
 
 ### Check if your session has Admin Mode enabled
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/438674) in GitLab 16.10 [with a flag](../feature_flags/_index.md) named `show_admin_mode_within_active_sessions`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/438674) in GitLab 16.10 [with a flag](../../administration/feature_flags.md) named `show_admin_mode_within_active_sessions`. Disabled by default.
 - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/444188) in GitLab 16.10.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/438674) in GitLab 17.0. Feature flag `show_admin_mode_within_active_sessions` removed.
-
-{{< /history >}}
 
 Go to your list of active sessions:
 
@@ -143,11 +122,11 @@ To turn off Admin Mode for your current session:
 1. On the left sidebar, select your avatar.
 1. Select **Leave Admin Mode**.
 
-### Known issues
+### Limitations of Admin Mode
 
 Admin Mode times out after six hours, and you cannot change this timeout limit.
 
-The following access methods are not protected by Admin Mode:
+The following access methods are **not** protected by Admin Mode:
 
 - Git client access (SSH using public keys or HTTPS using Personal access tokens).
 
@@ -157,7 +136,9 @@ Git clients without additional authentication steps.
 To use the GitLab REST- or GraphQL API, administrators must [create a personal access token](../../user/profile/personal_access_tokens.md#create-a-personal-access-token) or [OAuth token](../../api/oauth2.md) with the [`admin_mode` scope](../../user/profile/personal_access_tokens.md#personal-access-token-scopes).
 
 If an administrator with a personal access token with the `admin_mode` scope loses their administrator access, that user cannot access the API as an administrator even though they still have the token with the `admin_mode` scope.
-For more information, see [epic 2158](https://gitlab.com/groups/gitlab-org/-/epics/2158).
+
+We may address these limitations in the future. For more information see the following epic:
+[Admin Mode for GitLab Administrators](https://gitlab.com/groups/gitlab-org/-/epics/2158).
 
 Also, when GitLab Geo is enabled, you can't view the replication status of projects and designs while
 on a secondary node. A fix is proposed when projects ([issue 367926](https://gitlab.com/gitlab-org/gitlab/-/issues/367926)) and designs ([issue 355660](https://gitlab.com/gitlab-org/gitlab/-/issues/355660)) move to the new Geo framework.
@@ -166,13 +147,13 @@ on a secondary node. A fix is proposed when projects ([issue 367926](https://git
 
 If necessary, you can disable **Admin Mode** as an administrator by using one of these two methods:
 
-- API:
+- **API**:
 
   ```shell
   curl --request PUT --header "PRIVATE-TOKEN:$ADMIN_TOKEN" "<gitlab-url>/api/v4/application/settings?admin_mode=false"
   ```
 
-- [Rails console](../operations/rails_console.md#starting-a-rails-console-session):
+- [**Rails console**](../operations/rails_console.md#starting-a-rails-console-session):
 
   ```ruby
   ::Gitlab::CurrentSettings.update!(admin_mode: false)
@@ -186,22 +167,18 @@ After the two-factor authentication is configured as mandatory, users are allowe
 to skip forced configuration of two-factor authentication for the configurable grace
 period in hours.
 
-![The two-factor grace period set to 48 hours.](img/two_factor_grace_period_v12_5.png)
+![Two-factor grace period](img/two_factor_grace_period.png)
 
 ## Email notification for unknown sign-ins
 
 When enabled, GitLab notifies users of sign-ins from unknown IP addresses or devices. For more information,
 see [Email notification for unknown sign-ins](../../user/profile/notifications.md#notifications-for-unknown-sign-ins).
 
-![Email notifications enabled for unknown sign-ins.](img/email_notification_for_unknown_sign_ins_v13_2.png)
+![Email notification for unknown sign-ins](img/email_notification_for_unknown_sign_ins_v13_2.png)
 
 ## Sign-in information
 
-{{< history >}}
-
-- **Sign-in text** setting [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/410885) in GitLab 17.0.
-
-{{< /history >}}
+> - **Sign-in text** setting [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/410885) in GitLab 17.0.
 
 All users that are not logged in are redirected to the page represented by the configured
 **Home page URL** if value is not empty.
@@ -214,12 +191,6 @@ To add a help message to the sign-in page, [customize your sign-in and register 
 ## Troubleshooting
 
 ### Re-enable standard web sign-in form in rails console
-
-{{< details >}}
-
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
 
 Re-enable the standard username and password-based sign-in form if it was disabled as a [Sign-in restriction](#password-authentication-enabled).
 

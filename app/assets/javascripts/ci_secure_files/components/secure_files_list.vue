@@ -45,7 +45,7 @@ export default {
     title: __('Files'),
     deleteLabel: __('Delete File'),
     uploadLabel: __('Upload File'),
-    uploadingLabel: __('Uploading…'),
+    uploadingLabel: __('Uploading...'),
     noFilesMessage: __('There are no secure files yet.'),
     uploadErrorMessages: {
       duplicate: __('A file with this name already exists.'),
@@ -87,7 +87,7 @@ export default {
     {
       key: 'actions',
       label: __('Actions'),
-      thAlignRight: true,
+      thClass: 'gl-text-right',
       tdClass: 'gl-text-right !gl-align-middle',
     },
   ],
@@ -213,7 +213,7 @@ export default {
         sort-by="key"
         sort-direction="asc"
         stacked="md"
-        table-class="gl-text-subtle"
+        table-class="text-secondary"
         show-empty
         :empty-text="$options.i18n.noFilesMessage"
       >

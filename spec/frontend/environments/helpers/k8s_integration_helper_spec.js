@@ -67,17 +67,16 @@ describe('k8s_integration_helper', () => {
     let fluxConditions;
 
     it.each`
-      suspended | status            | type             | reason                | statusText                    | statusMessage
-      ${false}  | ${STATUS_TRUE}    | ${'Stalled'}     | ${''}                 | ${'stalled'}                  | ${{ message }}
-      ${false}  | ${STATUS_TRUE}    | ${'Reconciling'} | ${''}                 | ${'reconciling'}              | ${''}
-      ${false}  | ${STATUS_UNKNOWN} | ${'Ready'}       | ${REASON_PROGRESSING} | ${'reconcilingWithBadConfig'} | ${{ message }}
-      ${false}  | ${STATUS_TRUE}    | ${'Ready'}       | ${''}                 | ${'reconciled'}               | ${''}
-      ${false}  | ${STATUS_FALSE}   | ${'Ready'}       | ${''}                 | ${'failed'}                   | ${''}
-      ${true}   | ${STATUS_FALSE}   | ${'Ready'}       | ${''}                 | ${'suspended'}                | ${''}
-      ${false}  | ${STATUS_UNKNOWN} | ${'Ready'}       | ${''}                 | ${'unknown'}                  | ${''}
+      status            | type             | reason                | statusText                    | statusMessage
+      ${STATUS_TRUE}    | ${'Stalled'}     | ${''}                 | ${'stalled'}                  | ${{ message }}
+      ${STATUS_TRUE}    | ${'Reconciling'} | ${''}                 | ${'reconciling'}              | ${''}
+      ${STATUS_UNKNOWN} | ${'Ready'}       | ${REASON_PROGRESSING} | ${'reconcilingWithBadConfig'} | ${{ message }}
+      ${STATUS_TRUE}    | ${'Ready'}       | ${''}                 | ${'reconciled'}               | ${''}
+      ${STATUS_FALSE}   | ${'Ready'}       | ${''}                 | ${'failed'}                   | ${{ message }}
+      ${STATUS_UNKNOWN} | ${'Ready'}       | ${''}                 | ${'unknown'}                  | ${''}
     `(
       'renders sync status as $statusText when status is $status, type is $type, and reason is $reason',
-      ({ suspended, status, type, reason, statusText, statusMessage }) => {
+      ({ status, type, reason, statusText, statusMessage }) => {
         fluxConditions = [
           {
             status,
@@ -87,9 +86,7 @@ describe('k8s_integration_helper', () => {
           },
         ];
 
-        const fluxResourceStatus = { conditions: fluxConditions, suspend: suspended };
-
-        expect(fluxSyncStatus(fluxResourceStatus)).toMatchObject({
+        expect(fluxSyncStatus(fluxConditions)).toMatchObject({
           status: statusText,
           ...statusMessage,
         });
@@ -98,23 +95,15 @@ describe('k8s_integration_helper', () => {
   });
 
   describe('updateFluxRequested', () => {
-    const defaultPath = '/metadata/annotations/reconcile.fluxcd.io~1requestedAt';
-    const defaultValue = new Date().toISOString();
-    const customPath = '/custom/path';
-    const customValue = true;
+    it('provides JSON with the current date for updating the `requestedAt` field', () => {
+      const now = new Date();
 
-    it.each([
-      ['with default values', undefined, undefined],
-      ['with custom path', customPath, undefined],
-      ['with custom value', undefined, customValue],
-      ['with custom path and value', customPath, customValue],
-    ])('%s', (description, path, value) => {
-      expect(updateFluxRequested({ path, value })).toEqual(
+      expect(updateFluxRequested()).toEqual(
         JSON.stringify([
           {
             op: 'replace',
-            path: path || defaultPath,
-            value: value || defaultValue,
+            path: '/metadata/annotations/reconcile.fluxcd.io~1requestedAt',
+            value: now,
           },
         ]),
       );

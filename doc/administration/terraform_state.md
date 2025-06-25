@@ -2,17 +2,15 @@
 stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Terraform state administration
 ---
 
-{{< details >}}
+# Terraform state administration
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
-{{< /details >}}
-
-GitLab can be used as a backend for [Terraform](../user/infrastructure/_index.md) state
+GitLab can be used as a backend for [Terraform](../user/infrastructure/index.md) state
 files. The files are encrypted before being stored. This feature is enabled by default.
 
 The storage location of these files defaults to:
@@ -96,12 +94,9 @@ For self-compiled installations:
 
 ## Using object storage
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
 Instead of storing Terraform state files on disk, we recommend the use of
 [one of the supported object storage options](object_storage.md#supported-object-storage-providers).
@@ -124,13 +119,10 @@ The following settings are:
 
 ### Migrate to object storage
 
-{{< alert type="warning" >}}
-
+WARNING:
 It's not possible to migrate Terraform state files from object storage back to local storage,
 so proceed with caution. [An issue exists](https://gitlab.com/gitlab-org/gitlab/-/issues/350187)
 to change this behavior.
-
-{{< /alert >}}
 
 To migrate Terraform state files to object storage:
 
@@ -176,9 +168,9 @@ This section describes the earlier configuration format.
 
 See [the available connection settings for different providers](object_storage.md#configure-the-connection-settings).
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. Edit `/etc/gitlab/gitlab.rb` and add the following lines; replacing with
    the values you want:
@@ -194,11 +186,8 @@ See [the available connection settings for different providers](object_storage.m
    }
    ```
 
-  {{< alert type="note" >}}
-
-  If you are using AWS IAM profiles, be sure to omit the AWS access key and secret access key/value pairs.
-
-  {{< /alert >}}
+   NOTE:
+   If you are using AWS IAM profiles, be sure to omit the AWS access key and secret access key/value pairs.
 
    ```ruby
    gitlab_rails['terraform_state_object_store_connection'] = {
@@ -211,9 +200,7 @@ See [the available connection settings for different providers](object_storage.m
 1. Save the file and [reconfigure GitLab](restart_gitlab.md#reconfigure-a-linux-package-installation) for the changes to take effect.
 1. [Migrate any existing local states to the object storage](#migrate-to-object-storage)
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 1. Edit `/home/git/gitlab/config/gitlab.yml` and add or amend the following
    lines:
@@ -234,9 +221,7 @@ See [the available connection settings for different providers](object_storage.m
 1. Save the file and [restart GitLab](restart_gitlab.md#self-compiled-installations) for the changes to take effect.
 1. [Migrate any existing local states to the object storage](#migrate-to-object-storage)
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ### Find a Terraform state file path
 
@@ -263,51 +248,3 @@ To find a state file path:
    ```
 
 The relative path is displayed.
-
-## Restoring Terraform state files from backups
-
-To restore Terraform state files from backups, you must have access to the encrypted state files and the GitLab database.
-
-### Database tables
-
-The following database table helps trace the S3 path back to specific projects:
-
-- `terraform_states`: Contains the base state information, including the universally unique ID (UUID) for each state.
-
-### File structure and path composition
-
-The state files are stored in a specific directory structure, where:
-
-- The first three segments of the path are derived from the SHA-2 hash value of the project ID.
-- Each state has a UUID stored on the `terraform_states` database table that forms part of the path.  
-
-For example, for a project where the:
-
-- Project ID is `12345`
-- State UUID is `example-uuid`
-
-If the SHA-2 hash value of `12345` is `5994471abb01112afcc18159f6cc74b4f511b99806da59b3caf5a9c173cacfc5`, the folder structure would be:
-
-```plaintext
-terraform/                                                                 <- configured Terraform storage directory
-├─ 59/                                                                     <- first and second character of project ID hash
-|  ├─ 94/                                                                  <- third and fourth character of project ID hash
-|  |  ├─ 5994471abb01112afcc18159f6cc74b4f511b99806da59b3caf5a9c173cacfc5/ <- full project ID hash
-|  |  |  ├─ example-uuid/                                                  <- state UUID
-|  |  |  |  ├─ 1.tf                                                        <- individual state versions
-|  |  |  |  ├─ 2.tf
-|  |  |  |  ├─ 3.tf
-```
-
-### Decryption process
-
-The state files are encrypted using Lockbox and require the following information for decryption:
-
-- The `db_key_base` application secret
-- The project ID
-
-The encryption key is derived from both the `db_key_base` and the project ID. If you can't access `db_key_base`, decryption is not possible.
-
-To learn how to manually decrypt files, see the documentation from [Lockbox](https://github.com/ankane/lockbox).
-
-To view the encryption key generation process, see the [state uploader code](https://gitlab.com/gitlab-org/gitlab/-/blob/e0137111fbbd28316f38da30075aba641e702b98/app/uploaders/terraform/state_uploader.rb#L43).

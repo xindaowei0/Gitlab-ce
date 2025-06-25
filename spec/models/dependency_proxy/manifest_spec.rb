@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 require 'spec_helper'
 
-RSpec.describe DependencyProxy::Manifest, type: :model, feature_category: :dependency_proxy do
+RSpec.describe DependencyProxy::Manifest, type: :model do
   it_behaves_like 'ttl_expirable'
   it_behaves_like 'destructible', factory: :dependency_proxy_manifest
 
@@ -44,28 +44,6 @@ RSpec.describe DependencyProxy::Manifest, type: :model, feature_category: :depen
       end
 
       it_behaves_like 'mounted file in object store'
-    end
-  end
-
-  it_behaves_like 'object storable' do
-    let(:locally_stored) do
-      dependency_proxy_manifest = create(:dependency_proxy_manifest)
-
-      if dependency_proxy_manifest.file_store == ObjectStorage::Store::REMOTE
-        dependency_proxy_manifest.update_column(described_class::STORE_COLUMN, ObjectStorage::Store::LOCAL)
-      end
-
-      dependency_proxy_manifest
-    end
-
-    let(:remotely_stored) do
-      dependency_proxy_manifest = create(:dependency_proxy_manifest)
-
-      if dependency_proxy_manifest.file_store == ObjectStorage::Store::LOCAL
-        dependency_proxy_manifest.update_column(described_class::STORE_COLUMN, ObjectStorage::Store::REMOTE)
-      end
-
-      dependency_proxy_manifest
     end
   end
 

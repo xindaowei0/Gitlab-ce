@@ -2,7 +2,6 @@ import Vue from 'vue';
 import VueRouter from 'vue-router';
 import VueApollo from 'vue-apollo';
 import createDefaultClient from '~/lib/graphql';
-import { convertObjectPropsToCamelCase } from '~/lib/utils/common_utils';
 import routes from './routes';
 import YourWorkProjectsApp from './components/app.vue';
 
@@ -23,12 +22,6 @@ export const initYourWorkProjects = () => {
 
   if (!el) return false;
 
-  const {
-    dataset: { appData },
-  } = el;
-
-  const { initialSort, programmingLanguages } = convertObjectPropsToCamelCase(JSON.parse(appData));
-
   const apolloProvider = new VueApollo({
     defaultClient: createDefaultClient(),
   });
@@ -39,7 +32,7 @@ export const initYourWorkProjects = () => {
     apolloProvider,
     name: 'YourWorkProjectsRoot',
     render(createElement) {
-      return createElement(YourWorkProjectsApp, { props: { initialSort, programmingLanguages } });
+      return createElement(YourWorkProjectsApp);
     },
   });
 };

@@ -41,15 +41,7 @@ RSpec.describe Packages::Policies::GroupPolicy, feature_category: :package_regis
     context 'with guest' do
       let(:current_user) { guest }
 
-      it { is_expected.to be_allowed(:read_package) }
-
-      context 'when allow_guest_plus_roles_to_pull_packages is disabled' do
-        before do
-          stub_feature_flags(allow_guest_plus_roles_to_pull_packages: false)
-        end
-
-        it { is_expected.to be_disallowed(:read_package) }
-      end
+      it { is_expected.to be_disallowed(:read_package) }
     end
 
     context 'with non member' do
@@ -66,16 +58,20 @@ RSpec.describe Packages::Policies::GroupPolicy, feature_category: :package_regis
   end
 
   describe 'deploy token access' do
+    let!(:group_deploy_token) do
+      create(:group_deploy_token, group: group, deploy_token: deploy_token)
+    end
+
     subject { described_class.new(deploy_token, group.packages_policy_subject) }
 
     context 'when a deploy token with read_package_registry scope' do
-      let(:deploy_token) { create(:deploy_token, :group, read_package_registry: true, groups: [group]) }
+      let(:deploy_token) { create(:deploy_token, :group, read_package_registry: true) }
 
       it { is_expected.to be_allowed(:read_package) }
     end
 
     context 'when a deploy token with write_package_registry scope' do
-      let(:deploy_token) { create(:deploy_token, :group, write_package_registry: true, groups: [group]) }
+      let(:deploy_token) { create(:deploy_token, :group, write_package_registry: true) }
 
       it { is_expected.to be_allowed(:read_package) }
     end

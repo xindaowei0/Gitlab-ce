@@ -6,13 +6,11 @@ RSpec.describe FlushCounterIncrementsWorker, :counter_attribute, feature_categor
   let(:project_statistics) { create(:project_statistics) }
   let(:model) { CounterAttributeModel.find(project_statistics.id) }
 
-  it_behaves_like 'worker with data consistency', described_class, data_consistency: :delayed
-
   describe '#perform', :redis do
     let(:attribute) { model.class.counter_attributes.first }
     let(:worker) { described_class.new }
 
-    subject(:service) { worker.perform(model.class.name, model.id, attribute) }
+    subject { worker.perform(model.class.name, model.id, attribute) }
 
     it 'commits increments to database' do
       expect(model.class).to receive(:find_by_id).and_return(model)
@@ -20,26 +18,26 @@ RSpec.describe FlushCounterIncrementsWorker, :counter_attribute, feature_categor
         expect(service).to receive(:commit_increment!)
       end
 
-      service
+      subject
     end
 
     context 'when model class does not exist' do
-      subject(:service) { worker.perform('NonExistentModel', 1, attribute) }
+      subject { worker.perform('NonExistentModel', 1, attribute) }
 
       it 'does nothing' do
         expect(Gitlab::Counters::BufferedCounter).not_to receive(:new)
 
-        service
+        subject
       end
     end
 
     context 'when record does not exist' do
-      subject(:service) { worker.perform(model.class.name, non_existing_record_id, attribute) }
+      subject { worker.perform(model.class.name, non_existing_record_id, attribute) }
 
       it 'does nothing' do
         expect(Gitlab::Counters::BufferedCounter).not_to receive(:new)
 
-        service
+        subject
       end
     end
   end

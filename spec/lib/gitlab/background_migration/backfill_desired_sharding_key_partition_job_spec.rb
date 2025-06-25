@@ -2,11 +2,11 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::BackgroundMigration::BackfillDesiredShardingKeyPartitionJob, migration: :gitlab_ci, feature_category: :organization do
+RSpec.describe Gitlab::BackgroundMigration::BackfillDesiredShardingKeyPartitionJob, migration: :gitlab_ci, feature_category: :cell do
   let(:example_job_class) do
     Class.new(described_class) do
       operation_name :backfill_test_batch_table_project_id
-      feature_category :organization
+      feature_category :cell
     end
   end
 
@@ -59,7 +59,7 @@ RSpec.describe Gitlab::BackgroundMigration::BackfillDesiredShardingKeyPartitionJ
   end
 
   describe '#perform' do
-    let(:ci_pipelines_table) { table(:p_ci_pipelines, primary_key: :id) }
+    let(:ci_pipelines_table) { table(:ci_pipelines, primary_key: :id) }
     let(:ci_builds_table) { table(:p_ci_builds, primary_key: :id) }
 
     let(:pipeline) { ci_pipelines_table.create!(partition_id: 100, project_id: 1) }

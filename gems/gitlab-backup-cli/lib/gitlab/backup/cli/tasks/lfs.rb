@@ -7,14 +7,14 @@ module Gitlab
         class Lfs < Task
           def self.id = 'lfs'
 
-          def human_name = 'LFS Objects'
+          def human_name = _('lfs objects')
 
           def destination_path = 'lfs.tar.gz'
 
           private
 
-          def local
-            Gitlab::Backup::Cli::Targets::Files.new(context, storage_path)
+          def target
+            check_object_storage(::Backup::Targets::Files.new(nil, storage_path, options: options))
           end
 
           def storage_path = context.ci_lfs_path

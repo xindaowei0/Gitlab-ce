@@ -12,12 +12,14 @@ module Ci
       def execute
         ##
         # Create a persistent ref for the pipeline.
-        # The pipeline ref is created here and will be deleted when the pipeline transitions to a finished state.
+        # The pipeline ref is fetched in the jobs and deleted when the pipeline transitions to a finished state.
         pipeline.ensure_persistent_ref
 
-        Ci::UpdateBuildNamesWorker.perform_async(pipeline.id)
+        if Feature.enabled?(:populate_and_use_build_names_table, pipeline.project)
+          Ci::UpdateBuildNamesWorker.perform_async(pipeline.id)
+        end
+
         Ci::ProcessPipelineService.new(pipeline).execute
-        Ci::ProjectWithPipelineVariable.upsert_for_pipeline(pipeline)
       end
     end
   end

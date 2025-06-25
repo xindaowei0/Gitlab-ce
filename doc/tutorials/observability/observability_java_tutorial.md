@@ -1,16 +1,13 @@
 ---
 stage: Monitor
-group: Platform Insights
+group: Observability
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: 'Tutorial: Use GitLab Observability with a Java Spring application'
 ---
 
-{{< alert type="flag" >}}
+# Tutorial: Use GitLab Observability with a Java Spring application
 
-The availability of this feature is controlled by a feature flag.
+For more information, see the history of the [**Distributed tracing** feature](../../operations/tracing.md).
 <!-- Update this note when observability_features flag is removed -->
-
-{{< /alert >}}
 
 In this tutorial, you'll learn how to create, configure, instrument, and monitor a Java Spring application using GitLab Observability features.
 
@@ -18,7 +15,7 @@ In this tutorial, you'll learn how to create, configure, instrument, and monitor
 
 To follow along this tutorial, you must have:
 
-- A GitLab Ultimate subscription for GitLab.com or GitLab Self-Managed
+- A GitLab Ultimate subscription for GitLab.com or GitLab self-managed
 - A local installation of Ruby on Rails
 - Basic knowledge of Git, Java Spring, and the core concepts of [OpenTelemetry](https://opentelemetry.io/)
 
@@ -26,7 +23,7 @@ To follow along this tutorial, you must have:
 
 First, create a GitLab project and a corresponding access token.
 
-1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**.
+1. On the left sidebar, at the top, select **Create new** (**{plus}**) and **New project/repository**.
 1. Select **Create from template**.
 1. Select **Spring** and then **Use template**.
 1. Enter the project details.
@@ -43,7 +40,7 @@ Next, we'll run the application to ensure that it works.
 1. After cloning the project from GitLab, open it in IntelliJ (or your preferred IDE).
 1. Open `src/main/java/com.example.demo/DemoApplication` and run the application:
 
-   ![Run application screenshot](img/java_start_application_v17_3.png)
+   ![Run application screenshot](img/java_start_application.png)
 
 1. After initialization, the application should be available at `http://localhost:8000`. Test it out, then in the IDE select the **Stop** button.
 
@@ -84,7 +81,7 @@ Use auto-instrumentation to instrument the application:
 
 1. Update dependencies by selecting **Update Maven Changes**:
 
-   ![Maven changes update UI](img/maven_changes_v17_3.png)
+   ![Maven changes update UI](img/maven_changes.png)
 
 1. Download the OpenTelemetry java agent file from the OpenTelemetry repository.
 
@@ -96,15 +93,15 @@ Use auto-instrumentation to instrument the application:
 
 The OpenTelemetry autoconfigure libraries read their configuration from environment variables.
 
-1. From the top-right menu, select **Edit Configurations**:
+1. From the top-right menu, select **Edit Configurations...**:
 
-   ![Edit configuration](img/java_edit_configuration_v17_3.png)
+   ![Edit configuration](img/java_edit_configuration.png)
 
 1. In the configuration menu, select the icon in the **Environment Variables** field.
 
-   ![Configuration menu](img/java_configuration_menu_v17_3.png)
+   ![Configuration menu](img/java_configuration_menu.png)
 
-1. Add the following set of environment variables, replacing `{{PATH_TO_JAVA_AGENT}}`, `{{PROJECT_ID}}`, `{{PROJECT_ACCESS_TOKEN}}` and `{{SERVICE_NAME}}` with the correct values. If using GitLab Self-Managed, replace `gitlab.com` with your GitLab Self-Managed instance hostname.
+1. Add the following set of environment variables, replacing `{{PATH_TO_JAVA_AGENT}}`, `{{PROJECT_ID}}`, `{{PROJECT_ACCESS_TOKEN}}` and `{{SERVICE_NAME}}` with the correct values. If using a self-managed GitLab instance, replace `gitlab.com` with your self-managed instance hostname.
    - `JAVA_TOOL_OPTIONS=-javaagent:{{PATH_TO_JAVA_AGENT}}/opentelemetry-javaagent.jar`
    - `OTEL_EXPORTER_OTLP_ENDPOINT=https://gitlab.com/api/v4/projects/{{PROJECT_ID}}/observability`
    - `OTEL_EXPORTER_OTLP_HEADERS=PRIVATE-TOKEN\={{PROJECT_ACCESS_TOKEN}}`

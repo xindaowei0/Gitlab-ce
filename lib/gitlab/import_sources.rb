@@ -22,36 +22,28 @@ module Gitlab
     class << self
       prepend_mod_with('Gitlab::ImportSources') # rubocop: disable Cop/InjectEnterpriseEditionModule
 
+      def options
+        import_table.to_h { |importer| [importer.title, importer.name] }
+      end
+
       def values
         import_table.map(&:name)
       end
 
-      def import_source(name)
-        import_table.find { |import_source| import_source.name == name }
-      end
-
-      def has_importer?(name)
-        importer(name).present?
-      end
-
-      def template?(name)
-        project_template_importers.include?(name)
+      def importer_names
+        import_table.select(&:importer).map(&:name)
       end
 
       def importer(name)
-        import_source(name)&.importer
+        import_table.find { |import_source| import_source.name == name }.importer
       end
 
       def title(name)
-        import_source(name)&.title
+        options.key(name)
       end
 
       def import_table
         IMPORT_TABLE
-      end
-
-      def project_template_importers
-        []
       end
     end
   end

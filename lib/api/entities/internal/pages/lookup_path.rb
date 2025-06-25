@@ -11,9 +11,7 @@ module API
             :project_id,
             :source,
             :unique_host,
-            :root_directory,
-            :primary_domain,
-            :top_level_namespace_path
+            :root_directory
         end
       end
     end

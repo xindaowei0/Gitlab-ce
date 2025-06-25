@@ -1,6 +1,7 @@
 <script>
 // eslint-disable-next-line no-restricted-imports
 import { mapState, mapGetters } from 'vuex';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { SEARCH_TYPE_ADVANCED, SEARCH_TYPE_ZOEKT } from '../constants';
 import LanguageFilter from './language_filter/index.vue';
 import ArchivedFilter from './archived_filter/index.vue';
@@ -15,14 +16,15 @@ export default {
     ArchivedFilter,
     ForksFilter,
   },
+  mixins: [glFeatureFlagsMixin()],
   computed: {
     ...mapState(['searchType']),
-    ...mapGetters(['hasMissingProjectContext']),
+    ...mapGetters(['hasProjectContext']),
     showLanguageFilter() {
       return this.searchType === SEARCH_TYPE_ADVANCED;
     },
     shouldShowZoektForksFilter() {
-      return this.searchType === SEARCH_TYPE_ZOEKT && this.hasMissingProjectContext;
+      return this.searchType === SEARCH_TYPE_ZOEKT && this.hasProjectContext;
     },
   },
 };
@@ -31,7 +33,7 @@ export default {
 <template>
   <filters-template>
     <language-filter v-if="showLanguageFilter" class="gl-mb-5" />
-    <archived-filter v-if="hasMissingProjectContext" class="gl-mb-5" />
+    <archived-filter v-if="hasProjectContext" class="gl-mb-5" />
     <forks-filter v-if="shouldShowZoektForksFilter" class="gl-mb-5" />
   </filters-template>
 </template>

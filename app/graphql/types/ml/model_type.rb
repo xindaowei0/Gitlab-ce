@@ -19,8 +19,6 @@ module Types
 
       field :created_at, Types::TimeType, null: false, description: 'Date of creation.'
 
-      field :author, ::Types::UserType, null: true, description: 'User that created the model.'
-
       field :description, ::GraphQL::Types::String,
         null: true,
         description: 'Description of the model.'
@@ -42,10 +40,6 @@ module Types
 
       field :candidates, ::Types::Ml::CandidateType.connection_type, null: true,
         description: 'Version candidates of the model.'
-
-      field :default_experiment_path, ::GraphQL::Types::String,
-        null: true,
-        description: 'Path to default experiment page for the model.'
 
       field :version, ::Types::Ml::ModelVersionType, null: true,
         description: 'Version of the model.',

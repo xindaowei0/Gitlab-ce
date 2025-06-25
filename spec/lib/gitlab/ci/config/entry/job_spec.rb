@@ -65,6 +65,19 @@ RSpec.describe Gitlab::Ci::Config::Entry::Job, feature_category: :pipeline_compo
       end
 
       it { is_expected.to be_truthy }
+
+      context 'when pipeline_run_keyword feature flag is disabled' do
+        before do
+          stub_feature_flags(pipeline_run_keyword: false)
+        end
+
+        context 'when config has run key' do
+          let(:name) { :rspec }
+          let(:config) { { run: [{ name: 'step1', step: 'some reference' }] } }
+
+          it { is_expected.to be_falsey }
+        end
+      end
     end
 
     context 'when config is a bridge job' do
@@ -244,27 +257,12 @@ RSpec.describe Gitlab::Ci::Config::Entry::Job, feature_category: :pipeline_compo
         end
       end
 
-      context 'when mutually exclusive keys are used with run' do
-        using RSpec::Parameterized::TableSyntax
+      context 'when script and run are used together' do
+        let(:config) { { script: 'rspec', run: [{ name: 'step1', step: 'some reference' }] } }
 
-        where(:conflicting_key, :error_message) do
-          :script        | 'job config these keys cannot be used together: script, run'
-          :before_script | 'job config these keys cannot be used together: before_script, run'
-          :after_script  | 'job config these keys cannot be used together: after_script, run'
-        end
-
-        with_them do
-          let(:config) do
-            {
-              conflicting_key => 'rspec',
-              run: [{ name: 'step1', step: 'some reference' }]
-            }
-          end
-
-          it 'returns error about mutually exclusive keys' do
-            expect(entry).not_to be_valid
-            expect(entry.errors).to include error_message
-          end
+        it 'returns error about using script and run' do
+          expect(entry).not_to be_valid
+          expect(entry.errors).to include 'job config these keys cannot be used together: script, run'
         end
       end
 
@@ -289,7 +287,7 @@ RSpec.describe Gitlab::Ci::Config::Entry::Job, feature_category: :pipeline_compo
               step: 'some reference',
               script: 'echo'
             }]
-          } | 'job run object property at `/0/script` is a disallowed additional property'
+          } | 'job run value at /0 should use only one of: step, script'
 
           'when a required subkey is missing' | {
             stage: 'build',
@@ -722,9 +720,18 @@ RSpec.describe Gitlab::Ci::Config::Entry::Job, feature_category: :pipeline_compo
           expect(entry.errors).to include(/job publish can only be used within a `pages` job/)
         end
       end
+
+      context 'if the config contains a pages entry' do
+        let(:entry) { described_class.new({ script: 'echo', pages: { path_prefix: 'foo' } }, name: name) }
+
+        it 'is invalid' do
+          expect(entry).not_to be_valid
+          expect(entry.errors).to include(/job pages can only be used within a `pages` job/)
+        end
+      end
     end
 
-    context 'when job is a job named pages', feature_category: :pages do
+    context 'when job is a pages job', feature_category: :pages do
       let(:name) { :pages }
 
       context 'when it does not have a publish entry' do
@@ -751,84 +758,17 @@ RSpec.describe Gitlab::Ci::Config::Entry::Job, feature_category: :pipeline_compo
         end
       end
     end
-
-    context 'when job is a pages job with a custom name', feature_category: :pages do
-      let(:name) { :rspec }
-
-      context 'when pages entry is a boolean' do
-        let(:entry) { described_class.new({ script: 'echo', pages: true }, name: name) }
-
-        it 'is valid' do
-          expect(entry).to be_valid
-        end
-      end
-
-      context 'when pages entry is a hash' do
-        let(:entry) { described_class.new({ script: 'echo', pages: { path_prefix: 'foo' } }, name: name) }
-
-        it 'is valid' do
-          expect(entry).to be_valid
-        end
-      end
-
-      context 'when it has a publish entry' do
-        let(:entry) { described_class.new({ script: 'echo', pages: true, publish: 'foo' }, name: name) }
-
-        it 'is valid' do
-          expect(entry).to be_valid
-        end
-      end
-    end
   end
 
   describe '#pages_job?', :aggregate_failures, feature_category: :pages do
-    where(:name, :config, :result) do
-      :pages | {} | true
-      :pages | { pages: false } | false
-      :pages | { pages: true } | true
-      :pages | { pages: nil } | true
-      :pages | { pages: { path_prefix: 'foo' } } | true
-      :'pages:staging' | {} | false
-      :'something:pages:else' | {} | false
-      :'something-else' | {} | false
-      :'something-else' | { pages: true } | true
-      :'something-else' | { pages: { path_prefix: 'foo' } } | true
-      :'something-else' | { pages: { publish: '/some-folder' } } | true
-      :'something-else' | { pages: false } | false
-      :'something-else' | { pages: nil } | false
+    where(:name, :result) do
+      :pages | true
+      :'pages:staging' | false
+      :'something:pages:else' | false
     end
 
     with_them do
-      subject { described_class.new(config, name: name).pages_job? }
-
-      it { is_expected.to eq(result) }
-    end
-  end
-
-  describe '#artifacts_with_pages_publish_path', :aggregate_failures, feature_category: :pages do
-    where(:name, :config, :result) do
-      :pages | {} | { paths: ["public"] }
-      :pages | { pages: { publish: 'foo' } } | { paths: ["foo"] }
-      :pages | { pages: { publish: 'foo' }, artifacts: { paths: ['foo'] } } | { paths: ["foo"] }
-      :pages | { artifacts: { paths: ['foo'] } } | { paths: %w[foo public] }
-      :pages | { pages: { publish: 'foo' }, artifacts: { paths: ['bar'] } } | { paths: %w[bar foo] }
-      :pages | { pages: { publish: 'public' }, artifacts: { paths: ['public'] } } | { paths: ["public"] }
-      :pages | { artifacts: {} } | { paths: ["public"] }
-      :pages | { artifacts: { paths: [] } } | { paths: ["public"] }
-      :pages | { pages: false } | nil
-      :'non-pages' | {} | nil
-      :custom | { pages: { publish: 'foo' } } | { paths: ["foo"] }
-      :custom | { pages: true, publish: 'foo', artifacts: { paths: ['bar'] } } | { paths: %w[bar foo] }
-    end
-
-    before do
-      allow_next_instance_of(described_class) do |job|
-        allow(job).to receive(:artifacts_value).and_return(config[:artifacts])
-      end
-    end
-
-    with_them do
-      subject { described_class.new(config, name: name).artifacts_with_pages_publish_path }
+      subject { described_class.new({}, name: name).pages_job? }
 
       it { is_expected.to eq(result) }
     end
@@ -999,8 +939,8 @@ RSpec.describe Gitlab::Ci::Config::Entry::Job, feature_category: :pipeline_compo
               run: [
                 {
                   name: 'step1',
-                  script: 'echo ${{env.MY_ENV}}',
-                  env: { MY_ENV: 'some value' }
+                  script: 'echo $MY_INPUT',
+                  inputs: { MY_INPUT: 'some value' }
                 }
               ]
             }
@@ -1029,6 +969,16 @@ RSpec.describe Gitlab::Ci::Config::Entry::Job, feature_category: :pipeline_compo
             end
           end
         end
+
+        context 'when feature flag is disabled' do
+          before do
+            stub_feature_flags(pipeline_run_keyword: false)
+          end
+
+          it 'return nil for run value' do
+            expect(entry.value[:run]).to be_nil
+          end
+        end
       end
 
       context 'with retry present in the config' do
@@ -1053,6 +1003,26 @@ RSpec.describe Gitlab::Ci::Config::Entry::Job, feature_category: :pipeline_compo
             )
         end
 
+        context 'when ci_retry_on_exit_codes feature flag is disabled' do
+          before do
+            stub_feature_flags(ci_retry_on_exit_codes: false)
+          end
+
+          it 'returns correct values' do
+            expect(entry.value)
+              .to eq(name: :rspec,
+                script: %w[rspec],
+                stage: 'test',
+                ignore: false,
+                retry: { max: 1, when: %w[always] },
+                only: { refs: %w[branches tags] },
+                job_variables: {},
+                root_variables_inheritance: true,
+                scheduling_type: :stage
+              )
+          end
+        end
+
         context 'with exit_codes present' do
           let(:config) do
             {
@@ -1073,6 +1043,27 @@ RSpec.describe Gitlab::Ci::Config::Entry::Job, feature_category: :pipeline_compo
                 root_variables_inheritance: true,
                 scheduling_type: :stage
               )
+          end
+
+          context 'when ci_retry_on_exit_codes feature flag is disabled' do
+            before do
+              stub_feature_flags(ci_retry_on_exit_codes: false)
+            end
+
+            it 'returns correct values' do
+              expect(entry.value)
+                .to eq(name: :rspec,
+                  script: %w[rspec],
+                  stage: 'test',
+                  ignore: false,
+                  # Shouldn't include exit_codes
+                  retry: { max: 1, when: %w[always] },
+                  only: { refs: %w[branches tags] },
+                  job_variables: {},
+                  root_variables_inheritance: true,
+                  scheduling_type: :stage
+                )
+            end
           end
         end
       end

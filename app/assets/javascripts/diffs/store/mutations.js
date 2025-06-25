@@ -202,31 +202,27 @@ export default {
       return !discussionItem.resolved || isHashTargeted(discussionItem);
     };
 
+    const addDiscussion = (discussions) =>
+      discussions.filter(({ id }) => discussion.id !== id).concat(discussion);
+
     const file = state.diffFiles.find((diff) => diff.file_hash === fileHash);
     // a file batch might not be loaded yet when we try to add a discussion
     if (!file) return;
     const diffLines = file[INLINE_DIFF_LINES_KEY];
 
-    const addDiscussion = (discussions) =>
-      discussions.filter(({ id }) => discussion.id !== id).concat(discussion);
-
     if (diffLines.length && positionType !== FILE_DIFF_POSITION_TYPE) {
       const line = diffLines.find(isTargetLine);
       // skip if none of the discussion positions matched a diff position
       if (!line) return;
-      const originalDiscussions = line.discussions || [];
-      if (originalDiscussions.includes(discussion)) return;
-      const discussions = addDiscussion(originalDiscussions);
+      const discussions = addDiscussion(line.discussions || []);
       Object.assign(line, {
         discussions,
         discussionsExpanded: line.discussionsExpanded || discussions.some(isExpandedDiscussion),
       });
     } else {
-      const originalDiscussions = file.discussions || [];
-      if (originalDiscussions.includes(discussion)) return;
       Object.assign(discussion, { expandedOnDiff: isExpandedDiscussion(discussion) });
       Object.assign(file, {
-        discussions: addDiscussion(originalDiscussions),
+        discussions: addDiscussion(file.discussions || []),
       });
     }
   },
@@ -291,11 +287,11 @@ export default {
   [types.TOGGLE_FOLDER_OPEN](state, path) {
     state.treeEntries[path].opened = !state.treeEntries[path].opened;
   },
-  [types.SET_FOLDER_OPEN](state, { path, opened }) {
-    state.treeEntries[path].opened = opened;
-  },
   [types.TREE_ENTRY_DIFF_LOADING](state, { path, loading = true }) {
     state.treeEntries[path].diffLoading = loading;
+  },
+  [types.SET_SHOW_TREE_LIST](state, showTreeList) {
+    state.showTreeList = showTreeList;
   },
   [types.SET_CURRENT_DIFF_FILE](state, fileId) {
     state.currentDiffFileId = fileId;
@@ -411,7 +407,7 @@ export default {
     state.mrReviews = newReviews;
   },
   [types.DISABLE_VIRTUAL_SCROLLING](state) {
-    state.virtualScrollerDisabled = true;
+    state.disableVirtualScroller = true;
   },
   [types.TOGGLE_FILE_COMMENT_FORM](state, filePath) {
     const file = findDiffFile(state.diffFiles, filePath, 'file_path');

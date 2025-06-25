@@ -30,8 +30,9 @@ module Ci
     validates :id_tokens, json_schema: { filename: 'build_metadata_id_tokens' }
     validates :secrets, json_schema: { filename: 'build_metadata_secrets' }
 
-    attribute :config_options, ::Gitlab::Database::Type::SymbolizedJsonb.new
-    attribute :config_variables, ::Gitlab::Database::Type::SymbolizedJsonb.new
+    attribute :config_options, :sym_jsonb
+    attribute :config_variables, :sym_jsonb
+    attribute :runtime_runner_features, :sym_jsonb
 
     chronic_duration_attr_reader :timeout_human_readable, :timeout
 
@@ -43,7 +44,7 @@ module Ci
     scope :with_interruptible, -> { where(interruptible: true) }
     scope :with_exposed_artifacts, -> { where(has_exposed_artifacts: true) }
 
-    enum :timeout_source, {
+    enum timeout_source: {
       unknown_timeout_source: 1,
       project_timeout_source: 2,
       runner_timeout_source: 3,
@@ -56,6 +57,14 @@ module Ci
       return unless timeout
 
       update(timeout: timeout.value, timeout_source: timeout.source)
+    end
+
+    def set_cancel_gracefully
+      runtime_runner_features[:cancel_gracefully] = true
+    end
+
+    def cancel_gracefully?
+      runtime_runner_features[:cancel_gracefully] == true
     end
 
     def enable_debug_trace!
