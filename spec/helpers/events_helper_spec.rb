@@ -46,8 +46,8 @@ RSpec.describe EventsHelper, factory_default: :keep, feature_category: :user_pro
     let(:users_activity_page?) { true }
 
     before do
-      allow(helper).to receive(:current_controller?).and_call_original
-      allow(helper).to receive(:current_controller?).with('users').and_return(users_activity_page?)
+      allow(helper).to receive(:current_path?).and_call_original
+      allow(helper).to receive(:current_path?).with('users#activity').and_return(users_activity_page?)
     end
 
     context 'when on users activity page' do
@@ -87,8 +87,8 @@ RSpec.describe EventsHelper, factory_default: :keep, feature_category: :user_pro
     let(:users_activity_page?) { true }
 
     before do
-      allow(helper).to receive(:current_controller?).and_call_original
-      allow(helper).to receive(:current_controller?).with('users').and_return(users_activity_page?)
+      allow(helper).to receive(:current_path?).and_call_original
+      allow(helper).to receive(:current_path?).with('users#activity').and_return(users_activity_page?)
     end
 
     subject { helper.event_user_info(event) }
@@ -101,6 +101,31 @@ RSpec.describe EventsHelper, factory_default: :keep, feature_category: :user_pro
       let(:users_activity_page?) { false }
 
       it { is_expected.to include('<div') }
+    end
+  end
+
+  describe '#event_target_path' do
+    subject { helper.event_target_path(event.present) }
+
+    context 'when target is a work item' do
+      let(:work_item) { create(:work_item) }
+      let(:event) { create(:event, target: work_item, target_type: 'WorkItem') }
+
+      it { is_expected.to eq(Gitlab::UrlBuilder.build(work_item, only_path: true)) }
+    end
+
+    context 'when target is a group level work item' do
+      let(:work_item) { create(:work_item, namespace: create(:group)) }
+      let(:event) { create(:event, target: work_item, target_type: 'WorkItem') }
+
+      it { is_expected.to eq(Gitlab::UrlBuilder.build(work_item, only_path: true)) }
+    end
+
+    context 'when target is not a work item' do
+      let(:issue) { create(:issue) }
+      let(:event) { create(:event, target: issue) }
+
+      it { is_expected.to eq([project, issue]) }
     end
   end
 
@@ -188,17 +213,6 @@ RSpec.describe EventsHelper, factory_default: :keep, feature_category: :user_pro
       end
     end
 
-    context 'for work items' do
-      let(:work_item) { create(:work_item) }
-
-      it 'returns the url to the work item' do
-        event.target_type = work_item.class.name
-        event.target_id = work_item.id
-
-        expect(helper.event_feed_url(event)).to eq(Gitlab::UrlBuilder.build(work_item))
-      end
-    end
-
     context 'for merge request' do
       before do
         event.target = create(:merge_request, source_project: project_with_repo)
@@ -216,9 +230,7 @@ RSpec.describe EventsHelper, factory_default: :keep, feature_category: :user_pro
     it 'returns project commit url' do
       event.target = create(:note_on_commit, project: project_with_repo)
 
-      expect(helper.event_feed_url(event)).to eq(
-        project_commit_url(event.project, event.note_target, anchor: dom_id(event.target))
-      )
+      expect(helper.event_feed_url(event)).to eq(project_commit_url(event.project, event.note_target))
     end
 
     it 'returns event note target url' do
@@ -246,18 +258,6 @@ RSpec.describe EventsHelper, factory_default: :keep, feature_category: :user_pro
         action: :pushed)
 
       expect(helper.event_feed_url(event)).to eq(nil)
-    end
-
-    it 'returns wiki page url' do
-      event = create(:wiki_page_event)
-
-      expect(helper.event_feed_url(event)).to eq(event_wiki_page_target_url(event))
-    end
-
-    it 'returns design url' do
-      event = create(:design_event)
-
-      expect(helper.event_feed_url(event)).to eq(design_url(event.design))
     end
   end
 
@@ -312,38 +312,28 @@ RSpec.describe EventsHelper, factory_default: :keep, feature_category: :user_pro
   end
 
   describe '#event_wiki_page_target_url' do
-    let_it_be(:project) { create(:project) }
+    let_it_be_with_reload(:project) { create(:project) }
+    let(:wiki_page) { create(:wiki_page, wiki: create(:project_wiki, project: project)) }
+    let(:event) { create(:wiki_page_event, project: project, wiki_page: wiki_page) }
 
-    context 'for project wiki' do
-      let(:wiki_page_meta) { create(:wiki_page_meta, :for_wiki_page, container: project) }
-      let(:event) { create(:event, target: wiki_page_meta, project: wiki_page_meta.project) }
+    it 'links to the wiki page' do
+      url = helper.project_wiki_url(project, wiki_page.slug)
 
-      it 'links to the wiki page' do
-        url = helper.project_wiki_url(wiki_page_meta.project, wiki_page_meta.canonical_slug)
-
-        expect(helper.event_wiki_page_target_url(event)).to eq(url)
-      end
-
-      context 'without canonical slug' do
-        before do
-          event.target.slugs.update_all(canonical: false)
-          event.target.clear_memoization(:canonical_slug)
-        end
-
-        it 'links to the home page' do
-          url = helper.project_wiki_url(wiki_page_meta.project, Wiki::HOMEPAGE)
-
-          expect(helper.event_wiki_page_target_url(event)).to eq(url)
-        end
-      end
+      expect(helper.event_wiki_page_target_url(event)).to eq(url)
     end
 
-    context 'for an event that has neither project nor group' do
-      let(:wiki_page_meta) { create(:wiki_page_meta, :for_wiki_page, container: project) }
-      let(:event) { create(:event, target: wiki_page_meta, group: nil, project: nil) }
+    context 'without canonical slug' do
+      let(:event) { create(:wiki_page_event, project: project) }
 
-      it 'returns nil' do
-        expect(helper.event_wiki_page_target_url(event)).to be_nil
+      before do
+        event.target.slugs.update_all(canonical: false)
+        event.target.clear_memoization(:canonical_slug)
+      end
+
+      it 'links to the home page' do
+        url = helper.project_wiki_url(project, Wiki::HOMEPAGE)
+
+        expect(helper.event_wiki_page_target_url(event)).to eq(url)
       end
     end
   end
@@ -356,7 +346,7 @@ RSpec.describe EventsHelper, factory_default: :keep, feature_category: :user_pro
     it 'produces a suitable title chunk' do
       html = [
         "<span class=\"event-target-type \">wiki page </span>",
-        "<a title=\"#{title}\" class=\"event-target-link\" href=\"#{url}\">",
+        "<a title=\"#{title}\" class=\"has-tooltip event-target-link\" href=\"#{url}\">",
         title,
         "</a>"
       ].join
@@ -370,7 +360,7 @@ RSpec.describe EventsHelper, factory_default: :keep, feature_category: :user_pro
 
       html = [
         "<span class=\"event-target-type gl-font-semibold gl-text-default\">wiki page </span>",
-        "<a title=\"#{title}\" class=\"event-target-link\" href=\"#{url}\">",
+        "<a title=\"#{title}\" class=\"has-tooltip event-target-link\" href=\"#{url}\">",
         title,
         "</a>"
       ].join
@@ -435,18 +425,6 @@ RSpec.describe EventsHelper, factory_default: :keep, feature_category: :user_pro
         note_id  = event.target.id
 
         expect(subject).to eq("#{project_base_url}/-/issues/#{iid}/designs/#{filename}#note_#{note_id}")
-      end
-    end
-
-    context 'for wiki page notes' do
-      let(:event) { create(:event, :for_wiki_page_note) }
-      let(:project) { event.target.project }
-
-      it 'returns an appropriate URL' do
-        path = event.note_target.canonical_slug
-        note_id = event.target.id
-
-        expect(subject).to eq("#{project_base_url}/-/wikis/#{path}#note_#{note_id}")
       end
     end
   end
@@ -564,8 +542,8 @@ RSpec.describe EventsHelper, factory_default: :keep, feature_category: :user_pro
     let(:users_activity_page?) { true }
 
     before do
-      allow(helper).to receive(:current_controller?).and_call_original
-      allow(helper).to receive(:current_controller?).with('users').and_return(users_activity_page?)
+      allow(helper).to receive(:current_path?).and_call_original
+      allow(helper).to receive(:current_path?).with('users#activity').and_return(users_activity_page?)
     end
 
     context 'when on the user activity page' do

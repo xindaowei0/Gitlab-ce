@@ -25,12 +25,10 @@ RSpec.describe 'Every Sidekiq worker', feature_category: :shared do
     worker_queues << 'default'
 
     missing_from_file = worker_queues - file_worker_queues
-    expect(missing_from_file).to be_empty,
-      "expected #{missing_from_file.to_a.inspect} to be in Gitlab::SidekiqConfig::QUEUE_CONFIG_PATHS"
+    expect(missing_from_file).to be_empty, "expected #{missing_from_file.to_a.inspect} to be in Gitlab::SidekiqConfig::QUEUE_CONFIG_PATHS"
 
     unnecessarily_in_file = file_worker_queues - worker_queues
-    expect(unnecessarily_in_file).to be_empty,
-      "expected #{unnecessarily_in_file.to_a.inspect} not to be in Gitlab::SidekiqConfig::QUEUE_CONFIG_PATHS"
+    expect(unnecessarily_in_file).to be_empty, "expected #{unnecessarily_in_file.to_a.inspect} not to be in Gitlab::SidekiqConfig::QUEUE_CONFIG_PATHS"
   end
 
   it 'has its queue or namespace in config/sidekiq_queues.yml', :aggregate_failures do
@@ -60,8 +58,7 @@ RSpec.describe 'Every Sidekiq worker', feature_category: :shared do
     # Please see doc/development/sidekiq_style_guide.md#feature-categorization for more details.
     it 'has a feature_category attribute', :aggregate_failures do
       workers_without_defaults.each do |worker|
-        expect(worker.get_feature_category).to be_a(Symbol),
-          "expected #{worker.inspect} to declare a feature_category or feature_category_not_owned!"
+        expect(worker.get_feature_category).to be_a(Symbol), "expected #{worker.inspect} to declare a feature_category or feature_category_not_owned!"
       end
     end
 
@@ -74,8 +71,7 @@ RSpec.describe 'Every Sidekiq worker', feature_category: :shared do
                   .reject(&:feature_category_not_owned?)
 
       workers_with_feature_categories.each do |worker|
-        expect(feature_categories).to include(worker.get_feature_category),
-          "expected #{worker.inspect} to declare a valid feature_category, but got #{worker.get_feature_category}"
+        expect(feature_categories).to include(worker.get_feature_category), "expected #{worker.inspect} to declare a valid feature_category, but got #{worker.get_feature_category}"
       end
     end
 
@@ -89,8 +85,7 @@ RSpec.describe 'Every Sidekiq worker', feature_category: :shared do
                                .select { |worker| worker.get_urgency == :high }
 
       high_urgency_workers.each do |worker|
-        expect(worker.get_worker_resource_boundary).not_to eq(:memory),
-          "#{worker.inspect} cannot be both memory-bound and high urgency"
+        expect(worker.get_worker_resource_boundary).not_to eq(:memory), "#{worker.inspect} cannot be both memory-bound and high urgency"
       end
     end
 
@@ -107,14 +102,13 @@ RSpec.describe 'Every Sidekiq worker', feature_category: :shared do
                                .select { |worker| worker.get_urgency == :high }
 
       high_urgency_workers.each do |worker|
-        expect(worker.worker_has_external_dependencies?).to be_falsey,
-          "#{worker.inspect} cannot have both external dependencies and be high urgency"
+        expect(worker.worker_has_external_dependencies?).to be_falsey, "#{worker.inspect} cannot have both external dependencies and be high urgency"
       end
     end
   end
 
-  context 'when retries' do
-    let(:cronjobs) do
+  context 'retries' do
+    let(:cronjobs)  do
       workers_without_defaults.select { |worker| worker.klass < CronjobQueue }
     end
 
@@ -132,7 +126,6 @@ RSpec.describe 'Every Sidekiq worker', feature_category: :shared do
         'ApprovalRules::ExternalApprovalRulePayloadWorker' => 3,
         'ApproveBlockedPendingApprovalUsersWorker' => 3,
         'AuthorizedKeysWorker' => 3,
-        'AuthorizedProjectUpdate::EnqueueGroupMembersRefreshAuthorizedProjectsWorker' => 3,
         'AuthorizedProjectUpdate::UserRefreshOverUserRangeWorker' => 3,
         'AuthorizedProjectUpdate::UserRefreshWithLowUrgencyWorker' => 3,
         'AuthorizedProjectUpdate::UserRefreshFromReplicaWorker' => 3,
@@ -168,11 +161,11 @@ RSpec.describe 'Every Sidekiq worker', feature_category: :shared do
         'Ci::UpdateBuildNamesWorker' => 3,
         'Ci::MergeRequests::AddTodoWhenBuildFailsWorker' => 3,
         'Ci::Minutes::UpdateProjectAndNamespaceUsageWorker' => 3,
-        'Ci::Minutes::UpdateGitlabHostedRunnerMonthlyUsageWorker' => 3,
         'Ci::PipelineArtifacts::CoverageReportWorker' => 3,
         'Ci::PipelineArtifacts::CreateQualityReportWorker' => 3,
         'Ci::PipelineCleanupRefWorker' => 3,
         'Ci::PipelineBridgeStatusWorker' => 3,
+        'Ci::PipelineSuccessUnlockArtifactsWorker' => 3,
         'Ci::RefDeleteUnlockArtifactsWorker' => 3,
         'Ci::Refs::UnlockPreviousPipelinesWorker' => 3,
         'Ci::ResourceGroups::AssignResourceFromResourceGroupWorker' => 3,
@@ -208,13 +201,12 @@ RSpec.describe 'Every Sidekiq worker', feature_category: :shared do
         'Database::LockTablesWorker' => false,
         'Database::BatchedBackgroundMigration::CiExecutionWorker' => 0,
         'Database::BatchedBackgroundMigration::MainExecutionWorker' => 0,
-        'Database::BatchedBackgroundMigration::SecExecutionWorker' => 0,
         'DeleteDiffFilesWorker' => 3,
         'DeleteMergedBranchesWorker' => 3,
         'DeleteStoredFilesWorker' => 3,
         'DeleteUserWorker' => 3,
-        'DependencyProxy::CleanupBlobWorker' => 0,
-        'DependencyProxy::CleanupManifestWorker' => 0,
+        'DependencyProxy::CleanupBlobWorker' => 3,
+        'DependencyProxy::CleanupManifestWorker' => 3,
         'Deployments::AutoRollbackWorker' => 3,
         'Deployments::LinkMergeRequestWorker' => 3,
         'Deployments::UpdateEnvironmentWorker' => 3,
@@ -227,8 +219,10 @@ RSpec.describe 'Every Sidekiq worker', feature_category: :shared do
         'DisallowTwoFactorForSubgroupsWorker' => 3,
         'Dora::DailyMetrics::RefreshWorker' => 3,
         'ElasticAssociationIndexerWorker' => 3,
+        'ElasticCommitIndexerWorker' => 2,
         'ElasticDeleteProjectWorker' => 2,
         'ElasticFullIndexWorker' => 2,
+        'ElasticIndexingControlWorker' => 3,
         'ElasticNamespaceIndexerWorker' => 2,
         'ElasticNamespaceRolloutWorker' => 2,
         'EmailReceiverWorker' => 3,
@@ -243,6 +237,7 @@ RSpec.describe 'Every Sidekiq worker', feature_category: :shared do
         'Geo::ContainerRepositorySyncWorker' => 1,
         'Geo::DestroyWorker' => 3,
         'Geo::EventWorker' => 3,
+        'Geo::FileRemovalWorker' => 3,
         'Geo::ReverificationBatchWorker' => 0,
         'Geo::BulkMarkPendingBatchWorker' => 0,
         'Geo::BulkMarkVerificationPendingBatchWorker' => 0,
@@ -252,6 +247,7 @@ RSpec.describe 'Every Sidekiq worker', feature_category: :shared do
         'Geo::VerificationBatchWorker' => 0,
         'Geo::VerificationStateBackfillWorker' => false,
         'Geo::VerificationTimeoutWorker' => false,
+        'Geo::VerificationWorker' => 3,
         'Gitlab::BitbucketImport::AdvanceStageWorker' => 6,
         'Gitlab::BitbucketImport::Stage::FinishImportWorker' => 6,
         'Gitlab::BitbucketImport::Stage::ImportIssuesWorker' => 6,
@@ -311,7 +307,6 @@ RSpec.describe 'Every Sidekiq worker', feature_category: :shared do
         'Gitlab::JiraImport::Stage::ImportLabelsWorker' => 6,
         'Gitlab::JiraImport::Stage::ImportNotesWorker' => 6,
         'Gitlab::JiraImport::Stage::StartImportWorker' => 6,
-        'Gitlab::Version::VersionCheckCronWorker' => 3,
         'GitlabPerformanceBarStatsWorker' => 3,
         'GitlabSubscriptions::RefreshSeatsWorker' => 0,
         'GitlabSubscriptions::AddOnPurchases::BulkRefreshUserAssignmentsWorker' => 0,
@@ -355,7 +350,6 @@ RSpec.describe 'Every Sidekiq worker', feature_category: :shared do
         'MailScheduler::IssueDueWorker' => 3,
         'MailScheduler::NotificationServiceWorker' => 3,
         'MembersDestroyer::UnassignIssuablesWorker' => 3,
-        'Members::PruneDeletionsWorker' => 0,
         'MergeRequestCleanupRefsWorker' => 3,
         'MergeRequestMergeabilityCheckWorker' => 3,
         'MergeRequestResetApprovalsWorker' => 3,
@@ -363,7 +357,6 @@ RSpec.describe 'Every Sidekiq worker', feature_category: :shared do
         'MergeRequests::CleanupRefWorker' => 3,
         'MergeRequests::CreatePipelineWorker' => 3,
         'MergeRequests::DeleteSourceBranchWorker' => 3,
-        'MergeRequests::DuoCodeReviewChatWorker' => 3,
         'MergeRequests::FetchSuggestedReviewersWorker' => 3,
         'MergeRequests::HandleAssigneesChangeWorker' => 3,
         'MergeRequests::MergeabilityCheckBatchWorker' => 3,
@@ -372,10 +365,13 @@ RSpec.describe 'Every Sidekiq worker', feature_category: :shared do
         'MergeTrains::RefreshWorker' => 3,
         'MergeWorker' => 3,
         'MigrateExternalDiffsWorker' => 3,
+        'Onboarding::IssueCreatedWorker' => 3,
+        'Onboarding::PipelineCreatedWorker' => 3,
+        'Onboarding::ProgressWorker' => 3,
         'Onboarding::ProgressTrackingWorker' => 3,
+        'Onboarding::UserAddedWorker' => 3,
         'Namespaces::RootStatisticsWorker' => 3,
         'Namespaces::ScheduleAggregationWorker' => 3,
-        'Namespaces::RemoveDormantMembersWorker' => 0,
         'NewEpicWorker' => 3,
         'NewIssueWorker' => 3,
         'NewMergeRequestWorker' => 3,
@@ -402,6 +398,7 @@ RSpec.describe 'Every Sidekiq worker', feature_category: :shared do
         'PipelineHooksWorker' => 3,
         'PipelineMetricsWorker' => 3,
         'PipelineNotificationWorker' => 3,
+        'PipelineProcessWorker' => 3,
         'PostReceive' => 3,
         'ProcessCommitWorker' => 3,
         'ProductAnalytics::InitializeSnowplowProductAnalyticsWorker' => 1,
@@ -443,28 +440,9 @@ RSpec.describe 'Every Sidekiq worker', feature_category: :shared do
         'RequirementsManagement::ImportRequirementsCsvWorker' => 3,
         'RequirementsManagement::ProcessRequirementsReportsWorker' => 3,
         'RunPipelineScheduleWorker' => 3,
-        'Sbom::BuildDependencyGraphWorker' => 2,
         'ScanSecurityReportSecretsWorker' => 17,
         'Search::ElasticGroupAssociationDeletionWorker' => 3,
-        'Search::Elastic::CommitIndexerWorker' => 2,
         'Search::Elastic::DeleteWorker' => 3,
-        'Search::Zoekt::ForceUpdateOverprovisionedIndexEventWorker' => 1,
-        'Search::Zoekt::DeleteProjectEventWorker' => 1,
-        'Search::Zoekt::IndexMarkedAsReadyEventWorker' => 1,
-        'Search::Zoekt::IndexMarkAsPendingEvictionEventWorker' => 1,
-        'Search::Zoekt::IndexMarkedAsToDeleteEventWorker' => 1,
-        'Search::Zoekt::IndexToEvictEventWorker' => 1,
-        'Search::Zoekt::InitialIndexingEventWorker' => 1,
-        'Search::Zoekt::LostNodeEventWorker' => 1,
-        'Search::Zoekt::NodeWithNegativeUnclaimedStorageEventWorker' => 1,
-        'Search::Zoekt::OrphanedIndexEventWorker' => 1,
-        'Search::Zoekt::OrphanedRepoEventWorker' => 1,
-        'Search::Zoekt::RepoMarkedAsToDeleteEventWorker' => 1,
-        'Search::Zoekt::RepoToIndexEventWorker' => 1,
-        'Search::Zoekt::TaskFailedEventWorker' => 1,
-        'Search::Zoekt::UpdateIndexUsedStorageBytesEventWorker' => 1,
-        'Search::Zoekt::SaasRolloutEventWorker' => 1,
-        'Security::ProcessScanEventsWorker' => 3,
         'Security::StoreScansWorker' => 3,
         'Security::TrackSecureScansWorker' => 1,
         'ServiceDeskEmailReceiverWorker' => 3,
@@ -495,7 +473,6 @@ RSpec.describe 'Every Sidekiq worker', feature_category: :shared do
         'Vulnerabilities::Statistics::AdjustmentWorker' => 3,
         'VulnerabilityExports::ExportDeletionWorker' => 3,
         'VulnerabilityExports::ExportWorker' => 3,
-        'VirtualRegistries::Packages::Cache::DestroyOrphanEntriesWorker' => 0,
         'WaitForClusterCreationWorker' => 3,
         'WebHookWorker' => 4,
         'WebHooks::LogExecutionWorker' => 3,
@@ -503,13 +480,12 @@ RSpec.describe 'Every Sidekiq worker', feature_category: :shared do
         'WorkItems::ImportWorkItemsCsvWorker' => 3,
         'X509CertificateRevokeWorker' => 3,
         'ComplianceManagement::MergeRequests::ComplianceViolationsWorker' => 3,
+        'Zoekt::IndexerWorker' => 2,
         'Issuable::RelatedLinksCreateWorker' => 3,
         'BulkImports::RelationBatchExportWorker' => 6,
         'BulkImports::RelationExportWorker' => 6,
         'Ci::Runners::ExportUsageCsvWorker' => 3,
-        'AppSec::ContainerScanning::ScanImageWorker' => 3,
-        'Ci::DestroyOldPipelinesWorker' => 0,
-        'AuditEvents::AuditEventStreamingWorker' => 3
+        'AppSec::ContainerScanning::ScanImageWorker' => 3
       }.merge(extra_retry_exceptions)
     end
 

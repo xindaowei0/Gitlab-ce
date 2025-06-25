@@ -1,7 +1,10 @@
+/* eslint-disable import/extensions */
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { createProcessor } from 'tailwindcss/lib/cli/build/plugin.js';
 
-const ROOT_PATH = path.resolve(import.meta.dirname, '../../');
+// Note, in node > 21.2 we could replace the below with import.meta.dirname
+const ROOT_PATH = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../');
 
 export async function build({ shouldWatch = false, content = false } = {}) {
   const processorOptions = {
@@ -35,7 +38,7 @@ export async function build({ shouldWatch = false, content = false } = {}) {
 }
 
 function wasScriptCalledDirectly() {
-  return process.argv[1] === import.meta.filename;
+  return process.argv[1] === fileURLToPath(import.meta.url);
 }
 
 export function viteTailwindCompilerPlugin({ shouldWatch = true }) {
@@ -56,14 +59,11 @@ export function webpackTailwindCompilerPlugin({ shouldWatch = true }) {
 }
 
 if (wasScriptCalledDirectly()) {
-  build()
-    // eslint-disable-next-line promise/always-return
-    .then(() => {
-      console.log('Tailwind utils built successfully');
-    })
-    .catch((e) => {
-      console.warn('Building Tailwind utils produced an error');
-      console.error(e);
-      process.exitCode = 1;
-    });
+  build().then(() => {
+    console.log('Tailwind utils built successfully')
+  }).catch(e => {
+    console.warn('Building Tailwind utils produced an error')
+    console.error(e);
+    process.exitCode = 1;
+  });
 }

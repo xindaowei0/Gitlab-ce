@@ -59,14 +59,11 @@ module Clusters
     def health_data(clusterable)
       {
         'clusters-path': clusterable.index_path,
+        'documentation-path': help_page_path('user/infrastructure/clusters/manage/clusters_health'),
         'settings-path': '',
         'project-path': '',
         'tags-path': ''
       }
-    end
-
-    def agent_migration_for_display
-      cluster.agent_migration || Clusters::AgentMigration.new(cluster: cluster)
     end
 
     private

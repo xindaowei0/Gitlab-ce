@@ -12,9 +12,7 @@ class NoteEntity < API::Entities::Note
 
   expose :type
 
-  expose :external_author do |note|
-    note_presenter(note).external_author
-  end
+  expose :external_author
 
   expose :author, using: NoteUserEntity
 
@@ -93,6 +91,8 @@ class NoteEntity < API::Entities::Note
     new_project_issue_path(note.project, merge_request_to_resolve_discussions_of: note.noteable.iid, discussion_to_resolve: note.discussion_id)
   end
 
+  expose :attachment, using: NoteAttachmentEntity, if: ->(note, _) { note.attachment? }
+
   expose :cached_markdown_version
 
   # Correctly rendering a note requires some background information about any
@@ -113,6 +113,16 @@ class NoteEntity < API::Entities::Note
 
   def with_base_discussion?
     options.fetch(:with_base_discussion, true)
+  end
+
+  def external_author
+    return unless object.note_metadata&.external_author
+
+    if can?(current_user, :read_external_emails, object.project)
+      object.note_metadata.external_author
+    else
+      Gitlab::Utils::Email.obfuscated_email(object.note_metadata.external_author, deform: true)
+    end
   end
 
   def note_presenter(note)

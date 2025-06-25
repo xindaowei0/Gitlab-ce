@@ -5,8 +5,12 @@ module Gitlab
     module Email
       extend self
 
-      EMAIL_REGEXP = %r{(?>[a-zA-Z0-9]+|[\-._!#$%&'*+\/=?^{|}~]+){1,255}@[\w\-.]{1,253}\.{1}[a-zA-Z]{2,63}}
+      # Don't use Devise.email_regexp or URI::MailTo::EMAIL_REGEXP to be a bit more restrictive
+      # on the format of an email. Especially for custom email addresses which cannot contain a `+`
+      # in app/models/service_desk_setting.rb
+      EMAIL_REGEXP = /[\w\-._]+@[\w\-.]+\.{1}[a-zA-Z]{2,}/
       EMAIL_REGEXP_WITH_CAPTURING_GROUP = /(#{EMAIL_REGEXP})/
+      EMAIL_REGEXP_WITH_ANCHORS = /\A#{EMAIL_REGEXP.source}\z/
 
       # Replaces most visible characters with * to obfuscate an email address
       # deform adds a fix number of * to ensure the address cannot be guessed. Also obfuscates TLD with **
@@ -100,7 +104,7 @@ module Gitlab
         end
       end
 
-      # Implements https://design.gitlab.com/patterns/obfuscation#email-addresses
+      # Implements https://design.gitlab.com/usability/obfuscation#email-addresses
       class Deform < Masker
         def local_part
           mask(@local_part, visible_length: 2, star_length: 5)

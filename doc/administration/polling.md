@@ -1,17 +1,14 @@
 ---
-stage: GitLab Delivery
-group: Self Managed
+stage: Systems
+group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-gitlab_dedicated: yes
-title: Polling interval multiplier
 ---
 
-{{< details >}}
+# Polling interval multiplier
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
 The GitLab UI polls for updates for different resources (such as issue notes, issue titles, and pipeline
 statuses) on a schedule appropriate to the resource.

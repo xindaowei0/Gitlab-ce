@@ -117,7 +117,7 @@ module MergeRequests
     end
 
     def branch_deletion_user
-      current_user
+      @merge_request.force_remove_source_branch? ? @merge_request.author : current_user
     end
 
     # Verify again that the source branch can be removed, since branch may be protected,

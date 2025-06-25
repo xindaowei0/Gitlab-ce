@@ -1,9 +1,10 @@
 ---
-stage: Application Security Testing
+stage: Secure
 group: Secret Detection
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: 'Tutorial: Remove a secret from your commits'
 ---
+
+# Tutorial: Remove a secret from your commits
 
 If your application uses external resources, you usually need to authenticate your
 application with a **secret**, like a token or key. If a secret is pushed to a
@@ -27,9 +28,9 @@ Make sure you have the following before you complete this tutorial:
 
 ## Commit a secret
 
-GitLab identifies secrets by matching specific patterns of letters, digits, and symbols. These patterns
-are also used to identify the type of secret. For example, the fake secret `glpat-12345678901234567890` <!-- gitleaks:allow -->
-is a personal access token because it begins with the string `glpat-`.
+In GitLab, most secrets consist of a standard prefix followed by a string of random characters.
+The prefix makes it easier to identify secrets. For example, the fake secret `glpat-12345678901234567890`
+is a personal access token because it has the prefix `glpat-`.
 
 Although many secrets can be identified by format, you might accidentally commit a secret while you're working in a repository.
 Let's simulate accidentally committing a secret:
@@ -40,11 +41,10 @@ Let's simulate accidentally committing a secret:
    git checkout -b secret-tutorial
    ```
 
-1. Create a new text file with the following content, removing the spaces before and after
-   the `-` to match the exact format of a personal access token:
+1. Create a new text file with the following content:
 
    ```txt
-   fake-secret: glpat - 12345678901234567890
+   fake-secret: glpat-12345678901234567890
    message: hello, world!
    ```
 
@@ -161,4 +161,4 @@ Even if you don't think many people have access to the secret, you should replac
 
 ## Next steps
 
-To improve your application security, consider enabling at least one of the [secret detection](_index.md) methods in your project.
+To improve your application security, consider enabling at least one of the [secret detection](index.md) methods in your project.

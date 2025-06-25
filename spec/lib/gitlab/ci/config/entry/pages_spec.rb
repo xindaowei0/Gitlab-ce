@@ -6,25 +6,24 @@ RSpec.describe Gitlab::Ci::Config::Entry::Pages, feature_category: :pages do
   subject(:entry) { described_class.new(config) }
 
   describe 'validation' do
-    context 'when value given is neither a hash nor a boolean' do
+    context 'when value given is not a hash' do
       let(:config) { 'value' }
 
       it 'is invalid' do
         expect(entry).not_to be_valid
-        expect(entry.errors).to include('pages config should be a hash or a boolean value')
+        expect(entry.errors).to include('pages config should be a hash')
       end
     end
 
     context 'when value is a hash' do
       context 'when the hash is valid' do
-        let(:config) { { path_prefix: 'prefix', expire_in: '1 day', publish: '/some-folder' } }
+        let(:config) { { path_prefix: 'prefix', expire_in: '1 day' } }
 
         it 'is valid' do
           expect(entry).to be_valid
           expect(entry.value).to eq({
             path_prefix: 'prefix',
-            expire_in: '1 day',
-            publish: '/some-folder'
+            expire_in: '1 day'
           })
         end
       end
@@ -86,20 +85,9 @@ RSpec.describe Gitlab::Ci::Config::Entry::Pages, feature_category: :pages do
         context 'and it is an invalid duration' do
           let(:config) { { expire_in: 'some string that cant be parsed' } }
 
-          it 'is invalid' do
+          it 'is valid' do
             expect(entry).not_to be_valid
             expect(entry.errors).to include('pages expire in should be a duration')
-          end
-        end
-
-        context 'and it is a variable' do
-          let(:config) { { expire_in: '$DURATION' } }
-
-          it 'is valid' do
-            expect(entry).to be_valid
-            expect(entry.value).to eq({
-              expire_in: '$DURATION'
-            })
           end
         end
       end

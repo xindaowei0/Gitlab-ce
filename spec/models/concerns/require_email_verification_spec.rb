@@ -15,7 +15,7 @@ RSpec.describe RequireEmailVerification, feature_category: :insider_threat do
 
   using RSpec::Parameterized::TableSyntax
 
-  where(feature_enabled: [true, false],
+  where(feature_flag_enabled: [true, false],
     two_factor_enabled: [true, false],
     oauth_user: [true, false],
     skipped: [true, false])
@@ -23,10 +23,10 @@ RSpec.describe RequireEmailVerification, feature_category: :insider_threat do
   with_them do
     let(:instance) { model.new(id: 1) }
     let(:another_instance) { model.new(id: 2) }
-    let(:overridden) { feature_enabled && !two_factor_enabled && !oauth_user && !skipped }
+    let(:overridden) { feature_flag_enabled && !two_factor_enabled && !oauth_user && !skipped }
 
     before do
-      stub_application_setting(require_email_verification_on_account_locked: feature_enabled)
+      stub_feature_flags(require_email_verification: feature_flag_enabled ? instance : another_instance)
       allow(instance).to receive(:two_factor_enabled?).and_return(two_factor_enabled)
       allow(instance).to receive(:identities).and_return(oauth_user ? [:google] : [])
       stub_feature_flags(skip_require_email_verification: skipped ? instance : another_instance)
@@ -67,7 +67,7 @@ RSpec.describe RequireEmailVerification, feature_category: :insider_threat do
 
       context 'when failed_attempts is GTE Devise default amount' do
         before do
-          instance.failed_attempts = instance.class.maximum_attempts
+          instance.failed_attempts = 10
         end
 
         it { is_expected.to eq(true) }
@@ -87,7 +87,7 @@ RSpec.describe RequireEmailVerification, feature_category: :insider_threat do
 
       context 'when locked longer ago than Devise default time but shorter ago than overriden time' do
         before do
-          instance.locked_at = (instance.class.unlock_in + 1.minute).ago
+          instance.locked_at = 11.minutes.ago
         end
 
         it { is_expected.to eq(!overridden) }

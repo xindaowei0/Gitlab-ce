@@ -3,7 +3,7 @@
 module API
   module Entities
     class BasicProjectDetails < Entities::ProjectIdentity
-      extend ::API::ProjectsRelationBuilder
+      include ::API::ProjectsRelationBuilder
       include Gitlab::Utils::StrongMemoize
 
       expose :default_branch_or_main, documentation: { type: 'string', example: 'main' }, as: :default_branch, if: ->(project, options) { Ability.allowed?(options[:current_user], :read_code, project) }
@@ -62,8 +62,6 @@ module API
         # Call the count methods on every project, so the BatchLoader would load them all at
         # once when the entities are rendered
         projects_relation.each(&:forks_count)
-
-        projects_relation.each(&:self_or_ancestors_archived?)
 
         super
       end

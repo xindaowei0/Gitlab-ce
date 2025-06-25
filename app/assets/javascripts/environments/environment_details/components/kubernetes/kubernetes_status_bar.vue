@@ -1,19 +1,10 @@
 <script>
-import {
-  GlLoadingIcon,
-  GlBadge,
-  GlPopover,
-  GlSprintf,
-  GlLink,
-  GlButton,
-  GlResizeObserverDirective,
-} from '@gitlab/ui';
+import { GlLoadingIcon, GlBadge, GlPopover, GlSprintf, GlLink } from '@gitlab/ui';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { s__ } from '~/locale';
 import {
   CLUSTER_HEALTH_SUCCESS,
   CLUSTER_HEALTH_ERROR,
-  CLUSTER_HEALTH_NEEDS_ATTENTION,
-  CLUSTER_HEALTH_UNKNOWN,
   HEALTH_BADGES,
   SYNC_STATUS_BADGES,
   HELM_RELEASES_RESOURCE_TYPE,
@@ -26,7 +17,6 @@ import {
   k8sResourceType,
   connectionStatus,
 } from '~/environments/graphql/resolvers/kubernetes/constants';
-import { WORKLOAD_DETAILS_SECTIONS } from '~/kubernetes_dashboard/constants';
 
 export default {
   components: {
@@ -37,24 +27,15 @@ export default {
     GlPopover,
     GlSprintf,
     GlLink,
-    GlButton,
   },
-  directives: {
-    GlResizeObserver: GlResizeObserverDirective,
-  },
+  mixins: [glFeatureFlagsMixin()],
   props: {
     clusterHealthStatus: {
       required: false,
       type: String,
       default: '',
       validator(val) {
-        return [
-          CLUSTER_HEALTH_ERROR,
-          CLUSTER_HEALTH_SUCCESS,
-          CLUSTER_HEALTH_UNKNOWN,
-          CLUSTER_HEALTH_NEEDS_ATTENTION,
-          '',
-        ].includes(val);
+        return [CLUSTER_HEALTH_ERROR, CLUSTER_HEALTH_SUCCESS, ''].includes(val);
       },
     },
     configuration: {
@@ -79,14 +60,9 @@ export default {
       required: true,
     },
     fluxResourceStatus: {
-      type: Object,
+      type: Array,
       required: false,
-      default: () => {},
-    },
-    fluxNamespace: {
-      type: String,
-      required: false,
-      default: '',
+      default: () => [],
     },
     fluxApiError: {
       type: String,
@@ -118,7 +94,6 @@ export default {
           },
         },
       },
-      showFluxExtendButton: false,
     };
   },
   computed: {
@@ -164,8 +139,6 @@ export default {
       const fluxStatus = fluxSyncStatus(this.fluxResourceStatus);
 
       switch (fluxStatus.status) {
-        case 'suspended':
-          return SYNC_STATUS_BADGES.suspended;
         case 'failed':
           return {
             ...SYNC_STATUS_BADGES.failed,
@@ -193,7 +166,7 @@ export default {
       return Boolean(this.fluxConnectionParams.resourceType);
     },
     fluxResourcePresent() {
-      return Boolean(this.fluxResourceStatus?.conditions?.length);
+      return Boolean(this.fluxResourceStatus?.length);
     },
     fluxBadgeHref() {
       return this.fluxResourcePresent ? '#' : null;
@@ -203,25 +176,20 @@ export default {
     handleError(error) {
       this.$emit('error', error);
     },
-    toggleFluxResource(section = null) {
+    toggleFluxResource() {
       if (!this.fluxResourcePresent) return;
 
-      this.$emit('show-flux-resource-details', section);
-    },
-    onResize({ target: { scrollHeight, offsetHeight } }) {
-      this.showFluxExtendButton = scrollHeight > offsetHeight;
+      this.$emit('show-flux-resource-details');
     },
   },
   i18n: {
     healthLabel: s__('Environment|Environment status'),
     syncStatusLabel: s__('Environment|Flux Sync'),
     dashboardStatusLabel: s__('Environment|Dashboard'),
-    viewDetails: s__('Environment|View details.'),
   },
   k8sResourceType,
   connectionStatus,
   badgeContainerClasses: 'gl-flex gl-items-center gl-shrink-0 gl-mr-3 gl-mb-2',
-  WORKLOAD_DETAILS_SECTIONS,
 };
 </script>
 <template>
@@ -242,7 +210,7 @@ export default {
       data-testid="flux-connection-status"
       :class="$options.badgeContainerClasses"
       :configuration="configuration"
-      :namespace="fluxNamespace"
+      :namespace="namespace"
       :resource-type-param="fluxConnectionParams"
     >
       <span class="gl-mr-3">{{ $options.i18n.syncStatusLabel }}</span>
@@ -264,32 +232,18 @@ export default {
           data-testid="sync-badge"
           tabindex="0"
           :href="fluxBadgeHref"
-          @click="toggleFluxResource('')"
+          @click.native="toggleFluxResource"
           >{{ syncStatusBadge.text }}
-          <gl-popover :target="fluxBadgeId" :title="syncStatusBadge.popoverTitle">
-            <span
-              v-gl-resize-observer="onResize"
-              class="gl-line-clamp-3 gl-overflow-hidden"
-              data-testid="flux-popover-text"
-            >
-              <gl-sprintf :message="syncStatusBadge.popoverText"
-                ><template #link="{ content }"
-                  ><gl-link :href="syncStatusBadge.popoverLink" class="gl-text-sm">{{
-                    content
-                  }}</gl-link></template
-                ></gl-sprintf
-              >
-            </span>
-            <gl-button
-              v-if="showFluxExtendButton"
-              variant="link"
-              class="gl-align-self-end gl-ml-auto !gl-text-sm"
-              @click="toggleFluxResource($options.WORKLOAD_DETAILS_SECTIONS.STATUS)"
-            >
-              {{ $options.i18n.viewDetails }}
-            </gl-button>
-          </gl-popover>
         </gl-badge>
+        <gl-popover :target="fluxBadgeId" :title="syncStatusBadge.popoverTitle">
+          <gl-sprintf :message="syncStatusBadge.popoverText">
+            <template #link="{ content }">
+              <gl-link :href="syncStatusBadge.popoverLink" class="gl-text-sm">{{
+                content
+              }}</gl-link></template
+            >
+          </gl-sprintf>
+        </gl-popover>
       </template>
     </kubernetes-connection-status>
     <kubernetes-connection-status

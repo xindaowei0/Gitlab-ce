@@ -1,8 +1,7 @@
 <script>
-import { GlButton, GlTooltipDirective, GlIcon, GlAnimatedLoaderIcon } from '@gitlab/ui';
+import { GlButton, GlTooltipDirective, GlIcon } from '@gitlab/ui';
 import { TYPE_ISSUE } from '~/issues/constants';
 import { __, sprintf, s__ } from '~/locale';
-import { createAlert } from '~/alert';
 import ReviewerAvatarLink from './reviewer_avatar_link.vue';
 
 const LOADING_STATE = 'loading';
@@ -12,27 +11,26 @@ const JUST_APPROVED = 'approved';
 const REVIEW_STATE_ICONS = {
   APPROVED: {
     name: 'check-circle',
-    iconClass: 'gl-fill-icon-success',
+    class: 'gl-text-green-500',
     title: s__('MergeRequest|Reviewer approved changes'),
   },
   REQUESTED_CHANGES: {
     name: 'error',
-    iconClass: 'gl-fill-icon-danger',
+    class: 'gl-text-red-500',
     title: s__('MergeRequest|Reviewer requested changes'),
   },
   REVIEWED: {
     name: 'comment-lines',
-    iconClass: 'gl-fill-icon-info',
+    class: 'gl-text-blue-500',
     title: s__('MergeRequest|Reviewer commented'),
   },
   UNREVIEWED: {
     name: 'dash-circle',
-    iconClass: 'gl-fill-icon-default',
     title: s__('MergeRequest|Awaiting review'),
   },
   REVIEW_STARTED: {
     name: 'comment-dots',
-    iconClass: 'gl-fill-icon-default',
+    class: 'gl-text-gray-500',
     title: s__('MergeRequest|Reviewer started review'),
   },
 };
@@ -45,7 +43,6 @@ export default {
   components: {
     GlButton,
     GlIcon,
-    GlAnimatedLoaderIcon,
     ReviewerAvatarLink,
   },
   directives: {
@@ -68,11 +65,6 @@ export default {
     isEditable: {
       type: Boolean,
       required: false,
-      default: false,
-    },
-    canRerequest: {
-      type: Boolean,
-      required: true,
       default: false,
     },
   },
@@ -124,17 +116,16 @@ export default {
     },
     reRequestReview(userId) {
       this.loadingStates[userId] = LOADING_STATE;
-      this.$root.$emit('bv::hide::tooltip');
       this.$emit('request-review', { userId, callback: this.requestReviewComplete });
     },
     removeReviewer(userId) {
       this.loadingStates[userId] = LOADING_STATE;
       this.$emit('remove-reviewer', {
         userId,
-        done: () => this.requestRemovalComplete(userId),
+        callback: () => this.requestRemovalComplete(userId),
       });
     },
-    requestReviewComplete(userId, success, errorMessage) {
+    requestReviewComplete(userId, success) {
       if (success) {
         this.loadingStates[userId] = SUCCESS_STATE;
 
@@ -143,10 +134,6 @@ export default {
         }, 1500);
       } else {
         this.loadingStates[userId] = null;
-
-        if (errorMessage) {
-          createAlert({ message: errorMessage });
-        }
       }
     },
     requestRemovalComplete(userId) {
@@ -156,7 +143,10 @@ export default {
       if (user.mergeRequestInteraction.approved) {
         return {
           ...REVIEW_STATE_ICONS.APPROVED,
-          class: [this.loadingStates[user.id] === JUST_APPROVED && 'merge-request-approved-icon'],
+          class: [
+            REVIEW_STATE_ICONS.APPROVED.class,
+            this.loadingStates[user.id] === JUST_APPROVED && 'merge-request-approved-icon',
+          ],
         };
       }
       return (
@@ -165,15 +155,11 @@ export default {
       );
     },
     showRequestReviewButton(user) {
-      if (this.canRerequest) {
-        if (!user.mergeRequestInteraction.approved) {
-          return !['UNREVIEWED'].includes(user.mergeRequestInteraction.reviewState);
-        }
-
-        return true;
+      if (!user.mergeRequestInteraction.approved) {
+        return !['UNREVIEWED', 'UNAPPROVED'].includes(user.mergeRequestInteraction.reviewState);
       }
 
-      return false;
+      return true;
     },
   },
   LOADING_STATE,
@@ -204,12 +190,12 @@ export default {
         </div>
       </reviewer-avatar-link>
       <gl-button
-        v-if="showRequestReviewButton(user)"
+        v-if="user.mergeRequestInteraction.canUpdate && showRequestReviewButton(user)"
         v-gl-tooltip.left
         :title="$options.i18n.reRequestReview"
         :aria-label="$options.i18n.reRequestReview"
         :loading="loadingStates[user.id] === $options.LOADING_STATE"
-        class="gl-float-right gl-mr-2 !gl-text-subtle"
+        class="gl-float-right gl-mr-2 !gl-text-gray-500"
         size="small"
         icon="redo"
         variant="link"
@@ -219,22 +205,13 @@ export default {
       <span
         v-gl-tooltip.top.viewport
         :title="reviewStateIcon(user).title"
-        class="gl-float-right gl-my-2 gl-ml-auto gl-shrink-0"
         :class="reviewStateIcon(user).class"
+        class="gl-float-right gl-my-2 gl-ml-auto gl-shrink-0"
         data-testid="reviewer-state-icon-parent"
       >
-        <gl-animated-loader-icon
-          v-if="
-            user.type === 'DUO_CODE_REVIEW_BOT' &&
-            user.mergeRequestInteraction.reviewState === 'REVIEW_STARTED'
-          "
-          is-on
-        />
         <gl-icon
-          v-else
           :size="reviewStateIcon(user).size || 16"
           :name="reviewStateIcon(user).name"
-          :class="reviewStateIcon(user).iconClass"
           :aria-label="reviewStateIcon(user).title"
           data-testid="reviewer-state-icon"
         />

@@ -7,8 +7,6 @@ module Types
     graphql_name 'User'
     description 'Representation of a GitLab user.'
 
-    implements Types::TodoableInterface
-
     field :user_permissions,
       type: Types::PermissionTypes::User,
       description: 'Permissions for the current user on the resource.',
@@ -16,9 +14,9 @@ module Types
       method: :itself
 
     field :id,
-      type: Types::GlobalIDType[::User],
+      type: GraphQL::Types::ID,
       null: false,
-      description: 'Global ID of the user.'
+      description: 'ID of the user.'
     field :bot,
       type: GraphQL::Types::Boolean,
       null: false,
@@ -27,7 +25,7 @@ module Types
     field :username,
       type: GraphQL::Types::String,
       null: false,
-      description: 'Username of the user. Unique within the instance of GitLab.'
+      description: 'Username of the user. Unique within this instance of GitLab.'
     field :name,
       type: GraphQL::Types::String,
       null: false,
@@ -76,7 +74,7 @@ module Types
     field :organizations,
       resolver: Resolvers::Users::OrganizationsResolver,
       null: true,
-      experiment: { milestone: '16.6' },
+      alpha: { milestone: '16.6' },
       description: 'Organizations where the user has access.'
     field :group_memberships,
       type: Types::GroupMemberType.connection_type,
@@ -88,9 +86,6 @@ module Types
     field :group_count,
       resolver: Resolvers::Users::GroupCountResolver,
       description: 'Group count for the user.'
-    field :project_count,
-      resolver: Resolvers::Users::ProjectCountResolver,
-      description: 'Project count for the user.'
     field :status,
       type: Types::UserStatusType,
       null: true,
@@ -172,7 +167,7 @@ module Types
     field :user_achievements,
       Types::Achievements::UserAchievementType.connection_type,
       null: true,
-      experiment: { milestone: '15.10' },
+      alpha: { milestone: '15.10' },
       description: "Achievements for the user. " \
         "Only returns for namespaces where the `achievements` feature flag is enabled.",
       extras: [:lookahead],
@@ -210,11 +205,6 @@ module Types
       null: true,
       description: 'Discord ID of the user.'
 
-    field :github,
-      type: ::GraphQL::Types::String,
-      null: true,
-      description: 'GitHub profile name of the user.'
-
     field :organization,
       type: ::GraphQL::Types::String,
       null: true,
@@ -245,12 +235,6 @@ module Types
       null: true,
       description: 'IDE settings.',
       method: :itself
-
-    field :type,
-      type: Types::Users::TypeEnum,
-      null: false,
-      description: 'Type of the user.',
-      method: :user_type
 
     definition_methods do
       def resolve_type(object, context)

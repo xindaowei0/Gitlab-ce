@@ -63,26 +63,26 @@ export default {
     <div class="value hide-collapsed">
       <span
         v-if="hasNoUsers"
-        class="no-value gl-flex gl-text-base gl-leading-normal !gl-text-subtle"
+        class="no-value gl-flex gl-text-base gl-leading-normal"
         data-testid="no-value"
       >
         {{ __('None') }}
         <template v-if="editable">
           -
           <gl-button
-            class="gl-ml-2 !gl-text-inherit hover:!gl-text-link"
+            category="tertiary"
             variant="link"
+            class="gl-ml-2"
             data-testid="assign-yourself"
             @click="assignSelf"
           >
-            {{ __('assign yourself') }}
+            <span class="gl-text-gray-500 hover:gl-text-blue-800">{{ __('assign yourself') }}</span>
           </gl-button>
         </template>
       </span>
 
       <uncollapsed-reviewer-list
         v-else
-        :can-rerequest="editable"
         :users="sortedReviewers"
         :root-path="rootPath"
         :issuable-type="issuableType"

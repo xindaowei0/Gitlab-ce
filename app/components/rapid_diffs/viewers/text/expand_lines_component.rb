@@ -10,20 +10,12 @@ module RapidDiffs
       }.freeze
 
       class ExpandLinesComponent < ViewComponent::Base
-        def initialize(directions:)
-          @directions = directions
+        def initialize(direction:)
+          @direction = direction
         end
 
-        def icon_name(direction)
-          ICON_NAMES[direction]
-        end
-
-        def label(direction)
-          case direction
-          when :up   then s_('RapidDiffs|Show lines before')
-          when :down then s_('RapidDiffs|Show lines after')
-          when :both then s_('RapidDiffs|Show hidden lines')
-          end
+        def icon_name
+          ICON_NAMES[@direction]
         end
       end
     end

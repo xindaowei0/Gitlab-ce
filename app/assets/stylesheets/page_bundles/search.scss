@@ -8,8 +8,6 @@ $search-avatar-size: 16px;
 $search-sidebar-min-width: 240px;
 $search-sidebar-max-width: 300px;
 $language-filter-max-height: 20rem;
-$white-divider: #d9d9d9;
-$black-divider: #666;
 
 .search-results {
   .search-result-row {
@@ -33,31 +31,24 @@ $black-divider: #666;
 }
 
 .results {
-  .dark.highlight_search_term {
-    background-color: $dark-highlight-bg !important;
-    color: $dark-highlight-color !important;
-  }
+  .file-header-content {
+    .dark.highlight_word {
+      background-color: $dark-highlight-bg !important;
+      color: $dark-highlight-color !important;
+    }
 
-  .white.highlight_search_term {
-    background-color: $white-highlight !important;
-    color: $dark-highlight-color !important;
+    .white.highlight_word {
+      background-color: $white-highlight !important;
+      color: $dark-highlight-color !important;
+    }
   }
+}
 
-  .multimatch-divider-dark {
-    border-color: $black-divider !important;
-    border-bottom: 1px solid;
-    border-left: 0;
-    border-right: 0;
-    border-top: 0;
-  }
-
-  .multimatch-divider-light {
-    border-color: $white-divider !important;
-    border-bottom: 1px solid;
-    border-left: 0;
-    border-right: 0;
-    border-top: 0;
-  }
+.hr-x {
+  margin-left: -$gl-spacing-scale-5;
+  margin-right: -$gl-spacing-scale-5;
+  margin-top: $gl-spacing-scale-3;
+  margin-bottom: $gl-spacing-scale-5;
 }
 
 .language-filter-checkbox {
@@ -87,6 +78,10 @@ $black-divider: #666;
         .custom-control-label {
           display: flex;
           margin-bottom: 0;
+
+          .label-title {
+            margin-left: -$gl-spacing-scale-2;
+          }
         }
       }
     }
@@ -119,7 +114,7 @@ $black-divider: #666;
     line-height: 24px;
     height: 32px;
     border: 0;
-    @apply gl-rounded-base;
+    border-radius: $gl-border-radius-base;
     transition: border-color ease-in-out $default-transition-duration,
       background-color ease-in-out $default-transition-duration;
 
@@ -146,6 +141,11 @@ $black-divider: #666;
 
   .search-input::placeholder {
     transition: color ease-in-out $default-transition-duration;
+  }
+
+  .search-input-container {
+    display: flex;
+    position: relative;
   }
 
   .search-input-wrap {
@@ -199,6 +199,30 @@ $black-divider: #666;
     }
   }
 
+  &.search-active {
+    form {
+      border-color: var(--blue-300, $blue-300);
+      box-shadow: none;
+
+      .search-input-wrap {
+        .search-icon,
+        .clear-icon {
+          color: var(--gray-400, $gl-text-color-tertiary);
+          transition: color ease-in-out $default-transition-duration;
+        }
+      }
+
+      .search-input {
+        color: var(--gl-text-color-default);
+        transition: color ease-in-out $default-transition-duration;
+      }
+
+      .search-input::placeholder {
+        color: var(--gray-400, $gl-text-color-tertiary);
+      }
+    }
+  }
+
   &.has-value {
     .search-icon {
       display: none;
@@ -208,6 +232,12 @@ $black-divider: #666;
       cursor: pointer;
       display: block;
     }
+  }
+
+  .inline-search-icon {
+    position: relative;
+    margin-right: 4px;
+    color: var(--gray-500, $gl-text-color-secondary);
   }
 
   .identicon,
@@ -300,6 +330,20 @@ $black-divider: #666;
   }
 }
 
+.ref-truncated {
+  @include str-truncated(10em);
+}
+
+.global-search-dropdown-menu {
+  width: 100% !important;
+  max-width: 400px;
+
+  @include media-breakpoint-up(md) {
+    // This is larger than the container so width: 100% doesn't work.
+    width: 400px !important;
+  }
+}
+
 // This overrides parts of the Project File View CSS
 // We leverage most of the styling but broke off
 // from how we were doing it in `shared/file_highlight`
@@ -380,7 +424,3 @@ input[type='search'] {
   }
 }
 /* stylelint-enable property-no-vendor-prefix */
-
-.description.term p:last-child {
-  @apply gl-m-0;
-}

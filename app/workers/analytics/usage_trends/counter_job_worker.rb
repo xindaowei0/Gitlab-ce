@@ -7,9 +7,8 @@ module Analytics
 
       extend ::Gitlab::Utils::Override
       include ApplicationWorker
-      include CronjobChildWorker
 
-      data_consistency :sticky
+      data_consistency :always
 
       sidekiq_options retry: 3
 

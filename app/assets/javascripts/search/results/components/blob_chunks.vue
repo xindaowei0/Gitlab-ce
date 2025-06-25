@@ -3,7 +3,6 @@ import { GlTooltipDirective, GlIcon, GlLink } from '@gitlab/ui';
 import GlSafeHtmlDirective from '~/vue_shared/directives/safe_html';
 import { s__ } from '~/locale';
 import { InternalEvents } from '~/tracking';
-import { initLineHighlight } from '~/search/results/utils';
 import {
   EVENT_CLICK_BLOB_RESULT_LINE,
   EVENT_CLICK_BLOB_RESULT_BLAME_LINE,
@@ -31,10 +30,6 @@ export default {
       type: Object,
       required: true,
     },
-    language: {
-      type: String,
-      required: true,
-    },
     blameLink: {
       type: String,
       required: false,
@@ -50,33 +45,14 @@ export default {
       required: true,
     },
   },
-  data() {
-    return {
-      lines: this.chunk.lines.map((line) => ({
-        ...line,
-        richText: null,
-      })),
-    };
-  },
   computed: {
     codeTheme() {
       return gon.user_color_scheme || 'white';
     },
   },
-  mounted() {
-    this.chunk.lines.forEach(this.processLine);
-  },
   methods: {
-    codeHighlighting(line) {
-      return initLineHighlight({
-        line,
-        fileUrl: this.fileUrl,
-        language: this.language.toLowerCase(),
-        that: this,
-      });
-    },
-    async processLine(line, index) {
-      this.lines[index].richText = await this.codeHighlighting(line);
+    highlightedRichText(richText) {
+      return richText.replace('<b>', '<b class="hll">');
     },
     trackLineClick(lineNumber) {
       this.trackEvent(EVENT_CLICK_BLOB_RESULT_LINE, {
@@ -102,7 +78,7 @@ export default {
   >
     <div class="blob-content">
       <div
-        v-for="line in lines"
+        v-for="line in chunk.lines"
         :key="line.lineNumber"
         class="line_holder code-search-line gl-flex"
         data-testid="search-blob-line"
@@ -117,8 +93,8 @@ export default {
                 class="js-navigation-open"
                 data-testid="search-blob-line-blame-link"
                 @click="trackBlameClick(line.lineNumber)"
-                ><gl-icon name="git" />
-              </gl-link>
+                ><gl-icon name="git"
+              /></gl-link>
             </span>
             <span class="diff-line-num gl-grow gl-pr-3">
               <gl-link
@@ -128,19 +104,14 @@ export default {
                 class="!gl-flex gl-items-center gl-justify-end"
                 data-testid="search-blob-line-link"
                 @click="trackLineClick(line.lineNumber)"
-                >{{ line.lineNumber }}
-              </gl-link>
+                >{{ line.lineNumber }}</gl-link
+              >
             </span>
           </div>
         </div>
-        <pre
-          v-if="line.richText"
-          class="code highlight gl-flex gl-grow"
-          data-testid="search-blob-line-code"
-        >
-          <code
-            v-safe-html="line.richText"
-            class="gl-leading-normal gl-shrink">
+        <pre class="code highlight gl-grow" data-testid="search-blob-line-code">
+          <code class="!gl-inline">
+            <span v-safe-html="highlightedRichText(line.richText)" class="line"></span>
           </code>
         </pre>
       </div>

@@ -8,19 +8,6 @@ fragment WorkItemAncestors on WorkItem {
       hasParent
       parent {
         id
-        iid
-        title
-        confidential
-        namespace {
-          id
-          fullPath
-        }
-        webUrl
-        workItemType {
-          id
-          name
-          iconName
-        }
       }
       ancestors {
         nodes {

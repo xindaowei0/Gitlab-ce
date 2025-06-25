@@ -1,6 +1,5 @@
 inherit_from:
   - ../config/rubocop.yml
-  - .rubocop_todo.yml
 
 Gemfile/MissingFeatureCategory:
   Enabled: false
@@ -8,9 +7,6 @@ Gemfile/MissingFeatureCategory:
 Naming/ClassAndModuleCamelCase:
   AllowedNames:
     - HTTP_V2
-
-Style/NumericPredicate:
-  EnforcedStyle: comparison
 
 Style/SpecialGlobalVars:
   Enabled: false
@@ -21,7 +17,7 @@ Lint/DuplicateBranch:
 RSpec/MultipleMemoizedHelpers:
   Enabled: false
 
-RSpec/SpecFilePathFormat:
+RSpec/FilePath:
   CustomTransform:
     HTTP_V2: http_v2
 

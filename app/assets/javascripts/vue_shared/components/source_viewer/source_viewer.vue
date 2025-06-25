@@ -153,7 +153,7 @@ export default {
     >
       <codeowners-validation
         v-if="isCodeownersFile"
-        class="gl-text-default"
+        class="gl-text-gray-900"
         :current-ref="currentRef"
         :project-path="projectPath"
         :file-path="blob.path"
@@ -161,13 +161,13 @@ export default {
       <chunk
         v-for="(chunk, index) in chunks"
         :key="index"
+        :chunk-index="index"
         :is-highlighted="Boolean(chunk.isHighlighted)"
         :raw-content="chunk.rawContent"
         :highlighted-content="chunk.highlightedContent"
         :total-lines="chunk.totalLines"
         :starting-from="chunk.startingFrom"
         :blame-path="blob.blamePath"
-        :blob-path="blob.path"
         @appear="() => handleAppear(index)"
       />
     </div>

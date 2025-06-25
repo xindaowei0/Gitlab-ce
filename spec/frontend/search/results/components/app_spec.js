@@ -1,7 +1,8 @@
-import Vue, { nextTick } from 'vue';
+import Vue from 'vue';
 // eslint-disable-next-line no-restricted-imports
 import Vuex from 'vuex';
 import VueApollo from 'vue-apollo';
+import { GlAlert } from '@gitlab/ui';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import waitForPromises from 'helpers/wait_for_promises';
@@ -9,21 +10,12 @@ import getBlobSearchQuery from '~/search/graphql/blob_search_zoekt.query.graphql
 import GlobalSearchResultsApp from '~/search/results/components/app.vue';
 import ZoektBlobResults from '~/search/results/components/zoekt_blob_results.vue';
 import StatusBar from '~/search/results/components/status_bar.vue';
-import EmptyResult from '~/search/results/components/result_empty.vue';
-import ErrorResult from '~/search/results/components/result_error.vue';
-import mutations from '~/search/store/mutations';
-import { logError } from '~/lib/logger';
-import {
-  MOCK_QUERY,
-  mockGetBlobSearchQuery,
-  mockGetBlobSearchQueryEmpty,
-  MOCK_NAVIGATION_DATA,
-} from '../../mock_data';
+import { MOCK_QUERY, mockGetBlobSearchQuery, mockGetBlobSearchQueryEmpty } from '../../mock_data';
 
 Vue.use(Vuex);
 Vue.use(VueApollo);
 
-jest.mock('~/lib/logger');
+jest.mock('~/alert');
 
 describe('GlobalSearchResultsApp', () => {
   let wrapper;
@@ -50,9 +42,7 @@ describe('GlobalSearchResultsApp', () => {
         ...initialState,
       },
       getters: getterSpies,
-      mutations,
     });
-
     wrapper = shallowMountExtended(GlobalSearchResultsApp, {
       apolloProvider,
       store,
@@ -60,14 +50,13 @@ describe('GlobalSearchResultsApp', () => {
   };
 
   const findZoektBlobResults = () => wrapper.findComponent(ZoektBlobResults);
-  const findEmptyResult = () => wrapper.findComponent(EmptyResult);
   const findStatusBar = () => wrapper.findComponent(StatusBar);
-  const findError = () => wrapper.findComponent(ErrorResult);
+  const findAlert = () => wrapper.findComponent(GlAlert);
 
   describe('when loading results', () => {
     beforeEach(async () => {
       createComponent({
-        initialState: { query: { scope: 'blobs', search: 'test' }, searchType: 'zoekt' },
+        initialState: { query: { scope: 'blobs' }, searchType: 'zoekt' },
         queryHandler: mockQueryLoading,
       });
       jest.advanceTimersByTime(500);
@@ -82,17 +71,17 @@ describe('GlobalSearchResultsApp', () => {
   describe('when component has load error', () => {
     beforeEach(async () => {
       createComponent({
-        initialState: { query: { scope: 'blobs', search: 'test' }, searchType: 'zoekt' },
+        initialState: { query: { scope: 'blobs' }, searchType: 'zoekt' },
         queryHandler: mockQueryError,
       });
-      jest.advanceTimersByTime(500);
+      jest.runOnlyPendingTimers();
       await waitForPromises();
-      await nextTick();
     });
 
-    it('renders error state', () => {
-      expect(logError).toHaveBeenCalledWith(new Error('Network error'));
-      expect(findError().exists()).toBe(true);
+    it('renders alert', () => {
+      expect(findAlert().text()).toBe(
+        'Could not load search results. Refresh the page to try again.',
+      );
       expect(findZoektBlobResults().exists()).toBe(false);
     });
   });
@@ -100,59 +89,38 @@ describe('GlobalSearchResultsApp', () => {
   describe('when component has no results', () => {
     beforeEach(async () => {
       createComponent({
-        initialState: {
-          query: { scope: 'blobs', search: 'foo' },
-          searchType: 'zoekt',
-          navigation: MOCK_NAVIGATION_DATA,
-        },
+        initialState: { query: { scope: 'blobs' }, searchType: 'zoekt' },
         queryHandler: mockQueryEmpty,
       });
       jest.runOnlyPendingTimers();
       await waitForPromises();
     });
 
-    it(`Renders empty state`, async () => {
+    it(`renders component properly`, async () => {
       await waitForPromises();
-      expect(findZoektBlobResults().exists()).toBe(false);
-      expect(findEmptyResult().exists()).toBe(true);
-    });
-
-    it('Renders status bar in correct order', () => {
-      expect(findStatusBar().exists()).toBe(true);
-      expect(findStatusBar().element.nextElementSibling).toBe(findEmptyResult().element);
+      expect(findZoektBlobResults().props('hasResults')).toBe(false);
     });
   });
 
   describe('when we have results', () => {
-    let spy;
-    beforeEach(async () => {
-      getterSpies.currentScope = jest.fn(() => 'blobs');
-      createComponent({
-        initialState: {
-          query: { scope: 'blobs', search: 'test' },
-          searchType: 'zoekt',
-          navigation: MOCK_NAVIGATION_DATA,
-        },
-        queryHandler: blobSearchHandler,
+    describe.each`
+      scope       | searchType    | isRendered
+      ${'blobs'}  | ${'zoekt'}    | ${true}
+      ${'issues'} | ${'zoekt'}    | ${false}
+      ${'blobs'}  | ${'advanced'} | ${false}
+      ${'issues'} | ${'basic'}    | ${false}
+    `(`has scope: $scope, searchType: $searchType`, ({ scope, searchType, isRendered }) => {
+      beforeEach(async () => {
+        getterSpies.currentScope = jest.fn(() => scope);
+        createComponent({ initialState: { query: { scope }, searchType } });
+        jest.advanceTimersByTime(500);
+        await waitForPromises();
       });
-      spy = jest.spyOn(wrapper?.vm?.$store, 'commit');
-      jest.advanceTimersByTime(500);
-      await waitForPromises();
-    });
 
-    it(`calls mutation RECEIVE_NAVIGATION_COUNT`, () => {
-      expect(spy).toHaveBeenCalledWith('RECEIVE_NAVIGATION_COUNT', {
-        count: '369',
-        key: 'blobs',
+      it(`correctly renders components`, () => {
+        expect(findZoektBlobResults().exists()).toBe(isRendered);
+        expect(findStatusBar().exists()).toBe(isRendered);
       });
-    });
-
-    it(`correctly renders results`, () => {
-      expect(findZoektBlobResults().exists()).toBe(true);
-    });
-
-    it(`correctly renders status`, () => {
-      expect(findStatusBar().exists()).toBe(true);
     });
   });
 });

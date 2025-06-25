@@ -33,16 +33,16 @@ module Types
         description: 'Web path of the blob.'
 
       field :ide_edit_path, GraphQL::Types::String, null: true,
-        description: 'Web path to edit the blob in the Web IDE.'
+        description: 'Web path to edit this blob in the Web IDE.'
 
       field :fork_and_edit_path, GraphQL::Types::String, null: true,
-        description: 'Web path to edit the blob using a forked project.'
+        description: 'Web path to edit this blob using a forked project.'
 
       field :ide_fork_and_edit_path, GraphQL::Types::String, null: true,
-        description: 'Web path to edit the blob in the Web IDE using a forked project.'
+        description: 'Web path to edit this blob in the Web IDE using a forked project.'
 
       field :fork_and_view_path, GraphQL::Types::String, null: true,
-        description: 'Web path to view the blob using a forked project.'
+        description: 'Web path to view this blob using a forked project.'
 
       field :size, GraphQL::Types::BigInt, null: true,
         description: 'Size (in bytes) of the blob.'
@@ -54,7 +54,7 @@ module Types
         description: 'Raw content of the blob.'
 
       field :base64_encoded_blob, GraphQL::Types::String, null: true,
-        experiment: { milestone: '17.1' }, description: 'Content of blob is encoded base64. Returns `null` if the `unicode_escaped_data` feature flag is disabled.'
+        alpha: { milestone: '17.1' }, description: 'Content of blob is encoded base64. Returns `null` if the `unicode_escaped_data` feature flag is disabled.'
 
       field :raw_text_blob, GraphQL::Types::String, null: true, method: :text_only_data,
         description: 'Raw content of the blob, if the blob is text data.'
@@ -90,7 +90,7 @@ module Types
         description: 'Web path to blob blame page.'
 
       field :blame, Types::Blame::BlameType, null: true,
-        description: 'Blob blame.', experiment: { milestone: '16.3' }, resolver: Resolvers::BlameResolver
+        description: 'Blob blame.', alpha: { milestone: '16.3' }, resolver: Resolvers::BlameResolver
 
       field :history_path, GraphQL::Types::String, null: true,
         description: 'Web path to blob history page.'

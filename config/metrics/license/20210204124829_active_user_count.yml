@@ -9,7 +9,10 @@ data_category: subscription
 time_frame: none
 instrumentation_class: ActiveUserCountMetric
 data_source: database
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate

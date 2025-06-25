@@ -18,14 +18,14 @@ export default () => {
     return false;
   }
 
-  const { projectPath, pipelinesPath, newSchedulePath, schedulesPath } = containerEl.dataset;
+  const { fullPath, pipelinesPath, newSchedulePath, schedulesPath } = containerEl.dataset;
 
   return new Vue({
     el: containerEl,
     name: 'PipelineSchedulesRoot',
     apolloProvider,
     provide: {
-      projectPath,
+      fullPath,
       pipelinesPath,
       newSchedulePath,
       schedulesPath,

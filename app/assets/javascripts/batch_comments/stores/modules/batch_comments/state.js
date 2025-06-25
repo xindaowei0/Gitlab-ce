@@ -1,8 +1,9 @@
 export default () => ({
+  withBatchComments: true,
   isDraftsFetched: false,
   drafts: [],
   isPublishing: false,
   currentlyPublishingDrafts: [],
   shouldAnimateReviewButton: false,
-  isMergeRequest: false,
+  reviewBarRendered: false,
 });

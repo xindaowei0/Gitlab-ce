@@ -1,5 +1,6 @@
 import { GlBadge, GlIcon } from '@gitlab/ui';
-import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
+
+import { shallowMount } from '@vue/test-utils';
 import { TYPE_ISSUE, TYPE_EPIC, WORKSPACE_GROUP, WORKSPACE_PROJECT } from '~/issues/constants';
 
 import ConfidentialityBadge from '~/vue_shared/components/confidentiality_badge.vue';
@@ -9,7 +10,7 @@ const createComponent = ({
   issuableType = TYPE_ISSUE,
   hideTextInSmallScreens = false,
 } = {}) =>
-  shallowMountExtended(ConfidentialityBadge, {
+  shallowMount(ConfidentialityBadge, {
     propsData: {
       workspaceType,
       issuableType,
@@ -24,14 +25,15 @@ describe('ConfidentialityBadge', () => {
     wrapper = createComponent();
   });
 
-  const findConfidentialityBadgeText = () => wrapper.findByTestId('confidential-badge-text');
+  const findConfidentialityBadgeText = () =>
+    wrapper.find('[data-testid="confidential-badge-text"]');
   const findBadge = () => wrapper.findComponent(GlBadge);
   const findBadgeIcon = () => wrapper.findComponent(GlIcon);
 
   it.each`
     workspaceType        | issuableType  | expectedTooltip
-    ${WORKSPACE_PROJECT} | ${TYPE_ISSUE} | ${'Only project members with at least the Planner role, the author, and assignees can view or be notified about this issue.'}
-    ${WORKSPACE_GROUP}   | ${TYPE_EPIC}  | ${'Only group members with at least the Planner role can view or be notified about this epic.'}
+    ${WORKSPACE_PROJECT} | ${TYPE_ISSUE} | ${'Only project members with at least the Reporter role, the author, and assignees can view or be notified about this issue.'}
+    ${WORKSPACE_GROUP}   | ${TYPE_EPIC}  | ${'Only group members with at least the Reporter role can view or be notified about this epic.'}
   `(
     'should render gl-badge with correct tooltip when workspaceType is $workspaceType and issuableType is $issuableType',
     ({ workspaceType, issuableType, expectedTooltip }) => {

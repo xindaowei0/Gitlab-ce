@@ -6,18 +6,20 @@ module QA
       class Todos < Page::Base
         include Page::Component::Snippet
 
-        view 'app/assets/javascripts/todos/components/todos_app.vue' do
+        view 'app/views/dashboard/todos/index.html.haml' do
           element 'todos-list-container', required: true
+          element 'group-dropdown'
         end
 
-        view 'app/assets/javascripts/todos/components/todos_filter_bar.vue' do
-          element 'todos-filtered-search-container'
-        end
-
-        view 'app/assets/javascripts/todos/components/todo_item_body.vue' do
+        view 'app/views/dashboard/todos/_todo.html.haml' do
           element 'todo-item-container'
           element 'todo-action-name-content'
           element 'todo-author-name-content'
+        end
+
+        view 'app/helpers/dropdowns_helper.rb' do
+          element 'dropdown-input-field'
+          element 'dropdown-list-content'
         end
 
         def has_todo_list?
@@ -29,12 +31,12 @@ module QA
         end
 
         def filter_todos_by_group(group)
-          within_element 'todos-filtered-search-container' do
-            click_element 'filtered-search-term-input'
-            click_element('filtered-search-suggestion', text: 'Group')
-            fill_element('filtered-search-token-segment-input', group.path)
-            click_element('filtered-search-suggestion', text: group.path)
-            click_element 'search-button'
+          click_element 'group-dropdown'
+
+          fill_element('dropdown-input-field', group.path)
+
+          within_element('dropdown-list-content') do
+            click_on group.path
           end
 
           wait_for_requests
@@ -52,7 +54,7 @@ module QA
         private
 
         def has_latest_todo_with_content?(action, **kwargs)
-          within_element('todo-item-list-container') do
+          within_element('todos-list-container') do
             within_element_by_index('todo-item-container', 0) do
               has_element?('todo-action-name-content', text: action) &&
                 has_element?(kwargs[:selector], text: kwargs[:text])

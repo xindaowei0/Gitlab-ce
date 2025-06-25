@@ -192,7 +192,7 @@ export default {
           class="labels-fetch-loading gl-h-full gl-w-full gl-items-center"
           size="lg"
         />
-        <ul v-else data-testid="label-items" class="list-unstyled gl-mb-0 gl-break-anywhere">
+        <ul v-else class="list-unstyled gl-mb-0 gl-break-anywhere">
           <label-item
             v-for="(label, index) in visibleLabels"
             :key="label.id"
@@ -215,7 +215,7 @@ export default {
         <ul class="list-unstyled">
           <li v-if="allowLabelCreate">
             <gl-link
-              class="flex-row label-item gl-flex gl-w-full gl-break-all"
+              class="flex-row text-break-word label-item gl-flex gl-w-full"
               data-testid="create-label-link"
               @click="handleCreateLabelClick"
             >
@@ -223,7 +223,7 @@ export default {
             </gl-link>
           </li>
           <li v-if="labelsManagePath">
-            <gl-link :href="labelsManagePath" class="flex-row label-item gl-flex gl-break-all">
+            <gl-link :href="labelsManagePath" class="flex-row text-break-word label-item gl-flex">
               {{ footerManageLabelTitle }}
             </gl-link>
           </li>

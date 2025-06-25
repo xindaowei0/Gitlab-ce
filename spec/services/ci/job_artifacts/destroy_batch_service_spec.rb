@@ -178,29 +178,6 @@ RSpec.describe Ci::JobArtifacts::DestroyBatchService, feature_category: :job_art
       end
     end
 
-    context 'when an artifact belongs to an orphaned project' do
-      let(:artifacts) { Ci::JobArtifact.where(id: [orphaned_artifact.id]) }
-      let!(:orphaned_artifact) do
-        create(:ci_job_artifact, :zip)
-      end
-
-      before do
-        orphaned_artifact.update!(project_id: 0)
-      end
-
-      it 'deletes the artifact' do
-        expect { subject }.to change { Ci::JobArtifact.count }.by(-1)
-      end
-
-      context 'when skip_projects_on_refresh is set to true' do
-        let(:skip_projects_on_refresh) { true }
-
-        it 'deletes the artifact' do
-          expect { subject }.to change { Ci::JobArtifact.count }.by(-1)
-        end
-      end
-    end
-
     context 'when artifact belongs to a project not undergoing refresh' do
       context 'and skip_projects_on_refresh is set to false (default)' do
         it 'does not log any warnings', :aggregate_failures do
@@ -235,7 +212,7 @@ RSpec.describe Ci::JobArtifacts::DestroyBatchService, feature_category: :job_art
 
         expect { execute }
           .to change { project_1.statistics.reload.build_artifacts_size }.by(expected_amount)
-          .and not_change { project_2.statistics.reload.build_artifacts_size }
+          .and change { project_2.statistics.reload.build_artifacts_size }.by(0)
       end
 
       it 'increments project statistics with artifact size as amount and job artifact id as ref' do

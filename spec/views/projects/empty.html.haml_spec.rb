@@ -2,19 +2,16 @@
 
 require 'spec_helper'
 
-RSpec.describe 'projects/empty', feature_category: :groups_and_projects do
-  let(:user) { build(:user) }
-  let(:project) do
-    ProjectPresenter.new(
-      build_stubbed(:project, :empty_repo, statistics: build(:project_statistics)), current_user: user
-    )
-  end
+RSpec.describe 'projects/empty' do
+  let_it_be(:user) { create(:user) }
+  let_it_be(:project) { ProjectPresenter.new(create(:project, :empty_repo), current_user: user) }
 
   let(:can_admin_project_member) { true }
 
   before do
-    allow(view).to receive(:can?).with(user, :invite_member, project).and_return(can_admin_project_member)
-    allow(view).to receive_messages(experiment_enabled?: true, current_user: user)
+    allow(view).to receive(:can_admin_project_member?).and_return(can_admin_project_member)
+    allow(view).to receive(:experiment_enabled?).and_return(true)
+    allow(view).to receive(:current_user).and_return(user)
     assign(:project, project)
   end
 
@@ -57,12 +54,8 @@ RSpec.describe 'projects/empty', feature_category: :groups_and_projects do
     end
   end
 
-  context 'when project is archived' do
-    let(:project) do
-      ProjectPresenter.new(
-        build_stubbed(:project, :empty_repo, :archived, statistics: build(:project_statistics)), current_user: user
-      )
-    end
+  context 'project is archived' do
+    let(:project) { ProjectPresenter.new(create(:project, :empty_repo, :archived), current_user: user) }
 
     it 'shows archived notice' do
       render
@@ -75,7 +68,8 @@ RSpec.describe 'projects/empty', feature_category: :groups_and_projects do
     it 'shows invite members info', :aggregate_failures do
       render
 
-      expect(rendered).to have_tracking(action: 'render', label: 'invite_members_empty_project')
+      expect(rendered).to have_selector('[data-track-action=render]')
+      expect(rendered).to have_selector('[data-track-label=invite_members_empty_project]')
       expect(rendered).to have_content('Invite your team')
       expect(rendered).to have_content('Add members to this project and start collaborating with your team.')
       expect(rendered).to have_selector('.js-invite-members-trigger')

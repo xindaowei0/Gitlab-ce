@@ -66,12 +66,16 @@ module MergeRequests
       # merge_request.assign_attributes(...) below is a Rails
       # method that only work if all the params it is passed have
       # corresponding fields in the database. As there are no fields
-      # in the database for :add_assignee_ids and :remove_assignee_ids, we
+      # in the database for :add_label_ids, :remove_label_ids,
+      # :add_assignee_ids and :remove_assignee_ids, we
       # need to remove them from the params before the call to
       # merge_request.assign_attributes(...)
       #
-      # IssuableBaseService#process_assignee_ids takes care
+      # IssuableBaseService#process_label_ids and
+      # IssuableBaseService#process_assignee_ids take care
       # of the removal.
+      params[:label_ids] = process_label_ids(params, issuable: merge_request, extra_label_ids: merge_request.label_ids.to_a)
+
       params[:assignee_ids] = process_assignee_ids(params, extra_assignee_ids: merge_request.assignee_ids.to_a)
 
       merge_request.assign_attributes(params.to_h.compact)
@@ -88,6 +92,7 @@ module MergeRequests
       filter_params(merge_request)
 
       # Filter out the following from params:
+      #  - :add_label_ids and :remove_label_ids
       #  - :add_assignee_ids and :remove_assignee_ids
       filter_id_params
     end
@@ -197,27 +202,7 @@ module MergeRequests
     end
 
     def source_branch_exists?
-      source_branch.blank? || source_project.branch_exists?(source_branch) || ref_exists_in_gitaly?
-    end
-
-    def ref_exists_in_gitaly?
-      # The following check acts as a fallback if there is a mismatch between
-      # the cache and repository state. If the branch ref does not exist in the cache
-      # then we validate the repository state with Gitaly to avoid an inconsistent response.
-      exists = source_project.ref_exists?("refs/heads/#{source_branch}")
-
-      return false unless exists
-
-      # Only log when we find a ref that exists in Gitaly but was not found elsewhere
-      Gitlab::AppJsonLogger.info(
-        class: self.class.to_s,
-        method: __method__,
-        project_id: project.id,
-        source_branch: source_branch,
-        **Gitlab::ApplicationContext.current
-      )
-
-      true
+      source_branch.blank? || source_project.branch_exists?(source_branch)
     end
 
     def target_branch_exists?

@@ -62,8 +62,6 @@ RSpec.describe Projects::MergeRequests::DraftsController, feature_category: :cod
     end
 
     it 'creates a draft note' do
-      expect(Banzai::Renderer).to receive(:render).once.and_call_original
-
       expect { create_draft_note }.to change { DraftNote.count }.by(1)
     end
 
@@ -412,16 +410,6 @@ RSpec.describe Projects::MergeRequests::DraftsController, feature_category: :cod
       # discussion is memoized and reload doesn't clear the memoization
       expect(Note.find(note.id).discussion.notes.last.note).to eq(draft_reply.note)
       expect(Note.find(diff_note.id).discussion.notes.last.note).to eq(diff_draft_reply.note)
-    end
-
-    it 'publishes draft notes by ID' do
-      draft1 = create(:draft_note, merge_request: merge_request, author: user)
-      create(:draft_note, merge_request: merge_request, author: user)
-
-      expect { post :publish, params: params.merge!(ids: [draft1.id]) }.to change { Note.count }.by(1)
-        .and change { DraftNote.count }.by(-1)
-
-      expect(response).to have_gitlab_http_status(:ok)
     end
 
     it 'can publish just a single draft note' do

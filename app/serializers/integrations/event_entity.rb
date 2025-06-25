@@ -20,11 +20,11 @@ module Integrations
 
     expose :field, if: ->(_, _) { integration.try(:configurable_channels?) } do
       expose :name do |event|
-        integration.class.event_channel_name(event)
+        integration.event_channel_name(event)
       end
       expose :value do |event|
         value = integration.event_channel_value(event)
-        next Base::ChatNotification::SECRET_MASK if value.present? && integration.mask_configurable_channels?
+        next BaseChatNotification::SECRET_MASK if value.present? && integration.mask_configurable_channels?
 
         value
       end

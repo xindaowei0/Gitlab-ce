@@ -24,7 +24,7 @@ describe('Blob Header Viewer Switcher', () => {
   const findRichViewerButton = () => wrapper.findComponent('[data-viewer="rich"]');
   const findBlameButton = () => wrapper.findByText('Blame');
 
-  describe('initialization', () => {
+  describe('intiialization', () => {
     it('is initialized with simple viewer as active', () => {
       createComponent();
       expect(findSimpleViewerButton().props('selected')).toBe(true);
@@ -86,8 +86,9 @@ describe('Blob Header Viewer Switcher', () => {
     });
   });
 
-  it('does not render simple and rich viewer buttons if `showViewerToggles` is `false`', () => {
+  it('does not render simple and rich viewer buttons if `showViewerToggles` is `false`', async () => {
     createComponent({ showViewerToggles: false });
+    await nextTick();
 
     expect(findSimpleViewerButton().exists()).toBe(false);
     expect(findRichViewerButton().exists()).toBe(false);
@@ -121,13 +122,5 @@ describe('Blob Header Viewer Switcher', () => {
       'open_blame_viewer_on_blob_page',
       expect.any(Object),
     );
-  });
-
-  describe('viewer toggles', () => {
-    it('renders text toggles', () => {
-      createComponent({ showViewerToggles: true });
-      expect(findSimpleViewerButton().text()).toBe('Code');
-      expect(findRichViewerButton().text()).toBe('Preview');
-    });
   });
 });

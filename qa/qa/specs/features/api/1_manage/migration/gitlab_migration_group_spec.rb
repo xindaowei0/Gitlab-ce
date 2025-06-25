@@ -1,10 +1,10 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe "Manage", product_group: :import_and_integrate do
+  RSpec.describe "Manage", :blocking, product_group: :import_and_integrate do
     include_context "with gitlab group migration"
 
-    describe "Gitlab migration", :import, :orchestrated, requires_admin: 'creates a user via API' do
+    describe "Gitlab migration" do
       context 'with subgroups and labels' do
         let(:subgroup) do
           create(:group,

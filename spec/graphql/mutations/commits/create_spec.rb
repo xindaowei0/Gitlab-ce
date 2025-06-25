@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Mutations::Commits::Create, feature_category: :source_code_management do
+RSpec.describe Mutations::Commits::Create do
   include GraphqlHelpers
 
   subject(:mutation) { described_class.new(object: nil, context: query_context, field: nil) }
@@ -171,7 +171,7 @@ RSpec.describe Mutations::Commits::Create, feature_category: :source_code_manage
 
           it 'returns errors' do
             expect(mutated_commit).to be_nil
-            expect(subject[:errors]).to include('You must provide a commit message')
+            expect(subject[:errors].to_s).to match(/empty CommitMessage/)
           end
         end
 
@@ -240,6 +240,6 @@ RSpec.describe Mutations::Commits::Create, feature_category: :source_code_manage
 
   def expect_to_contain_deltas(expected_deltas)
     expect(deltas.count).to eq(expected_deltas.count)
-    expect(deltas).to include(*expected_deltas) unless expected_deltas.empty?
+    expect(deltas).to include(*expected_deltas)
   end
 end

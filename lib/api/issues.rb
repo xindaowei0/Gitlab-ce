@@ -2,12 +2,7 @@
 
 module API
   class Issues < ::API::Base
-    include ::API::Concerns::AiWorkflowsAccess
-    include APIGuard
     include PaginationParams
-
-    allow_ai_workflows_access
-
     helpers Helpers::IssuesHelpers
     helpers SpammableActions::CaptchaCheck::RestApiActionsSupport
 
@@ -83,7 +78,6 @@ module API
         optional :with_labels_details, type: Boolean, desc: 'Return titles of labels and other details', default: false
         optional :state, type: String, values: %w[opened closed all], default: 'all',
           desc: 'Return opened, closed, or all issues'
-        optional :closed_by_id, type: Integer, desc: 'Return issues which were closed by the user with the given ID.'
         optional :order_by, type: String, values: Helpers::IssuesHelpers.sort_options, default: 'created_at',
           desc: 'Return issues ordered by `created_at`, `due_date`, `label_priority`, `milestone_due`, `popularity`, `priority`, `relative_position`, `title`, or `updated_at` fields.'
         optional :sort, type: String, values: %w[asc desc], default: 'desc',
@@ -372,7 +366,7 @@ module API
       end
       # rubocop: disable CodeReuse/ActiveRecord
       post ':id/issues/:issue_iid/move' do
-        Gitlab::QueryLimiting.disable!('https://gitlab.com/gitlab-org/gitlab/-/issues/20776', new_threshold: 260)
+        Gitlab::QueryLimiting.disable!('https://gitlab.com/gitlab-org/gitlab/-/issues/20776')
 
         issue = user_project.issues.find_by(iid: params[:issue_iid])
         not_found!('Issue') unless issue
@@ -381,15 +375,10 @@ module API
         not_found!('Project') unless new_project
 
         begin
-          response = ::WorkItems::DataSync::MoveService.new(
-            work_item: issue, current_user: current_user, target_namespace: new_project.project_namespace
-          ).execute
-
-          render_api_error!(response.message, 400) if response.error?
-
-          issue = response.payload[:work_item]
-
+          issue = ::Issues::MoveService.new(container: user_project, current_user: current_user).execute(issue, new_project)
           present issue, with: Entities::Issue, current_user: current_user, project: user_project
+        rescue ::Issues::MoveService::MoveError => error
+          render_api_error!(error.message, 400)
         end
       end
       # rubocop: enable CodeReuse/ActiveRecord
@@ -413,16 +402,11 @@ module API
         not_found!('Project') unless target_project
 
         begin
-          response = ::WorkItems::DataSync::CloneService.new(
-            work_item: issue, current_user: current_user, target_namespace: target_project.project_namespace,
-            params: { clone_with_notes: params[:with_notes] }
-          ).execute
-
-          render_api_error!(response.message, 400) if response.error?
-
-          issue = response.payload[:work_item]
-
+          issue = ::Issues::CloneService.new(container: user_project, current_user: current_user)
+            .execute(issue, target_project, with_notes: params[:with_notes])
           present issue, with: Entities::Issue, current_user: current_user, project: target_project
+        rescue ::Issues::CloneService::CloneError => error
+          render_api_error!(error.message, 400)
         end
       end
       # rubocop: enable CodeReuse/ActiveRecord

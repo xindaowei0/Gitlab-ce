@@ -4,12 +4,10 @@ import Vue from 'vue';
 import Vuex from 'vuex';
 import VueApollo from 'vue-apollo';
 import { parseDataAttributes } from '~/members/utils';
-import { parseBoolean } from '~/lib/utils/common_utils';
 import { TABS } from 'ee_else_ce/members/tabs_metadata';
 import MembersTabs from './components/members_tabs.vue';
 import membersStore from './store';
 import { graphqlClient } from './graphql_client';
-import { CONTEXT_TYPE } from './constants';
 
 /**
  * @param {HTMLElement} el
@@ -40,9 +38,6 @@ export const initMembersApp = (el, context, options) => {
     namespaceUserLimit,
     availableRoles,
     reassignmentCsvPath,
-    restrictReassignmentToEnterprise,
-    allowInactivePlaceholderReassignment,
-    allowBypassPlaceholderConfirmation,
     ...vuexStoreAttributes
   } = parseDataAttributes(el);
 
@@ -62,9 +57,6 @@ export const initMembersApp = (el, context, options) => {
   }, {});
 
   const store = new Vuex.Store({ modules });
-
-  const isGroup = context === CONTEXT_TYPE.GROUP;
-  const isProject = context === CONTEXT_TYPE.PROJECT;
 
   return new Vue({
     el,
@@ -88,16 +80,11 @@ export const initMembersApp = (el, context, options) => {
       availableRoles,
       context,
       reassignmentCsvPath,
-      restrictReassignmentToEnterprise,
-      allowInactivePlaceholderReassignment: parseBoolean(allowInactivePlaceholderReassignment),
-      allowBypassPlaceholderConfirmation: parseBoolean(allowBypassPlaceholderConfirmation),
       group: {
-        id: isGroup ? sourceId : null,
         name: groupName,
         path: groupPath,
       },
       project: {
-        id: isProject ? sourceId : null,
         path: projectPath,
       },
     },

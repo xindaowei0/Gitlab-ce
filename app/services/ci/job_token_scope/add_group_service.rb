@@ -4,20 +4,17 @@ module Ci
   module JobTokenScope
     class AddGroupService < ::BaseService
       include EditScopeValidations
-      include ScopeEventTracking
 
-      def execute(target_group, default_permissions: true, policies: [])
-        validate_source_project_and_target_group_access!(project, target_group, current_user)
+      def execute(target_group)
+        validate_group_add!(project, target_group, current_user)
 
         link = allowlist
-          .add_group!(target_group, default_permissions: default_permissions, policies: policies, user: current_user)
-
-        track_event(link)
+          .add_group!(target_group, user: current_user)
 
         ServiceResponse.success(payload: { group_link: link })
 
       rescue ActiveRecord::RecordNotUnique
-        ServiceResponse.error(message: 'This group is already in the job token allowlist.')
+        ServiceResponse.error(message: 'Target group is already in the job token scope')
       rescue ActiveRecord::RecordInvalid => e
         ServiceResponse.error(message: e.message)
       rescue EditScopeValidations::ValidationError => e

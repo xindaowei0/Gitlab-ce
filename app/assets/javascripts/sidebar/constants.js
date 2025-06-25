@@ -97,6 +97,8 @@ export function dropdowni18nText(issuableAttribute, issuableType) {
   };
 }
 
+export const HOW_TO_TRACK_TIME = __('How to track time');
+
 export const statusDropdownOptions = [
   {
     text: __('Open'),
@@ -178,7 +180,7 @@ export const INCIDENTS_I18N = {
   fetchError: s__(
     'IncidentManagement|An error occurred while fetching the incident status. Please reload the page.',
   ),
-  title: s__('IncidentManagement|Paging status'),
+  title: s__('IncidentManagement|Status'),
   updateError: s__(
     'IncidentManagement|An error occurred while updating the incident status. Please reload the page and try again.',
   ),

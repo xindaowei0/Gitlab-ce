@@ -16,6 +16,7 @@ module AlertManagement
     include Gitlab::Utils::StrongMemoize
     include Referable
     include ::IncidentManagement::Escalatable
+    include IgnorableColumns
 
     ignore_column :prometheus_alert_id, remove_with: '17.6', remove_after: '2024-10-12'
 
@@ -60,7 +61,7 @@ module AlertManagement
     }, unless: :resolved?
     validate :hosts_format
 
-    enum :severity, {
+    enum severity: {
       critical: 0,
       high: 1,
       medium: 2,
@@ -69,7 +70,7 @@ module AlertManagement
       unknown: 5
     }
 
-    enum :domain, {
+    enum domain: {
       operations: 0,
       threat_monitoring: 1
     }
@@ -136,8 +137,7 @@ module AlertManagement
     end
 
     def self.link_reference_pattern
-      pattern = %r{(?<alert>\d+)/details(?:\#)?}
-      @link_reference_pattern ||= compose_link_reference_pattern('alert_management', pattern)
+      @link_reference_pattern ||= compose_link_reference_pattern('alert_management', %r{(?<alert>\d+)/details(\#)?})
     end
 
     def self.reference_valid?(reference)

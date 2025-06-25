@@ -43,7 +43,7 @@ const i18n = {
   ),
 };
 
-const ciCatalogHelpPath = helpPagePath('ci/components/_index', {
+const ciCatalogHelpPath = helpPagePath('ci/components/index', {
   anchor: 'cicd-catalog',
 });
 
@@ -171,7 +171,7 @@ export default {
         data-testid="catalog-resource-toggle"
         @change="onToggleCatalogResource"
       />
-      <div class="gl-text-subtle">
+      <div class="gl-text-secondary">
         {{ $options.i18n.readMeHelpText }}
       </div>
       <gl-modal

@@ -6,11 +6,7 @@ module Types
       class NoteType < BaseObject
         graphql_name 'AbuseReportNote'
 
-        include ActionView::Helpers::SanitizeHelper
-
         implements Types::Notes::BaseNoteInterface
-
-        present_using NotePresenter
 
         authorize :read_note
 
@@ -21,6 +17,10 @@ module Types
         field :discussion, Types::Notes::AbuseReport::DiscussionType,
           null: true,
           description: 'Discussion the note is a part of.'
+
+        def note_project
+          nil
+        end
       end
     end
   end

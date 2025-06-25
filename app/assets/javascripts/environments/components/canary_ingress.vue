@@ -13,6 +13,11 @@ export default {
       required: true,
       type: Object,
     },
+    graphql: {
+      required: false,
+      type: Boolean,
+      default: false,
+    },
   },
   ingressOptions: Array(100 / 5 + 1)
     .fill(0)
@@ -32,7 +37,7 @@ export default {
       'gl-text-base',
       'gl-font-normal',
       'gl-leading-normal',
-      'gl-shadow-inner-1-dropdown',
+      'gl-shadow-inner-1-gray-200',
       'gl-py-3',
       'gl-px-4',
       'gl-mb-0',
@@ -46,7 +51,10 @@ export default {
       return uniqueId('canary-weight-');
     },
     weight() {
-      return this.canaryIngress.canaryWeight;
+      if (this.graphql) {
+        return this.canaryIngress.canaryWeight;
+      }
+      return this.canaryIngress.canary_weight;
     },
     stableWeight() {
       return 100 - this.weight;
@@ -68,7 +76,7 @@ export default {
 };
 </script>
 <template>
-  <section class="gl-m-3 gl-flex gl-bg-default">
+  <section class="gl-m-3 gl-flex gl-bg-white">
     <div class="gl-flex gl-flex-col">
       <label :for="stableWeightId" :class="$options.css.label" class="gl-rounded-tl-base">
         {{ $options.translations.stableLabel }}

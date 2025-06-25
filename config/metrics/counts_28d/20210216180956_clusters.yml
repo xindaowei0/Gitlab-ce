@@ -2,12 +2,15 @@
 data_category: optional
 key_path: usage_activity_by_stage_monthly.monitor.clusters
 description: Count users creating clusters in last 28 days.
-product_group: platform_insights
+product_group: respond
 value_type: number
 status: active
 time_frame: 28d
 data_source: database
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate

@@ -5,7 +5,6 @@ module BulkImports
     module Pipelines
       class MembersPipeline
         include Pipeline
-        include HexdigestCacheStrategy
 
         GROUP_MEMBER_RELATIONS = %i[direct inherited shared_from_groups].freeze
         PROJECT_MEMBER_RELATIONS = %i[direct inherited invited_groups shared_into_ancestors].freeze
@@ -17,34 +16,12 @@ module BulkImports
         transformer Import::BulkImports::Common::Transformers::SourceUserMemberAttributesTransformer
 
         def extract(context)
-          extracted_data = graphql_extractor.extract(context)
-
-          # add source_xid to each entry to ensure uniqueness when caching
-          extracted_data.each do |entry|
-            entry['source_xid'] = context.source_xid
-            entry['entity_type'] = context.entity_type
-          end
-
-          extracted_data
+          graphql_extractor.extract(context)
         end
 
         def load(_context, data)
           return unless data
 
-          # Remove source_xid and entity_type since we don't use them in membership creation
-          data.delete('source_xid')
-          data.delete('entity_type')
-
-          if data[:source_user]
-            create_placeholder_membership(data)
-          else
-            create_member(data)
-          end
-        end
-
-        private
-
-        def create_member(data)
           user_id = data[:user_id]
 
           # Current user is already a member
@@ -61,13 +38,7 @@ module BulkImports
           member.save!
         end
 
-        def create_placeholder_membership(data)
-          result = Import::PlaceholderMemberships::CreateService.new(**data, ignore_duplicate_errors: true).execute
-
-          return unless result.error?
-
-          result.track_and_raise_exception(access_level: data[:access_level])
-        end
+        private
 
         def graphql_extractor
           @graphql_extractor ||= BulkImports::Common::Extractors::GraphqlExtractor

@@ -7,10 +7,8 @@ query todos(
   $before: String
   $after: String
   $state: [TodoStateEnum!]
-  $isSnoozed: Boolean
   $projectId: [ID!]
   $groupId: [ID!]
-  $authorId: [ID!]
   $action: [TodoActionEnum!]
   $type: [TodoTargetEnum!]
   $sort: TodoSort
@@ -23,10 +21,8 @@ query todos(
       after: $after
       before: $before
       state: $state
-      isSnoozed: $isSnoozed
       projectId: $projectId
       groupId: $groupId
-      authorId: $authorId
       action: $action
       type: $type
       sort: $sort

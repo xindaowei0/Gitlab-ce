@@ -78,12 +78,12 @@ export default {
 </script>
 
 <template>
-  <list-item data-testid="package-row">
+  <list-item data-testid="package-row" :disabled="disabledRow">
     <template #left-primary>
       <div class="gl-mr-3 gl-flex gl-min-w-0 gl-items-center">
         <gl-link
           :href="packageLink"
-          class="gl-min-w-0 gl-text-default"
+          class="gl-min-w-0 gl-text-primary"
           data-testid="details-link"
           :disabled="disabledRow"
         >

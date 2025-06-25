@@ -1,6 +1,6 @@
 - @with_header = true
 - page_classes = page_class.push(@html_class, user_application_color_mode).flatten.compact
-- body_classes = [system_message_class, @body_class, content_for(:body_class)]
+- body_classes = [system_message_class, @body_class]
 
 !!! 5
 %html.gl-h-full{ lang: I18n.locale, class: page_classes }
@@ -9,7 +9,7 @@
     = header_message
     = render 'peek/bar'
     = render 'layouts/published_experiments'
-    = render "layouts/header/empty" unless content_for(:hide_empty_navbar).present?
+    = render "layouts/header/empty"
     .layout-page.gl-h-full.borderless.gl-flex.gl-flex-wrap
       .content-wrapper.gl-pt-6{ class: 'md:!gl-pt-11' }
         %div{ class: container_class }

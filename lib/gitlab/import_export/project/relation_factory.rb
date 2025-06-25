@@ -42,8 +42,7 @@ module Gitlab
                       committer: 'MergeRequest::DiffCommitUser',
                       merge_request_diff_commits: 'MergeRequestDiffCommit',
                       work_item_type: 'WorkItems::Type',
-                      user_contributions: 'User',
-                      squash_option: 'Projects::BranchRules::SquashOption' }.freeze
+                      user_contributions: 'User' }.freeze
 
         BUILD_MODELS = %i[Ci::Build Ci::Bridge commit_status generic_commit_status].freeze
 
@@ -115,15 +114,11 @@ module Gitlab
           when *BUILD_MODELS then setup_build
           when :issues then setup_work_item
           when :'Ci::PipelineSchedule' then setup_pipeline_schedule
-          when :'ProtectedBranch::MergeAccessLevel' then setup_protected_ref_access_level
-          when :'ProtectedBranch::PushAccessLevel' then setup_protected_ref_access_level
-          when :'ProtectedTag::CreateAccessLevel' then setup_protected_ref_access_level
+          when :'ProtectedBranch::MergeAccessLevel' then setup_protected_branch_access_level
+          when :'ProtectedBranch::PushAccessLevel' then setup_protected_branch_access_level
           when :ApprovalProjectRulesProtectedBranch then setup_merge_approval_protected_branch
           when :releases then setup_release
           when :merge_requests, :MergeRequest, :merge_request then setup_merge_request
-          when :approvals then setup_approval
-          when :events then setup_event
-          when :'DesignManagement::Version' then setup_design_management_version
           end
 
           update_project_references
@@ -231,15 +226,7 @@ module Gitlab
           @relation_hash['merge_when_pipeline_succeeds'] = false
         end
 
-        def setup_approval
-          @relation_hash = {} if @relation_hash['user_id'].nil?
-        end
-
-        def setup_event
-          @relation_hash = {} if @relation_hash['author_id'].nil?
-        end
-
-        def setup_protected_ref_access_level
+        def setup_protected_branch_access_level
           return if root_group_owner?
           return if @relation_hash['access_level'] == Gitlab::Access::NO_ACCESS
           return if @relation_hash['access_level'] == Gitlab::Access::MAINTAINER
@@ -262,31 +249,6 @@ module Gitlab
           @relation_hash['protected_branch'] = target_branch
         end
 
-        def setup_design_management_version
-          @relation_hash['namespace_id'] = @importable.project_namespace_id
-        end
-
-        def find_or_create_object!
-          return unique_relation_object if unique_relation?
-
-          # Can't use IDs as validation exists calling `group` or `project` attributes
-          finder_hash = parsed_relation_hash.tap do |hash|
-            if relation_class.attribute_method?('group_id') && @importable.is_a?(::Project)
-              hash['group'] = @importable.group
-            end
-
-            # Add project for DiffCommitUser to determine organization_id
-            if @relation_name == :'MergeRequest::DiffCommitUser' || @relation_name == :MergeRequestDiffCommit
-              hash['project'] = @importable
-            end
-
-            hash[importable_class_name] = @importable if relation_class.reflect_on_association(importable_class_name.to_sym)
-            hash.delete(importable_column_name)
-          end
-
-          @object_builder.build(relation_class, finder_hash)
-        end
-
         def compute_relative_position
           return unless max_relative_position
 
@@ -295,23 +257,7 @@ module Gitlab
 
         def max_relative_position
           Rails.cache.fetch("import:#{@importable.model_name.plural}:#{@importable.id}:hierarchy_max_issues_relative_position", expires_in: 24.hours) do
-            inner_sql = Issue
-                          .select(:id)
-                          .where(::Project.arel_table[:id].eq(Issue.arel_table[:project_id]))
-                          .order(iid: :asc)
-                          .limit(1)
-                          .to_sql
-
-            anchor_issue_id = @importable
-              .root_ancestor
-              .all_project_ids
-              .joins("INNER JOIN LATERAL (#{inner_sql}) issues ON TRUE")
-              .order(Issue.arel_table[:id].asc)
-              .pick(Issue.arel_table[:id])
-
-            ::RelativePositioning
-              .mover
-              .context(Issue.find_by(id: anchor_issue_id))&.max_relative_position || 0
+            ::RelativePositioning.mover.context(Issue.in_projects(@importable.root_ancestor.all_projects).first)&.max_relative_position || ::Gitlab::RelativePositioning::START_POSITION
           end
         end
 

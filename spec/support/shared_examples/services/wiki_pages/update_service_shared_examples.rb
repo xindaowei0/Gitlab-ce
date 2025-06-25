@@ -48,7 +48,7 @@ RSpec.shared_examples 'WikiPages::UpdateService#execute' do |container_type|
     end
 
     it 'doesn not create a WikiPage::Meta record' do
-      expect { service.execute(page) }.to not_change { WikiPage::Meta.count }
+      expect { service.execute(page) }.to change { WikiPage::Meta.count }.by 0
     end
   end
 
@@ -58,50 +58,33 @@ RSpec.shared_examples 'WikiPages::UpdateService#execute' do |container_type|
     service.execute(page)
   end
 
-  describe 'internal event tracking' do
+  it_behaves_like 'internal event tracking' do
+    let(:event) { 'update_wiki_page' }
     let(:project) { container if container.is_a?(Project) }
     let(:namespace) { container.is_a?(Group) ? container : container.namespace }
 
     subject(:track_event) { service.execute(page) }
+  end
 
-    it "triggers an internal event" do
-      expect { track_event }.to trigger_internal_events('update_wiki_page').with(
-        category: 'InternalEventTracking',
-        user: user,
-        project: project,
-        namespace: namespace
-      )
-    end
+  context 'when the updated page is a template' do
+    let(:page) { create(:wiki_page, title: "#{Wiki::TEMPLATES_DIR}/foobar") }
 
-    context 'with group container', if: container_type == :group do
-      it_behaves_like 'internal event tracking' do
-        let(:event) { 'update_group_wiki_page' }
-      end
-    end
+    it_behaves_like 'internal event tracking' do
+      let(:event) { 'update_wiki_page' }
+      let(:project) { container if container.is_a?(Project) }
+      let(:namespace) { container.is_a?(Group) ? container : container.namespace }
+      let(:label) { 'template' }
+      let(:property) { 'markdown' }
 
-    context 'with project container', if: container_type == :project do
-      it_behaves_like 'internal event not tracked' do
-        let(:event) { 'update_group_wiki_page' }
-      end
-    end
-
-    context 'when the updated page is a template' do
-      let(:page) { create(:wiki_page, title: "#{Wiki::TEMPLATES_DIR}/foobar") }
-
-      it "triggers an internal event" do
-        expect { track_event }.to trigger_internal_events('update_wiki_page').with(
-          category: 'InternalEventTracking',
-          user: user,
-          project: project,
-          namespace: namespace,
-          additional_properties: { label: 'template', property: 'markdown' }
-        )
-      end
+      subject(:track_event) { service.execute(page) }
     end
   end
 
   shared_examples 'adds activity event' do
     it 'adds a new wiki page activity event' do
+      # TODO: https://gitlab.com/gitlab-org/gitlab/-/issues/216904
+      pending('group wiki support') if container_type == :group
+
       expect { service.execute(page) }.to change { Event.count }.by 1
 
       expect(Event.recent.first).to have_attributes(
@@ -144,22 +127,6 @@ RSpec.shared_examples 'WikiPages::UpdateService#execute' do |container_type|
       expect(response).to be_error
       expect(page).to be_invalid
         .and have_attributes(errors: be_present)
-    end
-  end
-
-  context 'when wiki update fails due to git error' do
-    it 'catches the thrown error and returns a ServiceResponse error' do
-      container = create(container_type, :wiki_repo)
-      page = create(:wiki_page, container: container)
-      service = described_class.new(container: container, current_user: user, params: opts)
-
-      allow(Gitlab::GitalyClient).to receive(:call) do
-        raise GRPC::Unavailable, 'Gitaly broken in this spec'
-      end
-
-      result = service.execute(page)
-      expect(result).to be_error
-      expect(result.message).to eq('Could not update wiki page')
     end
   end
 end

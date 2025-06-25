@@ -13,13 +13,12 @@
   - if @user.groups.any?
     = render Pajamas::CardComponent.new(card_options: { class: 'gl-mb-5' }, body_options: { class: 'gl-py-0 gl-px-0'}) do |c|
       - c.with_header do
-        %h2.gl-text-base.gl-text-default.gl-leading-reset.gl-my-0.gl-font-normal
-          = _('Groups')
+        = _('Groups')
       - c.with_body do
-        %ul.gl-list-none.gl-p-0.gl-m-0
+        %ul.hover-list
           - @user.group_members.includes(:source).find_each do |group_member|
             - group = group_member.group
-            %li.group_member.gl-flex.gl-px-5.gl-py-3.gl-break-words.gl-items-baseline.gl-border-b-1.gl-border-b-solid.gl-border-b-section.last:gl-border-b-0
+            %li.group_member.gl-flex.gl-items-baseline
               %strong= link_to group.name, admin_group_path(group)
               &ndash; access to
               #{pluralize(group.projects.count, 'project')}
@@ -34,15 +33,15 @@
     - if @joined_projects.present?
       = render Pajamas::CardComponent.new(card_options: { class: 'gl-mb-5' }, body_options: { class: 'gl-py-0 gl-px-0'}) do |c|
         - c.with_header do
-          %h2.gl-text-base.gl-text-default.gl-leading-reset.gl-my-0.gl-font-normal
-            = _('Joined projects (%{projects_count})') % { projects_count: @joined_projects.count }
+          = _('Joined projects (%{projects_count})') % { projects_count: @joined_projects.count }
         - c.with_body do
-          %ul.gl-list-none.gl-p-0.gl-m-0
+          %ul.hover-list
             - @joined_projects.sort_by(&:full_name).each do |project|
               - member = project.team.find_member(@user.id)
-              %li.project_member.gl-flex.gl-px-5.gl-py-3.gl-break-words.gl-items-baseline.gl-border-b-1.gl-border-b-solid.gl-border-b-section.last:gl-border-b-0
-                = link_to admin_project_path(project), class: dom_class(project) do
-                  = project.full_name
+              %li.project_member.gl-flex.gl-items-baseline
+                .list-item-name
+                  = link_to admin_project_path(project), class: dom_class(project) do
+                    = project.full_name
 
                 - if member
                   %span.light.gl-ml-auto= member.human_access

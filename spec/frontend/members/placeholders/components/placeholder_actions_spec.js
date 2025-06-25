@@ -1,11 +1,10 @@
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
-import { GlCollapsibleListbox, GlModal } from '@gitlab/ui';
+import { GlCollapsibleListbox } from '@gitlab/ui';
 import { createAlert } from '~/alert';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
-import { stubComponent } from 'helpers/stub_component';
 
 import PlaceholderActions from '~/members/placeholders/components/placeholder_actions.vue';
 import searchUsersQuery from '~/graphql_shared/queries/users_search_all_paginated.query.graphql';
@@ -53,14 +52,8 @@ describe('PlaceholderActions', () => {
   const $toast = {
     show: jest.fn(),
   };
-  const modalStub = { show: jest.fn() };
-  const GlModalStub = stubComponent(GlModal, { methods: modalStub });
 
-  const createComponent = ({
-    seachUsersQueryHandler = usersQueryHandler,
-    props = {},
-    provide = {},
-  } = {}) => {
+  const createComponent = ({ seachUsersQueryHandler = usersQueryHandler, props = {} } = {}) => {
     mockApollo = createMockApollo([
       [searchUsersQuery, seachUsersQueryHandler],
       [importSourceUsersQuery, sourceUsersQueryHandler],
@@ -86,13 +79,7 @@ describe('PlaceholderActions', () => {
         ...defaultProps,
         ...props,
       },
-      provide: {
-        ...provide,
-      },
       mocks: { $toast },
-      stubs: {
-        GlModal: GlModalStub,
-      },
     });
   };
 
@@ -101,7 +88,6 @@ describe('PlaceholderActions', () => {
   const findNotifyButton = () => wrapper.findByTestId('notify-button');
   const findCancelButton = () => wrapper.findByTestId('cancel-button');
   const findConfirmButton = () => wrapper.findByTestId('confirm-button');
-  const findConfirmModal = () => wrapper.findByTestId('confirm-modal');
 
   it('renders listbox with infinite scroll', () => {
     createComponent();
@@ -154,13 +140,13 @@ describe('PlaceholderActions', () => {
       });
     });
 
-    describe('when "Do not reassign" is selected', () => {
+    describe('when "Don\'t reassign" is selected', () => {
       beforeEach(() => {
         findDontReassignButton().vm.$emit('click');
       });
 
-      it('renders listbox with "Do not reassign" toggle text', () => {
-        expect(findListbox().props('toggleText')).toBe('Do not reassign');
+      it('renders listbox with "Don\'t reassign" toggle text', () => {
+        expect(findListbox().props('toggleText')).toBe("Don't reassign");
       });
 
       it('renders confirm button as "Confirm"', () => {
@@ -187,13 +173,13 @@ describe('PlaceholderActions', () => {
           });
         });
 
+        it('refetches sourceUsersQuery', () => {
+          expect(sourceUsersQueryHandler).toHaveBeenCalledTimes(2);
+        });
+
         it('emits "confirm" event', async () => {
           await waitForPromises();
           expect(wrapper.emitted('confirm')[0]).toEqual([]);
-        });
-
-        it('refetches sourceUsersQuery', () => {
-          expect(sourceUsersQueryHandler).toHaveBeenCalledTimes(2);
         });
       });
     });
@@ -232,13 +218,13 @@ describe('PlaceholderActions', () => {
           });
         });
 
+        it('does not refetch sourceUsersQuery', () => {
+          expect(sourceUsersQueryHandler).toHaveBeenCalledTimes(1);
+        });
+
         it('does not emit "confirm" event', async () => {
           await waitForPromises();
           expect(wrapper.emitted('confirm')).toBeUndefined();
-        });
-
-        it('does not refetch sourceUsersQuery', () => {
-          expect(sourceUsersQueryHandler).toHaveBeenCalledTimes(1);
         });
       });
     });
@@ -313,83 +299,6 @@ describe('PlaceholderActions', () => {
 
     it('renders Confirm button', () => {
       expect(findConfirmButton().exists()).toBe(true);
-    });
-
-    it('does not render confirm modal', () => {
-      expect(findConfirmModal().exists()).toBe(false);
-    });
-  });
-
-  describe('when status is PENDING_REASSIGNMENT and allowBypassPlaceholderConfirmation is true', () => {
-    beforeEach(async () => {
-      createComponent({
-        props: {
-          sourceUser: {
-            ...mockSourceUsers[0],
-            status: 'PENDING_REASSIGNMENT',
-          },
-        },
-        provide: {
-          allowBypassPlaceholderConfirmation: true,
-        },
-      });
-      await waitForPromises();
-    });
-
-    it('renders confirm modal', () => {
-      expect(findConfirmModal().exists()).toBe(true);
-      expect(findConfirmModal().props('title')).toBe('Confirm reassignment');
-    });
-
-    describe('when "Do not reassign" is selected', () => {
-      beforeEach(() => {
-        findDontReassignButton().vm.$emit('click');
-      });
-
-      it('renders confirm button as "Confirm"', () => {
-        expect(findConfirmButton().text()).toBe('Confirm');
-      });
-
-      it('does not show confirm modal when confirm button is clicked', () => {
-        findConfirmButton().vm.$emit('click');
-
-        expect(modalStub.show).not.toHaveBeenCalled();
-      });
-
-      it('calls keepAsPlaceholder mutation', async () => {
-        findConfirmButton().vm.$emit('click');
-        await waitForPromises();
-
-        expect(keepAsPlaceholderMutationHandler).toHaveBeenCalledWith({
-          id: mockSourceUsers[0].id,
-        });
-      });
-    });
-
-    describe('when user is selected', () => {
-      beforeEach(() => {
-        findListbox().vm.$emit('select', mockUser1.id);
-      });
-
-      it('renders confirm button as "Reassign"', () => {
-        expect(findConfirmButton().text()).toBe('Reassign');
-      });
-
-      it('shows confirm modal when confirm button is clicked', () => {
-        findConfirmButton().vm.$emit('click');
-
-        expect(modalStub.show).toHaveBeenCalled();
-      });
-
-      it('confirms user on modal primary action', async () => {
-        findConfirmModal().vm.$emit('primary');
-        await waitForPromises();
-
-        expect(reassignMutationHandler).toHaveBeenCalledWith({
-          id: mockSourceUsers[0].id,
-          userId: mockUser1.id,
-        });
-      });
     });
   });
 
@@ -493,63 +402,6 @@ describe('PlaceholderActions', () => {
 
     it('does not render Confirm button', () => {
       expect(findConfirmButton().exists()).toBe(false);
-    });
-  });
-
-  describe('when status is FAILED with reassignmentError', () => {
-    const mockSourceUser = mockSourceUsers[1];
-    const reassignmentError = 'Reassignment failed due to error';
-
-    beforeEach(() => {
-      createComponent({
-        props: {
-          sourceUser: {
-            ...mockSourceUser,
-            status: 'FAILED',
-            reassignmentError,
-          },
-        },
-      });
-    });
-
-    it('renders only reassignment error as invalid feedback', () => {
-      expect(wrapper.findByText('This field is required.').exists()).toBe(false);
-      expect(wrapper.findByText(reassignmentError).exists()).toBe(true);
-    });
-
-    it('renders validation message and reassignment error when Confirm button is clicked', async () => {
-      findConfirmButton().vm.$emit('click');
-      await nextTick();
-
-      expect(wrapper.findByText('This field is required.').exists()).toBe(true);
-      expect(wrapper.findByText(reassignmentError).exists()).toBe(true);
-    });
-  });
-
-  describe('when placeholders are not allowed to be reassigned to inactive users', () => {
-    it('includes active: true in searchUsersQuery variables', () => {
-      createComponent({ provide: { allowInactivePlaceholderReassignment: false } });
-
-      expect(usersQueryHandler).toHaveBeenCalledWith({
-        active: true,
-        first: 20,
-        humans: true,
-        search: '',
-        after: '',
-      });
-    });
-  });
-
-  describe('when placeholders are allowed to be reassigned to inactive users', () => {
-    it('does not include active in searchUsersQuery variables', () => {
-      createComponent({ provide: { allowInactivePlaceholderReassignment: true } });
-
-      expect(usersQueryHandler).toHaveBeenCalledWith({
-        first: 20,
-        humans: true,
-        search: '',
-        after: '',
-      });
     });
   });
 });

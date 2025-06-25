@@ -1,21 +1,18 @@
 ---
-stage: Tenant Scale
+stage: Systems
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-gitlab_dedicated: no
-title: Geo Frequently Asked Questions
 ---
 
-{{< details >}}
+# Geo Frequently Asked Questions
 
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** Self-managed
 
 ## What are the minimum requirements to run Geo?
 
-The requirements are listed [on the index page](../_index.md#requirements-for-running-geo)
+The requirements are listed [on the index page](../index.md#requirements-for-running-geo)
 
 ## How does Geo know which projects to sync?
 
@@ -47,11 +44,11 @@ So even if we have an outdated tracking database, the validation should activate
 Yes, but there are limitations to what we replicate (see
 [What data is replicated to a **secondary** site?](#what-data-is-replicated-to-a-secondary-site)).
 
-Read the documentation for [Disaster Recovery](../disaster_recovery/_index.md).
+Read the documentation for [Disaster Recovery](../disaster_recovery/index.md).
 
 ## What data is replicated to a **secondary** site?
 
-We replicate the whole rails database, project repositories, LFS objects, generated
+We currently replicate the whole rails database, project repositories, LFS objects, generated
 attachments, avatars and more. This means information such as user accounts,
 issues, merge requests, groups, and project data are available for
 query.
@@ -86,19 +83,12 @@ No, Geo sites can be based on different reference architectures. For example, yo
 
 ## Does Geo replicate archived projects?
 
-Yes, provided they are not excluded through [selective sync](selective_synchronization.md).
+Yes, provided they are not excluded through [selective sync](../replication/selective_synchronization.md).
 
 ## Does Geo replicate personal projects?
 
-Yes, provided they are not excluded through [selective sync](selective_synchronization.md).
+Yes, provided they are not excluded through [selective sync](../replication/selective_synchronization.md).
 
 ## Are delayed deletion projects replicated to secondary sites?
 
 Yes, projects scheduled for deletion by [delayed deletion](../../settings/visibility_and_access_controls.md#delayed-project-deletion), but are yet to be permanently deleted, are replicated to secondary sites.
-
-## What happens to my secondary sites with when my primary site goes down?
-
-When a primary site goes down,
-[your secondary will not be accessible through the UI](../secondary_proxy/_index.md#behavior-of-secondary-sites-when-the-primary-geo-site-is-down)
-unless your restore the services on your primary site or you perform a promotion
-on your secondary site.

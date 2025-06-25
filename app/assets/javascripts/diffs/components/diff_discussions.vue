@@ -1,9 +1,9 @@
 <script>
 import { GlIcon } from '@gitlab/ui';
-import { mapActions } from 'pinia';
+// eslint-disable-next-line no-restricted-imports
+import { mapActions } from 'vuex';
 import DesignNotePin from '~/vue_shared/components/design_management/design_note_pin.vue';
 import NoteableDiscussion from '~/notes/components/noteable_discussion.vue';
-import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
 
 export default {
   components: {
@@ -38,7 +38,7 @@ export default {
     },
   },
   methods: {
-    ...mapActions(useLegacyDiffs, ['toggleFileDiscussion']),
+    ...mapActions('diffs', ['toggleFileDiscussion']),
     isExpanded(discussion) {
       return this.shouldCollapseDiscussions ? discussion.expandedOnDiff : true;
     },
@@ -86,6 +86,7 @@ export default {
           :discussions-by-diff-order="true"
           :line="line"
           :help-page-path="helpPagePath"
+          :should-scroll-to-note="false"
         >
           <template v-if="renderAvatarBadge" #avatar-badge>
             <design-note-pin

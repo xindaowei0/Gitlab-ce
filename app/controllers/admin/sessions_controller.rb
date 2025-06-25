@@ -28,8 +28,7 @@ class Admin::SessionsController < ApplicationController
       render :new
     end
   rescue Gitlab::Auth::CurrentUserMode::NotRequestedError
-    redirect_to new_admin_session_path,
-      alert: _('Re-authentication period expired or never requested. Please try again')
+    redirect_to new_admin_session_path, alert: _('Re-authentication period expired or never requested. Please try again')
   end
 
   def destroy
@@ -41,7 +40,7 @@ class Admin::SessionsController < ApplicationController
   private
 
   def user_is_admin!
-    render_404 unless current_user&.can_access_admin_area?
+    render_404 unless current_user&.admin?
   end
 
   def two_factor_enabled_for_user?

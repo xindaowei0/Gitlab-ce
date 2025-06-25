@@ -1,6 +1,6 @@
 <!--
 Merging into stable branches in canonical projects is reserved for
-GitLab patch releases https://docs.gitlab.com/policy/maintenance/#patch-releases
+GitLab patch releases https://docs.gitlab.com/ee/policy/maintenance.html#patch-releases
 
 If you're backporting a security fix, please refer to the security merge request
 template https://gitlab.com/gitlab-org/security/gitlab/blob/master/.gitlab/merge_request_templates/Security%20Release.md.
@@ -37,5 +37,4 @@ If you have questions about the patch release process, please:
 [patch release runbook for engineers and maintainers]: https://gitlab.com/gitlab-org/release/docs/-/blob/master/general/patch/engineers.md
 [`#releases`]: https://gitlab.slack.com/archives/C0XM5UU6B
 
-/label ~backport
 /assign me

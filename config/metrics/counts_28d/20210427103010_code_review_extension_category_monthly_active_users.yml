@@ -23,7 +23,10 @@ events:
   unique: user.id
 - name: i_editor_extensions_user_neovim_plugin_api_request
   unique: user.id
-tiers:
+distribution:
+  - ce
+  - ee
+tier:
   - free
   - premium
   - ultimate

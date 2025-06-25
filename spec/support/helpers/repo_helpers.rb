@@ -162,14 +162,14 @@ EOS
     ).execute
   end
 
-  def create_and_delete_files(project, files, branch_name: project.default_branch_or_main, &block)
+  def create_and_delete_files(project, files, &block)
     files.each do |filename, content|
       project.repository.create_file(
         project.creator,
         filename,
         content,
         message: "Automatically created file #{filename}",
-        branch_name: branch_name
+        branch_name: project.default_branch_or_main
       )
     end
 
@@ -181,18 +181,8 @@ EOS
         project.creator,
         filename,
         message: "Automatically deleted file #{filename}",
-        branch_name: branch_name
+        branch_name: project.default_branch_or_main
       )
     end
-  end
-
-  def simulate_post_receive(project, branch_name, identifier)
-    oldrev = project.repository.commit(branch_name).sha
-
-    yield
-
-    newrev = project.repository.commit(branch_name).sha
-    changes = Base64.encode64("#{oldrev} #{newrev} refs/heads/#{branch_name}")
-    Repositories::PostReceiveWorker.new.perform("project-#{project.id}", identifier, changes)
   end
 end

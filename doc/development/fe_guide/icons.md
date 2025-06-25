@@ -1,9 +1,10 @@
 ---
 stage: none
 group: unassigned
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
-title: Icons and SVG Illustrations
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 ---
+
+# Icons and SVG Illustrations
 
 We manage our own icon and illustration library in the [`gitlab-svgs`](https://gitlab.com/gitlab-org/gitlab-svgs)
 repository. This repository is published on [npm](https://www.npmjs.com/package/@gitlab/svgs),
@@ -27,13 +28,13 @@ sprite_icon(icon_name, size: nil, css_class: '')
 
 - **`icon_name`**: Use the `icon_name` for the SVG sprite in the list of
   ([GitLab SVGs](https://gitlab-org.gitlab.io/gitlab-svgs)).
-- **`size` (optional)**: Use one of the following sizes: 16, 24, 32, 48, 72 (this
+- **`size` (optional)**: Use one of the following sizes : 16, 24, 32, 48, 72 (this
   is translated into a `s16` class)
 - **`css_class` (optional)**: If you want to add additional CSS classes.
 
 **Example**
 
-```ruby
+```haml
 = sprite_icon('issues', size: 72, css_class: 'icon-danger')
 ```
 
@@ -89,7 +90,7 @@ Use the following function inside JS to render an icon:
 
 To insert a loading spinner in HAML or Rails use the `gl_loading_icon` helper:
 
-```ruby
+```haml
 = gl_loading_icon
 ```
 
@@ -101,21 +102,21 @@ by the examples that follow:
 - `size` (optional): either `sm` (default), `md`, `lg`, or `xl`.
 - `css_class` (optional): defaults to nothing, but can be used for utility classes to fine-tune alignment or spacing.
 
-**Example 1**:
+**Example 1:**
 
 The following HAML expression generates a loading icon's markup and
 centers the icon.
 
-```ruby
+```haml
 = gl_loading_icon
 ```
 
-**Example 2**:
+**Example 2:**
 
 The following HAML expression generates an inline loading icon's markup
 with a custom size. It also appends a margin utility class.
 
-```ruby
+```haml
 = gl_loading_icon(inline: true, size: 'lg', css_class: 'gl-mr-2')
 ```
 
@@ -126,7 +127,7 @@ The [GitLab UI](https://gitlab-org.gitlab.io/gitlab-ui/) components library prov
 [storybook](https://gitlab-org.gitlab.io/gitlab-ui/?path=/story/base-loading-icon--default)
 for more information about its usage.
 
-**Example**:
+**Example:**
 
 The following code snippet demonstrates how to use `GlLoadingIcon` in
 a Vue component.
@@ -156,7 +157,7 @@ Using the class `svg-content` around it ensures nice rendering.
 
 **Example**
 
-```ruby
+```haml
 .svg-content
   = image_tag 'illustrations/merge_requests.svg'
 ```

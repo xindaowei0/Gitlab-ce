@@ -1,7 +1,7 @@
 ---
 key_path: counts.slack_app_installations_gbp
 description: Count of Slack app installations using the new GBP version
-product_group: import
+product_group: import_and_integrate
 value_type: number
 status: active
 milestone: "15.1"
@@ -10,7 +10,10 @@ time_frame: all
 data_source: database
 data_category: optional
 instrumentation_class: CountSlackAppInstallationsGbpMetric
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate

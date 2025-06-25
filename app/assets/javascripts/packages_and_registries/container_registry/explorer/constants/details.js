@@ -65,8 +65,12 @@ export const MISSING_MANIFEST_WARNING_TOOLTIP = s__(
   'ContainerRegistry|Invalid tag: missing manifest digest',
 );
 
-export const MANIFEST_MEDIA_TYPE_ROW_TEXT = s__(
-  'ContainerRegistry|Manifest media type: %{mediaType}',
+export const OCI_INDEX_TOOLTIP = s__(
+  'ContainerRegistry|This tag points to a OCI index, which references multiple container images',
+);
+
+export const DOCKER_MANIFEST_LIST_TOOLTIP = s__(
+  'ContainerRegistry|This tag points to a Docker manifest list, which references multiple container images',
 );
 
 export const CREATED_AT = s__('ContainerRegistry|Created %{time}');
@@ -177,9 +181,3 @@ export const PACKAGE_DELETE_HELP_PAGE_PATH = helpPagePath(
 
 export const DOCKER_MEDIA_TYPE = 'application/vnd.docker.distribution.manifest.list.v2+json';
 export const OCI_MEDIA_TYPE = 'application/vnd.oci.image.index.v1+json';
-
-export const MinimumAccessLevelText = {
-  ADMIN: s__('AdminUsers|Administrator'),
-  MAINTAINER: __('Maintainer'),
-  OWNER: __('Owner'),
-};

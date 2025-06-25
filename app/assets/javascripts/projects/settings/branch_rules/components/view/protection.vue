@@ -34,13 +34,11 @@ export default {
     },
     headerLinkTitle: {
       type: String,
-      required: false,
-      default: null,
+      required: true,
     },
     headerLinkHref: {
       type: String,
-      required: false,
-      default: null,
+      required: true,
     },
     roles: {
       type: Array,
@@ -110,8 +108,8 @@ export default {
         !this.hasDeployKeys
       );
     },
-    showDescriptionSlot() {
-      return this.helpText || this.$scopedSlots.description;
+    showHelpText() {
+      return Boolean(this.helpText.length);
     },
   },
 };
@@ -119,9 +117,8 @@ export default {
 
 <template>
   <crud-component :title="header" :icon="icon" :count="count" data-testid="status-checks">
-    <template v-if="showDescriptionSlot" #description>
-      <slot v-if="$scopedSlots.description" name="description"></slot>
-      <template v-else>{{ helpText }}</template>
+    <template v-if="showHelpText" #description>
+      {{ helpText }}
     </template>
     <template #actions>
       <gl-button
@@ -131,15 +128,9 @@ export default {
         @click="$emit('edit')"
         >{{ __('Edit') }}
       </gl-button>
-      <gl-link v-else-if="headerLinkHref && headerLinkTitle" :href="headerLinkHref">{{
-        headerLinkTitle
-      }}</gl-link>
+      <gl-link v-else :href="headerLinkHref">{{ headerLinkTitle }}</gl-link>
     </template>
-    <span
-      v-if="showEmptyState && !$scopedSlots.content"
-      class="gl-text-subtle"
-      data-testid="protection-empty-state"
-    >
+    <span v-if="showEmptyState" class="gl-text-subtle" data-testid="protection-empty-state">
       {{ emptyStateCopy }}
     </span>
 
@@ -172,7 +163,5 @@ export default {
       :status-check-url="statusCheck.externalUrl"
       :hmac="statusCheck.hmac"
     />
-
-    <slot name="content"></slot>
   </crud-component>
 </template>

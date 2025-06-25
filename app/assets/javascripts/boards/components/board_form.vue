@@ -36,15 +36,6 @@ export default {
     deleteErrorMessage: s__('Boards|Failed to delete board. Please try again.'),
     saveErrorMessage: __('Unable to save your changes. Please try again.'),
     deleteConfirmationMessage: s__('Boards|Are you sure you want to delete this board?'),
-    lastBoardDefaultMessage: s__(
-      'Boards|Because this is the only board here, when this board is deleted, a new default Development board will be created.',
-    ),
-    lastBoardGroupMessage: s__(
-      'Boards|Because this is the only board in this group, when this board is deleted, a new default Development board will be created.',
-    ),
-    lastBoardProjectMessage: s__(
-      'Boards|Because this is the only board in this project, when this board is deleted, a new default Development board will be created.',
-    ),
     titleFieldLabel: __('Title'),
     titleFieldPlaceholder: s__('Boards|Enter board name'),
   },
@@ -93,22 +84,16 @@ export default {
       type: String,
       required: true,
     },
-    isLastBoard: {
+    showDelete: {
       type: Boolean,
       required: false,
       default: false,
-    },
-    parentType: {
-      type: String,
-      required: false,
-      default: null,
     },
   },
   data() {
     return {
       board: { ...boardDefaults, ...this.currentBoard },
       isLoading: false,
-      isDisabled: false,
     };
   },
   apollo: {
@@ -148,7 +133,7 @@ export default {
       return !this.canAdminBoard;
     },
     submitDisabled() {
-      return this.isLoading || this.board.name.length === 0 || this.isDisabled;
+      return this.isLoading || this.board.name.length === 0;
     },
     primaryProps() {
       return {
@@ -194,16 +179,7 @@ export default {
       return this.baseMutationVariables;
     },
     canDelete() {
-      return this.canAdminBoard && this.isEditForm;
-    },
-    lastBoardMessage() {
-      if (this.parentType === 'group') {
-        return this.$options.i18n.lastBoardGroupMessage;
-      }
-      if (this.parentType === 'project') {
-        return this.$options.i18n.lastBoardProjectMessage;
-      }
-      return this.$options.i18n.lastBoardDefaultMessage;
+      return this.canAdminBoard && this.showDelete && this.isEditForm;
     },
   },
   mounted() {
@@ -220,10 +196,6 @@ export default {
     },
     cancel() {
       this.$emit('cancel');
-    },
-    close() {
-      // This calls cancel after the modal has been hidden
-      this.$refs.modal.hide();
     },
     async createOrUpdateBoard() {
       const response = await this.$apollo.mutate({
@@ -255,12 +227,10 @@ export default {
         try {
           await this.deleteBoard();
           visitUrl(this.boardBaseUrl);
-          this.close();
         } catch (error) {
           setError({ error, message: this.$options.i18n.deleteErrorMessage });
         } finally {
           this.isLoading = false;
-          this.isDisabled = true;
         }
       } else {
         try {
@@ -270,12 +240,11 @@ export default {
           } else {
             this.$emit('addBoard', board);
           }
-          this.close();
+          this.cancel();
         } catch (error) {
           setError({ error, message: this.$options.i18n.saveErrorMessage });
         } finally {
           this.isLoading = false;
-          this.isDisabled = true;
         }
       }
     },
@@ -329,7 +298,6 @@ export default {
 
 <template>
   <gl-modal
-    ref="modal"
     modal-id="board-config-modal"
     modal-class="board-config-modal"
     content-class="gl-absolute gl-top-7"
@@ -339,9 +307,10 @@ export default {
     :title="title"
     :action-primary="primaryProps"
     :action-cancel="cancelProps"
-    :no-close-on-backdrop="true"
-    @primary.prevent="submit"
-    @hidden="cancel"
+    @primary="submit"
+    @cancel="cancel"
+    @close="cancel"
+    @hide.prevent
   >
     <gl-alert
       v-if="error"
@@ -352,14 +321,9 @@ export default {
     >
       {{ error }}
     </gl-alert>
-    <div v-if="isDeleteForm">
-      <p data-testid="delete-confirmation-message">
-        {{ $options.i18n.deleteConfirmationMessage }}
-      </p>
-      <p v-if="isLastBoard" data-testid="delete-last-board-message">
-        {{ lastBoardMessage }}
-      </p>
-    </div>
+    <p v-if="isDeleteForm" data-testid="delete-confirmation-message">
+      {{ $options.i18n.deleteConfirmationMessage }}
+    </p>
     <gl-form v-else data-testid="board-form-wrapper" @submit.prevent="submit">
       <div v-if="!readonly" class="gl-mb-5" data-testid="board-form">
         <label class="gl-text-lg gl-font-bold" for="board-new-name">
@@ -405,9 +369,9 @@ export default {
         >
           {{ $options.i18n.deleteButtonText }}</gl-button
         >
-        <div class="gl-flex gl-gap-3">
-          <gl-button class="!gl-m-0" @click="close">{{ cancelProps.text }}</gl-button
-          ><gl-button v-bind="primaryProps.attributes" class="!gl-m-0" @click="submit">{{
+        <div>
+          <gl-button @click="cancel">{{ cancelProps.text }}</gl-button>
+          <gl-button v-bind="primaryProps.attributes" @click="submit">{{
             primaryProps.text
           }}</gl-button>
         </div>

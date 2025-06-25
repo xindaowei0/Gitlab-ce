@@ -5,36 +5,29 @@ module Import
     include ApplicationWorker
     include Gitlab::Utils::StrongMemoize
 
-    BACKOFF_PERIOD = 1.minute.freeze
-
     idempotent!
     data_consistency :sticky
     feature_category :importers
     deduplicate :until_executed
     sidekiq_options retry: 5, dead: false
     sidekiq_options max_retries_after_interruption: 20
-    concurrency_limit -> { 4 }
 
     sidekiq_retries_exhausted do |msg, exception|
       new.perform_failure(exception, msg['args'])
     end
 
-    def perform(import_source_user_id, params = {})
+    def perform(import_source_user_id, _params = {})
       @import_source_user = Import::SourceUser.find_by_id(import_source_user_id)
-      return unless import_source_user_valid?
 
-      response = Import::ReassignPlaceholderUserRecordsService.new(import_source_user).execute
-
-      if response&.reason == :db_health_check_failed
-        return self.class.perform_in(BACKOFF_PERIOD, import_source_user.id, params)
-      end
-
-      Import::DeletePlaceholderUserWorker.perform_async(
-        import_source_user.placeholder_user_id,
-        { 'type' => 'placeholder_user' }
+      return unless Feature.enabled?(
+        :importer_user_mapping,
+        User.actor_from_id(import_source_user&.reassigned_by_user_id)
       )
 
-      send_reassign_complete_email if params['confirmation_skipped'] && import_source_user.reassign_to_user.active?
+      return unless import_source_user_valid?
+
+      Import::ReassignPlaceholderUserRecordsService.new(import_source_user).execute
+      Import::DeletePlaceholderUserWorker.perform_async(import_source_user.id)
     end
 
     def perform_failure(exception, import_source_user_id)
@@ -56,10 +49,6 @@ module Import
       )
 
       false
-    end
-
-    def send_reassign_complete_email
-      Notify.import_source_user_complete(import_source_user.id).deliver_later
     end
 
     def log_and_fail_reassignment(exception)

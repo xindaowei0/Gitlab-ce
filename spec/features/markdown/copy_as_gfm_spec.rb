@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe 'Copy as GFM', :js, feature_category: :markdown do
+RSpec.describe 'Copy as GFM', :js, feature_category: :team_planning do
   include MarkupHelper
   include RepoHelpers
   include ActionView::Helpers::JavaScriptHelper
@@ -17,7 +17,6 @@ RSpec.describe 'Copy as GFM', :js, feature_category: :markdown do
       user = create(:user)
       @project.add_maintainer(user)
       sign_in(user)
-      allow(Gitlab::QueryLimiting::Transaction).to receive(:threshold).and_return(101)
       visit project_issue_path(@project, @feat.issue)
     end
 
@@ -30,7 +29,7 @@ RSpec.describe 'Copy as GFM', :js, feature_category: :markdown do
     it 'transforms HTML to GFM', :aggregate_failures do
       verify(
         'nesting',
-        "> 1. [x] [**$`2 + 2`$ {-=-}{+=+} 2^2 ~~:#{AwardEmoji::THUMBS_UP}:~~**](http://google.com)"
+        '> 1. [x] [**$`2 + 2`$ {-=-}{+=+} 2^2 ~~:thumbsup:~~**](http://google.com)'
       )
 
       verify(
@@ -167,7 +166,7 @@ RSpec.describe 'Copy as GFM', :js, feature_category: :markdown do
 
       verify(
         'EmojiFilter',
-        ":#{AwardEmoji::THUMBS_UP}:"
+        ':thumbsup:'
       )
 
       verify(

@@ -6,12 +6,6 @@ import { PluginKey } from '@tiptap/pm/state';
 import { uniqueId } from 'lodash';
 import SuggestionsDropdown from '../components/suggestions_dropdown.vue';
 import { COMMANDS } from '../constants';
-import CodeBlockHighlight from './code_block_highlight';
-import Diagram from './diagram';
-import Frontmatter from './frontmatter';
-import Code from './code';
-
-const CODE_NODE_TYPES = [CodeBlockHighlight.name, Diagram.name, Frontmatter.name, Code.name];
 
 function createSuggestionPlugin({
   editor,
@@ -28,7 +22,6 @@ function createSuggestionPlugin({
   return Suggestion({
     editor,
     char,
-    allowSpaces: true,
     pluginKey: new PluginKey(uniqueId('suggestions')),
 
     command: ({ editor: tiptapEditor, range, props }) => {
@@ -53,7 +46,6 @@ function createSuggestionPlugin({
     },
 
     async items({ query, editor: tiptapEditor }) {
-      if (CODE_NODE_TYPES.some((type) => tiptapEditor.isActive(type))) return [];
       const slice = tiptapEditor.state.doc.slice(0, tiptapEditor.state.selection.to);
       const markdownLine = serializer.serialize({ doc: slice.content }).split('\n').pop();
 
@@ -62,7 +54,6 @@ function createSuggestionPlugin({
           command: markdownLine.match(/\/\w+/)?.[0],
           cache,
           limit,
-          ...options,
         })
         .search(query);
     },
@@ -167,14 +158,13 @@ export default Node.create({
       });
 
     return [
-      createPlugin('@', 'reference', 'user', { limit: 10, filterOnBackend: true }),
-      createPlugin('#', 'reference', 'issue', { filterOnBackend: true }),
+      createPlugin('@', 'reference', 'user', { limit: 10 }),
+      createPlugin('#', 'reference', 'issue'),
       createPlugin('$', 'reference', 'snippet'),
       createPlugin('~', 'referenceLabel', 'label', { limit: 20 }),
       createPlugin('&', 'reference', 'epic'),
       createPlugin('!', 'reference', 'merge_request'),
-      createPlugin('[vulnerability:', 'reference', 'vulnerability', { filterOnBackend: true }),
-      createPlugin('*iteration:', 'reference', 'iteration'),
+      createPlugin('[vulnerability:', 'reference', 'vulnerability'),
       createPlugin('%', 'reference', 'milestone'),
       createPlugin(':', 'emoji', 'emoji'),
       createPlugin('[[', 'link', 'wiki'),
@@ -194,7 +184,6 @@ export default Node.create({
           [COMMANDS.UNASSIGN_REVIEWER]: '@',
           [COMMANDS.REASSIGN_REVIEWER]: '@',
           [COMMANDS.MILESTONE]: '%',
-          [COMMANDS.ITERATION]: '*iteration:',
         },
       }),
     ];

@@ -2,7 +2,6 @@
 
 class Projects::ProjectMembersController < Projects::ApplicationController
   include MembershipActions
-  include Members::InviteModalActions
   include MembersPresentation
   include SortingHelper
 
@@ -57,10 +56,6 @@ class Projects::ProjectMembersController < Projects::ApplicationController
 
   def source_type
     _("project")
-  end
-
-  def source
-    project
   end
 
   def members_page_url

@@ -80,7 +80,6 @@ RSpec.describe Spam::SpamActionService, feature_category: :instance_resiliency d
       expect(new_spam_log.description).to eq(target.spam_description)
       expect(new_spam_log.source_ip).to eq(fake_ip)
       expect(new_spam_log.user_agent).to eq(fake_user_agent)
-      expect(new_spam_log.target_id).to eq(target.id)
       expect(new_spam_log.noteable_type).to eq(target_type)
       expect(new_spam_log.via_api).to eq(true)
     end
@@ -99,15 +98,30 @@ RSpec.describe Spam::SpamActionService, feature_category: :instance_resiliency d
       }
     end
 
-    it 'executes the ::AntiAbuse::SpamAbuseEventsWorker' do
-      expect(::AntiAbuse::SpamAbuseEventsWorker).to receive(:perform_async).with(params)
+    context 'when the rename_abuse_workers feature is enabled' do
+      it 'executes the ::AntiAbuse::SpamAbuseEventsWorker' do
+        expect(::AntiAbuse::SpamAbuseEventsWorker).to receive(:perform_async).with(params)
 
-      subject
+        subject
+      end
+    end
+
+    context 'when the rename_abuse_workers feature is not enabled' do
+      before do
+        stub_feature_flags(rename_abuse_workers: false)
+      end
+
+      it 'executes the ::Abuse::SpamAbuseEventsWorker' do
+        expect(::Abuse::SpamAbuseEventsWorker).to receive(:perform_async).with(params)
+
+        subject
+      end
     end
   end
 
   shared_examples 'does not execute the SpamAbuseEventsWorker' do
     specify do
+      expect(::Abuse::SpamAbuseEventsWorker).not_to receive(:perform_async)
       expect(::AntiAbuse::SpamAbuseEventsWorker).not_to receive(:perform_async)
 
       subject

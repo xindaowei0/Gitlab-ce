@@ -75,22 +75,6 @@ RSpec.describe LooseForeignKeys::CleanerService, feature_category: :database do
         expect(Issue.exists?(id: issue.id)).to eq(false)
       end
 
-      context 'when delete_limit is configured' do
-        let(:custom_limit) { 20 }
-
-        it 'generates an IN query for deleting the rows' do
-          loose_fk_definition.options[:on_delete] = :async_delete
-          loose_fk_definition.options[:delete_limit] = custom_limit
-
-          expected_query = %{DELETE FROM "issues" WHERE ("issues"."id") IN (SELECT "issues"."id" FROM "issues" WHERE "issues"."project_id" IN (#{issue.project_id}) LIMIT #{custom_limit})}
-          expect(ApplicationRecord.connection).to receive(:execute).with(expected_query).and_call_original
-
-          cleaner_service.execute
-
-          expect(Issue.exists?(id: issue.id)).to eq(false)
-        end
-      end
-
       context 'when updating target column', :aggregate_failures do
         let(:target_column) { 'state_id' }
         let(:target_value) { 2 }
@@ -111,6 +95,20 @@ RSpec.describe LooseForeignKeys::CleanerService, feature_category: :database do
 
           issue.reload
           expect(issue[target_column]).to eq(target_value)
+        end
+
+        context 'when loose_foreign_keys_update_column_to is disabled' do
+          before do
+            stub_feature_flags(loose_foreign_keys_update_column_to: false)
+          end
+
+          it 'does not perform UPDATE query' do
+            allow(ApplicationRecord.connection).to receive(:execute).and_call_original
+            expect(ApplicationRecord.connection).not_to receive(:execute).with(update_query)
+            expect(Sidekiq.logger).to receive(:error).with('Invalid on_delete argument: update_column_to')
+
+            cleaner_service.execute
+          end
         end
       end
     end
@@ -187,11 +185,5 @@ RSpec.describe LooseForeignKeys::CleanerService, feature_category: :database do
         cleaner_service.execute
       end
     end
-
-    # The spec for Loose Foreign Keys (LFK) with conditions has been relocated to
-    # ee/spec/services/loose_foreign_keys/cleaner_service_spec.rb.
-    # This allows testing LFK with conditions for Notes related to Vulnerabilities, which is
-    # currently the only example available.
-    # The spec can be moved here once we have an example that is not exclusive to EE.
   end
 end

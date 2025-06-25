@@ -42,7 +42,7 @@ export const OAUTH_SELF_MANAGED_DOC_LINK = helpPagePath('administration/settings
   anchor: 'set-up-oauth-authentication',
 });
 export const SET_UP_INSTANCE_DOC_LINK = helpPagePath('administration/settings/jira_cloud_app', {
-  anchor: 'set-up-your-instance-for-atlassian-marketplace-installation',
+  anchor: 'set-up-your-instance',
 });
 export const JIRA_USER_REQUIREMENTS_DOC_LINK = helpPagePath(
   'administration/settings/jira_cloud_app',
@@ -53,7 +53,7 @@ export const JIRA_USER_REQUIREMENTS_DOC_LINK = helpPagePath(
 export const FAILED_TO_UPDATE_DOC_LINK = helpPagePath(
   'administration/settings/jira_cloud_app_troubleshooting',
   {
-    anchor: 'error-failed-to-update-the-gitlab-instance',
+    anchor: 'failed-to-update-the-gitlab-instance',
   },
 );
 

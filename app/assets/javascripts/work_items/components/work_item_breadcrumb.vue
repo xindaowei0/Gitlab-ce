@@ -2,7 +2,7 @@
 import { GlBreadcrumb } from '@gitlab/ui';
 import { s__, __ } from '~/locale';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import { ROUTES, WORK_ITEM_TYPE_NAME_EPIC } from '../constants';
+import { ROUTES, WORK_ITEM_TYPE_ENUM_EPIC } from '../constants';
 
 const BREADCRUMB_LABELS = {
   workItemList: s__('WorkItem|Work items'),
@@ -18,54 +18,26 @@ export default {
     workItemType: {
       default: null,
     },
-    listPath: {
+    epicsListPath: {
       default: null,
-    },
-    isGroup: {
-      default: false,
-    },
-  },
-  props: {
-    staticBreadcrumbs: {
-      type: Array,
-      required: true,
     },
   },
   computed: {
-    isWorkItemOnly() {
-      return this.glFeatures.workItemPlanningView;
-    },
     isEpicsList() {
-      return this.workItemType === WORK_ITEM_TYPE_NAME_EPIC;
-    },
-    listName() {
-      if (this.isWorkItemOnly) {
-        return s__('WorkItem|Work items');
-      }
-
-      if (this.isEpicsList) {
-        return __('Epics');
-      }
-
-      return __('Issues');
-    },
-    issueAsWorkItem() {
-      return (
-        !this.isGroup && this.glFeatures.workItemViewForIssues && this.glFeatures.workItemsAlpha
-      );
+      return this.workItemType === WORK_ITEM_TYPE_ENUM_EPIC;
     },
     crumbs() {
       const indexCrumb = {
-        text: this.listName,
+        text: this.isEpicsList ? __('Epics') : s__('WorkItem|Work items'),
       };
 
-      if (this.isWorkItemOnly || this.isGroup || this.issueAsWorkItem) {
+      if (this.glFeatures.workItemEpicsList) {
         indexCrumb.to = { name: ROUTES.index, query: this.$route.query };
       } else {
-        indexCrumb.href = this.listPath;
+        indexCrumb.href = this.epicsListPath;
       }
 
-      const crumbs = [...this.staticBreadcrumbs, indexCrumb];
+      const crumbs = [indexCrumb];
 
       if (this.$route.name === ROUTES.new) {
         crumbs.push({
@@ -88,5 +60,5 @@ export default {
 </script>
 
 <template>
-  <gl-breadcrumb :key="crumbs.length" :items="crumbs" :auto-resize="false" />
+  <gl-breadcrumb :items="crumbs" :auto-resize="false" />
 </template>

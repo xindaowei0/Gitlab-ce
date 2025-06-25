@@ -98,11 +98,12 @@ module Packages
         end
 
         def versionless_package_named(name)
-          ::Packages::Maven::Package.for_projects(project)
-                                    .displayable
-                                    .with_name(name)
-                                    .with_version(nil)
-                                    .first
+          project.packages
+                 .maven
+                 .displayable
+                 .with_name(name)
+                 .with_version(nil)
+                 .first
         end
 
         def package_name

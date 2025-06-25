@@ -1,6 +1,7 @@
 <!-- eslint-disable vue/multi-word-component-names -->
 <script>
 import { GlButton, GlLoadingIcon, GlSprintf, GlIcon, GlTooltipDirective } from '@gitlab/ui';
+import { updateText } from '~/lib/utils/text_markdown';
 import EditorModeSwitcher from './editor_mode_switcher.vue';
 
 export default {
@@ -40,16 +41,30 @@ export default {
       return this.showContentEditorSwitcher;
     },
   },
+  methods: {
+    insertIntoTextarea(...lines) {
+      const text = lines.join('\n');
+      const textArea = this.$el.closest('.md-area')?.querySelector('textarea');
+      if (textArea && !textArea.value) {
+        updateText({
+          textArea,
+          tag: text,
+          cursorOffset: 0,
+          wrap: false,
+        });
+      }
+    },
+  },
 };
 </script>
 
 <template>
   <div
     v-if="showCommentToolBar"
-    class="comment-toolbar gl-flex gl-flex-row gl-rounded-b-base gl-px-2"
+    class="comment-toolbar gl-flex gl-flex-row gl-rounded-bl-base gl-rounded-br-base gl-px-2"
     :class="
       showContentEditorSwitcher
-        ? 'gl-border-t gl-items-center gl-justify-between gl-border-default'
+        ? 'gl-border-t gl-items-center gl-justify-between gl-border-gray-100'
         : 'gl-my-2 gl-justify-end'
     "
   >
@@ -109,7 +124,6 @@ export default {
           {{ __('Cancel') }}
         </gl-button>
       </div>
-      <slot name="toolbar"></slot>
       <gl-button
         v-if="markdownDocsPath"
         v-gl-tooltip

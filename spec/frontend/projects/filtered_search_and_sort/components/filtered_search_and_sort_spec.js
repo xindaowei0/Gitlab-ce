@@ -6,8 +6,9 @@ import {
   FILTERED_SEARCH_TERM_KEY,
   FILTERED_SEARCH_NAMESPACE,
   SORT_OPTIONS,
+  SORT_DIRECTION_ASC,
+  SORT_DIRECTION_DESC,
 } from '~/projects/filtered_search_and_sort/constants';
-import { SORT_DIRECTION_ASC, SORT_DIRECTION_DESC } from '~/groups_projects/constants';
 import { RECENT_SEARCHES_STORAGE_KEY_PROJECTS } from '~/filtered_search/recent_searches_storage_keys';
 import FilteredSearchAndSort from '~/groups_projects/components/filtered_search_and_sort.vue';
 import ProjectsExploreFilteredSearchAndSort from '~/projects/filtered_search_and_sort/components/filtered_search_and_sort.vue';
@@ -61,7 +62,7 @@ describe('ProjectsExploreFilteredSearchAndSort', () => {
       filteredSearchTokens: [
         {
           type: 'language',
-          icon: 'code',
+          icon: 'lock',
           title: 'Language',
           token: GlFilteredSearchToken,
           unique: true,
@@ -123,7 +124,13 @@ describe('ProjectsExploreFilteredSearchAndSort', () => {
     it('tracks event', () => {
       const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
 
-      expect(trackEventSpy).toHaveBeenCalledWith(defaultProvide.filterEventName, {}, undefined);
+      expect(trackEventSpy).toHaveBeenCalledWith(
+        defaultProvide.filterEventName,
+        {
+          label: JSON.stringify({ search: searchTerm, language: 'CSS' }),
+        },
+        undefined,
+      );
     });
   });
 

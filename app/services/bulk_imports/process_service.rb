@@ -15,7 +15,7 @@ module BulkImports
       return unless bulk_import
       return if bulk_import.completed?
       return bulk_import.fail_op! if all_entities_failed?
-      return bulk_import.finish! if all_entities_processed? && bulk_import.started? && placeholder_references_loaded?
+      return bulk_import.finish! if all_entities_processed? && bulk_import.started?
       return re_enqueue if max_batch_size_exceeded? # Do not start more jobs if max allowed are already running
 
       process_bulk_import
@@ -25,12 +25,7 @@ module BulkImports
     private
 
     def process_bulk_import
-      if bulk_import.created?
-        bulk_import.start!
-        # Fetch and cache the source ghost user id to avoid repeated API calls.
-        # This also avoids inconsistent ghost user mapping if concurrent API responses occasionally fail.
-        BulkImports::SourceInternalUserFinder.new(bulk_import.configuration).set_ghost_user_id
-      end
+      bulk_import.start! if bulk_import.created?
 
       created_entities.first(next_batch_size).each do |entity|
         create_tracker(entity)
@@ -59,33 +54,10 @@ module BulkImports
       entities.all?(&:failed?)
     end
 
-    def placeholder_references_loaded?
-      return true unless importer_user_mapping_enabled?
-
-      store = Import::PlaceholderReferences::Store.new(
-        import_source: Import::SOURCE_DIRECT_TRANSFER,
-        import_uid: bulk_import.id
-      )
-
-      return true if store.empty?
-
-      logger.info(
-        message: 'Placeholder references not finished loading to database',
-        bulk_import_id: bulk_import.id,
-        placeholder_reference_store_count: store.count
-      )
-
-      false
-    end
-
     # A new BulkImportWorker job is enqueued to either
     #   - Process the new BulkImports::Entity created during import (e.g. for the subgroups)
     #   - Or to mark the `bulk_import` as finished
     def re_enqueue
-      # Touch entities with created status so they are not marked as stale by
-      # BulkImports::StaleImportWorker if it takes more 24 hours to start them.
-      touch_created_entities
-
       BulkImportWorker.perform_in(PERFORM_DELAY, bulk_import.id)
     end
 
@@ -93,27 +65,8 @@ module BulkImports
       entities.with_status(:started)
     end
 
-    def touch_created_entities
-      oldest_updated_at = created_entities.order_by_updated_at_and_id(:asc).first&.updated_at
-      return unless oldest_updated_at
-
-      # Only update entities if the oldest was not updated in the last 1 hour to avoid excessive load on database.
-      return if oldest_updated_at > 1.hour.ago
-
-      logger.info(
-        message: 'Touch created entities',
-        bulk_import_id: bulk_import.id
-      )
-
-      created_entities.touch_all
-    end
-
     def max_batch_size_exceeded?
       started_entities.count >= DEFAULT_BATCH_SIZE
-    end
-
-    def importer_user_mapping_enabled?
-      Import::BulkImports::EphemeralData.new(bulk_import.id).importer_user_mapping_enabled?
     end
 
     def next_batch_size
@@ -166,5 +119,3 @@ module BulkImports
     end
   end
 end
-
-BulkImports::ProcessService.prepend_mod

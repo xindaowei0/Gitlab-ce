@@ -6,7 +6,6 @@ import mockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import { updateDraft, clearDraft } from '~/lib/utils/autosave';
 import EditedAt from '~/issues/show/components/edited.vue';
-import gfmEventHub from '~/vue_shared/components/markdown/eventhub';
 import WorkItemNote from '~/work_items/components/notes/work_item_note.vue';
 import WorkItemNoteAwardsList from '~/work_items/components/notes/work_item_note_awards_list.vue';
 import TimelineEntryItem from '~/vue_shared/components/notes/timeline_entry_item.vue';
@@ -20,12 +19,12 @@ import workItemByIidQuery from '~/work_items/graphql/work_item_by_iid.query.grap
 import {
   mockAssignees,
   mockWorkItemCommentNote,
-  mockWorkItemCommentNoteByContributor,
-  mockWorkItemCommentByMaintainer,
   updateWorkItemMutationResponse,
   workItemByIidResponseFactory,
   workItemQueryResponse,
-} from 'ee_else_ce_jest/work_items/mock_data';
+  mockWorkItemCommentNoteByContributor,
+  mockWorkItemCommentByMaintainer,
+} from 'jest/work_items/mock_data';
 import { i18n, TRACKING_CATEGORY_SHOW } from '~/work_items/constants';
 import { mockTracking } from 'helpers/tracking_helper';
 
@@ -86,6 +85,7 @@ describe('Work Item Note', () => {
   const findNoteActions = () => wrapper.findComponent(NoteActions);
   const findCommentForm = () => wrapper.findComponent(WorkItemCommentForm);
   const findEditedAt = () => wrapper.findComponent(EditedAt);
+  const findNoteWrapper = () => wrapper.find('[data-testid="note-wrapper"]');
 
   const createComponent = ({
     note = mockWorkItemCommentNote,
@@ -105,15 +105,8 @@ describe('Work Item Note', () => {
         isFirstNote,
         workItemType: 'Task',
         markdownPreviewPath: '/group/project/preview_markdown?target_type=WorkItem',
-        uploadsPath: '/test-project-path/uploads',
         autocompleteDataSources: {},
         assignees,
-      },
-      stubs: {
-        TimelineEntryItem,
-      },
-      mocks: {
-        $route: {},
       },
       apolloProvider: mockApollo([
         [workItemByIidQuery, workItemByIidResponseHandler],
@@ -126,7 +119,6 @@ describe('Work Item Note', () => {
   describe('when editing', () => {
     beforeEach(() => {
       createComponent();
-
       findNoteActions().vm.$emit('startEditing');
       return nextTick();
     });
@@ -135,8 +127,8 @@ describe('Work Item Note', () => {
       expect(findCommentForm().exists()).toBe(true);
     });
 
-    it('should not render note body', () => {
-      expect(findNoteBody().exists()).toBe(false);
+    it('should not render note wrapper', () => {
+      expect(findNoteWrapper().exists()).toBe(false);
     });
 
     it('updates saved draft with current note text', () => {
@@ -155,7 +147,7 @@ describe('Work Item Note', () => {
       await nextTick();
 
       expect(findCommentForm().exists()).toBe(false);
-      expect(findNoteBody().exists()).toBe(true);
+      expect(findNoteWrapper().exists()).toBe(true);
     });
 
     it('should show the awards list when in edit mode', async () => {
@@ -221,28 +213,6 @@ describe('Work Item Note', () => {
     });
   });
 
-  describe('when toggling a checkbox in a note', () => {
-    it('calls mutation to update the description', () => {
-      const commentText = `beginning
-
-- [x] one
-- [ ] two
-- [ ] three
-
-end`;
-      createComponent();
-
-      findNoteBody().vm.$emit('updateNote', { commentText });
-
-      expect(successHandler).toHaveBeenCalledWith({
-        input: {
-          id: mockWorkItemCommentNote.id,
-          body: commentText,
-        },
-      });
-    });
-  });
-
   describe('when not editing', () => {
     it('should not render a comment form', () => {
       createComponent();
@@ -251,7 +221,7 @@ end`;
 
     it('should render note wrapper', () => {
       createComponent();
-      expect(findNoteBody().exists()).toBe(true);
+      expect(findNoteWrapper().exists()).toBe(true);
     });
 
     it('renders no "edited at" information by default', () => {
@@ -294,10 +264,6 @@ end`;
 
       it('should have the project name', () => {
         expect(findNoteActions().props('projectName')).toBe('Project name');
-      });
-
-      it('should pass the noteUrl to the note header and should be a work items url', () => {
-        expect(findNoteHeader().props('noteUrl')).toContain('work_items');
       });
     });
 
@@ -473,19 +439,6 @@ end`;
       expect(findAwardsList().props('note')).toBe(mockWorkItemCommentNote);
       expect(findAwardsList().props('workItemIid')).toBe('1');
     });
-
-    it('passes external author to note header', () => {
-      const externalAuthor = 'user@example.com';
-
-      createComponent({
-        note: {
-          ...mockWorkItemCommentNote,
-          externalAuthor,
-        },
-      });
-
-      expect(findNoteHeader().props('emailParticipant')).toBe(externalAuthor);
-    });
   });
 
   it('calls the work item query', () => {
@@ -510,43 +463,6 @@ end`;
 
     it('should not allow assigning to comment author', () => {
       expect(findNoteActions().props('showAssignUnassign')).toBe(false);
-    });
-  });
-
-  describe('markdown-editor event-hub edit-note event', () => {
-    const setupComponent = async ({ id = mockWorkItemCommentNote.id, adminNote = true } = {}) => {
-      createComponent({
-        note: {
-          ...mockWorkItemCommentNote,
-          id,
-          userPermissions: {
-            ...mockWorkItemCommentNote.userPermissions,
-            adminNote,
-          },
-        },
-      });
-
-      gfmEventHub.$emit('edit-note', { note: mockWorkItemCommentNote });
-
-      await nextTick();
-    };
-
-    it('enables editing on the note for a matching note when adminNote is true', async () => {
-      await setupComponent();
-
-      expect(wrapper.emitted('startEditing')).toHaveLength(1);
-      expect(findCommentForm().exists()).toBe(true);
-    });
-
-    it.each`
-      setupProps                         | description
-      ${{ adminNote: false }}            | ${'a matching note when adminNote is false'}
-      ${{ id: 'gid://gitlab/Note/100' }} | ${'non-matching note when adminNote is true'}
-    `('does not enable editing on the note for $description', async ({ setupProps }) => {
-      await setupComponent(setupProps);
-
-      expect(wrapper.emitted('startEditing')).toBeUndefined();
-      expect(findCommentForm().exists()).toBe(false);
     });
   });
 });

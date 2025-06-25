@@ -4,7 +4,6 @@ module Gitlab
   module Database
     MAIN_DATABASE_NAME = 'main'
     CI_DATABASE_NAME = 'ci'
-    SEC_DATABASE_NAME = 'sec'
     DEFAULT_POOL_HEADROOM = 10
 
     # This constant is used when renaming tables concurrently.
@@ -17,12 +16,11 @@ module Gitlab
 
     # Minimum PostgreSQL version requirement per documentation:
     # https://docs.gitlab.com/ee/install/requirements.html#postgresql-requirements
-    MINIMUM_POSTGRES_VERSION = 16
+    MINIMUM_POSTGRES_VERSION = 14
 
     # https://www.postgresql.org/docs/9.2/static/datatype-numeric.html
     MAX_INT_VALUE = 2147483647
     MIN_INT_VALUE = -2147483648
-    MAX_SMALLINT_VALUE = 32767
 
     # The max value between MySQL's TIMESTAMP and PostgreSQL's timestampz:
     # https://www.postgresql.org/docs/9.1/static/datatype-datetime.html
@@ -52,8 +50,6 @@ module Gitlab
     MODE_SINGLE_DATABASE = "single-database"
     MODE_SINGLE_DATABASE_CI_CONNECTION = "single-database-ci-connection"
     MODE_MULTIPLE_DATABASES = "multiple-databases"
-
-    MAX_INDEXES_ALLOWED_PER_TABLE = 15
 
     def self.all_database_connection_files
       Dir.glob(Rails.root.join("db/database_connections/*.yaml"))
@@ -117,16 +113,6 @@ module Gitlab
           .compact.with_indifferent_access.freeze
     end
 
-    # Returns the application record that created the given connection.
-    # In single database mode, this always returns ApplicationRecord.
-    def self.application_record_for_connection(connection)
-      @gitlab_base_models ||=
-        database_base_models
-          .transform_values { |v| v == ActiveRecord::Base ? ApplicationRecord : v }
-
-      @gitlab_base_models[db_config_name(connection)]
-    end
-
     # This returns a list of base models with connection associated for a given gitlab_schema
     def self.schemas_to_base_models
       @schemas_to_base_models ||=
@@ -179,12 +165,9 @@ module Gitlab
     end
 
     def self.database_mode
-      secondary_databases = Gitlab::Database.all_database_connections.select { |_, db| db.has_gitlab_shared? }.keys
-      secondary_databases -= [MAIN_DATABASE_NAME]
-
-      if secondary_databases.none? { |db| has_config?(db) }
+      if !has_config?(CI_DATABASE_NAME)
         MODE_SINGLE_DATABASE
-      elsif secondary_databases.any? { |db| has_database?(db) }
+      elsif has_database?(CI_DATABASE_NAME)
         MODE_MULTIPLE_DATABASES
       else
         MODE_SINGLE_DATABASE_CI_CONNECTION
@@ -231,10 +214,10 @@ module Gitlab
       # Calls to #uncached only disable caching for the current connection. Since the load balancer
       # can potentially upgrade from read to read-write mode (using a different connection), we specify
       # up-front that we'll explicitly use the primary for the duration of the operation.
-      base_models = database_base_models_using_load_balancing.values
-      base_models.reduce(block) do |blk, model|
-        -> { Gitlab::Database::LoadBalancing::SessionMap.current(model.load_balancer).use_primary { model.uncached(&blk) } }
-      end.call
+      Gitlab::Database::LoadBalancing::Session.current.use_primary do
+        base_models = database_base_models_using_load_balancing.values
+        base_models.reduce(block) { |blk, model| -> { model.uncached(&blk) } }.call
+      end
     end
 
     def self.allow_cross_joins_across_databases(url:)
@@ -283,10 +266,7 @@ module Gitlab
       return unless db_config
 
       db_config_name = db_config.name.delete_suffix(LoadBalancing::LoadBalancer::REPLICA_SUFFIX)
-
-      primary_model = self.database_base_models[db_config_name.to_sym]
-
-      return unless primary_model
+      primary_model = self.database_base_models.fetch(db_config_name.to_sym)
 
       self.schemas_to_base_models.select do |_, child_models|
         child_models.any? do |child_model|
@@ -318,7 +298,7 @@ module Gitlab
     def self.empty_config?(db_config)
       return true unless db_config
 
-      db_config.is_a?(ActiveRecord::ConnectionAdapters::NullPool::NullConfig)
+      ::Gitlab.next_rails? && db_config.is_a?(ActiveRecord::ConnectionAdapters::NullPool::NullConfig)
     end
 
     # At the moment, the connection can only be retrieved by
@@ -331,11 +311,6 @@ module Gitlab
     def self.db_config_name(connection)
       db_config = db_config_for_connection(connection)
       db_config&.name || 'unknown'
-    end
-
-    def self.db_config_database(connection)
-      db_config = db_config_for_connection(connection)
-      db_config&.database || 'unknown'
     end
 
     # If the `database_tasks: false` is being used,
@@ -394,7 +369,15 @@ module Gitlab
 
           ::Gitlab::Database::Metrics.subtransactions_increment(self.name) if transaction_type == :sub_transaction
 
-          super(**options, &block)
+          if ::Gitlab.next_rails?
+            super(**options, &block)
+          else
+            payload = { connection: connection, transaction_type: transaction_type }
+
+            ActiveSupport::Notifications.instrument('transaction.active_record', payload) do
+              super(**options, &block)
+            end
+          end
         end
 
         private

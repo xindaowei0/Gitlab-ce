@@ -2,7 +2,7 @@
 
 module API
   class Statistics < ::API::Base
-    before { authorize_read_application_statistics! }
+    before { authenticated_as_admin! }
 
     feature_category :devops_reports
 

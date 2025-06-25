@@ -1,15 +1,15 @@
-import { GlAvatar, GlDisclosureDropdown, GlLoadingIcon } from '@gitlab/ui';
+import { GlAvatar, GlDisclosureDropdown, GlLoadingIcon, GlLink } from '@gitlab/ui';
 import VueApollo from 'vue-apollo';
 import Vue from 'vue';
 
-import currentUserOrganizationsGraphQlResponse from 'test_fixtures/graphql/organizations/current_user_organizations.query.graphql.json';
+import organizationsGraphQlResponse from 'test_fixtures/graphql/organizations/organizations.query.graphql.json';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
 import OrganizationSwitcher from '~/super_sidebar/components/organization_switcher.vue';
 import {
   pageInfoEmpty,
   defaultOrganization as currentOrganization,
 } from 'jest/organizations/mock_data';
-import organizationsQuery from '~/organizations/shared/graphql/queries/current_user_organizations.query.graphql';
+import organizationsQuery from '~/organizations/shared/graphql/queries/organizations.query.graphql';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
@@ -27,7 +27,7 @@ describe('OrganizationSwitcher', () => {
         organizations: { nodes, pageInfo },
       },
     },
-  } = currentUserOrganizationsGraphQlResponse;
+  } = organizationsGraphQlResponse;
 
   const [firstOrganization, secondOrganization] = nodes;
 
@@ -109,7 +109,7 @@ describe('OrganizationSwitcher', () => {
         await waitForPromises();
 
         expect(findDropdownItemByIndex(1).text()).toContain(firstOrganization.name);
-        expect(findDropdownItemByIndex(1).find('a').attributes('href')).toBe(
+        expect(findDropdownItemByIndex(1).element.firstChild.getAttribute('href')).toBe(
           firstOrganization.webUrl,
         );
         expect(findDropdownItemByIndex(1).findComponent(GlAvatar).props()).toMatchObject({
@@ -119,7 +119,7 @@ describe('OrganizationSwitcher', () => {
         });
 
         expect(findDropdownItemByIndex(2).text()).toContain(secondOrganization.name);
-        expect(findDropdownItemByIndex(2).find('a').attributes('href')).toBe(
+        expect(findDropdownItemByIndex(2).element.firstChild.getAttribute('href')).toBe(
           secondOrganization.webUrl,
         );
         expect(findDropdownItemByIndex(2).findComponent(GlAvatar).props()).toMatchObject({
@@ -184,8 +184,8 @@ describe('OrganizationSwitcher', () => {
         expect(wrapper.text()).toContain(
           'Switching between organizations is not currently supported.',
         );
-        expect(wrapper.findByTestId('switching-docs-link').attributes('href')).toBe(
-          helpPagePath('user/organization/_index.md', {
+        expect(wrapper.findComponent(GlLink).attributes('href')).toBe(
+          helpPagePath('user/organization/index.md', {
             anchor: 'switch-organizations',
           }),
         );

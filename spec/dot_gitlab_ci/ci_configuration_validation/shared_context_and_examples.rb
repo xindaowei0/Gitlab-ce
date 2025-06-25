@@ -2,9 +2,9 @@
 
 RSpec.shared_context 'with simulated pipeline attributes and shared project and user' do
   let(:ci_server_host) { 'gitlab.com' }
-  let(:ci_project_namespace) { pipeline_project.namespace.path }
+  let(:ci_project_namespace) { 'gitlab-org' }
   let(:ci_project_path) { "#{ci_project_namespace}/#{ci_project_name}" }
-  let(:ci_project_name) { pipeline_project.path }
+  let(:ci_project_name) { 'gitlab' }
   let(:ci_pipeline_source) { 'push' }
 
   let(:variables_attributes_base) do
@@ -24,7 +24,7 @@ RSpec.shared_context 'with simulated pipeline attributes and shared project and 
   let_it_be(:gitlab_org_gitlab_project) { create(:project, :empty_repo, group: group, path: 'gitlab') }
   let_it_be(:user) { create(:user) }
   let_it_be(:ci_glob) { Dir.glob("{.gitlab-ci.yml,.gitlab/**/*.yml}").freeze }
-  let_it_be(:ci_glob_with_common_file_globs) { [*ci_glob, 'lib/api/lint.rb', 'doc/_index.md'] }
+  let_it_be(:ci_glob_with_common_file_globs) { [*ci_glob, 'lib/api/lint.rb', 'doc/index.md'] }
   let_it_be(:master_branch) { 'master' }
 
   around do |example|
@@ -43,7 +43,6 @@ RSpec.shared_context 'with simulated pipeline attributes and shared project and 
   end
 
   before do
-    pipeline_project.update!(ci_pipeline_variables_minimum_override_role: :developer)
     # delete once we have a migration to permanently increase limit
     stub_application_setting(max_yaml_size_bytes: 2.megabytes)
   end
@@ -104,8 +103,7 @@ end
 
 RSpec.shared_examples 'default branch pipeline' do
   it 'is valid' do
-    expect(pipeline.yaml_errors).to be_nil
-    expect(pipeline.errors).to be_empty
+    expect(pipeline.yaml_errors).to be nil
     expect(pipeline.status).to eq('created')
     expect(jobs).to include(expected_job_name)
   end
@@ -113,8 +111,7 @@ end
 
 RSpec.shared_examples 'merge request pipeline' do
   it "succeeds with expected job" do
-    expect(pipeline.yaml_errors).to be_nil
-    expect(pipeline.errors).to be_empty
+    expect(pipeline.yaml_errors).to be nil
     expect(pipeline.status).to eq('created')
     expect(jobs).to include(expected_job_name)
   end
@@ -122,18 +119,12 @@ end
 
 RSpec.shared_examples 'merge train pipeline' do
   let(:ci_merge_request_event_type) { 'merge_train' }
-  let(:expected_job_names) do
-    %w[
-      dont-interrupt-me
-      pre-merge-checks
-    ]
-  end
 
   it "succeeds with expected job" do
-    expect(pipeline.yaml_errors).to be_nil
-    expect(pipeline.errors).to be_empty
+    expect(pipeline.yaml_errors).to be nil
     expect(pipeline.status).to eq('created')
-    expect(jobs).to eq(expected_job_names)
+    expect(jobs).to include('pre-merge-checks')
+    expect(jobs).not_to include('upload-frontend-fixtures')
   end
 end
 

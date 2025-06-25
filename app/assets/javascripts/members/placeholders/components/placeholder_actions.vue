@@ -1,16 +1,12 @@
 <script>
 import produce from 'immer';
 import { debounce, isEmpty, isNull } from 'lodash';
-import { GlAvatarLabeled, GlButton, GlCollapsibleListbox, GlModal, GlSprintf } from '@gitlab/ui';
-import {
-  getFirstPropertyValue,
-  normalizeHeaders,
-  parseIntPagination,
-} from '~/lib/utils/common_utils';
+import { GlAvatarLabeled, GlButton, GlCollapsibleListbox } from '@gitlab/ui';
 import { __, s__ } from '~/locale';
 import { createAlert } from '~/alert';
+import { getFirstPropertyValue } from '~/lib/utils/common_utils';
+
 import searchUsersQuery from '~/graphql_shared/queries/users_search_all_paginated.query.graphql';
-import { fetchGroupEnterpriseUsers } from 'ee_else_ce/api/groups_api';
 import { DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/constants';
 import {
   PLACEHOLDER_STATUS_AWAITING_APPROVAL,
@@ -36,22 +32,6 @@ export default {
     GlAvatarLabeled,
     GlButton,
     GlCollapsibleListbox,
-    GlModal,
-    GlSprintf,
-  },
-  inject: {
-    group: {
-      default: {},
-    },
-    restrictReassignmentToEnterprise: {
-      default: false,
-    },
-    allowInactivePlaceholderReassignment: {
-      default: false,
-    },
-    allowBypassPlaceholderConfirmation: {
-      default: false,
-    },
   },
   props: {
     sourceUser: {
@@ -66,17 +46,11 @@ export default {
       isConfirmLoading: false,
       isCancelLoading: false,
       isNotifyLoading: false,
-      apolloIsLoadingInitial: true,
-      apolloIsLoadingMore: false,
+      isLoadingInitial: true,
+      isLoadingMore: false,
       isValidated: false,
       search: '',
-      selectedUserToReassign: null,
-      enterpriseUsers: [],
-      enterpriseUsersPageInfo: {
-        nextPage: null,
-      },
-      enterpriseUsersIsLoadingInitial: false,
-      enterpriseUsersIsLoadingMore: false,
+      selectedUser: null,
     };
   },
 
@@ -90,10 +64,7 @@ export default {
         };
       },
       result() {
-        this.apolloIsLoadingInitial = false;
-      },
-      skip() {
-        return this.restrictReassignmentToEnterprise;
+        this.isLoadingInitial = false;
       },
       error() {
         this.onError();
@@ -103,78 +74,48 @@ export default {
 
   computed: {
     queryVariables() {
-      const query = {
+      return {
         first: USERS_PER_PAGE,
-        ...(this.allowInactivePlaceholderReassignment ? {} : { active: true }),
+        active: true,
         humans: true,
         search: this.search,
       };
-
-      return query;
     },
 
     hasNextPage() {
-      if (this.restrictReassignmentToEnterprise) {
-        return Boolean(this.enterpriseUsersPageInfo.nextPage);
-      }
-
       return this.users?.pageInfo?.hasNextPage;
     },
 
     isLoading() {
-      if (this.restrictReassignmentToEnterprise) {
-        return this.enterpriseUsersIsLoadingInitial;
-      }
-
-      return this.$apollo.queries.users.loading && !this.apolloIsLoadingMore;
-    },
-
-    isLoadingMore() {
-      if (this.restrictReassignmentToEnterprise) {
-        return this.enterpriseUsersIsLoadingMore;
-      }
-
-      return this.apolloIsLoadingMore;
-    },
-
-    isLoadingInitial() {
-      if (this.restrictReassignmentToEnterprise) {
-        return this.enterpriseUsersIsLoadingInitial;
-      }
-
-      return this.apolloIsLoadingInitial;
+      return this.$apollo.queries.users.loading && !this.isLoadingMore;
     },
 
     userSelectInvalid() {
-      return this.isValidated && !this.selectedUserToReassign;
+      return this.isValidated && !this.selectedUser;
     },
 
     userItems() {
-      if (this.restrictReassignmentToEnterprise) {
-        return this.enterpriseUsers?.map((user) => this.createUserObjectFromEnterprise(user));
-      }
-
       return this.users?.nodes?.map((user) => createUserObject(user));
     },
 
     dontReassignSelected() {
-      return !isNull(this.selectedUserToReassign) && isEmpty(this.selectedUserToReassign);
+      return !isNull(this.selectedUser) && isEmpty(this.selectedUser);
     },
 
     toggleText() {
       if (this.dontReassignSelected) {
-        return s__('UserMapping|Do not reassign');
+        return s__("UserMapping|Don't reassign");
       }
 
-      if (this.selectedUserToReassign) {
-        return `@${this.selectedUserToReassign.username}`;
+      if (this.selectedUser) {
+        return `@${this.selectedUser.username}`;
       }
 
       return s__('UserMapping|Select user');
     },
 
     selectedUserValue() {
-      return this.selectedUserToReassign?.value;
+      return this.selectedUser?.value;
     },
 
     confirmText() {
@@ -191,52 +132,17 @@ export default {
 
   created() {
     if (this.statusIsAwaitingApproval || this.statusIsReassigning) {
-      this.selectedUserToReassign = this.sourceUser.reassignToUser;
+      this.selectedUser = this.sourceUser.reassignToUser;
     }
 
     this.debouncedSetSearch = debounce(this.setSearch, DEFAULT_DEBOUNCE_AND_THROTTLE_MS);
   },
 
   methods: {
-    async fetchEnterpriseUsers(page) {
-      try {
-        const { data, headers } = await fetchGroupEnterpriseUsers(this.group.id, {
-          page,
-          per_page: USERS_PER_PAGE,
-          search: this.search,
-        });
-
-        this.enterpriseUsersPageInfo = parseIntPagination(normalizeHeaders(headers));
-        this.enterpriseUsers.push(...data);
-      } catch (error) {
-        this.onError();
-      }
-    },
-    async loadInitialEnterpriseUsers() {
-      if (!this.restrictReassignmentToEnterprise || this.enterpriseUsers.length > 0) {
-        return;
-      }
-
-      this.enterpriseUsersIsLoadingInitial = true;
-      await this.fetchEnterpriseUsers(1);
-      this.enterpriseUsersIsLoadingInitial = false;
-    },
-
-    async loadMoreEnterpriseUsers() {
-      this.enterpriseUsersIsLoadingMore = true;
-      await this.fetchEnterpriseUsers(this.enterpriseUsersPageInfo.nextPage);
-      this.enterpriseUsersIsLoadingMore = false;
-    },
-
     async loadMoreUsers() {
       if (!this.hasNextPage) return;
 
-      if (this.restrictReassignmentToEnterprise) {
-        this.loadMoreEnterpriseUsers();
-        return;
-      }
-
-      this.apolloIsLoadingMore = true;
+      this.isLoadingMore = true;
 
       try {
         await this.$apollo.queries.users.fetchMore({
@@ -253,7 +159,7 @@ export default {
       } catch (error) {
         this.onError();
       } finally {
-        this.apolloIsLoadingMore = false;
+        this.isLoadingMore = false;
       }
     },
 
@@ -265,44 +171,18 @@ export default {
 
     setSearch(searchTerm) {
       this.search = searchTerm;
-
-      if (this.restrictReassignmentToEnterprise) {
-        this.enterpriseUsers = [];
-        this.loadInitialEnterpriseUsers();
-      }
-    },
-
-    createUserObjectFromEnterprise({
-      id,
-      username,
-      web_url: webUrl,
-      web_path: webPath,
-      avatar_url: avatarUrl,
-      name,
-    }) {
-      const gid = `gid://gitlab/User/${id}`;
-
-      return {
-        username,
-        webUrl,
-        webPath,
-        avatarUrl,
-        id: gid,
-        text: name,
-        value: gid,
-      };
     },
 
     onSelect(value) {
       if (value === '') {
-        this.selectedUserToReassign = {};
+        this.selectedUser = {};
         try {
           this.$refs.userSelect.closeAndFocus();
         } catch {
           // ignore when we can't close listbox
         }
       } else {
-        this.selectedUserToReassign = this.userItems.find((user) => user.value === value);
+        this.selectedUser = this.userItems.find((user) => user.value === value);
       }
     },
 
@@ -326,7 +206,8 @@ export default {
         .catch((error) => {
           createAlert({
             message:
-              error?.message || s__('UserMapping|Notification email could not be sent again.'),
+              error?.message ||
+              s__('UserMapping|There was a problem resending notification email.'),
           });
         })
         .finally(() => {
@@ -350,69 +231,49 @@ export default {
         })
         .catch(() => {
           createAlert({
-            message: s__('UserMapping|Reassigning placeholder user could not be canceled.'),
+            message: s__(
+              'UserMapping|There was a problem cancelling placeholder user reassignment.',
+            ),
           });
         })
         .finally(() => {
           this.isCancelLoading = false;
         });
     },
-    confirmUser() {
-      const hasSelectedUserToReassign = Boolean(this.selectedUserToReassign.id);
-      this.isConfirmLoading = true;
-      this.$apollo
-        .mutate({
-          mutation: hasSelectedUserToReassign
-            ? importSourceUserReassignMutation
-            : importSourceUserKeepAsPlaceholderMutation,
-          variables: {
-            id: this.sourceUser.id,
-            ...(hasSelectedUserToReassign ? { userId: this.selectedUserToReassign.id } : {}),
-          },
-          refetchQueries: [hasSelectedUserToReassign ? {} : importSourceUsersQuery],
-        })
-        .then(({ data }) => {
-          const { errors } = getFirstPropertyValue(data);
-          if (errors?.length) {
-            createAlert({ message: errors.join() });
-          } else if (!hasSelectedUserToReassign) {
-            this.$emit('confirm');
-          }
-        })
-        .catch(() => {
-          createAlert({
-            message: s__('UserMapping|Placeholder user could not be reassigned.'),
-          });
-        })
-        .finally(() => {
-          this.isConfirmLoading = false;
-        });
-    },
     onConfirm() {
       this.isValidated = true;
-
-      if (this.userSelectInvalid) {
-        return;
+      if (!this.userSelectInvalid) {
+        const hasSelectedUser = Boolean(this.selectedUser.id);
+        this.isConfirmLoading = true;
+        this.$apollo
+          .mutate({
+            mutation: hasSelectedUser
+              ? importSourceUserReassignMutation
+              : importSourceUserKeepAsPlaceholderMutation,
+            variables: {
+              id: this.sourceUser.id,
+              ...(hasSelectedUser ? { userId: this.selectedUser.id } : {}),
+            },
+            // importSourceUsersQuery used in placeholders_table.vue
+            refetchQueries: [hasSelectedUser ? {} : importSourceUsersQuery],
+          })
+          .then(({ data }) => {
+            const { errors } = getFirstPropertyValue(data);
+            if (errors?.length) {
+              createAlert({ message: errors.join() });
+            } else if (!hasSelectedUser) {
+              this.$emit('confirm');
+            }
+          })
+          .catch(() => {
+            createAlert({
+              message: s__('UserMapping|There was a problem reassigning placeholder user.'),
+            });
+          })
+          .finally(() => {
+            this.isConfirmLoading = false;
+          });
       }
-
-      if (
-        this.allowBypassPlaceholderConfirmation &&
-        !this.dontReassignSelected &&
-        this.$refs.confirmModal
-      ) {
-        this.$refs.confirmModal.show();
-      } else {
-        this.confirmUser();
-      }
-    },
-  },
-
-  confirmModal: {
-    actionPrimary: {
-      text: s__('UserMapping|Confirm reassignment'),
-    },
-    actionSecondary: {
-      text: __('Cancel'),
     },
   },
 };
@@ -420,14 +281,14 @@ export default {
 
 <template>
   <div class="gl-flex gl-items-start gl-gap-3">
-    <div class="gl-w-28">
+    <div>
       <gl-collapsible-listbox
         ref="userSelect"
         block
         is-check-centered
-        toggle-class="!gl-w-28"
-        :class="{ 'is-invalid': userSelectInvalid || sourceUser.reassignmentError }"
-        :header-text="s__('UserMapping|Reassign to')"
+        toggle-class="gl-w-28"
+        :class="{ 'is-invalid': userSelectInvalid }"
+        :header-text="s__('UserMapping|Re-assign to')"
         :toggle-text="toggleText"
         :disabled="statusIsAwaitingApproval || statusIsReassigning"
         :loading="isLoadingInitial"
@@ -437,7 +298,6 @@ export default {
         :searching="isLoading"
         infinite-scroll
         :infinite-scroll-loading="isLoadingMore"
-        @shown="loadInitialEnterpriseUsers"
         @search="debouncedSetSearch"
         @select="onSelect"
         @bottom-reached="loadMoreUsers"
@@ -454,7 +314,7 @@ export default {
 
         <template #footer>
           <div
-            class="gl-flex gl-flex-col gl-border-t-1 gl-border-t-dropdown !gl-p-2 !gl-pt-0 gl-border-t-solid"
+            class="gl-flex gl-flex-col gl-border-t-1 gl-border-t-gray-200 !gl-p-2 !gl-pt-0 gl-border-t-solid"
           >
             <gl-button
               category="tertiary"
@@ -462,7 +322,7 @@ export default {
               data-testid="dont-reassign-button"
               @click="onSelect('')"
             >
-              {{ s__('UserMapping|Do not reassign') }}
+              {{ s__("UserMapping|Don't reassign") }}
             </gl-button>
           </div>
         </template>
@@ -470,9 +330,6 @@ export default {
 
       <span v-if="userSelectInvalid" class="invalid-feedback">
         {{ __('This field is required.') }}
-      </span>
-      <span v-if="sourceUser.reassignmentError" class="invalid-feedback">
-        {{ sourceUser.reassignmentError }}
       </span>
     </div>
 
@@ -492,36 +349,13 @@ export default {
         >{{ __('Cancel') }}</gl-button
       >
     </template>
-    <template v-else>
-      <gl-button
-        variant="confirm"
-        :loading="isConfirmLoading"
-        data-testid="confirm-button"
-        @click="onConfirm"
-        >{{ confirmText }}</gl-button
-      >
-      <gl-modal
-        v-if="allowBypassPlaceholderConfirmation"
-        ref="confirmModal"
-        modal-id="placeholder-reassignment-confirm-modal"
-        data-testid="confirm-modal"
-        :title="s__('UserMapping|Confirm reassignment')"
-        :action-primary="$options.confirmModal.actionPrimary"
-        :action-secondary="$options.confirmModal.actionSecondary"
-        @primary="confirmUser"
-      >
-        <gl-sprintf
-          :message="
-            s__(
-              'UserMapping|The %{strongStart}Skip confirmation when administrators reassign placeholder users%{strongEnd} setting is enabled. Users do not have to approve the reassignment, and contributions are reassigned immediately.',
-            )
-          "
-        >
-          <template #strong="{ content }">
-            <strong>{{ content }}</strong>
-          </template>
-        </gl-sprintf>
-      </gl-modal>
-    </template>
+    <gl-button
+      v-else
+      variant="confirm"
+      :loading="isConfirmLoading"
+      data-testid="confirm-button"
+      @click="onConfirm"
+      >{{ confirmText }}</gl-button
+    >
   </div>
 </template>

@@ -33,16 +33,16 @@ RSpec.describe Gitlab::Import::UsernameMentionRewriter, feature_category: :impor
     end
   end
 
-  describe '#wrap_mentions_in_backticks' do
+  describe '#update_text' do
     context 'when text is nil' do
       it 'returns nil' do
-        expect(instance.wrap_mentions_in_backticks(nil)).to be_nil
+        expect(instance.update_text(nil)).to be_nil
       end
     end
 
     context 'when the text is empty' do
       it 'returns an empty string' do
-        expect(instance.wrap_mentions_in_backticks('')).to eq('')
+        expect(instance.update_text('')).to eq('')
       end
     end
 
@@ -51,43 +51,27 @@ RSpec.describe Gitlab::Import::UsernameMentionRewriter, feature_category: :impor
       let(:expected_text) { "I said to `@sam_allen.greg` the code should follow `@bob`'s advice. `@.ali-ce/group#9`?" }
 
       it 'wraps them in backticks preserving punctuation' do
-        expect(instance.wrap_mentions_in_backticks(original_text)).to eq(expected_text)
+        expect(instance.update_text(original_text)).to eq(expected_text)
       end
     end
 
     context 'when the text contains code-formatted text' do
       let(:original_text) do
-        <<~CODE_BLOCK
-        I said to @sam the code should be
-
-        ```
-        find @bob and return
-        ```
-        and he said no it's ```find @bob and play```.
-
-        What do you think @alice?
-
-        Another alternative is `forward to the @goonsquad!`
-        CODE_BLOCK
+        "I said to @sam the code should be ``find @bob and return`` " \
+          "and he said no it's ```find @bob and play```. " \
+          "What do you think @alice? " \
+          "Another alternative is `forward to the @goonsquad!`"
       end
 
       let(:expected_text) do
-        <<~CODE_BLOCK
-        I said to `@sam` the code should be
-
-        ```
-        find @bob and return
-        ```
-        and he said no it's ```find @bob and play```.
-
-        What do you think `@alice`?
-
-        Another alternative is `forward to the @goonsquad!`
-        CODE_BLOCK
+        "I said to `@sam` the code should be ``find @bob and return`` " \
+          "and he said no it's ```find @bob and play```. " \
+          "What do you think `@alice`? " \
+          "Another alternative is `forward to the @goonsquad!`"
       end
 
       it 'wraps username mentions only if they are outside code-formatted text' do
-        expect(instance.wrap_mentions_in_backticks(original_text)).to eq(expected_text)
+        expect(instance.update_text(original_text)).to eq(expected_text)
       end
     end
 
@@ -105,7 +89,7 @@ RSpec.describe Gitlab::Import::UsernameMentionRewriter, feature_category: :impor
       end
 
       it 'does not insert backticks before @ characters' do
-        expect(instance.wrap_mentions_in_backticks(original_text)).to eq(expected_text)
+        expect(instance.update_text(original_text)).to eq(expected_text)
       end
     end
   end

@@ -8,7 +8,10 @@ status: active
 time_frame: all
 instrumentation_class: CountSnippetsMetric
 data_source: database
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate

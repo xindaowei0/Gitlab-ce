@@ -5,15 +5,11 @@ require 'carrierwave/orm/activerecord'
 module Projects
   class Topic < ApplicationRecord
     include Avatarable
-    include CacheMarkdownField
     include Gitlab::SQL::Pattern
 
     SLUG_ALLOWED_REGEX = %r{\A[a-zA-Z0-9_\-.]+\z}
 
-    cache_markdown_field :description
-
     validates :name, presence: true, length: { maximum: 255 }
-    validates :description, length: { maximum: 1024 }
     validates :name, uniqueness: { scope: :organization_id, case_sensitive: false }, if: :name_changed?
     validate :validate_name_format, if: :name_changed?
 
@@ -80,24 +76,16 @@ module Projects
       end
     end
 
-    def uploads_sharding_key
-      { organization_id: organization_id }
-    end
-
     private
 
     def validate_name_format
       return if name.blank?
 
-      case name
-      when /\R/
-        # /\R/ - A linebreak: \n, \v, \f, \r \u0085 (NEXT LINE),
-        # \u2028 (LINE SEPARATOR), \u2029 (PARAGRAPH SEPARATOR) or \r\n.
-        errors.add(:name, 'has characters that are not allowed')
-      when /[^\p{ASCII}]/
-        # when not ASCII characters
-        errors.add(:name, 'must only include ASCII characters')
-      end
+      # /\R/ - A linebreak: \n, \v, \f, \r \u0085 (NEXT LINE),
+      # \u2028 (LINE SEPARATOR), \u2029 (PARAGRAPH SEPARATOR) or \r\n.
+      return unless /\R/.match?(name)
+
+      errors.add(:name, 'has characters that are not allowed')
     end
   end
 end

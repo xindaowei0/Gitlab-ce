@@ -7,12 +7,6 @@ FactoryBot.define do
 
     creation_state { :finished }
 
-    after(:build) do |runner_manager, evaluator|
-      runner_manager.runner_type ||= evaluator.runner.runner_type
-      runner_manager.sharding_key_id ||= evaluator.runner.sharding_key_id
-      runner_manager.organization_id ||= evaluator.runner.organization_id
-    end
-
     trait :unregistered do
       contacted_at { nil }
       creation_state { :started }
@@ -45,10 +39,6 @@ FactoryBot.define do
 
     trait :created_within_stale_deadline do
       created_at { 0.001.seconds.after(Ci::RunnerManager.stale_deadline) }
-    end
-
-    trait :cancel_gracefully_feature do
-      runtime_features { { 'cancel_gracefully' => true } }
     end
   end
 end

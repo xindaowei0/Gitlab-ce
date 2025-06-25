@@ -2,10 +2,6 @@ import BlobPage from '~/repository/pages/blob.vue';
 import IndexPage from '~/repository/pages/index.vue';
 import TreePage from '~/repository/pages/tree.vue';
 import createRouter from '~/repository/router';
-import { getMatchedComponents } from '~/lib/utils/vue3compat/vue_router';
-import { setTitle } from '~/repository/utils/title';
-
-jest.mock('~/repository/utils/title');
 
 describe('Repository router spec', () => {
   it.each`
@@ -15,13 +11,18 @@ describe('Repository router spec', () => {
     ${'/tree/feat(test)'}        | ${'feat(test)'} | ${TreePage}  | ${'TreePage'}
     ${'/-/tree/main'}            | ${'main'}       | ${TreePage}  | ${'TreePage'}
     ${'/-/tree/main/app/assets'} | ${'main'}       | ${TreePage}  | ${'TreePage'}
+    ${'/-/tree/123/app/assets'}  | ${'main'}       | ${null}      | ${'null'}
     ${'/-/blob/main/file.md'}    | ${'main'}       | ${BlobPage}  | ${'BlobPage'}
   `('sets component as $componentName for path "$path"', ({ path, component, branch }) => {
     const router = createRouter('', branch);
 
-    const componentsForRoute = getMatchedComponents(router, path);
+    const componentsForRoute = router.getMatchedComponents(path);
 
-    expect(componentsForRoute).toEqual([component]);
+    expect(componentsForRoute.length).toBe(component ? 1 : 0);
+
+    if (component) {
+      expect(componentsForRoute).toContain(component);
+    }
   });
 
   describe('Storing Web IDE path globally', () => {
@@ -44,34 +45,11 @@ describe('Repository router spec', () => {
       ${'/-/tree/main'}            | ${'main'}       | ${`/-/ide/project/${proj}/edit/main/-/`}
       ${'/-/tree/main/app/assets'} | ${'main'}       | ${`/-/ide/project/${proj}/edit/main/-/app/assets/`}
       ${'/-/blob/main/file.md'}    | ${'main'}       | ${`/-/ide/project/${proj}/edit/main/-/file.md`}
-    `(
-      'generates the correct Web IDE url for $path',
-      async ({ path, branch, expectedPath } = {}) => {
-        const router = createRouter(proj, branch);
+    `('generates the correct Web IDE url for $path', ({ path, branch, expectedPath } = {}) => {
+      const router = createRouter(proj, branch);
 
-        await router.push(path);
-        expect(window.gl.webIDEPath).toBe(expectedPath);
-      },
-    );
-  });
-
-  describe('Setting page title', () => {
-    const projectPath = 'group/project';
-    const projectName = 'Project Name';
-    const branch = 'main';
-
-    it.each`
-      path                         | expectedPathParam
-      ${'/'}                       | ${''}
-      ${'/tree/main'}              | ${''}
-      ${'/-/tree/main/app/assets'} | ${'app/assets'}
-      ${'/-/blob/main/file.md'}    | ${'file.md'}
-    `('sets title with correct parameters for $path', async ({ path, expectedPathParam }) => {
-      const router = createRouter(projectPath, branch, projectName);
-
-      await router.push(path);
-
-      expect(setTitle).toHaveBeenCalledWith(expectedPathParam, branch, projectName);
+      router.push(path);
+      expect(window.gl.webIDEPath).toBe(expectedPath);
     });
   });
 });

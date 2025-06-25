@@ -41,27 +41,13 @@ RSpec.describe SystemHook, feature_category: :webhooks do
     end
   end
 
-  describe 'associations' do
-    it { is_expected.to have_many(:web_hook_logs) }
-  end
-
-  describe '#destroy' do
-    it 'does not cascade to web_hook_logs' do
-      web_hook = create(:system_hook)
-      create_list(:web_hook_log, 3, web_hook: web_hook)
-
-      expect { web_hook.destroy! }.not_to change { web_hook.web_hook_logs.count }
-    end
-  end
-
   describe "execute", :sidekiq_might_not_need_inline do
     let_it_be(:system_hook) { create(:system_hook) }
     let_it_be(:user) { create(:user) }
     let(:project) { build(:project, namespace: user.namespace) }
     let(:group) { build(:group) }
     let(:params) do
-      { name: 'John Doe', username: 'jduser', email: 'jg@example.com', password: User.random_password,
-        organization_id: group.organization_id }
+      { name: 'John Doe', username: 'jduser', email: 'jg@example.com', password: User.random_password }
     end
 
     before do
@@ -123,10 +109,7 @@ RSpec.describe SystemHook, feature_category: :webhooks do
     end
 
     it "project member update hook" do
-      project.save!
       project.add_guest(user)
-
-      project.add_maintainer(user)
 
       expect(WebMock).to have_requested(:post, system_hook.url).with(
         body: /user_update_for_team/,
@@ -243,17 +226,5 @@ RSpec.describe SystemHook, feature_category: :webhooks do
         related_class: 'SystemHook'
       )
     end
-  end
-
-  describe '#pluralized_name' do
-    subject { build(:system_hook).pluralized_name }
-
-    it { is_expected.to eq('System hooks') }
-  end
-
-  describe '#help_path' do
-    subject { build(:system_hook).help_path }
-
-    it { is_expected.to eq('/help/administration/system_hooks.md') }
   end
 end

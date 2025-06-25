@@ -2,9 +2,9 @@
 
 FactoryBot.define do
   factory :import_source_user, class: 'Import::SourceUser' do
-    namespace factory: [:group]
+    namespace
     source_user_identifier { SecureRandom.uuid }
-    source_hostname { 'https://github.com' }
+    source_hostname { 'github.com' }
     source_name { generate(:name) }
     source_username { generate(:username) }
     import_type { 'github' }
@@ -24,7 +24,6 @@ FactoryBot.define do
 
     trait :awaiting_approval do
       with_reassign_to_user
-      reassignment_token { SecureRandom.hex }
       status { 1 }
     end
 
@@ -44,10 +43,6 @@ FactoryBot.define do
 
     trait :keep_as_placeholder do
       status { 6 }
-    end
-
-    trait :user_type_namespace do
-      namespace
     end
   end
 end

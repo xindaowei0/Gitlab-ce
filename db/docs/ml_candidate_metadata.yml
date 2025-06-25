@@ -8,6 +8,6 @@ gitlab_schema: gitlab_main_cell
 description: A Candidate Metadata record holds extra information about the candidate
 introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/104267
 milestone: '15.7'
-table_size: small
-sharding_key:
-  project_id: projects
+allow_cross_foreign_keys:
+- gitlab_main_clusterwide
+sharding_key_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/457485

@@ -17,10 +17,10 @@ describe('GLQL Query Parser', () => {
     it('parses a simple query by converting it to GraphQL', async () => {
       const query = 'assignee = currentUser()';
       const config = { fields: MOCK_FIELDS, limit: 50 };
-      const { query: result } = await parseQuery(query, config);
+      const result = await parseQuery(query, config);
 
       expect(prettify(result)).toMatchInlineSnapshot(`
-"query GLQL {
+"{
   issues(assigneeUsernames: "foobar", first: 50) {
     nodes {
       id
@@ -29,6 +29,7 @@ describe('GLQL Query Parser', () => {
       webUrl
       reference
       state
+      type
       author {
         id
         avatarUrl
@@ -44,19 +45,19 @@ describe('GLQL Query Parser', () => {
       hasNextPage
       hasPreviousPage
     }
-    count
   }
-}"
+}
+"
 `);
     });
 
     it('handles complex queries with multiple conditions', async () => {
       const query = 'assignee = currentUser() AND label IN ("bug", "feature")';
       const config = { fields: MOCK_FIELDS, limit: 50 };
-      const { query: result } = await parseQuery(query, config);
+      const result = await parseQuery(query, config);
 
       expect(prettify(result)).toMatchInlineSnapshot(`
-"query GLQL {
+"{
   issues(
     assigneeUsernames: "foobar"
     or: {labelNames: ["bug", "feature"]}
@@ -69,6 +70,7 @@ describe('GLQL Query Parser', () => {
       webUrl
       reference
       state
+      type
       author {
         id
         avatarUrl
@@ -84,9 +86,9 @@ describe('GLQL Query Parser', () => {
       hasNextPage
       hasPreviousPage
     }
-    count
   }
-}"
+}
+"
 `);
     });
 
@@ -95,7 +97,7 @@ describe('GLQL Query Parser', () => {
       const config = { fields: MOCK_FIELDS, limit: 100 };
 
       await expect(parseQuery(query, config)).rejects.toThrow(
-        'Unexpected `query syntax`, expected operator (one of IN, =, !=, >, or <)',
+        'Unexpected `q`, expected operator (one of IN, =, !=, >, or <)',
       );
     });
   });

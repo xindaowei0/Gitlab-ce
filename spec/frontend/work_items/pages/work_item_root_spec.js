@@ -35,7 +35,6 @@ describe('Work items root component', () => {
       },
       propsData: {
         iid: '1',
-        rootPageFullPath: 'full-path',
       },
       mocks: {
         $toast: {
@@ -50,13 +49,11 @@ describe('Work items root component', () => {
 
     expect(findWorkItemDetail().props()).toEqual({
       isModal: false,
-      newCommentTemplatePaths: [],
       workItemId: null,
       workItemIid: '1',
-      workItemFullPath: 'full-path',
+      modalWorkItemFullPath: '',
       isDrawer: false,
       modalIsGroup: null,
-      isBoard: false,
     });
   });
 

@@ -1,4 +1,4 @@
-import { GlEmptyState, GlAlert, GlFormCheckbox } from '@gitlab/ui';
+import { GlEmptyState, GlLoadingIcon, GlAlert } from '@gitlab/ui';
 import Vue, { nextTick } from 'vue';
 
 import VueApollo, { ApolloMutation } from 'vue-apollo';
@@ -103,7 +103,7 @@ describe('Design management index page', () => {
   let moveDesignHandler;
   let permissionsQueryHandler;
 
-  const findDesignCheckboxes = () => wrapper.findAllComponents(GlFormCheckbox);
+  const findDesignCheckboxes = () => wrapper.findAll('.design-checkbox');
   const findSelectAllButton = () => wrapper.findByTestId('select-all-designs-button');
   const findToolbar = () => wrapper.findByTestId('design-selector-toolbar');
   const findDesignCollectionIsCopying = () => wrapper.findByTestId('design-collection-is-copying');
@@ -118,7 +118,7 @@ describe('Design management index page', () => {
   const findDesignUploadButton = () => wrapper.findByTestId('design-upload-button');
   const findDesignToolbarWrapper = () => wrapper.findByTestId('design-toolbar-wrapper');
   const findDesignUpdateAlert = () => wrapper.findByTestId('design-update-alert');
-  const findCrudComponent = () => wrapper.findComponent(CrudComponent);
+  const findLoadinIcon = () => wrapper.findComponent(GlLoadingIcon);
   const findAlert = () => wrapper.findComponent(GlAlert);
 
   async function moveDesigns(localWrapper) {
@@ -211,14 +211,14 @@ describe('Design management index page', () => {
   }
 
   describe('designs', () => {
-    it('sets loading prop', () => {
+    it('renders loading icon', () => {
       createComponent({ loading: true });
-      expect(findCrudComponent().props('isLoading')).toBe(true);
+      expect(findLoadinIcon().exists()).toBe(true);
     });
 
     it('renders a toolbar with buttons when there are designs', () => {
       createComponent({ allVersions: [mockVersion] });
-      expect(findCrudComponent().props('isLoading')).toBe(false);
+      expect(findLoadinIcon().exists()).toBe(false);
       expect(findToolbar().exists()).toBe(true);
     });
 
@@ -546,10 +546,10 @@ describe('Design management index page', () => {
     });
 
     it('adds two designs to selected designs when their checkboxes are checked', async () => {
-      findDesignCheckboxes().at(0).vm.$emit('change');
+      findDesignCheckboxes().at(0).trigger('click');
 
       await nextTick();
-      findDesignCheckboxes().at(1).vm.$emit('change');
+      findDesignCheckboxes().at(1).trigger('click');
 
       await nextTick();
       expect(findDeleteButton().exists()).toBe(true);
@@ -571,7 +571,7 @@ describe('Design management index page', () => {
     });
 
     it('removes all designs from selected designs when at least one design was selected', async () => {
-      findDesignCheckboxes().at(0).vm.$emit('change');
+      findDesignCheckboxes().at(0).trigger('click');
       await nextTick();
 
       findSelectAllButton().vm.$emit('click');

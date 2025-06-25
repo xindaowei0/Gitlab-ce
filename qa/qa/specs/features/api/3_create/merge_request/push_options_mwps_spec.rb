@@ -12,11 +12,12 @@ module QA
       let(:project) { create(:project, :with_readme, name: 'merge-request-push-options') }
       let!(:runner) { create(:project_runner, project: project, name: "runner-for-#{project.name}", tags: ["runner-for-#{project.name}"]) }
 
-      after do
+      after do |example|
         runner.remove_via_api!
+        project.remove_via_api! unless example.exception
       end
 
-      it 'sets merge when pipeline succeeds', testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347843' do
+      it 'sets merge when pipeline succeeds', :blocking, testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347843' do
         create(:commit, project: project, commit_message: 'Add .gitlab-ci.yml', actions: [
           {
             action: 'create',
@@ -35,7 +36,7 @@ module QA
           push.branch_name = branch
           push.merge_request_push_options = {
             create: true,
-            auto_merge: true,
+            merge_when_pipeline_succeeds: true,
             title: title
           }
         end
@@ -78,7 +79,7 @@ module QA
           push.branch_name = branch
           push.merge_request_push_options = {
             create: true,
-            auto_merge: true,
+            merge_when_pipeline_succeeds: true,
             title: title
           }
         end
@@ -86,7 +87,7 @@ module QA
         merge_request = project.merge_request_with_title(title)
 
         expect(merge_request).not_to be_nil, "There was a problem creating the merge request"
-        expect(merge_request[:auto_merge]).to be true
+        expect(merge_request[:merge_when_pipeline_succeeds]).to be true
 
         mr = nil
         begin

@@ -19,6 +19,21 @@
   }
 }
 
+.gl-sortable {
+  .header {
+    user-select: none;
+
+    &:hover {
+      cursor: pointer;
+      background-color: $gray-100;
+    }
+
+    &:focus {
+      outline: 1px solid $blue-300;
+    }
+  }
+}
+
 .is-dragging {
   // Important because plugin sets inline CSS
   opacity: 1 !important;
@@ -37,14 +52,11 @@
   }
 }
 
-.tree-item,
-.linked-item {
-  &.is-dragging {
-    border-top: 0;
+.tree-item.is-dragging {
+  border-top: 0;
 
-    .item-body {
-      background-color: $white;
-      border: 2px solid $gray-200;
-    }
+  .item-body {
+    background-color: $white;
+    border: 2px solid $gray-200;
   }
 }

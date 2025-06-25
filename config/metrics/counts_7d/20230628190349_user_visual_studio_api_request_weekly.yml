@@ -14,7 +14,10 @@ options:
   events:
     - i_editor_extensions_user_visual_studio_api_request
 performance_indicator_type: []
-tiers:
+distribution:
+  - ce
+  - ee
+tier:
   - free
   - premium
   - ultimate
