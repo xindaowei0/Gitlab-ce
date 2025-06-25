@@ -1,6 +1,6 @@
 import { produce } from 'immer';
 import { map, isEqual } from 'lodash';
-import { getApolloProvider } from '~/issues/list/issue_client';
+import { getApolloProvider } from '~/issues/list';
 import { TYPENAME_USER } from '~/graphql_shared/constants';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
 import { getBaseURL } from '~/lib/utils/url_utility';
@@ -891,8 +891,6 @@ export const setNewWorkItemCache = async ({
           id: newWorkItemId(workItemType),
           iid: NEW_WORK_ITEM_IID,
           archived: false,
-          hidden: false,
-          imported: false,
           title: isValidWorkItemTitle ? workItemTitle : draftTitle,
           titleHtml: null,
           state: 'OPEN',

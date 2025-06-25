@@ -73,7 +73,7 @@ For more information, see:
 
 - [Enable Secret Detection](secret_detection/pipeline/_index.md#enable-the-analyzer)
 - [Secret Detection settings](secret_detection/pipeline/configure.md)
-- [Enable Dependency Scanning](dependency_scanning/_index.md#getting-started)
+- [Enable Dependency Scanning](dependency_scanning/_index.md#configuration)
 - [Dependency Scanning settings](dependency_scanning/_index.md#available-cicd-variables)
 
 ## Step 4: Review scan results
@@ -91,7 +91,7 @@ and preventing the introduction of new ones.
 For more information, see:
 
 - [View the vulnerability report](vulnerability_report/_index.md)
-- [View security findings in merge requests](detect/security_scanning_results.md)
+- [View security findings in merge requests](detect/security_scan_results.md#merge-request)
 - [View the Security Dashboard](security_dashboard/_index.md)
 - [Labels](../project/labels.md)
 - [Issue boards](../project/issue_board.md)

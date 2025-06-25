@@ -4,7 +4,6 @@
 
 $tabs-holder-z-index: 250;
 $comparison-empty-state-height: 62px;
-$merge-request-sticky-header-height: 45px;
 
 .apply-suggestions-input-min-width {
   @include media-breakpoint-up(lg) {
@@ -160,7 +159,7 @@ $merge-request-sticky-header-height: 45px;
 
 @supports (container-type: scroll-state) {
   .merge-request-sticky-header {
-    @include media-breakpoint-up(md) {
+    @include media-breakpoint-up(lg) {
       @apply gl-sticky;
       container-type: scroll-state;
       container-name: sticky-header;
@@ -168,26 +167,26 @@ $merge-request-sticky-header-height: 45px;
       z-index: $tabs-holder-z-index;
 
       &:has(.detail-page-description)::after {
-        height: calc(#{$merge-request-sticky-header-height} + 26px); // Height of the 2 sticky bars combined
+        height: calc(45px + 26px); // Height of the 2 sticky bars combined
       }
 
       &::after {
         content: '';
         top: $calc-application-header-height;
-        height: $merge-request-sticky-header-height;
+        height: 45px;
         @include translucent-glass-background;
         @apply gl-border-b gl-fixed gl-left-0 gl-right-0 gl-z-0 gl-hidden;
       }
 
       @container sticky-header scroll-state(stuck: top) {
-        &::after, .merge-request-sticky-title {
+        &::after {
           @apply gl-block;
         }
 
         .merge-request-tabs {
           @apply gl-h-auto;
         }
-
+      
         .nav-links li a {
           @apply gl-py-4;
         }
@@ -200,11 +199,13 @@ $merge-request-sticky-header-height: 45px;
         .merge-request-author-container {
           @apply gl-hidden;
         }
+      }
+    }
 
-        @include media-breakpoint-down(md) {
-          .merge-request-tabs-actions {
-            @apply gl-hidden;
-          }
+    @include media-breakpoint-up(lg) {
+      @container sticky-header scroll-state(stuck: top) {
+        .merge-request-sticky-title {
+          @apply gl-block;
         }
       }
     }
