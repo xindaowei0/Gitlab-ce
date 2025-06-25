@@ -35400,13 +35400,6 @@ paths:
         type: string
         required: false
         example: ".gitlab/changelog_config.yml"
-      - in: query
-        name: config_file_ref
-        description: The git reference (for example, branch) where the changelog configuration
-          file is defined. Defaults to the default repository branch.
-        type: string
-        required: false
-        example: main
       responses:
         '200':
           description: Generates a changelog section for a release and returns it
@@ -45500,8 +45493,6 @@ definitions:
         type: string
       auto_duo_code_review_enabled:
         type: string
-      web_based_commit_signing_enabled:
-        type: string
     description: API_Entities_Project model
   API_Entities_LicenseBasic:
     type: object
@@ -45955,12 +45946,6 @@ definitions:
       status:
         type: string
         example: online
-      job_execution_status:
-        type: string
-        enum:
-        - active
-        - idle
-        example: idle
     description: API_Entities_Ci_Runner model
   API_Entities_Ci_ResetTokenResult:
     type: object
@@ -50348,12 +50333,6 @@ definitions:
       status:
         type: string
         example: online
-      job_execution_status:
-        type: string
-        enum:
-        - active
-        - idle
-        example: idle
     description: API_Entities_Ci_RunnerManager model
   postApiV4ProjectsIdJobsJobIdCancel:
     type: object
@@ -61173,8 +61152,6 @@ definitions:
         type: string
       auto_duo_code_review_enabled:
         type: string
-      web_based_commit_signing_enabled:
-        type: string
       permissions:
         type: object
         properties:
@@ -61711,9 +61688,6 @@ definitions:
       ci_restrict_pipeline_cancellation_role:
         type: string
         description: Roles allowed to cancel pipelines and jobs.
-      web_based_commit_signing_enabled:
-        type: boolean
-        description: Enable web based commit signing for this project
     description: Update an existing project
   postApiV4ProjectsIdShare:
     type: object
@@ -62687,20 +62661,15 @@ definitions:
           in the changelog
         default: Changelog
         example: Changelog
+      branch:
+        type: string
+        description: The branch to commit the changelog changes to
+        example: main
       config_file:
         type: string
         description: The file path to the configuration file as stored in the project's
           Git repository. Defaults to '.gitlab/changelog_config.yml'
         example: ".gitlab/changelog_config.yml"
-      config_file_ref:
-        type: string
-        description: The git reference (for example, branch) where the changelog configuration
-          file is defined. Defaults to the default repository branch.
-        example: main
-      branch:
-        type: string
-        description: The branch to commit the changelog changes to
-        example: main
       file:
         type: string
         description: The file to commit the changelog changes to
@@ -63695,12 +63664,6 @@ definitions:
       status:
         type: string
         example: online
-      job_execution_status:
-        type: string
-        enum:
-        - active
-        - idle
-        example: idle
       tag_list:
         type: string
       run_untagged:

@@ -2590,7 +2590,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
           { key: 'CI_PROJECT_REPOSITORY_LANGUAGES', value: project.repository_languages.map(&:name).join(',').downcase, public: true, masked: false },
           { key: 'CI_PROJECT_CLASSIFICATION_LABEL', value: project.external_authorization_classification_label, public: true, masked: false },
           { key: 'CI_DEFAULT_BRANCH', value: project.default_branch, public: true, masked: false },
-          { key: 'CI_DEFAULT_BRANCH_SLUG', value: Gitlab::Utils.slugify(project.default_branch.to_s), public: true, masked: false },
           { key: 'CI_CONFIG_PATH', value: project.ci_config_path_or_default, public: true, masked: false },
           { key: 'CI_PAGES_DOMAIN', value: Gitlab.config.pages.host, public: true, masked: false },
           { key: 'CI_PAGES_HOSTNAME', value: pages_hostname, public: true, masked: false },
@@ -6205,7 +6204,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
     before do
       allow(::Ci::JobToken::Jwt).to receive(:encode).with(build).and_return(jwt_token)
       build.set_token(database_token)
-      allow(build).to receive_message_chain(:user, :composite_identity_enforced?).and_return(composite_identity?)
+      allow(build).to receive_message_chain(:user, :has_composite_identity?).and_return(composite_identity?)
       allow(build).to receive_message_chain(:namespace, :root_ancestor, :namespace_settings, :jwt_ci_cd_job_token_enabled?)
         .and_return(jwt_enabled?)
     end

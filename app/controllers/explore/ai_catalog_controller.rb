@@ -2,7 +2,7 @@
 
 module Explore
   class AiCatalogController < Explore::ApplicationController
-    feature_category :workflow_catalog
+    feature_category :duo_workflow
     before_action :check_feature_flag
 
     private

@@ -42,6 +42,10 @@ class GroupsController < Groups::ApplicationController
     push_frontend_feature_flag(:work_item_status_feature_flag, group&.root_ancestor)
   end
 
+  before_action only: :merge_requests do
+    push_frontend_feature_flag(:mr_approved_filter, type: :ops)
+  end
+
   skip_cross_project_access_check :index, :new, :create, :edit, :update, :destroy
   # When loading show as an atom feed, we render events that could leak cross
   # project information
@@ -172,10 +176,7 @@ class GroupsController < Groups::ApplicationController
   end
 
   def destroy
-    if group.self_deletion_scheduled? &&
-        ::Gitlab::Utils.to_boolean(params.permit(:permanently_remove)[:permanently_remove])
-      return destroy_immediately
-    end
+    return destroy_immediately if group.marked_for_deletion? && ::Gitlab::Utils.to_boolean(params[:permanently_remove])
 
     result = ::Groups::MarkForDeletionService.new(group, current_user).execute
 
@@ -209,7 +210,7 @@ class GroupsController < Groups::ApplicationController
   end
 
   def restore
-    return render_404 unless group.self_deletion_scheduled?
+    return render_404 unless group.marked_for_deletion?
 
     result = ::Groups::RestoreService.new(group, current_user).execute
 
