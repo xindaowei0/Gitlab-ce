@@ -9,7 +9,7 @@ class ProjectSetting < ApplicationRecord
   include AfterCommitQueue
   include SafelyChangeColumnDefault
 
-  columns_changing_default :spp_repository_pipeline_access
+  columns_changing_default :protect_merge_request_pipelines
 
   ALLOWED_TARGET_PLATFORMS = %w[ios osx tvos watchos android].freeze
 

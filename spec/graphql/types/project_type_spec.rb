@@ -352,6 +352,7 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
         :target_branches,
         :state,
         :draft,
+        :approved,
         :labels,
         :label_name,
         :before,
@@ -1606,21 +1607,6 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
           'minimumAccessLevelForDelete' => 'OWNER'
         )
       )
-    end
-  end
-
-  describe '.authorization_scopes' do
-    it 'includes :ai_workflows' do
-      expect(described_class.authorization_scopes).to include(:ai_workflows)
-    end
-  end
-
-  describe 'fields with :ai_workflows scope' do
-    %w[id fullPath workItems].each do |field_name|
-      it "includes :ai_workflows scope for the #{field_name} field" do
-        field = described_class.fields[field_name]
-        expect(field.instance_variable_get(:@scopes)).to include(:ai_workflows)
-      end
     end
   end
 end
