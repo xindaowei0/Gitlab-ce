@@ -425,6 +425,7 @@ CREATE TABLE users (
     color_mode_id smallint DEFAULT 1 NOT NULL,
     last_access_from_pipl_country_at timestamp with time zone,
     composite_identity_enforced boolean DEFAULT false NOT NULL,
+    organization_id bigint NOT NULL,
     CONSTRAINT check_061f6f1c91 CHECK ((project_view IS NOT NULL)),
     CONSTRAINT check_0dd5948e38 CHECK ((user_type IS NOT NULL)),
     CONSTRAINT check_3a60c18afc CHECK ((hide_no_password IS NOT NULL)),
@@ -10796,8 +10797,7 @@ CREATE TABLE bulk_import_configurations (
     encrypted_access_token_iv text,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
-    organization_id bigint,
-    CONSTRAINT check_cd24605431 CHECK ((organization_id IS NOT NULL))
+    organization_id bigint
 );
 
 CREATE SEQUENCE bulk_import_configurations_id_seq
@@ -20324,8 +20324,7 @@ CREATE TABLE plan_limits (
     import_placeholder_user_limit_tier_1 integer DEFAULT 0 NOT NULL,
     import_placeholder_user_limit_tier_2 integer DEFAULT 0 NOT NULL,
     import_placeholder_user_limit_tier_3 integer DEFAULT 0 NOT NULL,
-    import_placeholder_user_limit_tier_4 integer DEFAULT 0 NOT NULL,
-    ci_max_artifact_size_slsa_provenance_statement bigint DEFAULT 0 NOT NULL
+    import_placeholder_user_limit_tier_4 integer DEFAULT 0 NOT NULL
 );
 
 CREATE SEQUENCE plan_limits_id_seq
@@ -21666,7 +21665,7 @@ CREATE TABLE project_settings (
     duo_features_enabled boolean DEFAULT true NOT NULL,
     require_reauthentication_to_approve boolean,
     observability_alerts_enabled boolean DEFAULT true NOT NULL,
-    spp_repository_pipeline_access boolean DEFAULT true,
+    spp_repository_pipeline_access boolean,
     max_number_of_vulnerabilities integer,
     pages_primary_domain text,
     extended_prat_expiry_webhooks_execute boolean DEFAULT false NOT NULL,
@@ -38112,6 +38111,8 @@ CREATE INDEX index_users_on_managing_group_id ON users USING btree (managing_gro
 CREATE INDEX index_users_on_name ON users USING btree (name);
 
 CREATE INDEX index_users_on_name_trigram ON users USING gin (name gin_trgm_ops);
+
+CREATE INDEX index_users_on_organization_id ON users USING btree (organization_id);
 
 CREATE INDEX index_users_on_public_email_excluding_null_and_empty ON users USING btree (public_email) WHERE (((public_email)::text <> ''::text) AND (public_email IS NOT NULL));
 

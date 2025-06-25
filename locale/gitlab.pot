@@ -1123,6 +1123,9 @@ msgstr ""
 msgid "%{labelStart}Validity check:%{labelEnd} %{validityCheck}"
 msgstr ""
 
+msgid "%{label_for_message} unavailable"
+msgstr ""
+
 msgid "%{label_name} is locked and was not removed"
 msgstr ""
 
@@ -5155,7 +5158,7 @@ msgstr ""
 msgid "AdminUsers|Could not load custom admin roles."
 msgstr ""
 
-msgid "AdminUsers|Could not load user membership counts. Please refresh the page to try again."
+msgid "AdminUsers|Could not load user group counts. Please refresh the page to try again."
 msgstr ""
 
 msgid "AdminUsers|Create"
@@ -6602,9 +6605,6 @@ msgstr ""
 msgid "Allow access to members of the following group"
 msgstr ""
 
-msgid "Allow access to pipelines and job details, including output logs and artifacts, based on your project's visibility settings."
-msgstr ""
-
 msgid "Allow access to the following IP addresses"
 msgstr ""
 
@@ -6651,6 +6651,9 @@ msgid "Allow projects and subgroups to override the group setting"
 msgstr ""
 
 msgid "Allow projects to enable secret push protection. This does not enable secret push protection."
+msgstr ""
+
+msgid "Allow public access to pipelines and job details, including output logs and artifacts."
 msgstr ""
 
 msgid "Allow secret push protection"
@@ -10406,6 +10409,9 @@ msgid "Blocked work items are not available for the current subscription tier"
 msgstr ""
 
 msgid "Blocking"
+msgstr ""
+
+msgid "Blocking epics"
 msgstr ""
 
 msgid "Blocking issues"
@@ -25151,10 +25157,16 @@ msgstr ""
 msgid "Epics|Something went wrong while fetching child epics."
 msgstr ""
 
+msgid "Epics|Something went wrong while fetching epics list."
+msgstr ""
+
 msgid "Epics|Something went wrong while moving item."
 msgstr ""
 
 msgid "Epics|Something went wrong while ordering item."
+msgstr ""
+
+msgid "Epics|Something went wrong while updating epics."
 msgstr ""
 
 msgid "Epics|This will also remove any descendents of %{bStart}%{targetEpicTitle}%{bEnd} from %{bStart}%{parentEpicTitle}%{bEnd}. Are you sure?"
@@ -28029,9 +28041,6 @@ msgstr ""
 msgid "Geo|Resync all %{type}"
 msgstr ""
 
-msgid "Geo|Reverification was scheduled successfully"
-msgstr ""
-
 msgid "Geo|Reverify"
 msgstr ""
 
@@ -28156,9 +28165,6 @@ msgid "Geo|There was an error fetching the Sites's Groups"
 msgstr ""
 
 msgid "Geo|There was an error fetching this replicable's details"
-msgstr ""
-
-msgid "Geo|There was an error reverifying this replicable"
 msgstr ""
 
 msgid "Geo|There was an error saving this Geo Site"
@@ -28462,6 +28468,9 @@ msgid "GitLab Import"
 msgstr ""
 
 msgid "GitLab KAS"
+msgstr ""
+
+msgid "GitLab Logo"
 msgstr ""
 
 msgid "GitLab Next|Next"
@@ -29303,9 +29312,6 @@ msgstr ""
 msgid "GlobalSearch|Source branch"
 msgstr ""
 
-msgid "GlobalSearch|Target branch"
-msgstr ""
-
 msgid "GlobalSearch|Tasks"
 msgstr ""
 
@@ -29319,9 +29325,6 @@ msgid "GlobalSearch|Tip:"
 msgstr ""
 
 msgid "GlobalSearch|Toggle if results have source branch included or excluded"
-msgstr ""
-
-msgid "GlobalSearch|Toggle if results have target branch included or excluded"
 msgstr ""
 
 msgid "GlobalSearch|Type %{kbdOpen}/%{kbdClose} to search"
@@ -38746,7 +38749,7 @@ msgstr ""
 msgid "MergeRequestApprovals|Enforce %{link_start}separation of duties%{link_end} for all projects."
 msgstr ""
 
-msgid "MergeRequestApprovals|Enforce %{separationLinkStart}separation of duties%{separationLinkEnd} for all projects. %{learnLinkStart}Learn more%{learnLinkEnd}."
+msgid "MergeRequestApprovals|Enforce %{separationLinkStart}separation of duties%{separationLinkEnd} for all projects. %{learnLinkStart}Learn more.%{learnLinkEnd}"
 msgstr ""
 
 msgid "MergeRequestDiffs|Commenting on lines %{selectStart}start%{selectEnd} to %{end}"
@@ -48110,6 +48113,9 @@ msgstr ""
 msgid "Project has not been marked for deletion"
 msgstr ""
 
+msgid "Project has too many %{label_for_message} to search"
+msgstr ""
+
 msgid "Project import requests"
 msgstr ""
 
@@ -48195,9 +48201,6 @@ msgid "Project was not found or you do not have permission to add this project t
 msgstr ""
 
 msgid "Project with ID %{project_id} not found"
-msgstr ""
-
-msgid "Project-based pipeline visibility"
 msgstr ""
 
 msgid "Project:Branches: %{source_project_path}:%{source_branch} to %{target_project_path}:%{target_branch}"
@@ -50400,6 +50403,9 @@ msgid "Public Access Help"
 msgstr ""
 
 msgid "Public deploy keys"
+msgstr ""
+
+msgid "Public pipelines"
 msgstr ""
 
 msgid "Public projects are an easy way to allow everyone to have read-only access."
@@ -55018,25 +55024,10 @@ msgstr ""
 msgid "SecretDetection|Use secret detection exclusions to specify file paths, raw values, and regex that should be excluded by secret detection in this project. %{linkStart}Learn more.%{linkEnd}"
 msgstr ""
 
-msgid "SecretDetection|Validate tokens using third-party API calls. When the pipeline is complete, your tokens are labeled Active, Possibly active, or Inactive. You must have pipeline secret detection enabled."
-msgstr ""
-
-msgid "SecretDetection|Validity checks"
-msgstr ""
-
-msgid "SecretDetection|Validity checks disabled"
-msgstr ""
-
-msgid "SecretDetection|Validity checks enabled"
-msgstr ""
-
 msgid "SecretDetection|Warning: Potential secret detected"
 msgid_plural "SecretDetection|Warning: Potential secrets detected"
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "SecretDetection|What are validity checks?"
-msgstr ""
 
 msgid "Secrets"
 msgstr ""
@@ -59641,9 +59632,6 @@ msgstr ""
 msgid "Something went wrong, unable to search projects"
 msgstr ""
 
-msgid "Something went wrong."
-msgstr ""
-
 msgid "Something went wrong. Please try again later"
 msgstr ""
 
@@ -63752,9 +63740,6 @@ msgid "This user has no identities"
 msgstr ""
 
 msgid "This user has previously committed to the %{name} project."
-msgstr ""
-
-msgid "This user has the %{access} role in the %{name} group."
 msgstr ""
 
 msgid "This user has the %{access} role in the %{name} project."

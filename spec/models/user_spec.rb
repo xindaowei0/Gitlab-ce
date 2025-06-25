@@ -8945,6 +8945,12 @@ RSpec.describe User, feature_category: :user_profile do
     end
   end
 
+  describe '#has_composite_identity?' do
+    it 'is false' do
+      expect(build(:user).has_composite_identity?).to be false
+    end
+  end
+
   describe 'color_mode_id' do
     context 'when theme_id is 11' do
       let(:user) { build(:user, theme_id: 11) }
@@ -9304,6 +9310,13 @@ RSpec.describe User, feature_category: :user_profile do
 
       user_with_pin.support_pin
       user_with_pin.support_pin_expires_at
+    end
+  end
+
+  context 'with loose foreign key on user.organization_id' do
+    it_behaves_like 'cleanup by a loose foreign key' do
+      let_it_be(:parent) { create(:organization) }
+      let_it_be(:model) { create(:user, created_by_organization: parent) }
     end
   end
 end
