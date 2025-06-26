@@ -9,31 +9,31 @@ RSpec.describe RuboCop::Cop::DefaultScope do
   end
 
   it 'flags the use of default_scope with a constant receiver' do
-    expect_offense(<<~RUBY)
+    expect_offense(<<~SOURCE)
       User.default_scope
       ^^^^^^^^^^^^^^^^^^ Do not use `default_scope`, [...]
-    RUBY
+    SOURCE
   end
 
   it 'flags the use of default_scope with a nil receiver' do
-    expect_offense(<<~RUBY)
+    expect_offense(<<~SOURCE)
       class Foo ; default_scope ; end
                   ^^^^^^^^^^^^^ Do not use `default_scope`, [...]
-    RUBY
+    SOURCE
   end
 
   it 'flags the use of default_scope when passing arguments' do
-    expect_offense(<<~RUBY)
+    expect_offense(<<~SOURCE)
       class Foo ; default_scope(:foo) ; end
                   ^^^^^^^^^^^^^^^^^^^ Do not use `default_scope`, [...]
-    RUBY
+    SOURCE
   end
 
   it 'flags the use of default_scope when passing a block' do
-    expect_offense(<<~RUBY)
+    expect_offense(<<~SOURCE)
       class Foo ; default_scope { :foo } ; end
                   ^^^^^^^^^^^^^ Do not use `default_scope`, [...]
-    RUBY
+    SOURCE
   end
 
   it 'ignores the use of default_scope with a local variable receiver' do

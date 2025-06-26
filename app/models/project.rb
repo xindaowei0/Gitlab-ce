@@ -2740,7 +2740,6 @@ class Project < ApplicationRecord
         .append(key: 'CI_PROJECT_REPOSITORY_LANGUAGES', value: repository_languages.map(&:name).join(',').downcase)
         .append(key: 'CI_PROJECT_CLASSIFICATION_LABEL', value: external_authorization_classification_label)
         .append(key: 'CI_DEFAULT_BRANCH', value: default_branch)
-        .append(key: 'CI_DEFAULT_BRANCH_SLUG', value: Gitlab::Utils.slugify(default_branch.to_s))
         .append(key: 'CI_CONFIG_PATH', value: ci_config_path_or_default)
     end
   end
@@ -2942,17 +2941,7 @@ class Project < ApplicationRecord
   end
 
   def archived
-    super && !self_deletion_scheduled?
-  end
-
-  def self_or_ancestors_archived?
-    BatchLoader.for(id).batch(default_value: false) do |project_ids, loader|
-      Project
-        .self_or_ancestors_archived
-        .where(id: project_ids)
-        .pluck(:id)
-        .each { |project_id| loader.call(project_id, true) }
-    end
+    super && !marked_for_deletion?
   end
 
   def renamed?
@@ -3627,11 +3616,6 @@ class Project < ApplicationRecord
     namespace.root_ancestor.namespace_settings&.job_token_policies_enabled?
   end
   strong_memoize_attr :job_token_policies_enabled?
-
-  # Overridden for EE
-  def licensed_ai_features_available?
-    false
-  end
 
   private
 

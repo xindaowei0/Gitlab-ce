@@ -30,9 +30,7 @@ class ForkNamespaceEntity < Grape::Entity
     markdown_description(namespace)
   end
 
-  # Deprecated in favor of :self_deletion_scheduled
-  expose :self_deletion_scheduled?, as: :marked_for_deletion
-  expose :self_deletion_scheduled?, as: :self_deletion_scheduled
+  expose :marked_for_deletion?, as: :marked_for_deletion
 
   private
 
