@@ -240,56 +240,101 @@ describe('PipelineSecretDetectionFeatureCard component', () => {
   });
 
   describe('validity checks section', () => {
-    beforeEach(() => {
-      feature = makeFeature({ available: true });
+    const makeProvide = (flag, license) => ({
+      glFeatures: { validityChecks: flag },
+      validityChecksAvailable: flag && license,
     });
 
-    it('is shown when feature flag is enabled', () => {
-      createComponent({}, { glFeatures: { validityChecks: true } });
-      expect(findValidityChecksSection().exists()).toBe(true);
-    });
+    describe.each`
+      featureFlag | licensed | visible
+      ${true}     | ${true}  | ${true}
+      ${true}     | ${false} | ${false}
+      ${false}    | ${true}  | ${false}
+      ${false}    | ${false} | ${false}
+    `('when FF=$featureFlag and license=$licensed', ({ featureFlag, licensed, visible }) => {
+      beforeEach(() => {
+        feature = makeFeature({ available: true });
+        createComponent({}, makeProvide(featureFlag, licensed));
+      });
 
-    it('is not shown when feature flag is disabled', () => {
-      createComponent({}, { glFeatures: { validityChecks: false } });
-      expect(findValidityChecksSection().exists()).toBe(false);
-    });
+      it(`shouldRenderValidityChecks is ${featureFlag && licensed}`, () => {
+        expect(wrapper.vm.shouldRenderValidityChecks).toBe(featureFlag && licensed);
+      });
 
-    it('is not shown when feature is unavailable', () => {
-      feature = makeFeature({ available: false });
-      createComponent({}, { glFeatures: { validityChecks: true } });
-      expect(findValidityChecksSection().exists()).toBe(false);
+      it(`${visible ? 'renders' : 'hides'} the validity‐checks section`, () => {
+        expect(findValidityChecksSection().exists()).toBe(visible);
+      });
     });
 
     describe('validity checks toggle', () => {
       it('has the correct default value when validityChecksEnabled is true', () => {
-        createComponent({}, { validityChecksEnabled: true });
+        feature = makeFeature({ available: true, configured: true });
+        createComponent(
+          {},
+          {
+            glFeatures: { validityChecks: true },
+            validityChecksAvailable: true,
+            validityChecksEnabled: true,
+            userIsProjectAdmin: true,
+          },
+        );
         const toggle = findValidityChecksToggle();
         expect(toggle.props('value')).toBe(true);
       });
 
       it('has the correct default value when validityChecksEnabled is false', () => {
-        createComponent({}, { validityChecksEnabled: false });
+        feature = makeFeature({ available: true, configured: true });
+        createComponent(
+          {},
+          {
+            glFeatures: { validityChecks: true },
+            validityChecksAvailable: true,
+            validityChecksEnabled: false,
+            userIsProjectAdmin: true,
+          },
+        );
         const toggle = findValidityChecksToggle();
         expect(toggle.props('value')).toBe(false);
       });
 
-      it('is unlocked when validityChecksAvailable is true and pipeline secret detection is configured', () => {
+      it('is unlocked when validity checks available, pipeline detection is configured, and user is project admin', () => {
         feature = makeFeature({ available: true, configured: true });
-        createComponent({}, { validityChecksAvailable: true });
+        createComponent(
+          {},
+          {
+            glFeatures: { validityChecks: true },
+            validityChecksAvailable: true,
+            userIsProjectAdmin: true,
+          },
+        );
         const toggle = findValidityChecksToggle();
         expect(toggle.props('disabled')).toBe(false);
       });
 
-      it('is locked when validityChecksAvailable is false', () => {
-        feature = makeFeature({ available: true, configured: true });
-        createComponent({}, { validityChecksAvailable: false });
+      it('is locked when pipeline secret detection is not configured', () => {
+        feature = makeFeature({ available: true, configured: false });
+        createComponent(
+          {},
+          {
+            glFeatures: { validityChecks: true },
+            validityChecksAvailable: true,
+            userIsProjectAdmin: true,
+          },
+        );
         const toggle = findValidityChecksToggle();
         expect(toggle.props('disabled')).toBe(true);
       });
 
-      it('is locked when pipeline secret detection is not configured', () => {
-        feature = makeFeature({ available: true, configured: false });
-        createComponent({}, { validityChecksAvailable: true });
+      it('is locked when user is not project admin', () => {
+        feature = makeFeature({ available: true, configured: true });
+        createComponent(
+          {},
+          {
+            glFeatures: { validityChecks: true },
+            validityChecksAvailable: true,
+            userIsProjectAdmin: false,
+          },
+        );
         const toggle = findValidityChecksToggle();
         expect(toggle.props('disabled')).toBe(true);
       });
