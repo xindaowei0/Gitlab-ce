@@ -631,6 +631,17 @@ describe('Create work item component', () => {
       it('renders the work item milestone widget', () => {
         expect(findMilestoneWidget().exists()).toBe(true);
       });
+
+      it('renders the work item parent widget', () => {
+        expect(findParentWidget().exists()).toBe(true);
+        expect(findParentWidget().props('allowedParentTypesForNewWorkItem')).toEqual([
+          {
+            id: 'gid://gitlab/WorkItems::Type/8',
+            name: 'Epic',
+            __typename: 'WorkItemType',
+          },
+        ]);
+      });
     });
   });
 
