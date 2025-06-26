@@ -34,6 +34,10 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
   before_action :authenticate_user!, only: [:assign_related_issues]
   before_action :check_user_can_push_to_source_branch!, only: [:rebase]
 
+  before_action only: :index do
+    push_frontend_feature_flag(:mr_approved_filter, type: :ops)
+  end
+
   before_action only: [:show, :diffs, :rapid_diffs, :reports] do
     push_frontend_feature_flag(:mr_experience_survey, project)
     push_frontend_feature_flag(:mr_pipelines_graphql, project)
@@ -104,11 +108,13 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
   def rapid_diffs
     return render_404 unless rapid_diffs_page_enabled?
 
-    @rapid_diffs_presenter = ::RapidDiffs::MergeRequestPresenter.new(
-      @merge_request,
-      diff_view,
-      diff_options
-    )
+    streaming_offset = 5
+    @reload_stream_url = diffs_stream_url(@merge_request)
+    @stream_url = diffs_stream_url(@merge_request, streaming_offset, diff_view)
+    @diffs_slice = @merge_request.first_diffs_slice(streaming_offset, diff_options)
+    @diff_files_endpoint = diff_files_metadata_namespace_project_merge_request_path
+    @diff_file_endpoint = diff_file_namespace_project_merge_request_path
+    @diffs_stats_endpoint = diffs_stats_namespace_project_merge_request_path
 
     show_merge_request
   end
@@ -674,6 +680,16 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
 
     payload[:metadata] ||= {}
     payload[:metadata]['meta.diffs_files_count'] = @merge_request.merge_request_diff.files_count
+  end
+
+  def diffs_stream_resource_url(merge_request, offset, diff_view)
+    diffs_stream_namespace_project_merge_request_path(
+      id: merge_request.iid,
+      project_id: merge_request.project.to_param,
+      namespace_id: merge_request.project.namespace.to_param,
+      offset: offset,
+      view: diff_view
+    )
   end
 
   def display_limit_warnings

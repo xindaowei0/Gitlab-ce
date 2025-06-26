@@ -12,13 +12,10 @@ export default () => {
     return false;
   }
 
-  const { reviewRequestedPath, assignedToYouPath, duoCodeReviewBotUsername } = el.dataset;
+  const { reviewRequestedPath, assignedToYouPath } = el.dataset;
 
   return new Vue({
     el,
-    provide: {
-      duoCodeReviewBotUsername,
-    },
     apolloProvider: new VueApollo({
       defaultClient: createDefaultClient(),
     }),

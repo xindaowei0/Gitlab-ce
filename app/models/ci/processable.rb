@@ -166,7 +166,7 @@ module Ci
       # ignore the persisted `scoped_user_id`, because that is propagated
       # together with `options` to cloned jobs.
       # We also handle the case where `user` is `nil` (legacy behavior in specs).
-      return unless user&.composite_identity_enforced?
+      return unless user&.has_composite_identity?
 
       User.find_by_id(options[:scoped_user_id])
     end
@@ -176,10 +176,6 @@ module Ci
       return false if retried? || archived? || deployment_rejected?
 
       success? || failed? || canceled? || canceling?
-    end
-
-    def archived?(...)
-      degenerated? || super
     end
 
     def aggregated_needs_names

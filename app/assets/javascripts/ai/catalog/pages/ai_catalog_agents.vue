@@ -1,11 +1,14 @@
 <script>
+import { GlLink, GlSkeletonLoader } from '@gitlab/ui';
+import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import aiCatalogAgentsQuery from '../graphql/ai_catalog_agents.query.graphql';
-import AiCatalogList from '../components/ai_catalog_list.vue';
+import { AI_CATALOG_AGENTS_SHOW_ROUTE } from '../router/constants';
 
 export default {
   name: 'AiCatalogAgents',
   components: {
-    AiCatalogList,
+    GlLink,
+    GlSkeletonLoader,
   },
   apollo: {
     aiCatalogAgents: {
@@ -23,9 +26,31 @@ export default {
       return this.$apollo.queries.aiCatalogAgents.loading;
     },
   },
+  methods: {
+    formatId(id) {
+      return getIdFromGraphQLId(id);
+    },
+  },
+  showRoute: AI_CATALOG_AGENTS_SHOW_ROUTE,
 };
 </script>
-
 <template>
-  <ai-catalog-list :is-loading="isLoading" :items="aiCatalogAgents" />
+  <div>
+    <div v-if="isLoading">
+      <gl-skeleton-loader />
+    </div>
+    <div v-else>
+      <!-- Replace this content with generic visualization component -->
+      <ul v-for="agent in aiCatalogAgents" :key="agent.id">
+        <li>
+          <gl-link :to="{ name: $options.showRoute, params: { id: formatId(agent.id) } }">
+            {{ agent.name }}
+          </gl-link>
+          <p>
+            {{ agent.description }}
+          </p>
+        </li>
+      </ul>
+    </div>
+  </div>
 </template>

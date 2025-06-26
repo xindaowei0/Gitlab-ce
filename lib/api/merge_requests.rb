@@ -128,12 +128,18 @@ module API
       end
 
       def automatically_mergeable?(auto_merge, merge_request)
-        return unless auto_merge
-
         available_strategies = AutoMergeService.new(merge_request.project,
           current_user).available_strategies(merge_request)
 
-        available_strategies.include?(merge_request.default_auto_merge_strategy)
+        auto_merge && available_strategies.include?(merge_request.default_auto_merge_strategy)
+      end
+
+      def immediately_mergeable?(auto_merge, merge_request)
+        if auto_merge
+          merge_request.diff_head_pipeline_success?
+        else
+          merge_request.mergeable_state?
+        end
       end
 
       def serializer_options_for(merge_requests)
@@ -460,16 +466,23 @@ module API
       end
       get ':id/merge_requests/:merge_request_iid/commits', feature_category: :code_review_workflow, urgency: :low do
         merge_request = find_merge_request_with_access(params[:merge_request_iid])
+        project = merge_request.target_project
         merge_request_diff = merge_request.merge_request_diff
 
-        page = params[:page] > 0 ? params[:page] : 1
-        per_page = params[:per_page] > 0 ? params[:per_page] : Kaminari.config.default_per_page
-        limit = [per_page, Kaminari.config.max_per_page].min
+        if ::Feature.enabled?(:commits_from_gitaly, project)
+          page = params[:page] > 0 ? params[:page] : 1
+          per_page = params[:per_page] > 0 ? params[:per_page] : Kaminari.config.default_per_page
+          limit = [per_page, Kaminari.config.max_per_page].min
 
-        gitaly_commits = merge_request_diff.commits(limit: limit, page: page, load_from_gitaly: true)
+          gitaly_commits = merge_request_diff.commits(limit: limit, page: page, load_from_gitaly: true)
 
-        paginatable_array = Kaminari.paginate_array(gitaly_commits, total_count: merge_request_diff.commits_count).page(page).per(limit)
-        commits = paginate(paginatable_array)
+          paginatable_array = Kaminari.paginate_array(gitaly_commits, total_count: merge_request_diff.commits_count).page(page).per(limit)
+          commits = paginate(paginatable_array)
+        else
+          commits =
+            paginate(merge_request.merge_request_diff.merge_request_diff_commits)
+              .map { |commit| Commit.from_hash(commit.to_hash, merge_request.project) }
+        end
 
         present commits, with: Entities::Commit
       end
@@ -751,7 +764,7 @@ module API
 
         auto_merge = to_boolean(params[:merge_when_pipeline_succeeds]) || to_boolean(params[:auto_merge])
         automatically_mergeable = automatically_mergeable?(auto_merge, merge_request)
-        immediately_mergeable = merge_request.mergeable?
+        immediately_mergeable = immediately_mergeable?(auto_merge, merge_request)
 
         not_allowed! if !immediately_mergeable && !automatically_mergeable
 

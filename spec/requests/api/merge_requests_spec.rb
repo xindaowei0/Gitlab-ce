@@ -289,6 +289,35 @@ RSpec.describe API::MergeRequests, :aggregate_failures, feature_category: :sourc
         expect(response).to match_response_schema('public_api/v4/merge_requests')
       end
 
+      context 'with approved param' do
+        let(:approved_mr) { create(:merge_request, target_project: project, source_project: project) }
+
+        before do
+          create(:approval, merge_request: approved_mr)
+        end
+
+        it 'returns only approved merge requests' do
+          path = endpoint_path + '?approved=yes'
+
+          get api(path, user)
+
+          expect_paginated_array_response([approved_mr.id])
+        end
+
+        it 'returns only non-approved merge requests' do
+          path = endpoint_path + '?approved=no'
+
+          get api(path, user)
+
+          expect_paginated_array_response([
+            merge_request_merged.id,
+            merge_request_locked.id,
+            merge_request_closed.id,
+            merge_request.id
+          ])
+        end
+      end
+
       it 'returns an empty array if no issue matches milestone' do
         get api(endpoint_path, user), params: { milestone: '1.0.0' }
 
@@ -1788,12 +1817,13 @@ RSpec.describe API::MergeRequests, :aggregate_failures, feature_category: :sourc
       expect(json_response.first['parent_ids']).to be_present
     end
 
-    context 'when optimized_commit_storage feature flag is disabled' do
+    context 'when commits_from_gitaly and optimized_commit_storage feature flags are disabled' do
       before do
+        stub_feature_flags(commits_from_gitaly: false)
         stub_feature_flags(optimized_commit_storage: false)
       end
 
-      it 'returns a 200 with parent_ids' do
+      it 'returns a 200 without parent_ids' do
         get api("/projects/#{project.id}/merge_requests/#{merge_request.iid}/commits", user)
         commit = merge_request.merge_request_diff.last_commit
 
@@ -1801,7 +1831,8 @@ RSpec.describe API::MergeRequests, :aggregate_failures, feature_category: :sourc
         expect(json_response.size).to eq(merge_request.commits.size)
         expect(json_response.first['id']).to eq(commit.id)
         expect(json_response.first['title']).to eq(commit.title)
-        expect(json_response.first['parent_ids']).to be_present
+
+        expect(json_response.first['parent_ids']).to eq([])
       end
     end
 
@@ -3174,71 +3205,48 @@ RSpec.describe API::MergeRequests, :aggregate_failures, feature_category: :sourc
   end
 
   shared_examples 'merging with auto merge strategies' do
-    context 'when only_allow_merge_if_pipeline_succeeds is true' do
-      before do
-        project.update_attribute(:only_allow_merge_if_pipeline_succeeds, true)
-      end
+    it 'does not merge if auto merge request is passed and the pipeline has failed' do
+      create(:ci_pipeline,
+        :failed,
+        sha: merge_request.diff_head_sha,
+        merge_requests_as_head_pipeline: [merge_request])
 
-      it 'sets auto merge when the pipeline has failed' do
-        create(:ci_pipeline,
-          :failed,
-          sha: merge_request.diff_head_sha,
-          merge_requests_as_head_pipeline: [merge_request])
+      put api("/projects/#{project.id}/merge_requests/#{merge_request.iid}/merge", user), params: params
 
-        put api("/projects/#{project.id}/merge_requests/#{merge_request.iid}/merge", user), params: params
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(json_response['merge_when_pipeline_succeeds']).to eq(true)
-        expect(merge_request.reload.state).to eq('opened')
-      end
-
-      it "sets auto merge when the pipeline is active" do
-        allow_any_instance_of(MergeRequest).to receive_messages(head_pipeline: pipeline, diff_head_pipeline: pipeline)
-        allow(pipeline).to receive(:active?).and_return(true)
-
-        put api("/projects/#{project.id}/merge_requests/#{merge_request.iid}/merge", user), params: params
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(json_response['title']).to eq('Test')
-        expect(json_response['merge_when_pipeline_succeeds']).to eq(true)
-      end
-
-      it 'merges when then pipeline is succeed' do
-        create(:ci_pipeline, :success, sha: merge_request.diff_head_sha, merge_requests_as_head_pipeline: [merge_request])
-
-        put api("/projects/#{project.id}/merge_requests/#{merge_request.iid}/merge", user), params: params
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(json_response['state']).to eq('merged')
-      end
+      expect(response).to have_gitlab_http_status(:method_not_allowed)
+      expect(merge_request.reload.state).to eq('opened')
     end
 
-    context 'when only_allow_merge_if_pipeline_succeeds is false' do
-      before do
-        project.update_attribute(:only_allow_merge_if_pipeline_succeeds, false)
-      end
+    it 'merges if the head pipeline already succeeded and auto merge request is passed' do
+      create(:ci_pipeline, :success, sha: merge_request.diff_head_sha, merge_requests_as_head_pipeline: [merge_request])
 
-      it 'merges when the pipeline has failed' do
-        create(:ci_pipeline,
-          :failed,
-          sha: merge_request.diff_head_sha,
-          merge_requests_as_head_pipeline: [merge_request])
+      put api("/projects/#{project.id}/merge_requests/#{merge_request.iid}/merge", user), params: params
 
-        put api("/projects/#{project.id}/merge_requests/#{merge_request.iid}/merge", user), params: params
+      expect(response).to have_gitlab_http_status(:ok)
+      expect(json_response['state']).to eq('merged')
+    end
 
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(merge_request.reload.state).to eq('merged')
-      end
+    it "enables auto merge if the pipeline is active" do
+      allow_any_instance_of(MergeRequest).to receive_messages(head_pipeline: pipeline, diff_head_pipeline: pipeline)
+      allow(pipeline).to receive(:active?).and_return(true)
 
-      it "merges when the pipeline is active" do
-        allow_any_instance_of(MergeRequest).to receive_messages(head_pipeline: pipeline, diff_head_pipeline: pipeline)
-        allow(pipeline).to receive(:active?).and_return(true)
+      put api("/projects/#{project.id}/merge_requests/#{merge_request.iid}/merge", user), params: params
 
-        put api("/projects/#{project.id}/merge_requests/#{merge_request.iid}/merge", user), params: params
+      expect(response).to have_gitlab_http_status(:ok)
+      expect(json_response['title']).to eq('Test')
+      expect(json_response['merge_when_pipeline_succeeds']).to eq(true)
+    end
 
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(merge_request.reload.state).to eq('merged')
-      end
+    it "enables auto merge if the pipeline is active and only_allow_merge_if_pipeline_succeeds is true" do
+      allow_any_instance_of(MergeRequest).to receive_messages(head_pipeline: pipeline, diff_head_pipeline: pipeline)
+      allow(pipeline).to receive(:active?).and_return(true)
+      project.update_attribute(:only_allow_merge_if_pipeline_succeeds, true)
+
+      put api("/projects/#{project.id}/merge_requests/#{merge_request.iid}/merge", user), params: params
+
+      expect(response).to have_gitlab_http_status(:ok)
+      expect(json_response['title']).to eq('Test')
+      expect(json_response['merge_when_pipeline_succeeds']).to eq(true)
     end
   end
 
@@ -3280,15 +3288,15 @@ RSpec.describe API::MergeRequests, :aggregate_failures, feature_category: :sourc
       end
     end
 
-    it "returns 405 if branch can't be merged" do
+    it "returns 422 if branch can't be merged" do
       allow_next_found_instance_of(MergeRequest) do |merge_request|
-        allow(merge_request).to receive(:mergeable?).and_return(false)
+        allow(merge_request).to receive(:can_be_merged?).and_return(false)
       end
 
       put api("/projects/#{project.id}/merge_requests/#{merge_request.iid}/merge", user)
 
-      expect(response).to have_gitlab_http_status(:method_not_allowed)
-      expect(json_response['message']).to eq('405 Method Not Allowed')
+      expect(response).to have_gitlab_http_status(:unprocessable_entity)
+      expect(json_response['message']).to eq('Branch cannot be merged')
     end
 
     it "returns 405 if merge_request is not open" do

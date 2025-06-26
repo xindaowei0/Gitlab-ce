@@ -221,13 +221,13 @@ describe('TodosWidget', () => {
       createComponent();
       todosQuerySuccessHandler.mockClear();
 
-      await findFilterDropdown().vm.$emit('select', 'assigned');
+      await findFilterDropdown().vm.$emit('select', 'build_failed');
       await waitForPromises();
 
       expect(todosQuerySuccessHandler).toHaveBeenCalledWith({
         first: 5,
         state: ['pending'],
-        action: ['assigned'],
+        action: ['build_failed'],
       });
     });
 

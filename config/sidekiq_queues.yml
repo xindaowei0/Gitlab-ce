@@ -29,8 +29,6 @@
   - 1
 - - admin_emails
   - 1
-- - ai_knowledge_graph_indexing_task
-  - 1
 - - ai_repository_xray_scan_dependencies
   - 1
 - - analytics_code_review_metrics
@@ -625,8 +623,6 @@
   - 1
 - - merge_requests_policy_violations_detected_audit_event
   - 1
-- - merge_requests_policy_violations_resolved_audit_event
-  - 1
 - - merge_requests_process_auto_merge_from_event
   - 1
 - - merge_requests_process_draft_note_published
@@ -936,8 +932,6 @@
 - - security_policies_project_transfer
   - 1
 - - security_process_scan_result_policy
-  - 1
-- - security_recreate_orchestration_configuration
   - 1
 - - security_refresh_compliance_framework_security_policies
   - 1
