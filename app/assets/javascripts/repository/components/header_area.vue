@@ -189,9 +189,6 @@ export default {
     showCompactCodeDropdown() {
       return this.glFeatures.directoryCodeDropdownUpdates;
     },
-    showBlobControls() {
-      return this.$route.params.path && this.$route.name === 'blobPathDecoded';
-    },
   },
   methods: {
     onInput(selectedRef) {
@@ -223,7 +220,6 @@ export default {
         data-testid="ref-dropdown-container"
         :project-id="projectId"
         :value="refSelectorValue"
-        :default-branch="rootRef"
         use-symbolic-ref-names
         :query-params="refSelectorQueryParams"
         @input="onInput"
@@ -276,11 +272,7 @@ export default {
       </h1>
 
       <!-- Tree controls -->
-      <div
-        v-if="!showBlobControls"
-        class="tree-controls gl-mb-3 gl-flex gl-flex-wrap gl-gap-3 sm:gl-mb-0"
-        data-testid="tree-controls-container"
-      >
+      <div v-if="isTreeView" class="tree-controls gl-mb-3 gl-flex gl-flex-wrap gl-gap-3 sm:gl-mb-0">
         <add-to-tree
           v-if="!isReadmeView && showCompactCodeDropdown"
           class="gl-hidden sm:gl-block"
@@ -300,7 +292,7 @@ export default {
           :upload-path="uploadPath"
           :new-dir-path="newDirPath"
         />
-        <!-- EE lock directory -->
+        <!-- EE: = render_if_exists 'projects/tree/lock_link' -->
         <lock-directory-button
           v-if="!isRoot"
           :project-path="projectPath"
@@ -419,7 +411,6 @@ export default {
 
       <!-- Blob controls -->
       <blob-controls
-        v-if="showBlobControls"
         :project-path="projectPath"
         :project-id-as-number="projectIdAsNumber"
         :ref-type="getRefType"

@@ -3,34 +3,26 @@
 module Gitlab
   module Redis
     class CursorStore
-      def initialize(namespace, ttl: 1.hour)
-        @namespace = namespace
+      def initialize(cache_key, ttl: 1.hour)
+        @cache_key = cache_key
         @ttl = ttl.to_i
       end
 
       def commit(payload)
         Gitlab::Redis::SharedState.with do |redis|
-          redis.set(cache_key, payload.to_json, ex: ttl)
+          redis.hset(cache_key, payload, ex: ttl)
         end
       end
 
       def cursor
-        Gitlab::Json.parse(value_on_redis).to_h
+        Gitlab::Redis::SharedState.with do |redis|
+          redis.hgetall(cache_key)
+        end.except('ex')
       end
 
       private
 
-      attr_reader :namespace, :ttl
-
-      def cache_key
-        "CursorStore:#{namespace}"
-      end
-
-      def value_on_redis
-        Gitlab::Redis::SharedState.with do |redis|
-          redis.get(cache_key)
-        end
-      end
+      attr_reader :cache_key, :ttl
     end
   end
 end

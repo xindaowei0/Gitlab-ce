@@ -1,5 +1,4 @@
-export const renderGlql = async (els = []) => {
-  if (els.length === 0) return;
+export const renderGlql = async (els) => {
   const { default: render } = await import(/* webpackChunkName: 'glql' */ '~/glql');
-  render(els);
+  return render(els);
 };

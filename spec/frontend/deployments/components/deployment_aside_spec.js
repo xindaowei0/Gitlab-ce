@@ -1,5 +1,4 @@
 import { GlBreakpointInstance as bp } from '@gitlab/ui/dist/utils';
-import { GlLink } from '@gitlab/ui';
 import { nextTick } from 'vue';
 import mockDeploymentFixture from 'test_fixtures/graphql/deployments/graphql/queries/deployment.query.graphql.json';
 import mockEnvironmentFixture from 'test_fixtures/graphql/deployments/graphql/queries/environment.query.graphql.json';
@@ -32,7 +31,6 @@ describe('~/deployments/components/deployment_aside.vue', () => {
   const findTriggererItem = () => wrapper.findByTestId('deployment-triggerer-item');
   const findPipelineSection = () => wrapper.findByTestId('deployment-pipeline');
   const findPipelineLink = () => wrapper.findByTestId('deployment-pipeline-link');
-  const findJobLink = () => wrapper.findByTestId('deployment-job');
 
   const createComponent = ({ propsData = {} } = {}) => {
     wrapper = mountExtended(DeploymentAside, {
@@ -65,7 +63,7 @@ describe('~/deployments/components/deployment_aside.vue', () => {
     });
 
     it('shows a link to the triggerer', () => {
-      const link = wrapper.findByTestId('deployment-triggerer').findComponent(GlLink);
+      const link = wrapper.findByTestId('deployment-triggerer');
 
       expect(link.attributes('href')).toBe(deployment.triggerer.webUrl);
       expect(link.text()).toContain(deployment.triggerer.name);
@@ -111,30 +109,6 @@ describe('~/deployments/components/deployment_aside.vue', () => {
       const ref = wrapper.findByTestId('deployment-ref');
 
       expect(ref.find('span').text()).toBe('Branch');
-    });
-  });
-
-  describe('link to the job page', () => {
-    it('displays a link when webPath is available', () => {
-      createComponent();
-
-      expect(findJobLink().attributes('href')).toBe(deployment.job.webPath);
-      expect(findJobLink().text()).toBe(deployment.job.name);
-    });
-
-    it('displays job name without a link when webPath is not available', () => {
-      const deploymentWithNoJobPath = {
-        ...deployment,
-        job: {
-          ...deployment.job,
-          webPath: null,
-        },
-      };
-
-      createComponent({ propsData: { deployment: deploymentWithNoJobPath } });
-
-      expect(findJobLink().attributes('href')).toBeUndefined();
-      expect(findJobLink().text()).toBe(deploymentWithNoJobPath.job.name);
     });
   });
 

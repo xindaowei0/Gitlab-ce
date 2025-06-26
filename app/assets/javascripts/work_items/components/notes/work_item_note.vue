@@ -1,5 +1,5 @@
 <script>
-import { uniqueId, isEmpty } from 'lodash';
+import { isEmpty } from 'lodash';
 import { GlAvatarLink, GlAvatar } from '@gitlab/ui';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import toast from '~/vue_shared/plugins/global_toast';
@@ -112,11 +112,6 @@ export default {
       required: false,
       default: false,
     },
-    resolvedBy: {
-      type: Object,
-      required: false,
-      default: () => ({}),
-    },
     hideFullscreenMarkdownButton: {
       type: Boolean,
       required: false,
@@ -129,7 +124,6 @@ export default {
   },
   data() {
     return {
-      userPopoverId: uniqueId('user-popover-'),
       isEditing: false,
       isUpdating: false,
       workItem: {},
@@ -218,6 +212,9 @@ export default {
     },
     isWorkItemConfidential() {
       return this.workItem.confidential;
+    },
+    discussionResolvedBy() {
+      return this.note.discussion.resolvedBy;
     },
   },
   mounted() {
@@ -369,21 +366,19 @@ export default {
 <template>
   <timeline-entry-item :id="noteAnchorId" :class="entryClass">
     <div :key="note.id" class="timeline-avatar gl-float-left">
-      <span :id="userPopoverId" class="gl-relative">
-        <gl-avatar-link
-          :href="author.webUrl"
-          :data-user-id="authorId"
-          :data-username="author.username"
-          class="js-user-link"
-        >
-          <gl-avatar
-            :src="author.avatarUrl"
-            :entity-name="author.username"
-            :alt="author.name"
-            :size="32"
-          />
-        </gl-avatar-link>
-      </span>
+      <gl-avatar-link
+        :href="author.webUrl"
+        :data-user-id="authorId"
+        :data-username="author.username"
+        class="js-user-link"
+      >
+        <gl-avatar
+          :src="author.avatarUrl"
+          :entity-name="author.username"
+          :alt="author.name"
+          :size="32"
+        />
+      </gl-avatar-link>
     </div>
     <div class="timeline-content">
       <div data-testid="note-wrapper">
@@ -418,7 +413,7 @@ export default {
               :can-resolve="canResolve"
               :is-resolved="isDiscussionResolved"
               :is-resolving="isResolving"
-              :resolved-by="resolvedBy"
+              :resolved-by="discussionResolvedBy"
               @startReplying="showReplyForm"
               @startEditing="startEditing"
               @resolve="$emit('resolve')"
