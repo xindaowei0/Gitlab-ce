@@ -159,8 +159,8 @@ RSpec.describe User, feature_category: :user_profile do
     it { is_expected.to delegate_method(:location).to(:user_detail).allow_nil }
     it { is_expected.to delegate_method(:location=).to(:user_detail).with_arguments(:args).allow_nil }
 
-    it { is_expected.to delegate_method(:organization).to(:user_detail).allow_nil }
-    it { is_expected.to delegate_method(:organization=).to(:user_detail).with_arguments(:args).allow_nil }
+    it { is_expected.to delegate_method(:organization).to(:user_detail).with_prefix.allow_nil }
+    it { is_expected.to delegate_method(:organization=).to(:user_detail).with_arguments(:args).with_prefix.allow_nil }
 
     it { is_expected.to delegate_method(:email_reset_offered_at).to(:user_detail).allow_nil }
     it { is_expected.to delegate_method(:email_reset_offered_at=).to(:user_detail).with_arguments(:args).allow_nil }
@@ -317,26 +317,27 @@ RSpec.describe User, feature_category: :user_profile do
         expect(create(:user).user_detail).to be_persisted
       end
 
-      shared_examples 'delegated field' do |field|
+      shared_examples 'delegated field' do |field, prefix: false|
+        field_name = prefix ? :"user_detail_#{field}" : field
         it 'correctly stores the `user_detail` attribute when the field is given on user creation' do
-          user = create(:user, field => 'my field')
+          user = create(:user, field_name => 'my field')
 
           expect(user.user_detail).to be_persisted
           expect(user.user_detail[field]).to eq('my field')
         end
 
         it 'delegates to `user_detail`' do
-          user = create(:user, field => 'my field')
+          user = create(:user, field_name => 'my field')
 
-          expect(user.public_send(field)).to eq(user.user_detail[field])
+          expect(user.public_send(field_name)).to eq(user.user_detail[field])
         end
       end
 
+      it_behaves_like 'delegated field', :organization, prefix: true
       it_behaves_like 'delegated field', :bio
       it_behaves_like 'delegated field', :linkedin
       it_behaves_like 'delegated field', :twitter
       it_behaves_like 'delegated field', :location
-      it_behaves_like 'delegated field', :organization
 
       it 'creates `user_detail` when `website_url` is given' do
         user = create(:user, website_url: 'https://example.com')
@@ -9300,6 +9301,17 @@ RSpec.describe User, feature_category: :user_profile do
 
       user_with_pin.support_pin
       user_with_pin.support_pin_expires_at
+    end
+  end
+
+  it_behaves_like 'it has loose foreign keys' do
+    let(:factory_name) { :user }
+  end
+
+  context 'with loose foreign key on user.organization_id' do
+    it_behaves_like 'cleanup by a loose foreign key' do
+      let_it_be(:parent) { create(:organization) }
+      let_it_be(:model) { create(:user, created_by_organization: parent) }
     end
   end
 end

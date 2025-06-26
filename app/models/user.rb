@@ -275,6 +275,7 @@ class User < ApplicationRecord
   has_many :term_agreements
   belongs_to :accepted_term, class_name: 'ApplicationSetting::Term'
   belongs_to :created_by, class_name: 'User', optional: true
+  belongs_to :created_by_organization, class_name: 'Organizations::Organization', foreign_key: :organization_id
 
   has_many :organization_users, class_name: 'Organizations::OrganizationUser', inverse_of: :user
   has_many :organization_user_aliases, class_name: 'Organizations::OrganizationUserAlias', inverse_of: :user # deprecated
@@ -366,6 +367,7 @@ class User < ApplicationRecord
   after_initialize :build_default_user_detail, if: :new_record?
   before_validation :sanitize_attrs
   before_validation :ensure_namespace_correct
+  before_validation :ensure_organization_id_is_set
   after_validation :set_username_errors
   before_save :ensure_incoming_email_token
   before_save :ensure_user_rights_and_limits, if: ->(user) { user.new_record? || user.external_changed? }
@@ -470,7 +472,7 @@ class User < ApplicationRecord
   delegate :twitter, :twitter=, to: :user_detail, allow_nil: true
   delegate :website_url, :website_url=, to: :user_detail, allow_nil: true
   delegate :location, :location=, to: :user_detail, allow_nil: true
-  delegate :organization, :organization=, to: :user_detail, allow_nil: true
+  delegate :organization, :organization=, to: :user_detail, prefix: true, allow_nil: true
   delegate :discord, :discord=, to: :user_detail, allow_nil: true
   delegate :github, :github=, to: :user_detail, allow_nil: true
   delegate :email_reset_offered_at, :email_reset_offered_at=, to: :user_detail, allow_nil: true
@@ -2944,6 +2946,10 @@ class User < ApplicationRecord
       # We cannot disclose the Pages unique domain, hence returning generic error message
       errors.add(:username, _('has already been taken'))
     end
+  end
+
+  def ensure_organization_id_is_set
+    self.organization_id ||= Organizations::Organization::DEFAULT_ORGANIZATION_ID
   end
 end
 

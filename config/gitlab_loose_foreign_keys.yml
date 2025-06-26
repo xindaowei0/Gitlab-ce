@@ -678,6 +678,10 @@ terraform_state_versions:
   - table: p_ci_builds
     column: ci_build_id
     on_delete: async_nullify
+users:
+  - table: organizations
+    column: organization_id
+    on_delete: async_delete
 user_details:
   - table: namespaces
     column: provisioned_by_group_id
