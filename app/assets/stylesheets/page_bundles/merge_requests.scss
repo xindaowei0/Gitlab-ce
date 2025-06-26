@@ -474,8 +474,7 @@ $diff-file-header-top: 11px;
   }
 
   > .mr-widget-section {
-    &:first-child,
-    .widget-merge-status {
+    &:first-child {
       border-top-left-radius: $gl-border-radius-lg-inner;
       border-top-right-radius: $gl-border-radius-lg-inner;
     }
