@@ -10,10 +10,6 @@ module Types
 
     authorize :read_project
 
-    def self.authorization_scopes
-      super + [:ai_workflows]
-    end
-
     expose_permissions Types::PermissionTypes::Project
 
     implements Types::TodoableInterface
@@ -21,8 +17,7 @@ module Types
 
     field :id, GraphQL::Types::ID,
       null: false,
-      description: 'ID of the project.',
-      scopes: [:api, :read_api, :ai_workflows]
+      description: 'ID of the project.'
 
     field :ci_config_path_or_default, GraphQL::Types::String,
       null: false,
@@ -61,7 +56,6 @@ module Types
 
     field :full_path, GraphQL::Types::ID,
       null: false,
-      scopes: [:api, :read_api, :ai_workflows],
       description: 'Full path of the project.'
 
     field :path, GraphQL::Types::String,
@@ -318,7 +312,6 @@ module Types
       Types::WorkItemType.connection_type,
       null: true,
       experiment: { milestone: '15.1' },
-      scopes: [:api, :read_api, :ai_workflows],
       description: 'Work items of the project.',
       extras: [:lookahead],
       resolver: Resolvers::WorkItemsResolver
