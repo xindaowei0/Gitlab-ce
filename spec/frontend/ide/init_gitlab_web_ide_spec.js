@@ -4,8 +4,8 @@ import { initGitlabWebIDE } from '~/ide/init_gitlab_web_ide';
 import {
   handleTracking,
   handleUpdateUrl,
+  isMultiDomainEnabled,
   getBaseConfig,
-  getWebIDEWorkbenchConfig,
 } from '~/ide/lib/gitlab_web_ide';
 import Tracking from '~/tracking';
 import setWindowLocation from 'helpers/set_window_location_helper';
@@ -20,9 +20,8 @@ jest.mock('~/lib/utils/csrf', () => ({
 }));
 jest.mock('~/tracking');
 jest.mock('~/ide/render_web_ide_error');
-jest.mock('~/ide/lib/gitlab_web_ide/get_web_ide_workbench_config');
+jest.mock('~/ide/lib/gitlab_web_ide/is_multi_domain_enabled');
 jest.mock('~/ide/lib/gitlab_web_ide/get_base_config');
-jest.mock('~/ide/lib/gitlab_web_ide/get_web_ide_workbench_config');
 
 const ROOT_ELEMENT_ID = 'ide';
 const TEST_NONCE = 'test123nonce';
@@ -57,12 +56,6 @@ const TEST_OAUTH_CALLBACK_URL = getMockCallbackUrl();
 const TEST_BASE_CONFIG = {
   embedderOriginUrl: 'https://embedder.example.com',
   gitlabUrl: 'https://gitlab.example.com',
-};
-
-const TEST_WORKBENCH_CONFIG = {
-  featureFlags: {
-    crossOriginExtensionHost: true,
-  },
   workbenchBaseUrl: 'https://workbench.example.com',
   extensionsHostBaseUrl: 'https://extensions.example.com',
 };
@@ -107,8 +100,8 @@ describe('ide/init_gitlab_web_ide', () => {
     gon.features = { webIdeLanguageServer: true };
     process.env.GITLAB_WEB_IDE_PUBLIC_PATH = TEST_GITLAB_WEB_IDE_PUBLIC_PATH;
 
-    getBaseConfig.mockReturnValue(TEST_BASE_CONFIG);
-    getWebIDEWorkbenchConfig.mockResolvedValue(TEST_WORKBENCH_CONFIG);
+    getBaseConfig.mockResolvedValue(TEST_BASE_CONFIG);
+    isMultiDomainEnabled.mockReturnValue(false);
 
     createRootElement();
   });
@@ -130,7 +123,6 @@ describe('ide/init_gitlab_web_ide', () => {
       expect(start).toHaveBeenCalledTimes(1);
       expect(start).toHaveBeenCalledWith(findRootElement(), {
         ...TEST_BASE_CONFIG,
-        ...TEST_WORKBENCH_CONFIG,
         projectPath: TEST_PROJECT_PATH,
         ref: TEST_BRANCH_NAME,
         filePath: TEST_FILE_PATH,
@@ -150,9 +142,9 @@ describe('ide/init_gitlab_web_ide', () => {
           signIn: TEST_SIGN_IN_PATH,
         },
         featureFlags: {
+          crossOriginExtensionHost: false,
           languageServerWebIDE: gon.features.webIdeLanguageServer,
-          dedicatedWebIDEOrigin: true,
-          crossOriginExtensionHost: true,
+          dedicatedWebIDEOrigin: false,
         },
         editorFont: {
           fallbackFontFamily: 'monospace',
@@ -332,6 +324,21 @@ describe('ide/init_gitlab_web_ide', () => {
       );
     });
 
+    it('calls start with element and crossOriginExtensionHost flag if extensionMarketplaceSettings is enabled', async () => {
+      await setMockExtensionMarketplaceSettingsDataset();
+      expect(start).toHaveBeenCalledTimes(1);
+      expect(start).toHaveBeenCalledWith(
+        findRootElement(),
+        expect.objectContaining({
+          featureFlags: {
+            crossOriginExtensionHost: true,
+            languageServerWebIDE: gon.features.webIdeLanguageServer,
+            dedicatedWebIDEOrigin: false,
+          },
+        }),
+      );
+    });
+
     it('calls start with settingsContextHash', async () => {
       await setMockExtensionMarketplaceSettingsDataset();
 
@@ -343,5 +350,29 @@ describe('ide/init_gitlab_web_ide', () => {
         }),
       );
     });
+
+    it.each(['opt_in_unset', 'opt_in_disabled'])(
+      'calls start with element and crossOriginExtensionHost flag if extensionMarketplaceSettings reason is $reason',
+      async (reason) => {
+        const mockExtensionMarketplaceDisabledSettings = {
+          enabled: false,
+          reason,
+        };
+
+        await setMockExtensionMarketplaceSettingsDataset(mockExtensionMarketplaceDisabledSettings);
+
+        expect(start).toHaveBeenCalledTimes(1);
+        expect(start).toHaveBeenCalledWith(
+          findRootElement(),
+          expect.objectContaining({
+            featureFlags: {
+              crossOriginExtensionHost: true,
+              languageServerWebIDE: gon.features.webIdeLanguageServer,
+              dedicatedWebIDEOrigin: false,
+            },
+          }),
+        );
+      },
+    );
   });
 });

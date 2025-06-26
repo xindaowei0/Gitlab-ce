@@ -3,7 +3,7 @@
 .rd-diff-file-component {
   display: block;
   scroll-margin-top: var(--rd-app-sticky-top-with-padding);
-  margin-bottom: var(--rd-diff-file-bottom-margin);
+  margin-bottom: $gl-padding;
 }
 
 .rd-diff-file {
@@ -12,10 +12,6 @@
   $file-header-height: calc($header-padding + $gl-button-small-size);
   --rd-diff-file-header-height: #{$file-header-height};
   --rd-diff-file-border-radius: #{$gl-border-radius-base};
-}
-
-.rd-diff-file-details > summary {
-  display: none;
 }
 
 .rd-diff-file[data-virtual]:not([data-collapsed]) {

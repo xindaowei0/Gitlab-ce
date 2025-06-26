@@ -156,21 +156,20 @@ export default {
         data-testid="author-name"
         v-text="authorName"
       ></span>
-      <span v-else>
-        <a
-          ref="authorNameLink"
-          :href="authorHref"
-          :class="authorLinkClasses"
-          :data-user-id="authorId"
-          :data-username="author.username"
-        >
-          <span
-            class="note-header-author-name gl-font-bold"
-            data-testid="author-name"
-            v-text="authorName"
-          ></span>
-        </a>
-      </span>
+      <a
+        v-else
+        ref="authorNameLink"
+        :href="authorHref"
+        :class="authorLinkClasses"
+        :data-user-id="authorId"
+        :data-username="author.username"
+      >
+        <span
+          class="note-header-author-name gl-font-bold"
+          data-testid="author-name"
+          v-text="authorName"
+        ></span>
+      </a>
       <span
         v-if="!isSystemNote && !emailParticipant"
         class="text-nowrap author-username -gl-m-2 gl-mr-0 gl-hidden gl-truncate gl-p-2 md:gl-inline"
@@ -203,21 +202,21 @@ export default {
         <span ref="actionText" class="system-note-separator">
           <template v-if="actionText">{{ actionText }}</template>
         </span>
-        <time-ago-tooltip
+        <a
           v-if="noteTimestampLink"
           ref="noteTimestampLink"
           :href="noteTimestampLink"
           class="note-timestamp system-note-separator"
-          :time="createdAt"
-          tooltip-placement="bottom"
           @click="updateTargetNoteHash"
-        />
+        >
+          <time-ago-tooltip :time="createdAt" tooltip-placement="bottom" />
+        </a>
         <time-ago-tooltip v-else ref="noteTimestamp" :time="createdAt" tooltip-placement="bottom" />
       </template>
 
       <template v-if="isImported">
         <span v-if="isSystemNote">&middot;</span>
-        <imported-badge :text-only="isSystemNote" />
+        <imported-badge :text-only="isSystemNote" :importable-type="importableType" />
       </template>
 
       <gl-badge
