@@ -12501,7 +12501,7 @@ msgstr ""
 msgid "Change severity"
 msgstr ""
 
-msgid "Change state"
+msgid "Change status"
 msgstr ""
 
 msgid "Change subscription"
