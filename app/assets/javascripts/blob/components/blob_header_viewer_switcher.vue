@@ -1,6 +1,7 @@
 <script>
 import { GlButton, GlButtonGroup, GlTooltipDirective } from '@gitlab/ui';
 import { InternalEvents } from '~/tracking';
+import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import {
   RICH_BLOB_VIEWER,
   RICH_BLOB_VIEWER_TITLE,
@@ -20,11 +21,16 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
-  mixins: [InternalEvents.mixin()],
+  mixins: [InternalEvents.mixin(), glFeatureFlagMixin()],
   props: {
     value: {
       type: String,
       default: SIMPLE_BLOB_VIEWER,
+      required: false,
+    },
+    docIcon: {
+      type: String,
+      default: 'document',
       required: false,
     },
     showViewerToggles: {
@@ -80,12 +86,13 @@ export default {
       :title="$options.SIMPLE_BLOB_VIEWER_TITLE"
       :selected="isSimpleViewer"
       data-testid="simple-blob-viewer-button"
+      :icon="glFeatures.blobOverflowMenu ? '' : 'code'"
       category="primary"
       variant="default"
       class="js-blob-viewer-switch-btn"
       data-viewer="simple"
       @click="switchToViewer($options.SIMPLE_BLOB_VIEWER)"
-      >{{ $options.SIMPLE_BLOB_VIEWER_LABEL }}</gl-button
+      >{{ glFeatures.blobOverflowMenu ? $options.SIMPLE_BLOB_VIEWER_LABEL : '' }}</gl-button
     >
     <gl-button
       v-if="showViewerToggles"
@@ -93,14 +100,14 @@ export default {
       :aria-label="$options.RICH_BLOB_VIEWER_TITLE"
       :title="$options.RICH_BLOB_VIEWER_TITLE"
       :selected="isRichViewer"
-      icon=""
+      :icon="glFeatures.blobOverflowMenu ? '' : docIcon"
       data-testid="rich-blob-viewer-button"
       category="primary"
       variant="default"
       class="js-blob-viewer-switch-btn"
       data-viewer="rich"
       @click="switchToViewer($options.RICH_BLOB_VIEWER)"
-      >{{ $options.RICH_BLOB_VIEWER_LABEL }}</gl-button
+      >{{ glFeatures.blobOverflowMenu ? $options.RICH_BLOB_VIEWER_LABEL : '' }}</gl-button
     >
     <gl-button
       v-if="showBlameToggle"

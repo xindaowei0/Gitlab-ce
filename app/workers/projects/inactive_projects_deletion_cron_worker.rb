@@ -75,7 +75,11 @@ module Projects
     end
 
     def delete_project(project, user)
-      ::Projects::MarkForDeletionService.new(project, user, {}).execute
+      if project.adjourned_deletion?
+        ::Projects::MarkForDeletionService.new(project, user, {}).execute
+      else
+        ::Projects::DestroyService.new(project, user, {}).async_execute
+      end
     end
 
     def send_notification(project)
