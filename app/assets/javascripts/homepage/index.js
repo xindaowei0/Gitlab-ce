@@ -12,13 +12,7 @@ export default () => {
     return false;
   }
 
-  const {
-    reviewRequestedPath,
-    assignedMergeRequestsPath,
-    assignedWorkItemsPath,
-    authoredWorkItemsPath,
-    duoCodeReviewBotUsername,
-  } = el.dataset;
+  const { reviewRequestedPath, assignedToYouPath, duoCodeReviewBotUsername } = el.dataset;
 
   return new Vue({
     el,
@@ -32,9 +26,7 @@ export default () => {
       return createElement(HomepageApp, {
         props: {
           reviewRequestedPath,
-          assignedMergeRequestsPath,
-          assignedWorkItemsPath,
-          authoredWorkItemsPath,
+          assignedToYouPath,
         },
       });
     },

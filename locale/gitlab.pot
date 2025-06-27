@@ -629,12 +629,6 @@ msgstr ""
 msgid "%{authorsName}'s thread"
 msgstr ""
 
-msgid "%{author} authored %{authoredDate}"
-msgstr ""
-
-msgid "%{author} authored %{authoredDate} and %{committer} committed %{committedDate}"
-msgstr ""
-
 msgid "%{author} commented %{time}"
 msgstr ""
 
@@ -3484,9 +3478,6 @@ msgstr ""
 msgid "Active project access tokens"
 msgstr ""
 
-msgid "ActiveSessions|with Step-up Authentication"
-msgstr ""
-
 msgid "Activity"
 msgstr ""
 
@@ -4076,9 +4067,6 @@ msgstr ""
 msgid "AdminAIPoweredFeatures|Feature"
 msgstr ""
 
-msgid "AdminAIPoweredFeatures|Features"
-msgstr ""
-
 msgid "AdminAIPoweredFeatures|GitLab Default"
 msgstr ""
 
@@ -4092,9 +4080,6 @@ msgid "AdminAIPoweredFeatures|Other GitLab Duo features"
 msgstr ""
 
 msgid "AdminAIPoweredFeatures|Select a self-hosted model"
-msgstr ""
-
-msgid "AdminAIPoweredFeatures|Select the model for the feature"
 msgstr ""
 
 msgid "AdminAiPoweredFeatures|%{selected_model} is incompatible with the %{title} feature"
@@ -8985,12 +8970,6 @@ msgstr ""
 msgid "Attribute 'pod-overrides' is not yet supported"
 msgstr ""
 
-msgid "Audit Event Author Placeholder"
-msgstr ""
-
-msgid "Audit Event Details placeholder"
-msgstr ""
-
 msgid "Audit events"
 msgstr ""
 
@@ -11403,9 +11382,6 @@ msgid "Browse Files"
 msgstr ""
 
 msgid "Browse files"
-msgstr ""
-
-msgid "Build a new repository or import existing work."
 msgstr ""
 
 msgid "Build cannot be erased"
@@ -15967,9 +15943,6 @@ msgstr ""
 msgid "ComplianceManagement|Requirement"
 msgstr ""
 
-msgid "ComplianceReport|Action"
-msgstr ""
-
 msgid "ComplianceReport|Apply frameworks to selected projects"
 msgstr ""
 
@@ -15979,13 +15952,7 @@ msgstr ""
 msgid "ComplianceReport|Approved by committer"
 msgstr ""
 
-msgid "ComplianceReport|Audit Event"
-msgstr ""
-
 msgid "ComplianceReport|Avoid creating new compliance pipelines and use pipeline execution policies instead. %{linkStart}Pipeline execution policies%{linkEnd} provide the ability to enforce CI/CD jobs, execute security scans, and better manage compliance enforcement in pipelines."
-msgstr ""
-
-msgid "ComplianceReport|Change status"
 msgstr ""
 
 msgid "ComplianceReport|Choose one bulk action"
@@ -16003,12 +15970,6 @@ msgstr ""
 msgid "ComplianceReport|Create policy"
 msgstr ""
 
-msgid "ComplianceReport|Date detected"
-msgstr ""
-
-msgid "ComplianceReport|Details"
-msgstr ""
-
 msgid "ComplianceReport|Dismiss"
 msgstr ""
 
@@ -16016,9 +15977,6 @@ msgid "ComplianceReport|Do you want to refresh the filtered results to include y
 msgstr ""
 
 msgid "ComplianceReport|Edit the framework"
-msgstr ""
-
-msgid "ComplianceReport|Failed to update violation status. Please try again."
 msgstr ""
 
 msgid "ComplianceReport|For more information, see %{linkStart}how to migrate from compliance pipelines to pipeline execution policies%{linkEnd}."
@@ -16084,9 +16042,6 @@ msgstr ""
 msgid "ComplianceReport|Show old report"
 msgstr ""
 
-msgid "ComplianceReport|There was a problem fetching compliance frameworks."
-msgstr ""
-
 msgid "ComplianceReport|This compliance framework's compliance pipeline has been migrated to a pipeline execution policy."
 msgstr ""
 
@@ -16106,9 +16061,6 @@ msgid "ComplianceReport|Update result"
 msgstr ""
 
 msgid "ComplianceReport|View the framework details"
-msgstr ""
-
-msgid "ComplianceReport|Violated control and framework"
 msgstr ""
 
 msgid "ComplianceReport|We are replacing the violations report with a new version that includes enhanced features for your compliance workflow."
@@ -16893,9 +16845,6 @@ msgstr ""
 msgid "ComplianceViolations|Your Compliance Violations CSV export for the group %{group_link} has been attached to this email."
 msgstr ""
 
-msgid "ComplianceViolation|Audit event captured"
-msgstr ""
-
 msgid "ComplianceViolation|Detected"
 msgstr ""
 
@@ -16903,9 +16852,6 @@ msgid "ComplianceViolation|Dismissed"
 msgstr ""
 
 msgid "ComplianceViolation|In review"
-msgstr ""
-
-msgid "ComplianceViolation|Registered event IP"
 msgstr ""
 
 msgid "ComplianceViolation|Resolved"
@@ -17254,9 +17200,6 @@ msgid "Connect all repositories"
 msgstr ""
 
 msgid "Connect repositories from GitHub"
-msgstr ""
-
-msgid "Connect with your team and collaborate on a project."
 msgstr ""
 
 msgid "Connect your external repositories, and CI/CD pipelines will run for new commits. A GitLab project will be created with only CI/CD features enabled."
@@ -18757,6 +18700,9 @@ msgid "Create a new issue"
 msgstr ""
 
 msgid "Create a new project"
+msgstr ""
+
+msgid "Create a new project on GitLab. Store your files, plan your work, and collaborate on code."
 msgstr ""
 
 msgid "Create a new release"
@@ -23407,16 +23353,13 @@ msgstr ""
 msgid "DuoAgenticChat|GitLab Duo Agentic Chat"
 msgstr ""
 
-msgid "DuoAgentsPlatform|Agent flow"
+msgid "DuoAgentsPlatform|Agent Flow"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Agents"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Convert Jenkins to CI"
-msgstr ""
-
-msgid "DuoAgentsPlatform|Could not display logs. Please try again"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Enter the path to your Jenkinsfile."
@@ -23426,12 +23369,6 @@ msgid "DuoAgentsPlatform|Failed to fetch workflows"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Fetching logs..."
-msgstr ""
-
-msgid "DuoAgentsPlatform|ID"
-msgstr ""
-
-msgid "DuoAgentsPlatform|Name"
 msgstr ""
 
 msgid "DuoAgentsPlatform|New"
@@ -23471,9 +23408,6 @@ msgid "DuoAgentsPlatform|Start Agent Flow"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Status"
-msgstr ""
-
-msgid "DuoAgentsPlatform|Unknown"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Updated"
@@ -26860,6 +26794,9 @@ msgstr ""
 msgid "Fetching incoming email"
 msgstr ""
 
+msgid "Field alias must be of type `String`."
+msgstr ""
+
 msgid "File"
 msgstr ""
 
@@ -27513,6 +27450,9 @@ msgstr ""
 msgid "Full log"
 msgstr ""
 
+msgid "Function `labels` can only take a maximum of 10 parameters."
+msgstr ""
+
 msgid "Fuzz testing"
 msgstr ""
 
@@ -27642,9 +27582,6 @@ msgid "Geo|%d shard selected"
 msgid_plural "Geo|%d shards selected"
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "Geo|%{actionName} was scheduled successfully"
-msgstr ""
 
 msgid "Geo|%{label} %{timeAgo}"
 msgstr ""
@@ -28084,6 +28021,9 @@ msgstr ""
 msgid "Geo|Resync all %{type}"
 msgstr ""
 
+msgid "Geo|Reverification was scheduled successfully"
+msgstr ""
+
 msgid "Geo|Reverify"
 msgstr ""
 
@@ -28204,9 +28144,6 @@ msgstr ""
 msgid "Geo|There was an error deleting the Geo Site"
 msgstr ""
 
-msgid "Geo|There was an error executing the %{actionName} mutation"
-msgstr ""
-
 msgid "Geo|There was an error fetching the %{replicableType}. The GraphQL API call to the secondary may have failed."
 msgstr ""
 
@@ -28220,6 +28157,9 @@ msgid "Geo|There was an error fetching the Sites's Groups"
 msgstr ""
 
 msgid "Geo|There was an error fetching this replicable's details"
+msgstr ""
+
+msgid "Geo|There was an error reverifying this replicable"
 msgstr ""
 
 msgid "Geo|There was an error saving this Geo Site"
@@ -30152,6 +30092,9 @@ msgstr ""
 msgid "Group name can contain only letters, digits, dashes, spaces, dots, underscores, parenthesis, and emojis."
 msgstr ""
 
+msgid "Group name is required."
+msgstr ""
+
 msgid "Group name must start with a letter, digit, emoji, or underscore."
 msgstr ""
 
@@ -31480,12 +31423,6 @@ msgid "Home"
 msgstr ""
 
 msgid "Home page URL"
-msgstr ""
-
-msgid "HomePageWorkItemsWidget|Assigned to you"
-msgstr ""
-
-msgid "HomePageWorkItemsWidget|Authored by you"
 msgstr ""
 
 msgid "Homepage"
@@ -35593,7 +35530,10 @@ msgstr ""
 msgid "Join Zoom meeting"
 msgstr ""
 
-msgid "Join an existing project"
+msgid "Join a project"
+msgstr ""
+
+msgid "Join your team on GitLab and contribute to an existing project."
 msgstr ""
 
 msgid "Joined %{user_created_time}"
@@ -36050,7 +35990,9 @@ msgid "LFSStatus|Enabled"
 msgstr ""
 
 msgid "Label"
-msgstr ""
+msgid_plural "Labels"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Label %{labelName} was not found"
 msgstr ""
@@ -44685,6 +44627,12 @@ msgstr ""
 msgid "Parent item set successfully."
 msgstr ""
 
+msgid "Parse error: Expected `%{expected}`, but got `%{got}`."
+msgstr ""
+
+msgid "Parse error: Unexpected input near `%{input}`."
+msgstr ""
+
 msgid "Participants"
 msgstr ""
 
@@ -47719,9 +47667,6 @@ msgstr ""
 msgid "Profiles|Generate New PIN"
 msgstr ""
 
-msgid "Profiles|GitHub"
-msgstr ""
-
 msgid "Profiles|GitLab is unable to verify your identity automatically. For security purposes, you must set a password by %{openingTag}resetting your password%{closingTag} to delete your account."
 msgstr ""
 
@@ -48197,6 +48142,9 @@ msgid "Project name"
 msgstr ""
 
 msgid "Project name can contain only lowercase or uppercase letters, digits, emoji, spaces, dots, underscores, dashes, or pluses."
+msgstr ""
+
+msgid "Project name is required."
 msgstr ""
 
 msgid "Project name must start with a letter, digit, emoji, or underscore."
@@ -55674,7 +55622,7 @@ msgstr ""
 msgid "SecurityInventory|Load more"
 msgstr ""
 
-msgid "SecurityInventory|Manage tool coverage"
+msgid "SecurityInventory|Manage security configuration"
 msgstr ""
 
 msgid "SecurityInventory|No projects found"
@@ -55716,13 +55664,7 @@ msgstr ""
 msgid "SecurityInventory|Tool coverage: %{coverage}"
 msgstr ""
 
-msgid "SecurityInventory|View project"
-msgstr ""
-
 msgid "SecurityInventory|View security coverage and vulnerabilities for all the projects in this group."
-msgstr ""
-
-msgid "SecurityInventory|View subgroup"
 msgstr ""
 
 msgid "SecurityInventory|View vulnerability report"
@@ -65409,6 +65351,9 @@ msgstr ""
 msgid "Trial|Continue"
 msgstr ""
 
+msgid "Trial|Continue to GitLab"
+msgstr ""
+
 msgid "Trial|Continue with trial"
 msgstr ""
 
@@ -65437,6 +65382,9 @@ msgid "Trial|State or province"
 msgstr ""
 
 msgid "Trial|We need a few more details from you to activate your trial."
+msgstr ""
+
+msgid "Trial|Welcome to GitLab"
 msgstr ""
 
 msgid "Trial|Your free Ultimate & GitLab Duo Enterprise Trial lasts for 60 days. After this period, you can maintain a GitLab Free account forever, or upgrade to a paid plan."
@@ -65961,7 +65909,13 @@ msgstr ""
 msgid "Unknown format"
 msgstr ""
 
+msgid "Unknown function: %{name}"
+msgstr ""
+
 msgid "Unknown user"
+msgstr ""
+
+msgid "Unknown value type: %{type}"
 msgstr ""
 
 msgid "Unless otherwise agreed to in writing with GitLab, by selecting \"Add License\" you agree that your use of GitLab Software is subject to the %{eula_link_start}Terms of Service%{eula_link_end}."
@@ -66078,6 +66032,9 @@ msgid "Unsubscribed from notifications."
 msgstr ""
 
 msgid "Unsubscribes from notifications."
+msgstr ""
+
+msgid "Unsupported node type for alias: %{type}"
 msgstr ""
 
 msgid "Unsupported options '%{options}' for exec command '%{command}'. Only '%{supported_options}' are supported."
@@ -72863,12 +72820,6 @@ msgstr ""
 msgid "and"
 msgstr ""
 
-msgid "and regex description must be either both set, or neither."
-msgstr ""
-
-msgid "and regex must be either both set, or neither."
-msgstr ""
-
 msgid "any-approver for the group already exists"
 msgstr ""
 
@@ -73703,6 +73654,9 @@ msgstr ""
 msgid "features adopted"
 msgstr ""
 
+msgid "field name"
+msgstr ""
+
 msgid "file"
 msgid_plural "files"
 msgstr[0] ""
@@ -73726,6 +73680,9 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "frontmatter"
+msgstr ""
+
+msgid "function name"
 msgstr ""
 
 msgid "group"
@@ -73928,9 +73885,6 @@ msgid "is one of"
 msgstr ""
 
 msgid "is read-only"
-msgstr ""
-
-msgid "is too large. Maximum size allowed is %{size}"
 msgstr ""
 
 msgid "is too long (%{current_value}). The maximum size is %{max_size}."
@@ -75054,6 +75008,9 @@ msgstr ""
 msgid "snippet"
 msgstr ""
 
+msgid "something to parse"
+msgstr ""
+
 msgid "source"
 msgstr ""
 
@@ -75079,6 +75036,9 @@ msgid "started on %{timebox_start_date}"
 msgstr ""
 
 msgid "starts on %{timebox_start_date}"
+msgstr ""
+
+msgid "string"
 msgstr ""
 
 msgid "structure is too large. Maximum size is %{max_size} characters"
