@@ -63,10 +63,13 @@ export default {
 };
 </script>
 <template>
-  <th :style="headerStyle" class="gl-relative">
+  <th
+    :style="headerStyle"
+    class="!gl-border-r gl-relative !gl-border-r-subtle dark:!gl-border-r-default"
+  >
     <slot></slot>
     <div
-      class="gl-absolute gl-right-0 gl-top-0 gl-z-1 gl-w-2 gl-cursor-col-resize gl-select-none gl-transition-colors hover:gl-bg-neutral-700"
+      class="gl-absolute gl-right-0 gl-top-0 gl-z-1 gl-w-1 gl-cursor-col-resize gl-select-none gl-transition-colors hover:gl-bg-blue-500"
       data-testid="resize-handle"
       :class="{ 'gl-bg-strong dark:gl-bg-neutral-700': isResizing }"
       :style="{ height: `${tableHeight}px` }"
