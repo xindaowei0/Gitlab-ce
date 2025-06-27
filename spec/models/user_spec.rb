@@ -9334,4 +9334,15 @@ RSpec.describe User, feature_category: :user_profile do
       user_with_pin.support_pin_expires_at
     end
   end
+
+  it_behaves_like 'it has loose foreign keys' do
+    let(:factory_name) { :user }
+  end
+
+  context 'with loose foreign key on user.organization_id' do
+    it_behaves_like 'cleanup by a loose foreign key' do
+      let_it_be(:parent) { create(:organization) }
+      let_it_be(:model) { create(:user, created_by_organization: parent) }
+    end
+  end
 end
