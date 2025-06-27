@@ -47,7 +47,8 @@ module Enums
         api_fuzzing: 'gl-api-fuzzing-report.json',
         cyclonedx: 'gl-sbom.cdx.json',
         annotations: 'gl-annotations.json',
-        repository_xray: 'gl-repository-xray.json'
+        repository_xray: 'gl-repository-xray.json',
+        slsa_provenance_statement: 'slsa_provenance_statement.json'
       }.freeze
 
       INTERNAL_TYPES = {
@@ -79,6 +80,7 @@ module Enums
         cluster_image_scanning: :raw,
         dast: :raw,
         license_scanning: :raw,
+        slsa_provenance_statement: :raw,
 
         # All these file formats use `raw` as we need to store them uncompressed
         # for Frontend to fetch the files and do analysis
@@ -119,6 +121,7 @@ module Enums
         requirements_v2
         cluster_image_scanning
         cyclonedx
+        slsa_provenance_statement
       ].freeze
 
       def self.non_erasable_file_types
@@ -184,7 +187,8 @@ module Enums
           requirements_v2: 29, ## EE-specific
           annotations: 30,
           repository_xray: 31, ## EE-specific
-          jacoco: 32
+          jacoco: 32,
+          slsa_provenance_statement: 33
         }
       end
 

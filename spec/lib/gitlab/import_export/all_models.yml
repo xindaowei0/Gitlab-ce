@@ -464,6 +464,7 @@ builds:
 - job_artifacts_cyclonedx
 - job_artifacts_requirements_v2
 - job_artifacts_repository_xray
+- job_artifacts_slsa_provenance_statement
 - runner_manager
 - runner_manager_build
 - runner_session

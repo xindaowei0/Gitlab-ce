@@ -468,6 +468,12 @@ FactoryBot.define do
       end
     end
 
+    trait :slsa_provenance_statement_report do
+      after(:build) do |build|
+        build.job_artifacts << build(:ci_job_artifact, :slsa_provenance_statement, job: build)
+      end
+    end
+
     trait :expired do
       artifacts_expire_at { 1.minute.ago }
     end

@@ -246,6 +246,16 @@ FactoryBot.define do
       end
     end
 
+    trait :slsa_provenance_statement do
+      file_type { :slsa_provenance_statement }
+      file_format { :raw }
+
+      after(:build) do |artifact, evaluator|
+        artifact.file = fixture_file_upload(
+          Rails.root.join('spec/fixtures/slsa_provenance_statement/provenance_statement.json'), 'application/json')
+      end
+    end
+
     trait :terraform_with_corrupted_data do
       file_type { :terraform }
       file_format { :raw }
