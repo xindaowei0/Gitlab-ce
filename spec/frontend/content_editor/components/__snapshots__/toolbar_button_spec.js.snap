@@ -1,11 +1,14 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
 exports[`content_editor/components/toolbar_button displays tertiary, medium button with a provided label and icon 1`] = `
-<button
+<b-button-stub
   aria-label="Bold"
-  class="btn btn-default btn-default-tertiary btn-icon btn-sm gl-button gl-mr-2"
+  class="btn-default-tertiary btn-icon gl-button gl-mr-2"
+  size="sm"
+  tag="button"
   title="Bold"
   type="button"
+  variant="default"
 >
   <gl-icon-stub
     class="gl-button-icon"
@@ -13,5 +16,5 @@ exports[`content_editor/components/toolbar_button displays tertiary, medium butt
     size="16"
     variant="current"
   />
-</button>
+</b-button-stub>
 `;

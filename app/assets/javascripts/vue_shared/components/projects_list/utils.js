@@ -34,7 +34,7 @@ export const renderRestoreSuccessToast = (project) => {
 };
 
 export const renderDeleteSuccessToast = (project) => {
-  if (project.markedForDeletionOn) {
+  if (!project.isAdjournedDeletionEnabled || project.markedForDeletionOn) {
     toast(
       sprintf(__("Project '%{project_name}' is being deleted."), {
         project_name: project.nameWithNamespace,

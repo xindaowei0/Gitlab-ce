@@ -106,7 +106,7 @@ module ActiveContext
 
           column = node.value[:target] || preset_values[:field]
           vector = node.value[:vector] || get_embeddings(node.value[:content], preset_values[:model])
-          limit = node.value[:k]
+          limit = node.value[:limit]
           vector_str = "[#{vector.join(',')}]"
 
           relation

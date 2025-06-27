@@ -18,8 +18,6 @@ title: Deployments API
 
 {{< /history >}}
 
-Use this API to interact with [code deployments](../ci/environments/deployments.md) to GitLab enviroments.
-
 ## List project deployments
 
 Get a list of deployments in a project.
@@ -95,6 +93,7 @@ Example response:
         "bio": null,
         "location": null,
         "public_email": "",
+        "skype": "",
         "linkedin": "",
         "twitter": "",
         "website_url": "",
@@ -167,6 +166,7 @@ Example response:
         "bio": null,
         "location": null,
         "public_email": "",
+        "skype": "",
         "linkedin": "",
         "twitter": "",
         "website_url": "",
@@ -268,6 +268,7 @@ Example response:
       "created_at": "2015-12-21T13:14:24.077Z",
       "bio": null,
       "location": null,
+      "skype": "",
       "linkedin": "",
       "twitter": "",
       "website_url": "",
@@ -541,7 +542,7 @@ curl --request "GET" \
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/343864) in GitLab 14.7 [with a flag](../administration/feature_flags/_index.md) named `deployment_approvals`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/343864) in GitLab 14.7 [with a flag](../administration/feature_flags.md) named `deployment_approvals`. Disabled by default.
 - [Feature flag removed](https://gitlab.com/gitlab-org/gitlab/-/issues/347342) in GitLab 14.8.
 
 {{< /history >}}
