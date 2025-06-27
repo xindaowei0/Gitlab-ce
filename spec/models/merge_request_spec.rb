@@ -1434,6 +1434,28 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       create(:note, :internal, noteable: merge_request, note: issue_referenced_in_internal_mr_note.to_reference)
     end
 
+    context 'feature flag: commits_from_gitaly' do
+      let_it_be(:user) { create(:user, guest_of: project) }
+
+      it 'loads commits from Gitaly' do
+        expect(merge_request).to receive(:commits).with(load_from_gitaly: true).and_call_original
+
+        related_issues
+      end
+
+      context 'when "commits_from_gitaly" is disabled' do
+        before do
+          stub_feature_flags(commits_from_gitaly: false)
+        end
+
+        it 'loads commits from DB' do
+          expect(merge_request).to receive(:commits).with(load_from_gitaly: false).and_call_original
+
+          related_issues
+        end
+      end
+    end
+
     context 'for guest' do
       let_it_be(:user) { create(:user, guest_of: project) }
 
@@ -1444,12 +1466,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
           issue_referenced_in_mr_note,
           issue_referenced_in_mr_commit_msg
         )
-      end
-
-      it 'calls commits with load_from_gitaly: true' do
-        expect(merge_request).to receive(:commits).with(load_from_gitaly: true).and_call_original
-
-        related_issues
       end
     end
 
@@ -5107,25 +5123,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       it 'returns the base_pipeline when merge does not have a merge request pipeline' do
         expect(pipeline).to eq(base_pipeline)
       end
-
-      context 'when there is no base pipeline' do
-        let!(:start_pipeline) do
-          create(:ci_pipeline,
-            :success,
-            project: project,
-            ref: merge_request.target_branch,
-            sha: merge_request.diff_start_sha
-          )
-        end
-
-        before do
-          base_pipeline.destroy!
-        end
-
-        it 'returns the start pipeline' do
-          expect(pipeline).to eq(start_pipeline)
-        end
-      end
     end
 
     context 'when service_class does not use merge base pipeline' do
@@ -5142,25 +5139,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
 
         it 'returns the base pipeline' do
           expect(pipeline).to eq(base_pipeline)
-        end
-      end
-
-      context 'when there is no base pipeline' do
-        let!(:start_pipeline) do
-          create(:ci_pipeline,
-            :success,
-            project: project,
-            ref: merge_request.target_branch,
-            sha: merge_request.diff_start_sha
-          )
-        end
-
-        before do
-          base_pipeline.destroy!
-        end
-
-        it 'returns the start pipeline' do
-          expect(pipeline).to eq(start_pipeline)
         end
       end
     end

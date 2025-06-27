@@ -146,7 +146,7 @@ You can also download the security scan results:
 
 - In the pipeline's **Security** tab, select **Download results**.
 
-For more details, see [Pipeline security report](../detect/security_scanning_results.md).
+For more details, see [Pipeline security report](../vulnerability_report/pipeline.md).
 
 {{< alert type="note" >}}
 
@@ -369,7 +369,7 @@ In Ultimate, the [SAST report file](#download-a-sast-report) is processed by Git
 - [Merge request widget](#merge-request-widget)
 - [Merge request changes view](#merge-request-changes-view)
 - [Vulnerability report](../vulnerability_report/_index.md)
-- [Pipeline security report](../detect/security_scanning_results.md)
+- [Pipeline security report](../vulnerability_report/pipeline.md)
 
 A pipeline consists of multiple jobs, including SAST and DAST scanning. If any job fails to finish
 for any reason, the security dashboard does not show SAST scanner output. For example, if the SAST
@@ -1083,13 +1083,7 @@ When using the Semgrep-based analyzer, the following options are also available:
 
 - Ignore a line of code for specific rule - add `// nosemgrep: RULE_ID` comment at the end of the line (the prefix is according to the development language).
 
-- Ignore a file or directory - create a `.semgrepignore` file in your repository's root directory or your project's working directory and add patterns for files and folders there. GitLab Semgrep analyzer automatically merges your custom `.semgrepignore` file with [GitLab built-in ignore patterns](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep/-/blob/abcea7419961320f9718a2f24fe438cc1a7f8e08/semgrepignore).
-
-{{< alert type="note" >}}
-
-The Semgrep analyzer does not respect `.gitignore` files. Files listed in `.gitignore` are analyzed unless explicitly excluded by using `.semgrepignore` or `SAST_EXCLUDED_PATHS`.
-
-{{< /alert >}}
+- Ignore a file or directory - create a `.semgrepignore` file in your repository's root directory or your project's working directory and add patterns for files and folders there.
 
 For more details see [Semgrep documentation](https://semgrep.dev/docs/ignoring-files-folders-code).
 

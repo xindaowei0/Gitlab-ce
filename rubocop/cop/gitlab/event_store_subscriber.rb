@@ -37,7 +37,6 @@ module RuboCop
         FORBID_PERFORM_OVERRIDE = "Do not override `perform` in a `#{SUBSCRIBER_MODULE_NAME}`.".freeze
         REQUIRE_HANDLE_EVENT = "A `#{SUBSCRIBER_MODULE_NAME}` must implement `#handle_event(event)`.".freeze
 
-        # @!method includes_subscriber?(node)
         def_node_matcher :includes_subscriber?, <<~PATTERN
           (send nil? :include (const (const (const nil? :Gitlab) :EventStore) :Subscriber))
         PATTERN

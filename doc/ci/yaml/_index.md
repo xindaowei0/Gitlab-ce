@@ -3705,10 +3705,37 @@ create-pages:
 This example does not move the directory, but uses the `publish` property directly.
 It also configures the pages deployment to be unpublished after a week.
 
-**Additional details**:
+**Deprecated: Use `pages` as a job name**
 
-- Using `pages` as a job name [is deprecated](#publish-keyword-and-pages-job-name-for-gitlab-pages).
-- To use `pages` as a job name without triggering a Pages deployment, set the `pages` property to false
+Using `pages` as a job name results in the same behavior as specifying
+the Pages property `pages: true`. This method is available for backwards compatibility,
+but might not receive all future improvements to the Pages job configuration.
+
+**Example using `pages` as a job name**:
+
+```yaml
+pages:  # specifies that this is a Pages job and publishes the default public directory
+  stage: deploy
+  script:
+    - mv my-html-content public
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  environment: production
+```
+
+To use `pages` as a job name without triggering a Pages deployment, set the `pages`
+property to false:
+
+```yaml
+pages:
+  stage: deploy
+  script:
+    - mv my-html-content public
+  pages: false # this job will not trigger a Pages deployment
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  environment: production
+```
 
 #### `pages.publish`
 
@@ -3722,6 +3749,7 @@ It also configures the pages deployment to be unpublished after a week.
 {{< /history >}}
 
 Use `pages.publish` to configure the content directory of a [`pages` job](#pages).
+The top-level `publish` keyword is deprecated as of GitLab 17.9 and must now be nested under the `pages` keyword.
 
 **Keyword type**: Job keyword. You can use it only as part of a `pages` job.
 
@@ -3766,10 +3794,6 @@ create-pages:
 ```
 
 The publish path specified must be relative to the build root.
-
-**Additional details**:
-
-- The top-level `publish` keyword [is deprecated](#publish-keyword-and-pages-job-name-for-gitlab-pages) and must now be nested under the `pages` keyword
 
 #### `pages.path_prefix`
 
@@ -5934,9 +5958,9 @@ successfully complete before starting.
   The downstream pipeline can complete successfully without running any optional manual jobs.
 - [Blocking manual jobs](../jobs/job_control.md#types-of-manual-jobs) in the downstream pipeline
   must run before the trigger job is marked as successful or failed. The trigger job
-  shows **running** ({{< icon name="status_running" >}}) if the downstream pipeline status is
-  **waiting for manual action** ({{< icon name="status_manual" >}}) due to manual jobs.
-  By default, jobs in later stages do not start until the trigger job completes.
+  shows **pending** ({{< icon name="status_pending" >}}) if the downstream pipeline status is
+  **waiting for manual action** ({{< icon name="status_manual" >}}) due to manual jobs. By default,
+  jobs in later stages do not start until the trigger job completes.
 - If the downstream pipeline has a failed job, but the job uses [`allow_failure: true`](#allow_failure),
   the downstream pipeline is considered successful and the trigger job shows **success**.
 
@@ -6610,10 +6634,3 @@ deploy:
 
 In this example, the `deploy` job runs only when the Kubernetes service is active
 in the project.
-
-### `publish` keyword and `pages` job name for GitLab Pages
-
-The job-level `publish` keyword and the `pages` job name for GitLab Pages deployment jobs are deprecated.
-These are still usable to ensure backwards compatibility, but could be scheduled for removal
-in a future milestone. To control the pages deployment, use the [`pages`](#pages)
-and [`pages.publish`](#pagespublish) keywords instead.

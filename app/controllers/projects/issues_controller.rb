@@ -66,6 +66,10 @@ class Projects::IssuesController < Projects::ApplicationController
     push_force_frontend_feature_flag(:work_items, project&.work_items_feature_flag_enabled?)
   end
 
+  before_action only: [:index, :service_desk] do
+    push_frontend_feature_flag(:frontend_caching, project&.group)
+  end
+
   before_action only: :show do
     push_frontend_feature_flag(:epic_widget_edit_confirmation, project)
   end
@@ -417,7 +421,8 @@ class Projects::IssuesController < Projects::ApplicationController
     # Service Desk issues and incidents should not use the work item view
     !issue.from_service_desk? &&
       !issue.work_item_type&.incident? &&
-      Feature.enabled?(:work_item_view_for_issues, project&.group)
+      (Feature.enabled?(:work_item_view_for_issues, project&.group) ||
+      current_user&.user_preference&.use_work_items_view)
   end
 
   def work_item_redirect_except_actions

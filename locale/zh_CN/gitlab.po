@@ -14,7 +14,7 @@ msgstr ""
 "X-Crowdin-Language: zh-CN\n"
 "X-Crowdin-File: /master/locale/gitlab.pot\n"
 "X-Crowdin-File-ID: 16\n"
-"PO-Revision-Date: 2025-05-28 10:57\n"
+"PO-Revision-Date: 2025-05-27 10:56\n"
 
 msgid " %{start} to %{end}"
 msgstr "从%{start}到%{end}"
@@ -1995,9 +1995,6 @@ msgstr "作业产物是作业完成后保存的文件和目录的归档。"
 
 msgid "A limit of %{ci_project_subscriptions_limit} subscriptions to or from a project applies."
 msgstr "项目应用的订阅和被订阅数量上限为 %{ci_project_subscriptions_limit}。"
-
-msgid "A list for this status already exists on the board"
-msgstr ""
 
 msgid "A management, operational, or technical control (that is, safeguard or countermeasure) employed by an organization that provides equivalent or comparable protection for an information system."
 msgstr "为信息系统提供同等或类似保护的组织所采用的管理，操作或技术控制（即，保护措施或对策）。"
@@ -12085,9 +12082,6 @@ msgstr "无法推送到源分支"
 msgid "Cannot refer to a group milestone by an internal id!"
 msgstr "无法通过内部ID引用群组里程碑！"
 
-msgid "Cannot set both system defined status and custom status"
-msgstr ""
-
 msgid "Cannot show preview. For previews on sketch files, they must have the file format introduced by Sketch version 43 and above."
 msgstr "无法显示预览。如需预览，草图文件必须具有Sketch 43及以上版本的文件格式。"
 
@@ -15385,9 +15379,6 @@ msgstr ""
 msgid "ComplianceFrameworks|External"
 msgstr ""
 
-msgid "ComplianceFrameworks|External Control Name"
-msgstr ""
-
 msgid "ComplianceFrameworks|External URL"
 msgstr ""
 
@@ -15461,9 +15452,6 @@ msgid "ComplianceFrameworks|Optional"
 msgstr "可选"
 
 msgid "ComplianceFrameworks|Please enter a valid URL"
-msgstr ""
-
-msgid "ComplianceFrameworks|Please enter a valid name"
 msgstr ""
 
 msgid "ComplianceFrameworks|Policies"
@@ -16648,9 +16636,6 @@ msgstr "使用 GitLab 托管模板在“.gitlab-ci.yml”中配置 SAST IaC。�
 
 msgid "Configure SAST IaC in `.gitlab-ci.yml`, creating this file if it does not already exist"
 msgstr "在 `.gitlab-ci.yml` 中配置 SAST IaC，如果该文件不存在则创建该文件"
-
-msgid "Configure SAST and Secret Detection in `.gitlab-ci.yml`, creating this file if it does not already exist"
-msgstr ""
 
 msgid "Configure SAST in `.gitlab-ci.yml` using the GitLab managed template. You can [add variable overrides](https://docs.gitlab.com/ee/user/application_security/sast/#customizing-the-sast-settings) to customize SAST settings."
 msgstr "使用 GitLab 托管模板在 `.gitlab-ci.yml` 中配置 SAST。您可以[添加变量重写](https://docs.gitlab.com/ee/user/application_security/sast/#customizing-the-sast-settings) 来自定义 SAST 设置。"
@@ -24605,9 +24590,6 @@ msgstr "史诗看板"
 msgid "Epic actions"
 msgstr "史诗操作"
 
-msgid "Epic and its work item parent must be the same"
-msgstr ""
-
 msgid "Epic boards"
 msgstr "史诗看板"
 
@@ -27177,18 +27159,6 @@ msgstr "允许的Geo IP应该介于1到255个字符之间"
 msgid "Geo|Allowed Geo IP should contain valid IP addresses"
 msgstr "允许的Geo IP应该包含有效的IP地址"
 
-msgid "Geo|CI Job Artifact"
-msgstr ""
-
-msgid "Geo|CI Job Artifacts"
-msgstr ""
-
-msgid "Geo|CI Secure File"
-msgstr ""
-
-msgid "Geo|CI Secure Files"
-msgstr ""
-
 msgid "Geo|Checksum: %{verificationChecksum}"
 msgstr ""
 
@@ -27197,6 +27167,12 @@ msgstr "已校验"
 
 msgid "Geo|Choose specific groups or storage shards"
 msgstr "选择指定群组或存储分片"
+
+msgid "Geo|Ci Secure File"
+msgstr ""
+
+msgid "Geo|Ci Secure Files"
+msgstr ""
 
 msgid "Geo|Comma-separated, e.g. '1.1.1.1, 2.2.2.0/24'"
 msgstr "请使用逗号分隔，例如 '1.1.1.1, 2.2.2.0/24'"
@@ -27357,10 +27333,10 @@ msgstr "内部 URL"
 msgid "Geo|Internal URL (optional)"
 msgstr "内部 URL（可选）"
 
-msgid "Geo|LFS Object"
+msgid "Geo|Job Artifact"
 msgstr ""
 
-msgid "Geo|LFS Objects"
+msgid "Geo|Job Artifacts"
 msgstr ""
 
 msgid "Geo|Last event ID"
@@ -27386,6 +27362,12 @@ msgstr "了解更多关于Geo"
 
 msgid "Geo|Learn more about Geo site statuses"
 msgstr "了解更多关于Geo站点状态的信息"
+
+msgid "Geo|Lfs Object"
+msgstr ""
+
+msgid "Geo|Lfs Objects"
+msgstr ""
 
 msgid "Geo|Limit the number of concurrent operations this secondary site can run in the background."
 msgstr "限制此次要站点可以在后台运行的并发操作数。"
@@ -31767,6 +31749,12 @@ msgstr "请求命名空间失败"
 
 msgid "ImportProjects|Requesting your %{provider} repositories failed"
 msgstr "获取您的%{provider}仓库失败"
+
+msgid "ImportProjects|Select a destination namespace."
+msgstr ""
+
+msgid "ImportProjects|Select namespace"
+msgstr ""
 
 msgid "ImportProjects|Select the repositories you want to import"
 msgstr "选择您想要导入的仓库"
@@ -37292,7 +37280,7 @@ msgstr ""
 msgid "MemberRole|Are you sure you want to delete this role?"
 msgstr ""
 
-msgid "MemberRole|Automatically sync your LDAP directory to custom admin roles. For users matched to multiple LDAP syncs, the oldest sync entry will be used."
+msgid "MemberRole|Automatically sync your LDAP directory to custom admin roles."
 msgstr ""
 
 msgid "MemberRole|Base role"
@@ -37559,7 +37547,7 @@ msgstr "报告员角色适合需要了解项目或组进展但不积极贡献代
 msgid "MemberRole|This member is an LDAP user. Changing their role will override the settings from the LDAP group sync."
 msgstr "此成员是 LDAP 用户。更改其角色将覆盖 LDAP 组同步的设置。"
 
-msgid "MemberRole|This removes automatic syncing with your LDAP server. Users will have their current role unassigned on the next sync. %{confirmStart}Are you sure you want to remove LDAP synchronization?%{confirmEnd}"
+msgid "MemberRole|This removes automatic syncing with your LDAP server. Users will keep their current role but future changes will require manual updates. %{confirmStart}Are you sure you want to remove LDAP synchronization?%{confirmEnd}"
 msgstr ""
 
 msgid "MemberRole|This role has been manually selected and will not sync to the LDAP sync role."
@@ -37573,9 +37561,6 @@ msgstr "要删除自定义角色，请从所有用户中移除该角色。"
 
 msgid "MemberRole|Unable to export role report. Contact support if this error persists."
 msgstr "无法导出角色报告。如果此错误持续存在，请联系支持。"
-
-msgid "MemberRole|Unknown LDAP server. Please check your server settings."
-msgstr ""
 
 msgid "MemberRole|Update role"
 msgstr "更新角色"
@@ -46834,7 +46819,7 @@ msgstr "与%{provider}断开连接"
 msgid "Profiles|Disconnect SAML for %{group_name}"
 msgstr ""
 
-msgid "Profiles|Disconnecting your SAML provider will remove your access from groups, subgroups and projects which require SAML authentication. Are you sure?"
+msgid "Profiles|Disconnecting your SAML provider will remove your access from groups, subgroups and projects which require SAML authentication. Are your sure?"
 msgstr ""
 
 msgid "Profiles|Discord ID is too long (maximum is %{max_length} characters)."
@@ -48674,9 +48659,6 @@ msgstr "描述格式"
 msgid "ProjectsNew|Direct transfer projects with a top-level Group"
 msgstr "直接转移顶级群组项目"
 
-msgid "ProjectsNew|Enable Secret Detection"
-msgstr ""
-
 msgid "ProjectsNew|Enable Static Application Security Testing (SAST)"
 msgstr "启用静态应用安全测试 (SAST)"
 
@@ -48814,9 +48796,6 @@ msgstr "如果您是 GitLab 新手，建议使用"
 
 msgid "ProjectsNew|Run CI/CD for external repository"
 msgstr "为外部仓库运行CI/CD"
-
-msgid "ProjectsNew|Scan your code for secrets and credentials to prevent unauthorized access."
-msgstr ""
 
 msgid "ProjectsNew|Select"
 msgstr "选择"
@@ -49581,9 +49560,6 @@ msgstr "提供者"
 
 msgid "Provider ID"
 msgstr "提供者ID"
-
-msgid "Provider is invalid"
-msgstr ""
 
 msgid "Provision instructions"
 msgstr "提供说明"
@@ -57171,7 +57147,7 @@ msgstr "默认情况下，新票务是保密的"
 msgid "ServiceDesk|On public projects, tickets are always confidential by default."
 msgstr "在公共项目中，默认情况下，票务始终是保密的。"
 
-msgid "ServiceDesk|Only project members with at least the Planner role can view new tickets."
+msgid "ServiceDesk|Only project members with at least the Reporter role can view new tickets."
 msgstr "只有至少具有报告者角色的项目成员才能查看新票务。"
 
 msgid "ServiceDesk|Or reset and connect a new custom email address to this Service Desk."
@@ -59168,12 +59144,6 @@ msgstr ""
 
 msgid "Status checks must pass."
 msgstr "状态检查必须通过。"
-
-msgid "Status feature not available"
-msgstr ""
-
-msgid "Status list requires either a system defined status or custom status"
-msgstr ""
 
 msgid "Status lists not available with your current license"
 msgstr ""
@@ -69834,20 +69804,11 @@ msgstr "是否允许所有群组成员使用此代理？"
 msgid "Workspaces|Allowed agents"
 msgstr "已允许的代理"
 
-msgid "Workspaces|Availability"
-msgstr ""
-
-msgid "Workspaces|Available"
-msgstr ""
-
 msgid "Workspaces|Block agent"
 msgstr "阻止代理"
 
 msgid "Workspaces|Block this agent for all group members?"
 msgstr "是否阻止所有群组成员使用此代理？"
-
-msgid "Workspaces|Blocked"
-msgstr ""
 
 msgid "Workspaces|Blocking an agent doesn't delete it. Agents can only be deleted in the project where they were created."
 msgstr "阻止代理不会删除它。代理只能在创建它们的项目中删除。"
@@ -69857,12 +69818,6 @@ msgstr "取消"
 
 msgid "Workspaces|Cluster agent"
 msgstr "集群代理"
-
-msgid "Workspaces|Configure which Kubernetes agents are available for new workspaces. These settings do not affect existing workspaces."
-msgstr ""
-
-msgid "Workspaces|Connected"
-msgstr ""
 
 msgid "Workspaces|Could not load available agents. Refresh the page to try again."
 msgstr "无法加载可用代理。请刷新页面重试。"
@@ -69921,9 +69876,6 @@ msgstr "GitLab 默认 devfile 内容"
 msgid "Workspaces|GitLab devfile"
 msgstr "GitLab devfile"
 
-msgid "Workspaces|Group"
-msgstr ""
-
 msgid "Workspaces|Group agents"
 msgstr "群组代理"
 
@@ -69942,26 +69894,17 @@ msgstr "即时开发环境"
 msgid "Workspaces|Learn more."
 msgstr "了解更多。"
 
-msgid "Workspaces|Name"
-msgstr ""
-
 msgid "Workspaces|New workspace"
 msgstr "新建工作区"
 
 msgid "Workspaces|No active workspaces"
 msgstr "没有活跃的工作区"
 
-msgid "Workspaces|No agents available"
-msgstr ""
-
 msgid "Workspaces|No agents available to create workspaces. Please consult %{linkStart}Workspaces documentation%{linkEnd} for troubleshooting."
 msgstr "没有可用的代理来创建工作区。请参阅 %{linkStart}工作区文档%{linkEnd} 以进行故障排除。"
 
 msgid "Workspaces|No terminated workspaces"
 msgstr "没有已终止的工作区"
-
-msgid "Workspaces|Not connected"
-msgstr ""
 
 msgid "Workspaces|Open workspace"
 msgstr "打开工作区"
@@ -69992,9 +69935,6 @@ msgstr "开启中"
 
 msgid "Workspaces|Starting workspace"
 msgstr "正在启动工作区"
-
-msgid "Workspaces|Status"
-msgstr ""
 
 msgid "Workspaces|Stop"
 msgstr "停止"
@@ -70055,9 +69995,6 @@ msgstr "当未提供 devfile 时，将使用 GitLab 默认的 devfile。"
 
 msgid "Workspaces|Workspaces"
 msgstr "工作区"
-
-msgid "Workspaces|Workspaces Agent Availability"
-msgstr ""
 
 msgid "Workspaces|Workspaces Settings"
 msgstr "工作区设置"

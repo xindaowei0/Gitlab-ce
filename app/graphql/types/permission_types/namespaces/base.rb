@@ -10,9 +10,6 @@ module Types
           :import_issues, :read_crm_contact, :read_crm_organization, :create_projects
 
         ability_field :read_namespace
-
-        ability_field :set_new_work_item_metadata,
-          description: 'If `true`, the user can set work item metadata for new work items.'
       end
     end
   end
