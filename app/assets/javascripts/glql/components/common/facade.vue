@@ -85,10 +85,6 @@ export default {
       navigator.clipboard.writeText(this.wrappedQuery);
     },
 
-    reload() {
-      this.reloadGlqlBlock();
-    },
-
     async copyAsGFM() {
       await copyGLQLNodeAsGFM(this.$refs.presenter.$el);
     },
@@ -210,7 +206,7 @@ export default {
     <template v-if="hasError">
       <gl-alert
         :variant="error.variant"
-        class="gl-my-3"
+        class="gl-mb-3"
         :primary-button-text="error.action"
         @dismiss="dismissAlert"
         @primaryAction="reloadGlqlBlock"

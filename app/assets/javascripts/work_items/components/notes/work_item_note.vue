@@ -1,5 +1,5 @@
 <script>
-import { uniqueId, isEmpty } from 'lodash';
+import { isEmpty } from 'lodash';
 import { GlAvatarLink, GlAvatar } from '@gitlab/ui';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import toast from '~/vue_shared/plugins/global_toast';
@@ -9,7 +9,6 @@ import { updateDraft, clearDraft } from '~/lib/utils/autosave';
 import { renderMarkdown } from '~/notes/utils';
 import { getLocationHash } from '~/lib/utils/url_utility';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
-import gfmEventHub from '~/vue_shared/components/markdown/eventhub';
 import EditedAt from '~/issues/show/components/edited.vue';
 import TimelineEntryItem from '~/vue_shared/components/notes/timeline_entry_item.vue';
 import NoteHeader from '~/notes/components/note_header.vue';
@@ -112,11 +111,6 @@ export default {
       required: false,
       default: false,
     },
-    resolvedBy: {
-      type: Object,
-      required: false,
-      default: () => ({}),
-    },
     hideFullscreenMarkdownButton: {
       type: Boolean,
       required: false,
@@ -129,7 +123,6 @@ export default {
   },
   data() {
     return {
-      userPopoverId: uniqueId('user-popover-'),
       isEditing: false,
       isUpdating: false,
       workItem: {},
@@ -219,12 +212,9 @@ export default {
     isWorkItemConfidential() {
       return this.workItem.confidential;
     },
-  },
-  mounted() {
-    gfmEventHub.$on('edit-note', this.handleEditNote);
-  },
-  beforeDestroy() {
-    gfmEventHub.$off('edit-note', this.handleEditNote);
+    discussionResolvedBy() {
+      return this.note.discussion.resolvedBy;
+    },
   },
 
   apollo: {
@@ -256,11 +246,6 @@ export default {
       this.$emit('startEditing');
       this.isEditing = true;
       updateDraft(this.autosaveKey, this.note.body);
-    },
-    handleEditNote({ note }) {
-      if (this.hasAdminPermission && note.id === this.note.id) {
-        this.startEditing();
-      }
     },
     async updateNote({ commentText, executeOptimisticResponse = true }) {
       try {
@@ -369,21 +354,19 @@ export default {
 <template>
   <timeline-entry-item :id="noteAnchorId" :class="entryClass">
     <div :key="note.id" class="timeline-avatar gl-float-left">
-      <span :id="userPopoverId" class="gl-relative">
-        <gl-avatar-link
-          :href="author.webUrl"
-          :data-user-id="authorId"
-          :data-username="author.username"
-          class="js-user-link"
-        >
-          <gl-avatar
-            :src="author.avatarUrl"
-            :entity-name="author.username"
-            :alt="author.name"
-            :size="32"
-          />
-        </gl-avatar-link>
-      </span>
+      <gl-avatar-link
+        :href="author.webUrl"
+        :data-user-id="authorId"
+        :data-username="author.username"
+        class="js-user-link"
+      >
+        <gl-avatar
+          :src="author.avatarUrl"
+          :entity-name="author.username"
+          :alt="author.name"
+          :size="32"
+        />
+      </gl-avatar-link>
     </div>
     <div class="timeline-content">
       <div data-testid="note-wrapper">
@@ -394,7 +377,6 @@ export default {
             :note-id="note.id"
             :note-url="noteUrl"
             :is-internal-note="note.internal"
-            :is-imported="note.imported"
             :email-participant="externalAuthor"
           />
           <div class="gl-inline-flex">
@@ -418,7 +400,7 @@ export default {
               :can-resolve="canResolve"
               :is-resolved="isDiscussionResolved"
               :is-resolving="isResolving"
-              :resolved-by="resolvedBy"
+              :resolved-by="discussionResolvedBy"
               @startReplying="showReplyForm"
               @startEditing="startEditing"
               @resolve="$emit('resolve')"

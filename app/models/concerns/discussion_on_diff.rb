@@ -51,7 +51,16 @@ module DiscussionOnDiff
 
     lines = lines[initial_line_index..diff_line.index]
 
-    return [] if lines.nil?
+    if lines.nil?
+      Gitlab::ErrorTracking.track_exception(
+        TruncatedDiffLinesError.new(
+          "Lines is empty. Highlighted lines state: #{highlight}.
+          Initial line index: #{initial_line_index}.
+          Diff line index: #{diff_line&.index}"
+        )
+      )
+      return []
+    end
 
     lines.each do |line|
       if line.meta?
