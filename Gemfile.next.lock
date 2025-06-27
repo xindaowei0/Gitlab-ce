@@ -5,12 +5,6 @@ PATH
       activerecord (>= 7)
 
 PATH
-  remote: gems/bundler-checksum
-  specs:
-    bundler-checksum (0.1.0)
-      bundler
-
-PATH
   remote: gems/click_house-client
   specs:
     click_house-client (0.1.0)
@@ -54,7 +48,7 @@ PATH
       google-cloud-storage_transfer (~> 1.2.0)
       google-protobuf (~> 3.25, >= 3.25.3)
       googleauth (~> 1.8.1)
-      grpc (= 1.63.0)
+      grpc (~> 1.72.0)
       json (~> 2.7)
       jwt (~> 2.5)
       logger (~> 1.5)
@@ -131,6 +125,12 @@ PATH
     ipynbdiff (0.4.8)
       diffy (~> 3.4)
       oj (~> 3.16, >= 3.16.10)
+
+PATH
+  remote: vendor/gems/bundler-checksum
+  specs:
+    bundler-checksum (0.1.0)
+      bundler
 
 PATH
   remote: vendor/gems/cloud_profiler_agent
@@ -347,8 +347,8 @@ GEM
     awrence (1.2.1)
     aws-eventstream (1.3.0)
     aws-partitions (1.1001.0)
-    aws-sdk-cloudformation (1.133.0)
-      aws-sdk-core (~> 3, >= 3.225.0)
+    aws-sdk-cloudformation (1.131.0)
+      aws-sdk-core (~> 3, >= 3.216.0)
       aws-sigv4 (~> 1.5)
     aws-sdk-core (3.225.0)
       aws-eventstream (~> 1, >= 1.3.0)
@@ -762,17 +762,15 @@ GEM
       nokogiri (~> 1, >= 1.10.8)
     gitlab-glfm-markdown (0.0.31)
       rb_sys (~> 0.9.109)
-    gitlab-kas-grpc (18.1.0)
+    gitlab-kas-grpc (17.11.3)
       grpc (~> 1.0)
-    gitlab-labkit (0.39.0)
+    gitlab-labkit (0.37.0)
       actionpack (>= 5.0.0, < 8.1.0)
       activesupport (>= 5.0.0, < 8.1.0)
-      google-protobuf (~> 3)
       grpc (>= 1.62)
       jaeger-client (~> 1.1.0)
       opentracing (~> 0.4)
-      pg_query (>= 6.1.0, < 7.0)
-      prometheus-client-mmap (~> 1.2.9)
+      pg_query (>= 5.1.0, < 7.0)
       redis (> 3.0.0, < 6.0.0)
     gitlab-license (2.6.0)
     gitlab-mail_room (0.0.27)
@@ -962,8 +960,8 @@ GEM
       graphql (~> 2.0)
       html-pipeline (~> 2.14, >= 2.14.3)
       sass-embedded (~> 1.58)
-    grpc (1.63.0)
-      google-protobuf (~> 3.25)
+    grpc (1.72.0)
+      google-protobuf (>= 3.25, < 5.0)
       googleapis-common-protos-types (~> 1.0)
     grpc-google-iam-v1 (1.5.0)
       google-protobuf (~> 3.18)
@@ -2085,7 +2083,7 @@ DEPENDENCIES
   benchmark-ips (~> 2.14.0)
   benchmark-memory (~> 0.1)
   better_errors (~> 2.10.1)
-  bootsnap (~> 1.18.6)
+  bootsnap (~> 1.18.3)
   browser (~> 5.3.1)
   bullet (~> 8.0.0)
   bundler-checksum (~> 0.1.0)!
@@ -2164,8 +2162,8 @@ DEPENDENCIES
   gitlab-glfm-markdown (~> 0.0.31)
   gitlab-housekeeper!
   gitlab-http!
-  gitlab-kas-grpc (~> 18.1.0)
-  gitlab-labkit (~> 0.39.0)
+  gitlab-kas-grpc (~> 17.11.0)
+  gitlab-labkit (~> 0.37.0)
   gitlab-license (~> 2.6)
   gitlab-mail_room (~> 0.0.24)
   gitlab-markup (~> 2.0.0)
@@ -2211,7 +2209,7 @@ DEPENDENCIES
   graphlyte (~> 1.0.0)
   graphql (= 2.4.13)
   graphql-docs (~> 5.0.0)
-  grpc (= 1.63.0)
+  grpc (~> 1.72.0)
   gssapi (~> 1.3.1)
   guard-rspec
   haml_lint (~> 0.58)
@@ -2426,4 +2424,4 @@ DEPENDENCIES
   yard (~> 0.9)
 
 BUNDLED WITH
-   2.6.5
+   2.6.9

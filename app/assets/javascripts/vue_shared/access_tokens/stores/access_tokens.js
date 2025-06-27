@@ -11,7 +11,7 @@ import {
 import { joinPaths } from '~/lib/utils/url_utility';
 import { s__ } from '~/locale';
 import { SORT_OPTIONS, DEFAULT_SORT } from '~/access_tokens/constants';
-import { serializeParams, update15DaysFromNow } from '../utils';
+import { serializeParams, update2WeekFromNow, updateUrlWithQueryParams } from '../utils';
 
 /**
  * @typedef {{type: string, value: {data: string, operator: string}}} Filter
@@ -98,7 +98,7 @@ export const useAccessTokens = defineStore('accessTokens', {
     },
     async fetchStatistics() {
       try {
-        const updatedFilters = update15DaysFromNow();
+        const updatedFilters = update2WeekFromNow();
         this.statistics = await Promise.all(
           updatedFilters.map(async (stat) => {
             const params = serializeParams(stat.filters);
@@ -132,6 +132,7 @@ export const useAccessTokens = defineStore('accessTokens', {
       this.busy = true;
       try {
         const url = Api.buildUrl(this.urlShow.replace(':id', this.id));
+        updateUrlWithQueryParams({ params: this.params, sort: this.sort });
         const { data, perPage, total } = await fetchTokens({
           url,
           params: this.params,
@@ -284,12 +285,6 @@ export const useAccessTokens = defineStore('accessTokens', {
       const sortOption = SORT_OPTIONS.find((option) => option.value === value);
 
       return isAsc ? sortOption.sort.asc : sortOption.sort.desc;
-    },
-    urlParams() {
-      return {
-        ...this.params,
-        sort: this.sort,
-      };
     },
   },
 });

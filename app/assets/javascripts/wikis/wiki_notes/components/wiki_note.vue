@@ -92,9 +92,6 @@ export default {
     authorId() {
       return getIdFromGid(this.author?.id);
     },
-    authorEmails() {
-      return this.author.emails?.nodes?.reduce((acc, node) => acc.concat(node.email), []);
-    },
     noteId() {
       return getIdFromGid(this.note?.id);
     },
@@ -275,7 +272,7 @@ export default {
         <slot name="avatar-badge"></slot>
       </gl-avatar-link>
     </div>
-    <div :class="dynamicClasses.noteParent">
+    <div class="gl-mb-5" :class="dynamicClasses.noteParent">
       <div class="note-content gl-px-3 gl-py-2">
         <div class="note-header">
           <note-header
@@ -291,7 +288,6 @@ export default {
           <note-actions
             :class="{ '-gl-mr-5': replyNote }"
             :author-id="authorId"
-            :author-emails="authorEmails"
             :show-edit="canEdit"
             :show-reply="canReply"
             :can-report-as-abuse="canReportAsAbuse"
