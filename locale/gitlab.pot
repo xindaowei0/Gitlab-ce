@@ -629,6 +629,12 @@ msgstr ""
 msgid "%{authorsName}'s thread"
 msgstr ""
 
+msgid "%{author} authored %{authoredDate}"
+msgstr ""
+
+msgid "%{author} authored %{authoredDate} and %{committer} committed %{committedDate}"
+msgstr ""
+
 msgid "%{author} commented %{time}"
 msgstr ""
 
@@ -3476,6 +3482,9 @@ msgid "Active pipeline trigger tokens"
 msgstr ""
 
 msgid "Active project access tokens"
+msgstr ""
+
+msgid "ActiveSessions|with Step-up Authentication"
 msgstr ""
 
 msgid "Activity"
