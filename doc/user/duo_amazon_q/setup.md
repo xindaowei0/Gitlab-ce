@@ -270,11 +270,8 @@ With the condition key, you can limit who can use CMK for encrypting or decrypti
             "AWS": "arn:aws:iam::<awsAccountId>:role/<rolename>"
          },
          "Action": [
-            "kms:Decrypt",
-            "kms:DescribeKey",
-            "kms:Encrypt",
-            "kms:GenerateDataKey",
             "kms:GenerateDataKeyWithoutPlaintext",
+            "kms:Decrypt",
             "kms:ReEncryptFrom",
             "kms:ReEncryptTo"
          ],

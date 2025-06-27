@@ -31,7 +31,6 @@ import {
   getDisplayReference,
   getNewWorkItemAutoSaveKey,
   getNewWorkItemWidgetsAutoSaveKey,
-  updateDraftWorkItemType,
   newWorkItemFullPath,
 } from '~/work_items/utils';
 import {
@@ -303,17 +302,6 @@ export default {
         const selectedWorkItemType = this.findWorkItemType(this.preselectedWorkItemType);
 
         if (selectedWorkItemType) {
-          updateDraftWorkItemType({
-            fullPath: this.selectedProjectFullPath,
-            workItemType: {
-              id: selectedWorkItemType.id,
-              name: selectedWorkItemType.name,
-              iconName: selectedWorkItemType.iconName,
-            },
-          });
-        }
-
-        if (selectedWorkItemType) {
           this.selectedWorkItemTypeId = selectedWorkItemType?.id;
         } else {
           this.showWorkItemTypeSelect = true;
@@ -418,21 +406,8 @@ export default {
     selectedWorkItemType() {
       return this.workItemTypes?.find((item) => item.id === this.selectedWorkItemTypeId);
     },
-    allowedParentTypesForSelectedType() {
-      if (this.workItemTypes.length) {
-        const widgetDefinitionsForCurrentType =
-          this.workItemTypes.find((workItemType) => workItemType.id === this.selectedWorkItemTypeId)
-            ?.widgetDefinitions || [];
-
-        return (
-          widgetDefinitionsForCurrentType.find((widget) => widget.type === WIDGET_TYPE_HIERARCHY)
-            ?.allowedParentTypes?.nodes || []
-        );
-      }
-      return [];
-    },
     selectedWorkItemTypeName() {
-      return this.selectedWorkItemType?.name || '';
+      return this.selectedWorkItemType?.name;
     },
     selectedWorkItemTypeIconName() {
       return this.selectedWorkItemType?.iconName;
@@ -701,16 +676,6 @@ export default {
         workItemTypeId: this.selectedWorkItemTypeId,
         workItemTypeIconName: this.selectedWorkItemTypeIconName,
       });
-
-      updateDraftWorkItemType({
-        fullPath: this.selectedProjectFullPath,
-        workItemType: {
-          id: this.selectedWorkItemTypeId,
-          name: this.selectedWorkItemTypeName,
-          iconName: this.selectedWorkItemTypeIconName,
-        },
-      });
-
       this.$emit('changeType', this.selectedWorkItemTypeName);
     },
     async updateDraftData(type, value) {
@@ -1139,7 +1104,6 @@ export default {
               :full-path="selectedProjectFullPath"
               :parent="workItemParent"
               :is-group="isGroup"
-              :allowed-parent-types-for-new-work-item="allowedParentTypesForSelectedType"
               @error="$emit('error', $event)"
               @parentMilestone="onParentMilestone"
             />

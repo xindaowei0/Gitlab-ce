@@ -594,7 +594,9 @@ export default {
         hasManualSort: false,
         hasStartDate: true,
         hasPriority: !this.isEpicsList,
-        hasMilestoneDueDate: true,
+        hasMilestoneDueDate: Boolean(
+          !this.isEpicsList || (this.isEpicsList && this.glFeatures.workItemEpicMilestones),
+        ),
         hasLabelPriority: !this.isEpicsList,
         hasWeight: !this.isEpicsList,
       });
