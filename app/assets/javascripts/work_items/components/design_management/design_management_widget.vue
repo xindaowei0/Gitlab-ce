@@ -238,17 +238,9 @@ export default {
         }) && !this.isBoard
       );
     },
-    isDesignDetailActive() {
-      return this.$route.path.includes('/designs/') || this.$route.name === 'design';
-    },
-    enablePasteOnNoDesign() {
-      return (
-        !this.hasDesigns && this.canPasteDesign && this.canAddDesign && !this.isDesignDetailActive
-      );
-    },
   },
   watch: {
-    enablePasteOnNoDesign: {
+    canPasteDesign: {
       immediate: true,
       handler(newVal) {
         if (newVal) {
@@ -448,9 +440,7 @@ export default {
       });
     },
     toggleOnPasteListener() {
-      if (this.canAddDesign && !this.isDesignDetailActive) {
-        document.addEventListener('paste', this.onDesignPaste);
-      }
+      document.addEventListener('paste', this.onDesignPaste);
     },
     toggleOffPasteListener() {
       document.removeEventListener('paste', this.onDesignPaste);

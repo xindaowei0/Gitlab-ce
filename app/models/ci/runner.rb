@@ -244,7 +244,6 @@ module Ci
 
     validate :tag_constraints
     validates :sharding_key_id, presence: true, unless: :instance_type?
-    validates :organization_id, presence: true, on: [:create, :update], unless: :instance_type?
     validates :name, length: { maximum: 256 }, if: :name_changed?
     validates :description, length: { maximum: 1024 }, if: :description_changed?
     validates :access_level, presence: true
@@ -253,7 +252,6 @@ module Ci
 
     validate :no_projects, unless: :project_type?
     validate :no_sharding_key_id, if: :instance_type?
-    validate :no_organization_id, if: :instance_type?
     validate :no_groups, unless: :group_type?
     validate :any_project, if: :project_type?
     validate :exactly_one_group, if: :group_type?
@@ -550,8 +548,6 @@ module Ci
     def ensure_manager(system_xid)
       # rubocop: disable Performance/ActiveRecordSubtransactionMethods -- This is used only in API endpoints outside of transactions
       RunnerManager.safe_find_or_create_by!(runner_id: id, system_xid: system_xid.to_s) do |m|
-        ensure_organization_id # TODO: Remove in https://gitlab.com/gitlab-org/gitlab/-/issues/523850
-
         m.runner_type = runner_type
         m.sharding_key_id = sharding_key_id
         m.organization_id = organization_id
@@ -627,11 +623,10 @@ module Ci
         .min&.from_now
     end
 
-    # TODO: Remove with https://gitlab.com/gitlab-org/gitlab/-/issues/523851
     def ensure_organization_id
-      return if instance_type?
+      return unless instance_type? || owner.present?
 
-      self.organization_id ||= owner&.organization_id
+      self.organization_id = instance_type? ? nil : owner.organization_id
     end
 
     def cleanup_runner_queue
@@ -665,10 +660,6 @@ module Ci
 
     def no_sharding_key_id
       errors.add(:runner, 'cannot have sharding_key_id assigned') if sharding_key_id
-    end
-
-    def no_organization_id
-      errors.add(:runner, 'cannot have organization_id assigned') if organization_id
     end
 
     def no_projects

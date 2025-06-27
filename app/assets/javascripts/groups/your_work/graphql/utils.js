@@ -13,8 +13,7 @@ export const formatGroupForGraphQLResolver = (group) => ({
   createdAt: group.created_at,
   updatedAt: group.updated_at,
   avatarUrl: group.avatar_url,
-  markedForDeletion: group.marked_for_deletion,
-  isSelfDeletionInProgress: group.is_self_deletion_in_progress,
+  markedForDeletionOn: group.marked_for_deletion_on,
   userPermissions: {
     canLeave: group.can_leave,
     removeGroup: group.can_remove,
