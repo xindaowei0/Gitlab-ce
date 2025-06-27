@@ -1,6 +1,6 @@
 <script>
 import { computed } from 'vue';
-import { GlButton, GlCollapsibleListbox, GlTooltipDirective } from '@gitlab/ui';
+import { GlCollapsibleListbox, GlTooltipDirective } from '@gitlab/ui';
 import emptyTodosAllDoneSvg from '@gitlab/svgs/dist/illustrations/status/status-success-sm.svg';
 import emptyTodosFilteredSvg from '@gitlab/svgs/dist/illustrations/search-sm.svg';
 import { s__ } from '~/locale';
@@ -16,6 +16,7 @@ import {
 import TodoItem from '~/todos/components/todo_item.vue';
 import getTodosQuery from '~/todos/components/queries/get_todos.query.graphql';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
+import ReloadWrapper from './reload_wrapper.vue';
 
 const N_TODOS = 5;
 
@@ -47,7 +48,7 @@ const FILTER_OPTIONS = [
 ];
 
 export default {
-  components: { TodoItem, GlButton, GlCollapsibleListbox },
+  components: { TodoItem, GlCollapsibleListbox, ReloadWrapper },
   directives: {
     GlTooltip: GlTooltipDirective,
   },
@@ -64,11 +65,6 @@ export default {
       filter: null,
       todos: [],
     };
-  },
-  methods: {
-    onFilterChanged(value) {
-      this.filter = value;
-    },
   },
   apollo: {
     todos: {
@@ -90,6 +86,12 @@ export default {
       },
     },
   },
+  methods: {
+    reload() {
+      this.$apollo.queries.todos.refetch();
+    },
+  },
+
   emptyTodosAllDoneSvg,
   emptyTodosFilteredSvg,
   FILTER_OPTIONS,
@@ -97,26 +99,11 @@ export default {
 </script>
 
 <template>
-  <div>
-    <div class="gl-flex gl-items-center gl-justify-between gl-gap-2">
+  <reload-wrapper :on-reload="reload" class="gl-border gl-rounded-lg gl-bg-subtle">
+    <div class="gl-flex gl-items-center gl-justify-between gl-gap-2 gl-px-5">
       <h4 class="gl-grow">{{ __('To-do items') }}</h4>
 
-      <gl-button
-        v-gl-tooltip.hover
-        icon="retry"
-        :aria-label="__('Refresh')"
-        :title="__('Refresh')"
-        :loading="$apollo.queries.todos.loading"
-        category="tertiary"
-        size="small"
-        @click="$apollo.queries.todos.refetch()"
-      />
-
-      <gl-collapsible-listbox
-        :items="$options.FILTER_OPTIONS"
-        :selected="filter"
-        @select="onFilterChanged"
-      />
+      <gl-collapsible-listbox v-model="filter" :items="$options.FILTER_OPTIONS" />
     </div>
 
     <div
@@ -137,15 +124,37 @@ export default {
       <span>{{ __('Sorry, your filter produced no results') }}</span>
     </div>
     <div v-else>
-      <todo-item
-        v-for="todo in todos"
-        :key="todo.id"
-        :todo="todo"
-        @change="$apollo.queries.todos.refetch()"
-      />
-      <div class="gl-p-3">
+      <transition-group
+        name="todos"
+        tag="ol"
+        data-testid="todo-item-list"
+        class="gl-m-0 gl-list-none gl-p-0"
+      >
+        <todo-item
+          v-for="todo in todos"
+          :key="todo.id"
+          :todo="todo"
+          @change="$apollo.queries.todos.refetch()"
+        />
+      </transition-group>
+
+      <div class="gl-px-5 gl-py-3">
         <a href="/dashboard/todos">{{ __('All to-do items') }}</a>
       </div>
     </div>
-  </div>
+  </reload-wrapper>
 </template>
+
+<style>
+.todos-leave-active {
+  transition: transform 0.15s ease-out;
+  position: absolute;
+}
+.todos-leave-to {
+  opacity: 0;
+  transform: translateY(-100px);
+}
+.todos-move {
+  transition: transform 0.15s ease-out;
+}
+</style>
