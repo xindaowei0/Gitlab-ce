@@ -6,10 +6,9 @@ let issuesClientPromise;
 
 async function getIssuesClient() {
   if (issuesClientPromise) return issuesClientPromise;
-  issuesClientPromise = createApolloClientWithCaching(resolvers, {
-    localCacheKey: 'issues_list',
-    ...config,
-  });
+  issuesClientPromise = gon.features?.frontendCaching
+    ? createApolloClientWithCaching(resolvers, { localCacheKey: 'issues_list', ...config })
+    : Promise.resolve(defaultClient);
   return issuesClientPromise;
 }
 

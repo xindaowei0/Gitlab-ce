@@ -52,6 +52,7 @@ spec/frontend/boards/components/board_content_spec.js
 spec/frontend/boards/components/board_options_spec.js
 spec/frontend/boards/components/toggle_focus_spec.js
 spec/frontend/cascading_settings/components/cascading_lock_icon_spec.js
+spec/frontend/cascading_settings/components/lock_tooltip_spec.js
 spec/frontend/ci/artifacts/components/artifacts_bulk_delete_spec.js
 spec/frontend/ci/ci_variable_list/components/ci_variable_shared_spec.js
 spec/frontend/ci/pipeline_editor/components/header/validation_segment_spec.js
@@ -67,6 +68,7 @@ spec/frontend/clusters/components/remove_cluster_confirmation_spec.js
 spec/frontend/clusters_list/components/delete_agent_button_spec.js
 spec/frontend/content_editor/components/wrappers/paragraph_spec.js
 spec/frontend/design_management/components/design_notes/design_reply_form_spec.js
+spec/frontend/design_management/components/design_overlay_spec.js
 spec/frontend/design_management/pages/design/index_spec.js
 spec/frontend/design_management/pages/index_spec.js
 spec/frontend/editor/components/source_editor_toolbar_spec.js
@@ -113,6 +115,7 @@ spec/frontend/sidebar/components/confidential/confidentiality_dropdown_spec.js
 spec/frontend/sidebar/components/confidential/sidebar_confidentiality_widget_spec.js
 spec/frontend/sidebar/components/milestone/milestone_dropdown_spec.js
 spec/frontend/sidebar/components/subscriptions/subscriptions_dropdown_spec.js
+spec/frontend/snippets/components/snippet_description_edit_spec.js
 spec/frontend/super_sidebar/components/sidebar_portal_spec.js
 spec/frontend/super_sidebar/components/user_menu_spec.js
 spec/frontend/tooltips/index_spec.js

@@ -246,10 +246,7 @@ export default {
             </span>
           </div>
         </div>
-        <div v-if="group.isSelfDeletionInProgress">
-          <gl-badge variant="warning">{{ __('Deletion in progress') }}</gl-badge>
-        </div>
-        <div v-else-if="group.markedForDeletion">
+        <div v-if="group.pendingRemoval">
           <gl-badge variant="warning">{{ __('Pending deletion') }}</gl-badge>
         </div>
         <div v-else-if="group.archived">

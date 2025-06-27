@@ -20,12 +20,13 @@ module Groups
           group_link.shared_with_group.refresh_members_authorized_projects(direct_members_only: true)
         end
 
+        @changes = group_link.previous_changes.symbolize_keys.except(:updated_at)
         group_link
       end
 
       private
 
-      attr_accessor :group_link, :group_link_params
+      attr_accessor :group_link, :group_link_params, :changes
 
       def requires_authorization_refresh?(params)
         params.include?(:group_access)
