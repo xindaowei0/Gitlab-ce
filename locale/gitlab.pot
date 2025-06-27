@@ -4067,6 +4067,9 @@ msgstr ""
 msgid "AdminAIPoweredFeatures|Feature"
 msgstr ""
 
+msgid "AdminAIPoweredFeatures|Features"
+msgstr ""
+
 msgid "AdminAIPoweredFeatures|GitLab Default"
 msgstr ""
 
@@ -4080,6 +4083,9 @@ msgid "AdminAIPoweredFeatures|Other GitLab Duo features"
 msgstr ""
 
 msgid "AdminAIPoweredFeatures|Select a self-hosted model"
+msgstr ""
+
+msgid "AdminAIPoweredFeatures|Select the model for the feature"
 msgstr ""
 
 msgid "AdminAiPoweredFeatures|%{selected_model} is incompatible with the %{title} feature"
@@ -16067,6 +16073,9 @@ msgid "ComplianceReport|Select frameworks"
 msgstr ""
 
 msgid "ComplianceReport|Show old report"
+msgstr ""
+
+msgid "ComplianceReport|There was a problem fetching compliance frameworks."
 msgstr ""
 
 msgid "ComplianceReport|This compliance framework's compliance pipeline has been migrated to a pipeline execution policy."
@@ -47695,6 +47704,9 @@ msgid "Profiles|Full name"
 msgstr ""
 
 msgid "Profiles|Generate New PIN"
+msgstr ""
+
+msgid "Profiles|GitHub"
 msgstr ""
 
 msgid "Profiles|GitLab is unable to verify your identity automatically. For security purposes, you must set a password by %{openingTag}resetting your password%{closingTag} to delete your account."
