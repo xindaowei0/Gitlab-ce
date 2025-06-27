@@ -77,7 +77,17 @@ export default {
       required: true,
     },
   },
-  jobClasses: ['gl-w-full', 'gl-p-3', 'gl-border-0', '!gl-rounded-base', 'pipeline-job-action'],
+  jobClasses: [
+    'gl-p-3',
+    'gl-border-0',
+    '!gl-rounded-base',
+    'hover:gl-bg-strong',
+    'dark:hover:gl-bg-gray-200',
+    'focus:gl-bg-strong',
+    'dark:focus:gl-bg-gray-200',
+    'hover:gl-text-strong',
+    'focus:gl-text-strong',
+  ],
   data() {
     return {
       showConfirmationModal: false,
@@ -248,7 +258,7 @@ export default {
       <div
         v-if="nonFailedJobs.length > 0"
         class="gl-px-2"
-        :class="{ 'gl-border-t gl-pt-2': failedJobs.length > 0 }"
+        :class="{ 'gl-border-t': failedJobs.length > 0 }"
       >
         <div
           v-for="group in nonFailedJobs"

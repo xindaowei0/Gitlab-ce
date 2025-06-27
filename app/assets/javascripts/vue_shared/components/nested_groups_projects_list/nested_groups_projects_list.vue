@@ -3,7 +3,6 @@ import {
   TIMESTAMP_TYPES,
   TIMESTAMP_TYPE_CREATED_AT,
 } from '~/vue_shared/components/resource_lists/constants';
-import { COMPONENT_NAME } from './constants';
 
 /**
  * This component uses circular references.
@@ -17,7 +16,7 @@ import { COMPONENT_NAME } from './constants';
  */
 
 export default {
-  name: COMPONENT_NAME,
+  name: 'NestedGroupsProjectsList',
   props: {
     items: {
       type: Array,
@@ -31,27 +30,19 @@ export default {
         return TIMESTAMP_TYPES.includes(value);
       },
     },
-    initialExpanded: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
 };
 </script>
 
 <template>
-  <ul class="gl-m-0 gl-w-full gl-list-none gl-p-0" data-testid="nested-groups-projects-list">
+  <ul class="gl-m-0 gl-w-full gl-list-none gl-p-0">
     <!-- eslint-disable-next-line vue/no-undef-components -->
     <nested-groups-projects-list-item
       v-for="item in items"
       :key="`${item.type}-${item.id}`"
       :item="item"
       :timestamp-type="timestampType"
-      :initial-expanded="initialExpanded"
       @load-children="$emit('load-children', $event)"
-      @refetch="$emit('refetch')"
     />
-    <slot></slot>
   </ul>
 </template>

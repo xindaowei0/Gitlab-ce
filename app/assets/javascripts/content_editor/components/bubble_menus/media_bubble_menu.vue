@@ -31,7 +31,7 @@ export default {
     },
     editLabels: {
       [Audio.name]: __('Edit audio description'),
-      [DrawioDiagram.name]: __('Edit diagram URL and alt text'),
+      [DrawioDiagram.name]: __('Edit diagram description'),
       [Image.name]: __('Edit image description'),
       [Video.name]: __('Edit video description'),
     },
@@ -79,9 +79,6 @@ export default {
     },
     editLabel() {
       return this.$options.i18n.editLabels[this.mediaType];
-    },
-    editDiagramLabel() {
-      return __('Make changes to the diagram');
     },
     deleteLabel() {
       return this.$options.i18n.deleteLabels[this.mediaType];
@@ -261,8 +258,8 @@ export default {
           category="tertiary"
           size="medium"
           data-testid="edit-diagram"
-          :aria-label="editDiagramLabel"
-          :title="editDiagramLabel"
+          :aria-label="editLabel"
+          :title="editLabel"
           icon="diagram"
           @click="editDiagram"
         />

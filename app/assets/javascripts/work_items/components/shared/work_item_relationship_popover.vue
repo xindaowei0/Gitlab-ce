@@ -21,8 +21,7 @@ export default {
   props: {
     linkedWorkItems: {
       type: Array,
-      required: false,
-      default: () => [],
+      required: true,
     },
     title: {
       type: String,
