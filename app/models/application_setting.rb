@@ -13,6 +13,9 @@ class ApplicationSetting < ApplicationRecord
 
   ignore_column :pre_receive_secret_detection_enabled, remove_with: '17.9', remove_after: '2025-02-15'
 
+  ignore_columns %i[
+    security_policy_scheduled_scans_max_concurrency
+  ], remove_with: '17.11', remove_after: '2025-04-17'
   INSTANCE_REVIEW_MIN_USERS = 50
   GRAFANA_URL_ERROR_MESSAGE = 'Please check your Grafana URL setting in ' \
     'Admin area > Settings > Metrics and profiling > Metrics - Grafana'
@@ -451,11 +454,7 @@ class ApplicationSetting < ApplicationRecord
 
   validates_each :import_sources, on: :update do |record, attr, value|
     value&.each do |source|
-      # Temporary allow "gitlab_custom_project_template" to avoid validation errors
-      # "gitlab_custom_project_template" can be excluded after incorrect values are removed from the database
-      allowed_import_sources = Gitlab::ImportSources.values
-
-      unless allowed_import_sources.include?(source)
+      unless Gitlab::ImportSources.options.value?(source)
         record.errors.add(attr, format(_("'%{source}' is not a import source"), source: source))
       end
     end
@@ -969,17 +968,7 @@ class ApplicationSetting < ApplicationRecord
     allow_nil: false,
     inclusion: { in: [true, false], message: N_('must be a boolean value') }
 
-  jsonb_accessor :default_profile_preferences,
-    default_dark_syntax_highlighting_theme: [:integer, { default: 2 }]
-
-  validates :default_profile_preferences, json_schema: { filename: "application_setting_default_profile_preferences" }
-
   validates :default_syntax_highlighting_theme,
-    allow_nil: false,
-    numericality: { only_integer: true, greater_than: 0 },
-    inclusion: { in: Gitlab::ColorSchemes.valid_ids, message: N_('must be a valid syntax highlighting theme ID') }
-
-  validates :default_dark_syntax_highlighting_theme,
     allow_nil: false,
     numericality: { only_integer: true, greater_than: 0 },
     inclusion: { in: Gitlab::ColorSchemes.valid_ids, message: N_('must be a valid syntax highlighting theme ID') }

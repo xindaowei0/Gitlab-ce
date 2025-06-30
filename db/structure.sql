@@ -423,6 +423,7 @@ CREATE TABLE users (
     otp_secret_expires_at timestamp with time zone,
     onboarding_in_progress boolean DEFAULT false NOT NULL,
     color_mode_id smallint DEFAULT 1 NOT NULL,
+    last_access_from_pipl_country_at timestamp with time zone,
     composite_identity_enforced boolean DEFAULT false NOT NULL,
     CONSTRAINT check_061f6f1c91 CHECK ((project_view IS NOT NULL)),
     CONSTRAINT check_0dd5948e38 CHECK ((user_type IS NOT NULL)),
@@ -440,29 +441,11 @@ BEGIN
 END;
 $$;
 
-CREATE FUNCTION function_for_trigger_03be0f8add7e() RETURNS trigger
-    LANGUAGE plpgsql
-    AS $$
-BEGIN
-  NEW."all_unarchived_project_ids" := NEW."all_active_project_ids";
-  RETURN NEW;
-END
-$$;
-
 CREATE FUNCTION function_for_trigger_1baf8c8e1f66() RETURNS trigger
     LANGUAGE plpgsql
     AS $$
 BEGIN
   NEW."pre_receive_secret_detection_enabled" := NEW."secret_push_protection_available";
-  RETURN NEW;
-END
-$$;
-
-CREATE FUNCTION function_for_trigger_7d6a4f5b82c2() RETURNS trigger
-    LANGUAGE plpgsql
-    AS $$
-BEGIN
-  NEW."all_active_project_ids" := NEW."all_unarchived_project_ids";
   RETURN NEW;
 END
 $$;
@@ -520,22 +503,6 @@ BEGIN
 
   IF NEW."secret_push_protection_enabled" IS NOT DISTINCT FROM 'false' AND NEW."pre_receive_secret_detection_enabled" IS DISTINCT FROM 'false' THEN
     NEW."secret_push_protection_enabled" = NEW."pre_receive_secret_detection_enabled";
-  END IF;
-
-  RETURN NEW;
-END
-$$;
-
-CREATE FUNCTION function_for_trigger_de99bb993511() RETURNS trigger
-    LANGUAGE plpgsql
-    AS $$
-BEGIN
-  IF NEW."all_active_project_ids" IS NOT DISTINCT FROM '{}' AND NEW."all_unarchived_project_ids" IS DISTINCT FROM '{}' THEN
-    NEW."all_active_project_ids" = NEW."all_unarchived_project_ids";
-  END IF;
-
-  IF NEW."all_unarchived_project_ids" IS NOT DISTINCT FROM '{}' AND NEW."all_active_project_ids" IS DISTINCT FROM '{}' THEN
-    NEW."all_unarchived_project_ids" = NEW."all_active_project_ids";
   END IF;
 
   RETURN NEW;
@@ -1145,56 +1112,6 @@ END
 $$;
 
 COMMENT ON FUNCTION table_sync_function_40ecbfb353() IS 'Partitioning migration: table sync for uploads table';
-
-CREATE FUNCTION table_sync_function_d452a5847a() RETURNS trigger
-    LANGUAGE plpgsql
-    AS $$
-BEGIN
-IF (TG_OP = 'DELETE') THEN
-  DELETE FROM sent_notifications_7abbf02cb6 where "id" = OLD."id";
-ELSIF (TG_OP = 'UPDATE') THEN
-  UPDATE sent_notifications_7abbf02cb6
-  SET "project_id" = NEW."project_id",
-    "noteable_id" = NEW."noteable_id",
-    "noteable_type" = NEW."noteable_type",
-    "recipient_id" = NEW."recipient_id",
-    "commit_id" = NEW."commit_id",
-    "reply_key" = NEW."reply_key",
-    "in_reply_to_discussion_id" = NEW."in_reply_to_discussion_id",
-    "issue_email_participant_id" = NEW."issue_email_participant_id",
-    "namespace_id" = NEW."namespace_id",
-    "created_at" = NEW."created_at"
-  WHERE sent_notifications_7abbf02cb6."id" = NEW."id";
-ELSIF (TG_OP = 'INSERT') THEN
-  INSERT INTO sent_notifications_7abbf02cb6 ("project_id",
-    "noteable_id",
-    "noteable_type",
-    "recipient_id",
-    "commit_id",
-    "reply_key",
-    "in_reply_to_discussion_id",
-    "id",
-    "issue_email_participant_id",
-    "namespace_id",
-    "created_at")
-  VALUES (NEW."project_id",
-    NEW."noteable_id",
-    NEW."noteable_type",
-    NEW."recipient_id",
-    NEW."commit_id",
-    NEW."reply_key",
-    NEW."in_reply_to_discussion_id",
-    NEW."id",
-    NEW."issue_email_participant_id",
-    NEW."namespace_id",
-    NEW."created_at");
-END IF;
-RETURN NULL;
-
-END
-$$;
-
-COMMENT ON FUNCTION table_sync_function_d452a5847a() IS 'Partitioning migration: table sync for sent_notifications table';
 
 CREATE FUNCTION timestamp_coalesce(t1 timestamp with time zone, t2 anyelement) RETURNS timestamp without time zone
     LANGUAGE plpgsql IMMUTABLE
@@ -5178,21 +5095,6 @@ CREATE TABLE security_findings (
 )
 PARTITION BY LIST (partition_number);
 
-CREATE TABLE sent_notifications_7abbf02cb6 (
-    project_id bigint,
-    noteable_id bigint,
-    noteable_type character varying,
-    recipient_id bigint,
-    commit_id character varying,
-    reply_key character varying NOT NULL,
-    in_reply_to_discussion_id character varying,
-    id bigint NOT NULL,
-    issue_email_participant_id bigint,
-    namespace_id bigint NOT NULL,
-    created_at timestamp with time zone NOT NULL
-)
-PARTITION BY RANGE (created_at);
-
 CREATE TABLE user_audit_events (
     id bigint DEFAULT nextval('shared_audit_event_id_seq'::regclass) NOT NULL,
     created_at timestamp with time zone NOT NULL,
@@ -6832,9 +6734,7 @@ CREATE TABLE namespace_descendants (
     traversal_ids bigint[] DEFAULT ARRAY[]::bigint[] NOT NULL,
     outdated_at timestamp with time zone,
     calculated_at timestamp with time zone,
-    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
-    all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
+    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL
 )
 PARTITION BY HASH (namespace_id);
 
@@ -6845,9 +6745,7 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_00 (
     traversal_ids bigint[] DEFAULT ARRAY[]::bigint[] NOT NULL,
     outdated_at timestamp with time zone,
     calculated_at timestamp with time zone,
-    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
-    all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
+    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL
 );
 
 CREATE TABLE gitlab_partitions_static.namespace_descendants_01 (
@@ -6857,9 +6755,7 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_01 (
     traversal_ids bigint[] DEFAULT ARRAY[]::bigint[] NOT NULL,
     outdated_at timestamp with time zone,
     calculated_at timestamp with time zone,
-    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
-    all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
+    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL
 );
 
 CREATE TABLE gitlab_partitions_static.namespace_descendants_02 (
@@ -6869,9 +6765,7 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_02 (
     traversal_ids bigint[] DEFAULT ARRAY[]::bigint[] NOT NULL,
     outdated_at timestamp with time zone,
     calculated_at timestamp with time zone,
-    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
-    all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
+    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL
 );
 
 CREATE TABLE gitlab_partitions_static.namespace_descendants_03 (
@@ -6881,9 +6775,7 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_03 (
     traversal_ids bigint[] DEFAULT ARRAY[]::bigint[] NOT NULL,
     outdated_at timestamp with time zone,
     calculated_at timestamp with time zone,
-    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
-    all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
+    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL
 );
 
 CREATE TABLE gitlab_partitions_static.namespace_descendants_04 (
@@ -6893,9 +6785,7 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_04 (
     traversal_ids bigint[] DEFAULT ARRAY[]::bigint[] NOT NULL,
     outdated_at timestamp with time zone,
     calculated_at timestamp with time zone,
-    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
-    all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
+    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL
 );
 
 CREATE TABLE gitlab_partitions_static.namespace_descendants_05 (
@@ -6905,9 +6795,7 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_05 (
     traversal_ids bigint[] DEFAULT ARRAY[]::bigint[] NOT NULL,
     outdated_at timestamp with time zone,
     calculated_at timestamp with time zone,
-    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
-    all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
+    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL
 );
 
 CREATE TABLE gitlab_partitions_static.namespace_descendants_06 (
@@ -6917,9 +6805,7 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_06 (
     traversal_ids bigint[] DEFAULT ARRAY[]::bigint[] NOT NULL,
     outdated_at timestamp with time zone,
     calculated_at timestamp with time zone,
-    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
-    all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
+    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL
 );
 
 CREATE TABLE gitlab_partitions_static.namespace_descendants_07 (
@@ -6929,9 +6815,7 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_07 (
     traversal_ids bigint[] DEFAULT ARRAY[]::bigint[] NOT NULL,
     outdated_at timestamp with time zone,
     calculated_at timestamp with time zone,
-    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
-    all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
+    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL
 );
 
 CREATE TABLE gitlab_partitions_static.namespace_descendants_08 (
@@ -6941,9 +6825,7 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_08 (
     traversal_ids bigint[] DEFAULT ARRAY[]::bigint[] NOT NULL,
     outdated_at timestamp with time zone,
     calculated_at timestamp with time zone,
-    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
-    all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
+    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL
 );
 
 CREATE TABLE gitlab_partitions_static.namespace_descendants_09 (
@@ -6953,9 +6835,7 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_09 (
     traversal_ids bigint[] DEFAULT ARRAY[]::bigint[] NOT NULL,
     outdated_at timestamp with time zone,
     calculated_at timestamp with time zone,
-    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
-    all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
+    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL
 );
 
 CREATE TABLE gitlab_partitions_static.namespace_descendants_10 (
@@ -6965,9 +6845,7 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_10 (
     traversal_ids bigint[] DEFAULT ARRAY[]::bigint[] NOT NULL,
     outdated_at timestamp with time zone,
     calculated_at timestamp with time zone,
-    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
-    all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
+    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL
 );
 
 CREATE TABLE gitlab_partitions_static.namespace_descendants_11 (
@@ -6977,9 +6855,7 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_11 (
     traversal_ids bigint[] DEFAULT ARRAY[]::bigint[] NOT NULL,
     outdated_at timestamp with time zone,
     calculated_at timestamp with time zone,
-    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
-    all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
+    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL
 );
 
 CREATE TABLE gitlab_partitions_static.namespace_descendants_12 (
@@ -6989,9 +6865,7 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_12 (
     traversal_ids bigint[] DEFAULT ARRAY[]::bigint[] NOT NULL,
     outdated_at timestamp with time zone,
     calculated_at timestamp with time zone,
-    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
-    all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
+    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL
 );
 
 CREATE TABLE gitlab_partitions_static.namespace_descendants_13 (
@@ -7001,9 +6875,7 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_13 (
     traversal_ids bigint[] DEFAULT ARRAY[]::bigint[] NOT NULL,
     outdated_at timestamp with time zone,
     calculated_at timestamp with time zone,
-    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
-    all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
+    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL
 );
 
 CREATE TABLE gitlab_partitions_static.namespace_descendants_14 (
@@ -7013,9 +6885,7 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_14 (
     traversal_ids bigint[] DEFAULT ARRAY[]::bigint[] NOT NULL,
     outdated_at timestamp with time zone,
     calculated_at timestamp with time zone,
-    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
-    all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
+    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL
 );
 
 CREATE TABLE gitlab_partitions_static.namespace_descendants_15 (
@@ -7025,9 +6895,7 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_15 (
     traversal_ids bigint[] DEFAULT ARRAY[]::bigint[] NOT NULL,
     outdated_at timestamp with time zone,
     calculated_at timestamp with time zone,
-    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
-    all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
+    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL
 );
 
 CREATE TABLE gitlab_partitions_static.namespace_descendants_16 (
@@ -7037,9 +6905,7 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_16 (
     traversal_ids bigint[] DEFAULT ARRAY[]::bigint[] NOT NULL,
     outdated_at timestamp with time zone,
     calculated_at timestamp with time zone,
-    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
-    all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
+    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL
 );
 
 CREATE TABLE gitlab_partitions_static.namespace_descendants_17 (
@@ -7049,9 +6915,7 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_17 (
     traversal_ids bigint[] DEFAULT ARRAY[]::bigint[] NOT NULL,
     outdated_at timestamp with time zone,
     calculated_at timestamp with time zone,
-    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
-    all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
+    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL
 );
 
 CREATE TABLE gitlab_partitions_static.namespace_descendants_18 (
@@ -7061,9 +6925,7 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_18 (
     traversal_ids bigint[] DEFAULT ARRAY[]::bigint[] NOT NULL,
     outdated_at timestamp with time zone,
     calculated_at timestamp with time zone,
-    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
-    all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
+    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL
 );
 
 CREATE TABLE gitlab_partitions_static.namespace_descendants_19 (
@@ -7073,9 +6935,7 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_19 (
     traversal_ids bigint[] DEFAULT ARRAY[]::bigint[] NOT NULL,
     outdated_at timestamp with time zone,
     calculated_at timestamp with time zone,
-    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
-    all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
+    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL
 );
 
 CREATE TABLE gitlab_partitions_static.namespace_descendants_20 (
@@ -7085,9 +6945,7 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_20 (
     traversal_ids bigint[] DEFAULT ARRAY[]::bigint[] NOT NULL,
     outdated_at timestamp with time zone,
     calculated_at timestamp with time zone,
-    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
-    all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
+    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL
 );
 
 CREATE TABLE gitlab_partitions_static.namespace_descendants_21 (
@@ -7097,9 +6955,7 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_21 (
     traversal_ids bigint[] DEFAULT ARRAY[]::bigint[] NOT NULL,
     outdated_at timestamp with time zone,
     calculated_at timestamp with time zone,
-    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
-    all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
+    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL
 );
 
 CREATE TABLE gitlab_partitions_static.namespace_descendants_22 (
@@ -7109,9 +6965,7 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_22 (
     traversal_ids bigint[] DEFAULT ARRAY[]::bigint[] NOT NULL,
     outdated_at timestamp with time zone,
     calculated_at timestamp with time zone,
-    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
-    all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
+    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL
 );
 
 CREATE TABLE gitlab_partitions_static.namespace_descendants_23 (
@@ -7121,9 +6975,7 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_23 (
     traversal_ids bigint[] DEFAULT ARRAY[]::bigint[] NOT NULL,
     outdated_at timestamp with time zone,
     calculated_at timestamp with time zone,
-    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
-    all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
+    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL
 );
 
 CREATE TABLE gitlab_partitions_static.namespace_descendants_24 (
@@ -7133,9 +6985,7 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_24 (
     traversal_ids bigint[] DEFAULT ARRAY[]::bigint[] NOT NULL,
     outdated_at timestamp with time zone,
     calculated_at timestamp with time zone,
-    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
-    all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
+    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL
 );
 
 CREATE TABLE gitlab_partitions_static.namespace_descendants_25 (
@@ -7145,9 +6995,7 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_25 (
     traversal_ids bigint[] DEFAULT ARRAY[]::bigint[] NOT NULL,
     outdated_at timestamp with time zone,
     calculated_at timestamp with time zone,
-    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
-    all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
+    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL
 );
 
 CREATE TABLE gitlab_partitions_static.namespace_descendants_26 (
@@ -7157,9 +7005,7 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_26 (
     traversal_ids bigint[] DEFAULT ARRAY[]::bigint[] NOT NULL,
     outdated_at timestamp with time zone,
     calculated_at timestamp with time zone,
-    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
-    all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
+    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL
 );
 
 CREATE TABLE gitlab_partitions_static.namespace_descendants_27 (
@@ -7169,9 +7015,7 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_27 (
     traversal_ids bigint[] DEFAULT ARRAY[]::bigint[] NOT NULL,
     outdated_at timestamp with time zone,
     calculated_at timestamp with time zone,
-    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
-    all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
+    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL
 );
 
 CREATE TABLE gitlab_partitions_static.namespace_descendants_28 (
@@ -7181,9 +7025,7 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_28 (
     traversal_ids bigint[] DEFAULT ARRAY[]::bigint[] NOT NULL,
     outdated_at timestamp with time zone,
     calculated_at timestamp with time zone,
-    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
-    all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
+    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL
 );
 
 CREATE TABLE gitlab_partitions_static.namespace_descendants_29 (
@@ -7193,9 +7035,7 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_29 (
     traversal_ids bigint[] DEFAULT ARRAY[]::bigint[] NOT NULL,
     outdated_at timestamp with time zone,
     calculated_at timestamp with time zone,
-    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
-    all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
+    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL
 );
 
 CREATE TABLE gitlab_partitions_static.namespace_descendants_30 (
@@ -7205,9 +7045,7 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_30 (
     traversal_ids bigint[] DEFAULT ARRAY[]::bigint[] NOT NULL,
     outdated_at timestamp with time zone,
     calculated_at timestamp with time zone,
-    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
-    all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
+    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL
 );
 
 CREATE TABLE gitlab_partitions_static.namespace_descendants_31 (
@@ -7217,9 +7055,7 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_31 (
     traversal_ids bigint[] DEFAULT ARRAY[]::bigint[] NOT NULL,
     outdated_at timestamp with time zone,
     calculated_at timestamp with time zone,
-    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
-    all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
+    all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL
 );
 
 CREATE TABLE virtual_registries_packages_maven_cache_entries (
@@ -8215,28 +8051,6 @@ CREATE SEQUENCE ai_agents_id_seq
     CACHE 1;
 
 ALTER SEQUENCE ai_agents_id_seq OWNED BY ai_agents.id;
-
-CREATE TABLE ai_catalog_items (
-    id bigint NOT NULL,
-    organization_id bigint NOT NULL,
-    project_id bigint,
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    item_type smallint NOT NULL,
-    description text NOT NULL,
-    name text NOT NULL,
-    CONSTRAINT check_7e02a4805b CHECK ((char_length(description) <= 1024)),
-    CONSTRAINT check_edddd6e1fe CHECK ((char_length(name) <= 255))
-);
-
-CREATE SEQUENCE ai_catalog_items_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-ALTER SEQUENCE ai_catalog_items_id_seq OWNED BY ai_catalog_items.id;
 
 CREATE SEQUENCE ai_code_suggestion_events_id_seq
     START WITH 1
@@ -9502,7 +9316,6 @@ CREATE TABLE application_settings (
     tmp_asset_proxy_secret_key jsonb,
     editor_extensions jsonb DEFAULT '{}'::jsonb NOT NULL,
     security_and_compliance_settings jsonb DEFAULT '{}'::jsonb NOT NULL,
-    default_profile_preferences jsonb DEFAULT '{}'::jsonb NOT NULL,
     CONSTRAINT app_settings_container_reg_cleanup_tags_max_list_size_positive CHECK ((container_registry_cleanup_tags_service_max_list_size >= 0)),
     CONSTRAINT app_settings_dep_proxy_ttl_policies_worker_capacity_positive CHECK ((dependency_proxy_ttl_group_policy_worker_capacity >= 0)),
     CONSTRAINT app_settings_ext_pipeline_validation_service_url_text_limit CHECK ((char_length(external_pipeline_validation_service_url) <= 255)),
@@ -10917,8 +10730,7 @@ CREATE TABLE bulk_import_configurations (
     encrypted_access_token_iv text,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
-    organization_id bigint,
-    CONSTRAINT check_cd24605431 CHECK ((organization_id IS NOT NULL))
+    organization_id bigint
 );
 
 CREATE SEQUENCE bulk_import_configurations_id_seq
@@ -10976,8 +10788,7 @@ CREATE TABLE bulk_import_export_batches (
     error text,
     project_id bigint,
     group_id bigint,
-    CONSTRAINT check_046dc60dfe CHECK ((char_length(error) <= 255)),
-    CONSTRAINT check_31f6b54459 CHECK ((num_nonnulls(group_id, project_id) = 1))
+    CONSTRAINT check_046dc60dfe CHECK ((char_length(error) <= 255))
 );
 
 CREATE SEQUENCE bulk_import_export_batches_id_seq
@@ -14296,9 +14107,7 @@ CREATE TABLE duo_workflows_workflows (
     workflow_definition text DEFAULT 'software_development'::text NOT NULL,
     allow_agent_to_request_user boolean DEFAULT true NOT NULL,
     pre_approved_agent_privileges smallint[] DEFAULT '{1,2}'::smallint[] NOT NULL,
-    image text,
     CONSTRAINT check_30ca07a4ef CHECK ((char_length(goal) <= 16384)),
-    CONSTRAINT check_3a9162f1ae CHECK ((char_length(image) <= 2048)),
     CONSTRAINT check_ec723e2a1a CHECK ((char_length(workflow_definition) <= 255))
 );
 
@@ -16383,7 +16192,6 @@ CREATE TABLE issuable_resource_links (
     is_unique boolean,
     namespace_id bigint,
     CONSTRAINT check_67be6729db CHECK ((char_length(link) <= 2200)),
-    CONSTRAINT check_897e487714 CHECK ((namespace_id IS NOT NULL)),
     CONSTRAINT check_b137147e0b CHECK ((char_length(link_text) <= 255))
 );
 
@@ -16419,8 +16227,7 @@ CREATE TABLE issuable_slas (
     due_at timestamp with time zone NOT NULL,
     label_applied boolean DEFAULT false NOT NULL,
     issuable_closed boolean DEFAULT false NOT NULL,
-    namespace_id bigint,
-    CONSTRAINT check_1ae7689c41 CHECK ((namespace_id IS NOT NULL))
+    namespace_id bigint
 );
 
 CREATE SEQUENCE issuable_slas_id_seq
@@ -16463,8 +16270,7 @@ CREATE TABLE issue_customer_relations_contacts (
     contact_id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
-    namespace_id bigint,
-    CONSTRAINT check_9fd68b6ded CHECK ((namespace_id IS NOT NULL))
+    namespace_id bigint
 );
 
 CREATE SEQUENCE issue_customer_relations_contacts_id_seq
@@ -18693,7 +18499,7 @@ CREATE TABLE oauth_applications (
     uid character varying NOT NULL,
     secret character varying NOT NULL,
     redirect_uri text NOT NULL,
-    scopes text DEFAULT ''::text NOT NULL,
+    scopes character varying DEFAULT ''::character varying NOT NULL,
     created_at timestamp without time zone,
     updated_at timestamp without time zone,
     owner_id bigint,
@@ -18925,8 +18731,7 @@ CREATE TABLE operations_scopes (
     id bigint NOT NULL,
     strategy_id bigint NOT NULL,
     environment_scope character varying(255) NOT NULL,
-    project_id bigint,
-    CONSTRAINT check_722a570b84 CHECK ((project_id IS NOT NULL))
+    project_id bigint
 );
 
 CREATE SEQUENCE operations_scopes_id_seq
@@ -19292,8 +19097,7 @@ CREATE TABLE packages_composer_metadata (
     target_sha bytea NOT NULL,
     composer_json jsonb DEFAULT '{}'::jsonb NOT NULL,
     version_cache_sha bytea,
-    project_id bigint,
-    CONSTRAINT check_250f62a87a CHECK ((project_id IS NOT NULL))
+    project_id bigint
 );
 
 CREATE TABLE packages_packages (
@@ -19482,7 +19286,6 @@ CREATE TABLE packages_debian_group_component_files (
     file text NOT NULL,
     file_sha256 bytea NOT NULL,
     group_id bigint,
-    CONSTRAINT check_6d7454a717 CHECK ((group_id IS NOT NULL)),
     CONSTRAINT check_839e1685bc CHECK ((char_length(file) <= 255))
 );
 
@@ -19614,7 +19417,6 @@ CREATE TABLE packages_debian_project_component_files (
     file text NOT NULL,
     file_sha256 bytea NOT NULL,
     project_id bigint,
-    CONSTRAINT check_4eafc9503d CHECK ((project_id IS NOT NULL)),
     CONSTRAINT check_e5af03fa2d CHECK ((char_length(file) <= 255))
 );
 
@@ -19890,8 +19692,7 @@ CREATE TABLE packages_package_file_build_infos (
     id bigint NOT NULL,
     package_file_id bigint NOT NULL,
     pipeline_id bigint,
-    project_id bigint,
-    CONSTRAINT check_102fc16781 CHECK ((project_id IS NOT NULL))
+    project_id bigint
 );
 
 CREATE SEQUENCE packages_package_file_build_infos_id_seq
@@ -20451,8 +20252,7 @@ CREATE TABLE plan_limits (
     import_placeholder_user_limit_tier_1 integer DEFAULT 0 NOT NULL,
     import_placeholder_user_limit_tier_2 integer DEFAULT 0 NOT NULL,
     import_placeholder_user_limit_tier_3 integer DEFAULT 0 NOT NULL,
-    import_placeholder_user_limit_tier_4 integer DEFAULT 0 NOT NULL,
-    ci_max_artifact_size_slsa_provenance_statement bigint DEFAULT 0 NOT NULL
+    import_placeholder_user_limit_tier_4 integer DEFAULT 0 NOT NULL
 );
 
 CREATE SEQUENCE plan_limits_id_seq
@@ -21793,7 +21593,7 @@ CREATE TABLE project_settings (
     duo_features_enabled boolean DEFAULT true NOT NULL,
     require_reauthentication_to_approve boolean,
     observability_alerts_enabled boolean DEFAULT true NOT NULL,
-    spp_repository_pipeline_access boolean DEFAULT true,
+    spp_repository_pipeline_access boolean,
     max_number_of_vulnerabilities integer,
     pages_primary_domain text,
     extended_prat_expiry_webhooks_execute boolean DEFAULT false NOT NULL,
@@ -21803,9 +21603,7 @@ CREATE TABLE project_settings (
     model_prompt_cache_enabled boolean,
     web_based_commit_signing_enabled boolean DEFAULT false NOT NULL,
     duo_context_exclusion_settings jsonb DEFAULT '{}'::jsonb NOT NULL,
-    merge_request_title_regex_description text,
     CONSTRAINT check_1a30456322 CHECK ((char_length(pages_unique_domain) <= 63)),
-    CONSTRAINT check_237486989c CHECK ((char_length(merge_request_title_regex_description) <= 255)),
     CONSTRAINT check_3a03e7557a CHECK ((char_length(previous_default_branch) <= 4096)),
     CONSTRAINT check_3ca5cbffe6 CHECK ((char_length(issue_branch_template) <= 255)),
     CONSTRAINT check_4b142e71f3 CHECK ((char_length(product_analytics_data_collector_host) <= 255)),
@@ -23643,7 +23441,8 @@ CREATE TABLE software_license_policies (
     custom_software_license_id bigint,
     approval_policy_rule_id bigint,
     software_license_spdx_identifier text,
-    CONSTRAINT check_986c4e5c59 CHECK ((char_length(software_license_spdx_identifier) <= 255))
+    CONSTRAINT check_986c4e5c59 CHECK ((char_length(software_license_spdx_identifier) <= 255)),
+    CONSTRAINT check_9ba23ae4c3 CHECK ((num_nonnulls(custom_software_license_id, software_license_id) > 0))
 );
 
 CREATE SEQUENCE software_license_policies_id_seq
@@ -26159,7 +25958,7 @@ CREATE TABLE work_item_custom_statuses (
     updated_by_id bigint,
     converted_from_system_defined_status_identifier smallint,
     CONSTRAINT check_4789467800 CHECK ((char_length(color) <= 7)),
-    CONSTRAINT check_720a7c4d24 CHECK ((char_length(name) <= 32)),
+    CONSTRAINT check_720a7c4d24 CHECK ((char_length(name) <= 255)),
     CONSTRAINT check_8ea8b3c991 CHECK ((char_length(description) <= 255)),
     CONSTRAINT check_ff2bac1606 CHECK ((category > 0))
 );
@@ -27315,8 +27114,6 @@ ALTER TABLE ONLY ai_agent_version_attachments ALTER COLUMN id SET DEFAULT nextva
 ALTER TABLE ONLY ai_agent_versions ALTER COLUMN id SET DEFAULT nextval('ai_agent_versions_id_seq'::regclass);
 
 ALTER TABLE ONLY ai_agents ALTER COLUMN id SET DEFAULT nextval('ai_agents_id_seq'::regclass);
-
-ALTER TABLE ONLY ai_catalog_items ALTER COLUMN id SET DEFAULT nextval('ai_catalog_items_id_seq'::regclass);
 
 ALTER TABLE ONLY ai_code_suggestion_events ALTER COLUMN id SET DEFAULT nextval('ai_code_suggestion_events_id_seq'::regclass);
 
@@ -29353,9 +29150,6 @@ ALTER TABLE ONLY ai_agent_versions
 
 ALTER TABLE ONLY ai_agents
     ADD CONSTRAINT ai_agents_pkey PRIMARY KEY (id);
-
-ALTER TABLE ONLY ai_catalog_items
-    ADD CONSTRAINT ai_catalog_items_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY ai_code_suggestion_events
     ADD CONSTRAINT ai_code_suggestion_events_pkey PRIMARY KEY (id, "timestamp");
@@ -31489,9 +31283,6 @@ ALTER TABLE ONLY security_training_providers
 
 ALTER TABLE ONLY security_trainings
     ADD CONSTRAINT security_trainings_pkey PRIMARY KEY (id);
-
-ALTER TABLE ONLY sent_notifications_7abbf02cb6
-    ADD CONSTRAINT sent_notifications_7abbf02cb6_pkey PRIMARY KEY (id, created_at);
 
 ALTER TABLE ONLY sent_notifications
     ADD CONSTRAINT sent_notifications_pkey PRIMARY KEY (id);
@@ -33944,12 +33735,6 @@ CREATE INDEX idx_p_ai_active_context_code_repositories_enabled_namespace_id ON O
 
 CREATE INDEX idx_p_ci_finished_pipeline_ch_sync_evts_on_project_namespace_id ON ONLY p_ci_finished_pipeline_ch_sync_events USING btree (project_namespace_id);
 
-CREATE INDEX idx_p_sent_notifications_on_issue_email_participant_id ON ONLY sent_notifications_7abbf02cb6 USING btree (issue_email_participant_id);
-
-CREATE INDEX idx_p_sent_notifications_on_namespace_id ON ONLY sent_notifications_7abbf02cb6 USING btree (namespace_id);
-
-CREATE INDEX idx_p_sent_notifications_on_noteable_type_noteable_id_and_id ON ONLY sent_notifications_7abbf02cb6 USING btree (noteable_id, id) WHERE ((noteable_type)::text = 'Issue'::text);
-
 CREATE INDEX idx_packages_debian_group_component_files_on_architecture_id ON packages_debian_group_component_files USING btree (architecture_id);
 
 CREATE INDEX idx_packages_debian_project_component_files_on_architecture_id ON packages_debian_project_component_files USING btree (architecture_id);
@@ -34365,12 +34150,6 @@ CREATE INDEX index_ai_agent_versions_on_agent_id ON ai_agent_versions USING btre
 CREATE INDEX index_ai_agent_versions_on_project_id ON ai_agent_versions USING btree (project_id);
 
 CREATE UNIQUE INDEX index_ai_agents_on_project_id_and_name ON ai_agents USING btree (project_id, name);
-
-CREATE INDEX index_ai_catalog_items_on_item_type ON ai_catalog_items USING btree (item_type);
-
-CREATE INDEX index_ai_catalog_items_on_organization_id ON ai_catalog_items USING btree (organization_id);
-
-CREATE INDEX index_ai_catalog_items_on_project_id ON ai_catalog_items USING btree (project_id);
 
 CREATE INDEX index_ai_code_suggestion_events_on_organization_id ON ONLY ai_code_suggestion_events USING btree (organization_id);
 
@@ -36884,7 +36663,7 @@ CREATE UNIQUE INDEX index_p_knowledge_graph_enabled_namespaces_on_namespace_id O
 
 CREATE INDEX index_p_knowledge_graph_enabled_namespaces_on_state ON ONLY p_knowledge_graph_enabled_namespaces USING btree (state);
 
-CREATE INDEX index_p_knowledge_graph_replicas_on_namespace_id ON ONLY p_knowledge_graph_replicas USING btree (namespace_id);
+CREATE UNIQUE INDEX index_p_knowledge_graph_replicas_on_namespace_id ON ONLY p_knowledge_graph_replicas USING btree (namespace_id);
 
 CREATE INDEX index_p_knowledge_graph_replicas_on_state ON ONLY p_knowledge_graph_replicas USING btree (state);
 
@@ -38625,8 +38404,6 @@ CREATE INDEX index_workspace_agentk_states_on_project_id ON workspace_agentk_sta
 CREATE UNIQUE INDEX index_workspace_agentk_states_on_workspace_id ON workspace_agentk_states USING btree (workspace_id);
 
 CREATE INDEX index_workspace_tokens_on_project_id ON workspace_tokens USING btree (project_id);
-
-CREATE INDEX index_workspace_tokens_on_token_encrypted ON workspace_tokens USING btree (token_encrypted);
 
 CREATE UNIQUE INDEX index_workspace_tokens_on_workspace_id ON workspace_tokens USING btree (workspace_id);
 
@@ -41792,8 +41569,6 @@ CREATE TRIGGER sync_project_authorizations_to_migration AFTER INSERT OR DELETE O
 
 CREATE TRIGGER table_sync_trigger_4ea4473e79 AFTER INSERT OR DELETE OR UPDATE ON uploads FOR EACH ROW EXECUTE FUNCTION table_sync_function_40ecbfb353();
 
-CREATE TRIGGER table_sync_trigger_a747bc4a6e AFTER INSERT OR DELETE OR UPDATE ON sent_notifications FOR EACH ROW EXECUTE FUNCTION table_sync_function_d452a5847a();
-
 CREATE TRIGGER tags_loose_fk_trigger AFTER DELETE ON tags REFERENCING OLD TABLE AS old_table FOR EACH STATEMENT EXECUTE FUNCTION insert_into_loose_foreign_keys_deleted_records();
 
 CREATE TRIGGER terraform_state_versions_loose_fk_trigger AFTER DELETE ON terraform_state_versions REFERENCING OLD TABLE AS old_table FOR EACH STATEMENT EXECUTE FUNCTION insert_into_loose_foreign_keys_deleted_records();
@@ -41805,8 +41580,6 @@ CREATE TRIGGER trigger_01b3fc052119 BEFORE INSERT OR UPDATE ON approval_merge_re
 CREATE TRIGGER trigger_02450faab875 BEFORE INSERT OR UPDATE ON vulnerability_occurrence_identifiers FOR EACH ROW EXECUTE FUNCTION trigger_02450faab875();
 
 CREATE TRIGGER trigger_038fe84feff7 BEFORE INSERT OR UPDATE ON approvals FOR EACH ROW EXECUTE FUNCTION trigger_038fe84feff7();
-
-CREATE TRIGGER trigger_03be0f8add7e BEFORE UPDATE OF all_active_project_ids ON namespace_descendants FOR EACH ROW EXECUTE FUNCTION function_for_trigger_03be0f8add7e();
 
 CREATE TRIGGER trigger_05cc4448a8aa BEFORE INSERT OR UPDATE ON protected_branch_merge_access_levels FOR EACH ROW EXECUTE FUNCTION trigger_05cc4448a8aa();
 
@@ -42012,8 +41785,6 @@ CREATE TRIGGER trigger_7b21c87a1f91 BEFORE INSERT OR UPDATE ON bulk_import_failu
 
 CREATE TRIGGER trigger_7b378a0c402b BEFORE INSERT OR UPDATE ON issue_user_mentions FOR EACH ROW EXECUTE FUNCTION trigger_7b378a0c402b();
 
-CREATE TRIGGER trigger_7d6a4f5b82c2 BEFORE UPDATE OF all_unarchived_project_ids ON namespace_descendants FOR EACH ROW EXECUTE FUNCTION function_for_trigger_7d6a4f5b82c2();
-
 CREATE TRIGGER trigger_7de792ddbc05 BEFORE INSERT OR UPDATE ON dast_site_validations FOR EACH ROW EXECUTE FUNCTION trigger_7de792ddbc05();
 
 CREATE TRIGGER trigger_7e2eed79e46e BEFORE INSERT OR UPDATE ON abuse_reports FOR EACH ROW EXECUTE FUNCTION trigger_7e2eed79e46e();
@@ -42174,8 +41945,6 @@ CREATE TRIGGER trigger_dc13168b8025 BEFORE INSERT OR UPDATE ON vulnerability_fla
 
 CREATE TRIGGER trigger_de59b81d3044 BEFORE INSERT OR UPDATE ON bulk_import_export_batches FOR EACH ROW EXECUTE FUNCTION trigger_de59b81d3044();
 
-CREATE TRIGGER trigger_de99bb993511 BEFORE INSERT ON namespace_descendants FOR EACH ROW EXECUTE FUNCTION function_for_trigger_de99bb993511();
-
 CREATE TRIGGER trigger_delete_project_namespace_on_project_delete AFTER DELETE ON projects FOR EACH ROW WHEN ((old.project_namespace_id IS NOT NULL)) EXECUTE FUNCTION delete_associated_project_namespace();
 
 CREATE TRIGGER trigger_dfad97659d5f BEFORE INSERT OR UPDATE ON issuable_severities FOR EACH ROW EXECUTE FUNCTION trigger_dfad97659d5f();
@@ -42308,9 +42077,6 @@ ALTER TABLE ONLY namespace_deletion_schedules
 
 ALTER TABLE ONLY environments
     ADD CONSTRAINT fk_01a033a308 FOREIGN KEY (merge_request_id) REFERENCES merge_requests(id) ON DELETE SET NULL;
-
-ALTER TABLE ONLY ai_catalog_items
-    ADD CONSTRAINT fk_01a07cc378 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY agent_user_access_project_authorizations
     ADD CONSTRAINT fk_0250c0ad51 FOREIGN KEY (agent_id) REFERENCES cluster_agents(id) ON DELETE CASCADE;
@@ -42494,9 +42260,6 @@ ALTER TABLE ONLY cluster_agent_migrations
 
 ALTER TABLE ONLY namespace_cluster_agent_mappings
     ADD CONSTRAINT fk_124d8167c5 FOREIGN KEY (creator_id) REFERENCES users(id) ON DELETE SET NULL;
-
-ALTER TABLE ONLY ai_catalog_items
-    ADD CONSTRAINT fk_128a8d1e59 FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY cluster_agent_url_configurations
     ADD CONSTRAINT fk_12d4a33b65 FOREIGN KEY (created_by_user_id) REFERENCES users(id) ON DELETE SET NULL;
@@ -44672,9 +44435,6 @@ ALTER TABLE ONLY security_policies
 
 ALTER TABLE ONLY subscription_user_add_on_assignment_versions
     ADD CONSTRAINT fk_rails_091e013a61 FOREIGN KEY (organization_id) REFERENCES organizations(id);
-
-ALTER TABLE sent_notifications_7abbf02cb6
-    ADD CONSTRAINT fk_rails_091ff9020c FOREIGN KEY (issue_email_participant_id) REFERENCES issue_email_participants(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY trending_projects
     ADD CONSTRAINT fk_rails_09feecd872 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;

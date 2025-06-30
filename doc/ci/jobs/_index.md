@@ -270,7 +270,7 @@ The source attribute can have the following values:
 - `api`: Job initiated by a REST call to the Jobs API.
 - `chat`: Job initiated by a chat command using GitLab ChatOps.
 - `container_registry_push`: Job initiated by container registry push.
-- `duo_workflow`: Job initiated by GitLab Duo Agent Platform.
+- `duo_workflow`: Job initiated by GitLab Duo Workflow.
 - `external`: Job initiated by an event in an external repository integrated with GitLab. This does not include pull request events.
 - `external_pull_request_event`: Job initiated by a pull request event in an external repository.
 - `merge_request_event`: Job initiated by a merge request event.
@@ -366,7 +366,6 @@ When you retry a [trigger job](../yaml/_index.md#trigger) that triggers a downst
 Prerequisites:
 
 - You must have at least the Developer role for the project.
-- The job must not be [archived](../../administration/settings/continuous_integration.md#archive-pipelines).
 
 To retry a job from a merge request:
 

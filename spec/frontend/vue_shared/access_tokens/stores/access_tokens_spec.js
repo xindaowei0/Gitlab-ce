@@ -61,13 +61,10 @@ describe('useAccessTokens store', () => {
     const id = 235;
     const page = 1;
     const sorting = DEFAULT_SORT;
-    const urlCreate =
-      'http://localhost/api/v4/groups/1/service_accounts/:id/personal_access_tokens';
-    const urlRevoke =
-      'http://localhost/api/v4/groups/2/service_accounts/:id/personal_access_tokens';
-    const urlRotate =
-      'http://localhost/api/v4/groups/3/service_accounts/:id/personal_access_tokens';
-    const urlShow = 'http://localhost/api/v4/personal_access_tokens?user_id=:id';
+    const urlCreate = '/api/v4/groups/1/service_accounts/:id/personal_access_tokens';
+    const urlRevoke = '/api/v4/groups/2/service_accounts/:id/personal_access_tokens';
+    const urlRotate = '/api/v4/groups/3/service_accounts/:id/personal_access_tokens';
+    const urlShow = '/api/v4/personal_access_tokens?user_id=:id';
 
     const headers = {
       'X-Page': 1,
@@ -109,7 +106,7 @@ describe('useAccessTokens store', () => {
         expect(mockAxios.history.post[0]).toEqual(
           expect.objectContaining({
             data: '{"name":"dummy-name","description":"dummy-description","expires_at":"2020-01-01","scopes":["dummy-scope"]}',
-            url: 'http://localhost/api/v4/groups/1/service_accounts/235/personal_access_tokens',
+            url: '/api/v4/groups/1/service_accounts/235/personal_access_tokens',
           }),
         );
       });
@@ -196,7 +193,7 @@ describe('useAccessTokens store', () => {
         expect(mockAxios.history.get).toHaveLength(1);
         expect(mockAxios.history.get[0]).toEqual(
           expect.objectContaining({
-            url: 'http://localhost/api/v4/personal_access_tokens?user_id=235',
+            url: '/api/v4/personal_access_tokens?user_id=235',
             params: {
               page: 1,
               sort: 'expires_asc',
@@ -287,7 +284,7 @@ describe('useAccessTokens store', () => {
         expect(mockAxios.history.get).toHaveLength(1);
         expect(mockAxios.history.get[0]).toEqual(
           expect.objectContaining({
-            url: 'http://localhost/api/v4/personal_access_tokens?user_id=235',
+            url: '/api/v4/personal_access_tokens?user_id=235',
             params: {
               page: 1,
               sort: 'expires_asc',
@@ -330,7 +327,7 @@ describe('useAccessTokens store', () => {
         expect(mockAxios.history.delete).toHaveLength(1);
         expect(mockAxios.history.delete[0]).toEqual(
           expect.objectContaining({
-            url: 'http://localhost/api/v4/groups/2/service_accounts/235/personal_access_tokens/1',
+            url: '/api/v4/groups/2/service_accounts/235/personal_access_tokens/1',
           }),
         );
       });
@@ -451,7 +448,7 @@ describe('useAccessTokens store', () => {
         expect(mockAxios.history.post[0]).toEqual(
           expect.objectContaining({
             data: '{"expires_at":"2025-01-01"}',
-            url: 'http://localhost/api/v4/groups/3/service_accounts/235/personal_access_tokens/1/rotate',
+            url: '/api/v4/groups/3/service_accounts/235/personal_access_tokens/1/rotate',
           }),
         );
       });
@@ -589,14 +586,6 @@ describe('useAccessTokens store', () => {
   });
 
   describe('getters', () => {
-    describe('params', () => {
-      it('returns correct value', () => {
-        store.page = 2;
-
-        expect(store.params).toEqual({ page: 2 });
-      });
-    });
-
     describe('sort', () => {
       it('returns correct value', () => {
         expect(store.sort).toBe('expires_asc');
@@ -604,18 +593,6 @@ describe('useAccessTokens store', () => {
         store.sorting = { value: 'name', isAsc: false };
 
         expect(store.sort).toBe('name_desc');
-      });
-    });
-
-    describe('urlParmas', () => {
-      it('return correct value', () => {
-        store.page = 2;
-        store.sorting = { value: 'name', isAsc: false };
-
-        expect(store.urlParams).toEqual({
-          page: 2,
-          sort: 'name_desc',
-        });
       });
     });
   });

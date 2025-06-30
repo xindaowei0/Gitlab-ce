@@ -549,16 +549,6 @@ module Ci
         .index_by(&:ref)
     end
 
-    def self.latest_pipelines_for_ref_by_statuses(ref, statuses = AVAILABLE_STATUSES)
-      status_values = Arel::Nodes::ValuesList.new(statuses.map { |s| [s] }).to_sql
-      query = Arel.sql("status_values.status = #{quoted_table_name}.status")
-      join_query = for_ref(ref).where(query).order(id: :desc).limit(1)
-
-      Ci::Pipeline
-        .from(sanitize_sql_array(["(#{status_values}) AS status_values(status)"]))
-        .joins(sanitize_sql_array(["INNER JOIN LATERAL (#{join_query.to_sql}) #{quoted_table_name} ON TRUE"]))
-    end
-
     def self.latest_running_for_ref(ref)
       newest_first(ref: ref).running.take
     end
@@ -752,17 +742,9 @@ module Ci
       retryable_builds.any?
     end
 
-    def archived?(log: false)
+    def archived?
       archive_builds_older_than = Gitlab::CurrentSettings.current_application_settings.archive_builds_older_than
-      is_archived = archive_builds_older_than.present? && created_at < archive_builds_older_than
-
-      if log
-        ::Gitlab::Ci::Pipeline::AccessLogger
-          .new(pipeline: self, archived: is_archived)
-          .log
-      end
-
-      is_archived
+      archive_builds_older_than.present? && created_at < archive_builds_older_than
     end
 
     def cancelable?
