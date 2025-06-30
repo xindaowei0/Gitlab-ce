@@ -22,10 +22,10 @@ export default {
   },
   computed: {
     isMarkedForDeletion() {
-      return Boolean(this.group.markedForDeletion);
+      return Boolean(this.group.markedForDeletionOn);
     },
     canBeMarkedForDeletion() {
-      return !this.isMarkedForDeletion;
+      return this.group.isAdjournedDeletionEnabled && !this.isMarkedForDeletion;
     },
   },
   HELP_PAGE_PATH: helpPagePath('user/group/_index', { anchor: 'restore-a-group' }),

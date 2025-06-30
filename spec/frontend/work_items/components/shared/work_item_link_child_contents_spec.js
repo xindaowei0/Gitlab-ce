@@ -49,7 +49,6 @@ describe('WorkItemLinkChildContents', () => {
   const findScopedLabel = () => findAllLabels().at(1);
   const findRemoveButton = () => wrapper.findComponent(GlButton);
   const findRelationshipIconsComponent = () => wrapper.findComponent(WorkItemRelationshipIcons);
-  const findIssuableCardLinkOverlay = () => wrapper.findByTestId('issuable-card-link-overlay');
 
   const createComponent = ({
     canUpdate = true,
@@ -58,8 +57,6 @@ describe('WorkItemLinkChildContents', () => {
     workItemFullPath = 'test-project-path',
     isGroup = false,
     getRoutesMock = defaultGetRoutesMock,
-    contextualViewEnabled = false,
-    workItemStatusFeatureFlag = false,
   } = {}) => {
     wrapper = shallowMountExtended(WorkItemLinkChildContents, {
       propsData: {
@@ -67,13 +64,9 @@ describe('WorkItemLinkChildContents', () => {
         childItem,
         showLabels,
         workItemFullPath,
-        contextualViewEnabled,
       },
       provide: {
         isGroup,
-        glFeatures: {
-          workItemStatusFeatureFlag,
-        },
       },
       mocks: {
         $router: {
@@ -89,19 +82,13 @@ describe('WorkItemLinkChildContents', () => {
   });
 
   it.each`
-    status      | childItem             | workItemState | rawTimestamp                   | tooltipContents | workItemStatusFeatureFlagEnabled
-    ${'open'}   | ${workItemTask}       | ${'OPEN'}     | ${workItemTask.createdAt}      | ${'Created'}    | ${true}
-    ${'closed'} | ${closedWorkItemTask} | ${'CLOSED'}   | ${closedWorkItemTask.closedAt} | ${'Closed'}     | ${false}
+    status      | childItem             | workItemState | rawTimestamp                   | tooltipContents
+    ${'open'}   | ${workItemTask}       | ${'OPEN'}     | ${workItemTask.createdAt}      | ${'Created'}
+    ${'closed'} | ${closedWorkItemTask} | ${'CLOSED'}   | ${closedWorkItemTask.closedAt} | ${'Closed'}
   `(
     'renders item status icon and tooltip when item status is `$status`',
-    ({
-      childItem,
-      workItemState,
-      rawTimestamp,
-      tooltipContents,
-      workItemStatusFeatureFlagEnabled,
-    }) => {
-      createComponent({ childItem, workItemStatusFeatureFlag: workItemStatusFeatureFlagEnabled });
+    ({ childItem, workItemState, rawTimestamp, tooltipContents }) => {
+      createComponent({ childItem });
 
       expect(findStatusBadgeComponent().props('workItemState')).toBe(workItemState);
       expect(findStatusTooltipComponent().props('rawTimestamp')).toBe(rawTimestamp);
@@ -287,22 +274,6 @@ describe('WorkItemLinkChildContents', () => {
       createComponent({ showLabels, childItem: workItemObjectiveWithChild });
 
       expect(findAllLabels().exists()).toBe(showLabels);
-    });
-  });
-
-  describe('Anchor overlay rendering based on contextual view state', () => {
-    it('renders anchor overlay on card when contextual view is enabled', () => {
-      createComponent({
-        contextualViewEnabled: true,
-      });
-      expect(findIssuableCardLinkOverlay().exists()).toBe(true);
-      expect(findIssuableCardLinkOverlay().element.tagName).toBe('A');
-      expect(findIssuableCardLinkOverlay().attributes('href')).toBe(workItemTask.webUrl);
-    });
-
-    it('does not render anchor overlay when contextual view is disabled', () => {
-      createComponent();
-      expect(findIssuableCardLinkOverlay().exists()).toBe(false);
     });
   });
 });

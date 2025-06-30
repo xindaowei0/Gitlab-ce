@@ -16,7 +16,7 @@ Depending on your add-on, you can turn GitLab Duo on and off for a group, projec
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/538857) in GitLab 18.0.
+- [Introduced](https://link-to-issue) in GitLab 18.0.
 
 {{< /history >}}
 
@@ -343,7 +343,7 @@ To turn on GitLab Duo experiment and beta features for a top-level group:
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings > GitLab Duo**.
 1. Under **GitLab Duo** section, select **Change configuration**.
-1. Under **Feature preview**, select **Turn on experiment and beta GitLab Duo features**.
+1. Select **Turn on experiment and beta GitLab Duo features**.
 1. Select **Save changes**.
 
 {{< /tab >}}

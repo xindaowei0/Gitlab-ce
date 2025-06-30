@@ -8,10 +8,8 @@ import {
   ROUTES,
   RELATED_ITEM_ID_URL_QUERY_PARAM,
   BASE_ALLOWED_CREATE_TYPES,
-  WORK_ITEM_TYPE_NAME_EPIC,
-  WORK_ITEM_TYPE_NAME_INCIDENT,
   WORK_ITEM_TYPE_NAME_ISSUE,
-  WORK_ITEM_TYPE_NAME_TASK,
+  WORK_ITEM_TYPE_NAME_INCIDENT,
 } from '../constants';
 import workItemRelatedItemQuery from '../graphql/work_item_related_item.query.graphql';
 import { convertTypeEnumToName } from '../utils';
@@ -24,10 +22,6 @@ export default {
   },
   inject: ['isGroup'],
   props: {
-    rootPageFullPath: {
-      type: String,
-      required: true,
-    },
     workItemTypeEnum: {
       type: String,
       required: false,
@@ -75,27 +69,18 @@ export default {
     },
   },
   computed: {
-    isEpic() {
-      return this.workItemType === WORK_ITEM_TYPE_NAME_EPIC;
+    isIssue() {
+      return this.workItemType === WORK_ITEM_TYPE_NAME_ISSUE;
     },
     isIncident() {
       return this.workItemType === WORK_ITEM_TYPE_NAME_INCIDENT;
     },
     allowedWorkItemTypes() {
-      if (
-        [
-          WORK_ITEM_TYPE_NAME_ISSUE,
-          WORK_ITEM_TYPE_NAME_INCIDENT,
-          WORK_ITEM_TYPE_NAME_TASK,
-        ].includes(this.workItemType)
-      ) {
+      if (this.isIssue || this.isIncident) {
         return BASE_ALLOWED_CREATE_TYPES;
       }
 
       return [];
-    },
-    isNewGroupWorkItem() {
-      return !this.isEpic && this.isGroup;
     },
   },
   methods: {
@@ -103,7 +88,7 @@ export default {
       this.workItemType = type;
     },
     workItemCreated({ workItem, numberOfDiscussionsResolved }) {
-      if (this.$router && !this.isIncident && !this.isNewGroupWorkItem) {
+      if (this.$router && !this.isIncident) {
         const routerPushObject = {
           name: ROUTES.workItem,
           params: { iid: workItem.iid },
@@ -161,13 +146,11 @@ export default {
 <template>
   <div>
     <create-work-item
-      :full-path="rootPageFullPath"
       :preselected-work-item-type="workItemType"
       :is-group="isGroup"
       :related-item="relatedItem"
       :should-discard-draft="shouldDiscardDraft"
-      :always-show-work-item-type-select="!isEpic"
-      :show-project-selector="isNewGroupWorkItem"
+      :always-show-work-item-type-select="isIncident || isIssue"
       :allowed-work-item-types="allowedWorkItemTypes"
       @updateType="updateWorkItemType($event)"
       @confirmCancel="handleConfirmCancellation"

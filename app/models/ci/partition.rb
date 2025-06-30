@@ -23,9 +23,7 @@ module Ci
         transition [:ready, :active] => :current
       end
 
-      before_transition any => :current do |partition|
-        next false unless partition.all_partitions_exist?
-
+      before_transition any => :current do
         Ci::Partition.with_status(:current).update_all(status: Ci::Partition.statuses[:active])
       end
     end
@@ -55,6 +53,7 @@ module Ci
 
       def provisioning(partition_id)
         Ci::Partition
+          .with_status(:preparing)
           .id_after(partition_id)
           .order(id: :asc)
           .first

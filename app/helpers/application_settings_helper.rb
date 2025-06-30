@@ -75,13 +75,6 @@ module ApplicationSettingsHelper
   def global_search_settings_checkboxes(form)
     [
       form.gitlab_ui_checkbox_component(
-        :anonymous_searches_allowed,
-        _("Allow unauthenticated users to use search"),
-        checkbox_options: {
-          checked: @application_setting.anonymous_searches_allowed, multiple: false
-        }
-      ),
-      form.gitlab_ui_checkbox_component(
         :global_search_block_anonymous_searches_enabled,
         _("Restrict global search to authenticated users only"),
         checkbox_options: {
@@ -148,18 +141,14 @@ module ApplicationSettingsHelper
   end
 
   def import_sources_checkboxes(form)
-    import_sources_without_templates = Gitlab::ImportSources.import_table.reject do |importer|
-      Gitlab::ImportSources.template?(importer.name)
-    end
-
-    import_sources_without_templates.map do |source|
-      checked = @application_setting.import_sources.include?(source.name)
+    Gitlab::ImportSources.options.map do |name, source|
+      checked = @application_setting.import_sources.include?(source)
 
       form.gitlab_ui_checkbox_component(
         :import_sources,
-        source.title,
+        name,
         checkbox_options: { checked: checked, multiple: true, autocomplete: 'off' },
-        checked_value: source.name,
+        checked_value: source,
         unchecked_value: nil
       )
     end
@@ -301,7 +290,6 @@ module ApplicationSettingsHelper
       :default_projects_limit,
       :default_snippet_visibility,
       :default_syntax_highlighting_theme,
-      :default_dark_syntax_highlighting_theme,
       :delete_inactive_projects,
       :deletion_adjourned_period,
       :deny_all_requests_except_allowed,
@@ -332,7 +320,6 @@ module ApplicationSettingsHelper
       :enabled_git_access_protocol,
       :enforce_ci_inbound_job_token_scope_enabled,
       :enforce_email_subaddress_restrictions,
-      :require_email_verification_on_account_locked,
       :enforce_terms,
       :error_tracking_enabled,
       :error_tracking_api_url,
@@ -451,9 +438,6 @@ module ApplicationSettingsHelper
       :throttle_authenticated_api_enabled,
       :throttle_authenticated_api_period_in_seconds,
       :throttle_authenticated_api_requests_per_period,
-      :throttle_authenticated_git_http_enabled,
-      :throttle_authenticated_git_http_period_in_seconds,
-      :throttle_authenticated_git_http_requests_per_period,
       :throttle_authenticated_git_lfs_enabled,
       :throttle_authenticated_git_lfs_period_in_seconds,
       :throttle_authenticated_git_lfs_requests_per_period,
@@ -575,7 +559,6 @@ module ApplicationSettingsHelper
       :can_create_organization,
       :bulk_import_concurrent_pipeline_batch_limit,
       :concurrent_relation_batch_export_limit,
-      :relation_export_batch_size,
       :bulk_import_enabled,
       :bulk_import_max_download_file_size,
       :silent_admin_exports_enabled,
@@ -627,8 +610,6 @@ module ApplicationSettingsHelper
       :global_search_issues_enabled,
       :global_search_merge_requests_enabled,
       :global_search_block_anonymous_searches_enabled,
-      :enable_language_server_restrictions,
-      :minimum_language_server_version,
       :vscode_extension_marketplace,
       :vscode_extension_marketplace_enabled,
       :reindexing_minimum_index_size,
@@ -733,6 +714,9 @@ module ApplicationSettingsHelper
   end
 
   def vscode_extension_marketplace_settings_view
+    # NOTE: This is intentionally not scoped to a specific actor since it affects instance-level settings.
+    return unless Feature.enabled?(:vscode_extension_marketplace_settings, nil)
+
     presets = ::WebIde::ExtensionMarketplacePreset.all.map do |preset|
       preset.to_h.deep_transform_keys { |key| key.to_s.camelize(:lower) }
     end
