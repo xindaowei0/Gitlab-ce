@@ -38,7 +38,7 @@
     "gitaly_git",
     "global_search",
     "hosted_runners",
-    "import",
+    "import_and_integrate",
     "infrastructure",
     "knowledge",
     "mlops",

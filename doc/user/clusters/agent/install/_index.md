@@ -46,18 +46,12 @@ Prerequisites:
     with the `--path` option, you must pass the same value to the `--manifest-path` option of the
     `glab cluster agent bootstrap` command.
 
-To install the agent, either:
+To install the agent:
 
-- Run `glab cluster agent bootstrap` within the directory of your Git repository of your target project:
-
-  ```shell
-  glab cluster agent bootstrap <agent-name> --manifest-path <same_path_used_in_flux_bootstrap>
-  ```
-
-- Run `glab -R path-with-namespace cluster agent bootstrap` if you must run the command outside of the Git repo of your target project:
+- Run `glab cluster agent bootstrap`:
 
   ```shell
-  glab -R <full/path/to/project> cluster agent bootstrap <agent-name> --manifest-path <same_path_used_in_flux_bootstrap>
+  glab cluster agent bootstrap <agent-name> --manifest-path <same as --path used in flux bootstrap>
   ```
 
 By default, the command:
