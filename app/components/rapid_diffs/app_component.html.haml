@@ -24,7 +24,7 @@
     -# using label produces better results in VoiceOver than labelledby + hidden h2
     %section.rd-app-content{ aria: { label: content_label } }
       .rd-app-content-header{ data: { hidden_files_warning: true } }
-      - if empty_diff? && !lazy?
+      - if !diffs_stream_url && empty_diff? && !lazy?
         = render RapidDiffs::EmptyStateComponent.new
       .rd-app-code-theme.code{ class: helpers.user_color_scheme }
         .rd-app-diffs-list
