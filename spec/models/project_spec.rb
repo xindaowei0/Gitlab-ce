@@ -1311,51 +1311,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
-  describe '#self_or_ancestors_archived?' do
-    let_it_be(:group) { create(:group) }
-    let_it_be(:subgroup) { create(:group, parent: group) }
-    let_it_be(:user_namespace_project) { create(:project) }
-
-    let_it_be_with_reload(:group_project) { create(:project, group: group) }
-    let_it_be_with_reload(:subgroup_project) { create(:project, group: subgroup) }
-
-    context 'when project itself is archived' do
-      it 'returns true' do
-        group_project.update!(archived: true)
-
-        expect(group_project.self_or_ancestors_archived?).to eq(true)
-      end
-    end
-
-    context 'when project is not archived but parent group is archived' do
-      it 'returns true' do
-        group.archive
-
-        expect(group_project.self_or_ancestors_archived?).to eq(true)
-      end
-    end
-
-    context 'when project is not archived but parent subgroup is archived' do
-      it 'returns true' do
-        subgroup.archive
-
-        expect(subgroup_project.self_or_ancestors_archived?).to eq(true)
-      end
-    end
-
-    context 'when neither project nor any ancestor group is archived' do
-      it 'returns false' do
-        expect(subgroup_project.self_or_ancestors_archived?).to eq(false)
-      end
-    end
-
-    context 'when project and any its ancestor are not archived' do
-      it 'returns false' do
-        expect(user_namespace_project.self_or_ancestors_archived?).to eq(false)
-      end
-    end
-  end
-
   describe '#ci_pipelines' do
     let_it_be(:project) { create(:project) }
 
@@ -1558,7 +1513,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
         enforce_auth_checks_on_uploads
         enforce_auth_checks_on_uploads?
         merge_request_title_regex
-        merge_request_title_regex_description
         web_based_commit_signing_enabled
       ].each do |method|
         it { is_expected.to delegate_method(method).to(:project_setting).allow_nil }
@@ -1571,7 +1525,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
         warn_about_potentially_unwanted_characters=
         enforce_auth_checks_on_uploads=
         merge_request_title_regex=
-        merge_request_title_regex_description=
         web_based_commit_signing_enabled=
       ].each do |method|
         it { is_expected.to delegate_method(method).to(:project_setting).with_arguments(:args).allow_nil }
@@ -9322,7 +9275,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
-  it_behaves_like 'it has loose foreign keys' do
+  it_behaves_like 'it has loose foreign keys', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/526190' do
     let(:factory_name) { :project }
   end
 

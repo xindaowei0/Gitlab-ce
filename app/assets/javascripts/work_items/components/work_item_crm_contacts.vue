@@ -113,9 +113,7 @@ export default {
         return !this.searchStarted;
       },
       update(data) {
-        return data.group?.contacts?.nodes.filter(
-          (contact) => contact.active || this.selectedItemIds.includes(contact.id),
-        );
+        return data.group?.contacts?.nodes;
       },
       error() {
         this.$emit(
