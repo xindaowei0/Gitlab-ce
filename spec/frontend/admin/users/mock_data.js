@@ -42,13 +42,12 @@ export const paths = {
   unban: '/admin/users/id/unban',
 };
 
-export const createMembershipCountResponse = (data) => ({
+export const createGroupCountResponse = (groupCounts) => ({
   data: {
     users: {
-      nodes: data.map(({ id, groupCount, projectCount }) => ({
+      nodes: groupCounts.map(({ id, groupCount }) => ({
         id: `gid://gitlab/User/${id}`,
         groupCount,
-        projectCount,
         __typename: 'UserCore',
       })),
       __typename: 'UserCoreConnection',

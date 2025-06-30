@@ -106,7 +106,15 @@ export default {
       class="gl-mr-2 gl-self-center"
       :issuable-type="$options.TYPE_MERGE_REQUEST"
     />
-    <hidden-badge v-if="hidden" class="gl-mr-2 gl-self-center" />
-    <imported-badge v-if="isImported" class="gl-mr-2 gl-self-center" />
+    <hidden-badge
+      v-if="hidden"
+      class="gl-mr-2 gl-self-center"
+      :issuable-type="$options.TYPE_MERGE_REQUEST"
+    />
+    <imported-badge
+      v-if="isImported"
+      class="gl-mr-2 gl-self-center"
+      :importable-type="$options.TYPE_MERGE_REQUEST"
+    />
   </span>
 </template>

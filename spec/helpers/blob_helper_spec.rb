@@ -414,8 +414,7 @@ RSpec.describe BlobHelper, feature_category: :source_code_management do
         target_branch: ref,
         original_branch: ref,
         escaped_ref: ActionDispatch::Journey::Router::Utils.escape_path(ref),
-        can_download_code: 'false',
-        full_name: project.name_with_namespace
+        can_download_code: 'false'
       })
     end
 

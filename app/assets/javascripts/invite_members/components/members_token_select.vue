@@ -141,8 +141,7 @@ export default {
       // assume success for this token
       return VALID_TOKEN_BACKGROUND;
     },
-    handleInput(tokens) {
-      this.selectedTokens = tokens;
+    handleInput() {
       this.$emit('input', this.selectedTokens);
     },
     handleFocus() {
@@ -181,7 +180,7 @@ export default {
 <template>
   <gl-token-selector
     ref="tokenSelector"
-    :selected-tokens="selectedTokens"
+    v-model="selectedTokens"
     :state="exceptionState"
     :dropdown-items="users"
     :loading="loading"
