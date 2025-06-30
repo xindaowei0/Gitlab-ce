@@ -8,7 +8,6 @@ import {
   sprintfWorkItem,
   I18N_WORK_ITEM_ERROR_DELETING,
   NAME_TO_TEXT_LOWERCASE_MAP,
-  WORK_ITEM_TYPE_NAME_EPIC,
 } from '../constants';
 import deleteWorkItemMutation from '../graphql/delete_work_item.mutation.graphql';
 
@@ -17,7 +16,7 @@ export default {
     GlAlert,
     WorkItemDetail,
   },
-  inject: { issuesListPath: 'issuesListPath', epicsListPath: { default: '' } },
+  inject: ['issuesListPath'],
   props: {
     iid: {
       type: String,
@@ -61,9 +60,7 @@ export default {
 
           const msg = sprintfWorkItem(s__('WorkItem|%{workItemType} deleted'), workItemType);
           this.$toast.show(msg);
-          visitUrl(
-            workItemType === WORK_ITEM_TYPE_NAME_EPIC ? this.epicsListPath : this.issuesListPath,
-          );
+          visitUrl(this.issuesListPath);
         })
         .catch((e) => {
           this.error =

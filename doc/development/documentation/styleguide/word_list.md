@@ -1169,12 +1169,6 @@ the following are the names of GitLab Duo features:
 Excluding GitLab Duo Self-Hosted, after the first use, use the feature name
 without **GitLab Duo**.
 
-## GitLab Duo Agent Platform
-
-Use **GitLab Duo Agent Platform**. After first use, use **Agent Platform**.
-
-Do not use **Duo Agent Platform** by itself.
-
 ## GitLab Duo Enterprise
 
 Always use **GitLab Duo Enterprise** for the add-on. Do not use **Duo Enterprise** unless approved by legal.
@@ -1197,17 +1191,17 @@ and in title case, unless you are
 
 Do not use **Self-Hosted** by itself.
 
+## GitLab Duo Workflow
+
+Use **GitLab Duo Workflow**. After first use, use **Workflow**.
+
+Do not use **Duo Workflow** by itself.
+
 ## GitLab Flavored Markdown
 
 When possible, spell out [**GitLab Flavored Markdown**](../../../user/markdown.md).
 
 If you must abbreviate, do not use **GFM**. Use **GLFM** instead.
-
-## GitLab for Eclipse plugin, Eclipse
-
-Use **GitLab for Eclipse plugin** to refer to the editor extension.
-
-Use **Eclipse** to refer to the IDE.
 
 ## GitLab Helm chart, GitLab chart
 
@@ -2769,7 +2763,7 @@ For example:
 - Use code review analytics to view merge request data.
 - Create a board to organize your team tasks.
 - Configure variables to restrict pushes to a repository.
-- Add links to external accounts you have, like Discord and Twitter.
+- Add links to external accounts you have, like Skype and Twitter.
 
 Use **you can** for optional actions. For example:
 
