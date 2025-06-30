@@ -150,6 +150,9 @@ RSpec.describe User, feature_category: :user_profile do
     it { is_expected.to delegate_method(:twitter).to(:user_detail).allow_nil }
     it { is_expected.to delegate_method(:twitter=).to(:user_detail).with_arguments(:args).allow_nil }
 
+    it { is_expected.to delegate_method(:skype).to(:user_detail).allow_nil }
+    it { is_expected.to delegate_method(:skype=).to(:user_detail).with_arguments(:args).allow_nil }
+
     it { is_expected.to delegate_method(:orcid).to(:user_detail).allow_nil }
     it { is_expected.to delegate_method(:orcid=).to(:user_detail).with_arguments(:args).allow_nil }
 
@@ -335,6 +338,7 @@ RSpec.describe User, feature_category: :user_profile do
       it_behaves_like 'delegated field', :bio
       it_behaves_like 'delegated field', :linkedin
       it_behaves_like 'delegated field', :twitter
+      it_behaves_like 'delegated field', :skype
       it_behaves_like 'delegated field', :location
       it_behaves_like 'delegated field', :organization
 
@@ -1660,38 +1664,6 @@ RSpec.describe User, feature_category: :user_profile do
       it 'returns users for the given bot_namespace_ids' do
         expect(described_class.by_bot_namespace_ids([group, project_namespace]))
           .to contain_exactly(user_with_group, user_with_project)
-      end
-    end
-
-    describe '.with_incoming_email_token' do
-      let_it_be(:user) { create(:user, incoming_email_token: 'test_token') }
-
-      it 'returns user with matching single token' do
-        expect(described_class.with_incoming_email_token('test_token')).to contain_exactly(user)
-      end
-
-      it 'returns user with matching token in array' do
-        expect(described_class.with_incoming_email_token(%w[test_token other_token])).to contain_exactly(user)
-      end
-
-      it 'returns empty relation when no match found' do
-        expect(described_class.with_incoming_email_token('nonexistent')).to be_empty
-      end
-    end
-
-    describe '.with_feed_token' do
-      let_it_be(:user) { create(:user, feed_token: 'test_feed_token') }
-
-      it 'returns user with matching single token' do
-        expect(described_class.with_feed_token('test_feed_token')).to contain_exactly(user)
-      end
-
-      it 'returns user with matching token in array' do
-        expect(described_class.with_feed_token(%w[test_feed_token other_token])).to contain_exactly(user)
-      end
-
-      it 'returns empty relation when no match found' do
-        expect(described_class.with_feed_token('nonexistent')).to be_empty
       end
     end
   end
@@ -4637,7 +4609,7 @@ RSpec.describe User, feature_category: :user_profile do
   end
 
   describe '#sanitize_attrs' do
-    let(:user) { build(:user, name: 'test & user', linkedin: 'test&user') }
+    let(:user) { build(:user, name: 'test & user', skype: 'test&user') }
 
     it 'does not encode HTML entities in the name attribute' do
       expect { user.sanitize_attrs }.not_to change { user.name }

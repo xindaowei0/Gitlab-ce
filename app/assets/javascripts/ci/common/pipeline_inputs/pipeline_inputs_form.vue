@@ -6,7 +6,6 @@ import { s__ } from '~/locale';
 import { createAlert } from '~/alert';
 import { reportToSentry } from '~/ci/utils';
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
-import HelpPageLink from '~/vue_shared/components/help_page_link/help_page_link.vue';
 import { DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/constants';
 import InputsTableSkeletonLoader from './pipeline_inputs_table/inputs_table_skeleton_loader.vue';
 import PipelineInputsTable from './pipeline_inputs_table/pipeline_inputs_table.vue';
@@ -24,7 +23,6 @@ export default {
     GlCollapsibleListbox,
     GlButton,
     PipelineInputsPreviewDrawer,
-    HelpPageLink,
   },
   inject: ['projectPath'],
   props: {
@@ -114,9 +112,6 @@ export default {
     hasInputs() {
       return Boolean(this.inputs.length);
     },
-    hasSelectedInputs() {
-      return Boolean(this.selectedInputNames.length);
-    },
     inputsToEmit() {
       return this.emitModifiedOnly ? this.modifiedInputs : this.inputs;
     },
@@ -168,7 +163,7 @@ export default {
         return this.searchFilteredInputs;
       }
 
-      if (!this.hasSelectedInputs) {
+      if (this.selectedInputNames.length === 0) {
         return this.inputsList;
       }
 
@@ -293,11 +288,12 @@ export default {
     "
     :title="s__('Pipelines|Inputs')"
   >
-    <template v-if="hasInputs" #actions>
+    <template #actions>
       <gl-button
         category="secondary"
         variant="confirm"
         size="small"
+        :disabled="!hasInputs"
         @click="showPreviewDrawer = true"
       >
         {{ s__('Pipelines|Preview inputs') }}
@@ -311,6 +307,7 @@ export default {
         :search-placeholder="s__('Pipelines|Search input name')"
         :show-select-all-button-label="__('Select all')"
         :reset-button-label="__('Clear')"
+        :disabled="!hasInputs"
         searchable
         multiple
         placement="bottom-end"
@@ -320,24 +317,18 @@ export default {
         @select-all="selectAll"
         @search="handleSearch"
       />
-
-      <pipeline-inputs-preview-drawer
-        :open="showPreviewDrawer"
-        :inputs="inputs"
-        @close="showPreviewDrawer = false"
-      />
     </template>
-
     <inputs-table-skeleton-loader v-if="isLoading" />
-    <pipeline-inputs-table
-      v-else-if="hasSelectedInputs"
-      :inputs="inputs"
-      @update="handleInputsUpdated"
-    />
-    <template v-if="!hasSelectedInputs && !isLoading" #empty>
+    <template v-else>
+      <pipeline-inputs-table
+        v-if="selectedInputNames.length"
+        :inputs="inputs"
+        @update="handleInputsUpdated"
+      />
+
       <div
-        v-if="hasInputs"
-        class="gl-flex gl-flex-col gl-items-center gl-justify-center gl-p-2"
+        v-else-if="hasInputs"
+        class="gl-flex gl-flex-col gl-items-center gl-justify-center gl-p-4 gl-text-subtle"
         data-testid="empty-selection-state"
       >
         <img
@@ -347,13 +338,15 @@ export default {
         />
         {{ emptySelectionText }}
       </div>
-      <div v-else class="gl-text-center" data-testid="no-inputs-empty-state">
+      <div v-else class="gl-flex gl-justify-center gl-text-subtle">
         {{ s__('Pipelines|There are no inputs for this configuration.') }}
-
-        <help-page-link href="ci/inputs/_index.md">
-          {{ s__('Pipelines|How do I use inputs?') }}
-        </help-page-link>
       </div>
     </template>
+
+    <pipeline-inputs-preview-drawer
+      :open="showPreviewDrawer"
+      :inputs="inputs"
+      @close="showPreviewDrawer = false"
+    />
   </crud-component>
 </template>

@@ -61,7 +61,6 @@ module Types
 
     field :full_path, GraphQL::Types::ID,
       null: false,
-      scopes: [:api, :read_api, :ai_workflows],
       description: 'Full path of the project.'
 
     field :path, GraphQL::Types::String,
@@ -318,7 +317,6 @@ module Types
       Types::WorkItemType.connection_type,
       null: true,
       experiment: { milestone: '15.1' },
-      scopes: [:api, :read_api, :ai_workflows],
       description: 'Work items of the project.',
       extras: [:lookahead],
       resolver: Resolvers::WorkItemsResolver
@@ -686,10 +684,6 @@ module Types
     field :merge_request_title_regex, GraphQL::Types::String,
       null: true,
       description: 'Regex used to validate the title of merge requests.'
-
-    field :merge_request_title_regex_description, GraphQL::Types::String,
-      null: true,
-      description: 'Description of the regex used to validate the title of merge requests.'
 
     field :labels, Types::LabelType.connection_type,
       null: true,

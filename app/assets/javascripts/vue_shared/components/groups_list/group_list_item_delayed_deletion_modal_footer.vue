@@ -22,7 +22,7 @@ export default {
   },
   computed: {
     isMarkedForDeletion() {
-      return Boolean(this.group.markedForDeletion);
+      return Boolean(this.group.markedForDeletionOn);
     },
     canBeMarkedForDeletion() {
       return !this.isMarkedForDeletion;

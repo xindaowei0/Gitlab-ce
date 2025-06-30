@@ -35,7 +35,7 @@ class User < ApplicationRecord
   include Todoable
 
   ignore_column :last_access_from_pipl_country_at, remove_after: '2024-11-17', remove_with: '17.7'
-  ignore_column %i[role skype], remove_after: '2025-09-18', remove_with: '18.4'
+  ignore_column :role, remove_after: '2025-09-13', remove_with: '18.5'
 
   DEFAULT_NOTIFICATION_LEVEL = :participating
 
@@ -468,6 +468,7 @@ class User < ApplicationRecord
   delegate :mastodon, :mastodon=, to: :user_detail, allow_nil: true
   delegate :linkedin, :linkedin=, to: :user_detail, allow_nil: true
   delegate :twitter, :twitter=, to: :user_detail, allow_nil: true
+  delegate :skype, :skype=, to: :user_detail, allow_nil: true
   delegate :website_url, :website_url=, to: :user_detail, allow_nil: true
   delegate :location, :location=, to: :user_detail, allow_nil: true
   delegate :organization, :organization=, to: :user_detail, allow_nil: true
@@ -694,14 +695,6 @@ class User < ApplicationRecord
 
   scope :by_bot_namespace_ids, ->(namespace_ids) do
     project_bot.joins(:user_detail).where(user_detail: { bot_namespace_id: namespace_ids })
-  end
-
-  scope :with_incoming_email_token, ->(token_values) do
-    where(incoming_email_token: Array.wrap(token_values))
-  end
-
-  scope :with_feed_token, ->(token_values) do
-    where(feed_token: Array.wrap(token_values))
   end
 
   def self.supported_keyset_orderings

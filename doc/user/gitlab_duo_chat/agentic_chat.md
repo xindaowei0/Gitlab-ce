@@ -85,8 +85,7 @@ Agentic Chat extends Chat capabilities with the following features:
 - **Resource Retrieval**: Can automatically retrieve detailed information about
   issues, merge requests, and pipeline logs of your current project.
 - **Multi-source Analysis**: Can combine information from multiple sources to
-  provide more complete answers to complex questions. You can use [Model Context Protocol](../gitlab_duo/model_context_protocol/_index.md) to connect Agentic Chat to
-  external data sources and tools.
+  provide more complete answers to complex questions.
 
 ### Chat feature comparison
 
@@ -135,7 +134,7 @@ Because Agentic Chat requires network access to retrieve resources, network rest
 might impact its functionality.
 
 To help resolve Agentic Chat networking issues, see the
-[GitLab Duo Agent Platform network issue troubleshooting documentation](../duo_agent_platform/troubleshooting.md#network-issues).
+[GitLab Duo Workflow network issue troubleshooting documentation](../duo_workflow/troubleshooting.md#network-issues).
 
 ### Slow response times
 

@@ -128,7 +128,6 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
     it { is_expected.to validate_presence_of(:runner_type) }
     it { is_expected.to validate_presence_of(:registration_type) }
     it { is_expected.to validate_presence_of(:sharding_key_id) }
-    it { is_expected.to validate_presence_of(:organization_id).on([:create, :update]) }
 
     context 'when runner is instance type' do
       let(:runner) { build(:ci_runner, :instance_type) }
@@ -141,15 +140,6 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
         it 'is invalid' do
           expect(runner).to be_invalid
           expect(runner.errors.full_messages).to contain_exactly('Runner cannot have sharding_key_id assigned')
-        end
-      end
-
-      context 'when organization_id is present' do
-        let(:runner) { build(:ci_runner, :instance_type, organization_id: non_existing_record_id) }
-
-        it 'is invalid' do
-          expect(runner).to be_invalid
-          expect(runner.errors.full_messages).to contain_exactly('Runner cannot have organization_id assigned')
         end
       end
     end
@@ -1882,55 +1872,6 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
             .to change { runner.organization_id }.from(nil).to(runner.owner.organization_id)
         end
       end
-    end
-  end
-
-  describe '#ensure_manager' do
-    subject(:ensure_manager) { runner.ensure_manager(system_xid) }
-
-    let(:system_xid) { 'r_system_id' }
-
-    context 'with instance runner' do
-      let_it_be_with_refind(:runner) { create(:ci_runner) }
-
-      it 'populates nil organization_id' do
-        expect { ensure_manager }
-          .to change { runner.runner_managers.with_system_xid(system_xid).pluck(:organization_id) }
-            .from([]).to([nil])
-      end
-    end
-
-    shared_examples 'group or project runner initializing organization_id' do
-      it 'populates organization_id from runner' do
-        expect { ensure_manager }
-          .to change { runner.runner_managers.with_system_xid(system_xid).pluck(:organization_id) }
-            .from([]).to([runner.organization_id])
-      end
-
-      context 'when organization_id is not present' do
-        before do
-          # Simulate a pre-existing record with a NULL organization_id value
-          runner.update_columns(organization_id: nil)
-        end
-
-        it 'populates organization_id from owner' do
-          expect { ensure_manager }
-            .to change { runner.runner_managers.with_system_xid(system_xid).pluck(:organization_id) }
-              .from([]).to([runner.owner.organization_id])
-        end
-      end
-    end
-
-    context 'with group runner' do
-      let_it_be_with_refind(:runner) { create(:ci_runner, :group, groups: [group]) }
-
-      it_behaves_like 'group or project runner initializing organization_id'
-    end
-
-    context 'with project runner' do
-      let_it_be_with_refind(:runner) { create(:ci_runner, :project, projects: [project]) }
-
-      it_behaves_like 'group or project runner initializing organization_id'
     end
   end
 

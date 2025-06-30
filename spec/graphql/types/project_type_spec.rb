@@ -50,7 +50,7 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
       protectable_branches available_deploy_keys explore_catalog_path
       container_protection_tag_rules pages_force_https pages_use_unique_domain ci_pipeline_creation_request
       ci_pipeline_creation_inputs marked_for_deletion_on permanent_deletion_date
-      merge_request_title_regex merge_request_title_regex_description
+      merge_request_title_regex
     ]
 
     expect(described_class).to include_graphql_fields(*expected_fields)
@@ -1615,12 +1615,13 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
     end
   end
 
-  describe 'fields with :ai_workflows scope' do
-    %w[id fullPath workItems].each do |field_name|
-      it "includes :ai_workflows scope for the #{field_name} field" do
-        field = described_class.fields[field_name]
-        expect(field.instance_variable_get(:@scopes)).to include(:ai_workflows)
-      end
+  describe 'id field scopes' do
+    it 'includes :ai_workflows at the type level' do
+      expect(described_class.authorization.permitted_scopes).to include(:ai_workflows)
+    end
+
+    it 'includes :ai_workflows at the field level' do
+      expect(described_class.fields['id'].instance_variable_get(:@scopes)).to include(:ai_workflows)
     end
   end
 end

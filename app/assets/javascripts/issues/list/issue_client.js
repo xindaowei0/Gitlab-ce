@@ -6,20 +6,15 @@ let issuesClientPromise;
 
 async function getIssuesClient() {
   if (issuesClientPromise) return issuesClientPromise;
-  issuesClientPromise = createApolloClientWithCaching(resolvers, {
-    localCacheKey: 'issues_list',
-    ...config,
-  });
+  issuesClientPromise = gon.features?.frontendCaching
+    ? createApolloClientWithCaching(resolvers, { localCacheKey: 'issues_list', ...config })
+    : Promise.resolve(defaultClient);
   return issuesClientPromise;
 }
 
 export async function getApolloProvider() {
-  // for now, we only enabled caching for legacy issues list so we use defaultClient for work items list
-  // when we add caching to work items list, we can remove the query selector check
-  const client =
-    ['projects:issues:index', 'groups:issues'].includes(document.body.dataset.page) &&
-    !document.querySelector('#js-work-items, [data-testid="work-item-router-view"]')
-      ? await getIssuesClient()
-      : defaultClient;
+  const client = ['projects:issues:index', 'groups:issues'].includes(document.body.dataset.page)
+    ? await getIssuesClient()
+    : defaultClient;
   return new VueApollo({ defaultClient: client });
 }

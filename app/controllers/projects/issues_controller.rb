@@ -60,11 +60,14 @@ class Projects::IssuesController < Projects::ApplicationController
     push_force_frontend_feature_flag(:work_items_alpha, !!project&.work_items_alpha_feature_flag_enabled?)
     push_frontend_feature_flag(:work_item_view_for_issues, project&.group)
     push_frontend_feature_flag(:work_item_status_feature_flag, project&.root_ancestor)
-    push_frontend_feature_flag(:hide_incident_management_features, project)
   end
 
   before_action only: [:index, :show] do
     push_force_frontend_feature_flag(:work_items, project&.work_items_feature_flag_enabled?)
+  end
+
+  before_action only: [:index, :service_desk] do
+    push_frontend_feature_flag(:frontend_caching, project&.group)
   end
 
   before_action only: :show do
