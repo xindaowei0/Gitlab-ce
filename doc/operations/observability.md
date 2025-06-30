@@ -58,8 +58,6 @@ Join the conversation about interesting ways to use GitLab O11y in the GitLab O1
 
 ## Set up a GitLab Observability instance
 
-Observability data is collected in a separate application outside of your GitLab.com instance. Problems with your GitLab instance do not impact collecting or viewing your observability data and vice-versa.
-
 Prerequisites:
 
 - You must have an EC2 instance or similar virtual machine with:
@@ -151,26 +149,6 @@ If you encounter timeout errors, use:
 ```shell
 COMPOSE_HTTP_TIMEOUT=300 docker-compose up -d
 ```
-
-### Optional: Use an external ClickHouse database
-
-If you'd prefer, you can use your own ClickHouse database.
-
-Prerequisites:
-
-- Ensure your external ClickHouse instance is accessible and properly configured with
-  any required authentication credentials.
-
-Before you run `docker-compose up -d`, complete the following steps:
-
-1. Open `docker-compose.yml` file.
-1. Open `docker-compose.yml` and comment out:
-   - The `clickhouse` and `zookeeper` services.
-   - The `x-clickhouse-defaults` and `x-clickhouse-depend` sections.
-1. Replace all occurrences of `clickhouse:9000` with your relevant ClickHouse endpoint and TCP port (for example, `my-clickhouse.example.com:9000`) in the following files. If your ClickHouse instance requires authentication, you may also need to update connection strings to include credentials:
-   - `docker-compose.yml`
-   - `otel-collector-config.yaml`
-   - `prometheus-config.yml`
 
 ### Configure network access for GitLab Observability
 
