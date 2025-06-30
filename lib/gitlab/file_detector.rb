@@ -22,7 +22,7 @@ module Gitlab
       # Configuration files
       gitignore: '.gitignore',
       gitlab_ci: ::Ci::Pipeline::DEFAULT_CONFIG_PATH,
-      jenkinsfile: %r{\A([^/]*\.)?Jenkinsfile(\.[^/]*)?\z}i,
+      jenkinsfile: 'jenkinsfile',
       route_map: '.gitlab/route-map.yml',
 
       # Dependency files

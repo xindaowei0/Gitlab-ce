@@ -14,7 +14,6 @@ import {
 } from '@gitlab/ui';
 import { __ } from '~/locale';
 import { createAlert } from '~/alert';
-import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import PreviewItem from '~/batch_comments/components/preview_item.vue';
 import { useBatchComments } from '~/batch_comments/store';
 import { setUrlParams, visitUrl } from '~/lib/utils/url_utility';
@@ -51,6 +50,9 @@ export default {
         };
       },
       update: (data) => data.project?.mergeRequest?.userPermissions,
+      skip() {
+        return !this.drawerOpened;
+      },
     },
   },
   components: {
@@ -69,7 +71,6 @@ export default {
       import('ee_component/batch_comments/components/summarize_my_review.vue'),
   },
   directives: { GlTooltip },
-  mixins: [glFeatureFlagsMixin()],
   inject: {
     canSummarize: { default: false },
   },
@@ -149,13 +150,9 @@ export default {
       'scrollToDraft',
       'setDrawerOpened',
       'publishReview',
-      'publishReviewInBatches',
       'discardDrafts',
       'clearDrafts',
     ]),
-    isOnLatestDiff(draft) {
-      return draft.position?.head_sha === this.getNoteableData.diff_head_sha;
-    },
     async onClickDraft(draft) {
       if (this.viewDiffsFileByFile) {
         await this.goToFile({ path: draft.file_path });
@@ -183,11 +180,7 @@ export default {
       try {
         const { note, reviewer_state: reviewerState } = this.noteData;
 
-        if (this.draftsCount > 0 && this.glFeatures.mrReviewBatchSubmit) {
-          await this.publishReviewInBatches(this.noteData);
-        } else {
-          await this.publishReview({ ...this.noteData });
-        }
+        await this.publishReview({ ...this.noteData });
 
         markdownEditorEventHub.$emit(CLEAR_AUTOSAVE_ENTRY_EVENT, this.autosaveKey);
 
@@ -240,7 +233,6 @@ export default {
       try {
         await this.discardDrafts();
 
-        this.setDrawerOpened(false);
         toast(__('Review discarded'));
       } finally {
         this.discarding = false;
@@ -283,7 +275,7 @@ export default {
     :header-height="getDrawerHeaderHeight"
     :z-index="$options.DRAWER_Z_INDEX"
     :open="drawerOpened"
-    class="merge-request-review-drawer !gl-w-screen !gl-max-w-2xl"
+    class="merge-request-review-drawer"
     data-testid="review-drawer-toggle"
     @close="setDrawerOpened(false)"
   >
@@ -357,7 +349,6 @@ export default {
             type="submit"
             variant="confirm"
             :loading="isSubmitting"
-            class="js-no-auto-disable"
             data-testid="submit-review-button"
           >
             {{ __('Submit review') }}
@@ -402,8 +393,6 @@ export default {
       :action-primary="$options.modal.primaryAction"
       :action-cancel="$options.modal.cancelAction"
       data-testid="discard-review-modal"
-      static
-      lazy
       @primary="discardReviews"
     >
       {{

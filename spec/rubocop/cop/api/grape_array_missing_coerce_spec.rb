@@ -11,29 +11,29 @@ RSpec.describe RuboCop::Cop::API::GrapeArrayMissingCoerce do
   end
 
   it 'adds an offense with a required parameter' do
-    expect_offense(<<~RUBY)
+    expect_offense(<<~TYPE)
       class SomeAPI < Grape::API::Instance
         params do
           requires :values, type: Array[String]
           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ #{msg}
         end
       end
-    RUBY
+    TYPE
   end
 
   it 'adds an offense with an optional parameter' do
-    expect_offense(<<~RUBY)
+    expect_offense(<<~TYPE)
       class SomeAPI < Grape::API::Instance
         params do
           optional :values, type: Array[String]
           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ #{msg}
         end
       end
-    RUBY
+    TYPE
   end
 
   it 'does not add an offense' do
-    expect_no_offenses(<<~RUBY)
+    expect_no_offenses(<<~CODE)
       class SomeAPI < Grape::API::Instance
         params do
           requires :values, type: Array[String], coerce_with: ->(val) { val.split(',').map(&:strip) }
@@ -42,16 +42,16 @@ RSpec.describe RuboCop::Cop::API::GrapeArrayMissingCoerce do
             desc: 'Return issues which are assigned to the user with the given ID'
         end
       end
-    RUBY
+    CODE
   end
 
   it 'does not add an offense for unrelated classes' do
-    expect_no_offenses(<<~RUBY)
+    expect_no_offenses(<<~CODE)
       class SomeClass
         params do
           requires :values, type: Array[String]
         end
       end
-    RUBY
+    CODE
   end
 end

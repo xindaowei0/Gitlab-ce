@@ -33,7 +33,7 @@ module Ci
     end
 
     condition(:archived, scope: :subject) do
-      @subject.archived?(log: true)
+      @subject.archived?
     end
 
     condition(:artifacts_public, scope: :subject) do

@@ -27,7 +27,7 @@ query getJobs(
       }
       nodes {
         artifacts {
-          # eslint-disable-next-line @graphql-eslint/require-selections
+          # eslint-disable-next-line @graphql-eslint/require-id-when-available
           nodes {
             downloadPath
             fileType

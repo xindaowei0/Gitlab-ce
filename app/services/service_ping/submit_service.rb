@@ -10,8 +10,7 @@ module ServicePing
 
     SubmissionError = Class.new(StandardError)
 
-    def initialize(organization:, payload: nil)
-      @organization = organization
+    def initialize(payload: nil)
       @payload = payload
     end
 
@@ -36,7 +35,7 @@ module ServicePing
 
     private
 
-    attr_reader :payload, :organization
+    attr_reader :payload
 
     def metadata(service_ping_payload)
       {
@@ -104,7 +103,7 @@ module ServicePing
       # rubocop: disable CodeReuse/ActiveRecord
       RawUsageData.find_or_create_by(recorded_at: usage_data[:recorded_at]) do |record|
         record.payload = usage_data
-        record.organization_id = organization.id
+        record.organization_id = Organizations::Organization.first.id
       end
       # rubocop: enable CodeReuse/ActiveRecord
     end

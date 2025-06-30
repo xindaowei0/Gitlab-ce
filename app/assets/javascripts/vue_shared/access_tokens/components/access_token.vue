@@ -10,13 +10,16 @@ export default {
     ...mapState(useAccessTokens, ['token']),
     formInputGroupProps() {
       return {
-        'data-testid': 'created-access-token-field',
+        'data-testid': this.$options.inputId,
+        id: this.$options.inputId,
+        name: this.$options.inputId,
       };
     },
   },
   methods: {
     ...mapActions(useAccessTokens, ['setToken']),
   },
+  inputId: 'access-token-field',
 };
 </script>
 
