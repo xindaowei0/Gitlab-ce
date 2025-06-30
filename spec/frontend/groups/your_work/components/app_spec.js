@@ -1,6 +1,5 @@
-import { shallowMount } from '@vue/test-utils';
+import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import YourWorkGroupsApp from '~/groups/your_work/components/app.vue';
-import groupCountsQuery from '~/groups/your_work/graphql/queries/group_counts.query.graphql';
 import {
   GROUP_DASHBOARD_TABS,
   SORT_OPTIONS,
@@ -25,7 +24,7 @@ describe('YourWorkGroupsApp', () => {
   };
 
   const createComponent = () => {
-    wrapper = shallowMount(YourWorkGroupsApp, { propsData: defaultPropsData });
+    wrapper = shallowMountExtended(YourWorkGroupsApp, { propsData: defaultPropsData });
   };
 
   beforeEach(() => {
@@ -39,7 +38,6 @@ describe('YourWorkGroupsApp', () => {
       filteredSearchTermKey: FILTERED_SEARCH_TERM_KEY,
       filteredSearchNamespace: FILTERED_SEARCH_NAMESPACE,
       filteredSearchRecentSearchesStorageKey: RECENT_SEARCHES_STORAGE_KEY_GROUPS,
-      filteredSearchInputPlaceholder: 'Search',
       sortOptions: SORT_OPTIONS,
       defaultSortOption: SORT_OPTION_UPDATED,
       timestampTypeMap: {
@@ -50,11 +48,9 @@ describe('YourWorkGroupsApp', () => {
       initialSort: defaultPropsData.initialSort,
       programmingLanguages: [],
       eventTracking: {},
-      tabCountsQuery: groupCountsQuery,
-      tabCountsQueryErrorMessage: 'An error occurred loading the group counts.',
-      shouldUpdateActiveTabCountFromTabQuery: false,
+      tabCountsQuery: {},
+      tabCountsQueryErrorMessage: 'An error occurred loading the tab counts.',
       paginationType: PAGINATION_TYPE_OFFSET,
-      userPreferencesSortKey: null,
     });
   });
 });

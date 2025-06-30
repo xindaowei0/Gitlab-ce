@@ -42,13 +42,12 @@ export const paths = {
   unban: '/admin/users/id/unban',
 };
 
-export const createMembershipCountResponse = (data) => ({
+export const createGroupCountResponse = (groupCounts) => ({
   data: {
     users: {
-      nodes: data.map(({ id, groupCount, projectCount }) => ({
+      nodes: groupCounts.map(({ id, groupCount }) => ({
         id: `gid://gitlab/User/${id}`,
         groupCount,
-        projectCount,
         __typename: 'UserCore',
       })),
       __typename: 'UserCoreConnection',
@@ -113,16 +112,10 @@ export const expectedAccessLevelToken = {
   token: GlFilteredSearchToken,
   operators: OPERATORS_IS,
   unique: true,
-  options: IS_EE
-    ? [
-        { value: 'admins', title: 'Administrator' },
-        { value: 'auditors', title: 'Auditor' },
-        { value: 'external', title: 'External' },
-      ]
-    : [
-        { value: 'admins', title: 'Administrator' },
-        { value: 'external', title: 'External' },
-      ],
+  options: [
+    { value: 'admins', title: 'Administrator' },
+    { value: 'external', title: 'External' },
+  ],
 };
 
 export const expectedTokens = [

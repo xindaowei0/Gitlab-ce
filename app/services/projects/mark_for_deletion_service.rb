@@ -27,6 +27,8 @@ module Projects
     private
 
     def send_project_deletion_notification
+      return unless project.adjourned_deletion?
+
       ::NotificationService.new.project_scheduled_for_deletion(project)
     end
 

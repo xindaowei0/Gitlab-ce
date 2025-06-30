@@ -350,43 +350,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         end
       end
 
-      context 'when projects is in a subgroup' do
-        let_it_be(:group) { create(:group) }
-        let_it_be(:group_member) { create(:group_member, :developer, group: group, user: user) }
-
-        let_it_be(:subgroup) { create(:group, parent: group) }
-        let_it_be(:project) { create(:project, group: subgroup) }
-
-        before do
-          get api(path, user)
-        end
-
-        it_behaves_like 'projects response without N + 1 queries', 1 do
-          let(:current_user) { user }
-          let(:additional_project) { project }
-        end
-
-        it 'returns the correct group access', :aggregate_failures do
-          project_response = json_response.find { |p| p['id'] == project.id }
-
-          expect(response).to have_gitlab_http_status(:ok)
-          expect(project_response['permissions']['group_access']['access_level'])
-            .to eq(Gitlab::Access::DEVELOPER)
-        end
-
-        context 'when user has multiple group membership' do
-          let_it_be(:subgroup_member) { create(:group_member, :owner, group: subgroup, user: user) }
-
-          it 'returns the highest access level', :aggregate_failures do
-            project_response = json_response.find { |p| p['id'] == project.id }
-
-            expect(response).to have_gitlab_http_status(:ok)
-            expect(project_response['permissions']['group_access']['access_level'])
-              .to eq(Gitlab::Access::OWNER)
-          end
-        end
-      end
-
       it 'includes correct value of container_registry_enabled' do
         project.project_feature.update!(container_registry_access_level: ProjectFeature::DISABLED)
 
@@ -1327,6 +1290,18 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
             get api(path, current_user)
           end
         end
+
+        context 'when rate_limit_groups_and_projects_api feature flag is disabled' do
+          before do
+            stub_feature_flags(rate_limit_groups_and_projects_api: false)
+          end
+
+          it_behaves_like 'unthrottled endpoint'
+
+          def request
+            get api(path, current_user)
+          end
+        end
       end
 
       context 'when the user is not signed in' do
@@ -1348,7 +1323,7 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
       it 'does not create new project and respond with 403' do
         allow_any_instance_of(User).to receive(:projects_limit_left).and_return(0)
         expect { post api(path, user2), params: { name: 'foo' } }
-          .not_to change { Project.count }
+          .to change { Project.count }.by(0)
         expect(response).to have_gitlab_http_status(:forbidden)
       end
     end
@@ -1854,6 +1829,18 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
       end
     end
 
+    context 'when rate_limit_groups_and_projects_api feature flag is disabled' do
+      before do
+        stub_feature_flags(rate_limit_groups_and_projects_api: false)
+      end
+
+      it_behaves_like 'unthrottled endpoint'
+
+      def request
+        get api("/users/#{user4.id}/projects/")
+      end
+    end
+
     it 'includes container_registry_access_level' do
       get api("/users/#{user4.id}/projects/", user)
 
@@ -2001,6 +1988,18 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
       end
     end
 
+    context 'when rate_limit_groups_and_projects_api feature flag is disabled' do
+      before do
+        stub_feature_flags(rate_limit_groups_and_projects_api: false)
+      end
+
+      it_behaves_like 'unthrottled endpoint'
+
+      def request
+        get api(path)
+      end
+    end
+
     context 'with a public profile' do
       it 'returns projects filtered by user' do
         get api(path, user)
@@ -2078,6 +2077,18 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
     end
 
     it_behaves_like 'rate limited endpoint', rate_limit_key: :user_contributed_projects_api do
+      def request
+        get api(path)
+      end
+    end
+
+    context 'when rate_limit_groups_and_projects_api feature flag is disabled' do
+      before do
+        stub_feature_flags(rate_limit_groups_and_projects_api: false)
+      end
+
+      it_behaves_like 'unthrottled endpoint'
+
       def request
         get api(path)
       end
@@ -2596,6 +2607,18 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
     end
 
     it_behaves_like 'rate limited endpoint', rate_limit_key: :project_api do
+      def request
+        get api(path)
+      end
+    end
+
+    context 'when rate_limit_groups_and_projects_api feature flag is disabled' do
+      before do
+        stub_feature_flags(rate_limit_groups_and_projects_api: false)
+      end
+
+      it_behaves_like 'unthrottled endpoint'
+
       def request
         get api(path)
       end
@@ -4516,6 +4539,11 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         end
 
         context 'and resrict_user_defined_variables is true' do
+          before do
+            ci_cd_settings.restrict_user_defined_variables = true
+            ci_cd_settings.save!
+          end
+
           context 'and current user is maintainer' do
             let_it_be(:current_user) { user2 }
 
@@ -4524,7 +4552,7 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
 
               expect do
                 put api("/projects/#{project3.id}", current_user), params: project_param
-              end.to change { ci_cd_settings.reload.restrict_user_defined_variables? }.from(true).to(false)
+              end.to change { ci_cd_settings.reload.restrict_user_defined_variables }.from(true).to(false)
               .and change { ci_cd_settings.pipeline_variables_minimum_override_role }.from('maintainer').to('developer')
 
               expect(response).to have_gitlab_http_status(:ok)
@@ -4535,61 +4563,69 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         end
       end
 
-      context 'when ci_pipeline_variables_minimum_override_role is developer' do
+      context 'when ci_pipeline_variables_minimum_override_role is owner' do
         let(:ci_cd_settings) { project3.ci_cd_settings }
 
         before do
           project3.add_maintainer(user2)
-          ci_cd_settings.pipeline_variables_minimum_override_role = 'developer'
+          ci_cd_settings.pipeline_variables_minimum_override_role = 'owner'
           ci_cd_settings.save!
         end
 
-        context 'and current user is maintainer' do
-          let_it_be(:current_user) { user2 }
-
-          it 'accepts to change restrict_user_defined_variables' do
-            project_param = { restrict_user_defined_variables: true }
-
-            put api("/projects/#{project3.id}", current_user), params: project_param
-
-            expect(response).to have_gitlab_http_status(:ok)
+        context 'and resrict_user_defined_variables is false' do
+          before do
+            ci_cd_settings.restrict_user_defined_variables = false
+            ci_cd_settings.save!
           end
 
-          it 'accepts to change ci_pipeline_variables_minimum_override_role' do
-            project_param = { ci_pipeline_variables_minimum_override_role: 'developer' }
+          context 'and current user is maintainer' do
+            let_it_be(:current_user) { user2 }
 
-            put api("/projects/#{project3.id}", current_user), params: project_param
+            it 'accepts to change restrict_user_defined_variables' do
+              project_param = { restrict_user_defined_variables: true }
 
-            expect(response).to have_gitlab_http_status(:ok)
+              put api("/projects/#{project3.id}", current_user), params: project_param
+
+              expect(response).to have_gitlab_http_status(:ok)
+            end
+
+            it 'accepts to change ci_pipeline_variables_minimum_override_role' do
+              project_param = { ci_pipeline_variables_minimum_override_role: 'developer' }
+
+              put api("/projects/#{project3.id}", current_user), params: project_param
+
+              expect(response).to have_gitlab_http_status(:ok)
+            end
           end
-        end
 
-        context 'and current user is owner' do
-          let_it_be(:current_user) { user }
+          context 'and current user is owner' do
+            let_it_be(:current_user) { user }
 
-          it 'successfully changes restrict_user_defined_variables' do
-            project_param = { restrict_user_defined_variables: true }
+            it 'successfully changes restrict_user_defined_variables' do
+              project_param = { restrict_user_defined_variables: true }
 
-            put api("/projects/#{project3.id}", current_user), params: project_param
+              put api("/projects/#{project3.id}", current_user), params: project_param
 
-            expect(response).to have_gitlab_http_status(:ok)
-          end
+              expect(response).to have_gitlab_http_status(:ok)
+            end
 
-          it 'successfully changes ci_pipeline_variables_minimum_override_role' do
-            project_param = { ci_pipeline_variables_minimum_override_role: 'developer' }
+            it 'successfully changes ci_pipeline_variables_minimum_override_role' do
+              project_param = { ci_pipeline_variables_minimum_override_role: 'developer' }
 
-            put api("/projects/#{project3.id}", current_user), params: project_param
+              put api("/projects/#{project3.id}", current_user), params: project_param
 
-            expect(response).to have_gitlab_http_status(:ok)
+              expect(response).to have_gitlab_http_status(:ok)
+            end
           end
         end
       end
 
-      context 'when ci_pipeline_variables_minimum_override_role is set to developer' do
+      context 'when ci_pipeline_variables_minimum_override_role is set to maintainer' do
         before do
           project3.add_maintainer(user2)
           ci_cd_settings = project3.ci_cd_settings
-          ci_cd_settings.pipeline_variables_minimum_override_role = 'developer'
+          ci_cd_settings.pipeline_variables_minimum_override_role = 'maintainer'
+          ci_cd_settings.restrict_user_defined_variables = false
           ci_cd_settings.save!
         end
 
@@ -4605,7 +4641,7 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
           end
 
           it 'successfully changes ci_pipeline_variables_minimum_override_role' do
-            project_param = { ci_pipeline_variables_minimum_override_role: 'maintainer' }
+            project_param = { ci_pipeline_variables_minimum_override_role: 'developer' }
 
             put api("/projects/#{project3.id}", current_user), params: project_param
 
@@ -4823,19 +4859,18 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         expect(json_response['topics']).to eq(%w[topic2])
       end
 
-      it 'updates the merge_request_title_regex and description' do
+      it 'updates the merge_request_title_regex' do
         project3.update!(merge_request_title_regex: nil)
 
-        project_param = { merge_request_title_regex: '/aaa/', merge_request_title_regex_description: 'Description of regex' }
+        project_param = { merge_request_title_regex: '/aaa/' }
 
         expect { put api("/projects/#{project3.id}", user), params: project_param }
-          .to change { [project3.reload.merge_request_title_regex, project3.merge_request_title_regex_description] }
-          .from([nil, nil])
-          .to([/aaa/, "Description of regex"])
+          .to change { project3.reload.merge_request_title_regex }
+          .from(nil)
+          .to(/aaa/)
 
         expect(response).to have_gitlab_http_status(:ok)
         expect(json_response['merge_request_title_regex']).to eq("/aaa/")
-        expect(json_response['merge_request_title_regex_description']).to eq("Description of regex")
       end
 
       it 'updates enforce_auth_checks_on_uploads' do
@@ -5547,7 +5582,7 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         delete api(path, user), params: params
 
         expect(response).to have_gitlab_http_status(:accepted)
-        expect(project.reload.self_deletion_scheduled?).to be_truthy
+        expect(project.reload.marked_for_deletion?).to be_truthy
       end
 
       it 'returns error if project cannot be marked for deletion' do
@@ -5594,6 +5629,14 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
 
           it_behaves_like 'immediately delete project error'
         end
+      end
+
+      context 'when deletion adjourned period is 0' do
+        before do
+          stub_application_setting(deletion_adjourned_period: 0)
+        end
+
+        it_behaves_like 'deletes project immediately'
       end
     end
   end
