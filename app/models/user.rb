@@ -2105,7 +2105,17 @@ class User < ApplicationRecord
   def owns_runner?(runner)
     runner = runner.__getobj__ if runner.is_a?(Ci::RunnerPresenter)
 
-    ci_owned_runners.include?(runner)
+    return ci_owned_runners.include?(runner) unless runner.group_type?
+
+    # NOTE: This is a workaround to the fact that ci_owned_group_runners does not return the group runners
+    # that the user has access to through invitation to a group. Instead it only returns group runners that belong to
+    # a group that the user is a direct owner of.
+    # Ideally, we'd add a min_access_level argument to `User#authorized_groups`, similar to `User#authorized_projects`
+    # and that would get used by `ci_owned_group_runners`, but that would require deeper changes.
+    # See https://gitlab.com/gitlab-org/gitlab/-/issues/549985
+    groups = runner.groups
+    groups = Preloaders::UserMaxAccessLevelInGroupsPreloader.new(groups, self).execute if groups.many?
+    groups.any? { |g| g.max_member_access_for_user(self) >= Gitlab::Access::OWNER }
   end
 
   def notification_email_for(notification_group)
