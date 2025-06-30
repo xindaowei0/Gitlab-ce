@@ -19,13 +19,14 @@ describe('Branch rule', () => {
   let wrapper;
   const squashOptionMockRequestHandler = jest.fn().mockResolvedValue(squashOptionMockResponse);
 
-  const createComponent = async (props = {}) => {
+  const createComponent = async (props = {}, features = { branchRuleSquashSettings: false }) => {
     const fakeApollo = createMockApollo([[squashOptionQuery, squashOptionMockRequestHandler]]);
 
     wrapper = shallowMountExtended(BranchRule, {
       apolloProvider: fakeApollo,
       provide: {
         ...branchRuleProvideMock,
+        glFeatures: features,
       },
       stubs: {
         ProtectedBadge,
@@ -91,12 +92,12 @@ describe('Branch rule', () => {
   });
 
   describe('squash settings', () => {
-    it('renders squash settings', async () => {
+    it('renders squash settings when branchRuleSquashSettings is true', async () => {
       const branchRuleProps = {
         ...branchRulePropsMock,
       };
 
-      await createComponent(branchRuleProps);
+      await createComponent(branchRuleProps, { branchRuleSquashSettings: true });
       expect(findProtectionDetailsListItems().at(2).text()).toBe('Squash commits: Encourage');
     });
   });

@@ -48,7 +48,6 @@ describe('Diff File Row component', () => {
         file: {},
         size: 16,
         showTooltip: true,
-        asButton: false,
       }),
     );
   });
@@ -102,16 +101,5 @@ describe('Diff File Row component', () => {
     });
 
     expect(wrapper.classes('is-active')).toBe(true);
-  });
-
-  it('marks viewed files', () => {
-    createComponent({
-      level: 0,
-      file: { fileHash: '123', type: 'blob' },
-      viewedFiles: { 123: true },
-      hideFileStats: false,
-    });
-
-    expect(wrapper.findComponent(FileRow).props('fileClasses')).toContain('gl-text-subtle');
   });
 });

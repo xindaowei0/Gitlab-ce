@@ -283,7 +283,7 @@ RSpec.describe ::SystemNotes::TimeTrackingService, feature_category: :team_plann
       let(:timelog) { create(:timelog, user: author, issue: noteable, time_spent: 1800, spent_at: '2022-03-30T00:00:00.000Z') }
 
       it 'sets the note text' do
-        expect(subject.note).to eq "added 30m of time spent at 2022-03-30 00:00:00 UTC"
+        expect(subject.note).to eq "added 30m of time spent at 2022-03-30"
       end
     end
 
@@ -297,15 +297,7 @@ RSpec.describe ::SystemNotes::TimeTrackingService, feature_category: :team_plann
       let(:timelog) { create(:timelog, user: author, issue: noteable, time_spent: -time_spent.to_i, spent_at: spent_at) }
 
       it 'sets the note text' do
-        expect(subject.note).to eq "subtracted 30m of time spent at 2022-03-30 00:00:00 UTC"
-      end
-
-      context 'when the user timezone is set' do
-        let(:author) { create(:user, timezone: 'Hawaii') }
-
-        it 'sets the note text using the user timezone' do
-          expect(subject.note).to eq "subtracted 30m of time spent at 2022-03-29 14:00:00 -1000"
-        end
+        expect(subject.note).to eq "subtracted 30m of time spent at 2022-03-30"
       end
     end
   end
@@ -316,18 +308,10 @@ RSpec.describe ::SystemNotes::TimeTrackingService, feature_category: :team_plann
     context 'when the timelog has a positive time spent value' do
       let_it_be(:noteable, reload: true) { create(:issue, project: project) }
 
-      let(:timelog) { create(:timelog, user: author, issue: noteable, time_spent: 1800, spent_at: '2022-03-30T12:00:00.000Z') }
+      let(:timelog) { create(:timelog, user: author, issue: noteable, time_spent: 1800, spent_at: '2022-03-30T00:00:00.000Z') }
 
       it 'sets the note text' do
-        expect(subject.note).to eq "deleted 30m of spent time from 2022-03-30 12:00:00 UTC"
-      end
-
-      context 'when the user timezone is set' do
-        let(:author) { create(:user, timezone: 'Hawaii') }
-
-        it 'sets the note text using the user timezone' do
-          expect(subject.note).to eq "deleted 30m of spent time from 2022-03-30 02:00:00 -1000"
-        end
+        expect(subject.note).to eq "deleted 30m of spent time from 2022-03-30"
       end
     end
 
@@ -341,7 +325,7 @@ RSpec.describe ::SystemNotes::TimeTrackingService, feature_category: :team_plann
       let(:timelog) { create(:timelog, user: author, issue: noteable, time_spent: -time_spent.to_i, spent_at: spent_at) }
 
       it 'sets the note text' do
-        expect(subject.note).to eq "deleted -30m of spent time from 2022-03-30 00:00:00 UTC"
+        expect(subject.note).to eq "deleted -30m of spent time from 2022-03-30"
       end
     end
   end
@@ -361,50 +345,10 @@ RSpec.describe ::SystemNotes::TimeTrackingService, feature_category: :team_plann
       end
 
       context 'when time was added' do
-        include ActiveSupport::Testing::TimeHelpers
-
-        around do |example|
-          travel_to(Time.utc(2019, 12, 30, 14, 5, 12)) { example.run }
-        end
-
         it 'sets the note text' do
           spend_time!(277200)
 
-          expect(subject.note).to eq "added 1w 4d 5h of time spent at 2019-12-30 14:05:12 UTC"
-        end
-
-        context 'when author timezone is set' do
-          let(:author) { create(:user, timezone: 'Hawaii') }
-
-          it 'sets the note text' do
-            spend_time!(277200)
-
-            expect(subject.note).to eq "added 1w 4d 5h of time spent at 2019-12-30 04:05:12 -1000"
-          end
-        end
-
-        context 'when author timezone is blank' do
-          let(:author) { build(:user, timezone: '') }
-
-          it 'sets the note text using default timezone' do
-            author.save!(validate: false)
-
-            spend_time!(277200)
-
-            expect(subject.note).to eq "added 1w 4d 5h of time spent at 2019-12-30 14:05:12 UTC"
-          end
-        end
-
-        context 'when author timezone is invalid' do
-          let(:author) { build(:user, timezone: 'GitLab') }
-
-          it 'sets the note text using default timezone' do
-            author.save!(validate: false)
-
-            spend_time!(277200)
-
-            expect(subject.note).to eq "added 1w 4d 5h of time spent at 2019-12-30 14:05:12 UTC"
-          end
+          expect(subject.note).to eq "added 1w 4d 5h of time spent"
         end
 
         context 'when time was subtracted' do
@@ -412,7 +356,7 @@ RSpec.describe ::SystemNotes::TimeTrackingService, feature_category: :team_plann
             spend_time!(360000)
             spend_time!(-277200)
 
-            expect(subject.note).to eq "subtracted 1w 4d 5h of time spent at 2019-12-30 14:05:12 UTC"
+            expect(subject.note).to eq "subtracted 1w 4d 5h of time spent"
           end
         end
 
@@ -432,7 +376,7 @@ RSpec.describe ::SystemNotes::TimeTrackingService, feature_category: :team_plann
           it 'sets the note text' do
             spend_time!(277200)
 
-            expect(subject.note).to eq "added 77h of time spent at 2019-12-30 14:05:12 UTC"
+            expect(subject.note).to eq "added 77h of time spent"
           end
         end
 

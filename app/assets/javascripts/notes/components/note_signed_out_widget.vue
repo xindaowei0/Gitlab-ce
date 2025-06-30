@@ -1,15 +1,15 @@
 <script>
-import { mapState } from 'pinia';
+// eslint-disable-next-line no-restricted-imports
+import { mapGetters } from 'vuex';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import { __, sprintf } from '~/locale';
-import { useNotes } from '~/notes/store/legacy_notes';
 
 export default {
   directives: {
     SafeHtml,
   },
   computed: {
-    ...mapState(useNotes, ['getNotesDataByProp']),
+    ...mapGetters(['getNotesDataByProp']),
     registerLink() {
       return this.getNotesDataByProp('registerPath');
     },

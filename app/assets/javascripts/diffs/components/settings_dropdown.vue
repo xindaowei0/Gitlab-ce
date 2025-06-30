@@ -23,13 +23,7 @@ export default {
     },
     viewDiffsFileByFile: {
       type: Boolean,
-      required: false,
-      default: false,
-    },
-    fileByFileSupported: {
-      type: Boolean,
-      required: false,
-      default: true,
+      required: true,
     },
   },
   methods: {
@@ -74,7 +68,6 @@ export default {
             {{ $options.i18n.whitespace }}
           </gl-form-checkbox>
           <gl-form-checkbox
-            v-if="fileByFileSupported"
             data-testid="file-by-file"
             class="gl-mb-0"
             :checked="viewDiffsFileByFile"
