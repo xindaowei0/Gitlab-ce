@@ -181,7 +181,7 @@ export default {
       return this.isEpicBoard ? WORK_ITEM_TYPE_NAME_EPIC : this.item.type;
     },
     workItemDrawerEnabled() {
-      if (this.glFeatures.workItemViewForIssues) {
+      if (gon.current_user_use_work_items_view || this.glFeatures.workItemViewForIssues) {
         return true;
       }
       return this.isEpicBoard ? this.glFeatures.epicsListDrawer : this.glFeatures.issuesListDrawer;
@@ -201,11 +201,8 @@ export default {
     targetId() {
       return uniqueId(`${this.item.iid}`);
     },
-    isNotListStatus() {
-      return this.item?.status?.id !== this.list?.status?.id;
-    },
     showStatus() {
-      return this.hasStatus && this.glFeatures.workItemStatusFeatureFlag && this.isNotListStatus;
+      return this.hasStatus && this.glFeatures.workItemStatusFeatureFlag;
     },
     hasStatus() {
       return Boolean(this.item.status);
