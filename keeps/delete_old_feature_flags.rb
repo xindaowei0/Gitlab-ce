@@ -164,6 +164,19 @@ module Keeps
       - [ ] [Search for references to `#{feature_flag.name.split('_').map(&:capitalize).join}` in frontend part of code](https://gitlab.com/search?project_id=278964&scope=blobs&search=#{feature_flag.name.split('_').map(&:capitalize).join}&regex=false)
       - [ ] [Search for references to `#{feature_flag.name}` in code](https://gitlab.com/search?project_id=278964&scope=blobs&search=#{feature_flag.name}&regex=false)
       - [ ] Check if we need to remove any Gem or other related code by looking at the changes in #{feature_flag.introduced_by_url}
+
+      This MR is created by the `gitlab-housekeeper` bot. See #119459 for more details.
+      Please leave us a feedback here https://gitlab.com/gitlab-org/gitlab/-/work_items/550937
+
+      We are working on this tool. Here are some opened issues we are tracking:
+      ```glql
+      display: table
+      title: These updates are in progress
+      description: This view lists open issues for ai feature flag removal
+      fields: title, state, health
+      limit: 5
+      query: project = "gitlab-org/gitlab" AND id in (551118, 551120, 551123) AND state = opened
+      ```
       MARKDOWN
     end
     # rubocop:enable Gitlab/DocumentationLinks/HardcodedUrl
