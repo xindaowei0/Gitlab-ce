@@ -19346,6 +19346,7 @@ CREATE TABLE packages_conan_file_metadata (
     package_revision_id bigint,
     package_reference_id bigint,
     project_id bigint,
+    CONSTRAINT check_7a4526796d CHECK ((project_id IS NOT NULL)),
     CONSTRAINT check_conan_file_metadata_ref_null_for_recipe_files CHECK ((NOT ((conan_file_type = 1) AND (package_reference_id IS NOT NULL))))
 );
 
@@ -26039,7 +26040,8 @@ CREATE TABLE wiki_page_slugs (
     updated_at timestamp with time zone NOT NULL,
     slug character varying(2048) NOT NULL,
     project_id bigint,
-    namespace_id bigint
+    namespace_id bigint,
+    CONSTRAINT check_df824eea0a CHECK ((num_nonnulls(namespace_id, project_id) = 1))
 );
 
 CREATE SEQUENCE wiki_page_slugs_id_seq
