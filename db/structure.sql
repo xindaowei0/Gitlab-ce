@@ -18925,8 +18925,7 @@ CREATE TABLE operations_scopes (
     id bigint NOT NULL,
     strategy_id bigint NOT NULL,
     environment_scope character varying(255) NOT NULL,
-    project_id bigint,
-    CONSTRAINT check_722a570b84 CHECK ((project_id IS NOT NULL))
+    project_id bigint
 );
 
 CREATE SEQUENCE operations_scopes_id_seq
@@ -19292,8 +19291,7 @@ CREATE TABLE packages_composer_metadata (
     target_sha bytea NOT NULL,
     composer_json jsonb DEFAULT '{}'::jsonb NOT NULL,
     version_cache_sha bytea,
-    project_id bigint,
-    CONSTRAINT check_250f62a87a CHECK ((project_id IS NOT NULL))
+    project_id bigint
 );
 
 CREATE TABLE packages_packages (
@@ -19614,7 +19612,6 @@ CREATE TABLE packages_debian_project_component_files (
     file text NOT NULL,
     file_sha256 bytea NOT NULL,
     project_id bigint,
-    CONSTRAINT check_4eafc9503d CHECK ((project_id IS NOT NULL)),
     CONSTRAINT check_e5af03fa2d CHECK ((char_length(file) <= 255))
 );
 
@@ -19890,8 +19887,7 @@ CREATE TABLE packages_package_file_build_infos (
     id bigint NOT NULL,
     package_file_id bigint NOT NULL,
     pipeline_id bigint,
-    project_id bigint,
-    CONSTRAINT check_102fc16781 CHECK ((project_id IS NOT NULL))
+    project_id bigint
 );
 
 CREATE SEQUENCE packages_package_file_build_infos_id_seq
@@ -21803,9 +21799,7 @@ CREATE TABLE project_settings (
     model_prompt_cache_enabled boolean,
     web_based_commit_signing_enabled boolean DEFAULT false NOT NULL,
     duo_context_exclusion_settings jsonb DEFAULT '{}'::jsonb NOT NULL,
-    merge_request_title_regex_description text,
     CONSTRAINT check_1a30456322 CHECK ((char_length(pages_unique_domain) <= 63)),
-    CONSTRAINT check_237486989c CHECK ((char_length(merge_request_title_regex_description) <= 255)),
     CONSTRAINT check_3a03e7557a CHECK ((char_length(previous_default_branch) <= 4096)),
     CONSTRAINT check_3ca5cbffe6 CHECK ((char_length(issue_branch_template) <= 255)),
     CONSTRAINT check_4b142e71f3 CHECK ((char_length(product_analytics_data_collector_host) <= 255)),
@@ -26159,7 +26153,7 @@ CREATE TABLE work_item_custom_statuses (
     updated_by_id bigint,
     converted_from_system_defined_status_identifier smallint,
     CONSTRAINT check_4789467800 CHECK ((char_length(color) <= 7)),
-    CONSTRAINT check_720a7c4d24 CHECK ((char_length(name) <= 32)),
+    CONSTRAINT check_720a7c4d24 CHECK ((char_length(name) <= 255)),
     CONSTRAINT check_8ea8b3c991 CHECK ((char_length(description) <= 255)),
     CONSTRAINT check_ff2bac1606 CHECK ((category > 0))
 );
