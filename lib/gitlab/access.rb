@@ -15,6 +15,7 @@ module Gitlab
     PLANNER        = 15
     REPORTER       = 20
     DEVELOPER      = 30
+    SECURITY_MANAGER = 35
     MAINTAINER     = 40
     OWNER          = 50
     ADMIN          = 60
@@ -50,6 +51,7 @@ module Gitlab
           "Planner" => PLANNER,
           "Reporter" => REPORTER,
           "Developer" => DEVELOPER,
+          "Security_Manager" => SECURITY_MANAGER,
           "Maintainer" => MAINTAINER
         }
       end
@@ -73,6 +75,7 @@ module Gitlab
           PLANNER => s_('The Planner role is suitable for team members who need to manage projects and track work items but do not need to contribute code.'),
           REPORTER => s_('MemberRole|The Reporter role is suitable for team members who need to stay informed about a project or group but do not actively contribute code.'),
           DEVELOPER => s_('MemberRole|The Developer role gives users access to contribute code while restricting sensitive administrative actions.'),
+          SECURITY_MANAGER => s_('MemberRole|The Security Manager role is suitable for team members who need to manage security settings and track security issues.'),
           MAINTAINER => s_('MemberRole|The Maintainer role is primarily used for managing code reviews, approvals, and administrative settings for projects. This role can also manage project memberships.'),
           OWNER => s_('MemberRole|The Owner role is typically assigned to the individual or team responsible for managing and maintaining the group or creating the project. This role has the highest level of administrative control, and can manage all aspects of the group or project, including managing other Owners.')
         }
@@ -84,6 +87,7 @@ module Gitlab
           planner: PLANNER,
           reporter: REPORTER,
           developer: DEVELOPER,
+          security_manager: SECURITY_MANAGER,
           maintainer: MAINTAINER
         }
       end

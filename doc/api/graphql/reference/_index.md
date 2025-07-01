@@ -45816,6 +45816,7 @@ Access level of a group or project member.
 | <a id="memberaccesslevelowner"></a>`OWNER` | The Owner role is typically assigned to the individual or team responsible for managing and maintaining the group or creating the project. This role has the highest level of administrative control, and can manage all aspects of the group or project, including managing other Owners. |
 | <a id="memberaccesslevelplanner"></a>`PLANNER` | The Planner role is suitable for team members who need to manage projects and track work items but do not need to contribute code. |
 | <a id="memberaccesslevelreporter"></a>`REPORTER` | The Reporter role is suitable for team members who need to stay informed about a project or group but do not actively contribute code. |
+| <a id="memberaccesslevelsecurity_manager"></a>`SECURITY_MANAGER` | The Security Manager role is suitable for team members who need to manage security settings and track security issues. |
 
 ### `MemberAccessLevelName`
 
@@ -45829,6 +45830,7 @@ Name of access levels of a group or project member.
 | <a id="memberaccesslevelnameowner"></a>`OWNER` | Owner access. |
 | <a id="memberaccesslevelnameplanner"></a>`PLANNER` | Planner access. |
 | <a id="memberaccesslevelnamereporter"></a>`REPORTER` | Reporter access. |
+| <a id="memberaccesslevelnamesecurity_manager"></a>`SECURITY_MANAGER` | Security Manager access. |
 
 ### `MemberApprovalStatusType`
 
@@ -45937,6 +45939,7 @@ Access level of a group or project member.
 | <a id="memberrolesaccesslevelminimal_access"></a>`MINIMAL_ACCESS` | The Minimal Access role is for users who need the least amount of access into groups and projects. You can assign this role as a default, before giving a user another role with more permissions. |
 | <a id="memberrolesaccesslevelplanner"></a>`PLANNER` | The Planner role is suitable for team members who need to manage projects and track work items but do not need to contribute code. |
 | <a id="memberrolesaccesslevelreporter"></a>`REPORTER` | The Reporter role is suitable for team members who need to stay informed about a project or group but do not actively contribute code. |
+| <a id="memberrolesaccesslevelsecurity_manager"></a>`SECURITY_MANAGER` | The Security Manager role is suitable for team members who need to manage security settings and track security issues. |
 
 ### `MemberRolesOrderBy`
 

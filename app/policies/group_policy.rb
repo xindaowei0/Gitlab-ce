@@ -16,6 +16,7 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
   # This is not a linear condition (some policies available for planner might not be available for higher access levels)
   condition(:planner) { access_level == GroupMember::PLANNER }
   condition(:developer) { access_level >= GroupMember::DEVELOPER }
+  condition(:security_manager) { access_level >= GroupMember::SECURITY_MANAGER }
   condition(:owner) { access_level >= GroupMember::OWNER }
   condition(:maintainer) { access_level >= GroupMember::MAINTAINER }
   condition(:reporter) { access_level >= GroupMember::REPORTER }
@@ -207,6 +208,18 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     enable :read_internal_note
   end
 
+  rule { security_manager }.policy do
+    enable :security_manager_access
+    enable :read_group
+    enable :read_cross_project
+    enable :read_package
+    enable :read_container_image
+  end
+
+  rule { security_manager & dependency_proxy_available }.policy do
+    enable :read_dependency_proxy
+  end
+
   rule { admin | organization_owner }.policy do
     enable :read_group
   end
@@ -386,6 +399,7 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
   rule { owner & owner_project_creation_level }.enable :create_projects
   rule { maintainer & maintainer_project_creation_level }.enable :create_projects
   rule { developer & developer_project_creation_level }.enable :create_projects
+  rule { security_manager & developer_project_creation_level }.enable :create_projects
   rule { create_projects_disabled }.policy do
     prevent :create_projects
     prevent :import_projects

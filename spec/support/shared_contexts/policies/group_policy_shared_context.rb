@@ -11,6 +11,7 @@ RSpec.shared_context 'GroupPolicy context' do
   let_it_be(:planner) { create(:user, planner_of: group) }
   let_it_be(:reporter) { create(:user, reporter_of: group) }
   let_it_be(:developer) { create(:user, developer_of: group) }
+  let_it_be(:security_manager) { create(:user, security_manager_of: group) }
   let_it_be(:maintainer) { create(:user, maintainer_of: group) }
   let_it_be(:owner) { create(:user, owner_of: group) }
   let_it_be(:admin) { create(:admin) }
@@ -113,6 +114,15 @@ RSpec.shared_context 'GroupPolicy context' do
   end
 
   let(:admin_permissions) { %i[admin_organization read_confidential_issues read_internal_note] }
+
+  let(:security_manager_permissions) do
+    %i[
+      admin_compliance_framework
+      admin_compliance_pipeline_configuration
+      read_security_resource
+      admin_security_resource
+    ]
+  end
 
   subject { described_class.new(current_user, group) }
 end

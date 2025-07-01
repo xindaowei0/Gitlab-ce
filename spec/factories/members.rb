@@ -11,6 +11,7 @@ FactoryBot.define do
     trait(:planner) { access_level { Gitlab::Access::PLANNER } }
     trait(:reporter) { access_level { Gitlab::Access::REPORTER } }
     trait(:developer) { access_level { Gitlab::Access::DEVELOPER } }
+    trait(:security_manager) { access_level { Gitlab::Access::SECURITY_MANAGER } }
     trait(:maintainer) { access_level { Gitlab::Access::MAINTAINER } }
     trait(:owner) { access_level { Gitlab::Access::OWNER } }
     trait(:access_request) { requested_at { Time.now } }

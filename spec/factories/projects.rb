@@ -79,6 +79,7 @@ FactoryBot.define do
       planners {}
       reporters {}
       developers {}
+      security_managers {}
       maintainers {}
       owners {}
       # rubocop:enable Lint/EmptyBlock
@@ -181,6 +182,7 @@ FactoryBot.define do
       project.add_members(Array.wrap(evaluator.planners), :planner)
       project.add_members(Array.wrap(evaluator.reporters), :reporter)
       project.add_members(Array.wrap(evaluator.developers), :developer)
+      project.add_members(Array.wrap(evaluator.security_managers), :security_manager)
       project.add_members(Array.wrap(evaluator.maintainers), :maintainer)
       project.add_members(Array.wrap(evaluator.owners), :owner)
     end
