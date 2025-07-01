@@ -225,6 +225,34 @@ curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" \
 
 If successful, returns a [`204 No Content`](rest/troubleshooting.md#status-codes) status code.
 
+### Purge cache entries for a virtual registry
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/538327) in GitLab 18.2 [with a flag](../administration/feature_flags/_index.md) named `maven_virtual_registry`. Disabled by default.
+
+{{< /history >}}
+
+Schedules for deletion all cache entries in all exclusive upstream registries for a Maven virtual registry. If an upstream registry is shared with other virtual registries, the cache entries for that upstream registry are not purged.
+
+```plaintext
+DELETE /virtual_registries/packages/maven/registries/:id/cache
+```
+
+| Attribute | Type | Required | Description |
+| --------- | ---- | -------- | ----------- |
+| `id` | integer | yes | The ID of the Maven virtual registry. |
+
+Example request:
+
+```shell
+curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" \
+     --header "Accept: application/json" \
+     --url "https://gitlab.example.com/api/v4/virtual_registries/packages/maven/registries/1/cache"
+```
+
+If successful, returns a [`204 No Content`](rest/troubleshooting.md#status-codes) status code.
+
 ## Manage upstream registries
 
 Use the following endpoints to configure and manage upstream Maven registries.
@@ -587,7 +615,7 @@ If successful, returns a [`204 No Content`](rest/troubleshooting.md#status-codes
 
 {{< /history >}}
 
-Purges all cache entries for a specific upstream registry in a Maven virtual registry.
+Schedules for deletion all cache entries for a specific upstream registry in a Maven virtual registry.
 
 ```plaintext
 DELETE /virtual_registries/packages/maven/upstreams/:id/cache
