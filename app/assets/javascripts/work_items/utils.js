@@ -3,7 +3,6 @@ import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { joinPaths, queryToObject } from '~/lib/utils/url_utility';
 import AccessorUtilities from '~/lib/utils/accessor';
 import { parseBoolean } from '~/lib/utils/common_utils';
-import { getDraft, updateDraft } from '~/lib/utils/autosave';
 import { TYPE_EPIC, TYPE_ISSUE } from '~/issues/constants';
 import {
   DEFAULT_PAGE_SIZE_CHILD_ITEMS,
@@ -400,13 +399,10 @@ export const makeDrawerUrlParam = (activeItem, fullPath, issuableType = TYPE_ISS
   );
 };
 
-export const getAutosaveKeyQueryParamString = () => {
-  const allowedKeysInQueryParamString = [
-    'vulnerability_id',
-    'discussion_to_resolve',
-    'issue[issue_type]',
-    'issuable_template',
-  ];
+export const getNewWorkItemAutoSaveKey = ({ fullPath, workItemType }) => {
+  if (!workItemType || !fullPath) return '';
+
+  const allowedKeysInQueryParamString = ['vulnerability_id', 'discussion_to_resolve'];
   const queryParams = new URLSearchParams(window.location.search);
   // Remove extra params from queryParams
   const allKeys = Array.from(queryParams.keys());
@@ -415,62 +411,12 @@ export const getAutosaveKeyQueryParamString = () => {
       queryParams.delete(key);
     }
   }
-
-  return queryParams.toString();
-};
-
-export const getNewWorkItemAutoSaveKey = ({ fullPath, workItemType }) => {
-  if (!workItemType || !fullPath) return '';
-
-  const queryParamString = getAutosaveKeyQueryParamString();
+  const queryParamString = queryParams.toString();
 
   if (queryParamString) {
     return `new-${fullPath}-${workItemType.toLowerCase()}-${queryParamString}-draft`;
   }
   return `new-${fullPath}-${workItemType.toLowerCase()}-draft`;
-};
-
-export const getNewWorkItemWidgetsAutoSaveKey = ({ fullPath }) => {
-  if (!fullPath) return '';
-
-  const queryParamString = getAutosaveKeyQueryParamString();
-
-  if (queryParamString) {
-    return `new-${fullPath}-widgets-${queryParamString}-draft`;
-  }
-  return `new-${fullPath}-widgets-draft`;
-};
-
-export const getWorkItemWidgets = (draftData) => {
-  if (!draftData?.workspace?.workItem) return {};
-
-  const widgets = {};
-  for (const widget of draftData.workspace.workItem.widgets || []) {
-    if (widget.type) {
-      widgets[widget.type] = widget;
-    }
-  }
-  widgets.TITLE = draftData.workspace.workItem.title;
-  widgets.TYPE = draftData.workspace.workItem.workItemType;
-
-  return widgets;
-};
-
-export const updateDraftWorkItemType = ({ fullPath, workItemType }) => {
-  const widgetsAutosaveKey = getNewWorkItemWidgetsAutoSaveKey({
-    fullPath,
-  });
-  const sharedCacheWidgets = JSON.parse(getDraft(widgetsAutosaveKey)) || {};
-  sharedCacheWidgets.TYPE = workItemType;
-  updateDraft(widgetsAutosaveKey, JSON.stringify(sharedCacheWidgets));
-};
-
-export const getDraftWorkItemType = ({ fullPath }) => {
-  const widgetsAutosaveKey = getNewWorkItemWidgetsAutoSaveKey({
-    fullPath,
-  });
-  const sharedCacheWidgets = JSON.parse(getDraft(widgetsAutosaveKey)) || {};
-  return sharedCacheWidgets.TYPE;
 };
 
 export const isItemDisplayable = (item, showClosed) => {
