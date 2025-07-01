@@ -167,3 +167,7 @@ Scalability/RandomCronSchedule:
 
 Database/AvoidUsingConnectionExecute:
   Enabled: false
+
+# This cop doesn't make sense in the context of gems
+GitLab/NoHelpersInPresenters:
+  Enabled: false

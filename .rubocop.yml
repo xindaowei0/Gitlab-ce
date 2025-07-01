@@ -1416,3 +1416,7 @@ Database/AvoidScopeTo:
   Enabled: true
   Include:
     - 'lib/gitlab/background_migration/**/*.rb'
+
+Gitlab/NoHelpersInPresenters:
+  Description: 'Enforces that presenters do not use view helpers'
+  Enabled: true
