@@ -1,14 +1,15 @@
 ---
-stage: Software Supply Chain Security
+stage: Govern
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Hardening - Operating System Recommendations
 ---
+
+# Hardening - Operating System Recommendations
 
 General hardening guidelines are outlined in the [main hardening documentation](hardening.md).
 
 You can configure the underlying operating system to increase overall security. In a
-controlled environment such as GitLab Self-Managed it requires additional
+a controlled environment such as a self-managed GitLab instance it requires additional
 steps, and in fact is often required for certain deployments. FedRAMP is an example of
 such a deployment.
 
@@ -50,17 +51,10 @@ AllowTcpForwarding no
 X11Forwarding no
 PrintMotd no
 PermitTunnel no
-PermitRootLogin no
-
 # Allow client to pass locale environment variables
 AcceptEnv LANG LC_*
-
-# Change default od 120 seconds to 60
-LoginGraceTime 60
-
 # override default of no subsystems
 Subsystem       sftp    /usr/lib/openssh/sftp-server
-
 # Protocol adjustments, these would be needed/recommended in a FIPS or
 # FedRAMP deployment, and use only strong and proven algorithm choices
 Protocol 2
@@ -85,7 +79,7 @@ clients are also on `192.168.1.0/24`, restrict access to ports `80` and `443` to
 `192.168.1.0/24` only (as a safety restriction), even if access is restricted
 elsewhere with another firewall.
 
-Ideally, if you're installing a GitLab Self-Managed instance, you should implement the firewall rules before the installation begins with access restricted to the admins and installers, and only add additional ranges of IP addresses for
+Ideally, if you're installing a self-managed instance, you should implement the firewall rules before the installation begins with access restricted to the admins and installers, and only add additional ranges of IP addresses for
 users after the instance is installed and properly hardened.
 
 Usage of `iptables` or `ufw` is acceptable to implement and enforce port `80` and `443`
@@ -130,8 +124,6 @@ kernel.unprivileged_bpf_disabled=1
 net.core.bpf_jit_harden=2
 # Prevent common use-after-free exploits
 vm.unprivileged_userfaultfd=0
-# Mitigation CVE-2024-1086 by preventing unprivileged users from creating namespaces
-kernel.unprivileged_userns_clone=0
 
 ## Networking tweaks ##
 ##
@@ -160,3 +152,15 @@ net.ipv6.conf.default.accept_redirects=0
 net.ipv4.conf.all.send_redirects=0
 net.ipv4.conf.default.send_redirects=0
 ```
+
+<!-- ## Troubleshooting
+
+Include any troubleshooting steps that you can foresee. If you know beforehand what issues
+one might have when setting this up, or when something is changed, or on upgrading, it's
+important to describe those, too. Think of things that may go wrong and include them here.
+This is important to minimize requests for support, and to avoid doc comments with
+questions that you know someone might ask.
+
+Each scenario can be a third-level heading, for example `### Getting error message X`.
+If you have none to add when creating a doc, leave this section in place
+but commented out to help encourage others to add to it in the future. -->

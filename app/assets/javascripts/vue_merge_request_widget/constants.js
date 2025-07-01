@@ -12,13 +12,19 @@ export const SUCCESS = 'success';
 export const WARNING = 'warning';
 export const INFO = 'info';
 
+export const MWPS_MERGE_STRATEGY = 'merge_when_pipeline_succeeds';
 export const MWCP_MERGE_STRATEGY = 'merge_when_checks_pass';
-export const MTWCP_MERGE_STRATEGY = 'add_to_merge_train_when_checks_pass';
+export const MTWPS_MERGE_STRATEGY = 'add_to_merge_train_when_pipeline_succeeds';
 export const MT_MERGE_STRATEGY = 'merge_train';
 
 export const PIPELINE_FAILED_STATE = 'failed';
 
-export const AUTO_MERGE_STRATEGIES = [MTWCP_MERGE_STRATEGY, MT_MERGE_STRATEGY, MWCP_MERGE_STRATEGY];
+export const AUTO_MERGE_STRATEGIES = [
+  MWPS_MERGE_STRATEGY,
+  MTWPS_MERGE_STRATEGY,
+  MT_MERGE_STRATEGY,
+  MWCP_MERGE_STRATEGY,
+];
 
 // SP - "Suggest Pipelines"
 export const SP_TRACK_LABEL = 'no_pipeline_noticed';
@@ -159,69 +165,29 @@ export const EXTENSION_ICON_NAMES = {
 };
 
 export const EXTENSION_ICON_CLASS = {
-  failed: {
-    backgroundClass: 'gl-bg-status-danger',
-    iconClass: 'gl-fill-status-danger',
-  },
-  warning: {
-    backgroundClass: 'gl-bg-status-warning',
-    iconClass: 'gl-fill-status-warning',
-  },
-  success: {
-    backgroundClass: 'gl-bg-status-success',
-    iconClass: 'gl-fill-status-success',
-  },
-  neutral: {
-    backgroundClass: 'gl-bg-status-neutral',
-    iconClass: 'gl-fill-status-neutral',
-  },
-  error: {
-    backgroundClass: 'gl-bg-status-danger',
-    iconClass: 'gl-fill-status-danger',
-  },
-  notice: {
-    backgroundClass: 'gl-bg-status-neutral',
-    iconClass: 'gl-fill-status-neutral',
-  },
-  scheduled: {
-    backgroundClass: 'gl-bg-status-info',
-    iconClass: 'gl-fill-status-info',
-  },
-  severityCritical: {
-    backgroundClass: 'gl-bg-red-100',
-    iconClass: 'gl-fill-red-800',
-  },
-  severityHigh: {
-    backgroundClass: 'gl-bg-red-100',
-    iconClass: 'gl-fill-red-600',
-  },
-  severityMedium: {
-    backgroundClass: 'gl-bg-orange-100',
-    iconClass: 'gl-fill-orange-400',
-  },
-  severityLow: {
-    backgroundClass: 'gl-bg-orange-100',
-    iconClass: 'gl-fill-orange-300',
-  },
-  severityInfo: {
-    backgroundClass: 'gl-bg-status-info',
-    iconClass: 'gl-fill-status-info',
-  },
-  severityUnknown: {
-    backgroundClass: 'gl-bg-status-neutral',
-    iconClass: 'gl-fill-status-neutral',
-  },
+  failed: 'gl-text-red-500',
+  warning: 'gl-text-orange-500',
+  success: 'gl-text-green-500',
+  neutral: 'gl-text-gray-400',
+  error: 'gl-text-red-500',
+  notice: 'gl-text-gray-500',
+  scheduled: 'gl-text-blue-500',
+  severityCritical: 'gl-text-red-800',
+  severityHigh: 'gl-text-red-600',
+  severityMedium: 'gl-text-orange-400',
+  severityLow: 'gl-text-orange-300',
+  severityInfo: 'gl-text-blue-400',
+  severityUnknown: 'gl-text-gray-400',
 };
 
-export const VIEW_MERGE_REQUEST_WIDGET = 'view_merge_request_widget';
-export const EXPAND_MERGE_REQUEST_WIDGET = 'expand_merge_request_widget';
-export const CLICK_FULL_REPORT_ON_MERGE_REQUEST_WIDGET =
-  'click_full_report_on_merge_request_widget';
+export const TELEMETRY_WIDGET_VIEWED = 'WIDGET_VIEWED';
+export const TELEMETRY_WIDGET_EXPANDED = 'WIDGET_EXPANDED';
+export const TELEMETRY_WIDGET_FULL_REPORT_CLICKED = 'WIDGET_FULL_REPORT_CLICKED';
 
 export { STATE_MACHINE };
 
 export const INVALID_RULES_DOCS_PATH = helpPagePath(
-  'user/project/merge_requests/approvals/_index.md',
+  'user/project/merge_requests/approvals/index.md',
   {
     anchor: 'invalid-rules',
   },
@@ -237,37 +203,9 @@ export const DETAILED_MERGE_STATUS = {
   DRAFT_STATUS: 'DRAFT_STATUS',
   BLOCKED_STATUS: 'BLOCKED_STATUS',
   CI_MUST_PASS: 'CI_MUST_PASS',
-  TITLE_REGEX: 'TITLE_REGEX',
   CI_STILL_RUNNING: 'CI_STILL_RUNNING',
   EXTERNAL_STATUS_CHECKS: 'EXTERNAL_STATUS_CHECKS',
 };
 
 export const MT_SKIP_TRAIN = 'skip';
 export const MT_RESTART_TRAIN = 'restart';
-
-// Pipeline event type names
-
-export const PIPELINE_EVENT_TYPE_MERGE_TRAIN = 'Merge train pipeline';
-export const PIPELINE_EVENT_TYPE_MERGED_RESULT = 'Merged results pipeline';
-export const PIPELINE_EVENT_TYPE_MERGE_REQUEST = 'Merge request pipeline';
-
-export const PIPELINE_EVENT_TYPE_MAP = {
-  [PIPELINE_EVENT_TYPE_MERGE_TRAIN]: {
-    title: s__('Pipeline|What is a merge train pipeline?'),
-    content: s__(
-      'Pipeline|Merge train pipeline runs on the contents of the merge request combined with the contents of all other merge requests queued for merging into the target branch.',
-    ),
-  },
-  [PIPELINE_EVENT_TYPE_MERGED_RESULT]: {
-    title: s__('Pipeline|What is a merged results pipeline?'),
-    content: s__(
-      'Pipeline|Merged results pipeline runs on the contents of the merge request combined with the contents of the target branch.',
-    ),
-  },
-  [PIPELINE_EVENT_TYPE_MERGE_REQUEST]: {
-    title: s__('Pipeline|What is a merge request pipeline?'),
-    content: s__(
-      "Pipeline|Merge request pipeline runs on the contents of the merge request's source branch, not the target branch.",
-    ),
-  },
-};

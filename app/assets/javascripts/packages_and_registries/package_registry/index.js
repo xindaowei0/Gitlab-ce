@@ -13,11 +13,11 @@ export default () => {
   const el = document.getElementById('js-vue-packages-list');
   const {
     endpoint,
+    resourceId,
     fullPath,
     pageType,
     emptyListIllustration,
     npmInstanceUrl,
-    npmGroupUrl,
     projectListUrl,
     groupListUrl,
     settingsPath,
@@ -26,7 +26,15 @@ export default () => {
 
   const isGroupPage = pageType === 'groups';
 
-  const router = createRouter(endpoint);
+  // This is a mini state to help the breadcrumb have the correct name in the details page
+  const breadCrumbState = Vue.observable({
+    name: '',
+    updateName(value) {
+      this.name = value;
+    },
+  });
+
+  const router = createRouter(endpoint, breadCrumbState);
 
   const attachMainComponent = () =>
     new Vue({
@@ -35,13 +43,14 @@ export default () => {
       router,
       apolloProvider,
       provide: {
+        resourceId,
         fullPath,
         emptyListIllustration,
         isGroupPage,
         npmInstanceUrl,
-        npmGroupUrl,
         projectListUrl,
         groupListUrl,
+        breadCrumbState,
         settingsPath,
         canDeletePackages: parseBoolean(canDeletePackages),
       },

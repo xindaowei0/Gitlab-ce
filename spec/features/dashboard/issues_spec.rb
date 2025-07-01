@@ -18,42 +18,12 @@ RSpec.describe 'Dashboard Issues', :js, feature_category: :team_planning do
   before do
     [project, project_with_issues_disabled].each { |project| project.add_maintainer(current_user) }
     sign_in(current_user)
-  end
-
-  def visit_dashboard_issues
     visit issues_dashboard_path(assignee_username: current_user.username)
   end
 
   it_behaves_like 'a "Your work" page with sidebar and breadcrumbs', :issues_dashboard_path, :issues
 
-  it_behaves_like 'page with product usage data collection banner' do
-    let(:page_path) { issues_dashboard_path(assignee_username: user.username) }
-  end
-
-  context 'for accessibility testing' do
-    before do
-      visit_dashboard_issues
-    end
-
-    let_it_be(:detailed_assigned_issue) do
-      create :issue,
-        :closed,
-        :locked,
-        assignees: [current_user],
-        project: project
-    end
-
-    it 'passes axe automated accessibility testing',
-      quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/468892' do
-      expect(page).to be_axe_clean.within('#content-body')
-    end
-  end
-
   describe 'issues' do
-    before do
-      visit_dashboard_issues
-    end
-
     it 'shows issues assigned to current user' do
       expect(page).to have_content(assigned_issue.title)
       expect(page).not_to have_content(authored_issue.title)
@@ -89,10 +59,6 @@ RSpec.describe 'Dashboard Issues', :js, feature_category: :team_planning do
   end
 
   describe 'new issue dropdown' do
-    before do
-      visit_dashboard_issues
-    end
-
     it 'shows projects only with issues feature enabled' do
       click_button _('Select project to create issue')
 

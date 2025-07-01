@@ -1,9 +1,10 @@
 ---
 stage: none
 group: unassigned
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
-title: Working with email in development
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 ---
+
+# Working with email in development
 
 ## Ensuring compatibility with mailer Sidekiq jobs
 
@@ -14,7 +15,7 @@ both backward and forward compatibility. Adhere to the Sidekiq steps for
 
 The same applies to a new mailer method, or a new mailer. If you introduce either,
 follow the steps for [adding new workers](sidekiq/compatibility_across_updates.md#adding-new-workers).
-This includes wrapping the new method with a [feature flag](feature_flags/_index.md)
+This includes wrapping the new method with a [feature flag](feature_flags/index.md)
 so the new mailer can be disabled if a problem arises after deployment.
 
 In the following example from [`NotificationService`](https://gitlab.com/gitlab-org/gitlab/-/blob/33ccb22e4fc271dbaac94b003a7a1a2915a13441/app/services/notification_service.rb#L74)
@@ -147,7 +148,7 @@ In GitLab, the handler for the Service Desk feature is `path/to/project`.
 
 ### MailRoom Gem updates
 
-We use [`gitlab-mail_room`](https://gitlab.com/gitlab-org/ruby/gems/gitlab-mail_room), a
+We use [`gitlab-mail_room`](https://gitlab.com/gitlab-org/gitlab-mail_room), a
 fork of [`MailRoom`](https://github.com/tpitale/mail_room/), to ensure
 that we can make updates quickly to the gem if necessary. We try to upstream
 changes as soon as possible and keep the two projects in sync.
@@ -159,4 +160,4 @@ To update MailRoom:
 
 ---
 
-[Return to Development documentation](_index.md)
+[Return to Development documentation](index.md)

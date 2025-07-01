@@ -1,4 +1,5 @@
 <script>
+import { isEmpty } from 'lodash';
 import { GlButton, GlFormGroup, GlFormInput, GlTooltipDirective } from '@gitlab/ui';
 import { __, s__ } from '~/locale';
 import { MASK_ITEM_VALUE_HIDDEN } from '../constants';
@@ -56,6 +57,7 @@ export default {
     },
   },
   methods: {
+    isEmpty,
     s__,
   },
   i18n: {
@@ -65,12 +67,12 @@ export default {
 </script>
 
 <template>
-  <div class="gl-flex gl-items-start gl-gap-3">
+  <div class="gl-display-flex gl-align-items-flex-start gl-gap-3">
     <gl-form-group
       :label="s__('Webhooks|Header name')"
       :label-for="keyInputId"
       :invalid-feedback="invalidKeyFeedback"
-      class="gl-mb-0 gl-basis-1/2"
+      class="gl-flex-basis-half gl-mb-0"
       :label-class="{ 'gl-sr-only': index > 0 }"
       data-testid="custom-header-item-key"
     >
@@ -87,7 +89,7 @@ export default {
       :label="s__('Webhooks|Header value')"
       :label-for="valueInputId"
       :invalid-feedback="invalidValueFeedback"
-      class="gl-mb-0 gl-basis-1/2"
+      class="gl-flex-basis-half gl-mb-0"
       :label-class="{ 'gl-sr-only': index > 0 }"
       data-testid="custom-header-item-value"
     >

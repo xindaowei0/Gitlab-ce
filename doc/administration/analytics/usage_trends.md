@@ -2,39 +2,42 @@
 stage: Plan
 group: Optimize
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Usage trends
 ---
 
-{{< details >}}
+# Usage Trends
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed
 
-{{< /details >}}
+Usage Trends gives you an overview of how much data your instance contains, and how quickly this volume is changing over time.
+Usage Trends data refreshes daily.
 
-Usage trends give you an overview of how much data your instance contains, and how quickly this volume is changing over time.
+## View Usage Trends
 
-The usage trends page displays:
+To view Usage Trends:
 
-- An overview of the total numbers of:
-  - Projects
-  - Groups
-  - Users
-  - Issues
-  - Merge requests
-  - Pipelines
-- Line charts with monthly values for one year for:
-  - Projects and groups
-  - Pipelines
-  - Issues and merge requests
+1. On the left sidebar, at the bottom, select **Admin Area**.
+1. Select **Analytics > Usage Trends**.
 
-![Usage trends counts and charts for total users, projects and groups](img/usage_trends_v17_7.png)
+## Total counts
 
-Usage trends data refreshes daily.
+At the top of the page, Usage Trends shows total counts for:
 
-## View usage trends
+- Users
+- Projects
+- Groups
+- Issues
+- Merge requests
+- Pipelines
 
-To view usage trends:
+These figures can be useful for understanding how much data your instance contains in total.
 
-1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Analytics > Usage trends**.
+## Past year trend charts
+
+Usage Trends also displays line charts that show total counts per month, over the past 12 months,
+in the categories shown in [Total counts](#total-counts).
+
+These charts help you visualize how rapidly these records are being created on your instance.
+
+![Instance Activity Pipelines chart](img/instance_activity_pipelines_chart_v13_6_a.png)

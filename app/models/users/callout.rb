@@ -1,13 +1,12 @@
 # frozen_string_literal: true
 
 module Users
-  class Callout < ApplicationRecord
+  class Callout < MainClusterwide::ApplicationRecord
     include Users::Calloutable
 
     self.table_name = 'user_callouts'
 
-    # NOTE: to avoid false-positive dismissals, use new consecutive enum values for new callout IDs
-    enum :feature_name, {
+    enum feature_name: {
       gke_cluster_integration: 1,
       gcp_signup_offer: 2,
       cluster_security_warning: 3,
@@ -34,7 +33,7 @@ module Users
       pipeline_needs_hover_tip: 30,
       web_ide_ci_environments_guidance: 31,
       security_configuration_upgrade_banner: 32,
-      # 33 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/159243
+      cloud_licensing_subscription_activation_banner: 33, # EE-only
       trial_status_reminder_d14: 34,             # EE-only
       trial_status_reminder_d3: 35,              # EE-only
       security_configuration_devops_alert: 36,   # EE-only
@@ -45,9 +44,8 @@ module Users
       ci_deprecation_warning_for_types_keyword: 41,
       security_training_feature_promotion: 42, # EE-only
       namespace_storage_pre_enforcement_banner: 43, # EE-only
-      ci_minutes_limit_alert_warning_stage: 44,  # EE-only
-      ci_minutes_limit_alert_danger_stage: 45,   # EE-only
-      ci_minutes_limit_alert_exceeded_stage: 46, # EE-only
+      # 44, 45, 46 were unused and removed with https://gitlab.com/gitlab-org/gitlab/-/merge_requests/118330,
+      # they can be replaced.
       # 47 and 48 were removed with https://gitlab.com/gitlab-org/gitlab/-/merge_requests/95446
       # 49 was removed with https://gitlab.com/gitlab-org/gitlab/-/merge_requests/91533
       # because the banner was no longer relevant.
@@ -61,6 +59,7 @@ module Users
       namespace_storage_limit_alert_warning_threshold: 56, # EE-only
       namespace_storage_limit_alert_alert_threshold: 57, # EE-only
       namespace_storage_limit_alert_error_threshold: 58, # EE-only
+      project_quality_summary_feedback: 59, # EE-only
       # 60 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/154140
       new_top_level_group_alert: 61,
       # 62, removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/131314
@@ -69,8 +68,8 @@ module Users
       # 66 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/135470/
       # 67 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/121920
       project_repository_limit_alert_warning_threshold: 68, # EE-only
-      # 69 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/122494
-      # 70 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/122494
+      project_repository_limit_alert_alert_threshold: 69, # EE-only
+      project_repository_limit_alert_error_threshold: 70, # EE-only
       # 71 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/134432
       # 72 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/129022
       namespace_over_storage_users_combined_alert: 73, # EE-only
@@ -78,40 +77,21 @@ module Users
       vsd_feedback_banner: 75, # EE-only
       security_policy_protected_branch_modification: 76, # EE-only
       vulnerability_report_grouping: 77, # EE-only
-      # 78 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/161010,
+      new_nav_for_everyone_callout: 78,
       # 79 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/143862
       duo_chat_callout: 80, # EE-only
       # 81 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/146322
       product_analytics_dashboard_feedback: 82, # EE-only
       joining_a_project_alert: 83, # EE-only
       transition_to_jihu_callout: 84,
-      # 85 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169248
+      summarize_code_changes: 85, # EE-only
       # 86 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/152619
       deployment_details_feedback: 87,
       # 88 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/152999
       # 89 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/152981
       deployment_approvals_empty_state: 90,
       period_in_terraform_state_name_alert: 91,
-      work_item_epic_feedback: 92, # EE-only
-      branch_rules_tip_callout: 93,
-      openssl_callout: 94,
-      # 95 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/170868
-      new_mr_dashboard_banner: 96,
-      # 97 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/196130
-      # EE-only
-      pipl_compliance_alert: 98,
-      new_merge_request_dashboard_welcome: 99,
-      pipeline_inputs_announcement_banner: 100,
-      pipeline_new_inputs_adoption_banner: 101,
-      pipeline_schedules_inputs_adoption_banner: 102,
-      product_usage_data_collection_changes: 103,
-      dora_dashboard_migration_group: 104,
-      dora_dashboard_migration_project: 105,
-      enable_duo_banner_admin_duo_settings_page: 106, # EE-only
-      enable_duo_banner_admin_dashboard: 107, # EE-only
-      explore_duo_core_banner: 108, # EE-only
-      merge_request_dashboard_display_preferences_popover: 109,
-      vulnerability_archival: 110 # EE-only
+      openssl_callout: 94
     }
 
     validates :feature_name,

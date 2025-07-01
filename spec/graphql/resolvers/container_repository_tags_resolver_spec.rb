@@ -51,7 +51,7 @@ RSpec.describe Resolvers::ContainerRepositoryTagsResolver, feature_category: :co
       stub_container_registry_config(enabled: true)
     end
 
-    context 'when Gitlab API is supported' do
+    context 'when Gitlab API is supported', :saas do
       before do
         allow(repository).to receive(:tags_page).and_return({
           tags: [],
@@ -61,7 +61,7 @@ RSpec.describe Resolvers::ContainerRepositoryTagsResolver, feature_category: :co
           }
         })
 
-        allow(repository.gitlab_api_client).to receive(:supports_gitlab_api?).and_return(true)
+        allow(ContainerRegistry::GitlabApiClient).to receive(:supports_gitlab_api?).and_return(true)
       end
 
       context 'get the page size based on first and last param' do
@@ -133,25 +133,10 @@ RSpec.describe Resolvers::ContainerRepositoryTagsResolver, feature_category: :co
 
     context 'when Gitlab API is not supported' do
       before do
-        allow(repository.gitlab_api_client).to receive(:supports_gitlab_api?).and_return(false)
+        allow(ContainerRegistry::GitlabApiClient).to receive(:supports_gitlab_api?).and_return(false)
       end
 
       it_behaves_like 'fetching via tags and filter in place'
-
-      context 'when Faraday connection error occurs' do
-        before do
-          allow(repository).to receive(:tags).and_raise(Faraday::Error, nil, nil)
-        end
-
-        it 'raises a ResourceNotAvailable error with appropriate message' do
-          expected_message = "Can't connect to the container registry. If this error persists, please review the \
-troubleshooting documentation."
-
-          expect_graphql_error_to_be_created(Gitlab::Graphql::Errors::ResourceNotAvailable, expected_message) do
-            resolver(args)
-          end
-        end
-      end
     end
 
     def resolver(args, opts = {})

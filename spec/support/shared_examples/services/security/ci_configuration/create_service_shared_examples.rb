@@ -41,8 +41,6 @@ RSpec.shared_examples_for 'services security ci configuration create service' do
 
       context 'when exception is raised' do
         let_it_be(:project) { create(:project, :repository) }
-        let(:mock_sha) { '123456' }
-        let(:commit_instance) { instance_double(Gitlab::Git::Commit, sha: mock_sha) }
 
         before do
           allow(project.repository).to receive(:add_branch).and_raise(StandardError, "The unexpected happened!")
@@ -51,11 +49,10 @@ RSpec.shared_examples_for 'services security ci configuration create service' do
         context 'when branch was created' do
           before do
             allow(project.repository).to receive(:branch_exists?).and_return(true)
-            allow(project.repository).to receive(:commit).with(branch_name).and_return(commit_instance)
           end
 
           it 'tries to rm branch' do
-            expect(project.repository).to receive(:rm_branch).with(user, branch_name, target_sha: mock_sha)
+            expect(project.repository).to receive(:rm_branch).with(user, branch_name)
             expect { subject }.to raise_error(StandardError)
           end
         end
@@ -131,7 +128,7 @@ RSpec.shared_examples_for 'services security ci configuration create service' do
           <<-YAML
           image: python:latest
 
-          test: @@@invalid
+          test:
             script:
               - python setup.py test
               - pip install tox flake8  # you can also use tox
@@ -141,10 +138,21 @@ RSpec.shared_examples_for 'services security ci configuration create service' do
 
         it 'returns a ServiceResponse error' do
           expect(project).to receive(:ci_config_for).and_return(invalid_yaml)
+          expect(YAML).to receive(:safe_load).and_raise(Psych::Exception)
 
           expect(result).to be_kind_of(ServiceResponse)
           expect(result.status).to eq(:error)
           expect(result.message).to match(/merge request creation failed/)
+        end
+      end
+
+      context 'when parsing existing ci config gives any other error' do
+        let(:params) { {} }
+        let_it_be(:repository) { project.repository }
+
+        it 'is successful' do
+          expect(repository).to receive(:commit).and_return(nil)
+          expect(result.status).to eq(:success)
         end
       end
 
@@ -160,14 +168,14 @@ RSpec.shared_examples_for 'services security ci configuration create service' do
       end
 
       context 'when the project is empty' do
-        let(:params) { {} }
+        let(:params) { nil }
         let_it_be(:project) { create(:project_empty_repo) }
 
         it 'returns a ServiceResponse error' do
           expect(result).to be_kind_of(ServiceResponse)
           expect(result.status).to eq(:error)
           expect(result.message).to eq('You must <a target="_blank" rel="noopener noreferrer" ' \
-                                       'href="http://localhost/help/user/project/repository/_index.md' \
+                                       'href="http://localhost/help/user/project/repository/index.md' \
                                        '#add-files-to-a-repository">add at least one file to the repository' \
                                        '</a> before using Security features.')
         end

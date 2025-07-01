@@ -30,10 +30,7 @@ domains:
       - duo_chat
       - ai_abstraction_layer
       - code_suggestions # Also in CodeSuggestions
-      - cloud_connector # Also in CloudConnector
-      - duo_workflow
-      - workflow_catalog
-      - knowledge_graph
+      - cloud_connector  # Also in CloudConnector
 
   Analytics:
     description:
@@ -41,18 +38,13 @@ domains:
       - value_stream_management
       - devops_reports
       - dora_metrics
-      - product_analytics
+      - product_analytics_data_management
 
   AntiAbuse:
     description:
     feature_categories:
       - insider_threat
       - instance_resiliency
-
-  AppConfig:
-    description: Top-level configuration at the GitLab instance level
-    feature_categories:
-      - settings
 
   AuditEvents:
     description:
@@ -68,6 +60,7 @@ domains:
     description: Authorization layer
     feature_categories:
       - permissions
+      - system_access
 
   Backup:
     description: Backup and restore
@@ -85,10 +78,9 @@ domains:
     feature_categories:
       - continuous_integration
       - pipeline_composition
+      - secrets_management
       - fleet_visibility
-      - job_artifacts
-      - pipeline_reports
-      - artifact_security
+      - build_artifacts
       - code_testing
 
   CloudConnector:
@@ -106,7 +98,7 @@ domains:
     feature_categories:
       - code_suggestions
 
-  ComplianceManagement:
+  Compliance:
     description:
     feature_categories:
       - compliance_management
@@ -117,13 +109,13 @@ domains:
     feature_categories:
       - container_registry
 
-  CustomerRelations:
+  DependencyManagement:
     description:
     feature_categories:
-      - team_planning
+      - dependency_management
 
   DependencyProxy:
-    description: Dependency Proxy for container images.
+    description:
     feature_categories:
       - virtual_registry
       - package_registry
@@ -147,12 +139,11 @@ domains:
       - geo_replication
 
   GitlabSubscriptions:
-    description: Managing subscription related code for GitLab.com and Self-Managed
+    description:
     feature_categories:
       - seat_cost_management
       - plan_provisioning
       - subscription_management
-      - add-on_provisioning
 
   Import:
     description:
@@ -165,8 +156,7 @@ domains:
       - integrations
 
   Issuables:
-    description:
-      Common concerns between work items and merge requests such as setting milestone,
+    description: Common concerns between work items and merge requests such as setting milestone,
       support discussions, adding labels, etc.
     feature_categories:
       - team_planning
@@ -178,7 +168,7 @@ domains:
     feature_categories:
       - user_management
       - groups_and_projects
-      - permissions
+      - system_access
 
   MergeRequests:
     description: Code collaboration and review including diffs, MR widgets and mergeability checks
@@ -215,16 +205,11 @@ domains:
       - code_review_workflow
       - insider_threat
 
-  Notifications:
-    description: Messaging and notifications in the app.
-    feature_categories:
-      - notifications
-      - acquisition
-
   Observability:
     description:
     feature_categories:
-      - observability
+      - metrics
+      - error_tracking
       - incident_management
 
   Onboarding:
@@ -239,7 +224,7 @@ domains:
       - cell
 
   Packages:
-    description: Package registry implementation for each supported format (such as Maven, NPM, NuGet, ...).
+    description:
     feature_categories:
       - package_registry
       - mlops
@@ -254,11 +239,6 @@ domains:
     feature_categories:
       - groups_and_projects
 
-  ResourceAccessTokens:
-    description: Managing groups and projects access tokens
-    feature_categories:
-      - system_access
-
   Releases:
     description:
     feature_categories:
@@ -268,7 +248,7 @@ domains:
   RemoteDevelopment:
     description:
     feature_categories:
-      - workspaces
+      - remote_development
 
   Repositories:
     description: Git repositories and workflow including Gitaly client
@@ -287,11 +267,6 @@ domains:
     feature_categories:
       - global_search
 
-  SecretsManagement:
-    description: Management of native and external secrets
-    feature_categories:
-      - secrets_management
-
   Security:
     description: Manage and execute security scanners and policies
     feature_categories:
@@ -300,7 +275,6 @@ domains:
       - security_policy_management
       - software_composition_analysis
       - static_application_security_testing
-      - secret_detection
 
   ServiceDesk:
     description:
@@ -312,11 +286,6 @@ domains:
     feature_categories:
       - service_ping
 
-  Snippets:
-    description: Snippets to store and share bits of code and text with other users.
-    feature_categories:
-      - source_code_management
-
   StatusPage:
     description:
     feature_categories:
@@ -326,11 +295,6 @@ domains:
     description:
     feature_categories:
       - infrastructure_as_code
-
-  Todos:
-    description: User todos management
-    feature_categories:
-      - notifications
 
   Users:
     description: Behavior related to user lifecycle and profile settings. Feature specific behavior must not go here.
@@ -343,11 +307,6 @@ domains:
     feature_categories:
       - consumables_cost_management
 
-  VirtualRegistries:
-    description: Virtual registries implementation that manage artifacts (packages or container images) from external upstreams.
-    feature_categories:
-      - virtual_registry
-
   Vulnerabilities:
     description: Vulnerability management
     feature_categories:
@@ -358,7 +317,7 @@ domains:
     feature_categories:
       - webhooks
 
-  WebIde:
+  WebIDE:
     description:
     feature_categories:
       - web_ide
@@ -382,8 +341,7 @@ domains:
 # Modules from the platform layer could potentially be extracted as gems.
 platform:
   Gitlab:
-    description:
-      Platform layer containing infrastructure and technical concerns.
+    description: Platform layer containing infrastructure and technical concerns.
       For example observability tools, generic base classes, utilities, database helpers, etc.
       Each functionality in this layer should be isolated and extracted into gems.
   Banzai:

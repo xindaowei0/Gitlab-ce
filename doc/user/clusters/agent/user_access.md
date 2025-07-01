@@ -2,32 +2,26 @@
 stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Grant users Kubernetes access
 ---
 
-{{< details >}}
+# Grant users Kubernetes access
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-- Status: Beta
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Status:** Beta
 
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/390769) in GitLab 16.1, with [flags](../../../administration/feature_flags/_index.md) named `environment_settings_to_graphql`, `kas_user_access`, `kas_user_access_project`, and `expose_authorized_cluster_agents`. This feature is in [beta](../../../policy/development_stages_support.md#beta).
-- Feature flag `environment_settings_to_graphql` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/124177) in GitLab 16.2.
-- Feature flags `kas_user_access`, `kas_user_access_project`, and `expose_authorized_cluster_agents` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/125835) in GitLab 16.2.
-- The [limit of agent connection sharing was raised](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/149844) from 100 to 500 in GitLab 17.0
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/390769) in GitLab 16.1, with [flags](../../../administration/feature_flags.md) named `environment_settings_to_graphql`, `kas_user_access`, `kas_user_access_project`, and `expose_authorized_cluster_agents`. This feature is in [beta](../../../policy/experiment-beta-support.md#beta).
+> - Feature flag `environment_settings_to_graphql` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/124177) in GitLab 16.2.
+> - Feature flags `kas_user_access`, `kas_user_access_project`, and `expose_authorized_cluster_agents` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/125835) in GitLab 16.2.
+> - The [limit of agent connection sharing was raised](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/149844) from 100 to 500 in GitLab 17.0
 
 As an administrator of Kubernetes clusters in an organization, you can grant Kubernetes access to members
 of a specific project or group.
 
-Granting access also activates [the Dashboard for Kubernetes](../../../ci/environments/kubernetes_dashboard.md) for a project or group.
+Granting access also activates the Dashboard for Kubernetes for a project or group.
 
-For GitLab Self-Managed instances, make sure you either:
+For self-managed instances, make sure you either:
 
 - Host your GitLab instance and [KAS](../../../administration/clusters/kas.md) on the same domain.
 - Host KAS on a subdomain of GitLab. For example, GitLab on `gitlab.com` and KAS on `kas.gitlab.com`.
@@ -47,7 +41,7 @@ To configure access:
 - In the agent configuration file, define a `user_access` keyword with the following parameters:
 
   - `projects`: A list of projects whose members should have access. You can authorize up to 500 projects.
-  - `groups`: A list of groups whose members should have access. You can authorize up to 500 groups. It grants access to the group and all its descendants.
+  - `groups`: A list of groups whose members should have access. You can authorize up to 500 projects.
   - `access_as`: Required. For plain access, the value is `{ agent: {...} }`.
 
 After you configure access, requests are forwarded to the API server using
@@ -70,12 +64,9 @@ user_access:
 
 ## Configure access with user impersonation
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 You can grant access to a Kubernetes cluster and transform
 requests into impersonation requests for authenticated users.
@@ -109,7 +100,8 @@ The installed `agentk` impersonates the given users as follows:
   - `agent.gitlab.com/id`: The agent ID.
   - `agent.gitlab.com/username`: The username of the GitLab user.
   - `agent.gitlab.com/config_project_id`: The agent configuration project ID.
-  - `agent.gitlab.com/access_type`: One of `personal_access_token` or `session_cookie`. Ultimate only.
+  - `agent.gitlab.com/access_type`: One of `personal_access_token`,
+    `oidc_id_token`, or `session_cookie`.
 
 Only projects and groups directly listed in the under `user_access` in the configuration
 file are impersonated. For example:
@@ -161,11 +153,7 @@ subjects:
 
 ## Access a cluster with the Kubernetes API
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/131144) in GitLab 16.4.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/131144) in GitLab 16.4.
 
 You can configure an agent to allow GitLab users to access a cluster with the Kubernetes API.
 
@@ -175,7 +163,7 @@ Prerequisites:
 
 ### Configure local access with the GitLab CLI (recommended)
 
-You can use the [GitLab CLI `glab`](../../../editor_extensions/gitlab_cli/_index.md) to create or update
+You can use the [GitLab CLI `glab`](../../../editor_extensions/gitlab_cli/index.md) to create or update
 a Kubernetes configuration file to access the agent Kubernetes API.
 
 Use `glab cluster agent` commands to manage cluster connections:
@@ -262,9 +250,9 @@ You can configure access to a Kubernetes cluster using a long-lived personal acc
 
 1. Check that the configuration works:
 
-   ```shell
-   kubectl get nodes
-   ```
+    ```shell
+    kubectl get nodes
+    ```
 
 The configured user can access your cluster with the Kubernetes API.
 
@@ -272,3 +260,15 @@ The configured user can access your cluster with the Kubernetes API.
 
 - [Architectural blueprint](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/blob/master/doc/kubernetes_user_access.md)
 - [Dashboard for Kubernetes](https://gitlab.com/groups/gitlab-org/-/epics/2493)
+
+<!-- ## Troubleshooting
+
+Include any troubleshooting steps that you can foresee. If you know beforehand what issues
+one might have when setting this up, or when something is changed, or on upgrading, it's
+important to describe those, too. Think of things that may go wrong and include them here.
+This is important to minimize requests for support, and to avoid doc comments with
+questions that you know someone might ask.
+
+Each scenario can be a third-level heading, for example `### Getting error message X`.
+If you have none to add when creating a doc, leave this section in place
+but commented out to help encourage others to add to it in the future. -->

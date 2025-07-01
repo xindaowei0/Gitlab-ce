@@ -1,9 +1,10 @@
 ---
-stage: Data Access
-group: Database Frameworks
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
-title: Loose foreign keys
+stage: Data Stores
+group: Database
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 ---
+
+# Loose foreign keys
 
 ## Problem statement
 
@@ -15,7 +16,8 @@ Most of our database tables have foreign keys.
 With the ongoing database [decomposition work](https://gitlab.com/groups/gitlab-org/-/epics/6168),
 linked records might be present on two different database servers. Ensuring data consistency
 between two databases is not possible with standard PostgreSQL foreign keys. PostgreSQL
-does not support foreign keys operating across multiple database servers.
+does not support foreign keys operating within a single database server, defining
+a link between two database tables in two different database servers over the network.
 
 Example:
 
@@ -33,7 +35,7 @@ Our preferred approach to this problem is eventual consistency. With the loose f
 feature, we can configure delayed association cleanup without negatively affecting the
 application performance.
 
-### How eventual consistency is implemented
+### How it works
 
 In the previous example, a record in the `projects` table can have multiple `ci_pipeline`
 records. To keep the cleanup process separate from the actual parent record deletion,
@@ -45,11 +47,8 @@ we can:
 1. For each record in the table, delete the associated `ci_pipelines` records
    using the `project_id` column.
 
-{{< alert type="note" >}}
-
+NOTE:
 For this procedure to work, we must register which tables to clean up asynchronously.
-
-{{< /alert >}}
 
 ## The `scripts/decomposition/generate-loose-foreign-key`
 
@@ -58,11 +57,8 @@ decomposition effort. It presents existing keys and allows chosen foreign keys t
 converted into loose foreign keys. This ensures consistency between foreign key and loose foreign
 key definitions, and ensures that they are properly tested.
 
-{{< alert type="warning" >}}
-
+WARNING:
 We strongly advise you to use the automation script for swapping any foreign key to a loose foreign key.
-
-{{< /alert >}}
 
 The tool ensures that all aspects of swapping a foreign key are covered. This includes:
 
@@ -199,15 +195,13 @@ ci_pipelines:
 
 ### Track record changes
 
-#### On normal non-partitioned tables
-
 To know about deletions in the `projects` table, configure a `DELETE` trigger
 using a [post-deployment migration](post_deployment_migrations.md). The
 trigger needs to be configured only once. If the model already has at least one
 `loose_foreign_key` definition, then this step can be skipped:
 
 ```ruby
-class TrackProjectRecordChanges < Gitlab::Database::Migration[2.3]
+class TrackProjectRecordChanges < Gitlab::Database::Migration[2.1]
   include Gitlab::Database::MigrationHelpers::LooseForeignKeyHelpers
 
   def up
@@ -216,29 +210,6 @@ class TrackProjectRecordChanges < Gitlab::Database::Migration[2.3]
 
   def down
     untrack_record_deletions(:projects)
-  end
-end
-```
-
-#### On partitioned tables
-
-To track deletions on partitioned tables, we need to use the helper `track_record_deletions_override_table_name`
-instead. It's because we need to make sure that when `DELETE` statements run against the partitioned
-table or its partitions, we are always registering the parent (partitioned) table instead of the partition
-(child) table name.
-
-Here is an example:
-
-```ruby
-class TrackWorkloadDeletions < Gitlab::Database::Migration[2.3]
-  include Gitlab::Database::MigrationHelpers::LooseForeignKeyHelpers
-
-  def up
-    track_record_deletions_override_table_name(:p_ci_workloads)
-  end
-
-  def down
-    untrack_record_deletions(:p_ci_workloads)
   end
 end
 ```
@@ -262,7 +233,7 @@ trigger. If the foreign key is deleted earlier, there is a good chance of
 introducing data inconsistency which needs manual cleanup:
 
 ```ruby
-class RemoveProjectsCiPipelineFk < Gitlab::Database::Migration[2.3]
+class RemoveProjectsCiPipelineFk < Gitlab::Database::Migration[2.1]
   disable_ddl_transaction!
 
   def up
@@ -297,7 +268,7 @@ If the model still has at least one `loose_foreign_key` definition remaining, th
 Migration for removing the trigger:
 
 ```ruby
-class UnTrackProjectRecordChanges < Gitlab::Database::Migration[2.3]
+class UnTrackProjectRecordChanges < Gitlab::Database::Migration[2.1]
   include Gitlab::Database::MigrationHelpers::LooseForeignKeyHelpers
 
   def up
@@ -315,7 +286,7 @@ table however, there is still a chance for having leftover pending records in th
 must be removed with an inline data migration.
 
 ```ruby
-class RemoveLeftoverProjectDeletions < Gitlab::Database::Migration[2.3]
+class RemoveLeftoverProjectDeletions < Gitlab::Database::Migration[2.1]
   disable_ddl_transaction!
 
   def up
@@ -407,7 +378,7 @@ end
 ```
 
 This endpoint still works when the parent `Project` model is deleted. This can be considered a
-data leak which should not happen under typical circumstances:
+a data leak which should not happen under typical circumstances:
 
 ```ruby
 def show
@@ -417,12 +388,9 @@ def show
 end
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 This example is unlikely in GitLab, because we usually look up the parent models to perform
 permission checks.
-
-{{< /alert >}}
 
 ## A note on `dependent: :destroy` and `dependent: :nullify`
 
@@ -436,31 +404,6 @@ For non-trivial objects that need to clean up data outside the
 database (for example, object storage) where you might wish to use `dependent: :destroy`,
 see alternatives in
 [Avoid `dependent: :nullify` and `dependent: :destroy` across databases](multiple_databases.md#avoid-dependent-nullify-and-dependent-destroy-across-databases).
-
-## Update target column to a value
-
-A loose foreign key might be used to update a target column to a value when an
-entry in parent table is deleted.
-
-It's important to add an index (if it doesn't exist yet) on
-(`column`, `target_column`) to avoid any performance issues.
-Any index starting with these two columns will work.
-
-The configuration requires additional information:
-
-- Column to be updated (`target_column`)
-- Value to be set in the target column (`target_value`)
-
-Example definition:
-
-```yaml
-packages:
-  - table: projects
-    column: project_id
-    on_delete: update_column_to
-    target_column: status
-    target_value: 4
-```
 
 ## Risks of loose foreign keys and possible mitigations
 
@@ -556,7 +499,7 @@ cron job where the schedule depends on the configuration of the GitLab instance.
 To avoid lock contention and the processing of the same database rows, the worker does not run
 parallel. This behavior is ensured with a Redis lock.
 
-**Record cleanup procedure**:
+**Record cleanup procedure:**
 
 1. Acquire the Redis lock.
 1. Determine which database to clean up.
@@ -817,7 +760,7 @@ We have Prometheus metrics in place to monitor the deleted record cleanup:
 - `loose_foreign_key_rescheduled_deleted_records`: Number of deleted records that had to be
   rescheduled at a later time after 3 cleanup attempts.
 
-Example PromQL query:
+Example Thanos query:
 
 ```plaintext
 loose_foreign_key_rescheduled_deleted_records{env="gprd", table="ci_runners"}
@@ -857,7 +800,7 @@ Steps to diagnose the problem:
 
 - Check which records are accumulating.
 - Try to get an estimate of the number of remaining records.
-- Looking into the worker performance stats (Kibana or Grafana).
+- Looking into the worker performance stats (Kibana or Thanos).
 
 Possible solutions:
 
@@ -877,11 +820,8 @@ When the cleanup is done, the older partitions are automatically detached by the
 
 ### PartitionManager bug
 
-{{< alert type="note" >}}
-
+NOTE:
 This issue happened in the past on Staging and it has been mitigated.
-
-{{< /alert >}}
 
 When adding a new partition, the default value of the `partition` column is also updated. This is
 a schema change that is executed in the same transaction as the new partition creation. It's highly

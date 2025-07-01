@@ -25,17 +25,10 @@ export default {
   provide: {
     showExportButton: true,
   },
-  inject: ['isSignedIn', 'issuableType', 'email', 'exportCsvPath', 'rssUrl'],
-  props: {
-    count: {
-      type: Number,
-      required: true,
-    },
-  },
+  inject: ['isSignedIn', 'issuableType', 'issuableCount', 'email', 'exportCsvPath', 'rssUrl'],
   data() {
     return {
       isDropdownVisible: false,
-      exportCsvPathWithQuery: this.getExportCsvPathWithQuery(),
     };
   },
   computed: {
@@ -49,20 +42,12 @@ export default {
       };
     },
   },
-  watch: {
-    $route() {
-      this.exportCsvPathWithQuery = this.getExportCsvPathWithQuery();
-    },
-  },
   methods: {
     showDropdown() {
       this.isDropdownVisible = true;
     },
     hideDropdown() {
       this.isDropdownVisible = false;
-    },
-    getExportCsvPathWithQuery() {
-      return `${this.exportCsvPath}${window.location.search}`;
     },
   },
   i18n: {
@@ -83,8 +68,8 @@ export default {
     <template #toggle>
       <div class="gl-min-h-7">
         <gl-button
-          class="gl-w-full md:!gl-hidden"
-          button-text-classes="gl-flex gl-justify-between gl-w-full"
+          class="md:!gl-hidden gl-w-full"
+          button-text-classes="gl-display-flex gl-justify-content-space-between gl-w-full"
           category="secondary"
           :aria-label="$options.i18n.toggleText"
         >
@@ -101,16 +86,14 @@ export default {
       </div>
     </template>
 
-    <template v-if="exportCsvPath">
-      <csv-import-export-buttons
-        v-if="isSignedIn"
-        :issuable-count="count"
-        :export-csv-path="exportCsvPathWithQuery"
-      />
-      <gl-disclosure-dropdown-group :bordered="isSignedIn">
-        <gl-disclosure-dropdown-item :item="subscribeToRSSItem" />
-      </gl-disclosure-dropdown-group>
-    </template>
-    <gl-disclosure-dropdown-item v-else :item="subscribeToRSSItem" />
+    <csv-import-export-buttons
+      v-if="isSignedIn"
+      :issuable-count="issuableCount"
+      :export-csv-path="exportCsvPath"
+    />
+
+    <gl-disclosure-dropdown-group :bordered="isSignedIn">
+      <gl-disclosure-dropdown-item :item="subscribeToRSSItem" />
+    </gl-disclosure-dropdown-group>
   </gl-disclosure-dropdown>
 </template>

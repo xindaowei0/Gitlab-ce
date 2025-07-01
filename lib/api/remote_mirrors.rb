@@ -3,7 +3,6 @@
 module API
   class RemoteMirrors < ::API::Base
     include PaginationParams
-
     helpers Helpers::RemoteMirrorsHelpers
 
     feature_category :source_code_management
@@ -163,30 +162,26 @@ module API
       delete ':id/remote_mirrors/:mirror_id' do
         mirror = find_remote_mirror
 
-        destroy_conditionally!(mirror) do
-          result = ::RemoteMirrors::DestroyService.new(user_project, current_user).execute(mirror)
+        if Feature.enabled?(:use_remote_mirror_destroy_service, user_project)
+          destroy_conditionally!(mirror) do
+            result = ::RemoteMirrors::DestroyService.new(user_project, current_user).execute(mirror)
 
-          render_api_error!(result.message, 400) if result.error?
+            render_api_error!(result.message, 400) if result.error?
+          end
+        else
+          destroy_conditionally!(mirror) do
+            mirror_params = declared_params(include_missing: false).merge(_destroy: 1)
+            mirror_params[:id] = mirror_params.delete(:mirror_id)
+            update_params = { remote_mirrors_attributes: mirror_params }
+
+            # Note: We are using the update service to be consistent with how the controller handles deletion
+            result = ::Projects::UpdateService.new(user_project, current_user, update_params).execute
+
+            if result[:status] != :success
+              render_api_error!(result[:message], 400)
+            end
+          end
         end
-      end
-
-      desc 'Get the public key of a single remote mirror' do
-        success code: 200
-        failure [
-          { code: 401, message: 'Unauthorized' },
-          { code: 404, message: 'Not found' }
-        ]
-        tags %w[remote_mirrors]
-      end
-      params do
-        requires :mirror_id, type: String, desc: 'The ID of a remote mirror'
-      end
-      get ':id/remote_mirrors/:mirror_id/public_key' do
-        mirror = find_remote_mirror
-
-        not_found! unless mirror.ssh_key_auth?
-
-        { public_key: mirror.ssh_public_key }
       end
     end
   end

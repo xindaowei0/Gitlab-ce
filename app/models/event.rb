@@ -11,6 +11,9 @@ class Event < ApplicationRecord
   include ShaAttribute
   include EachBatch
   include Import::HasImportSource
+  include IgnorableColumns
+
+  ignore_column :imported, remove_with: '17.2', remove_after: '2024-07-22'
 
   ACTIONS = HashWithIndifferentAccess.new(
     created: 1,
@@ -49,11 +52,11 @@ class Event < ApplicationRecord
 
   RESET_PROJECT_ACTIVITY_INTERVAL = 1.hour
   REPOSITORY_UPDATED_AT_INTERVAL = 5.minutes
-  CONTRIBUTABLE_TARGET_TYPES = %w[MergeRequest Issue WorkItem DesignManagement::Design].freeze
+  CONTRIBUTABLE_TARGET_TYPES = %w[MergeRequest Issue WorkItem].freeze
 
   sha_attribute :fingerprint
 
-  enum :action, ACTIONS, suffix: true
+  enum action: ACTIONS, _suffix: true
 
   delegate :name, :email, :public_email, :username, to: :author, prefix: true, allow_nil: true
   delegate :title, to: :issue, prefix: true, allow_nil: true
@@ -64,7 +67,6 @@ class Event < ApplicationRecord
   belongs_to :author, class_name: "User"
   belongs_to :project
   belongs_to :group
-  belongs_to :personal_namespace, class_name: "Namespaces::UserNamespace"
 
   belongs_to :target, -> {
     # If the association for "target" defines an "author" association we want to
@@ -80,8 +82,8 @@ class Event < ApplicationRecord
   has_one :push_event_payload
 
   # Callbacks
-  before_save :ensure_sharding_key
-  after_create :update_project
+  after_create :reset_project_activity
+  after_create :set_last_repository_updated_at, if: :push_action?
 
   # Scopes
   scope :recent, -> { reorder(id: :desc) }
@@ -98,9 +100,7 @@ class Event < ApplicationRecord
 
   scope :contributions, -> do
     contribution_actions = [actions[:pushed], actions[:commented]]
-    target_contribution_actions = [
-      actions[:created], actions[:closed], actions[:merged], actions[:approved], actions[:updated], actions[:destroyed]
-    ]
+    target_contribution_actions = [actions[:created], actions[:closed], actions[:merged], actions[:approved]]
 
     where(
       'action IN (?) OR (target_type IN (?) AND action IN (?))',
@@ -119,7 +119,6 @@ class Event < ApplicationRecord
   scope :for_milestone_id, ->(milestone_id) { where(target_type: "Milestone", target_id: milestone_id) }
   scope :for_wiki_meta, ->(meta) { where(target_type: 'WikiPage::Meta', target_id: meta.id) }
   scope :created_at, ->(time) { where(created_at: time) }
-  scope :with_target, -> { preload(:target) }
 
   # Authors are required as they're used to display who pushed data.
   #
@@ -250,7 +249,7 @@ class Event < ApplicationRecord
     strong_memoize(:wiki_page) do
       next unless wiki_page?
 
-      Wiki.for_container(project || group, author).find_page(target.canonical_slug)
+      ProjectWiki.new(project, author).find_page(target.canonical_slug)
     end
   end
 
@@ -327,10 +326,6 @@ class Event < ApplicationRecord
     note? && note.for_design?
   end
 
-  def wiki_page_note?
-    note? && note.for_wiki_page?
-  end
-
   def note_target
     target.noteable
   end
@@ -362,19 +357,6 @@ class Event < ApplicationRecord
     else
       target.respond_to? :title
     end
-  end
-
-  def ensure_sharding_key
-    return unless group_id.nil? && project_id.nil? && personal_namespace_id.nil?
-
-    self.personal_namespace_id = author.namespace_id
-  end
-
-  def update_project
-    return unless project_id.present?
-
-    reset_project_activity
-    set_last_repository_updated_at if push_action?
   end
 
   def reset_project_activity
@@ -464,10 +446,6 @@ class Event < ApplicationRecord
 
   def recent_update?
     project.last_activity_at > RESET_PROJECT_ACTIVITY_INTERVAL.ago
-  end
-
-  def recent_repository_update?
-    project.last_repository_updated_at > REPOSITORY_UPDATED_AT_INTERVAL.ago
   end
 
   def set_last_repository_updated_at

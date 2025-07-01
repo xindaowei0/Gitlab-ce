@@ -191,16 +191,16 @@ RSpec.describe Gitlab::Database::Reflection, feature_category: :database do
       expect(database.postgresql_minimum_supported_version?).to eq(false)
     end
 
-    it 'returns false when using PostgreSQL 14' do
+    it 'returns true when using PostgreSQL 14' do
       allow(database).to receive(:version).and_return('14')
 
-      expect(database.postgresql_minimum_supported_version?).to eq(false)
+      expect(database.postgresql_minimum_supported_version?).to eq(true)
     end
 
-    it 'returns false when using PostgreSQL 15' do
+    it 'returns true when using PostgreSQL 15' do
       allow(database).to receive(:version).and_return('15')
 
-      expect(database.postgresql_minimum_supported_version?).to eq(false)
+      expect(database.postgresql_minimum_supported_version?).to eq(true)
     end
 
     it 'returns true when using PostgreSQL 16' do
@@ -343,7 +343,7 @@ RSpec.describe Gitlab::Database::Reflection, feature_category: :database do
         .to be_an_instance_of(HashWithIndifferentAccess)
     end
 
-    it 'returns a default pool size', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/467632' do
+    it 'returns a default pool size' do
       expect(database.config)
         .to include(pool: Gitlab::Database.default_pool_size)
     end

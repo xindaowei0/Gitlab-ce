@@ -16,7 +16,6 @@ $item-remove-button-space: 42px;
 
 .related-items-tree {
   .card-header {
-    // stylelint-disable-next-line gitlab/no-gl-class
     .gl-label {
       line-height: $gl-line-height;
     }
@@ -40,19 +39,29 @@ $item-remove-button-space: 42px;
 
   &:hover,
   &:focus-within {
-    background-color: var(--gl-background-color-section);
-    border-color: var(--gl-border-color-section);
+    background-color: $white;
+    border-color: $gray-50;
   }
 
-  .issue-token-state-icon,
+  .merge-request-status.closed {
+    color: $red-500;
+  }
+
+  .issue-token-state-icon-open,
+  .issue-token-state-icon-closed,
+  .confidential-icon,
   .item-milestone .icon,
   .item-weight .board-card-info-icon {
     min-width: $gl-padding;
     cursor: help;
 
     &:focus {
-      @apply gl-focus;
+      @include gl-focus;
     }
+  }
+
+  .confidential-icon {
+    color: $orange-500;
   }
 
   .item-title {
@@ -69,7 +78,7 @@ $item-remove-button-space: 42px;
   .item-milestone .milestone-title,
   .item-due-date,
   .item-weight .board-card-info-text {
-    @apply gl-text-subtle;
+    color: $gl-text-color-secondary;
     text-overflow: ellipsis;
     overflow: hidden;
     white-space: nowrap;
@@ -79,7 +88,7 @@ $item-remove-button-space: 42px;
 .item-meta {
   flex-basis: 100%;
   font-size: $gl-font-size;
-  @apply gl-text-subtle;
+  color: $gl-text-color-secondary;
 
   .item-due-date,
   .board-card-weight {
@@ -152,7 +161,7 @@ $item-remove-button-space: 42px;
 
   a:focus {
     border-radius: $gl-border-radius-full;
-    @apply gl-focus;
+    @include gl-focus;
   }
 }
 

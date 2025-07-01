@@ -31,7 +31,7 @@ export default {
     GlTab,
     GlTabs,
     HighlightBar,
-    ...(gon.features?.hideIncidentManagementFeatures ? {} : { TimelineTab }),
+    TimelineTab,
     IncidentMetricTab: () =>
       import('ee_component/issues/show/components/incidents/incident_metric_tab.vue'),
   },
@@ -69,9 +69,6 @@ export default {
       const { tabId } = this.$route.params;
       return tabId ? this.tabMapping.tabNamesToIndex[tabId] : 0;
     },
-    showIncidentManagementFeatures() {
-      return !gon.features.hideIncidentManagementFeatures;
-    },
     tabMapping() {
       const availableTabs = [TAB_NAMES.SUMMARY];
 
@@ -82,9 +79,7 @@ export default {
         availableTabs.push(TAB_NAMES.ALERTS);
       }
 
-      if (this.showIncidentManagementFeatures) {
-        availableTabs.push(TAB_NAMES.TIMELINE);
-      }
+      availableTabs.push(TAB_NAMES.TIMELINE);
 
       const tabNamesToIndex = {};
       const tabIndexToName = {};
@@ -134,7 +129,7 @@ export default {
 
         lineSeparator.classList.toggle('gl-border-b-0', !isSummaryTab);
 
-        itemsToHide.forEach((item) => {
+        itemsToHide.forEach(function hide(item) {
           item.classList.toggle('gl-hidden', !isSummaryTab);
         });
 
@@ -172,12 +167,7 @@ export default {
       >
         <alert-details-table :alert="alert" :loading="loading" />
       </gl-tab>
-      <gl-tab
-        v-if="showIncidentManagementFeatures"
-        :title="$options.i18n.timelineTitle"
-        data-testid="timeline-tab"
-      >
-        <!-- eslint-disable-next-line vue/no-undef-components -->
+      <gl-tab :title="$options.i18n.timelineTitle" data-testid="timeline-tab">
         <timeline-tab />
       </gl-tab>
     </gl-tabs>

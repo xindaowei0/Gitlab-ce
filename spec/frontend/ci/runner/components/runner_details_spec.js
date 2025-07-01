@@ -1,4 +1,5 @@
 import { GlSprintf, GlIntersperse } from '@gitlab/ui';
+import { __, s__ } from '~/locale';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import TimeAgo from '~/vue_shared/components/time_ago_tooltip.vue';
 import { useFakeDate } from 'helpers/fake_date';
@@ -10,8 +11,7 @@ import RunnerDetail from '~/ci/runner/components/runner_detail.vue';
 import RunnerGroups from '~/ci/runner/components/runner_groups.vue';
 import RunnerTags from '~/ci/runner/components/runner_tags.vue';
 import RunnerTag from '~/ci/runner/components/runner_tag.vue';
-import RunnerManagers from '~/ci/runner/components/runner_managers.vue';
-import RunnerJobs from '~/ci/runner/components/runner_jobs.vue';
+import RunnerManagersDetail from '~/ci/runner/components/runner_managers_detail.vue';
 
 import { runnerData, runnerWithGroupData } from '../mock_data';
 
@@ -26,15 +26,13 @@ describe('RunnerDetails', () => {
   useFakeDate(mockNow);
 
   const findDetailGroups = () => wrapper.findComponent(RunnerGroups);
-  const findRunnerManagers = () => wrapper.findComponent(RunnerManagers);
-  const findRunnerJobs = () => wrapper.findComponent(RunnerJobs);
+  const findRunnerManagersDetail = () => wrapper.findComponent(RunnerManagersDetail);
 
   const findDdContent = (label) => findDd(label, wrapper).text().replace(/\s+/g, ' ');
 
   const createComponent = ({ props = {}, stubs, mountFn = shallowMountExtended } = {}) => {
     wrapper = mountFn(RunnerDetails, {
       propsData: {
-        runnerId: mockRunner.id,
         ...props,
       },
       stubs: {
@@ -43,12 +41,6 @@ describe('RunnerDetails', () => {
       },
     });
   };
-
-  it('shows no content if no runner is provided', () => {
-    createComponent();
-
-    expect(wrapper.text()).toBe('');
-  });
 
   describe('Details tab', () => {
     describe.each`
@@ -67,6 +59,7 @@ describe('RunnerDetails', () => {
       ${'Maximum job timeout'} | ${{ maximumTimeout: 10 * 60 + 5 }}                                 | ${'10 minutes 5 seconds'}
       ${'Token expiry'}        | ${{ tokenExpiresAt: mockOneHourAgo }}                              | ${'1 hour ago'}
       ${'Token expiry'}        | ${{ tokenExpiresAt: null }}                                        | ${'Never expires'}
+      ${'Runners'}             | ${{ managers: { count: 2 } }}                                      | ${`2 ${__('Show details')}`}
     `('"$field" field', ({ field, runner, expectedValue }) => {
       beforeEach(() => {
         createComponent({
@@ -80,6 +73,7 @@ describe('RunnerDetails', () => {
             GlIntersperse,
             GlSprintf,
             TimeAgo,
+            RunnerManagersDetail,
           },
         });
       });
@@ -100,8 +94,7 @@ describe('RunnerDetails', () => {
           stubs,
         });
 
-        expect(findDdContent('Tags')).toContain('tag-1');
-        expect(findDdContent('Tags')).toContain('tag-2');
+        expect(findDdContent(s__('Runners|Tags'))).toBe('tag-1 tag-2');
       });
 
       it('displays "None" when runner has no tags', () => {
@@ -112,31 +105,19 @@ describe('RunnerDetails', () => {
           stubs,
         });
 
-        expect(findDdContent('Tags')).toBe('None');
+        expect(findDdContent(s__('Runners|Tags'))).toBe('None');
       });
     });
 
-    describe('Status', () => {
-      it('displays runner managers', () => {
+    describe('"Runners" field', () => {
+      it('displays runner managers count of $count', () => {
         createComponent({
           props: {
             runner: mockRunner,
           },
         });
 
-        expect(findRunnerManagers().props('runner')).toEqual(mockRunner);
-      });
-
-      it('displays runner jobs', () => {
-        createComponent({
-          props: {
-            runner: mockRunner,
-            showAccessHelp: true,
-          },
-        });
-
-        expect(findRunnerJobs().props('runnerId')).toEqual(mockRunner.id);
-        expect(findRunnerJobs().props('showAccessHelp')).toEqual(true);
+        expect(findRunnerManagersDetail().props('runner')).toEqual(mockRunner);
       });
     });
 

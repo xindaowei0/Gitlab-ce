@@ -26,15 +26,10 @@ module Gitlab
               created_at: issue_event.created_at,
               milestone_id: milestone.id,
               action: action(issue_event.event),
-              state: DEFAULT_STATE,
-              imported_from: imported_from
+              state: DEFAULT_STATE
             }.merge(resource_event_belongs_to(issue_event))
 
-            created_event = ResourceMilestoneEvent.create!(attrs)
-
-            return unless mapper.user_mapping_enabled?
-
-            push_with_record(created_event, :user_id, issue_event[:actor]&.id, mapper.user_mapper)
+            ResourceMilestoneEvent.create!(attrs)
           end
 
           def action(event_type)

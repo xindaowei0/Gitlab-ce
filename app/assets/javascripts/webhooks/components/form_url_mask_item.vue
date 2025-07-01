@@ -1,7 +1,7 @@
 <script>
 import { isEmpty } from 'lodash';
 import { GlButton, GlFormGroup, GlFormInput } from '@gitlab/ui';
-import { s__, sprintf } from '~/locale';
+import { s__ } from '~/locale';
 import { MASK_ITEM_VALUE_HIDDEN } from '../constants';
 
 export default {
@@ -26,7 +26,7 @@ export default {
       required: false,
       default: null,
     },
-    isExisting: {
+    isEditing: {
       type: Boolean,
       required: false,
       default: false,
@@ -56,10 +56,7 @@ export default {
       return isEmpty(this.valueInvalidFeedback);
     },
     displayValue() {
-      return this.isExisting ? MASK_ITEM_VALUE_HIDDEN : this.itemValue;
-    },
-    removeAriaLabel() {
-      return sprintf(s__('Webhooks|Remove item %{index}'), { index: this.index + 1 });
+      return this.isEditing ? MASK_ITEM_VALUE_HIDDEN : this.itemValue;
     },
   },
   methods: {
@@ -87,20 +84,20 @@ export default {
 </script>
 
 <template>
-  <div class="gl-mb-3 gl-flex gl-items-start gl-gap-3">
+  <div class="gl-display-flex gl-align-items-flex-start gl-gap-3 gl-mb-3">
     <gl-form-group
       :label="$options.i18n.valueLabel"
       :label-for="valueInputId"
       :invalid-feedback="valueInvalidFeedback"
       :state="valueState"
-      class="gl-mb-0 gl-grow"
+      class="gl-flex-grow-1 gl-mb-0"
       data-testid="mask-item-value"
     >
       <gl-form-input
         :id="valueInputId"
         :name="inputName('value')"
         :value="displayValue"
-        :disabled="isExisting"
+        :disabled="isEditing"
         :state="valueState"
         @input="onValueInput"
       />
@@ -110,22 +107,22 @@ export default {
       :label-for="keyInputId"
       :invalid-feedback="keyInvalidFeedback"
       :state="keyState"
-      class="gl-mb-0 gl-grow"
+      class="gl-flex-grow-1 gl-mb-0"
       data-testid="mask-item-key"
     >
       <gl-form-input
         :id="keyInputId"
         :name="inputName('key')"
         :value="itemKey"
-        :disabled="isExisting"
+        :disabled="isEditing"
         :state="keyState"
         @input="onKeyInput"
       />
     </gl-form-group>
     <gl-button
       icon="remove"
-      :aria-label="removeAriaLabel"
-      :disabled="isExisting"
+      :aria-label="__('Remove')"
+      :disabled="isEditing"
       class="gl-mt-6"
       @click="onRemoveClick"
     />

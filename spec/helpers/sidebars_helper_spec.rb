@@ -5,12 +5,6 @@ require 'spec_helper'
 RSpec.describe SidebarsHelper, feature_category: :navigation do
   include Devise::Test::ControllerHelpers
 
-  let_it_be(:current_organization) { build_stubbed(:organization, name: "Current Organization") }
-
-  before do
-    Current.organization = current_organization
-  end
-
   describe '#sidebar_tracking_attributes_by_object' do
     subject(:tracking_attrs) { helper.sidebar_tracking_attributes_by_object(object) }
 
@@ -70,16 +64,12 @@ RSpec.describe SidebarsHelper, feature_category: :navigation do
   describe '#super_sidebar_context' do
     include_context 'custom session'
 
-    let(:user) { build(:user) }
+    let_it_be(:user) { build(:user) }
     let_it_be(:group) { build(:group) }
-    let_it_be(:group_with_id) { build_stubbed(:group) }
     let_it_be(:panel) { {} }
     let_it_be(:panel_type) { 'project' }
     let(:project) { nil }
     let(:current_user_mode) { Gitlab::Auth::CurrentUserMode.new(user) }
-    let(:context_with_group_id) do
-      helper.super_sidebar_context(user, group: group_with_id, project: project, panel: panel, panel_type: panel_type)
-    end
 
     let(:global_shortcut_links) do
       [
@@ -124,14 +114,11 @@ RSpec.describe SidebarsHelper, feature_category: :navigation do
       allow(helper).to receive(:current_user_mode).and_return(current_user_mode)
       allow(panel).to receive(:super_sidebar_menu_items).and_return(nil)
       allow(panel).to receive(:super_sidebar_context_header).and_return(nil)
-
-      if user
-        allow(user).to receive(:assigned_open_issues_count).and_return(1)
-        allow(user).to receive(:assigned_open_merge_requests_count).and_return(4)
-        allow(user).to receive(:review_requested_open_merge_requests_count).and_return(0)
-        allow(user).to receive(:todos_pending_count).and_return(3)
-        allow(user).to receive(:pinned_nav_items).and_return({ panel_type => %w[foo bar], 'another_panel' => %w[baz] })
-      end
+      allow(user).to receive(:assigned_open_issues_count).and_return(1)
+      allow(user).to receive(:assigned_open_merge_requests_count).and_return(4)
+      allow(user).to receive(:review_requested_open_merge_requests_count).and_return(0)
+      allow(user).to receive(:todos_pending_count).and_return(3)
+      allow(user).to receive(:pinned_nav_items).and_return({ panel_type => %w[foo bar], 'another_panel' => %w[baz] })
     end
 
     # Tests for logged-out sidebar context
@@ -140,16 +127,6 @@ RSpec.describe SidebarsHelper, feature_category: :navigation do
     # Tests for logged-in sidebar context below
     it_behaves_like 'shared super sidebar context'
     it { is_expected.to include({ is_logged_in: true }) }
-
-    it 'returns terms if defined' do
-      stub_application_setting(terms: "My custom Terms of Use")
-
-      is_expected.to include({ terms: "/-/users/terms" })
-    end
-
-    it 'does not return terms if not set' do
-      is_expected.to include({ terms: nil })
-    end
 
     it 'returns sidebar values from user', :use_clean_rails_memory_store_caching do
       expect(subject).to include({
@@ -203,21 +180,7 @@ RSpec.describe SidebarsHelper, feature_category: :navigation do
         update_pins_url: pins_path,
         shortcut_links: global_shortcut_links,
         track_visits_path: track_namespace_visits_path,
-        work_items: nil
-      })
-    end
-
-    it 'returns sidebar values for work item context with group id', :use_clean_rails_memory_store_caching do
-      expect(context_with_group_id).to include({
-        work_items: {
-          full_path: group_with_id.full_path,
-          has_issuable_health_status_feature: "false",
-          has_issue_weights_feature: "false",
-          issues_list_path: issues_group_path(group_with_id),
-          labels_manage_path: group_labels_path(group_with_id),
-          can_admin_label: "true",
-          work_item_planning_view_enabled: "true"
-        }
+        work_items: { full_path: group.full_path, has_issuable_health_status_feature: "false" }
       })
     end
 
@@ -227,58 +190,6 @@ RSpec.describe SidebarsHelper, feature_category: :navigation do
       end
 
       it { is_expected.to include({ is_admin: true }) }
-    end
-
-    describe "what's new information" do
-      context 'when display_whats_new? is true' do
-        before do
-          allow(helper).to receive(:display_whats_new?).and_return(true)
-        end
-
-        it do
-          is_expected.to include({
-            whats_new_most_recent_release_items_count: helper.whats_new_most_recent_release_items_count,
-            whats_new_version_digest: helper.whats_new_version_digest
-          })
-        end
-      end
-
-      context 'when display_whats_new? is false' do
-        before do
-          allow(helper).to receive(:display_whats_new?).and_return(false)
-        end
-
-        it do
-          is_expected.not_to have_key(:whats_new_most_recent_release_items_count)
-          is_expected.not_to have_key(:whats_new_version_digest)
-        end
-      end
-    end
-
-    describe 'instance version information' do
-      context 'when show_version_check? is true' do
-        before do
-          allow(helper).to receive(:show_version_check?).and_return(true)
-        end
-
-        it do
-          is_expected.to include({
-            gitlab_version: Gitlab.version_info,
-            gitlab_version_check: helper.gitlab_version_check
-          })
-        end
-      end
-
-      context 'when show_version_check? is false' do
-        before do
-          allow(helper).to receive(:show_version_check?).and_return(false)
-        end
-
-        it do
-          is_expected.not_to have_key(:gitlab_version)
-          is_expected.not_to have_key(:gitlab_version_check)
-        end
-      end
     end
 
     describe "shortcut links" do
@@ -481,7 +392,6 @@ RSpec.describe SidebarsHelper, feature_category: :navigation do
               avatarUrl: project.avatar_url,
               name: project.name,
               namespace: project.full_name,
-              fullPath: project.full_path,
               webUrl: project_path(project)
             }
           })
@@ -505,7 +415,6 @@ RSpec.describe SidebarsHelper, feature_category: :navigation do
               avatarUrl: group.avatar_url,
               name: group.name,
               namespace: group.full_name,
-              fullPath: group.full_path,
               webUrl: group_path(group)
             }
           })
@@ -538,7 +447,7 @@ RSpec.describe SidebarsHelper, feature_category: :navigation do
       end
 
       let_it_be(:admin_area_link) do
-        { title: s_('Navigation|Admin area'), link: '/admin', icon: 'admin' }
+        { title: s_('Navigation|Admin Area'), link: '/admin', icon: 'admin' }
       end
 
       subject do
@@ -634,15 +543,8 @@ RSpec.describe SidebarsHelper, feature_category: :navigation do
     let(:organization) { build(:organization) }
 
     before do
-      project_context_data = {
-        current_user: nil,
-        container: project,
-        can_view_pipeline_editor: false,
-        learn_gitlab_enabled: false,
-        show_get_started_menu: false
-      }
-
-      allow(helper).to receive(:project_sidebar_context_data).and_return(project_context_data)
+      allow(helper).to receive(:project_sidebar_context_data).and_return(
+        { current_user: nil, container: project, can_view_pipeline_editor: false, learn_gitlab_enabled: false })
       allow(helper).to receive(:group_sidebar_context_data).and_return(
         { current_user: nil, container: group, show_discover_group_security: false })
 
@@ -695,9 +597,9 @@ RSpec.describe SidebarsHelper, feature_category: :navigation do
       end
 
       describe 'admin user' do
-        let(:user) { build(:admin) }
+        it 'returns Admin Panel for admin nav', :aggregate_failures do
+          allow(user).to receive(:can_admin_all_resources?).and_return(true)
 
-        it 'returns Admin Panel for admin nav', :enable_admin_mode do
           expect(helper.super_sidebar_nav_panel(nav: 'admin', user: user)).to be_a(Sidebars::Admin::Panel)
         end
       end
@@ -761,54 +663,6 @@ RSpec.describe SidebarsHelper, feature_category: :navigation do
     it 'returns empty object when project has repo but it is empty' do
       project = build(:project, :empty_repo)
       expect(helper.command_palette_data(project: project)).to eq({})
-    end
-  end
-
-  describe '#compare_plans_url' do
-    before do
-      allow(helper).to receive(:promo_url).and_return('https://about.gitlab.com')
-    end
-
-    it 'always returns the pricing page URL' do
-      expect(helper.compare_plans_url(user: nil, group: nil, project: nil)).to eq('https://about.gitlab.com/pricing')
-    end
-  end
-
-  describe '#project_sidebar_context_data' do
-    # Testing this private method because:
-    # 1. This helper is just so complex that it isn't feasible to test everything through the few public methods.
-    # 2. private really isn't a thing in Rails helpers so the current private segregation is merely communicating use.
-    # 3. EE override of this method is making it public anyway due to how it is overriden in the public space.
-
-    let(:project) { build(:project) }
-
-    before do
-      allow(helper).to receive(:project_jira_issues_integration?).and_return(false)
-      allow(helper).to receive(:can_view_pipeline_editor?).with(project).and_return(true)
-      allow(helper).to receive(:show_gke_cluster_integration_callout?).with(project).and_return(false)
-    end
-
-    it 'returns the correct context data hash' do
-      user = build(:user)
-      current_ref = 'main'
-      ref_type = 'branch'
-
-      expected_hash = {
-        current_user: user,
-        container: project,
-        current_ref: current_ref,
-        ref_type: ref_type,
-        jira_issues_integration: false,
-        can_view_pipeline_editor: true,
-        show_cluster_hint: false
-      }
-
-      expect(helper.send(:project_sidebar_context_data, project, user, current_ref, ref_type: ref_type))
-        .to include(expected_hash)
-    end
-
-    it 'sets ref_type to nil when not provided' do
-      expect(helper.send(:project_sidebar_context_data, project, nil, nil)[:ref_type]).to be_nil
     end
   end
 end

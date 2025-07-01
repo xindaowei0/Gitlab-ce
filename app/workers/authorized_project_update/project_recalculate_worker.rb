@@ -4,28 +4,23 @@ module AuthorizedProjectUpdate
   class ProjectRecalculateWorker
     include ApplicationWorker
 
-    data_consistency :sticky
+    data_consistency :always
     include Gitlab::ExclusiveLeaseHelpers
 
-    feature_category :permissions
+    feature_category :system_access
     urgency :high
     queue_namespace :authorized_project_update
 
-    deduplicate :until_executed, if_deduplicated: :reschedule_once, including_scheduled: true
-
+    deduplicate :until_executing, including_scheduled: true
     idempotent!
 
     def perform(project_id)
       project = Project.find_by_id(project_id)
       return unless project
 
-      service = AuthorizedProjectUpdate::ProjectRecalculateService.new(project)
-
-      recalculate(service)
-    end
-
-    def recalculate(service)
-      service.execute
+      in_lock(lock_key(project), ttl: 10.seconds) do
+        AuthorizedProjectUpdate::ProjectRecalculateService.new(project).execute
+      end
     end
 
     private

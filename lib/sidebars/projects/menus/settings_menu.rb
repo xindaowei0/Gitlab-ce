@@ -88,7 +88,7 @@ module Sidebars
           end
 
           ::Sidebars::MenuItem.new(
-            title: _('Access tokens'),
+            title: _('Access Tokens'),
             link: project_settings_access_tokens_path(context.project),
             active_routes: { path: 'access_tokens#index' },
             item_id: :access_tokens
@@ -99,7 +99,7 @@ module Sidebars
           ::Sidebars::MenuItem.new(
             title: _('Repository'),
             link: project_settings_repository_path(context.project),
-            active_routes: { path: ['repository#show'], controller: ['deploy_keys'] },
+            active_routes: { path: 'repository#show' },
             item_id: :repository
           )
         end

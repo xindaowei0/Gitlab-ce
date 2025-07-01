@@ -22,12 +22,7 @@ module Banzai
         end
 
         def parent_records(parent, ids)
-          # we are treating all group level issues as work items so those would be handled
-          # by the WorkItemReferenceFilter
-          return Issue.none if parent.is_a?(Group)
-
-          parent.issues.where(iid: ids.to_a)
-                .includes(:project, :namespace, :work_item_type)
+          parent.issues.where(iid: ids.to_a).includes(:project, :namespace, :work_item_type)
         end
 
         def object_link_text_extras(issue, matches)
@@ -39,7 +34,7 @@ module Banzai
         end
 
         def data_attributes_for(text, parent, object, **data)
-          additional_attributes = { iid: object.iid, namespace_path: parent.full_path }
+          additional_attributes = { iid: object.iid }
           if parent.is_a?(Namespaces::ProjectNamespace) || parent.is_a?(Project)
             additional_attributes[:project_path] = parent.full_path
           end

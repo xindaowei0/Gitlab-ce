@@ -12,7 +12,7 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
   let_it_be(:namespace) { create_default(:namespace).freeze }
   let_it_be(:project, refind: true) { create_default(:project, :repository).freeze }
 
-  subject { create(:merge_request, source_project: project) }
+  subject { create(:merge_request) }
 
   describe 'associations' do
     subject { build_stubbed(:merge_request) }
@@ -36,8 +36,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
     it { is_expected.to have_many(:reviews).inverse_of(:merge_request) }
     it { is_expected.to have_many(:reviewed_by_users).through(:reviews).source(:author) }
     it { is_expected.to have_one(:cleanup_schedule).inverse_of(:merge_request) }
-    it { is_expected.to have_one(:merge_schedule).class_name('MergeRequests::MergeSchedule').inverse_of(:merge_request) }
-    it { is_expected.to have_one(:approval_metrics).class_name('MergeRequest::ApprovalMetrics').inverse_of(:merge_request) }
     it { is_expected.to have_many(:created_environments).class_name('Environment').inverse_of(:merge_request) }
     it { is_expected.to have_many(:assignment_events).class_name('ResourceEvents::MergeRequestAssignmentEvent').inverse_of(:merge_request) }
 
@@ -212,43 +210,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       end
     end
 
-    describe '.not_only_reviewer' do
-      subject(:merge_requests) { described_class.not_only_reviewer(user1) }
-
-      it { expect(merge_requests).to match_array([merge_request2]) }
-    end
-
-    describe '.with_review_states_or_no_reviewer' do
-      let(:states) { [MergeRequestReviewer.states[:reviewed], MergeRequestReviewer.states[:requested_changes]] }
-
-      let_it_be(:merge_request5) { create(:merge_request, :prepared, :unique_branches, reviewers: [user1]) }
-
-      subject(:merge_requests) { described_class.with_review_states_or_no_reviewer(states) }
-
-      it { expect(merge_requests).to match_array([merge_request1, merge_request2, merge_request3, merge_request4]) }
-    end
-
-    describe '.no_review_requested_or_only_user' do
-      subject(:merge_requests) { described_class.no_review_requested_or_only_user(user1) }
-
-      it { expect(merge_requests).to match_array([merge_request1, merge_request3, merge_request4]) }
-    end
-
-    describe '.with_valid_or_no_reviewers' do
-      subject(:merge_requests) { described_class.with_valid_or_no_reviewers([MergeRequestReviewer.states[:requested_changes]], user1) }
-
-      it { expect(merge_requests).to match_array([merge_request1, merge_request3, merge_request4]) }
-    end
-
-    describe '.by_blob_path' do
-      let(:path) { 'bar/branch-test.txt' }
-
-      it 'returns MRs that modified blob by provided path' do
-        expect(described_class.by_blob_path(path))
-          .to match_array([merge_request4])
-      end
-    end
-
     describe '.no_review_requested_to' do
       it 'returns MRs that the user has not been requested to review' do
         expect(described_class.no_review_requested_to(user1))
@@ -258,9 +219,8 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
 
     describe '.review_states' do
       let(:states) { MergeRequestReviewer.states[:requested_changes] }
-      let(:ignored_reviewer) { nil }
 
-      subject(:merge_requests) { described_class.review_states(states, ignored_reviewer) }
+      subject(:merge_requests) { described_class.review_states(states) }
 
       it 'returns MRs that have a reviewer with the passed state' do
         expect(merge_requests).to eq([merge_request1])
@@ -270,59 +230,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
         let(:states) { [MergeRequestReviewer.states[:reviewed], MergeRequestReviewer.states[:requested_changes]] }
 
         it { expect(merge_requests).to match_array([merge_request1, merge_request2]) }
-      end
-
-      context 'when ignoring a reviewer' do
-        let(:states) { [MergeRequestReviewer.states[:reviewed], MergeRequestReviewer.states[:requested_changes]] }
-        let(:ignored_reviewer) { user1 }
-
-        it { expect(merge_requests).to contain_exactly(merge_request2) }
-      end
-    end
-
-    describe '.no_review_states' do
-      let(:states) { [MergeRequestReviewer.states[:requested_changes]] }
-      let(:ignored_reviewer) { nil }
-
-      subject(:merge_requests) { described_class.no_review_states(states, ignored_reviewer) }
-
-      it { expect(merge_requests).to contain_exactly(merge_request2) }
-
-      context 'when ignoring a reviewer' do
-        let(:ignored_reviewer) { user2 }
-
-        before_all do
-          merge_request2.merge_request_reviewers.find_by(user_id: user2.id).update!(state: :requested_changes)
-        end
-
-        it { expect(merge_requests).to contain_exactly(merge_request2) }
-      end
-    end
-
-    describe '.assignee_or_reviewer' do
-      let_it_be(:merge_request5) do
-        create(:merge_request, :prepared, :unique_branches, assignees: [user1], reviewers: [user2], created_at:
-              2.days.ago)
-      end
-
-      it 'returns merge requests that the user is a reviewer or an assignee of' do
-        expect(described_class.assignee_or_reviewer(user1, nil, nil)).to match_array([merge_request1, merge_request2, merge_request5])
-      end
-
-      context 'when the user is an assignee and a reviewer reviewed' do
-        before_all do
-          merge_request5.merge_request_reviewers.update_all(state: :reviewed)
-        end
-
-        it { expect(described_class.assignee_or_reviewer(user1, MergeRequestReviewer.states[:reviewed], nil)).to match_array([merge_request1, merge_request2, merge_request5]) }
-
-        it { expect(described_class.assignee_or_reviewer(user1, MergeRequestReviewer.states[:requested_changes], nil)).to match_array([merge_request1, merge_request2]) }
-      end
-
-      context 'when the user is a reviewer and left a review' do
-        it { expect(described_class.assignee_or_reviewer(user1, nil, MergeRequestReviewer.states[:reviewed])).to match_array([merge_request2, merge_request5]) }
-
-        it { expect(described_class.assignee_or_reviewer(user1, nil, MergeRequestReviewer.states[:requested_changes])).to match_array([merge_request1, merge_request5]) }
       end
     end
 
@@ -337,23 +244,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
         merge_request5 = create(:merge_request, :unprepared, :unique_branches, created_at: merge_request3.created_at)
 
         expect(described_class.recently_unprepared).to eq([merge_request3, merge_request5])
-      end
-    end
-
-    describe '.distinct_source_branches' do
-      let_it_be(:project) { create(:project, :repository) }
-      let_it_be(:mr1) { create(:merge_request, source_branch: 'feature-1', source_project: project) }
-      let_it_be(:mr2) { create(:merge_request, source_branch: 'feature-2', source_project: project) }
-      let_it_be(:mr3) { create(:merge_request, source_branch: 'feature-1', target_branch: 'another-branch', source_project: project) }
-      let_it_be(:mr4) { create(:merge_request, source_branch: 'feature-3', source_project: project) }
-
-      it 'returns an array of unique source branch names' do
-        expect(described_class.distinct_source_branches).to include('feature-1', 'feature-2', 'feature-3')
-      end
-
-      it 'returns only source branch names once even if used in multiple MRs' do
-        branches = described_class.distinct_source_branches
-        expect(branches.count('feature-1')).to eq(1)
       end
     end
 
@@ -383,6 +273,16 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
 
       it 'only returns public issuables' do
         expect(described_class.without_hidden).not_to include(hidden_merge_request)
+      end
+
+      context 'when feature flag is disabled' do
+        before do
+          stub_feature_flags(hide_merge_requests_from_banned_users: false)
+        end
+
+        it 'returns public and hidden issuables' do
+          expect(described_class.without_hidden).to include(hidden_merge_request)
+        end
       end
     end
 
@@ -418,15 +318,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
         end
       end
     end
-  end
-
-  describe '#squash_option' do
-    let(:merge_request) { build(:merge_request, project: project) }
-    let(:project_setting) { project.project_setting }
-
-    subject { merge_request.squash_option }
-
-    it { is_expected.to eq(project_setting) }
   end
 
   describe '#squash?' do
@@ -742,32 +633,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       end
     end
 
-    describe '#reload_diff_if_branch_changed' do
-      subject(:update_mr) { merge_request.update!(update_params) }
-
-      let(:merge_request) { create(:merge_request, target_branch: 'fix', merge_status: :cannot_be_merged) }
-
-      context 'when the source branch changes' do
-        let(:update_params) { { source_branch: 'feature' } }
-
-        it 'calls reload diff service' do
-          expect(MergeRequests::ReloadDiffsService).to receive(:new).and_call_original
-
-          update_mr
-        end
-      end
-
-      context 'when the target branch changes' do
-        let(:update_params) { { target_branch: 'feature' } }
-
-        it 'calls reload diff service' do
-          expect(MergeRequests::ReloadDiffsService).to receive(:new).and_call_original
-
-          update_mr
-        end
-      end
-    end
-
     describe '#ensure_merge_request_metrics' do
       let(:merge_request) { create(:merge_request) }
 
@@ -882,20 +747,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
 
       it 'returns empty result' do
         expect(by_commit_sha).to be_empty
-      end
-    end
-
-    context 'when commit_sha_scope_logger is disabled' do
-      let(:sha) { 'b83d6e391c22777fca1ed3012fce84f633d7fed0' }
-
-      before do
-        stub_feature_flags(commit_sha_scope_logger: false)
-      end
-
-      it 'does not log' do
-        expect(Gitlab::AppLogger).not_to receive(:info)
-
-        by_commit_sha
       end
     end
   end
@@ -1031,20 +882,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       end
 
       it { is_expected.to eq([merge_request]) }
-    end
-
-    context 'when commit_sha_scope_logger is disabled' do
-      let(:sha) { 'b83d6e391c22777fca1ed3012fce84f633d7fed0' }
-
-      before do
-        stub_feature_flags(commit_sha_scope_logger: false)
-      end
-
-      it 'does not log' do
-        expect(Gitlab::AppLogger).not_to receive(:info)
-
-        subject
-      end
     end
   end
 
@@ -1326,10 +1163,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
   end
 
   describe '#visible_closing_issues_for' do
-    let_it_be(:group) { create(:group, :public) }
-    let_it_be(:project_without_auto_close) { create(:project, :public, group: group, autoclose_referenced_issues: false) }
-    let_it_be(:group_issue) { create(:issue, :group_level, namespace: group) }
-    let_it_be(:no_close_issue) { create(:issue, project: project_without_auto_close) }
     let(:guest) { create(:user) }
     let(:developer) { create(:user) }
     let(:issue_1) { create(:issue, project: subject.source_project) }
@@ -1337,14 +1170,9 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
     let(:confidential_issue) { create(:issue, :confidential, project: subject.source_project) }
 
     before do
-      group.add_developer(subject.author) # rubocop:disable RSpec/BeforeAllRoleAssignment -- Subject can't be referenced in a before context
       subject.project.add_developer(subject.author)
       subject.target_branch = subject.project.default_branch
-      commit = double(
-        'commit1',
-        safe_message: "Fixes #{issue_1.to_reference} #{issue_2.to_reference} #{confidential_issue.to_reference} " \
-          "Closes #{group_issue.to_reference(full: true)} Closes #{no_close_issue.to_reference(full: true)}"
-      )
+      commit = double('commit1', safe_message: "Fixes #{issue_1.to_reference} #{issue_2.to_reference} #{confidential_issue.to_reference}")
       allow(subject).to receive(:commits).and_return([commit])
     end
 
@@ -1354,7 +1182,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       subject.cache_merge_request_closes_issues!
 
       expect(subject.visible_closing_issues_for(guest)).to match_array([issue_1, issue_2])
-      expect(subject.visible_closing_issues_for(nil)).to be_empty
     end
 
     it 'shows only allowed issues to developer' do
@@ -1363,30 +1190,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       subject.cache_merge_request_closes_issues!
 
       expect(subject.visible_closing_issues_for(developer)).to match_array([issue_1, confidential_issue, issue_2])
-      expect(subject.visible_closing_issues_for(nil)).to be_empty
-    end
-
-    it 'isolates cache per user so each role sees its own issues' do
-      project.add_guest(guest)
-      project.add_developer(developer)
-      subject.cache_merge_request_closes_issues!
-
-      # Call in one order
-      developer_view_first = subject.visible_closing_issues_for(developer)
-      guest_view_first = subject.visible_closing_issues_for(guest)
-
-      expect(developer_view_first).to match_array([issue_1, issue_2, confidential_issue])
-      expect(guest_view_first).to match_array([issue_1, issue_2])
-
-      # Reset memoization
-      subject.clear_memoization(:visible_closing_issues_for) # Specific to strong_memoize
-
-      # Call in reverse order on the same instance after clearing memoization
-      guest_view_second = subject.visible_closing_issues_for(guest)
-      developer_view_second = subject.visible_closing_issues_for(developer)
-
-      expect(guest_view_second).to match_array([issue_1, issue_2])
-      expect(developer_view_second).to match_array([issue_1, issue_2, confidential_issue])
     end
 
     context 'when external issue tracker is enabled' do
@@ -1400,7 +1203,7 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       end
 
       it 'calls non #closes_issues to retrieve data' do
-        expect(subject).to receive(:closes_issues).and_call_original
+        expect(subject).to receive(:closes_issues)
         expect(subject).not_to receive(:cached_closes_issues)
 
         subject.visible_closing_issues_for
@@ -1445,12 +1248,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
           issue_referenced_in_mr_commit_msg
         )
       end
-
-      it 'calls commits with load_from_gitaly: true' do
-        expect(merge_request).to receive(:commits).with(load_from_gitaly: true).and_call_original
-
-        related_issues
-      end
     end
 
     context 'for developer' do
@@ -1469,11 +1266,11 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
     end
   end
 
-  describe '#cache_merge_request_closes_issues!', :aggregate_failures do
-    let_it_be_with_reload(:issue) { create(:issue, project: project) }
+  describe '#cache_merge_request_closes_issues!' do
+    let(:issue) { create(:issue, project: subject.project) }
 
     before do
-      project.add_developer(subject.author)
+      subject.project.add_developer(subject.author)
       subject.target_branch = subject.project.default_branch
     end
 
@@ -1482,21 +1279,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       allow(subject).to receive(:commits).and_return([commit])
 
       expect { subject.cache_merge_request_closes_issues!(subject.author) }.to change(subject.merge_requests_closing_issues, :count).by(1)
-      expect(subject.merge_requests_closing_issues.last).to have_attributes(
-        issue: issue,
-        merge_request_id: subject.id,
-        from_mr_description: true
-      )
-    end
-
-    it 'works with work item references', :aggregate_failures do
-      work_item_url = Gitlab::Routing.url_helpers.project_work_item_url(issue.project, issue)
-      commit = double('commit1', safe_message: "Fixes #{work_item_url}")
-      allow(subject).to receive(:commits).and_return([commit])
-
-      expect { subject.cache_merge_request_closes_issues!(subject.author) }.to change {
-        subject.merge_requests_closing_issues.count
-      }.by(1)
       expect(subject.merge_requests_closing_issues.last).to have_attributes(
         issue: issue,
         merge_request_id: subject.id,
@@ -1588,37 +1370,14 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
           .not_to change(subject.merge_requests_closing_issues, :count)
       end
 
-      it 'caches issues from another project with issues enabled even if autoclose_referenced_issues is disabled' do
-        project = create(:project, :public, issues_enabled: true, autoclose_referenced_issues: false)
+      it 'caches issues from another project with issues enabled' do
+        project = create(:project, :public, issues_enabled: true)
         issue = create(:issue, project: project)
         commit = double('commit1', safe_message: "Fixes #{issue.to_reference(full: true)}")
         allow(subject).to receive(:commits).and_return([commit])
 
         expect { subject.cache_merge_request_closes_issues!(subject.author) }
           .to change(subject.merge_requests_closing_issues, :count).by(1)
-      end
-    end
-  end
-
-  describe '#source_branch_ref' do
-    using RSpec::Parameterized::TableSyntax
-
-    where(:or_sha, :source_branch, :source_branch_sha, :expected) do
-      true | nil | 'sha' | 'sha'
-      true | 'branch' | 'sha' | 'sha'
-      true | 'branch' | nil | 'refs/heads/branch'
-      false | nil | 'sha' | nil
-      false | 'branch' | 'sha' | 'refs/heads/branch'
-      false | 'branch' | 'sha' | 'refs/heads/branch'
-    end
-
-    with_them do
-      specify do
-        merge_request = build(:merge_request, source_branch:)
-        merge_request.source_branch_sha = source_branch_sha
-        result = merge_request.source_branch_ref(or_sha:)
-
-        expect(result).to eq(expected)
       end
     end
   end
@@ -1924,64 +1683,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
     end
   end
 
-  describe '#diff_stats memoization' do
-    let_it_be(:project) { create(:project, :repository) }
-    let(:old_sha) { 'abc123' }
-    let(:new_sha) { 'def456' }
-
-    let(:mr) do
-      create(:merge_request, source_project: project, target_project: project)
-    end
-
-    let(:old_stats) { double(real_size: 42) }
-    let(:new_stats) { double(real_size: 99) }
-
-    before do
-      # stub the diff_refs so base_sha and head_sha both return old_sha initially
-      allow(mr).to receive_message_chain(:diff_refs, :base_sha).and_return(old_sha)
-      allow(mr).to receive_message_chain(:diff_refs, :head_sha).and_return(old_sha)
-
-      allow(project.repository)
-        .to receive(:diff_stats)
-        .with(old_sha, old_sha)
-        .and_return(old_stats)
-
-      allow(project.repository)
-        .to receive(:diff_stats)
-        .with(new_sha, new_sha)
-        .and_return(new_stats)
-    end
-
-    it 'caches the first call, then clears cache and fetches new stats when branch changes' do
-      # first call hits the repo
-      expect(mr.diff_stats.real_size).to eq(42)
-      # second call uses the cache
-      expect(mr.diff_stats.real_size).to eq(42)
-
-      # verify repo.diff_stats was called exactly once with the old SHA
-      expect(project.repository)
-        .to have_received(:diff_stats)
-        .once
-        .with(old_sha, old_sha)
-
-      # now simulate a branch update (which should clear the memo)
-      mr.update!(source_branch: 'new-branch')
-      allow(mr).to receive_message_chain(:diff_refs, :base_sha).and_return(new_sha)
-      allow(mr).to receive_message_chain(:diff_refs, :head_sha).and_return(new_sha)
-
-      # first call after branch change hits the repo again
-      expect(mr.diff_stats.real_size).to eq(99)
-      # second call uses the fresh cache
-      expect(mr.diff_stats.real_size).to eq(99)
-
-      # verify repo.diff_stats was called once with the new SHA
-      expect(project.repository)
-        .to have_received(:diff_stats)
-        .once
-        .with(new_sha, new_sha)
-    end
-  end
-
   describe '#modified_paths' do
     let(:paths) { double(:paths) }
 
@@ -2038,46 +1739,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       it 'returns affected file paths for merge_request_diff' do
         expect(merge_request.modified_paths).to eq(paths)
       end
-    end
-  end
-
-  describe '#changed_paths' do
-    let(:commits) { [double(:commit)] }
-    let(:changed_paths) { [double(:changed_path, path: 'path.rb')] }
-    let(:merge_request) { build(:merge_request, id: 1, project: project) }
-
-    before do
-      allow(merge_request).to receive(:commits).and_return(commits)
-    end
-
-    it 'fetches the changed paths from gitaly' do
-      expect(project.repository)
-        .to receive(:find_changed_paths).with(commits, merge_commit_diff_mode: :all_parents)
-        .once.and_return(changed_paths)
-      expect(merge_request.changed_paths).to eq(changed_paths)
-    end
-
-    it 'uses a cache', :request_store do
-      expect(project.repository).to receive(:find_changed_paths).once
-
-      2.times { merge_request.changed_paths }
-    end
-
-    it 'uses a different cache for different MRs', :request_store do
-      merge_request_2 = build(:merge_request, id: 2, project: project)
-      expect(project.repository).to receive(:find_changed_paths).twice
-      merge_request.changed_paths
-      merge_request_2.changed_paths
-    end
-
-    it 'invalidates the cache when the diff_head_sha changes', :request_store do
-      expect(project.repository).to receive(:find_changed_paths).twice
-
-      2.times { merge_request.changed_paths }
-
-      allow(merge_request).to receive(:diff_head_sha).and_return('new_sha')
-
-      2.times { merge_request.changed_paths }
     end
   end
 
@@ -2171,13 +1832,13 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       expect(subject.closes_issues).to be_empty
     end
 
-    it 'does not ignore referenced issues when auto-close is disabled' do
+    it 'ignores referenced issues when auto-close is disabled' do
       subject.project.update!(autoclose_referenced_issues: false)
 
       allow(subject.project).to receive(:default_branch)
         .and_return(subject.target_branch)
 
-      expect(subject.closes_issues).to contain_exactly(issue0, issue1)
+      expect(subject.closes_issues).to be_empty
     end
   end
 
@@ -2559,23 +2220,15 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
   describe "#auto_merge_strategy" do
     subject { merge_request.auto_merge_strategy }
 
-    let(:merge_request) { create(:merge_request, :merge_when_checks_pass) }
+    let(:merge_request) { create(:merge_request, :merge_when_pipeline_succeeds) }
 
-    it { is_expected.to eq('merge_when_checks_pass') }
+    it { is_expected.to eq('merge_when_pipeline_succeeds') }
 
     context 'when auto merge is disabled' do
       let(:merge_request) { create(:merge_request) }
 
       it { is_expected.to be_nil }
     end
-  end
-
-  describe '#default_auto_merge_strategy' do
-    subject { merge_request.default_auto_merge_strategy }
-
-    let(:merge_request) { create(:merge_request, :merge_when_checks_pass) }
-
-    it { is_expected.to eq(AutoMergeService::STRATEGY_MERGE_WHEN_CHECKS_PASS) }
   end
 
   describe '#committers' do
@@ -2923,27 +2576,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
         end
       end
     end
-
-    context 'when the MR is merged and there is a pipeline schedule source' do
-      let(:sha)               { subject.target_project.commit.id }
-      let(:pipeline)          { create(:ci_empty_pipeline, sha: sha, ref: subject.target_branch, project: subject.target_project) }
-      let(:schedule_pipeline) { create(:ci_empty_pipeline, sha: sha, ref: subject.target_branch, project: subject.target_project, source: :schedule) }
-
-      before do
-        stub_feature_flags(source_filter_pipelines: true)
-        subject.mark_as_merged!
-      end
-
-      context 'and merged_commit_sha is present' do
-        before do
-          subject.update_attribute(:merged_commit_sha, pipeline.sha)
-        end
-
-        it 'returns the pipeline associated with that merge request' do
-          expect(subject.merge_pipeline).to eq(pipeline)
-        end
-      end
-    end
   end
 
   describe '#has_ci?' do
@@ -3181,32 +2813,15 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
     end
 
     context 'when head pipeline is not finished and has terraform reports' do
+      before do
+        stub_feature_flags(mr_show_reports_immediately: false)
+      end
+
       it 'returns true' do
         merge_request = create(:merge_request, :with_terraform_reports)
         merge_request.diff_head_pipeline.update!(status: :running)
 
-        expect(merge_request.has_terraform_reports?).to be_falsey
-      end
-    end
-
-    context 'when child pipeline has terraform reports' do
-      let_it_be(:merge_request_with_pipeline) { create(:merge_request, :with_head_pipeline) }
-      let_it_be(:child_pipeline) { create(:ci_pipeline, :with_terraform_reports, child_of: merge_request_with_pipeline.head_pipeline) }
-
-      it 'returns true even if head pipeline does not have reports' do
-        merge_request_with_pipeline.head_pipeline.update!(status: :success)
-
-        expect(merge_request_with_pipeline.has_terraform_reports?).to be_truthy
-      end
-
-      context 'when FF show_child_reports_in_mr_page is disabled' do
-        before do
-          stub_feature_flags(show_child_reports_in_mr_page: false)
-        end
-
-        it 'does not take into account child pipeline reports' do
-          expect(merge_request_with_pipeline.has_terraform_reports?).to be_falsey
-        end
+        expect(merge_request.has_terraform_reports?).to be_truthy
       end
     end
   end
@@ -4114,9 +3729,7 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
 
       with_them do
         it 'overrides mergeable_ci_state?' do
-          allow_next_instance_of(MergeRequests::Mergeability::CheckCiStatusService) do |check|
-            allow(check).to receive(:mergeable_ci_state?).and_return(mergeable_ci_state)
-          end
+          allow(subject).to receive(:mergeable_ci_state?) { mergeable_ci_state }
 
           expect(subject.mergeable?(skip_ci_check: skip_ci_check)).to eq(expected_mergeable)
         end
@@ -4171,41 +3784,18 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
         )
       end
 
-      context 'when rebase_on_merge_automatic is true' do
-        where(:should_be_rebased, :skip_rebase_check) do
-          false | false
-          false | true
-          true  | false
-          true  | true
-        end
-
-        with_them do
-          it 'does not take into account the mergeability check and always returns true' do
-            allow(subject).to receive(:should_be_rebased?) { should_be_rebased }
-
-            expect(subject.mergeable?(skip_rebase_check: skip_rebase_check)).to eq(true)
-          end
-        end
+      where(:should_be_rebased, :skip_rebase_check, :expected_mergeable) do
+        false | false | true
+        false | true  | true
+        true  | false | false
+        true  | true  | true
       end
 
-      context 'when rebase_on_merge_automatic is false' do
-        before do
-          stub_feature_flags(rebase_on_merge_automatic: false)
-        end
+      with_them do
+        it 'overrides should_be_rebased?' do
+          allow(subject).to receive(:should_be_rebased?) { should_be_rebased }
 
-        where(:should_be_rebased, :skip_rebase_check, :expected_mergeable) do
-          false | false | true
-          false | true  | true
-          true  | false | false
-          true  | true  | true
-        end
-
-        with_them do
-          it 'overrides should_be_rebased?' do
-            allow(subject).to receive(:should_be_rebased?) { should_be_rebased }
-
-            expect(subject.mergeable?(skip_rebase_check: skip_rebase_check)).to eq(expected_mergeable)
-          end
+          expect(subject.mergeable?(skip_rebase_check: skip_rebase_check)).to eq(expected_mergeable)
         end
       end
     end
@@ -4228,18 +3818,19 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
     context 'when auto_merge_requested is true' do
       let(:options) { { auto_merge_requested: true, auto_merge_strategy: auto_merge_strategy } }
 
-      where(:auto_merge_strategy, :skip_checks) do
-        ''                                                      | false
-        AutoMergeService::STRATEGY_MERGE_WHEN_CHECKS_PASS       | true
+      where(:auto_merge_strategy, :skip_approved_check, :skip_draft_check, :skip_blocked_check,
+        :skip_discussions_check, :skip_external_status_check, :skip_requested_changes_check, :skip_jira_check) do
+        ''                                                      | false | false | false | false | false | false | false
+        AutoMergeService::STRATEGY_MERGE_WHEN_PIPELINE_SUCCEEDS | false | false | false | false | false | false | false
+        AutoMergeService::STRATEGY_MERGE_WHEN_CHECKS_PASS       | true | true | true | true | true | true | true
       end
 
       with_them do
         it do
-          is_expected.to include(skip_approved_check: skip_checks, skip_draft_check: skip_checks,
-            skip_blocked_check: skip_checks, skip_discussions_check: skip_checks,
-            skip_external_status_check: skip_checks, skip_requested_changes_check: skip_checks,
-            skip_jira_check: skip_checks, skip_security_policy_check: skip_checks,
-            skip_merge_time_check: skip_checks)
+          is_expected.to include(skip_approved_check: skip_approved_check, skip_draft_check: skip_draft_check,
+            skip_blocked_check: skip_blocked_check, skip_discussions_check: skip_discussions_check,
+            skip_external_status_check: skip_external_status_check, skip_requested_changes_check: skip_requested_changes_check,
+            skip_jira_check: skip_jira_check)
         end
       end
     end
@@ -4309,9 +3900,7 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
     subject { create(:merge_request) }
 
     it 'checks if merge request can be merged' do
-      allow_next_instance_of(MergeRequests::Mergeability::CheckCiStatusService) do |check|
-        allow(check).to receive(:mergeable_ci_state?).and_return(true)
-      end
+      allow(subject).to receive(:mergeable_ci_state?) { true }
       expect(subject).to receive(:check_mergeability)
 
       subject.mergeable?
@@ -4355,9 +3944,7 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       context 'when #mergeable_ci_state? is false' do
         before do
           allow(subject.project).to receive(:only_allow_merge_if_pipeline_succeeds?) { true }
-          allow_next_instance_of(MergeRequests::Mergeability::CheckCiStatusService) do |check|
-            allow(check).to receive(:mergeable_ci_state?).and_return(false)
-          end
+          allow(subject).to receive(:mergeable_ci_state?) { false }
         end
 
         it 'returns false' do
@@ -4487,29 +4074,30 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
     end
   end
 
-  describe '#has_ci_enabled?', :clean_gitlab_redis_shared_state do
-    let_it_be(:mr) { create(:merge_request, source_project: project) }
-    let_it_be(:project) { create(:project, :auto_devops, only_allow_merge_if_pipeline_succeeds: false) }
+  describe '#has_ci_enabled?' do
+    subject { build(:merge_request, source_project: project) }
+
+    let(:project) { build(:project, :auto_devops, only_allow_merge_if_pipeline_succeeds: false) }
     let(:mr_ci) { true }
+    let(:project_ci) { true }
 
     before do
-      allow(mr).to receive(:has_ci?).and_return(mr_ci)
+      allow(subject).to receive(:has_ci?).and_return(mr_ci)
+      allow(project).to receive(:has_ci?).and_return(project_ci)
     end
 
     context 'when MR has_ci? is true' do
-      context 'when pipeline has a creation request' do
-        before do
-          Ci::PipelineCreation::Requests.start_for_merge_request(mr)
-        end
-
+      context 'when project has_ci? is true' do
         it 'returns true' do
-          expect(mr.has_ci_enabled?).to eq(true)
+          expect(subject.has_ci_enabled?).to eq(true)
         end
       end
 
-      context 'when pipeline has no creation request' do
-        it 'returns true' do
-          expect(mr.has_ci_enabled?).to eq(true)
+      context 'when project has_ci? is false' do
+        let(:project_ci) { false }
+
+        it 'returns false' do
+          expect(subject.has_ci_enabled?).to eq(true)
         end
       end
     end
@@ -4517,47 +4105,193 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
     context 'when MR has_ci? is false' do
       let(:mr_ci) { false }
 
-      context 'when pipeline has a creation request' do
-        before do
-          Ci::PipelineCreation::Requests.start_for_merge_request(mr)
-        end
-
+      context 'when project has_ci? is true' do
         it 'returns true' do
-          expect(mr.has_ci_enabled?).to eq(true)
+          expect(subject.has_ci_enabled?).to eq(true)
         end
       end
 
-      context 'when pipeline has no creation request' do
+      context 'when project has_ci? is false' do
+        let(:project_ci) { false }
+
         it 'returns false' do
-          expect(mr.has_ci_enabled?).to eq(false)
+          expect(subject.has_ci_enabled?).to eq(false)
         end
       end
     end
   end
 
-  describe '#pipeline_creating?' do
-    let(:pipeline_creating) { subject.pipeline_creating? }
+  describe '#mergeable_ci_state?' do
+    let(:pipeline) { build(:ci_empty_pipeline) }
 
     before do
-      allow(Ci::PipelineCreation::Requests)
-        .to receive(:pipeline_creating_for_merge_request?)
-        .with(subject)
-        .and_return(creating)
+      allow(subject).to receive(:head_pipeline) { pipeline }
     end
 
-    context 'when pipeline creating request is true' do
-      let(:creating) { true }
+    context 'when the auto merge strategy is merge when checks pass and project has ci' do
+      subject { build(:merge_request, source_project: project, auto_merge_strategy: ::AutoMergeService::STRATEGY_MERGE_WHEN_CHECKS_PASS, auto_merge_enabled: true) }
 
-      it 'is true' do
-        expect(pipeline_creating).to eq true
+      let(:project) { build(:project, :auto_devops, only_allow_merge_if_pipeline_succeeds: false) }
+
+      before do
+        allow(subject).to receive(:has_ci_enabled?).and_return(true)
+      end
+
+      context 'and a failed pipeline is associated' do
+        before do
+          pipeline.status = 'failed'
+        end
+
+        it { expect(subject.mergeable_ci_state?).to be_falsey }
+      end
+
+      context 'and a successful pipeline is associated' do
+        before do
+          pipeline.status = 'success'
+          allow(subject).to receive(:head_pipeline) { pipeline }
+        end
+
+        it { expect(subject.mergeable_ci_state?).to be_truthy }
+      end
+
+      context 'and a skipped pipeline is associated' do
+        before do
+          pipeline.status = 'skipped'
+          allow(subject).to receive(:head_pipeline).and_return(pipeline)
+        end
+
+        it { expect(subject.mergeable_ci_state?).to be_falsey }
+
+        context 'when project allows skipped pipelines' do
+          before do
+            project.allow_merge_on_skipped_pipeline = true
+          end
+
+          it { expect(subject.mergeable_ci_state?).to be_truthy }
+        end
+      end
+
+      context 'when no pipeline is associated' do
+        before do
+          allow(subject).to receive(:head_pipeline).and_return(nil)
+        end
+
+        it { expect(subject.mergeable_ci_state?).to be_falsey }
       end
     end
 
-    context 'when pipeline creating request is false' do
-      let(:creating) { false }
+    context 'when it is only allowed to merge when build is green' do
+      subject { build(:merge_request, source_project: project) }
 
-      it 'is false' do
-        expect(pipeline_creating).to eq false
+      let(:project) { build(:project, :repository, only_allow_merge_if_pipeline_succeeds: true) }
+
+      context 'and a failed pipeline is associated' do
+        before do
+          pipeline.status = 'failed'
+        end
+
+        it { expect(subject.mergeable_ci_state?).to be_falsey }
+      end
+
+      context 'and a successful pipeline is associated' do
+        before do
+          pipeline.status = 'success'
+        end
+
+        it { expect(subject.mergeable_ci_state?).to be_truthy }
+      end
+
+      context 'and a skipped pipeline is associated' do
+        before do
+          pipeline.status = 'skipped'
+        end
+
+        it { expect(subject.mergeable_ci_state?).to be_falsey }
+      end
+
+      context 'when no pipeline is associated' do
+        before do
+          allow(subject).to receive(:head_pipeline).and_return(nil)
+        end
+
+        it { expect(subject.mergeable_ci_state?).to be_falsey }
+      end
+    end
+
+    context 'when it is only allowed to merge when build is green or skipped' do
+      let(:project) { build(:project, :repository, only_allow_merge_if_pipeline_succeeds: true, allow_merge_on_skipped_pipeline: true) }
+
+      subject { build(:merge_request, source_project: project) }
+
+      context 'and a failed pipeline is associated' do
+        before do
+          pipeline.status = 'failed'
+          allow(subject).to receive(:head_pipeline).and_return(pipeline)
+        end
+
+        it { expect(subject.mergeable_ci_state?).to be_falsey }
+      end
+
+      context 'and a successful pipeline is associated' do
+        before do
+          pipeline.status = 'success'
+        end
+
+        it { expect(subject.mergeable_ci_state?).to be_truthy }
+      end
+
+      context 'and a skipped pipeline is associated' do
+        before do
+          pipeline.status = 'skipped'
+        end
+
+        it { expect(subject.mergeable_ci_state?).to be_truthy }
+      end
+
+      context 'when no pipeline is associated' do
+        before do
+          allow(subject).to receive(:head_pipeline).and_return(nil)
+        end
+
+        it { expect(subject.mergeable_ci_state?).to be_falsey }
+      end
+    end
+
+    context 'when merges are not restricted to green builds' do
+      let(:project) { build(:project, :repository, only_allow_merge_if_pipeline_succeeds: false) }
+
+      subject { build(:merge_request, source_project: project) }
+
+      context 'and a failed pipeline is associated' do
+        before do
+          pipeline.statuses << build(:commit_status, status: 'failed', project: project)
+        end
+
+        it { expect(subject.mergeable_ci_state?).to be_truthy }
+      end
+
+      context 'when no pipeline is associated' do
+        before do
+          allow(subject).to receive(:head_pipeline) { nil }
+        end
+
+        it { expect(subject.mergeable_ci_state?).to be_truthy }
+      end
+
+      context 'and a skipped pipeline is associated' do
+        before do
+          pipeline.status = 'skipped'
+        end
+
+        it { expect(subject.mergeable_ci_state?).to be_truthy }
+      end
+
+      context 'when no pipeline is associated' do
+        before do
+          allow(subject).to receive(:head_pipeline).and_return(nil)
+        end
+
+        it { expect(subject.mergeable_ci_state?).to be_truthy }
       end
     end
   end
@@ -5045,6 +4779,16 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
     end
   end
 
+  describe '#use_merge_base_pipeline_for_comparison?' do
+    let(:project) { create(:project, :public, :repository) }
+    let(:merge_request) { create(:merge_request, :with_codequality_reports, source_project: project) }
+    let(:service_class) { Ci::CompareReportsBaseService }
+
+    subject { merge_request.use_merge_base_pipeline_for_comparison?(service_class) }
+
+    it { is_expected.to eq(false) }
+  end
+
   describe '#comparison_base_pipeline' do
     subject(:pipeline) { merge_request.comparison_base_pipeline(service_class) }
 
@@ -5060,44 +4804,52 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       )
     end
 
-    context 'when merge request has a merge request pipeline' do
-      let(:merge_request) do
-        create(:merge_request, :with_merge_request_pipeline, source_project: project)
+    before do
+      allow(merge_request).to receive(:use_merge_base_pipeline_for_comparison?)
+        .with(service_class).and_return(uses_merge_base)
+    end
+
+    context 'when service class uses merge base pipeline' do
+      let(:uses_merge_base) { true }
+
+      context 'when merge request has a merge request pipeline' do
+        let(:merge_request) do
+          create(:merge_request, :with_merge_request_pipeline, source_project: project)
+        end
+
+        let!(:merge_base_pipeline) do
+          create(:ci_pipeline, project: project, ref: merge_request.target_branch, sha: merge_request.target_branch_sha)
+        end
+
+        before do
+          merge_request.update_head_pipeline
+        end
+
+        it 'returns the merge_base_pipeline' do
+          expect(pipeline).to eq(merge_base_pipeline)
+        end
       end
 
-      let!(:merge_base_pipeline) do
-        create(:ci_pipeline, project: project, ref: merge_request.target_branch, sha: merge_request.target_branch_sha)
-      end
-
-      before do
-        merge_request.update_head_pipeline
-      end
-
-      it 'returns the merge_base_pipeline' do
-        expect(pipeline).to eq(merge_base_pipeline)
+      it 'returns the base_pipeline when merge does not have a merge request pipeline' do
+        expect(pipeline).to eq(base_pipeline)
       end
     end
 
-    it 'returns the base_pipeline when merge does not have a merge request pipeline' do
-      expect(pipeline).to eq(base_pipeline)
-    end
+    context 'when service_class does not use merge base pipeline' do
+      let(:uses_merge_base) { false }
 
-    context 'when there is no base pipeline' do
-      let!(:start_pipeline) do
-        create(:ci_pipeline,
-          :success,
-          project: project,
-          ref: merge_request.target_branch,
-          sha: merge_request.diff_start_sha
-        )
+      it 'returns the base_pipeline' do
+        expect(pipeline).to eq(base_pipeline)
       end
 
-      before do
-        base_pipeline.destroy!
-      end
+      context 'when merge request has a merge request pipeline' do
+        let(:merge_request) do
+          create(:merge_request, :with_merge_request_pipeline, source_project: project)
+        end
 
-      it 'returns the start pipeline' do
-        expect(pipeline).to eq(start_pipeline)
+        it 'returns the base pipeline' do
+          expect(pipeline).to eq(base_pipeline)
+        end
       end
     end
   end
@@ -5222,12 +4974,7 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
     end
 
     context 'when the diff refs are for a comparison between merge request versions' do
-      let(:diff_refs) do
-        ::MergeRequests::MergeRequestDiffComparison
-          .new(merge_request_diff3)
-          .compare_with(merge_request_diff1.head_commit_sha)
-          .diff_refs
-      end
+      let(:diff_refs) { merge_request_diff3.compare_with(merge_request_diff1.head_commit_sha).diff_refs }
 
       it 'returns the diff ID and start sha of the versions to compare' do
         expect(subject.version_params_for(diff_refs)).to eq(diff_id: merge_request_diff3.id, start_sha: merge_request_diff1.head_commit_sha)
@@ -5244,36 +4991,19 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
   end
 
   describe '#fetch_ref!' do
-    let_it_be(:project) { create(:project, :repository) }
-    let(:merge_request) { create(:merge_request, source_project: project) }
+    let(:project) { create(:project, :repository) }
 
-    before_all do
-      repository = project.repository
-      repository.add_branch(project.creator, 'ambiguous', 'feature')
-      repository.add_tag(project.creator, 'ambiguous', 'master')
-    end
+    subject { create(:merge_request, source_project: project) }
 
     it 'fetches the ref and expires the ancestor cache' do
-      expect { merge_request.target_project.repository.delete_refs(merge_request.ref_path) }.not_to raise_error
+      expect { subject.target_project.repository.delete_refs(subject.ref_path) }.not_to raise_error
 
-      expect(project.repository).to receive(:expire_ancestor_cache).with(merge_request.target_branch_sha, merge_request.diff_head_sha).and_call_original
-      expect(merge_request).to receive(:expire_ancestor_cache).and_call_original
+      expect(project.repository).to receive(:expire_ancestor_cache).with(subject.target_branch_sha, subject.diff_head_sha).and_call_original
+      expect(subject).to receive(:expire_ancestor_cache).and_call_original
 
-      merge_request.fetch_ref!
+      subject.fetch_ref!
 
-      expect(merge_request.target_project.repository.ref_exists?(merge_request.ref_path)).to be_truthy
-    end
-
-    context 'when source branch is ambiguous' do
-      let(:merge_request) { create(:merge_request, source_project: project, source_branch: 'ambiguous') }
-
-      it 'fetches the branch, not the tag' do
-        merge_request.fetch_ref!
-
-        ref_path_sha = merge_request.target_project.commit(merge_request.ref_path).sha
-        expect(ref_path_sha).to eq(merge_request.source_branch_sha)
-        expect(ref_path_sha).not_to eq(project.commit('refs/tags/ambiguous').sha)
-      end
+      expect(subject.target_project.repository.ref_exists?(subject.ref_path)).to be_truthy
     end
   end
 
@@ -5322,8 +5052,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       context 'when transaction is not committed' do
         it_behaves_like 'transition not triggering mergeRequestMergeStatusUpdated GraphQL subscription' do
           def transition!
-            subject
-
             MergeRequest.transaction do
               super
 
@@ -5614,7 +5342,7 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
 
     describe 'transition to closed' do
       context 'with merge error' do
-        subject { create(:merge_request, source_project: project, merge_error: 'merge error') }
+        subject { create(:merge_request, merge_error: 'merge error') }
 
         it 'clears merge error' do
           subject.close!
@@ -5648,7 +5376,7 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
         end
 
         it "doesn't set first_contribution not first contribution" do
-          create(:merged_merge_request, source_project: project, author: new_user)
+          create(:merged_merge_request, author: new_user)
 
           subject.mark_as_merged
 
@@ -6037,7 +5765,7 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
     end
   end
 
-  describe '#in_locked_state', :clean_gitlab_redis_shared_state do
+  describe '#in_locked_state' do
     let(:merge_request) { create(:merge_request, :opened) }
 
     context 'when the merge request does not change state' do
@@ -6046,12 +5774,10 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
 
         merge_request.in_locked_state do
           expect(merge_request.locked?).to eq(true)
-          expect(Gitlab::MergeRequests::LockedSet.all).to eq([merge_request.id.to_s])
         end
 
         expect(merge_request.opened?).to eq(true)
         expect(merge_request.errors).to be_empty
-        expect(Gitlab::MergeRequests::LockedSet.all).to be_empty
       end
     end
 
@@ -6061,32 +5787,11 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
 
         merge_request.in_locked_state do
           expect(merge_request.locked?).to eq(true)
-          expect(Gitlab::MergeRequests::LockedSet.all).to eq([merge_request.id.to_s])
           merge_request.mark_as_merged!
         end
 
         expect(merge_request.merged?).to eq(true)
         expect(merge_request.errors).to be_empty
-        expect(Gitlab::MergeRequests::LockedSet.all).to be_empty
-      end
-    end
-
-    context 'when adding to locked set fails' do
-      before do
-        allow(merge_request)
-          .to receive(:add_to_locked_set)
-          .and_raise(Redis::BaseConnectionError)
-      end
-
-      it 'does not lock MR' do
-        expect do
-          merge_request.in_locked_state do
-            # Do nothing
-          end
-        end.to raise_error(Redis::BaseConnectionError)
-
-        expect(merge_request).not_to be_locked
-        expect(Gitlab::MergeRequests::LockedSet.all).to be_empty
       end
     end
   end
@@ -6143,8 +5848,7 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       it 'deletes all refs from the target project' do
         expect(merge_request.target_project.repository)
           .to receive(:delete_refs)
-          .with(merge_request.ref_path, merge_request.merge_ref_path, merge_request.train_ref_path,
-            merge_request.rebase_on_merge_path)
+          .with(merge_request.ref_path, merge_request.merge_ref_path, merge_request.train_ref_path)
 
         subject
       end
@@ -6161,18 +5865,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
         subject
       end
     end
-
-    context 'when removing only rebase_on_merge_path ref' do
-      let(:only) { :rebase_on_merge_path }
-
-      it 'deletes train ref from the target project' do
-        expect(merge_request.target_project.repository)
-          .to receive(:delete_refs)
-          .with(merge_request.rebase_on_merge_path)
-
-        subject
-      end
-    end
   end
 
   describe '.with_auto_merge_enabled' do
@@ -6181,7 +5873,7 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
     let!(:merge_request1) do
       create(
         :merge_request,
-        :merge_when_checks_pass,
+        :merge_when_pipeline_succeeds,
         target_project: project,
         target_branch: 'master',
         source_project: project,
@@ -6680,6 +6372,14 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       let_it_be(:author) { create(:user, :banned) }
 
       it { is_expected.to eq(true) }
+
+      context 'when the feature flag is disabled' do
+        before do
+          stub_feature_flags(hide_merge_requests_from_banned_users: false)
+        end
+
+        it { is_expected.to eq(false) }
+      end
     end
   end
 
@@ -6720,6 +6420,15 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       it 'returns true' do
         expect(merge_request.prepared?).to be_truthy
       end
+    end
+  end
+
+  describe 'prepare' do
+    it 'calls NewMergeRequestWorker' do
+      expect(NewMergeRequestWorker).to receive(:perform_async)
+        .with(subject.id, subject.author_id)
+
+      subject.prepare
     end
   end
 
@@ -6779,7 +6488,7 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
   describe '#missing_required_squash?' do
     using RSpec::Parameterized::TableSyntax
 
-    where(:squash, :require_squash, :expected) do
+    where(:squash, :project_requires_squash, :expected) do
       false | true  | true
       false | false | false
       true  | true  | false
@@ -6787,12 +6496,15 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
     end
 
     with_them do
-      let(:merge_request) { build_stubbed(:merge_request, squash: squash, project: project) }
+      let(:merge_request) { build_stubbed(:merge_request, squash: squash) }
 
       subject { merge_request.missing_required_squash? }
 
       before do
-        allow(project.project_setting).to receive(:squash_always?).and_return(require_squash)
+        allow(merge_request.target_project).to(
+          receive(:squash_always?)
+            .and_return(project_requires_squash)
+        )
       end
 
       it { is_expected.to eq(expected) }
@@ -7089,230 +6801,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       with_them do
         it { is_expected.to be expected }
       end
-    end
-  end
-
-  describe '#diffs_for_streaming' do
-    let(:base_diff) do
-      instance_double(
-        MergeRequestDiff,
-        diffs_for_streaming: ['base diff']
-      )
-    end
-
-    let(:head_diff) do
-      instance_double(
-        MergeRequestDiff,
-        diffs_for_streaming: ['HEAD diff']
-      )
-    end
-
-    let(:merge_request) { build_stubbed(:merge_request) }
-    let(:diffable_merge_ref?) { false }
-
-    before do
-      allow(merge_request)
-        .to receive(:diffable_merge_ref?)
-        .and_return(diffable_merge_ref?)
-
-      allow(merge_request)
-        .to receive(:merge_request_diff)
-        .and_return(base_diff)
-
-      allow(merge_request)
-        .to receive(:merge_head_diff)
-        .and_return(head_diff)
-    end
-
-    it 'returns diffs from base diff' do
-      expect(merge_request.diffs_for_streaming).to eq(['base diff'])
-    end
-
-    context 'when HEAD diff is diffable' do
-      let(:diffable_merge_ref?) { true }
-
-      it 'returns diffs from HEAD diff' do
-        expect(merge_request.diffs_for_streaming).to eq(['HEAD diff'])
-      end
-    end
-
-    context 'when block is given' do
-      let(:diff_refs) { instance_double(Gitlab::Diff::DiffRefs) }
-      let(:expected_block) { proc {} }
-      let(:repository) { merge_request.source_project.repository }
-
-      before do
-        allow(base_diff).to receive(:diff_refs).and_return(diff_refs)
-      end
-
-      it 'calls diffs_by_changed_paths with given offset' do
-        expect(repository).to receive(:diffs_by_changed_paths).with(diff_refs, 0) do |_, &block|
-          expect(block).to be(expected_block)
-        end
-
-        merge_request.diffs_for_streaming(&expected_block)
-      end
-
-      context 'when offset_index is given' do
-        let(:offset) { 5 }
-
-        it 'calls diffs_by_changed_paths with given offset' do
-          expect(repository).to receive(:diffs_by_changed_paths).with(diff_refs, offset) do |_, &block|
-            expect(block).to be(expected_block)
-          end
-
-          merge_request.diffs_for_streaming({ offset_index: offset }, &expected_block)
-        end
-      end
-    end
-  end
-
-  describe '#merge_exclusive_lease' do
-    let(:merge_request) { build_stubbed(:merge_request) }
-
-    it 'returns a Gitlab::ExclusiveLease instance' do
-      expect(merge_request.merge_exclusive_lease).to be_a(Gitlab::ExclusiveLease)
-    end
-  end
-
-  describe '#source_and_target_branches_exist?' do
-    let(:merge_request) { build_stubbed(:merge_request) }
-
-    before do
-      allow(merge_request).to receive(:source_branch_sha).and_return(source_branch_sha)
-      allow(merge_request).to receive(:target_branch_sha).and_return(target_branch_sha)
-    end
-
-    context 'when both source_branch_sha and target_branch_sha are present' do
-      let(:source_branch_sha) { 'abc123' }
-      let(:target_branch_sha) { 'def456' }
-
-      it 'returns true' do
-        expect(merge_request.source_and_target_branches_exist?).to eq(true)
-      end
-    end
-
-    context 'when source_branch_sha is nil' do
-      let(:source_branch_sha) { nil }
-      let(:target_branch_sha) { 'def456' }
-
-      it 'returns false' do
-        expect(merge_request.source_and_target_branches_exist?).to eq(false)
-      end
-    end
-
-    context 'when target_branch_sha is nil' do
-      let(:source_branch_sha) { 'abc123' }
-      let(:target_branch_sha) { nil }
-
-      it 'returns false' do
-        expect(merge_request.source_and_target_branches_exist?).to eq(false)
-      end
-    end
-  end
-
-  describe '#has_diffs?' do
-    let(:merge_request) { build_stubbed(:merge_request) }
-
-    before do
-      allow_next_instance_of(Gitlab::Git::Compare) do |compare|
-        allow(compare).to receive(:diffs).and_return(diff_collection)
-      end
-    end
-
-    context 'when Gitlab::Git::Compare#diffs returns `true` as `any?`' do
-      let(:diff_collection) { instance_double(Gitlab::Git::DiffCollection, any?: true) }
-
-      it 'returns true' do
-        expect(merge_request.has_diffs?).to eq(true)
-      end
-    end
-
-    context 'when Gitlab::Git::Compare#diffs returns `false` as `any?`' do
-      let(:diff_collection) { instance_double(Gitlab::Git::DiffCollection, any?: false) }
-
-      it 'returns false' do
-        expect(merge_request.has_diffs?).to eq(false)
-      end
-    end
-  end
-
-  describe '#add_to_locked_set' do
-    it 'calls Gitlab::MergeRequests::LockedSet.add' do
-      expect(Gitlab::MergeRequests::LockedSet)
-        .to receive(:add)
-        .with(subject.id, rescue_connection_error: false)
-
-      subject.add_to_locked_set
-    end
-
-    context 'when unstick_locked_merge_requests_redis is disabled' do
-      before do
-        stub_feature_flags(unstick_locked_merge_requests_redis: false)
-      end
-
-      it 'does not call Gitlab::MergeRequests::LockedSet.add' do
-        expect(Gitlab::MergeRequests::LockedSet).not_to receive(:add)
-
-        subject.add_to_locked_set
-      end
-    end
-  end
-
-  describe '#remove_from_locked_set' do
-    it 'calls Gitlab::MergeRequests::LockedSet.remove' do
-      expect(Gitlab::MergeRequests::LockedSet)
-        .to receive(:remove)
-        .with(subject.id)
-
-      subject.remove_from_locked_set
-    end
-
-    context 'when unstick_locked_merge_requests_redis is disabled' do
-      before do
-        stub_feature_flags(unstick_locked_merge_requests_redis: false)
-      end
-
-      it 'does not call Gitlab::MergeRequests::LockedSet.remove' do
-        expect(Gitlab::MergeRequests::LockedSet).not_to receive(:remove)
-
-        subject.remove_from_locked_set
-      end
-    end
-  end
-
-  describe '#first_diffs_slice' do
-    let_it_be(:project) { create(:project, :repository) }
-    let(:merge_request) { create(:merge_request, target_project: project, source_project: project) }
-    let_it_be(:limit) { 5 }
-
-    subject { merge_request.first_diffs_slice(limit) }
-
-    it 'returns limited diffs' do
-      expect(subject.count).to eq(limit)
-    end
-  end
-
-  describe '#squash_on_merge?' do
-    let(:merge_request) { build_stubbed(:merge_request) }
-
-    where(:squash_always, :squash_never, :squash, :expected) do
-      true  | false | false | true
-      true  | false | true  | true
-      false | true  | false | false
-      false | true  | true  | false
-      false | false | true  | true
-      false | false | false | false
-    end
-
-    with_them do
-      subject { merge_request.squash_on_merge? }
-
-      before do
-        allow(merge_request).to receive_messages(squash_always?: squash_always, squash_never?: squash_never, squash?: squash)
-      end
-
-      it { is_expected.to eq(expected) }
     end
   end
 end

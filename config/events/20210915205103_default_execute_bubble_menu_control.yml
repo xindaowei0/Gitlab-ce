@@ -1,15 +1,18 @@
 description: "Execute bubble menu control"
 category: default
 action: execute_bubble_menu_control
+label_description: "`content_editor`"
+property_description: ""
+value_description: ""
 extra_properties:
 identifiers:
-product_group: remote_development
+product_group: ide
 milestone: "14.2"
 introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/67363
+distributions:
+- ce
+- ee
 tiers:
 - free
 - premium
 - ultimate
-additional_properties:
-  label:
-    description: "`content_editor`"

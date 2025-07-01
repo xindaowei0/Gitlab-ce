@@ -4,10 +4,8 @@
  * Fixed: [name] in [link]:[line]
  */
 import { GlIcon, GlTooltipDirective } from '@gitlab/ui';
-import { renderMarkdown } from '~/notes/utils';
 import { s__ } from '~/locale';
 import ReportLink from '~/ci/reports/components/report_link.vue';
-import GlSafeHtmlDirective from '~/vue_shared/directives/safe_html';
 import { STATUS_SUCCESS, STATUS_NEUTRAL } from '~/ci/reports/constants';
 import { SEVERITY_CLASSES, SEVERITY_ICONS } from '../constants';
 
@@ -19,7 +17,6 @@ export default {
   },
   directives: {
     tooltip: GlTooltipDirective,
-    SafeHtml: GlSafeHtmlDirective,
   },
   props: {
     status: {
@@ -51,9 +48,6 @@ export default {
     severityLabel() {
       return this.$options.severityText[this.issueSeverity] || this.$options.severityText.unknown;
     },
-    renderMarkdown() {
-      return renderMarkdown(this.issueName);
-    },
   },
   severityText: {
     info: s__('severity|Info'),
@@ -66,14 +60,14 @@ export default {
 };
 </script>
 <template>
-  <div class="gl-mb-2 gl-mt-2 gl-flex gl-w-full">
+  <div class="gl-display-flex gl-mt-2 gl-mb-2 gl-w-full">
     <span :class="severityClass" class="gl-mr-5" data-testid="codequality-severity-icon">
       <gl-icon v-tooltip="severityLabel" :name="severityIcon" :size="12" />
     </span>
-    <div class="gl-grow">
+    <div class="gl-flex-grow-1">
       <div>
         <strong v-if="isStatusSuccess">{{ s__('ciReport|Fixed:') }}</strong>
-        <div v-safe-html="renderMarkdown" data-testid="codequality-name"></div>
+        {{ issueName }}
       </div>
 
       <report-link v-if="issue.path" :issue="issue" />

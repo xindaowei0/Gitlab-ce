@@ -4,7 +4,6 @@
 
 $tabs-holder-z-index: 250;
 $comparison-empty-state-height: 62px;
-$merge-request-sticky-header-height: 45px;
 
 .apply-suggestions-input-min-width {
   @include media-breakpoint-up(lg) {
@@ -55,8 +54,7 @@ $merge-request-sticky-header-height: 45px;
   }
 }
 
-.mr-list,
-.issuable-list {
+.mr-list {
   .merge-request {
     padding: 10px $gl-padding;
     display: flex;
@@ -123,7 +121,6 @@ $merge-request-sticky-header-height: 45px;
     margin-bottom: 0;
   }
 
-  // stylelint-disable-next-line gitlab/no-gl-class
   .gl-dropdown-custom-toggle {
     width: 100%;
   }
@@ -142,7 +139,6 @@ $merge-request-sticky-header-height: 45px;
   }
 }
 
-// stylelint-disable-next-line gitlab/no-gl-class
 .issuable-form-label-select-holder .gl-dropdown-toggle {
   @include media-breakpoint-up(md) {
     width: 250px;
@@ -153,69 +149,50 @@ $merge-request-sticky-header-height: 45px;
   .ci-table {
     th {
       background-color: var(--white, $white);
-      @apply gl-text-strong;
+      color: var(--gl-gray-700, $gl-text-color-secondary);
     }
   }
 }
 
-@supports (container-type: scroll-state) {
-  .merge-request-sticky-header {
-    @include media-breakpoint-up(md) {
-      @apply gl-sticky;
-      container-type: scroll-state;
-      container-name: sticky-header;
-      top: $calc-application-header-height;
-      z-index: $tabs-holder-z-index;
+.merge-request-tabs-holder {
+  top: $calc-application-header-height;
+  z-index: $tabs-holder-z-index;
+  border-bottom: 1px solid var(--border-color, $border-color);
+  background-color: $white;
 
-      &:has(.detail-page-description)::after {
-        height: calc(#{$merge-request-sticky-header-height} + 26px); // Height of the 2 sticky bars combined
-      }
+  .gl-dark & {
+    background-color: var(--gray-10);
+  }
 
-      &::after {
-        content: '';
-        top: $calc-application-header-height;
-        height: $merge-request-sticky-header-height;
-        @include translucent-glass-background;
-        @apply gl-border-b gl-fixed gl-left-0 gl-right-0 gl-z-0 gl-hidden;
-      }
+  @include media-breakpoint-up(md) {
+    position: sticky;
+  }
 
-      @container sticky-header scroll-state(stuck: top) {
-        &::after, .merge-request-sticky-title {
-          @apply gl-block;
-        }
+  &.affix {
+    left: 0;
+    transition: right 0.15s;
 
-        .merge-request-tabs {
-          @apply gl-h-auto;
-        }
-
-        .nav-links li a {
-          @apply gl-py-4;
-        }
-
-        .detail-page-description {
-          @apply gl-pt-1 gl-pb-0 gl-flex-nowrap;
-        }
-
-        time,
-        .merge-request-author-container {
-          @apply gl-hidden;
-        }
-
-        @include media-breakpoint-down(md) {
-          .merge-request-tabs-actions {
-            @apply gl-hidden;
-          }
-        }
-      }
+    @include media-breakpoint-down(xs) {
+      right: 0;
     }
+  }
+
+  .nav-links {
+    border: 0;
   }
 }
 
-@supports not (container-type: scroll-state) {
-  .merge-request-sticky-header {
-    z-index: calc($top-bar-z-index - 1);
-    height: $mr-sticky-header-height;
-    @include translucent-glass-background;
+.limit-container-width {
+  .merge-request-tabs-container {
+    max-width: $limited-layout-width;
+    margin-left: auto;
+    margin-right: auto;
+
+    .inner-page-scroll-tabs {
+      background-color: var(--white, $white);
+      margin-left: -$gl-padding;
+      padding-left: $gl-padding;
+    }
   }
 }
 
@@ -231,12 +208,24 @@ $merge-request-sticky-header-height: 45px;
       margin: $gl-padding-4;
     }
   }
+
+  .merge-request-tabs {
+    height: $grid-size * 6;
+  }
 }
 
 .container-fluid {
   // Negative margins for mobile/tablet screen
   .diffs.tab-pane {
     margin: 0 (-$gl-padding);
+  }
+}
+
+.diffs.tab-pane {
+  @include media-breakpoint-up(md) {
+    // ensure consistent page height when selected file is loading
+    // https://gitlab.com/gitlab-org/gitlab/-/issues/426250
+    min-height: 100vh;
   }
 }
 
@@ -256,6 +245,12 @@ $merge-request-sticky-header-height: 45px;
   }
 }
 
+.limit-container-width:not(.container-limited) {
+  .merge-request-tabs-holder .merge-request-tabs-container {
+    max-width: $limited-layout-width - ($gl-padding * 2);
+  }
+}
+
 .fork-sprite {
   margin-right: -5px;
 }
@@ -263,7 +258,7 @@ $merge-request-sticky-header-height: 45px;
 .merge-request-details .file-finder-overlay.diff-file-finder {
   position: fixed;
   z-index: 99999;
-  @apply gl-bg-overlay;
+  background: $t-gray-a-24;
 }
 
 .mr-compare {
@@ -296,29 +291,19 @@ $merge-request-sticky-header-height: 45px;
   }
 }
 
-// These are composite classes for use with Vue Transition
-// https://vuejs.org/guide/built-ins/transition
 .survey-slide-up-enter {
   transform: translateY(10px);
   opacity: 0;
 }
 
 .survey-slide-up-enter-active {
-  @apply gl-transition-all;
-  @apply gl-duration-slow;
+  transition: all $gl-transition-duration-slow ease;
 }
 
 .mr-compare-dropdown {
   width: 100%;
 
-  // stylelint-disable-next-line gitlab/no-gl-class
   .gl-button-text {
     width: 100%;
   }
-}
-
-// stylelint-disable-next-line gitlab/no-gl-class --- We need a slightly smaller spinner to fit the design
-.mr-widget-check-checking .gl-spinner {
-  width: 12px;
-  height: 12px;
 }

@@ -6,9 +6,10 @@ import waitForPromises from 'helpers/wait_for_promises';
 
 import { formType } from '~/boards/constants';
 import BoardTopBar from '~/boards/components/board_top_bar.vue';
-import BoardsSelector from 'ee_else_ce/boards/components/boards_selector.vue';
+import BoardsSelector from '~/boards/components/boards_selector.vue';
 import ConfigToggle from '~/boards/components/config_toggle.vue';
-import IssueBoardFilteredSearch from 'ee_else_ce/boards/components/issue_board_filtered_search.vue';
+import IssueBoardFilteredSearch from '~/boards/components/issue_board_filtered_search.vue';
+import NewBoardButton from '~/boards/components/new_board_button.vue';
 import ToggleFocus from '~/boards/components/toggle_focus.vue';
 import * as cacheUpdates from '~/boards/graphql/cache_updates';
 import { WORKSPACE_GROUP, WORKSPACE_PROJECT } from '~/issues/constants';
@@ -57,12 +58,6 @@ describe('BoardTopBar', () => {
         isIssueBoard: true,
         isEpicBoard: false,
         isGroupBoard: true,
-        epicFeatureAvailable: false,
-        iterationFeatureAvailable: false,
-        healthStatusFeatureAvailable: false,
-        hasCustomFieldsFeature: false,
-        statusListsAvailable: false,
-        hasStatusFeature: false,
         ...provide,
       },
       stubs: { IssueBoardFilteredSearch },
@@ -88,6 +83,10 @@ describe('BoardTopBar', () => {
 
     it('renders IssueBoardFilteredSearch component', () => {
       expect(wrapper.findComponent(IssueBoardFilteredSearch).exists()).toBe(true);
+    });
+
+    it('renders NewBoardButton component', () => {
+      expect(wrapper.findComponent(NewBoardButton).exists()).toBe(true);
     });
 
     it('renders ConfigToggle component', () => {

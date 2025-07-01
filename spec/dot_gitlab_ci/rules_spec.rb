@@ -1,13 +1,10 @@
 # frozen_string_literal: true
 
-# NOTE: Do not remove the parentheses from this require statement!
-#       They are necessary so it doesn't match the regex in `scripts/run-fast-specs.sh`,
-#       and make the "fast" portion of that suite run slow.
-require('fast_spec_helper') # NOTE: Do not remove the parentheses from this require statement!
+require 'fast_spec_helper'
 
 PatternsList = Struct.new(:name, :patterns)
 
-RSpec.describe '.gitlab/ci/rules.gitlab-ci.yml', :unlimited_max_formatted_output_length, feature_category: :tooling do
+RSpec.describe '.gitlab/ci/rules.gitlab-ci.yml', feature_category: :tooling do
   config = YAML.safe_load_file(
     File.expand_path('../../.gitlab/ci/rules.gitlab-ci.yml', __dir__),
     aliases: true
@@ -29,6 +26,31 @@ RSpec.describe '.gitlab/ci/rules.gitlab-ci.yml', :unlimited_max_formatted_output
     end
   end
 
+  describe '.qa:rules:manual-e2e' do
+    let(:base_rules) { config.dig('.qa:rules:manual-e2e', 'rules') }
+
+    context 'with .qa:rules:follow-up-e2e' do
+      let(:derived_rules) { config.dig('.qa:rules:follow-up-e2e', 'rules') }
+
+      it 'has the same rules as the base, but with manual jobs changed to automatic' do
+        base_rules.zip(derived_rules).each do |(base, derived)|
+          # Exception:
+          #
+          # - !reference [".qa:rules:code-merge-request-manual", rules] becomes
+          # - !reference [".qa:rules:code-merge-request-allowed-to-fail", rules]
+          #
+          # This is because we want the rules to be automatic, but still allowed to fail
+          if base.is_a?(Array) && base.first == '.qa:rules:code-merge-request-manual'
+            expect(derived.first).to eq('.qa:rules:code-merge-request-allowed-to-fail')
+            next
+          end
+
+          expect(derived).to eq(base)
+        end
+      end
+    end
+  end
+
   describe '.review:rules:start-review-app-pipeline' do
     let(:base_rules) { config.dig('.review:rules:start-review-app-pipeline', 'rules') }
 
@@ -40,8 +62,7 @@ RSpec.describe '.gitlab/ci/rules.gitlab-ci.yml', :unlimited_max_formatted_output
           # .review:rules:review-stop don't set variables
           base.delete('variables')
           base_with_manual_and_allowed_to_fail =
-            # base can be an array when we're using !reference
-            if base.is_a?(Array) || base['when'] == 'never'
+            if base['when'] == 'never'
               base
             else
               base.merge('when' => 'manual', 'allow_failure' => true)
@@ -62,14 +83,6 @@ RSpec.describe '.gitlab/ci/rules.gitlab-ci.yml', :unlimited_max_formatted_output
           # exception: `.if-merge-request-labels-pipeline-expedite` should both be set to "never",
           #            because when we set this label on an MR, we don't want to run either jobs.
           if base['if'] == config['.if-merge-request-labels-pipeline-expedite']['if']
-            expect(derived).to eq(base)
-            expect(derived['when']).to eq('never')
-            next
-          end
-
-          # exception: `.if-default-branch-schedule-weekly` should both be set to "never"
-          #            because the weekly job is a small subset of tests. We don't want to run either jobs.
-          if base['if'] == config['.if-default-branch-schedule-weekly']['if']
             expect(derived).to eq(base)
             expect(derived['when']).to eq('never')
             next
@@ -143,6 +156,41 @@ RSpec.describe '.gitlab/ci/rules.gitlab-ci.yml', :unlimited_max_formatted_output
     end
   end
 
+  describe 'start-as-if-foss' do
+    let(:base_rules) { config.dig('.as-if-foss:rules:start-as-if-foss', 'rules') }
+
+    context 'with .as-if-foss:rules:start-as-if-foss:allow-failure:manual' do
+      let(:derived_rules) { config.dig('.as-if-foss:rules:start-as-if-foss:allow-failure:manual', 'rules') }
+
+      it 'has the same rules as the base and also allow-failure and manual' do
+        base_rules.zip(derived_rules).each do |(base, derived)|
+          # !references should be the same. Stop rules should be the same.
+          if base.is_a?(Array) || base['when'] == 'never'
+            expect(base).to eq(derived)
+          else
+            expect(derived).to eq(
+              base.merge('allow_failure' => true, 'when' => 'manual'))
+          end
+        end
+      end
+    end
+
+    context 'with .as-if-foss:rules:start-as-if-foss:allow-failure' do
+      let(:derived_rules) { config.dig('.as-if-foss:rules:start-as-if-foss:allow-failure', 'rules') }
+
+      it 'has the same rules as the base and also allow-failure' do
+        base_rules.zip(derived_rules).each do |(base, derived)|
+          # !references should be the same. Stop rules should be the same.
+          if base.is_a?(Array) || base['when'] == 'never'
+            expect(base).to eq(derived)
+          else
+            expect(derived).to eq(base.merge('allow_failure' => true))
+          end
+        end
+      end
+    end
+  end
+
   describe 'patterns' do
     foss_context = !Gitlab.ee?
     no_matching_needed_files = (
@@ -157,8 +205,6 @@ RSpec.describe '.gitlab/ci/rules.gitlab-ci.yml', :unlimited_max_formatted_output
         '.gitlab/agents/review-apps/config.yaml',
         '.gitlab/changelog_config.yml',
         '.gitlab/CODEOWNERS',
-        '.gitlab/lint/unused_helper_methods/excluded_methods.yml',
-        '.gitlab/lint/unused_helper_methods/potential_methods_to_remove.yml',
         '.gitleaksignore',
         '.gitpod.yml',
         '.graphqlrc',
@@ -167,19 +213,19 @@ RSpec.describe '.gitlab/ci/rules.gitlab-ci.yml', :unlimited_max_formatted_output
         '.mailmap',
         '.prettierignore',
         '.projections.json.example',
+        '.rubocop_revert_ignores.txt',
+        '.ruby-version',
         '.solargraph.yml.example',
         '.solargraph.yml',
         '.test_license_encryption_key.pub',
+        '.tool-versions',
         '.vale.ini',
         '.vscode/extensions.json',
         'ee/lib/ee/gitlab/background_migration/.rubocop.yml',
         'ee/LICENSE',
         'Gemfile.checksum',
-        'Gemfile.next.checksum',
         'gems/error_tracking_open_api/.openapi-generator/FILES',
         'gems/error_tracking_open_api/.openapi-generator/VERSION',
-        'gems/openbao_client/.openapi-generator/FILES',
-        'gems/openbao_client/.openapi-generator/VERSION',
         'Guardfile',
         'INSTALLATION_TYPE',
         'lib/gitlab/background_migration/.rubocop.yml',
@@ -187,15 +233,13 @@ RSpec.describe '.gitlab/ci/rules.gitlab-ci.yml', :unlimited_max_formatted_output
         'LICENSE',
         'Pipfile.lock',
         'storybook/.env.template',
-        'storybook/.babelrc.json',
         'yarn-error.log'
       ] +
       Dir.glob('.bundle/**/*') +
       Dir.glob('.github/*') +
-      Dir.glob('.gitlab/duo/**/*') +
       Dir.glob('.gitlab/{issue,merge_request}_templates/**/*') +
       Dir.glob('.gitlab/*.toml') +
-      Dir.glob('{,**/}.{DS_Store,gitignore,gitkeep,keep}', File::FNM_DOTMATCH) +
+      Dir.glob('{,**/}.{DS_Store,eslintrc.yml,gitignore,gitkeep,keep}', File::FNM_DOTMATCH) +
       Dir.glob('{,vendor/}gems/*/.*') +
       Dir.glob('{.git,.lefthook,.ruby-lsp}/**/*') +
       Dir.glob('{file_hooks,log}/**/*') +
@@ -207,13 +251,10 @@ RSpec.describe '.gitlab/ci/rules.gitlab-ci.yml', :unlimited_max_formatted_output
       Dir.glob('node_modules/**/*', File::FNM_DOTMATCH) +
       Dir.glob('patches/*') +
       Dir.glob('public/assets/**/.*') +
-      Dir.glob('qa/{,**/}.*') +
       Dir.glob('qa/.{,**/}*') +
       Dir.glob('qa/**/.gitlab-ci.yml') +
       Dir.glob('shared/**/*') +
-      Dir.glob('workhorse/.*') +
-      Dir.glob('.idea/**/*', File::FNM_DOTMATCH) +
-      Dir.glob('.yarn-cache/**/*', File::FNM_DOTMATCH)
+      Dir.glob('workhorse/.*')
     ).freeze
     no_matching_needed_files_ci_specific = (
       [
@@ -235,14 +276,7 @@ RSpec.describe '.gitlab/ci/rules.gitlab-ci.yml', :unlimited_max_formatted_output
       next unless name.end_with?('patterns')
 
       # Ignore EE-only patterns list when in FOSS context
-      relevant_patterns = if foss_context
-                            patterns.reject do |pattern|
-                              pattern =~ %r|^{?ee/| || pattern == '.tool-versions'
-                            end
-                          else
-                            patterns
-                          end
-
+      relevant_patterns = foss_context ? patterns.reject { |pattern| pattern =~ %r|^{?ee/| } : patterns
       next if relevant_patterns.empty?
       next if foss_context && name == '.custom-roles-patterns'
 

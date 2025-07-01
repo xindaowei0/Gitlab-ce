@@ -22,7 +22,6 @@ module Commits
       @branch_name = params[:branch_name]
       @force = params[:force] || false
       @dry_run = params[:dry_run] || false
-      @revert = params[:revert] || false
     end
 
     def execute
@@ -35,10 +34,10 @@ module Commits
       Gitlab::ErrorTracking.log_exception(ex)
       error(ex.message, pass_back: { error_code: ex.error_code })
     rescue ValidationError,
-      Gitlab::Git::Index::IndexError,
-      Gitlab::Git::CommitError,
-      Gitlab::Git::PreReceiveError,
-      Gitlab::Git::CommandError => ex
+           Gitlab::Git::Index::IndexError,
+           Gitlab::Git::CommitError,
+           Gitlab::Git::PreReceiveError,
+           Gitlab::Git::CommandError => ex
       Gitlab::ErrorTracking.log_exception(ex)
 
       error(Gitlab::EncodingHelper.encode_utf8_no_detect(ex.message))
@@ -101,13 +100,7 @@ module Commits
 
     def validate_branch_existence!
       if !project.empty_repo? && different_branch? && repository.branch_exists?(@branch_name) && !force?
-        if @revert
-          raise_error("A branch called '#{@branch_name}' already exists. Create merge request with that branch?")
-        else
-          raise_error(
-            "A branch called '#{@branch_name}' already exists. Switch to that branch in order to make changes"
-          )
-        end
+        raise_error("A branch called '#{@branch_name}' already exists. Switch to that branch in order to make changes")
       end
     end
 

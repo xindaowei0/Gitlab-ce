@@ -27,15 +27,13 @@ export default {
     'canAddCluster',
     'displayClusterAgents',
     'certificateBasedClustersEnabled',
-    'isGroup',
   ],
   computed: {
     shouldTriggerModal() {
-      return this.canAddCluster && this.displayClusterAgents && !this.isGroup;
+      return this.canAddCluster && this.displayClusterAgents;
     },
     defaultActionText() {
-      const { connectCluster, connectWithAgent, connectClusterDeprecated, createCluster } =
-        this.$options.i18n;
+      const { connectCluster, connectWithAgent, connectClusterDeprecated } = this.$options.i18n;
 
       if (!this.displayClusterAgents) {
         return connectClusterDeprecated;
@@ -43,15 +41,9 @@ export default {
       if (!this.certificateBasedClustersEnabled) {
         return connectCluster;
       }
-      if (this.isGroup) {
-        return createCluster;
-      }
       return connectWithAgent;
     },
     defaultActionUrl() {
-      if (this.isGroup) {
-        return this.newClusterDocsPath;
-      }
       if (this.displayClusterAgents) {
         return null;
       }
@@ -74,7 +66,7 @@ export default {
       };
       const actions = [];
 
-      if (this.displayClusterAgents && !this.isGroup) {
+      if (this.displayClusterAgents) {
         actions.push(createCluster);
       }
       if (this.displayClusterAgents && this.certificateBasedClustersEnabled) {
@@ -99,7 +91,7 @@ export default {
       :title="$options.i18n.actionsDisabledHint"
     />
 
-    <gl-button-group ref="actions" class="gl-mb-3 gl-w-full md:gl-mb-0 md:gl-w-auto">
+    <gl-button-group ref="actions" class="gl-w-full gl-mb-3 gl-md-w-auto gl-md-mb-0">
       <gl-button
         v-gl-modal-directive="shouldTriggerModal && $options.INSTALL_AGENT_MODAL_ID"
         :href="defaultActionUrl"
@@ -114,7 +106,7 @@ export default {
         v-if="actionItems.length"
         category="primary"
         variant="confirm"
-        placement="bottom-end"
+        placement="right"
         :toggle-text="defaultActionText"
         :items="actionItems"
         :disabled="!canAddCluster"

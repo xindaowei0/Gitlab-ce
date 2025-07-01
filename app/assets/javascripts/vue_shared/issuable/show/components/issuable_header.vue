@@ -47,6 +47,11 @@ export default {
       required: false,
       default: '',
     },
+    statusIconClass: {
+      type: String,
+      required: false,
+      default: '',
+    },
     blocked: {
       type: Boolean,
       required: false,
@@ -157,10 +162,13 @@ export default {
 </script>
 
 <template>
-  <div class="detail-page-header gl-flex-col md:gl-flex-row">
-    <div class="detail-page-header-body gl-flex-wrap gl-gap-x-2 gl-text-subtle">
-      <gl-badge :variant="badgeVariant" :icon="statusIcon" data-testid="issue-state-badge">
-        <slot name="status-badge">{{ badgeText }}</slot>
+  <div class="detail-page-header gl-flex-direction-column gl-md-flex-direction-row">
+    <div class="detail-page-header-body gl-flex-wrap gl-gap-x-2">
+      <gl-badge :variant="badgeVariant" data-testid="issue-state-badge">
+        <gl-icon v-if="statusIcon" :name="statusIcon" :class="statusIconClass" />
+        <span class="gl-block" :class="{ 'gl-ml-2': statusIcon }">
+          <slot name="status-badge">{{ badgeText }}</slot>
+        </span>
       </gl-badge>
       <confidentiality-badge
         v-if="confidential"
@@ -168,14 +176,13 @@ export default {
         :workspace-type="workspaceType"
       />
       <locked-badge v-if="blocked" :issuable-type="issuableType" />
-      <hidden-badge v-if="isHidden" />
-      <imported-badge v-if="isImported" />
+      <hidden-badge v-if="isHidden" :issuable-type="issuableType" />
+      <imported-badge v-if="isImported" :importable-type="issuableType" />
 
       <work-item-type-icon
         v-if="shouldShowWorkItemTypeIcon"
         show-text
         :work-item-type="issuableType"
-        icon-class="gl-fill-icon-subtle"
       />
       <gl-sprintf :message="createdMessage">
         <template #timeAgo>
@@ -185,12 +192,7 @@ export default {
           {{ serviceDeskReplyTo }}
         </template>
         <template #author>
-          <gl-link
-            class="js-user-link gl-font-bold"
-            :href="author.webUrl"
-            :data-user-id="authorId"
-            data-testid="issue-author"
-          >
+          <gl-link class="gl-font-bold js-user-link" :href="author.webUrl" :data-user-id="authorId">
             <span :class="[{ 'gl-hidden': !isAuthorExternal }, 'sm:gl-inline']">
               {{ author.name }}
             </span>
@@ -219,12 +221,12 @@ export default {
       >
       <gl-button
         icon="chevron-double-lg-left"
-        class="js-sidebar-toggle gl-ml-auto gl-block sm:!gl-hidden"
+        class="gl-ml-auto gl-block sm:!gl-hidden js-sidebar-toggle"
         :aria-label="__('Expand sidebar')"
         @click="handleRightSidebarToggleClick"
       />
     </div>
-    <div class="detail-page-header-actions gl-flex gl-gap-3 gl-self-center">
+    <div class="detail-page-header-actions gl-align-self-center gl-display-flex gl-gap-3">
       <slot name="header-actions"></slot>
     </div>
   </div>

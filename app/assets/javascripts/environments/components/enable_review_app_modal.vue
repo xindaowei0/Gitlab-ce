@@ -47,12 +47,17 @@ export default {
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"`;
     },
   },
+  methods: {
+    commaOrPeriod(index, length) {
+      return index + 1 === length ? '.' : ',';
+    },
+  },
   i18n,
-  configuringReviewAppsPath: helpPagePath('ci/review_apps/_index.md', {
-    anchor: 'configure-review-apps',
+  configuringReviewAppsPath: helpPagePath('ci/review_apps/index.md', {
+    anchor: 'configuring-review-apps',
   }),
-  reviewAppsExamplesPath: helpPagePath('ci/review_apps/_index.md', {
-    anchor: 'example-implementations',
+  reviewAppsExamplesPath: helpPagePath('ci/review_apps/index.md', {
+    anchor: 'review-apps-examples',
   }),
 };
 </script>
@@ -77,7 +82,7 @@ export default {
           <gl-icon
             ref="informationIcon"
             name="information-o"
-            class="gl-text-blue-600 hover:gl-cursor-pointer"
+            class="gl-text-blue-600 gl-hover-cursor-pointer"
           />
           <gl-popover
             :target="() => $refs.informationIcon.$el"
@@ -100,7 +105,7 @@ export default {
               </gl-sprintf>
             </li>
             <li class="gl-list-none">
-              <div class="align-items-start gl-flex">
+              <div class="gl-display-flex align-items-start">
                 <pre
                   :id="modalInfoCopyId"
                   class="gl-w-full"

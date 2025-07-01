@@ -74,7 +74,7 @@ module Atlassian
             'deploymentSequenceNumber' => { 'type' => 'integer' },
             'updateSequenceNumber' => { 'type' => 'integer' },
             'associations' => {
-              'type' => 'array',
+              'type' => %w[array],
               'items' => association_type,
               'minItems' => 1
             },
@@ -86,17 +86,7 @@ module Atlassian
             'state' => state_type,
             'pipeline' => pipeline_type,
             'environment' => environment_type,
-            'schemaVersion' => schema_version_type,
-            'commands' => {
-              'anyOf' => [
-                {
-                  'type' => %w[array],
-                  'items' => command_type,
-                  'minItems' => 1
-                },
-                { 'type' => 'null' }
-              ]
-            }
+            'schemaVersion' => schema_version_type
           }
         }
       end
@@ -236,20 +226,9 @@ module Atlassian
           'properties' => {
             'associationType' => {
               'type' => 'string',
-              'pattern' => '(issueKeys|issueIdOrKeys|serviceIdOrKeys|commit|pull-request)'
+              'pattern' => '(issueKeys|issueIdOrKeys)'
             },
             'values' => issue_keys_type
-          }
-        }
-      end
-
-      def command_type
-        {
-          'type' => 'object',
-          'additionalProperties' => false,
-          'required' => %w[command],
-          'properties' => {
-            'command' => { 'type' => 'string' }
           }
         }
       end
@@ -257,29 +236,9 @@ module Atlassian
       def issue_keys_type
         {
           'type' => 'array',
+          'items' => { 'type' => 'string' },
           'minItems' => 1,
-          'maxItems' => 100,
-          'items' => {
-            'anyOf' => [
-              { 'type' => 'string' },
-              {
-                'type' => 'object',
-                'required' => %w[pullRequestId repositoryId],
-                'properties' => {
-                  'pullRequestId' => { 'type' => 'string' },
-                  'repositoryId' => { 'type' => 'string' }
-                }
-              },
-              {
-                'type' => 'object',
-                'required' => %w[commitHash repositoryId],
-                'properties' => {
-                  'commitHash' => { 'type' => 'string' },
-                  'repositoryId' => { 'type' => 'string' }
-                }
-              }
-            ]
-          }
+          'maxItems' => 100
         }
       end
 

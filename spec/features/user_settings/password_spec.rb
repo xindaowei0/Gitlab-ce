@@ -68,7 +68,7 @@ RSpec.describe 'User Settings > Password', feature_category: :user_profile do
       end
     end
 
-    context 'with LDAP user', :with_current_organization do
+    context 'with LDAP user' do
       include LdapHelpers
 
       let(:ldap_settings) { { enabled: true } }
@@ -90,7 +90,7 @@ RSpec.describe 'User Settings > Password', feature_category: :user_profile do
         visit edit_user_settings_password_path
 
         expect(page).to have_title('Not Found')
-        expect(page).to have_content('Page not found')
+        expect(page).to have_content('Page Not Found')
       end
     end
   end

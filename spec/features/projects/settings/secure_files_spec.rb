@@ -2,11 +2,12 @@
 
 require 'spec_helper'
 
-RSpec.describe 'Secure Files', :js, feature_category: :secrets_management do
+RSpec.describe 'Secure Files', :js, feature_category: :source_code_management do
   let(:project) { create(:project) }
   let(:user) { create(:user) }
 
   before do
+    stub_feature_flags(ci_secure_files_read_only: false)
     project.add_maintainer(user)
     sign_in(user)
   end
@@ -18,14 +19,14 @@ RSpec.describe 'Secure Files', :js, feature_category: :secrets_management do
 
     it 'does not show the secure files settings' do
       visit project_settings_ci_cd_path(project)
-      expect(page).not_to have_content('Secure files')
+      expect(page).not_to have_content('Secure Files')
     end
   end
 
   context 'authenticated user with admin permissions' do
     it 'shows the secure files settings' do
       visit project_settings_ci_cd_path(project)
-      expect(page).to have_content('Secure files')
+      expect(page).to have_content('Secure Files')
     end
   end
 

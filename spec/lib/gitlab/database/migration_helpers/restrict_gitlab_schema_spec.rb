@@ -2,8 +2,8 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::Database::MigrationHelpers::RestrictGitlabSchema, :use_clean_rails_redis_caching, query_analyzers: false,
-  stub_feature_flags: false, feature_category: :cell do
+RSpec.describe Gitlab::Database::MigrationHelpers::RestrictGitlabSchema, query_analyzers: false,
+  stub_feature_flags: false, use_clean_rails_redis_caching: true, feature_category: :cell do
   let(:schema_class) { Class.new(Gitlab::Database::Migration[1.0]).include(described_class) }
 
   # We keep only the GitlabSchemasValidateConnection analyzer running
@@ -123,12 +123,12 @@ RSpec.describe Gitlab::Database::MigrationHelpers::RestrictGitlabSchema, :use_cl
             }
           }
         },
-        "does add index to p_ci_builds in gitlab_main and gitlab_ci" => {
+        "does add index to ci_builds in gitlab_main and gitlab_ci" => {
           migration: ->(klass) do
             def change
               # Due to running in transaction we cannot use `add_concurrent_index`
-              index_name = 'index_p_ci_builds_on_tag_and_type_eq_ci_build'
-              add_index :p_ci_builds, :tag, where: "type = 'Ci::Build'", name: index_name
+              index_name = 'index_ci_builds_on_tag_and_type_eq_ci_build'
+              add_index :ci_builds, :tag, where: "type = 'Ci::Build'", name: index_name
             end
           end,
           query_matcher: /CREATE INDEX/,
@@ -336,7 +336,7 @@ RSpec.describe Gitlab::Database::MigrationHelpers::RestrictGitlabSchema, :use_cl
           migration: ->(klass) do
             def up
               update_column_in_batches(:projects, :archived, true) do |table, query|
-                query.where(table[:archived].eq(false))
+                query.where(table[:archived].eq(false)) # rubocop:disable CodeReuse/ActiveRecord
               end
             end
 
@@ -412,7 +412,7 @@ RSpec.describe Gitlab::Database::MigrationHelpers::RestrictGitlabSchema, :use_cl
               ci: :runtime_error
             },
             gitlab_schema_gitlab_main: {
-              main: :dml_access_denied,
+              main: :success,
               ci: :skipped
             }
           }
@@ -499,13 +499,13 @@ RSpec.describe Gitlab::Database::MigrationHelpers::RestrictGitlabSchema, :use_cl
             # - this is a case for finalizing background migrations
             def up
               Gitlab::Database::QueryAnalyzers::RestrictAllowedSchemas.with_suppressed do
-                ::ApplicationRecord.connection.execute("SELECT 1 FROM p_ci_builds")
+                ::ApplicationRecord.connection.execute("SELECT 1 FROM ci_builds")
               end
             end
 
             def down; end
           end,
-          query_matcher: /FROM p_ci_builds/,
+          query_matcher: /FROM ci_builds/,
           setup: ->(_) { skip_if_shared_database(:ci) },
           expected: {
             no_gitlab_schema: {

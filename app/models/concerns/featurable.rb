@@ -56,7 +56,7 @@ module Featurable
     def access_level_attribute(feature)
       feature = ensure_feature!(feature)
 
-      :"#{feature}_access_level"
+      "#{feature}_access_level".to_sym
     end
 
     def quoted_access_level_column(feature)
@@ -108,7 +108,7 @@ module Featurable
   private
 
   def allowed_access_levels
-    validator = ->(field) do
+    validator = lambda do |field|
       level = public_send(field) || ENABLED # rubocop:disable GitlabSecurity/PublicSend
       not_allowed = level > ENABLED
       self.errors.add(field, "cannot have public visibility level") if not_allowed

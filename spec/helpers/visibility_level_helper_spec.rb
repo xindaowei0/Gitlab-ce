@@ -17,19 +17,19 @@ RSpec.describe VisibilityLevelHelper, feature_category: :system_access do
   let(:project_snippet)  { build(:project_snippet) }
 
   describe '#visibility_icon_description' do
-    context 'with Project' do
+    context 'used with a Project' do
       it 'delegates projects to #project_visibility_icon_description' do
         expect(visibility_icon_description(project)).to match(/project/i)
       end
     end
 
-    context 'with ProjectPresenter' do
+    context 'used with a ProjectPresenter' do
       it 'delegates projects to #project_visibility_icon_description' do
         expect(visibility_icon_description(project.present)).to match(/project/i)
       end
     end
 
-    context 'with Group' do
+    context 'used with a Group' do
       it 'delegates groups to #group_visibility_icon_description' do
         expect(visibility_icon_description(group)).to match(/group/i)
       end
@@ -51,7 +51,7 @@ RSpec.describe VisibilityLevelHelper, feature_category: :system_access do
   end
 
   describe '#visibility_level_description' do
-    context 'with Project' do
+    context 'used with a Project' do
       let(:descriptions) do
         [
           visibility_level_description(private_vis, project),
@@ -66,7 +66,7 @@ RSpec.describe VisibilityLevelHelper, feature_category: :system_access do
       end
     end
 
-    context 'with Group' do
+    context 'used with a Group' do
       let(:descriptions) do
         [
           visibility_level_description(private_vis, group),
@@ -83,12 +83,25 @@ RSpec.describe VisibilityLevelHelper, feature_category: :system_access do
       it 'returns default description for public group' do
         expect(descriptions[2]).to eq('The group and any public projects can be viewed without any authentication.')
       end
+
+      context 'when application setting `should_check_namespace_plan` is true', if: Gitlab.ee? do
+        let(:group) { create(:group) }
+        let(:public_option_description) { visibility_level_description(public_vis, group) }
+
+        before do
+          allow(Gitlab::CurrentSettings.current_application_settings).to receive(:should_check_namespace_plan?) { true }
+        end
+
+        it 'returns updated description for public visibility option in group general settings' do
+          expect(public_option_description).to match(/^The group, any public projects, and any of their members, issues, and merge requests can be viewed without authentication./)
+        end
+      end
     end
   end
 
   describe '#disallowed_visibility_level?' do
     describe "forks" do
-      let(:project) { create(:project, :internal) } # rubocop:disable RSpec/FactoryBot/AvoidCreate -- create is required for fork_project
+      let(:project) { create(:project, :internal) }
       let(:forked_project) { fork_project(project) }
 
       it "disallows levels" do
@@ -99,7 +112,7 @@ RSpec.describe VisibilityLevelHelper, feature_category: :system_access do
     end
 
     describe "non-forked project" do
-      let(:project) { build_stubbed(:project, :internal) }
+      let(:project) { create(:project, :internal) }
 
       it "disallows levels" do
         expect(disallowed_visibility_level?(project, public_vis)).to be_falsey
@@ -109,7 +122,7 @@ RSpec.describe VisibilityLevelHelper, feature_category: :system_access do
     end
 
     describe "group" do
-      let(:group) { build_stubbed(:group, :internal) }
+      let(:group) { create(:group, :internal) }
 
       it "disallows levels" do
         expect(disallowed_visibility_level?(group, public_vis)).to be_falsey
@@ -119,8 +132,8 @@ RSpec.describe VisibilityLevelHelper, feature_category: :system_access do
     end
 
     describe "sub-group" do
-      let(:group) { build_stubbed(:group, :private) }
-      let(:subgroup) { build_stubbed(:group, :private, parent: group) }
+      let(:group) { create(:group, :private) }
+      let(:subgroup) { create(:group, :private, parent: group) }
 
       it "disallows levels" do
         expect(disallowed_visibility_level?(subgroup, public_vis)).to be_truthy
@@ -130,7 +143,7 @@ RSpec.describe VisibilityLevelHelper, feature_category: :system_access do
     end
 
     describe "snippet" do
-      let(:snippet) { build_stubbed(:personal_snippet, :internal) }
+      let(:snippet) { create(:snippet, :internal) }
 
       it "disallows levels" do
         expect(disallowed_visibility_level?(snippet, public_vis)).to be_falsey
@@ -140,28 +153,8 @@ RSpec.describe VisibilityLevelHelper, feature_category: :system_access do
     end
   end
 
-  describe '#disallowed_visibility_level_by_organization?' do
-    let(:organization) { build_stubbed(:organization, organization_visibility_level) }
-    let(:group) { build(:group, :private, organization: organization) }
-
-    subject { helper.disallowed_visibility_level_by_organization?(group, visibility_level) }
-
-    where(:organization_visibility_level, :visibility_level, :expected) do
-      :public   | public_vis   | false
-      :public   | internal_vis | false
-      :public   | private_vis  | false
-      :private  | public_vis   | true
-      :private  | internal_vis | true
-      :private  | private_vis  | false
-    end
-
-    with_them do
-      it { is_expected.to eq expected }
-    end
-  end
-
   describe '#disallowed_visibility_level_by_parent?' do
-    let(:parent_group) { build_stubbed(:group, parent_group_visibility_level) }
+    let(:parent_group) { create(:group, parent_group_visibility_level) }
     let(:group) { build(:group, :private, parent: parent_group) }
 
     subject { helper.disallowed_visibility_level_by_parent?(group, visibility_level) }
@@ -206,8 +199,8 @@ RSpec.describe VisibilityLevelHelper, feature_category: :system_access do
   end
 
   describe '#disallowed_visibility_level_by_projects?' do
-    let_it_be(:group) { create(:group, :public) } # rubocop:disable RSpec/FactoryBot/AvoidCreate -- create is required because child is updated in before hook
-    let_it_be_with_reload(:child) { create(:project, group: group) } # rubocop:disable RSpec/FactoryBot/AvoidCreate -- create is required because child is updated in before hook
+    let_it_be(:group) { create(:group, :public) }
+    let_it_be_with_reload(:child) { create(:project, group: group) }
 
     subject { helper.disallowed_visibility_level_by_projects?(group, visibility_level) }
 
@@ -215,8 +208,8 @@ RSpec.describe VisibilityLevelHelper, feature_category: :system_access do
   end
 
   describe '#disallowed_visibility_level_by_sub_groups?' do
-    let_it_be(:group) { create(:group, :public) } # rubocop:disable RSpec/FactoryBot/AvoidCreate -- create is required because child is updated in before hook
-    let_it_be_with_reload(:child) { create(:group, parent: group) } # rubocop:disable RSpec/FactoryBot/AvoidCreate -- create is required because child is updated in before hook
+    let_it_be(:group) { create(:group, :public) }
+    let_it_be_with_reload(:child) { create(:group, parent: group) }
 
     subject { helper.disallowed_visibility_level_by_sub_groups?(group, visibility_level) }
 
@@ -224,8 +217,8 @@ RSpec.describe VisibilityLevelHelper, feature_category: :system_access do
   end
 
   describe '#selected_visibility_level' do
-    let_it_be(:group) { create(:group, :public) } # rubocop:disable RSpec/FactoryBot/AvoidCreate -- create is required because child is updated in before hook
-    let_it_be_with_reload(:project) { create(:project, :internal, group: group) } # rubocop:disable RSpec/FactoryBot/AvoidCreate -- create is required for fork_project
+    let_it_be(:group) { create(:group, :public) }
+    let_it_be_with_reload(:project) { create(:project, :internal, group: group) }
 
     let!(:forked_project) { fork_project(project) }
 
@@ -298,9 +291,9 @@ RSpec.describe VisibilityLevelHelper, feature_category: :system_access do
 
     it 'excludes disallowed visibility levels' do
       stub_application_setting(restricted_visibility_levels: [])
-      allow(helper).to receive(:disallowed_visibility_level?).with(form_model, private_vis).and_return(true)
-      allow(helper).to receive(:disallowed_visibility_level?).with(form_model, internal_vis).and_return(false)
-      allow(helper).to receive(:disallowed_visibility_level?).with(form_model, public_vis).and_return(false)
+      allow(helper).to receive(:disallowed_visibility_level?).with(form_model, private_vis) { true }
+      allow(helper).to receive(:disallowed_visibility_level?).with(form_model, internal_vis) { false }
+      allow(helper).to receive(:disallowed_visibility_level?).with(form_model, public_vis) { false }
 
       expect(subject).to eq([internal_vis, public_vis])
     end
@@ -387,8 +380,8 @@ RSpec.describe VisibilityLevelHelper, feature_category: :system_access do
   end
 
   describe '#disabled_visibility_level?' do
-    let_it_be(:group) { create(:group, :public) } # rubocop:disable RSpec/FactoryBot/AvoidCreate -- create is required because child is updated in before hook
-    let_it_be_with_reload(:child) { create(:project, group: group) } # rubocop:disable RSpec/FactoryBot/AvoidCreate -- create is required because child is updated in before hook
+    let_it_be(:group) { create(:group, :public) }
+    let_it_be_with_reload(:child) { create(:project, group: group) }
 
     let(:user) { build(:user) }
 

@@ -5,8 +5,8 @@ module Gitlab
     module DynamicModelHelpers
       BATCH_SIZE = 1_000
 
-      def define_batchable_model(table_name, connection:, primary_key: nil, base_class: ActiveRecord::Base)
-        klass = Class.new(base_class) do
+      def define_batchable_model(table_name, connection:, primary_key: nil)
+        klass = Class.new(ActiveRecord::Base) do
           include EachBatch
 
           self.table_name = table_name
@@ -17,7 +17,6 @@ module Gitlab
         klass.connection = connection
         klass
       end
-      module_function :define_batchable_model
 
       def each_batch(table_name, connection:, scope: ->(table) { table.all }, of: BATCH_SIZE, **opts)
         if transaction_open?

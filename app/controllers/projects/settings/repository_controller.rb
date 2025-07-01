@@ -9,8 +9,6 @@ module Projects
 
       before_action do
         push_frontend_feature_flag(:edit_branch_rules, @project)
-        push_frontend_ability(ability: :admin_project, resource: @project, user: current_user)
-        push_frontend_ability(ability: :admin_protected_branch, resource: @project, user: current_user)
       end
 
       feature_category :source_code_management, [:show, :cleanup, :update]
@@ -93,8 +91,8 @@ module Projects
 
       # rubocop: disable CodeReuse/ActiveRecord
       def define_protected_refs
-        @protected_branches = fetch_protected_branches(@project).preload_access_levels
-        @protected_tags = @project.protected_tags.preload_access_levels.order(:name).page(pagination_params[:page])
+        @protected_branches = fetch_protected_branches(@project)
+        @protected_tags = @project.protected_tags.order(:name).page(params[:page])
         @protected_branch = @project.protected_branches.new
         @protected_tag = @project.protected_tags.new
 
@@ -104,7 +102,7 @@ module Projects
       # rubocop: enable CodeReuse/ActiveRecord
 
       def fetch_protected_branches(project)
-        project.protected_branches.sorted_by_name.page(pagination_params[:page])
+        project.protected_branches.sorted_by_name.page(params[:page])
       end
 
       def remote_mirror
@@ -112,18 +110,7 @@ module Projects
       end
 
       def deploy_token_params
-        params.require(:deploy_token).permit(
-          :name,
-          :expires_at,
-          :read_repository,
-          :read_registry,
-          :write_registry,
-          :read_virtual_registry,
-          :write_virtual_registry,
-          :read_package_registry,
-          :write_package_registry,
-          :username
-        )
+        params.require(:deploy_token).permit(:name, :expires_at, :read_repository, :read_registry, :write_registry, :read_package_registry, :write_package_registry, :username)
       end
 
       def project_params

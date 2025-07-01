@@ -3,6 +3,10 @@
 module QA
   RSpec.describe 'Create' do
     describe 'Repository License Detection', product_group: :source_code do
+      after do
+        project.remove_via_api!
+      end
+
       let(:project) { create(:project) }
 
       shared_examples 'project license detection' do
@@ -23,7 +27,7 @@ module QA
         end
       end
 
-      context 'on a project with a commonly used LICENSE',
+      context 'on a project with a commonly used LICENSE', :blocking,
         testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/366842' do
         it_behaves_like 'project license detection' do
           let(:license_file_name) { 'bsd-3-clause' }
@@ -31,7 +35,7 @@ module QA
         end
       end
 
-      context 'on a project with an unrecognized LICENSE',
+      context 'on a project with an unrecognized LICENSE', :blocking,
         testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/366843' do
         it_behaves_like 'project license detection' do
           let(:license_file_name) { 'other' }

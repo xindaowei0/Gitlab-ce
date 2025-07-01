@@ -1,13 +1,9 @@
 <script>
 import { GlBreakpointInstance, breakpoints } from '@gitlab/ui/dist/utils';
-import { uniqBy } from 'lodash';
-import superSidebarDataQuery from '~/super_sidebar/graphql/queries/super_sidebar.query.graphql';
 import { s__, sprintf } from '~/locale';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import axios from '~/lib/utils/axios_utils';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import { userCounts } from '~/super_sidebar/user_counts_manager';
-import { formatAsyncCount } from '~/super_sidebar/utils';
 import { PANELS_WITH_PINS, PINNED_NAV_STORAGE_KEY } from '../constants';
 import NavItem from './nav_item.vue';
 import PinnedSection from './pinned_section.vue';
@@ -25,7 +21,6 @@ export default {
     pinAdded: s__('Navigation|%{title} added to pinned items'),
     pinRemoved: s__('Navigation|%{title} removed from pinned items'),
   },
-  inject: ['currentPath'],
   provide() {
     return {
       pinnedItemIds: this.changedPinnedItemIds,
@@ -58,10 +53,10 @@ export default {
       default: '',
     },
   },
+
   data() {
     return {
       showFlyoutMenus: false,
-      asyncCountQuery: {},
 
       // This is used to detect if user came to this page by clicking a
       // nav item in the pinned section.
@@ -72,57 +67,8 @@ export default {
       changedPinnedItemIds: { ids: this.pinnedItemIds },
     };
   },
-  apollo: {
-    asyncCountQuery: {
-      query: superSidebarDataQuery,
-      variables() {
-        return { fullPath: this.currentPath };
-      },
-      skip() {
-        return !this.currentPath;
-      },
-      update(data) {
-        const values = data?.namespace?.sidebar ?? {};
-        const result = {};
 
-        for (const [key, value] of Object.entries(values)) {
-          const formatted = formatAsyncCount(value);
-          if (formatted) {
-            result[key] = formatted;
-          }
-        }
-
-        return result;
-      },
-      error(error) {
-        Sentry.captureException(error);
-      },
-    },
-  },
   computed: {
-    /**
-     * The behaviour below might be a little unintuitive. For some sidebar items we have set `pill_count_field`
-     * instead of `pill_count`. This is used for work item counts on groups and projects, so that they happen
-     * async with the asyncCountQuery above.
-     *
-     * For the `Your work` sidebar we are using the userCounts from user_counts_manager.js, to make sure that
-     * the counts always match what is in the UserBar.
-     *
-     * It is thinkable that we move all of this out into a "Count Manager" and use it in all sidebars, so that
-     * the sidebar can become a little more agnostic regarding the logic of counts. The sidebar would just ask:
-     * Yo, Count Manager, what is the count for this item and retrieve it. Whether that data available sync,
-     * via a Service Worker or some GraphQL API calls, shouldn't matter too much.
-     */
-    asyncCount() {
-      if (this.panelType === 'your_work') {
-        const result = {};
-        for (const [key, value] of Object.entries(userCounts)) {
-          result[key] = value > 0 ? value : null;
-        }
-        return result;
-      }
-      return this.asyncCountQuery;
-    },
     // Returns the list of items that we want to have static at the top.
     // Only sidebars that support pins also support a static section.
     staticItems() {
@@ -152,12 +98,9 @@ export default {
     },
 
     pinnedItems() {
-      const baseItems = this.changedPinnedItemIds.ids
+      return this.changedPinnedItemIds.ids
         .map((id) => this.flatPinnableItems.find((item) => item.id === id))
         .filter(Boolean);
-
-      // Deduplicate Work items pinned items during migration from Issues + Epics
-      return uniqBy(baseItems, (item) => item.title);
     },
     supportsPins() {
       return this.isLoggedIn && PANELS_WITH_PINS.includes(this.panelType);
@@ -235,34 +178,27 @@ export default {
 </script>
 
 <template>
-  <div class="gl-relative gl-p-2">
-    <ul v-if="hasStaticItems" class="gl-m-0 gl-list-none gl-p-0" data-testid="static-items-section">
-      <nav-item
-        v-for="item in staticItems"
-        :key="item.id"
-        :item="item"
-        is-static
-        :async-count="asyncCount"
-      />
+  <div class="gl-p-2 gl-relative">
+    <ul v-if="hasStaticItems" class="gl-list-none gl-p-0 gl-m-0" data-testid="static-items-section">
+      <nav-item v-for="item in staticItems" :key="item.id" :item="item" is-static />
     </ul>
     <pinned-section
       v-if="supportsPins"
       :items="pinnedItems"
       :has-flyout="showFlyoutMenus"
       :was-pinned-nav="wasPinnedNav"
-      :async-count="asyncCount"
       @pin-remove="destroyPin"
       @pin-reorder="movePin"
     />
     <hr
       v-if="supportsPins"
       aria-hidden="true"
-      class="gl-mx-4 gl-my-2"
+      class="gl-my-2 gl-mx-4"
       data-testid="main-menu-separator"
     />
     <ul
       aria-labelledby="super-sidebar-context-header"
-      class="gl-mb-0 gl-list-none gl-p-0"
+      class="gl-p-0 gl-mb-0 gl-list-none"
       data-testid="non-static-items-section"
     >
       <template v-for="item in nonStaticItems">
@@ -272,7 +208,6 @@ export default {
           :item="item"
           :separated="item.separated"
           :has-flyout="showFlyoutMenus"
-          :async-count="asyncCount"
           tag="li"
           @pin-add="createPin"
           @pin-remove="destroyPin"
@@ -281,7 +216,6 @@ export default {
           v-else
           :key="item.id"
           :item="item"
-          :async-count="asyncCount"
           @pin-add="createPin"
           @pin-remove="destroyPin"
         />

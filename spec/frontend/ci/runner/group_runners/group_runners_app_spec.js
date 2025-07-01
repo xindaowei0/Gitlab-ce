@@ -10,6 +10,7 @@ import {
 } from 'helpers/vue_test_utils_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import { createAlert } from '~/alert';
+import { s__ } from '~/locale';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { updateHistory } from '~/lib/utils/url_utility';
 import { upgradeStatusTokenConfig } from 'ee_else_ce/ci/runner/components/search_tokens/upgrade_status_token_config';
@@ -35,6 +36,7 @@ import {
   I18N_STATUS_STALE,
   INSTANCE_TYPE,
   GROUP_TYPE,
+  JOBS_ROUTE_PATH,
   PARAM_KEY_PAUSED,
   PARAM_KEY_STATUS,
   PARAM_KEY_TAG,
@@ -86,13 +88,13 @@ describe('GroupRunnersApp', () => {
   const findRunnerStats = () => wrapper.findComponent(RunnerStats);
   const findRunnerActionsCell = () => wrapper.findComponent(RunnerActionsCell);
   const findRegistrationDropdown = () => wrapper.findComponent(RegistrationDropdown);
-  const findNewRunnerBtn = () => wrapper.findByText('Create group runner');
+  const findNewRunnerBtn = () => wrapper.findByText(s__('Runners|New group runner'));
   const findRunnerTypeTabs = () => wrapper.findComponent(RunnerTypeTabs);
   const findRunnerList = () => wrapper.findComponent(RunnerList);
   const findRunnerListEmptyState = () => wrapper.findComponent(RunnerListEmptyState);
   const findRunnerRow = (id) => extendedWrapper(wrapper.findByTestId(`runner-row-${id}`));
   const findRunnerPagination = () => extendedWrapper(wrapper.findComponent(RunnerPagination));
-  const findRunnerPaginationNext = () => findRunnerPagination().findByText('Next');
+  const findRunnerPaginationNext = () => findRunnerPagination().findByText(s__('Pagination|Next'));
   const findRunnerFilteredSearchBar = () => wrapper.findComponent(RunnerFilteredSearchBar);
   const findRunnerMembershipToggle = () => wrapper.findComponent(RunnerMembershipToggle);
 
@@ -100,7 +102,6 @@ describe('GroupRunnersApp', () => {
     props = {},
     provide = {},
     mountFn = shallowMountExtended,
-    stubs,
     ...options
   } = {}) => {
     const { cacheConfig, localMutations } = createLocalState();
@@ -122,10 +123,6 @@ describe('GroupRunnersApp', () => {
       provide: {
         localMutations,
         ...provide,
-      },
-      stubs: {
-        RunnerFilteredSearchBar: true,
-        ...stubs,
       },
       mocks: {
         $toast: {
@@ -153,11 +150,9 @@ describe('GroupRunnersApp', () => {
   it('shows the runner tabs with a runner count for each type', async () => {
     await createComponent({ mountFn: mountExtended });
 
-    const tabs = findRunnerTypeTabs().text().replace(/\s+/g, ' ');
-    expect(tabs).toContain(`All ${mockGroupRunnersCount}`);
-    expect(tabs).toContain(`Group ${mockGroupRunnersCount}`);
-    expect(tabs).toContain(`Project ${mockGroupRunnersCount}`);
-    expect(tabs).not.toContain('Instance');
+    expect(findRunnerTypeTabs().text()).toMatchInterpolatedText(
+      `All ${mockGroupRunnersCount} Group ${mockGroupRunnersCount} Project ${mockGroupRunnersCount}`,
+    );
   });
 
   it('shows the runner setup instructions', () => {
@@ -277,7 +272,7 @@ describe('GroupRunnersApp', () => {
       const badge = findRunnerRow(id).findByTestId('td-status').findComponent(RunnerJobStatusBadge);
 
       expect(badge.props('jobStatus')).toBe(jobExecutionStatus);
-      // expect(badge.attributes('href')).toBe(webUrl);
+      expect(badge.attributes('href')).toBe(`${webUrl}#${JOBS_ROUTE_PATH}`);
     });
 
     it('view link is displayed correctly', () => {

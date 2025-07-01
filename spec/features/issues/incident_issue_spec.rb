@@ -24,14 +24,6 @@ RSpec.describe 'Incident Detail', :js, feature_category: :team_planning do
   let_it_be(:alert) { create(:alert_management_alert, project: project, payload: payload, started_at: started_at) }
   let_it_be(:incident) { create(:incident, project: project, description: 'hello', alert_management_alert: alert) }
 
-  before do
-    # TODO: When removing the feature flag,
-    # we won't need the tests for the issues listing page, since we'll be using
-    # the work items listing page.
-    stub_feature_flags(work_item_planning_view: false)
-    stub_feature_flags(hide_incident_management_features: false)
-  end
-
   context 'when user displays the incident' do
     before do
       project.add_developer(user)
@@ -59,8 +51,8 @@ RSpec.describe 'Incident Detail', :js, feature_category: :team_planning do
         aggregate_failures 'when on summary tab (default tab)' do
           hidden_items = find_all('.js-issue-widgets')
 
-          # Linked Issues/MRs + comment box + emoji block
-          expect(hidden_items.count).to eq(3)
+          # Description footer + Linked Issues/MRs + comment box + emoji block
+          expect(hidden_items.count).to eq(4)
           expect(hidden_items).to all(be_visible)
 
           edit_button = find_all('[aria-label="Edit title and description"]')

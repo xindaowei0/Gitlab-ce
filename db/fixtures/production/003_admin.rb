@@ -3,8 +3,7 @@ user_args = {
   name:     'Administrator',
   username: 'root',
   admin:    true,
-  organization_id: Organizations::Organization.default_organization.id,
-  organization_access_level: :owner
+  organization_id: Organizations::Organization.default_organization.id
 }
 
 if ENV['GITLAB_ROOT_PASSWORD'].blank?
@@ -17,29 +16,31 @@ end
 # Only admins can create other admin users in Users::CreateService so to solve
 # the chicken-and-egg problem, we pass a non-persisted admin user to the service.
 transient_admin = User.new(admin: true)
-response = Users::CreateService.new(transient_admin, user_args.merge!(skip_confirmation: true)).execute
+user = Users::CreateService.new(transient_admin, user_args.merge!(skip_confirmation: true)).execute
 
-if response.success?
-  user = response.payload[:user]
+if user.persisted?
+  Organizations::Organization.default_organization.add_owner(user)
 
-  puts Rainbow("Administrator account created:").green
+  puts "Administrator account created:".color(:green)
   puts
-  puts Rainbow("login:    root").green
+  puts "login:    root".color(:green)
 
   if user_args.key?(:password)
     if ::Settings.gitlab['display_initial_root_password']
-      puts Rainbow("password: #{user_args[:password]}").green
+      puts "password: #{user_args[:password]}".color(:green)
     else
-      puts Rainbow("password: ******").green
+      puts "password: ******".color(:green)
     end
   else
-    puts Rainbow("password: You'll be prompted to create one on your first visit.").green
+    puts "password: You'll be prompted to create one on your first visit.".color(:green)
   end
   puts
 else
-  puts Rainbow("Could not create the default administrator account:").red
+  puts "Could not create the default administrator account:".color(:red)
   puts
-  puts Rainbow("--> #{response.message}").red
+  user.errors.full_messages.map do |message|
+    puts "--> #{message}".color(:red)
+  end
   puts
 
   exit 1

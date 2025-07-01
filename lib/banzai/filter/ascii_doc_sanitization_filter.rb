@@ -7,7 +7,7 @@ module Banzai
     # Extends Banzai::Filter::BaseSanitizationFilter with specific rules.
     class AsciiDocSanitizationFilter < Banzai::Filter::BaseSanitizationFilter
       # Anchor link prefixed by "user-content-" pattern
-      PREFIXED_ID_PATTERN = /\A#{Banzai::Filter::AsciidocFilter::DEFAULT_ADOC_ATTRS['idprefix']}(:?[[:alnum:]]|-|_)+\z/
+      PREFIXED_ID_PATTERN = /\A#{Gitlab::Asciidoc::DEFAULT_ADOC_ATTRS['idprefix']}(:?[[:alnum:]]|-|_)+\z/
       SECTION_HEADINGS = %w[h2 h3 h4 h5 h6].freeze
 
       # Footnote link patterns
@@ -71,16 +71,16 @@ module Banzai
 
       class << self
         def remove_disallowed_ids
-          ->(env) do
+          lambda do |env|
             node = env[:node]
 
             return unless node.name == 'a' || node.name == 'div' || SECTION_HEADINGS.any?(node.name)
             return unless node.has_attribute?('id')
 
-            return if PREFIXED_ID_PATTERN.match?(node['id'])
+            return if node['id'] =~ PREFIXED_ID_PATTERN
 
             if (pattern = FOOTNOTE_LINK_ID_PATTERNS[node.name.to_sym])
-              return if node['id']&.match?(pattern)
+              return if node['id'] =~ pattern
             end
 
             node.remove_attribute('id')
@@ -88,7 +88,7 @@ module Banzai
         end
 
         def remove_element_classes
-          ->(env) do
+          lambda do |env|
             node = env[:node]
 
             return unless (classes_allowlist = ELEMENT_CLASSES_ALLOWLIST[node.name.to_sym])

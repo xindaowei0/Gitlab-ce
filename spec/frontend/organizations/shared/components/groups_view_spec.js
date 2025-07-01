@@ -1,15 +1,20 @@
 import VueApollo from 'vue-apollo';
 import Vue from 'vue';
-import { GlLoadingIcon, GlKeysetPagination } from '@gitlab/ui';
+import { GlEmptyState, GlLoadingIcon, GlKeysetPagination } from '@gitlab/ui';
 import organizationGroupsGraphQlResponse from 'test_fixtures/graphql/organizations/groups.query.graphql.json';
 import GroupsView from '~/organizations/shared/components/groups_view.vue';
 import { SORT_DIRECTION_ASC, SORT_ITEM_NAME } from '~/organizations/shared/constants';
 import NewGroupButton from '~/organizations/shared/components/new_group_button.vue';
-import GroupsAndProjectsEmptyState from '~/organizations/shared/components/groups_and_projects_empty_state.vue';
-import { formatGroups } from '~/organizations/shared/utils';
+import {
+  renderDeleteSuccessToast,
+  deleteParams,
+  formatGroups,
+} from 'ee_else_ce/organizations/shared/utils';
+import { deleteGroup } from 'ee_else_ce/api/groups_api';
 import groupsQuery from '~/organizations/shared/graphql/queries/groups.query.graphql';
 import GroupsList from '~/vue_shared/components/groups_list/groups_list.vue';
 import { TIMESTAMP_TYPE_CREATED_AT } from '~/vue_shared/components/resource_lists/constants';
+import { ACTION_DELETE } from '~/vue_shared/components/list_actions/constants';
 import { createAlert } from '~/alert';
 import { DEFAULT_PER_PAGE } from '~/api';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
@@ -20,11 +25,6 @@ import {
   pageInfoEmpty,
   pageInfoOnePage,
 } from 'jest/organizations/mock_data';
-
-jest.mock(
-  '@gitlab/svgs/dist/illustrations/empty-state/empty-groups-md.svg?url',
-  () => 'empty-groups-md.svg',
-);
 
 const {
   data: {
@@ -38,8 +38,8 @@ const MOCK_DELETE_PARAMS = {
   testParam: true,
 };
 
-jest.mock('~/vue_shared/components/groups_list/utils', () => ({
-  ...jest.requireActual('~/vue_shared/components/groups_list/utils'),
+jest.mock('ee_else_ce/organizations/shared/utils', () => ({
+  ...jest.requireActual('ee_else_ce/organizations/shared/utils'),
   renderDeleteSuccessToast: jest.fn(),
   deleteParams: jest.fn(() => MOCK_DELETE_PARAMS),
 }));
@@ -53,8 +53,8 @@ describe('GroupsView', () => {
   let mockApollo;
 
   const defaultProvide = {
+    groupsEmptyStateSvgPath: 'illustrations/empty-state/empty-groups-md.svg',
     newGroupPath: '/groups/new',
-    groupsPath: '/-/organizations/default/groups',
     organizationGid: 'gid://gitlab/Organizations::Organization/1',
   };
 
@@ -95,6 +95,10 @@ describe('GroupsView', () => {
   const findPagination = () => wrapper.findComponent(GlKeysetPagination);
   const findNewGroupButton = () => wrapper.findComponent(NewGroupButton);
   const findGroupsList = () => wrapper.findComponent(GroupsList);
+  const findGroupsListByGroupId = (groupId) =>
+    findGroupsList()
+      .props('groups')
+      .find((group) => group.id === groupId);
 
   afterEach(() => {
     mockApollo = null;
@@ -138,12 +142,12 @@ describe('GroupsView', () => {
 
           await waitForPromises();
 
-          expect(wrapper.findComponent(GroupsAndProjectsEmptyState).props()).toMatchObject({
+          expect(wrapper.findComponent(GlEmptyState).props()).toMatchObject({
             title: "You don't have any groups yet.",
             description:
               'A group is a collection of several projects. If you organize your projects under a group, it works like a folder.',
-            svgPath: 'empty-groups-md.svg',
-            search: 'foo',
+            svgHeight: 144,
+            svgPath: defaultProvide.groupsEmptyStateSvgPath,
           });
 
           expect(findNewGroupButton().exists()).toBe(shouldShowEmptyStateButtons);
@@ -174,7 +178,7 @@ describe('GroupsView', () => {
         await waitForPromises();
 
         expect(findGroupsList().props()).toMatchObject({
-          items: formatGroups(nodes),
+          groups: formatGroups(nodes),
           showGroupIcon: true,
           listItemClass: defaultPropsData.listItemClass,
           timestampType: TIMESTAMP_TYPE_CREATED_AT,
@@ -318,15 +322,92 @@ describe('GroupsView', () => {
     });
   });
 
-  describe('when lists emits refetch', () => {
-    beforeEach(async () => {
-      createComponent();
-      await waitForPromises();
-      findGroupsList().vm.$emit('refetch');
+  describe('Deleting group', () => {
+    const MOCK_GROUP = formatGroups(nodes)[0];
+
+    describe('when API call is successful', () => {
+      beforeEach(async () => {
+        deleteGroup.mockResolvedValueOnce(Promise.resolve());
+
+        createComponent();
+
+        await waitForPromises();
+      });
+
+      it('calls deleteGroup, properly sets loading state, and refetches list when promise resolves', async () => {
+        findGroupsList().vm.$emit('delete', MOCK_GROUP);
+
+        expect(deleteParams).toHaveBeenCalledWith(MOCK_GROUP);
+        expect(deleteGroup).toHaveBeenCalledWith(MOCK_GROUP.id, MOCK_DELETE_PARAMS);
+        expect(findGroupsListByGroupId(MOCK_GROUP.id).actionLoadingStates[ACTION_DELETE]).toBe(
+          true,
+        );
+
+        await waitForPromises();
+
+        expect(findGroupsListByGroupId(MOCK_GROUP.id).actionLoadingStates[ACTION_DELETE]).toBe(
+          false,
+        );
+        // Refetches list
+        expect(successHandler).toHaveBeenCalledTimes(2);
+      });
+
+      it('does call renderDeleteSuccessToast', async () => {
+        findGroupsList().vm.$emit('delete', MOCK_GROUP);
+        await waitForPromises();
+
+        expect(renderDeleteSuccessToast).toHaveBeenCalledWith(MOCK_GROUP, 'Group');
+      });
+
+      it('does not call createAlert', async () => {
+        findGroupsList().vm.$emit('delete', MOCK_GROUP);
+        await waitForPromises();
+
+        expect(createAlert).not.toHaveBeenCalled();
+      });
     });
 
-    it('refetches list', () => {
-      expect(successHandler).toHaveBeenCalledTimes(2);
+    describe('when API call is not successful', () => {
+      const error = new Error();
+
+      beforeEach(async () => {
+        deleteGroup.mockRejectedValue(error);
+
+        createComponent();
+
+        await waitForPromises();
+      });
+
+      it('calls deleteGroup, properly sets loading state, and shows error alert', async () => {
+        findGroupsList().vm.$emit('delete', MOCK_GROUP);
+
+        expect(deleteParams).toHaveBeenCalledWith(MOCK_GROUP);
+        expect(deleteGroup).toHaveBeenCalledWith(MOCK_GROUP.id, MOCK_DELETE_PARAMS);
+        expect(findGroupsListByGroupId(MOCK_GROUP.id).actionLoadingStates[ACTION_DELETE]).toBe(
+          true,
+        );
+
+        await waitForPromises();
+
+        expect(findGroupsListByGroupId(MOCK_GROUP.id).actionLoadingStates[ACTION_DELETE]).toBe(
+          false,
+        );
+
+        // Does not refetch list
+        expect(successHandler).toHaveBeenCalledTimes(1);
+        expect(createAlert).toHaveBeenCalledWith({
+          message: 'An error occurred deleting the group. Please refresh the page to try again.',
+          error,
+          captureError: true,
+        });
+      });
+
+      it('does not call renderDeleteSuccessToast', async () => {
+        findGroupsList().vm.$emit('delete', MOCK_GROUP);
+        await waitForPromises();
+
+        expect(renderDeleteSuccessToast).not.toHaveBeenCalled();
+      });
     });
   });
 });

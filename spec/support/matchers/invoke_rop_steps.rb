@@ -1,24 +1,25 @@
 # frozen_string_literal: true
 
-require_relative '../../../lib/gitlab/fp/rop_helpers'
-
 module InvokeRopSteps
   private
 
-  include Gitlab::Fp::RopHelpers
+  def public_methods_to_ignore
+    # Singleton methods to exist on class objects by default that we need to ignore.
+    [:yaml_tag, :method]
+  end
 
   def add_err_result_for_step(err_result_for_step, err_results_for_steps)
     result_type = :err
     step_class, returned_message = parse_result_for_step(err_result_for_step, result_type)
 
-    err_results_for_steps[step_class] = Gitlab::Fp::Result.err(returned_message)
+    err_results_for_steps[step_class] = Result.err(returned_message)
   end
 
   def add_ok_result_for_step(ok_result_for_step, ok_results_for_steps)
     result_type = :ok
     step_class, returned_message = parse_result_for_step(ok_result_for_step, result_type)
 
-    ok_results_for_steps[step_class] = Gitlab::Fp::Result.ok(returned_message)
+    ok_results_for_steps[step_class] = Result.ok(returned_message)
   end
 
   def parse_result_for_step(result_for_step, result_type)
@@ -26,14 +27,14 @@ module InvokeRopSteps
       raise "'with_#{result_type}_result_for_step' argument entry 'step_class' be of type 'Class'"
     end
 
-    unless result_for_step[:returned_message].is_a?(Gitlab::Fp::Message)
+    unless result_for_step[:returned_message].is_a?(RemoteDevelopment::Message)
       raise "'with_#{result_type}_result_for_step' argument entry 'returned_message' be a subclass of " \
         "'RemoteDevelopment::Messages'"
     end
 
     result_for_step => {
       step_class: Class => step_class,
-      returned_message: Gitlab::Fp::Message => returned_message
+      returned_message: RemoteDevelopment::Message => returned_message
     }
 
     [step_class, returned_message]
@@ -64,9 +65,9 @@ module InvokeRopSteps
           "but was a #{step_action.class}"
       end
 
-      unless [:and_then, :map, :map_err, :inspect_ok, :inspect_err].freeze.include?(step_action)
-        raise "'invoke_rop_steps' argument array entry second element ':#{step_action}' must be one of " \
-          ":and_then, :map, :map_err, :inspect_ok, or :inspect_err, but was :#{step_action}"
+      unless [:map, :and_then].freeze.include?(step_action)
+        raise "'invoke_rop_steps' argument array entry second element ':#{step_action}' must be either " \
+          ":map or :and_then, but was :#{step_action}"
       end
     end
   end
@@ -88,11 +89,9 @@ module InvokeRopSteps
   end
 
   def validate_expected_return_value(expected_return_value)
-    return_value_is_valid = expected_return_value.is_a?(Hash) ||
-      expected_return_value.is_a?(Gitlab::Fp::Result) ||
-      expected_return_value < RuntimeError
-
-    return if return_value_is_valid
+    if expected_return_value.is_a?(Hash) || expected_return_value.is_a?(Result) || expected_return_value < RuntimeError
+      return
+    end
 
     raise "'and_return_expected_value' argument must be a Hash,Result or a subclass of RuntimeError, " \
       "but was a #{expected_return_value.class}"
@@ -110,31 +109,31 @@ module InvokeRopSteps
     ok_results_for_steps:,
     context_passed_along_steps:
   )
+
     expected_rop_steps = []
-    skip_unless_inspect = false
 
     rop_steps.each do |rop_step|
       step_class = rop_step[0]
       step_action = rop_step[1]
       expected_rop_step = {
         step_class: step_class,
-        step_class_method: retrieve_single_public_singleton_method(step_class),
+        step_class_method: retrieve_rop_class_method(step_class),
         step_action: step_action
       }
 
-      next if skip_unless_inspect && [:inspect_ok, :inspect_err].freeze.exclude?(step_action)
-
       if err_results_for_steps.key?(step_class)
         expected_rop_step[:returned_object] = err_results_for_steps[step_class]
-        skip_unless_inspect = true
+
+        # Currently, only a single error step is supported, so we assign expected_rop_step as the last entry
+        # in expected_rop_steps, break out of the loop early, and do not add any more steps
+        expected_rop_steps << expected_rop_step
+        break
       elsif ok_results_for_steps.key?(step_class)
         expected_rop_step[:returned_object] = ok_results_for_steps[step_class]
       elsif step_action == :and_then
-        expected_rop_step[:returned_object] = Gitlab::Fp::Result.ok(context_passed_along_steps)
-      elsif [:map, :map_err].freeze.include?(step_action)
+        expected_rop_step[:returned_object] = Result.ok(context_passed_along_steps)
+      elsif step_action == :map
         expected_rop_step[:returned_object] = context_passed_along_steps
-      elsif [:inspect_ok, :inspect_err].freeze.include?(step_action)
-        expected_rop_step[:returned_object] = nil
       else
         raise "Unexpected internal error when building expected ROP steps: step_action '#{step_action}' is invalid"
       end
@@ -145,12 +144,22 @@ module InvokeRopSteps
     expected_rop_steps
   end
 
+  def retrieve_rop_class_method(step_class)
+    public_methods = step_class.singleton_methods(false).reject { |method| public_methods_to_ignore.include?(method) }
+
+    if public_methods.size != 1
+      raise "Pattern violation in class #{step_class}: exactly one public method must be present in an ROP class"
+    end
+
+    public_methods.first
+  end
+
   def setup_mock_expectations_for_steps(steps:, context_passed_along_steps:)
     steps.each do |step|
       step => {
         step_class: Class => step_class,
         step_class_method: Symbol => step_class_method,
-        returned_object: Gitlab::Fp::Result | Hash | nil => returned_object
+        returned_object: Result | Hash => returned_object
       }
 
       set_up_step_class_expectation(
@@ -168,9 +177,7 @@ module InvokeRopSteps
     context_passed_along_steps:,
     returned_object:
   )
-    expectation = expect(step_class).to receive(step_class_method)
-    expectation = expectation.with(context_passed_along_steps) if step_class_method != :observe
-    expectation.ordered do
+    expect(step_class).to receive(step_class_method).with(context_passed_along_steps).ordered do
       returned_object
     end
   end
@@ -211,9 +218,9 @@ RSpec::Matchers.define :invoke_rop_steps do |rop_steps|
   end
 
   chain :from_main_class do |clazz|
+    validate_main_class(clazz)
     main_class = clazz
-    validate_main_class(main_class)
-    main_class_method = retrieve_single_public_singleton_method(main_class)
+    main_class_method = retrieve_rop_class_method(main_class)
     expect(main_class).to receive(main_class_method).and_call_original
   end
 
@@ -244,7 +251,7 @@ RSpec::Matchers.define :invoke_rop_steps do |rop_steps|
     validate_expected_return_value(value)
     expected_return_value = value
     # noinspection RubyUnusedLocalVariable -- TODO: open issue and add to https://handbook.gitlab.com/handbook/tools-and-tips/editors-and-ides/jetbrains-ides/tracked-jetbrains-issues
-    expected_return_value_matcher = if value.is_a?(Hash) || value.is_a?(Gitlab::Fp::Result)
+    expected_return_value_matcher = if value.is_a?(Hash) || value.is_a?(Result)
                                       ->(main) { expect(main.call).to eq(value) }
                                     else
                                       ->(main) { expect { main.call }.to raise_error(value) }

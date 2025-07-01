@@ -4,13 +4,7 @@ import { TEST_HOST } from 'helpers/test_constants';
 import { stubPerformanceWebAPI } from 'helpers/performance';
 import initDiffsApp from '~/diffs';
 import { initMrStateLazyLoad } from '~/mr_notes/init';
-import mrNotes from '~/mr_notes/stores';
-import diffState from '~/diffs/store/modules/diff_state';
-import { useNotes } from '~/notes/store/legacy_notes';
-import { pinia } from '~/pinia/instance';
-import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
-import { useBatchComments } from '~/batch_comments/store';
-import { useMrNotes } from '~/mr_notes/store/legacy_mr_notes';
+import { createStore } from '~/mr_notes/stores';
 import {
   getDiffCodePart,
   getLineNumberFromCodeElement,
@@ -51,11 +45,6 @@ const EXPECT_PARALLEL_RIGHT_SIDE = [
 ];
 
 const startDiffsApp = () => {
-  mrNotes.state.diffs = diffState();
-  useNotes(pinia).$reset();
-  useLegacyDiffs(pinia).$reset();
-  useBatchComments(pinia).$reset();
-  useMrNotes(pinia).$reset();
   const el = document.createElement('div');
   el.id = 'js-diffs-app';
   document.body.appendChild(el);
@@ -91,9 +80,10 @@ const startDiffsApp = () => {
       $off() {},
     },
   };
-  initMrStateLazyLoad();
+  const store = createStore();
+  initMrStateLazyLoad(store);
 
-  return initDiffsApp();
+  return initDiffsApp(store);
 };
 
 describe('diffs third party interoperability', () => {
@@ -108,15 +98,13 @@ describe('diffs third party interoperability', () => {
     document.body.innerHTML = '';
   });
 
-  const tryOrErrorMessage =
-    (fn) =>
-    (...args) => {
-      try {
-        return fn(...args);
-      } catch (e) {
-        return e.message;
-      }
-    };
+  const tryOrErrorMessage = (fn) => (...args) => {
+    try {
+      return fn(...args);
+    } catch (e) {
+      return e.message;
+    }
+  };
 
   const findDiffFile = () => document.querySelector(`.diff-file[data-path="${TEST_DIFF_FILE}"]`);
   const hasLines = (sel = 'tr.line_holder') => findDiffFile().querySelectorAll(sel).length > 0;

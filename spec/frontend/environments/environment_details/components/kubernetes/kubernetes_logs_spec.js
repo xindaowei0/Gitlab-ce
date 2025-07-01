@@ -25,14 +25,12 @@ describe('kubernetes_logs', () => {
 
   const kasTunnelUrl = mockKasTunnelUrl;
   const projectPath = 'gitlab-org/test-project';
-  const gitlabAgentId = '1';
 
   const configuration = createK8sAccessConfiguration({
     kasTunnelUrl,
-    gitlabAgentId,
+    gitlabAgentId: '1',
   });
   let k8sLogsQueryMock;
-  let abortK8sPodLogsStreamMock;
   let environmentDataMock;
 
   const defaultEnvironmentData = {
@@ -64,7 +62,6 @@ describe('kubernetes_logs', () => {
     k8sLogsQueryMock = jest.fn().mockResolvedValue({
       logs: logsMockData,
     });
-    abortK8sPodLogsStreamMock = jest.fn().mockResolvedValue({ errors: [] });
     environmentDataMock = jest.fn().mockResolvedValue(defaultEnvironmentData);
   };
 
@@ -72,9 +69,6 @@ describe('kubernetes_logs', () => {
     const mockResolvers = {
       Query: {
         k8sLogs: k8sLogsQueryMock,
-      },
-      Mutation: {
-        abortK8sPodLogsStream: abortK8sPodLogsStreamMock,
       },
     };
 
@@ -133,7 +127,7 @@ describe('kubernetes_logs', () => {
       expect(findLoadingIcon().exists()).toBe(false);
     });
     it('should render error state', () => {
-      expect(findAlert().text()).toBe(`Error: ${error.message}`);
+      expect(findAlert().text()).toBe(error.message);
     });
     it('should render empty state', () => {
       expect(findEmptyState().exists()).toBe(true);
@@ -212,7 +206,7 @@ describe('kubernetes_logs', () => {
         });
         it('should provide correct header details to the logs viewer', () => {
           expect(findLogsViewer().text()).toBe(
-            `Agent ID: ${gitlabAgentId}Namespace: ${kubernetesNamespace}Pod: ${defaultProps.podName}`,
+            `Namespace: ${kubernetesNamespace}Pod: ${defaultProps.podName}`,
           );
         });
       });
@@ -232,7 +226,7 @@ describe('kubernetes_logs', () => {
           expect(findLoadingIcon().exists()).toBe(false);
         });
         it('should render error state', () => {
-          expect(findAlert().text()).toBe(`Error: ${errorMessage}`);
+          expect(findAlert().text()).toBe(errorMessage);
         });
         it('should render empty state', () => {
           expect(findEmptyState().exists()).toBe(true);
@@ -275,31 +269,9 @@ describe('kubernetes_logs', () => {
         await waitForPromises();
 
         expect(findLogsViewer().text()).toBe(
-          `Agent ID: ${gitlabAgentId}Namespace: ${kubernetesNamespace}Pod: ${defaultProps.podName}Container: my-container`,
+          `Namespace: ${kubernetesNamespace}Pod: ${defaultProps.podName}Container: my-container`,
         );
       });
-    });
-  });
-
-  describe('beforeDestroy', () => {
-    beforeEach(async () => {
-      mountComponent();
-      await waitForPromises();
-      wrapper.destroy();
-    });
-
-    it('triggers `abortPodLogsStream` mutation to unsubscribe from the stream', () => {
-      expect(abortK8sPodLogsStreamMock).toHaveBeenCalledWith(
-        {},
-        {
-          configuration,
-          namespace: defaultProps.namespace,
-          podName: defaultProps.podName,
-          containerName: '',
-        },
-        expect.anything(),
-        expect.anything(),
-      );
     });
   });
 });

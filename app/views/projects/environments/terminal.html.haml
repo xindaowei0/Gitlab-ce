@@ -1,10 +1,14 @@
 - page_title _("Terminal for environment"), @environment.name
 - add_page_specific_style 'page_bundles/terminal'
+- content_for :page_specific_javascripts do
+  = universal_stylesheet_link_tag "xterm"
 
 .top-area
   .row
     .col-sm-6
-      = render ::Layouts::PageHeadingComponent.new("#{_("Terminal for environment")} #{@environment.name}")
+      %h1.page-title.gl-font-size-h-display
+        = _("Terminal for environment")
+        = @environment.name
 
     .col-sm-6
       .nav-controls

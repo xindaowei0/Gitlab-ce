@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Ci::JobArtifacts::CreateService, :clean_gitlab_redis_shared_state, feature_category: :job_artifacts do
+RSpec.describe Ci::JobArtifacts::CreateService, :clean_gitlab_redis_shared_state, feature_category: :build_artifacts do
   include WorkhorseHelpers
   include Gitlab::Utils::Gzip
 
@@ -20,21 +20,9 @@ RSpec.describe Ci::JobArtifacts::CreateService, :clean_gitlab_redis_shared_state
     shared_examples_for 'handling lsif artifact' do
       context 'when artifact is lsif' do
         let(:artifact_type) { 'lsif' }
-        let(:max_artifact_size) { 200.megabytes.to_i }
-
-        before do
-          allow(Ci::JobArtifact)
-            .to receive(:max_artifact_size)
-            .with(type: artifact_type, project: project)
-            .and_return(max_artifact_size)
-        end
 
         it 'includes ProcessLsif in the headers' do
           expect(authorize[:headers][:ProcessLsif]).to eq(true)
-        end
-
-        it 'returns 200MB in bytes as maximum size' do
-          expect(authorize[:headers][:MaximumSize]).to eq(200.megabytes.to_i)
         end
       end
     end
@@ -97,7 +85,7 @@ RSpec.describe Ci::JobArtifacts::CreateService, :clean_gitlab_redis_shared_state
 
           allow(JobArtifactUploader)
             .to receive(:generate_final_store_path)
-            .with(root_hash: project.id)
+            .with(root_id: project.id)
             .and_return(final_store_path)
         end
 
@@ -479,8 +467,8 @@ RSpec.describe Ci::JobArtifacts::CreateService, :clean_gitlab_redis_shared_state
     end
 
     shared_examples_for 'handling partitioning' do
-      context 'with job partitioned' do
-        let(:partition_id) { ci_testing_partition_id }
+      context 'with job partitioned', :ci_partitionable do
+        let(:partition_id) { ci_testing_partition_id_for_check_constraints }
         let(:pipeline) { create(:ci_pipeline, project: project, partition_id: partition_id) }
         let(:job) { create(:ci_build, pipeline: pipeline) }
 

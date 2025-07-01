@@ -7,20 +7,20 @@ RSpec.describe BulkImports::Common::Extractors::NdjsonExtractor do
   let_it_be(:tmpdir) { Dir.mktmpdir }
   let_it_be(:import) { create(:bulk_import) }
   let_it_be(:config) { create(:bulk_import_configuration, bulk_import: import) }
-  let_it_be(:entity) { create(:bulk_import_entity, :with_portable, bulk_import: import) }
+  let_it_be(:entity) { create(:bulk_import_entity, bulk_import: import) }
   let_it_be(:tracker) { create(:bulk_import_tracker, entity: entity) }
   let_it_be(:context) { BulkImports::Pipeline::Context.new(tracker) }
 
   subject { described_class.new(relation: 'labels') }
 
   before do
-    allow(FileUtils).to receive(:rm_rf).with(any_args).and_call_original
+    allow(FileUtils).to receive(:remove_entry).with(any_args).and_call_original
 
     subject.instance_variable_set(:@tmpdir, tmpdir)
   end
 
   after(:all) do
-    FileUtils.rm_rf(tmpdir)
+    FileUtils.remove_entry(tmpdir) if File.directory?(tmpdir)
   end
 
   describe '#extract' do
@@ -34,7 +34,7 @@ RSpec.describe BulkImports::Common::Extractors::NdjsonExtractor do
 
       expect(BulkImports::FileDownloadService).to receive(:new)
         .with(
-          context: context,
+          configuration: context.configuration,
           relative_url: entity.relation_download_url_path('labels'),
           tmpdir: tmpdir,
           filename: 'labels.ndjson.gz')
@@ -54,7 +54,7 @@ RSpec.describe BulkImports::Common::Extractors::NdjsonExtractor do
 
   describe '#remove_tmpdir' do
     it 'removes tmp dir' do
-      expect(FileUtils).to receive(:rm_rf).with(tmpdir).once
+      expect(FileUtils).to receive(:remove_entry).with(tmpdir).once
 
       subject.remove_tmpdir
     end

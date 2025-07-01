@@ -3,37 +3,16 @@
 module WorkItems
   module Widgets
     class Hierarchy < Base
-      include Gitlab::Utils::StrongMemoize
-
       def parent
         work_item.work_item_parent
       end
 
-      def children(state: nil)
-        children = work_item.work_item_children_by_relative_position
-        children = children.try(state) if state&.to_s.in?(%w[opened closed])
-
-        children
+      def children
+        work_item.work_item_children_by_relative_position
       end
 
       def ancestors
         work_item.ancestors
-      end
-
-      def has_parent?
-        parent.present?
-      end
-
-      def rolled_up_counts_by_type
-        work_item.work_item_type.descendant_types.map do |descendant_type|
-          { work_item_type: descendant_type, counts_by_state: counts_by_state(descendant_type) }
-        end
-      end
-
-      def depth_limit_reached_by_type
-        work_item.work_item_type.descendant_types.map do |child_type|
-          { work_item_type: child_type, depth_limit_reached: work_item.max_depth_reached?(child_type) }
-        end
       end
 
       def self.quick_action_commands
@@ -55,30 +34,6 @@ module WorkItems
           { children: value }
         end
       end
-
-      private
-
-      def counts_by_state(work_item_type)
-        open_count = counts_by_type_and_state.fetch(
-          [work_item_type.id, WorkItem.available_states[:opened]],
-          0
-        )
-        closed_count = counts_by_type_and_state.fetch(
-          [work_item_type.id, WorkItem.available_states[:closed]],
-          0
-        )
-
-        {
-          all: open_count + closed_count,
-          opened: open_count,
-          closed: closed_count
-        }
-      end
-
-      def counts_by_type_and_state
-        work_item.descendants.group(:work_item_type_id, :state_id).count
-      end
-      strong_memoize_attr :counts_by_type_and_state
     end
   end
 end

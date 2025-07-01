@@ -11,7 +11,7 @@ module Sidebars
 
         override :title
         def title
-          s_('Admin|Abuse reports')
+          s_('Admin|Abuse Reports')
         end
 
         override :sprite_icon
@@ -26,7 +26,7 @@ module Sidebars
 
         override :pill_count
         def pill_count
-          @pill_count ||= AbuseReport.open.count
+          @pill_count ||= AbuseReport.count(:all)
         end
 
         override :active_routes

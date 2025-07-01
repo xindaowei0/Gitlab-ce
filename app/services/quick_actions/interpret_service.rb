@@ -122,19 +122,10 @@ module QuickActions
       end
     end
 
-    def find_milestones(container, params = {})
-      return [] unless container
+    def find_milestones(project, params = {})
+      group_ids = project.group.self_and_ancestors.select(:id) if project.group
 
-      group_ids =
-        if container.is_a?(Group)
-          group.self_and_ancestors.select(:id)
-        elsif container.is_a?(Project) && container.group
-          container.group.self_and_ancestors.select(:id)
-        else
-          []
-        end
-
-      MilestonesFinder.new(params.merge(project_ids: [project&.id], group_ids: group_ids)).execute
+      MilestonesFinder.new(params.merge(project_ids: [project.id], group_ids: group_ids)).execute
     end
 
     def parent
@@ -186,7 +177,7 @@ module QuickActions
     end
 
     def map_commands(commands, method)
-      commands.flat_map do |name_or_alias, arg|
+      commands.map do |name_or_alias, arg|
         definition = self.class.definition_by_name(name_or_alias)
         next unless definition
 
@@ -231,17 +222,16 @@ module QuickActions
     # rubocop: enable CodeReuse/ActiveRecord
 
     def usage_ping_tracking(quick_action_name, arg)
-      # Need to add this guard clause as `duo_code_review` quick action will fail
+      # Need to add this guard clause as `ai_review` quick action will fail
       # if we continue to track its usage. This is because we don't have a metric
       # for it and this is something that can change soon (e.g. quick action may
       # be replaced by a UI component).
-      return if quick_action_name == :duo_code_review
+      return if quick_action_name == :ai_review
 
       Gitlab::UsageDataCounters::QuickActionActivityUniqueCounter.track_unique_action(
         quick_action_name.to_s,
         args: arg&.strip,
-        user: current_user,
-        project: project
+        user: current_user
       )
     end
 

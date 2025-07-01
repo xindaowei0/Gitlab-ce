@@ -4,14 +4,8 @@ module ClickHouse
   module Client
     class Query < QueryLike
       SUBQUERY_PLACEHOLDER_REGEX = /{\w+:Subquery}/ # example: {var:Subquery}, special "internal" type for subqueries
-      PLACEHOLDER_REGEX = /{\w+:(\w|[()])+}/ # example: {var:UInt8} or {var:Array(UInt8)}
+      PLACEHOLDER_REGEX = /{\w+:\w+}/ # example: {var:UInt8}
       PLACEHOLDER_NAME_REGEX = /{(\w+):/ # example: {var:UInt8} => var
-
-      def self.build(query)
-        return query if query.is_a?(ClickHouse::Client::QueryLike)
-
-        new(raw_query: query)
-      end
 
       def initialize(raw_query:, placeholders: {})
         raise QueryError, 'Empty query string given' if raw_query.blank?
@@ -22,14 +16,12 @@ module ClickHouse
 
       # List of placeholders to be sent to ClickHouse for replacement.
       # If there are subqueries, merge their placeholders as well.
-      def prepared_placeholders
-        all_placeholders = placeholders.select { |_, v| !v.is_a?(QueryLike) }
-        all_placeholders.transform_values! { |v| prepared_placeholder_value(v) }
-
-        placeholders.each_value do |value|
+      def placeholders
+        all_placeholders = @placeholders.select { |_, v| !v.is_a?(QueryLike) }
+        @placeholders.each do |_name, value|
           next unless value.is_a?(QueryLike)
 
-          all_placeholders.merge!(value.prepared_placeholders) do |key, a, b|
+          all_placeholders.merge!(value.placeholders) do |key, a, b|
             raise QueryError, "mismatching values for the '#{key}' placeholder: #{a} vs #{b}"
           end
         end
@@ -63,19 +55,19 @@ module ClickHouse
         end
       end
 
+      def self.build(query)
+        return query if query.is_a?(ClickHouse::Client::QueryLike)
+
+        new(raw_query: query)
+      end
+
       private
 
-      attr_reader :raw_query, :placeholders
+      attr_reader :raw_query
 
       def placeholder_value(placeholder_in_query)
         placeholder = placeholder_in_query[PLACEHOLDER_NAME_REGEX, 1]
-        placeholders.fetch(placeholder.to_sym)
-      end
-
-      def prepared_placeholder_value(value)
-        return value unless value.is_a?(Array)
-
-        Quoting.quote(value)
+        @placeholders.fetch(placeholder.to_sym)
       end
     end
   end

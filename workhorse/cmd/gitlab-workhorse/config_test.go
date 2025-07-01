@@ -87,7 +87,7 @@ key = "/path/to/private/key"
 		{
 			Network: "tcp",
 			Addr:    "localhost:3445",
-			TLS: &config.TLSConfig{
+			Tls: &config.TLSConfig{
 				Certificate: "/path/to/certificate",
 				Key:         "/path/to/private/key",
 			},
@@ -95,7 +95,7 @@ key = "/path/to/private/key"
 		{
 			Network: "tcp",
 			Addr:    "localhost:3443",
-			TLS: &config.TLSConfig{
+			Tls: &config.TLSConfig{
 				Certificate: "/path/to/certificate",
 				Key:         "/path/to/private/key",
 				MinVersion:  "tls1.1",
@@ -117,13 +117,13 @@ key = "/path/to/private/key"
 	}
 
 	for i, cfg := range []config.ListenerConfig{*cfg.MetricsListener, cfg.Listeners[0]} {
-		require.Equal(t, listenerConfigs[i].TLS.Certificate, cfg.TLS.Certificate)
-		require.Equal(t, listenerConfigs[i].TLS.Key, cfg.TLS.Key)
-		require.Equal(t, listenerConfigs[i].TLS.MinVersion, cfg.TLS.MinVersion)
-		require.Equal(t, listenerConfigs[i].TLS.MaxVersion, cfg.TLS.MaxVersion)
+		require.Equal(t, listenerConfigs[i].Tls.Certificate, cfg.Tls.Certificate)
+		require.Equal(t, listenerConfigs[i].Tls.Key, cfg.Tls.Key)
+		require.Equal(t, listenerConfigs[i].Tls.MinVersion, cfg.Tls.MinVersion)
+		require.Equal(t, listenerConfigs[i].Tls.MaxVersion, cfg.Tls.MaxVersion)
 	}
 
-	require.Nil(t, cfg.Listeners[1].TLS)
+	require.Nil(t, cfg.Listeners[1].Tls)
 }
 
 func TestTwoMetricsAddrsAreSpecifiedError(t *testing.T) {
@@ -191,7 +191,6 @@ func TestConfigDefaults(t *testing.T) {
 		APICILongPollingDuration: 50 * time.Nanosecond, // TODO this is meant to be 50*time.Second but it has been wrong for ages
 		ImageResizerConfig:       config.DefaultImageResizerConfig,
 		MetadataConfig:           config.DefaultMetadataConfig,
-		CircuitBreakerConfig:     config.DefaultCircuitBreakerConfig,
 	}
 
 	require.Equal(t, expectedCfg, cfg)
@@ -226,7 +225,6 @@ func TestCableConfigDefault(t *testing.T) {
 		APICILongPollingDuration: 50 * time.Nanosecond,
 		ImageResizerConfig:       config.DefaultImageResizerConfig,
 		MetadataConfig:           config.DefaultMetadataConfig,
-		CircuitBreakerConfig:     config.DefaultCircuitBreakerConfig,
 	}
 	require.Equal(t, expectedCfg, cfg)
 }
@@ -293,7 +291,6 @@ func TestConfigFlagParsing(t *testing.T) {
 		ImageResizerConfig:       config.DefaultImageResizerConfig,
 		MetadataConfig:           config.DefaultMetadataConfig,
 		MetricsListener:          &config.ListenerConfig{Network: "tcp", Addr: "prometheus listen addr"},
-		CircuitBreakerConfig:     config.DefaultCircuitBreakerConfig,
 	}
 	require.Equal(t, expectedCfg, cfg)
 }
@@ -333,7 +330,7 @@ func TestLoadConfigCommand(t *testing.T) {
 	}{
 		{
 			desc: "nonexistent executable",
-			setup: func(_ *testing.T) setupData {
+			setup: func(t *testing.T) setupData {
 				return setupData{
 					cfg: config.Config{
 						ConfigCommand: "/does/not/exist",
@@ -565,7 +562,7 @@ func TestLoadConfigCommand(t *testing.T) {
 							{
 								Network: "tcp",
 								Addr:    "127.0.0.1:3443",
-								TLS: &config.TLSConfig{
+								Tls: &config.TLSConfig{
 									Certificate: "/path/to/certificate",
 									Key:         "/path/to/private/key",
 								},
@@ -675,6 +672,8 @@ func TestLoadConfigCommand(t *testing.T) {
 			},
 		},
 	} {
+		tc := tc
+
 		t.Run(tc.desc, func(t *testing.T) {
 			t.Parallel()
 

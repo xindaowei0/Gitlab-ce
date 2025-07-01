@@ -4,9 +4,7 @@ module Types
   module Packages
     class PackageBaseType < ::Types::BaseObject
       graphql_name 'PackageBase'
-      description 'Represents a package in the package registry'
-
-      PROTECTION_RULE_EXISTS_BATCH_SIZE = 20
+      description 'Represents a package in the Package Registry'
 
       connection_type_class Types::CountableConnectionType
 
@@ -23,11 +21,20 @@ module Types
         null: true,
         description: 'Package metadata.'
       field :name, GraphQL::Types::String, null: false, description: 'Name of the package.'
+      field :package_protection_rule_exists, GraphQL::Types::Boolean,
+        null: false,
+        deprecated: { reason: 'Use `protectionRuleExists`', milestone: '17.0' },
+        description:
+          'Whether any matching package protection rule exists for this package. ' \
+          'Available only when feature flag `packages_protected_packages` is enabled.'
       field :package_type, Types::Packages::PackageTypeEnum, null: false, description: 'Package type.'
       field :project, Types::ProjectType, null: false, description: 'Project where the package is stored.'
       field :protection_rule_exists, GraphQL::Types::Boolean,
         null: false,
-        description: 'Whether any matching package protection rule exists for the package.'
+        alpha: { milestone: '17.0' },
+        description:
+        'Whether any matching package protection rule exists for this package. ' \
+        'Available only when feature flag `packages_protected_packages` is enabled.'
       field :status, Types::Packages::PackageStatusEnum, null: false, description: 'Package status.'
       field :status_message, GraphQL::Types::String, null: true, description: 'Status message.'
       field :tags, Types::Packages::PackageTagType.connection_type, null: true, description: 'Package tags.'
@@ -39,18 +46,12 @@ module Types
       end
 
       def protection_rule_exists
-        object_package_type_value = ::Packages::Package.package_types[object.package_type]
+        return false if Feature.disabled?(:packages_protected_packages, object.project)
 
-        BatchLoader::GraphQL.for([object.project_id, object.name, object_package_type_value]).batch do |tuples, loader|
-          tuples.each_slice(PROTECTION_RULE_EXISTS_BATCH_SIZE) do |projects_and_packages|
-            ::Packages::Protection::Rule
-              .for_push_exists_for_projects_and_packages(projects_and_packages)
-              .each do |row|
-                loader.call([row['project_id'], row['package_name'], row['package_type']], row['protected'])
-              end
-          end
-        end
+        object.matching_package_protection_rules.exists?
       end
+
+      alias_method :package_protection_rule_exists, :protection_rule_exists
 
       # NOTE: This method must be kept in sync with the union
       # type: `Types::Packages::MetadataType`.
@@ -69,8 +70,6 @@ module Types
           object.nuget_metadatum
         when 'pypi'
           object.pypi_metadatum
-        when 'terraform_module'
-          object.terraform_module_metadatum
         end
       end
       # rubocop: enable GraphQL/ResolverMethodLength

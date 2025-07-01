@@ -15,14 +15,13 @@ import { sanitize } from '~/lib/dompurify';
  * @param {String} matchPrefix The string to insert at the beginning of a match
  * @param {String} matchSuffix The string to insert at the end of a match
  */
-// eslint-disable-next-line max-params
 export default function highlight(string, match = '', matchPrefix = '<b>', matchSuffix = '</b>') {
   if (!string) {
     return '';
   }
 
   if (!match) {
-    return sanitize(string.toString(), { ALLOWED_TAGS: [] });
+    return string;
   }
 
   const sanitizedValue = sanitize(string.toString(), { ALLOWED_TAGS: [] });

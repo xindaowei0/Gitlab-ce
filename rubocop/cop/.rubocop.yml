@@ -1,8 +1,0 @@
----
-inherit_from:
-  - '../../.rubocop/internal_affairs.yml'
-
-InternalAffairs/CopDescriptionWithExample:
-  Enabled: true
-  Include:
-    - '**/*.rb'

@@ -15,7 +15,7 @@ module Gitlab
         #
         # body - The message payload to send back to Mattermost, as a Hash.
         def send_response(body)
-          Integrations::Clients::HTTP.post(
+          Gitlab::HTTP.post(
             pipeline.chat_data.response_url,
             {
               headers: { 'Content-Type': 'application/json' },

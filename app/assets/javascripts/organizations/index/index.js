@@ -13,11 +13,8 @@ export const initOrganizationsIndex = () => {
     defaultClient: createDefaultClient(),
   });
 
-  const {
-    dataset: { appData },
-  } = el;
-  const { newOrganizationUrl, canCreateOrganization } = convertObjectPropsToCamelCase(
-    JSON.parse(appData),
+  const { newOrganizationUrl, organizationsEmptyStateSvgPath } = convertObjectPropsToCamelCase(
+    el.dataset,
   );
 
   return new Vue({
@@ -26,7 +23,7 @@ export const initOrganizationsIndex = () => {
     apolloProvider,
     provide: {
       newOrganizationUrl,
-      canCreateOrganization,
+      organizationsEmptyStateSvgPath,
     },
     render(createElement) {
       return createElement(OrganizationsIndexApp);

@@ -1,17 +1,24 @@
 <script>
-import { GlBadge, GlButton, GlDisclosureDropdown, GlDisclosureDropdownGroup } from '@gitlab/ui';
-import GitlabVersionCheckBadge from 'jh_else_ce/gitlab_version_check/components/gitlab_version_check_badge.vue';
+import {
+  GlBadge,
+  GlButton,
+  GlIcon,
+  GlDisclosureDropdown,
+  GlDisclosureDropdownGroup,
+} from '@gitlab/ui';
+import GitlabVersionCheckBadge from '~/gitlab_version_check/components/gitlab_version_check_badge.vue';
 import { helpPagePath } from '~/helpers/help_page_helper';
-import { FORUM_URL, PROMO_URL, CONTRIBUTE_URL } from '~/constants';
-import { __ } from '~/locale';
+import { FORUM_URL, PROMO_URL } from 'jh_else_ce/lib/utils/url_utility';
+import { __, s__ } from '~/locale';
 import { STORAGE_KEY } from '~/whats_new/utils/notification';
 import Tracking from '~/tracking';
-import { DROPDOWN_Y_OFFSET, HELP_MENU_TRACKING_DEFAULTS } from '../constants';
+import { DROPDOWN_Y_OFFSET, HELP_MENU_TRACKING_DEFAULTS, helpCenterState } from '../constants';
 
 export default {
   components: {
     GlBadge,
     GlButton,
+    GlIcon,
     GlDisclosureDropdown,
     GlDisclosureDropdownGroup,
     GitlabVersionCheckBadge,
@@ -22,16 +29,14 @@ export default {
     support: __('Support'),
     docs: __('GitLab documentation'),
     plans: __('Compare GitLab plans'),
-    forum: __('GitLab community forum'),
+    forum: __('Community forum'),
     contribute: __('Contribute to GitLab'),
     feedback: __('Provide feedback'),
     shortcuts: __('Keyboard shortcuts'),
     version: __('Your GitLab version'),
     whatsnew: __("What's new"),
-    terms: __('Terms and privacy'),
-    privacy: __('Privacy statement'),
+    chat: s__('DuoChat|GitLab Duo Chat'),
   },
-  inject: ['isSaas'],
   props: {
     sidebarData: {
       type: Object,
@@ -41,14 +46,36 @@ export default {
   data() {
     return {
       showWhatsNewNotification: this.shouldShowWhatsNewNotification(),
+      helpCenterState,
       toggleWhatsNewDrawer: null,
     };
   },
   computed: {
     itemGroups() {
-      const groups = {
+      return {
+        versionCheck: {
+          items: [
+            {
+              text: this.$options.i18n.version,
+              href: helpPagePath('update/index'),
+              version: `${this.sidebarData.gitlab_version.major}.${this.sidebarData.gitlab_version.minor}`,
+              extraAttrs: {
+                ...this.trackingAttrs('version_help_dropdown'),
+              },
+            },
+          ],
+        },
         helpLinks: {
           items: [
+            this.sidebarData.show_tanuki_bot && {
+              icon: 'tanuki-ai',
+              text: this.$options.i18n.chat,
+              action: this.showTanukiBotChat,
+              extraAttrs: {
+                ...this.trackingAttrs('tanuki_bot_help_dropdown'),
+                'data-testid': 'duo-chat-menu-item',
+              },
+            },
             {
               text: this.$options.i18n.help,
               href: helpPagePath(),
@@ -72,7 +99,7 @@ export default {
             },
             {
               text: this.$options.i18n.plans,
-              href: this.sidebarData.compare_plans_url,
+              href: `${PROMO_URL}/pricing`,
               extraAttrs: {
                 ...this.trackingAttrs('compare_gitlab_plans'),
               },
@@ -86,7 +113,7 @@ export default {
             },
             {
               text: this.$options.i18n.contribute,
-              href: CONTRIBUTE_URL,
+              href: helpPagePath('', { anchor: 'contribute-to-gitlab' }),
               extraAttrs: {
                 ...this.trackingAttrs('contribute_to_gitlab'),
               },
@@ -98,21 +125,6 @@ export default {
                 ...this.trackingAttrs('submit_feedback'),
               },
             },
-            this.isSaas && {
-              text: this.$options.i18n.privacy,
-              href: `${PROMO_URL}/privacy`,
-              extraAttrs: {
-                ...this.trackingAttrs('privacy'),
-              },
-            },
-            this.sidebarData.terms &&
-              !this.isSaas && {
-                text: this.$options.i18n.terms,
-                href: this.sidebarData.terms,
-                extraAttrs: {
-                  ...this.trackingAttrs('terms'),
-                },
-              },
           ].filter(Boolean),
         },
         helpActions: {
@@ -143,23 +155,6 @@ export default {
           ].filter(Boolean),
         },
       };
-
-      if (this.sidebarData.show_version_check) {
-        groups.versionCheck = {
-          items: [
-            {
-              text: this.$options.i18n.version,
-              href: helpPagePath('update/_index.md'),
-              version: `${this.sidebarData.gitlab_version.major}.${this.sidebarData.gitlab_version.minor}`,
-              extraAttrs: {
-                ...this.trackingAttrs('version_help_dropdown'),
-              },
-            },
-          ],
-        };
-      }
-
-      return groups;
     },
     updateSeverity() {
       return this.sidebarData.gitlab_version_check?.severity;
@@ -174,6 +169,10 @@ export default {
         return false;
       }
       return true;
+    },
+
+    showTanukiBotChat() {
+      this.helpCenterState.showTanukiBotChatDrawer = true;
     },
 
     async showWhatsNew() {
@@ -234,14 +233,14 @@ export default {
       :group="itemGroups.versionCheck"
     >
       <template #list-item="{ item }">
-        <span class="gl-flex gl-flex-col gl-leading-24">
-          <span class="gl-text-sm gl-font-bold">
+        <span class="gl-display-flex gl-flex-direction-column gl-leading-24">
+          <span class="gl-font-sm gl-font-bold">
             {{ item.text }}
-            <gl-emoji data-name="rocket" aria-hidden="true" />
+            <gl-emoji data-name="rocket" />
           </span>
           <span>
             <span class="gl-mr-2">{{ item.version }}</span>
-            <gitlab-version-check-badge v-if="updateSeverity" :status="updateSeverity" />
+            <gitlab-version-check-badge v-if="updateSeverity" :status="updateSeverity" size="sm" />
           </span>
         </span>
       </template>
@@ -250,16 +249,23 @@ export default {
     <gl-disclosure-dropdown-group
       :group="itemGroups.helpLinks"
       :bordered="sidebarData.show_version_check"
-    />
+    >
+      <template #list-item="{ item }">
+        <span class="gl-display-flex gl-justify-content-space-between gl-align-items-center">
+          {{ item.text }}
+          <gl-icon v-if="item.icon" :name="item.icon" class="gl-text-gray-500" />
+        </span>
+      </template>
+    </gl-disclosure-dropdown-group>
 
     <gl-disclosure-dropdown-group :group="itemGroups.helpActions" bordered>
       <template #list-item="{ item }">
-        <span class="-gl-my-1 gl-flex gl-items-center gl-justify-between">
+        <span
+          class="gl-display-flex gl-justify-content-space-between gl-align-items-center -gl-my-1"
+        >
           {{ item.text }}
-          <gl-badge v-if="item.count" pill variant="info" aria-hidden="true">{{
-            item.count
-          }}</gl-badge>
-          <kbd v-else-if="item.shortcut" aria-hidden="true" class="flat">?</kbd>
+          <gl-badge v-if="item.count" pill size="sm" variant="info">{{ item.count }}</gl-badge>
+          <kbd v-else-if="item.shortcut" class="flat">?</kbd>
         </span>
       </template>
     </gl-disclosure-dropdown-group>

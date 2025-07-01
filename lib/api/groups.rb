@@ -5,10 +5,7 @@ module API
     include PaginationParams
     include Helpers::CustomAttributes
 
-    before do
-      authenticate_non_get!
-      set_current_organization
-    end
+    before { authenticate_non_get! }
 
     helpers Helpers::GroupsHelpers
 
@@ -21,9 +18,8 @@ module API
 
       params :group_list_params do
         use :statistics_params
-        optional :archived, type: Boolean, desc: 'Limit by archived status'
         optional :skip_groups, type: Array[Integer], coerce_with: ::API::Validations::Types::CommaSeparatedToIntegerArray.coerce, desc: 'Array of group ids to exclude from list'
-        optional :all_available, type: Boolean, desc: 'When `true`, returns all accessible groups. When `false`, returns only groups where the user is a member.'
+        optional :all_available, type: Boolean, desc: 'Show all group that you have access to'
         optional :visibility, type: String, values: Gitlab::VisibilityLevel.string_values,
           desc: 'Limit by visibility'
         optional :search, type: String, desc: 'Search for a specific group'
@@ -31,9 +27,7 @@ module API
         optional :order_by, type: String, values: %w[name path id similarity], default: 'name', desc: 'Order by name, path, id or similarity if searching'
         optional :sort, type: String, values: %w[asc desc], default: 'asc', desc: 'Sort by asc (ascending) or desc (descending)'
         optional :min_access_level, type: Integer, values: Gitlab::Access.all_values, desc: 'Minimum access level of authenticated user'
-        optional :top_level_only, type: Boolean, desc: 'Only include top-level groups'
-        optional :marked_for_deletion_on, type: Date, desc: 'Return groups that are marked for deletion on this date'
-        optional :active, type: Boolean, desc: 'Limit by groups that are not archived and not marked for deletion'
+        optional :top_level_only, type: Boolean, desc: 'Only include top level groups'
         use :optional_group_list_params_ee
         use :pagination
       end
@@ -62,8 +56,7 @@ module API
         [:all_available,
           :custom_attributes,
           :owned, :min_access_level,
-          :include_parent_descendants, :search, :visibility, :archived,
-          :active, :marked_for_deletion_on]
+          :include_parent_descendants, :search, :visibility]
       end
 
       # This is a separate method so that EE can extend its behaviour, without
@@ -75,22 +68,12 @@ module API
           .execute
       end
 
-      def authorized_params?(group, params)
-        return true if can?(current_user, :admin_group, group)
-
-        can?(current_user, :admin_runner, group) &&
-          params.keys == [:shared_runners_setting]
-      end
-
       # This is a separate method so that EE can extend its behaviour, without
       # having to modify this code directly.
       #
       def update_group(group)
-        safe_params = translate_params_for_compatibility
-        return unauthorized! unless authorized_params?(group, safe_params)
-
         ::Groups::UpdateService
-          .new(group, current_user, safe_params)
+          .new(group, current_user, translate_params_for_compatibility)
           .execute
       end
 
@@ -118,10 +101,11 @@ module API
         paginate(projects)
       end
 
-      def present_projects(params, projects)
+      def present_projects(params, projects, single_hierarchy: false)
         options = {
           with: params[:simple] ? Entities::BasicProjectDetails : Entities::Project,
-          current_user: current_user
+          current_user: current_user,
+          single_hierarchy: single_hierarchy
         }
 
         projects, options = with_custom_attributes(projects, options)
@@ -171,42 +155,12 @@ module API
         present paginate_with_strategies(groups), options
       end
 
-      def immediately_delete_subgroup_error(group)
-        if !group.subgroup?
-          '`permanently_remove` option is only available for subgroups.'
-        elsif !group.self_deletion_scheduled?
-          'Group must be marked for deletion first.'
-        elsif group.full_path != params[:full_path]
-          '`full_path` is incorrect. You must enter the complete path for the subgroup.'
-        end
-      end
-
       def delete_group(group)
-        permanently_remove = ::Gitlab::Utils.to_boolean(params[:permanently_remove])
-
-        if permanently_remove
-          error = immediately_delete_subgroup_error(group)
-
-          render_api_error!(error, 400) if error
+        destroy_conditionally!(group) do |group|
+          ::Groups::DestroyService.new(group, current_user).async_execute
         end
 
-        if permanently_remove
-          destroy_conditionally!(group) do
-            ::Groups::DestroyService.new(group, current_user).async_execute
-          end
-
-          return accepted!
-        end
-
-        result = destroy_conditionally!(group) do |group|
-          ::Groups::MarkForDeletionService.new(group, current_user).execute
-        end
-
-        if result[:status] == :success
-          accepted!
-        else
-          render_api_error!(result[:message], 400)
-        end
+        accepted!
       end
 
       def reorder_projects_with_order_support(projects, group, order_by)
@@ -256,11 +210,8 @@ module API
       end
 
       def check_subscription!(group)
-        render_api_error!("This group can't be removed because it is linked to a subscription.", :bad_request) if group.linked_to_subscription?
+        render_api_error!("This group can't be removed because it is linked to a subscription.", :bad_request) if group.prevent_delete?
       end
-
-      # Overridden in EE
-      def check_query_limit; end
     end
 
     resource :groups do
@@ -276,7 +227,9 @@ module API
         use :with_custom_attributes
       end
       get feature_category: :groups_and_projects do
-        check_rate_limit_by_user_or_ip!(:groups_api)
+        if Feature.enabled?(:rate_limit_groups_and_projects_api, current_user)
+          check_rate_limit_by_user_or_ip!(:groups_api)
+        end
 
         groups = find_groups(declared_params(include_missing: false), params[:id])
         present_groups_with_pagination_strategies params, groups
@@ -290,7 +243,7 @@ module API
         requires :name, type: String, desc: 'The name of the group'
         requires :path, type: String, desc: 'The path of the group'
         optional :parent_id, type: Integer, desc: 'The parent group id for creating nested group'
-        optional :organization_id, type: Integer, default: -> { Current.organization.id },
+        optional :organization_id, type: Integer, default: -> { Current.organization_id },
           desc: 'The organization id for the group'
 
         use :optional_params
@@ -334,12 +287,11 @@ module API
         use :optional_update_params_ee
       end
       put ':id', feature_category: :groups_and_projects, urgency: :low do
-        check_query_limit
         group = find_group!(params[:id])
         group.preload_shared_group_links
 
         mark_throttle! :update_namespace_name, scope: group if params.key?(:name) && params[:name].present?
-        authorize_any! [:admin_group, :admin_runner], group
+        authorize! :admin_group, group
 
         group.remove_avatar! if params.key?(:avatar) && params[:avatar].nil?
 
@@ -347,52 +299,6 @@ module API
           present_group_details(params, group, with_projects: true)
         else
           render_validation_error!(group)
-        end
-      end
-
-      desc 'Archive a group' do
-        success code: 200, model: Entities::Group
-        failure [
-          { code: 403, message: 'Unauthenticated' }
-        ]
-        tags %w[groups]
-      end
-      post ':id/archive', feature_category: :groups_and_projects do
-        check_rate_limit_by_user_or_ip!(:group_archive_unarchive_api)
-
-        group = find_group!(params[:id])
-        authorize!(:archive_group, group)
-
-        response = ::Namespaces::Groups::ArchiveService.new(group, current_user).execute
-
-        if response.success?
-          status 200
-          present_group_details(params, group, with_projects: params[:with_projects])
-        else
-          render_api_error!(response.message, 422)
-        end
-      end
-
-      desc 'Unarchive a group' do
-        success code: 200, model: Entities::Group
-        failure [
-          { code: 403, message: 'Unauthenticated' }
-        ]
-        tags %w[groups]
-      end
-      post ':id/unarchive', feature_category: :groups_and_projects do
-        check_rate_limit_by_user_or_ip!(:group_archive_unarchive_api)
-
-        group = find_group!(params[:id])
-        authorize!(:archive_group, group)
-
-        response = ::Namespaces::Groups::UnarchiveService.new(group, current_user).execute
-
-        if response.success?
-          status 200
-          present_group_details(params, group, with_projects: params[:with_projects])
-        else
-          render_api_error!(response.message, 422)
         end
       end
 
@@ -406,7 +312,9 @@ module API
       end
       # TODO: Set higher urgency after resolving https://gitlab.com/gitlab-org/gitlab/-/issues/357841
       get ":id", feature_category: :groups_and_projects, urgency: :low do
-        check_rate_limit_by_user_or_ip!(:group_api)
+        if Feature.enabled?(:rate_limit_groups_and_projects_api, current_user)
+          check_rate_limit_by_user_or_ip!(:group_api)
+        end
 
         group = find_group!(params[:id])
         group.preload_shared_group_links
@@ -423,66 +331,6 @@ module API
         check_subscription! group
 
         delete_group(group)
-      end
-
-      desc 'Restore a group.'
-      post ':id/restore', feature_category: :groups_and_projects do
-        authorize! :remove_group, user_group
-
-        result = ::Groups::RestoreService.new(user_group, current_user).execute
-        user_group.preload_shared_group_links
-
-        if result[:status] == :success
-          present user_group, with: ::API::Entities::GroupDetail, current_user: current_user
-        else
-          render_api_error!(result[:message], 400)
-        end
-      end
-
-      desc 'Get a list of shared groups this group was invited to' do
-        success Entities::Group
-        is_array true
-        tags %w[groups]
-      end
-      params do
-        optional :skip_groups, type: Array[Integer], coerce_with: ::API::Validations::Types::CommaSeparatedToIntegerArray.coerce, desc: 'Array of group ids to exclude from list'
-        optional :visibility, type: String, values: Gitlab::VisibilityLevel.string_values, desc: 'Limit by visibility'
-        optional :search, type: String, desc: 'Search for a specific group'
-        optional :min_access_level, type: Integer, values: Gitlab::Access.all_values, desc: 'Minimum access level of authenticated user'
-        optional :order_by, type: String, values: %w[name path id similarity], default: 'name', desc: 'Order by name, path, id or similarity if searching'
-        optional :sort, type: String, values: %w[asc desc], default: 'asc', desc: 'Sort by asc (ascending) or desc (descending)'
-
-        use :pagination
-        use :with_custom_attributes
-      end
-      get ":id/groups/shared", feature_category: :groups_and_projects do
-        check_rate_limit_by_user_or_ip!(:group_shared_groups_api)
-
-        group = find_group!(params[:id])
-        groups = ::Namespaces::Groups::SharedGroupsFinder.new(group, current_user, declared(params)).execute
-        groups = order_groups(groups).with_api_scopes
-        present_groups params, groups
-      end
-
-      desc 'Get a list of invited groups in this group' do
-        success Entities::Group
-        is_array true
-        tags %w[groups]
-      end
-      params do
-        optional :relation, type: Array[String], coerce_with: ::API::Validations::Types::CommaSeparatedToArray.coerce, values: %w[direct inherited], desc: 'Include group relations'
-        optional :search, type: String, desc: 'Search for a specific group'
-        optional :min_access_level, type: Integer, values: Gitlab::Access.all_values, desc: 'Minimum access level of authenticated user'
-
-        use :pagination
-        use :with_custom_attributes
-      end
-      get ":id/invited_groups", feature_category: :groups_and_projects do
-        check_rate_limit_by_user_or_ip!(:group_invited_groups_api)
-
-        group = find_group!(params[:id])
-        groups = ::Namespaces::Groups::InvitedGroupsFinder.new(group, current_user, declared_params).execute
-        present_groups params, groups
       end
 
       desc 'Get a list of projects in this group.' do
@@ -516,7 +364,9 @@ module API
       end
       # TODO: Set higher urgency after resolving https://gitlab.com/gitlab-org/gitlab/-/issues/211498
       get ":id/projects", feature_category: :groups_and_projects, urgency: :low do
-        check_rate_limit_by_user_or_ip!(:group_projects_api)
+        if Feature.enabled?(:rate_limit_groups_and_projects_api, current_user)
+          check_rate_limit_by_user_or_ip!(:group_projects_api)
+        end
 
         finder_options = {
           exclude_shared: !params[:with_shared],
@@ -526,7 +376,7 @@ module API
 
         projects = find_group_projects(params, finder_options)
 
-        present_projects(params, projects)
+        present_projects(params, projects, single_hierarchy: true)
       end
 
       desc 'Get a list of shared projects in this group' do
@@ -628,14 +478,14 @@ module API
         present_groups params, groups, serializer: Entities::PublicGroupDetails
       end
 
-      desc 'Transfer a group to a new parent group or promote a subgroup to a top-level group' do
+      desc 'Transfer a group to a new parent group or promote a subgroup to a root group' do
         tags %w[groups]
       end
       params do
         optional :group_id,
           type: Integer,
           desc: 'The ID of the target group to which the group needs to be transferred to.'\
-                'If not provided, the source group will be promoted to a top-level group.'
+                'If not provided, the source group will be promoted to a root group.'
       end
       post ':id/transfer', feature_category: :groups_and_projects do
         group = find_group!(params[:id])
@@ -661,15 +511,13 @@ module API
         requires :group_id, type: Integer, desc: 'The ID of the group to share'
         requires :group_access, type: Integer, values: Gitlab::Access.all_values, desc: 'The group access level'
         optional :expires_at, type: Date, desc: 'Share expiration date'
-        optional :member_role_id, type: Integer, desc: 'The ID of the Member Role to be assigned to the group'
       end
       post ":id/share", feature_category: :groups_and_projects, urgency: :low do
         shared_with_group = find_group!(params[:group_id])
 
         group_link_create_params = {
           shared_group_access: params[:group_access],
-          expires_at: params[:expires_at],
-          member_role_id: params[:member_role_id]
+          expires_at: params[:expires_at]
         }
 
         result = ::Groups::GroupLinks::CreateService.new(user_group, shared_with_group, current_user, group_link_create_params).execute
@@ -697,49 +545,6 @@ module API
         no_content!
       end
       # rubocop: enable CodeReuse/ActiveRecord
-
-      desc 'Revoke a single token' do
-        detail <<-DETAIL
-Revoke a token, if it has access to the group or any of its subgroups
-and projects. If the token is revoked, or was already revoked, its
-details are returned in the response.
-
-The following criteria must be met:
-
-- The group must be a top-level group.
-- You must have Owner permission in the group.
-- The token type is one of:
-  - Personal access token
-  - Group access token
-  - Project access token
-  - Group deploy token
-  - User feed token
-
-This feature is gated by the :group_agnostic_token_revocation feature flag.
-        DETAIL
-      end
-      params do
-        requires :id, type: String, desc: 'The ID of a top-level group'
-        requires :token, type: String, desc: 'The token to revoke'
-      end
-      post ":id/tokens/revoke", urgency: :low, feature_category: :groups_and_projects do
-        group = find_group!(params[:id])
-        not_found! unless Feature.enabled?(:group_agnostic_token_revocation, group)
-        bad_request!('Must be a top-level group') if group.subgroup?
-        authorize! :admin_group, group
-
-        result = ::Groups::AgnosticTokenRevocationService.new(group, current_user, params[:token]).execute
-
-        if result.success?
-          status :ok
-          present result.payload[:revocable], with: "API::Entities::#{result.payload[:api_entity]}".constantize
-        else
-          # No matter the error, we always return a 422.
-          # This prevents disclosing cases like: token is invalid,
-          # or token is valid but in a different group.
-          unprocessable_entity!
-        end
-      end
     end
   end
 end

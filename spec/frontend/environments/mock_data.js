@@ -56,12 +56,12 @@ const deployBoardMockData = {
     { status: 'waiting', tooltip: 'tanuki-2355 Waiting', pod_name: 'production-tanuki-1' },
     { status: 'waiting', tooltip: 'tanuki-2356 Waiting', pod_name: 'production-tanuki-1' },
   ],
-  abortUrl: 'url',
-  rollbackUrl: 'url',
+  abort_url: 'url',
+  rollback_url: 'url',
   completion: 100,
   status: 'found',
-  canaryIngress: {
-    canaryWeight: 50,
+  canary_ingress: {
+    canary_weight: 50,
   },
 };
 
@@ -318,21 +318,12 @@ const mockKasTunnelUrl = 'https://kas.gitlab.com/k8s-proxy';
 const fluxResourceStatus = [{ status: 'True', type: 'Ready', message: '', reason: '' }];
 const fluxKustomization = {
   kind: 'Kustomization',
-  status: { conditions: fluxResourceStatus },
-  spec: {},
-  metadata: {
-    name: 'my-kustomization',
-    namespace: 'my-namespace',
-    creationTimestamp: '',
-    labels: {},
-    annotations: {},
-  },
+  metadata: { name: 'my-kustomization' },
   conditions: fluxResourceStatus,
   inventory: [
     { id: 'flux-system_notification-controller_apps_Deployment' },
     { id: 'flux-system_source-controller_apps_Deployment' },
   ],
-  __typename: 'LocalWorkloadItem',
 };
 
 const k8sDeploymentsMock = [

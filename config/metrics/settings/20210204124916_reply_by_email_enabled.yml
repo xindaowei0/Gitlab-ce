@@ -8,10 +8,12 @@ status: active
 time_frame: none
 data_source: system
 instrumentation_class: ReplyByEmailEnabledMetric
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate
 performance_indicator_type: []
 milestone: "<13.9"
-introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/51974

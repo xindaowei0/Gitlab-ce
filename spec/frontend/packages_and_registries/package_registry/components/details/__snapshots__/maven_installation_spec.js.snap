@@ -2,7 +2,7 @@
 
 exports[`MavenInstallation groovy renders all the messages 1`] = `
 <div>
-  <installation-method-stub
+  <installation-title-stub
     options="[object Object],[object Object],[object Object]"
     packagetype="maven"
   />
@@ -29,21 +29,21 @@ exports[`MavenInstallation groovy renders all the messages 1`] = `
 
 exports[`MavenInstallation kotlin renders all the messages 1`] = `
 <div>
-  <installation-method-stub
+  <installation-title-stub
     options="[object Object],[object Object],[object Object]"
     packagetype="maven"
   />
   <code-instruction-stub
     class="gl-mb-5"
     copytext="Copy Gradle Kotlin DSL install command"
-    instruction="implementation("appGroup:appName:appVersion")"
+    instruction="implementation(\\"appGroup:appName:appVersion\\")"
     label="Gradle Kotlin DSL install command"
     trackingaction="copy_kotlin_install_command"
     trackinglabel="code_instruction"
   />
   <code-instruction-stub
     copytext="Copy add Gradle Kotlin DSL repository command"
-    instruction="maven("http://gdk.test:3000/api/v4/projects/1/packages/maven")"
+    instruction="maven(\\"http://gdk.test:3000/api/v4/projects/1/packages/maven\\")"
     label="Add Gradle Kotlin DSL repository command"
     multiline="true"
     trackingaction="copy_kotlin_add_to_source_command"
@@ -54,7 +54,7 @@ exports[`MavenInstallation kotlin renders all the messages 1`] = `
 
 exports[`MavenInstallation maven renders all the messages 1`] = `
 <div>
-  <installation-method-stub
+  <installation-title-stub
     options="[object Object],[object Object],[object Object]"
     packagetype="maven"
   />
@@ -95,12 +95,12 @@ exports[`MavenInstallation maven renders all the messages 1`] = `
     trackinglabel="code_instruction"
   />
   <h3
-    class="gl-heading-3 gl-mt-5"
+    class="gl-font-lg"
   >
     Registry setup
   </h3>
   <p>
-    If you haven't already, add the configuration below to your
+    If you haven't already done so, you will need to add the below to your
     <code>
       pom.xml
     </code>
@@ -125,7 +125,7 @@ exports[`MavenInstallation maven renders all the messages 1`] = `
   />
   For more information on the Maven registry,
   <gl-link-stub
-    href="/help/user/packages/maven_repository/_index"
+    href="/help/user/packages/maven_repository/index"
     target="_blank"
   >
     see the documentation

@@ -103,10 +103,10 @@ RSpec.shared_examples 'pauses, resumes and deletes a runner' do
     end
 
     it 'confirms runner deletion' do
-      within_modal do
-        expect(page).to have_text "Delete runner ##{runner.id} (#{runner.short_sha})?"
-        expect(page).to have_text "Are you sure you want to continue?"
+      expect(page).to have_text "Delete runner ##{runner.id} (#{runner.short_sha})?"
+      expect(page).to have_text "Are you sure you want to continue?"
 
+      within_modal do
         click_on 'Permanently delete runner'
       end
 
@@ -145,17 +145,19 @@ RSpec.shared_examples 'filters by tag' do
     expect(page).to have_content missing_runner
 
     input_filtered_search_filter_is_only('Tags', tag)
-    wait_for_requests
 
     expect(page).to have_content found_runner
     expect(page).not_to have_content missing_runner
   end
 end
 
-RSpec.shared_examples 'shows runner jobs' do
-  it 'show jobs' do
-    expect(page).to have_content("#{s_('Runners|Jobs')} #{job_count}")
-    expect(page).to have_link("##{job.id}")
+RSpec.shared_examples 'shows runner jobs tab' do
+  it 'show jobs in tab' do
+    click_on("#{s_('Runners|Jobs')} #{job_count}")
+
+    within "[data-testid='job-row-#{job.id}']" do
+      expect(page).to have_link("##{job.id}")
+    end
   end
 end
 
@@ -167,7 +169,7 @@ RSpec.shared_examples 'shows locked field' do
 end
 
 RSpec.shared_examples 'submits edit runner form' do
-  it 'breadcrumb contains runner id and token', :js do
+  it 'breadcrumb contains runner id and token' do
     within_testid 'breadcrumb-links' do
       expect(page).to have_link("##{runner.id} (#{runner.short_sha})")
       expect(find('li:last-of-type')).to have_content("Edit")

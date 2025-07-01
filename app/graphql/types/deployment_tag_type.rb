@@ -9,15 +9,16 @@ module Types
 
     field :name,
       GraphQL::Types::String,
-      description: 'Name of the git tag.'
+      description: 'Name of this git tag.'
 
     field :path,
       GraphQL::Types::String,
-      description: 'Path for the tag.'
+      description: 'Path for this tag.',
+      hash_key: :path
 
     field :web_path,
       GraphQL::Types::String,
-      description: 'Web path for the tag.'
+      description: 'Web path for this tag.'
   end
   # rubocop:enable Graphql/AuthorizeTypes
 end

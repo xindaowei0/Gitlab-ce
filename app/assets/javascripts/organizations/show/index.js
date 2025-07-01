@@ -31,6 +31,8 @@ export const initOrganizationsShow = () => {
     organization,
     groupsAndProjectsOrganizationPath,
     usersOrganizationPath,
+    projectsEmptyStateSvgPath,
+    groupsEmptyStateSvgPath,
     newGroupPath,
     newProjectPath,
     associationCounts,
@@ -52,6 +54,8 @@ export const initOrganizationsShow = () => {
     router,
     provide: {
       organizationGid,
+      projectsEmptyStateSvgPath,
+      groupsEmptyStateSvgPath,
       newGroupPath,
       newProjectPath,
       canCreateProject,

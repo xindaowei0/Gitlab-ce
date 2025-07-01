@@ -2,12 +2,11 @@
 
 class JiraConnectInstallation < ApplicationRecord
   include Gitlab::Routing
-  include Gitlab::EncryptedAttribute
 
   attr_encrypted :shared_secret,
     mode: :per_attribute_iv,
     algorithm: 'aes-256-gcm',
-    key: :db_key_base_32
+    key: Settings.attr_encrypted_db_key_base_32
 
   has_many :subscriptions, class_name: 'JiraConnectSubscription'
 
@@ -53,12 +52,6 @@ class JiraConnectInstallation < ApplicationRecord
     return unless proxy?
 
     Gitlab::Utils.append_path(instance_url, jira_connect_events_uninstalled_path)
-  end
-
-  def create_branch_url
-    return unless proxy?
-
-    Gitlab::Utils.append_path(instance_url, new_jira_connect_branch_path)
   end
 
   def proxy?

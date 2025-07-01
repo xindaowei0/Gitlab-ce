@@ -9,11 +9,11 @@ module Gitlab
         end
 
         def self.wrapper
-          ->(_, inner) do
+          lambda do |_, inner|
             inner.call
           ensure
             ::Gitlab::Database::LoadBalancing.release_hosts
-            ::Gitlab::Database::LoadBalancing::SessionMap.clear_session
+            ::Gitlab::Database::LoadBalancing::Session.clear_session
           end
         end
       end

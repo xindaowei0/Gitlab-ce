@@ -1,20 +1,9 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-# We need to take some precautions when using the `gitlab` gem in this project.
-#
-# See https://docs.gitlab.com/ee/development/pipelines/internals.html#using-the-gitlab-ruby-gem-in-the-canonical-project.
-#
 # In spec/scripts/setup/generate_as_if_foss_env_spec.rb we completely stub it
-if Object.const_defined?(:RSpec)
-  # Ok, we're testing, we know we're going to stub `Gitlab`, so we just ignore
-else
-  require 'gitlab'
-
-  if Gitlab.singleton_class.method_defined?(:com?)
-    abort 'lib/gitlab.rb is loaded, and this means we can no longer load the client and we cannot proceed'
-  end
-end
+require 'gitlab' unless Object.const_defined?(:Gitlab)
+require 'set' # rubocop:disable Lint/RedundantRequireStatement -- Ruby 3.1 and earlier needs this. Drop this line after Ruby 3.2+ is only supported.
 
 class GenerateAsIfFossEnv
   PARALLEL = %r{(?: \d+/\d+)}
@@ -23,6 +12,7 @@ class GenerateAsIfFossEnv
   # Map job names to environment variables. One job can match multiple variables.
   # For example: "rspec unit 1/2" returns `ENABLE_RSPEC` and `ENABLE_RSPEC_UNIT`.
   JOB_VARIABLES = {
+    'build-assets-image' => 'ENABLE_BUILD_ASSETS_IMAGE',
     'build-qa-image' => 'ENABLE_BUILD_QA_IMAGE',
     'compile-production-assets' => 'ENABLE_COMPILE_PRODUCTION_ASSETS',
     'compile-storybook' => 'ENABLE_COMPILE_STORYBOOK',

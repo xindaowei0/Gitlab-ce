@@ -54,14 +54,6 @@ export default {
         `${this.startInNumber} ${this.startInUnit}${plural}`,
       );
     },
-    onStartInNumberInput($event) {
-      this.startInNumber = $event;
-      this.updateStartIn();
-    },
-    onStartInUnitInput($event) {
-      this.startInUnit = $event;
-      this.updateStartIn();
-    },
     updateWhen(when) {
       this.$emit('update-job', 'rules[0].when', when);
 
@@ -81,15 +73,10 @@ export default {
         </template>
       </gl-sprintf>
     </div>
-    <div class="gl-flex">
-      <gl-form-group
-        class="gl-mr-3 gl-grow gl-basis-1/2"
-        :label="$options.i18n.WHEN"
-        label-for="rules-when-select"
-      >
+    <div class="gl-display-flex">
+      <gl-form-group class="gl-flex-grow-1 gl-flex-basis-half gl-mr-3" :label="$options.i18n.WHEN">
         <gl-form-select
-          id="rules-when-select"
-          class="gl-mr-3 gl-grow gl-basis-1/2"
+          class="gl-flex-grow-1 gl-flex-basis-half gl-mr-3"
           :options="$options.whenOptions"
           data-testid="rules-when-select"
           :value="job.rules[0].when"
@@ -97,29 +84,29 @@ export default {
         />
       </gl-form-group>
       <gl-form-group
-        class="gl-grow gl-basis-1/2"
+        class="gl-flex-grow-1 gl-flex-basis-half"
         :invalid-feedback="$options.i18n.INVALID_START_IN"
         :state="isStartValid"
       >
-        <div class="gl-mt-5 gl-flex">
+        <div class="gl-display-flex gl-mt-5">
           <gl-form-input
-            :value="startInNumber"
-            class="gl-mr-3 gl-grow gl-basis-1/2"
+            v-model="startInNumber"
+            class="gl-flex-grow-1 gl-flex-basis-half gl-mr-3"
             data-testid="rules-start-in-number-input"
             type="number"
             :state="isStartValid"
             :class="{ 'gl-invisible': !isDelayed }"
             number
-            @input="onStartInNumberInput"
+            @input="updateStartIn"
           />
           <gl-form-select
-            :value="startInUnit"
-            class="gl-grow gl-basis-1/2"
+            v-model="startInUnit"
+            class="gl-flex-grow-1 gl-flex-basis-half"
             data-testid="rules-start-in-unit-select"
             :state="isStartValid"
             :class="{ 'gl-invisible': !isDelayed }"
             :options="$options.unitOptions"
-            @input="onStartInUnitInput"
+            @input="updateStartIn"
           />
         </div>
       </gl-form-group>

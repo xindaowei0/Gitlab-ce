@@ -96,7 +96,7 @@ export default {
           ],
           inputAttrs: {
             width: { md: 'lg' },
-            placeholder: __('My group'),
+            placeholder: __('My awesome group'),
           },
           groupAttrs: {
             description: s__(
@@ -124,7 +124,9 @@ export default {
             ),
           ],
           groupAttrs: {
-            description: this.isPathLoading ? s__('Groups|Checking group URL availability…') : null,
+            description: this.isPathLoading
+              ? s__('Groups|Checking group URL availability...')
+              : null,
           },
         },
         ...(this.isEditing
@@ -247,7 +249,7 @@ export default {
         >.
       </template>
     </gl-form-fields>
-    <div class="gl-flex gl-gap-3">
+    <div class="gl-display-flex gl-gap-3">
       <gl-button
         type="submit"
         variant="confirm"

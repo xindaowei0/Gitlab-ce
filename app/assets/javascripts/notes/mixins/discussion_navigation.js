@@ -1,8 +1,6 @@
 // eslint-disable-next-line no-restricted-imports
-import { mapGetters, mapActions as mapVuexActions, mapState } from 'vuex';
-import { mapActions } from 'pinia';
+import { mapGetters, mapActions, mapState } from 'vuex';
 import { scrollToElement, contentTop } from '~/lib/utils/common_utils';
-import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
 
 function isOverviewPage() {
   return window.mrTabs?.currentAction === 'show';
@@ -40,8 +38,9 @@ function getNextDiscussion() {
   if (hasReachedPageEnd()) {
     return firstDiscussion;
   }
-  const [nextClosestDiscussion, index, isActive] =
-    findNextClosestVisibleDiscussion(discussionElements);
+  const [nextClosestDiscussion, index, isActive] = findNextClosestVisibleDiscussion(
+    discussionElements,
+  );
   if (nextClosestDiscussion && !isActive) {
     return nextClosestDiscussion;
   }
@@ -63,7 +62,6 @@ function getPreviousDiscussion() {
   return lastDiscussion;
 }
 
-// eslint-disable-next-line max-params
 function handleJumpForBothPages(getDiscussion, ctx, fn, scrollOptions) {
   const discussion = getDiscussion();
 
@@ -95,8 +93,8 @@ export default {
     }),
   },
   methods: {
-    ...mapVuexActions(['expandDiscussion', 'setCurrentDiscussionId']),
-    ...mapActions(useLegacyDiffs, ['scrollToFile', 'disableVirtualScroller']),
+    ...mapActions(['expandDiscussion', 'setCurrentDiscussionId']),
+    ...mapActions('diffs', ['scrollToFile', 'disableVirtualScroller']),
 
     async jumpToNextDiscussion(scrollOptions) {
       await this.disableVirtualScroller();

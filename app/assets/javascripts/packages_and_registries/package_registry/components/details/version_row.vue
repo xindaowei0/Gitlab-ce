@@ -59,7 +59,7 @@ export default {
     },
     errorPackageStyle() {
       return {
-        'gl-text-danger': this.errorStatusRow,
+        'gl-text-red-500': this.errorStatusRow,
         'gl-font-normal': this.errorStatusRow,
       };
     },
@@ -68,8 +68,8 @@ export default {
         {
           text: this.$options.i18n.deletePackage,
           action: () => this.$emit('delete'),
-          variant: 'danger',
           extraAttrs: {
+            class: 'gl-text-red-500!',
             'data-testid': 'action-delete',
           },
         },
@@ -96,10 +96,13 @@ export default {
       />
     </template>
     <template #left-primary>
-      <div class="gl-mr-5 gl-flex gl-min-w-0 gl-items-center gl-gap-3" data-testid="package-name">
+      <div
+        class="gl-display-flex gl-align-items-center gl-gap-3 gl-mr-5 gl-min-w-0"
+        data-testid="package-name"
+      >
         <gl-link
           v-if="containsWebPathLink"
-          class="gl-min-w-0 gl-break-all gl-text-default"
+          class="gl-text-body gl-min-w-0 gl-break-all"
           :class="errorPackageStyle"
           :href="packageLink"
         >
@@ -111,14 +114,14 @@ export default {
 
         <div
           v-if="packageEntity.tags.nodes && packageEntity.tags.nodes.length"
-          class="gl-flex gl-gap-2"
+          class="gl-display-flex gl-gap-2"
         >
           <package-tags :tags="packageEntity.tags.nodes" hide-label :tag-display-limit="1" />
         </div>
       </div>
     </template>
     <template #left-secondary>
-      <div v-if="errorStatusRow" class="gl-text-danger">
+      <div v-if="errorStatusRow" class="gl-text-red-500">
         <gl-icon
           v-gl-tooltip="{ title: $options.i18n.erroredPackageText }"
           name="warning"
@@ -128,7 +131,7 @@ export default {
       </div>
       <gl-truncate
         v-else
-        class="gl-max-w-15 md:gl-max-w-26"
+        class="gl-max-w-15 gl-md-max-w-26"
         :text="packageEntity.version"
         :with-tooltip="true"
       />

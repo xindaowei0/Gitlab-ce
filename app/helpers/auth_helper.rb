@@ -18,8 +18,6 @@ module AuthHelper
   ].freeze
   LDAP_PROVIDER = /\Aldap/
   POPULAR_PROVIDERS = %w[google_oauth2 github].freeze
-  SHA1_CHAR_PAIR_COUNT = 20
-  SHA256_CHAR_PAIR_COUNT = 32
 
   delegate :slack_app_id, to: :'Gitlab::CurrentSettings.current_application_settings'
 
@@ -33,20 +31,6 @@ module AuthHelper
 
   def omniauth_enabled?
     Gitlab::Auth.omniauth_enabled?
-  end
-
-  def enabled_button_based_providers_for_signup
-    if Gitlab.config.omniauth.allow_single_sign_on.is_a?(Array)
-      enabled_button_based_providers & Gitlab.config.omniauth.allow_single_sign_on
-    elsif Gitlab.config.omniauth.allow_single_sign_on
-      enabled_button_based_providers
-    else
-      []
-    end
-  end
-
-  def signup_button_based_providers_enabled?
-    omniauth_enabled? && enabled_button_based_providers_for_signup.any?
   end
 
   def provider_has_custom_icon?(name)
@@ -113,15 +97,6 @@ module AuthHelper
     providers.map(&:name).map(&:to_sym)
   end
 
-  def oidc_providers
-    providers = Gitlab.config.omniauth.providers.select do |provider|
-      provider.name == 'openid_connect' || provider.dig('args',
-        'strategy_class') == 'OmniAuth::Strategies::OpenIDConnect'
-    end
-
-    providers.map(&:name).map(&:to_sym)
-  end
-
   def any_form_based_providers_enabled?
     form_based_providers.any? { |provider| form_enabled_for_sign_in?(provider) }
   end
@@ -165,27 +140,6 @@ module AuthHelper
     enabled_button_based_providers.any?
   end
 
-  def step_up_auth_params(provider_name, step_up_auth_scope)
-    return {} if Feature.disabled?(:omniauth_step_up_auth_for_admin_mode, current_user)
-
-    # Get provider configuration for step up auth scope
-    provider_config = Gitlab::Auth::OAuth::Provider
-      .config_for(provider_name)
-      &.dig('step_up_auth', step_up_auth_scope.to_s)
-      &.to_h
-
-    return {} if provider_config.blank?
-
-    base_params = { step_up_auth_scope: step_up_auth_scope }
-    config_params = provider_config['params'].to_h
-
-    base_params
-      .merge!(config_params)
-      .transform_values do |v|
-        v.is_a?(Hash) ? v.to_json : v
-      end
-  end
-
   def provider_image_tag(provider, size = 64)
     label = label_for_provider(provider)
 
@@ -225,80 +179,10 @@ module AuthHelper
 
     if owner.is_a?(Group)
       group_link = link_to(owner.name, group_path(owner))
-      safe_format(_("%{group_link} added this OAuth application "), group_link: group_link)
+      _("%{group_link} added this OAuth application ").html_safe % { group_link: group_link }
     else
       user_link = link_to(owner.name, user_path(owner))
-      safe_format(_("%{user_link} added this OAuth application "), user_link: user_link)
-    end
-  end
-
-  def delete_otp_authenticator_data(password_required)
-    message = if password_required
-                _('Are you sure you want to delete this one-time password authenticator? ' \
-                  'Enter your password to continue.')
-              else
-                _('Are you sure you want to delete this one-time password authenticator?')
-              end
-
-    { button_text: _('Delete one-time password authenticator'),
-      message: message,
-      path: destroy_otp_profile_two_factor_auth_path,
-      password_required: password_required.to_s }
-  end
-
-  def delete_webauthn_device_data(password_required, path)
-    message = if password_required
-                _('Are you sure you want to delete this WebAuthn device? ' \
-                  'Enter your password to continue.')
-              else
-                _('Are you sure you want to delete this WebAuthn device?')
-              end
-
-    { button_text: _('Delete WebAuthn device'),
-      icon: 'remove',
-      message: message,
-      path: path,
-      password_required: password_required.to_s }
-  end
-
-  def disable_two_factor_authentication_data(password_required)
-    message = if password_required
-                _('Are you sure you want to invalidate your one-time password authenticator and WebAuthn devices? ' \
-                  'Enter your password to continue. This action cannot be undone.')
-              else
-                _('Are you sure you want to invalidate your one-time password authenticator and WebAuthn devices?')
-              end
-
-    { button_text: _('Disable two-factor authentication'),
-      message: message,
-      path: profile_two_factor_auth_path,
-      password_required: password_required.to_s }
-  end
-
-  def codes_two_factor_authentication_data(password_required)
-    message = if password_required
-                _('Are you sure you want to regenerate recovery codes? ' \
-                  'Enter your password to continue.')
-              else
-                _('Are you sure you want to regenerate recovery codes?')
-              end
-
-    { button_text: _('Regenerate recovery codes'),
-      message: message,
-      method: 'post',
-      path: codes_profile_two_factor_auth_path,
-      password_required: password_required.to_s,
-      variant: 'default' }
-  end
-
-  def certificate_fingerprint_algorithm(fingerprint)
-    case fingerprint.scan(/[0-9a-f]{2}/i).length
-    when SHA1_CHAR_PAIR_COUNT
-      # v2.x will change to RubySaml::XML::SHA1
-      XMLSecurity::Document::SHA1
-    when SHA256_CHAR_PAIR_COUNT
-      # v2.x will change to RubySaml::XML::SHA256
-      XMLSecurity::Document::SHA256
+      _("%{user_link} added this OAuth application ").html_safe % { user_link: user_link }
     end
   end
 

@@ -1,9 +1,10 @@
 ---
-stage: Software Supply Chain Security
-group: Authorization
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
-title: The `DeclarativePolicy` framework
+stage: Govern
+group: Authentication
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 ---
+
+# `DeclarativePolicy` framework
 
 The DeclarativePolicy framework is designed to assist in performance of policy checks, and to enable ease of extension for EE. The DSL code in `app/policies` is what `Ability.allowed?` uses to check whether a particular action is allowed on a subject.
 
@@ -11,7 +12,7 @@ The policy used is based on the subject's class name - so `Ability.allowed?(user
 
 The Ruby gem source is available in the [declarative-policy](https://gitlab.com/gitlab-org/ruby/gems/declarative-policy) GitLab project.
 
-For information about naming and conventions, see [permission conventions](permissions/conventions.md).
+For information about naming and conventions, please refer to [Permission conventions page](permissions/conventions.md).
 
 ## Managing Permission Rules
 
@@ -71,7 +72,7 @@ Within the rule DSL, you can use:
 - `can?(:other_ability)` delegates to the rules that apply to `:other_ability`. This is distinct from the instance method `can?`, which can check dynamically - this only configures a delegation to another ability.
 
 `~`, `&` and `|` operators are overridden methods in
-[`DeclarativePolicy::Rule::Base`](https://gitlab.com/gitlab-org/ruby/gems/declarative-policy/-/blob/main/lib/declarative_policy/rule.rb).
+[`DeclarativePolicy::Rule::Base`](https://gitlab.com/gitlab-org/declarative-policy/-/blob/main/lib/declarative_policy/rule.rb).
 
 Do not use boolean operators such as `&&` and `||` within the rule DSL,
 as conditions within rule blocks are objects, not booleans. The same
@@ -83,7 +84,7 @@ blocks. These operators cannot be overridden, and are hence banned via a
 
 To see how the rules get evaluated into a judgment, open a Rails console and run: `policy.debug(:some_ability)`. This prints the rules in the order they are evaluated.
 
-For example, if you wanted to debug `IssuePolicy`. You might run
+For example, let's say you wanted to debug `IssuePolicy`. You might run
 the debugger in this way:
 
 ```ruby
@@ -239,8 +240,8 @@ class ChildPolicy < BasePolicy
 end
 ```
 
-With this definition, the `ChildPolicy` never looks in the `ParentPolicy` to
-satisfy `:eat_broccoli`, but it will use it for any other abilities. The child
+With this definition, the `ChildPolicy` _never_ looks in the `ParentPolicy` to
+satisfy `:eat_broccoli`, but it _will_ use it for any other abilities. The child
 policy can then define `:eat_broccoli` in a way that makes sense for `Child` and not
 `Parent`.
 

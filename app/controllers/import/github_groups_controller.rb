@@ -7,8 +7,6 @@ module Import
     before_action :provider_auth, only: [:status]
     feature_category :importers
 
-    # Same value as ORGANIZATIONS_PER_PAGE in
-    # `app/assets/javascripts/import_entities/import_projects/components/github_organizations_box.vue`
     PAGE_LENGTH = 25
 
     def status
@@ -26,7 +24,7 @@ module Import
     end
 
     def importable_orgs
-      client_orgs.map(&:to_h)
+      client_orgs.to_a
     end
 
     def client_orgs
@@ -39,7 +37,7 @@ module Import
 
     def pagination_options
       {
-        page: [1, pagination_params[:page].to_i].max,
+        page: [1, params[:page].to_i].max,
         per_page: PAGE_LENGTH
       }
     end

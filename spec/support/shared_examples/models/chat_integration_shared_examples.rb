@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-RSpec.shared_examples "chat integration" do |integration_name, supports_deployments: false, http_method: :post|
+RSpec.shared_examples "chat integration" do |integration_name, supports_deployments: false|
   describe "Associations" do
     it { is_expected.to belong_to :project }
   end
@@ -52,7 +52,7 @@ RSpec.shared_examples "chat integration" do |integration_name, supports_deployme
         webhook: webhook_url
       )
 
-      WebMock.stub_request(http_method, webhook_url_regex)
+      WebMock.stub_request(:post, webhook_url_regex)
     end
 
     shared_examples "triggered #{integration_name} integration" do |branches_to_be_notified: nil|
@@ -64,7 +64,7 @@ RSpec.shared_examples "chat integration" do |integration_name, supports_deployme
         result = subject.execute(sample_data)
 
         expect(result).to be(true)
-        expect(WebMock).to have_requested(http_method, webhook_url_regex).once.with { |req|
+        expect(WebMock).to have_requested(:post, webhook_url_regex).once.with { |req|
           json_body = Gitlab::Json.parse(req.body).with_indifferent_access
           expect(json_body).to include(payload)
         }
@@ -80,7 +80,7 @@ RSpec.shared_examples "chat integration" do |integration_name, supports_deployme
         result = subject.execute(sample_data)
 
         expect(result).to be_falsy
-        expect(WebMock).not_to have_requested(http_method, webhook_url_regex)
+        expect(WebMock).not_to have_requested(:post, webhook_url_regex)
       end
     end
 
@@ -391,24 +391,9 @@ RSpec.shared_examples "chat integration" do |integration_name, supports_deployme
 end
 
 RSpec.shared_examples 'supports group mentions' do |integration_factory|
-  it 'does not support group mentions for instance integrations' do
-    allow(subject).to receive(:instance?).and_return(true)
+  it 'supports group mentions' do
     allow(subject).to receive(:webhook).and_return('http://example.com')
-
-    expect(subject).not_to receive(:notify)
-
-    subject.execute(
-      object_kind: 'group_mention',
-      object_attributes: { action: 'new', object_kind: 'issue' },
-      mentioned: { name: 'John Doe', url: 'http://example.com' }
-    )
-  end
-
-  it 'supports group mentions for non-instance integrations' do
-    allow(subject).to receive(:instance?).and_return(false)
-    allow(subject).to receive(:webhook).and_return('http://example.com')
-    allow(subject).to receive(:group_level?).and_return(true)
-
+    allow(subject).to receive(:group_id).and_return(1)
     expect(subject).to receive(:notify).with(an_instance_of(Integrations::ChatMessage::GroupMentionMessage), {})
 
     subject.execute(

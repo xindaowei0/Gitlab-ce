@@ -1,6 +1,5 @@
 <script>
 import { GlLoadingIcon, GlEmptyState } from '@gitlab/ui';
-import organizationsEmptyStateSvgPath from '@gitlab/svgs/dist/illustrations/empty-state/empty-organizations-md.svg?url';
 import { s__ } from '~/locale';
 import OrganizationsList from './list/organizations_list.vue';
 
@@ -18,7 +17,7 @@ export default {
     OrganizationsList,
     GlEmptyState,
   },
-  inject: ['newOrganizationUrl', 'canCreateOrganization'],
+  inject: ['newOrganizationUrl', 'organizationsEmptyStateSvgPath'],
   props: {
     organizations: {
       type: Object,
@@ -38,12 +37,12 @@ export default {
     emptyStateProps() {
       const baseProps = {
         svgHeight: 144,
-        svgPath: organizationsEmptyStateSvgPath,
+        svgPath: this.organizationsEmptyStateSvgPath,
         title: this.$options.i18n.emptyStateTitle,
         description: this.$options.i18n.emptyStateDescription,
       };
 
-      if (this.canCreateOrganization) {
+      if (gon.features?.allowOrganizationCreation) {
         return {
           ...baseProps,
           primaryButtonLink: this.newOrganizationUrl,

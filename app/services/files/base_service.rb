@@ -18,10 +18,7 @@ module Files
       @previous_path = params[:previous_path]
 
       @file_content = params[:file_content]
-
-      if params[:file_content_encoding] == 'base64' && @file_content.present?
-        @file_content = Base64.decode64(@file_content)
-      end
+      @file_content = Base64.decode64(@file_content) if params[:file_content_encoding] == 'base64'
 
       @execute_filemode = params[:execute_filemode]
     end
@@ -41,12 +38,6 @@ module Files
     end
 
     private
-
-    def validate!
-      super
-
-      raise_error(_('You must provide a commit message')) if @commit_message.to_s.empty?
-    end
 
     def get_last_commit_for_path(ref:, path:)
       Gitlab::Git::Commit.last_for_path(@start_project.repository, ref, path, literal_pathspec: true)

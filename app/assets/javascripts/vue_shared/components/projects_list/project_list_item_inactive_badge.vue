@@ -5,7 +5,6 @@ import { __ } from '~/locale';
 export default {
   name: 'ProjectListItemInactiveBadge',
   i18n: {
-    pendingDeletion: __('Pending deletion'),
     archived: __('Archived'),
   },
   components: {
@@ -18,17 +17,7 @@ export default {
     },
   },
   computed: {
-    isPendingDeletion() {
-      return Boolean(this.project.markedForDeletionOn);
-    },
     inactiveBadge() {
-      if (this.isPendingDeletion) {
-        return {
-          variant: 'warning',
-          text: this.$options.i18n.pendingDeletion,
-        };
-      }
-
       if (this.project.archived) {
         return {
           variant: 'info',
@@ -43,7 +32,7 @@ export default {
 </script>
 
 <template>
-  <gl-badge v-if="inactiveBadge" :variant="inactiveBadge.variant">{{
+  <gl-badge v-if="inactiveBadge" :variant="inactiveBadge.variant" size="sm">{{
     inactiveBadge.text
   }}</gl-badge>
 </template>

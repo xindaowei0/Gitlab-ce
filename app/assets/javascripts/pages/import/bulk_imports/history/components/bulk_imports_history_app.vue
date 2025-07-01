@@ -7,7 +7,6 @@ import {
   GlTableLite,
   GlTooltipDirective as GlTooltip,
 } from '@gitlab/ui';
-import EMPTY_STATE_SVG_URL from '@gitlab/svgs/dist/illustrations/status/status-nothing-md.svg';
 import { isEmpty, isEqual } from 'lodash';
 
 import { s__, __ } from '~/locale';
@@ -24,7 +23,6 @@ import { WORKSPACE_GROUP, WORKSPACE_PROJECT } from '~/issues/constants';
 import PaginationBar from '~/vue_shared/components/pagination_bar/pagination_bar.vue';
 import TimeAgo from '~/vue_shared/components/time_ago_tooltip.vue';
 import LocalStorageSync from '~/vue_shared/components/local_storage_sync.vue';
-import PageHeading from '~/vue_shared/components/page_heading.vue';
 
 import { isFailed, isImporting } from '../utils';
 import { DEFAULT_ERROR } from '../utils/error_messages';
@@ -37,7 +35,7 @@ const tableCell = (config) => ({
   tdClass: (value, key, item) => {
     return {
       // eslint-disable-next-line no-underscore-dangle
-      '!gl-border-b-0': item._showDetails,
+      'gl-border-b-0!': item._showDetails,
     };
   },
   ...config,
@@ -55,7 +53,6 @@ export default {
     ImportStatus,
     TimeAgo,
     LocalStorageSync,
-    PageHeading,
   },
 
   directives: {
@@ -164,13 +161,10 @@ export default {
         const updateItem = this.historyItems[updateItemIndex];
 
         if (updateItem.status !== update.status_name) {
-          const copy = [...this.historyItems];
-          copy[updateItemIndex] = {
+          this.$set(this.historyItems, updateItemIndex, {
             ...updateItem,
             status: update.status_name,
-          };
-
-          this.historyItems = copy;
+          });
         }
       },
     });
@@ -266,21 +260,23 @@ export default {
   gitlabLogo: window.gon.gitlab_logo,
   historyPaginationSizePersistKey: HISTORY_PAGINATION_SIZE_PERSIST_KEY,
   BULK_IMPORT_STATIC_ITEMS,
-  EMPTY_STATE_SVG_URL,
 };
 </script>
 
 <template>
   <div>
+    <h1 class="gl-font-size-h1 gl-my-0 gl-py-4 gl-display-flex gl-align-items-center gl-gap-3">
+      <img :src="$options.gitlabLogo" :alt="__('GitLab Logo')" class="gl-w-6 gl-h-6" />
+      <span>{{ s__('BulkImport|Migration history') }}</span>
+    </h1>
+
     <gl-loading-icon v-if="loading" size="lg" class="gl-mt-5" />
     <gl-empty-state
       v-else-if="!hasHistoryItems"
-      :svg-path="$options.EMPTY_STATE_SVG_URL"
       :title="s__('BulkImport|No history is available')"
-      :description="s__('BulkImport|Your imported groups and projects appear here.')"
+      :description="s__('BulkImport|Your imported groups and projects will appear here.')"
     />
     <template v-else>
-      <page-heading :heading="s__('BulkImport|Migration history')" />
       <gl-table-lite :fields="$options.fields" :items="historyItems" class="gl-w-full">
         <template #cell(destination_name)="{ item }">
           <gl-icon
@@ -288,7 +284,7 @@ export default {
             :name="item.entity_type"
             :title="getEntityTooltip(item)"
             :aria-label="getEntityTooltip(item)"
-            variant="subtle"
+            class="gl-text-gray-500"
           />
           <gl-link
             v-if="item.destination_full_path"
@@ -299,7 +295,7 @@ export default {
           </gl-link>
           <span v-else>{{ destinationText(item) }}</span>
         </template>
-        <template #cell(created_at)="{ value = '' }">
+        <template #cell(created_at)="{ value }">
           <time-ago :time="value" />
         </template>
         <template #cell(status)="{ value, item }">

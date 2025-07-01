@@ -1,45 +1,30 @@
 import { GlButton, GlEmptyState, GlSprintf, GlLink } from '@gitlab/ui';
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
-import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import { createMockDirective, getBinding } from 'helpers/vue_mock_directive';
-import { useLocalStorageSpy } from 'helpers/local_storage_helper';
-import setWindowLocation from 'helpers/set_window_location_helper';
+import { s__ } from '~/locale';
 import { WORKSPACE_GROUP, WORKSPACE_PROJECT } from '~/issues/constants';
-import * as urlUtility from '~/lib/utils/url_utility';
-import { smoothScrollTop } from '~/behaviors/smooth_scroll';
 import ListPage from '~/packages_and_registries/package_registry/pages/list.vue';
 import PackageTitle from '~/packages_and_registries/package_registry/components/list/package_title.vue';
 import PackageSearch from '~/packages_and_registries/package_registry/components/list/package_search.vue';
 import OriginalPackageList from '~/packages_and_registries/package_registry/components/list/packages_list.vue';
 import DeletePackages from '~/packages_and_registries/package_registry/components/functional/delete_packages.vue';
-import PackageErrorsCount from '~/packages_and_registries/package_registry/components/list/package_errors_count.vue';
 import {
   GRAPHQL_PAGE_SIZE,
   EMPTY_LIST_HELP_URL,
   PACKAGE_HELP_URL,
 } from '~/packages_and_registries/package_registry/constants';
 import PersistedPagination from '~/packages_and_registries/shared/components/persisted_pagination.vue';
-import PageSizeSelector from '~/vue_shared/components/page_size_selector.vue';
 import getPackagesQuery from '~/packages_and_registries/package_registry/graphql/queries/get_packages.query.graphql';
-import getGroupPackageSettings from '~/packages_and_registries/package_registry/graphql/queries/get_group_package_settings.query.graphql';
 import destroyPackagesMutation from '~/packages_and_registries/package_registry/graphql/mutations/destroy_packages.mutation.graphql';
-import {
-  packagesListQuery,
-  groupPackageSettingsQuery,
-  groupPackageSettingsQueryForGroup,
-  packageData,
-  pagination,
-} from '../mock_data';
+import { packagesListQuery, packageData, pagination } from '../mock_data';
 
 jest.mock('~/alert');
-jest.mock('~/behaviors/smooth_scroll');
 
 describe('PackagesListApp', () => {
-  useLocalStorageSpy();
   let wrapper;
   let apolloProvider;
 
@@ -48,7 +33,6 @@ describe('PackagesListApp', () => {
     isGroupPage: true,
     fullPath: 'gitlab-org',
     settingsPath: 'settings-path',
-    canDeletePackages: true,
   };
 
   const PackageList = {
@@ -70,17 +54,14 @@ describe('PackagesListApp', () => {
 
   const findPackageTitle = () => wrapper.findComponent(PackageTitle);
   const findSearch = () => wrapper.findComponent(PackageSearch);
-  const findPackageErrorsCount = () => wrapper.findComponent(PackageErrorsCount);
   const findListComponent = () => wrapper.findComponent(PackageList);
   const findEmptyState = () => wrapper.findComponent(GlEmptyState);
   const findDeletePackages = () => wrapper.findComponent(DeletePackages);
   const findSettingsLink = () => wrapper.findComponent(GlButton);
   const findPagination = () => wrapper.findComponent(PersistedPagination);
-  const findPageSizeSelector = () => wrapper.findComponent(PageSizeSelector);
 
   const mountComponent = ({
     resolver = jest.fn().mockResolvedValue(packagesListQuery()),
-    groupPackageSettingsResolver = jest.fn().mockResolvedValue(groupPackageSettingsQueryForGroup()),
     mutationResolver,
     provide = defaultProvide,
   } = {}) => {
@@ -88,7 +69,6 @@ describe('PackagesListApp', () => {
 
     const requestHandlers = [
       [getPackagesQuery, resolver],
-      [getGroupPackageSettings, groupPackageSettingsResolver],
       [destroyPackagesMutation, mutationResolver],
     ];
     apolloProvider = createMockApollo(requestHandlers);
@@ -126,94 +106,12 @@ describe('PackagesListApp', () => {
   });
 
   it('has persisted pagination', async () => {
-    mountComponent();
+    const resolver = jest.fn().mockResolvedValue(packagesListQuery());
+
+    mountComponent({ resolver });
     await waitForFirstRequest();
 
     expect(findPagination().props('pagination')).toEqual(pagination());
-  });
-
-  describe('page size', () => {
-    const resolver = jest.fn().mockResolvedValue(packagesListQuery());
-
-    describe('when local storage value is not set', () => {
-      beforeEach(async () => {
-        mountComponent({ resolver });
-        await waitForFirstRequest();
-      });
-
-      it('page size selector prop is set to default value', () => {
-        expect(findPageSizeSelector().props('value')).toBe(GRAPHQL_PAGE_SIZE);
-      });
-
-      it('sets local storage value', () => {
-        expect(localStorage.getItem('packages_page_size')).toBe(String(GRAPHQL_PAGE_SIZE));
-      });
-
-      it('calls the resolver with default page size', () => {
-        expect(resolver).toHaveBeenCalledWith({
-          first: 20,
-          fullPath: 'gitlab-org',
-          groupSort: 'NAME_DESC',
-          isGroupPage: true,
-        });
-      });
-    });
-
-    describe('when localstorage value is set', () => {
-      beforeEach(async () => {
-        localStorage.setItem('packages_page_size', '50');
-
-        mountComponent({ resolver });
-
-        await waitForFirstRequest();
-      });
-
-      it('page size selector prop is set to value from local storage', () => {
-        expect(findPageSizeSelector().props('value')).toBe(50);
-      });
-
-      it('calls the resolver with page size value from local storage', () => {
-        expect(resolver).toHaveBeenCalledWith({
-          first: 50,
-          fullPath: 'gitlab-org',
-          groupSort: 'NAME_DESC',
-          isGroupPage: true,
-        });
-      });
-    });
-
-    describe('is changed', () => {
-      beforeEach(async () => {
-        setWindowLocation('?before=123&name=test');
-        jest.spyOn(urlUtility, 'updateHistory');
-        mountComponent({ resolver });
-        await waitForFirstRequest();
-        await findPageSizeSelector().vm.$emit('input', 100);
-      });
-
-      it('sets local storage value', () => {
-        expect(localStorage.getItem('packages_page_size')).toBe(String(100));
-      });
-
-      it('calls the resolver with default page size', () => {
-        expect(resolver).toHaveBeenLastCalledWith({
-          first: 100,
-          fullPath: 'gitlab-org',
-          groupSort: 'NAME_DESC',
-          isGroupPage: true,
-        });
-      });
-
-      it('updates query params', () => {
-        expect(urlUtility.updateHistory).toHaveBeenCalledWith({
-          url: '?name=test',
-        });
-      });
-
-      it('scrolls to top of page', () => {
-        expect(smoothScrollTop).toHaveBeenCalledTimes(1);
-      });
-    });
   });
 
   it('has a package title', async () => {
@@ -245,7 +143,7 @@ describe('PackagesListApp', () => {
     });
 
     describe('when settings path is provided', () => {
-      const label = 'Configure in settings';
+      const label = s__('PackageRegistry|Configure in settings');
 
       beforeEach(() => {
         mountComponent();
@@ -313,6 +211,7 @@ describe('PackagesListApp', () => {
       expect(findListComponent().props()).toMatchObject({
         list: expect.arrayContaining([expect.objectContaining({ id: packageData().id })]),
         isLoading: false,
+        hideErrorAlert: false,
         groupSettings: expect.objectContaining({
           mavenPackageRequestsForwarding: true,
           npmPackageRequestsForwarding: true,
@@ -321,21 +220,14 @@ describe('PackagesListApp', () => {
       });
     });
 
-    it('renders PackageErrorsCount component', async () => {
-      findSearch().vm.$emit('update', searchPayload);
-      await waitForPromises();
-
-      expect(findPackageErrorsCount().exists()).toBe(true);
-    });
-
     describe('when packageStatus filter is set to error', () => {
       beforeEach(async () => {
         findSearch().vm.$emit('update', { filters: { packageStatus: 'error' } });
         await nextTick();
       });
 
-      it('does not render PackageErrorsCount component', () => {
-        expect(findPackageErrorsCount().exists()).toBe(false);
+      it('sets hideErrorAlert prop', () => {
+        expect(findListComponent().props('hideErrorAlert')).toBe(true);
       });
     });
 
@@ -347,7 +239,6 @@ describe('PackagesListApp', () => {
       expect(resolver).toHaveBeenCalledWith(
         expect.objectContaining({ after: pagination().endCursor, first: GRAPHQL_PAGE_SIZE }),
       );
-      expect(smoothScrollTop).toHaveBeenCalledTimes(1);
     });
 
     it('when pagination emits prev event fetches the prev set of records', async () => {
@@ -357,32 +248,11 @@ describe('PackagesListApp', () => {
 
       expect(resolver).toHaveBeenCalledWith(
         expect.objectContaining({
+          first: null,
           before: pagination().startCursor,
           last: GRAPHQL_PAGE_SIZE,
         }),
       );
-      expect(smoothScrollTop).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  describe('when canDeletePackages is false does not request group package settings query', () => {
-    const groupPackageSettingsResolver = jest
-      .fn()
-      .mockResolvedValue(groupPackageSettingsQueryForGroup());
-    beforeEach(() => {
-      mountComponent({
-        groupPackageSettingsResolver,
-        provide: {
-          ...defaultProvide,
-          canDeletePackages: false,
-        },
-      });
-
-      return waitForFirstRequest();
-    });
-
-    it('does not request group package settings query', () => {
-      expect(groupPackageSettingsResolver).not.toHaveBeenCalled();
     });
   });
 
@@ -391,26 +261,15 @@ describe('PackagesListApp', () => {
     ${WORKSPACE_PROJECT} | ${'sort'}
     ${WORKSPACE_GROUP}   | ${'groupSort'}
   `('$type query', ({ type, sortType }) => {
-    let groupPackageSettingsResolver;
     let provide;
     let resolver;
 
     const isGroupPage = type === WORKSPACE_GROUP;
 
     beforeEach(() => {
-      jest.spyOn(Sentry, 'captureException').mockImplementation();
       provide = { ...defaultProvide, isGroupPage };
       resolver = jest.fn().mockResolvedValue(packagesListQuery({ type }));
-
-      const response = isGroupPage
-        ? groupPackageSettingsQueryForGroup()
-        : groupPackageSettingsQuery();
-      groupPackageSettingsResolver = jest.fn().mockResolvedValue(response);
-      mountComponent({
-        provide,
-        resolver,
-        groupPackageSettingsResolver,
-      });
+      mountComponent({ provide, resolver });
       return waitForFirstRequest();
     });
 
@@ -424,17 +283,6 @@ describe('PackagesListApp', () => {
       );
     });
 
-    it('calls the group packageSettings resolver with the right parameters', () => {
-      expect(groupPackageSettingsResolver).toHaveBeenCalledWith({
-        fullPath: provide.fullPath,
-        isGroupPage,
-      });
-    });
-
-    it('expects not to call sentry', () => {
-      expect(Sentry.captureException).not.toHaveBeenCalled();
-    });
-
     it('list component has group settings prop set', () => {
       expect(findListComponent().props()).toMatchObject({
         groupSettings: expect.objectContaining({
@@ -444,40 +292,19 @@ describe('PackagesListApp', () => {
         }),
       });
     });
-
-    describe('when group package settings query fails', () => {
-      beforeEach(() => {
-        groupPackageSettingsResolver = jest.fn().mockRejectedValue(new Error('error'));
-        mountComponent({
-          provide,
-          resolver,
-          groupPackageSettingsResolver,
-        });
-        return waitForFirstRequest();
-      });
-
-      it('captures error in Sentry', () => {
-        expect(Sentry.captureException).toHaveBeenCalled();
-      });
-    });
   });
 
   describe.each`
     description         | resolverResponse
-    ${'empty response'} | ${packagesListQuery({ extend: { packages: { nodes: [], count: 0, pageInfo: {}, __typename: 'PackageConnection' } } })}
+    ${'empty response'} | ${packagesListQuery({ extend: { nodes: [] } })}
     ${'error response'} | ${{ data: { group: null } }}
   `(`$description renders empty state`, ({ resolverResponse }) => {
-    const groupPackageSettingsResolver = jest
-      .fn()
-      .mockResolvedValue(groupPackageSettingsQueryForGroup());
-
     beforeEach(() => {
       const resolver = jest.fn().mockResolvedValue(resolverResponse);
-      mountComponent({ resolver, groupPackageSettingsResolver });
+      mountComponent({ resolver });
 
       return waitForFirstRequest();
     });
-
     it('generate the correct empty list link', () => {
       const link = findListComponent().findComponent(GlLink);
 
@@ -487,14 +314,6 @@ describe('PackagesListApp', () => {
 
     it('includes the right content on the default tab', () => {
       expect(findEmptyState().text()).toContain(ListPage.i18n.emptyPageTitle);
-    });
-
-    it('does not request for group package settings', () => {
-      expect(groupPackageSettingsResolver).not.toHaveBeenCalled();
-    });
-
-    it('does not render page size selector', () => {
-      expect(findPageSizeSelector().exists()).toBe(false);
     });
   });
 
@@ -540,16 +359,6 @@ describe('PackagesListApp', () => {
       findListComponent().vm.$emit('delete', [{ id: 1 }]);
 
       expect(findDeletePackages().emitted('start')).toEqual([[]]);
-    });
-
-    it('deletePackages is bound to package-errors-count delete event', async () => {
-      mountComponent();
-
-      await waitForFirstRequest();
-
-      findPackageErrorsCount().vm.$emit('confirm-delete', [{ id: 1 }]);
-
-      expect(findDeletePackages().emitted('start')).toHaveLength(1);
     });
 
     it('start and end event set loading correctly', async () => {

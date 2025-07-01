@@ -3,12 +3,11 @@
 module Projects
   class RefreshBuildArtifactsSizeStatisticsWorker
     include ApplicationWorker
-    include CronjobChildWorker
     include LimitedCapacity::Worker
 
     data_consistency :always
 
-    feature_category :job_artifacts
+    feature_category :build_artifacts
 
     idempotent!
 

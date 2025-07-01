@@ -9,11 +9,9 @@ import ProfileEditApp from '~/profile/edit/components/profile_edit_app.vue';
 import UserAvatar from '~/profile/edit/components/user_avatar.vue';
 import SetStatusForm from '~/set_status_modal/set_status_form.vue';
 import TimezoneDropdown from '~/vue_shared/components/timezone_dropdown/timezone_dropdown.vue';
-import UserMainSetting from '~/profile/edit/components/user_main_settings.vue';
 import { VARIANT_DANGER, VARIANT_INFO, createAlert } from '~/alert';
 import { AVAILABILITY_STATUS } from '~/set_status_modal/constants';
 import { timeRanges } from '~/vue_shared/constants';
-import { HTTP_STATUS_OK, HTTP_STATUS_INTERNAL_SERVER_ERROR } from '~/lib/utils/http_status';
 
 jest.mock('~/alert');
 jest.mock('~/lib/utils/file_utility', () => ({
@@ -21,22 +19,6 @@ jest.mock('~/lib/utils/file_utility', () => ({
 }));
 
 const [oneMinute, oneHour] = timeRanges;
-
-const userMainSettings = {
-  id: 'user123',
-  name: 'Test User',
-  pronouns: 'they/them',
-  pronunciation: 'test-user',
-  websiteUrl: 'https://example.com',
-  location: 'Remote',
-  jobTitle: 'Developer',
-  organization: 'GitLab',
-  bio: 'Test bio',
-  privateProfile: false,
-  includePrivateContributions: false,
-  achievementsEnabled: true,
-};
-
 const defaultProvide = {
   currentEmoji: 'basketball',
   currentMessage: 'Foo bar',
@@ -45,7 +27,6 @@ const defaultProvide = {
   currentClearStatusAfter: oneMinute.shortcut,
   timezones: mockTimezones,
   userTimezone: '',
-  userMainSettings,
 };
 
 describe('Profile Edit App', () => {
@@ -81,7 +62,6 @@ describe('Profile Edit App', () => {
   const findAvatar = () => wrapper.findComponent(UserAvatar);
   const findSetStatusForm = () => wrapper.findComponent(SetStatusForm);
   const findTimezoneDropdown = () => wrapper.findComponent(TimezoneDropdown);
-  const findMainSetting = () => wrapper.findComponent(UserMainSetting);
   const submitForm = () => findForm().vm.$emit('submit', new Event('submit'));
   const setAvatar = () => findAvatar().vm.$emit('blob-change', mockAvatarFile);
   const setStatus = () => {
@@ -126,13 +106,9 @@ describe('Profile Edit App', () => {
     });
   });
 
-  it('renders `UserMainSetting` component and passes correct props', () => {
-    expect(findMainSetting().props('userSettings')).toEqual(userMainSettings);
-  });
-
   describe('when form submit request is successful', () => {
     it('shows success alert', async () => {
-      mockAxios.onPut(stubbedProfilePath).reply(HTTP_STATUS_OK, {
+      mockAxios.onPut(stubbedProfilePath).reply(200, {
         message: successMessage,
       });
 
@@ -145,7 +121,7 @@ describe('Profile Edit App', () => {
     it('syncs header avatars', async () => {
       jest.spyOn(document, 'dispatchEvent');
       jest.spyOn(URL, 'createObjectURL');
-      mockAxios.onPut(stubbedProfilePath).reply(HTTP_STATUS_OK, {
+      mockAxios.onPut(stubbedProfilePath).reply(200, {
         message: successMessage,
       });
 
@@ -159,7 +135,7 @@ describe('Profile Edit App', () => {
     });
 
     it('contains changes from the status form', async () => {
-      mockAxios.onPut(stubbedProfilePath).reply(HTTP_STATUS_OK, {
+      mockAxios.onPut(stubbedProfilePath).reply(200, {
         message: successMessage,
       });
 
@@ -176,7 +152,7 @@ describe('Profile Edit App', () => {
     });
 
     it('contains changes from timezone form', async () => {
-      mockAxios.onPut(stubbedProfilePath).reply(HTTP_STATUS_OK, {
+      mockAxios.onPut(stubbedProfilePath).reply(200, {
         message: successMessage,
       });
       const selectedTimezoneIndex = 2;
@@ -196,7 +172,7 @@ describe('Profile Edit App', () => {
 
     describe('when clear status after has not been changed', () => {
       it('does not include it in the API request', async () => {
-        mockAxios.onPut(stubbedProfilePath).reply(HTTP_STATUS_OK, {
+        mockAxios.onPut(stubbedProfilePath).reply(200, {
           message: successMessage,
         });
 
@@ -217,7 +193,7 @@ describe('Profile Edit App', () => {
 
   describe('when form submit request is not successful', () => {
     it('shows error alert', async () => {
-      mockAxios.onPut(stubbedProfilePath).reply(HTTP_STATUS_INTERNAL_SERVER_ERROR);
+      mockAxios.onPut(stubbedProfilePath).reply(500);
 
       submitForm();
       await waitForPromises();
@@ -228,47 +204,8 @@ describe('Profile Edit App', () => {
     });
   });
 
-  describe('when user changes main settings', () => {
-    it.each`
-      field              | value                      | formField
-      ${'name'}          | ${'Updated name'}          | ${'user[name]'}
-      ${'pronouns'}      | ${'Updated pronouns'}      | ${'user[pronouns]'}
-      ${'pronunciation'} | ${'Updated pronunciation'} | ${'user[pronunciation]'}
-      ${'websiteUrl'}    | ${'https://example.org'}   | ${'user[website_url]'}
-      ${'location'}      | ${'New Location'}          | ${'user[location]'}
-      ${'bio'}           | ${'Updated bio text'}      | ${'user[bio]'}
-      ${'jobTitle'}      | ${'Senior Developer'}      | ${'user[job_title]'}
-      ${'organization'}  | ${'New Organization'}      | ${'user[organization]'}
-    `('submits form with updated $field field', async ({ field, value, formField }) => {
-      const updatedMainSettings = { ...userMainSettings, [field]: value };
-      findMainSetting().vm.$emit('change', updatedMainSettings);
-
-      submitForm();
-      await waitForPromises();
-
-      const axiosRequestData = mockAxios.history.put[0].data;
-      expect(axiosRequestData.get(formField)).toEqual(value);
-    });
-
-    it.each`
-      field                            | value    | formField
-      ${'privateProfile'}              | ${true}  | ${'user[private_profile]'}
-      ${'includePrivateContributions'} | ${true}  | ${'user[include_private_contributions]'}
-      ${'achievementsEnabled'}         | ${false} | ${'user[achievements_enabled]'}
-    `('submits form with $field toggled', async ({ field, value, formField }) => {
-      const updatedMainSettings = { ...userMainSettings, [field]: value };
-      findMainSetting().vm.$emit('change', updatedMainSettings);
-
-      submitForm();
-      await waitForPromises();
-
-      const axiosRequestData = mockAxios.history.put[0].data;
-      expect(axiosRequestData.get(formField)).toEqual(String(value));
-    });
-  });
-
   it('submits API request with avatar file', async () => {
-    mockAxios.onPut(stubbedProfilePath).reply(HTTP_STATUS_OK);
+    mockAxios.onPut(stubbedProfilePath).reply(200);
 
     setAvatar();
     submitForm();

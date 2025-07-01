@@ -7,7 +7,7 @@ module Mutations
         field :integration,
           Types::AlertManagement::HttpIntegrationType,
           null: true,
-          description: "Alerting integration."
+          description: "HTTP integration."
 
         authorize :admin_operations
 
@@ -22,11 +22,11 @@ module Mutations
 
         # overriden in EE
         def http_integration_params(_project, args)
-          args.slice(:name, :active, :type_identifier)
+          args.slice(:name, :active)
         end
       end
     end
   end
 end
 
-Mutations::AlertManagement::HttpIntegration::HttpIntegrationBase.prepend_mod
+Mutations::AlertManagement::HttpIntegration::HttpIntegrationBase.prepend_mod_with('Mutations::AlertManagement::HttpIntegration::HttpIntegrationBase')

@@ -8,7 +8,12 @@ import { routes } from './routes';
 Vue.use(GlToast);
 Vue.use(VueRouter);
 
-export function createRouter({ fullPath, workspaceType = WORKSPACE_PROJECT, defaultBranch }) {
+export function createRouter({
+  fullPath,
+  workItemType = 'work_items',
+  workspaceType = WORKSPACE_PROJECT,
+  defaultBranch,
+}) {
   const workspacePath = workspaceType === WORKSPACE_GROUP ? '/groups' : '';
 
   if (workspaceType === WORKSPACE_PROJECT) {
@@ -16,8 +21,8 @@ export function createRouter({ fullPath, workspaceType = WORKSPACE_PROJECT, defa
   }
 
   return new VueRouter({
-    routes: routes(fullPath),
+    routes: routes(),
     mode: 'history',
-    base: joinPaths(gon?.relative_url_root, workspacePath, fullPath, '-'),
+    base: joinPaths(gon?.relative_url_root, workspacePath, fullPath, '-', workItemType),
   });
 }

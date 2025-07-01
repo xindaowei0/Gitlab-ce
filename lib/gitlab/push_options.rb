@@ -11,10 +11,8 @@ module Gitlab
           :draft,
           :label,
           :merge_when_pipeline_succeeds,
-          :auto_merge,
           :milestone,
           :remove_source_branch,
-          :squash,
           :target,
           :target_project,
           :title,
@@ -23,21 +21,17 @@ module Gitlab
         ]
       },
       ci: {
-        keys: [:skip, :variable, :input]
+        keys: [:skip, :variable]
       },
       integrations: {
         keys: [:skip_ci]
       },
       secret_detection: {
         keys: [:skip_all]
-      },
-      secret_push_protection: {
-        keys: [:skip_all]
       }
     }).freeze
 
     MULTI_VALUE_OPTIONS = [
-      %w[ci input],
       %w[ci variable],
       %w[merge_request label],
       %w[merge_request unlabel],
@@ -65,7 +59,7 @@ module Gitlab
 
     # Allow #to_json serialization
     def as_json(*_args)
-      options.as_json
+      options
     end
 
     private

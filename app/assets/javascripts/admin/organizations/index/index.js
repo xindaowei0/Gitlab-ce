@@ -12,7 +12,7 @@ export const initAdminOrganizationsIndex = () => {
   const {
     dataset: { appData },
   } = el;
-  const { newOrganizationUrl, canCreateOrganization } = convertObjectPropsToCamelCase(
+  const { newOrganizationUrl, organizationsEmptyStateSvgPath } = convertObjectPropsToCamelCase(
     JSON.parse(appData),
   );
 
@@ -26,7 +26,7 @@ export const initAdminOrganizationsIndex = () => {
     apolloProvider,
     provide: {
       newOrganizationUrl,
-      canCreateOrganization,
+      organizationsEmptyStateSvgPath,
     },
     render(createElement) {
       return createElement(App);

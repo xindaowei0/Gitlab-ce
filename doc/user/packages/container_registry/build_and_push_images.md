@@ -2,15 +2,13 @@
 stage: Package
 group: Container Registry
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Build and push container images to the container registry
 ---
 
-{{< details >}}
+# Build and push container images to the container registry
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 Before you can build and push container images, you must [authenticate](authenticate_with_container_registry.md) with the container registry.
 
@@ -52,7 +50,7 @@ You can configure your `.gitlab-ci.yml` file to build and push container images 
 
 ## Use GitLab CI/CD
 
-You can use [GitLab CI/CD](../../../ci/_index.md) to build and push container images to the
+You can use [GitLab CI/CD](../../../ci/index.md) to build and push container images to the
 Container Registry. You can use CI/CD to test, build, and deploy your project from the container
 image you created.
 
@@ -62,15 +60,15 @@ You can use your own container images for Docker-in-Docker.
 
 1. Set up [Docker-in-Docker](../../../ci/docker/using_docker_build.md#use-docker-in-docker).
 1. Update the `image` and `service` to point to your registry.
-1. Add a service [alias](../../../ci/services/_index.md#available-settings-for-services).
+1. Add a service [alias](../../../ci/services/index.md#available-settings-for-services).
 
 Your `.gitlab-ci.yml` should look similar to this:
 
 ```yaml
 build:
-  image: $CI_REGISTRY/group/project/docker:24.0.5
+  image: $CI_REGISTRY/group/project/docker:20.10.16
   services:
-    - name: $CI_REGISTRY/group/project/docker:24.0.5-dind
+    - name: $CI_REGISTRY/group/project/docker:20.10.16-dind
       alias: docker
   stage: build
   script:
@@ -91,15 +89,15 @@ You can use your own container images with Dependency Proxy.
 
 1. Set up [Docker-in-Docker](../../../ci/docker/using_docker_build.md#use-docker-in-docker).
 1. Update the `image` and `service` to point to your registry.
-1. Add a service [alias](../../../ci/services/_index.md#available-settings-for-services).
+1. Add a service [alias](../../../ci/services/index.md#available-settings-for-services).
 
 Your `.gitlab-ci.yml` should look similar to this:
 
 ```yaml
 build:
-  image: ${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}/docker:24.0.5
+  image: ${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}/docker:20.10.16
   services:
-    - name: ${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}/docker:24.0.5-dind
+    - name: ${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}/docker:18.09.7-dind
       alias: docker
   stage: build
   script:
@@ -120,28 +118,28 @@ If you're using Docker-in-Docker on your runners, your `.gitlab-ci.yml` file sho
 
 ```yaml
 build:
-  image: docker:24.0.5
+  image: docker:20.10.16
   stage: build
   services:
-    - docker:24.0.5-dind
+    - docker:20.10.16-dind
   script:
-    - echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
     - docker build -t $CI_REGISTRY/group/project/image:latest .
     - docker push $CI_REGISTRY/group/project/image:latest
 ```
 
-You can use [CI/CD variables](../../../ci/variables/_index.md) in your `.gitlab-ci.yml` file. For example:
+You can use [CI/CD variables](../../../ci/variables/index.md) in your `.gitlab-ci.yml` file. For example:
 
 ```yaml
 build:
-  image: docker:24.0.5
+  image: docker:20.10.16
   stage: build
   services:
-    - docker:24.0.5-dind
+    - docker:20.10.16-dind
   variables:
     IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG
   script:
-    - echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
     - docker build -t $IMAGE_TAG .
     - docker push $IMAGE_TAG
 ```
@@ -159,11 +157,11 @@ registry and used by subsequent stages, downloading the container image when nee
 
 ```yaml
 default:
-  image: docker:24.0.5
+  image: docker:20.10.16
   services:
-    - docker:24.0.5-dind
+    - docker:20.10.16-dind
   before_script:
-    - echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
 
 stages:
   - build
@@ -202,22 +200,19 @@ release-image:
     - docker pull $CONTAINER_TEST_IMAGE
     - docker tag $CONTAINER_TEST_IMAGE $CONTAINER_RELEASE_IMAGE
     - docker push $CONTAINER_RELEASE_IMAGE
-  rules:
-    - if: $CI_COMMIT_BRANCH == "main"
+  only:
+    - main
 
 deploy:
   stage: deploy
   script:
     - ./deploy.sh
-  rules:
-    - if: $CI_COMMIT_BRANCH == "main"
+  only:
+    - main
   environment: production
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 This example explicitly calls `docker pull`. If you prefer to implicitly pull the container image using `image:`,
-and use either the [Docker](https://docs.gitlab.com/runner/executors/docker.html) or [Kubernetes](https://docs.gitlab.com/runner/executors/kubernetes/) executor,
+and use either the [Docker](https://docs.gitlab.com/runner/executors/docker.html) or [Kubernetes](https://docs.gitlab.com/runner/executors/kubernetes/index.html) executor,
 make sure that [`pull_policy`](https://docs.gitlab.com/runner/executors/docker.html#how-pull-policies-work) is set to `always`.
-
-{{< /alert >}}

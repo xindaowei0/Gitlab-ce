@@ -2,14 +2,7 @@
 
 RSpec.shared_examples 'a deploy token creation service' do
   let(:user) { create(:user) }
-  let(:deploy_token_params) { default_attributes }
-
-  def default_attributes(overrides = {})
-    {
-      name: 'Deploy Token',
-      read_repository: true
-    }.merge(overrides)
-  end
+  let(:deploy_token_params) { attributes_for(:deploy_token) }
 
   describe '#execute' do
     subject { described_class.new(entity, user, deploy_token_params).execute }
@@ -30,16 +23,10 @@ RSpec.shared_examples 'a deploy token creation service' do
       it 'sets the creator_id as the id of the current_user' do
         expect(subject[:deploy_token].read_attribute(:creator_id)).to eq(user.id)
       end
-
-      it 'sets the sharding key' do
-        sharding_key = "#{entity.class.name.downcase}_id"
-
-        expect(subject[:deploy_token].read_attribute(sharding_key)).to eq(entity.id)
-      end
     end
 
     context 'when expires at date is not passed' do
-      let(:deploy_token_params) { default_attributes(expires_at: '') }
+      let(:deploy_token_params) { attributes_for(:deploy_token, expires_at: '') }
 
       it 'sets Forever.date' do
         expect(subject[:deploy_token].read_attribute(:expires_at)).to eq(Forever.date)
@@ -47,7 +34,7 @@ RSpec.shared_examples 'a deploy token creation service' do
     end
 
     context 'when username is empty string' do
-      let(:deploy_token_params) { default_attributes(username: '') }
+      let(:deploy_token_params) { attributes_for(:deploy_token, username: '') }
 
       it 'converts it to nil' do
         expect(subject[:deploy_token].read_attribute(:username)).to be_nil
@@ -55,7 +42,7 @@ RSpec.shared_examples 'a deploy token creation service' do
     end
 
     context 'when username is provided' do
-      let(:deploy_token_params) { default_attributes(username: 'deployer') }
+      let(:deploy_token_params) { attributes_for(:deploy_token, username: 'deployer') }
 
       it 'keeps the provided username' do
         expect(subject[:deploy_token].read_attribute(:username)).to eq('deployer')
@@ -64,7 +51,7 @@ RSpec.shared_examples 'a deploy token creation service' do
 
     context 'when the deploy token is invalid' do
       let(:deploy_token_params) do
-        default_attributes(read_repository: false, read_registry: false, write_registry: false)
+        attributes_for(:deploy_token, read_repository: false, read_registry: false, write_registry: false)
       end
 
       it 'does not create a new DeployToken' do

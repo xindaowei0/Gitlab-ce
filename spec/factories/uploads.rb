@@ -8,7 +8,6 @@ FactoryBot.define do
     mount_point { :avatar }
     secret { nil }
     store { ObjectStorage::Store::LOCAL }
-    version { RecordsUploads::Concern::VERSION }
 
     # we should build a mount agnostic upload by default
     transient do
@@ -62,8 +61,8 @@ FactoryBot.define do
     end
 
     trait :attachment_upload do
-      mount_point { :logo }
-      model { association(:appearance) }
+      mount_point { :attachment }
+      model { association(:note) }
       uploader { "AttachmentUploader" }
     end
 

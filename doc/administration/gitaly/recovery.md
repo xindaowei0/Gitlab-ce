@@ -1,9 +1,10 @@
 ---
-stage: Data Access
+stage: Systems
 group: Gitaly
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Gitaly Cluster recovery options and tools
 ---
+
+# Gitaly Cluster recovery options and tools
 
 Gitaly Cluster can recover from primary-node failure and unavailable repositories. Gitaly Cluster can perform data
 recovery and has Praefect tracking database tools.
@@ -14,35 +15,21 @@ You can add and replace Gitaly nodes on a Gitaly Cluster.
 
 ### Add new Gitaly nodes
 
-To add a new Gitaly node:
-
-1. Install the new Gitaly node by following the [documentation](praefect.md#gitaly).
-1. Add the new node to your [Praefect configuration](praefect.md#praefect) under `praefect['virtual_storages']`.
-1. Reconfigure and restart Praefect by running following commands:
-
-   ```shell
-   gitlab-ctl reconfigure
-   gitlab-ctl restart praefect
-   ```
-
-The replication behavior depends on your replication factor setting.
+The steps to add a new Gitaly node to a Gitaly Cluster depend on whether a [custom replication factor](praefect.md#configure-replication-factor) is set.
 
 #### Custom replication factor
 
-If a custom replication factor is set, Praefect doesn't automatically replicate existing repositories to the new Gitaly node. You must set the
-[replication factor](praefect.md#configure-replication-factor) for each repository using the `set-replication-factor` Praefect command. New repositories are replicated based on
-the [replication factor](praefect.md#configure-replication-factor).
+If a custom replication factor is set, set the [replication factor](praefect.md#configure-replication-factor) for each repository using the
+`set-replication-factor` Praefect command. New repositories are replicated based on the [replication factor](praefect.md#configure-replication-factor). Praefect doesn't automatically replicate existing repositories to the new Gitaly node.
 
 #### Default replication factor
 
-If the default replication factor is used, Praefect automatically replicates all data to any new Gitaly node added to the configuration to maintain the replication factor.
+If the default replication factor is used, add the new node in your [Praefect configuration](praefect.md#praefect) under `praefect['virtual_storages']`.
+Praefect automatically replicates all data to any new Gitaly node added to the configuration.
 
 ### Replace an existing Gitaly node
 
-You can replace an existing Gitaly node with a new node with either the same name or a different name. Before removing the old node:
-
-- If a replication factor is set, it must be greater than 1 to prevent data loss.
-- If no replication factor is set, repositories are replicated on every node under the virtual storage.
+You can replace an existing Gitaly node with a new node with either the same name or a different name.
 
 #### With a node with the same name
 
@@ -51,41 +38,20 @@ To use the same name for the replacement node, use [repository verifier](praefec
 
 #### With a node with a different name
 
-The steps use a different name for the replacement node for a Gitaly Cluster depend on if a [replication factor](praefect.md#configure-replication-factor)
+The steps use a different name for the replacement node for a Gitaly Cluster depend on if a [custom replication factor](praefect.md#configure-replication-factor)
 is set.
 
-##### Replication factor set
+##### Custom replication factor set
 
-If a custom replication factor is set, use [`praefect set-replication-factor`](praefect.md#configure-replication-factor) to set the replication factor per repository again to get
-new storage assigned.
-
-For example, if two nodes in the virtual storage have a replication factor of 2 and a new node (`gitaly-3`) is added, you should increase the replication
-factor to 3:
+If a custom replication factor is set, use [`praefect set-replication-factor`](praefect.md#configure-replication-factor) to set the replication factor per repository again to get new storage assigned. For example:
 
 ```shell
-$ sudo -u git -- /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefect/config.toml set-replication-factor -virtual-storage default -relative-path @hashed/3f/db/3fdba35f04dc8c462986c992bcf875546257113072a909c162f7e470e581e278.git -replication-factor 3
+$ sudo /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefect/config.toml set-replication-factor -virtual-storage default -relative-path @hashed/3f/db/3fdba35f04dc8c462986c992bcf875546257113072a909c162f7e470e581e278.git -replication-factor 2
 
-current assignments: gitaly-1, gitaly-2, gitaly-3
+current assignments: gitaly-1, gitaly-2
 ```
 
-This ensures that the repository is replicated to the new node and the `repository_assignments` table gets updated with the name of new Gitaly node.
-
-If the [default replication factor](praefect.md#configure-replication-factor) is set, new nodes are not automatically included in replication.
-You must follow the steps described previously.
-
-After you [verify](#check-for-data-loss) that repository is successfully replicated to the new node:
-
-1. Remove the `gitaly-1` node from the [Praefect configuration](praefect.md#praefect) under `praefect['virtual_storages']`.
-1. Reconfigure and restart Praefect:
-
-   ```shell
-   gitlab-ctl reconfigure
-   gitlab-ctl restart praefect
-   ```
-
-Database state referring to the old Gitaly node can be ignored.
-
-An alternative is to reassign all repositories from the old storage to the new one, after configuring the new Gitaly node:
+To reassign all repositories from the old storage to the new one, after configuring the new Gitaly node:
 
 1. Connect to Praefect database:
 
@@ -100,7 +66,9 @@ An alternative is to reassign all repositories from the old storage to the new o
    UPDATE repository_assignments SET storage='new-gitaly' WHERE storage='old-gitaly';
    ```
 
-This would trigger appropriate replication jobs to bring the system back into the desired state.
+##### Default replication factor
+
+If the default replication factor is used, replace the node in the configuration. The old node's state remains in the Praefect database but it is ignored.
 
 ## Primary node failure
 
@@ -129,22 +97,19 @@ The following parameters are available:
   that specifies whether to include in the output repositories that are available but have
   some assigned copies that are not available.
 
-{{< alert type="note" >}}
-
-`dataloss` is still in [beta](../../policy/development_stages_support.md#beta) and the output format is subject to change.
-
-{{< /alert >}}
+NOTE:
+`dataloss` is still in [beta](../../policy/experiment-beta-support.md#beta) and the output format is subject to change.
 
 To check for repositories with outdated primaries or for unavailable repositories, run:
 
 ```shell
-sudo -u git -- /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefect/config.toml dataloss [-virtual-storage <virtual-storage>]
+sudo /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefect/config.toml dataloss [-virtual-storage <virtual-storage>]
 ```
 
 Every configured virtual storage is checked if none is specified:
 
 ```shell
-sudo -u git -- /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefect/config.toml dataloss
+sudo /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefect/config.toml dataloss
 ```
 
 Repositories are listed in the output that have no healthy and fully up-to-date copies available. The following
@@ -201,7 +166,7 @@ A repository is available if there is a healthy, up to date replica available. S
 replicas may be temporarily unavailable for access while they are waiting to replicate the latest changes.
 
 ```shell
-sudo -u git -- /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefect/config.toml dataloss [-virtual-storage <virtual-storage>] [-partially-unavailable]
+sudo /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefect/config.toml dataloss [-virtual-storage <virtual-storage>] [-partially-unavailable]
 ```
 
 Example output:
@@ -235,12 +200,9 @@ To check a project's repository checksums across on all Gitaly nodes, run the
 
 ### Accept data loss
 
-{{< alert type="warning" >}}
-
+WARNING:
 `accept-dataloss` causes permanent data loss by overwriting other versions of the repository. Data
 [recovery efforts](#data-recovery) must be performed before using it.
-
-{{< /alert >}}
 
 If it is not possible to bring one of the up to date replicas back online, you may have to accept data
 loss. When accepting data loss, Praefect marks the chosen replica of the repository as the latest version
@@ -248,24 +210,21 @@ and replicates it to the other assigned Gitaly nodes. This process overwrites an
 repository so care must be taken.
 
 ```shell
-sudo -u git -- /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefect/config.toml accept-dataloss
+sudo /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefect/config.toml accept-dataloss
 -virtual-storage <virtual-storage> -relative-path <relative-path> -authoritative-storage <storage-name>
 ```
 
 ### Enable writes or accept data loss
 
-{{< alert type="warning" >}}
-
+WARNING:
 `accept-dataloss` causes permanent data loss by overwriting other versions of the repository.
 Data [recovery efforts](#data-recovery) must be performed before using it.
-
-{{< /alert >}}
 
 Praefect provides the following subcommands to re-enable writes or accept data loss. If it is not possible to bring one
 of the up-to-date nodes back online, you might have to accept data loss:
 
 ```shell
-sudo -u git -- /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefect/config.toml accept-dataloss -virtual-storage <virtual-storage> -relative-path <relative-path> -authoritative-storage <storage-name>
+sudo /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefect/config.toml accept-dataloss -virtual-storage <virtual-storage> -relative-path <relative-path> -authoritative-storage <storage-name>
 ```
 
 When accepting data loss, Praefect:
@@ -273,7 +232,7 @@ When accepting data loss, Praefect:
 1. Marks the chosen copy of the repository as the latest version.
 1. Replicates the copy to the other assigned Gitaly nodes.
 
-   This process overwrites any other copy of the repository so care must be taken.
+  This process overwrites any other copy of the repository so care must be taken.
 
 ## Data recovery
 
@@ -287,7 +246,7 @@ random, fully up-to-date replica of the repository on another healthy Gitaly nod
 replication job is scheduled only if there are no other replication jobs pending for the target
 repository.
 
-The reconciliation frequency can be changed through the configuration. The value can be any valid
+The reconciliation frequency can be changed via the configuration. The value can be any valid
 [Go duration value](https://pkg.go.dev/time#ParseDuration). Values below 0 disable the feature.
 
 Examples:
@@ -324,11 +283,7 @@ praefect['configuration'] = {
 
 ### Manually remove repositories
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitaly/-/merge_requests/4715) in GitLab 15.3, support for removing repositories from the Praefect tracking database.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitaly/-/merge_requests/4715) in GitLab 15.3, support for removing repositories from the Praefect tracking database.
 
 The `remove-repository` Praefect sub-command removes a repository from a Gitaly Cluster, and all state associated with a given repository including:
 
@@ -338,7 +293,7 @@ The `remove-repository` Praefect sub-command removes a repository from a Gitaly 
 By default, the command operates in dry-run mode. For example:
 
 ```shell
-sudo -u git -- /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefect/config.toml remove-repository -virtual-storage <virtual-storage> -relative-path <repository>
+sudo /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefect/config.toml remove-repository -virtual-storage <virtual-storage> -relative-path <repository>
 ```
 
 - Replace `<virtual-storage>` with the name of the virtual storage containing the repository.
@@ -349,7 +304,7 @@ sudo -u git -- /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefec
 - Add `-apply` to run the command outside of dry-run mode and remove the repository. For example:
 
   ```shell
-  sudo -u git -- /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefect/config.toml remove-repository -virtual-storage <virtual-storage> -relative-path <repository> -apply
+  sudo /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefect/config.toml remove-repository -virtual-storage <virtual-storage> -relative-path <repository> -apply
   ```
 
 - `-virtual-storage` is the virtual storage the repository is located in. Virtual storages are configured in `/etc/gitlab/gitlab.rb` under `praefect['configuration']['virtual_storage]` and looks like the following:
@@ -392,11 +347,7 @@ Common maintenance tasks on the Praefect tracking database are documented in thi
 
 ### List untracked repositories
 
-{{< history >}}
-
-- `older-than` option added in GitLab 15.0.
-
-{{< /history >}}
+> - `older-than` option added in GitLab 15.0.
 
 The `list-untracked-repositories` Praefect sub-command lists repositories of the Gitaly Cluster that both:
 
@@ -411,7 +362,7 @@ Add the `-older-than` option to avoid showing repositories that:
 Replace `<duration>` with a time duration (for example, `5s`, `10m`, or `1h`). Defaults to `6h`.
 
 ```shell
-sudo -u git -- /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefect/config.toml list-untracked-repositories -older-than <duration>
+sudo /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefect/config.toml list-untracked-repositories -older-than <duration>
 ```
 
 Only repositories with a creation time before the specified duration are considered.
@@ -425,25 +376,22 @@ Each entry is a complete JSON string with a newline at the end (configurable usi
 `-delimiter` flag). For example:
 
 ```plaintext
-sudo -u git -- /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefect/config.toml list-untracked-repositories
+sudo /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefect/config.toml list-untracked-repositories
 {"virtual_storage":"default","storage":"gitaly-1","relative_path":"@hashed/ab/cd/abcd123456789012345678901234567890123456789012345678901234567890.git"}
 {"virtual_storage":"default","storage":"gitaly-1","relative_path":"@hashed/ab/cd/abcd123456789012345678901234567890123456789012345678901234567891.git"}
 ```
 
 ### Manually add a single repository to the tracking database
 
-{{< alert type="warning" >}}
-
+WARNING:
 Because of a [known issue](https://gitlab.com/gitlab-org/gitaly/-/issues/5402), you can't add repositories to the
 Praefect tracking database with Praefect-generated replica paths (`@cluster`). These repositories are not associated with the repository path used by GitLab and are
 inaccessible.
 
-{{< /alert >}}
-
 The `track-repository` Praefect sub-command adds repositories on disk to the Praefect tracking database to be tracked.
 
 ```shell
-sudo -u git -- /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefect/config.toml track-repository -virtual-storage <virtual-storage> -authoritative-storage <storage-name> -relative-path <repository> -replica-path <disk_path> -replicate-immediately
+sudo /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefect/config.toml track-repository -virtual-storage <virtual-storage> -authoritative-storage <storage-name> -relative-path <repository> -replica-path <disk_path> -replicate-immediately
 ```
 
 - `-virtual-storage` is the virtual storage the repository is located in. Virtual storages are configured in `/etc/gitlab/gitlab.rb` under `praefect['configuration'][:virtual_storage]` and looks like the following:
@@ -491,19 +439,12 @@ This command fails if:
 
 ### Manually add many repositories to the tracking database
 
-{{< history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/omnibus-gitlab/-/merge_requests/6319) in GitLab 15.4.
 
-- [Introduced](https://gitlab.com/gitlab-org/omnibus-gitlab/-/merge_requests/6319) in GitLab 15.4.
-
-{{< /history >}}
-
-{{< alert type="warning" >}}
-
+WARNING:
 Because of a [known issue](https://gitlab.com/gitlab-org/gitaly/-/issues/5402), you can't add repositories to the
 Praefect tracking database with Praefect-generated replica paths (`@cluster`). These repositories are not associated with the repository path used by GitLab and are
 inaccessible.
-
-{{< /alert >}}
 
 Migrations using the API automatically add repositories to the Praefect tracking database.
 
@@ -515,7 +456,7 @@ Praefect subcommand. This subcommand adds large batches of on-disk repositories 
 sudo gitlab-ctl praefect track-repositories --input-path /path/to/input.json
 
 # Source install
-sudo -u git -- /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefect/config.toml track-repositories -input-path /path/to/input.json
+sudo /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefect/config.toml track-repositories -input-path /path/to/input.json
 ```
 
 The command validates that all entries:
@@ -543,11 +484,7 @@ If any entry fails these checks, the command aborts prior to attempting to track
 
 ### List virtual storage details
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitaly/-/merge_requests/4609) in GitLab 15.1.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitaly/-/merge_requests/4609) in GitLab 15.1.
 
 The `list-storages` Praefect sub-command lists virtual storages and their associated storage nodes. If a virtual storage is:
 
@@ -555,7 +492,7 @@ The `list-storages` Praefect sub-command lists virtual storages and their associ
 - Not specified, all virtual storages and their associated storage nodes are listed in tabular format.
 
 ```shell
-sudo -u git -- /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefect/config.toml list-storages -virtual-storage <virtual_storage_name>
+sudo /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefect/config.toml list-storages -virtual-storage <virtual_storage_name>
 ```
 
 The command outputs:

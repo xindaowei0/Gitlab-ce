@@ -1,27 +1,18 @@
 ---
-stage: Tenant Scale
+stage: Systems
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-ignore_in_report: true
-title: Disaster Recovery (Geo) promotion runbooks
 ---
 
-{{< details >}}
+WARNING:
+This runbook is an [experiment](../../../../policy/experiment-beta-support.md#experiment). For complete, production-ready documentation, see the
+[disaster recovery documentation](../index.md).
 
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed
-- Status: Experiment
+# Disaster Recovery (Geo) promotion runbooks
 
-{{< /details >}}
-
-Disaster Recovery (Geo) promotion runbooks.
-
-{{< alert type="warning" >}}
-
-This runbook is an [experiment](../../../../policy/development_stages_support.md#experiment). For complete, production-ready documentation, see the
-[disaster recovery documentation](../_index.md).
-
-{{< /alert >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** Self-managed
 
 ## Geo planned failover for a single-node configuration
 
@@ -58,26 +49,26 @@ What is not covered:
 
 ### Preparation
 
-{{< alert type="note" >}}
-
+NOTE:
 Before following any of those steps, make sure you have `root` access to the
-**secondary** to promote it because there isn't an automated way to
+**secondary** to promote it, since there isn't provided an automated way to
 promote a Geo replica and perform a failover.
 
-{{< /alert >}}
-
-On the **secondary** site, go to the **Admin area > Geo** dashboard to
+On the **secondary** site, go to the **Admin Area > Geo** dashboard to
 review its status. Replicated objects (shown in green) should be close to 100%,
 and there should be no failures (shown in red). If a large proportion of
 objects aren't yet replicated (shown in gray), consider giving the site more
 time to complete.
 
-![Geo admin dashboard showing the synchronization status of a secondary site.](img/geo_dashboard_v14_0.png)
+![Replication status](../../replication/img/geo_dashboard_v14_0.png)
 
 If any objects are failing to replicate, this should be investigated before
 scheduling the maintenance window. After a planned failover, anything that
 failed to replicate is **lost**.
 
+You can use the
+[Geo status API](../../../../api/geo_nodes.md#retrieve-project-sync-or-verification-failures-that-occurred-on-the-current-node)
+to review failed objects and the reasons for failure.
 A common cause of replication failures is the data being missing on the
 **primary** site - you can resolve these failures by restoring the data from backup,
 or removing references to the missing data.
@@ -127,8 +118,8 @@ follow these steps to avoid unnecessary data loss:
       connection.
 
    1. On the **primary** site:
-      1. On the left sidebar, at the bottom, select **Admin**..
-      1. On the left sidebar, select **Monitoring > Background jobs**.
+      1. On the left sidebar, at the bottom, select **Admin Area**..
+      1. On the left sidebar, select **Monitoring > Background Jobs**.
       1. On the Sidekiq dashboard, select **Cron**.
       1. Select `Disable All` to disable any non-Geo periodic background jobs.
       1. Select `Enable` for the `geo_sidekiq_cron_config_worker` cron job.
@@ -137,19 +128,16 @@ follow these steps to avoid unnecessary data loss:
 
 1. Finish replicating and verifying all data:
 
-   {{< alert type="warning" >}}
-
+   WARNING:
    Not all data is automatically replicated. Read more about
    [what is excluded](../planned_failover.md#not-all-data-is-automatically-replicated).
 
-   {{< /alert >}}
-
    1. If you are manually replicating any
-      [data not managed by Geo](../../replication/datatypes.md#replicated-data-types),
+      [data not managed by Geo](../../replication/datatypes.md#limitations-on-replicationverification),
       trigger the final replication process now.
    1. On the **primary** site:
-      1. On the left sidebar, at the bottom, select **Admin**.
-      1. On the left sidebar, select **Monitoring > Background jobs**.
+      1. On the left sidebar, at the bottom, select **Admin Area**.
+      1. On the left sidebar, select **Monitoring > Background Jobs**.
       1. On the Sidekiq dashboard, select **Queues**, and wait for all queues except
          those with `geo` in the name to drop to 0.
          These queues contain work that has been submitted by your users; failing over
@@ -163,8 +151,8 @@ follow these steps to avoid unnecessary data loss:
          - The Geo log cursor is up to date (0 events behind).
 
    1. On the **secondary** site:
-      1. On the left sidebar, at the bottom, select **Admin**.
-      1. On the left sidebar, select **Monitoring > Background jobs**.
+      1. On the left sidebar, at the bottom, select **Admin Area**.
+      1. On the left sidebar, select **Monitoring > Background Jobs**.
       1. On the Sidekiq dashboard, select **Queues**, and wait for all the `geo`
          queues to drop to 0 queued and 0 running jobs.
       1. [Run an integrity check](../../../raketasks/check.md) to verify the integrity
@@ -175,20 +163,14 @@ follow these steps to avoid unnecessary data loss:
 
 1. In this final step, you need to permanently disable the **primary** site.
 
-   {{< alert type="warning" >}}
-
+   WARNING:
    When the **primary** site goes offline, there may be data saved on the **primary** site
    that has not been replicated to the **secondary** site. This data should be treated
    as lost if you proceed.
 
-   {{< /alert >}}
-
-   {{< alert type="note" >}}
-
-   If you plan to [update the **primary** domain DNS record](../_index.md#step-4-optional-updating-the-primary-domain-dns-record),
+   NOTE:
+   If you plan to [update the **primary** domain DNS record](../index.md#step-4-optional-updating-the-primary-domain-dns-record),
    you may wish to lower the TTL now to speed up propagation.
-
-   {{< /alert >}}
 
    When performing a failover, we want to avoid a split-brain situation where
    writes can occur in two different GitLab instances. So to prepare for the
@@ -206,25 +188,19 @@ follow these steps to avoid unnecessary data loss:
      sudo systemctl disable gitlab-runsvdir
      ```
 
-     {{< alert type="note" >}}
-
+     NOTE:
      (**CentOS only**) In CentOS 6 or older, there is no easy way to prevent GitLab from being
      started if the machine reboots isn't available (see [issue 3058](https://gitlab.com/gitlab-org/omnibus-gitlab/-/issues/3058)).
      It may be safest to uninstall the GitLab package completely with `sudo yum remove gitlab-ee`.
 
-     {{< /alert >}}
-
-     {{< alert type="note" >}}
-
+     NOTE:
      (**Ubuntu 14.04 LTS**) If you are using an older version of Ubuntu
      or any other distribution based on the Upstart init system, you can prevent GitLab
      from starting if the machine reboots as `root` with
      `initctl stop gitlab-runsvvdir && echo 'manual' > /etc/init/gitlab-runsvdir.override && initctl reload-configuration`.
 
-     {{< /alert >}}
-
    - If you do not have SSH access to the **primary** site, take the machine offline and
-     prevent it from rebooting. Because there are many ways you may prefer to accomplish
+     prevent it from rebooting. Since there are many ways you may prefer to accomplish
      this, we avoid a single recommendation. You may need to:
 
      - Reconfigure the load balancers.
@@ -244,7 +220,7 @@ Note the following when promoting a secondary:
   the **secondary** to the **primary**.
 - If you encounter an `ActiveRecord::RecordInvalid: Validation failed: Name has already been taken`
   error during this process, read
-  [the troubleshooting advice](../failover_troubleshooting.md#fixing-errors-during-a-failover-or-when-promoting-a-secondary-to-a-primary-site).
+  [the troubleshooting advice](../../replication/troubleshooting/failover.md#fixing-errors-during-a-failover-or-when-promoting-a-secondary-to-a-primary-site).
 
 To promote the secondary site:
 
@@ -270,6 +246,6 @@ To promote the secondary site:
 ### Next steps
 
 To regain geographic redundancy as quickly as possible, you should
-[add a new **secondary** site](../../setup/_index.md). To
+[add a new **secondary** site](../../setup/index.md). To
 do that, you can re-add the old **primary** as a new secondary and bring it back
 online.

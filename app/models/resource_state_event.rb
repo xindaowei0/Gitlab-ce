@@ -4,14 +4,16 @@ class ResourceStateEvent < ResourceEvent
   include MergeRequestResourceEvent
   include Importable
   include Import::HasImportSource
-  include FromUnion
+  include IgnorableColumns
+
+  ignore_column :imported, remove_with: '17.2', remove_after: '2024-07-22'
 
   validate :exactly_one_issuable, unless: :importing?
 
   belongs_to :source_merge_request, class_name: 'MergeRequest', foreign_key: :source_merge_request_id
 
   # state is used for issue and merge request states.
-  enum :state, Issue.available_states.merge(MergeRequest.available_states).merge(reopened: 5)
+  enum state: Issue.available_states.merge(MergeRequest.available_states).merge(reopened: 5)
 
   after_create :issue_usage_metrics
 

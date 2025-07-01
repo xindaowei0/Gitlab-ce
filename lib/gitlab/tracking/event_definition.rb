@@ -5,7 +5,11 @@ module Gitlab
     InvalidEventError = Class.new(RuntimeError)
 
     class EventDefinition
+      EVENT_SCHEMA_PATH = Rails.root.join('config', 'events', 'schema.json')
+      SCHEMA = ::JSONSchemer.schema(EVENT_SCHEMA_PATH)
+
       attr_reader :path
+      attr_reader :attributes
 
       class << self
         include Gitlab::Utils::StrongMemoize
@@ -15,12 +19,14 @@ module Gitlab
         end
 
         def internal_event_exists?(event_name)
-          internal_event_actions.include?(event_name)
+          definitions
+            .any? { |event| event.attributes[:internal_events] && event.attributes[:action] == event_name } ||
+            Gitlab::UsageDataCounters::HLLRedisCounter.legacy_event?(event_name)
         end
 
         def find(event_name)
           strong_memoize_with(:find, event_name) do
-            definitions.find { |definition| definition.action == event_name }
+            definitions.find { |definition| definition.attributes[:action] == event_name }
           end
         end
 
@@ -43,12 +49,6 @@ module Gitlab
         def load_all_from_path(glob_path)
           Dir.glob(glob_path).map { |path| load_from_file(path) }
         end
-
-        def internal_event_actions
-          @internal_event_actions ||= definitions
-            .filter_map { |event| event.action if event.internal_events? }
-            .to_set
-        end
       end
 
       def initialize(path, opts = {})
@@ -56,59 +56,46 @@ module Gitlab
         @attributes = opts
       end
 
-      def additional_properties
-        @attributes.fetch(:additional_properties, {})
+      def to_h
+        attributes
       end
-
-      def internal_events?
-        @attributes[:internal_events]
-      end
-
-      def category
-        @attributes[:category]
-      end
+      alias_method :to_dictionary, :to_h
 
       def yaml_path
         path.delete_prefix(Rails.root.to_s)
+      end
+
+      def validation_errors
+        SCHEMA.validate(attributes.deep_stringify_keys).map do |error|
+          <<~ERROR_MSG
+            --------------- VALIDATION ERROR ---------------
+            Definition file: #{path}
+            Error type: #{error['type']}
+            Data: #{error['data']}
+            Path: #{error['data_pointer']}
+            Details: #{error['details']}
+          ERROR_MSG
+        end
       end
 
       def event_selection_rules
         @event_selection_rules ||= find_event_selection_rules
       end
 
-      def action
-        @attributes[:action]
-      end
-
-      def extra_trackers
-        return [] unless @attributes[:extra_trackers]
-
-        @attributes[:extra_trackers].to_h do |item|
-          [
-            item[:tracking_class].constantize,
-            { protected_properties: item[:protected_properties]&.keys || [] }
-          ]
-        end
-      end
-
-      def duo_event?
-        @attributes[:classification] == 'duo'
-      end
-
-      def raw_attributes
-        @attributes
-      end
-
       private
 
       def find_event_selection_rules
-        [
-          Gitlab::Usage::EventSelectionRule.new(name: action, time_framed: false),
-          Gitlab::Usage::EventSelectionRule.new(name: action, time_framed: true),
-          *Gitlab::Usage::MetricDefinition.all.flat_map do |metric_definition|
-            metric_definition.event_selection_rules.select { |rule| rule.name == action }
+        result = [
+          Gitlab::Usage::EventSelectionRule.new(name: attributes[:action], time_framed: false),
+          Gitlab::Usage::EventSelectionRule.new(name: attributes[:action], time_framed: true)
+        ]
+        Gitlab::Usage::MetricDefinition.definitions.each_value do |metric_definition|
+          matching_event_selection_rules = metric_definition.event_selection_rules.select do |event_selection_rule|
+            event_selection_rule.name == attributes[:action]
           end
-        ].uniq
+          result.concat(matching_event_selection_rules)
+        end
+        result.uniq
       end
     end
   end

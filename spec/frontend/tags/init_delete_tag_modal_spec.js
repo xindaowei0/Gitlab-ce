@@ -1,42 +1,23 @@
-import { createWrapper } from '@vue/test-utils';
-
-import initDeleteTagModal from '~/tags/init_delete_tag_modal';
-import DeleteTagModal from '~/tags/components/delete_tag_modal.vue';
+import Vue from 'vue';
+import { resetHTMLFixture, setHTMLFixture } from 'helpers/fixtures';
+import initDeleteTagModal from '../../../app/assets/javascripts/tags/init_delete_tag_modal';
 
 describe('initDeleteTagModal', () => {
-  let appRoot;
-  let wrapper;
-
-  const createAppRoot = () => {
-    appRoot = document.createElement('div');
-    appRoot.setAttribute('class', 'js-delete-tag-modal');
-    document.body.appendChild(appRoot);
-
-    wrapper = createWrapper(initDeleteTagModal());
-  };
+  beforeEach(() => {
+    setHTMLFixture('<div class="js-delete-tag-modal"></div>');
+  });
 
   afterEach(() => {
-    if (appRoot) {
-      appRoot.remove();
-      appRoot = null;
-    }
+    resetHTMLFixture();
   });
 
-  const findDeleteTagModal = () => wrapper.findComponent(DeleteTagModal);
-
-  describe('when there is no app root', () => {
-    it('returns false', () => {
-      expect(initDeleteTagModal()).toBe(false);
-    });
+  it('should mount the delete tag modal', () => {
+    expect(initDeleteTagModal()).toBeInstanceOf(Vue);
+    expect(document.querySelector('.js-delete-tag-modal')).toBeNull();
   });
 
-  describe('when there is an app root', () => {
-    beforeEach(() => {
-      createAppRoot();
-    });
-
-    it('renders the modal', () => {
-      expect(findDeleteTagModal().exists()).toBe(true);
-    });
+  it('should return false if the mounting element is missing', () => {
+    document.querySelector('.js-delete-tag-modal').remove();
+    expect(initDeleteTagModal()).toBe(false);
   });
 });

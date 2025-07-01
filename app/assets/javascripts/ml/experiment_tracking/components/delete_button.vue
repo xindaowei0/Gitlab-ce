@@ -65,7 +65,7 @@ export default {
 <template>
   <div>
     <gl-disclosure-dropdown
-      placement="bottom-end"
+      placement="right"
       category="tertiary"
       :aria-label="__('More actions')"
       icon="ellipsis_v"
@@ -76,7 +76,11 @@ export default {
         :aria-label="actionPrimaryText"
         variant="danger"
       >
-        <template #list-item>{{ actionPrimaryText }}</template>
+        <template #list-item>
+          <span class="gl-text-red-500">
+            {{ actionPrimaryText }}
+          </span>
+        </template>
       </gl-disclosure-dropdown-item>
     </gl-disclosure-dropdown>
 

@@ -15,13 +15,12 @@ class Projects::RunnerProjectsController < Projects::ApplicationController
 
     path = project_runners_path(project)
 
-    response = ::Ci::Runners::AssignRunnerService.new(@runner, @project, current_user).execute
-    if response.success?
+    if ::Ci::Runners::AssignRunnerService.new(@runner, @project, current_user).execute.success?
       flash[:success] = s_('Runners|Runner assigned to project.')
       redirect_to path
     else
-      assign_to_messages = [response.message] + (@runner.errors.messages[:assign_to] || [])
-      alert = assign_to_messages.join(', ').presence || 'Failed adding runner to project'
+      assign_to_messages = @runner.errors.messages[:assign_to]
+      alert = assign_to_messages&.join(',') || 'Failed adding runner to project'
 
       redirect_to path, alert: alert
     end
@@ -29,12 +28,10 @@ class Projects::RunnerProjectsController < Projects::ApplicationController
 
   def destroy
     runner_project = project.runner_projects.find(params[:id])
-    path = project_runners_path(project)
 
-    service_response = ::Ci::Runners::UnassignRunnerService.new(runner_project, current_user).execute
+    ::Ci::Runners::UnassignRunnerService.new(runner_project, current_user).execute
 
-    return redirect_to path, alert: service_response.message, status: :found if service_response.error?
-
-    redirect_to path, status: :found, flash: { success: s_('Runners|Runner unassigned from project.') }
+    flash[:success] = s_('Runners|Runner unassigned from project.')
+    redirect_to project_runners_path(project), status: :found
   end
 end

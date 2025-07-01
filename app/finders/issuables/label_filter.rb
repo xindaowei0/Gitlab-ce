@@ -5,6 +5,13 @@ module Issuables
     include Gitlab::Utils::StrongMemoize
     extend Gitlab::Cache::RequestCache
 
+    def initialize(project:, group:, **kwargs)
+      @project = project
+      @group = group
+
+      super(**kwargs)
+    end
+
     def filter(issuables)
       filtered = by_label(issuables)
       filtered = by_label_union(filtered)
@@ -15,23 +22,9 @@ module Issuables
       label_names_from_params
     end
 
-    # rubocop: disable CodeReuse/ActiveRecord
-    def label_link_query(issuables, label_ids: nil, label_names: nil)
-      target_model = issuables.klass
-      base_target_model = issuables.base_class
-
-      # passing the original target_model just to avoid running the labels union query on group level issues pages
-      # as the query becomes more expensive at group level. This is to be removed altogether as we migrate labels off
-      # Epic altogether, planned as a high priority follow-up for Epic to WorkItem migration:
-      # re https://gitlab.com/gitlab-org/gitlab/-/issues/465725
-      relation = target_label_links_query(target_model, base_target_model, label_ids)
-      relation = relation.joins(:label).where(labels: { name: label_names }) if label_names
-
-      relation
-    end
-    # rubocop: enable CodeReuse/ActiveRecord
-
     private
+
+    attr_reader :project, :group
 
     # rubocop: disable CodeReuse/ActiveRecord
     def by_label(issuables)
@@ -146,14 +139,23 @@ module Issuables
 
     # rubocop: disable CodeReuse/ActiveRecord
     def project_labels_for_root_namespace
-      Label.where(group_id: nil)
-           .where(project_id: Project.select(:id).where(namespace_id: root_namespace.self_and_descendant_ids))
+      Label.where(group_id: nil).where(project_id: Project.select(:id).where(namespace_id: root_namespace.self_and_descendant_ids))
     end
     # rubocop: enable CodeReuse/ActiveRecord
 
-    # overridden in EE
-    def target_label_links_query(_target_model, base_target_model, label_ids)
-      LabelLink.by_target_for_exists_query(base_target_model.name, base_target_model.arel_table['id'], label_ids)
+    # rubocop: disable CodeReuse/ActiveRecord
+    def label_link_query(issuables, label_ids: nil, label_names: nil)
+      target_model = issuables.base_class
+
+      relation = target_label_links_query(target_model, label_ids)
+      relation = relation.joins(:label).where(labels: { name: label_names }) if label_names
+
+      relation
+    end
+    # rubocop: enable CodeReuse/ActiveRecord
+
+    def target_label_links_query(target_model, label_ids)
+      LabelLink.by_target_for_exists_query(target_model.name, target_model.arel_table['id'], label_ids)
     end
 
     def label_names_from_params
@@ -186,7 +188,7 @@ module Issuables
 
     def root_namespace
       strong_memoize(:root_namespace) do
-        parent&.root_ancestor
+        (@project || @group)&.root_ancestor
       end
     end
   end

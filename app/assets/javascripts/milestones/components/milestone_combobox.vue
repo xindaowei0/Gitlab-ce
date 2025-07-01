@@ -4,11 +4,13 @@ import { debounce, isEqual } from 'lodash';
 // eslint-disable-next-line no-restricted-imports
 import { mapActions, mapGetters, mapState } from 'vuex';
 import { s__, __, sprintf } from '~/locale';
+import createStore from '../stores';
 
 const SEARCH_DEBOUNCE_MS = 250;
 
 export default {
   name: 'MilestoneCombobox',
+  store: createStore(),
   components: {
     GlCollapsibleListbox,
     GlBadge,
@@ -48,8 +50,8 @@ export default {
     unselect: __('Unselect'),
   },
   computed: {
-    ...mapState('milestoneCombobox', ['matches', 'selectedMilestones']),
-    ...mapGetters('milestoneCombobox', ['isLoading']),
+    ...mapState(['matches', 'selectedMilestones']),
+    ...mapGetters(['isLoading']),
     allMilestones() {
       const { groupMilestones, projectMilestones } = this.matches || {};
       const milestones = [];
@@ -123,7 +125,7 @@ export default {
     this.fetchMilestones();
   },
   methods: {
-    ...mapActions('milestoneCombobox', [
+    ...mapActions([
       'setProjectId',
       'setGroupId',
       'setGroupMilestonesAvailable',
@@ -164,12 +166,12 @@ export default {
   >
     <template #group-label="{ group }">
       <span :data-testid="`${group.id}-section`"
-        >{{ group.text }}<gl-badge class="gl-ml-2">{{ group.totalCount }}</gl-badge></span
+        >{{ group.text }}<gl-badge size="sm" class="gl-ml-2">{{ group.totalCount }}</gl-badge></span
       >
     </template>
     <template #footer>
       <div
-        class="gl-flex gl-flex-col gl-border-t-1 gl-border-t-dropdown !gl-p-2 !gl-pt-0 gl-border-t-solid"
+        class="gl-border-t-solid gl-border-t-1 gl-border-t-gray-200 gl-display-flex gl-flex-direction-column gl-p-2! gl-pt-0!"
       >
         <gl-button
           v-for="(item, idx) in extraLinks"
@@ -179,7 +181,7 @@ export default {
           data-testid="milestone-combobox-extra-links"
           category="tertiary"
           block
-          class="!gl-mt-2 !gl-justify-start"
+          class="gl-justify-content-start! gl-mt-2!"
         >
           {{ item.text }}
         </gl-button>

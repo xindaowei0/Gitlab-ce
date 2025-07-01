@@ -33,7 +33,7 @@ RSpec.describe ServiceDeskSetting, feature_category: :service_desk do
 
         context 'when custom email records exist' do
           let_it_be(:project) { create(:project) }
-          let_it_be(:credential) { build(:service_desk_custom_email_credential, project: project).save!(validate: false) }
+          let_it_be(:credential) { create(:service_desk_custom_email_credential, project: project) }
 
           let!(:verification) { create(:service_desk_custom_email_verification, project: project) }
 
@@ -149,28 +149,6 @@ RSpec.describe ServiceDeskSetting, feature_category: :service_desk do
         expect(settings).to be_invalid
         expect(settings.errors[:project_key].first).to eq('already in use for another service desk address.')
       end
-    end
-  end
-
-  describe '#tickets_confidential_by_default?' do
-    using RSpec::Parameterized::TableSyntax
-
-    where(:visibility_level, :setting_value, :expected_value) do
-      Gitlab::VisibilityLevel::PUBLIC  | true  | true
-      Gitlab::VisibilityLevel::PUBLIC  | false | true
-      Gitlab::VisibilityLevel::PRIVATE | true  | true
-      Gitlab::VisibilityLevel::PRIVATE | false | false
-    end
-
-    with_them do
-      let(:project) { build(:project, visibility_level: visibility_level) }
-
-      subject(:setting) do
-        build(:service_desk_setting, project: project, tickets_confidential_by_default: setting_value)
-          .tickets_confidential_by_default?
-      end
-
-      it { is_expected.to be expected_value }
     end
   end
 

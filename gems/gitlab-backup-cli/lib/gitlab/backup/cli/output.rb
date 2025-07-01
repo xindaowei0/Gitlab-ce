@@ -10,11 +10,11 @@ module Gitlab
         using Rainbow
 
         ICONS = {
-          info: "\u2139\ufe0f ",
-          success: "\u2705\ufe0f ",
-          warning: "\u26A0\ufe0f ",
-          error: "\u274C\ufe0f ",
-          debug: "\u26CF\ufe0f "
+          info: "\u2139\ufe0f ", # requires an extra space
+          success: "\u2705\ufe0f",
+          warning: "\u26A0\ufe0f ", # requires an extra space
+          error: "\u274C\ufe0f",
+          debug: "\u26CF\ufe0f " # requires an extra space
         }.freeze
 
         STATES = [
@@ -46,11 +46,11 @@ module Gitlab
             output =
               case status
               when :success
-                Rainbow("[DONE]\n").green
+                "[DONE]\n".color(:green)
               when :failure
-                Rainbow("[FAILED]\n").red
+                "[FAILED]\n".color(:red)
               when :skipped
-                Rainbow("[SKIPPED]\n").yellow
+                "[SKIPPED]\n".color(:yellow)
               else
                 raise ArgumentError, "State must be one of the following: #{STATES.join(', ')}"
               end

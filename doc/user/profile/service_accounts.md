@@ -1,263 +1,193 @@
 ---
-stage: Software Supply Chain Security
+stage: Govern
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Service accounts
-description: Machine user, rate limits, and personal access tokens.
 ---
 
-{{< details >}}
+# Service accounts
 
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-{{< /details >}}
+A service account is a type of machine user that is not tied to an individual human
+user.
 
-Service accounts are user accounts that represent non-human entities rather than individual people.
-You can use service accounts to perform automated actions, access data, or run scheduled processes.
-Service accounts are commonly used in pipelines or third-party integrations where credentials must
-remain stable and unaffected by changes in human user membership.
+A service account:
 
-You authenticate as a service account with a [personal access token](personal_access_tokens.md).
-Service accounts have the same abilities as human users, and can perform actions
-like interacting with [package and container registries](../packages/_index.md),
-performing [Git operations](personal_access_tokens.md#clone-repository-using-personal-access-token),
-and accessing the API.
-
-Service accounts:
-
-- Do not use a seat.
+- Does not use a licensed seat, but is not available on [trial versions](https://gitlab.com/-/trial_registrations/new?glm_source=docs.gitlab.com?&glm_content=free-user-limit-faq/ee/user/free_user_limit.html).
+- Is not a:
+  - Billable user.
+  - Bot user.
+- Is listed in group membership as a service account.
 - Cannot sign in to GitLab through the UI.
-- Are identified in the group and project membership as service accounts.
-- Do not receive notification emails without [additional configuration](../../api/user_service_accounts.md#specify-a-custom-email-address).
-- Are not [billable users](../../subscriptions/self_managed/_index.md#billable-users) or [internal users](../../administration/internal_users.md).
-- Cannot be used with [trial versions](https://gitlab.com/-/trial_registrations/new?glm_source=docs.gitlab.com&glm_content=free-user-limit-faq/ee/user/free_user_limit.html) of GitLab.com.
-- Can be used with trial versions of GitLab Self-Managed and GitLab Dedicated.
-- Can be owned by the entire instance or a specific top-level group.
-  - On GitLab.com, service accounts must be owned by a top-level group.
 
-You can also manage service accounts through the API.
+You should use service accounts in pipelines or integrations where credentials must be
+set up and maintained without being impacted by changes in human user membership.
 
-- For instance-wide service accounts, use the [service account users API](../../api/user_service_accounts.md).
-- For group service accounts, use the [group service accounts API](../../api/group_service_accounts.md).
+You can authenticate as a service account with a [personal access token](personal_access_tokens.md).
+Service account users with a personal access token have the same abilities as a standard user.
+This includes interacting with [registries](../packages/index.md) and using the personal access
+token for [Git operations](personal_access_tokens.md#clone-repository-using-personal-access-token).
 
-## Prerequisites
+## Create a service account
 
-- On GitLab Self-Managed or GitLab Dedicated you must either:
-  - Be an administrator for the instance.
-  - Have the Owner role in a top-level group and be [allowed to create service accounts](../../administration/settings/account_and_limit_settings.md#allow-top-level-group-owners-to-create-service-accounts).
-- On GitLab.com, you must have the Owner role in a top-level group.
+The number of service accounts you can create is restricted by the number of service
+accounts allowed under your license:
 
-## View and manage service accounts
-
-{{< history >}}
-
-- Introduced for GitLab.com in GitLab 17.11
-
-{{< /history >}}
-
-The service accounts page displays information about service accounts in your top-level group or instance. Each top-level group and GitLab Self-Managed instance has a separate service accounts page. From these pages, you can:
-
-- View all service accounts for your group or instance.
-- Delete a service account.
-- Edit a service account's name or username.
-- Manage personal access tokens for a service account.
-
-{{< tabs >}}
-
-{{< tab title="Instance-wide service accounts" >}}
-
-To view service accounts for the entire instance:
-
-1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings > Service accounts**.
-
-{{< /tab >}}
-
-{{< tab title="Group service accounts" >}}
-
-To view service accounts for a top-level group:
-
-1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings > Service accounts**.
-
-{{< /tab >}}
-
-{{< /tabs >}}
-
-### Create a service account
-
-{{< history >}}
-
-- Introduced for GitLab.com in GitLab 16.3
-- Top-level group owners can create Service accounts [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/163726) in GitLab 17.5 [with a feature flag](../../administration/feature_flags/_index.md) named `allow_top_level_group_owners_to_create_service_accounts` for GitLab Self-Managed. Disabled by default.
-- Top-level group owners can create Service accounts [generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/172502) in GitLab 17.6. Feature flag `allow_top_level_group_owners_to_create_service_accounts` removed.
-
-{{< /history >}}
-
-On GitLab.com, you can create service accounts owned by a top-level group.
-
-By default, on GitLab Self-Managed and GitLab Dedicated, only administrators can create service
-accounts. You can [allow top-level group Owners to create service accounts](../../administration/settings/account_and_limit_settings.md#allow-top-level-group-owners-to-create-service-accounts).
-
-The number of service accounts you can create is limited by your license:
-
-- On GitLab Free, you cannot create service accounts.
-- On GitLab Premium, you can create one service account for every paid seat.
+- On GitLab Free, service accounts are not available.
+- On GitLab Premium, you can create one service account for every paid seat you have.
 - On GitLab Ultimate, you can create an unlimited number of service accounts.
 
-To create a service account:
+How you create an account differs depending on whether you are on GitLab.com or self-managed.
 
-1. Go to the [Service accounts](#view-and-manage-service-accounts) page.
-1. Select **Add service account**.
-1. Enter a name for the service account. A username is automatically generated based on the name. You can modify the username if needed.
-1. Select **Create service account**.
+### GitLab.com
 
-### Edit a service account
+Prerequisites:
 
-You can edit the name or username of a service account.
+- You must have the Owner role in a top-level group.
 
-To edit a service account:
+1. [Create a service account](../../api/groups.md#create-service-account-user).
 
-1. Go to the [Service accounts](#view-and-manage-service-accounts) page.
-1. Identify a service account.
-1. Select the vertical ellipsis ({{< icon name="ellipsis_v" >}}) > **Edit**.
-1. Edit the name or username for the service account.
-1. Select **Save changes**.
+   This service account is associated only with your top-level group.
 
-### Service account access to groups and projects
+1. [List all service account users](../../api/groups.md#list-service-account-users).
 
-Service accounts are similar to [external users](../../administration/external_users.md). When first
-created, they have limited access to groups and projects. To give a service account access to
-resources, you must add it to each group or project.
+1. [Create a personal access token](../../api/groups.md#create-personal-access-token-for-service-account-user)
+   for the service account user.
 
-There is no limit to the number of service accounts you can add to a group or project. Service accounts
-can have different roles in each group, subgroup, or project they are a member of.
-On GitLab.com, service accounts for groups can only belong to a single top-level group.
+   You define the scopes for the service account by [setting the scopes for the personal access token](personal_access_tokens.md#personal-access-token-scopes).
 
-You can manage service account access to groups and projects the same way you manage access for
-human users. For more information, see
-[groups](../group/_index.md#add-users-to-a-group) and [members of a project](../project/members/_index.md#add-users-to-a-project).
+   Optional. You can [create a personal access token with no expiry date](personal_access_tokens.md#when-personal-access-tokens-expire).
 
-You can also manage group and project assignments with the [members API](../../api/members.md).
+   The response includes the personal access token value.
 
-### Delete a service account
+1. Make this service account a group or project member by [manually adding the service account user to the group or project](#add-a-service-account-to-subgroup-or-project).
+1. Use the returned personal access token value to authenticate as the service account user.
 
-When you delete a service account, any contributions made by the account are retained and ownership
-is transfered to a system-wide ghost user account. These contributions can include activity such as
-merge requests, issues, projects, and groups.
+### Self-managed GitLab
 
-To delete a service account:
+Prerequisites:
 
-1. Go to the [Service accounts](#view-and-manage-service-accounts) page.
-1. Identify a service account.
-1. Select the vertical ellipsis ({{< icon name="ellipsis_v" >}}) > **Delete account**.
-1. Enter the name of the service account.
-1. Select **Delete user**.
+- You must be an administrator for your self-managed instance.
 
-You can also delete the service account and any contributions made by the account. These
-contributions can include activity such as merge requests, issues, groups, and projects.
+1. [Create a service account](../../api/users.md#create-service-account-user).
 
-1. Go to the [Service accounts](#view-and-manage-service-accounts) page.
-1. Identify a service account.
-1. Select the vertical ellipsis ({{< icon name="ellipsis_v" >}}) > **Delete account and contributions**.
-1. Enter the name of the service account.
-1. Select **Delete user and contributions**.
+   This service account is associated with the entire instance, not a specific group
+   or project in the instance.
 
-You can also delete service accounts through the API.
+1. [List all service account users](../../api/users.md#list-service-account-users).
 
-- For instance-wide service accounts, use the [users API](../../api/users.md#delete-a-user).
-- For group service accounts, use the [group service accounts API](../../api/group_service_accounts.md#delete-a-service-account-user).
+1. [Create a personal access token](../../api/users.md#create-a-personal-access-token)
+   for the service account user.
 
-## View and manage personal access tokens for a service account
+   You define the scopes for the service account by [setting the scopes for the personal access token](personal_access_tokens.md#personal-access-token-scopes).
 
-The personal access tokens page displays information about the personal access tokens associated with a service account in your top-level group or instance. From these pages, you can:
+   Optional. You can [create a personal access token with no expiry date](personal_access_tokens.md#when-personal-access-tokens-expire).
 
-- Filter, sort, and view details about personal access tokens.
-- Rotate personal access tokens.
-- Revoke personal access tokens.
+   The response includes the personal access token value.
 
-You can also manage personal access tokens for service accounts through the API.
+1. Make this service account a group or project member by
+   [manually adding the service account user to the group or project](#add-a-service-account-to-subgroup-or-project).
+1. Use the returned personal access token value to authenticate as the service account user.
 
-- For instance-wide service accounts, use the [personal access tokens API](../../api/personal_access_tokens.md).
-- For group service accounts, use the [group service accounts API](../../api/group_service_accounts.md).
+## Add a service account to subgroup or project
 
-To view the personal access tokens page for a service account:
+In terms of functionality, a service account is the same as an [external user](../../administration/external_users.md)
+and has minimal access when you first create it.
 
-1. Go to the [Service accounts](#view-and-manage-service-accounts) page.
-1. Identify a service account.
-1. Select the vertical ellipsis ({{< icon name="ellipsis_v" >}}) > **Manage access tokens**.
+You must manually add the service account to each
+[project](../project/members/index.md#add-users-to-a-project) or
+[group](../group/index.md#add-users-to-a-group) you want the account to have access to.
 
-### Create a personal access token for a service account
+There is no limit to the number of service accounts you can add to a project or group.
 
-To use a service account, you must create a personal access token to authenticate requests.
+A service account:
 
-To create a personal access token for a service account:
+- Can have different roles across multiple subgroups and projects of the same top level group.
+- On GitLab.com, only belongs to one top-level group.
 
-1. Go to the [Service accounts](#view-and-manage-service-accounts) page.
-1. Identify a service account.
-1. Select the vertical ellipsis ({{< icon name="ellipsis_v" >}}) > **Manage access tokens**.
-1. Select **Add new token**.
-1. In **Token name**, enter a name for the token.
-1. Optional. In **Token description**, enter a description for the token.
-1. In **Expiration date**, enter an expiration date for the token.
-   - The token expires on that date at midnight UTC. A token with the expiration date of 2024-01-01 expires at 00:00:00 UTC on 2024-01-01.
-   - If you do not enter an expiry date, the expiry date is automatically set to 365 days later than the current date.
-   - By default, this date can be a maximum of 365 days later than the current date. In GitLab 17.6 or later, you can [extend this limit to 400 days](https://gitlab.com/gitlab-org/gitlab/-/issues/461901).
-1. Select the [desired scopes](personal_access_tokens.md#personal-access-token-scopes).
-1. Select **Create personal access token**.
+### Add to a subgroup or project
 
-### Rotate a personal access token
+You can add the service account to a subgroup or project through the:
 
-You can rotate a personal access token to invalidate the current token and generate a new value.
+- [API](../../api/members.md#add-a-member-to-a-group-or-project).
+- [Group members UI](../group/index.md#add-users-to-a-group).
+- [Project members UI](../project/members/index.md#add-users-to-a-project).
 
-{{< alert type="warning" >}}
+### Change a service account role in a subgroup or project
 
-This cannot be undone. Any services that rely on the rotated token will stop working.
+You can change a service account role in a subgroup or project through the UI or the API.
 
-{{< /alert >}}
+To use the UI, go to the subgroup's or project's membership list and change the service
+account's role.
 
-To rotate a personal access token for a service account:
+To use the API, call the following endpoint:
 
-1. Go to the [Service accounts](#view-and-manage-service-accounts) page.
-1. Identify a service account.
-1. Select the vertical ellipsis ({{< icon name="ellipsis_v" >}}) > **Manage access tokens**.
-1. Next to an active token, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}).
-1. Select **Rotate**.
-1. On the confirmation dialog, select **Rotate**.
+```shell
+curl --request POST --header "PRIVATE-TOKEN: <PRIVATE-TOKEN>" \ --data "user_id=<service_account_user_id>&access_level=30" "https://gitlab.example.com/api/v4/projects/<project_id>/members"
+```
+
+For more information on the attributes, see the [API documentation on editing a member of a group or project](../../api/members.md#edit-a-member-of-a-group-or-project).
+
+### Rotate the personal access token
+
+Prerequisites:
+
+- For GitLab.com, you must have the Owner role in a top-level group.
+- For self-managed GitLab, you must be an administrator for your self-managed instance.
+
+Use the groups API to [rotate the personal access token](../../api/groups.md#rotate-a-personal-access-token-for-service-account-user) for a service account user.
 
 ### Revoke a personal access token
 
-You can rotate a personal access token to invalidate the current token.
+Prerequisites:
 
-{{< alert type="warning" >}}
+- You must be signed in as the service account user.
 
-This cannot be undone. Any services that rely on the revoked token will stop working.
+To revoke a personal access token, use the [personal access tokens API](../../api/personal_access_tokens.md#revoke-a-personal-access-token). You can use either of the following methods:
 
-{{< /alert >}}
+- Use a [personal access token ID](../../api/personal_access_tokens.md#using-a-personal-access-token-id-1). The token used to perform the revocation must have the [`admin_mode`](personal_access_tokens.md#personal-access-token-scopes) scope.
+- Use a [request header](../../api/personal_access_tokens.md#using-a-request-header-1). The token used to perform the request is revoked.
 
-To revoke a personal access token for a service account:
+### Delete a service account
 
-1. Go to the [Service accounts](#view-and-manage-service-accounts) page.
-1. Identify a service account.
-1. Select the vertical ellipsis ({{< icon name="ellipsis_v" >}}) > **Manage access tokens**.
-1. Next to an active token, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}).
-1. Select **Revoke**.
-1. On the confirmation dialog, select **Revoke**.
+#### GitLab.com
 
-## Rate limits
+Prerequisites:
 
-[Rate limits](../../security/rate_limits.md) apply to service accounts:
+- You must have the Owner role in a top-level group.
 
-- On GitLab.com, [GitLab.com-specific rate limits](../gitlab_com/_index.md#rate-limits-on-gitlabcom) apply.
-- On GitLab Self-Managed and GitLab Dedicated, these rate limits apply:
-  - [Configurable rate limits](../../security/rate_limits.md#configurable-limits)
-  - [Non-configurable rate limits](../../security/rate_limits.md#non-configurable-limits)
+To delete a service account, [use the groups API to delete the service account user](../../api/groups.md#delete-service-account-user).
+
+#### Self-managed GitLab
+
+Prerequisites:
+
+- You must be an administrator for the instance the service account is associated with.
+
+To delete a service account, [use the users API to delete the service account user](../../api/users.md#user-deletion).
+
+### Disable a service account
+
+Prerequisites:
+
+- You must have the Owner role for the group the service account is associated with.
+
+If you are not an administrator for the instance or group a service account is associated with, you cannot directly delete that service account. Instead:
+
+1. Remove the service account as a member of all subgroups and projects:
+
+   ```shell
+   curl --request DELETE --header "PRIVATE-TOKEN: <access_token_id>" "https://gitlab.example.com/api/v4/groups/<group_id>/members/<service_account_id>"
+   ```
+
+   For more information, see the [API documentation on removing a member from a group or project](../../api/members.md#remove-a-member-from-a-group-or-project).
 
 ## Related topics
 
-- [Billable users](../../subscriptions/self_managed/_index.md#billable-users)
+- [Billable users](../../subscriptions/self_managed/index.md#billable-users)
 - [Associated records](account/delete_account.md#associated-records)
 - [Project access tokens - bot users](../project/settings/project_access_tokens.md#bot-users-for-projects)
 - [Group access tokens - bot users](../group/settings/group_access_tokens.md#bot-users-for-groups)
-- [Internal users](../../administration/internal_users.md)
+- [Internal users](../../development/internal_users.md#internal-users)

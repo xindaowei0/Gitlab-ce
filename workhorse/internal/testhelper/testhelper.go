@@ -15,17 +15,12 @@ import (
 	"syscall"
 	"testing"
 
-	"github.com/dlclark/regexp2"
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/stretchr/testify/require"
-
-	"gitlab.com/gitlab-org/gitlab/workhorse/internal/metrics"
 
 	"gitlab.com/gitlab-org/labkit/log"
 
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/secret"
-
-	"go.uber.org/goleak"
 )
 
 const (
@@ -148,27 +143,6 @@ func ReadAll(t *testing.T, r io.Reader) []byte {
 	return b
 }
 
-// VerifyNoGoroutines stops any known global Goroutine handlers and verifies that no
-// lingering Goroutines are present.
-func VerifyNoGoroutines(m *testing.M) {
-	code := m.Run()
-
-	regexp2.StopTimeoutClock() // https://github.com/dlclark/regexp2/issues/63
-
-	err := goleak.Find(
-		// Workaround for https://github.com/census-instrumentation/opencensus-go/issues/1191#issuecomment-610440163
-		goleak.IgnoreTopFunction("go.opencensus.io/stats/view.(*worker).start"),
-		// Workaround for https://github.com/getsentry/raven-go/issues/90
-		goleak.IgnoreTopFunction("github.com/getsentry/raven-go.(*Client).worker"),
-	)
-
-	if err != nil {
-		panic(err)
-	}
-
-	os.Exit(code)
-}
-
 // ParseJWT parses the given JWT token and returns the parsed claims.
 func ParseJWT(token *jwt.Token) (interface{}, error) {
 	// Don't forget to validate the alg is what you expect:
@@ -273,27 +247,4 @@ func WriteExecutable(tb testing.TB, path string, content []byte) string {
 	MustClose(tb, executable)
 
 	return path
-}
-
-// RequestWithMetrics wraps the given request with metrics tracking context.
-func RequestWithMetrics(t *testing.T, r *http.Request) *http.Request {
-	t.Helper()
-	// add metrics tracker
-	tracker := metrics.NewRequestTracker()
-	ctx := metrics.NewContext(r.Context(), tracker)
-
-	return r.WithContext(ctx)
-}
-
-// AssertMetrics checks if the request has the expected metrics tracking and flags.
-func AssertMetrics(t *testing.T, r *http.Request) {
-	t.Helper()
-
-	// check metrics
-	tracker, ok := metrics.FromContext(r.Context())
-	require.True(t, ok)
-
-	val, ok := tracker.GetFlag(metrics.KeyFetchedExternalURL)
-	require.True(t, ok)
-	require.Equal(t, "true", val)
 }

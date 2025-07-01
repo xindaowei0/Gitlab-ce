@@ -169,7 +169,6 @@ export const packageData = (extend) => ({
   protectionRuleExists: false,
   ...userPermissionsData,
   ...extend,
-  metadata: null,
 });
 
 export const conanMetadata = () => ({
@@ -233,16 +232,30 @@ export const pagination = (extend) => ({
   ...extend,
 });
 
-export const packageDetailsQuery = ({ extendPackage = {} } = {}) => ({
+export const packageDetailsQuery = ({
+  extendPackage = {},
+  packageSettings = defaultPackageGroupSettings,
+} = {}) => ({
   data: {
     package: {
       ...packageData(),
-      metadata: packageTypeMetadataQueryMapping[extendPackage.packageType]?.() || null,
+      metadata: {
+        ...conanMetadata(),
+        ...composerMetadata(),
+        ...pypiMetadata(),
+        ...mavenMetadata(),
+        ...nugetMetadata(),
+      },
       project: {
         id: '1',
         path: 'projectPath',
         name: 'gitlab-test',
         fullPath: 'gitlab-test',
+        group: {
+          id: '1',
+          packageSettings,
+          __typename: 'Group',
+        },
         __typename: 'Project',
       },
       tags: {
@@ -261,34 +274,6 @@ export const packageDetailsQuery = ({ extendPackage = {} } = {}) => ({
       },
       __typename: 'PackageDetailsType',
       ...extendPackage,
-    },
-  },
-});
-
-export const groupPackageSettingsQueryForGroup = ({
-  packageSettings = defaultPackageGroupSettings,
-} = {}) => ({
-  data: {
-    group: {
-      id: 'group-id',
-      packageSettings,
-      __typename: 'Group',
-    },
-  },
-});
-
-export const groupPackageSettingsQuery = ({
-  packageSettings = defaultPackageGroupSettings,
-} = {}) => ({
-  data: {
-    project: {
-      id: '1',
-      group: {
-        id: '1',
-        packageSettings,
-        __typename: 'Group',
-      },
-      __typename: 'Project',
     },
   },
 });
@@ -432,7 +417,12 @@ export const packageDestroyFilesMutationError = () => ({
   ],
 });
 
-export const packagesListQuery = ({ type = 'group', extend = {}, extendPagination = {} } = {}) => ({
+export const packagesListQuery = ({
+  type = 'group',
+  extend = {},
+  extendPagination = {},
+  packageSettings = defaultPackageGroupSettings,
+} = {}) => ({
   data: {
     [type]: {
       id: '1',
@@ -461,20 +451,15 @@ export const packagesListQuery = ({ type = 'group', extend = {}, extendPaginatio
         pageInfo: pagination(extendPagination),
         __typename: 'PackageConnection',
       },
+      ...(type === 'group' && { packageSettings }),
+      ...(type === 'project' && {
+        group: {
+          id: '1',
+          packageSettings,
+          __typename: 'Group',
+        },
+      }),
       ...extend,
-      __typename: capitalize(type),
-    },
-  },
-});
-
-export const errorPackagesListQuery = ({ type = 'group', extend = {} } = {}) => ({
-  data: {
-    [type]: {
-      id: '1',
-      packages: {
-        ...extend,
-        __typename: 'PackageConnection',
-      },
       __typename: capitalize(type),
     },
   },

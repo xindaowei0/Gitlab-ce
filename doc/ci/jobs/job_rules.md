@@ -2,17 +2,11 @@
 stage: Verify
 group: Pipeline Authoring
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Specify when jobs run with `rules`
 ---
 
-{{< details >}}
+# Specify when jobs run with `rules`
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-Use [`rules`](../yaml/_index.md#rules) to include or exclude jobs in pipelines.
+Use [`rules`](../yaml/index.md#rules) to include or exclude jobs in pipelines.
 
 Rules are evaluated in order until the first match. When a match is found, the job
 is either included or excluded from the pipeline, depending on the configuration.
@@ -68,15 +62,12 @@ job:
 - If the pipeline is a scheduled pipeline, the job is **not** added to the pipeline.
 - In **all other cases**, the job is added to the pipeline, with `when: on_success`.
 
-{{< alert type="warning" >}}
-
+WARNING:
 If you use a `when` clause as the final rule (not including `when: never`), two
 simultaneous pipelines may start. Both push pipelines and merge request pipelines can
 be triggered by the same event (a push to the source branch for an open merge request).
 See how to [prevent duplicate pipelines](#avoid-duplicate-pipelines)
 for more details.
-
-{{< /alert >}}
 
 ### Run jobs for scheduled pipelines
 
@@ -102,7 +93,7 @@ runs in branch and tag pipelines.
 
 ### Skip jobs if the branch is empty
 
-Use [`rules:changes:compare_to`](../yaml/_index.md#ruleschangescompare_to) to
+Use [`rules:changes:compare_to`](../yaml/index.md#ruleschangescompare_to) to
 skip a job when the branch is empty, which saves CI/CD resources. The configuration compares the
 branch to the default branch, and if the branch:
 
@@ -127,10 +118,28 @@ The rule for this job compares all files and paths in the current branch
 recursively (`**/*`) against the `main` branch. The rule matches and the
 job runs only when there are changes to the files in the branch.
 
+### Use variables in `rules:changes`
+
+You can use CI/CD variables in `rules:changes` expressions to determine when
+to add jobs to a pipeline:
+
+```yaml
+docker build:
+  variables:
+    DOCKERFILES_DIR: 'path/to/files'
+  script: docker build -t my-image:$CI_COMMIT_REF_SLUG .
+  rules:
+    - changes:
+      - $DOCKERFILES_DIR/**/*
+```
+
+You can use the `$` character for both variables and paths. For example, if the
+`$DOCKERFILES_DIR` variable exists, its value is used. If it does not exist, the
+`$` is interpreted as being part of a path.
+
 ## Common `if` clauses with predefined variables
 
-`rules:if` clauses are commonly used with [predefined CI/CD variables](../variables/predefined_variables.md),
-especially the [`CI_PIPELINE_SOURCE` predefined variable](#ci_pipeline_source-predefined-variable).
+`rules:if` clauses are commonly used with [predefined CI/CD variables](../variables/predefined_variables.md).
 
 The following example runs the job as a manual job in scheduled pipelines or in push
 pipelines (to branches or tags), with `when: on_success` (default). It does not
@@ -169,13 +178,18 @@ Other commonly used `if` clauses:
 - `if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_COMMIT_TITLE =~ /Merge branch.*/`:
   If the commit branch is the default branch and the commit message title matches a regular expression.
   For example, the default commit message for a merge commit starts with `Merge branch`.
+
 - `if: $CUSTOM_VARIABLE == "value1"`: If the custom variable `CUSTOM_VARIABLE` is
   exactly `value1`.
 
 ### Run jobs only in specific pipeline types
 
-You can use [predefined CI/CD variables](../variables/predefined_variables.md) with
-[`rules`](../yaml/_index.md#rules) to choose which pipeline types jobs should run for.
+You can use [predefined CI/CD variables](../variables/predefined_variables.md) to choose
+which pipeline types jobs run in, with:
+
+- [`rules`](../yaml/index.md#rules)
+- [`only:variables`](../yaml/index.md#onlyvariables--exceptvariables)
+- [`except:variables`](../yaml/index.md#onlyvariables--exceptvariables)
 
 The following table lists some of the variables that you can use, and the pipeline
 types the variables can control for:
@@ -209,31 +223,6 @@ job1:
     - if: $CI_PIPELINE_SOURCE == "push"
       when: never
 ```
-
-### `CI_PIPELINE_SOURCE` predefined variable
-
-Use the `CI_PIPELINE_SOURCE` variable to control when to add jobs for these pipeline types:
-
-| Value                           | Description |
-|---------------------------------|-------------|
-| `api`                           | For pipelines triggered by the [pipelines API](../../api/pipelines.md#create-a-new-pipeline). |
-| `chat`                          | For pipelines created by using a [GitLab ChatOps](../chatops/_index.md) command. |
-| `external`                      | When you use CI services other than GitLab. |
-| `external_pull_request_event`   | When an [external pull request on GitHub](../ci_cd_for_external_repos/_index.md#pipelines-for-external-pull-requests) is created or updated. |
-| `merge_request_event`           | For pipelines created when a merge request is created or updated. Required to enable [merge request pipelines](../pipelines/merge_request_pipelines.md), [merged results pipelines](../pipelines/merged_results_pipelines.md), and [merge trains](../pipelines/merge_trains.md). |
-| `ondemand_dast_scan`            | For [DAST on-demand scan](../../user/application_security/dast/on-demand_scan.md) pipelines. |
-| `ondemand_dast_validation`      | For [DAST on-demand validation](../../user/application_security/dast/profiles.md#site-profile-validation) pipelines |
-| `parent_pipeline`               | For pipelines triggered by a [parent/child pipeline](../pipelines/downstream_pipelines.md#parent-child-pipelines). Use this pipeline source in the child pipeline configuration so that it can be triggered by the parent pipeline. |
-| `pipeline`                      | For [multi-project pipelines](../pipelines/downstream_pipelines.md#multi-project-pipelines) created by [using the API with `CI_JOB_TOKEN`](../pipelines/downstream_pipelines.md#trigger-a-multi-project-pipeline-by-using-the-api), or the [`trigger`](../yaml/_index.md#trigger) keyword. |
-| `push`                          | For pipelines triggered by a Git push event, including for branches and tags. |
-| `schedule`                      | For [scheduled pipelines](../pipelines/schedules.md). |
-| `security_orchestration_policy` | For [scheduled scan execution policies](../../user/application_security/policies/scan_execution_policies.md) pipelines. |
-| `trigger`                       | For pipelines created by using a [trigger token](../triggers/_index.md#configure-cicd-jobs-to-run-in-triggered-pipelines). |
-| `web`                           | For pipelines created by selecting **New pipeline** in the GitLab UI, from the project's **Build > Pipelines** section. |
-| `webide`                        | For pipelines created by using the [Web IDE](../../user/project/web_ide/_index.md). |
-
-These values are the same as returned for the `source` parameter when using the
-[pipelines API endpoint](../../api/pipelines.md#list-project-pipelines).
 
 ## Complex rules
 
@@ -287,14 +276,14 @@ job:
     - when: always
 ```
 
-This job does not run when `$CUSTOM_VARIABLE` is false, but it does run in **all**
+This job does not run when `$CUSTOM_VARIABLE` is false, but it *does* run in **all**
 other pipelines, including **both** push (branch) and merge request pipelines. With
 this configuration, every push to an open merge request's source branch
 causes duplicated pipelines.
 
 To avoid duplicate pipelines, you can:
 
-- Use [`workflow`](../yaml/_index.md#workflow) to specify which types of pipelines
+- Use [`workflow`](../yaml/index.md#workflow) to specify which types of pipelines
   can run.
 - Rewrite the rules to run the job only in very specific cases,
   and avoid a final `when` rule:
@@ -350,7 +339,7 @@ job-with-rules:
 For every change pushed to the branch, duplicate pipelines run. One
 branch pipeline runs a single job (`job-with-no-rules`), and one merge request pipeline
 runs the other job (`job-with-rules`). Jobs with no rules default
-to [`except: merge_requests`](../yaml/_index.md#only--except), so `job-with-no-rules`
+to [`except: merge_requests`](../yaml/index.md#only--except), so `job-with-no-rules`
 runs in all cases except merge requests.
 
 ## Reuse rules in different jobs
@@ -382,7 +371,7 @@ job2:
 
 ## CI/CD variable expressions
 
-Use variable expressions with [`rules:if`](../yaml/_index.md#rules) to control
+Use variable expressions with [`rules:if`](../yaml/index.md#rules) to control
 when jobs should be added to a pipeline.
 
 You can use the equality operators `==` and `!=` to compare a variable with a
@@ -411,8 +400,6 @@ the expression. For example:
 
 - `if: $VARIABLE`
 
-You can also [use CI/CD inputs in variable expressions](../inputs/examples.md#use-cicd-inputs-in-variable-expressions).
-
 ### Compare a variable to a regular expression
 
 You can do regular expression matching on variable values with the `=~` and `!~` operators.
@@ -422,7 +409,7 @@ Variable pattern matching with regular expressions uses the
 Expressions evaluate as `true` if:
 
 - Matches are found when using `=~`.
-- Matches are not found when using `!~`.
+- Matches are *not* found when using `!~`.
 
 For example:
 
@@ -448,12 +435,8 @@ Additionally:
 
 ### Store a regular expression in a variable
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/35438) in GitLab 15.0 [with a flag](../../administration/feature_flags/_index.md) named `ci_fix_rules_if_comparison_with_regexp_variable`, disabled by default.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/359740) and feature flag `ci_fix_rules_if_comparison_with_regexp_variable` removed in GitLab 15.1.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/35438) in GitLab 15.0 [with a flag](../../administration/feature_flags.md) named `ci_fix_rules_if_comparison_with_regexp_variable`, disabled by default.
+> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/359740) and feature flag `ci_fix_rules_if_comparison_with_regexp_variable` removed in GitLab 15.1.
 
 Variables on the right side of `=~` and `!~` expressions are evaluated as regular expressions.
 The regular expression must be enclosed in forward slashes (`/`). For example:

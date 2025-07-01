@@ -9,7 +9,7 @@ RSpec.describe Projects::ImportExport::ExportService, feature_category: :importe
     let_it_be_with_reload(:project) { create(:project, group: group) }
 
     let(:shared) { project.import_export_shared }
-    let!(:after_export_strategy) { Import::AfterExportStrategies::DownloadNotificationStrategy.new }
+    let!(:after_export_strategy) { Gitlab::ImportExport::AfterExportStrategies::DownloadNotificationStrategy.new }
 
     subject(:service) { described_class.new(project, user) }
 
@@ -103,20 +103,6 @@ RSpec.describe Projects::ImportExport::ExportService, feature_category: :importe
         expect(service.instance_variable_get(:@logger)).to receive(:info).ordered.with(
           hash_including({ message: 'Project successfully exported', project_id: project.id })
         )
-
-        service.execute
-      end
-
-      it 'tracks the start_project_export internal event' do
-        allow(Gitlab::ImportExport::Saver).to receive(:save).and_return(true)
-
-        expect { service.execute }
-          .to trigger_internal_events('start_project_export')
-          .with(
-            user: user,
-            project: project,
-            namespace: project.namespace
-          )
 
         service.execute
       end

@@ -22,7 +22,7 @@ export const formatPipelinesGraphQLDataToREST = (project) => {
   return project?.mergeRequest?.pipelines?.nodes?.map((pipeline) => {
     return {
       ...pipeline,
-      id: getIdFromGraphQLId(pipeline.id),
+      id: getIdFromGraphQLId(mergeRequest.id),
       commit: {
         ...pipeline.commit,
         commit_path: pipeline.commit.webPath,
@@ -51,7 +51,7 @@ export const formatPipelinesGraphQLDataToREST = (project) => {
         stuck: pipeline.stuck,
         auto_devops: pipeline.configSource === SOURCE_AUTO_DEVOPS,
         merge_request: true,
-        yaml_errors: Boolean(pipeline.errorMessages?.nodes?.length),
+        yaml_errors: pipeline.yamlErrors,
         retryable: pipeline.retryable,
         cancelable: pipeline.cancelable,
         failure_reason: pipeline.failureReason,

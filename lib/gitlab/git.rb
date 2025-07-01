@@ -59,8 +59,8 @@ module Gitlab
     class << self
       include Gitlab::EncodingHelper
 
-      def ref_name(ref, types: 'tags|heads|remotes')
-        encode_utf8_with_escaping!(ref).sub(%r{\Arefs/(#{types})/}, '')
+      def ref_name(ref)
+        encode_utf8_with_escaping!(ref).sub(%r{\Arefs/(tags|heads|remotes)/}, '')
       end
 
       def branch_name(ref)
@@ -126,9 +126,9 @@ module Gitlab
 
         # Optimization: prevent unnecessary substring creation
         if sha1.length == sha2.length
-          sha1.casecmp(sha2) == 0
+          sha1 == sha2
         else
-          sha1[0, length].casecmp(sha2[0, length]) == 0
+          sha1[0, length] == sha2[0, length]
         end
       end
     end

@@ -18,70 +18,39 @@ module MergeRequests
       end
 
       def validate!
-        if use_create_ref_service?
-          raise_error('No source for merge') if merge_request.diff_head_sha.blank?
-        else
-          raise_error('No source for merge') if source_sha.blank?
-
-          if merge_request.should_be_rebased?
-            raise_error('Only fast-forward merge is allowed for your project. Please update your source branch')
+        error_message =
+          if source_sha.blank?
+            'No source for merge'
+          elsif merge_request.should_be_rebased?
+            'Only fast-forward merge is allowed for your project. Please update your source branch'
+          elsif !merge_request.mergeable?(
+            skip_discussions_check: @options[:skip_discussions_check],
+            check_mergeability_retry_lease: @options[:check_mergeability_retry_lease]
+          )
+            'Merge request is not mergeable'
+          elsif merge_request.missing_required_squash?
+            'This project requires squashing commits when merge requests are accepted.'
           end
-        end
 
-        raise_error('Merge request is not mergeable') unless mergeable?
-
-        return unless merge_request.missing_required_squash?
-
-        raise_error('This project requires squashing commits when merge requests are accepted.')
+        raise_error(error_message) if error_message
       end
 
       def execute_git_merge!
-        if use_create_ref_service?
-          create_ref_result = MergeRequests::CreateRefService.new(
-            current_user: current_user,
-            merge_request: merge_request,
-            source_sha: merge_request.diff_head_sha,
-            target_ref: merge_request.rebase_on_merge_path,
-            first_parent_ref: merge_request.target_branch_ref,
-            merge_params: merge_params
-          ).execute
+        result =
+          if project.merge_requests_ff_only_enabled
+            fast_forward!
+          else
+            merge_commit!
+          end
 
-          payload = create_ref_result.payload
+        result[:squash_commit_sha] = source_sha if merge_request.squash_on_merge?
 
-          src_sha = payload[:commit_sha]
-
-          payload[:commit_sha] = fast_forward!(src_sha)[:commit_sha]
-
-          merge_request.schedule_cleanup_refs(only: [:rebase_on_merge_path])
-
-          log_info("Used new from source branch merge")
-
-          payload
-        else
-          result = if project.merge_requests_ff_only_enabled
-                     fast_forward!(source_sha)
-                   else
-                     merge_commit!
-                   end
-
-          result[:squash_commit_sha] = source_sha if merge_request.squash_on_merge?
-
-          result
-        end
+        result
       end
 
       private
 
       attr_reader :merge_request, :current_user, :merge_params, :options, :project
-
-      # We only want to use the service when we can not directly fast_forward
-      # and when ff merge must be possible
-      def use_create_ref_service?
-        Feature.enabled?(:rebase_on_merge_automatic, project) &&
-          project.ff_merge_must_be_possible? &&
-          merge_request.should_be_rebased?
-      end
-      strong_memoize_attr :use_create_ref_service?
 
       def source_sha
         if merge_request.squash_on_merge?
@@ -108,10 +77,10 @@ module MergeRequests
         end
       end
 
-      def fast_forward!(src_sha)
+      def fast_forward!
         commit_sha = repository.ff_merge(
           current_user,
-          src_sha,
+          source_sha,
           merge_request.target_branch,
           merge_request: merge_request
         )
@@ -135,32 +104,8 @@ module MergeRequests
           merge_request.default_merge_commit_message(user: current_user)
       end
 
-      def mergeable?
-        merge_request.mergeable?(
-          skip_discussions_check: options[:skip_discussions_check],
-          check_mergeability_retry_lease: options[:check_mergeability_retry_lease]
-        )
-      end
-
       def raise_error(message)
         raise ::MergeRequests::MergeStrategies::StrategyError, message
-      end
-
-      def logger
-        @logger ||= Gitlab::AppLogger
-      end
-
-      def log_payload(message)
-        Gitlab::ApplicationContext.current.merge(merge_request_info: merge_request_info, message: message)
-      end
-
-      def log_info(message)
-        payload = log_payload(message)
-        logger.info(**payload)
-      end
-
-      def merge_request_info
-        @merge_request_info ||= merge_request.to_reference(full: true)
       end
     end
   end

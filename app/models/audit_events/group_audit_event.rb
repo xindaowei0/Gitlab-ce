@@ -3,13 +3,9 @@
 module AuditEvents
   class GroupAuditEvent < ApplicationRecord
     self.table_name = "group_audit_events"
+    include PartitionedTable
 
-    include AuditEvents::CommonModel
-
-    validates :group_id, presence: true
-
-    scope :by_group, ->(group_id) { where(group_id: group_id) }
+    self.primary_key = :id
+    partitioned_by :created_at, strategy: :monthly
   end
 end
-
-AuditEvents::GroupAuditEvent.prepend_mod_with('AuditEvents::GroupAuditEvent')

@@ -5,7 +5,7 @@ module QA
     # https://docs.gitlab.com/ee/api/users.html
     factory :user, class: 'QA::Resource::User' do
       trait :admin do
-        is_admin { true }
+        admin { true }
       end
 
       trait :set_public_email do
@@ -14,10 +14,6 @@ module QA
 
       trait :hard_delete do
         hard_delete_on_api_removal { true }
-      end
-
-      trait :with_personal_access_token do
-        with_personal_access_token { true }
       end
     end
 

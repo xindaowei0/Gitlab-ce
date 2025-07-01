@@ -30,6 +30,11 @@ import (
 // that have been rewritten by GitLab Workhorse.
 const RewrittenFieldsHeader = "Gitlab-Workhorse-Multipart-Fields"
 
+// PreAuthorizer provides methods for pre-authorizing multipart requests.
+type PreAuthorizer interface {
+	PreAuthorizeHandler(next api.HandleFunc, suffix string) http.Handler
+}
+
 // MultipartClaims represents the claims included in a JWT token used for multipart requests.
 type MultipartClaims struct {
 	RewrittenFields map[string]string `json:"rewritten_fields"`
@@ -54,7 +59,7 @@ func interceptMultipartFiles(w http.ResponseWriter, r *http.Request, h http.Hand
 	writer := multipart.NewWriter(&body)
 	defer func() {
 		if writerErr := writer.Close(); writerErr != nil {
-			_, _ = fmt.Fprintln(w, writerErr.Error())
+			fmt.Fprintln(w, writerErr.Error())
 		}
 	}()
 
@@ -93,7 +98,7 @@ func interceptMultipartFiles(w http.ResponseWriter, r *http.Request, h http.Hand
 
 	// Close writer
 	if writerErr := writer.Close(); writerErr != nil {
-		_, _ = fmt.Fprintln(w, writerErr.Error())
+		fmt.Fprintln(w, writerErr.Error())
 	}
 
 	// Hijack the request

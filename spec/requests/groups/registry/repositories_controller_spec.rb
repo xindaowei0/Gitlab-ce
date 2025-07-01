@@ -7,7 +7,7 @@ RSpec.describe Groups::Registry::RepositoriesController, feature_category: :cont
   let_it_be(:user) { create(:user) }
 
   before do
-    stub_container_registry_config(enabled: true, key: 'spec/fixtures/x509_certificate_pk.key')
+    stub_container_registry_config(enabled: true)
     stub_container_registry_tags(repository: :any, tags: [])
     stub_container_registry_info
     group.add_reporter(user)
@@ -15,13 +15,6 @@ RSpec.describe Groups::Registry::RepositoriesController, feature_category: :cont
   end
 
   describe 'GET groups/:group_id/-/container_registries.json' do
-    subject do
-      get group_container_registries_path(group_id: group)
-      response
-    end
-
-    it { is_expected.to have_gitlab_http_status(:ok) }
-
     it 'avoids N+1 queries' do
       project = create(:project, group: group)
       create(:container_repository, project: project)
@@ -40,17 +33,5 @@ RSpec.describe Groups::Registry::RepositoriesController, feature_category: :cont
       repositories = json_response
       expect(repositories.count).to eq(5)
     end
-  end
-
-  describe 'GET groups/:group_id/-/container_registries/:id' do
-    let_it_be(:project) { create(:project, group: group) }
-    let_it_be(:container_repository) { create(:container_repository, :root, project: project) }
-
-    subject do
-      get group_container_registry_path(group, container_repository)
-      response
-    end
-
-    it { is_expected.to have_gitlab_http_status(:ok) }
   end
 end

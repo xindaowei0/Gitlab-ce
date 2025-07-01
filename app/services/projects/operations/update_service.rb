@@ -19,7 +19,7 @@ module Projects
       end
 
       def alerting_setting_params
-        return {} unless can?(current_user, :admin_operations, project)
+        return {} unless can?(current_user, :read_prometheus_alerts, project)
 
         attr = params[:alerting_setting_attributes]
         return {} unless attr
@@ -92,9 +92,6 @@ module Projects
         return {} unless attrs = params[:prometheus_integration_attributes]
 
         integration = project.find_or_initialize_integration(::Integrations::Prometheus.to_param)
-
-        return {} unless integration
-
         integration.assign_attributes(attrs)
         attrs = integration.to_database_hash
 

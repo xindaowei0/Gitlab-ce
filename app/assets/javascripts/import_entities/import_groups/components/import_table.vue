@@ -1,7 +1,6 @@
 <script>
 import {
   GlAlert,
-  GlButton,
   GlDropdown,
   GlDropdownItem,
   GlEmptyState,
@@ -15,8 +14,6 @@ import {
   GlTooltipDirective,
 } from '@gitlab/ui';
 import { debounce, isNumber, isUndefined } from 'lodash';
-import PageHeading from '~/vue_shared/components/page_heading.vue';
-import EmptyResult from '~/vue_shared/components/empty_result.vue';
 import { createAlert } from '~/alert';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { s__, __, n__, sprintf } from '~/locale';
@@ -56,7 +53,6 @@ const DEFAULT_PAGE_SIZE = PAGE_SIZES[0];
 export default {
   components: {
     GlAlert,
-    GlButton,
     GlDropdown,
     GlDropdownItem,
     GlEmptyState,
@@ -74,8 +70,6 @@ export default {
     ImportHistoryLink,
     PaginationBar,
     HelpPopover,
-    PageHeading,
-    EmptyResult,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -118,19 +112,19 @@ export default {
       reimportRequests: [],
       importTargets: {},
       unavailableFeaturesAlertVisible: true,
-      shouldMigrateMemberships: true,
+      helpUrl: helpPagePath('user/group/import/index', {
+        anchor: 'visibility-rules',
+      }),
     };
   },
 
   apollo: {
-    // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties
     bulkImportSourceGroups: {
       query: bulkImportSourceGroupsQuery,
       variables() {
         return { page: this.page, filter: this.filter, perPage: this.perPage };
       },
     },
-    // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties
     availableNamespaces: {
       query: searchNamespacesWhereUserCanImportProjectsQuery,
       update(data) {
@@ -143,19 +137,18 @@ export default {
     {
       key: 'selected',
       label: '',
-      thClass: 'gl-w-3 !gl-pr-3',
-      tdClass: '!gl-flex lg:!gl-table-cell lg:!gl-pr-3',
+      thClass: 'gl-w-3 gl-pr-3!',
+      tdClass: 'gl-pr-3!',
     },
     {
       key: 'webUrl',
       label: s__('BulkImport|Source group'),
-      // eslint-disable-next-line @gitlab/require-i18n-strings
-      thClass: 'lg:!gl-pl-0 gl-w-1/2',
-      tdClass: 'lg:!gl-pl-0',
+      thClass: 'gl-pl-0! gl-w-1/2',
+      tdClass: 'gl-pl-0!',
     },
     {
       key: 'importTarget',
-      label: s__('BulkImport|Path of the new group'),
+      label: s__('BulkImport|New group'),
       thClass: `gl-w-1/2`,
     },
     {
@@ -166,7 +159,6 @@ export default {
     {
       key: 'actions',
       label: '',
-      tdClass: '!gl-flex lg:!gl-table-cell',
     },
   ],
 
@@ -226,8 +218,7 @@ export default {
         this.hasSelectedGroups &&
         this.groupsTableData.some(
           (group) =>
-            this.selectedGroupsIds.includes(group.id) &&
-            group.flags.isProjectCreationAllowed === false,
+            this.selectedGroupsIds.includes(group.id) && !group.flags.isProjectCreationAllowed,
         )
       );
     },
@@ -246,6 +237,14 @@ export default {
 
     hasEmptyFilter() {
       return this.filter.length > 0 && !this.hasGroups;
+    },
+
+    statusMessage() {
+      return this.filter.length === 0
+        ? s__('BulkImport|Showing %{start}-%{end} of %{total} that you own from %{link}')
+        : s__(
+            'BulkImport|Showing %{start}-%{end} of %{total} that you own matching filter "%{filter}" from %{link}',
+          );
     },
 
     paginationInfo() {
@@ -271,13 +270,10 @@ export default {
     },
 
     unavailableFeaturesAlertTitle() {
-      return sprintf(
-        s__('BulkImport|%{host} is running an outdated GitLab version (v%{version})'),
-        {
-          host: this.sourceUrl,
-          version: this.bulkImportSourceGroups.versionValidation.features.sourceInstanceVersion,
-        },
-      );
+      return sprintf(s__('BulkImport| %{host} is running outdated GitLab version (v%{version})'), {
+        host: this.sourceUrl,
+        version: this.bulkImportSourceGroups.versionValidation.features.sourceInstanceVersion,
+      });
     },
 
     pageInfo() {
@@ -338,10 +334,15 @@ export default {
 
   methods: {
     rowClasses(groupTableItem) {
-      const DEFAULT_CLASSES = ['gl-border-strong', 'gl-border-0', 'gl-border-b', 'gl-border-solid'];
+      const DEFAULT_CLASSES = [
+        'gl-border-gray-200',
+        'gl-border-0',
+        'gl-border-b-1',
+        'gl-border-solid',
+      ];
       const result = [...DEFAULT_CLASSES];
       if (groupTableItem.flags.isUnselectable) {
-        result.push('!gl-cursor-default');
+        result.push('gl-cursor-default!');
       }
       return result;
     },
@@ -397,10 +398,7 @@ export default {
           : {}),
       };
 
-      this.importTargets = {
-        ...this.importTargets,
-        [group.id]: newImportTarget,
-      };
+      this.$set(this.importTargets, group.id, newImportTarget);
       this.validateImportTarget(newImportTarget);
     },
 
@@ -456,7 +454,6 @@ export default {
             sourceGroupId: group.id,
             targetNamespace: group.importTarget.targetNamespace.fullPath,
             newName: group.importTarget.newName,
-            migrateMemberships: this.shouldMigrateMemberships,
             ...extraArgs,
           },
         ]);
@@ -480,7 +477,6 @@ export default {
           sourceGroupId: group.id,
           targetNamespace: group.importTarget.targetNamespace.fullPath,
           newName: group.importTarget.newName,
-          migrateMemberships: this.shouldMigrateMemberships,
           ...extraArgs,
         }));
 
@@ -598,14 +594,11 @@ export default {
       }
 
       const cancellationToken = axios.CancelToken.source();
-      this.importTargets = {
-        ...this.importTargets,
-        [group.id]: {
-          ...importTarget,
-          cancellationToken,
-          validationErrors: [],
-        },
-      };
+      this.$set(this.importTargets, group.id, {
+        ...importTarget,
+        cancellationToken,
+        validationErrors: [],
+      });
 
       if (!importTarget.targetNamespace) {
         return;
@@ -641,19 +634,11 @@ export default {
     },
   },
 
+  gitlabLogo: window.gon.gitlab_logo,
   PAGE_SIZES,
   permissionsHelpPath: helpPagePath('user/permissions', { anchor: 'group-members-permissions' }),
-  betaFeatureHelpPath: helpPagePath('policy/development_stages_support', {
-    anchor: 'beta-features',
-  }),
-  placeholderUserLimitsHelpPath: helpPagePath('user/project/import/_index', {
-    anchor: 'placeholder-user-limits',
-  }),
-  visibilityRulesHelpPath: helpPagePath('user/group/import/_index', {
-    anchor: 'visibility-rules',
-  }),
+  betaFeatureHelpPath: helpPagePath('policy/experiment-beta-support', { anchor: 'beta-features' }),
   popoverOptions: { title: __('What is listed here?') },
-  learnMoreOptions: { title: s__('BulkImport|Import user memberships') },
   i18n,
   LOCAL_STORAGE_KEY: 'gl-bulk-imports-status-page-size-v1',
 };
@@ -661,36 +646,17 @@ export default {
 
 <template>
   <div>
-    <page-heading :heading="s__('BulkImport|Import groups by direct transfer')">
-      <template #actions>
-        <gl-button
-          variant="default"
-          category="secondary"
-          :href="historyPath"
-          data-testid="history-link"
-        >
-          {{ s__('BulkImport|View import history') }}
-        </gl-button>
-      </template>
-      <template #description>
-        <gl-sprintf
-          :message="
-            s__(
-              'BulkImport|Only groups that you have the %{role} role for from %{source} are listed for import.',
-            )
-          "
-        >
-          <template #role>
-            <gl-link :href="$options.permissionsHelpPath" target="_blank">{{
-              $options.i18n.OWNER
-            }}</gl-link>
-          </template>
-          <template #source>{{ sourceUrl }}</template>
-        </gl-sprintf>
-        {{ s__('BulkImport|Select the groups you want to import.') }}
-      </template>
-    </page-heading>
-
+    <div
+      class="gl-display-flex gl-align-items-center gl-border-solid gl-border-gray-100 gl-border-0 gl-border-b-1"
+    >
+      <h1 class="gl-font-size-h1 gl-my-0 gl-py-4 gl-display-flex gl-align-items-center gl-gap-3">
+        <img :src="$options.gitlabLogo" class="gl-w-6 gl-h-6" />
+        <span>{{ s__('BulkImport|Import groups by direct transfer') }}</span>
+      </h1>
+      <gl-link :href="historyPath" class="gl-ml-auto" data-testid="history-link">{{
+        s__('BulkImport|History')
+      }}</gl-link>
+    </div>
     <gl-alert
       v-if="unavailableFeatures.length > 0 && unavailableFeaturesAlertVisible"
       data-testid="unavailable-features-alert"
@@ -701,7 +667,7 @@ export default {
       <gl-sprintf
         :message="
           s__(
-            'BulkImport|The following items are not migrated: %{bullets} To include these items, ask the administrator of %{host} to upgrade GitLab.',
+            'BulkImport|Following data will not be migrated: %{bullets} Contact system administrator of %{host} to upgrade GitLab if you need this data in your migration',
           )
         "
       >
@@ -724,38 +690,72 @@ export default {
         </template>
       </gl-sprintf>
     </gl-alert>
-    <gl-alert variant="warning" :dismissible="false">
+    <gl-alert variant="warning" :dismissible="false" class="mt-3">
       <gl-sprintf
         :message="
           s__(
-            'BulkImport|Be aware of %{visibilityLinkStart}visibility rules%{visibilityLinkEnd} and %{placeholdersLinkStart}placeholder user limits%{placeholdersLinkEnd} when importing groups.',
+            'BulkImport|Be aware of %{linkStart}visibility rules%{linkEnd} when importing groups.',
           )
         "
       >
-        <template #visibilityLink="{ content }">
-          <gl-link :href="$options.visibilityRulesHelpPath" target="_blank">{{ content }}</gl-link>
-        </template>
-        <template #placeholdersLink="{ content }">
-          <gl-link :href="$options.placeholderUserLimitsHelpPath" target="_blank">{{
-            content
-          }}</gl-link>
+        <template #link="{ content }">
+          <gl-link :href="helpUrl" target="_blank">{{ content }}</gl-link>
         </template>
       </gl-sprintf>
     </gl-alert>
     <div
-      class="gl-flex gl-flex-col gl-gap-3 gl-border-t-1 gl-border-t-default gl-bg-subtle gl-p-5 gl-pb-4 gl-border-t-solid"
+      class="gl-py-5 gl-border-solid gl-border-gray-200 gl-border-0 gl-border-b-1 gl-display-flex"
     >
+      <span v-if="!$apollo.loading && hasGroups">
+        <gl-sprintf :message="statusMessage">
+          <template #start>
+            <strong>{{ paginationInfo.start }}</strong>
+          </template>
+          <template #end>
+            <strong>{{ paginationInfo.end }}</strong>
+          </template>
+          <template #total>
+            <strong>{{ groupsCount(paginationInfo.total) }}</strong>
+          </template>
+          <template #filter>
+            <strong>{{ filter }}</strong>
+          </template>
+          <template #link>
+            {{ sourceUrl }}
+          </template>
+        </gl-sprintf>
+        <help-popover :options="$options.popoverOptions">
+          <gl-sprintf
+            :message="
+              s__(
+                'BulkImport|Only groups that you have the %{role} role for are listed as groups you can import.',
+              )
+            "
+          >
+            <template #role>
+              <gl-link class="gl-font-sm" :href="$options.permissionsHelpPath" target="_blank">{{
+                $options.i18n.OWNER
+              }}</gl-link>
+            </template>
+          </gl-sprintf>
+        </help-popover>
+      </span>
+
       <gl-search-box-by-click
+        class="gl-ml-auto"
         data-testid="filter-groups"
         :placeholder="s__('BulkImport|Filter by source group')"
         @submit="filter = $event"
         @clear="filter = ''"
       />
     </div>
-
     <gl-loading-icon v-if="$apollo.loading" size="lg" class="gl-mt-5" />
     <template v-else>
-      <empty-result v-if="hasEmptyFilter" type="search" />
+      <gl-empty-state
+        v-if="hasEmptyFilter"
+        :title="__('Sorry, your filter produced no results')"
+        :description="__('To widen your search, change or remove filters above.')"
+      />
       <gl-empty-state v-else-if="!hasGroups" :title="$options.i18n.NO_GROUPS_FOUND">
         <template #description>
           <gl-sprintf
@@ -771,83 +771,87 @@ export default {
       </gl-empty-state>
       <template v-else>
         <div
-          class="import-table-bar gl-sticky gl-z-3 gl-flex-col gl-bg-subtle gl-px-5 md:gl-flex md:gl-flex-row md:gl-items-center md:gl-justify-between"
+          class="gl-bg-gray-10 gl-border-solid gl-border-gray-200 gl-border-0 gl-border-b-1 gl-px-4 gl-display-flex gl-align-items-center gl-sticky gl-z-3 import-table-bar"
         >
-          <div class="gl-flex gl-w-full gl-items-center gl-gap-4 gl-pb-4">
-            <span data-testid="selection-count">
-              <gl-sprintf :message="__('%{count} selected')">
-                <template #count>
-                  {{ selectedGroupsIds.length }}
-                </template>
-              </gl-sprintf>
-            </span>
-            <gl-dropdown
-              :text="s__('BulkImport|Import with projects')"
-              :disabled="!hasSelectedGroups"
-              variant="confirm"
-              category="primary"
-              data-testid="import-selected-groups-dropdown"
-              split
-              @click="importSelectedGroups({ migrateProjects: true })"
+          <span data-test-id="selection-count">
+            <gl-sprintf :message="__('%{count} selected')">
+              <template #count>
+                {{ selectedGroupsIds.length }}
+              </template>
+            </gl-sprintf>
+          </span>
+          <gl-dropdown
+            :text="s__('BulkImport|Import with projects')"
+            :disabled="!hasSelectedGroups"
+            variant="confirm"
+            category="primary"
+            data-testid="import-selected-groups-dropdown"
+            class="gl-ml-4"
+            split
+            @click="importSelectedGroups({ migrateProjects: true })"
+          >
+            <gl-dropdown-item @click="importSelectedGroups({ migrateProjects: false })">
+              {{ s__('BulkImport|Import without projects') }}
+            </gl-dropdown-item>
+          </gl-dropdown>
+          <span v-if="showImportProjectsWarning" class="gl-ml-3">
+            <gl-icon
+              v-gl-tooltip
+              :title="s__('BulkImport|Some groups will be imported without projects.')"
+              name="warning"
+              class="gl-text-orange-500"
+              data-testid="import-projects-warning"
+            />
+          </span>
+
+          <span class="gl-ml-3">
+            <gl-icon name="information-o" :size="12" class="gl-text-blue-600" />
+            <gl-sprintf
+              :message="
+                s__(
+                  'BulkImport|Importing projects is a %{docsLinkStart}Beta%{docsLinkEnd} feature.',
+                )
+              "
             >
-              <gl-dropdown-item @click="importSelectedGroups({ migrateProjects: false })">
-                {{ s__('BulkImport|Import without projects') }}
-              </gl-dropdown-item>
-            </gl-dropdown>
-            <span v-if="showImportProjectsWarning" class="gl-shrink-0">
-              <gl-icon
-                v-gl-tooltip
-                :title="s__('BulkImport|Some groups are imported without projects.')"
-                name="warning"
-                variant="warning"
-                data-testid="import-projects-warning"
-              />
-            </span>
-            <div class="gl-flex gl-items-center">
-              <gl-form-checkbox
-                v-model="shouldMigrateMemberships"
-                data-testid="toggle-import-user-memberships"
-                class="gl-mr-2 gl-pt-3"
+              <template #docsLink="{ content }"
+                ><gl-link :href="$options.betaFeatureHelpPath" target="_blank">{{
+                  content
+                }}</gl-link></template
               >
-                {{ s__('BulkImport|Import user memberships') }}
-              </gl-form-checkbox>
-              <help-popover :options="$options.learnMoreOptions">
-                <gl-sprintf
-                  :message="
-                    s__(
-                      'BulkImport|Select whether user memberships in groups and projects are imported.',
-                    )
-                  "
-                />
-              </help-popover>
-            </div>
-          </div>
+            </gl-sprintf>
+          </span>
         </div>
         <gl-table
           ref="table"
-          class="import-table gl-w-full"
+          class="gl-w-full import-table"
           :tbody-tr-class="rowClasses"
           :tbody-tr-attr="qaRowAttributes"
-          thead-class="gl-sticky gl-z-2 gl-bg-default"
+          thead-class="gl-sticky gl-z-2 gl-bg-gray-10"
           :items="groupsTableData"
           :fields="$options.fields"
           selectable
           select-mode="multi"
           selected-variant="primary"
-          stacked="lg"
           @row-selected="preventSelectingAlreadyImportedGroups"
         >
           <template #head(selected)="{ selectAllRows, clearSelected }">
             <gl-form-checkbox
               :key="`checkbox-${selectedGroupsIds.length}`"
-              class="gl-min-h-0"
+              class="gl-h-7 gl-pt-3"
               :checked="hasSelectedGroups"
               :indeterminate="hasSelectedGroups && !hasAllAvailableGroupsSelected"
               @change="hasAllAvailableGroupsSelected ? clearSelected() : selectAllRows()"
             />
           </template>
           <template #head(importTarget)="data">
-            {{ data.label }}
+            <span data-test-id="new-path-col">
+              <span class="gl-mr-2">{{ data.label }}</span
+              ><gl-icon
+                v-gl-tooltip="s__('BulkImport|Path of the new group.')"
+                name="information"
+                :size="12"
+              />
+            </span>
           </template>
           <template #cell(selected)="{ rowSelected, selectRow, unselectRow, item: group }">
             <gl-form-checkbox
@@ -870,13 +874,13 @@ export default {
             />
           </template>
           <template #cell(progress)="{ item: group }">
-            <div class="gl-mt-2 gl-pt-1">
-              <import-status-cell
-                class="gl-items-end lg:gl-items-start"
-                :status="group.visibleStatus"
-                :has-failures="hasFailures(group)"
-              />
-            </div>
+            <import-status-cell :status="group.visibleStatus" :has-failures="hasFailures(group)" />
+            <import-history-link
+              v-if="showHistoryLink(group)"
+              :id="group.progress.id"
+              :history-path="historyShowPath"
+              class="gl-display-inline-block gl-mt-2"
+            />
           </template>
           <template #cell(actions)="{ item: group, index }">
             <import-actions-cell
@@ -886,12 +890,6 @@ export default {
               :is-invalid="group.flags.isInvalid"
               :is-project-creation-allowed="group.flags.isProjectCreationAllowed"
               @import-group="importGroup({ group, extraArgs: $event, index })"
-            />
-            <import-history-link
-              v-if="showHistoryLink(group)"
-              :id="group.progress.id"
-              :history-path="historyShowPath"
-              class="gl-mt-3"
             />
           </template>
         </gl-table>

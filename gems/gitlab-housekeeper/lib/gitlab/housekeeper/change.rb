@@ -25,7 +25,6 @@ module Gitlab
         @reviewers = []
         @non_housekeeper_changes = []
         @push_options = PushOptions.new
-        @aborted = false
       end
 
       def assignees=(assignees)
@@ -36,14 +35,6 @@ module Gitlab
         @reviewers = Array(reviewers)
       end
 
-      def abort!
-        @aborted = true
-      end
-
-      def aborted?
-        @aborted
-      end
-
       def mr_description
         <<~MARKDOWN
         #{description}
@@ -52,14 +43,14 @@ module Gitlab
         [gitlab-housekeeper](https://gitlab.com/gitlab-org/gitlab/-/tree/master/gems/gitlab-housekeeper)
         using the #{keep_class} keep.
 
-        To provide feedback on your experience with `gitlab-housekeeper` please create an issue with the
-        label ~"GitLab Housekeeper" and consider pinging the author of this keep.
+        To provide feedback on your experience with `gitlab-housekeeper` please comment in
+        <https://gitlab.com/gitlab-org/gitlab/-/issues/442003>.
         MARKDOWN
       end
 
       def commit_message
         <<~MARKDOWN.chomp
-        #{truncated_title}
+        #{title}
 
         #{mr_description}
 
@@ -68,26 +59,20 @@ module Gitlab
         MARKDOWN
       end
 
+      def matches_filters?(filters)
+        filters.all? do |filter|
+          identifiers.any? do |identifier|
+            identifier.match?(filter)
+          end
+        end
+      end
+
       def update_required?(category)
         !category.in?(non_housekeeper_changes)
       end
 
-      def already_approved?
-        non_housekeeper_changes.include?(:approvals)
-      end
-
       def valid?
-        @identifiers && @title && @description && @changed_files.present?
-      end
-
-      def truncated_title
-        truncate(title, 72)
-      end
-
-      def truncate(text, limit)
-        return text if text.length <= limit
-
-        text[0...limit]
+        @identifiers && @title && @description && @changed_files
       end
     end
   end

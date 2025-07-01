@@ -38,7 +38,6 @@ export const initAdminRunners = (selector = '#js-admin-runners') => {
     allowRegistrationToken,
     registrationToken,
     tagSuggestionsPath,
-    canAdminRunners,
   } = el.dataset;
   const { cacheConfig, typeDefs, localMutations } = createLocalState();
 
@@ -60,7 +59,6 @@ export const initAdminRunners = (selector = '#js-admin-runners') => {
           newRunnerPath,
           allowRegistrationToken: parseBoolean(allowRegistrationToken),
           registrationToken,
-          canAdminRunners: parseBoolean(canAdminRunners),
         },
       });
     },

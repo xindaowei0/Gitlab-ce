@@ -142,10 +142,6 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
       expect(metadata['ArchivePath']).to eq(expected_path)
     end
 
-    it 'sets StoragePath to the config' do
-      expect(metadata['StoragePath']).to eq(storage_path)
-    end
-
     context 'path is set' do
       let(:path) { 'foo/bar' }
 
@@ -653,7 +649,7 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
     end
 
     it 'has valid commit ids as keys' do
-      expect(subject.keys).to all(match(Commit::COMMIT_SHA_PATTERN))
+      expect(subject.keys).to all( match(Commit::COMMIT_SHA_PATTERN) )
     end
 
     it 'does not error when dereferenced_target is nil' do
@@ -675,6 +671,7 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
         no_tags: true,
         timeout: described_class::GITLAB_PROJECTS_TIMEOUT,
         prune: false,
+        check_tags_changed: false,
         refmap: nil,
         http_authorization_header: "",
         resolved_address: '172.16.123.1'
@@ -682,7 +679,7 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
 
       expect(repository.gitaly_repository_client).to receive(:fetch_remote).with(url, expected_opts)
 
-      repository.fetch_remote(url, ssh_auth: ssh_auth, forced: true, no_tags: true, prune: false, resolved_address: '172.16.123.1')
+      repository.fetch_remote(url, ssh_auth: ssh_auth, forced: true, no_tags: true, prune: false, check_tags_changed: false, resolved_address: '172.16.123.1')
     end
 
     it_behaves_like 'wrapping gRPC errors', Gitlab::GitalyClient::RepositoryService, :fetch_remote do
@@ -1531,7 +1528,7 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
         it "returns the number of commits in the whole repository" do
           options = { all: true }
 
-          expect(repository.count_commits(options)).to eq(330)
+          expect(repository.count_commits(options)).to eq(323)
         end
       end
 
@@ -1655,36 +1652,6 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
     end
   end
 
-  describe '#diff_blobs' do
-    let(:gitaly_diff_client) { double('Gitlab::GitalyClient::DiffService') }
-
-    # SHAs used are from https://gitlab.com/gitlab-org/gitlab-test.
-    let(:left_blob) { '1e292f8fedd741b75372e19097c76d327140c312' }
-    let(:right_blob) { 'ddd0f15ae83993f5cb66a927a28673882e99100b' }
-
-    let(:blob_pairs) do
-      [
-        Gitaly::DiffBlobsRequest::BlobPair.new(
-          left_blob: left_blob,
-          right_blob: right_blob
-        )
-      ]
-    end
-
-    before do
-      allow(repository).to receive(:gitaly_diff_client).and_return(gitaly_diff_client)
-      allow(gitaly_diff_client).to receive(:diff_blobs)
-
-      repository.diff_blobs(blob_pairs)
-    end
-
-    it 'passes the values to the diff client' do
-      expect(gitaly_diff_client)
-        .to have_received(:diff_blobs)
-        .with(blob_pairs)
-    end
-  end
-
   describe '#diff_stats' do
     let(:left_commit_id) { 'feature' }
     let(:right_commit_id) { 'master' }
@@ -1743,7 +1710,7 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
     let(:commit_1_files) do
       [
         Gitlab::Git::ChangedPath.new(
-          status: :ADDED, path: "files/executables/ls", old_path: '', old_mode: "0", new_mode: "100755",
+          status: :ADDED, path: "files/executables/ls", old_mode: "0", new_mode: "100755",
           old_blob_id: '0000000000000000000000000000000000000000', new_blob_id: 'c84acd1ff0b844201312052f9bb3b7259eb2e177'
         )
       ]
@@ -1752,7 +1719,7 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
     let(:commit_2_files) do
       [
         Gitlab::Git::ChangedPath.new(
-          status: :ADDED, path: "bar/branch-test.txt", old_path: '', old_mode: "0", new_mode: "100644",
+          status: :ADDED, path: "bar/branch-test.txt", old_mode: "0", new_mode: "100644",
           old_blob_id: '0000000000000000000000000000000000000000', new_blob_id: '93e123ac8a3e6a0b600953d7598af629dec7b735'
         )
       ]
@@ -1761,11 +1728,11 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
     let(:commit_3_files) do
       [
         Gitlab::Git::ChangedPath.new(
-          status: :MODIFIED, path: ".gitmodules", old_path: '', old_mode: "100644", new_mode: "100644",
+          status: :MODIFIED, path: ".gitmodules", old_mode: "100644", new_mode: "100644",
           old_blob_id: 'fdaada1754989978413d618ee1fb1c0469d6a664', new_blob_id: '0792c58905eff3432b721f8c4a64363d8e28d9ae'
         ),
         Gitlab::Git::ChangedPath.new(
-          status: :ADDED, path: "gitlab-shell", old_path: '', old_mode: "0", new_mode: "160000",
+          status: :ADDED, path: "gitlab-shell", old_mode: "0", new_mode: "160000",
           old_blob_id: '0000000000000000000000000000000000000000', new_blob_id: '79bceae69cb5750d6567b223597999bfa91cb3b9'
         )
       ]
@@ -1774,15 +1741,15 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
     let(:initial_commit_files) do
       [
         Gitlab::Git::ChangedPath.new(
-          status: :ADDED, path: ".gitignore", old_path: '', old_mode: "0", new_mode: "100644",
+          status: :ADDED, path: ".gitignore", old_mode: "0", new_mode: "100644",
           old_blob_id: '0000000000000000000000000000000000000000', new_blob_id: '470ad2fcf1e33798f1afc5781d08e60c40f51e7a'
         ),
         Gitlab::Git::ChangedPath.new(
-          status: :ADDED, path: "LICENSE", old_path: '', old_mode: "0", new_mode: "100644",
+          status: :ADDED, path: "LICENSE", old_mode: "0", new_mode: "100644",
           old_blob_id: '0000000000000000000000000000000000000000', new_blob_id: '50b27c6518be44c42c4d87966ae2481ce895624c'
         ),
         Gitlab::Git::ChangedPath.new(
-          status: :ADDED, path: "README.md", old_path: '', old_mode: "0", new_mode: "100644",
+          status: :ADDED, path: "README.md", old_mode: "0", new_mode: "100644",
           old_blob_id: '0000000000000000000000000000000000000000', new_blob_id: 'faaf198af3a36dbf41961466703cc1d47c61d051'
         )
       ]
@@ -1819,7 +1786,7 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
       expect(collection.to_a).to be_empty
     end
 
-    describe 'optional arguments' do
+    describe 'merge_commit_diff_mode argument' do
       let(:gitaly_commit_client) { double('Gitlab::GitalyClient::CommitService') }
 
       before do
@@ -1832,38 +1799,24 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
           repository.find_changed_paths(['sha'])
         end
 
-        it 'returns default values' do
+        it 'defaults to nil' do
           expect(gitaly_commit_client)
             .to have_received(:find_changed_paths)
-            .with(['sha'], merge_commit_diff_mode: nil, find_renames: false)
+            .with(['sha'], merge_commit_diff_mode: nil)
         end
       end
 
-      context 'merge_commit_diff_mode is given' do
-        let(:merge_commit_diff_mode) { 'foobar' }
+      context 'when included' do
+        let(:passed_value) { 'foobar' }
 
         before do
-          repository.find_changed_paths(['sha'], merge_commit_diff_mode: merge_commit_diff_mode)
+          repository.find_changed_paths(['sha'], merge_commit_diff_mode: passed_value)
         end
 
         it 'passes the value on to the commit client' do
           expect(gitaly_commit_client)
             .to have_received(:find_changed_paths)
-            .with(['sha'], merge_commit_diff_mode: merge_commit_diff_mode, find_renames: false)
-        end
-      end
-
-      context 'find_names is included' do
-        let(:find_renames) { true }
-
-        before do
-          repository.find_changed_paths(['sha'], find_renames: find_renames)
-        end
-
-        it 'passes the value on to the commit client' do
-          expect(gitaly_commit_client)
-            .to have_received(:find_changed_paths)
-            .with(['sha'], merge_commit_diff_mode: nil, find_renames: find_renames)
+            .with(['sha'], merge_commit_diff_mode: passed_value)
         end
       end
     end
@@ -2154,29 +2107,10 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
     end
   end
 
-  describe '#add_branch' do
-    let_it_be(:project) { create(:project, :repository) }
-    let(:repository) { project.repository.raw }
-    let(:branch_name) { "branch-to-create" }
-
-    before do
-      project.add_developer(user)
-    end
-
-    it "adds the branch and passes skip_ci to gitaly_operation_client" do
-      expect(repository.gitaly_operation_client).to receive(:user_create_branch)
-        .with(branch_name, user, 'HEAD', skip_ci: true)
-        .and_call_original
-
-      repository.add_branch(branch_name, user: user, target: 'HEAD', skip_ci: true)
-    end
-  end
-
   describe '#rm_branch' do
     let(:project) { create(:project, :repository) }
     let(:repository) { project.repository.raw }
     let(:branch_name) { "to-be-deleted-soon" }
-    let(:target_sha) { repository.commit(branch_name).sha }
 
     before do
       project.add_developer(user)
@@ -2184,7 +2118,7 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
     end
 
     it "removes the branch from the repo" do
-      repository.rm_branch(branch_name, user: user, target_sha: target_sha)
+      repository.rm_branch(branch_name, user: user)
 
       expect(repository.find_branch(branch_name)).to be_nil
     end
@@ -2565,6 +2499,7 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
 
   describe '#checksum' do
     it 'calculates the checksum for non-empty repo' do
+      expect(repository.checksum.length).to be(40)
       expect(Gitlab::Git.blank_ref?(repository.checksum)).to be false
     end
 
@@ -2698,7 +2633,7 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
 
   describe '#replicate' do
     let(:new_repository) do
-      described_class.new('test_second_storage', repository.relative_path, '', 'group/project')
+      Gitlab::Git::Repository.new('test_second_storage', repository.relative_path, '', 'group/project')
     end
 
     subject { new_repository.replicate(repository) }
@@ -3045,59 +2980,6 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
 
       it 'returns an empty set' do
         expect(generated_files).to eq Set.new
-      end
-    end
-  end
-
-  describe '#gitaly_diff_client' do
-    it 'instantiates a new DiffService class' do
-      expect(repository.gitaly_diff_client).to be_a(Gitlab::GitalyClient::DiffService)
-    end
-  end
-
-  describe '#cherry_pick' do
-    let(:commit) { mutable_repository.commit('7d3b0f7cff5f37573aea97cebfd5692ea1689924') }
-    let(:target_sha) { mutable_repository.commit.id }
-    let(:args) do
-      {
-        user: user,
-        message: 'message',
-        commit: commit,
-        branch_name: 'master',
-        target_sha: target_sha,
-        start_branch_name: 'master',
-        start_repository: mutable_repository
-      }
-    end
-
-    subject(:cherry_pick) do
-      mutable_repository.cherry_pick(**args)
-    end
-
-    it 'delegates to user_cherry_pick' do
-      expect_next_instance_of(Gitlab::GitalyClient::OperationService) do |service|
-        expect(service).to receive(:user_cherry_pick).with(a_hash_including(args)).and_call_original
-      end
-
-      cherry_pick
-    end
-
-    context 'when target_sha does not exist' do
-      let(:target_sha) { '0000000000000000000000000000000000000000' }
-
-      it 'raises an error' do
-        expect { cherry_pick }.to raise_error(Gitlab::Git::CommandError)
-      end
-    end
-
-    context 'when branch changes after target sha' do
-      before do
-        target_sha
-        mutable_project.repository.create_file(user, 'somefile', '', message: 'add a file', branch_name: 'master')
-      end
-
-      it 'raises an error' do
-        expect { cherry_pick }.to raise_error(Gitlab::Git::CommandError)
       end
     end
   end

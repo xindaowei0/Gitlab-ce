@@ -1,7 +1,7 @@
 <script>
 import { GlAlert, GlLink, GlSprintf } from '@gitlab/ui';
 import { sortBy } from 'lodash';
-import { localeDateFormat } from '~/lib/utils/datetime/locale_dateformat';
+import { formatDate } from '~/lib/utils/datetime/date_format_utility';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import { s__ } from '~/locale';
 import deployFreezesQuery from '../graphql/queries/deploy_freezes.query.graphql';
@@ -46,10 +46,10 @@ export default {
       return this.deployFreezes[0];
     },
     deployFreezeStartTime() {
-      return localeDateFormat.asDateTimeFull.format(this.nextDeployFreeze.startTime);
+      return formatDate(this.nextDeployFreeze.startTime);
     },
     deployFreezeEndTime() {
-      return localeDateFormat.asDateTimeFull.format(this.nextDeployFreeze.endTime);
+      return formatDate(this.nextDeployFreeze.endTime);
     },
   },
   i18n: {
@@ -57,7 +57,7 @@ export default {
       'Environments|A freeze period is in effect from %{startTime} to %{endTime}. Deployments might fail during this time. For more information, see the %{docsLinkStart}deploy freeze documentation%{docsLinkEnd}.',
     ),
   },
-  deployFreezeDocsPath: helpPagePath('user/project/releases/_index', {
+  deployFreezeDocsPath: helpPagePath('user/project/releases/index', {
     anchor: 'prevent-unintentional-releases-by-setting-a-deploy-freeze',
   }),
 };

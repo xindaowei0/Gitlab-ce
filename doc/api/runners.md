@@ -2,19 +2,17 @@
 stage: Verify
 group: Runner
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Runners API
 ---
 
-{{< details >}}
+# Runners API
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 This page describes endpoints for runners registered to an instance. To create a runner linked to the current user, see [Create a runner](users.md#create-a-runner-linked-to-a-user).
 
-[Pagination](rest/_index.md#pagination) is available on the following API endpoints (they return 20 items by default):
+[Pagination](rest/index.md#pagination) is available on the following API endpoints (they return 20 items by default):
 
 ```plaintext
 GET /runners
@@ -26,17 +24,19 @@ GET /groups/:id/runners
 
 ## Registration and authentication tokens
 
-To connect a runner with GitLab, you need two tokens.
+There are two tokens to take into account when connecting a runner with GitLab.
 
 | Token | Description |
 | ----- | ----------- |
-| Registration token | Token used to [register the runner](https://docs.gitlab.com/runner/register/). It can be [obtained through GitLab](../ci/runners/_index.md). |
-| Authentication token | Token used to authenticate the runner with the GitLab instance. The token is obtained automatically when you [register a runner](https://docs.gitlab.com/runner/register/) or by the Runners API when you manually [register a runner](#create-a-runner) or [reset the authentication token](#reset-runners-authentication-token-by-using-the-runner-id). You can also obtain the token by using the [`POST /user/runners`](users.md#create-a-runner-linked-to-a-user) endpoint. |
+| Registration token | Token used to [register the runner](https://docs.gitlab.com/runner/register/). It can be [obtained through GitLab](../ci/runners/index.md). |
+| Authentication token | Token used to authenticate the runner with the GitLab instance. It is obtained automatically when you [register a runner](https://docs.gitlab.com/runner/register/) or by the Runner API when you manually [register a runner](#create-an-instance-runner) or [reset the authentication token](#reset-runners-authentication-token-by-using-the-runner-id). You can also obtain the authentication token using [Create a runner](users.md#create-a-runner-linked-to-a-user) API method. |
 
-Here's an example of how you can use the tokens for runner registration:
+Here's an example of how the two tokens are used in runner registration:
 
-1. Register the runner by using the GitLab API with a registration token to receive an authentication token.
-1. Add the authentication token to the [runner's configuration file](https://docs.gitlab.com/runner/commands/#configuration-file):
+1. You register the runner via the GitLab API using a registration token, and an
+   authentication token is returned.
+1. You use that authentication token and add it to the
+   [runner's configuration file](https://docs.gitlab.com/runner/commands/#configuration-file):
 
    ```toml
    [[runners]]
@@ -51,7 +51,7 @@ Get a list of runners available to the user.
 
 Prerequisites:
 
-- You must be an administrator of or have the Owner role for the target namespace or project.
+- You must be an administrator of or have the Owner role in the target namespace or project.
 - For `instance_type`, you must be an administrator of the GitLab instance.
 
 ```plaintext
@@ -63,46 +63,34 @@ GET /runners?paused=true
 GET /runners?tag_list=tag1,tag2
 ```
 
-| Attribute        | Type         | Required | Description |
-|------------------|--------------|----------|-------------|
-| `scope`          | string       | no       | Deprecated: Use `type` or `status` instead. The scope of runners to return, one of: `active`, `paused`, `online` and `offline`; showing all runners if none provided |
-| `type`           | string       | no       | The type of runners to return, one of: `instance_type`, `group_type`, `project_type` |
-| `status`         | string       | no       | The status of runners to return, one of: `online`, `offline`, `stale`, or `never_contacted`.<br/>Other possible values are the deprecated `active` and `paused`.<br/>Requesting `offline` runners might also return `stale` runners because `stale` is included in `offline`. |
-| `paused`         | boolean      | no       | Whether to include only runners that are accepting or ignoring new jobs |
-| `tag_list`       | string array | no       | A list of runner tags |
-| `version_prefix` | string       | no       | The prefix of the version of the runners to return. For example, `15.0`, `14`, `16.1.241` |
+| Attribute        | Type         | Required | Description                                                                                                                                                                                                          |
+|------------------|--------------|----------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `scope`          | string       | no       | Deprecated: Use `type` or `status` instead. The scope of runners to return, one of: `active`, `paused`, `online` and `offline`; showing all runners if none provided                                                 |
+| `type`           | string       | no       | The type of runners to return, one of: `instance_type`, `group_type`, `project_type`                                                                                                                                 |
+| `status`         | string       | no       | The status of runners to return, one of: `online`, `offline`, `stale`, and `never_contacted`. `active` and `paused` are also possible values which were deprecated and will be removed in a future version of the REST API |
+| `paused`         | boolean      | no       | Whether to include only runners that are accepting or ignoring new jobs                                                                                                                                              |
+| `tag_list`       | string array | no       | A list of runner tags                                                                                                                                                                                                |
+| `version_prefix` | string       | no       | The prefix of the version of the runners to return. For example, `15.0`, `14`, `16.1.241`                                                                                                                            |
 
 ```shell
 curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/runners"
 ```
 
-{{< alert type="warning" >}}
+NOTE:
+The `active` and `paused` values in the `status` query parameter were deprecated
+and will be removed in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109). They are replaced by the `paused` query parameter.
 
-The `active` and `paused` values in the `status` query parameter are deprecated
-and scheduled for removal in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
-Use the `paused` query parameter instead.
+NOTE:
+The `active` attribute in the response was deprecated
+and will be removed in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109). It is replaced by the `paused` attribute.
 
-{{< /alert >}}
-
-{{< alert type="warning" >}}
-
-The `active` attribute in the response is deprecated
-and is scheduled for removal in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
-Use the `paused` attribute instead.
-
-{{< /alert >}}
-
-{{< alert type="warning" >}}
-
-The `ip_address` attribute in the response is deprecated
-[in GitLab 16.1](https://gitlab.com/gitlab-org/gitlab/-/issues/415159) and is scheduled for removal in
+NOTE:
+The `ip_address` attribute in the response was deprecated
+[in GitLab 16.1](https://gitlab.com/gitlab-org/gitlab/-/issues/415159) and will be removed in
 [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
-In GitLab 17.0, this attribute returns an empty string.
-The `ipAddress` attribute can be found inside the respective runner manager.
-It is only available through the GraphQL
-[`CiRunnerManager` type](graphql/reference/_index.md#cirunnermanager).
-
-{{< /alert >}}
+This attribute will start returning an empty string in GitLab 17.0.
+The `ipAddress` attribute can be found inside the respective runner manager, currently only available through the GraphQL
+[`CiRunnerManager` type](graphql/reference/index.md#cirunnermanager).
 
 Example response:
 
@@ -137,19 +125,16 @@ Example response:
 
 ## List all runners
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed, GitLab Dedicated
 
 Get a list of all runners in the GitLab instance (project and shared). Access
-is restricted to users with either administrator access or auditor access.
+is restricted to users with administrator access.
 
 Prerequisites:
 
-- You must be an administrator of or have the Owner role for the target namespace or project.
+- You must be an administrator of or have the Owner role in the target namespace or project.
 - For `instance_type`, you must be an administrator of the GitLab instance.
 
 ```plaintext
@@ -161,46 +146,34 @@ GET /runners/all?paused=true
 GET /runners/all?tag_list=tag1,tag2
 ```
 
-| Attribute        | Type         | Required | Description |
-|------------------|--------------|----------|-------------|
-| `scope`          | string       | no       | Deprecated: Use `type` or `status` instead. The scope of runners to return, one of: `specific`, `shared`, `active`, `paused`, `online` and `offline`; showing all runners if none provided |
-| `type`           | string       | no       | The type of runners to return, one of: `instance_type`, `group_type`, `project_type` |
-| `status`         | string       | no       | The status of runners to return, one of: `online`, `offline`, `stale`, or `never_contacted`.<br/>Other possible values are the deprecated `active` and `paused`.<br/>Requesting `offline` runners might also return `stale` runners because `stale` is included in `offline`. |
-| `paused`         | boolean      | no       | Whether to include only runners that are accepting or ignoring new jobs |
-| `tag_list`       | string array | no       | A list of runner tags |
-| `version_prefix` | string       | no       | The prefix of the version of the runners to return. For example, `15.0`, `16.1.241` |
+| Attribute        | Type         | Required | Description                                                                                                                                                                                                             |
+|------------------|--------------|----------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `scope`          | string       | no       | Deprecated: Use `type` or `status` instead. The scope of runners to return, one of: `specific`, `shared`, `active`, `paused`, `online` and `offline`; showing all runners if none provided                              |
+| `type`           | string       | no       | The type of runners to return, one of: `instance_type`, `group_type`, `project_type`                                                                                                                                    |
+| `status`         | string       | no       | The status of runners to return, one of: `online`, `offline`, `stale`, and `never_contacted`. `active` and `paused` are also possible values which were deprecated and will be removed in a future version of the REST API    |
+| `paused`         | boolean      | no       | Whether to include only runners that are accepting or ignoring new jobs                                                                                                                                                 |
+| `tag_list`       | string array | no       | A list of runner tags                                                                                                                                                                                                   |
+| `version_prefix` | string       | no       | The prefix of the version of the runners to return. For example, `15.0`, `16.1.241`                                                                                                                               |
 
 ```shell
 curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/runners/all"
 ```
 
-{{< alert type="warning" >}}
+NOTE:
+The `active` and `paused` values in the `status` query parameter were deprecated
+and will be removed in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109). They are replaced by the `paused` query parameter.
 
-The `active` and `paused` values in the `status` query parameter are deprecated
-and are scheduled for removal in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
-Use the `paused` query parameter instead.
+NOTE:
+The `active` attribute in the response was deprecated
+and will be removed in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109). It is replaced by the `paused` attribute.
 
-{{< /alert >}}
-
-{{< alert type="warning" >}}
-
-The `active` attribute in the response is deprecated
-and is scheduled for removal in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
-Use the `paused` attribute instead.
-
-{{< /alert >}}
-
-{{< alert type="warning" >}}
-
-The `ip_address` attribute in the response is deprecated
-[in GitLab 16.1](https://gitlab.com/gitlab-org/gitlab/-/issues/415159) and is scheduled for removal in
+NOTE:
+The `ip_address` attribute in the response was deprecated
+[in GitLab 16.1](https://gitlab.com/gitlab-org/gitlab/-/issues/415159) and will be removed in
 [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
-In GitLab 17.0, this attribute returns an empty string.
-The `ipAddress` attribute can be found inside the respective runner manager.
-It is only available through the GraphQL
-[`CiRunnerManager` type](graphql/reference/_index.md#cirunnermanager).
-
-{{< /alert >}}
+This attribute will start returning an empty string in GitLab 17.0.
+The `ipAddress` attribute can be found inside the respective runner manager, currently only available through the GraphQL
+[`CiRunnerManager` type](graphql/reference/index.md#cirunnermanager).
 
 Example response:
 
@@ -257,61 +230,54 @@ Example response:
 ]
 ```
 
-To view more than the first 20 runners, use [pagination](rest/_index.md#pagination).
+To view more than the first 20 runners, use [pagination](rest/index.md#pagination).
 
 ## Get runner's details
 
 Get details of a runner.
 
-Instance runner details through this endpoint are available to all authenticated users.
+Instance-level runner details via this endpoint are available to all authenticated users.
 
 Prerequisites:
 
-- You must have at least the Developer role for the target namespace or project.
+- You must at least the Developer role in the target namespace or project.
 - An access token with the `manage_runner` scope and the appropriate role.
 
 ```plaintext
 GET /runners/:id
 ```
 
-| Attribute | Type    | Required | Description |
-|-----------|---------|----------|-------------|
-| `id`      | integer | yes      | The ID of a runner |
+| Attribute | Type    | Required | Description         |
+|-----------|---------|----------|---------------------|
+| `id`      | integer | yes      | The ID of a runner  |
 
 ```shell
 curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/runners/6"
 ```
 
-{{< alert type="warning" >}}
+NOTE:
+The `token` attribute in the response was deprecated [in GitLab 12.10](https://gitlab.com/gitlab-org/gitlab/-/issues/214320)
+and removed in [GitLab 13.0](https://gitlab.com/gitlab-org/gitlab/-/issues/214322).
 
-The `active` attribute in the response is deprecated
-and is scheduled for removal in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
-Use the `paused` attribute instead.
+NOTE:
+The `active` attribute in the response was deprecated
+and will be removed in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109). It is replaced by the `paused` attribute.
 
-{{< /alert >}}
-
-{{< alert type="warning" >}}
-
-The `ip_address` attribute in the response is deprecated
-[in GitLab 16.1](https://gitlab.com/gitlab-org/gitlab/-/issues/415159) and is scheduled for removal in
+NOTE:
+The `ip_address` attribute in the response was deprecated
+[in GitLab 16.1](https://gitlab.com/gitlab-org/gitlab/-/issues/415159) and will be removed in
 [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
-In GitLab 17.0, this attribute returns an empty string.
-The `ipAddress` attribute can be found inside the respective runner manager.
-It is only available through the GraphQL
-[`CiRunnerManager` type](graphql/reference/_index.md#cirunnermanager).
+This attribute will start returning an empty string in GitLab 17.0.
+The `ipAddress` attribute can be found inside the respective runner manager, currently only available through the GraphQL
+[`CiRunnerManager` type](graphql/reference/index.md#cirunnermanager).
 
-{{< /alert >}}
-
-{{< alert type="note" >}}
-
-The `version`, `revision`, `platform`, and `architecture` attributes in the response are deprecated
-[in GitLab 17.0](https://gitlab.com/gitlab-org/gitlab/-/issues/457128) and are scheduled for removal in
+NOTE:
+The `version`, `revision`, `platform`, and `architecture` attributes in the response were deprecated
+[in GitLab 17.0](https://gitlab.com/gitlab-org/gitlab/-/issues/457128) and will be removed in
 [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
-The same attributes can be found inside the respective runner manager.
-It is only available through the GraphQL
-[`CiRunnerManager` type](graphql/reference/_index.md#cirunnermanager).
-
-{{< /alert >}}
+These attributes will start returning an empty string in GitLab 18.0.
+The same attributes can be found inside the respective runner manager, currently only available through the GraphQL
+[`CiRunnerManager` type](graphql/reference/index.md#cirunnermanager).
 
 Example response:
 
@@ -362,47 +328,43 @@ PUT /runners/:id
 Prerequisites:
 
 - For `instance_type`, you must be an administrator of the GitLab instance.
-- For `group_type`, you must have the Owner role for the target namespace.
-- For `project_type`, you must have at least the Maintainer role for the target project.
+- For `group_type`, you must have the Owner role in the target namespace.
+- For `project_type`, you must have at least the Maintainer role in the target project.
 - An access token with the `manage_runner` scope and the appropriate role.
 
-| Attribute          | Type    | Required | Description |
-|--------------------|---------|----------|-------------|
-| `id`               | integer | yes      | The ID of a runner |
-| `description`      | string  | no       | The description of the runner |
+| Attribute          | Type    | Required | Description                                                                                     |
+|--------------------|---------|----------|-------------------------------------------------------------------------------------------------|
+| `id`               | integer | yes      | The ID of a runner                                                                              |
+| `description`      | string  | no       | The description of the runner                                                                   |
 | `active`           | boolean | no       | Deprecated: Use `paused` instead. Flag indicating whether the runner is allowed to receive jobs |
-| `paused`           | boolean | no       | Specifies if the runner should ignore new jobs |
-| `tag_list`         | array   | no       | The list of tags for the runner |
-| `run_untagged`     | boolean | no       | Specifies if the runner can execute untagged jobs |
-| `locked`           | boolean | no       | Specifies if the runner is locked |
-| `access_level`     | string  | no       | The access level of the runner; `not_protected` or `ref_protected` |
-| `maximum_timeout`  | integer | no       | Maximum timeout that limits the amount of time (in seconds) that runners can run jobs |
-| `maintenance_note` | string  | no       | Free-form maintenance notes for the runner (1024 characters) |
+| `paused`           | boolean | no       | Specifies if the runner should ignore new jobs                                             |
+| `tag_list`         | array   | no       | The list of tags for the runner                                                                 |
+| `run_untagged`     | boolean | no       | Specifies if the runner can execute untagged jobs                                          |
+| `locked`           | boolean | no       | Specifies if the runner is locked                                                          |
+| `access_level`     | string  | no       | The access level of the runner; `not_protected` or `ref_protected`                              |
+| `maximum_timeout`  | integer | no       | Maximum timeout that limits the amount of time (in seconds) that runners can run jobs           |
+| `maintenance_note` | string  | no       | Free-form maintenance notes for the runner (1024 characters)                                    |
 
 ```shell
 curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/runners/6" \
      --form "description=test-1-20150125-test" --form "tag_list=ruby,mysql,tag1,tag2"
 ```
 
-{{< alert type="warning" >}}
+NOTE:
+The `token` attribute in the response was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/214320) in GitLab 12.10
+and [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/214322) in GitLab 13.0.
 
-The `active` query parameter is deprecated
-and is scheduled for removal in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
-Use the `paused` attribute instead.
+NOTE:
+The `active` query parameter was deprecated
+and will be removed in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109). It is replaced by the `paused` attribute.
 
-{{< /alert >}}
-
-{{< alert type="warning" >}}
-
-The `ip_address` attribute in the response is deprecated
-[in GitLab 16.1](https://gitlab.com/gitlab-org/gitlab/-/issues/415159) and is scheduled for removal in
+NOTE:
+The `ip_address` attribute in the response was deprecated
+[in GitLab 16.1](https://gitlab.com/gitlab-org/gitlab/-/issues/415159) and will be removed in
 [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
-In GitLab 17.0, this attribute returns an empty string.
-The `ipAddress` attribute can be found inside the respective runner manager.
-It is only available through the GraphQL
-[`CiRunnerManager` type](graphql/reference/_index.md#cirunnermanager).
-
-{{< /alert >}}
+This attribute will start returning an empty string in GitLab 17.0.
+The `ipAddress` attribute can be found inside the respective runner manager, currently only available through the GraphQL
+[`CiRunnerManager` type](graphql/reference/index.md#cirunnermanager).
 
 Example response:
 
@@ -450,8 +412,8 @@ Pause a runner.
 Prerequisites:
 
 - For `instance_type`, you must be an administrator of the GitLab instance.
-- For `group_type`, you must have the Owner role for the target namespace.
-- For `project_type`, you must have at least the Maintainer role for the target project.
+- For `group_type`, you must have the Owner role in the target namespace.
+- For `project_type`, you must have at least the Maintainer role in the target project.
 - An access token with the `manage_runner` scope and the appropriate role.
 
 ```plaintext
@@ -463,9 +425,9 @@ PUT --form "paused=true" /runners/:runner_id
 PUT --form "active=false" /runners/:runner_id
 ```
 
-| Attribute   | Type    | Required | Description |
-|-------------|---------|----------|-------------|
-| `runner_id` | integer | yes      | The ID of a runner |
+| Attribute   | Type    | Required | Description         |
+|-------------|---------|----------|---------------------|
+| `runner_id` | integer | yes      | The ID of a runner  |
 
 ```shell
 curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" \
@@ -478,15 +440,13 @@ curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" \
      --form "active=false"  "https://gitlab.example.com/api/v4/runners/6"
 ```
 
-{{< alert type="warning" >}}
-
-The `active` form attribute is deprecated
-and is scheduled for removal in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
-Use the `paused` attribute instead.
-
-{{< /alert >}}
+NOTE:
+The `active` form attribute was deprecated
+and will be removed in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109). It is replaced by the `paused` attribute.
 
 ## List jobs processed by a runner
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab-foss/-/merge_requests/15432) in GitLab 10.3.
 
 List jobs that are being processed or were processed by the specified runner. The list of jobs is limited
 to projects where the user has at least the Reporter role.
@@ -495,9 +455,9 @@ to projects where the user has at least the Reporter role.
 GET /runners/:id/jobs
 ```
 
-| Attribute   | Type    | Required | Description |
-|-------------|---------|----------|-------------|
-| `id`        | integer | yes      | The ID of a runner |
+| Attribute   | Type    | Required | Description         |
+|-------------|---------|----------|---------------------|
+| `id`        | integer | yes      | The ID of a runner  |
 | `system_id` | string  | no       | System ID of the machine where the runner manager is running |
 | `status`    | string  | no       | Status of the job; one of: `running`, `success`, `failed`, `canceled` |
 | `order_by`  | string  | no       | Order jobs by `id` |
@@ -535,6 +495,7 @@ Example response:
             "bio": null,
             "location": null,
             "public_email": "",
+            "skype": "",
             "linkedin": "",
             "twitter": "",
             "website_url": "",
@@ -576,61 +537,13 @@ Example response:
 ]
 ```
 
-## List runner's managers
-
-List all the managers of a runner.
-
-```plaintext
-GET /runners/:id/managers
-```
-
-| Attribute | Type    | Required | Description |
-|-----------|---------|----------|-------------|
-| `id`      | integer | yes      | The ID of a runner |
-
-```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/runners/1/managers"
-```
-
-Example response:
-
-```json
-[
-    {
-      "id": 1,
-      "system_id": "s_89e5e9956577",
-      "version": "16.11.1",
-      "revision": "535ced5f",
-      "platform": "linux",
-      "architecture": "amd64",
-      "created_at": "2024-06-09T11:12:02.507Z",
-      "contacted_at": "2024-06-09T06:30:09.355Z",
-      "ip_address": "127.0.0.1",
-      "status": "offline"
-    },
-    {
-        "id": 2,
-        "system_id": "runner-2",
-        "version": "16.11.0",
-        "revision": "91a27b2a",
-        "platform": "linux",
-        "architecture": "amd64",
-        "created_at": "2024-06-09T09:12:02.507Z",
-      "contacted_at": "2024-06-09T06:30:09.355Z",
-        "ip_address": "127.0.0.1",
-        "status": "offline",
-
-    }
-]
-```
-
 ## List project's runners
 
-List all runners available in the project, including from ancestor groups and [any allowed instance runners](../ci/runners/runners_scope.md#enable-instance-runners-for-a-project).
+List all runners available in the project, including from ancestor groups and [any allowed shared runners](../ci/runners/runners_scope.md#enable-instance-runners-for-a-project).
 
 Prerequisites:
 
-- You must be an administrator of or have at least the Maintainer role for the target project.
+- You must be an administrator of or have at least the Maintainer role in the target project.
 
 ```plaintext
 GET /projects/:id/runners
@@ -641,47 +554,35 @@ GET /projects/:id/runners/all?paused=true
 GET /projects/:id/runners?tag_list=tag1,tag2
 ```
 
-| Attribute        | Type           | Required | Description |
-|------------------|----------------|----------|-------------|
-| `id`             | integer/string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) |
-| `scope`          | string         | no       | Deprecated: Use `type` or `status` instead. The scope of runners to return, one of: `active`, `paused`, `online` and `offline`; showing all runners if none provided |
-| `type`           | string         | no       | The type of runners to return, one of: `instance_type`, `group_type`, `project_type` |
-| `status`         | string         | no       | The status of runners to return, one of: `online`, `offline`, `stale`, or `never_contacted`.<br/>Other possible values are the deprecated `active` and `paused`.<br/>Requesting `offline` runners might also return `stale` runners because `stale` is included in `offline`. |
-| `paused`         | boolean        | no       | Whether to include only runners that are accepting or ignoring new jobs |
-| `tag_list`       | string array   | no       | A list of runner tags |
-| `version_prefix` | string         | no       | The prefix of the version of the runners to return. For example, `15.0`, `14`, `16.1.241` |
+| Attribute        | Type           | Required | Description                                                                                                                                                                                                          |
+|------------------|----------------|----------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `id`             | integer/string | yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding) owned by the authenticated user                                                                                                  |
+| `scope`          | string         | no       | Deprecated: Use `type` or `status` instead. The scope of runners to return, one of: `active`, `paused`, `online` and `offline`; showing all runners if none provided                                                 |
+| `type`           | string         | no       | The type of runners to return, one of: `instance_type`, `group_type`, `project_type`                                                                                                                                 |
+| `status`         | string       | no       | The status of runners to return, one of: `online`, `offline`, `stale`, and `never_contacted`. `active` and `paused` are also possible values which were deprecated and will be removed in a future version of the REST API    |
+| `paused`         | boolean        | no       | Whether to include only runners that are accepting or ignoring new jobs                                                                                                                                              |
+| `tag_list`       | string array   | no       | A list of runner tags                                                                                                                                                                                                |
+| `version_prefix` | string         | no       | The prefix of the version of the runners to return. For example, `15.0`, `14`, `16.1.241`                                                                                                                            |
 
 ```shell
 curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/9/runners"
 ```
 
-{{< alert type="warning" >}}
+NOTE:
+The `active` and `paused` values in the `status` query parameter were deprecated
+and will be removed in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109). They are replaced by the `paused` query parameter.
 
-The `active` and `paused` values in the `status` query parameter are deprecated
-and are scheduled for removal in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
-Use the `paused` query parameter instead.
+NOTE:
+The `active` attribute in the response was deprecated
+and will be removed in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109). It is replaced by the `paused` attribute.
 
-{{< /alert >}}
-
-{{< alert type="warning" >}}
-
-The `active` attribute in the response is deprecated
-and is scheduled for removal in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
-Use the `paused` attribute instead.
-
-{{< /alert >}}
-
-{{< alert type="warning" >}}
-
-The `ip_address` attribute in the response is deprecated
-[in GitLab 16.1](https://gitlab.com/gitlab-org/gitlab/-/issues/415159) and is scheduled for removal in
+NOTE:
+The `ip_address` attribute in the response was deprecated
+[in GitLab 16.1](https://gitlab.com/gitlab-org/gitlab/-/issues/415159) and will be removed in
 [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
-In GitLab 17.0, this attribute returns an empty string in GitLab 17.0.
-The `ipAddress` attribute can be found inside the respective runner manager.
-It is only available through the GraphQL
-[`CiRunnerManager` type](graphql/reference/_index.md#cirunnermanager).
-
-{{< /alert >}}
+This attribute will start returning an empty string in GitLab 17.0.
+The `ipAddress` attribute can be found inside the respective runner manager, currently only available through the GraphQL
+[`CiRunnerManager` type](graphql/reference/index.md#cirunnermanager).
 
 Example response:
 
@@ -714,40 +615,37 @@ Example response:
 ]
 ```
 
-## Assign a runner to project
+## Enable a runner in project
 
-Assign an available project runner to the project.
+Enable an available project runner in the project.
 
 Prerequisites:
 
 - For `instance_type`, you must be an administrator of the GitLab instance.
-- For `group_type`, you must have the Owner role for the target namespace.
-- For `project_type`, you must have at least the Maintainer role for the target project.
+- For `group_type`, you must have the Owner role in the target namespace.
+- For `project_type`, you must have at least the Maintainer role in the target project.
 
 ```plaintext
 POST /projects/:id/runners
 ```
 
-| Attribute   | Type           | Required | Description |
-|-------------|----------------|----------|-------------|
-| `id`        | integer/string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) |
-| `runner_id` | integer        | yes      | The ID of a runner |
+| Attribute   | Type    | Required | Description         |
+|-------------|---------|----------|---------------------|
+| `id`        | integer/string | yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding) owned by the authenticated user |
+| `runner_id` | integer | yes      | The ID of a runner  |
 
 ```shell
 curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/9/runners" \
      --form "runner_id=9"
 ```
 
-{{< alert type="warning" >}}
-
-The `ip_address` attribute in the response is deprecated
-[in GitLab 16.1](https://gitlab.com/gitlab-org/gitlab/-/issues/415159) and is scheduled for removal in
+NOTE:
+The `ip_address` attribute in the response was deprecated
+[in GitLab 16.1](https://gitlab.com/gitlab-org/gitlab/-/issues/415159) and will be removed in
 [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
-In GitLab 17.0, this attribute returns an empty string.
-The `ipAddress` attribute can be found inside the respective runner manager. It is only available through the GraphQL
-[`CiRunnerManager` type](graphql/reference/_index.md#cirunnermanager).
-
-{{< /alert >}}
+This attribute will start returning an empty string in GitLab 17.0.
+The `ipAddress` attribute can be found inside the respective runner manager, currently only available through the GraphQL
+[`CiRunnerManager` type](graphql/reference/index.md#cirunnermanager).
 
 Example response:
 
@@ -765,26 +663,26 @@ Example response:
 }
 ```
 
-## Unassign a runner from project
+## Disable a runner from project
 
-Unassign a project runner from the project.
-You cannot unassign a runner from the owner project. If you attempt this action, an error occurs.
-Use the call to [delete a runner](#delete-a-runner) instead.
+Disable a project runner from the project. It works only if the project isn't
+the only project associated with the specified runner. If so, an error is
+returned. Use the call to [delete a runner](#delete-a-runner) instead.
 
 Prerequisites:
 
 - For `instance_type`, you must be an administrator of the GitLab instance.
-- For `group_type`, you must have the Owner role for the target namespace.
-- For `project_type`, you must have at least the Maintainer role for the target project.
+- For `group_type`, you must have the Owner role in the target namespace.
+- For `project_type`, you must have at least the Maintainer role in the target project.
 
 ```plaintext
 DELETE /projects/:id/runners/:runner_id
 ```
 
-| Attribute   | Type           | Required | Description |
-|-------------|----------------|----------|-------------|
-| `id`        | integer/string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) |
-| `runner_id` | integer        | yes      | The ID of a runner |
+| Attribute   | Type    | Required | Description         |
+|-------------|---------|----------|---------------------|
+| `id`        | integer/string | yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding) owned by the authenticated user |
+| `runner_id` | integer | yes      | The ID of a runner  |
 
 ```shell
 curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/9/runners/9"
@@ -792,11 +690,11 @@ curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://git
 
 ## List group's runners
 
-List all runners available in the group and its ancestor groups, including [any allowed instance runners](../ci/runners/runners_scope.md#enable-instance-runners-for-a-group).
+List all runners available in the group as well as its ancestor groups, including [any allowed shared runners](../ci/runners/runners_scope.md#enable-instance-runners-for-a-group).
 
 Prerequisites:
 
-- You must be an administrator or have the Maintainer role for the target namespace.
+- You must be an administrator or have the Maintainer role of the target namespace.
 
 ```plaintext
 GET /groups/:id/runners
@@ -806,45 +704,34 @@ GET /groups/:id/runners/all?paused=true
 GET /groups/:id/runners?tag_list=tag1,tag2
 ```
 
-| Attribute        | Type         | Required | Description |
-|------------------|--------------|----------|-------------|
-| `id`             | integer      | yes      | The ID of the group |
-| `type`           | string       | no       | The type of runners to return, one of: `instance_type`, `group_type`, `project_type`. The `project_type` value is [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/351466) and is scheduled for removal in GitLab 15.0 |
-| `status`         | string       | no       | The status of runners to return, one of: `online`, `offline`, `stale`, or `never_contacted`.<br/>Other possible values are the deprecated `active` and `paused`.<br/>Requesting `offline` runners might also return `stale` runners because `stale` is included in `offline`. |
-| `paused`         | boolean      | no       | Whether to include only runners that are accepting or ignoring new jobs |
-| `tag_list`       | string array | no       | A list of runner tags |
-| `version_prefix` | string       | no       | The prefix of the version of the runners to return. For example, `15.0`, `14`, `16.1.241` |
+| Attribute        | Type           | Required | Description                                                                                                                                                                                                             |
+|------------------|----------------|----------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `id`             | integer        | yes      | The ID of the group owned by the authenticated user                                                                                                                                                                     |
+| `type`           | string         | no       | The type of runners to return, one of: `instance_type`, `group_type`, `project_type`. The `project_type` value is [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/351466) and will be removed in GitLab 15.0 |
+| `status`         | string         | no       | The status of runners to return, one of: `online`, `offline`, `stale`, and `never_contacted`. `active` and `paused` are also possible values which were deprecated and will be removed in a future version of the REST API    |
+| `paused`         | boolean        | no       | Whether to include only runners that are accepting or ignoring new jobs                                                                                                                                                 |
+| `tag_list`       | string array   | no       | A list of runner tags                                                                                                                                                                                                   |
+| `version_prefix` | string         | no       | The prefix of the version of the runners to return. For example, `15.0`, `14`, `16.1.241`                                                                                                                               |
 
 ```shell
 curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/9/runners"
 ```
 
-{{< alert type="warning" >}}
+NOTE:
+The `active` and `paused` values in the `status` query parameter were deprecated
+and will be removed in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109). They are replaced by the `paused` query parameter.
 
-The `active` and `paused` values in the `status` query parameter are deprecated
-and are scheduled for removal in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
-Use the `paused` query parameter instead.
+NOTE:
+The `active` attribute in the response was deprecated
+and will be removed in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109). It is replaced by the `paused` attribute.
 
-{{< /alert >}}
-
-{{< alert type="warning" >}}
-
-The `active` attribute in the response is deprecated
-and is scheduled for removal in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
-Use the `paused` attribute instead.
-
-{{< /alert >}}
-
-{{< alert type="warning" >}}
-
-The `ip_address` attribute in the response is deprecated
-[in GitLab 16.1](https://gitlab.com/gitlab-org/gitlab/-/issues/415159) and is scheduled for removal in
+NOTE:
+The `ip_address` attribute in the response was deprecated
+[in GitLab 16.1](https://gitlab.com/gitlab-org/gitlab/-/issues/415159) and will be removed in
 [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
-In GitLab, t attribute returns an empty string.
-The `ipAddress` attribute can be found inside the respective runner manager. It is only available through the GraphQL
-[`CiRunnerManager` type](graphql/reference/_index.md#cirunnermanager).
-
-{{< /alert >}}
+This attribute will start returning an empty string in GitLab 17.0.
+The `ipAddress` attribute can be found inside the respective runner manager, currently only available through the GraphQL
+[`CiRunnerManager` type](graphql/reference/index.md#cirunnermanager).
 
 Example response:
 
@@ -889,37 +776,28 @@ Example response:
 ]
 ```
 
-## Create a runner
+## Create an instance runner
 
-{{< alert type="warning" >}}
-
-This endpoint returns an `HTTP 410 Gone` status code if registration with runner registration tokens
-is disabled in the project or group settings. If registration with runner registration tokens
-is disabled, use the [`POST /user/runners`](users.md#create-a-runner-linked-to-a-user) endpoint
-to create and register runners instead.
-
-{{< /alert >}}
-
-Create a runner with a runner registration token.
+Create a runner for the instance.
 
 ```plaintext
 POST /runners
 ```
 
-| Attribute          | Type         | Required | Description |
-|--------------------|--------------|----------|-------------|
-| `token`            | string       | yes      | [Registration token](#registration-and-authentication-tokens) |
-| `description`      | string       | no       | Description of the runner |
-| `info`             | hash         | no       | Runner's metadata. You can include `name`, `version`, `revision`, `platform`, and `architecture`, but only `version`, `platform`, and `architecture` are displayed in the **Admin** area of the UI |
-| `active`           | boolean      | no       | Deprecated: Use `paused` instead. Specifies if the runner is allowed to receive new jobs |
-| `paused`           | boolean      | no       | Specifies if the runner should ignore new jobs |
-| `locked`           | boolean      | no       | Specifies if the runner should be locked for the current project |
-| `run_untagged`     | boolean      | no       | Specifies if the runner should handle untagged jobs |
-| `tag_list`         | string array | no       | A list of runner tags |
-| `access_level`     | string       | no       | The access level of the runner; `not_protected` or `ref_protected` |
-| `maximum_timeout`  | integer      | no       | Maximum timeout that limits the amount of time (in seconds) that runners can run jobs |
-| `maintainer_note`  | string       | no       | [Deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/350730), see `maintenance_note` |
-| `maintenance_note` | string       | no       | Free-form maintenance notes for the runner (1024 characters) |
+| Attribute          | Type         | Required | Description                                                                                                                                                                                    |
+|--------------------|--------------|----------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `token`            | string       | yes      | [Registration token](#registration-and-authentication-tokens)                                                                                                                                  |
+| `description`      | string       | no       | Description of the runner                                                                                                                                                                      |
+| `info`             | hash         | no       | Runner's metadata. You can include `name`, `version`, `revision`, `platform`, and `architecture`, but only `version`, `platform`, and `architecture` are displayed in the Admin Area of the UI |
+| `active`           | boolean      | no       | Deprecated: Use `paused` instead. Specifies if the runner is allowed to receive new jobs                                                                                                       |
+| `paused`           | boolean      | no       | Specifies if the runner should ignore new jobs                                                                                                                                                 |
+| `locked`           | boolean      | no       | Specifies if the runner should be locked for the current project                                                                                                                               |
+| `run_untagged`     | boolean      | no       | Specifies if the runner should handle untagged jobs                                                                                                                                            |
+| `tag_list`         | string array | no       | A list of runner tags                                                                                                                                                                          |
+| `access_level`     | string       | no       | The access level of the runner; `not_protected` or `ref_protected`                                                                                                                             |
+| `maximum_timeout`  | integer      | no       | Maximum timeout that limits the amount of time (in seconds) that runners can run jobs                                                                                                          |
+| `maintainer_note`  | string       | no       | [Deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/350730), see `maintenance_note`                                                                                                     |
+| `maintenance_note` | string       | no       | Free-form maintenance notes for the runner (1024 characters)                                                                                                                                   |
 
 ```shell
 curl --request POST "https://gitlab.example.com/api/v4/runners" \
@@ -929,11 +807,11 @@ curl --request POST "https://gitlab.example.com/api/v4/runners" \
 
 Response:
 
-| Status | Description |
-|--------|-------------|
-| 201    | Runner was created |
-| 403    | Invalid runner registration token |
-| 410    | Runner registration disabled |
+| Status    | Description                       |
+|-----------|-----------------------------------|
+| 201       | Runner was created                |
+| 403       | Invalid runner registration token |
+| 410       | Runner registration disabled      |
 
 Example response:
 
@@ -947,10 +825,10 @@ Example response:
 
 ## Delete a runner
 
-You can delete a runner by specifying the:
+There are two ways to delete a runner:
 
-- Runner ID
-- Runner's authentication token
+- By specifying the runner ID.
+- By specifying the runner's authentication token.
 
 ### Delete a runner by ID
 
@@ -959,17 +837,17 @@ To delete the runner by ID, use your access token with the runner's ID:
 Prerequisites:
 
 - For `instance_type`, you must be an administrator of the GitLab instance.
-- For `group_type`, you must have the Owner role for the target namespace.
-- For `project_type`, you must have at least the Maintainer role for the target project.
+- For `group_type`, you must have the Owner role in the target namespace.
+- For `project_type`, you must have at least the Maintainer role in the target project.
 - An access token with the `manage_runner` scope and the appropriate role.
 
 ```plaintext
 DELETE /runners/:id
 ```
 
-| Attribute | Type    | Required | Description |
-|-----------|---------|----------|-------------|
-| `id`      | integer | yes      | The ID of a runner. The ID is visible in the UI under **Settings > CI/CD**. Expand **Runners**, and below **Remove Runner** is an ID preceded by the pound sign, for example, `#6`. |
+| Attribute   | Type    | Required | Description         |
+|-------------|---------|----------|---------------------|
+| `id`        | integer | yes      | The ID of a runner. The ID is visible in the UI under **Settings > CI/CD**. Expand **Runners**, and below the **Remove Runner** button is an ID preceded by the pound sign, for example, `#6`. |
 
 ```shell
 curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/runners/6"
@@ -981,16 +859,16 @@ To delete the runner by using its authentication token:
 
 Prerequisites:
 
-- You must be an administrator of or have the Owner role for the target namespace or project.
+- You must be an administrator of or have the Owner role in the target namespace or project.
 - For `instance_type`, you must be an administrator of the GitLab instance.
 
 ```plaintext
 DELETE /runners
 ```
 
-| Attribute | Type   | Required | Description |
-|-----------|--------|----------|-------------|
-| `token`   | string | yes      | The runner's [authentication token](#registration-and-authentication-tokens). |
+| Attribute   | Type    | Required | Description         |
+|-------------|---------|----------|---------------------|
+| `token`     | string  | yes      | The runner's [authentication token](#registration-and-authentication-tokens). |
 
 ```shell
 curl --request DELETE "https://gitlab.example.com/api/v4/runners" \
@@ -999,9 +877,9 @@ curl --request DELETE "https://gitlab.example.com/api/v4/runners" \
 
 Response:
 
-| Status | Description |
-|--------|-------------|
-| 204    | Runner was deleted |
+| Status    | Description                     |
+|-----------|---------------------------------|
+| 204       | Runner was deleted              |
 
 ## Verify authentication for a registered runner
 
@@ -1011,10 +889,10 @@ Validates authentication credentials for a registered runner.
 POST /runners/verify
 ```
 
-| Attribute   | Type   | Required | Description |
-|-------------|--------|----------|-------------|
-| `token`     | string | yes      | The runner's [authentication token](#registration-and-authentication-tokens). |
-| `system_id` | string | no       | The runner's system identifier. This attribute is required if the `token` starts with `glrt-`. |
+| Attribute   | Type    | Required | Description                                                                                    |
+|-------------|---------|----------|------------------------------------------------------------------------------------------------|
+| `token`     | string  | yes      | The runner's [authentication token](#registration-and-authentication-tokens).                  |
+| `system_id` | string  | no       | The runner's system identifier. This attribute is required if the `token` starts with `glrt-`. |
 
 ```shell
 curl --request POST "https://gitlab.example.com/api/v4/runners/verify" \
@@ -1023,10 +901,10 @@ curl --request POST "https://gitlab.example.com/api/v4/runners/verify" \
 
 Response:
 
-| Status | Description |
-|--------|-------------|
-| 200    | Credentials are valid |
-| 403    | Credentials are invalid |
+| Status    | Description                     |
+|-----------|---------------------------------|
+| 200       | Credentials are valid           |
+| 403       | Credentials are invalid         |
 
 Example response:
 
@@ -1040,18 +918,8 @@ Example response:
 
 ## Reset instance's runner registration token
 
-{{< alert type="warning" >}}
-
-The option to pass runner registration tokens and support for certain configuration arguments are
-[deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/380872) in GitLab 15.6 and is planned for removal in GitLab 20.0.
-Use the [runner creation workflow](https://docs.gitlab.com/runner/register/#register-with-a-runner-authentication-token)
-to generate an authentication token to register runners. This process provides full
-traceability of runner ownership and enhances your runner fleet's security.
-
-For more information, see
-[Migrating to the new runner registration workflow](../ci/runners/new_creation_workflow.md).
-
-{{< /alert >}}
+WARNING:
+Runner registration tokens, and support for certain configuration arguments, were [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/380872) in GitLab 15.6 and will be removed in GitLab 17.0. After GitLab 17.0, you will no longer be able to reset runner registration tokens and the `reset_registration_token` endpoint will not function.
 
 Reset the runner registration token for the GitLab instance.
 
@@ -1066,17 +934,8 @@ curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" \
 
 ## Reset project's runner registration token
 
-{{< alert type="warning" >}}
-
-The option to pass runner registration tokens and support for certain configuration arguments are
-[deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/380872) in GitLab 15.6 and is planned for removal in GitLab 20.0.
-Use the [runner creation workflow](https://docs.gitlab.com/runner/register/#register-with-a-runner-authentication-token)
-to generate an authentication token to register runners. This process provides full
-traceability of runner ownership and enhances your runner fleet's security.
-For more information, see
-[Migrating to the new runner registration workflow](../ci/runners/new_creation_workflow.md).
-
-{{< /alert >}}
+WARNING:
+Runner registration tokens, and support for certain configuration arguments, were [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/380872) in GitLab 15.6 and will be removed in GitLab 17.0. After GitLab 17.0, you will no longer be able to reset runner registration tokens and the `reset_registration_token` endpoint will not function.
 
 Reset the runner registration token for a project.
 
@@ -1091,17 +950,8 @@ curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" \
 
 ## Reset group's runner registration token
 
-{{< alert type="warning" >}}
-
-The option to pass runner registration tokens and support for certain configuration arguments are
-[deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/380872) in GitLab 15.6 and is planned for removal in GitLab 20.0.
-Use the [runner creation workflow](https://docs.gitlab.com/runner/register/#register-with-a-runner-authentication-token)
-to generate an authentication token to register runners. This process provides full
-traceability of runner ownership and enhances your runner fleet's security.
-For more information, see
-[Migrating to the new runner registration workflow](../ci/runners/new_creation_workflow.md).
-
-{{< /alert >}}
+WARNING:
+Runner registration tokens, and support for certain configuration arguments, were [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/380872) in GitLab 15.6 and will be removed in GitLab 17.0. After GitLab 17.0, you will no longer be able to reset runner registration tokens and the `reset_registration_token` endpoint will not function.
 
 Reset the runner registration token for a group.
 
@@ -1121,17 +971,17 @@ Reset the runner's authentication token by using its runner ID.
 Prerequisites:
 
 - For `instance_type`, you must be an administrator of the GitLab instance.
-- For `group_type`, you must have the Owner role for the target namespace.
-- For `project_type`, you must have at least the Maintainer role for the target project.
+- For `group_type`, you must have the Owner role in the target namespace.
+- For `project_type`, you must have at least the Maintainer role in the target project.
 - An access token with the `manage_runner` scope and the appropriate role.
 
 ```plaintext
 POST /runners/:id/reset_authentication_token
 ```
 
-| Attribute | Type    | Required | Description |
-|-----------|---------|----------|-------------|
-| `id`      | integer | yes      | The ID of a runner |
+| Attribute | Type    | Required | Description         |
+|-----------|---------|----------|---------------------|
+| `id`      | integer | yes      | The ID of a runner  |
 
 ```shell
 curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" \
@@ -1151,13 +1001,18 @@ Example response:
 
 Reset the runner's authentication token by using the current token's value as an input.
 
+Prerequisites:
+
+- You must be an administrator of or have the Owner role in the target namespace or project.
+- For `instance_type`, you must be an administrator of the GitLab instance.
+
 ```plaintext
 POST /runners/reset_authentication_token
 ```
 
-| Attribute | Type   | Required | Description |
-|-----------|--------|----------|-------------|
-| `token`   | string | yes      | The authentication token of the runner |
+| Attribute | Type    | Required | Description                            |
+|-----------|---------|----------|----------------------------------------|
+| `token`   | string  | yes      | The authentication token of the runner |
 
 ```shell
 curl --request POST --form "token=<current token>" \

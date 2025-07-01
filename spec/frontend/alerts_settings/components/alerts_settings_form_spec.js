@@ -1,7 +1,17 @@
-import { GlForm, GlToggle, GlFormTextarea, GlTab, GlLink, GlModal } from '@gitlab/ui';
+import {
+  GlForm,
+  GlFormSelect,
+  GlFormInput,
+  GlToggle,
+  GlFormTextarea,
+  GlTab,
+  GlLink,
+  GlModal,
+} from '@gitlab/ui';
+import { mount } from '@vue/test-utils';
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
-import { mountExtended } from 'helpers/vue_test_utils_helper';
+import { extendedWrapper } from 'helpers/vue_test_utils_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import MappingBuilder from '~/alerts_settings/components/alert_mapping_builder.vue';
 import AlertsSettingsForm from '~/alerts_settings/components/alerts_settings_form.vue';
@@ -48,29 +58,31 @@ describe('AlertsSettingsForm', () => {
       mockResolvers,
     );
 
-    wrapper = mountExtended(AlertsSettingsForm, {
-      apolloProvider,
-      propsData: {
-        loading: false,
-        canAddIntegration: true,
-        ...props,
-      },
-      provide: {
-        multiIntegrations,
-      },
-      mocks: {
-        $toast: {
-          show: mockToastShow,
+    wrapper = extendedWrapper(
+      mount(AlertsSettingsForm, {
+        apolloProvider,
+        propsData: {
+          loading: false,
+          canAddIntegration: true,
+          ...props,
         },
-      },
-    });
+        provide: {
+          multiIntegrations,
+        },
+        mocks: {
+          $toast: {
+            show: mockToastShow,
+          },
+        },
+      }),
+    );
 
     await waitForPromises();
   };
 
   const findForm = () => wrapper.findComponent(GlForm);
-  const findSelect = () => wrapper.find('select');
-  const findNameField = () => wrapper.findByTestId('integration-name-field');
+  const findSelect = () => wrapper.findComponent(GlFormSelect);
+  const findFormFields = () => wrapper.findAllComponents(GlFormInput);
   const findFormToggle = () => wrapper.findComponent(GlToggle);
   const findSamplePayloadSection = () => wrapper.findByTestId('sample-payload-section');
   const findResetPayloadModal = () => wrapper.findComponent(GlModal);
@@ -89,7 +101,7 @@ describe('AlertsSettingsForm', () => {
 
   const enableIntegration = (index, value = '') => {
     if (value !== '') {
-      findNameField().setValue(value);
+      findFormFields().at(index).setValue(value);
     }
 
     findFormToggle().vm.$emit('change', true);
@@ -108,20 +120,27 @@ describe('AlertsSettingsForm', () => {
       expect(findForm().exists()).toBe(true);
       expect(findSelect().exists()).toBe(true);
       expect(findMultiSupportText().exists()).toBe(false);
-      expect(findNameField().exists()).toBe(false);
+      expect(findFormFields()).toHaveLength(0);
     });
 
     it('shows the rest of the form when the dropdown is used', async () => {
       await selectOptionAtIndex(1);
 
-      expect(findNameField().exists()).toBe(true);
+      expect(findFormFields().at(0).isVisible()).toBe(true);
     });
 
     it('disables the dropdown and shows help text when multi integrations are not supported', async () => {
       await createComponent({ props: { canAddIntegration: false } });
 
-      expect(findSelect().attributes('disabled')).toBe('disabled');
+      expect(findSelect().attributes('disabled')).toBeDefined();
       expect(findMultiSupportText().exists()).toBe(true);
+    });
+
+    it('hides the name input when the selected value is prometheus', async () => {
+      await createComponent();
+      await selectOptionAtIndex(2);
+
+      expect(findFormFields()).toHaveLength(0);
     });
 
     it('verify pricing link url', async () => {
@@ -172,8 +191,8 @@ describe('AlertsSettingsForm', () => {
         findForm().trigger('submit');
 
         expect(wrapper.emitted('create-new-integration')[0][0]).toMatchObject({
+          type: typeSet.http,
           variables: {
-            type: typeSet.http,
             name: integrationName,
             active: true,
             payloadAttributeMappings: sampleMapping,
@@ -200,8 +219,8 @@ describe('AlertsSettingsForm', () => {
         await findSubmitButton().trigger('click');
 
         expect(wrapper.emitted('update-integration')[0][0]).toMatchObject({
+          type: typeSet.http,
           variables: {
-            type: typeSet.http,
             name: updatedIntegrationName,
             active: true,
             payloadAttributeMappings: [],
@@ -215,9 +234,7 @@ describe('AlertsSettingsForm', () => {
       it('create', async () => {
         await createComponent();
         await selectOptionAtIndex(2);
-
-        const integrationName = 'Prometheus';
-        enableIntegration(0, integrationName);
+        enableIntegration(0);
 
         expect(findSubmitButton().exists()).toBe(true);
         expect(findSubmitButton().text()).toBe('Save integration');
@@ -225,13 +242,8 @@ describe('AlertsSettingsForm', () => {
         findForm().trigger('submit');
 
         expect(wrapper.emitted('create-new-integration')[0][0]).toMatchObject({
-          variables: {
-            type: typeSet.prometheus,
-            name: integrationName,
-            active: true,
-            payloadAttributeMappings: [],
-            payloadExample: '{}',
-          },
+          type: typeSet.prometheus,
+          variables: { active: true },
         });
       });
 
@@ -242,8 +254,7 @@ describe('AlertsSettingsForm', () => {
         };
         await createComponent({ currentIntegration });
 
-        const updatedIntegrationName = 'Test prometheus post';
-        enableIntegration(0, updatedIntegrationName);
+        enableIntegration(0);
 
         expect(findSubmitButton().exists()).toBe(true);
         expect(findSubmitButton().text()).toBe('Save integration');
@@ -251,13 +262,8 @@ describe('AlertsSettingsForm', () => {
         findForm().trigger('submit');
 
         expect(wrapper.emitted('update-integration')[0][0]).toMatchObject({
-          variables: {
-            type: typeSet.prometheus,
-            name: updatedIntegrationName,
-            active: true,
-            payloadAttributeMappings: [],
-            payloadExample: '{}',
-          },
+          type: typeSet.prometheus,
+          variables: { active: true },
         });
       });
     });
@@ -413,7 +419,7 @@ describe('AlertsSettingsForm', () => {
     describe.each`
       alertFieldsProvided | multiIntegrations | integrationOption | visible
       ${true}             | ${true}           | ${1}              | ${true}
-      ${true}             | ${true}           | ${2}              | ${true}
+      ${true}             | ${true}           | ${2}              | ${false}
       ${true}             | ${false}          | ${1}              | ${false}
       ${false}            | ${true}           | ${1}              | ${false}
     `(
@@ -452,13 +458,13 @@ describe('AlertsSettingsForm', () => {
 
     it('should not be able to submit when HTTP integration form is invalid', async () => {
       await selectOptionAtIndex(1);
-      await findNameField().vm.$emit('input', '');
+      await findFormFields().at(0).vm.$emit('input', '');
       expect(findSubmitButton().attributes('disabled')).toBeDefined();
     });
 
     it('should be able to submit when HTTP integration  form is valid', async () => {
       await selectOptionAtIndex(1);
-      await findNameField().vm.$emit('input', 'Name');
+      await findFormFields().at(0).vm.$emit('input', 'Name');
       expect(findSubmitButton().attributes('disabled')).toBe(undefined);
     });
 
@@ -472,7 +478,7 @@ describe('AlertsSettingsForm', () => {
       const currentIntegration = { type: typeSet.http, name: 'Existing integration' };
       await createComponent({ currentIntegration });
 
-      await findNameField().vm.$emit('input', 'Updated name');
+      await findFormFields().at(0).vm.$emit('input', 'Updated name');
       expect(findSubmitButton().attributes('disabled')).toBe(undefined);
     });
 

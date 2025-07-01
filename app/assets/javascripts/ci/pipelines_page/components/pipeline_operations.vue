@@ -30,7 +30,6 @@ export default {
       isCanceling: false,
       isRetrying: false,
       showConfirmationModal: false,
-      pipelineToCancel: this.pipeline,
     };
   },
   computed: {
@@ -56,11 +55,10 @@ export default {
       this.isCanceling = true;
       this.showConfirmationModal = false;
 
-      this.$emit('cancel-pipeline', this.pipelineToCancel);
+      this.$emit('cancel-pipeline', this.pipeline);
     },
     handleCancelClick() {
       this.showConfirmationModal = true;
-      this.pipelineToCancel = this.pipeline;
 
       this.trackClick('click_cancel_button');
     },
@@ -81,7 +79,7 @@ export default {
 <template>
   <div class="gl-text-right">
     <pipeline-stop-modal
-      :pipeline="pipelineToCancel"
+      :pipeline="pipeline"
       :show-confirmation-modal="showConfirmationModal"
       @submit="onConfirmCancelPipeline"
       @close-modal="onCloseModal"
@@ -96,7 +94,7 @@ export default {
 
       <gl-button
         v-if="pipeline.flags.retryable"
-        v-gl-tooltip
+        v-gl-tooltip.hover
         :aria-label="$options.BUTTON_TOOLTIP_RETRY"
         :title="$options.BUTTON_TOOLTIP_RETRY"
         :disabled="isRetrying"
@@ -111,7 +109,7 @@ export default {
 
       <gl-button
         v-if="pipeline.flags.cancelable"
-        v-gl-tooltip
+        v-gl-tooltip.hover
         :aria-label="$options.BUTTON_TOOLTIP_CANCEL"
         :title="$options.BUTTON_TOOLTIP_CANCEL"
         :loading="isCanceling"

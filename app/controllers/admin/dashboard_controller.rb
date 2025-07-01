@@ -2,7 +2,6 @@
 
 class Admin::DashboardController < Admin::ApplicationController
   include CountHelper
-
   helper Admin::ComponentsHelper
 
   COUNTED_ITEMS = [Project, User, Group].freeze
@@ -15,7 +14,6 @@ class Admin::DashboardController < Admin::ApplicationController
     @users = User.order_id_desc.limit(10)
     @groups = Group.order_id_desc.with_route.limit(10)
     @notices = Gitlab::ConfigChecker::ExternalDatabaseChecker.check
-    @kas_server_info = Gitlab::Kas::ServerInfo.new.present if Gitlab::Kas.enabled?
     @redis_versions = Gitlab::Redis::ALL_CLASSES.map(&:version).uniq
   end
 

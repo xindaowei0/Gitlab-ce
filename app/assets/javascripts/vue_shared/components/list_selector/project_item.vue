@@ -1,15 +1,12 @@
 <script>
-import { GlAvatarLabeled, GlButton, GlTooltipDirective } from '@gitlab/ui';
+import { GlAvatar, GlButton } from '@gitlab/ui';
 import { sprintf, __ } from '~/locale';
 
 export default {
   name: 'ProjectItem',
   components: {
-    GlAvatarLabeled,
+    GlAvatar,
     GlButton,
-  },
-  directives: {
-    GlTooltip: GlTooltipDirective,
   },
   props: {
     data: {
@@ -24,7 +21,7 @@ export default {
   },
   computed: {
     deleteButtonLabel() {
-      return sprintf(__('Delete %{name}'), { name: this.name });
+      return sprintf(__('Remove exclusion for %{name}'), { name: this.name });
     },
     name() {
       return this.data.name;
@@ -34,21 +31,22 @@ export default {
 </script>
 
 <template>
-  <span class="gl-flex gl-items-center gl-gap-3" @click="$emit('select', name)">
-    <gl-avatar-labeled
-      class="gl-grow gl-break-all"
+  <span class="gl-display-flex gl-align-items-center gl-gap-3" @click="$emit('select', name)">
+    <gl-avatar
+      :alt="name"
       :entity-name="name"
-      :label="name"
-      :sub-label="data.nameWithNamespace"
       :size="32"
       shape="rect"
       :src="data.avatarUrl"
       fallback-on-error
     />
+    <span class="gl-display-flex gl-flex-direction-column gl-flex-grow-1 gl-max-w-30">
+      <span class="gl-font-bold">{{ name }}</span>
+      <span class="gl-text-gray-600">{{ data.nameWithNamespace }}</span>
+    </span>
 
     <gl-button
       v-if="canDelete"
-      v-gl-tooltip="deleteButtonLabel"
       icon="remove"
       :aria-label="deleteButtonLabel"
       category="tertiary"

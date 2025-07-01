@@ -15,8 +15,7 @@ module Mutations
         argument :merge_request_diff_head_sha,
           GraphQL::Types::String,
           required: false,
-          description: 'SHA of the head commit which is used to ensure that ' \
-            'the merge request has not been updated since the request was sent.'
+          description: 'SHA of the head commit which is used to ensure that the merge request has not been updated since the request was sent.'
 
         private
 
@@ -31,7 +30,7 @@ module Mutations
             discussion_id = discussion.id
           end
 
-          super.merge({
+          super(noteable, args).merge({
             in_reply_to_discussion_id: discussion_id,
             merge_request_diff_head_sha: args[:merge_request_diff_head_sha]
           })
@@ -39,11 +38,8 @@ module Mutations
 
         def authorize_discussion!(discussion)
           unless Ability.allowed?(current_user, :read_note, discussion, scope: :user)
-            error_msg = <<~ERR.squish
-              The discussion does not exist or you don't have permission to perform this action
-            ERR
-
-            raise_resource_not_available_error! error_msg
+            raise Gitlab::Graphql::Errors::ResourceNotAvailable,
+              "The discussion does not exist or you don't have permission to perform this action"
           end
         end
       end

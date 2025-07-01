@@ -1,7 +1,7 @@
 <script>
 import { GlBadge } from '@gitlab/ui';
-import { mapState } from 'pinia';
-import { useBatchComments } from '~/batch_comments/store';
+// eslint-disable-next-line no-restricted-imports
+import { mapGetters } from 'vuex';
 
 export default {
   components: {
@@ -15,12 +15,12 @@ export default {
     },
   },
   computed: {
-    ...mapState(useBatchComments, ['draftsCount']),
+    ...mapGetters('batchComments', ['draftsCount']),
   },
 };
 </script>
 <template>
-  <gl-badge :variant="variant" class="gl-ml-2">
+  <gl-badge size="sm" :variant="variant" class="gl-ml-2">
     {{ draftsCount }}
     <span class="sr-only"> {{ n__('draft', 'drafts', draftsCount) }} </span>
   </gl-badge>

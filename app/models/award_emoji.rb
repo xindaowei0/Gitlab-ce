@@ -1,15 +1,12 @@
 # frozen_string_literal: true
 
 class AwardEmoji < ApplicationRecord
-  THUMBS_UP     = 'thumbsup'
-  THUMBS_DOWN   = 'thumbsdown'
-  UPVOTE_NAME   = THUMBS_UP
-  DOWNVOTE_NAME = THUMBS_DOWN
+  DOWNVOTE_NAME = "thumbsdown"
+  UPVOTE_NAME   = "thumbsup"
 
   include Participable
   include GhostUser
   include Importable
-  include EachBatch
 
   belongs_to :awardable, polymorphic: true # rubocop:disable Cop/PolymorphicAssociations
   belongs_to :user
@@ -28,7 +25,6 @@ class AwardEmoji < ApplicationRecord
   scope :upvotes, -> { named(UPVOTE_NAME) }
   scope :named, ->(names) { where(name: names) }
   scope :awarded_by, ->(users) { where(user: users) }
-  scope :by_awardable, ->(type, ids) { where(awardable_type: type, awardable_id: ids) }
 
   after_destroy :expire_cache
   after_save :expire_cache
@@ -92,5 +88,3 @@ class AwardEmoji < ApplicationRecord
     Gitlab::HookData::EmojiBuilder.new(self).build
   end
 end
-
-AwardEmoji.prepend_mod

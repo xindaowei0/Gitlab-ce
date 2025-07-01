@@ -230,6 +230,7 @@ describe('DependencyProxyApp', () => {
 
                 expect(resolver).toHaveBeenCalledWith({
                   before: pagination().startCursor,
+                  first: null,
                   fullPath: provideDefaults.groupPath,
                   last: GRAPHQL_PAGE_SIZE,
                 });
@@ -279,8 +280,9 @@ describe('DependencyProxyApp', () => {
             it('shows the clear cache dropdown list', () => {
               expect(findClearCacheDropdownList().exists()).toBe(true);
 
-              const clearCacheDropdownItem =
-                findClearCacheDropdownList().findComponent(GlDisclosureDropdownItem);
+              const clearCacheDropdownItem = findClearCacheDropdownList().findComponent(
+                GlDisclosureDropdownItem,
+              );
 
               expect(clearCacheDropdownItem.text()).toBe('Clear cache');
             });
@@ -344,6 +346,7 @@ describe('DependencyProxyApp', () => {
           await waitForPromises();
 
           expect(resolver).toHaveBeenCalledWith({
+            first: null,
             last: GRAPHQL_PAGE_SIZE,
             before: '1234',
             fullPath: provideDefaults.groupPath,

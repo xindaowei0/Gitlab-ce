@@ -8,14 +8,13 @@ module Ci
 
     belongs_to :pipeline
 
-    validates :project_id, presence: true
     validates :content, presence: true
 
     partitionable scope: :pipeline
 
     before_save :truncate_long_content
 
-    enum :severity, { error: 0, warning: 1 }
+    enum severity: { error: 0, warning: 1 }
 
     private
 

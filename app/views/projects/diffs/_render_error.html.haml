@@ -1,3 +1,2 @@
 .nothing-here-block
-  - error_message = viewer.render_error_message.to_s
-  = error_message.sub(/^[a-z]/, &:upcase).html_safe
+  = viewer.render_error_message.html_safe

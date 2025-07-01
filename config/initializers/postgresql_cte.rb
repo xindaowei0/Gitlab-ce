@@ -99,7 +99,7 @@ module ActiveRecord
       end
     end
 
-    def build_arel(*)
+    def build_arel(aliases = nil)
       arel = super
 
       build_with(arel) if @values[:with_values]

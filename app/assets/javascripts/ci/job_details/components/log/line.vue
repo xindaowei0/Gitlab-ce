@@ -42,7 +42,7 @@ export default {
             {
               attrs: {
                 href: chunk,
-                class: '!gl-text-inherit gl-underline',
+                class: '!gl-text-inherit gl-text-decoration-underline',
                 rel: 'nofollow noopener noreferrer', // eslint-disable-line @gitlab/require-i18n-strings
               },
             },
@@ -69,7 +69,7 @@ export default {
         class: [
           'js-log-line',
           'job-log-line',
-          { 'job-log-line-highlight': isHighlighted || applyHashHighlight },
+          { 'gl-bg-gray-700': isHighlighted || applyHashHighlight },
         ],
       },
       [
@@ -93,7 +93,7 @@ export default {
         h(
           'span',
           {
-            class: 'job-log-line-content',
+            class: 'gl-flex-grow-1 gl-white-space-pre-wrap',
           },
           parts,
         ),

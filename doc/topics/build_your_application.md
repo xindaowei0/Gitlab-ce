@@ -1,28 +1,26 @@
 ---
 stage: none
 group: unassigned
-info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Runners, jobs, pipelines, variables.
-title: Use CI/CD to build your application
+info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
+
+# Use CI/CD to build your application
 
 Use CI/CD to generate your application.
 
-{{< cards >}}
-
-- [Getting started](../ci/_index.md)
-- [CI/CD YAML syntax reference](../ci/yaml/_index.md)
-- [Runners](../ci/runners/_index.md)
-- [Pipelines](../ci/pipelines/_index.md)
-- [Jobs](../ci/jobs/_index.md)
-- [CI/CD components](../ci/components/_index.md)
-- [CI/CD variables](../ci/variables/_index.md)
-- [Pipeline security](../ci/pipelines/pipeline_security.md)
-- [Debugging](../ci/debugging.md)
-- [Auto DevOps](autodevops/_index.md)
-- [Testing](../ci/testing/_index.md)
-- [Google cloud integration](../ci/gitlab_google_cloud_integration/_index.md)
-- [Migrate to GitLab CI/CD](../ci/migration/plan_a_migration.md)
-- [External repository integrations](../ci/ci_cd_for_external_repos/_index.md)
-
-{{< /cards >}}
+- [Getting started](../ci/index.md)
+- [CI/CD YAML syntax reference](../ci/yaml/index.md)
+- [Runners](https://docs.gitlab.com/runner/)
+- [Pipelines](../ci/pipelines/index.md)
+- [Jobs](../ci/jobs/index.md)
+- [Variables](../ci/variables/index.md)
+- [External secrets](../ci/secrets/index.md)
+- [Services](../ci/services/index.md)
+- [Auto DevOps](autodevops/index.md)
+- [Testing](../ci/testing/index.md)
+- [SSH keys](../ci/ssh_keys/index.md)
+- [ChatOps](../ci/chatops/index.md)
+- [Mobile DevOps](../ci/mobile_devops.md)
+- [External repository integrations](../ci/ci_cd_for_external_repos/index.md)
+- [Debugging and troubleshooting](../ci/debugging.md)

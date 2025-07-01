@@ -9,11 +9,11 @@ module Projects
         @container_repository = container_repository
 
         unless container_expiration_policy?
-          return error('access denied') unless can?(current_user, :destroy_container_image_tag, project)
+          return error('access denied') unless can?(current_user, :destroy_container_image, project)
         end
 
         @tag_names = params[:tags]
-        return error('no tags specified') if @tag_names.blank?
+        return error('not tags specified') if @tag_names.blank?
 
         delete_tags
       end
@@ -28,10 +28,7 @@ module Projects
 
       def delete_service
         if @container_repository.client.supports_tag_delete?
-          ::Projects::ContainerRepository::Gitlab::DeleteTagsService.new(
-            current_user: @current_user,
-            container_repository: @container_repository,
-            tag_names: @tag_names)
+          ::Projects::ContainerRepository::Gitlab::DeleteTagsService.new(@container_repository, @tag_names)
         else
           ::Projects::ContainerRepository::ThirdParty::DeleteTagsService.new(@container_repository, @tag_names)
         end
@@ -59,5 +56,3 @@ module Projects
     end
   end
 end
-
-Projects::ContainerRepository::DeleteTagsService.prepend_mod_with('Projects::ContainerRepository::DeleteTagsService')

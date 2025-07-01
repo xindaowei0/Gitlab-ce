@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-RSpec.shared_context 'instance integration activation', :with_current_organization do
+RSpec.shared_context 'instance integration activation' do
   include_context 'instance and group integration activation'
 
   let_it_be(:user) { create(:user, :admin) }
@@ -18,7 +18,7 @@ RSpec.shared_context 'instance integration activation', :with_current_organizati
     visit_instance_integrations
 
     within('#content-body') do
-      click_link(name, match: :prefer_exact)
+      click_link(name, match: :first)
     end
   end
 end

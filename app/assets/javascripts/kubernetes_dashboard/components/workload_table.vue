@@ -1,7 +1,6 @@
 <script>
-import { GlTable, GlBadge, GlPagination, GlButton, GlTooltipDirective } from '@gitlab/ui';
+import { GlTable, GlBadge, GlPagination } from '@gitlab/ui';
 import { __ } from '~/locale';
-import PodLogsButton from '~/environments/environment_details/components/kubernetes/pod_logs_button.vue';
 import {
   WORKLOAD_STATUS_BADGE_VARIANTS,
   PAGE_SIZE,
@@ -13,11 +12,6 @@ export default {
     GlTable,
     GlBadge,
     GlPagination,
-    PodLogsButton,
-    GlButton,
-  },
-  directives: {
-    GlTooltip: GlTooltipDirective,
   },
   props: {
     items: {
@@ -38,7 +32,6 @@ export default {
   data() {
     return {
       currentPage: 1,
-      selectedItem: null,
     };
   },
   computed: {
@@ -46,7 +39,7 @@ export default {
       return this.fields.map((field) => {
         return {
           ...field,
-          sortable: field.sortable !== false,
+          sortable: true,
         };
       });
     },
@@ -58,13 +51,13 @@ export default {
   },
   methods: {
     selectItem(item) {
-      this.selectedItem = item;
-      this.$emit('select-item', item);
-    },
-    getDeleteAction(item) {
-      const actions = item.actions || [];
+      const selectedItem = item[0];
 
-      return actions.find((action) => action.name === 'delete-pod') || null;
+      if (selectedItem) {
+        this.$emit('select-item', selectedItem);
+      } else {
+        this.$emit('remove-selection');
+      }
     },
   },
   i18n: {
@@ -82,50 +75,21 @@ export default {
       :per-page="pageSize"
       :current-page="currentPage"
       :empty-text="$options.i18n.emptyText"
-      primary-key="name"
+      hover
+      selectable
+      select-mode="single"
+      selected-variant="primary"
       show-empty
-      stacked="lg"
+      stacked="md"
+      @row-selected="selectItem"
     >
-      <template #cell(name)="{ item }">
-        <gl-button
-          :title="item.name"
-          class="gl-max-w-full gl-truncate"
-          variant="link"
-          @click="selectItem(item)"
-          >{{ item.name }}</gl-button
-        >
-      </template>
-
-      <template #cell(status)="{ item: { status, statusText, statusTooltip } }">
+      <template #cell(status)="{ item: { status } }">
         <gl-badge
-          v-gl-tooltip
           :variant="$options.WORKLOAD_STATUS_BADGE_VARIANTS[status]"
-          :title="statusTooltip"
-          :tabindex="statusTooltip ? '0' : undefined"
+          size="sm"
+          class="gl-ml-2"
+          >{{ status }}</gl-badge
         >
-          {{ statusText || status }}
-        </gl-badge>
-      </template>
-
-      <template #cell(actions)="{ item }">
-        <div class="gl-flex gl-items-center gl-justify-end gl-gap-4 lg:gl-justify-between">
-          <pod-logs-button
-            v-if="item.containers"
-            :namespace="item.namespace"
-            :pod-name="item.name"
-            :containers="item.containers"
-          />
-          <gl-button
-            v-if="getDeleteAction(item)"
-            icon="remove"
-            size="small"
-            variant="danger"
-            category="tertiary"
-            data-testid="delete-action-button"
-            :aria-label="getDeleteAction(item).text"
-            @click="$emit(getDeleteAction(item).name, item)"
-          />
-        </div>
       </template>
     </gl-table>
 

@@ -21,9 +21,6 @@
 #                                 Both parent and include_parent_descendants params must be present.
 #     include_ancestors: boolean (defaults to true)
 #     organization: Scope the groups to the Organizations::Organization
-#     active: boolean - filters for active groups.
-#     archived: boolean - default is nil which returns all groups, true returns only archived groups, and false returns
-#                         non archived groups
 #
 # Users with full private access can see all groups. The `owned` and `parent`
 # params can be used to restrict the groups that are returned.
@@ -32,7 +29,6 @@
 # public groups instead, even if `all_available` is set to false.
 class GroupsFinder < UnionFinder
   include CustomAttributesFilter
-  include Namespaces::GroupsFilter
 
   attr_reader :current_user, :params
 
@@ -64,7 +60,10 @@ class GroupsFinder < UnionFinder
     groups = [
       authorized_groups,
       public_groups
-    ].compact
+    ]
+
+    groups << membership_groups if Feature.disabled?(:include_subgroups_in_authorized_groups, current_user)
+    groups = groups.compact
 
     groups << Group.none if groups.empty?
 
@@ -77,14 +76,18 @@ class GroupsFinder < UnionFinder
 
   # rubocop: disable CodeReuse/ActiveRecord
   def groups_with_min_access_level
-    inner_query = current_user
+    current_user
       .groups
       .where('members.access_level >= ?', params[:min_access_level])
       .self_and_descendants
-    cte = Gitlab::SQL::CTE.new(:groups_with_min_access_level_cte, inner_query)
-    cte.apply_to(Group.where({}))
   end
   # rubocop: enable CodeReuse/ActiveRecord
+
+  def membership_groups
+    return unless current_user
+
+    current_user.groups.self_and_descendants
+  end
 
   def authorized_groups
     return unless current_user
@@ -106,16 +109,11 @@ class GroupsFinder < UnionFinder
 
   def filter_groups(groups)
     groups = by_organization(groups)
-    groups = by_active(groups)
     groups = by_parent(groups)
     groups = by_custom_attributes(groups)
     groups = filter_group_ids(groups)
     groups = exclude_group_ids(groups)
     groups = by_visibility(groups)
-    groups = by_ids(groups)
-    groups = top_level_only(groups)
-    groups = marked_for_deletion_on(groups)
-    groups = by_archived(groups)
     by_search(groups)
   end
 
@@ -124,6 +122,12 @@ class GroupsFinder < UnionFinder
     return groups unless organization
 
     groups.in_organization(organization)
+  end
+
+  def by_visibility(groups)
+    return groups unless params[:visibility]
+
+    groups.by_visibility_level(params[:visibility])
   end
 
   def by_parent(groups)
@@ -148,18 +152,6 @@ class GroupsFinder < UnionFinder
     groups.by_parent(parent)
   end
 
-  def marked_for_deletion_on(groups)
-    return groups unless params[:marked_for_deletion_on].present?
-
-    groups.marked_for_deletion_on(params[:marked_for_deletion_on])
-  end
-
-  def by_archived(groups)
-    return groups if params[:archived].nil?
-
-    params[:archived] ? groups.self_or_ancestors_archived : groups.self_and_ancestors_non_archived
-  end
-
   def filter_group_ids(groups)
     return groups unless params[:filter_group_ids]
 
@@ -172,10 +164,16 @@ class GroupsFinder < UnionFinder
     groups.id_not_in(params[:exclude_group_ids])
   end
 
-  def by_active(groups)
-    return groups if params[:active].nil?
+  def by_search(groups)
+    return groups unless params[:search].present?
 
-    params[:active] ? groups.self_and_ancestors_active : groups.self_or_ancestors_inactive
+    groups.search(params[:search], include_parents: params[:parent].blank?)
+  end
+
+  def sort(groups)
+    return groups.order_id_desc unless params[:sort]
+
+    groups.sort_by_attribute(params[:sort])
   end
 
   def include_parent_shared_groups?
@@ -184,6 +182,10 @@ class GroupsFinder < UnionFinder
 
   def include_parent_descendants?
     params.fetch(:include_parent_descendants, false)
+  end
+
+  def min_access_level?
+    current_user && params[:min_access_level].present?
   end
 
   def include_public_groups?

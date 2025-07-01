@@ -4,9 +4,7 @@ require 'spec_helper'
 
 RSpec.describe Database::DuplicateIndexes, feature_category: :database do
   index_class = ActiveRecord::ConnectionAdapters::IndexDefinition
-  let(:default_index_options) do
-    { using: :btree, orders: {}, unique: false, opclasses: {}, where: nil, include: [] }
-  end
+  let(:default_index_options) { { using: :btree, orders: {}, unique: false, opclasses: {}, where: nil } }
 
   let(:table_name) { 'foobar' }
   let(:index1) { instance_double(index_class, default_index_options.merge(name: 'index1', columns: %w[user_id])) }

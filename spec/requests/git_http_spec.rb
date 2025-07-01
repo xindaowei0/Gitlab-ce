@@ -137,24 +137,6 @@ RSpec.describe 'Git HTTP requests', feature_category: :source_code_management do
     end
   end
 
-  shared_examples_for 'pulls are disallowed' do
-    it 'rejects pulls with generic error message' do
-      download(path, **env) do |response|
-        expect(response).to have_gitlab_http_status(:unauthorized)
-        expect(response.body).to eq("HTTP Basic: Access denied. If a password was provided for Git authentication, the password was incorrect or you're required to use a token instead of a password. If a token was provided, it was either incorrect, expired, or improperly scoped. See http://www.example.com/help/topics/git/troubleshooting_git.md#error-on-git-fetch-http-basic-access-denied")
-      end
-    end
-  end
-
-  shared_examples_for 'pushes are disallowed' do
-    it 'rejects pushes with generic error message' do
-      upload(path, **env) do |response|
-        expect(response).to have_gitlab_http_status(:unauthorized)
-        expect(response.body).to eq("HTTP Basic: Access denied. If a password was provided for Git authentication, the password was incorrect or you're required to use a token instead of a password. If a token was provided, it was either incorrect, expired, or improperly scoped. See http://www.example.com/help/topics/git/troubleshooting_git.md#error-on-git-fetch-http-basic-access-denied")
-      end
-    end
-  end
-
   shared_examples_for 'project path without .git suffix' do
     context "GET info/refs" do
       let(:path) { "/#{repository_path}/info/refs" }
@@ -166,7 +148,6 @@ RSpec.describe 'Git HTTP requests', feature_category: :source_code_management do
 
         it "redirects to the .git suffix version" do
           expect(response).to redirect_to("/#{repository_path}.git/info/refs")
-          expect(response.body).to match(/You.are.being.+redirected/)
         end
       end
 
@@ -179,7 +160,6 @@ RSpec.describe 'Git HTTP requests', feature_category: :source_code_management do
 
         it "redirects to the .git suffix version" do
           expect(response).to redirect_to("/#{repository_path}.git/info/refs?service=#{params[:service]}")
-          expect(response.body).to match(/You.are.being.+redirected/)
         end
       end
 
@@ -192,7 +172,6 @@ RSpec.describe 'Git HTTP requests', feature_category: :source_code_management do
 
         it "redirects to the .git suffix version" do
           expect(response).to redirect_to("/#{repository_path}.git/info/refs?service=#{params[:service]}")
-          expect(response.body).to match(/You.are.being.+redirected/)
         end
       end
 
@@ -205,7 +184,6 @@ RSpec.describe 'Git HTTP requests', feature_category: :source_code_management do
 
         it "redirects to the sign-in page" do
           expect(response).to redirect_to(new_user_session_path)
-          expect(response.body).to match(/You.are.being.+redirected/)
         end
       end
     end
@@ -256,6 +234,12 @@ RSpec.describe 'Git HTTP requests', feature_category: :source_code_management do
           end
 
           it 'creates a new project under the existing namespace' do
+            # current scenario does not matter with the user activity case,
+            # so stub/double it to escape more sql running times limit
+            activity_service = instance_double(::Users::ActivityService)
+            allow(::Users::ActivityService).to receive(:new).and_return(activity_service)
+            allow(activity_service).to receive(:execute)
+
             expect do
               upload(path, user: user.username, password: user.password) do |response|
                 expect(response).to have_gitlab_http_status(:ok)
@@ -641,65 +625,16 @@ RSpec.describe 'Git HTTP requests', feature_category: :source_code_management do
               end
 
               context "when an oauth token is provided" do
-                let_it_be(:organization) { create(:organization) }
-
-                let!(:token) do
-                  Doorkeeper::AccessToken.create!(
-                    application_id: application.id,
-                    resource_owner_id: user.id,
-                    scopes: scopes,
-                    organization_id: organization.id)
-                  .plaintext_token
+                before do
+                  application = Doorkeeper::Application.create!(name: "MyApp", redirect_uri: "https://app.com", owner: user)
+                  @token = Doorkeeper::AccessToken.create!(application_id: application.id, resource_owner_id: user.id, scopes: "api")
                 end
 
-                let(:application) do
-                  Doorkeeper::Application.create!(
-                    name: "MyApp",
-                    redirect_uri: "https://app.com",
-                    owner: user)
-                end
-
-                let(:scopes) { 'api' }
                 let(:path) { "#{project.full_path}.git" }
-                let(:env) { { user: 'oauth2', password: token } }
+                let(:env) { { user: 'oauth2', password: @token.token } }
 
-                context "when oauth token has ai_workflows scope" do
-                  let(:scopes) { 'ai_workflows' }
-
-                  it_behaves_like 'pulls are allowed'
-                  it_behaves_like 'pushes are allowed'
-                end
-
-                context "when oauth token owner has composite identity" do
-                  let_it_be(:service_account) { create(:user, :service_account, composite_identity_enforced: true) }
-                  let(:scopes) { ::Gitlab::Auth::AI_WORKFLOW_SCOPES + ["user:#{user.id}"] }
-                  let!(:token) do
-                    OauthAccessToken.create!(
-                      application_id: application.id,
-                      expires_in: 1.hour,
-                      resource_owner_id: service_account.id,
-                      organization: organization,
-                      scopes: scopes
-                    ).plaintext_token
-                  end
-
-                  it_behaves_like 'pulls are allowed'
-                  it_behaves_like 'pushes are allowed'
-                end
-
-                context "when oauth token has api scope" do
-                  let(:scopes) { 'api' }
-
-                  it_behaves_like 'pulls are allowed'
-                  it_behaves_like 'pushes are allowed'
-                end
-
-                context "when oauth token has write_repository scope" do
-                  let(:scopes) { 'write_repository' }
-
-                  it_behaves_like 'pulls are allowed'
-                  it_behaves_like 'pushes are allowed'
-                end
+                it_behaves_like 'pulls are allowed'
+                it_behaves_like 'pushes are allowed'
 
                 context "when password is expired" do
                   it "responds to downloads with status 401 unauthorized" do
@@ -722,8 +657,19 @@ RSpec.describe 'Git HTTP requests', feature_category: :source_code_management do
                 end
 
                 context 'when username and password are provided' do
-                  it_behaves_like 'pulls are disallowed'
-                  it_behaves_like 'pushes are disallowed'
+                  it 'rejects pulls with generic error message' do
+                    download(path, user: user.username, password: user.password) do |response|
+                      expect(response).to have_gitlab_http_status(:unauthorized)
+                      expect(response.body).to eq('HTTP Basic: Access denied. The provided password or token is incorrect or your account has 2FA enabled and you must use a personal access token instead of a password. See http://www.example.com/help/topics/git/troubleshooting_git#error-on-git-fetch-http-basic-access-denied')
+                    end
+                  end
+
+                  it 'rejects the push attempt with generic error message' do
+                    upload(path, user: user.username, password: user.password) do |response|
+                      expect(response).to have_gitlab_http_status(:unauthorized)
+                      expect(response.body).to eq('HTTP Basic: Access denied. The provided password or token is incorrect or your account has 2FA enabled and you must use a personal access token instead of a password. See http://www.example.com/help/topics/git/troubleshooting_git#error-on-git-fetch-http-basic-access-denied')
+                    end
+                  end
                 end
 
                 context 'when username and personal access token are provided' do
@@ -731,13 +677,6 @@ RSpec.describe 'Git HTTP requests', feature_category: :source_code_management do
 
                   it_behaves_like 'pulls are allowed'
                   it_behaves_like 'pushes are allowed'
-
-                  it 'updates the token last used time and client IP on pull' do
-                    clone_get(path, **env)
-
-                    expect(access_token.reload.last_used_at).to be_present
-                    expect(access_token.reload.last_used_ips.count).to eq(1)
-                  end
 
                   it 'rejects the push attempt for read_repository scope' do
                     read_access_token = create(:personal_access_token, user: user, scopes: [:read_repository])
@@ -820,23 +759,24 @@ RSpec.describe 'Git HTTP requests', feature_category: :source_code_management do
                 end
               end
 
-              context 'when password authentication is disabled for Web, but enabled for Git' do
+              context 'when internal auth is disabled' do
                 before do
-                  stub_application_setting(password_authentication_enabled_for_web: false)
-                  stub_application_setting(password_authentication_enabled_for_git: true)
+                  allow_any_instance_of(ApplicationSetting).to receive(:password_authentication_enabled_for_git?) { false }
                 end
 
-                it_behaves_like 'pulls are allowed'
-                it_behaves_like 'pushes are allowed'
-              end
-
-              context 'when password authentication is disabled for Git' do
-                before do
-                  stub_application_setting(password_authentication_enabled_for_git: false)
+                it 'rejects pulls with generic error message' do
+                  download(path, user: 'foo', password: 'bar') do |response|
+                    expect(response).to have_gitlab_http_status(:unauthorized)
+                    expect(response.body).to eq('HTTP Basic: Access denied. The provided password or token is incorrect or your account has 2FA enabled and you must use a personal access token instead of a password. See http://www.example.com/help/topics/git/troubleshooting_git#error-on-git-fetch-http-basic-access-denied')
+                  end
                 end
 
-                it_behaves_like 'pulls are disallowed'
-                it_behaves_like 'pushes are disallowed'
+                it 'rejects pushes with generic error message' do
+                  upload(path, user: 'foo', password: 'bar') do |response|
+                    expect(response).to have_gitlab_http_status(:unauthorized)
+                    expect(response.body).to eq('HTTP Basic: Access denied. The provided password or token is incorrect or your account has 2FA enabled and you must use a personal access token instead of a password. See http://www.example.com/help/topics/git/troubleshooting_git#error-on-git-fetch-http-basic-access-denied')
+                  end
+                end
 
                 context 'when LDAP is configured' do
                   before do
@@ -845,26 +785,12 @@ RSpec.describe 'Git HTTP requests', feature_category: :source_code_management do
                       .to receive(:login).and_return(nil)
                   end
 
-                  it_behaves_like 'pulls are disallowed'
-                  it_behaves_like 'pushes are disallowed'
-                end
-              end
-
-              context 'when password authentication is disabled for SSO users' do
-                before do
-                  stub_application_setting(disable_password_authentication_for_users_with_sso_identities: true)
-                end
-
-                context 'when the user has no SSO identity' do
-                  it_behaves_like 'pulls are allowed'
-                  it_behaves_like 'pushes are allowed'
-                end
-
-                context 'when the user has SSO identity' do
-                  let_it_be(:user) { create(:omniauth_user, password_automatically_set: false) }
-
-                  it_behaves_like 'pulls are disallowed'
-                  it_behaves_like 'pushes are disallowed'
+                  it 'displays the generic error message' do
+                    upload(path, user: 'foo', password: 'bar') do |response|
+                      expect(response).to have_gitlab_http_status(:unauthorized)
+                      expect(response.body).to eq('HTTP Basic: Access denied. The provided password or token is incorrect or your account has 2FA enabled and you must use a personal access token instead of a password. See http://www.example.com/help/topics/git/troubleshooting_git#error-on-git-fetch-http-basic-access-denied')
+                    end
+                  end
                 end
               end
 
@@ -1045,10 +971,10 @@ RSpec.describe 'Git HTTP requests', feature_category: :source_code_management do
 
               it_behaves_like 'can download code only'
 
-              it 'downloads from other project get status 403' do
+              it 'downloads from other project get status 404' do
                 clone_get "#{other_project.full_path}.git", user: 'gitlab-ci-token', password: build.token
 
-                expect(response).to have_gitlab_http_status(:forbidden)
+                expect(response).to have_gitlab_http_status(:not_found)
               end
 
               context 'when users password is expired' do
@@ -1346,24 +1272,13 @@ RSpec.describe 'Git HTTP requests', feature_category: :source_code_management do
               end
 
               context "when an oauth token is provided" do
-                let!(:token) do
-                  Doorkeeper::AccessToken.create!(
-                    application_id: application.id,
-                    resource_owner_id: user.id,
-                    scopes: 'api',
-                    organization_id: project.organization_id)
-                  .plaintext_token
-                end
-
-                let(:application) do
-                  Doorkeeper::Application.create!(
-                    name: "MyApp",
-                    redirect_uri: "https://app.com",
-                    owner: user)
+                before do
+                  application = Doorkeeper::Application.create!(name: "MyApp", redirect_uri: "https://app.com", owner: user)
+                  @token = Doorkeeper::AccessToken.create!(application_id: application.id, resource_owner_id: user.id, scopes: "api")
                 end
 
                 let(:path) { "#{project.full_path}.git" }
-                let(:env) { { user: 'oauth2', password: token } }
+                let(:env) { { user: 'oauth2', password: @token.token } }
 
                 it_behaves_like 'pulls are allowed'
                 it_behaves_like 'pushes are allowed'
@@ -1389,8 +1304,20 @@ RSpec.describe 'Git HTTP requests', feature_category: :source_code_management do
                 end
 
                 context 'when username and password are provided' do
-                  it_behaves_like 'pulls are disallowed'
-                  it_behaves_like 'pushes are disallowed'
+                  it 'rejects pulls with generic error message' do
+                    download(path, user: user.username, password: user.password) do |response|
+                      expect(response).to have_gitlab_http_status(:unauthorized)
+
+                      expect(response.body).to eq('HTTP Basic: Access denied. The provided password or token is incorrect or your account has 2FA enabled and you must use a personal access token instead of a password. See http://www.example.com/help/topics/git/troubleshooting_git#error-on-git-fetch-http-basic-access-denied')
+                    end
+                  end
+
+                  it 'rejects the push attempt with generic error message' do
+                    upload(path, user: user.username, password: user.password) do |response|
+                      expect(response).to have_gitlab_http_status(:unauthorized)
+                      expect(response.body).to eq('HTTP Basic: Access denied. The provided password or token is incorrect or your account has 2FA enabled and you must use a personal access token instead of a password. See http://www.example.com/help/topics/git/troubleshooting_git#error-on-git-fetch-http-basic-access-denied')
+                    end
+                  end
                 end
 
                 context 'when username and personal access token are provided' do
@@ -1454,13 +1381,24 @@ RSpec.describe 'Git HTTP requests', feature_category: :source_code_management do
                 end
               end
 
-              context 'when password authentication is disabled for Git' do
+              context 'when internal auth is disabled' do
                 before do
-                  stub_application_setting(password_authentication_enabled_for_git: false)
+                  allow_any_instance_of(ApplicationSetting).to receive(:password_authentication_enabled_for_git?) { false }
                 end
 
-                it_behaves_like 'pulls are disallowed'
-                it_behaves_like 'pushes are disallowed'
+                it 'rejects pulls with generic error message' do
+                  download(path, user: 'foo', password: 'bar') do |response|
+                    expect(response).to have_gitlab_http_status(:unauthorized)
+                    expect(response.body).to eq('HTTP Basic: Access denied. The provided password or token is incorrect or your account has 2FA enabled and you must use a personal access token instead of a password. See http://www.example.com/help/topics/git/troubleshooting_git#error-on-git-fetch-http-basic-access-denied')
+                  end
+                end
+
+                it 'rejects pushes with generic error message' do
+                  upload(path, user: 'foo', password: 'bar') do |response|
+                    expect(response).to have_gitlab_http_status(:unauthorized)
+                    expect(response.body).to eq('HTTP Basic: Access denied. The provided password or token is incorrect or your account has 2FA enabled and you must use a personal access token instead of a password. See http://www.example.com/help/topics/git/troubleshooting_git#error-on-git-fetch-http-basic-access-denied')
+                  end
+                end
 
                 context 'when LDAP is configured' do
                   before do
@@ -1469,8 +1407,12 @@ RSpec.describe 'Git HTTP requests', feature_category: :source_code_management do
                       .to receive(:login).and_return(nil)
                   end
 
-                  it_behaves_like 'pulls are disallowed'
-                  it_behaves_like 'pushes are disallowed'
+                  it 'returns a generic error message' do
+                    upload(path, user: 'foo', password: 'bar') do |response|
+                      expect(response).to have_gitlab_http_status(:unauthorized)
+                      expect(response.body).to eq('HTTP Basic: Access denied. The provided password or token is incorrect or your account has 2FA enabled and you must use a personal access token instead of a password. See http://www.example.com/help/topics/git/troubleshooting_git#error-on-git-fetch-http-basic-access-denied')
+                    end
+                  end
                 end
               end
 
@@ -1630,10 +1572,10 @@ RSpec.describe 'Git HTTP requests', feature_category: :source_code_management do
 
               it_behaves_like 'can download code only'
 
-              it 'downloads from other project get status 403' do
+              it 'downloads from other project get status 404' do
                 clone_get "#{other_project.full_path}.git", user: 'gitlab-ci-token', password: build.token
 
-                expect(response).to have_gitlab_http_status(:forbidden)
+                expect(response).to have_gitlab_http_status(:not_found)
               end
 
               context 'when users password is expired' do

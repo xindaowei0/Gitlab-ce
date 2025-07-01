@@ -235,7 +235,7 @@ RSpec.describe LabelsFinder, feature_category: :team_planning do
 
     context 'filtering by project_id' do
       context 'when include_ancestor_groups is true' do
-        let_it_be(:sub_project) { create(:project, namespace: private_subgroup_1) }
+        let!(:sub_project) { create(:project, namespace: private_subgroup_1 ) }
         let!(:project_label) { create(:label, project: sub_project, title: 'Label 5') }
         let(:finder) { described_class.new(user, project_id: sub_project.id, include_ancestor_groups: true) }
 
@@ -365,8 +365,7 @@ RSpec.describe LabelsFinder, feature_category: :team_planning do
     context 'external authorization' do
       it_behaves_like 'a finder with external authorization service' do
         let!(:subject) { create(:label, project: project) }
-        let(:execute) { described_class.new(user).execute }
-        let(:project_execute) { described_class.new(user, project_id: project.id).execute }
+        let(:project_params) { { project_id: project.id } }
       end
     end
   end

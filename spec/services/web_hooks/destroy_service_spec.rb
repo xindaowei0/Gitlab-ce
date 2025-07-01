@@ -30,16 +30,14 @@ RSpec.describe WebHooks::DestroyService, feature_category: :webhooks do
       end
 
       it 'destroys the hook' do
-        expect { subject.execute(hook) }.to change { WebHook.count }.from(1).to(0)
+        expect { subject.execute(hook) }.to change(WebHook, :count).from(1).to(0)
       end
 
       it 'does not destroy logs' do
-        expect { subject.execute(hook) }.not_to change { WebHookLog.count }
+        expect { subject.execute(hook) }.not_to change(WebHookLog, :count)
       end
 
       it 'schedules the destruction of logs' do
-        allow(Gitlab::AppLogger).to receive(:info)
-
         expect(WebHooks::LogDestroyWorker).to receive(:perform_async).with({ 'hook_id' => hook.id })
         expect(Gitlab::AppLogger).to receive(:info).with(match(/scheduled a deletion of logs/))
 

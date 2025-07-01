@@ -11,18 +11,18 @@ module Gitlab
         @request_context = request_context
       end
 
-      def paginate(relation, exclude_total_headers: false, skip_default_order: false, without_count: false, skip_pagination_check: false)
+      def paginate(relation, exclude_total_headers: false, skip_default_order: false, without_count: false)
         ordered_relation = add_default_order(relation, skip_default_order: skip_default_order)
 
-        paginate_with_limit_optimization(ordered_relation, without_count: without_count, skip_pagination_check: skip_pagination_check).tap do |data|
-          add_pagination_headers(data, exclude_total_headers, without_count)
+        paginate_with_limit_optimization(ordered_relation, without_count: without_count).tap do |data|
+          add_pagination_headers(data, exclude_total_headers)
         end
       end
 
       private
 
-      def paginate_with_limit_optimization(relation, without_count:, skip_pagination_check: false)
-        pagination_data = if !skip_pagination_check && needs_pagination?(relation)
+      def paginate_with_limit_optimization(relation, without_count:)
+        pagination_data = if needs_pagination?(relation)
                             relation.page(params[:page]).per(params[:per_page])
                           else
                             relation
@@ -57,21 +57,16 @@ module Gitlab
         relation
       end
 
-      def add_pagination_headers(paginated_data, exclude_total_headers, without_count)
+      def add_pagination_headers(paginated_data, exclude_total_headers)
         Gitlab::Pagination::OffsetHeaderBuilder.new(
           request_context: self, per_page: paginated_data.limit_value, page: paginated_data.current_page,
           next_page: paginated_data.next_page, prev_page: paginated_data.prev_page,
           total: total_count(paginated_data), total_pages: total_pages(paginated_data)
-        ).execute(exclude_total_headers: exclude_total_headers, data_without_counts: without_count || data_without_counts?(paginated_data))
+        ).execute(exclude_total_headers: exclude_total_headers, data_without_counts: data_without_counts?(paginated_data))
       end
 
       def data_without_counts?(paginated_data)
-        paginated_data.is_a?(Kaminari::PaginatableWithoutCount) || paginatable_array_exceeds_count?(paginated_data)
-      end
-
-      def paginatable_array_exceeds_count?(paginated_data)
-        paginated_data.is_a?(Kaminari::PaginatableArray) &&
-          paginated_data.total_count >= Kaminari::ActiveRecordRelationMethods::MAX_COUNT_LIMIT
+        paginated_data.is_a?(Kaminari::PaginatableWithoutCount)
       end
 
       def total_count(paginated_data)

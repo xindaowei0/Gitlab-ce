@@ -14,19 +14,27 @@ module RuboCop
       class PreventIndexCreation < RuboCop::Cop::Base
         include MigrationHelpers
 
-        # NOTE: Other tables are prevented by this cop via `table_size:`
-        FORBIDDEN_TABLES = [
-          :p_ci_builds,             # Too many indexes + frequently accessed
-          :namespaces,              # Too many indexes + frequently accessed
-          :projects,                # Too many indexes + frequently accessed
-          :users,                   # Too many indexes + frequently accessed
-          :merge_requests,          # Too many indexes + frequently accessed
-          :project_statistics,      # https://gitlab.com/gitlab-org/gitlab/-/merge_requests/154487
-          :issues,                  # Too many indexes + frequently accessed
-          :issue_search_data,       # https://gitlab.com/gitlab-org/gitlab/-/merge_requests/154487
-          :packages_packages,       # https://gitlab.com/gitlab-org/gitlab/-/merge_requests/154487
-          :sbom_occurrences,        # https://gitlab.com/gitlab-org/gitlab/-/merge_requests/154487
-          :deployments              # Too many indexes + frequently accessed
+        FORBIDDEN_TABLES = %i[
+          ci_builds
+          namespaces
+          projects
+          users
+          merge_requests
+          merge_request_metrics
+          merge_request_diffs
+          merge_request_diff_commits
+          notes
+          web_hook_logs
+          events
+          project_statistics
+          sent_notifications
+          issues
+          issue_search_data
+          packages_packages
+          vulnerability_occurrences
+          sbom_occurrences
+          security_findings
+          deployments
         ].freeze
 
         MSG = "Adding new index to certain tables is forbidden. See " \
@@ -43,11 +51,11 @@ module RuboCop
         PATTERN
 
         def_node_matcher :add_concurrent_index?, <<~PATTERN
-          (send nil? { :add_concurrent_index | :add_concurrent_partitioned_index } ({sym|str} #forbidden_tables?) ...)
+          (send nil? :add_concurrent_index ({sym|str} #forbidden_tables?) ...)
         PATTERN
 
         def_node_matcher :prepare_async_index?, <<~PATTERN
-          (send nil? { :prepare_async_index | :prepare_partitioned_async_index } ({sym|str} #forbidden_tables?) ...)
+          (send nil? :prepare_async_index ({sym|str} #forbidden_tables?) ...)
         PATTERN
 
         def_node_matcher :forbidden_constant_defined?, <<~PATTERN
@@ -55,11 +63,11 @@ module RuboCop
         PATTERN
 
         def_node_matcher :add_concurrent_index_with_constant?, <<~PATTERN
-          (send nil? { :add_concurrent_index | :add_concurrent_partitioned_index } (const nil? _) ...)
+          (send nil? :add_concurrent_index (const nil? _) ...)
         PATTERN
 
         def_node_matcher :prepare_async_index_with_constant?, <<~PATTERN
-          (send nil? { :prepare_async_index | :prepare_partitioned_async_index } (const nil? _) ...)
+          (send nil? :prepare_async_index (const nil? _) ...)
         PATTERN
 
         def on_casgn(node)
@@ -80,7 +88,7 @@ module RuboCop
         private
 
         def forbidden_tables?(node)
-          FORBIDDEN_TABLES.include?(node.to_sym) || large_or_over_limit_tables.include?(node.to_sym)
+          FORBIDDEN_TABLES.include?(node.to_sym)
         end
 
         def offense?(node)

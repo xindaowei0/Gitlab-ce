@@ -74,6 +74,7 @@ RSpec.describe Emails::Projects do
         is_expected.to have_body_text(alert.details_url)
         is_expected.not_to have_body_text('Description:')
         is_expected.not_to have_body_text('Environment:')
+        is_expected.not_to have_body_text('Metric:')
       end
     end
 
@@ -95,6 +96,7 @@ RSpec.describe Emails::Projects do
         is_expected.to have_body_text('Description:')
         is_expected.to have_body_text('alert description')
         is_expected.not_to have_body_text('Environment:')
+        is_expected.not_to have_body_text('Metric:')
       end
     end
 
@@ -118,6 +120,7 @@ RSpec.describe Emails::Projects do
         is_expected.to have_body_text('Environment:')
         is_expected.to have_body_text(environment.name)
         is_expected.not_to have_body_text('Description:')
+        is_expected.not_to have_body_text('Metric:')
       end
     end
 
@@ -137,64 +140,6 @@ RSpec.describe Emails::Projects do
         is_expected.to have_body_text(project.full_path)
         is_expected.to have_body_text(alert.details_url)
       end
-    end
-  end
-
-  describe '#repository_rewrite_history_success_email' do
-    let(:recipient) { user }
-
-    subject { Notify.repository_rewrite_history_success_email(project, user) }
-
-    it_behaves_like 'an email sent to a user'
-    it_behaves_like 'an email sent from GitLab'
-    it_behaves_like 'it should not have Gmail Actions links'
-    it_behaves_like 'a user cannot unsubscribe through footer link'
-    it_behaves_like 'appearance header and footer enabled'
-    it_behaves_like 'appearance header and footer not enabled'
-
-    it 'has the correct subject and body' do
-      is_expected.to have_subject("#{project.name} | Project history rewrite has completed")
-      is_expected.to have_body_text(project.full_path)
-      is_expected.to have_body_text("Repository history rewrite succeeded on")
-    end
-  end
-
-  describe '#repository_rewrite_history_failure_email' do
-    let(:recipient) { user }
-    let(:error) { 'Some error' }
-
-    subject { Notify.repository_rewrite_history_failure_email(project, user, error) }
-
-    it_behaves_like 'an email sent to a user'
-    it_behaves_like 'an email sent from GitLab'
-    it_behaves_like 'it should not have Gmail Actions links'
-    it_behaves_like 'a user cannot unsubscribe through footer link'
-    it_behaves_like 'appearance header and footer enabled'
-    it_behaves_like 'appearance header and footer not enabled'
-
-    it 'has the correct subject and body' do
-      is_expected.to have_subject("#{project.name} | Project history rewrite failure")
-      is_expected.to have_body_text(project.full_path)
-      is_expected.to have_body_text("Repository history rewrite failed on")
-      is_expected.to have_body_text(error)
-    end
-  end
-
-  describe '#repository_push_email' do
-    let(:recipient) { user }
-
-    subject { Notify.repository_push_email(project.id, { author_id: user.id, ref: 'main', action: :create }) }
-
-    it_behaves_like 'it should not have Gmail Actions links'
-    it_behaves_like 'a user cannot unsubscribe through footer link'
-    it_behaves_like 'appearance header and footer enabled'
-    it_behaves_like 'appearance header and footer not enabled'
-    it_behaves_like 'an email with suffix'
-
-    it 'has the correct subject and body' do
-      is_expected.to have_subject("[Git][#{project.full_path}] Pushed new branch main")
-      is_expected.to have_body_text(project.full_path)
-      is_expected.to have_body_text("#{user.name} pushed new branch main at")
     end
   end
 
@@ -223,89 +168,6 @@ RSpec.describe Emails::Projects do
         "been logged by GitLab")
       is_expected.to have_body_text("This email supersedes any previous emails about scheduled deletion you may " \
         "have received for #{project_link}.")
-    end
-  end
-
-  describe '.project_was_exported_email' do
-    let(:recipient) { user }
-
-    subject { Notify.project_was_exported_email(user, project) }
-
-    it_behaves_like 'an email sent to a user'
-    it_behaves_like 'an email sent from GitLab'
-    it_behaves_like 'it should not have Gmail Actions links'
-    it_behaves_like 'a user cannot unsubscribe through footer link'
-    it_behaves_like 'appearance header and footer enabled'
-    it_behaves_like 'appearance header and footer not enabled'
-
-    it 'has the correct subject and body' do
-      is_expected.to have_subject("#{project.name} | Project was exported")
-      is_expected.to have_body_text("Project #{project.name} was exported successfully.")
-      is_expected.to have_body_text("The download link will expire in 24 hours.")
-    end
-  end
-
-  describe '.project_was_moved_email' do
-    let(:recipient) { user }
-    let(:old_path_with_namespace) { project.path_with_namespace }
-
-    subject { Notify.project_was_moved_email(project.id, user.id, old_path_with_namespace) }
-
-    it_behaves_like 'an email sent from GitLab'
-    it_behaves_like 'it should not have Gmail Actions links'
-    it_behaves_like 'a user cannot unsubscribe through footer link'
-    it_behaves_like 'appearance header and footer enabled'
-    it_behaves_like 'appearance header and footer not enabled'
-
-    it 'has the correct subject and body' do
-      is_expected.to have_subject("#{project.name} | Project was moved")
-      is_expected.to have_body_text("Project #{project.path_with_namespace} was moved to another location.")
-      is_expected.to have_body_text("To update the remote url in your local repository run (for ssh):")
-    end
-  end
-
-  describe '.project_was_not_exported_email' do
-    let(:recipient) { user }
-
-    errors =  ['Some error']
-
-    subject { Notify.project_was_not_exported_email(user, project, errors) }
-
-    it_behaves_like 'an email sent to a user'
-    it_behaves_like 'an email sent from GitLab'
-    it_behaves_like 'it should not have Gmail Actions links'
-    it_behaves_like 'a user cannot unsubscribe through footer link'
-    it_behaves_like 'appearance header and footer enabled'
-    it_behaves_like 'appearance header and footer not enabled'
-
-    it 'has the correct subject and body' do
-      is_expected.to have_subject("#{project.name} | Project export error")
-      is_expected.to have_body_text("#{project.name} | Project export error")
-    end
-  end
-
-  describe '#project_scheduled_for_deletion' do
-    let_it_be(:user) { create(:user) }
-    let_it_be(:frozen_time) { Time.new(2023, 10, 15, 12, 0, 0) }
-    let_it_be(:project) { create(:project, marked_for_deletion_on: frozen_time) }
-
-    let(:deletion_adjourned_period) { 7 }
-    let(:deletion_date) { (frozen_time.to_date + deletion_adjourned_period.days).strftime('%B %-d, %Y') }
-
-    before do
-      stub_application_setting(deletion_adjourned_period: deletion_adjourned_period)
-      allow_next_instance_of(Project) do |instance|
-        allow(instance).to receive(:marked_for_deletion_on).and_return(frozen_time)
-      end
-    end
-
-    subject { Notify.project_scheduled_for_deletion(user.id, project.id) }
-
-    it 'has expected content', :aggregate_failures do
-      is_expected.to have_subject("#{project.name} | Project scheduled for deletion")
-      is_expected.to have_body_text(project.full_name)
-      is_expected.to have_body_text(deletion_adjourned_period.to_s)
-      is_expected.to have_body_text(deletion_date)
     end
   end
 end

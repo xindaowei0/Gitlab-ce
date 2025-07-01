@@ -11,7 +11,6 @@ import {
   GlTooltipDirective as GlTooltip,
 } from '@gitlab/ui';
 import { getMarkType, getMarkRange } from '@tiptap/core';
-import { joinPaths } from '~/lib/utils/url_utility';
 import Link from '../../extensions/link';
 import EditorStateObserver from '../editor_state_observer.vue';
 import BubbleMenu from './bubble_menu.vue';
@@ -168,11 +167,7 @@ export default {
     },
 
     copyLinkHref() {
-      const fullUrl = this.linkCanonicalSrc.startsWith('http')
-        ? this.linkCanonicalSrc
-        : joinPaths(gon.gitlab_url, this.linkHref);
-
-      navigator.clipboard.writeText(fullUrl);
+      navigator.clipboard.writeText(this.linkCanonicalSrc);
     },
 
     removeLink() {
@@ -213,16 +208,16 @@ export default {
   >
     <bubble-menu
       data-testid="link-bubble-menu"
-      class="gl-rounded-base gl-bg-dropdown gl-shadow"
+      class="gl-shadow gl-rounded-base gl-bg-white"
       plugin-key="bubbleMenuLink"
       :should-show="shouldShow"
       :tippy-options="$options.tippyOptions"
       @show="updateLinkToState"
       @hidden="resetBubbleMenuState"
     >
-      <gl-button-group v-if="!isEditing" class="gl-flex gl-items-center">
+      <gl-button-group v-if="!isEditing" class="gl-display-flex gl-align-items-center">
         <gl-loading-icon v-if="uploading" class="gl-pl-4 gl-pr-3" />
-        <span v-if="uploading" class="gl-pr-3 gl-text-subtle">
+        <span v-if="uploading" class="gl-text-secondary gl-pr-3">
           <gl-sprintf :message="__('Uploading: %{progress}')">
             <template #progress>{{ uploadProgress }}&percnt;</template>
           </gl-sprintf>
@@ -234,7 +229,7 @@ export default {
           :aria-label="linkCanonicalSrc"
           :title="linkCanonicalSrc"
           target="_blank"
-          class="gl-overflow-hidden gl-text-ellipsis gl-whitespace-nowrap gl-px-3"
+          class="gl-px-3 gl-overflow-hidden gl-whitespace-nowrap gl-text-overflow-ellipsis"
         >
           {{ linkCanonicalSrc }}
         </gl-link>
@@ -272,7 +267,7 @@ export default {
           @click="removeLink"
         />
       </gl-button-group>
-      <gl-form v-else class="bubble-menu-form gl-w-full gl-p-4" @submit.prevent="saveEditedLink">
+      <gl-form v-else class="bubble-menu-form gl-p-4 gl-w-full" @submit.prevent="saveEditedLink">
         <gl-form-group :label="__('Text')" label-for="link-text">
           <gl-form-input id="link-text" v-model="linkText" data-testid="link-text" />
         </gl-form-group>
@@ -284,7 +279,7 @@ export default {
             data-testid="link-href"
           />
         </gl-form-group>
-        <div class="gl-flex gl-justify-end">
+        <div class="gl-display-flex gl-justify-content-end">
           <gl-button class="gl-mr-3" data-testid="cancel-link" @click="cancelEditingLink">
             {{ __('Cancel') }}
           </gl-button>

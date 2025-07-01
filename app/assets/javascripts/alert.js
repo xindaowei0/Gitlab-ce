@@ -3,7 +3,6 @@ import isEmpty from 'lodash/isEmpty';
 import { GlAlert, GlLink, GlSprintf } from '@gitlab/ui';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { __ } from '~/locale';
-import { sanitize } from '~/lib/dompurify';
 
 export const VARIANT_SUCCESS = 'success';
 export const VARIANT_WARNING = 'warning';
@@ -47,7 +46,6 @@ export const VARIANT_TIP = 'tip';
  * @param {string} [options.title] - Alert title
  * @param {VARIANT_SUCCESS|VARIANT_WARNING|VARIANT_DANGER|VARIANT_INFO|VARIANT_TIP} [options.variant] - Which GlAlert variant to use; it defaults to VARIANT_DANGER.
  * @param {object} [options.parent] - Reference to parent element under which alert needs to appear. Defaults to `document`.
- * @param {boolean} [options.dismissible] - Set to `false` to make an alert non-dismissible. Defaults to `true`.
  * @param {Function} [options.onDismiss] - Handler to call when this alert is dismissed.
  * @param {string} [options.containerSelector] - Selector for the container of the alert
  * @param {boolean} [options.preservePrevious] - Set to `true` to preserve previous alerts. Defaults to `false`.
@@ -76,8 +74,6 @@ export const createAlert = ({
   captureError = false,
   error = null,
   messageLinks = null,
-  dismissible = true,
-  renderMessageHTML = false,
 }) => {
   if (captureError && error) Sentry.captureException(error);
 
@@ -92,19 +88,6 @@ export const createAlert = ({
   }
 
   const createMessageNodes = (h) => {
-    if (renderMessageHTML) {
-      return [
-        h('div', {
-          domProps: {
-            innerHTML: sanitize(message, {
-              ALLOWED_TAGS: ['a'],
-              ALLOWED_ATTR: ['href', 'rel', 'target'],
-            }),
-          },
-        }),
-      ];
-    }
-
     if (isEmpty(messageLinks)) {
       return message;
     }
@@ -184,7 +167,7 @@ export const createAlert = ({
         {
           props: {
             title,
-            dismissible,
+            dismissible: true,
             dismissLabel: __('Dismiss'),
             variant,
             primaryButtonLink: primaryButton?.link,

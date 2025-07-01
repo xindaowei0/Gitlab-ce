@@ -9,7 +9,6 @@ RSpec.describe 'User updates Alert Management status', :js, feature_category: :i
 
   before do
     sign_in(developer)
-    stub_feature_flags(hide_incident_management_features: false)
 
     visit project_alert_management_index_path(project)
     wait_for_requests
@@ -21,7 +20,7 @@ RSpec.describe 'User updates Alert Management status', :js, feature_category: :i
       expect(find('.dropdown-menu-selectable')).to have_content('Triggered')
     end
 
-    it 'updates the alert status', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/444723' do
+    it 'updates the alert status' do
       find('.dropdown-menu-selectable').click
       find('.gl-new-dropdown-item', text: 'Acknowledged').click
       wait_for_requests

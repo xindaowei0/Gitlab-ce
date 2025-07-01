@@ -1,5 +1,4 @@
-- add_to_breadcrumbs _("Topics"), admin_topics_path
 - page_title _("New topic")
-
-= render ::Layouts::PageHeadingComponent.new(_('New topic'))
+%h1.page-title.gl-font-size-h-display= _('New topic')
+%hr
 = render 'form', url: admin_topics_path(@topic)

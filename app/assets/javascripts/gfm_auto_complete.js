@@ -9,12 +9,10 @@ import { loadingIconForLegacyJS } from '~/loading_icon_for_legacy_js';
 import { s__, __, sprintf } from '~/locale';
 import { isUserBusy } from '~/set_status_modal/utils';
 import SidebarMediator from '~/sidebar/sidebar_mediator';
-import { currentAssignees, linkedItems } from '~/graphql_shared/issuable_client';
 import { state } from '~/sidebar/components/reviewers/sidebar_reviewers.vue';
-import { ISSUABLE_EPIC, NAME_TO_ICON_MAP, WORK_ITEM_TYPE_NAME_EPIC } from '~/work_items/constants';
 import AjaxCache from './lib/utils/ajax_cache';
 import { spriteIcon } from './lib/utils/common_utils';
-import { newDate } from './lib/utils/datetime_utility';
+import { parsePikadayDate } from './lib/utils/datetime_utility';
 import { unicodeLetters } from './lib/utils/regexp';
 import { renderVueComponentForLegacyJS } from './render_vue_component_for_legacy_js';
 
@@ -133,32 +131,7 @@ export const highlighter = (li, query) => {
   }
   const escapedQuery = escapeRegExp(query);
   const regexp = new RegExp(`>\\s*([^<]*?)(${escapedQuery})([^<]*)\\s*<`, 'ig');
-  // eslint-disable-next-line max-params
   return li.replace(regexp, (str, $1, $2, $3) => `> ${$1}<strong>${$2}</strong>${$3} <`);
-};
-
-/**
- * Sets up subommands for quickaction for the given
- * input with the provided command and the subcommand descriptions.
- *
- * @param {Object} $input input element
- * @param {string} cmd command that triggers subcommand selection
- * @param {Record<string, { header: string, description: string }>} data object containing names of commands as keys with description and header as values
- *
- */
-export const setupSubcommands = ($input, cmd, data) => {
-  $input.filter('[data-supports-quick-actions="true"]').atwho({
-    // Always keep the trailing space otherwise the command won't display correctly
-    at: `/${cmd} `,
-    alias: cmd,
-    data: Object.keys(data),
-    maxLen: 100,
-    displayTpl({ name }) {
-      const { header, description } = data[name];
-
-      return `<li><span class="name gl-font-bold">${lodashEscape(header)}</span><small class="description"><em>${lodashEscape(description)}</em></small></li>`;
-    },
-  });
 };
 
 export const defaultAutocompleteConfig = {
@@ -178,18 +151,6 @@ export const defaultAutocompleteConfig = {
 
 class GfmAutoComplete {
   constructor(dataSources = {}) {
-    // Ensure that all possible work item paths are included
-    const { page } = document.body.dataset;
-    this.isWorkItemsView =
-      gon.features?.workItemViewForIssues &&
-      (page.includes('groups:work_items') ||
-        page.includes('projects:work_items') ||
-        page.includes('groups:issues') ||
-        page.includes('projects:issues') ||
-        page.includes('groups:epics') ||
-        page.includes('issues:show') ||
-        page.includes('epics:show'));
-
     this.dataSources = dataSources;
     this.cachedData = {};
     this.isLoadingData = {};
@@ -253,7 +214,7 @@ class GfmAutoComplete {
           tpl += ' <small class="params"><%- params.join(" ") %></small>';
         }
         if (value.warning && value.icon && value.icon === 'confidential') {
-          tpl += `<small class="description gl-flex gl-items-center">${spriteIcon(
+          tpl += `<small class="description gl-display-flex gl-align-items-center">${spriteIcon(
             'eye-slash',
             's16 gl-mr-2',
           )}<em><%- warning %></em></small>`;
@@ -351,7 +312,18 @@ class GfmAutoComplete {
       },
     };
 
-    setupSubcommands($input, 'submit_review', REVIEW_STATES);
+    $input.filter('[data-supports-quick-actions="true"]').atwho({
+      // Always keep the trailing space otherwise the command won't display correctly
+      at: '/submit_review ',
+      alias: 'submit_review',
+      data: Object.keys(REVIEW_STATES),
+      maxLen: 100,
+      displayTpl({ name }) {
+        const reviewState = REVIEW_STATES[name];
+
+        return `<li><span class="name gl-font-bold">${reviewState.header}</span><small class="description"><em>${reviewState.description}</em></small></li>`;
+      },
+    });
   }
 
   setupEmoji($input) {
@@ -414,7 +386,6 @@ class GfmAutoComplete {
       UNASSIGN_REVIEWER: '/unassign_reviewer',
       REASSIGN: '/reassign',
       CC: '/cc',
-      REQUEST_REVIEW: '/request_review',
     };
     let assignees = [];
     let reviewers = [];
@@ -462,16 +433,8 @@ class GfmAutoComplete {
           });
 
           // Cache assignees & reviewers list for easier filtering later
-          if (instance.isWorkItemsView) {
-            const element = this.$inputor.get(0).closest('.js-gfm-wrapper');
-            if (element) {
-              const { workItemId } = element.dataset;
-              assignees = (currentAssignees()[`${workItemId}`] || []).map(createMemberSearchString);
-            }
-          } else {
-            assignees =
-              SidebarMediator.singleton?.store?.assignees?.map(createMemberSearchString) || [];
-          }
+          assignees =
+            SidebarMediator.singleton?.store?.assignees?.map(createMemberSearchString) || [];
           reviewers = state.issuable?.reviewers?.nodes?.map(createMemberSearchString) || [];
 
           const match = GfmAutoComplete.defaultMatcher(flag, subtext, this.app.controllers);
@@ -524,19 +487,11 @@ class GfmAutoComplete {
   }
 
   setupIssues($input) {
-    const instance = this;
-    const fetchData = this.fetchData.bind(this);
-    const MEMBER_COMMAND = {
-      UNLINK: '/unlink',
-    };
-    let command = '';
-
     $input.atwho({
       at: '#',
       alias: ISSUES_ALIAS,
       searchKey: 'search',
       maxLen: 100,
-      delay: DEFAULT_DEBOUNCE_AND_THROTTLE_MS,
       displayTpl(value) {
         let tmpl = GfmAutoComplete.Loading.template;
         if (value.title != null) {
@@ -562,48 +517,6 @@ class GfmAutoComplete {
               iconName: i.icon_name,
             };
           });
-        },
-        matcher(flag, subtext) {
-          const subtextNodes = subtext.split(/\n+/g).pop().split(GfmAutoComplete.regexSubtext);
-
-          // Check if # is followed by '/unlink' command.
-          command = subtextNodes.find((node) => {
-            if (Object.values(MEMBER_COMMAND).includes(node)) {
-              return node;
-            }
-            return null;
-          });
-
-          const match = GfmAutoComplete.defaultMatcher(flag, subtext, this.app.controllers);
-          return match && match.length ? match[1] : null;
-        },
-        filter(query, data) {
-          if (instance.isWorkItemsView && command === MEMBER_COMMAND.UNLINK) {
-            const { workItemFullPath, workItemIid } = this.$inputor
-              .get(0)
-              .closest('.js-gfm-wrapper').dataset;
-
-            // Only include items which are linked to the Issuable currently
-            // if `#` is followed by `/unlink` command.
-            const items = linkedItems()[`${workItemFullPath}:${workItemIid}`] || [];
-            return items.map((item) => ({
-              id: Number(item.iid),
-              title: item.title,
-              reference: item.reference,
-              search: `${item.iid} ${item.title}`,
-              iconName: item.workItemType.iconName,
-            }));
-          }
-
-          if (GfmAutoComplete.isLoading(data) || instance.previousQuery !== query) {
-            instance.previousQuery = query;
-
-            fetchData(this.$inputor, this.at, query);
-            return data;
-          }
-
-          // Return default data
-          return data;
         },
       },
     });
@@ -634,7 +547,7 @@ class GfmAutoComplete {
               return m;
             }
 
-            const dueDate = m.due_date ? newDate(m.due_date) : null;
+            const dueDate = m.due_date ? parsePikadayDate(m.due_date) : null;
             const expired = dueDate ? Date.now() > dueDate.getTime() : false;
 
             return {
@@ -766,8 +679,8 @@ class GfmAutoComplete {
               // Do not match if there are two consecutive `~` characters (strikethrough) before the cursor
               return null;
             }
-            const lastCandidate = subtext.split(flag).pop().toLowerCase();
-            if (labels.find((label) => label.title.toLowerCase().startsWith(lastCandidate))) {
+            const lastCandidate = subtext.split(flag).pop();
+            if (labels.find((label) => label.title.startsWith(lastCandidate))) {
               return lastCandidate;
             }
           }
@@ -1056,7 +969,9 @@ class GfmAutoComplete {
     } else if (dataSource) {
       AjaxCache.retrieve(dataSource, true)
         .then((data) => {
-          this.loadSubcommands($input, data);
+          if (data.some((c) => c.name === 'submit_review')) {
+            this.setSubmitReviewStates($input);
+          }
           this.loadData($input, at, data);
         })
         .catch(() => {
@@ -1067,13 +982,6 @@ class GfmAutoComplete {
     }
   }
 
-  loadSubcommands($input, data) {
-    if (data.some((c) => c.name === 'submit_review')) {
-      this.setSubmitReviewStates($input);
-    }
-  }
-
-  // eslint-disable-next-line max-params
   loadData($input, at, data, { search } = {}) {
     this.isLoadingData[at] = false;
 
@@ -1099,11 +1007,6 @@ class GfmAutoComplete {
     this.loadData($input, at, ['loaded']);
 
     GfmAutoComplete.glEmojiTag = Emoji.glEmojiTag;
-  }
-
-  updateDataSources(newDataSources) {
-    this.dataSources = { ...this.dataSources, ...newDataSources };
-    this.clearCache();
   }
 
   clearCache() {
@@ -1174,7 +1077,7 @@ GfmAutoComplete.atTypeMap = {
   '[[': 'wikis',
 };
 
-GfmAutoComplete.typesWithBackendFiltering = ['vulnerabilities', 'members', 'issues'];
+GfmAutoComplete.typesWithBackendFiltering = ['vulnerabilities', 'members'];
 
 GfmAutoComplete.isTypeWithBackendFiltering = (type) =>
   GfmAutoComplete.typesWithBackendFiltering.includes(GfmAutoComplete.atTypeMap[type]);
@@ -1254,11 +1157,7 @@ GfmAutoComplete.Issues = {
     return value.reference || '${atwho-at}${id}';
   },
   templateFunction({ id, title, reference, iconName }) {
-    const mappedIconName =
-      iconName === ISSUABLE_EPIC ? NAME_TO_ICON_MAP[WORK_ITEM_TYPE_NAME_EPIC] : iconName;
-    const icon = mappedIconName
-      ? spriteIcon(mappedIconName, 'gl-fill-icon-subtle s16 gl-mr-2')
-      : '';
+    const icon = iconName ? spriteIcon(iconName, 'gl-text-secondary s16 gl-mr-2') : '';
     return `<li>${icon}<small>${escape(reference || id)}</small> ${escape(title)}</li>`;
   },
 };
@@ -1293,7 +1192,7 @@ const loadingSpinner = loadingIconForLegacyJS({
 }).outerHTML;
 
 GfmAutoComplete.Loading = {
-  template: `<li style="pointer-events: none;">${loadingSpinner}Loading…</li>`,
+  template: `<li style="pointer-events: none;">${loadingSpinner}Loading...</li>`,
 };
 
 export default GfmAutoComplete;

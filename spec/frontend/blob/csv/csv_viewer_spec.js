@@ -1,10 +1,11 @@
 import { GlLoadingIcon, GlTable, GlButton } from '@gitlab/ui';
 import { getAllByRole } from '@testing-library/dom';
+import { shallowMount, mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
 import Papa from 'papaparse';
-import { mountExtended, shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import CsvViewer from '~/blob/csv/csv_viewer.vue';
-import PapaParseAlert from '~/blob/components/papa_parse_alert.vue';
+import PapaParseAlert from '~/vue_shared/components/papa_parse_alert.vue';
+import { s__ } from '~/locale';
 import { MAX_ROWS_TO_RENDER } from '~/blob/csv/constants';
 
 const validCsv = 'one,two,three';
@@ -16,7 +17,7 @@ describe('app/assets/javascripts/blob/csv/csv_viewer.vue', () => {
   const createComponent = ({
     csv = validCsv,
     remoteFile = false,
-    mountFunction = shallowMountExtended,
+    mountFunction = shallowMount,
   } = {}) => {
     wrapper = mountFunction(CsvViewer, {
       propsData: {
@@ -30,7 +31,7 @@ describe('app/assets/javascripts/blob/csv/csv_viewer.vue', () => {
   const findLoadingIcon = () => wrapper.findComponent(GlLoadingIcon);
   const findAlert = () => wrapper.findComponent(PapaParseAlert);
   const findSwitchToRawViewBtn = () => wrapper.findComponent(GlButton);
-  const findLargeCsvText = () => wrapper.findByTestId('large-csv-text');
+  const findLargeCsvText = () => wrapper.find('[data-testid="large-csv-text"]');
 
   it('should render loading spinner', () => {
     createComponent();
@@ -70,7 +71,7 @@ describe('app/assets/javascripts/blob/csv/csv_viewer.vue', () => {
     });
 
     it('renders the CSV table with the correct content', async () => {
-      createComponent({ mountFunction: mountExtended });
+      createComponent({ mountFunction: mount });
       await nextTick();
 
       expect(getAllByRole(wrapper.element, 'row', { name: /One/i })).toHaveLength(1);
@@ -94,12 +95,14 @@ describe('app/assets/javascripts/blob/csv/csv_viewer.vue', () => {
     });
     it('renders large csv text', () => {
       expect(findLargeCsvText().text()).toBe(
-        'The file is too large to render all the rows. To see the entire file, switch to the raw view.',
+        s__(
+          'CsvViewer|The file is too large to render all the rows. To see the entire file, switch to the raw view.',
+        ),
       );
     });
     it('renders button with link to raw view', () => {
       const url = 'http://test.host/?plain=1';
-      expect(findSwitchToRawViewBtn().text()).toBe('View raw data');
+      expect(findSwitchToRawViewBtn().text()).toBe(s__('CsvViewer|View raw data'));
       expect(findSwitchToRawViewBtn().attributes('href')).toBe(url);
     });
   });

@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe 'Projects > Files > User views files page', feature_category: :source_code_management do
+RSpec.describe 'Projects > Files > User views files page', feature_category: :groups_and_projects do
   let(:project) { create(:forked_project_with_submodules) }
   let(:user) { project.first_owner }
 
@@ -12,13 +12,13 @@ RSpec.describe 'Projects > Files > User views files page', feature_category: :so
   end
 
   it 'user sees folders and submodules sorted together, followed by files', :js do
-    rows = all('th.tree-item-file-name').map(&:text)
+    rows = all('td.tree-item-file-name').map(&:text)
     tree = project.repository.tree
 
     folders = tree.trees.map(&:name)
     files = tree.blobs.map(&:name)
     submodules = tree.submodules.map do |submodule|
-      "#{submodule.name}\n@ #{submodule.id[0..7]}"
+      submodule.name + " @ " + submodule.id[0..7]
     end
 
     sorted_titles = (folders + submodules).sort + files

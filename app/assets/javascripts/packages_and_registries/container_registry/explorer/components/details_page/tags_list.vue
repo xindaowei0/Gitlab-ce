@@ -12,11 +12,6 @@ import TagsLoader from '~/packages_and_registries/shared/components/tags_loader.
 import { FILTERED_SEARCH_TERM } from '~/vue_shared/components/filtered_search_bar/constants';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import {
-  getPageParams,
-  getNextPageParams,
-  getPreviousPageParams,
-} from '~/packages_and_registries/shared/utils';
-import {
   ALERT_SUCCESS_TAG,
   ALERT_DANGER_TAG,
   ALERT_SUCCESS_TAGS,
@@ -24,7 +19,6 @@ import {
   REMOVE_TAGS_BUTTON_TITLE,
   TAGS_LIST_TITLE,
   GRAPHQL_PAGE_SIZE,
-  GRAPHQL_PAGE_SIZE_METADATA_ENABLED,
   FETCH_IMAGES_LIST_ERROR_MESSAGE,
   NAME_SORT_FIELD,
   PUBLISHED_SORT_FIELD,
@@ -36,6 +30,7 @@ import {
 import getContainerRepositoryTagsQuery from '../../graphql/queries/get_container_repository_tags.query.graphql';
 import deleteContainerRepositoryTagsMutation from '../../graphql/mutations/delete_container_repository_tags.mutation.graphql';
 import DeleteModal from '../delete_modal.vue';
+import { getPageParams, getNextPageParams, getPreviousPageParams } from '../../utils';
 import TagsListRow from './tags_list_row.vue';
 
 export default {
@@ -59,6 +54,11 @@ export default {
     isMobile: {
       type: Boolean,
       default: true,
+      required: false,
+    },
+    disabled: {
+      type: Boolean,
+      default: false,
       required: false,
     },
     isImageLoading: {
@@ -116,15 +116,10 @@ export default {
     tagsPageInfo() {
       return this.containerRepository?.tags?.pageInfo;
     },
-    pageSize() {
-      return this.config.isMetadataDatabaseEnabled
-        ? GRAPHQL_PAGE_SIZE_METADATA_ENABLED
-        : GRAPHQL_PAGE_SIZE;
-    },
     queryVariables() {
       return {
         id: joinPaths(this.config.gidPrefix, `${this.id}`),
-        first: this.pageSize,
+        first: GRAPHQL_PAGE_SIZE,
         name: this.filters?.name,
         sort: this.sort,
         referrers: this.glFeatures.showContainerRegistryTagSignatures,
@@ -201,13 +196,13 @@ export default {
       }
     },
     fetchNextPage() {
-      this.pageParams = getNextPageParams(this.tagsPageInfo?.endCursor, this.pageSize);
+      this.pageParams = getNextPageParams(this.tagsPageInfo?.endCursor);
     },
     fetchPreviousPage() {
-      this.pageParams = getPreviousPageParams(this.tagsPageInfo?.startCursor, this.pageSize);
+      this.pageParams = getPreviousPageParams(this.tagsPageInfo?.startCursor);
     },
     handleSearchUpdate({ sort, filters, pageInfo }) {
-      this.pageParams = getPageParams(pageInfo, this.pageSize);
+      this.pageParams = getPageParams(pageInfo);
       this.sort = sort;
 
       // This takes in account the fact that we will be adding more filters types
@@ -260,6 +255,7 @@ export default {
               :first="first"
               :selected="isSelected(item)"
               :is-mobile="isMobile"
+              :disabled="disabled"
               @select="selectItem(item)"
               @delete="deleteTags([item])"
             />
@@ -275,7 +271,7 @@ export default {
       </template>
     </template>
 
-    <div v-if="!isDeleteInProgress" class="gl-flex gl-justify-center">
+    <div v-if="!isDeleteInProgress" class="gl-display-flex gl-justify-content-center">
       <persisted-pagination
         class="gl-mt-3"
         :pagination="tagsPageInfo"

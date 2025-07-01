@@ -34,7 +34,7 @@ RSpec.describe Packages::Npm::CreatePackageService, feature_category: :package_r
 
         expect { subject }
           .to change { Packages::Package.count }.by(1)
-          .and change { Packages::Npm::Package.count }.by(1)
+          .and change { Packages::Package.npm.count }.by(1)
           .and change { Packages::Tag.count }.by(1)
           .and change { Packages::Npm::Metadatum.count }.by(1)
       end
@@ -50,12 +50,8 @@ RSpec.describe Packages::Npm::CreatePackageService, feature_category: :package_r
       end
 
       context 'with build info' do
-        let_it_be_with_reload(:job) { create(:ci_build, user: nil) }
+        let_it_be(:job) { create(:ci_build, user: user) }
         let(:params) { super().merge(build: job) }
-
-        before do
-          job.update!(user: user)
-        end
 
         it_behaves_like 'assigns build to package' do
           subject { super().payload.fetch(:package) }
@@ -82,7 +78,7 @@ RSpec.describe Packages::Npm::CreatePackageService, feature_category: :package_r
 
             expect { subject }.to raise_error(ActiveRecord::RecordInvalid, /structure is too large/)
               .and not_change { Packages::Package.count }
-              .and not_change { Packages::Npm::Package.count }
+              .and not_change { Packages::Package.npm.count }
               .and not_change { Packages::Tag.count }
               .and not_change { Packages::Npm::Metadatum.count }
           end
@@ -152,7 +148,7 @@ RSpec.describe Packages::Npm::CreatePackageService, feature_category: :package_r
             end
           )
 
-          allow_next_instance_of(::Packages::Npm::Package) do |package|
+          allow_next_instance_of(::Packages::Package) do |package|
             allow(package).to receive(:create_npm_metadatum!).and_raise(invalid_npm_metadatum_error)
           end
 
@@ -171,7 +167,7 @@ RSpec.describe Packages::Npm::CreatePackageService, feature_category: :package_r
           it 'is persisted without the field' do
             expect { subject }
               .to change { Packages::Package.count }.by(1)
-              .and change { Packages::Npm::Package.count }.by(1)
+              .and change { Packages::Package.npm.count }.by(1)
               .and change { Packages::Tag.count }.by(1)
               .and change { Packages::Npm::Metadatum.count }.by(1)
             expect(package.npm_metadatum.package_json[field]).to be_blank
@@ -188,7 +184,8 @@ RSpec.describe Packages::Npm::CreatePackageService, feature_category: :package_r
     context 'when user is no project member' do
       let_it_be(:user) { create(:user) }
 
-      it_behaves_like 'returning an error service response', message: 'Unauthorized'
+      it_behaves_like 'returning a success service response'
+      it_behaves_like 'valid package'
     end
 
     context 'when scoped package not following the naming convention' do
@@ -221,7 +218,7 @@ RSpec.describe Packages::Npm::CreatePackageService, feature_category: :package_r
         it 'creates a new package' do
           expect { execute_service }
             .to change { Packages::Package.count }.by(1)
-            .and change { Packages::Npm::Package.count }.by(1)
+            .and change { Packages::Package.npm.count }.by(1)
             .and change { Packages::Tag.count }.by(1)
             .and change { Packages::Npm::Metadatum.count }.by(1)
         end
@@ -299,14 +296,6 @@ RSpec.describe Packages::Npm::CreatePackageService, feature_category: :package_r
       end
     end
 
-    context 'with empty name' do
-      let(:params) { super().merge({ name: '' }) }
-
-      it_behaves_like 'returning an error service response', message: 'Name is empty.' do
-        it { is_expected.to have_attributes reason: :invalid_parameter }
-      end
-    end
-
     context 'with empty versions' do
       let(:params) { super().merge!({ versions: {} }) }
 
@@ -344,22 +333,6 @@ RSpec.describe Packages::Npm::CreatePackageService, feature_category: :package_r
       end
     end
 
-    described_class::INSTALL_SCRIPT_KEYS.each do |field|
-      context "with script #{field}" do
-        let(:package) { subject[:package] }
-
-        before do
-          params[:versions][version][:scripts] = { field => "echo 'script #{field}'" }
-        end
-
-        it "sets `hasInstallScript` attribute to `true` for package's metadata" do
-          execute_service
-
-          expect(package.npm_metadatum.package_json['hasInstallScript']).to eq(true)
-        end
-      end
-    end
-
     it 'obtains a lease to create a new package' do
       expect_to_obtain_exclusive_lease(lease_key, timeout: described_class::DEFAULT_LEASE_TIMEOUT)
 
@@ -377,7 +350,39 @@ RSpec.describe Packages::Npm::CreatePackageService, feature_category: :package_r
       end
     end
 
-    context 'with package protection rule for different roles and package_name_patterns', :enable_admin_mode do
+    context 'when feature flag :packages_protected_packages disabled' do
+      let_it_be_with_reload(:package_protection_rule) do
+        create(:package_protection_rule, package_type: :npm, project: project)
+      end
+
+      before do
+        stub_feature_flags(packages_protected_packages: false)
+      end
+
+      context 'with matching package protection rule for all roles' do
+        using RSpec::Parameterized::TableSyntax
+
+        let(:package_name_pattern_no_match) { "#{package_name}_no_match" }
+
+        where(:package_name_pattern, :minimum_access_level_for_push) do
+          ref(:package_name)                  | :maintainer
+          ref(:package_name)                  | :owner
+          ref(:package_name_pattern_no_match) | :maintainer
+          ref(:package_name_pattern_no_match) | :owner
+        end
+
+        with_them do
+          before do
+            package_protection_rule.update!(package_name_pattern: package_name_pattern,
+              minimum_access_level_for_push: minimum_access_level_for_push)
+          end
+
+          it_behaves_like 'valid package'
+        end
+      end
+    end
+
+    context 'with package protection rule for different roles and package_name_patterns' do
       using RSpec::Parameterized::TableSyntax
 
       let_it_be_with_reload(:package_protection_rule) do
@@ -386,15 +391,11 @@ RSpec.describe Packages::Npm::CreatePackageService, feature_category: :package_r
 
       let_it_be(:project_developer) { create(:user, developer_of: project) }
       let_it_be(:project_maintainer) { create(:user, maintainer_of: project) }
-      let_it_be(:project_owner) { project.owner }
-      let_it_be(:instance_admin) { create(:admin) }
 
+      let(:project_owner) { project.owner }
       let(:package_name_pattern_no_match) { "#{package_name}_no_match" }
 
-      before do
-        package_protection_rule.update!(package_name_pattern: package_name_pattern,
-          minimum_access_level_for_push: minimum_access_level_for_push)
-      end
+      let(:service) { described_class.new(project, current_user, params) }
 
       shared_examples 'protected package' do
         it_behaves_like 'returning an error service response', message: 'Package protected.' do
@@ -404,47 +405,29 @@ RSpec.describe Packages::Npm::CreatePackageService, feature_category: :package_r
         it 'does not create any npm-related package records' do
           expect { subject }
             .to not_change { Packages::Package.count }
-            .and not_change { Packages::Npm::Package.count }
+            .and not_change { Packages::Package.npm.count }
             .and not_change { Packages::Tag.count }
             .and not_change { Packages::Npm::Metadatum.count }
         end
       end
 
-      where(:package_name_pattern, :minimum_access_level_for_push, :user, :shared_examples_name) do
+      where(:package_name_pattern, :minimum_access_level_for_push, :current_user, :shared_examples_name) do
         ref(:package_name)                  | :maintainer | ref(:project_developer)  | 'protected package'
         ref(:package_name)                  | :maintainer | ref(:project_owner)      | 'valid package'
-        ref(:package_name)                  | :maintainer | ref(:instance_admin)     | 'valid package'
         ref(:package_name)                  | :owner      | ref(:project_maintainer) | 'protected package'
         ref(:package_name)                  | :owner      | ref(:project_owner)      | 'valid package'
-        ref(:package_name)                  | :owner      | ref(:instance_admin)     | 'valid package'
         ref(:package_name)                  | :admin      | ref(:project_owner)      | 'protected package'
-        ref(:package_name)                  | :admin      | ref(:instance_admin)     | 'valid package'
-
         ref(:package_name_pattern_no_match) | :owner      | ref(:project_owner)      | 'valid package'
         ref(:package_name_pattern_no_match) | :admin      | ref(:project_owner)      | 'valid package'
       end
 
       with_them do
+        before do
+          package_protection_rule.update!(package_name_pattern: package_name_pattern,
+            minimum_access_level_for_push: minimum_access_level_for_push)
+        end
+
         it_behaves_like params[:shared_examples_name]
-      end
-
-      context 'with deploy token' do
-        let_it_be(:deploy_token) { create(:deploy_token, :all_scopes, projects: [project]) }
-        let_it_be(:user) { nil }
-
-        let(:service) { described_class.new(project, deploy_token, params) }
-
-        where(:package_name_pattern, :minimum_access_level_for_push, :shared_examples_name) do
-          ref(:package_name)                  | :maintainer | 'protected package'
-          ref(:package_name)                  | :owner      | 'protected package'
-          ref(:package_name)                  | :admin      | 'protected package'
-
-          ref(:package_name_pattern_no_match) | :owner      | 'valid package'
-        end
-
-        with_them do
-          it_behaves_like params[:shared_examples_name]
-        end
       end
     end
 
@@ -477,7 +460,7 @@ RSpec.describe Packages::Npm::CreatePackageService, feature_category: :package_r
 
     subject { service.execute }
 
-    it 'only creates one package', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/448644' do
+    it 'only creates one package' do
       expect { create_packages(project, user, params) }.to change { Packages::Package.count }.by(1)
     end
 

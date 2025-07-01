@@ -6,7 +6,7 @@ RSpec.describe ContainerRegistry::Protection::CreateRuleService, '#execute', fea
   let_it_be(:project) { create(:project, :repository) }
   let_it_be(:current_user) { create(:user, maintainer_of: project) }
 
-  let(:service) { described_class.new(project: project, current_user: current_user, params: params) }
+  let(:service) { described_class.new(project, current_user, params) }
   let(:params) { attributes_for(:container_registry_protection_rule, project: project) }
 
   subject(:service_execute) { service.execute }
@@ -69,38 +69,29 @@ RSpec.describe ContainerRegistry::Protection::CreateRuleService, '#execute', fea
 
   it_behaves_like 'a successful service response with side effects'
 
-  context 'with invalid params' do
-    context 'for "repository_path_pattern"' do
-      let(:params) do
-        super().merge(repository_path_pattern: 'any_repository_path_pattern_with_invalid_character_!')
-      end
+  context 'when fields are invalid' do
+    context 'when repository_path_pattern is invalid' do
+      let(:params) { super().merge(repository_path_pattern: '') }
 
       it_behaves_like 'an erroneous service response without side effects',
-        message: [
-          "Repository path pattern should be a valid container repository path with optional wildcard characters.",
-          "Repository path pattern should start with the project's full path"
-        ]
+        message:
+          "Repository path pattern can't be blank, " \
+          "Repository path pattern should be a valid container repository path with optional wildcard characters., " \
+          "and Repository path pattern should start with the project's full path"
     end
 
-    context 'for "minimum_access_level_for_delete"' do
+    context 'when minimum_access_level_for_delete is invalid' do
       let(:params) { super().merge(minimum_access_level_for_delete: 1000) }
 
       it_behaves_like 'an erroneous service response without side effects',
         message: "'1000' is not a valid minimum_access_level_for_delete"
     end
 
-    context 'for "minimum_access_level_for_push"' do
+    context 'when minimum_access_level_for_push is invalid' do
       let(:params) { super().merge(minimum_access_level_for_push: 1000) }
 
       it_behaves_like 'an erroneous service response without side effects',
         message: "'1000' is not a valid minimum_access_level_for_push"
-    end
-
-    context 'when minimum_access_level_for_delete and minimum_access_level_for_push are blank' do
-      let(:params) { super().merge(minimum_access_level_for_delete: nil, minimum_access_level_for_push: nil) }
-
-      it_behaves_like 'an erroneous service response without side effects',
-        message: ['A rule requires at least the Maintainer role for either push or delete.']
     end
   end
 
@@ -131,9 +122,11 @@ RSpec.describe ContainerRegistry::Protection::CreateRuleService, '#execute', fea
       end
 
       it_behaves_like 'an erroneous service response without side effects',
-        message: ['Repository path pattern has already been taken'] do
-        it { expect { service_execute }.not_to change { existing_container_registry_protection_rule.updated_at } }
-      end
+        message: 'Repository path pattern has already been taken'
+
+      it { is_expected.to have_attributes(errors: ['Repository path pattern has already been taken']) }
+
+      it { expect { service_execute }.not_to change { existing_container_registry_protection_rule.updated_at } }
     end
   end
 

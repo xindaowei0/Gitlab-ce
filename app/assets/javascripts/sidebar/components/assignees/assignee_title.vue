@@ -39,14 +39,14 @@ export default {
 };
 </script>
 <template>
-  <div class="hide-collapsed gl-mb-2 gl-font-bold gl-leading-20 gl-text-default">
+  <div class="hide-collapsed gl-leading-20 gl-mb-2 gl-text-gray-900 gl-font-bold">
     {{ assigneeTitle }}
     <gl-loading-icon v-if="loading" size="sm" inline class="align-bottom" />
     <a
       v-if="editable"
-      class="js-sidebar-dropdown-toggle edit-link btn hide-collapsed btn-default btn-sm gl-button btn-default-tertiary gl-float-right gl-ml-auto !gl-text-default"
+      class="js-sidebar-dropdown-toggle edit-link btn gl-text-gray-900! gl-ml-auto hide-collapsed btn-default btn-sm gl-button btn-default-tertiary gl-float-right"
       href="#"
-      data-testid="edit-link"
+      data-test-id="edit-link"
       data-track-action="click_edit_button"
       data-track-label="right_sidebar"
       data-track-property="assignee"

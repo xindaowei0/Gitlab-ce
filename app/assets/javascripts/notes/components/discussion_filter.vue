@@ -5,12 +5,12 @@ import {
   GlDisclosureDropdownGroup,
   GlDisclosureDropdownItem,
 } from '@gitlab/ui';
-import { mapState, mapActions } from 'pinia';
+// eslint-disable-next-line no-restricted-imports
+import { mapGetters, mapActions } from 'vuex';
 import { getLocationHash, doesHashExistInUrl } from '~/lib/utils/url_utility';
 import { __ } from '~/locale';
 import Tracking from '~/tracking';
 import LocalStorageSync from '~/vue_shared/components/local_storage_sync.vue';
-import { useNotes } from '~/notes/store/legacy_notes';
 import {
   DISCUSSION_FILTERS_DEFAULT_VALUE,
   HISTORY_ONLY_FILTER_VALUE,
@@ -59,7 +59,7 @@ export default {
     };
   },
   computed: {
-    ...mapState(useNotes, [
+    ...mapGetters([
       'getNotesDataByProp',
       'timelineEnabled',
       'isLoading',
@@ -97,7 +97,7 @@ export default {
     window.removeEventListener('hashchange', this.handleLocationHash);
   },
   methods: {
-    ...mapActions(useNotes, [
+    ...mapActions([
       'filterDiscussion',
       'setCommentsDisabled',
       'setTargetNoteHash',
@@ -163,7 +163,7 @@ export default {
     v-if="displayFilters"
     id="discussion-preferences"
     data-testid="discussion-preferences"
-    class="full-width-mobile gl-inline-block gl-align-bottom"
+    class="gl-display-inline-block gl-align-bottom full-width-mobile"
   >
     <local-storage-sync
       :value="sortDirection"
@@ -178,7 +178,7 @@ export default {
       data-testid="discussion-preferences-dropdown"
       :toggle-text="__('Sort or filter')"
       :disabled="isLoading"
-      placement="bottom-end"
+      placement="right"
     >
       <gl-disclosure-dropdown-group id="discussion-sort">
         <gl-disclosure-dropdown-item
@@ -193,8 +193,9 @@ export default {
               name="mobile-issue-close"
               data-testid="dropdown-item-checkbox"
               :class="[
-                'gl-new-dropdown-item-check-icon',
+                'gl-dropdown-item-check-icon',
                 { 'gl-invisible': !isSortDropdownItemActive(key) },
+                'gl-text-blue-400',
               ]"
             />
             {{ text }}
@@ -220,8 +221,9 @@ export default {
               name="mobile-issue-close"
               data-testid="dropdown-item-checkbox"
               :class="[
-                'gl-new-dropdown-item-check-icon',
+                'gl-dropdown-item-check-icon',
                 { 'gl-invisible': filter.value !== currentValue },
+                'gl-text-blue-400',
               ]"
             />
             {{ filter.title }}

@@ -4,16 +4,7 @@
 # We need to take some precautions when using the `gitlab` gem in this project.
 #
 # See https://docs.gitlab.com/ee/development/pipelines/internals.html#using-the-gitlab-ruby-gem-in-the-canonical-project.
-if Object.const_defined?(:RSpec)
-  # Ok, we're testing, we know we're going to stub `Gitlab`, so we just ignore
-else
-  require 'gitlab'
-
-  if Gitlab.singleton_class.method_defined?(:com?)
-    abort 'lib/gitlab.rb is loaded, and this means we can no longer load the client and we cannot proceed'
-  end
-end
-
+require 'gitlab' unless Object.const_defined?(:Gitlab)
 require 'net/http'
 
 class SetPipelineName
@@ -22,10 +13,21 @@ class SetPipelineName
   CODE                   = ['retrieve-tests-metadata'].freeze
   QA_GDK                 = ['e2e:test-on-gdk'].freeze
   REVIEW_APP             = ['start-review-app-pipeline'].freeze
+  #  TODO: Please remove `trigger-omnibus-and-follow-up-e2e` and `follow-up-e2e:package-and-test-ee`
+  #        after 2025-04-08 in this project
+  #
+  #   `trigger-omnibus-and-follow-up-e2e` was renamed to `follow-up:trigger-omnibus` on 2024-04-08 via
+  #    https://gitlab.com/gitlab-org/gitlab/-/merge_requests/147908/diffs?pin=c11467759d7eae77ed84e02a5445e21704c8d8e5#c11467759d7eae77ed84e02a5445e21704c8d8e5_105_104
+  #
+  #   `follow-up-e2e:package-and-test-ee` was renamed to `follow-up:e2e:package-and-test-ee` on 2024-04-08 via
+  #    https://gitlab.com/gitlab-org/gitlab/-/merge_requests/147908/diffs?pin=c11467759d7eae77ed84e02a5445e21704c8d8e5#c11467759d7eae77ed84e02a5445e21704c8d8e5_136_137
   QA                     = [
-    'e2e:test-on-omnibus-ce',
-    'e2e:test-on-omnibus-ee',
-    'follow-up:e2e:test-on-omnibus-ee'
+    'e2e:package-and-test-ce',
+    'e2e:package-and-test-ee',
+    'follow-up-e2e:package-and-test-ee',
+    'follow-up:e2e:package-and-test-ee',
+    'follow-up:trigger-omnibus',
+    'trigger-omnibus-and-follow-up-e2e'
   ].freeze
   # Ordered by expected duration, DESC
   PIPELINE_TYPES_ORDERED = %w[qa review-app qa-gdk code rspec-predictive docs].freeze
@@ -49,7 +51,6 @@ class SetPipelineName
     pipeline_suffixes         = {}
     pipeline_suffixes[:tier]  = pipeline_tier || 'N/A'
     pipeline_suffixes[:types] = pipeline_types.join(',')
-    pipeline_suffixes[:opts]  = pipeline_opts.join(',')
 
     pipeline_suffix = pipeline_suffixes.map { |key, value| "#{key}:#{value}" }.join(', ')
     pipeline_name += " [#{pipeline_suffix}]"
@@ -74,16 +75,13 @@ class SetPipelineName
   end
 
   def pipeline_tier
+    return unless ENV['CI_MERGE_REQUEST_LABELS']
     return if expedited_pipeline?
 
-    # the pipeline tier is detected by the `pipeline-tier-<tier>` job name.
-    pipeline_jobs.each do |job|
-      next unless job.name.start_with?('pipeline-tier-')
+    tier_label = merge_request_labels.find { |label| label.start_with?('pipeline::tier-') }
+    return if tier_label.nil?
 
-      return job.name[/\d+\z/]
-    end
-
-    nil
+    tier_label[/\d+\z/]
   end
 
   def merge_request_labels
@@ -99,42 +97,25 @@ class SetPipelineName
   end
 
   def expedited_pipeline?
-    merge_request_labels.any?('pipeline::expedited')
+    merge_request_labels.any?('pipeline::expedited') ||
+      # TODO: Remove once the label is renamed to be scoped
+      merge_request_labels.any?('pipeline:expedite')
   end
 
   def pipeline_types
     return ['expedited'] if expedited_pipeline?
 
-    types = pipeline_jobs.each_with_object(Set.new) do |job, types|
+    types = Set.new
+
+    api_client.pipeline_bridges(ENV['CI_PROJECT_ID'], ENV['CI_PIPELINE_ID']).auto_paginate do |job|
+      types.merge(pipeline_types_for(job))
+    end
+
+    api_client.pipeline_jobs(ENV['CI_PROJECT_ID'], ENV['CI_PIPELINE_ID']).auto_paginate do |job|
       types.merge(pipeline_types_for(job))
     end
 
     types.sort_by { |type| PIPELINE_TYPES_ORDERED.index(type) }
-  end
-
-  def pipeline_jobs
-    @pipeline_jobs ||= []
-
-    return @pipeline_jobs if @pipeline_jobs.any?
-
-    api_client.pipeline_bridges(ENV['CI_PROJECT_ID'], ENV['CI_PIPELINE_ID']).auto_paginate do |job|
-      @pipeline_jobs << job
-    end
-
-    api_client.pipeline_jobs(ENV['CI_PROJECT_ID'], ENV['CI_PIPELINE_ID']).auto_paginate do |job|
-      @pipeline_jobs << job
-    end
-
-    @pipeline_jobs
-  end
-
-  def pipeline_opts
-    return [] unless ENV['CI_MERGE_REQUEST_LABELS']
-
-    opts_label = merge_request_labels.select { |label| label.start_with?(/pipeline:\w/) }
-    return if opts_label.nil?
-
-    opts_label.map { |opt_label| opt_label.delete_prefix('pipeline:') }
   end
 
   def pipeline_types_for(job)

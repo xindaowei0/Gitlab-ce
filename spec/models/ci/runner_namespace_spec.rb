@@ -11,24 +11,22 @@ RSpec.describe Ci::RunnerNamespace, feature_category: :runner do
     subject { build(:ci_runner_namespace, namespace: group, runner: runner) }
   end
 
-  describe 'loose foreign keys' do
-    context 'with loose foreign key on namespaces.id' do
-      it_behaves_like 'cleanup by a loose foreign key' do
-        let!(:parent) { create(:group) }
-        let!(:runner) { create(:ci_runner, :group, groups: [parent]) }
-        let(:model) { runner.runner_namespaces.first }
-      end
-    end
+  it_behaves_like 'cleanup by a loose foreign key' do
+    let!(:model) { create(:ci_runner_namespace) }
+
+    let!(:parent) { model.namespace }
   end
 
   describe 'validations' do
-    let_it_be(:runner) { create(:ci_runner, :group, groups: [create(:group)]) }
+    before_all do
+      create(:ci_runner, :group, groups: [create(:group)])
+    end
 
     it { is_expected.to validate_presence_of(:namespace).on([:create, :update]) }
     it { is_expected.to validate_uniqueness_of(:runner_id).scoped_to(:namespace_id) }
 
     it 'validates that runner_id is valid' do
-      runner_namespace = runner.runner_namespaces.first
+      runner_namespace = create(:ci_runner_namespace, namespace: Group.first)
       runner_namespace.runner_id = nil
       expect(runner_namespace).not_to be_valid
     end

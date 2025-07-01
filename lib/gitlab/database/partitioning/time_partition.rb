@@ -19,31 +19,30 @@ module Gitlab
           new(table, from, to, partition_name: partition_name)
         end
 
-        attr_reader :table, :from, :to, :partition_name
+        attr_reader :table, :from, :to
 
-        def initialize(table, from, to, partition_name:)
-          raise ArgumentError, "partition_name required but none given" unless partition_name
-
+        def initialize(table, from, to, partition_name: nil)
           @table = table.to_s
           @from = date_or_nil(from)
           @to = date_or_nil(to)
           @partition_name = partition_name
         end
 
-        def to_create_sql
-          <<~SQL
-            CREATE TABLE IF NOT EXISTS #{fully_qualified_partition}
-            (LIKE #{conn.quote_table_name(table)} INCLUDING ALL)
-          SQL
+        def partition_name
+          return @partition_name if @partition_name
+
+          suffix = from&.strftime('%Y%m') || '000000'
+
+          "#{table}_#{suffix}"
         end
 
-        def to_attach_sql
-          from_sql = from ? conn.quote(from.to_date.iso8601) : 'MINVALUE'
-          to_sql = conn.quote(to.to_date.iso8601)
+        def to_sql
+          from_sql = from ? conn.quote(from.strftime('%Y-%m-%d')) : 'MINVALUE'
+          to_sql = conn.quote(to.strftime('%Y-%m-%d'))
 
           <<~SQL
-            ALTER TABLE #{conn.quote_table_name(table)}
-            ATTACH PARTITION #{fully_qualified_partition}
+            CREATE TABLE IF NOT EXISTS #{fully_qualified_partition}
+            PARTITION OF #{conn.quote_table_name(table)}
             FOR VALUES FROM (#{from_sql}) TO (#{to_sql})
           SQL
         end

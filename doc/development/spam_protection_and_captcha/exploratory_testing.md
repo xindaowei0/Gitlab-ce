@@ -1,9 +1,10 @@
 ---
-stage: Software Supply Chain Security
-group: Authorization
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
-title: Exploratory testing of CAPTCHAs
+stage: Govern
+group: Anti-Abuse
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 ---
+
+# Exploratory testing of CAPTCHAs
 
 You can reliably test CAPTCHA on review apps, and in your local development environment (GDK).
 You can always:
@@ -16,7 +17,7 @@ To set up testing, follow the configuration on this page.
 ## Use appropriate test data
 
 Make sure you are testing a scenario which has spam/CAPTCHA enabled. For example:
-make sure you are editing a public snippet, as only public snippets are checked for spam.
+make sure you are editing a _public_ snippet, as only public snippets are checked for spam.
 
 ## Enable feature flags
 
@@ -26,7 +27,8 @@ Enable any relevant feature flag, if the spam/CAPTCHA support is behind a featur
 
 1. To set up reCAPTCHA:
    1. Review the [GitLab reCAPTCHA documentation](../../integration/recaptcha.md).
-   1. Follow the instructions provided by Google to get the official [test reCAPTCHA credentials](https://developers.google.com/recaptcha/docs/faq#id-like-to-run-automated-tests-with-recaptcha.-what-should-i-do).
+   1. Get Google's official test reCAPTCHA credentials using the instructions from
+      [Google's reCAPTCHA documentation](https://developers.google.com/recaptcha/docs/faq#id-like-to-run-automated-tests-with-recaptcha.-what-should-i-do).
       1. For **Site key**, use: `6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI`
       1. For **Secret key**, use: `6LeIxAcTAAAAAGG-vFI1TnRWxMZNFuojJ4WifJWe`
    1. Go to **Admin -> Settings -> Reporting** settings: `http://gdk.test:3000/admin/application_settings/reporting#js-spam-settings`
@@ -65,29 +67,30 @@ in an area of the application which already has CAPTCHA support, such as:
 After you force Spam Flagging + CAPTCHA using the steps above, you can test the
 behavior with any spam-protected model/controller action.
 
-### Test with CAPTCHA enabled (`CONDITIONAL_ALLOW` verdict)
+### Test with CAPTCHA enabled (CONDITIONAL_ALLOW verdict)
 
 If CAPTCHA is enabled in these areas, you must solve the CAPTCHA popup modal before you can resubmit the form:
 
 - **Admin -> Settings -> Reporting -> Spam**
 - **Anti-bot Protection -> Enable reCAPTCHA**
 
-### Testing with CAPTCHA disabled (`DISALLOW` verdict)
+<!-- vale gitlab.Substitutions = NO -->
+
+### Testing with CAPTCHA disabled ("DISALLOW" verdict)
+
+<!-- vale gitlab.Substitutions = YES -->
 
 If CAPTCHA is disabled in **Admin -> Settings -> Reporting -> Spam** and **Anti-bot Protection -> Enable reCAPTCHA**,
 no CAPTCHA popup displays. You are prevented from submitting the form at all.
 
 ### HTML page to render reCAPTCHA
 
-{{< alert type="note" >}}
-
-If you use **the Google official test reCAPTCHA credentials** listed in
+NOTE:
+If you use **Google's official test reCAPTCHA credentials** listed in
 [Set up Akismet and reCAPTCHA](#set-up-akismet-and-recaptcha), the
 CAPTCHA response string does not matter. It can be any string. If you use a
 real, valid key pair, you must solve the CAPTCHA to obtain a
 valid CAPTCHA response to use. You can do this once only, and only before it expires.
-
-{{< /alert >}}
 
 To directly test the GraphQL API via GraphQL Explorer (`http://gdk.test:3000/-/graphql-explorer`),
 get a reCAPTCHA response string via this form: `public/recaptcha.html` (`http://gdk.test:3000/recaptcha.html`):
@@ -251,13 +254,10 @@ REST response:
 
 GraphQL request:
 
-{{< alert type="note" >}}
-
+NOTE:
 The GitLab GraphiQL implementation doesn't allow passing of headers, so we must write
 this as a `curl` query. Here, `--data-binary` is used to properly handle escaped double quotes
 in the JSON-embedded query.
-
-{{< /alert >}}
 
 ```shell
 export CAPTCHA_RESPONSE="<CAPTCHA response obtained from HTML page to render CAPTCHA>"
@@ -273,7 +273,7 @@ GraphQL response:
 
 ### Scenario: Akismet enabled, CAPTCHA disabled
 
-For this scenario, ensure you clear **Enable reCAPTCHA** in the **Admin** area settings as described above.
+For this scenario, ensure you clear **Enable reCAPTCHA** in the Admin Area settings as described above.
 If CAPTCHA is not enabled, any request flagged as potential spam fails with no chance to resubmit,
 even if it could otherwise be resubmitted if CAPTCHA were enabled and successfully solved.
 

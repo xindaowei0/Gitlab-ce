@@ -88,8 +88,7 @@ module ObjectStorage
             PathStyle: config.use_path_style?,
             UseIamProfile: config.use_iam_profile?,
             ServerSideEncryption: config.server_side_encryption,
-            SSEKMSKeyID: config.server_side_encryption_kms_key_id,
-            AwsSDK: "v2"
+            SSEKMSKeyID: config.server_side_encryption_kms_key_id
           }.compact
         }
       }

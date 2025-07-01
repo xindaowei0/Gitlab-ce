@@ -226,16 +226,6 @@ FactoryBot.define do
       end
     end
 
-    trait :jacoco do
-      file_type { :jacoco }
-      file_format { :gzip }
-
-      after(:build) do |artifact, evaluator|
-        artifact.file = fixture_file_upload(
-          Rails.root.join('spec/fixtures/jacoco/coverage.xml.gz'), 'application/x-gzip')
-      end
-    end
-
     trait :terraform do
       file_type { :terraform }
       file_format { :raw }
@@ -499,12 +489,6 @@ FactoryBot.define do
     trait :correct_checksum do
       after(:build) do |artifact, evaluator|
         artifact.file_sha256 = Digest::SHA256.file(artifact.file.path).hexdigest
-      end
-    end
-
-    trait :mocked_checksum do
-      after(:build) do |artifact, evaluator|
-        artifact.file_sha256 = Digest::SHA256.hexdigest("mocked")
       end
     end
 

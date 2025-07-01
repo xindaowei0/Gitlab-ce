@@ -1,4 +1,4 @@
-import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
+import { shallowMount } from '@vue/test-utils';
 import SuggestionDiffRow from '~/vue_shared/components/markdown/suggestion_diff_row.vue';
 
 const oldLine = {
@@ -27,14 +27,14 @@ describe('SuggestionDiffRow', () => {
   let wrapper;
 
   const factory = (options = {}) => {
-    wrapper = shallowMountExtended(SuggestionDiffRow, {
+    wrapper = shallowMount(SuggestionDiffRow, {
       ...options,
     });
   };
 
   const findOldLineWrapper = () => wrapper.find('.old_line');
   const findNewLineWrapper = () => wrapper.find('.new_line');
-  const findSuggestionContent = () => wrapper.findByTestId('suggestion-diff-content');
+  const findSuggestionContent = () => wrapper.find('[data-testid="suggestion-diff-content"]');
 
   describe('renders correctly', () => {
     it('renders the correct base suggestion markup', () => {

@@ -5,7 +5,7 @@ require 'spec_helper'
 RSpec.describe 'Projects > Settings > User tags a project', :js, feature_category: :groups_and_projects do
   let(:user) { create(:user) }
   let(:project) { create(:project, namespace: user.namespace) }
-  let!(:topic) { create(:topic, name: 'topic1', organization: project.organization) }
+  let!(:topic) { create(:topic, name: 'topic1') }
 
   before do
     sign_in(user)
@@ -19,7 +19,7 @@ RSpec.describe 'Projects > Settings > User tags a project', :js, feature_categor
 
     find('.gl-avatar-labeled[entity-name="topic1"]').click
 
-    within_testid('general-settings-content') do
+    page.within '.general-settings' do
       click_button 'Save changes'
     end
 
@@ -32,7 +32,7 @@ RSpec.describe 'Projects > Settings > User tags a project', :js, feature_categor
 
     click_button 'Add "topic2"'
 
-    within_testid('general-settings-content') do
+    page.within '.general-settings' do
       click_button 'Save changes'
     end
 

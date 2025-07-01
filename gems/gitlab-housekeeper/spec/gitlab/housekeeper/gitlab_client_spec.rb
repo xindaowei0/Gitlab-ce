@@ -59,15 +59,6 @@ RSpec.describe ::Gitlab::Housekeeper::GitlabClient do
       }
     end
 
-    let(:approved_note) do
-      {
-        id: 1698248524,
-        body: "approved this merge request",
-        author: { "id" => 1234 },
-        system: true
-      }
-    end
-
     let(:irrelevant_note1) do
       {
         id: 1698248523,
@@ -184,23 +175,15 @@ RSpec.describe ::Gitlab::Housekeeper::GitlabClient do
     context 'when all important things change' do
       let(:notes) do
         [not_a_system_note, updated_title_note, updated_description_note, added_commit_note, added_reviewer_note,
-          added_assignee_note, approved_note]
+          added_assignee_note]
       end
 
       let(:resource_label_events) do
         [removed_label_event]
       end
 
-      it 'returns :title, :description, :code, :labels, :assignees, :reviewers, :approvals' do
-        expect(non_housekeeper_changes).to match_array([
-          :title,
-          :description,
-          :code,
-          :labels,
-          :assignees,
-          :reviewers,
-          :approvals
-        ])
+      it 'returns :title, :description, :code, :labels, :assignees, :reviewers' do
+        expect(non_housekeeper_changes).to match_array([:title, :description, :code, :labels, :assignees, :reviewers])
       end
     end
 
@@ -258,16 +241,6 @@ RSpec.describe ::Gitlab::Housekeeper::GitlabClient do
       end
     end
 
-    context 'when approvals change' do
-      let(:notes) do
-        [not_a_system_note, approved_note]
-      end
-
-      it 'returns :approvals' do
-        expect(non_housekeeper_changes).to match_array([:approvals])
-      end
-    end
-
     context 'when reviewers are added' do
       let(:notes) do
         [not_a_system_note, added_reviewer_note]
@@ -290,16 +263,6 @@ RSpec.describe ::Gitlab::Housekeeper::GitlabClient do
 
     context 'when the merge request does not exist' do
       it 'returns empty array' do
-        expect(non_housekeeper_changes).to eq([])
-      end
-    end
-
-    context 'when the event user is nil' do
-      let(:resource_label_events) do
-        [{ id: 274504558, user: nil, label: { id: 2492649, name: "good label" }, action: "add" }]
-      end
-
-      it 'does not raise an error and return an empty array' do
         expect(non_housekeeper_changes).to eq([])
       end
     end
@@ -370,8 +333,7 @@ RSpec.describe ::Gitlab::Housekeeper::GitlabClient do
             target_project_id: 456,
             remove_source_branch: true,
             assignee_ids: [assignee_id],
-            reviewer_ids: [reviewer_id],
-            squash: true
+            reviewer_ids: [reviewer_id]
           },
           headers: {
             'Content-Type' => 'application/json',
