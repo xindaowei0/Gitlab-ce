@@ -7,8 +7,8 @@ title: Policy settings API
 
 {{< details >}}
 
-- Tier: Ultimate
-- Offering: GitLab Self-Managed
+- Tier: Premium, Ultimate
+- Offering: GitLab Self-Managed, GitLab Dedicated
 
 {{< /details >}}
 
