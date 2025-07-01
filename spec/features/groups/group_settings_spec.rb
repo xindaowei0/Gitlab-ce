@@ -4,7 +4,6 @@ require 'spec_helper'
 
 RSpec.describe 'Edit group settings', feature_category: :groups_and_projects do
   include Spec::Support::Helpers::ModalHelpers
-  include Features::WebIdeSpecHelpers
 
   let(:user)  { create(:user) }
   let(:group) { create(:group, path: 'foo') }
@@ -92,7 +91,7 @@ RSpec.describe 'Edit group settings', feature_category: :groups_and_projects do
     it 'shows the selection menu' do
       visit edit_group_path(group)
 
-      expect(page).to have_content('Minimum role required to create projects')
+      expect(page).to have_content('Roles allowed to create projects')
     end
   end
 
@@ -281,7 +280,7 @@ RSpec.describe 'Edit group settings', feature_category: :groups_and_projects do
 
         expect(page).to have_current_path("/-/ide/project/#{group.readme_project.present.path_with_namespace}/edit/main/-/README.md/")
 
-        within_web_ide do
+        page.within('.ide') do
           expect(page).to have_text('README.md')
         end
       end
@@ -301,40 +300,80 @@ RSpec.describe 'Edit group settings', feature_category: :groups_and_projects do
 
         expect(page).to have_current_path("/-/ide/project/#{group.full_path}/gitlab-profile/edit/main/-/README.md/")
 
-        within_web_ide do
+        page.within('.ide') do
           expect(page).to have_text('README.md')
         end
       end
     end
   end
 
-  describe 'delayed project deletion' do
-    let(:form_group_selector) { '[data-testid="delayed-project-removal-form-group"]' }
-
-    def remove_with_confirm(button_text, confirm_with, confirm_button_text = 'Confirm')
-      click_button button_text
-      fill_in 'confirm_name_input', with: confirm_with
-      click_button confirm_button_text
+  context 'Dormant members', :saas, :aggregate_failures, feature_category: :user_management do
+    before do
+      visit edit_group_path(group)
     end
 
-    context 'when immediately deleting a project marked for deletion', :js do
+    context "when feature flag is disabled" do
       before do
-        create(:group_deletion_schedule, group: group, marked_for_deletion_on: 2.days.from_now)
-
+        stub_feature_flags(group_remove_dormant_members: false)
         visit edit_group_path(group)
       end
 
-      it 'deletes the project immediately', :sidekiq_inline do
-        expect { remove_with_confirm('Delete group', group.path) }.to change { Group.count }.by(-1)
-
-        expect(page).to have_content "is being deleted"
+      it 'does not expose the setting section' do
+        expect(page).not_to have_content('Dormant members')
+        expect(page).not_to have_field('Remove dormant members after a period of inactivity')
+        expect(page).not_to have_field('Days of inactivity before removal', disabled: true)
       end
     end
 
-    it 'does not display delayed project removal field at group level', :js do
-      visit edit_group_path(group)
+    it 'exposes the setting section' do
+      expect(page).to have_content('Dormant members')
+      expect(page).to have_field('Remove dormant members after a period of inactivity')
+      expect(page).to have_field('Days of inactivity before removal', disabled: true)
+    end
 
-      expect(page).not_to have_css(form_group_selector)
+    it 'changes dormant members', :js do
+      expect(page).to have_unchecked_field(_('Remove dormant members after a period of inactivity'))
+      expect(group.namespace_settings.remove_dormant_members).to be_falsey
+
+      within_testid('permissions-settings') do
+        check _('Remove dormant members after a period of inactivity')
+        fill_in _('Days of inactivity before removal'), with: '90'
+        click_button _('Save changes')
+      end
+
+      expect(page).to have_content(
+        format(
+          _("Group '%{group_name}' was successfully updated."),
+          group_name: group.name
+        )
+      )
+
+      page.refresh
+
+      expect(page).to have_checked_field(_('Remove dormant members after a period of inactivity'))
+      expect(page).to have_field(_('Days of inactivity before removal'), disabled: false, with: '90')
+    end
+
+    it 'displays dormant members period field validation error', :js do
+      selector = '#group_remove_dormant_members_period_error'
+      expect(page).not_to have_selector(selector, visible: :visible)
+
+      within_testid('permissions-settings') do
+        check _('Remove dormant members after a period of inactivity')
+        fill_in _('Days of inactivity before removal'), with: '30'
+        click_button 'Save changes'
+      end
+
+      expect(page).to have_selector(selector, visible: :visible)
+      expect(page).to have_content _('Please enter a value of 90 days or more')
+    end
+
+    it 'auto disables dormant members period field depending on parent checkbox', :js do
+      uncheck _('Remove dormant members after a period of inactivity')
+      expect(page).to have_field(_('Days of inactivity before removal'), disabled: true)
+
+      check _('Remove dormant members after a period of inactivity')
+      expect(page).to have_field(_('Days of inactivity before removal'), disabled: false)
     end
   end
 

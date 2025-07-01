@@ -3,10 +3,8 @@
 class Admin::VersionCheckController < Admin::ApplicationController
   feature_category :not_owned # rubocop:todo Gitlab/AvoidFeatureCategoryNotOwned
 
-  include VersionCheckHelper
-
   def version_check
-    response = gitlab_version_check
+    response = VersionCheck.new.response
 
     expires_in 1.minute if response
     render json: response

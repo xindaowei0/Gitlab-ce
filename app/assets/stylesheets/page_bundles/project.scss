@@ -110,17 +110,25 @@
       background-color: transparent;
       font-size: $gl-font-size;
       line-height: $gl-btn-line-height;
-      @apply gl-text-subtle;
+      color: var(--gray-500, $gl-text-color-secondary);
       white-space: pre-wrap;
     }
 
     .stat-link {
       border-bottom: 0;
-      @apply gl-text-default;
+      color: var(--black, $black);
 
       &:hover,
       &:focus {
         text-decoration: underline;
+      }
+
+      .project-stat-value {
+        color: var(--gl-text-color-default);
+      }
+
+      .icon {
+        color: var(--gray-500, $gl-text-color-secondary);
       }
     }
 

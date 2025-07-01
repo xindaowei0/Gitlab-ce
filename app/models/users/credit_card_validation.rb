@@ -6,6 +6,8 @@ module Users
 
     self.table_name = 'user_credit_card_validations'
 
+    ignore_columns %i[last_digits network holder_name expiration_date], remove_with: '16.9', remove_after: '2024-01-22'
+
     attr_accessor :last_digits, :network, :holder_name, :expiration_date
 
     belongs_to :user
@@ -80,6 +82,8 @@ module Users
     end
 
     def exceeded_daily_verification_limit?
+      return false unless Feature.enabled?(:credit_card_validation_daily_limit, user, type: :gitlab_com_derisk)
+
       duplicate_record_count = self.class
         .where(stripe_card_fingerprint: stripe_card_fingerprint)
         .where('credit_card_validated_at > ?', 24.hours.ago)

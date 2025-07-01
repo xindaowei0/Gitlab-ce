@@ -9,7 +9,9 @@ module Search
         state: params[:state],
         confidential: params[:confidential],
         include_archived: params[:include_archived],
-        autocomplete: params[:autocomplete]
+        num_context_lines: params[:num_context_lines]&.to_i,
+        hybrid_similarity: params[:hybrid_similarity]&.to_f,
+        hybrid_boost: params[:hybrid_boost]&.to_f
       }
     end
   end

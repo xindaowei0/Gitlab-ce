@@ -4,7 +4,6 @@ require 'spec_helper'
 
 RSpec.describe GitlabSchema.types['User'], feature_category: :user_profile do
   specify { expect(described_class.graphql_name).to eq('User') }
-  specify { expect(described_class.interfaces).to include(Types::TodoableInterface) }
 
   specify do
     runtime_type = described_class.resolve_type(build(:user), {})
@@ -39,7 +38,6 @@ RSpec.describe GitlabSchema.types['User'], feature_category: :user_profile do
       reviewRequestedMergeRequests
       groupMemberships
       groupCount
-      projectCount
       projectMemberships
       starredProjects
       contributedProjects
@@ -57,7 +55,6 @@ RSpec.describe GitlabSchema.types['User'], feature_category: :user_profile do
       linkedin
       twitter
       discord
-      github
       organization
       jobTitle
       createdAt
@@ -65,7 +62,6 @@ RSpec.describe GitlabSchema.types['User'], feature_category: :user_profile do
       pronouns
       ide
       userPreferences
-      type
     ]
 
     expect(described_class).to include_graphql_fields(*expected_fields)
@@ -399,74 +395,6 @@ RSpec.describe GitlabSchema.types['User'], feature_category: :user_profile do
 
     it 'returns userPreferences field' do
       is_expected.to have_graphql_type(Types::UserPreferencesType)
-    end
-  end
-
-  describe 'type field' do
-    subject { described_class.fields['type'] }
-
-    let_it_be(:admin) { create(:user, :admin) }
-    let_it_be(:regular_user) { create(:user) }
-    let_it_be(:placeholder_user) { create(:user, :placeholder) }
-    let_it_be(:import_user) { create(:user, :import_user) }
-    let_it_be(:ghost_user) { create(:user, :ghost) }
-
-    let(:query) do
-      <<~GQL
-      query($id: UserID!) {
-        user(id: $id) {
-          type
-        }
-      }
-      GQL
-    end
-
-    it 'returns type field' do
-      is_expected.to have_graphql_type(Types::Users::TypeEnum.to_non_null_type)
-    end
-
-    it 'returns HUMAN for regular users' do
-      result = GitlabSchema.execute(query, variables: { id: regular_user.to_global_id.to_s },
-        context: { current_user: admin }).as_json
-
-      expect(result.dig('data', 'user', 'type')).to eq('HUMAN')
-    end
-
-    it 'returns PLACEHOLDER for placeholder users' do
-      result = GitlabSchema.execute(query, variables: { id: placeholder_user.to_global_id.to_s },
-        context: { current_user: admin }).as_json
-
-      expect(result.dig('data', 'user', 'type')).to eq('PLACEHOLDER')
-    end
-
-    it 'returns IMPORT_USER for import users' do
-      result = GitlabSchema.execute(query, variables: { id: import_user.to_global_id.to_s },
-        context: { current_user: admin }).as_json
-
-      expect(result.dig('data', 'user', 'type')).to eq('IMPORT_USER')
-    end
-
-    it 'returns GHOST for ghost users' do
-      result = GitlabSchema.execute(query, variables: { id: ghost_user.to_global_id.to_s },
-        context: { current_user: admin }).as_json
-
-      expect(result.dig('data', 'user', 'type')).to eq('GHOST')
-    end
-  end
-
-  describe '.authorization_scopes' do
-    it 'allows ai_workflows scope token' do
-      expect(Types::UserType.authorization_scopes).to include(:ai_workflows)
-    end
-  end
-
-  describe 'fields with :ai_workflows scope' do
-    %w[username name].each do |field_name|
-      it "includes :ai_workflows scope for the #{field_name} field" do
-        field = Types::UserType.fields[field_name]
-        expect(field.instance_variable_get(:@scopes)).to include(:ai_workflows),
-          "Expected #{field_name} to include :ai_workflows scope"
-      end
     end
   end
 end

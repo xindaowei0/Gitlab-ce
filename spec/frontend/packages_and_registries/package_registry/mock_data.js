@@ -169,7 +169,6 @@ export const packageData = (extend) => ({
   protectionRuleExists: false,
   ...userPermissionsData,
   ...extend,
-  metadata: null,
 });
 
 export const conanMetadata = () => ({
@@ -237,7 +236,13 @@ export const packageDetailsQuery = ({ extendPackage = {} } = {}) => ({
   data: {
     package: {
       ...packageData(),
-      metadata: packageTypeMetadataQueryMapping[extendPackage.packageType]?.() || null,
+      metadata: {
+        ...conanMetadata(),
+        ...composerMetadata(),
+        ...pypiMetadata(),
+        ...mavenMetadata(),
+        ...nugetMetadata(),
+      },
       project: {
         id: '1',
         path: 'projectPath',
@@ -462,19 +467,6 @@ export const packagesListQuery = ({ type = 'group', extend = {}, extendPaginatio
         __typename: 'PackageConnection',
       },
       ...extend,
-      __typename: capitalize(type),
-    },
-  },
-});
-
-export const errorPackagesListQuery = ({ type = 'group', extend = {} } = {}) => ({
-  data: {
-    [type]: {
-      id: '1',
-      packages: {
-        ...extend,
-        __typename: 'PackageConnection',
-      },
       __typename: capitalize(type),
     },
   },

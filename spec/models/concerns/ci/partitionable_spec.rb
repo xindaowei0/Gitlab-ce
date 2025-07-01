@@ -91,14 +91,14 @@ RSpec.describe Ci::Partitionable, feature_category: :continuous_integration do
           end
 
           ci_model.table_name = :_test_table_name
-          stub_const('Ci::Partition::LATEST_PARTITION_VALUE', 101)
+          stub_const('Ci::Pipeline::NEXT_PARTITION_VALUE', 101)
         end
 
         subject(:value) { partitioning_strategy.next_partition_if.call(active_partition) }
 
         context 'when not using ci partitioning automation' do
           before do
-            stub_feature_flags(ci_create_dynamic_partitions: false)
+            stub_feature_flags(ci_partitioning_automation: false)
           end
 
           context 'without any existing partitions' do
@@ -209,7 +209,6 @@ RSpec.describe Ci::Partitionable, feature_category: :continuous_integration do
         Ci::BuildSource
         Ci::JobAnnotation
         Ci::JobArtifact
-        Ci::JobArtifactReport
         Ci::PipelineConfig
         Ci::PipelineVariable
         Ci::RunnerManagerBuild

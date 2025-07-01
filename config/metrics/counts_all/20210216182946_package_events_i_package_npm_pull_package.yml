@@ -3,8 +3,6 @@ data_category: optional
 key_path: counts.package_events_i_package_npm_pull_package
 description: A count of npm packages that have been downloaded
 product_group: package_registry
-product_categories:
-- package_registry
 value_type: number
 status: active
 time_frame: all
@@ -13,7 +11,10 @@ events:
   - name: pull_package_from_registry
     filter:
       label: npm
-tiers:
+distribution:
+- ee
+- ce
+tier:
 - free
 - premium
 - ultimate

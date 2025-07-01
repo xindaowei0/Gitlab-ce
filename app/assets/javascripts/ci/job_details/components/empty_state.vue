@@ -1,11 +1,11 @@
 <script>
 import { GlButton } from '@gitlab/ui';
-import ManualJobForm from '~/ci/job_details/components/manual_job_form.vue';
+import ManualVariablesForm from '~/ci/job_details/components/manual_variables_form.vue';
 
 export default {
   components: {
     GlButton,
-    ManualJobForm,
+    ManualVariablesForm,
   },
   props: {
     illustrationPath: {
@@ -76,23 +76,20 @@ export default {
 <template>
   <div class="gl-empty-state gl-flex gl-flex-col gl-text-center">
     <div :class="illustrationSizeClass" class="gl-max-w-full">
-      <img
-        :alt="s__('CiVariables|Manual job empty state image')"
-        class="gl-max-w-full"
-        :src="illustrationPath"
-      />
+      <!-- eslint-disable @gitlab/vue-require-i18n-attribute-strings -->
+      <img alt="" class="gl-max-w-full" :src="illustrationPath" />
     </div>
     <div class="gl-empty-state-content gl-m-auto gl-mx-auto gl-my-0 gl-p-5">
-      <h2
+      <h1
         class="gl-mb-0 gl-mt-0 gl-text-size-h-display gl-leading-36"
         data-testid="job-empty-state-title"
       >
         {{ title }}
-      </h2>
+      </h1>
       <p v-if="content" class="gl-mb-0 gl-mt-4" data-testid="job-empty-state-content">
         {{ content }}
       </p>
-      <manual-job-form
+      <manual-variables-form
         v-if="shouldRenderManualVariables"
         :is-retryable="isRetryable"
         :job-id="jobId"

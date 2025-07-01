@@ -2,17 +2,15 @@
 data_category: optional
 key_path: counts.projects_inheriting_bamboo_active
 description: Count of active projects inheriting integrations for Bamboo CI
-product_group: import
-product_categories:
-- integrations
+product_group: import_and_integrate
 value_type: number
 status: active
 time_frame: all
 data_source: database
-instrumentation_class: ActiveProjectsInheritingIntegrationsMetric
-options:
-  type: bamboo
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate

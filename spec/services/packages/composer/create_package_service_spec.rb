@@ -82,8 +82,8 @@ RSpec.describe Packages::Composer::CreatePackageService, feature_category: :pack
 
         it 'does not create a new package' do
           expect { subject }
-            .to not_change { ::Packages::Composer::Package.count }
-            .and not_change { Packages::Composer::Metadatum.count }
+            .to change { ::Packages::Composer::Package.count }.by(0)
+            .and change { Packages::Composer::Metadatum.count }.by(0)
         end
       end
 
@@ -109,7 +109,7 @@ RSpec.describe Packages::Composer::CreatePackageService, feature_category: :pack
 
       context 'same name but of different type' do
         let(:other_project) { create(:project) }
-        let!(:other_package) { create(:generic_package, name: package_name, version: 'dev-master', project: other_project) }
+        let!(:other_package) { create(:package, name: package_name, version: 'dev-master', project: other_project) }
 
         it 'creates the package' do
           expect { subject }

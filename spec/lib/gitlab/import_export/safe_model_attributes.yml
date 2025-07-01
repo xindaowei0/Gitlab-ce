@@ -386,6 +386,7 @@ Ci::Build:
 - options
 - allow_failure
 - stage
+- trigger_request_id
 - stage_idx
 - stage_id
 - tag
@@ -437,6 +438,7 @@ Ci::Bridge:
 - options
 - allow_failure
 - stage
+- trigger_request_id
 - stage_idx
 - stage_id
 - tag
@@ -488,6 +490,7 @@ GenericCommitStatus:
 - options
 - allow_failure
 - stage
+- trigger_request_id
 - stage_idx
 - stage_id
 - tag
@@ -692,8 +695,6 @@ Project:
 - merge_commit_template
 - squash_commit_template
 - issue_branch_template
-- merge_request_title_regex
-- merge_request_title_regex_description
 Author:
 - name
 ProjectFeature:
@@ -931,7 +932,6 @@ DesignManagement::Version:
 - created_at
 - sha
 - author_id
-- namespace_id
 ZoomMeeting:
 - id
 - project_id
@@ -1012,6 +1012,8 @@ IssuableSla:
   - issue_id
   - due_at
 PushRule:
+  - force_push_regex
+  - delete_branch_regex
   - commit_message_regex
   - author_email_regex
   - file_name_regex
@@ -1097,37 +1099,3 @@ NoteDiffFile:
   - b_mode
   - new_path
   - old_path
-Vulnerability:
-  - project_id
-  - author_id
-  - title
-  - description
-  - severity
-  - report_type
-Vulnerabilities::Finding:
-  - severity
-  - report_type
-  - project_id
-  - location_fingerprint
-  - name
-  - metadata_version
-  - raw_metadata
-  - detection_method
-  - uuid
-Vulnerabilities::Scanner:
-  - project_id
-  - external_id
-  - name
-  - vendor
-Vulnerabilities::Identifier:
-  - project_id
-  - fingerprint
-  - external_type
-  - external_id
-  - name
-  - url
-Vulnerabilities::Read:
-  - project_id
-Projects::BranchRules::SquashOption:
-  - squash_option
-  - project_id

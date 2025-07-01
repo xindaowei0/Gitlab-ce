@@ -173,7 +173,7 @@ module Gitlab
       end
 
       def key
-        project_id = counter_record.project_id
+        project_id = counter_record.project.id
         record_name = counter_record.class
         record_id = counter_record.id
 
@@ -252,7 +252,7 @@ module Gitlab
       end
 
       def redis_state(&block)
-        Gitlab::Redis::SharedState.with(&block)
+        Gitlab::Redis::BufferedCounter.with(&block)
       end
 
       def with_exclusive_lease(&block)

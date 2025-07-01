@@ -1,7 +1,9 @@
 ---
 # Cop supports --autocorrect.
 RSpec/Dialect:
+  Details: grace period
   Exclude:
+    - 'ee/spec/controllers/admin/application_settings_controller_spec.rb'
     - 'ee/spec/helpers/ee/personal_access_tokens_helper_spec.rb'
     - 'ee/spec/lib/ee/gitlab/gon_helper_spec.rb'
     - 'ee/spec/lib/ee/gitlab/saas_spec.rb'
@@ -12,6 +14,7 @@ RSpec/Dialect:
     - 'ee/spec/models/gitlab_subscriptions/features_spec.rb'
     - 'ee/spec/models/license_spec.rb'
     - 'ee/spec/models/merge_request_spec.rb'
+    - 'ee/spec/models/project_feature_spec.rb'
     - 'ee/spec/models/work_items/type_spec.rb'
     - 'ee/spec/policies/project_policy_spec.rb'
     - 'ee/spec/requests/api/epic_boards_spec.rb'
@@ -24,7 +27,7 @@ RSpec/Dialect:
     - 'spec/benchmarks/banzai_benchmark.rb'
     - 'spec/controllers/projects/pipelines_controller_spec.rb'
     - 'spec/factories/projects/ci_feature_usages.rb'
-    - 'spec/features/issues/list/user_bulk_edits_issues_labels_spec.rb'
+    - 'spec/features/issues/user_bulk_edits_issues_labels_spec.rb'
     - 'spec/features/projects/labels/subscription_spec.rb'
     - 'spec/features/projects/labels/update_prioritization_spec.rb'
     - 'spec/lib/feature_spec.rb'

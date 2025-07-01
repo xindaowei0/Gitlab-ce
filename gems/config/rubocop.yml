@@ -22,7 +22,7 @@ inherit_mode:
 
 AllCops:
   # The oldest supported Ruby version.
-  TargetRubyVersion: 3.2
+  TargetRubyVersion: 3.1
   SuggestExtensions: false
   NewCops: disable
 
@@ -49,17 +49,13 @@ Gemspec/AvoidExecutingGit:
 Gemspec/RequiredRubyVersion:
   Enabled: false
 
-# This cop doesn't make sense in the context of gems
-Gitlab/Ai/OrderConstants:
-  Enabled: false
-
 # This cop enforces domain bounded contexts which generally
 # are not applicable to gems.
 Gitlab/BoundedContexts:
   Enabled: false
 
 # This cop doesn't make sense in the context of gems
-Gitlab/DocumentationLinks/HardcodedUrl:
+Gitlab/DocUrl:
   Enabled: false
 
 # This cop doesn't make sense in the context of gems
@@ -72,10 +68,6 @@ Gitlab/NamespacedClass:
 
 # This cop doesn't make sense in the context of gems
 Gitlab/RSpec/AvoidSetup:
-  Enabled: false
-
-# This cop doesn't make sense in the context of gems
-Gitlab/RSpec/MisplacedEeSpecFile:
   Enabled: false
 
 # This cop doesn't make sense in the context of gems
@@ -154,16 +146,4 @@ Rails/StrongParams:
 
 # This cop doesn't make sense in the context of gems
 Gitlab/NoFindInWorkers:
-  Enabled: false
-
-Rake/TopLevelMethodDefinition:
-  Enabled: true
-  Include:
-    - '**/Rakefile'
-    - '**/*.rake'
-
-Scalability/RandomCronSchedule:
-  Enabled: false
-
-Database/AvoidUsingConnectionExecute:
   Enabled: false

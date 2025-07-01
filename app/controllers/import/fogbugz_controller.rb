@@ -3,11 +3,7 @@
 class Import::FogbugzController < Import::BaseController
   extend ::Gitlab::Utils::Override
 
-  include SafeFormatHelper
-
   before_action :verify_fogbugz_import_enabled
-  before_action -> { check_rate_limit!(:fogbugz_import, scope: current_user, redirect_back: true) }, only: :callback
-
   before_action :user_map, only: [:new_user_map, :create_user_map]
   before_action :verify_blocked_uri, only: :callback
 
@@ -20,8 +16,7 @@ class Import::FogbugzController < Import::BaseController
       res = Gitlab::FogbugzImport::Client.new(import_params.to_h.symbolize_keys)
     rescue StandardError
       # If the URI is invalid various errors can occur
-      return redirect_to new_import_fogbugz_path(namespace_id: params[:namespace_id]),
-        alert: _('Could not connect to FogBugz, check your URL')
+      return redirect_to new_import_fogbugz_path(namespace_id: params[:namespace_id]), alert: _('Could not connect to FogBugz, check your URL')
     end
     session[:fogbugz_token] = res.get_token.to_s
     session[:fogbugz_uri] = params[:uri]
@@ -58,7 +53,7 @@ class Import::FogbugzController < Import::BaseController
 
     service_params = params.merge({
       umap: session[:fogbugz_user_map] || client.user_map,
-      organization_id: Current.organization.id
+      organization_id: Current.organization_id
     })
 
     result = Import::FogbugzService.new(client, current_user, service_params).execute(credentials)
@@ -135,9 +130,7 @@ class Import::FogbugzController < Import::BaseController
       outbound_local_requests_allowlist: Gitlab::CurrentSettings.outbound_local_requests_whitelist # rubocop:disable Naming/InclusiveLanguage -- existing setting
     )
   rescue Gitlab::HTTP_V2::UrlBlocker::BlockedUrlError => e
-    redirect_to new_import_fogbugz_url, alert: safe_format(
-      _('Specified URL cannot be used: "%{reason}"'), reason: e.message
-    )
+    redirect_to new_import_fogbugz_url, alert: _('Specified URL cannot be used: "%{reason}"') % { reason: e.message }
   end
 
   def allow_local_requests?

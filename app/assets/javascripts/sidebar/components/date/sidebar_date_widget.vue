@@ -1,7 +1,6 @@
 <script>
 import { GlIcon, GlDatepicker, GlTooltipDirective, GlLink, GlPopover } from '@gitlab/ui';
 import { createAlert } from '~/alert';
-import HelpIcon from '~/vue_shared/components/help_icon/help_icon.vue';
 import { TYPE_ISSUE } from '~/issues/constants';
 import { localeDateFormat, newDate, toISODateFormat } from '~/lib/utils/datetime_utility';
 import { __, sprintf } from '~/locale';
@@ -31,7 +30,6 @@ export default {
     SidebarEditableItem,
     SidebarFormattedDate,
     SidebarInheritDate,
-    HelpIcon,
   },
   inject: ['canUpdate'],
   props: {
@@ -143,6 +141,9 @@ export default {
     },
     dateValue() {
       return this.issuable?.[this.dateType] || null;
+    },
+    firstDay() {
+      return gon.first_day_of_week;
     },
     isLoading() {
       return this.$apollo.queries.issuable.loading || this.loading;
@@ -282,9 +283,10 @@ export default {
     @open="openDatePicker"
   >
     <template v-if="canInherit" #title-extra>
-      <help-icon
+      <gl-icon
         ref="epicDatePopover"
-        class="hide-collapsed gl-ml-3 gl-cursor-pointer"
+        name="question-o"
+        class="hide-collapsed gl-ml-3 gl-cursor-pointer gl-text-blue-600"
         tabindex="0"
         :aria-label="$options.i18n.help"
         data-testid="inherit-date-popover"
@@ -327,6 +329,7 @@ export default {
         :min-date="minDate"
         :max-date="maxDate"
         :default-date="parsedDate"
+        :first-day="firstDay"
         show-clear-button
         autocomplete="off"
         @input="setDate"

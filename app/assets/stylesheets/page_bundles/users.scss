@@ -2,7 +2,7 @@
 
 .user-search-btn {
   top: 1px;
-  @apply gl-text-disabled;
+  color: $gray-200;
   background: transparent;
   border: 0;
   outline: 0;
@@ -23,7 +23,7 @@
   float: left;
 
   .user {
-    @apply gl-text-default;
+    color: $gl-text-color;
     font-weight: $gl-font-weight-bold;
   }
 }

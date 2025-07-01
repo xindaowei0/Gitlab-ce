@@ -2,21 +2,15 @@
 stage: Mobile
 group: Mobile DevOps
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Secure Files administration
 ---
 
-{{< details >}}
+# Secure Files administration
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
-{{< /details >}}
-
-{{< history >}}
-
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/350748) and feature flag `ci_secure_files` removed in GitLab 15.7.
-
-{{< /history >}}
+> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/350748) and feature flag `ci_secure_files` removed in GitLab 15.7.
 
 You can securely store up to 100 files for use in CI/CD pipelines as secure files.
 These files are stored securely outside of your project's repository and are not version controlled.
@@ -96,23 +90,16 @@ are stored locally, follow the steps below.
 
 ## Using object storage
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
 Instead of storing Secure Files on disk, you should use [one of the supported object storage options](../object_storage.md#supported-object-storage-providers).
 This configuration relies on valid credentials to be configured already.
 
 ### Consolidated object storage
 
-{{< history >}}
-
-- Support for consolidated object storage was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/149873) in GitLab 17.0.
-
-{{< /history >}}
+> - Support for consolidated object storage was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/149873) in GitLab 17.0.
 
 Using the [consolidated form](../object_storage.md#configure-a-single-storage-connection-for-all-object-types-consolidated-form)
 of the object storage is recommended.
@@ -134,9 +121,9 @@ The following settings are:
 
 See [the available connection settings for different providers](../object_storage.md#configure-the-connection-settings).
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. Edit `/etc/gitlab/gitlab.rb` and add the following lines, but using
    the values you want:
@@ -152,11 +139,8 @@ See [the available connection settings for different providers](../object_storag
    }
    ```
 
-  {{< alert type="note" >}}
-
-  If you are using AWS IAM profiles, be sure to omit the AWS access key and secret access key/value pairs:
-
-  {{< /alert >}}
+   NOTE:
+   If you are using AWS IAM profiles, be sure to omit the AWS access key and secret access key/value pairs:
 
    ```ruby
    gitlab_rails['ci_secure_files_object_store_connection'] = {
@@ -174,9 +158,7 @@ See [the available connection settings for different providers](../object_storag
 
 1. [Migrate any existing local states to the object storage](#migrate-to-object-storage).
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 1. Edit `/home/git/gitlab/config/gitlab.yml` and add or amend the following lines:
 
@@ -205,24 +187,15 @@ See [the available connection settings for different providers](../object_storag
 
 1. [Migrate any existing local states to the object storage](#migrate-to-object-storage).
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ### Migrate to object storage
 
-{{< history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/incubation-engineering/mobile-devops/readme/-/issues/125) in GitLab 16.1.
 
-- [Introduced](https://gitlab.com/gitlab-org/incubation-engineering/mobile-devops/readme/-/issues/125) in GitLab 16.1.
-
-{{< /history >}}
-
-{{< alert type="warning" >}}
-
+WARNING:
 It's not possible to migrate Secure Files from object storage back to local storage,
 so proceed with caution.
-
-{{< /alert >}}
 
 To migrate Secure Files to object storage, follow the instructions below.
 

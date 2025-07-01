@@ -1,38 +1,22 @@
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
-import { GlLabel } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import MergeRequest from '~/merge_request_dashboard/components/merge_request.vue';
-import StatusBadge from '~/merge_request_dashboard/components/status_badge.vue';
 import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
-import isShowingLabelsQuery from '~/graphql_shared/client/is_showing_labels.query.graphql';
 
 Vue.use(VueApollo);
 
 describe('Merge request dashboard merge request component', () => {
   let wrapper;
 
-  const findBrokenBadge = () => wrapper.findByTestId('mr-broken-badge');
-
-  function createComponent(mergeRequest = {}, newMergeRequestIds = [], isShowingLabels = false) {
+  function createComponent(mergeRequest = {}) {
     const mockApollo = createMockApollo();
-
-    mockApollo.clients.defaultClient.cache.writeQuery({
-      query: isShowingLabelsQuery,
-      data: {
-        isShowingLabels,
-      },
-    });
 
     wrapper = shallowMountExtended(MergeRequest, {
       apolloProvider: mockApollo,
       propsData: {
-        listId: 'returned_to_you',
-        newMergeRequestIds,
         mergeRequest: {
-          id: 1,
-          state: 'opened',
           reference: '!123456',
           title: 'Merge request title',
           author: {
@@ -71,18 +55,6 @@ describe('Merge request dashboard merge request component', () => {
                 username: 'jsmith',
                 webUrl: 'https://gitlab.com/root',
                 webPath: '/root',
-              },
-            ],
-          },
-          labels: {
-            nodes: [
-              {
-                color: '#125e9b',
-                description: null,
-                id: 'gid://gitlab/ProjectLabel/81',
-                textColor: '#FFFFFF',
-                title: 'Caliber',
-                __typename: 'Label',
               },
             ],
           },
@@ -126,39 +98,5 @@ describe('Merge request dashboard merge request component', () => {
       text: 'Passed',
       detailsPath: '/',
     });
-  });
-
-  it('renders status badge component', () => {
-    createComponent({});
-
-    expect(wrapper.findComponent(StatusBadge).exists()).toBe(true);
-  });
-
-  it.each`
-    state       | exists   | test
-    ${'opened'} | ${true}  | ${'renders'}
-    ${'closed'} | ${false} | ${'does not render'}
-    ${'merged'} | ${false} | ${'does not render'}
-  `('$test broken badge when state is $state', ({ state, exists }) => {
-    createComponent({ state });
-
-    expect(findBrokenBadge().exists()).toBe(exists);
-  });
-
-  it.each`
-    isShowingLabels | exists   | existsText
-    ${false}        | ${false} | ${'does not render'}
-    ${true}         | ${true}  | ${'renders'}
-  `('$existsText when isShowingLabels is $isShowingLabels', ({ exists, isShowingLabels }) => {
-    createComponent({}, [], isShowingLabels);
-
-    expect(wrapper.findByTestId('labels-container').exists()).toBe(exists);
-    expect(wrapper.findComponent(GlLabel).exists()).toBe(exists);
-  });
-
-  it('sets background when newMergeRequestIds includes the merge request ID', () => {
-    createComponent({}, [1]);
-
-    expect(wrapper.classes()).toContain('gl-bg-green-50');
   });
 });

@@ -57,8 +57,7 @@ RSpec.describe ApplicationController, feature_category: :shared do
   end
 
   describe '#set_current_organization' do
-    let_it_be(:user) { create(:user) }
-    let_it_be(:current_organization) { create(:organization, users: [user]) }
+    let_it_be(:current_organization) { create(:organization, :default) }
 
     before do
       sign_in user
@@ -69,9 +68,7 @@ RSpec.describe ApplicationController, feature_category: :shared do
     end
 
     it 'sets current organization' do
-      get :index, format: :json
-
-      expect(Current.organization).to eq(current_organization)
+      expect { get :index, format: :json }.to change { Current.organization }.from(nil).to(current_organization)
     end
 
     context 'when multiple calls in one example are done' do
@@ -561,6 +558,28 @@ RSpec.describe ApplicationController, feature_category: :shared do
         expect(controller.last_payload[:target_duration_s]).to eq(0.25)
       end
     end
+
+    it 'logs response length' do
+      sign_in user
+
+      get :index
+
+      expect(controller.last_payload[:response_bytes]).to eq('authenticated'.bytesize)
+    end
+
+    context 'with log_response_length disabled' do
+      before do
+        stub_feature_flags(log_response_length: false)
+      end
+
+      it 'logs response length' do
+        sign_in user
+
+        get :index
+
+        expect(controller.last_payload).not_to include(:response_bytes)
+      end
+    end
   end
 
   describe '#access_denied' do
@@ -753,7 +772,7 @@ RSpec.describe ApplicationController, feature_category: :shared do
     it 'sets stream headers', :aggregate_failures do
       subject
 
-      expect(response.headers['Content-Length']).to be_nil
+      expect(response.headers['Content-Length']).to be nil
       expect(response.headers['X-Accel-Buffering']).to eq 'no'
       expect(response.headers['Last-Modified']).to eq '0'
     end
@@ -869,23 +888,6 @@ RSpec.describe ApplicationController, feature_category: :shared do
 
       expect(response).to have_gitlab_http_status(:forbidden)
       expect(response.body).to eq(Gitlab::Auth::IpBlocked.new.message)
-    end
-  end
-
-  describe 'rescue_from Gitlab::Auth::TooManyIps' do
-    controller(described_class) do
-      skip_before_action :authenticate_user!
-
-      def index
-        raise Gitlab::Auth::TooManyIps.new(1, '1.2.3.4', 10)
-      end
-    end
-
-    it 'returns a 403' do
-      get :index
-
-      expect(response).to have_gitlab_http_status(:forbidden)
-      expect(response.headers['Retry-After']).to eq(Gitlab::Auth::UniqueIpsLimiter.config.unique_ips_limit_time_window.to_s)
     end
   end
 
@@ -1096,12 +1098,14 @@ RSpec.describe ApplicationController, feature_category: :shared do
       end
     end
 
-    it 'returns a error response with 503 status' do
+    it 'returns a plaintext error response with 503 status' do
       get :index
 
       expect(response).to have_gitlab_http_status(:service_unavailable)
+      expect(response.body).to include(
+        "Upstream Gitaly has been exhausted: maximum time in concurrency queue reached. Try again later"
+      )
       expect(response.headers['Retry-After']).to eq(50)
-      expect(response).to render_template('errors/service_unavailable')
     end
   end
 
@@ -1133,77 +1137,6 @@ RSpec.describe ApplicationController, feature_category: :shared do
         expect { described_class.new.handle_unverified_request }
           .to raise_error(ActionController::InvalidAuthenticityToken)
       end
-    end
-  end
-
-  describe '#after_sign_in_path_for' do
-    subject(:get_index) { get :index }
-
-    let_it_be(:user) { create(:user) }
-
-    controller(described_class) do
-      skip_before_action :authenticate_user!
-
-      def index
-        resource = User.last
-        redirect_to after_sign_in_path_for(resource)
-      end
-    end
-
-    it 'redirects to root_path by default' do
-      get_index
-
-      expect(response).to redirect_to(root_path)
-    end
-
-    context 'when resource is nil' do
-      before do
-        allow(User).to receive(:last).and_return(nil)
-      end
-
-      it 'redirects to root_path without raising error' do
-        get_index
-
-        expect(response).to redirect_to(root_path)
-      end
-    end
-
-    context 'when user has stored location to route to' do
-      before do
-        controller.send(:store_location_for, user, user_settings_profile_path)
-      end
-
-      it 'redirects to root_path by default' do
-        get_index
-
-        expect(response).to redirect_to(user_settings_profile_path)
-      end
-    end
-
-    context 'when a redirect location is stored' do
-      before do
-        controller.send(:store_location_for, :redirect, user_settings_profile_path)
-      end
-
-      it 'redirects to root_path by default' do
-        get_index
-
-        expect(response).to redirect_to(user_settings_profile_path)
-      end
-    end
-  end
-
-  describe '#set_current_ip_address' do
-    controller(described_class) do
-      def index; end
-    end
-
-    it 'tracks current client IP address' do
-      ip = '192.168.1.2'
-      expect(::Gitlab::IpAddressState).to receive(:with).with(ip).once.and_call_original
-
-      controller.request.env['REMOTE_ADDR'] = ip
-      get :index
     end
   end
 end

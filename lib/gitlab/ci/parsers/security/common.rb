@@ -168,15 +168,11 @@ module Gitlab
               end
             end
 
-            # vulnerability_signatures_dedup_by_type depends on vulnerability_finding_signatures_enabled
-            qualified_signature = @signatures_enabled && Feature.enabled?(:vulnerability_signatures_dedup_by_type, project)
-
             signature_algorithms.map do |algorithm, values|
               value = values.join('|')
               signature = ::Gitlab::Ci::Reports::Security::FindingSignature.new(
                 algorithm_type: algorithm,
-                signature_value: value,
-                qualified_signature: qualified_signature
+                signature_value: value
               )
 
               signature if signature.valid?
@@ -211,12 +207,13 @@ module Gitlab
           def create_scanner(scanner_data)
             return unless scanner_data.is_a?(Hash)
 
-            report.scanner = ::Gitlab::Ci::Reports::Security::Scanner.new(
-              external_id: scanner_data['id'],
-              name: scanner_data['name'],
-              vendor: scanner_data.dig('vendor', 'name'),
-              version: scanner_data['version'],
-              primary_identifiers: create_scan_primary_identifiers)
+            report.add_scanner(
+              ::Gitlab::Ci::Reports::Security::Scanner.new(
+                external_id: scanner_data['id'],
+                name: scanner_data['name'],
+                vendor: scanner_data.dig('vendor', 'name'),
+                version: scanner_data['version'],
+                primary_identifiers: create_scan_primary_identifiers))
           end
 
           # TODO: primary_identifiers should be initialized on the

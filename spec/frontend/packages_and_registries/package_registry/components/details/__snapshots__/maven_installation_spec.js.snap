@@ -2,7 +2,7 @@
 
 exports[`MavenInstallation groovy renders all the messages 1`] = `
 <div>
-  <installation-method-stub
+  <installation-title-stub
     options="[object Object],[object Object],[object Object]"
     packagetype="maven"
   />
@@ -29,7 +29,7 @@ exports[`MavenInstallation groovy renders all the messages 1`] = `
 
 exports[`MavenInstallation kotlin renders all the messages 1`] = `
 <div>
-  <installation-method-stub
+  <installation-title-stub
     options="[object Object],[object Object],[object Object]"
     packagetype="maven"
   />
@@ -54,7 +54,7 @@ exports[`MavenInstallation kotlin renders all the messages 1`] = `
 
 exports[`MavenInstallation maven renders all the messages 1`] = `
 <div>
-  <installation-method-stub
+  <installation-title-stub
     options="[object Object],[object Object],[object Object]"
     packagetype="maven"
   />
@@ -95,12 +95,12 @@ exports[`MavenInstallation maven renders all the messages 1`] = `
     trackinglabel="code_instruction"
   />
   <h3
-    class="gl-heading-3 gl-mt-5"
+    class="gl-text-lg"
   >
     Registry setup
   </h3>
   <p>
-    If you haven't already, add the configuration below to your
+    If you haven't already done so, you will need to add the below to your
     <code>
       pom.xml
     </code>
@@ -125,7 +125,7 @@ exports[`MavenInstallation maven renders all the messages 1`] = `
   />
   For more information on the Maven registry,
   <gl-link-stub
-    href="/help/user/packages/maven_repository/_index"
+    href="/help/user/packages/maven_repository/index"
     target="_blank"
   >
     see the documentation

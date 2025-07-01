@@ -8,7 +8,10 @@ status: removed
 milestone_removed: '14.0'
 time_frame: 28d
 data_source: database
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate

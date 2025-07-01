@@ -13,8 +13,7 @@ RSpec.describe Gitlab::Tracking::EventValidator, feature_category: :service_ping
   before do
     allow(Gitlab::Tracking::EventDefinition).to receive(:internal_event_exists?).and_return(true)
     allow(Gitlab::Tracking::EventDefinition).to receive(:find).and_return(event_definition)
-    allow(event_definition).to receive(:additional_properties).and_return({ lang: { description: 'Language' } })
-    allow(event_definition).to receive(:extra_trackers).and_return({})
+    allow(event_definition).to receive(:to_h).and_return({ additional_properties: [:lang] })
   end
 
   describe '#validate!' do
@@ -31,30 +30,6 @@ RSpec.describe Gitlab::Tracking::EventValidator, feature_category: :service_ping
 
       it 'raises an UnknownEventError' do
         expect { validate }.to raise_error(Gitlab::Tracking::EventValidator::UnknownEventError)
-      end
-    end
-
-    context 'when event is a legacy event' do
-      before do
-        allow(Gitlab::Tracking::EventDefinition).to receive(:internal_event_exists?).and_return(false)
-        allow(Gitlab::UsageDataCounters::HLLRedisCounter).to receive(:legacy_event?).and_return(true)
-        allow(Gitlab).to receive(:dev_or_test_env?).and_return(is_dev_or_test)
-      end
-
-      context 'in production' do
-        let(:is_dev_or_test) { false }
-
-        it 'does not raise an error' do
-          expect { validate }.not_to raise_error
-        end
-      end
-
-      context 'in dev or test' do
-        let(:is_dev_or_test) { true }
-
-        it 'raises an error' do
-          expect { validate }.to raise_error(Gitlab::Tracking::EventValidator::UnknownEventError)
-        end
       end
     end
 
@@ -76,12 +51,11 @@ RSpec.describe Gitlab::Tracking::EventValidator, feature_category: :service_ping
       end
     end
 
-    context 'when an additional property is invalid' do
+    context 'when a base additional property is invalid' do
       [
         { label: 123 },
         { value: 'test_value' },
-        { property: true },
-        { lang: [1, 2] }
+        { property: true }
       ].each do |invalid_property|
         context "when #{invalid_property.each_key.first} is invalid" do
           let(:additional_properties) { invalid_property }
@@ -101,32 +75,7 @@ RSpec.describe Gitlab::Tracking::EventValidator, feature_category: :service_ping
 
       it 'raises an InvalidPropertyError for unknown properties' do
         expect { validate }.to raise_error(Gitlab::Tracking::EventValidator::InvalidPropertyError,
-          'Unknown additional property: custom_property for event_name: test_event')
-      end
-    end
-
-    context 'when additional properties are not defined in the event definition files' do
-      let(:additional_properties) { { custom_property: 'value' } }
-
-      before do
-        allow(event_definition).to receive(:additional_properties).and_return({})
-      end
-
-      it 'raises an InvalidPropertyError for unknown properties' do
-        expect { validate }.to raise_error(Gitlab::Tracking::EventValidator::InvalidPropertyError,
-          'Unknown additional property: custom_property for event_name: test_event')
-      end
-
-      context 'when defined in extra trackers' do
-        before do
-          allow(event_definition).to receive(:extra_trackers).and_return({
-            'Test::ExtraTracker' => { protected_properties: [:custom_property] }
-          })
-        end
-
-        it 'does not raise an error' do
-          expect { validate }.not_to raise_error
-        end
+          'Unknown additional property: custom_property')
       end
     end
   end

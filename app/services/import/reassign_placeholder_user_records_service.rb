@@ -2,65 +2,34 @@
 
 module Import
   class ReassignPlaceholderUserRecordsService
-    include Gitlab::InternalEventsTracking
-
     MEMBER_SELECT_BATCH_SIZE = 100
     MEMBER_DELETE_BATCH_SIZE = 1_000
     GROUP_FINDER_MEMBER_RELATIONS = %i[direct inherited shared_from_groups].freeze
     PROJECT_FINDER_MEMBER_RELATIONS = %i[direct inherited invited_groups shared_into_ancestors].freeze
     RELATION_BATCH_SLEEP = 5
-    DATABASE_TABLE_HEALTH_INDICATORS = [Gitlab::Database::HealthStatus::Indicators::AutovacuumActiveOnTable].freeze
-    GLOBAL_DATABASE_HEALTH_INDICATORS = [
-      Gitlab::Database::HealthStatus::Indicators::WriteAheadLog,
-      Gitlab::Database::HealthStatus::Indicators::PatroniApdex
-    ].freeze
-
-    DatabaseHealthStatusChecker = Struct.new(:id, :job_class_name)
-    DatabaseHealthError = Class.new(StandardError)
 
     def initialize(import_source_user)
       @import_source_user = import_source_user
-      @reassigned_by_user = import_source_user.reassigned_by_user
-      @unavailable_tables = []
-      @project_membership_created = false
+      @reassigned_by_user = User.find_by_id(import_source_user.reassigned_by_user_id)
     end
 
     def execute
       return unless import_source_user.reassignment_in_progress?
 
       warn_about_any_risky_reassignments
+      reassign_placeholder_references
 
       log_warn('Reassigned by user was not found, this may affect membership checks') unless reassigned_by_user
 
-      begin
-        reassign_placeholder_references
-
-        if placeholder_memberships.any?
-          create_memberships
-          delete_placeholder_memberships
-        end
-
-      rescue DatabaseHealthError => error
-        log_warn("#{error.message}. Rescheduling reassignment")
-
-        return reschedule_reassignment_response
-      end
-
-      UserProjectAccessChangedService.new(import_source_user.reassign_to_user_id).execute if project_membership_created?
+      create_memberships
+      delete_placeholder_memberships
 
       import_source_user.complete!
-
-      track_reassignment_complete
-
-      ServiceResponse.success(
-        message: s_('Import|Placeholder user record reassignment complete'),
-        payload: import_source_user
-      )
     end
 
     private
 
-    attr_accessor :import_source_user, :reassigned_by_user, :unavailable_tables
+    attr_accessor :import_source_user, :reassigned_by_user
 
     def warn_about_any_risky_reassignments
       warn_about_reassign_to_admin if import_source_user.reassign_to_user.admin? # rubocop:disable Cop/UserAdmin -- Not authentication related
@@ -95,60 +64,40 @@ module Import
 
     def reassign_placeholder_references
       Import::SourceUserPlaceholderReference.model_groups_for_source_user(import_source_user).each do |reference_group|
-        Import::SourceUserPlaceholderReference.model_relations_for_source_user_reference(
-          model: reference_group.model,
-          source_user: import_source_user,
-          user_reference_column: reference_group.user_reference_column,
-          alias_version: reference_group.alias_version
-        ) do |model_relation, placeholder_references|
-          if Feature.enabled?(:reassignment_throttling, reassigned_by_user)
-            # The `#db_table_unavailable?` check is behind a feature flag that we intend not to roll out.
-            # The flag is a conservative measure to allow us to enable it IF it's determined that we should
-            # be delaying reassignments when tables are being autovacuumed.
-            # See https://gitlab.com/gitlab-org/gitlab/-/issues/525566#note_2418809939.
-            #
-            # TODO Remove the following block of code, and all related code (`unavailable_tables`,
-            # `#db_table_unavailable?`, and `DATABASE_TABLE_HEALTH_INDICATORS`) as part of
-            # https://gitlab.com/gitlab-org/gitlab/-/issues/534613
-            #
-            # If table health check fails, skip processing this relation
-            # and move on to the next one. We later raise a `DatabaseHealthError` to
-            # reschedule the reassignment where the skipped relations can be tried again.
-            if Feature.enabled?(:reassignment_throttling_table_check, reassigned_by_user) &&
-                db_table_unavailable?(model_relation)
-              unavailable_tables << model_relation.table_name
-              next
-            end
+        model = reference_group.model
+        user_reference_column = reference_group.user_reference_column
 
-            db_health_check!
+        begin
+          Import::SourceUserPlaceholderReference.model_relations_for_source_user_reference(
+            model: model,
+            source_user: import_source_user,
+            user_reference_column: user_reference_column
+          ) do |model_relation, placeholder_references|
+            reassign_placeholder_records_batch(model_relation, placeholder_references, user_reference_column)
+
+            # TODO: Remove with https://gitlab.com/gitlab-org/gitlab/-/issues/493977
+            Kernel.sleep RELATION_BATCH_SLEEP
           end
+        rescue NameError => e
+          ::Import::Framework::Logger.error(
+            message: "#{model} is not a model, #{user_reference_column} cannot be reassigned.",
+            error: e.message,
+            source_user_id: import_source_user.id
+          )
 
-          reassign_placeholder_records_batch(model_relation, placeholder_references)
-
-          Kernel.sleep RELATION_BATCH_SLEEP
+          next
         end
-
-      rescue Import::PlaceholderReferences::AliasResolver::MissingAlias => e
-        ::Import::Framework::Logger.error(
-          message: "#{reference_group.model} is not a model, " \
-            "#{reference_group.user_reference_column} cannot be reassigned.",
-          error: e.message,
-          source_user_id: import_source_user.id
-        )
       end
-
-      raise DatabaseHealthError if unavailable_tables.any?
     end
 
-    def reassign_placeholder_records_batch(model_relation, placeholder_references)
-      aliased_user_reference_column = placeholder_references.first.aliased_user_reference_column
+    def reassign_placeholder_records_batch(model_relation, placeholder_references, user_reference_column)
       model_relation.klass.transaction do
-        model_relation.update_all({ aliased_user_reference_column => import_source_user.reassign_to_user_id })
+        model_relation.update_all({ user_reference_column => import_source_user.reassign_to_user_id })
       end
       placeholder_references.delete_all
     rescue ActiveRecord::RecordNotUnique
       placeholder_references.each do |placeholder_reference|
-        reassign_placeholder_record(placeholder_reference, aliased_user_reference_column)
+        reassign_placeholder_record(placeholder_reference, user_reference_column)
       end
     end
 
@@ -177,10 +126,10 @@ module Import
     def create_membership(memberable, placeholder_membership)
       existing_membership = find_existing_membership(memberable)
 
-      # If user is a member (direct or inherited) with same or higher level, skip creating the membership.
+      # If user is a member (direct or inherited) with higher level, skip creating the membership.
       if existing_membership
-        if existing_membership.access_level >= placeholder_membership.access_level
-          log_create_membership_skipped('Existing membership of same or higher access level found for user, skipping',
+        if existing_membership.access_level > placeholder_membership.access_level
+          log_create_membership_skipped('Existing membership of higher access level found for user, skipping',
             placeholder_membership, existing_membership)
 
           return
@@ -190,7 +139,9 @@ module Import
         # to this memberable between the time the import finished and the reassignment process began.
         # In this case, we don't override the existing direct membership, we skip creating it.
         if existing_membership.source == memberable
-          log_create_membership_skipped('Existing direct membership of lower access level found for user, skipping',
+          log_create_membership_skipped(
+            'Existing direct membership of lower or equal access level found for user, ' \
+              'skipping',
             placeholder_membership, existing_membership)
 
           return
@@ -206,8 +157,6 @@ module Import
       )
 
       member.save!
-
-      @project_membership_created = true if memberable.is_a?(Project)
     rescue ActiveRecord::ActiveRecordError => exception
       Gitlab::ErrorTracking.track_and_raise_for_dev_exception(
         exception,
@@ -248,46 +197,6 @@ module Import
       Import::Placeholders::Membership.by_source_user(import_source_user)
     end
 
-    def project_membership_created?
-      @project_membership_created == true
-    end
-
-    def db_table_unavailable?(model)
-      health_context = Gitlab::Database::HealthStatus::Context.new(
-        DatabaseHealthStatusChecker.new(import_source_user.id, self.class.name),
-        nil,
-        [model.table_name]
-      )
-
-      Gitlab::Database::HealthStatus.evaluate(health_context, DATABASE_TABLE_HEALTH_INDICATORS).any?(&:stop?)
-    end
-
-    def db_health_check!
-      stop_signal = Rails.cache.fetch("reassign_placeholder_user_records_service_db_check", expires_in: 30.seconds) do
-        gitlab_schema = :gitlab_main
-
-        health_context = Gitlab::Database::HealthStatus::Context.new(
-          DatabaseHealthStatusChecker.new(import_source_user.id, self.class.name),
-          Gitlab::Database.schemas_to_base_models[gitlab_schema].first,
-          nil
-        )
-
-        Gitlab::Database::HealthStatus
-          .evaluate(health_context, GLOBAL_DATABASE_HEALTH_INDICATORS).any?(&:stop?)
-      end
-
-      raise DatabaseHealthError, "Database unhealthy" if stop_signal
-    end
-
-    def reschedule_reassignment_response
-      ServiceResponse.new(
-        status: :ok,
-        message: s_('Import|Rescheduling placeholder user records reassignment: database health'),
-        payload: import_source_user,
-        reason: :db_health_check_failed
-      )
-    end
-
     def log_create_membership_skipped(message, placeholder_membership, existing_membership)
       log_info(
         message,
@@ -295,18 +204,6 @@ module Import
         existing_membership: existing_membership.attributes.slice(
           'id', 'access_level', 'source_id', 'source_type', 'user_id'
         )
-      )
-    end
-
-    def track_reassignment_complete
-      track_internal_event(
-        'complete_placeholder_user_reassignment',
-        namespace: import_source_user.namespace,
-        additional_properties: {
-          label: Gitlab::GlobalAnonymousId.user_id(import_source_user.placeholder_user),
-          property: Gitlab::GlobalAnonymousId.user_id(import_source_user.reassign_to_user),
-          import_type: import_source_user.import_type
-        }
       )
     end
 

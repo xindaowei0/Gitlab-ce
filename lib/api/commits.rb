@@ -3,14 +3,8 @@ require 'mime/types'
 
 module API
   class Commits < ::API::Base
-    include ::API::Concerns::AiWorkflowsAccess
-    include APIGuard
     include PaginationParams
     include Helpers::Unidiff
-
-    helpers ::API::Helpers::NotesHelpers
-
-    allow_ai_workflows_access
 
     feature_category :source_code_management
 
@@ -66,7 +60,6 @@ module API
         tags %w[commits]
         is_array true
         failure [
-          { code: 400, message: 'Bad request' },
           { code: 401, message: 'Unauthorized' },
           { code: 404, message: 'Not found' }
         ]
@@ -138,9 +131,6 @@ module API
         paginated_commits = Kaminari.paginate_array(commits, total_count: commit_count)
 
         present paginate(paginated_commits, exclude_total_headers: true, without_count: true), with: serializer
-
-      rescue ArgumentError
-        render_api_error!('ref_name is invalid', 400)
       end
 
       desc 'Commit multiple file changes as one commit' do
@@ -353,7 +343,7 @@ module API
         ]
       end
       params do
-        requires :sha, type: String, desc: 'A commit sha, or the name of a branch or tag to be cherry-picked'
+        requires :sha, type: String, desc: 'A commit sha, or the name of a branch or tag to be cherry picked'
         requires :branch,
           type: String,
           desc: 'The name of the branch',
@@ -472,25 +462,9 @@ module API
         commit = user_project.commit(params[:sha])
         not_found!('Commit') unless commit
 
-        page = params[:page] > 0 ? params[:page] : 1
-        per_page = params[:per_page] > 0 ? params[:per_page] : Kaminari.config.default_per_page
-
-        # Gitaly RPC doesn't support pagination, but we still can limit the number of requested records
-        # Example: per_page = 50, page = 3
-        # Limit will be set to 150 to capture enough records for Kaminari pagination to extract the right slice
-        limit = [per_page, Kaminari.config.max_per_page].min * page
-
-        args = {
-          type: declared_params[:type],
-          limit: limit
-        }.compact
-
-        refs = ::Gitlab::Repositories::ContainingCommitFinder.new(
-          user_project.repository,
-          commit.id,
-          args
-        ).execute
-
+        refs = []
+        refs.concat(user_project.repository.branch_names_contains(commit.id).map { |name| { type: 'branch', name: name } }) unless params[:type] == 'tag'
+        refs.concat(user_project.repository.tag_names_contains(commit.id).map { |name| { type: 'tag', name: name } }) unless params[:type] == 'branch'
         refs = Kaminari.paginate_array(refs)
 
         present paginate(refs), with: Entities::BasicRef
@@ -552,8 +526,10 @@ module API
 
         note = ::Notes::CreateService.new(user_project, current_user, opts).execute
 
-        process_note_creation_result(note) do
+        if note.save
           present note, with: Entities::CommitNote
+        else
+          render_api_error!("Failed to save note #{note.errors.messages}", 400)
         end
       end
 
@@ -567,7 +543,6 @@ module API
       end
       params do
         requires :sha, type: String, desc: 'A commit sha, or the name of a branch or tag on which to find Merge Requests'
-        optional :state, type: String, desc: 'Filter merge-requests by state', documentation: { example: 'merged' }
         use :pagination
       end
       get ':id/repository/commits/:sha/merge_requests', requirements: API::COMMIT_ENDPOINT_REQUIREMENTS, urgency: :low do
@@ -579,8 +554,7 @@ module API
         commit_merge_requests = MergeRequestsFinder.new(
           current_user,
           project_id: user_project.id,
-          commit_sha: commit.sha,
-          state: params[:state]
+          commit_sha: commit.sha
         ).execute.with_api_entity_associations
 
         present paginate(commit_merge_requests), with: Entities::MergeRequestBasic

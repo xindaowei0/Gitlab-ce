@@ -5,11 +5,12 @@ FactoryBot.define do
     user
     organization
     sequence(:name) { |n| "PAT #{n}" }
-    description { "Token description" }
     revoked { false }
     expires_at { 30.days.from_now }
     scopes { ['api'] }
     impersonation { false }
+
+    after(:build) { |personal_access_token| personal_access_token.ensure_token }
 
     trait :impersonation do
       impersonation { true }
@@ -54,7 +55,11 @@ FactoryBot.define do
     end
 
     after(:create) do |token, evaluator|
-      evaluator.resource.add_member(token.user, evaluator.access_level)
+      if Feature.enabled?(:retain_resource_access_token_user_after_revoke, evaluator.resource.root_ancestor)
+        evaluator.resource.add_member(token.user, evaluator.access_level)
+      else
+        evaluator.resource.add_member(token.user, evaluator.access_level, expires_at: token.expires_at)
+      end
     end
 
     trait :with_rotated_token do

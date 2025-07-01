@@ -14,13 +14,6 @@ RSpec.describe WorkItems::ParentLinks::DestroyService, feature_category: :team_p
 
     subject { described_class.new(parent_link, user).execute }
 
-    before_all do
-      # Ensure support bot user is created so creation doesn't count towards query limit
-      # and we don't try to obtain an exclusive lease within a transaction.
-      # See https://gitlab.com/gitlab-org/gitlab/-/issues/509629
-      Users::Internal.support_bot_id
-    end
-
     before do
       project.add_guest(guest)
     end
@@ -30,14 +23,12 @@ RSpec.describe WorkItems::ParentLinks::DestroyService, feature_category: :team_p
 
       it_behaves_like 'update service that triggers GraphQL work_item_updated subscription' do
         subject(:execute_service) { described_class.new(parent_link, user).execute }
-
-        let(:trigger_call_counter) { 2 }
       end
 
       it 'removes relation and creates notes', :aggregate_failures do
         expect { subject }
-          .to change { parent_link_class.count }.by(-1)
-          .and change { WorkItems::ResourceLinkEvent.count }.by(1)
+          .to change(parent_link_class, :count).by(-1)
+          .and change(WorkItems::ResourceLinkEvent, :count).by(1)
 
         expect(work_item.notes.last.note).to eq("removed child task #{task.to_reference}")
         expect(task.notes.last.note).to eq("removed parent issue #{work_item.to_reference}")
@@ -60,7 +51,7 @@ RSpec.describe WorkItems::ParentLinks::DestroyService, feature_category: :team_p
             allow(SystemNoteService).to receive(:unrelate_work_item).and_return(unrelate_child_note)
 
             expect { subject }
-              .to change { WorkItems::ResourceLinkEvent.count }.by(1)
+              .to change(WorkItems::ResourceLinkEvent, :count).by(1)
               .and not_change(Note, :count)
 
             expect(WorkItems::ResourceLinkEvent.last).to have_attributes(

@@ -13,7 +13,7 @@ RSpec.describe Gitlab::Diff::Line do
   let(:line) do
     described_class.new(
       '<input>',
-      type,
+      'match',
       0,
       0,
       1,
@@ -23,7 +23,6 @@ RSpec.describe Gitlab::Diff::Line do
     )
   end
 
-  let(:type) { 'match' }
   let(:rich_text) { nil }
 
   describe '.init_from_hash' do
@@ -108,7 +107,7 @@ RSpec.describe Gitlab::Diff::Line do
 
     context 'when has plain text only' do
       before do
-        line.text = '+added'
+        line.text = '+added'.html_safe
       end
 
       it 'returns unprefixed plain text' do
@@ -118,50 +117,14 @@ RSpec.describe Gitlab::Diff::Line do
     end
   end
 
-  describe '#match?' do
-    subject { line.match? }
-
-    context 'when type is "match"' do
-      it { is_expected.to be_truthy }
-
-      context 'when feature flag "diff_line_match" is disabled' do
-        before do
-          stub_feature_flags(diff_line_match: false)
-        end
-
-        it { is_expected.to be_falsey }
+  describe '#id' do
+    context 'when meta line' do
+      it 'returns nil' do
+        expect(line.id('', :old)).to be_nil
       end
     end
 
-    context 'when type is :match' do
-      let(:type) { :match }
-
-      it { is_expected.to be_truthy }
-    end
-
-    context 'when type is missing' do
-      let(:type) { nil }
-
-      it { is_expected.to be_falsey }
-    end
-
-    context 'when type is "old"' do
-      let(:type) { 'old' }
-
-      it { is_expected.to be_falsey }
-    end
-  end
-
-  describe '#id' do
-    let(:file_hash) { '1234567890' }
-
-    subject(:id) { line.id(file_hash) }
-
-    context 'when meta line' do
-      it { is_expected.to be_nil }
-    end
-
-    context 'with added line' do
+    context 'when changed line' do
       let(:line) do
         described_class.new(
           '<input>',
@@ -175,41 +138,15 @@ RSpec.describe Gitlab::Diff::Line do
         )
       end
 
-      it { is_expected.to eq("line_#{file_hash[0..8]}_A#{line.new_pos}") }
-    end
+      let(:file_hash) { 'foo' }
 
-    context 'with unchanged line' do
-      let(:line) do
-        described_class.new(
-          '<input>',
-          nil,
-          1,
-          10,
-          11,
-          parent_file: double(:file),
-          line_code: double(:line_code),
-          rich_text: rich_text
-        )
+      it 'returns the correct old side ID' do
+        expect(line.id(file_hash, :old)).to eq("line_#{file_hash}_L#{line.old_pos}")
       end
 
-      it { is_expected.to eq("line_#{file_hash[0..8]}_#{line.old_pos}") }
-    end
-
-    context 'with removed line' do
-      let(:line) do
-        described_class.new(
-          '<input>',
-          'old',
-          1,
-          10,
-          11,
-          parent_file: double(:file),
-          line_code: double(:line_code),
-          rich_text: rich_text
-        )
+      it 'returns the correct new side ID' do
+        expect(line.id(file_hash, :new)).to eq("line_#{file_hash}_R#{line.new_pos}")
       end
-
-      it { is_expected.to eq("line_#{file_hash[0..8]}_#{line.old_pos}") }
     end
   end
 end

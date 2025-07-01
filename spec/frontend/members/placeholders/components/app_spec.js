@@ -2,13 +2,12 @@ import Vue, { nextTick } from 'vue';
 // eslint-disable-next-line no-restricted-imports
 import Vuex from 'vuex';
 import VueApollo from 'vue-apollo';
-import { GlTab, GlTabs, GlModal, GlAlert, GlSprintf } from '@gitlab/ui';
+import { GlTab, GlTabs, GlModal } from '@gitlab/ui';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import { mountExtended, shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import { stubComponent, RENDER_ALL_SLOTS_TEMPLATE } from 'helpers/stub_component';
 import PlaceholdersTabApp from '~/members/placeholders/components/app.vue';
 import CsvUploadModal from '~/members/placeholders/components/csv_upload_modal.vue';
-import KeepAllAsPlaceholderModal from '~/members/placeholders/components/keep_all_as_placeholder_modal.vue';
 import FilteredSearchBar from '~/vue_shared/components/filtered_search_bar/filtered_search_bar_root.vue';
 import {
   FILTERED_SEARCH_TERM,
@@ -23,7 +22,7 @@ import {
   PLACEHOLDER_STATUS_REASSIGNING,
   PLACEHOLDER_USER_STATUS,
   PLACEHOLDER_SORT_STATUS_ASC,
-  PLACEHOLDER_SORT_ID_DESC,
+  PLACEHOLDER_SORT_SOURCE_NAME_DESC,
   PLACEHOLDER_STATUS_KEPT_AS_PLACEHOLDER,
 } from '~/import_entities/import_groups/constants';
 import { mockSourceUsersQueryResponse, mockSourceUsers, pagination } from '../mock_data';
@@ -45,7 +44,6 @@ describe('PlaceholdersTabApp', () => {
   const mockGroup = {
     path: 'imported-group',
     name: 'Imported group',
-    id: 1,
   };
 
   const createComponent = ({
@@ -76,7 +74,6 @@ describe('PlaceholdersTabApp', () => {
       },
       mocks: { $toast },
       stubs: {
-        GlSprintf,
         GlTabs: stubComponent(GlTabs, {
           template: RENDER_ALL_SLOTS_TEMPLATE,
         }),
@@ -95,10 +92,6 @@ describe('PlaceholdersTabApp', () => {
   const findReassignedTable = () => wrapper.findByTestId('placeholders-table-reassigned');
   const findReassignCsvButton = () => wrapper.findByTestId('reassign-csv-button');
   const findCsvModal = () => wrapper.findComponent(CsvUploadModal);
-  const findKeepAllAsPlaceholderButton = () =>
-    wrapper.findByTestId('keep-all-as-placeholder-button');
-  const findKeepAllAsPlaceholderModal = () => wrapper.findComponent(KeepAllAsPlaceholderModal);
-  const findAlert = () => wrapper.findComponent(GlAlert);
 
   describe('filter, search and sort', () => {
     const filterByFailedStatusToken = { type: TOKEN_TYPE_STATUS, value: { data: 'failed' } };
@@ -128,7 +121,7 @@ describe('PlaceholdersTabApp', () => {
         await nextTick();
 
         expect(findUnassignedTable().props('queryStatuses')).toEqual([PLACEHOLDER_STATUS_FAILED]);
-        expect(window.location.search).toBe(`?tab=placeholders&subtab=awaiting&status=failed`);
+        expect(window.location.search).toBe(`?tab=placeholders&status=failed`);
       });
 
       it('updates URL on search', async () => {
@@ -136,20 +129,7 @@ describe('PlaceholdersTabApp', () => {
         await nextTick();
 
         expect(findUnassignedTable().props('querySearch')).toBe(searchTerm);
-        expect(window.location.search).toBe(
-          `?tab=placeholders&subtab=awaiting&search=source+user+1`,
-        );
-      });
-    });
-
-    describe('with invalid sort query', () => {
-      beforeEach(() => {
-        setWindowLocation('?sort=last_joined');
-        createComponent();
-      });
-
-      it('falls back to default sort for FilteredSearchBar', () => {
-        expect(findFilteredSearchBar().props('initialSortBy')).toBe('SOURCE_NAME_ASC');
+        expect(window.location.search).toBe(`?tab=placeholders&search=source+user+1`);
       });
     });
 
@@ -187,19 +167,19 @@ describe('PlaceholdersTabApp', () => {
           queryStatuses: [PLACEHOLDER_STATUS_REASSIGNING],
         });
         expect(window.location.search).toBe(
-          `?tab=placeholders&subtab=awaiting&status=reassignment_in_progress&search=source+user+1&sort=STATUS_ASC`,
+          `?tab=placeholders&status=reassignment_in_progress&search=source+user+1&sort=STATUS_ASC`,
         );
       });
 
-      it('updates URL when a new sort is passed', async () => {
-        findFilteredSearchBar().vm.$emit('onSort', 'CREATED_AT_DESC');
+      it('updates URL on new sort', async () => {
+        findFilteredSearchBar().vm.$emit('onSort', 'SOURCE_NAME_DESC');
         await nextTick();
 
-        expect(findUnassignedTable().props('querySort')).toBe(PLACEHOLDER_SORT_ID_DESC);
+        expect(findUnassignedTable().props('querySort')).toBe(PLACEHOLDER_SORT_SOURCE_NAME_DESC);
         expect(window.location.search).toBe(
-          `?tab=placeholders&subtab=awaiting&status=failed&search=foo&sort=CREATED_AT_DESC`,
+          `?tab=placeholders&status=failed&search=foo&sort=SOURCE_NAME_DESC`,
         );
-        expect(findFilteredSearchBar().props('initialSortBy')).toBe('CREATED_AT_DESC');
+        expect(findFilteredSearchBar().props('initialSortBy')).toBe('SOURCE_NAME_DESC');
       });
     });
 
@@ -220,29 +200,6 @@ describe('PlaceholdersTabApp', () => {
           querySort: PLACEHOLDER_SORT_STATUS_ASC,
         });
       });
-    });
-  });
-
-  it('renders an alert', () => {
-    createComponent();
-
-    expect(findAlert().exists()).toBe(true);
-    expect(findAlert().text()).toBe(
-      'Contribution and membership reassignment cannot be undone. Incorrect reassignment poses a security risk, so check carefully before you reassign.',
-    );
-  });
-
-  describe('when allowBypassPlaceholderConfirmation is true', () => {
-    beforeEach(() => {
-      createComponent({
-        provide: { allowBypassPlaceholderConfirmation: true },
-      });
-    });
-
-    it('renders alert with extra text', () => {
-      expect(findAlert().text()).toContain(
-        'Skip confirmation when administrators reassign placeholder users',
-      );
     });
   });
 
@@ -282,7 +239,7 @@ describe('PlaceholdersTabApp', () => {
 
     it('shows toast', () => {
       expect($toast.show).toHaveBeenCalledWith(
-        'Placeholder Placeholder 2 (@placeholder_2) was kept as a placeholder.',
+        'Placeholder Placeholder 2 (@placeholder_2) kept as placeholder.',
       );
     });
   });
@@ -308,7 +265,6 @@ describe('PlaceholdersTabApp', () => {
     });
 
     it('reassigned', () => {
-      setWindowLocation(`?tab=placeholders&subtab=reassigned`);
       createComponent();
 
       const placeholdersTable = findReassignedTable();
@@ -320,63 +276,39 @@ describe('PlaceholdersTabApp', () => {
   });
 
   describe('reassign CSV button', () => {
-    beforeEach(() => {
-      createComponent({ mountFn: mountExtended });
+    describe('when the feature flag is enabled', () => {
+      beforeEach(() => {
+        createComponent({
+          provide: {
+            glFeatures: { importerUserMappingReassignmentCsv: true },
+          },
+          mountFn: mountExtended,
+        });
+      });
+
+      it('renders the button and the modal', () => {
+        expect(findReassignCsvButton().exists()).toBe(true);
+        expect(findCsvModal().exists()).toBe(true);
+      });
+
+      it('shows modal when button is clicked', async () => {
+        findReassignCsvButton().trigger('click');
+
+        await nextTick();
+
+        expect(findCsvModal().findComponent(GlModal).isVisible()).toBe(true);
+      });
     });
 
-    it('renders the button and the modal', () => {
-      expect(findReassignCsvButton().exists()).toBe(true);
-      expect(findCsvModal().exists()).toBe(true);
-    });
+    describe('when the feature flag is disabled', () => {
+      beforeEach(() => {
+        createComponent({ provide: { glFeatures: { importerUserMappingReassignmentCsv: false } } });
+      });
 
-    it('shows modal when button is clicked', async () => {
-      findReassignCsvButton().trigger('click');
-
-      await nextTick();
-
-      expect(findCsvModal().findComponent(GlModal).isVisible()).toBe(true);
-    });
-  });
-
-  describe('keep all as placeholders', () => {
-    beforeEach(() => {
-      createComponent({ mountFn: mountExtended });
-    });
-
-    it('renders the button and the modal', () => {
-      expect(findKeepAllAsPlaceholderButton().exists()).toBe(true);
-      expect(findKeepAllAsPlaceholderModal().exists()).toBe(true);
-    });
-
-    it('shows the modal when the button is clicked', async () => {
-      findKeepAllAsPlaceholderButton().trigger('click');
-
-      await nextTick();
-
-      expect(findKeepAllAsPlaceholderModal().findComponent(GlModal).isVisible()).toBe(true);
-    });
-  });
-
-  describe('on keepAllAsPlaceholderModal "confirm" event', () => {
-    beforeEach(async () => {
-      const sourceUsersCount = mockSourceUsers.length;
-
-      createComponent();
-      await nextTick();
-
-      findKeepAllAsPlaceholderModal().vm.$emit('confirm', sourceUsersCount);
-      await nextTick();
-    });
-
-    it('updates tab counts', () => {
-      expect(findTabAt(0).text()).toBe(
-        `Awaiting reassignment ${pagination.awaitingReassignmentItems - 7}`,
-      );
-      expect(findTabAt(1).text()).toBe(`Reassigned ${pagination.reassignedItems + 7}`);
-    });
-
-    it('shows toast', () => {
-      expect($toast.show).toHaveBeenCalledWith('7 placeholder users were kept as placeholders.');
+      it('does not render the button and the modal', () => {
+        expect(findReassignCsvButton().exists()).toBe(false);
+        expect(findCsvModal().exists()).toBe(false);
+      });
     });
   });
 });

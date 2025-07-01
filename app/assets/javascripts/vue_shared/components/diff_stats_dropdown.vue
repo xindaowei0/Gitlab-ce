@@ -11,8 +11,8 @@ export const i18n = {
 };
 
 const variantCssColorMap = {
-  success: 'gl-text-success',
-  danger: 'gl-text-danger',
+  success: 'gl-text-green-500',
+  danger: 'gl-text-red-500',
 };
 
 export default {
@@ -124,18 +124,18 @@ export default {
                 <div class="gl-flex">
                   <span
                     class="gl-mr-3 gl-grow gl-font-bold"
-                    :class="item.name ? 'gl-truncate' : 'gl-italic gl-text-subtle'"
+                    :class="item.name ? 'gl-truncate' : 'gl-gray-400 gl-italic'"
                     >{{ item.text }}</span
                   >
                   <span class="gl-ml-auto gl-whitespace-nowrap" aria-hidden="true">
-                    <span class="gl-text-success">+{{ item.added }}</span>
-                    <span class="gl-text-danger">-{{ item.removed }}</span>
+                    <span class="gl-text-green-600">+{{ item.added }}</span>
+                    <span class="gl-text-red-500">-{{ item.removed }}</span>
                   </span>
                   <span class="gl-sr-only"
                     >{{ additionsText(item.added) }}, {{ deletionsText(item.removed) }}</span
                   >
                 </div>
-                <div class="gl-overflow-hidden gl-text-ellipsis gl-text-subtle">
+                <div class="gl-overflow-hidden gl-text-ellipsis gl-text-gray-700">
                   {{ item.path }}
                 </div>
               </div>
@@ -150,10 +150,10 @@ export default {
     >
       <gl-sprintf :message="$options.i18n.messageAdditionsDeletions">
         <template #additions>
-          <span class="gl-font-bold gl-text-success">{{ additionsText() }}</span>
+          <span class="gl-font-bold gl-text-green-600">{{ additionsText() }}</span>
         </template>
         <template #deletions>
-          <span class="gl-font-bold gl-text-danger">{{ deletionsText() }}</span>
+          <span class="gl-font-bold gl-text-red-500">{{ deletionsText() }}</span>
         </template>
       </gl-sprintf>
     </span>

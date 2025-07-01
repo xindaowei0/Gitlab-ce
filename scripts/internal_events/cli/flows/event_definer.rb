@@ -1,14 +1,12 @@
 # frozen_string_literal: true
 
 require_relative '../helpers'
-require_relative '../text/event_definer'
 
 # Entrypoint for flow to create an event definition file
 module InternalEventsCli
   module Flows
     class EventDefiner
       include Helpers
-      include Text::EventDefiner
 
       SCHEMA = ::JSONSchemer.schema(Pathname('config/events/schema.json'))
       STEPS = [
@@ -18,10 +16,26 @@ module InternalEventsCli
         'Context',
         'URL',
         'Group',
-        'Categories',
         'Tiers',
         'Save files'
       ].freeze
+
+      IDENTIFIER_OPTIONS = {
+        %w[project namespace user] =>
+          'Use case: For project-level user actions (ex - issue_assignee_changed) [MOST COMMON]',
+        %w[namespace user] =>
+          'Use case: For namespace-level user actions (ex - epic_assigned_to_milestone)',
+        %w[user] =>
+          'Use case: For user-only actions (ex - admin_impersonated_user)',
+        %w[project namespace] =>
+          'Use case: For project-level events without user interaction (ex - service_desk_request_received)',
+        %w[namespace] =>
+          'Use case: For namespace-level events without user interaction (ex - stale_runners_cleaned_up)',
+        %w[feature_enabled_by_namespace_ids user] =>
+          'Use case: For user actions attributable to multiple namespaces (ex - Code-Suggestions / Duo Pro)',
+        %w[] =>
+          'Use case: For instance-level events without user interaction [LEAST COMMON]'
+      }.freeze
 
       IDENTIFIER_FORMATTING_BUFFER = "[#{IDENTIFIER_OPTIONS.keys.map { |k| k.join(', ') }.max_by(&:length)}]".length
 
@@ -38,7 +52,6 @@ module InternalEventsCli
         prompt_for_context
         prompt_for_url
         prompt_for_product_group
-        prompt_for_product_categories
         prompt_for_tier
 
         outcome = create_event_file
@@ -50,19 +63,19 @@ module InternalEventsCli
       private
 
       def prompt_for_description
-        new_page!(on_step: 'Description', steps: STEPS)
-        cli.say DESCRIPTION_INTRO
+        new_page!(1, 7, STEPS)
+        cli.say Text::EVENT_DESCRIPTION_INTRO
 
         event.description = cli.ask("Describe what the event tracks: #{input_required_text}", **input_opts) do |q|
           q.required true
           q.modify :trim
-          q.messages[:required?] = DESCRIPTION_HELP
+          q.messages[:required?] = Text::EVENT_DESCRIPTION_HELP
         end
       end
 
       def prompt_for_action
-        new_page!(on_step: 'Name', steps: STEPS)
-        cli.say ACTION_INTRO
+        new_page!(2, 7, STEPS)
+        cli.say Text::EVENT_ACTION_INTRO
 
         event.action = cli.ask("Define the event name: #{input_required_text}", **input_opts) do |q|
           q.required true
@@ -71,22 +84,22 @@ module InternalEventsCli
           q.messages[:valid?] = format_warning(
             "Invalid event name. Only lowercase/numbers/underscores allowed. " \
               "Ensure %{value} is not an existing event.")
-          q.messages[:required?] = ACTION_HELP
+          q.messages[:required?] = Text::EVENT_ACTION_HELP
         end
       end
 
       def prompt_for_context
-        new_page!(on_step: 'Context', steps: STEPS)
+        new_page!(3, 7, STEPS)
         cli.say format_prompt("EVENT CONTEXT #{counter(0, 2)}")
         prompt_for_identifiers
 
-        new_page!(on_step: 'Context', steps: STEPS) # Same "step" but increment counter
+        new_page!(3, 7, STEPS) # Same "step" but increment counter
         cli.say format_prompt("EVENT CONTEXT #{counter(1, 2)}")
         prompt_for_additional_properties
       end
 
       def prompt_for_identifiers
-        cli.say IDENTIFIERS_INTRO % event.action
+        cli.say Text::EVENT_IDENTIFIERS_INTRO % event.action
 
         identifiers = prompt_for_array_selection(
           'Which identifiers are available when the event occurs?',
@@ -105,7 +118,7 @@ module InternalEventsCli
       end
 
       def prompt_for_additional_properties
-        cli.say ADDITIONAL_PROPERTIES_INTRO
+        cli.say Text::ADDITIONAL_PROPERTIES_INTRO
 
         available_props = [:label, :property, :value, :add_extra_prop]
 
@@ -178,7 +191,7 @@ module InternalEventsCli
           q.required true
           q.validate ->(input) { input =~ NAME_REGEX && primary_props.none?(input) }
           q.modify :trim
-          q.messages[:required?] = ADDITIONAL_PROPERTIES_ADD_MORE_HELP
+          q.messages[:required?] = Text::ADDITIONAL_PROPERTIES_ADD_MORE_HELP
           q.messages[:valid?] = format_warning(
             "Invalid property name. Only lowercase/numbers/underscores allowed. " \
               "Ensure %{value} is not one of `property, label, value`.")
@@ -186,44 +199,32 @@ module InternalEventsCli
       end
 
       def prompt_for_url
-        new_page!(on_step: 'URL', steps: STEPS)
+        new_page!(4, 7, STEPS)
 
         event.introduced_by_url = prompt_for_text('Which MR URL will merge the event definition?')
       end
 
       def prompt_for_product_group
-        new_page!(on_step: 'Group', steps: STEPS)
+        new_page!(5, 7, STEPS)
 
         product_group = prompt_for_group_ownership('Which group will own the event?')
 
         event.product_group = product_group
       end
 
-      def prompt_for_product_categories
-        new_page!(on_step: 'Categories', steps: STEPS)
-        cli.say <<~TEXT
-          #{format_info('FEATURE CATEGORY')}
-          Refer to https://handbook.gitlab.com/handbook/product/categories for information on current product categories.
-
-        TEXT
-
-        event.product_categories = prompt_for_feature_categories(
-          'Which feature categories best fit this event?',
-          [event.product_group]
-        )
-      end
-
       def prompt_for_tier
-        new_page!(on_step: 'Tiers', steps: STEPS)
+        new_page!(6, 7, STEPS)
 
         event.tiers = prompt_for_array_selection(
           'Which tiers will the event be recorded on?',
           [%w[free premium ultimate], %w[premium ultimate], %w[ultimate]]
         )
+
+        event.distributions = event.tiers.include?('free') ? %w[ce ee] : %w[ee]
       end
 
       def create_event_file
-        new_page!(on_step: 'Save files', steps: STEPS)
+        new_page!(7, 7, STEPS)
 
         prompt_to_save_file(event.file_path, event.formatted_output)
       end
@@ -279,7 +280,7 @@ module InternalEventsCli
         when :view_usage
           UsageViewer.new(cli, event.file_path, event).run
         when :exit
-          cli.say feedback_notice
+          cli.say Text::FEEDBACK_NOTICE
         end
       end
     end

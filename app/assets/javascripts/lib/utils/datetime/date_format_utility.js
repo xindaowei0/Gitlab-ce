@@ -349,18 +349,6 @@ export const toISODateFormat = (date) => {
 };
 
 /**
- * Formats a date into an ISO string without milliseconds.
- *
- * @example
- * // returns '2020-01-29T00:00:00Z'
- * toISOStringWithoutMilliseconds(new Date('2020-01-29:00:00:00.123'))
- *
- * @param {Date} date The date to be formatted
- * @returns {string} The ISO string without milliseconds.
- */
-export const toISOStringWithoutMilliseconds = (date) => date.toISOString().replace(/\.\d+Z$/, 'Z');
-
-/**
  * This combines a date and a time and returns the computed Date's ISO string representation.
  *
  * @param   {Date}   date Date object representing the base date.
@@ -521,19 +509,4 @@ export const humanTimeframe = (startDate, dueDate) => {
 export const formatTimeSpent = (seconds, limitToHours) => {
   const negative = seconds < 0;
   return (negative ? '- ' : '') + stringifyTime(parseSeconds(seconds, { limitToHours }));
-};
-
-/**
- * Formats a date into ISO 8601 date format (yyyy-mm-dd)
- * @param { number } year The full year (e.g., 2023)
- * @param { number } monthIndex The zero-based month index (0-11, where 0 = January)
- * @param { number } day The day of the month (1-31)
- * @returns { string } Date string in ISO 8601 format (yyyy-mm-dd)
- * @example formatIso8601Date(2023, 0, 15) // returns '2023-01-15'
- */
-export const formatIso8601Date = (year, monthIndex, day) => {
-  return [year, monthIndex + 1, day]
-    .map(String)
-    .map((s) => s.padStart(2, '0'))
-    .join('-');
 };

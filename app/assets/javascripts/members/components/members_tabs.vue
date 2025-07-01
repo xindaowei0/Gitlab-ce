@@ -87,7 +87,7 @@ export default {
 <template>
   <gl-tabs
     v-model="selectedTabIndex"
-    content-class="gl-py-0 gl-isolation-auto"
+    content-class="gl-py-0"
     sync-active-tab-with-query-params
     :query-param-name="$options.ACTIVE_TAB_QUERY_PARAM_NAME"
   >
@@ -115,6 +115,7 @@ export default {
         v-if="shouldShowExportButton"
         data-event-tracking="click_export_group_members_as_csv"
         class="gl-ml-auto gl-self-center"
+        icon="export"
         :href="exportCsvPath"
       >
         {{ __('Export as CSV') }}

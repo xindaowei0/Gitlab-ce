@@ -141,9 +141,6 @@ export default {
 
       this.isLoading = false;
       this.initialTransferLocationsLoaded = true;
-
-      await this.$nextTick();
-      this.$refs.transferLocationsDropdown?.$refs.dropdown?.updatePopper?.();
     },
     async getGroupTransferLocations() {
       try {
@@ -237,11 +234,9 @@ export default {
     >
     <gl-form-group :label="label">
       <gl-dropdown
-        ref="transferLocationsDropdown"
         :text="selectedText"
         data-testid="transfer-locations-dropdown"
         block
-        dropup
         toggle-class="gl-mb-0"
         class="gl-form-input-xl"
         @show="handleShow"
@@ -284,7 +279,7 @@ export default {
             >{{ item.humanName }}</gl-dropdown-item
           >
         </div>
-        <gl-dropdown-item v-if="hasNoResults" button-class="!gl-text-default" disabled>{{
+        <gl-dropdown-item v-if="hasNoResults" button-class="!gl-text-gray-900" disabled>{{
           $options.i18n.NO_RESULTS_TEXT
         }}</gl-dropdown-item>
         <gl-loading-icon v-if="isLoading" class="gl-mb-3" size="sm" />

@@ -119,28 +119,16 @@ RSpec.describe Import::ReassignPlaceholderUserRecordsService, feature_category: 
     create_placeholder_reference(source_user, ci_build, user_column: 'user_id')
   end
 
-  before do
-    # Decrease the sleep in these tests, so the test suite runs faster.
-    stub_const("#{described_class}::RELATION_BATCH_SLEEP", 0.01)
-  end
-
   describe '#execute', :aggregate_failures do
     before do
-      allow(service).to receive_messages(db_health_check!: nil, db_table_unavailable?: false)
+      # Decrease the sleep in this test, so the test suite runs faster.
+      # TODO: Remove with https://gitlab.com/gitlab-org/gitlab/-/issues/493977
+      stub_const("#{described_class}::RELATION_BATCH_SLEEP", 0.01)
     end
 
     shared_examples 'a successful reassignment' do
       it 'completes the reassignment' do
-        expect { service.execute }
-          .to trigger_internal_events('complete_placeholder_user_reassignment')
-          .with(
-            namespace: namespace,
-            additional_properties: {
-              label: Gitlab::GlobalAnonymousId.user_id(source_user.placeholder_user),
-              property: Gitlab::GlobalAnonymousId.user_id(source_user.reassign_to_user),
-              import_type: source_user.import_type
-            }
-          )
+        service.execute
 
         expect(source_user.reload).to be_completed
       end
@@ -206,30 +194,6 @@ RSpec.describe Import::ReassignPlaceholderUserRecordsService, feature_category: 
         )
       end
 
-      it 'calls UserProjectAccessChangedService' do
-        expect_next_instance_of(UserProjectAccessChangedService, reassign_to_user.id) do |service|
-          expect(service).to receive(:execute)
-        end
-
-        service.execute
-      end
-
-      it 'does not call UserProjectAccessChangedService when there are no memberships created' do
-        Import::Placeholders::Membership.delete_all
-
-        expect(UserProjectAccessChangedService).not_to receive(:new)
-
-        expect { service.execute }.not_to change { Member.count }
-      end
-
-      it 'does not call UserProjectAccessChangedService when only group memberships are created' do
-        Import::Placeholders::Membership.where(project: project).delete_all
-
-        expect(UserProjectAccessChangedService).not_to receive(:new)
-
-        expect { service.execute }.to change { GroupMember.count }.by(1)
-      end
-
       it 'deletes reassigned placeholder references and memberships for the source user' do
         expect { service.execute }
           .to change { Import::SourceUserPlaceholderReference.where(source_user: source_user).count }.to(0)
@@ -238,7 +202,7 @@ RSpec.describe Import::ReassignPlaceholderUserRecordsService, feature_category: 
 
       context 'when reassigned by user no longer exists' do
         before do
-          service.instance_variable_set(:@reassigned_by_user, nil)
+          source_user.reassigned_by_user.destroy!
         end
 
         it 'can still create memberships' do
@@ -246,8 +210,7 @@ RSpec.describe Import::ReassignPlaceholderUserRecordsService, feature_category: 
         end
 
         it 'logs a warning' do
-          allow(Import::Framework::Logger).to receive(:warn)
-          expect(Import::Framework::Logger).to receive(:warn).with(
+          expect(::Import::Framework::Logger).to receive(:warn).with(
             hash_including(
               message: 'Reassigned by user was not found, this may affect membership checks',
               source_user_id: source_user.id
@@ -327,35 +290,15 @@ RSpec.describe Import::ReassignPlaceholderUserRecordsService, feature_category: 
 
       context 'when user has existing same level INHERITED membership' do
         before_all do
-          namespace.add_developer(real_user)
+          namespace.add_reporter(real_user)
         end
 
-        let(:existing_membership_logged_params) do
-          {
-            'id' => real_user.members.first.id,
-            'access_level' => Gitlab::Access::DEVELOPER,
-            'source_id' => namespace.id,
-            'source_type' => 'Namespace',
-            'user_id' => real_user.id
-          }
+        it 'still creates the project membership' do
+          expect { service.execute }.to change { project.reload.members.count }.to(1)
         end
 
-        it 'does not create the project membership, and logs' do
-          expect_skipped_membership_log(
-            'Existing membership of same or higher access level found for user, skipping',
-            { 'project_id' => project.id }, existing_membership_logged_params
-          )
-
-          expect { service.execute }.not_to change { project.reload.members.count }
-        end
-
-        it 'does not create the group membership, and logs' do
-          expect_skipped_membership_log(
-            'Existing membership of same or higher access level found for user, skipping',
-            { 'group_id' => subgroup.id }, existing_membership_logged_params
-          )
-
-          expect { service.execute }.not_to change { subgroup.reload.members.count }
+        it 'still creates the group membership' do
+          expect { service.execute }.to change { subgroup.reload.members.count }.to(1)
         end
       end
 
@@ -376,7 +319,7 @@ RSpec.describe Import::ReassignPlaceholderUserRecordsService, feature_category: 
 
         it 'does not create the project membership, and logs' do
           expect_skipped_membership_log(
-            'Existing membership of same or higher access level found for user, skipping',
+            'Existing membership of higher access level found for user, skipping',
             { 'project_id' => project.id }, existing_membership_logged_params
           )
 
@@ -385,7 +328,7 @@ RSpec.describe Import::ReassignPlaceholderUserRecordsService, feature_category: 
 
         it 'does not create the group membership, and logs' do
           expect_skipped_membership_log(
-            'Existing membership of same or higher access level found for user, skipping',
+            'Existing membership of higher access level found for user, skipping',
             { 'group_id' => subgroup.id }, existing_membership_logged_params
           )
 
@@ -400,7 +343,7 @@ RSpec.describe Import::ReassignPlaceholderUserRecordsService, feature_category: 
 
         it 'does not create a new membership, and logs' do
           expect_skipped_membership_log(
-            'Existing direct membership of lower access level found for user, skipping',
+            'Existing direct membership of lower or equal access level found for user, skipping',
             {
               'project_id' => project.id
             },
@@ -424,7 +367,7 @@ RSpec.describe Import::ReassignPlaceholderUserRecordsService, feature_category: 
 
         it 'does not create a new membership, and logs' do
           expect_skipped_membership_log(
-            'Existing membership of same or higher access level found for user, skipping',
+            'Existing direct membership of lower or equal access level found for user, skipping',
             {
               'project_id' => project.id
             },
@@ -563,40 +506,6 @@ RSpec.describe Import::ReassignPlaceholderUserRecordsService, feature_category: 
       end
     end
 
-    context 'when a placeholder reference model and column have been renamed' do
-      let_it_be(:old_model) { 'OldModel' }
-      let_it_be(:old_user_reference_column) { 'olduser_id' }
-
-      let_it_be(:merge_request_referenced_by_old_name) { create(:merge_request, author_id: placeholder_user_id) }
-
-      let_it_be(:outdated_placeholder_reference) do
-        create(
-          :import_source_user_placeholder_reference,
-          source_user: source_user,
-          model: old_model,
-          numeric_key: merge_request_referenced_by_old_name.id,
-          alias_version: 1,
-          user_reference_column: old_user_reference_column
-        )
-      end
-
-      before do
-        allow(Import::PlaceholderReferences::AliasResolver).to receive(:aliased_model).and_call_original
-        allow(Import::PlaceholderReferences::AliasResolver).to receive(:aliased_column).and_call_original
-
-        allow(Import::PlaceholderReferences::AliasResolver).to receive(:aliased_model)
-          .with('OldModel', version: 1).and_return(MergeRequest)
-
-        allow(Import::PlaceholderReferences::AliasResolver).to receive(:aliased_column)
-          .with('OldModel', 'olduser_id', version: 1).and_return('author_id')
-      end
-
-      it 'reassigns the right record' do
-        expect { service.execute }.to change { merge_request_referenced_by_old_name.reload.author_id }
-          .from(placeholder_user_id).to(real_user_id)
-      end
-    end
-
     context 'when a placeholder reference is for a nonexistant model' do
       let_it_be(:invalid_model) { 'ThisWillNeverMapToARealModel' }
       let_it_be(:user_reference_column) { 'user_id' }
@@ -610,15 +519,10 @@ RSpec.describe Import::ReassignPlaceholderUserRecordsService, feature_category: 
         )
       end
 
-      before do
-        allow(Gitlab::ErrorTracking).to receive(:track_and_raise_for_dev_exception)
-      end
-
       it 'logs an error' do
         expect(::Import::Framework::Logger).to receive(:error).with(
           hash_including(
             message: "#{invalid_model} is not a model, #{user_reference_column} cannot be reassigned.",
-            error: "ALIASES must be extended to include ThisWillNeverMapToARealModel for version 1",
             source_user_id: source_user.id
           )
         )
@@ -678,193 +582,6 @@ RSpec.describe Import::ReassignPlaceholderUserRecordsService, feature_category: 
       end
 
       it_behaves_like 'a successful reassignment'
-    end
-  end
-
-  context 'when database is healthy' do
-    before do
-      allow(service).to receive_messages(db_health_check!: nil, db_table_unhealthy: false)
-    end
-
-    it 'checks all tables and individual tables' do
-      expect(service).to receive(:db_health_check!).at_least(:once)
-      expect(service).to receive(:db_table_unavailable?).at_least(:once)
-
-      service.execute
-    end
-
-    context 'when :reassignment_throttling is disabled' do
-      before do
-        stub_feature_flags(reassignment_throttling: false)
-      end
-
-      it 'does not check database or table health' do
-        expect(service).not_to receive(:db_health_check!)
-        expect(service).not_to receive(:db_table_unavailable?)
-
-        service.execute
-      end
-    end
-
-    context 'when reassignment throttling table check is disabled' do
-      before do
-        stub_feature_flags(reassignment_throttling_table_check: false)
-      end
-
-      it 'checks the database health, but not the table health' do
-        expect(service).to receive(:db_health_check!)
-        expect(service).not_to receive(:db_table_unavailable?)
-
-        service.execute
-      end
-    end
-  end
-
-  context 'when database is unhealthy' do
-    let(:db_table_health_failure) { described_class::DatabaseHealthError.new("#{User.table_name} table unavailable") }
-    let(:db_health_failure) { described_class::DatabaseHealthError.new("Database unhealthy") }
-
-    it 'returns a reschedule response when checking global tables' do
-      allow(service).to receive(:db_health_check!).and_raise(db_health_failure)
-
-      result = service.execute
-
-      expect(result.status).to eq(:ok)
-      expect(result.reason).to eq(:db_health_check_failed)
-      expect(result.message).to eq('Rescheduling placeholder user records reassignment: database health')
-    end
-
-    it 'logs a warning' do
-      allow(service).to receive(:db_health_check!).and_raise(db_health_failure)
-
-      expect(::Import::Framework::Logger).to receive(:warn).with(
-        hash_including(
-          message: "Database unhealthy. Rescheduling reassignment",
-          source_user_id: source_user.id
-        )
-      )
-
-      service.execute
-    end
-
-    it 'returns a reschedule response when checking a single table' do
-      allow(service).to receive(:db_table_unavailable?).and_return true
-
-      result = service.execute
-
-      expect(result.status).to eq(:ok)
-      expect(result.reason).to eq(:db_health_check_failed)
-      expect(result.message).to eq('Rescheduling placeholder user records reassignment: database health')
-    end
-
-    it 'logs a warning when checking a single table' do
-      allow(service).to receive(:reassign_placeholder_references).and_raise(db_table_health_failure)
-
-      expect(::Import::Framework::Logger).to receive(:warn).with(
-        hash_including(
-          message: "users table unavailable. Rescheduling reassignment",
-          source_user_id: source_user.id
-        )
-      )
-
-      service.execute
-    end
-  end
-
-  describe '#db_table_unavailable?' do
-    let(:health_status) { Gitlab::Database::HealthStatus }
-    let(:table_health_indicator_class) { health_status::Indicators::AutovacuumActiveOnTable }
-    let(:table_health_indicator) { instance_double(table_health_indicator_class) }
-    let(:stop) { true }
-    let(:stop_signal) do
-      instance_double(
-        "#{health_status}::Signals::Stop",
-        log_info?: true,
-        stop?: stop,
-        indicator_class: table_health_indicator_class,
-        short_name: 'Stop',
-        reason: 'Test Exception'
-      )
-    end
-
-    before do
-      allow(table_health_indicator_class).to receive(:new).with(anything).and_return(table_health_indicator)
-      allow(table_health_indicator).to receive(:evaluate).and_return(stop_signal)
-    end
-
-    context 'when a table is unavailable' do
-      it 'returns true' do
-        expect(service.send(:db_table_unavailable?, User)).to be true
-      end
-    end
-
-    context 'when the table is available' do
-      let(:stop) { false }
-
-      it 'returns false' do
-        expect(service.send(:db_table_unavailable?, User)).to be false
-      end
-    end
-  end
-
-  describe '#db_health_check!' do
-    let(:health_status) { Gitlab::Database::HealthStatus }
-    let(:health_status_indicator_class) { health_status::Indicators::WriteAheadLog }
-    let(:health_status_indicator) { instance_double(health_status_indicator_class) }
-    let(:stop) { false }
-    let(:stop_signal) do
-      instance_double(
-        "#{health_status}::Signals::Stop",
-        log_info?: true,
-        stop?: stop,
-        indicator_class: health_status_indicator_class,
-        short_name: 'Stop',
-        reason: 'Test Exception'
-      )
-    end
-
-    before do
-      allow(service).to receive(:check_db_health?).and_return(true)
-      allow(health_status_indicator_class).to receive(:new).with(anything).and_return(health_status_indicator)
-      allow(health_status_indicator).to receive(:evaluate).and_return(stop_signal)
-      allow(Rails.cache).to receive(:fetch).and_yield
-    end
-
-    context 'when caching health status' do
-      after do
-        travel_back
-      end
-
-      it 'caches the result for 30 seconds' do
-        expect(Rails.cache).to receive(:fetch).with(
-          "reassign_placeholder_user_records_service_db_check",
-          { expires_in: 30.seconds }
-        ).thrice.and_yield
-
-        service.send(:db_health_check!)
-
-        travel 25.seconds
-        service.send(:db_health_check!)
-
-        travel 6.seconds
-        service.send(:db_health_check!)
-      end
-    end
-
-    context 'when the database is unhealthy' do
-      let(:stop) { true }
-
-      it 'raises an error' do
-        expect { service.send(:db_health_check!) }.to raise_error(described_class::DatabaseHealthError)
-      end
-    end
-
-    context 'when the database is healthy' do
-      let(:stop) { false }
-
-      it 'returns nil' do
-        expect(service.send(:db_health_check!)).to be_nil
-      end
     end
   end
 

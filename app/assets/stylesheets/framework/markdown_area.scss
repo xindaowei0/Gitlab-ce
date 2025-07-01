@@ -47,7 +47,7 @@
 }
 
 .referenced-users {
-  @apply gl-text-default;
+  color: $gl-text-color;
   padding: 0 $gl-padding $gl-padding-8;
 }
 
@@ -65,14 +65,6 @@
   min-height: 177px;
   padding: 10px 0;
   overflow-x: auto;
-
-  a.anchor {
-    margin-left: -1rem !important;
-  }
-
-  details a.anchor {
-    margin-left: -1.75rem !important;
-  }
 }
 
 .markdown-area {
@@ -88,7 +80,7 @@
 
 .md-suggestion-diff {
   display: table !important;
-  @apply gl-border gl-border-section #{!important};
+  border: 1px solid $border-color !important;
 
   td {
     border: 0 !important;
@@ -109,9 +101,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  @apply gl-bg-section;
-  @apply gl-border;
-  @apply gl-border-section;
+  background-color: $gray-10;
+  border: 1px solid $border-color;
   border-radius: $gl-border-radius-base $gl-border-radius-base 0 0;
 }
 

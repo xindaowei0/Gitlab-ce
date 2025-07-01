@@ -105,7 +105,10 @@ RSpec.describe 'VerifiesWithEmail', :clean_gitlab_redis_sessions, :clean_gitlab_
     end
 
     context 'when the user is signing in from an unknown ip address' do
+      let(:ip_check_enabled) { true }
+
       before do
+        stub_feature_flags(check_ip_address_for_email_verification: ip_check_enabled)
         allow(AuthenticationEvent)
           .to receive(:initial_login_or_known_ip_address?)
           .and_return(false)
@@ -115,6 +118,12 @@ RSpec.describe 'VerifiesWithEmail', :clean_gitlab_redis_sessions, :clean_gitlab_
 
       it_behaves_like 'send verification instructions'
       it_behaves_like 'prompt for email verification'
+
+      context 'when the check_ip_address_for_email_verification feature flag is disabled' do
+        let(:ip_check_enabled) { false }
+
+        it_behaves_like 'not verifying with email'
+      end
     end
   end
 
@@ -227,33 +236,17 @@ RSpec.describe 'VerifiesWithEmail', :clean_gitlab_redis_sessions, :clean_gitlab_
           end
         end
 
-        context 'when email reset functionality is disabled' do
-          shared_examples 'does not perform email reset actions' do
-            before do
-              user.update!(email: 'new@email')
-            end
-
-            it 'does not confirm the email or change email_reset_offered_at' do
-              expect { submit_token }
-                .to not_change { user.reload.email }
-                .and not_change { user.reload.email_reset_offered_at }
-            end
+        context 'when email reset has already been offered' do
+          before do
+            user.update!(email_reset_offered_at: 1.hour.ago, email: 'new@email')
           end
 
-          context 'when email reset has already been offered' do
-            before do
-              user.update!(email_reset_offered_at: 1.hour.ago)
-            end
-
-            it_behaves_like 'does not perform email reset actions'
+          it 'does not change the email_reset_offered_at field' do
+            expect { submit_token }.not_to change { user.reload.email_reset_offered_at }
           end
 
-          context 'when the `offer_email_reset` feature flag is disabled' do
-            before do
-              stub_feature_flags(offer_email_reset: false)
-            end
-
-            it_behaves_like 'does not perform email reset actions'
+          it 'does not confirm the email' do
+            expect { submit_token }.not_to change { user.reload.email }
           end
         end
       end
@@ -281,7 +274,7 @@ RSpec.describe 'VerifiesWithEmail', :clean_gitlab_redis_sessions, :clean_gitlab_
 
       context 'when the feature flag is toggled on' do
         before do
-          stub_application_setting(require_email_verification_on_account_locked: true)
+          stub_feature_flags(require_email_verification: user)
           stub_feature_flags(skip_require_email_verification: false)
         end
 
@@ -295,12 +288,12 @@ RSpec.describe 'VerifiesWithEmail', :clean_gitlab_redis_sessions, :clean_gitlab_
           it_behaves_like 'not verifying with email'
         end
 
-        context 'when request is from a QA user' do
+        context 'when request is not from a QA user' do
           before do
-            allow(Gitlab::Qa).to receive(:request?).and_return(true)
+            allow(Gitlab::Qa).to receive(:request?).and_return(false)
           end
 
-          it_behaves_like 'not verifying with email'
+          it_behaves_like 'verifying with email'
         end
 
         context 'when the skip_require_email_verification feature flag is turned on' do
@@ -309,21 +302,6 @@ RSpec.describe 'VerifiesWithEmail', :clean_gitlab_redis_sessions, :clean_gitlab_
           end
 
           it_behaves_like 'not verifying with email'
-        end
-
-        context 'when the user is not active' do
-          context 'when the user is signing in from an unknown IP address' do
-            before do
-              user.block!
-              allow(AuthenticationEvent).to receive(:initial_login_or_known_ip_address?).and_return(false)
-              sign_in
-            end
-
-            it 'does not prompt for email verification', :aggregate_failures do
-              expect(response).to redirect_to(new_user_session_path)
-              expect(flash[:alert]).to include('Your account has been blocked')
-            end
-          end
         end
       end
     end
@@ -459,24 +437,6 @@ RSpec.describe 'VerifiesWithEmail', :clean_gitlab_redis_sessions, :clean_gitlab_
         do_request
 
         expect(json_response).to eq('status' => 'success')
-      end
-
-      context 'when the `offer_email_reset` feature flag is disabled' do
-        before do
-          stub_feature_flags(offer_email_reset: false)
-        end
-
-        it 'returns an error response' do
-          do_request
-
-          expect(json_response).to eq('status' => 'error', 'message' => 'Feature not available')
-        end
-
-        it 'does not call the UpdateEmailService' do
-          expect(Users::EmailVerification::UpdateEmailService).not_to receive(:new)
-
-          do_request
-        end
       end
     end
 

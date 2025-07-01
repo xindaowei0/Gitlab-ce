@@ -13,13 +13,6 @@ RSpec.describe WorkItems::UpdateService, feature_category: :team_planning do
   let(:opts) { {} }
   let(:current_user) { developer }
 
-  before_all do
-    # Ensure support bot user is created so creation doesn't count towards query limit
-    # and we don't try to obtain an exclusive lease within a transaction.
-    # See https://gitlab.com/gitlab-org/gitlab/-/issues/509629
-    Users::Internal.support_bot_id
-  end
-
   describe '#execute' do
     let(:service) do
       described_class.new(
@@ -73,10 +66,30 @@ RSpec.describe WorkItems::UpdateService, feature_category: :team_planning do
           lock_version
           updated_at
           updated_by_id
-        ],
-        widgets: %w[
-          description_widget
         ]
+
+      context 'when work item type is not the default Issue' do
+        before do
+          task_type = WorkItems::Type.default_by_type(:task)
+          work_item.update_columns(work_item_type_id: task_type.id)
+        end
+
+        it 'does not apply the quick action' do
+          expect do
+            update_work_item
+          end.to change(work_item, :description).to('/shrug')
+        end
+      end
+
+      context 'when work item type is the default Issue' do
+        let(:issue) { create(:work_item, description: '') }
+
+        it 'applies the quick action' do
+          expect do
+            update_work_item
+          end.to change(work_item, :description).to('¯\＿(ツ)＿/¯')
+        end
+      end
 
       it_behaves_like 'issuable record that supports quick actions' do
         let(:opts) { params }
@@ -108,12 +121,30 @@ RSpec.describe WorkItems::UpdateService, feature_category: :team_planning do
         let(:updated_issuable) { update_work_item[:work_item] }
       end
 
-      context 'when work item labels, assignees & milestone widgets are disabled' do
+      context 'when work item type is not default issue' do
+        # when quick actions are passed in `description` param those are not interpreted and just saved into description
+        # as plain text
+        #
+        # it_behaves_like 'issuable record that does not supports quick actions' do
+        #   let(:opts) { params }
+        #   let(:current_user) { user }
+        #   let(:work_item) { create(:work_item, :task, project: project, description: "some random description") }
+        #   let(:issuable) { update_work_item[:work_item] }
+        # end
+
+        it_behaves_like 'issuable record that supports quick actions', with_widgets: true do
+          let(:opts) { params }
+          let(:current_user) { user }
+          let(:work_item) { create(:work_item, :task, project: project, description: "some random description") }
+          let(:issuable) { update_work_item[:work_item] }
+        end
+      end
+
+      context 'when work item labels widget is disabled' do
         before do
           widget_definitions = WorkItems::Type.default_by_type(:issue).widget_definitions
           widget_definitions.find_by_widget_type(:labels).update!(disabled: true)
           widget_definitions.find_by_widget_type(:assignees).update!(disabled: true)
-          widget_definitions.find_by_widget_type(:milestone).update!(disabled: true)
         end
 
         it_behaves_like 'issuable record that does not supports quick actions' do
@@ -176,9 +207,6 @@ RSpec.describe WorkItems::UpdateService, feature_category: :team_planning do
           lock_version
           updated_at
           updated_by_id
-        ],
-        widgets: %w[
-          description_widget
         ]
 
       it 'does not trigger issuable_title_updated graphql subscription' do
@@ -227,9 +255,6 @@ RSpec.describe WorkItems::UpdateService, feature_category: :team_planning do
           lock_version
           updated_at
           updated_by_id
-        ],
-        widgets: %w[
-          description_widget
         ]
 
       it 'triggers GraphQL description updated subscription' do
@@ -263,7 +288,7 @@ RSpec.describe WorkItems::UpdateService, feature_category: :team_planning do
           expect do
             update_work_item
             work_item.reload
-          end.to change { work_item.state }.from('opened').to('closed')
+          end.to change(work_item, :state).from('opened').to('closed')
         end
       end
 
@@ -280,7 +305,7 @@ RSpec.describe WorkItems::UpdateService, feature_category: :team_planning do
           expect do
             update_work_item
             work_item.reload
-          end.to change { work_item.state }.from('closed').to('opened')
+          end.to change(work_item, :state).from('closed').to('opened')
         end
       end
     end
@@ -322,7 +347,7 @@ RSpec.describe WorkItems::UpdateService, feature_category: :team_planning do
         end
 
         it 'ignores widget param' do
-          expect { update_work_item }.not_to change { work_item.description }
+          expect { update_work_item }.not_to change(work_item, :description)
         end
       end
 
@@ -336,7 +361,7 @@ RSpec.describe WorkItems::UpdateService, feature_category: :team_planning do
         end
 
         it 'ignores widget param' do
-          expect { update_work_item }.not_to change { work_item.description }
+          expect { update_work_item }.not_to change(work_item, :description)
         end
       end
 
@@ -368,7 +393,7 @@ RSpec.describe WorkItems::UpdateService, feature_category: :team_planning do
         context 'with mentions', :mailer, :sidekiq_might_not_need_inline do
           shared_examples 'creates the todo and sends email' do |attribute|
             it 'creates a todo and sends email' do
-              expect { perform_enqueued_jobs { update_work_item } }.to change { Todo.count }.by(1)
+              expect { perform_enqueued_jobs { update_work_item } }.to change(Todo, :count).by(1)
               expect(work_item.reload.attributes[attribute.to_s]).to eq("mention #{guest.to_reference}")
               should_email(guest)
             end
@@ -488,13 +513,13 @@ RSpec.describe WorkItems::UpdateService, feature_category: :team_planning do
           expect do
             update_work_item
             work_item.reload
-          end.to change { WorkItems::ParentLink.count }.by(1)
+          end.to change(WorkItems::ParentLink, :count).by(1)
 
           expect(work_item.work_item_children).to include(child_work_item)
         end
 
         it_behaves_like 'update service that triggers GraphQL work_item_updated subscription' do
-          let(:trigger_call_counter) { 3 }
+          let(:trigger_call_counter) { 2 }
 
           subject(:execute_service) { update_work_item }
         end
@@ -605,7 +630,7 @@ RSpec.describe WorkItems::UpdateService, feature_category: :team_planning do
               update_work_item
               user_todo.reload
               other_todo.reload
-            end.to change { user_todo.state }.from('pending').to('done').and not_change { other_todo.state }
+            end.to change(user_todo, :state).from('pending').to('done').and not_change { other_todo.state }
           end
 
           it_behaves_like 'update service that triggers GraphQL work_item_updated subscription' do
@@ -620,7 +645,7 @@ RSpec.describe WorkItems::UpdateService, feature_category: :team_planning do
             expect do
               update_work_item
               work_item.reload
-            end.to change { Todo.count }.by(1)
+            end.to change(Todo, :count).by(1)
           end
         end
       end
@@ -634,7 +659,7 @@ RSpec.describe WorkItems::UpdateService, feature_category: :team_planning do
           expect do
             update_work_item
             work_item.reload
-          end.to change { work_item.assignees }.from([developer]).to([assignee]).and change { work_item.updated_at }
+          end.to change(work_item, :assignees).from([developer]).to([assignee]).and change(work_item, :updated_at)
         end
 
         context 'when quarantined shared example', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/485027' do

@@ -145,7 +145,7 @@ RSpec.describe Gitlab::Ci::Config::External::File::Base, feature_category: :pipe
         it 'surfaces interpolation errors' do
           expect(valid?).to be_falsy
           expect(file.errors)
-            .to include('`some-location.yml`: unknown input name provided: `abcd`')
+            .to include('`some-location.yml`: unknown interpolation key: `abcd`')
         end
       end
 
@@ -207,12 +207,12 @@ RSpec.describe Gitlab::Ci::Config::External::File::Base, feature_category: :pipe
 
     subject(:metadata) { file.metadata }
 
-    it do
+    it {
       is_expected.to eq(
         context_project: project.full_path,
         context_sha: 'HEAD'
       )
-    end
+    }
   end
 
   describe '#eql?' do

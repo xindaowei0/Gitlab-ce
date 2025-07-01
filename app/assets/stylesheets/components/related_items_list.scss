@@ -44,7 +44,13 @@ $item-remove-button-space: 42px;
     border-color: var(--gl-border-color-section);
   }
 
-  .issue-token-state-icon,
+  .merge-request-status.closed {
+    color: $red-500;
+  }
+
+  .issue-token-state-icon-open,
+  .issue-token-state-icon-closed,
+  .confidential-icon,
   .item-milestone .icon,
   .item-weight .board-card-info-icon {
     min-width: $gl-padding;
@@ -53,6 +59,10 @@ $item-remove-button-space: 42px;
     &:focus {
       @apply gl-focus;
     }
+  }
+
+  .confidential-icon {
+    color: $orange-500;
   }
 
   .item-title {
@@ -69,7 +79,7 @@ $item-remove-button-space: 42px;
   .item-milestone .milestone-title,
   .item-due-date,
   .item-weight .board-card-info-text {
-    @apply gl-text-subtle;
+    color: $gl-text-color-secondary;
     text-overflow: ellipsis;
     overflow: hidden;
     white-space: nowrap;
@@ -79,7 +89,7 @@ $item-remove-button-space: 42px;
 .item-meta {
   flex-basis: 100%;
   font-size: $gl-font-size;
-  @apply gl-text-subtle;
+  color: $gl-text-color-secondary;
 
   .item-due-date,
   .board-card-weight {

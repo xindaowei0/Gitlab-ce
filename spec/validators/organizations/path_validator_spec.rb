@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Organizations::PathValidator, feature_category: :organization do
+RSpec.describe Organizations::PathValidator, feature_category: :cell do
   let(:validator) { described_class.new(attributes: [:path]) }
 
   describe '.valid_path?' do
@@ -17,7 +17,7 @@ RSpec.describe Organizations::PathValidator, feature_category: :organization do
 
       validator.validate_each(organization, :path, "Path with spaces, and comma's!")
 
-      expect(organization.errors[:path]).to include(Gitlab::PathRegex.organization_format_message)
+      expect(organization.errors[:path]).to include(Gitlab::PathRegex.namespace_format_message)
     end
 
     it 'adds a message when the path is reserved when creating' do

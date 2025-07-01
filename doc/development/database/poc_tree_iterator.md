@@ -1,9 +1,10 @@
 ---
-stage: Data Access
-group: Database Frameworks
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
-title: Batch iteration in a tree hierarchy (proof of concept)
+stage: Data Stores
+group: Database
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 ---
+
+# Batch iteration in a tree hierarchy (proof of concept)
 
 The group hierarchy in GitLab is represented with a tree, where the root element
 is the top-level namespace, and the child elements are the subgroups or the
@@ -82,7 +83,7 @@ and it's fairly complex to implement. An `EachBatch` or `find_in_batches` based
 solution would not work because:
 
 - The data (group IDs) are not sorted in the hierarchy.
-- Groups in subgroups don't know about the top-level group ID.
+- Groups in sub groups don't know about the top-level group ID.
 
 ## Algorithm
 
@@ -188,14 +189,11 @@ FROM result
         114 | {}           | {24,25,26,112,113,114} | jump
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 Using this query to find all the namespace IDs in a group hierarchy is likely slower
 than other querying methods, such as the current `self_and_descendants` implementation
 based on the `traversal_ids` column. The query above should be only used when
 implementing batch iteration over the group hierarchy.
-
-{{< /alert >}}
 
 Rudimentary batching implementation in Ruby:
 

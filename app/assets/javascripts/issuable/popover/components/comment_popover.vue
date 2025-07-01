@@ -5,6 +5,7 @@ import { TYPENAME_NOTE } from '~/graphql_shared/constants';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import timeagoMixin from '~/vue_shared/mixins/timeago';
 import noteQuery from '../queries/note.query.graphql';
+import { renderGFM } from '../../../behaviors/markdown/render_gfm';
 
 export default {
   safeHtmlConfig: { ADD_TAGS: ['gl-emoji'] },
@@ -85,6 +86,9 @@ export default {
     },
   },
   methods: {
+    renderGFM() {
+      renderGFM(this.$refs.gfm);
+    },
     fallback() {
       this.show = false;
     },
@@ -96,7 +100,7 @@ export default {
 <template>
   <gl-popover :target="target" boundary="viewport" :css-classes="$options.cssClasses" :show="show">
     <gl-skeleton-loader v-if="loading" :lines="2" :height="24" equal-width-lines />
-    <div v-if="author" class="gl-flex gl-gap-2 gl-text-subtle">
+    <div v-if="author" class="gl-flex gl-gap-2 gl-text-secondary">
       <gl-avatar :src="author.avatarUrl" :size="16" />
       <div>
         <gl-sprintf :message="__('%{author} commented %{time}')">

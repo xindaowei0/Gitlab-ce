@@ -9,7 +9,7 @@ module CommitSignature
 
     sha_attribute :commit_sha
 
-    enum :verification_status, Enums::CommitSignature.verification_statuses
+    enum verification_status: Enums::CommitSignature.verification_statuses
 
     belongs_to :project, class_name: 'Project', foreign_key: 'project_id', optional: false
 
@@ -42,25 +42,15 @@ module CommitSignature
     raise NoMethodError, 'must implement `signed_by_user` method'
   end
 
-  # If commit is persisted as verified, check that commit email is still correct.
-  def verification_status
-    persisted_status = read_attribute(:verification_status)
-    return persisted_status unless Feature.enabled?(:check_for_mailmapped_commit_emails, project)
-    return persisted_status unless verified? || verified_system?
-    return persisted_status unless commit
+  def reverified_status
+    return verification_status unless Feature.enabled?(:check_for_mailmapped_commit_emails, project)
+    return verification_status unless verified? && ssh?
 
-    return 'unverified_author_email' if emails_for_verification&.exclude?(commit.author_email)
-
-    persisted_status
-  end
-
-  private
-
-  def emails_for_verification
-    if x509?
-      x509_certificate.all_emails
+    verified_emails = signed_by_user&.verified_emails
+    if verified_emails&.exclude?(commit.author_email)
+      'unverified_author_email'
     else
-      signed_by_user&.verified_emails
+      verification_status
     end
   end
 end

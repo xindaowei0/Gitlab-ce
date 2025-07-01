@@ -2,24 +2,22 @@
 stage: Verify
 group: Pipeline Execution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Scheduled pipelines
 ---
 
-{{< details >}}
+# Scheduled pipelines
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-{{< /details >}}
-
-Use scheduled pipelines to run GitLab CI/CD [pipelines](_index.md) at regular intervals.
+Use scheduled pipelines to run GitLab CI/CD [pipelines](index.md) at regular intervals.
 
 ## Prerequisites
 
 For a scheduled pipeline to run:
 
 - The schedule owner must have the Developer role. For pipelines on protected branches,
-  the schedule owner must be [allowed to merge](../../user/project/repository/branches/protected.md#protect-a-branch)
+  the schedule owner must be [allowed to merge](../../user/project/repository/branches/protected.md#add-protection-to-existing-branches)
   to the branch.
 - The `.gitlab-ci.yml` file must have valid syntax.
 
@@ -27,28 +25,19 @@ Otherwise, the pipeline is not created. No error message is displayed.
 
 ## Add a pipeline schedule
 
-{{< history >}}
-
-- **Inputs** option [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/525504) in GitLab 17.11.
-
-{{< /history >}}
-
 To add a pipeline schedule:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Build > Pipeline schedules**.
 1. Select **New schedule** and fill in the form.
    - **Interval Pattern**: Select one of the preconfigured intervals, or enter a custom
-     interval in [cron notation](../../topics/cron/_index.md). You can use any cron value,
+     interval in [cron notation](../../topics/cron/index.md). You can use any cron value,
      but scheduled pipelines cannot run more frequently than the instance's
-     [maximum scheduled pipeline frequency](../../administration/cicd/_index.md#change-maximum-scheduled-pipeline-frequency).
+     [maximum scheduled pipeline frequency](../../administration/cicd/index.md#change-maximum-scheduled-pipeline-frequency).
    - **Target branch or tag**: Select the branch or tag for the pipeline.
-   - **Inputs**: Set values for any [inputs](../yaml/inputs.md) defined in your pipeline's `spec:inputs` section.
-     These input values are used every time the scheduled pipeline runs. A schedule can have a maximum of 20 inputs.
-   - **Variables**: Add any number of [CI/CD variables](../variables/_index.md) to the schedule.
+   - **Variables**: Add any number of [CI/CD variables](../variables/index.md) to the schedule.
      These variables are available only when the scheduled pipeline runs,
-     and not in any other pipeline run. Inputs are recommended for pipeline configuration instead of variables
-     because they offer improved security and flexibility.
+     and not in any other pipeline run.
 
 If the project already has the [maximum number of pipeline schedules](../../administration/instance_limits.md#number-of-pipeline-schedules),
 you must delete unused schedules before you can add another.
@@ -59,9 +48,9 @@ The owner of a pipeline schedule can edit it:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Build > Pipeline schedules**.
-1. Next to the schedule, select **Edit** ({{< icon name="pencil" >}}) and fill in the form.
+1. Next to the schedule, select **Edit** (**{pencil}**) and fill in the form.
 
-The user must have at least the Developer role for the project. If the user is
+The user must have the Developer role or above for the project. If the user is
 not the owner of the schedule, they must first [take ownership](#take-ownership)
 of the schedule.
 
@@ -73,7 +62,7 @@ the next scheduled time:
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Build > Pipeline schedules**.
 1. On the right of the list, for
-   the pipeline you want to run, select **Run** ({{< icon name="play" >}}).
+   the pipeline you want to run, select **Run** (**{play}**).
 
 You can manually run scheduled pipelines once per minute.
 
@@ -146,7 +135,7 @@ To get an overview of all existing schedules and identify opportunities to distr
 
 1. Review the output to identify popular `cron` patterns.
    For example, you might see many schedules set to run at the start of each hour (`0 * * * *`).
-1. Adjust the schedules to create a staggered [`cron` pattern](../../topics/cron/_index.md#cron-syntax), especially for large repositories.
+1. Adjust the schedules to create a staggered [`cron` pattern](../../topics/cron/index.md#cron-syntax), especially for large repositories.
    For example, instead of multiple schedules running at the start of each hour, distribute them throughout the hour (`5 * * * *`, `15 * * * *`, `25 * * * *`).
 
 ### Scheduled pipeline suddenly becomes inactive

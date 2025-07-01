@@ -3,7 +3,6 @@ import { GlAlert, GlModal } from '@gitlab/ui';
 import { s__ } from '~/locale';
 import { removeHierarchyChild } from '../graphql/cache_utils';
 import deleteWorkItemMutation from '../graphql/delete_work_item.mutation.graphql';
-import { INJECTION_LINK_CHILD_PREVENT_ROUTER_NAVIGATION } from '../constants';
 
 export default {
   WORK_ITEM_DETAIL_MODAL_ID: 'work-item-detail-modal',
@@ -15,9 +14,6 @@ export default {
     GlAlert,
     GlModal,
     WorkItemDetail: () => import('./work_item_detail.vue'),
-  },
-  provide: {
-    [INJECTION_LINK_CHILD_PREVENT_ROUTER_NAVIGATION]: true,
   },
   props: {
     parentId: {
@@ -96,7 +92,6 @@ export default {
     setErrorMessage(message) {
       this.error = message || this.$options.i18n.errorMessage;
     },
-    // eslint-disable-next-line vue/no-unused-properties
     show() {
       this.$refs.modal.show();
     },
@@ -137,7 +132,7 @@ export default {
       is-modal
       :work-item-id="displayedWorkItemId"
       :work-item-iid="displayedWorkItemIid"
-      :work-item-full-path="workItemFullPath"
+      :modal-work-item-full-path="workItemFullPath"
       class="gl-isolate -gl-mt-3 gl-bg-inherit gl-p-5"
       @close="hide"
       @deleteWorkItem="deleteWorkItem"

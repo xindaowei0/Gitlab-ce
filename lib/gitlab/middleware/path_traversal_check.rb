@@ -3,7 +3,7 @@
 module Gitlab
   module Middleware
     class PathTraversalCheck
-      PATH_TRAVERSAL_MESSAGE = 'Potential path traversal attempt detected. Feedback issue: https://gitlab.com/gitlab-org/gitlab/-/issues/520714.'
+      PATH_TRAVERSAL_MESSAGE = 'Potential path traversal attempt detected.'
       # Query param names known to have string parts detected as path traversal even though
       # they are valid genuine requests
       EXCLUDED_QUERY_PARAM_NAMES = %w[
@@ -34,41 +34,39 @@ module Gitlab
       def call(env)
         return @app.call(env) unless Feature.enabled?(:check_path_traversal_middleware, Feature.current_request)
 
-        request = ::ActionDispatch::Request.new(env.dup)
         log_params = {}
+        request = ::Rack::Request.new(env.dup)
 
         return @app.call(env) unless path_traversal_attempt?(request, log_params)
 
-        log_params[:request_rejected] = true
-
-        # TODO Remove this when https://gitlab.com/gitlab-org/ruby/gems/labkit-ruby/-/issues/41 is implemented
-        log_params[:remote_ip] = request.remote_ip
+        if Feature.enabled?(:check_path_traversal_middleware_reject_requests, Feature.current_request)
+          result = REJECT_RESPONSE
+          log_params[:path_traversal_attempt_rejected] = true
+        else
+          result = @app.call(env)
+          log_params[:status] = result.first
+        end
 
         log(log_params)
 
-        REJECT_RESPONSE
+        result
       end
 
       private
 
       def path_traversal_attempt?(request, log_params)
-        with_duration_metric do |metric_labels|
-          original_fullpath = request.filtered_path
-          exclude_query_parameters(request)
+        original_fullpath = request.fullpath
+        exclude_query_parameters(request)
 
-          decoded_fullpath = CGI.unescape(request.fullpath)
+        decoded_fullpath = CGI.unescape(request.fullpath)
 
-          path_traversal_attempt = Gitlab::PathTraversal.path_traversal?(decoded_fullpath, match_new_line: false)
+        return false unless Gitlab::PathTraversal.path_traversal?(decoded_fullpath, match_new_line: false)
 
-          metric_labels[:request_rejected] = path_traversal_attempt
-          if path_traversal_attempt
-            log_params[:method] = request.request_method
-            log_params[:fullpath] = original_fullpath
-            log_params[:message] = PATH_TRAVERSAL_MESSAGE
-          end
+        log_params[:method] = request.request_method
+        log_params[:fullpath] = original_fullpath
+        log_params[:message] = PATH_TRAVERSAL_MESSAGE
 
-          path_traversal_attempt
-        end
+        true
       end
 
       def exclude_query_parameters(request)
@@ -88,22 +86,9 @@ module Gitlab
       end
 
       def log(payload)
-        ::Gitlab::InstrumentationHelper.add_instrumentation_data(payload)
-        Gitlab::AppLogger.warn(payload.merge(class_name: self.class.name))
-      end
-
-      def with_duration_metric
-        result = nil
-        labels = {}
-
-        duration = Benchmark.realtime do
-          result = yield(labels)
-        end
-
-        ::Gitlab::Instrumentation::Middleware::PathTraversalCheck.duration = duration
-        ::Gitlab::Metrics::Middleware::PathTraversalCheck.increment(labels: labels, duration: duration)
-
-        result
+        Gitlab::AppLogger.warn(
+          payload.merge(class_name: self.class.name)
+        )
       end
     end
   end

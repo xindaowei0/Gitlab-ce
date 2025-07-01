@@ -6,21 +6,14 @@ module Types
 
     authorize :read_namespace
 
-    def self.authorization_scopes
-      super + [:ai_workflows]
-    end
-
     implements Types::TodoableInterface
-    expose_permissions Types::PermissionTypes::Namespaces::Base
 
     field :id, GraphQL::Types::ID, null: false,
-      scopes: [:api, :read_api, :ai_workflows],
       description: 'ID of the namespace.'
 
     field :full_name, GraphQL::Types::String, null: false,
       description: 'Full name of the namespace.'
     field :full_path, GraphQL::Types::ID, null: false,
-      scopes: [:api, :read_api, :ai_workflows],
       description: 'Full path of the namespace.'
     field :name, GraphQL::Types::String, null: false,
       description: 'Name of the namespace.'
@@ -62,17 +55,6 @@ module Types
       null: true,
       description: 'Package settings for the namespace.'
 
-    field :avatar_url, GraphQL::Types::String,
-      null: true,
-      description: 'URL to avatar image file of the namespace.'
-
-    field :ci_cd_settings,
-      Types::Ci::NamespaceSettingsType,
-      null: true,
-      experiment: { milestone: '17.9' },
-      description: 'Namespace CI/CD settings for the namespace.',
-      method: :namespace_settings
-
     field :shared_runners_setting,
       Types::Namespace::SharedRunnersSettingEnum,
       null: true,
@@ -82,12 +64,12 @@ module Types
       Types::TimeTracking::TimelogCategoryType.connection_type,
       null: true,
       description: "Timelog categories for the namespace.",
-      experiment: { milestone: '15.3' }
+      alpha: { milestone: '15.3' }
 
     field :achievements,
       Types::Achievements::AchievementType.connection_type,
       null: true,
-      experiment: { milestone: '15.8' },
+      alpha: { milestone: '15.8' },
       description: "Achievements for the namespace. " \
         "Returns `null` if the `achievements` feature flag is disabled.",
       extras: [:lookahead],
@@ -95,27 +77,20 @@ module Types
 
     field :achievements_path, GraphQL::Types::String,
       null: true,
-      experiment: { milestone: '17.0' },
+      alpha: { milestone: '17.0' },
       description: "Path for the namespace's achievements. " \
         "Returns `null` if the namespace is not a group, or the `achievements` feature flag is disabled."
 
     field :work_item, Types::WorkItemType,
       null: true,
-      scopes: [:api, :read_api, :ai_workflows],
       resolver: Resolvers::Namespaces::WorkItemResolver,
-      experiment: { milestone: '16.10' },
-      description: 'Find a work item by IID directly associated with the namespace (project or group)'
-
-    field :work_items,
-      null: true,
-      scopes: [:api, :read_api, :ai_workflows],
-      description: 'Work items that belong to the namespace (project or group). Returns `null` for user namespaces.',
-      experiment: { milestone: '18.1' },
-      resolver: ::Resolvers::Namespaces::WorkItemsResolver
+      alpha: { milestone: '16.10' },
+      description: 'Find a work item by IID directly associated with the namespace(project or group).  Returns ' \
+        '`null` for group level work items if the `namespace_level_work_items` feature flag is disabled.'
 
     field :work_item_types, Types::WorkItems::TypeType.connection_type,
       resolver: Resolvers::WorkItems::TypesResolver,
-      experiment: { milestone: '17.2' },
+      alpha: { milestone: '17.2' },
       description: 'Work item types available to the namespace.'
 
     field :pages_deployments, Types::PagesDeploymentType.connection_type, null: true,
@@ -125,49 +100,14 @@ module Types
 
     field :import_source_users, Import::SourceUserType.connection_type,
       null: true,
-      experiment: { milestone: '17.2' },
+      alpha: { milestone: '17.2' },
       resolver: Resolvers::Import::SourceUsersResolver,
       description: 'Import source users of the namespace. This field can only be resolved for one namespace in any ' \
         'single request.' do
       extension(::Gitlab::Graphql::Limit::FieldCallCount, limit: 1)
     end
 
-    field :sidebar,
-      Types::Namespaces::SidebarType,
-      null: true,
-      description: 'Data needed to render the sidebar for the namespace.',
-      method: :itself,
-      experiment: { milestone: '17.6' }
-
-    field :work_item_description_templates,
-      Types::WorkItems::DescriptionTemplateType.connection_type,
-      resolver: Resolvers::WorkItems::DescriptionTemplatesResolver,
-      null: true, experiment: { milestone: '17.6' },
-      calls_gitaly: true,
-      description: 'Work item description templates available to the namespace.'
-
-    field :link_paths,
-      Types::Namespaces::LinkPaths,
-      null: true,
-      description: 'Namespace relevant paths to create links on the UI.',
-      method: :itself,
-      experiment: { milestone: '18.1' }
-
-    field :markdown_paths,
-      Types::Namespaces::MarkdownPaths,
-      null: true,
-      description: 'Namespace relevant paths to create markdown links on the UI.',
-      method: :itself,
-      experiment: { milestone: '18.1' }
-
-    field :licensed_features,
-      Types::Namespaces::LicensedFeaturesType,
-      null: false,
-      description: 'Licensed features available on the namespace.',
-      method: :itself,
-      experiment: { milestone: '18.1' }
-
-    markdown_field :description_html, null: true, &:namespace_details
+    markdown_field :description_html, null: true
 
     def achievements_path
       return unless Feature.enabled?(:achievements, object)

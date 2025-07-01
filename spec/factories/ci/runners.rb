@@ -20,13 +20,11 @@ FactoryBot.define do
     end
 
     after(:build) do |runner, evaluator|
-      runner.organization_id ||= evaluator.projects.first&.organization_id if runner.project_type?
       runner.sharding_key_id ||= evaluator.projects.first&.id if runner.project_type?
       evaluator.projects.each do |proj|
         runner.runner_projects << build(:ci_runner_project, runner: runner, project: proj)
       end
 
-      runner.organization_id ||= evaluator.groups.first&.organization_id if runner.group_type?
       runner.sharding_key_id ||= evaluator.groups.first&.id if runner.group_type?
       evaluator.groups.each do |group|
         runner.runner_namespaces << build(:ci_runner_namespace, runner: runner, namespace: group)
@@ -82,14 +80,6 @@ FactoryBot.define do
       created_at { 0.001.seconds.after(Ci::Runner.stale_deadline) }
     end
 
-    trait :created_before_registration_deadline do
-      created_at { 0.001.seconds.after(Ci::Runner::REGISTRATION_AVAILABILITY_TIME.ago) }
-    end
-
-    trait :created_after_registration_deadline do
-      created_at { Ci::Runner::REGISTRATION_AVAILABILITY_TIME.ago }
-    end
-
     trait :instance do
       runner_type { :instance_type }
     end
@@ -126,13 +116,10 @@ FactoryBot.define do
         # Point to a "no longer existing" project ID, as a project runner must always have been created
         # with a sharding key id
         runner.sharding_key_id = (2**63) - 1
-
-        runner.organization_id = ::Organizations::Organization::DEFAULT_ORGANIZATION_ID
       end
 
       after(:create) do |runner, evaluator|
         runner.runner_projects.delete_all
-        runner.clear_memoization(:owner)
       end
     end
 
@@ -158,10 +145,6 @@ FactoryBot.define do
 
     trait :locked do
       locked { true }
-    end
-
-    trait :hosted_runner do
-      creator { Users::Internal.admin_bot }
     end
   end
 end

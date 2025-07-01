@@ -217,8 +217,6 @@ RSpec.describe Emails::Profile, feature_category: :user_profile do
       it_behaves_like 'it should not have Gmail Actions links'
       it_behaves_like 'a user cannot unsubscribe through footer link'
       it_behaves_like 'resource about to expire email'
-      it_behaves_like 'appearance header and footer enabled'
-      it_behaves_like 'appearance header and footer not enabled'
 
       it 'includes the email reason' do
         is_expected.to have_body_text _('You are receiving this email because you are an Owner of the Group.')
@@ -248,8 +246,6 @@ RSpec.describe Emails::Profile, feature_category: :user_profile do
       it_behaves_like 'it should not have Gmail Actions links'
       it_behaves_like 'a user cannot unsubscribe through footer link'
       it_behaves_like 'resource about to expire email'
-      it_behaves_like 'appearance header and footer enabled'
-      it_behaves_like 'appearance header and footer not enabled'
 
       it 'includes the email reason' do
         is_expected.to have_body_text _('You are receiving this email because you are either an Owner or Maintainer of the project.')
@@ -540,7 +536,7 @@ RSpec.describe Emails::Profile, feature_category: :user_profile do
       let(:user) { create(:user, :two_factor) }
 
       it 'does not mention two factor authentication' do
-        expect(Notify.unknown_sign_in_email(user, ip, current_time))
+        expect( Notify.unknown_sign_in_email(user, ip, current_time) )
           .not_to have_body_text(/two-factor authentication/)
       end
     end

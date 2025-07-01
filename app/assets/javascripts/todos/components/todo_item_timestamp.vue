@@ -3,33 +3,29 @@ import { isInPast, isToday, newDate } from '~/lib/utils/datetime_utility';
 import { formatDate } from '~/lib/utils/datetime/date_format_utility';
 import timeagoMixin from '~/vue_shared/mixins/timeago';
 import { s__, sprintf } from '~/locale';
-import TodoSnoozedTimestamp from './todo_snoozed_timestamp.vue';
 
 export default {
-  components: { TodoSnoozedTimestamp },
   mixins: [timeagoMixin],
   props: {
     todo: {
       type: Object,
       required: true,
     },
-    isSnoozed: {
-      type: Boolean,
-      required: true,
-    },
+  },
+  data() {
+    return {
+      isLoading: false,
+    };
   },
   computed: {
     dueDate() {
-      if (!this.todo?.targetEntity?.dueDate) {
-        return null;
-      }
       return newDate(this.todo.targetEntity.dueDate);
     },
     formattedCreatedAt() {
       return this.timeFormatted(this.todo.createdAt);
     },
     formattedDueDate() {
-      if (!this.dueDate) {
+      if (!this.todo?.targetEntity?.dueDate) {
         return null;
       }
 
@@ -42,35 +38,26 @@ export default {
       });
     },
     showDueDateAsError() {
-      return this.dueDate && isInPast(this.dueDate);
+      return this.formattedDueDate && isInPast(this.dueDate);
     },
     showDueDateAsWarning() {
-      return this.dueDate && isToday(this.dueDate);
+      return this.formattedDueDate && isToday(this.dueDate);
     },
   },
 };
 </script>
 
 <template>
-  <div class="gl-flex gl-gap-2 gl-text-sm gl-text-subtle sm:gl-flex-col sm:gl-gap-0">
-    <span class="gl-text-right">
-      <todo-snoozed-timestamp
-        v-if="todo.snoozedUntil"
-        class="gl-mr-2"
-        :snoozed-until="todo.snoozedUntil"
-        :has-reached-snooze-timestamp="!isSnoozed"
-      />
-
-      {{ formattedCreatedAt }}
-    </span>
-    <span v-if="formattedDueDate" class="gl-inline sm:gl-hidden"> &middot; </span>
+  <span class="gl-text-sm gl-text-subtle">
     <span
       v-if="formattedDueDate"
       :class="{
-        'gl-text-danger': showDueDateAsError,
-        'gl-text-warning': showDueDateAsWarning,
+        'gl-text-red-500': showDueDateAsError,
+        'gl-text-orange-500': showDueDateAsWarning,
       }"
-      >{{ formattedDueDate }}
-    </span>
-  </div>
+      >{{ formattedDueDate }}</span
+    >
+    <template v-if="formattedDueDate"> &middot; </template>
+    {{ formattedCreatedAt }}
+  </span>
 </template>

@@ -6,12 +6,12 @@ module Types
     class AnalyticsPeriodType < BaseObject
       graphql_name 'PipelineAnalyticsPeriod'
 
-      field :label, ::Types::DateType, null: true,
-        experiment: { milestone: '17.5' },
-        description: 'Data point label (UTC time).'
+      field :label, GraphQL::Types::String, null: true,
+        alpha: { milestone: '17.5' },
+        description: 'Label for the data point.'
 
       field :count, GraphQL::Types::BigInt, null: true,
-        experiment: { milestone: '17.5' },
+        alpha: { milestone: '17.5' },
         description: 'Pipeline count, optionally filtered by status.' do
           argument :status,
             type: ::Types::Ci::AnalyticsJobStatusEnum,
@@ -23,7 +23,7 @@ module Types
 
       field :duration_statistics, ::Types::Ci::DurationStatisticsType, null: true,
         description: 'Pipeline duration statistics.',
-        experiment: { milestone: '17.5' }
+        alpha: { milestone: '17.5' }
 
       def count(status:)
         object[:count].fetch(status, 0)

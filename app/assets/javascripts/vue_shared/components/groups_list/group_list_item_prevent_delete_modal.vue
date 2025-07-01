@@ -25,6 +25,10 @@ export default {
       type: String,
       required: true,
     },
+    group: {
+      type: Object,
+      required: true,
+    },
   },
   CANCEL_PROPS: {
     text: __('Cancel'),
@@ -44,7 +48,7 @@ export default {
     <gl-sprintf :message="$options.i18n.message">
       <template #link="{ content }">
         <help-page-link
-          href="subscriptions/manage_subscription"
+          href="subscriptions/gitlab_com/index"
           anchor="link-subscription-to-a-group"
           >{{ content }}</help-page-link
         >

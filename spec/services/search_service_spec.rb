@@ -441,12 +441,12 @@ RSpec.describe SearchService, feature_category: :global_search do
     end
 
     it 'returns an empty array when not abusive' do
-      allow(search_service).to receive(:abuse_detected?).and_return false
-      expect(search_service.abuse_messages).to be_empty
+      allow(params).to receive(:abusive?).and_return false
+      expect(search_service.abuse_messages).to match_array([])
     end
 
     it 'calls on abuse_detection.errors.full_messages when abusive' do
-      allow(search_service).to receive(:abuse_detected?).and_return true
+      allow(params).to receive(:abusive?).and_return true
       expect(params).to receive_message_chain(:abuse_detection, :errors, :full_messages)
       search_service.abuse_messages
     end
@@ -460,7 +460,7 @@ RSpec.describe SearchService, feature_category: :global_search do
     let(:search_service_double) { instance_double(Search::GlobalService) }
 
     before do
-      allow(search_service).to receive_messages(search_service: search_service_double, search_type: 'basic')
+      allow(search_service).to receive(:search_service).and_return search_service_double
 
       allow(Gitlab::Search::Params).to receive(:new)
         .with(raw_params, detect_abuse: true).and_call_original
@@ -489,21 +489,27 @@ RSpec.describe SearchService, feature_category: :global_search do
     using RSpec::Parameterized::TableSyntax
     let(:search) { 'foobar' }
 
-    where(:scope, :admin_setting, :setting_enabled, :expected) do
-      'issues'         | :global_search_issues_enabled         | false | false
-      'issues'         | :global_search_issues_enabled         | true  | true
-      'merge_requests' | :global_search_merge_requests_enabled | false | false
-      'merge_requests' | :global_search_merge_requests_enabled | true  | true
-      'snippet_titles' | :global_search_snippet_titles_enabled | false | false
-      'snippet_titles' | :global_search_snippet_titles_enabled | true  | true
-      'users'          | :global_search_users_enabled          | false | false
-      'users'          | :global_search_users_enabled          | true  | true
-      'random'         | :random                               | nil   | true
+    where(:scope, :feature_flag, :enabled, :expected) do
+      'blobs'          | :global_search_code_tab           | false | false
+      'blobs'          | :global_search_code_tab           | true  | true
+      'commits'        | :global_search_commits_tab        | false | false
+      'commits'        | :global_search_commits_tab        | true  | true
+      'issues'         | :global_search_issues_tab         | false | false
+      'issues'         | :global_search_issues_tab         | true  | true
+      'merge_requests' | :global_search_merge_requests_tab | false | false
+      'merge_requests' | :global_search_merge_requests_tab | true  | true
+      'snippet_titles' | :global_search_snippet_titles_tab | false | false
+      'snippet_titles' | :global_search_snippet_titles_tab | true  | true
+      'wiki_blobs'     | :global_search_wiki_tab           | false | false
+      'wiki_blobs'     | :global_search_wiki_tab           | true  | true
+      'users'          | :global_search_users_tab          | false | false
+      'users'          | :global_search_users_tab          | true  | true
+      'random'         | :random                           | nil   | true
     end
 
     with_them do
       it 'returns false when feature_flag is not enabled and returns true when feature_flag is enabled' do
-        stub_application_setting(admin_setting => setting_enabled)
+        stub_feature_flags(feature_flag => enabled)
         expect(search_service.global_search_enabled_for_scope?).to eq expected
       end
     end
@@ -516,53 +522,15 @@ RSpec.describe SearchService, feature_category: :global_search do
       end
 
       it 'returns false when feature_flag is not enabled' do
-        stub_application_setting(global_search_snippet_titles_enabled: false)
+        stub_feature_flags(global_search_snippet_titles_tab: false)
 
-        expect(search_service.global_search_enabled_for_scope?).to be false
+        expect(search_service.global_search_enabled_for_scope?).to eq false
       end
 
       it 'returns true when feature_flag is enabled' do
-        stub_application_setting(global_search_snippet_titles_enabled: true)
+        stub_feature_flags(global_search_snippet_titles_tab: true)
 
-        expect(search_service.global_search_enabled_for_scope?).to be true
-      end
-    end
-  end
-
-  describe '#abuse_detected?' do
-    let(:instance) { described_class.new(nil, params) }
-    let(:params) do
-      { search: search }
-    end
-
-    context 'when params are abusive' do
-      let(:search) { 'f' }
-
-      it 'returns true and not checks for abusive_pipes' do
-        expect(instance).not_to receive(:abusive_pipes?)
-        expect(instance.abuse_detected?).to be true
-      end
-    end
-
-    context 'when params are not abusive' do
-      context 'when abuse_detection.abusive_pipes? returns true' do
-        let(:search) { 'foo|f' }
-
-        it 'returns true' do
-          allow_next_instance_of(Gitlab::Search::AbuseDetection) do |instance|
-            allow(instance).to receive(:abusive_pipes?).and_return(true)
-          end
-          expect(instance.abuse_detected?).to be true
-        end
-      end
-
-      context 'when abuse_detection.abusive_pipes? returns false' do
-        let(:search) { 'foo|bar' }
-
-        it 'returns false' do
-          allow(instance.params.abuse_detection).to receive(:abusive_pipes?).and_return(false)
-          expect(instance.abuse_detected?).to be false
-        end
+        expect(search_service.global_search_enabled_for_scope?).to eq true
       end
     end
   end

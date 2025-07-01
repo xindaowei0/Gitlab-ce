@@ -4,58 +4,34 @@ class NamespaceSetting < ApplicationRecord
   include CascadingNamespaceSettingAttribute
   include Sanitizable
   include ChronicDurationAttribute
-  include EachBatch
-  include SafelyChangeColumnDefault
-
-  columns_changing_default :require_dpop_for_manage_api_endpoints
-
-  ignore_column :token_expiry_notify_inherited, remove_with: '17.9', remove_after: '2025-01-11'
-  enum :pipeline_variables_default_role, ProjectCiCdSetting::PIPELINE_VARIABLES_OVERRIDE_ROLES, prefix: true
 
   ignore_column :third_party_ai_features_enabled, remove_with: '16.11', remove_after: '2024-04-18'
   ignore_column :code_suggestions, remove_with: '17.8', remove_after: '2024-05-16'
+  ignore_columns %i[toggle_security_policy_custom_ci lock_toggle_security_policy_custom_ci], remove_with: '17.6', remove_after: '2024-10-17'
 
-  cascading_attr :math_rendering_limits_enabled, :resource_access_token_notify_inherited, :web_based_commit_signing_enabled
+  cascading_attr :math_rendering_limits_enabled
 
   scope :for_namespaces, ->(namespaces) { where(namespace: namespaces) }
 
-  scope :with_ancestors_inherited_settings, -> {
-    # Get all columns except 'archived' since we're overriding it
-    other_columns = column_names.reject { |col| col == 'archived' }.map { |col| "#{table_name}.#{col}" }.join(', ')
-
-    select(<<-SQL)
-    #{other_columns},
-    CASE WHEN EXISTS (
-      SELECT 1 FROM #{table_name} ns2
-      JOIN namespaces n ON n.id = ns2.namespace_id
-      WHERE ns2.archived = true
-      AND n.id = ANY(
-        SELECT unnest(namespaces.traversal_ids)
-        FROM namespaces
-        WHERE namespaces.id = #{table_name}.namespace_id
-      )
-    ) THEN true
-    ELSE #{table_name}.archived
-    END AS archived
-    SQL
-      .joins(:namespace)
-  }
-
   belongs_to :namespace, inverse_of: :namespace_settings
 
-  enum :jobs_to_be_done, { basics: 0, move_repository: 1, code_storage: 2, exploring: 3, ci: 4, other: 5 }, suffix: true
-  enum :enabled_git_access_protocol, { all: 0, ssh: 1, http: 2 }, suffix: true
-  enum :seat_control, { off: 0, user_cap: 1, block_overages: 2 }, prefix: true
+  enum jobs_to_be_done: { basics: 0, move_repository: 1, code_storage: 2, exploring: 3, ci: 4, other: 5 }, _suffix: true
+  enum enabled_git_access_protocol: { all: 0, ssh: 1, http: 2 }, _suffix: true
+  enum seat_control: { off: 0, user_cap: 1, block_overages: 2 }, _prefix: true
 
   attribute :default_branch_protection_defaults, default: -> { {} }
 
   validates :enabled_git_access_protocol, inclusion: { in: enabled_git_access_protocols.keys }
   validates :default_branch_protection_defaults, json_schema: { filename: 'default_branch_protection_defaults' }
   validates :default_branch_protection_defaults, bytesize: { maximum: -> { DEFAULT_BRANCH_PROTECTIONS_DEFAULT_MAX_SIZE } }
+  validates :remove_dormant_members, inclusion: { in: [false] }, if: :subgroup?
+  validates :remove_dormant_members_period, numericality: { only_integer: true, greater_than_or_equal_to: 90 }
+  validates :allow_mfa_for_subgroups, presence: true, if: :subgroup?
+  validates :resource_access_token_creation_allowed, presence: true, if: :subgroup?
 
   sanitizes! :default_branch_name
 
-  before_validation :set_pipeline_variables_default_role, on: :create
+  after_initialize :set_default_values, if: :new_record?
 
   before_validation :normalize_default_branch_name
 
@@ -79,18 +55,12 @@ class NamespaceSetting < ApplicationRecord
     default_branch_protection_defaults
     math_rendering_limits_enabled
     lock_math_rendering_limits_enabled
-    jwt_ci_cd_job_token_enabled
-    job_token_policies_enabled
   ].freeze
 
   # matches the size set in the database constraint
   DEFAULT_BRANCH_PROTECTIONS_DEFAULT_MAX_SIZE = 1.kilobyte
 
   self.primary_key = :namespace_id
-
-  def self.declarative_policy_class
-    "Ci::NamespaceSettingPolicy"
-  end
 
   def self.allowed_namespace_settings_params
     NAMESPACE_SETTINGS_PARAMS
@@ -100,15 +70,6 @@ class NamespaceSetting < ApplicationRecord
     return super if namespace.root?
 
     namespace.root_ancestor.prevent_sharing_groups_outside_hierarchy
-  end
-
-  def pipeline_variables_default_role
-    # We consider only the root namespace setting to cascade the default value to all projects.
-    # By ignoring settings from sub-groups we don't need to deal with complexities from
-    # hierarchical settings.
-    return namespace.root_ancestor.pipeline_variables_default_role unless namespace.root?
-
-    super
   end
 
   def emails_enabled?
@@ -142,18 +103,10 @@ class NamespaceSetting < ApplicationRecord
     settings.allow_runner_registration_token && namespace.root_ancestor.allow_runner_registration_token
   end
 
-  def jwt_ci_cd_job_token_enabled?
-    return true if Feature.enabled?(:ci_job_token_jwt, namespace) && !jwt_ci_cd_job_token_opted_out?
-
-    super
-  end
-
   private
 
-  def set_pipeline_variables_default_role
-    return if Gitlab::CurrentSettings.pipeline_variables_default_allowed
-
-    self.pipeline_variables_default_role = ProjectCiCdSetting::NO_ONE_ALLOWED_ROLE
+  def set_default_values
+    self.remove_dormant_members_period = 90
   end
 
   def all_ancestors_have_emails_enabled?

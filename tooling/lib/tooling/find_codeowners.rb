@@ -5,38 +5,43 @@ require 'yaml'
 module Tooling
   class FindCodeowners
     def execute
-      load_definitions.each do |section, section_definition|
-        puts "#{section} #{section_definition[:group]}"
+      load_definitions.each do |section, group_defintions|
+        puts section
 
-        print_entries(section_definition[:entries]) if section_definition[:entries]
-        print_expanded_entries(section_definition) if section_definition[:allow]
+        group_defintions.each do |group, list|
+          print_entries(group, list[:entries]) if list[:entries]
+          print_expanded_entries(group, list) if list[:allow]
 
-        puts
+          puts
+        end
       end
     end
 
     def load_definitions
       result = load_config
 
-      result.each_value do |definitions|
-        definitions.transform_values! do |rules|
-          case rules
-          when Hash
-            case rules[:keywords]
-            when Array
-              rules[:keywords].flat_map do |keyword|
-                rules[:patterns].map do |pattern|
-                  pattern % { keyword: keyword }
+      result.each do |section, group_defintions|
+        group_defintions.each do |group, definitions|
+          definitions.transform_values! do |rules|
+            case rules
+            when Hash
+              case rules[:keywords]
+              when Array
+                rules[:keywords].flat_map do |keyword|
+                  rules[:patterns].map do |pattern|
+                    pattern % { keyword: keyword }
+                  end
                 end
+              else
+                rules[:patterns]
               end
-            else
-              rules[:patterns]
+            when Array
+              rules
             end
-          when Array, String
-            rules
           end
         end
       end
+
       result
     end
 
@@ -92,13 +97,13 @@ module Tooling
 
     private
 
-    def print_entries(entries)
+    def print_entries(group, entries)
       entries.each do |entry|
-        puts entry
+        puts "#{entry} #{group}"
       end
     end
 
-    def print_expanded_entries(list)
+    def print_expanded_entries(group, list)
       matched_files = git_ls_files.each_line.select do |line|
         list[:allow].find do |pattern|
           path = "/#{line.chomp}"
@@ -128,9 +133,9 @@ module Tooling
         path = line.chomp
 
         if File.directory?(path)
-          puts "/#{path}/"
+          puts "/#{path}/ #{group}"
         else
-          puts "/#{path}"
+          puts "/#{path} #{group}"
         end
       end
     end

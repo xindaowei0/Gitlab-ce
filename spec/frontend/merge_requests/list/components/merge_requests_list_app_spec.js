@@ -33,7 +33,6 @@ import {
   TOKEN_TYPE_ENVIRONMENT,
   TOKEN_TYPE_DEPLOYED_AFTER,
   TOKEN_TYPE_DEPLOYED_BEFORE,
-  TOKEN_TYPE_SUBSCRIBED,
   OPERATOR_IS,
   OPERATOR_NOT,
 } from '~/vue_shared/components/filtered_search_bar/constants';
@@ -41,9 +40,8 @@ import { mergeRequestListTabs } from '~/vue_shared/issuable/list/constants';
 import { getSortOptions } from '~/issues/list/utils';
 import MergeRequestsListApp from '~/merge_requests/list/components/merge_requests_list_app.vue';
 import { BRANCH_LIST_REFRESH_INTERVAL } from '~/merge_requests/list/constants';
-import getMergeRequestsQuery from 'ee_else_ce/merge_requests/list/queries/project/get_merge_requests.query.graphql';
-import getMergeRequestsCountsQuery from 'ee_else_ce/merge_requests/list/queries/project/get_merge_requests_counts.query.graphql';
-import getMergeRequestsApprovalsQuery from 'ee_else_ce/merge_requests/list/queries/group/get_merge_requests_approvals.query.graphql';
+import getMergeRequestsQuery from 'ee_else_ce/merge_requests/list/queries/get_merge_requests.query.graphql';
+import getMergeRequestsCountQuery from 'ee_else_ce/merge_requests/list/queries/get_merge_requests_counts.query.graphql';
 import IssuableList from '~/vue_shared/issuable/list/components/issuable_list_root.vue';
 import MergeRequestReviewers from '~/issuable/components/merge_request_reviewers.vue';
 import issuableEventHub from '~/issues/list/eventhub';
@@ -64,32 +62,13 @@ function createComponent({
   provide = {},
   response = getQueryResponse,
   mountFn = shallowMountExtended,
-  queryResponse = null,
 } = {}) {
-  getQueryResponseMock = queryResponse || jest.fn().mockResolvedValue(response);
+  getQueryResponseMock = jest.fn().mockResolvedValue(response);
   getCountsQueryResponseMock = jest.fn().mockResolvedValue(getCountsQueryResponse);
-  const getApprovalsQueryResponseMock = jest.fn().mockResolvedValue(response);
-
-  const apolloProvider = createMockApollo(
-    [
-      [getMergeRequestsCountsQuery, getCountsQueryResponseMock],
-      [getMergeRequestsQuery, getQueryResponseMock],
-      [getMergeRequestsApprovalsQuery, getApprovalsQueryResponseMock],
-    ],
-    {},
-    {
-      typePolicies: {
-        Query: {
-          fields: {
-            project: { merge: true },
-          },
-        },
-        MergeRequestConnection: {
-          merge: true,
-        },
-      },
-    },
-  );
+  const apolloProvider = createMockApollo([
+    [getMergeRequestsCountQuery, getCountsQueryResponseMock],
+    [getMergeRequestsQuery, getQueryResponseMock],
+  ]);
   router = new VueRouter({ mode: 'history' });
   router.push = jest.fn();
 
@@ -112,9 +91,6 @@ function createComponent({
       canBulkUpdate: true,
       environmentNamesPath: '',
       defaultBranch: 'main',
-      getMergeRequestsCountsQuery,
-      getMergeRequestsQuery,
-      getMergeRequestsApprovalsQuery,
       ...provide,
     },
     apolloProvider,
@@ -145,10 +121,9 @@ describe('Merge requests list app', () => {
     expect(findIssuableList().props()).toMatchObject({
       namespace: 'gitlab-org/gitlab',
       recentSearchesStorageKey: 'merge_requests',
-      sortOptions: getSortOptions({ hasManualSort: false, hasDueDate: false }),
+      sortOptions: getSortOptions({ hasManualSort: false }),
       initialSortBy: 'CREATED_DESC',
-      issuableSymbol: '!',
-      issuables: getQueryResponse.data.namespace.mergeRequests.nodes,
+      issuables: getQueryResponse.data.project.mergeRequests.nodes,
       tabs: mergeRequestListTabs,
       currentTab: 'opened',
       tabCounts: {
@@ -169,7 +144,7 @@ describe('Merge requests list app', () => {
 
   describe('fetching branches', () => {
     const apiVersion = 1;
-    const projectId = 1;
+    const projectId = 2;
     const fullPath = 'gitlab-org/gitlab';
     const allBranchesPath = `/api/${apiVersion}/projects/${encodeURIComponent(fullPath)}/repository/branches`;
     const sourceBranchPath = `/-/autocomplete/merge_request_source_branches.json?project_id=${projectId}`;
@@ -186,7 +161,7 @@ describe('Merge requests list app', () => {
     describe('with no projectId', () => {
       it('uses the generic "all branches" endpoint', async () => {
         const queryResponse = getQueryResponse;
-        queryResponse.data.namespace.id = null;
+        queryResponse.data.project.id = null;
 
         createComponent({ response: queryResponse });
 
@@ -207,7 +182,7 @@ describe('Merge requests list app', () => {
         'selects the correct path ($branchPath) given the arguments $fetchArgs',
         async ({ branchPath, fetchArgs }) => {
           const queryResponse = getQueryResponse;
-          queryResponse.data.namespace.id = projectId;
+          queryResponse.data.project.id = projectId;
 
           createComponent({ response: queryResponse });
           await waitForPromises();
@@ -222,14 +197,10 @@ describe('Merge requests list app', () => {
     describe('cache expiration', () => {
       const queryResponse = getQueryResponse;
 
-      queryResponse.data.namespace.id = projectId;
+      queryResponse.data.project.id = projectId;
 
       beforeEach(() => {
         axiosMock.resetHistory();
-
-        const initialTime = new Date(2025, 0, 1, 12, 0, 0).getTime();
-        jest.useFakeTimers({ legacyFakeTimers: false });
-        jest.setSystemTime(initialTime);
 
         createComponent();
 
@@ -312,23 +283,22 @@ describe('Merge requests list app', () => {
 
       it('does not have preloaded users when gon.current_user_id does not exist', () => {
         expect(findIssuableList().props('searchTokens')).toMatchObject([
-          { type: TOKEN_TYPE_AUTHOR, preloadedUsers: [] },
+          { type: TOKEN_TYPE_APPROVED_BY, preloadedUsers: [] },
+          { type: TOKEN_TYPE_APPROVER, preloadedUsers: [] },
           { type: TOKEN_TYPE_ASSIGNEE },
           { type: TOKEN_TYPE_REVIEWER, preloadedUsers: [] },
-          { type: TOKEN_TYPE_MERGE_USER, preloadedUsers: [] },
-          { type: TOKEN_TYPE_APPROVER, preloadedUsers: [] },
-          { type: TOKEN_TYPE_APPROVED_BY, preloadedUsers: [] },
-          { type: TOKEN_TYPE_MILESTONE },
-          { type: TOKEN_TYPE_LABEL },
-          { type: TOKEN_TYPE_RELEASE },
-          { type: TOKEN_TYPE_MY_REACTION },
+          { type: TOKEN_TYPE_AUTHOR, preloadedUsers: [] },
           { type: TOKEN_TYPE_DRAFT },
+          { type: TOKEN_TYPE_MERGE_USER, preloadedUsers: [] },
+          { type: TOKEN_TYPE_MILESTONE },
           { type: TOKEN_TYPE_TARGET_BRANCH },
           { type: TOKEN_TYPE_SOURCE_BRANCH },
+          { type: TOKEN_TYPE_LABEL },
+          { type: TOKEN_TYPE_RELEASE },
           { type: TOKEN_TYPE_ENVIRONMENT },
           { type: TOKEN_TYPE_DEPLOYED_BEFORE },
           { type: TOKEN_TYPE_DEPLOYED_AFTER },
-          { type: TOKEN_TYPE_SUBSCRIBED },
+          { type: TOKEN_TYPE_MY_REACTION },
         ]);
       });
     });
@@ -373,23 +343,22 @@ describe('Merge requests list app', () => {
         ];
 
         expect(findIssuableList().props('searchTokens')).toMatchObject([
-          { type: TOKEN_TYPE_AUTHOR, preloadedUsers },
+          { type: TOKEN_TYPE_APPROVED_BY, preloadedUsers },
+          { type: TOKEN_TYPE_APPROVER, preloadedUsers },
           { type: TOKEN_TYPE_ASSIGNEE },
           { type: TOKEN_TYPE_REVIEWER, preloadedUsers },
-          { type: TOKEN_TYPE_MERGE_USER, preloadedUsers },
-          { type: TOKEN_TYPE_APPROVER, preloadedUsers },
-          { type: TOKEN_TYPE_APPROVED_BY, preloadedUsers },
-          { type: TOKEN_TYPE_MILESTONE },
-          { type: TOKEN_TYPE_LABEL },
-          { type: TOKEN_TYPE_RELEASE },
-          { type: TOKEN_TYPE_MY_REACTION },
+          { type: TOKEN_TYPE_AUTHOR, preloadedUsers },
           { type: TOKEN_TYPE_DRAFT },
+          { type: TOKEN_TYPE_MERGE_USER, preloadedUsers },
+          { type: TOKEN_TYPE_MILESTONE },
           { type: TOKEN_TYPE_TARGET_BRANCH },
           { type: TOKEN_TYPE_SOURCE_BRANCH },
+          { type: TOKEN_TYPE_LABEL },
+          { type: TOKEN_TYPE_RELEASE },
           { type: TOKEN_TYPE_ENVIRONMENT },
           { type: TOKEN_TYPE_DEPLOYED_BEFORE },
           { type: TOKEN_TYPE_DEPLOYED_AFTER },
-          { type: TOKEN_TYPE_SUBSCRIBED },
+          { type: TOKEN_TYPE_MY_REACTION },
         ]);
       });
 
@@ -448,37 +417,19 @@ describe('Merge requests list app', () => {
             type: 'reviewer',
             value: { data: 'root', operator: OPERATOR_NOT },
           },
-          {
-            type: 'source-branch',
-            value: { data: ['branch_name'], operator: OPERATOR_NOT },
-          },
-          {
-            type: 'target-branch',
-            value: { data: ['branch_name'], operator: OPERATOR_NOT },
-          },
         ]);
 
         await nextTick();
 
         expect(getQueryResponseMock).toHaveBeenCalledWith(
           expect.objectContaining({
-            not: {
-              assigneeUsernames: ['root'],
-              reviewerUsername: 'root',
-              sourceBranches: ['branch_name'],
-              targetBranches: ['branch_name'],
-            },
+            not: { assigneeUsernames: ['root'], reviewerUsername: 'root' },
           }),
         );
 
         expect(getCountsQueryResponseMock).toHaveBeenCalledWith(
           expect.objectContaining({
-            not: {
-              assigneeUsernames: ['root'],
-              reviewerUsername: 'root',
-              sourceBranches: ['branch_name'],
-              targetBranches: ['branch_name'],
-            },
+            not: { assigneeUsernames: ['root'], reviewerUsername: 'root' },
           }),
         );
       });
@@ -495,14 +446,6 @@ describe('Merge requests list app', () => {
             type: 'reviewer',
             value: { data: 'root', operator: OPERATOR_NOT },
           },
-          {
-            type: 'source-branch',
-            value: { data: ['branch_name'], operator: OPERATOR_NOT },
-          },
-          {
-            type: 'target-branch',
-            value: { data: ['branch_name'], operator: OPERATOR_NOT },
-          },
         ]);
 
         await nextTick();
@@ -511,8 +454,6 @@ describe('Merge requests list app', () => {
           query: expect.objectContaining({
             'not[assignee_username][]': ['root'],
             'not[reviewer_username]': 'root',
-            'not[source_branches][]': ['branch_name'],
-            'not[target_branches][]': ['branch_name'],
           }),
         });
       });
@@ -540,7 +481,7 @@ describe('Merge requests list app', () => {
       '$existsText cannot merge badge when state is $state and mergeRequest has $cannotMergeProperties',
       async ({ state, cannotMergeProperties, exists }) => {
         const response = JSON.parse(JSON.stringify(getQueryResponse));
-        Object.assign(response.data.namespace.mergeRequests.nodes[0], {
+        Object.assign(response.data.project.mergeRequests.nodes[0], {
           state,
           ...cannotMergeProperties,
         });
@@ -561,7 +502,7 @@ describe('Merge requests list app', () => {
 
     expect(wrapper.findComponent(ApprovalCount).exists()).toBe(true);
     expect(wrapper.findComponent(ApprovalCount).props('mergeRequest')).toEqual(
-      getQueryResponse.data.namespace.mergeRequests.nodes[0],
+      getQueryResponse.data.project.mergeRequests.nodes[0],
     );
   });
 
@@ -574,7 +515,7 @@ describe('Merge requests list app', () => {
 
     expect(reviewersEl.exists()).toBe(true);
     expect(reviewersEl.props()).toMatchObject({
-      reviewers: getQueryResponse.data.namespace.mergeRequests.nodes[0].reviewers.nodes,
+      reviewers: getQueryResponse.data.project.mergeRequests.nodes[0].reviewers.nodes,
       iconSize: 16,
       maxVisible: 4,
     });
@@ -660,7 +601,7 @@ describe('Merge requests list app', () => {
       '$existsText target branch link when default branch: $defaultBranch and targetBranch: $targetBranch',
       async ({ defaultBranch, targetBranch, exists }) => {
         const response = JSON.parse(JSON.stringify(getQueryResponse));
-        Object.assign(response.data.namespace.mergeRequests.nodes[0], {
+        Object.assign(response.data.project.mergeRequests.nodes[0], {
           targetBranch,
         });
 
@@ -671,37 +612,5 @@ describe('Merge requests list app', () => {
         expect(wrapper.findByTestId('target-branch').exists()).toBe(exists);
       },
     );
-  });
-
-  describe('route watcher', () => {
-    it('refetches query when route changes', async () => {
-      createComponent();
-
-      router.replace('?assignee_username[]=test-username');
-
-      await waitForPromises();
-
-      expect(getQueryResponseMock).toHaveBeenCalledWith(
-        expect.objectContaining({
-          assigneeUsernames: 'test-username',
-        }),
-      );
-    });
-  });
-
-  describe('errors', () => {
-    it('clears error message when "dismiss-alert" event is emitted from IssuableList', async () => {
-      createComponent({ queryResponse: jest.fn().mockRejectedValue(new Error()) });
-
-      await waitForPromises();
-
-      expect(findIssuableList().props('error')).not.toBeNull();
-
-      findIssuableList().vm.$emit('dismiss-alert');
-
-      await nextTick();
-
-      expect(findIssuableList().props('error')).toBeNull();
-    });
   });
 });

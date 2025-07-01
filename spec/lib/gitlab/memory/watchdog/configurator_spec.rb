@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::Memory::Watchdog::Configurator, feature_category: :durability_metrics do
+RSpec.describe Gitlab::Memory::Watchdog::Configurator, feature_category: :cloud_connector do
   shared_examples 'as configurator' do |handler_class, event_reporter_class, sleep_time_env, sleep_time|
     it 'configures the correct handler' do
       configurator.call(configuration)
@@ -63,6 +63,7 @@ RSpec.describe Gitlab::Memory::Watchdog::Configurator, feature_category: :durabi
   let(:configuration) { Gitlab::Memory::Watchdog::Configuration.new }
 
   # In tests, the Puma constant does not exist so we cannot use a verified double.
+  # rubocop: disable RSpec/VerifiedDoubles
   describe '.configure_for_puma' do
     let(:logger) { Gitlab::AppLogger }
     let(:puma) do
@@ -188,6 +189,7 @@ RSpec.describe Gitlab::Memory::Watchdog::Configurator, feature_category: :durabi
       end
     end
   end
+  # rubocop: enable RSpec/VerifiedDoubles
 
   describe '.configure_for_sidekiq' do
     let(:logger) { ::Sidekiq.logger }

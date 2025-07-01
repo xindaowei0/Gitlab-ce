@@ -2,15 +2,13 @@
 stage: Monitor
 group: Platform Insights
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Integrations
 ---
 
-{{< details >}}
+# Integrations
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 GitLab can accept alerts from any source via a webhook receiver. [Alert notifications](alerts.md)
 can [trigger paging](paging.md#paging) for on-call rotations or be used to [create incidents](manage_incidents.md#from-an-alert).
@@ -18,19 +16,19 @@ can [trigger paging](paging.md#paging) for on-call rotations or be used to [crea
 ## Integrations list
 
 With at least the Maintainer role, you can view the list of configured
-alerting integrations by navigating to **Settings > Monitor**
+alerts integrations by navigating to **Settings > Monitor**
 in your project's sidebar menu, and expanding the **Alerts** section. The list displays
 the integration name, type, and status (enabled or disabled):
 
-![Table showing configured alerts details](img/integrations_list_v13_5.png)
+![Current Integrations](img/integrations_list_v13_5.png)
 
 ## Configuration
 
-GitLab can receive alerts via an HTTP endpoint that you configure.
+GitLab can receive alerts via a HTTP endpoint that you configure.
 
-### Single Alerting Endpoint
+### Single HTTP Endpoint
 
-Enabling an alerting endpoint in a GitLab projects activates it to
+Enabling the HTTP Endpoint in a GitLab projects activates it to
 receive alert payloads in JSON format. You can always
 [customize the payload](#customize-the-alert-payload-outside-of-gitlab) to your liking.
 
@@ -38,22 +36,19 @@ receive alert payloads in JSON format. You can always
    for a project.
 1. Go to **Settings > Monitor** in your project.
 1. Expand the **Alerts** section, and in the **Select integration type** dropdown list,
-   select **Prometheus** for alerts from Prometheus, or **HTTP Endpoint** for any other monitoring tool.
+   select **HTTP Endpoint**.
 1. Toggle the **Active** alert setting. The URL and Authorization Key for the webhook configuration
    are available in the **View credentials** tab after you save the integration. You must also input
    the URL and Authorization Key in your external service.
 
-### Alerting Endpoints
+### HTTP Endpoints
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 In [GitLab Premium](https://about.gitlab.com/pricing/), you can create multiple
-unique alerting endpoints to receive alerts from any external source in JSON format,
+unique HTTP endpoints to receive alerts from any external source in JSON format,
 and you can [customize the payload](#customize-the-alert-payload-outside-of-gitlab).
 
 1. Sign in to GitLab as a user with the Maintainer role
@@ -63,14 +58,14 @@ and you can [customize the payload](#customize-the-alert-payload-outside-of-gitl
 1. For each endpoint you want to create:
 
    1. Select **Add new integration**.
-   1. In the **Select integration type** dropdown list, select **Prometheus** for alerts from Prometheus, or **HTTP Endpoint** for any other monitoring tool. See details
+   1. In the **Select integration type** dropdown list, select **HTTP Endpoint**.
    1. Name the integration.
    1. Toggle the **Active** alert setting. The **URL** and **Authorization Key** for the webhook
       configuration are available in the **View credentials** tab after you save the integration.
       You must also input the URL and Authorization Key in your external service.
    1. Optional. To map fields from your monitoring tool's alert to GitLab fields, enter a sample
       payload and select **Parse payload for custom mapping**. Valid JSON is required. If you update
-      a sample payload, you must also remap the fields. For Prometheus integrations, enter a single alert from the payload's `alerts` key instead of the entire payload.
+      a sample payload, you must also remap the fields.
 
    1. Optional. If you provided a valid sample payload, select each value in
       **Payload alert key** to [map to a **GitLab alert key**](#map-fields-in-custom-alerts).
@@ -78,42 +73,19 @@ and you can [customize the payload](#customize-the-alert-payload-outside-of-gitl
       from your integration's **Send test alert** tab after the integration is created.
 
 The new HTTP Endpoint displays in the [integrations list](#integrations-list).
-You can edit the integration by selecting the {{< icon name="settings" >}} settings icon on the right
+You can edit the integration by selecting the **{settings}** settings icon on the right
 side of the integrations list.
 
 #### Map fields in custom alerts
 
 You can integrate your monitoring tool's alert format with GitLab alerts. To show the
-correct information in the [Alert list](alerts.md#alert-list) and the
+correct information in the [Alert list](alerts.md) and the
 [Alert Details page](alerts.md#alert-details-page), map your alert's fields to
-GitLab fields when you [create an HTTP endpoint](#alerting-endpoints):
+GitLab fields when you [create an HTTP endpoint](#http-endpoints):
 
 ![Alert Management List](img/custom_alert_mapping_v13_11.png)
 
-### Add integration credentials to Alertmanager (Prometheus integrations only)
-
-To send Prometheus alert notifications to GitLab, copy the URL and authorization key from
-your [Prometheus integration](#single-alerting-endpoint) into the
-[`webhook_configs`](https://prometheus.io/docs/alerting/latest/configuration/#webhook_config)
-section of the Prometheus Alertmanager configuration:
-
-```yaml
-receivers:
-  - name: gitlab
-    webhook_configs:
-      - http_config:
-          authorization:
-            type: Bearer
-            credentials: 1234567890abdcdefg
-        send_resolved: true
-        url: http://IP_ADDRESS:PORT/root/manual_prometheus/prometheus/alerts/notify.json
-        # Rest of configuration omitted
-        # ...
-```
-
 ## Customize the alert payload outside of GitLab
-
-### Expected HTTP request attributes
 
 For HTTP Endpoints without [custom mappings](#map-fields-in-custom-alerts), you can customize the payload by sending the following
 parameters. All fields are optional. If the incoming alert does not contain a value for the `Title` field, a default value of `New: Alert` is applied.
@@ -129,7 +101,7 @@ parameters. All fields are optional. If the incoming alert does not contain a va
 | `hosts`                   | String or Array | One or more hosts, as to where this incident occurred. |
 | `severity`                | String          | The severity of the alert. Case-insensitive. Can be one of: `critical`, `high`, `medium`, `low`, `info`, `unknown`. Defaults to `critical` if missing or value is not in this list. |
 | `fingerprint`             | String or Array | The unique identifier of the alert. This can be used to group occurrences of the same alert. When the `generic_alert_fingerprinting` feature is enabled, the fingerprint is generated automatically based on the payload (excluding the `start_time`, `end_time`, and `hosts` parameters). |
-| `gitlab_environment_name` | String          | The name of the associated GitLab [environment](../../ci/environments/_index.md). Required to [display alerts on a dashboard](../../user/operations_dashboard/_index.md#adding-a-project-to-the-dashboard). |
+| `gitlab_environment_name` | String          | The name of the associated GitLab [environment](../../ci/environments/index.md). Required to [display alerts on a dashboard](../../user/operations_dashboard/index.md#adding-a-project-to-the-dashboard). |
 
 You can also add custom fields to the alert's payload. The values of extra
 parameters aren't limited to primitive types (such as strings or numbers), but
@@ -139,14 +111,11 @@ can be a nested JSON object. For example:
 { "foo": { "bar": { "baz": 42 } } }
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 Ensure your requests are smaller than the
 [payload application limits](../../administration/instance_limits.md#generic-alert-json-payloads).
 
-{{< /alert >}}
-
-#### Example request body
+### Example request body
 
 Example payload:
 
@@ -168,7 +137,50 @@ Example payload:
 }
 ```
 
-### Expected Prometheus request attributes
+### Prometheus endpoint
+
+Prerequisites:
+
+- You must have at least the Maintainer role for the project.
+
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > Monitor**.
+1. Expand the **Alerts** section, and select **Add new integration**.
+1. From the **Select integration type** dropdown list, select **Prometheus**.
+1. Turn on the **Active** toggle.
+1. Enter the **Prometheus API base URL**.
+   You should enter a placeholder URL. The features which use this field are [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/346541) and [scheduled for removal](https://gitlab.com/gitlab-org/gitlab/-/issues/379252) in GitLab 16.0.
+1. Select **Save integration**.
+
+The URL and authorization key for the webhook configuration
+are available in the **View credentials** tab.
+
+Enter the URL and authorization key in your external service.
+You can also send a test alert from your integration's
+[**Send test alert**](#triggering-test-alerts) tab.
+
+#### Add integration credentials to Prometheus Alertmanager
+
+To send Prometheus alert notifications to GitLab, copy the URL and authorization key from
+your [Prometheus integration](#prometheus-endpoint) into the
+[`webhook_configs`](https://prometheus.io/docs/alerting/latest/configuration/#webhook_config)
+section of the Prometheus Alertmanager configuration:
+
+```yaml
+receivers:
+  - name: gitlab
+    webhook_configs:
+      - http_config:
+          authorization:
+            type: Bearer
+            credentials: 1234567890abdcdefg
+        send_resolved: true
+        url: http://IP_ADDRESS:PORT/root/manual_prometheus/prometheus/alerts/notify.json
+        # Rest of configuration omitted
+        # ...
+```
+
+#### Expected request attributes
 
 Alerts are expected to be formatted for a Prometheus [webhook receiver](https://prometheus.io/docs/alerting/latest/configuration/#webhook_config).
 
@@ -196,7 +208,7 @@ You can alter the nested parameters listed below to configure the GitLab alert.
 | `annotations/runbook`                                                      | String   | No       | Link to documentation or instructions for how to manage this alert. |
 | `endsAt`                                                                   | DateTime | No       | The resolution time of the alert.    |
 | `g0.expr` query parameter in `generatorUrl`                                | String   | No       | Query of associated metric.          |
-| `labels/gitlab_environment_name`                                           | String   | No       | The name of the associated GitLab [environment](../../ci/environments/_index.md). Required to [display alerts on a dashboard](../../user/operations_dashboard/_index.md#adding-a-project-to-the-dashboard). |
+| `labels/gitlab_environment_name`                                           | String   | No       | The name of the associated GitLab [environment](../../ci/environments/index.md). Required to [display alerts on a dashboard](../../user/operations_dashboard/index.md#adding-a-project-to-the-dashboard). |
 | `labels/severity`                                                          | String   | No       | Severity of the alert. Should be one of the [Prometheus severity options](#prometheus-severity-options). Defaults to `critical` if missing or value is not in this list. |
 | `status`                                                                   | String   | No       | Status of the alert in Prometheus. If value is 'resolved', the alert is resolved. |
 | One of `annotations/gitlab_y_label`,  `annotations/title`, `annotations/summary`, or `labels/alertname` | String | No | The Y-Axis label to be used when embedding the metrics for this alert in [GitLab Flavored Markdown](../../user/markdown.md). |
@@ -217,16 +229,13 @@ can be a nested JSON object. For example:
 }
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 Ensure your requests are smaller than the
 [payload application limits](../../administration/instance_limits.md#generic-alert-json-payloads).
 
-{{< /alert >}}
-
 #### Prometheus severity options
 
-Alerts from Prometheus can provide any of the case-insensitive follow values for [alert severity](alerts.md#alert-severity):
+Alerts from Prometheus can provide any of the case-insensitive follow values for [alert severity](../incident_management/alerts.md#alert-severity):
 
 - **Critical**: `critical`, `s1`, `p1`, `emergency`, `fatal`
 - **High**: `high`, `s2`, `p2`, `major`, `page`
@@ -295,9 +304,6 @@ Example request payload:
 }
 ```
 
-> [!note]
-> When [triggering a test alert](#triggering-test-alerts), enter the whole payload as shown in the example. When [configuring custom mappings](#map-fields-in-custom-alerts), enter only the first item from the `alerts` array as the sample payload.
-
 ## Authorization
 
 The following authorization methods are accepted:
@@ -343,12 +349,9 @@ curl --request POST \
   <username:password@url>
 ```
 
-{{< alert type="warning" >}}
-
+WARNING:
 Using your authorization key in the URL is insecure, as it's visible in server logs. We recommend
-using one of the header options described previously if your tooling supports it.
-
-{{< /alert >}}
+using one of the above header options if your tooling supports it.
 
 ## Response body
 
@@ -378,7 +381,7 @@ alert to confirm your integration works properly.
 1. Sign in as a user with at least the Developer role.
 1. Go to **Settings > Monitor** in your project.
 1. Select **Alerts** to expand the section.
-1. Select the {{< icon name="settings" >}} settings icon on the right side of the integration in [the list](#integrations-list).
+1. Select the **{settings}** settings icon on the right side of the integration in [the list](#integrations-list).
 1. Select the **Send test alert** tab to open it.
 1. Enter a test payload in the payload field (valid JSON is required).
 1. Select **Send**.
@@ -387,12 +390,9 @@ GitLab displays an error or success message, depending on the outcome of your te
 
 ## Automatic grouping of identical alerts
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 GitLab groups alerts based on their payload. When an incoming alert contains the same payload as another alert
 (excluding the `start_time` and `hosts` attributes), GitLab groups these alerts
@@ -415,30 +415,20 @@ part of the payload.
 For more information on alert properties and mappings, see
 [Customize the alert payload outside of GitLab](#customize-the-alert-payload-outside-of-gitlab).
 
-You can also configure the associated [incident to be closed automatically](manage_incidents.md#automatically-close-incidents-via-recovery-alerts) when the alert resolves.
+You can also configure the associated [incident to be closed automatically](../incident_management/manage_incidents.md#automatically-close-incidents-via-recovery-alerts) when the alert resolves.
 
 ## Link to your Opsgenie Alerts
 
-{{< details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/3066) in GitLab 13.2.
 
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/3066) in GitLab 13.2.
-
-{{< /history >}}
-
-{{< alert type="warning" >}}
-
+WARNING:
 We are building deeper integration with Opsgenie and other alerting tools through
-[HTTP endpoint integrations](#single-alerting-endpoint) so you can see alerts in
+[HTTP endpoint integrations](#single-http-endpoint) so you can see alerts in
 the GitLab interface.
-
-{{< /alert >}}
 
 You can monitor alerts using a GitLab integration with [Opsgenie](https://www.atlassian.com/software/opsgenie).
 
@@ -448,7 +438,7 @@ active at the same time.
 
 To enable Opsgenie integration:
 
-1. Sign in as a user with at least the Maintainer role.
+1. Sign in as a user with the Maintainer or Owner role.
 1. Go to **Monitor > Alerts**.
 1. In the **Integrations** select box, select **Opsgenie**.
 1. Select the **Active** toggle.

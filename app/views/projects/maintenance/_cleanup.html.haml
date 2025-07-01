@@ -1,5 +1,5 @@
 %h5.gl-heading-4= _('Repository cleanup')
-%p.gl-text-subtle
+%p.gl-text-secondary
   - link_start = '<a href="%{url}" target="_blank" rel="noopener noreferrer">'.html_safe
   - git_filter_link_start = link_start % { url: 'https://github.com/newren/git-filter-repo' }
   - link_end = '</a>'.html_safe
@@ -24,7 +24,7 @@
       %span.gl-ml-3.js-filename
         = _("No file selected")
       = f.file_field :bfg_object_map, class: "hidden js-object-map-input", required: true
-    .form-text.gl-text-subtle
+    .form-text.text-muted
       = _("The maximum file size is %{size}.") % { size: number_to_human_size(Gitlab::CurrentSettings.max_attachment_size.megabytes) }
 
   = f.submit _('Start cleanup'), pajamas_button: true

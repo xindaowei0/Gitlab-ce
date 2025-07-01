@@ -3,20 +3,37 @@
 require 'spec_helper'
 
 RSpec.describe Packages::TerraformModule::Metadatum, type: :model, feature_category: :package_registry do
-  it { is_expected.to be_a(SemanticVersionable) }
-
   describe 'relationships' do
     it { is_expected.to belong_to(:package) }
     it { is_expected.to belong_to(:project) }
-  end
 
-  describe 'default values' do
-    it { is_expected.to have_attributes(fields: {}) }
+    # TODO: Remove with the rollout of the FF terraform_extract_terraform_package_model
+    # https://gitlab.com/gitlab-org/gitlab/-/issues/480692
+    it do
+      is_expected.to belong_to(:legacy_package).conditions(package_type: :terraform_module)
+        .class_name('Packages::Package').inverse_of(:terraform_module_metadatum).with_foreign_key(:package_id)
+    end
   end
 
   describe 'validations' do
     it { is_expected.to validate_presence_of(:package) }
     it { is_expected.to validate_presence_of(:project) }
+    it { is_expected.to validate_presence_of(:fields) }
+
+    # TODO: Remove with the rollout of the FF terraform_extract_terraform_package_model
+    # https://gitlab.com/gitlab-org/gitlab/-/issues/480692
+    it { is_expected.not_to validate_presence_of(:legacy_package) }
+
+    context 'when terraform_extract_terraform_package_model is disabled' do
+      before do
+        stub_feature_flags(terraform_extract_terraform_package_model: false)
+      end
+
+      it { is_expected.to validate_presence_of(:legacy_package) }
+      it { is_expected.not_to validate_presence_of(:package) }
+    end
+
+    it { expect(described_class).to validate_jsonb_schema(['terraform_module_metadata']) }
 
     describe '#metadata' do
       let_it_be(:metadata_fields) do
@@ -30,7 +47,7 @@ RSpec.describe Packages::TerraformModule::Metadatum, type: :model, feature_categ
         }
       end
 
-      it 'validates #fields against the terraform_module_metadata schema', :aggregate_failures do
+      it 'validates #content against the terraform_module_metadata schema', :aggregate_failures do
         is_expected.to allow_value(root: { readme: 'README' }).for(:fields)
         is_expected.to allow_value(
           root: metadata_fields,
@@ -41,7 +58,7 @@ RSpec.describe Packages::TerraformModule::Metadatum, type: :model, feature_categ
           submodules: { submodule: metadata_fields },
           examples: { example: metadata_fields.except(:dependencies, :resources) }
         ).for(:fields)
-        is_expected.to allow_value({}).for(:fields)
+        is_expected.not_to allow_value({}).for(:fields)
         is_expected.not_to allow_value(root: { readme: 1 }).for(:fields)
         is_expected.not_to allow_value(root: { readme: 'README' }, submodules: [{ readme: 'README' }]).for(:fields)
         is_expected.not_to allow_value(root: { readme: 'README' * described_class::MAX_FIELDS_SIZE }).for(:fields)
@@ -58,49 +75,26 @@ RSpec.describe Packages::TerraformModule::Metadatum, type: :model, feature_categ
       end
 
       context 'with a different package type' do
-        let(:package) { build(:generic_package) }
+        let(:package) { build(:package) }
 
         it 'raises the error' do
           expect do
             build(:terraform_module_metadatum, package: package)
           end.to raise_error(ActiveRecord::AssociationTypeMismatch)
         end
-      end
-    end
 
-    describe 'semver validation' do
-      using RSpec::Parameterized::TableSyntax
-
-      where(:version, :valid, :semver_major, :semver_minor, :semver_patch, :semver_prerelease) do
-        '1'                | false | nil | nil | nil          | nil
-        '1.2'              | false | nil | nil | nil          | nil
-        '1.2.3'            | true  | 1   | 2   | 3            | nil
-        '1.2.3-beta'       | true  | 1   | 2   | 3            | 'beta'
-        '1.2.3.beta'       | false | nil | nil | nil          | nil
-        '0.0.202503162134' | true  | 0   | 0   | 202503162134 | nil
-      end
-
-      with_them do
-        let(:metadatum) { build(:terraform_module_metadatum, semver: version) }
-
-        it 'validates the semver' do
-          if valid
-            expect(metadatum).to be_valid.and have_attributes(
-              semver_major: semver_major,
-              semver_minor: semver_minor,
-              semver_patch: semver_patch,
-              semver_prerelease: semver_prerelease
-            )
-          else
-            expect(metadatum).not_to be_valid
+        context 'when terraform_extract_terraform_package_model is disabled' do
+          before do
+            stub_feature_flags(terraform_extract_terraform_package_model: false)
           end
-        end
-      end
 
-      context 'when inserting bigint patch' do
-        it 'saves the record' do
-          expect { create(:terraform_module_metadatum, semver: '1.2.202503162134') }
-            .to change { described_class.count }.by(1)
+          it 'adds the validation error' do
+            metadatum = build(:terraform_module_metadatum, legacy_package: package, package: nil,
+              project: package.project)
+
+            expect(metadatum).not_to be_valid
+            expect(metadatum.errors.to_a).to include('Package type must be Terraform Module')
+          end
         end
       end
     end
@@ -108,7 +102,7 @@ RSpec.describe Packages::TerraformModule::Metadatum, type: :model, feature_categ
     context 'when the parent project is destroyed' do
       let_it_be(:metadatum) { create(:terraform_module_metadatum) }
 
-      it 'destroys the metadatum' do
+      it 'desroys the metadatum' do
         expect { metadatum.project.destroy! }.to change { described_class.count }.by(-1)
       end
     end

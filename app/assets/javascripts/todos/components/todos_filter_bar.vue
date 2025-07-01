@@ -12,14 +12,14 @@ import {
   ENTITY_TYPES,
   FILTERED_SEARCH_TERM,
 } from '~/vue_shared/components/filtered_search_bar/constants';
-import Tracking from '~/tracking';
 import {
   TODO_TARGET_TYPE_ISSUE,
+  TODO_TARGET_TYPE_WORK_ITEM,
   TODO_TARGET_TYPE_MERGE_REQUEST,
   TODO_TARGET_TYPE_DESIGN,
   TODO_TARGET_TYPE_ALERT,
+  TODO_TARGET_TYPE_EPIC,
   TODO_TARGET_TYPE_SSH_KEY,
-  TODO_TARGET_TYPE_WIKI_PAGE,
   TODO_ACTION_TYPE_ASSIGNED,
   TODO_ACTION_TYPE_MENTIONED,
   TODO_ACTION_TYPE_BUILD_FAILED,
@@ -35,8 +35,6 @@ import {
   TODO_ACTION_TYPE_ADDED_APPROVER,
   TODO_ACTION_TYPE_SSH_KEY_EXPIRED,
   TODO_ACTION_TYPE_SSH_KEY_EXPIRING_SOON,
-  INSTRUMENT_TODO_SORT_CHANGE,
-  INSTRUMENT_TODO_FILTER_CHANGE,
 } from '../constants';
 import GroupToken from './filtered_search_tokens/group_token.vue';
 import ProjectToken from './filtered_search_tokens/project_token.vue';
@@ -45,7 +43,7 @@ import AuthorToken from './filtered_search_tokens/author_token.vue';
 export const SORT_OPTIONS = [
   {
     value: 'CREATED',
-    text: s__('Todos|Recommended'),
+    text: s__('Todos|Created'),
   },
   {
     value: 'UPDATED',
@@ -58,12 +56,21 @@ export const SORT_OPTIONS = [
 ];
 const LEGAL_SORT_OPTIONS = SORT_OPTIONS.map(({ value }) => value);
 
+/**
+ * The IDs must match the ones defined in the `todo_actions_options` method in
+ * `app/helpers/todos_helper.rb`.
+ */
 export const TARGET_TYPES = [
   {
     // eslint-disable-next-line @gitlab/require-i18n-strings
     id: 'Issue',
     value: TODO_TARGET_TYPE_ISSUE,
     title: s__('Todos|Issue'),
+  },
+  {
+    id: 'WorkItem', // Note: This ID has no equivalent in `app/helpers/todos_helper.rb`.
+    value: TODO_TARGET_TYPE_WORK_ITEM,
+    title: s__('Todos|Work item'),
   },
   {
     id: 'MergeRequest',
@@ -82,14 +89,15 @@ export const TARGET_TYPES = [
   },
   {
     // eslint-disable-next-line @gitlab/require-i18n-strings
+    id: 'Epic', // Note: This ID has no equivalent in `app/helpers/todos_helper.rb`.
+    value: TODO_TARGET_TYPE_EPIC,
+    title: s__('Todos|Epic'),
+  },
+  {
+    // eslint-disable-next-line @gitlab/require-i18n-strings
     id: 'Key',
     value: TODO_TARGET_TYPE_SSH_KEY,
     title: s__('Todos|SSH key'),
-  },
-  {
-    id: 'WikiPage::Meta',
-    value: TODO_TARGET_TYPE_WIKI_PAGE,
-    title: s__('Todos|Wiki page'),
   },
 ];
 
@@ -104,7 +112,7 @@ export const ACTION_TYPES = [
   },
   {
     id: '2',
-    value: `${TODO_ACTION_TYPE_MENTIONED};${TODO_ACTION_TYPE_DIRECTLY_ADDRESSED}`,
+    value: TODO_ACTION_TYPE_MENTIONED,
     title: s__('Todos|Mentioned'),
   },
   {
@@ -126,6 +134,11 @@ export const ACTION_TYPES = [
     id: '6',
     value: TODO_ACTION_TYPE_UNMERGEABLE,
     title: s__('Todos|Unmergeable'),
+  },
+  {
+    id: '7',
+    value: TODO_ACTION_TYPE_DIRECTLY_ADDRESSED,
+    title: s__('Todos|Directly addressed'),
   },
   {
     id: '8',
@@ -224,29 +237,11 @@ const FILTERS = [
       return value;
     },
     toUrlValueResolver: (value) => {
-      const { id } = ACTION_TYPES.find((option) => {
-        // For combined values like "mentioned;directly_addressed" use their first value's id for the URL
-        const optionMainValue = option.value.split(';')[0];
-        return optionMainValue === value;
-      });
+      const { id } = ACTION_TYPES.find((option) => option.value === value);
       return id;
     },
   },
 ];
-
-function reduceFilter(filterValues) {
-  const result = new Set();
-  for (const [key, value] of Object.entries(filterValues)) {
-    if (Array.isArray(value)) {
-      if (value.some((x) => x && x?.trim?.())) {
-        result.add(key);
-      }
-    } else if (value) {
-      result.add(key);
-    }
-  }
-  return result;
-}
 
 export default {
   SORT_OPTIONS,
@@ -262,7 +257,6 @@ export default {
     GlFilteredSearch,
     GlAlert,
   },
-  mixins: [Tracking.mixin()],
   props: {
     todosStatus: {
       type: Array,
@@ -327,7 +321,7 @@ export default {
       return Object.fromEntries(
         FILTERS.map(({ apiParam, tokenType }) => {
           const selectedValue = this.filterTokens.find((token) => token.type === tokenType);
-          return [apiParam, selectedValue ? selectedValue.value.data.split(';') : []];
+          return [apiParam, selectedValue ? [selectedValue.value.data] : []];
         }),
       );
     },
@@ -338,22 +332,6 @@ export default {
       return this.filterTokens.some(
         (token) => token.type === FILTERED_SEARCH_TERM && token.value.data.length,
       );
-    },
-  },
-  watch: {
-    filters: {
-      handler(newValue, oldValue) {
-        const reduceNew = reduceFilter(newValue);
-        if (reduceNew.size === 0) {
-          return;
-        }
-        const reducedOld = reduceFilter(oldValue);
-        for (const filter of reduceNew) {
-          if (!reducedOld.has(filter)) {
-            this.track(INSTRUMENT_TODO_FILTER_CHANGE, { label: `filter_${filter}` });
-          }
-        }
-      },
     },
   },
   created() {
@@ -390,19 +368,12 @@ export default {
     }
   },
   methods: {
-    trackSortBy() {
-      this.track(INSTRUMENT_TODO_SORT_CHANGE, {
-        label: this.isAscending ? `${this.sortBy}_ASC` : `${this.sortBy}_DESC`,
-      });
-    },
     onSortByChange(value) {
       this.sortBy = value;
-      this.trackSortBy();
       this.sendFilterChanged();
     },
     onDirectionChange(isAscending) {
       this.isAscending = isAscending;
-      this.trackSortBy();
       this.sendFilterChanged();
     },
     dismissFullTextSearchWarning() {
@@ -421,7 +392,7 @@ export default {
       this.syncUrl();
     },
     syncUrl() {
-      const searchParams = new URLSearchParams(window.location.search);
+      const searchParams = new URLSearchParams();
 
       FILTERS.forEach(({ apiParam, urlParam, toUrlValueResolver }) => {
         if (this.filters[apiParam].length) {
@@ -429,14 +400,10 @@ export default {
             ? toUrlValueResolver(this.filters[apiParam][0])
             : this.filters[apiParam][0];
           searchParams.set(urlParam, urlValue);
-        } else {
-          searchParams.delete(urlParam);
         }
       });
 
-      if (this.isDefaultSortOrder) {
-        searchParams.delete('sort');
-      } else {
+      if (!this.isDefaultSortOrder) {
         searchParams.set('sort', this.isAscending ? `${this.sortBy}_ASC` : `${this.sortBy}_DESC`);
       }
 
@@ -447,7 +414,7 @@ export default {
 </script>
 
 <template>
-  <div class="todos-filters" data-testid="todos-filtered-search-container">
+  <div class="todos-filters">
     <gl-alert
       v-if="showFullTextSearchWarning"
       variant="warning"
@@ -456,7 +423,7 @@ export default {
     >
       {{ $options.i18n.fullTextSearchWarning }}
     </gl-alert>
-    <div class="gl-border-b gl-flex gl-flex-col gl-gap-3 gl-bg-subtle gl-p-5 sm:gl-flex-row">
+    <div class="gl-border-b gl-flex gl-flex-col gl-gap-4 gl-bg-gray-10 gl-p-5 sm:gl-flex-row">
       <gl-filtered-search
         v-model="filterTokens"
         class="gl-min-w-0 gl-flex-grow"
@@ -468,10 +435,6 @@ export default {
         @clear="onFiltersCleared"
       />
       <gl-sorting
-        data-testid="todos-sorting"
-        class="gl-flex"
-        dropdown-class="gl-w-full"
-        block
         :sort-options="$options.SORT_OPTIONS"
         :sort-by="sortBy"
         :is-ascending="isAscending"

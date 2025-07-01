@@ -1,6 +1,7 @@
 <script>
 import { GlIcon, GlLink, GlSprintf, GlSkeletonLoader } from '@gitlab/ui';
 import ClipboardButton from '~/vue_shared/components/clipboard_button.vue';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { createAlert } from '~/alert';
 import { s__, sprintf } from '~/locale';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
@@ -10,7 +11,7 @@ import RunnerGoogleCloudOption from '~/ci/runner/components/runner_google_cloud_
 
 import runnerForRegistrationQuery from '../../graphql/register/runner_for_registration.query.graphql';
 import {
-  CREATION_STATE_FINISHED,
+  STATUS_ONLINE,
   EXECUTORS_HELP_URL,
   SERVICE_COMMANDS_HELP_URL,
   RUNNER_REGISTRATION_POLLING_INTERVAL_MS,
@@ -41,6 +42,7 @@ export default {
     RunnerPlatformsRadioGroup,
     RunnerGoogleCloudOption,
   },
+  mixins: [glFeatureFlagsMixin()],
   props: {
     runnerId: {
       type: String,
@@ -92,7 +94,7 @@ export default {
         captureException({ error, component: this.$options.name });
       },
       pollInterval() {
-        if (this.isRunnerRegistered) {
+        if (this.isRunnerOnline) {
           // stop polling
           return 0;
         }
@@ -141,8 +143,8 @@ export default {
     runCommand() {
       return runCommand({ platform: this.platform });
     },
-    isRunnerRegistered() {
-      return this.runner?.creationState === CREATION_STATE_FINISHED;
+    isRunnerOnline() {
+      return this.runner?.status === STATUS_ONLINE;
     },
     showGoogleCloudRegistration() {
       return this.platform === GOOGLE_CLOUD_PLATFORM;
@@ -150,9 +152,18 @@ export default {
     showGKERegistration() {
       return this.platform === GOOGLE_KUBERNETES_ENGINE;
     },
+    gkeRegistrationProject() {
+      return this.glFeatures.gkeRunnersFf && this.projectPath.length > 0;
+    },
+    gkeRegistrationGroup() {
+      return this.glFeatures.gkeRunnersFfGroup && this.groupPath.length > 0;
+    },
+    displayGkeRegistration() {
+      return this.gkeRegistrationGroup || this.gkeRegistrationProject;
+    },
   },
   watch: {
-    isRunnerRegistered(newVal, oldVal) {
+    isRunnerOnline(newVal, oldVal) {
       if (!oldVal && newVal) {
         this.$emit('runnerRegistered');
       }
@@ -172,7 +183,7 @@ export default {
       this.isDrawerOpen = val;
     },
     onBeforeunload(event) {
-      if (this.isRunnerRegistered) {
+      if (this.isRunnerOnline) {
         return undefined;
       }
 
@@ -196,7 +207,11 @@ export default {
     </h2>
     <runner-platforms-radio-group :value="platform" @input="onSelectPlatform">
       <template #cloud-options>
-        <runner-google-cloud-option :checked="platform" @input="onSelectPlatform" />
+        <runner-google-cloud-option
+          :checked="platform"
+          :display-gke-registration="displayGkeRegistration"
+          @input="onSelectPlatform"
+        />
       </template>
     </runner-platforms-radio-group>
     <hr aria-hidden="true" />
@@ -227,9 +242,7 @@ export default {
           "
         >
           <template #link="{ content }">
-            <gl-link data-testid="how-to-install-btn" @click="onToggleDrawer()">{{
-              content
-            }}</gl-link>
+            <gl-link @click="onToggleDrawer()">{{ content }}</gl-link>
           </template>
         </gl-sprintf>
       </p>
@@ -247,7 +260,7 @@ export default {
         <template v-else>
           <cli-command :prompt="commandPrompt" :command="registerCommand" />
           <p>
-            <gl-icon name="information-o" variant="info" />
+            <gl-icon name="information-o" class="!gl-text-blue-600" />
             <gl-sprintf :message="tokenMessage">
               <template #token>
                 <code data-testid="runner-token">{{ token }}</code>
@@ -310,7 +323,7 @@ export default {
       <platforms-drawer :platform="platform" :open="isDrawerOpen" @close="onToggleDrawer(false)" />
     </template>
 
-    <section v-if="isRunnerRegistered" class="gl-mt-6">
+    <section v-if="isRunnerOnline" class="gl-mt-6">
       <h2 class="gl-heading-2">🎉 {{ s__("Runners|You've registered a new runner!") }}</h2>
 
       <p>

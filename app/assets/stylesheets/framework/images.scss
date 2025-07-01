@@ -5,7 +5,7 @@
 }
 
 .appearance-light-logo-preview {
-  @apply gl-bg-subtle;
+  background-color: $gray-10;
   max-width: 72px;
   padding: 10px;
   margin-bottom: 10px;
@@ -52,18 +52,5 @@ svg {
 
   &.s16 {
     vertical-align: -3px;
-  }
-}
-
-.integration-logo {
-  &[alt='Diffblue Cover'],
-  &[alt='Drone'],
-  &[alt='GitHub'],
-  &[alt='Mattermost notifications'],
-  &[alt='Mattermost slash commands'],
-  &[alt='Phorge'] {
-    .gl-dark & {
-      filter: invert(1) brightness(2);
-    }
   }
 }

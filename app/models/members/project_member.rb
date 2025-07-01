@@ -20,14 +20,15 @@ class ProjectMember < Member
     joins('INNER JOIN projects ON projects.id = members.source_id')
       .where(projects: { namespace_id: groups.select(:id) })
   end
-  scope :with_roles, ->(roles) { where(access_level: roles) }
 
   class << self
     def truncate_teams(project_ids)
       ProjectMember.transaction do
         members = ProjectMember.where(source_id: project_ids)
 
-        members.each(&:destroy)
+        members.each do |member|
+          member.destroy
+        end
       end
 
       true

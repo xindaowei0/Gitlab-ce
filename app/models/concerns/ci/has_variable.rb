@@ -5,9 +5,7 @@ module Ci
     extend ActiveSupport::Concern
 
     included do
-      include Gitlab::EncryptedAttribute
-
-      enum :variable_type, {
+      enum variable_type: {
         env_var: 1,
         file: 2
       }
@@ -25,11 +23,8 @@ module Ci
       attr_encrypted :value,
         mode: :per_attribute_iv_and_salt,
         insecure_mode: true,
-        key: :db_key_base,
+        key: Settings.attr_encrypted_db_key_base,
         algorithm: 'aes-256-cbc'
-
-      alias_method :secret_value, :value
-      alias_method :secret_value=, :value=
 
       def key=(new_key)
         super(new_key.to_s.strip)
@@ -46,25 +41,25 @@ module Ci
       end
     end
 
-    def to_hash_variable
-      var_cache_key = to_hash_variable_cache_key
+    def to_runner_variable
+      var_cache_key = to_runner_variable_cache_key
 
-      return uncached_hash_variable unless var_cache_key
+      return uncached_runner_variable unless var_cache_key
 
-      ::Gitlab::SafeRequestStore.fetch(var_cache_key) { uncached_hash_variable }
+      ::Gitlab::SafeRequestStore.fetch(var_cache_key) { uncached_runner_variable }
     end
 
     private
 
-    def uncached_hash_variable
+    def uncached_runner_variable
       { key: key, value: value, public: false, file: file? }
     end
 
-    def to_hash_variable_cache_key
+    def to_runner_variable_cache_key
       return unless persisted?
 
       variable_id = read_attribute(self.class.primary_key)
-      "#{self.class}#to_hash_variable:#{variable_id}:#{key}"
+      "#{self.class}#to_runner_variable:#{variable_id}:#{key}"
     end
   end
 end

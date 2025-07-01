@@ -1,25 +1,17 @@
 import { GlIcon } from '@gitlab/ui';
-import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
+import { shallowMount } from '@vue/test-utils';
+import { useFakeDate } from 'helpers/fake_date';
 import { STATUS_CLOSED } from '~/issues/constants';
 import IssueCardTimeInfo from '~/issues/list/components/issue_card_time_info.vue';
 import IssuableMilestone from '~/vue_shared/issuable/list/components/issuable_milestone.vue';
-import {
-  WIDGET_TYPE_MILESTONE,
-  WIDGET_TYPE_START_AND_DUE_DATE,
-  WIDGET_TYPE_TIME_TRACKING,
-} from '~/work_items/constants';
-import WorkItemAttribute from '~/vue_shared/components/work_item_attribute.vue';
+import { WIDGET_TYPE_MILESTONE, WIDGET_TYPE_START_AND_DUE_DATE } from '~/work_items/constants';
 
 describe('CE IssueCardTimeInfo component', () => {
+  useFakeDate(2020, 11, 11); // 2020 Dec 11
+
   let wrapper;
 
-  const issueObject = ({
-    milestoneStartDate,
-    milestoneDueDate,
-    dueDate,
-    state,
-    timeEstimate,
-  } = {}) => ({
+  const issueObject = ({ milestoneStartDate, milestoneDueDate, dueDate, state } = {}) => ({
     milestone: {
       dueDate: milestoneDueDate,
       startDate: milestoneStartDate,
@@ -27,7 +19,7 @@ describe('CE IssueCardTimeInfo component', () => {
       webPath: '/milestone/webPath',
     },
     dueDate,
-    humanTimeEstimate: timeEstimate,
+    humanTimeEstimate: '1w',
     state,
   });
 
@@ -37,7 +29,6 @@ describe('CE IssueCardTimeInfo component', () => {
     startDate,
     dueDate,
     state,
-    timeEstimate,
   } = {}) => ({
     state,
     widgets: [
@@ -55,26 +46,14 @@ describe('CE IssueCardTimeInfo component', () => {
         dueDate,
         startDate,
       },
-      {
-        type: WIDGET_TYPE_TIME_TRACKING,
-        humanReadableAttributes: {
-          timeEstimate,
-        },
-      },
     ],
   });
 
   const findMilestone = () => wrapper.findComponent(IssuableMilestone);
-  const findWorkItemAttribute = () => wrapper.findComponent(WorkItemAttribute);
-  const findDueDateIcon = () => wrapper.findByTestId('issuable-due-date').findComponent(GlIcon);
+  const findDueDate = () => wrapper.find('[data-testid="issuable-due-date"]');
 
   const mountComponent = ({ issue = issueObject() } = {}) =>
-    shallowMountExtended(IssueCardTimeInfo, {
-      propsData: { issue },
-      stubs: {
-        WorkItemAttribute,
-      },
-    });
+    shallowMount(IssueCardTimeInfo, { propsData: { issue } });
 
   describe.each`
     type           | object
@@ -95,36 +74,31 @@ describe('CE IssueCardTimeInfo component', () => {
       describe('when upcoming', () => {
         it('renders', () => {
           wrapper = mountComponent({ issue: object({ dueDate: '2020-12-12' }) });
-          expect(findWorkItemAttribute().props('title')).toBe('Dec 12, 2020');
-          expect(findWorkItemAttribute().props('tooltipText')).toBe('Dates');
-          expect(findDueDateIcon().props()).toMatchObject({
-            variant: 'current',
-            name: 'calendar',
-          });
+          const dueDate = findDueDate();
+
+          expect(dueDate.text()).toBe('Dec 12, 2020');
+          expect(dueDate.attributes('title')).toBe('Due date');
+          expect(dueDate.findComponent(GlIcon).props('name')).toBe('calendar');
+          expect(dueDate.classes()).not.toContain('gl-text-red-500');
         });
       });
 
       describe('when in the past', () => {
         describe('when issue is open', () => {
-          it('renders in red with overdue icon', () => {
-            wrapper = mountComponent({ issue: object({ dueDate: '2020-01-01' }) });
-            expect(findDueDateIcon().props()).toMatchObject({
-              variant: 'danger',
-              name: 'calendar-overdue',
-            });
+          it('renders in red', () => {
+            wrapper = mountComponent({ issue: object({ dueDate: '2020-10-10' }) });
+
+            expect(findDueDate().classes()).toContain('gl-text-red-500');
           });
         });
 
         describe('when issue is closed', () => {
-          it('does not render in red with overdue icon', () => {
+          it('does not render in red', () => {
             wrapper = mountComponent({
-              issue: object({ dueDate: '2020-01-01', state: STATUS_CLOSED }),
+              issue: object({ dueDate: '2020-10-10', state: STATUS_CLOSED }),
             });
 
-            expect(findDueDateIcon().props()).toMatchObject({
-              variant: 'current',
-              name: 'calendar',
-            });
+            expect(findDueDate().classes()).not.toContain('gl-text-red-500');
           });
         });
       });
@@ -136,8 +110,9 @@ describe('CE IssueCardTimeInfo component', () => {
           wrapper = mountComponent({
             issue: workItemObject({ startDate: '2020-11-30', dueDate: '2020-12-12' }),
           });
+          const dueDate = findDueDate();
 
-          expect(findWorkItemAttribute().props('title')).toBe('Nov 30 – Dec 12, 2020');
+          expect(dueDate.text()).toBe('Nov 30 – Dec 12, 2020');
         });
       });
 
@@ -146,21 +121,20 @@ describe('CE IssueCardTimeInfo component', () => {
           wrapper = mountComponent({
             issue: workItemObject({ startDate: '2020-11-30', dueDate: null }),
           });
+          const dueDate = findDueDate();
 
-          expect(findWorkItemAttribute().props('title')).toBe('Nov 30, 2020 – No due date');
+          expect(dueDate.text()).toBe('Nov 30, 2020 – No due date');
         });
       });
     });
+  });
 
-    describe('time estimate', () => {
-      it('renders time estimate', () => {
-        wrapper = mountComponent({ issue: object({ timeEstimate: '1w' }) });
-        const timeEstimate = wrapper.findByTestId('time-estimate');
+  it('renders time estimate', () => {
+    wrapper = mountComponent();
+    const timeEstimate = wrapper.find('[data-testid="time-estimate"]');
 
-        expect(findWorkItemAttribute().props('title')).toBe('1w');
-        expect(findWorkItemAttribute().props('tooltipText')).toBe('Estimate');
-        expect(timeEstimate.findComponent(GlIcon).props('name')).toBe('timer');
-      });
-    });
+    expect(timeEstimate.text()).toBe('1w');
+    expect(timeEstimate.attributes('title')).toBe('Estimate');
+    expect(timeEstimate.findComponent(GlIcon).props('name')).toBe('timer');
   });
 });

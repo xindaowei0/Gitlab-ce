@@ -2,9 +2,7 @@
 data_category: optional
 key_path: usage_activity_by_stage_monthly.manage.project_imports.gitlab_migration
 description: Count of projects imported using GitLab Migration
-product_group: import
-product_categories:
-- importers
+product_group: import_and_integrate
 value_type: number
 status: active
 time_frame: 28d
@@ -12,7 +10,10 @@ data_source: database
 instrumentation_class: CountBulkImportsEntitiesMetric
 options:
   source_type: project_entity
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate

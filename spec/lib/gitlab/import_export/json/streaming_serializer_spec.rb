@@ -20,7 +20,12 @@ RSpec.describe Gitlab::ImportExport::Json::StreamingSerializer, :clean_gitlab_re
       approvals_before_merge: 1)
   end
 
-  let_it_be(:issue) { create(:issue, assignees: [user], project: exportable) }
+  let_it_be(:issue) do
+    # TODO: .reload can be removed after the migration https://gitlab.com/gitlab-org/gitlab/-/issues/497857
+    create(:issue,
+      assignees: [user],
+      project: exportable).reload
+  end
 
   let(:exportable_path) { 'project' }
   let(:logger) { Gitlab::Export::Logger.build }
@@ -66,7 +71,7 @@ RSpec.describe Gitlab::ImportExport::Json::StreamingSerializer, :clean_gitlab_re
         create_list(:issue, 3, project: exportable, relative_position: -5000) # ascending ids, same position negative
         create_list(:issue, 3, project: exportable, relative_position: 0) # ascending ids, duplicate positions
         create_list(:issue, 3, project: exportable, relative_position: nil, closed_by: closing_user) # no position, closed by a user
-        create_list(:issue, 3, :with_desc_relative_position, project: exportable) # ascending ids, descending position
+        create_list(:issue, 3, :with_desc_relative_position, project: exportable ) # ascending ids, descending position
       end
 
       it 'calls json_writer.write_relation_array with proper params and clears SafeRequestStore' do
@@ -190,7 +195,7 @@ RSpec.describe Gitlab::ImportExport::Json::StreamingSerializer, :clean_gitlab_re
         let(:json_writer) do
           Class.new do
             def write_relation_array(_, _, enumerator)
-              enumerator.each(&:itself)
+              enumerator.each { _1 }
             end
           end.new
         end
@@ -313,7 +318,7 @@ RSpec.describe Gitlab::ImportExport::Json::StreamingSerializer, :clean_gitlab_re
         let(:json_writer) do
           Class.new do
             def write_relation_array(_, _, enumerator)
-              enumerator.each(&:itself)
+              enumerator.each { _1 }
             end
           end.new
         end
@@ -362,7 +367,8 @@ RSpec.describe Gitlab::ImportExport::Json::StreamingSerializer, :clean_gitlab_re
 
     describe 'with inaccessible associations' do
       let_it_be(:milestone) { create(:milestone, project: exportable) }
-      let_it_be(:issue) { create(:issue, assignees: [user], project: exportable, milestone: milestone) }
+      # TODO: .reload can be removed after the migration https://gitlab.com/gitlab-org/gitlab/-/issues/497857
+      let_it_be(:issue) { create(:issue, assignees: [user], project: exportable, milestone: milestone).reload }
       let_it_be(:label1) { create(:label, project: exportable) }
       let_it_be(:label2) { create(:label, project: exportable) }
       let_it_be(:link1) { create(:label_link, label: label1, target: issue) }
@@ -507,7 +513,7 @@ RSpec.describe Gitlab::ImportExport::Json::StreamingSerializer, :clean_gitlab_re
       let(:json_writer) do
         Class.new do
           def write_relation_array(_, _, enumerator)
-            enumerator.each(&:itself)
+            enumerator.each { _1 }
           end
         end.new
       end
@@ -528,7 +534,7 @@ RSpec.describe Gitlab::ImportExport::Json::StreamingSerializer, :clean_gitlab_re
       let(:json_writer) do
         Class.new do
           def write_relation_array(_, _, enumerator)
-            enumerator.each(&:itself)
+            enumerator.each { _1 }
           end
         end.new
       end

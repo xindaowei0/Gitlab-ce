@@ -6,11 +6,12 @@ identifiers:
 - project
 - user
 - namespace
-product_group: import
-product_categories:
-- integrations
+product_group: import_and_integrate
 milestone: "15.3"
 introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/93468
+distributions:
+- ce
+- ee
 tiers:
 - free
 - premium

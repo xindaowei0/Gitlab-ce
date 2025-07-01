@@ -78,12 +78,6 @@ RSpec.describe MergeRequests::UpdateReviewerStateService, feature_category: :cod
         let(:action) { result }
       end
 
-      it 'triggers GraphQL subscription userMergeRequestUpdated' do
-        expect(GraphqlTriggers).to receive(:user_merge_request_updated).with(current_user, merge_request)
-
-        result
-      end
-
       context 'when merge_request_dashboard feature flag is enabled' do
         before do
           stub_feature_flags(merge_request_dashboard: true)
@@ -112,7 +106,6 @@ RSpec.describe MergeRequests::UpdateReviewerStateService, feature_category: :cod
             'approved'       | 'reviewed'          | :error
             'approved'       | 'review_started'    | :error
             'approved'       | 'requested_changes' | :success
-            'approved'       | 'unapproved'        | :success
           end
 
           with_them do
@@ -151,17 +144,6 @@ RSpec.describe MergeRequests::UpdateReviewerStateService, feature_category: :cod
 
           expect(result[:status]).to eq :error
           expect(result[:message]).to eq "Failed to remove approval"
-        end
-      end
-
-      context 'when reviewer state is "reviewed"' do
-        let(:state) { 'reviewed' }
-
-        it 'calls SystemNoteService.reviewed' do
-          expect(SystemNoteService).to receive(:reviewed)
-            .with(merge_request, current_user)
-
-          expect(result[:status]).to eq :success
         end
       end
     end

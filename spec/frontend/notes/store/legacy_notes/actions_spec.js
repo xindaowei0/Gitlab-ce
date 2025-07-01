@@ -26,7 +26,7 @@ import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
 import { useNotes } from '~/notes/store/legacy_notes';
 import { createCustomGetters, createTestPiniaAction } from 'helpers/pinia_helpers';
 import { useBatchComments } from '~/batch_comments/store';
-import { globalAccessorPlugin } from '~/pinia/plugins';
+import { globalAccessorPlugin } from '~/pinia';
 import {
   discussionMock,
   notesDataMock,
@@ -362,30 +362,6 @@ describe('Actions Notes Store', () => {
       await store.fetchUpdatedNotes();
 
       expect(store.lastFetchedAt).toBe('123456');
-    });
-
-    describe('when includes duo code review note', () => {
-      it('removes duo code review sytem note', () => {
-        const systemNote = { author: { user_type: 'duo_code_review_bot' }, system: true };
-
-        axiosMock.onGet(notesDataMock.notesPath).reply(HTTP_STATUS_OK, {
-          notes: [{ author: { user_type: 'duo_code_review_bot' }, system: false }],
-          last_fetched_at: '123456',
-        });
-
-        return testAction(
-          store.fetchUpdatedNotes,
-          undefined,
-          { discussions: [{ notes: [systemNote] }] },
-          [],
-          [
-            {
-              type: store.removeNote,
-              payload: systemNote,
-            },
-          ],
-        );
-      });
     });
   });
 
@@ -774,7 +750,6 @@ describe('Actions Notes Store', () => {
         { discussions: [discussion] },
         [{ type: store[types.UPDATE_DISCUSSION], payload: discussion }],
         [
-          { type: store.updateOrCreateNotes, payload: [] },
           { type: store.updateMergeRequestWidget },
           { type: store.startTaskList },
           { type: store.updateResolvableDiscussionsCounts },
@@ -878,10 +853,7 @@ describe('Actions Notes Store', () => {
 
       it('dispatches clearDrafts is command names contains submit_review', async () => {
         const spy = jest.spyOn(useBatchComments(), 'clearDrafts');
-        const response = {
-          quick_actions_status: { command_names: ['submit_review'] },
-          valid: true,
-        };
+        const response = { command_names: ['submit_review'], valid: true };
         axiosMock.onAny().reply(HTTP_STATUS_OK, response);
         await store.saveNote(payload);
 

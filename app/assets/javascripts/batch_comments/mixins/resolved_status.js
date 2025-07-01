@@ -1,6 +1,6 @@
-import { mapState } from 'pinia';
+// eslint-disable-next-line no-restricted-imports
+import { mapGetters } from 'vuex';
 import { sprintf, s__, __ } from '~/locale';
-import { useNotes } from '~/notes/store/legacy_notes';
 
 export default {
   props: {
@@ -21,7 +21,7 @@ export default {
     },
   },
   computed: {
-    ...mapState(useNotes, ['isDiscussionResolved']),
+    ...mapGetters(['isDiscussionResolved']),
     resolvedStatusMessage() {
       let message;
       const discussionResolved = this.isDiscussionResolved(

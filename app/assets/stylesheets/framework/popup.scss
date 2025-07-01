@@ -7,9 +7,9 @@
   );
 
   padding: $gl-padding;
-  @apply gl-bg-subtle;
+  background-color: $gray-10;
   border: 1px solid $gray-50;
-  @apply gl-rounded-base;
+  border-radius: $gl-border-radius-base;
   box-shadow: 0 5px 8px $popup-box-shadow-color;
   position: relative;
 }

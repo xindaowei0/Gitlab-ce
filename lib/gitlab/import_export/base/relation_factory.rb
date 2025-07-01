@@ -32,7 +32,7 @@ module Gitlab
 
         TOKEN_RESET_MODELS = %i[Project Namespace Group Ci::Trigger Ci::Build Ci::Runner ProjectHook ErrorTracking::ProjectErrorTrackingSetting].freeze
 
-        attr_reader :relation_name, :relation_hash, :importable
+        attr_reader :relation_name, :importable
 
         def self.create(*args, **kwargs)
           new(*args, **kwargs).create
@@ -86,8 +86,6 @@ module Gitlab
 
           setup_base_models
           setup_models
-
-          return if @relation_hash.empty?
 
           generate_imported_object
         end
@@ -169,9 +167,9 @@ module Gitlab
         end
 
         def remove_encrypted_attributes!
-          return unless relation_class.respond_to?(:attr_encrypted_encrypted_attributes) && relation_class.attr_encrypted_encrypted_attributes.any?
+          return unless relation_class.respond_to?(:attr_encrypted_attributes) && relation_class.attr_encrypted_attributes.any?
 
-          relation_class.attr_encrypted_encrypted_attributes.each_key do |key|
+          relation_class.attr_encrypted_attributes.each_key do |key|
             @relation_hash[key.to_s] = nil
           end
         end
@@ -343,9 +341,7 @@ module Gitlab
 
         def existing_object?
           strong_memoize(:_existing_object) do
-            self.class.existing_object_relations.include?(@relation_name) ||
-              self.class.existing_object_relations.include?(@relation_sym) ||
-              unique_relation?
+            self.class.existing_object_relations.include?(@relation_name) || unique_relation?
           end
         end
 

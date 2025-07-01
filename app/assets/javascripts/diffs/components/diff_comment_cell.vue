@@ -1,6 +1,6 @@
 <script>
-import { mapActions } from 'pinia';
-import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
+// eslint-disable-next-line no-restricted-imports
+import { mapActions } from 'vuex';
 import DiffDiscussionReply from './diff_discussion_reply.vue';
 import DiffDiscussions from './diff_discussions.vue';
 import DiffLineNoteForm from './diff_line_note_form.vue';
@@ -42,7 +42,7 @@ export default {
     },
   },
   methods: {
-    ...mapActions(useLegacyDiffs, ['showCommentForm']),
+    ...mapActions('diffs', ['showCommentForm']),
   },
 };
 </script>

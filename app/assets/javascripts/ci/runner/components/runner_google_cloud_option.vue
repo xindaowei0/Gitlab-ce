@@ -1,4 +1,5 @@
 <script>
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { GOOGLE_CLOUD_PLATFORM, GOOGLE_KUBERNETES_ENGINE } from '../constants';
 import RunnerPlatformsRadio from './runner_platforms_radio.vue';
 
@@ -9,6 +10,7 @@ export default {
   components: {
     RunnerPlatformsRadio,
   },
+  mixins: [glFeatureFlagsMixin()],
   model: {
     event: 'input',
     prop: 'checked',
@@ -18,6 +20,11 @@ export default {
       type: String,
       required: false,
       default: null,
+    },
+    displayGkeRegistration: {
+      type: Boolean,
+      required: false,
+      default: false,
     },
   },
 };
@@ -38,6 +45,7 @@ export default {
         <!-- eslint-enable @gitlab/vue-require-i18n-strings -->
       </runner-platforms-radio>
       <runner-platforms-radio
+        v-if="displayGkeRegistration"
         :checked="checked"
         :value="$options.GOOGLE_KUBERNETES_ENGINE"
         @input="$emit('input', $event)"

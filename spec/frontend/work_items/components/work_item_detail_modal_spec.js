@@ -65,7 +65,6 @@ describe('WorkItemDetailModal component', () => {
         reportAbusePath: 'report/abuse',
         groupPath: '',
         hasSubepicsFeature: false,
-        hasLinkedItemsEpicsFeature: true,
       },
       stubs: {
         GlModal,
@@ -82,11 +81,9 @@ describe('WorkItemDetailModal component', () => {
       isModal: true,
       workItemId,
       workItemIid: '1',
-      workItemFullPath: '',
-      newCommentTemplatePaths: [],
+      modalWorkItemFullPath: '',
       isDrawer: false,
       modalIsGroup: null,
-      isBoard: false,
     });
   });
 

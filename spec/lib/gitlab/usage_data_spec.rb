@@ -80,7 +80,7 @@ RSpec.describe Gitlab::UsageData, :aggregate_failures, feature_category: :servic
   describe 'usage_activity_by_stage_package' do
     it 'includes accurate usage_activity_by_stage data' do
       for_defined_days_back do
-        create(:project, packages: [create(:generic_package)])
+        create(:project, packages: [create(:package)] )
       end
 
       expect(described_class.usage_activity_by_stage_package({})).to eq(
@@ -185,13 +185,6 @@ RSpec.describe Gitlab::UsageData, :aggregate_failures, feature_category: :servic
 
   describe 'usage_activity_by_stage_manage' do
     let_it_be(:error_rate) { Gitlab::Database::PostgresHll::BatchDistinctCounter::ERROR_RATE }
-    let(:omniauth_providers) do
-      [
-        double('provider', name: 'google_oauth2'),
-        double('provider', name: 'ldapmain'),
-        double('provider', name: 'group_saml')
-      ]
-    end
 
     it 'includes accurate usage_activity_by_stage data' do
       stub_config(
@@ -256,6 +249,9 @@ RSpec.describe Gitlab::UsageData, :aggregate_failures, feature_category: :servic
           create(:project, import_type: type, creator_id: user.id)
         end
 
+        jira_project = create(:project, creator_id: user.id)
+        create(:jira_import_state, :finished, project: jira_project)
+
         create(:issue_csv_import, user: user)
 
         group = create(:group)
@@ -289,6 +285,14 @@ RSpec.describe Gitlab::UsageData, :aggregate_failures, feature_category: :servic
           }
         }
       )
+    end
+
+    def omniauth_providers
+      [
+        double('provider', name: 'google_oauth2'),
+        double('provider', name: 'ldapmain'),
+        double('provider', name: 'group_saml')
+      ]
     end
   end
 
@@ -459,6 +463,21 @@ RSpec.describe Gitlab::UsageData, :aggregate_failures, feature_category: :servic
       count_data = subject[:counts]
 
       expect(count_data[:projects]).to eq(4)
+      expect(count_data[:projects_asana_active]).to eq(0)
+      expect(count_data[:projects_prometheus_active]).to eq(1)
+      expect(count_data[:projects_jenkins_active]).to eq(1)
+      expect(count_data[:projects_jira_active]).to eq(4)
+      expect(count_data[:jira_imports_projects_count]).to eq(2)
+      expect(count_data[:jira_imports_total_imported_count]).to eq(3)
+      expect(count_data[:jira_imports_total_imported_issues_count]).to eq(13)
+      expect(count_data[:projects_slack_active]).to eq(2)
+      expect(count_data[:projects_slack_slash_commands_active]).to eq(1)
+      expect(count_data[:projects_custom_issue_tracker_active]).to eq(1)
+      expect(count_data[:projects_mattermost_active]).to eq(1)
+      expect(count_data[:groups_mattermost_active]).to eq(1)
+      expect(count_data[:instances_mattermost_active]).to eq(1)
+      expect(count_data[:projects_inheriting_mattermost_active]).to eq(1)
+      expect(count_data[:groups_inheriting_slack_active]).to eq(1)
       expect(count_data[:projects_with_repositories_enabled]).to eq(3)
       expect(count_data[:projects_with_error_tracking_enabled]).to eq(1)
       expect(count_data[:projects_with_enabled_alert_integrations]).to eq(1)

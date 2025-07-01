@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Repositories
-  class GitHttpController < ::Repositories::GitHttpClientController
+  class GitHttpController < Repositories::GitHttpClientController
     include WorkhorseRequest
 
     before_action :access_check
@@ -13,10 +13,7 @@ module Repositories
     rescue_from Gitlab::GitAccessProject::CreationError, with: :render_422_with_exception
     rescue_from Gitlab::GitAccess::TimeoutError, with: :render_503_with_exception
     rescue_from GRPC::Unavailable do |e|
-      render_503_with_exception(
-        e,
-        message: 'The git server, Gitaly, is not available at this time. Please contact your administrator.'
-      )
+      render_503_with_exception(e, message: 'The git server, Gitaly, is not available at this time. Please contact your administrator.')
     end
 
     # GET /foo/bar.git/info/refs?service=git-upload-pack (git pull)
@@ -152,4 +149,4 @@ module Repositories
   end
 end
 
-::Repositories::GitHttpController.prepend_mod_with('Repositories::GitHttpController')
+Repositories::GitHttpController.prepend_mod_with('Repositories::GitHttpController')

@@ -15,7 +15,7 @@ import { OPERATORS_IS } from '~/vue_shared/components/filtered_search_bar/consta
 import { stubComponent } from 'helpers/stub_component';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { todosGroupsResponse } from '../../mock_data';
-//
+
 Vue.use(VueApollo);
 
 jest.mock('~/alert');
@@ -85,6 +85,7 @@ describe('GroupToken', () => {
 
   const itRendersToken = (group) => {
     const [tokenName, , tokenValue] = findGlFilteredSearchTokenSegments().wrappers;
+
     expect(tokenName.text()).toBe(mockToken.title);
     expect(tokenValue.text()).toBe(group.name);
   };
@@ -169,10 +170,14 @@ describe('GroupToken', () => {
         }),
       },
     });
-    const suggestionTexts = wrapper.text();
+    const suggestionTexts = wrapper
+      .text()
+      .split('\n')
+      .map((text) => text.trim())
+      .filter(Boolean);
 
-    todosGroupsResponse.data.currentUser.groups.nodes.forEach((group) => {
-      expect(suggestionTexts).toContain(group.fullName);
+    todosGroupsResponse.data.currentUser.groups.nodes.forEach((group, i) => {
+      expect(suggestionTexts[i]).toBe(group.fullName);
     });
   });
 
@@ -181,22 +186,6 @@ describe('GroupToken', () => {
     createComponent({
       props: {
         value: { data: String(getIdFromGraphQLId(selectedGroup.id)) },
-      },
-    });
-    await waitForPromises();
-
-    itRendersToken(selectedGroup);
-  });
-
-  it("renders the selected group's token without prefix", async () => {
-    const selectedGroup = todosGroupsResponse.data.currentUser.groups.nodes[0];
-    createComponent({
-      props: {
-        value: { data: String(getIdFromGraphQLId(selectedGroup.id)) },
-        config: {
-          ...mockToken,
-          skipIdPrefix: true,
-        },
       },
     });
     await waitForPromises();

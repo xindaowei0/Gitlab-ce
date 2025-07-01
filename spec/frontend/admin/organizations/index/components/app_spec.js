@@ -32,15 +32,13 @@ describe('AdminOrganizationsIndexApp', () => {
 
   const successHandler = jest.fn().mockResolvedValue(organizationsGraphQlResponse);
 
-  const createComponent = ({ handler = successHandler, provide = {} } = {}) => {
+  const createComponent = (handler = successHandler) => {
     mockApollo = createMockApollo([[organizationsQuery, handler]]);
 
     wrapper = shallowMountExtended(OrganizationsIndexApp, {
       apolloProvider: mockApollo,
       provide: {
         newOrganizationUrl: MOCK_NEW_ORG_URL,
-        canCreateOrganization: true,
-        ...provide,
       },
     });
   };
@@ -91,7 +89,7 @@ describe('AdminOrganizationsIndexApp', () => {
 
   describe('when API call is loading', () => {
     beforeEach(() => {
-      createComponent({ handler: jest.fn().mockReturnValue(new Promise(() => {})) });
+      createComponent(jest.fn().mockReturnValue(new Promise(() => {})));
     });
 
     itRendersHeaderText();
@@ -121,9 +119,11 @@ describe('AdminOrganizationsIndexApp', () => {
     });
   });
 
-  describe('when `canCreateOrganization` is false', () => {
+  describe('when `allowOrganizationCreation` feature flag is disabled', () => {
     beforeEach(() => {
-      createComponent({ provide: { canCreateOrganization: false } });
+      gon.features = { allowOrganizationCreation: false };
+
+      createComponent();
       return waitForPromises();
     });
 
@@ -132,13 +132,13 @@ describe('AdminOrganizationsIndexApp', () => {
 
   describe('when API call is successful and returns no organizations', () => {
     beforeEach(async () => {
-      createComponent({
-        handler: jest.fn().mockResolvedValue({
+      createComponent(
+        jest.fn().mockResolvedValue({
           data: {
             organizations: organizationEmpty,
           },
         }),
-      });
+      );
       await waitForPromises();
     });
 
@@ -158,7 +158,7 @@ describe('AdminOrganizationsIndexApp', () => {
     const error = new Error();
 
     beforeEach(async () => {
-      createComponent({ handler: jest.fn().mockRejectedValue(error) });
+      createComponent(jest.fn().mockRejectedValue(error));
       await waitForPromises();
     });
 

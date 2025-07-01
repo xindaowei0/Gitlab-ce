@@ -7,7 +7,7 @@ import { joinPaths } from '~/lib/utils/url_utility';
  * Group 2:  blob
  * Group 3: /test/spec/utils_spec.js
  */
-const getNamespaceTargetRegex = (ref) => new RegExp(`(/-/(blob|tree)|/blob)/${ref}/(.*)`);
+const getNamespaceTargetRegex = (ref) => new RegExp(`(/-/(blob|tree))/${ref}/(.*)`);
 
 /**
  * Generates a ref destination path based on the selected ref and current path.
@@ -18,7 +18,6 @@ const getNamespaceTargetRegex = (ref) => new RegExp(`(/-/(blob|tree)|/blob)/${re
 export function generateRefDestinationPath(projectRootPath, ref, selectedRef) {
   const url = new URL(window.location.href);
   const currentPath = url.pathname;
-  const encodedHash = '%23';
   let refType = null;
   let namespace = '/-/tree';
   let target;
@@ -39,12 +38,7 @@ export function generateRefDestinationPath(projectRootPath, ref, selectedRef) {
   if (match) {
     [, namespace, , target] = match;
   }
-  url.pathname = joinPaths(
-    projectRootPath,
-    namespace,
-    encodeURI(actualRef).replace(/#/g, encodedHash),
-    target,
-  );
+  url.pathname = joinPaths(projectRootPath, namespace, actualRef, target);
 
   return url.toString();
 }

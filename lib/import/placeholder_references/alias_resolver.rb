@@ -30,22 +30,19 @@ module Import
         "Ci::Bridge" => {
           1 => {
             model: Ci::Bridge,
-            columns: { "user_id" => "user_id", "erased_by_id" => "erased_by_id" },
-            columns_ignored_on_deletion: %w[user_id erased_by_id]
+            columns: { "user_id" => "user_id" }
           }
         },
         "Ci::Build" => {
           1 => {
             model: Ci::Build,
-            columns: { "user_id" => "user_id", "erased_by_id" => "erased_by_id" },
-            columns_ignored_on_deletion: %w[user_id erased_by_id]
+            columns: { "user_id" => "user_id", "erased_by_id" => "erased_by_id" }
           }
         },
         "Ci::Pipeline" => {
           1 => {
             model: Ci::Pipeline,
-            columns: { "user_id" => "user_id" },
-            columns_ignored_on_deletion: %w[user_id]
+            columns: { "user_id" => "user_id" }
           }
         },
         "Ci::PipelineSchedule" => {
@@ -77,8 +74,7 @@ module Import
         "Event" => {
           1 => {
             model: Event,
-            columns: { "author_id" => "author_id" },
-            columns_ignored_on_deletion: %w[author_id]
+            columns: { "author_id" => "author_id" }
           }
         },
         "Epic" => {
@@ -92,8 +88,7 @@ module Import
         "GenericCommitStatus" => {
           1 => {
             model: GenericCommitStatus,
-            columns: { "user_id" => "user_id", "erased_by_id" => "erased_by_id" },
-            columns_ignored_on_deletion: %w[user_id erased_by_id]
+            columns: { "user_id" => "user_id" }
           }
         },
         "LegacyDiffNote" => {
@@ -107,8 +102,7 @@ module Import
           1 => {
             model: Issue,
             columns: { "author_id" => "author_id", "updated_by_id" => "updated_by_id",
-                       "closed_by_id" => "closed_by_id", "last_edited_by_id" => "last_edited_by_id" },
-            columns_ignored_on_deletion: %w[last_edited_by_id]
+                       "closed_by_id" => "closed_by_id", "last_edited_by_id" => "last_edited_by_id" }
           }
         },
         "IssueAssignee" => {
@@ -216,13 +210,6 @@ module Import
             columns: { "user_id" => "user_id" }
           }
         },
-        "Vulnerability" => {
-          1 => {
-            model: Vulnerability,
-            columns: { "author_id" => "author_id", "resolved_by_id" => "resolved_by_id",
-                       "dismissed_by_id" => "dismissed_by_id", "confirmed_by_id" => "confirmed_by_id" }
-          }
-        },
         "WorkItem" => {
           1 => {
             model: WorkItem,
@@ -250,9 +237,9 @@ module Import
         aliased_model = aliases.dig(model, version, :model)
         return aliased_model if aliased_model.present?
 
-        track_error_for_missing(model:, version:)
+        track_error_for_missing(model: model, version: version)
 
-        model.safe_constantize || (raise missing_alias_error(model:, version:))
+        model.safe_constantize
       end
 
       def aliased_column(model, column, version:)
@@ -270,15 +257,11 @@ module Import
           .map { |data| [data[:model], data] }
       end
 
-      private_class_method def self.missing_alias_error(model:, column: nil, version: nil)
+      private_class_method def self.track_error_for_missing(model:, column: nil, version: nil)
         message = "ALIASES must be extended to include #{model}"
         message += ".#{column}" if column
         message += " for version #{version}" if version
-        MissingAlias.new(message)
-      end
-
-      private_class_method def self.track_error_for_missing(model:, column: nil, version: nil)
-        Gitlab::ErrorTracking.track_and_raise_for_dev_exception(missing_alias_error(model:, column:, version:))
+        Gitlab::ErrorTracking.track_and_raise_for_dev_exception(MissingAlias.new(message))
       end
     end
   end

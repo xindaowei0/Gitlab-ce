@@ -26,7 +26,7 @@ export default {
   VISIT_DOCS_EVENT,
   DEPLOYMENT_TARGET_LABEL,
   selectId: 'deployment-target-select',
-  helpPageUrl: helpPagePath('user/clusters/agent/_index'),
+  helpPageUrl: helpPagePath('user/clusters/agent/index'),
   components: {
     GlFormGroup,
     GlFormSelect,
@@ -42,7 +42,7 @@ export default {
   },
   computed: {
     isK8sOptionSelected() {
-      return this.selectedTarget === K8S_OPTION.value;
+      return this.selectedTarget === K8S_OPTION;
     },
   },
   mounted() {

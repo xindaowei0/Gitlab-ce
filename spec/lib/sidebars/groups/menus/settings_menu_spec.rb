@@ -35,12 +35,12 @@ RSpec.describe Sidebars::Groups::Menus::SettingsMenu, :with_license, feature_cat
     subject { menu.renderable_items.find { |e| e.item_id == item_id } }
 
     shared_examples 'access rights checks' do
-      it { is_expected.not_to be_nil }
+      specify { is_expected.not_to be_nil }
 
       context 'when the user does not have access' do
         let(:user) { nil }
 
-        it { is_expected.to be_nil }
+        specify { is_expected.to be_nil }
       end
     end
 
@@ -52,6 +52,12 @@ RSpec.describe Sidebars::Groups::Menus::SettingsMenu, :with_license, feature_cat
 
     describe 'Integrations menu' do
       let(:item_id) { :integrations }
+
+      it_behaves_like 'access rights checks'
+    end
+
+    describe 'Projects menu' do
+      let(:item_id) { :group_projects }
 
       it_behaves_like 'access rights checks'
     end
@@ -90,7 +96,7 @@ RSpec.describe Sidebars::Groups::Menus::SettingsMenu, :with_license, feature_cat
       describe 'when packages feature is disabled' do
         let(:packages_enabled) { false }
 
-        it { is_expected.to be_nil }
+        specify { is_expected.to be_nil }
       end
 
       describe 'when packages feature is enabled' do

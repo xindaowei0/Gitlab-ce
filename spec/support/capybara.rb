@@ -44,18 +44,8 @@ Capybara.register_driver :chrome do |app|
 
   options.add_argument("disable-search-engine-choice-screen")
 
-  unless ENV['WEBDRIVER_HEADLESS'] =~ /^(false|no|0)$/i || ENV['CHROME_HEADLESS'] =~ /^(false|no|0)$/i
-    # Run headless by default unless WEBDRIVER_HEADLESS specified
-    options.add_argument("headless")
-
-    # Chrome may not run `requestAnimationFrame` callbacks when running multiple test cases in headless
-    # mode due to background tab optimizations. We can disable some troublesome optimizations below.
-    # See https://github.com/teamcapybara/capybara/issues/2796#issuecomment-2678172710
-
-    # Normally, Chrome will treat a 'foreground' tab instead as backgrounded if the surrounding window is occluded (aka
-    # visually covered) by another window. This flag disables that.
-    options.add_argument("disable-backgrounding-occluded-windows")
-  end
+  # Run headless by default unless WEBDRIVER_HEADLESS specified
+  options.add_argument("headless") unless ENV['WEBDRIVER_HEADLESS'] =~ /^(false|no|0)$/i || ENV['CHROME_HEADLESS'] =~ /^(false|no|0)$/i
 
   # Disable /dev/shm use in CI. See https://gitlab.com/gitlab-org/gitlab/issues/4252
   options.add_argument("disable-dev-shm-usage") if ENV['CI'] || ENV['CI_SERVER']
@@ -185,13 +175,6 @@ RSpec.configure do |config|
     Sidekiq::Worker.skipping_transaction_check { example.run }
   end
 
-  # When transactional tests are enabled, we may run into issues with
-  # Gitlab::ExclusiveLease which is not expected to be run within transactions.
-  # These leases may be required when polling the merge request end point causing
-  # the MR to recheck the mergeability status
-  config.around(:each, :js) do |example|
-    Gitlab::ExclusiveLease.skipping_transaction_check { example.run }
-  end
   # The :capybara_ignore_server_errors metadata means unhandled exceptions raised
   # by the application under test will not necessarily fail the server. This is
   # useful when testing conditions that are expected to raise a 500 error in

@@ -17,23 +17,13 @@ module Import
       # returned. In this case SourceUsersMapper#map returns a class that responds
       # to [].
       class MockedHash
-        include Gitlab::Utils::StrongMemoize
-
-        def initialize(source_user_mapper, source_ghost_user_id)
+        def initialize(source_user_mapper)
           @source_user_mapper = source_user_mapper
-          @source_ghost_user_id = source_ghost_user_id
         end
 
         def [](user_identifier)
-          return ghost_user_id if @source_ghost_user_id.to_s == user_identifier.to_s
-
-          @source_user_mapper.find_source_user(user_identifier)&.mapped_user_id
+          @source_user_mapper.find_source_user(user_identifier).mapped_user_id
         end
-
-        def ghost_user_id
-          Users::Internal.ghost.id
-        end
-        strong_memoize_attr :ghost_user_id
       end
 
       def initialize(context:)
@@ -41,18 +31,20 @@ module Import
       end
 
       def map
-        @map ||= MockedHash.new(source_user_mapper, source_ghost_user_id)
+        @map ||= MockedHash.new(source_user_mapper)
       end
 
-      def include?(user_identifier)
-        !!map[user_identifier]
+      # Import::SourceUser with the respective user_identifier will always
+      # exist since they are created beforehand.
+      def include?(_user_identifier)
+        true
       end
 
       private
 
       attr_reader :context
 
-      delegate :source_user_mapper, :source_ghost_user_id, to: :context
+      delegate :source_user_mapper, to: :context
     end
   end
 end

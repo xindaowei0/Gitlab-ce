@@ -20,14 +20,14 @@ jest.mock('~/lib/utils/common_utils', () => ({
 describe('Job Log', () => {
   let wrapper;
   let actions;
-  let initialState;
+  let state;
   let store;
   let toggleCollapsibleLineMock;
 
   Vue.use(Vuex);
 
   const createComponent = (props) => {
-    store = new Vuex.Store({ actions, state: initialState });
+    store = new Vuex.Store({ actions, state });
 
     wrapper = mount(Log, {
       provide: {
@@ -49,7 +49,7 @@ describe('Job Log', () => {
 
     const { lines, sections } = logLinesParser(mockJobLog);
 
-    initialState = {
+    state = {
       jobLog: lines,
       jobLogSections: sections,
     };
@@ -102,8 +102,7 @@ describe('Job Log', () => {
       });
 
       it('hides duration', () => {
-        initialState.jobLogSections['resolve-secrets'].hideDuration = true;
-
+        state.jobLogSections['resolve-secrets'].hideDuration = true;
         createComponent();
 
         expect(findLineHeader().props('duration')).toBe('00:00');
@@ -113,7 +112,7 @@ describe('Job Log', () => {
 
     describe('when a section is collapsed', () => {
       beforeEach(() => {
-        initialState.jobLogSections['prepare-executor'].isClosed = true;
+        state.jobLogSections['prepare-executor'].isClosed = true;
 
         createComponent();
       });
@@ -154,21 +153,20 @@ describe('Job Log', () => {
 
       it('scrolls to line number', async () => {
         createComponent();
-        await waitForPromises();
 
-        wrapper.vm.$store.state.jobLog = logLinesParser(mockJobLog, [], '#L6').lines;
+        state.jobLog = logLinesParser(mockJobLog, [], '#L6').lines;
         await waitForPromises();
 
         expect(scrollToElement).toHaveBeenCalledTimes(1);
 
-        wrapper.vm.$store.state.jobLog = logLinesParser(mockJobLog, [], '#L6').lines;
+        state.jobLog = logLinesParser(mockJobLog, [], '#L6').lines;
         await waitForPromises();
 
         expect(scrollToElement).toHaveBeenCalledTimes(1);
       });
 
       it('line number within collapsed section is visible', () => {
-        initialState.jobLog = logLinesParser(mockJobLog, [], '#L6').lines;
+        state.jobLog = logLinesParser(mockJobLog, [], '#L6').lines;
 
         createComponent();
 

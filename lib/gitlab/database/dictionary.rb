@@ -102,10 +102,6 @@ module Gitlab
           data['gitlab_schema']
         end
 
-        def table_size
-          data['table_size'] || 'unknown'
-        end
-
         def sharding_key
           data['sharding_key']
         end
@@ -161,9 +157,9 @@ module Gitlab
         attr_reader :file_path, :data
 
         def help_page_url
-          # rubocop:disable Gitlab/DocumentationLinks/HardcodedUrl -- link directly to docs.gitlab.com, always
+          # rubocop:disable Gitlab/DocUrl -- link directly to docs.gitlab.com, always
           'https://docs.gitlab.com/ee/development/database/database_dictionary.html'
-          # rubocop:enable Gitlab/DocumentationLinks/HardcodedUrl
+          # rubocop:enable Gitlab/DocUrl
         end
       end
     end

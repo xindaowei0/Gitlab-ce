@@ -14,8 +14,7 @@ RSpec.describe WorkItems::ParentLinks::ReorderService, feature_category: :portfo
     let(:parent_link_class) { WorkItems::ParentLink }
     let(:user) { guest }
     let(:params) { { target_issuable: work_item } }
-    # be_between only works when the lower value is the first in the array
-    let(:relative_range) { [top_adjacent, last_adjacent].map(&:parent_link).map(&:relative_position).sort }
+    let(:relative_range) { [top_adjacent, last_adjacent].map(&:parent_link).map(&:relative_position) }
 
     subject(:reorder) { described_class.new(parent, user, params).execute }
 
@@ -66,7 +65,6 @@ RSpec.describe WorkItems::ParentLinks::ReorderService, feature_category: :portfo
       it_behaves_like 'update service that triggers GraphQL work_item_updated subscription' do
         let(:update_subject) { parent }
         let(:execute_service) { subject }
-        let(:trigger_call_counter) { call_counter_nested }
       end
     end
 
@@ -95,9 +93,7 @@ RSpec.describe WorkItems::ParentLinks::ReorderService, feature_category: :portfo
         let(:base_param) { { target_issuable: work_item } }
 
         shared_examples 'updates hierarchy order without notes' do
-          it_behaves_like 'processes ordered hierarchy' do
-            let(:call_counter_nested) { 1 }
-          end
+          it_behaves_like 'processes ordered hierarchy'
 
           it 'keeps relationships', :aggregate_failures do
             expect { subject }.to not_change { parent_link_class.count }
@@ -126,9 +122,7 @@ RSpec.describe WorkItems::ParentLinks::ReorderService, feature_category: :portfo
 
     context 'when new parent is assigned' do
       shared_examples 'updates hierarchy order and creates notes' do
-        it_behaves_like 'processes ordered hierarchy' do
-          let(:call_counter_nested) { call_counter }
-        end
+        it_behaves_like 'processes ordered hierarchy'
 
         it 'creates notes', :aggregate_failures do
           subject
@@ -144,17 +138,13 @@ RSpec.describe WorkItems::ParentLinks::ReorderService, feature_category: :portfo
         context 'when moving before adjacent work item' do
           let(:params) { base_param.merge({ adjacent_work_item: last_adjacent, relative_position: 'BEFORE' }) }
 
-          it_behaves_like 'updates hierarchy order and creates notes' do
-            let(:call_counter) { 2 }
-          end
+          it_behaves_like 'updates hierarchy order and creates notes'
         end
 
         context 'when moving after adjacent work item' do
           let(:params) { base_param.merge({ adjacent_work_item: top_adjacent, relative_position: 'AFTER' }) }
 
-          it_behaves_like 'updates hierarchy order and creates notes' do
-            let(:call_counter) { 2 }
-          end
+          it_behaves_like 'updates hierarchy order and creates notes'
         end
 
         context 'when previous parent was in place' do
@@ -166,17 +156,13 @@ RSpec.describe WorkItems::ParentLinks::ReorderService, feature_category: :portfo
           context 'when moving before adjacent work item' do
             let(:params) { base_param.merge({ adjacent_work_item: last_adjacent, relative_position: 'BEFORE' }) }
 
-            it_behaves_like 'updates hierarchy order and creates notes' do
-              let(:call_counter) { 2 }
-            end
+            it_behaves_like 'updates hierarchy order and creates notes'
           end
 
           context 'when moving after adjacent work item' do
             let(:params) { base_param.merge({ adjacent_work_item: top_adjacent, relative_position: 'AFTER' }) }
 
-            it_behaves_like 'updates hierarchy order and creates notes' do
-              let(:call_counter) { 2 }
-            end
+            it_behaves_like 'updates hierarchy order and creates notes'
           end
         end
       end

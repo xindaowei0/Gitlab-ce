@@ -16,7 +16,7 @@ export default {
   ITEM_EMPTY: {
     id: 'empty',
     text: s__('Organization|No organizations available to switch to.'),
-    extraAttrs: { disabled: true, class: '!gl-shadow-none gl-text-subtle' },
+    extraAttrs: { disabled: true, class: '!gl-shadow-none gl-text-secondary' },
   },
   i18n: {
     currentOrganization: s__('Organization|Current organization'),
@@ -26,7 +26,7 @@ export default {
     ),
     learnMore: __('Learn more'),
   },
-  switchingOrganizationsDocsPath: helpPagePath('user/organization/_index.md', {
+  switchingOrganizationsDocsPath: helpPagePath('user/organization/index.md', {
     anchor: 'switch-organizations',
   }),
   components: { GlDisclosureDropdown, GlAvatar, GlIcon, GlLoadingIcon, GlLink },
@@ -132,7 +132,7 @@ export default {
   <gl-disclosure-dropdown :items="items" class="gl-block" placement="bottom" @shown="onShown">
     <template #toggle>
       <button
-        class="user-bar-button organization-switcher-button gl-flex gl-w-full gl-items-center gl-gap-3 gl-rounded-base gl-border-none gl-p-2 gl-text-left gl-leading-1"
+        class="user-bar-button organization-switcher-button gl-flex gl-w-full gl-items-center gl-gap-3 gl-rounded-base gl-border-none gl-p-3 gl-text-left gl-leading-1"
         data-testid="toggle-button"
       >
         <gl-avatar
@@ -150,7 +150,7 @@ export default {
     <template #list-item="{ item }">
       <gl-loading-icon v-if="item.id === $options.ITEM_LOADING.id" />
       <span v-else-if="item.id === $options.ITEM_EMPTY.id">{{ item.text }}</span>
-      <div v-else class="-gl-m-2 gl-flex gl-items-center gl-gap-3">
+      <div v-else class="gl-flex gl-items-center gl-gap-3">
         <gl-avatar
           :size="24"
           :shape="$options.AVATAR_SHAPE_OPTION_RECT"
@@ -168,13 +168,11 @@ export default {
           {{ $options.i18n.switchOrganizations }}
         </div>
         <div class="gl-py-3">
-          <p class="gl-m-0 gl-text-sm gl-text-subtle">
+          <p class="gl-m-0 gl-text-sm gl-text-secondary">
             {{ $options.i18n.switchingNotSupportedMessage }}
-            <gl-link
-              class="gl-text-sm"
-              :href="$options.switchingOrganizationsDocsPath"
-              data-testid="switching-docs-link"
-              >{{ $options.i18n.learnMore }}</gl-link
+            <gl-link class="gl-text-sm" :href="$options.switchingOrganizationsDocsPath">{{
+              $options.i18n.learnMore
+            }}</gl-link
             >.
           </p>
         </div>

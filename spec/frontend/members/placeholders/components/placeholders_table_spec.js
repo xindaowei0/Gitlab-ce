@@ -26,19 +26,10 @@ import {
   PLACEHOLDER_SORT_SOURCE_NAME_ASC,
   PLACEHOLDER_SORT_SOURCE_NAME_DESC,
   PLACEHOLDER_SORT_STATUS_ASC,
-  PLACEHOLDER_SORT_ID_ASC,
 } from '~/import_entities/import_groups/constants';
 
-import HelpPopover from '~/vue_shared/components/help_popover.vue';
-
 import importSourceUsersQuery from '~/members/placeholders/graphql/queries/import_source_users.query.graphql';
-
-import { localeDateFormat } from '~/lib/utils/datetime/locale_dateformat';
-import {
-  importSourceUserCreatedAt,
-  mockSourceUsersQueryResponse,
-  mockSourceUsers,
-} from '../mock_data';
+import { mockSourceUsersQueryResponse, mockSourceUsers } from '../mock_data';
 
 Vue.use(Vuex);
 Vue.use(VueApollo);
@@ -122,7 +113,7 @@ describe('PlaceholdersTable', () => {
 
     it('creates an alert', () => {
       expect(createAlert).toHaveBeenCalledWith({
-        message: 'Placeholder users could not be fetched.',
+        message: 'There was a problem fetching placeholder users.',
       });
     });
   });
@@ -156,7 +147,6 @@ describe('PlaceholdersTable', () => {
       expect(findTableFields()).toEqual([
         'Placeholder user',
         'Source',
-        'Created at',
         'Reassignment status',
         'Reassign placeholder to',
       ]);
@@ -175,37 +165,12 @@ describe('PlaceholdersTable', () => {
       expect(avatar.attributes('src')).toBe(placeholderUser.avatarUrl);
     });
 
-    describe('when the source user exists', () => {
-      it('renders source info', async () => {
-        await waitForPromises();
+    it('renders source info', async () => {
+      await waitForPromises();
 
-        expect(findTableRows().at(0).text()).toContain(mockSourceUsers[0].sourceHostname);
-        expect(findTableRows().at(0).text()).toContain(mockSourceUsers[0].sourceName);
-        expect(findTableRows().at(0).text()).toContain(`@${mockSourceUsers[0].sourceUsername}`);
-      });
-
-      it('does not render the source user id', async () => {
-        await waitForPromises();
-
-        expect(findTableRows().at(0).text()).not.toContain('User ID');
-      });
-    });
-
-    describe('when the source user does not exist', () => {
-      it('renders the source user id', async () => {
-        await waitForPromises();
-
-        expect(findTableRows().at(6).text()).toContain(
-          `User ID: ${mockSourceUsers[6].sourceUserIdentifier}`,
-        );
-      });
-
-      it('renders a help popover', async () => {
-        await waitForPromises();
-
-        const helpPopover = findTableRows().at(6).findComponent(HelpPopover);
-        expect(helpPopover.exists()).toBe(true);
-      });
+      expect(findTableRows().at(0).text()).toContain(mockSourceUsers[0].sourceHostname);
+      expect(findTableRows().at(0).text()).toContain(mockSourceUsers[0].sourceName);
+      expect(findTableRows().at(0).text()).toContain(`@${mockSourceUsers[0].sourceUsername}`);
     });
 
     it('renders status badge with tooltip', async () => {
@@ -216,16 +181,7 @@ describe('PlaceholdersTable', () => {
       const badgeTooltip = getBinding(badge.element, 'gl-tooltip');
 
       expect(badge.text()).toBe('Not started');
-      expect(badgeTooltip.value).toBe('Reassignment not started.');
-    });
-
-    it('renders the createdAt date in correct format', async () => {
-      await waitForPromises();
-      const firstRow = findTableRows().at(0);
-      const expectedDateTime = localeDateFormat.asDateTime.format(
-        new Date(importSourceUserCreatedAt),
-      );
-      expect(firstRow.find('[aria-colindex="3"]').text()).toBe(expectedDateTime);
+      expect(badgeTooltip.value).toBe('Reassignment has not started.');
     });
 
     it('renders avatar for placeholderUser when item status is KEEP_AS_PLACEHOLDER', async () => {
@@ -463,18 +419,6 @@ describe('PlaceholdersTable', () => {
         }),
       );
     });
-
-    it('to time created, it refetches data using the created_at sort option', async () => {
-      expect(sourceUsersQueryHandler).toHaveBeenCalledTimes(1);
-      await wrapper.setProps({ querySort: PLACEHOLDER_SORT_ID_ASC });
-
-      expect(sourceUsersQueryHandler).toHaveBeenCalledTimes(2);
-      expect(sourceUsersQueryHandler).toHaveBeenCalledWith(
-        expect.objectContaining({
-          sort: PLACEHOLDER_SORT_ID_ASC,
-        }),
-      );
-    });
   });
 
   describe('correctly filters users with failed status', () => {
@@ -537,7 +481,6 @@ describe('PlaceholdersTable', () => {
       expect(findTableFields()).toEqual([
         'Placeholder user',
         'Source',
-        'Created at',
         'Reassignment status',
         'Reassigned to',
       ]);

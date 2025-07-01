@@ -1,6 +1,7 @@
 <script>
-import { GlSprintf, GlIcon, GlButton } from '@gitlab/ui';
-import { mapState } from 'pinia';
+import { GlSprintf, GlIcon } from '@gitlab/ui';
+// eslint-disable-next-line no-restricted-imports
+import { mapGetters } from 'vuex';
 import { IMAGE_DIFF_POSITION_TYPE } from '~/diffs/constants';
 import { sprintf, __ } from '~/locale';
 import {
@@ -8,15 +9,12 @@ import {
   getEndLineNumber,
   getLineClasses,
 } from '~/notes/components/multiline_comment_utils';
-import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
-import { useNotes } from '~/notes/store/legacy_notes';
 import resolvedStatusMixin from '../mixins/resolved_status';
 
 export default {
   components: {
     GlIcon,
     GlSprintf,
-    GlButton,
   },
   mixins: [resolvedStatusMixin],
   props: {
@@ -24,10 +22,14 @@ export default {
       type: Object,
       required: true,
     },
+    isLast: {
+      type: Boolean,
+      required: true,
+    },
   },
   computed: {
-    ...mapState(useLegacyDiffs, ['getDiffFileByHash']),
-    ...mapState(useNotes, ['getDiscussion']),
+    ...mapGetters('diffs', ['getDiffFileByHash']),
+    ...mapGetters(['getDiscussion']),
     iconName() {
       return this.isDiffDiscussion || this.draft.line_code ? 'doc-text' : 'comment';
     },
@@ -99,14 +101,12 @@ export default {
 
 <template>
   <span>
-    <gl-button
-      variant="link"
-      class="review-preview-item-header !gl-justify-start"
-      data-testid="preview-item-header"
-      @click="$emit('click', draft)"
-    >
-      <gl-icon class="flex-shrink-0" :name="iconName" /><span class="text-nowrap gl-items-center">
-        <span class="review-preview-item-header-text block-truncated">{{ titleText }}</span>
+    <span class="review-preview-item-header">
+      <gl-icon class="flex-shrink-0" :name="iconName" />
+      <span class="text-nowrap gl-items-center gl-font-bold">
+        <span class="review-preview-item-header-text block-truncated gl-ml-2">
+          {{ titleText }}
+        </span>
         <template v-if="showLinePosition">
           <template v-if="startLineNumber === endLineNumber">
             :<span :class="getLineClasses(startLineNumber)">{{ startLineNumber }}</span>
@@ -125,7 +125,7 @@ export default {
           </gl-sprintf>
         </template>
       </span>
-    </gl-button>
+    </span>
     <span class="review-preview-item-content">
       <p>{{ content }}</p>
     </span>

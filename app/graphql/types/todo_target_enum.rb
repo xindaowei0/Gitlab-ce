@@ -11,7 +11,6 @@ module Types
     value 'PROJECT', value: 'Project', description: 'Project.'
     value 'NAMESPACE', value: 'Namespace', description: 'Namespace.'
     value 'KEY', value: 'Key', description: 'SSH key.'
-    value 'WIKIPAGEMETA', value: 'WikiPage::Meta', description: 'Wiki page.'
   end
 end
 

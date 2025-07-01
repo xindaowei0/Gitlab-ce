@@ -13,7 +13,10 @@ events:
   - name: delete_wiki_page
     filter:
       property: rdoc
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate

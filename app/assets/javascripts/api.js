@@ -1,7 +1,6 @@
 import { createAlert } from '~/alert';
 import { __ } from '~/locale';
 import { validateAdditionalProperties } from '~/tracking/utils';
-import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import axios from './lib/utils/axios_utils';
 import { joinPaths } from './lib/utils/url_utility';
 
@@ -99,6 +98,7 @@ const Api = {
   deployKeysPath: '/api/:version/deploy_keys',
   secureFilePath: '/api/:version/projects/:project_id/secure_files/:secure_file_id',
   secureFilesPath: '/api/:version/projects/:project_id/secure_files',
+  dependencyProxyPath: '/api/:version/groups/:id/dependency_proxy/cache',
   markdownPath: '/api/:version/markdown',
 
   group(groupId, callback = () => {}) {
@@ -417,7 +417,6 @@ const Api = {
       expires_at: options.expires_at,
       group_access: options.group_access,
       group_id: options.group_id,
-      member_role_id: options.member_role_id,
     });
   },
 
@@ -952,15 +951,11 @@ const Api = {
 
     const { data = {} } = { ...window.gl?.snowplowStandardContext };
     const { project_id, namespace_id } = data;
-    return axios
-      .post(
-        url,
-        { event, project_id, namespace_id, additional_properties: additionalProperties },
-        { headers },
-      )
-      .catch((error) => {
-        Sentry.captureException(error);
-      });
+    return axios.post(
+      url,
+      { event, project_id, namespace_id, additional_properties: additionalProperties },
+      { headers },
+    );
   },
 
   buildUrl(url) {
@@ -1064,6 +1059,12 @@ const Api = {
     const result = await axios.get(url);
 
     return result;
+  },
+
+  deleteDependencyProxyCacheList(groupId, options = {}) {
+    const url = Api.buildUrl(this.dependencyProxyPath).replace(':id', groupId);
+
+    return axios.delete(url, { params: { ...options } });
   },
 
   markdown(data = {}) {

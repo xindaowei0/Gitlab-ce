@@ -13,14 +13,13 @@ RSpec.describe Milestone, 'Milestoneish', factory_default: :keep do
   let_it_be(:milestone, refind: true) { create_default(:milestone, project: project) }
   let_it_be(:label1) { create(:label) }
   let_it_be(:label2) { create(:label) }
-  let_it_be(:issue, reload: true) { create(:work_item, milestone: milestone, assignees: [member], labels: [label1]) }
-  let_it_be(:security_issue_1, reload: true) { create(:work_item, :confidential, author: author, milestone: milestone, labels: [label2]) }
-  let_it_be(:security_issue_2, reload: true) { create(:work_item, :confidential, assignees: [assignee], milestone: milestone) }
-  let_it_be(:closed_issue_1, reload: true) { create(:work_item, :task, :closed, milestone: milestone) }
-  let_it_be(:closed_issue_2, reload: true) { create(:work_item, :closed, milestone: milestone) }
-  let_it_be(:closed_incident, reload: true) { create(:work_item, :incident, :closed, milestone: milestone) }
-  let_it_be(:closed_security_issue_1, reload: true) { create(:work_item, :confidential, :closed, author: author, milestone: milestone) }
-  let_it_be(:closed_security_issue_2, reload: true) { create(:work_item, :confidential, :closed, assignees: [assignee], milestone: milestone) }
+  let_it_be(:issue, reload: true) { create(:issue, milestone: milestone, assignees: [member], labels: [label1]) }
+  let_it_be(:security_issue_1, reload: true) { create(:issue, :confidential, author: author, milestone: milestone, labels: [label2]) }
+  let_it_be(:security_issue_2, reload: true) { create(:issue, :confidential, assignees: [assignee], milestone: milestone) }
+  let_it_be(:closed_issue_1, reload: true) { create(:issue, :closed, milestone: milestone) }
+  let_it_be(:closed_issue_2, reload: true) { create(:issue, :closed, milestone: milestone) }
+  let_it_be(:closed_security_issue_1, reload: true) { create(:issue, :confidential, :closed, author: author, milestone: milestone) }
+  let_it_be(:closed_security_issue_2, reload: true) { create(:issue, :confidential, :closed, assignees: [assignee], milestone: milestone) }
   let_it_be(:merge_request) { create(:merge_request, source_project: project, target_project: project, milestone: milestone) }
   let_it_be(:label_1) { create(:label, title: 'label_1', priority: 1) }
   let_it_be(:label_2) { create(:label, title: 'label_2', priority: 2) }
@@ -54,7 +53,6 @@ RSpec.describe Milestone, 'Milestoneish', factory_default: :keep do
       # by a virtual column 'highest_priority' and it will break
       # the query.
       total_issues_count = issues.opened.unassigned.length + issues.opened.assigned.length + issues.closed.length
-
       expect(issues.length).to eq(4)
       expect(total_issues_count).to eq(4)
       expect(issues.first).to eq(issue)
@@ -251,13 +249,13 @@ RSpec.describe Milestone, 'Milestoneish', factory_default: :keep do
 
   describe '#closed_issues_count' do
     it 'counts all closed issues including confidential' do
-      expect(milestone.closed_issues_count).to eq 5
+      expect(milestone.closed_issues_count).to eq 4
     end
   end
 
   describe '#total_issues_count' do
     it 'counts all issues including confidential' do
-      expect(milestone.total_issues_count).to eq 8
+      expect(milestone.total_issues_count).to eq 7
     end
   end
 

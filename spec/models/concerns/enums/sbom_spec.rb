@@ -28,8 +28,6 @@ RSpec.describe Enums::Sbom, feature_category: :dependency_management do
       'unknown-pkg-manager' | 0
       'Python (unknown)'    | 0
       :swift                | 15
-      :conda                | 16
-      :pub                  | 17
     end
 
     with_them do
@@ -64,8 +62,6 @@ RSpec.describe Enums::Sbom, feature_category: :dependency_management do
       'deb'      | false
       'wolfi'    | false
       'swift'    | true
-      'conda'    | true
-      'pub'      | true
     end
 
     with_them do
@@ -95,8 +91,6 @@ RSpec.describe Enums::Sbom, feature_category: :dependency_management do
       'cbl-mariner' | true
       'wolfi'       | true
       :swift        | false
-      :conda        | false
-      'pub'         | false
     end
 
     with_them do

@@ -11,10 +11,6 @@ RSpec.describe 'Triggers', :js, feature_category: :continuous_integration do
   let_it_be(:guest_user) { create(:user) }
   let_it_be(:project) { create(:project) }
 
-  before do
-    stub_feature_flags(vue_project_runners_settings: false)
-  end
-
   before_all do
     project.add_maintainer(user)
     project.add_maintainer(user2)
@@ -208,7 +204,7 @@ RSpec.describe 'Triggers', :js, feature_category: :continuous_integration do
         find_by_testid('reveal-hide-values-button').click
 
         aggregate_failures 'shows truncated token, no clipboard button and no edit link' do
-          expect(page.find('.triggers-list')).to have_content(project.triggers.first.short_token)
+          expect(page.find('.triggers-list')).to have_content(project.triggers.first.token[0..3])
           expect(page.find('.triggers-list')).not_to have_selector('[data-testid="clipboard-btn"]')
           expect(page.find('.triggers-list .trigger-owner')).not_to have_content user.name
           expect(page.find('.triggers-list')).not_to have_selector('a[title="Edit"]')

@@ -1,6 +1,6 @@
+import { mount } from '@vue/test-utils';
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
-import { mountExtended } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import todoMarkDoneMutation from '~/graphql_shared/mutations/todo_mark_done.mutation.graphql';
 import SidebarTodo from '~/vue_shared/alert_details/components/sidebar/sidebar_todo.vue';
@@ -60,13 +60,13 @@ describe('Alert Details Sidebar To Do', () => {
       },
     });
 
-    wrapper = mountExtended(SidebarTodo, {
+    wrapper = mount(SidebarTodo, {
       apolloProvider: fakeApollo,
       propsData,
     });
   }
 
-  const findToDoButton = () => wrapper.findByTestId('alert-todo-button');
+  const findToDoButton = () => wrapper.find('[data-testid="alert-todo-button"]');
 
   describe('updating the alert to do', () => {
     describe('adding a todo', () => {
@@ -79,7 +79,7 @@ describe('Alert Details Sidebar To Do', () => {
       it('renders a button for adding a To-Do', async () => {
         await nextTick();
 
-        expect(findToDoButton().text()).toBe('Add a to-do item');
+        expect(findToDoButton().text()).toBe('Add a to do');
       });
 
       it('calls `$apollo.mutate` with `createAlertTodoMutation` mutation and variables containing `iid`, `todoEvent`, & `projectPath`', async () => {

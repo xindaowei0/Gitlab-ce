@@ -49,7 +49,10 @@ events:
   unique: user.id
 - name: p_analytics_ci_cd_lead_time
   unique: user.id
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate

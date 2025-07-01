@@ -40,7 +40,9 @@ module CacheMarkdownField
     # Banzai is less strict about authors, so don't always have an author key
     context[:author] = self.author if self.respond_to?(:author)
 
-    context[:user] = self.parent_user if Feature.enabled?(:personal_snippet_reference_filters, context[:author])
+    if Feature.enabled?(:personal_snippet_reference_filters, context[:author])
+      context[:user] = self.parent_user
+    end
 
     context
   end
@@ -73,7 +75,7 @@ module CacheMarkdownField
       # save_markdown updates DB columns directly, so compute and save mentions
       # by calling store_mentions! or we end-up with missing mentions although those
       # would appear in the notes, descriptions, etc in the UI
-      store_mentions! if store_mentions? && mentionable_attributes_changed?(updates)
+      store_mentions! if mentionable_attributes_changed?(updates)
     end
   end
 
@@ -117,10 +119,8 @@ module CacheMarkdownField
         refresh_markdown_cache
       else
         # Invalidated due to stale HTML cache
-        # This could happen when the Markdown cache version is bumped
-        # or when a model is imported and the HTML is empty.
-        # We persist the updated HTML here so that subsequent calls
-        # to this method do not have to regenerate the HTML again.
+        # This could happen when the Markdown cache version is bumped or when a model is imported and the HTML is empty.
+        # We persist the updated HTML here so that subsequent calls to this method do not have to regenerate the HTML again.
         refresh_markdown_cache!
       end
     end
@@ -135,9 +135,7 @@ module CacheMarkdownField
 
     # rubocop:disable Gitlab/ModuleWithInstanceVariables -- acceptable use case
     # See https://docs.gitlab.com/ee/development/module_with_instance_variables.html#acceptable-use
-    @latest_cached_markdown_version ||= Gitlab::MarkdownCache.latest_cached_markdown_version(
-      local_version: local_version
-    )
+    @latest_cached_markdown_version ||= Gitlab::MarkdownCache.latest_cached_markdown_version(local_version: local_version)
     # rubocop:enable Gitlab/ModuleWithInstanceVariables
   end
 
@@ -187,14 +185,6 @@ module CacheMarkdownField
     end
   end
 
-  def store_mentions?
-    true
-  end
-
-  def store_mentions_after_commit?
-    false
-  end
-
   included do
     cattr_reader :cached_markdown_fields do
       Gitlab::MarkdownCache::FieldData.new
@@ -217,7 +207,7 @@ module CacheMarkdownField
       cached_markdown_fields[markdown_field] = context
 
       html_field = cached_markdown_fields.html_field(markdown_field)
-      invalidation_method = :"#{html_field}_invalidated?"
+      invalidation_method = "#{html_field}_invalidated?".to_sym
 
       # The HTML becomes invalid if any dependent fields change. For now, assume
       # author and project invalidate the cache in all circumstances.

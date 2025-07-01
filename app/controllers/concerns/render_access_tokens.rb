@@ -3,18 +3,25 @@
 module RenderAccessTokens
   extend ActiveSupport::Concern
 
-  def active_access_tokens
-    tokens = finder(state: 'active', sort: 'expires_asc').execute.preload_users
+  def active_access_tokens(user_or_group)
+    tokens = finder(state: 'active', sort: 'expires_at_asc_id_desc').execute.preload_users
     size = tokens.size
 
-    tokens = tokens.page(page)
-    add_pagination_headers(tokens)
+    if Feature.enabled?(:access_token_pagination, user_or_group)
+      tokens = tokens.page(page)
+      add_pagination_headers(tokens)
+    end
 
     [represent(tokens), size]
   end
 
   def inactive_access_tokens
-    finder(state: 'inactive', sort: 'updated_at_desc').execute.preload_users
+    tokens = finder(state: 'inactive', sort: 'updated_at_desc').execute.preload_users
+
+    # We don't call `add_pagination_headers` as this overrides the
+    # pagination of active tokens.
+
+    represent(tokens)
   end
 
   def add_pagination_headers(relation)

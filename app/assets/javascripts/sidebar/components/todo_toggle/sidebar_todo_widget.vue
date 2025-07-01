@@ -95,7 +95,9 @@ export default {
           };
         },
         skip() {
-          return !todoQueries[this.issuableType].subscription;
+          return (
+            !this.glFeatures.realtimeIssuableTodo || !todoQueries[this.issuableType].subscription
+          );
         },
       },
     },
@@ -212,11 +214,7 @@ export default {
       class="hide-collapsed"
       @click.stop.prevent="toggleTodo"
     >
-      <gl-animated-todo-icon
-        :is-on="hasTodo"
-        :class="{ '!gl-text-status-info': hasTodo }"
-        class="gl-button-icon"
-      />
+      <gl-animated-todo-icon :class="{ '!gl-text-blue-500': hasTodo }" :is-on="hasTodo" />
     </todo-button>
     <todo-button
       v-else
@@ -226,7 +224,6 @@ export default {
       :loading="isLoading"
       :size="isMergeRequest ? 'medium' : 'small'"
       class="hide-collapsed"
-      :class="{ 'gl-mt-2': !isMergeRequest }"
       @click.stop.prevent="toggleTodo"
     />
     <gl-button
@@ -238,11 +235,7 @@ export default {
       class="sidebar-collapsed-icon sidebar-collapsed-container !gl-rounded-none !gl-shadow-none"
       @click.stop.prevent="toggleTodo"
     >
-      <gl-animated-todo-icon
-        :is-on="hasTodo"
-        :class="{ '!gl-text-status-info': hasTodo }"
-        class="gl-button-icon"
-      />
+      <gl-animated-todo-icon :is-on="hasTodo" />
     </gl-button>
   </div>
 </template>

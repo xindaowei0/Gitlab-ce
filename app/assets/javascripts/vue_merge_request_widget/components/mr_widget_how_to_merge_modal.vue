@@ -35,6 +35,11 @@ export default {
     GlSprintf,
   },
   props: {
+    canMerge: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
     isFork: {
       type: Boolean,
       required: false,
@@ -46,6 +51,11 @@ export default {
       default: '',
     },
     sourceProjectPath: {
+      type: String,
+      required: false,
+      default: '',
+    },
+    targetBranch: {
       type: String,
       required: false,
       default: '',
@@ -63,8 +73,8 @@ export default {
   },
   data() {
     return {
-      resolveConflictsFromCli: helpPagePath('topics/git/git_rebase', {
-        anchor: 'resolve-conflicts-from-the-command-line',
+      resolveConflictsFromCli: helpPagePath('user/project/merge_requests/conflicts', {
+        anchor: 'from-the-command-line',
       }),
     };
   },
@@ -121,11 +131,8 @@ export default {
       {{ $options.i18n.steps.step1.help }}
     </p>
     <pre
-      :class="[
-        $options.userColorScheme,
-        'code highlight js-syntax-highlight gl-rounded-base',
-        { 'gl-rounded-b-none': reviewingDocsPath },
-      ]"
+      :class="$options.userColorScheme"
+      class="code highlight js-syntax-highlight gl-rounded-base"
       data-testid="how-to-merge-instructions"
       >{{ mergeInfo1 }}</pre
     >

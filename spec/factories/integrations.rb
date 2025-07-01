@@ -25,7 +25,6 @@ FactoryBot.define do
   factory :datadog_integration, class: 'Integrations::Datadog' do
     project
     active { true }
-    datadog_ci_visibility { false }
     datadog_site { 'datadoghq.com' }
     datadog_tags { 'key:value' }
     api_key { 'secret' }
@@ -280,7 +279,6 @@ FactoryBot.define do
     project
     active { true }
     type { 'Integrations::Discord' }
-    webhook { 'https://discord.com/api/webhooks/12345/token_12-34' }
   end
 
   factory :mattermost_integration, class: 'Integrations::Mattermost' do
@@ -511,14 +509,14 @@ FactoryBot.define do
     issue_tracker_data { nil }
     create_data { false }
 
-    after(:build) do |integration|
-      integration.class.skip_callback(:validation, :before, :handle_properties)
+    after(:build) do
+      Integrations::BaseIssueTracker.skip_callback(:validation, :before, :handle_properties)
     end
 
     to_create { |instance| instance.save!(validate: false) }
 
-    after(:create) do |integration|
-      integration.class.set_callback(:validation, :before, :handle_properties)
+    after(:create) do
+      Integrations::BaseIssueTracker.set_callback(:validation, :before, :handle_properties)
     end
   end
 
@@ -530,6 +528,5 @@ FactoryBot.define do
   trait :instance do
     project { nil }
     instance { true }
-    organization { association(:organization) }
   end
 end

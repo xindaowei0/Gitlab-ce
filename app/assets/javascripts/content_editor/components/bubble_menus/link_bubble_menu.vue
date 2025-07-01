@@ -11,7 +11,6 @@ import {
   GlTooltipDirective as GlTooltip,
 } from '@gitlab/ui';
 import { getMarkType, getMarkRange } from '@tiptap/core';
-import { joinPaths } from '~/lib/utils/url_utility';
 import Link from '../../extensions/link';
 import EditorStateObserver from '../editor_state_observer.vue';
 import BubbleMenu from './bubble_menu.vue';
@@ -168,11 +167,7 @@ export default {
     },
 
     copyLinkHref() {
-      const fullUrl = this.linkCanonicalSrc.startsWith('http')
-        ? this.linkCanonicalSrc
-        : joinPaths(gon.gitlab_url, this.linkHref);
-
-      navigator.clipboard.writeText(fullUrl);
+      navigator.clipboard.writeText(this.linkCanonicalSrc);
     },
 
     removeLink() {
@@ -213,7 +208,7 @@ export default {
   >
     <bubble-menu
       data-testid="link-bubble-menu"
-      class="gl-rounded-base gl-bg-dropdown gl-shadow"
+      class="gl-rounded-base gl-bg-white gl-shadow"
       plugin-key="bubbleMenuLink"
       :should-show="shouldShow"
       :tippy-options="$options.tippyOptions"
@@ -222,7 +217,7 @@ export default {
     >
       <gl-button-group v-if="!isEditing" class="gl-flex gl-items-center">
         <gl-loading-icon v-if="uploading" class="gl-pl-4 gl-pr-3" />
-        <span v-if="uploading" class="gl-pr-3 gl-text-subtle">
+        <span v-if="uploading" class="gl-pr-3 gl-text-secondary">
           <gl-sprintf :message="__('Uploading: %{progress}')">
             <template #progress>{{ uploadProgress }}&percnt;</template>
           </gl-sprintf>

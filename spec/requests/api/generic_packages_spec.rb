@@ -10,17 +10,12 @@ RSpec.describe API::GenericPackages, feature_category: :package_registry do
 
   let_it_be(:personal_access_token) { create(:personal_access_token) }
   let_it_be(:project, reload: true) { create(:project) }
-  let_it_be(:deploy_token_rw) do
-    create(:deploy_token, read_package_registry: true, write_package_registry: true, projects: [project])
-  end
-
-  let_it_be(:deploy_token_ro) do
-    create(:deploy_token, read_package_registry: true, write_package_registry: false, projects: [project])
-  end
-
-  let_it_be(:deploy_token_wo) do
-    create(:deploy_token, read_package_registry: false, write_package_registry: true, projects: [project])
-  end
+  let_it_be(:deploy_token_rw) { create(:deploy_token, read_package_registry: true, write_package_registry: true) }
+  let_it_be(:project_deploy_token_rw) { create(:project_deploy_token, deploy_token: deploy_token_rw, project: project) }
+  let_it_be(:deploy_token_ro) { create(:deploy_token, read_package_registry: true, write_package_registry: false) }
+  let_it_be(:project_deploy_token_ro) { create(:project_deploy_token, deploy_token: deploy_token_ro, project: project) }
+  let_it_be(:deploy_token_wo) { create(:deploy_token, read_package_registry: false, write_package_registry: true) }
+  let_it_be(:project_deploy_token_wo) { create(:project_deploy_token, deploy_token: deploy_token_wo, project: project) }
 
   let(:user) { personal_access_token.user }
   let(:ci_build) { create(:ci_build, :running, user: user, project: project) }
@@ -91,14 +86,6 @@ RSpec.describe API::GenericPackages, feature_category: :package_registry do
   end
 
   describe 'PUT /api/v4/projects/:id/packages/generic/:package_name/:package_version/(*path)/:file_name/authorize' do
-    it_behaves_like 'enforcing job token policies', :admin_packages do
-      before do
-        source_project.add_developer(user)
-      end
-
-      let(:request) { authorize_upload_file(workhorse_headers.merge(job_token_header(target_job.token))) }
-    end
-
     context 'with valid project' do
       where(:project_visibility, :user_role, :member?, :authenticate_with, :expected_status) do
         'PUBLIC'  | :developer | true  | :personal_access_token         | :success
@@ -200,86 +187,10 @@ RSpec.describe API::GenericPackages, feature_category: :package_registry do
 
       it 'sends use_final_store_path with true' do
         expect(::Packages::PackageFileUploader).to receive(:workhorse_authorize).with(
-          hash_including(use_final_store_path: true, final_store_path_config: { root_hash: project.id })
+          hash_including(use_final_store_path: true, final_store_path_root_id: project.id)
         ).and_call_original
 
         authorize_upload_file(workhorse_headers.merge(personal_access_token_header))
-      end
-    end
-
-    context 'with package protection rule for different roles and package_name_patterns' do
-      let_it_be(:pat_developer) { create(:personal_access_token, user: create(:user, developer_of: project)) }
-      let_it_be(:pat_developer_auth_header) { personal_access_token_header(pat_developer.token) }
-      let_it_be(:pat_maintainer) { create(:personal_access_token, user: create(:user, maintainer_of: project)) }
-      let_it_be(:pat_maintainer_auth_header) { personal_access_token_header(pat_maintainer.token) }
-      let_it_be(:pat_owner) { create(:personal_access_token, user: create(:user, owner_of: project)) }
-      let_it_be(:pat_owner_auth_header) { personal_access_token_header(pat_owner.token) }
-      let_it_be(:pat_admin_mode) { create(:personal_access_token, :admin_mode, user: create(:admin)) }
-      let_it_be(:pat_admin_mode_auth_header) { personal_access_token_header(pat_admin_mode.token) }
-      let_it_be(:deploy_token_rw_auth_header) { deploy_token_header(deploy_token_rw.token) }
-
-      let_it_be_with_reload(:package_protection_rule) do
-        create(:package_protection_rule, package_type: :generic, project: project)
-      end
-
-      let(:protected_package_name) { 'mypackage' }
-      let(:unprotected_package_name) { "other-#{protected_package_name}" }
-
-      let(:request_headers) { workhorse_headers.merge(auth_header) }
-
-      subject do
-        authorize_upload_file(request_headers, package_name: protected_package_name)
-        response
-      end
-
-      before do
-        package_protection_rule.update!(
-          package_name_pattern: package_name_pattern,
-          minimum_access_level_for_push: minimum_access_level_for_push
-        )
-      end
-
-      shared_examples 'authorized package' do
-        it { is_expected.to have_gitlab_http_status(:ok) }
-      end
-
-      shared_examples 'protected package' do
-        it 'responds with forbidden' do
-          subject
-
-          expect(response).to have_gitlab_http_status(:forbidden)
-          expect(json_response).to include 'message' => '403 Forbidden - Package protected.'
-        end
-
-        context 'when feature flag :packages_protected_packages_generic is disabled' do
-          before do
-            stub_feature_flags(packages_protected_packages_generic: false)
-          end
-
-          it_behaves_like 'authorized package'
-        end
-      end
-
-      where(:package_name_pattern, :minimum_access_level_for_push, :auth_header, :shared_examples_name) do
-        ref(:protected_package_name)   | :maintainer | ref(:deploy_token_rw_auth_header) | 'protected package'
-        ref(:protected_package_name)   | :maintainer | ref(:pat_developer_auth_header)   | 'protected package'
-        ref(:protected_package_name)   | :maintainer | ref(:pat_maintainer_auth_header)  | 'authorized package'
-        ref(:protected_package_name)   | :owner      | ref(:deploy_token_rw_auth_header) | 'protected package'
-        ref(:protected_package_name)   | :owner      | ref(:pat_developer_auth_header)   | 'protected package'
-        ref(:protected_package_name)   | :owner      | ref(:pat_owner_auth_header)       | 'authorized package'
-        ref(:protected_package_name)   | :admin      | ref(:deploy_token_rw_auth_header) | 'protected package'
-        ref(:protected_package_name)   | :admin      | ref(:pat_admin_mode_auth_header)  | 'authorized package'
-        ref(:protected_package_name)   | :admin      | ref(:pat_owner_auth_header)       | 'protected package'
-
-        ref(:unprotected_package_name) | :admin      | ref(:deploy_token_rw_auth_header) | 'authorized package'
-        ref(:unprotected_package_name) | :admin      | ref(:pat_owner_auth_header)       | 'authorized package'
-        ref(:unprotected_package_name) | :maintainer | ref(:deploy_token_rw_auth_header) | 'authorized package'
-        ref(:unprotected_package_name) | :maintainer | ref(:pat_developer_auth_header)   | 'authorized package'
-        ref(:unprotected_package_name) | :maintainer | ref(:pat_maintainer_auth_header)  | 'authorized package'
-      end
-
-      with_them do
-        it_behaves_like params[:shared_examples_name]
       end
     end
 
@@ -295,14 +206,6 @@ RSpec.describe API::GenericPackages, feature_category: :package_registry do
 
     let(:file_upload) { fixture_file_upload('spec/fixtures/packages/generic/myfile.tar.gz') }
     let(:params) { { file: file_upload } }
-
-    it_behaves_like 'enforcing job token policies', :admin_packages do
-      before do
-        source_project.add_developer(user)
-      end
-
-      let(:request) { upload_file(params, workhorse_headers.merge(job_token_header(target_job.token))) }
-    end
 
     context 'authentication' do
       where(:project_visibility, :user_role, :member?, :authenticate_with, :expected_status) do
@@ -385,13 +288,13 @@ RSpec.describe API::GenericPackages, feature_category: :package_registry do
           headers = workhorse_headers.merge(auth_header)
 
           expect { upload_file(params, headers) }
-            .to change { ::Packages::Generic::Package.for_projects(project).count }.by(1)
+            .to change { project.packages.generic.count }.by(1)
             .and change { Packages::PackageFile.count }.by(1)
 
           aggregate_failures do
             expect(response).to have_gitlab_http_status(:created)
 
-            package = ::Packages::Generic::Package.for_projects(project).last
+            package = project.packages.generic.last
             expect(package.name).to eq('mypackage')
             expect(package.status).to eq('default')
             expect(package.version).to eq('0.0.1')
@@ -491,9 +394,7 @@ RSpec.describe API::GenericPackages, feature_category: :package_registry do
               subject { upload_file(params, headers, package_version: version) }
 
               it "returns the #{params[:expected_status]}", :aggregate_failures do
-                expect { subject }
-                  .to change { ::Packages::Generic::Package.for_projects(project).count }
-                  .by(expected_package_diff_count)
+                expect { subject }.to change { project.packages.generic.count }.by(expected_package_diff_count)
 
                 expect(response).to have_gitlab_http_status(expected_status)
               end
@@ -510,7 +411,7 @@ RSpec.describe API::GenericPackages, feature_category: :package_registry do
             upload_file(params, headers)
 
             aggregate_failures do
-              package = ::Packages::Generic::Package.for_projects(project).last
+              package = project.packages.generic.last
               expect(response).to have_gitlab_http_status(:created)
               expect(package.package_files.last.file_name).to eq('path%2Fto%2Fmyfile.tar.gz')
             end
@@ -524,7 +425,7 @@ RSpec.describe API::GenericPackages, feature_category: :package_registry do
             upload_file(params, headers, file_name: 'my+file.tar.gz')
 
             aggregate_failures do
-              package = ::Packages::Generic::Package.for_projects(project).last
+              package = project.packages.generic.last
               expect(response).to have_gitlab_http_status(:created)
               expect(package.package_files.last.file_name).to eq('my+file.tar.gz')
             end
@@ -569,127 +470,25 @@ RSpec.describe API::GenericPackages, feature_category: :package_registry do
       context 'with existing package' do
         let_it_be(:package_name) { 'mypackage' }
         let_it_be(:package_version) { '1.2.3' }
-        let_it_be(:existing_package) do
+        let_it_be_with_reload(:existing_package) do
           create(:generic_package, name: package_name, version: package_version, project: project)
         end
 
-        let_it_be(:duplicate_file) do
-          create(:package_file, package: existing_package, file_name: 'myfile.tar.gz')
-        end
-
-        let_it_be_with_reload(:package_settings) { create(:namespace_package_setting, namespace: project.namespace) }
-
         let(:headers) { workhorse_headers.merge(personal_access_token_header) }
-
-        subject(:upload_api_call) do
-          upload_file(params, headers, package_name: package_name, package_version: package_version)
-        end
-
-        shared_examples 'creates a new package' do
-          it 'creates a new package' do
-            upload_api_call
-
-            expect(response).to have_gitlab_http_status(:created)
-          end
-        end
-
-        shared_examples 'returns a bad request' do
-          it 'returns a bad request' do
-            upload_api_call
-
-            expect(response).to have_gitlab_http_status(:bad_request)
-          end
-        end
 
         it 'does not create a new package' do
           expect { upload_file(params, headers, package_name: package_name, package_version: package_version) }
-            .to not_change { ::Packages::Generic::Package.for_projects(project).count }
+            .to change { project.packages.generic.count }.by(0)
             .and change { Packages::PackageFile.count }.by(1)
 
           expect(response).to have_gitlab_http_status(:created)
-        end
-
-        context 'when package duplicates are not allowed' do
-          before do
-            package_settings.update!(generic_duplicates_allowed: false, generic_duplicate_exception_regex: '')
-          end
-
-          it_behaves_like 'returns a bad request'
-
-          context 'when regex matches package name' do
-            before do
-              package_settings.update_column(
-                :generic_duplicate_exception_regex,
-                ".*#{existing_package.name.last(3)}.*"
-              )
-            end
-
-            it_behaves_like 'creates a new package'
-          end
-
-          context 'when regex matches package version' do
-            before do
-              package_settings.update_column(
-                :generic_duplicate_exception_regex,
-                ".*#{existing_package.version.last(3)}.*"
-              )
-            end
-
-            it_behaves_like 'creates a new package'
-          end
-
-          context 'when regex does not match package name or version' do
-            before do
-              package_settings.update_column(:generic_duplicate_exception_regex, ".*zzz.*")
-            end
-
-            it_behaves_like 'returns a bad request'
-          end
-        end
-
-        context 'when package duplicates are allowed' do
-          before do
-            package_settings.update!(generic_duplicates_allowed: true, generic_duplicate_exception_regex: '')
-          end
-
-          it_behaves_like 'creates a new package'
-
-          context 'when regex matches package name' do
-            before do
-              package_settings.update_column(
-                :generic_duplicate_exception_regex,
-                ".*#{existing_package.name.last(3)}.*"
-              )
-            end
-
-            it_behaves_like 'returns a bad request'
-          end
-
-          context 'when regex matches package version' do
-            before do
-              package_settings.update_column(
-                :generic_duplicate_exception_regex,
-                ".*#{existing_package.version.last(3)}.*"
-              )
-            end
-
-            it_behaves_like 'returns a bad request'
-          end
-
-          context 'when regex does not match package name or version' do
-            before do
-              package_settings.update_column(:generic_duplicate_exception_regex, ".*zzz.*")
-            end
-
-            it_behaves_like 'creates a new package'
-          end
         end
 
         context 'marked as pending_destruction' do
           it 'does create a new package' do
             existing_package.pending_destruction!
             expect { upload_file(params, headers, package_name: package_name, package_version: package_version) }
-              .to change { ::Packages::Generic::Package.for_projects(project).count }.by(1)
+              .to change { project.packages.generic.count }.by(1)
               .and change { Packages::PackageFile.count }.by(1)
 
             expect(response).to have_gitlab_http_status(:created)
@@ -754,91 +553,6 @@ RSpec.describe API::GenericPackages, feature_category: :package_registry do
       end
     end
 
-    context 'with package protection rule for different roles and package_name_patterns' do
-      let_it_be(:pat_developer) { create(:personal_access_token, user: create(:user, developer_of: project)) }
-      let_it_be(:pat_developer_auth_header) { personal_access_token_header(pat_developer.token) }
-      let_it_be(:pat_maintainer) { create(:personal_access_token, user: create(:user, maintainer_of: project)) }
-      let_it_be(:pat_maintainer_auth_header) { personal_access_token_header(pat_maintainer.token) }
-      let_it_be(:pat_owner) { create(:personal_access_token, user: create(:user, owner_of: project)) }
-      let_it_be(:pat_owner_auth_header) { personal_access_token_header(pat_owner.token) }
-      let_it_be(:pat_admin_mode) { create(:personal_access_token, :admin_mode, user: create(:admin)) }
-      let_it_be(:pat_admin_mode_auth_header) { personal_access_token_header(pat_admin_mode.token) }
-      let_it_be(:deploy_token_rw_auth_header) { deploy_token_header(deploy_token_rw.token) }
-
-      let_it_be_with_reload(:package_protection_rule) do
-        create(:package_protection_rule, package_type: :generic, project: project)
-      end
-
-      let(:package_name) { 'mypackage' }
-      let(:package_name_no_match) { "other-#{package_name}" }
-
-      let(:request_headers) { workhorse_headers.merge(auth_header) }
-
-      subject(:send_upload_file) do
-        upload_file(params, request_headers, package_name: package_name)
-        response
-      end
-
-      before do
-        package_protection_rule.update!(
-          package_name_pattern: package_name_pattern,
-          minimum_access_level_for_push: minimum_access_level_for_push
-        )
-      end
-
-      shared_examples 'uploaded package' do
-        it { is_expected.to have_gitlab_http_status(:created) }
-
-        it 'creates a package and package file' do
-          expect { send_upload_file }
-            .to change { ::Packages::Generic::Package.for_projects(project).count }.by(1)
-            .and change { Packages::PackageFile.count }.by(1)
-        end
-      end
-
-      shared_examples 'protected package' do
-        it 'responds with forbidden' do
-          subject
-
-          expect(response).to have_gitlab_http_status(:forbidden)
-          expect(json_response).to include 'message' => '403 Forbidden - Package protected.'
-        end
-
-        context 'when feature flag :packages_protected_packages_generic is disabled' do
-          before do
-            stub_feature_flags(packages_protected_packages_generic: false)
-          end
-
-          it_behaves_like 'uploaded package'
-        end
-      end
-
-      where(:package_name_pattern, :minimum_access_level_for_push, :auth_header, :shared_examples_name) do
-        ref(:package_name)          | :maintainer | ref(:deploy_token_rw_auth_header) | 'protected package'
-        ref(:package_name)          | :maintainer | ref(:pat_developer_auth_header)   | 'protected package'
-        ref(:package_name)          | :maintainer | ref(:pat_maintainer_auth_header)  | 'uploaded package'
-        ref(:package_name)          | :maintainer | ref(:pat_admin_mode_auth_header)  | 'uploaded package'
-        ref(:package_name)          | :owner      | ref(:deploy_token_rw_auth_header) | 'protected package'
-        ref(:package_name)          | :owner      | ref(:pat_developer_auth_header)   | 'protected package'
-        ref(:package_name)          | :owner      | ref(:pat_owner_auth_header)       | 'uploaded package'
-        ref(:package_name)          | :owner      | ref(:pat_admin_mode_auth_header)  | 'uploaded package'
-        ref(:package_name)          | :admin      | ref(:deploy_token_rw_auth_header) | 'protected package'
-        ref(:package_name)          | :admin      | ref(:pat_owner_auth_header)       | 'protected package'
-        ref(:package_name)          | :admin      | ref(:pat_admin_mode_auth_header)  | 'uploaded package'
-
-        ref(:package_name_no_match) | :maintainer | ref(:deploy_token_rw_auth_header) | 'uploaded package'
-        ref(:package_name_no_match) | :maintainer | ref(:pat_developer_auth_header)   | 'uploaded package'
-        ref(:package_name_no_match) | :maintainer | ref(:pat_maintainer_auth_header)  | 'uploaded package'
-        ref(:package_name_no_match) | :admin      | ref(:deploy_token_rw_auth_header) | 'uploaded package'
-        ref(:package_name_no_match) | :admin      | ref(:pat_owner_auth_header)       | 'uploaded package'
-        ref(:package_name_no_match) | :admin      | ref(:pat_admin_mode_auth_header)  | 'uploaded package'
-      end
-
-      with_them do
-        it_behaves_like params[:shared_examples_name]
-      end
-    end
-
     def upload_file(
       params, request_headers, send_rewritten_field: true, package_name: 'mypackage',
       package_version: '0.0.1', file_name: 'myfile.tar.gz')
@@ -858,17 +572,6 @@ RSpec.describe API::GenericPackages, feature_category: :package_registry do
   describe 'GET /api/v4/projects/:id/packages/generic/:package_name/:package_version/(*path)/:file_name' do
     let_it_be(:package) { create(:generic_package, project: project) }
     let_it_be(:package_file) { create(:package_file, :generic, package: package) }
-
-    it_behaves_like 'enforcing job token policies', :read_packages,
-      allow_public_access_for_enabled_project_features: :package_registry do
-      before do
-        source_project.add_developer(user)
-      end
-
-      let(:request) do
-        download_file(job_token_header(target_job.token))
-      end
-    end
 
     context 'authentication' do
       where(:project_visibility, :user_role, :member?, :authenticate_with, :expected_status) do
@@ -890,9 +593,9 @@ RSpec.describe API::GenericPackages, feature_category: :package_registry do
         'PUBLIC'  | :guest     | false | :invalid_user_basic_auth       | :success
         'PUBLIC'  | :anonymous | false | :none                          | :success
         'PRIVATE' | :developer | true  | :personal_access_token         | :success
-        'PRIVATE' | :guest     | true  | :personal_access_token         | :success
+        'PRIVATE' | :guest     | true  | :personal_access_token         | :forbidden
         'PRIVATE' | :developer | true  | :user_basic_auth               | :success
-        'PRIVATE' | :guest     | true  | :user_basic_auth               | :success
+        'PRIVATE' | :guest     | true  | :user_basic_auth               | :forbidden
         'PRIVATE' | :developer | true  | :invalid_personal_access_token | :unauthorized
         'PRIVATE' | :guest     | true  | :invalid_personal_access_token | :unauthorized
         'PRIVATE' | :developer | true  | :invalid_user_basic_auth       | :unauthorized

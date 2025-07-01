@@ -20,7 +20,10 @@ events:
 performance_indicator_type:
   - gmau
   - paid_gmau
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate

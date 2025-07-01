@@ -1,4 +1,3 @@
----
 table_name: p_ci_runner_machine_builds
 classes:
 - Ci::RunnerManagerBuild
@@ -10,4 +9,3 @@ milestone: '15.9'
 gitlab_schema: gitlab_ci
 sharding_key:
   project_id: projects
-table_size: small

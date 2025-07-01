@@ -41,10 +41,11 @@ const {
   WEBPACK_OUTPUT_PATH,
   WEBPACK_PUBLIC_PATH,
   SOURCEGRAPH_PUBLIC_PATH,
+  PDF_JS_WORKER_PUBLIC_PATH,
+  PDF_JS_CMAPS_PUBLIC_PATH,
   GITLAB_WEB_IDE_PUBLIC_PATH,
   copyFilesPatterns,
 } = require('./webpack.constants');
-const { PDF_JS_WORKER_PUBLIC_PATH, PDF_JS_CMAPS_PUBLIC_PATH } = require('./pdfjs.constants');
 const { generateEntries } = require('./webpack.helpers');
 
 const createIncrementalWebpackCompiler = require('./helpers/incremental_webpack_compiler');
@@ -88,8 +89,6 @@ if (WEBPACK_REPORT) {
   NO_COMPRESSION = true;
   NO_HASHED_CHUNKS = true;
 }
-
-console.debug(`BABEL_ENV inside Webpack is: ${process.env.BABEL_ENV}`);
 
 const devtool = IS_PRODUCTION ? 'source-map' : 'cheap-module-eval-source-map';
 
@@ -217,9 +216,7 @@ const vueLoaderOptions = {
 };
 
 let shouldExcludeFromCompliling = (modulePath) =>
-  /node_modules|vendor[\\/]assets/.test(modulePath) &&
-  !/\.vue\.js/.test(modulePath) &&
-  !/graphql-ws/.test(modulePath);
+  /node_modules|vendor[\\/]assets/.test(modulePath) && !/\.vue\.js/.test(modulePath);
 // We explicitly set VUE_VERSION
 // Use @gitlab-ui from source to allow us to dig differences
 // between Vue.js 2 and Vue.js 3 while using built gitlab-ui by default
@@ -282,7 +279,6 @@ module.exports = {
     return {
       default: defaultEntries,
       sentry: './sentry/index.js',
-      coverage_persistence: './entrypoints/coverage_persistence.js',
       performance_bar: './entrypoints/performance_bar.js',
       jira_connect_app: './jira_connect/subscriptions/index.js',
       sandboxed_mermaid: './lib/mermaid.js',
@@ -307,7 +303,7 @@ module.exports = {
   },
 
   resolve: {
-    extensions: ['.mjs', '.js'],
+    extensions: ['.js'],
     alias,
   },
 
@@ -316,25 +312,20 @@ module.exports = {
     rules: [
       {
         type: 'javascript/auto',
-        exclude: /pdfjs-dist-v[34]/,
+        exclude: /pdfjs-dist/,
         test: /\.mjs$/,
         use: [],
       },
       {
-        test: /(pdfjs).*\.m?js?$/,
-        type: 'javascript/auto',
+        test: /(pdfjs).*\.js?$/,
         include: /node_modules/,
         use: [
           {
             loader: 'babel-loader',
             options: {
-              presets: [
-                ['@babel/preset-env', { targets: { esmodules: true }, modules: 'commonjs' }],
-              ],
               plugins: [
                 '@babel/plugin-transform-optional-chaining',
                 '@babel/plugin-transform-logical-assignment-operators',
-                '@babel/plugin-transform-classes',
               ],
               ...defaultJsOptions,
             },
@@ -394,14 +385,6 @@ module.exports = {
         test: /@radix-ui\/.*\.m?js$/,
         include: /node_modules/,
         loader: 'babel-loader',
-      },
-      {
-        test: /(@sentry|@sentry-internal)\/.*\.m?js$/,
-        include: /node_modules/,
-        loader: 'babel-loader',
-        options: {
-          plugins: ['@babel/plugin-transform-optional-chaining'],
-        },
       },
       {
         test: /swagger-ui-dist\/.*\.js?$/,
@@ -753,25 +736,8 @@ module.exports = {
       });
     }),
 
-    new webpack.ContextReplacementPlugin(/^\.$/, (context) => {
-      if (/\/node_modules\/pdfjs-dist/.test(context.context)) {
-        for (const d of context.dependencies) {
-          if (d.critical) d.critical = false;
-        }
-      }
-    }),
-
     !IS_JH &&
       new webpack.NormalModuleReplacementPlugin(/^jh_component\/(.*)\.vue/, (resource) => {
-        // eslint-disable-next-line no-param-reassign
-        resource.request = path.join(
-          ROOT_PATH,
-          'app/assets/javascripts/vue_shared/components/empty_component.js',
-        );
-      }),
-    !IS_EE &&
-      !IS_JH &&
-      new webpack.NormalModuleReplacementPlugin(/^jh_else_ee\/(.*)\.vue/, (resource) => {
         // eslint-disable-next-line no-param-reassign
         resource.request = path.join(
           ROOT_PATH,
@@ -885,10 +851,10 @@ module.exports = {
       // This is used by Sourcegraph because these assets are loaded dnamically
       'process.env.SOURCEGRAPH_PUBLIC_PATH': JSON.stringify(SOURCEGRAPH_PUBLIC_PATH),
       'process.env.GITLAB_WEB_IDE_PUBLIC_PATH': JSON.stringify(GITLAB_WEB_IDE_PUBLIC_PATH),
-      'window.IS_VITE': JSON.stringify(false),
-      ...(IS_PRODUCTION ? {} : { LIVE_RELOAD: DEV_SERVER_LIVERELOAD }),
       'process.env.PDF_JS_WORKER_PUBLIC_PATH': JSON.stringify(PDF_JS_WORKER_PUBLIC_PATH),
       'process.env.PDF_JS_CMAPS_PUBLIC_PATH': JSON.stringify(PDF_JS_CMAPS_PUBLIC_PATH),
+      'window.IS_VITE': JSON.stringify(false),
+      ...(IS_PRODUCTION ? {} : { LIVE_RELOAD: DEV_SERVER_LIVERELOAD }),
     }),
 
     /* Pikaday has a optional dependency to moment.

@@ -948,22 +948,6 @@ describe('DiffsStoreMutations', () => {
     });
   });
 
-  describe('SET_FOLDER_OPEN', () => {
-    it('toggles entry opened prop', () => {
-      const state = {
-        treeEntries: {
-          path: {
-            opened: false,
-          },
-        },
-      };
-
-      mutations[types.SET_FOLDER_OPEN](state, { path: 'path', opened: true });
-
-      expect(state.treeEntries.path.opened).toBe(true);
-    });
-  });
-
   describe('TREE_ENTRY_DIFF_LOADING', () => {
     it('sets the entry loading state to true by default', () => {
       const state = {
@@ -991,6 +975,16 @@ describe('DiffsStoreMutations', () => {
       mutations[types.TREE_ENTRY_DIFF_LOADING](state, { path: 'path', loading: false });
 
       expect(state.treeEntries.path.diffLoading).toBe(false);
+    });
+  });
+
+  describe('SET_SHOW_TREE_LIST', () => {
+    it('sets showTreeList', () => {
+      const state = createState();
+
+      mutations[types.SET_SHOW_TREE_LIST](state, true);
+
+      expect(state.showTreeList).toBe(true, 'Failed to toggle showTreeList to true');
     });
   });
 

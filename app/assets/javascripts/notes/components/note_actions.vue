@@ -6,16 +6,17 @@ import {
   GlDisclosureDropdownItem,
   GlDisclosureDropdownGroup,
 } from '@gitlab/ui';
-import { mapActions, mapState } from 'pinia';
+// eslint-disable-next-line no-restricted-imports
+import { mapActions, mapGetters, mapState } from 'vuex';
 import Api from '~/api';
 import resolvedStatusMixin from '~/batch_comments/mixins/resolved_status';
 import { createAlert } from '~/alert';
 import { TYPE_ISSUE } from '~/issues/constants';
 import { __, sprintf } from '~/locale';
 import UserAccessRoleBadge from '~/vue_shared/components/user_access_role_badge.vue';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { splitCamelCase } from '~/lib/utils/text_utility';
 import AbuseCategorySelector from '~/abuse_reports/components/abuse_category_selector.vue';
-import { useNotes } from '~/notes/store/legacy_notes';
 import ReplyButton from './note_actions/reply_button.vue';
 import TimelineEventButton from './note_actions/timeline_event_button.vue';
 
@@ -41,7 +42,7 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
-  mixins: [resolvedStatusMixin],
+  mixins: [resolvedStatusMixin, glFeatureFlagsMixin()],
   props: {
     author: {
       type: Object,
@@ -146,12 +147,8 @@ export default {
     };
   },
   computed: {
-    ...mapState(useNotes, [
-      'isPromoteCommentToTimelineEventInProgress',
-      'getUserDataByProp',
-      'getNoteableData',
-      'canUserAddIncidentTimelineEvents',
-    ]),
+    ...mapState(['isPromoteCommentToTimelineEventInProgress']),
+    ...mapGetters(['getUserDataByProp', 'getNoteableData', 'canUserAddIncidentTimelineEvents']),
     shouldShowActionsDropdown() {
       return this.currentUserId;
     },
@@ -208,7 +205,7 @@ export default {
     },
   },
   methods: {
-    ...mapActions(useNotes, ['toggleAwardRequest', 'promoteCommentToTimelineEvent']),
+    ...mapActions(['toggleAwardRequest', 'promoteCommentToTimelineEvent']),
     onEdit() {
       this.$emit('handleEdit');
     },
@@ -384,14 +381,9 @@ export default {
               {{ $options.i18n.reportAbuse }}
             </template>
           </gl-disclosure-dropdown-item>
-          <gl-disclosure-dropdown-item
-            v-if="canEdit"
-            class="js-note-delete"
-            variant="danger"
-            @action="onDelete"
-          >
+          <gl-disclosure-dropdown-item v-if="canEdit" class="js-note-delete" @action="onDelete">
             <template #list-item>
-              {{ __('Delete comment') }}
+              <span class="gl-text-danger">{{ __('Delete comment') }}</span>
             </template>
           </gl-disclosure-dropdown-item>
         </gl-disclosure-dropdown-group>

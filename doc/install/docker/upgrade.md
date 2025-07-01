@@ -1,16 +1,14 @@
 ---
-stage: GitLab Delivery
-group: Self Managed
+stage: Systems
+group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Upgrading a Docker installation
 ---
 
-{{< details >}}
+# Upgrade
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
 In most cases, upgrading GitLab is as easy as downloading the newest Docker
 image tag.
@@ -81,17 +79,33 @@ To upgrade a GitLab instance that was [installed using Docker Compose](installat
    docker compose up -d
    ```
 
+## Convert Community Edition to Enterprise Edition
+
+You can convert an existing GitLab Community Edition (CE) container for Docker
+to a GitLab [Enterprise Edition](https://about.gitlab.com/pricing/) (EE) container
+using the same approach as [upgrading the version](upgrade.md).
+
+We recommend you convert from the same version of CE to EE (for example, CE 14.1 to EE 14.1).
+However, this is not required. Any standard upgrade (for example, CE 14.0 to EE 14.1) should work.
+The following steps assume that you are converting to the same version.
+
+1. Take a [backup](backup.md). At minimum, back up [the database](backup.md#create-a-database-backup) and
+   the GitLab secrets file.
+
+1. Stop the current CE container, and remove or rename it.
+
+1. To create a new container with GitLab EE,
+   replace `ce` with `ee` in your `docker run` command or `docker-compose.yml` file.
+   Reuse the CE container name, port mappings, file mappings, and version.
+
 ## Downgrade GitLab
 
 The restore overwrites all newer GitLab database content with the older state.
 A downgrade is only recommended where necessary. For example, if post-upgrade tests reveal problems that cannot be resolved quickly.
 
-{{< alert type="warning" >}}
-
+WARNING:
 You must have at least a database backup created with the exact same version and edition you are downgrading to.
 The backup is required to revert the schema changes (migrations) made during the upgrade.
-
-{{< /alert >}}
 
 To downgrade GitLab shortly after an upgrade:
 

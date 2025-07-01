@@ -31,8 +31,6 @@ class ApplicationController < BaseActionController
   include Gitlab::HttpRouter::RuleContext
   include Gitlab::HttpRouter::RuleMetrics
 
-  around_action :set_current_ip_address
-
   before_action :authenticate_user!, except: [:route_not_found]
   before_action :set_current_organization
   before_action :enforce_terms!, if: :should_enforce_terms?
@@ -51,7 +49,7 @@ class ApplicationController < BaseActionController
   # all other before filters that could have set the user.
   before_action :auth_user
 
-  around_action :set_current_context
+  prepend_around_action :set_current_context
 
   around_action :sessionless_bypass_admin_mode!, if: :sessionless_user?
   around_action :set_locale
@@ -69,6 +67,10 @@ class ApplicationController < BaseActionController
     :bitbucket_server_import_enabled?, :fogbugz_import_enabled?,
     :git_import_enabled?, :gitlab_project_import_enabled?,
     :manifest_import_enabled?, :masked_page_url
+
+  def self.endpoint_id_for_action(action_name)
+    "#{name}##{action_name}"
+  end
 
   rescue_from Encoding::CompatibilityError do |exception|
     log_exception(exception)
@@ -98,7 +100,7 @@ class ApplicationController < BaseActionController
       env: :blocklist,
       remote_ip: request.ip,
       request_method: request.request_method,
-      path: request.filtered_path
+      path: request.fullpath
     )
 
     render plain: e.message, status: :forbidden
@@ -116,7 +118,7 @@ class ApplicationController < BaseActionController
 
   rescue_from Gitlab::Git::ResourceExhaustedError do |e|
     response.headers.merge!(e.headers)
-    render_503(e.message)
+    render plain: e.message, status: :service_unavailable
   end
 
   rescue_from Regexp::TimeoutError do |e|
@@ -178,13 +180,35 @@ class ApplicationController < BaseActionController
   # (e.g. tokens) to authenticate the user, whereas Devise sets current_user.
   #
   def auth_user
-    if user_signed_in?
-      current_user
-    else
-      try(:authenticated_user)
+    strong_memoize(:auth_user) do
+      if user_signed_in?
+        current_user
+      else
+        try(:authenticated_user)
+      end
     end
   end
-  strong_memoize_attr :auth_user
+
+  # Devise defines current_user to be:
+  #
+  # def current_user
+  #   @current_user ||= warden.authenticate(scope: mapping)
+  # end
+  #
+  # That means whenever current_user is called and `@current_user` is
+  # nil, Warden will attempt to authenticate a user. To avoid
+  # reauthenticating anonymous users, we may need to invalidate
+  # the user.
+  def reset_auth_user!
+    return if strong_memoized?(:auth_user) && auth_user
+
+    # Controllers usually call auth_user first, but for some controllers
+    # authenticate_sessionless_user! is called after that. If we relied
+    # on the memoized auth_user, the value would always be nil for
+    # sessionless users.
+    clear_memoization(:auth_user)
+    auth_user
+  end
 
   def log_exception(exception)
     # At this point, the controller already exits set_current_context around
@@ -201,9 +225,7 @@ class ApplicationController < BaseActionController
   end
 
   def after_sign_in_path_for(resource)
-    redirect_location = stored_location_for(:redirect)
-    redirect_location ||= stored_location_for(resource) if resource.present?
-    redirect_location || root_path
+    stored_location_for(:redirect) || stored_location_for(resource) || root_path
   end
 
   def after_sign_out_path_for(resource)
@@ -254,19 +276,9 @@ class ApplicationController < BaseActionController
     end
   end
 
-  def render_503(message = nil)
-    respond_to do |format|
-      format.html { render template: "errors/service_unavailable", formats: :html, layout: "errors", status: :service_unavailable, locals: { message: message } }
-      format.any { head :service_unavailable }
-    end
-  end
-
   def render_409(message = nil)
     respond_to do |format|
-      format.html do
-        render template: "errors/request_conflict", formats: :html, layout: "errors", status: :conflict,
-          locals: { message: message }
-      end
+      format.html { render template: "errors/request_conflict", formats: :html, layout: "errors", status: :conflict, locals: { message: message } }
       format.any { head :conflict }
     end
   end
@@ -315,8 +327,7 @@ class ApplicationController < BaseActionController
     return unless current_user && current_user.deactivated?
 
     sign_out current_user
-    flash[:alert] =
-      _("Your account has been deactivated by your administrator. Please log back in to reactivate your account.")
+    flash[:alert] = _("Your account has been deactivated by your administrator. Please log back in to reactivate your account.")
     redirect_to new_user_session_path
   end
 
@@ -357,10 +368,7 @@ class ApplicationController < BaseActionController
   end
 
   def configure_permitted_parameters
-    devise_parameter_sanitizer.permit(
-      :sign_in,
-      keys: [:username, :email, :password, :login, :remember_me, :otp_attempt]
-    )
+    devise_parameter_sanitizer.permit(:sign_in, keys: [:username, :email, :password, :login, :remember_me, :otp_attempt])
   end
 
   def hexdigest(string)
@@ -401,11 +409,11 @@ class ApplicationController < BaseActionController
   end
 
   def bitbucket_server_import_enabled?
-    Gitlab::CurrentSettings.import_sources.include?('bitbucket_server')
+    Gitlab::CurrentSettings.import_sources.include?('bitbucket_server') || Feature.enabled?(:override_bitbucket_server_disabled, current_user, type: :ops)
   end
 
   def github_import_enabled?
-    Gitlab::CurrentSettings.import_sources.include?('github')
+    Gitlab::CurrentSettings.import_sources.include?('github') || Feature.enabled?(:override_github_disabled, current_user, type: :ops)
   end
 
   def gitea_import_enabled?
@@ -464,10 +472,6 @@ class ApplicationController < BaseActionController
     yield
   ensure
     @current_context = Gitlab::ApplicationContext.current
-  end
-
-  def set_current_ip_address(&block)
-    ::Gitlab::IpAddressState.with(request.ip, &block) # rubocop: disable CodeReuse/ActiveRecord -- not an ActiveRecord model
   end
 
   def set_locale(&block)
@@ -550,7 +554,7 @@ class ApplicationController < BaseActionController
   end
 
   def set_current_organization
-    return if ::Current.organization_assigned
+    return if ::Current.lock_organization
 
     ::Current.organization = Gitlab::Current::Organization.new(
       params: params.permit(

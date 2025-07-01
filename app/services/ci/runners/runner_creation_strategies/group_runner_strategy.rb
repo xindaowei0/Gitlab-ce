@@ -15,13 +15,12 @@ module Ci
           params.merge!({
             runner_type: 'group_type',
             sharding_key_id: scope&.id,
-            organization_id: scope&.organization_id,
             groups: [scope]
           })
         end
 
         def validate_params
-          _('Missing/invalid group') unless scope.present?
+          _('Missing/invalid scope') unless scope.present?
         end
 
         def authorized_user?

@@ -1,10 +1,13 @@
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+/* eslint-disable import/extensions */
 import {
   resolveCompilationTargetsForVite,
   resolveLoadPaths,
 } from '../../scripts/frontend/lib/compile_css.mjs';
+/* eslint-enable import/extensions */
 
-const ROOT_PATH = path.resolve(import.meta.dirname, '../../');
+const ROOT_PATH = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../');
 
 /**
  * This Plugin provides virtual entrypoints for our SCSS files
@@ -48,7 +51,7 @@ export function StylePlugin({ shouldWatch = false } = {}) {
               sourceMap: shouldWatch,
               sourceMapEmbed: shouldWatch,
               sourceMapContents: shouldWatch,
-              loadPaths: [...resolveLoadPaths(), imagesPath, eeImagesPath, jhImagesPath],
+              includePaths: [...resolveLoadPaths(), imagesPath, eeImagesPath, jhImagesPath],
             },
           },
         },

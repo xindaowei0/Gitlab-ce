@@ -11,7 +11,6 @@ RSpec.describe 'Update a work item', feature_category: :team_planning do
   let_it_be(:developer) { create(:user, developer_of: group) }
   let_it_be(:reporter) { create(:user, reporter_of: group) }
   let_it_be(:guest) { create(:user, guest_of: group) }
-  let_it_be(:planner) { create(:user, planner_of: group) }
   let_it_be(:work_item, refind: true) { create(:work_item, project: project, author: author) }
 
   let(:input) { { 'stateEvent' => 'CLOSE', 'title' => 'updated title' } }
@@ -29,14 +28,6 @@ RSpec.describe 'Update a work item', feature_category: :team_planning do
   let(:mutation) { graphql_mutation(:workItemUpdate, input.merge('id' => mutation_work_item.to_gid.to_s), fields) }
 
   let(:mutation_response) { graphql_mutation_response(:work_item_update) }
-  let(:widgets_response) { mutation_response['workItem']['widgets'] }
-
-  before_all do
-    # Ensure support bot user is created so creation doesn't count towards query limit
-    # and we don't try to obtain an exclusive lease within a transaction.
-    # See https://gitlab.com/gitlab-org/gitlab/-/issues/509629
-    Users::Internal.support_bot_id
-  end
 
   shared_examples 'request with error' do |message|
     it 'ignores update and returns an error' do
@@ -49,20 +40,13 @@ RSpec.describe 'Update a work item', feature_category: :team_planning do
   end
 
   context 'the user is not allowed to update a work item' do
-    let(:current_user) { guest }
+    let(:current_user) { create(:user) }
 
     it_behaves_like 'a mutation that returns a top-level access error'
-
-    context 'with incident type' do
-      let(:work_item) { create(:work_item, :incident, project: project) }
-      let(:current_user) { planner }
-
-      it_behaves_like 'a mutation that returns a top-level access error'
-    end
   end
 
   context 'when user has permissions to update a work item' do
-    let(:current_user) { planner }
+    let(:current_user) { developer }
 
     it_behaves_like 'has spam protection' do
       let(:mutation_class) { ::Mutations::WorkItems::Update }
@@ -573,6 +557,7 @@ RSpec.describe 'Update a work item', feature_category: :team_planning do
     end
 
     context 'with hierarchy widget input' do
+      let(:widgets_response) { mutation_response['workItem']['widgets'] }
       let(:fields) do
         <<~FIELDS
           workItem {
@@ -604,6 +589,10 @@ RSpec.describe 'Update a work item', feature_category: :team_planning do
       let(:child1_ref) { { adjacentWorkItemId: valid_child1.to_global_id.to_s } }
       let(:child2_ref) { { adjacentWorkItemId: valid_child2.to_global_id.to_s } }
       let(:relative_range) { [valid_child1, valid_child2].map(&:parent_link).map(&:relative_position) }
+
+      let(:invalid_relative_position_error) do
+        WorkItems::Callbacks::Hierarchy::INVALID_RELATIVE_POSITION_ERROR
+      end
 
       shared_examples 'updates work item parent and sets the relative position' do
         it do
@@ -643,8 +632,7 @@ RSpec.describe 'Update a work item', feature_category: :team_planning do
           end.to not_change(work_item, :work_item_parent)
 
           expect(mutation_response['workItem']).to be_nil
-          expect(mutation_response['errors'])
-            .to match_array([WorkItems::Callbacks::Hierarchy::INVALID_RELATIVE_POSITION_ERROR])
+          expect(mutation_response['errors']).to match_array([invalid_relative_position_error])
         end
       end
 
@@ -862,62 +850,6 @@ RSpec.describe 'Update a work item', feature_category: :team_planning do
                 'type' => 'HIERARCHY'
               }
             )
-          end
-        end
-      end
-
-      context 'when updating hierarchy for incident' do
-        let_it_be(:incident) { create(:work_item, :incident, project: project) }
-        let_it_be(:child_item) { create(:work_item, :task, project: project) }
-        let(:mutation_work_item) { incident }
-
-        let(:input) do
-          { 'hierarchyWidget' => { 'childrenIds' => [child_item.to_global_id.to_s] } }
-        end
-
-        context 'when user is a guest' do
-          let(:current_user) { guest }
-
-          it 'returns an error and does not update' do
-            expect do
-              post_graphql_mutation(mutation, current_user: current_user)
-              incident.reload
-            end.not_to change { incident.work_item_children.count }
-
-            expect(mutation_response['workItem']).to be_nil
-            expect(mutation_response['errors']).to include(
-              "No matching work item found. Make sure that you are adding a valid work item ID."
-            )
-          end
-        end
-
-        context 'when user is an admin' do
-          let_it_be(:admin) { create(:admin) }
-          let(:current_user) { admin }
-
-          it 'successfully updates the incident hierarchy' do
-            expect do
-              post_graphql_mutation(mutation, current_user: current_user)
-              incident.reload
-            end.to change { incident.work_item_children.count }.by(1)
-
-            expect(response).to have_gitlab_http_status(:success)
-            expect(mutation_response['workItem']).not_to be_nil
-          end
-        end
-
-        context 'when guest updates hierarchy for non-incident work item' do
-          let(:current_user) { guest }
-          let(:mutation_work_item) { work_item } # regular work item, not incident
-
-          it 'successfully updates the work item hierarchy' do
-            expect do
-              post_graphql_mutation(mutation, current_user: current_user)
-              work_item.reload
-            end.to change { work_item.work_item_children.count }.by(1)
-
-            expect(response).to have_gitlab_http_status(:success)
-            expect(mutation_response['workItem']).not_to be_nil
           end
         end
       end
@@ -1408,7 +1340,7 @@ RSpec.describe 'Update a work item', feature_category: :team_planning do
           let_it_be(:current_user) { create(:user) }
 
           it 'does not create a new todo' do
-            expect { update_work_item }.not_to change { Todo.count }
+            expect { update_work_item }.to change { Todo.count }.by(0)
 
             expect(response).to have_gitlab_http_status(:success)
           end
@@ -1449,7 +1381,7 @@ RSpec.describe 'Update a work item', feature_category: :team_planning do
           let_it_be(:current_user) { create(:user) }
 
           it 'does not mark todos as done' do
-            expect { update_work_item }.not_to change { Todo.done.count }
+            expect { update_work_item }.to change { Todo.done.count }.by(0)
 
             expect(response).to have_gitlab_http_status(:success)
           end
@@ -1492,7 +1424,7 @@ RSpec.describe 'Update a work item', feature_category: :team_planning do
           let_it_be(:current_user) { create(:user) }
 
           it 'does not mark the todo as done' do
-            expect { update_work_item }.not_to change { Todo.done.count }
+            expect { update_work_item }.to change { Todo.done.count }.by(0)
 
             expect(response).to have_gitlab_http_status(:success)
           end
@@ -1668,7 +1600,7 @@ RSpec.describe 'Update a work item', feature_category: :team_planning do
       end
 
       context 'when user has permissions to update the work item' do
-        let(:current_user) { planner }
+        let(:current_user) { reporter }
 
         it 'updates work item discussion locked attribute on notes widget' do
           expect do
@@ -1751,10 +1683,6 @@ RSpec.describe 'Update a work item', feature_category: :team_planning do
           expect(mutation_response['workItem']['widgets']).to include(
             'timeEstimate' => expected_result[:time_estimate],
             'totalTimeSpent' => expected_result[:time_spent],
-            'humanReadableAttributes' => {
-              'timeEstimate' => Gitlab::TimeTrackingFormatter.output(mutation_work_item.time_estimate),
-              'totalTimeSpent' => Gitlab::TimeTrackingFormatter.output(mutation_work_item.total_time_spent)
-            },
             'timelogs' => {
               'nodes' => [
                 {
@@ -1783,10 +1711,6 @@ RSpec.describe 'Update a work item', feature_category: :team_planning do
                 type
                 timeEstimate
                 totalTimeSpent
-                humanReadableAttributes {
-                  timeEstimate
-                  totalTimeSpent
-                }
                 timelogs {
                   nodes {
                     timeSpent

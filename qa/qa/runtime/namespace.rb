@@ -15,16 +15,16 @@ module QA
         #
         # @return [String]
         def group_name
-          Env.namespace_name || "e2e-test-#{time.strftime('%Y-%m-%d-%H-%M-%S')}-#{SecureRandom.hex(8)}"
+          Env.namespace_name || "qa-test-#{time.strftime('%Y-%m-%d-%H-%M-%S')}-#{SecureRandom.hex(8)}"
         end
 
         # Top level group name
         #
         # @return [String]
         def sandbox_name
-          return "gitlab-e2e-sandbox-group-#{Time.now.wday + 1}" if live_env?
+          return "gitlab-qa-sandbox-group-#{Time.now.wday + 1}" if live_env?
 
-          "e2e-sandbox-#{SecureRandom.hex(6)}"
+          "qa-sandbox-#{SecureRandom.hex(6)}"
         end
 
         private
@@ -37,7 +37,7 @@ module QA
 
           # Memoize the result of this check so every call doesn't parse gitlab address and check hostname
           # There is no case to change gitlab address in the middle of test process so it should be safe to do
-          @live_env = Runtime::Env.running_on_live_env?
+          @live_env = Runtime::Env.running_on_dot_com? || Runtime::Env.running_on_release?
         end
       end
     end

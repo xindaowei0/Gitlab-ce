@@ -189,7 +189,7 @@ describe('InviteMembersModal', () => {
         createInviteMembersToProjectWrapper();
 
         expect(findBase().props('accessExpirationHelpLink')).toBe(
-          helpPagePath('user/project/members/_index', { anchor: 'add-users-to-a-project' }),
+          helpPagePath('user/project/members/index', { anchor: 'add-users-to-a-project' }),
         );
       });
     });
@@ -199,16 +199,8 @@ describe('InviteMembersModal', () => {
         createInviteMembersToGroupWrapper();
 
         expect(findBase().props('accessExpirationHelpLink')).toBe(
-          helpPagePath('user/group/_index', { anchor: 'add-users-to-a-group' }),
+          helpPagePath('user/group/index', { anchor: 'add-users-to-a-group' }),
         );
-      });
-    });
-
-    describe('hasErrorDuringInvite prop', () => {
-      it('does not pass hasErrorDuringInvite prop when function returns null', () => {
-        createInviteMembersToProjectWrapper();
-
-        expect(findBase().props('hasErrorDuringInvite')).toBeUndefined();
       });
     });
   });
@@ -429,7 +421,7 @@ describe('InviteMembersModal', () => {
           });
 
           it('displays the successful toastMessage', () => {
-            expect(showToast).toHaveBeenCalledWith('Members were successfully added.');
+            expect(showToast).toHaveBeenCalledWith('Members were successfully added');
           });
 
           it('does not call displaySuccessfulInvitationAlert on mount', () => {
@@ -585,7 +577,7 @@ describe('InviteMembersModal', () => {
           });
 
           it('displays the successful toastMessage', () => {
-            expect(showToast).toHaveBeenCalledWith('Members were successfully added.');
+            expect(showToast).toHaveBeenCalledWith('Members were successfully added');
           });
 
           it('does not call displaySuccessfulInvitationAlert on mount', () => {
@@ -835,7 +827,7 @@ describe('InviteMembersModal', () => {
           });
 
           it('displays the successful toastMessage', () => {
-            expect(showToast).toHaveBeenCalledWith('Members were successfully added.');
+            expect(showToast).toHaveBeenCalledWith('Members were successfully added');
           });
 
           it('does not call displaySuccessfulInvitationAlert on mount', () => {
@@ -882,27 +874,6 @@ describe('InviteMembersModal', () => {
         await waitForPromises();
 
         expect(findSeatOveragesAlert().exists()).toBe(false);
-      });
-
-      describe('when hasBsoEnabled is true', () => {
-        beforeEach(() => {
-          createInviteMembersToGroupWrapper(
-            {},
-            {},
-            {},
-            { addSeatsHref: 'url_to_add_seats', hasBsoEnabled: true },
-          );
-        });
-
-        it('shows the seat limit reached label for the primary button', async () => {
-          await triggerMembersTokenSelect([user1]);
-          mockInvitationsApi(HTTP_STATUS_CREATED, invitationsApiResponse.ERROR_SEAT_LIMIT_REACHED);
-          clickInviteButton();
-          await waitForPromises();
-
-          expect(findSeatOveragesAlert().exists()).toBe(true);
-          expect(findSeatOveragesAlert().props('primaryButtonText')).toBe('Learn how to add seats');
-        });
       });
     });
   });

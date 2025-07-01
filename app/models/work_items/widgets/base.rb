@@ -10,7 +10,7 @@ module WorkItems
       end
 
       def self.api_symbol
-        :"#{type}_widget"
+        "#{type}_widget".to_sym
       end
 
       def self.quick_action_commands
@@ -35,10 +35,6 @@ module WorkItems
         ::WorkItems::DataSync::Widgets.const_get(name.demodulize, false)
       rescue NameError
         nil
-      end
-
-      def self.sorting_keys
-        {}
       end
 
       def sync_data_callback_class

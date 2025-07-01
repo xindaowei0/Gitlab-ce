@@ -1,30 +1,28 @@
 ---
 stage: none
 group: unassigned
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
-title: Execution context selection
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 ---
 
-Some tests are designed to be run against specific environments, or in specific [pipelines](https://handbook.gitlab.com/handbook/engineering/testing/end-to-end-pipeline-monitoring) or jobs. We can specify the test execution context using the `only` and `except` metadata.
+# Execution context selection
+
+Some tests are designed to be run against specific environments, or in specific [pipelines](https://handbook.gitlab.com/handbook/engineering/infrastructure/test-platform/debugging-qa-test-failures/#qa-test-pipelines) or jobs. We can specify the test execution context using the `only` and `except` metadata.
 
 ## Available switches
 
-| Switch       | Function                         | Type                |
-| ------------ | -------------------------------- | ------------------- |
-| `tld`        | Set the top-level domain matcher | `String`            |
-| `subdomain`  | Set the subdomain matcher        | `Array` or `String` |
-| `domain`     | Set the domain matcher           | `String`            |
-| `production` | Match the production environment | `Static`            |
-| `pipeline`   | Match a pipeline                 | `Array` or `Static` |
-| `job`        | Match a job                      | `Array` or `Static` |
+| Switch | Function | Type |
+| -------| ------- | ----- |
+| `tld`  | Set the top-level domain matcher | `String` |
+| `subdomain` | Set the subdomain matcher | `Array` or `String` |
+| `domain` | Set the domain matcher | `String` |
+| `production` | Match the production environment | `Static` |
+| `pipeline` | Match a pipeline | `Array` or `Static`|
+| `job` | Match a job | `Array` or `Static`|
 
-{{< alert type="warning" >}}
-
+WARNING:
 You cannot specify `:production` and `{ <switch>: 'value' }` simultaneously.
 These options are mutually exclusive. If you want to specify production, you
 can control the `tld` and `domain` independently.
-
-{{< /alert >}}
 
 ## Examples
 
@@ -39,19 +37,19 @@ Matches use:
 - Regex or string matching for jobs
 - Lambda or truthy/falsey value for generic condition
 
-| Test execution context                              | Key                                                         | Matches                                                                                                                                                |
-| --------------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `gitlab.com`                                        | `only: :production`                                         | `gitlab.com`                                                                                                                                           |
-| `staging.gitlab.com`                                | `only: { subdomain: :staging }`                             | `(staging).+.com`                                                                                                                                      |
-| `gitlab.com and staging.gitlab.com`                 | `only: { subdomain: /(staging.)?/, domain: 'gitlab' }`      | `(staging.)?gitlab.com`                                                                                                                                |
-| `dev.gitlab.org`                                    | `only: { tld: '.org', domain: 'gitlab', subdomain: 'dev' }` | `(dev).gitlab.org`                                                                                                                                     |
-| `staging.gitlab.com and domain.gitlab.com`          | `only: { subdomain: %i[staging domain] }`                   | `(staging\|domain).+.com`                                                                                                                              |
-| The `nightly` pipeline                              | `only: { pipeline: :nightly }`                              | ["nightly scheduled pipeline"](https://gitlab.com/gitlab-org/gitlab/-/pipeline_schedules)                                                              |
-| The `nightly` and `canary` pipelines                | `only: { pipeline: [:nightly, :canary] }`                   | ["nightly scheduled pipeline"](https://gitlab.com/gitlab-org/gitlab/-/pipeline_schedules) and ["canary"](https://gitlab.com/gitlab-org/quality/canary) |
-| The `ee:instance` job                               | `only: { job: 'ee:instance' }`                              | The `ee:instance` job in any pipeline                                                                                                                  |
-| Any `quarantine` job                                | `only: { job: '.*quarantine' }`                             | Any job ending in `quarantine` in any pipeline                                                                                                         |
-| Local development environment                       | `only: :local`                                              | Any environment where `Runtime::Env.running_in_ci?` is false                                                                                           |
-| Any run where condition evaluates to a truthy value | `only: { condition: -> { ENV['TEST_ENV'] == 'true' } }`     | Any run where `TEST_ENV` is set to true                                                                                                                |
+| Test execution context                   | Key | Matches |
+| ----------------                         | --- | ---------------                                                            |
+| `gitlab.com`                             | `only: :production` | `gitlab.com`                                               |
+| `staging.gitlab.com`                     | `only: { subdomain: :staging }` | `(staging).+.com`                              |
+| `gitlab.com and staging.gitlab.com`      | `only: { subdomain: /(staging.)?/, domain: 'gitlab' }` | `(staging.)?gitlab.com` |
+| `dev.gitlab.org`                         | `only: { tld: '.org', domain: 'gitlab', subdomain: 'dev' }` | `(dev).gitlab.org` |
+| `staging.gitlab.com and domain.gitlab.com` | `only: { subdomain: %i[staging domain] }` | `(staging\|domain).+.com`             |
+| The `nightly` pipeline                     | `only: { pipeline: :nightly }` | ["nightly scheduled pipeline"](https://gitlab.com/gitlab-org/gitlab/-/pipeline_schedules) |
+| The `nightly` and `canary` pipelines | `only: { pipeline: [:nightly, :canary] }` | ["nightly scheduled pipeline"](https://gitlab.com/gitlab-org/gitlab/-/pipeline_schedules) and ["canary"](https://gitlab.com/gitlab-org/quality/canary) |
+| The `ee:instance` job | `only: { job: 'ee:instance' }` | The `ee:instance` job in any pipeline |
+| Any `quarantine` job | `only: { job: '.*quarantine' }` | Any job ending in `quarantine` in any pipeline |
+| Local development environment | `only: :local` | Any environment where `Runtime::Env.running_in_ci?` is false |
+| Any run where condition evaluates to a truthy value | `only: { condition: -> { ENV['TEST_ENV'] == 'true' } }` | Any run where `TEST_ENV` is set to true |
 
 ```ruby
 RSpec.describe 'Area' do
@@ -74,7 +72,7 @@ end
 
 ### Except
 
-Run tests in their typical contexts except as specified.
+Run tests in their typical contexts _except_ as specified.
 
 Matches use:
 
@@ -83,18 +81,18 @@ Matches use:
 - Regex or string matching for jobs
 - Lambda or truthy/falsey value for generic condition
 
-| Test execution context                                     | Key                                                           | Matches                                                                                                                                                |
-| ---------------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `gitlab.com`                                               | `except: :production`                                         | `gitlab.com`                                                                                                                                           |
-| `staging.gitlab.com`                                       | `except: { subdomain: :staging }`                             | `(staging).+.com`                                                                                                                                      |
-| `gitlab.com and staging.gitlab.com`                        | `except: { subdomain: /(staging.)?/, domain: 'gitlab' }`      | `(staging.)?gitlab.com`                                                                                                                                |
-| `dev.gitlab.org`                                           | `except: { tld: '.org', domain: 'gitlab', subdomain: 'dev' }` | `(dev).gitlab.org`                                                                                                                                     |
-| `staging.gitlab.com and domain.gitlab.com`                 | `except: { subdomain: %i[staging domain] }`                   | `(staging\|domain).+.com`                                                                                                                              |
-| The `nightly` pipeline                                     | `only: { pipeline: :nightly }`                                | ["nightly scheduled pipeline"](https://gitlab.com/gitlab-org/gitlab/-/pipeline_schedules)                                                              |
-| The `nightly` and `canary` pipelines                       | `only: { pipeline: [:nightly, :canary] }`                     | ["nightly scheduled pipeline"](https://gitlab.com/gitlab-org/gitlab/-/pipeline_schedules) and ["canary"](https://gitlab.com/gitlab-org/quality/canary) |
-| The `ee:instance` job                                      | `except: { job: 'ee:instance' }`                              | The `ee:instance` job in any pipeline                                                                                                                  |
-| Any `quarantine` job                                       | `except: { job: '.*quarantine' }`                             | Any job ending in `quarantine` in any pipeline                                                                                                         |
-| Any run except where condition evaluates to a truthy value | `except: { condition: -> { ENV['TEST_ENV'] == 'true' } }`     | Any run where `TEST_ENV` is not set to true                                                                                                            |
+| Test execution context                   | Key | Matches |
+| ----------------                         | --- | ---------------                                                            |
+| `gitlab.com`                             | `except: :production` | `gitlab.com`                                               |
+| `staging.gitlab.com`                     | `except: { subdomain: :staging }` | `(staging).+.com`                              |
+| `gitlab.com and staging.gitlab.com`      | `except: { subdomain: /(staging.)?/, domain: 'gitlab' }` | `(staging.)?gitlab.com` |
+| `dev.gitlab.org`                         | `except: { tld: '.org', domain: 'gitlab', subdomain: 'dev' }` | `(dev).gitlab.org` |
+| `staging.gitlab.com and domain.gitlab.com` | `except: { subdomain: %i[staging domain] }` | `(staging\|domain).+.com`             |
+| The `nightly` pipeline                     | `only: { pipeline: :nightly }` | ["nightly scheduled pipeline"](https://gitlab.com/gitlab-org/gitlab/-/pipeline_schedules) |
+| The `nightly` and `canary` pipelines | `only: { pipeline: [:nightly, :canary] }` | ["nightly scheduled pipeline"](https://gitlab.com/gitlab-org/gitlab/-/pipeline_schedules) and ["canary"](https://gitlab.com/gitlab-org/quality/canary) |
+| The `ee:instance` job | `except: { job: 'ee:instance' }` | The `ee:instance` job in any pipeline |
+| Any `quarantine` job | `except: { job: '.*quarantine' }` | Any job ending in `quarantine` in any pipeline |
+| Any run except where condition evaluates to a truthy value | `except: { condition: -> { ENV['TEST_ENV'] == 'true' } }` | Any run where `TEST_ENV` is not set to true |
 
 ```ruby
 RSpec.describe 'Area' do
@@ -129,7 +127,7 @@ To run a test tagged with `except` locally, you can either:
 
 Similarly to specifying that a test should only run against a specific environment, it's also possible to quarantine a
 test only when it runs against a specific environment. The syntax is exactly the same, except that the `only: { ... }`
-hash is nested in the [`quarantine: { ... }`](https://handbook.gitlab.com/handbook/engineering/testing/pipeline-triage/#quarantining-tests) hash.
+hash is nested in the [`quarantine: { ... }`](https://handbook.gitlab.com/handbook/engineering/infrastructure/test-platform/debugging-qa-test-failures/#quarantining-tests) hash.
 For example, `quarantine: { only: { subdomain: :staging } }` only quarantines the test when run against `staging`.
 
 The quarantine feature can be explicitly disabled with the `DISABLE_QUARANTINE` environment variable. This can be useful when running tests locally.

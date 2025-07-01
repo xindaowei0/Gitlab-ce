@@ -86,6 +86,7 @@ module NamespacesHelper
   def pipeline_usage_app_data(namespace)
     {
       namespace_actual_plan_name: namespace.actual_plan_name,
+      namespace_path: namespace.full_path,
       namespace_id: namespace.id,
       user_namespace: namespace.user_namespace?.to_s,
       page_size: page_size
@@ -99,19 +100,6 @@ module NamespacesHelper
       user_namespace: namespace.user_namespace?.to_s,
       default_per_page: page_size
     }
-  end
-
-  def import_usage_app_data(namespace)
-    placeholder_user_limit = ::Import::PlaceholderUserLimit.new(namespace: namespace)
-
-    {
-      placeholder_users_count: placeholder_user_limit.count,
-      placeholder_users_limit: placeholder_user_limit.limit
-    }
-  end
-
-  def group_usage_quotas_url(group, *args)
-    Rails.application.routes.url_helpers.group_usage_quotas_url(group.root_ancestor, *args)
   end
 end
 

@@ -1,3 +1,65 @@
+/**
+ * Well styled list
+ *
+ */
+.hover-list {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  > li {
+    padding: 10px 15px;
+    min-height: 20px;
+    border-bottom: 1px solid $list-border;
+    word-wrap: break-word;
+
+    &::after {
+      content: ' ';
+      display: table;
+      clear: both;
+    }
+
+    &.disabled {
+      color: $gl-text-color-tertiary;
+    }
+
+    &.unstyled {
+      &:hover {
+        background: none;
+      }
+    }
+
+    &.smoke { background-color: $gray-10; }
+
+    &:last-child {
+      border-bottom: 0;
+
+      &.bottom {
+        background: $gray-10;
+      }
+    }
+
+    .list-item-name {
+      float: left;
+      position: relative;
+      top: 3px;
+    }
+
+    p {
+      padding-top: 1px;
+      margin: 0;
+      color: $gray-50;
+
+      img {
+        position: relative;
+        top: 3px;
+      }
+    }
+  }
+}
+
+
 /** light list with border-bottom between li **/
 ul.bordered-list,
 ul.unstyled-list {
@@ -22,9 +84,9 @@ ul.content-list {
   padding: 0;
 
   li {
-    @apply gl-border-default;
+    border-color: $gray-50;
     font-size: $gl-font-size;
-    @apply gl-text-default;
+    color: $gl-text-color;
     word-break: break-word;
 
     .title {
@@ -50,6 +112,7 @@ ul.content-list {
       > .btn-group,
       > .dropdown.inline {
         margin-right: $grid-size;
+        display: inline-block;
 
         &.has-tooltip,
         &:last-child {
@@ -99,12 +162,13 @@ ul.content-list {
   }
 
   .badge-secondary {
-    @apply gl-text-subtle;
+    color: $gl-text-color-secondary;
   }
 }
 
 ul.content-list.content-list-items-padding > li,
 ul.content-list.issuable-list > li,
+ul.content-list.todos-list > li,
 .card > .content-list > li {
   padding: $gl-padding-top $gl-padding;
 }

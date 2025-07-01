@@ -34,7 +34,7 @@ export default {
 <template>
   <div>
     <gl-form-checkbox v-model="pushEventsData">{{ __('Push events') }}</gl-form-checkbox>
-    <input v-model="pushEventsData" type="hidden" name="hook[push_events]" />
+    <input type="hidden" :value="pushEventsData" name="hook[push_events]" />
 
     <div v-if="pushEventsData" class="gl-pl-6">
       <gl-form-radio-group v-model="branchFilterStrategyData" name="hook[branch_filter_strategy]">
@@ -66,7 +66,7 @@ export default {
         </div>
         <p
           v-if="branchFilterStrategyData === 'wildcard'"
-          class="form-text custom-control gl-text-subtle"
+          class="form-text text-muted custom-control"
         >
           <gl-sprintf :message="$options.descriptionText.wildcard">
             <template #WILDCARD_CODE_STABLE>
@@ -97,10 +97,7 @@ export default {
           />
         </div>
 
-        <p
-          v-if="branchFilterStrategyData === 'regex'"
-          class="form-text custom-control gl-text-subtle"
-        >
+        <p v-if="branchFilterStrategyData === 'regex'" class="form-text text-muted custom-control">
           <gl-sprintf :message="$options.descriptionText.regex">
             <template #REGEX_CODE>
               <code>{{ $options.REGEX_CODE }}</code>

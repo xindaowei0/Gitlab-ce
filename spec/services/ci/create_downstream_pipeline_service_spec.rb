@@ -162,98 +162,6 @@ RSpec.describe Ci::CreateDownstreamPipelineService, '#execute', feature_category
         .to change { upstream_pipeline.reload.duration }.from(nil).to(an_instance_of(Integer))
     end
 
-    context 'when the bridge contains `inputs` within its options' do
-      let(:stub_config) { false }
-
-      let_it_be(:spec_inputs_config) do
-        <<~YAML
-          spec:
-            inputs:
-              stage:
-                default: deploy
-              suffix:
-                default: job
-          ---
-          test-$[[ inputs.suffix ]]:
-            stage: $[[ inputs.stage ]]
-            script: run tests
-        YAML
-      end
-
-      shared_examples 'creates a downstream pipeline with the inputs provided' do
-        it 'creates the correct jobs as per input specification' do
-          subject
-
-          expect(pipeline.builds.first.name).to eq('test-build')
-          expect(pipeline.builds.first.stage).to eq('deploy')
-          expect(pipeline.source_bridge).to eq bridge
-          expect(bridge.reload.sourced_pipeline.pipeline).to eq pipeline
-          expect(pipeline.triggered_by_pipeline).to eq upstream_pipeline
-        end
-      end
-
-      context 'when the downstream pipeline is for another project' do
-        let(:trigger) do
-          {
-            trigger: {
-              project: downstream_project.full_path,
-              file: '.gitlab-ci.yml',
-              inputs: {
-                stage: 'deploy',
-                suffix: 'build'
-              }
-            }
-          }
-        end
-
-        before do
-          downstream_project.repository.create_file(user, '.gitlab-ci.yml', spec_inputs_config, message: 'spec inputs',
-            branch_name: downstream_project.default_branch)
-        end
-
-        it_behaves_like 'creates a downstream pipeline with the inputs provided'
-
-        it 'tracks the usage of inputs' do
-          expect { subject }.to trigger_internal_events('create_pipeline_with_inputs').with(
-            category: 'Gitlab::Ci::Pipeline::Chain::Metrics',
-            additional_properties: { value: 2, label: 'pipeline', property: 'repository_source' },
-            project: downstream_project,
-            user: user
-          )
-        end
-      end
-
-      context 'when the downstream pipeline is for the same project' do
-        let(:trigger) do
-          {
-            trigger: {
-              include: {
-                local: 'child-pipeline.yml',
-                inputs: {
-                  stage: 'deploy',
-                  suffix: 'build'
-                }
-              }
-            }
-          }
-        end
-
-        before do
-          upstream_project.repository.create_file(user, 'child-pipeline.yml', spec_inputs_config, message: 'inputs',
-            branch_name: upstream_project.default_branch)
-          upstream_pipeline.update!(sha: upstream_project.commit.id)
-        end
-
-        it_behaves_like 'creates a downstream pipeline with the inputs provided'
-
-        it 'does not track the usage of inputs because the inputs are in the internal include' do
-          expect { subject }.not_to trigger_internal_events('create_pipeline_with_inputs')
-
-          subject
-        end
-      end
-    end
-
     context 'when bridge job has already any downstream pipeline' do
       before do
         bridge.create_sourced_pipeline!(
@@ -372,7 +280,7 @@ RSpec.describe Ci::CreateDownstreamPipelineService, '#execute', feature_category
             expect(pipeline.target_sha).to eq(upstream_pipeline.target_sha)
             expect(pipeline.target_sha).to eq(upstream_pipeline.target_sha)
 
-            expect(pipeline.trigger).to eq(bridge.trigger)
+            expect(pipeline.trigger_requests.last).to eq(bridge.trigger_request)
           end
         end
 
@@ -523,7 +431,7 @@ RSpec.describe Ci::CreateDownstreamPipelineService, '#execute', feature_category
           before do
             bridge.yaml_variables = [{ key: 'BRIDGE', value: '$PIPELINE_VARIABLE-var', public: true }]
 
-            upstream_pipeline.project.update!(ci_pipeline_variables_minimum_override_role: :maintainer)
+            upstream_pipeline.project.update!(restrict_user_defined_variables: true)
           end
 
           it 'creates a new pipeline allowing variables to be passed downstream' do
@@ -718,7 +626,6 @@ RSpec.describe Ci::CreateDownstreamPipelineService, '#execute', feature_category
     context 'when bridge job has YAML variables defined' do
       before do
         bridge.yaml_variables = [{ key: 'BRIDGE', value: 'var', public: true }]
-        downstream_project.update!(ci_pipeline_variables_minimum_override_role: :developer)
       end
 
       it 'passes bridge variables to downstream pipeline' do
@@ -741,7 +648,6 @@ RSpec.describe Ci::CreateDownstreamPipelineService, '#execute', feature_category
       context 'when using YAML variables interpolation' do
         before do
           bridge.yaml_variables = [{ key: 'BRIDGE', value: '$PIPELINE_VARIABLE-var', public: true }]
-          downstream_project.update!(ci_pipeline_variables_minimum_override_role: :developer)
         end
 
         it 'makes it possible to pass pipeline variable downstream' do
@@ -752,7 +658,7 @@ RSpec.describe Ci::CreateDownstreamPipelineService, '#execute', feature_category
 
         context 'when downstream project does not allow user-defined variables for multi-project pipelines' do
           before do
-            downstream_project.update!(ci_pipeline_variables_minimum_override_role: :maintainer)
+            downstream_project.update!(restrict_user_defined_variables: true)
           end
 
           it 'does not create a new pipeline' do
@@ -912,7 +818,6 @@ RSpec.describe Ci::CreateDownstreamPipelineService, '#execute', feature_category
     context 'when downstream pipeline has workflow rule' do
       before do
         stub_ci_pipeline_yaml_file(config)
-        downstream_project.update!(ci_pipeline_variables_minimum_override_role: :developer)
       end
 
       let(:config) do
@@ -1009,100 +914,6 @@ RSpec.describe Ci::CreateDownstreamPipelineService, '#execute', feature_category
         end
       end
     end
-
-    context 'when trigger:include:artifact is used' do
-      let(:stub_config) { false }
-
-      let!(:build_job) { create(:ci_build, pipeline: upstream_pipeline, name: 'build') }
-
-      let!(:deploy_artifact) do
-        create(:ci_job_artifact, :public, :archive, job: build_job, expire_at: build_job.artifacts_expire_at)
-      end
-
-      let(:trigger) do
-        { trigger: { include: [{ job: 'build', artifact: 'deploy.yml' }] } }
-      end
-
-      before do
-        # We need to create a metadata artifact, otherwise we can't extract the deploy.yml artifact.
-        create(:ci_job_artifact, :metadata, :public, job: build_job, expire_at: build_job.artifacts_expire_at)
-        build_job.reload
-
-        allow_next_instance_of(Gitlab::Ci::ArtifactFileReader) do |reader|
-          allow(reader).to receive(:read).with('deploy.yml', max_size: anything).and_return(artifact_content)
-        end
-      end
-
-      context 'when the artifact is a job definition' do
-        let(:artifact_content) do
-          <<~YAML
-            deploy:
-              script: run deploy
-          YAML
-        end
-
-        it 'creates the downstream pipeline successfully' do
-          expect { subject }.to change(Ci::Pipeline, :count).by(1)
-          expect(subject).to be_success
-
-          pipeline = subject.payload
-
-          expect(pipeline.builds.map(&:name)).to contain_exactly('deploy')
-        end
-      end
-
-      context 'when the artifact is an include definition' do
-        let(:artifact_content) do
-          <<~YAML
-            include: 'test.yml'
-          YAML
-        end
-
-        let(:test_content) do
-          <<~YAML
-            test:
-              script: run tests
-          YAML
-        end
-
-        before do
-          upstream_project.repository.create_file(
-            user, 'test.yml', test_content, message: 'message', branch_name: upstream_project.default_branch
-          )
-          upstream_pipeline.update!(sha: upstream_project.commit.id)
-        end
-
-        it 'creates the downstream pipeline successfully' do
-          expect { subject }.to change(Ci::Pipeline, :count).by(1)
-          expect(subject).to be_success
-
-          pipeline = subject.payload
-
-          expect(pipeline.builds.map(&:name)).to contain_exactly('test')
-        end
-
-        context 'when the include definition contains a variable' do
-          let(:artifact_content) do
-            <<~YAML
-              include: "$FILE_PATH.yml"
-            YAML
-          end
-
-          before do
-            upstream_project.variables.create!(key: 'FILE_PATH', value: 'test')
-          end
-
-          it 'creates the downstream pipeline successfully' do
-            expect { subject }.to change(Ci::Pipeline, :count).by(1)
-            expect(subject).to be_success
-
-            pipeline = subject.payload
-
-            expect(pipeline.builds.map(&:name)).to contain_exactly('test')
-          end
-        end
-      end
-    end
   end
 
   context 'when downstream pipeline creation fails with unexpected errors', :aggregate_failures do
@@ -1116,7 +927,7 @@ RSpec.describe Ci::CreateDownstreamPipelineService, '#execute', feature_category
     it 'drops the bridge without creating a pipeline' do
       expect { subject }
         .to raise_error(RuntimeError, /undefined failure/)
-        .and not_change { Ci::Pipeline.count }
+        .and change { Ci::Pipeline.count }.by(0)
 
       expect(bridge.reload).to be_failed
       expect(bridge.failure_reason).to eq('data_integrity_failure')

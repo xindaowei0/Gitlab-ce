@@ -13,7 +13,10 @@ options:
   events:
     - i_quickactions_severity
 data_category: optional
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate

@@ -4,12 +4,12 @@
 
 # rubocop:disable Rails/Pluck, Layout/LineLength, RSpec/MultipleMemoizedHelpers
 module QA
-  RSpec.describe "Manage", :skip_live_env, product_group: :import,
+  RSpec.describe "Manage", :skip_live_env,
     only: { condition: -> { ENV["CI_PROJECT_NAME"] == "import-metrics" } },
     custom_test_metrics: {
       tags: { import_type: ENV["QA_IMPORT_TYPE"], import_repo: ENV["QA_LARGE_IMPORT_REPO"] || "migration-test-project" }
     } do
-    describe "Gitlab migration", :import, orchestrated: false, requires_admin: 'creates a user via API' do
+    describe "Gitlab migration", orchestrated: false, product_group: :import_and_integrate do
       include_context "with gitlab group migration"
 
       let!(:logger) { Runtime::Logger.logger }
@@ -25,7 +25,8 @@ module QA
       let!(:source_admin_api_client) do
         Runtime::API::Client.new(
           source_gitlab_address,
-          personal_access_token: ENV["QA_LARGE_IMPORT_GL_TOKEN"] || raise("missing QA_LARGE_IMPORT_GL_TOKEN variable")
+          personal_access_token: ENV["QA_LARGE_IMPORT_GL_TOKEN"] || raise("missing QA_LARGE_IMPORT_GL_TOKEN variable"),
+          is_new_session: false
         )
       end
 
@@ -44,18 +45,16 @@ module QA
 
       # generate unique target group because source group has a static name
       let!(:target_sandbox) do
-        create(:sandbox, api_client: admin_api_client, path: "e2e-sandbox-#{SecureRandom.hex(4)}")
+        create(:sandbox, api_client: admin_api_client, path: "qa-sandbox-#{SecureRandom.hex(4)}")
       end
 
       let!(:api_client) do
         Runtime::API::Client.new(
+          user: user,
+          is_new_session: false,
           # importing very large project can take multiple days
           # token must not expire while we still poll for import result
-          personal_access_token: create(
-            :personal_access_token,
-            user_id: user.id,
-            expires_at: (Time.now.to_date + 6)
-          ).token
+          personal_access_token: create(:personal_access_token, user: user, expires_at: (Time.now.to_date + 6)).token
         )
       end
 

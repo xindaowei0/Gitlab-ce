@@ -64,30 +64,6 @@ RSpec.describe 'Admin > Users > Impersonation Tokens', :js, feature_category: :s
 
       expect(active_access_tokens).to have_text(personal_access_token.expires_at.strftime('%b %-d'))
     end
-
-    context 'when token has no Last Used IPs' do
-      it 'shows "-" as the value' do
-        visit admin_user_impersonation_tokens_path(user_id: user.username)
-
-        expect(active_access_tokens).to have_selector('td[data-label="Last Used IPs"]', text: '-')
-      end
-    end
-
-    context 'when token has Last Used IPs' do
-      let(:current_ip_address) { '127.0.0.1' }
-
-      before do
-        impersonation_token.last_used_ips << Authn::PersonalAccessTokenLastUsedIp.new(
-          organization: impersonation_token.organization,
-          ip_address: current_ip_address)
-      end
-
-      it 'shows the current_ip_address in last_used_ips' do
-        visit admin_user_impersonation_tokens_path(user_id: user.username)
-
-        expect(active_access_tokens).to have_selector('td[data-label="Last Used IPs"]', text: current_ip_address)
-      end
-    end
   end
 
   describe "inactive tokens" do
@@ -121,37 +97,6 @@ RSpec.describe 'Admin > Users > Impersonation Tokens', :js, feature_category: :s
       visit admin_user_path(user)
 
       expect(page).not_to have_content("Impersonation Tokens")
-    end
-  end
-
-  describe "rotating tokens" do
-    let!(:impersonation_token) do
-      create(:personal_access_token, :impersonation, user: user, organization: organization)
-    end
-
-    it "displays the newly created token" do
-      visit admin_user_impersonation_tokens_path(user_id: user.username)
-
-      accept_gl_confirm(button_text: s_('AccessTokens|Rotate')) { click_on s_('AccessTokens|Rotate') }
-      wait_for_all_requests
-
-      expect(page).to have_content("Your new impersonation token has been created.")
-      expect(active_access_tokens).to have_text(impersonation_token.name)
-      expect(created_access_token).to match(/[\w-]{20}/)
-    end
-
-    context "when rotation fails" do
-      it "displays an error message" do
-        visit admin_user_impersonation_tokens_path(user_id: user.username)
-
-        accept_gl_confirm(button_text: s_('AccessTokens|Rotate')) do
-          impersonation_token.revoke!
-          click_on s_('AccessTokens|Rotate')
-        end
-        wait_for_all_requests
-
-        expect(page).to have_content(s_('AccessTokens|Token already revoked'))
-      end
     end
   end
 end

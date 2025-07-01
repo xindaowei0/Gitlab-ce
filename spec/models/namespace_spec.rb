@@ -11,7 +11,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
   let_it_be(:project_sti_name) { Namespaces::ProjectNamespace.sti_name }
   let_it_be(:user_sti_name) { Namespaces::UserNamespace.sti_name }
 
-  let_it_be(:organization) { create(:organization) }
   let!(:namespace) { create(:namespace, :with_namespace_settings) }
   let(:gitlab_shell) { Gitlab::Shell.new }
   let(:repository_storage) { 'default' }
@@ -25,7 +24,7 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     it { is_expected.to have_one :root_storage_statistics }
     it { is_expected.to have_one :aggregation_schedule }
     it { is_expected.to have_one :namespace_settings }
-    it { is_expected.to have_one(:namespace_details).autosave(false) }
+    it { is_expected.to have_one :namespace_details }
     it { is_expected.to have_one(:namespace_statistics) }
     it { is_expected.to have_one(:catalog_verified_namespace) }
     it { is_expected.to have_many :custom_emoji }
@@ -35,7 +34,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     it { is_expected.to have_one :namespace_route }
     it { is_expected.to have_many :namespace_members }
     it { is_expected.to have_one :cluster_enabled_grant }
-    it { is_expected.to have_one :placeholder_user_detail }
     it { is_expected.to have_many(:work_items) }
     it { is_expected.to have_many(:work_items_dates_source) }
     it { is_expected.to have_many :achievements }
@@ -43,23 +41,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     it { is_expected.to have_many(:cycle_analytics_stages) }
     it { is_expected.to have_many(:value_streams) }
     it { is_expected.to have_many(:non_archived_projects).class_name('Project') }
-    it { is_expected.to have_many(:bot_users).through(:bot_user_details).source(:user) }
-    it { is_expected.to have_one(:deletion_schedule).class_name('Namespaces::DeletionSchedule') }
-
-    it do
-      is_expected.to have_one(:namespace_settings_with_ancestors_inherited_settings)
-                       .class_name('NamespaceSetting')
-                       .with_foreign_key('namespace_id')
-                       .with_primary_key('id')
-                       .inverse_of(:namespace)
-    end
-
-    it do
-      is_expected.to have_many(:bot_user_details)
-                       .class_name('UserDetail')
-                       .with_foreign_key(:bot_namespace_id)
-                       .inverse_of(:bot_namespace)
-    end
 
     it do
       is_expected.to have_one(:ci_cd_settings).class_name('NamespaceCiCdSetting').inverse_of(:namespace).autosave(true)
@@ -104,6 +85,7 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
   describe 'validations' do
     it { is_expected.to validate_presence_of(:name) }
     it { is_expected.to validate_length_of(:name).is_at_most(255) }
+    it { is_expected.to validate_length_of(:description).is_at_most(500) }
     it { is_expected.to validate_presence_of(:path) }
     it { is_expected.to validate_length_of(:path).is_at_most(255) }
     it { is_expected.to validate_presence_of(:owner) }
@@ -291,33 +273,70 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
         end
       end
     end
+  end
 
-    describe '#no_conflict_with_organization_user_details' do
-      let!(:user) { create(:user, :with_namespace, in_organization: organization) }
-      let!(:organization_user_detail) do
-        create(:organization_user_detail, organization: organization, user: user, username: 'test-username')
+  describe 'default values' do
+    context 'organzation_id' do
+      context 'when feature flag namespace_model_default_org is enabled' do
+        context 'and database has a default value' do
+          before do
+            described_class.connection.execute("ALTER TABLE namespaces ALTER COLUMN organization_id SET DEFAULT 100")
+            described_class.reset_column_information
+          end
+
+          after do
+            described_class.connection.execute("ALTER TABLE namespaces ALTER COLUMN organization_id SET DEFAULT 1")
+            described_class.reset_column_information
+          end
+
+          it 'uses value from model' do
+            expect(described_class.new.organization_id).to eq(1)
+          end
+        end
+
+        context 'and database has no default value' do
+          before do
+            described_class.connection.execute("ALTER TABLE namespaces ALTER COLUMN organization_id DROP DEFAULT")
+            described_class.reset_column_information
+          end
+
+          after do
+            described_class.connection.execute("ALTER TABLE namespaces ALTER COLUMN organization_id SET DEFAULT 1")
+            described_class.reset_column_information
+          end
+
+          it 'uses value from model' do
+            expect(described_class.new.organization_id).to eq(1)
+          end
+        end
       end
 
-      let(:other_organization) { create(:organization) }
+      context 'when feature flag namespace_model_default_org is disabled' do
+        before do
+          stub_feature_flags(namespace_model_default_org: false)
+        end
 
-      it 'ensures no Organizations::OrganizationUserDetail has username conflicting with path' do
-        namespace = build(:namespace, path: 'test-username', organization: organization)
+        context 'and database has a default value' do
+          before do
+            described_class.connection.execute("ALTER TABLE namespaces ALTER COLUMN organization_id SET DEFAULT 100")
+            described_class.reset_column_information
+          end
 
-        expect(namespace).not_to be_valid
-        expect(namespace.errors[:path]).to include('has already been taken')
-      end
+          it 'uses database value' do
+            expect(described_class.new.organization_id).to eq(100)
+          end
+        end
 
-      it 'allows conflicting usernames for other organizations' do
-        namespace = build(:namespace, path: 'test-username', organization: other_organization)
+        context 'and database has no default value' do
+          before do
+            described_class.connection.execute("ALTER TABLE namespaces ALTER COLUMN organization_id DROP DEFAULT")
+            described_class.reset_column_information
+          end
 
-        expect(namespace).to be_valid
-      end
-
-      it 'does not check validation unless path has changed' do
-        namespace = create(:namespace)
-
-        expect(namespace).not_to receive(:no_conflict_with_organization_user_details)
-        namespace.update!(two_factor_grace_period: 36)
+          it 'is nil' do
+            expect(described_class.new.organization_id).to be_nil
+          end
+        end
       end
     end
   end
@@ -329,38 +348,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     it { is_expected.to match("@group1/group2/group3") }
     it { is_expected.to match("@1234/1234/1234") }
     it { is_expected.to match("@.q-w_e") }
-  end
-
-  describe 'save_namespace_details_changes' do
-    let(:namespace) { create(:namespace) }
-    let(:description) { 'my-namespace-description' }
-
-    it 'saves the namespace_details changes' do
-      namespace_details = namespace.namespace_details
-      namespace_details.description = description
-
-      namespace.save!
-
-      namespace_details.reload
-      expect(namespace_details.description).to eq(description)
-    end
-
-    context 'when associated namespace_details does not exist' do
-      before do
-        namespace.namespace_details.delete
-        namespace.reload
-      end
-
-      it 'create namespace_details and saves the changes' do
-        namespace_details = namespace.namespace_details
-        namespace_details.description = description
-
-        namespace.save!
-
-        namespace_details.reload
-        expect(namespace_details.description).to eq(description)
-      end
-    end
   end
 
   describe '#to_reference_base' do
@@ -537,7 +524,7 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
 
     describe '.without_deleted' do
       before do
-        namespace1.namespace_details.update!(deleted_at: Time.current)
+        namespace1.namespace_details.update!(pending_delete: true)
       end
 
       it 'does not include namespace marked as deleted' do
@@ -550,12 +537,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
         expect(described_class.by_parent(namespace1.id)).to match_array([namespace1sub])
         expect(described_class.by_parent(namespace2.id)).to match_array([namespace2sub])
         expect(described_class.by_parent(nil)).to match_array([namespace, namespace1, namespace2])
-      end
-    end
-
-    describe '.top_level' do
-      it 'includes correct namespaces' do
-        expect(described_class.top_level).to match_array([namespace, namespace1, namespace2])
       end
     end
 
@@ -625,19 +606,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
       end
     end
 
-    describe '.project_namespaces' do
-      let_it_be(:user_namespace) { create(:user_namespace) }
-      let_it_be(:project) { create(:project) }
-      let_it_be(:project_namespace) { project.project_namespace }
-      let_it_be(:group_namespace) { create(:group) }
-
-      it 'only returns project namespaces' do
-        project_namespaces = described_class.project_namespaces
-        expect(project_namespaces).to include(project_namespace)
-        expect(project_namespaces).not_to include(group_namespace, user_namespace)
-      end
-    end
-
     describe '.without_project_namespaces' do
       let_it_be(:user_namespace) { create(:user_namespace) }
       let_it_be(:project) { create(:project) }
@@ -670,122 +638,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
         end
       end
     end
-
-    describe '.with_project_statistics' do
-      let_it_be(:namespace) { create(:namespace) }
-      let_it_be(:project) do
-        create(:project,
-          namespace: namespace,
-          statistics: build(
-            :project_statistics,
-            namespace: namespace,
-            repository_size: 101,
-            wiki_size: 505,
-            lfs_objects_size: 202,
-            build_artifacts_size: 303,
-            pipeline_artifacts_size: 707,
-            packages_size: 404,
-            snippets_size: 605,
-            uploads_size: 808
-          )
-        )
-      end
-
-      it 'includes the project statistics' do
-        namespaces = described_class.with_project_statistics
-        expect(
-          namespaces.where(id: namespace.id).first.projects.first.association(:statistics).loaded?
-        ).to be_truthy
-      end
-    end
-
-    describe '.archived' do
-      let_it_be(:non_archived) { create(:group) }
-      let_it_be(:archived) { create(:group, :archived) }
-
-      subject { described_class.archived }
-
-      it 'returns archived groups', :aggregate_failures do
-        is_expected.to include(archived)
-        is_expected.not_to include(non_archived)
-      end
-    end
-
-    describe '.non_archived' do
-      let_it_be(:non_archived) { create(:group) }
-      let_it_be(:archived) { create(:group, :archived) }
-
-      subject { described_class.non_archived }
-
-      it 'returns non-archived groups', :aggregate_failures do
-        is_expected.to include(non_archived)
-        is_expected.not_to include(archived)
-      end
-    end
-
-    describe '.self_or_ancestors_archived' do
-      let_it_be(:non_archived) { create(:group) }
-      let_it_be(:non_archived_subgroup) { create(:group, parent: non_archived) }
-
-      let_it_be(:archived) { create(:group, :archived) }
-
-      let_it_be(:archived_subgroup_with_non_archived_parent) { create(:group, :archived, parent: non_archived) }
-      let_it_be(:non_archived_subgroup_with_archived_parent) { create(:group, parent: archived) }
-
-      subject { described_class.self_or_ancestors_archived }
-
-      it 'returns archived groups' do
-        is_expected.to include(archived)
-      end
-
-      it 'returns archived group with non-archived ancestors' do
-        is_expected.to include(archived_subgroup_with_non_archived_parent)
-      end
-
-      it 'returns non-archived group with archived ancestors' do
-        is_expected.to include(non_archived_subgroup_with_archived_parent)
-      end
-
-      it 'does not return non-archived groups' do
-        is_expected.not_to include(non_archived)
-      end
-
-      it 'does not return groups without archived ancestors' do
-        is_expected.not_to include(non_archived_subgroup)
-      end
-    end
-
-    describe '.self_and_ancestors_non_archived' do
-      let_it_be(:non_archived) { create(:group) }
-      let_it_be(:non_archived_subgroup) { create(:group, parent: non_archived) }
-
-      let_it_be(:archived) { create(:group, :archived) }
-
-      let_it_be(:archived_subgroup_with_non_archived_parent) { create(:group, :archived, parent: non_archived) }
-      let_it_be(:non_archived_subgroup_with_archived_parent) { create(:group, parent: archived) }
-
-      subject { described_class.self_and_ancestors_non_archived }
-
-      it 'returns non-archived groups' do
-        is_expected.to include(non_archived)
-      end
-
-      it 'returns groups without archived ancestors' do
-        is_expected.to include(non_archived_subgroup)
-      end
-
-      it 'does not return archived groups' do
-        is_expected.not_to include(archived)
-      end
-
-      it 'does not return archived group with non-archived ancestors' do
-        is_expected.not_to include(archived_subgroup_with_non_archived_parent)
-      end
-
-      it 'does not return non-archived group with archived ancestors' do
-        is_expected.not_to include(non_archived_subgroup_with_archived_parent)
-      end
-    end
   end
 
   describe 'delegate' do
@@ -802,23 +654,9 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     it { is_expected.to delegate_method(:math_rendering_limits_enabled).to(:namespace_settings) }
     it { is_expected.to delegate_method(:math_rendering_limits_enabled?).to(:namespace_settings) }
     it { is_expected.to delegate_method(:lock_math_rendering_limits_enabled?).to(:namespace_settings) }
-    it { is_expected.to delegate_method(:archived).to(:namespace_settings).allow_nil }
     it { is_expected.to delegate_method(:add_creator).to(:namespace_details) }
-    it { is_expected.to delegate_method(:deleted_at).to(:namespace_details) }
-    it { is_expected.to delegate_method(:description).to(:namespace_details) }
-    it { is_expected.to delegate_method(:description=).to(:namespace_details).with_arguments(:args) }
-    it { is_expected.to delegate_method(:description_html).to(:namespace_details) }
-    it { is_expected.to delegate_method(:deleted_at=).to(:namespace_details).with_arguments(:args) }
-    it { is_expected.to delegate_method(:resource_access_token_notify_inherited?).to(:namespace_settings) }
-    it { is_expected.to delegate_method(:resource_access_token_notify_inherited_locked?).to(:namespace_settings) }
-    it { is_expected.to delegate_method(:resource_access_token_notify_inherited_locked_by_ancestor?).to(:namespace_settings) }
-    it { is_expected.to delegate_method(:resource_access_token_notify_inherited_locked_by_application_setting?).to(:namespace_settings) }
-    it { is_expected.to delegate_method(:web_based_commit_signing_enabled).to(:namespace_settings) }
-    it { is_expected.to delegate_method(:web_based_commit_signing_enabled?).to(:namespace_settings) }
-    it { is_expected.to delegate_method(:lock_web_based_commit_signing_enabled).to(:namespace_settings) }
-    it { is_expected.to delegate_method(:lock_web_based_commit_signing_enabled?).to(:namespace_settings) }
-    it { is_expected.to delegate_method(:deleting_user).to(:deletion_schedule) }
-    it { is_expected.to delegate_method(:marked_for_deletion_at).to(:deletion_schedule) }
+    it { is_expected.to delegate_method(:pending_delete).to(:namespace_details) }
+    it { is_expected.to delegate_method(:pending_delete=).to(:namespace_details).with_arguments(:args) }
 
     it do
       is_expected.to delegate_method(:prevent_sharing_groups_outside_hierarchy=).to(:namespace_settings)
@@ -951,122 +789,23 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     it { is_expected.to include_module(Namespaces::Traversal::LinearScopes) }
   end
 
-  describe 'archive and unarchive' do
-    let_it_be(:namespace) { create(:group) }
-
-    describe '#archive' do
-      context 'when namespace is not archived' do
-        before do
-          namespace.namespace_settings.update!(archived: false)
-        end
-
-        it 'archives the namespace' do
-          expect(namespace.archive).to be true
-          expect(namespace.namespace_settings.reload.archived).to eq(true)
-        end
-      end
-
-      context 'when namespace is already archived' do
-        before do
-          namespace.namespace_settings.update!(archived: true)
-        end
-
-        it 'returns false' do
-          expect(namespace.archive).to be false
-        end
-      end
+  context 'when feature flag require_organization is disabled', :request_store do
+    before do
+      stub_feature_flags(require_organization: false)
     end
 
-    describe '#unarchive' do
-      context 'when namespace is archived' do
-        before do
-          namespace.namespace_settings.update!(archived: true)
-        end
+    it 'does not require organization' do
+      namespace.organization = nil
 
-        it 'unarchives the namespace' do
-          expect(namespace.unarchive).to be true
-          expect(namespace.namespace_settings.reload.archived).to eq(false)
-        end
-      end
-
-      context 'when namespace is not archived' do
-        before do
-          namespace.namespace_settings.update!(archived: false)
-        end
-
-        it 'returns false' do
-          expect(namespace.unarchive).to be false
-        end
-      end
+      expect(namespace.valid?).to eq(true)
     end
   end
 
-  describe '#self_or_ancestor_archived?' do
-    using RSpec::Parameterized::TableSyntax
+  context 'when feature flag require_organization is enabled', :request_store do
+    it 'does require organization' do
+      namespace.organization = nil
 
-    let(:grandparent) { create(:group) }
-    let(:parent) { create(:group, parent: grandparent) }
-    let(:namespace) { create(:group, parent: parent) }
-
-    where(:namespace_archived, :parent_archived, :grandparent_archived, :expected_result) do
-      true  | false | false | true
-      true  | false | true  | true
-      true  | true  | false | true
-      true  | true  | true  | true
-      false | true  | true  | true
-      false | true  | false | true
-      false | false | true  | true
-      false | false | false | false
-    end
-
-    with_them do
-      before do
-        namespace.namespace_settings.update!(archived: namespace_archived)
-        parent.namespace_settings.update!(archived: parent_archived)
-        grandparent.namespace_settings.update!(archived: grandparent_archived)
-      end
-
-      it 'returns the expected result' do
-        expect(namespace.self_or_ancestor_archived?).to eq(expected_result)
-      end
-    end
-
-    context 'when group has no parent' do
-      let_it_be(:root) { create(:group) }
-
-      it 'returns true when archived' do
-        root.namespace_settings.update!(archived: true)
-        expect(root.self_or_ancestor_archived?).to eq(true)
-      end
-
-      it 'returns false when not archived' do
-        root.namespace_settings.update!(archived: false)
-        expect(root.self_or_ancestor_archived?).to eq(false)
-      end
-    end
-
-    context 'when namespace_settings_with_ancestors_inherited_settings is loaded' do
-      before do
-        namespace.update!(archived: true)
-        namespace.namespace_settings_with_ancestors_inherited_settings
-      end
-
-      it 'does not execute additional queries' do
-        expect { namespace.self_or_ancestor_archived? }.to match_query_count(0)
-      end
-
-      context 'when namespace_settings is nil' do
-        before do
-          namespace.namespace_settings.destroy!
-          namespace.reload
-          namespace.namespace_settings_with_ancestors_inherited_settings
-        end
-
-        it 'does not raise an error and returns false' do
-          expect { namespace.self_or_ancestor_archived? }.not_to raise_error
-          expect(namespace.self_or_ancestor_archived?).to be false
-        end
-      end
+      expect(namespace.valid?).to eq(false)
     end
   end
 
@@ -1111,8 +850,8 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     end
 
     context 'when made a child group' do
-      let!(:parent_namespace) { create(:group) }
-      let!(:namespace) { create(:group, parent: parent_namespace) }
+      let!(:namespace) { create(:group) }
+      let!(:parent_namespace) { create(:group, children: [namespace]) }
 
       it 'returns database value' do
         expect(namespace.traversal_ids).to eq [parent_namespace.id, namespace.id]
@@ -1120,9 +859,9 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     end
 
     context 'when root_ancestor changes' do
-      let(:old_root) { create(:group, organization: organization) }
+      let(:old_root) { create(:group) }
       let(:namespace) { create(:group, parent: old_root) }
-      let(:new_root) { create(:group, organization: organization) }
+      let(:new_root) { create(:group) }
 
       it 'resets root_ancestor memo' do
         expect(namespace.root_ancestor).to eq old_root
@@ -1142,15 +881,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
           expect(group.traversal_ids).to be_empty
         end
       end
-    end
-  end
-
-  describe '#traversal_ids_as_sql' do
-    let!(:parent_namespace) { create(:group) }
-    let!(:namespace) { create(:group, parent: parent_namespace) }
-
-    it 'returns concatenated list of traversal IDs' do
-      expect(namespace.traversal_ids_as_sql).to eq("#{parent_namespace.id},#{namespace.id}")
     end
   end
 
@@ -1191,8 +921,8 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
   end
 
   context 'traversal_ids on update' do
-    let(:namespace1) { create(:group, organization: organization) }
-    let(:namespace2) { create(:group, organization: organization) }
+    let(:namespace1) { create(:group) }
+    let(:namespace2) { create(:group) }
 
     context 'when parent_id is changed' do
       subject { namespace1.update!(parent: namespace2) }
@@ -1231,28 +961,8 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     end
   end
 
-  describe 'traversal_path' do
-    it 'formats the traversal ids with slashes' do
-      expect(namespace.traversal_path).to eq("#{namespace.id}/")
-    end
-
-    context 'for subgroup' do
-      let(:subgroup) { Group.new(traversal_ids: [1, 2, 3], organization_id: 1111) }
-
-      it 'formats the traversal ids with slashes' do
-        expect(subgroup.traversal_path).to eq("1/2/3/")
-      end
-
-      context 'when with_organization option is enabled' do
-        it 'prepends the organization id' do
-          expect(subgroup.traversal_path(with_organization: true)).to eq("1111/1/2/3/")
-        end
-      end
-    end
-  end
-
   describe "after_commit :expire_child_caches" do
-    let(:namespace) { create(:group, organization: organization) }
+    let(:namespace) { create(:group) }
 
     it "expires the child caches when updated" do
       child_1 = create(:group, parent: namespace, updated_at: 1.week.ago)
@@ -1286,8 +996,7 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     it "expires on parent changes" do
       expect(namespace).to receive(:expire_child_caches).once
 
-      new_parent = create(:group, organization: organization)
-      namespace.update!(parent: new_parent)
+      namespace.update!(parent: create(:group))
     end
 
     it "doesn't expire on other field changes" do
@@ -1482,7 +1191,7 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
       let_it_be(:project_namespace) { user.namespace }
 
       context 'with no project' do
-        it { expect(project_namespace.all_container_repositories).to be_empty }
+        it { expect(project_namespace.all_container_repositories).to match_array([]) }
       end
 
       context 'with projects' do
@@ -1501,7 +1210,7 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
       let_it_be(:subgroup2) { create(:group, parent: subgroup1) }
 
       context 'with no project' do
-        it { expect(project_namespace.all_container_repositories).to be_empty }
+        it { expect(project_namespace.all_container_repositories).to match_array([]) }
       end
 
       context 'with projects' do
@@ -1747,47 +1456,38 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     end
   end
 
-  describe '.find_by_path_or_name' do
-    let_it_be(:namespace) { create(:namespace, name: 'WoW', path: 'woW') }
+  describe '.top_most' do
+    let_it_be(:namespace) { create(:namespace) }
+    let_it_be(:group) { create(:group) }
+    let_it_be(:subgroup) { create(:group, parent: group) }
 
-    it { expect(described_class.find_by_path_or_name('wow')).to eq(namespace) }
-    it { expect(described_class.find_by_path_or_name('WOW')).to eq(namespace) }
-    it { expect(described_class.find_by_path_or_name('unknown')).to be_nil }
+    subject { described_class.top_most.ids }
+
+    it 'only contains root namespaces' do
+      is_expected.to contain_exactly(group.id, namespace.id)
+    end
   end
 
-  describe '.find_top_level' do
-    # Due to the top level scope of this spec having a create of namespace, we'll avoid possible future flakiness here.
-    let(:namespace) { nil }
-
-    subject { described_class.find_top_level }
-
-    context 'when there are top level namespaces' do
-      # Order of creation matters here as we are only taking the first result and the single
-      # threaded FIFO order of creation in specs.
-      let_it_be(:sub_group) { create(:group, :nested) }
-      let_it_be(:another_parent_namespace) { create(:group) }
-      let(:parent_namespace) { sub_group.parent }
-
-      it { is_expected.to eq(parent_namespace) }
+  describe '.find_by_path_or_name' do
+    before do
+      @namespace = create(:namespace, name: 'WoW', path: 'woW')
     end
 
-    context 'when there are no top level namespaces' do
-      it { is_expected.to be_nil }
-    end
+    it { expect(described_class.find_by_path_or_name('wow')).to eq(@namespace) }
+    it { expect(described_class.find_by_path_or_name('WOW')).to eq(@namespace) }
+    it { expect(described_class.find_by_path_or_name('unknown')).to eq(nil) }
   end
 
   describe ".clean_path" do
     it "cleans the path and makes sure it's available", time_travel_to: '2023-04-20 00:07 -0700' do
       create :user, username: "johngitlab-etc"
       create :namespace, path: "JohnGitLab-etc1"
-      create :project_setting, pages_unique_domain: 'existing-domain'
       [nil, 1, 2, 3].each do |count|
         create :namespace, path: "pickle#{count}"
       end
 
       expect(described_class.clean_path("-john+gitlab-ETC%.git@gmail.com")).to eq("johngitlab-ETC2")
       expect(described_class.clean_path("--%+--valid_*&%name=.git.%.atom.atom.@email.com")).to eq("valid_name")
-      expect(described_class.clean_path("existing-domain")).to eq("existing-domain1")
 
       # when we have more than MAX_TRIES count of a path use a more randomized suffix
       expect(described_class.clean_path("pickle@gmail.com")).to eq("pickle4")
@@ -1852,92 +1552,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
       let(:username) { 'CaPyBaRa' }
 
       it { is_expected.to eq(true) }
-    end
-  end
-
-  describe ".username_reserved_for_organization?" do
-    subject(:username_reserved) { described_class.username_reserved_for_organization?(username, organization) }
-
-    let(:username) { 'capyabra' }
-
-    let_it_be(:user) { create(:user, name: 'capybara') }
-    let_it_be(:group) { create(:group, name: 'capybara-group') }
-    let_it_be(:subgroup) { create(:group, parent: group, name: 'capybara-subgroup') }
-    let_it_be(:project) { create(:project, group: group, name: 'capybara-project') }
-
-    let_it_be(:other_organization) { create(:organization) }
-    let_it_be(:user_other_org) do
-      create(:user, :with_namespace, username: 'other-capybara', in_organization: other_organization)
-    end
-
-    let_it_be(:group_other_org) { create(:group, path: 'other-capybara-group', organization: other_organization) }
-
-    context 'when given a project name' do
-      let(:username) { 'capyabra-project' }
-
-      it { is_expected.to eq(false) }
-    end
-
-    context 'when given a sub-group name' do
-      let(:username) { 'capybara-subgroup' }
-
-      it { is_expected.to eq(false) }
-    end
-
-    context 'when given a top-level group' do
-      let(:username) { 'capybara-group' }
-
-      it { is_expected.to eq(true) }
-    end
-
-    context 'when given a top-level group in another organization' do
-      let(:username) { 'other-capybara-group' }
-
-      it { is_expected.to eq(false) }
-    end
-
-    context 'when given an existing username' do
-      let(:username) { 'capybara' }
-
-      it { is_expected.to eq(true) }
-    end
-
-    context 'when excluding a particular namespace from the check' do
-      subject(:username_reserved) do
-        described_class.username_reserved_for_organization?(username, organization, excluding: [user.namespace])
-      end
-
-      let(:username) { 'capybara' }
-
-      it { is_expected.to eq(false) }
-    end
-
-    context 'when exclude parameter contains nil values' do
-      subject(:username_reserved) do
-        described_class.username_reserved_for_organization?(username, organization, excluding: [nil, nil])
-      end
-
-      let(:username) { 'capybara' }
-
-      it { is_expected.to eq(true) }
-    end
-
-    context 'when given an existing username in another organization' do
-      let(:username) { 'other-capybara' }
-
-      it { is_expected.to eq(false) }
-    end
-
-    context 'when given a username with varying capitalization' do
-      let(:username) { 'CaPyBaRa' }
-
-      it { is_expected.to eq(true) }
-    end
-
-    context 'when given a username with varying capitalization in another organization' do
-      let(:username) { 'OtHeR-CaPyBaRa' }
-
-      it { is_expected.to eq(false) }
     end
   end
 
@@ -2149,6 +1763,28 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
 
       execute_update
     end
+
+    context 'when the feature flag `specialized_worker_for_group_lock_update_auth_recalculation` is disabled' do
+      before do
+        stub_feature_flags(specialized_worker_for_group_lock_update_auth_recalculation: false)
+      end
+
+      it 'updates authorizations leading to users from shared groups losing access', :sidekiq_inline do
+        expect { execute_update }
+          .to change { group_one_user.authorized_projects.include?(project) }.from(true).to(false)
+          .and change { group_two_user.authorized_projects.include?(project) }.from(true).to(false)
+      end
+
+      it 'updates the authorizations in a non-blocking manner' do
+        expect(AuthorizedProjectsWorker).to(
+          receive(:bulk_perform_async).with([[group_one_user.id]])).once
+
+        expect(AuthorizedProjectsWorker).to(
+          receive(:bulk_perform_async).with([[group_two_user.id]])).once
+
+        execute_update
+      end
+    end
   end
 
   describe '#share_with_group_lock with subgroups' do
@@ -2209,10 +1845,10 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
 
     context 'when a group is transferred into a root group' do
       context 'when the root group "Share with group lock" is enabled' do
-        let(:root_group) { create(:group, share_with_group_lock: true, organization: organization) }
+        let(:root_group) { create(:group, share_with_group_lock: true) }
 
         context 'when the subgroup "Share with group lock" is enabled' do
-          let(:subgroup) { create(:group, share_with_group_lock: true, organization: organization) }
+          let(:subgroup) { create(:group, share_with_group_lock: true) }
 
           it 'the subgroup "Share with group lock" does not change' do
             subgroup.parent = root_group
@@ -2223,7 +1859,7 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
         end
 
         context 'when the subgroup "Share with group lock" is disabled' do
-          let(:subgroup) { create(:group, organization: organization) }
+          let(:subgroup) { create(:group) }
 
           it 'the subgroup "Share with group lock" becomes enabled' do
             subgroup.parent = root_group
@@ -2235,10 +1871,10 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
       end
 
       context 'when the root group "Share with group lock" is disabled' do
-        let(:root_group) { create(:group, organization: organization) }
+        let(:root_group) { create(:group) }
 
         context 'when the subgroup "Share with group lock" is enabled' do
-          let(:subgroup) { create(:group, share_with_group_lock: true, organization: organization) }
+          let(:subgroup) { create(:group, share_with_group_lock: true) }
 
           it 'the subgroup "Share with group lock" does not change' do
             subgroup.parent = root_group
@@ -2249,7 +1885,7 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
         end
 
         context 'when the subgroup "Share with group lock" is disabled' do
-          let(:subgroup) { create(:group, organization: organization) }
+          let(:subgroup) { create(:group) }
 
           it 'the subgroup "Share with group lock" does not change' do
             subgroup.parent = root_group
@@ -2420,8 +2056,8 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
 
     context 'when a parent is assigned to a group with no previous parent' do
       it 'returns the path before last save' do
-        group = create(:group, parent: nil, organization: organization)
-        parent = create(:group, organization: organization)
+        group = create(:group, parent: nil)
+        parent = create(:group)
 
         group.update!(parent: parent)
 
@@ -2442,9 +2078,9 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
 
     context 'when changing parents' do
       it 'returns the previous parent full path' do
-        parent = create(:group, organization: organization)
+        parent = create(:group)
         group = create(:group, parent: parent)
-        new_parent = create(:group, organization: organization)
+        new_parent = create(:group)
 
         group.update!(parent: new_parent)
 
@@ -2870,10 +2506,10 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
   end
 
   context 'Namespaces::SyncEvent' do
-    let!(:namespace) { create(:group, organization: organization) }
+    let!(:namespace) { create(:group) }
 
-    let_it_be(:new_namespace1) { create(:group, organization: organization) }
-    let_it_be(:new_namespace2) { create(:group, organization: organization) }
+    let_it_be(:new_namespace1) { create(:group) }
+    let_it_be(:new_namespace2) { create(:group) }
 
     context 'when creating the namespace' do
       it 'creates a namespaces_sync_event record' do
@@ -2897,9 +2533,8 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
       end
 
       it 'creates a namespaces_sync_event for the parent and all the descendent namespaces' do
-        children_namespaces = create_list(:group, 2, parent_id: namespace.id, organization: organization)
-        grand_children_namespaces = create_list(:group, 2, parent_id: children_namespaces.first.id, organization:
-                                                organization)
+        children_namespaces = create_list(:group, 2, parent_id: namespace.id)
+        grand_children_namespaces = create_list(:group, 2, parent_id: children_namespaces.first.id)
         expect(Namespaces::ProcessSyncEventsWorker).to receive(:perform_async).exactly(:once)
         Namespaces::SyncEvent.delete_all
 
@@ -3003,6 +2638,13 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     end
   end
 
+  context 'with loose foreign key on organization_id' do
+    it_behaves_like 'cleanup by a loose foreign key' do
+      let_it_be(:parent) { create(:organization) }
+      let_it_be(:model) { create(:namespace, organization: parent) }
+    end
+  end
+
   describe '#web_url' do
     let_it_be(:group) { create(:group) }
 
@@ -3014,76 +2656,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
       let(:nested_group) { create(:group, :nested) }
 
       it { expect(nested_group.web_url).to include("groups/#{nested_group.full_path}") }
-    end
-  end
-
-  describe '#uploads_sharding_key' do
-    it 'returns organization_id' do
-      namespace = build_stubbed(:namespace)
-
-      expect(namespace.uploads_sharding_key).to eq(namespace_id: namespace.id)
-    end
-  end
-
-  describe '#pages_access_control_trie' do
-    let(:namespace_setting) { create(:namespace_settings, force_pages_access_control: true) }
-    let!(:namespace) { create(:group, namespace_settings: namespace_setting) }
-    let!(:child_namespace) { create(:group, parent: namespace) }
-    let!(:unrelated_namespace) { create(:group) }
-
-    it 'returns a TrieNode containing the descendants' do
-      expect(namespace.pages_access_control_trie.covered?(child_namespace.traversal_ids)).to be(true)
-      expect(namespace.pages_access_control_trie.covered?(unrelated_namespace.traversal_ids)).to be(false)
-    end
-  end
-
-  describe '#pages_access_control_forced_by_self_or_ancestor?' do
-    let(:namespace_setting) { create(:namespace_settings, force_pages_access_control: true) }
-    let!(:parent_namespace) { create(:group, namespace_settings: namespace_setting) }
-    let!(:namespace) { create(:group, parent: parent_namespace) }
-
-    subject { namespace.pages_access_control_forced_by_self_or_ancestor? }
-
-    context 'when the parent forces access control' do
-      it { is_expected.to be(true) }
-    end
-
-    context 'when itself forces access control' do
-      let!(:parent_namespace) { create(:group) }
-      let!(:namespace) { create(:group, parent: parent_namespace, namespace_settings: namespace_setting) }
-
-      it { is_expected.to be(true) }
-    end
-
-    context 'when access control is not enforced' do
-      let(:namespace_setting) { create(:namespace_settings, force_pages_access_control: false) }
-
-      it { is_expected.to be(false) }
-    end
-  end
-
-  describe '#pages_access_control_forced_by_ancestor?' do
-    let(:namespace_setting) { create(:namespace_settings, force_pages_access_control: true) }
-    let!(:parent_namespace) { create(:group, namespace_settings: namespace_setting) }
-    let!(:namespace) { create(:group, parent: parent_namespace) }
-
-    subject { namespace.pages_access_control_forced_by_ancestor? }
-
-    context 'when the parent forces access control' do
-      it { is_expected.to be(true) }
-    end
-
-    context 'when itself forces access control' do
-      let!(:parent_namespace) { create(:group) }
-      let!(:namespace) { create(:group, parent: parent_namespace, namespace_settings: namespace_setting) }
-
-      it { is_expected.to be(false) }
-    end
-
-    context 'when access control is not enforced' do
-      let(:namespace_setting) { create(:namespace_settings, force_pages_access_control: false) }
-
-      it { is_expected.to be(false) }
     end
   end
 end

@@ -66,7 +66,7 @@ RSpec.describe BulkImports::Projects::Pipelines::DesignBundlePipeline, feature_c
       expect(BulkImports::FileDownloadService)
         .to receive(:new)
         .with(
-          context: context,
+          configuration: context.configuration,
           relative_url: "/#{entity.pluralized_name}/#{CGI.escape(entity.source_full_path)}" \
                         '/export_relations/download?relation=design',
           tmpdir: tmpdir,
@@ -74,7 +74,7 @@ RSpec.describe BulkImports::Projects::Pipelines::DesignBundlePipeline, feature_c
         .and_return(download_service)
       expect(BulkImports::FileDecompressionService)
         .to receive(:new)
-        .with(tmpdir: tmpdir, filename: 'design.tar.gz', context: context)
+        .with(tmpdir: tmpdir, filename: 'design.tar.gz')
         .and_return(decompression_service)
       expect(BulkImports::ArchiveExtractionService)
         .to receive(:new)
@@ -182,12 +182,22 @@ RSpec.describe BulkImports::Projects::Pipelines::DesignBundlePipeline, feature_c
 
   describe '#after_run' do
     it 'removes tmpdir' do
-      allow(FileUtils).to receive(:rm_rf).and_call_original
-      expect(FileUtils).to receive(:rm_rf).with(tmpdir).and_call_original
+      allow(FileUtils).to receive(:remove_entry).and_call_original
+      expect(FileUtils).to receive(:remove_entry).with(tmpdir).and_call_original
 
       pipeline.after_run(nil)
 
       expect(Dir.exist?(tmpdir)).to eq(false)
+    end
+
+    context 'when tmpdir does not exist' do
+      it 'does not attempt to remove tmpdir' do
+        FileUtils.remove_entry(tmpdir)
+
+        expect(FileUtils).not_to receive(:remove_entry).with(tmpdir)
+
+        pipeline.after_run(nil)
+      end
     end
   end
 end

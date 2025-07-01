@@ -10,14 +10,10 @@ module Ci
     include Artifactable
     include Lockable
     include FileStoreMounter
-    include ObjectStorable
     include EachBatch
     include Gitlab::Utils::StrongMemoize
 
-    STORE_COLUMN = :file_store
     PLAN_LIMIT_PREFIX = 'ci_max_artifact_size_'
-
-    InvalidArtifactError = Class.new(StandardError)
 
     self.table_name = :p_ci_job_artifacts
     self.primary_key = :id
@@ -26,7 +22,7 @@ module Ci
     partitionable scope: :job, partitioned: true
     query_constraints :id, :partition_id
 
-    enum :accessibility, { public: 0, private: 1, none: 2 }, suffix: true
+    enum accessibility: { public: 0, private: 1, none: 2 }, _suffix: true
 
     belongs_to :project
     belongs_to :job,
@@ -35,12 +31,6 @@ module Ci
       foreign_key: :job_id,
       partition_foreign_key: :partition_id,
       inverse_of: :job_artifacts
-
-    has_one :artifact_report,
-      ->(artifact) { in_partition(artifact) },
-      class_name: 'Ci::JobArtifactReport',
-      partition_foreign_key: :partition_id,
-      inverse_of: :job_artifact
 
     mount_file_store_uploader JobArtifactUploader, skip_store_file: true
     update_project_statistics project_statistics_name: :build_artifacts_size
@@ -59,7 +49,7 @@ module Ci
     validate :validate_file_format!, unless: :trace?, on: :create
 
     scope :not_expired, -> { where('expire_at IS NULL OR expire_at > ?', Time.current) }
-    scope :for_sha, ->(sha, project_id) { joins(job: :pipeline).merge(Ci::Pipeline.for_sha(sha).for_project(project_id)) }
+    scope :for_sha, ->(sha, project_id) { joins(job: :pipeline).where(ci_pipelines: { sha: sha, project_id: project_id }) }
     scope :for_job_ids, ->(job_ids) { where(job_id: job_ids) }
     scope :for_job_name, ->(name) { joins(:job).merge(Ci::Build.by_name(name)) }
     scope :created_at_before, ->(time) { where(arel_table[:created_at].lteq(time)) }
@@ -98,7 +88,7 @@ module Ci
     scope :created_in_time_range, ->(from: nil, to: nil) { where(created_at: from..to) }
 
     delegate :filename, :exists?, :open, to: :file
-    enum :file_type, Enums::Ci::JobArtifact.file_type
+    enum file_type: Enums::Ci::JobArtifact.file_type
 
     # `file_location` indicates where actual files are stored.
     # Ideally, actual files should be stored in the same directory, and use the same
@@ -109,7 +99,7 @@ module Ci
     #                 `ci_builds.artifacts_file` and `ci_builds.artifacts_metadata`
     # hashed_path ... The actual file is stored at a path consists of a SHA2 based on the project ID.
     #                 This is the default value.
-    enum :file_location, Enums::Ci::JobArtifact.file_location
+    enum file_location: Enums::Ci::JobArtifact.file_location
 
     def validate_file_format!
       unless Enums::Ci::JobArtifact.type_and_format_pairs[self.file_type&.to_sym] == self.file_format&.to_sym
@@ -189,7 +179,9 @@ module Ci
 
     def expire_in=(value)
       self.expire_at =
-        (::Gitlab::Ci::Build::DurationParser.new(value).seconds_from_now if value)
+        if value
+          ::Gitlab::Ci::Build::DurationParser.new(value).seconds_from_now
+        end
     end
 
     def stored?
@@ -239,20 +231,6 @@ module Ci
 
     def none_access?
       none_accessibility?
-    end
-
-    def each_blob(&blk)
-      if junit? && artifact_report.nil?
-        build_artifact_report(status: :validated, validation_error: nil, project_id: project_id)
-      end
-
-      super
-    rescue InvalidArtifactError => e
-      artifact_report&.assign_attributes(status: :faulty, validation_error: e.message)
-
-      raise e
-    ensure
-      artifact_report&.save! if persisted?
     end
 
     private

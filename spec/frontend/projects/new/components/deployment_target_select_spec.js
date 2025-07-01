@@ -60,10 +60,10 @@ describe('Deployment target select', () => {
   });
 
   describe.each`
-    selectedTarget                           | formSubmitted | eventSent
-    ${null}                                  | ${true}       | ${false}
-    ${DEPLOYMENT_TARGET_SELECTIONS[0].value} | ${false}      | ${false}
-    ${DEPLOYMENT_TARGET_SELECTIONS[0].value} | ${true}       | ${true}
+    selectedTarget                     | formSubmitted | eventSent
+    ${null}                            | ${true}       | ${false}
+    ${DEPLOYMENT_TARGET_SELECTIONS[0]} | ${false}      | ${false}
+    ${DEPLOYMENT_TARGET_SELECTIONS[0]} | ${true}       | ${true}
   `('Snowplow tracking event', ({ selectedTarget, formSubmitted, eventSent }) => {
     beforeEach(() => {
       findSelect().vm.$emit('input', selectedTarget);
@@ -89,10 +89,10 @@ describe('Deployment target select', () => {
   });
 
   describe.each`
-    selectedTarget                           | isTextShown
-    ${null}                                  | ${false}
-    ${DEPLOYMENT_TARGET_SELECTIONS[0].value} | ${true}
-    ${DEPLOYMENT_TARGET_SELECTIONS[1].value} | ${false}
+    selectedTarget                     | isTextShown
+    ${null}                            | ${false}
+    ${DEPLOYMENT_TARGET_SELECTIONS[0]} | ${true}
+    ${DEPLOYMENT_TARGET_SELECTIONS[1]} | ${false}
   `('K8s education text', ({ selectedTarget, isTextShown }) => {
     beforeEach(() => {
       findSelect().vm.$emit('input', selectedTarget);
@@ -105,7 +105,7 @@ describe('Deployment target select', () => {
 
   describe('when user clicks on the docs link', () => {
     beforeEach(async () => {
-      findSelect().vm.$emit('input', K8S_OPTION.value);
+      findSelect().vm.$emit('input', K8S_OPTION);
       await nextTick();
 
       findLink().trigger('click');

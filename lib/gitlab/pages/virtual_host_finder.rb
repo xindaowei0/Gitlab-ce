@@ -34,15 +34,13 @@ module Gitlab
       end
 
       def by_namespace_domain(name)
-        namespace = Namespace.top_level.by_path(name)
+        namespace = Namespace.top_most.by_path(name)
 
         return if namespace.blank?
 
         ::Pages::VirtualDomain.new(
           trim_prefix: namespace.full_path,
-          projects: namespace.all_projects_with_pages,
-          namespace: namespace
-        )
+          projects: namespace.all_projects_with_pages)
       end
 
       def by_custom_domain(host)

@@ -2,7 +2,9 @@
 import { GlTooltipDirective, GlAvatarsInline, GlAvatar, GlAvatarLink } from '@gitlab/ui';
 import ItemMilestone from '~/issuable/components/issue_milestone.vue';
 import { s__, sprintf } from '~/locale';
-import { findAssigneesWidget, findMilestoneWidget, getDisplayReference } from '../../utils';
+import { WIDGET_TYPE_MILESTONE, WIDGET_TYPE_ASSIGNEES } from '~/work_items/constants';
+import { findWidget } from '~/issues/list/utils';
+import { getDisplayReference } from '../../utils';
 
 export default {
   name: 'WorkItemRelationshipPopoverMetadata',
@@ -28,10 +30,10 @@ export default {
   assigneesDisplayLimit: 3,
   computed: {
     workItemAssignees() {
-      return findAssigneesWidget(this.workItem)?.assignees?.nodes || [];
+      return findWidget(WIDGET_TYPE_ASSIGNEES, this.workItem)?.assignees?.nodes || [];
     },
     workItemMilestone() {
-      return findMilestoneWidget(this.workItem)?.milestone;
+      return findWidget(WIDGET_TYPE_MILESTONE, this.workItem)?.milestone;
     },
     fullReference() {
       return getDisplayReference(this.workItemFullPath, this.workItem.reference);
@@ -53,7 +55,7 @@ export default {
 
 <template>
   <div
-    class="shrink-0 gl-mt-1 gl-flex gl-w-fit gl-flex-wrap gl-items-center gl-gap-x-3 gl-gap-y-2 gl-text-sm gl-text-subtle"
+    class="shrink-0 gl-mt-1 gl-flex gl-w-fit gl-flex-wrap gl-items-center gl-gap-x-3 gl-gap-y-2 gl-text-sm gl-text-secondary"
   >
     <span v-gl-tooltip :title="fullReference">{{ directNamespaceReference }}</span>
     <slot name="weight-metadata"></slot>

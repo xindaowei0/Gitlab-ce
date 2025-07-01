@@ -32,6 +32,12 @@
     max-width: unset;
   }
 
+  .no-emoji-placeholder {
+    svg {
+      fill: var(--gray-500, $gray-500);
+    }
+  }
+
   .emoji-menu-toggle-button {
     @include emoji-menu-toggle-button;
     padding: $gl-vert-padding $gl-btn-padding;
@@ -80,7 +86,7 @@
   margin-left: -4px;
   height: 32px;
   width: auto;
-  @apply gl-rounded-base;
+  border-radius: $gl-border-radius-base;
 
   &:hover,
   &:focus {
@@ -106,7 +112,7 @@
   appearance: none;
   border: 0;
   background-color: transparent;
-  @apply gl-rounded-base;
+  border-radius: $gl-border-radius-base;
 }
 
 .header-logged-out-dropdown {
@@ -125,7 +131,7 @@
     display: inline-block;
     padding: 6px 8px;
     height: 32px;
-    @apply gl-rounded-base;
+    border-radius: $gl-border-radius-base;
     color: var(--gl-color-neutral-100);
     font-weight: $gl-font-weight-normal;
     font-size: $gl-font-size;

@@ -9,7 +9,6 @@ import {
   GlFormTextarea,
   GlModal,
   GlModalDirective,
-  GlSprintf,
   GlToggle,
   GlTabs,
   GlTab,
@@ -21,6 +20,8 @@ import { PROMO_URL, DOCS_URL_IN_EE_DIR } from '~/constants';
 import {
   integrationTypes,
   integrationSteps,
+  createStepNumbers,
+  editStepNumbers,
   JSON_VALIDATE_DELAY,
   targetPrometheusUrlPlaceholder,
   typeSet,
@@ -56,7 +57,6 @@ export default {
     GlFormTextarea,
     GlFormSelect,
     GlModal,
-    GlSprintf,
     GlToggle,
     GlTabs,
     GlTab,
@@ -159,7 +159,7 @@ export default {
       };
     },
     showMappingBuilder() {
-      return this.multiIntegrations && this.integrationForm.type && this.alertFields?.length;
+      return this.multiIntegrations && this.isHttp && this.alertFields?.length;
     },
     hasSamplePayload() {
       return this.isValidNonEmptyJSON(this.currentIntegration?.payloadExample);
@@ -177,11 +177,6 @@ export default {
       return this.isPrometheus
         ? i18n.integrationFormSteps.setupCredentials.prometheusHelp
         : i18n.integrationFormSteps.setupCredentials.help;
-    },
-    customMappingHelpMsg() {
-      return this.isPrometheus
-        ? i18n.integrationFormSteps.mapFields.prometheusHelp
-        : i18n.integrationFormSteps.mapFields.help;
     },
     isFormValid() {
       return (
@@ -213,15 +208,15 @@ export default {
       return this.isFormValid && this.isFormDirty;
     },
     dataForSave() {
-      const { name, active, type } = this.integrationForm;
+      const { name, active } = this.integrationForm;
       const customMappingVariables = {
         payloadAttributeMappings: this.mapping,
         payloadExample: this.samplePayload.json || '{}',
       };
 
-      const variables = { name, active, type, ...customMappingVariables };
+      const variables = this.isHttp ? { name, active, ...customMappingVariables } : { active };
 
-      return { variables };
+      return { type: this.integrationForm.type, variables };
     },
     testAlertModal() {
       return this.isFormDirty ? testAlertModalId : null;
@@ -229,8 +224,6 @@ export default {
   },
   watch: {
     tabIndex(val) {
-      // some interactions change activeTabIndex but not tabIndex, so reset first
-      this.activeTabIndex = tabIndices.configureDetails;
       this.activeTabIndex = val;
     },
     currentIntegration(val) {
@@ -294,9 +287,13 @@ export default {
         : null;
     },
     triggerValidation() {
-      this.validateName();
-      if (!this.validationState.name) {
-        this.$refs.integrationName.$el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (this.isHttp) {
+        this.validateName();
+        if (!this.validationState.name) {
+          this.$refs.integrationName.$el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      } else if (this.isPrometheus) {
+        this.validationState.name = true;
       }
     },
     sendTestAlert() {
@@ -317,7 +314,7 @@ export default {
     reset() {
       this.resetFormValues();
       this.resetPayloadAndMapping();
-      this.$emit('clear-current-integration');
+      this.$emit('clear-current-integration', { type: this.currentIntegration?.type });
     },
     resetFormValues() {
       this.integrationForm.type = integrationTypes.none.value;
@@ -334,6 +331,7 @@ export default {
       }
 
       this.$emit('reset-token', {
+        type: this.integrationForm.type,
         variables: { id: this.currentIntegration.id },
       });
     },
@@ -388,6 +386,15 @@ export default {
       this.parsedPayload = [];
       this.updateMapping([]);
     },
+    getLabelWithStepNumber(step, label) {
+      let stepNumber = editStepNumbers[step];
+
+      if (this.isCreating) {
+        stepNumber = createStepNumbers[step];
+      }
+
+      return stepNumber ? `${stepNumber}.${label}` : label;
+    },
   },
 };
 </script>
@@ -399,11 +406,15 @@ export default {
         <gl-form-group
           v-if="isCreating"
           id="integration-type"
-          :label="$options.i18n.integrationFormSteps.selectType.label"
+          :label="
+            getLabelWithStepNumber(
+              $options.integrationSteps.selectType,
+              $options.i18n.integrationFormSteps.selectType.label,
+            )
+          "
           label-for="integration-type"
         >
           <gl-form-select
-            id="integration-type"
             v-model="integrationForm.type"
             :disabled="isSelectDisabled"
             class="gl-max-w-full"
@@ -423,8 +434,13 @@ export default {
         </gl-form-group>
         <div class="gl-mt-3">
           <gl-form-group
-            v-if="integrationForm.type"
-            :label="$options.i18n.integrationFormSteps.nameIntegration.label"
+            v-if="isHttp"
+            :label="
+              getLabelWithStepNumber(
+                $options.integrationSteps.nameIntegration,
+                $options.i18n.integrationFormSteps.nameIntegration.label,
+              )
+            "
             label-for="name-integration"
             :invalid-feedback="$options.i18n.integrationFormSteps.nameIntegration.error"
             :state="validationState.name"
@@ -442,7 +458,14 @@ export default {
 
           <gl-form-group
             v-if="!isNone"
-            :label="$options.i18n.integrationFormSteps.enableIntegration.label"
+            :label="
+              getLabelWithStepNumber(
+                isHttp
+                  ? $options.integrationSteps.enableHttpIntegration
+                  : $options.integrationSteps.enablePrometheusIntegration,
+                $options.i18n.integrationFormSteps.enableIntegration.label,
+              )
+            "
           >
             <span>{{ $options.i18n.integrationFormSteps.enableIntegration.help }}</span>
 
@@ -458,16 +481,17 @@ export default {
           <template v-if="showMappingBuilder">
             <gl-form-group
               data-testid="sample-payload-section"
-              :label="$options.i18n.integrationFormSteps.mapFields.label"
+              :label="
+                getLabelWithStepNumber(
+                  $options.integrationSteps.customizeMapping,
+                  $options.i18n.integrationFormSteps.mapFields.label,
+                )
+              "
               label-for="sample-payload"
               class="!gl-mb-0"
               :invalid-feedback="samplePayload.error"
             >
-              <gl-sprintf :message="customMappingHelpMsg">
-                <template #code="{ content }">
-                  <code>{{ content }}</code>
-                </template>
-              </gl-sprintf>
+              <span>{{ $options.i18n.integrationFormSteps.mapFields.help }}</span>
 
               <gl-form-textarea
                 id="sample-payload"

@@ -19,10 +19,6 @@ module API
     API_RESPONSE_STATUS_CODE = 'gitlab.api.response_status_code'
     INTEGER_ID_REGEX = /^-?\d+$/
 
-    # ai_workflows scope is used by Duo Workflow which is an AI automation tool, requests authenticated by token with
-    # this scope are audited to keep track of all actions done by Duo Workflow.
-    TOKEN_SCOPES_TO_AUDIT = [:ai_workflows].freeze
-
     def logger
       API.logger
     end
@@ -93,19 +89,11 @@ module API
 
       if @current_user
         load_balancer_stick_request(::ApplicationRecord, :user, @current_user.id)
-        audit_request_with_token_scope(@current_user)
       end
 
       @current_user
     end
     # rubocop:enable Gitlab/ModuleWithInstanceVariables
-
-    def set_current_organization(user: current_user)
-      ::Current.organization = Gitlab::Current::Organization.new(
-        params: {},
-        user: user
-      ).organization
-    end
 
     def save_current_user_in_env(user)
       env[API_USER_ENV] = { user_id: user.id, username: user.username }
@@ -169,8 +157,6 @@ module API
         return handle_job_token_failure!(project)
       end
 
-      authorize_job_token_policies!(project) && return
-
       if project_moved?(id, project)
         return not_allowed!('Non GET methods are not allowed for moved projects') unless request.get?
 
@@ -178,10 +164,6 @@ module API
       end
 
       project
-    end
-
-    def authorize_job_token_policies!(project)
-      forbidden!(job_token_policies_unauthorized_message(project)) unless job_token_policies_authorized?(project)
     end
 
     def read_project_ability
@@ -245,10 +227,12 @@ module API
       check_group_access(group)
     end
 
+    # rubocop: disable CodeReuse/ActiveRecord
     def find_group_by_full_path!(full_path)
       group = Group.find_by_full_path(full_path)
       check_group_access(group)
     end
+    # rubocop: enable CodeReuse/ActiveRecord
 
     def check_group_access(group)
       return group if can?(current_user, :read_group, group)
@@ -267,11 +251,6 @@ module API
     # rubocop: disable CodeReuse/ActiveRecord
     def find_namespace(id)
       if INTEGER_ID_REGEX.match?(id.to_s)
-        # We need to stick to an up-to-date replica or primary db here in order to properly observe the namespace
-        # recently created by GitlabSubscriptions::Trials::CreateService#create_group_flow.
-        # See https://gitlab.com/gitlab-org/customers-gitlab-com/-/issues/9808
-        ::Namespace.sticking.find_caught_up_replica(:namespace, id)
-
         Namespace.without_project_namespaces.find_by(id: id)
       else
         find_namespace_by_path(id)
@@ -375,11 +354,6 @@ module API
       forbidden! unless current_user.can_admin_all_resources?
     end
 
-    def authorize_read_application_statistics!
-      authenticate!
-      forbidden! unless current_user.can?(:read_application_statistics)
-    end
-
     def authorize!(action, subject = :global, reason = nil)
       forbidden!(reason) unless can?(current_user, action, subject)
     end
@@ -400,12 +374,8 @@ module API
       authorize! :admin_project, user_project
     end
 
-    def authorize_admin_project_integrations
+    def authorize_admin_integrations
       authorize! :admin_integrations, user_project
-    end
-
-    def authorize_admin_group_integrations
-      authorize! :admin_integrations, user_group
     end
 
     def authorize_admin_group
@@ -693,12 +663,11 @@ module API
 
     # file helpers
 
-    def present_disk_file!(path, filename, content_type: nil, extra_response_headers: {})
+    def present_disk_file!(path, filename, content_type = 'application/octet-stream')
       filename ||= File.basename(path)
-      extra_response_headers.compact_blank.each { |k, v| header[k] = v }
       header['Content-Disposition'] = ActionDispatch::Http::ContentDisposition.format(disposition: 'attachment', filename: filename)
       header['Content-Transfer-Encoding'] = 'binary'
-      content_type(content_type || 'application/octet-stream')
+      content_type content_type
 
       # Support download acceleration
       case headers['X-Sendfile-Type']
@@ -716,20 +685,7 @@ module API
       present_carrierwave_file!(file, **args)
     end
 
-    # Return back the given file depending on the object storage configuration.
-    # For disabled mode, the disk file is returned.
-    # For enabled mode, the response depends on the direct download support:
-    #   * direct download supported by the uploader class: a redirect to the file signed url is returned.
-    #   * direct download not supported: a workhorse send_url response is returned.
-    #
-    # Params:
-    # @file the carrierwave file.
-    # @supports_direct_download set to false to force a workhorse send_url response. true by default.
-    # @content_disposition controls the Content-Disposition response header. nil by default. Forced to attachment for object storage disabled mode.
-    # @content_type controls the Content-Type response header. By default, it will rely on the 'application/octet-stream' value or the content type detected by carrierwave.
-    # @extra_response_headers. Set additional response headers. Not used in the direct download supported case.
-    # @extra_send_url_params. Additional parameters to send to workhorse send_url call. See Gitlab::Workhorse.send_url for more information
-    def present_carrierwave_file!(file, supports_direct_download: true, content_disposition: nil, content_type: nil, extra_response_headers: {}, extra_send_url_params: {})
+    def present_carrierwave_file!(file, supports_direct_download: true, content_disposition: nil, content_type: nil)
       return not_found! unless file&.exists?
 
       if content_disposition
@@ -737,8 +693,9 @@ module API
       end
 
       if file.file_storage?
-        present_disk_file!(file.path, file.filename, content_type: content_type, extra_response_headers: extra_response_headers)
-      elsif supports_direct_download && file.direct_download_enabled?
+        file_content_type = content_type || 'application/octet-stream'
+        present_disk_file!(file.path, file.filename, file_content_type)
+      elsif supports_direct_download && file.class.direct_download_enabled?
         return redirect(ObjectStorage::S3.signed_head_url(file)) if request.head? && file.fog_credentials[:provider] == 'AWS'
 
         redirect_params = {}
@@ -749,9 +706,8 @@ module API
         file_url = ObjectStorage::CDN::FileUrl.new(file: file, ip_address: ip_address, redirect_params: redirect_params)
         redirect(file_url.url)
       else
-        response_headers = extra_response_headers.merge('Content-Type' => content_type, 'Content-Disposition' => response_disposition).compact_blank
-
-        header(*Gitlab::Workhorse.send_url(file.url, response_headers: response_headers, **extra_send_url_params))
+        response_headers = { 'Content-Type' => content_type, 'Content-Disposition' => response_disposition }.compact_blank
+        header(*Gitlab::Workhorse.send_url(file.url, response_headers: response_headers))
         status :ok
         body '' # to avoid an error from API::APIGuard::ResponseCoercerMiddleware
       end
@@ -811,7 +767,6 @@ module API
       finder_params[:non_public] = true if params[:membership].present?
       finder_params[:starred] = true if params[:starred].present?
       finder_params[:archived] = archived_param unless params[:archived].nil?
-      finder_params[:active] = params[:active] unless params[:active].nil?
       finder_params
     end
 
@@ -837,11 +792,9 @@ module API
       finder_params[:user] = params.delete(:user) if params[:user]
       finder_params[:id_after] = sanitize_id_param(params[:id_after]) if params[:id_after]
       finder_params[:id_before] = sanitize_id_param(params[:id_before]) if params[:id_before]
-
-      %i[updated_after updated_before include_pending_delete marked_for_deletion_on].each do |param|
-        finder_params[param] = declared_params[param] if declared_params[param]
-      end
-
+      finder_params[:updated_after] = declared_params[:updated_after] if declared_params[:updated_after]
+      finder_params[:updated_before] = declared_params[:updated_before] if declared_params[:updated_before]
+      finder_params[:include_pending_delete] = declared_params[:include_pending_delete] if declared_params[:include_pending_delete]
       finder_params
     end
 
@@ -856,27 +809,6 @@ module API
       else
         check_rate_limit!(:search_rate_limit_unauthenticated, scope: [ip_address])
       end
-    end
-
-    def audit_request_with_token_scope(user)
-      token_info = ::Current.token_info
-      return unless token_info
-      return unless TOKEN_SCOPES_TO_AUDIT.intersect?(Array.wrap(token_info[:token_scopes]))
-
-      context = {
-        name: 'api_request_access_with_scope',
-        author: user,
-        scope: user,
-        target: ::Gitlab::Audit::NullTarget.new,
-        message: "API request with token scopes #{token_info[:token_scopes]} - #{request.request_method} #{request.path}",
-        additional_details: {
-          request: request.path,
-          method: request.request_method,
-          token_scopes: token_info[:token_scopes]
-        }
-      }
-
-      ::Gitlab::Audit::Auditor.audit(context)
     end
 
     private
@@ -953,14 +885,6 @@ module API
       body ''
     end
 
-    def send_git_diff(repository, diff_refs)
-      header(*Gitlab::Workhorse.send_git_diff(repository, diff_refs))
-
-      headers['Content-Disposition'] = 'inline'
-
-      body ''
-    end
-
     def send_git_archive(repository, **kwargs)
       header(*Gitlab::Workhorse.send_git_archive(repository, **kwargs))
 
@@ -1029,62 +953,13 @@ module API
     end
 
     def handle_job_token_failure!(project)
-      if current_user&.from_ci_job_token? && current_user.ci_job_token_scope
+      if current_user&.from_ci_job_token? && current_user&.ci_job_token_scope
         source_project = current_user.ci_job_token_scope.current_project
         error_message = format("Authentication by CI/CD job token not allowed from %{source_project_path} to %{target_project_path}.", source_project_path: source_project.path, target_project_path: project.path)
 
         forbidden!(error_message)
       else
         not_found!('Project')
-      end
-    end
-
-    def job_token_policies_authorized?(project)
-      return true unless current_user&.from_ci_job_token?
-      return true if skip_job_token_policies?
-      return true if publicly_accessible_feature?(project)
-
-      current_user.ci_job_token_scope.policies_allowed?(project, job_token_policies)
-    end
-
-    def job_token_policies_unauthorized_message(project)
-      policies = job_token_policies
-      case policies.size
-      when 0
-        'This action is unauthorized for CI/CD job tokens.'
-      when 1
-        format("Insufficient permissions to access this resource in project %{project}. " \
-          "The following token permission is required: %{policy}.",
-          project: project.path, policy: policies[0])
-      else
-        format("Insufficient permissions to access this resource in project %{project}. " \
-          "The following token permissions are required: %{policies}.",
-          project: project.path, policies: policies.to_sentence)
-      end
-    end
-
-    def job_token_policies
-      return [] unless respond_to?(:route_setting)
-
-      Array(route_setting(:authorization).try(:fetch, :job_token_policies, nil))
-    end
-
-    def skip_job_token_policies?
-      return false unless respond_to?(:route_setting)
-
-      route_setting(:authorization).try(:fetch, :skip_job_token_policies, false)
-    end
-
-    def publicly_accessible_feature?(project)
-      return false unless respond_to?(:route_setting)
-      return false unless project.public? || project.internal?
-      return false unless project&.project_feature
-
-      project_features = Array(route_setting(:authorization).try(:fetch, :allow_public_access_for_enabled_project_features, nil))
-      return false if project_features.empty?
-
-      project_features.all? do |project_feature|
-        project.project_feature.access_level(project_feature) >= ProjectFeature::ENABLED
       end
     end
   end

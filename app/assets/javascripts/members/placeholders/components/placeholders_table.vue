@@ -8,22 +8,18 @@ import {
   GlLoadingIcon,
   GlTable,
   GlTooltipDirective,
-  GlSprintf,
-  GlLink,
 } from '@gitlab/ui';
 import { createAlert } from '~/alert';
 import { __, s__ } from '~/locale';
 import { fetchPolicies } from '~/lib/graphql';
 
 import { DEFAULT_PAGE_SIZE } from '~/members/constants';
-import { helpPagePath } from '~/helpers/help_page_helper';
-import HelpPopover from '~/vue_shared/components/help_popover.vue';
+
 import {
   PLACEHOLDER_STATUS_KEPT_AS_PLACEHOLDER,
   PLACEHOLDER_STATUS_COMPLETED,
   placeholderUserBadges,
 } from '~/import_entities/import_groups/constants';
-import { localeDateFormat } from '~/lib/utils/datetime/locale_dateformat';
 import importSourceUsersQuery from '../graphql/queries/import_source_users.query.graphql';
 import PlaceholderActions from './placeholder_actions.vue';
 
@@ -39,10 +35,7 @@ export default {
     GlKeysetPagination,
     GlLoadingIcon,
     GlTable,
-    GlSprintf,
-    GlLink,
     PlaceholderActions,
-    HelpPopover,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -101,7 +94,7 @@ export default {
       },
       error() {
         createAlert({
-          message: s__('UserMapping|Placeholder users could not be fetched.'),
+          message: s__('UserMapping|There was a problem fetching placeholder users.'),
         });
       },
     },
@@ -117,10 +110,6 @@ export default {
         {
           key: 'source',
           label: s__('BulkImport|Source'),
-        },
-        {
-          key: 'createdAt',
-          label: __('Created at'),
         },
         {
           key: 'status',
@@ -198,14 +187,7 @@ export default {
     onConfirm(item) {
       this.$emit('confirm', item);
     },
-
-    formatDate(dateString) {
-      return localeDateFormat.asDateTime.format(new Date(dateString));
-    },
   },
-  placeholderUsersHelpPath: helpPagePath('user/project/import/_index', {
-    anchor: 'placeholder-users',
-  }),
 };
 </script>
 
@@ -239,47 +221,7 @@ export default {
           <span>{{ item.sourceHostname }}</span>
         </div>
         <div class="gl-mt-2">{{ item.sourceName }}</div>
-        <div class="gl-mt-2 gl-flex gl-gap-1">
-          <span v-if="item.sourceUsername">@{{ item.sourceUsername }}</span>
-          <template v-else>
-            <help-popover
-              :aria-label="s__('UserMapping|Full user details missing')"
-              class="gl-inline-flex"
-            >
-              <gl-sprintf
-                :message="
-                  s__(
-                    'UserMapping|Full user details could not be fetched from source instance. %{linkStart}Why are placeholder users created%{linkEnd}?',
-                  )
-                "
-              >
-                <template #link="{ content }">
-                  <gl-link
-                    class="gl-text-sm"
-                    :href="$options.placeholderUsersHelpPath"
-                    target="_blank"
-                    >{{ content }}</gl-link
-                  >
-                </template>
-              </gl-sprintf>
-            </help-popover>
-            <span class="gl-font-subtle gl-italic"
-              >{{ s__('UserMapping|User ID') }}: {{ item.sourceUserIdentifier }}</span
-            >
-          </template>
-        </div>
-      </template>
-
-      <template #head(createdAt)="{ label }">
-        <span>{{ label }}</span>
-        <help-popover :aria-label="__('Local time is displayed.')" class="gl-ml-2 gl-inline-flex">
-          <gl-sprintf :message="__('Local time is displayed.')" />
-        </help-popover>
-      </template>
-      <template #cell(createdAt)="{ item }">
-        <span>
-          {{ formatDate(item.createdAt) }}
-        </span>
+        <div class="gl-mt-2">@{{ item.sourceUsername }}</div>
       </template>
 
       <template #cell(status)="{ item }">
@@ -287,7 +229,6 @@ export default {
           v-if="statusBadge(item)"
           v-gl-tooltip="statusBadge(item).tooltip"
           :variant="statusBadge(item).variant"
-          data-testid="placeholder-status"
           tabindex="0"
           >{{ statusBadge(item).text }}</gl-badge
         >
@@ -301,7 +242,6 @@ export default {
             :src="reassignedUser(item).avatarUrl"
             :label="reassignedUser(item).name"
             :sub-label="`@${reassignedUser(item).username}`"
-            data-testid="placeholder-reassigned"
           />
         </template>
         <placeholder-actions v-else :key="item.id" :source-user="item" @confirm="onConfirm(item)" />

@@ -1,43 +1,33 @@
 <script>
-import { GlIcon, GlSkeletonLoader } from '@gitlab/ui';
+import { GlIcon, GlTooltipDirective } from '@gitlab/ui';
 import { STATUS_CLOSED } from '~/issues/constants';
 import { humanTimeframe, isInPast, localeDateFormat, newDate } from '~/lib/utils/datetime_utility';
-import { __ } from '~/locale';
 import { STATE_CLOSED } from '~/work_items/constants';
-import {
-  findMilestoneWidget,
-  findStartAndDueDateWidget,
-  findTimeTrackingWidget,
-} from '~/work_items/utils';
+import { isMilestoneWidget, isStartAndDueDateWidget } from '~/work_items/utils';
 import IssuableMilestone from '~/vue_shared/issuable/list/components/issuable_milestone.vue';
-import WorkItemAttribute from '~/vue_shared/components/work_item_attribute.vue';
 
 export default {
   components: {
-    IssuableMilestone,
-    WorkItemAttribute,
     GlIcon,
-    GlSkeletonLoader,
+    IssuableMilestone,
+  },
+  directives: {
+    GlTooltip: GlTooltipDirective,
   },
   props: {
     issue: {
       type: Object,
       required: true,
     },
-    detailLoading: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   computed: {
     milestone() {
-      return this.issue.milestone || findMilestoneWidget(this.issue)?.milestone;
+      return this.issue.milestone || this.issue.widgets?.find(isMilestoneWidget)?.milestone;
     },
     dueDate() {
-      return this.issue.dueDate || findStartAndDueDateWidget(this.issue)?.dueDate;
+      return this.issue.dueDate || this.issue.widgets?.find(isStartAndDueDateWidget)?.dueDate;
     },
-    datesText() {
+    dueDateText() {
       if (this.startDate) {
         return humanTimeframe(newDate(this.startDate), newDate(this.dueDate));
       }
@@ -49,70 +39,45 @@ export default {
     isClosed() {
       return this.issue.state === STATUS_CLOSED || this.issue.state === STATE_CLOSED;
     },
-    isOverdue() {
+    showDueDateInRed() {
       if (!this.dueDate) {
         return false;
       }
       return isInPast(newDate(this.dueDate)) && !this.isClosed;
     },
-    datesTooltipTitle() {
-      return this.isOverdue ? `${__('Dates')} (${__('overdue')})` : __('Dates');
-    },
-    dateIcon() {
-      return this.isOverdue ? 'calendar-overdue' : 'calendar';
-    },
     startDate() {
-      return findStartAndDueDateWidget(this.issue)?.startDate;
+      return this.issue.widgets?.find(isStartAndDueDateWidget)?.startDate;
     },
     timeEstimate() {
-      return (
-        this.issue.humanTimeEstimate ||
-        this.issue.timeStats?.humanTimeEstimate ||
-        findTimeTrackingWidget(this.issue)?.humanReadableAttributes?.timeEstimate
-      );
+      return this.issue.humanTimeEstimate || this.issue.timeStats?.humanTimeEstimate;
     },
   },
 };
 </script>
 
 <template>
-  <span class="gl-inline-flex gl-w-min gl-gap-3 gl-whitespace-nowrap">
-    <slot name="weight"></slot>
+  <span>
     <issuable-milestone v-if="milestone" :milestone="milestone" />
-    <span v-else-if="detailLoading">
-      <gl-skeleton-loader :width="55" :lines="1" equal-width-lines />
-    </span>
-    <slot name="iteration"></slot>
-    <work-item-attribute
-      v-if="datesText"
-      anchor-id="issuable-due-date"
-      wrapper-component-class="issuable-due-date"
-      :title="datesText"
-      title-component-class="gl-mr-3"
-      :tooltip-text="datesTooltipTitle"
-      tooltip-placement="top"
+    <span
+      v-if="dueDateText"
+      v-gl-tooltip
+      class="issuable-due-date gl-mr-3"
+      :class="{ 'gl-text-red-500': showDueDateInRed }"
+      :title="__('Due date')"
+      data-testid="issuable-due-date"
     >
-      <template #icon>
-        <gl-icon :variant="isOverdue ? 'danger' : 'current'" :name="dateIcon" :size="12" />
-      </template>
-    </work-item-attribute>
-    <span v-else-if="detailLoading">
-      <gl-skeleton-loader :width="30" :lines="1" equal-width-lines />
+      <gl-icon name="calendar" :size="12" />
+      {{ dueDateText }}
     </span>
-    <work-item-attribute
+    <span
       v-if="timeEstimate"
-      anchor-id="time-estimate"
-      :title="timeEstimate"
-      title-component-class="gl-mr-3"
-      :tooltip-text="__('Estimate')"
-      tooltip-placement="top"
+      v-gl-tooltip
+      class="gl-mr-3"
+      :title="__('Estimate')"
+      data-testid="time-estimate"
     >
-      <template #icon>
-        <gl-icon name="timer" :size="12" />
-      </template>
-    </work-item-attribute>
-    <span v-else-if="detailLoading">
-      <gl-skeleton-loader :width="25" :lines="1" equal-width-lines />
+      <gl-icon name="timer" :size="12" />
+      {{ timeEstimate }}
     </span>
     <slot></slot>
   </span>
