@@ -7,13 +7,8 @@ RSpec.describe RapidDiffs::DiffFileHeaderComponent, type: :component, feature_ca
   let(:header) { page.find('[data-testid="rd-diff-file-header"]') }
 
   it "renders file path" do
-    project = diff_file.repository.project
-    namespace = project.namespace
-    href = "/#{namespace.to_param}/#{project.to_param}/-/blob/#{diff_file.content_sha}/#{diff_file.new_path}"
     render_component
-    link = header.find('h2 a')
-    expect(link.text).to eq(diff_file.file_path)
-    expect(link[:href]).to eq(href)
+    expect(header).to have_css('h2', text: diff_file.file_path)
   end
 
   it "renders file toggle" do
@@ -53,7 +48,7 @@ RSpec.describe RapidDiffs::DiffFileHeaderComponent, type: :component, feature_ca
     allow(diff_file).to receive(:old_path).and_return(old)
     allow(diff_file).to receive(:new_path).and_return(new)
     render_component
-    expect(header).to have_css("h2[aria-label=\"File moved from #{old} to #{new}\"] a", text: "#{old}→#{new}")
+    expect(header).to have_css("h2[aria-label=\"File moved from #{old} to #{new}\"]", text: "#{old}→#{new}")
   end
 
   it "renders mode change" do
@@ -88,10 +83,20 @@ RSpec.describe RapidDiffs::DiffFileHeaderComponent, type: :component, feature_ca
       allow(diff_file).to receive(:content_sha).and_return(content_sha)
     end
 
-    it 'does not render menu toggle without options' do
+    it 'renders menu toggle' do
       render_component
 
-      expect(page).not_to have_css('button[data-click="toggleOptionsMenu"][aria-label="Show options"]')
+      expect(page).to have_css('button[data-click="toggleOptionsMenu"][aria-label="Show options"]')
+    end
+
+    it 'renders default menu items' do
+      render_component
+
+      options_menu_items = Gitlab::Json.parse(page.find('script', visible: false).text)
+
+      expect(options_menu_items.length).to eq(1)
+      expect(options_menu_items[0]['text']).to eq("View file @ #{content_sha}")
+      expect(options_menu_items[0]).not_to have_key('position')
     end
 
     it 'renders additional menu items with respective order' do
@@ -99,12 +104,12 @@ RSpec.describe RapidDiffs::DiffFileHeaderComponent, type: :component, feature_ca
         {
           text: 'First item',
           href: '/first',
-          position: -100
+          position: -1
         },
         {
           text: 'Last item',
           href: '/last',
-          position: 100
+          position: 2
         }
       ]
 
@@ -112,9 +117,10 @@ RSpec.describe RapidDiffs::DiffFileHeaderComponent, type: :component, feature_ca
 
       options_menu_items = Gitlab::Json.parse(page.find('script', visible: false).text)
 
-      expect(page).to have_css('button[data-click="toggleOptionsMenu"][aria-label="Show options"]')
-      expect(options_menu_items.first['text']).to eq('First item')
-      expect(options_menu_items.last['text']).to eq('Last item')
+      expect(options_menu_items.length).to eq(3)
+      expect(options_menu_items[0]['text']).to eq('First item')
+      expect(options_menu_items[1]['text']).to eq("View file @ #{content_sha}")
+      expect(options_menu_items[2]['text']).to eq('Last item')
 
       options_menu_items.each do |item|
         expect(item).not_to have_key('position')
