@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module QA
-  describe 'Manage', product_group: :import do
+  describe 'Manage', product_group: :import_and_integrate do
     describe 'Gitlab migration',
       feature_flag: {
         name: [:importer_user_mapping, :bulk_import_importer_user_mapping],
@@ -94,7 +94,6 @@ module QA
           Page::Group::Members.perform do |members_page|
             members_page.click_tab("Placeholders")
             members_page.wait_until_reassignment_completed!
-            members_page.refresh
             members_page.click_tab("Reassigned")
 
             aggregate_failures do

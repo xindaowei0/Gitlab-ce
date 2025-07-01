@@ -56,6 +56,12 @@ RSpec.describe Sidebars::Groups::Menus::SettingsMenu, :with_license, feature_cat
       it_behaves_like 'access rights checks'
     end
 
+    describe 'Projects menu' do
+      let(:item_id) { :group_projects }
+
+      it_behaves_like 'access rights checks'
+    end
+
     describe 'Access tokens' do
       let(:item_id) { :access_tokens }
 
