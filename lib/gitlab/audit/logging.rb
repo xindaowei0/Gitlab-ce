@@ -25,13 +25,18 @@ module Gitlab
 
       def log_events(entity_type, entity_events)
         event_class = ENTITY_TYPE_TO_CLASS[entity_type.to_s]
-        if entity_events.one?
-          [event_class.create!(build_event_attributes(entity_events.first))]
-        else
-          new_events = entity_events.map { |event| event_class.new(build_event_attributes(event)) }
-          event_ids = event_class.bulk_insert!(new_events, returns: :ids)
-          event_class.id_in(event_ids)
-        end
+
+        created_events = if entity_events.one?
+                           [event_class.create!(build_event_attributes(entity_events.first))]
+                         else
+                           new_events = entity_events.map { |event| event_class.new(build_event_attributes(event)) }
+                           event_ids = event_class.bulk_insert!(new_events, returns: :ids)
+                           event_class.id_in(event_ids)
+                         end
+
+        AuditEvents::ComplianceViolationScheduler.new(created_events).execute
+
+        created_events
       end
 
       def build_event_attributes(event)
