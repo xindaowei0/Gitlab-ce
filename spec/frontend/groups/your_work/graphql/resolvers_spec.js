@@ -73,7 +73,7 @@ describe('your work groups resolver', () => {
       visibility: 'public',
       createdAt: mockGroup.created_at,
       updatedAt: mockGroup.updated_at,
-      markedForDeletion: mockGroup.marked_for_deletion,
+      markedForDeletionOn: mockGroup.marked_for_deletion_on,
       isLinkedToSubscription: mockGroup.is_linked_to_subscription,
       permanentDeletionDate: mockGroup.permanent_deletion_date,
       userPermissions: {

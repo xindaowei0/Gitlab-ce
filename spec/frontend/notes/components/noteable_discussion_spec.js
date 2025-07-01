@@ -73,8 +73,7 @@ describe('noteable_discussion component', () => {
   beforeEach(() => {
     pinia = createTestingPinia({ plugins: [globalAccessorPlugin] });
     useLegacyDiffs();
-    useNotes().saveNote.mockResolvedValue();
-    useNotes().fetchDiscussionDiffLines.mockResolvedValue();
+    useNotes();
     useBatchComments();
     axiosMock = new MockAdapter(axios);
     createComponent();

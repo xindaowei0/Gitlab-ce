@@ -1,3 +1,6 @@
 # GitLab Database Load Balancing
 
-This gem is a stub for a move of all `Gitlab::Database::LoadBalancing` code.
+### Integration Testing
+
+To run integration tests, run `rspec --default-path integration_spec`.
+

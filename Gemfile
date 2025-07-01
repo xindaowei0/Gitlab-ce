@@ -57,7 +57,11 @@ group :monorepo do
 end
 
 gem 'gitlab-backup-cli', path: 'gems/gitlab-backup-cli', require: 'gitlab/backup/cli', feature_category: :backup_restore
-
+# load_balancing is manually required at the top of lib/gitlab/database.rb
+# Otherwise the module Gitlab::Database::LoadBalancing would make an empty Gitlab::Database module and
+# confuse the autoloader into skipping loading lib/gitlab/database.rb
+gem 'gitlab-database-load_balancing', path: 'gems/gitlab-database-load_balancing', require: false,
+  feature_category: :database
 gem 'gitlab-secret_detection', '< 1.0', feature_category: :secret_detection
 
 # Responders respond_to and respond_with
@@ -648,9 +652,7 @@ gem 'gitaly', '~> 18.1.0.pre.rc1', feature_category: :gitaly
 # KAS GRPC protocol definitions
 gem 'gitlab-kas-grpc', '~> 18.1.0', feature_category: :deployment_management
 
-# Lock until 1.74.0 is available
-# https://gitlab.com/gitlab-com/gl-infra/production/-/issues/20067
-gem 'grpc', '= 1.63.0', feature_category: :shared
+gem 'grpc', '~> 1.72.0', feature_category: :shared
 
 gem 'google-protobuf', '~> 3.25', '>= 3.25.3', feature_category: :shared
 

@@ -335,8 +335,7 @@
 
 .docs-i18n-patterns: &docs-i18n-patterns
   - "doc-locale/**/*"
-  - "scripts/i18n_lint_doc.sh"
-  - "scripts/i18n_verify_paths.sh"
+  - "scripts/lint-i18n-doc.sh"
 
 .if-tech-docs-localization: &if-tech-docs-localization
   if: '($CI_PROJECT_PATH == "gitlab-com/localization" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH) ||
@@ -786,9 +785,6 @@
   - GITLAB_SHELL_VERSION
   - GITALY_SERVER_VERSION
 
-.gdk-update-patterns: &gdk-update-patterns
-  - .gitlab/ci/gdk.gitlab-ci.yml
-
 .ruby-version-patterns: &ruby-version-patterns
   - ".ruby-version"
   - ".tool-versions"
@@ -1039,10 +1035,6 @@
 
 .db:rules:invalidate-old-pipeline-results:
   rules:
-    - if: '$GITLABCOM_DATABASE_TESTING_TRIGGER_TOKEN == null'
-      when: never
-    - <<: *if-fork-merge-request
-      when: never
     - <<: *if-merge-request
       changes: *db-patterns
       when: always
@@ -1224,9 +1216,6 @@
     # but in fact, the cache package is only uploaded for gitlab.com/gitlab-org/gitlab and jihulab.com/gitlab-cn/gitlab
     - <<: *if-schedule-maintenance
     - <<: *if-dot-com-gitlab-org-default-branch
-      changes: *assets-compilation-patterns
-    # push assets for stable branches (canonical & security)
-    - <<: *if-sync-changes-on-stable-branches
       changes: *assets-compilation-patterns
     - <<: *if-dot-com-gitlab-org-merge-request
       changes:
@@ -2081,12 +2070,6 @@
       changes: *setup-test-env-patterns
     - <<: *if-merge-request-labels-run-all-rspec
     - <<: *if-default-branch-schedule-weekly
-
-.rails:rules:setup-test-env-ee:
-  rules:
-    - <<: *if-not-ee
-      when: never
-    - !reference [".rails:rules:setup-test-env", rules]
 
 .rails:rules:setup-test-env-fips:
   rules:
@@ -3212,23 +3195,6 @@
   rules:
     - <<: *if-default-refs
       changes: *workhorse-patterns
-
-#############
-# GDK rules #
-#############
-.gdk:rules:gdk-update:
-  rules:
-    - <<: *if-not-canonical-namespace
-      when: never
-    - <<: *if-merge-request-labels-pipeline-expedite
-      when: never
-    - <<: *if-default-refs
-      changes: *gdk-update-patterns
-    - <<: *if-default-refs
-      changes: *ruby-version-patterns
-    - !reference [".prevent-tier-2-and-below", "rules"]
-    - <<: *if-default-refs
-      changes: *setup-test-env-patterns
 
 ###################
 # yaml-lint rules #

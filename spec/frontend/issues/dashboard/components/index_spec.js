@@ -6,8 +6,6 @@ describe('IssueDashboardRoot', () => {
     setHTMLFixture(
       '<div class="js-issues-dashboard" data-has-issue-date-filter-feature="true"></div>',
     );
-    // eslint-disable-next-line no-console
-    console.warn = jest.fn();
   });
 
   afterEach(() => {

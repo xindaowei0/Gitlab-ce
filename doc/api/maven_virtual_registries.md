@@ -579,34 +579,6 @@ curl --request DELETE \
 
 If successful, returns a [`204 No Content`](rest/troubleshooting.md#status-codes) status code.
 
-### Purge cache entries for an upstream registry
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/538327) in GitLab 18.2 [with a flag](../administration/feature_flags/_index.md) named `maven_virtual_registry`. Disabled by default.
-
-{{< /history >}}
-
-Purges all cache entries for a specific upstream registry in a Maven virtual registry.
-
-```plaintext
-DELETE /virtual_registries/packages/maven/upstreams/:id/cache
-```
-
-| Attribute | Type | Required | Description |
-| --------- | ---- | -------- | ----------- |
-| `id` | integer | yes | The ID of the upstream registry. |
-
-Example request:
-
-```shell
-curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" \
-     --header "Accept: application/json" \
-     --url "https://gitlab.example.com/api/v4/virtual_registries/packages/maven/upstreams/1/cache"
-```
-
-If successful, returns a [`204 No Content`](rest/troubleshooting.md#status-codes) status code.
-
 ## Manage cache entries
 
 Use the following endpoints to manage cache entries for a Maven virtual registry.
@@ -709,7 +681,7 @@ These endpoints are intended for internal use by GitLab, and generally not meant
 
 These endpoints do not adhere to the [REST API authentication methods](rest/authentication.md).
 For more information on which headers and token types are supported,
-see [Maven virtual registry](../user/packages/virtual_registry/maven/_index.md). Undocumented authentication methods might be removed in the future.
+see [Maven package registry](../user/packages/maven_repository/_index.md). Undocumented authentication methods might be removed in the future.
 
 {{< /alert >}}
 

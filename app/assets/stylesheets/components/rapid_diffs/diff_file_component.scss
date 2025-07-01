@@ -14,10 +14,6 @@
   --rd-diff-file-border-radius: #{$gl-border-radius-base};
 }
 
-.rd-diff-file-details > summary {
-  display: none;
-}
-
 .rd-diff-file[data-virtual]:not([data-collapsed]) {
   // header top/bottom borders + body border
   $total-borders: constants.$diff-file-border-width * 3;
@@ -89,11 +85,6 @@
 .rd-diff-file-title .commit-sha {
   font-size: 85%;
   font-weight: normal;
-}
-
-.rd-diff-file-link {
-  font: inherit;
-  color: inherit;
 }
 
 .rd-diff-file-header-submodule,

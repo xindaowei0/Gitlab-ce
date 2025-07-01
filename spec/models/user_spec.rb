@@ -150,6 +150,9 @@ RSpec.describe User, feature_category: :user_profile do
     it { is_expected.to delegate_method(:twitter).to(:user_detail).allow_nil }
     it { is_expected.to delegate_method(:twitter=).to(:user_detail).with_arguments(:args).allow_nil }
 
+    it { is_expected.to delegate_method(:skype).to(:user_detail).allow_nil }
+    it { is_expected.to delegate_method(:skype=).to(:user_detail).with_arguments(:args).allow_nil }
+
     it { is_expected.to delegate_method(:orcid).to(:user_detail).allow_nil }
     it { is_expected.to delegate_method(:orcid=).to(:user_detail).with_arguments(:args).allow_nil }
 
@@ -335,6 +338,7 @@ RSpec.describe User, feature_category: :user_profile do
       it_behaves_like 'delegated field', :bio
       it_behaves_like 'delegated field', :linkedin
       it_behaves_like 'delegated field', :twitter
+      it_behaves_like 'delegated field', :skype
       it_behaves_like 'delegated field', :location
       it_behaves_like 'delegated field', :organization
 
@@ -1660,38 +1664,6 @@ RSpec.describe User, feature_category: :user_profile do
       it 'returns users for the given bot_namespace_ids' do
         expect(described_class.by_bot_namespace_ids([group, project_namespace]))
           .to contain_exactly(user_with_group, user_with_project)
-      end
-    end
-
-    describe '.with_incoming_email_token' do
-      let_it_be(:user) { create(:user, incoming_email_token: 'test_token') }
-
-      it 'returns user with matching single token' do
-        expect(described_class.with_incoming_email_token('test_token')).to contain_exactly(user)
-      end
-
-      it 'returns user with matching token in array' do
-        expect(described_class.with_incoming_email_token(%w[test_token other_token])).to contain_exactly(user)
-      end
-
-      it 'returns empty relation when no match found' do
-        expect(described_class.with_incoming_email_token('nonexistent')).to be_empty
-      end
-    end
-
-    describe '.with_feed_token' do
-      let_it_be(:user) { create(:user, feed_token: 'test_feed_token') }
-
-      it 'returns user with matching single token' do
-        expect(described_class.with_feed_token('test_feed_token')).to contain_exactly(user)
-      end
-
-      it 'returns user with matching token in array' do
-        expect(described_class.with_feed_token(%w[test_feed_token other_token])).to contain_exactly(user)
-      end
-
-      it 'returns empty relation when no match found' do
-        expect(described_class.with_feed_token('nonexistent')).to be_empty
       end
     end
   end
@@ -4637,7 +4609,7 @@ RSpec.describe User, feature_category: :user_profile do
   end
 
   describe '#sanitize_attrs' do
-    let(:user) { build(:user, name: 'test & user', linkedin: 'test&user') }
+    let(:user) { build(:user, name: 'test & user', skype: 'test&user') }
 
     it 'does not encode HTML entities in the name attribute' do
       expect { user.sanitize_attrs }.not_to change { user.name }
@@ -5625,12 +5597,10 @@ RSpec.describe User, feature_category: :user_profile do
     end
 
     shared_examples 'project member' do
-      before do
-        add_user # this method has to be defined in the caller block
-      end
-
       context 'when the user is a maintainer' do
-        let(:access) { :maintainer }
+        before do
+          project.add_maintainer(user)
+        end
 
         it 'loads the runners of the project' do
           expect(user.ci_owned_runners).to contain_exactly(project_runner)
@@ -5642,7 +5612,9 @@ RSpec.describe User, feature_category: :user_profile do
       end
 
       context 'when the user is a developer' do
-        let(:access) { :developer }
+        before do
+          project.add_developer(user)
+        end
 
         it 'does not load any runner' do
           expect(user.ci_owned_runners).to be_empty
@@ -5654,7 +5626,9 @@ RSpec.describe User, feature_category: :user_profile do
       end
 
       context 'when the user is a reporter' do
-        let(:access) { :reporter }
+        before do
+          project.add_reporter(user)
+        end
 
         it 'does not load any runner' do
           expect(user.ci_owned_runners).to be_empty
@@ -5666,7 +5640,9 @@ RSpec.describe User, feature_category: :user_profile do
       end
 
       context 'when the user is a guest' do
-        let(:access) { :guest }
+        before do
+          project.add_guest(user)
+        end
 
         it 'does not load any runner' do
           expect(user.ci_owned_runners).to be_empty
@@ -5843,127 +5819,7 @@ RSpec.describe User, feature_category: :user_profile do
       context 'when user is member of project' do
         let(:project_runner) { runner }
 
-        def add_user
-          project.add_member(user, access)
-        end
-
         it_behaves_like 'project member'
-      end
-
-      context 'when group member accesses project runner' do
-        let_it_be(:group) { create(:group) }
-
-        it_behaves_like 'group member'
-
-        context "when user's group is invited to project" do
-          let(:project_runner) { runner }
-
-          def add_user
-            group.add_member(user, access)
-            create(:project_group_link, access, group: group, project: project)
-          end
-
-          it_behaves_like 'project member'
-        end
-      end
-    end
-
-    context 'when optimize_ci_owned_project_runners_query feature flag is disabled' do
-      before do
-        stub_feature_flags(optimize_ci_owned_project_runners_query: false)
-      end
-
-      it 'returns results from project_members, group_members and group_runners methods' do
-        expect(user).to receive_messages(ci_owned_project_runners_from_project_members: [],
-          ci_owned_project_runners_from_group_members: [],
-          ci_owned_group_runners: []
-        )
-        expect(user).not_to receive(:ci_owned_project_runners)
-
-        user.ci_owned_runners
-      end
-    end
-
-    context 'feature flag behavior' do
-      let(:ff_user) { user }
-
-      before do
-        stub_feature_flags(optimize_ci_owned_project_runners_query: ff_user)
-      end
-
-      it 'respects feature flag scoped to user' do
-        expect(user).to receive(:ci_owned_project_runners).and_return([])
-        expect(user).to receive(:ci_owned_group_runners).and_return([])
-        expect(user).not_to receive(:ci_owned_project_runners_from_project_members)
-        expect(user).not_to receive(:ci_owned_project_runners_from_group_members)
-
-        user.ci_owned_runners
-      end
-
-      context 'when feature flag is only enabled for other user' do
-        let(:ff_user) { build(:user, id: 1) }
-
-        it 'uses old behavior' do
-          expect(user).to receive(:ci_owned_project_runners_from_project_members).and_return([])
-          expect(user).to receive(:ci_owned_project_runners_from_group_members).and_return([])
-          expect(user).to receive(:ci_owned_group_runners).and_return([])
-
-          user.ci_owned_runners
-        end
-      end
-    end
-  end
-
-  describe '#ci_owned_project_runners', feature_category: :runner do
-    let_it_be_with_refind(:user) { create(:user) }
-
-    let_it_be(:project1) { create(:project) }
-    let_it_be(:project2) { create(:project) }
-    let_it_be(:project3) { create(:project) } # no access to project 3
-
-    let_it_be(:runner1) { create(:ci_runner, :project, projects: [project1]) }
-    let_it_be(:runner2) { create(:ci_runner, :project, projects: [project2]) }
-    let_it_be(:runner3) { create(:ci_runner, :project, projects: [project3]) }
-
-    subject(:ci_owned_project_runners) { user.send :ci_owned_project_runners }
-
-    context 'when the user has maintainer access' do
-      before_all do
-        project1.add_maintainer(user)
-        project2.add_maintainer(user)
-      end
-
-      it { is_expected.to include(runner1, runner2) }
-      it { is_expected.not_to include(runner3) }
-    end
-
-    context 'when the user has developer level access in the project' do
-      before_all do
-        project3.add_developer(user)
-      end
-
-      it { is_expected.not_to include(runner3) }
-    end
-
-    context 'with no project authorizations' do
-      it { is_expected.to be_empty }
-    end
-
-    context 'it tracks an internal event' do
-      let!(:project_size) { 100 }
-
-      before do
-        allow(user.project_authorizations).to receive_message_chain(:where, :pluck)
-          .and_return(Array.new(project_size) { |i| i + 1 })
-      end
-
-      it 'with size of project_ids' do
-        expect { ci_owned_project_runners }.to trigger_internal_events('query_ci_owned_project_runners_with_project_ids').with(
-          user: user,
-          additional_properties: {
-            value: project_size
-          }
-        )
       end
     end
   end
@@ -6437,7 +6293,7 @@ RSpec.describe User, feature_category: :user_profile do
     it 'invalidates cache for merge request counters' do
       cache_mock = double
 
-      expect(cache_mock).to receive(:delete).with(['users', user.id, 'assigned_open_merge_requests_count', false])
+      expect(cache_mock).to receive(:delete).with(['users', user.id, 'assigned_open_merge_requests_count', false, true])
       expect(cache_mock).to receive(:delete).with(['users', user.id, 'review_requested_open_merge_requests_count', false])
 
       allow(Rails).to receive(:cache).and_return(cache_mock)
@@ -6538,6 +6394,7 @@ RSpec.describe User, feature_category: :user_profile do
     context 'when merge_request_dashboard_author_or_assignee feature flag is enabled' do
       before do
         stub_feature_flags(merge_request_dashboard: true)
+        stub_feature_flags(merge_request_dashboard_author_or_assignee: false)
       end
 
       it 'returns number of open merge requests from non-archived projects where there are no reviewers' do
@@ -6553,6 +6410,27 @@ RSpec.describe User, feature_category: :user_profile do
         mr2.merge_request_reviewers.update_all(state: :requested_changes)
 
         is_expected.to eq 3
+      end
+
+      context 'when merge_request_dashboard_author_or_assignee is enabled' do
+        before do
+          stub_feature_flags(merge_request_dashboard_author_or_assignee: true)
+        end
+
+        it 'returns number of open merge requests assigned or author by the user, that have no review or a review' do
+          create(:merge_request, source_project: project, author: user, reviewers: [user])
+          create(:merge_request, source_project: project, source_branch: 'feature_conflict', author: user, assignees: [user])
+          create(:merge_request, :closed, source_project: project, author: user, assignees: [user])
+          create(:merge_request, source_project: archived_project, author: user, assignees: [user])
+
+          mr = create(:merge_request, :unique_branches, source_project: project, author: user, assignees: [user], reviewers: [user])
+          mr2 = create(:merge_request, :unique_branches, source_project: project, author: user, assignees: [user], reviewers: [user])
+
+          mr.merge_request_reviewers.update_all(state: :reviewed)
+          mr2.merge_request_reviewers.update_all(state: :requested_changes)
+
+          is_expected.to eq 3
+        end
       end
     end
   end
@@ -9086,6 +8964,12 @@ RSpec.describe User, feature_category: :user_profile do
       let_it_be(:user) { create(:user) }
 
       it { is_expected.to eq false }
+    end
+  end
+
+  describe '#has_composite_identity?' do
+    it 'is false' do
+      expect(build(:user).has_composite_identity?).to be false
     end
   end
 

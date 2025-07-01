@@ -126,28 +126,6 @@ export const mockCrmContacts = [
     active: true,
     organization: null,
   },
-  {
-    __typename: 'CustomerRelationsContact',
-    id: 'gid://gitlab/CustomerRelations::Contact/233',
-    firstName: 'Inactive',
-    lastName: 'Contact',
-    email: 'inactive-contact@example.org',
-    phone: null,
-    description: 'Inactive contact for testing',
-    active: false,
-    organization: null,
-  },
-  {
-    __typename: 'CustomerRelationsContact',
-    id: 'gid://gitlab/CustomerRelations::Contact/234',
-    firstName: 'Another Inactive',
-    lastName: 'Contact',
-    email: 'second-inactive-contact@example.org',
-    phone: null,
-    description: 'Second inactive contact for testing',
-    active: false,
-    organization: null,
-  },
 ];
 
 export const mockMilestone = {
@@ -226,8 +204,6 @@ export const workItemQueryResponse = {
       id: 'gid://gitlab/WorkItem/1',
       iid: '1',
       archived: false,
-      hidden: false,
-      imported: false,
       title: '_Test_',
       titleHtml: '<em>Test</em>',
       movedToWorkItemUrl: null,
@@ -382,8 +358,6 @@ export const workItemWithEpicParentQueryResponse = {
       id: 'gid://gitlab/WorkItem/1',
       iid: '1',
       archived: false,
-      hidden: false,
-      imported: false,
       title: '_Test_',
       titleHtml: '<em>Test</em>',
       movedToWorkItemUrl: null,
@@ -467,8 +441,6 @@ export const updateWorkItemMutationResponse = {
         id: 'gid://gitlab/WorkItem/1',
         iid: '1',
         archived: false,
-        hidden: false,
-        imported: false,
         title: 'Updated _title_',
         titleHtml: 'Updated <em>title</em>',
         movedToWorkItemUrl: null,
@@ -626,8 +598,6 @@ export const convertWorkItemMutationResponse = {
         id: 'gid://gitlab/WorkItem/1',
         iid: '1',
         archived: false,
-        hidden: false,
-        imported: false,
         title: 'Updated _title_',
         titleHtml: 'Updated <em>title</em>',
         movedToWorkItemUrl: null,
@@ -1764,8 +1734,6 @@ export const workItemResponseFactory = ({
   duplicatedToWorkItemUrl = null,
   promotedToEpicUrl = null,
   commentTemplatesPaths = null,
-  hidden = false,
-  imported = false,
 } = {}) => ({
   data: {
     workItem: {
@@ -1773,8 +1741,6 @@ export const workItemResponseFactory = ({
       id,
       iid,
       archived: false,
-      hidden,
-      imported,
       title: 'Updated _title_',
       titleHtml: 'Updated <em>title</em>',
       state,
@@ -2170,8 +2136,6 @@ export const createWorkItemMutationResponse = {
         id: 'gid://gitlab/WorkItem/1',
         iid: '1',
         archived: false,
-        hidden: false,
-        imported: false,
         title: 'Updated _title_',
         titleHtml: 'Updated <em>title</em>',
         state: 'OPEN',
@@ -2268,8 +2232,6 @@ export const workItemHierarchyNoUpdatePermissionResponse = {
       id: 'gid://gitlab/WorkItem/1',
       iid: '1',
       archived: false,
-      hidden: false,
-      imported: false,
       state: 'OPEN',
       movedToWorkItemUrl: null,
       duplicatedToWorkItemUrl: null,
@@ -3494,8 +3456,6 @@ export const changeWorkItemParentMutationResponse = {
         id: 'gid://gitlab/WorkItem/2',
         iid: '2',
         archived: false,
-        hidden: false,
-        imported: false,
         state: 'OPEN',
         movedToWorkItemUrl: null,
         duplicatedToWorkItemUrl: null,
@@ -6283,8 +6243,6 @@ export const createWorkItemQueryResponse = (widgets = []) => ({
       workItem: {
         id: 'gid://gitlab/WorkItem/new-epic',
         iid: NEW_WORK_ITEM_IID,
-        hidden: false,
-        imported: false,
         archived: false,
         title: '',
         titleHtml: null,
@@ -7248,6 +7206,88 @@ export const mockNewWorkItemCache = {
   workItemTypeIconName: 'issue-type-epic',
 };
 
+export const mockNewWorkItemIssueCache = {
+  fullPath: 'gitlab-org',
+  widgetDefinitions: [
+    {
+      __typename: 'WorkItemWidgetDefinitionGeneric',
+      type: 'AWARD_EMOJI',
+    },
+    {
+      __typename: 'WorkItemWidgetDefinitionGeneric',
+      type: 'CURRENT_USER_TODOS',
+    },
+    {
+      __typename: 'WorkItemWidgetDefinitionGeneric',
+      type: 'DESCRIPTION',
+    },
+    {
+      __typename: 'WorkItemWidgetDefinitionGeneric',
+      type: 'HEALTH_STATUS',
+    },
+    {
+      __typename: 'WorkItemWidgetDefinitionHierarchy',
+      type: 'HIERARCHY',
+      allowedChildTypes: {
+        __typename: 'WorkItemTypeConnection',
+        nodes: [
+          {
+            __typename: 'WorkItemType',
+            id: 'gid://gitlab/WorkItems::Type/5',
+            name: 'Task',
+          },
+        ],
+      },
+    },
+    {
+      __typename: 'WorkItemWidgetDefinitionLabels',
+      type: 'LABELS',
+      allowsScopedLabels: true,
+    },
+    {
+      __typename: 'WorkItemWidgetDefinitionGeneric',
+      type: 'LINKED_ITEMS',
+    },
+    {
+      __typename: 'WorkItemWidgetDefinitionGeneric',
+      type: 'NOTES',
+    },
+    {
+      __typename: 'WorkItemWidgetDefinitionGeneric',
+      type: 'NOTIFICATIONS',
+    },
+    {
+      __typename: 'WorkItemWidgetDefinitionGeneric',
+      type: 'PARTICIPANTS',
+    },
+    {
+      __typename: 'WorkItemWidgetDefinitionGeneric',
+      type: 'START_AND_DUE_DATE',
+    },
+    {
+      __typename: 'WorkItemWidgetDefinitionGeneric',
+      type: 'STATUS',
+    },
+    {
+      __typename: 'WorkItemWidgetDefinitionGeneric',
+      type: 'TIME_TRACKING',
+    },
+    {
+      __typename: 'WorkItemWidgetDefinitionWeight',
+      type: 'WEIGHT',
+      editable: false,
+      rollUp: true,
+    },
+    {
+      __typename: 'WorkItemWidgetDefinitionCustomFields',
+      type: WIDGET_TYPE_CUSTOM_FIELDS,
+    },
+  ],
+  workItemType: 'Issue',
+  workItemTypeId: 'gid://gitlab/WorkItems::Type/2',
+  workItemTypeIconName: 'issue-type-issue',
+};
+
 export const restoredDraftDataWidgets = [
   {
     type: 'DESCRIPTION',
@@ -7367,6 +7407,29 @@ export const restoredDraftDataWidgets = [
     __typename: 'WorkItemWidgetTimeTracking',
   },
 ];
+
+export const restoredDraftDataWidgetsForIssue = restoredDraftDataWidgets
+  // Drop any unsupported widget for Issue type
+  .filter((widget) => !['COLOR'].includes(widget.type))
+  // Override specific widgets for Issue type
+  .map((widget) => {
+    if (widget.type === 'HIERARCHY') {
+      return {
+        type: 'HIERARCHY',
+        hasChildren: false,
+        hasParent: false,
+        parent: null,
+        depthLimitReachedByType: [],
+        rolledUpCountsByType: [],
+        children: {
+          nodes: [],
+          __typename: 'WorkItemConnection',
+        },
+        __typename: 'WorkItemWidgetHierarchy',
+      };
+    }
+    return { ...widget };
+  });
 
 export const restoredDraftDataWidgetsEmpty = [
   {

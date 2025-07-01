@@ -2,3 +2,26 @@ include:
   - local: gems/gem-pg.gitlab-ci.yml
     inputs:
       gem_name: "gitlab-database-load_balancing"
+  - local: .gitlab/ci/global.gitlab-ci.yml # For .use-docker-in-docker
+
+rspec:
+  extends:
+    - .ruby_and_postgres_matrix
+  variables:
+    POSTGRES_USER: gitlab
+    POSTGRES_PASSWORD: password
+  script:
+    - RAILS_ENV=test bundle exec rspec --tag ~integration
+  coverage: '/LOC \((\d+\.\d+%)\) covered.$/'
+  artifacts:
+    expire_in: 31d
+    when: always
+    paths:
+      - coverage/
+
+rspec integration:
+  extends:
+    - .ruby_matrix
+    - .use-docker-in-docker
+  script:
+    - RAILS_ENV=test bundle exec rspec --tag integration

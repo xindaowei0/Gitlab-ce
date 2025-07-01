@@ -81,7 +81,7 @@ export default {
     :count="items.length"
     persist-collapsed-state
     is-collapsible
-    class="!gl-my-5"
+    class="!gl-mt-5"
     @collapsed="isCollapsed = true"
     @expanded="isCollapsed = false"
   >

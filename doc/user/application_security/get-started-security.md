@@ -71,9 +71,9 @@ even if the vulnerability already exists on the default branch.
 
 For more information, see:
 
-- [Enable Secret Detection](secret_detection/pipeline/_index.md#getting-started)
+- [Enable Secret Detection](secret_detection/pipeline/_index.md#enable-the-analyzer)
 - [Secret Detection settings](secret_detection/pipeline/configure.md)
-- [Enable Dependency Scanning](dependency_scanning/_index.md#getting-started)
+- [Enable Dependency Scanning](dependency_scanning/_index.md#configuration)
 - [Dependency Scanning settings](dependency_scanning/_index.md#available-cicd-variables)
 
 ## Step 4: Review scan results

@@ -5,8 +5,6 @@ module Keeps
     class RemoveFeatureFlags
       attr_reader :logger
 
-      SKIP_PATTERNS_FOR_MARKDOWN = ['doc-locale/', 'changelog', 'graphql/reference/_index.md'].freeze
-
       def initialize(logger)
         @logger = logger
       end
@@ -28,7 +26,6 @@ module Keeps
           prompt_vue(feature_flag, file, flag_enabled)
         else
           logger.puts("Unexpected file extension in #{file} referencing feature flag #{feature_flag.name}. Skipping.")
-          nil
         end
       end
 
@@ -285,7 +282,6 @@ module Keeps
           - NEVER change the syntax of remaining feature flags from `this.glFeatures.otherFlag` to anything else
           - NEVER replace `this.glFeatures.` with `$options.features.` or any other syntax
           - NEVER modify feature flags other than `#{camel_case_flag}`
-          - NEVER add optional chaining to feature flag mixin `this.glFeatures?.flagName` or `glFeatures?.flagName`.
           - If in doubt, keep the mixin - it's safer to leave it than to break other feature flags
 
           If there are no changes needed to the file, return it unchanged.
@@ -759,7 +755,7 @@ module Keeps
       def skip_markdown_file?(file)
         file_path = file.to_s.downcase
 
-        SKIP_PATTERNS_FOR_MARKDOWN.any? { |pattern| file_path.include?(pattern) }
+        file_path.include?('doc-locale')
       end
     end
   end

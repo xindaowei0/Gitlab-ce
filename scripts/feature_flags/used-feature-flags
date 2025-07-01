@@ -71,6 +71,11 @@ Dir.glob(flag_definition_paths).each do |flag_definition_path|
     next
   end
 
+  if feature_flag_name.start_with?('load_balancer_')
+    puts "Skipping the #{feature_flag_name} feature flag since it starts with 'load_balancer_'."
+    next
+  end
+
   all_flags[feature_flag_name] = File.exist?(File.join('tmp', 'feature_flags', "#{feature_flag_name}.used"))
 end
 

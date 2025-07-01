@@ -7,23 +7,18 @@ import createMockApollo from 'helpers/mock_apollo_helper';
 import { useFakeDate } from 'helpers/fake_date';
 import MergeRequestsWidget from '~/homepage/components/merge_requests_widget.vue';
 import mergeRequestsWidgetMetadataQuery from '~/homepage/graphql/queries/merge_requests_widget_metadata.query.graphql';
-import { createAlert, VARIANT_WARNING } from '~/alert';
 import { withItems, withoutItems } from './mocks/merge_requests_widget_metadata_query_mocks';
-
-jest.mock('~/alert');
 
 describe('MergeRequestsWidget', () => {
   Vue.use(VueApollo);
 
-  const MOCK_DUO_CODE_REVIEW_BOT_USERNAME = 'GitLabDuo';
   const MOCK_REVIEW_REQUESTED_PATH = '/review/requested/path';
   const MOCK_ASSIGNED_TO_YOU_PATH = '/assigned/to/you/path';
   const MOCK_CURRENT_TIME = new Date('2025-06-12T18:13:25Z');
 
   useFakeDate(MOCK_CURRENT_TIME);
 
-  const mergeRequestsWidgetMetadataQuerySuccessHandler = (data) =>
-    jest.fn().mockResolvedValue(data);
+  const mergeRequestsWidgetMetadataQueryHandler = (data) => jest.fn().mockResolvedValue(data);
 
   let wrapper;
 
@@ -34,17 +29,15 @@ describe('MergeRequestsWidget', () => {
   const findAssignedCount = () => wrapper.findByTestId('assigned-count');
   const findAssignedLastUpdatedAt = () => wrapper.findByTestId('assigned-last-updated-at');
 
-  function createWrapper({
-    mergeRequestsWidgetMetadataQueryHandler = mergeRequestsWidgetMetadataQuerySuccessHandler(
-      withItems,
-    ),
-  } = {}) {
+  function createWrapper({ mergeRequestsWidgetMetadataQueryMock = withItems } = {}) {
     const mockApollo = createMockApollo([
-      [mergeRequestsWidgetMetadataQuery, mergeRequestsWidgetMetadataQueryHandler],
+      [
+        mergeRequestsWidgetMetadataQuery,
+        mergeRequestsWidgetMetadataQueryHandler(mergeRequestsWidgetMetadataQueryMock),
+      ],
     ]);
     wrapper = shallowMountExtended(MergeRequestsWidget, {
       apolloProvider: mockApollo,
-      provide: { duoCodeReviewBotUsername: MOCK_DUO_CODE_REVIEW_BOT_USERNAME },
       propsData: {
         reviewRequestedPath: MOCK_REVIEW_REQUESTED_PATH,
         assignedToYouPath: MOCK_ASSIGNED_TO_YOU_PATH,
@@ -67,14 +60,13 @@ describe('MergeRequestsWidget', () => {
   });
 
   describe('metadata', () => {
-    it("shows the counts' loading state and no timestamp until the query has resolved", () => {
+    it('does not show any metadata until the query has resolved', () => {
       createWrapper();
 
+      expect(findReviewRequestedCount().exists()).toBe(false);
       expect(findReviewRequestedLastUpdatedAt().exists()).toBe(false);
+      expect(findAssignedCount().exists()).toBe(false);
       expect(findAssignedLastUpdatedAt().exists()).toBe(false);
-
-      expect(findReviewRequestedCount().text()).toBe('-');
-      expect(findAssignedCount().text()).toBe('-');
     });
 
     it('shows the metadata once the query has resolved', async () => {
@@ -88,38 +80,16 @@ describe('MergeRequestsWidget', () => {
     });
 
     it('shows partial metadata when the user has no relevant items', async () => {
-      createWrapper({
-        mergeRequestsWidgetMetadataQueryHandler:
-          mergeRequestsWidgetMetadataQuerySuccessHandler(withoutItems),
-      });
+      createWrapper({ mergeRequestsWidgetMetadataQueryMock: withoutItems });
       await waitForPromises();
 
+      expect(findReviewRequestedCount().exists()).toBe(true);
       expect(findReviewRequestedLastUpdatedAt().exists()).toBe(false);
+      expect(findAssignedCount().exists()).toBe(true);
       expect(findAssignedLastUpdatedAt().exists()).toBe(false);
 
       expect(findReviewRequestedCount().text()).toBe('0');
       expect(findAssignedCount().text()).toBe('0');
-    });
-
-    it('shows an alert if the query errors out', async () => {
-      createWrapper({
-        mergeRequestsWidgetMetadataQueryHandler: () => jest.fn().mockRejectedValue(),
-      });
-      await waitForPromises();
-
-      expect(findReviewRequestedLastUpdatedAt().exists()).toBe(false);
-      expect(findAssignedLastUpdatedAt().exists()).toBe(false);
-
-      expect(findReviewRequestedCount().text()).toBe('-');
-      expect(findAssignedCount().text()).toBe('-');
-
-      expect(createAlert).toHaveBeenCalledWith({
-        error: expect.any(Object),
-        title: 'Number of merge requests not available',
-        message:
-          'The number of merge requests is not available. Please refresh the page to try again.',
-        variant: VARIANT_WARNING,
-      });
     });
   });
 });
