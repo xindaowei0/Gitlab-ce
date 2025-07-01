@@ -12,19 +12,10 @@ export default () => {
     return false;
   }
 
-  const {
-    reviewRequestedPath,
-    assignedMergeRequestsPath,
-    assignedWorkItemsPath,
-    authoredWorkItemsPath,
-    duoCodeReviewBotUsername,
-  } = el.dataset;
+  const { reviewRequestedPath, assignedToYouPath } = el.dataset;
 
   return new Vue({
     el,
-    provide: {
-      duoCodeReviewBotUsername,
-    },
     apolloProvider: new VueApollo({
       defaultClient: createDefaultClient(),
     }),
@@ -32,9 +23,7 @@ export default () => {
       return createElement(HomepageApp, {
         props: {
           reviewRequestedPath,
-          assignedMergeRequestsPath,
-          assignedWorkItemsPath,
-          authoredWorkItemsPath,
+          assignedToYouPath,
         },
       });
     },
