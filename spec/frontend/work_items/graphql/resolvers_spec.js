@@ -201,8 +201,7 @@ describe('work items graphql resolvers', () => {
     });
 
     it('updates the local storage with every mutation', async () => {
-      const typeSpecificAutosaveKey = `autosave/new-fullPath-issue-draft`;
-      const sharedWidgetsAutosaveKey = 'autosave/new-fullPath-widgets-draft';
+      const AUTO_SAVE_KEY = `autosave/new-fullPath-issue-draft`;
 
       await mutate({ title: 'Title' });
 
@@ -218,26 +217,7 @@ describe('work items graphql resolvers', () => {
         },
       };
 
-      const widgets = {};
-      for (const widget of queryResult.widgets || []) {
-        if (widget.type) {
-          widgets[widget.type] = widget;
-        }
-      }
-      widgets.TITLE = queryResult.title;
-      widgets.TYPE = queryResult.workItemType;
-
-      expect(localStorage.setItem).toHaveBeenCalledTimes(2);
-      expect(localStorage.setItem).toHaveBeenNthCalledWith(
-        1,
-        typeSpecificAutosaveKey,
-        JSON.stringify(object),
-      );
-      expect(localStorage.setItem).toHaveBeenNthCalledWith(
-        2,
-        sharedWidgetsAutosaveKey,
-        JSON.stringify(widgets),
-      );
+      expect(localStorage.setItem).toHaveBeenLastCalledWith(AUTO_SAVE_KEY, JSON.stringify(object));
     });
   });
 });

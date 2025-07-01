@@ -53,7 +53,6 @@ export default {
     return {
       currentTab: computed(() => this.currentTab),
       currentTime: computed(() => this.currentTime),
-      currentUserId: computed(() => this.currentUserId),
     };
   },
   data() {
@@ -426,7 +425,7 @@ export default {
               v-for="todo in todos"
               :key="todo.id"
               :todo="todo"
-              selectable
+              :current-user-id="currentUserId"
               :selected="selectedIds.includes(todo.id)"
               @change="handleItemChanged"
               @select-change="handleSelectionChanged"

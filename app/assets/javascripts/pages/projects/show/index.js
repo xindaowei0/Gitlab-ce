@@ -82,19 +82,19 @@ const initCodeDropdown = () => {
     newWorkspacePath,
     projectId,
     projectPath,
-    organizationId,
   } = codeDropdownEl.dataset;
 
   const { gitpodEnabled, showWebIdeButton, showGitpodButton, webIdeUrl, gitpodUrl } =
     convertObjectPropsToCamelCase(ideData ? JSON.parse(ideData) : {});
 
-  const CodeDropdownComponent = gon.features.directoryCodeDropdownUpdates
-    ? CompactCodeDropdown
-    : CodeDropdown;
+  const CodeDropdownComponent =
+    gon.features.directoryCodeDropdownUpdates && gon.features.blobRepositoryVueHeaderApp
+      ? CompactCodeDropdown
+      : CodeDropdown;
 
   return new Vue({
     el: codeDropdownEl,
-    provide: { newWorkspacePath, organizationId },
+    provide: { newWorkspacePath },
     apolloProvider,
     render(createElement) {
       return createElement(CodeDropdownComponent, {

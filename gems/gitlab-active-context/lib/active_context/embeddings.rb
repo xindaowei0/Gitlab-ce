@@ -2,8 +2,12 @@
 
 module ActiveContext
   class Embeddings
-    def self.generate_embeddings(_content, _unit_primitive:, _model: nil, _user: nil)
-      raise NoMethodError, "`generate_embeddings` must be defined by the child class"
+    def self.generate_embeddings(content, model: nil, primitive: 'semantic_search_issue', user: nil)
+      embeddings = Gitlab::Llm::VertexAi::Embeddings::Text
+        .new(content, user: user, tracking_context: { action: 'embedding' }, unit_primitive: primitive, model: model)
+        .execute
+
+      embeddings.all?(Array) ? embeddings : [embeddings]
     end
   end
 end

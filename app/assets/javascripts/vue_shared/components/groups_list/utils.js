@@ -7,18 +7,14 @@ import {
   ACTION_RESTORE,
 } from '~/vue_shared/components/list_actions/constants';
 
-export const availableGraphQLGroupActions = ({
-  userPermissions,
-  markedForDeletion,
-  isSelfDeletionInProgress,
-}) => {
+export const availableGraphQLGroupActions = ({ userPermissions, markedForDeletionOn }) => {
   const baseActions = [];
 
   if (userPermissions.viewEditPage) {
     baseActions.push(ACTION_EDIT);
   }
 
-  if (userPermissions.removeGroup && markedForDeletion && !isSelfDeletionInProgress) {
+  if (userPermissions.removeGroup && markedForDeletionOn) {
     baseActions.push(ACTION_RESTORE);
   }
 
@@ -26,7 +22,7 @@ export const availableGraphQLGroupActions = ({
     baseActions.push(ACTION_LEAVE);
   }
 
-  if (userPermissions.removeGroup && !isSelfDeletionInProgress) {
+  if (userPermissions.removeGroup) {
     baseActions.push(ACTION_DELETE);
   }
 
@@ -34,8 +30,8 @@ export const availableGraphQLGroupActions = ({
 };
 
 export const renderDeleteSuccessToast = (item) => {
-  // If the project/group is already marked for deletion
-  if (item.markedForDeletion) {
+  // If delayed deletion is disabled or the project/group is already marked for deletion
+  if (!item.isAdjournedDeletionEnabled || item.markedForDeletionOn) {
     toast(
       sprintf(__("Group '%{group_name}' is being deleted."), {
         group_name: item.fullName,
@@ -55,7 +51,7 @@ export const renderDeleteSuccessToast = (item) => {
 
 export const renderLeaveSuccessToast = (group) => {
   toast(
-    sprintf(__('You left the "%{group_name}" group.'), {
+    sprintf(__("Left the '%{group_name}' group successfully."), {
       group_name: group.fullName,
     }),
   );
@@ -70,8 +66,8 @@ export const renderRestoreSuccessToast = (group) => {
 };
 
 export const deleteParams = (item) => {
-  // If the project/group is not yet marked for deletion
-  if (!item.markedForDeletion) {
+  // If delayed deletion is disabled or the project/group is not yet marked for deletion
+  if (!item.isAdjournedDeletionEnabled || !item.markedForDeletionOn) {
     return {};
   }
 
