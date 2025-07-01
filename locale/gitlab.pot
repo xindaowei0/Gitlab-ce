@@ -2397,9 +2397,6 @@ msgstr ""
 msgid "AICatalog|Edit agent"
 msgstr ""
 
-msgid "AICatalog|Released %{fullDate}"
-msgstr ""
-
 msgid "AISummary|Generates a summary of this issue"
 msgstr ""
 
@@ -5764,6 +5761,9 @@ msgid "AiAgents|Create your own AI Agents"
 msgstr ""
 
 msgid "AiAnalytics|the ClickHouse data store is not available"
+msgstr ""
+
+msgid "AiCatalog|Released %{fullDate}"
 msgstr ""
 
 msgid "AiImpactAnalytics|%{codeSuggestionsAcceptedCount} out of %{codeSuggestionsShownCount} code suggestions were accepted in the last 30 days. %{linkStart}Learn more%{linkEnd}."
@@ -15476,9 +15476,6 @@ msgstr ""
 msgid "Compliance Center|Compliance status"
 msgstr ""
 
-msgid "Compliance Center|Dashboard"
-msgstr ""
-
 msgid "Compliance Center|Frameworks"
 msgstr ""
 
@@ -15495,42 +15492,6 @@ msgid "Compliance framework settings have moved."
 msgstr ""
 
 msgid "Compliance frameworks"
-msgstr ""
-
-msgid "Compliance report|%{count} projects are not covered by %{framework}"
-msgstr ""
-
-msgid "Compliance report|%{count} projects have at least one framework"
-msgstr ""
-
-msgid "Compliance report|%{count} projects have framework: %{framework}"
-msgstr ""
-
-msgid "Compliance report|%{count} projects have no framework at all"
-msgstr ""
-
-msgid "Compliance report|%{percent}%% coverage"
-msgstr ""
-
-msgid "Compliance report|%{percent}%% coverage for %{framework}"
-msgstr ""
-
-msgid "Compliance report|All frameworks"
-msgstr ""
-
-msgid "Compliance report|Click to check all projects"
-msgstr ""
-
-msgid "Compliance report|Projects covered by frameworks"
-msgstr ""
-
-msgid "Compliance report|Projects not covered by frameworks"
-msgstr ""
-
-msgid "Compliance report|Start by adding a compliance framework to your group."
-msgstr ""
-
-msgid "Compliance report|There are no compliance frameworks."
 msgstr ""
 
 msgid "Compliance requirement control successfully deleted"
@@ -16013,9 +15974,6 @@ msgstr ""
 msgid "ComplianceReport|Compliance framework"
 msgstr ""
 
-msgid "ComplianceReport|Compliance framework coverage"
-msgstr ""
-
 msgid "ComplianceReport|Compliance pipelines are deprecated"
 msgstr ""
 
@@ -16040,12 +15998,6 @@ msgstr ""
 msgid "ComplianceReport|Edit the framework"
 msgstr ""
 
-msgid "ComplianceReport|Failed controls"
-msgstr ""
-
-msgid "ComplianceReport|Failed requirements"
-msgstr ""
-
 msgid "ComplianceReport|Failed to update violation status. Please try again."
 msgstr ""
 
@@ -16056,9 +16008,6 @@ msgid "ComplianceReport|For more information, see %{linkStart}how to migrate fro
 msgstr ""
 
 msgid "ComplianceReport|Frameworks have been successfully updated."
-msgstr ""
-
-msgid "ComplianceReport|Frameworks needs attention"
 msgstr ""
 
 msgid "ComplianceReport|Full target branch name"
@@ -20082,7 +20031,7 @@ msgstr ""
 msgid "DastProfiles|/graphql"
 msgstr ""
 
-msgid "DastProfiles|A URL that is compared to the URL in the browser to determine if authentication has succeeded after the login form is submitted. Wildcard `*` can be used to match a dynamic URL."
+msgid "DastProfiles|A URL that is compared to the URL in the browser to determine if authentication has succeeded after the login form is submitted."
 msgstr ""
 
 msgid "DastProfiles|A comma-separated list of actions to take after login but before login verification. Supports `click` and `select` actions. See [Taking additional actions after submitting the login form](%{documentation_link})."
@@ -31110,9 +31059,6 @@ msgstr ""
 msgid "Groups|This will create a project %{path} and add a README.md."
 msgstr ""
 
-msgid "Groups|You don't have any active groups yet."
-msgstr ""
-
 msgid "Groups|You don't have any inactive groups."
 msgstr ""
 
@@ -38107,6 +38053,9 @@ msgstr ""
 msgid "MemberRole|Direct users assigned"
 msgstr ""
 
+msgid "MemberRole|Dismiss Planner role promotion"
+msgstr ""
+
 msgid "MemberRole|Edit admin role"
 msgstr ""
 
@@ -38158,6 +38107,9 @@ msgstr ""
 msgid "MemberRole|Learn more about %{linkStart}available custom permissions%{linkEnd}."
 msgstr ""
 
+msgid "MemberRole|Learn more about roles and permissions"
+msgstr ""
+
 msgid "MemberRole|Manage roles"
 msgstr ""
 
@@ -38168,6 +38120,9 @@ msgid "MemberRole|Member role"
 msgstr ""
 
 msgid "MemberRole|Name"
+msgstr ""
+
+msgid "MemberRole|New Planner role"
 msgstr ""
 
 msgid "MemberRole|New role"
@@ -38273,6 +38228,12 @@ msgid "MemberRole|The None role is assigned to the invited group users of a shar
 msgstr ""
 
 msgid "MemberRole|The Owner role is typically assigned to the individual or team responsible for managing and maintaining the group or creating the project. This role has the highest level of administrative control, and can manage all aspects of the group or project, including managing other Owners."
+msgstr ""
+
+msgid "MemberRole|The Planner role is a hybrid of the existing Guest and Reporter roles but designed for users who need access to planning workflows."
+msgstr ""
+
+msgid "MemberRole|The Planner role is a hybrid of the existing Guest and Reporter roles but designed for users who need access to planning workflows. For more information about the new role, see %{blogLinkStart}our blog%{blogLinkEnd} or %{learnMoreStart}learn more about roles and permissions%{learnMoreEnd}."
 msgstr ""
 
 msgid "MemberRole|The Planner role is suitable for team members who need to manage projects and track work items but do not need to contribute code, such as project managers and scrum masters."
@@ -53223,10 +53184,7 @@ msgstr ""
 msgid "Runners|No jobs have been run by instance runners in the past 3 hours."
 msgstr ""
 
-msgid "Runners|No project runners found"
-msgstr ""
-
-msgid "Runners|No runners managers found"
+msgid "Runners|No project runners found, you can create one by selecting \"New project runner\"."
 msgstr ""
 
 msgid "Runners|No spot. Default choice for Windows Shell executor."
@@ -53383,9 +53341,6 @@ msgstr ""
 msgid "Runners|Register runner"
 msgstr ""
 
-msgid "Runners|Register your new runner"
-msgstr ""
-
 msgid "Runners|Registration token"
 msgstr ""
 
@@ -53411,9 +53366,6 @@ msgid "Runners|Run the following command to enable the required services and cre
 msgstr ""
 
 msgid "Runners|Runner"
-msgstr ""
-
-msgid "Runners|Runner %{name}"
 msgstr ""
 
 msgid "Runners|Runner %{name} was assigned to this project."
@@ -53480,9 +53432,6 @@ msgid "Runners|Runner is stale; it has never contacted this instance"
 msgstr ""
 
 msgid "Runners|Runner is stale; last contact was %{runner_contact} ago"
-msgstr ""
-
-msgid "Runners|Runner managers registered under this configuration are listed here. Register and start at least one runner manager."
 msgstr ""
 
 msgid "Runners|Runner performance insights"
@@ -53673,9 +53622,6 @@ msgid "Runners|This runner has not run any jobs"
 msgstr ""
 
 msgid "Runners|This runner is outdated, an upgrade is recommended"
-msgstr ""
-
-msgid "Runners|To add them, select %{strongStart}Create project runner%{strongEnd}."
 msgstr ""
 
 msgid "Runners|To install Runner in Kubernetes follow the instructions described in the GitLab documentation."
@@ -63727,9 +63673,6 @@ msgstr ""
 msgid "This project does not have a wiki homepage yet"
 msgstr ""
 
-msgid "This project does not have any project runners yet."
-msgstr ""
-
 msgid "This project does not include diff previews in email notifications."
 msgstr ""
 
@@ -71849,9 +71792,6 @@ msgstr ""
 msgid "You cannot invite a new member to %{strong_start}%{project_name}%{strong_end}. User invitations are disabled by the %{actor}."
 msgstr ""
 
-msgid "You cannot modify security policy project for group designated as CSP."
-msgstr ""
-
 msgid "You cannot play this scheduled pipeline at the moment. Please wait a minute."
 msgstr ""
 
@@ -71859,9 +71799,6 @@ msgid "You cannot rename an environment after it's created."
 msgstr ""
 
 msgid "You cannot set yourself to awaiting"
-msgstr ""
-
-msgid "You cannot unassign security policy project for group designated as CSP."
 msgstr ""
 
 msgid "You cannot verify %{value} because it is a popular public email domain."
