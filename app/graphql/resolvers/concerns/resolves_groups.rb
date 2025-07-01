@@ -24,8 +24,14 @@ module ResolvesGroups
     marked_for_deletion_on: [:deletion_schedule]
   }.freeze
 
-  def resolve_with_lookahead(...)
-    apply_lookahead(resolve_groups(...))
+  def resolve_with_lookahead(*args, **kwargs)
+    apply_lookahead(
+      resolve_groups(
+        *args,
+        **kwargs,
+        with_statistics: lookahead.selection(:nodes).selects?(:project_statistics)
+      )
+    )
   end
 
   private

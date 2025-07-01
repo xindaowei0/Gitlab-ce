@@ -210,8 +210,9 @@ module GraphqlHelpers
     query.arguments_cache.dataload_for(GraphqlHelpers.deep_fieldnamerize(arguments), field, parent) do |kwarg_arguments|
       prepared_args = kwarg_arguments
     end
+    prepared_args = prepared_args.merge_extras(extras.reject { |k, v| v == :not_given })
 
-    prepared_args.respond_to?(:keyword_arguments) ? prepared_args.keyword_arguments : prepared_args
+    prepared_args.keyword_arguments
   end
 
   def mock_extras(context, parent: :not_given, lookahead: :not_given)
