@@ -14,7 +14,7 @@ title: Pipeline execution policies
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/13266) in GitLab 17.2 [with a flag](../../../administration/feature_flags/_index.md) named `pipeline_execution_policy_type`. Enabled by default.
+- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/13266) in GitLab 17.2 [with a flag](../../../administration/feature_flags.md) named `pipeline_execution_policy_type`. Enabled by default.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/454278) in GitLab 17.3. Feature flag `pipeline_execution_policy_type` removed.
 
 {{< /history >}}
@@ -57,7 +57,6 @@ the following sections and tables provide an alternative.
 | `policy_scope` | `object` of [`policy_scope`](_index.md#scope) | false | Scopes the policy based on projects, groups, or compliance framework labels you specify. |
 | `suffix` | `string` | false | Can either be `on_conflict` (default), or `never`. Defines the behavior for handling job naming conflicts. `on_conflict` applies a unique suffix to the job names for jobs that would break the uniqueness. `never` causes the pipeline to fail if the job names across the project and all applicable policies are not unique. |
 | `skip_ci` | `object` of [`skip_ci`](pipeline_execution_policies.md#skip_ci-type) | false | Defines whether users can apply the `skip-ci` directive. By default, the use of `skip-ci` is ignored and as a result, pipelines with pipeline execution policies cannot be skipped. |
-| `variables_override` | `object` of [`variables_override`](pipeline_execution_policies.md#variables_override-type) | false | Controls whether users can override the behavior of policy variables. By default, the policy variables are enforced with the highest precedence and users cannot override them. |
 
 Note the following:
 
@@ -207,96 +206,6 @@ from bypassing the pipeline execution policies.
 | `allowed` | `boolean`   | `true`, `false` | Flag to allow (`true`) or prevent (`false`) the use of the `skip-ci` directive for pipelines with enforced pipeline execution policies. |
 | `allowlist`             | `object` | `users` | Specify users who are always allowed to use `skip-ci` directive, regardless of the `allowed` flag. Use `users:` followed by an array of objects with `id` keys representing user IDs. |
 
-### `variables_override` type
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/16430) in GitLab 18.1.
-
-{{< /history >}}
-
-| Field                   | Type     | Possible values          | Description |
-|-------------------------|----------|--------------------------|-------------|
-| `allowed` | `boolean`   | `true`, `false` | When `true`, other configurations can override policy variables. When `false`, other configurations cannot override policy variables. |
-| `exceptions` | `array` | `array` of `string` | Variables that are exceptions to the global rule. When `allowed: false`, the `exceptions` are an allowlist. When `allowed: true`, the `exceptions` are a denylist. |
-
-This option controls how user-defined variables are handled in pipelines with policies enforced. This feature allows you to:
-
-- Deny user-defined variables by default (recommended), which provides stronger security, but requires that you add all of the variables that should be customizable to the `exceptions` allowlist.
-- Allow user-defined variables by default, which provides more flexibility but lower security, as you must add variables that can affect policy enforcement to the `exceptions` denylist.
-- Define exceptions to the `allowed` global rule.
-
-User-defined variables can affect the behavior of any policy jobs in the pipeline and can come from various sources:
-
-- [Pipeline variables](../../../ci/variables/_index.md#use-pipeline-variables).
-- [Project variables](../../../ci/variables/_index.md#for-a-project).
-- [Group variables](../../../ci/variables/_index.md#for-a-group).
-- [Instance variables](../../../ci/variables/_index.md#for-an-instance).
-
-When the `variables_override` option is not specified, the "highest precedence" behavior is maintained. For more information about this behavior, see [precedence of variables in pipeline execution policies](#precedence-of-variables-in-pipeline-execution-policies).
-
-When the pipeline execution policy controls variable precedence, the job logs include the configured `variables_override` options and the policy name.
-To view these logs, `gitlab-runner` must be updated to version 18.1 or later.
-
-#### Example `variables_override` configuration
-
-Add the `variables_override` option to your pipeline execution policy configuration:
-
-```yaml
-pipeline_execution_policy:
-  - name: Security Scans
-    description: 'Enforce security scanning'
-    enabled: true
-    pipeline_config_strategy: inject_policy
-    content:
-      include:
-        - project: gitlab-org/security-policies
-          file: security-scans.yml
-    variables_override:
-      allowed: false
-      exceptions:
-        - CS_IMAGE
-        - SAST_EXCLUDED_ANALYZERS
-```
-
-##### Enforcing security scans while allowing container customization (allowlist approach)
-
-To enforce security scans but allow project teams to specify their own container image:
-
-```yaml
-variables_override:
-  allowed: false
-  exceptions:
-    - CS_IMAGE
-```
-
-This configuration blocks all user-defined variables except `CS_IMAGE`, ensuring that security scans cannot be disabled, while allowing teams to customize the container image.
-
-##### Prevent specific security variable overrides (denylist approach)
-
-To allow most variables, but prevent disabling security scans:
-
-```yaml
-variables_override:
-  allowed: true
-  exceptions:
-    - SECRET_DETECTION_DISABLED
-    - SAST_DISABLED
-    - DEPENDENCY_SCANNING_DISABLED
-    - DAST_DISABLED
-    - CONTAINER_SCANNING_DISABLED
-```
-
-This configuration allows all user-defined variables except those that could disable security scans.
-
-{{< alert type="warning" >}}
-
-While this configuration can provide flexibility, it is discouraged due to the security implications.
-Any variable that is not explicitly listed in the `exceptions` can be injected by the users. As a result,
-the policy configuration is not as well protected as when using the `allowlist` approach.
-
-{{< /alert >}}
-
 ### Policy scope schema
 
 To customize policy enforcement, you can define a policy's scope to either include, or exclude,
@@ -380,7 +289,7 @@ The project becomes a security policy project, and the setting becomes available
 {{< alert type="note" >}}
 
 To create downstream pipelines using `$CI_JOB_TOKEN`, you need to make sure that projects and groups are authorized to request the security policy project.
-In the security policy project, go to **Settings > CI/CD > Job token permissions** and add the authorized groups and projects to the allowlist.
+In the security policy project, go to **Settings > CI/CD > Job token permissions** and add the authorized groups and projects to the allowlist. Alternatively, you can authorize all groups and projects.
 If you don't see the **CI/CD** settings, go to **Settings > General > Visibility, project features, permissions** and enable **CI/CD**.
 
 {{< /alert >}}
@@ -388,7 +297,7 @@ If you don't see the **CI/CD** settings, go to **Settings > General > Visibility
 #### Configuration
 
 1. In the policy project, select **Settings** > **General** > **Visibility, project features, permissions**.
-1. Enable the setting **Pipeline execution policies: Grant access to the CI/CD configurations for projects linked to this security policy project as the source for security policies**.
+1. Enable the setting **Pipeline execution policies: Grant access to the CI/CD configurations for projects linked to this security policy project as the source for security policies.**
 1. In the policy project, create a file for the policy CI/CD configuration.
 
    ```yaml
@@ -605,7 +514,7 @@ the only jobs that run are the pipeline execution policy jobs.
 
 {{< history >}}
 
-- Updated handling of workflow rules [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/175088) in GitLab 17.8 [with a flag](../../../administration/feature_flags/_index.md) named `policies_always_override_project_ci`. Enabled by default.
+- Updated handling of workflow rules [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/175088) in GitLab 17.8 [with a flag](../../../administration/feature_flags.md) named `policies_always_override_project_ci`. Enabled by default.
 - Updated handling of workflow rules [generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/512877) in GitLab 17.10. Feature flag `policies_always_override_project_ci` removed.
 
 {{< /history >}}
@@ -745,7 +654,7 @@ in a Git repository.
 {{< /alert >}}
 
 Pipeline execution jobs are executed in isolation. Variables defined in another policy or in the project's `.gitlab-ci.yml` file are not available in the pipeline execution policy
-and cannot be overwritten from the outside, unless permitted by the [variables_override type](#variables_override-type) type.
+and cannot be overwritten from the outside.
 
 Variables can be shared with pipeline execution policies using group or project settings, which follow the standard [CI/CD variable precedence](../../../ci/variables/_index.md#cicd-variable-precedence) rules. However, the precedence rules are more complex when using a pipeline execution policy as they can vary depending on the pipeline execution policy strategy:
 
@@ -765,7 +674,7 @@ When you use pipeline execution policies, especially with the `override_project_
 - Variables defined in a policy pipeline (for the entire instance or for a job) take precedence over variables defined in the project or group settings.
 - This behavior applies to all jobs, including those included from the project's CI/CD configuration file (`.gitlab-ci.yml`).
 
-#### Example
+### Example
 
 If a variable in a project's CI/CD configuration and a job variable defined in an included `.gitlab-ci.yml` file have the same name, the job variable takes precedence when using `override_project_ci`.
 
@@ -809,6 +718,8 @@ To ensure that both pipeline execution policies and scan execution policies are 
 - Consider using a different strategy for pipeline execution policies, such as `inject_policy`.
 - If you must use `override_project_ci`, include the scanner templates that you require in your pipeline execution policy to maintain the desired security scans.
 
+Support for improvements in the integration between these policy types is proposed in [issue 504434](https://gitlab.com/gitlab-org/gitlab/-/issues/504434).
+
 ## Examples
 
 These examples demonstrate what you can achieve with pipeline execution policies.
@@ -816,7 +727,7 @@ These examples demonstrate what you can achieve with pipeline execution policies
 ### Pipeline execution policy
 
 You can use the following example in a `.gitlab/security-policies/policy.yml` file stored in a
-[security policy project](security_policy_projects.md):
+[security policy project](_index.md#security-policy-project):
 
 ```yaml
 ---
@@ -860,35 +771,6 @@ policy::container-security:
     - echo "CS_IMAGE:$CS_IMAGE"
 ```
 
-### Customize enforced jobs using `.gitlab-ci.yml` and artifacts
-
-Because policy pipelines run in isolation, pipeline execution policies cannot read variables from `.gitlab-ci.yml` directly.
-If you want to use the variables in `.gitlab-ci.yml` instead of defining them in the project's CI/CD configuration,
-you can use artifacts to pass variables from the `.gitlab-ci.yml` configuration to the pipeline execution policy's pipeline.
-
-```yaml
-# .gitlab-ci.yml
-
-build-job:
-  stage: build
-  script:
-    - echo "BUILD_VARIABLE=value_from_build_job" >> build.env
-  artifacts:
-    reports:
-      dotenv: build.env
-```
-
-```yaml
-stages:
-- build
-- test
-
-test-job:
-  stage: test
-  script:
-    - echo "$BUILD_VARIABLE" # Prints "value_from_build_job"
-```
-
 ### Customize security scanner's behavior with `before_script` in project configurations
 
 To customize the behavior of a security job enforced by a policy in the project's `.gitlab-ci.yml`, you can override `before_script`.
@@ -930,55 +812,6 @@ secret_detection:
 ```
 
 By using `override_project_ci` and including the project's configuration, it allows for YAML configurations to be merged.
-
-### Configure resource-specific variable control
-
-You can allow teams to set global variables that can override pipeline execution policy variables, while still permitting job-specific overrides. This allows teams to set appropriate defaults for security scans, but use appropriate resources for other jobs.
-
-Include in your `resource-optimized-scans.yml`:
-
-```yaml
-variables:
-  # Default resource settings for all jobs
-  KUBERNETES_MEMORY_REQUEST: 4Gi
-  KUBERNETES_MEMORY_LIMIT: 4Gi
-  # Default values that teams can override via project variables
-  SAST_KUBERNETES_MEMORY_REQUEST: 4Gi
-
-sast:
-  variables:
-    SAST_EXCLUDED_ANALYZERS: 'spotbugs'
-    KUBERNETES_MEMORY_REQUEST: $SAST_KUBERNETES_MEMORY_REQUEST
-    KUBERNETES_MEMORY_LIMIT: $SAST_KUBERNETES_MEMORY_REQUEST
-```
-
-Include in your `policy.yml`:
-
-```yaml
-pipeline_execution_policy:
-- name: Resource-Optimized Security Policy
-  description: Enforces security scans with efficient resource management
-  enabled: true
-  pipeline_config_strategy: inject_ci
-  content:
-    include:
-    - project: security/policy-templates
-      file: resource-optimized-scans.yml
-      ref: main
-
-  variables_override:
-    allowed: false
-    exceptions:
-      # Allow scan-specific resource overrides
-      - SAST_KUBERNETES_MEMORY_REQUEST
-      - SECRET_DETECTION_KUBERNETES_MEMORY_REQUEST
-      - CS_KUBERNETES_MEMORY_REQUEST
-      # Allow necessary scan customization
-      - CS_IMAGE
-      - SAST_EXCLUDED_PATHS
-```
-
-This approach allows teams to set scan-specific resource variables (like `SAST_KUBERNETES_MEMORY_REQUEST`) using variable overrides without affecting all jobs in their pipeline, which provides better resource management for large projects. This example also shows the use of other common scan customization options that you can extend to developers. Make sure you document the available variables so your development teams can leverage them.
 
 ### Use group or project variables in a pipeline execution policy
 
@@ -1052,43 +885,4 @@ pipeline_execution_policy:
       allowlist:
         users:
           - id: 75
-```
-
-### Configure the `exists` condition
-
-Use the `exists` rule to configure the pipeline execution policy to include the CI/CD configuration file from the project when a certain file exists.
-
-In the following example, the pipeline execution policy includes the CI/CD configuration from the project if a `Dockerfile` exists. You must set the `exists` rule to use `'$CI_PROJECT_PATH'` as the `project`, otherwise GitLab evaluates where the files exists in the project that holds the security policy CI/CD configuration.
-
-```yaml
-include:
-  - project: $CI_PROJECT_PATH
-    ref: $CI_COMMIT_SHA
-    file: $CI_CONFIG_PATH
-    rules:
-      - exists:
-          paths:
-            - 'Dockerfile'
-          project: '$CI_PROJECT_PATH'
-```
-
-To use this approach, the group or project must use the `override_project_ci` strategy.
-
-### Enforce a container scanning `component` using a pipeline execution policy
-
-You can use security scan components to improve the handling and enforcement of versioning.
-
-```yaml
-include:
-  - component: gitlab.com/components/container-scanning/container-scanning@main
-    inputs:
-      cs_image: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
-
-container_scanning: # override component with additional configuration
-  variables:
-    CS_REGISTRY_USER: $CI_REGISTRY_USER
-    CS_REGISTRY_PASSWORD: $CI_REGISTRY_PASSWORD
-    SECURE_LOG_LEVEL: debug # add for verbose debugging of the container scanner
-  before_script:
-  - echo $CS_IMAGE # optionally add a before_script for additional debugging
 ```

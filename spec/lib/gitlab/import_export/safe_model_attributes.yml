@@ -386,6 +386,7 @@ Ci::Build:
 - options
 - allow_failure
 - stage
+- trigger_request_id
 - stage_idx
 - stage_id
 - tag
@@ -437,6 +438,7 @@ Ci::Bridge:
 - options
 - allow_failure
 - stage
+- trigger_request_id
 - stage_idx
 - stage_id
 - tag
@@ -488,6 +490,7 @@ GenericCommitStatus:
 - options
 - allow_failure
 - stage
+- trigger_request_id
 - stage_idx
 - stage_id
 - tag
@@ -693,7 +696,6 @@ Project:
 - squash_commit_template
 - issue_branch_template
 - merge_request_title_regex
-- merge_request_title_regex_description
 Author:
 - name
 ProjectFeature:
