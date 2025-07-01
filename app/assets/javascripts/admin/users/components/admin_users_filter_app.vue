@@ -2,15 +2,15 @@
 import { GlFilteredSearch } from '@gitlab/ui';
 import { setUrlParams, visitUrl } from '~/lib/utils/url_utility';
 import { TOKENS } from 'ee_else_ce/admin/users/constants';
-import { initializeValuesFromQuery } from '../utils';
+import { initializeValuesFromQuery } from 'ee_else_ce/admin/users/utils';
 
-const TOKEN_TYPES = TOKENS.map(({ type }) => type);
+// Create a lookup object to look up tokens by their type.
+const FILTER_TOKEN_TYPES = new Set(
+  TOKENS.filter(({ isFilterToken }) => isFilterToken).map(({ type }) => type),
+);
 
 export default {
-  name: 'AdminUsersFilterApp',
-  components: {
-    GlFilteredSearch,
-  },
+  components: { GlFilteredSearch },
   data() {
     const { tokens, sort } = initializeValuesFromQuery();
 
@@ -21,25 +21,27 @@ export default {
   },
   computed: {
     availableTokens() {
-      // Once a token is selected, discard the rest
-      const token = this.tokens.find(({ type }) => TOKEN_TYPES.includes(type));
+      const filterToken = this.tokens.find(({ type }) => FILTER_TOKEN_TYPES.has(type));
 
-      if (token) {
-        return TOKENS.filter(({ type }) => type === token.type);
-      }
-
-      return TOKENS;
+      return filterToken
+        ? TOKENS.filter(({ isFilterToken, type }) => !isFilterToken || type === filterToken.type)
+        : TOKENS;
     },
   },
   methods: {
     search(tokens) {
       const newParams = {};
 
-      tokens?.forEach((token) => {
+      tokens.forEach((token) => {
         if (typeof token === 'string') {
+          // If this is search text, set it as the search query.
           newParams.search_query = token;
-        } else {
+        } else if (FILTER_TOKEN_TYPES.has(token.type)) {
+          // If this is a filter token, set the filter querystring.
           newParams.filter = token.value.data;
+        } else {
+          // Otherwise, it's not a filter token. Set the querystring using the token type.
+          newParams[token.type] = token.value.data;
         }
       });
 

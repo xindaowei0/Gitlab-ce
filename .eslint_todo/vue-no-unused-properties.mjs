@@ -3,6 +3,7 @@
  */
 export default {
   files: [
+    'app/assets/javascripts/add_context_commits_modal/components/add_context_commits_modal_wrapper.vue',
     'app/assets/javascripts/admin/abuse_report/components/notes/abuse_report_comment_form.vue',
     'app/assets/javascripts/admin/abuse_report/components/notes/abuse_report_edit_note.vue',
     'app/assets/javascripts/admin/statistics_panel/components/app.vue',
@@ -238,6 +239,12 @@ export default {
     'ee/app/assets/javascripts/analytics/productivity_analytics/components/app.vue',
     'ee/app/assets/javascripts/analytics/repository_analytics/components/test_coverage_summary.vue',
     'ee/app/assets/javascripts/analytics/repository_analytics/components/test_coverage_table.vue',
+    'ee/app/assets/javascripts/approvals/components/approval_settings/approval_settings_locked_icon.vue',
+    'ee/app/assets/javascripts/approvals/components/rule_modal/remove_rule.vue',
+    'ee/app/assets/javascripts/approvals/components/rules/rule_controls.vue',
+    'ee/app/assets/javascripts/approvals/components/rules/rule_form.vue',
+    'ee/app/assets/javascripts/approvals/mr_edit/app.vue',
+    'ee/app/assets/javascripts/approvals/project_settings/project_rules.vue',
     'ee/app/assets/javascripts/audit_events/components/stream/stream_delete_modal.vue',
     'ee/app/assets/javascripts/billings/components/zuora_simple.vue',
     'ee/app/assets/javascripts/billings/subscriptions/components/subscription_table.vue',

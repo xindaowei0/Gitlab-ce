@@ -16,20 +16,20 @@ export const generateUserPaths = (paths, id) => {
   );
 };
 
+export const queryObject = queryToObject(window.location.search);
+
 /**
  * @typedef {{type: string, value: {data: string, operator: string}}} Token
  */
 
 /**
  * Initialize token values based on the URL parameters
- * @param {string} query - document.location.searchd
  *
  * @returns {{tokens: Array<string|Token>, sort: string}}
  */
-export function initializeValuesFromQuery(query = document.location.search) {
+export function initializeValuesFromQuery() {
   const tokens = [];
-
-  const { filter, search_query: searchQuery, sort } = queryToObject(query);
+  const { filter, search_query: searchQuery, sort } = queryObject;
 
   if (filter) {
     const token = TOKENS.find(({ options }) => options.some(({ value }) => value === filter));
@@ -37,10 +37,7 @@ export function initializeValuesFromQuery(query = document.location.search) {
     if (token) {
       tokens.push({
         type: token.type,
-        value: {
-          data: filter,
-          operator: token.operators[0].value,
-        },
+        value: { data: filter },
       });
     }
   }

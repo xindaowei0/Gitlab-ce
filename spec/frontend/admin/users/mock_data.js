@@ -113,6 +113,7 @@ export const expectedAccessLevelToken = {
   token: GlFilteredSearchToken,
   operators: OPERATORS_IS,
   unique: true,
+  isFilterToken: true,
   options: IS_EE
     ? [
         { value: 'admins', title: 'Administrator' },
@@ -133,6 +134,7 @@ export const expectedTokens = [
     token: GlFilteredSearchToken,
     operators: OPERATORS_IS,
     unique: true,
+    isFilterToken: true,
     options: [
       { value: 'active', title: 'Active' },
       { value: 'banned', title: 'Banned' },
@@ -149,6 +151,7 @@ export const expectedTokens = [
     token: GlFilteredSearchToken,
     operators: OPERATORS_IS,
     unique: true,
+    isFilterToken: true,
     options: [
       { value: 'two_factor_enabled', title: 'On' },
       { value: 'two_factor_disabled', title: 'Off' },
@@ -160,6 +163,7 @@ export const expectedTokens = [
     token: GlFilteredSearchToken,
     operators: OPERATORS_IS,
     unique: true,
+    isFilterToken: true,
     options: [
       { value: 'without_bots', title: 'Humans' },
       { value: 'bots', title: 'Bots' },
@@ -172,6 +176,7 @@ export const expectedTokens = [
     token: GlFilteredSearchToken,
     operators: OPERATORS_IS,
     unique: true,
+    isFilterToken: true,
     options: [{ value: 'ldap_sync', title: 'True' }],
   },
 ];
