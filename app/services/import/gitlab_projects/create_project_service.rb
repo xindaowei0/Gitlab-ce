@@ -63,8 +63,7 @@ module Import
         @project ||= ::Projects::GitlabProjectsImportService.new(
           current_user,
           project_params,
-          params[:override],
-          import_type: 'gitlab_project'
+          params[:override]
         ).execute
       end
 
@@ -73,7 +72,8 @@ module Import
           name: params[:name],
           path: params[:path],
           namespace_id: params[:namespace].id,
-          overwrite: params[:overwrite]
+          overwrite: params[:overwrite],
+          import_type: 'gitlab_project'
         }.merge(strategy.project_params)
       end
     end
