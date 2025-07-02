@@ -10,13 +10,12 @@ module BulkImports
 
     ServiceError = Class.new(StandardError)
 
-    def initialize(tmpdir:, filename:, context:)
+    def initialize(tmpdir:, filename:)
       @tmpdir = tmpdir
       @filename = filename
       @filepath = File.join(@tmpdir, @filename)
       @decompressed_filename = File.basename(@filename, '.gz')
       @decompressed_filepath = File.join(@tmpdir, @decompressed_filename)
-      @context = context
     end
 
     def execute
@@ -39,7 +38,7 @@ module BulkImports
 
     private
 
-    attr_reader :tmpdir, :filename, :filepath, :decompressed_filename, :decompressed_filepath, :context
+    attr_reader :tmpdir, :filename, :filepath, :decompressed_filename, :decompressed_filepath
 
     def validate_filepath
       Gitlab::PathTraversal.check_path_traversal!(filepath)
@@ -50,9 +49,7 @@ module BulkImports
     end
 
     def validate_decompressed_file_size
-      return if size_validator.valid? || context.override_file_size_limit?
-
-      raise(ServiceError, 'File decompression error')
+      raise(ServiceError, 'File decompression error') unless size_validator.valid?
     end
 
     def validate_symlink(filepath)

@@ -3,6 +3,8 @@
 class CreatePartitionsForPCiBuildTags < Gitlab::Database::Migration[2.2]
   milestone '17.3'
 
+  enable_lock_retries!
+
   def up
     connection.execute(<<~SQL)
       LOCK TABLE p_ci_builds IN SHARE ROW EXCLUSIVE MODE;
