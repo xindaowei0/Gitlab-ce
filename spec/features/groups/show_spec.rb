@@ -173,6 +173,24 @@ RSpec.describe 'Group show page', feature_category: :groups_and_projects do
         expect(page).to have_content(content)
       end
     end
+
+    context 'when route is prefixed with group' do
+      let(:path) { group_canonical_path(group) }
+
+      before do
+        group.add_developer(user)
+        sign_in(user)
+        visit path
+      end
+
+      it 'still allows for tab navigation and reloading', :js do
+        click_link _('Shared projects')
+        wait_for_requests
+        page.refresh
+
+        expect(page).to have_link('Shared projects')
+      end
+    end
   end
 
   context 'when signed out' do
