@@ -2394,22 +2394,40 @@ msgstr ""
 msgid "AICatalog|Agents"
 msgstr ""
 
+msgid "AICatalog|Create agent"
+msgstr ""
+
+msgid "AICatalog|Description can't be blank."
+msgstr ""
+
 msgid "AICatalog|Edit agent"
 msgstr ""
 
 msgid "AICatalog|Failed to run agent."
 msgstr ""
 
-msgid "AICatalog|Prompt"
+msgid "AICatalog|Input cannot exceed %{value} characters. Please shorten your input."
 msgstr ""
 
-msgid "AICatalog|Released %{fullDate}"
+msgid "AICatalog|Modify the agent settings and configuration."
+msgstr ""
+
+msgid "AICatalog|Prompt"
 msgstr ""
 
 msgid "AICatalog|Run"
 msgstr ""
 
 msgid "AICatalog|Run agent"
+msgstr ""
+
+msgid "AICatalog|Save changes"
+msgstr ""
+
+msgid "AICatalog|System Prompt"
+msgstr ""
+
+msgid "AICatalog|User Prompt"
 msgstr ""
 
 msgid "AISummary|Generates a summary of this issue"
@@ -72964,6 +72982,9 @@ msgid "added a %{link_type} link"
 msgstr ""
 
 msgid "added a Zoom call to this issue"
+msgstr ""
+
+msgid "agent"
 msgstr ""
 
 msgid "agents"
