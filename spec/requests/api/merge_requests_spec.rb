@@ -289,6 +289,35 @@ RSpec.describe API::MergeRequests, :aggregate_failures, feature_category: :sourc
         expect(response).to match_response_schema('public_api/v4/merge_requests')
       end
 
+      context 'with approved param' do
+        let(:approved_mr) { create(:merge_request, target_project: project, source_project: project) }
+
+        before do
+          create(:approval, merge_request: approved_mr)
+        end
+
+        it 'returns only approved merge requests' do
+          path = endpoint_path + '?approved=yes'
+
+          get api(path, user)
+
+          expect_paginated_array_response([approved_mr.id])
+        end
+
+        it 'returns only non-approved merge requests' do
+          path = endpoint_path + '?approved=no'
+
+          get api(path, user)
+
+          expect_paginated_array_response([
+            merge_request_merged.id,
+            merge_request_locked.id,
+            merge_request_closed.id,
+            merge_request.id
+          ])
+        end
+      end
+
       it 'returns an empty array if no issue matches milestone' do
         get api(endpoint_path, user), params: { milestone: '1.0.0' }
 
@@ -1788,12 +1817,13 @@ RSpec.describe API::MergeRequests, :aggregate_failures, feature_category: :sourc
       expect(json_response.first['parent_ids']).to be_present
     end
 
-    context 'when optimized_commit_storage feature flag is disabled' do
+    context 'when commits_from_gitaly and optimized_commit_storage feature flags are disabled' do
       before do
+        stub_feature_flags(commits_from_gitaly: false)
         stub_feature_flags(optimized_commit_storage: false)
       end
 
-      it 'returns a 200 with parent_ids' do
+      it 'returns a 200 without parent_ids' do
         get api("/projects/#{project.id}/merge_requests/#{merge_request.iid}/commits", user)
         commit = merge_request.merge_request_diff.last_commit
 
@@ -1801,7 +1831,8 @@ RSpec.describe API::MergeRequests, :aggregate_failures, feature_category: :sourc
         expect(json_response.size).to eq(merge_request.commits.size)
         expect(json_response.first['id']).to eq(commit.id)
         expect(json_response.first['title']).to eq(commit.title)
-        expect(json_response.first['parent_ids']).to be_present
+
+        expect(json_response.first['parent_ids']).to eq([])
       end
     end
 
