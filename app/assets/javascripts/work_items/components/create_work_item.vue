@@ -17,7 +17,7 @@ import { clearDraft } from '~/lib/utils/autosave';
 import { isMetaEnterKeyPair, parseBoolean } from '~/lib/utils/common_utils';
 import { getParameterByName } from '~/lib/utils/url_utility';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
-import { s__, sprintf, __ } from '~/locale';
+import { s__, sprintf } from '~/locale';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { addHierarchyChild, setNewWorkItemCache } from '~/work_items/graphql/cache_utils';
 import { findWidget } from '~/issues/list/utils';
@@ -118,9 +118,6 @@ export default {
   },
   mixins: [glFeatureFlagMixin()],
   inject: {
-    contributionGuidePath: {
-      default: '',
-    },
     groupPath: {
       default: '',
     },
@@ -132,9 +129,6 @@ export default {
     },
   },
   i18n: {
-    contributionGuidelinesText: s__(
-      'WorkItem|Please review the %{linkStart}contribution guidelines%{linkEnd} for this project.',
-    ),
     suggestionTitle: s__('WorkItem|Similar items'),
     similarWorkItemHelpText: s__(
       'WorkItem|These existing items have a similar title and may represent potential duplicates.',
@@ -463,9 +457,9 @@ export default {
     makeConfidentialText() {
       return sprintf(
         s__(
-          'WorkItem|Turn on confidentiality: Limit visibility to %{namespace} members with at least the Planner role.',
+          'WorkItem|This %{workItemType} is confidential and should only be visible to users having at least the Planner role',
         ),
-        { namespace: this.isGroup ? __('group') : __('project') },
+        { workItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.selectedWorkItemTypeName] },
       );
     },
     titleText() {
@@ -1020,7 +1014,7 @@ export default {
           />
         </gl-form-group>
       </div>
-      <template v-if="selectedWorkItemTypeId">
+      <div v-if="selectedWorkItemTypeId" data-testid="create-work-item">
         <work-item-title
           ref="title"
           data-testid="title-input"
@@ -1234,43 +1228,11 @@ export default {
               @error="$emit('error', $event)"
             />
           </aside>
-          <div v-if="!stickyFormSubmit" class="gl-col-start-1 gl-py-3" data-testid="form-buttons">
-            <div class="gl-mb-2 gl-flex gl-gap-3">
-              <gl-button
-                variant="confirm"
-                :loading="loading"
-                data-testid="create-button"
-                @click="createWorkItem"
-              >
-                {{ createWorkItemText }}
-              </gl-button>
-              <gl-button type="button" data-testid="cancel-button" @click="handleCancelClick">
-                {{ __('Cancel') }}
-              </gl-button>
-            </div>
-            <gl-sprintf
-              v-if="contributionGuidePath"
-              :message="$options.i18n.contributionGuidelinesText"
-            >
-              <template #link="{ content }">
-                <gl-link class="gl-font-bold" :href="contributionGuidePath">
-                  {{ content }}
-                </gl-link>
-              </template>
-            </gl-sprintf>
-          </div>
-        </div>
-        <!-- stick to bottom and put the Confirm button on the right -->
-        <!-- bg-overlap to match modal bg -->
-        <div
-          v-if="stickyFormSubmit"
-          class="gl-border-t gl-sticky gl-bottom-0 gl-z-1 -gl-mx-5 gl-flex gl-flex-col gl-items-end gl-gap-2 gl-bg-overlap gl-px-5 gl-py-3"
-          data-testid="form-buttons"
-        >
-          <div class="gl-flex gl-gap-3">
-            <gl-button type="button" data-testid="cancel-button" @click="handleCancelClick">
-              {{ __('Cancel') }}
-            </gl-button>
+          <div
+            v-if="!stickyFormSubmit"
+            class="gl-col-start-1 gl-flex gl-gap-3 gl-py-3"
+            data-testid="form-buttons"
+          >
             <gl-button
               variant="confirm"
               :loading="loading"
@@ -1279,18 +1241,31 @@ export default {
             >
               {{ createWorkItemText }}
             </gl-button>
-          </div>
-          <div v-if="contributionGuidePath">
-            <gl-sprintf :message="$options.i18n.contributionGuidelinesText">
-              <template #link="{ content }">
-                <gl-link class="gl-font-bold" :href="contributionGuidePath">
-                  {{ content }}
-                </gl-link>
-              </template>
-            </gl-sprintf>
+            <gl-button type="button" data-testid="cancel-button" @click="handleCancelClick">
+              {{ __('Cancel') }}
+            </gl-button>
           </div>
         </div>
-      </template>
+        <!-- stick to bottom and put the Confim button on the right -->
+        <!-- bg-overlap to match modal bg -->
+        <div
+          v-if="stickyFormSubmit"
+          class="gl-border-t gl-sticky gl-bottom-0 gl-z-1 -gl-mx-5 gl-flex gl-justify-end gl-gap-3 gl-bg-overlap gl-px-5 gl-py-3"
+          data-testid="form-buttons"
+        >
+          <gl-button type="button" data-testid="cancel-button" @click="handleCancelClick">
+            {{ __('Cancel') }}
+          </gl-button>
+          <gl-button
+            variant="confirm"
+            :loading="loading"
+            data-testid="create-button"
+            @click="createWorkItem"
+          >
+            {{ createWorkItemText }}
+          </gl-button>
+        </div>
+      </div>
     </template>
   </form>
 </template>
