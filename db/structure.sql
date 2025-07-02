@@ -12846,7 +12846,6 @@ CREATE TABLE compliance_management_frameworks (
     color text NOT NULL,
     namespace_id bigint NOT NULL,
     pipeline_configuration_full_path text,
-    source_id bigint,
     created_at timestamp with time zone,
     updated_at timestamp with time zone,
     CONSTRAINT check_08cd34b2c2 CHECK ((char_length(color) <= 10)),
@@ -14320,7 +14319,6 @@ CREATE TABLE duo_workflows_workflows (
     allow_agent_to_request_user boolean DEFAULT true NOT NULL,
     pre_approved_agent_privileges smallint[] DEFAULT '{1,2}'::smallint[] NOT NULL,
     image text,
-    environment smallint,
     CONSTRAINT check_30ca07a4ef CHECK ((char_length(goal) <= 16384)),
     CONSTRAINT check_3a9162f1ae CHECK ((char_length(image) <= 2048)),
     CONSTRAINT check_ec723e2a1a CHECK ((char_length(workflow_definition) <= 255))
@@ -22669,9 +22667,8 @@ CREATE TABLE resource_state_events (
     close_auto_resolve_prometheus_alert boolean DEFAULT false NOT NULL,
     source_merge_request_id bigint,
     imported_from smallint DEFAULT 0 NOT NULL,
-    namespace_id bigint NOT NULL,
-    CONSTRAINT check_465d337634 CHECK ((num_nonnulls(epic_id, issue_id, merge_request_id) = 1)),
-    CONSTRAINT check_f0bcfaa3a2 CHECK ((char_length(source_commit) <= 40))
+    CONSTRAINT check_f0bcfaa3a2 CHECK ((char_length(source_commit) <= 40)),
+    CONSTRAINT state_events_must_belong_to_issue_or_merge_request_or_epic CHECK ((((issue_id <> NULL::bigint) AND (merge_request_id IS NULL) AND (epic_id IS NULL)) OR ((issue_id IS NULL) AND (merge_request_id <> NULL::bigint) AND (epic_id IS NULL)) OR ((issue_id IS NULL) AND (merge_request_id IS NULL) AND (epic_id <> NULL::integer))))
 );
 
 CREATE SEQUENCE resource_state_events_id_seq
@@ -26029,8 +26026,7 @@ CREATE TABLE wiki_page_slugs (
     updated_at timestamp with time zone NOT NULL,
     slug character varying(2048) NOT NULL,
     project_id bigint,
-    namespace_id bigint,
-    CONSTRAINT check_df824eea0a CHECK ((num_nonnulls(namespace_id, project_id) = 1))
+    namespace_id bigint
 );
 
 CREATE SEQUENCE wiki_page_slugs_id_seq
@@ -26125,7 +26121,7 @@ CREATE TABLE work_item_custom_lifecycles (
     name text NOT NULL,
     created_by_id bigint,
     updated_by_id bigint,
-    CONSTRAINT check_1feff2de99 CHECK ((char_length(name) <= 64))
+    CONSTRAINT check_1feff2de99 CHECK ((char_length(name) <= 255))
 );
 
 CREATE SEQUENCE work_item_custom_lifecycles_id_seq
@@ -26151,7 +26147,7 @@ CREATE TABLE work_item_custom_statuses (
     converted_from_system_defined_status_identifier smallint,
     CONSTRAINT check_4789467800 CHECK ((char_length(color) <= 7)),
     CONSTRAINT check_720a7c4d24 CHECK ((char_length(name) <= 32)),
-    CONSTRAINT check_8ea8b3c991 CHECK ((char_length(description) <= 128)),
+    CONSTRAINT check_8ea8b3c991 CHECK ((char_length(description) <= 255)),
     CONSTRAINT check_ff2bac1606 CHECK ((category > 0))
 );
 
@@ -37595,8 +37591,6 @@ CREATE INDEX index_resource_state_events_on_issue_id_and_created_at ON resource_
 
 CREATE INDEX index_resource_state_events_on_merge_request_id ON resource_state_events USING btree (merge_request_id);
 
-CREATE INDEX index_resource_state_events_on_namespace_id ON resource_state_events USING btree (namespace_id);
-
 CREATE INDEX index_resource_state_events_on_source_merge_request_id ON resource_state_events USING btree (source_merge_request_id);
 
 CREATE INDEX index_resource_state_events_on_user_id ON resource_state_events USING btree (user_id);
@@ -38180,6 +38174,8 @@ CREATE INDEX index_user_group_member_roles_on_group_id ON user_group_member_role
 CREATE INDEX index_user_group_member_roles_on_member_role_id ON user_group_member_roles USING btree (member_role_id);
 
 CREATE INDEX index_user_group_member_roles_on_shared_with_group_id ON user_group_member_roles USING btree (shared_with_group_id);
+
+CREATE INDEX index_user_group_member_roles_on_user_id ON user_group_member_roles USING btree (user_id);
 
 CREATE INDEX index_user_highest_roles_on_user_id_and_highest_access_level ON user_highest_roles USING btree (user_id, highest_access_level);
 
@@ -39327,7 +39323,9 @@ CREATE UNIQUE INDEX unique_streaming_event_type_filters_destination_id ON audit_
 
 CREATE UNIQUE INDEX unique_streaming_instance_event_type_filters_destination_id ON audit_events_streaming_instance_event_type_filters USING btree (instance_external_audit_event_destination_id, audit_event_type);
 
-CREATE UNIQUE INDEX unique_user_group_member_roles_all_ids ON user_group_member_roles USING btree (user_id, group_id, shared_with_group_id, member_role_id);
+CREATE UNIQUE INDEX unique_user_group_member_roles_user_group ON user_group_member_roles USING btree (user_id, group_id) WHERE (shared_with_group_id IS NULL);
+
+CREATE UNIQUE INDEX unique_user_group_member_roles_user_group_shared_with_group ON user_group_member_roles USING btree (user_id, group_id, shared_with_group_id) WHERE (shared_with_group_id IS NOT NULL);
 
 CREATE UNIQUE INDEX unique_user_id_setting_type_and_settings_context_hash ON vs_code_settings USING btree (user_id, setting_type, settings_context_hash);
 
@@ -42608,9 +42606,6 @@ ALTER TABLE ONLY merge_requests_approval_rules_approver_groups
 
 ALTER TABLE ONLY epics
     ADD CONSTRAINT fk_1fbed67632 FOREIGN KEY (start_date_sourcing_milestone_id) REFERENCES milestones(id) ON DELETE SET NULL;
-
-ALTER TABLE ONLY resource_state_events
-    ADD CONSTRAINT fk_20262abeba FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE NOT VALID;
 
 ALTER TABLE ONLY ghost_user_migrations
     ADD CONSTRAINT fk_202e642a2f FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;

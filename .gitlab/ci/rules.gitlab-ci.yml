@@ -786,9 +786,6 @@
   - GITLAB_SHELL_VERSION
   - GITALY_SERVER_VERSION
 
-.gdk-update-patterns: &gdk-update-patterns
-  - .gitlab/ci/gdk.gitlab-ci.yml
-
 .ruby-version-patterns: &ruby-version-patterns
   - ".ruby-version"
   - ".tool-versions"
@@ -1040,8 +1037,6 @@
 .db:rules:invalidate-old-pipeline-results:
   rules:
     - if: '$GITLABCOM_DATABASE_TESTING_TRIGGER_TOKEN == null'
-      when: never
-    - <<: *if-fork-merge-request
       when: never
     - <<: *if-merge-request
       changes: *db-patterns
@@ -3212,23 +3207,6 @@
   rules:
     - <<: *if-default-refs
       changes: *workhorse-patterns
-
-#############
-# GDK rules #
-#############
-.gdk:rules:gdk-update:
-  rules:
-    - <<: *if-not-canonical-namespace
-      when: never
-    - <<: *if-merge-request-labels-pipeline-expedite
-      when: never
-    - <<: *if-default-refs
-      changes: *gdk-update-patterns
-    - <<: *if-default-refs
-      changes: *ruby-version-patterns
-    - !reference [".prevent-tier-2-and-below", "rules"]
-    - <<: *if-default-refs
-      changes: *setup-test-env-patterns
 
 ###################
 # yaml-lint rules #
