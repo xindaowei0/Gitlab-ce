@@ -13,9 +13,14 @@ module ActiveContext
       #       we can change this to inherit from StandardError
       EmbeddingsVersionError = Class.new(Exception) # rubocop: disable Lint/InheritException -- see comment above
 
+      # This was set when ActiveContext::Embeddings was calling
+      # `Gitlab::Llm::VertexAi::Embeddings::Text` directly
       # Vertex bulk limit is 250 so we choose a lower batch size
       # Gitlab::Llm::VertexAi::Embeddings::Text::BULK_LIMIT
-      BATCH_SIZE = 100
+      # TODO: once we move the batching to the embeddings classes,
+      #       we can remove any references to the batch_size in this class
+      #       https://gitlab.com/gitlab-org/gitlab/-/issues/553149
+      DEFAULT_BATCH_SIZE = 100
 
       class_methods do
         def apply_embeddings(
@@ -23,7 +28,8 @@ module ActiveContext
           unit_primitive:,
           content_field: :content,
           content_method: nil,
-          remove_content: true
+          remove_content: true,
+          batch_size: DEFAULT_BATCH_SIZE
         )
           with_batch_handling(refs) do
             docs_to_process = refs.flat_map do |ref|
@@ -42,7 +48,7 @@ module ActiveContext
             end
 
             # Process documents in batches to avoid rate limits
-            docs_to_process.each_slice(BATCH_SIZE) do |batch|
+            docs_to_process.each_slice(batch_size) do |batch|
               # Group documents by their embedding version configuration
               # This allows processing similar documents together with the same embedding model
               version_groups = batch.group_by { |item| item[:versions].map { |v| [v[:field], v[:model]] }.sort }
