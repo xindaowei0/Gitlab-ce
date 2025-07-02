@@ -2948,13 +2948,7 @@ class Project < ApplicationRecord
   end
 
   def self_or_ancestors_archived?
-    BatchLoader.for(id).batch(default_value: false) do |project_ids, loader|
-      Project
-        .self_or_ancestors_archived
-        .where(id: project_ids)
-        .pluck(:id)
-        .each { |project_id| loader.call(project_id, true) }
-    end
+    archived? || project_namespace.self_or_ancestors_archived?
   end
 
   def renamed?
@@ -3615,9 +3609,9 @@ class Project < ApplicationRecord
     end
   end
 
-  def has_container_registry_protected_tag_rules?(action:, access_level:, include_immutable: true)
-    strong_memoize_with(:has_container_registry_protected_tag_rules, action, access_level, include_immutable) do
-      container_registry_protection_tag_rules.for_actions_and_access([action], access_level, include_immutable:).exists?
+  def has_container_registry_protected_tag_rules?(action:, access_level:)
+    strong_memoize_with(:has_container_registry_protected_tag_rules, action, access_level) do
+      container_registry_protection_tag_rules.for_actions_and_access([action], access_level).exists?
     end
   end
 

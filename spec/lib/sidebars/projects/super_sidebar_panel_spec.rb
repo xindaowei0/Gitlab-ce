@@ -26,6 +26,7 @@ RSpec.describe Sidebars::Projects::SuperSidebarPanel, feature_category: :navigat
   subject { described_class.new(context) }
 
   before do
+    allow(project).to receive(:self_or_ancestors_archived?).and_return(false)
     # Enable integrations with menu items
     allow(project).to receive(:external_wiki).and_return(build(:external_wiki_integration, project: project))
     allow(project).to receive(:external_issue_tracker).and_return(build(:bugzilla_integration, project: project))

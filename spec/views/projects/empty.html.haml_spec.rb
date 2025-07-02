@@ -5,9 +5,11 @@ require 'spec_helper'
 RSpec.describe 'projects/empty', feature_category: :groups_and_projects do
   let(:user) { build(:user) }
   let(:project) do
-    ProjectPresenter.new(
-      build_stubbed(:project, :empty_repo, statistics: build(:project_statistics)), current_user: user
-    )
+    project_statistics = build(:project_statistics)
+    project = build_stubbed(:project, :empty_repo, statistics: project_statistics) do |project|
+      allow(project).to receive(:self_or_ancestors_archived?).and_return(false)
+    end
+    ProjectPresenter.new(project, current_user: user)
   end
 
   let(:can_admin_project_member) { true }

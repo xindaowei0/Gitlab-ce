@@ -15,6 +15,7 @@ RSpec.describe ProjectClusterablePresenter, feature_category: :environment_manag
     subject { presenter.can_create_cluster? }
 
     before do
+      allow(project).to receive(:self_or_ancestors_archived?).and_return(false)
       allow(presenter).to receive(:current_user).and_return(user)
     end
 

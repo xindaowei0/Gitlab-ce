@@ -445,6 +445,7 @@ RSpec.describe BlobHelper, feature_category: :source_code_management do
     let(:id) { "#{ref}/#{blob.path}" }
 
     before do
+      allow(project).to receive(:self_or_ancestors_archived?).and_return(false)
       allow(helper).to receive(:current_user).and_return(user)
       allow(helper).to receive(:selected_branch).and_return(ref)
     end
