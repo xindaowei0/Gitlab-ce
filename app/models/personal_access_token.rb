@@ -81,7 +81,7 @@ class PersonalAccessToken < ApplicationRecord
   validates :expires_at, presence: true, on: :create, unless: :allow_expires_at_to_be_empty?
 
   validate :validate_scopes
-  validate :expires_at_before_instance_max_expiry_date, on: :create
+  validate :expires_at_before_max_expiry_date, on: :create
 
   def revoke!
     if persisted?
@@ -183,7 +183,7 @@ class PersonalAccessToken < ApplicationRecord
     self.class.max_expiration_lifetime_in_days
   end
 
-  def expires_at_before_instance_max_expiry_date
+  def expires_at_before_max_expiry_date
     return unless expires_at
 
     return unless Gitlab::CurrentSettings.require_personal_access_token_expiry?
