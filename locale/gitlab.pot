@@ -2394,22 +2394,10 @@ msgstr ""
 msgid "AICatalog|Agents"
 msgstr ""
 
-msgid "AICatalog|Create agent"
-msgstr ""
-
-msgid "AICatalog|Description can't be blank."
-msgstr ""
-
 msgid "AICatalog|Edit agent"
 msgstr ""
 
 msgid "AICatalog|Failed to run agent."
-msgstr ""
-
-msgid "AICatalog|Input cannot exceed %{value} characters. Please shorten your input."
-msgstr ""
-
-msgid "AICatalog|Modify the agent settings and configuration."
 msgstr ""
 
 msgid "AICatalog|Prompt"
@@ -2422,15 +2410,6 @@ msgid "AICatalog|Run"
 msgstr ""
 
 msgid "AICatalog|Run agent"
-msgstr ""
-
-msgid "AICatalog|Save changes"
-msgstr ""
-
-msgid "AICatalog|System Prompt"
-msgstr ""
-
-msgid "AICatalog|User Prompt"
 msgstr ""
 
 msgid "AISummary|Generates a summary of this issue"
@@ -15528,9 +15507,6 @@ msgid "Compliance Center|Report and manage compliance status, violations, and co
 msgstr ""
 
 msgid "Compliance Center|Violations"
-msgstr ""
-
-msgid "Compliance and security policy group for this instance"
 msgstr ""
 
 msgid "Compliance center"
@@ -31568,9 +31544,6 @@ msgid "HomePageWorkItemsWidget|Authored by you"
 msgstr ""
 
 msgid "Homepage"
-msgstr ""
-
-msgid "HomepageActivityWidget|The activity feed is not available. Please refresh the page to try again."
 msgstr ""
 
 msgid "Hook execution failed. %{error}"
@@ -49768,9 +49741,6 @@ msgstr ""
 msgid "Projects|Delete %{nameWithNamespace}"
 msgstr ""
 
-msgid "Projects|No projects found."
-msgstr ""
-
 msgid "Projects|Projects that are archived or pending deletion will appear here."
 msgstr ""
 
@@ -51777,6 +51747,9 @@ msgid "Report couldn't be prepared."
 msgstr ""
 
 msgid "Report for the scan has been removed from the database."
+msgstr ""
+
+msgid "Report version not provided, %{report_type} report type supports versions: %{supported_schema_versions}. GitLab will attempt to validate this report against the earliest supported versions of this report type, to show all the errors but will not ingest the report"
 msgstr ""
 
 msgid "Report your license usage data to GitLab"
@@ -56596,9 +56569,6 @@ msgstr ""
 msgid "SecurityOrchestration|Save allowlist"
 msgstr ""
 
-msgid "SecurityOrchestration|Save changes"
-msgstr ""
-
 msgid "SecurityOrchestration|Save denylist"
 msgstr ""
 
@@ -56675,9 +56645,6 @@ msgid "SecurityOrchestration|Security scans to execute"
 msgstr ""
 
 msgid "SecurityOrchestration|Select a cadence"
-msgstr ""
-
-msgid "SecurityOrchestration|Select a group"
 msgstr ""
 
 msgid "SecurityOrchestration|Select a project to store your security policies in. %{linkStart}More information.%{linkEnd}"
@@ -56876,9 +56843,6 @@ msgid "SecurityOrchestration|Turn off default mode to edit scope."
 msgstr ""
 
 msgid "SecurityOrchestration|Type in custom variable"
-msgstr ""
-
-msgid "SecurityOrchestration|Unassign group"
 msgstr ""
 
 msgid "SecurityOrchestration|Unknown source"
@@ -57832,9 +57796,6 @@ msgid "Select a day"
 msgstr ""
 
 msgid "Select a group"
-msgstr ""
-
-msgid "Select a group to create, distribute, and manage compliance frameworks and security polices for this GitLab instance. You should select a group without existing compliance frameworks."
 msgstr ""
 
 msgid "Select a label"
@@ -63224,6 +63185,9 @@ msgstr ""
 msgid "Third Party Advisory Link"
 msgstr ""
 
+msgid "This %{issuableType} is confidential and should only be visible to team members with at least the Planner role."
+msgstr ""
+
 msgid "This %{issuable} is hidden because its author has been banned."
 msgstr ""
 
@@ -63572,6 +63536,9 @@ msgstr ""
 msgid "This issue cannot be made public because it belongs to a confidential epic."
 msgstr ""
 
+msgid "This issue is confidential and should only be visible to team members with at least the Planner role."
+msgstr ""
+
 msgid "This issue is currently blocked by the following issues:"
 msgstr ""
 
@@ -63854,6 +63821,9 @@ msgid "This project's pipeline configuration is located outside this repository"
 msgstr ""
 
 msgid "This release was created with a date in the past. Evidence collection at the moment of the release is unavailable."
+msgstr ""
+
+msgid "This report uses a supported MAJOR.MINOR schema version but the PATCH version doesn't match any vendored schema version. Validation will be attempted against version %{find_latest_patch_version}"
 msgstr ""
 
 msgid "This repository"
@@ -65654,9 +65624,6 @@ msgid "Turn on"
 msgstr ""
 
 msgid "Turn on confidentiality"
-msgstr ""
-
-msgid "Turn on confidentiality: Limit visibility to project members with at least the Planner role."
 msgstr ""
 
 msgid "Two-Factor Authentication"
@@ -68062,6 +68029,9 @@ msgstr ""
 msgid "Version"
 msgstr ""
 
+msgid "Version %{report_version} for report type %{report_type} is unsupported, supported versions for this report type are: %{supported_schema_versions}. GitLab will attempt to validate this report against the earliest supported versions of this report type, to show all the errors but will not ingest the report"
+msgstr ""
+
 msgid "Version %{versionNumber}"
 msgstr ""
 
@@ -69074,9 +69044,6 @@ msgid "Vulnerability|Namespace:"
 msgstr ""
 
 msgid "Vulnerability|Possibly active secret"
-msgstr ""
-
-msgid "Vulnerability|Project"
 msgstr ""
 
 msgid "Vulnerability|Project:"
@@ -70842,9 +70809,6 @@ msgstr ""
 msgid "WorkItem|Pink"
 msgstr ""
 
-msgid "WorkItem|Please review the %{linkStart}contribution guidelines%{linkEnd} for this project."
-msgstr ""
-
 msgid "WorkItem|Progress"
 msgstr ""
 
@@ -71085,6 +71049,12 @@ msgstr ""
 msgid "WorkItem|This %{workItemType} has open child items. If you close this %{workItemType}, they will remain open."
 msgstr ""
 
+msgid "WorkItem|This %{workItemType} is confidential and should only be visible to team members with at least the Planner role"
+msgstr ""
+
+msgid "WorkItem|This %{workItemType} is confidential and should only be visible to users having at least the Planner role"
+msgstr ""
+
 msgid "WorkItem|This %{workItemType} is currently blocked by the following items:"
 msgstr ""
 
@@ -71134,9 +71104,6 @@ msgid "WorkItem|Turn off confidentiality"
 msgstr ""
 
 msgid "WorkItem|Turn on confidentiality"
-msgstr ""
-
-msgid "WorkItem|Turn on confidentiality: Limit visibility to %{namespace} members with at least the Planner role."
 msgstr ""
 
 msgid "WorkItem|Type"
@@ -75423,6 +75390,9 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "verify ownership"
+msgstr ""
+
+msgid "version %{report_version} for report type %{report_type} is deprecated. However, GitLab will still attempt to parse and ingest this report. Upgrade the security report to one of the following versions: %{current_schema_versions}."
 msgstr ""
 
 msgid "version %{versionIndex}"
