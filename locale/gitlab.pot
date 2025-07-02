@@ -3039,6 +3039,9 @@ msgstr ""
 msgid "Access granted"
 msgstr ""
 
+msgid "Access levels should both be present"
+msgstr ""
+
 msgid "Access levels should either both be present or both be nil"
 msgstr ""
 
@@ -66246,12 +66249,6 @@ msgstr ""
 msgid "Update %{sourcePath} file"
 msgstr ""
 
-msgid "Update Now"
-msgstr ""
-
-msgid "Update Scheduled…"
-msgstr ""
-
 msgid "Update appearance settings"
 msgstr ""
 
@@ -66271,6 +66268,9 @@ msgid "Update password"
 msgstr ""
 
 msgid "Update password for %{current_name}"
+msgstr ""
+
+msgid "Update scheduled…"
 msgstr ""
 
 msgid "Update selected"
