@@ -7,6 +7,8 @@ module Import
 
       MissingAlias = Class.new(StandardError)
 
+      DOCS_URL = 'https://docs.gitlab.com/development/user_contribution_mapping/#placeholder-reference-aliasing'
+
       NOTE_COLUMNS = { "author_id" => "author_id", "updated_by_id" => "updated_by_id",
                        "resolved_by_id" => "resolved_by_id" }.freeze
       NOTE_EXCLUSIONS = %w[updated_by_id resolved_by_id].freeze
@@ -274,6 +276,7 @@ module Import
         message = "ALIASES must be extended to include #{model}"
         message += ".#{column}" if column
         message += " for version #{version}" if version
+        message += ". See #{DOCS_URL} for more information"
         MissingAlias.new(message)
       end
 
