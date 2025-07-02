@@ -1,5 +1,5 @@
 ---
-stage: AI-powered
+stage: Foundations
 group: Global Search
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Exact code search
@@ -61,16 +61,6 @@ The following scopes are available for exact code search:
 1. An administrator can [disable global search scopes](_index.md#disable-global-search-scopes).
    On GitLab Self-Managed, an administrator can enable global search
    with the [`zoekt_cross_namespace_search`](exact_code_search.md#global-code-search) feature flag.
-
-## Use exact code search
-
-To use exact code search:
-
-1. On the left sidebar, select **Search or go to**.
-1. In the search box, enter your search term.
-1. On the left sidebar, select **Code**.
-
-You can also use exact code search in a project or group.
 
 ## Zoekt search API
 

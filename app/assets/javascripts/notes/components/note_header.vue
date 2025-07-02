@@ -1,6 +1,7 @@
 <script>
 import { GlBadge, GlLoadingIcon, GlTooltipDirective } from '@gitlab/ui';
-import { getActivePinia } from 'pinia';
+// eslint-disable-next-line no-restricted-imports
+import { mapActions } from 'vuex';
 import { isGid, getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { TYPE_ACTIVITY, TYPE_COMMENT } from '~/import/constants';
 import { s__ } from '~/locale';
@@ -128,10 +129,11 @@ export default {
     },
   },
   methods: {
-    async updateTargetNoteHash() {
-      if (!getActivePinia()) return;
-      const { useNotes } = await import('~/notes/store/legacy_notes');
-      useNotes().setTargetNoteHash(this.noteTimestampLink);
+    ...mapActions(['setTargetNoteHash']),
+    updateTargetNoteHash() {
+      if (this.$store) {
+        this.setTargetNoteHash(this.noteTimestampLink);
+      }
     },
     handleUsernameMouseEnter() {
       this.$refs.authorNameLink.dispatchEvent(new Event('mouseenter'));
@@ -154,20 +156,21 @@ export default {
         data-testid="author-name"
         v-text="authorName"
       ></span>
-      <a
-        v-else
-        ref="authorNameLink"
-        :href="authorHref"
-        :class="authorLinkClasses"
-        :data-user-id="authorId"
-        :data-username="author.username"
-      >
-        <span
-          class="note-header-author-name gl-font-bold"
-          data-testid="author-name"
-          v-text="authorName"
-        ></span>
-      </a>
+      <span v-else>
+        <a
+          ref="authorNameLink"
+          :href="authorHref"
+          :class="authorLinkClasses"
+          :data-user-id="authorId"
+          :data-username="author.username"
+        >
+          <span
+            class="note-header-author-name gl-font-bold"
+            data-testid="author-name"
+            v-text="authorName"
+          ></span>
+        </a>
+      </span>
       <span
         v-if="!isSystemNote && !emailParticipant"
         class="text-nowrap author-username -gl-m-2 gl-mr-0 gl-hidden gl-truncate gl-p-2 md:gl-inline"

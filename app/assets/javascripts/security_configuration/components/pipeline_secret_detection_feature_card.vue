@@ -1,8 +1,9 @@
 <script>
-import { GlCard, GlIcon, GlLink, GlButton, GlToggle, GlAlert, GlExperimentBadge } from '@gitlab/ui';
+import { GlCard, GlIcon, GlLink, GlButton, GlToggle, GlAlert } from '@gitlab/ui';
 import { s__ } from '~/locale';
 import ManageViaMr from '~/vue_shared/security_configuration/components/manage_via_mr.vue';
 import SetValidityChecks from '~/security_configuration/graphql/set_validity_checks.graphql';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { helpPagePath } from '~/helpers/help_page_helper';
 
 export default {
@@ -15,15 +16,10 @@ export default {
     GlButton,
     GlToggle,
     GlAlert,
-    GlExperimentBadge,
     ManageViaMr,
   },
-  inject: [
-    'projectFullPath',
-    'userIsProjectAdmin',
-    'validityChecksEnabled',
-    'validityChecksAvailable',
-  ],
+  mixins: [glFeatureFlagsMixin()],
+  inject: ['projectFullPath', 'validityChecksEnabled', 'validityChecksAvailable'],
   props: {
     feature: {
       type: Object,
@@ -67,12 +63,11 @@ export default {
     showManageViaMr() {
       return ManageViaMr.canRender(this.feature);
     },
+    shouldRenderValidityChecks() {
+      return this.glFeatures.validityChecks;
+    },
     isToggleDisabled() {
-      return (
-        !this.validityChecksAvailable ||
-        !this.pipelineSecretDetectionEnabled ||
-        !this.userIsProjectAdmin
-      );
+      return !this.validityChecksAvailable || !this.pipelineSecretDetectionEnabled;
     },
   },
   methods: {
@@ -166,7 +161,7 @@ export default {
         </gl-button>
       </div>
 
-      <div v-if="validityChecksAvailable" class="gl-mt-6" data-testid="validity-checks-section">
+      <div v-if="shouldRenderValidityChecks" class="gl-mt-6" data-testid="validity-checks-section">
         <gl-alert
           v-if="shouldShowAlert"
           class="gl-mb-5"
@@ -178,10 +173,9 @@ export default {
 
         <h4 class="gl-mb-3 gl-text-base gl-font-bold">
           {{ s__('SecretDetection|Validity checks') }}
-          <gl-experiment-badge />
         </h4>
 
-        <p class="gl-mb-4 gl-text-base">
+        <p class="gl-mb-4 gl-text-secondary">
           {{
             s__(
               'SecretDetection|Validate tokens using third-party API calls. When the pipeline is complete, your tokens are labeled Active, Possibly active, or Inactive. You must have pipeline secret detection enabled.',
@@ -201,6 +195,13 @@ export default {
             :disabled="isToggleDisabled"
             @change="onValidityChecksToggle"
           />
+          <span class="gl-ml-3 gl-text-sm">
+            {{
+              localValidityChecksEnabled
+                ? s__('SecurityConfiguration|Enabled')
+                : s__('SecurityConfiguration|Not enabled')
+            }}
+          </span>
         </div>
       </div>
     </template>

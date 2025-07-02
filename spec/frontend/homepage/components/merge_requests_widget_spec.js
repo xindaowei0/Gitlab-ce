@@ -6,17 +6,15 @@ import waitForPromises from 'helpers/wait_for_promises';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import { useFakeDate } from 'helpers/fake_date';
 import MergeRequestsWidget from '~/homepage/components/merge_requests_widget.vue';
-import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import mergeRequestsWidgetMetadataQuery from '~/homepage/graphql/queries/merge_requests_widget_metadata.query.graphql';
+import { createAlert, VARIANT_WARNING } from '~/alert';
 import { withItems, withoutItems } from './mocks/merge_requests_widget_metadata_query_mocks';
 
 jest.mock('~/alert');
-jest.mock('~/sentry/sentry_browser_wrapper');
 
 describe('MergeRequestsWidget', () => {
   Vue.use(VueApollo);
 
-  const MOCK_DUO_CODE_REVIEW_BOT_USERNAME = 'GitLabDuo';
   const MOCK_REVIEW_REQUESTED_PATH = '/review/requested/path';
   const MOCK_ASSIGNED_TO_YOU_PATH = '/assigned/to/you/path';
   const MOCK_CURRENT_TIME = new Date('2025-06-12T18:13:25Z');
@@ -45,7 +43,6 @@ describe('MergeRequestsWidget', () => {
     ]);
     wrapper = shallowMountExtended(MergeRequestsWidget, {
       apolloProvider: mockApollo,
-      provide: { duoCodeReviewBotUsername: MOCK_DUO_CODE_REVIEW_BOT_USERNAME },
       propsData: {
         reviewRequestedPath: MOCK_REVIEW_REQUESTED_PATH,
         assignedToYouPath: MOCK_ASSIGNED_TO_YOU_PATH,
@@ -102,22 +99,25 @@ describe('MergeRequestsWidget', () => {
       expect(findAssignedCount().text()).toBe('0');
     });
 
-    it('emits the `fetch-metadata-error` event if the query errors out', async () => {
+    it('shows an alert if the query errors out', async () => {
       createWrapper({
         mergeRequestsWidgetMetadataQueryHandler: () => jest.fn().mockRejectedValue(),
       });
-
-      expect(wrapper.emitted('fetch-metadata-error')).toBeUndefined();
-
       await waitForPromises();
 
-      expect(wrapper.emitted('fetch-metadata-error')).toHaveLength(1);
-      expect(Sentry.captureException).toHaveBeenCalled();
       expect(findReviewRequestedLastUpdatedAt().exists()).toBe(false);
       expect(findAssignedLastUpdatedAt().exists()).toBe(false);
 
       expect(findReviewRequestedCount().text()).toBe('-');
       expect(findAssignedCount().text()).toBe('-');
+
+      expect(createAlert).toHaveBeenCalledWith({
+        error: expect.any(Object),
+        title: 'Number of merge requests not available',
+        message:
+          'The number of merge requests is not available. Please refresh the page to try again.',
+        variant: VARIANT_WARNING,
+      });
     });
   });
 });

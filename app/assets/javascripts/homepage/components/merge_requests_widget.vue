@@ -1,7 +1,8 @@
 <script>
 import { GlIcon, GlLink, GlBadge } from '@gitlab/ui';
 import timeagoMixin from '~/vue_shared/mixins/timeago';
-import * as Sentry from '~/sentry/sentry_browser_wrapper';
+import { createAlert, VARIANT_WARNING } from '~/alert';
+import { __ } from '~/locale';
 import mergeRequestsWidgetMetadataQuery from '../graphql/queries/merge_requests_widget_metadata.query.graphql';
 
 export default {
@@ -12,7 +13,6 @@ export default {
     GlBadge,
   },
   mixins: [timeagoMixin],
-  inject: ['duoCodeReviewBotUsername'],
   props: {
     reviewRequestedPath: {
       type: String,
@@ -26,22 +26,25 @@ export default {
   data() {
     return {
       metadata: {},
+      hasFetchError: false,
     };
   },
   apollo: {
     metadata: {
       query: mergeRequestsWidgetMetadataQuery,
-      variables() {
-        return {
-          duoCodeReviewBotUsername: this.duoCodeReviewBotUsername,
-        };
-      },
       update({ currentUser }) {
         return currentUser;
       },
       error(error) {
-        this.$emit('fetch-metadata-error');
-        Sentry.captureException(error);
+        this.hasFetchError = true;
+        createAlert({
+          title: __('Number of merge requests not available'),
+          message: __(
+            'The number of merge requests is not available. Please refresh the page to try again.',
+          ),
+          variant: VARIANT_WARNING,
+          error,
+        });
       },
     },
   },
@@ -50,13 +53,25 @@ export default {
       return this.$apollo.queries.metadata.loading;
     },
     reviewRequestedCount() {
-      return this.metadata.reviewRequestedMergeRequests?.count ?? '-';
+      if (
+        this.isLoadingMetadata ||
+        this.hasFetchError ||
+        this.metadata.reviewRequestedMergeRequests?.count === undefined
+      )
+        return '-';
+      return this.metadata.reviewRequestedMergeRequests.count;
     },
     reviewRequestedLastUpdatedAt() {
       return this.metadata?.reviewRequestedMergeRequests?.nodes?.[0]?.updatedAt ?? null;
     },
     assignedCount() {
-      return this.metadata.assignedMergeRequests?.count ?? '-';
+      if (
+        this.isLoadingMetadata ||
+        this.hasFetchError ||
+        this.metadata.assignedMergeRequests?.count === undefined
+      )
+        return '-';
+      return this.metadata.assignedMergeRequests.count;
     },
     assignedLastUpdatedAt() {
       return this.metadata?.assignedMergeRequests?.nodes?.[0]?.updatedAt ?? null;
@@ -73,7 +88,7 @@ export default {
     <ul class="gl-list-none gl-p-0">
       <li>
         <gl-link
-          class="gl-flex gl-items-center gl-gap-3 gl-rounded-small gl-px-1 gl-py-1 !gl-no-underline hover:gl-bg-gray-10 dark:hover:gl-bg-alpha-light-8"
+          class="gl-flex gl-items-center gl-gap-3 !gl-no-underline hover:gl-bg-gray-10 dark:hover:gl-bg-alpha-light-8"
           variant="meta"
           :href="reviewRequestedPath"
         >
@@ -83,7 +98,7 @@ export default {
             <span
               v-if="reviewRequestedLastUpdatedAt"
               data-testid="review-requested-last-updated-at"
-              class="gl-ml-auto gl-text-sm gl-text-subtle"
+              class="gl-ml-auto gl-text-subtle"
               >{{ timeFormatted(reviewRequestedLastUpdatedAt) }}</span
             >
           </template>
@@ -91,7 +106,7 @@ export default {
       </li>
       <li>
         <gl-link
-          class="gl-flex gl-items-center gl-gap-3 gl-rounded-small gl-px-1 gl-py-1 !gl-no-underline hover:gl-bg-gray-10 dark:hover:gl-bg-alpha-light-8"
+          class="gl-flex gl-items-center gl-gap-3 !gl-no-underline hover:gl-bg-gray-10 dark:hover:gl-bg-alpha-light-8"
           variant="meta"
           :href="assignedToYouPath"
         >
@@ -101,7 +116,7 @@ export default {
             <span
               v-if="assignedLastUpdatedAt"
               data-testid="assigned-last-updated-at"
-              class="gl-ml-auto gl-text-sm gl-text-subtle"
+              class="gl-ml-auto gl-text-subtle"
               >{{ timeFormatted(assignedLastUpdatedAt) }}</span
             >
           </template>
