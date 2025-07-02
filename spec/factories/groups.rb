@@ -14,6 +14,7 @@ FactoryBot.define do
       planners {}
       reporters {}
       developers {}
+      security_managers {}
       maintainers {}
       owners {}
       creator {}
@@ -34,6 +35,7 @@ FactoryBot.define do
       group.add_members(Array.wrap(evaluator.reporters), :reporter)
       group.add_members(Array.wrap(evaluator.developers), :developer)
       group.add_members(Array.wrap(evaluator.maintainers), :maintainer)
+      group.add_members(Array.wrap(evaluator.security_managers), :security_manager)
       group.add_members(Array.wrap(evaluator.owners), :owner)
       group.add_creator(evaluator.creator) if evaluator.creator
     end

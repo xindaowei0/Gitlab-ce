@@ -34,6 +34,7 @@ RSpec.describe UserHighestRole, feature_category: :plan_provisioning do
         Gitlab::Access::PLANNER,
         Gitlab::Access::REPORTER,
         Gitlab::Access::DEVELOPER,
+        Gitlab::Access::SECURITY_MANAGER,
         Gitlab::Access::MAINTAINER,
         Gitlab::Access::OWNER
       ]

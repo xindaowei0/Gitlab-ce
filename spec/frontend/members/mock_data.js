@@ -1,7 +1,7 @@
 import {
   MEMBERS_TAB_TYPES,
-  MEMBER_STATE_CREATED,
   MEMBER_MODEL_TYPE_GROUP_MEMBER,
+  MEMBER_STATE_CREATED,
 } from '~/members/constants';
 
 export const member = {
@@ -58,6 +58,7 @@ export const member = {
     Planner: 15,
     Reporter: 20,
     Developer: 30,
+    'Security Manager': 35,
     Maintainer: 40,
     Owner: 50,
   },

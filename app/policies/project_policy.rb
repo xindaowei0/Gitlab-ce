@@ -24,6 +24,9 @@ class ProjectPolicy < BasePolicy
   desc "User has developer access"
   condition(:developer) { team_access_level >= Gitlab::Access::DEVELOPER }
 
+  desc "User has security manager access"
+  condition(:security_manager) { team_access_level >= Gitlab::Access::SECURITY_MANAGER }
+
   desc "User has maintainer access"
   condition(:maintainer) { team_access_level >= Gitlab::Access::MAINTAINER }
 
@@ -332,6 +335,7 @@ class ProjectPolicy < BasePolicy
   rule { planner }.enable :planner_access
   rule { reporter }.enable :reporter_access
   rule { developer }.enable :developer_access
+  rule { security_manager }.enable :security_manager_access
   rule { maintainer }.enable :maintainer_access
   rule { owner | admin | organization_owner }.enable :owner_access
 
@@ -442,7 +446,6 @@ class ProjectPolicy < BasePolicy
 
   rule { can?(:reporter_access) }.policy do
     enable :admin_issue_board
-    enable :read_code
     enable :download_code
     enable :read_statistics
     enable :daily_statistics
@@ -897,7 +900,6 @@ class ProjectPolicy < BasePolicy
   rule { repository_disabled }.policy do
     prevent :build_push_code
     prevent :push_code
-    prevent :read_code
     prevent :download_code
     prevent :build_download_code
     prevent :fork_project
@@ -949,6 +951,7 @@ class ProjectPolicy < BasePolicy
     prevent :developer_access
     prevent :maintainer_access
     prevent :owner_access
+    prevent :security_manager_access
   end
 
   rule { public_project & ~project_allowed_for_job_token_by_scope }.policy do
@@ -998,7 +1001,6 @@ class ProjectPolicy < BasePolicy
     enable :read_deployment
     enable :read_commit_status
     enable :read_container_image
-    enable :read_code
     enable :download_code
     enable :read_release
     enable :download_wiki_code
@@ -1059,6 +1061,7 @@ class ProjectPolicy < BasePolicy
     prevent :developer_access
     prevent :maintainer_access
     prevent :owner_access
+    prevent :security_manager_access
   end
 
   rule { blocked }.policy do
@@ -1096,7 +1099,6 @@ class ProjectPolicy < BasePolicy
 
   rule { download_code_deploy_key }.policy do
     enable :download_code
-    enable :read_code
   end
 
   rule { push_code_deploy_key }.policy do
@@ -1209,6 +1211,10 @@ class ProjectPolicy < BasePolicy
   rule { can?(:read_project) }.policy do
     enable :read_incident_management_timeline_event_tag
     enable :read_project_metadata
+  end
+
+  rule { can?(:download_code) }.policy do
+    enable :read_code
   end
 
   rule { can?(:developer_access) & namespace_catalog_available }.policy do

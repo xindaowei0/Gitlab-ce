@@ -678,6 +678,7 @@ RSpec.describe GroupsHelper, feature_category: :groups_and_projects do
               'Planner' => 15,
               'Reporter' => 20,
               'Developer' => 30,
+              'Security_Manager' => 35,
               'Maintainer' => 40,
               'Owner' => 50
             }
