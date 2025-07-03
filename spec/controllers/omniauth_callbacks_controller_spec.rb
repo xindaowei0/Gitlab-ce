@@ -254,6 +254,23 @@ RSpec.describe OmniauthCallbacksController, :with_current_organization, type: :c
       end
     end
 
+    context 'when the user is trying to sign-in from restricted country' do
+      let(:extern_uid) { 'my-uid' }
+      let(:provider) { :github }
+      let(:error_message) { "It looks like you are visiting GitLab from Mainland China, Macau, or Hong Kong" }
+
+      before do
+        allow(controller).to receive(:allowed_new_user?).and_raise(OmniauthCallbacksController::SignUpFromRestrictedCountyError)
+
+        post provider
+      end
+
+      it 'redirects to root path with message' do
+        expect(response).to redirect_to new_user_session_path
+        expect(flash[:alert]).to include(error_message)
+      end
+    end
+
     context 'when the user is on the last sign in attempt' do
       let(:extern_uid) { 'my-uid' }
 
@@ -707,6 +724,37 @@ RSpec.describe OmniauthCallbacksController, :with_current_organization, type: :c
 
         expect(response).to redirect_to new_user_session_path
         expect(flash[:alert]).to eq('Signing in using your Bitbucket account has been disabled for security reasons. Please sign in to your GitLab account using another authentication method and reconnect to your Bitbucket account.')
+      end
+    end
+  end
+
+  describe '#allowed_new_user?', :with_current_organization do
+    let(:provider) { :github }
+    let(:extern_uid) { 'test-uid' }
+    let(:user_email) { 'test@example.com' }
+
+    before do
+      mock_auth_hash(provider.to_s, extern_uid, user_email)
+      stub_omniauth_provider(provider, context: request)
+    end
+
+    context 'when user does not exist in database' do
+      it 'returns true for new auth_user' do
+        auth_user = Gitlab::Auth::OAuth::User.new(controller.send(:oauth))
+
+        result = controller.send(:allowed_new_user?, auth_user)
+        expect(result).to eq(true)
+      end
+    end
+
+    context 'when user already exists in database' do
+      let!(:existing_user) { create(:omniauth_user, extern_uid: extern_uid, provider: provider, email: user_email) }
+
+      it 'returns false for existing auth_user' do
+        auth_user = Gitlab::Auth::OAuth::User.new(controller.send(:oauth))
+
+        result = controller.send(:allowed_new_user?, auth_user)
+        expect(result).to eq(false)
       end
     end
   end
