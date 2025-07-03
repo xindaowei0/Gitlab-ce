@@ -4,7 +4,6 @@ import { createAlert } from '~/alert';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import axios from '~/lib/utils/axios_utils';
 import { __, s__ } from '~/locale';
-import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { BULK_UPDATE_UNASSIGNED } from '../../constants';
 import workItemBulkUpdateMutation from '../../graphql/list/work_item_bulk_update.mutation.graphql';
 import workItemParent from '../../graphql/list/work_item_parent.query.graphql';
@@ -37,7 +36,6 @@ export default {
     WorkItemBulkEditDropdown,
     WorkItemBulkEditLabels,
   },
-  mixins: [glFeatureFlagsMixin()],
   inject: ['hasIssuableHealthStatusFeature'],
   props: {
     checkedItems: {
@@ -76,16 +74,14 @@ export default {
       query: workItemParent,
       variables() {
         return {
-          fullPath: this.isGroup
-            ? this.fullPath
-            : this.fullPath.substring(0, this.fullPath.lastIndexOf('/')),
+          fullPath: this.fullPath,
         };
       },
       update(data) {
         return data.namespace.id;
       },
       skip() {
-        return !this.shouldUseGraphQLBulkEdit;
+        return !this.isEpicsList;
       },
     },
   },
@@ -95,17 +91,12 @@ export default {
       const basePath = this.isGroup ? `groups/${this.fullPath}` : this.fullPath;
       return `${domain}/${basePath}/-/issues/bulk_update`;
     },
-    shouldUseGraphQLBulkEdit() {
-      return this.isEpicsList || this.glFeatures.workItemsBulkEdit;
-    },
   },
   methods: {
     async handleFormSubmitted() {
       this.$emit('start');
 
-      const executeBulkEdit = this.shouldUseGraphQLBulkEdit
-        ? this.performBulkEdit
-        : this.performLegacyBulkEdit;
+      const executeBulkEdit = this.isEpicsList ? this.performBulkEdit : this.performLegacyBulkEdit;
 
       try {
         await executeBulkEdit();
@@ -163,7 +154,7 @@ export default {
 <template>
   <gl-form id="work-item-list-bulk-edit" class="gl-p-5" @submit.prevent="handleFormSubmitted">
     <work-item-bulk-edit-dropdown
-      v-if="!shouldUseGraphQLBulkEdit"
+      v-if="!isEpicsList"
       v-model="state"
       :header-text="__('Select state')"
       :items="$options.stateItems"
@@ -171,7 +162,7 @@ export default {
       data-testid="bulk-edit-state"
     />
     <work-item-bulk-edit-assignee
-      v-if="!shouldUseGraphQLBulkEdit"
+      v-if="!isEpicsList"
       v-model="assigneeId"
       :full-path="fullPath"
       :is-group="isGroup"
@@ -192,7 +183,7 @@ export default {
       @select="removeLabelIds = $event"
     />
     <work-item-bulk-edit-dropdown
-      v-if="!shouldUseGraphQLBulkEdit && hasIssuableHealthStatusFeature"
+      v-if="!isEpicsList && hasIssuableHealthStatusFeature"
       v-model="healthStatus"
       :header-text="__('Select health status')"
       :items="$options.healthStatusItems"
@@ -200,7 +191,7 @@ export default {
       data-testid="bulk-edit-health-status"
     />
     <work-item-bulk-edit-dropdown
-      v-if="!shouldUseGraphQLBulkEdit"
+      v-if="!isEpicsList"
       v-model="subscription"
       :header-text="__('Select subscription')"
       :items="$options.subscriptionItems"
@@ -208,7 +199,7 @@ export default {
       data-testid="bulk-edit-subscription"
     />
     <work-item-bulk-edit-dropdown
-      v-if="!shouldUseGraphQLBulkEdit"
+      v-if="!isEpicsList"
       v-model="confidentiality"
       :header-text="__('Select confidentiality')"
       :items="$options.confidentialityItems"
