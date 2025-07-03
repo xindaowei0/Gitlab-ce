@@ -398,10 +398,8 @@ RSpec.describe BlobHelper, feature_category: :source_code_management do
     let(:project) { create(:project) }
     let(:user) { build_stubbed(:user) }
     let(:ref) { 'main' }
-    let(:organization) { build_stubbed(:organization) }
 
     before do
-      Current.organization = organization
       allow(helper).to receive_messages(selected_branch: ref, current_user: user)
     end
 
@@ -416,8 +414,7 @@ RSpec.describe BlobHelper, feature_category: :source_code_management do
         target_branch: ref,
         original_branch: ref,
         escaped_ref: ActionDispatch::Journey::Router::Utils.escape_path(ref),
-        can_download_code: 'false',
-        full_name: project.name_with_namespace
+        can_download_code: 'false'
       })
     end
 
@@ -589,10 +586,8 @@ RSpec.describe BlobHelper, feature_category: :source_code_management do
     let(:ref) { 'feature' }
     let(:ref_type) { :branch }
     let(:breadcrumb_data) { { title: 'README.md', 'is-last': true } }
-    let(:organization) { build_stubbed(:organization) }
 
     before do
-      Current.organization = organization
       assign(:project, project)
       assign(:ref, ref)
       assign(:ref_type, ref_type)
