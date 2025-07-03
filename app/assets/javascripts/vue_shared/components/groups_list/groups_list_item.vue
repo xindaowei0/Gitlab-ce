@@ -2,6 +2,7 @@
 import { GlIcon, GlBadge, GlTooltipDirective } from '@gitlab/ui';
 import uniqueId from 'lodash/uniqueId';
 
+import GroupsListItemPlanBadge from 'ee_component/vue_shared/components/groups_list/groups_list_item_plan_badge.vue';
 import { createAlert } from '~/alert';
 import GroupListItemDeleteModal from '~/vue_shared/components/groups_list/group_list_item_delete_modal.vue';
 import axios from '~/lib/utils/axios_utils';
@@ -41,6 +42,7 @@ export default {
     GroupListItemPreventDeleteModal,
     GroupListItemDeleteModal,
     GroupListItemInactiveBadge,
+    GroupsListItemPlanBadge,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -204,6 +206,7 @@ export default {
     <template #stats>
       <group-list-item-inactive-badge :group="group" />
       <gl-badge v-if="hasStorageSize" data-testid="storage-size">{{ storageSize }}</gl-badge>
+      <groups-list-item-plan-badge :group="group" />
       <list-item-stat
         v-if="showDescendantGroupsCount"
         :tooltip-text="$options.i18n.subgroups"
