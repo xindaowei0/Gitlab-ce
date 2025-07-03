@@ -19,7 +19,6 @@ describe('TopicsTokenSelector', () => {
     wrapper = mount(TopicsTokenSelector, {
       attachTo: div,
       propsData: {
-        organizationId: '1',
         selected,
       },
       data() {
@@ -50,7 +49,9 @@ describe('TopicsTokenSelector', () => {
     const tokenSelectorInput = findTokenSelectorInput();
 
     tokenSelectorInput.element.value = value;
-    return tokenSelectorInput.trigger('input');
+    tokenSelectorInput.trigger('input');
+
+    return nextTick();
   };
 
   const tokenSelectorTriggerEnter = (event) => {

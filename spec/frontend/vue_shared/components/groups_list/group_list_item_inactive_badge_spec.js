@@ -19,20 +19,18 @@ describe('GroupListItemInactiveBadge', () => {
   const findGlBadge = () => wrapper.findComponent(GlBadge);
 
   describe.each`
-    markedForDeletion | isSelfDeletionInProgress | variant      | text
-    ${false}          | ${false}                 | ${false}     | ${false}
-    ${true}           | ${false}                 | ${'warning'} | ${'Pending deletion'}
-    ${false}          | ${true}                  | ${'warning'} | ${'Deletion in progress'}
+    markedForDeletionOn | variant      | text
+    ${null}             | ${false}     | ${false}
+    ${'2024-01-01'}     | ${'warning'} | ${'Pending deletion'}
   `(
-    'when group.markedForDeletion is $markedForDeletion and group.isSelfDeletionInProgress is $isSelfDeletionInProgress',
-    ({ markedForDeletion, isSelfDeletionInProgress, variant, text }) => {
+    'when group.markedForDeletionOn is $markedForDeletionOn',
+    ({ markedForDeletionOn, variant, text }) => {
       beforeEach(() => {
         createComponent({
           props: {
             group: {
               ...group,
-              markedForDeletion,
-              isSelfDeletionInProgress,
+              markedForDeletionOn,
             },
           },
         });
