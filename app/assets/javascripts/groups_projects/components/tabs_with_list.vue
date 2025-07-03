@@ -1,6 +1,6 @@
 <script>
 import { GlTabs, GlTab, GlBadge, GlFilteredSearchToken } from '@gitlab/ui';
-import { isEqual, pick, get } from 'lodash';
+import { isEqual, get } from 'lodash';
 import { __ } from '~/locale';
 import { QUERY_PARAM_END_CURSOR, QUERY_PARAM_START_CURSOR } from '~/graphql_shared/constants';
 import { numberToMetricPrefix } from '~/lib/utils/number_utils';
@@ -13,6 +13,12 @@ import {
   ACCESS_LEVEL_OWNER_INTEGER,
   ACCESS_LEVELS_INTEGER_TO_STRING,
 } from '~/access_level/constants';
+import {
+  VISIBILITY_LEVEL_LABELS,
+  VISIBILITY_LEVEL_PRIVATE_STRING,
+  VISIBILITY_LEVEL_INTERNAL_STRING,
+  VISIBILITY_LEVEL_PUBLIC_STRING,
+} from '~/visibility_level/constants';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { InternalEvents } from '~/tracking';
 import {
@@ -23,6 +29,7 @@ import {
   PAGINATION_TYPE_KEYSET,
   PAGINATION_TYPE_OFFSET,
   QUERY_PARAM_PAGE,
+  FILTERED_SEARCH_TOKEN_VISIBILITY_LEVEL,
 } from '../constants';
 import userPreferencesUpdateMutation from '../graphql/mutations/user_preferences_update.mutation.graphql';
 import TabView from './tab_view.vue';
@@ -186,6 +193,22 @@ export default {
             },
           ],
         },
+        {
+          type: FILTERED_SEARCH_TOKEN_VISIBILITY_LEVEL,
+          icon: 'eye',
+          title: __('Visibility'),
+          token: GlFilteredSearchToken,
+          unique: true,
+          operators: OPERATORS_IS,
+          options: [
+            VISIBILITY_LEVEL_PRIVATE_STRING,
+            VISIBILITY_LEVEL_INTERNAL_STRING,
+            VISIBILITY_LEVEL_PUBLIC_STRING,
+          ].map((visibilityLevelString) => ({
+            value: visibilityLevelString,
+            title: VISIBILITY_LEVEL_LABELS[visibilityLevelString],
+          })),
+        },
       ].filter((filteredSearchToken) =>
         this.filteredSearchSupportedTokens.includes(filteredSearchToken.type),
       );
@@ -235,11 +258,14 @@ export default {
       return routeQuery;
     },
     filters() {
-      const filters = pick(this.routeQueryWithoutPagination, [
-        FILTERED_SEARCH_TOKEN_LANGUAGE,
-        FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL,
-        this.filteredSearchTermKey,
-      ]);
+      const supportedFilters = [...this.filteredSearchSupportedTokens, this.filteredSearchTermKey];
+      const filters = Object.entries(this.routeQueryWithoutPagination).reduce(
+        (acc, [filter, value]) =>
+          supportedFilters.includes(filter)
+            ? { ...acc, [filter]: Array.isArray(value) ? value[0] : value }
+            : acc,
+        {},
+      );
 
       // Normalize the property to Number since Vue Router 4 will
       // return this and all other query variables as a string
@@ -269,6 +295,7 @@ export default {
       return {
         programmingLanguageName: this.programmingLanguageName,
         minAccessLevel: this.minAccessLevel,
+        visibilityLevel: this.filters[FILTERED_SEARCH_TOKEN_VISIBILITY_LEVEL],
       };
     },
     timestampType() {
