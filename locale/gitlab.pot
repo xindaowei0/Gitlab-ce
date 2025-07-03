@@ -17002,10 +17002,16 @@ msgstr ""
 msgid "ComplianceViolation|Audit event captured"
 msgstr ""
 
+msgid "ComplianceViolation|Control"
+msgstr ""
+
 msgid "ComplianceViolation|Detected"
 msgstr ""
 
 msgid "ComplianceViolation|Dismissed"
+msgstr ""
+
+msgid "ComplianceViolation|Framework"
 msgstr ""
 
 msgid "ComplianceViolation|In review"
@@ -17014,7 +17020,13 @@ msgstr ""
 msgid "ComplianceViolation|Registered event IP"
 msgstr ""
 
+msgid "ComplianceViolation|Requirement"
+msgstr ""
+
 msgid "ComplianceViolation|Resolved"
+msgstr ""
+
+msgid "ComplianceViolation|Violation created based on associated framework"
 msgstr ""
 
 msgid "Compliance|Framework deleted successfully"
@@ -40368,9 +40380,6 @@ msgid "Multi-project"
 msgstr ""
 
 msgid "Multiple IP address ranges are supported. Does not affect access to the group's settings."
-msgstr ""
-
-msgid "Multiple Prometheus integrations are not supported"
 msgstr ""
 
 msgid "Multiple components '%{name}' have '%{attribute}' attribute"
@@ -69484,6 +69493,9 @@ msgid "Webhooks|A job's status changes."
 msgstr ""
 
 msgid "Webhooks|A merge request is created, updated, or merged."
+msgstr ""
+
+msgid "Webhooks|A milestone is created, closed, reopened, or deleted."
 msgstr ""
 
 msgid "Webhooks|A new tag is pushed to the repository."
