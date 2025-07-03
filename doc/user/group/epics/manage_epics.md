@@ -20,7 +20,6 @@ to them.
 {{< history >}}
 
 - [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) the minimum user role from Reporter to Planner in GitLab 17.7.
-- Ability to assign milestones to epics [introduced](https://gitlab.com/groups/gitlab-org/-/epics/329) in GitLab 18.2.
 
 {{< /history >}}
 
@@ -53,10 +52,10 @@ If you select **Inherited**:
 
 - For the **start date**: GitLab scans all child epics and issues assigned to the epic,
   and sets the start date to match the earliest start date found in the child epics or the milestone
-  assigned to the child items.
+  assigned to the issues.
 - For the **due date**: GitLab scans all child epics and issues assigned to the epic,
   and sets the due date to match the latest due date found in the child epics or the milestone
-  assigned to the child items.
+  assigned to the issues.
 
 These dates are dynamic and recalculated if any of the following occur:
 
@@ -84,7 +83,6 @@ After you create an epic, you can edit the following details:
 - Start date
 - Due date
 - Labels
-- Milestone
 - [Color](#epic-color)
 
 Prerequisites:
@@ -97,10 +95,10 @@ To edit an epic's title or description:
 1. Make your changes.
 1. Select **Save changes**.
 
-To edit an epic's start date, due date, milestone, or labels:
+To edit an epic's start date, due date, or labels:
 
 1. Next to each section in the right sidebar, select **Edit**.
-1. Select the dates, milestone, or labels for your epic.
+1. Select the dates or labels for your epic.
 
 ### Reorder list items in the epic description
 
@@ -238,9 +236,16 @@ To show the sidebar again:
 {{< history >}}
 
 - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/4231) in GitLab 17.4 [with a flag](../../../administration/feature_flags/_index.md) named `work_items_beta`. Disabled by default. This feature is in [beta](../../../policy/development_stages_support.md#beta).
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/551805) in GitLab 18.2.
 
 {{< /history >}}
+
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is available for testing, but not ready for production use.
+
+{{< /alert >}}
 
 An epic can be assigned to one or more users.
 
@@ -249,6 +254,10 @@ The idea is that the assignees are people responsible for the epic.
 
 If a user is not a member of a group, an epic can only be assigned to them if another group member
 assigns them.
+
+This feature is in [beta](../../../policy/development_stages_support.md).
+If you find a bug, use the
+[feedback issue](https://gitlab.com/gitlab-org/gitlab/-/issues/463598) to provide more details.
 
 ### Change assignee on an epic
 

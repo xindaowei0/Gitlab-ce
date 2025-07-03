@@ -116,6 +116,7 @@ export const SEVERITY_LEVEL_UNKNOWN = 'unknown';
 export const SEVERITY_LEVEL_MEDIUM = 'medium';
 export const SEVERITY_LEVEL_LOW = 'low';
 export const SEVERITY_LEVEL_INFO = 'info';
+export const SEVERITY_LEVEL_ANY_SEVERITY = 'any_severity';
 
 export const SEVERITY_LEVELS = {
   [SEVERITY_LEVEL_CRITICAL]: s__('severity|Critical'),
@@ -124,4 +125,8 @@ export const SEVERITY_LEVELS = {
   [SEVERITY_LEVEL_LOW]: s__('severity|Low'),
   [SEVERITY_LEVEL_INFO]: s__('severity|Info'),
   [SEVERITY_LEVEL_UNKNOWN]: s__('severity|Unknown'),
+};
+
+export const SEVERITY_LEVELS_ANY_SEVERITY = {
+  [SEVERITY_LEVEL_ANY_SEVERITY]: s__('severity|Any severity'),
 };

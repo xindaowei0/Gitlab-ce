@@ -21,12 +21,23 @@ export const OPERATOR_AFTER = '≥';
 export const OPERATOR_AFTER_TEXT = __('on or after');
 export const OPERATOR_BEFORE = '<';
 export const OPERATOR_BEFORE_TEXT = __('before');
+export const OPERATOR_BIGGER_THAN_OR_EQUAL = '=>';
+export const OPERATOR_BIGGER_THAN_OR_EQUAL_TEXT = __('bigger than');
+export const OPERATOR_LESS_THAN_OR_EQUAL = '=<';
+export const OPERATOR_LESS_THAN_OR_EQUAL_TEXT = __('lower than');
 
 export const OPERATORS_IS = [{ value: OPERATOR_IS, description: OPERATOR_IS_TEXT }];
 export const OPERATORS_NOT = [{ value: OPERATOR_NOT, description: OPERATOR_NOT_TEXT }];
 export const OPERATORS_OR = [{ value: OPERATOR_OR, description: OPERATOR_OR_TEXT }];
 export const OPERATORS_AFTER = [{ value: OPERATOR_AFTER, description: OPERATOR_AFTER_TEXT }];
 export const OPERATORS_BEFORE = [{ value: OPERATOR_BEFORE, description: OPERATOR_BEFORE_TEXT }];
+export const OPERATORS_BIGGER_THAN_OR_EQUAL = [
+  { value: OPERATOR_BIGGER_THAN_OR_EQUAL, description: OPERATOR_BIGGER_THAN_OR_EQUAL_TEXT },
+];
+export const OPERATORS_LESS_THAN_OR_EQUAL = [
+  { value: OPERATOR_LESS_THAN_OR_EQUAL, description: OPERATOR_LESS_THAN_OR_EQUAL_TEXT },
+];
+
 export const OPERATORS_IS_NOT = [...OPERATORS_IS, ...OPERATORS_NOT];
 export const OPERATORS_IS_NOT_OR = [...OPERATORS_IS, ...OPERATORS_NOT, ...OPERATORS_OR];
 export const OPERATORS_AFTER_BEFORE = [...OPERATORS_AFTER, ...OPERATORS_BEFORE];
