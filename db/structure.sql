@@ -10003,59 +10003,6 @@ CREATE TABLE ar_internal_metadata (
     updated_at timestamp(6) without time zone NOT NULL
 );
 
-CREATE TABLE arkose_sessions (
-    id bigint NOT NULL,
-    session_created_at timestamp with time zone,
-    checked_answer_at timestamp with time zone,
-    verified_at timestamp with time zone NOT NULL,
-    user_id bigint NOT NULL,
-    global_score integer,
-    custom_score integer,
-    challenge_shown boolean DEFAULT false NOT NULL,
-    challenge_solved boolean DEFAULT false NOT NULL,
-    session_is_legit boolean DEFAULT true NOT NULL,
-    is_tor boolean DEFAULT false NOT NULL,
-    is_vpn boolean DEFAULT false NOT NULL,
-    is_proxy boolean DEFAULT false NOT NULL,
-    is_bot boolean DEFAULT false NOT NULL,
-    session_xid text NOT NULL,
-    telltale_user text,
-    user_agent text,
-    user_language_shown text,
-    device_xid text,
-    telltale_list text[] DEFAULT '{}'::text[] NOT NULL,
-    user_ip text,
-    country text,
-    region text,
-    city text,
-    isp text,
-    connection_type text,
-    risk_band text,
-    risk_category text,
-    CONSTRAINT check_1a6f4682be CHECK ((char_length(user_agent) <= 255)),
-    CONSTRAINT check_1ccf4778d0 CHECK ((char_length(telltale_user) <= 128)),
-    CONSTRAINT check_20eae4e360 CHECK ((char_length(risk_band) <= 64)),
-    CONSTRAINT check_394c3c0153 CHECK ((char_length(session_xid) <= 64)),
-    CONSTRAINT check_5a92894aa9 CHECK ((char_length(device_xid) <= 64)),
-    CONSTRAINT check_8d83d12f95 CHECK ((char_length(user_ip) <= 64)),
-    CONSTRAINT check_940ffc498d CHECK ((char_length(risk_category) <= 64)),
-    CONSTRAINT check_9b4c7551e7 CHECK ((char_length(city) <= 64)),
-    CONSTRAINT check_b81756eb85 CHECK ((char_length(isp) <= 128)),
-    CONSTRAINT check_ba409cc401 CHECK ((char_length(region) <= 64)),
-    CONSTRAINT check_c745f5db92 CHECK ((char_length(country) <= 64)),
-    CONSTRAINT check_cd4cc1f7dc CHECK ((char_length(user_language_shown) <= 64)),
-    CONSTRAINT check_d4fd1df18c CHECK ((char_length(connection_type) <= 64))
-);
-
-CREATE SEQUENCE arkose_sessions_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-ALTER SEQUENCE arkose_sessions_id_seq OWNED BY arkose_sessions.id;
-
 CREATE TABLE atlassian_identities (
     user_id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
@@ -14298,7 +14245,6 @@ CREATE TABLE duo_workflows_checkpoint_writes (
     channel text NOT NULL,
     write_type text NOT NULL,
     data text NOT NULL,
-    namespace_id bigint,
     CONSTRAINT check_38dc205bb2 CHECK ((char_length(data) <= 10000)),
     CONSTRAINT check_c64af76670 CHECK ((char_length(write_type) <= 255)),
     CONSTRAINT check_d66d09c813 CHECK ((char_length(task) <= 255)),
@@ -14325,7 +14271,6 @@ CREATE TABLE duo_workflows_checkpoints (
     parent_ts text,
     checkpoint jsonb NOT NULL,
     metadata jsonb NOT NULL,
-    namespace_id bigint,
     CONSTRAINT check_3dcc551d16 CHECK ((char_length(parent_ts) <= 255)),
     CONSTRAINT check_5d3139b983 CHECK ((char_length(thread_ts) <= 255))
 );
@@ -14349,7 +14294,6 @@ CREATE TABLE duo_workflows_events (
     event_status smallint NOT NULL,
     message text,
     correlation_id_value text,
-    namespace_id bigint,
     CONSTRAINT check_125840165c CHECK ((char_length(message) <= 16384)),
     CONSTRAINT check_5e35596b00 CHECK ((char_length(correlation_id_value) <= 128))
 );
@@ -14377,7 +14321,6 @@ CREATE TABLE duo_workflows_workflows (
     pre_approved_agent_privileges smallint[] DEFAULT '{1,2}'::smallint[] NOT NULL,
     image text,
     environment smallint,
-    namespace_id bigint,
     CONSTRAINT check_30ca07a4ef CHECK ((char_length(goal) <= 16384)),
     CONSTRAINT check_3a9162f1ae CHECK ((char_length(image) <= 2048)),
     CONSTRAINT check_ec723e2a1a CHECK ((char_length(workflow_definition) <= 255))
@@ -25748,14 +25691,6 @@ CREATE SEQUENCE vulnerability_occurrences_id_seq
 
 ALTER SEQUENCE vulnerability_occurrences_id_seq OWNED BY vulnerability_occurrences.id;
 
-CREATE TABLE vulnerability_partial_scans (
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    scan_id bigint NOT NULL,
-    project_id bigint NOT NULL,
-    mode smallint NOT NULL
-);
-
 CREATE TABLE vulnerability_reads (
     id bigint NOT NULL,
     vulnerability_id bigint NOT NULL,
@@ -27467,8 +27402,6 @@ ALTER TABLE ONLY approvals ALTER COLUMN id SET DEFAULT nextval('approvals_id_seq
 ALTER TABLE ONLY approver_groups ALTER COLUMN id SET DEFAULT nextval('approver_groups_id_seq'::regclass);
 
 ALTER TABLE ONLY approvers ALTER COLUMN id SET DEFAULT nextval('approvers_id_seq'::regclass);
-
-ALTER TABLE ONLY arkose_sessions ALTER COLUMN id SET DEFAULT nextval('arkose_sessions_id_seq'::regclass);
 
 ALTER TABLE ONLY atlassian_identities ALTER COLUMN user_id SET DEFAULT nextval('atlassian_identities_user_id_seq'::regclass);
 
@@ -29586,9 +29519,6 @@ ALTER TABLE ONLY approvers
 
 ALTER TABLE ONLY ar_internal_metadata
     ADD CONSTRAINT ar_internal_metadata_pkey PRIMARY KEY (key);
-
-ALTER TABLE ONLY arkose_sessions
-    ADD CONSTRAINT arkose_sessions_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY atlassian_identities
     ADD CONSTRAINT atlassian_identities_pkey PRIMARY KEY (user_id);
@@ -31905,9 +31835,6 @@ ALTER TABLE ONLY vulnerability_occurrence_identifiers
 
 ALTER TABLE ONLY vulnerability_occurrences
     ADD CONSTRAINT vulnerability_occurrences_pkey PRIMARY KEY (id);
-
-ALTER TABLE ONLY vulnerability_partial_scans
-    ADD CONSTRAINT vulnerability_partial_scans_pkey PRIMARY KEY (scan_id);
 
 ALTER TABLE ONLY vulnerability_reads
     ADD CONSTRAINT vulnerability_reads_pkey PRIMARY KEY (id);
@@ -34652,12 +34579,6 @@ CREATE INDEX index_approvers_on_target_id_and_target_type ON approvers USING btr
 
 CREATE INDEX index_approvers_on_user_id ON approvers USING btree (user_id);
 
-CREATE INDEX index_arkose_sessions_on_session_xid ON arkose_sessions USING btree (session_xid);
-
-CREATE INDEX index_arkose_sessions_on_user_id ON arkose_sessions USING btree (user_id);
-
-CREATE INDEX index_arkose_sessions_on_verified_at ON arkose_sessions USING btree (verified_at);
-
 CREATE UNIQUE INDEX index_atlassian_identities_on_extern_uid ON atlassian_identities USING btree (extern_uid);
 
 CREATE UNIQUE INDEX index_audit_events_external_audit_on_verification_token ON audit_events_external_audit_event_destinations USING btree (verification_token);
@@ -35490,25 +35411,17 @@ CREATE INDEX index_draft_notes_on_merge_request_id ON draft_notes USING btree (m
 
 CREATE INDEX index_draft_notes_on_project_id ON draft_notes USING btree (project_id);
 
-CREATE INDEX index_duo_workflows_checkpoint_writes_on_namespace_id ON duo_workflows_checkpoint_writes USING btree (namespace_id);
-
 CREATE INDEX index_duo_workflows_checkpoint_writes_on_project_id ON duo_workflows_checkpoint_writes USING btree (project_id);
 
 CREATE INDEX index_duo_workflows_checkpoint_writes_thread_ts ON duo_workflows_checkpoint_writes USING btree (workflow_id, thread_ts);
 
-CREATE INDEX index_duo_workflows_checkpoints_on_namespace_id ON duo_workflows_checkpoints USING btree (namespace_id);
-
 CREATE INDEX index_duo_workflows_checkpoints_on_project_id ON duo_workflows_checkpoints USING btree (project_id);
-
-CREATE INDEX index_duo_workflows_events_on_namespace_id ON duo_workflows_events USING btree (namespace_id);
 
 CREATE INDEX index_duo_workflows_events_on_project_id ON duo_workflows_events USING btree (project_id);
 
 CREATE INDEX index_duo_workflows_events_on_workflow_id ON duo_workflows_events USING btree (workflow_id);
 
 CREATE UNIQUE INDEX index_duo_workflows_workflow_checkpoints_unique_thread ON duo_workflows_checkpoints USING btree (workflow_id, thread_ts);
-
-CREATE INDEX index_duo_workflows_workflows_on_namespace_id ON duo_workflows_workflows USING btree (namespace_id);
 
 CREATE INDEX index_duo_workflows_workflows_on_project_id ON duo_workflows_workflows USING btree (project_id);
 
@@ -38517,10 +38430,6 @@ CREATE INDEX index_vulnerability_occurrences_on_scanner_id ON vulnerability_occu
 CREATE INDEX index_vulnerability_occurrences_on_vulnerability_id ON vulnerability_occurrences USING btree (vulnerability_id);
 
 CREATE INDEX index_vulnerability_occurrences_prim_iden_id_and_vuln_id ON vulnerability_occurrences USING btree (primary_identifier_id, vulnerability_id);
-
-CREATE INDEX index_vulnerability_partial_scans_on_project_id ON vulnerability_partial_scans USING btree (project_id);
-
-CREATE INDEX index_vulnerability_partial_scans_on_scan_id ON vulnerability_partial_scans USING btree (scan_id);
 
 CREATE INDEX index_vulnerability_reads_common_attrs_for_groups ON vulnerability_reads USING btree (resolved_on_default_branch, state, report_type, severity, traversal_ids, vulnerability_id, has_vulnerability_resolution) WHERE (archived = false);
 
@@ -42970,9 +42879,6 @@ ALTER TABLE p_ci_builds
 ALTER TABLE ONLY draft_notes
     ADD CONSTRAINT fk_3ac2bcb746 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
-ALTER TABLE ONLY duo_workflows_checkpoint_writes
-    ADD CONSTRAINT fk_3ad0964729 FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
-
 ALTER TABLE ONLY agent_activity_events
     ADD CONSTRAINT fk_3af186389b FOREIGN KEY (merge_request_id) REFERENCES merge_requests(id) ON DELETE SET NULL;
 
@@ -43327,9 +43233,6 @@ ALTER TABLE ONLY import_placeholder_memberships
 ALTER TABLE p_ci_builds
     ADD CONSTRAINT fk_6661f4f0e8 FOREIGN KEY (resource_group_id) REFERENCES ci_resource_groups(id) ON DELETE SET NULL;
 
-ALTER TABLE ONLY duo_workflows_events
-    ADD CONSTRAINT fk_674e493798 FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
-
 ALTER TABLE ONLY routes
     ADD CONSTRAINT fk_679ff8213d FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE NOT VALID;
 
@@ -43465,9 +43368,6 @@ ALTER TABLE ONLY scan_result_policy_violations
 ALTER TABLE ONLY approval_project_rules
     ADD CONSTRAINT fk_773289d10b FOREIGN KEY (approval_policy_rule_id) REFERENCES approval_policy_rules(id) ON DELETE CASCADE;
 
-ALTER TABLE ONLY duo_workflows_checkpoints
-    ADD CONSTRAINT fk_779e1a4594 FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
-
 ALTER TABLE ONLY agent_user_access_project_authorizations
     ADD CONSTRAINT fk_78034b05d8 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
@@ -43545,9 +43445,6 @@ ALTER TABLE ONLY namespaces
 
 ALTER TABLE ONLY pages_domain_acme_orders
     ADD CONSTRAINT fk_7fa123c002 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
-
-ALTER TABLE ONLY duo_workflows_workflows
-    ADD CONSTRAINT fk_7fcf81369f FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY group_import_states
     ADD CONSTRAINT fk_8053b3ebd6 FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
@@ -44298,9 +44195,6 @@ ALTER TABLE ONLY lists
 
 ALTER TABLE ONLY agent_activity_events
     ADD CONSTRAINT fk_d6f785c9fc FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL;
-
-ALTER TABLE ONLY vulnerability_partial_scans
-    ADD CONSTRAINT fk_d7311920a8 FOREIGN KEY (scan_id) REFERENCES security_scans(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY user_achievements
     ADD CONSTRAINT fk_d7653ef780 FOREIGN KEY (revoked_by_user_id) REFERENCES users(id) ON DELETE SET NULL;
@@ -45801,9 +45695,6 @@ ALTER TABLE ONLY service_desk_custom_email_credentials
 
 ALTER TABLE ONLY software_license_policies
     ADD CONSTRAINT fk_rails_87b2247ce5 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
-
-ALTER TABLE ONLY arkose_sessions
-    ADD CONSTRAINT fk_rails_87ceb2456f FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY achievements
     ADD CONSTRAINT fk_rails_87e990f752 FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;

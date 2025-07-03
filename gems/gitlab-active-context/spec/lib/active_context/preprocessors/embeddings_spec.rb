@@ -23,7 +23,7 @@ RSpec.describe ActiveContext::Preprocessors::Embeddings do
   let(:mock_collection) { double(name: collection_name, partition_for: partition, include_ref_fields: true) }
   let(:mock_object) { double(id: object_id) }
   let(:mock_relation) { double(find_by: mock_object) }
-  let(:mock_embedding_version) { { field: :embedding, model: nil, class: Test::Embeddings } }
+  let(:mock_embedding_version) { { field: :embedding, model: nil, class: Test::Embeddings, batch_size: 10 } }
 
   let(:partition) { 2 }
   let(:collection_id) { 1 }
@@ -63,7 +63,14 @@ RSpec.describe ActiveContext::Preprocessors::Embeddings do
 
         it 'generates and sets embeddings for each document' do
           expect(Test::Embeddings).to receive(:generate_embeddings)
-            .once.with(['Some content'], model: nil, unit_primitive: unit_primitive).and_return([vectors])
+            .once
+            .with(
+              ['Some content'],
+              model: nil,
+              unit_primitive: unit_primitive,
+              user: nil,
+              batch_size: 10
+            ).and_return([vectors])
 
           expect(preprocessed_reference.documents).to match_array([{ embedding: vectors }])
         end
@@ -88,7 +95,14 @@ RSpec.describe ActiveContext::Preprocessors::Embeddings do
 
             it 'generates and sets embeddings for each document' do
               expect(Test::Embeddings).to receive(:generate_embeddings)
-                .once.with(['Other content'], model: nil, unit_primitive: unit_primitive).and_return([vectors])
+                .once
+                .with(
+                  ['Other content'],
+                  model: nil,
+                  unit_primitive: unit_primitive,
+                  user: nil,
+                  batch_size: 10
+                ).and_return([vectors])
 
               expect(preprocessed_reference.documents).to match_array([{ embedding: vectors }])
             end
@@ -111,7 +125,14 @@ RSpec.describe ActiveContext::Preprocessors::Embeddings do
 
             it 'generates and sets embeddings for each document' do
               expect(Test::Embeddings).to receive(:generate_embeddings)
-                .once.with(['Some content'], model: nil, unit_primitive: unit_primitive).and_return([vectors])
+                .once
+                .with(
+                  ['Some content'],
+                  model: nil,
+                  unit_primitive: unit_primitive,
+                  user: nil,
+                  batch_size: 10
+                ).and_return([vectors])
 
               expect(preprocessed_reference.documents).to match_array([{ embedding: vectors }])
             end
@@ -176,7 +197,14 @@ RSpec.describe ActiveContext::Preprocessors::Embeddings do
 
             it 'generates and sets embeddings for each document' do
               expect(Test::Embeddings).to receive(:generate_embeddings)
-                .once.with(['Some other content'], model: nil, unit_primitive: unit_primitive).and_return([vectors])
+                .once
+                .with(
+                  ['Some other content'],
+                  model: nil,
+                  unit_primitive: unit_primitive,
+                  user: nil,
+                  batch_size: 10
+                ).and_return([vectors])
 
               expect(preprocessed_reference.documents).to match_array([{ embedding: vectors }])
             end
@@ -199,7 +227,14 @@ RSpec.describe ActiveContext::Preprocessors::Embeddings do
 
             it 'generates and sets embeddings for each document' do
               expect(Test::Embeddings).to receive(:generate_embeddings)
-                .once.with(['Some content'], model: nil, unit_primitive: unit_primitive).and_return([vectors])
+                .once
+                .with(
+                  ['Some content'],
+                  model: nil,
+                  unit_primitive: unit_primitive,
+                  user: nil,
+                  batch_size: 10
+                ).and_return([vectors])
 
               expect(preprocessed_reference.documents).to match_array([{ embedding: vectors }])
             end
@@ -293,7 +328,14 @@ RSpec.describe ActiveContext::Preprocessors::Embeddings do
 
             it 'generates and sets embeddings for each document' do
               expect(Test::Embeddings).to receive(:generate_embeddings)
-                .once.with(['Other content'], model: nil, unit_primitive: unit_primitive).and_return([vectors])
+                .once
+                .with(
+                  ['Other content'],
+                  model: nil,
+                  unit_primitive: unit_primitive,
+                  user: nil,
+                  batch_size: 10
+                ).and_return([vectors])
 
               expect(preprocessed_reference.documents).to match_array([{ embedding: vectors }])
             end
@@ -337,7 +379,13 @@ RSpec.describe ActiveContext::Preprocessors::Embeddings do
 
             it 'generates and sets embeddings for each document' do
               expect(Test::Embeddings).to receive(:generate_embeddings)
-                .once.with(['Some other content'], model: nil, unit_primitive: unit_primitive).and_return([vectors])
+                .once.with(
+                  ['Some other content'],
+                  model: nil,
+                  unit_primitive: unit_primitive,
+                  user: nil,
+                  batch_size: 10
+                ).and_return([vectors])
 
               expect(preprocessed_reference.documents).to match_array([{ embedding: vectors }])
             end
@@ -361,26 +409,57 @@ RSpec.describe ActiveContext::Preprocessors::Embeddings do
     end
 
     describe 'embedding versions' do
-      context 'when embedding version class is not defined' do
-        let(:mock_embedding_version) { { field: :embedding, model: nil } }
+      shared_examples 'has an EmbeddingsClassError' do
+        # An ActiveContext::Embeddings::EmbeddingsClassError is raised here
+        # But all StandardError types are caught in `with_batch_handling`
+        # This will be addressed in https://gitlab.com/gitlab-org/gitlab/-/issues/552302
+        it 'raises an error'
 
-        it 'raises an EmbeddingsVersionError' do
-          expect { preprocessed_reference }.to raise_error(
-            described_class::EmbeddingsVersionError,
-            "No `class` specified for model version `embedding`."
-          )
+        # TODO: remove after https://gitlab.com/gitlab-org/gitlab/-/issues/552302
+        it 'logs the error' do
+          expect(ActiveContext::Logger).to receive(:retryable_exception) do |error_arg|
+            expect(error_arg.class).to eq ActiveContext::Embeddings::EmbeddingsClassError
+            expect(error_arg.message).to eq expected_error_message
+          end
+
+          expect(preprocessed_result[:successful]).to be_empty
+          expect(preprocessed_result[:failed]).to eq([reference])
         end
       end
 
-      context 'when embedding version class does not inherit from ActiveContext::Embeddings' do
+      context 'when embedding version class is not defined' do
+        let(:mock_embedding_version) { { field: :embedding, model: nil } }
+
+        it_behaves_like 'has an EmbeddingsClassError' do
+          let(:expected_error_message) { "No `class` specified for model version `embedding`." }
+        end
+      end
+
+      context 'when embedding version class does not implement a `generate_embeddings` class method' do
         let(:mock_embeddings_class) { Class.new(Object) }
         let(:mock_embedding_version) { { field: :embedding, model: nil, class: mock_embeddings_class } }
 
-        it 'raises an EmbeddingsVersionError' do
-          expect { preprocessed_reference }.to raise_error(
-            described_class::EmbeddingsVersionError,
-            "Specified class for model version `embedding` must inherit from `#{ActiveContext::Embeddings}`."
-          )
+        it_behaves_like 'has an EmbeddingsClassError' do
+          let(:expected_error_message) do
+            "Specified class for model version `embedding` must have a `generate_embeddings` class method."
+          end
+        end
+      end
+
+      context "when the embedding version class's generate_embeddings method expects the wrong arguments" do
+        let(:mock_embeddings_class) do
+          Class.new(Test::Embeddings) do
+            def self.generate_embeddings(the, wrong:, params:); end
+          end
+        end
+
+        let(:mock_embedding_version) { { field: :embedding, model: nil, class: mock_embeddings_class } }
+
+        it_behaves_like 'has an EmbeddingsClassError' do
+          let(:expected_error_message) do
+            "`#{mock_embeddings_class}.generate_embeddings` does not have the correct parameters: " \
+              "missing keywords: :wrong, :params"
+          end
         end
       end
     end

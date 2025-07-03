@@ -279,14 +279,10 @@ class ProjectsFinder < UnionFinder
     items
   end
 
-  def should_sort_by_similarity?
-    params[:search].present? && (params[:sort].nil? || params[:sort].to_s == 'similarity')
-  end
-
   def sort(items)
-    return items.sorted_by_similarity_desc(params[:search]) if should_sort_by_similarity?
-
     return items.projects_order_id_desc unless params[:sort]
+
+    return items.sorted_by_similarity_desc(params[:search]) if params[:sort] == 'similarity' && params[:search].present?
 
     items.sort_by_attribute(params[:sort])
   end
