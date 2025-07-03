@@ -5,6 +5,7 @@ module Gitlab
     class StandardContext
       GITLAB_STANDARD_SCHEMA_URL = 'iglu:com.gitlab/gitlab_standard/jsonschema/1-1-7'
       GITLAB_RAILS_SOURCE = 'gitlab-rails'
+      GITLAB_REALM_SELF_MANAGED = 'self-managed'
 
       def initialize(
         namespace: nil, project_id: nil, user: nil,
@@ -108,11 +109,11 @@ module Gitlab
       end
 
       def realm
-        nil
+        GITLAB_REALM_SELF_MANAGED
       end
 
       def instance_id
-        nil
+        ::Gitlab::GlobalAnonymousId.instance_id
       end
     end
   end
