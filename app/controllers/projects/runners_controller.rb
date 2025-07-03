@@ -28,7 +28,7 @@ class Projects::RunnersController < Projects::ApplicationController
   end
 
   def resume
-    if runner_update_service.execute(active: true).success?
+    if Ci::Runners::UpdateRunnerService.new(current_user, runner).execute(active: true).success?
       redirect_to project_runners_path(@project), notice: _('Runner was successfully updated.')
     else
       redirect_to project_runners_path(@project), alert: _('Runner was not updated.')
@@ -36,7 +36,7 @@ class Projects::RunnersController < Projects::ApplicationController
   end
 
   def pause
-    if runner_update_service.execute(active: false).success?
+    if Ci::Runners::UpdateRunnerService.new(current_user, @runner).execute(active: false).success?
       redirect_to project_runners_path(@project), notice: _('Runner was successfully updated.')
     else
       redirect_to project_runners_path(@project), alert: _('Runner was not updated.')
@@ -70,10 +70,6 @@ class Projects::RunnersController < Projects::ApplicationController
 
   def runner_params
     params.require(:runner).permit(Ci::Runner::FORM_EDITABLE)
-  end
-
-  def runner_update_service
-    Ci::Runners::UpdateRunnerService.new(current_user, runner)
   end
 end
 
