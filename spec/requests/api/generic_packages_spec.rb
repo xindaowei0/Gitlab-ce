@@ -1106,6 +1106,20 @@ RSpec.describe API::GenericPackages, feature_category: :package_registry do
       end
     end
 
+    shared_examples 'log content type determination' do
+      it 'logs content type determination' do
+        allow(Gitlab::AppJsonLogger).to receive(:info)
+
+        subject
+
+        expect(Gitlab::AppJsonLogger).to have_received(:info).with(
+          message: 'determined_mime_type_from_filename',
+          determined_content_type: 'application/gzip',
+          called_from: 'API::GenericPackages'
+        )
+      end
+    end
+
     context 'when object storage is enabled' do
       let(:package_file) { create(:package_file, :generic, :object_storage, package: package) }
 
@@ -1124,6 +1138,8 @@ RSpec.describe API::GenericPackages, feature_category: :package_registry do
           stub_package_file_object_storage
         end
 
+        it_behaves_like 'log content type determination'
+
         it 'includes response-content-disposition and filename in the redirect file URL' do
           download
 
@@ -1140,6 +1156,8 @@ RSpec.describe API::GenericPackages, feature_category: :package_registry do
         before do
           stub_package_file_object_storage(proxy_download: true)
         end
+
+        it_behaves_like 'log content type determination'
 
         it 'sends a file with response-content-disposition and filename' do
           expect(::Gitlab::Workhorse).to receive(:send_url)
