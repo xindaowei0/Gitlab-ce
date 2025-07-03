@@ -13,7 +13,12 @@ module QA
 
         it(
           'has service ping checked (but disabled)',
-          testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/348335'
+          testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/348335',
+          quarantine: {
+            issue: 'https://gitlab.com/gitlab-org/quality/e2e-test-issues/-/issues/621',
+            only: { pipeline: %i[staging staging-canary] },
+            type: :investigating
+          }
         ) do
           Page::Admin::Settings::MetricsAndProfiling.perform do |setting|
             setting.expand_usage_statistics do |page|
