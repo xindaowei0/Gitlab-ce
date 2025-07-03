@@ -18,7 +18,7 @@ module Ci
       end
 
       def execute
-        response = validate
+        response = authorize
         return response if response.error?
 
         if @runner.assign_to(@project, @user)
@@ -34,7 +34,7 @@ module Ci
 
       attr_reader :runner, :project, :user, :quiet
 
-      def validate
+      def authorize
         unless @user.present? && @user.can?(:assign_runner, @runner)
           return ServiceResponse.error(message: _('user not allowed to assign runner'),
             reason: :not_authorized_to_assign_runner)

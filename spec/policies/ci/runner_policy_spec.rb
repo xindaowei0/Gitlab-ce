@@ -91,6 +91,73 @@ RSpec.describe Ci::RunnerPolicy, feature_category: :runner do
     end
   end
 
+  describe 'ability :assign_runner' do
+    it_behaves_like 'runner policy not allowed for levels lower than maintainer', :assign_runner
+
+    context 'with maintainer access' do
+      let(:user) { maintainer }
+
+      it_behaves_like 'a policy disallowing access to instance runner/runner manager', :assign_runner
+
+      context 'with group runner' do
+        let(:runner) { group_runner }
+
+        it { expect_disallowed :assign_runner }
+      end
+
+      context 'with project runner' do
+        let(:runner) { project_runner }
+
+        it { expect_allowed :assign_runner }
+
+        context 'when user is maintainer in an unrelated group' do
+          let(:maintainers_group_maintainer) { create(:user) }
+          let(:maintainers_group) do
+            create(:group, name: 'maintainers', path: 'maintainers', maintainers: maintainers_group_maintainer)
+          end
+
+          let(:user) { maintainers_group_maintainer }
+
+          it { expect_disallowed :assign_runner }
+
+          context 'when maintainers group is invited as maintainer to owner project' do
+            before do
+              create(:project_group_link, :maintainer, group: maintainers_group, project: owner_project)
+            end
+
+            it { expect_allowed :assign_runner }
+          end
+        end
+      end
+    end
+
+    context 'with owner access' do
+      let(:user) { owner }
+
+      it_behaves_like 'a policy disallowing access to instance runner/runner manager', :assign_runner
+
+      context 'with group runner' do
+        let(:runner) { group_runner }
+
+        it { expect_allowed :assign_runner }
+
+        context 'with sharing of group runners disabled' do
+          before do
+            owner_project.update!(group_runners_enabled: false)
+          end
+
+          it { expect_allowed :assign_runner }
+        end
+      end
+
+      context 'with project runner' do
+        let(:runner) { project_runner }
+
+        it { expect_allowed :assign_runner }
+      end
+    end
+  end
+
   describe 'ability :read_ephemeral_token' do
     let_it_be(:runner) { create(:ci_runner, creator: owner) }
 
