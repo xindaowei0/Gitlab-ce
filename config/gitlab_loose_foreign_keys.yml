@@ -446,19 +446,6 @@ organization_users:
   - table: users
     column: user_id
     on_delete: async_delete
-p_ai_active_context_code_enabled_namespaces:
-  - table: ai_active_context_connections
-    column: connection_id
-    on_delete: async_delete
-p_ai_active_context_code_repositories:
-  - table: projects
-    column: project_id
-    on_delete: update_column_to
-    target_column: state
-    target_value: 240
-  - table: p_ai_active_context_code_enabled_namespaces
-    column: enabled_namespace_id
-    on_delete: async_nullify
 p_ci_build_names:
   - table: projects
     column: project_id
@@ -659,10 +646,6 @@ security_trainings:
   - table: projects
     column: project_id
     on_delete: async_delete
-sent_notifications_7abbf02cb6:
-  - table: namespaces
-    column: namespace_id
-    on_delete: async_delete
 snippets:
   - table: organizations
     column: organization_id
@@ -818,10 +801,6 @@ vulnerability_occurrences:
   - table: p_ci_pipelines
     column: latest_pipeline_id
     on_delete: async_nullify
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-vulnerability_partial_scans:
   - table: projects
     column: project_id
     on_delete: async_delete

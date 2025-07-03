@@ -205,7 +205,7 @@ describe('GroupItemComponent', () => {
 
     describe('for a group pending deletion', () => {
       beforeEach(() => {
-        group = { ...mockParentGroupItem, markedForDeletion: true };
+        group = { ...mockParentGroupItem, pendingRemoval: true };
         wrapper = createComponent({ group });
       });
 
@@ -219,7 +219,7 @@ describe('GroupItemComponent', () => {
 
     describe('for a group not scheduled for deletion', () => {
       beforeEach(() => {
-        group = { ...mockParentGroupItem, markedForDeletion: false };
+        group = { ...mockParentGroupItem, pendingRemoval: false };
         wrapper = createComponent({ group });
       });
 

@@ -5,9 +5,7 @@ import {
 } from '@gitlab/ui';
 import { shallowMount } from '@vue/test-utils';
 import AxiosMockAdapter from 'axios-mock-adapter';
-import Vue, { nextTick } from 'vue';
-import { PiniaVuePlugin } from 'pinia';
-import { createTestingPinia } from '@pinia/testing';
+import { nextTick } from 'vue';
 import { stubComponent } from 'helpers/stub_component';
 import { TEST_HOST } from 'spec/test_constants';
 import axios from '~/lib/utils/axios_utils';
@@ -15,17 +13,13 @@ import noteActions from '~/notes/components/note_actions.vue';
 import { NOTEABLE_TYPE_MAPPING } from '~/notes/constants';
 import TimelineEventButton from '~/notes/components/note_actions/timeline_event_button.vue';
 import AbuseCategorySelector from '~/abuse_reports/components/abuse_category_selector.vue';
+import createStore from '~/notes/stores';
 import UserAccessRoleBadge from '~/vue_shared/components/user_access_role_badge.vue';
-import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
-import { useNotes } from '~/notes/store/legacy_notes';
-import { globalAccessorPlugin } from '~/pinia/plugins';
 import { userDataMock } from '../mock_data';
-
-Vue.use(PiniaVuePlugin);
 
 describe('noteActions', () => {
   let wrapper;
-  let pinia;
+  let store;
   let props;
   let actions;
   let axiosMock;
@@ -43,20 +37,20 @@ describe('noteActions', () => {
     noteableType,
     isPromotionInProgress = true,
   }) => {
-    useNotes().setUserData({
+    store.dispatch('setUserData', {
       ...userDataMock,
       can_add_timeline_events: userCanAdd,
     });
-    useNotes().noteableData = {
-      ...useNotes().noteableData,
+    store.state.noteableData = {
+      ...store.state.noteableData,
       type: noteableType,
     };
-    useNotes().isPromoteCommentToTimelineEventInProgress = isPromotionInProgress;
+    store.state.isPromoteCommentToTimelineEventInProgress = isPromotionInProgress;
   };
 
   const mountNoteActions = (propsData) => {
     return shallowMount(noteActions, {
-      pinia,
+      store,
       propsData,
       stubs: {
         GlDisclosureDropdown: stubComponent(GlDisclosureDropdown, {
@@ -71,10 +65,7 @@ describe('noteActions', () => {
   };
 
   beforeEach(() => {
-    pinia = createTestingPinia({ plugins: [globalAccessorPlugin], stubActions: false });
-    useLegacyDiffs();
-    useNotes().toggleAwardRequest.mockResolvedValue();
-    useNotes().promoteCommentToTimelineEvent.mockResolvedValue();
+    store = createStore();
 
     props = {
       accessLevel: 'Maintainer',
@@ -107,7 +98,7 @@ describe('noteActions', () => {
 
   describe('user is logged in', () => {
     beforeEach(() => {
-      useNotes().setUserData(userDataMock);
+      store.dispatch('setUserData', userDataMock);
 
       wrapper = mountNoteActions(props);
     });
@@ -231,13 +222,13 @@ describe('noteActions', () => {
 
     beforeEach(() => {
       wrapper = mountNoteActions(props);
-      useNotes().noteableData = {
+      store.state.noteableData = {
         current_user: {
           can_set_issue_metadata: true,
         },
       };
-      useNotes().userData = userDataMock;
-      useNotes().noteableData.targetType = 'issue';
+      store.state.userData = userDataMock;
+      store.state.noteableData.targetType = 'issue';
     });
 
     afterEach(() => {
@@ -253,13 +244,13 @@ describe('noteActions', () => {
       wrapper = mountNoteActions(props, {
         targetType: () => 'issue',
       });
-      useNotes().noteableData = {
+      store.state.noteableData = {
         current_user: {
           can_update: true,
           can_set_issue_metadata: false,
         },
       };
-      useNotes().userData = userDataMock;
+      store.state.userData = userDataMock;
     });
 
     afterEach(() => {
@@ -291,7 +282,7 @@ describe('noteActions', () => {
   describe('user is not logged in', () => {
     beforeEach(() => {
       // userData can be null https://gitlab.com/gitlab-org/gitlab/-/issues/379375
-      useNotes().setUserData(null);
+      store.dispatch('setUserData', null);
       wrapper = mountNoteActions({
         ...props,
         canDelete: false,
@@ -342,7 +333,7 @@ describe('noteActions', () => {
 
   describe('Draft notes', () => {
     beforeEach(() => {
-      useNotes().setUserData(userDataMock);
+      store.dispatch('setUserData', userDataMock);
 
       wrapper = mountNoteActions({ ...props, canResolve: true, isDraft: true });
     });
@@ -351,7 +342,7 @@ describe('noteActions', () => {
       const resolveButton = wrapper.findComponent({ ref: 'resolveButton' });
 
       expect(resolveButton.exists()).toBe(true);
-      expect(resolveButton.attributes('title')).toBe('Thread stays open');
+      expect(resolveButton.attributes('title')).toBe('Thread stays unresolved');
     });
   });
 
@@ -395,11 +386,14 @@ describe('noteActions', () => {
       });
 
       it('when timeline-event-button emits click-promote-comment-to-event, dispatches action', () => {
-        expect(useNotes().promoteCommentToTimelineEvent).not.toHaveBeenCalled();
+        jest.spyOn(store, 'dispatch').mockImplementation();
+
+        expect(store.dispatch).not.toHaveBeenCalled();
 
         findTimelineButton().vm.$emit('click-promote-comment-to-event');
 
-        expect(useNotes().promoteCommentToTimelineEvent).toHaveBeenCalledTimes(1);
+        expect(store.dispatch).toHaveBeenCalledTimes(1);
+        expect(store.dispatch).toHaveBeenCalledWith('promoteCommentToTimelineEvent');
       });
     });
   });
@@ -409,7 +403,7 @@ describe('noteActions', () => {
 
     describe('when user is not allowed to report abuse', () => {
       beforeEach(() => {
-        useNotes().setUserData(userDataMock);
+        store.dispatch('setUserData', userDataMock);
         wrapper = mountNoteActions({ ...props, canReportAsAbuse: false });
       });
 
@@ -424,7 +418,7 @@ describe('noteActions', () => {
 
     describe('when user is allowed to report abuse', () => {
       beforeEach(() => {
-        useNotes().setUserData(userDataMock);
+        store.dispatch('setUserData', userDataMock);
         wrapper = mountNoteActions({ ...props, canReportAsAbuse: true });
       });
 

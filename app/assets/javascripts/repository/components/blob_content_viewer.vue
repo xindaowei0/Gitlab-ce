@@ -118,7 +118,7 @@ export default {
     },
   },
   provide() {
-    return { blobHash: uniqueId(), currentRef: this.currentRef };
+    return { blobHash: uniqueId() };
   },
   props: {
     path: {
@@ -399,7 +399,6 @@ export default {
         :project-path="projectPath"
         :project-id="projectId"
         :is-using-lfs="isUsingLfs"
-        :current-ref="currentRef"
         @viewer-changed="handleViewerChanged"
         @copy="onCopy"
         @edit="editBlob"

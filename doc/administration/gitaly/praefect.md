@@ -206,7 +206,7 @@ not be replicated.
 {{< /alert >}}
 
 These instructions help set up a single PostgreSQL database, which creates a single point of failure. To avoid this, you can configure your own clustered
-PostgreSQL.
+PostgreSQL. Support for PostgreSQL replication and failover using the Linux package is proposed in [epic 7814](https://gitlab.com/groups/gitlab-org/-/epics/7814).
 Clustered database support for other databases (for example, Praefect and Geo databases) is proposed in
 [issue 7292](https://gitlab.com/gitlab-org/omnibus-gitlab/-/issues/7292).
 
@@ -370,7 +370,7 @@ Praefect makes a low number of connections. If you choose to use PgBouncer, you 
 both the GitLab application database and the Praefect database.
 
 To configure PgBouncer in front of the PostgreSQL instance, you must point Praefect to PgBouncer by setting database
-parameters on the Praefect configuration:
+parameters on Praefect configuration:
 
 ```ruby
 praefect['configuration'] = {
@@ -401,17 +401,15 @@ To configure the additional connection, you must either:
   but with different pool mode (`pool_mode = session`).
 - Connect Praefect directly to PostgreSQL and bypass PgBouncer.
 
-##### Configure a new PgBouncer database with `pool_mode = session`
+#### Configure a new PgBouncer database with `pool_mode = session`
 
 You should use PgBouncer with `session` pool mode. You can use the
 [bundled PgBouncer](../postgresql/pgbouncer.md) or use an external PgBouncer and
 [configure it manually](https://www.pgbouncer.org/config.html).
 
-The following example uses the bundled PgBouncer and sets up two separate connection pools on the PostgreSQL host,
+The following example uses the bundled PgBouncer and sets up two separate connection pools on PostgreSQL host,
 one in `session` pool mode and the other in `transaction` pool mode. For this example to work,
-you need to prepare PostgreSQL server as documented in [the setup instructions](#manual-database-setup). 
-
-Then, configure the separate connection pools on the PgBouncer host:
+you need to prepare PostgreSQL server as documented in [the setup instructions](#manual-database-setup):
 
 ```ruby
 pgbouncer['databases'] = {
@@ -496,7 +494,7 @@ configuration option is set. For more details, consult the PgBouncer documentati
 
 {{< /alert >}}
 
-##### Configure Praefect to connect directly to PostgreSQL
+#### Configure Praefect to connect directly to PostgreSQL
 
 As an alternative to configuring PgBouncer with `session` pool mode, Praefect can be configured to use different
 connection parameters for direct access to PostgreSQL. This connection supports the `LISTEN` feature.
