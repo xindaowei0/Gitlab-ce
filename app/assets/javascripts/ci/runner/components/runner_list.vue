@@ -173,7 +173,11 @@ export default {
       </template>
 
       <template #cell(status)="{ item }">
-        <runner-status-cell :runner="item" />
+        <runner-status-cell :runner="item">
+          <template #runner-job-status-badge="{ runner }">
+            <slot name="runner-job-status-badge" :runner="runner"></slot>
+          </template>
+        </runner-status-cell>
       </template>
 
       <template #head(summary)="{ label }">
