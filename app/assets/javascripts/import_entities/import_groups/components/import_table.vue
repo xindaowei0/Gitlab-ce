@@ -22,7 +22,6 @@ import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { s__, __, n__, sprintf } from '~/locale';
 import { HTTP_STATUS_TOO_MANY_REQUESTS } from '~/lib/utils/http_status';
 import PaginationBar from '~/vue_shared/components/pagination_bar/pagination_bar.vue';
-import HelpPopover from '~/vue_shared/components/help_popover.vue';
 import { getGroupPathAvailability } from '~/rest_api';
 import axios from '~/lib/utils/axios_utils';
 import { DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/constants';
@@ -73,7 +72,6 @@ export default {
     ImportActionsCell,
     ImportHistoryLink,
     PaginationBar,
-    HelpPopover,
     PageHeading,
     EmptyResult,
   },
@@ -811,15 +809,6 @@ export default {
               >
                 {{ s__('BulkImport|Import user memberships') }}
               </gl-form-checkbox>
-              <help-popover :options="$options.learnMoreOptions">
-                <gl-sprintf
-                  :message="
-                    s__(
-                      'BulkImport|Select whether user memberships in groups and projects are imported.',
-                    )
-                  "
-                />
-              </help-popover>
             </div>
           </div>
         </div>
