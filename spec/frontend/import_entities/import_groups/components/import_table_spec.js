@@ -550,7 +550,7 @@ describe('import table', () => {
 
       expect(bulkImportSourceGroupsQueryMock).toHaveBeenCalledWith(
         expect.anything(),
-        expect.objectContaining({ page: 2, perPage: 50 }),
+        expect.objectContaining({ page: 2, perPage: 20 }),
         expect.anything(),
         expect.anything(),
       );
@@ -807,7 +807,11 @@ describe('import table', () => {
 
   it('renders pagination bar with storage key', async () => {
     createComponent({
-      bulkImportSourceGroups: () => new Promise(() => {}),
+      bulkImportSourceGroups: () => ({
+        nodes: [generateFakeEntry({ id: 5, status: STATUSES.FINISHED })],
+        pageInfo: FAKE_PAGE_INFO,
+        versionValidation: FAKE_VERSION_VALIDATION,
+      }),
     });
     await waitForPromises();
 

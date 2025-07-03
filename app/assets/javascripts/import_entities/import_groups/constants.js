@@ -16,6 +16,9 @@ export const i18n = {
     'BulkImport|More than six imports were attempted in one minute. Try again after a minute.',
   ),
 
+  SESSION_EXPIRED_TITLE: s__('BulkImport|Session expired'),
+  SESSION_EXPIRED_DESCRIPTION: s__('BulkImport|Please re-enter your credentials to reconnect.'),
+  SESSION_EXPIRED_BUTTON: s__('BulkImport|Reconnect to instance'),
   NO_GROUPS_FOUND: s__('BulkImport|No groups found'),
   OWNER: __('Owner'),
   LEARN_MORE: __('Learn more.'),
