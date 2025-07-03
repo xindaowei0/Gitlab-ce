@@ -13595,12 +13595,6 @@ paths:
         type: string
         required: true
       - in: query
-        name: state
-        description: Filter merge-requests by state
-        type: string
-        required: false
-        example: merged
-      - in: query
         name: page
         description: Current page number
         type: integer
@@ -29713,11 +29707,6 @@ paths:
         type: string
         required: false
       - in: formData
-        name: override_params[merge_request_title_regex_description]
-        description: The description for the regex the Merge Request must adhere to
-        type: string
-        required: false
-      - in: formData
         name: override_params[only_allow_merge_if_all_status_checks_passed]
         description: Blocks merge requests from merging unless all status checks have
           passed
@@ -30370,11 +30359,6 @@ paths:
       - in: formData
         name: override_params[merge_request_title_regex]
         description: The regex the Merge Request must adhere to
-        type: string
-        required: false
-      - in: formData
-        name: override_params[merge_request_title_regex_description]
-        description: The description for the regex the Merge Request must adhere to
         type: string
         required: false
       - in: formData
@@ -31109,11 +31093,6 @@ paths:
       - in: formData
         name: override_params[merge_request_title_regex]
         description: The regex the Merge Request must adhere to
-        type: string
-        required: false
-      - in: formData
-        name: override_params[merge_request_title_regex_description]
-        description: The description for the regex the Merge Request must adhere to
         type: string
         required: false
       - in: formData
@@ -35415,13 +35394,6 @@ paths:
         type: string
         required: false
         example: ".gitlab/changelog_config.yml"
-      - in: query
-        name: config_file_ref
-        description: The git reference (for example, branch) where the changelog configuration
-          file is defined. Defaults to the default repository branch.
-        type: string
-        required: false
-        example: main
       responses:
         '200':
           description: Generates a changelog section for a release and returns it
@@ -41979,13 +41951,6 @@ paths:
         default: false
         required: false
       - in: query
-        name: full_path_search
-        description: If `true`, the `search` parameter is matched against the full
-          path of the namespaces
-        type: boolean
-        default: false
-        required: false
-      - in: query
         name: page
         description: Current page number
         type: integer
@@ -44415,8 +44380,6 @@ definitions:
         type: string
       lock_duo_features_enabled:
         type: string
-      web_based_commit_signing_enabled:
-        type: string
     description: API_Entities_Group model
   API_Entities_Namespace_RootStorageStatistics:
     type: object
@@ -44970,9 +44933,6 @@ definitions:
         type: boolean
         description: Indicates if the GitLab Duo features enabled setting is enforced
           for all subgroups
-      web_based_commit_signing_enabled:
-        type: boolean
-        description: Enable web based commit signing for this group
     description: Update a group. Available only for users who can administrate groups.
   API_Entities_GroupDetail:
     type: object
@@ -45088,8 +45048,6 @@ definitions:
       duo_features_enabled:
         type: string
       lock_duo_features_enabled:
-        type: string
-      web_based_commit_signing_enabled:
         type: string
       shared_with_groups:
         type: string
@@ -45450,9 +45408,6 @@ definitions:
       merge_request_title_regex:
         type: string
         example: "/Title of merge request/"
-      merge_request_title_regex_description:
-        type: string
-        example: This requires the title to include a Jira label
       squash_option:
         type: string
         example: default_off
@@ -45524,8 +45479,6 @@ definitions:
       prevent_merge_without_jira_issue:
         type: string
       auto_duo_code_review_enabled:
-        type: string
-      web_based_commit_signing_enabled:
         type: string
     description: API_Entities_Project model
   API_Entities_LicenseBasic:
@@ -45802,6 +45755,8 @@ definitions:
         type: string
       location:
         type: string
+      skype:
+        type: string
       linkedin:
         type: string
       twitter:
@@ -45978,12 +45933,6 @@ definitions:
       status:
         type: string
         example: online
-      job_execution_status:
-        type: string
-        enum:
-        - active
-        - idle
-        example: idle
     description: API_Entities_Ci_Runner model
   API_Entities_Ci_ResetTokenResult:
     type: object
@@ -50205,6 +50154,8 @@ definitions:
         type: string
       location:
         type: string
+      skype:
+        type: string
       linkedin:
         type: string
       twitter:
@@ -50369,12 +50320,6 @@ definitions:
       status:
         type: string
         example: online
-      job_execution_status:
-        type: string
-        enum:
-        - active
-        - idle
-        example: idle
     description: API_Entities_Ci_RunnerManager model
   postApiV4ProjectsIdJobsJobIdCancel:
     type: object
@@ -60326,9 +60271,6 @@ definitions:
       merge_request_title_regex:
         type: string
         description: The regex the Merge Request must adhere to
-      merge_request_title_regex_description:
-        type: string
-        description: The description for the regex the Merge Request must adhere to
       only_allow_merge_if_all_status_checks_passed:
         type: boolean
         description: Blocks merge requests from merging unless all status checks have
@@ -60738,9 +60680,6 @@ definitions:
       merge_request_title_regex:
         type: string
         description: The regex the Merge Request must adhere to
-      merge_request_title_regex_description:
-        type: string
-        description: The description for the regex the Merge Request must adhere to
       only_allow_merge_if_all_status_checks_passed:
         type: boolean
         description: Blocks merge requests from merging unless all status checks have
@@ -61128,9 +61067,6 @@ definitions:
       merge_request_title_regex:
         type: string
         example: "/Title of merge request/"
-      merge_request_title_regex_description:
-        type: string
-        example: This requires the title to include a Jira label
       squash_option:
         type: string
         example: default_off
@@ -61202,8 +61138,6 @@ definitions:
       prevent_merge_without_jira_issue:
         type: string
       auto_duo_code_review_enabled:
-        type: string
-      web_based_commit_signing_enabled:
         type: string
       permissions:
         type: object
@@ -61617,9 +61551,6 @@ definitions:
       merge_request_title_regex:
         type: string
         description: The regex the Merge Request must adhere to
-      merge_request_title_regex_description:
-        type: string
-        description: The description for the regex the Merge Request must adhere to
       only_allow_merge_if_all_status_checks_passed:
         type: boolean
         description: Blocks merge requests from merging unless all status checks have
@@ -61744,9 +61675,6 @@ definitions:
       ci_restrict_pipeline_cancellation_role:
         type: string
         description: Roles allowed to cancel pipelines and jobs.
-      web_based_commit_signing_enabled:
-        type: boolean
-        description: Enable web based commit signing for this project
     description: Update an existing project
   postApiV4ProjectsIdShare:
     type: object
@@ -62720,20 +62648,15 @@ definitions:
           in the changelog
         default: Changelog
         example: Changelog
+      branch:
+        type: string
+        description: The branch to commit the changelog changes to
+        example: main
       config_file:
         type: string
         description: The file path to the configuration file as stored in the project's
           Git repository. Defaults to '.gitlab/changelog_config.yml'
         example: ".gitlab/changelog_config.yml"
-      config_file_ref:
-        type: string
-        description: The git reference (for example, branch) where the changelog configuration
-          file is defined. Defaults to the default repository branch.
-        example: main
-      branch:
-        type: string
-        description: The branch to commit the changelog changes to
-        example: main
       file:
         type: string
         description: The file to commit the changelog changes to
@@ -63728,12 +63651,6 @@ definitions:
       status:
         type: string
         example: online
-      job_execution_status:
-        type: string
-        enum:
-        - active
-        - idle
-        example: idle
       tag_list:
         type: string
       run_untagged:
@@ -65507,6 +65424,8 @@ definitions:
       bio:
         type: string
       location:
+        type: string
+      skype:
         type: string
       linkedin:
         type: string

@@ -129,7 +129,7 @@ module QA
 
         unless user_response.code == HTTP_STATUS_OK
           logger.error("Request for #{qa_username} returned (#{user_response.code}): `#{user_response}` ")
-          exit 1 if fatal_response?(user_response.code)
+          exit 1 if user_response.code == HTTP_STATUS_UNAUTHORIZED
           return
         end
 
@@ -167,7 +167,7 @@ module QA
             resources.concat(parse_body(response).select { |r| Date.parse(r[:created_at]) < @delete_before })
           else
             logger.error("Request for #{@type} returned (#{response.code}): `#{response}` ")
-            exit 1 if fatal_response?(response.code)
+            exit 1 if response.code == HTTP_STATUS_UNAUTHORIZED
           end
 
           page_no = response.headers[:x_next_page].to_s
@@ -281,7 +281,7 @@ module QA
       # @param resource [Hash] Resource to check
       # @param fetch_again [Boolean] Whether to fetch the resource again before checking
       # @return [Boolean]
-      def self_deletion_scheduled?(resource, fetch_again: false)
+      def marked_for_deletion?(resource, fetch_again: false)
         if fetch_again
           resource = get_resource(resource)
           return false unless resource
@@ -358,7 +358,7 @@ module QA
           if permanent
             deleted
           else
-            deleted || (success?(response&.code) && self_deletion_scheduled?(parse_body(response)))
+            deleted || (success?(response&.code) && marked_for_deletion?(parse_body(response)))
           end
         end
       end

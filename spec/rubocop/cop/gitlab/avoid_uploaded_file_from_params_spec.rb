@@ -6,10 +6,10 @@ require_relative '../../../../rubocop/cop/gitlab/avoid_uploaded_file_from_params
 RSpec.describe RuboCop::Cop::Gitlab::AvoidUploadedFileFromParams do
   context 'when using UploadedFile.from_params' do
     it 'flags its call' do
-      expect_offense(<<~RUBY)
+      expect_offense(<<~SOURCE)
         UploadedFile.from_params(params)
         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Use the `UploadedFile` set by `multipart.rb` instead of calling [...]
-      RUBY
+      SOURCE
     end
   end
 end

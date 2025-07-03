@@ -10,18 +10,26 @@ export default {
     ...mapState(useAccessTokens, ['token']),
     formInputGroupProps() {
       return {
-        'data-testid': 'created-access-token-field',
+        'data-testid': this.$options.inputId,
+        id: this.$options.inputId,
+        name: this.$options.inputId,
       };
     },
   },
   methods: {
     ...mapActions(useAccessTokens, ['setToken']),
   },
+  inputId: 'access-token-field',
 };
 </script>
 
 <template>
-  <gl-alert variant="success" class="gl-mb-5" @dismiss="setToken(null)">
+  <gl-alert
+    data-testid="new-access-token"
+    variant="success"
+    class="gl-mb-5"
+    @dismiss="setToken(null)"
+  >
     <input-copy-toggle-visibility
       :copy-button-title="s__('AccessTokens|Copy token')"
       :label="s__('AccessTokens|Your token')"

@@ -15,7 +15,11 @@ module Gitlab
       end
 
       def eligible?(_event, _app_id = nil)
-        snowplow_enabled? || send_usage_data?
+        if ::Feature.enabled?(:collect_product_usage_events, :instance)
+          snowplow_enabled? || send_usage_data?
+        else
+          snowplow_enabled?
+        end
       end
 
       private

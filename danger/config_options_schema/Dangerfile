@@ -1,0 +1,10 @@
+# frozen_string_literal: true
+
+if helper.all_changed_files.detect { |file| file == 'build_metadata_config_options.json' }
+  markdown <<~MSG
+   ## ci_build_metadata.config_options schema changes
+
+   This merge request makes changes to config_options validations.
+   We intend to reduce the size of ci_builds_metadata partitions. Please align these changes with the expectations provided in [link](https://gitlab.com/groups/gitlab-org/-/epics/13886).
+  MSG
+end

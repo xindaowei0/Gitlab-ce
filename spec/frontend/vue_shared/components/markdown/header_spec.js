@@ -380,7 +380,6 @@ describe('Markdown field header component', () => {
     const findFindAndReplaceBar = () => wrapper.findByTestId('find-and-replace');
     const findNextButton = () => wrapper.findByTestId('find-next');
     const findPrevButton = () => wrapper.findByTestId('find-prev');
-    const findCloseButton = () => wrapper.findByTestId('find-and-replace-close');
 
     const showFindAndReplace = async () => {
       $(document).triggerHandler('markdown-editor:find-and-replace:show', [$('form')]);
@@ -535,25 +534,6 @@ describe('Markdown field header component', () => {
 
       expect(Array.from(matches[0].classList)).toEqual(['js-highlight', 'js-highlight-active']);
       expect(Array.from(matches[1].classList)).toEqual(['js-highlight']);
-    });
-
-    it('is case insensitive', async () => {
-      await showFindAndReplace();
-
-      // Text that matches
-      await findFindInput().vm.$emit('keyup', { target: { value: 'LoReM' } });
-      await nextTick();
-
-      const matches = findCloneDiv().element.querySelectorAll('.js-highlight');
-      expect(matches.length).toBe(2);
-    });
-
-    it('should have a close button', async () => {
-      await showFindAndReplace();
-      expect(findFindInput().exists()).toBe(true);
-      findCloseButton().vm.$emit('click', true);
-      await nextTick();
-      expect(findFindInput().exists()).toBe(false);
     });
   });
 });

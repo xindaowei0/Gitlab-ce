@@ -33,10 +33,9 @@ class User < ApplicationRecord
   include IgnorableColumns
   include UseSqlFunctionForPrimaryKeyLookups
   include Todoable
-  include Gitlab::InternalEventsTracking
 
   ignore_column :last_access_from_pipl_country_at, remove_after: '2024-11-17', remove_with: '17.7'
-  ignore_column %i[role skype], remove_after: '2025-09-18', remove_with: '18.4'
+  ignore_column :role, remove_after: '2025-09-13', remove_with: '18.5'
 
   DEFAULT_NOTIFICATION_LEVEL = :participating
 
@@ -469,6 +468,7 @@ class User < ApplicationRecord
   delegate :mastodon, :mastodon=, to: :user_detail, allow_nil: true
   delegate :linkedin, :linkedin=, to: :user_detail, allow_nil: true
   delegate :twitter, :twitter=, to: :user_detail, allow_nil: true
+  delegate :skype, :skype=, to: :user_detail, allow_nil: true
   delegate :website_url, :website_url=, to: :user_detail, allow_nil: true
   delegate :location, :location=, to: :user_detail, allow_nil: true
   delegate :organization, :organization=, to: :user_detail, allow_nil: true
@@ -686,23 +686,11 @@ class User < ApplicationRecord
     .includes(:projects)
   end
 
-  scope :with_organization_user_details, -> do
-    includes(organization_user_details: [:organization])
-  end
-
   scope :left_join_user_detail, -> { left_joins(:user_detail) }
   scope :preload_user_detail, -> { preload(:user_detail) }
 
   scope :by_bot_namespace_ids, ->(namespace_ids) do
     project_bot.joins(:user_detail).where(user_detail: { bot_namespace_id: namespace_ids })
-  end
-
-  scope :with_incoming_email_token, ->(token_values) do
-    where(incoming_email_token: Array.wrap(token_values))
-  end
-
-  scope :with_feed_token, ->(token_values) do
-    where(feed_token: Array.wrap(token_values))
   end
 
   def self.supported_keyset_orderings
@@ -1485,6 +1473,16 @@ class User < ApplicationRecord
     authorizations.where('project_authorizations.access_level >= ?', min_access_level)
   end
 
+  # Returns the projects this user has reporter (or greater) access to, limited
+  # to at most the given projects.
+  #
+  # This method is useful when you have a list of projects and want to
+  # efficiently check to which of these projects the user has at least reporter
+  # access.
+  def projects_with_reporter_access_limited_to(projects)
+    authorized_projects(Gitlab::Access::REPORTER).where(id: projects)
+  end
+
   def owned_projects
     @owned_projects ||= Project.from_union(
       [
@@ -2097,15 +2095,10 @@ class User < ApplicationRecord
   end
 
   def ci_owned_runners
-    @ci_owned_runners ||= if Feature.enabled?(:optimize_ci_owned_project_runners_query, self)
-                            Ci::Runner.from_union([ci_owned_project_runners, ci_owned_group_runners])
-                          else
-                            Ci::Runner.from_union([
-                              ci_owned_project_runners_from_project_members,
-                              ci_owned_project_runners_from_group_members,
-                              ci_owned_group_runners
-                            ])
-                          end
+    @ci_owned_runners ||= Ci::Runner
+        .from_union([ci_owned_project_runners_from_project_members,
+          ci_owned_project_runners_from_group_members,
+          ci_owned_group_runners])
   end
 
   def owns_runner?(runner)
@@ -2178,15 +2171,23 @@ class User < ApplicationRecord
   end
 
   def merge_request_dashboard_enabled?
-    Feature.enabled?(:merge_request_dashboard, self, type: :beta)
+    Feature.enabled?(:merge_request_dashboard, self, type: :wip)
+  end
+
+  def merge_request_dashboard_author_or_assignee_enabled?
+    ::Feature.enabled?(:merge_request_dashboard_author_or_assignee, self)
   end
 
   def assigned_open_merge_requests_count(force: false)
-    Rails.cache.fetch(['users', id, 'assigned_open_merge_requests_count', merge_request_dashboard_enabled?], force: force, expires_in: COUNT_CACHE_VALIDITY_PERIOD) do
+    Rails.cache.fetch(['users', id, 'assigned_open_merge_requests_count', merge_request_dashboard_enabled?, merge_request_dashboard_author_or_assignee_enabled?], force: force, expires_in: COUNT_CACHE_VALIDITY_PERIOD) do
       params = { state: 'opened', non_archived: true }
 
       if merge_request_dashboard_enabled?
-        params = params.merge(include_assigned: true, author_id: id, or: { reviewer_wildcard: 'none', review_states: %w[reviewed requested_changes], only_reviewer_username: ::Users::Internal.duo_code_review_bot.username })
+        params = params.merge(or: { reviewer_wildcard: 'none', review_states: %w[reviewed requested_changes], only_reviewer_username: ::Users::Internal.duo_code_review_bot.username })
+      end
+
+      if merge_request_dashboard_author_or_assignee_enabled? && merge_request_dashboard_enabled?
+        params = params.merge(include_assigned: true, author_id: id)
       else
         params[:assignee_id] = id
       end
@@ -2239,7 +2240,7 @@ class User < ApplicationRecord
   end
 
   def invalidate_merge_request_cache_counts
-    Rails.cache.delete(['users', id, 'assigned_open_merge_requests_count', merge_request_dashboard_enabled?])
+    Rails.cache.delete(['users', id, 'assigned_open_merge_requests_count', merge_request_dashboard_enabled?, merge_request_dashboard_author_or_assignee_enabled?])
     Rails.cache.delete(['users', id, 'review_requested_open_merge_requests_count', merge_request_dashboard_enabled?])
   end
 
@@ -2597,6 +2598,15 @@ class User < ApplicationRecord
     true
   end
 
+  def has_composite_identity?
+    # Since this is called in a number of places in both Sidekiq and Web,
+    # be extra paranoid that this column exists before reading it. This check
+    # can be removed in GitLab 17.8 or later.
+    return false unless has_attribute?(:composite_identity_enforced)
+
+    composite_identity_enforced
+  end
+
   def uploads_sharding_key
     {}
   end
@@ -2913,27 +2923,6 @@ class User < ApplicationRecord
       .with(cte_project_ids.to_arel)
       .joins(:runner_projects)
       .where('ci_runner_projects.project_id IN (SELECT project_id FROM cte_project_ids)')
-  end
-
-  def ci_owned_project_runners
-    project_ids = project_authorizations.where(access_level: Gitlab::Access::MAINTAINER..).pluck(:project_id)
-
-    # track the size of project_ids to optimise this query further in future
-    track_ci_owned_project_runners_query(project_ids.size)
-
-    # Load all project IDs upfront to handle indirect project access through group invitations
-    # and avoid CTE query when filtering runners for better performance
-    Ci::Runner.belonging_to_project(project_ids)
-  end
-
-  def track_ci_owned_project_runners_query(size_of_project_ids)
-    track_internal_event(
-      'query_ci_owned_project_runners_with_project_ids',
-      user: self,
-      additional_properties: {
-        value: size_of_project_ids
-      }
-    )
   end
 
   def ci_owned_group_runners

@@ -78,7 +78,7 @@ describe('Merge requests sticky header component', () => {
         props: { isImported: true },
       });
 
-      expect(findImportedBadge().exists()).toBe(true);
+      expect(findImportedBadge().props('importableType')).toBe('merge_request');
     });
 
     it('does not render when merge request is not imported', () => {
@@ -92,7 +92,9 @@ describe('Merge requests sticky header component', () => {
 
   describe('submit review', () => {
     it('renders submit review button', () => {
-      createComponent();
+      createComponent({
+        provide: { glFeatures: { improvedReviewExperience: true } },
+      });
 
       expect(wrapper.findComponent(SubmitReviewButton).exists()).toBe(true);
     });

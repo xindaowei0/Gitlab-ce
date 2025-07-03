@@ -33,13 +33,7 @@ You can use Docker commands to build and push container images to your container
      docker push registry.example.com/group/project/image
      ```
 
-## Use GitLab CI/CD
-
-You can use [GitLab CI/CD](../../../ci/_index.md) to build and push container images to the
-Container Registry. You can use CI/CD to test, build, and deploy your project from the container
-image you created.
-
-### Configure your `.gitlab-ci.yml` file
+## Configure your `.gitlab-ci.yml` file
 
 You can configure your `.gitlab-ci.yml` file to build and push container images to the container registry.
 
@@ -56,34 +50,27 @@ You can configure your `.gitlab-ci.yml` file to build and push container images 
 - Don't build directly to the `latest` tag because multiple jobs may be
   happening simultaneously.
 
-### Use a Docker-in-Docker container image
+## Use GitLab CI/CD
 
-You can use your own Docker-in-Docker (DinD)
-container images with the container registry or Dependency Proxy.
+You can use [GitLab CI/CD](../../../ci/_index.md) to build and push container images to the
+Container Registry. You can use CI/CD to test, build, and deploy your project from the container
+image you created.
 
-Use DinD to build, test, and deploy containerized
-applications from your CI/CD pipeline.
+### Use a Docker-in-Docker container image from your container registry
 
-Prerequisites:
+You can use your own container images for Docker-in-Docker.
 
-- Set up [Docker-in-Docker](../../../ci/docker/using_docker_build.md#use-docker-in-docker).
-
-{{< tabs >}}
-
-{{< tab title="From the container registry" >}}
-
-In your `.gitlab-ci.yml` file:
-
-- Update `image` and `services` to point to your registry.
-- Add a service [alias](../../../ci/services/_index.md#available-settings-for-services).
+1. Set up [Docker-in-Docker](../../../ci/docker/using_docker_build.md#use-docker-in-docker).
+1. Update the `image` and `service` to point to your registry.
+1. Add a service [alias](../../../ci/services/_index.md#available-settings-for-services).
 
 Your `.gitlab-ci.yml` should look similar to this:
 
 ```yaml
 build:
-  image: $CI_REGISTRY/group/project/docker:24.0.5
+  image: $CI_REGISTRY/group/project/docker:20.10.16
   services:
-    - name: $CI_REGISTRY/group/project/docker:24.0.5-dind
+    - name: $CI_REGISTRY/group/project/docker:20.10.16-dind
       alias: docker
   stage: build
   script:
@@ -91,32 +78,34 @@ build:
     - docker run my-docker-image /script/to/run/tests
 ```
 
-{{< /tab >}}
+If you forget to set the service alias, the container image can't find the `dind` service,
+and an error like the following is shown:
 
-{{< tab title="With the Dependency Proxy" >}}
+```plaintext
+error during connect: Get http://docker:2376/v1.39/info: dial tcp: lookup docker on 192.168.0.1:53: no such host
+```
 
-In your `.gitlab-ci.yml` file:
+### Use a Docker-in-Docker container image with Dependency Proxy
 
-- Update `image` and `services` to point to your dependency proxy.
-- Add a service [alias](../../../ci/services/_index.md#available-settings-for-services).
+You can use your own container images with Dependency Proxy.
+
+1. Set up [Docker-in-Docker](../../../ci/docker/using_docker_build.md#use-docker-in-docker).
+1. Update the `image` and `service` to point to your registry.
+1. Add a service [alias](../../../ci/services/_index.md#available-settings-for-services).
 
 Your `.gitlab-ci.yml` should look similar to this:
 
 ```yaml
 build:
-  image: ${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}/docker:24.0.5
+  image: ${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}/docker:20.10.16
   services:
-    - name: ${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}/docker:24.0.5-dind
+    - name: ${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}/docker:18.09.7-dind
       alias: docker
   stage: build
   script:
     - docker build -t my-docker-image .
     - docker run my-docker-image /script/to/run/tests
 ```
-
-{{< /tab >}}
-
-{{< /tabs >}}
 
 If you forget to set the service alias, the container image can't find the `dind` service,
 and an error like the following is shown:
@@ -127,14 +116,14 @@ error during connect: Get http://docker:2376/v1.39/info: dial tcp: lookup docker
 
 ## Container registry examples with GitLab CI/CD
 
-If you're using DinD on your runners, your `.gitlab-ci.yml` file should look similar to this:
+If you're using Docker-in-Docker on your runners, your `.gitlab-ci.yml` file should look similar to this:
 
 ```yaml
 build:
-  image: docker:24.0.5
+  image: docker:20.10.16
   stage: build
   services:
-    - docker:24.0.5-dind
+    - docker:20.10.16-dind
   script:
     - echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin
     - docker build -t $CI_REGISTRY/group/project/image:latest .
@@ -145,10 +134,10 @@ You can use [CI/CD variables](../../../ci/variables/_index.md) in your `.gitlab-
 
 ```yaml
 build:
-  image: docker:24.0.5
+  image: docker:20.10.16
   stage: build
   services:
-    - docker:24.0.5-dind
+    - docker:20.10.16-dind
   variables:
     IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG
   script:
@@ -170,9 +159,9 @@ registry and used by subsequent stages, downloading the container image when nee
 
 ```yaml
 default:
-  image: docker:24.0.5
+  image: docker:20.10.16
   services:
-    - docker:24.0.5-dind
+    - docker:20.10.16-dind
   before_script:
     - echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin
 

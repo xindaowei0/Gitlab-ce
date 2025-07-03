@@ -31,14 +31,9 @@ export default {
   },
   computed: {
     tagCountText() {
-      if (
-        isEmpty(this.pageInfo) ||
-        !Number.isInteger(this.pageInfo.total) ||
-        this.pageInfo.total === 0
-      ) {
+      if (isEmpty(this.pageInfo)) {
         return EMPTY_TAG_LABEL;
       }
-
       return tagsCountText(this.pageInfo.total);
     },
   },
