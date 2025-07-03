@@ -703,4 +703,19 @@ RSpec.describe Packages::PackageFile, type: :model, feature_category: :package_r
       package_file
     end
   end
+
+  describe '.preload_pipelines_with_project' do
+    let_it_be(:package) { create(:generic_package) }
+    let_it_be(:pipeline) { create(:ci_pipeline, project: package.project) }
+    let_it_be(:package_file) { create(:package_file, pipelines: [pipeline], package: package) }
+
+    subject(:execute) { described_class.id_in(package_file.id).preload_pipelines_with_project }
+
+    it 'preloads pipelines', :aggregate_failures do
+      record = execute.first
+
+      expect(record.association(:pipelines)).to be_loaded
+      expect(record.pipelines.first.association(:project)).to be_loaded
+    end
+  end
 end
