@@ -489,13 +489,13 @@ export const MR_TOGGLE_REVIEW = {
 
 export const MR_NEXT_UNRESOLVED_DISCUSSION = {
   id: 'mergeRequests.nextUnresolvedDiscussion',
-  description: __('Next open thread'),
+  description: __('Next unresolved thread'),
   defaultKeys: ['n'],
 };
 
 export const MR_PREVIOUS_UNRESOLVED_DISCUSSION = {
   id: 'mergeRequests.previousUnresolvedDiscussion',
-  description: __('Previous open thread'),
+  description: __('Previous unresolved thread'),
   defaultKeys: ['p'],
 };
 
