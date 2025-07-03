@@ -2568,9 +2568,6 @@ msgstr ""
 msgid "AI|Thank you for your feedback."
 msgstr ""
 
-msgid "AI|Thanks for your feedback!"
-msgstr ""
-
 msgid "AI|The container element wasn't found, stopping AI Genie."
 msgstr ""
 
@@ -5835,6 +5832,15 @@ msgstr ""
 msgid "AiAnalytics|the ClickHouse data store is not available"
 msgstr ""
 
+msgid "AiImpactAnalytics|%{codeSuggestionsAcceptedCount} out of %{codeSuggestionsShownCount} code suggestions were accepted in the last 30 days. %{linkStart}Learn more%{linkEnd}."
+msgstr ""
+
+msgid "AiImpactAnalytics|%{duoChatContributorsCount} out of %{duoAssignedUsersCount} GitLab Duo users interacted with Duo Chat in the last 30 days. %{linkStart}Learn more%{linkEnd}."
+msgstr ""
+
+msgid "AiImpactAnalytics|%{duoUsedCount} out of %{duoAssignedUsersCount} GitLab Duo assigned seats used at least one AI feature in the last 30 days. %{linkStart}Learn more%{linkEnd}."
+msgstr ""
+
 msgid "AiImpactAnalytics|Code Suggestions acceptance rate"
 msgstr ""
 
@@ -5865,13 +5871,7 @@ msgstr ""
 msgid "AiImpactAnalytics|Monthly user engagement with GitLab Duo Code Suggestions. Percentage ratio calculated as monthly unique Code Suggestions users / total monthly unique code contributors."
 msgstr ""
 
-msgid "AiImpactAnalytics|Percentage ratio of total Duo seats assigned / Duo seats assigned that interacted with Duo Chat. %{linkStart}Learn more%{linkEnd}."
-msgstr ""
-
-msgid "AiImpactAnalytics|Percentage ratio of total Duo seats assigned / Duo seats assigned that used at least one Duo feature. %{linkStart}Learn more%{linkEnd}."
-msgstr ""
-
-msgid "AiImpactAnalytics|Percentage ratio of total number of code suggestions generated / code suggestions accepted. %{linkStart}Learn more%{linkEnd}."
+msgid "AiImpactAnalytics|No usage data for the selected time range."
 msgstr ""
 
 msgid "AiImpactAnalytics|The usage data may be incomplete due to backend calculations starting after upgrade to GitLab 16.11. For more information, see %{linkStart}epic 12978%{linkEnd}."
@@ -6108,10 +6108,10 @@ msgstr ""
 msgid "AiPowered|Tanuki AI icon"
 msgstr ""
 
-msgid "AiPowered|This setting applies to the whole instance. By turning this on, you accept the %{termsLinkStart}GitLab AI Functionality Terms%{termsLinkEnd} unless your organization has a separate agreement with GitLab governing AI feature usage. Check the %{requirementsLinkStart}eligibility requirements%{requirementsLinkEnd}."
+msgid "AiPowered|This setting applies to the whole instance. Group and project access controls are coming soon.%{br}By turning this on, you accept the %{termsLinkStart}GitLab AI functionality terms%{termsLinkEnd}. Check the %{requirementsLinkStart}eligibility requirements%{requirementsLinkEnd}."
 msgstr ""
 
-msgid "AiPowered|This setting applies to the whole top-level group. By turning this on, you accept the %{termsLinkStart}GitLab AI Functionality Terms%{termsLinkEnd} unless your organization has a separate agreement with GitLab governing AI feature usage. Check the %{requirementsLinkStart}eligibility requirements%{requirementsLinkEnd}."
+msgid "AiPowered|This setting applies to the whole top-level group. Subgroup and project access controls are coming soon.%{br}By turning this on, you accept the %{termsLinkStart}GitLab AI functionality terms%{termsLinkEnd}. Check the %{requirementsLinkStart}eligibility requirements%{requirementsLinkEnd}."
 msgstr ""
 
 msgid "AiPowered|Turn off GitLab Duo Workflow"
@@ -6959,9 +6959,6 @@ msgid "AmazonQ|Off by default"
 msgstr ""
 
 msgid "AmazonQ|On by default"
-msgstr ""
-
-msgid "AmazonQ|Provide feedback on code review"
 msgstr ""
 
 msgid "AmazonQ|Provider URL"
@@ -9364,6 +9361,12 @@ msgid "Authentication with the AI gateway services succeeded."
 msgstr ""
 
 msgid "Author"
+msgstr ""
+
+msgid "Author ID"
+msgstr ""
+
+msgid "Author name"
 msgstr ""
 
 msgid "Author: %{author_name}"
@@ -23522,7 +23525,7 @@ msgstr ""
 msgid "DuoAgentsPlatform|Convert Jenkins to CI"
 msgstr ""
 
-msgid "DuoAgentsPlatform|Could not display logs. Please try again."
+msgid "DuoAgentsPlatform|Could not display logs. Please try again"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Enter the path to your Jenkinsfile."
@@ -24835,6 +24838,15 @@ msgstr ""
 msgid "EnterpriseUsers|The user is already an enterprise user of the group"
 msgstr ""
 
+msgid "Entity ID"
+msgstr ""
+
+msgid "Entity path"
+msgstr ""
+
+msgid "Entity type"
+msgstr ""
+
 msgid "Environment"
 msgstr ""
 
@@ -25726,6 +25738,9 @@ msgstr ""
 msgid "Event '%{event}' of type '%{event_type}' must not start with '%{prefix}'"
 msgstr ""
 
+msgid "Event name"
+msgstr ""
+
 msgid "Event tag (optional)"
 msgstr ""
 
@@ -26528,9 +26543,6 @@ msgid "Failed to load groups and users."
 msgstr ""
 
 msgid "Failed to load groups, users and deploy keys."
-msgstr ""
-
-msgid "Failed to load iterations. Please try again."
 msgstr ""
 
 msgid "Failed to load labels. Please try again."
@@ -29249,9 +29261,6 @@ msgstr ""
 msgid "GlobalSearch|Files"
 msgstr ""
 
-msgid "GlobalSearch|Files count summary"
-msgstr ""
-
 msgid "GlobalSearch|Filters"
 msgstr ""
 
@@ -29441,9 +29450,6 @@ msgstr ""
 msgid "GlobalSearch|Search results are loading"
 msgstr ""
 
-msgid "GlobalSearch|Search results summary"
-msgstr ""
-
 msgid "GlobalSearch|Settings"
 msgstr ""
 
@@ -29458,23 +29464,18 @@ msgstr ""
 msgid "GlobalSearch|Show more"
 msgstr ""
 
-msgid "GlobalSearch|Showing 1 code result for %{term} in %{branchDropdown} of %{ProjectWithGroupPathLink}."
-msgid_plural "GlobalSearch|Showing %{resultsTotal} code results for %{term} in %{branchDropdown} of %{ProjectWithGroupPathLink}."
+msgid "GlobalSearch|Showing 1 code result for %{term}"
+msgid_plural "GlobalSearch|Showing %{resultsTotal} code results for %{term}"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "GlobalSearch|Showing 1 code result for %{term} in group %{groupNameLink}."
-msgid_plural "GlobalSearch|Showing %{resultsTotal} code results for %{term} in group %{groupNameLink}."
+msgid "GlobalSearch|Showing 1 code result for %{term} in %{branchDropdown} of %{ProjectWithGroupPathLink}"
+msgid_plural "GlobalSearch|Showing %{resultsTotal} code results for %{term} in %{branchDropdown} of %{ProjectWithGroupPathLink}"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "GlobalSearch|Showing 1 code result for %{term}."
-msgid_plural "GlobalSearch|Showing %{resultsTotal} code results for %{term}."
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "GlobalSearch|Showing file %{filesFrom} from %{filesTo}"
-msgid_plural "GlobalSearch|Showing %{filesFrom}–%{filesTo} out of %{filesTotal} files"
+msgid "GlobalSearch|Showing 1 code result for %{term} in group %{groupNameLink}"
+msgid_plural "GlobalSearch|Showing %{resultsTotal} code results for %{term} in group %{groupNameLink}"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -31846,6 +31847,9 @@ msgid "IP '%{value}' is not a valid CIDR: IP should be followed by a slash follo
 msgstr ""
 
 msgid "IP Address"
+msgstr ""
+
+msgid "IP address"
 msgstr ""
 
 msgid "IP address expiration time"
@@ -48217,9 +48221,6 @@ msgstr ""
 msgid "Project ID"
 msgstr ""
 
-msgid "Project Security Status"
-msgstr ""
-
 msgid "Project Status"
 msgstr ""
 
@@ -49869,16 +49870,28 @@ msgstr ""
 msgid "PrometheusService|Active"
 msgstr ""
 
+msgid "PrometheusService|IAP_CLIENT_ID.apps.googleusercontent.com"
+msgstr ""
+
 msgid "PrometheusService|Monitor application health with Prometheus metrics and dashboards"
 msgstr ""
 
 msgid "PrometheusService|Select this checkbox to override the auto configuration settings with your own settings."
 msgstr ""
 
+msgid "PrometheusService|The ID of the IAP-secured resource."
+msgstr ""
+
 msgid "PrometheusService|The Prometheus API base URL."
 msgstr ""
 
+msgid "PrometheusService|The contents of the credentials.json file of your service account."
+msgstr ""
+
 msgid "PrometheusService|https://prometheus.example.com/"
+msgstr ""
+
+msgid "PrometheusService|{ \"type\": \"service_account\", \"project_id\": ... }"
 msgstr ""
 
 msgid "Promote"
@@ -61643,6 +61656,9 @@ msgstr ""
 msgid "Target"
 msgstr ""
 
+msgid "Target ID"
+msgstr ""
+
 msgid "Target Path"
 msgstr ""
 
@@ -66278,6 +66294,12 @@ msgstr ""
 msgid "Update %{sourcePath} file"
 msgstr ""
 
+msgid "Update Now"
+msgstr ""
+
+msgid "Update Scheduled…"
+msgstr ""
+
 msgid "Update appearance settings"
 msgstr ""
 
@@ -66297,9 +66319,6 @@ msgid "Update password"
 msgstr ""
 
 msgid "Update password for %{current_name}"
-msgstr ""
-
-msgid "Update scheduled…"
 msgstr ""
 
 msgid "Update selected"
@@ -68643,9 +68662,6 @@ msgstr ""
 msgid "Vulnerabilities"
 msgstr ""
 
-msgid "Vulnerabilities Over Time"
-msgstr ""
-
 msgid "Vulnerabilities over time"
 msgstr ""
 
@@ -70758,9 +70774,6 @@ msgid "WorkItem|Mark as done"
 msgstr ""
 
 msgid "WorkItem|Mark this item as related to: %{workItemType} %{workItemReference}"
-msgstr ""
-
-msgid "WorkItem|Maximum %{maxLimit} statuses reached. Remove a status to add more."
 msgstr ""
 
 msgid "WorkItem|Merged"
