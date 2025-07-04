@@ -139,6 +139,6 @@ module Gitlab
   #
   # @return [Boolean]
   def self.next_rails?
-    Rails.gem_version >= Gem::Version.new("7.2")
+    true
   end
 end

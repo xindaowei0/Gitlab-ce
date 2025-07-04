@@ -31,8 +31,11 @@ export default {
   directives: {
     SafeHtml,
   },
-  inject: ['currentUserId'],
   props: {
+    currentUserId: {
+      type: String,
+      required: true,
+    },
     todo: {
       type: Object,
       required: true,
@@ -61,11 +64,7 @@ export default {
       );
     },
     showAvatarOnNote() {
-      // do not show avatar on duo todo's which were authored by the user
-      return (
-        !DUO_ACCESS_GRANTED_ACTIONS.includes(this.todo.action) ||
-        this.todo.author.id !== this.currentUserId
-      );
+      return !DUO_ACCESS_GRANTED_ACTIONS.includes(this.todo.action);
     },
     author() {
       if (this.isHiddenBySaml) {
@@ -159,7 +158,9 @@ export default {
       }
 
       if (DUO_ACCESS_GRANTED_ACTIONS.includes(this.todo.action)) {
-        name = this.todo.body;
+        name = s__(
+          'Todos|You now have access to AI-powered features. Learn how to set up Code Suggestions and Chat in your IDE',
+        );
       }
 
       if (!name) {
@@ -181,7 +182,7 @@ export default {
 <template>
   <div class="gl-flex gl-items-start gl-px-2" data-testid="todo-item-container">
     <div v-if="showAvatarOnNote" class="gl-mr-3 gl-hidden sm:gl-inline-block">
-      <gl-avatar-link :href="author.webUrl" aria-hidden="true" tabindex="-1" class="gl-flex">
+      <gl-avatar-link :href="author.webUrl" aria-hidden="true" tabindex="-1">
         <gl-avatar :size="24" :src="author.avatarUrl" role="none" />
       </gl-avatar-link>
     </div>
@@ -201,6 +202,8 @@ export default {
         {{ actionName }}
       </span>
       <span v-if="noteText" v-safe-html="noteText"></span>
+
+      <!-- TODO: AI? Review summary here: https://gitlab.com/gitlab-org/gitlab/-/work_items/483061 -->
     </div>
   </div>
 </template>

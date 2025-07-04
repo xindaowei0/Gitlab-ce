@@ -414,7 +414,7 @@ class MergeRequest < ApplicationRecord
     preload_routables.preload(
       :assignees, :author, :unresolved_notes, :labels, :milestone,
       :timelogs, :latest_merge_request_diff, :reviewers,
-      :merge_schedule, :merge_user,
+      :merge_schedule,
       target_project: [:project_feature, :project_setting],
       metrics: [:latest_closed_by, :merged_by]
     )
@@ -499,28 +499,6 @@ class MergeRequest < ApplicationRecord
         .where(reviewers[:user_id].not_eq(user.id))
         .arel
         .exists
-    )
-  end
-
-  scope :with_valid_or_no_reviewers, ->(states, user) do
-    reviewers = Arel::Table.new("#{to_ability_name}_reviewers")
-
-    valid_states_expr = reviewers_subquery
-      .where(reviewers[:user_id].not_eq(user.id))
-      .where(reviewers[:state].in(states))
-      .exists
-
-    no_reviewers_expr = reviewers_subquery.exists.not
-
-    only_user_expr = reviewers_subquery
-      .where(reviewers[:user_id].not_eq(user.id))
-      .exists
-      .not
-
-    where(
-      valid_states_expr
-        .or(no_reviewers_expr)
-        .or(only_user_expr.and(valid_states_expr.not))
     )
   end
 
@@ -618,8 +596,7 @@ class MergeRequest < ApplicationRecord
       .pick(MergeRequest::Metrics.time_to_merge_expression)
   end
 
-  alias_method :project, :target_project
-  alias_method :project=, :target_project=
+  alias_attribute :project, :target_project
   alias_attribute :project_id, :target_project_id
 
   # Currently, `merge_when_pipeline_succeeds` column is used as a flag
@@ -985,7 +962,7 @@ class MergeRequest < ApplicationRecord
     end
   end
 
-  def latest_diffs(diff_options = {})
+  def latest_diffs
     diff = diffable_merge_ref? ? merge_head_diff : merge_request_diff
 
     diff.diffs(diff_options)
@@ -1348,7 +1325,6 @@ class MergeRequest < ApplicationRecord
 
     clear_memoization(:source_branch_head)
     clear_memoization(:target_branch_head)
-    clear_memoization(:diff_stats)
   end
 
   def reload_diff_if_branch_changed
@@ -1679,7 +1655,7 @@ class MergeRequest < ApplicationRecord
   def closes_issues(current_user = self.author)
     if target_branch == project.default_branch
       messages = [title, description]
-      messages.concat(commits(load_from_gitaly: true).map(&:safe_message)) if merge_request_diff.persisted?
+      messages.concat(commits(load_from_gitaly: Feature.enabled?(:commits_from_gitaly, target_project)).map(&:safe_message)) if merge_request_diff.persisted?
 
       Gitlab::ClosingIssueExtractor.new(project, current_user)
         .closed_by_message(messages.join("\n"))
@@ -1701,7 +1677,7 @@ class MergeRequest < ApplicationRecord
     visible_notes = user.can?(:read_internal_note, project) ? notes : notes.not_internal
 
     messages = [title, description, *visible_notes.pluck(:note)]
-    messages += commits(load_from_gitaly: true).map(&:safe_message) if merge_request_diff.persisted?
+    messages += commits(load_from_gitaly: Feature.enabled?(:commits_from_gitaly, target_project)).map(&:safe_message) if merge_request_diff.persisted?
 
     ext = Gitlab::ReferenceExtractor.new(project, user)
     ext.analyze(messages.join("\n"))
@@ -1786,7 +1762,7 @@ class MergeRequest < ApplicationRecord
   # Returns the oldest multi-line commit
   def first_multiline_commit
     strong_memoize(:first_multiline_commit) do
-      recent_commits(load_from_gitaly: true).without_merge_commits.reverse_each.find(&:description?)
+      recent_commits(load_from_gitaly: Feature.enabled?(:commits_from_gitaly, target_project)).without_merge_commits.reverse_each.find(&:description?)
     end
   end
 
@@ -2028,7 +2004,7 @@ class MergeRequest < ApplicationRecord
 
   def has_terraform_reports?
     if Feature.enabled?(:show_child_reports_in_mr_page, project)
-      !!diff_head_pipeline&.complete_and_has_self_or_descendant_reports?(Ci::JobArtifact.of_report_type(:terraform))
+      diff_head_pipeline&.latest_report_builds_in_self_and_project_descendants(Ci::JobArtifact.of_report_type(:terraform))&.any?
     else
       diff_head_pipeline&.has_reports?(Ci::JobArtifact.of_report_type(:terraform))
     end
@@ -2316,33 +2292,22 @@ class MergeRequest < ApplicationRecord
     end
   end
 
-  def comparison_base_pipeline(service_class)
-    target_shas = [
-      diff_head_pipeline&.target_sha,
-      diff_base_sha,
-      diff_start_sha
-    ]
+  # Overridden in EE
+  def use_merge_base_pipeline_for_comparison?(_)
+    false
+  end
 
-    target_shas
-      .compact
-      .lazy
-      .filter_map { |sha| target_branch_pipelines_for(sha: sha).last }
-      .first
+  def comparison_base_pipeline(service_class)
+    (use_merge_base_pipeline_for_comparison?(service_class) && merge_base_pipeline) || base_pipeline
+  end
+
+  def base_pipeline
+    @base_pipeline ||= base_pipelines.last
   end
 
   def merge_base_pipeline
-    target_sha = diff_head_pipeline&.target_sha
-
-    return unless target_sha
-
-    target_branch_pipelines_for(sha: target_sha).last
+    @merge_base_pipeline ||= merge_base_pipelines.last
   end
-  strong_memoize_attr :merge_base_pipeline
-
-  def base_pipeline
-    target_branch_pipelines_for(sha: diff_base_sha).last
-  end
-  strong_memoize_attr :base_pipeline
 
   def discussions_rendered_on_frontend?
     true
@@ -2598,6 +2563,16 @@ class MergeRequest < ApplicationRecord
   end
 
   private
+
+  def merge_base_pipelines
+    return ::Ci::Pipeline.none unless diff_head_pipeline&.target_sha
+
+    target_branch_pipelines_for(sha: diff_head_pipeline.target_sha)
+  end
+
+  def base_pipelines
+    target_branch_pipelines_for(sha: diff_base_sha)
+  end
 
   def target_branch_pipelines_for(sha:)
     project.ci_pipelines
