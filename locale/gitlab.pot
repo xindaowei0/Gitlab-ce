@@ -4116,10 +4116,16 @@ msgstr ""
 msgid "AdminAIPoweredFeatures|Add self-hosted model"
 msgstr ""
 
-msgid "AdminAIPoweredFeatures|An AI assistant that provides real-time guidance helping users accomplish tasks like generate commit messages and merge request descriptions, without Chat. %{linkStart}Learn more.%{linkEnd}"
+msgid "AdminAIPoweredFeatures|An AI assistant that provides real-time guidance helping users accomplish tasks during the lifecycle of a merge request. %{linkStart}Learn more.%{linkEnd}"
 msgstr ""
 
 msgid "AdminAIPoweredFeatures|An AI assistant that provides real-time guidance helping users understand code, generate tests, and boost collaboration, using Chat. %{linkStart}Learn more.%{linkEnd}"
+msgstr ""
+
+msgid "AdminAIPoweredFeatures|An AI assistant that provides real-time guidance in working with issues. %{linkStart}Learn more.%{linkEnd}"
+msgstr ""
+
+msgid "AdminAIPoweredFeatures|An AI assistant that provides real-time guidance when working with non-chat features. %{linkStart}Learn more.%{linkEnd}"
 msgstr ""
 
 msgid "AdminAIPoweredFeatures|An error occurred while loading the AI feature settings. Please try again."
@@ -4150,6 +4156,12 @@ msgid "AdminAIPoweredFeatures|GitLab Default"
 msgstr ""
 
 msgid "AdminAIPoweredFeatures|GitLab Duo Chat"
+msgstr ""
+
+msgid "AdminAIPoweredFeatures|GitLab Duo for issues"
+msgstr ""
+
+msgid "AdminAIPoweredFeatures|GitLab Duo for merge requests"
 msgstr ""
 
 msgid "AdminAIPoweredFeatures|Model"
