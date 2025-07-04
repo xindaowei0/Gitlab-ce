@@ -1,5 +1,5 @@
 ---
-stage: AI-powered
+stage: Foundations
 group: Global Search
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Exact code search
@@ -15,7 +15,7 @@ title: Exact code search
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/105049) as a [beta](../../policy/development_stages_support.md#beta) in GitLab 15.9 [with flags](../../administration/feature_flags/_index.md) named `index_code_with_zoekt` and `search_code_with_zoekt`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/105049) as a [beta](../../policy/development_stages_support.md#beta) in GitLab 15.9 [with flags](../../administration/feature_flags.md) named `index_code_with_zoekt` and `search_code_with_zoekt`. Disabled by default.
 - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/388519) in GitLab 16.6.
 - Feature flags `index_code_with_zoekt` and `search_code_with_zoekt` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/148378) in GitLab 17.1.
 
@@ -25,8 +25,6 @@ title: Exact code search
 
 This feature is in [beta](../../policy/development_stages_support.md#beta) and subject to change without notice.
 For more information, see [epic 9404](https://gitlab.com/groups/gitlab-org/-/epics/9404).
-To provide feedback on this feature, leave a comment on
-[issue 420920](https://gitlab.com/gitlab-org/gitlab/-/issues/420920).
 
 {{< /alert >}}
 
@@ -47,36 +45,11 @@ and is used by default in groups where the feature is enabled.
 In user preferences, you can [disable exact code search](../profile/preferences.md#disable-exact-code-search)
 to use [advanced search](advanced_search.md) instead.
 
-## Available scopes
-
-Scopes describe the type of data you're searching.
-The following scopes are available for exact code search:
-
-| Scope | Global <sup>1</sup>                | Group                                       | Project |
-|-------|:----------------------------------:|:-------------------------------------------:|:-------:|
-| Code  | {{< icon name="dash-circle" >}} No | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes |
-
-**Footnotes**:
-
-1. An administrator can [disable global search scopes](_index.md#disable-global-search-scopes).
-   On GitLab Self-Managed, an administrator can enable global search
-   with the [`zoekt_cross_namespace_search`](exact_code_search.md#global-code-search) feature flag.
-
-## Use exact code search
-
-To use exact code search:
-
-1. On the left sidebar, select **Search or go to**.
-1. In the search box, enter your search term.
-1. On the left sidebar, select **Code**.
-
-You can also use exact code search in a project or group.
-
 ## Zoekt search API
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/143666) in GitLab 16.9 [with a flag](../../administration/feature_flags/_index.md) named `zoekt_search_api`. Enabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/143666) in GitLab 16.9 [with a flag](../../administration/feature_flags.md) named `zoekt_search_api`. Enabled by default.
 
 {{< /history >}}
 
@@ -99,7 +72,7 @@ To request access to this feature, contact GitLab.
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/147077) in GitLab 16.11 [with a flag](../../administration/feature_flags/_index.md) named `zoekt_cross_namespace_search`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/147077) in GitLab 16.11 [with a flag](../../administration/feature_flags.md) named `zoekt_cross_namespace_search`. Disabled by default.
 
 {{< /history >}}
 
@@ -120,15 +93,15 @@ When this feature is enabled for instances with more than 20,000 projects, your 
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/434417) in GitLab 16.8 [with a flag](../../administration/feature_flags/_index.md) named `zoekt_exact_search`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/434417) in GitLab 16.8 [with a flag](../../administration/feature_flags.md) named `zoekt_exact_search`. Disabled by default.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/436457) in GitLab 17.3. Feature flag `zoekt_exact_search` removed.
 
 {{< /history >}}
 
 GitLab has two search modes:
 
-- **Exact match mode**: returns results that exactly match the query.
-- **Regular expression mode**: supports regular and boolean expressions.
+- **Exact match mode:** returns results that exactly match the query.
+- **Regular expression mode:** supports regular and boolean expressions.
 
 The exact match mode is used by default.
 To switch to the regular expression mode, to the right of the search box,
@@ -159,9 +132,9 @@ This table shows some example queries for exact match and regular expression mod
 
 ## Known issues
 
-- You can search only files smaller than 1 MB with less than `20_000` trigrams.
+- You can only search files smaller than 1 MB with less than `20_000` trigrams.
   For more information, see [issue 455073](https://gitlab.com/gitlab-org/gitlab/-/issues/455073).
-- You can use exact code search only on the default branch of a project.
+- You can use exact code search on the default branch of a project only.
   For more information, see [issue 403307](https://gitlab.com/gitlab-org/gitlab/-/issues/403307).
 - Multiple matches on a single line are counted as one result.
   For more information, see [issue 514526](https://gitlab.com/gitlab-org/gitlab/-/issues/514526).
