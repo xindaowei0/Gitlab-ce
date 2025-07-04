@@ -36,6 +36,20 @@ export const initCommitsRefSwitcher = () => {
 
   const { projectId, ref, commitsPath, refType, treePath } = el.dataset;
   const commitsPathPrefix = commitsPath.match(COMMITS_PATH_REGEX)?.[0];
+  const encodedRef = encodeURIComponent(ref);
+
+  // Check if current URL needs to be redirected to properly encoded version
+  if (ref !== encodedRef) {
+    const currentUrl = window.location.pathname;
+
+    // Check if current URL contains unescaped ref and needs to be updated
+    if (currentUrl.includes(`/-/commits/${ref}`)) {
+      const newUrl = currentUrl.replace(`/-/commits/${ref}`, `/-/commits/${encodedRef}`);
+      const queryString = window.location.search;
+      visitUrl(newUrl + queryString);
+      return false;
+    }
+  }
 
   const generateRefDestinationUrl = (selectedRef, selectedRefType) => {
     const selectedRefURI = selectedRef ? encodeURIComponent(selectedRef) : '';
