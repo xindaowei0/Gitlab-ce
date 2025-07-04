@@ -20,6 +20,8 @@ module Gitlab
       def execute
         logger.info("Altering sequences with minval: #{minval}, maxval: #{maxval}")
 
+        connection.execute(alter_new_sequences_range_function)
+
         sequences.each do |sequence|
           # Ensures sequence will not provide already existing IDs
           if minval <= sequence.last_value.to_i
@@ -40,7 +42,6 @@ module Gitlab
 
         return if sequence_names.present? # Below event trigger is needed only while loading the Db.
 
-        connection.execute(alter_new_sequences_range_function)
         connection.execute(alter_new_sequences_range_trigger)
       end
 
