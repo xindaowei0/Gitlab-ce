@@ -52,6 +52,7 @@ class NamespaceSetting < ApplicationRecord
   validates :enabled_git_access_protocol, inclusion: { in: enabled_git_access_protocols.keys }
   validates :default_branch_protection_defaults, json_schema: { filename: 'default_branch_protection_defaults' }
   validates :default_branch_protection_defaults, bytesize: { maximum: -> { DEFAULT_BRANCH_PROTECTIONS_DEFAULT_MAX_SIZE } }
+  validate :validate_enterprise_bypass_expiry, if: :allow_enterprise_bypass_placeholder_confirmation?
 
   sanitizes! :default_branch_name
 
@@ -148,7 +149,22 @@ class NamespaceSetting < ApplicationRecord
     super
   end
 
+  def enterprise_placeholder_bypass_enabled?
+    allow_enterprise_bypass_placeholder_confirmation? && enterprise_bypass_expires_at.present? && enterprise_bypass_expires_at.future?
+  end
+
   private
+
+  def validate_enterprise_bypass_expiry
+    if enterprise_bypass_expires_at.blank?
+      errors.add(:enterprise_bypass_expires_at, "is required when bypass is enabled")
+      return
+    end
+
+    return unless enterprise_bypass_expires_at <= Time.current
+
+    errors.add(:enterprise_bypass_expires_at, "must be a future date")
+  end
 
   def set_pipeline_variables_default_role
     return if Gitlab::CurrentSettings.pipeline_variables_default_allowed

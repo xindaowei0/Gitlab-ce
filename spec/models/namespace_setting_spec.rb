@@ -204,6 +204,70 @@ RSpec.describe NamespaceSetting, feature_category: :groups_and_projects, type: :
         it { is_expected.to allow_value({ name: value }).for(:default_branch_protection_defaults) }
       end
     end
+
+    context 'when allow_enterprise_bypass_placeholder_confirmation is true' do
+      before do
+        namespace_settings.allow_enterprise_bypass_placeholder_confirmation = true
+      end
+
+      it { expect(namespace_settings).not_to allow_value(nil).for(:enterprise_bypass_expires_at) }
+      it { expect(namespace_settings).not_to allow_value('').for(:enterprise_bypass_expires_at) }
+      it { expect(namespace_settings).not_to allow_value(1.day.ago).for(:enterprise_bypass_expires_at) }
+      it { expect(namespace_settings).not_to allow_value(Time.current).for(:enterprise_bypass_expires_at) }
+
+      it { expect(namespace_settings).to allow_value(1.day.from_now).for(:enterprise_bypass_expires_at) }
+      it { expect(namespace_settings).to allow_value(30.days.from_now).for(:enterprise_bypass_expires_at) }
+    end
+
+    context 'when allow_enterprise_bypass_placeholder_confirmation is false' do
+      before do
+        namespace_settings.allow_enterprise_bypass_placeholder_confirmation = false
+      end
+
+      it { expect(namespace_settings).to allow_value(nil).for(:enterprise_bypass_expires_at) }
+      it { expect(namespace_settings).to allow_value('').for(:enterprise_bypass_expires_at) }
+      it { expect(namespace_settings).to allow_value(1.day.ago).for(:enterprise_bypass_expires_at) }
+      it { expect(namespace_settings).to allow_value(Time.current).for(:enterprise_bypass_expires_at) }
+    end
+  end
+
+  describe '#enterprise_placeholder_bypass_enabled?' do
+    subject { namespace_settings.enterprise_placeholder_bypass_enabled? }
+
+    before do
+      namespace_settings.assign_attributes(
+        allow_enterprise_bypass_placeholder_confirmation: enterprise_bypass_placeholder_confirmation,
+        enterprise_bypass_expires_at: expire_at_value
+      )
+    end
+
+    let(:enterprise_bypass_placeholder_confirmation) { true }
+    let(:expire_at_value) { nil }
+
+    context 'when bypass is enabled with future expiry' do
+      let(:expire_at_value) { 30.days.from_now }
+
+      it { is_expected.to be true }
+    end
+
+    context 'when bypass is enabled but expired' do
+      let(:expire_at_value) { 1.day.ago }
+
+      it { is_expected.to be false }
+    end
+
+    context 'when bypass is disabled' do
+      let(:enterprise_bypass_placeholder_confirmation) { false }
+      let(:expire_at_value) { 30.days.from_now }
+
+      it { is_expected.to be false }
+    end
+
+    context 'when bypass is enabled without expiry date' do
+      let(:expire_at_value) { nil }
+
+      it { is_expected.to be false }
+    end
   end
 
   describe '#prevent_sharing_groups_outside_hierarchy' do
