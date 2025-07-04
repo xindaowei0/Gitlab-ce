@@ -1,7 +1,8 @@
 <script>
 import { GlAlert, GlButton, GlFormCheckbox, GlTooltipDirective } from '@gitlab/ui';
 import $ from 'jquery';
-import { mapActions, mapState } from 'pinia';
+// eslint-disable-next-line no-restricted-imports
+import { mapActions, mapGetters, mapState } from 'vuex';
 import { createAlert } from '~/alert';
 import { STATUS_CLOSED, STATUS_MERGED, STATUS_OPEN, STATUS_REOPENED } from '~/issues/constants';
 import { detectAndConfirmSensitiveTokens } from '~/lib/utils/secret_detection';
@@ -18,12 +19,13 @@ import HelpIcon from '~/vue_shared/components/help_icon/help_icon.vue';
 import { trackSavedUsingEditor } from '~/vue_shared/components/markdown/tracking';
 import glAbilitiesMixin from '~/vue_shared/mixins/gl_abilities_mixin';
 import { fetchUserCounts } from '~/super_sidebar/user_counts_fetch';
+
 import { badgeState } from '~/merge_requests/badge_state';
-import { useNotes } from '~/notes/store/legacy_notes';
 import * as constants from '../constants';
 import eventHub from '../event_hub';
 import { COMMENT_FORM } from '../i18n';
 import { createNoteErrorMessages, isSlashCommand } from '../utils';
+
 import issuableStateMixin from '../mixins/issuable_state';
 import CommentFieldLayout from './comment_field_layout.vue';
 import CommentTypeDropdown from './comment_type_dropdown.vue';
@@ -78,15 +80,16 @@ export default {
     };
   },
   computed: {
-    ...mapState(useNotes, [
-      'isToggleStateButtonLoading',
+    ...mapGetters([
       'getCurrentUserLastNote',
-      'getNoteableData',
-      'getNotesData',
       'getUserData',
+      'getNoteableData',
+      'getNoteableDataByProp',
+      'getNotesData',
       'openState',
       'hasDrafts',
     ]),
+    ...mapState(['isToggleStateButtonLoading']),
     autocompleteDataSources() {
       return gl.GfmAutoComplete?.dataSources;
     },
@@ -95,7 +98,6 @@ export default {
         [constants.ISSUE_NOTEABLE_TYPE]: this.$options.i18n.issue,
         [constants.EPIC_NOTEABLE_TYPE]: this.$options.i18n.epic,
         [constants.MERGE_REQUEST_NOTEABLE_TYPE]: this.$options.i18n.mergeRequest,
-        [constants.INCIDENT_NOTEABLE_TYPE]: this.$options.i18n.incident,
       };
 
       const noteableTypeKey =
@@ -217,7 +219,7 @@ export default {
     });
   },
   methods: {
-    ...mapActions(useNotes, [
+    ...mapActions([
       'saveNote',
       'removePlaceholderNotes',
       'closeIssuable',
@@ -396,6 +398,7 @@ export default {
               :is-internal-note="noteIsInternal"
               :note="note"
               :noteable-data="getNoteableData"
+              :noteable-type="noteableType"
             >
               <markdown-editor
                 ref="markdownEditor"

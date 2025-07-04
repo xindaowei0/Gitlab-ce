@@ -6,9 +6,9 @@ identifiers:
 - user
 additional_properties:
   label:
-    description: Tab name (e.g. "contributed")
+    description: Tab name (e.g. "Contributed")
   property:
-    description: Role integer value
+    description: Role
 product_group: organizations
 product_categories:
 - groups_and_projects

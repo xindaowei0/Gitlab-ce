@@ -6,7 +6,7 @@ RSpec.describe ActiveContext::Preprocessors::Embeddings do
       include ::ActiveContext::Preprocessors::Embeddings
 
       add_preprocessor :embeddings do |refs|
-        apply_embeddings(refs: refs, content_method: :embedding_content, unit_primitive: 'test_unit_primitive')
+        apply_embeddings(refs: refs, target_field: :embedding, content_method: :embedding_content)
       end
 
       def embedding_content
@@ -15,38 +15,32 @@ RSpec.describe ActiveContext::Preprocessors::Embeddings do
     end
   end
 
-  let(:preprocessed_result) { ActiveContext::Reference.preprocess_references([reference]) }
-
   let(:reference) { reference_class.new(collection_id: collection_id, routing: partition, args: object_id) }
 
   let(:mock_adapter) { double }
-  let(:mock_collection) { double(name: collection_name, partition_for: partition, include_ref_fields: true) }
+  let(:mock_collection) { double(name: collection_name, partition_for: partition) }
   let(:mock_object) { double(id: object_id) }
   let(:mock_relation) { double(find_by: mock_object) }
-  let(:mock_embedding_version) { { field: :embedding, model: nil, class: Test::Embeddings, batch_size: 10 } }
 
   let(:partition) { 2 }
   let(:collection_id) { 1 }
   let(:object_id) { 5 }
   let(:collection_name) { 'mock_collection' }
   let(:vectors) { [1.0, 2.0] }
-  let(:unit_primitive) { 'test_unit_primitive' }
   let(:vertex_blank_error) { StandardError.new('The text content is empty.') }
 
   before do
     allow(ActiveContext).to receive(:adapter).and_return(mock_adapter)
     allow(ActiveContext::CollectionCache).to receive(:fetch).and_return(mock_collection)
     allow(reference_class).to receive(:model_klass).and_return(mock_relation)
-    allow(reference).to receive(:embedding_versions).and_return([mock_embedding_version])
-    allow(Test::Embeddings).to receive(:generate_embeddings) do |contents, **_kwargs|
+    allow(ActiveContext::Embeddings).to receive(:generate_embeddings) do |contents|
       raise vertex_blank_error if contents.any?(&:nil?) # this is what vertex returns when the content is empty
 
       Array.new(contents.size, vectors)
     end
-    allow(ActiveContext::Logger).to receive(:retryable_exception)
   end
 
-  subject(:preprocessed_reference) { preprocessed_result[:successful].first }
+  subject(:preprocessed_reference) { ActiveContext::Reference.preprocess_references([reference]).first }
 
   describe '.apply_embeddings' do
     context 'when :content_method is passed and defined' do
@@ -62,14 +56,8 @@ RSpec.describe ActiveContext::Preprocessors::Embeddings do
         end
 
         it 'generates and sets embeddings for each document' do
-          expect(Test::Embeddings).to receive(:generate_embeddings)
-            .once
-            .with(
-              ['Some content'],
-              model: nil,
-              unit_primitive: unit_primitive,
-              batch_size: 10
-            ).and_return([vectors])
+          expect(ActiveContext::Embeddings).to receive(:generate_embeddings)
+            .once.with(['Some content']).and_return([vectors])
 
           expect(preprocessed_reference.documents).to match_array([{ embedding: vectors }])
         end
@@ -93,14 +81,8 @@ RSpec.describe ActiveContext::Preprocessors::Embeddings do
             end
 
             it 'generates and sets embeddings for each document' do
-              expect(Test::Embeddings).to receive(:generate_embeddings)
-                .once
-                .with(
-                  ['Other content'],
-                  model: nil,
-                  unit_primitive: unit_primitive,
-                  batch_size: 10
-                ).and_return([vectors])
+              expect(ActiveContext::Embeddings).to receive(:generate_embeddings)
+                .once.with(['Other content']).and_return([vectors])
 
               expect(preprocessed_reference.documents).to match_array([{ embedding: vectors }])
             end
@@ -122,14 +104,8 @@ RSpec.describe ActiveContext::Preprocessors::Embeddings do
             end
 
             it 'generates and sets embeddings for each document' do
-              expect(Test::Embeddings).to receive(:generate_embeddings)
-                .once
-                .with(
-                  ['Some content'],
-                  model: nil,
-                  unit_primitive: unit_primitive,
-                  batch_size: 10
-                ).and_return([vectors])
+              expect(ActiveContext::Embeddings).to receive(:generate_embeddings)
+                .once.with(['Some content']).and_return([vectors])
 
               expect(preprocessed_reference.documents).to match_array([{ embedding: vectors }])
             end
@@ -141,8 +117,8 @@ RSpec.describe ActiveContext::Preprocessors::Embeddings do
                 include ::ActiveContext::Preprocessors::Embeddings
 
                 add_preprocessor :embeddings do |refs|
-                  apply_embeddings(refs: refs, content_method: :embedding_content, remove_content: false,
-                    unit_primitive: 'test_unit_primitive')
+                  apply_embeddings(refs: refs, target_field: :embedding,
+                    content_method: :embedding_content, remove_content_field: false)
                 end
 
                 def embedding_content
@@ -167,8 +143,8 @@ RSpec.describe ActiveContext::Preprocessors::Embeddings do
               include ::ActiveContext::Preprocessors::Embeddings
 
               add_preprocessor :embeddings do |refs|
-                apply_embeddings(refs: refs, content_field: :other_field, content_method: :embedding_content,
-                  unit_primitive: 'test_unit_primitive')
+                apply_embeddings(refs: refs, target_field: :embedding,
+                  content_field: :other_field, content_method: :embedding_content)
               end
 
               def embedding_content
@@ -193,14 +169,8 @@ RSpec.describe ActiveContext::Preprocessors::Embeddings do
             end
 
             it 'generates and sets embeddings for each document' do
-              expect(Test::Embeddings).to receive(:generate_embeddings)
-                .once
-                .with(
-                  ['Some other content'],
-                  model: nil,
-                  unit_primitive: unit_primitive,
-                  batch_size: 10
-                ).and_return([vectors])
+              expect(ActiveContext::Embeddings).to receive(:generate_embeddings)
+                .once.with(['Some other content']).and_return([vectors])
 
               expect(preprocessed_reference.documents).to match_array([{ embedding: vectors }])
             end
@@ -222,14 +192,8 @@ RSpec.describe ActiveContext::Preprocessors::Embeddings do
             end
 
             it 'generates and sets embeddings for each document' do
-              expect(Test::Embeddings).to receive(:generate_embeddings)
-                .once
-                .with(
-                  ['Some content'],
-                  model: nil,
-                  unit_primitive: unit_primitive,
-                  batch_size: 10
-                ).and_return([vectors])
+              expect(ActiveContext::Embeddings).to receive(:generate_embeddings)
+                .once.with(['Some content']).and_return([vectors])
 
               expect(preprocessed_reference.documents).to match_array([{ embedding: vectors }])
             end
@@ -241,8 +205,8 @@ RSpec.describe ActiveContext::Preprocessors::Embeddings do
                 include ::ActiveContext::Preprocessors::Embeddings
 
                 add_preprocessor :embeddings do |refs|
-                  apply_embeddings(refs: refs, content_field: :other_field, content_method: :embedding_content,
-                    remove_content: false, unit_primitive: 'test_unit_primitive')
+                  apply_embeddings(refs: refs, target_field: :embedding,
+                    content_field: :other_field, content_method: :embedding_content, remove_content_field: false)
                 end
 
                 def embedding_content
@@ -270,8 +234,7 @@ RSpec.describe ActiveContext::Preprocessors::Embeddings do
           include ::ActiveContext::Preprocessors::Embeddings
 
           add_preprocessor :embeddings do |refs|
-            apply_embeddings(refs: refs, content_method: :embedding_content,
-              unit_primitive: 'test_unit_primitive')
+            apply_embeddings(refs: refs, target_field: :embedding, content_method: :embedding_content)
           end
         end
       end
@@ -281,7 +244,7 @@ RSpec.describe ActiveContext::Preprocessors::Embeddings do
       end
 
       it 'does not generate embeddings' do
-        expect(Test::Embeddings).not_to receive(:generate_embeddings)
+        expect(ActiveContext::Embeddings).not_to receive(:generate_embeddings)
 
         expect(preprocessed_reference.documents).to be_empty
       end
@@ -293,7 +256,7 @@ RSpec.describe ActiveContext::Preprocessors::Embeddings do
           include ::ActiveContext::Preprocessors::Embeddings
 
           add_preprocessor :embeddings do |refs|
-            apply_embeddings(refs: refs, unit_primitive: 'test_unit_primitive')
+            apply_embeddings(refs: refs, target_field: :embedding)
           end
         end
       end
@@ -304,7 +267,7 @@ RSpec.describe ActiveContext::Preprocessors::Embeddings do
         end
 
         it 'does not generate embeddings' do
-          expect(Test::Embeddings).not_to receive(:generate_embeddings)
+          expect(ActiveContext::Embeddings).not_to receive(:generate_embeddings)
 
           expect(preprocessed_reference.documents).to be_empty
         end
@@ -322,14 +285,8 @@ RSpec.describe ActiveContext::Preprocessors::Embeddings do
             end
 
             it 'generates and sets embeddings for each document' do
-              expect(Test::Embeddings).to receive(:generate_embeddings)
-                .once
-                .with(
-                  ['Other content'],
-                  model: nil,
-                  unit_primitive: unit_primitive,
-                  batch_size: 10
-                ).and_return([vectors])
+              expect(ActiveContext::Embeddings).to receive(:generate_embeddings)
+                .once.with(['Other content']).and_return([vectors])
 
               expect(preprocessed_reference.documents).to match_array([{ embedding: vectors }])
             end
@@ -341,11 +298,9 @@ RSpec.describe ActiveContext::Preprocessors::Embeddings do
             end
 
             it 'raises and logs an error because the embedding content cannot be blank' do
-              expect(ActiveContext::Logger).to receive(:retryable_exception).with(vertex_blank_error, refs: anything)
+              expect(ActiveContext::ErrorHandler).to receive(:log_and_raise_error).with(vertex_blank_error).once
 
-              expect { preprocessed_result }.not_to change { reference.documents.count }
-              expect(preprocessed_result[:successful]).to be_empty
-              expect(preprocessed_result[:failed]).to eq([reference])
+              expect { preprocessed_reference }.not_to change { reference.documents.count }
             end
           end
         end
@@ -356,8 +311,7 @@ RSpec.describe ActiveContext::Preprocessors::Embeddings do
               include ::ActiveContext::Preprocessors::Embeddings
 
               add_preprocessor :embeddings do |refs|
-                apply_embeddings(refs: refs, content_field: :other_field,
-                  unit_primitive: 'test_unit_primitive')
+                apply_embeddings(refs: refs, target_field: :embedding, content_field: :other_field)
               end
             end
           end
@@ -372,13 +326,8 @@ RSpec.describe ActiveContext::Preprocessors::Embeddings do
             end
 
             it 'generates and sets embeddings for each document' do
-              expect(Test::Embeddings).to receive(:generate_embeddings)
-                .once.with(
-                  ['Some other content'],
-                  model: nil,
-                  unit_primitive: unit_primitive,
-                  batch_size: 10
-                ).and_return([vectors])
+              expect(ActiveContext::Embeddings).to receive(:generate_embeddings)
+                .once.with(['Some other content']).and_return([vectors])
 
               expect(preprocessed_reference.documents).to match_array([{ embedding: vectors }])
             end
@@ -390,38 +339,11 @@ RSpec.describe ActiveContext::Preprocessors::Embeddings do
             end
 
             it 'raises and logs an error because the embedding content cannot be blank' do
-              expect(ActiveContext::Logger).to receive(:retryable_exception).with(vertex_blank_error, refs: anything)
+              expect(ActiveContext::ErrorHandler).to receive(:log_and_raise_error).with(vertex_blank_error).once
 
-              expect { preprocessed_result }.not_to change { reference.documents.count }
-              expect(preprocessed_result[:successful]).to be_empty
-              expect(preprocessed_result[:failed]).to eq([reference])
+              expect { preprocessed_reference }.not_to change { reference.documents.count }
             end
           end
-        end
-      end
-    end
-
-    describe 'embedding versions' do
-      context 'when embedding version class is not defined' do
-        let(:mock_embedding_version) { { field: :embedding, model: nil } }
-
-        it 'raises an EmbeddingsVersionError' do
-          expect { preprocessed_reference }.to raise_error(
-            described_class::EmbeddingsVersionError,
-            "No `class` specified for model version `embedding`."
-          )
-        end
-      end
-
-      context 'when embedding version class does not inherit from ActiveContext::Embeddings' do
-        let(:mock_embeddings_class) { Class.new(Object) }
-        let(:mock_embedding_version) { { field: :embedding, model: nil, class: mock_embeddings_class } }
-
-        it 'raises an EmbeddingsVersionError' do
-          expect { preprocessed_reference }.to raise_error(
-            described_class::EmbeddingsVersionError,
-            "Specified class for model version `embedding` must inherit from `#{ActiveContext::Embeddings}`."
-          )
         end
       end
     end

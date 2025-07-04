@@ -386,6 +386,7 @@ Ci::Build:
 - options
 - allow_failure
 - stage
+- trigger_request_id
 - stage_idx
 - stage_id
 - tag
@@ -437,6 +438,7 @@ Ci::Bridge:
 - options
 - allow_failure
 - stage
+- trigger_request_id
 - stage_idx
 - stage_id
 - tag
@@ -488,6 +490,7 @@ GenericCommitStatus:
 - options
 - allow_failure
 - stage
+- trigger_request_id
 - stage_idx
 - stage_id
 - tag
@@ -619,7 +622,6 @@ ProjectHook:
 - confidential_note_events
 - repository_update_events
 - releases_events
-- milestone_events
 - emoji_events
 - resource_access_token_events
 ProtectedBranch:
@@ -693,8 +695,6 @@ Project:
 - merge_commit_template
 - squash_commit_template
 - issue_branch_template
-- merge_request_title_regex
-- merge_request_title_regex_description
 Author:
 - name
 ProjectFeature:
@@ -932,7 +932,6 @@ DesignManagement::Version:
 - created_at
 - sha
 - author_id
-- namespace_id
 ZoomMeeting:
 - id
 - project_id
@@ -1109,6 +1108,7 @@ Vulnerabilities::Finding:
   - severity
   - report_type
   - project_id
+  - project_fingerprint
   - location_fingerprint
   - name
   - metadata_version

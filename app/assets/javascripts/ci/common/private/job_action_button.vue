@@ -31,11 +31,6 @@ export default {
       error: i18n.errors.playJob,
       mutation: playJobMutation,
     },
-    stop: {
-      dataName: 'jobPlay',
-      error: i18n.errors.playJob,
-      mutation: playJobMutation,
-    },
     retry: {
       dataName: 'jobRetry',
       error: i18n.errors.retryJob,
@@ -132,7 +127,7 @@ export default {
       data-testid="ci-action-button"
       @click.prevent="onActionButtonClick"
     >
-      <gl-loading-icon v-if="isLoading" size="sm" />
+      <gl-loading-icon v-if="isLoading" size="sm" class="gl-m-2" />
       <gl-icon v-else :name="jobAction.icon" :size="12" />
     </gl-button>
     <job-action-modal
