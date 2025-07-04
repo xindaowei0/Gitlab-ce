@@ -2403,9 +2403,6 @@ msgstr ""
 msgid "AICatalog|Create agent"
 msgstr ""
 
-msgid "AICatalog|Create new agent"
-msgstr ""
-
 msgid "AICatalog|Define the agent's personality, expertise, and behavioral guidelines. This shapes how the agent responds and approaches tasks."
 msgstr ""
 
@@ -2427,9 +2424,6 @@ msgstr ""
 msgid "AICatalog|Name is required."
 msgstr ""
 
-msgid "AICatalog|New agent"
-msgstr ""
-
 msgid "AICatalog|Please consider my background in... When explaining concepts, use... My preferred format for responses is... Always include..."
 msgstr ""
 
@@ -2437,6 +2431,9 @@ msgid "AICatalog|Prompt"
 msgstr ""
 
 msgid "AICatalog|Provide default instructions or context that will be included with every user interaction."
+msgstr ""
+
+msgid "AICatalog|Released %{fullDate}"
 msgstr ""
 
 msgid "AICatalog|Run"
@@ -5838,6 +5835,15 @@ msgstr ""
 msgid "AiAnalytics|the ClickHouse data store is not available"
 msgstr ""
 
+msgid "AiImpactAnalytics|%{codeSuggestionsAcceptedCount} out of %{codeSuggestionsShownCount} code suggestions were accepted in the last 30 days. %{linkStart}Learn more%{linkEnd}."
+msgstr ""
+
+msgid "AiImpactAnalytics|%{duoChatContributorsCount} out of %{duoAssignedUsersCount} GitLab Duo users interacted with Duo Chat in the last 30 days. %{linkStart}Learn more%{linkEnd}."
+msgstr ""
+
+msgid "AiImpactAnalytics|%{duoUsedCount} out of %{duoAssignedUsersCount} GitLab Duo assigned seats used at least one AI feature in the last 30 days. %{linkStart}Learn more%{linkEnd}."
+msgstr ""
+
 msgid "AiImpactAnalytics|Code Suggestions acceptance rate"
 msgstr ""
 
@@ -5868,13 +5874,7 @@ msgstr ""
 msgid "AiImpactAnalytics|Monthly user engagement with GitLab Duo Code Suggestions. Percentage ratio calculated as monthly unique Code Suggestions users / total monthly unique code contributors."
 msgstr ""
 
-msgid "AiImpactAnalytics|Percentage ratio of total Duo seats assigned / Duo seats assigned that interacted with Duo Chat. %{linkStart}Learn more%{linkEnd}."
-msgstr ""
-
-msgid "AiImpactAnalytics|Percentage ratio of total Duo seats assigned / Duo seats assigned that used at least one Duo feature. %{linkStart}Learn more%{linkEnd}."
-msgstr ""
-
-msgid "AiImpactAnalytics|Percentage ratio of total number of code suggestions generated / code suggestions accepted. %{linkStart}Learn more%{linkEnd}."
+msgid "AiImpactAnalytics|No usage data for the selected time range."
 msgstr ""
 
 msgid "AiImpactAnalytics|The usage data may be incomplete due to backend calculations starting after upgrade to GitLab 16.11. For more information, see %{linkStart}epic 12978%{linkEnd}."
@@ -6111,10 +6111,10 @@ msgstr ""
 msgid "AiPowered|Tanuki AI icon"
 msgstr ""
 
-msgid "AiPowered|This setting applies to the whole instance. By turning this on, you accept the %{termsLinkStart}GitLab AI Functionality Terms%{termsLinkEnd} unless your organization has a separate agreement with GitLab governing AI feature usage. Check the %{requirementsLinkStart}eligibility requirements%{requirementsLinkEnd}."
+msgid "AiPowered|This setting applies to the whole instance. Group and project access controls are coming soon.%{br}By turning this on, you accept the %{termsLinkStart}GitLab AI functionality terms%{termsLinkEnd}. Check the %{requirementsLinkStart}eligibility requirements%{requirementsLinkEnd}."
 msgstr ""
 
-msgid "AiPowered|This setting applies to the whole top-level group. By turning this on, you accept the %{termsLinkStart}GitLab AI Functionality Terms%{termsLinkEnd} unless your organization has a separate agreement with GitLab governing AI feature usage. Check the %{requirementsLinkStart}eligibility requirements%{requirementsLinkEnd}."
+msgid "AiPowered|This setting applies to the whole top-level group. Subgroup and project access controls are coming soon.%{br}By turning this on, you accept the %{termsLinkStart}GitLab AI functionality terms%{termsLinkEnd}. Check the %{requirementsLinkStart}eligibility requirements%{requirementsLinkEnd}."
 msgstr ""
 
 msgid "AiPowered|Turn off GitLab Duo Workflow"
@@ -17005,16 +17005,10 @@ msgstr ""
 msgid "ComplianceViolation|Audit event captured"
 msgstr ""
 
-msgid "ComplianceViolation|Control"
-msgstr ""
-
 msgid "ComplianceViolation|Detected"
 msgstr ""
 
 msgid "ComplianceViolation|Dismissed"
-msgstr ""
-
-msgid "ComplianceViolation|Framework"
 msgstr ""
 
 msgid "ComplianceViolation|In review"
@@ -17023,13 +17017,7 @@ msgstr ""
 msgid "ComplianceViolation|Registered event IP"
 msgstr ""
 
-msgid "ComplianceViolation|Requirement"
-msgstr ""
-
 msgid "ComplianceViolation|Resolved"
-msgstr ""
-
-msgid "ComplianceViolation|Violation created based on associated framework"
 msgstr ""
 
 msgid "Compliance|Framework deleted successfully"
@@ -23537,7 +23525,7 @@ msgstr ""
 msgid "DuoAgentsPlatform|Convert Jenkins to CI"
 msgstr ""
 
-msgid "DuoAgentsPlatform|Could not display logs. Please try again."
+msgid "DuoAgentsPlatform|Could not display logs. Please try again"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Enter the path to your Jenkinsfile."
@@ -26545,9 +26533,6 @@ msgstr ""
 msgid "Failed to load groups, users and deploy keys."
 msgstr ""
 
-msgid "Failed to load iterations. Please try again."
-msgstr ""
-
 msgid "Failed to load labels. Please try again."
 msgstr ""
 
@@ -28178,9 +28163,6 @@ msgstr ""
 msgid "Geo|Replication Details"
 msgstr ""
 
-msgid "Geo|Replication failure"
-msgstr ""
-
 msgid "Geo|Replication information"
 msgstr ""
 
@@ -28398,9 +28380,6 @@ msgid "Geo|Verification"
 msgstr ""
 
 msgid "Geo|Verification concurrency limit"
-msgstr ""
-
-msgid "Geo|Verification failure"
 msgstr ""
 
 msgid "Geo|Verification information"
@@ -31555,9 +31534,6 @@ msgid "Hide comments on this file"
 msgstr ""
 
 msgid "Hide details"
-msgstr ""
-
-msgid "Hide errors"
 msgstr ""
 
 msgid "Hide file browser"
@@ -40392,6 +40368,9 @@ msgid "Multi-project"
 msgstr ""
 
 msgid "Multiple IP address ranges are supported. Does not affect access to the group's settings."
+msgstr ""
+
+msgid "Multiple Prometheus integrations are not supported"
 msgstr ""
 
 msgid "Multiple components '%{name}' have '%{attribute}' attribute"
@@ -49890,16 +49869,28 @@ msgstr ""
 msgid "PrometheusService|Active"
 msgstr ""
 
+msgid "PrometheusService|IAP_CLIENT_ID.apps.googleusercontent.com"
+msgstr ""
+
 msgid "PrometheusService|Monitor application health with Prometheus metrics and dashboards"
 msgstr ""
 
 msgid "PrometheusService|Select this checkbox to override the auto configuration settings with your own settings."
 msgstr ""
 
+msgid "PrometheusService|The ID of the IAP-secured resource."
+msgstr ""
+
 msgid "PrometheusService|The Prometheus API base URL."
 msgstr ""
 
+msgid "PrometheusService|The contents of the credentials.json file of your service account."
+msgstr ""
+
 msgid "PrometheusService|https://prometheus.example.com/"
+msgstr ""
+
+msgid "PrometheusService|{ \"type\": \"service_account\", \"project_id\": ... }"
 msgstr ""
 
 msgid "Promote"
@@ -56095,9 +56086,6 @@ msgstr ""
 msgid "SecurityOrchestration|Are you sure you want to delete this policy? This action cannot be undone."
 msgstr ""
 
-msgid "SecurityOrchestration|Are you sure you want to remove %{group} as CSP group?"
-msgstr ""
-
 msgid "SecurityOrchestration|At least one framework label should be selected"
 msgstr ""
 
@@ -56628,12 +56616,6 @@ msgstr ""
 msgid "SecurityOrchestration|Reason for snoozing policy (optional)"
 msgstr ""
 
-msgid "SecurityOrchestration|Remove %{group}"
-msgstr ""
-
-msgid "SecurityOrchestration|Remove group"
-msgstr ""
-
 msgid "SecurityOrchestration|Require %{approvals} %{plural} from %{approvers}"
 msgstr ""
 
@@ -56670,13 +56652,13 @@ msgstr ""
 msgid "SecurityOrchestration|Run a %{scannerStart}%{scanner}%{scannerEnd} scan with the following options:"
 msgstr ""
 
-msgid "SecurityOrchestration|Run scans for merge request pipelines targeting default branches and on default branches. Optimized for MR approval policy compatibility"
-msgstr ""
-
 msgid "SecurityOrchestration|Runs comprehensive scans for `release/*` branches and when merging to main/production branches"
 msgstr ""
 
 msgid "SecurityOrchestration|Runs scans on a schedule for maintenance and continuous monitoring of protected branches"
+msgstr ""
+
+msgid "SecurityOrchestration|Runs scans on source branches targeting protected branches. Optimized for MR approval policy compatibility"
 msgstr ""
 
 msgid "SecurityOrchestration|Save allowlist"
@@ -56797,9 +56779,6 @@ msgid "SecurityOrchestration|Select suffix"
 msgstr ""
 
 msgid "SecurityOrchestration|Select the source"
-msgstr ""
-
-msgid "SecurityOrchestration|Selecting this will disconnect your top level compliance and security policy (CSP) group from all the other top level groups. All frameworks shared by the top level CSP group will also be disconnected due to this action."
 msgstr ""
 
 msgid "SecurityOrchestration|Send a bot message when the conditions match."
@@ -56965,6 +56944,9 @@ msgid "SecurityOrchestration|Turn off default mode to edit scope."
 msgstr ""
 
 msgid "SecurityOrchestration|Type in custom variable"
+msgstr ""
+
+msgid "SecurityOrchestration|Unassign group"
 msgstr ""
 
 msgid "SecurityOrchestration|Unknown source"
@@ -59043,9 +59025,6 @@ msgid "Show details"
 msgstr ""
 
 msgid "Show epics in global search results"
-msgstr ""
-
-msgid "Show errors"
 msgstr ""
 
 msgid "Show file browser"
@@ -66311,6 +66290,12 @@ msgstr ""
 msgid "Update %{sourcePath} file"
 msgstr ""
 
+msgid "Update Now"
+msgstr ""
+
+msgid "Update Scheduled…"
+msgstr ""
+
 msgid "Update appearance settings"
 msgstr ""
 
@@ -66330,9 +66315,6 @@ msgid "Update password"
 msgstr ""
 
 msgid "Update password for %{current_name}"
-msgstr ""
-
-msgid "Update scheduled…"
 msgstr ""
 
 msgid "Update selected"
@@ -69519,9 +69501,6 @@ msgstr ""
 msgid "Webhooks|A merge request is created, updated, or merged."
 msgstr ""
 
-msgid "Webhooks|A milestone is created, closed, reopened, or deleted."
-msgstr ""
-
 msgid "Webhooks|A new tag is pushed to the repository."
 msgstr ""
 
@@ -70434,9 +70413,6 @@ msgstr ""
 msgid "WorkItem|An error occurred while removing the status."
 msgstr ""
 
-msgid "WorkItem|An error occurred while reordering statuses."
-msgstr ""
-
 msgid "WorkItem|An error occurred while saving the custom field."
 msgstr ""
 
@@ -70642,9 +70618,6 @@ msgid "WorkItem|Development"
 msgstr ""
 
 msgid "WorkItem|Discard changes"
-msgstr ""
-
-msgid "WorkItem|Done"
 msgstr ""
 
 msgid "WorkItem|Due"
@@ -73089,9 +73062,6 @@ msgid "added a %{link_type} link"
 msgstr ""
 
 msgid "added a Zoom call to this issue"
-msgstr ""
-
-msgid "agent"
 msgstr ""
 
 msgid "agents"

@@ -256,48 +256,39 @@ export default {
         await this.updateLabels({ addLabelIds, removeLabelIds });
       }
     },
-    updateDraftCache(removeLabelIds = []) {
-      let labels = this.labelsCache.filter(({ id }) => this.selectedLabelsIds.includes(id));
-      if (removeLabelIds.length) {
-        labels = labels.filter(({ id }) => !removeLabelIds.includes(id));
-      }
-
+    updateDraftCache() {
       this.$emit('updateWidgetDraft', {
         workItemType: this.workItemType,
         fullPath: this.fullPath,
-        labels,
+        labels: this.labelsCache.filter(({ id }) => this.selectedLabelsIds.includes(id)),
       });
     },
     async updateLabels({ addLabelIds = [], removeLabelIds = [] }) {
       try {
         this.updateInProgress = true;
 
-        if (this.isCreateFlow) {
-          this.updateDraftCache(removeLabelIds);
-        } else {
-          const {
-            data: {
-              workItemUpdate: { errors },
-            },
-          } = await this.$apollo.mutate({
-            mutation: updateWorkItemMutation,
-            variables: {
-              input: {
-                id: this.workItemId,
-                labelsWidget: {
-                  addLabelIds,
-                  removeLabelIds,
-                },
+        const {
+          data: {
+            workItemUpdate: { errors },
+          },
+        } = await this.$apollo.mutate({
+          mutation: updateWorkItemMutation,
+          variables: {
+            input: {
+              id: this.workItemId,
+              labelsWidget: {
+                addLabelIds,
+                removeLabelIds,
               },
             },
-          });
+          },
+        });
 
-          if (errors.length > 0) {
-            throw new Error();
-          }
-
-          this.track('updated_labels');
+        if (errors.length > 0) {
+          throw new Error();
         }
+
+        this.track('updated_labels');
         this.$emit('labelsUpdated', [...addLabelIds, ...removeLabelIds]);
       } catch {
         this.$emit('error', i18n.updateError);

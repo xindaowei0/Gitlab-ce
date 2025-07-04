@@ -154,12 +154,7 @@ export default {
     </project-setting-row>
 
     <template #footer>
-      <gl-button
-        variant="confirm"
-        type="submit"
-        data-testid="gitlab-duo-save-button"
-        :disabled="duoFeaturesLocked"
-      >
+      <gl-button variant="confirm" type="submit" data-testid="gitlab-duo-save-button">
         {{ $options.i18n.saveChanges }}
       </gl-button>
     </template>

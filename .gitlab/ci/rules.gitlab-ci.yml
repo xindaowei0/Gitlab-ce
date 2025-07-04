@@ -335,7 +335,6 @@
 
 .docs-i18n-patterns: &docs-i18n-patterns
   - "doc-locale/**/*"
-  - "doc-locale/.markdownlint/.markdownlint-cli2.yaml"
   - "scripts/i18n_lint_doc.sh"
   - "scripts/i18n_verify_paths.sh"
 
@@ -1226,8 +1225,9 @@
     - <<: *if-schedule-maintenance
     - <<: *if-dot-com-gitlab-org-default-branch
       changes: *assets-compilation-patterns
-    - <<: *if-tag
+    # push assets for stable branches (canonical & security)
     - <<: *if-sync-changes-on-stable-branches
+      changes: *assets-compilation-patterns
     - <<: *if-dot-com-gitlab-org-merge-request
       changes:
         - ".gitlab/ci/caching.gitlab-ci.yml"
@@ -1238,7 +1238,6 @@
     - if: '$ENABLE_CACHE_ASSETS == "true"'
       when: manual
       allow_failure: true
-    - !reference [".releases:rules:canonical-dot-com-security-gitlab-stable-branch-only", rules]
 
 .caching:rules:packages-cleanup:
   rules:
