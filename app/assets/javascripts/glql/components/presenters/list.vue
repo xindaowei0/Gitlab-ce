@@ -62,14 +62,6 @@ export default {
     showEmptyState() {
       return !this.items.length && !this.isPreview;
     },
-    liMarginClass() {
-      if (this.listType === 'ul') return '';
-
-      if (this.items.length >= 100) return '!gl-ml-9';
-      if (this.items.length >= 10) return '!gl-ml-8';
-
-      return '!gl-ml-7';
-    },
   },
 };
 </script>
@@ -81,7 +73,7 @@ export default {
     :count="items.length"
     persist-collapsed-state
     is-collapsible
-    class="!gl-my-5"
+    class="!gl-mt-5"
     @collapsed="isCollapsed = true"
     @expanded="isCollapsed = false"
   >
@@ -93,7 +85,11 @@ export default {
         <li
           v-for="i in 5"
           :key="i"
-          :class="['gl-py-3', liMarginClass, { 'gl-border-b gl-border-b-section': i !== 4 }]"
+          class="gl-py-3"
+          :class="{
+            'gl-border-b gl-border-b-section': i !== 4,
+            '!gl-ml-0': config.type == 'list',
+          }"
         >
           <gl-skeleton-loader :width="400" :lines="1" />
         </li>
@@ -102,11 +98,11 @@ export default {
         <li
           v-for="(item, itemIndex) in items"
           :key="itemIndex"
-          :class="[
-            'gl-py-3',
-            liMarginClass,
-            { 'gl-border-b gl-border-b-section': itemIndex !== items.length - 1 },
-          ]"
+          class="gl-py-3"
+          :class="{
+            'gl-border-b gl-border-b-section': itemIndex !== items.length - 1,
+            '!gl-ml-0': config.type == 'list',
+          }"
           :data-testid="`list-item-${itemIndex}`"
         >
           <h3 class="!gl-heading-5 !gl-mb-1">

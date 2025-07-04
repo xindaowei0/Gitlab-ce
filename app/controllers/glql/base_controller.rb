@@ -54,9 +54,7 @@ module Glql
     end
 
     def logs
-      graphql_logs = super.presence || [{}]
-
-      graphql_logs.map do |log|
+      super.map do |log|
         log.merge(
           glql_referer: request.headers["Referer"],
           glql_query_sha: query_sha

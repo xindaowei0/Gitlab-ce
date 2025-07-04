@@ -67,7 +67,7 @@ class ProjectPolicy < BasePolicy
   condition(:external_user) { user.external? }
 
   desc "Project is archived"
-  condition(:archived, scope: :subject, score: 0) { project_archived_or_ancestors_archived? }
+  condition(:archived, scope: :subject, score: 0) { project.archived? }
 
   desc "Project user pipeline variables minimum override role"
   condition(:project_pipeline_override_role_owner) { project.ci_pipeline_variables_minimum_override_role == 'owner' }
@@ -424,13 +424,6 @@ class ProjectPolicy < BasePolicy
 
   rule { can?(:create_issue) }.enable :create_work_item
 
-  # We cannot use `guest_access` because that includes non-members on public projects
-  # Only guests that are project members are allowed to set metadata when creating new issues
-  rule { guest | can?(:admin_issue) }.policy do
-    enable :set_new_issue_metadata
-    enable :set_new_work_item_metadata
-  end
-
   rule { can?(:create_issue) }.enable :create_task
 
   # These abilities are not allowed to admins that are not members of the project,
@@ -442,7 +435,6 @@ class ProjectPolicy < BasePolicy
 
   rule { can?(:reporter_access) }.policy do
     enable :admin_issue_board
-    enable :read_code
     enable :download_code
     enable :read_statistics
     enable :daily_statistics
@@ -717,7 +709,6 @@ class ProjectPolicy < BasePolicy
     enable :manage_protected_tags
     enable :change_restrict_user_defined_variables
     enable :create_protected_branch
-    enable :create_branch_rule
     enable :admin_protected_branch
     enable :admin_protected_environments
   end
@@ -897,7 +888,6 @@ class ProjectPolicy < BasePolicy
   rule { repository_disabled }.policy do
     prevent :build_push_code
     prevent :push_code
-    prevent :read_code
     prevent :download_code
     prevent :build_download_code
     prevent :fork_project
@@ -998,7 +988,6 @@ class ProjectPolicy < BasePolicy
     enable :read_deployment
     enable :read_commit_status
     enable :read_container_image
-    enable :read_code
     enable :download_code
     enable :read_release
     enable :download_wiki_code
@@ -1096,7 +1085,6 @@ class ProjectPolicy < BasePolicy
 
   rule { download_code_deploy_key }.policy do
     enable :download_code
-    enable :read_code
   end
 
   rule { push_code_deploy_key }.policy do
@@ -1211,6 +1199,10 @@ class ProjectPolicy < BasePolicy
     enable :read_project_metadata
   end
 
+  rule { can?(:download_code) }.policy do
+    enable :read_code
+  end
+
   rule { can?(:developer_access) & namespace_catalog_available }.policy do
     enable :read_namespace_catalog
   end
@@ -1256,10 +1248,6 @@ class ProjectPolicy < BasePolicy
   end
 
   private
-
-  def project_archived_or_ancestors_archived?
-    project.archived? || (Feature.enabled?(:archive_group, project.root_ancestor) && project.self_or_ancestors_archived?)
-  end
 
   def team_member?
     return false if @user.nil?

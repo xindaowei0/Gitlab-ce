@@ -53,7 +53,8 @@ export default {
         action: null,
       },
 
-      preClasses: 'code highlight code-syntax-highlight-theme',
+      // eslint-disable-next-line @gitlab/require-i18n-strings
+      preClasses: `code highlight ${gon.user_color_scheme}`,
     };
   },
   computed: {
@@ -209,7 +210,7 @@ export default {
     <template v-if="hasError">
       <gl-alert
         :variant="error.variant"
-        class="gl-my-3"
+        class="gl-mb-3"
         :primary-button-text="error.action"
         @dismiss="dismissAlert"
         @primaryAction="reloadGlqlBlock"

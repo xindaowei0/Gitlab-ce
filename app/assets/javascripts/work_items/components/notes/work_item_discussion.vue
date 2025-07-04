@@ -37,9 +37,8 @@ export default {
       required: true,
     },
     discussion: {
-      type: Object,
+      type: Array,
       required: true,
-      default: () => ({}),
     },
     sortOrder: {
       type: String,
@@ -111,26 +110,23 @@ export default {
     };
   },
   computed: {
-    notes() {
-      return this.discussion.notes.nodes;
+    note() {
+      return this.discussion[0];
     },
-    firstNote() {
-      return this.notes[0];
-    },
-    firstNoteId() {
-      return getIdFromGraphQLId(this.firstNote.id);
+    noteId() {
+      return getIdFromGraphQLId(this.note.id);
     },
     hasReplies() {
       return Boolean(this.replies?.length);
     },
     replies() {
-      if (this.notes?.length > 1) {
-        return this.notes.slice(1);
+      if (this.discussion?.length > 1) {
+        return this.discussion.slice(1);
       }
       return null;
     },
     discussionId() {
-      return this.discussion.id || '';
+      return this.firstComment?.id || '';
     },
     shouldShowReplyForm() {
       return this.showForm || this.hasReplies;
@@ -138,17 +134,20 @@ export default {
     isOnlyCommentOfAThread() {
       return !this.hasReplies && !this.showForm;
     },
+    firstComment() {
+      return this.discussion[0]?.discussion;
+    },
     isDiscussionResolved() {
-      return this.discussion.resolved;
+      return this.firstComment?.resolved;
     },
     isDiscussionResolvable() {
-      return this.discussion.resolvable && this.firstNote?.userPermissions?.resolveNote;
+      return this.firstComment?.resolvable && this.note?.userPermissions?.resolveNote;
     },
   },
   watch: {
     discussion: {
       handler(newDiscussion) {
-        if (newDiscussion.resolved === false) {
+        if (newDiscussion[0].discussion.resolved === false) {
           this.isExpanded = true;
         }
       },
@@ -164,7 +163,7 @@ export default {
   methods: {
     handleQuoteReply({ event, discussionId, text }) {
       // Ensure we're using correct discussion block for reply form.
-      if (this.discussion.id === discussionId) {
+      if (this.note.discussion.id === discussionId) {
         // Prevent 'r' being written.
         if (event && typeof event.preventDefault === 'function') {
           event.preventDefault();
@@ -215,11 +214,21 @@ export default {
           __typename: 'UserCore',
         };
       }
-
+      const toggledDiscussionNotes = [...this.discussion].map((note) => {
+        return {
+          ...note,
+          discussion: {
+            ...note.discussion,
+            resolved,
+            resolvedBy,
+          },
+        };
+      });
       return {
-        ...this.discussion,
-        resolved,
-        resolvedBy,
+        id: this.discussionId,
+        notes: {
+          nodes: [...toggledDiscussionNotes],
+        },
       };
     },
     async resolveDiscussion() {
@@ -250,7 +259,7 @@ export default {
   <work-item-note
     v-if="isOnlyCommentOfAThread"
     :is-first-note="true"
-    :note="firstNote"
+    :note="note"
     :discussion-id="discussionId"
     :full-path="fullPath"
     :has-replies="hasReplies"
@@ -267,20 +276,19 @@ export default {
     :work-item-id="workItemId"
     :work-item-iid="workItemIid"
     :is-resolving="isResolving"
-    :resolved-by="discussion.resolvedBy"
     :hide-fullscreen-markdown-button="hideFullscreenMarkdownButton"
     :uploads-path="uploadsPath"
     @startEditing="$emit('startEditing')"
     @resolve="resolveDiscussion"
     @startReplying="showReplyForm"
-    @deleteNote="$emit('deleteNote', firstNote)"
-    @reportAbuse="$emit('reportAbuse', firstNote)"
+    @deleteNote="$emit('deleteNote', note)"
+    @reportAbuse="$emit('reportAbuse', note)"
     @cancelEditing="$emit('cancelEditing')"
     @error="$emit('error', $event)"
   />
   <timeline-entry-item
     v-else
-    :data-note-id="firstNoteId"
+    :data-note-id="noteId"
     :data-discussion-id="discussionId"
     class="note note-discussion gl-px-0"
   >
@@ -292,7 +300,7 @@ export default {
               <ul class="notes" data-testid="note-container">
                 <work-item-note
                   is-first-note
-                  :note="firstNote"
+                  :note="note"
                   :discussion-id="discussionId"
                   :full-path="fullPath"
                   :has-replies="hasReplies"
@@ -309,13 +317,12 @@ export default {
                   :is-discussion-resolved="isDiscussionResolved"
                   :is-discussion-resolvable="isDiscussionResolvable"
                   :is-resolving="isResolving"
-                  :resolved-by="discussion.resolvedBy"
                   :hide-fullscreen-markdown-button="hideFullscreenMarkdownButton"
                   :uploads-path="uploadsPath"
                   @startReplying="showReplyForm"
                   @startEditing="$emit('startEditing')"
-                  @deleteNote="$emit('deleteNote', firstNote)"
-                  @reportAbuse="$emit('reportAbuse', firstNote)"
+                  @deleteNote="$emit('deleteNote', note)"
+                  @reportAbuse="$emit('reportAbuse', note)"
                   @cancelEditing="$emit('cancelEditing')"
                   @resolve="resolveDiscussion"
                   @error="$emit('error', $event)"
@@ -328,37 +335,37 @@ export default {
                     @toggle="toggleDiscussion({ discussionId })"
                   />
                   <template v-if="isExpanded">
-                    <work-item-note
-                      v-for="reply in replies"
-                      :key="threadKey(reply)"
-                      :discussion-id="discussionId"
-                      :full-path="fullPath"
-                      :note="reply"
-                      :work-item-type="workItemType"
-                      :is-modal="isModal"
-                      :autocomplete-data-sources="autocompleteDataSources"
-                      :markdown-preview-path="markdownPreviewPath"
-                      :new-comment-template-paths="newCommentTemplatePaths"
-                      :assignees="assignees"
-                      :work-item-id="workItemId"
-                      :work-item-iid="workItemIid"
-                      :can-set-work-item-metadata="canSetWorkItemMetadata"
-                      :is-discussion-resolved="isDiscussionResolved"
-                      :is-discussion-resolvable="isDiscussionResolvable"
-                      :is-resolving="isResolving"
-                      :resolved-by="discussion.resolvedBy"
-                      :hide-fullscreen-markdown-button="hideFullscreenMarkdownButton"
-                      :uploads-path="uploadsPath"
-                      @startReplying="showReplyForm"
-                      @deleteNote="$emit('deleteNote', reply)"
-                      @reportAbuse="$emit('reportAbuse', reply)"
-                      @startEditing="$emit('startEditing')"
-                      @cancelEditing="$emit('cancelEditing')"
-                      @error="$emit('error', $event)"
-                    />
+                    <template v-for="reply in replies">
+                      <work-item-note
+                        :key="threadKey(reply)"
+                        :discussion-id="discussionId"
+                        :full-path="fullPath"
+                        :note="reply"
+                        :work-item-type="workItemType"
+                        :is-modal="isModal"
+                        :autocomplete-data-sources="autocompleteDataSources"
+                        :markdown-preview-path="markdownPreviewPath"
+                        :new-comment-template-paths="newCommentTemplatePaths"
+                        :assignees="assignees"
+                        :work-item-id="workItemId"
+                        :work-item-iid="workItemIid"
+                        :can-set-work-item-metadata="canSetWorkItemMetadata"
+                        :is-discussion-resolved="isDiscussionResolved"
+                        :is-discussion-resolvable="isDiscussionResolvable"
+                        :is-resolving="isResolving"
+                        :hide-fullscreen-markdown-button="hideFullscreenMarkdownButton"
+                        :uploads-path="uploadsPath"
+                        @startReplying="showReplyForm"
+                        @deleteNote="$emit('deleteNote', reply)"
+                        @reportAbuse="$emit('reportAbuse', reply)"
+                        @startEditing="$emit('startEditing')"
+                        @cancelEditing="$emit('cancelEditing')"
+                        @error="$emit('error', $event)"
+                      />
+                    </template>
                     <work-item-note-replying
                       v-if="isReplying"
-                      :is-internal-note="firstNote.internal"
+                      :is-internal-note="note.internal"
                       :body="replyingText"
                     />
                     <work-item-add-note
@@ -377,7 +384,7 @@ export default {
                       :markdown-preview-path="markdownPreviewPath"
                       :new-comment-template-paths="newCommentTemplatePaths"
                       :is-discussion-locked="isDiscussionLocked"
-                      :is-internal-thread="firstNote.internal"
+                      :is-internal-thread="note.internal"
                       :is-work-item-confidential="isWorkItemConfidential"
                       :is-discussion-resolved="isDiscussionResolved"
                       :is-discussion-resolvable="isDiscussionResolvable"
