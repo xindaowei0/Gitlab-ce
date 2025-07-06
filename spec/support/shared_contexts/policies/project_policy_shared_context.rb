@@ -7,6 +7,7 @@ RSpec.shared_context 'ProjectPolicy context' do
   let_it_be_with_reload(:reporter) { create(:user) }
   let_it_be_with_reload(:developer) { create(:user) }
   let_it_be_with_reload(:maintainer) { create(:user) }
+  let_it_be_with_reload(:security_manager) { create(:user) }
   let_it_be_with_reload(:inherited_guest) { create(:user) }
   let_it_be_with_reload(:inherited_planner) { create(:user) }
   let_it_be_with_reload(:inherited_reporter) { create(:user) }
@@ -141,6 +142,7 @@ RSpec.shared_context 'ProjectPolicy context' do
       project.add_reporter(reporter)
       project.add_developer(developer)
       project.add_maintainer(maintainer)
+      project.add_security_manager(security_manager)
       project.add_owner(owner)
     end
   end

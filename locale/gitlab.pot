@@ -38418,6 +38418,9 @@ msgstr ""
 msgid "MemberRole|The Reporter role is suitable for team members who need to stay informed about a project or group but do not actively contribute code."
 msgstr ""
 
+msgid "MemberRole|The Security Manager role is suitable for team members who need to manage security settings and track security issues."
+msgstr ""
+
 msgid "MemberRole|This member is an LDAP user. Changing their role will override the settings from the LDAP group sync."
 msgstr ""
 
@@ -55449,6 +55452,9 @@ msgid "Security Dashboard"
 msgstr ""
 
 msgid "Security Finding not found"
+msgstr ""
+
+msgid "Security Manager"
 msgstr ""
 
 msgid "Security Policy project already exists, but is not linked."

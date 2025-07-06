@@ -9,6 +9,7 @@ FactoryBot.define do
     trait(:planner)        { highest_access_level { GroupMember::PLANNER } }
     trait(:reporter)       { highest_access_level { GroupMember::REPORTER } }
     trait(:developer)      { highest_access_level { GroupMember::DEVELOPER } }
+    trait(:security_manager) { highest_access_level { GroupMember::SECURITY_MANAGER } }
     trait(:maintainer)     { highest_access_level { GroupMember::MAINTAINER } }
     trait(:owner)          { highest_access_level { GroupMember::OWNER } }
   end

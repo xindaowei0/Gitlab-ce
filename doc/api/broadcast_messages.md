@@ -148,6 +148,7 @@ following levels are valid:
 - Planner (`15`)
 - Reporter (`20`)
 - Developer (`30`)
+- Security Manager (`35`)
 - Maintainer (`40`)
 - Owner (`50`)
 
@@ -226,6 +227,7 @@ following levels are valid:
 - Planner (`15`)
 - Reporter (`20`)
 - Developer (`30`)
+- Security Manager (`35`)
 - Maintainer (`40`)
 - Owner (`50`)
 

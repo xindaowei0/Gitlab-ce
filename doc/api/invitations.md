@@ -25,6 +25,7 @@ The valid access levels are defined in the `Gitlab::Access` module:
 - Planner (`15`)
 - Reporter (`20`)
 - Developer (`30`)
+- Security Manager (`35`)
 - Maintainer (`40`)
 - Owner (`50`)
 
