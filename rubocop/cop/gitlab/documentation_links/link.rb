@@ -43,13 +43,11 @@ module RuboCop
           end
           self.anchors_by_docs_file = {}
 
-          # @!method help_page_path?(node)
           def_node_matcher :help_page_path?, <<~PATTERN
             (send _ {:help_page_url :help_page_path} $...)
           PATTERN
           RESTRICT_ON_SEND = %i[help_page_url help_page_path].to_set.freeze
 
-          # @!method anchor_param(node)
           def_node_matcher :anchor_param, <<~PATTERN
             (send nil? %RESTRICT_ON_SEND
               _
@@ -110,7 +108,7 @@ module RuboCop
                 path_without_extension = path_without_anchor.gsub(/#{extension_pattern}$/, '')
                 arg_with_md_extension = path.gsub(/#{path_without_extension}#{extension_pattern}(\#.+)?$/,
                   "#{path_without_extension}.md\\2")
-                corrector.replace(node.first_argument, "'#{arg_with_md_extension}'")
+                corrector.replace(node.first_argument.source_range, "'#{arg_with_md_extension}'")
               end
               path_without_anchor += ".md"
             end

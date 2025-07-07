@@ -1075,7 +1075,7 @@ You can resume only `active` batched background migrations
 ### Enable or disable background migrations
 
 In extremely limited circumstances, a GitLab administrator can disable either or
-both of these [feature flags](../../administration/feature_flags/_index.md):
+both of these [feature flags](../../administration/feature_flags.md):
 
 - `execute_background_migrations`
 - `execute_batched_migrations_on_schedule`
@@ -1303,7 +1303,7 @@ Use `scope_to` **only when the scoped column is indexed**, and ideally, the batc
 
 A strong indicator of good performance is the absence of the `Rows Removed by Filter` line in the query plan.
 
-Let's improve performance by indexing the `theme_id` column:
+Let’s improve performance by indexing the `theme_id` column:
 
 ```sql
 CREATE INDEX idx_users_theme_id ON users (theme_id);

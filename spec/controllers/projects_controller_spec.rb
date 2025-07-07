@@ -456,7 +456,6 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
 
         expect(response).to have_gitlab_http_status(:found)
         expect(response).to redirect_to(project_path(public_project, ref: 'master', path: '/.gitlab-ci.yml'))
-        expect(response.body).to match(/You.are.being.+redirected/)
       end
     end
 
@@ -1039,8 +1038,7 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
           id: project.path,
           project: {
             project_setting_attributes: {
-              merge_request_title_regex: 'aaa',
-              merge_request_title_regex_description: 'Test description'
+              merge_request_title_regex: 'aaa'
             }
           }
         }
@@ -1048,7 +1046,6 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
         project.reload
 
         expect(project.merge_request_title_regex).to eq('aaa')
-        expect(project.merge_request_title_regex_description).to eq('Test description')
       end
     end
 
@@ -1230,7 +1227,7 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
       specify :aggregate_failures do
         delete :destroy, params: { namespace_id: project.namespace, id: project }
 
-        expect(project.self_deletion_scheduled?).to be_falsey
+        expect(project.marked_for_deletion?).to be_falsey
         expect(response).to have_gitlab_http_status(:found)
         expect(response).to redirect_to(dashboard_projects_path)
       end
@@ -1240,7 +1237,7 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
       specify :aggregate_failures do
         delete :destroy, params: { namespace_id: project.namespace, id: project }
 
-        expect(project.reload.self_deletion_scheduled?).to be_truthy
+        expect(project.reload.marked_for_deletion?).to be_truthy
         expect(project.reload.hidden?).to be_falsey
         expect(response).to have_gitlab_http_status(:found)
         expect(response).to redirect_to(project_path(project))
@@ -1301,7 +1298,7 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
         specify :aggregate_failures do
           delete :destroy, params: { namespace_id: project.namespace, id: project }
 
-          expect(project.self_deletion_scheduled?).to be_falsey
+          expect(project.marked_for_deletion?).to be_falsey
           expect(response).to have_gitlab_http_status(:found)
           expect(response).to redirect_to(dashboard_projects_path)
         end
@@ -1311,7 +1308,7 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
         specify :aggregate_failures do
           delete :destroy, params: { namespace_id: project.namespace, id: project }
 
-          expect(project.reload.self_deletion_scheduled?).to be_truthy
+          expect(project.reload.marked_for_deletion?).to be_truthy
           expect(project.reload.hidden?).to be_falsey
           expect(response).to have_gitlab_http_status(:found)
           expect(response).to redirect_to(project_path(project))

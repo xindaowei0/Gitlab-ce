@@ -88,7 +88,6 @@ class Project < ApplicationRecord
   MAX_SUGGESTIONS_TEMPLATE_LENGTH = 255
   MAX_COMMIT_TEMPLATE_LENGTH = 500
   MAX_MERGE_REQUEST_TITLE_REGEX = 255
-  MAX_MERGE_REQUEST_TITLE_REGEX_DESCRIPTION = 255
 
   INSTANCE_RUNNER_RUNNING_JOBS_MAX_BUCKET = 5
 
@@ -600,7 +599,6 @@ class Project < ApplicationRecord
       delegate :duo_features_enabled, :duo_features_enabled=
       delegate :model_prompt_cache_enabled, :model_prompt_cache_enabled=
       delegate :merge_request_title_regex, :merge_request_title_regex=
-      delegate :merge_request_title_regex_description, :merge_request_title_regex_description=
       delegate :web_based_commit_signing_enabled, :web_based_commit_signing_enabled=
     end
   end
@@ -1711,7 +1709,7 @@ class Project < ApplicationRecord
   end
 
   def import?
-    external_import? || forked? || gitlab_project_import? || jira_import? || gitlab_project_migration? || Gitlab::ImportSources.template?(import_type)
+    external_import? || forked? || gitlab_project_import? || jira_import? || gitlab_project_migration?
   end
 
   def external_import?
@@ -2742,7 +2740,6 @@ class Project < ApplicationRecord
         .append(key: 'CI_PROJECT_REPOSITORY_LANGUAGES', value: repository_languages.map(&:name).join(',').downcase)
         .append(key: 'CI_PROJECT_CLASSIFICATION_LABEL', value: external_authorization_classification_label)
         .append(key: 'CI_DEFAULT_BRANCH', value: default_branch)
-        .append(key: 'CI_DEFAULT_BRANCH_SLUG', value: Gitlab::Utils.slugify(default_branch.to_s))
         .append(key: 'CI_CONFIG_PATH', value: ci_config_path_or_default)
     end
   end
@@ -2944,17 +2941,7 @@ class Project < ApplicationRecord
   end
 
   def archived
-    super && !self_deletion_scheduled?
-  end
-
-  def self_or_ancestors_archived?
-    BatchLoader.for(id).batch(default_value: false) do |project_ids, loader|
-      Project
-        .self_or_ancestors_archived
-        .where(id: project_ids)
-        .pluck(:id)
-        .each { |project_id| loader.call(project_id, true) }
-    end
+    super && !marked_for_deletion?
   end
 
   def renamed?
@@ -3451,6 +3438,10 @@ class Project < ApplicationRecord
     group&.work_items_alpha_feature_flag_enabled? || Feature.enabled?(:work_items_alpha)
   end
 
+  def work_item_epic_milestones_feature_flag_enabled?
+    group&.work_item_epic_milestones_feature_flag_enabled? || Feature.enabled?(:work_item_epic_milestones, type: :beta)
+  end
+
   def work_item_status_feature_available?
     (group&.work_item_status_feature_available? || Feature.enabled?(:work_item_status_feature_flag, type: :wip)) &&
       licensed_feature_available?(:work_item_status)
@@ -3615,9 +3606,9 @@ class Project < ApplicationRecord
     end
   end
 
-  def has_container_registry_protected_tag_rules?(action:, access_level:)
-    strong_memoize_with(:has_container_registry_protected_tag_rules, action, access_level) do
-      container_registry_protection_tag_rules.for_actions_and_access([action], access_level).exists?
+  def has_container_registry_protected_tag_rules?(action:, access_level:, include_immutable: true)
+    strong_memoize_with(:has_container_registry_protected_tag_rules, action, access_level, include_immutable) do
+      container_registry_protection_tag_rules.for_actions_and_access([action], access_level, include_immutable:).exists?
     end
   end
 
@@ -3625,11 +3616,6 @@ class Project < ApplicationRecord
     namespace.root_ancestor.namespace_settings&.job_token_policies_enabled?
   end
   strong_memoize_attr :job_token_policies_enabled?
-
-  # Overridden for EE
-  def licensed_ai_features_available?
-    false
-  end
 
   private
 
