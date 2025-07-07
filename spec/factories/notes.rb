@@ -10,15 +10,16 @@ FactoryBot.define do
     on_issue
     updated_by { author }
 
-    factory :note_on_commit,             traits: [:on_commit]
-    factory :note_on_issue,              traits: [:on_issue], aliases: [:votable_note]
-    factory :note_on_work_item,          traits: [:on_work_item]
-    factory :note_on_merge_request,      traits: [:on_merge_request]
-    factory :note_on_project_snippet,    traits: [:on_project_snippet]
-    factory :note_on_personal_snippet,   traits: [:on_personal_snippet]
-    factory :note_on_design,             traits: [:on_design]
-    factory :note_on_alert,              traits: [:on_alert]
-    factory :note_on_wiki_page,          traits: [:on_wiki_page]
+    factory :note_on_commit,               traits: [:on_commit]
+    factory :note_on_issue,                traits: [:on_issue], aliases: [:votable_note]
+    factory :note_on_work_item,            traits: [:on_work_item]
+    factory :note_on_merge_request,        traits: [:on_merge_request]
+    factory :note_on_project_snippet,      traits: [:on_project_snippet]
+    factory :note_on_personal_snippet,     traits: [:on_personal_snippet]
+    factory :note_on_design,               traits: [:on_design]
+    factory :note_on_alert,                traits: [:on_alert]
+    factory :note_on_wiki_page,            traits: [:on_wiki_page]
+    factory :note_on_compliance_violation, traits: [:on_project_compliance_violation]
     factory :system_note, traits: [:system]
 
     factory :discussion_note, class: 'DiscussionNote'
@@ -182,6 +183,10 @@ FactoryBot.define do
 
     trait :on_wiki_page do
       noteable { association(:wiki_page_meta, project: project) }
+    end
+
+    trait :on_project_compliance_violation do
+      noteable { association(:project_compliance_violation, project: project) }
     end
 
     trait :resolved do

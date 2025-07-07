@@ -1592,6 +1592,10 @@ RSpec.describe Note, feature_category: :team_planning do
     it 'returns wiki page for a wiki page note' do
       expect(build(:note_on_wiki_page).noteable_ability_name).to eq('wiki_page')
     end
+
+    it 'returns compliance_violations_report for a compliance violation note' do
+      expect(build(:note_on_compliance_violation).noteable_ability_name).to eq('compliance_violations_report')
+    end
   end
 
   describe '#cache_markdown_field' do
