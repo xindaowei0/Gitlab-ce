@@ -163,6 +163,21 @@ describe('UpdateUsername component', () => {
       });
     });
 
+    it('decodes HTML entities in error messages', async () => {
+      axiosMock.onPut(actionUrl).replyOnce(() => {
+        return [
+          HTTP_STATUS_BAD_REQUEST,
+          { message: 'Username change failed - &#39;-&#39; is a reserved name' },
+        ];
+      });
+
+      await clickModalWithErrorResponse();
+
+      expect(createAlert).toHaveBeenCalledWith({
+        message: "Username change failed - '-' is a reserved name",
+      });
+    });
+
     it("shows a fallback error message if the error response doesn't have a `message` property", async () => {
       axiosMock.onPut(actionUrl).replyOnce(() => {
         return [HTTP_STATUS_BAD_REQUEST];
