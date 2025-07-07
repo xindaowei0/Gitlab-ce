@@ -1,11 +1,11 @@
 import { nextTick } from 'vue';
 import { GlDashboardPanel, GlPopover } from '@gitlab/ui';
 import { shallowMountExtended, mountExtended } from 'helpers/vue_test_utils_helper';
-import ExtendedDashboardPanel from '~/vue_shared/components/customizable_dashboard/extended_dashboard_panel.vue';
+import PanelsBase from '~/vue_shared/components/customizable_dashboard/panels_base.vue';
 import { VARIANT_DANGER, VARIANT_WARNING, VARIANT_INFO } from '~/alert';
 import { stubComponent } from 'helpers/stub_component';
 
-describe('ExtendedDashboardPanel', () => {
+describe('PanelsBase', () => {
   /** @type {import('helpers/vue_test_utils_helper').ExtendedWrapper} */
   let wrapper;
 
@@ -15,7 +15,7 @@ describe('ExtendedDashboardPanel', () => {
     scopedSlots = {},
     mountFn = shallowMountExtended,
   } = {}) => {
-    wrapper = mountFn(ExtendedDashboardPanel, {
+    wrapper = mountFn(PanelsBase, {
       propsData: {
         ...props,
       },
