@@ -272,7 +272,7 @@ RSpec.describe Projects::TransferService, feature_category: :groups_and_projects
 
         it 'replaces inherited integrations', :aggregate_failures do
           expect { execute_transfer }
-            .to not_change(Integration, :count)
+            .to change(Integration, :count).by(0)
             .and change { project.slack_integration.webhook }.to eq(group_integration.webhook)
         end
       end
@@ -284,7 +284,7 @@ RSpec.describe Projects::TransferService, feature_category: :groups_and_projects
       end
 
       context 'when the new default integration is instance specific and deactivated' do
-        let!(:instance_specific_integration) { create(:beyond_identity_integration, :instance) }
+        let!(:instance_specific_integration) { create(:beyond_identity_integration) }
         let!(:project_instance_specific_integration) do
           create(
             :beyond_identity_integration,

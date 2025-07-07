@@ -1,10 +1,10 @@
 <script>
-import ExtendedDashboardPanel from '~/vue_shared/components/customizable_dashboard/extended_dashboard_panel.vue';
+import PanelsBase from '~/vue_shared/components/customizable_dashboard/panels_base.vue';
 
 export default {
   name: 'GridstackPanel',
   components: {
-    ExtendedDashboardPanel,
+    PanelsBase,
   },
   props: {
     title: {
@@ -15,9 +15,9 @@ export default {
 };
 </script>
 <template>
-  <extended-dashboard-panel :title="title">
+  <panels-base :title="title">
     <template #body>
       <slot></slot>
     </template>
-  </extended-dashboard-panel>
+  </panels-base>
 </template>

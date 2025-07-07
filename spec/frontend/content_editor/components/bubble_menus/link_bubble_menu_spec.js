@@ -1,7 +1,6 @@
 import { GlLink, GlForm } from '@gitlab/ui';
 import { nextTick } from 'vue';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
-import { createGon } from 'helpers/gon_helper';
 import LinkBubbleMenu from '~/content_editor/components/bubble_menus/link_bubble_menu.vue';
 import EditorStateObserver from '~/content_editor/components/editor_state_observer.vue';
 import eventHubFactory from '~/helpers/event_hub_factory';
@@ -62,8 +61,6 @@ describe('content_editor/components/bubble_menus/link_bubble_menu', () => {
 
   beforeEach(() => {
     buildEditor();
-
-    window.gon = createGon(false);
 
     tiptapEditor
       .chain()
@@ -193,32 +190,14 @@ describe('content_editor/components/bubble_menus/link_bubble_menu', () => {
   });
 
   describe('copy button', () => {
-    it('copies the contextualized link to clipboard for project uploads', async () => {
-      document.body.dataset.page = 'projects:issues:show';
-      window.gon.current_project_id = '123';
-
+    it('copies the canonical link to clipboard', async () => {
       await buildWrapperAndDisplayMenu();
 
       jest.spyOn(navigator.clipboard, 'writeText');
 
       await wrapper.findByTestId('copy-link-url').vm.$emit('click');
 
-      const expectedUrl = `${window.gon.gitlab_url}/path/to/project/-/wikis/uploads/my_file.pdf`;
-      expect(navigator.clipboard.writeText).toHaveBeenCalledWith(expectedUrl);
-    });
-
-    it('copies the contextualized link to clipboard for group uploads', async () => {
-      document.body.dataset.page = 'groups:epics:show';
-      window.gon.current_group_id = '456';
-
-      await buildWrapperAndDisplayMenu();
-
-      jest.spyOn(navigator.clipboard, 'writeText');
-
-      await wrapper.findByTestId('copy-link-url').vm.$emit('click');
-
-      const expectedUrl = `${window.gon.gitlab_url}/path/to/project/-/wikis/uploads/my_file.pdf`;
-      expect(navigator.clipboard.writeText).toHaveBeenCalledWith(expectedUrl);
+      expect(navigator.clipboard.writeText).toHaveBeenCalledWith('uploads/my_file.pdf');
     });
   });
 

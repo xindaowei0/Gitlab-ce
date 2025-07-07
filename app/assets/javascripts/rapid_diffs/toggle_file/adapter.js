@@ -1,8 +1,4 @@
-import { COLLAPSE_FILE, EXPAND_FILE, MOUNTED } from '~/rapid_diffs/events';
-
-function getDetails(root) {
-  return root.querySelector('[data-file-body]');
-}
+import { COLLAPSE_FILE, EXPAND_FILE } from '~/rapid_diffs/events';
 
 function getOppositeToggleButton(clicked) {
   const isOpened = clicked.dataset.opened;
@@ -16,13 +12,15 @@ function getOppositeToggleButton(clicked) {
 function collapse(root = this.diffElement) {
   // eslint-disable-next-line no-param-reassign
   root.dataset.collapsed = true;
-  getDetails(root).removeAttribute('open');
+  // eslint-disable-next-line no-param-reassign
+  root.querySelector('[data-file-body]').hidden = true;
 }
 
 function expand(root = this.diffElement) {
   // eslint-disable-next-line no-param-reassign
   delete root.dataset.collapsed;
-  getDetails(root).open = true;
+  // eslint-disable-next-line no-param-reassign
+  root.querySelector('[data-file-body]').hidden = false;
 }
 
 function stopTransition(element) {
@@ -52,19 +50,5 @@ export const ToggleFileAdapter = {
   },
   [COLLAPSE_FILE]() {
     collapse.call(this);
-  },
-  [MOUNTED](onUnmounted) {
-    const details = getDetails(this.diffElement);
-    const handleToggle = () => {
-      if (details.open) {
-        expand.call(this);
-      } else {
-        collapse.call(this);
-      }
-    };
-    details.addEventListener('toggle', handleToggle);
-    onUnmounted(() => {
-      details.removeEventListener('toggle', handleToggle);
-    });
   },
 };

@@ -87,7 +87,10 @@ export default {
       return `${path}#${this.activeItem.iid}`;
     },
     issueAsWorkItem() {
-      return !this.isGroup && this.glFeatures.workItemViewForIssues;
+      return (
+        !this.isGroup &&
+        (this.glFeatures.workItemViewForIssues || gon.current_user_use_work_items_view)
+      );
     },
     getDrawerHeight() {
       return `calc(${getContentWrapperHeight()} + var(--top-bar-height))`;
