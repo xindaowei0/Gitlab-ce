@@ -28,13 +28,6 @@ RSpec.describe 'Bulk update work items', feature_category: :team_planning do
     }
   end
 
-  before_all do
-    # Ensure support bot user is created so creation doesn't count towards query limit
-    # and we don't try to obtain an exclusive lease within a transaction.
-    # See https://gitlab.com/gitlab-org/gitlab/-/issues/509629
-    Users::Internal.support_bot_id
-  end
-
   context 'when Gitlab is FOSS only' do
     unless Gitlab.ee?
       context 'when parent is a group' do
@@ -146,91 +139,6 @@ RSpec.describe 'Bulk update work items', feature_category: :team_planning do
     end
   end
 
-  context 'when updating state_event' do
-    let(:additional_arguments) do
-      {
-        'stateEvent' => 'CLOSE'
-      }
-    end
-
-    it 'closes all work items' do
-      expect do
-        post_graphql_mutation(mutation, current_user: current_user)
-        updatable_work_items.each(&:reload)
-      end.to change { updatable_work_items.map(&:state) }.from(%w[opened opened]).to(%w[closed closed])
-
-      expect(mutation_response).to include(
-        'updatedWorkItemCount' => updatable_work_items.count
-      )
-    end
-  end
-
-  context 'when updating subscription_event' do
-    let(:additional_arguments) do
-      {
-        'subscriptionEvent' => 'SUBSCRIBE'
-      }
-    end
-
-    it 'subscribes current user to all work items' do
-      post_graphql_mutation(mutation, current_user: current_user)
-
-      expect(mutation_response).to include(
-        'updatedWorkItemCount' => updatable_work_items.count
-      )
-
-      expect(Subscription.where(user: current_user, subscribed: true, subscribable: updatable_work_items).count)
-        .to eq(updatable_work_items.count)
-      expect(updatable_work_items.all? { |w| w.subscribed?(current_user, project) }).to be_truthy
-    end
-
-    context 'when unsubscribing' do
-      before do
-        updatable_work_items.each do |work_item|
-          work_item.subscribe(current_user, project)
-        end
-      end
-
-      let(:additional_arguments) do
-        {
-          'subscriptionEvent' => 'UNSUBSCRIBE'
-        }
-      end
-
-      it 'unsubscribes current user from all work items' do
-        post_graphql_mutation(mutation, current_user: current_user)
-
-        expect(mutation_response).to include(
-          'updatedWorkItemCount' => updatable_work_items.count
-        )
-
-        updatable_work_items.each do |work_item|
-          work_item.reload
-          expect(work_item.subscriptions.where(user: current_user, subscribed: true)).not_to exist
-          expect(work_item.subscribed?(current_user, project)).to be_falsy
-        end
-      end
-    end
-  end
-
-  context 'when updating parent' do
-    let_it_be(:parent_work_item) { create(:work_item, :issue, project: project) }
-    let_it_be(:task_work_item) { create(:work_item, :task, project: project) }
-    let_it_be(:issue_work_item) { updatable_work_items.first }
-    let_it_be(:updatable_work_items) { [task_work_item, issue_work_item] }
-
-    let(:additional_arguments) { { hierarchy_widget: { parent_id: parent_work_item.to_gid.to_s } } }
-
-    it 'updates the parent for the appropriate work item(s)' do
-      expect do
-        post_graphql_mutation(mutation, current_user: current_user)
-      end.to not_change { issue_work_item.reload.work_item_parent }.from(nil)
-        .and change { task_work_item.reload.work_item_parent }.from(nil).to(parent_work_item)
-
-      expect(mutation_response).to include('updatedWorkItemCount' => 1)
-    end
-  end
-
   context 'when updating multiple attributes simultaneously' do
     let_it_be(:assignee) { create(:user, developer_of: group) }
     let_it_be(:milestone) { create(:milestone, project: project) }
@@ -246,9 +154,7 @@ RSpec.describe 'Bulk update work items', feature_category: :team_planning do
         },
         'labelsWidget' => {
           'addLabelIds' => [label2.to_gid.to_s]
-        },
-        'subscriptionEvent' => 'SUBSCRIBE',
-        'stateEvent' => 'CLOSE'
+        }
       }
     end
 
@@ -260,8 +166,6 @@ RSpec.describe 'Bulk update work items', feature_category: :team_planning do
          .and change { updatable_work_items.flat_map(&:assignee_ids) }.from([]).to([assignee.id] * 2)
          .and change { updatable_work_items.map(&:milestone_id) }.from([nil, nil]).to([milestone.id] * 2)
          .and change { updatable_work_items.flat_map(&:label_ids) }.from([label1.id] * 2).to([label1.id, label2.id] * 2)
-         .and change { updatable_work_items.map(&:state) }.from(%w[opened opened]).to(%w[closed closed])
-         .and change { updatable_work_items.all? { |wi| wi.subscribed?(current_user, project) } }.from(false).to(true)
 
       expect(mutation_response).to include(
         'updatedWorkItemCount' => updatable_work_items.count

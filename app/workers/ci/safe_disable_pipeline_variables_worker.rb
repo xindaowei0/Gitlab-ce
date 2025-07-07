@@ -28,6 +28,10 @@ module Ci
       return unless result.success?
 
       log_extra_metadata_on_done(:disabled_pipeline_variables_count, result.payload[:updated_count])
+
+      Notify.pipeline_variables_migration_complete_email(
+        current_user.id, group.id, result.payload[:updated_count]
+      ).deliver_later
     end
   end
 end

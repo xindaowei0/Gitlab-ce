@@ -249,6 +249,10 @@ class NotifyPreview < ActionMailer::Preview
     Notify.pipeline_fixed_email(pipeline, pipeline.user.try(:email))
   end
 
+  def pipeline_variables_migration_complete_email
+    Notify.pipeline_variables_migration_complete_email(user.id, group.id, 5).message
+  end
+
   def pipeline_schedule_owner_unavailable
     Notify.pipeline_schedule_owner_unavailable_email(pipeline_schedule, user)
   end

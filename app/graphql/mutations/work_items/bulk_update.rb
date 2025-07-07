@@ -30,14 +30,6 @@ module Mutations
         required: false,
         description: 'Input for milestone widget.',
         experiment: { milestone: '18.2' }
-      argument :state_event, ::Types::WorkItems::StateEventEnum,
-        required: false,
-        description: 'Close or reopen multiple work items at once.',
-        experiment: { milestone: '18.2' }
-      argument :subscription_event, ::Types::WorkItems::SubscriptionEventEnum,
-        required: false,
-        description: 'Subscribe or unsubscribe from the work items.',
-        experiment: { milestone: '18.2' }
 
       argument :parent_id, ::Types::GlobalIDType[::WorkItems::Parent],
         required: true,
@@ -49,11 +41,6 @@ module Mutations
         ::Types::WorkItems::Widgets::LabelsUpdateInputType,
         required: false,
         description: 'Input for labels widget.'
-
-      argument :hierarchy_widget, ::Types::WorkItems::Widgets::HierarchyCreateInputType,
-        required: false,
-        description: 'Input for hierarchy widget.',
-        experiment: { milestone: '18.2' }
 
       field :updated_work_item_count, GraphQL::Types::Int,
         null: true,

@@ -34,7 +34,7 @@ module RuboCop
 
             replacement = "Gitlab::HTTP.#{method_name}(#{arg_nodes.map(&:source).join(', ')})"
 
-            corrector.replace(node, replacement)
+            corrector.replace(node.source_range, replacement)
           end
         end
       end

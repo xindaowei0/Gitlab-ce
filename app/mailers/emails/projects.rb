@@ -81,6 +81,17 @@ module Emails
       )
     end
 
+    def pipeline_variables_migration_complete_email(user_id, group_id, updated_count)
+      @user = User.find(user_id)
+      @group = Group.find(group_id)
+      @updated_count = updated_count
+
+      email_with_layout(
+        to: @user.notification_email_for(@group),
+        subject: subject("Pipeline variables migration completed")
+      )
+    end
+
     def repository_push_email(project_id, opts = {})
       @message =
         Gitlab::Email::Message::RepositoryPush.new(self, project_id, opts)

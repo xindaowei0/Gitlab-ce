@@ -1,0 +1,6 @@
+%p
+  = s_('Notify|Pipeline variables migration has completed for group %{group_name}.').html_safe % { group_name: link_to(@group.name, @group.web_url) }
+%p
+  = s_('Notify|%{updated_count} project CI/CD settings were updated to restrict pipeline variable access.') % { updated_count: @updated_count }
+%p
+  = s_('Notify|Projects in this group hierarchy now have pipeline variables restricted to maintainers and owners only.')
