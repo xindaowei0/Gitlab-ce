@@ -23,8 +23,8 @@ module Gitlab
       DEFAULT_PER_PAGE = 100
       CLIENT_CONNECTION_ERROR = ::Faraday::ConnectionFailed # used/set in sawyer agent which octokit uses
 
-      # A single page of data and the corresponding page number.
-      Page = Struct.new(:objects, :number)
+      # A single page of data and the corresponding URL.
+      Page = Struct.new(:objects, :url)
 
       # The minimum number of requests we want to keep available.
       #
@@ -130,30 +130,35 @@ module Gitlab
       # Fetches data from the GitHub API and yields a Page object for every page
       # of data, without loading all of them into memory.
       #
-      # method - The Octokit method to use for getting the data.
-      # args - Arguments to pass to the Octokit method.
+      # @param method [Symbol] The Octokit method to use for getting the data
+      # @param resume_url [String, nil] The GitHub link header URL to resume pagination.
+      #   When nil, the method will be invoked from the first page
+      # @param args [Array] Arguments to pass to the Octokit method
+      # @yield [Page] Each page of data from the API
+      # @return [Enumerator] When no block is given
       #
       # rubocop: disable GitlabSecurity/PublicSend
-      def each_page(method, *args, &block)
-        return to_enum(__method__, method, *args) unless block
+      def each_page(method, resume_url, *args, &block)
+        return to_enum(__method__, method, resume_url, *args) unless block
 
-        page =
-          if args.last.is_a?(Hash) && args.last[:page]
-            args.last[:page]
+        collection = with_rate_limit do
+          if resume_url.present?
+            octokit.get(resume_url)
           else
-            1
+            octokit.public_send(method, *args)
           end
+        end
 
-        collection = with_rate_limit { octokit.public_send(method, *args) }
-        next_url = octokit.last_response.rels[:next]
+        yield Page.new(collection, resume_url)
 
-        yield Page.new(collection, page)
+        next_page = octokit.last_response.rels[:next]
 
-        while next_url
-          response = with_rate_limit { next_url.get }
-          next_url = response.rels[:next]
+        while next_page
+          response = with_rate_limit { next_page.get }
 
-          yield Page.new(response.data, page += 1)
+          yield Page.new(response.data, next_page.href)
+
+          next_page = response.rels[:next]
         end
       end
 
@@ -164,7 +169,7 @@ module Gitlab
       def each_object(method, *args, &block)
         return to_enum(__method__, method, *args) unless block
 
-        each_page(method, *args) do |page|
+        each_page(method, nil, *args) do |page|
           page.objects.each do |object|
             yield object.to_h
           end
