@@ -241,6 +241,7 @@ module AuthHelper
               end
 
     { button_text: _('Delete one-time password authenticator'),
+      icon: 'remove',
       message: message,
       path: destroy_otp_profile_two_factor_auth_path,
       password_required: password_required.to_s }
