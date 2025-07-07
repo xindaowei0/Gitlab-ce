@@ -1,24 +1,24 @@
 import { s__, __ } from '~/locale';
 import { VARIANT_DANGER, VARIANT_WARNING, VARIANT_INFO } from '~/alert';
-import ExtendedDashboardPanel from './extended_dashboard_panel.vue';
+import PanelsBase from './panels_base.vue';
 
 export default {
-  component: ExtendedDashboardPanel,
-  title: 'vue_shared/components/customizable_dashboard/extended_dashboard_panel',
+  component: PanelsBase,
+  title: 'vue_shared/components/customizable_dashboard/panels_base',
 };
 
 const Template = (args, { argTypes }) => ({
-  components: { ExtendedDashboardPanel },
+  components: { PanelsBase },
   props: Object.keys(argTypes),
   template: `
-    <extended-dashboard-panel v-bind="$props" style="min-height: 7rem;">
+    <panels-base v-bind="$props" style="min-height: 7rem;">
       <template #body>
         <p><code>#body</code> slot content</p>
       </template>
       <template #alert-message>
         <div><code>#alert-message</code> slot content</div>
       </template>
-    </extended-dashboard-panel>
+    </panels-base>
   `,
 });
 
