@@ -3530,9 +3530,6 @@ msgstr ""
 msgid "Activate Service Desk"
 msgstr ""
 
-msgid "Activate my trial"
-msgstr ""
-
 msgid "Activated"
 msgstr ""
 
@@ -26623,6 +26620,9 @@ msgstr ""
 msgid "Failed to refresh compliance requirement status. Error: %{error_message}"
 msgstr ""
 
+msgid "Failed to regenerate new work item email address"
+msgstr ""
+
 msgid "Failed to regenerate unique domain"
 msgstr ""
 
@@ -40389,21 +40389,6 @@ msgid "MrReports|Blockers"
 msgstr ""
 
 msgid "MrReports|Reports"
-msgstr ""
-
-msgid "MrSurvey|By continuing, you acknowledge that responses will be used to improve GitLab and in accordance with the %{linkStart}GitLab Privacy Policy%{linkEnd}."
-msgstr ""
-
-msgid "MrSurvey|How satisfied are you with %{strongStart}speed/performance%{strongEnd} of merge requests?"
-msgstr ""
-
-msgid "MrSurvey|Merge request experience survey"
-msgstr ""
-
-msgid "MrSurvey|Overall, how satisfied are you with merge requests?"
-msgstr ""
-
-msgid "MrSurvey|Thank you for your feedback!"
 msgstr ""
 
 msgid "Multi-project"
@@ -54429,6 +54414,9 @@ msgstr ""
 msgid "ScanResultPolicy|Access tokens"
 msgstr ""
 
+msgid "ScanResultPolicy|Add another account"
+msgstr ""
+
 msgid "ScanResultPolicy|Add exception"
 msgstr ""
 
@@ -54531,7 +54519,7 @@ msgstr ""
 msgid "ScanResultPolicy|Enable automated systems and bots to bypass policies for approved workflows."
 msgstr ""
 
-msgid "ScanResultPolicy|Error occurred while fetching access tokens."
+msgid "ScanResultPolicy|Error while fetching"
 msgstr ""
 
 msgid "ScanResultPolicy|Except"
@@ -54654,10 +54642,16 @@ msgstr ""
 msgid "ScanResultPolicy|No settings available for this policy"
 msgstr ""
 
+msgid "ScanResultPolicy|No tokens available"
+msgstr ""
+
 msgid "ScanResultPolicy|Only 1 age criteria is allowed"
 msgstr ""
 
 msgid "ScanResultPolicy|Override project approval settings"
+msgstr ""
+
+msgid "ScanResultPolicy|Personal access token"
 msgstr ""
 
 msgid "ScanResultPolicy|Policy Exception settings"
@@ -54717,10 +54711,10 @@ msgstr ""
 msgid "ScanResultPolicy|Save denylist"
 msgstr ""
 
-msgid "ScanResultPolicy|Security team project"
+msgid "ScanResultPolicy|Select a scan type before adding criteria"
 msgstr ""
 
-msgid "ScanResultPolicy|Select a scan type before adding criteria"
+msgid "ScanResultPolicy|Select access tokens"
 msgstr ""
 
 msgid "ScanResultPolicy|Select all"
@@ -54744,10 +54738,19 @@ msgstr ""
 msgid "ScanResultPolicy|Select role exceptions. Choose which roles can bypass this policy."
 msgstr ""
 
+msgid "ScanResultPolicy|Select service account"
+msgstr ""
+
+msgid "ScanResultPolicy|Select service account or create a token"
+msgstr ""
+
+msgid "ScanResultPolicy|Select service accounts"
+msgstr ""
+
 msgid "ScanResultPolicy|Select token exceptions"
 msgstr ""
 
-msgid "ScanResultPolicy|Select tokens"
+msgid "ScanResultPolicy|Service accounts"
 msgstr ""
 
 msgid "ScanResultPolicy|Severity is:"
@@ -54757,9 +54760,6 @@ msgid "ScanResultPolicy|Specify the packages where this license requires approva
 msgstr ""
 
 msgid "ScanResultPolicy|Status is:"
-msgstr ""
-
-msgid "ScanResultPolicy|Target project documentation"
 msgstr ""
 
 msgid "ScanResultPolicy|The product %{verb} use the selected licenses"
@@ -54852,7 +54852,13 @@ msgstr ""
 msgid "ScanResultPolicy|scanners"
 msgstr ""
 
+msgid "ScanResultPolicy|service account"
+msgstr ""
+
 msgid "ScanResultPolicy|severity levels"
+msgstr ""
+
+msgid "ScanResultPolicy|token"
 msgstr ""
 
 msgid "ScanResultPolicy|vulnerabilities allowed"
@@ -61448,21 +61454,6 @@ msgstr ""
 msgid "Support page URL"
 msgstr ""
 
-msgid "Surveys|Delighted"
-msgstr ""
-
-msgid "Surveys|Happy"
-msgstr ""
-
-msgid "Surveys|Neutral"
-msgstr ""
-
-msgid "Surveys|Sad"
-msgstr ""
-
-msgid "Surveys|Unhappy"
-msgstr ""
-
 msgid "Switch Branches"
 msgstr ""
 
@@ -65613,22 +65604,10 @@ msgstr ""
 msgid "TrialWidget|Your trial of Ultimate with GitLab Duo Enterprise has ended"
 msgstr ""
 
-msgid "Trials|Create a new group and start your free trial."
-msgstr ""
-
-msgid "Trials|You can apply your free trial to a group."
-msgstr ""
-
 msgid "Trial|Activate my trial"
 msgstr ""
 
 msgid "Trial|Allowed characters: +, 0-9, -, and spaces."
-msgstr ""
-
-msgid "Trial|Apply your trial to a new group"
-msgstr ""
-
-msgid "Trial|Apply your trial to a new or existing group"
 msgstr ""
 
 msgid "Trial|By clicking \"%{buttonText}\" you accept the %{gitlabSubscriptionAgreement} and acknowledge the %{privacyStatement} and %{cookiePolicy}"
@@ -65659,9 +65638,6 @@ msgid "Trial|Start your free Ultimate and GitLab Duo Enterprise trial"
 msgstr ""
 
 msgid "Trial|Start your free trial"
-msgstr ""
-
-msgid "Trial|Start your free trial on %{group_name}"
 msgstr ""
 
 msgid "Trial|State or province"
@@ -70304,6 +70280,12 @@ msgid "Work in progress limit: %{wipLimit} items"
 msgstr ""
 
 msgid "Work item"
+msgstr ""
+
+msgid "Work item creation via email is not supported"
+msgstr ""
+
+msgid "Work item creation via email is only supported for projects"
 msgstr ""
 
 msgid "Work item not supported"
