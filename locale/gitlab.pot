@@ -5856,19 +5856,19 @@ msgstr ""
 msgid "AiAnalytics|the ClickHouse data store is not available"
 msgstr ""
 
-msgid "AiImpactAnalytics|Assigned Duo seat engagement"
+msgid "AiImpactAnalytics|Code Suggestions acceptance rate"
 msgstr ""
 
-msgid "AiImpactAnalytics|Code Suggestions: Acceptance rate"
+msgid "AiImpactAnalytics|Code Suggestions usage"
 msgstr ""
 
-msgid "AiImpactAnalytics|Code Suggestions: Usage"
+msgid "AiImpactAnalytics|Duo Chat: Unique users"
 msgstr ""
 
-msgid "AiImpactAnalytics|Duo Chat: Usage"
+msgid "AiImpactAnalytics|Duo RCA: Unique users"
 msgstr ""
 
-msgid "AiImpactAnalytics|Duo RCA: Usage"
+msgid "AiImpactAnalytics|Duo seats: Assigned and used"
 msgstr ""
 
 msgid "AiImpactAnalytics|Monthly GitLab Duo Code Suggestions accepted / total Code Suggestions generated."
@@ -9067,6 +9067,12 @@ msgstr ""
 msgid "Attribute 'pod-overrides' is not yet supported"
 msgstr ""
 
+msgid "Audit Event Author Placeholder"
+msgstr ""
+
+msgid "Audit Event Details placeholder"
+msgstr ""
+
 msgid "Audit events"
 msgstr ""
 
@@ -11476,9 +11482,6 @@ msgid "Browse File"
 msgstr ""
 
 msgid "Browse Files"
-msgstr ""
-
-msgid "Browse commit files"
 msgstr ""
 
 msgid "Browse files"
@@ -15584,7 +15587,7 @@ msgstr ""
 msgid "Compliance Center|Violations"
 msgstr ""
 
-msgid "Compliance and security policy group for this instance"
+msgid "Compliance and security policy group"
 msgstr ""
 
 msgid "Compliance center"
@@ -16103,9 +16106,6 @@ msgstr ""
 msgid "ComplianceReport|Avoid creating new compliance pipelines and use pipeline execution policies instead. %{linkStart}Pipeline execution policies%{linkEnd} provide the ability to enforce CI/CD jobs, execute security scans, and better manage compliance enforcement in pipelines."
 msgstr ""
 
-msgid "ComplianceReport|By %{name}"
-msgstr ""
-
 msgid "ComplianceReport|Change status"
 msgstr ""
 
@@ -16166,9 +16166,6 @@ msgstr ""
 msgid "ComplianceReport|Full target branch name"
 msgstr ""
 
-msgid "ComplianceReport|Generic Audit event"
-msgstr ""
-
 msgid "ComplianceReport|Have questions or thoughts on the new improvements? %{linkStart}Please provide feedback on your experience%{linkEnd}."
 msgstr ""
 
@@ -16179,9 +16176,6 @@ msgid "ComplianceReport|Less than 2 approvers"
 msgstr ""
 
 msgid "ComplianceReport|Migrate pipeline to a policy"
-msgstr ""
-
-msgid "ComplianceReport|No audit event available"
 msgstr ""
 
 msgid "ComplianceReport|No frameworks"
@@ -16236,9 +16230,6 @@ msgid "ComplianceReport|Unable to load the compliance framework report. Refresh 
 msgstr ""
 
 msgid "ComplianceReport|Unable to load the compliance violations report. Refresh the page and try again."
-msgstr ""
-
-msgid "ComplianceReport|Unknown author"
 msgstr ""
 
 msgid "ComplianceReport|Update filtered results?"
@@ -34489,9 +34480,6 @@ msgid "Issues|There was an error while moving the issues."
 msgstr ""
 
 msgid "Issue|Title"
-msgstr ""
-
-msgid "It looks like you are visiting GitLab from Mainland China, Macau, or Hong Kong.We advise you to %{jihu_url} before continuing."
 msgstr ""
 
 msgid "It looks like you're attempting to activate your subscription. Use %{a_start}the Subscription page%{a_end} instead."
@@ -54255,7 +54243,7 @@ msgstr ""
 msgid "ScanExecutionPolicy|%{rules} every time a pipeline runs for %{scopes} %{branches} %{branchExceptions} %{agents} %{namespaces}"
 msgstr ""
 
-msgid "ScanExecutionPolicy|%{rules} every time a pipeline runs that %{scopes} %{branches} using %{sources} %{branchExceptions} %{agents} %{namespaces}"
+msgid "ScanExecutionPolicy|%{rules} every time a pipeline runs for %{scopes} %{branches} %{sources} %{branchExceptions} %{agents} %{namespaces}"
 msgstr ""
 
 msgid "ScanExecutionPolicy|%{strategySelector} pipeline file to run from %{projectSelector}"
@@ -54453,9 +54441,6 @@ msgstr ""
 msgid "ScanResultPolicy|Access tokens"
 msgstr ""
 
-msgid "ScanResultPolicy|Add another account"
-msgstr ""
-
 msgid "ScanResultPolicy|Add exception"
 msgstr ""
 
@@ -54558,7 +54543,7 @@ msgstr ""
 msgid "ScanResultPolicy|Enable automated systems and bots to bypass policies for approved workflows."
 msgstr ""
 
-msgid "ScanResultPolicy|Error while fetching"
+msgid "ScanResultPolicy|Error occurred while fetching access tokens."
 msgstr ""
 
 msgid "ScanResultPolicy|Except"
@@ -54681,16 +54666,10 @@ msgstr ""
 msgid "ScanResultPolicy|No settings available for this policy"
 msgstr ""
 
-msgid "ScanResultPolicy|No tokens available"
-msgstr ""
-
 msgid "ScanResultPolicy|Only 1 age criteria is allowed"
 msgstr ""
 
 msgid "ScanResultPolicy|Override project approval settings"
-msgstr ""
-
-msgid "ScanResultPolicy|Personal access token"
 msgstr ""
 
 msgid "ScanResultPolicy|Policy Exception settings"
@@ -54750,10 +54729,10 @@ msgstr ""
 msgid "ScanResultPolicy|Save denylist"
 msgstr ""
 
-msgid "ScanResultPolicy|Select a scan type before adding criteria"
+msgid "ScanResultPolicy|Security team project"
 msgstr ""
 
-msgid "ScanResultPolicy|Select access tokens"
+msgid "ScanResultPolicy|Select a scan type before adding criteria"
 msgstr ""
 
 msgid "ScanResultPolicy|Select all"
@@ -54777,19 +54756,10 @@ msgstr ""
 msgid "ScanResultPolicy|Select role exceptions. Choose which roles can bypass this policy."
 msgstr ""
 
-msgid "ScanResultPolicy|Select service account"
-msgstr ""
-
-msgid "ScanResultPolicy|Select service account or create a token"
-msgstr ""
-
-msgid "ScanResultPolicy|Select service accounts"
-msgstr ""
-
 msgid "ScanResultPolicy|Select token exceptions"
 msgstr ""
 
-msgid "ScanResultPolicy|Service accounts"
+msgid "ScanResultPolicy|Select tokens"
 msgstr ""
 
 msgid "ScanResultPolicy|Severity is:"
@@ -54799,6 +54769,9 @@ msgid "ScanResultPolicy|Specify the packages where this license requires approva
 msgstr ""
 
 msgid "ScanResultPolicy|Status is:"
+msgstr ""
+
+msgid "ScanResultPolicy|Target project documentation"
 msgstr ""
 
 msgid "ScanResultPolicy|The product %{verb} use the selected licenses"
@@ -54891,13 +54864,7 @@ msgstr ""
 msgid "ScanResultPolicy|scanners"
 msgstr ""
 
-msgid "ScanResultPolicy|service account"
-msgstr ""
-
 msgid "ScanResultPolicy|severity levels"
-msgstr ""
-
-msgid "ScanResultPolicy|token"
 msgstr ""
 
 msgid "ScanResultPolicy|vulnerabilities allowed"
@@ -55962,48 +55929,6 @@ msgstr ""
 msgid "SecurityInventory|You're already viewing this subgroup"
 msgstr ""
 
-msgid "SecurityLabels|Add label"
-msgstr ""
-
-msgid "SecurityLabels|Add security label"
-msgstr ""
-
-msgid "SecurityLabels|Cancel"
-msgstr ""
-
-msgid "SecurityLabels|Color"
-msgstr ""
-
-msgid "SecurityLabels|Delete"
-msgstr ""
-
-msgid "SecurityLabels|Delete security label"
-msgstr ""
-
-msgid "SecurityLabels|Delete security label?"
-msgstr ""
-
-msgid "SecurityLabels|Deleting the \"%{labelName}\" Security Label will permanently remove it from its category and any projects where it is applied. This action cannot be undone."
-msgstr ""
-
-msgid "SecurityLabels|Description"
-msgstr ""
-
-msgid "SecurityLabels|Description is required"
-msgstr ""
-
-msgid "SecurityLabels|Edit security label"
-msgstr ""
-
-msgid "SecurityLabels|Name"
-msgstr ""
-
-msgid "SecurityLabels|Name is required"
-msgstr ""
-
-msgid "SecurityLabels|Update label"
-msgstr ""
-
 msgid "SecurityOrchestration| and "
 msgstr ""
 
@@ -56150,9 +56075,6 @@ msgid "SecurityOrchestration|After dismissing the alert, the information will ne
 msgstr ""
 
 msgid "SecurityOrchestration|After this merge request is merged, go to [%{framework}](%{link}) and remove the compliance pipeline so that the new pipeline execution policy can take precedence."
-msgstr ""
-
-msgid "SecurityOrchestration|All pipeline sources"
 msgstr ""
 
 msgid "SecurityOrchestration|All projects in linked groups"
@@ -56923,6 +56845,9 @@ msgid "SecurityOrchestration|Select security policy project"
 msgstr ""
 
 msgid "SecurityOrchestration|Select suffix"
+msgstr ""
+
+msgid "SecurityOrchestration|Select the source"
 msgstr ""
 
 msgid "SecurityOrchestration|Selecting this will disconnect your top level compliance and security policy (CSP) group from all the other top level groups. All frameworks shared by the top level CSP group will also be disconnected due to this action."
@@ -62613,12 +62538,6 @@ msgstr ""
 msgid "The file has been successfully deleted."
 msgstr ""
 
-msgid "The file is locked."
-msgstr ""
-
-msgid "The file is unlocked."
-msgstr ""
-
 msgid "The file you're about to delete is tracked by LFS"
 msgstr ""
 
@@ -63206,9 +63125,6 @@ msgid "There was a problem fetching latest labels."
 msgstr ""
 
 msgid "There was a problem fetching milestones."
-msgstr ""
-
-msgid "There was a problem fetching namespaces."
 msgstr ""
 
 msgid "There was a problem fetching project branches."
@@ -67637,9 +67553,6 @@ msgstr ""
 msgid "UserMapping|The %{strongStart}Skip confirmation when administrators reassign placeholder users%{strongEnd} setting is enabled. Users do not have to approve the reassignment, and contributions are reassigned immediately."
 msgstr ""
 
-msgid "UserMapping|The %{strongStart}Skip confirmation when group owners reassign placeholder users to enterprise users%{strongEnd} setting is enabled. Enterprise users do not have to approve the reassignment, and contributions are reassigned immediately."
-msgstr ""
-
 msgid "UserMapping|The file is being processed and you will receive an email when completed."
 msgstr ""
 
@@ -70244,9 +70157,6 @@ msgid "WikiPage|Update template %{pageTitle}"
 msgstr ""
 
 msgid "WikiPage|Write your content or drag files here…"
-msgstr ""
-
-msgid "WikiPage|{Give this page a title}"
 msgstr ""
 
 msgid "Wiki|Add custom sidebar"
@@ -75513,13 +75423,13 @@ msgstr ""
 msgid "target all default branches"
 msgstr ""
 
+msgid "target all protected branches"
+msgstr ""
+
+msgid "target default branch"
+msgstr ""
+
 msgid "targeting "
-msgstr ""
-
-msgid "targets all protected branches"
-msgstr ""
-
-msgid "targets default branch"
 msgstr ""
 
 msgid "task"
