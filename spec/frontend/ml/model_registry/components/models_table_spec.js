@@ -82,7 +82,7 @@ describe('ModelsTable', () => {
 
   it('renders the created date correctly', () => {
     const createdAtCell = findTableRows().at(0).findAll('td').at(3);
-    expect(createdAtCell.text()).toBe('Dec 6, 2023');
+    expect(createdAtCell.text()).toBe('in 3 years');
   });
 
   it('renders the author information correctly', () => {

@@ -1434,6 +1434,28 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       create(:note, :internal, noteable: merge_request, note: issue_referenced_in_internal_mr_note.to_reference)
     end
 
+    context 'feature flag: commits_from_gitaly' do
+      let_it_be(:user) { create(:user, guest_of: project) }
+
+      it 'loads commits from Gitaly' do
+        expect(merge_request).to receive(:commits).with(load_from_gitaly: true).and_call_original
+
+        related_issues
+      end
+
+      context 'when "commits_from_gitaly" is disabled' do
+        before do
+          stub_feature_flags(commits_from_gitaly: false)
+        end
+
+        it 'loads commits from DB' do
+          expect(merge_request).to receive(:commits).with(load_from_gitaly: false).and_call_original
+
+          related_issues
+        end
+      end
+    end
+
     context 'for guest' do
       let_it_be(:user) { create(:user, guest_of: project) }
 
@@ -1444,12 +1466,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
           issue_referenced_in_mr_note,
           issue_referenced_in_mr_commit_msg
         )
-      end
-
-      it 'calls commits with load_from_gitaly: true' do
-        expect(merge_request).to receive(:commits).with(load_from_gitaly: true).and_call_original
-
-        related_issues
       end
     end
 
@@ -4214,20 +4230,33 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
   describe '#skipped_mergeable_checks' do
     subject { build_stubbed(:merge_request).skipped_mergeable_checks(options) }
 
-    let(:options) { { auto_merge_strategy: auto_merge_strategy } }
+    let(:feature_flag) { true }
 
-    where(:auto_merge_strategy, :skip_checks) do
-      ''                                                      | false
-      AutoMergeService::STRATEGY_MERGE_WHEN_CHECKS_PASS       | true
+    where(:options, :skip_ci_check) do
+      {}                              | false
+      { auto_merge_requested: false } | false
+      { auto_merge_requested: true }  | true
+    end
+    with_them do
+      it { is_expected.to include(skip_ci_check: skip_ci_check) }
     end
 
-    with_them do
-      it do
-        is_expected.to include(skip_approved_check: skip_checks, skip_draft_check: skip_checks,
-          skip_blocked_check: skip_checks, skip_discussions_check: skip_checks,
-          skip_external_status_check: skip_checks, skip_requested_changes_check: skip_checks,
-          skip_jira_check: skip_checks, skip_security_policy_check: skip_checks,
-          skip_merge_time_check: skip_checks, skip_ci_check: skip_checks)
+    context 'when auto_merge_requested is true' do
+      let(:options) { { auto_merge_requested: true, auto_merge_strategy: auto_merge_strategy } }
+
+      where(:auto_merge_strategy, :skip_checks) do
+        ''                                                      | false
+        AutoMergeService::STRATEGY_MERGE_WHEN_CHECKS_PASS       | true
+      end
+
+      with_them do
+        it do
+          is_expected.to include(skip_approved_check: skip_checks, skip_draft_check: skip_checks,
+            skip_blocked_check: skip_checks, skip_discussions_check: skip_checks,
+            skip_external_status_check: skip_checks, skip_requested_changes_check: skip_checks,
+            skip_jira_check: skip_checks, skip_security_policy_check: skip_checks,
+            skip_merge_time_check: skip_checks)
+        end
       end
     end
   end
@@ -5032,6 +5061,16 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
     end
   end
 
+  describe '#use_merge_base_pipeline_for_comparison?' do
+    let(:project) { create(:project, :public, :repository) }
+    let(:merge_request) { create(:merge_request, :with_codequality_reports, source_project: project) }
+    let(:service_class) { Ci::CompareReportsBaseService }
+
+    subject { merge_request.use_merge_base_pipeline_for_comparison?(service_class) }
+
+    it { is_expected.to eq(false) }
+  end
+
   describe '#comparison_base_pipeline' do
     subject(:pipeline) { merge_request.comparison_base_pipeline(service_class) }
 
@@ -5047,44 +5086,52 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       )
     end
 
-    context 'when merge request has a merge request pipeline' do
-      let(:merge_request) do
-        create(:merge_request, :with_merge_request_pipeline, source_project: project)
+    before do
+      allow(merge_request).to receive(:use_merge_base_pipeline_for_comparison?)
+        .with(service_class).and_return(uses_merge_base)
+    end
+
+    context 'when service class uses merge base pipeline' do
+      let(:uses_merge_base) { true }
+
+      context 'when merge request has a merge request pipeline' do
+        let(:merge_request) do
+          create(:merge_request, :with_merge_request_pipeline, source_project: project)
+        end
+
+        let!(:merge_base_pipeline) do
+          create(:ci_pipeline, project: project, ref: merge_request.target_branch, sha: merge_request.target_branch_sha)
+        end
+
+        before do
+          merge_request.update_head_pipeline
+        end
+
+        it 'returns the merge_base_pipeline' do
+          expect(pipeline).to eq(merge_base_pipeline)
+        end
       end
 
-      let!(:merge_base_pipeline) do
-        create(:ci_pipeline, project: project, ref: merge_request.target_branch, sha: merge_request.target_branch_sha)
-      end
-
-      before do
-        merge_request.update_head_pipeline
-      end
-
-      it 'returns the merge_base_pipeline' do
-        expect(pipeline).to eq(merge_base_pipeline)
+      it 'returns the base_pipeline when merge does not have a merge request pipeline' do
+        expect(pipeline).to eq(base_pipeline)
       end
     end
 
-    it 'returns the base_pipeline when merge does not have a merge request pipeline' do
-      expect(pipeline).to eq(base_pipeline)
-    end
+    context 'when service_class does not use merge base pipeline' do
+      let(:uses_merge_base) { false }
 
-    context 'when there is no base pipeline' do
-      let!(:start_pipeline) do
-        create(:ci_pipeline,
-          :success,
-          project: project,
-          ref: merge_request.target_branch,
-          sha: merge_request.diff_start_sha
-        )
+      it 'returns the base_pipeline' do
+        expect(pipeline).to eq(base_pipeline)
       end
 
-      before do
-        base_pipeline.destroy!
-      end
+      context 'when merge request has a merge request pipeline' do
+        let(:merge_request) do
+          create(:merge_request, :with_merge_request_pipeline, source_project: project)
+        end
 
-      it 'returns the start pipeline' do
-        expect(pipeline).to eq(start_pipeline)
+        it 'returns the base pipeline' do
+          expect(pipeline).to eq(base_pipeline)
+        end
       end
     end
   end
