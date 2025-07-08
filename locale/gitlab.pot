@@ -4116,13 +4116,19 @@ msgstr ""
 msgid "AdminAIPoweredFeatures|AI-native features"
 msgstr ""
 
+msgid "AdminAIPoweredFeatures|AI-native features that help users accomplish tasks during the lifecycle of a merge request. %{linkStart}Learn more.%{linkEnd}"
+msgstr ""
+
+msgid "AdminAIPoweredFeatures|AI-native features that support users outside of Chat or Code Suggestions. %{linkStart}Learn more.%{linkEnd}"
+msgstr ""
+
 msgid "AdminAIPoweredFeatures|Add self-hosted model"
 msgstr ""
 
-msgid "AdminAIPoweredFeatures|An AI assistant that provides real-time guidance helping users accomplish tasks like generate commit messages and merge request descriptions, without Chat. %{linkStart}Learn more.%{linkEnd}"
+msgid "AdminAIPoweredFeatures|An AI assistant that helps users accelerate software development using real-time conversational AI. %{linkStart}Learn more.%{linkEnd}"
 msgstr ""
 
-msgid "AdminAIPoweredFeatures|An AI assistant that provides real-time guidance helping users understand code, generate tests, and boost collaboration, using Chat. %{linkStart}Learn more.%{linkEnd}"
+msgid "AdminAIPoweredFeatures|An AI-native feature that generates a summary of discussions on an issue. %{linkStart}Learn more.%{linkEnd}"
 msgstr ""
 
 msgid "AdminAIPoweredFeatures|An error occurred while loading the AI feature settings. Please try again."
@@ -4131,7 +4137,7 @@ msgstr ""
 msgid "AdminAIPoweredFeatures|Apply to all sub-features"
 msgstr ""
 
-msgid "AdminAIPoweredFeatures|Assists developers by providing real-time code completions and recommendations. %{linkStart}Learn more.%{linkEnd}"
+msgid "AdminAIPoweredFeatures|Assists developers by generating and completing code in real-time. %{linkStart}Learn more.%{linkEnd}"
 msgstr ""
 
 msgid "AdminAIPoweredFeatures|Code Suggestions"
@@ -4153,6 +4159,12 @@ msgid "AdminAIPoweredFeatures|GitLab Default"
 msgstr ""
 
 msgid "AdminAIPoweredFeatures|GitLab Duo Chat"
+msgstr ""
+
+msgid "AdminAIPoweredFeatures|GitLab Duo for issues"
+msgstr ""
+
+msgid "AdminAIPoweredFeatures|GitLab Duo for merge requests"
 msgstr ""
 
 msgid "AdminAIPoweredFeatures|Model"
@@ -12831,9 +12843,6 @@ msgid "Cherry-pick this commit"
 msgstr ""
 
 msgid "Cherry-pick this merge request"
-msgstr ""
-
-msgid "Child"
 msgstr ""
 
 msgid "Child issues and epics"
@@ -26582,6 +26591,9 @@ msgid "Failed to load stacktrace."
 msgstr ""
 
 msgid "Failed to load the Web IDE"
+msgstr ""
+
+msgid "Failed to load work items. Please try again."
 msgstr ""
 
 msgid "Failed to make repository read-only: %{reason}"
@@ -40391,9 +40403,6 @@ msgstr ""
 msgid "MrReports|Reports"
 msgstr ""
 
-msgid "Multi-project"
-msgstr ""
-
 msgid "Multiple IP address ranges are supported. Does not affect access to the group's settings."
 msgstr ""
 
@@ -53270,6 +53279,9 @@ msgstr ""
 msgid "Runners|Learn more in the %{linkStart}Google Cloud documentation%{linkEnd}."
 msgstr ""
 
+msgid "Runners|Loading"
+msgstr ""
+
 msgid "Runners|Machine type"
 msgstr ""
 
@@ -53568,6 +53580,9 @@ msgstr ""
 msgid "Runners|Runner assigned to project."
 msgstr ""
 
+msgid "Runners|Runner authentication token"
+msgstr ""
+
 msgid "Runners|Runner authentication token expiration"
 msgstr ""
 
@@ -53749,6 +53764,9 @@ msgid "Runners|The name of node pool"
 msgstr ""
 
 msgid "Runners|The project, group or instance where the runner was registered. Instance runners are always owned by Administrator."
+msgstr ""
+
+msgid "Runners|The runner authentication token displays here %{boldStart}for a short time only%{boldEnd}. After you register the runner, this token is stored in the %{codeStart}config.toml%{codeEnd} and cannot be accessed again from the UI."
 msgstr ""
 
 msgid "Runners|The runner authentication token is invalid"
@@ -65649,9 +65667,6 @@ msgstr ""
 msgid "Trigger cluster reindexing. Only use this with an index that was created in GitLab 13.0 or later."
 msgstr ""
 
-msgid "Trigger job"
-msgstr ""
-
 msgid "Trigger pipelines for mirror updates"
 msgstr ""
 
@@ -73416,6 +73431,9 @@ msgid_plural "checklist items"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "child"
+msgstr ""
+
 msgid "ci secure files"
 msgstr ""
 
@@ -74736,6 +74754,9 @@ msgstr ""
 msgid "mrWidget|Your password"
 msgstr ""
 
+msgid "multi-project"
+msgstr ""
+
 msgid "must be 254 characters or less."
 msgstr ""
 
@@ -75451,6 +75472,9 @@ msgid "toggle collapse"
 msgstr ""
 
 msgid "total must be less than or equal to %{size}"
+msgstr ""
+
+msgid "trigger job"
 msgstr ""
 
 msgid "trigger token"
