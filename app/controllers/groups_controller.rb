@@ -37,7 +37,6 @@ class GroupsController < Groups::ApplicationController
     push_force_frontend_feature_flag(:work_items_beta, group.work_items_beta_feature_flag_enabled?)
     push_force_frontend_feature_flag(:work_items_alpha, group.work_items_alpha_feature_flag_enabled?)
     push_frontend_feature_flag(:issues_grid_view)
-    push_frontend_feature_flag(:issues_list_create_modal, group)
     push_frontend_feature_flag(:issues_list_drawer, group)
     push_frontend_feature_flag(:work_item_status_feature_flag, group&.root_ancestor)
   end
@@ -54,9 +53,8 @@ class GroupsController < Groups::ApplicationController
     :destroy, :details, :transfer, :activity, :restore
   ]
   feature_category :team_planning, [:issues, :issues_calendar, :preview_markdown]
-  feature_category :code_review_workflow, [:merge_requests]
+  feature_category :code_review_workflow, [:merge_requests, :unfoldered_environment_names]
   feature_category :importers, [:export, :download_export]
-  feature_category :continuous_delivery, [:unfoldered_environment_names]
   urgency :low, [:export, :download_export]
 
   urgency :high, [:unfoldered_environment_names]

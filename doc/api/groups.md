@@ -930,8 +930,8 @@ Example response:
 
 {{< alert type="warning" >}}
 
-This endpoint is scheduled for removal in GitLab 18.3 (August 11th, 2025).
-Use [`GET /groups/:id/saml_users`](#list-all-saml-users) and [`GET /groups/:id/service_accounts`](group_service_accounts.md#list-all-group-service-accounts) instead.
+This endpoint is scheduled for removal in GitLab 18.5.
+Use [`GET /groups/:id/saml_users`](#list-all-saml-users) and [`GET /groups/:id/service_accounts`](group_service_accounts.md#list-all-service-account-users) instead.
 
 {{< /alert >}}
 
@@ -2133,6 +2133,7 @@ Example response:
 ]
 ```
 
+<!--
 ### Credentials inventory management
 
 {{< details >}}
@@ -2463,3 +2464,4 @@ Other possible responses:
   - You do not have access to the specified token.
 - `403: Forbidden` if the token is not allowed to rotate itself or token is not a bot user token.
 - `404: Not Found` if the user is a group owner but the token does not exist.
+-->

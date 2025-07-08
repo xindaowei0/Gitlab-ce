@@ -57,7 +57,7 @@ describe('BoardSettingsSidebar', () => {
           GlModal: createMockDirective('gl-modal'),
         },
         stubs: {
-          MountingPortal: stubComponent(MountingPortal, { name: 'MountingPortal' }),
+          MountingPortal: stubComponent(MountingPortal),
           GlDrawer: stubComponent(GlDrawer, {
             template: '<div><slot name="header"></slot><slot></slot></div>',
           }),

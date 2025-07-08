@@ -6,6 +6,7 @@ import { PiniaVuePlugin } from 'pinia';
 import DiscussionNotes from '~/notes/components/discussion_notes.vue';
 import NoteableNote from '~/notes/components/noteable_note.vue';
 import { SYSTEM_NOTE } from '~/notes/constants';
+import createStore from '~/notes/stores';
 import PlaceholderNote from '~/vue_shared/components/notes/placeholder_note.vue';
 import PlaceholderSystemNote from '~/vue_shared/components/notes/placeholder_system_note.vue';
 import SystemNote from '~/vue_shared/components/notes/system_note.vue';
@@ -27,6 +28,7 @@ const DISCUSSION_WITH_LINE_RANGE = {
 Vue.use(PiniaVuePlugin);
 
 describe('DiscussionNotes', () => {
+  let store;
   let pinia;
   let wrapper;
 
@@ -35,6 +37,7 @@ describe('DiscussionNotes', () => {
 
   const createComponent = (props, mountingMethod = shallowMount) => {
     wrapper = mountingMethod(DiscussionNotes, {
+      store,
       pinia,
       propsData: {
         discussion: discussionMock,
@@ -58,8 +61,10 @@ describe('DiscussionNotes', () => {
   beforeEach(() => {
     pinia = createTestingPinia({ plugins: [globalAccessorPlugin] });
     useLegacyDiffs();
-    useNotes().noteableData = noteableDataMock;
-    useNotes().notesData = notesDataMock;
+    useNotes();
+    store = createStore();
+    store.dispatch('setNoteableData', noteableDataMock);
+    store.dispatch('setNotesData', notesDataMock);
   });
 
   describe('rendering', () => {
@@ -173,27 +178,20 @@ describe('DiscussionNotes', () => {
   });
 
   describe.each`
-    desc                               | props                                         | event           | shouldSelectPosition | shouldIncludeRange
-    ${'with `discussion.position`'}    | ${{ discussion: DISCUSSION_WITH_LINE_RANGE }} | ${'mouseenter'} | ${true}              | ${true}
-    ${'with `discussion.position`'}    | ${{ discussion: DISCUSSION_WITH_LINE_RANGE }} | ${'mouseleave'} | ${true}              | ${false}
-    ${'without `discussion.position`'} | ${{}}                                         | ${'mouseenter'} | ${false}             | ${false}
-    ${'without `discussion.position`'} | ${{}}                                         | ${'mouseleave'} | ${false}             | ${false}
-  `('$desc', ({ props, event, shouldSelectPosition, shouldIncludeRange }) => {
+    desc                               | props                                         | event           | expectedCalls
+    ${'with `discussion.position`'}    | ${{ discussion: DISCUSSION_WITH_LINE_RANGE }} | ${'mouseenter'} | ${[['setSelectedCommentPositionHover', LINE_RANGE]]}
+    ${'with `discussion.position`'}    | ${{ discussion: DISCUSSION_WITH_LINE_RANGE }} | ${'mouseleave'} | ${[['setSelectedCommentPositionHover']]}
+    ${'without `discussion.position`'} | ${{}}                                         | ${'mouseenter'} | ${[]}
+    ${'without `discussion.position`'} | ${{}}                                         | ${'mouseleave'} | ${[]}
+  `('$desc', ({ props, event, expectedCalls }) => {
     beforeEach(() => {
       createComponent(props);
+      jest.spyOn(store, 'dispatch');
     });
 
-    it(`calls store on ${event}`, () => {
+    it(`calls store ${expectedCalls.length} times on ${event}`, () => {
       getList().dispatchEvent(new MouseEvent(event));
-      if (shouldSelectPosition) {
-        if (shouldIncludeRange) {
-          expect(useNotes().setSelectedCommentPositionHover).toHaveBeenCalledWith(LINE_RANGE);
-        } else {
-          expect(useNotes().setSelectedCommentPositionHover).toHaveBeenCalledWith();
-        }
-      } else {
-        expect(useNotes().setSelectedCommentPositionHover).not.toHaveBeenCalled();
-      }
+      expect(store.dispatch.mock.calls).toEqual(expectedCalls);
     });
   });
 

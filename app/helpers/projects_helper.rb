@@ -399,7 +399,7 @@ module ProjectsHelper
                       .external_authorization_service_default_label
 
     s_(
-      "ExternalAuthorizationService|When no classification label is set the " \
+      "ExternalAuthorizationService|When no classification label is set the "\
         "default label `%{default_label}` will be used."
     ) % { default_label: default_label }
   end
@@ -498,7 +498,7 @@ module ProjectsHelper
     return unless current_user
     return if project.empty_repo?
 
-    if current_user.already_forked?(project) && !current_user.has_groups_allowing_project_creation?
+    if current_user.already_forked?(project) && !current_user.has_forkable_groups?
       user_fork_url = namespace_project_path(current_user, current_user.fork_of(project))
     end
 

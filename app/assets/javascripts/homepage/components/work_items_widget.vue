@@ -1,16 +1,12 @@
 <script>
-import { GlIcon, GlLink, GlBadge } from '@gitlab/ui';
-import timeagoMixin from '~/vue_shared/mixins/timeago';
-import workItemsWidgetMetadataQuery from '../graphql/queries/work_items_widget_metadata.query.graphql';
+import { GlIcon, GlLink } from '@gitlab/ui';
 
 export default {
   name: 'WorkItemsWidget',
   components: {
     GlIcon,
     GlLink,
-    GlBadge,
   },
-  mixins: [timeagoMixin],
   props: {
     assignedToYouPath: {
       type: String,
@@ -21,49 +17,16 @@ export default {
       required: true,
     },
   },
-  data() {
-    return {
-      metadata: {},
-    };
-  },
-  apollo: {
-    metadata: {
-      query: workItemsWidgetMetadataQuery,
-      variables() {
-        return { username: gon.current_username };
-      },
-      update({ currentUser }) {
-        return currentUser;
-      },
-    },
-  },
-  computed: {
-    isLoadingMetadata() {
-      return this.$apollo.queries.metadata.loading;
-    },
-    assignedCount() {
-      return this.metadata?.assigned?.count ?? 0;
-    },
-    assignedLastUpdatedAt() {
-      return this.metadata?.assigned?.nodes?.[0]?.updatedAt ?? null;
-    },
-    authoredCount() {
-      return this.metadata?.authored?.count ?? 0;
-    },
-    authoredLastUpdatedAt() {
-      return this.metadata?.authored?.nodes?.[0]?.updatedAt ?? null;
-    },
-  },
 };
 </script>
 
 <template>
   <div class="gl-border gl-rounded-lg gl-px-4 gl-py-1">
     <h4 class="gl-flex gl-items-center gl-gap-2">
-      <gl-icon name="issues" :size="16" />{{ __('Issues') }}
+      <gl-icon name="work-items" :size="16" />{{ __('Work items') }}
     </h4>
     <ul class="gl-list-none gl-p-0">
-      <li class="gl-flex gl-items-center gl-gap-3">
+      <li>
         <gl-link
           class="gl-flex gl-items-center gl-gap-3 gl-rounded-small gl-px-1 gl-py-1 !gl-no-underline hover:gl-bg-gray-10 dark:hover:gl-bg-alpha-light-8"
           variant="meta"
@@ -71,17 +34,8 @@ export default {
         >
           {{ s__('HomePageWorkItemsWidget|Assigned to you') }}
         </gl-link>
-        <template v-if="!isLoadingMetadata">
-          <gl-badge data-testid="assigned-count">{{ assignedCount }}</gl-badge>
-          <span
-            v-if="assignedLastUpdatedAt"
-            data-testid="assigned-last-updated-at"
-            class="gl-ml-auto gl-text-sm gl-text-subtle"
-            >{{ timeFormatted(assignedLastUpdatedAt) }}</span
-          >
-        </template>
       </li>
-      <li class="gl-flex gl-items-center gl-gap-3">
+      <li>
         <gl-link
           class="gl-flex gl-items-center gl-gap-3 gl-rounded-small gl-px-1 gl-py-1 !gl-no-underline hover:gl-bg-gray-10 dark:hover:gl-bg-alpha-light-8"
           variant="meta"
@@ -89,15 +43,6 @@ export default {
         >
           {{ s__('HomePageWorkItemsWidget|Authored by you') }}
         </gl-link>
-        <template v-if="!isLoadingMetadata">
-          <gl-badge data-testid="authored-count">{{ authoredCount }}</gl-badge>
-          <span
-            v-if="authoredLastUpdatedAt"
-            data-testid="authored-last-updated-at"
-            class="gl-ml-auto gl-text-sm gl-text-subtle"
-            >{{ timeFormatted(authoredLastUpdatedAt) }}</span
-          >
-        </template>
       </li>
     </ul>
   </div>

@@ -17,11 +17,9 @@ This page outlines steps for investigating [end-to-end test](_index.md) failures
 
 Note when viewing a deployment failure from the `#announcements` Slack channel, you will have to click into the pipeline and look at the `Downstream` results to understand if the deployment failure arose from a failure in `Staging-Canary` or if the failure occurred in `Staging`.
 
-Visit the [announcement issue](https://gitlab.com/gitlab-com/gl-infra/delivery/-/issues/2280) for more context
-and to view an uncompressed version of the following image:
+Click on the diagram below to visit the announcement issue for more context and view an uncompressed image:
 
-![Pipeline Reorder](img/deployment_pipeline_and_e2e_tests_v18_0.png)
-
+[![Pipeline Reorder](img/deployment_pipeline_and_e2e_tests_v18_0.png "pipeline diagram")](https://gitlab.com/gitlab-com/gl-infra/delivery/-/issues/2280)
 Note the diagram has been updated as part of increasing rollback availability by removing the [blocking nature of post-deployment migrations](https://gitlab.com/groups/gitlab-com/gl-infra/-/epics/585).
 
 ### Staging Ref
@@ -223,13 +221,13 @@ Tests can then be ran with the `FIPS` variable set:
 You can run the test (or perform the test steps manually) against your local GitLab instance to see if the failure is reproducible. For example:
 
 ``` shell
-WEBDRIVER_HEADLESS=false bundle exec bin/qa Test::Instance::All http://localhost:3000 qa/specs/features/browser_ui/9_tenant_scale/project/create_project_spec.rb
+WEBDRIVER_HEADLESS=false bundle exec bin/qa Test::Instance::All http://localhost:3000 qa/specs/features/browser_ui/1_manage/project/create_project_spec.rb
 ```
 
 Orchestrated tests are excluded by default. To run them, use `-- --tag orchestrated` before your file name. For example:
 
 ``` shell
-WEBDRIVER_HEADLESS=false bundle exec bin/qa Test::Instance::All http://localhost:3000 -- --tag orchestrated qa/specs/features/browser_ui/9_tenant_scale/project/create_project_spec.rb
+WEBDRIVER_HEADLESS=false bundle exec bin/qa Test::Instance::All http://localhost:3000 -- --tag orchestrated qa/specs/features/browser_ui/1_manage/project/create_project_spec.rb
 ```
 
 ### Run the test against a GitLab Docker container
@@ -250,7 +248,7 @@ To run Nightly images change `registry.gitlab.com/gitlab-org/build/omnibus-gitla
 You can now run the test against this Docker instance. E.g.:
 
 ``` shell
-WEBDRIVER_HEADLESS=false bundle exec bin/qa Test::Instance::All http://localhost qa/specs/features/browser_ui/9_tenant_scale/project/create_project_spec.rb
+WEBDRIVER_HEADLESS=false bundle exec bin/qa Test::Instance::All http://localhost qa/specs/features/browser_ui/1_manage/project/create_project_spec.rb
 ```
 
 ### Run the tests against CustomersDot staging environment
