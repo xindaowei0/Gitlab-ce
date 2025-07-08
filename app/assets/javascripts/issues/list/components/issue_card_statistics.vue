@@ -19,7 +19,7 @@ export default {
     closingMergeRequestsCount() {
       return (
         this.issue.mergeRequestsCount ||
-        findDevelopmentWidget(this.issue)?.closingMergeRequests?.count
+        findDevelopmentWidget(this.issue)?.closingMergeRequests.count
       );
     },
     downvotes() {
@@ -34,20 +34,35 @@ export default {
 
 <template>
   <ul class="gl-contents gl-list-none">
-    <li v-if="upvotes" class="gl-hidden sm:gl-mr-2 sm:gl-inline-block">
-      <span v-gl-tooltip :title="__('Upvotes')" data-testid="issuable-upvotes">
+    <li v-if="upvotes">
+      <span
+        v-gl-tooltip
+        class="gl-hidden sm:gl-block"
+        :title="__('Upvotes')"
+        data-testid="issuable-upvotes"
+      >
         <gl-icon name="thumb-up" />
         {{ upvotes }}
       </span>
     </li>
-    <li v-if="downvotes" class="gl-hidden sm:gl-mr-2 sm:gl-inline-block">
-      <span v-gl-tooltip :title="__('Downvotes')" data-testid="issuable-downvotes">
+    <li v-if="downvotes">
+      <span
+        v-gl-tooltip
+        class="gl-hidden sm:gl-block"
+        :title="__('Downvotes')"
+        data-testid="issuable-downvotes"
+      >
         <gl-icon name="thumb-down" />
         {{ downvotes }}
       </span>
     </li>
-    <li v-if="closingMergeRequestsCount" class="gl-hidden sm:gl-mr-2 sm:gl-inline-block">
-      <span v-gl-tooltip :title="__('Related merge requests')" data-testid="merge-requests">
+    <li v-if="closingMergeRequestsCount">
+      <span
+        v-gl-tooltip
+        class="gl-hidden sm:gl-block"
+        :title="__('Related merge requests')"
+        data-testid="merge-requests"
+      >
         <gl-icon name="merge-request" />
         {{ closingMergeRequestsCount }}
       </span>

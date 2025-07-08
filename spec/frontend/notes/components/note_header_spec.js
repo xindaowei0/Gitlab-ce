@@ -1,19 +1,18 @@
 import Vue, { nextTick } from 'vue';
-import { PiniaVuePlugin } from 'pinia';
-import { createTestingPinia } from '@pinia/testing';
+// eslint-disable-next-line no-restricted-imports
+import Vuex from 'vuex';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
-import waitForPromises from 'helpers/wait_for_promises';
 import NoteHeader from '~/notes/components/note_header.vue';
 import ImportedBadge from '~/vue_shared/components/imported_badge.vue';
-import { globalAccessorPlugin } from '~/pinia/plugins';
-import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
-import { useNotes } from '~/notes/store/legacy_notes';
 
-Vue.use(PiniaVuePlugin);
+Vue.use(Vuex);
+
+const actions = {
+  setTargetNoteHash: jest.fn(),
+};
 
 describe('NoteHeader component', () => {
   let wrapper;
-  let pinia;
 
   const findActionText = () => wrapper.findComponent({ ref: 'actionText' });
   const findTimestampLink = () => wrapper.findComponent({ ref: 'noteTimestampLink' });
@@ -52,16 +51,12 @@ describe('NoteHeader component', () => {
 
   const createComponent = (props) => {
     wrapper = shallowMountExtended(NoteHeader, {
-      pinia,
+      store: new Vuex.Store({
+        actions,
+      }),
       propsData: { ...props },
     });
   };
-
-  beforeEach(() => {
-    pinia = createTestingPinia({ plugins: [globalAccessorPlugin] });
-    useLegacyDiffs();
-    useNotes();
-  });
 
   it('renders an author link if author is passed to props', () => {
     createComponent({ author });
@@ -111,16 +106,14 @@ describe('NoteHeader component', () => {
       expect(findActionText().text()).toBe('Test action text');
     });
 
-    it('calls an action when timestamp is clicked', async () => {
+    it('calls an action when timestamp is clicked', () => {
       createComponent({
         createdAt: '2017-08-02T10:51:58.559Z',
         noteId: 123,
       });
-      findTimestampLink().vm.$emit('click');
+      findTimestampLink().trigger('click');
 
-      await waitForPromises();
-
-      expect(useNotes().setTargetNoteHash).toHaveBeenCalled();
+      expect(actions.setTargetNoteHash).toHaveBeenCalled();
     });
   });
 
@@ -211,13 +204,13 @@ describe('NoteHeader component', () => {
     it('renders with "comment" when note is imported', () => {
       createComponent({ isImported: true });
 
-      expect(findImportedBadge().exists()).toBe(true);
+      expect(findImportedBadge().props('importableType')).toBe('comment');
     });
 
     it('renders with "activity" when note is imported and is system note', () => {
       createComponent({ isImported: true, isSystemNote: true });
 
-      expect(findImportedBadge().exists()).toBe(true);
+      expect(findImportedBadge().props('importableType')).toBe('activity');
     });
 
     it('does not render when note is not imported', () => {
