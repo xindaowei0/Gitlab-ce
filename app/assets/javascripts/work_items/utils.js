@@ -36,7 +36,6 @@ import {
   WIDGET_TYPE_TIME_TRACKING,
   WIDGET_TYPE_VULNERABILITIES,
   WIDGET_TYPE_WEIGHT,
-  WORK_ITEM_TYPE_NAME_ISSUE,
   WORK_ITEM_TYPE_ROUTE_WORK_ITEM,
 } from './constants';
 
@@ -285,12 +284,7 @@ export const markdownPreviewPath = ({ fullPath, iid, isGroup = false }) => {
 export const newWorkItemPath = ({ fullPath, isGroup = false, workItemType, query = '' }) => {
   const domain = gon.relative_url_root || '';
   const basePath = isGroup ? `groups/${fullPath}` : fullPath;
-  // We have a special case to redirect to /groups/my-group/-/work_items/new
-  // instead of /groups/my-group/-/issues/new
-  const type =
-    isGroup && workItemType === WORK_ITEM_TYPE_NAME_ISSUE
-      ? WORK_ITEM_TYPE_ROUTE_WORK_ITEM
-      : NAME_TO_ROUTE_MAP[workItemType] || WORK_ITEM_TYPE_ROUTE_WORK_ITEM;
+  const type = NAME_TO_ROUTE_MAP[workItemType] || WORK_ITEM_TYPE_ROUTE_WORK_ITEM;
   return `${domain}/${basePath}/-/${type}/new${query}`;
 };
 
@@ -425,41 +419,26 @@ export const getAutosaveKeyQueryParamString = () => {
   return queryParams.toString();
 };
 
-export const getNewWorkItemAutoSaveKey = ({ fullPath, workItemType, relatedItemId }) => {
+export const getNewWorkItemAutoSaveKey = ({ fullPath, workItemType }) => {
   if (!workItemType || !fullPath) return '';
 
-  const relatedId = getIdFromGraphQLId(relatedItemId);
   const queryParamString = getAutosaveKeyQueryParamString();
-  let initialKey = `new-${fullPath}-${workItemType.toLowerCase()}`;
-
-  if (relatedId) {
-    initialKey = `${initialKey}-related-${relatedId}`;
-  }
 
   if (queryParamString) {
-    initialKey = `${initialKey}-${queryParamString}`;
+    return `new-${fullPath}-${workItemType.toLowerCase()}-${queryParamString}-draft`;
   }
-
-  // eslint-disable-next-line @gitlab/require-i18n-strings
-  return `${initialKey}-draft`;
+  return `new-${fullPath}-${workItemType.toLowerCase()}-draft`;
 };
 
-export const getNewWorkItemWidgetsAutoSaveKey = ({ fullPath, relatedItemId }) => {
+export const getNewWorkItemWidgetsAutoSaveKey = ({ fullPath }) => {
   if (!fullPath) return '';
 
-  const relatedId = getIdFromGraphQLId(relatedItemId);
   const queryParamString = getAutosaveKeyQueryParamString();
-  let initialKey = `new-${fullPath}`;
-
-  if (relatedId) {
-    initialKey = `${initialKey}-related-${relatedId}`;
-  }
 
   if (queryParamString) {
-    initialKey = `${initialKey}-${queryParamString}`;
+    return `new-${fullPath}-widgets-${queryParamString}-draft`;
   }
-
-  return `${initialKey}-widgets-draft`;
+  return `new-${fullPath}-widgets-draft`;
 };
 
 export const getWorkItemWidgets = (draftData) => {
@@ -477,20 +456,18 @@ export const getWorkItemWidgets = (draftData) => {
   return widgets;
 };
 
-export const updateDraftWorkItemType = ({ fullPath, workItemType, relatedItemId }) => {
+export const updateDraftWorkItemType = ({ fullPath, workItemType }) => {
   const widgetsAutosaveKey = getNewWorkItemWidgetsAutoSaveKey({
     fullPath,
-    relatedItemId,
   });
   const sharedCacheWidgets = JSON.parse(getDraft(widgetsAutosaveKey)) || {};
   sharedCacheWidgets.TYPE = workItemType;
   updateDraft(widgetsAutosaveKey, JSON.stringify(sharedCacheWidgets));
 };
 
-export const getDraftWorkItemType = ({ fullPath, relatedItemId }) => {
+export const getDraftWorkItemType = ({ fullPath }) => {
   const widgetsAutosaveKey = getNewWorkItemWidgetsAutoSaveKey({
     fullPath,
-    relatedItemId,
   });
   const sharedCacheWidgets = JSON.parse(getDraft(widgetsAutosaveKey)) || {};
   return sharedCacheWidgets.TYPE;

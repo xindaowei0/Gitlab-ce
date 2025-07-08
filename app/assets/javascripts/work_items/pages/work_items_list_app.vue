@@ -91,7 +91,6 @@ import CreateWorkItemModal from '../components/create_work_item_modal.vue';
 import WorkItemHealthStatus from '../components/work_item_health_status.vue';
 import WorkItemDrawer from '../components/work_item_drawer.vue';
 import WorkItemListHeading from '../components/work_item_list_heading.vue';
-import WorkItemUserPreferences from '../components/shared/work_item_user_preferences.vue';
 import {
   BASE_ALLOWED_CREATE_TYPES,
   DETAIL_VIEW_QUERY_PARAM_NAME,
@@ -103,7 +102,6 @@ import {
   WORK_ITEM_TYPE_NAME_KEY_RESULT,
   WORK_ITEM_TYPE_NAME_OBJECTIVE,
 } from '../constants';
-import getUserWorkItemsDisplaySettingsPreferences from '../graphql/get_user_preferences.query.graphql';
 
 const EmojiToken = () =>
   import('~/vue_shared/components/filtered_search_bar/tokens/emoji_token.vue');
@@ -137,7 +135,6 @@ export default {
     CreateWorkItemModal,
     LocalBoard,
     WorkItemListHeading,
-    WorkItemUserPreferences,
   },
   mixins: [glFeatureFlagMixin()],
   inject: [
@@ -207,27 +204,9 @@ export default {
       initialLoadWasFiltered: false,
       showLocalBoard: false,
       namespaceId: null,
-      displaySettings: {},
     };
   },
   apollo: {
-    displaySettings: {
-      query: getUserWorkItemsDisplaySettingsPreferences,
-      update(data) {
-        return (
-          data?.currentUser?.userPreferences?.workItemsDisplaySettings ?? {
-            shouldOpenItemsInSidePanel: true,
-          }
-        );
-      },
-      skip() {
-        return !this.isSignedIn;
-      },
-      error(error) {
-        this.error = __('An error occurred while getting work item user preference.');
-        Sentry.captureException(error);
-      },
-    },
     workItemsFull: {
       query() {
         return getWorkItemsQuery;
@@ -356,19 +335,12 @@ export default {
       });
     },
     workItemDrawerEnabled() {
-      const shouldOpenItemsInSidePanel = this.displaySettings?.shouldOpenItemsInSidePanel ?? true;
-
-      if (!shouldOpenItemsInSidePanel) return false;
-
       if (this.glFeatures.workItemViewForIssues) {
-        return shouldOpenItemsInSidePanel;
+        return true;
       }
-
-      if (this.isEpicsList) {
-        return this.glFeatures?.epicsListDrawer && shouldOpenItemsInSidePanel;
-      }
-
-      return this.glFeatures?.issuesListDrawer && shouldOpenItemsInSidePanel;
+      return this.isEpicsList
+        ? this.glFeatures?.epicsListDrawer
+        : this.glFeatures?.issuesListDrawer;
     },
     isEpicsList() {
       return this.workItemType === WORK_ITEM_TYPE_NAME_EPIC;
@@ -1038,9 +1010,6 @@ export default {
         @sort="handleSort"
         @select-issuable="handleToggle"
       >
-        <template #user-preference>
-          <work-item-user-preferences :display-settings="displaySettings" />
-        </template>
         <template v-if="!isPlanningViewsEnabled" #nav-actions>
           <div class="gl-flex gl-gap-3">
             <gl-button

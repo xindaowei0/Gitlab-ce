@@ -29125,7 +29125,6 @@ paths:
         - issues_events
         - job_events
         - merge_requests_events
-        - milestone_events
         - note_events
         - pipeline_events
         - push_events
@@ -41980,13 +41979,6 @@ paths:
         default: false
         required: false
       - in: query
-        name: full_path_search
-        description: If `true`, the `search` parameter is matched against the full
-          path of the namespaces
-        type: boolean
-        default: false
-        required: false
-      - in: query
         name: page
         description: Current page number
         type: integer
@@ -48916,8 +48908,6 @@ definitions:
       remove_group:
         type: boolean
       remove_project:
-        type: boolean
-      admin_security_labels:
         type: boolean
       manage_security_policy_link:
         type: boolean
@@ -59249,8 +59239,6 @@ definitions:
         type: boolean
       releases_events:
         type: boolean
-      milestone_events:
-        type: boolean
       emoji_events:
         type: boolean
       resource_access_token_events:
@@ -59309,9 +59297,6 @@ definitions:
       releases_events:
         type: boolean
         description: Trigger hook on release events
-      milestone_events:
-        type: boolean
-        description: Trigger hook on milestone events
       emoji_events:
         type: boolean
         description: Trigger hook on emoji events
@@ -59429,9 +59414,6 @@ definitions:
       releases_events:
         type: boolean
         description: Trigger hook on release events
-      milestone_events:
-        type: boolean
-        description: Trigger hook on milestone events
       emoji_events:
         type: boolean
         description: Trigger hook on emoji events

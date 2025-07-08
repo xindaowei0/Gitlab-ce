@@ -8,7 +8,7 @@ title: Use Model Context Protocol with AI-native features
 
 {{< details >}}
 
-- Tier: Free, Premium, Ultimate
+- Tier: Ultimate
 - Offering: GitLab.com
 - Status: Experiment
 
@@ -42,8 +42,8 @@ To use a GitLab Duo AI-native feature with MCP:
 
 Before you can use an AI-native feature with MCP, you must:
 
-- Install [Visual Studio Code](https://code.visualstudio.com/download) (VS Code).
-- Set up the [GitLab Workflow extension for VS Code](https://marketplace.visualstudio.com/items?itemName=GitLab.gitlab-workflow#setup). MCP requires version 6.28.2 and later.
+- [Install Visual Studio Code](https://code.visualstudio.com/download) (VS Code).
+- [Set up the GitLab Workflow extension for VS Code](https://marketplace.visualstudio.com/items?itemName=GitLab.gitlab-workflow#setup).
 - Meet the following AI-native feature prerequisites:
   - [Agentic Chat prerequisites](../../gitlab_duo_chat/agentic_chat.md#use-agentic-chat-in-vs-code).
 
@@ -62,7 +62,7 @@ To turn MCP on or off for your group:
 
 To specify the MCP servers you want the AI-native feature to connect to:
 
-1. In VS Code, create an `mcp.json` file in `~/.gitlab/duo/`.
+1. In VS Code, create an `mcp.json` file in `~/gitlab/duo/`.
 1. Populate this file with the MCP servers you want the feature to connect to.
 
    For more information and examples, see the [MCP example servers documentation](https://modelcontextprotocol.io/examples). You can also find other example servers at [Smithery.ai](https://smithery.ai/)
@@ -84,21 +84,12 @@ the feature can use that tool:
 
    Review the tool and select **Approve** or **Deny**.
 
-   You must review a tool every time an AI-native feature tries to connect
-   to that tool, even if you have previously reviewed that tool.
-
    - If you approve the tool, the feature connects to the tool and
    generates an answer.
 
    - If you deny the tool, the **Provide Rejection Reason** dialog appears.
      Optional: Enter a rejection reason into the text box and select
      **Submit Rejection**.
-
-## Feedback
-
-Because this is an experimental feature, your feedback is valuable in helping us
-to improve it. Share your experiences, suggestions, or issues in
-[issue 552164](https://gitlab.com/gitlab-org/gitlab/-/issues/552164).
 
 ## Related topics
 

@@ -223,8 +223,6 @@ RSpec.configure do |config|
 
   config.include_context 'when rendered has no HTML escapes', type: :view
   config.include_context 'with STI disabled', type: :model
-  # Validate JSONB columns only in EE to avoid false positives in FOSS.
-  config.include_context 'with JSONB validated columns', type: :model if Gitlab.ee?
 
   include StubCurrentOrganization
   include StubFeatureFlags
@@ -287,6 +285,9 @@ RSpec.configure do |config|
       # and we can just enable it using instance wide settings
       # (ie. ApplicationSetting#auto_devops_enabled)
       stub_feature_flags(force_autodevops_on_by_default: false)
+
+      # The survey popover can block the diffs causing specs to fail
+      stub_feature_flags(mr_experience_survey: false)
 
       # Using FortiAuthenticator as OTP provider is disabled by default in
       # tests, until we introduce it in user settings
@@ -549,12 +550,12 @@ RSpec.configure do |config|
     Users::Internal.clear_memoization(:support_bot_id)
   end
 
+  # Clear cached state in Cloud Connector; different tests can otherwise leak state
+  # into each other, causing tests to fail.
   config.before do
-    # Reconfigures the Cloud Connector data loader to use YamlDataLoader as the default
-    # instead of the DatabaseDataLoader. This is because specs should not rely on
-    # database contents. But this can be overridden to use DatabaseDataLoader by explicitly specifying the
-    # data loader class in the context.
-    Gitlab::CloudConnector::Configuration.data_loader_class = Gitlab::CloudConnector::DataModel::YamlDataLoader
+    ::Gitlab::CloudConnector::DataModel::Base.descendants.each do |clazz|
+      clazz.instance_variable_set(:@data_loader, nil)
+    end
   end
 end
 

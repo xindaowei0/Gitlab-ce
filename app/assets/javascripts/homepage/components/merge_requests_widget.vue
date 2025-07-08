@@ -1,9 +1,9 @@
 <script>
 import { GlIcon, GlLink, GlBadge } from '@gitlab/ui';
 import timeagoMixin from '~/vue_shared/mixins/timeago';
-import * as Sentry from '~/sentry/sentry_browser_wrapper';
+import { createAlert, VARIANT_WARNING } from '~/alert';
+import { __ } from '~/locale';
 import mergeRequestsWidgetMetadataQuery from '../graphql/queries/merge_requests_widget_metadata.query.graphql';
-import VisibilityChangeDetector from './visibility_change_detector.vue';
 
 export default {
   name: 'MergeRequestsWidget',
@@ -11,7 +11,6 @@ export default {
     GlIcon,
     GlLink,
     GlBadge,
-    VisibilityChangeDetector,
   },
   mixins: [timeagoMixin],
   inject: ['duoCodeReviewBotUsername'],
@@ -28,6 +27,7 @@ export default {
   data() {
     return {
       metadata: {},
+      hasFetchError: false,
     };
   },
   apollo: {
@@ -42,8 +42,15 @@ export default {
         return currentUser;
       },
       error(error) {
-        this.$emit('fetch-metadata-error');
-        Sentry.captureException(error);
+        this.hasFetchError = true;
+        createAlert({
+          title: __('Number of merge requests not available'),
+          message: __(
+            'The number of merge requests is not available. Please refresh the page to try again.',
+          ),
+          variant: VARIANT_WARNING,
+          error,
+        });
       },
     },
   },
@@ -52,28 +59,35 @@ export default {
       return this.$apollo.queries.metadata.loading;
     },
     reviewRequestedCount() {
-      return this.metadata.reviewRequestedMergeRequests?.count ?? '-';
+      if (
+        this.isLoadingMetadata ||
+        this.hasFetchError ||
+        this.metadata.reviewRequestedMergeRequests?.count === undefined
+      )
+        return '-';
+      return this.metadata.reviewRequestedMergeRequests.count;
     },
     reviewRequestedLastUpdatedAt() {
       return this.metadata?.reviewRequestedMergeRequests?.nodes?.[0]?.updatedAt ?? null;
     },
     assignedCount() {
-      return this.metadata.assignedMergeRequests?.count ?? '-';
+      if (
+        this.isLoadingMetadata ||
+        this.hasFetchError ||
+        this.metadata.assignedMergeRequests?.count === undefined
+      )
+        return '-';
+      return this.metadata.assignedMergeRequests.count;
     },
     assignedLastUpdatedAt() {
       return this.metadata?.assignedMergeRequests?.nodes?.[0]?.updatedAt ?? null;
-    },
-  },
-  methods: {
-    reload() {
-      this.$apollo.queries.metadata.refetch();
     },
   },
 };
 </script>
 
 <template>
-  <visibility-change-detector class="gl-border gl-rounded-lg gl-px-4 gl-py-1" @visible="reload">
+  <div class="gl-border gl-rounded-lg gl-px-4 gl-py-1">
     <h4 class="gl-flex gl-items-center gl-gap-2">
       <gl-icon name="merge-request" :size="16" />{{ __('Merge requests') }}
     </h4>
@@ -115,5 +129,5 @@ export default {
         </gl-link>
       </li>
     </ul>
-  </visibility-change-detector>
+  </div>
 </template>
