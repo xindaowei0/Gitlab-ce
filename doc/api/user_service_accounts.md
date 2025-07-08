@@ -116,3 +116,46 @@ Example response:
 
 If the email address defined by the `email` attribute is already in use by another user,
 returns a `400 Bad request` error.
+
+## Update a service account user
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/196309/) in GitLab 18.2.
+
+{{< /history >}}
+
+Prerequisites:
+
+- You must have administrator access to the instance.
+
+```plaintext
+PATCH /service_accounts/:id
+```
+
+Parameters:
+
+| Attribute  | Type           | Required | Description                                                                                                                                                                                                               |
+|:-----------|:---------------|:---------|:--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `id`       | integer        | yes      | The ID of the service account user.                                                                                                                                                                                       |
+| `name`     | string         | no       | Name of the user.                                                                                                                                                                                                         |
+| `username` | string         | no       | Username of the user.                                                                                                                                                                                                     |
+| `email`    | string         | no       | User account email. Custom email addresses require confirmation before the it is updated, unless the Email Confirmation settings are [turned off](../administration/settings/sign_up_restrictions.md#confirm-user-email). |
+
+Example request:
+
+```shell
+curl --request PATCH --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/service_accounts/57" --data "name=Updated Service Account email=updated_email@example.com"
+```
+
+Example response:
+
+```json
+{
+  "id": 57,
+  "username": "service_account_6018816a18e515214e0c34c2b33523fc",
+  "name": "Updated Service Account",
+  "email": "service_account_<random_hash>@noreply.gitlab.example.com",
+  "unconfirmed_email": "updated_email@example.com"
+}
+```
