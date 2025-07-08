@@ -7,7 +7,23 @@ module Ci
 
     with_options score: 20
     condition(:owned_runner) do
-      @user.owns_runner?(@subject)
+      next @user.can?(:admin_runner) if @subject.instance_type?
+
+      # NOTE: This is a workaround to the fact that `User.ci_available_group_runners` does not return the group runners
+      # that the user has access to in group A, when the user is owner of group B, and group B has been invited as owner
+      # to group A. Instead it only returns group runners that belong to a group that the user is a direct owner of.
+      # Ideally, we'd add a `min_access_level` argument to `User#authorized_groups`,
+      # similar to `User#authorized_projects` and that would get used by `User.ci_available_group_runners`, but that
+      # would require deeper changes from the ~"group::authorization" team.
+      # TODO: Remove this workaround when https://gitlab.com/gitlab-org/gitlab/-/issues/549985 is resolved
+      next @user.can?(:admin_runner, @subject.owner) if @subject.group_type?
+
+      # NOTE: a runner belonging to a project where the user doesn't have access, but which is shared with a project
+      # he is a maintainer of is available when the FF is enabled. This wasn't the case before the FF, so this
+      # condition (or something similar) is required so that update_runner is disabled for those runners.
+      next false unless @user.can?(:admin_runner, @subject.owner)
+
+      @user.runner_available?(@subject)
     end
 
     condition(:creator) do
