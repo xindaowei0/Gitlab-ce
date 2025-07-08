@@ -29,6 +29,18 @@ RSpec.describe API::Entities::ApplicationSetting do
     end
   end
 
+  context 'when enforce_pipl_compliance is true' do
+    let(:enforce_pipl_compliance) { true }
+
+    before do
+      application_setting.enforce_pipl_compliance = enforce_pipl_compliance
+    end
+
+    it 'returns true' do
+      expect(subject[:enforce_pipl_compliance]).to eq(true)
+    end
+  end
+
   context 'for container registry migration-related fields' do
     it 'returns the static value assigned' do
       {
