@@ -15,8 +15,8 @@ title: Search API
 Every API call to search must be authenticated.
 
 When [advanced search is enabled](../user/search/advanced_search.md#use-advanced-search),
-these additional scopes are available for the [global search](#global-search),
-[group search](#group-search), and [project search](#project-search) APIs:
+these additional scopes are available for the [advanced search](#advanced-search-api),
+[group search](#group-search-api), and [project search](#project-search-api) APIs:
 
 - `wiki_blobs`
 - `commits`
@@ -26,9 +26,7 @@ these additional scopes are available for the [global search](#global-search),
 If you want to use basic search instead, see
 [specify a search type](../user/search/_index.md#specify-a-search-type).
 
-The search API supports [offset-based pagination](rest/_index.md#offset-based-pagination).
-
-## Global search
+## Advanced search API
 
 Search for a [term](../user/search/advanced_search.md#syntax) across the entire GitLab instance.
 The response depends on the requested scope.
@@ -313,7 +311,6 @@ Example response:
 
 {{< /details >}}
 
-Use this scope to search wikis.
 This scope is available only when [advanced search is enabled](../user/search/advanced_search.md#use-advanced-search).
 
 ```shell
@@ -392,7 +389,6 @@ Example response:
 
 {{< /details >}}
 
-Use this scope to search code.
 This scope is available only when [advanced search is enabled](../user/search/advanced_search.md#use-advanced-search).
 
 The following filters are available for this scope:
@@ -474,7 +470,7 @@ Example response:
 ]
 ```
 
-## Group search
+## Group search API
 
 Search for a [term](../user/search/_index.md) in the specified group.
 
@@ -731,7 +727,6 @@ Example response:
 
 {{< /details >}}
 
-Use this scope to search wikis.
 This scope is available only when [advanced search is enabled](../user/search/advanced_search.md#use-advanced-search).
 
 ```shell
@@ -810,7 +805,6 @@ Example response:
 
 {{< /details >}}
 
-Use this scope to search code.
 This scope is available only when [advanced search is enabled](../user/search/advanced_search.md#use-advanced-search).
 
 The following filters are available for this scope:
@@ -892,7 +886,7 @@ Example response:
 ]
 ```
 
-## Project search
+## Project search API
 
 Search for a [term](../user/search/_index.md) in the specified project.
 
@@ -1117,7 +1111,6 @@ Example response:
 
 {{< /details >}}
 
-Use this scope to search wikis.
 This scope is available only when [advanced search is enabled](../user/search/advanced_search.md#use-advanced-search).
 
 The following filters are available for this scope:
@@ -1213,7 +1206,6 @@ Example response:
 
 {{< /details >}}
 
-Use this scope to search code.
 This scope is available only when [advanced search is enabled](../user/search/advanced_search.md#use-advanced-search).
 
 The following filters are available for this scope:

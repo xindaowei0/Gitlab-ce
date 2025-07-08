@@ -7,9 +7,9 @@ module QA
     module GcsTools
       # GCS Client
       #
-      # @return [Fog::Google::StorageJSON]
+      # @return [Fog::Storage::Google]
       def gcs_client
-        Fog::Google::Storage.new(
+        Fog::Storage::Google.new(
           google_project: ENV['QA_METRICS_GCS_PROJECT_ID'] || raise('Missing QA_METRICS_GCS_PROJECT_ID env variable'),
           **gcs_credentials)
       end
