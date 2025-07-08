@@ -7,10 +7,6 @@ module Types
     # The design management context object needs to implement #issue
     DesignManagementObject = Struct.new(:issue)
 
-    def self.authorization_scopes
-      super + [:ai_workflows]
-    end
-
     field :board_list, ::Types::BoardListType,
       null: true,
       resolver: Resolvers::BoardListResolver
@@ -115,7 +111,6 @@ module Types
     end
     field :namespace, Types::NamespaceType,
       null: true,
-      scopes: [:api, :read_api, :ai_workflows],
       resolver: Resolvers::NamespaceResolver,
       description: "Find a namespace."
     field :note,
@@ -144,8 +139,7 @@ module Types
     field :project, Types::ProjectType,
       null: true,
       resolver: Resolvers::ProjectResolver,
-      description: "Find a project.",
-      scopes: [:api, :read_api, :ai_workflows]
+      description: "Find a project."
     field :projects,
       null: true,
       resolver: Resolvers::ProjectsResolver,

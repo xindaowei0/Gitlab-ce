@@ -767,7 +767,7 @@ GitLab Flavored Markdown recognizes the following:
 | Issue                                                                                | ``#123``                                              | `namespace/project#123`                        | `project#123`                      |
 | Merge request                                                                        | `!123`                                                | `namespace/project!123`                        | `project!123`                      |
 | Snippet                                                                              | `$123`                                                | `namespace/project$123`                        | `project$123`                      |
-| [Epic](group/epics/_index.md)                                                        | `#123` or `&123`  | `group1/subgroup#123` or `group1/subgroup&123` | |
+| [Epic](group/epics/_index.md)                                                        | `#123`  | `group1/subgroup&123` or `group1/subgroup#123` | |
 | [Iteration](group/iterations/_index.md)                                              | `*iteration:"iteration title"`                        |                                                |                                    |
 | [Iteration cadence](group/iterations/_index.md) by ID<sup>1</sup>                    | `[cadence:123]`                                       |                                                |                                    |
 | [Iteration cadence](group/iterations/_index.md) by title (one word)<sup>1</sup>      | `[cadence:plan]`                                      |                                                |                                    |
@@ -816,8 +816,8 @@ For example:
 {{< history >}}
 
 - Support for work items (tasks, objectives, and key results) [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/390854) in GitLab 16.0.
-- Support for epics introduced in GitLab 17.7, with the flag named `work_item_epics`, enabled by default.
-- Generally available for epics in GitLab 18.1. Feature flag `work_item_epics` removed.
+- Supported for epics in GitLab 17.7, when `work_item_epics` flag got enabled by default.
+- Generally available for epics in GitLab 18.1.
 
 {{< /history >}}
 
@@ -833,9 +833,10 @@ URL references like `https://gitlab.com/gitlab-org/gitlab/-/issues/1234+` are al
 
 {{< history >}}
 
+- Support for issues and merge requests [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/386937) in GitLab 15.10.
 - Support for work items (tasks, objectives, and key results) [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/390854) in GitLab 16.0.
-- Support for epics introduced in GitLab 17.7, with the flag named `work_item_epics`, enabled by default.
-- Generally available for epics in GitLab 18.1. Feature flag `work_item_epics` removed.
+- Supported for epics in GitLab 17.7, when `work_item_epics` flag got enabled by default.
+- Generally available for epics in GitLab 18.1.
 
 {{< /history >}}
 
@@ -858,7 +859,7 @@ To update the rendered references if the assignee, milestone, or health status c
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/29663) in GitLab 17.3 [with a flag](../administration/feature_flags/_index.md) named `comment_tooltips`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/29663) in GitLab 17.3 [with a flag](../administration/feature_flags.md) named `comment_tooltips`. Disabled by default.
 - Feature flag removed in GitLab 17.6
 
 {{< /history >}}
@@ -1319,11 +1320,11 @@ you can quote that without having to manually prepend `>` to every line!
 >>>
 ```
 
-> If you paste a message from somewhere else
->
-> that spans multiple lines,
->
-> you can quote that without having to manually prepend `>` to every line!
+> > If you paste a message from somewhere else
+> >
+> > that spans multiple lines,
+> >
+> > you can quote that without having to manually prepend `>` to every line!
 
 ## Code spans and blocks
 
@@ -1532,7 +1533,7 @@ For more information, see the [Kroki integration](../administration/integration/
 
 {{< history >}}
 
-- LaTeX-compatible fencing [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/21757) in GitLab 15.4 [with a flag](../administration/feature_flags/_index.md) named `markdown_dollar_math`. Disabled by default. Enabled on GitLab.com.
+- LaTeX-compatible fencing [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/21757) in GitLab 15.4 [with a flag](../administration/feature_flags.md) named `markdown_dollar_math`. Disabled by default. Enabled on GitLab.com.
 - LaTeX-compatible fencing [generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/371180) in GitLab 15.8. Feature flag `markdown_dollar_math` removed.
 
 {{< /history >}}

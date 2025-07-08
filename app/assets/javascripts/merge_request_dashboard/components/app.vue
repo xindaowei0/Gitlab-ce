@@ -102,7 +102,7 @@ export default {
     },
   },
   mergeRequestIllustration,
-  docsPath: helpPagePath('/user/project/merge_requests/homepage.html'),
+  docsPath: helpPagePath('/tutorials/merge_requests/homepage.html'),
 };
 </script>
 
@@ -170,7 +170,6 @@ export default {
               }"
             >
               <collapsible-section
-                :id="list.id"
                 :count="count"
                 :has-merge-requests="mergeRequests.length > 0"
                 :title="list.title"
