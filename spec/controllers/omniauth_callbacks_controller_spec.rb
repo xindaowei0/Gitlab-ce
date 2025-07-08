@@ -163,7 +163,7 @@ RSpec.describe OmniauthCallbacksController, :with_current_organization, type: :c
       Rails.application.env_config['omniauth.auth'] = @original_env_config_omniauth_auth
     end
 
-    context 'when authentication succeeds', :prometheus do
+    context 'when authentication succeeds' do
       let(:extern_uid) { 'my-uid' }
       let(:provider) { :github }
 
@@ -171,10 +171,9 @@ RSpec.describe OmniauthCallbacksController, :with_current_organization, type: :c
         it 'increments Prometheus counter' do
           expect { post(provider) }.to(
             change do
-              Gitlab::Metrics.client
+              Gitlab::Metrics.registry
                             .get(:gitlab_omniauth_login_total)
-                            &.get(omniauth_provider: 'github', status: 'succeeded')
-                            .to_f
+                            .get(omniauth_provider: 'github', status: 'succeeded')
             end.by(1)
           )
         end
@@ -186,7 +185,7 @@ RSpec.describe OmniauthCallbacksController, :with_current_organization, type: :c
         end
       end
 
-      context 'with signed-in user', :prometheus do
+      context 'with signed-in user' do
         before do
           sign_in user
         end
@@ -198,10 +197,9 @@ RSpec.describe OmniauthCallbacksController, :with_current_organization, type: :c
         it 'increments Prometheus counter' do
           expect { post(provider) }.to(
             change do
-              Gitlab::Metrics.client
+              Gitlab::Metrics.registry
                              .get(:gitlab_omniauth_login_total)
-                             &.get(omniauth_provider: 'github', status: 'succeeded')
-                             .to_f
+                             .get(omniauth_provider: 'github', status: 'succeeded')
             end.by(1)
           )
         end
@@ -288,7 +286,7 @@ RSpec.describe OmniauthCallbacksController, :with_current_organization, type: :c
       end
     end
 
-    context 'when sign in fails', :prometheus do
+    context 'when sign in fails' do
       include RoutesHelpers
 
       let(:extern_uid) { 'my-uid' }
@@ -312,10 +310,9 @@ RSpec.describe OmniauthCallbacksController, :with_current_organization, type: :c
         ForgeryProtection.with_forgery_protection do
           expect { post :failure }.to(
             change do
-              Gitlab::Metrics.client
+              Gitlab::Metrics.registry
                              .get(:gitlab_omniauth_login_total)
-                             &.get(omniauth_provider: 'saml', status: 'failed')
-                             .to_f
+                             .get(omniauth_provider: 'saml', status: 'failed')
             end.by(1)
           )
         end
@@ -913,12 +910,6 @@ RSpec.describe OmniauthCallbacksController, :with_current_organization, type: :c
         end
       end
     end
-
-    it 'does not log saml_response for debugging' do
-      expect(Gitlab::AuthLogger).not_to receive(:info).with(payload_type: 'saml_response', saml_response: anything)
-
-      get provider
-    end
   end
 
   describe '#saml' do
@@ -1088,21 +1079,9 @@ RSpec.describe OmniauthCallbacksController, :with_current_organization, type: :c
 
         expect(request.env['warden']).to be_authenticated
       end
-
-      it 'logs saml_response for debugging' do
-        expect(Gitlab::AuthLogger).to receive(:info).with(payload_type: 'saml_response', saml_response: anything)
-
-        post :saml_okta, params: { SAMLResponse: mock_saml_response }
-      end
     end
 
     it_behaves_like "stores value for provider_2FA to session according to saml response"
-
-    it 'logs saml_response for debugging' do
-      expect(Gitlab::AuthLogger).to receive(:info).with(payload_type: 'saml_response', saml_response: anything)
-
-      post :saml, params: { SAMLResponse: mock_saml_response }
-    end
   end
 
   describe 'enable admin mode' do

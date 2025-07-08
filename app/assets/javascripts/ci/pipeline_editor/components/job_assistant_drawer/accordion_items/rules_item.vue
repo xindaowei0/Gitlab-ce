@@ -54,14 +54,6 @@ export default {
         `${this.startInNumber} ${this.startInUnit}${plural}`,
       );
     },
-    onStartInNumberInput($event) {
-      this.startInNumber = $event;
-      this.updateStartIn();
-    },
-    onStartInUnitInput($event) {
-      this.startInUnit = $event;
-      this.updateStartIn();
-    },
     updateWhen(when) {
       this.$emit('update-job', 'rules[0].when', when);
 
@@ -103,23 +95,23 @@ export default {
       >
         <div class="gl-mt-5 gl-flex">
           <gl-form-input
-            :value="startInNumber"
+            v-model="startInNumber"
             class="gl-mr-3 gl-grow gl-basis-1/2"
             data-testid="rules-start-in-number-input"
             type="number"
             :state="isStartValid"
             :class="{ 'gl-invisible': !isDelayed }"
             number
-            @input="onStartInNumberInput"
+            @input="updateStartIn"
           />
           <gl-form-select
-            :value="startInUnit"
+            v-model="startInUnit"
             class="gl-grow gl-basis-1/2"
             data-testid="rules-start-in-unit-select"
             :state="isStartValid"
             :class="{ 'gl-invisible': !isDelayed }"
             :options="$options.unitOptions"
-            @input="onStartInUnitInput"
+            @input="updateStartIn"
           />
         </div>
       </gl-form-group>
