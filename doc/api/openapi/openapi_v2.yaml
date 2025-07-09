@@ -45813,11 +45813,11 @@ definitions:
         type: string
       github:
         type: string
+      organization:
+        type: string
       job_title:
         type: string
       pronouns:
-        type: string
-      organization:
         type: string
       bot:
         type: string
@@ -48917,8 +48917,6 @@ definitions:
         type: boolean
       remove_project:
         type: boolean
-      admin_security_labels:
-        type: boolean
       manage_security_policy_link:
         type: boolean
       admin_compliance_framework:
@@ -50218,11 +50216,11 @@ definitions:
         type: string
       github:
         type: string
+      organization:
+        type: string
       job_title:
         type: string
       pronouns:
-        type: string
-      organization:
         type: string
       bot:
         type: string
@@ -65529,11 +65527,11 @@ definitions:
         type: string
       github:
         type: string
+      organization:
+        type: string
       job_title:
         type: string
       pronouns:
-        type: string
-      organization:
         type: string
       bot:
         type: string

@@ -10,7 +10,6 @@ module RapidDiffs
     end
 
     def diffs_stream_url
-      return reload_stream_url(diff_view: @diff_view) if offset == 0
       return if offset.nil? || offset >= diffs_count
 
       reload_stream_url(offset: offset, diff_view: @diff_view)
@@ -21,7 +20,7 @@ module RapidDiffs
     end
 
     def diffs_slice
-      return if offset.nil? || offset == 0
+      return if offset.nil?
 
       @diffs_slice ||= resource.first_diffs_slice(offset, @diff_options)
     end
