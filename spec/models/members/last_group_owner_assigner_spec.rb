@@ -11,6 +11,11 @@ RSpec.describe LastGroupOwnerAssigner, feature_category: :groups_and_projects do
 
     subject(:assigner) { described_class.new(group, [group_member]) }
 
+    before do
+      # Clear memoized method to reflect current group membership
+      group.clear_memoization(:member_owners_excluding_project_bots_and_service_accounts)
+    end
+
     it "avoids extra database queries utilizing memoization", :aggregate_failures do
       control = ActiveRecord::QueryRecorder.new { assigner.execute }
       count_queries = control.occurrences_by_line_method.first[1][:occurrences].find_all { |i| i.include?('SELECT COUNT') }
@@ -151,11 +156,26 @@ RSpec.describe LastGroupOwnerAssigner, feature_category: :groups_and_projects do
 
     context 'when there are bot members' do
       context 'with a bot owner' do
-        specify do
+        before do
           create(:group_member, :owner, source: group, user: create(:user, :project_bot))
+        end
 
+        it 'marks the human member as the last owner' do
           expect { assigner.execute }.to change(group_member, :last_owner)
-            .from(nil).to(true)
+                                           .from(nil).to(true)
+        end
+      end
+    end
+
+    context 'when there are service account members' do
+      context 'with a service account owner' do
+        before do
+          create(:group_member, :owner, source: group, user: create(:user, :service_account))
+        end
+
+        it 'marks the human member as the last owner' do
+          expect { assigner.execute }.to change(group_member, :last_owner)
+                                           .from(nil).to(true)
         end
       end
     end

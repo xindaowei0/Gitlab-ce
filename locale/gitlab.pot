@@ -38596,7 +38596,7 @@ msgstr ""
 msgid "Members|2FA"
 msgstr ""
 
-msgid "Members|A group must have at least one owner. To leave this group, assign a new owner."
+msgid "Members|A group must have at least one human owner. To leave this group, assign another human as owner (excluding bots and service accounts)."
 msgstr ""
 
 msgid "Members|A group must have at least one owner. To remove the member, assign a new owner."
@@ -68728,6 +68728,9 @@ msgid "VirtualRegistry|No upstreams yet"
 msgstr ""
 
 msgid "VirtualRegistry|Password (optional)"
+msgstr ""
+
+msgid "VirtualRegistry|Please provide a valid URL."
 msgstr ""
 
 msgid "VirtualRegistry|Registry types"

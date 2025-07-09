@@ -27,7 +27,7 @@ export default {
       'Members|You cannot remove yourself from a personal project.',
     ),
     preventedBodyGroupMemberModelType: s__(
-      'Members|A group must have at least one owner. To leave this group, assign a new owner.',
+      'Members|A group must have at least one human owner. To leave this group, assign another human as owner (excluding bots and service accounts).',
     ),
   },
   components: { GlModal, GlForm, GlSprintf, UserDeletionObstaclesList },
