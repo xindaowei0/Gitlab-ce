@@ -41492,6 +41492,9 @@ msgstr ""
 msgid "No more than %{max_frameworks} compliance frameworks can be updated at the same time."
 msgstr ""
 
+msgid "No more than %{max_work_items} work items can be loaded at the same time"
+msgstr ""
+
 msgid "No more than %{max_work_items} work items can be modified at the same time."
 msgstr ""
 
@@ -61884,6 +61887,9 @@ msgid "Target branch: %{target_branch}"
 msgstr ""
 
 msgid "Target branches"
+msgstr ""
+
+msgid "Target group prevents forks that point outside this group"
 msgstr ""
 
 msgid "Target project cannot be equal to source project"
