@@ -56,9 +56,9 @@ If you have multiple GitLab projects that contain Kubernetes manifests:
 
 ## Authorize agent access
 
-If you have multiple projects with Kubernetes manifests, you must authorize
-these projects to access the agent. You can authorize agent access for individual
-projects, groups, or subgroups so all projects have access.
+If you have multiple projects with Kubernetes manifests, you must authorize 
+these projects to access the agent. You can authorize agent access for individual 
+projects, groups, or subgroups so all projects have access.  
 For added security, you can also
 [use impersonation](#restrict-project-and-group-access-by-using-impersonation).
 
@@ -180,11 +180,9 @@ To authorize the agent to access all of the GitLab projects:
      instance: {}
    ```
 
-After making these changes to the agent configuration file:
+After making these changes to the agent configuration file: 
 
-- All CI/CD jobs in all projects in your instance are authorized to access the agent.
-  You can use CI/CD job impersonation with RBAC to grant or restrict access as needed.
-  For more information, see [Restrict project and group access by using impersonation](#restrict-project-and-group-access-by-using-impersonation).
+- The agent is authorized to access all projects in your instance.
 - All CI/CD jobs include a `kubeconfig` file with contexts for every shared agent connection.
 - The `kubeconfig` path is available in the `$KUBECONFIG` environment variable.
 - You can choose the context to run `kubectl` commands from your CI/CD scripts.
@@ -437,7 +435,7 @@ In this example:
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/467936) in GitLab 17.3 [with a flag](../../../administration/feature_flags/_index.md) named `kubernetes_agent_protected_branches`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/467936) in GitLab 17.3 [with a flag](../../../administration/feature_flags.md) named `kubernetes_agent_protected_branches`. Disabled by default.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/467936) in GitLab 17.10. Feature flag `kubernetes_agent_protected_branches` removed.
 
 {{< /history >}}

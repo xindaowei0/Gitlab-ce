@@ -28,7 +28,7 @@ module Organizations
     end
 
     def destroy
-      if group.self_deletion_scheduled? &&
+      if group.marked_for_deletion? &&
           ::Gitlab::Utils.to_boolean(params.permit(:permanently_remove)[:permanently_remove])
         return destroy_immediately
       end

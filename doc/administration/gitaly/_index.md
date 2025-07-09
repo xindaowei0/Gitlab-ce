@@ -96,46 +96,17 @@ Contact customer support for immediate help in restoration or recovery.
 
 ## Disk requirements
 
-Gitaly and Gitaly Cluster require fast local storage to perform effectively because they are heavy
-I/O-based processes. Therefore, we strongly recommend that all Gitaly nodes use solid-state drives
-(SSDs). These SSDs should have high read and write throughput as Gitaly operates on many small files
-concurrently.
+Gitaly and Gitaly Cluster require fast local storage to perform effectively because they are heavy I/O-based processes. Therefore,
+we strongly recommend that all Gitaly nodes use solid-state drives (SSDs).
 
-As a reference, the following charts show the P99 disk IOPS across the Gitaly production fleet on
-GitLab.com at a one-minute granularity. The data were queried from a seven-day representative
-period, starting and ending on a Monday morning. Note the regular spikes in IOPS as traffic
-becomes more intense during the work week. The raw data shows even larger spikes, with writes
-peaking at 8000 IOPS. The available disk throughput must be able to handle these spikes to avoid
-disruptions to Gitaly requests.
+These SSDs should have a throughput of at least:
 
-- P99 disk IOPS (reads):
+- 8,000 input/output operations per second (IOPS) for read operations.
+- 2,000 IOPS for write operations.
 
-  ![Chart showing P99 disk IOPS for reads.](img/disk_iops_read_v18_2.png)
-
-- P99 disk IOPS (writes):
-
-  ![Chart showing P99 disk IOPS for writes.](img/disk_iops_write_v18_2.png)
-
-We typically see:
-
-- Between 500 - 1000 reads per second, with peaks of 3500 reads per second.
-- Around 500 writes per second, with peaks of over 3000 writes per second.
-
-The majority of the Gitaly fleet as of the time of writing are `t2d-standard-32` instances
-with `pd-ssd` disks. The [advertised](https://cloud.google.com/compute/docs/disks/performance#t2d_instances)
-maximum write and read IOPS are 60,000.
-
-GitLab.com also employs stricter [concurrency limits](concurrency_limiting.md) on expensive
-Git operations that aren't enabled by default on GitLab Self-Managed installations. Relaxed concurrency
-limits, operations against particularly large monorepos, or the use of the
-[pack-objects cache](configure_gitaly.md#pack-objects-cache) can also significantly increase
-disk activity.
-
-In practice for your own environment, the disk activity you observe on your Gitaly instances may vary
-greatly from these published results. If you are running on a cloud environment, choosing larger
-instances typically increases the available disk IOPS. You may also choose to select a provisioned IOPS
-disk type with guaranteed throughput. Refer to the documentation of your cloud provider about how to
-configure IOPS correctly.
+These IOPS values are initial recommendations, and may be adjusted to greater or lesser values
+depending on the scale of your environment's workload. If you're running the environment on a
+cloud provider, refer to their documentation about how to configure IOPS correctly.
 
 For repository data, only local storage is supported for Gitaly and Gitaly Cluster for performance and consistency reasons.
 Alternatives such as [NFS](../nfs.md) or [cloud-based file systems](../nfs.md#avoid-using-cloud-based-file-systems) are not supported.
@@ -330,7 +301,7 @@ The following table outlines the major differences between Gitaly Cluster and Ge
 
 | Tool           | Nodes    | Locations | Latency tolerance                                                                                     | Failover                                                                    | Consistency                           | Provides redundancy for |
 |:---------------|:---------|:----------|:------------------------------------------------------------------------------------------------------|:----------------------------------------------------------------------------|:--------------------------------------|:------------------------|
-| Gitaly Cluster | Multiple | Single    | [Less than 1 second, ideally single-digit milliseconds](praefect/_index.md#network-latency-and-connectivity) | [Automatic](praefect/_index.md#automatic-failover-and-primary-election-strategies) | [Strong](_index.md#strong-consistency) | Data storage in Git     |
+| Gitaly Cluster | Multiple | Single    | [Less than 1 second, ideally single-digit milliseconds](praefect.md#network-latency-and-connectivity) | [Automatic](praefect.md#automatic-failover-and-primary-election-strategies) | [Strong](_index.md#strong-consistency) | Data storage in Git     |
 | Geo            | Multiple | Multiple  | Up to one minute                                                                                      | [Manual](../geo/disaster_recovery/_index.md)                                 | Eventual                              | Entire GitLab instance  |
 
 For more information, see:
@@ -411,7 +382,7 @@ follow the [hashed storage](../repository_storage_paths.md#hashed-storage) schem
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitaly/-/issues/4218) in GitLab 15.0 [with a flag](../feature_flags/_index.md) named `gitaly_praefect_generated_replica_paths`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitaly/-/issues/4218) in GitLab 15.0 [with a flag](../feature_flags.md) named `gitaly_praefect_generated_replica_paths`. Disabled by default.
 - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitaly/-/issues/4218) in GitLab 15.2.
 - [Enabled on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitaly/-/merge_requests/4809) in GitLab 15.3.
 - [Generally available](https://gitlab.com/gitlab-org/gitaly/-/merge_requests/4941) in GitLab 15.6. Feature flag `gitaly_praefect_generated_replica_paths` removed.
@@ -450,7 +421,7 @@ cause problems on some file systems. In this case, `54771` hashes to
 
 #### Identify repositories on disk
 
-Use the [`praefect metadata`](praefect/troubleshooting.md#view-repository-metadata) subcommand to:
+Use the [`praefect metadata`](troubleshooting_gitaly_cluster.md#view-repository-metadata) subcommand to:
 
 - Retrieve a repository's virtual storage and relative path from the metadata store. After you have the hashed storage path, you can use the Rails
   console to retrieve the project path.
@@ -506,10 +477,10 @@ relative path of the repository in the metadata store.
 
 Gitaly Cluster consists of multiple components:
 
-- [Load balancer](praefect/_index.md#load-balancer) for distributing requests and providing fault-tolerant access to
+- [Load balancer](praefect.md#load-balancer) for distributing requests and providing fault-tolerant access to
   Praefect nodes.
-- [Praefect](praefect/_index.md#praefect) nodes for managing the cluster and routing requests to Gitaly nodes.
-- [PostgreSQL database](praefect/_index.md#postgresql) for persisting cluster metadata and [PgBouncer](praefect/_index.md#use-pgbouncer),
+- [Praefect](praefect.md#praefect) nodes for managing the cluster and routing requests to Gitaly nodes.
+- [PostgreSQL database](praefect.md#postgresql) for persisting cluster metadata and [PgBouncer](praefect.md#use-pgbouncer),
   recommended for pooling Praefect's database connections.
 - Gitaly nodes to provide repository storage and Git access.
 
@@ -529,9 +500,9 @@ Gitaly Cluster provides the following features:
 - [Distributed reads](#distributed-reads) among Gitaly nodes.
 - [Strong consistency](#strong-consistency) of the secondary replicas.
 - [Replication factor](#replication-factor) of repositories for increased redundancy.
-- [Automatic failover](praefect/_index.md#automatic-failover-and-primary-election-strategies) from the
+- [Automatic failover](praefect.md#automatic-failover-and-primary-election-strategies) from the
   primary Gitaly node to secondary Gitaly nodes.
-- Reporting of possible [data loss](praefect/recovery.md#check-for-data-loss) if replication queue isn't empty.
+- Reporting of possible [data loss](recovery.md#check-for-data-loss) if replication queue isn't empty.
 
 Follow the [Gitaly Cluster epic](https://gitlab.com/groups/gitlab-org/-/epics/1489) for improvements
 including [horizontally distributing reads](https://gitlab.com/groups/gitlab-org/-/epics/2013).
@@ -585,11 +556,11 @@ replication factor:
 By default, Gitaly Cluster replicates repositories to every storage in a
 [virtual storage](#virtual-storage).
 
-For configuration information, see [Configure replication factor](praefect/_index.md#configure-replication-factor).
+For configuration information, see [Configure replication factor](praefect.md#configure-replication-factor).
 
 ### Configure Gitaly Cluster
 
-For more information on configuring Gitaly Cluster, see [Configure Gitaly Cluster](praefect/_index.md).
+For more information on configuring Gitaly Cluster, see [Configure Gitaly Cluster](praefect.md).
 
 ### Upgrade Gitaly Cluster
 
@@ -651,9 +622,9 @@ Before migrating to Gitaly Cluster:
 To migrate to Gitaly Cluster:
 
 1. Create the required storage. Refer to
-   [repository storage recommendations](praefect/_index.md#repository-storage-recommendations).
-1. Create and configure [Gitaly Cluster](praefect/_index.md).
-1. Configure the existing Gitaly instance [to use TCP](praefect/_index.md#use-tcp-for-existing-gitlab-instances), if not already configured that way.
+   [repository storage recommendations](praefect.md#repository-storage-recommendations).
+1. Create and configure [Gitaly Cluster](praefect.md).
+1. Configure the existing Gitaly instance [to use TCP](praefect.md#use-tcp-for-existing-gitlab-instances), if not already configured that way.
 1. [Move the repositories](../operations/moving_repositories.md#moving-repositories). To migrate to
    Gitaly Cluster, existing repositories stored outside Gitaly Cluster must be moved. There is no
    automatic migration, but the moves can be scheduled with the GitLab API.

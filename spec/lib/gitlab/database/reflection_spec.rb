@@ -76,79 +76,79 @@ RSpec.describe Gitlab::Database::Reflection, feature_category: :database do
     end
   end
 
-  describe '#recovery?' do
+  describe '#db_read_only?' do
     it 'detects a read-only database' do
       allow(database.model.connection)
-        .to receive(:select_value)
+        .to receive(:execute)
         .with('SELECT pg_is_in_recovery()')
-        .and_return("t")
+        .and_return([{ "pg_is_in_recovery" => "t" }])
 
-      expect(database.recovery?).to be_truthy
+      expect(database.db_read_only?).to be_truthy
     end
 
     it 'detects a read-only database' do
       allow(database.model.connection)
-        .to receive(:select_value)
+        .to receive(:execute)
         .with('SELECT pg_is_in_recovery()')
-        .and_return(true)
+        .and_return([{ "pg_is_in_recovery" => true }])
 
-      expect(database.recovery?).to be_truthy
+      expect(database.db_read_only?).to be_truthy
     end
 
     it 'detects a read-write database' do
       allow(database.model.connection)
-        .to receive(:select_value)
+        .to receive(:execute)
         .with('SELECT pg_is_in_recovery()')
-        .and_return("f")
+        .and_return([{ "pg_is_in_recovery" => "f" }])
 
-      expect(database.recovery?).to be_falsey
+      expect(database.db_read_only?).to be_falsey
     end
 
     it 'detects a read-write database' do
       allow(database.model.connection)
-        .to receive(:select_value)
+        .to receive(:execute)
         .with('SELECT pg_is_in_recovery()')
-        .and_return(false)
+        .and_return([{ "pg_is_in_recovery" => false }])
 
-      expect(database.recovery?).to be_falsey
+      expect(database.db_read_only?).to be_falsey
     end
   end
 
-  describe '#primary?' do
+  describe '#db_read_write?' do
     it 'detects a read-only database' do
       allow(database.model.connection)
-        .to receive(:select_value)
+        .to receive(:execute)
         .with('SELECT pg_is_in_recovery()')
-        .and_return("t")
+        .and_return([{ "pg_is_in_recovery" => "t" }])
 
-      expect(database.primary?).to eq(false)
+      expect(database.db_read_write?).to eq(false)
     end
 
     it 'detects a read-only database' do
       allow(database.model.connection)
-        .to receive(:select_value)
+        .to receive(:execute)
         .with('SELECT pg_is_in_recovery()')
-        .and_return(true)
+        .and_return([{ "pg_is_in_recovery" => true }])
 
-      expect(database.primary?).to eq(false)
+      expect(database.db_read_write?).to eq(false)
     end
 
     it 'detects a read-write database' do
       allow(database.model.connection)
-        .to receive(:select_value)
+        .to receive(:execute)
         .with('SELECT pg_is_in_recovery()')
-        .and_return("f")
+        .and_return([{ "pg_is_in_recovery" => "f" }])
 
-      expect(database.primary?).to eq(true)
+      expect(database.db_read_write?).to eq(true)
     end
 
     it 'detects a read-write database' do
       allow(database.model.connection)
-        .to receive(:select_value)
+        .to receive(:execute)
         .with('SELECT pg_is_in_recovery()')
-        .and_return(false)
+        .and_return([{ "pg_is_in_recovery" => false }])
 
-      expect(database.primary?).to eq(true)
+      expect(database.db_read_write?).to eq(true)
     end
   end
 

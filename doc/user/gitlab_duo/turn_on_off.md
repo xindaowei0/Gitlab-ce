@@ -16,7 +16,7 @@ Depending on your add-on, you can turn GitLab Duo on and off for a group, projec
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/538857) in GitLab 18.0.
+- [Introduced](https://link-to-issue) in GitLab 18.0.
 
 {{< /history >}}
 
@@ -298,6 +298,13 @@ To turn GitLab Duo on or off for an instance:
 {{< /tab >}}
 
 {{< /tabs >}}
+
+{{< alert type="note" >}}
+
+An [issue exists](https://gitlab.com/gitlab-org/gitlab/-/issues/441532) to allow administrators
+to override the setting for specific groups or projects.
+
+{{< /alert >}}
 
 ## Turn on beta and experimental features
 

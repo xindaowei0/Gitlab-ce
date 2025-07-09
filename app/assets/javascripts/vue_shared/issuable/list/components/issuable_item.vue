@@ -285,7 +285,7 @@ export default {
         !this.isIncident &&
         !this.isServiceDeskIssue &&
         !this.isTestCase &&
-        this.glFeatures.workItemViewForIssues
+        (this.glFeatures.workItemViewForIssues || gon.current_user_use_work_items_view)
       );
     },
     hiddenIssuableTitle() {
@@ -387,10 +387,8 @@ export default {
   >
     <a
       v-if="isClickableLink && issuableLinkHref"
-      tabindex="-1"
       :href="issuableLinkHref"
       class="!gl-absolute gl-left-0 gl-top-0 !gl-z-1 !gl-flex gl-h-full gl-w-full"
-      aria-hidden="true"
       data-testid="issuable-card-link-overlay"
     ></a>
 
@@ -419,6 +417,7 @@ export default {
           :title="__('Confidential')"
           class="gl-mr-2 gl-inline-block gl-w-5"
           data-testid="confidential-icon-container"
+          :aria-label="__('Confidential')"
         >
           <gl-icon name="eye-slash" />
         </span>
@@ -487,16 +486,14 @@ export default {
           <span class="issuable-authored gl-mr-3">
             <gl-sprintf v-if="author.name" :message="__('created %{timeAgo} by %{author}')">
               <template #timeAgo>
-                <button
+                <span
                   v-if="issuable.createdAt"
                   v-gl-tooltip.bottom
                   :title="tooltipTitle(issuable.createdAt)"
-                  :aria-label="tooltipTitle(issuable.createdAt)"
                   data-testid="issuable-created-at"
-                  class="!gl-cursor-default gl-border-none gl-bg-transparent gl-p-0 gl-text-subtle focus-visible:gl-focus-inset"
                 >
                   {{ createdAt }}
-                </button>
+                </span>
               </template>
               <template #author>
                 <span v-if="externalAuthor" data-testid="external-author"
@@ -553,11 +550,8 @@ export default {
         </p>
       </div>
     </div>
-    <div class="issuable-meta gl-max-w-2/8 md:gl-max-w-3/8">
-      <ul
-        v-if="showIssuableMeta"
-        class="controls gl-flex gl-max-w-full gl-flex-wrap-reverse gl-justify-end gl-gap-3 gl-gap-y-2"
-      >
+    <div class="issuable-meta">
+      <ul v-if="showIssuableMeta" class="controls gl-gap-3">
         <!-- eslint-disable-next-line @gitlab/vue-prefer-dollar-scopedslots -->
         <li v-if="$slots.status" data-testid="issuable-status" class="!gl-mr-0">
           <gl-badge
@@ -579,15 +573,11 @@ export default {
             class="gl-flex gl-items-center"
           />
         </li>
-        <li v-else-if="detailLoading" class="!gl-mr-0">
+        <div v-else-if="detailLoading">
           <gl-skeleton-loader :width="20" :lines="1" equal-width-lines />
-        </li>
-        <li class="!gl-mr-0 empty:gl-hidden">
-          <slot name="reviewers"></slot>
-        </li>
-        <li class="!gl-mr-0 empty:gl-hidden">
-          <slot name="approval-status"></slot>
-        </li>
+        </div>
+        <slot name="reviewers"></slot>
+        <slot name="approval-status"></slot>
         <slot name="discussions">
           <li
             v-if="showDiscussions && notesCount"
@@ -603,42 +593,38 @@ export default {
               {{ notesCount }}
             </span>
           </li>
-          <li v-else-if="detailLoading" class="!gl-mr-0">
+          <div v-else-if="detailLoading">
             <gl-skeleton-loader :width="30" :lines="1" equal-width-lines />
-          </li>
+          </div>
         </slot>
-        <li class="!gl-mr-0 [&:not(:has(li))]:gl-hidden">
-          <slot name="statistics"></slot>
-        </li>
-        <li v-if="isOpen && hasBlockingRelationships" class="!gl-mr-0 empty:gl-hidden">
-          <work-item-relationship-icons
-            :work-item-type="type"
-            :work-item-full-path="workItemFullPath"
-            :work-item-iid="issuableIid"
-            :work-item-web-url="issuableLinkHref"
-            :blocking-count="blockingCount"
-            :blocked-by-count="blockedByCount"
-          />
-        </li>
-        <li v-else-if="detailLoading" class="!gl-mr-0">
+        <slot name="statistics"></slot>
+        <work-item-relationship-icons
+          v-if="isOpen && hasBlockingRelationships"
+          :work-item-type="type"
+          :work-item-full-path="workItemFullPath"
+          :work-item-iid="issuableIid"
+          :work-item-web-url="issuableLinkHref"
+          :blocking-count="blockingCount"
+          :blocked-by-count="blockedByCount"
+        />
+        <div v-else-if="detailLoading">
           <gl-skeleton-loader :width="45" :lines="1" equal-width-lines />
-        </li>
+        </div>
         <slot name="custom-status"></slot>
       </ul>
       <div
         class="gl-hidden sm:gl-flex sm:gl-flex-col sm:gl-items-end md:gl-flex-row md:gl-items-center"
       >
         <slot name="health-status"></slot>
-        <button
+        <span
           v-if="timestamp"
           v-gl-tooltip.bottom
-          class="!gl-cursor-default gl-border-none gl-bg-transparent gl-p-0 gl-text-subtle focus-visible:gl-focus-inset sm:gl-inline-block"
+          class="gl-text-subtle sm:gl-inline-block"
           :title="tooltipTitle(timestamp)"
-          :aria-label="tooltipTitle(timestamp)"
           data-testid="issuable-timestamp"
         >
           {{ formattedTimestamp }}
-        </button>
+        </span>
       </div>
     </div>
   </li>
