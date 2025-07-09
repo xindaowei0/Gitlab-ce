@@ -2948,8 +2948,13 @@ class Project < ApplicationRecord
   end
 
   def self_or_ancestors_archived?
-    # We can remove `archived?` once we move the project archival to the `namespaces.archived` column
-    archived? || project_namespace.self_or_ancestors_archived?
+    BatchLoader.for(id).batch(default_value: false) do |project_ids, loader|
+      Project
+        .self_or_ancestors_archived
+        .where(id: project_ids)
+        .pluck(:id)
+        .each { |project_id| loader.call(project_id, true) }
+    end
   end
 
   def renamed?
@@ -3457,10 +3462,6 @@ class Project < ApplicationRecord
 
   def glql_load_on_click_feature_flag_enabled?
     group&.glql_load_on_click_feature_flag_enabled? || Feature.enabled?(:glql_load_on_click, self)
-  end
-
-  def work_items_bulk_edit_feature_flag_enabled?
-    group&.work_items_bulk_edit_feature_flag_enabled? || Feature.enabled?(:work_items_bulk_edit, self, type: :wip)
   end
 
   def continue_indented_text_feature_flag_enabled?

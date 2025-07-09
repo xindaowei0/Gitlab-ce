@@ -56,7 +56,7 @@ describe('Discussion navigation mixin', () => {
     pinia = createTestingPinia({ plugins: [globalAccessorPlugin] });
     useLegacyDiffs();
     useNotes().discussions = createDiscussions();
-    useNotes().setCurrentDiscussionId.mockReturnValue();
+    useNotes().setCurrentDiscussionId.mockResolvedValue();
     wrapper = shallowMount(createComponent(), { pinia });
   });
 

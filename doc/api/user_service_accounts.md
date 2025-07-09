@@ -12,13 +12,12 @@ title: Service account users API
 
 {{< /details >}}
 
-Use this API to interact with instance service accounts. Instance service accounts are available to
-an entire GitLab instance, but must still be added to groups and projects like a human user.
-For more information, see [service accounts](../user/profile/service_accounts.md).
+Use this API to interact with service accounts for an entire GitLab instance. For more information,
+see [service accounts](../user/profile/service_accounts.md).
 
-You can also interact with service accounts through the [users API](users.md).
+Service accounts are a type of user, and you can also use the [users API](users.md) to manage service accounts.
 
-## List all instance service accounts
+## List all service accounts for an instance
 
 {{< history >}}
 
@@ -26,7 +25,8 @@ You can also interact with service accounts through the [users API](users.md).
 
 {{< /history >}}
 
-Lists all instance service accounts.
+Lists all service accounts associated with the GitLab instance. Does not list service accounts
+associated with a specific group.
 
 Use the `page` and `per_page` [pagination parameters](rest/_index.md#offset-based-pagination) to filter the results.
 
@@ -68,7 +68,7 @@ Example response:
 ]
 ```
 
-## Create an instance service account
+## Create a service account for an instance
 
 {{< history >}}
 
@@ -78,7 +78,7 @@ Example response:
 
 {{< /history >}}
 
-Creates an instance service account.
+Creates a service account associated with the GitLab instance.
 
 Prerequisites:
 
