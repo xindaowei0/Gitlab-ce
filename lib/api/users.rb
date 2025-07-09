@@ -54,6 +54,7 @@ module API
         # rubocop: enable CodeReuse/ActiveRecord
 
         params :optional_attributes do
+          optional :skype, type: String, desc: 'The Skype username'
           optional :linkedin, type: String, desc: 'The LinkedIn username'
           optional :twitter, type: String, desc: 'The Twitter username'
           optional :discord, type: String, desc: 'The Discord user ID'
@@ -191,10 +192,6 @@ module API
       end
       # rubocop: disable CodeReuse/ActiveRecord
       get feature_category: :user_profile, urgency: :low do
-        # This error can be removed in/after 19.0 release.
-        # https://gitlab.com/gitlab-org/gitlab/-/issues/549951
-        error_for_saml_provider_id_param_ee
-
         index_params = declared_params(include_missing: false)
 
         authenticated_as_admin! if index_params[:extern_uid].present? && index_params[:provider].present?
@@ -437,8 +434,6 @@ module API
         if user_params[:password].present?
           user_params[:password_expires_at] = Time.current if admin_making_changes_for_another_user
         end
-
-        user_params[:user_detail_organization] = user_params.delete(:organization) if user_params[:organization]
 
         result = ::Users::UpdateService.new(current_user, user_params.merge(user: user)).execute do |user|
           user.send_only_admin_changed_your_password_notification! if admin_making_changes_for_another_user

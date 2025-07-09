@@ -19,13 +19,8 @@ module Packages
         )
 
         ServiceResponse.success(payload: { package: package })
-      rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotUnique => e
-        reason = case e
-                 when ActiveRecord::RecordNotUnique
-                   :name_taken
-                 when ActiveRecord::RecordInvalid
-                   e.record.errors&.of_kind?(:name, :taken) ? :name_taken : :invalid_parameter
-                 end
+      rescue ActiveRecord::RecordInvalid => e
+        reason = e.record&.errors&.of_kind?(:name, :taken) ? :name_taken : :invalid_parameter
 
         ServiceResponse.error(message: e.message, reason: reason)
       end

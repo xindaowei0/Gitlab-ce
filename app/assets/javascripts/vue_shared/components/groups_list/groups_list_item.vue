@@ -8,12 +8,8 @@ import axios from '~/lib/utils/axios_utils';
 import { VISIBILITY_TYPE_ICON, GROUP_VISIBILITY_TYPE } from '~/visibility_level/constants';
 import { ACCESS_LEVEL_LABELS, ACCESS_LEVEL_NO_ACCESS_INTEGER } from '~/access_level/constants';
 import { __ } from '~/locale';
-import { numberToMetricPrefix, numberToHumanSize, isNumeric } from '~/lib/utils/number_utils';
-import {
-  ACTION_DELETE,
-  ACTION_DELETE_IMMEDIATELY,
-  ACTION_LEAVE,
-} from '~/vue_shared/components/list_actions/constants';
+import { numberToMetricPrefix, isNumeric } from '~/lib/utils/number_utils';
+import { ACTION_DELETE, ACTION_LEAVE } from '~/vue_shared/components/list_actions/constants';
 import {
   TIMESTAMP_TYPES,
   TIMESTAMP_TYPE_CREATED_AT,
@@ -45,8 +41,6 @@ export default {
     GroupListItemPreventDeleteModal,
     GroupListItemDeleteModal,
     GroupListItemInactiveBadge,
-    GroupsListItemPlanBadge: () =>
-      import('ee_component/vue_shared/components/groups_list/groups_list_item_plan_badge.vue'),
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -125,21 +119,8 @@ export default {
     showGroupMembersCount() {
       return isNumeric(this.group.groupMembersCount);
     },
-    storageSize() {
-      if (!this.hasStorageSize) {
-        return null;
-      }
-
-      return numberToHumanSize(this.group.projectStatistics?.storageSize || 0);
-    },
-    hasStorageSize() {
-      return Object.hasOwn(this.group, 'projectStatistics');
-    },
     hasActionDelete() {
-      return (
-        this.group.availableActions?.includes(ACTION_DELETE) ||
-        this.group.availableActions?.includes(ACTION_DELETE_IMMEDIATELY)
-      );
+      return this.group.availableActions?.includes(ACTION_DELETE);
     },
     hasActionLeave() {
       return this.group.availableActions?.includes(ACTION_LEAVE);
@@ -149,9 +130,6 @@ export default {
     },
     hasFooterAction() {
       return this.hasActionDelete || this.hasActionLeave;
-    },
-    dataTestid() {
-      return `groups-list-item-${this.group.id}`;
     },
   },
   methods: {
@@ -193,7 +171,6 @@ export default {
     :icon-name="groupIconName"
     :list-item-class="listItemClass"
     :timestamp-type="timestampType"
-    :data-testid="dataTestid"
   >
     <template #children-toggle>
       <slot name="children-toggle"></slot>
@@ -212,8 +189,6 @@ export default {
 
     <template #stats>
       <group-list-item-inactive-badge :group="group" />
-      <gl-badge v-if="hasStorageSize" data-testid="storage-size">{{ storageSize }}</gl-badge>
-      <groups-list-item-plan-badge :group="group" />
       <list-item-stat
         v-if="showDescendantGroupsCount"
         :tooltip-text="$options.i18n.subgroups"
