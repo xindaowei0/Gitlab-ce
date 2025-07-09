@@ -30974,7 +30974,7 @@ msgstr ""
 msgid "GroupSettings|Undo"
 msgstr ""
 
-msgid "GroupSettings|Unless manually disabled, this setting will be automatically enabled in GitLab 18.0. This setting is scheduled to be removed in GitLab 18.3, and the JWT format will be used by all job tokens."
+msgid "GroupSettings|Unless manually disabled, this setting will be automatically enabled in GitLab 19.0. This setting is scheduled to be removed in GitLab 20.0, and the JWT format will be used by all job tokens."
 msgstr ""
 
 msgid "GroupSettings|Users can create %{link_start_group}group access tokens%{link_end} and %{link_start_project}project access tokens%{link_end} in this group"
@@ -47080,6 +47080,9 @@ msgstr ""
 msgid "Preferences|Customize the behavior of the system layout and default views."
 msgstr ""
 
+msgid "Preferences|Dark color scheme"
+msgstr ""
+
 msgid "Preferences|Default text editor"
 msgstr ""
 
@@ -47140,6 +47143,9 @@ msgstr ""
 msgid "Preferences|Layout width"
 msgstr ""
 
+msgid "Preferences|Light color scheme"
+msgstr ""
+
 msgid "Preferences|Mode"
 msgstr ""
 
@@ -47173,7 +47179,7 @@ msgstr ""
 msgid "Preferences|Surround text selection when typing quotes or brackets"
 msgstr ""
 
-msgid "Preferences|Syntax highlights"
+msgid "Preferences|Syntax highlighting"
 msgstr ""
 
 msgid "Preferences|Tab width"
