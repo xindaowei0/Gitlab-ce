@@ -245,10 +245,6 @@ country_access_logs:
   - table: users
     column: user_id
     on_delete: async_delete
-dast_pre_scan_verification_steps:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
 dast_pre_scan_verifications:
   - table: p_ci_pipelines
     column: ci_pipeline_id
@@ -648,6 +644,10 @@ sbom_sources:
   - table: organizations
     column: organization_id
     on_delete: async_delete
+security_policy_settings:
+  - table: namespaces
+    column: csp_namespace_id
+    on_delete: async_nullify
 security_scans:
   - table: p_ci_builds
     column: build_id

@@ -195,7 +195,7 @@ module Users
         :location,
         :name,
         :note,
-        :user_detail_organization,
+        :organization,
         :password,
         :password_automatically_set,
         :password_expires_at,
