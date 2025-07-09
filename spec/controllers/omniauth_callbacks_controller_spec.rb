@@ -171,7 +171,7 @@ RSpec.describe OmniauthCallbacksController, :with_current_organization, type: :c
         it 'increments Prometheus counter' do
           expect { post(provider) }.to(
             change do
-              Gitlab::Metrics.client
+              Gitlab::Metrics.registry
                             .get(:gitlab_omniauth_login_total)
                             &.get(omniauth_provider: 'github', status: 'succeeded')
                             .to_f
@@ -198,7 +198,7 @@ RSpec.describe OmniauthCallbacksController, :with_current_organization, type: :c
         it 'increments Prometheus counter' do
           expect { post(provider) }.to(
             change do
-              Gitlab::Metrics.client
+              Gitlab::Metrics.registry
                              .get(:gitlab_omniauth_login_total)
                              &.get(omniauth_provider: 'github', status: 'succeeded')
                              .to_f
@@ -251,23 +251,6 @@ RSpec.describe OmniauthCallbacksController, :with_current_organization, type: :c
 
       it "does not set provider_2FA in session" do
         expect(session[:provider_2FA]).to be_nil
-      end
-    end
-
-    context 'when the user is trying to sign-in from restricted country' do
-      let(:extern_uid) { 'my-uid' }
-      let(:provider) { :github }
-      let(:error_message) { "It looks like you are visiting GitLab from Mainland China, Macau, or Hong Kong" }
-
-      before do
-        allow(controller).to receive(:allowed_new_user?).and_raise(OmniauthCallbacksController::SignUpFromRestrictedCountyError)
-
-        post provider
-      end
-
-      it 'redirects to root path with message' do
-        expect(response).to redirect_to new_user_session_path
-        expect(flash[:alert]).to include(error_message)
       end
     end
 
@@ -329,7 +312,7 @@ RSpec.describe OmniauthCallbacksController, :with_current_organization, type: :c
         ForgeryProtection.with_forgery_protection do
           expect { post :failure }.to(
             change do
-              Gitlab::Metrics.client
+              Gitlab::Metrics.registry
                              .get(:gitlab_omniauth_login_total)
                              &.get(omniauth_provider: 'saml', status: 'failed')
                              .to_f

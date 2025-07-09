@@ -1397,10 +1397,10 @@
     core-js "^3.29.1"
     mitt "^3.0.1"
 
-"@gitlab/duo-ui@^10.2.0":
-  version "10.2.0"
-  resolved "https://registry.yarnpkg.com/@gitlab/duo-ui/-/duo-ui-10.2.0.tgz#78237b469f6fdc71a448ad4958dcae4a2f8d445b"
-  integrity sha512-nkAqp7Afqdwz3tALZdWQQXRdFadQM62z68mfdZSs1Jx+gkuhXggVPA8XG09GU+9GZ0rbQYytKzqEoJ46FJnciw==
+"@gitlab/duo-ui@^10.0.0":
+  version "10.0.0"
+  resolved "https://registry.yarnpkg.com/@gitlab/duo-ui/-/duo-ui-10.0.0.tgz#b4a60bb409bd8212031cf802fb5385aee7842a9f"
+  integrity sha512-Msr8H6j3muTK4l9laa8/9cf0mpn+7T755CcEOVPd01L7pnbJfYCUSK7TjdZfdJtX82OCRyfHGtlRG0B0pxbqoA==
   dependencies:
     "@floating-ui/dom" "1.7.2"
     echarts "^5.3.2"
@@ -1492,10 +1492,10 @@
   dependencies:
     "@vue/devtools-api" "^6.0.0-beta.11"
 
-"@gitlab/web-ide@^0.0.1-dev-20250704091020":
-  version "0.0.1-dev-20250704091020"
-  resolved "https://registry.yarnpkg.com/@gitlab/web-ide/-/web-ide-0.0.1-dev-20250704091020.tgz#d13600c9dbc69185bf43f92fbdce6f296e6442e2"
-  integrity sha512-C/QlurCT14xLVjQMdUcOu4nxM+e7CxRX3VbScYbeVJIBJHOj4BQYy0HwIJEBvf0yxpv+ga4QH/e+YuIn3ZzHJA==
+"@gitlab/web-ide@^0.0.1-dev-20250703083336":
+  version "0.0.1-dev-20250703083336"
+  resolved "https://registry.yarnpkg.com/@gitlab/web-ide/-/web-ide-0.0.1-dev-20250703083336.tgz#eb6d15b07e940acd32131a2e8b30f9e34a2e7dcb"
+  integrity sha512-HrdwvYj4eAxSPOEbBfsln77qvWdOelkjlYGYV1z+59ldlHcqDjNjwADYAPpRSXfwse1i4mOTb1S61SXDDH0Icg==
 
 "@gleam-lang/highlight.js-gleam@^1.5.0":
   version "1.5.0"

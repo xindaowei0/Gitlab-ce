@@ -268,7 +268,7 @@ module API
     def find_namespace(id)
       if INTEGER_ID_REGEX.match?(id.to_s)
         # We need to stick to an up-to-date replica or primary db here in order to properly observe the namespace
-        # recently created by GitlabSubscriptions::Trials::UltimateCreateService.
+        # recently created by GitlabSubscriptions::Trials::CreateService#create_group_flow.
         # See https://gitlab.com/gitlab-org/customers-gitlab-com/-/issues/9808
         ::Namespace.sticking.find_caught_up_replica(:namespace, id)
 
@@ -438,14 +438,6 @@ module API
 
     def authorize_destroy_artifacts!
       authorize! :destroy_artifacts, user_project
-    end
-
-    def authorize_update_builds!
-      authorize! :update_build, user_project
-    end
-
-    def authorize_cancel_builds!
-      authorize! :cancel_build, user_project
     end
 
     def require_repository_enabled!(subject = :global)

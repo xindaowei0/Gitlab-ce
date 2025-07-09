@@ -62,12 +62,12 @@ RSpec.shared_context 'ProjectPolicy context' do
 
   let(:developer_permissions) do
     %i[
-      admin_merge_request admin_tag create_build
-      create_commit_status create_container_image create_deployment
+      _ci_developer_access admin_merge_request admin_tag
+      create_container_image create_deployment
       create_environment create_merge_request_from
       create_pipeline create_release
-      create_wiki destroy_container_image destroy_container_image_tag push_code read_pod_logs
-      read_terraform_state resolve_note update_build cancel_build update_commit_status
+      create_wiki destroy_container_image destroy_container_image_tag
+      push_code read_pod_logs read_terraform_state resolve_note
       update_container_image update_deployment update_environment
       update_merge_request update_pipeline update_release destroy_release
       read_resource_group update_resource_group update_escalation_status

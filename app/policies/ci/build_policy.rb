@@ -3,8 +3,7 @@
 module Ci
   class BuildPolicy < CommitStatusPolicy
     include Ci::DeployablePolicy
-
-    delegate(:project) { @subject.project }
+    include Ci::ProcessablePolicy
 
     condition(:protected_ref) do
       access = ::Gitlab::UserAccess.new(@user, container: @subject.project)
@@ -26,14 +25,6 @@ module Ci
 
     condition(:owner_of_job) do
       @subject.triggered_by?(@user)
-    end
-
-    condition(:branch_allows_collaboration) do
-      @subject.project.branch_allows_collaboration?(@user, @subject.ref)
-    end
-
-    condition(:archived, scope: :subject) do
-      @subject.archived?(log: true)
     end
 
     condition(:artifacts_public, scope: :subject) do
@@ -60,12 +51,19 @@ module Ci
       can?(:read_build, @subject.project)
     end
 
-    condition(:project_update_build) do
-      can?(:update_build, @subject.project)
+    # TODO: this is a code-smell because we should be using more specific checks.
+    # This means that we are having a conflict with job-level rules where we enable
+    # the permission.
+    condition(:project_ci_developer_access) do
+      can?(:_ci_developer_access, @subject.project)
     end
 
     condition(:project_developer) do
       can?(:developer_access, @subject.project)
+    end
+
+    rule { can?(:_interactions_with_job) }.policy do
+      # enable :manage_job_artifacts
     end
 
     # Use admin_ci_minutes for detailed quota and usage reporting
@@ -75,32 +73,15 @@ module Ci
       enable :read_build_trace
     end
 
-    rule { debug_mode & ~project_update_build }.prevent :read_build_trace
+    rule { debug_mode & ~project_ci_developer_access }.prevent :read_build_trace
 
-    # Authorizing the user to access to protected entities.
-    # There is a "jailbreak" mode to exceptionally bypass the authorization,
-    # however, you should NEVER allow it, rather suspect it's a wrong feature/product design.
-    rule { ~can?(:jailbreak) & (archived | (protected_ref & ~admin)) }.policy do
-      prevent :update_commit_status
-    end
+    rule { can?(:admin_build) | (can?(:_interactions_with_job) & owner_of_job & unprotected_ref) }.enable :erase_build
 
     rule { ~can?(:jailbreak) & (archived | protected_ref) }.policy do
-      prevent :cancel_build
-      prevent :update_build
       prevent :erase_build
     end
 
-    rule { can?(:admin_build) | (can?(:update_build) & owner_of_job & unprotected_ref) }.enable :erase_build
-
-    rule { can?(:public_access) & branch_allows_collaboration }.policy do
-      enable :cancel_build
-      enable :update_build
-      enable :update_commit_status
-    end
-
     rule { can?(:update_build) & terminal & owner_of_job }.enable :create_build_terminal
-
-    rule { can?(:update_build) }.enable :play_job
 
     rule { is_web_ide_terminal & can?(:create_web_ide_terminal) & (admin | owner_of_job) }.policy do
       enable :read_web_ide_terminal
