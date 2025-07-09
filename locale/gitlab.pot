@@ -2412,9 +2412,6 @@ msgstr ""
 msgid "AICatalog|Description is required."
 msgstr ""
 
-msgid "AICatalog|Edit"
-msgstr ""
-
 msgid "AICatalog|Edit agent"
 msgstr ""
 
@@ -2436,10 +2433,10 @@ msgstr ""
 msgid "AICatalog|Please consider my background in... When explaining concepts, use... My preferred format for responses is... Always include..."
 msgstr ""
 
-msgid "AICatalog|Provide default instructions or context that will be included with every user interaction."
+msgid "AICatalog|Prompt"
 msgstr ""
 
-msgid "AICatalog|Provide instructions or context that will be included for this run."
+msgid "AICatalog|Provide default instructions or context that will be included with every user interaction."
 msgstr ""
 
 msgid "AICatalog|Run"
@@ -4393,9 +4390,6 @@ msgid "AdminEmail|Subject"
 msgstr ""
 
 msgid "AdminEmail|Subject is required."
-msgstr ""
-
-msgid "AdminGroups|%{planTitle} Plan"
 msgstr ""
 
 msgid "AdminLabels|Define your default set of project labels"
@@ -9071,6 +9065,12 @@ msgid "Attribute 'container-overrides' is not yet supported"
 msgstr ""
 
 msgid "Attribute 'pod-overrides' is not yet supported"
+msgstr ""
+
+msgid "Audit Event Author Placeholder"
+msgstr ""
+
+msgid "Audit Event Details placeholder"
 msgstr ""
 
 msgid "Audit events"
@@ -15590,7 +15590,7 @@ msgstr ""
 msgid "Compliance Center|Violations"
 msgstr ""
 
-msgid "Compliance and security policy group"
+msgid "Compliance and security policy group for this instance"
 msgstr ""
 
 msgid "Compliance center"
@@ -16109,9 +16109,6 @@ msgstr ""
 msgid "ComplianceReport|Avoid creating new compliance pipelines and use pipeline execution policies instead. %{linkStart}Pipeline execution policies%{linkEnd} provide the ability to enforce CI/CD jobs, execute security scans, and better manage compliance enforcement in pipelines."
 msgstr ""
 
-msgid "ComplianceReport|By %{name}"
-msgstr ""
-
 msgid "ComplianceReport|Change status"
 msgstr ""
 
@@ -16172,9 +16169,6 @@ msgstr ""
 msgid "ComplianceReport|Full target branch name"
 msgstr ""
 
-msgid "ComplianceReport|Generic Audit event"
-msgstr ""
-
 msgid "ComplianceReport|Have questions or thoughts on the new improvements? %{linkStart}Please provide feedback on your experience%{linkEnd}."
 msgstr ""
 
@@ -16185,9 +16179,6 @@ msgid "ComplianceReport|Less than 2 approvers"
 msgstr ""
 
 msgid "ComplianceReport|Migrate pipeline to a policy"
-msgstr ""
-
-msgid "ComplianceReport|No audit event available"
 msgstr ""
 
 msgid "ComplianceReport|No frameworks"
@@ -16242,9 +16233,6 @@ msgid "ComplianceReport|Unable to load the compliance framework report. Refresh 
 msgstr ""
 
 msgid "ComplianceReport|Unable to load the compliance violations report. Refresh the page and try again."
-msgstr ""
-
-msgid "ComplianceReport|Unknown author"
 msgstr ""
 
 msgid "ComplianceReport|Update filtered results?"
@@ -22695,12 +22683,6 @@ msgstr ""
 msgid "Destination"
 msgstr ""
 
-msgid "Destination activated successfully."
-msgstr ""
-
-msgid "Destination deactivated successfully."
-msgstr ""
-
 msgid "Destination path"
 msgstr ""
 
@@ -26753,9 +26735,6 @@ msgid "Failed to update compliance requirement control. Error: %{error_message}"
 msgstr ""
 
 msgid "Failed to update compliance violation status. Please try again later."
-msgstr ""
-
-msgid "Failed to update destination status. Please try again."
 msgstr ""
 
 msgid "Failed to update framework"
@@ -62626,12 +62605,6 @@ msgid "The file has been successfully created."
 msgstr ""
 
 msgid "The file has been successfully deleted."
-msgstr ""
-
-msgid "The file is locked."
-msgstr ""
-
-msgid "The file is unlocked."
 msgstr ""
 
 msgid "The file you're about to delete is tracked by LFS"
