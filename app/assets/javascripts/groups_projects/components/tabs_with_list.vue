@@ -13,15 +13,8 @@ import {
   ACCESS_LEVEL_OWNER_INTEGER,
   ACCESS_LEVELS_INTEGER_TO_STRING,
 } from '~/access_level/constants';
-import {
-  VISIBILITY_LEVEL_LABELS,
-  VISIBILITY_LEVEL_PRIVATE_STRING,
-  VISIBILITY_LEVEL_INTERNAL_STRING,
-  VISIBILITY_LEVEL_PUBLIC_STRING,
-} from '~/visibility_level/constants';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { InternalEvents } from '~/tracking';
-import NamespaceToken from '~/vue_shared/components/filtered_search_bar/tokens/namespace_token.vue';
 import {
   FILTERED_SEARCH_TOKEN_LANGUAGE,
   FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL,
@@ -30,8 +23,6 @@ import {
   PAGINATION_TYPE_KEYSET,
   PAGINATION_TYPE_OFFSET,
   QUERY_PARAM_PAGE,
-  FILTERED_SEARCH_TOKEN_VISIBILITY_LEVEL,
-  FILTERED_SEARCH_TOKEN_NAMESPACE,
 } from '../constants';
 import userPreferencesUpdateMutation from '../graphql/mutations/user_preferences_update.mutation.graphql';
 import TabView from './tab_view.vue';
@@ -143,11 +134,6 @@ export default {
         return [PAGINATION_TYPE_KEYSET, PAGINATION_TYPE_OFFSET].includes(value);
       },
     },
-    userPreferencesSortKey: {
-      type: String,
-      required: false,
-      default: null,
-    },
   },
   data() {
     return {
@@ -194,31 +180,6 @@ export default {
               title: __('Owner'),
             },
           ],
-        },
-        {
-          type: FILTERED_SEARCH_TOKEN_VISIBILITY_LEVEL,
-          icon: 'eye',
-          title: __('Visibility'),
-          token: GlFilteredSearchToken,
-          unique: true,
-          operators: OPERATORS_IS,
-          options: [
-            VISIBILITY_LEVEL_PRIVATE_STRING,
-            VISIBILITY_LEVEL_INTERNAL_STRING,
-            VISIBILITY_LEVEL_PUBLIC_STRING,
-          ].map((visibilityLevelString) => ({
-            value: visibilityLevelString,
-            title: VISIBILITY_LEVEL_LABELS[visibilityLevelString],
-          })),
-        },
-        {
-          type: FILTERED_SEARCH_TOKEN_NAMESPACE,
-          icon: 'namespace',
-          title: __('Namespace'),
-          token: NamespaceToken,
-          unique: true,
-          operators: OPERATORS_IS,
-          recentSuggestionsStorageKey: 'tabs-with-list-namespace',
         },
       ].filter((filteredSearchToken) =>
         this.filteredSearchSupportedTokens.includes(filteredSearchToken.type),
@@ -270,8 +231,9 @@ export default {
     },
     filters() {
       const filters = pick(this.routeQueryWithoutPagination, [
+        FILTERED_SEARCH_TOKEN_LANGUAGE,
+        FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL,
         this.filteredSearchTermKey,
-        ...this.filteredSearchSupportedTokens,
       ]);
 
       // Normalize the property to Number since Vue Router 4 will
@@ -298,20 +260,10 @@ export default {
         this.programmingLanguages.find(({ id }) => id === parseInt(programmingLanguageId, 10))?.name
       );
     },
-    namespacePath() {
-      const namespacePath = this.filters[FILTERED_SEARCH_TOKEN_NAMESPACE];
-      return Array.isArray(namespacePath) ? namespacePath[0] : namespacePath;
-    },
-    visibilityLevel() {
-      const visibilityLevel = this.filters[FILTERED_SEARCH_TOKEN_VISIBILITY_LEVEL];
-      return Array.isArray(visibilityLevel) ? visibilityLevel[0] : visibilityLevel;
-    },
     filtersAsQueryVariables() {
       return {
         programmingLanguageName: this.programmingLanguageName,
         minAccessLevel: this.minAccessLevel,
-        visibilityLevel: this.visibilityLevel,
-        namespacePath: this.namespacePath,
       };
     },
     timestampType() {
@@ -436,16 +388,12 @@ export default {
       this.getTabCounts();
     },
     async userPreferencesUpdateMutate(sort) {
-      if (this.userPreferencesSortKey === null) {
-        return;
-      }
-
       try {
         await this.$apollo.mutate({
           mutation: userPreferencesUpdateMutation,
           variables: {
             input: {
-              [this.userPreferencesSortKey]: sort.toUpperCase(),
+              projectsSort: sort.toUpperCase(),
             },
           },
         });
@@ -552,9 +500,8 @@ export default {
             size="sm"
             class="gl-tab-counter-badge"
             data-testid="tab-counter-badge"
+            >{{ tabCount(tab) }}</gl-badge
           >
-            {{ tabCount(tab) }}
-          </gl-badge>
         </div>
       </template>
 

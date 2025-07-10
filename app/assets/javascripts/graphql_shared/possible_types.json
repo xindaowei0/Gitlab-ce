@@ -3,14 +3,6 @@
     "ContainerProtectionAccessLevel",
     "ContainerProtectionTagRule"
   ],
-  "AiCatalogItem": [
-    "AiCatalogAgent",
-    "AiCatalogFlow"
-  ],
-  "AiCatalogItemVersion": [
-    "AiCatalogAgentVersion",
-    "AiCatalogFlowVersion"
-  ],
   "AlertManagementIntegration": [
     "AlertManagementHttpIntegration",
     "AlertManagementPrometheusIntegration"
@@ -178,7 +170,6 @@
     "EpicIssue",
     "Issue",
     "MergeRequest",
-    "ProjectComplianceViolation",
     "Snippet",
     "Vulnerability",
     "WikiPage"

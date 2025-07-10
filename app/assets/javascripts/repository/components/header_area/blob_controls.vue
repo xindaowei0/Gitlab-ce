@@ -136,12 +136,6 @@ export default {
     };
   },
   computed: {
-    controlsCollapseClass() {
-      const breakpoint = this.glFeatures.repositoryFileTreeBrowser
-        ? 'md:gl-inline-flex'
-        : 'sm:gl-inline-flex';
-      return `gl-hidden ${breakpoint}`;
-    },
     isLoadingRepositoryBlob() {
       return this.$apollo.queries.project.loading;
     },
@@ -283,7 +277,7 @@ export default {
       :title="findFileTooltip"
       :aria-keyshortcuts="shortcuts.findFile"
       data-testid="find"
-      :class="[$options.buttonClassList, controlsCollapseClass]"
+      :class="[$options.buttonClassList, 'gl-hidden sm:gl-inline-flex']"
       @click="handleFindFile"
     >
       {{ $options.i18n.findFile }}
@@ -292,7 +286,7 @@ export default {
       v-if="showBlameButton"
       data-testid="blame"
       :href="blobInfo.blamePath"
-      :class="[$options.buttonClassList, controlsCollapseClass]"
+      :class="[$options.buttonClassList, 'gl-hidden sm:gl-inline-flex']"
       class="js-blob-blame-link"
       @click="handleBlameClick"
     >
