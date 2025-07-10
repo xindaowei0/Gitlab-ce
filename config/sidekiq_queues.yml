@@ -29,8 +29,6 @@
   - 1
 - - admin_emails
   - 1
-- - ai_active_context_code_mark_repository_as_ready_event
-  - 1
 - - ai_active_context_code_process_pending_enabled_namespace_event
   - 1
 - - ai_active_context_code_repository_index
@@ -238,8 +236,6 @@
 - - ci_runners_update_project_runners_owner
   - 1
 - - ci_safe_disable_pipeline_variables
-  - 1
-- - ci_slsa_publish_statement
   - 1
 - - ci_unlock_pipelines_in_queue
   - 1

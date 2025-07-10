@@ -37939,7 +37939,7 @@ paths:
       - runners
       operationId: deleteApiV4Runners
     get:
-      summary: List available runners
+      summary: List owned runners
       description: Get runners available for user
       produces:
       - application/json
@@ -45813,11 +45813,11 @@ definitions:
         type: string
       github:
         type: string
+      organization:
+        type: string
       job_title:
         type: string
       pronouns:
-        type: string
-      organization:
         type: string
       bot:
         type: string
@@ -50218,11 +50218,11 @@ definitions:
         type: string
       github:
         type: string
+      organization:
+        type: string
       job_title:
         type: string
       pronouns:
-        type: string
-      organization:
         type: string
       bot:
         type: string
@@ -65529,11 +65529,11 @@ definitions:
         type: string
       github:
         type: string
+      organization:
+        type: string
       job_title:
         type: string
       pronouns:
-        type: string
-      organization:
         type: string
       bot:
         type: string

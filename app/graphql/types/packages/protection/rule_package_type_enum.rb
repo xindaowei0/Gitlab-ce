@@ -19,7 +19,9 @@ module Types
 
         value 'GENERIC',
           value: 'generic',
-          description: 'Packages of the Generic format.'
+          experiment: { milestone: '18.1' },
+          description: 'Packages of the Generic format. ' \
+            'Available only when feature flag `packages_protected_packages_generic` is enabled.'
 
         value 'MAVEN',
           value: 'maven',

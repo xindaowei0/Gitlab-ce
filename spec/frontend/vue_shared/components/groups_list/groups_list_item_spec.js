@@ -1,7 +1,6 @@
 import { nextTick } from 'vue';
 import MockAdapter from 'axios-mock-adapter';
 import { GlAvatarLabeled, GlIcon, GlBadge } from '@gitlab/ui';
-import GroupsListItemPlanBadge from 'ee_component/vue_shared/components/groups_list/groups_list_item_plan_badge.vue';
 import axios from '~/lib/utils/axios_utils';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
 import GroupsListItem from '~/vue_shared/components/groups_list/groups_list_item.vue';
@@ -210,7 +209,7 @@ describe('GroupsListItem', () => {
     });
   });
 
-  describe('when group does not have projectStatistics key', () => {
+  describe('when group does not have rootStorageStatistics key', () => {
     beforeEach(() => {
       createComponent();
     });
@@ -220,10 +219,10 @@ describe('GroupsListItem', () => {
     });
   });
 
-  describe('when group has projectStatistics key', () => {
+  describe('when group has rootStorageStatistics key', () => {
     it('renders storage size in human size', () => {
       createComponent({
-        propsData: { group: { ...group, projectStatistics: { storageSize: 3072 } } },
+        propsData: { group: { ...group, rootStorageStatistics: { storageSize: 3072 } } },
       });
 
       expect(findStorageSize().text()).toBe('3.00 KiB');
@@ -232,7 +231,7 @@ describe('GroupsListItem', () => {
     describe('when storage size is null', () => {
       beforeEach(() => {
         createComponent({
-          propsData: { group: { ...group, projectStatistics: { storageSize: null } } },
+          propsData: { group: { ...group, rootStorageStatistics: { storageSize: null } } },
         });
       });
 
@@ -568,11 +567,5 @@ describe('GroupsListItem', () => {
     createComponent();
 
     expect(findInactiveBadge().exists()).toBe(true);
-  });
-
-  it('renders plan badge', () => {
-    createComponent();
-
-    expect(wrapper.findComponent(GroupsListItemPlanBadge).exists()).toBe(true);
   });
 });
