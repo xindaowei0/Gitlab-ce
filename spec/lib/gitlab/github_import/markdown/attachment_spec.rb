@@ -117,6 +117,20 @@ RSpec.describe Gitlab::GithubImport::Markdown::Attachment, feature_category: :im
         it { expect(described_class.from_markdown(markdown_node)).to eq nil }
       end
     end
+
+    context "when it's a video media attachment" do
+      let(:media_attachment_url) { "https://github.com/user-attachments/assets/73433gh" }
+      let(:markdown_node) do
+        instance_double('CommonMarker::Node', to_plaintext: media_attachment_url, type: :text)
+      end
+
+      it 'returns an attachment object with the download url and default name' do
+        attachment = described_class.from_markdown(markdown_node)
+
+        expect(attachment.name).to be("media_attachment")
+        expect(attachment.url).to eq media_attachment_url
+      end
+    end
   end
 
   describe '#part_of_project_blob?' do
