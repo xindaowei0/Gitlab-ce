@@ -40,6 +40,6 @@ describe('formatGraphQLProjects', () => {
       isPersonal: false,
     });
 
-    expect(formattedProjects).toHaveLength(projects.length);
+    expect(formattedProjects.length).toBe(projects.length);
   });
 });
