@@ -15,12 +15,14 @@ import {
   i18n,
   SECRET_PUSH_PROTECTION,
   SECRET_DETECTION,
+  LICENSE_INFORMATION_SOURCE,
 } from '../constants';
 import AutoDevOpsAlert from './auto_dev_ops_alert.vue';
 import AutoDevOpsEnabledAlert from './auto_dev_ops_enabled_alert.vue';
 import FeatureCard from './feature_card.vue';
 import PipelineSecretDetectionFeatureCard from './pipeline_secret_detection_feature_card.vue';
 import SecretPushProtectionFeatureCard from './secret_push_protection_feature_card.vue';
+import LicenseInformationSourceFeatureCard from './license_information_source_feature_card.vue';
 import TrainingProviderList from './training_provider_list.vue';
 
 export default {
@@ -49,6 +51,7 @@ export default {
     PageHeading,
     VulnerabilityArchives: () =>
       import('ee_component/security_configuration/components/vulnerability_archives.vue'),
+    LicenseInformationSourceFeatureCard,
   },
   directives: { SafeHtml },
   mixins: [glFeatureFlagsMixin()],
@@ -124,6 +127,9 @@ export default {
       }
       if (feature.type === SECRET_DETECTION) {
         return 'pipeline-secret-detection-feature-card';
+      }
+      if (feature.type === LICENSE_INFORMATION_SOURCE) {
+        return 'license-information-source-feature-card';
       }
 
       return 'feature-card';

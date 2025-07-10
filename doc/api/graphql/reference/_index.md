@@ -11098,6 +11098,28 @@ Input type: `SetGroupSecretPushProtectionInput`
 | <a id="mutationsetgroupsecretpushprotectionclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
 | <a id="mutationsetgroupsecretpushprotectionerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
 
+### `Mutation.setLicenseConfigurationSource`
+
+Set the license information source for a given project.
+
+Input type: `SetLicenseConfigurationSourceInput`
+
+#### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="mutationsetlicenseconfigurationsourceclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
+| <a id="mutationsetlicenseconfigurationsourceprojectpath"></a>`projectPath` | [`ID!`](#id) | Full path of the project. |
+| <a id="mutationsetlicenseconfigurationsourcesource"></a>`source` | [`SecurityLicenseConfigurationSource!`](#securitylicenseconfigurationsource) | Desired source for the license information for SBOM. |
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="mutationsetlicenseconfigurationsourceclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
+| <a id="mutationsetlicenseconfigurationsourceerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
+| <a id="mutationsetlicenseconfigurationsourcelicenseconfigurationsource"></a>`licenseConfigurationSource` | [`SecurityLicenseConfigurationSource`](#securitylicenseconfigurationsource) | Current source of license information. |
+
 ### `Mutation.setPreReceiveSecretDetection`
 
 Enable/disable secret push protection for the given project.
@@ -47601,6 +47623,13 @@ Type of search.
 | <a id="searchtypeadvanced"></a>`ADVANCED` | Advanced search. |
 | <a id="searchtypebasic"></a>`BASIC` | Basic search. |
 | <a id="searchtypezoekt"></a>`ZOEKT` | Exact code search. |
+
+### `SecurityLicenseConfigurationSource`
+
+| Value | Description |
+| ----- | ----------- |
+| <a id="securitylicenseconfigurationsourcecyclonedx"></a>`CYCLONEDX` | CycloneDX as the source of license information. |
+| <a id="securitylicenseconfigurationsourcepmdb"></a>`PMDB` | PMDB as the source of license information. |
 
 ### `SecurityPolicyRelationType`
 
