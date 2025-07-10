@@ -13623,6 +13623,9 @@ msgstr ""
 msgid "Close design"
 msgstr ""
 
+msgid "Close drawer"
+msgstr ""
+
 msgid "Close epic"
 msgstr ""
 
