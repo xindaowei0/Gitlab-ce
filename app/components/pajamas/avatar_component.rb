@@ -70,8 +70,21 @@ module Pajamas
       "#{src} 1x, #{retina_src} 2x"
     end
 
+    def should_hide?
+      (@avatar_options[:aria] && @avatar_options[:aria][:hidden] == "true") || (!@alt && !src)
+    end
+
     def alt
+      return if should_hide?
+
       @alt || @item.try(:name)
+    end
+
+    def avatar_attributes
+      attributes = @avatar_options.dup
+      attributes[:alt] = alt if alt
+      attributes[:aria] = (attributes[:aria] || {}).merge(hidden: "true") if should_hide?
+      attributes
     end
 
     def initial
