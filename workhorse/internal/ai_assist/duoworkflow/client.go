@@ -88,7 +88,7 @@ func NewClient(serverURI string, headers map[string]string, secure bool) (*Clien
 }
 
 // ExecuteWorkflow initiates a new workflow execution stream with the server.
-func (c *Client) ExecuteWorkflow(ctx context.Context) (pb.DuoWorkflow_ExecuteWorkflowClient, error) {
+func (c *Client) ExecuteWorkflow(ctx context.Context) (WorkflowStream, error) {
 	ctx = metadata.NewOutgoingContext(ctx, metadata.New(c.headers))
 
 	stream, err := c.grpcClient.ExecuteWorkflow(ctx)
@@ -99,8 +99,9 @@ func (c *Client) ExecuteWorkflow(ctx context.Context) (pb.DuoWorkflow_ExecuteWor
 		}
 		return nil, err
 	}
-
-	return stream, nil
+	return &workflowStream{
+		stream: stream,
+	}, nil
 }
 
 // Close terminates the connection to the workflow server.

@@ -4,12 +4,10 @@
     "ContainerProtectionTagRule"
   ],
   "AiCatalogItem": [
-    "AiCatalogAgent",
-    "AiCatalogFlow"
+    "AiCatalogAgent"
   ],
   "AiCatalogItemVersion": [
-    "AiCatalogAgentVersion",
-    "AiCatalogFlowVersion"
+    "AiCatalogAgentVersion"
   ],
   "AlertManagementIntegration": [
     "AlertManagementHttpIntegration",
