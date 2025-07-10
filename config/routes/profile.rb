@@ -51,12 +51,6 @@ resource :profile, only: [] do
       end
     end
 
-    resources :chat_names, only: [:index, :new, :create, :destroy] do
-      collection do
-        delete :deny
-      end
-    end
-
     resource :avatar, only: [:destroy]
 
     resource :two_factor_auth, only: [:show, :create, :destroy] do
