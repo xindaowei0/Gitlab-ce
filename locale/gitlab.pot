@@ -40553,6 +40553,9 @@ msgstr ""
 msgid "Namespace must be provided."
 msgstr ""
 
+msgid "Namespace not found"
+msgstr ""
+
 msgid "Namespace or project is required"
 msgstr ""
 
