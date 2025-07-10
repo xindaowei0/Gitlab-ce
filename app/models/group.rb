@@ -134,8 +134,6 @@ class Group < Namespace
   has_many :dependency_proxy_blobs, class_name: 'DependencyProxy::Blob'
   has_many :dependency_proxy_manifests, class_name: 'DependencyProxy::Manifest'
 
-  has_one :observability_group_o11y_setting, class_name: 'Observability::GroupO11ySetting', inverse_of: :group
-
   has_one :deletion_schedule, class_name: 'GroupDeletionSchedule'
   delegate :deleting_user, :marked_for_deletion_on, to: :deletion_schedule, allow_nil: true
 
@@ -475,14 +473,7 @@ class Group < Namespace
     end
 
     def with_api_scopes
-      preload(
-        :namespace_settings,
-        :namespace_settings_with_ancestors_inherited_settings,
-        :namespace_details,
-        :group_feature,
-        :parent,
-        :deletion_schedule
-      )
+      preload(:namespace_settings, :namespace_details, :group_feature, :parent, :deletion_schedule)
     end
 
     # Handle project creation permissions based on application setting and group setting. The `default_project_creation`
@@ -1103,6 +1094,10 @@ class Group < Namespace
     feature_flag_enabled_for_self_or_ancestor?(:work_items_alpha)
   end
 
+  def work_item_epic_milestones_feature_flag_enabled?
+    feature_flag_enabled_for_self_or_ancestor?(:work_item_epic_milestones, type: :beta)
+  end
+
   def work_item_status_feature_available?
     feature_flag_enabled_for_self_or_ancestor?(:work_item_status_feature_flag, type: :wip) &&
       licensed_feature_available?(:work_item_status)
@@ -1120,8 +1115,8 @@ class Group < Namespace
     feature_flag_enabled_for_self_or_ancestor?(:glql_load_on_click)
   end
 
-  def work_items_bulk_edit_feature_flag_enabled?
-    feature_flag_enabled_for_self_or_ancestor?(:work_items_bulk_edit, type: :wip)
+  def work_item_epics_list_enabled?
+    ::Feature.enabled?(:work_item_epics_list, root_ancestor, type: :beta)
   end
 
   # overriden in EE
