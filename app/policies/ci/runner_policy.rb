@@ -7,7 +7,7 @@ module Ci
 
     with_options score: 20
     condition(:owned_runner) do
-      @user.runner_available?(@subject)
+      @user.owns_runner?(@subject)
     end
 
     condition(:creator) do
@@ -62,11 +62,19 @@ module Ci
       @user.authorized_projects(Gitlab::Access::MAINTAINER).id_in(@subject.owner).exists?
     end
 
-    with_score 6
+    with_options score: 8
     condition(:maintainer_in_any_associated_groups) do
-      @subject.groups.any? do |group|
-        can?(:maintainer_access, group)
-      end
+      user_group_ids = @user.owned_or_maintainers_groups.select(:id)
+
+      # Check for direct group relationships
+      next true if user_group_ids.id_in(@subject.group_ids).exists?
+
+      # Check for indirect group relationships
+      GroupGroupLink
+        .with_owner_or_maintainer_access
+        .groups_accessible_via(user_group_ids)
+        .id_in(@subject.group_ids)
+        .exists?
     end
 
     condition(:belongs_to_multiple_projects, scope: :subject) do
@@ -92,12 +100,12 @@ module Ci
       enable :read_runner
     end
 
-    rule { is_project_runner & maintainer_in_owner_project }.policy do
-      enable :update_runner
-    end
-
     rule { is_project_runner & maintainer_in_any_associated_projects }.policy do
       enable :read_runner
+    end
+
+    rule { is_project_runner & maintainer_in_owner_project }.policy do
+      enable :update_runner
     end
 
     rule { is_group_runner & maintainer_in_any_associated_groups }.policy do

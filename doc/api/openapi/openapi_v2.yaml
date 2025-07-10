@@ -37939,7 +37939,7 @@ paths:
       - runners
       operationId: deleteApiV4Runners
     get:
-      summary: List available runners
+      summary: List owned runners
       description: Get runners available for user
       produces:
       - application/json

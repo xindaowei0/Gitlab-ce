@@ -4,12 +4,10 @@
     "ContainerProtectionTagRule"
   ],
   "AiCatalogItem": [
-    "AiCatalogAgent",
-    "AiCatalogFlow"
+    "AiCatalogAgent"
   ],
   "AiCatalogItemVersion": [
-    "AiCatalogAgentVersion",
-    "AiCatalogFlowVersion"
+    "AiCatalogAgentVersion"
   ],
   "AlertManagementIntegration": [
     "AlertManagementHttpIntegration",
@@ -295,7 +293,6 @@
     "MergeRequestReviewer",
     "Namespace",
     "Project",
-    "ProjectComplianceViolation",
     "UserCore",
     "Vulnerability",
     "WikiPage",

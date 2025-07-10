@@ -169,8 +169,6 @@ class Project < ApplicationRecord
 
   after_save :reload_project_namespace_details
 
-  after_save :invalidate_namespace_cache, if: :saved_change_to_archived?
-
   use_fast_destroy :build_trace_chunks
 
   has_many :project_topics, -> { order(:id) }, class_name: 'Projects::ProjectTopic'
@@ -2950,8 +2948,13 @@ class Project < ApplicationRecord
   end
 
   def self_or_ancestors_archived?
-    # We can remove `archived?` once we move the project archival to the `namespaces.archived` column
-    archived? || project_namespace.self_or_ancestors_archived?
+    BatchLoader.for(id).batch(default_value: false) do |project_ids, loader|
+      Project
+        .self_or_ancestors_archived
+        .where(id: project_ids)
+        .pluck(:id)
+        .each { |project_id| loader.call(project_id, true) }
+    end
   end
 
   def renamed?
@@ -3465,6 +3468,10 @@ class Project < ApplicationRecord
     group&.work_items_bulk_edit_feature_flag_enabled? || Feature.enabled?(:work_items_bulk_edit, self, type: :wip)
   end
 
+  def continue_indented_text_feature_flag_enabled?
+    group&.continue_indented_text_feature_flag_enabled? || Feature.enabled?(:continue_indented_text, self, type: :wip)
+  end
+
   def enqueue_record_project_target_platforms
     return unless Gitlab.com?
 
@@ -3873,10 +3880,6 @@ class Project < ApplicationRecord
     return unless (previous_changes.keys & %w[description description_html cached_markdown_version]).any? && project_namespace.namespace_details.present?
 
     project_namespace.namespace_details.reset
-  end
-
-  def invalidate_namespace_cache
-    Namespaces::Descendants.expire_for([namespace_id])
   end
 
   # SyncEvents are created by PG triggers (with the function `insert_projects_sync_event`)

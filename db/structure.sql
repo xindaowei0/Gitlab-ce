@@ -5127,7 +5127,6 @@ CREATE TABLE p_knowledge_graph_replicas (
     updated_at timestamp with time zone NOT NULL,
     state smallint DEFAULT 0 NOT NULL,
     retries_left smallint NOT NULL,
-    reserved_storage_bytes bigint DEFAULT 10485760 NOT NULL,
     CONSTRAINT c_p_knowledge_graph_replicas_retries_status CHECK (((retries_left > 0) OR ((retries_left = 0) AND (state >= 200))))
 )
 PARTITION BY RANGE (namespace_id);
@@ -8285,7 +8284,6 @@ CREATE TABLE ai_catalog_items (
     item_type smallint NOT NULL,
     description text NOT NULL,
     name text NOT NULL,
-    public boolean DEFAULT false NOT NULL,
     CONSTRAINT check_7e02a4805b CHECK ((char_length(description) <= 1024)),
     CONSTRAINT check_edddd6e1fe CHECK ((char_length(name) <= 255))
 );
@@ -18843,28 +18841,6 @@ CREATE SEQUENCE oauth_openid_requests_id_seq
 
 ALTER SEQUENCE oauth_openid_requests_id_seq OWNED BY oauth_openid_requests.id;
 
-CREATE TABLE observability_group_o11y_settings (
-    id bigint NOT NULL,
-    group_id bigint NOT NULL,
-    o11y_service_url text NOT NULL,
-    o11y_service_user_email text NOT NULL,
-    o11y_service_password jsonb NOT NULL,
-    o11y_service_post_message_encryption_key jsonb NOT NULL,
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    CONSTRAINT check_470a188df1 CHECK ((char_length(o11y_service_user_email) <= 255)),
-    CONSTRAINT check_9a69bf69bb CHECK ((char_length(o11y_service_url) <= 255))
-);
-
-CREATE SEQUENCE observability_group_o11y_settings_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-ALTER SEQUENCE observability_group_o11y_settings_id_seq OWNED BY observability_group_o11y_settings.id;
-
 CREATE TABLE observability_logs_issues_connections (
     id bigint NOT NULL,
     issue_id bigint NOT NULL,
@@ -22670,8 +22646,7 @@ CREATE TABLE required_code_owners_sections (
     name text NOT NULL,
     protected_branch_project_id bigint,
     protected_branch_namespace_id bigint,
-    CONSTRAINT check_e58d53741e CHECK ((char_length(name) <= 1024)),
-    CONSTRAINT check_e7c067043a CHECK ((num_nonnulls(protected_branch_namespace_id, protected_branch_project_id) = 1))
+    CONSTRAINT check_e58d53741e CHECK ((char_length(name) <= 1024))
 );
 
 CREATE SEQUENCE required_code_owners_sections_id_seq
@@ -25020,7 +24995,6 @@ CREATE TABLE user_preferences (
     extensions_marketplace_opt_in_url text,
     dark_color_scheme_id smallint,
     work_items_display_settings jsonb DEFAULT '{}'::jsonb NOT NULL,
-    markdown_maintain_indentation boolean DEFAULT false NOT NULL,
     default_duo_add_on_assignment_id bigint,
     CONSTRAINT check_1d670edc68 CHECK ((time_display_relative IS NOT NULL)),
     CONSTRAINT check_89bf269f41 CHECK ((char_length(diffs_deletion_color) <= 7)),
@@ -28259,8 +28233,6 @@ ALTER TABLE ONLY oauth_device_grants ALTER COLUMN id SET DEFAULT nextval('oauth_
 
 ALTER TABLE ONLY oauth_openid_requests ALTER COLUMN id SET DEFAULT nextval('oauth_openid_requests_id_seq'::regclass);
 
-ALTER TABLE ONLY observability_group_o11y_settings ALTER COLUMN id SET DEFAULT nextval('observability_group_o11y_settings_id_seq'::regclass);
-
 ALTER TABLE ONLY observability_logs_issues_connections ALTER COLUMN id SET DEFAULT nextval('observability_logs_issues_connections_id_seq'::regclass);
 
 ALTER TABLE ONLY observability_metrics_issues_connections ALTER COLUMN id SET DEFAULT nextval('observability_metrics_issues_connections_id_seq'::regclass);
@@ -30970,9 +30942,6 @@ ALTER TABLE ONLY oauth_device_grants
 
 ALTER TABLE ONLY oauth_openid_requests
     ADD CONSTRAINT oauth_openid_requests_pkey PRIMARY KEY (id);
-
-ALTER TABLE ONLY observability_group_o11y_settings
-    ADD CONSTRAINT observability_group_o11y_settings_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY observability_logs_issues_connections
     ADD CONSTRAINT observability_logs_issues_connections_pkey PRIMARY KEY (id);
@@ -34564,8 +34533,6 @@ CREATE INDEX index_ai_catalog_items_on_organization_id ON ai_catalog_items USING
 
 CREATE INDEX index_ai_catalog_items_on_project_id ON ai_catalog_items USING btree (project_id);
 
-CREATE INDEX index_ai_catalog_items_on_public ON ai_catalog_items USING btree (public);
-
 CREATE INDEX index_ai_code_suggestion_events_on_organization_id ON ONLY ai_code_suggestion_events USING btree (organization_id);
 
 CREATE INDEX index_ai_code_suggestion_events_on_user_id ON ONLY ai_code_suggestion_events USING btree (user_id);
@@ -36921,8 +36888,6 @@ CREATE UNIQUE INDEX index_oauth_device_grants_on_device_code ON oauth_device_gra
 CREATE UNIQUE INDEX index_oauth_device_grants_on_user_code ON oauth_device_grants USING btree (user_code);
 
 CREATE INDEX index_oauth_openid_requests_on_access_grant_id ON oauth_openid_requests USING btree (access_grant_id);
-
-CREATE INDEX index_observability_group_o11y_settings_on_group_id ON observability_group_o11y_settings USING btree (group_id);
 
 CREATE INDEX index_observability_logs_issues_connections_on_project_id ON observability_logs_issues_connections USING btree (project_id);
 
@@ -39387,8 +39352,6 @@ CREATE UNIQUE INDEX term_agreements_unique_index ON term_agreements USING btree 
 CREATE INDEX tmp_idx_orphaned_approval_merge_request_rules ON approval_merge_request_rules USING btree (id) WHERE ((report_type = ANY (ARRAY[2, 4])) AND (security_orchestration_policy_configuration_id IS NULL));
 
 CREATE INDEX tmp_idx_orphaned_approval_project_rules ON approval_project_rules USING btree (id) WHERE ((report_type = ANY (ARRAY[2, 4])) AND (security_orchestration_policy_configuration_id IS NULL));
-
-CREATE INDEX tmp_idx_pkgs_pkgs_on_id_when_terraform_module_installable ON packages_packages USING btree (id) WHERE ((package_type = 12) AND (status = ANY (ARRAY[0, 1])));
 
 CREATE INDEX tmp_idx_redirect_routes_on_source_type_id_where_namespace_null ON redirect_routes USING btree (source_type, id) WHERE (namespace_id IS NULL);
 
@@ -46518,9 +46481,6 @@ ALTER TABLE ONLY namespace_details
 
 ALTER TABLE ONLY operations_strategies_user_lists
     ADD CONSTRAINT fk_rails_ccb7e4bc0b FOREIGN KEY (user_list_id) REFERENCES operations_user_lists(id) ON DELETE CASCADE;
-
-ALTER TABLE ONLY observability_group_o11y_settings
-    ADD CONSTRAINT fk_rails_cdcfbdd08d FOREIGN KEY (group_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY members_deletion_schedules
     ADD CONSTRAINT fk_rails_ce06d97eb2 FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;

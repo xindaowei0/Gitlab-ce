@@ -6,12 +6,8 @@ import waitForPromises from 'helpers/wait_for_promises';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import { useFakeDate } from 'helpers/fake_date';
 import WorkItemsWidget from '~/homepage/components/work_items_widget.vue';
-import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import workItemsWidgetMetadataQuery from '~/homepage/graphql/queries/work_items_widget_metadata.query.graphql';
-import VisibilityChangeDetector from '~/homepage/components/visibility_change_detector.vue';
 import { withItems, withoutItems } from './mocks/work_items_widget_metadata_query_mocks';
-
-jest.mock('~/sentry/sentry_browser_wrapper');
 
 describe('WorkItemsWidget', () => {
   Vue.use(VueApollo);
@@ -22,7 +18,7 @@ describe('WorkItemsWidget', () => {
 
   useFakeDate(MOCK_CURRENT_TIME);
 
-  const workItemsWidgetMetadataQuerySuccessHandler = (data) => jest.fn().mockResolvedValue(data);
+  const workItemsWidgetMetadataQueryHandler = (data) => jest.fn().mockResolvedValue(data);
 
   let wrapper;
 
@@ -31,13 +27,13 @@ describe('WorkItemsWidget', () => {
   const findAssignedLastUpdatedAt = () => wrapper.findByTestId('assigned-last-updated-at');
   const findAuthoredCount = () => wrapper.findByTestId('authored-count');
   const findAuthoredLastUpdatedAt = () => wrapper.findByTestId('authored-last-updated-at');
-  const findDetector = () => wrapper.findComponent(VisibilityChangeDetector);
 
-  function createWrapper({
-    workItemsWidgetMetadataQueryHandler = workItemsWidgetMetadataQuerySuccessHandler(withItems),
-  } = {}) {
+  function createWrapper({ workItemsWidgetMetadataQueryMock = withItems } = {}) {
     const mockApollo = createMockApollo([
-      [workItemsWidgetMetadataQuery, workItemsWidgetMetadataQueryHandler],
+      [
+        workItemsWidgetMetadataQuery,
+        workItemsWidgetMetadataQueryHandler(workItemsWidgetMetadataQueryMock),
+      ],
     ]);
     wrapper = shallowMountExtended(WorkItemsWidget, {
       apolloProvider: mockApollo,
@@ -57,26 +53,25 @@ describe('WorkItemsWidget', () => {
       const link = findGlLinks().at(0);
 
       expect(link.props('href')).toBe(MOCK_ASSIGNED_TO_YOU_PATH);
-      expect(link.text()).toMatch('Assigned to you');
+      expect(link.text()).toBe('Assigned to you');
     });
 
     it('renders the "Authored by you" link', () => {
       const link = findGlLinks().at(1);
 
       expect(link.props('href')).toBe(MOCK_AUTHORED_BY_YOU_PATH);
-      expect(link.text()).toMatch('Authored by you');
+      expect(link.text()).toBe('Authored by you');
     });
   });
 
   describe('metadata', () => {
-    it("shows the counts' loading state and no timestamp until the query has resolved", () => {
+    it('does not show any metadata until the query has resolved', () => {
       createWrapper();
 
+      expect(findAssignedCount().exists()).toBe(false);
       expect(findAssignedLastUpdatedAt().exists()).toBe(false);
+      expect(findAuthoredCount().exists()).toBe(false);
       expect(findAuthoredLastUpdatedAt().exists()).toBe(false);
-
-      expect(findAssignedCount().text()).toBe('-');
-      expect(findAuthoredCount().text()).toBe('-');
     });
 
     it('shows the metadata once the query has resolved', async () => {
@@ -90,10 +85,7 @@ describe('WorkItemsWidget', () => {
     });
 
     it('shows partial metadata when the user has no relevant items', async () => {
-      createWrapper({
-        workItemsWidgetMetadataQueryHandler:
-          workItemsWidgetMetadataQuerySuccessHandler(withoutItems),
-      });
+      createWrapper({ workItemsWidgetMetadataQueryMock: withoutItems });
       await waitForPromises();
 
       expect(findAssignedLastUpdatedAt().exists()).toBe(false);
@@ -101,40 +93,6 @@ describe('WorkItemsWidget', () => {
 
       expect(findAssignedCount().text()).toBe('0');
       expect(findAuthoredCount().text()).toBe('0');
-    });
-
-    it('emits the `fetch-metadata-error` event if the query errors out', async () => {
-      createWrapper({
-        workItemsWidgetMetadataQueryHandler: () => jest.fn().mockRejectedValue(),
-      });
-
-      expect(wrapper.emitted('fetch-metadata-error')).toBeUndefined();
-
-      await waitForPromises();
-
-      expect(wrapper.emitted('fetch-metadata-error')).toHaveLength(1);
-      expect(Sentry.captureException).toHaveBeenCalled();
-      expect(findAssignedLastUpdatedAt().exists()).toBe(false);
-      expect(findAuthoredLastUpdatedAt().exists()).toBe(false);
-
-      expect(findAssignedCount().text()).toBe('-');
-      expect(findAuthoredCount().text()).toBe('-');
-    });
-  });
-
-  describe('refresh functionality', () => {
-    it('refreshes on becoming visible again', async () => {
-      const reloadSpy = jest.spyOn(WorkItemsWidget.methods, 'reload').mockImplementation(() => {});
-
-      createWrapper();
-      await waitForPromises();
-      reloadSpy.mockClear();
-
-      findDetector().vm.$emit('visible');
-      await waitForPromises();
-
-      expect(reloadSpy).toHaveBeenCalled();
-      reloadSpy.mockRestore();
     });
   });
 });

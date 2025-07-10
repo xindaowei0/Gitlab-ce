@@ -38,7 +38,7 @@ For further details on this additional data, see [vulnerability risk assessment 
 If the scanner determined the vulnerability to be a false positive, an alert message is included at
 the top of the vulnerability's page.
 
-## Vulnerability Explanation
+## Explaining a vulnerability
 
 {{< details >}}
 
@@ -59,13 +59,18 @@ the top of the vulnerability's page.
 
 {{< /history >}}
 
-GitLab Duo Vulnerability Explanation can help you with a vulnerability by using a large language model to:
+GitLab can help you with a vulnerability by using a large language model to:
 
 - Summarize the vulnerability.
 - Help developers and security analysts to understand the vulnerability, how it could be exploited, and how to fix it.
 - Provide a suggested mitigation.
 
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i> [Watch an overview](https://www.youtube.com/watch?v=MMVFvGrmMzw&list=PLFGfElNsQthZGazU1ZdfDpegu0HflunXW)
+
+### Vulnerability Explanation
+
+Explain a vulnerability with GitLab Duo Vulnerability Explanation. Use the explanation to better
+understand a vulnerability and its possible mitigation.
 
 Prerequisites:
 
@@ -585,7 +590,6 @@ To view the security training for a vulnerability:
 {{< history >}}
 
 - View dependency paths option [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/519965) in GitLab 17.11 [with a flag](../../../administration/feature_flags/_index.md) named `dependency_paths`. Disabled by default.
-- View dependency paths option [generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/197224) in GitLab 18.2. Feature flag `dependency_paths` enabled by default.
 
 {{< /history >}}
 

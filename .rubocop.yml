@@ -1061,6 +1061,13 @@ Migration/AsyncPostMigrateOnly:
     - db/**/*.rb
   EnforcedSince: 20240115115029
 
+Migration/PreventEnablingLockRetriesForTransactionalMigrations:
+  Enabled: true
+  Include:
+    - '{,ee/,jh/}db/**/*.rb'
+  Exclude:
+    - '{,ee/,jh/}db/click_house/**/*.rb'
+
 Gitlab/RailsLogger:
   Exclude:
     - 'spec/**/*.rb'
@@ -1409,7 +1416,3 @@ Database/AvoidScopeTo:
   Enabled: true
   Include:
     - 'lib/gitlab/background_migration/**/*.rb'
-
-RSpec/RedundantMetatagType:
-  Include:
-    - '{,ee/,jh/}spec/**/*_spec.rb'

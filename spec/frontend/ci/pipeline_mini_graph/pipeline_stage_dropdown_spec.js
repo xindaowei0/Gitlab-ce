@@ -193,7 +193,7 @@ describe('PipelineStageDropdown', () => {
         const { name } = jobs.data.ciPipelineStage.jobs.nodes[5];
         wrapper.findComponent(GlSearchBoxByType).vm.$emit('input', name);
         await nextTick();
-        expect(findJobDropdownItems()).toHaveLength(1);
+        expect(findJobDropdownItems().length).toBe(1);
       });
     });
 
