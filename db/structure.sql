@@ -8285,6 +8285,10 @@ CREATE TABLE ai_catalog_items (
     item_type smallint NOT NULL,
     description text NOT NULL,
     name text NOT NULL,
+    slash_command text,
+    prompt text,
+    CONSTRAINT check_2bcd805743 CHECK ((char_length(prompt) <= 10000)),
+    CONSTRAINT check_46121628fc CHECK ((char_length(slash_command) <= 100)),
     CONSTRAINT check_7e02a4805b CHECK ((char_length(description) <= 1024)),
     CONSTRAINT check_edddd6e1fe CHECK ((char_length(name) <= 255))
 );
