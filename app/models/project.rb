@@ -3449,7 +3449,7 @@ class Project < ApplicationRecord
   end
 
   def work_item_status_feature_available?
-    (group&.work_item_status_feature_available? || Feature.enabled?(:work_item_status_feature_flag)) &&
+    (group&.work_item_status_feature_available? || Feature.enabled?(:work_item_status_feature_flag, type: :wip)) &&
       licensed_feature_available?(:work_item_status)
   end
 
@@ -3463,6 +3463,10 @@ class Project < ApplicationRecord
 
   def work_items_bulk_edit_feature_flag_enabled?
     group&.work_items_bulk_edit_feature_flag_enabled? || Feature.enabled?(:work_items_bulk_edit, self, type: :wip)
+  end
+
+  def continue_indented_text_feature_flag_enabled?
+    group&.continue_indented_text_feature_flag_enabled? || Feature.enabled?(:continue_indented_text, self, type: :wip)
   end
 
   def enqueue_record_project_target_platforms

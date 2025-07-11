@@ -82,7 +82,11 @@ class WorkItem < Issue
     end
 
     def alternative_reference_prefix_with_postfix
-      '[work_item:'
+      if Feature.enabled?(:extensible_reference_filters, Feature.current_request)
+        '[work_item:'
+      else
+        ''
+      end
     end
 
     def reference_pattern

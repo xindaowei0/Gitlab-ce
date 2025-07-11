@@ -6099,9 +6099,6 @@ msgstr ""
 msgid "AiPowered|Local AI gateway URL"
 msgstr ""
 
-msgid "AiPowered|Lock tooltip icon"
-msgstr ""
-
 msgid "AiPowered|Might result in requests having higher latency."
 msgstr ""
 
@@ -6151,9 +6148,6 @@ msgid "AiPowered|This setting applies to the whole instance. By turning this on,
 msgstr ""
 
 msgid "AiPowered|This setting applies to the whole top-level group. By turning this on, you accept the %{termsLinkStart}GitLab AI Functionality Terms%{termsLinkEnd} unless your organization has a separate agreement with GitLab governing AI feature usage. Check the %{requirementsLinkStart}eligibility requirements%{requirementsLinkEnd}."
-msgstr ""
-
-msgid "AiPowered|This setting requires GitLab Duo availability to be on or off by default."
 msgstr ""
 
 msgid "AiPowered|Turn off GitLab Duo Workflow"
@@ -13136,9 +13130,6 @@ msgstr ""
 msgid "CiStatusLabel|skipped"
 msgstr ""
 
-msgid "CiStatusLabel|success with warnings"
-msgstr ""
-
 msgid "CiStatusLabel|waiting for callback"
 msgstr ""
 
@@ -13262,6 +13253,9 @@ msgid "CiVariables|Key"
 msgstr ""
 
 msgid "CiVariables|Learn how to %{linkStart}restrict CI/CD variables to specific environments%{linkEnd} for better security."
+msgstr ""
+
+msgid "CiVariables|Manual job empty state image"
 msgstr ""
 
 msgid "CiVariables|Masked"
@@ -15611,25 +15605,40 @@ msgstr ""
 msgid "Compliance frameworks"
 msgstr ""
 
-msgid "Compliance report|Actions"
+msgid "Compliance report|%{count} projects are not covered by %{framework}"
 msgstr ""
 
-msgid "Compliance report|Edit framework"
+msgid "Compliance report|%{count} projects have at least one framework"
 msgstr ""
 
-msgid "Compliance report|Framework name"
+msgid "Compliance report|%{count} projects have framework: %{framework}"
 msgstr ""
 
-msgid "Compliance report|Policies"
+msgid "Compliance report|%{count} projects have no framework at all"
 msgstr ""
 
-msgid "Compliance report|Projects"
+msgid "Compliance report|%{percent}%% coverage"
 msgstr ""
 
-msgid "Compliance report|Requirements"
+msgid "Compliance report|%{percent}%% coverage for %{framework}"
 msgstr ""
 
-msgid "Compliance report|Requirements without controls"
+msgid "Compliance report|All frameworks"
+msgstr ""
+
+msgid "Compliance report|Click to check all projects"
+msgstr ""
+
+msgid "Compliance report|Projects covered by frameworks"
+msgstr ""
+
+msgid "Compliance report|Projects not covered by frameworks"
+msgstr ""
+
+msgid "Compliance report|Start by adding a compliance framework to your group."
+msgstr ""
+
+msgid "Compliance report|There are no compliance frameworks."
 msgstr ""
 
 msgid "Compliance requirement control successfully deleted"
@@ -16085,28 +16094,7 @@ msgstr ""
 msgid "ComplianceManagement|Requirement"
 msgstr ""
 
-msgid "ComplianceReport|%{count} projects are not covered by %{framework}"
-msgstr ""
-
-msgid "ComplianceReport|%{count} projects have at least one framework"
-msgstr ""
-
-msgid "ComplianceReport|%{count} projects have framework: %{framework}"
-msgstr ""
-
-msgid "ComplianceReport|%{count} projects have no framework at all"
-msgstr ""
-
-msgid "ComplianceReport|%{percent}%% coverage"
-msgstr ""
-
-msgid "ComplianceReport|%{percent}%% coverage for %{framework}"
-msgstr ""
-
 msgid "ComplianceReport|Action"
-msgstr ""
-
-msgid "ComplianceReport|All frameworks"
 msgstr ""
 
 msgid "ComplianceReport|Apply frameworks to selected projects"
@@ -16133,9 +16121,6 @@ msgstr ""
 msgid "ComplianceReport|Choose one bulk action"
 msgstr ""
 
-msgid "ComplianceReport|Click to check all projects"
-msgstr ""
-
 msgid "ComplianceReport|Compliance framework"
 msgstr ""
 
@@ -16143,9 +16128,6 @@ msgid "ComplianceReport|Compliance framework coverage"
 msgstr ""
 
 msgid "ComplianceReport|Compliance pipelines are deprecated"
-msgstr ""
-
-msgid "ComplianceReport|Controls"
 msgstr ""
 
 msgid "ComplianceReport|Create a new framework"
@@ -16169,7 +16151,10 @@ msgstr ""
 msgid "ComplianceReport|Edit the framework"
 msgstr ""
 
-msgid "ComplianceReport|Failed"
+msgid "ComplianceReport|Failed controls"
+msgstr ""
+
+msgid "ComplianceReport|Failed requirements"
 msgstr ""
 
 msgid "ComplianceReport|Failed to update violation status. Please try again."
@@ -16229,25 +16214,10 @@ msgstr ""
 msgid "ComplianceReport|Only group owners and maintainers can view the framework details"
 msgstr ""
 
-msgid "ComplianceReport|Passed"
-msgstr ""
-
-msgid "ComplianceReport|Pending"
-msgstr ""
-
 msgid "ComplianceReport|Please remove the compliance pipeline configuration from the compliance framework so that the new pipeline execution policy can take precedence."
 msgstr ""
 
-msgid "ComplianceReport|Projects covered by frameworks"
-msgstr ""
-
-msgid "ComplianceReport|Projects not covered by frameworks"
-msgstr ""
-
 msgid "ComplianceReport|Remove frameworks from selected projects"
-msgstr ""
-
-msgid "ComplianceReport|Requirements"
 msgstr ""
 
 msgid "ComplianceReport|Search target branch"
@@ -16260,18 +16230,6 @@ msgid "ComplianceReport|Select frameworks"
 msgstr ""
 
 msgid "ComplianceReport|Show old report"
-msgstr ""
-
-msgid "ComplianceReport|Start by adding a compliance framework to your group."
-msgstr ""
-
-msgid "ComplianceReport|There are no compliance frameworks."
-msgstr ""
-
-msgid "ComplianceReport|There are no controls."
-msgstr ""
-
-msgid "ComplianceReport|There are no requirements."
 msgstr ""
 
 msgid "ComplianceReport|There was a problem fetching compliance frameworks."
@@ -16308,12 +16266,6 @@ msgid "ComplianceReport|We are replacing the violations report with a new versio
 msgstr ""
 
 msgid "ComplianceReport|You are viewing the compliance centre for %{project}. To see information for all projects, go to %{linkStart}group%{linkEnd}."
-msgstr ""
-
-msgid "ComplianceReport|You can add controls for requirements inside the compliance framework."
-msgstr ""
-
-msgid "ComplianceReport|You can add requirements inside the compliance framework."
 msgstr ""
 
 msgid "ComplianceReport|and %{count} more"
@@ -26680,9 +26632,6 @@ msgstr ""
 msgid "Failed to load the Web IDE"
 msgstr ""
 
-msgid "Failed to load the compliance violation. Refresh the page and try again."
-msgstr ""
-
 msgid "Failed to load work items. Please try again."
 msgstr ""
 
@@ -27179,7 +27128,7 @@ msgstr ""
 msgid "File size exceeds preview limit."
 msgstr ""
 
-msgid "File suppressed by a .gitattributes entry, the file's encoding is unsupported, or the file size exceeds the limit."
+msgid "File suppressed by a .gitattributes entry or the file's encoding is unsupported."
 msgstr ""
 
 msgid "File too large. Secure files must be less than %{limit} MB."
@@ -31777,9 +31726,6 @@ msgid "HomepageActivityWidget|The activity feed is not available. Please refresh
 msgstr ""
 
 msgid "Homepage|Start creating merge requests, pushing code, commenting in issues, and doing other work to view a feed of your activity here."
-msgstr ""
-
-msgid "Homepage|The number of issues is not available. Please refresh the page to try again."
 msgstr ""
 
 msgid "Homepage|The number of merge requests is not available. Please refresh the page to try again."
@@ -38668,6 +38614,9 @@ msgstr ""
 msgid "Members|2FA"
 msgstr ""
 
+msgid "Members|A group must have at least one owner. To leave this group, assign a new owner."
+msgstr ""
+
 msgid "Members|A group must have at least one owner. To remove the member, assign a new owner."
 msgstr ""
 
@@ -38753,9 +38702,6 @@ msgid "Members|Filter groups"
 msgstr ""
 
 msgid "Members|Filter members"
-msgstr ""
-
-msgid "Members|Groups require a human Owner. Assign another human user as Owner to leave."
 msgstr ""
 
 msgid "Members|Indirect"
@@ -47218,9 +47164,6 @@ msgstr ""
 msgid "Preferences|Light color scheme"
 msgstr ""
 
-msgid "Preferences|Maintain indentation"
-msgstr ""
-
 msgid "Preferences|Mode"
 msgstr ""
 
@@ -47288,9 +47231,6 @@ msgid "Preferences|Web IDE"
 msgstr ""
 
 msgid "Preferences|Web IDE and Workspaces"
-msgstr ""
-
-msgid "Preferences|When you type in a description or comment box, pressing %{kbdOpen}Enter%{kbdClose} creates a new line indented the same as the previous line."
 msgstr ""
 
 msgid "Preferences|When you type in a description or comment box, pressing %{kbdOpen}Enter%{kbdClose} in a list adds a new item below."
@@ -54162,9 +54102,6 @@ msgstr ""
 msgid "SAML single sign-on for %{group_name}"
 msgstr ""
 
-msgid "SAML|Please, reload the page and sign in again, if necessary. To avoid data loss, if you have unsaved edits, dismiss the modal and copy the unsaved text before refreshing the page."
-msgstr ""
-
 msgid "SAML|Sign in to %{groupName}"
 msgstr ""
 
@@ -54184,6 +54121,9 @@ msgid "SAML|To allow %{strongOpen}%{group_name}%{strongClose} to manage your Git
 msgstr ""
 
 msgid "SAML|Your SAML session has expired"
+msgstr ""
+
+msgid "SAML|Your SAML session has expired. Please, reload the page and sign in again, if necessary."
 msgstr ""
 
 msgid "SAML|Your organization's SSO has been connected to your GitLab account"
@@ -58904,10 +58844,10 @@ msgstr ""
 msgid "Session ID"
 msgstr ""
 
-msgid "SessionExpire|Please, sign in again. To avoid data loss, if you have unsaved edits, dismiss the modal and copy the unsaved text before sign in again."
+msgid "SessionExpire|Your session has expired"
 msgstr ""
 
-msgid "SessionExpire|Your session has expired"
+msgid "SessionExpire|Your session has expired. Please, sign in again."
 msgstr ""
 
 msgid "Session|There was a error loading the user verification challenge. Refresh to try again."

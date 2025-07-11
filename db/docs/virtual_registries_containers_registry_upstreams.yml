@@ -1,0 +1,13 @@
+---
+table_name: virtual_registries_containers_registry_upstreams
+classes:
+- VirtualRegistries::Containers::RegistryUpstream
+feature_categories:
+- virtual_registry
+description: Link a Container Registry with an Upstream.
+introduced_by_url:
+milestone: '18.2'
+gitlab_schema: gitlab_main_cell
+sharding_key:
+  group_id: namespaces
+table_size: small
