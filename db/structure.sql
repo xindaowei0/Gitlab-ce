@@ -35298,6 +35298,8 @@ CREATE INDEX index_compliance_frameworks_id_where_frameworks_not_null ON complia
 
 CREATE INDEX index_compliance_management_frameworks_on_name_trigram ON compliance_management_frameworks USING gin (name gin_trgm_ops);
 
+CREATE INDEX index_compliance_management_frameworks_on_source_id ON compliance_management_frameworks USING btree (source_id);
+
 CREATE INDEX index_compliance_requirements_on_namespace_id ON compliance_requirements USING btree (namespace_id);
 
 CREATE INDEX index_compromised_password_detections_on_user_id ON compromised_password_detections USING btree (user_id);
