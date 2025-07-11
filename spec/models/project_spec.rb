@@ -5247,16 +5247,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
-  describe '#invalidate_namespace_cache' do
-    let_it_be(:project) { create(:project) }
-
-    it 'calls Namespaces::Descendants.expire_for when archived is changed' do
-      expect(Namespaces::Descendants).to receive(:expire_for).with([project.namespace.id])
-
-      project.update!(archived: true)
-    end
-  end
-
   describe 'inside_path' do
     let!(:project1) { create(:project, namespace: create(:namespace, path: 'name_pace')) }
     let!(:project2) { create(:project) }
@@ -9474,6 +9464,16 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     it_behaves_like 'checks parent group and self feature flag' do
       let(:feature_flag_method) { :work_items_bulk_edit_feature_flag_enabled? }
       let(:feature_flag) { :work_items_bulk_edit }
+      let(:subject_project) { group_project }
+    end
+  end
+
+  describe '#continue_indented_text_feature_flag_enabled?' do
+    let_it_be(:group_project) { create(:project, :in_subgroup) }
+
+    it_behaves_like 'checks parent group and self feature flag' do
+      let(:feature_flag_method) { :continue_indented_text_feature_flag_enabled? }
+      let(:feature_flag) { :continue_indented_text }
       let(:subject_project) { group_project }
     end
   end

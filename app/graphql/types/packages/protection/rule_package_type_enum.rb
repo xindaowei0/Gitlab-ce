@@ -31,7 +31,9 @@ module Types
 
         value 'NUGET',
           value: 'nuget',
-          description: 'Packages of the NuGet format.'
+          experiment: { milestone: '18.0' },
+          description: 'Packages of the NuGet format. ' \
+            'Available only when feature flag `packages_protected_packages_nuget` is enabled.'
 
         value 'PYPI',
           value: 'pypi',

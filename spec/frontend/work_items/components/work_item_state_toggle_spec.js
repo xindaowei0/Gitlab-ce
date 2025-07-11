@@ -265,7 +265,7 @@ describe('Work Item State toggle button component', () => {
       });
       await waitForPromises();
 
-      expect(findBlockedByModal().findAllComponents(GlLink)).toHaveLength(
+      expect(findBlockedByModal().findAllComponents(GlLink).length).toEqual(
         blockersWithClosed.length - 1,
       );
     });
