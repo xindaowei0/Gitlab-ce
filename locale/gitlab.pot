@@ -16304,6 +16304,9 @@ msgstr ""
 msgid "ComplianceReport|Violated control and framework"
 msgstr ""
 
+msgid "ComplianceReport|Violation status updated successfully."
+msgstr ""
+
 msgid "ComplianceReport|We are replacing the violations report with a new version that includes enhanced features for your compliance workflow."
 msgstr ""
 
@@ -68682,6 +68685,9 @@ msgid "Violation"
 msgstr ""
 
 msgid "Violation Details"
+msgstr ""
+
+msgid "Violation status updated successfully."
 msgstr ""
 
 msgid "Violations"
