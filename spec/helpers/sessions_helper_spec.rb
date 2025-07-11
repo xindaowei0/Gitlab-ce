@@ -25,16 +25,14 @@ RSpec.describe SessionsHelper, feature_category: :system_access do
 
     subject { helper.unconfirmed_verification_email?(user) }
 
-    where(:reset_first_offer?, :unconfirmed_email_present?, :token_valid?, :result) do
-      true  | true  | true  | true
-      false | true  | true  | false
-      true  | false | true  | false
-      true  | true  | false | false
+    where(:unconfirmed_email_present?, :token_valid?, :result) do
+      true | true | true
+      true  | false | false
+      false | true  | false
     end
 
     with_them do
       before do
-        user.email_reset_offered_at = 1.minute.ago unless reset_first_offer?
         user.unconfirmed_email = 'unconfirmed@email' if unconfirmed_email_present?
         user.confirmation_sent_at = (token_valid? ? token_valid_for - 1 : token_valid_for + 1).minutes.ago
       end
@@ -74,30 +72,8 @@ RSpec.describe SessionsHelper, feature_category: :system_access do
         username: user.username,
         obfuscated_email: obfuscated_email(user.email),
         verify_path: helper.session_path(:user),
-        resend_path: users_resend_verification_code_path,
-        offer_email_reset: 'true',
-        update_email_path: users_update_email_path
+        resend_path: users_resend_verification_code_path
       })
-    end
-
-    context 'when email reset has already been offered' do
-      before do
-        user.email_reset_offered_at = Time.now
-      end
-
-      it 'returns offer_email_reset as `false`' do
-        expect(helper.verification_data(user)).to include(offer_email_reset: 'false')
-      end
-    end
-
-    context 'when the `offer_email_reset` feature flag is disabled' do
-      before do
-        stub_feature_flags(offer_email_reset: false)
-      end
-
-      it 'returns offer_email_reset as `false`' do
-        expect(helper.verification_data(user)).to include(offer_email_reset: 'false')
-      end
     end
   end
 

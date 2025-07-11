@@ -24538,9 +24538,6 @@ msgstr ""
 msgid "Email patch"
 msgstr ""
 
-msgid "Email reset removed at:"
-msgstr ""
-
 msgid "Email sent"
 msgstr ""
 
@@ -32126,9 +32123,6 @@ msgid_plural "IdentityVerification|%d countries found"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "IdentityVerification|A code has already been sent to this email address. Check your spam folder or enter another email address."
-msgstr ""
-
 msgid "IdentityVerification|A new code has been sent."
 msgstr ""
 
@@ -32160,9 +32154,6 @@ msgid "IdentityVerification|Country or region"
 msgstr ""
 
 msgid "IdentityVerification|Email Verification"
-msgstr ""
-
-msgid "IdentityVerification|Email update is only offered once."
 msgstr ""
 
 msgid "IdentityVerification|Enter a code."
@@ -43426,6 +43417,9 @@ msgstr ""
 msgid "One or more of your personal access tokens will expire in %{days_to_expire} days or less:"
 msgstr ""
 
+msgid "One-time password authenticator (OTP)"
+msgstr ""
+
 msgid "One-time password authenticator has been deleted!"
 msgstr ""
 
@@ -51404,6 +51398,9 @@ msgid "Register a one-time password authenticator"
 msgstr ""
 
 msgid "Register a one-time password authenticator or a WebAuthn device first."
+msgstr ""
+
+msgid "Register authenticator"
 msgstr ""
 
 msgid "Register device"
