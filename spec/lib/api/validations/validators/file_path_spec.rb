@@ -66,4 +66,26 @@ RSpec.describe API::Validations::Validators::FilePath do
       end
     end
   end
+
+  context 'when allow_initial_path_separator is set' do
+    let(:params) { { allow_initial_path_separator: true } }
+
+    context 'when file path starts with encoded forward slash' do
+      it 'allows paths with encoded separators that decode to absolute paths' do
+        expect_no_validation_error('test' => '%2Ffoo%2F')
+        expect_no_validation_error('test' => '%2Ffoo%2Fconfig.txt')
+        expect_no_validation_error('test' => '%2Ffoo%2Fbar%2Ffile.txt')
+      end
+
+      it 'allows mixed encoded/decoded paths' do
+        expect_no_validation_error('test' => '%2Ffoo/bar')
+      end
+    end
+
+    context 'when file path is a non-encoded absolute path' do
+      it 'raise a validation error' do
+        expect_validation_error('test' => '/foo/bar')
+      end
+    end
+  end
 end

@@ -7,7 +7,23 @@ module API
         def validate_param!(attr_name, params)
           options = @option.is_a?(Hash) ? @option : {}
           path_allowlist = options.fetch(:allowlist, [])
+          allow_initial_path_separator = options.fetch(:allow_initial_path_separator, false)
           path = params[attr_name]
+
+          if allow_initial_path_separator
+            decoded_path = ::Gitlab::Utils.decode_path(path)
+            path_was_encoded = decoded_path != path
+
+            if path_was_encoded && decoded_path.start_with?('/')
+              # For paths like /SAP/, we want to add /SAP to the allowlist
+              segments = decoded_path.split('/')
+              if segments.length > 1 && segments[0].empty?
+                first_dir = "/#{segments[1]}"
+                path_allowlist << first_dir unless first_dir == '/'
+              end
+            end
+          end
+
           Gitlab::PathTraversal.check_allowed_absolute_path_and_path_traversal!(path, path_allowlist)
         rescue StandardError
           raise Grape::Exceptions::Validation.new(
