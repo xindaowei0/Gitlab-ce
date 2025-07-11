@@ -34,6 +34,9 @@ class User < ApplicationRecord
   include UseSqlFunctionForPrimaryKeyLookups
   include Todoable
   include Gitlab::InternalEventsTracking
+  include SafelyChangeColumnDefault
+
+  columns_changing_default :organization_id
 
   ignore_column :last_access_from_pipl_country_at, remove_after: '2024-11-17', remove_with: '17.7'
   ignore_column %i[role skype], remove_after: '2025-09-18', remove_with: '18.4'
