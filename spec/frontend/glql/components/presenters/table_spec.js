@@ -49,7 +49,7 @@ describe('TablePresenter', () => {
   it('renders actions', () => {
     createWrapper({ data: MOCK_ISSUES, config: { fields: MOCK_FIELDS } }, mountExtended);
     expect(wrapper.findComponent(GlqlActions).props()).toEqual({
-      modalTitle: 'GLQL table',
+      modalTitle: 'Embedded table view',
       showCopyContents: true,
     });
   });
@@ -57,7 +57,7 @@ describe('TablePresenter', () => {
   it('renders a footer text', () => {
     createWrapper({ data: MOCK_ISSUES, config: { fields: MOCK_FIELDS } }, mountExtended);
 
-    expect(wrapper.findByTestId('footer').text()).toEqual('View powered by GLQL');
+    expect(wrapper.findByTestId('footer').text()).toEqual('Embedded view powered by GLQL');
   });
 
   it('renders a row of items presented by appropriate presenters', async () => {

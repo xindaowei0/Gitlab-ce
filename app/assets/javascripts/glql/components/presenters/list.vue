@@ -48,7 +48,7 @@ export default {
   },
   computed: {
     title() {
-      return this.config.title || __('GLQL list');
+      return this.config.title || __('Embedded list view');
     },
     items() {
       return this.data.nodes || [];

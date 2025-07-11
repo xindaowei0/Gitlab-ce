@@ -27,7 +27,7 @@
   self-managed: true
   gitlab-com: true
   available_in: [Free, Premium, Ultimate]
-  documentation_link: https://docs.gitlab.com/user/glql/#glql-views
+  documentation_link: https://docs.gitlab.com/user/glql/#embedded-views
   image_url: https://img.youtube.com/vi/CML0hefVwSA/hqdefault.jpg
   published_at: 2025-03-20
   release: 17.10

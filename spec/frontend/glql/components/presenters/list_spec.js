@@ -77,7 +77,7 @@ describe('ListPresenter', () => {
   it('renders actions', () => {
     createWrapper({ data: MOCK_ISSUES, config: { fields: MOCK_FIELDS } }, mountExtended);
     expect(wrapper.findComponent(GlqlActions).props()).toEqual({
-      modalTitle: 'GLQL list',
+      modalTitle: 'Embedded list view',
       showCopyContents: true,
     });
   });
@@ -85,7 +85,7 @@ describe('ListPresenter', () => {
   it('renders a footer text', () => {
     createWrapper({ data: MOCK_ISSUES, config: { fields: MOCK_FIELDS } }, mountExtended);
 
-    expect(wrapper.findByTestId('footer').text()).toEqual('View powered by GLQL');
+    expect(wrapper.findByTestId('footer').text()).toEqual('Embedded view powered by GLQL');
   });
 
   it('renders a ol if passed as a prop', () => {

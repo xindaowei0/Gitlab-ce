@@ -49,7 +49,7 @@ export default {
   },
   computed: {
     title() {
-      return this.config.title || __('GLQL table');
+      return this.config.title || __('Embedded table view');
     },
     showCopyContentsAction() {
       return Boolean(this.items.length) && !this.isCollapsed && !this.isPreview;
