@@ -20,10 +20,43 @@ module Sidebars
 
       override :super_sidebar_context_header
       def super_sidebar_context_header
+        # hide Profile header when user is logged in AND either:
+        # 1. cannot access the profile (private/blocked), OR
+        # 2. menus are empty (for any reason)
+        return if context.current_user.present? && (logged_in_cannot_access_profile? || renderable_menus.empty?)
+
         _('Profile')
       end
 
+      override :render?
+      def render?
+        return true if context.current_user.present?
+
+        # signed-out users use default behavior
+        super
+      end
+
+      override :renderable_menus
+      def renderable_menus
+        secure_menus = super
+
+        # show empty sidebar for private/blocked profiles
+        return [] if logged_in_cannot_access_profile?
+
+        secure_menus
+      end
+
       private
+
+      def logged_in_cannot_access_profile?
+        return false unless context.current_user.present?
+
+        container = context.container
+        current_user = context.current_user
+
+        # Check if current user can read the profile
+        !can?(current_user, :read_user_profile, container)
+      end
 
       def add_legacy_menu?
         # When `profile_tabs_vue` feature flag is enabled, legacy profile pages

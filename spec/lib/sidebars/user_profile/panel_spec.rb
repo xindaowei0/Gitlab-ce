@@ -29,7 +29,89 @@ RSpec.describe Sidebars::UserProfile::Panel, feature_category: :navigation do
   end
 
   describe '#super_sidebar_context_header' do
-    specify { expect(subject.super_sidebar_context_header).to eq(_('Profile')) }
+    context 'when menus are available' do
+      it 'returns Profile header' do
+        expect(subject.super_sidebar_context_header).to eq(_('Profile'))
+      end
+    end
+
+    context 'when menus are empty and user is logged in' do
+      before do
+        allow(subject).to receive(:renderable_menus).and_return([])
+      end
+
+      it 'returns nil to hide header' do
+        expect(subject.super_sidebar_context_header).to be_nil
+      end
+    end
+
+    context 'when menus are empty and user is not logged in' do
+      let(:current_user) { nil }
+
+      before do
+        allow(subject).to receive(:renderable_menus).and_return([])
+      end
+
+      it 'returns Profile header' do
+        expect(subject.super_sidebar_context_header).to eq(_('Profile'))
+      end
+    end
+  end
+
+  describe '#render?' do
+    context 'when current_user is present' do
+      it 'always returns true to prevent Your Work fallback' do
+        expect(subject.render?).to be true
+      end
+    end
+
+    context 'when current_user is nil' do
+      let(:current_user) { nil }
+
+      it 'uses default behavior' do
+        allow(subject).to receive(:renderable_menus).and_return([])
+        expect(subject.render?).to be false
+      end
+    end
+  end
+
+  describe '#renderable_menus' do
+    context 'when viewing accessible profile' do
+      it 'returns available menus' do
+        expect(subject.renderable_menus).not_to be_empty
+      end
+    end
+
+    context 'when viewing private profile as logged-in user' do
+      # rubocop:disable RSpec/FactoryBot/AvoidCreate -- Need real DB object for permission system
+      let(:user) { create(:user, private_profile: true) }
+      # rubocop:enable RSpec/FactoryBot/AvoidCreate
+
+      it 'returns empty array to show empty sidebar' do
+        expect(subject.renderable_menus).to eq([])
+      end
+    end
+
+    context 'when viewing blocked user as logged-in user' do
+      # rubocop:disable RSpec/FactoryBot/AvoidCreate -- Need real DB object for permission system
+      let(:user) { create(:user, :blocked) }
+      # rubocop:enable RSpec/FactoryBot/AvoidCreate
+
+      it 'returns empty array to show empty sidebar' do
+        expect(subject.renderable_menus).to eq([])
+      end
+    end
+
+    context 'when viewing private profile as anonymous user' do
+      let(:current_user) { nil }
+      # rubocop:disable RSpec/FactoryBot/AvoidCreate -- Need real DB object for permission system
+      let(:user) { create(:user, private_profile: true) }
+      # rubocop:enable RSpec/FactoryBot/AvoidCreate
+
+      it 'returns empty array' do
+        expect(subject.renderable_menus).to eq([])
+      end
+    end
   end
 
   it 'does not add legacy menu items' do
