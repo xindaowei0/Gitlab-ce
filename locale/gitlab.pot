@@ -42873,16 +42873,31 @@ msgstr ""
 msgid "Observability|%{events} events"
 msgstr ""
 
+msgid "Observability|Authentication failed. Please refresh the page."
+msgstr ""
+
+msgid "Observability|Authentication timeout"
+msgstr ""
+
 msgid "Observability|Create issues from this page to view them as related items here."
 msgstr ""
 
 msgid "Observability|Creates alerts automatically for Observability-related errors."
 msgstr ""
 
+msgid "Observability|Crypto operation failed"
+msgstr ""
+
 msgid "Observability|Enable Observability alerts"
 msgstr ""
 
 msgid "Observability|Enable tracing, metrics, or logs on your project."
+msgstr ""
+
+msgid "Observability|Encryption not supported in this browser"
+msgstr ""
+
+msgid "Observability|Failed to encrypt authentication data"
 msgstr ""
 
 msgid "Observability|Failed to load observability usage data."
@@ -42927,7 +42942,10 @@ msgstr ""
 msgid "Observability|Last 7 days"
 msgstr ""
 
-msgid "Observability|Observability Dashboard"
+msgid "Observability|Loading metrics..."
+msgstr ""
+
+msgid "Observability|Missing authentication tokens."
 msgstr ""
 
 msgid "Observability|Related issues"
@@ -66229,6 +66247,9 @@ msgid "Ultimate"
 msgstr ""
 
 msgid "Unable to apply suggestions to a deleted line."
+msgstr ""
+
+msgid "Unable to authenticate with the observability service. Please check your configuration and try again."
 msgstr ""
 
 msgid "Unable to build Slack link."

@@ -4,3 +4,12 @@
   height: $calc-application-viewport-height;
   min-height: 600px;
 }
+
+.o11y-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  font-size: 16px;
+  color: var(--gray-700, #525252);
+}
