@@ -7,7 +7,6 @@ import {
   GlFormCheckbox,
   GlSprintf,
   GlTooltipDirective,
-  GlSkeletonLoader,
 } from '@gitlab/ui';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { STATUS_OPEN, STATUS_CLOSED } from '~/issues/constants';
@@ -23,13 +22,13 @@ import WorkItemPrefetch from '~/work_items/components/work_item_prefetch.vue';
 import {
   STATE_OPEN,
   STATE_CLOSED,
+  LINKED_CATEGORIES_MAP,
   WORK_ITEM_TYPE_NAME_INCIDENT,
   WORK_ITEM_TYPE_NAME_ISSUE,
   WORK_ITEM_TYPE_ENUM_INCIDENT,
   WORK_ITEM_TYPE_ENUM_ISSUE,
   WORK_ITEM_TYPE_NAME_TEST_CASE,
   WORK_ITEM_TYPE_ENUM_TEST_CASE,
-  METADATA_KEYS,
 } from '~/work_items/constants';
 import {
   isAssigneesWidget,
@@ -47,7 +46,6 @@ export default {
     GlLabel,
     GlFormCheckbox,
     GlSprintf,
-    GlSkeletonLoader,
     IssuableAssignees,
     WorkItemTypeIcon,
     WorkItemPrefetch,
@@ -111,19 +109,6 @@ export default {
       required: false,
       default: false,
     },
-    detailLoading: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    hiddenMetadataKeys: {
-      type: Array,
-      required: false,
-      default: () => [],
-    },
-  },
-  constants: {
-    METADATA_KEYS,
   },
   computed: {
     issuableId() {
@@ -181,7 +166,7 @@ export default {
       return (
         this.issuable.labels?.nodes ||
         this.issuable.labels ||
-        findLabelsWidget(this.issuable)?.labels?.nodes ||
+        findLabelsWidget(this.issuable)?.labels.nodes ||
         []
       );
     },
@@ -192,24 +177,20 @@ export default {
       return (
         this.issuable.assignees?.nodes ||
         this.issuable.assignees ||
-        this.issuable.widgets?.find(isAssigneesWidget)?.assignees?.nodes ||
+        this.issuable.widgets?.find(isAssigneesWidget)?.assignees.nodes ||
         []
       );
     },
-    linkedItemsWidget() {
-      return findLinkedItemsWidget(this.issuable);
-    },
-    blockingCount() {
-      return this.linkedItemsWidget?.blockingCount || 0;
-    },
-    blockedByCount() {
-      return this.linkedItemsWidget?.blockedByCount || 0;
-    },
-    hasBlockingRelationships() {
-      return this.blockingCount > 0 || this.blockedByCount > 0;
+    filteredLinkedItems() {
+      const linkedItems = findLinkedItemsWidget(this.issuable)?.linkedItems?.nodes || [];
+      return linkedItems.filter((item) => {
+        return (
+          item.linkType !== LINKED_CATEGORIES_MAP.RELATES_TO && item.workItemState !== STATE_CLOSED
+        );
+      });
     },
     createdAt() {
-      return this.issuable.createdAt ? this.timeFormatted(this.issuable.createdAt) : undefined;
+      return this.timeFormatted(this.issuable.createdAt);
     },
     isOpen() {
       return [STATUS_OPEN, STATE_OPEN].includes(this.issuable.state);
@@ -294,7 +275,8 @@ export default {
         !this.isIncident &&
         !this.isServiceDeskIssue &&
         !this.isTestCase &&
-        this.glFeatures.workItemViewForIssues
+        (this.glFeatures.workItemViewForIssues ||
+          (this.glFeatures.workItemsViewPreference && gon.current_user_use_work_items_view))
       );
     },
     hiddenIssuableTitle() {
@@ -307,9 +289,6 @@ export default {
     listItemUniqueId() {
       const availableFullPath = this.workItemFullPath || this.fullPath;
       return `listItem-${availableFullPath}/${getIdFromGraphQLId(this.issuable.id)}`;
-    },
-    isClickableLink() {
-      return this.preventRedirect && !this.showCheckbox;
     },
   },
   methods: {
@@ -330,7 +309,7 @@ export default {
       return `?${this.labelFilterParam}[]=${value}`;
     },
     handleIssuableItemClick(e) {
-      if (e.metaKey || e.ctrlKey || e.shiftKey || this.showCheckbox || e.button === 1) {
+      if (e.metaKey || e.ctrlKey || this.showCheckbox || e.button === 1) {
         return;
       }
       e.preventDefault();
@@ -386,23 +365,14 @@ export default {
     :class="{
       closed: issuable.closedAt,
       '!gl-bg-feedback-info': isActive,
-      'issue-clickable gl-relative gl-cursor-pointer': isClickableLink,
-      'hover:gl-bg-subtle': isClickableLink && !isActive,
+      'gl-cursor-pointer': preventRedirect && !showCheckbox,
+      'hover:gl-bg-subtle': preventRedirect && !isActive && !showCheckbox,
     }"
     :data-labels="labelIdsString"
     :data-qa-issue-id="issuableId"
     data-testid="issuable-item-wrapper"
     @click="handleRowClick"
   >
-    <a
-      v-if="isClickableLink && issuableLinkHref"
-      tabindex="-1"
-      :href="issuableLinkHref"
-      class="!gl-absolute gl-left-0 gl-top-0 !gl-z-1 !gl-flex gl-h-full gl-w-full"
-      aria-hidden="true"
-      data-testid="issuable-card-link-overlay"
-    ></a>
-
     <gl-form-checkbox
       v-if="showCheckbox"
       class="gl-pr-3 gl-pt-2"
@@ -415,32 +385,29 @@ export default {
       <span class="gl-sr-only">{{ issuable.title }}</span>
     </gl-form-checkbox>
     <div class="issuable-main-info">
-      <div data-testid="issuable-title" class="issue-title title">
+      <div data-testid="issuable-title" class="issue-title title gl-font-size-0">
         <work-item-type-icon
           v-if="showWorkItemTypeIcon"
           class="gl-mr-2"
           :work-item-type="type"
           show-tooltip-on-hover
         />
-        <button
+        <gl-icon
           v-if="issuable.confidential"
           v-gl-tooltip
+          name="eye-slash"
           :title="__('Confidential')"
-          class="button-reset gl-mr-2 gl-inline-block gl-w-5"
-          data-testid="confidential-icon-container"
-        >
-          <gl-icon name="eye-slash" />
-        </button>
-        <span
+          :aria-label="__('Confidential')"
+          class="gl-mr-2"
+        />
+        <gl-icon
           v-if="issuable.hidden"
           v-gl-tooltip
+          class="gl-mr-2"
+          name="spam"
           :title="hiddenIssuableTitle"
-          class="gl-mr-2 gl-inline-block gl-w-5"
-          data-testid="hidden-icon-container"
           :aria-label="__('Hidden')"
-        >
-          <gl-icon name="spam" />
-        </span>
+        />
         <work-item-prefetch
           v-if="preventRedirect"
           :work-item-iid="issuableIid"
@@ -496,16 +463,13 @@ export default {
           <span class="issuable-authored gl-mr-3">
             <gl-sprintf v-if="author.name" :message="__('created %{timeAgo} by %{author}')">
               <template #timeAgo>
-                <button
-                  v-if="issuable.createdAt"
+                <span
                   v-gl-tooltip.bottom
                   :title="tooltipTitle(issuable.createdAt)"
-                  :aria-label="tooltipTitle(issuable.createdAt)"
                   data-testid="issuable-created-at"
-                  class="button-reset gl-text-subtle"
                 >
                   {{ createdAt }}
-                </button>
+                </span>
               </template>
               <template #author>
                 <span v-if="externalAuthor" data-testid="external-author"
@@ -530,7 +494,6 @@ export default {
             <gl-sprintf v-else :message="__('created %{timeAgo}')">
               <template #timeAgo>
                 <span
-                  v-if="issuable.createdAt"
                   v-gl-tooltip.bottom
                   :title="tooltipTitle(issuable.createdAt)"
                   data-testid="issuable-created-at"
@@ -544,9 +507,7 @@ export default {
           <slot name="target-branch"></slot>
         </span>
         <p
-          v-if="
-            labels.length && !hiddenMetadataKeys.includes($options.constants.METADATA_KEYS.LABELS)
-          "
+          v-if="labels.length"
           role="group"
           :aria-label="__('Labels')"
           class="gl-mb-0 gl-mt-1 gl-flex gl-flex-wrap gl-gap-2"
@@ -564,11 +525,8 @@ export default {
         </p>
       </div>
     </div>
-    <div class="issuable-meta gl-max-w-2/8 md:gl-max-w-3/8">
-      <ul
-        v-if="showIssuableMeta"
-        class="controls gl-flex gl-max-w-full gl-flex-wrap-reverse gl-justify-end gl-gap-3 gl-gap-y-2"
-      >
+    <div class="issuable-meta">
+      <ul v-if="showIssuableMeta" class="controls gl-gap-3">
         <!-- eslint-disable-next-line @gitlab/vue-prefer-dollar-scopedslots -->
         <li v-if="$slots.status" data-testid="issuable-status" class="!gl-mr-0">
           <gl-badge
@@ -582,13 +540,7 @@ export default {
           <slot v-else name="status"></slot>
         </li>
         <slot name="pipeline-status"></slot>
-        <li
-          v-if="
-            assignees.length &&
-            !hiddenMetadataKeys.includes($options.constants.METADATA_KEYS.ASSIGNEE)
-          "
-          class="!gl-mr-0"
-        >
+        <li v-if="assignees.length" class="!gl-mr-0">
           <issuable-assignees
             :assignees="assignees"
             :icon-size="16"
@@ -596,80 +548,46 @@ export default {
             class="gl-flex gl-items-center"
           />
         </li>
-        <li v-else-if="detailLoading" class="!gl-mr-0">
-          <gl-skeleton-loader :width="20" :lines="1" equal-width-lines />
-        </li>
-        <li class="!gl-mr-0 empty:gl-hidden">
-          <slot name="reviewers"></slot>
-        </li>
-        <li class="!gl-mr-0 empty:gl-hidden">
-          <slot name="approval-status"></slot>
-        </li>
+        <slot name="reviewers"></slot>
+        <slot name="approval-status"></slot>
         <slot name="discussions">
           <li
-            v-if="
-              showDiscussions &&
-              notesCount &&
-              !hiddenMetadataKeys.includes($options.constants.METADATA_KEYS.COMMENTS)
-            "
+            v-if="showDiscussions && notesCount"
             class="!gl-mr-0 gl-hidden sm:gl-inline-flex"
             data-testid="issuable-comments"
           >
-            <button
-              v-gl-tooltip
+            <div
+              v-gl-tooltip.top
               :title="__('Comments')"
-              class="button-reset gl-flex gl-items-center !gl-text-inherit"
+              class="gl-flex gl-items-center !gl-text-inherit"
             >
               <gl-icon name="comments" class="gl-mr-2" />
               {{ notesCount }}
-            </button>
-          </li>
-          <li v-else-if="detailLoading" class="!gl-mr-0">
-            <gl-skeleton-loader :width="30" :lines="1" equal-width-lines />
+            </div>
           </li>
         </slot>
-        <li
-          v-if="!hiddenMetadataKeys.includes($options.constants.METADATA_KEYS.POPULARITY)"
-          class="!gl-mr-0 [&:not(:has(li))]:gl-hidden"
-        >
-          <slot name="statistics"></slot>
-        </li>
-        <li
-          v-if="
-            isOpen &&
-            hasBlockingRelationships &&
-            !hiddenMetadataKeys.includes($options.constants.METADATA_KEYS.BLOCKED)
-          "
-          class="!gl-mr-0 empty:gl-hidden"
-        >
-          <work-item-relationship-icons
-            :work-item-type="type"
-            :work-item-full-path="workItemFullPath"
-            :work-item-iid="issuableIid"
-            :work-item-web-url="issuableLinkHref"
-            :blocking-count="blockingCount"
-            :blocked-by-count="blockedByCount"
-          />
-        </li>
-        <li v-else-if="detailLoading" class="!gl-mr-0">
-          <gl-skeleton-loader :width="45" :lines="1" equal-width-lines />
-        </li>
-        <slot name="custom-status"></slot>
+        <slot name="statistics"></slot>
+        <work-item-relationship-icons
+          v-if="isOpen && filteredLinkedItems.length > 0"
+          :work-item-type="type"
+          :linked-work-items="filteredLinkedItems"
+          :work-item-full-path="workItemFullPath"
+          :work-item-iid="issuableIid"
+          :work-item-web-url="issuableLinkHref"
+        />
       </ul>
       <div
         class="gl-hidden sm:gl-flex sm:gl-flex-col sm:gl-items-end md:gl-flex-row md:gl-items-center"
       >
         <slot name="health-status"></slot>
-        <button
-          v-if="timestamp"
+        <div
           v-gl-tooltip.bottom
+          class="gl-text-subtle sm:gl-inline-block"
           :title="tooltipTitle(timestamp)"
-          :aria-label="tooltipTitle(timestamp)"
-          class="button-reset gl-text-subtle sm:gl-inline-block"
           data-testid="issuable-timestamp"
         >
           {{ formattedTimestamp }}
-        </button>
+        </div>
       </div>
     </div>
   </li>

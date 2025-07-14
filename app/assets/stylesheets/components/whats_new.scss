@@ -1,11 +1,7 @@
 .whats-new-drawer {
   box-shadow: none;
   overflow-y: hidden;
-
-   // setting custom width above mobile breakpoint
-  @media (min-width: $breakpoint-md) {
-    width: 500px;
-  }
+  width: 500px;
 
   // stylelint-disable-next-line gitlab/no-gl-class
   .gl-infinite-scroll-legend {

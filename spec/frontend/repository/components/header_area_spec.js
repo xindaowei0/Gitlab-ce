@@ -27,8 +27,6 @@ const defaultMockRoute = {
   },
 };
 
-const mockRootRef = 'root-ref';
-
 describe('HeaderArea', () => {
   let wrapper;
 
@@ -45,16 +43,13 @@ describe('HeaderArea', () => {
   const findFileIcon = () => wrapper.findComponent(FileIcon);
   const findRepositoryOverflowMenu = () => wrapper.findComponent(RepositoryOverflowMenu);
   const findBlobControls = () => wrapper.findComponent(BlobControls);
-  const findTreeControls = () => wrapper.findByTestId('tree-controls-container');
 
   const { bindInternalEventDocument } = useMockInternalEventsTracking();
 
   const createComponent = ({
     props = {},
     route = { name: 'blobPathDecoded' },
-    provided = {
-      rootRef: mockRootRef,
-    },
+    provided = {},
   } = {}) => {
     return shallowMountExtended(HeaderArea, {
       provide: {
@@ -77,10 +72,6 @@ describe('HeaderArea', () => {
         $route: {
           ...defaultMockRoute,
           ...route,
-          params: {
-            ...defaultMockRoute.params,
-            ...(route.params || {}),
-          },
         },
       },
     });
@@ -94,15 +85,8 @@ describe('HeaderArea', () => {
     expect(wrapper.exists()).toBe(true);
   });
 
-  describe('Ref selector', () => {
-    it('renders correctly', () => {
-      expect(findRefSelector().props('defaultBranch')).toBe(mockRootRef);
-    });
-
-    it('renders correctly when branch names ending with .json', () => {
-      createComponent({ props: { refSelectorValue: 'ends-with.json' } });
-      expect(findRefSelector().exists()).toBe(true);
-    });
+  it('renders RefSelector', () => {
+    expect(findRefSelector().exists()).toBe(true);
   });
 
   it('renders Breadcrumbs component', () => {
@@ -111,13 +95,6 @@ describe('HeaderArea', () => {
 
   it('renders PageHeading component', () => {
     expect(findPageHeading().exists()).toBe(true);
-  });
-
-  describe('showTreeControls', () => {
-    it('should not render tree controls for blob view', () => {
-      wrapper = createComponent({}, { name: 'blobPathDecoded' });
-      expect(findTreeControls().exists()).toBe(false);
-    });
   });
 
   describe('when rendered for tree view', () => {
@@ -205,7 +182,6 @@ describe('HeaderArea', () => {
             directoryCodeDropdownUpdates: true,
           },
           newWorkspacePath: '/workspaces/new',
-          organizationId: '1',
         },
       });
     });
@@ -260,20 +236,6 @@ describe('HeaderArea', () => {
   });
 
   describe('when rendered for blob view', () => {
-    describe('showBlobControls', () => {
-      it('should not render blob controls when filePath does not exist', () => {
-        wrapper = createComponent({ route: { name: 'blobPathDecoded', params: { path: null } } });
-        expect(findBlobControls().exists()).toBe(false);
-      });
-
-      it('should not render blob controls when route name is not blobPathDecoded', () => {
-        wrapper = createComponent({
-          route: { name: 'blobPath', params: { path: '/some/file.js' } },
-        });
-        expect(findBlobControls().exists()).toBe(false);
-      });
-    });
-
     it('renders BlobControls component with correct props', () => {
       wrapper = createComponent({ props: { refType: 'branch' } });
       expect(findBlobControls().exists()).toBe(true);
@@ -340,7 +302,6 @@ describe('HeaderArea', () => {
               directoryCodeDropdownUpdates: true,
             },
             newWorkspacePath: '/workspaces/new',
-            organizationId: '1',
             isReadmeView: true,
           },
         });

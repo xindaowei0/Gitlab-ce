@@ -65,7 +65,7 @@ export default {
     }, badgePreviewDelayInMilliseconds);
   },
   methods: {
-    ...mapActions(['addBadge', 'renderBadge', 'saveBadge', 'updateBadgeInForm']),
+    ...mapActions(['addBadge', 'renderBadge', 'saveBadge', 'stopEditing', 'updateBadgeInForm']),
     onFormFieldsInput(fieldValues) {
       const badge = this.badge || createEmptyBadge();
       this.updateBadgeInForm({

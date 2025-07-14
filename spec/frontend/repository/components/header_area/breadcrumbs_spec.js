@@ -179,7 +179,7 @@ describe('Repository breadcrumbs component', () => {
           directoryCodeDropdownUpdates: true,
         },
       });
-      expect(findGLBreadcrumb().props('items')).toHaveLength(linkCount);
+      expect(findGLBreadcrumb().props('items').length).toEqual(linkCount);
     });
 
     it.each`
@@ -237,7 +237,7 @@ describe('Repository breadcrumbs component', () => {
     `('renders $linkCount links for path $path', ({ path, linkCount }) => {
       factory({ currentPath: path });
 
-      expect(findRouterLinks()).toHaveLength(linkCount);
+      expect(findRouterLinks().length).toEqual(linkCount);
     });
 
     it.each`

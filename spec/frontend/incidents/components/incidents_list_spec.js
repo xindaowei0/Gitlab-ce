@@ -153,11 +153,11 @@ describe('Incidents List', () => {
     });
 
     it('renders rows based on provided data', () => {
-      expect(findTableRows()).toHaveLength(mockIncidents.length);
+      expect(findTableRows().length).toBe(mockIncidents.length);
     });
 
     it('renders a createdAt with timeAgo component per row', () => {
-      expect(findTimeAgo()).toHaveLength(mockIncidents.length);
+      expect(findTimeAgo().length).toBe(mockIncidents.length);
     });
 
     it('renders a link to the incident as the incident title', () => {
@@ -185,14 +185,14 @@ describe('Incidents List', () => {
       });
 
       it('renders a closed icon for closed incidents', () => {
-        expect(findClosedIcon()).toHaveLength(
+        expect(findClosedIcon().length).toBe(
           mockIncidents.filter(({ state }) => state === 'closed').length,
         );
       });
     });
 
     it('renders severity per row', () => {
-      expect(findSeverity()).toHaveLength(mockIncidents.length);
+      expect(findSeverity().length).toBe(mockIncidents.length);
     });
 
     describe('Escalation status', () => {
@@ -200,7 +200,7 @@ describe('Incidents List', () => {
         const statuses = findEscalationStatus().wrappers;
         const expectedStatuses = ['Triggered', 'Acknowledged', 'Resolved', I18N.noEscalationStatus];
 
-        expect(statuses).toHaveLength(mockIncidents.length);
+        expect(statuses.length).toBe(mockIncidents.length);
         statuses.forEach((status, index) => {
           expect(status.text()).toEqual(expectedStatuses[index]);
           expect(status.classes('gl-truncate')).toBe(true);
