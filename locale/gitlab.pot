@@ -52081,6 +52081,9 @@ msgstr ""
 msgid "Report for the scan has been removed from the database."
 msgstr ""
 
+msgid "Report type"
+msgstr ""
+
 msgid "Report your license usage data to GitLab"
 msgstr ""
 
