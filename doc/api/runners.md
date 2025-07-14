@@ -51,8 +51,8 @@ Get a list of runners available to the user.
 
 Prerequisites:
 
-- For group runners, you must have the Owner role in the owner namespace.
-- For project runners, you must have at least the Maintainer role in a project assigned to the runner.
+- You must be an administrator of or have the Owner role for the target namespace or project.
+- For `instance_type`, you must be an administrator of the GitLab instance.
 
 ```plaintext
 GET /runners
@@ -144,11 +144,13 @@ Example response:
 
 {{< /details >}}
 
-Get a list of all runners in the GitLab instance (project and shared).
+Get a list of all runners in the GitLab instance (project and shared). Access
+is restricted to users with either administrator access or auditor access.
 
 Prerequisites:
 
-- You must have either administrator access or auditor access.
+- You must be an administrator of or have the Owner role for the target namespace or project.
+- For `instance_type`, you must be an administrator of the GitLab instance.
 
 ```plaintext
 GET /runners/all
@@ -265,12 +267,7 @@ Instance runner details through this endpoint are available to all authenticated
 
 Prerequisites:
 
-- User access: You must have one of the following:
-
-  - For group runners: At least the Maintainer role in the owner namespace.
-  - For project runners: At least the Maintainer role in the project that owns the runner.
-  - A custom role with the `admin_runners` permission in the relevant group or project.
-
+- You must have at least the Developer role for the target namespace or project.
 - An access token with the `manage_runner` scope and the appropriate role.
 
 ```plaintext
@@ -364,13 +361,9 @@ PUT /runners/:id
 
 Prerequisites:
 
-- User access: You must have one of the following:
-
-  - For instance runners: Administrator access to the GitLab instance.
-  - For group runners: Owner role in the owner namespace.
-  - For project runners: At least the Maintainer role in a project assigned to the runner.
-  - A custom role with the `admin_runners` permission in the relevant group or project.
-
+- For `instance_type`, you must be an administrator of the GitLab instance.
+- For `group_type`, you must have the Owner role for the target namespace.
+- For `project_type`, you must have at least the Maintainer role for the target project.
 - An access token with the `manage_runner` scope and the appropriate role.
 
 | Attribute          | Type    | Required | Description |
@@ -456,13 +449,9 @@ Pause a runner.
 
 Prerequisites:
 
-- User access: You must have one of the following:
-
-  - For instance runners: Administrator access to the GitLab instance.
-  - For group runners: Owner role in the owner namespace.
-  - For project runners: At least the Maintainer role in a project assigned to the runner.
-  - A custom role with the `admin_runners` permission in the relevant group or project.
-
+- For `instance_type`, you must be an administrator of the GitLab instance.
+- For `group_type`, you must have the Owner role for the target namespace.
+- For `project_type`, you must have at least the Maintainer role for the target project.
 - An access token with the `manage_runner` scope and the appropriate role.
 
 ```plaintext
@@ -641,7 +630,7 @@ List all runners available in the project, including from ancestor groups and [a
 
 Prerequisites:
 
-- You must be an administrator of the GitLab instance or have at least the Maintainer role for the target project.
+- You must be an administrator of or have at least the Maintainer role for the target project.
 
 ```plaintext
 GET /projects/:id/runners
@@ -731,10 +720,9 @@ Assign an available project runner to the project.
 
 Prerequisites:
 
-- User access: You must have one of the following:
-
-  - At least the Maintainer role in a project assigned to the runner.
-  - A custom role with the `admin_runners` permission in the relevant group or project.
+- For `instance_type`, you must be an administrator of the GitLab instance.
+- For `group_type`, you must have the Owner role for the target namespace.
+- For `project_type`, you must have at least the Maintainer role for the target project.
 
 ```plaintext
 POST /projects/:id/runners
@@ -785,12 +773,9 @@ Use the call to [delete a runner](#delete-a-runner) instead.
 
 Prerequisites:
 
-- User access: You must have one of the following:
-
-  - At least the Maintainer role in a project assigned to the runner.
-  - A custom role with the `admin_runners` permission in the relevant group or project.
-
-- An access token with the `manage_runner` scope and the appropriate role.
+- For `instance_type`, you must be an administrator of the GitLab instance.
+- For `group_type`, you must have the Owner role for the target namespace.
+- For `project_type`, you must have at least the Maintainer role for the target project.
 
 ```plaintext
 DELETE /projects/:id/runners/:runner_id
@@ -811,13 +796,7 @@ List all runners available in the group and its ancestor groups, including [any 
 
 Prerequisites:
 
-- User access: You must have one of the following:
-
-  - Administrator access to the GitLab instance.
-  - Owner role in the group.
-  - A custom role with the `admin_runners` permission in the group.
-
-- An access token with the `manage_runner` scope and the appropriate role.
+- You must be an administrator or have the Maintainer role for the target namespace.
 
 ```plaintext
 GET /groups/:id/runners
@@ -979,13 +958,9 @@ To delete the runner by ID, use your access token with the runner's ID:
 
 Prerequisites:
 
-- User access: You must have one of the following:
-
-  - For instance runners: Administrator access to the GitLab instance.
-  - For group runners: Owner role in the owner namespace.
-  - For project runners: At least the Maintainer role in the project that owns the runner.
-  - A custom role with the `admin_runners` permission in the relevant group or project.
-
+- For `instance_type`, you must be an administrator of the GitLab instance.
+- For `group_type`, you must have the Owner role for the target namespace.
+- For `project_type`, you must have at least the Maintainer role for the target project.
 - An access token with the `manage_runner` scope and the appropriate role.
 
 ```plaintext
@@ -1002,7 +977,12 @@ curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://git
 
 ### Delete a runner by authentication token
 
-Delete the runner by using its authentication token.
+To delete the runner by using its authentication token:
+
+Prerequisites:
+
+- You must be an administrator of or have the Owner role for the target namespace or project.
+- For `instance_type`, you must be an administrator of the GitLab instance.
 
 ```plaintext
 DELETE /runners
@@ -1140,13 +1120,9 @@ Reset the runner's authentication token by using its runner ID.
 
 Prerequisites:
 
-- User access: You must have one of the following:
-
-  - For instance runners: Administrator access to the GitLab instance.
-  - For group runners: Owner role in the owner namespace.
-  - For project runners: At least the Maintainer role in a project assigned to the runner.
-  - A custom role with the `admin_runners` permission in the relevant group or project.
-
+- For `instance_type`, you must be an administrator of the GitLab instance.
+- For `group_type`, you must have the Owner role for the target namespace.
+- For `project_type`, you must have at least the Maintainer role for the target project.
 - An access token with the `manage_runner` scope and the appropriate role.
 
 ```plaintext

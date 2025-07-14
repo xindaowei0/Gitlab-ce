@@ -14,14 +14,29 @@ RSpec.describe Tooling::PredictiveTests::MetricsExporter, feature_category: :too
   subject(:exporter) do
     described_class.new(
       rspec_all_failed_tests_file: failed_tests_file,
-      crystalball_mapping_dir: input_dir,
       output_dir: output_dir
     )
   end
 
   let(:event_tracker) { instance_double(Tooling::Events::TrackPipelineEvents, send_event: nil) }
-  let(:test_selector) { instance_double(Tooling::PredictiveTests::TestSelector, execute: nil) }
-  let(:logger) { instance_double(Logger, info: nil, error: nil) }
+  let(:logger) { Logger.new(log_output) }
+  let(:log_output) { StringIO.new } # useful for debugging to print out all log output
+
+  let(:mapping_fetcher) do
+    instance_double(
+      Tooling::PredictiveTests::MappingFetcher,
+      fetch_frontend_fixtures_mappings: nil,
+      fetch_rspec_mappings: nil
+    )
+  end
+
+  let(:test_selector_described) do
+    instance_double(Tooling::PredictiveTests::TestSelector, rspec_spec_list: matching_tests_described_class_specs)
+  end
+
+  let(:test_selector_coverage) do
+    instance_double(Tooling::PredictiveTests::TestSelector, rspec_spec_list: matching_tests_coverage_specs)
+  end
 
   let(:event_name) { "glci_predictive_tests_metrics" }
   let(:extra_properties) { { ci_job_id: "123" } }
@@ -30,11 +45,11 @@ RSpec.describe Tooling::PredictiveTests::MetricsExporter, feature_category: :too
   let(:input_dir) { Dir.mktmpdir("predictive-tests-input") }
   let(:output_dir) { Dir.mktmpdir("predictive-tests-output") }
   # various input files used by MetricsExporter to create metrics output
-  let(:coverage_mapping_file) { File.join(input_dir, "coverage", "mapping.json") }
-  let(:described_class_mapping_file) { File.join(input_dir, "described_class", "mapping.json") }
   let(:failed_tests_file) { File.join(input_dir, "failed_test.txt") }
+  let(:coverage_mapping_file) { File.join(Dir.tmpdir, "coverage", "mapping.json") }
+  let(:described_class_mapping_file) { File.join(Dir.tmpdir, "described_class", "mapping.json") }
+  let(:frontend_fixtures_file) { File.join(Dir.tmpdir, "frontend_fixtures_mapping.json") }
   # output files created by TestSelector and used by MetricsExporter to create metrics output
-  let(:changed_files_file) { File.join(output_dir, "changed_files.txt") }
   let(:matching_tests_coverage_file) { File.join(output_dir, "coverage", "rspec_matching_test_files.txt") }
   let(:matching_tests_described_class_file) do
     File.join(output_dir, "described_class", "rspec_matching_test_files.txt")
@@ -48,9 +63,9 @@ RSpec.describe Tooling::PredictiveTests::MetricsExporter, feature_category: :too
     }
   end
 
-  let(:matching_tests_described_class_content) { mappings.dig(:user, :spec) }
-  let(:matching_tests_coverage_content) { mappings.values.pluck(:spec).join(" ") }
-  let(:changed_files_content) { mappings.values.pluck(:model).join("\n") }
+  let(:changed_files) { mappings.values.pluck(:model) }
+  let(:matching_tests_described_class_specs) { [mappings.dig(:user, :spec)] }
+  let(:matching_tests_coverage_specs) { mappings.values.pluck(:spec) }
   let(:failed_tests_content) { "#{mappings.dig(:user, :spec)}\n#{mappings.dig(:todo, :spec)}" }
 
   let(:described_class_mapping_content) do
@@ -92,48 +107,47 @@ RSpec.describe Tooling::PredictiveTests::MetricsExporter, feature_category: :too
   before do
     stub_env({ "CI_JOB_ID" => extra_properties[:ci_job_id] })
 
-    # create folders for separate strategies
-    [input_dir, output_dir].each do |dir|
-      FileUtils.mkdir_p(File.join(dir, "coverage"))
-      FileUtils.mkdir_p(File.join(dir, "described_class"))
+    # create folders for mocked input files
+    [coverage_mapping_file, described_class_mapping_file, failed_tests_file].each do |file|
+      FileUtils.mkdir_p(File.dirname(file))
     end
 
     # create files used as input for exporting selected test metrics
-    File.write(changed_files_file, changed_files_content)
     File.write(failed_tests_file, failed_tests_content)
-    File.write(matching_tests_described_class_file, matching_tests_described_class_content)
-    File.write(matching_tests_coverage_file, matching_tests_coverage_content)
     File.write(coverage_mapping_file, coverage_mapping_content)
     File.write(described_class_mapping_file, described_class_mapping_content)
 
-    allow(Tooling::PredictiveTests::TestSelector).to receive(:new).and_return(test_selector)
-    allow(Tooling::Events::TrackPipelineEvents).to receive(:new).and_return(event_tracker)
     allow(Logger).to receive(:new).with($stdout, progname: "predictive testing").and_return(logger)
+    allow(Tooling::Events::TrackPipelineEvents).to receive(:new).and_return(event_tracker)
+
+    allow(Tooling::PredictiveTests::MappingFetcher).to receive(:new).with(logger: logger).and_return(mapping_fetcher)
+    allow(Tooling::PredictiveTests::ChangedFiles).to receive(:fetch).with(
+      frontend_fixtures_file: frontend_fixtures_file
+    ).and_return(changed_files)
+
+    allow(Tooling::PredictiveTests::TestSelector).to receive(:new).with(
+      changed_files: changed_files,
+      rspec_test_mapping_path: coverage_mapping_file,
+      rspec_mappings_limit_percentage: nil
+    ).and_return(test_selector_coverage)
+
+    allow(Tooling::PredictiveTests::TestSelector).to receive(:new).with(
+      changed_files: changed_files,
+      rspec_test_mapping_path: described_class_mapping_file,
+      rspec_mappings_limit_percentage: nil
+    ).and_return(test_selector_described)
   end
 
   describe "#execute" do
-    it "creates selected test list for each strategy" do
+    it "uses mapping fetcher to get mapping json files" do
       exporter.execute
 
-      expect(Tooling::PredictiveTests::TestSelector).to have_received(:new).with(
-        rspec_changed_files_path: changed_files_file,
-        rspec_test_mapping_path: coverage_mapping_file,
-        rspec_matching_test_files_path: matching_tests_coverage_file,
-        rspec_views_including_partials_path: File.join(output_dir, "coverage", "views_including_partials.txt"),
-        frontend_fixtures_mapping_path: File.join(output_dir, "coverage", "frontend_fixtures_mapping.json"),
-        rspec_matching_js_files_path: File.join(output_dir, "coverage", "js_matching_files.txt"),
-        rspec_mappings_limit_percentage: nil
-      )
-      expect(Tooling::PredictiveTests::TestSelector).to have_received(:new).with(
-        rspec_changed_files_path: changed_files_file,
-        rspec_test_mapping_path: described_class_mapping_file,
-        rspec_matching_test_files_path: matching_tests_described_class_file,
-        rspec_views_including_partials_path: File.join(output_dir, "described_class", "views_including_partials.txt"),
-        frontend_fixtures_mapping_path: File.join(output_dir, "described_class", "frontend_fixtures_mapping.json"),
-        rspec_matching_js_files_path: File.join(output_dir, "described_class", "js_matching_files.txt"),
-        rspec_mappings_limit_percentage: nil
-      )
-      expect(test_selector).to have_received(:execute).twice
+      expect(mapping_fetcher).to have_received(:fetch_rspec_mappings)
+        .with(coverage_mapping_file, :coverage)
+      expect(mapping_fetcher).to have_received(:fetch_rspec_mappings)
+        .with(described_class_mapping_file, :described_class)
+      expect(mapping_fetcher).to have_received(:fetch_frontend_fixtures_mappings)
+        .with(frontend_fixtures_file)
     end
 
     it "exports metrics for described_class strategy", :aggregate_failures do
