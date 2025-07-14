@@ -76,7 +76,7 @@ The **Metric trends** table displays metrics for the last six months, with month
 
 ### AI usage metrics
 
-**Code Suggestions: Usage**: Monthly user engagement with AI Code Suggestions.
+**Code Suggestions usage**: Monthly user engagement with AI Code Suggestions.
 
 On GitLab.com, data updates every fives minutes.
 GitLab counts Code Suggestions usage only if the user has pushed code to the project in the current month.
@@ -95,31 +95,6 @@ based on the AI impact view of projects and groups with and without GitLab Duo.
 
 Usage rate for Code Suggestions is calculated with data starting from GitLab 16.11.
 For more information, see [epic 12978](https://gitlab.com/groups/gitlab-org/-/epics/12978).
-
-{{< /alert >}}
-
-**Duo RCA: Usage**: Monthly user engagement with Duo Root Cause Analysis.
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/513252) in GitLab 18.1 [with a flag](../../administration/feature_flags/_index.md) named `duo_rca_usage_rate`. Disabled by default.
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
-This feature is available for testing.
-
-{{< /alert >}}
-
-This metric tracks the percentage of Duo users who select [**Troubleshoot** to analyze failed CI/CD jobs](../gitlab_duo_chat/examples.md#from-a-merge-request).
-
-{{< alert type="note" >}}
-
-Usage rate for Duo RCA is calculated with data starting from GitLab 18.0.
-For more information, see [epic 15025](https://gitlab.com/groups/gitlab-org/-/epics/15025).
 
 {{< /alert >}}
 

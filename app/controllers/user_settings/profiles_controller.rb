@@ -57,7 +57,7 @@ module UserSettings
         :mastodon,
         :name,
         :orcid,
-        :user_detail_organization,
+        :organization,
         :private_profile,
         :pronouns,
         :pronunciation,

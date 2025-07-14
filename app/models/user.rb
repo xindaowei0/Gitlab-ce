@@ -87,7 +87,6 @@ class User < ApplicationRecord
   attribute :theme_id, default: -> { gitlab_config.default_theme }
   attribute :color_scheme_id, default: -> { Gitlab::CurrentSettings.default_syntax_highlighting_theme }
   attribute :color_mode_id, default: -> { Gitlab::ColorModes::APPLICATION_DEFAULT }
-  attribute :organization_id, default: -> { Organizations::Organization::DEFAULT_ORGANIZATION_ID }
 
   attr_encrypted :otp_secret,
     key: Gitlab::Application.credentials.otp_key_base,
@@ -277,7 +276,6 @@ class User < ApplicationRecord
   has_many :term_agreements
   belongs_to :accepted_term, class_name: 'ApplicationSetting::Term'
   belongs_to :created_by, class_name: 'User', optional: true
-  belongs_to :organization, class_name: 'Organizations::Organization'
 
   has_many :organization_users, class_name: 'Organizations::OrganizationUser', inverse_of: :user
   has_many :organization_user_aliases, class_name: 'Organizations::OrganizationUserAlias', inverse_of: :user # deprecated
@@ -446,7 +444,6 @@ class User < ApplicationRecord
     :render_whitespace_in_code, :render_whitespace_in_code=,
     :markdown_surround_selection, :markdown_surround_selection=,
     :markdown_automatic_lists, :markdown_automatic_lists=,
-    :markdown_maintain_indentation, :markdown_maintain_indentation=,
     :diffs_deletion_color, :diffs_deletion_color=,
     :diffs_addition_color, :diffs_addition_color=,
     :use_new_navigation, :use_new_navigation=,
@@ -474,7 +471,7 @@ class User < ApplicationRecord
   delegate :twitter, :twitter=, to: :user_detail, allow_nil: true
   delegate :website_url, :website_url=, to: :user_detail, allow_nil: true
   delegate :location, :location=, to: :user_detail, allow_nil: true
-  delegate :organization, :organization=, to: :user_detail, prefix: true, allow_nil: true
+  delegate :organization, :organization=, to: :user_detail, allow_nil: true
   delegate :discord, :discord=, to: :user_detail, allow_nil: true
   delegate :github, :github=, to: :user_detail, allow_nil: true
   delegate :email_reset_offered_at, :email_reset_offered_at=, to: :user_detail, allow_nil: true
@@ -1343,7 +1340,7 @@ class User < ApplicationRecord
     end
 
     if email_taken &&
-        ::Gitlab::CurrentSettings.delay_user_account_self_deletion &&
+        ::Feature.enabled?(:delay_delete_own_user) &&
         User.find_by_any_email(email)&.deleted_own_account?
 
       help_page_url = Rails.application.routes.url_helpers.help_page_url(
@@ -2089,35 +2086,31 @@ class User < ApplicationRecord
     Ci::ProjectMirror.from_union([projects, namespace_projects])
   end
 
-  # Lists runners that are available to the user
-  # (group runners assigned to groups where the user has owner access to
-  # and project runners assigned to projects the user has maintainer access to)
-  def ci_available_runners
-    @ci_available_runners ||=
-      if Feature.enabled?(:optimize_ci_owned_project_runners_query, self)
-        Ci::Runner.from_union([ci_available_project_runners, ci_available_group_runners])
-      else
-        Ci::Runner.from_union([
-          ci_available_project_runners_from_project_members,
-          ci_available_project_runners_from_group_members,
-          ci_available_group_runners
-        ])
-      end
+  def ci_owned_runners
+    @ci_owned_runners ||= if Feature.enabled?(:optimize_ci_owned_project_runners_query, self)
+                            Ci::Runner.from_union([ci_owned_project_runners, ci_owned_group_runners])
+                          else
+                            Ci::Runner.from_union([
+                              ci_owned_project_runners_from_project_members,
+                              ci_owned_project_runners_from_group_members,
+                              ci_owned_group_runners
+                            ])
+                          end
   end
 
-  def runner_available?(runner)
+  def owns_runner?(runner)
     runner = runner.__getobj__ if runner.is_a?(Ci::RunnerPresenter)
 
-    # NOTE: This is a workaround to the fact that `ci_available_group_runners` does not return the group runners that the
+    # NOTE: This is a workaround to the fact that `ci_owned_group_runners` does not return the group runners that the
     # user has access to in group A, when the user is owner of group B, and group B has been invited as owner
     # to group A. Instead it only returns group runners that belong to a group that the user is a direct owner of.
     # Ideally, we'd add a `min_access_level` argument to `User#authorized_groups`, similar to `User#authorized_projects`
-    # and that would get used by `ci_available_group_runners`, but that would require deeper changes
+    # and that would get used by `ci_owned_group_runners`, but that would require deeper changes
     # from the ~"group::authorization" team.
     # TODO: Remove this workaround when https://gitlab.com/gitlab-org/gitlab/-/issues/549985 is resolved
     return Ability.allowed?(self, :admin_runner, runner.owner) if runner.group_type?
 
-    ci_available_runners.include?(runner)
+    ci_owned_runners.include?(runner)
   end
 
   def notification_email_for(notification_group)
@@ -2751,7 +2744,7 @@ class User < ApplicationRecord
     is_deleting_own_record = deleted_by.id == id
 
     is_deleting_own_record &&
-      ::Gitlab::CurrentSettings.delay_user_account_self_deletion &&
+      ::Feature.enabled?(:delay_delete_own_user) &&
       has_possible_spam_contributions?
   end
 
@@ -2893,13 +2886,13 @@ class User < ApplicationRecord
     ::Gitlab::Auth::Ldap::Access.allowed?(self)
   end
 
-  def ci_available_project_runners_from_project_members
+  def ci_owned_project_runners_from_project_members
     project_ids = ci_project_ids_for_project_members(Gitlab::Access::MAINTAINER)
 
     Ci::Runner.belonging_to_project(project_ids)
   end
 
-  def ci_available_project_runners_from_group_members
+  def ci_owned_project_runners_from_group_members
     cte_namespace_ids = Gitlab::SQL::CTE.new(
       :cte_namespace_ids,
       ci_namespace_mirrors_for_group_members(Gitlab::Access::MAINTAINER).select(:namespace_id)
@@ -2919,20 +2912,20 @@ class User < ApplicationRecord
       .where('ci_runner_projects.project_id IN (SELECT project_id FROM cte_project_ids)')
   end
 
-  def ci_available_project_runners
+  def ci_owned_project_runners
     project_ids = project_authorizations.where(access_level: Gitlab::Access::MAINTAINER..).pluck(:project_id)
 
     # track the size of project_ids to optimise this query further in future
-    track_ci_available_project_runners_query(project_ids.size)
+    track_ci_owned_project_runners_query(project_ids.size)
 
     # Load all project IDs upfront to handle indirect project access through group invitations
     # and avoid CTE query when filtering runners for better performance
     Ci::Runner.belonging_to_project(project_ids)
   end
 
-  def track_ci_available_project_runners_query(size_of_project_ids)
+  def track_ci_owned_project_runners_query(size_of_project_ids)
     track_internal_event(
-      'query_ci_available_project_runners_with_project_ids',
+      'query_ci_owned_project_runners_with_project_ids',
       user: self,
       additional_properties: {
         value: size_of_project_ids
@@ -2940,7 +2933,7 @@ class User < ApplicationRecord
     )
   end
 
-  def ci_available_group_runners
+  def ci_owned_group_runners
     cte_namespace_ids = Gitlab::SQL::CTE.new(
       :cte_namespace_ids,
       ci_namespace_mirrors_for_group_members(Gitlab::Access::OWNER).select(:namespace_id)
