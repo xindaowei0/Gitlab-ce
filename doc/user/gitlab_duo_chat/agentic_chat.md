@@ -17,11 +17,10 @@ title: GitLab Duo Agentic Chat
 
 {{< history >}}
 
-- VS Code [introduced on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/work_items/540917) in GitLab 18.1 as an [experiment](../../policy/development_stages_support.md) with a [flag](../../administration/feature_flags/_index.md) named `duo_agentic_chat`. Disabled by default.
-- VS Code [enabled on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/196688) in GitLab 18.2.
-- GitLab UI [introduced on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/546140) in GitLab 18.2 [with flags](../../administration/feature_flags/_index.md) named `duo_workflow_workhorse` and `duo_workflow_web_chat_mutation_tools`. Both flags are enabled by default.
+- GitLab Duo Agentic Chat on VS Code [introduced on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/work_items/540917) in GitLab 18.1 as an [experiment](../../policy/development_stages_support.md) with a [flag](../../administration/feature_flags/_index.md) named `duo_agentic_chat`. Disabled by default.
+- GitLab Duo Agentic Chat on VS Code [enabled on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/196688) in GitLab 18.2.
+- GitLab Duo Agentic Chat in the GitLab UI [introduced on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/546140) in GitLab 18.2 [with flags](../../administration/feature_flags/_index.md) named `duo_workflow_workhorse` and `duo_workflow_web_chat_mutation_tools`. Both flags are enabled by default.
 - Feature flag `duo_agentic_chat` enabled by default in GitLab 18.2.
-- JetBrains IDEs [introduced](https://gitlab.com/gitlab-org/editor-extensions/gitlab-jetbrains-plugin/-/issues/1077) in GitLab 18.2.
 
 {{< /history >}}
 
@@ -48,7 +47,7 @@ files for you.
 - Can create and change local files.
 
 For larger problems, like understanding a codebase or generating an implementation
-plan, use the [software development flow of the GitLab Duo Agent Platform](../duo_agent_platform/_index.md).
+plan, use the [GitLab Duo Agent Platform](../duo_agent_platform/_index.md).
 
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For an overview, see [GitLab Duo Agentic Chat](https://youtu.be/uG9-QLAJrrg?si=c25SR7DoRAep7jvQ).
@@ -92,28 +91,7 @@ To use Agentic Chat:
 1. Under **Gitlab › Duo Agentic Chat: Enabled**, select the
    **Enable GitLab Duo Agentic Chat** checkbox.
 1. On the left sidebar, select **GitLab Duo Agentic Chat** ({{< icon name="duo-agentic-chat" >}}).
-1. Select **Refresh page** if prompted.
-1. In the message box, enter your question and press **Enter** or select **Send**.
-<!-- markdownlint-enable MD044 -->
-Conversations in Agentic Chat do not expire and are stored permanently. You cannot delete these conversations.
-
-### Use Agentic Chat in JetBrains IDEs
-
-Prerequisites:
-
-- You have [installed and configured the GitLab plugin for JetBrains](../../editor_extensions/jetbrains_ide/setup.md) version 3.11.1 or later.
-
-To use Agentic Chat in a project, it must be:
-
-- Hosted on a GitLab instance.
-- Part of a group that meets the prerequisites.
-
-To use Agentic Chat:
-<!-- markdownlint-disable MD044 -->
-1. In your JetBrains IDE, go to **Settings > Tools > GitLab Duo**.
-1. Under **Features**, select the **Enable GitLab Duo Agentic Chat** checkbox.
-1. Restart your IDE if prompted.
-1. On the left sidebar, select **GitLab Duo Agentic Chat** ({{< icon name="duo-agentic-chat" >}}).
+1. Optional. Select **Refresh page**, if prompted.
 1. In the message box, enter your question and press **Enter** or select **Send**.
 <!-- markdownlint-enable MD044 -->
 Conversations in Agentic Chat do not expire and are stored permanently. You cannot delete these conversations.
@@ -156,16 +134,16 @@ Conversations that existed before you created any custom rules do not follow tho
 
 Agentic Chat extends Chat capabilities with the following features:
 
-- **Project search**: Can search through your projects to find relevant
+- **Project Search**: Can search through your projects to find relevant
   issues, merge requests, and other artifacts using keyword-based search. Agentic
   Chat does not have semantic search capability.
-- **File access**: Can read and list files in your local project without you
+- **File Access**: Can read and list files in your local project without you
   needing to manually specify file paths.
-- **Create and edit files**: Can create files and edit multiple files in multiple locations.
+- **Create and Edit Files**: Can create files and edit multiple files in multiple locations.
   This affects the local files.
-- **Resource retrieval**: Can automatically retrieve detailed information about
+- **Resource Retrieval**: Can automatically retrieve detailed information about
   issues, merge requests, and pipeline logs of your current project.
-- **Multi-source analysis**: Can combine information from multiple sources to
+- **Multi-source Analysis**: Can combine information from multiple sources to
   provide more complete answers to complex questions. You can use [Model Context Protocol](../gitlab_duo/model_context_protocol/_index.md) to connect Agentic Chat to
   external data sources and tools.
 - **Custom rules**: Conversations can follow any customised rules that you specify.
@@ -173,22 +151,18 @@ Agentic Chat extends Chat capabilities with the following features:
 
 ### Chat feature comparison
 
-| Capability                                              | Chat |                                                         Agentic Chat                                                                                                          |
-| ------------                                            |------|                                                         -------------                                                                                                          |
-| Ask general programming questions |                       Yes  |                                                          Yes                                                                                                                   |
-| Get answers about currently open file in the editor |     Yes  |                                                          Yes. Provide the path of the file in your question.                                                                   |
-| Provide context about specified files |                   Yes. Use `/include` to add a file to the conversation. |        Yes. Provide the path of the file in your question.                                                                   |
-| Autonomously search project contents |                    No |                                                            Yes                                                                                                                   |
-| Autonomously create files and change files |              No |                                                            Yes. Ask it to change files. Note, it may overwrite changes that you have made manually and have not committed, yet.  |
-| Retrieve issues and MRs without specifying IDs |          No |                                                            Yes. Search by other criteria. For example, an MR or issue's title or assignee.                                       |
-| Combine information from multiple sources |               No |                                                            Yes                                                                                                                   |
-| Analyze pipeline logs |                                   Yes. Requires Duo Enterprise add-on. |                          Yes                                                                                                                   |
-| Restart a conversation |                                  Yes. Use `/reset`. |                                            Yes. Use `/reset`.                                                                                                    |
-| Delete a conversation |                                   Yes. Use `/clear`.|                                             No                                                                                                                    |
-| Create issues and MRs |                                   No |                                                            Yes                                                                                                                   |
-| Use Git |                                                 No |                                                            Yes, IDEs only                                                                                                        |
-| Run Shell commands |                                      No |                                                            Yes, IDEs only                                                                                                        |
-| Run MCP tools |                                      No |                                                            Yes, IDEs only                                                                                                          |
+| Capability | Chat | Agentic Chat |
+|------------|------| -------------|
+| Ask general programming questions | Yes | Yes |
+| Get answers about currently open file in the editor | Yes | Yes. Provide the path of the file in your question. |
+| Provide context about specified files | Yes. Use `/include` to add a file to the conversation. | Yes. Provide the path of the file in your question. |
+| Autonomously search project contents | No | Yes |
+| Autonomously create files and change files | No | Yes. Ask it to change files. Note, it may overwrite changes that you have made manually and have not committed, yet. |
+| Retrieve issues and MRs without specifying IDs | No | Yes. Search by other criteria. For example, an MR or issue's title or assignee. |
+| Combine information from multiple sources | No | Yes |
+| Analyze pipeline logs | Yes. Requires Duo Enterprise add-on. | Yes |
+| Restart a conversation | Yes. Use `/reset`. | Yes. Use `/reset`. |
+| Delete a conversation | Yes. Use `/clear`.| No. |
 
 ## Use cases
 

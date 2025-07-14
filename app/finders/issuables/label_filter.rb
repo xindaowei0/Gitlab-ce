@@ -130,7 +130,7 @@ module Issuables
 
       Label
         .from_union([group_labels, project_labels], remove_duplicates: false)
-        .without_order
+        .reorder(nil)
         .pluck(:title, :id)
         .group_by(&:first)
         .values

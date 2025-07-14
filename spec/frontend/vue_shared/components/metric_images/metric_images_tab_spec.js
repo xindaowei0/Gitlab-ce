@@ -77,7 +77,7 @@ describe('Metric images tab', () => {
 
       await waitForPromises();
 
-      expect(findImages()).toHaveLength(1);
+      expect(findImages().length).toBe(1);
     });
   });
 

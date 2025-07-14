@@ -36,10 +36,9 @@ describe('formatGraphQLGroups', () => {
       children: [],
       childrenLoading: false,
       hasChildren: false,
-      relativeWebUrl: `/${firstMockGroup.fullPath}`,
       customProperty: firstMockGroup.fullName,
     });
-    expect(formattedGroups).toHaveLength(organizationGroups.length);
+    expect(formattedGroups.length).toBe(organizationGroups.length);
   });
 
   it('correctly formats the groups without edit, delete, and leave permissions', () => {
@@ -58,6 +57,6 @@ describe('formatGraphQLGroups', () => {
       availableActions: [],
     });
 
-    expect(formattedGroups).toHaveLength(organizationGroups.length);
+    expect(formattedGroups.length).toBe(organizationGroups.length);
   });
 });

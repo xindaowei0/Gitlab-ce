@@ -1,11 +1,8 @@
-query getUserWorkItemsDisplaySettingsPreferences($namespace: ID!) {
+query getUserWorkItemsDisplaySettingsPreferences {
   currentUser {
     id
     userPreferences {
       workItemsDisplaySettings
-    }
-    workItemPreferences(namespacePath: $namespace) {
-      displaySettings
     }
   }
 }

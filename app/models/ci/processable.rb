@@ -277,7 +277,7 @@ module Ci
     end
 
     def manual_confirmation_message
-      options[:manual_confirmation] if manual_job? && playable?
+      options[:manual_confirmation] if manual_job?
     end
 
     def redis_state
