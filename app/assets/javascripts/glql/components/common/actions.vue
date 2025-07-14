@@ -36,19 +36,20 @@ export default {
       return [
         {
           text: __('View source'),
-          action: () => this.eventHub.$emit('viewSource', { title: this.modalTitle }),
+          action: () =>
+            this.eventHub.$emit('dropdownAction', 'viewSource', { title: this.modalTitle }),
         },
         {
           text: __('Copy source'),
-          action: () => this.eventHub.$emit('copySource'),
+          action: () => this.eventHub.$emit('dropdownAction', 'copySource'),
         },
         this.showCopyContents && {
           text: __('Copy contents'),
-          action: () => this.eventHub.$emit('copyAsGFM'),
+          action: () => this.eventHub.$emit('dropdownAction', 'copyAsGFM'),
         },
         {
           text: __('Reload'),
-          action: () => this.eventHub.$emit('reload'),
+          action: () => this.eventHub.$emit('dropdownAction', 'reload'),
         },
       ].filter(identity);
     },

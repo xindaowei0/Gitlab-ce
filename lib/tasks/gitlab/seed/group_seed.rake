@@ -132,8 +132,7 @@ class GroupSeeder
       name: FFaker::Name.name,
       email: FFaker::Internet.unique.email,
       confirmed_at: DateTime.now,
-      password: Devise.friendly_token,
-      organization: @organization
+      password: Devise.friendly_token
     ) do |user|
       user.assign_personal_namespace(@organization)
     end

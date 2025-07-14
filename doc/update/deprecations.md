@@ -990,25 +990,6 @@ and will be moved to the JiHu GitLab codebase.
 
 <div class="deprecation breaking-change" data-milestone="19.0">
 
-### `bin_path` and `use_bundled_binaries` configuration options in Gitaly
-
-<div class="deprecation-notes">
-
-- Announced in GitLab <span class="milestone">18.2</span>
-- Removal in GitLab <span class="milestone">19.0</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/omnibus-gitlab/-/issues/9181).
-
-</div>
-
-Support for using `bin_path` and `use_bundled_binaries` configuration options in Gitaly is deprecated and will be
-removed in GitLab 19.0.
-
-The Git binaries provided by Gitaly will be the only supported way to execute Git.
-
-</div>
-
-<div class="deprecation breaking-change" data-milestone="19.0">
-
 ### `ciJobTokenScopeAddProject` GraphQL mutation is deprecated
 
 <div class="deprecation-notes">
@@ -1208,29 +1189,6 @@ These features give all of the same functionality as the compliance standards ad
 configure the adherence that you require.
 
 In GitLab 18.6, we'll replace the compliance standards adherence dashboard with the compliance status dashboard for more accurate reporting on requirements and controls.
-
-</div>
-</div>
-
-<div class="milestone-wrapper" data-milestone="18.5">
-
-## GitLab 18.5
-
-<div class="deprecation " data-milestone="18.5">
-
-### Support for OpenSearch 1.x in advanced search
-
-<div class="deprecation-notes">
-
-- Announced in GitLab <span class="milestone">18.2</span>
-- Removal in GitLab <span class="milestone">18.5</span>
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/554530).
-
-</div>
-
-The [maintenance window for OpenSearch 1.x](https://opensearch.org/releases/#maintenance-policy) has ended.
-For GitLab Self-Managed and GitLab Dedicated, administrators must upgrade their OpenSearch instance
-to use advanced search.
 
 </div>
 </div>

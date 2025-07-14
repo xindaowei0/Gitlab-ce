@@ -2397,9 +2397,6 @@ msgstr ""
 msgid "AICatalog|Briefly describe what this agent is designed to do and its key capabilities."
 msgstr ""
 
-msgid "AICatalog|Build AI workflows and agents to automate repetitive tasks and processes."
-msgstr ""
-
 msgid "AICatalog|Choose a memorable name for your AI agent."
 msgstr ""
 
@@ -2422,9 +2419,6 @@ msgid "AICatalog|Edit agent"
 msgstr ""
 
 msgid "AICatalog|Failed to run agent."
-msgstr ""
-
-msgid "AICatalog|Get started with the AI Catalog"
 msgstr ""
 
 msgid "AICatalog|Input cannot exceed %{value} characters. Please shorten your input."
@@ -5877,9 +5871,6 @@ msgstr ""
 msgid "AiImpactAnalytics|Code Suggestions: Usage"
 msgstr ""
 
-msgid "AiImpactAnalytics|Data available after upgrade to GitLab 18.0. %{linkStart}Learn more%{linkEnd}."
-msgstr ""
-
 msgid "AiImpactAnalytics|Duo Chat: Usage"
 msgstr ""
 
@@ -6108,9 +6099,6 @@ msgstr ""
 msgid "AiPowered|Local AI gateway URL"
 msgstr ""
 
-msgid "AiPowered|Lock tooltip icon"
-msgstr ""
-
 msgid "AiPowered|Might result in requests having higher latency."
 msgstr ""
 
@@ -6160,9 +6148,6 @@ msgid "AiPowered|This setting applies to the whole instance. By turning this on,
 msgstr ""
 
 msgid "AiPowered|This setting applies to the whole top-level group. By turning this on, you accept the %{termsLinkStart}GitLab AI Functionality Terms%{termsLinkEnd} unless your organization has a separate agreement with GitLab governing AI feature usage. Check the %{requirementsLinkStart}eligibility requirements%{requirementsLinkEnd}."
-msgstr ""
-
-msgid "AiPowered|This setting requires GitLab Duo availability to be on or off by default."
 msgstr ""
 
 msgid "AiPowered|Turn off GitLab Duo Workflow"
@@ -8979,7 +8964,7 @@ msgstr ""
 msgid "Assign some issues to this milestone."
 msgstr ""
 
-msgid "Assign to comment author"
+msgid "Assign to commenting user"
 msgstr ""
 
 msgid "Assign to me"
@@ -13145,9 +13130,6 @@ msgstr ""
 msgid "CiStatusLabel|skipped"
 msgstr ""
 
-msgid "CiStatusLabel|success with warnings"
-msgstr ""
-
 msgid "CiStatusLabel|waiting for callback"
 msgstr ""
 
@@ -13271,6 +13253,9 @@ msgid "CiVariables|Key"
 msgstr ""
 
 msgid "CiVariables|Learn how to %{linkStart}restrict CI/CD variables to specific environments%{linkEnd} for better security."
+msgstr ""
+
+msgid "CiVariables|Manual job empty state image"
 msgstr ""
 
 msgid "CiVariables|Masked"
@@ -15620,25 +15605,40 @@ msgstr ""
 msgid "Compliance frameworks"
 msgstr ""
 
-msgid "Compliance report|Actions"
+msgid "Compliance report|%{count} projects are not covered by %{framework}"
 msgstr ""
 
-msgid "Compliance report|Edit framework"
+msgid "Compliance report|%{count} projects have at least one framework"
 msgstr ""
 
-msgid "Compliance report|Framework name"
+msgid "Compliance report|%{count} projects have framework: %{framework}"
 msgstr ""
 
-msgid "Compliance report|Policies"
+msgid "Compliance report|%{count} projects have no framework at all"
 msgstr ""
 
-msgid "Compliance report|Projects"
+msgid "Compliance report|%{percent}%% coverage"
 msgstr ""
 
-msgid "Compliance report|Requirements"
+msgid "Compliance report|%{percent}%% coverage for %{framework}"
 msgstr ""
 
-msgid "Compliance report|Requirements without controls"
+msgid "Compliance report|All frameworks"
+msgstr ""
+
+msgid "Compliance report|Click to check all projects"
+msgstr ""
+
+msgid "Compliance report|Projects covered by frameworks"
+msgstr ""
+
+msgid "Compliance report|Projects not covered by frameworks"
+msgstr ""
+
+msgid "Compliance report|Start by adding a compliance framework to your group."
+msgstr ""
+
+msgid "Compliance report|There are no compliance frameworks."
 msgstr ""
 
 msgid "Compliance requirement control successfully deleted"
@@ -16094,28 +16094,7 @@ msgstr ""
 msgid "ComplianceManagement|Requirement"
 msgstr ""
 
-msgid "ComplianceReport|%{count} projects are not covered by %{framework}"
-msgstr ""
-
-msgid "ComplianceReport|%{count} projects have at least one framework"
-msgstr ""
-
-msgid "ComplianceReport|%{count} projects have framework: %{framework}"
-msgstr ""
-
-msgid "ComplianceReport|%{count} projects have no framework at all"
-msgstr ""
-
-msgid "ComplianceReport|%{percent}%% coverage"
-msgstr ""
-
-msgid "ComplianceReport|%{percent}%% coverage for %{framework}"
-msgstr ""
-
 msgid "ComplianceReport|Action"
-msgstr ""
-
-msgid "ComplianceReport|All frameworks"
 msgstr ""
 
 msgid "ComplianceReport|Apply frameworks to selected projects"
@@ -16142,9 +16121,6 @@ msgstr ""
 msgid "ComplianceReport|Choose one bulk action"
 msgstr ""
 
-msgid "ComplianceReport|Click to check all projects"
-msgstr ""
-
 msgid "ComplianceReport|Compliance framework"
 msgstr ""
 
@@ -16152,9 +16128,6 @@ msgid "ComplianceReport|Compliance framework coverage"
 msgstr ""
 
 msgid "ComplianceReport|Compliance pipelines are deprecated"
-msgstr ""
-
-msgid "ComplianceReport|Controls"
 msgstr ""
 
 msgid "ComplianceReport|Create a new framework"
@@ -16178,13 +16151,10 @@ msgstr ""
 msgid "ComplianceReport|Edit the framework"
 msgstr ""
 
-msgid "ComplianceReport|Failed"
+msgid "ComplianceReport|Failed controls"
 msgstr ""
 
-msgid "ComplianceReport|Failed to load the compliance violation. Refresh the page and try again."
-msgstr ""
-
-msgid "ComplianceReport|Failed to update compliance violation status. Please try again later."
+msgid "ComplianceReport|Failed requirements"
 msgstr ""
 
 msgid "ComplianceReport|Failed to update violation status. Please try again."
@@ -16217,9 +16187,6 @@ msgstr ""
 msgid "ComplianceReport|Less than 2 approvers"
 msgstr ""
 
-msgid "ComplianceReport|Location"
-msgstr ""
-
 msgid "ComplianceReport|Migrate pipeline to a policy"
 msgstr ""
 
@@ -16247,25 +16214,10 @@ msgstr ""
 msgid "ComplianceReport|Only group owners and maintainers can view the framework details"
 msgstr ""
 
-msgid "ComplianceReport|Passed"
-msgstr ""
-
-msgid "ComplianceReport|Pending"
-msgstr ""
-
 msgid "ComplianceReport|Please remove the compliance pipeline configuration from the compliance framework so that the new pipeline execution policy can take precedence."
 msgstr ""
 
-msgid "ComplianceReport|Projects covered by frameworks"
-msgstr ""
-
-msgid "ComplianceReport|Projects not covered by frameworks"
-msgstr ""
-
 msgid "ComplianceReport|Remove frameworks from selected projects"
-msgstr ""
-
-msgid "ComplianceReport|Requirements"
 msgstr ""
 
 msgid "ComplianceReport|Search target branch"
@@ -16278,21 +16230,6 @@ msgid "ComplianceReport|Select frameworks"
 msgstr ""
 
 msgid "ComplianceReport|Show old report"
-msgstr ""
-
-msgid "ComplianceReport|Start by adding a compliance framework to your group."
-msgstr ""
-
-msgid "ComplianceReport|Status"
-msgstr ""
-
-msgid "ComplianceReport|There are no compliance frameworks."
-msgstr ""
-
-msgid "ComplianceReport|There are no controls."
-msgstr ""
-
-msgid "ComplianceReport|There are no requirements."
 msgstr ""
 
 msgid "ComplianceReport|There was a problem fetching compliance frameworks."
@@ -16325,19 +16262,10 @@ msgstr ""
 msgid "ComplianceReport|Violated control and framework"
 msgstr ""
 
-msgid "ComplianceReport|Violation status updated successfully."
-msgstr ""
-
 msgid "ComplianceReport|We are replacing the violations report with a new version that includes enhanced features for your compliance workflow."
 msgstr ""
 
 msgid "ComplianceReport|You are viewing the compliance centre for %{project}. To see information for all projects, go to %{linkStart}group%{linkEnd}."
-msgstr ""
-
-msgid "ComplianceReport|You can add controls for requirements inside the compliance framework."
-msgstr ""
-
-msgid "ComplianceReport|You can add requirements inside the compliance framework."
 msgstr ""
 
 msgid "ComplianceReport|and %{count} more"
@@ -20241,9 +20169,6 @@ msgstr ""
 msgid "DPoP preference updated."
 msgstr ""
 
-msgid "DSA keys are considered deprecated."
-msgstr ""
-
 msgid "DSN"
 msgstr ""
 
@@ -24011,66 +23936,6 @@ msgstr ""
 msgid "DuoEnterprise|You now have access to GitLab Duo Enterprise, which boosts your efficiency and effectiveness by reducing the time required to write and understand code."
 msgstr ""
 
-msgid "DuoFeatures|Add each exclusion on a separate line."
-msgstr ""
-
-msgid "DuoFeatures|Allows the specified file in the specified directory, even if excluded by previous rules"
-msgstr ""
-
-msgid "DuoFeatures|Cancel"
-msgstr ""
-
-msgid "DuoFeatures|Delete exclusion rule?"
-msgstr ""
-
-msgid "DuoFeatures|Do you want to delete this exclusion rule?"
-msgstr ""
-
-msgid "DuoFeatures|Excludes all .env files"
-msgstr ""
-
-msgid "DuoFeatures|Excludes all .key files in any subdirectory"
-msgstr ""
-
-msgid "DuoFeatures|Excludes entire secrets directory"
-msgstr ""
-
-msgid "DuoFeatures|Excludes the specified file"
-msgstr ""
-
-msgid "DuoFeatures|Failed to delete the exclusion rule. Try again."
-msgstr ""
-
-msgid "DuoFeatures|Files or directories"
-msgstr ""
-
-msgid "DuoFeatures|GitLab Duo context exclusions"
-msgstr ""
-
-msgid "DuoFeatures|Manage Exclusions"
-msgstr ""
-
-msgid "DuoFeatures|Manage exclusions"
-msgstr ""
-
-msgid "DuoFeatures|No exclusion rules defined. Add a rule to exclude files from GitLab Duo context."
-msgstr ""
-
-msgid "DuoFeatures|Pattern"
-msgstr ""
-
-msgid "DuoFeatures|Save exclusions"
-msgstr ""
-
-msgid "DuoFeatures|Specify project files and directories that GitLab Duo will not access. Excluded content is never sent to AI models. %{linkStart}learn more%{linkEnd}."
-msgstr ""
-
-msgid "DuoFeatures|The exclusion rule was deleted."
-msgstr ""
-
-msgid "DuoFeatures|View examples of exclusions."
-msgstr ""
-
 msgid "DuoProDiscover|A single platform integrates the best AI model for each use case across the entire development workflow."
 msgstr ""
 
@@ -24599,6 +24464,9 @@ msgid "EmailParticipantsWarning|%{emails}, %{andMore} will be notified of your c
 msgstr ""
 
 msgid "EmailParticipantsWarning|and %{moreCount} more"
+msgstr ""
+
+msgid "EmailVerification|Update your email to a valid permanent address. If you use a temporary email, you won't be able to sign in later."
 msgstr ""
 
 msgid "Emails"
@@ -26764,6 +26632,9 @@ msgstr ""
 msgid "Failed to load the Web IDE"
 msgstr ""
 
+msgid "Failed to load the compliance violation. Refresh the page and try again."
+msgstr ""
+
 msgid "Failed to load work items. Please try again."
 msgstr ""
 
@@ -26888,6 +26759,9 @@ msgid "Failed to update compliance requirement"
 msgstr ""
 
 msgid "Failed to update compliance requirement control. Error: %{error_message}"
+msgstr ""
+
+msgid "Failed to update compliance violation status. Please try again later."
 msgstr ""
 
 msgid "Failed to update destination status. Please try again."
@@ -27257,7 +27131,7 @@ msgstr ""
 msgid "File size exceeds preview limit."
 msgstr ""
 
-msgid "File suppressed by a .gitattributes entry, the file's encoding is unsupported, or the file size exceeds the limit."
+msgid "File suppressed by a .gitattributes entry or the file's encoding is unsupported."
 msgstr ""
 
 msgid "File too large. Secure files must be less than %{limit} MB."
@@ -31857,9 +31731,6 @@ msgstr ""
 msgid "Homepage|Start creating merge requests, pushing code, commenting in issues, and doing other work to view a feed of your activity here."
 msgstr ""
 
-msgid "Homepage|The number of issues is not available. Please refresh the page to try again."
-msgstr ""
-
 msgid "Homepage|The number of merge requests is not available. Please refresh the page to try again."
 msgstr ""
 
@@ -32138,6 +32009,9 @@ msgstr[1] ""
 msgid "IdentityVerification|A code has already been sent to this email address. Check your spam folder or enter another email address."
 msgstr ""
 
+msgid "IdentityVerification|A new code has been sent to your updated email address."
+msgstr ""
+
 msgid "IdentityVerification|A new code has been sent."
 msgstr ""
 
@@ -32277,6 +32151,9 @@ msgid "IdentityVerification|The code has expired. Send a new code and try again.
 msgstr ""
 
 msgid "IdentityVerification|The code is incorrect. Enter it again, or send a new code."
+msgstr ""
+
+msgid "IdentityVerification|Update email"
 msgstr ""
 
 msgid "IdentityVerification|Verification code"
@@ -36025,9 +35902,6 @@ msgstr ""
 msgid "Key features"
 msgstr ""
 
-msgid "Key length should be at least 2048 bits."
-msgstr ""
-
 msgid "Key:"
 msgstr ""
 
@@ -37353,9 +37227,6 @@ msgstr ""
 msgid "List your Gitea repositories"
 msgstr ""
 
-msgid "Load %{count} more"
-msgstr ""
-
 msgid "Load GLQL view"
 msgstr ""
 
@@ -37366,9 +37237,6 @@ msgid "Load more users"
 msgstr ""
 
 msgid "Loading"
-msgstr ""
-
-msgid "Loading %{count} more..."
 msgstr ""
 
 msgid "Loading %{name}"
@@ -38749,6 +38617,9 @@ msgstr ""
 msgid "Members|2FA"
 msgstr ""
 
+msgid "Members|A group must have at least one owner. To leave this group, assign a new owner."
+msgstr ""
+
 msgid "Members|A group must have at least one owner. To remove the member, assign a new owner."
 msgstr ""
 
@@ -38834,9 +38705,6 @@ msgid "Members|Filter groups"
 msgstr ""
 
 msgid "Members|Filter members"
-msgstr ""
-
-msgid "Members|Groups require a human Owner. Assign another human user as Owner to leave."
 msgstr ""
 
 msgid "Members|Indirect"
@@ -41645,9 +41513,6 @@ msgstr ""
 msgid "No more than %{max_work_items} work items can be modified at the same time."
 msgstr ""
 
-msgid "No more than %{max_work_items} work items can be moved at the same time"
-msgstr ""
-
 msgid "No more than %{max_work_items} work items can be updated at the same time"
 msgstr ""
 
@@ -43436,9 +43301,6 @@ msgid "One or more of your personal access tokens have expired."
 msgstr ""
 
 msgid "One or more of your personal access tokens will expire in %{days_to_expire} days or less:"
-msgstr ""
-
-msgid "One-time password authenticator (OTP)"
 msgstr ""
 
 msgid "One-time password authenticator has been deleted!"
@@ -47305,9 +47167,6 @@ msgstr ""
 msgid "Preferences|Light color scheme"
 msgstr ""
 
-msgid "Preferences|Maintain indentation"
-msgstr ""
-
 msgid "Preferences|Mode"
 msgstr ""
 
@@ -47375,9 +47234,6 @@ msgid "Preferences|Web IDE"
 msgstr ""
 
 msgid "Preferences|Web IDE and Workspaces"
-msgstr ""
-
-msgid "Preferences|When you type in a description or comment box, pressing %{kbdOpen}Enter%{kbdClose} creates a new line indented the same as the previous line."
 msgstr ""
 
 msgid "Preferences|When you type in a description or comment box, pressing %{kbdOpen}Enter%{kbdClose} in a list adds a new item below."
@@ -51421,9 +51277,6 @@ msgstr ""
 msgid "Register a one-time password authenticator or a WebAuthn device first."
 msgstr ""
 
-msgid "Register authenticator"
-msgstr ""
-
 msgid "Register device"
 msgstr ""
 
@@ -54252,9 +54105,6 @@ msgstr ""
 msgid "SAML single sign-on for %{group_name}"
 msgstr ""
 
-msgid "SAML|Please, reload the page and sign in again, if necessary. To avoid data loss, if you have unsaved edits, dismiss the modal and copy the unsaved text before refreshing the page."
-msgstr ""
-
 msgid "SAML|Sign in to %{groupName}"
 msgstr ""
 
@@ -54274,6 +54124,9 @@ msgid "SAML|To allow %{strongOpen}%{group_name}%{strongClose} to manage your Git
 msgstr ""
 
 msgid "SAML|Your SAML session has expired"
+msgstr ""
+
+msgid "SAML|Your SAML session has expired. Please, reload the page and sign in again, if necessary."
 msgstr ""
 
 msgid "SAML|Your organization's SSO has been connected to your GitLab account"
@@ -56206,9 +56059,6 @@ msgid "SecurityLabels|Name"
 msgstr ""
 
 msgid "SecurityLabels|Name is required"
-msgstr ""
-
-msgid "SecurityLabels|Save changes"
 msgstr ""
 
 msgid "SecurityLabels|Security labels"
@@ -58997,10 +58847,10 @@ msgstr ""
 msgid "Session ID"
 msgstr ""
 
-msgid "SessionExpire|Please, sign in again. To avoid data loss, if you have unsaved edits, dismiss the modal and copy the unsaved text before sign in again."
+msgid "SessionExpire|Your session has expired"
 msgstr ""
 
-msgid "SessionExpire|Your session has expired"
+msgid "SessionExpire|Your session has expired. Please, sign in again."
 msgstr ""
 
 msgid "Session|There was a error loading the user verification challenge. Refresh to try again."
@@ -66318,9 +66168,6 @@ msgstr ""
 msgid "Unable to load the merge request widget. Try reloading the page."
 msgstr ""
 
-msgid "Unable to load the next page."
-msgstr ""
-
 msgid "Unable to load user list. Reload the page and try again."
 msgstr ""
 
@@ -66390,7 +66237,7 @@ msgstr ""
 msgid "Unassign all"
 msgstr ""
 
-msgid "Unassign comment author"
+msgid "Unassign from commenting user"
 msgstr ""
 
 msgid "Unassigned"
@@ -67391,9 +67238,6 @@ msgstr ""
 msgid "Used"
 msgstr ""
 
-msgid "Used by"
-msgstr ""
-
 msgid "Used by %d package"
 msgid_plural "Used by %d packages"
 msgstr[0] ""
@@ -67451,9 +67295,6 @@ msgid "User OAuth applications"
 msgstr ""
 
 msgid "User Settings"
-msgstr ""
-
-msgid "User account deletion will be delayed for 7 days"
 msgstr ""
 
 msgid "User and IP rate limits"
@@ -69207,9 +69048,6 @@ msgstr ""
 msgid "VulnerabilityExport|Vulnerability"
 msgstr ""
 
-msgid "VulnerabilityExport|Vulnerability ID"
-msgstr ""
-
 msgid "VulnerabilityManagement|%{statusStart}Confirmed%{statusEnd} · %{timeago} by %{user}"
 msgstr ""
 
@@ -69487,9 +69325,6 @@ msgid "Vulnerability|Detection method"
 msgstr ""
 
 msgid "Vulnerability|Enter the associated CVE or CWE entries for this vulnerability."
-msgstr ""
-
-msgid "Vulnerability|Error fetching dependency paths. Please try again."
 msgstr ""
 
 msgid "Vulnerability|Evidence"
@@ -70735,19 +70570,10 @@ msgstr ""
 msgid "WorkItems|Ancestors not available"
 msgstr ""
 
-msgid "WorkItems|Blocked/Blocking"
-msgstr ""
-
 msgid "WorkItems|Display options"
 msgstr ""
 
-msgid "WorkItems|Fields"
-msgstr ""
-
 msgid "WorkItems|Open items in side panel"
-msgstr ""
-
-msgid "WorkItems|Options applied to all views"
 msgstr ""
 
 msgid "WorkItems|Your preferences"
