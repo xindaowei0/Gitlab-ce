@@ -27892,6 +27892,9 @@ msgstr ""
 msgid "Generate API key at %{site}"
 msgstr ""
 
+msgid "Generate MR with Duo"
+msgstr ""
+
 msgid "Generate a default set of labels"
 msgstr ""
 
@@ -27899,6 +27902,9 @@ msgid "Generate commit message"
 msgstr ""
 
 msgid "Generate group access tokens scoped to this group for your applications that need access to the GitLab API."
+msgstr ""
+
+msgid "Generate merge request with Duo"
 msgstr ""
 
 msgid "Generate new export"
