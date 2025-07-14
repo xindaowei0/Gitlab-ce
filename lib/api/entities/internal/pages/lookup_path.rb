@@ -13,7 +13,7 @@ module API
             :unique_host,
             :root_directory,
             :primary_domain,
-            :root_namespace_id
+            :top_level_namespace_path
         end
       end
     end
