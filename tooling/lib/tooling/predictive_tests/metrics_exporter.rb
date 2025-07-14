@@ -26,7 +26,7 @@ module Tooling
         @rspec_all_failed_tests_file = rspec_all_failed_tests_file
         @crystalball_mapping_dir = crystalball_mapping_dir
         @output_dir = output_dir
-        @logger = Logger.new($stdout, progname: "predictive testing")
+        @logger = Logger.new($stdout, progname: "rspec predictive testing")
       end
 
       # Execute metrics export
@@ -121,7 +121,7 @@ module Tooling
         ).execute
       end
 
-      # Create, save and export metrics for selected tests for specific strategy
+      # Create, save and export metrics for selected RSpec tests for specific strategy
       #
       # @param strategy [Symbol]
       # @return [void]
@@ -147,7 +147,7 @@ module Tooling
         save_metrics(metrics, strategy)
         send_metrics_events(metrics, strategy)
 
-        logger.info("Metrics generation completed")
+        logger.info("Metrics generation completed for strategy '#{strategy}'")
       end
 
       # Create metrics hash with all calculated metrics based on crystalball mapping and selected test strategy

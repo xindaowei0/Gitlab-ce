@@ -108,7 +108,7 @@ RSpec.describe Tooling::PredictiveTests::MetricsExporter, feature_category: :too
 
     allow(Tooling::PredictiveTests::TestSelector).to receive(:new).and_return(test_selector)
     allow(Tooling::Events::TrackPipelineEvents).to receive(:new).and_return(event_tracker)
-    allow(Logger).to receive(:new).with($stdout, progname: "predictive testing").and_return(logger)
+    allow(Logger).to receive(:new).with($stdout, progname: "rspec predictive testing").and_return(logger)
   end
 
   describe "#execute" do
