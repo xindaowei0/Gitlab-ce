@@ -87,7 +87,6 @@ class User < ApplicationRecord
   attribute :theme_id, default: -> { gitlab_config.default_theme }
   attribute :color_scheme_id, default: -> { Gitlab::CurrentSettings.default_syntax_highlighting_theme }
   attribute :color_mode_id, default: -> { Gitlab::ColorModes::APPLICATION_DEFAULT }
-  attribute :organization_id, default: -> { Organizations::Organization::DEFAULT_ORGANIZATION_ID }
 
   attr_encrypted :otp_secret,
     key: Gitlab::Application.credentials.otp_key_base,
@@ -277,7 +276,6 @@ class User < ApplicationRecord
   has_many :term_agreements
   belongs_to :accepted_term, class_name: 'ApplicationSetting::Term'
   belongs_to :created_by, class_name: 'User', optional: true
-  belongs_to :organization, class_name: 'Organizations::Organization'
 
   has_many :organization_users, class_name: 'Organizations::OrganizationUser', inverse_of: :user
   has_many :organization_user_aliases, class_name: 'Organizations::OrganizationUserAlias', inverse_of: :user # deprecated
@@ -1343,7 +1341,7 @@ class User < ApplicationRecord
     end
 
     if email_taken &&
-        ::Gitlab::CurrentSettings.delay_user_account_self_deletion &&
+        ::Feature.enabled?(:delay_delete_own_user) &&
         User.find_by_any_email(email)&.deleted_own_account?
 
       help_page_url = Rails.application.routes.url_helpers.help_page_url(
@@ -2751,7 +2749,7 @@ class User < ApplicationRecord
     is_deleting_own_record = deleted_by.id == id
 
     is_deleting_own_record &&
-      ::Gitlab::CurrentSettings.delay_user_account_self_deletion &&
+      ::Feature.enabled?(:delay_delete_own_user) &&
       has_possible_spam_contributions?
   end
 

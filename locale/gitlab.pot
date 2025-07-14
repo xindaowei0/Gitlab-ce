@@ -2397,9 +2397,6 @@ msgstr ""
 msgid "AICatalog|Briefly describe what this agent is designed to do and its key capabilities."
 msgstr ""
 
-msgid "AICatalog|Build AI workflows and agents to automate repetitive tasks and processes."
-msgstr ""
-
 msgid "AICatalog|Choose a memorable name for your AI agent."
 msgstr ""
 
@@ -2422,9 +2419,6 @@ msgid "AICatalog|Edit agent"
 msgstr ""
 
 msgid "AICatalog|Failed to run agent."
-msgstr ""
-
-msgid "AICatalog|Get started with the AI Catalog"
 msgstr ""
 
 msgid "AICatalog|Input cannot exceed %{value} characters. Please shorten your input."
@@ -3546,6 +3540,9 @@ msgid "Active"
 msgstr ""
 
 msgid "Active Sessions"
+msgstr ""
+
+msgid "Active chat names"
 msgstr ""
 
 msgid "Active group access tokens"
@@ -5872,9 +5869,6 @@ msgid "AiImpactAnalytics|Code Suggestions: Acceptance rate"
 msgstr ""
 
 msgid "AiImpactAnalytics|Code Suggestions: Usage"
-msgstr ""
-
-msgid "AiImpactAnalytics|Data available after upgrade to GitLab 18.0. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
 msgid "AiImpactAnalytics|Duo Chat: Usage"
@@ -8976,7 +8970,7 @@ msgstr ""
 msgid "Assign some issues to this milestone."
 msgstr ""
 
-msgid "Assign to comment author"
+msgid "Assign to commenting user"
 msgstr ""
 
 msgid "Assign to me"
@@ -12725,6 +12719,9 @@ msgstr ""
 msgid "Characters over limit"
 msgstr ""
 
+msgid "Chat"
+msgstr ""
+
 msgid "ChatMessage|%{project_link}: Pipeline %{pipeline_link} of %{ref_type} %{ref_link} by %{user_combined_name} %{humanized_status} in %{duration}"
 msgstr ""
 
@@ -13265,6 +13262,9 @@ msgid "CiVariables|Key"
 msgstr ""
 
 msgid "CiVariables|Learn how to %{linkStart}restrict CI/CD variables to specific environments%{linkEnd} for better security."
+msgstr ""
+
+msgid "CiVariables|Manual job empty state image"
 msgstr ""
 
 msgid "CiVariables|Masked"
@@ -15614,27 +15614,6 @@ msgstr ""
 msgid "Compliance frameworks"
 msgstr ""
 
-msgid "Compliance report|Actions"
-msgstr ""
-
-msgid "Compliance report|Edit framework"
-msgstr ""
-
-msgid "Compliance report|Framework name"
-msgstr ""
-
-msgid "Compliance report|Policies"
-msgstr ""
-
-msgid "Compliance report|Projects"
-msgstr ""
-
-msgid "Compliance report|Requirements"
-msgstr ""
-
-msgid "Compliance report|Requirements without controls"
-msgstr ""
-
 msgid "Compliance requirement control successfully deleted"
 msgstr ""
 
@@ -16175,12 +16154,6 @@ msgstr ""
 msgid "ComplianceReport|Failed"
 msgstr ""
 
-msgid "ComplianceReport|Failed to load the compliance violation. Refresh the page and try again."
-msgstr ""
-
-msgid "ComplianceReport|Failed to update compliance violation status. Please try again later."
-msgstr ""
-
 msgid "ComplianceReport|Failed to update violation status. Please try again."
 msgstr ""
 
@@ -16209,9 +16182,6 @@ msgid "ComplianceReport|However, there is still a configured compliance pipeline
 msgstr ""
 
 msgid "ComplianceReport|Less than 2 approvers"
-msgstr ""
-
-msgid "ComplianceReport|Location"
 msgstr ""
 
 msgid "ComplianceReport|Migrate pipeline to a policy"
@@ -16277,9 +16247,6 @@ msgstr ""
 msgid "ComplianceReport|Start by adding a compliance framework to your group."
 msgstr ""
 
-msgid "ComplianceReport|Status"
-msgstr ""
-
 msgid "ComplianceReport|There are no compliance frameworks."
 msgstr ""
 
@@ -16317,9 +16284,6 @@ msgid "ComplianceReport|View the framework details"
 msgstr ""
 
 msgid "ComplianceReport|Violated control and framework"
-msgstr ""
-
-msgid "ComplianceReport|Violation status updated successfully."
 msgstr ""
 
 msgid "ComplianceReport|We are replacing the violations report with a new version that includes enhanced features for your compliance workflow."
@@ -18793,6 +18757,9 @@ msgstr ""
 msgid "Could not apply iteration command. There are multiple cadences but no cadence is specified."
 msgstr ""
 
+msgid "Could not authorize chat nickname. Try again!"
+msgstr ""
+
 msgid "Could not be moved. Select another project or try again."
 msgstr ""
 
@@ -18817,7 +18784,7 @@ msgstr ""
 msgid "Could not create wiki template"
 msgstr ""
 
-msgid "Could not delete account nickname %{chat_name}."
+msgid "Could not delete chat nickname %{chat_name}."
 msgstr ""
 
 msgid "Could not delete the label %{labelName}. Please try again."
@@ -20232,9 +20199,6 @@ msgstr ""
 msgid "DPoP preference updated."
 msgstr ""
 
-msgid "DSA keys are considered deprecated."
-msgstr ""
-
 msgid "DSN"
 msgstr ""
 
@@ -21582,7 +21546,7 @@ msgstr ""
 msgid "Deleted"
 msgstr ""
 
-msgid "Deleted account nickname: %{chat_name}!"
+msgid "Deleted chat nickname: %{chat_name}!"
 msgstr ""
 
 msgid "Deleted commits:"
@@ -21624,7 +21588,7 @@ msgstr ""
 msgid "DeletionSettings|Period that deleted groups and projects will remain restorable for."
 msgstr ""
 
-msgid "Denied authorization of account nickname %{user_name}."
+msgid "Denied authorization of chat nickname %{user_name}."
 msgstr ""
 
 msgid "Deny"
@@ -24002,66 +23966,6 @@ msgstr ""
 msgid "DuoEnterprise|You now have access to GitLab Duo Enterprise, which boosts your efficiency and effectiveness by reducing the time required to write and understand code."
 msgstr ""
 
-msgid "DuoFeatures|Add each exclusion on a separate line."
-msgstr ""
-
-msgid "DuoFeatures|Allows the specified file in the specified directory, even if excluded by previous rules"
-msgstr ""
-
-msgid "DuoFeatures|Cancel"
-msgstr ""
-
-msgid "DuoFeatures|Delete exclusion rule?"
-msgstr ""
-
-msgid "DuoFeatures|Do you want to delete this exclusion rule?"
-msgstr ""
-
-msgid "DuoFeatures|Excludes all .env files"
-msgstr ""
-
-msgid "DuoFeatures|Excludes all .key files in any subdirectory"
-msgstr ""
-
-msgid "DuoFeatures|Excludes entire secrets directory"
-msgstr ""
-
-msgid "DuoFeatures|Excludes the specified file"
-msgstr ""
-
-msgid "DuoFeatures|Failed to delete the exclusion rule. Try again."
-msgstr ""
-
-msgid "DuoFeatures|Files or directories"
-msgstr ""
-
-msgid "DuoFeatures|GitLab Duo context exclusions"
-msgstr ""
-
-msgid "DuoFeatures|Manage Exclusions"
-msgstr ""
-
-msgid "DuoFeatures|Manage exclusions"
-msgstr ""
-
-msgid "DuoFeatures|No exclusion rules defined. Add a rule to exclude files from GitLab Duo context."
-msgstr ""
-
-msgid "DuoFeatures|Pattern"
-msgstr ""
-
-msgid "DuoFeatures|Save exclusions"
-msgstr ""
-
-msgid "DuoFeatures|Specify project files and directories that GitLab Duo will not access. Excluded content is never sent to AI models. %{linkStart}learn more%{linkEnd}."
-msgstr ""
-
-msgid "DuoFeatures|The exclusion rule was deleted."
-msgstr ""
-
-msgid "DuoFeatures|View examples of exclusions."
-msgstr ""
-
 msgid "DuoProDiscover|A single platform integrates the best AI model for each use case across the entire development workflow."
 msgstr ""
 
@@ -24592,6 +24496,9 @@ msgstr ""
 msgid "EmailParticipantsWarning|and %{moreCount} more"
 msgstr ""
 
+msgid "EmailVerification|Update your email to a valid permanent address. If you use a temporary email, you won't be able to sign in later."
+msgstr ""
+
 msgid "Emails"
 msgstr ""
 
@@ -24758,6 +24665,9 @@ msgid "Enable instance runners for all projects and subgroups in this group."
 msgstr ""
 
 msgid "Enable instance runners for this group"
+msgstr ""
+
+msgid "Enable instance runners for this project"
 msgstr ""
 
 msgid "Enable integration"
@@ -26752,6 +26662,9 @@ msgstr ""
 msgid "Failed to load the Web IDE"
 msgstr ""
 
+msgid "Failed to load the compliance violation. Refresh the page and try again."
+msgstr ""
+
 msgid "Failed to load work items. Please try again."
 msgstr ""
 
@@ -26876,6 +26789,9 @@ msgid "Failed to update compliance requirement"
 msgstr ""
 
 msgid "Failed to update compliance requirement control. Error: %{error_message}"
+msgstr ""
+
+msgid "Failed to update compliance violation status. Please try again later."
 msgstr ""
 
 msgid "Failed to update destination status. Please try again."
@@ -27245,7 +27161,7 @@ msgstr ""
 msgid "File size exceeds preview limit."
 msgstr ""
 
-msgid "File suppressed by a .gitattributes entry, the file's encoding is unsupported, or the file size exceeds the limit."
+msgid "File suppressed by a .gitattributes entry or the file's encoding is unsupported."
 msgstr ""
 
 msgid "File too large. Secure files must be less than %{limit} MB."
@@ -30380,9 +30296,6 @@ msgstr ""
 msgid "Group Git LFS status:"
 msgstr ""
 
-msgid "Group Name"
-msgstr ""
-
 msgid "Group Owner must have signed in with SAML before enabling Group Managed Accounts"
 msgstr ""
 
@@ -30480,6 +30393,9 @@ msgid "Group membership expiration date removed"
 msgstr ""
 
 msgid "Group milestone"
+msgstr ""
+
+msgid "Group name"
 msgstr ""
 
 msgid "Group name (your organization)"
@@ -32126,6 +32042,9 @@ msgstr[1] ""
 msgid "IdentityVerification|A code has already been sent to this email address. Check your spam folder or enter another email address."
 msgstr ""
 
+msgid "IdentityVerification|A new code has been sent to your updated email address."
+msgstr ""
+
 msgid "IdentityVerification|A new code has been sent."
 msgstr ""
 
@@ -32265,6 +32184,9 @@ msgid "IdentityVerification|The code has expired. Send a new code and try again.
 msgstr ""
 
 msgid "IdentityVerification|The code is incorrect. Enter it again, or send a new code."
+msgstr ""
+
+msgid "IdentityVerification|Update email"
 msgstr ""
 
 msgid "IdentityVerification|Verification code"
@@ -33662,9 +33584,6 @@ msgstr ""
 msgid "Integrations|Confirm %{type} exclusion removal"
 msgstr ""
 
-msgid "Integrations|Connected integration accounts"
-msgstr ""
-
 msgid "Integrations|Connection details"
 msgstr ""
 
@@ -33672,9 +33591,6 @@ msgid "Integrations|Connection failed. Check your integration settings."
 msgstr ""
 
 msgid "Integrations|Connection successful."
-msgstr ""
-
-msgid "Integrations|Could not authorize integration account nickname. Try again!"
 msgstr ""
 
 msgid "Integrations|Create new issue in Jira"
@@ -33755,9 +33671,6 @@ msgstr ""
 msgid "Integrations|Instance-level integration management"
 msgstr ""
 
-msgid "Integrations|Integration accounts"
-msgstr ""
-
 msgid "Integrations|Integration cannot be reset."
 msgstr ""
 
@@ -33768,9 +33681,6 @@ msgid "Integrations|Issues created in Jira are shown here once you have created 
 msgstr ""
 
 msgid "Integrations|Keep your PHP dependencies updated on Packagist."
-msgstr ""
-
-msgid "Integrations|Manage your integration accounts in GitLab. Use these connected integrations to perform actions in GitLab."
 msgstr ""
 
 msgid "Integrations|Mattermost slash commands"
@@ -33867,9 +33777,6 @@ msgid "Integrations|You can close this window."
 msgstr ""
 
 msgid "Integrations|You can use this alias in your Slack commands"
-msgstr ""
-
-msgid "Integrations|You do not have any connected integration accounts."
 msgstr ""
 
 msgid "Integrations|You haven't activated any integrations yet."
@@ -36028,9 +35935,6 @@ msgstr ""
 msgid "Key features"
 msgstr ""
 
-msgid "Key length should be at least 2048 bits."
-msgstr ""
-
 msgid "Key:"
 msgstr ""
 
@@ -37356,9 +37260,6 @@ msgstr ""
 msgid "List your Gitea repositories"
 msgstr ""
 
-msgid "Load %{count} more"
-msgstr ""
-
 msgid "Load GLQL view"
 msgstr ""
 
@@ -37369,9 +37270,6 @@ msgid "Load more users"
 msgstr ""
 
 msgid "Loading"
-msgstr ""
-
-msgid "Loading %{count} more..."
 msgstr ""
 
 msgid "Loading %{name}"
@@ -41648,9 +41546,6 @@ msgstr ""
 msgid "No more than %{max_work_items} work items can be modified at the same time."
 msgstr ""
 
-msgid "No more than %{max_work_items} work items can be moved at the same time"
-msgstr ""
-
 msgid "No more than %{max_work_items} work items can be updated at the same time"
 msgstr ""
 
@@ -43439,9 +43334,6 @@ msgid "One or more of your personal access tokens have expired."
 msgstr ""
 
 msgid "One or more of your personal access tokens will expire in %{days_to_expire} days or less:"
-msgstr ""
-
-msgid "One-time password authenticator (OTP)"
 msgstr ""
 
 msgid "One-time password authenticator has been deleted!"
@@ -48466,9 +48358,6 @@ msgstr ""
 msgid "Project ID"
 msgstr ""
 
-msgid "Project Name"
-msgstr ""
-
 msgid "Project Security Status"
 msgstr ""
 
@@ -51427,9 +51316,6 @@ msgstr ""
 msgid "Register a one-time password authenticator or a WebAuthn device first."
 msgstr ""
 
-msgid "Register authenticator"
-msgstr ""
-
 msgid "Register device"
 msgstr ""
 
@@ -53241,9 +53127,6 @@ msgstr ""
 msgid "Runners|Configuration"
 msgstr ""
 
-msgid "Runners|Container"
-msgstr ""
-
 msgid "Runners|Containers"
 msgstr ""
 
@@ -53477,15 +53360,6 @@ msgstr ""
 msgid "Runners|Instance runners are disabled."
 msgstr ""
 
-msgid "Runners|Instance runners are turned off"
-msgstr ""
-
-msgid "Runners|Instance runners are turned off for this project. Turn them on to use them."
-msgstr ""
-
-msgid "Runners|Instance runners are turned off in the group settings."
-msgstr ""
-
 msgid "Runners|Instance runners will be disabled for all projects and subgroups in this group."
 msgstr ""
 
@@ -53588,7 +53462,7 @@ msgstr ""
 msgid "Runners|No group runners found"
 msgstr ""
 
-msgid "Runners|No instance runners found"
+msgid "Runners|No instance runners found."
 msgstr ""
 
 msgid "Runners|No jobs have been run by group runners assigned to this group in the past 3 hours."
@@ -53658,9 +53532,6 @@ msgid "Runners|Online"
 msgstr ""
 
 msgid "Runners|Only administrators can view this."
-msgstr ""
-
-msgid "Runners|Operating System"
 msgstr ""
 
 msgid "Runners|Operating systems"
@@ -54049,9 +53920,6 @@ msgstr[1] ""
 msgid "Runners|This group currently has no stale runners."
 msgstr ""
 
-msgid "Runners|This instance does not have any instance runners yet."
-msgstr ""
-
 msgid "Runners|This may not be needed if you manage your runner as a %{linkStart}system or user service%{linkEnd}."
 msgstr ""
 
@@ -54104,9 +53972,6 @@ msgid "Runners|Top projects consuming runners"
 msgstr ""
 
 msgid "Runners|Turn on group runners for this project"
-msgstr ""
-
-msgid "Runners|Turn on instance runners for this project"
 msgstr ""
 
 msgid "Runners|UTC Time"
@@ -54166,9 +54031,6 @@ msgstr ""
 msgid "Runners|View installation instructions"
 msgstr ""
 
-msgid "Runners|View instructions in %{helpLink}."
-msgstr ""
-
 msgid "Runners|View metrics"
 msgstr ""
 
@@ -54218,9 +54080,6 @@ msgid "Runners|Zone is required."
 msgstr ""
 
 msgid "Runners|Zone must have the right format."
-msgstr ""
-
-msgid "Runners|documentation"
 msgstr ""
 
 msgid "Runner|1 day selected"
@@ -54285,9 +54144,6 @@ msgstr ""
 msgid "SAML single sign-on for %{group_name}"
 msgstr ""
 
-msgid "SAML|Please, reload the page and sign in again, if necessary. To avoid data loss, if you have unsaved edits, dismiss the modal and copy the unsaved text before refreshing the page."
-msgstr ""
-
 msgid "SAML|Sign in to %{groupName}"
 msgstr ""
 
@@ -54307,6 +54163,9 @@ msgid "SAML|To allow %{strongOpen}%{group_name}%{strongClose} to manage your Git
 msgstr ""
 
 msgid "SAML|Your SAML session has expired"
+msgstr ""
+
+msgid "SAML|Your SAML session has expired. Please, reload the page and sign in again, if necessary."
 msgstr ""
 
 msgid "SAML|Your organization's SSO has been connected to your GitLab account"
@@ -56239,9 +56098,6 @@ msgid "SecurityLabels|Name"
 msgstr ""
 
 msgid "SecurityLabels|Name is required"
-msgstr ""
-
-msgid "SecurityLabels|Save changes"
 msgstr ""
 
 msgid "SecurityLabels|Security labels"
@@ -59030,10 +58886,10 @@ msgstr ""
 msgid "Session ID"
 msgstr ""
 
-msgid "SessionExpire|Please, sign in again. To avoid data loss, if you have unsaved edits, dismiss the modal and copy the unsaved text before sign in again."
+msgid "SessionExpire|Your session has expired"
 msgstr ""
 
-msgid "SessionExpire|Your session has expired"
+msgid "SessionExpire|Your session has expired. Please, sign in again."
 msgstr ""
 
 msgid "Session|There was a error loading the user verification challenge. Refresh to try again."
@@ -66351,9 +66207,6 @@ msgstr ""
 msgid "Unable to load the merge request widget. Try reloading the page."
 msgstr ""
 
-msgid "Unable to load the next page."
-msgstr ""
-
 msgid "Unable to load user list. Reload the page and try again."
 msgstr ""
 
@@ -66423,7 +66276,7 @@ msgstr ""
 msgid "Unassign all"
 msgstr ""
 
-msgid "Unassign comment author"
+msgid "Unassign from commenting user"
 msgstr ""
 
 msgid "Unassigned"
@@ -67424,9 +67277,6 @@ msgstr ""
 msgid "Used"
 msgstr ""
 
-msgid "Used by"
-msgstr ""
-
 msgid "Used by %d package"
 msgid_plural "Used by %d packages"
 msgstr[0] ""
@@ -67484,9 +67334,6 @@ msgid "User OAuth applications"
 msgstr ""
 
 msgid "User Settings"
-msgstr ""
-
-msgid "User account deletion will be delayed for 7 days"
 msgstr ""
 
 msgid "User and IP rate limits"
@@ -69240,9 +69087,6 @@ msgstr ""
 msgid "VulnerabilityExport|Vulnerability"
 msgstr ""
 
-msgid "VulnerabilityExport|Vulnerability ID"
-msgstr ""
-
 msgid "VulnerabilityManagement|%{statusStart}Confirmed%{statusEnd} · %{timeago} by %{user}"
 msgstr ""
 
@@ -69520,9 +69364,6 @@ msgid "Vulnerability|Detection method"
 msgstr ""
 
 msgid "Vulnerability|Enter the associated CVE or CWE entries for this vulnerability."
-msgstr ""
-
-msgid "Vulnerability|Error fetching dependency paths. Please try again."
 msgstr ""
 
 msgid "Vulnerability|Evidence"
@@ -70768,19 +70609,10 @@ msgstr ""
 msgid "WorkItems|Ancestors not available"
 msgstr ""
 
-msgid "WorkItems|Blocked/Blocking"
-msgstr ""
-
 msgid "WorkItems|Display options"
 msgstr ""
 
-msgid "WorkItems|Fields"
-msgstr ""
-
 msgid "WorkItems|Open items in side panel"
-msgstr ""
-
-msgid "WorkItems|Options applied to all views"
 msgstr ""
 
 msgid "WorkItems|Your preferences"
@@ -72626,6 +72458,9 @@ msgid "You do not have permissions to run the import."
 msgstr ""
 
 msgid "You don't have any WebAuthn devices registered yet."
+msgstr ""
+
+msgid "You don't have any active chat names."
 msgstr ""
 
 msgid "You don't have any applications."

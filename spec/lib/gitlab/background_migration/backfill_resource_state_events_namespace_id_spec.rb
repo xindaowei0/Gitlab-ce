@@ -44,11 +44,7 @@ RSpec.describe Gitlab::BackgroundMigration::BackfillResourceStateEventsNamespace
     )
   end
 
-  let(:user) do
-    table(:users).create!(username: 'john_doe', email: 'johndoe@gitlab.com', projects_limit: 2,
-      organization_id: organization.id)
-  end
-
+  let(:user) { table(:users).create!(username: 'john_doe', email: 'johndoe@gitlab.com', projects_limit: 2) }
   let(:epic) do
     table(:epics).create!(
       iid: 1,

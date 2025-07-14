@@ -124,6 +124,34 @@ build-cng:
     # use larger runner for complex rails build jobs
     HIGH_CAPACITY_RUNNER_TAG: e2e
 
+dotenv-vars:
+  stage: test
+  needs:
+    - job: build-cng-env
+  script:
+    - echo "JOB_WITH_ARTIFACTS=$CI_JOB_NAME" >> variables.env
+    - echo "JOB_WITH_ARTIFACTS_ID=$CI_JOB_ID" >> variables.env
+    - echo $JOB_WITH_ARTIFACTS
+    - echo $JOB_WITH_ARTIFACTS_ID
+    - echo $CI_PROJECT_NAMESPACE
+    - cat variables.env
+  artifacts:
+    paths:
+      - qa/performance_test/
+      - variables.env
+    expire_in: 5d
+    reports:
+      dotenv: variables.env
+  allow_failure: true
+  rules:
+    - if: $CI_PROJECT_NAMESPACE =~ /^gitlab-org\/security.*/
+      when: never
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_PROJECT_NAMESPACE =~ /^gitlab-org?($|\/)/'
+      when: always
+    - if: $CI_COMMIT_BRANCH == "main"
+      when: always
+    - when: never
+
 # ==========================================
 # Test stage
 # ==========================================
@@ -166,8 +194,34 @@ cng-qa-min-redis-version:
       export EXTRA_DEPLOY_VALUES="--set redis.image.tag=${redis_version%.*}"
     - !reference [.cng-test, before_script]
   rules:
-    - !reference [.rules:test:mr-code-patterns, rules]  # run validation for minimal supported redis version only on application code changes
+    - !reference [.rules:test:mr-code-patterns, rules] # run validation for minimal supported redis version only on application code changes
     - *default-branch
+
+run-cpt-tests:
+  stage: test
+  needs:
+    - job: dotenv-vars
+      artifacts: true
+  trigger:
+    project: gitlab-org/quality/component-performance-testing
+    branch: main
+    strategy: depend
+    forward:
+      pipeline_variables: true
+      yaml_variables: true
+  allow_failure: true
+  variables:
+    JOB_WITH_ARTIFACTS: $JOB_WITH_ARTIFACTS
+    JOB_WITH_ARTIFACTS_ID: $JOB_WITH_ARTIFACTS_ID
+    PROJECT_ID: $CI_PROJECT_ID
+    PARENT_PIPELINE_COMMIT_BRANCH: $CI_COMMIT_BRANCH
+    PARENT_PIPELINE_SOURCE: $CI_PIPELINE_SOURCE
+    COMPONENT_MR_CI_COMMIT_SHA: $CI_COMMIT_SHORT_SHA
+    COMPONENT_SERVICE_NAME: "<TBD>"
+    TEST_FILE_LOCATION: "qa/performance_tests/k6_test"
+    GITLAB_HELM_CHART_REF: # GitLab Charts SHA which will be used to install CNG
+    RUN_ON_CNG: true
+    DATA_SEEDER_FILE_NAME: <TBD> # Data seeder file name avaialable at `ee/db/seeds/data_seeder/your_seed_file.rb` in GitLab repo
 
 # ==========================================
 # Post test stage
