@@ -57,11 +57,7 @@ namespace :admin do
     put 'renew', on: :member
   end
 
-  resources :groups, only: [:index, :new, :create] do
-    collection do
-      get :active, :inactive, to: 'groups#index'
-    end
-  end
+  resources :groups, only: [:index, :new, :create]
 
   resources :organizations, only: [:index]
 
@@ -123,11 +119,7 @@ namespace :admin do
 
   resource :system_info, controller: 'system_info', only: [:show]
 
-  resources :projects, only: [:index] do
-    collection do
-      get :active, :inactive, to: 'projects#index'
-    end
-  end
+  resources :projects, only: [:index]
 
   resources :usage_trends, only: :index
   resource :dev_ops_reports, controller: 'dev_ops_report', only: :show

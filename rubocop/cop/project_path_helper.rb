@@ -29,7 +29,7 @@ module RuboCop
 
           replacement = "#{helper_name}(#{arguments.map(&:source).join(', ')})"
 
-          corrector.replace(node, replacement)
+          corrector.replace(node.source_range, replacement)
         end
       end
 
