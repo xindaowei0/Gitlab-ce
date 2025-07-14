@@ -25,10 +25,7 @@ module WebHooks
 
     private
 
-    def after_destroy(web_hook)
-      WebHooks::LogDestroyWorker.perform_async({ 'hook_id' => web_hook.id })
-      Gitlab::AppLogger.info(log_message(web_hook))
-
+    def after_destroy(_web_hook)
       success({ async: false })
     end
 
