@@ -25,6 +25,14 @@ Doorkeeper::OpenidConnect.configure do
 
   expiration Gitlab.config.oidc_provider.openid_id_token_expire_in_seconds
 
+  # Ensure OIDC discovery URLs match the request protocol to prevent
+  # HTTP clients from receiving HTTPS jwks_uri that they cannot access
+  discovery_url_options do |request|
+    {
+      jwks: { protocol: request.ssl? ? :https : :http }
+    }
+  end
+
   claims do
     with_options scope: :openid do |o|
       o.claim(:sub_legacy, response: [:id_token, :user_info]) do |user|
