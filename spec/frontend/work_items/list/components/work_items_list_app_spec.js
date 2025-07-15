@@ -46,6 +46,7 @@ import {
   TOKEN_TYPE_UPDATED,
 } from '~/vue_shared/components/filtered_search_bar/constants';
 import IssuableList from '~/vue_shared/issuable/list/components/issuable_list_root.vue';
+import WorkItemUserPreferences from '~/work_items/components/shared/work_item_list_preferences.vue';
 import CreateWorkItemModal from '~/work_items/components/create_work_item_modal.vue';
 import WorkItemsListApp from '~/work_items/pages/work_items_list_app.vue';
 import getWorkItemStateCountsQuery from 'ee_else_ce/work_items/graphql/list/get_work_item_state_counts.query.graphql';
@@ -111,6 +112,7 @@ describeSkipVue3(skipReason, () => {
   const findBulkEditStartButton = () => wrapper.find('[data-testid="bulk-edit-start-button"]');
   const findBulkEditSidebar = () => wrapper.findComponent(WorkItemBulkEditSidebar);
   const findWorkItemListHeading = () => wrapper.findComponent(WorkItemListHeading);
+  const findWorkItemUserPreferences = () => wrapper.findComponent(WorkItemUserPreferences);
 
   const mountComponent = ({
     provide = {},
@@ -726,122 +728,30 @@ describeSkipVue3(skipReason, () => {
           await waitForPromises();
         });
 
-        it.each`
-          message              | shouldOpenItemsInSidePanel | drawerExists
-          ${'is rendered'}     | ${true}                    | ${true}
-          ${'is not rendered'} | ${false}                   | ${false}
-        `(
-          '$message when shouldOpenItemsInSidePanel is $shouldOpenItemsInSidePanel',
-          async ({ shouldOpenItemsInSidePanel, drawerExists }) => {
-            const mockHandler = jest.fn().mockResolvedValue({
-              data: {
-                currentUser: {
-                  id: 'gid://gitlab/User/1',
-                  userPreferences: {
-                    workItemsDisplaySettings: { shouldOpenItemsInSidePanel },
-                  },
-                  workItemPreferences: {
-                    displaySettings: { hiddenMetadataKeys: [] },
-                  },
-                },
-              },
-            });
+        it('is rendered when feature is enabled', () => {
+          expect(findDrawer().exists()).toBe(true);
+        });
 
-            mountComponent({
-              mockPreferencesHandler: mockHandler,
-              provide: {
-                glFeatures: {
-                  workItemViewForIssues: false,
-                  epicsListDrawer: false,
-                  issuesListDrawer: true,
-                },
-                isSignedIn: true,
-              },
-            });
-
-            await waitForPromises();
-
-            expect(findDrawer().exists()).toBe(drawerExists);
-          },
-        );
         describe('display settings', () => {
-          it('passes hiddenMetadataKeys to IssuableList', async () => {
-            const mockHandler = jest.fn().mockResolvedValue({
-              data: {
-                currentUser: {
-                  id: 'gid://gitlab/User/1',
-                  userPreferences: {
-                    workItemsDisplaySettings: { shouldOpenItemsInSidePanel: true },
-                  },
-                  workItemPreferences: {
-                    displaySettings: { hiddenMetadataKeys: ['labels', 'milestone'] },
-                  },
-                },
-              },
-            });
-
-            mountComponent({ mockPreferencesHandler: mockHandler });
+          it('updates displaySettings when displaySettingsChanged event is emitted', async () => {
+            mountComponent();
             await waitForPromises();
 
-            expect(findIssuableList().props('hiddenMetadataKeys')).toEqual(['labels', 'milestone']);
+            const newSettings = { shouldOpenItemsInSidePanel: false };
+            findWorkItemUserPreferences().vm.$emit('displaySettingsChanged', newSettings);
+            await nextTick();
+
+            expect(findWorkItemUserPreferences().props('displaySettings')).toEqual(newSettings);
           });
 
-          it('passes hiddenMetadataKeys to IssueCardTimeInfo', async () => {
-            const mockHandler = jest.fn().mockResolvedValue({
-              data: {
-                currentUser: {
-                  id: 'gid://gitlab/User/1',
-                  userPreferences: {
-                    workItemsDisplaySettings: { shouldOpenItemsInSidePanel: true },
-                  },
-                  workItemPreferences: {
-                    displaySettings: { hiddenMetadataKeys: ['dates', 'milestone'] },
-                  },
-                },
-              },
-            });
-
-            mountComponent({ mockPreferencesHandler: mockHandler });
-            await waitForPromises();
-
-            expect(findIssueCardTimeInfo().props('hiddenMetadataKeys')).toEqual([
-              'dates',
-              'milestone',
-            ]);
-          });
-
-          describe('workItemDrawerEnabled', () => {
-            it('does not render drawer when shouldOpenItemsInSidePanel is false', async () => {
+          describe('workItemDrawerEnabled with display settings', () => {
+            it('returns false when shouldOpenItemsInSidePanel is false', async () => {
               const mockHandler = jest.fn().mockResolvedValue({
                 data: {
                   currentUser: {
                     id: 'gid://gitlab/User/1',
                     userPreferences: {
                       workItemsDisplaySettings: { shouldOpenItemsInSidePanel: false },
-                    },
-                    workItemPreferences: {
-                      displaySettings: { hiddenMetadataKeys: [] },
-                    },
-                  },
-                },
-              });
-
-              mountComponent({ mockPreferencesHandler: mockHandler });
-              await waitForPromises();
-
-              expect(findDrawer().exists()).toBe(false);
-            });
-
-            it('renders drawer when shouldOpenItemsInSidePanel is true and feature is enabled', async () => {
-              const mockHandler = jest.fn().mockResolvedValue({
-                data: {
-                  currentUser: {
-                    id: 'gid://gitlab/User/1',
-                    userPreferences: {
-                      workItemsDisplaySettings: { shouldOpenItemsInSidePanel: true },
-                    },
-                    workItemPreferences: {
-                      displaySettings: { hiddenMetadataKeys: [] },
                     },
                   },
                 },
@@ -850,16 +760,15 @@ describeSkipVue3(skipReason, () => {
               mountComponent({
                 mockPreferencesHandler: mockHandler,
                 provide: {
-                  glFeatures: {
-                    workItemViewForIssues: false,
-                    epicsListDrawer: false,
-                    issuesListDrawer: true,
-                  },
+                  glFeatures: { workItemViewForIssues: true },
+                  isSignedIn: true,
                 },
               });
-              await waitForPromises();
 
-              expect(findDrawer().exists()).toBe(true);
+              await waitForPromises();
+              await nextTick();
+
+              expect(findIssuableList().props('preventRedirect')).toBe(false);
             });
           });
         });

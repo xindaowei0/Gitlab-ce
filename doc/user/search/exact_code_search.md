@@ -36,24 +36,13 @@ to search for code in all GitLab or in a specific project.
 Exact code search is powered by [Zoekt](https://github.com/sourcegraph/zoekt)
 and is used by default in groups where the feature is enabled.
 
-## Use exact code search
+## Enable exact code search
 
-Prerequisites:
-
-- Exact code search must be enabled:
-  - For [GitLab.com](../../subscriptions/gitlab_com/_index.md),
-    exact code search is enabled by default in paid subscriptions.
-  - For [GitLab Self-Managed](../../subscriptions/self_managed/_index.md), an administrator must
-    [install Zoekt](../../integration/exact_code_search/zoekt.md#install-zoekt) and
-    [enable exact code search](../../integration/exact_code_search/zoekt.md#enable-exact-code-search).
-
-To use exact code search:
-
-1. On the left sidebar, select **Search or go to**.
-1. In the search box, enter your search term.
-1. On the left sidebar, select **Code**.
-
-You can also use exact code search in a project or group.
+- For [GitLab.com](../../subscriptions/gitlab_com/_index.md),
+  exact code search is enabled in paid subscriptions.
+- For [GitLab Self-Managed](../../subscriptions/self_managed/_index.md), an administrator must
+  [install Zoekt](../../integration/exact_code_search/zoekt.md#install-zoekt) and
+  [enable exact code search](../../integration/exact_code_search/zoekt.md#enable-exact-code-search).
 
 In user preferences, you can [disable exact code search](../profile/preferences.md#disable-exact-code-search)
 to use [advanced search](advanced_search.md) instead.
@@ -63,7 +52,7 @@ to use [advanced search](advanced_search.md) instead.
 Scopes describe the type of data you're searching.
 The following scopes are available for exact code search:
 
-| Scope | Global <sup>1</sup> <sup>2</sup>   | Group                                       | Project |
+| Scope | Global <sup>1</sup>                | Group                                       | Project |
 |-------|:----------------------------------:|:-------------------------------------------:|:-------:|
 | Code  | {{< icon name="dash-circle" >}} No | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes |
 
@@ -72,7 +61,6 @@ The following scopes are available for exact code search:
 1. An administrator can [disable global search scopes](_index.md#disable-global-search-scopes).
    On GitLab Self-Managed, an administrator can enable global search
    with the [`zoekt_cross_namespace_search`](exact_code_search.md#global-code-search) feature flag.
-1. On GitLab.com, global search is not enabled.
 
 ## Zoekt search API
 

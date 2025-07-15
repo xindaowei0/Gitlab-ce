@@ -92,7 +92,7 @@ class ProfilesController < Profiles::ApplicationController
       :location,
       :mastodon,
       :name,
-      :user_detail_organization,
+      :organization,
       :private_profile,
       :pronouns,
       :pronunciation,

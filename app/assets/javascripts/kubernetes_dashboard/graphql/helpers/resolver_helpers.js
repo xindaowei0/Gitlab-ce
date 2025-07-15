@@ -135,15 +135,19 @@ export const watchWorkloadItems = async ({
 
   updateStatus(connectionStatus.connecting);
 
-  const watchId = namespace ? `${queryField}-n-${namespace}` : `${queryField}-all-namespaces`;
-  const cacheParams = {
-    updateQueryCache,
-    updateConnectionStatusFn: updateStatus,
-  };
+  if (gon?.features?.useWebsocketForK8sWatch && watchParams) {
+    const watchId = namespace ? `${queryField}-n-${namespace}` : `${queryField}-all-namespaces`;
+    const cacheParams = {
+      updateQueryCache,
+      updateConnectionStatusFn: updateStatus,
+    };
 
-  try {
-    await subscribeToSocket({ watchId, watchParams, cacheParams, config });
-  } catch {
+    try {
+      await subscribeToSocket({ watchId, watchParams, cacheParams, config });
+    } catch {
+      await watchFunction();
+    }
+  } else {
     await watchFunction();
   }
 };

@@ -12,7 +12,6 @@ class Namespace < ApplicationRecord
   include Namespaces::Traversal::Recursive
   include Namespaces::Traversal::Linear
   include Namespaces::Traversal::Cached
-  include Namespaces::Traversal::Traversable
   include Namespaces::AdjournedDeletable
   include EachBatch
   include BlocksUnsafeSerialization
@@ -371,6 +370,10 @@ class Namespace < ApplicationRecord
       Gitlab::Utils::Uniquify.new.string(path) { |s| limited_to.find_by_path_or_name(s) || ProjectSetting.unique_domain_exists?(s) }
     end
 
+    def clean_name(value)
+      value.scan(Gitlab::Regex.group_name_regex_chars).join(' ')
+    end
+
     def reference_prefix
       User.reference_prefix
     end
@@ -430,16 +433,12 @@ class Namespace < ApplicationRecord
     !!namespace_settings&.archived?
   end
 
-  def self_or_ancestors_archived?
+  def self_or_ancestor_archived?
     if association(:namespace_settings_with_ancestors_inherited_settings).loaded?
       return !!namespace_settings_with_ancestors_inherited_settings&.archived
     end
 
-    self_and_ancestors(skope: Namespace).archived.exists?
-  end
-
-  def ancestors_archived?
-    ancestors.archived.exists?
+    self_and_ancestors.archived.exists?
   end
 
   def to_reference_base(from = nil, full: false, absolute_path: false)

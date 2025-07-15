@@ -7,8 +7,8 @@
 # Required environment variables: GITLAB_QA_ADMIN_ACCESS_TOKEN, GITLAB_QA_ACCESS_TOKEN, and GITLAB_ADDRESS
 #   - GITLAB_QA_ADMIN_ACCESS_TOKEN must have admin API access
 
-# Optional environment variables: DELETE_BEFORE - YYYY-MM-DD, YYYY-MM-DD HH:MM:SS, or YYYY-MM-DDT00:00:00Z
-#   - Set DELETE_BEFORE to only delete users that were created before a given date, otherwise defaults to 2 hours ago
+# Optional environment variables: DELETE_BEFORE (default: 1 day ago)
+#   - Set DELETE_BEFORE to only delete users that were created before a given date, otherwise defaults to 1 day ago
 
 # Run `rake delete_test_users`
 
@@ -38,14 +38,13 @@ module QA
       private
 
       def fetch_test_users
-        qa_users = fetch_resources("/users?search=qa-user-")
-        test_users = fetch_resources("/users?search=test-user-")
-        users = qa_users + test_users
+        users = fetch_resources("/users")
 
         users.select do |user|
           user[:username].start_with?('qa-user-', 'test-user-') \
             && user[:name].start_with?('QA User', 'QA Test') \
-            && @exclude_users.exclude?(user[:username])
+            && @exclude_users.exclude?(user[:username]) \
+            && Date.parse(user.fetch(:created_at, Date.today.to_s)) < @delete_before
         end
       end
 

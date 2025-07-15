@@ -624,25 +624,17 @@ RSpec.describe Ci::Processable, feature_category: :continuous_integration do
 
   describe 'manual_confirmation_message' do
     context 'when job is manual' do
-      subject(:job) { build(:ci_build, :manual, :with_manual_confirmation) }
+      subject { build(:ci_build, :manual, :with_manual_confirmation) }
 
       it 'return manual_confirmation from option' do
-        expect(job.manual_confirmation_message).to eq('Please confirm. Do you want to proceed?')
-      end
-
-      context "when job is not playable because it's archived" do
-        before do
-          allow(job).to receive(:archived?).and_return(true)
-        end
-
-        it { expect(job.manual_confirmation_message).to be_nil }
+        expect(subject.manual_confirmation_message).to eq('Please confirm. Do you want to proceed?')
       end
     end
 
     context 'when job is not manual' do
-      subject(:job) { build(:ci_build) }
+      subject { build(:ci_build) }
 
-      it { expect(job.manual_confirmation_message).to be_nil }
+      it { expect(subject.manual_confirmation_message).to be_nil }
     end
   end
 
@@ -742,29 +734,6 @@ RSpec.describe Ci::Processable, feature_category: :continuous_integration do
     it 'is a memoized Ci::JobRedisState record' do
       expect(processable.redis_state).to be_an_instance_of(Ci::JobRedisState)
       expect(processable.strong_memoized?(:redis_state)).to be(true)
-    end
-  end
-
-  describe '#enqueue_immediately?', :clean_gitlab_redis_shared_state do
-    let(:processable) { build_stubbed(:ci_processable, pipeline: pipeline) }
-
-    [true, false].each do |value|
-      context "when enqueue_immediately is set to #{value}" do
-        before do
-          processable.redis_state.enqueue_immediately = value
-        end
-
-        it { expect(processable.enqueue_immediately?).to be(value) }
-      end
-    end
-  end
-
-  describe '#set_enqueue_immediately!', :clean_gitlab_redis_shared_state do
-    let(:processable) { build_stubbed(:ci_processable, pipeline: pipeline) }
-
-    it 'changes enqueue_immediately to true' do
-      expect { processable.set_enqueue_immediately! }
-        .to change { processable.enqueue_immediately? }.to(true)
     end
   end
 end

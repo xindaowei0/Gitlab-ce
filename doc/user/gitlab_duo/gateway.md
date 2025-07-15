@@ -7,45 +7,28 @@ title: AI gateway
 
 The AI gateway is a standalone service that gives access to AI-native GitLab Duo features.
 
-GitLab operates an instance of the AI gateway, based in the cloud. This instance is used by:
+GitLab operates an instance of the AI gateway that is used by GitLab.com and GitLab
+Dedicated through the [Cloud Connector](../../development/cloud_connector/_index.md).
 
-- GitLab.com.
-- GitLab Self-Managed. For more information,
-  see how to [configure GitLab Duo on a GitLab Self-Managed instance](setup.md).
-- GitLab Dedicated.
+On GitLab Self-Managed, you can use either of the following:
 
-There is also a self-hosted AI gateway instance. You can use this instance on
-GitLab Self-Managed through [GitLab Duo Self-Hosted](../../administration/gitlab_duo_self_hosted/_index.md).
+- The GitLab-hosted AI gateway instance, based in the cloud.
+- The self-hosted AI gateway instance with
+  [GitLab Duo Self-Hosted](../../administration/gitlab_duo_self_hosted/_index.md).
 
 This page describes where the AI gateway is deployed, and answers questions about region selection, data routing, and data sovereignty.
 
 ## Region support
 
-### GitLab Self-Managed and GitLab Dedicated
+For GitLab Self-Managed and Dedicated customers, the ability to choose the region is planned for future implementation. Currently, the process for region selection is managed internally by GitLab.
 
-For GitLab Self-Managed and GitLab Dedicated customers, region selection
-is managed internally by GitLab.
+Runway, is currently not available to external customers. GitLab is working on expanding support to include GitLab Self-Managed instances in the future (Epic: [Expand Platform Engineering to more runtimes](https://gitlab.com/groups/gitlab-com/gl-infra/-/epics/1330)).
 
-[View the available regions](https://gitlab-com.gitlab.io/gl-infra/platform/runway/runwayctl/manifest.schema.html#spec_regions) in the [Runway](https://gitlab.com/gitlab-com/gl-infra/platform/runway) service manifest.
+[View the available regions](https://gitlab-com.gitlab.io/gl-infra/platform/runway/runwayctl/manifest.schema.html#spec_regions).
 
-Runway is the GitLab internal developer platform. It is not available to external
-customers. Support for improvements to GitLab Self-Managed instances is proposed in
-[epic 1330](https://gitlab.com/groups/gitlab-com/gl-infra/-/epics/1330).
+For GitLab.com customers, the current routing mechanism is based on the location of the GitLab instance, not the user's location. As GitLab.com is currently single-homed in `us-east1`, requests to the AI gateway are routed to us-east4 in almost all cases. This means that the routing may not always result in the absolute nearest deployment for every user.
 
-### GitLab.com
-
-For GitLab.com customers, the routing mechanism is based on the GitLab instance
-location, instead of the user's instance location.
-
-Because GitLab.com is currently single-homed in `us-east1`, requests to the AI gateway
-are routed to `us-east4` in almost all cases. This means that the routing might
-not always result in the absolute nearest deployment for every user.
-
-### Direct and indirect connections
-
-The IDE communicates directly with the AI gateway by default, bypassing the GitLab
-monolith. This direct connection improves routing efficiency. To change this, you can
-[configure direct and indirect connections](../project/repository/code_suggestions/_index.md#direct-and-indirect-connections).
+The IDE communicates directly with the AI gateway by default, bypassing the GitLab monolith. This direct connection improves routing efficiency. To change this, you can [configure direct and indirect connections](../project/repository/code_suggestions/_index.md#direct-and-indirect-connections).
 
 ### Automatic routing
 
@@ -53,8 +36,7 @@ GitLab leverages Cloudflare and Google Cloud Platform (GCP) load balancers to ro
 gateway requests to the nearest available deployment automatically. This routing
 mechanism prioritizes low latency and efficient processing of user requests.
 
-You cannot manually control this routing process. The system dynamically selects the
-optimal region based on factors like network conditions and server load.
+You cannot manually control this routing process. The system dynamically selects the optimal region based on factors like network conditions and server load.
 
 ### Tracing requests to specific regions
 

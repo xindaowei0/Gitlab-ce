@@ -29,7 +29,8 @@ module ContainerRegistry
 
           return false unless project.has_container_registry_protected_tag_rules?(
             action: 'delete',
-            access_level: project.team.max_member_access(current_user.id)
+            access_level: project.team.max_member_access(current_user.id),
+            include_immutable: false
           )
 
           project.has_container_registry_tags?
