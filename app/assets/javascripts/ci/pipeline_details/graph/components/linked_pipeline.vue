@@ -155,12 +155,12 @@ export default {
     },
     label() {
       if (this.parentPipeline) {
-        return __('parent');
+        return __('Parent');
       }
       if (this.isChildPipeline) {
-        return __('child');
+        return __('Child');
       }
-      return __('multi-project');
+      return __('Multi-project');
     },
     parentPipeline() {
       return this.isUpstream && !this.isMultiProject;

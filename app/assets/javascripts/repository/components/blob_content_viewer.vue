@@ -99,7 +99,7 @@ export default {
         if (this.isTooLarge) {
           this.trackEvent(EVENT_FILE_SIZE_LIMIT_EXCEEDED, {
             label: this.blobInfo.language,
-            property: String(this.blobInfo.size),
+            property: this.blobInfo.size,
           });
         }
 
@@ -314,9 +314,7 @@ export default {
 
           await this.$nextTick();
           handleLocationHash(); // Ensures that we scroll to the hash when async content is loaded
-          if (type === SIMPLE_BLOB_VIEWER) {
-            eventHub.$emit('showBlobInteractionZones', this.blobInfo.path);
-          }
+          eventHub.$emit('showBlobInteractionZones', this.blobInfo.path);
         })
         .catch(() => this.displayError())
         .finally(() => {

@@ -13,9 +13,10 @@ title: Merge request reviews
 
 {{< /details >}}
 
-The merge request review process ensures that subject matter experts review your proposed changes
-before they are merged. Reviewers add review comments to merge requests, and [suggest changes](suggestions.md)
-the author can apply directly from the GitLab UI.
+Merge requests are the primary method of making changes to files in a GitLab project. After you
+[create a merge request](../creating_merge_requests.md) with your changes, add reviewers to check
+your work. Reviewers leave review comments on your merge request, including suggestions for improvements
+you can apply from the GitLab user interface.
 
 Reviewers can use any of these tools to review a merge request:
 
@@ -23,10 +24,6 @@ Reviewers can use any of these tools to review a merge request:
 - Visual Studio Code, with the
   [GitLab Workflow extension for VS Code](../../../../editor_extensions/visual_studio_code/_index.md).
 - A terminal window, with the [GitLab CLI](../../../../editor_extensions/gitlab_cli/_index.md).
-
-Approvals are one of several merge checks that ensure your merge request merges only when it's truly
-ready. Depending on your project configuration, reviewers can also block a merge request
-from merging by setting **Request changes**.
 
 GitLab Premium and Ultimate provide an **Assign reviewers** drawer with more information to help you
 find reviewers [who fulfill approval rules](#find-reviewers-who-fulfill-approval-rules):
@@ -51,9 +48,9 @@ For an overview, see [Merge request review](https://www.youtube.com/watch?v=2May
 
 ## Find merge requests to review
 
-Your [merge request homepage](../homepage.md) shows your merge requests in progress, and merge requests
-awaiting review from you. The merge requests you need to review are in the **Review requested** category.
-To see all merge requests that need your attention, use one of these methods:
+Merge requests that you need to review are in the **Review requested** category of the
+[merge request homepage](../../../../tutorials/merge_requests/homepage.md). To view all merge requests
+on the homepage, use one of these methods:
 
 - Press the <kbd>Shift</kbd> + <kbd>m</kbd> [keyboard shortcut](../../../shortcuts.md).
 - On the left sidebar, select **Merge requests** ({{< icon name="merge-request">}}).
@@ -246,7 +243,7 @@ You can also use the `/submit_review` [quick action](../../quick_actions.md) in 
 
 A reviewer [requesting changes](#submit-a-review) blocks a merge request from merging.
 When this happens, the merge request reports area shows the message
-**Change requests must be approved by the requesting user**. To unblock the merge request,
+**The change requests must be completed or resolved**. To unblock the merge request,
 the reviewer who requested changes should [re-review and approve](#re-request-a-review) the merge request.
 
 ### Remove a change request
@@ -269,7 +266,7 @@ To remove your change request without submitting a new review:
 1. Select **Code > Merge requests** and find your merge request.
 1. Select the title of the merge request to view it.
 1. On the merge request **Overview**, scroll to the merge request reports area.
-1. Next to **Change requests must be approved by the requesting user**, select **Remove**:
+1. Next to **The change requests must be completed or resolved**, select **Remove**:
 
    ![A merge request that is blocked because a user requested changes](img/remove_v17_8.png)
 
@@ -282,14 +279,14 @@ another user with permission to merge the merge request can override this check:
 1. Select **Code > Merge requests** and find your merge request.
 1. Select the title of the merge request to view it.
 1. On the merge request **Overview**, scroll to the merge request reports area.
-1. Next to **Change requests must be approved by the requesting user**, select **Bypass**:
+1. Next to **The change requests must be completed or resolved**, select **Bypass**:
 
    ![A merge request that is blocked because a user requested changes](img/bypass_v17_2.png)
 
 1. The merge reports area shows `Merge with caution: Override added`. To see which check a user
    bypassed, select **Expand merge checks** ({{< icon name="chevron-lg-down" >}}) and find the
    check that contains a warning ({{< icon name="status_warning" >}}) icon. In this example, the
-   author bypassed **Change requests must be approved by the requesting user**:
+   author bypassed **The change requests must be completed or resolved**:
 
    ![This merge request contains a bypassed check, and should be merged with caution.](img/status_warning_v17_4.png)
 

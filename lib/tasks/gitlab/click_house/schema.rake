@@ -109,12 +109,7 @@ namespace :gitlab do
 
       result = connection.select(query).dig(0, 'all_statements')
 
-      path_to_sql = Rails.root.join('db', 'click_house', "#{database}.sql")
-      if File.writable?(path_to_sql)
-        File.write(path_to_sql, result)
-      else
-        puts "File #{path_to_sql} is not writeable, skipping writing #{database}.sql"
-      end
+      File.write(Rails.root.join('db', 'click_house', "#{database}.sql"), result)
     end
   end
 end

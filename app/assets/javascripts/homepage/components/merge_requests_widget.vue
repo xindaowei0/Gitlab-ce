@@ -3,7 +3,6 @@ import { GlIcon, GlLink, GlBadge } from '@gitlab/ui';
 import timeagoMixin from '~/vue_shared/mixins/timeago';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import mergeRequestsWidgetMetadataQuery from '../graphql/queries/merge_requests_widget_metadata.query.graphql';
-import VisibilityChangeDetector from './visibility_change_detector.vue';
 
 export default {
   name: 'MergeRequestsWidget',
@@ -11,7 +10,6 @@ export default {
     GlIcon,
     GlLink,
     GlBadge,
-    VisibilityChangeDetector,
   },
   mixins: [timeagoMixin],
   inject: ['duoCodeReviewBotUsername'],
@@ -48,6 +46,9 @@ export default {
     },
   },
   computed: {
+    isLoadingMetadata() {
+      return this.$apollo.queries.metadata.loading;
+    },
     reviewRequestedCount() {
       return this.metadata.reviewRequestedMergeRequests?.count ?? '-';
     },
@@ -61,17 +62,12 @@ export default {
       return this.metadata?.assignedMergeRequests?.nodes?.[0]?.updatedAt ?? null;
     },
   },
-  methods: {
-    reload() {
-      this.$apollo.queries.metadata.refetch();
-    },
-  },
 };
 </script>
 
 <template>
-  <visibility-change-detector class="gl-border gl-rounded-lg gl-px-4 gl-py-1" @visible="reload">
-    <h4 class="gl-heading-4 gl-my-4 gl-flex gl-items-center gl-gap-2">
+  <div class="gl-border gl-rounded-lg gl-px-4 gl-py-1">
+    <h4 class="gl-flex gl-items-center gl-gap-2">
       <gl-icon name="merge-request" :size="16" />{{ __('Merge requests') }}
     </h4>
     <ul class="gl-list-none gl-p-0">
@@ -83,12 +79,14 @@ export default {
         >
           {{ __('Review requested') }}
           <gl-badge data-testid="review-requested-count">{{ reviewRequestedCount }}</gl-badge>
-          <span
-            v-if="reviewRequestedLastUpdatedAt"
-            data-testid="review-requested-last-updated-at"
-            class="gl-ml-auto gl-text-sm gl-text-subtle"
-            >{{ timeFormatted(reviewRequestedLastUpdatedAt) }}</span
-          >
+          <template v-if="!isLoadingMetadata">
+            <span
+              v-if="reviewRequestedLastUpdatedAt"
+              data-testid="review-requested-last-updated-at"
+              class="gl-ml-auto gl-text-sm gl-text-subtle"
+              >{{ timeFormatted(reviewRequestedLastUpdatedAt) }}</span
+            >
+          </template>
         </gl-link>
       </li>
       <li>
@@ -99,14 +97,16 @@ export default {
         >
           {{ __('Assigned to you') }}
           <gl-badge data-testid="assigned-count">{{ assignedCount }}</gl-badge>
-          <span
-            v-if="assignedLastUpdatedAt"
-            data-testid="assigned-last-updated-at"
-            class="gl-ml-auto gl-text-sm gl-text-subtle"
-            >{{ timeFormatted(assignedLastUpdatedAt) }}</span
-          >
+          <template v-if="!isLoadingMetadata">
+            <span
+              v-if="assignedLastUpdatedAt"
+              data-testid="assigned-last-updated-at"
+              class="gl-ml-auto gl-text-sm gl-text-subtle"
+              >{{ timeFormatted(assignedLastUpdatedAt) }}</span
+            >
+          </template>
         </gl-link>
       </li>
     </ul>
-  </visibility-change-detector>
+  </div>
 </template>

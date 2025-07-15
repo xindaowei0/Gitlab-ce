@@ -6,14 +6,16 @@ require_relative '../../../../../tooling/lib/tooling/mappings/graphql_base_type_
 RSpec.describe Tooling::Mappings::GraphqlBaseTypeMappings, feature_category: :tooling do
   # We set temporary folders, and those readers give access to those folder paths
   attr_accessor :foss_folder, :ee_folder, :jh_folder
-  attr_accessor :predictive_tests_file
+  attr_accessor :changed_files_file, :predictive_tests_file
 
-  let(:predictive_tests_pathname) { predictive_tests_file.path }
-  let(:instance) { described_class.new(changed_files, predictive_tests_pathname) }
-  let(:changed_files) { %w[changed_file1 changed_file2] }
+  let(:changed_files_pathname)           { changed_files_file.path }
+  let(:predictive_tests_pathname)        { predictive_tests_file.path }
+  let(:instance)                         { described_class.new(changed_files_pathname, predictive_tests_pathname) }
+  let(:changed_files_content)            { "changed_file1 changed_file2" }
   let(:predictive_tests_initial_content) { "previously_matching_spec.rb" }
 
   around do |example|
+    self.changed_files_file    = Tempfile.new('changed_files_file')
     self.predictive_tests_file = Tempfile.new('predictive_tests_file')
 
     Dir.mktmpdir('FOSS') do |foss_folder|
@@ -28,7 +30,9 @@ RSpec.describe Tooling::Mappings::GraphqlBaseTypeMappings, feature_category: :to
           begin
             example.run
           ensure
+            changed_files_file.close
             predictive_tests_file.close
+            changed_files_file.unlink
             predictive_tests_file.unlink
           end
         end
@@ -44,6 +48,7 @@ RSpec.describe Tooling::Mappings::GraphqlBaseTypeMappings, feature_category: :to
     })
 
     # We write into the temp files initially, to later check how the code modified those files
+    File.write(changed_files_pathname, changed_files_content)
     File.write(predictive_tests_pathname, predictive_tests_initial_content)
   end
 
@@ -51,7 +56,7 @@ RSpec.describe Tooling::Mappings::GraphqlBaseTypeMappings, feature_category: :to
     subject { instance.execute }
 
     context 'when no GraphQL files were changed' do
-      let(:changed_files) { [] }
+      let(:changed_files_content) { '' }
 
       it 'does not change the output file' do
         expect { subject }.not_to change { File.read(predictive_tests_pathname) }
@@ -59,11 +64,11 @@ RSpec.describe Tooling::Mappings::GraphqlBaseTypeMappings, feature_category: :to
     end
 
     context 'when some GraphQL files were changed' do
-      let(:changed_files) do
+      let(:changed_files_content) do
         [
           "#{foss_folder}/my_graphql_file.rb",
           "#{foss_folder}/my_other_graphql_file.rb"
-        ]
+        ].join(' ')
       end
 
       context 'when none of those GraphQL types are included in other GraphQL types' do
@@ -115,12 +120,12 @@ RSpec.describe Tooling::Mappings::GraphqlBaseTypeMappings, feature_category: :to
     end
 
     context 'when GraphQL files were changed' do
-      let(:changed_files) do
+      let(:changed_files_content) do
         [
           "#{foss_folder}/my_graphql_file.rb",
           "#{foss_folder}/my_other_graphql_file.rb",
           "#{foss_folder}/another_file.erb"
-        ]
+        ].join(' ')
       end
 
       it 'returns the path to the GraphQL files' do
@@ -132,7 +137,7 @@ RSpec.describe Tooling::Mappings::GraphqlBaseTypeMappings, feature_category: :to
     end
 
     context 'when files are deleted' do
-      let(:changed_files) { ["#{foss_folder}/deleted.rb"] }
+      let(:changed_files_content) { "#{foss_folder}/deleted.rb" }
 
       it 'returns an empty array' do
         expect(subject).to be_empty

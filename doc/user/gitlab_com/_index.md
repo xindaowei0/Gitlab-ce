@@ -457,9 +457,8 @@ documentation.
 
 When a request is rate limited, GitLab responds with a `429` status
 code. The client should wait before attempting the request again. There
-may also be informational headers with this response detailed in
-[rate limiting responses](#rate-limiting-responses). Rate limiting responses
-for the Projects, Groups, and Users APIs do not include informational headers.
+are also informational headers with this response detailed in
+[rate limiting responses](#rate-limiting-responses).
 
 The following table describes the rate limits for GitLab.com:
 

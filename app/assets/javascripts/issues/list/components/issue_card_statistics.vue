@@ -28,48 +28,47 @@ export default {
     upvotes() {
       return this.issue.upvotes || findAwardEmojiWidget(this.issue)?.upvotes;
     },
-    buttonResetClasses() {
-      return '!gl-cursor-default gl-border-none gl-bg-transparent gl-p-0 focus-visible:gl-focus-inset';
-    },
   },
 };
 </script>
 
 <template>
-  <ul class="gl-contents gl-list-none">
-    <li v-if="upvotes" class="gl-hidden sm:gl-mr-2 sm:gl-inline-block">
-      <button
-        v-gl-tooltip
-        :title="__('Upvotes')"
-        data-testid="issuable-upvotes"
-        :class="buttonResetClasses"
-      >
-        <gl-icon name="thumb-up" />
-        {{ upvotes }}
-      </button>
-    </li>
-    <li v-if="downvotes" class="gl-hidden sm:gl-mr-2 sm:gl-inline-block">
-      <button
-        v-gl-tooltip
-        :title="__('Downvotes')"
-        data-testid="issuable-downvotes"
-        :class="buttonResetClasses"
-      >
-        <gl-icon name="thumb-down" />
-        {{ downvotes }}
-      </button>
-    </li>
-    <li v-if="closingMergeRequestsCount" class="gl-hidden sm:gl-mr-2 sm:gl-inline-block">
-      <button
-        v-gl-tooltip
-        :title="__('Related merge requests')"
-        data-testid="merge-requests"
-        :class="buttonResetClasses"
-      >
-        <gl-icon name="merge-request" />
-        {{ closingMergeRequestsCount }}
-      </button>
-    </li>
-    <slot></slot>
-  </ul>
+  <li class="!gl-mr-0 gl-contents">
+    <ul class="gl-contents gl-list-none">
+      <li v-if="upvotes">
+        <span
+          v-gl-tooltip
+          class="gl-hidden sm:gl-block"
+          :title="__('Upvotes')"
+          data-testid="issuable-upvotes"
+        >
+          <gl-icon name="thumb-up" />
+          {{ upvotes }}
+        </span>
+      </li>
+      <li v-if="downvotes">
+        <span
+          v-gl-tooltip
+          class="gl-hidden sm:gl-block"
+          :title="__('Downvotes')"
+          data-testid="issuable-downvotes"
+        >
+          <gl-icon name="thumb-down" />
+          {{ downvotes }}
+        </span>
+      </li>
+      <li v-if="closingMergeRequestsCount">
+        <span
+          v-gl-tooltip
+          class="gl-hidden sm:gl-block"
+          :title="__('Related merge requests')"
+          data-testid="merge-requests"
+        >
+          <gl-icon name="merge-request" />
+          {{ closingMergeRequestsCount }}
+        </span>
+      </li>
+      <slot></slot>
+    </ul>
+  </li>
 </template>
