@@ -8,7 +8,6 @@ class UserPreference < ApplicationRecord
   TIME_DISPLAY_FORMATS = { system: 0, non_iso_format: 1, iso_format: 2 }.freeze
 
   belongs_to :user
-  belongs_to :home_organization, class_name: "Organizations::Organization", optional: true
 
   scope :with_user, -> { joins(:user) }
   scope :gitpod_enabled, -> { where(gitpod_enabled: true) }
@@ -37,8 +36,6 @@ class UserPreference < ApplicationRecord
   validates :extensions_marketplace_opt_in_url, length: { maximum: 512 }
 
   validates :work_items_display_settings, json_schema: { filename: 'user_preference_work_items_display_settings' }
-
-  validate :user_belongs_to_home_organization, if: :home_organization_changed?
 
   attribute :dark_color_scheme_id, default: -> { Gitlab::CurrentSettings.default_dark_syntax_highlighting_theme }
   attribute :tab_width, default: -> { Gitlab::TabWidth::DEFAULT }
@@ -136,16 +133,6 @@ class UserPreference < ApplicationRecord
   end
 
   private
-
-  def user_belongs_to_home_organization
-    # If we don't ignore the default organization id below then all users need to have their corresponding entry
-    # with default organization id as organization id in the `organization_users` table.
-    # Otherwise, the user won't be able to set the default organization as the home organization.
-    return if home_organization.default?
-    return if home_organization.user?(user)
-
-    errors.add(:user, _("is not part of the given organization"))
-  end
 
   def notes_filter_field_for(resource)
     field_key =
