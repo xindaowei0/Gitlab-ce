@@ -1,0 +1,13 @@
+query userPreference($namespace: ID!, $work_item_type: WorkItemsTypeID!) {
+  currentUser {
+    workItemPreferences(namespacePath: $namespace, workItemTypeId: $work_item_type) {
+      sort
+      namespace {
+        fullPath
+      }
+      workItemType {
+        name
+      }
+    }
+  }
+}

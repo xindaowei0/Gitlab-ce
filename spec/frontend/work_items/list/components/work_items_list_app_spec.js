@@ -14,16 +14,14 @@ import EmptyStateWithoutAnyIssues from '~/issues/list/components/empty_state_wit
 import createMockApollo from 'helpers/mock_apollo_helper';
 import { describeSkipVue3, SkipReason } from 'helpers/vue3_conditional';
 import waitForPromises from 'helpers/wait_for_promises';
-import {
-  setSortPreferenceMutationResponse,
-  setSortPreferenceMutationResponseWithErrors,
-} from 'jest/issues/list/mock_data';
 import setWindowLocation from 'helpers/set_window_location_helper';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { STATUS_CLOSED, STATUS_OPEN } from '~/issues/constants';
 import { CREATED_DESC, UPDATED_DESC, urlSortParams } from '~/issues/list/constants';
-import setSortPreferenceMutation from '~/issues/list/queries/set_sort_preference.mutation.graphql';
 import getUserWorkItemsDisplaySettingsPreferences from '~/work_items/graphql/get_user_preferences.query.graphql';
+import namespaceWorkItemTypesQuery from '~/work_items/graphql/namespace_work_item_types.query.graphql';
+import updateWorkItemPreference from '~/work_items/graphql/update_work_item_preference.query.graphql';
+import workItemUserPreference from '~/work_items/graphql/work_item_user_preference.query.graphql';
 import { scrollUp } from '~/lib/utils/scroll_utils';
 import { getParameterByName, removeParams, updateHistory } from '~/lib/utils/url_utility';
 import {
@@ -46,6 +44,7 @@ import {
   TOKEN_TYPE_UPDATED,
 } from '~/vue_shared/components/filtered_search_bar/constants';
 import IssuableList from '~/vue_shared/issuable/list/components/issuable_list_root.vue';
+import WorkItemUserPreferences from '~/work_items/components/shared/work_item_list_preferences.vue';
 import CreateWorkItemModal from '~/work_items/components/create_work_item_modal.vue';
 import WorkItemsListApp from '~/work_items/pages/work_items_list_app.vue';
 import getWorkItemStateCountsQuery from 'ee_else_ce/work_items/graphql/list/get_work_item_state_counts.query.graphql';
@@ -70,6 +69,10 @@ import {
   workItemsQueryResponseNoAssignees,
   groupWorkItemStateCountsQueryResponse,
   combinedQueryResultExample,
+  namespaceWorkItemTypesQueryResponse,
+  userPreferenceQueryResponse,
+  workItemUserPreferenceUpdateMutationResponse,
+  workItemUserPreferenceUpdateMutationResponseWithErrors,
 } from '../../mock_data';
 
 jest.mock('~/lib/utils/scroll_utils', () => ({ scrollUp: jest.fn() }));
@@ -94,12 +97,16 @@ describeSkipVue3(skipReason, () => {
   const defaultCountsQueryHandler = jest
     .fn()
     .mockResolvedValue(groupWorkItemStateCountsQueryResponse);
-  const mutationHandler = jest.fn().mockResolvedValue(setSortPreferenceMutationResponse);
+  const userPreferenceMutationHandler = jest
+    .fn()
+    .mockResolvedValue(workItemUserPreferenceUpdateMutationResponse);
   const mockPreferencesQueryHandler = jest.fn().mockResolvedValue({
     data: {
       currentUser: null,
     },
   });
+  const namespaceQueryHandler = jest.fn().mockResolvedValue(namespaceWorkItemTypesQueryResponse);
+  const userPreferenceQueryHanlder = jest.fn().mockResolvedValue(userPreferenceQueryResponse);
 
   const findIssuableList = () => wrapper.findComponent(IssuableList);
   const findIssueCardStatistics = () => wrapper.findComponent(IssueCardStatistics);
@@ -111,14 +118,15 @@ describeSkipVue3(skipReason, () => {
   const findBulkEditStartButton = () => wrapper.find('[data-testid="bulk-edit-start-button"]');
   const findBulkEditSidebar = () => wrapper.findComponent(WorkItemBulkEditSidebar);
   const findWorkItemListHeading = () => wrapper.findComponent(WorkItemListHeading);
+  const findWorkItemUserPreferences = () => wrapper.findComponent(WorkItemUserPreferences);
 
   const mountComponent = ({
     provide = {},
     queryHandler = defaultQueryHandler,
     slimQueryHandler = defaultSlimQueryHandler,
     countsQueryHandler = defaultCountsQueryHandler,
-    sortPreferenceMutationResponse = mutationHandler,
     mockPreferencesHandler = mockPreferencesQueryHandler,
+    userPreferenceMutationResponse = userPreferenceMutationHandler,
     workItemsToggleEnabled = true,
     workItemPlanningView = false,
     props = {},
@@ -137,8 +145,10 @@ describeSkipVue3(skipReason, () => {
         [getWorkItemsFullQuery, queryHandler],
         [getWorkItemsSlimQuery, slimQueryHandler],
         [getWorkItemStateCountsQuery, countsQueryHandler],
-        [setSortPreferenceMutation, sortPreferenceMutationResponse],
         [getUserWorkItemsDisplaySettingsPreferences, mockPreferencesHandler],
+        [namespaceWorkItemTypesQuery, namespaceQueryHandler],
+        [workItemUserPreference, userPreferenceQueryHanlder],
+        [updateWorkItemPreference, userPreferenceMutationResponse],
         ...additionalHandlers,
       ]),
       provide: {
@@ -664,14 +674,18 @@ describeSkipVue3(skipReason, () => {
 
           findIssuableList().vm.$emit('sort', UPDATED_DESC);
 
-          expect(mutationHandler).toHaveBeenCalledWith({ input: { issuesSort: UPDATED_DESC } });
+          expect(userPreferenceMutationHandler).toHaveBeenCalledWith({
+            sort: UPDATED_DESC,
+            namespace: 'full/path',
+            work_item_type: 'gid://gitlab/WorkItems::Type/1',
+          });
         });
 
         it('captures error when mutation response has errors', async () => {
           const mutationMock = jest
             .fn()
-            .mockResolvedValue(setSortPreferenceMutationResponseWithErrors);
-          mountComponent({ sortPreferenceMutationResponse: mutationMock });
+            .mockResolvedValue(workItemUserPreferenceUpdateMutationResponseWithErrors);
+          mountComponent({ userPreferenceMutationResponse: mutationMock });
           await waitForPromises();
 
           findIssuableList().vm.$emit('sort', UPDATED_DESC);
@@ -688,7 +702,7 @@ describeSkipVue3(skipReason, () => {
 
           findIssuableList().vm.$emit('sort', CREATED_DESC);
 
-          expect(mutationHandler).not.toHaveBeenCalled();
+          expect(userPreferenceMutationHandler).not.toHaveBeenCalled();
         });
       });
     });
@@ -726,122 +740,30 @@ describeSkipVue3(skipReason, () => {
           await waitForPromises();
         });
 
-        it.each`
-          message              | shouldOpenItemsInSidePanel | drawerExists
-          ${'is rendered'}     | ${true}                    | ${true}
-          ${'is not rendered'} | ${false}                   | ${false}
-        `(
-          '$message when shouldOpenItemsInSidePanel is $shouldOpenItemsInSidePanel',
-          async ({ shouldOpenItemsInSidePanel, drawerExists }) => {
-            const mockHandler = jest.fn().mockResolvedValue({
-              data: {
-                currentUser: {
-                  id: 'gid://gitlab/User/1',
-                  userPreferences: {
-                    workItemsDisplaySettings: { shouldOpenItemsInSidePanel },
-                  },
-                  workItemPreferences: {
-                    displaySettings: { hiddenMetadataKeys: [] },
-                  },
-                },
-              },
-            });
+        it('is rendered when feature is enabled', () => {
+          expect(findDrawer().exists()).toBe(true);
+        });
 
-            mountComponent({
-              mockPreferencesHandler: mockHandler,
-              provide: {
-                glFeatures: {
-                  workItemViewForIssues: false,
-                  epicsListDrawer: false,
-                  issuesListDrawer: true,
-                },
-                isSignedIn: true,
-              },
-            });
-
-            await waitForPromises();
-
-            expect(findDrawer().exists()).toBe(drawerExists);
-          },
-        );
         describe('display settings', () => {
-          it('passes hiddenMetadataKeys to IssuableList', async () => {
-            const mockHandler = jest.fn().mockResolvedValue({
-              data: {
-                currentUser: {
-                  id: 'gid://gitlab/User/1',
-                  userPreferences: {
-                    workItemsDisplaySettings: { shouldOpenItemsInSidePanel: true },
-                  },
-                  workItemPreferences: {
-                    displaySettings: { hiddenMetadataKeys: ['labels', 'milestone'] },
-                  },
-                },
-              },
-            });
-
-            mountComponent({ mockPreferencesHandler: mockHandler });
+          it('updates displaySettings when displaySettingsChanged event is emitted', async () => {
+            mountComponent();
             await waitForPromises();
 
-            expect(findIssuableList().props('hiddenMetadataKeys')).toEqual(['labels', 'milestone']);
+            const newSettings = { shouldOpenItemsInSidePanel: false };
+            findWorkItemUserPreferences().vm.$emit('displaySettingsChanged', newSettings);
+            await nextTick();
+
+            expect(findWorkItemUserPreferences().props('displaySettings')).toEqual(newSettings);
           });
 
-          it('passes hiddenMetadataKeys to IssueCardTimeInfo', async () => {
-            const mockHandler = jest.fn().mockResolvedValue({
-              data: {
-                currentUser: {
-                  id: 'gid://gitlab/User/1',
-                  userPreferences: {
-                    workItemsDisplaySettings: { shouldOpenItemsInSidePanel: true },
-                  },
-                  workItemPreferences: {
-                    displaySettings: { hiddenMetadataKeys: ['dates', 'milestone'] },
-                  },
-                },
-              },
-            });
-
-            mountComponent({ mockPreferencesHandler: mockHandler });
-            await waitForPromises();
-
-            expect(findIssueCardTimeInfo().props('hiddenMetadataKeys')).toEqual([
-              'dates',
-              'milestone',
-            ]);
-          });
-
-          describe('workItemDrawerEnabled', () => {
-            it('does not render drawer when shouldOpenItemsInSidePanel is false', async () => {
+          describe('workItemDrawerEnabled with display settings', () => {
+            it('returns false when shouldOpenItemsInSidePanel is false', async () => {
               const mockHandler = jest.fn().mockResolvedValue({
                 data: {
                   currentUser: {
                     id: 'gid://gitlab/User/1',
                     userPreferences: {
                       workItemsDisplaySettings: { shouldOpenItemsInSidePanel: false },
-                    },
-                    workItemPreferences: {
-                      displaySettings: { hiddenMetadataKeys: [] },
-                    },
-                  },
-                },
-              });
-
-              mountComponent({ mockPreferencesHandler: mockHandler });
-              await waitForPromises();
-
-              expect(findDrawer().exists()).toBe(false);
-            });
-
-            it('renders drawer when shouldOpenItemsInSidePanel is true and feature is enabled', async () => {
-              const mockHandler = jest.fn().mockResolvedValue({
-                data: {
-                  currentUser: {
-                    id: 'gid://gitlab/User/1',
-                    userPreferences: {
-                      workItemsDisplaySettings: { shouldOpenItemsInSidePanel: true },
-                    },
-                    workItemPreferences: {
-                      displaySettings: { hiddenMetadataKeys: [] },
                     },
                   },
                 },
@@ -850,16 +772,15 @@ describeSkipVue3(skipReason, () => {
               mountComponent({
                 mockPreferencesHandler: mockHandler,
                 provide: {
-                  glFeatures: {
-                    workItemViewForIssues: false,
-                    epicsListDrawer: false,
-                    issuesListDrawer: true,
-                  },
+                  glFeatures: { workItemViewForIssues: true },
+                  isSignedIn: true,
                 },
               });
-              await waitForPromises();
 
-              expect(findDrawer().exists()).toBe(true);
+              await waitForPromises();
+              await nextTick();
+
+              expect(findIssuableList().props('preventRedirect')).toBe(false);
             });
           });
         });

@@ -56,7 +56,7 @@ describe('ListItem', () => {
 
     expect(avatarLabeled.props()).toMatchObject({
       label: resource.avatarLabel,
-      labelLink: resource.relativeWebUrl,
+      labelLink: resource.webUrl,
     });
 
     expect(avatarLabeled.attributes()).toMatchObject({

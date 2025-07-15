@@ -37,7 +37,9 @@ import {
   urlSortParams,
 } from '~/issues/list/constants';
 import searchLabelsQuery from '~/issues/list/queries/search_labels.query.graphql';
-import setSortPreferenceMutation from '~/issues/list/queries/set_sort_preference.mutation.graphql';
+import namespaceWorkItemTypesQuery from '~/work_items/graphql/namespace_work_item_types.query.graphql';
+import updateWorkItemPreference from '~/work_items/graphql/update_work_item_preference.query.graphql';
+import workItemUserPreference from '~/work_items/graphql/work_item_user_preference.query.graphql';
 import { fetchPolicies } from '~/lib/graphql';
 import { isPositiveInteger } from '~/lib/utils/number_utils';
 import { scrollUp } from '~/lib/utils/scroll_utils';
@@ -91,7 +93,7 @@ import CreateWorkItemModal from '../components/create_work_item_modal.vue';
 import WorkItemHealthStatus from '../components/work_item_health_status.vue';
 import WorkItemDrawer from '../components/work_item_drawer.vue';
 import WorkItemListHeading from '../components/work_item_list_heading.vue';
-import WorkItemUserPreferences from '../components/shared/work_item_user_preferences.vue';
+import WorkItemUserPreferences from '../components/shared/work_item_list_preferences.vue';
 import {
   BASE_ALLOWED_CREATE_TYPES,
   DETAIL_VIEW_QUERY_PARAM_NAME,
@@ -102,7 +104,6 @@ import {
   WORK_ITEM_TYPE_NAME_ISSUE,
   WORK_ITEM_TYPE_NAME_KEY_RESULT,
   WORK_ITEM_TYPE_NAME_OBJECTIVE,
-  METADATA_KEYS,
 } from '../constants';
 import getUserWorkItemsDisplaySettingsPreferences from '../graphql/get_user_preferences.query.graphql';
 
@@ -154,7 +155,6 @@ export default {
     'hasOkrsFeature',
     'hasQualityManagementFeature',
     'hasCustomFieldsFeature',
-    'initialSort',
     'isGroup',
     'isSignedIn',
     'showNewWorkItem',
@@ -209,25 +209,18 @@ export default {
       showLocalBoard: false,
       namespaceId: null,
       displaySettings: {},
+      isSortKeyInitialized: false,
     };
   },
   apollo: {
     displaySettings: {
       query: getUserWorkItemsDisplaySettingsPreferences,
-      variables() {
-        return {
-          namespace: this.rootPageFullPath,
-        };
-      },
       update(data) {
-        const commonPreferences = data?.currentUser?.userPreferences?.workItemsDisplaySettings ?? {
-          shouldOpenItemsInSidePanel: true,
-        };
-        const namespacePreferences = data?.currentUser?.workItemPreferences?.displaySettings ?? {};
-        return {
-          commonPreferences,
-          namespacePreferences,
-        };
+        return (
+          data?.currentUser?.userPreferences?.workItemsDisplaySettings ?? {
+            shouldOpenItemsInSidePanel: true,
+          }
+        );
       },
       skip() {
         return !this.isSignedIn;
@@ -309,6 +302,48 @@ export default {
         Sentry.captureException(error);
       },
     },
+    // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties
+    workItemTypes: {
+      query: namespaceWorkItemTypesQuery,
+      variables() {
+        return {
+          fullPath: this.rootPageFullPath,
+        };
+      },
+      update(data) {
+        return data?.workspace?.workItemTypes?.nodes;
+      },
+      error(error) {
+        Sentry.captureException(error);
+      },
+    },
+    // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties
+    workItemUserPreference: {
+      query: workItemUserPreference,
+      variables() {
+        return {
+          namespace: this.rootPageFullPath,
+          work_item_type: this.workItemTypeId,
+        };
+      },
+      skip() {
+        return !this.workItemTypes;
+      },
+      update(data) {
+        return data?.currentUser?.workItemPreferences?.sort;
+      },
+      result({ data }) {
+        const { sort } = data?.currentUser?.workItemPreferences ?? {};
+        this.sortKey = deriveSortKey({
+          sort: getParameterByName(PARAM_SORT) || sort,
+        });
+        this.isSortKeyInitialized = true;
+      },
+      error(error) {
+        this.isSortKeyInitialized = true;
+        Sentry.captureException(error);
+      },
+    },
   },
   computed: {
     workItems() {
@@ -365,19 +400,14 @@ export default {
       });
     },
     workItemDrawerEnabled() {
-      const shouldOpenItemsInSidePanel =
-        this.displaySettings.commonPreferences?.shouldOpenItemsInSidePanel ?? true;
+      const shouldOpenItemsInSidePanel = this.displaySettings?.shouldOpenItemsInSidePanel ?? true;
       if (!shouldOpenItemsInSidePanel) return false;
-
       if (this.glFeatures.workItemViewForIssues) {
-        return shouldOpenItemsInSidePanel;
+        return true;
       }
-
-      if (this.isEpicsList) {
-        return this.glFeatures?.epicsListDrawer && shouldOpenItemsInSidePanel;
-      }
-
-      return this.glFeatures?.issuesListDrawer && shouldOpenItemsInSidePanel;
+      return this.isEpicsList
+        ? this.glFeatures?.epicsListDrawer
+        : this.glFeatures?.issuesListDrawer;
     },
     isEpicsList() {
       return this.workItemType === WORK_ITEM_TYPE_NAME_EPIC;
@@ -689,8 +719,9 @@ export default {
     preselectedWorkItemType() {
       return this.isEpicsList ? WORK_ITEM_TYPE_NAME_EPIC : WORK_ITEM_TYPE_NAME_ISSUE;
     },
-    hiddenMetadataKeys() {
-      return this.displaySettings?.namespacePreferences?.hiddenMetadataKeys || [];
+    workItemTypeId() {
+      const workItemTypeName = this.workItemType || WORK_ITEM_TYPE_NAME_ISSUE;
+      return this.workItemTypes?.find((workItemType) => workItemType.name === workItemTypeName)?.id;
     },
   },
   watch: {
@@ -715,7 +746,7 @@ export default {
     },
   },
   created() {
-    this.updateData(this.initialSort);
+    this.updateData(getParameterByName(PARAM_SORT));
     this.addStateToken();
     this.autocompleteCache = new AutocompleteCache();
     window.addEventListener('popstate', this.checkDrawerParams);
@@ -876,12 +907,16 @@ export default {
     saveSortPreference(sortKey) {
       this.$apollo
         .mutate({
-          mutation: setSortPreferenceMutation,
-          variables: { input: { issuesSort: sortKey } },
+          mutation: updateWorkItemPreference,
+          variables: {
+            namespace: this.rootPageFullPath,
+            work_item_type: this.workItemTypeId,
+            sort: sortKey,
+          },
         })
         .then(({ data }) => {
-          if (data.userPreferencesUpdate.errors.length) {
-            throw new Error(data.userPreferencesUpdate.errors);
+          if (data.workItemUserPreferenceUpdate.errors.length) {
+            throw new Error(data.workItemUserPreferenceUpdate.errors);
           }
         })
         .catch((error) => {
@@ -990,15 +1025,19 @@ export default {
       this.isInitialLoadComplete = false;
       this.refetchItems({ refetchCounts: true });
     },
-  },
-  constants: {
-    METADATA_KEYS,
+    handleDisplaySettingsChanged(newDisplaySettings) {
+      this.displaySettings = newDisplaySettings;
+    },
   },
 };
 </script>
 
 <template>
-  <gl-loading-icon v-if="!isInitialLoadComplete && !error" class="gl-mt-5" size="lg" />
+  <gl-loading-icon
+    v-if="!isInitialLoadComplete || (!isSortKeyInitialized && !error)"
+    class="gl-mt-5"
+    size="lg"
+  />
 
   <div v-else-if="shouldShowList">
     <div v-if="showLocalBoard">
@@ -1044,7 +1083,6 @@ export default {
         use-keyset-pagination
         :prevent-redirect="workItemDrawerEnabled"
         :detail-loading="detailLoading"
-        :hidden-metadata-keys="hiddenMetadataKeys"
         @click-tab="handleClickTab"
         @dismiss-alert="error = undefined"
         @filter="handleFilter"
@@ -1053,11 +1091,12 @@ export default {
         @previous-page="handlePreviousPage"
         @sort="handleSort"
         @select-issuable="handleToggle"
+        @displaySettingsChanged="handleDisplaySettingsChanged"
       >
         <template #user-preference>
           <work-item-user-preferences
             :display-settings="displaySettings"
-            :full-path="rootPageFullPath"
+            @displaySettingsChanged="handleDisplaySettingsChanged"
           />
         </template>
         <template v-if="!isPlanningViewsEnabled" #nav-actions>
@@ -1124,7 +1163,6 @@ export default {
           <issue-card-time-info
             :issue="issuable"
             :is-work-item-list="true"
-            :hidden-metadata-keys="hiddenMetadataKeys"
             :detail-loading="detailLoading"
           />
         </template>
@@ -1174,10 +1212,7 @@ export default {
         </template>
 
         <template #health-status="{ issuable = {} }">
-          <work-item-health-status
-            v-if="!hiddenMetadataKeys.includes($options.constants.METADATA_KEYS.HEALTH)"
-            :issue="issuable"
-          />
+          <work-item-health-status :issue="issuable" />
         </template>
       </issuable-list>
     </template>
