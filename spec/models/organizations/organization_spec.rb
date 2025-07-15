@@ -315,6 +315,10 @@ RSpec.describe Organizations::Organization, type: :model, feature_category: :org
     end
   end
 
+  describe '#scoped_paths?' do
+    it { expect(organization.scoped_paths?).to eq(true) }
+  end
+
   describe '.search' do
     let_it_be(:other_organization) { create(:organization, name: 'Other') }
 
@@ -460,6 +464,10 @@ RSpec.describe Organizations::Organization, type: :model, feature_category: :org
           expect(default_organization.name).to eq('Default')
         end
       end
+    end
+
+    describe '#scoped_paths?' do
+      it { expect(default_organization.scoped_paths?).to eq(false) }
     end
   end
 end
