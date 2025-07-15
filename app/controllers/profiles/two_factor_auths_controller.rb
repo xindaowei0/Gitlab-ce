@@ -38,7 +38,7 @@ class Profiles::TwoFactorAuthsController < Profiles::ApplicationController
 
       render 'create'
     else
-      @otp_error = { message: _('Invalid pin code.') }
+      @error = { message: _('Invalid pin code.') }
       @account_string = account_string
 
       setup_show_page

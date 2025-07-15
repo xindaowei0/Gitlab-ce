@@ -32,7 +32,7 @@ module RapidDiffs
 
     override(:offset)
     def offset
-      0
+      nil
     end
   end
 end
