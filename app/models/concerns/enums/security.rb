@@ -17,6 +17,12 @@ module Enums # rubocop:disable Gitlab/BoundedContexts -- Existing module
       cluster_image_scanning: 9
     }.freeze
 
+    ANALYZER_STATUSES = {
+      not_configured: 0,
+      success: 1,
+      failed: 2
+    }.freeze
+
     def self.analyzer_types
       ANALYZER_TYPES
     end
@@ -28,6 +34,10 @@ module Enums # rubocop:disable Gitlab/BoundedContexts -- Existing module
         secret_detection_pipeline_based: 12,
         container_scanning_pipeline_based: 13
       })
+    end
+
+    def self.analyzer_statuses
+      ANALYZER_STATUSES
     end
   end
 end

@@ -254,8 +254,7 @@ Example response:
     "events": "http://example.com/api/v4/projects/1/events",
     "members": "http://example.com/api/v4/projects/1/members",
     "cluster_agents": "http://example.com/api/v4/projects/1/cluster_agents"
-  },
-  "spp_repository_pipeline_access": false // Only visible if the security_orchestration_policies feature is available
+  }
 }
 ```
 
@@ -421,7 +420,7 @@ When `simple=true` or the user is unauthenticated this returns something like:
 Example request:
 
 ```shell
-curl --request GET "https://gitlab.example.com/api/v4/projects?simple=true"
+curl --request GET "https://gitlab.example.com/api/v4/projects"
 ```
 
 Example response:
@@ -451,7 +450,6 @@ Example response:
     "avatar_url": "https://gitlab.example.com/uploads/project/avatar/4/uploads/avatar.png",
     "star_count": 0,
     "last_activity_at": "2013-09-30T13:46:02Z",
-    "visibility": "public",
     "namespace": {
       "id": 2,
       "name": "Diaspora",
@@ -952,7 +950,7 @@ Example response:
 
 ### List projects a user has contributed to
 
-Returns a list of visible projects a given user has contributed to within the past year. For more information about what counts as a contribution, [view projects you have contributed to](../user/project/working_with_projects.md#view-projects-you-work-with).
+Returns a list of visible projects a given user has contributed to within the past year. For more information about what counts as a contribution, see [view projects you have contributed to](../user/project/working_with_projects.md#view-projects-you-have-contributed-to).
 
 ```plaintext
 GET /users/:user_id/contributed_projects
@@ -1756,7 +1754,6 @@ Supported general project attributes:
 | `show_default_award_emojis`                        | boolean           | No       | Show default emoji reactions. |
 | `snippets_enabled`                                 | boolean           | No       | _(Deprecated)_ Enable snippets for this project. Use `snippets_access_level` instead. |
 | `issue_branch_template`                            | string            | No       | Template used to suggest names for [branches created from issues](../user/project/merge_requests/creating_merge_requests.md#from-an-issue). _([Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/21243) in GitLab 15.6.)_ |
-| `spp_repository_pipeline_access`                   | boolean           | No       | Allow users and tokens read-only access to fetch security policy configurations from this project. Required for enforcing security policies in projects that use this project as their security policy source. Ultimate only. |
 | `squash_commit_template`                           | string            | No       | [Template](../user/project/merge_requests/commit_templates.md) used to create squash commit message in merge requests. |
 | `squash_option`                                    | string            | No       | One of `never`, `always`, `default_on`, or `default_off`. |
 | `suggestion_commit_message`                        | string            | No       | The commit message used to apply merge request suggestions. |

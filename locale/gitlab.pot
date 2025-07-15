@@ -2397,9 +2397,6 @@ msgstr ""
 msgid "AICatalog|Briefly describe what this agent is designed to do and its key capabilities."
 msgstr ""
 
-msgid "AICatalog|Build AI agents and flows to automate repetitive tasks and processes."
-msgstr ""
-
 msgid "AICatalog|Choose a memorable name for your AI agent."
 msgstr ""
 
@@ -2424,9 +2421,6 @@ msgstr ""
 msgid "AICatalog|Failed to run agent."
 msgstr ""
 
-msgid "AICatalog|Get started with the AI Catalog"
-msgstr ""
-
 msgid "AICatalog|Input cannot exceed %{value} characters. Please shorten your input."
 msgstr ""
 
@@ -2440,12 +2434,6 @@ msgid "AICatalog|New agent"
 msgstr ""
 
 msgid "AICatalog|Please consider my background in... When explaining concepts, use... My preferred format for responses is... Always include..."
-msgstr ""
-
-msgid "AICatalog|Project ID"
-msgstr ""
-
-msgid "AICatalog|Project ID is required."
 msgstr ""
 
 msgid "AICatalog|Provide default instructions or context that will be included with every user interaction."
@@ -2463,16 +2451,10 @@ msgstr ""
 msgid "AICatalog|Save changes"
 msgstr ""
 
-msgid "AICatalog|Select a project for your AI agent to be associated with."
-msgstr ""
-
 msgid "AICatalog|System Prompt"
 msgstr ""
 
 msgid "AICatalog|System Prompt is required."
-msgstr ""
-
-msgid "AICatalog|The agent could not be added. Please try again."
 msgstr ""
 
 msgid "AICatalog|This agent specializes in... It can help you with... Best suited for..."
@@ -3558,6 +3540,9 @@ msgid "Active"
 msgstr ""
 
 msgid "Active Sessions"
+msgstr ""
+
+msgid "Active chat names"
 msgstr ""
 
 msgid "Active group access tokens"
@@ -8988,7 +8973,7 @@ msgstr ""
 msgid "Assign some issues to this milestone."
 msgstr ""
 
-msgid "Assign to comment author"
+msgid "Assign to commenting user"
 msgstr ""
 
 msgid "Assign to me"
@@ -12735,6 +12720,9 @@ msgid "Characters left"
 msgstr ""
 
 msgid "Characters over limit"
+msgstr ""
+
+msgid "Chat"
 msgstr ""
 
 msgid "ChatMessage|%{project_link}: Pipeline %{pipeline_link} of %{ref_type} %{ref_link} by %{user_combined_name} %{humanized_status} in %{duration}"
@@ -18805,6 +18793,9 @@ msgstr ""
 msgid "Could not apply iteration command. There are multiple cadences but no cadence is specified."
 msgstr ""
 
+msgid "Could not authorize chat nickname. Try again!"
+msgstr ""
+
 msgid "Could not be moved. Select another project or try again."
 msgstr ""
 
@@ -18829,7 +18820,7 @@ msgstr ""
 msgid "Could not create wiki template"
 msgstr ""
 
-msgid "Could not delete account nickname %{chat_name}."
+msgid "Could not delete chat nickname %{chat_name}."
 msgstr ""
 
 msgid "Could not delete the label %{labelName}. Please try again."
@@ -20244,9 +20235,6 @@ msgstr ""
 msgid "DPoP preference updated."
 msgstr ""
 
-msgid "DSA keys are considered deprecated."
-msgstr ""
-
 msgid "DSN"
 msgstr ""
 
@@ -20328,13 +20316,7 @@ msgstr ""
 msgid "DastProfiles|A selector describing the element clicked on to submit the login form for a single-page login form, or the password form for a multi-page login form."
 msgstr ""
 
-msgid "DastProfiles|A selector describing the element that is clicked on to submit the OTP form when it is separate from the username."
-msgstr ""
-
 msgid "DastProfiles|A selector describing the element that is clicked on to submit the username form of a multi-page login process."
-msgstr ""
-
-msgid "DastProfiles|A selector describing the element used to enter the one-time password on the login form."
 msgstr ""
 
 msgid "DastProfiles|A selector describing the element used to enter the password on the login form."
@@ -20658,15 +20640,6 @@ msgstr ""
 msgid "DastProfiles|Number of workers that passive scan in parallel. Defaults to the number of available CPUs."
 msgstr ""
 
-msgid "DastProfiles|OTP field"
-msgstr ""
-
-msgid "DastProfiles|OTP secret key"
-msgstr ""
-
-msgid "DastProfiles|OTP submit field"
-msgstr ""
-
 msgid "DastProfiles|PKCS12 certificate"
 msgstr ""
 
@@ -20857,9 +20830,6 @@ msgid "DastProfiles|Target paths file"
 msgstr ""
 
 msgid "DastProfiles|Target timeout"
-msgstr ""
-
-msgid "DastProfiles|The Base32 encoded secret key to use when generating a one-time password to authenticate to the website."
 msgstr ""
 
 msgid "DastProfiles|The PKCS12 certificate used for sites that require Mutual TLS. Must be encoded as base64 text."
@@ -21612,7 +21582,7 @@ msgstr ""
 msgid "Deleted"
 msgstr ""
 
-msgid "Deleted account nickname: %{chat_name}!"
+msgid "Deleted chat nickname: %{chat_name}!"
 msgstr ""
 
 msgid "Deleted commits:"
@@ -21654,7 +21624,7 @@ msgstr ""
 msgid "DeletionSettings|Period that deleted groups and projects will remain restorable for."
 msgstr ""
 
-msgid "Denied authorization of account nickname %{user_name}."
+msgid "Denied authorization of chat nickname %{user_name}."
 msgstr ""
 
 msgid "Deny"
@@ -24788,6 +24758,9 @@ msgid "Enable instance runners for all projects and subgroups in this group."
 msgstr ""
 
 msgid "Enable instance runners for this group"
+msgstr ""
+
+msgid "Enable instance runners for this project"
 msgstr ""
 
 msgid "Enable integration"
@@ -30410,9 +30383,6 @@ msgstr ""
 msgid "Group Git LFS status:"
 msgstr ""
 
-msgid "Group Name"
-msgstr ""
-
 msgid "Group Owner must have signed in with SAML before enabling Group Managed Accounts"
 msgstr ""
 
@@ -30510,6 +30480,9 @@ msgid "Group membership expiration date removed"
 msgstr ""
 
 msgid "Group milestone"
+msgstr ""
+
+msgid "Group name"
 msgstr ""
 
 msgid "Group name (your organization)"
@@ -33692,9 +33665,6 @@ msgstr ""
 msgid "Integrations|Confirm %{type} exclusion removal"
 msgstr ""
 
-msgid "Integrations|Connected integration accounts"
-msgstr ""
-
 msgid "Integrations|Connection details"
 msgstr ""
 
@@ -33702,9 +33672,6 @@ msgid "Integrations|Connection failed. Check your integration settings."
 msgstr ""
 
 msgid "Integrations|Connection successful."
-msgstr ""
-
-msgid "Integrations|Could not authorize integration account nickname. Try again!"
 msgstr ""
 
 msgid "Integrations|Create new issue in Jira"
@@ -33785,9 +33752,6 @@ msgstr ""
 msgid "Integrations|Instance-level integration management"
 msgstr ""
 
-msgid "Integrations|Integration accounts"
-msgstr ""
-
 msgid "Integrations|Integration cannot be reset."
 msgstr ""
 
@@ -33798,9 +33762,6 @@ msgid "Integrations|Issues created in Jira are shown here once you have created 
 msgstr ""
 
 msgid "Integrations|Keep your PHP dependencies updated on Packagist."
-msgstr ""
-
-msgid "Integrations|Manage your integration accounts in GitLab. Use these connected integrations to perform actions in GitLab."
 msgstr ""
 
 msgid "Integrations|Mattermost slash commands"
@@ -33897,9 +33858,6 @@ msgid "Integrations|You can close this window."
 msgstr ""
 
 msgid "Integrations|You can use this alias in your Slack commands"
-msgstr ""
-
-msgid "Integrations|You do not have any connected integration accounts."
 msgstr ""
 
 msgid "Integrations|You haven't activated any integrations yet."
@@ -36056,9 +36014,6 @@ msgid "Key details"
 msgstr ""
 
 msgid "Key features"
-msgstr ""
-
-msgid "Key length should be at least 2048 bits."
 msgstr ""
 
 msgid "Key:"
@@ -48496,9 +48451,6 @@ msgstr ""
 msgid "Project ID"
 msgstr ""
 
-msgid "Project Name"
-msgstr ""
-
 msgid "Project Security Status"
 msgstr ""
 
@@ -53271,9 +53223,6 @@ msgstr ""
 msgid "Runners|Configuration"
 msgstr ""
 
-msgid "Runners|Container"
-msgstr ""
-
 msgid "Runners|Containers"
 msgstr ""
 
@@ -53507,15 +53456,6 @@ msgstr ""
 msgid "Runners|Instance runners are disabled."
 msgstr ""
 
-msgid "Runners|Instance runners are turned off"
-msgstr ""
-
-msgid "Runners|Instance runners are turned off for this project. Turn them on to use them."
-msgstr ""
-
-msgid "Runners|Instance runners are turned off in the group settings."
-msgstr ""
-
 msgid "Runners|Instance runners will be disabled for all projects and subgroups in this group."
 msgstr ""
 
@@ -53618,7 +53558,7 @@ msgstr ""
 msgid "Runners|No group runners found"
 msgstr ""
 
-msgid "Runners|No instance runners found"
+msgid "Runners|No instance runners found."
 msgstr ""
 
 msgid "Runners|No jobs have been run by group runners assigned to this group in the past 3 hours."
@@ -53688,9 +53628,6 @@ msgid "Runners|Online"
 msgstr ""
 
 msgid "Runners|Only administrators can view this."
-msgstr ""
-
-msgid "Runners|Operating System"
 msgstr ""
 
 msgid "Runners|Operating systems"
@@ -54079,9 +54016,6 @@ msgstr[1] ""
 msgid "Runners|This group currently has no stale runners."
 msgstr ""
 
-msgid "Runners|This instance does not have any instance runners yet."
-msgstr ""
-
 msgid "Runners|This may not be needed if you manage your runner as a %{linkStart}system or user service%{linkEnd}."
 msgstr ""
 
@@ -54134,9 +54068,6 @@ msgid "Runners|Top projects consuming runners"
 msgstr ""
 
 msgid "Runners|Turn on group runners for this project"
-msgstr ""
-
-msgid "Runners|Turn on instance runners for this project"
 msgstr ""
 
 msgid "Runners|UTC Time"
@@ -54196,9 +54127,6 @@ msgstr ""
 msgid "Runners|View installation instructions"
 msgstr ""
 
-msgid "Runners|View instructions in %{helpLink}."
-msgstr ""
-
 msgid "Runners|View metrics"
 msgstr ""
 
@@ -54248,9 +54176,6 @@ msgid "Runners|Zone is required."
 msgstr ""
 
 msgid "Runners|Zone must have the right format."
-msgstr ""
-
-msgid "Runners|documentation"
 msgstr ""
 
 msgid "Runner|1 day selected"
@@ -56271,13 +56196,7 @@ msgstr ""
 msgid "SecurityLabels|Name is required"
 msgstr ""
 
-msgid "SecurityLabels|Save changes"
-msgstr ""
-
 msgid "SecurityLabels|Security labels"
-msgstr ""
-
-msgid "SecurityLabels|Security labels help classify and organize your projects. Labels are managed at the group level. You can add or remove labels to this project as needed."
 msgstr ""
 
 msgid "SecurityLabels|Selection type"
@@ -66456,7 +66375,7 @@ msgstr ""
 msgid "Unassign all"
 msgstr ""
 
-msgid "Unassign comment author"
+msgid "Unassign from commenting user"
 msgstr ""
 
 msgid "Unassigned"
@@ -67457,9 +67376,6 @@ msgstr ""
 msgid "Used"
 msgstr ""
 
-msgid "Used by"
-msgstr ""
-
 msgid "Used by %d package"
 msgid_plural "Used by %d packages"
 msgstr[0] ""
@@ -67517,9 +67433,6 @@ msgid "User OAuth applications"
 msgstr ""
 
 msgid "User Settings"
-msgstr ""
-
-msgid "User account deletion will be delayed for 7 days"
 msgstr ""
 
 msgid "User and IP rate limits"
@@ -69271,9 +69184,6 @@ msgid "VulnerabilityExport|Tool"
 msgstr ""
 
 msgid "VulnerabilityExport|Vulnerability"
-msgstr ""
-
-msgid "VulnerabilityExport|Vulnerability ID"
 msgstr ""
 
 msgid "VulnerabilityManagement|%{statusStart}Confirmed%{statusEnd} · %{timeago} by %{user}"
@@ -72659,6 +72569,9 @@ msgid "You do not have permissions to run the import."
 msgstr ""
 
 msgid "You don't have any WebAuthn devices registered yet."
+msgstr ""
+
+msgid "You don't have any active chat names."
 msgstr ""
 
 msgid "You don't have any applications."
