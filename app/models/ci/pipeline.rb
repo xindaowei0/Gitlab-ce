@@ -35,6 +35,7 @@ module Ci
 
     DEFAULT_CONFIG_PATH = '.gitlab-ci.yml'
 
+    CANCELABLE_STATUSES = (Ci::HasStatus::CANCELABLE_STATUSES + ['manual']).freeze
     UNLOCKABLE_STATUSES = (Ci::Pipeline.completed_statuses + [:manual]).freeze
     # UI only shows 100+. TODO: pass constant to UI for SSoT
     COUNT_FAILED_JOBS_LIMIT = 101
@@ -154,6 +155,8 @@ module Ci
     has_one :parent_pipeline, -> { merge(Ci::Sources::Pipeline.same_project) }, through: :source_pipeline, source: :source_pipeline
     has_one :source_job, through: :source_pipeline, source: :source_job
     has_one :source_bridge, through: :source_pipeline, source: :source_bridge
+
+    has_one :pipeline_config, class_name: 'Ci::PipelineConfig', inverse_of: :pipeline
 
     has_one :pipeline_metadata, class_name: 'Ci::PipelineMetadata', inverse_of: :pipeline
 
@@ -357,7 +360,7 @@ module Ci
         end
       end
 
-      after_transition any => ::Ci::Pipeline.completed_with_manual_statuses do |pipeline|
+      after_transition any => ::Ci::Pipeline.completed_statuses do |pipeline|
         next unless pipeline.bridge_waiting?
 
         pipeline.run_after_commit do
@@ -1129,7 +1132,7 @@ module Ci
     end
 
     def bridge_waiting?
-      source_bridge&.has_strategy?
+      source_bridge&.dependent?
     end
 
     def child?
@@ -1176,25 +1179,6 @@ module Ci
 
     def latest_report_builds_in_self_and_project_descendants(reports_scope = ::Ci::JobArtifact.all_reports)
       builds_in_self_and_project_descendants.with_artifacts(reports_scope)
-    end
-
-    # Expired artifacts are still valid if
-    # "Keep artifacts from most recent successful jobs" is enabled
-    def downloadable_artifacts_in_self_and_project_descendants
-      hierarchy_builds = builds_in_self_and_project_descendants
-
-      artifacts = Ci::JobArtifact
-        .with_job
-        .where(job_id: hierarchy_builds.select(:id))
-        .downloadable
-        .in_partition(self)
-
-      non_expired = artifacts.not_expired
-
-      locked_pipeline_ids = self_and_project_descendants.artifacts_locked.select(:id)
-      from_locked_pipelines = artifacts.joins(:job).where(p_ci_builds: { commit_id: locked_pipeline_ids })
-
-      non_expired.or(from_locked_pipelines).distinct
     end
 
     def builds_with_coverage

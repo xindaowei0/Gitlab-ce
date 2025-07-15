@@ -1151,12 +1151,11 @@ export default {
                 v-model="showSidebar"
                 :storage-key="$options.SHOW_SIDEBAR_STORAGE_KEY"
               />
-              <section
+              <aside
                 data-testid="work-item-overview-right-sidebar"
                 class="work-item-overview-right-sidebar"
                 :class="{ 'is-modal': isModal, 'md:gl-hidden': !showSidebar }"
               >
-                <h2 class="gl-sr-only">{{ s__('WorkItem|Attributes') }}</h2>
                 <work-item-attributes-wrapper
                   :class="{ 'gl-top-11': isDrawer }"
                   :full-path="workItemFullPath"
@@ -1166,7 +1165,7 @@ export default {
                   @error="updateError = $event"
                   @attributesUpdated="$emit('attributesUpdated', $event)"
                 />
-              </section>
+              </aside>
 
               <work-item-error-tracking
                 v-if="workItemErrorTracking.identifier"

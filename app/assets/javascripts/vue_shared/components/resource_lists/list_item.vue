@@ -35,7 +35,7 @@ export default {
       type: Object,
       required: true,
       validator(resource) {
-        const requiredKeys = ['id', 'avatarUrl', 'avatarLabel', 'relativeWebUrl'];
+        const requiredKeys = ['id', 'avatarUrl', 'avatarLabel', 'webUrl'];
 
         return requiredKeys.every((key) => Object.prototype.hasOwnProperty.call(resource, key));
       },
@@ -78,7 +78,7 @@ export default {
   },
   computed: {
     avatarLabelLink() {
-      return this.resource.avatarLabelLink || this.resource.relativeWebUrl;
+      return this.resource.avatarLabelLink || this.resource.webUrl;
     },
     statsPadding() {
       return this.showIcon ? 'gl-pl-11' : 'gl-pl-8';

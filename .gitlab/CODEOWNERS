@@ -115,8 +115,6 @@ config/bounded_contexts.yml @fabiopitino @grzesiek @stanhu @cwoolley-gitlab @tku
 /ee/app/finders/
 /ee/spec/finders/
 /rubocop/rubocop-migrations.yml
-/lib/tasks/gitlab/db.rake
-/spec/tasks/gitlab/db_rake_spec.rb
 
 [Pipeline configuration] @gl-dx/pipeline-maintainers
 /.gitlab-ci.yml
@@ -130,8 +128,6 @@ config/bounded_contexts.yml @fabiopitino @grzesiek @stanhu @cwoolley-gitlab @tku
 /.gitlab/ci/reports.gitlab-ci.yml @gl-dx/pipeline-maintainers @gitlab-com/gl-security/appsec
 /.gitlab/ci/review-apps/qa.gitlab-ci.yml @gl-dx/pipeline-maintainers @gl-dx/maintainers
 /.gitlab/ci/test-on-gdk/ @gl-dx/pipeline-maintainers @gl-dx/maintainers
-/.gitlab/ci/release-environments.gitlab-ci.yml @gl-dx/pipeline-maintainers @gitlab-org/delivery
-/.gitlab/ci/release-environments/ @gl-dx/pipeline-maintainers @gitlab-org/delivery
 /gems/gem.gitlab-ci.yml
 
 [Tooling] @gl-dx/tooling-maintainers
@@ -1416,7 +1412,6 @@ lib/gitlab/checks/
 /app/views/user_settings/passwords/
 /app/views/user_settings/personal_access_tokens/index.html.haml
 /app/views/user_settings/user_settings/authentication_log.haml
-/app/workers/authn/
 /app/workers/personal_access_tokens/
 /app/workers/resource_access_tokens/
 /config/initializers/01_secret_token.rb
@@ -1924,7 +1919,7 @@ ee/app/workers/ai/repository_xray/
 /jh/doc/
 
 [Geo]
-/doc/**/geo/ @luciezhao @nhxnguyen @axil @phillipwells
+/doc/**/geo/ @gitlab-org/geo-team/geo-backend
 /ee/**/geo/ @gitlab-org/geo-team/geo-backend
 /qa/**/geo/ @gitlab-org/geo-team/geo-backend
 geo_* @gitlab-org/geo-team/geo-backend

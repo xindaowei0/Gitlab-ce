@@ -97,7 +97,7 @@ describe('GroupsListItem', () => {
 
     expect(avatarLabeled.props()).toMatchObject({
       label: group.fullName,
-      labelLink: group.relativeWebUrl,
+      labelLink: group.webUrl,
     });
 
     expect(avatarLabeled.attributes()).toMatchObject({
@@ -210,7 +210,7 @@ describe('GroupsListItem', () => {
     });
   });
 
-  describe('when group does not have projectStatistics key', () => {
+  describe('when group does not have rootStorageStatistics key', () => {
     beforeEach(() => {
       createComponent();
     });
@@ -220,10 +220,10 @@ describe('GroupsListItem', () => {
     });
   });
 
-  describe('when group has projectStatistics key', () => {
+  describe('when group has rootStorageStatistics key', () => {
     it('renders storage size in human size', () => {
       createComponent({
-        propsData: { group: { ...group, projectStatistics: { storageSize: 3072 } } },
+        propsData: { group: { ...group, rootStorageStatistics: { storageSize: 3072 } } },
       });
 
       expect(findStorageSize().text()).toBe('3.00 KiB');
@@ -232,7 +232,7 @@ describe('GroupsListItem', () => {
     describe('when storage size is null', () => {
       beforeEach(() => {
         createComponent({
-          propsData: { group: { ...group, projectStatistics: { storageSize: null } } },
+          propsData: { group: { ...group, rootStorageStatistics: { storageSize: null } } },
         });
       });
 
@@ -410,7 +410,7 @@ describe('GroupsListItem', () => {
         describe('when deletion is confirmed', () => {
           describe('when API call is successful', () => {
             it('calls DELETE on group path, properly sets loading state, and emits refetch event', async () => {
-              axiosMock.onDelete(group.relativeWebUrl).reply(200);
+              axiosMock.onDelete(group.webUrl).reply(200);
 
               await deleteModalFireConfirmEvent();
               expect(findDeleteConfirmationModal().props('confirmLoading')).toBe(true);
@@ -427,7 +427,7 @@ describe('GroupsListItem', () => {
 
           describe('when API call is not successful', () => {
             it('calls DELETE on group path, properly sets loading state, and shows error alert', async () => {
-              axiosMock.onDelete(group.relativeWebUrl).networkError();
+              axiosMock.onDelete(group.webUrl).networkError();
 
               await deleteModalFireConfirmEvent();
               expect(findDeleteConfirmationModal().props('confirmLoading')).toBe(true);

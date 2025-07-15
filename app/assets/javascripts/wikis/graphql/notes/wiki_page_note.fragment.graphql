@@ -12,7 +12,6 @@ fragment WikiPageNote on Note {
     }
   }
   maxAccessLevelOfAuthor
-  internal
   body
   bodyHtml
   createdAt

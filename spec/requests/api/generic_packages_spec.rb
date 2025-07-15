@@ -250,6 +250,14 @@ RSpec.describe API::GenericPackages, feature_category: :package_registry do
           expect(response).to have_gitlab_http_status(:forbidden)
           expect(json_response).to include 'message' => '403 Forbidden - Package protected.'
         end
+
+        context 'when feature flag :packages_protected_packages_generic is disabled' do
+          before do
+            stub_feature_flags(packages_protected_packages_generic: false)
+          end
+
+          it_behaves_like 'authorized package'
+        end
       end
 
       where(:package_name_pattern, :minimum_access_level_for_push, :auth_header, :shared_examples_name) do
@@ -826,6 +834,14 @@ RSpec.describe API::GenericPackages, feature_category: :package_registry do
           expect(response).to have_gitlab_http_status(:forbidden)
           expect(json_response).to include 'message' => '403 Forbidden - Package protected.'
         end
+
+        context 'when feature flag :packages_protected_packages_generic is disabled' do
+          before do
+            stub_feature_flags(packages_protected_packages_generic: false)
+          end
+
+          it_behaves_like 'uploaded package'
+        end
       end
 
       where(:package_name_pattern, :minimum_access_level_for_push, :auth_header, :shared_examples_name) do
@@ -1121,28 +1137,6 @@ RSpec.describe API::GenericPackages, feature_category: :package_registry do
       end
     end
 
-    shared_examples 'log content type determination' do
-      it 'logs content type determination' do
-        expect(Gitlab::AppJsonLogger).to receive(:info).with(
-          determined_content_type: 'application/gzip'
-        )
-
-        subject
-      end
-
-      context 'when feature flag is disabled' do
-        before do
-          stub_feature_flags(packages_generic_package_content_type: false)
-        end
-
-        it 'does not log content type determination' do
-          expect(Gitlab::AppJsonLogger).not_to receive(:info)
-
-          subject
-        end
-      end
-    end
-
     context 'when object storage is enabled' do
       let(:package_file) { create(:package_file, :generic, :object_storage, package: package) }
 
@@ -1161,8 +1155,6 @@ RSpec.describe API::GenericPackages, feature_category: :package_registry do
           stub_package_file_object_storage
         end
 
-        it_behaves_like 'log content type determination'
-
         it 'includes response-content-disposition and filename in the redirect file URL' do
           download
 
@@ -1172,38 +1164,23 @@ RSpec.describe API::GenericPackages, feature_category: :package_registry do
       end
 
       context 'when direct download is disabled' do
-        let(:disposition_header) do
+        let(:dispositon_header) do
           "attachment; filename=\"#{package_file.file_name}\"; filename*=UTF-8\'\'#{package_file.file_name}"
-        end
-
-        let(:expected_headers) do
-          {
-            allow_localhost: true,
-            allowed_endpoints: [],
-            response_headers: {
-              'Content-Disposition' => disposition_header
-            },
-            ssrf_filter: true
-          }
         end
 
         before do
           stub_package_file_object_storage(proxy_download: true)
         end
 
-        it_behaves_like 'log content type determination'
-
         it 'sends a file with response-content-disposition and filename' do
           expect(::Gitlab::Workhorse).to receive(:send_url)
-            .with(instance_of(String), expected_headers)
+            .with(instance_of(String), { response_headers: { 'Content-Disposition' => dispositon_header } })
             .and_call_original
 
           download
 
           expect(response).to have_gitlab_http_status(:ok)
         end
-
-        it_behaves_like 'package registry SSRF protection'
       end
     end
 

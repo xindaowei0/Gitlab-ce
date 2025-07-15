@@ -130,10 +130,10 @@ export default {
         return null;
       }
 
-      return numberToHumanSize(this.group.projectStatistics?.storageSize || 0);
+      return numberToHumanSize(this.group.rootStorageStatistics?.storageSize || 0);
     },
     hasStorageSize() {
-      return Object.hasOwn(this.group, 'projectStatistics');
+      return Object.hasOwn(this.group, 'rootStorageStatistics');
     },
     hasActionDelete() {
       return (
@@ -165,7 +165,7 @@ export default {
       this.isDeleteModalLoading = true;
 
       try {
-        await axios.delete(this.group.relativeWebUrl, {
+        await axios.delete(this.group.webUrl, {
           params: deleteParams(this.group),
         });
         this.refetch();
