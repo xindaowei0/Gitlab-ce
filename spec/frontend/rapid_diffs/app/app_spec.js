@@ -11,9 +11,7 @@ import { StreamingError } from '~/rapid_diffs/streaming_error';
 import { useDiffsView } from '~/rapid_diffs/stores/diffs_view';
 import { fixWebComponentsStreamingOnSafari } from '~/rapid_diffs/app/safari_fix';
 import { DIFF_FILE_MOUNTED } from '~/rapid_diffs/dom_events';
-import { useMockIntersectionObserver } from 'helpers/mock_dom_observer';
-import { disableBrokenContentVisibility } from '~/rapid_diffs/app/content_visibility_fix';
-import { useApp } from '~/rapid_diffs/stores/app';
+import { disableContentVisibilityOnOlderChrome } from '~/rapid_diffs/app/chrome_fix';
 
 jest.mock('~/lib/graphql');
 jest.mock('~/awards_handler');
@@ -22,11 +20,9 @@ jest.mock('~/rapid_diffs/app/view_settings');
 jest.mock('~/rapid_diffs/app/init_hidden_files_warning');
 jest.mock('~/rapid_diffs/app/init_file_browser');
 jest.mock('~/rapid_diffs/app/safari_fix');
-jest.mock('~/rapid_diffs/app/content_visibility_fix');
+jest.mock('~/rapid_diffs/app/chrome_fix');
 
 describe('Rapid Diffs App', () => {
-  const { trigger } = useMockIntersectionObserver();
-
   let app;
 
   const appData = {
@@ -35,10 +31,8 @@ describe('Rapid Diffs App', () => {
     diffsStatsEndpoint: '/stats',
     diffFilesEndpoint: '/diff-files-metadata',
     shouldSortMetadataFiles: true,
-    lazy: false,
   };
   const getHiddenFilesWarningTarget = () => document.querySelector('[data-hidden-files-warning]');
-  const getDiffFile = () => document.querySelector('diff-file');
 
   const createApp = (data = {}) => {
     setHTMLFixture(
@@ -47,9 +41,6 @@ describe('Rapid Diffs App', () => {
           data-rapid-diffs
           data-app-data='${JSON.stringify({ ...appData, ...data })}'
         >
-          <diff-file>
-            <button>Click me!</button>
-          </diff-file>
           <div data-view-settings></div>
           <div data-file-browser></div>
           <div data-file-browser-toggle></div>
@@ -92,12 +83,18 @@ describe('Rapid Diffs App', () => {
     expect(window.customElements.define).toHaveBeenCalledWith('streaming-error', StreamingError);
     expect(initHiddenFilesWarning).toHaveBeenCalledWith(getHiddenFilesWarningTarget());
     expect(fixWebComponentsStreamingOnSafari).toHaveBeenCalled();
-    expect(disableBrokenContentVisibility).toHaveBeenCalled();
+    expect(disableContentVisibilityOnOlderChrome).toHaveBeenCalled();
     expect(initFileBrowser).toHaveBeenCalledWith({
       toggleTarget: document.querySelector('[data-file-browser-toggle]'),
       browserTarget: document.querySelector('[data-file-browser]'),
       appData: app.appData,
     });
+  });
+
+  it('streams remaining diffs', () => {
+    createApp();
+    app.init();
+    app.streamRemainingDiffs();
     expect(useDiffsList().streamRemainingDiffs).toHaveBeenCalledWith(
       '/stream',
       document.querySelector('[data-stream-remaining-diffs]'),
@@ -110,6 +107,7 @@ describe('Rapid Diffs App', () => {
     window.gl.rapidDiffsPreload = preload;
     createApp();
     app.init();
+    app.streamRemainingDiffs();
     expect(useDiffsList().streamRemainingDiffs).toHaveBeenCalledWith(
       '/stream',
       document.querySelector('[data-stream-remaining-diffs]'),
@@ -117,10 +115,17 @@ describe('Rapid Diffs App', () => {
     );
   });
 
-  it('inits lazy app', () => {
-    // eslint-disable-next-line vue/one-component-per-file
-    createApp({ lazy: true });
+  it('reloads diff files', () => {
+    createApp();
     app.init();
+    app.reloadDiffs();
+    expect(useDiffsList().reloadDiffs).toHaveBeenCalledWith('/reload', undefined);
+  });
+
+  it('loads initial diff files', () => {
+    createApp();
+    app.init();
+    app.reloadDiffs(true);
     expect(useDiffsList().reloadDiffs).toHaveBeenCalledWith('/reload', true);
   });
 
@@ -132,45 +137,8 @@ describe('Rapid Diffs App', () => {
   });
 
   it('skips sorting', () => {
-    // eslint-disable-next-line vue/one-component-per-file
     createApp({ shouldSortMetadataFiles: false });
     app.init();
     expect(app.appData.shouldSortMetadataFiles).toBe(false);
-  });
-
-  it('hides the app', () => {
-    createApp();
-    app.hide();
-    expect(useApp().appVisible).toBe(false);
-  });
-
-  it('shows the app', () => {
-    createApp();
-    app.hide();
-    app.show();
-    expect(useApp().appVisible).toBe(true);
-  });
-
-  it('delegates clicks', () => {
-    const onClick = jest.fn();
-    createApp();
-    getDiffFile().onClick = onClick;
-    app.init();
-    document.querySelector('button').click();
-    expect(onClick).toHaveBeenCalled();
-  });
-
-  it('delegates visibility', () => {
-    const onVisible = jest.fn();
-    const onInvisible = jest.fn();
-    createApp();
-    getDiffFile().onVisible = onVisible;
-    getDiffFile().onInvisible = onInvisible;
-    app.init();
-    app.observe(getDiffFile());
-    trigger(getDiffFile(), { entry: { isIntersecting: true, target: getDiffFile() } });
-    expect(onVisible).toHaveBeenCalled();
-    trigger(getDiffFile(), { entry: { isIntersecting: false, target: getDiffFile() } });
-    expect(onInvisible).toHaveBeenCalled();
   });
 });

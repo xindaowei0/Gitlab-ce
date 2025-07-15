@@ -35,6 +35,7 @@ module Ci
 
     DEFAULT_CONFIG_PATH = '.gitlab-ci.yml'
 
+    CANCELABLE_STATUSES = (Ci::HasStatus::CANCELABLE_STATUSES + ['manual']).freeze
     UNLOCKABLE_STATUSES = (Ci::Pipeline.completed_statuses + [:manual]).freeze
     # UI only shows 100+. TODO: pass constant to UI for SSoT
     COUNT_FAILED_JOBS_LIMIT = 101
@@ -154,6 +155,8 @@ module Ci
     has_one :parent_pipeline, -> { merge(Ci::Sources::Pipeline.same_project) }, through: :source_pipeline, source: :source_pipeline
     has_one :source_job, through: :source_pipeline, source: :source_job
     has_one :source_bridge, through: :source_pipeline, source: :source_bridge
+
+    has_one :pipeline_config, class_name: 'Ci::PipelineConfig', inverse_of: :pipeline
 
     has_one :pipeline_metadata, class_name: 'Ci::PipelineMetadata', inverse_of: :pipeline
 
@@ -357,7 +360,7 @@ module Ci
         end
       end
 
-      after_transition any => ::Ci::Pipeline.completed_with_manual_statuses do |pipeline|
+      after_transition any => ::Ci::Pipeline.completed_statuses do |pipeline|
         next unless pipeline.bridge_waiting?
 
         pipeline.run_after_commit do
@@ -491,12 +494,6 @@ module Ci
     scope :order_id_asc, -> { order(id: :asc) }
     scope :order_id_desc, -> { order(id: :desc) }
 
-    scope :not_archived, -> do
-      archive_cutoff = Gitlab::CurrentSettings.archive_builds_older_than
-
-      archive_cutoff ? created_after(archive_cutoff) : all
-    end
-
     # Returns the pipelines in descending order (= newest first), optionally
     # limited to a number of references.
     #
@@ -544,16 +541,6 @@ module Ci
         .from("(VALUES #{refs_values}) refs_values (ref)")
         .joins("INNER JOIN LATERAL (#{join_query.to_sql}) #{quoted_table_name} ON TRUE")
         .index_by(&:ref)
-    end
-
-    def self.latest_pipelines_for_ref_by_statuses(ref, statuses = AVAILABLE_STATUSES)
-      status_values = Arel::Nodes::ValuesList.new(statuses.map { |s| [s] }).to_sql
-      query = Arel.sql("status_values.status = #{quoted_table_name}.status")
-      join_query = for_ref(ref).where(query).order(id: :desc).limit(1)
-
-      Ci::Pipeline
-        .from(sanitize_sql_array(["(#{status_values}) AS status_values(status)"]))
-        .joins(sanitize_sql_array(["INNER JOIN LATERAL (#{join_query.to_sql}) #{quoted_table_name} ON TRUE"]))
     end
 
     def self.latest_running_for_ref(ref)
@@ -749,17 +736,9 @@ module Ci
       retryable_builds.any?
     end
 
-    def archived?(log: false)
+    def archived?
       archive_builds_older_than = Gitlab::CurrentSettings.current_application_settings.archive_builds_older_than
-      is_archived = archive_builds_older_than.present? && created_at < archive_builds_older_than
-
-      if log
-        ::Gitlab::Ci::Pipeline::AccessLogger
-          .new(pipeline: self, archived: is_archived)
-          .log
-      end
-
-      is_archived
+      archive_builds_older_than.present? && created_at < archive_builds_older_than
     end
 
     def cancelable?
@@ -954,9 +933,7 @@ module Ci
     # rubocop: enable Metrics/CyclomaticComplexity
 
     def protected_ref?
-      strong_memoize(:protected_ref) do
-        merge_request? ? protected_for_merge_request? : project.protected_for?(git_ref)
-      end
+      strong_memoize(:protected_ref) { project.protected_for?(git_ref) }
     end
 
     def variables_builder
@@ -973,11 +950,9 @@ module Ci
     end
 
     def queued_duration
-      queueing_finished_time = started_at || finished_at
-      return unless queueing_finished_time
-      return unless created_at
+      return unless started_at
 
-      seconds = (queueing_finished_time - created_at).to_i
+      seconds = (started_at - created_at).to_i
       seconds unless seconds == 0
     end
 
@@ -1129,7 +1104,7 @@ module Ci
     end
 
     def bridge_waiting?
-      source_bridge&.has_strategy?
+      source_bridge&.dependent?
     end
 
     def child?
@@ -1178,25 +1153,6 @@ module Ci
       builds_in_self_and_project_descendants.with_artifacts(reports_scope)
     end
 
-    # Expired artifacts are still valid if
-    # "Keep artifacts from most recent successful jobs" is enabled
-    def downloadable_artifacts_in_self_and_project_descendants
-      hierarchy_builds = builds_in_self_and_project_descendants
-
-      artifacts = Ci::JobArtifact
-        .with_job
-        .where(job_id: hierarchy_builds.select(:id))
-        .downloadable
-        .in_partition(self)
-
-      non_expired = artifacts.not_expired
-
-      locked_pipeline_ids = self_and_project_descendants.artifacts_locked.select(:id)
-      from_locked_pipelines = artifacts.joins(:job).where(p_ci_builds: { commit_id: locked_pipeline_ids })
-
-      non_expired.or(from_locked_pipelines).distinct
-    end
-
     def builds_with_coverage
       builds.latest.with_coverage
     end
@@ -1213,10 +1169,6 @@ module Ci
       complete? && has_reports?(reports_scope)
     end
 
-    def complete_and_has_self_or_descendant_reports?(reports_scope)
-      complete? && latest_report_builds_in_self_and_project_descendants(reports_scope).exists?
-    end
-
     def complete_or_manual_and_has_reports?(reports_scope)
       complete_or_manual? && has_reports?(reports_scope)
     end
@@ -1230,11 +1182,7 @@ module Ci
     end
 
     def can_generate_codequality_reports?
-      if Feature.enabled?(:show_child_reports_in_mr_page, project)
-        complete_and_has_self_or_descendant_reports?(Ci::JobArtifact.of_report_type(:codequality))
-      else
-        complete_and_has_reports?(Ci::JobArtifact.of_report_type(:codequality))
-      end
+      complete_and_has_reports?(Ci::JobArtifact.of_report_type(:codequality))
     end
 
     def test_report_summary
@@ -1260,17 +1208,9 @@ module Ci
     end
 
     def codequality_reports
-      if Feature.enabled?(:show_child_reports_in_mr_page, project)
-        Gitlab::Ci::Reports::CodequalityReports.new.tap do |codequality_reports|
-          latest_report_builds_in_self_and_project_descendants(Ci::JobArtifact.of_report_type(:codequality)).each do |build|
-            build.collect_codequality_reports!(codequality_reports)
-          end
-        end
-      else
-        Gitlab::Ci::Reports::CodequalityReports.new.tap do |codequality_reports|
-          latest_report_builds(Ci::JobArtifact.of_report_type(:codequality)).each do |build|
-            build.collect_codequality_reports!(codequality_reports)
-          end
+      Gitlab::Ci::Reports::CodequalityReports.new.tap do |codequality_reports|
+        latest_report_builds(Ci::JobArtifact.of_report_type(:codequality)).each do |build|
+          build.collect_codequality_reports!(codequality_reports)
         end
       end
     end
@@ -1296,11 +1236,7 @@ module Ci
     end
 
     def has_exposed_artifacts?
-      if Feature.enabled?(:ci_stop_using_has_exposed_artifacts_metadata_col, project)
-        complete? && builds.latest.any_with_exposed_artifacts?
-      else
-        complete? && builds.latest.with_exposed_artifacts.exists?
-      end
+      complete? && builds.latest.with_exposed_artifacts.exists?
     end
 
     def has_erasable_artifacts?
@@ -1618,27 +1554,6 @@ module Ci
           property: config_source
         }
       )
-    end
-
-    def protected_for_merge_request?
-      return false unless merge_request?
-      return false unless project.protect_merge_request_pipelines?
-
-      # Exposing protected variables to MR Pipelines is explicitly prohibited for cross-project MRs
-      return false unless merge_request.source_project_id == merge_request.target_project_id
-
-      access = Gitlab::UserAccess.new(user, container: project)
-      # Exposing protected variables to MR Pipelines is not allowed if user who created the pipeline CANNOT update the source branch
-      return false unless access.can_update_branch?(merge_request.source_branch)
-      # Exposing protected variables to MR Pipelines is not allowed if user who created the pipeline CANNOT update the target branch
-      # Refer to this discussion for more details: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/188008#note_2517290181
-      return false unless access.can_update_branch?(merge_request.target_branch)
-
-      project.protected_for?(merge_request.source_branch) &&
-        project.protected_for?(merge_request.target_branch)
-
-    rescue Repository::AmbiguousRefError
-      false
     end
   end
 end

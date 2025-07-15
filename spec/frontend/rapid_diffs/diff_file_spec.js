@@ -1,5 +1,21 @@
 import { DiffFile } from '~/rapid_diffs/diff_file';
+import IS from '~/rapid_diffs/intersection_observer';
 import { DIFF_FILE_MOUNTED } from '~/rapid_diffs/dom_events';
+
+// We have to use var here because jest hoists mock calls, so let would be uninitialized at this point
+// eslint-disable-next-line no-var
+var trigger;
+// We can't apply useMockIntersectionObserver here because IS is called immediately when DiffFile is imported
+jest.mock('~/rapid_diffs/intersection_observer', () => {
+  class Observer {
+    constructor(callback) {
+      trigger = callback;
+    }
+  }
+  Observer.prototype.observe = jest.fn();
+  Observer.prototype.unobserve = jest.fn();
+  return Observer;
+});
 
 describe('DiffFile Web Component', () => {
   const fileData = JSON.stringify({ viewer: 'current', custom: 'bar' });
@@ -11,56 +27,26 @@ describe('DiffFile Web Component', () => {
     </diff-file>
   `;
   let app;
-  let adapter;
-  let adapterMountedCleanup;
+  let defaultAdapter;
 
   const getDiffElement = () => document.querySelector('[id=foo]');
   const getWebComponentElement = () => document.querySelector('diff-file');
 
-  const triggerVisibility = (isIntersecting) => {
-    const target = getWebComponentElement();
-    // eslint-disable-next-line no-unused-expressions
-    isIntersecting ? target.onVisible({}) : target.onInvisible({});
+  const triggerVisibility = (isIntersecting) =>
+    trigger([{ isIntersecting, target: getWebComponentElement() }]);
+
+  const createDefaultAdapter = (customAdapter) => {
+    defaultAdapter = customAdapter;
   };
 
-  const createDefaultAdapter = () => ({
-    click: jest.fn(),
-    clicks: {
-      foo: jest.fn(),
-    },
-    visible: jest.fn(),
-    invisible: jest.fn(),
-    mounted: jest.fn((onUnmounted) => {
-      adapterMountedCleanup = jest.fn();
-      onUnmounted(adapterMountedCleanup);
-    }),
-  });
-
-  const initRapidDiffsApp = (currentAdapter = createDefaultAdapter(), appData = {}) => {
-    adapter = currentAdapter;
+  const initRapidDiffsApp = (adapterConfig = { current: [defaultAdapter] }, appData = {}) => {
     app = {
-      adapterConfig: { current: [currentAdapter] },
+      adapterConfig,
       appData,
-      observe: jest.fn(),
-      unobserve: jest.fn(),
     };
   };
 
-  const delegatedClick = (element) => {
-    let event;
-    element.addEventListener(
-      'click',
-      (e) => {
-        event = e;
-      },
-      { once: true },
-    );
-    element.click();
-    getWebComponentElement().onClick(event);
-  };
-
-  const mount = (customAdapter) => {
-    initRapidDiffsApp(customAdapter);
+  const mount = () => {
     document.body.innerHTML = html;
     getWebComponentElement().mount(app);
   };
@@ -73,8 +59,7 @@ describe('DiffFile Web Component', () => {
       viewer: 'current',
     },
     sink: {},
-    trigger: expect.any(Function),
-    replaceWith: expect.any(Function),
+    trigger: getWebComponentElement().trigger,
   });
 
   beforeAll(() => {
@@ -82,12 +67,21 @@ describe('DiffFile Web Component', () => {
   });
 
   beforeEach(() => {
-    adapterMountedCleanup = undefined;
+    createDefaultAdapter({
+      click: jest.fn(),
+      clicks: {
+        foo: jest.fn(),
+      },
+      visible: jest.fn(),
+      invisible: jest.fn(),
+      mounted: jest.fn(),
+    });
+    initRapidDiffsApp();
   });
 
   it('observes diff element', () => {
     mount();
-    expect(app.observe).toHaveBeenCalledWith(getWebComponentElement());
+    expect(IS.prototype.observe).toHaveBeenCalledWith(getWebComponentElement());
   });
 
   it('triggers mounted event', () => {
@@ -96,28 +90,9 @@ describe('DiffFile Web Component', () => {
       emitted = true;
     });
     mount();
-    expect(adapter.mounted).toHaveBeenCalled();
-    expect(adapter.mounted.mock.instances[0]).toStrictEqual(getContext());
+    expect(defaultAdapter.mounted).toHaveBeenCalled();
+    expect(defaultAdapter.mounted.mock.instances[0]).toStrictEqual(getContext());
     expect(emitted).toBe(true);
-  });
-
-  it('properly unmounts', () => {
-    mount();
-    const element = getWebComponentElement();
-    document.body.innerHTML = '';
-    expect(app.unobserve).toHaveBeenCalledWith(element);
-    expect(adapterMountedCleanup).toHaveBeenCalled();
-  });
-
-  it('can self replace', () => {
-    const focusFirstButton = jest.fn();
-    const mockNode = { focusFirstButton };
-    mount({
-      mounted() {
-        this.replaceWith(mockNode);
-      },
-    });
-    expect(focusFirstButton).toHaveBeenCalled();
   });
 
   it('#selectFile', () => {
@@ -134,29 +109,29 @@ describe('DiffFile Web Component', () => {
 
     it('handles all clicks', () => {
       triggerVisibility(true);
-      delegatedClick(getDiffElement());
-      expect(adapter.click).toHaveBeenCalledWith(expect.any(MouseEvent));
-      expect(adapter.click.mock.instances[0]).toStrictEqual(getContext());
+      getDiffElement().click();
+      expect(defaultAdapter.click).toHaveBeenCalledWith(expect.any(MouseEvent));
+      expect(defaultAdapter.click.mock.instances[0]).toStrictEqual(getContext());
     });
 
     it('handles specific clicks', () => {
       triggerVisibility(true);
       const clickTarget = getDiffElement().querySelector('[data-click=foo]');
-      delegatedClick(clickTarget);
-      expect(adapter.clicks.foo).toHaveBeenCalledWith(expect.any(MouseEvent), clickTarget);
-      expect(adapter.clicks.foo.mock.instances[0]).toStrictEqual(getContext());
+      clickTarget.click();
+      expect(defaultAdapter.clicks.foo).toHaveBeenCalledWith(expect.any(MouseEvent), clickTarget);
+      expect(defaultAdapter.clicks.foo.mock.instances[0]).toStrictEqual(getContext());
     });
 
     it('handles visible event', () => {
       triggerVisibility(true);
-      expect(adapter.visible).toHaveBeenCalled();
-      expect(adapter.visible.mock.instances[0]).toStrictEqual(getContext());
+      expect(defaultAdapter.visible).toHaveBeenCalled();
+      expect(defaultAdapter.visible.mock.instances[0]).toStrictEqual(getContext());
     });
 
     it('handles invisible event', () => {
       triggerVisibility(false);
-      expect(adapter.invisible).toHaveBeenCalled();
-      expect(adapter.invisible.mock.instances[0]).toStrictEqual(getContext());
+      expect(defaultAdapter.invisible).toHaveBeenCalled();
+      expect(defaultAdapter.invisible.mock.instances[0]).toStrictEqual(getContext());
     });
   });
 
@@ -171,7 +146,7 @@ describe('DiffFile Web Component', () => {
         <diff-file data-file-data="{}"><div></div></diff-file>
       `;
       const instances = DiffFile.getAll();
-      expect(instances).toHaveLength(2);
+      expect(instances.length).toBe(2);
       instances.forEach((instance) => expect(instance).toBeInstanceOf(DiffFile));
       // properly run destruction callbacks
       instances.forEach((instance) => instance.mount(app));

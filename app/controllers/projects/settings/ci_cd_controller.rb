@@ -32,7 +32,7 @@ module Projects
         @variable_limit = ::Plan.default.actual_limits.project_ci_variables
 
         triggers = ::Ci::TriggerSerializer.new.represent(
-          @project.triggers.with_last_used, current_user: current_user, project: @project
+          @project.triggers, current_user: current_user, project: @project
         )
 
         @triggers_json = Gitlab::Json.dump(triggers)
@@ -142,7 +142,6 @@ module Projects
           :runners_token, :builds_enabled, :build_allow_git_fetch,
           :build_timeout_human_readable, :public_builds, :ci_separated_caches,
           :auto_cancel_pending_pipelines, :ci_config_path, :auto_rollback_enabled,
-          :protect_merge_request_pipelines,
           { auto_devops_attributes: [:id, :domain, :enabled, :deploy_strategy],
             ci_cd_settings_attributes: permitted_project_ci_cd_settings_params }
         ].tap do |list|
@@ -183,7 +182,7 @@ module Projects
         @project_runners = @project.runners.ordered.page(params[:project_page]).per(NUMBER_OF_RUNNERS_PER_PAGE).with_tags
 
         @assignable_runners = current_user
-          .ci_available_runners
+          .ci_owned_runners
           .assignable_for(project)
           .ordered
           .page(params[:specific_page]).per(NUMBER_OF_RUNNERS_PER_PAGE)
@@ -206,7 +205,7 @@ module Projects
       end
 
       def define_triggers_variables
-        @triggers = @project.triggers.with_last_used
+        @triggers = @project.triggers
           .present(current_user: current_user)
 
         @trigger = ::Ci::Trigger.new

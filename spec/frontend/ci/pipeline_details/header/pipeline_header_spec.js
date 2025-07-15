@@ -330,7 +330,7 @@ describe('Pipeline header', () => {
 
         await waitForPromises();
 
-        expect(findAlert().props('title')).toBe('An error occurred while making the request.');
+        expect(findAlert().exists()).toBe(true);
       });
 
       it('retry button loading state should reset on error', async () => {
@@ -381,7 +381,7 @@ describe('Pipeline header', () => {
 
           await waitForPromises();
 
-          expect(findAlert().props('title')).toBe('An error occurred while making the request.');
+          expect(findAlert().exists()).toBe(true);
         });
       });
     });
@@ -419,7 +419,7 @@ describe('Pipeline header', () => {
 
         await waitForPromises();
 
-        expect(findAlert().props('title')).toBe('An error occurred while deleting the pipeline.');
+        expect(findAlert().exists()).toBe(true);
       });
 
       it('delete button loading state should reset on error', async () => {

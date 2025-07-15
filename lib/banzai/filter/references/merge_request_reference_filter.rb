@@ -44,7 +44,7 @@ module Banzai
           return MergeRequest.none unless parent.is_a?(Project)
 
           parent.merge_requests
-            .iid_in(ids.to_a)
+            .where(iid: ids.to_a)
             .includes(target_project: :namespace)
         end
 
