@@ -12,8 +12,7 @@ module API
             :source,
             :unique_host,
             :root_directory,
-            :primary_domain,
-            :root_namespace_id
+            :primary_domain
         end
       end
     end

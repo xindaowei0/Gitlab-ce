@@ -1,84 +1,24 @@
 <script>
-import { GlButton } from '@gitlab/ui';
-import { sprintf, __ } from '~/locale';
-import { eventHubByKey } from '../../utils/event_hub_factory';
-import { DEFAULT_PAGE_SIZE } from '../../constants';
+import { GlIcon, GlLink, GlSprintf } from '@gitlab/ui';
+import { helpPagePath } from '~/helpers/help_page_helper';
 
 export default {
   name: 'GlqlFooter',
   components: {
-    GlButton,
+    GlIcon,
+    GlLink,
+    GlSprintf,
   },
-  inject: ['queryKey'],
-  props: {
-    count: {
-      type: Number,
-      required: false,
-      default: 0,
-    },
-    totalCount: {
-      type: Number,
-      required: false,
-      default: 0,
-    },
-  },
-  data() {
-    return {
-      eventHub: eventHubByKey(this.queryKey),
-      isLoadingMore: false,
-
-      pageSize: DEFAULT_PAGE_SIZE,
-    };
-  },
-  computed: {
-    hasNextPage() {
-      return this.count < this.totalCount;
-    },
-    loadMoreLabel() {
-      if (this.isLoadingMore) {
-        return sprintf(__('Loading %{count} more...'), { count: this.actualPageSize });
-      }
-
-      return sprintf(__('Load %{count} more'), { count: this.actualPageSize });
-    },
-    actualPageSize() {
-      return Math.min(this.pageSize, this.totalCount - this.count);
-    },
-  },
-
-  mounted() {
-    this.eventHub.$on('loadMore', () => {
-      this.isLoadingMore = true;
-    });
-
-    this.eventHub.$on('loadMoreComplete', () => {
-      this.isLoadingMore = false;
-    });
-
-    this.eventHub.$on('loadMoreError', () => {
-      this.isLoadingMore = false;
-    });
-  },
-  methods: {
-    loadMore() {
-      this.eventHub.$emit('loadMore', this.actualPageSize);
-    },
-  },
+  docsPath: `${helpPagePath('user/glql/_index')}#glql-views`,
 };
 </script>
 <template>
-  <div class="gl-flex gl-items-center gl-justify-center" data-testid="footer">
-    <gl-button
-      v-if="hasNextPage"
-      data-testid="load-more-button"
-      category="primary"
-      size="small"
-      variant="default"
-      :aria-label="loadMoreLabel"
-      :loading="isLoadingMore"
-      @click="loadMore"
-    >
-      {{ loadMoreLabel }}
-    </gl-button>
+  <div class="gl-flex gl-items-center gl-gap-1 gl-text-sm gl-text-subtle" data-testid="footer">
+    <gl-icon class="gl-mb-1 gl-mr-1" :size="12" name="tanuki" />
+    <gl-sprintf :message="__('%{linkStart}View%{linkEnd} powered by GLQL')">
+      <template #link="{ content }">
+        <gl-link :href="$options.docsPath" target="_blank">{{ content }}</gl-link>
+      </template>
+    </gl-sprintf>
   </div>
 </template>

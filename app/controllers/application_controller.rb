@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'gon'
+require 'fogbugz'
 
 class ApplicationController < BaseActionController
   use Gitlab::Middleware::ActionControllerStaticContext
@@ -29,6 +30,7 @@ class ApplicationController < BaseActionController
   include StrongPaginationParams
   include Gitlab::HttpRouter::RuleContext
   include Gitlab::HttpRouter::RuleMetrics
+  include ViteCSP
 
   around_action :set_current_ip_address
 

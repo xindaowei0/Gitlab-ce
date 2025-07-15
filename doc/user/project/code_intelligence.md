@@ -4,7 +4,6 @@ group: Code Review
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Use code intelligence to find all uses of an object in your project.
 title: Code intelligence
-description: Type signatures, symbol documentation, and go-to definition.
 ---
 
 {{< details >}}
@@ -76,10 +75,9 @@ To contribute more languages to the component, open a merge request in the
    the LSIF artifact for `golang`:
 
    ```yaml
-   include:
-     - component: ${CI_SERVER_FQDN}/components/code-intelligence/golang-code-intel@v0.0.3
-       inputs:
-         golang_version: ${GO_VERSION}
+   - component: ${CI_SERVER_FQDN}/components/code-intelligence/golang-code-intel@v0.0.3
+    inputs:
+      golang_version: ${GO_VERSION}
    ```
 
 1. For configuration instructions for the [code intelligence component](https://gitlab.com/components/code-intelligence),
