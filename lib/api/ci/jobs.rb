@@ -126,8 +126,6 @@ module API
           optional :force, type: Boolean, desc: 'Force cancellation for a job with a state of `canceling`', documentation: { example: true }
         end
         post ':id/jobs/:job_id/cancel', urgency: :low, feature_category: :continuous_integration do
-          authorize_cancel_builds!
-
           build = find_build!(params[:job_id])
           authorize!(:cancel_build, build)
 
@@ -156,8 +154,6 @@ module API
         post ':id/jobs/:job_id/retry', urgency: :low, feature_category: :continuous_integration do
           Gitlab::QueryLimiting.disable!('https://gitlab.com/gitlab-org/gitlab/-/issues/473419')
 
-          authorize_update_builds!
-
           job = find_job!(params[:job_id])
           authorize!(:update_build, job)
 
@@ -183,8 +179,6 @@ module API
           requires :job_id, type: Integer, desc: 'The ID of a build', documentation: { example: 88 }
         end
         post ':id/jobs/:job_id/erase', urgency: :low, feature_category: :continuous_integration do
-          authorize_update_builds!
-
           build = find_build!(params[:job_id])
           authorize!(:erase_build, build)
           break forbidden!('Job is not erasable!') unless build.erasable?

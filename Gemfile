@@ -344,6 +344,9 @@ gem 'atlassian-jwt', '~> 0.2.1', feature_category: :integrations
 # Slack integration
 gem 'slack-messenger', '~> 2.3.5', feature_category: :integrations
 
+# FogBugz integration
+gem 'ruby-fogbugz', '~> 0.3.0', feature_category: :importers
+
 # Kubernetes integration
 gem 'kubeclient', '~> 4.11.0', feature_category: :shared
 
@@ -418,6 +421,10 @@ gem 'tty-prompt', '~> 0.23', require: false, feature_category: :shared
 
 # Perf bar
 gem 'peek', '~> 1.1', feature_category: :shared
+
+# Google Cloud Profiler support
+gem 'cloud_profiler_agent', '~> 0.0.0', path: 'vendor/gems/cloud_profiler_agent', require: false,
+  feature_category: :shared
 
 # Snowplow events trackin
 gem 'snowplow-tracker', '~> 0.8.0', feature_category: :product_analytics
@@ -508,7 +515,7 @@ group :development, :test do
 
   gem 'database_cleaner-active_record', '~> 2.2.0', feature_category: :database
   gem 'rspec-rails', '~> 7.1.0', feature_category: :shared
-  gem 'factory_bot_rails', '~> 6.5.0', feature_category: :tooling
+  gem 'factory_bot_rails', '~> 6.4.3', feature_category: :tooling
 
   # Prevent occasions where minitest is not bundled in packaged versions of ruby (see #3826)
   gem 'minitest', '~> 5.11.0', feature_category: :shared
@@ -721,7 +728,6 @@ gem 'arr-pm', '~> 0.0.12', feature_category: :package_registry
 
 # Remote Development
 gem 'devfile', '~> 0.4.4', feature_category: :workspaces
-gem 'hashdiff', '~> 1.2.0', feature_category: :workspaces
 
 # Apple plist parsing
 gem 'CFPropertyList', '~> 3.0.0', feature_category: :mobile_devops
@@ -752,4 +758,4 @@ gem 'paper_trail', '~> 16.0', feature_category: :shared
 
 gem "i18n_data", "~> 0.13.1", feature_category: :system_access
 
-gem "gitlab-cloud-connector", "~> 1.21", require: 'gitlab/cloud_connector', feature_category: :plan_provisioning
+gem "gitlab-cloud-connector", "~> 1.20", require: 'gitlab/cloud_connector', feature_category: :plan_provisioning

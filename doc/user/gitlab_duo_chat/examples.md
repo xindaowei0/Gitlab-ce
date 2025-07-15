@@ -215,36 +215,6 @@ You can ask about a specific GitLab pipeline job. For example:
 - `What are the main steps executed in this pipeline job?`
 - When you are viewing a pipeline job in GitLab, you can ask `Generate a summary of the current pipeline job.`
 
-## Ask about a specific work item
-
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Add-on: GitLab Duo Enterprise
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-- Editors: GitLab UI, Web IDE, VS Code, JetBrains IDEs
-- LLM: Anthropic [Claude 4.0 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4)
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/194302) in GitLab 18.2.
-
-{{< /history >}}
-
-You can ask about a specific GitLab work item. For example:
-
-- `Generate a summary for the work item identified via this link: <link to your work item>`
-- When you are viewing an work item in GitLab, you can ask `Generate a concise summary of the current work item.`
-- `How can I improve the description of <link to your work item> so that readers understand the value and problems to be solved?`
-
-{{< alert type="note" >}}
-
-If the work item contains a large amount of text (more than 40,000 words), GitLab Duo Chat might not be able to consider every word. The AI model has a limit to the amount of input it can process at one time.
-
-{{< /alert >}}
-
 ## Explain selected code
 
 {{< details >}}
@@ -675,11 +645,10 @@ To troubleshoot a failed CI/CD job from the job log:
 {{< details >}}
 
 - Tier: Ultimate
-- Add-on: GitLab Duo Enterprise, GitLab Duo with Amazon Q
+- Add-on: GitLab Duo Enterprise
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
 - Editors: GitLab UI
 - LLM: Anthropic [Claude 3.7 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-7-sonnet)
-- LLM for Amazon Q: Amazon Q Developer
 
 {{< /details >}}
 
@@ -691,7 +660,7 @@ To troubleshoot a failed CI/CD job from the job log:
 
 You can ask GitLab Duo Chat to explain a vulnerability when you are viewing a SAST vulnerability report.
 
-For more information, see [Explaining a vulnerability](../application_security/vulnerabilities/_index.md#vulnerability-explanation).
+For more information, see [Explaining a vulnerability](../application_security/vulnerabilities/_index.md#explaining-a-vulnerability).
 
 ## Create a new conversation
 
@@ -794,7 +763,7 @@ These commands are dynamic and are available only in the GitLab UI when using Du
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------ | ---- |
 | /summarize_comments    | Generate a summary of all comments on the current issue                                                            | Issues |
 | /troubleshoot          | [Troubleshoot failed CI/CD jobs with Root Cause Analysis](#troubleshoot-failed-cicd-jobs-with-root-cause-analysis) | Jobs |
-| /vulnerability_explain | [Explain current vulnerability](../application_security/vulnerabilities/_index.md#vulnerability-explanation)      | Vulnerabilities |
+| /vulnerability_explain | [Explain current vulnerability](../application_security/vulnerabilities/_index.md#explaining-a-vulnerability)      | Vulnerabilities |
 | /new                   | [Create a new Chat conversation](_index.md#have-multiple-conversations-with-chat). GitLab 17.10 and later.         | All |
 
 ### IDE

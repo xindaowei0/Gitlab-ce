@@ -212,33 +212,6 @@ describe('Api', () => {
     });
   });
 
-  describe('groupServiceAccounts', () => {
-    it('fetches group service accounts', () => {
-      const groupId = '54321';
-      const expectedUrl = `${dummyUrlRoot}/api/${dummyApiVersion}/groups/${groupId}/service_accounts`;
-      const expectedData = [{ username: 'username', name: 'user' }];
-      mock.onGet(expectedUrl).reply(HTTP_STATUS_OK, expectedData);
-
-      return Api.groupServiceAccounts(groupId).then(({ data }) => {
-        expect(data).toEqual(expectedData);
-      });
-    });
-  });
-
-  describe('groupServiceAccountsTokens', () => {
-    it('fetches group service accounts personal access tokens', () => {
-      const groupId = '54321';
-      const accountId = '123';
-      const expectedUrl = `${dummyUrlRoot}/api/${dummyApiVersion}/groups/${groupId}/service_accounts/${accountId}/personal_access_tokens`;
-      const expectedData = [{ id: '1', name: 'token' }];
-      mock.onGet(expectedUrl).reply(HTTP_STATUS_OK, expectedData);
-
-      return Api.groupServiceAccountsTokens(groupId, accountId).then(({ data }) => {
-        expect(data).toEqual(expectedData);
-      });
-    });
-  });
-
   describe('groupSubgroups', () => {
     it('fetches group subgroups', () => {
       const groupId = '54321';
@@ -315,7 +288,7 @@ describe('Api', () => {
 
       return new Promise((resolve) => {
         Api.groups(query, options, (response) => {
-          expect(response).toHaveLength(1);
+          expect(response.length).toBe(1);
           expect(response[0].name).toBe('test');
           resolve();
         });
@@ -336,7 +309,7 @@ describe('Api', () => {
       ]);
 
       return Api.groupLabels(expectedGroup, options).then((res) => {
-        expect(res).toHaveLength(1);
+        expect(res.length).toBe(1);
         expect(res[0].name).toBe('Foo Label');
       });
     });
@@ -353,8 +326,8 @@ describe('Api', () => {
       ]);
 
       return new Promise((resolve) => {
-        Api.namespaces(query, {}, (response) => {
-          expect(response).toHaveLength(1);
+        Api.namespaces(query, (response) => {
+          expect(response.length).toBe(1);
           expect(response[0].name).toBe('test');
           resolve();
         });
@@ -376,7 +349,7 @@ describe('Api', () => {
 
       return new Promise((resolve) => {
         Api.projects(query, options, (response) => {
-          expect(response).toHaveLength(1);
+          expect(response.length).toBe(1);
           expect(response[0].name).toBe('test');
           resolve();
         });
@@ -395,7 +368,7 @@ describe('Api', () => {
 
       return new Promise((resolve) => {
         Api.projects(query, options, (response) => {
-          expect(response).toHaveLength(1);
+          expect(response.length).toBe(1);
           expect(response[0].name).toBe('test');
           resolve();
         });
@@ -428,7 +401,7 @@ describe('Api', () => {
       ]);
 
       return Api.projectUsers('gitlab-org/gitlab-ce', query, options).then((response) => {
-        expect(response).toHaveLength(1);
+        expect(response.length).toBe(1);
         expect(response[0].name).toBe('test');
       });
     });
@@ -442,7 +415,7 @@ describe('Api', () => {
       const mockData = [{ source_branch: 'foo' }, { source_branch: 'bar' }];
       mock.onGet(expectedUrl).reply(HTTP_STATUS_OK, mockData);
       return Api.projectMergeRequests(projectPath).then(({ data }) => {
-        expect(data).toHaveLength(2);
+        expect(data.length).toEqual(2);
         expect(data[0].source_branch).toBe('foo');
         expect(data[1].source_branch).toBe('bar');
       });
@@ -456,7 +429,7 @@ describe('Api', () => {
       mock.onGet(expectedUrl, { params }).reply(HTTP_STATUS_OK, mockData);
 
       return Api.projectMergeRequests(projectPath, params).then(({ data }) => {
-        expect(data).toHaveLength(1);
+        expect(data.length).toEqual(1);
         expect(data[0].source_branch).toBe('bar');
       });
     });
@@ -504,7 +477,7 @@ describe('Api', () => {
       ]);
 
       return Api.projectMergeRequestVersions(projectPath, mergeRequestId).then(({ data }) => {
-        expect(data).toHaveLength(1);
+        expect(data.length).toBe(1);
         expect(data[0].id).toBe(123);
       });
     });
@@ -563,7 +536,7 @@ describe('Api', () => {
       ]);
 
       return Api.projectMilestones(projectId, options).then(({ data }) => {
-        expect(data).toHaveLength(1);
+        expect(data.length).toBe(1);
         expect(data[0].title).toBe('milestone1');
       });
     });
@@ -675,7 +648,7 @@ describe('Api', () => {
       ]);
 
       return Api.groupProjects(groupId, query, {}).then((response) => {
-        expect(response.data).toHaveLength(1);
+        expect(response.data.length).toBe(1);
         expect(response.data[0].name).toBe('test');
       });
     });
@@ -787,7 +760,7 @@ describe('Api', () => {
 
       return new Promise((resolve) => {
         Api.issueTemplates(namespace, project, templateType, (_, response) => {
-          expect(response).toHaveLength(1);
+          expect(response.length).toBe(1);
           const { key, name, content } = response[0];
           expect(key).toBe('Template1');
           expect(name).toBe('Template 1');
@@ -857,7 +830,7 @@ describe('Api', () => {
       ]);
 
       return Api.users(query, options).then(({ data }) => {
-        expect(data).toHaveLength(1);
+        expect(data.length).toBe(1);
         expect(data[0].name).toBe('test');
       });
     });
@@ -918,7 +891,7 @@ describe('Api', () => {
 
       return new Promise((resolve) => {
         Api.userProjects(userId, query, options, (response) => {
-          expect(response).toHaveLength(1);
+          expect(response.length).toBe(1);
           expect(response[0].name).toBe('test');
           resolve();
         });
@@ -938,7 +911,7 @@ describe('Api', () => {
       ]);
 
       return Api.commitPipelines(projectId, commitSha).then(({ data }) => {
-        expect(data).toHaveLength(1);
+        expect(data.length).toBe(1);
         expect(data[0].name).toBe('test');
       });
     });
@@ -1372,7 +1345,7 @@ describe('Api', () => {
       ]);
 
       return Api.tags(projectId, query, options).then(({ data }) => {
-        expect(data).toHaveLength(1);
+        expect(data.length).toBe(1);
         expect(data[0].name).toBe('test');
       });
     });

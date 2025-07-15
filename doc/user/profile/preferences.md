@@ -65,7 +65,7 @@ To change the syntax highlighting theme:
 
 1. On the left sidebar, select your avatar.
 1. Select **Preferences**.
-1. In the **Syntax highlighting** section, select a theme.
+1. In the **Syntax highlights** section, select a theme.
 1. Select **Save changes**.
 
 To view the updated syntax highlighting theme, refresh your project's page.
@@ -282,18 +282,6 @@ To add a new list item when you press the <kbd>Enter</kbd> key:
 1. Select **Preferences**.
 1. Scroll to the **Behavior** section.
 1. Select the **Automatically add new list items** checkbox.
-1. Select **Save changes**.
-
-### Maintain cursor indentation
-
-Maintain the indentation when you press <kbd>Enter</kbd>. The cursor on the new line is automatically indented the same as the previous line. This setting works only in description and comment boxes.
-
-To add a new list item when you press the <kbd>Enter</kbd> key:
-
-1. On the left sidebar, select your avatar.
-1. Select **Preferences**.
-1. Scroll to the **Behavior** section.
-1. Select the **Maintain cursor indentation** checkbox.
 1. Select **Save changes**.
 
 ### Change the tab width

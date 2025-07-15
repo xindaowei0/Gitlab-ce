@@ -6,11 +6,14 @@ export const formatGraphQLGroups = (groups, callback = () => {}) =>
     ({
       id,
       fullName,
+      webUrl,
       parent,
+      markedForDeletion,
+      isSelfDeletionInProgress,
       maxAccessLevel: accessLevel,
+      userPermissions,
       descendantGroupsCount,
       children,
-      fullPath,
       ...group
     }) => {
       const baseGroup = {
@@ -18,15 +21,20 @@ export const formatGraphQLGroups = (groups, callback = () => {}) =>
         id: getIdFromGraphQLId(id),
         avatarLabel: fullName,
         fullName,
+        webUrl,
         parent: parent?.id || null,
+        markedForDeletion,
+        isSelfDeletionInProgress,
         accessLevel,
-        availableActions: availableGraphQLGroupActions(group),
+        availableActions: availableGraphQLGroupActions({
+          userPermissions,
+          markedForDeletion,
+          isSelfDeletionInProgress,
+        }),
         descendantGroupsCount,
         children: children?.length ? formatGraphQLGroups(children, callback) : [],
         childrenLoading: false,
         hasChildren: Boolean(descendantGroupsCount),
-        fullPath,
-        relativeWebUrl: `/${fullPath}`,
       };
 
       return {

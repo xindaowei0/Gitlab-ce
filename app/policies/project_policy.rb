@@ -595,16 +595,12 @@ class ProjectPolicy < BasePolicy
   rule { planner_or_reporter_access & can?(:create_work_item) }.enable :import_work_items
 
   rule { can?(:developer_access) }.policy do
+    enable :_ci_developer_access
     enable :create_package
     enable :admin_issue_board
     enable :admin_merge_request
     enable :update_merge_request
     enable :reopen_merge_request
-    enable :create_commit_status
-    enable :update_commit_status
-    enable :create_build
-    enable :update_build
-    enable :cancel_build
     enable :read_resource_group
     enable :update_resource_group
     enable :create_merge_request_from
@@ -643,6 +639,16 @@ class ProjectPolicy < BasePolicy
     enable :update_sentry_issue
   end
 
+  rule { can?(:_ci_developer_access) }.policy do
+    enable :create_build # TODO: rename: used by pipeline trigger.
+    enable :create_commit_status # used in commit status API.
+
+    # TODO: move these to ProcessablePolicy/can_interact_with_job rule
+    enable :cancel_build
+    enable :update_build # TODO: remove: should only be used against a job.
+    enable :update_commit_status # TODO: remove as it's not used directly.
+  end
+
   rule { can?(:developer_access) & user_confirmed? }.policy do
     enable :create_pipeline
     enable :update_pipeline
@@ -651,6 +657,7 @@ class ProjectPolicy < BasePolicy
   end
 
   rule { can?(:maintainer_access) }.policy do
+    enable :_ci_maintainer_access
     enable :destroy_package
     enable :admin_package
     enable :admin_issue_board
@@ -665,9 +672,7 @@ class ProjectPolicy < BasePolicy
     enable :admin_project
     enable :admin_integrations
     enable :admin_commit_status
-    enable :admin_build
     enable :admin_container_image
-    enable :admin_pipeline
     enable :admin_environment
     enable :admin_deployment
     enable :destroy_deployment
@@ -681,7 +686,6 @@ class ProjectPolicy < BasePolicy
     enable :admin_cluster
     enable :create_environment_terminal
     enable :destroy_release
-    enable :destroy_artifacts
     enable :admin_operations
     enable :admin_sentry
     enable :read_deploy_token
@@ -707,17 +711,23 @@ class ProjectPolicy < BasePolicy
     enable :admin_incident_management_timeline_event_tag
     enable :stop_environment
     enable :read_import_error
-    enable :admin_cicd_variables
     enable :admin_push_rules
     enable :admin_runner
     enable :manage_deploy_tokens
     enable :manage_merge_request_settings
     enable :manage_protected_tags
-    enable :change_restrict_user_defined_variables
     enable :create_protected_branch
     enable :create_branch_rule
     enable :admin_protected_branch
     enable :admin_protected_environments
+  end
+
+  rule { can?(:_ci_maintainer_access) }.policy do
+    enable :admin_build # TODO: split into `erase_build` and `manage_pipeline_trigger`
+    enable :change_restrict_user_defined_variables
+    enable :admin_cicd_variables
+    enable :destroy_artifacts
+    enable :admin_pipeline
   end
 
   rule { can?(:manage_protected_tags) }.policy do
@@ -846,12 +856,10 @@ class ProjectPolicy < BasePolicy
   end
 
   rule { builds_disabled | repository_disabled }.policy do
+    prevent :_ci_developer_access
     prevent :read_build
-    prevent :create_build
-    prevent :update_build
     prevent :admin_build
     prevent :destroy_build
-    prevent :cancel_build
 
     prevent :read_pipeline_schedule
     prevent :create_pipeline_schedule
