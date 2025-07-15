@@ -30,7 +30,7 @@ For more in depth details on the dashboard layout framework, see the [architectu
 Try it in your browser using our interactive examples:
 
 - [dashboard_layout](https://gitlab-org.gitlab.io/gitlab/storybook/?path=/docs/vue-shared-components-customizable-dashboard-dashboard-layout--docs)
-- [extended_dashboard_panel](https://gitlab-org.gitlab.io/gitlab/storybook/?path=/docs/vue-shared-components-customizable-dashboard-extended-dashboard-panel--docs)
+- [panels_base](https://gitlab-org.gitlab.io/gitlab/storybook/?path=/docs/vue-shared-components-customizable-dashboard-panels-base--docs)
 
 ## When to use this component
 
@@ -59,8 +59,7 @@ customizable dashboard layout as part of GitLab issue [#546201](https://gitlab.c
 
 The `dashboard_layout.vue` component takes a dashboard configuration object as input
 and renders a dashboard layout with title, description, actions, and panels in a
-cross-browser 12-column grid system. The grid is responsive and collapses down
-to a single column at the [medium breakpoint](https://design.gitlab.com/product-foundations/layout/#breakpoints).
+cross-browser 12-column grid system.
 
 ### Dashboard panels
 
@@ -70,7 +69,7 @@ with our design patterns, it's strongly recommended that you use one of the
 following components:
 
 - [GlDashboardPanel](https://gitlab-org.gitlab.io/gitlab-ui/?path=/docs/dashboards-dashboards-panel--docs): The official Pajamas dashboard panel
-- [`extended_dashboard_panel.vue`](https://gitlab-org.gitlab.io/gitlab/storybook/?path=/docs/vue-shared-components-extended-dashboard-panel--docs): Extends `GlDashboardPanel` with easy alert styling and i18n strings
+- [`panels_base.vue`](https://gitlab-org.gitlab.io/gitlab/storybook/?path=/docs/vue-shared-components-panels-base--docs): Extends `GlDashboardPanel` with easy alert styling and i18n strings
 
 ### Filters
 
@@ -95,7 +94,7 @@ For a full list of supported slots see the [interactive examples](#interactive-e
 <script>
 // app/assets/javascripts/feature/components/dashboard.vue
 import DashboardLayout from '~/vue_shared/components/customizable_dashboard/dashboard_layout.vue';
-import ExtendedDashboardPanel from '~/vue_shared/components/customizable_dashboard/extended_dashboard_panel.vue';
+import PanelsBase from '~/vue_shared/components/customizable_dashboard/panels_base.vue';
 
 import UsersVisualization from './my_users_visualization.vue';
 import EventsVisualization from './my_events_visualization.vue';
@@ -103,7 +102,7 @@ import EventsVisualization from './my_events_visualization.vue';
 export default {
   components: {
     DashboardLayout,
-    ExtendedDashboardPanel,
+    PanelsBase,
     UsersVisualization,
     EventsVisualization,
   },
@@ -115,9 +114,9 @@ export default {
         panels: [
           {
             id: '1',
-            extendedDashboardPanelProps: {
+            panelsBaseProps: {
               title: __('Active users over time'),
-              // Any additional ExtendedDashboardPanel props go here
+              // Any additional PanelsBase props go here
             },
             component: UsersVisualization,
             componentProps: {
@@ -133,9 +132,9 @@ export default {
           },
           {
             id: '2',
-            extendedDashboardPanelProps: {
-              title: __('Events over time'),
-              // Any additional ExtendedDashboardPanel props go here
+            panelsBaseProps: {
+              title:__('Events over time'),
+              // Any additional PanelsBase props go here
             },
             component: EventsVisualization,
             componentProps: {
@@ -159,7 +158,7 @@ export default {
 <template>
   <dashboard-layout :config="dashboard">
     <template #panel="{ panel }">
-      <extended-dashboard-panel v-bind="panel.extendedDashboardPanelProps">
+      <panels-base v-bind="panel.panelsBaseProps">
         <template #body>
           <component
             :is="panel.component"
@@ -167,7 +166,7 @@ export default {
             v-bind="panel.componentProps"
           />
         </template>
-      </extended-dashboard-panel>
+      </panels-base>
     </template>
   </dashboard-layout>
 </template>
@@ -180,7 +179,7 @@ straightforward. In most cases because you only need to replace the dashboard sh
 and can keep existing visualizations. A typical migration path could look like this:
 
 1. Create a feature flag to conditionally render your new dashboard.
-1. Create a new dashboard using `dashboard_layout.vue` and `extended_dashboard_panel.vue`.
+1. Create a new dashboard using `dashboard_layout.vue` and `panels_base.vue`.
 1. Create a dashboard config object that mimics your old dashboard layout.
 1. Optionally, use `dashboard_layout.vue`'s slots to render your dashboard's
 filters, actions, or custom title or description.

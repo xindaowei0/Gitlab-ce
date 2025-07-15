@@ -82,7 +82,7 @@ Each architecture is designed to handle specific RPS targets for different types
 
 Finding out the RPS can depend notably on the specific environment setup and monitoring stack. Some potential options include:
 
-- [GitLab Prometheus](../monitoring/prometheus/_index.md#sample-prometheus-queries) with queries like `sum(irate(gitlab_transaction_duration_seconds_count{controller!~'HealthController|MetricsController'}[1m])) by (controller, action)`.
+- [GitLab Prometheus](../monitoring/prometheus/_index.md#sample-prometheus-queries) with queries like `sum(irate(gitlab_transaction_duration_seconds_count{controller!~'HealthController|MetricsController|'}[1m])) by (controller, action)`.
 - [`get-rps` script](https://gitlab.com/gitlab-com/support/toolbox/dotfiles/-/blob/main/scripts/get-rps.rb?ref_type=heads) from GitLab Support.
 - Other monitoring solutions.
 - Load Balancer statistics.
@@ -340,7 +340,7 @@ For details about what machine types we test against and how, refer to [validati
 
 Most standard disk types are expected to work for GitLab. However, be aware of the following specific call-outs:
 
-- Gitaly has certain [disk requirements](../gitaly/_index.md#disk-requirements) for Gitaly storages.
+- [Gitaly](../gitaly/_index.md#disk-requirements) requires at least 8,000 input/output operations per second (IOPS) for read operations, and 2,000 IOPS for write operations.
 - We don't recommend the use of any disk types that are "burstable" due to inconsistent performance.
 
 Other disk types are expected to work with GitLab. Choose based on your requirements such as durability or cost.
@@ -356,35 +356,6 @@ their services, or self-managed (ESXi) that meet both:
 However, this does not guarantee compatibility with every potential permutation.
 
 See [Recommended cloud providers and services](#recommended-cloud-providers-and-services) for more information.
-
-### Networking (High Availability)
-
-Below are the network requirements for running GitLab in a High Availability fashion.
-
-#### Network latency
-
-Network latency should be as low as possible to allow for synchronous replication across the GitLab application, such as database replication. Generally this should be lower than 5 ms.
-
-#### Availability zones (Cloud Providers)
-
-Deploying across availability zones is supported and generally recommended for additional resilience. You should use an odd number of zones to align with GitLab application requirements, as some components use an odd number of nodes for quorum voting.
-
-#### Data centers (Self Hosted)
-
-Deploying across multiple self-hosted data centers is possible but requires careful consideration. This requires synchronous capable latency between centers, robust redundant network links to prevent split-brain scenarios, all centers located in the same geographic region, and deployment across an odd number of centers for proper quorum voting (like [availability zones](#availability-zones-cloud-providers)).
-
-{{< alert type="note" >}}
-
-It may not be possible for GitLab Support to assist with infrastructure-related issues stemming from multi-data center deployments.
-Choosing to deploy across centers is generally at your own risk.
-
-{{< /alert >}}
-
-{{< alert type="warning" >}}
-
-It is not supported to deploy a single [GitLab environment across different regions](#deploying-one-environment-over-multiple-regions). Data centers should be in the same region.
-
-{{< /alert >}}
 
 ### Large Monorepos
 
@@ -463,7 +434,7 @@ architectures are designed to have enough memory in most cases to avoid the need
 
 ### Praefect PostgreSQL
 
-[Praefect requires its own database server](../gitaly/praefect/configure.md#postgresql). To achieve full HA, a third-party PostgreSQL database solution is required.
+[Praefect requires its own database server](../gitaly/praefect.md#postgresql). To achieve full HA, a third-party PostgreSQL database solution is required.
 
 We hope to offer a built-in solution for these restrictions in the future. In the meantime, a non-HA PostgreSQL server
 can be set up using the Linux package as the specifications reflect. For more details, see the following issues:
@@ -639,11 +610,15 @@ This applies to stateful components such as Postgres and Redis. You can use othe
 [Cloud Native Hybrid setups](#cloud-native-hybrid) are generally preferred over autoscaling groups. Kubernetes better handles components that can only run on one node,
 such as database migrations and [Mailroom](../incoming_email.md).
 
-#### Deploying one environment over multiple regions
+#### Deploying one environment over multiple data centers
 
-GitLab does not support deploying a single environment across multiple regions. These setups can result in significant issues, such as excessive network latency or split-brain scenarios if connectivity between regions fails.
+GitLab doesn't support deploying a single environment across multiple data centers.
+These setups can result in significant issues, such as network latency or split-brain
+scenarios if a data center fails.
 
-Several GitLab components perform synchronous replication or require an odd number of nodes to function correctly, such as Consul, Redis Sentinel, and Praefect. Distributing these components across multiple regions with high latency can severely impact their functionality and the overall system performance.
+Several GitLab components require an odd number of nodes to function correctly,
+such as Consul, Redis Sentinel, and Praefect. Splitting these components across
+multiple data centers can negatively impact their functionality.
 
 This limitation applies to all potential GitLab environment setups, including Cloud Native Hybrid alternatives.
 
@@ -739,7 +714,7 @@ For more information, see the following documentation:
 
 - [Redis to multi-node Redis w/ Redis Sentinel](../redis/replication_and_failover.md#switching-from-an-existing-single-machine-installation)
 - [Postgres to multi-node Postgres w/ Consul + PgBouncer](../postgresql/moving.md)
-- [Gitaly to Gitaly Cluster w/ Praefect](../gitaly/praefect/_index.md#migrate-to-gitaly-cluster)
+- [Gitaly to Gitaly Cluster w/ Praefect](../gitaly/_index.md#migrate-to-gitaly-cluster)
 
 ### Upgrades
 

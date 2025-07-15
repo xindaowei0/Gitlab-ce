@@ -13,14 +13,13 @@ export default {
     GlSingleStat,
   },
   computed: {
-    ...mapState(useAccessTokens, ['statistics', 'urlParams']),
+    ...mapState(useAccessTokens, ['statistics']),
   },
   methods: {
     ...mapActions(useAccessTokens, ['fetchTokens', 'setFilters', 'setPage']),
     handleFilter(filters) {
       this.setFilters(filters);
       this.setPage(1);
-      this.$router.push({ query: this.urlParams });
       this.fetchTokens();
     },
     slugifyStat(stat) {

@@ -5,25 +5,25 @@ require_relative '../../../rubocop/cop/avoid_becomes'
 
 RSpec.describe RuboCop::Cop::AvoidBecomes do
   it 'flags the use of becomes with a constant parameter' do
-    expect_offense(<<~RUBY)
+    expect_offense(<<~CODE)
       foo.becomes(Project)
       ^^^^^^^^^^^^^^^^^^^^ Avoid the use of becomes(SomeConstant), [...]
-    RUBY
+    CODE
   end
 
   it 'flags the use of becomes with a namespaced constant parameter' do
-    expect_offense(<<~RUBY)
+    expect_offense(<<~CODE)
       foo.becomes(Namespace::Group)
       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Avoid the use of becomes(SomeConstant), [...]
-    RUBY
+    CODE
   end
 
   it 'flags the use of becomes with a dynamic parameter' do
-    expect_offense(<<~RUBY)
+    expect_offense(<<~CODE)
       model = Namespace
       project = Project.first
       project.becomes(model)
       ^^^^^^^^^^^^^^^^^^^^^^ Avoid the use of becomes(SomeConstant), [...]
-    RUBY
+    CODE
   end
 end
