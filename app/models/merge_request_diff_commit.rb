@@ -27,6 +27,11 @@ class MergeRequestDiffCommit < ApplicationRecord
   belongs_to :commit_author, class_name: 'MergeRequest::DiffCommitUser'
   belongs_to :committer, class_name: 'MergeRequest::DiffCommitUser'
 
+  belongs_to :merge_request_commits_metadata,
+    ->(diff_commits) { where(project_id: diff_commits.project_id) },
+    class_name: 'MergeRequest::CommitsMetadata',
+    inverse_of: :merge_request_diff_commits
+
   sha_attribute :sha
 
   attribute :trailers, ::Gitlab::Database::Type::IndifferentJsonb.new
@@ -42,6 +47,7 @@ class MergeRequestDiffCommit < ApplicationRecord
   def self.create_bulk(merge_request_diff_id, commits, project, skip_commit_data: false)
     organization_id = project.organization_id
     with_organization = Feature.enabled?(:add_organization_to_diff_commit_users, project)
+    dedup_enabled = Feature.enabled?(:merge_request_diff_commits_dedup, project)
     commit_hashes, user_triples = prepare_commits_for_bulk_insert(commits, organization_id)
     users = MergeRequest::DiffCommitUser.bulk_find_or_create(
       user_triples,
@@ -49,7 +55,8 @@ class MergeRequestDiffCommit < ApplicationRecord
     )
 
     rows = commit_hashes.map.with_index do |commit_hash, index|
-      sha = commit_hash.delete(:id)
+      sha = commit_hash[:id]
+      trailers = commit_hash.fetch(:trailers, {})
 
       if with_organization
         author = users[[commit_hash[:author_name], commit_hash[:author_email], organization_id]]
@@ -77,13 +84,31 @@ class MergeRequestDiffCommit < ApplicationRecord
         sha: Gitlab::Database::ShaAttribute.serialize(sha),
         authored_date: Gitlab::Database.sanitize_timestamp(commit_hash[:authored_date]),
         committed_date: Gitlab::Database.sanitize_timestamp(commit_hash[:committed_date]),
-        trailers: Gitlab::Json.dump(commit_hash.fetch(:trailers, {}))
+        trailers: Gitlab::Json.dump(trailers)
       )
 
-      if skip_commit_data
-        commit_hash.merge(message: '')
-      else
-        commit_hash
+      # Need to add `raw_trailers` to commit_hash as we will use that when
+      # inserting the `trailers` in `merge_request_commits_metadata` table. We
+      # only need to do this when dedup is enabled.
+      commit_hash[:raw_trailers] = trailers if dedup_enabled
+      commit_hash.delete(:id) unless dedup_enabled
+      commit_hash = commit_hash.merge(message: '') if skip_commit_data
+
+      commit_hash
+    end
+
+    if dedup_enabled
+      commits_metadata_mapping = MergeRequest::CommitsMetadata.bulk_find_or_create(
+        project.id,
+        rows
+      )
+
+      rows.each do |row|
+        row[:merge_request_commits_metadata_id] = commits_metadata_mapping[row.delete(:id)]
+
+        # At this point, we no longer need the `raw_trailer` so we delete it from
+        # the row that will be inserted into `merge_request_diff_commits` table.
+        row.delete(:raw_trailers)
       end
     end
 
@@ -152,6 +177,10 @@ class MergeRequestDiffCommit < ApplicationRecord
       'id' => sha,
       message: fetch_message
     })
+  end
+
+  def project_id
+    project.id
   end
 
   private
