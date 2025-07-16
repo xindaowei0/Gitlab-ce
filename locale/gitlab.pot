@@ -21104,6 +21104,9 @@ msgstr ""
 msgid "DastSiteValidation|You will not be able to run active scans against %{url}."
 msgstr ""
 
+msgid "Data Management"
+msgstr ""
+
 msgid "Data is still calculating…"
 msgstr ""
 
@@ -37492,9 +37495,6 @@ msgid "Lock status"
 msgstr ""
 
 msgid "Lock the discussion"
-msgstr ""
-
-msgid "Lock this discussion? Only %{strongStart}project members%{strongEnd} will be able to comment."
 msgstr ""
 
 msgid "Lock to current projects"
@@ -60189,9 +60189,6 @@ msgstr ""
 msgid "Something went wrong trying to change the locked state of the discussion"
 msgstr ""
 
-msgid "Something went wrong trying to change the locked state of this %{issuableDisplayName}"
-msgstr ""
-
 msgid "Something went wrong trying to load issue contacts."
 msgstr ""
 
@@ -66654,9 +66651,6 @@ msgid "Unlock that directory in order to unlock this"
 msgstr ""
 
 msgid "Unlock the discussion"
-msgstr ""
-
-msgid "Unlock this discussion? %{strongStart}Everyone%{strongEnd} will be able to comment."
 msgstr ""
 
 msgid "Unlock this in order to proceed"
