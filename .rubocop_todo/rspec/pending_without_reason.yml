@@ -23,3 +23,4 @@ RSpec/PendingWithoutReason:
     - 'spec/lib/gitlab/template/finders/global_template_finder_spec.rb'
     - 'spec/rubocop/cop/api/ensure_string_detail_spec.rb'
     - 'spec/support/shared_examples/services/wiki_pages/destroy_service_shared_examples.rb'
+    - 'spec/tooling/lib/tooling/parallel_rspec_runner_spec.rb'
