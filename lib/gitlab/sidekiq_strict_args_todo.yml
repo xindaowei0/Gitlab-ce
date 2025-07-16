@@ -1,0 +1,80 @@
+# This TODO list tracks job classes which accept non-native JSON types.
+# See `lib/gitlab/sidekiq_strict_args.rb` for more context.
+#
+# Refs: https://gitlab.com/groups/gitlab-org/-/epics/11258
+#
+# Process:
+# - Fix callers of the corresponding workers to pass native JSON types.
+# - Remove the entry from this TODO list.
+- ActiveJob::QueueAdapters::SidekiqAdapter::JobWrapper
+- Analytics::UsageTrends::CounterJobWorker
+- AntiAbuse::SpamAbuseEventsWorker
+- AntiAbuse::TrustScoreCleanupWorker
+- AntiAbuse::TrustScoreWorker
+- ApprovalRules::ExternalApprovalRulePayloadWorker
+- AuditEvents::UserImpersonationEventCreateWorker
+- BackgroundMigration::CiDatabaseWorker
+- BackgroundMigrationWorker
+- Ci::DropPipelineWorker
+- Ci::ExecuteBuildHooksWorker
+- Ci::PendingBuilds::UpdateProjectWorker
+- Ci::TrackFailedBuildWorker
+- CleanupContainerRepositoryWorker
+- Counters::CleanupRefreshWorker
+- CreatePipelineWorker
+- DeleteUserWorker
+- ElasticAssociationIndexerWorker
+- ElasticDeleteProjectWorker
+- ElasticNamespaceIndexerWorker
+- EmailsOnPushWorker
+- Environments::CanaryIngress::UpdateWorker
+- ExternalServiceReactiveCachingWorker
+- Gitlab::BitbucketImport::AdvanceStageWorker
+- Gitlab::BitbucketImport::ImportIssueNotesWorker
+- Gitlab::BitbucketImport::ImportIssueWorker
+- Gitlab::BitbucketImport::ImportPullRequestNotesWorker
+- Gitlab::BitbucketServerImport::AdvanceStageWorker
+- Gitlab::BitbucketServerImport::ImportPullRequestWorker
+- Gitlab::Export::SegmentedExportWorker
+- Gitlab::JiraImport::AdvanceStageWorker
+- GoogleCloud::CreateCloudsqlInstanceWorker
+- GroupExportWorker
+- Groups::UpdateStatisticsWorker
+- GroupWikis::GitGarbageCollectWorker
+- Import::DeletePlaceholderUserWorker
+- Import::LoadPlaceholderReferencesWorker
+- Integrations::ExecuteWorker
+- Integrations::GroupMentionWorker
+- Integrations::SlackEventWorker
+- IssuableExportCsvWorker
+- Issuable::RelatedLinksCreateWorker
+- Issues::CloseWorker
+- Llm::CompletionWorker
+- MergeRequests::CloseIssueWorker
+- MergeRequests::CreatePipelineWorker
+- MergeRequests::SyncCodeOwnerApprovalRulesWorker
+- MergeWorker
+- Packages::Debian::GenerateDistributionWorker
+- PagesWorker
+- ProcessCommitWorker
+- ProjectExportWorker
+- Projects::GitGarbageCollectWorker
+- Projects::ImportExport::CreateRelationExportsWorker
+- Projects::ImportExport::RelationExportWorker
+- ProjectTemplateExportWorker
+- ReactiveCachingWorker
+- RepositoryUpdateRemoteMirrorWorker
+- RunPipelineScheduleWorker
+- Sbom::CreateOccurrencesVulnerabilitiesWorker
+- Search::Elastic::DeleteWorker
+- Search::ElasticGroupAssociationDeletionWorker
+- Search::Zoekt::IndexingTaskWorker
+- Security::AnalyzersStatus::ScheduleSettingChangedUpdateWorker
+- Security::PipelineExecutionPolicies::RunScheduleWorker
+- Security::SyncPolicyWorker
+- Security::SyncProjectPolicyWorker
+- Vulnerabilities::ProcessBulkDismissedEventsWorker
+- Vulnerabilities::ProcessBulkRedetectedEventsWorker
+- WebHooks::LogExecutionWorker
+- WebHookWorker
+- Wikis::GitGarbageCollectWorker

@@ -1,4 +1,5 @@
 # frozen_string_literal: true
+
 module SidekiqLogArguments
   def self.enabled?
     Gitlab::Utils.to_boolean(ENV['SIDEKIQ_LOG_ARGUMENTS'], default: true)
@@ -20,11 +21,7 @@ queues_config_hash = Gitlab::Redis::Queues.instances[queue_instance].params.exce
 
 enable_json_logs = Gitlab.config.sidekiq.log_format != 'text'
 
-# Sidekiq's `strict_args!` raises an exception by default in 7.0
-# https://github.com/sidekiq/sidekiq/blob/31bceff64e10d501323bc06ac0552652a47c082e/docs/7.0-Upgrade.md?plain=1#L59
-# We set :warn in development/test to pick out workers that try to serialise complex args
-strict_args_mode = Gitlab.dev_or_test_env? ? :warn : false
-Sidekiq.strict_args!(strict_args_mode)
+Gitlab::SidekiqStrictArgs.setup
 
 # Perform version check before configuring server with the custome scheduled job enqueue class
 unless Gem::Version.new(Sidekiq::VERSION) == Gem::Version.new('7.3.9')
