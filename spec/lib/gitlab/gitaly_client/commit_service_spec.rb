@@ -990,20 +990,39 @@ RSpec.describe Gitlab::GitalyClient::CommitService, feature_category: :gitaly do
       client.find_commits(order: 'default', author: "Billy Baggins <bilbo@shire.com>")
     end
 
-    it 'sends an RPC request with a message_regex' do
-      request = Gitaly::FindCommitsRequest.new(
-        repository: repository_message,
-        disable_walk: true,
-        order: 'NONE',
-        message_regex: '^foo',
-        global_options: Gitaly::GlobalOptions.new(literal_pathspecs: false)
-      )
+    describe 'message_regex argument' do
+      context 'is valid' do
+        it 'sends an RPC request with a message_regex' do
+          request = Gitaly::FindCommitsRequest.new(
+            repository: repository_message,
+            disable_walk: true,
+            order: 'NONE',
+            message_regex: '^foo',
+            global_options: Gitaly::GlobalOptions.new(literal_pathspecs: false)
+          )
 
-      expect_any_instance_of(Gitaly::CommitService::Stub)
-        .to receive(:find_commits).with(request, kind_of(Hash))
-        .and_return([])
+          expect_any_instance_of(Gitaly::CommitService::Stub)
+            .to receive(:find_commits).with(request, kind_of(Hash))
+            .and_return([])
 
-      client.find_commits(message_regex: '^foo')
+          client.find_commits(message_regex: '^foo')
+        end
+      end
+
+      context 'is omitted' do
+        it 'does not validate the pattern' do
+          allow(Regexp).to receive(:new).and_call_original
+          client.find_commits(limit: 1)
+          expect(Regexp).not_to have_received(:new)
+        end
+      end
+
+      context 'is invalid' do
+        it 'raises an ArgumentError' do
+          expect { client.find_commits(message_regex: '[') }
+            .to raise_error(ArgumentError, 'Invalid message_regex pattern')
+        end
+      end
     end
   end
 
