@@ -13,7 +13,6 @@ import BrandLogo from 'jh_else_ce/super_sidebar/components/brand_logo.vue';
 import { JS_TOGGLE_COLLAPSE_CLASS } from '../constants';
 import CreateMenu from './create_menu.vue';
 import Counter from './counter.vue';
-import MergeRequestMenu from './merge_request_menu.vue';
 import UserMenu from './user_menu.vue';
 import SuperSidebarToggle from './super_sidebar_toggle.vue';
 import { SEARCH_MODAL_ID } from './global_search/constants';
@@ -31,7 +30,6 @@ export default {
     CreateMenu,
     GlBadge,
     GlButton,
-    MergeRequestMenu,
     UserMenu,
     SearchModal: () =>
       import(
@@ -74,16 +72,12 @@ export default {
   },
   data() {
     return {
-      mrMenuShown: false,
       searchTooltip: this.$options.i18n.searchKbdHelp,
       userCounts,
       isLoggedIn: isLoggedIn(),
     };
   },
   computed: {
-    mergeRequestMenuComponent() {
-      return this.sidebarData.merge_request_menu ? 'merge-request-menu' : 'div';
-    },
     shouldShowOrganizationSwitcher() {
       return (
         this.glFeatures.uiForOrganizations && this.isLoggedIn && window.gon.current_organization
@@ -169,19 +163,10 @@ export default {
         data-track-label="issues_link"
         data-track-property="nav_core_menu"
       />
-      <component
-        :is="mergeRequestMenuComponent"
-        class="!gl-block gl-basis-1/3"
-        :items="sidebarData.merge_request_menu"
-        @shown="mrMenuShown = true"
-        @hidden="mrMenuShown = false"
-      >
+      <div class="gl-basis-1/3">
         <counter
-          v-gl-tooltip:super-sidebar.bottom="mrMenuShown ? '' : $options.i18n.mergeRequests"
-          class="gl-w-full"
-          :class="{
-            'js-merge-request-dashboard-shortcut': !sidebarData.merge_request_menu,
-          }"
+          v-gl-tooltip:super-sidebar.bottom="$options.i18n.mergeRequests"
+          class="js-merge-request-dashboard-shortcut gl-w-full"
           icon="merge-request"
           :href="sidebarData.merge_request_dashboard_path"
           :count="userCounts.total_merge_requests"
@@ -191,7 +176,7 @@ export default {
           data-track-label="merge_requests_menu"
           data-track-property="nav_core_menu"
         />
-      </component>
+      </div>
       <counter
         v-gl-tooltip:super-sidebar.bottom="$options.i18n.todoList"
         class="shortcuts-todos js-todos-count gl-basis-1/3"
