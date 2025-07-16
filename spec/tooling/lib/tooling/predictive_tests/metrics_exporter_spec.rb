@@ -16,13 +16,15 @@ RSpec.describe Tooling::PredictiveTests::MetricsExporter, feature_category: :too
       rspec_all_failed_tests_file: failed_tests_file,
       crystalball_mapping_dir: input_dir,
       frontend_fixtures_mapping_file: frontend_fixtures_file,
-      output_dir: output_dir
+      output_dir: output_dir,
+      knapsack_report_path: knapsack_report_file
     )
   end
 
   let(:event_tracker) { instance_double(Tooling::Events::TrackPipelineEvents, send_event: nil) }
   let(:logger) { Logger.new(log_output) }
   let(:log_output) { StringIO.new } # useful for debugging to print out all log output
+  let(:default_spec_runtime_seconds) { 5 }
 
   let(:test_selector_described) do
     instance_double(Tooling::PredictiveTests::TestSelector, rspec_spec_list: matching_tests_described_class_specs)
@@ -49,11 +51,22 @@ RSpec.describe Tooling::PredictiveTests::MetricsExporter, feature_category: :too
     File.join(output_dir, "described_class", "rspec_matching_test_files.txt")
   end
 
+  let(:knapsack_report_file) do
+    File.join(output_dir, "knapsack_report.json")
+  end
+
   let(:mappings) do
     {
       user: { model: "app/models/user.rb", spec: "spec/models/user_spec.rb" },
       todo: { model: "app/models/todo.rb", spec: "spec/models/todo_spec.rb" },
       project: { model: "app/models/project.rb", spec: "spec/models/project_spec.rb" }
+    }
+  end
+
+  let(:knapsack_report_json) do
+    {
+      "spec/models/user_spec.rb" => 2,
+      "spec/models/todo_spec.rb" => 1
     }
   end
 
@@ -100,6 +113,7 @@ RSpec.describe Tooling::PredictiveTests::MetricsExporter, feature_category: :too
 
   before do
     stub_env({ "CI_JOB_ID" => extra_properties[:ci_job_id] })
+    stub_const("#{described_class.name}::DEFAULT_SPEC_RUNTIME_SECONDS", default_spec_runtime_seconds)
 
     # create folders for separate strategies
     [input_dir, output_dir].each do |dir|
@@ -111,6 +125,7 @@ RSpec.describe Tooling::PredictiveTests::MetricsExporter, feature_category: :too
     File.write(failed_tests_file, failed_tests_content)
     File.write(coverage_mapping_file, coverage_mapping_content)
     File.write(described_class_mapping_file, described_class_mapping_content)
+    File.write(knapsack_report_file, knapsack_report_json.to_json)
 
     allow(Logger).to receive(:new).with($stdout, progname: "rspec predictive testing").and_return(logger)
     allow(Tooling::Events::TrackPipelineEvents).to receive(:new).and_return(event_tracker)
@@ -165,7 +180,10 @@ RSpec.describe Tooling::PredictiveTests::MetricsExporter, feature_category: :too
           "changed_files_in_mapping" => 3,
           "failed_test_files_count" => 2,
           "missed_failing_test_files" => 0,
-          "predicted_test_files_count" => 3
+          "predicted_test_files_count" => 3,
+          # no runtime value for project_spec in knapsack report so it uses the default value
+          "projected_test_runtime_seconds" => 8,
+          "test_files_missing_runtime_count" => 1
         },
         "mapping_metrics" => {
           "failed_test_files_in_mapping" => 2,
@@ -180,7 +198,9 @@ RSpec.describe Tooling::PredictiveTests::MetricsExporter, feature_category: :too
           "changed_files_in_mapping" => 1,
           "failed_test_files_count" => 2,
           "missed_failing_test_files" => 1,
-          "predicted_test_files_count" => 1
+          "predicted_test_files_count" => 1,
+          "projected_test_runtime_seconds" => 2,
+          "test_files_missing_runtime_count" => 0
         },
         "mapping_metrics" => {
           "failed_test_files_in_mapping" => 1,

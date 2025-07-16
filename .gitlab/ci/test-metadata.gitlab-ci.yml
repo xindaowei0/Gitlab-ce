@@ -79,7 +79,7 @@ export-predictive-test-metrics:
     - .predictive:rules:default
   stage: post-test
   allow_failure: true
-  dependencies: []
+  dependencies: ["retrieve-tests-metadata"]
   variables:
     GLCI_CRYSTALBALL_MAPPING_DIR: "tmp/crystalball_mappings"
     GLCI_PREDICTIVE_TEST_METRICS_OUTPUT_DIR: "tmp/predictive_tests"

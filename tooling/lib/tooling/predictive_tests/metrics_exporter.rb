@@ -20,17 +20,20 @@ module Tooling
       PREDICTIVE_TEST_METRICS_EVENT = "glci_predictive_tests_metrics"
       STRATEGIES = [:coverage, :described_class].freeze
       TEST_TYPE = "backend"
+      DEFAULT_SPEC_RUNTIME_SECONDS = 0 # Default runtime for specs which are missing from the knapsack master report
 
       def initialize(
         rspec_all_failed_tests_file:,
         crystalball_mapping_dir:,
         frontend_fixtures_mapping_file:,
-        output_dir: nil
+        output_dir: nil,
+        knapsack_report_path: nil
       )
         @rspec_all_failed_tests_file = rspec_all_failed_tests_file
         @crystalball_mapping_dir = crystalball_mapping_dir
         @frontend_fixtures_mapping_file = frontend_fixtures_mapping_file
         @output_dir = output_dir
+        @knapsack_report_path = knapsack_report_path
         @logger = Logger.new($stdout, progname: "rspec predictive testing")
       end
 
@@ -49,7 +52,8 @@ module Tooling
 
       private
 
-      attr_reader :rspec_all_failed_tests_file, :crystalball_mapping_dir, :frontend_fixtures_mapping_file, :logger
+      attr_reader :rspec_all_failed_tests_file, :crystalball_mapping_dir, :frontend_fixtures_mapping_file, :logger,
+        :knapsack_report_path
 
       # Project root folder
       #
@@ -162,6 +166,18 @@ module Tooling
         test_files_selected_by_crystalball = changed_files
           .filter_map { |file| crystalball_mapping[file] }
           .flatten
+          .uniq
+
+        missing_runtime_specs = []
+        predicted_test_runtime_seconds = predicted_test_files.sum do |spec|
+          if knapsack_report[spec]
+            # round the value to 4 digits after to avoid very big floats in the output
+            knapsack_report[spec].round(4)
+          else
+            missing_runtime_specs << spec
+            DEFAULT_SPEC_RUNTIME_SECONDS
+          end
+        end
 
         {
           timestamp: Time.now.iso8601,
@@ -171,7 +187,9 @@ module Tooling
             predicted_test_files_count: predicted_test_files.size,
             missed_failing_test_files: (failed_test_files - predicted_test_files).size,
             changed_files_in_mapping: changed_files.count { |file| crystalball_mapping[file]&.any? },
-            failed_test_files_count: failed_test_files.size
+            failed_test_files_count: failed_test_files.size,
+            projected_test_runtime_seconds: predicted_test_runtime_seconds,
+            test_files_missing_runtime_count: missing_runtime_specs.size
           },
           mapping_metrics: {
             total_test_files_in_mapping: all_test_files_from_mapping.size,
@@ -222,6 +240,19 @@ module Tooling
           property: strategy.to_s,
           extra_properties: extra_properties
         )
+      end
+
+      # Knapsack report from CI environment which maps specs to runtime
+      # Used to generate project test runtime metric for predictive rspec tests
+      #
+      # @return [Hash]
+      def knapsack_report
+        return {} unless knapsack_report_path && File.exist?(knapsack_report_path)
+
+        JSON.parse(File.read(knapsack_report_path)) # rubocop:disable Gitlab/Json -- not in Rails environment
+      rescue StandardError => e
+        logger.error("Failed to find knapsack report #{e.message}")
+        logger.error(e.backtrace.select { |entry| entry.include?(project_root) }) if e.backtrace
       end
     end
   end
