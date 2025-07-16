@@ -2397,7 +2397,7 @@ msgstr ""
 msgid "AICatalog|Briefly describe what this agent is designed to do and its key capabilities."
 msgstr ""
 
-msgid "AICatalog|Build AI agents and flows to automate repetitive tasks and processes."
+msgid "AICatalog|Build AI workflows and agents to automate repetitive tasks and processes."
 msgstr ""
 
 msgid "AICatalog|Choose a memorable name for your AI agent."
@@ -2442,12 +2442,6 @@ msgstr ""
 msgid "AICatalog|Please consider my background in... When explaining concepts, use... My preferred format for responses is... Always include..."
 msgstr ""
 
-msgid "AICatalog|Project ID"
-msgstr ""
-
-msgid "AICatalog|Project ID is required."
-msgstr ""
-
 msgid "AICatalog|Provide default instructions or context that will be included with every user interaction."
 msgstr ""
 
@@ -2463,16 +2457,10 @@ msgstr ""
 msgid "AICatalog|Save changes"
 msgstr ""
 
-msgid "AICatalog|Select a project for your AI agent to be associated with."
-msgstr ""
-
 msgid "AICatalog|System Prompt"
 msgstr ""
 
 msgid "AICatalog|System Prompt is required."
-msgstr ""
-
-msgid "AICatalog|The agent could not be added. Please try again."
 msgstr ""
 
 msgid "AICatalog|This agent specializes in... It can help you with... Best suited for..."
@@ -3558,6 +3546,9 @@ msgid "Active"
 msgstr ""
 
 msgid "Active Sessions"
+msgstr ""
+
+msgid "Active chat names"
 msgstr ""
 
 msgid "Active group access tokens"
@@ -12737,6 +12728,9 @@ msgstr ""
 msgid "Characters over limit"
 msgstr ""
 
+msgid "Chat"
+msgstr ""
+
 msgid "ChatMessage|%{project_link}: Pipeline %{pipeline_link} of %{ref_type} %{ref_link} by %{user_combined_name} %{humanized_status} in %{duration}"
 msgstr ""
 
@@ -18805,6 +18799,9 @@ msgstr ""
 msgid "Could not apply iteration command. There are multiple cadences but no cadence is specified."
 msgstr ""
 
+msgid "Could not authorize chat nickname. Try again!"
+msgstr ""
+
 msgid "Could not be moved. Select another project or try again."
 msgstr ""
 
@@ -18829,7 +18826,7 @@ msgstr ""
 msgid "Could not create wiki template"
 msgstr ""
 
-msgid "Could not delete account nickname %{chat_name}."
+msgid "Could not delete chat nickname %{chat_name}."
 msgstr ""
 
 msgid "Could not delete the label %{labelName}. Please try again."
@@ -20328,13 +20325,7 @@ msgstr ""
 msgid "DastProfiles|A selector describing the element clicked on to submit the login form for a single-page login form, or the password form for a multi-page login form."
 msgstr ""
 
-msgid "DastProfiles|A selector describing the element that is clicked on to submit the OTP form when it is separate from the username."
-msgstr ""
-
 msgid "DastProfiles|A selector describing the element that is clicked on to submit the username form of a multi-page login process."
-msgstr ""
-
-msgid "DastProfiles|A selector describing the element used to enter the one-time password on the login form."
 msgstr ""
 
 msgid "DastProfiles|A selector describing the element used to enter the password on the login form."
@@ -20658,15 +20649,6 @@ msgstr ""
 msgid "DastProfiles|Number of workers that passive scan in parallel. Defaults to the number of available CPUs."
 msgstr ""
 
-msgid "DastProfiles|OTP field"
-msgstr ""
-
-msgid "DastProfiles|OTP secret key"
-msgstr ""
-
-msgid "DastProfiles|OTP submit field"
-msgstr ""
-
 msgid "DastProfiles|PKCS12 certificate"
 msgstr ""
 
@@ -20857,9 +20839,6 @@ msgid "DastProfiles|Target paths file"
 msgstr ""
 
 msgid "DastProfiles|Target timeout"
-msgstr ""
-
-msgid "DastProfiles|The Base32 encoded secret key to use when generating a one-time password to authenticate to the website."
 msgstr ""
 
 msgid "DastProfiles|The PKCS12 certificate used for sites that require Mutual TLS. Must be encoded as base64 text."
@@ -21102,9 +21081,6 @@ msgid "DastSiteValidation|Validation succeeded. Both active and passive scans ca
 msgstr ""
 
 msgid "DastSiteValidation|You will not be able to run active scans against %{url}."
-msgstr ""
-
-msgid "Data Management"
 msgstr ""
 
 msgid "Data is still calculating…"
@@ -21615,7 +21591,7 @@ msgstr ""
 msgid "Deleted"
 msgstr ""
 
-msgid "Deleted account nickname: %{chat_name}!"
+msgid "Deleted chat nickname: %{chat_name}!"
 msgstr ""
 
 msgid "Deleted commits:"
@@ -21657,7 +21633,7 @@ msgstr ""
 msgid "DeletionSettings|Period that deleted groups and projects will remain restorable for."
 msgstr ""
 
-msgid "Denied authorization of account nickname %{user_name}."
+msgid "Denied authorization of chat nickname %{user_name}."
 msgstr ""
 
 msgid "Deny"
@@ -27191,24 +27167,6 @@ msgstr ""
 msgid "FeatureFlag|User List"
 msgstr ""
 
-msgid "FeaturedUpdate|%{current} / %{total}"
-msgstr ""
-
-msgid "FeaturedUpdate|Discover AI-native features including Code Suggestions and Chat in your IDE in GitLab Premium and Ultimate."
-msgstr ""
-
-msgid "FeaturedUpdate|Featured updates"
-msgstr ""
-
-msgid "FeaturedUpdate|GitLab Premium and Ultimate with Duo"
-msgstr ""
-
-msgid "FeaturedUpdate|Granular access controls for GitLab Duo Core"
-msgstr ""
-
-msgid "FeaturedUpdate|Set detailed permissions for GitLab Duo Core across projects and groups to fit your workflow."
-msgstr ""
-
 msgid "Feb"
 msgstr ""
 
@@ -27934,9 +27892,6 @@ msgstr ""
 msgid "Generate API key at %{site}"
 msgstr ""
 
-msgid "Generate MR with Duo"
-msgstr ""
-
 msgid "Generate a default set of labels"
 msgstr ""
 
@@ -27944,9 +27899,6 @@ msgid "Generate commit message"
 msgstr ""
 
 msgid "Generate group access tokens scoped to this group for your applications that need access to the GitLab API."
-msgstr ""
-
-msgid "Generate merge request with Duo"
 msgstr ""
 
 msgid "Generate new export"
@@ -30437,9 +30389,6 @@ msgstr ""
 msgid "Group Git LFS status:"
 msgstr ""
 
-msgid "Group Name"
-msgstr ""
-
 msgid "Group Owner must have signed in with SAML before enabling Group Managed Accounts"
 msgstr ""
 
@@ -30537,6 +30486,9 @@ msgid "Group membership expiration date removed"
 msgstr ""
 
 msgid "Group milestone"
+msgstr ""
+
+msgid "Group name"
 msgstr ""
 
 msgid "Group name (your organization)"
@@ -33719,9 +33671,6 @@ msgstr ""
 msgid "Integrations|Confirm %{type} exclusion removal"
 msgstr ""
 
-msgid "Integrations|Connected integration accounts"
-msgstr ""
-
 msgid "Integrations|Connection details"
 msgstr ""
 
@@ -33729,9 +33678,6 @@ msgid "Integrations|Connection failed. Check your integration settings."
 msgstr ""
 
 msgid "Integrations|Connection successful."
-msgstr ""
-
-msgid "Integrations|Could not authorize integration account nickname. Try again!"
 msgstr ""
 
 msgid "Integrations|Create new issue in Jira"
@@ -33812,9 +33758,6 @@ msgstr ""
 msgid "Integrations|Instance-level integration management"
 msgstr ""
 
-msgid "Integrations|Integration accounts"
-msgstr ""
-
 msgid "Integrations|Integration cannot be reset."
 msgstr ""
 
@@ -33825,9 +33768,6 @@ msgid "Integrations|Issues created in Jira are shown here once you have created 
 msgstr ""
 
 msgid "Integrations|Keep your PHP dependencies updated on Packagist."
-msgstr ""
-
-msgid "Integrations|Manage your integration accounts in GitLab. Use these connected integrations to perform actions in GitLab."
 msgstr ""
 
 msgid "Integrations|Mattermost slash commands"
@@ -33924,9 +33864,6 @@ msgid "Integrations|You can close this window."
 msgstr ""
 
 msgid "Integrations|You can use this alias in your Slack commands"
-msgstr ""
-
-msgid "Integrations|You do not have any connected integration accounts."
 msgstr ""
 
 msgid "Integrations|You haven't activated any integrations yet."
@@ -37513,6 +37450,9 @@ msgid "Lock status"
 msgstr ""
 
 msgid "Lock the discussion"
+msgstr ""
+
+msgid "Lock this discussion? Only %{strongStart}project members%{strongEnd} will be able to comment."
 msgstr ""
 
 msgid "Lock to current projects"
@@ -42753,6 +42693,12 @@ msgstr ""
 msgid "OKRs|An update is due on: %{update_due_date}"
 msgstr ""
 
+msgid "OWASP Top 10 2017"
+msgstr ""
+
+msgid "OWASP Top 10 2021"
+msgstr ""
+
 msgid "Object does not exist on the server or you don't have permissions to access it"
 msgstr ""
 
@@ -43794,6 +43740,9 @@ msgstr ""
 msgid "Organization|Choose organization visibility level."
 msgstr ""
 
+msgid "Organization|Choose what organization you want to see by default."
+msgstr ""
+
 msgid "Organization|Copy organization ID"
 msgstr ""
 
@@ -43807,6 +43756,9 @@ msgid "Organization|Current organization"
 msgstr ""
 
 msgid "Organization|Get started with organizations"
+msgstr ""
+
+msgid "Organization|Home organization"
 msgstr ""
 
 msgid "Organization|If you proceed with this change you will lose your owner permissions for this organization, including access to this page."
@@ -43994,9 +43946,6 @@ msgid "Other labels"
 msgstr ""
 
 msgid "Other merge requests block this MR"
-msgstr ""
-
-msgid "Other updates"
 msgstr ""
 
 msgid "Other versions"
@@ -48509,9 +48458,6 @@ msgid "Project Files"
 msgstr ""
 
 msgid "Project ID"
-msgstr ""
-
-msgid "Project Name"
 msgstr ""
 
 msgid "Project Security Status"
@@ -53286,9 +53232,6 @@ msgstr ""
 msgid "Runners|Configuration"
 msgstr ""
 
-msgid "Runners|Container"
-msgstr ""
-
 msgid "Runners|Containers"
 msgstr ""
 
@@ -53703,9 +53646,6 @@ msgid "Runners|Online"
 msgstr ""
 
 msgid "Runners|Only administrators can view this."
-msgstr ""
-
-msgid "Runners|Operating System"
 msgstr ""
 
 msgid "Runners|Operating systems"
@@ -54211,9 +54151,6 @@ msgstr ""
 msgid "Runners|View installation instructions"
 msgstr ""
 
-msgid "Runners|View instructions in %{helpLink}."
-msgstr ""
-
 msgid "Runners|View metrics"
 msgstr ""
 
@@ -54263,9 +54200,6 @@ msgid "Runners|Zone is required."
 msgstr ""
 
 msgid "Runners|Zone must have the right format."
-msgstr ""
-
-msgid "Runners|documentation"
 msgstr ""
 
 msgid "Runner|1 day selected"
@@ -56292,9 +56226,6 @@ msgstr ""
 msgid "SecurityLabels|Security labels"
 msgstr ""
 
-msgid "SecurityLabels|Security labels help classify and organize your projects. Labels are managed at the group level. You can add or remove labels to this project as needed."
-msgstr ""
-
 msgid "SecurityLabels|Selection type"
 msgstr ""
 
@@ -58092,21 +58023,6 @@ msgstr ""
 msgid "SecurityReports|No vulnerabilities to report"
 msgstr ""
 
-msgid "SecurityReports|None"
-msgstr ""
-
-msgid "SecurityReports|Not available"
-msgstr ""
-
-msgid "SecurityReports|Not found"
-msgstr ""
-
-msgid "SecurityReports|OWASP Top 10 2017"
-msgstr ""
-
-msgid "SecurityReports|OWASP Top 10 2021"
-msgstr ""
-
 msgid "SecurityReports|Oops, something doesn't seem right."
 msgstr ""
 
@@ -58129,9 +58045,6 @@ msgid "SecurityReports|Project was not found or you do not have permission to ad
 msgstr ""
 
 msgid "SecurityReports|Projects added"
-msgstr ""
-
-msgid "SecurityReports|Reachability"
 msgstr ""
 
 msgid "SecurityReports|Reachable:"
@@ -58283,9 +58196,6 @@ msgstr ""
 msgid "SecurityReports|Undo dismiss"
 msgstr ""
 
-msgid "SecurityReports|Vulnerabilities over time"
-msgstr ""
-
 msgid "SecurityReports|Vulnerability Resolution available"
 msgstr ""
 
@@ -58299,9 +58209,6 @@ msgid "SecurityReports|Vulnerability will be archived on %{date}"
 msgstr ""
 
 msgid "SecurityReports|Warning parsing security reports"
-msgstr ""
-
-msgid "SecurityReports|Yes"
 msgstr ""
 
 msgid "SecurityReports|scanned resources"
@@ -60211,6 +60118,9 @@ msgid "Something went wrong on our end. Please try again."
 msgstr ""
 
 msgid "Something went wrong trying to change the locked state of the discussion"
+msgstr ""
+
+msgid "Something went wrong trying to change the locked state of this %{issuableDisplayName}"
 msgstr ""
 
 msgid "Something went wrong trying to load issue contacts."
@@ -66677,6 +66587,9 @@ msgstr ""
 msgid "Unlock the discussion"
 msgstr ""
 
+msgid "Unlock this discussion? %{strongStart}Everyone%{strongEnd} will be able to comment."
+msgstr ""
+
 msgid "Unlock this in order to proceed"
 msgstr ""
 
@@ -70281,9 +70194,6 @@ msgstr ""
 msgid "Weight - %{maxIssueWeight}"
 msgstr ""
 
-msgid "Welcome %{name},"
-msgstr ""
-
 msgid "Welcome back! Your account had been deactivated due to inactivity but is now reactivated."
 msgstr ""
 
@@ -70354,9 +70264,6 @@ msgid "What would you like to do?"
 msgstr ""
 
 msgid "What's new"
-msgstr ""
-
-msgid "What's new at GitLab"
 msgstr ""
 
 msgid "What's new moved to Help."
@@ -71297,9 +71204,6 @@ msgstr ""
 msgid "WorkItem|Light blue"
 msgstr ""
 
-msgid "WorkItem|Limited access"
-msgstr ""
-
 msgid "WorkItem|Link items together to show that they're related or that one is blocking others."
 msgstr ""
 
@@ -71442,9 +71346,6 @@ msgid "WorkItem|On track"
 msgstr ""
 
 msgid "WorkItem|One or more items cannot be shown. If you're using SAML authentication, this could mean your session has expired."
-msgstr ""
-
-msgid "WorkItem|Only %{namespaceType} members can add metadata."
 msgstr ""
 
 msgid "WorkItem|Only 10 items can be added at a time."
@@ -72704,6 +72605,9 @@ msgid "You do not have permissions to run the import."
 msgstr ""
 
 msgid "You don't have any WebAuthn devices registered yet."
+msgstr ""
+
+msgid "You don't have any active chat names."
 msgstr ""
 
 msgid "You don't have any applications."
@@ -74753,6 +74657,9 @@ msgid "is not linked to a SAML account or has an inactive SCIM identity. For inf
 msgstr ""
 
 msgid "is not one of"
+msgstr ""
+
+msgid "is not part of the given organization"
 msgstr ""
 
 msgid "is not valid."

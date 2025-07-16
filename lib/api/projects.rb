@@ -633,13 +633,9 @@ module API
       post ':id/archive', feature_category: :groups_and_projects do
         authorize!(:archive_project, user_project)
 
-        result = ::Projects::ArchiveService.new(project: user_project, current_user: current_user).execute
+        ::Projects::UpdateService.new(user_project, current_user, archived: true).execute
 
-        if result.success?
-          present_project user_project, with: Entities::Project, current_user: current_user
-        else
-          render_api_error!(result.message, 400)
-        end
+        present_project user_project, with: Entities::Project, current_user: current_user
       end
 
       desc 'Unarchive a project' do
@@ -652,13 +648,9 @@ module API
       post ':id/unarchive', feature_category: :groups_and_projects, urgency: :default do
         authorize!(:archive_project, user_project)
 
-        result = ::Projects::UnarchiveService.new(project: user_project, current_user: current_user).execute
+        ::Projects::UpdateService.new(user_project, current_user, archived: false).execute
 
-        if result.success?
-          present_project user_project, with: Entities::Project, current_user: current_user
-        else
-          render_api_error!(result.message, 400)
-        end
+        present_project user_project, with: Entities::Project, current_user: current_user
       end
 
       desc 'Star a project' do

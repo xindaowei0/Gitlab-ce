@@ -35,6 +35,7 @@ class User < ApplicationRecord
   include Todoable
   include Gitlab::InternalEventsTracking
 
+  ignore_column :last_access_from_pipl_country_at, remove_after: '2024-11-17', remove_with: '17.7'
   ignore_column %i[role skype], remove_after: '2025-09-18', remove_with: '18.4'
 
   DEFAULT_NOTIFICATION_LEVEL = :participating
@@ -452,6 +453,7 @@ class User < ApplicationRecord
     :pinned_nav_items, :pinned_nav_items=,
     :achievements_enabled, :achievements_enabled=,
     :enabled_following, :enabled_following=,
+    :home_organization, :home_organization_id, :home_organization_id=,
     :dpop_enabled, :dpop_enabled=,
     :use_work_items_view, :use_work_items_view=,
     :text_editor, :text_editor=,
@@ -2113,7 +2115,7 @@ class User < ApplicationRecord
     # and that would get used by `ci_available_group_runners`, but that would require deeper changes
     # from the ~"group::authorization" team.
     # TODO: Remove this workaround when https://gitlab.com/gitlab-org/gitlab/-/issues/549985 is resolved
-    return Ability.allowed?(self, :admin_runners, runner.owner) if runner.group_type?
+    return Ability.allowed?(self, :admin_runner, runner.owner) if runner.group_type?
 
     ci_available_runners.include?(runner)
   end
