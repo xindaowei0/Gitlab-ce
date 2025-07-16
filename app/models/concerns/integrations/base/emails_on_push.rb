@@ -10,7 +10,7 @@ module Integrations
 
       class_methods do
         def valid_recipients(recipients)
-          recipients.split.grep(Devise.email_regexp).uniq(&:downcase)
+          recipients.split.select { |email| email.match?(URI::MailTo::EMAIL_REGEXP) }.uniq(&:downcase)
         end
 
         def title

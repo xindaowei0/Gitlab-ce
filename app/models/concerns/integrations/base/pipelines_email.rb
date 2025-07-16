@@ -116,7 +116,7 @@ module Integrations
         end
 
         def retrieve_recipients
-          recipients.to_s.split(/[,\r\n ]+/).reject(&:empty?)
+          recipients.to_s.split(/[,\r\n ]+/).reject(&:empty?).select { |email| email.match?(URI::MailTo::EMAIL_REGEXP) }
         end
 
         private
