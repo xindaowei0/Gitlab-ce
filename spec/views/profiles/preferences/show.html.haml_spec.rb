@@ -10,6 +10,7 @@ RSpec.describe 'profiles/preferences/show' do
   before do
     assign(:user, user)
     allow(controller).to receive(:current_user).and_return(user)
+    stub_feature_flags(ai_model_switching: false)
   end
 
   context 'appearance' do
@@ -53,6 +54,43 @@ RSpec.describe 'profiles/preferences/show' do
 
     it 'has an id for anchoring' do
       expect(rendered).to have_css('#behavior')
+    end
+
+    context 'when `ai_model_switching` feature flag is disabled' do
+      it 'does not have a default Duo group input' do
+        expect(rendered).not_to have_field _('Default GitLab Duo namespace')
+      end
+    end
+
+    context 'when `ai_model_switching` FF is enabled' do
+      before do
+        stub_feature_flags(ai_model_switching: true)
+      end
+
+      context 'when user does not have any Duo namespace assignments' do
+        before do
+          allow(view).to receive(:user_duo_namespace_assignment_options).and_return([])
+        end
+
+        it 'does not have a default Duo group input' do
+          render
+
+          expect(rendered).not_to have_field _('Default GitLab Duo namespace')
+        end
+      end
+
+      context 'when user has 1 or more Duo namespace assignments' do
+        before do
+          user_duo_namespace_assignments = [['Namespace 1', 1], ['Namespace 2', 2]]
+          allow(view).to receive(:user_duo_namespace_assignment_options).and_return(user_duo_namespace_assignments)
+        end
+
+        it 'has a default Duo group input' do
+          render
+
+          expect(rendered).to have_field _('Default GitLab Duo namespace')
+        end
+      end
     end
 
     it 'has helpful homepage setup guidance' do
