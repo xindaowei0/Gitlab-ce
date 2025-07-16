@@ -465,6 +465,8 @@ module Gitlab
       end
 
       def find_commits(options)
+        raise ArgumentError, 'Invalid message_regex pattern' unless valid_message_regex?(options[:message_regex])
+
         request = Gitaly::FindCommitsRequest.new(
           repository: @gitaly_repo,
           limit: options[:limit],
@@ -705,6 +707,14 @@ module Gitlab
         else
           "Unknown path error"
         end
+      end
+
+      def valid_message_regex?(pattern)
+        return true unless pattern
+
+        !!Regexp.new(pattern)
+      rescue RegexpError
+        false
       end
     end
   end
