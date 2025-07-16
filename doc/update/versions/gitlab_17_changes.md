@@ -1,6 +1,6 @@
 ---
-stage: GitLab Delivery
-group: Self Managed
+stage: Systems
+group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: GitLab 17 changes
 ---
@@ -159,7 +159,7 @@ For more information, see [issue 480328](https://gitlab.com/gitlab-org/gitlab/-/
 
 - Migration failures when upgrading from GitLab 17.3.
 
-  When upgrading from 17.3 to 17.4, there is a slight chance of encountering an error. During the migration process, you might see an error message similar to the following:
+  When upgrading from 17.3 to 17.4, there is a slight chance of encountering an error. During the migration process, you might see an error message like the one below:
 
   ```shell
   main: == [advisory_lock_connection] object_id: 127900, pg_backend_pid: 76263
@@ -188,7 +188,7 @@ For more information, see [issue 480328](https://gitlab.com/gitlab-org/gitlab/-/
   To safely resolve this issue, follow these steps:
 
   1. Open the Rails console where the migrations are being run.
-  1. Run the following script in the Rails console.
+  1. Copy and paste the script below into the console and execute it.
   1. Re-run the migrations, and they should complete successfully.
 
    ```Ruby
@@ -222,7 +222,7 @@ For more information, see [issue 480328](https://gitlab.com/gitlab-org/gitlab/-/
 
 - Migration failures when upgrading from GitLab 17.5.
 
-  When upgrading from 17.5 to 17.6, there is a slight chance of encountering an error. During the migration process, you might see an error message similar to the following:
+  When upgrading from 17.5 to 17.6, there is a slight chance of encountering an error. During the migration process, you might see an error message like the one below:
 
   ```shell
   rake aborted!
@@ -249,7 +249,7 @@ For more information, see [issue 480328](https://gitlab.com/gitlab-org/gitlab/-/
 
 - Migration failures when upgrading to GitLab 17.8.
 
-  When upgrading to 17.8, there is a slight chance of encountering an error. During the migration process, you might see an error message similar to the following:
+  When upgrading to 17.8, there is a slight chance of encountering an error. During the migration process, you might see an error message like the one below:
 
   ```shell
   ERROR:  duplicate key value violates unique constraint "work_item_types_pkey"
@@ -263,7 +263,7 @@ For more information, see [issue 480328](https://gitlab.com/gitlab-org/gitlab/-/
 
   To safely resolve this issue, follow these steps:
 
-  1. **Only do this if you got this error when trying to upgrade to 17.8**.
+  1. **Only do this if you got this error when trying to upgrade to 17.8.**
      Run the following SQL query in your `gitlab_main` database:
 
       ```sql
@@ -362,9 +362,6 @@ For more information, see [issue 480328](https://gitlab.com/gitlab-org/gitlab/-/
 
 ## 17.11.0
 
-- To avoid a [known issue](https://gitlab.com/gitlab-org/gitlab/-/issues/537325) that causes a database migration to run for a long time and use excessive CPU,
-  update to GitLab 17.11.3 or later.
-
 ### New encryption secrets
 
 In GitLab 17.8, three new secrets have been added to support the new encryption framework (started to be used in 17.9):
@@ -374,10 +371,6 @@ In GitLab 17.8, three new secrets have been added to support the new encryption 
 - `active_record_encryption_key_derivation_salt`
 
 If you have a multi-node configuration, you must [ensure these secrets are the same on all nodes](#unify-new-encryption-secrets).
-
-### Geo installations 17.11.0
-
-- GitLab versions 17.11 through 18.1 have a known issue where Git operations proxied from a secondary Geo site fail with HTTP 500 errors. To resolve this issue, upgrade to GitLab 17.11.5 or later.
 
 ## 17.10.0
 
@@ -390,10 +383,6 @@ In GitLab 17.8, three new secrets have been added to support the new encryption 
 - `active_record_encryption_key_derivation_salt`
 
 If you have a multi-node configuration, you must [ensure these secrets are the same on all nodes](#unify-new-encryption-secrets).
-
-### Geo installations 17.10.0
-
-- GitLab versions 17.10 through 18.1 have a known issue where Git operations proxied from a secondary Geo site fail with HTTP 500 errors. To resolve this issue, upgrade to GitLab 17.11.5 or later.
 
 ## 17.9.0
 
@@ -475,8 +464,7 @@ to identify and assess the compatibility of your external integrations.
 - Cloud Native GitLab (CNG) already upgraded to OpenSSL 3 in GitLab 16.7.0. If you are using Cloud Native GitLab, no
   action is needed. However, [Cloud Native Hybrid](../../administration/reference_architectures/_index.md#recommended-cloud-providers-and-services) installations
   use the Linux packages for stateful components, such as Gitaly. For those components, you will need to verify
-  the TLS versions, ciphers, and certificates that are used to work with the security level changes
-  in the following discussion.
+  the TLS versions, ciphers, and certificates that are used work with the security level changes discussed below.
 
 With the upgrade to OpenSSL 3:
 
@@ -539,7 +527,7 @@ The OpenSSL 3 upgrade has been postponed to GitLab 17.7.0.
     that's stored as part of the backup.
 - Git 2.46.0 and later is required by Gitaly. For self-compiled installations, you should use the [Git version provided by Gitaly](../../install/installation.md#git).
 - S3 object storage uploads in Workhorse are now handled by default using the [AWS SDK v2 for Go](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/164597). If you experience issues
-  with S3 object storage uploads, you can downgrade to v1 of by disabling the `workhorse_use_aws_sdk_v2` [feature flag](../../administration/feature_flags/_index.md#enable-or-disable-the-feature).
+  with S3 object storage uploads, you can downgrade to v1 of by disabling the `workhorse_use_aws_sdk_v2` [feature flag](../../administration/feature_flags.md#enable-or-disable-the-feature).
 - When you upgrade to GitLab 17.4, an OAuth application is generated for the Web IDE.
   If your GitLab server's external URL configuration in the `GitLab.rb` file contains uppercase letters, the Web IDE might fail to load.
   To resolve this issue, see [update the OAuth callback URL](../../user/project/web_ide/_index.md#update-the-oauth-callback-url).
@@ -556,7 +544,7 @@ The OpenSSL 3 upgrade has been postponed to GitLab 17.7.0.
 
   Then run `gitlab-ctl reconfigure`.
 
-  ALPN enforcement has been disabled again in [GitLab 17.5.5 and other versions](../../administration/gitaly/praefect/configure.md#alpn-enforcement).
+  ALPN enforcement has been disabled again in [GitLab 17.5.5 and other versions](../../administration/gitaly/praefect.md#alpn-enforcement).
   Upgrading to one of those versions removes the need to set `GRPC_ENFORCE_ALPN_ENABLED`.
 
 ## 17.3.0
@@ -709,7 +697,7 @@ Mixlib::ShellOut::CommandTimeout: Command timed out after 3600s:
 
 To fix this:
 
-1. Run the previous Rake task to complete the batched migration.
+1. Run the Rake task above to complete the batched migration.
 1. [Complete the rest of the timed-out operation](../package/package_troubleshooting.md#mixlibshelloutcommandtimeout-rails_migrationgitlab-rails--command-timed-out-after-3600s). At the end of this process, Sidekiq and Puma are restarted to fix the `500` errors.
 
 Feedback about this conditional stop on the upgrade path can be provided [in the issue](https://gitlab.com/gitlab-org/gitlab/-/issues/503891).
@@ -795,7 +783,7 @@ If you have a multi-node configuration, you must ensure these secrets are the sa
       gitlab-rake gitlab:doctor:encryption_keys
       ```
 
-   For other versions, you can proceed directly to select a reference node ("Case 1" in the following list), as we assume you don't have encrypted data yet.
+   For other versions, you can proceed directly to selecting a reference node ("Case 1" below), as we assume you don't have encrypted data yet.
 
    Based on the command output, determine which process to follow:
 

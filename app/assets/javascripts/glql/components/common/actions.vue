@@ -36,19 +36,20 @@ export default {
       return [
         {
           text: __('View source'),
-          action: () => this.eventHub.$emit('viewSource', { title: this.modalTitle }),
+          action: () =>
+            this.eventHub.$emit('dropdownAction', 'viewSource', { title: this.modalTitle }),
         },
         {
           text: __('Copy source'),
-          action: () => this.eventHub.$emit('copySource'),
+          action: () => this.eventHub.$emit('dropdownAction', 'copySource'),
         },
         this.showCopyContents && {
           text: __('Copy contents'),
-          action: () => this.eventHub.$emit('copyAsGFM'),
+          action: () => this.eventHub.$emit('dropdownAction', 'copyAsGFM'),
         },
         {
           text: __('Reload'),
-          action: () => this.eventHub.$emit('reload'),
+          action: () => this.eventHub.$emit('dropdownAction', 'reload'),
         },
       ].filter(identity);
     },
@@ -60,14 +61,14 @@ export default {
     <gl-disclosure-dropdown
       v-gl-tooltip
       class="glql-actions"
-      :title="__('Embedded view options')"
+      :title="__('GLQL view options')"
       :items="items"
       :toggle-id="toggleId"
       :no-caret="true"
       size="small"
       category="tertiary"
       icon="ellipsis_v"
-      :toggle-text="__('Embedded view options')"
+      :toggle-text="__('GLQL view options')"
       text-sr-only
       placement="bottom-end"
     />

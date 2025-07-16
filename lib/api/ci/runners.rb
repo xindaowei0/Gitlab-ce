@@ -112,7 +112,7 @@ module API
 
       resource :runners do
         desc 'Get runners available for user' do
-          summary 'List available runners'
+          summary 'List owned runners'
           success Entities::Ci::Runner
           failure [[400, 'Scope contains invalid value'], [401, 'Unauthorized']]
           tags %w[runners]
@@ -122,11 +122,11 @@ module API
           use :filter_params
         end
         get do
-          runners = current_user.ci_available_runners.with_api_entity_associations
+          runners = current_user.ci_owned_runners
           runners = filter_runners(runners, params[:scope], allowed_scopes: ::Ci::Runner::AVAILABLE_STATUSES_INCL_DEPRECATED)
           runners = apply_filter(runners, params)
 
-          present paginate(runners), with: Entities::Ci::Runner, current_user: current_user
+          present paginate(runners), with: Entities::Ci::Runner
         end
 
         desc 'Get all runners - shared and project' do
@@ -144,11 +144,11 @@ module API
         get 'all' do
           authenticated_with_can_read_all_resources!
 
-          runners = ::Ci::Runner.all.with_api_entity_associations
+          runners = ::Ci::Runner.all
           runners = filter_runners(runners, params[:scope])
           runners = apply_filter(runners, params)
 
-          present paginate(runners), with: Entities::Ci::Runner, current_user: current_user
+          present paginate(runners), with: Entities::Ci::Runner
         end
 
         desc "Get runner's details" do
@@ -309,13 +309,13 @@ module API
           use :filter_params
         end
         get ':id/runners' do
-          runners = ::Ci::Runner.owned_or_instance_wide(user_project.id).with_api_entity_associations
+          runners = ::Ci::Runner.owned_or_instance_wide(user_project.id)
           # scope is deprecated (for project runners), however api documentation still supports it.
           # Not including them in `apply_filter` method as it's not supported for group runners
           runners = filter_runners(runners, params[:scope])
           runners = apply_filter(runners, params)
 
-          present paginate(runners), with: Entities::Ci::Runner, current_user: current_user
+          present paginate(runners), with: Entities::Ci::Runner
         end
 
         desc 'Assign a runner to project' do
@@ -330,14 +330,14 @@ module API
           requires :runner_id, type: Integer, desc: 'The ID of a runner'
         end
         post ':id/runners' do
-          authorize! :create_runners, user_project # Ensure the user is allowed to create a runner on the target project
+          authorize! :create_runner, user_project # Ensure the user is allowed to create a runner on the target project
 
           runner = get_runner(params[:runner_id])
           authenticate_enable_runner!(runner)
 
           result = ::Ci::Runners::AssignRunnerService.new(runner, user_project, current_user).execute
           if result.success?
-            present runner, with: Entities::Ci::Runner, current_user: current_user
+            present runner, with: Entities::Ci::Runner
           else
             render_api_error_with_reason!(:bad_request, result.message, result.reason)
           end
@@ -387,10 +387,10 @@ module API
           use :filter_params
         end
         get ':id/runners' do
-          runners = ::Ci::Runner.group_or_instance_wide(user_group).with_api_entity_associations
+          runners = ::Ci::Runner.group_or_instance_wide(user_group)
           runners = apply_filter(runners, params)
 
-          present paginate(runners), with: Entities::Ci::Runner, current_user: current_user
+          present paginate(runners), with: Entities::Ci::Runner
         end
       end
 

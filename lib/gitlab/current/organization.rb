@@ -3,21 +3,16 @@
 module Gitlab
   module Current
     class Organization
-      attr_reader :params, :user, :session
+      attr_reader :params, :user
 
-      SESSION_KEY = :organization_id
-
-      def initialize(params: {}, session: nil, user: nil)
+      def initialize(params: {}, user: nil)
         @params = params
         @user = user
-        @session = session
       end
 
       def organization
-        from_params || from_session || from_user || fallback_organization
+        from_params || from_user || fallback_organization
       end
-
-      private
 
       def from_params
         from_group_params || from_organization_params
@@ -29,11 +24,7 @@ module Gitlab
         ::Organizations::Organization.with_user(user).first
       end
 
-      def from_session
-        return unless session.respond_to?(:[]) && session[SESSION_KEY]
-
-        ::Organizations::Organization.find_by_id(session[SESSION_KEY])
-      end
+      private
 
       def from_group_params
         path = params[:namespace_id] || params[:group_id]

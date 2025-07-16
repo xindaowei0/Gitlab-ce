@@ -7,10 +7,13 @@ module ActiveContext
 
       IndexingError = Class.new(StandardError)
 
+      # Vertex bulk limit is 250 so we choose a lower batch size
+      # Gitlab::Llm::VertexAi::Embeddings::Text::BULK_LIMIT
+      BATCH_SIZE = 100
+
       class_methods do
         def apply_embeddings(
           refs:,
-          unit_primitive:,
           content_field: :content,
           content_method: nil,
           remove_content: true
@@ -31,32 +34,32 @@ module ActiveContext
               end
             end
 
-            # Group documents by their embedding version configuration
-            # This allows processing similar documents together with the same embedding model
-            version_groups = docs_to_process.group_by { |item| item[:versions].map { |v| [v[:field], v[:model]] }.sort }
+            # Process documents in batches to avoid rate limits
+            docs_to_process.each_slice(BATCH_SIZE) do |batch|
+              # Group documents by their embedding version configuration
+              # This allows processing similar documents together with the same embedding model
+              version_groups = batch.group_by { |item| item[:versions].map { |v| [v[:field], v[:model]] }.sort }
 
-            version_groups.each_value do |items|
-              versions = items.first[:versions]
-              contents = items.map { |item| item[:doc][content_field] }
+              version_groups.each_value do |items|
+                versions = items.first[:versions]
+                contents = items.map { |item| item[:doc][content_field] }
 
-              embeddings_by_version = generate_embeddings_for_each_version(versions: versions, contents: contents,
-                unit_primitive: unit_primitive)
+                embeddings_by_version = generate_embeddings_for_each_version(versions, contents)
 
-              # Apply the generated embeddings back to each document
-              items.each.with_index do |item, index|
-                versions.each do |version|
-                  item[:doc][version[:field]] = embeddings_by_version[version[:field]][index]
+                # Apply the generated embeddings back to each document
+                items.each.with_index do |item, index|
+                  versions.each do |version|
+                    item[:doc][version[:field]] = embeddings_by_version[version[:field]][index]
+                  end
+
+                  item[:doc].delete(content_field) if remove_content
                 end
-
-                item[:doc].delete(content_field) if remove_content
               end
             end
 
             refs
           end
         end
-
-        private
 
         # Initializes the documents for a reference if they don't exist
         # and populates the content field if a content_method is provided
@@ -72,14 +75,9 @@ module ActiveContext
           end
         end
 
-        def generate_embeddings_for_each_version(versions:, contents:, unit_primitive:)
+        def generate_embeddings_for_each_version(versions, contents)
           versions.each_with_object({}) do |version, embeddings_by_version|
-            embedding = ActiveContext::Embeddings.generate_embeddings(
-              contents,
-              version: version,
-              unit_primitive: unit_primitive,
-              batch_size: version[:batch_size]
-            )
+            embedding = ActiveContext::Embeddings.generate_embeddings(contents, model: version[:model])
             embeddings_by_version[version[:field]] = embedding
           end
         end

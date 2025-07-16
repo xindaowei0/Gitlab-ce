@@ -39,8 +39,8 @@ describe('GlqlActions', () => {
   });
 
   it('sets correct tooltip and text for dropdown', () => {
-    expect(findDropdown().attributes('title')).toBe('Embedded view options');
-    expect(findDropdown().props('toggleText')).toBe('Embedded view options');
+    expect(findDropdown().attributes('title')).toBe('GLQL view options');
+    expect(findDropdown().props('toggleText')).toBe('GLQL view options');
   });
 
   it.each`
@@ -67,7 +67,7 @@ describe('GlqlActions', () => {
       findDropdown().props('items')[0].action();
       await nextTick();
 
-      expect(mockEventHub.$emit).toHaveBeenCalledWith('viewSource', {
+      expect(mockEventHub.$emit).toHaveBeenCalledWith('dropdownAction', 'viewSource', {
         title: 'Test Modal',
       });
     });
@@ -76,7 +76,7 @@ describe('GlqlActions', () => {
       findDropdown().props('items')[1].action();
       await nextTick();
 
-      expect(mockEventHub.$emit).toHaveBeenCalledWith('copySource');
+      expect(mockEventHub.$emit).toHaveBeenCalledWith('dropdownAction', 'copySource');
     });
 
     it('emits copyAsGFM event when copy contents is clicked', async () => {
@@ -85,14 +85,14 @@ describe('GlqlActions', () => {
       findDropdown().props('items')[2].action();
       await nextTick();
 
-      expect(mockEventHub.$emit).toHaveBeenCalledWith('copyAsGFM');
+      expect(mockEventHub.$emit).toHaveBeenCalledWith('dropdownAction', 'copyAsGFM');
     });
 
     it('emits reload event when clicked', async () => {
       findDropdown().props('items')[2].action();
       await nextTick();
 
-      expect(mockEventHub.$emit).toHaveBeenCalledWith('reload');
+      expect(mockEventHub.$emit).toHaveBeenCalledWith('dropdownAction', 'reload');
     });
   });
 });

@@ -229,11 +229,9 @@ export default {
     },
     onFocus() {
       this.focused = true;
-      this.$emit('focus');
     },
     onBlur() {
       this.focused = false;
-      this.$emit('blur');
     },
     notifyLoading() {
       this.isLoading = true;
@@ -264,7 +262,7 @@ export default {
 </script>
 <template>
   <content-editor-provider :content-editor="contentEditor">
-    <div class="md-area gl-relative">
+    <div class="md-area gl-relative gl-overflow-hidden">
       <gl-loading-icon
         v-if="isLoading"
         size="lg"

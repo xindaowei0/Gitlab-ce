@@ -127,7 +127,7 @@ describe('Test reports suite table', () => {
     });
 
     it('renders one page of test cases', () => {
-      expect(allCaseRows()).toHaveLength(perPage);
+      expect(allCaseRows().length).toBe(perPage);
     });
 
     it('renders a pagination component', () => {

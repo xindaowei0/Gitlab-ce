@@ -15,7 +15,7 @@
 
   .top-bar {
     @include job-log-top-bar;
-    @include translucent-glass-background(var(--gl-background-color-section));
+    @include translucent-glass-background;
 
     &.has-archived-block {
       top: calc(#{$calc-application-header-height} + 28px);
@@ -108,7 +108,8 @@
     overflow: auto;
 
     .icon-arrow-right {
-      @apply gl-top-3 gl-left-3;
+      left: 8px;
+      top: 12px;
     }
 
     .build-job {
@@ -118,10 +119,6 @@
 
       &:hover {
         @apply gl-bg-strong;
-      }
-
-      a:focus {
-        @apply gl-relative gl-z-2;
       }
     }
   }
@@ -180,7 +177,7 @@
 }
 
 .job-log-line-number {
-  @apply gl-text-neutral-400 dark:gl-text-neutral-300 gl-relative;
+  @apply gl-text-neutral-400 dark:gl-text-neutral-300;
   padding-right: $gl-padding-8;
   margin-right: $gl-padding-8;
   min-width: $job-line-number-width;
@@ -193,19 +190,6 @@
     text-decoration: underline;
     @apply gl-text-neutral-400 dark:gl-text-neutral-300;
   }
-
-  &::before {
-    content: ' ';
-    display: block;
-    // min accessibility height for the touch target
-    height: 24px;
-    position: absolute;
-    left: 0;
-    right: 0;
-    // this transform is used to center the line number in the line
-    transform: translateY(-2.25px);
-  }
-
 }
 
 .job-log-time {
@@ -262,7 +246,7 @@
   margin-left: $highlight-x-margin;
   margin-right: $highlight-x-margin;
 
-  @apply gl-bg-alpha-light-8 dark:gl-bg-alpha-light-4;
+  background-color: var(--gl-color-alpha-light-4);
 
   .arrow {
     left: $highlight-extra-x-padding;
@@ -285,13 +269,6 @@
   @media (max-width: map-get($grid-breakpoints, lg)) {
     padding-left: 1rem;
   }
-}
-
-.rca-bar-component.rca-bar-component-fullscreen {
-  left: 0;
-  width: 100%;
-  padding-left: .5rem;
-  transition: left 0.3s ease, width 0.3s ease, padding 0.3s ease;
 }
 
 .loader-animation {

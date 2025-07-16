@@ -15,7 +15,7 @@ title: GLQL functions
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/14767) in GitLab 17.4 [with a flag](../../administration/feature_flags/_index.md) named `glql_integration`. Disabled by default.
+- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/14767) in GitLab 17.4 [with a flag](../../administration/feature_flags.md) named `glql_integration`. Disabled by default.
 - Enabled on GitLab.com in GitLab 17.4 for a subset of groups and projects.
 - Promoted to [beta](../../policy/development_stages_support.md#beta) status in GitLab 17.10.
 - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/476990) from experiment to beta in GitLab 17.10.
@@ -93,9 +93,9 @@ by filtering by a current user or a date.
   type = MergeRequest and merged = today()
   ```
 
-## Functions in embedded views
+## Functions in GLQL views
 
-To derive a new column from an existing field of an [embedded view](_index.md#embedded-views), include
+To derive a new column from an existing field of a [GLQL view](_index.md#glql-views), include
 functions in the `fields` parameter.
 
 ### Extract labels into a new column
@@ -140,7 +140,7 @@ in the regular `labels` column, if you choose to display that column as well.
   labels("*end")
   ```
 
-To include the `labels` function in an embedded view:
+To include the `labels` function in a GLQL view:
 
 ````markdown
 ```glql

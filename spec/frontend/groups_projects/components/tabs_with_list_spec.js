@@ -27,8 +27,6 @@ import {
   SORT_DIRECTION_ASC,
   PAGINATION_TYPE_KEYSET,
   PAGINATION_TYPE_OFFSET,
-  FILTERED_SEARCH_TOKEN_VISIBILITY_LEVEL,
-  FILTERED_SEARCH_TOKEN_NAMESPACE,
 } from '~/groups_projects/constants';
 import { RECENT_SEARCHES_STORAGE_KEY_PROJECTS } from '~/filtered_search/recent_searches_storage_keys';
 import {
@@ -52,8 +50,6 @@ import {
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
-import { VISIBILITY_LEVEL_PRIVATE_STRING } from '~/visibility_level/constants';
-import Api from '~/api';
 import { programmingLanguages } from './mock_data';
 
 jest.mock('~/alert');
@@ -71,8 +67,6 @@ const defaultPropsData = {
   filteredSearchSupportedTokens: [
     FILTERED_SEARCH_TOKEN_LANGUAGE,
     FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL,
-    FILTERED_SEARCH_TOKEN_VISIBILITY_LEVEL,
-    FILTERED_SEARCH_TOKEN_NAMESPACE,
   ],
   filteredSearchTermKey: FILTERED_SEARCH_TERM_KEY,
   filteredSearchNamespace: FILTERED_SEARCH_NAMESPACE,
@@ -157,10 +151,6 @@ describe('TabsWithList', () => {
   const findTabView = () => wrapper.findComponent(TabView);
   const findBadge = () => wrapper.findComponent(GlBadge);
 
-  beforeEach(() => {
-    jest.spyOn(Api, 'namespaces').mockResolvedValue([]);
-  });
-
   afterEach(() => {
     router = null;
     mockApollo = null;
@@ -168,13 +158,9 @@ describe('TabsWithList', () => {
 
   describe('template', () => {
     describe('when tab counts are loading', () => {
-      it('shows badges with -', async () => {
+      it('does not show count badges', async () => {
         await createComponent();
-        expect(getTabCount('Contributed')).toBe('-');
-        expect(getTabCount('Starred')).toBe('-');
-        expect(getTabCount('Personal')).toBe('-');
-        expect(getTabCount('Member')).toBe('-');
-        expect(getTabCount('Inactive')).toBe('-');
+        expect(findBadge().exists()).toBe(false);
       });
     });
 
@@ -184,22 +170,12 @@ describe('TabsWithList', () => {
         await waitForPromises();
       });
 
-      it('skips active tab count but shows count for other tabs', () => {
-        expect(getTabCount('Contributed')).toBe('-');
+      it('shows count badges', () => {
+        expect(getTabCount('Contributed')).toBe('2');
         expect(getTabCount('Starred')).toBe('0');
         expect(getTabCount('Personal')).toBe('0');
         expect(getTabCount('Member')).toBe('2');
         expect(getTabCount('Inactive')).toBe('0');
-      });
-
-      describe('when TabView component emits update-count event', () => {
-        beforeEach(() => {
-          findTabView().vm.$emit('update-count', CONTRIBUTED_TAB, 5);
-        });
-
-        it('updates count of active tab', () => {
-          expect(getTabCount('Contributed')).toBe('5');
-        });
       });
     });
 
@@ -238,6 +214,13 @@ describe('TabsWithList', () => {
           });
         });
       });
+
+      it('does not show tab count badges', async () => {
+        await createComponent({ projectsCountHandler: jest.fn().mockRejectedValue(error) });
+        await waitForPromises();
+
+        expect(findBadge().exists()).toBe(false);
+      });
     });
 
     describe('when tabCountsQuery prop is not passed', () => {
@@ -248,69 +231,6 @@ describe('TabsWithList', () => {
 
       it('does not make GraphQL query or show tab count badges', () => {
         expect(findBadge().exists()).toBe(false);
-      });
-    });
-
-    describe('when shouldUpdateActiveTabCountFromTabQuery prop is false', () => {
-      beforeEach(async () => {
-        await createComponent({ propsData: { shouldUpdateActiveTabCountFromTabQuery: false } });
-        await waitForPromises();
-      });
-
-      it('fetches count for all tabs', () => {
-        expect(successHandler).toHaveBeenCalledWith(
-          expect.objectContaining({
-            skipContributed: false,
-            skipStarred: false,
-            skipPersonal: false,
-            skipMember: false,
-            skipInactive: false,
-          }),
-        );
-        expect(getTabCount('Contributed')).toBe('2');
-        expect(getTabCount('Starred')).toBe('0');
-        expect(getTabCount('Personal')).toBe('0');
-        expect(getTabCount('Member')).toBe('2');
-        expect(getTabCount('Inactive')).toBe('0');
-      });
-
-      describe('when filtering', () => {
-        beforeEach(async () => {
-          await mockApollo.defaultClient.clearStore();
-          findFilteredSearchAndSort().vm.$emit('filter', {
-            [defaultPropsData.filteredSearchTermKey]: searchTerm,
-            [FILTERED_SEARCH_TOKEN_LANGUAGE]: ['5'],
-            [FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL]: ['50'],
-            [FILTERED_SEARCH_TOKEN_VISIBILITY_LEVEL]: [VISIBILITY_LEVEL_PRIVATE_STRING],
-            [FILTERED_SEARCH_TOKEN_NAMESPACE]: ['namespace'],
-          });
-          await waitForPromises();
-        });
-
-        it('only fetches the active tab with filters applied', () => {
-          expect(successHandler).toHaveBeenCalledWith({
-            minAccessLevel: 'OWNER',
-            programmingLanguageName: 'CSS',
-            visibilityLevel: VISIBILITY_LEVEL_PRIVATE_STRING,
-            namespacePath: 'namespace',
-            search: searchTerm,
-            skipContributed: false,
-            skipStarred: true,
-            skipPersonal: true,
-            skipMember: true,
-            skipInactive: true,
-          });
-        });
-      });
-
-      describe('when TabView component emits update-count event', () => {
-        beforeEach(() => {
-          findTabView().vm.$emit('update-count', CONTRIBUTED_TAB, 5);
-        });
-
-        it('does not update tab count', () => {
-          expect(getTabCount('Contributed')).toBe('2');
-        });
       });
     });
 
@@ -345,7 +265,6 @@ describe('TabsWithList', () => {
         filteredSearchNamespace: defaultPropsData.filteredSearchNamespace,
         filteredSearchRecentSearchesStorageKey:
           defaultPropsData.filteredSearchRecentSearchesStorageKey,
-        searchInputPlaceholder: 'Filter or search (3 character minimum)',
         sortOptions: defaultPropsData.sortOptions,
         activeSortOption: SORT_OPTION_CREATED,
         isAscending: false,
@@ -399,7 +318,7 @@ describe('TabsWithList', () => {
     describe('when sort is changed', () => {
       let trackEventSpy;
 
-      const setup = async (propsData = {}) => {
+      beforeEach(async () => {
         await createComponent({
           route: {
             ...defaultRoute,
@@ -408,51 +327,32 @@ describe('TabsWithList', () => {
               [QUERY_PARAM_END_CURSOR]: mockEndCursor,
             },
           },
-          propsData,
         });
 
         trackEventSpy = bindInternalEventDocument(wrapper.element).trackEventSpy;
 
         findFilteredSearchAndSort().vm.$emit('sort-by-change', SORT_OPTION_UPDATED.value);
         await waitForPromises();
-      };
+      });
 
-      it('updates query string', async () => {
-        await setup();
-
+      it('updates query string', () => {
         expect(router.currentRoute.query).toEqual({
           [defaultPropsData.filteredSearchTermKey]: searchTerm,
           sort: `${SORT_OPTION_UPDATED.value}_${SORT_DIRECTION_DESC}`,
         });
       });
 
-      describe('when `userPreferencesSortKey` prop is passed', () => {
-        it('calls `userPreferencesUpdate` mutation with correct variables', async () => {
-          await setup({ userPreferencesSortKey: 'projectsSort' });
-
-          expect(userPreferencesUpdateSuccessHandler).toHaveBeenCalledWith({
-            input: { projectsSort: 'LATEST_ACTIVITY_DESC' },
-          });
+      it('calls `userPreferencesUpdate` mutation with correct variables', () => {
+        expect(userPreferencesUpdateSuccessHandler).toHaveBeenCalledWith({
+          input: { projectsSort: 'LATEST_ACTIVITY_DESC' },
         });
       });
 
-      describe('when `userPreferencesSortKey` prop is not passed', () => {
-        it('does not call `userPreferencesUpdate` mutation', async () => {
-          await setup();
-
-          expect(userPreferencesUpdateSuccessHandler).not.toHaveBeenCalled();
-        });
-      });
-
-      it('does not call Sentry.captureException', async () => {
-        await setup();
-
+      it('does not call Sentry.captureException', () => {
         expect(Sentry.captureException).not.toHaveBeenCalled();
       });
 
-      it('tracks event', async () => {
-        await setup();
-
+      it('tracks event', () => {
         expect(trackEventSpy).toHaveBeenCalledWith(
           'click_sort_on_your_work_projects',
           {
@@ -467,7 +367,7 @@ describe('TabsWithList', () => {
     describe('when sort direction is changed', () => {
       let trackEventSpy;
 
-      const setup = async (propsData = {}) => {
+      beforeEach(async () => {
         await createComponent({
           route: {
             ...defaultRoute,
@@ -476,51 +376,32 @@ describe('TabsWithList', () => {
               [QUERY_PARAM_END_CURSOR]: mockEndCursor,
             },
           },
-          propsData,
         });
 
         trackEventSpy = bindInternalEventDocument(wrapper.element).trackEventSpy;
 
         findFilteredSearchAndSort().vm.$emit('sort-direction-change', true);
         await waitForPromises();
-      };
+      });
 
-      it('updates query string', async () => {
-        await setup();
-
+      it('updates query string', () => {
         expect(router.currentRoute.query).toEqual({
           [defaultPropsData.filteredSearchTermKey]: searchTerm,
           sort: `${SORT_OPTION_CREATED.value}_${SORT_DIRECTION_ASC}`,
         });
       });
 
-      describe('when `userPreferencesSortKey` prop is passed', () => {
-        it('calls `userPreferencesUpdate` mutation with correct variables', async () => {
-          await setup({ userPreferencesSortKey: 'projectsSort' });
-
-          expect(userPreferencesUpdateSuccessHandler).toHaveBeenCalledWith({
-            input: { projectsSort: 'CREATED_ASC' },
-          });
+      it('calls `userPreferencesUpdate` mutation with correct variables', () => {
+        expect(userPreferencesUpdateSuccessHandler).toHaveBeenCalledWith({
+          input: { projectsSort: 'CREATED_ASC' },
         });
       });
 
-      describe('when `userPreferencesSortKey` prop is not passed', () => {
-        it('does not call `userPreferencesUpdate` mutation', async () => {
-          await setup();
-
-          expect(userPreferencesUpdateSuccessHandler).not.toHaveBeenCalled();
-        });
-      });
-
-      it('does not call Sentry.captureException', async () => {
-        await setup();
-
+      it('does not call Sentry.captureException', () => {
         expect(Sentry.captureException).not.toHaveBeenCalled();
       });
 
-      it('tracks event', async () => {
-        await setup();
-
+      it('tracks event', () => {
         expect(trackEventSpy).toHaveBeenCalledWith(
           'click_sort_on_your_work_projects',
           {
@@ -537,10 +418,7 @@ describe('TabsWithList', () => {
     const error = new Error();
 
     beforeEach(async () => {
-      await createComponent({
-        userPreferencesUpdateHandler: jest.fn().mockRejectedValue(error),
-        propsData: { userPreferencesSortKey: 'projectsSort' },
-      });
+      await createComponent({ userPreferencesUpdateHandler: jest.fn().mockRejectedValue(error) });
 
       findFilteredSearchAndSort().vm.$emit('sort-by-change', SORT_OPTION_UPDATED.value);
       await waitForPromises();
@@ -567,8 +445,6 @@ describe('TabsWithList', () => {
       [defaultPropsData.filteredSearchTermKey]: 'foo',
       [FILTERED_SEARCH_TOKEN_LANGUAGE]: '8',
       [FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL]: ACCESS_LEVEL_OWNER_INTEGER,
-      [FILTERED_SEARCH_TOKEN_VISIBILITY_LEVEL]: VISIBILITY_LEVEL_PRIVATE_STRING,
-      [FILTERED_SEARCH_TOKEN_NAMESPACE]: 'namespace',
       [QUERY_PARAM_END_CURSOR]: mockEndCursor,
       [QUERY_PARAM_START_CURSOR]: mockStartCursor,
     };
@@ -594,14 +470,7 @@ describe('TabsWithList', () => {
           [defaultPropsData.filteredSearchTermKey]: query[defaultPropsData.filteredSearchTermKey],
           [FILTERED_SEARCH_TOKEN_LANGUAGE]: query[FILTERED_SEARCH_TOKEN_LANGUAGE],
           [FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL]: query[FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL],
-          [FILTERED_SEARCH_TOKEN_VISIBILITY_LEVEL]: query[FILTERED_SEARCH_TOKEN_VISIBILITY_LEVEL],
-          [FILTERED_SEARCH_TOKEN_NAMESPACE]: query[FILTERED_SEARCH_TOKEN_NAMESPACE],
         },
-        filtersAsQueryVariables: {
-          programmingLanguageName: 'CoffeeScript',
-          minAccessLevel: 'OWNER',
-        },
-        search: 'foo',
         filteredSearchTermKey: defaultPropsData.filteredSearchTermKey,
         endCursor: mockEndCursor,
         startCursor: mockStartCursor,
@@ -642,9 +511,9 @@ describe('TabsWithList', () => {
       });
     });
 
-    it('falls back to defaultSortOption prop descending order', () => {
+    it('falls back to defaultSortOption prop ascending order', () => {
       expect(findTabView().props()).toMatchObject({
-        sort: `${defaultPropsData.defaultSortOption.value}_${SORT_DIRECTION_DESC}`,
+        sort: `${defaultPropsData.defaultSortOption.value}_${SORT_DIRECTION_ASC}`,
       });
     });
   });
@@ -790,7 +659,6 @@ describe('TabsWithList', () => {
           startCursor: mockStartCursor,
           hasPreviousPage: true,
         });
-        await waitForPromises();
       });
 
       it('sets `start_cursor` query string', () => {

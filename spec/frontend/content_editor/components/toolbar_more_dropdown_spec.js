@@ -1,4 +1,4 @@
-import { GlDisclosureDropdown, GlBadge } from '@gitlab/ui';
+import { GlDisclosureDropdown } from '@gitlab/ui';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
 import ToolbarMoreDropdown from '~/content_editor/components/toolbar_more_dropdown.vue';
 import Diagram from '~/content_editor/extensions/diagram';
@@ -50,7 +50,6 @@ describe('content_editor/components/toolbar_more_dropdown', () => {
     ${'Table of contents'}      | ${'tableOfContents'} | ${'insertTableOfContents'} | ${[]}
     ${'Horizontal rule'}        | ${'horizontalRule'}  | ${'setHorizontalRule'}     | ${[]}
     ${'Create or edit diagram'} | ${'drawioDiagram'}   | ${'createOrEditDiagram'}   | ${[]}
-    ${'Embedded view Beta'}     | ${'glqlView'}        | ${'insertGLQLView'}        | ${[]}
   `('when option $name is clicked', ({ name, command, contentType, params }) => {
     let commands;
     let btn;
@@ -90,20 +89,5 @@ describe('content_editor/components/toolbar_more_dropdown', () => {
         toggleText: 'More options',
       });
     });
-  });
-
-  it('shows a beta badge for the embedded view option', () => {
-    buildWrapper();
-
-    const btn = wrapper.findByRole('button', { name: 'Embedded view Beta' });
-    const badge = wrapper.findComponent(GlBadge);
-
-    expect(btn.exists()).toBe(true);
-    expect(badge.props()).toMatchObject({
-      variant: 'info',
-      target: '_blank',
-      href: '/help/user/glql/_index',
-    });
-    expect(badge.text()).toBe('Beta');
   });
 });

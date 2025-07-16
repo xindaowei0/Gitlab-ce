@@ -28,12 +28,9 @@ module Resolvers
 
       def preloads
         {
-          user: [:user],
-          badges: [{ user: [:identities] }]
+          user: [{ user: [:identities] }]
         }
       end
     end
   end
 end
-
-Resolvers::Organizations::OrganizationUsersResolver.prepend_mod

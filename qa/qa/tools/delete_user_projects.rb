@@ -8,8 +8,8 @@
 #     OR
 #   - USER_ID to the id of the user whose projects are to be deleted.
 
-# Optional environment variables: DELETE_BEFORE - YYYY-MM-DD, YYYY-MM-DD HH:MM:SS, or YYYY-MM-DDT00:00:00Z
-#   - Set DELETE_BEFORE to delete only projects that were created before the given date (default: 2 hours ago)
+# Optional environment variables: DELETE_BEFORE
+#   - Set DELETE_BEFORE to delete only projects that were created before the given date (default: 1 day ago)
 
 # Run `rake delete_user_projects`
 
@@ -26,7 +26,7 @@ module QA
         gitlab-qa-user5
         gitlab-qa-user6].freeze
 
-      # @example - delete the given users projects older than 2 hours
+      # @example - delete the given users projects older than 3 days
       #   GITLAB_ADDRESS=<address> \
       #   GITLAB_QA_ACCESS_TOKEN=<token> \
       #   USER_ID=<id> bundle exec rake delete_user_projects
@@ -111,13 +111,7 @@ module QA
 
       def fetch_qa_username(user_id)
         response = get Runtime::API::Request.new(@api_client, "/users/#{user_id}").url
-
-        unless response.code == HTTP_STATUS_OK
-          logger.error("Request for #{user_id} returned (#{response.code}): `#{response}` ")
-          exit 1 if fatal_response?(response.code)
-          return
-        end
-
+        exit 1 if response.code == HTTP_STATUS_UNAUTHORIZED
         parsed_response = parse_body(response)
         parsed_response[:username]
       end

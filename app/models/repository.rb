@@ -900,6 +900,7 @@ class Repository
 
   def commit_files(user, **options)
     start_project = options.delete(:start_project)
+
     if start_project
       options[:start_repository] = start_project.repository.raw_repository
     end
@@ -913,7 +914,7 @@ class Repository
       end
     end
 
-    with_cache_hooks { raw.commit_files(user, **options.merge(sign: sign_commits?)) }
+    with_cache_hooks { raw.commit_files(user, **options) }
   end
 
   def merge(user, source_sha, merge_request, message)
@@ -962,8 +963,8 @@ class Repository
 
   def revert(
     user, commit, branch_name, message,
-    start_branch_name: nil, start_project: project, dry_run: false
-  )
+    start_branch_name: nil, start_project: project, dry_run: false)
+
     with_cache_hooks do
       raw_repository.revert(
         user: user,
@@ -980,8 +981,8 @@ class Repository
   def cherry_pick(
     user, commit, branch_name, message,
     start_branch_name: nil, start_project: project,
-    author_name: nil, author_email: nil, dry_run: false
-  )
+    author_name: nil, author_email: nil, dry_run: false)
+
     target_sha = find_branch(branch_name)&.dereferenced_target&.id if branch_name.present?
 
     with_cache_hooks do
@@ -1419,10 +1420,6 @@ class Repository
       container.full_path,
       container: container
     )
-  end
-
-  def sign_commits?
-    true
   end
 end
 

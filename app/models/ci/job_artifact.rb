@@ -10,14 +10,10 @@ module Ci
     include Artifactable
     include Lockable
     include FileStoreMounter
-    include ObjectStorable
     include EachBatch
     include Gitlab::Utils::StrongMemoize
 
-    STORE_COLUMN = :file_store
     PLAN_LIMIT_PREFIX = 'ci_max_artifact_size_'
-    MAX_EXPOSED_AS_LENGTH = 100
-    EXPOSED_PATH_REGEX = /\A[^*]*\z/
 
     InvalidArtifactError = Class.new(StandardError)
 
@@ -59,8 +55,6 @@ module Ci
     validates :job, presence: true
     validates :file_format, presence: true, unless: :trace?, on: :create
     validate :validate_file_format!, unless: :trace?, on: :create
-    validates :exposed_as, length: { maximum: MAX_EXPOSED_AS_LENGTH }
-    validate :validate_exposed_paths, if: -> { exposed_paths.present? }
 
     scope :not_expired, -> { where('expire_at IS NULL OR expire_at > ?', Time.current) }
     scope :for_sha, ->(sha, project_id) { joins(job: :pipeline).merge(Ci::Pipeline.for_sha(sha).for_project(project_id)) }
@@ -298,12 +292,6 @@ module Ci
 
     def log_destroy
       Gitlab::Ci::Artifacts::Logger.log_deleted(self, __method__)
-    end
-
-    def validate_exposed_paths
-      return if exposed_paths.is_a?(Array) && exposed_paths.all? { |path| path.match?(EXPOSED_PATH_REGEX) }
-
-      errors.add(:exposed_paths, 'must be an array of strings without `*`')
     end
   end
 end

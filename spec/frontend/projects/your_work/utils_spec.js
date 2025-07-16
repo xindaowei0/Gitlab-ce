@@ -15,7 +15,7 @@ describe('formatProjects', () => {
     expect(formatProjects(projects)).toEqual(
       formatGraphQLProjects(projects).map((project) => ({
         ...project,
-        editPath: `${project.relativeWebUrl}/edit`,
+        editPath: `${project.webUrl}/edit`,
       })),
     );
   });
