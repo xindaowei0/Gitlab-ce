@@ -4832,8 +4832,6 @@ CREATE TABLE p_ci_job_artifacts (
     partition_id bigint NOT NULL,
     accessibility smallint DEFAULT 0 NOT NULL,
     file_final_path text,
-    exposed_as text,
-    exposed_paths text[],
     CONSTRAINT check_27f0f6dbab CHECK ((file_store IS NOT NULL)),
     CONSTRAINT check_9f04410cf4 CHECK ((char_length(file_final_path) <= 1024))
 )
@@ -5139,8 +5137,6 @@ CREATE TABLE p_knowledge_graph_replicas (
     state smallint DEFAULT 0 NOT NULL,
     retries_left smallint NOT NULL,
     reserved_storage_bytes bigint DEFAULT 10485760 NOT NULL,
-    indexed_at timestamp with time zone,
-    schema_version smallint DEFAULT 0 NOT NULL,
     CONSTRAINT c_p_knowledge_graph_replicas_retries_status CHECK (((retries_left > 0) OR ((retries_left = 0) AND (state >= 200))))
 )
 PARTITION BY RANGE (namespace_id);
@@ -7265,8 +7261,6 @@ CREATE TABLE virtual_registries_packages_maven_cache_entries (
     content_type text DEFAULT 'application/octet-stream'::text NOT NULL,
     file_md5 bytea,
     file_sha1 bytea NOT NULL,
-    downloads_count bigint DEFAULT 0 NOT NULL,
-    downloaded_at timestamp with time zone,
     CONSTRAINT check_215f531366 CHECK ((char_length(content_type) <= 255)),
     CONSTRAINT check_2a52b4e0fc CHECK ((char_length(file) <= 1024)),
     CONSTRAINT check_36391449ea CHECK ((char_length(object_storage_key) <= 1024)),
@@ -7293,8 +7287,6 @@ CREATE TABLE gitlab_partitions_static.virtual_registries_packages_maven_cache_en
     content_type text DEFAULT 'application/octet-stream'::text NOT NULL,
     file_md5 bytea,
     file_sha1 bytea NOT NULL,
-    downloads_count bigint DEFAULT 0 NOT NULL,
-    downloaded_at timestamp with time zone,
     CONSTRAINT check_215f531366 CHECK ((char_length(content_type) <= 255)),
     CONSTRAINT check_2a52b4e0fc CHECK ((char_length(file) <= 1024)),
     CONSTRAINT check_36391449ea CHECK ((char_length(object_storage_key) <= 1024)),
@@ -7320,8 +7312,6 @@ CREATE TABLE gitlab_partitions_static.virtual_registries_packages_maven_cache_en
     content_type text DEFAULT 'application/octet-stream'::text NOT NULL,
     file_md5 bytea,
     file_sha1 bytea NOT NULL,
-    downloads_count bigint DEFAULT 0 NOT NULL,
-    downloaded_at timestamp with time zone,
     CONSTRAINT check_215f531366 CHECK ((char_length(content_type) <= 255)),
     CONSTRAINT check_2a52b4e0fc CHECK ((char_length(file) <= 1024)),
     CONSTRAINT check_36391449ea CHECK ((char_length(object_storage_key) <= 1024)),
@@ -7347,8 +7337,6 @@ CREATE TABLE gitlab_partitions_static.virtual_registries_packages_maven_cache_en
     content_type text DEFAULT 'application/octet-stream'::text NOT NULL,
     file_md5 bytea,
     file_sha1 bytea NOT NULL,
-    downloads_count bigint DEFAULT 0 NOT NULL,
-    downloaded_at timestamp with time zone,
     CONSTRAINT check_215f531366 CHECK ((char_length(content_type) <= 255)),
     CONSTRAINT check_2a52b4e0fc CHECK ((char_length(file) <= 1024)),
     CONSTRAINT check_36391449ea CHECK ((char_length(object_storage_key) <= 1024)),
@@ -7374,8 +7362,6 @@ CREATE TABLE gitlab_partitions_static.virtual_registries_packages_maven_cache_en
     content_type text DEFAULT 'application/octet-stream'::text NOT NULL,
     file_md5 bytea,
     file_sha1 bytea NOT NULL,
-    downloads_count bigint DEFAULT 0 NOT NULL,
-    downloaded_at timestamp with time zone,
     CONSTRAINT check_215f531366 CHECK ((char_length(content_type) <= 255)),
     CONSTRAINT check_2a52b4e0fc CHECK ((char_length(file) <= 1024)),
     CONSTRAINT check_36391449ea CHECK ((char_length(object_storage_key) <= 1024)),
@@ -7401,8 +7387,6 @@ CREATE TABLE gitlab_partitions_static.virtual_registries_packages_maven_cache_en
     content_type text DEFAULT 'application/octet-stream'::text NOT NULL,
     file_md5 bytea,
     file_sha1 bytea NOT NULL,
-    downloads_count bigint DEFAULT 0 NOT NULL,
-    downloaded_at timestamp with time zone,
     CONSTRAINT check_215f531366 CHECK ((char_length(content_type) <= 255)),
     CONSTRAINT check_2a52b4e0fc CHECK ((char_length(file) <= 1024)),
     CONSTRAINT check_36391449ea CHECK ((char_length(object_storage_key) <= 1024)),
@@ -7428,8 +7412,6 @@ CREATE TABLE gitlab_partitions_static.virtual_registries_packages_maven_cache_en
     content_type text DEFAULT 'application/octet-stream'::text NOT NULL,
     file_md5 bytea,
     file_sha1 bytea NOT NULL,
-    downloads_count bigint DEFAULT 0 NOT NULL,
-    downloaded_at timestamp with time zone,
     CONSTRAINT check_215f531366 CHECK ((char_length(content_type) <= 255)),
     CONSTRAINT check_2a52b4e0fc CHECK ((char_length(file) <= 1024)),
     CONSTRAINT check_36391449ea CHECK ((char_length(object_storage_key) <= 1024)),
@@ -7455,8 +7437,6 @@ CREATE TABLE gitlab_partitions_static.virtual_registries_packages_maven_cache_en
     content_type text DEFAULT 'application/octet-stream'::text NOT NULL,
     file_md5 bytea,
     file_sha1 bytea NOT NULL,
-    downloads_count bigint DEFAULT 0 NOT NULL,
-    downloaded_at timestamp with time zone,
     CONSTRAINT check_215f531366 CHECK ((char_length(content_type) <= 255)),
     CONSTRAINT check_2a52b4e0fc CHECK ((char_length(file) <= 1024)),
     CONSTRAINT check_36391449ea CHECK ((char_length(object_storage_key) <= 1024)),
@@ -7482,8 +7462,6 @@ CREATE TABLE gitlab_partitions_static.virtual_registries_packages_maven_cache_en
     content_type text DEFAULT 'application/octet-stream'::text NOT NULL,
     file_md5 bytea,
     file_sha1 bytea NOT NULL,
-    downloads_count bigint DEFAULT 0 NOT NULL,
-    downloaded_at timestamp with time zone,
     CONSTRAINT check_215f531366 CHECK ((char_length(content_type) <= 255)),
     CONSTRAINT check_2a52b4e0fc CHECK ((char_length(file) <= 1024)),
     CONSTRAINT check_36391449ea CHECK ((char_length(object_storage_key) <= 1024)),
@@ -7509,8 +7487,6 @@ CREATE TABLE gitlab_partitions_static.virtual_registries_packages_maven_cache_en
     content_type text DEFAULT 'application/octet-stream'::text NOT NULL,
     file_md5 bytea,
     file_sha1 bytea NOT NULL,
-    downloads_count bigint DEFAULT 0 NOT NULL,
-    downloaded_at timestamp with time zone,
     CONSTRAINT check_215f531366 CHECK ((char_length(content_type) <= 255)),
     CONSTRAINT check_2a52b4e0fc CHECK ((char_length(file) <= 1024)),
     CONSTRAINT check_36391449ea CHECK ((char_length(object_storage_key) <= 1024)),
@@ -7536,8 +7512,6 @@ CREATE TABLE gitlab_partitions_static.virtual_registries_packages_maven_cache_en
     content_type text DEFAULT 'application/octet-stream'::text NOT NULL,
     file_md5 bytea,
     file_sha1 bytea NOT NULL,
-    downloads_count bigint DEFAULT 0 NOT NULL,
-    downloaded_at timestamp with time zone,
     CONSTRAINT check_215f531366 CHECK ((char_length(content_type) <= 255)),
     CONSTRAINT check_2a52b4e0fc CHECK ((char_length(file) <= 1024)),
     CONSTRAINT check_36391449ea CHECK ((char_length(object_storage_key) <= 1024)),
@@ -7563,8 +7537,6 @@ CREATE TABLE gitlab_partitions_static.virtual_registries_packages_maven_cache_en
     content_type text DEFAULT 'application/octet-stream'::text NOT NULL,
     file_md5 bytea,
     file_sha1 bytea NOT NULL,
-    downloads_count bigint DEFAULT 0 NOT NULL,
-    downloaded_at timestamp with time zone,
     CONSTRAINT check_215f531366 CHECK ((char_length(content_type) <= 255)),
     CONSTRAINT check_2a52b4e0fc CHECK ((char_length(file) <= 1024)),
     CONSTRAINT check_36391449ea CHECK ((char_length(object_storage_key) <= 1024)),
@@ -7590,8 +7562,6 @@ CREATE TABLE gitlab_partitions_static.virtual_registries_packages_maven_cache_en
     content_type text DEFAULT 'application/octet-stream'::text NOT NULL,
     file_md5 bytea,
     file_sha1 bytea NOT NULL,
-    downloads_count bigint DEFAULT 0 NOT NULL,
-    downloaded_at timestamp with time zone,
     CONSTRAINT check_215f531366 CHECK ((char_length(content_type) <= 255)),
     CONSTRAINT check_2a52b4e0fc CHECK ((char_length(file) <= 1024)),
     CONSTRAINT check_36391449ea CHECK ((char_length(object_storage_key) <= 1024)),
@@ -7617,8 +7587,6 @@ CREATE TABLE gitlab_partitions_static.virtual_registries_packages_maven_cache_en
     content_type text DEFAULT 'application/octet-stream'::text NOT NULL,
     file_md5 bytea,
     file_sha1 bytea NOT NULL,
-    downloads_count bigint DEFAULT 0 NOT NULL,
-    downloaded_at timestamp with time zone,
     CONSTRAINT check_215f531366 CHECK ((char_length(content_type) <= 255)),
     CONSTRAINT check_2a52b4e0fc CHECK ((char_length(file) <= 1024)),
     CONSTRAINT check_36391449ea CHECK ((char_length(object_storage_key) <= 1024)),
@@ -7644,8 +7612,6 @@ CREATE TABLE gitlab_partitions_static.virtual_registries_packages_maven_cache_en
     content_type text DEFAULT 'application/octet-stream'::text NOT NULL,
     file_md5 bytea,
     file_sha1 bytea NOT NULL,
-    downloads_count bigint DEFAULT 0 NOT NULL,
-    downloaded_at timestamp with time zone,
     CONSTRAINT check_215f531366 CHECK ((char_length(content_type) <= 255)),
     CONSTRAINT check_2a52b4e0fc CHECK ((char_length(file) <= 1024)),
     CONSTRAINT check_36391449ea CHECK ((char_length(object_storage_key) <= 1024)),
@@ -7671,8 +7637,6 @@ CREATE TABLE gitlab_partitions_static.virtual_registries_packages_maven_cache_en
     content_type text DEFAULT 'application/octet-stream'::text NOT NULL,
     file_md5 bytea,
     file_sha1 bytea NOT NULL,
-    downloads_count bigint DEFAULT 0 NOT NULL,
-    downloaded_at timestamp with time zone,
     CONSTRAINT check_215f531366 CHECK ((char_length(content_type) <= 255)),
     CONSTRAINT check_2a52b4e0fc CHECK ((char_length(file) <= 1024)),
     CONSTRAINT check_36391449ea CHECK ((char_length(object_storage_key) <= 1024)),
@@ -7698,8 +7662,6 @@ CREATE TABLE gitlab_partitions_static.virtual_registries_packages_maven_cache_en
     content_type text DEFAULT 'application/octet-stream'::text NOT NULL,
     file_md5 bytea,
     file_sha1 bytea NOT NULL,
-    downloads_count bigint DEFAULT 0 NOT NULL,
-    downloaded_at timestamp with time zone,
     CONSTRAINT check_215f531366 CHECK ((char_length(content_type) <= 255)),
     CONSTRAINT check_2a52b4e0fc CHECK ((char_length(file) <= 1024)),
     CONSTRAINT check_36391449ea CHECK ((char_length(object_storage_key) <= 1024)),
@@ -19602,7 +19564,6 @@ CREATE TABLE packages_debian_file_metadata (
     fields jsonb,
     project_id bigint,
     CONSTRAINT check_2ebedda4b6 CHECK ((char_length(component) <= 255)),
-    CONSTRAINT check_58297dfb13 CHECK ((project_id IS NOT NULL)),
     CONSTRAINT check_e6e1fffcca CHECK ((char_length(architecture) <= 255))
 );
 
@@ -22773,8 +22734,7 @@ CREATE TABLE resource_label_events (
     user_id bigint,
     created_at timestamp with time zone NOT NULL,
     reference text,
-    imported_from smallint DEFAULT 0 NOT NULL,
-    namespace_id bigint NOT NULL
+    imported_from smallint DEFAULT 0 NOT NULL
 );
 
 CREATE SEQUENCE resource_label_events_id_seq
@@ -26941,7 +26901,6 @@ CREATE TABLE zoekt_nodes (
     usable_storage_bytes_locked_until timestamp with time zone,
     schema_version smallint DEFAULT 0 NOT NULL,
     services smallint[] DEFAULT '{0}'::smallint[] NOT NULL,
-    knowledge_graph_schema_version smallint DEFAULT 0 NOT NULL,
     CONSTRAINT check_32f39efba3 CHECK ((char_length(search_base_url) <= 1024)),
     CONSTRAINT check_38c354a3c2 CHECK ((char_length(index_base_url) <= 1024))
 );
@@ -29908,9 +29867,6 @@ ALTER TABLE vulnerability_scanners
 ALTER TABLE ONLY instance_type_ci_runners
     ADD CONSTRAINT check_5c34a3c1db UNIQUE (id);
 
-ALTER TABLE resource_label_events
-    ADD CONSTRAINT check_614704e750 CHECK ((num_nonnulls(epic_id, issue_id, merge_request_id) = 1)) NOT VALID;
-
 ALTER TABLE ONLY project_type_ci_runners
     ADD CONSTRAINT check_619c71f3a2 UNIQUE (id);
 
@@ -29919,9 +29875,6 @@ ALTER TABLE oauth_applications
 
 ALTER TABLE ONLY group_type_ci_runners
     ADD CONSTRAINT check_81b90172a6 UNIQUE (id);
-
-ALTER TABLE p_ci_job_artifacts
-    ADD CONSTRAINT check_b8fac815e7 CHECK ((char_length(exposed_as) <= 100)) NOT VALID;
 
 ALTER TABLE sprints
     ADD CONSTRAINT check_ccd8a1eae0 CHECK ((start_date IS NOT NULL)) NOT VALID;
@@ -37121,8 +37074,6 @@ CREATE UNIQUE INDEX index_p_knowledge_graph_enabled_namespaces_on_namespace_id O
 CREATE INDEX index_p_knowledge_graph_enabled_namespaces_on_state ON ONLY p_knowledge_graph_enabled_namespaces USING btree (state);
 
 CREATE INDEX index_p_knowledge_graph_replicas_on_namespace_id ON ONLY p_knowledge_graph_replicas USING btree (namespace_id);
-
-CREATE INDEX index_p_knowledge_graph_replicas_on_schema_version ON ONLY p_knowledge_graph_replicas USING btree (schema_version);
 
 CREATE INDEX index_p_knowledge_graph_replicas_on_state ON ONLY p_knowledge_graph_replicas USING btree (state);
 

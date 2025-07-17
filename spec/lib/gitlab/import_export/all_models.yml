@@ -618,7 +618,6 @@ project:
 - alert_hooks_integrations
 - incident_hooks_integrations
 - vulnerability_hooks_integrations
-- ready_active_context_code_repository
 - apple_app_store_integration
 - google_cloud_platform_artifact_registry_integration
 - google_cloud_platform_workload_identity_federation_integration
@@ -972,7 +971,6 @@ resource_label_events:
 - merge_request
 - epic
 - label
-- namespace
 error_tracking_setting:
 - project
 suggestions:

@@ -594,13 +594,7 @@ class MergeRequest < ApplicationRecord
   end
 
   scope :without_hidden, -> {
-    if Feature.enabled?(:optimize_merge_requests_banned_users_query, :instance)
-      # We add `+ 0` to the author_id to make the query planner use a nested loop and prevent
-      # loading of all banned user IDs for certain queries
-      where_not_exists(Users::BannedUser.where('banned_users.user_id = (merge_requests.author_id + 0)'))
-    else
-      where_not_exists(Users::BannedUser.where('merge_requests.author_id = banned_users.user_id'))
-    end
+    where_not_exists(Users::BannedUser.where('merge_requests.author_id = banned_users.user_id'))
   }
 
   scope :merged_without_state_event_source, -> {
@@ -1793,14 +1787,6 @@ class MergeRequest < ApplicationRecord
   def first_multiline_commit
     strong_memoize(:first_multiline_commit) do
       recent_commits(load_from_gitaly: true).without_merge_commits.reverse_each.find(&:description?)
-    end
-  end
-
-  # Returns the description (without the first line/title) of the first multiline commit
-  def first_multiline_commit_description
-    strong_memoize(:first_multiline_commit_description) do
-      commit = first_multiline_commit
-      commit&.description
     end
   end
 

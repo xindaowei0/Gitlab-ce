@@ -1146,7 +1146,7 @@ msgstr ""
 msgid "%{linkStart}Advanced search%{linkEnd} is enabled."
 msgstr ""
 
-msgid "%{linkStart}Embedded view%{linkEnd} powered by GLQL"
+msgid "%{linkStart}View%{linkEnd} powered by GLQL"
 msgstr ""
 
 msgid "%{link_start}Communication Preference Center%{link_end}."
@@ -2391,16 +2391,13 @@ msgstr ""
 msgid "AICatalog|AI Catalog"
 msgstr ""
 
-msgid "AICatalog|Agent"
-msgstr ""
-
 msgid "AICatalog|Agents"
 msgstr ""
 
 msgid "AICatalog|Briefly describe what this agent is designed to do and its key capabilities."
 msgstr ""
 
-msgid "AICatalog|Build AI agents and flows to automate repetitive tasks and processes."
+msgid "AICatalog|Build AI workflows and agents to automate repetitive tasks and processes."
 msgstr ""
 
 msgid "AICatalog|Choose a memorable name for your AI agent."
@@ -2427,12 +2424,6 @@ msgstr ""
 msgid "AICatalog|Failed to run agent."
 msgstr ""
 
-msgid "AICatalog|Flow"
-msgstr ""
-
-msgid "AICatalog|Flows"
-msgstr ""
-
 msgid "AICatalog|Get started with the AI Catalog"
 msgstr ""
 
@@ -2451,12 +2442,6 @@ msgstr ""
 msgid "AICatalog|Please consider my background in... When explaining concepts, use... My preferred format for responses is... Always include..."
 msgstr ""
 
-msgid "AICatalog|Project ID"
-msgstr ""
-
-msgid "AICatalog|Project ID is required."
-msgstr ""
-
 msgid "AICatalog|Provide default instructions or context that will be included with every user interaction."
 msgstr ""
 
@@ -2472,16 +2457,10 @@ msgstr ""
 msgid "AICatalog|Save changes"
 msgstr ""
 
-msgid "AICatalog|Select a project for your AI agent to be associated with."
-msgstr ""
-
 msgid "AICatalog|System Prompt"
 msgstr ""
 
 msgid "AICatalog|System Prompt is required."
-msgstr ""
-
-msgid "AICatalog|The agent could not be added. Please try again."
 msgstr ""
 
 msgid "AICatalog|This agent specializes in... It can help you with... Best suited for..."
@@ -2494,6 +2473,9 @@ msgid "AICatalog|User Prompt is required."
 msgstr ""
 
 msgid "AICatalog|You are an expert in [domain]. Your communication style is [style]. When helping users, you should always... Your key strengths include... You approach problems by..."
+msgstr ""
+
+msgid "AICatalog|cannot change a released item version"
 msgstr ""
 
 msgid "AICatalog|e.g., Research Assistant, Creative Writer, Code Helper"
@@ -7210,7 +7192,7 @@ msgstr ""
 msgid "An error occurred restoring this group. Please refresh the page to try again."
 msgstr ""
 
-msgid "An error occurred when trying to display this embedded view:"
+msgid "An error occurred when trying to display this GLQL view:"
 msgstr ""
 
 msgid "An error occurred when updating the title"
@@ -7486,9 +7468,6 @@ msgstr ""
 msgid "An error occurred while searching for labels, please try again."
 msgstr ""
 
-msgid "An error occurred while subscribing to this page. Please try again later."
-msgstr ""
-
 msgid "An error occurred while triggering the job."
 msgstr ""
 
@@ -7511,9 +7490,6 @@ msgid "An error occurred while trying to update the registries: '%{error_message
 msgstr ""
 
 msgid "An error occurred while trying to update the registry: '%{error_message}'."
-msgstr ""
-
-msgid "An error occurred while unsubscribing from this page. Please try again later."
 msgstr ""
 
 msgid "An error occurred while updating approvers"
@@ -21119,9 +21095,6 @@ msgstr ""
 msgid "DastSiteValidation|You will not be able to run active scans against %{url}."
 msgstr ""
 
-msgid "Data Management"
-msgstr ""
-
 msgid "Data is still calculating…"
 msgstr ""
 
@@ -24673,24 +24646,6 @@ msgstr ""
 msgid "Embed"
 msgstr ""
 
-msgid "Embedded list view"
-msgstr ""
-
-msgid "Embedded table view"
-msgstr ""
-
-msgid "Embedded view"
-msgstr ""
-
-msgid "Embedded view options"
-msgstr ""
-
-msgid "Embedded view timed out. Add more filters to reduce the number of results."
-msgstr ""
-
-msgid "Embedded view timed out. Try again later."
-msgstr ""
-
 msgid "Emoji"
 msgstr ""
 
@@ -27224,24 +27179,6 @@ msgstr ""
 msgid "FeatureFlag|User List"
 msgstr ""
 
-msgid "FeaturedUpdate|%{current} / %{total}"
-msgstr ""
-
-msgid "FeaturedUpdate|Discover AI-native features including Code Suggestions and Chat in your IDE in GitLab Premium and Ultimate."
-msgstr ""
-
-msgid "FeaturedUpdate|Featured updates"
-msgstr ""
-
-msgid "FeaturedUpdate|GitLab Premium and Ultimate with Duo"
-msgstr ""
-
-msgid "FeaturedUpdate|Granular access controls for GitLab Duo Core"
-msgstr ""
-
-msgid "FeaturedUpdate|Set detailed permissions for GitLab Duo Core across projects and groups to fit your workflow."
-msgstr ""
-
 msgid "Feb"
 msgstr ""
 
@@ -27916,6 +27853,21 @@ msgstr ""
 msgid "GCP region configured"
 msgstr ""
 
+msgid "GLQL list"
+msgstr ""
+
+msgid "GLQL table"
+msgstr ""
+
+msgid "GLQL view options"
+msgstr ""
+
+msgid "GLQL view timed out. Add more filters to reduce the number of results."
+msgstr ""
+
+msgid "GLQL view timed out. Try again later."
+msgstr ""
+
 msgid "GPG Key ID:"
 msgstr ""
 
@@ -27952,9 +27904,6 @@ msgstr ""
 msgid "Generate API key at %{site}"
 msgstr ""
 
-msgid "Generate MR with Duo"
-msgstr ""
-
 msgid "Generate a default set of labels"
 msgstr ""
 
@@ -27962,9 +27911,6 @@ msgid "Generate commit message"
 msgstr ""
 
 msgid "Generate group access tokens scoped to this group for your applications that need access to the GitLab API."
-msgstr ""
-
-msgid "Generate merge request with Duo"
 msgstr ""
 
 msgid "Generate new export"
@@ -28932,6 +28878,9 @@ msgid "GitLab Pages"
 msgstr ""
 
 msgid "GitLab Premium"
+msgstr ""
+
+msgid "GitLab Query Language (GLQL) view"
 msgstr ""
 
 msgid "GitLab Security"
@@ -31017,6 +30966,12 @@ msgid "GroupSettings|Enable email notifications"
 msgstr ""
 
 msgid "GroupSettings|Enable extension marketplace"
+msgstr ""
+
+msgid "GroupSettings|Enable fine-grained permissions for CI/CD job tokens"
+msgstr ""
+
+msgid "GroupSettings|Enable fine-grained permissions for CI/CD job tokens."
 msgstr ""
 
 msgid "GroupSettings|Enable overview background aggregation for Value Streams Dashboard"
@@ -37425,7 +37380,7 @@ msgstr ""
 msgid "Load %{count} more"
 msgstr ""
 
-msgid "Load embedded view"
+msgid "Load GLQL view"
 msgstr ""
 
 msgid "Load more"
@@ -37522,6 +37477,9 @@ msgid "Lock status"
 msgstr ""
 
 msgid "Lock the discussion"
+msgstr ""
+
+msgid "Lock this discussion? Only %{strongStart}project members%{strongEnd} will be able to comment."
 msgstr ""
 
 msgid "Lock to current projects"
@@ -42264,12 +42222,6 @@ msgstr ""
 msgid "Notifications"
 msgstr ""
 
-msgid "Notifications Off"
-msgstr ""
-
-msgid "Notifications On"
-msgstr ""
-
 msgid "Notifications for %{project_or_group} are rate-limited due to the high volume of notifications sent."
 msgstr ""
 
@@ -42285,13 +42237,7 @@ msgstr ""
 msgid "Notifications temporarily disabled"
 msgstr ""
 
-msgid "Notifications turned off"
-msgstr ""
-
 msgid "Notifications turned off."
-msgstr ""
-
-msgid "Notifications turned on"
 msgstr ""
 
 msgid "Notifications turned on."
@@ -42772,6 +42718,12 @@ msgid "OKRs|%{author_link}'s OKR %{work_item_link} requires an update."
 msgstr ""
 
 msgid "OKRs|An update is due on: %{update_due_date}"
+msgstr ""
+
+msgid "OWASP Top 10 2017"
+msgstr ""
+
+msgid "OWASP Top 10 2021"
 msgstr ""
 
 msgid "Object does not exist on the server or you don't have permissions to access it"
@@ -43519,7 +43471,7 @@ msgstr ""
 msgid "Online license"
 msgstr ""
 
-msgid "Only %{n} embedded views can be automatically displayed on a page. Click the button below to manually display this block."
+msgid "Only %{n} GLQL views can be automatically displayed on a page. Click the button below to manually display this block."
 msgstr ""
 
 msgid "Only %{workspaceType} members with %{permissions} can view or be notified about this %{issuableType}."
@@ -43815,6 +43767,9 @@ msgstr ""
 msgid "Organization|Choose organization visibility level."
 msgstr ""
 
+msgid "Organization|Choose what organization you want to see by default."
+msgstr ""
+
 msgid "Organization|Copy organization ID"
 msgstr ""
 
@@ -43828,6 +43783,9 @@ msgid "Organization|Current organization"
 msgstr ""
 
 msgid "Organization|Get started with organizations"
+msgstr ""
+
+msgid "Organization|Home organization"
 msgstr ""
 
 msgid "Organization|If you proceed with this change you will lose your owner permissions for this organization, including access to this page."
@@ -44015,9 +43973,6 @@ msgid "Other labels"
 msgstr ""
 
 msgid "Other merge requests block this MR"
-msgstr ""
-
-msgid "Other updates"
 msgstr ""
 
 msgid "Other versions"
@@ -56313,9 +56268,6 @@ msgstr ""
 msgid "SecurityLabels|Security labels"
 msgstr ""
 
-msgid "SecurityLabels|Security labels help classify and organize your projects. Labels are managed at the group level. You can add or remove labels to this project as needed."
-msgstr ""
-
 msgid "SecurityLabels|Selection type"
 msgstr ""
 
@@ -58113,21 +58065,6 @@ msgstr ""
 msgid "SecurityReports|No vulnerabilities to report"
 msgstr ""
 
-msgid "SecurityReports|None"
-msgstr ""
-
-msgid "SecurityReports|Not available"
-msgstr ""
-
-msgid "SecurityReports|Not found"
-msgstr ""
-
-msgid "SecurityReports|OWASP Top 10 2017"
-msgstr ""
-
-msgid "SecurityReports|OWASP Top 10 2021"
-msgstr ""
-
 msgid "SecurityReports|Oops, something doesn't seem right."
 msgstr ""
 
@@ -58150,9 +58087,6 @@ msgid "SecurityReports|Project was not found or you do not have permission to ad
 msgstr ""
 
 msgid "SecurityReports|Projects added"
-msgstr ""
-
-msgid "SecurityReports|Reachability"
 msgstr ""
 
 msgid "SecurityReports|Reachable:"
@@ -58304,9 +58238,6 @@ msgstr ""
 msgid "SecurityReports|Undo dismiss"
 msgstr ""
 
-msgid "SecurityReports|Vulnerabilities over time"
-msgstr ""
-
 msgid "SecurityReports|Vulnerability Resolution available"
 msgstr ""
 
@@ -58320,9 +58251,6 @@ msgid "SecurityReports|Vulnerability will be archived on %{date}"
 msgstr ""
 
 msgid "SecurityReports|Warning parsing security reports"
-msgstr ""
-
-msgid "SecurityReports|Yes"
 msgstr ""
 
 msgid "SecurityReports|scanned resources"
@@ -60232,6 +60160,9 @@ msgid "Something went wrong on our end. Please try again."
 msgstr ""
 
 msgid "Something went wrong trying to change the locked state of the discussion"
+msgstr ""
+
+msgid "Something went wrong trying to change the locked state of this %{issuableDisplayName}"
 msgstr ""
 
 msgid "Something went wrong trying to load issue contacts."
@@ -66698,6 +66629,9 @@ msgstr ""
 msgid "Unlock the discussion"
 msgstr ""
 
+msgid "Unlock this discussion? %{strongStart}Everyone%{strongEnd} will be able to comment."
+msgstr ""
+
 msgid "Unlock this in order to proceed"
 msgstr ""
 
@@ -69690,6 +69624,9 @@ msgstr ""
 msgid "Vulnerability|Scanner:"
 msgstr ""
 
+msgid "Vulnerability|Scanner: %{scannerName}"
+msgstr ""
+
 msgid "Vulnerability|Search or filter vulnerabilities..."
 msgstr ""
 
@@ -69753,16 +69690,10 @@ msgstr ""
 msgid "Vulnerability|URL:"
 msgstr ""
 
-msgid "Vulnerability|Unknown"
-msgstr ""
-
 msgid "Vulnerability|Unmodified response:"
 msgstr ""
 
 msgid "Vulnerability|Use AI to understand a vulnerability and suggest a fix"
-msgstr ""
-
-msgid "Vulnerability|Vendor: %{vendorName}"
 msgstr ""
 
 msgid "Vulnerability|View code flow"
@@ -70305,9 +70236,6 @@ msgstr ""
 msgid "Weight - %{maxIssueWeight}"
 msgstr ""
 
-msgid "Welcome %{name},"
-msgstr ""
-
 msgid "Welcome back! Your account had been deactivated due to inactivity but is now reactivated."
 msgstr ""
 
@@ -70378,9 +70306,6 @@ msgid "What would you like to do?"
 msgstr ""
 
 msgid "What's new"
-msgstr ""
-
-msgid "What's new at GitLab"
 msgstr ""
 
 msgid "What's new moved to Help."
@@ -71321,9 +71246,6 @@ msgstr ""
 msgid "WorkItem|Light blue"
 msgstr ""
 
-msgid "WorkItem|Limited access"
-msgstr ""
-
 msgid "WorkItem|Link items together to show that they're related or that one is blocking others."
 msgstr ""
 
@@ -71466,9 +71388,6 @@ msgid "WorkItem|On track"
 msgstr ""
 
 msgid "WorkItem|One or more items cannot be shown. If you're using SAML authentication, this could mean your session has expired."
-msgstr ""
-
-msgid "WorkItem|Only %{namespaceType} members can add metadata."
 msgstr ""
 
 msgid "WorkItem|Only 10 items can be added at a time."
@@ -73676,6 +73595,9 @@ msgstr ""
 msgid "added a Zoom call to this issue"
 msgstr ""
 
+msgid "agent"
+msgstr ""
+
 msgid "agents"
 msgstr ""
 
@@ -74774,6 +74696,9 @@ msgid "is not linked to a SAML account or has an inactive SCIM identity. For inf
 msgstr ""
 
 msgid "is not one of"
+msgstr ""
+
+msgid "is not part of the given organization"
 msgstr ""
 
 msgid "is not valid."

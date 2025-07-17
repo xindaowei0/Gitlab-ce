@@ -2954,10 +2954,6 @@ class Project < ApplicationRecord
     archived? || project_namespace.self_or_ancestors_archived?
   end
 
-  def ancestors_archived?
-    ancestors.archived.exists?
-  end
-
   def renamed?
     persisted? && path_changed?
   end
@@ -3625,6 +3621,11 @@ class Project < ApplicationRecord
       container_registry_protection_tag_rules.for_actions_and_access([action], access_level).exists?
     end
   end
+
+  def job_token_policies_enabled?
+    namespace.root_ancestor.namespace_settings&.job_token_policies_enabled?
+  end
+  strong_memoize_attr :job_token_policies_enabled?
 
   # Overridden for EE
   def licensed_ai_features_available?
