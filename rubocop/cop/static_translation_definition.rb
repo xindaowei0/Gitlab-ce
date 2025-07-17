@@ -88,7 +88,7 @@ module RuboCop
       private
 
       def memoized?(node)
-        node.or_asgn_type?
+        node.type == :or_asgn
       end
 
       def dynamic?(node, memoized)
@@ -109,11 +109,11 @@ module RuboCop
       end
 
       def instance_method_definition?(node)
-        node.def_type?
+        node.type == :def
       end
 
       def unmemoized_class_method_definition?(node, memoized)
-        node.defs_type? && !memoized
+        node.type == :defs && !memoized
       end
     end
   end

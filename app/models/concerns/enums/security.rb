@@ -17,6 +17,12 @@ module Enums # rubocop:disable Gitlab/BoundedContexts -- Existing module
       cluster_image_scanning: 9
     }.freeze
 
+    EDITABLE_STATE = {
+      locked: 0,
+      cloneable: 1,
+      editable: 2
+    }.freeze
+
     def self.analyzer_types
       ANALYZER_TYPES
     end
@@ -28,6 +34,10 @@ module Enums # rubocop:disable Gitlab/BoundedContexts -- Existing module
         secret_detection_pipeline_based: 12,
         container_scanning_pipeline_based: 13
       })
+    end
+
+    def self.editable_state
+      EDITABLE_STATE
     end
   end
 end

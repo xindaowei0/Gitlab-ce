@@ -7443,9 +7443,6 @@ export const namespaceWorkItemTypesQueryResponse = {
     workspace: {
       id: 'gid://gitlab/Project/8',
       webUrl: 'web/url',
-      userPermissions: {
-        setNewWorkItemMetadata: true,
-      },
       workItemTypes: {
         nodes: [
           {
@@ -8553,9 +8550,6 @@ export const namespaceWorkItemTypesWithOKRsQueryResponse = {
     workspace: {
       id: 'gid://gitlab/Namespaces::ProjectNamespace/9',
       webUrl: 'http://localhost/group2/project-4',
-      userPermissions: {
-        setNewWorkItemMetadata: true,
-      },
       workItemTypes: {
         nodes: [
           {
@@ -8872,42 +8866,6 @@ export const namespaceWorkItemTypesWithOKRsQueryResponse = {
         __typename: 'WorkItemTypeConnection',
       },
       __typename: 'Namespace',
-    },
-  },
-};
-
-export const availableBulkEditWidgetsQueryResponse = {
-  data: {
-    namespace: {
-      __typename: 'Namespace',
-      id: 'gid://gitlab/Namespaces::ProjectNamespace/34',
-      workItemsWidgets: [
-        'ASSIGNEES',
-        'AWARD_EMOJI',
-        'CRM_CONTACTS',
-        'CURRENT_USER_TODOS',
-        'CUSTOM_FIELDS',
-        'DESCRIPTION',
-        'DESIGNS',
-        'DEVELOPMENT',
-        'EMAIL_PARTICIPANTS',
-        'ERROR_TRACKING',
-        'HEALTH_STATUS',
-        'HIERARCHY',
-        'ITERATION',
-        'LABELS',
-        'LINKED_ITEMS',
-        'LINKED_RESOURCES',
-        'MILESTONE',
-        'NOTES',
-        'NOTIFICATIONS',
-        'PARTICIPANTS',
-        'START_AND_DUE_DATE',
-        'STATUS',
-        'TIME_TRACKING',
-        'VULNERABILITIES',
-        'WEIGHT',
-      ],
     },
   },
 };

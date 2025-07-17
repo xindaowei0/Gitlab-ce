@@ -342,7 +342,11 @@ module.exports = {
               presets: [
                 ['@babel/preset-env', { targets: { esmodules: true }, modules: 'commonjs' }],
               ],
-              plugins: ['@babel/plugin-transform-classes'],
+              plugins: [
+                '@babel/plugin-transform-optional-chaining',
+                '@babel/plugin-transform-logical-assignment-operators',
+                '@babel/plugin-transform-classes',
+              ],
               ...defaultJsOptions,
             },
           },
@@ -414,14 +418,20 @@ module.exports = {
         test: /swagger-ui-dist\/.*\.js?$/,
         include: /node_modules/,
         loader: 'babel-loader',
-        options: defaultJsOptions,
+        options: {
+          plugins: ['@babel/plugin-transform-logical-assignment-operators'],
+          ...defaultJsOptions,
+        },
       },
       {
         test: /@swagger-api\/apidom-.*\.[mc]?js$/,
         include: /node_modules/,
         loader: 'babel-loader',
         options: {
-          plugins: ['@babel/plugin-transform-class-properties'],
+          plugins: [
+            '@babel/plugin-transform-class-properties',
+            '@babel/plugin-transform-logical-assignment-operators',
+          ],
           ...defaultJsOptions,
         },
       },
@@ -440,7 +450,10 @@ module.exports = {
           },
           {
             loader: 'babel-loader',
-            options: defaultJsOptions,
+            options: {
+              plugins: ['@babel/plugin-transform-logical-assignment-operators'],
+              ...defaultJsOptions,
+            },
           },
         ],
       },
