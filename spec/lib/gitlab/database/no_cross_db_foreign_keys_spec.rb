@@ -16,6 +16,9 @@ RSpec.describe 'cross-database foreign keys', feature_category: :database do
       'system_access_microsoft_applications.namespace_id',
       'ci_job_artifact_states.partition_id.job_artifact_id',
       'p_ci_build_tags.tag_id',                                          # https://gitlab.com/gitlab-org/gitlab/-/issues/470872
+      'group_type_ci_runner_machines.runner_id.runner_type',             # https://gitlab.com/gitlab-org/gitlab/-/issues/547650
+      'project_type_ci_runner_machines.runner_id.runner_type',           # https://gitlab.com/gitlab-org/gitlab/-/issues/547650
+      'ci_runner_machines.runner_id.runner_type',                        # https://gitlab.com/gitlab-org/gitlab/-/issues/547650
       'ci_secure_file_states.ci_secure_file_id',                         # https://gitlab.com/groups/gitlab-org/-/epics/17347
       'dependency_proxy_blob_states.dependency_proxy_blob_id',           # https://gitlab.com/groups/gitlab-org/-/epics/17347
       'dependency_proxy_blob_states.group_id',                           # https://gitlab.com/groups/gitlab-org/-/epics/17347
