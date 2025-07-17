@@ -132,6 +132,7 @@ describe('WorkItemActions component', () => {
     isParentConfidential = false,
     okrsMvc = false,
     subscribedToNotifications = false,
+    notificationsLoading = false,
     convertWorkItemMutationHandler = convertWorkItemMutationSuccessHandler,
     notificationsMutationHandler,
     lockDiscussionMutationHandler = lockDiscussionMutationResolver,
@@ -173,6 +174,7 @@ describe('WorkItemActions component', () => {
         isConfidential,
         isDiscussionLocked,
         subscribedToNotifications,
+        notificationsLoading,
         isParentConfidential,
         workItemType,
         workItemReference,
@@ -869,6 +871,52 @@ describe('WorkItemActions component', () => {
 
       findSidebarToggle().vm.$emit('action');
       expect(wrapper.emitted('toggleSidebar')).toEqual([[]]);
+    });
+  });
+  describe('dropdown events', () => {
+    it('emits dropdown-show event when dropdown is opened', async () => {
+      createComponent();
+
+      findMoreDropdown().vm.$emit('shown');
+      await nextTick();
+
+      expect(wrapper.emitted('dropdown-show')).toEqual([[]]);
+    });
+  });
+  it('emits notifications-updated event after successful notification toggle', async () => {
+    createComponent({ notificationsMutationHandler: toggleNotificationsOnHandler });
+
+    findNotificationsToggle().vm.$emit('action', true);
+    await waitForPromises();
+
+    expect(wrapper.emitted('notifications-updated')).toEqual([[]]);
+  });
+  describe('notifications loading state', () => {
+    it('disables notifications toggle when loading', () => {
+      createComponent({ notificationsLoading: true });
+
+      const notificationsToggle = findNotificationsToggle().findComponent({ name: 'GlToggle' });
+      expect(notificationsToggle.props('disabled')).toBe(true);
+    });
+
+    it('shows loading icon when notifications are loading', () => {
+      createComponent({ notificationsLoading: true });
+
+      const loadingIcon = findNotificationsToggle().findComponent({ name: 'GlLoadingIcon' });
+      const notificationIcon = findNotificationsToggle().findComponent({ name: 'GlIcon' });
+
+      expect(loadingIcon.exists()).toBe(true);
+      expect(notificationIcon.exists()).toBe(false);
+    });
+
+    it('shows notification icon when not loading', () => {
+      createComponent({ notificationsLoading: false });
+
+      const loadingIcon = findNotificationsToggle().findComponent({ name: 'GlLoadingIcon' });
+      const notificationIcon = findNotificationsToggle().findComponent({ name: 'GlIcon' });
+
+      expect(loadingIcon.exists()).toBe(false);
+      expect(notificationIcon.exists()).toBe(true);
     });
   });
 });

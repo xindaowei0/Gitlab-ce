@@ -1700,11 +1700,9 @@ export const workItemResponseFactory = ({
   canAdminWorkItemLink = true,
   canMarkNoteAsInternal = true,
   canSummarizeComments = false,
-  notificationsWidgetPresent = true,
   currentUserTodosWidgetPresent = true,
   awardEmojiWidgetPresent = true,
   newCustomEmojiPath = '',
-  subscribed = true,
   allowsMultipleAssignees = true,
   assigneesWidgetPresent = true,
   datesWidgetPresent = true,
@@ -2039,13 +2037,6 @@ export const workItemResponseFactory = ({
               __typename: 'WorkItemWidgetNotes',
               type: 'NOTES',
               discussionLocked,
-            }
-          : { type: 'MOCK TYPE' },
-        notificationsWidgetPresent
-          ? {
-              __typename: 'WorkItemWidgetNotifications',
-              type: 'NOTIFICATIONS',
-              subscribed,
             }
           : { type: 'MOCK TYPE' },
         currentUserTodosWidgetPresent
@@ -6413,11 +6404,6 @@ export const createWorkItemQueryResponse = (widgets = []) => ({
             __typename: 'WorkItemWidgetStatus',
           },
           {
-            type: 'NOTIFICATIONS',
-            subscribed: true,
-            __typename: 'WorkItemWidgetNotifications',
-          },
-          {
             type: 'AWARD_EMOJI',
             __typename: 'WorkItemWidgetAwardEmoji',
           },
@@ -8899,6 +8885,36 @@ export const availableBulkEditWidgetsQueryResponse = {
         'TIME_TRACKING',
         'VULNERABILITIES',
         'WEIGHT',
+      ],
+    },
+  },
+};
+
+export const mockWorkItemNotificationsResponse = {
+  data: {
+    workspace: {
+      workItem: {
+        widgets: [
+          {
+            __typename: 'WorkItemWidgetNotifications',
+            type: 'NOTIFICATIONS',
+            subscribed: true,
+          },
+        ],
+      },
+    },
+  },
+};
+
+export const mockWorkItemNotificationsByIdResponse = {
+  data: {
+    workItem: {
+      widgets: [
+        {
+          __typename: 'WorkItemWidgetNotifications',
+          type: 'NOTIFICATIONS',
+          subscribed: true,
+        },
       ],
     },
   },

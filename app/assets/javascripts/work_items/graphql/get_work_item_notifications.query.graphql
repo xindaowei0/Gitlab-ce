@@ -1,0 +1,13 @@
+query getWorkItemNotifications($fullPath: ID!, $iid: String!) {
+  workspace: namespace(fullPath: $fullPath) {
+    id
+    workItem(iid: $iid) {
+      widgets(onlyTypes: [NOTIFICATIONS]) {
+        ... on WorkItemWidgetNotifications {
+          type
+          subscribed
+        }
+      }
+    }
+  }
+}

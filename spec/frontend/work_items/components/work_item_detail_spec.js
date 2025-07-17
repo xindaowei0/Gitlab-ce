@@ -37,6 +37,8 @@ import workItemUpdatedSubscription from '~/work_items/graphql/work_item_updated.
 import getAllowedWorkItemChildTypes from '~/work_items/graphql/work_item_allowed_children.query.graphql';
 import workspacePermissionsQuery from '~/work_items/graphql/workspace_permissions.query.graphql';
 import workItemLinkedItemsQuery from '~/work_items/graphql/work_item_linked_items.query.graphql';
+import getWorkItemNotificationsQuery from '~/work_items/graphql/get_work_item_notifications.query.graphql';
+import getWorkItemNotificationsByIdQuery from '~/work_items/graphql/get_work_item_notifications_by_id.query.graphql';
 
 import {
   workItemByIidResponseFactory,
@@ -51,6 +53,8 @@ import {
   mockUploadDesignMutationResponse,
   mockUploadSkippedDesignMutationResponse,
   mockUploadErrorDesignMutationResponse,
+  mockWorkItemNotificationsResponse,
+  mockWorkItemNotificationsByIdResponse,
 } from 'ee_else_ce_jest/work_items/mock_data';
 
 jest.mock('~/lib/utils/common_utils');
@@ -111,6 +115,13 @@ describe('WorkItemDetail component', () => {
     .fn()
     .mockResolvedValue(workItemLinkedItemsResponse);
 
+  const getWorkItemNotificationsHandler = jest
+    .fn()
+    .mockResolvedValue(mockWorkItemNotificationsResponse);
+  const getWorkItemNotificationsByIdHandler = jest
+    .fn()
+    .mockResolvedValue(mockWorkItemNotificationsByIdResponse);
+
   const findAlert = () => wrapper.findComponent(GlAlert);
   const findEmptyState = () => wrapper.findComponent(GlEmptyState);
   const findWorkItemLoading = () => wrapper.findComponent(WorkItemLoading);
@@ -167,6 +178,8 @@ describe('WorkItemDetail component', () => {
     showSidebar = true,
     newCommentTemplatePaths = [],
     lastRealtimeUpdatedAt = new Date('2023-01-01T12:00:00.000Z'),
+    notificationsHandler = getWorkItemNotificationsHandler,
+    notificationsByIdHandler = getWorkItemNotificationsByIdHandler,
   } = {}) => {
     wrapper = shallowMountExtended(WorkItemDetail, {
       apolloProvider: createMockApollo([
@@ -178,6 +191,8 @@ describe('WorkItemDetail component', () => {
         [workspacePermissionsQuery, workspacePermissionsHandler],
         [uploadDesignMutation, uploadDesignMutationHandler],
         [workItemLinkedItemsQuery, workItemLinkedItemsSuccessHandler],
+        [getWorkItemNotificationsQuery, notificationsHandler],
+        [getWorkItemNotificationsByIdQuery, notificationsByIdHandler],
       ]),
       isLoggedIn: isLoggedIn(),
       propsData: {
@@ -1497,6 +1512,182 @@ describe('WorkItemDetail component', () => {
       await waitForPromises();
 
       expect(successHandler).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('notifications functionality', () => {
+    beforeEach(async () => {
+      createComponent();
+      await waitForPromises();
+    });
+
+    afterEach(() => {
+      getWorkItemNotificationsHandler.mockClear();
+      getWorkItemNotificationsByIdHandler.mockClear();
+    });
+
+    it('does not fetch notifications on initial load', () => {
+      expect(getWorkItemNotificationsHandler).not.toHaveBeenCalled();
+      expect(getWorkItemNotificationsByIdHandler).not.toHaveBeenCalled();
+    });
+
+    it('fetches notifications when fetchNotifications is called', async () => {
+      await wrapper.vm.fetchNotifications();
+
+      expect(getWorkItemNotificationsHandler).toHaveBeenCalledWith({
+        fullPath: 'group/project',
+        iid: '1',
+      });
+      expect(getWorkItemNotificationsByIdHandler).not.toHaveBeenCalled();
+    });
+
+    it('uses ID-based query when workItemId is provided', async () => {
+      const workItemId = workItemQueryResponse.data.workItem.id;
+      createComponent({ workItemId });
+      await waitForPromises();
+
+      await wrapper.vm.fetchNotifications();
+
+      expect(getWorkItemNotificationsByIdHandler).toHaveBeenCalledWith({
+        id: workItemId,
+      });
+      expect(getWorkItemNotificationsHandler).not.toHaveBeenCalled();
+    });
+
+    it('refetches notifications when refetchNotifications is called', async () => {
+      await wrapper.vm.fetchNotifications();
+      expect(getWorkItemNotificationsHandler).toHaveBeenCalledTimes(1);
+
+      await wrapper.vm.refetchNotifications();
+      expect(getWorkItemNotificationsHandler).toHaveBeenCalledTimes(2);
+    });
+
+    it('does not fetch notifications again if already loading', async () => {
+      Object.assign(wrapper.vm.$data, { notificationsLoading: true });
+
+      await wrapper.vm.fetchNotifications();
+
+      expect(getWorkItemNotificationsHandler).not.toHaveBeenCalled();
+      expect(getWorkItemNotificationsByIdHandler).not.toHaveBeenCalled();
+    });
+
+    it('does not fetch notifications again if already loaded', async () => {
+      Object.assign(wrapper.vm.$data, {
+        notificationsWorkItem: {
+          widgets: [{ type: 'NOTIFICATIONS', subscribed: true }],
+        },
+      });
+
+      await wrapper.vm.fetchNotifications();
+
+      expect(getWorkItemNotificationsHandler).not.toHaveBeenCalled();
+      expect(getWorkItemNotificationsByIdHandler).not.toHaveBeenCalled();
+    });
+
+    describe('workItemNotificationsSubscribed computed property', () => {
+      it('returns false when no notifications data is loaded', () => {
+        expect(wrapper.vm.workItemNotificationsSubscribed).toBe(false);
+      });
+
+      it('returns true when user is subscribed', async () => {
+        Object.assign(wrapper.vm.$data, {
+          notificationsWorkItem: {
+            widgets: [
+              {
+                type: 'NOTIFICATIONS',
+                subscribed: true,
+              },
+            ],
+          },
+        });
+
+        await nextTick();
+        expect(wrapper.vm.workItemNotificationsSubscribed).toBe(true);
+      });
+
+      it('returns false when user is not subscribed', async () => {
+        Object.assign(wrapper.vm.$data, {
+          notificationsWorkItem: {
+            widgets: [
+              {
+                type: 'NOTIFICATIONS',
+                subscribed: false,
+              },
+            ],
+          },
+        });
+
+        await nextTick();
+        expect(wrapper.vm.workItemNotificationsSubscribed).toBe(false);
+      });
+
+      it('returns false when notifications widget is not found', async () => {
+        Object.assign(wrapper.vm.$data, {
+          notificationsWorkItem: {
+            widgets: [
+              {
+                type: 'OTHER_WIDGET',
+                subscribed: true,
+              },
+            ],
+          },
+        });
+
+        await nextTick();
+        expect(wrapper.vm.workItemNotificationsSubscribed).toBe(false);
+      });
+    });
+
+    describe('event handlers', () => {
+      it('calls fetchNotifications when onActionsDropdownShow is called', async () => {
+        const fetchNotificationsSpy = jest.spyOn(wrapper.vm, 'fetchNotifications');
+
+        wrapper.vm.onActionsDropdownShow();
+        await waitForPromises();
+
+        expect(fetchNotificationsSpy).toHaveBeenCalled();
+      });
+
+      it('calls refetchNotifications when onNotificationsUpdated is called', async () => {
+        const refetchNotificationsSpy = jest.spyOn(wrapper.vm, 'refetchNotifications');
+
+        wrapper.vm.onNotificationsUpdated();
+        await waitForPromises();
+
+        expect(refetchNotificationsSpy).toHaveBeenCalled();
+      });
+    });
+
+    describe('with WorkItemActions component events', () => {
+      it('fetches notifications when dropdown-show event is emitted', async () => {
+        if (!findWorkItemActions().exists()) {
+          return;
+        }
+
+        findWorkItemActions().vm.$emit('dropdown-show');
+        await waitForPromises();
+
+        expect(getWorkItemNotificationsHandler).toHaveBeenCalledWith({
+          fullPath: 'group/project',
+          iid: '1',
+        });
+      });
+
+      it('refetches notifications when notifications-updated event is emitted', async () => {
+        if (!findWorkItemActions().exists()) {
+          return;
+        }
+
+        findWorkItemActions().vm.$emit('dropdown-show');
+        await waitForPromises();
+
+        expect(getWorkItemNotificationsHandler).toHaveBeenCalledTimes(1);
+
+        findWorkItemActions().vm.$emit('notifications-updated');
+        await waitForPromises();
+
+        expect(getWorkItemNotificationsHandler).toHaveBeenCalledTimes(2);
+      });
     });
   });
 });

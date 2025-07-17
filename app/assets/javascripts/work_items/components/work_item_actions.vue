@@ -155,6 +155,11 @@ export default {
       required: false,
       default: false,
     },
+    notificationsLoading: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
     workItemReference: {
       type: String,
       required: false,
@@ -458,6 +463,8 @@ export default {
           toast(
             subscribed ? this.$options.i18n.notificationOn : this.$options.i18n.notificationOff,
           );
+
+          this.$emit('notifications-updated');
         })
         .catch((error) => {
           this.$emit('error', error.message);
@@ -533,6 +540,7 @@ export default {
     },
     showDropdown() {
       this.isDropdownVisible = true;
+      this.$emit('dropdown-show');
     },
     hideDropdown() {
       this.isDropdownVisible = false;
@@ -576,13 +584,15 @@ export default {
           <template #list-item>
             <gl-toggle
               :value="subscribedToNotifications"
+              :disabled="notificationsLoading"
               label-position="left"
               data-testid="notifications-toggle"
               class="work-item-dropdown-toggle gl-justify-between"
             >
               <template #label>
                 <span :title="$options.i18n.notifications" class="gl-flex gl-gap-3 gl-pt-1">
-                  <gl-icon name="notifications" variant="subtle" />
+                  <gl-loading-icon v-if="notificationsLoading" size="sm" inline />
+                  <gl-icon v-else name="notifications" variant="subtle" />
                   <span class="gl-max-w-[154px] gl-truncate">{{
                     $options.i18n.notifications
                   }}</span>

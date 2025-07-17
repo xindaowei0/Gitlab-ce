@@ -52,6 +52,8 @@ import workItemUpdatedSubscription from '../graphql/work_item_updated.subscripti
 import updateWorkItemMutation from '../graphql/update_work_item.mutation.graphql';
 import workItemByIdQuery from '../graphql/work_item_by_id.query.graphql';
 import workItemByIidQuery from '../graphql/work_item_by_iid.query.graphql';
+import getWorkItemNotificationsQuery from '../graphql/get_work_item_notifications.query.graphql';
+import getWorkItemNotificationsByIdQuery from '../graphql/get_work_item_notifications_by_id.query.graphql';
 import getAllowedWorkItemChildTypes from '../graphql/work_item_allowed_children.query.graphql';
 import workspacePermissionsQuery from '../graphql/workspace_permissions.query.graphql';
 import { findHierarchyWidgetDefinition } from '../utils';
@@ -215,6 +217,8 @@ export default {
       truncationEnabled: true,
       lastRealtimeUpdatedAt: new Date(),
       isRefetching: false,
+      notificationsWorkItem: null,
+      notificationsLoading: false,
     };
   },
   apollo: {
@@ -402,7 +406,9 @@ export default {
       return this.hasDesignWidget && this.workspacePermissions.moveDesign;
     },
     workItemNotificationsSubscribed() {
-      return Boolean(this.findWidget(WIDGET_TYPE_NOTIFICATIONS)?.subscribed);
+      return Boolean(
+        this.findWidget(WIDGET_TYPE_NOTIFICATIONS, this.notificationsWorkItem)?.subscribed,
+      );
     },
     workItemCurrentUserTodos() {
       return this.findWidget(WIDGET_TYPE_CURRENT_USER_TODOS);
@@ -574,6 +580,7 @@ export default {
         namespaceFullName: this.namespaceFullName,
         showSidebar: this.showSidebar,
         truncationEnabled: this.truncationEnabled,
+        notificationsLoading: this.notificationsLoading,
       };
     },
     uploadsPath() {
@@ -622,8 +629,8 @@ export default {
     enableEditMode() {
       this.editMode = true;
     },
-    findWidget(type) {
-      return this.widgets?.find((widget) => widget.type === type);
+    findWidget(type, workItem = this.workItem) {
+      return workItem?.widgets?.find((widget) => widget.type === type);
     },
     toggleConfidentiality(confidentialStatus) {
       this.updateInProgress = true;
@@ -894,6 +901,55 @@ export default {
         this.lastRealtimeUpdatedAt = now;
       }
     },
+    async fetchNotifications() {
+      if (this.notificationsLoading || this.notificationsWorkItem) return;
+      this.notificationsLoading = true;
+
+      try {
+        let query;
+        let variables;
+        let dataPath;
+
+        if (this.workItemId) {
+          query = getWorkItemNotificationsByIdQuery;
+          variables = { id: this.workItemId };
+          dataPath = 'workItem';
+        } else {
+          query = getWorkItemNotificationsQuery;
+          variables = {
+            fullPath: this.workItemFullPath,
+            iid: this.workItem.iid,
+          };
+          dataPath = 'workspace.workItem';
+        }
+
+        const { data } = await this.$apollo.query({
+          query,
+          variables,
+          fetchPolicy: 'no-cache', // prevent reevaluating reactive dependencies
+        });
+
+        const workItem = dataPath === 'workItem' ? data.workItem : data.workspace?.workItem;
+
+        this.notificationsWorkItem = {
+          widgets: workItem?.widgets || [],
+        };
+      } catch (error) {
+        Sentry.captureException(error);
+      } finally {
+        this.notificationsLoading = false;
+      }
+    },
+    async refetchNotifications() {
+      this.notificationsWorkItem = null;
+      await this.fetchNotifications();
+    },
+    onActionsDropdownShow() {
+      this.fetchNotifications();
+    },
+    onNotificationsUpdated() {
+      this.refetchNotifications();
+    },
   },
   WORK_ITEM_TYPE_NAME_OBJECTIVE,
   WORKSPACE_PROJECT,
@@ -940,6 +996,8 @@ export default {
             v-if="workItemPresent"
             v-bind="workItemActionProps"
             :update-in-progress="updateInProgress"
+            @dropdown-show="onActionsDropdownShow"
+            @notifications-updated="onNotificationsUpdated"
             @deleteWorkItem="$emit('deleteWorkItem', { workItemType, workItemId: workItem.id })"
             @toggleWorkItemConfidentiality="toggleConfidentiality"
             @error="updateError = $event"
@@ -1040,6 +1098,8 @@ export default {
                   v-if="workItemPresent"
                   v-bind="workItemActionProps"
                   :update-in-progress="updateInProgress"
+                  @dropdown-show="onActionsDropdownShow"
+                  @notifications-updated="onNotificationsUpdated"
                   @deleteWorkItem="
                     $emit('deleteWorkItem', { workItemType, workItemId: workItem.id })
                   "

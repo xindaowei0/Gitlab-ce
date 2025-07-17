@@ -1,0 +1,10 @@
+query getWorkItemNotificationsById($id: WorkItemID!) {
+  workItem(id: $id) {
+    widgets(onlyTypes: [NOTIFICATIONS]) {
+      ... on WorkItemWidgetNotifications {
+        type
+        subscribed
+      }
+    }
+  }
+}

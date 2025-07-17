@@ -91,9 +91,6 @@ fragment WorkItemWidgets on WorkItemWidget {
   ... on WorkItemWidgetNotes {
     discussionLocked
   }
-  ... on WorkItemWidgetNotifications {
-    subscribed
-  }
   ... on WorkItemWidgetCurrentUserTodos {
     currentUserTodos(state: pending) {
       nodes {
