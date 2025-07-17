@@ -28,11 +28,7 @@ module Ci
       attr_reader :runner, :project, :user
 
       def authorize
-        unless user.present? && user.can?(:assign_runner, runner)
-          return ServiceResponse.error(message: 'User not allowed to unassign runner')
-        end
-
-        unless user.can?(:admin_project_runners, project)
+        unless user&.can?(:admin_project_runners, project)
           return ServiceResponse.error(message: "User not allowed to manage project's runners")
         end
 
@@ -40,6 +36,12 @@ module Ci
           return ServiceResponse.error(
             message: 'You cannot unassign a runner from the owner project. Delete the runner instead'
           )
+        end
+
+        return ServiceResponse.error(message: 'Runner is locked') if runner.locked && !user&.can_admin_all_resources?
+
+        unless user.can?(:unassign_runner, @runner_project)
+          return ServiceResponse.error(message: 'User not allowed to unassign runner')
         end
 
         ServiceResponse.success
