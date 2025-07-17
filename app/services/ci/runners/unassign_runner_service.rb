@@ -29,10 +29,10 @@ module Ci
 
       def authorize
         unless user.present? && user.can?(:assign_runner, runner)
-          return ServiceResponse.error(message: 'User not allowed to unassign runner')
+          return ServiceResponse.error(message: 'User not allowed to assign runner')
         end
 
-        unless user.can?(:admin_runners, project)
+        unless user.can?(:admin_project_runners, project)
           return ServiceResponse.error(message: "User not allowed to manage project's runners")
         end
 

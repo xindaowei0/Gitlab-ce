@@ -104,7 +104,7 @@ module Projects
       def authorize_reset_cache!
         return if can_any?(current_user, [
           :admin_pipeline,
-          :admin_runners
+          :admin_runner
         ], project)
 
         access_denied!
@@ -114,7 +114,7 @@ module Projects
         return if can_any?(current_user, [
           :admin_cicd_variables,
           :admin_protected_environments,
-          :admin_runners
+          :admin_runner
         ], project)
 
         access_denied!
@@ -183,7 +183,7 @@ module Projects
         @project_runners = @project.runners.ordered.page(params[:project_page]).per(NUMBER_OF_RUNNERS_PER_PAGE).with_tags
 
         @assignable_runners = current_user
-          .ci_available_runners
+          .ci_owned_runners
           .assignable_for(project)
           .ordered
           .page(params[:specific_page]).per(NUMBER_OF_RUNNERS_PER_PAGE)

@@ -62,7 +62,7 @@ A user pending approval:
 - Cannot sign in.
 - Cannot access Git repositories or the GitLab API.
 - Does not receive any notifications from GitLab.
-- Does not consume a [seat](../subscriptions/manage_users_and_seats.md#billable-users).
+- Does not consume a [seat](../subscriptions/self_managed/_index.md#billable-users).
 
 An administrator must [approve their sign up](#approve-or-reject-a-user-sign-up) to allow them to
 sign in.
@@ -102,7 +102,7 @@ Approving a user:
 
 - Activates their account.
 - Changes the user's state to active.
-- Consumes a subscription [seat](../subscriptions/manage_users_and_seats.md#billable-users).
+- Consumes a subscription [seat](../subscriptions/self_managed/_index.md#billable-users).
 
 Rejecting a user:
 
@@ -132,7 +132,7 @@ A blocked user:
 - Cannot sign in or access any repositories.
   - Any associated data remains in these repositories.
 - Cannot use [slash commands](../user/project/integrations/gitlab_slack_application.md#slash-commands).
-- Does not occupy a [seat](../subscriptions/manage_users_and_seats.md#billable-users).
+- Does not occupy a [seat](../subscriptions/self_managed/_index.md#billable-users).
 
 ### Block a user
 
@@ -168,7 +168,7 @@ A blocked user can be unblocked from the **Admin** area. To do this:
 1. For the user you want to unblock, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}), then **Unblock**.
 
 The user's state is set to active and they consume a
-[seat](../subscriptions/manage_users_and_seats.md#billable-users).
+[seat](../subscriptions/self_managed/_index.md#billable-users).
 
 {{< alert type="note" >}}
 
@@ -197,7 +197,7 @@ A deactivated user:
   - If a deactivated user signs in, they are automatically reactivated.
 - Cannot access repositories or the API.
 - Cannot use slash commands. For more information, see [slash commands](../user/project/integrations/gitlab_slack_application.md#slash-commands).
-- Does not occupy a seat. For more information, see [billable users](../subscriptions/manage_users_and_seats.md#billable-users).
+- Does not occupy a seat. For more information, see [billable users](../subscriptions/self_managed/_index.md#billable-users).
 
 When you deactivate a user, their projects, groups, and history remain.
 
@@ -269,7 +269,7 @@ GitLab generated bots are excluded from the automatic deactivation of dormant us
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/352514) in GitLab 16.1 [with a flag](feature_flags/_index.md) named `delete_unconfirmed_users_setting`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/352514) in GitLab 16.1 [with a flag](feature_flags.md) named `delete_unconfirmed_users_setting`. Disabled by default.
 - [Enabled by default](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/124982) in GitLab 16.2.
 
 {{< /history >}}
@@ -315,7 +315,7 @@ To do this:
 1. For the user you want to reactivate, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}), then **Activate**.
 
 The user's state is set to active and they consume a
-[seat](../subscriptions/manage_users_and_seats.md#billable-users).
+[seat](../subscriptions/self_managed/_index.md#billable-users).
 
 {{< alert type="note" >}}
 
@@ -328,9 +328,9 @@ Users can also be reactivated using the [GitLab API](../api/user_moderation.md#r
 
 {{< history >}}
 
-- Hiding merge requests of banned users [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/107836) in GitLab 15.8 [with a flag](feature_flags/_index.md) named `hide_merge_requests_from_banned_users`. Disabled by default.
-- Hiding comments of banned users [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/112973) in GitLab 15.11 [with a flag](feature_flags/_index.md) named `hidden_notes`. Disabled by default.
-- Hiding projects of banned users [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/121488) in GitLab 16.2 [with a flag](feature_flags/_index.md) named `hide_projects_of_banned_users`. Disabled by default.
+- Hiding merge requests of banned users [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/107836) in GitLab 15.8 [with a flag](feature_flags.md) named `hide_merge_requests_from_banned_users`. Disabled by default.
+- Hiding comments of banned users [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/112973) in GitLab 15.11 [with a flag](feature_flags.md) named `hidden_notes`. Disabled by default.
+- Hiding projects of banned users [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/121488) in GitLab 16.2 [with a flag](feature_flags.md) named `hide_projects_of_banned_users`. Disabled by default.
 - Hiding merge requests of banned users [generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/188770) in GitLab 18.0. Feature flag `hide_merge_requests_from_banned_users` removed.
 
 {{< /history >}}
@@ -343,7 +343,7 @@ A banned user:
 - Cannot sign in or access any repositories.
   - Any associated projects, issues, merge requests, or comments are hidden.
 - Cannot use [slash commands](../user/project/integrations/gitlab_slack_application.md#slash-commands).
-- Does not occupy a [seat](../subscriptions/manage_users_and_seats.md#billable-users).
+- Does not occupy a [seat](../subscriptions/self_managed/_index.md#billable-users).
 
 ### Ban a user
 
@@ -373,7 +373,7 @@ To unban a user:
 1. From the dropdown list, select **Unban member**.
 
 The user's state is set to active and they consume a
-[seat](../subscriptions/manage_users_and_seats.md#billable-users).
+[seat](../subscriptions/self_managed/_index.md#billable-users).
 
 ## Delete a user
 

@@ -210,7 +210,7 @@ calculated daily. User changes made after the last update are not reflected. The
 - Blocked users
 - Total users
 
-GitLab billing is based on the number of [billable users](../subscriptions/manage_users_and_seats.md#billable-users).
+GitLab billing is based on the number of [billable users](../subscriptions/self_managed/_index.md#billable-users).
 
 ### Add email to user
 
@@ -372,14 +372,14 @@ The page includes this information about each Gitaly server:
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/419540) in GitLab 16.10 [with a flag](feature_flags/_index.md) named `ui_for_organizations`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/419540) in GitLab 16.10 [with a flag](feature_flags.md) named `ui_for_organizations`. Disabled by default.
 
 {{< /history >}}
 
 {{< alert type="flag" >}}
 
 On GitLab Self-Managed, by default this feature is not available. To make it available, an administrator
-can [enable the feature flag](feature_flags/_index.md) named `ui_for_organizations`.
+can [enable the feature flag](feature_flags.md) named `ui_for_organizations`.
 On GitLab.com and GitLab Dedicated, this feature is not available.
 This feature is not ready for production use.
 

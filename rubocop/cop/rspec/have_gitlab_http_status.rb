@@ -93,7 +93,7 @@ module RuboCop
         def corrector(node)
           ->(corrector) do
             replacement = replace_matcher(node) || replace_response_status(node)
-            corrector.replace(node, replacement) if node.source != replacement
+            corrector.replace(node.source_range, replacement) if node.source_range.source != replacement
           end
         end
 
@@ -140,7 +140,7 @@ module RuboCop
 
         def extract_numeric_code(node)
           arg_node = argument(node)
-          return unless arg_node&.int_type?
+          return unless arg_node&.type == :int
 
           arg_node.children[0]
         end
