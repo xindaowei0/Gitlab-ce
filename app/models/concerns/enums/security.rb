@@ -17,10 +17,11 @@ module Enums # rubocop:disable Gitlab/BoundedContexts -- Existing module
       cluster_image_scanning: 9
     }.freeze
 
-    CONFIGURATION_SOURCE_TYPES = {
-      sbom: 0,
-      pmdb: 1
-    }.with_indifferent_access.freeze
+    ANALYZER_STATUSES = {
+      not_configured: 0,
+      success: 1,
+      failed: 2
+    }.freeze
 
     def self.analyzer_types
       ANALYZER_TYPES
@@ -35,8 +36,8 @@ module Enums # rubocop:disable Gitlab/BoundedContexts -- Existing module
       })
     end
 
-    def self.configuration_source_types
-      CONFIGURATION_SOURCE_TYPES
+    def self.analyzer_statuses
+      ANALYZER_STATUSES
     end
   end
 end

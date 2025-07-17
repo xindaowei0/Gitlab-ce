@@ -147,6 +147,10 @@ RSpec.describe User, feature_category: :user_profile do
     it { is_expected.to delegate_method(:organization_groups_projects_display).to(:user_preference) }
     it { is_expected.to delegate_method(:organization_groups_projects_display=).to(:user_preference).with_arguments(:args) }
 
+    it { is_expected.to delegate_method(:home_organization).to(:user_preference) }
+    it { is_expected.to delegate_method(:home_organization_id).to(:user_preference) }
+    it { is_expected.to delegate_method(:home_organization_id=).to(:user_preference).with_arguments(:args) }
+
     it { is_expected.to delegate_method(:dpop_enabled).to(:user_preference) }
     it { is_expected.to delegate_method(:dpop_enabled=).to(:user_preference).with_arguments(:args) }
 
@@ -5663,6 +5667,11 @@ RSpec.describe User, feature_category: :user_profile do
         it 'loads all the runners in the tree of groups' do
           is_expected.to contain_exactly(runner, group_runner)
         end
+
+        it 'returns true for runner_available?' do
+          expect(user.runner_available?(runner)).to eq(true)
+          expect(user.runner_available?(group_runner)).to eq(true)
+        end
       end
     end
 
@@ -5679,6 +5688,11 @@ RSpec.describe User, feature_category: :user_profile do
         it 'loads the runners of the project' do
           is_expected.to contain_exactly(project_runner, another_project_runner)
         end
+
+        it 'returns true for runner_available?' do
+          expect(user.runner_available?(project_runner)).to eq(true)
+          expect(user.runner_available?(another_project_runner)).to eq(true)
+        end
       end
 
       context 'when the user is a developer' do
@@ -5686,6 +5700,11 @@ RSpec.describe User, feature_category: :user_profile do
 
         it 'does not load any runner' do
           is_expected.to be_empty
+        end
+
+        it 'returns false for runner_available?' do
+          expect(user.runner_available?(project_runner)).to eq(false)
+          expect(user.runner_available?(another_project_runner)).to eq(false)
         end
       end
 
@@ -5695,6 +5714,11 @@ RSpec.describe User, feature_category: :user_profile do
         it 'does not load any runner' do
           is_expected.to be_empty
         end
+
+        it 'returns false for runner_available?' do
+          expect(user.runner_available?(project_runner)).to eq(false)
+          expect(user.runner_available?(another_project_runner)).to eq(false)
+        end
       end
 
       context 'when the user is a guest' do
@@ -5702,6 +5726,11 @@ RSpec.describe User, feature_category: :user_profile do
 
         it 'does not load any runner' do
           is_expected.to be_empty
+        end
+
+        it 'returns false for runner_available?' do
+          expect(user.runner_available?(project_runner)).to eq(false)
+          expect(user.runner_available?(another_project_runner)).to eq(false)
         end
       end
     end
@@ -5715,6 +5744,10 @@ RSpec.describe User, feature_category: :user_profile do
         it 'does not load the runners of the group' do
           is_expected.to be_empty
         end
+
+        it 'returns false for runner_available?' do
+          expect(user.runner_available?(runner)).to eq(false)
+        end
       end
 
       context 'when the user is a developer' do
@@ -5724,6 +5757,10 @@ RSpec.describe User, feature_category: :user_profile do
 
         it 'does not load any runner' do
           is_expected.to be_empty
+        end
+
+        it 'returns false for runner_available?' do
+          expect(user.runner_available?(runner)).to eq(false)
         end
       end
 
@@ -5735,6 +5772,10 @@ RSpec.describe User, feature_category: :user_profile do
         it 'does not load any runner' do
           expect(user.ci_available_runners).to be_empty
         end
+
+        it 'returns false for runner_available?' do
+          expect(user.runner_available?(runner)).to eq(false)
+        end
       end
 
       context 'when the user is a guest' do
@@ -5745,12 +5786,20 @@ RSpec.describe User, feature_category: :user_profile do
         it 'does not load any runner' do
           expect(user.ci_available_runners).to be_empty
         end
+
+        it 'returns false for runner_available?' do
+          expect(user.runner_available?(runner)).to eq(false)
+        end
       end
     end
 
     context 'without any projects nor groups' do
       it 'does not load any runner' do
         expect(user.ci_available_runners).to be_empty
+      end
+
+      it 'returns false for runner_available?' do
+        expect(user.runner_available?(create(:ci_runner))).to eq(false)
       end
     end
 
@@ -5763,6 +5812,10 @@ RSpec.describe User, feature_category: :user_profile do
         it 'loads the runner belonging to the project' do
           expect(user.ci_available_runners).to contain_exactly(runner)
         end
+
+        it 'returns true for runner_available?' do
+          expect(user.runner_available?(runner)).to eq(true)
+        end
       end
     end
 
@@ -5772,6 +5825,25 @@ RSpec.describe User, feature_category: :user_profile do
 
       context 'when owner is a non-owned group' do
         it_behaves_like 'group member'
+
+        context 'when access is provided by group invitation' do
+          let_it_be(:invited_group) { create(:group) }
+          let_it_be(:user) { create(:user, owner_of: invited_group) }
+
+          it 'returns false for runner_available?' do
+            expect(user.runner_available?(runner)).to eq(false)
+          end
+
+          context 'when invited_group is invited to group' do
+            before do
+              create(:group_group_link, :owner, shared_group: group, shared_with_group: invited_group)
+            end
+
+            it 'returns true for runner_available?' do
+              expect(user.runner_available?(runner)).to eq(true)
+            end
+          end
+        end
       end
 
       context 'when in an owned group' do
@@ -5782,6 +5854,10 @@ RSpec.describe User, feature_category: :user_profile do
         context 'and the user is the owner of a one level group' do
           it 'loads the runners in the group' do
             expect(user.ci_available_runners).to contain_exactly(runner)
+          end
+
+          it 'returns true for runner_available?' do
+            expect(user.runner_available?(runner)).to eq(true)
           end
         end
 
@@ -5844,7 +5920,10 @@ RSpec.describe User, feature_category: :user_profile do
           let_it_be(:another_project_runner) { create(:ci_runner, :project, projects: [another_project, project]) }
 
           it 'returns runner shared from inaccessible project' do
-            is_expected.to contain_exactly(runner, another_project_runner)
+            expect(ci_available_runners).to contain_exactly(runner, another_project_runner)
+
+            expect(user.runner_available?(another_project_runner)).to be true
+            expect(user.runner_available?(runner)).to be true
           end
         end
       end
@@ -5926,7 +6005,10 @@ RSpec.describe User, feature_category: :user_profile do
         let_it_be(:another_project_runner) { create(:ci_runner, :project, projects: [another_project, project]) }
 
         it 'returns runner shared from inaccessible project' do
-          is_expected.to contain_exactly(runner, another_project_runner)
+          expect(ci_available_runners).to contain_exactly(runner, another_project_runner)
+
+          expect(user.runner_available?(another_project_runner)).to be true
+          expect(user.runner_available?(runner)).to be true
         end
       end
     end
@@ -6981,11 +7063,6 @@ RSpec.describe User, feature_category: :user_profile do
   describe '#delete_async' do
     let(:user) { create(:user, note: "existing note") }
     let(:deleted_by) { create(:user) }
-    let(:delay_user_account_self_deletion_enabled) { true }
-
-    before do
-      stub_application_setting(delay_user_account_self_deletion: delay_user_account_self_deletion_enabled)
-    end
 
     shared_examples 'schedules user for deletion without delay' do
       it 'schedules user for deletion without delay' do
@@ -7187,8 +7264,10 @@ RSpec.describe User, feature_category: :user_profile do
         end
       end
 
-      context 'when delay_user_account_self_deletion application setting is disabled' do
-        let(:delay_user_account_self_deletion_enabled) { false }
+      context 'when delay_delete_own_user feature flag is disabled' do
+        before do
+          stub_feature_flags(delay_delete_own_user: false)
+        end
 
         it_behaves_like 'schedules user for deletion without delay'
 
@@ -9203,19 +9282,18 @@ RSpec.describe User, feature_category: :user_profile do
     end
 
     context 'when existing account is pending deletion' do
-      let(:delay_user_account_self_deletion_enabled) { true }
-
       before do
         UserCustomAttribute.set_deleted_own_account_at(existing_user)
-        stub_application_setting(delay_user_account_self_deletion: delay_user_account_self_deletion_enabled)
       end
 
       it 'adds expected error messages' do
         expect(new_user.errors.full_messages).to include('Email has already been taken', 'Email is linked to an account pending deletion.')
       end
 
-      context 'when delay_user_account_self_deletion application setting is disabled' do
-        let(:delay_user_account_self_deletion_enabled) { false }
+      context 'when delay_delete_own_user feature flag is disabled' do
+        before do
+          stub_feature_flags(delay_delete_own_user: false)
+        end
 
         it_behaves_like 'it does not add account pending deletion error message'
       end
