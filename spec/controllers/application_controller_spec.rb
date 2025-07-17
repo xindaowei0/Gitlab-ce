@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 require 'spec_helper'
 
-RSpec.describe ApplicationController, feature_category: :shared do
+RSpec.describe ApplicationController, :with_current_organization, feature_category: :shared do
   include TermsHelper
 
   let(:user) { create(:user) }
@@ -68,10 +68,23 @@ RSpec.describe ApplicationController, feature_category: :shared do
       def index; end
     end
 
-    it 'sets current organization' do
+    it 'sets current organization and session' do
       get :index, format: :json
 
       expect(Current.organization).to eq(current_organization)
+      expect(session[Gitlab::Current::Organization::SESSION_KEY]).to eq(current_organization.id)
+    end
+
+    context 'when X-GitLab-Organization-ID header is provided' do
+      let_it_be(:header_organization) { create(:organization) }
+
+      it 'sets the organization from header' do
+        request.headers['X-GitLab-Organization-ID'] = header_organization.id.to_s
+
+        get :index, format: :json
+
+        expect(Current.organization).to eq(header_organization)
+      end
     end
 
     context 'when multiple calls in one example are done' do
