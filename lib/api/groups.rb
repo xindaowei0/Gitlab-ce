@@ -38,6 +38,7 @@ module API
         use :pagination
       end
 
+      # rubocop: disable CodeReuse/ActiveRecord
       def find_groups(params, parent_id = nil)
         find_params = params.slice(*allowable_find_params)
 
@@ -51,10 +52,11 @@ module API
           find_params.fetch(:all_available, current_user&.can_read_all_resources?)
 
         groups = GroupsFinder.new(current_user, find_params).execute
-        groups = groups.id_not_in(params[:skip_groups]) if params[:skip_groups].present?
+        groups = groups.where.not(id: params[:skip_groups]) if params[:skip_groups].present?
 
         order_groups(groups).with_api_scopes
       end
+      # rubocop: enable CodeReuse/ActiveRecord
 
       def allowable_find_params
         [:all_available,
@@ -76,7 +78,7 @@ module API
       def authorized_params?(group, params)
         return true if can?(current_user, :admin_group, group)
 
-        can?(current_user, :admin_runners, group) &&
+        can?(current_user, :admin_runner, group) &&
           params.keys == [:shared_runners_setting]
       end
 
@@ -172,7 +174,7 @@ module API
       def immediately_delete_subgroup_error(group)
         if !group.subgroup?
           '`permanently_remove` option is only available for subgroups.'
-        elsif !group.self_deletion_scheduled?
+        elsif !group.marked_for_deletion_on.present?
           'Group must be marked for deletion first.'
         elsif group.full_path != params[:full_path]
           '`full_path` is incorrect. You must enter the complete path for the subgroup.'
@@ -182,13 +184,13 @@ module API
       def delete_group(group)
         permanently_remove = ::Gitlab::Utils.to_boolean(params[:permanently_remove])
 
-        if permanently_remove
+        if permanently_remove && group.adjourned_deletion?
           error = immediately_delete_subgroup_error(group)
 
           render_api_error!(error, 400) if error
         end
 
-        if permanently_remove
+        if permanently_remove || !group.adjourned_deletion?
           destroy_conditionally!(group) do
             ::Groups::DestroyService.new(group, current_user).async_execute
           end
@@ -274,7 +276,9 @@ module API
         use :with_custom_attributes
       end
       get feature_category: :groups_and_projects do
-        check_rate_limit_by_user_or_ip!(:groups_api)
+        if Feature.enabled?(:rate_limit_groups_and_projects_api, current_user)
+          check_rate_limit_by_user_or_ip!(:groups_api)
+        end
 
         groups = find_groups(declared_params(include_missing: false), params[:id])
         present_groups_with_pagination_strategies params, groups
@@ -337,7 +341,7 @@ module API
         group.preload_shared_group_links
 
         mark_throttle! :update_namespace_name, scope: group if params.key?(:name) && params[:name].present?
-        authorize_any! [:admin_group, :admin_runners], group
+        authorize_any! [:admin_group, :admin_runner], group
 
         group.remove_avatar! if params.key?(:avatar) && params[:avatar].nil?
 
@@ -356,7 +360,9 @@ module API
         tags %w[groups]
       end
       post ':id/archive', feature_category: :groups_and_projects do
-        check_rate_limit_by_user_or_ip!(:group_archive_unarchive_api)
+        if Feature.enabled?(:rate_limit_groups_and_projects_api, current_user)
+          check_rate_limit_by_user_or_ip!(:group_archive_unarchive_api)
+        end
 
         group = find_group!(params[:id])
         authorize!(:archive_group, group)
@@ -379,7 +385,9 @@ module API
         tags %w[groups]
       end
       post ':id/unarchive', feature_category: :groups_and_projects do
-        check_rate_limit_by_user_or_ip!(:group_archive_unarchive_api)
+        if Feature.enabled?(:rate_limit_groups_and_projects_api, current_user)
+          check_rate_limit_by_user_or_ip!(:group_archive_unarchive_api)
+        end
 
         group = find_group!(params[:id])
         authorize!(:archive_group, group)
@@ -404,7 +412,9 @@ module API
       end
       # TODO: Set higher urgency after resolving https://gitlab.com/gitlab-org/gitlab/-/issues/357841
       get ":id", feature_category: :groups_and_projects, urgency: :low do
-        check_rate_limit_by_user_or_ip!(:group_api)
+        if Feature.enabled?(:rate_limit_groups_and_projects_api, current_user)
+          check_rate_limit_by_user_or_ip!(:group_api)
+        end
 
         group = find_group!(params[:id])
         group.preload_shared_group_links
@@ -426,6 +436,7 @@ module API
       desc 'Restore a group.'
       post ':id/restore', feature_category: :groups_and_projects do
         authorize! :remove_group, user_group
+        break not_found! unless user_group.adjourned_deletion?
 
         result = ::Groups::RestoreService.new(user_group, current_user).execute
         user_group.preload_shared_group_links
@@ -454,7 +465,9 @@ module API
         use :with_custom_attributes
       end
       get ":id/groups/shared", feature_category: :groups_and_projects do
-        check_rate_limit_by_user_or_ip!(:group_shared_groups_api)
+        if Feature.enabled?(:rate_limit_groups_and_projects_api, current_user)
+          check_rate_limit_by_user_or_ip!(:group_shared_groups_api)
+        end
 
         group = find_group!(params[:id])
         groups = ::Namespaces::Groups::SharedGroupsFinder.new(group, current_user, declared(params)).execute
@@ -514,7 +527,9 @@ module API
       end
       # TODO: Set higher urgency after resolving https://gitlab.com/gitlab-org/gitlab/-/issues/211498
       get ":id/projects", feature_category: :groups_and_projects, urgency: :low do
-        check_rate_limit_by_user_or_ip!(:group_projects_api)
+        if Feature.enabled?(:rate_limit_groups_and_projects_api, current_user)
+          check_rate_limit_by_user_or_ip!(:group_projects_api)
+        end
 
         finder_options = {
           exclude_shared: !params[:with_shared],

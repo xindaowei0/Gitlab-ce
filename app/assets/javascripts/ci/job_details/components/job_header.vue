@@ -51,7 +51,7 @@ export default {
   apollo: {
     job: {
       query: getJobQuery,
-      pollInterval: 30000,
+      pollInterval: 10000,
       variables() {
         return {
           fullPath: this.projectPath,

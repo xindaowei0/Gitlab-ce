@@ -59,8 +59,7 @@ module Database
         database_name: database_name,
         with_retries: !connection.transaction_open?,
         logger: nil,
-        dry_run: false,
-        force: true
+        dry_run: false
       )
     end
   end
