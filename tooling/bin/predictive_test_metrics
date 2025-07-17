@@ -40,14 +40,35 @@ OptionParser.new do |opts|
     options[:failed_frontend_tests_file] = value
   end
 
+  opts.on('--jest-matching-tests-file', String, 'File with list of jest matching tests') do |value|
+    options[:jest_matching_tests_file] = value
+  end
+
   opts.on('-h', '--help', 'Show this help message') do
     puts opts
     exit
   end
 end.parse!
 
+results = []
+
+def with_error_capture
+  yield
+  true
+rescue StandardError => e
+  puts "Error: #{e.message}"
+  false
+end
+
+def valid_file?(file)
+  !(file.nil? || file.empty?) && File.exist?(file)
+end
+
+export_backend = options[:export_backend_metrics]
+export_frontend = options[:export_frontend_metrics]
+
 # Validate at least one option is provided
-if [options[:export_backend_metrics], options[:export_frontend_metrics]].all?(&:nil?)
+if [export_backend, export_frontend].all?(&:nil?)
   puts <<~MSG
     Error: Please specify at least one of these flags:
       1. --export-backend-metrics
@@ -57,27 +78,41 @@ if [options[:export_backend_metrics], options[:export_frontend_metrics]].all?(&:
   exit 1
 end
 
-if options[:export_backend_metrics]
-  options[:failed_backend_tests_file].tap do |file|
-    next unless file.nil? || file.empty?
-
-    warn "[predictive tests] Missing argument: --failed-backend-tests-file"
-    exit 1
+if export_backend
+  if !valid_file?(options[:failed_frontend_tests_file])
+    puts "[predictive tests] Missing argument: --failed-backend-tests-file"
+    puts "[predictive tests] skipping backend metrics export"
+    results << false
+  else
+    results << with_error_capture do
+      Tooling::PredictiveTests::MetricsExporter.new(
+        test_type: :backend,
+        output_dir: options[:output_dir],
+        all_failed_tests_file: options[:failed_backend_tests_file]
+      ).execute
+    end
   end
-
-  Tooling::PredictiveTests::MetricsExporter.new(
-    output_dir: options[:output_dir] || 'tmp/predictive_test_metrics',
-    rspec_all_failed_tests_file: options[:failed_backend_tests_file]
-  ).execute
 end
 
-if options[:export_frontend_metrics]
-  options[:failed_frontend_tests_file].tap do |file|
-    next unless file.nil? || file.empty?
-
-    warn "[predictive tests] Missing argument: --failed-frontend-tests-file"
-    exit 1
+if export_frontend
+  if !valid_file?(options[:failed_frontend_tests_file])
+    puts "[predictive tests] Missing argument: --failed-frontend-tests-file"
+    puts "[predictive tests] skipping frontend metrics export"
+    results << false
+  elsif !valid_file?(options[:jest_matching_tests_file])
+    puts "[predictive tests] Missing argument: --jest-matching-tests-file"
+    puts "[predictive tests] skipping frontend metrics export"
+    results << false
+  else
+    results << with_error_capture do
+      Tooling::PredictiveTests::MetricsExporter.new(
+        test_type: :frontend,
+        output_dir: options[:output_dir],
+        all_failed_tests_file: options[:failed_frontend_tests_file],
+        jest_matching_tests_file: options[:jest_matching_tests_file]
+      ).execute
+    end
   end
-
-  # TODO: Move the logic of exporting metrics of frontend tests to MetricsExporter in a follow up mr
 end
+
+results.include?(false) ? exit(1) : exit(0)
