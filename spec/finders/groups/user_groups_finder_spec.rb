@@ -5,6 +5,7 @@ require 'spec_helper'
 RSpec.describe Groups::UserGroupsFinder, feature_category: :groups_and_projects do
   describe '#execute' do
     let_it_be(:user) { create(:user) }
+    let_it_be(:organization) { user.organization }
     let_it_be(:root_group) { create(:group, name: 'Root group', path: 'root-group') }
     let_it_be(:guest_group) { create(:group, name: 'public guest', path: 'public-guest') }
     let_it_be(:private_maintainer_group) { create(:group, :private, name: 'b private maintainer', path: 'b-private-maintainer', parent: root_group) }
@@ -12,7 +13,7 @@ RSpec.describe Groups::UserGroupsFinder, feature_category: :groups_and_projects 
     let_it_be(:public_maintainer_group) { create(:group, name: 'a public maintainer', path: 'a-public-maintainer', parent: root_group) }
     let_it_be(:public_owner_group) { create(:group, name: 'a public owner', path: 'a-public-owner') }
 
-    subject(:result) { described_class.new(current_user, target_user, arguments.merge(search_arguments)).execute }
+    subject(:result) { described_class.new(current_user, target_user, organization, arguments.merge(search_arguments)).execute }
 
     let(:arguments) { {} }
     let(:current_user) { user }

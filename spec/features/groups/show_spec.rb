@@ -88,21 +88,53 @@ RSpec.describe 'Group show page', feature_category: :groups_and_projects do
 
     context 'with subgroups and projects empty state', :js do
       context 'when user has permissions to create new subgroups or projects' do
+        let(:organization) { create(:organization) }
+
         before do
           group.add_owner(user)
           sign_in(user)
+
+          allow(Current).to receive_messages(
+            organization_assigned: true,
+            organization: organization
+          )
+        end
+
+        subject(:page_content) do
           visit path
+          page
         end
 
         it 'shows `Create subgroup` link' do
           link = new_group_path(parent_id: group.id, anchor: 'create-group-pane')
 
-          expect(page).to have_link(s_('GroupsEmptyState|Create subgroup'), href: link)
+          expect(page_content).to have_link(s_('GroupsEmptyState|Create subgroup'), href: link)
         end
 
-        it 'shows `Create project` link' do
-          expect(page)
-            .to have_link(s_('GroupsEmptyState|Create project'), href: new_project_path(namespace_id: group.id))
+        context 'when current Organization does not have scoped paths' do
+          before do
+            allow(organization).to receive(:scoped_paths?).and_return(false)
+          end
+
+          it 'shows `Create project` link' do
+            expect(page_content)
+              .to have_link(s_('GroupsEmptyState|Create project'), href: new_project_path(namespace_id: group.id))
+          end
+        end
+
+        context 'when current Organization has scoped paths' do
+          before do
+            allow(organization).to receive(:scoped_paths?).and_return(true)
+          end
+
+          it 'shows `Create project` link' do
+            expected_path = new_organization_project_path(
+              namespace_id: group.id,
+              organization_path: organization.path
+            )
+            expect(page_content)
+              .to have_link(s_('GroupsEmptyState|Create project'), href: expected_path)
+          end
         end
       end
     end

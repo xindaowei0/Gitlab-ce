@@ -16,9 +16,10 @@
 # Initially created to filter user groups and descendants where the user can create projects
 module Groups
   class UserGroupsFinder < Base
-    def initialize(current_user, target_user, params = {})
+    def initialize(current_user, target_user, current_organization, params = {})
       @current_user = current_user
       @target_user = target_user
+      @current_organization = current_organization
       @params = params
     end
 
@@ -27,6 +28,7 @@ module Groups
       return Group.none if target_user.blank?
 
       items = by_permission_scope
+        .in_organization(current_organization)
 
       # Search will perform an ORDER BY to ensure exact matches are returned first.
       return by_search(items, exact_matches_first: true) if exact_matches_first_enabled?
@@ -37,7 +39,7 @@ module Groups
 
     private
 
-    attr_reader :current_user, :target_user, :params
+    attr_reader :current_user, :target_user, :params, :current_organization
 
     def by_permission_scope
       if permission_scope_create_projects?
