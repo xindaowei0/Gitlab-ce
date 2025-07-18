@@ -10,12 +10,10 @@ import {
   GRIDSTACK_CELL_HEIGHT,
   GRIDSTACK_MIN_ROW,
 } from '~/vue_shared/components/customizable_dashboard/constants';
+import { createNewVisualizationPanel } from 'ee/analytics/analytics_dashboards/utils';
 import { loadCSSFile } from '~/lib/utils/css_utils';
 import waitForPromises from 'helpers/wait_for_promises';
-import {
-  parsePanelToGridItem,
-  createNewVisualizationPanel,
-} from '~/vue_shared/components/customizable_dashboard/utils';
+import { parsePanelToGridItem } from '~/vue_shared/components/customizable_dashboard/utils';
 import { dashboard, builtinDashboard } from './mock_data';
 
 const mockGridSetStatic = jest.fn();

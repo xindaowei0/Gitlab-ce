@@ -1,4 +1,4 @@
-import { getUniquePanelId } from '~/vue_shared/components/customizable_dashboard/utils';
+import { getUniquePanelId } from 'ee/analytics/analytics_dashboards/utils';
 
 export const createVisualization = () => ({
   version: 1,

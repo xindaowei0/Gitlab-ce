@@ -11,7 +11,7 @@ import AvailableVisualizationsDrawer from '~/vue_shared/components/customizable_
 import {
   EVENT_LABEL_VIEWED_DASHBOARD_DESIGNER,
   DASHBOARD_SCHEMA_VERSION,
-} from '~/vue_shared/components/customizable_dashboard/constants';
+} from 'ee/analytics/analytics_dashboards/constants';
 import { confirmAction } from '~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal';
 import { stubComponent } from 'helpers/stub_component';
 import { trimText } from 'helpers/text_helper';

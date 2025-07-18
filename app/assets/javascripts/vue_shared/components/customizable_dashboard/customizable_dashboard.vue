@@ -8,14 +8,14 @@ import { s__, __ } from '~/locale';
 import { InternalEvents } from '~/tracking';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { confirmAction } from '~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal';
-import { EVENT_LABEL_VIEWED_DASHBOARD_DESIGNER } from './constants';
-import GridstackWrapper from './gridstack_wrapper.vue';
-import AvailableVisualizationsDrawer from './dashboard_editor/available_visualizations_drawer.vue';
+import { EVENT_LABEL_VIEWED_DASHBOARD_DESIGNER } from 'ee/analytics/analytics_dashboards/constants';
 import {
   getDashboardConfig,
   availableVisualizationsValidator,
   createNewVisualizationPanel,
-} from './utils';
+} from 'ee/analytics/analytics_dashboards/utils';
+import GridstackWrapper from './gridstack_wrapper.vue';
+import AvailableVisualizationsDrawer from './dashboard_editor/available_visualizations_drawer.vue';
 
 export default {
   name: 'CustomizableDashboard',
