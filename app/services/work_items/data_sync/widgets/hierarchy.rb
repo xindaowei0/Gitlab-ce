@@ -18,13 +18,15 @@ module WorkItems
         end
 
         def post_move_cleanup
+          return unless cleanup_data_source_work_item_data?
+
           # Cleanup children linked to moved item when that is an issue because we are currently creating those
           # child items in the destination namespace anyway. If we decide to relink child items for Issue WIT
           # then we should not be deleting them here.
           work_item.child_links.each { |child_link| child_link.work_item.destroy! } if work_item.work_item_type.issue?
 
           # cleanup parent link
-          work_item.parent_link&.destroy!
+          remove_parent_link_from_work_item
         end
 
         private
@@ -80,6 +82,14 @@ module WorkItems
               params: { parent_work_item_id: target_work_item.id, skip_work_item_type_check: true }
             ).execute
           end
+        end
+
+        def remove_parent_link_from_work_item
+          return unless work_item.parent_link
+
+          ::WorkItems::ParentLinks::DestroyService
+            .new(work_item.parent_link, current_user, skip_policy_check: true)
+            .execute
         end
       end
     end

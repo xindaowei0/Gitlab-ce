@@ -13,10 +13,8 @@ module WorkItems
         end
 
         def execute
-          if cleanup_data_source_work_item_data?
-            cleanup_work_item_widgets_data
-            cleanup_work_item_non_widgets_data
-          end
+          cleanup_work_item_non_widgets_data
+          cleanup_work_item_widgets_data
 
           cleanup_work_item
         end
@@ -32,6 +30,10 @@ module WorkItems
             sync_data_callback_class = widget.class.sync_data_callback_class
             next if sync_data_callback_class.nil?
 
+            unless cleanup_data_source_work_item_data? || sync_data_callback_class.class.name.demodulize == 'Hierarchy'
+              next
+            end
+
             data_handler = sync_data_callback_class.new(
               work_item: work_item,
               target_work_item: nil,
@@ -46,6 +48,7 @@ module WorkItems
           WorkItem.non_widgets.filter_map do |association_name|
             sync_callback_class = WorkItem.sync_callback_class(association_name)
             next if sync_callback_class.nil?
+            next unless cleanup_data_source_work_item_data?
 
             data_handler = sync_callback_class.new(
               work_item: work_item,

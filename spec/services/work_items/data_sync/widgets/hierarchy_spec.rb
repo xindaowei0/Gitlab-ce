@@ -129,12 +129,32 @@ RSpec.describe WorkItems::DataSync::Widgets::Hierarchy, feature_category: :team_
     describe '#post_move_cleanup' do
       let_it_be(:parent_link) { create(:parent_link, work_item: work_item, work_item_parent: parent) }
 
-      it "clears the parent for the original work_item" do
-        expect { callback.post_move_cleanup }.to change { work_item.reload.work_item_parent }.from(parent).to(nil)
+      context 'when cleanup_data_source_work_item_data feature is enabled' do
+        before do
+          stub_feature_flags(cleanup_data_source_work_item_data: true)
+        end
+
+        it "clears the parent for the original work_item" do
+          expect { callback.post_move_cleanup }.to change { work_item.reload.work_item_parent }.from(parent).to(nil)
+        end
+
+        it "deletes a work_item_parent_link record" do
+          expect { callback.post_move_cleanup }.to change { WorkItems::ParentLink.count }.by(-1)
+        end
       end
 
-      it "deletes a work_item_parent_link record" do
-        expect { callback.post_move_cleanup }.to change { WorkItems::ParentLink.count }.by(-1)
+      context 'when cleanup_data_source_work_item_data feature is disabled' do
+        before do
+          stub_feature_flags(cleanup_data_source_work_item_data: false)
+        end
+
+        it "does not clear the parent for the original work_item" do
+          expect { callback.post_move_cleanup }.not_to change { work_item.reload.work_item_parent }
+        end
+
+        it "does not clear a work_item_parent_link record" do
+          expect { callback.post_move_cleanup }.not_to change { WorkItems::ParentLink.count }
+        end
       end
     end
   end

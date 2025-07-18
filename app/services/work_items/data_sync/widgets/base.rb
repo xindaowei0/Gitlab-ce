@@ -22,6 +22,10 @@ module WorkItems
         # Has to be implemented in the specific widget class or it can be an empty implementation if it does not need to
         # cleanup any data on the original work item
         def post_move_cleanup; end
+
+        def cleanup_data_source_work_item_data?
+          Feature.enabled?(:cleanup_data_source_work_item_data, work_item.resource_parent)
+        end
       end
     end
   end
