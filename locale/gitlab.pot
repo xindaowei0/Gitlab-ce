@@ -17197,7 +17197,13 @@ msgstr ""
 msgid "ComplianceViolation|In review"
 msgstr ""
 
+msgid "ComplianceViolation|No related issues found."
+msgstr ""
+
 msgid "ComplianceViolation|Registered event IP"
+msgstr ""
+
+msgid "ComplianceViolation|Related issues"
 msgstr ""
 
 msgid "ComplianceViolation|Requirement"
