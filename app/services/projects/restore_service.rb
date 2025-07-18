@@ -4,28 +4,19 @@ module Projects
   class RestoreService < BaseService
     include Gitlab::Utils::StrongMemoize
 
-    DELETED_SUFFIX_REGEX = /-deleted-[a-zA-Z0-9]+\z/
+    DELETED_SUFFIX_REGEX = /-(deleted|deletion_scheduled)-\d+\z/
+
+    UnauthorizedError = ServiceResponse.error(message: 'You are not authorized to perform this action')
+    NotMarkedForDeletionError = ServiceResponse.error(message: 'Project has not been marked for deletion')
+    DeletionInProgressError = ServiceResponse.error(message: 'Project deletion is in progress')
 
     def execute
-      return error(_('Project has not been marked for deletion')) unless project.self_deletion_scheduled?
-      return error(_('Project already deleted')) if project.self_deletion_in_progress?
+      result = preconditions_checks
+      return result if result.error?
 
-      result = ::Projects::UpdateService.new(
-        project,
-        current_user,
-        {
-          archived: false,
-          hidden: false,
-          name: updated_value(project.name),
-          path: updated_value(project.path),
-          remove_deletion_schedule: true,
-          # These deletion parameters must be removed as part of https://gitlab.com/gitlab-org/gitlab/-/issues/492405
-          marked_for_deletion_at: nil,
-          deleting_user: nil
-        }
-      ).execute
+      result = rename_resource
 
-      if result[:status] == :success
+      if result.success?
         log_event
 
         ## Trigger root namespace statistics refresh, to add project_statistics of
@@ -38,8 +29,39 @@ module Projects
 
     private
 
-    def log_event
-      log_info("User #{current_user.id} restored project #{project.full_path}")
+    def preconditions_checks
+      return UnauthorizedError unless can?(current_user, :remove_project, project)
+      return NotMarkedForDeletionError unless project.self_deletion_scheduled?
+      return DeletionInProgressError if project.self_deletion_in_progress?
+
+      ServiceResponse.success
+    end
+
+    def rename_resource
+      ServiceResponse.from_legacy_hash(
+        ::Projects::UpdateService.new(
+          project,
+          current_user,
+          {
+            archived: false,
+            hidden: false,
+            name: updated_value(project.name),
+            path: updated_value(project.path),
+            remove_deletion_schedule: true,
+            # These deletion parameters must be removed as part of https://gitlab.com/gitlab-org/gitlab/-/issues/492405
+            marked_for_deletion_at: nil,
+            deleting_user: nil
+          }
+        ).execute
+      )
+    end
+
+    def updated_value(value)
+      "#{original_value(value)}#{suffix}"
+    end
+
+    def original_value(value)
+      value.sub(DELETED_SUFFIX_REGEX, '')
     end
 
     def suffix
@@ -53,12 +75,8 @@ module Projects
       existing_project.present? && existing_project.id != project.id
     end
 
-    def original_value(value)
-      value.sub(DELETED_SUFFIX_REGEX, '')
-    end
-
-    def updated_value(value)
-      "#{original_value(value)}#{suffix}"
+    def log_event
+      log_info("User #{current_user.id} restored project #{project.full_path}")
     end
   end
 end

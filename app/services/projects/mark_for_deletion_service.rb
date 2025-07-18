@@ -2,23 +2,30 @@
 
 module Projects
   class MarkForDeletionService < BaseService
+    UnauthorizedError = ServiceResponse.error(message: 'You are not authorized to perform this action')
+    AlreadyMarkedForDeletionError = ServiceResponse.error(message: 'Project has been already marked for deletion')
+
     def execute
-      return success if project.marked_for_deletion_at?
+      result = preconditions_checks
+      return result if result.error?
 
-      result = ::Projects::UpdateService.new(
-        project,
-        current_user,
-        project_update_service_params
-      ).execute
-      log_error(result[:message]) if result[:status] == :error
+      result = ServiceResponse.from_legacy_hash(
+        ::Projects::UpdateService.new(
+          project,
+          current_user,
+          project_update_service_params
+        ).execute
+      )
 
-      if result[:status] == :success
+      if result.success?
         log_event
         send_project_deletion_notification
 
         ## Trigger root statistics refresh, to skip project_statistics of
         ## projects marked for deletion
         ::Namespaces::ScheduleAggregationWorker.perform_async(project.namespace_id)
+      else
+        log_error(result.message)
       end
 
       result
@@ -26,8 +33,15 @@ module Projects
 
     private
 
+    def preconditions_checks
+      return UnauthorizedError unless can?(current_user, :remove_project, project)
+      return AlreadyMarkedForDeletionError if project.self_deletion_scheduled?
+
+      ServiceResponse.success
+    end
+
     def send_project_deletion_notification
-      ::NotificationService.new.project_scheduled_for_deletion(project)
+      notification_service.project_scheduled_for_deletion(project)
     end
 
     def log_event
@@ -37,11 +51,19 @@ module Projects
     def project_update_service_params
       {
         archived: true,
-        name: "#{project.name}-deleted-#{project.id}",
-        path: "#{project.path}-deleted-#{project.id}",
+        name: suffixed_identifier(project.name),
+        path: suffixed_identifier(project.path),
         marked_for_deletion_at: Time.current.utc,
         deleting_user: current_user
       }
+    end
+
+    def suffixed_identifier(original_identifier)
+      if Feature.enabled?(:rename_group_path_upon_deletion_scheduling, project.root_ancestor)
+        "#{original_identifier}-deletion_scheduled-#{project.id}"
+      else
+        "#{original_identifier}-deleted-#{project.id}"
+      end
     end
   end
 end
