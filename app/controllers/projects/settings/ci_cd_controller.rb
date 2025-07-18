@@ -13,7 +13,7 @@ module Projects
       before_action :authorize_update_cicd_settings!, only: :update
       before_action :authorize_reset_cache!, only: :reset_cache
       before_action :check_builds_available!
-      before_action :define_variables, only: :show
+      before_action :define_variables
 
       before_action do
         push_frontend_feature_flag(:ci_variables_pages, current_user)
@@ -104,7 +104,7 @@ module Projects
       def authorize_reset_cache!
         return if can_any?(current_user, [
           :admin_pipeline,
-          :admin_runners
+          :admin_runner
         ], project)
 
         access_denied!
@@ -114,7 +114,7 @@ module Projects
         return if can_any?(current_user, [
           :admin_cicd_variables,
           :admin_protected_environments,
-          :admin_runners
+          :admin_runner
         ], project)
 
         access_denied!
