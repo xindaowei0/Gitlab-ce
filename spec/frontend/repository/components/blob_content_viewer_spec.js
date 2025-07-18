@@ -22,7 +22,6 @@ import blobInfoQuery from 'shared_queries/repository/blob_info.query.graphql';
 import projectInfoQuery from 'ee_else_ce/repository/queries/project_info.query.graphql';
 import highlightMixin from '~/repository/mixins/highlight_mixin';
 import getRefMixin from '~/repository/mixins/get_ref';
-import { InternalEvents } from '~/tracking';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import CodeIntelligence from '~/code_navigation/components/app.vue';
 import * as urlUtility from '~/lib/utils/url_utility';
@@ -32,7 +31,6 @@ import { HTTP_STATUS_INTERNAL_SERVER_ERROR, HTTP_STATUS_OK } from '~/lib/utils/h
 import LineHighlighter from '~/blob/line_highlighter';
 import { LEGACY_FILE_TYPES } from '~/repository/constants';
 import { SIMPLE_BLOB_VIEWER, RICH_BLOB_VIEWER } from '~/blob/components/constants';
-import eventHub from '~/notes/event_hub';
 import {
   simpleViewerMock,
   richViewerMock,
@@ -43,7 +41,7 @@ import {
   projectMock,
   getProjectMockWithOverrides,
 } from 'ee_else_ce_jest/repository/mock_data';
-import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
+import { mockTracking } from 'helpers/tracking_helper';
 
 jest.mock('~/repository/components/blob_viewers');
 jest.mock('~/lib/utils/url_utility');
@@ -54,10 +52,9 @@ jest.mock('~/alert');
 let wrapper;
 let blobInfoMockResolver;
 let projectInfoMockResolver;
+let trackingSpy;
 
 Vue.use(Vuex);
-
-const { bindInternalEventDocument } = useMockInternalEventsTracking();
 
 const mockAxios = new MockAdapter(axios);
 
@@ -125,7 +122,7 @@ const createComponent = async (mockData = {}, mountFn = shallowMount, mockRoute 
       store: createMockStore(),
       apolloProvider: fakeApollo,
       propsData: propsMock,
-      mixins: [getRefMixin, highlightMixin, glFeatureFlagMixin(), InternalEvents.mixin()],
+      mixins: [getRefMixin, highlightMixin, glFeatureFlagMixin()],
       mocks: {
         $route: mockRoute,
         $router: mockRouter,
@@ -138,6 +135,7 @@ const createComponent = async (mockData = {}, mountFn = shallowMount, mockRoute 
       },
     }),
   );
+  trackingSpy = mockTracking(undefined, wrapper.element, jest.spyOn);
 
   await waitForPromises();
 };
@@ -278,28 +276,6 @@ describe('Blob content viewer component', () => {
           expect(mockAxios.history.get[0].url).toBe(`/${type}?format=json&viewer=simple`);
         },
       );
-
-      describe('code navigation', () => {
-        const setup = async (viewer, viewerType) => {
-          jest.spyOn(eventHub, '$emit').mockImplementation();
-          mockAxios
-            .onGet(`/some_file.js?format=json&viewer=${viewerType}`)
-            .replyOnce(HTTP_STATUS_OK, 'test');
-          await createComponent({ blob: viewer });
-        };
-
-        it('emits showBlobInteractionZones for text files', async () => {
-          await setup(simpleViewerMock, 'simple');
-
-          expect(eventHub.$emit).toHaveBeenCalledWith('showBlobInteractionZones', 'some_file.js');
-        });
-
-        it('does not emit showBlobInteractionZones non-text files', async () => {
-          await setup(richViewerMock, 'rich');
-
-          expect(eventHub.$emit).not.toHaveBeenCalled();
-        });
-      });
 
       it('loads the LineHighlighter', async () => {
         mockAxios.onGet(legacyViewerUrl).replyOnce(HTTP_STATUS_OK, 'test');
@@ -460,15 +436,10 @@ describe('Blob content viewer component', () => {
         });
 
         if (tooLarge) {
-          const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
-          expect(trackEventSpy).toHaveBeenCalledWith(
-            'repository_file_size_limit_exceeded',
-            {
-              label: language,
-              property: String(size),
-            },
-            undefined,
-          );
+          expect(trackingSpy).toHaveBeenCalledWith(undefined, 'view_source', {
+            label: 'repository_file_size_limit_exceeded',
+            property: { label: language, property: size },
+          });
         }
 
         await waitForPromises();

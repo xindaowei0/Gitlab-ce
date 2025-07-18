@@ -157,7 +157,7 @@ For more information, see [System header and footer messages](../../../administr
 
 ## Use a custom template for Service Desk tickets
 
-You can select one [description template](../description_templates.md#create-a-description-template)
+You can select one [description template](../description_templates.md#create-an-issue-template)
 **per project** to be appended to every new Service Desk ticket's description.
 
 You can set description templates at various levels:
@@ -170,7 +170,7 @@ The templates are inherited. For example, in a project, you can also access temp
 
 Prerequisites:
 
-- You must have [created a description template](../description_templates.md#create-a-description-template).
+- You must have [created a description template](../description_templates.md#create-an-issue-template).
 
 To use a custom description template with Service Desk:
 
@@ -182,7 +182,7 @@ To use a custom description template with Service Desk:
 ## Support Bot user
 
 Behind the scenes, Service Desk works by the special Support Bot user creating issues.
-This user isn't a [billable user](../../../subscriptions/manage_users_and_seats.md#criteria-for-non-billable-users),
+This user isn't a [billable user](../../../subscriptions/self_managed/_index.md#billable-users),
 so it does not count toward the license limit count.
 
 In GitLab 16.0 and earlier, comments generated from Service Desk emails show `GitLab Support Bot`

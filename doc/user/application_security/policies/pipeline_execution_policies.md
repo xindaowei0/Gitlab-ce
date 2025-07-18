@@ -23,7 +23,7 @@ Use pipeline execution policies to manage and enforce CI/CD jobs for multiple pr
 
 - <i class="fa fa-youtube-play youtube" aria-hidden="true"></i> For a video walkthrough, see [Security Policies: Pipeline Execution Policy Type](https://www.youtube.com/watch?v=QQAOpkZ__pA).
 
-## Schema
+## Pipeline execution policies schema
 
 {{< history >}}
 
@@ -45,7 +45,7 @@ the following sections and tables provide an alternative.
 |-------|------|----------|-------------|
 | `pipeline_execution_policy` | `array` of pipeline execution policy | true | List of pipeline execution policies (maximum five) |
 
-## `pipeline_execution_policy` schema
+## Pipeline execution policy schema
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
@@ -297,11 +297,60 @@ the policy configuration is not as well protected as when using the `allowlist` 
 
 {{< /alert >}}
 
-### `policy scope` schema
+### Policy scope schema
 
 To customize policy enforcement, you can define a policy's scope to either include, or exclude,
 specified projects, groups, or compliance framework labels. For more details, see
 [Scope](_index.md#scope).
+
+## Pipeline execution policy limits
+
+For performance reasons, GitLab limits the number of pipeline execution policies that can run as part of a security policy project or pipeline. By default, these are the maximum number of pipelines execution policies:
+
+- Five per security policy project
+- Five per pipeline
+
+### Adjust policy limits
+
+{{< history >}}
+
+- [Configurable limits introduced](https://gitlab.com/groups/gitlab-org/-/epics/16929) in GitLab 17.11.
+
+{{< /history >}}
+
+The *Maximum 5 pipeline execution policies per security policy project* limit can be adjusted at different levels:
+
+#### Adjust the limit for an instance
+
+{{< details >}}
+
+- Offering: GitLab Self-Managed
+
+{{< /details >}}
+
+On GitLab Self-Managed instances, administrators can adjust the limits for the entire instance, up to a maximum of 20 pipeline execution policies:
+
+1. Go to **Admin Area** > **Settings** > **Security and compliance**.
+1. Expand the **Security policies** section.
+1. Set a new value for **Maximum number of pipeline execution policies allowed per security policy configuration**.
+1. Select **Save changes**.
+
+#### Adjust the limit for a top-level group
+
+GitLab instance administrators can modify the limits for top-level groups. These group limits can exceed the configured or default instance limits.
+
+{{< alert type="note" >}}
+Increasing these limits can affect system performance, especially for complex policies or when applying many policies simultaneously.
+{{< /alert >}}
+
+To adjust the limit for a top-level group:
+
+1. Go to **Admin Area** > **Overview** > **Groups**.
+1. In the row of the top-level group you want to modify, select **Edit**.
+1. Set a new value for **Maximum number of pipeline execution policies allowed per security policy configuration**.
+1. Select **Save changes**.
+
+When the limit for an individual group is set to zero, the system will fall back to using the instance-wide default value. This ensures that groups with a zero limit can still create pipeline execution policies according to the instance default configuration.
 
 ## Manage access to the CI/CD configuration
 
@@ -367,7 +416,7 @@ If you don't see the **CI/CD** settings, go to **Settings > General > Visibility
 
 Pipeline configuration strategy defines the method for merging the policy configuration with the project pipeline. Pipeline execution policies execute the jobs defined in the `.gitlab-ci.yml` file in isolated pipelines, which are merged into the pipelines of the target projects.
 
-### `inject_policy` type
+### `inject_policy`
 
 {{< history >}}
 
@@ -530,7 +579,7 @@ Special cases:
 
 {{< alert type="warning" >}}
 
-This feature was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/475152) in GitLab 17.9. Use [`inject_policy`](#inject_policy-type) instead as it supports the enforcement of custom policy stages.
+This feature was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/475152) in GitLab 17.9. Use [`inject_policy`](#inject_policy) instead as it supports the enforcement of custom policy stages.
 
 {{< /alert >}}
 
@@ -557,7 +606,6 @@ the only jobs that run are the pipeline execution policy jobs.
 {{< history >}}
 
 - Updated handling of workflow rules [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/175088) in GitLab 17.8 [with a flag](../../../administration/feature_flags/_index.md) named `policies_always_override_project_ci`. Enabled by default.
-- Updated [handling of `override_project_ci`](https://gitlab.com/gitlab-org/gitlab/-/issues/504434) to allow scan execution policies to run together with pipeline execution policies, in GitLab 17.9.
 - Updated handling of workflow rules [generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/512877) in GitLab 17.10. Feature flag `policies_always_override_project_ci` removed.
 
 {{< /history >}}
@@ -565,9 +613,6 @@ the only jobs that run are the pipeline execution policy jobs.
 This strategy replaces the project's existing CI/CD configuration with a new one defined by the pipeline execution policy. This strategy is ideal when the entire pipeline needs to be standardized or replaced, like when you want to enforce organization-wide CI/CD standards or compliance requirements in a highly regulated industry. To override the pipeline configuration, define the CI/CD jobs and do not use `include:project`.
 
 The strategy takes precedence over other policies that use the `inject_ci` or `inject_policy` strategy. If a policy with `override_project_ci` applies, the project CI/CD configuration is ignored. However, other security policy configurations are not overridden.
-
-When you use `override_project_ci` in a pipeline execution policy together with a scan execution policy,
-the CI/CD configurations are merged and both policies are applied to the resulting pipeline.
 
 Alternatively, you can merge the project's CI/CD configuration with the project's `.gitlab-ci.yml` instead of overriding it. To merge the configuration, use `include:project`. This strategy allows users to include the project CI/CD configuration in the pipeline execution policy configuration, enabling the users to customize the policy jobs. For example, they can combine the policy and project CI/CD configuration into one YAML file to override the `before_script` configuration or define required variables, such as `CS_IMAGE`, to define the required path to the container to scan. Here's a [short demo](https://youtu.be/W8tubneJ1X8) of this behavior.
 The following diagram illustrates how variables defined at the project and policy levels are selected in the resulting pipeline:
@@ -746,6 +791,23 @@ In this case, the job variable value `Project job variable value` takes preceden
 By default, to prevent a regular pipeline from triggering, users can push a commit to a protected branch with `[skip ci]` in the commit message. However, jobs defined with a pipeline execution policy are always triggered, as the policy ignores the `[skip ci]` directive. This prevents developers from skipping the execution of jobs defined in the policy, which ensures that critical security and compliance checks are always performed.
 
 For more flexible control over `[skip ci]` behavior, see the [`skip_ci` type](#skip_ci-type) section.
+
+## Interaction with scan execution policies
+
+Using pipeline execution policies with the `override_project_ci` strategy can affect the behavior of [scan execution policies](scan_execution_policies.md).
+
+The scan execution policy can be overridden if all of these are true:
+
+- The scan execution policies is configured for the project
+- A pipeline execution policies is configured for the project
+- the pipeline execution policy uses the `override_project_ci` strategy.
+
+The scan execution policy is ignored because the `override_project_ci` strategy removes all CI/CD configuration that is defined for the project, including policies.
+
+To ensure that both pipeline execution policies and scan execution policies are applied:
+
+- Consider using a different strategy for pipeline execution policies, such as `inject_policy`.
+- If you must use `override_project_ci`, include the scanner templates that you require in your pipeline execution policy to maintain the desired security scans.
 
 ## Examples
 

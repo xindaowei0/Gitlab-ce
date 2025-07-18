@@ -245,10 +245,6 @@ country_access_logs:
   - table: users
     column: user_id
     on_delete: async_delete
-dast_pre_scan_verification_steps:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
 dast_pre_scan_verifications:
   - table: p_ci_pipelines
     column: ci_pipeline_id
@@ -509,10 +505,6 @@ p_ci_job_artifacts:
   - table: projects
     column: project_id
     on_delete: async_delete
-p_ci_job_inputs:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
 p_ci_pipelines:
   - table: merge_requests
     column: merge_request_id
@@ -550,12 +542,6 @@ packages_build_infos:
   - table: p_ci_pipelines
     column: pipeline_id
     on_delete: async_nullify
-packages_helm_metadata_caches:
-  - table: projects
-    column: project_id
-    on_delete: update_column_to
-    target_column: status
-    target_value: 2
 packages_npm_metadata_caches:
   - table: projects
     column: project_id
@@ -658,6 +644,10 @@ sbom_sources:
   - table: organizations
     column: organization_id
     on_delete: async_delete
+security_policy_settings:
+  - table: namespaces
+    column: csp_namespace_id
+    on_delete: async_nullify
 security_scans:
   - table: p_ci_builds
     column: build_id
@@ -828,10 +818,6 @@ vulnerability_occurrences:
   - table: p_ci_pipelines
     column: latest_pipeline_id
     on_delete: async_nullify
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-vulnerability_partial_scans:
   - table: projects
     column: project_id
     on_delete: async_delete

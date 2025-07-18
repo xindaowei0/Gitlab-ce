@@ -8,7 +8,6 @@ import {
   GlIntersectionObserver,
 } from '@gitlab/ui';
 import noAccessSvg from '@gitlab/svgs/dist/illustrations/empty-state/empty-search-md.svg';
-import DuoWorkflowAction from 'ee_component/ai/components/duo_workflow_action.vue';
 import DesignDropzone from '~/vue_shared/components/upload_dropzone/upload_dropzone.vue';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { s__, __ } from '~/locale';
@@ -25,7 +24,6 @@ import { sanitize } from '~/lib/dompurify';
 import { shouldDisableShortcuts } from '~/behaviors/shortcuts/shortcuts_toggle';
 import { keysFor, ISSUABLE_EDIT_DESCRIPTION } from '~/behaviors/shortcuts/keybindings';
 import ShortcutsWorkItems from '~/behaviors/shortcuts/shortcuts_work_items';
-import { buildApiUrl } from '~/api/api_utils';
 import {
   i18n,
   WIDGET_TYPE_ASSIGNEES,
@@ -141,7 +139,6 @@ export default {
     WorkItemVulnerabilities: () =>
       import('ee_component/work_items/components/work_item_vulnerabilities.vue'),
     WorkItemMetadataProvider,
-    DuoWorkflowAction,
   },
   mixins: [glFeatureFlagMixin(), trackingMixin],
   inject: ['groupPath', 'hasSubepicsFeature', 'hasLinkedItemsEpicsFeature'],
@@ -257,6 +254,7 @@ export default {
         if (!res.data) {
           return;
         }
+        this.activeChildItem = null;
         this.$emit('work-item-updated', this.workItem);
         if (isEmpty(this.workItem)) {
           this.setEmptyState();
@@ -593,18 +591,6 @@ export default {
       return this.workItem?.commentTemplatesPaths?.length
         ? this.workItem.commentTemplatesPaths
         : this.newCommentTemplatePaths;
-    },
-    isDuoWorkflowEnabled() {
-      return this.glFeatures.aiDuoAgentIssueToMr;
-    },
-    projectIdAsNumber() {
-      return getIdFromGraphQLId(this.workItemProjectId);
-    },
-    agentPrivileges() {
-      return [1, 2, 5];
-    },
-    agentInvokePath() {
-      return buildApiUrl(`/api/:version/ai/duo_workflows/workflows`);
     },
   },
   beforeDestroy() {
@@ -1128,7 +1114,6 @@ export default {
                 <div class="gl-mt-3 gl-flex gl-flex-wrap gl-justify-between gl-gap-y-3">
                   <work-item-award-emoji
                     v-if="workItemAwardEmoji"
-                    :work-item-archived="workItem.archived"
                     :work-item-id="workItem.id"
                     :work-item-fullpath="workItemFullPath"
                     :award-emoji="workItemAwardEmoji.awardEmoji"
@@ -1137,19 +1122,6 @@ export default {
                     @emoji-updated="$emit('work-item-emoji-updated', $event)"
                   />
                   <div class="gl-mt-2 gl-flex gl-flex-wrap gl-gap-3 gl-gap-y-3">
-                    <div class="sm:gl-ml-auto">
-                      <duo-workflow-action
-                        v-if="isDuoWorkflowEnabled"
-                        :project-id="projectIdAsNumber"
-                        :title="__('Generate MR with Duo')"
-                        :hover-message="__('Generate merge request with Duo')"
-                        :goal="workItem.webUrl"
-                        workflow-definition="issue_to_merge_request"
-                        :agent-privileges="agentPrivileges"
-                        :duo-workflow-invoke-path="agentInvokePath"
-                        size="medium"
-                      />
-                    </div>
                     <gl-intersection-observer
                       v-if="showUploadDesign"
                       @appear="isDesignUploadButtonInViewport = true"
@@ -1178,12 +1150,11 @@ export default {
                 v-model="showSidebar"
                 :storage-key="$options.SHOW_SIDEBAR_STORAGE_KEY"
               />
-              <section
+              <aside
                 data-testid="work-item-overview-right-sidebar"
                 class="work-item-overview-right-sidebar"
                 :class="{ 'is-modal': isModal, 'md:gl-hidden': !showSidebar }"
               >
-                <h2 class="gl-sr-only">{{ s__('WorkItem|Attributes') }}</h2>
                 <work-item-attributes-wrapper
                   :class="{ 'gl-top-11': isDrawer }"
                   :full-path="workItemFullPath"
@@ -1193,7 +1164,7 @@ export default {
                   @error="updateError = $event"
                   @attributesUpdated="$emit('attributesUpdated', $event)"
                 />
-              </section>
+              </aside>
 
               <work-item-error-tracking
                 v-if="workItemErrorTracking.identifier"

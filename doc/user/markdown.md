@@ -82,7 +82,6 @@ The following features are not found in standard Markdown:
 - [Front matter](#front-matter)
 - [GitLab-specific references](#gitlab-specific-references)
 - [Includes](#includes)
-- [Placeholders](#placeholders)
 - [Inline diffs](#inline-diff)
 - [Math equations and symbols written in LaTeX](#math-equations)
 - [Strikethrough](#emphasis)
@@ -689,21 +688,21 @@ When rendered, the examples look similar to:
 Using link references:
 
 <!--
-The following codeblock uses extra spaces to avoid the Vale ReferenceLinks test.
-Do not remove the two-space nesting.
+The following codeblock uses HTML to skip the Vale ReferenceLinks test.
+Do not change it back to a markdown codeblock.
 -->
 
-  ```markdown
-  - This line shows a [reference-style link, see below][Arbitrary case-insensitive reference text]
-  - You can [use numbers for reference-style link definitions, see below][1]
-  - Or leave it empty and use the [link text itself][], see below.
+<pre class="highlight"><code>
+- This line shows a [reference-style link, see below][Arbitrary case-insensitive reference text]
+- You can [use numbers for reference-style link definitions, see below][1]
+- Or leave it empty and use the [link text itself][], see below.
 
-  Some text to show that the reference links can follow later.
+Some text to show that the reference links can follow later.
 
-  [arbitrary case-insensitive reference text]: https://www.mozilla.org/en-US/
-  [1]: https://slashdot.org
-  [link text itself]: https://about.gitlab.com/
-  ```
+&#91;arbitrary case-insensitive reference text]: https://www.mozilla.org/en-US/
+&#91;1]: https://slashdot.org
+&#91;link text itself]: https://about.gitlab.com/
+</code></pre>
 
 <!--
 The example below uses in-line links to pass the Vale ReferenceLinks test.
@@ -746,10 +745,6 @@ When rendered, the example looks similar to:
 
 - Autocomplete for wiki pages [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/442229) in GitLab 16.11.
 - Ability to reference labels from groups [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/455120) in GitLab 17.1.
-- Ability to reference issues, epics, and work items with `[work_item:NUMBER]` syntax [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/352861) in GitLab 18.2.
-
-- Ability to reference issues, epics, and work items with `[work_item:123]` syntax [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/352861) in GitLab 18.1 [with a flag](../administration/feature_flags/_index.md) named `extensible_reference_filters`. Disabled by default.
-- Ability to reference issues, epics, and work items with `[work_item:123]` syntax [generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/197052) in GitLab 18.2. Feature flag `extensible_reference_filters` removed.
 
 {{< /history >}}
 
@@ -769,11 +764,10 @@ GitLab Flavored Markdown recognizes the following:
 | Specific group                                                                       | `@group_name`                                         |                                                |                                    |
 | Entire team                                                                          | [`@all`](discussions/_index.md#mentioning-all-members) |                                                |                                    |
 | Project                                                                              | `namespace/project>`                                  |                                                |                                    |
-| Issue                                                                                | ``#123`` or `[issue:123]` | `namespace/project#123` or `[issue:namespace/project/123]` | `project#123` or `[issue:project/123]` |
-| [Work item](work_items/_index.md)                                                    | `[work_item:123]` | `[work_item:namespace/project/123]` | `[work_item:project/123]` |
+| Issue                                                                                | ``#123``                                              | `namespace/project#123`                        | `project#123`                      |
 | Merge request                                                                        | `!123`                                                | `namespace/project!123`                        | `project!123`                      |
 | Snippet                                                                              | `$123`                                                | `namespace/project$123`                        | `project$123`                      |
-| [Epic](group/epics/_index.md)                                                        | `#123` or `&123` or `[work_item:123]` | `group1/subgroup#123` or `group1/subgroup&123` or `[work_item:group1/subgroup/123]` | |
+| [Epic](group/epics/_index.md)                                                        | `#123`  | `group1/subgroup&123` or `group1/subgroup#123` | |
 | [Iteration](group/iterations/_index.md)                                              | `*iteration:"iteration title"`                        |                                                |                                    |
 | [Iteration cadence](group/iterations/_index.md) by ID<sup>1</sup>                    | `[cadence:123]`                                       |                                                |                                    |
 | [Iteration cadence](group/iterations/_index.md) by title (one word)<sup>1</sup>      | `[cadence:plan]`                                      |                                                |                                    |
@@ -822,8 +816,8 @@ For example:
 {{< history >}}
 
 - Support for work items (tasks, objectives, and key results) [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/390854) in GitLab 16.0.
-- Support for epics introduced in GitLab 17.7, with the flag named `work_item_epics`, enabled by default.
-- Generally available for epics in GitLab 18.1. Feature flag `work_item_epics` removed.
+- Supported for epics in GitLab 17.7, when `work_item_epics` flag got enabled by default.
+- Generally available for epics in GitLab 18.1.
 
 {{< /history >}}
 
@@ -839,9 +833,10 @@ URL references like `https://gitlab.com/gitlab-org/gitlab/-/issues/1234+` are al
 
 {{< history >}}
 
+- Support for issues and merge requests [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/386937) in GitLab 15.10.
 - Support for work items (tasks, objectives, and key results) [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/390854) in GitLab 16.0.
-- Support for epics introduced in GitLab 17.7, with the flag named `work_item_epics`, enabled by default.
-- Generally available for epics in GitLab 18.1. Feature flag `work_item_epics` removed.
+- Supported for epics in GitLab 17.7, when `work_item_epics` flag got enabled by default.
+- Generally available for epics in GitLab 18.1.
 
 {{< /history >}}
 
@@ -1966,33 +1961,6 @@ When rendered, the example looks similar to:
 > var s = "JavaScript syntax highlighting";
 > alert(s);
 > ```
-
-## Placeholders
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/14389) in GitLab 18.2 [with a flag](../administration/feature_flags/_index.md) named `markdown_placeholders`. Disabled by default.
-
-{{< /history >}}
-
-Placeholders can be used to display certain types of changeable data, such as a project's title
-or latest tag. They are filled in each time the Markdown is rendered.
-
-The syntax is `%{PLACEHOLDER}`.
-
-| Placeholder               | Example value       | Description |
-|---------------------------|---------------------|-------------|
-| `%{gitlab_server}`        | `gitlab.com`        | Server of a project |
-| `%{gitlab_pages_domain}`  | `pages.gitlab.com`  | Domain hosting GitLab Pages |
-| `%{project_path}`         | `gitlab-org/gitlab` | Path of a project including the parent groups |
-| `%{project_name}`         | `gitlab`            | Name of a project |
-| `%{project_id}`           | `278964`            | Database ID associated with a project |
-| `%{project_namespace}`    | `gitlab-org`        | Project namespace of a project |
-| `%{project_title}`        | `GitLab`            | Title of a project |
-| `%{group_name}`           | `gitlab-org`        | Group of a project |
-| `%{default_branch}`       | `main`              | Default branch name configured for a project's repository |
-| `%{commit_sha}`           | `ad10e011ce65492322037633ebc054efde37b143` | ID of the most recent commit to the default branch of a project's repository |
-| `%{latest_tag}`           | `v17.10.7-ee`       | Latest tag added to the project's repository |
 
 ## Escape characters
 

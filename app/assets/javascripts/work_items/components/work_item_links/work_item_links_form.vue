@@ -187,11 +187,11 @@ export default {
       return sprintfWorkItem(s__('WorkItem|Add %{workItemType}'), this.childrenTypeText);
     },
     confidentialityCheckboxLabel() {
-      return sprintf(
+      return sprintfWorkItem(
         s__(
-          'WorkItem|Turn on confidentiality: Limit visibility to %{namespace} members with at least the Planner role.',
+          'WorkItem|This %{workItemType} is confidential and should only be visible to team members with at least the Planner role',
         ),
-        { namespace: this.isGroup ? __('group') : __('project') },
+        this.childrenTypeText,
       );
     },
     confidentialityCheckboxTooltip() {

@@ -29125,7 +29125,6 @@ paths:
         - issues_events
         - job_events
         - merge_requests_events
-        - milestone_events
         - note_events
         - pipeline_events
         - push_events
@@ -29763,12 +29762,6 @@ paths:
       - in: formData
         name: override_params[auto_duo_code_review_enabled]
         description: Enable automatic reviews by GitLab Duo on merge requests
-        type: boolean
-        required: false
-      - in: formData
-        name: override_params[spp_repository_pipeline_access]
-        description: Grant read-only access to security policy configurations for
-          enforcement in linked CI/CD projects
         type: boolean
         required: false
       - in: formData
@@ -30429,12 +30422,6 @@ paths:
       - in: formData
         name: override_params[auto_duo_code_review_enabled]
         description: Enable automatic reviews by GitLab Duo on merge requests
-        type: boolean
-        required: false
-      - in: formData
-        name: override_params[spp_repository_pipeline_access]
-        description: Grant read-only access to security policy configurations for
-          enforcement in linked CI/CD projects
         type: boolean
         required: false
       responses:
@@ -31174,12 +31161,6 @@ paths:
       - in: formData
         name: override_params[auto_duo_code_review_enabled]
         description: Enable automatic reviews by GitLab Duo on merge requests
-        type: boolean
-        required: false
-      - in: formData
-        name: override_params[spp_repository_pipeline_access]
-        description: Grant read-only access to security policy configurations for
-          enforcement in linked CI/CD projects
         type: boolean
         required: false
       responses:
@@ -37957,7 +37938,7 @@ paths:
       - runners
       operationId: deleteApiV4Runners
     get:
-      summary: List available runners
+      summary: List owned runners
       description: Get runners available for user
       produces:
       - application/json
@@ -44522,9 +44503,6 @@ definitions:
         type: integer
         format: int32
         example: 12
-      provider:
-        type: string
-        example: saml
   postApiV4Groups:
     type: object
     properties:
@@ -45221,9 +45199,6 @@ definitions:
         type: string
         format: date-time
         example: '2013-09-30T13:46:02Z'
-      visibility:
-        type: string
-        example: public
       namespace:
         "$ref": "#/definitions/API_Entities_NamespaceBasic"
       custom_attributes:
@@ -45273,6 +45248,9 @@ definitions:
         type: boolean
       archived:
         type: boolean
+      visibility:
+        type: string
+        example: public
       owner:
         "$ref": "#/definitions/API_Entities_UserBasic"
       resolve_outdated_diff_discussions:
@@ -45549,10 +45527,6 @@ definitions:
         type: string
       web_based_commit_signing_enabled:
         type: string
-      spp_repository_pipeline_access:
-        type: boolean
-        description: The spp_repository_pipeline_access setting is only visible if
-          the security_orchestration_policies feature is available.
     description: API_Entities_Project model
   API_Entities_LicenseBasic:
     type: object
@@ -45671,9 +45645,6 @@ definitions:
         type: string
         format: date-time
         example: '2013-09-30T13:46:02Z'
-      visibility:
-        type: string
-        example: public
       namespace:
         "$ref": "#/definitions/API_Entities_NamespaceBasic"
       custom_attributes:
@@ -45841,11 +45812,11 @@ definitions:
         type: string
       github:
         type: string
+      organization:
+        type: string
       job_title:
         type: string
       pronouns:
-        type: string
-      organization:
         type: string
       bot:
         type: string
@@ -45908,9 +45879,6 @@ definitions:
         example: 'null'
       commit_email:
         type: string
-      preferred_language:
-        type: string
-        example: en
       shared_runners_minutes_limit:
         type: string
       extra_shared_runners_minutes_limit:
@@ -48948,8 +48916,6 @@ definitions:
         type: boolean
       remove_project:
         type: boolean
-      admin_security_labels:
-        type: boolean
       manage_security_policy_link:
         type: boolean
       admin_compliance_framework:
@@ -48993,10 +48959,6 @@ definitions:
       read_crm_contact:
         type: boolean
       read_dependency:
-        type: boolean
-      read_admin_groups:
-        type: boolean
-      read_admin_projects:
         type: boolean
       read_code:
         type: boolean
@@ -50253,11 +50215,11 @@ definitions:
         type: string
       github:
         type: string
+      organization:
+        type: string
       job_title:
         type: string
       pronouns:
-        type: string
-      organization:
         type: string
       bot:
         type: string
@@ -59284,8 +59246,6 @@ definitions:
         type: boolean
       releases_events:
         type: boolean
-      milestone_events:
-        type: boolean
       emoji_events:
         type: boolean
       resource_access_token_events:
@@ -59344,9 +59304,6 @@ definitions:
       releases_events:
         type: boolean
         description: Trigger hook on release events
-      milestone_events:
-        type: boolean
-        description: Trigger hook on milestone events
       emoji_events:
         type: boolean
         description: Trigger hook on emoji events
@@ -59464,9 +59421,6 @@ definitions:
       releases_events:
         type: boolean
         description: Trigger hook on release events
-      milestone_events:
-        type: boolean
-        description: Trigger hook on milestone events
       emoji_events:
         type: boolean
         description: Trigger hook on emoji events
@@ -60406,10 +60360,6 @@ definitions:
       auto_duo_code_review_enabled:
         type: boolean
         description: Enable automatic reviews by GitLab Duo on merge requests
-      spp_repository_pipeline_access:
-        type: boolean
-        description: Grant read-only access to security policy configurations for
-          enforcement in linked CI/CD projects
       repository_object_format:
         type: string
         description: The object format of the project repository
@@ -60822,10 +60772,6 @@ definitions:
       auto_duo_code_review_enabled:
         type: boolean
         description: Enable automatic reviews by GitLab Duo on merge requests
-      spp_repository_pipeline_access:
-        type: boolean
-        description: Grant read-only access to security policy configurations for
-          enforcement in linked CI/CD projects
       repository_object_format:
         type: string
         description: The object format of the project repository
@@ -60931,9 +60877,6 @@ definitions:
         type: string
         format: date-time
         example: '2013-09-30T13:46:02Z'
-      visibility:
-        type: string
-        example: public
       namespace:
         "$ref": "#/definitions/API_Entities_NamespaceBasic"
       custom_attributes:
@@ -60983,6 +60926,9 @@ definitions:
         type: boolean
       archived:
         type: boolean
+      visibility:
+        type: string
+        example: public
       owner:
         "$ref": "#/definitions/API_Entities_UserBasic"
       resolve_outdated_diff_discussions:
@@ -61259,10 +61205,6 @@ definitions:
         type: string
       web_based_commit_signing_enabled:
         type: string
-      spp_repository_pipeline_access:
-        type: boolean
-        description: The spp_repository_pipeline_access setting is only visible if
-          the security_orchestration_policies feature is available.
       permissions:
         type: object
         properties:
@@ -61709,10 +61651,6 @@ definitions:
       auto_duo_code_review_enabled:
         type: boolean
         description: Enable automatic reviews by GitLab Duo on merge requests
-      spp_repository_pipeline_access:
-        type: boolean
-        description: Grant read-only access to security policy configurations for
-          enforcement in linked CI/CD projects
       ci_default_git_depth:
         type: integer
         format: int32
@@ -65580,11 +65518,11 @@ definitions:
         type: string
       github:
         type: string
+      organization:
+        type: string
       job_title:
         type: string
       pronouns:
-        type: string
-      organization:
         type: string
       bot:
         type: string
@@ -65647,9 +65585,6 @@ definitions:
         example: 'null'
       commit_email:
         type: string
-      preferred_language:
-        type: string
-        example: en
       shared_runners_minutes_limit:
         type: string
       extra_shared_runners_minutes_limit:

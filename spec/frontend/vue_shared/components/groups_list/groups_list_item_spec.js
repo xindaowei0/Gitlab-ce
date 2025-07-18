@@ -1,7 +1,6 @@
 import { nextTick } from 'vue';
 import MockAdapter from 'axios-mock-adapter';
 import { GlAvatarLabeled, GlIcon, GlBadge } from '@gitlab/ui';
-import GroupsListItemPlanBadge from 'ee_component/vue_shared/components/groups_list/groups_list_item_plan_badge.vue';
 import axios from '~/lib/utils/axios_utils';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
 import GroupsListItem from '~/vue_shared/components/groups_list/groups_list_item.vue';
@@ -14,11 +13,12 @@ import GroupListItemLeaveModal from '~/vue_shared/components/groups_list/group_l
 import GroupListItemActions from '~/vue_shared/components/groups_list/group_list_item_actions.vue';
 import {
   VISIBILITY_TYPE_ICON,
-  VISIBILITY_LEVEL_PUBLIC_STRING,
+  VISIBILITY_LEVEL_INTERNAL_STRING,
   GROUP_VISIBILITY_TYPE,
 } from '~/visibility_level/constants';
 import { ACCESS_LEVEL_LABELS, ACCESS_LEVEL_NO_ACCESS_INTEGER } from '~/access_level/constants';
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
+import { ACTION_DELETE } from '~/vue_shared/components/list_actions/constants';
 import {
   TIMESTAMP_TYPE_CREATED_AT,
   TIMESTAMP_TYPE_UPDATED_AT,
@@ -97,7 +97,7 @@ describe('GroupsListItem', () => {
 
     expect(avatarLabeled.props()).toMatchObject({
       label: group.fullName,
-      labelLink: group.relativeWebUrl,
+      labelLink: group.webUrl,
     });
 
     expect(avatarLabeled.attributes()).toMatchObject({
@@ -114,8 +114,8 @@ describe('GroupsListItem', () => {
     const icon = findAvatarLabeled().findComponent(GlIcon);
     const tooltip = getBinding(icon.element, 'gl-tooltip');
 
-    expect(icon.props('name')).toBe(VISIBILITY_TYPE_ICON[VISIBILITY_LEVEL_PUBLIC_STRING]);
-    expect(tooltip.value).toBe(GROUP_VISIBILITY_TYPE[VISIBILITY_LEVEL_PUBLIC_STRING]);
+    expect(icon.props('name')).toBe(VISIBILITY_TYPE_ICON[VISIBILITY_LEVEL_INTERNAL_STRING]);
+    expect(tooltip.value).toBe(GROUP_VISIBILITY_TYPE[VISIBILITY_LEVEL_INTERNAL_STRING]);
   });
 
   it('renders subgroup count', () => {
@@ -210,12 +210,9 @@ describe('GroupsListItem', () => {
     });
   });
 
-  describe('when group does not have projectStatistics key', () => {
-    const { projectStatistics, ...groupWithoutProjectStatistics } = group;
+  describe('when group does not have rootStorageStatistics key', () => {
     beforeEach(() => {
-      createComponent({
-        propsData: { group: groupWithoutProjectStatistics },
-      });
+      createComponent();
     });
 
     it('does not render storage size', () => {
@@ -223,17 +220,19 @@ describe('GroupsListItem', () => {
     });
   });
 
-  describe('when group has projectStatistics key', () => {
+  describe('when group has rootStorageStatistics key', () => {
     it('renders storage size in human size', () => {
-      createComponent();
+      createComponent({
+        propsData: { group: { ...group, rootStorageStatistics: { storageSize: 3072 } } },
+      });
 
-      expect(findStorageSize().text()).toBe('100.00 MiB');
+      expect(findStorageSize().text()).toBe('3.00 KiB');
     });
 
     describe('when storage size is null', () => {
       beforeEach(() => {
         createComponent({
-          propsData: { group: { ...group, projectStatistics: { storageSize: null } } },
+          propsData: { group: { ...group, rootStorageStatistics: { storageSize: null } } },
         });
       });
 
@@ -354,9 +353,14 @@ describe('GroupsListItem', () => {
     });
 
     describe('when list item actions emits delete', () => {
+      const groupWithDeleteAction = {
+        ...group,
+        actionLoadingStates: { [ACTION_DELETE]: false },
+      };
+
       describe('when group is linked to a subscription', () => {
         const groupLinkedToSubscription = {
-          ...group,
+          ...groupWithDeleteAction,
           isLinkedToSubscription: true,
         };
 
@@ -392,7 +396,7 @@ describe('GroupsListItem', () => {
         beforeEach(async () => {
           createComponent({
             propsData: {
-              group,
+              group: groupWithDeleteAction,
             },
           });
 
@@ -403,7 +407,7 @@ describe('GroupsListItem', () => {
         it('displays confirmation modal with correct props', () => {
           expect(findDeleteConfirmationModal().props()).toMatchObject({
             visible: true,
-            phrase: group.fullName,
+            phrase: groupWithDeleteAction.fullName,
             confirmLoading: false,
           });
         });
@@ -411,7 +415,7 @@ describe('GroupsListItem', () => {
         describe('when deletion is confirmed', () => {
           describe('when API call is successful', () => {
             it('calls DELETE on group path, properly sets loading state, and emits refetch event', async () => {
-              axiosMock.onDelete(group.relativeWebUrl).reply(200);
+              axiosMock.onDelete(groupWithDeleteAction.webUrl).reply(200);
 
               await deleteModalFireConfirmEvent();
               expect(findDeleteConfirmationModal().props('confirmLoading')).toBe(true);
@@ -421,14 +425,14 @@ describe('GroupsListItem', () => {
               expect(axiosMock.history.delete[0].params).toEqual(MOCK_DELETE_PARAMS);
               expect(findDeleteConfirmationModal().props('confirmLoading')).toBe(false);
               expect(wrapper.emitted('refetch')).toEqual([[]]);
-              expect(renderDeleteSuccessToast).toHaveBeenCalledWith(group);
+              expect(renderDeleteSuccessToast).toHaveBeenCalledWith(groupWithDeleteAction);
               expect(createAlert).not.toHaveBeenCalled();
             });
           });
 
           describe('when API call is not successful', () => {
             it('calls DELETE on group path, properly sets loading state, and shows error alert', async () => {
-              axiosMock.onDelete(group.relativeWebUrl).networkError();
+              axiosMock.onDelete(groupWithDeleteAction.webUrl).networkError();
 
               await deleteModalFireConfirmEvent();
               expect(findDeleteConfirmationModal().props('confirmLoading')).toBe(true);
@@ -456,32 +460,6 @@ describe('GroupsListItem', () => {
 
           it('updates visibility prop', () => {
             expect(findDeleteConfirmationModal().props('visible')).toBe(false);
-          });
-        });
-      });
-
-      describe('when group can be deleted immediately', () => {
-        beforeEach(async () => {
-          createComponent({
-            propsData: {
-              group: {
-                ...group,
-                markedForDeletion: true,
-                isSelfDeletionInProgress: true,
-                isSelfDeletionScheduled: false,
-              },
-            },
-          });
-
-          findGroupListItemActions().vm.$emit('delete');
-          await nextTick();
-        });
-
-        it('displays confirmation modal with correct props', () => {
-          expect(findDeleteConfirmationModal().props()).toMatchObject({
-            visible: true,
-            phrase: group.fullName,
-            confirmLoading: false,
           });
         });
       });
@@ -569,11 +547,5 @@ describe('GroupsListItem', () => {
     createComponent();
 
     expect(findInactiveBadge().exists()).toBe(true);
-  });
-
-  it('renders plan badge', () => {
-    createComponent();
-
-    expect(wrapper.findComponent(GroupsListItemPlanBadge).exists()).toBe(true);
   });
 });

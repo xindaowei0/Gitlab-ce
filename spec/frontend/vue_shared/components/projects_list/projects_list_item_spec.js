@@ -59,7 +59,6 @@ describe('ProjectsListItem', () => {
     avatarUrl: 'avatar.jpg',
     avatarLabel: mockProject.nameWithNamespace,
     isForked: false,
-    relativeWebUrl: `/${mockProject.fullPath}`,
   };
 
   const defaultPropsData = {
@@ -81,7 +80,6 @@ describe('ProjectsListItem', () => {
   const findVisibilityIcon = () => findAvatarLabeled().findComponent(GlIcon);
   const findListActions = () => wrapper.findComponent(ProjectListItemActions);
   const findAccessLevelBadge = () => wrapper.findByTestId('user-access-role');
-  const findStorageSizeBadge = () => wrapper.findByTestId('storage-size');
   const findCiCatalogBadge = () => wrapper.findByTestId('ci-catalog-badge');
   const findProjectDescription = () => wrapper.findComponent(ProjectListItemDescription);
   const findInactiveBadge = () => wrapper.findComponent(ProjectListItemInactiveBadge);
@@ -117,7 +115,7 @@ describe('ProjectsListItem', () => {
 
     expect(avatarLabeled.props()).toMatchObject({
       label: project.nameWithNamespace,
-      labelLink: project.relativeWebUrl,
+      labelLink: project.webUrl,
     });
 
     expect(avatarLabeled.attributes()).toMatchObject({
@@ -194,36 +192,6 @@ describe('ProjectsListItem', () => {
     });
   });
 
-  describe('when project does not have statistics key', () => {
-    beforeEach(createComponent);
-
-    it('does not render storage size badge', () => {
-      expect(findStorageSizeBadge().exists()).toBe(false);
-    });
-  });
-
-  describe('when project has statistics key', () => {
-    it('renders storage size in human size', () => {
-      createComponent({
-        propsData: { project: { ...project, statistics: { storageSize: 3072 } } },
-      });
-
-      expect(findStorageSizeBadge().text()).toBe('3.0 KiB');
-    });
-
-    describe('when storage size is null', () => {
-      beforeEach(() => {
-        createComponent({
-          propsData: { project: { ...project, statistics: { storageSize: null } } },
-        });
-      });
-
-      it('renders 0 B', () => {
-        expect(findStorageSizeBadge().text()).toBe('0 B');
-      });
-    });
-  });
-
   it('renders inactive badge', () => {
     createComponent();
 
@@ -234,7 +202,7 @@ describe('ProjectsListItem', () => {
     createComponent();
 
     expect(findStarsStat().props()).toEqual({
-      href: `${project.relativeWebUrl}/-/starrers`,
+      href: `${project.webUrl}/-/starrers`,
       tooltipText: 'Stars',
       a11yText: `${project.avatarLabel} has ${project.starCount} stars`,
       iconName: 'star-o',
@@ -311,7 +279,7 @@ describe('ProjectsListItem', () => {
 
     it('renders merge requests count', () => {
       expect(findMergeRequestsStat().props()).toEqual({
-        href: `${project.relativeWebUrl}/-/merge_requests`,
+        href: `${project.webUrl}/-/merge_requests`,
         tooltipText: 'Merge requests',
         a11yText: `${project.avatarLabel} has 5 open merge requests`,
         iconName: 'merge-request',
@@ -356,7 +324,7 @@ describe('ProjectsListItem', () => {
 
     it('renders issues count', () => {
       expect(findIssuesStat().props()).toEqual({
-        href: `${project.relativeWebUrl}/-/issues`,
+        href: `${project.webUrl}/-/issues`,
         tooltipText: 'Issues',
         a11yText: `${project.avatarLabel} has ${project.openIssuesCount} open issues`,
         iconName: 'issues',
@@ -401,7 +369,7 @@ describe('ProjectsListItem', () => {
 
     it('renders forks count', () => {
       expect(findForksStat().props()).toEqual({
-        href: `${project.relativeWebUrl}/-/forks`,
+        href: `${project.webUrl}/-/forks`,
         a11yText: `${project.avatarLabel} has ${project.forksCount} forks`,
         tooltipText: 'Forks',
         iconName: 'fork',

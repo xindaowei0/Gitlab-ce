@@ -169,8 +169,6 @@ class Project < ApplicationRecord
 
   after_save :reload_project_namespace_details
 
-  after_save :invalidate_namespace_cache, if: :saved_change_to_archived?
-
   use_fast_destroy :build_trace_chunks
 
   has_many :project_topics, -> { order(:id) }, class_name: 'Projects::ProjectTopic'
@@ -299,7 +297,6 @@ class Project < ApplicationRecord
     class_name: 'Packages::Debian::ProjectDistribution',
     dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
   has_many :npm_metadata_caches, class_name: 'Packages::Npm::MetadataCache'
-  has_many :helm_metadata_caches, class_name: 'Packages::Helm::MetadataCache'
   has_one :packages_cleanup_policy, class_name: 'Packages::Cleanup::Policy', inverse_of: :project
   has_many :package_protection_rules,
     class_name: 'Packages::Protection::Rule',
@@ -1714,7 +1711,7 @@ class Project < ApplicationRecord
   end
 
   def import?
-    external_import? || forked? || gitlab_project_import? || jira_import? || gitlab_project_migration? || Gitlab::ImportSources.template?(import_type)
+    external_import? || forked? || gitlab_project_import? || jira_import? || gitlab_project_migration?
   end
 
   def external_import?
@@ -2951,12 +2948,13 @@ class Project < ApplicationRecord
   end
 
   def self_or_ancestors_archived?
-    # We can remove `archived?` once we move the project archival to the `namespaces.archived` column
-    archived? || project_namespace.self_or_ancestors_archived?
-  end
-
-  def ancestors_archived?
-    ancestors.archived.exists?
+    BatchLoader.for(id).batch(default_value: false) do |project_ids, loader|
+      Project
+        .self_or_ancestors_archived
+        .where(id: project_ids)
+        .pluck(:id)
+        .each { |project_id| loader.call(project_id, true) }
+    end
   end
 
   def renamed?
@@ -3454,20 +3452,20 @@ class Project < ApplicationRecord
   end
 
   def work_item_status_feature_available?
-    (group&.work_item_status_feature_available? || Feature.enabled?(:work_item_status_feature_flag)) &&
+    (group&.work_item_status_feature_available? || Feature.enabled?(:work_item_status_feature_flag, type: :wip)) &&
       licensed_feature_available?(:work_item_status)
+  end
+
+  def glql_integration_feature_flag_enabled?
+    group&.glql_integration_feature_flag_enabled? || Feature.enabled?(:glql_integration, self)
   end
 
   def glql_load_on_click_feature_flag_enabled?
     group&.glql_load_on_click_feature_flag_enabled? || Feature.enabled?(:glql_load_on_click, self)
   end
 
-  def work_items_bulk_edit_feature_flag_enabled?
-    group&.work_items_bulk_edit_feature_flag_enabled? || Feature.enabled?(:work_items_bulk_edit, self, type: :wip)
-  end
-
-  def markdown_placeholders_feature_flag_enabled?
-    group&.markdown_placeholders_feature_flag_enabled? || Feature.enabled?(:markdown_placeholders, self, type: :gitlab_com_derisk)
+  def continue_indented_text_feature_flag_enabled?
+    group&.continue_indented_text_feature_flag_enabled? || Feature.enabled?(:continue_indented_text, self, type: :wip)
   end
 
   def enqueue_record_project_target_platforms
@@ -3617,11 +3615,16 @@ class Project < ApplicationRecord
     end
   end
 
-  def has_container_registry_protected_tag_rules?(action:, access_level:)
-    strong_memoize_with(:has_container_registry_protected_tag_rules, action, access_level) do
-      container_registry_protection_tag_rules.for_actions_and_access([action], access_level).exists?
+  def has_container_registry_protected_tag_rules?(action:, access_level:, include_immutable: true)
+    strong_memoize_with(:has_container_registry_protected_tag_rules, action, access_level, include_immutable) do
+      container_registry_protection_tag_rules.for_actions_and_access([action], access_level, include_immutable:).exists?
     end
   end
+
+  def job_token_policies_enabled?
+    namespace.root_ancestor.namespace_settings&.job_token_policies_enabled?
+  end
+  strong_memoize_attr :job_token_policies_enabled?
 
   # Overridden for EE
   def licensed_ai_features_available?
@@ -3873,10 +3876,6 @@ class Project < ApplicationRecord
     return unless (previous_changes.keys & %w[description description_html cached_markdown_version]).any? && project_namespace.namespace_details.present?
 
     project_namespace.namespace_details.reset
-  end
-
-  def invalidate_namespace_cache
-    Namespaces::Descendants.expire_for([namespace_id])
   end
 
   # SyncEvents are created by PG triggers (with the function `insert_projects_sync_event`)

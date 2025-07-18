@@ -19,6 +19,7 @@ module Ci
 
       accepts_nested_attributes_for :metadata
 
+      delegate :timeout, to: :metadata, prefix: true, allow_nil: true
       delegate :interruptible, to: :metadata, prefix: false, allow_nil: true
       delegate :id_tokens, to: :metadata, allow_nil: true
       delegate :exit_code, to: :metadata, allow_nil: true
@@ -28,36 +29,10 @@ module Ci
       scope :with_project_and_metadata, -> do
         joins(:metadata).includes(:metadata).preload(:project)
       end
-
-      def self.any_with_exposed_artifacts?
-        found_exposed_artifacts = false
-
-        each_batch do |batch|
-          # We only load what we need for `has_exposed_artifacts?`
-          records = batch.select(:id, :partition_id, :options).to_a
-
-          ActiveRecord::Associations::Preloader.new(
-            records: records,
-            associations: :metadata,
-            scope: Ci::BuildMetadata.select(:build_id, :partition_id, :config_options)
-          ).call
-
-          next unless records.any?(&:has_exposed_artifacts?)
-
-          found_exposed_artifacts = true
-          break
-        end
-
-        found_exposed_artifacts
-      end
-
-      def self.select_with_exposed_artifacts
-        includes(:metadata, :job_artifacts_metadata, :project).select(&:has_exposed_artifacts?)
-      end
     end
 
     def has_exposed_artifacts?
-      options.dig(:artifacts, :expose_as).present?
+      !!metadata&.has_exposed_artifacts?
     end
 
     def ensure_metadata
@@ -87,6 +62,11 @@ module Ci
 
     def options=(value)
       write_metadata_attribute(:options, :config_options, value)
+
+      ensure_metadata.tap do |metadata|
+        # Store presence of exposed artifacts in build metadata to make it easier to query
+        metadata.has_exposed_artifacts = value&.dig(:artifacts, :expose_as).present?
+      end
     end
 
     def yaml_variables=(value)
@@ -109,18 +89,30 @@ module Ci
       ensure_metadata.id_tokens = value
     end
 
+    def enqueue_immediately?
+      if Feature.enabled?(:ci_redis_enqueue_immediately, project)
+        redis_state.enqueue_immediately?
+      else
+        !!options[:enqueue_immediately]
+      end
+    end
+
+    def set_enqueue_immediately!
+      if Feature.enabled?(:ci_redis_enqueue_immediately, project)
+        redis_state.enqueue_immediately = true
+      else
+        # ensures that even if `config_options: nil` in the database we set the
+        # new value correctly.
+        self.options = options.merge(enqueue_immediately: true)
+      end
+    end
+
     # TODO: Update this logic when column `p_ci_builds.debug_trace_enabled` is added.
     # See https://gitlab.com/gitlab-org/gitlab/-/merge_requests/194954#note_2574776849.
     def debug_trace_enabled?
       return true if degenerated?
 
       metadata&.debug_trace_enabled?
-    end
-
-    def timeout_value
-      # TODO: need to add the timeout to p_ci_builds later
-      # See https://gitlab.com/gitlab-org/gitlab/-/work_items/538183#note_2542611159
-      try(:timeout) || metadata&.timeout
     end
 
     private

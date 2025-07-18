@@ -84,8 +84,7 @@ module Types
 
     field :name, GraphQL::Types::String,
       null: false,
-      description: 'Name of the project without the namespace.',
-      scopes: [:api, :read_api, :ai_workflows]
+      description: 'Name of the project without the namespace.'
 
     field :name_with_namespace, GraphQL::Types::String,
       null: false,
@@ -93,8 +92,7 @@ module Types
 
     field :description, GraphQL::Types::String,
       null: true,
-      description: 'Short description of the project.',
-      scopes: [:api, :read_api, :ai_workflows]
+      description: 'Short description of the project.'
 
     field :tag_list, GraphQL::Types::String,
       null: true,
@@ -109,18 +107,15 @@ module Types
 
     field :http_url_to_repo, GraphQL::Types::String,
       null: true,
-      description: 'URL to connect to the project via HTTPS.',
-      scopes: [:api, :read_api, :ai_workflows]
+      description: 'URL to connect to the project via HTTPS.'
 
     field :ssh_url_to_repo, GraphQL::Types::String,
       null: true,
-      description: 'URL to connect to the project via SSH.',
-      scopes: [:api, :read_api, :ai_workflows]
+      description: 'URL to connect to the project via SSH.'
 
     field :web_url, GraphQL::Types::String,
       null: true,
-      description: 'Web URL of the project.',
-      scopes: [:api, :read_api, :ai_workflows]
+      description: 'Web URL of the project.'
 
     field :forks_count, GraphQL::Types::Int,
       null: false,
@@ -537,8 +532,7 @@ module Types
     field :alert_management_integrations, Types::AlertManagement::IntegrationType.connection_type,
       null: true,
       description: 'Integrations which can receive alerts for the project.',
-      resolver: Resolvers::AlertManagement::IntegrationsResolver,
-      deprecated: { reason: 'Use `alertManagementHttpIntegrations`', milestone: '18.2' }
+      resolver: Resolvers::AlertManagement::IntegrationsResolver
 
     field :alert_management_http_integrations, Types::AlertManagement::HttpIntegrationType.connection_type,
       null: true,
@@ -735,7 +729,6 @@ module Types
     field :languages, [Types::Projects::RepositoryLanguageType],
       null: true,
       description: "Programming languages used in the project.",
-      scopes: [:api, :read_api, :ai_workflows],
       calls_gitaly: true
 
     field :runners, Types::Ci::RunnerType.connection_type,

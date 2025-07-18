@@ -15,7 +15,6 @@ import { isScopedLabel } from '~/lib/utils/common_utils';
 import { isExternal, visitUrl } from '~/lib/utils/url_utility';
 import { __, n__, sprintf } from '~/locale';
 import IssuableAssignees from '~/issuable/components/issue_assignees.vue';
-import StatusBadge from '~/issuable/components/status_badge.vue';
 
 import timeagoMixin from '~/vue_shared/mixins/timeago';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
@@ -30,7 +29,6 @@ import {
   WORK_ITEM_TYPE_ENUM_ISSUE,
   WORK_ITEM_TYPE_NAME_TEST_CASE,
   WORK_ITEM_TYPE_ENUM_TEST_CASE,
-  METADATA_KEYS,
 } from '~/work_items/constants';
 import {
   isAssigneesWidget,
@@ -49,7 +47,6 @@ export default {
     GlFormCheckbox,
     GlSprintf,
     GlSkeletonLoader,
-    StatusBadge,
     IssuableAssignees,
     WorkItemTypeIcon,
     WorkItemPrefetch,
@@ -118,14 +115,6 @@ export default {
       required: false,
       default: false,
     },
-    hiddenMetadataKeys: {
-      type: Array,
-      required: false,
-      default: () => [],
-    },
-  },
-  constants: {
-    METADATA_KEYS,
   },
   computed: {
     issuableId() {
@@ -277,9 +266,6 @@ export default {
           this.issuable.assignees,
       );
     },
-    showDraftStatusBadge() {
-      return Boolean(this.isMergeRequest && this.isOpen && this.issuable.draft);
-    },
     statusBadgeVariant() {
       if (this.isMergeRequest && this.isClosed) {
         return 'danger';
@@ -421,29 +407,21 @@ export default {
     </gl-form-checkbox>
     <div class="issuable-main-info">
       <div data-testid="issuable-title" class="issue-title title">
-        <status-badge
-          v-if="showDraftStatusBadge"
-          :state="issuable.state"
-          :is-draft="issuable.draft"
-          issuable-type="merge_request"
-          class="gl-relative gl-top-2"
-          data-testid="issuable-draft-status-badge"
-        />
         <work-item-type-icon
           v-if="showWorkItemTypeIcon"
           class="gl-mr-2"
           :work-item-type="type"
           show-tooltip-on-hover
         />
-        <button
+        <span
           v-if="issuable.confidential"
           v-gl-tooltip
           :title="__('Confidential')"
-          class="button-reset gl-mr-2 gl-inline-block gl-w-5"
+          class="gl-mr-2 gl-inline-block gl-w-5"
           data-testid="confidential-icon-container"
         >
           <gl-icon name="eye-slash" />
-        </button>
+        </span>
         <span
           v-if="issuable.hidden"
           v-gl-tooltip
@@ -509,16 +487,14 @@ export default {
           <span class="issuable-authored gl-mr-3">
             <gl-sprintf v-if="author.name" :message="__('created %{timeAgo} by %{author}')">
               <template #timeAgo>
-                <button
+                <span
                   v-if="issuable.createdAt"
                   v-gl-tooltip.bottom
                   :title="tooltipTitle(issuable.createdAt)"
-                  :aria-label="tooltipTitle(issuable.createdAt)"
                   data-testid="issuable-created-at"
-                  class="button-reset gl-text-subtle"
                 >
                   {{ createdAt }}
-                </button>
+                </span>
               </template>
               <template #author>
                 <span v-if="externalAuthor" data-testid="external-author"
@@ -557,9 +533,7 @@ export default {
           <slot name="target-branch"></slot>
         </span>
         <p
-          v-if="
-            labels.length && !hiddenMetadataKeys.includes($options.constants.METADATA_KEYS.LABELS)
-          "
+          v-if="labels.length"
           role="group"
           :aria-label="__('Labels')"
           class="gl-mb-0 gl-mt-1 gl-flex gl-flex-wrap gl-gap-2"
@@ -584,27 +558,18 @@ export default {
       >
         <!-- eslint-disable-next-line @gitlab/vue-prefer-dollar-scopedslots -->
         <li v-if="$slots.status" data-testid="issuable-status" class="!gl-mr-0">
-          <button
+          <gl-badge
             v-if="!isOpen"
             v-gl-tooltip.top
+            :variant="statusBadgeVariant"
             :title="statusTooltip"
-            :aria-label="statusTooltip"
-            class="!gl-cursor-default gl-rounded-pill gl-border-none gl-bg-transparent gl-p-0"
           >
-            <gl-badge :variant="statusBadgeVariant">
-              <slot name="status"></slot>
-            </gl-badge>
-          </button>
+            <slot name="status"></slot>
+          </gl-badge>
           <slot v-else name="status"></slot>
         </li>
         <slot name="pipeline-status"></slot>
-        <li
-          v-if="
-            assignees.length &&
-            !hiddenMetadataKeys.includes($options.constants.METADATA_KEYS.ASSIGNEE)
-          "
-          class="!gl-mr-0"
-        >
+        <li v-if="assignees.length" class="!gl-mr-0">
           <issuable-assignees
             :assignees="assignees"
             :icon-size="16"
@@ -623,41 +588,27 @@ export default {
         </li>
         <slot name="discussions">
           <li
-            v-if="
-              showDiscussions &&
-              notesCount &&
-              !hiddenMetadataKeys.includes($options.constants.METADATA_KEYS.COMMENTS)
-            "
+            v-if="showDiscussions && notesCount"
             class="!gl-mr-0 gl-hidden sm:gl-inline-flex"
             data-testid="issuable-comments"
           >
-            <button
+            <span
               v-gl-tooltip
               :title="__('Comments')"
-              class="button-reset gl-flex gl-items-center !gl-text-inherit"
+              class="gl-flex gl-items-center !gl-text-inherit"
             >
               <gl-icon name="comments" class="gl-mr-2" />
               {{ notesCount }}
-            </button>
+            </span>
           </li>
           <li v-else-if="detailLoading" class="!gl-mr-0">
             <gl-skeleton-loader :width="30" :lines="1" equal-width-lines />
           </li>
         </slot>
-        <li
-          v-if="!hiddenMetadataKeys.includes($options.constants.METADATA_KEYS.POPULARITY)"
-          class="!gl-mr-0 [&:not(:has(li))]:gl-hidden"
-        >
+        <li class="!gl-mr-0 [&:not(:has(li))]:gl-hidden">
           <slot name="statistics"></slot>
         </li>
-        <li
-          v-if="
-            isOpen &&
-            hasBlockingRelationships &&
-            !hiddenMetadataKeys.includes($options.constants.METADATA_KEYS.BLOCKED)
-          "
-          class="!gl-mr-0 empty:gl-hidden"
-        >
+        <li v-if="isOpen && hasBlockingRelationships" class="!gl-mr-0 empty:gl-hidden">
           <work-item-relationship-icons
             :work-item-type="type"
             :work-item-full-path="workItemFullPath"
@@ -676,16 +627,15 @@ export default {
         class="gl-hidden sm:gl-flex sm:gl-flex-col sm:gl-items-end md:gl-flex-row md:gl-items-center"
       >
         <slot name="health-status"></slot>
-        <button
+        <span
           v-if="timestamp"
           v-gl-tooltip.bottom
+          class="gl-text-subtle sm:gl-inline-block"
           :title="tooltipTitle(timestamp)"
-          :aria-label="tooltipTitle(timestamp)"
-          class="button-reset gl-text-subtle sm:gl-inline-block"
           data-testid="issuable-timestamp"
         >
           {{ formattedTimestamp }}
-        </button>
+        </span>
       </div>
     </div>
   </li>

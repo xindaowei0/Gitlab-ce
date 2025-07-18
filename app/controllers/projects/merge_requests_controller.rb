@@ -34,11 +34,8 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
   before_action :authenticate_user!, only: [:assign_related_issues]
   before_action :check_user_can_push_to_source_branch!, only: [:rebase]
 
-  before_action only: [:index, :show] do
-    push_frontend_feature_flag(:show_merge_request_status_draft, current_user)
-  end
-
   before_action only: [:show, :diffs, :rapid_diffs, :reports] do
+    push_frontend_feature_flag(:mr_experience_survey, project)
     push_frontend_feature_flag(:mr_pipelines_graphql, project)
     push_frontend_feature_flag(:notifications_todos_buttons, current_user)
     push_frontend_feature_flag(:mr_review_batch_submit, current_user)
@@ -60,7 +57,6 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
   feature_category :code_testing, [:accessibility_reports]
   feature_category :infrastructure_as_code, [:terraform_reports]
   feature_category :continuous_integration, [:pipeline_status, :pipelines, :exposed_artifacts]
-  feature_category :continuous_delivery, [:ci_environments_status]
 
   urgency :high, [:export_csv]
   urgency :low, [
@@ -523,6 +519,13 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
   end
 
   def merge!
+    # Disable the CI check if auto_merge_strategy is specified since we have
+    # to wait until CI completes to know
+    skipped_checks = @merge_request.skipped_mergeable_checks(
+      auto_merge_requested: auto_merge_requested?,
+      auto_merge_strategy: params[:auto_merge_strategy]
+    )
+
     return :failed unless @merge_request.mergeable?(**skipped_checks)
 
     squashing = params.fetch(:squash, false)
@@ -546,7 +549,7 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
         AutoMergeService.new(project, current_user, merge_params)
           .execute(
             merge_request,
-            auto_merge_strategy
+            params[:auto_merge_strategy] || merge_request.default_auto_merge_strategy
           )
       end
     else
@@ -708,22 +711,9 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
   end
 
   def rapid_diffs_page_enabled?
-    ::Feature.enabled?(:rapid_diffs_on_mr_show, current_user, type: :wip) &&
+    ::Feature.enabled?(:rapid_diffs, current_user, type: :beta) &&
+      ::Feature.enabled?(:rapid_diffs_on_mr_show, current_user, type: :wip) &&
       params[:rapid_diffs] == 'true'
-  end
-
-  def skipped_checks
-    if auto_merge_requested?
-      @merge_request.skipped_mergeable_checks(
-        auto_merge_strategy: auto_merge_strategy
-      )
-    else
-      {}
-    end
-  end
-
-  def auto_merge_strategy
-    params[:auto_merge_strategy] || merge_request.default_auto_merge_strategy
   end
 end
 

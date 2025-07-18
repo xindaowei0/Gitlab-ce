@@ -52,6 +52,10 @@ module Gitlab
           end
         end
 
+        def enabled?
+          true
+        end
+
         def app_id
           if Gitlab::CurrentSettings.snowplow_enabled?
             Gitlab::CurrentSettings.snowplow_app_id
@@ -88,13 +92,11 @@ module Gitlab
         end
 
         def product_usage_event_app_id
-          app_id = if ::Gitlab::CurrentSettings.gitlab_dedicated_instance?
-                     DEDICATED_APP_ID
-                   else
-                     SELF_MANAGED_APP_ID
-                   end
-
-          Gitlab::Tracking::Destinations::DestinationConfiguration.non_production_environment? ? "#{app_id}_staging" : app_id
+          if ::Gitlab::CurrentSettings.gitlab_dedicated_instance?
+            DEDICATED_APP_ID
+          else
+            SELF_MANAGED_APP_ID
+          end
         end
 
         def disable_product_usage_event_logging?

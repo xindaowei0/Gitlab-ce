@@ -24,9 +24,9 @@
     -# using label produces better results in VoiceOver than labelledby + hidden h2
     %section.rd-app-content{ aria: { label: content_label } }
       .rd-app-content-header{ data: { hidden_files_warning: true } }
-      - if empty_state_visible?
+      - if empty_diff? && !lazy?
         = render RapidDiffs::EmptyStateComponent.new
-      .rd-app-code-theme.code.code-syntax-highlight-theme
+      .rd-app-code-theme.code{ class: helpers.user_color_scheme }
         .rd-app-diffs-list
           -# performance optimization: using a sibling element to cover diffs list is faster than changing opacity on the parent
           .rd-app-diffs-list-loading-overlay{ data: { diffs_overlay: true } }
@@ -38,11 +38,10 @@
               = javascript_tag nonce: content_security_policy_nonce do
                 :plain
                   requestAnimationFrame(() => { window.performance.mark('rapid-diffs-first-diff-file-shown') })
-              - unless empty_state_visible?
-                - if diffs_list?
-                  = diffs_list
-                - else
-                  = render RapidDiffs::DiffFileComponent.with_collection(diffs_slice, parallel_view: parallel_view?)
+              - if diffs_list?
+                = diffs_list
+              - elsif !empty_diff?
+                = render RapidDiffs::DiffFileComponent.with_collection(diffs_slice, parallel_view: parallel_view?)
               - if diffs_stream_url
                 %div{ data: { stream_remaining_diffs: true } }
               - else

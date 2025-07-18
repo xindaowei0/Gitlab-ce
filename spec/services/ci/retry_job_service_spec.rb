@@ -183,29 +183,15 @@ RSpec.describe Ci::RetryJobService, :clean_gitlab_redis_shared_state, feature_ca
       end
     end
 
-    context 'when the pipeline is a child pipeline and the bridge uses a strategy' do
+    context 'when the pipeline is a child pipeline and the bridge uses strategy:depend' do
       let!(:parent_pipeline) { create(:ci_pipeline, project: project) }
+      let!(:bridge) { create(:ci_bridge, :strategy_depend, pipeline: parent_pipeline, status: 'success') }
+      let!(:source_pipeline) { create(:ci_sources_pipeline, pipeline: pipeline, source_job: bridge) }
 
-      context 'when the strategy is strategy:depend' do
-        it 'marks the source bridge as pending' do
-          bridge = create(:ci_bridge, :strategy_depend, pipeline: parent_pipeline, status: 'success')
-          create(:ci_sources_pipeline, pipeline: pipeline, source_job: bridge)
+      it 'marks the source bridge as pending' do
+        service.execute(job)
 
-          service.execute(job)
-
-          expect(bridge.reload).to be_pending
-        end
-      end
-
-      context 'when the strategy is strategy:mirror' do
-        it 'marks the source bridge as pending' do
-          bridge = create(:ci_bridge, :strategy_mirror, pipeline: parent_pipeline, status: 'success')
-          create(:ci_sources_pipeline, pipeline: pipeline, source_job: bridge)
-
-          service.execute(job)
-
-          expect(bridge.reload).to be_pending
-        end
+        expect(bridge.reload).to be_pending
       end
     end
   end
@@ -566,6 +552,37 @@ RSpec.describe Ci::RetryJobService, :clean_gitlab_redis_shared_state, feature_ca
         end
 
         it_behaves_like 'checks enqueue_immediately?'
+      end
+
+      context 'with ci_redis_enqueue_immediately disabled' do
+        before do
+          stub_feature_flags(ci_redis_enqueue_immediately: false)
+        end
+
+        let!(:job) do
+          create(:ci_build, *[trait].compact, :failed, pipeline: pipeline, ci_stage: stage)
+        end
+
+        where(:trait, :enqueue_immediately) do
+          nil                | false
+          :manual            | true
+          :expired_scheduled | true
+        end
+
+        with_them do
+          it 'retries the given job but not the other manual/scheduled jobs' do
+            expect { subject }
+              .to change { Ci::Build.count }.by(1)
+              .and not_change { test_manual_build.reload.status }
+              .and not_change { subsequent_manual_build.reload.status }
+              .and not_change { test_scheduled_build.reload.status }
+              .and not_change { subsequent_scheduled_build.reload.status }
+
+            expect(new_job).to be_pending
+          end
+
+          it_behaves_like 'checks enqueue_immediately?'
+        end
       end
     end
   end

@@ -13,7 +13,7 @@ import IssuableAssignees from '~/issuable/components/issue_assignees.vue';
 
 import { localeDateFormat } from '~/lib/utils/datetime/locale_dateformat';
 import { mockBlockedByLinkedItem as mockLinkedItems } from 'jest/work_items/mock_data';
-import { mockIssuable, mockDraftIssuable, mockRegularLabel } from '../mock_data';
+import { mockIssuable, mockRegularLabel } from '../mock_data';
 
 const createComponent = ({
   hasScopedLabelsFeature = false,
@@ -25,7 +25,6 @@ const createComponent = ({
   isActive = false,
   preventRedirect = false,
   fullPath = 'gitlab-org/issuable-project-path',
-  hiddenMetadataKeys = [],
 } = {}) =>
   shallowMount(IssuableItem, {
     propsData: {
@@ -38,7 +37,6 @@ const createComponent = ({
       isActive,
       preventRedirect,
       fullPath,
-      hiddenMetadataKeys,
     },
     slots,
     stubs: {
@@ -78,7 +76,6 @@ describe('IssuableItem', () => {
   const findRelationshipIcons = () => wrapper.findComponent(WorkItemRelationshipIcons);
   const findIssuableTitleLink = () => wrapper.findByTestId('issuable-title-link');
   const findIssuableCardLinkOverlay = () => wrapper.findByTestId('issuable-card-link-overlay');
-  const findDraftStatusBadge = () => wrapper.findByTestId('issuable-draft-status-badge');
 
   describe('computed', () => {
     describe('author', () => {
@@ -581,10 +578,9 @@ describe('IssuableItem', () => {
         });
         const statusEl = findStatusEl();
         const statusBadge = statusEl.findComponent(GlBadge);
-        const statusBadgeWrapper = statusEl.find('button');
 
         expect(statusBadge.exists()).toBe(true);
-        expect(statusBadgeWrapper.attributes('title')).toBe('January 1, 2000 at 12:00:00 AM GMT');
+        expect(statusBadge.attributes('title')).toBe('January 1, 2000 at 12:00:00 AM GMT');
       });
 
       it('does not render a tooltip if the issuable doesn\t have a mergedAt value', () => {
@@ -601,10 +597,9 @@ describe('IssuableItem', () => {
         });
         const statusEl = findStatusEl();
         const statusBadge = statusEl.findComponent(GlBadge);
-        const statusBadgeWrapper = statusEl.find('button');
 
         expect(statusBadge.exists()).toBe(true);
-        expect(statusBadgeWrapper.attributes('title')).toBe('');
+        expect(statusBadge.attributes('title')).toBe('');
       });
 
       it('renders issuable status without badge if open', () => {
@@ -722,82 +717,6 @@ describe('IssuableItem', () => {
       expect(findIssuableTitleLink().attributes().id).toBe(
         `listItem-${'gitlab-org/test-project-path'}/${getIdFromGraphQLId(mockIssuable.id)}`,
       );
-    });
-
-    describe('when passed hiddenMetadataKeys', () => {
-      describe('labels visibility with hiddenMetadataKeys', () => {
-        it('shows labels when not in hiddenMetadataKeys', () => {
-          wrapper = createComponent({
-            hiddenMetadataKeys: [],
-          });
-
-          const labelsEl = wrapper.findAllComponents(GlLabel);
-          expect(labelsEl).toHaveLength(mockLabels.length);
-        });
-
-        it('hides labels when "labels" is in hiddenMetadataKeys', () => {
-          wrapper = createComponent({
-            hiddenMetadataKeys: ['labels'],
-          });
-
-          const labelsEl = wrapper.findAllComponents(GlLabel);
-          expect(labelsEl).toHaveLength(0);
-        });
-      });
-
-      describe('assignees visibility with hiddenMetadataKeys', () => {
-        it('shows assignees when not in hiddenMetadataKeys', () => {
-          wrapper = createComponent({
-            hiddenMetadataKeys: [],
-          });
-
-          const assigneesEl = wrapper.findComponent(IssuableAssignees);
-          expect(assigneesEl.exists()).toBe(true);
-        });
-
-        it('hides assignees when "assignee" is in hiddenMetadataKeys', () => {
-          wrapper = createComponent({
-            hiddenMetadataKeys: ['assignee'],
-          });
-
-          const assigneesEl = wrapper.findComponent(IssuableAssignees);
-          expect(assigneesEl.exists()).toBe(false);
-        });
-      });
-
-      describe('blocking relationships visibility with hiddenMetadataKeys', () => {
-        it('shows relationship icons when not in hiddenMetadataKeys and conditions are met', async () => {
-          const issuableWithLinkedItems = {
-            ...mockIssuable,
-            widgets: [mockLinkedItems],
-            isOpen: true,
-            hasBlockingRelationships: true,
-          };
-          wrapper = createComponent({
-            issuable: issuableWithLinkedItems,
-            hiddenMetadataKeys: [],
-          });
-          await waitForPromises();
-
-          expect(findRelationshipIcons().exists()).toBe(true);
-        });
-
-        it('hides relationship icons when "blocked" is in hiddenMetadataKeys', async () => {
-          const issuableWithLinkedItems = {
-            ...mockIssuable,
-            widgets: [mockLinkedItems],
-            isOpen: true,
-            hasBlockingRelationships: true,
-          };
-          wrapper = createComponent({
-            issuable: issuableWithLinkedItems,
-            hiddenMetadataKeys: ['blocked'],
-          });
-          await waitForPromises();
-
-          expect(findRelationshipIcons().exists()).toBe(false);
-        });
-      });
     });
   });
 
@@ -949,19 +868,6 @@ describe('IssuableItem', () => {
           expect(visitUrl).toHaveBeenCalledWith(item.webUrl);
         });
       });
-    });
-  });
-
-  it('renders draft status for draft merge requests', () => {
-    wrapper = createComponent({
-      issuable: mockDraftIssuable,
-    });
-
-    expect(findDraftStatusBadge().exists()).toBe(true);
-    expect(findDraftStatusBadge().props()).toMatchObject({
-      state: 'opened',
-      isDraft: true,
-      issuableType: 'merge_request',
     });
   });
 });

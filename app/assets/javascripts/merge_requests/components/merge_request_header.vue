@@ -1,5 +1,6 @@
 <script>
-import { mapState } from 'pinia';
+// eslint-disable-next-line no-restricted-imports
+import { mapGetters } from 'vuex';
 import HiddenBadge from '~/issuable/components/hidden_badge.vue';
 import LockedBadge from '~/issuable/components/locked_badge.vue';
 import StatusBadge from '~/issuable/components/status_badge.vue';
@@ -8,7 +9,6 @@ import { fetchPolicies } from '~/lib/graphql';
 import ConfidentialityBadge from '~/vue_shared/components/confidentiality_badge.vue';
 import ImportedBadge from '~/vue_shared/components/imported_badge.vue';
 import { badgeState } from '~/merge_requests/badge_state';
-import { useNotes } from '~/notes/store/legacy_notes';
 
 export default {
   TYPE_ISSUE,
@@ -38,11 +38,6 @@ export default {
       required: false,
       default: false,
     },
-    isDraft: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     if (!this.iid) {
@@ -58,7 +53,7 @@ export default {
     return badgeState;
   },
   computed: {
-    ...mapState(useNotes, ['getNoteableData']),
+    ...mapGetters(['getNoteableData']),
     isLocked() {
       return this.getNoteableData.discussion_locked;
     },
@@ -99,7 +94,6 @@ export default {
       class="gl-mr-2 gl-self-center"
       :issuable-type="$options.TYPE_MERGE_REQUEST"
       :state="state"
-      :is-draft="isDraft"
     />
     <confidentiality-badge
       v-if="isConfidential"

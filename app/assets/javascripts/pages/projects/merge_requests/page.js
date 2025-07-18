@@ -4,6 +4,7 @@ import initMrNotes from 'ee_else_ce/mr_notes';
 import { start as startCodeReviewMessaging } from '~/code_review/signals';
 import diffsEventHub from '~/diffs/event_hub';
 import { EVT_MR_DIFF_GENERATED } from '~/diffs/constants';
+import store from '~/mr_notes/stores';
 import initSidebarBundle from '~/sidebar/sidebar_bundle';
 import { apolloProvider } from '~/graphql_shared/issuable_client';
 import { parseBoolean } from '~/lib/utils/common_utils';
@@ -43,7 +44,6 @@ const initMrStickyHeader = () => {
       sourceProjectPath,
       blocksMerge,
       imported,
-      isDraft,
     } = parsedData;
 
     tabData.tabs = tabs;
@@ -52,6 +52,7 @@ const initMrStickyHeader = () => {
     new Vue({
       el,
       name: 'MergeRequestStickyHeaderRoot',
+      store,
       pinia,
       apolloProvider,
       components: {
@@ -72,7 +73,6 @@ const initMrStickyHeader = () => {
           props: {
             tabs: tabData.tabs,
             isImported: parseBoolean(imported),
-            isDraft: parseBoolean(isDraft),
           },
         });
       },
@@ -89,6 +89,7 @@ const initReviewDrawer = () => {
   new Vue({
     el,
     pinia,
+    store,
     apolloProvider,
     provide: {
       newCommentTemplatePaths: JSON.parse(el.dataset.newCommentTemplatePaths),
@@ -102,7 +103,7 @@ const initReviewDrawer = () => {
 
 export function initMrPage(createRapidDiffsApp) {
   initMrNotes(createRapidDiffsApp);
-  initShow();
+  initShow(store, pinia);
   initMrMoreDropdown();
   startCodeReviewMessaging({ signalBus: diffsEventHub });
 
@@ -124,7 +125,7 @@ export function initMrPage(createRapidDiffsApp) {
   });
 
   requestIdleCallback(() => {
-    initSidebarBundle();
+    initSidebarBundle(store, pinia);
     initMrStickyHeader();
     initReviewDrawer();
   });

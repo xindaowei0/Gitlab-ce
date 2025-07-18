@@ -2,7 +2,7 @@
 
 require "spec_helper"
 
-RSpec.describe "User creates issue", :js, feature_category: :team_planning do
+RSpec.describe "User creates issue", feature_category: :team_planning do
   include DropzoneHelper
   include ListboxHelpers
 
@@ -23,12 +23,16 @@ RSpec.describe "User creates issue", :js, feature_category: :team_planning do
       sign_out(:user)
     end
 
-    it "redirects to signin then back to new issue after signin" do
+    it "redirects to signin then back to new issue after signin", :js do
       create(:issue, project: project)
 
       visit project_issues_path(project)
 
-      click_link 'New item'
+      wait_for_all_requests
+
+      page.within ".nav-controls" do
+        click_link "New issue"
+      end
 
       expect(page).to have_current_path new_user_session_path, ignore_query: true
 
@@ -38,7 +42,7 @@ RSpec.describe "User creates issue", :js, feature_category: :team_planning do
     end
   end
 
-  context "when signed in as guest" do
+  context "when signed in as guest", :js do
     before do
       project.add_guest(user)
       sign_in(user)
@@ -55,7 +59,7 @@ RSpec.describe "User creates issue", :js, feature_category: :team_planning do
           .and have_content("Labels")
           .and have_content("Milestone")
           .and have_content("Dates")
-          .and have_unchecked_field("Turn on confidentiality: Limit visibility to project members with at least the Planner role.")
+          .and have_unchecked_field("This issue is confidential and should only be visible to users having at least the Planner role")
       end
     end
 
@@ -110,7 +114,7 @@ RSpec.describe "User creates issue", :js, feature_category: :team_planning do
       end
     end
 
-    context 'with due date' do
+    context 'with due date', :js do
       it 'saves with due date' do
         visit(new_project_issue_path(project))
 
@@ -130,7 +134,7 @@ RSpec.describe "User creates issue", :js, feature_category: :team_planning do
       end
     end
 
-    context 'dropzone upload file' do
+    context 'dropzone upload file', :js do
       before do
         visit new_project_issue_path(project)
       end
@@ -204,7 +208,7 @@ RSpec.describe "User creates issue", :js, feature_category: :team_planning do
       end
     end
 
-    context 'suggestions' do
+    context 'suggestions', :js do
       it 'displays list of related issues' do
         visit(new_project_issue_path(project))
 
@@ -220,7 +224,7 @@ RSpec.describe "User creates issue", :js, feature_category: :team_planning do
       end
     end
 
-    it 'clears local storage after creating a new issue' do
+    it 'clears local storage after creating a new issue', :js do
       2.times do
         visit new_project_issue_path(project)
 
@@ -234,7 +238,7 @@ RSpec.describe "User creates issue", :js, feature_category: :team_planning do
       end
     end
 
-    it 'clears local storage after cancelling a new issue creation' do
+    it 'clears local storage after cancelling a new issue creation', :js do
       2.times do
         visit new_project_issue_path(project)
 
@@ -250,7 +254,7 @@ RSpec.describe "User creates issue", :js, feature_category: :team_planning do
     end
   end
 
-  context 'when signed in as reporter' do
+  context 'when signed in as reporter', :js do
     let_it_be(:project) { create(:project) }
 
     before_all do
@@ -275,7 +279,7 @@ RSpec.describe "User creates issue", :js, feature_category: :team_planning do
     end
   end
 
-  context 'when signed in as a maintainer' do
+  context 'when signed in as a maintainer', :js do
     let_it_be(:project) { create(:project) }
 
     before_all do
@@ -294,8 +298,6 @@ RSpec.describe "User creates issue", :js, feature_category: :team_planning do
     it_behaves_like 'rich text editor - links'
     it_behaves_like 'rich text editor - media'
     it_behaves_like 'rich text editor - selection'
-
-    it_behaves_like 'embedded views (GLQL)'
   end
 
   context "when signed in as user with special characters in their name" do
@@ -308,7 +310,7 @@ RSpec.describe "User creates issue", :js, feature_category: :team_planning do
       visit(new_project_issue_path(project))
     end
 
-    it "will correctly escape user names with an apostrophe when clicking 'Assign to me'" do
+    it "will correctly escape user names with an apostrophe when clicking 'Assign to me'", :js do
       click_button 'assign yourself'
 
       expect(page).to have_content(user_special.name)
