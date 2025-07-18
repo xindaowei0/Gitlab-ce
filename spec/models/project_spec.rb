@@ -9493,6 +9493,16 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
+  describe '#glql_integration_feature_flag_enabled?' do
+    let_it_be(:group_project) { create(:project, :in_subgroup) }
+
+    it_behaves_like 'checks parent group and self feature flag' do
+      let(:feature_flag_method) { :glql_integration_feature_flag_enabled? }
+      let(:feature_flag) { :glql_integration }
+      let(:subject_project) { group_project }
+    end
+  end
+
   describe '#glql_load_on_click_feature_flag_enabled?' do
     let_it_be(:group_project) { create(:project, :in_subgroup) }
 
@@ -10246,6 +10256,24 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       end
 
       expect(project.container_registry_protection_tag_rules).to have_received(:for_actions_and_access).with(%w[push], :maintainer).once
+    end
+  end
+
+  describe '#job_token_policies_enabled?' do
+    let_it_be(:project) { build_stubbed(:project) }
+
+    subject { project.job_token_policies_enabled? }
+
+    where(:setting_enabled) { [true, false] }
+
+    before do
+      project.clear_memoization(:job_token_policies_enabled?)
+      allow(project).to receive_message_chain(:namespace, :root_ancestor, :namespace_settings,
+        :job_token_policies_enabled?).and_return(setting_enabled)
+    end
+
+    with_them do
+      it { is_expected.to eq(setting_enabled) }
     end
   end
 

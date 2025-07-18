@@ -2,14 +2,11 @@
 
 require_relative "test_selector"
 require_relative "changed_files"
-require_relative "mapping_fetcher"
 
 require_relative "../helpers/file_handler"
 require_relative "../events/track_pipeline_events"
-require_relative "../find_changes"
 
 require "logger"
-require "tmpdir"
 
 module Tooling
   module PredictiveTests
@@ -24,8 +21,15 @@ module Tooling
       STRATEGIES = [:coverage, :described_class].freeze
       TEST_TYPE = "backend"
 
-      def initialize(rspec_all_failed_tests_file:, output_dir: nil)
+      def initialize(
+        rspec_all_failed_tests_file:,
+        crystalball_mapping_dir:,
+        frontend_fixtures_mapping_file:,
+        output_dir: nil
+      )
         @rspec_all_failed_tests_file = rspec_all_failed_tests_file
+        @crystalball_mapping_dir = crystalball_mapping_dir
+        @frontend_fixtures_mapping_file = frontend_fixtures_mapping_file
         @output_dir = output_dir
         @logger = Logger.new($stdout, progname: "rspec predictive testing")
       end
@@ -36,6 +40,7 @@ module Tooling
       def execute
         STRATEGIES.each do |strategy|
           logger.info("Running metrics export for '#{strategy}' strategy ...")
+          create_test_list!(strategy)
           generate_and_record_metrics(strategy)
         rescue StandardError => e
           logger.error("Failed to export test metrics for strategy '#{strategy}': #{e.message}")
@@ -45,7 +50,7 @@ module Tooling
 
       private
 
-      attr_reader :rspec_all_failed_tests_file, :logger
+      attr_reader :rspec_all_failed_tests_file, :crystalball_mapping_dir, :frontend_fixtures_mapping_file, :logger
 
       # Project root folder
       #
@@ -77,28 +82,7 @@ module Tooling
       #
       # @return [String]
       def changed_files
-        @changed_files ||= ChangedFiles.fetch(
-          changes: Tooling::FindChanges.new(
-            from: :api,
-            frontend_fixtures_mapping_pathname: frontend_fixtures_mapping_file
-          ).execute
-        )
-      end
-
-      # Mapping file fetcher
-      #
-      # @return [MappingFetcher]
-      def mapping_fetcher
-        @mapping_fetcher ||= Tooling::PredictiveTests::MappingFetcher.new(logger: logger)
-      end
-
-      # Frontend fixtures mapping file
-      #
-      # @return [String]
-      def frontend_fixtures_mapping_file
-        @frontend_fixtures_mapping_file ||= File.join(Dir.tmpdir, "frontend_fixtures_mapping.json").tap do |file|
-          mapping_fetcher.fetch_frontend_fixtures_mappings(file)
-        end
+        @changed_files ||= ChangedFiles.fetch(frontend_fixtures_file: frontend_fixtures_mapping_file)
       end
 
       # Mapping file path for specific strategy
@@ -106,7 +90,7 @@ module Tooling
       # @param strategy [Symbol]
       # @return [String]
       def mapping_file_path(strategy)
-        File.join(Dir.tmpdir, strategy.to_s, "mapping.json")
+        File.join(crystalball_mapping_dir, strategy.to_s, "mapping.json")
       end
 
       # Strategy specific matching rspec tests file path
@@ -126,16 +110,18 @@ module Tooling
         File.join(output_path, strategy.to_s, *args)
       end
 
-      # Predictive spec list selector
+      # Create selected test list using specific strategy mapping
       #
       # @param strategy [Symbol]
-      # @return [TestSelector]
-      def test_selector(strategy)
+      # @return [void]
+      def create_test_list!(strategy)
         Tooling::PredictiveTests::TestSelector.new(
           changed_files: changed_files,
           rspec_test_mapping_path: mapping_file_path(strategy),
+          rspec_matching_test_files_path: matching_rspec_test_files_path(strategy),
+          rspec_matching_js_files_path: path_for_strategy(strategy, "js_matching_files.txt"),
           rspec_mappings_limit_percentage: nil # always return all tests in the mapping
-        )
+        ).execute
       end
 
       # Create, save and export metrics for selected RSpec tests for specific strategy
@@ -145,10 +131,8 @@ module Tooling
       def generate_and_record_metrics(strategy)
         logger.info("Generating metrics for mapping strategy '#{strategy}' ...")
 
-        # fetch crystalball mappings for specific strategy
-        fetch_crystalball_mappings!(strategy)
         # based on the predictive test selection strategy
-        predicted_test_files = test_selector(strategy).rspec_spec_list
+        predicted_test_files = read_array_from_file(matching_rspec_test_files_path(strategy))
         # actual failed tests from tier-3 run
         failed_test_files = read_array_from_file(rspec_all_failed_tests_file)
         # crystalball mapping file
@@ -166,14 +150,6 @@ module Tooling
         send_metrics_events(metrics, strategy)
 
         logger.info("Metrics generation completed for strategy '#{strategy}'")
-      end
-
-      # Fetch crystalball mappings
-      #
-      # @param strategy [Symbol]
-      # @return [void]
-      def fetch_crystalball_mappings!(strategy)
-        mapping_fetcher.fetch_rspec_mappings(mapping_file_path(strategy), type: strategy)
       end
 
       # Create metrics hash with all calculated metrics based on crystalball mapping and selected test strategy

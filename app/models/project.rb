@@ -299,7 +299,6 @@ class Project < ApplicationRecord
     class_name: 'Packages::Debian::ProjectDistribution',
     dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
   has_many :npm_metadata_caches, class_name: 'Packages::Npm::MetadataCache'
-  has_many :helm_metadata_caches, class_name: 'Packages::Helm::MetadataCache'
   has_one :packages_cleanup_policy, class_name: 'Packages::Cleanup::Policy', inverse_of: :project
   has_many :package_protection_rules,
     class_name: 'Packages::Protection::Rule',
@@ -3458,6 +3457,10 @@ class Project < ApplicationRecord
       licensed_feature_available?(:work_item_status)
   end
 
+  def glql_integration_feature_flag_enabled?
+    group&.glql_integration_feature_flag_enabled? || Feature.enabled?(:glql_integration, self)
+  end
+
   def glql_load_on_click_feature_flag_enabled?
     group&.glql_load_on_click_feature_flag_enabled? || Feature.enabled?(:glql_load_on_click, self)
   end
@@ -3622,6 +3625,11 @@ class Project < ApplicationRecord
       container_registry_protection_tag_rules.for_actions_and_access([action], access_level).exists?
     end
   end
+
+  def job_token_policies_enabled?
+    namespace.root_ancestor.namespace_settings&.job_token_policies_enabled?
+  end
+  strong_memoize_attr :job_token_policies_enabled?
 
   # Overridden for EE
   def licensed_ai_features_available?

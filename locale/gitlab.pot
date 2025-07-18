@@ -1146,7 +1146,7 @@ msgstr ""
 msgid "%{linkStart}Advanced search%{linkEnd} is enabled."
 msgstr ""
 
-msgid "%{linkStart}Embedded view%{linkEnd} powered by GLQL"
+msgid "%{linkStart}View%{linkEnd} powered by GLQL"
 msgstr ""
 
 msgid "%{link_start}Communication Preference Center%{link_end}."
@@ -1338,6 +1338,9 @@ msgid "%{resolvedDiscussionsCount} of %{resolvableDiscussionsCount} thread resol
 msgid_plural "%{resolvedDiscussionsCount} of %{resolvableDiscussionsCount} threads resolved"
 msgstr[0] ""
 msgstr[1] ""
+
+msgid "%{resourceType} has successfully been restored to an active state. You'll are now able to modify its contents and settings again."
+msgstr ""
 
 msgid "%{retryButtonStart}Try again%{retryButtonEnd} or %{newFileButtonStart}attach a new file%{newFileButtonEnd}."
 msgstr ""
@@ -2391,9 +2394,6 @@ msgstr ""
 msgid "AICatalog|AI Catalog"
 msgstr ""
 
-msgid "AICatalog|Agent"
-msgstr ""
-
 msgid "AICatalog|Agents"
 msgstr ""
 
@@ -2425,12 +2425,6 @@ msgid "AICatalog|Edit agent"
 msgstr ""
 
 msgid "AICatalog|Failed to run agent."
-msgstr ""
-
-msgid "AICatalog|Flow"
-msgstr ""
-
-msgid "AICatalog|Flows"
 msgstr ""
 
 msgid "AICatalog|Get started with the AI Catalog"
@@ -6054,7 +6048,7 @@ msgstr ""
 msgid "AiPowered|Failed to disable GitLab Duo Workflow."
 msgstr ""
 
-msgid "AiPowered|Failed to enable GitLab Duo Agent Platform."
+msgid "AiPowered|Failed to enable GitLab Duo Workflow."
 msgstr ""
 
 msgid "AiPowered|Features are available. However, any group, subgroup, or project can turn them off."
@@ -6070,12 +6064,6 @@ msgid "AiPowered|Get started with GitLab Duo"
 msgstr ""
 
 msgid "AiPowered|Get started with GitLab Duo Core"
-msgstr ""
-
-msgid "AiPowered|GitLab Duo Agent Platform is now on for the instance and the service account (%{accountId}) was created. To use Agent Platform in your groups, you must turn on AI features for specific groups."
-msgstr ""
-
-msgid "AiPowered|GitLab Duo Agent Platform is now on for the instance. To use Agent Platform in your groups, you must turn on AI features for specific groups."
 msgstr ""
 
 msgid "AiPowered|GitLab Duo Chat conversation expiration"
@@ -6097,6 +6085,12 @@ msgid "AiPowered|GitLab Duo Workflow"
 msgstr ""
 
 msgid "AiPowered|GitLab Duo Workflow has successfully been turned off."
+msgstr ""
+
+msgid "AiPowered|GitLab Duo Workflow is now on for the instance and the service account (%{accountId}) was created. To use Workflow in your groups, you must turn on AI features for specific groups."
+msgstr ""
+
+msgid "AiPowered|GitLab Duo Workflow is now on for the instance. To use Workflow in your groups, you must turn on AI features for specific groups."
 msgstr ""
 
 msgid "AiPowered|GitLab Duo availability"
@@ -7210,7 +7204,7 @@ msgstr ""
 msgid "An error occurred restoring this group. Please refresh the page to try again."
 msgstr ""
 
-msgid "An error occurred when trying to display this embedded view:"
+msgid "An error occurred when trying to display this GLQL view:"
 msgstr ""
 
 msgid "An error occurred when updating the title"
@@ -7220,6 +7214,9 @@ msgid "An error occurred while adding approvers"
 msgstr ""
 
 msgid "An error occurred while adding formatted title for epic"
+msgstr ""
+
+msgid "An error occurred while archiving the %{resourceType}. Please refresh the page an try again."
 msgstr ""
 
 msgid "An error occurred while checking group path. Please refresh and try again."
@@ -7486,9 +7483,6 @@ msgstr ""
 msgid "An error occurred while searching for labels, please try again."
 msgstr ""
 
-msgid "An error occurred while subscribing to this page. Please try again later."
-msgstr ""
-
 msgid "An error occurred while triggering the job."
 msgstr ""
 
@@ -7513,7 +7507,7 @@ msgstr ""
 msgid "An error occurred while trying to update the registry: '%{error_message}'."
 msgstr ""
 
-msgid "An error occurred while unsubscribing from this page. Please try again later."
+msgid "An error occurred while unarchiving the %{resourceType}. Please refresh the page an try again."
 msgstr ""
 
 msgid "An error occurred while updating approvers"
@@ -8649,10 +8643,10 @@ msgstr ""
 msgid "Archive"
 msgstr ""
 
-msgid "Archive pipelines"
+msgid "Archive %{resourceType}"
 msgstr ""
 
-msgid "Archive project"
+msgid "Archive pipelines"
 msgstr ""
 
 msgid "Archived"
@@ -8667,25 +8661,19 @@ msgstr ""
 msgid "Archiving projects"
 msgstr ""
 
-msgid "Archiving the project makes it entirely read-only. It is hidden from the dashboard and doesn't display in searches. %{strong_start}The repository cannot be committed to, and no issues, comments, or other entities can be created.%{strong_end} %{link_start}Learn more.%{link_end}"
-msgstr ""
-
 msgid "Are you absolutely sure?"
 msgstr ""
 
-msgid "Are you sure that you want to archive this project?"
-msgstr ""
-
 msgid "Are you sure that you want to destroy %{application}"
-msgstr ""
-
-msgid "Are you sure that you want to unarchive this project?"
 msgstr ""
 
 msgid "Are you sure you want to %{action} %{name}?"
 msgstr ""
 
 msgid "Are you sure you want to approve %{user}?"
+msgstr ""
+
+msgid "Are you sure you want to archive this %{resourceType}"
 msgstr ""
 
 msgid "Are you sure you want to attempt to merge?"
@@ -8844,6 +8832,9 @@ msgid "Are you sure you want to revoke this project access token? This action ca
 msgstr ""
 
 msgid "Are you sure you want to stop this environment?"
+msgstr ""
+
+msgid "Are you sure you want to unarchive this %{resourceType}"
 msgstr ""
 
 msgid "Are you sure you want to unlock %{path_lock_path}?"
@@ -21119,9 +21110,6 @@ msgstr ""
 msgid "DastSiteValidation|You will not be able to run active scans against %{url}."
 msgstr ""
 
-msgid "Data Management"
-msgstr ""
-
 msgid "Data is still calculating…"
 msgstr ""
 
@@ -24673,24 +24661,6 @@ msgstr ""
 msgid "Embed"
 msgstr ""
 
-msgid "Embedded list view"
-msgstr ""
-
-msgid "Embedded table view"
-msgstr ""
-
-msgid "Embedded view"
-msgstr ""
-
-msgid "Embedded view options"
-msgstr ""
-
-msgid "Embedded view timed out. Add more filters to reduce the number of results."
-msgstr ""
-
-msgid "Embedded view timed out. Try again later."
-msgstr ""
-
 msgid "Emoji"
 msgstr ""
 
@@ -27224,24 +27194,6 @@ msgstr ""
 msgid "FeatureFlag|User List"
 msgstr ""
 
-msgid "FeaturedUpdate|%{current} / %{total}"
-msgstr ""
-
-msgid "FeaturedUpdate|Discover AI-native features including Code Suggestions and Chat in your IDE in GitLab Premium and Ultimate."
-msgstr ""
-
-msgid "FeaturedUpdate|Featured updates"
-msgstr ""
-
-msgid "FeaturedUpdate|GitLab Premium and Ultimate with Duo"
-msgstr ""
-
-msgid "FeaturedUpdate|Granular access controls for GitLab Duo Core"
-msgstr ""
-
-msgid "FeaturedUpdate|Set detailed permissions for GitLab Duo Core across projects and groups to fit your workflow."
-msgstr ""
-
 msgid "Feb"
 msgstr ""
 
@@ -27914,6 +27866,21 @@ msgid "Fuzz testing"
 msgstr ""
 
 msgid "GCP region configured"
+msgstr ""
+
+msgid "GLQL list"
+msgstr ""
+
+msgid "GLQL table"
+msgstr ""
+
+msgid "GLQL view options"
+msgstr ""
+
+msgid "GLQL view timed out. Add more filters to reduce the number of results."
+msgstr ""
+
+msgid "GLQL view timed out. Try again later."
 msgstr ""
 
 msgid "GPG Key ID:"
@@ -28932,6 +28899,9 @@ msgid "GitLab Pages"
 msgstr ""
 
 msgid "GitLab Premium"
+msgstr ""
+
+msgid "GitLab Query Language (GLQL) view"
 msgstr ""
 
 msgid "GitLab Security"
@@ -31019,6 +30989,12 @@ msgstr ""
 msgid "GroupSettings|Enable extension marketplace"
 msgstr ""
 
+msgid "GroupSettings|Enable fine-grained permissions for CI/CD job tokens"
+msgstr ""
+
+msgid "GroupSettings|Enable fine-grained permissions for CI/CD job tokens."
+msgstr ""
+
 msgid "GroupSettings|Enable overview background aggregation for Value Streams Dashboard"
 msgstr ""
 
@@ -31950,6 +31926,9 @@ msgstr ""
 msgid "How can I make my variables more secure?"
 msgstr ""
 
+msgid "How do I archive a %{resourceType}?"
+msgstr ""
+
 msgid "How do I configure Akismet?"
 msgstr ""
 
@@ -31978,6 +31957,9 @@ msgid "How do I set up this integration?"
 msgstr ""
 
 msgid "How do I set up this service?"
+msgstr ""
+
+msgid "How do I unarchive a %{resourceType}?"
 msgstr ""
 
 msgid "How do I use a web terminal?"
@@ -37425,7 +37407,7 @@ msgstr ""
 msgid "Load %{count} more"
 msgstr ""
 
-msgid "Load embedded view"
+msgid "Load GLQL view"
 msgstr ""
 
 msgid "Load more"
@@ -37522,6 +37504,9 @@ msgid "Lock status"
 msgstr ""
 
 msgid "Lock the discussion"
+msgstr ""
+
+msgid "Lock this discussion? Only %{strongStart}project members%{strongEnd} will be able to comment."
 msgstr ""
 
 msgid "Lock to current projects"
@@ -37681,6 +37666,9 @@ msgid "Make sure you save it - you won't be able to access it again."
 msgstr ""
 
 msgid "Make sure you trust %{strong_start}%{client_name}%{strong_end} before authorizing."
+msgstr ""
+
+msgid "Make your %{resourceType} read-only while preserving all data and access to its repository, issues, and merge requests."
 msgstr ""
 
 msgid "Makes this %{type} confidential."
@@ -38211,9 +38199,6 @@ msgstr ""
 msgid "Maximum number of actions per scan execution policy"
 msgstr ""
 
-msgid "Maximum number of approval policies allowed per security policy configuration"
-msgstr ""
-
 msgid "Maximum number of changes (branches or tags) in a single push above which a bulk push event is created (default is 3). Setting to 0 does not disable throttling."
 msgstr ""
 
@@ -38253,9 +38238,6 @@ msgstr ""
 msgid "Maximum number of requests per minute for each raw path (default is 300). Set to 0 to disable throttling."
 msgstr ""
 
-msgid "Maximum number of scan execution policies allowed per security policy configuration"
-msgstr ""
-
 msgid "Maximum number of schedule rules per scan execution policy"
 msgstr ""
 
@@ -38269,9 +38251,6 @@ msgid "Maximum number of value streams per namespace exceeded"
 msgstr ""
 
 msgid "Maximum number of variables loaded (2000)"
-msgstr ""
-
-msgid "Maximum number of vulnerability management policies allowed per security policy configuration"
 msgstr ""
 
 msgid "Maximum of 255 characters"
@@ -42273,12 +42252,6 @@ msgstr ""
 msgid "Notifications"
 msgstr ""
 
-msgid "Notifications Off"
-msgstr ""
-
-msgid "Notifications On"
-msgstr ""
-
 msgid "Notifications for %{project_or_group} are rate-limited due to the high volume of notifications sent."
 msgstr ""
 
@@ -42294,13 +42267,7 @@ msgstr ""
 msgid "Notifications temporarily disabled"
 msgstr ""
 
-msgid "Notifications turned off"
-msgstr ""
-
 msgid "Notifications turned off."
-msgstr ""
-
-msgid "Notifications turned on"
 msgstr ""
 
 msgid "Notifications turned on."
@@ -42378,9 +42345,6 @@ msgstr ""
 msgid "Notify|%{singular_or_plural_line} %{error_lines}: Work item type is not available. Please check your license and permissions."
 msgstr ""
 
-msgid "Notify|%{skipped_count} have used pipeline variables in the past. These projects' CI/CD settings were not updated as there is a risk the setting change would impact pipelines."
-msgstr ""
-
 msgid "Notify|%{strong_open}%{user_name}%{strong_close} updated the custom email address credentials for the Service Desk of %{project_link_start}%{project_name}%{project_link_end} and triggered the verification process."
 msgstr ""
 
@@ -42393,16 +42357,7 @@ msgstr ""
 msgid "Notify|%{updated_by_user_name} pushed new commits to merge request %{mr_link}"
 msgstr ""
 
-msgid "Notify|%{updated_count} projects were not using pipeline variables. CI/CD settings were updated to prevent future pipeline variable usage."
-msgstr ""
-
 msgid "Notify|%{work_items} successfully imported."
-msgstr ""
-
-msgid "Notify|1 project has used pipeline variables in the past. This project's CI/CD settings were not updated as there is a risk the setting change would impact pipelines."
-msgstr ""
-
-msgid "Notify|1 project was not using pipeline variables. CI/CD settings were updated to prevent future pipeline variable usage."
 msgstr ""
 
 msgid "Notify|A new GPG key was added to your account:"
@@ -42418,12 +42373,6 @@ msgid "Notify|All assignees were removed."
 msgstr ""
 
 msgid "Notify|All discussions on merge request %{mr_link} were resolved by %{name}"
-msgstr ""
-
-msgid "Notify|All projects in the %{group_name} group were checked for pipeline variables usage."
-msgstr ""
-
-msgid "Notify|All projects in this group have CI/CD setting set to prevent pipeline variable usage. 🎉"
 msgstr ""
 
 msgid "Notify|And %{total_stripped_new_commits_count} more"
@@ -42589,9 +42538,6 @@ msgid "Notify|Project %{project_name} couldn't be exported."
 msgstr ""
 
 msgid "Notify|Project %{project_name} was exported successfully."
-msgstr ""
-
-msgid "Notify|Projects that could not be updated need manual review. You can check the documentation for more information about the pipeline variable setting migration tool."
 msgstr ""
 
 msgid "Notify|Read timeout:"
@@ -42802,6 +42748,12 @@ msgid "OKRs|%{author_link}'s OKR %{work_item_link} requires an update."
 msgstr ""
 
 msgid "OKRs|An update is due on: %{update_due_date}"
+msgstr ""
+
+msgid "OWASP Top 10 2017"
+msgstr ""
+
+msgid "OWASP Top 10 2021"
 msgstr ""
 
 msgid "Object does not exist on the server or you don't have permissions to access it"
@@ -43549,7 +43501,7 @@ msgstr ""
 msgid "Online license"
 msgstr ""
 
-msgid "Only %{n} embedded views can be automatically displayed on a page. Click the button below to manually display this block."
+msgid "Only %{n} GLQL views can be automatically displayed on a page. Click the button below to manually display this block."
 msgstr ""
 
 msgid "Only %{workspaceType} members with %{permissions} can view or be notified about this %{issuableType}."
@@ -44045,9 +43997,6 @@ msgid "Other labels"
 msgstr ""
 
 msgid "Other merge requests block this MR"
-msgstr ""
-
-msgid "Other updates"
 msgstr ""
 
 msgid "Other versions"
@@ -52831,6 +52780,9 @@ msgstr ""
 msgid "Restore project"
 msgstr ""
 
+msgid "Restore your %{resourceType} to an active state. You'll be able to modify its content and settings again."
+msgstr ""
+
 msgid "Restoring projects"
 msgstr ""
 
@@ -55378,9 +55330,6 @@ msgid "Search for projects, issues, etc."
 msgstr ""
 
 msgid "Search for this text"
-msgstr ""
-
-msgid "Search for this text (experiment)"
 msgstr ""
 
 msgid "Search forks"
@@ -58146,21 +58095,6 @@ msgstr ""
 msgid "SecurityReports|No vulnerabilities to report"
 msgstr ""
 
-msgid "SecurityReports|None"
-msgstr ""
-
-msgid "SecurityReports|Not available"
-msgstr ""
-
-msgid "SecurityReports|Not found"
-msgstr ""
-
-msgid "SecurityReports|OWASP Top 10 2017"
-msgstr ""
-
-msgid "SecurityReports|OWASP Top 10 2021"
-msgstr ""
-
 msgid "SecurityReports|Oops, something doesn't seem right."
 msgstr ""
 
@@ -58183,9 +58117,6 @@ msgid "SecurityReports|Project was not found or you do not have permission to ad
 msgstr ""
 
 msgid "SecurityReports|Projects added"
-msgstr ""
-
-msgid "SecurityReports|Reachability"
 msgstr ""
 
 msgid "SecurityReports|Reachable:"
@@ -58353,9 +58284,6 @@ msgid "SecurityReports|Vulnerability will be archived on %{date}"
 msgstr ""
 
 msgid "SecurityReports|Warning parsing security reports"
-msgstr ""
-
-msgid "SecurityReports|Yes"
 msgstr ""
 
 msgid "SecurityReports|scanned resources"
@@ -60265,6 +60193,9 @@ msgid "Something went wrong on our end. Please try again."
 msgstr ""
 
 msgid "Something went wrong trying to change the locked state of the discussion"
+msgstr ""
+
+msgid "Something went wrong trying to change the locked state of this %{issuableDisplayName}"
 msgstr ""
 
 msgid "Something went wrong trying to load issue contacts."
@@ -63194,19 +63125,10 @@ msgstr ""
 msgid "The maximum file size is %{size}."
 msgstr ""
 
-msgid "The maximum number of approval policies allowed per security policy configuration can exceed the limit for the instance. Set to 0 to use instance limit."
-msgstr ""
-
 msgid "The maximum number of pipeline execution policies allowed per security policy configuration can exceed the limit for the instance. Set to 0 to use instance limit."
 msgstr ""
 
-msgid "The maximum number of scan execution policies allowed per security policy configuration can exceed the limit for the instance. Set to 0 to use instance limit."
-msgstr ""
-
 msgid "The maximum number of tags that a single worker accepts for cleanup. If the number of tags goes above this limit, the list of tags to delete is truncated to this number. To remove this limit, set it to 0."
-msgstr ""
-
-msgid "The maximum number of vulnerability management policies allowed per security policy configuration can exceed the limit for the instance. Set to 0 to use instance limit."
 msgstr ""
 
 msgid "The merge checks are incomplete because the latest pipeline failed, the pipeline status cannot be verified, or the merge request target branch was changed. You should run a new pipeline before merging."
@@ -65226,6 +65148,9 @@ msgstr ""
 msgid "To submit your changes in a merge request, switch to one of these forks or create a new fork."
 msgstr ""
 
+msgid "To unarchive this %{resourceType}, you must unarchive its parent group."
+msgstr ""
+
 msgid "To unsubscribe from this issue, please paste the following link into your browser:"
 msgstr ""
 
@@ -66546,10 +66471,10 @@ msgstr ""
 msgid "Unapproved the current merge request."
 msgstr ""
 
-msgid "Unarchive project"
+msgid "Unarchive"
 msgstr ""
 
-msgid "Unarchiving the project restores its members' ability to make commits, and create issues, comments, and other entities. %{strong_start}After you unarchive the project, it displays in the search and on the dashboard.%{strong_end} %{link_start}Learn more.%{link_end}"
+msgid "Unarchive %{resourceType}"
 msgstr ""
 
 msgid "Unassign all"
@@ -66738,6 +66663,9 @@ msgid "Unlock that directory in order to unlock this"
 msgstr ""
 
 msgid "Unlock the discussion"
+msgstr ""
+
+msgid "Unlock this discussion? %{strongStart}Everyone%{strongEnd} will be able to comment."
 msgstr ""
 
 msgid "Unlock this in order to proceed"
@@ -69732,6 +69660,9 @@ msgstr ""
 msgid "Vulnerability|Scanner:"
 msgstr ""
 
+msgid "Vulnerability|Scanner: %{scannerName}"
+msgstr ""
+
 msgid "Vulnerability|Search or filter vulnerabilities..."
 msgstr ""
 
@@ -69795,16 +69726,10 @@ msgstr ""
 msgid "Vulnerability|URL:"
 msgstr ""
 
-msgid "Vulnerability|Unknown"
-msgstr ""
-
 msgid "Vulnerability|Unmodified response:"
 msgstr ""
 
 msgid "Vulnerability|Use AI to understand a vulnerability and suggest a fix"
-msgstr ""
-
-msgid "Vulnerability|Vendor: %{vendorName}"
 msgstr ""
 
 msgid "Vulnerability|View code flow"
@@ -70422,9 +70347,6 @@ msgstr ""
 msgid "What's new"
 msgstr ""
 
-msgid "What's new at GitLab"
-msgstr ""
-
 msgid "What's new moved to Help."
 msgstr ""
 
@@ -70913,9 +70835,6 @@ msgid "WorkItems|Display options"
 msgstr ""
 
 msgid "WorkItems|Fields"
-msgstr ""
-
-msgid "WorkItems|How do I use statuses?"
 msgstr ""
 
 msgid "WorkItems|Open items in side panel"
@@ -73719,6 +73638,9 @@ msgid "added a %{link_type} link"
 msgstr ""
 
 msgid "added a Zoom call to this issue"
+msgstr ""
+
+msgid "agent"
 msgstr ""
 
 msgid "agents"

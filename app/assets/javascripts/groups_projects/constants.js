@@ -1,5 +1,7 @@
 import { __ } from '~/locale';
 
+export const RESOURCE_TYPES = ['group', 'project'];
+
 export const SORT_LABEL_NAME = __('Name');
 export const SORT_LABEL_CREATED = __('Created date');
 export const SORT_LABEL_UPDATED = __('Updated date');

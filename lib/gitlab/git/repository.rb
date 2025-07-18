@@ -488,18 +488,18 @@ module Gitlab
         gitaly_commit_client.ancestor?(from, to)
       end
 
-      def merged_branch_names(branch_names = [], include_identical: false)
+      def merged_branch_names(branch_names = [])
         return [] unless root_ref
 
-        root_branch = find_branch(root_ref)
-        return [] unless root_branch
+        root_sha = find_branch(root_ref)&.target
 
-        root_sha = root_branch.target
-        root_branch_name = root_branch.name
+        return [] unless root_sha
 
-        wrapped_gitaly_errors do
-          Set.new(gitaly_merged_branch_names(branch_names, root_sha, root_branch_name, include_identical: include_identical))
+        branches = wrapped_gitaly_errors do
+          gitaly_merged_branch_names(branch_names, root_sha)
         end
+
+        Set.new(branches)
       end
 
       # Returns an array of DiffBlob objects that represent a diff between
@@ -1280,13 +1280,12 @@ module Gitlab
         end
       end
 
-      def gitaly_merged_branch_names(branch_names, root_sha, root_branch_name, include_identical: false)
+      def gitaly_merged_branch_names(branch_names, root_sha)
         qualified_branch_names = branch_names.map { |b| "refs/heads/#{b}" }
-        merged_branches = gitaly_ref_client.merged_branches(qualified_branch_names)
 
-        return merged_branches.reject { |b| b.name == root_branch_name }.map(&:name) if include_identical
-
-        merged_branches.reject { |b| b.target == root_sha }.map(&:name)
+        gitaly_ref_client.merged_branches(qualified_branch_names)
+          .reject { |b| b.target == root_sha }
+          .map(&:name)
       end
 
       def process_count_commits_options(options)
