@@ -715,12 +715,12 @@ class Group < Namespace
   def last_owner?(user)
     return false unless user
 
-    all_owners = member_owners_excluding_project_bots_and_service_accounts
+    all_owners = member_owners_excluding_project_bots
     last_owner_in_list?(user, all_owners)
   end
 
   # This is used in BillableMember Entity to
-  # avoid multiple "member_owners_excluding_project_bots_and_service_accounts" calls
+  # avoid multiple "member_owners_excluding_project_bots" calls
   # for each billable members
   def last_owner_in_list?(user, all_owners)
     return false unless user
@@ -730,18 +730,18 @@ class Group < Namespace
 
   # Excludes non-direct owners for top-level group
   # Excludes project_bots
-  # Excludes service accounts
-  def member_owners_excluding_project_bots_and_service_accounts
-    members_from_hierarchy = if root?
-                               members.non_minimal_access.without_invites_and_requests
-                             else
-                               members_with_parents(only_active_users: false)
-                             end
+  def member_owners_excluding_project_bots
+    members_from_hiearchy = if root?
+                              members.non_minimal_access.without_invites_and_requests
+                            else
+                              members_with_parents(only_active_users: false)
+                            end
 
     owners = []
-    members_from_hierarchy.all_owners.non_invite.each_batch do |relation|
+
+    members_from_hiearchy.all_owners.non_invite.each_batch do |relation|
       owners += relation.preload(:user, :source).load.reject do |member|
-        member.user.nil? || member.user.project_bot? || member.user.service_account?
+        member.user.nil? || member.user.project_bot?
       end
     end
 
@@ -850,21 +850,21 @@ class Group < Namespace
   def members_with_descendants
     GroupMember
       .active_without_invites_and_requests
-      .where(source_id: self_and_descendants.without_order.select(:id))
+      .where(source_id: self_and_descendants.reorder(nil).select(:id))
   end
 
   # Returns all members that are part of the group, it's subgroups, and ancestor groups
   def hierarchy_members
     GroupMember
       .active_without_invites_and_requests
-      .where(source_id: self_and_hierarchy.without_order.select(:id))
+      .where(source_id: self_and_hierarchy.reorder(nil).select(:id))
   end
 
   def hierarchy_members_with_inactive
     GroupMember
       .non_request
       .non_invite
-      .where(source_id: self_and_hierarchy.without_order.select(:id))
+      .where(source_id: self_and_hierarchy.reorder(nil).select(:id))
   end
 
   def descendant_project_members_with_inactive
@@ -876,8 +876,8 @@ class Group < Namespace
 
   def users_with_descendants
     User
-      .id_in(members_with_descendants.select(:user_id))
-      .without_order
+      .where(id: members_with_descendants.select(:user_id))
+      .reorder(nil)
   end
 
   def users_count
@@ -1104,12 +1104,16 @@ class Group < Namespace
   end
 
   def work_item_status_feature_available?
-    feature_flag_enabled_for_self_or_ancestor?(:work_item_status_feature_flag, type: :beta) &&
+    feature_flag_enabled_for_self_or_ancestor?(:work_item_status_feature_flag, type: :wip) &&
       licensed_feature_available?(:work_item_status)
   end
 
-  def markdown_placeholders_feature_flag_enabled?
-    feature_flag_enabled_for_self_or_ancestor?(:markdown_placeholders, type: :gitlab_com_derisk)
+  def continue_indented_text_feature_flag_enabled?
+    feature_flag_enabled_for_self_or_ancestor?(:continue_indented_text, type: :wip)
+  end
+
+  def glql_integration_feature_flag_enabled?
+    feature_flag_enabled_for_self_or_ancestor?(:glql_integration)
   end
 
   def glql_load_on_click_feature_flag_enabled?

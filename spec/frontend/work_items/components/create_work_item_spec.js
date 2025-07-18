@@ -8,7 +8,6 @@ import { useLocalStorageSpy } from 'helpers/local_storage_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import { createAlert } from '~/alert';
-import { clearDraft, updateDraft } from '~/lib/utils/autosave';
 import CreateWorkItem from '~/work_items/components/create_work_item.vue';
 import WorkItemTitle from '~/work_items/components/work_item_title.vue';
 import WorkItemDescription from '~/work_items/components/work_item_description.vue';
@@ -55,12 +54,6 @@ jest.mock('~/work_items/utils', () => {
   return {
     ...jest.requireActual('~/work_items/utils'),
     updateDraftWorkItemType: jest.fn(),
-  };
-});
-jest.mock('~/lib/utils/autosave', () => {
-  return {
-    ...jest.requireActual('~/lib/utils/autosave'),
-    clearDraft: jest.fn(),
   };
 });
 
@@ -115,13 +108,13 @@ describe('Create work item component', () => {
     props = {},
     provide = {},
     mutationHandler = createWorkItemSuccessHandler,
-    namespaceQueryResponse = namespaceWorkItemTypesQueryResponse,
-    preselectedWorkItemType = WORK_ITEM_TYPE_NAME_EPIC,
     isGroupWorkItem = false,
   } = {}) => {
-    const namespaceResponseCopy = cloneDeep(namespaceQueryResponse);
+    const namespaceResponseCopy = cloneDeep(namespaceWorkItemTypesQueryResponse);
     namespaceResponseCopy.data.workspace.id = 'gid://gitlab/Group/33';
-    const namespaceResponse = isGroupWorkItem ? namespaceResponseCopy : namespaceQueryResponse;
+    const namespaceResponse = isGroupWorkItem
+      ? namespaceResponseCopy
+      : namespaceWorkItemTypesQueryResponse;
 
     const namespaceWorkItemTypesHandler = jest.fn().mockResolvedValue(namespaceResponse);
 
@@ -139,7 +132,7 @@ describe('Create work item component', () => {
       propsData: {
         fullPath: 'full-path',
         projectNamespaceFullPath: 'full-path',
-        preselectedWorkItemType,
+        preselectedWorkItemType: WORK_ITEM_TYPE_NAME_EPIC,
         ...props,
       },
       provide: {
@@ -248,15 +241,18 @@ describe('Create work item component', () => {
     it('Default', async () => {
       createComponent();
       await waitForPromises();
-      const typeSpecificAutosaveKey = `new-full-path-epic-draft`;
-      const sharedWidgetsAutosaveKey = 'new-full-path-widgets-draft';
+      const typeSpecificAutosaveKey = `autosave/new-full-path-epic-draft`;
+      const sharedWidgetsAutosaveKey = 'autosave/new-full-path-widgets-draft';
 
       findCancelButton().vm.$emit('click');
       await nextTick();
 
-      expect(clearDraft).toHaveBeenCalledTimes(2);
-      expect(clearDraft).toHaveBeenNthCalledWith(1, typeSpecificAutosaveKey);
-      expect(clearDraft).toHaveBeenNthCalledWith(2, sharedWidgetsAutosaveKey);
+      // clearDraft internally calls localStorage.removeItem twice per key,
+      // first with actual keyname, and then with `keyname/lockVersion`.
+      // We're only interested in actual call to remove by keyname.
+      expect(localStorage.removeItem).toHaveBeenCalledTimes(4);
+      expect(localStorage.removeItem).toHaveBeenNthCalledWith(1, typeSpecificAutosaveKey);
+      expect(localStorage.removeItem).toHaveBeenNthCalledWith(3, sharedWidgetsAutosaveKey);
       expect(setNewWorkItemCache).toHaveBeenCalled();
     });
 
@@ -496,27 +492,6 @@ describe('Create work item component', () => {
           },
         ],
       ]);
-    });
-
-    it('clears autosave draft on successful mutation', async () => {
-      const typeSpecificAutosaveKey = 'new-full-path-epic-related-22-draft';
-      const sharedWidgetsAutosaveKey = 'new-full-path-related-22-widgets-draft';
-      updateDraft(typeSpecificAutosaveKey, JSON.stringify({ foo: 'bar' }));
-      updateDraft(sharedWidgetsAutosaveKey, JSON.stringify({ foo: 'bar' }));
-      createComponent({
-        props: {
-          relatedItem: mockRelatedItem,
-        },
-      });
-      await waitForPromises();
-
-      findTitleInput().vm.$emit('updateDraft', 'Test title');
-      await waitForPromises();
-      await submitCreateForm();
-
-      expect(clearDraft).toHaveBeenCalledTimes(2);
-      expect(clearDraft).toHaveBeenNthCalledWith(1, typeSpecificAutosaveKey);
-      expect(clearDraft).toHaveBeenNthCalledWith(2, sharedWidgetsAutosaveKey);
     });
 
     it('emits workItemCreated for confidential work item', async () => {
@@ -953,27 +928,6 @@ describe('Create work item component', () => {
       helpText: 'These existing items have a similar title and may represent potential duplicates.',
       title: 'Similar items',
     });
-  });
-
-  it('does not show work item widgets when userPermissions.setNewWorkItemMetadata is false', async () => {
-    const namespaceQueryResponse = {
-      data: {
-        workspace: {
-          ...namespaceWorkItemTypesQueryResponse.data.workspace,
-          userPermissions: {
-            setNewWorkItemMetadata: false,
-          },
-        },
-      },
-    };
-
-    createComponent({ namespaceQueryResponse });
-    await waitForPromises();
-
-    const widgetsContainer = wrapper.findByTestId('work-item-overview-right-sidebar');
-    expect(widgetsContainer.exists()).toBe(true);
-    expect(widgetsContainer.find('strong').text()).toContain('Limited access');
-    expect(widgetsContainer.find('div').text()).toContain('Only project members can add metadata.');
   });
 
   describe('title and description query parameters', () => {

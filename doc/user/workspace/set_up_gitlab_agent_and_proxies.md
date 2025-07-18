@@ -6,8 +6,6 @@ description: Create a GitLab workspaces proxy to authenticate and authorize work
 title: 'Tutorial: Set up the GitLab agent for Kubernetes'
 ---
 
-<!-- vale gitlab_base.FutureTense = NO -->
-
 This tutorial shows you how to:
 
 - Set up the [GitLab agent for Kubernetes](../clusters/agent/_index.md)
@@ -135,7 +133,7 @@ Only one agent is required. You can create workspaces from all projects in a gro
 To allow your GitLab agent for Kubernetes in a group and make it available to all projects in that group:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings** > **Workspaces**.
+1. Select **Settings > Workspaces**.
 1. In the **Group agents** section, select the **All agents** tab.
 1. For the GitLab agent for Kubernetes, select **Allow**.
 1. On the confirmation dialog, select **Allow agent**.

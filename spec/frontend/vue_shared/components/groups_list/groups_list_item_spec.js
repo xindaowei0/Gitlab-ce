@@ -14,7 +14,7 @@ import GroupListItemLeaveModal from '~/vue_shared/components/groups_list/group_l
 import GroupListItemActions from '~/vue_shared/components/groups_list/group_list_item_actions.vue';
 import {
   VISIBILITY_TYPE_ICON,
-  VISIBILITY_LEVEL_PUBLIC_STRING,
+  VISIBILITY_LEVEL_INTERNAL_STRING,
   GROUP_VISIBILITY_TYPE,
 } from '~/visibility_level/constants';
 import { ACCESS_LEVEL_LABELS, ACCESS_LEVEL_NO_ACCESS_INTEGER } from '~/access_level/constants';
@@ -97,7 +97,7 @@ describe('GroupsListItem', () => {
 
     expect(avatarLabeled.props()).toMatchObject({
       label: group.fullName,
-      labelLink: group.relativeWebUrl,
+      labelLink: group.webUrl,
     });
 
     expect(avatarLabeled.attributes()).toMatchObject({
@@ -114,8 +114,8 @@ describe('GroupsListItem', () => {
     const icon = findAvatarLabeled().findComponent(GlIcon);
     const tooltip = getBinding(icon.element, 'gl-tooltip');
 
-    expect(icon.props('name')).toBe(VISIBILITY_TYPE_ICON[VISIBILITY_LEVEL_PUBLIC_STRING]);
-    expect(tooltip.value).toBe(GROUP_VISIBILITY_TYPE[VISIBILITY_LEVEL_PUBLIC_STRING]);
+    expect(icon.props('name')).toBe(VISIBILITY_TYPE_ICON[VISIBILITY_LEVEL_INTERNAL_STRING]);
+    expect(tooltip.value).toBe(GROUP_VISIBILITY_TYPE[VISIBILITY_LEVEL_INTERNAL_STRING]);
   });
 
   it('renders subgroup count', () => {
@@ -211,11 +211,8 @@ describe('GroupsListItem', () => {
   });
 
   describe('when group does not have projectStatistics key', () => {
-    const { projectStatistics, ...groupWithoutProjectStatistics } = group;
     beforeEach(() => {
-      createComponent({
-        propsData: { group: groupWithoutProjectStatistics },
-      });
+      createComponent();
     });
 
     it('does not render storage size', () => {
@@ -225,9 +222,11 @@ describe('GroupsListItem', () => {
 
   describe('when group has projectStatistics key', () => {
     it('renders storage size in human size', () => {
-      createComponent();
+      createComponent({
+        propsData: { group: { ...group, projectStatistics: { storageSize: 3072 } } },
+      });
 
-      expect(findStorageSize().text()).toBe('100.00 MiB');
+      expect(findStorageSize().text()).toBe('3.00 KiB');
     });
 
     describe('when storage size is null', () => {
@@ -411,7 +410,7 @@ describe('GroupsListItem', () => {
         describe('when deletion is confirmed', () => {
           describe('when API call is successful', () => {
             it('calls DELETE on group path, properly sets loading state, and emits refetch event', async () => {
-              axiosMock.onDelete(group.relativeWebUrl).reply(200);
+              axiosMock.onDelete(group.webUrl).reply(200);
 
               await deleteModalFireConfirmEvent();
               expect(findDeleteConfirmationModal().props('confirmLoading')).toBe(true);
@@ -428,7 +427,7 @@ describe('GroupsListItem', () => {
 
           describe('when API call is not successful', () => {
             it('calls DELETE on group path, properly sets loading state, and shows error alert', async () => {
-              axiosMock.onDelete(group.relativeWebUrl).networkError();
+              axiosMock.onDelete(group.webUrl).networkError();
 
               await deleteModalFireConfirmEvent();
               expect(findDeleteConfirmationModal().props('confirmLoading')).toBe(true);

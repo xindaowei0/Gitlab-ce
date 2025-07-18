@@ -9,6 +9,7 @@ title: GLQL fields
 
 - Tier: Free, Premium, Ultimate
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+- Status: Beta
 
 {{< /details >}}
 
@@ -19,27 +20,33 @@ title: GLQL fields
 - Promoted to [beta](../../policy/development_stages_support.md#beta) status in GitLab 17.10.
 - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/476990) from experiment to beta in GitLab 17.10.
 - Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated in GitLab 17.10.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/554870) in GitLab 18.3. Feature flag `glql_integration` removed.
-
 {{< /history >}}
+
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is available for testing, but not ready for production use.
+
+{{< /alert >}}
 
 With GitLab Query Language (GLQL), fields are used to:
 
 - Filter the results returned from a [GLQL query](_index.md#query-syntax).
-- Control the details displayed in an [embedded view](_index.md#presentation-syntax).
-- Sort the results displayed in an embedded view.
+- Control the details displayed in a [GLQL view](_index.md#presentation-syntax).
+- Sort the results displayed in a GLQL view.
 
-You use fields in three embedded view parameters:
+You use fields in three GLQL components:
 
 - **`query`** - Set conditions to determine which items to retrieve
-- **`fields`** - Specify which columns and details appear in your view
+- **`fields`** - Specify which columns and details appear in your view  
 - **`sort`** - Order items by specific criteria
 
 The following sections describe the available fields for each component.
 
 ## Fields inside query
 
-In an embedded view, the `query` parameter can be used to include one or more expressions of the
+In a GLQL view, the `query` parameter can be used to include one or more expressions of the
 format `<field> <operator> <value>`. Multiple expressions are joined with `and`,
 for example, `group = "gitlab-org" and author = currentUser()`.
 
@@ -70,11 +77,8 @@ The table below provides an overview of all available query fields and their spe
 | [Milestone](#milestone)                 | `milestone`                                  | `=`, `in`, `!=`           | Issues, epics, merge requests |
 | [Project](#project)                     | `project`                                    | `=`                       | Issues, merge requests |
 | [Reviewers](#reviewers)                 | `reviewer`, `reviewers`, `reviewedBy`        | `=`, `!=`                 | Merge requests |
-| [Source branch](#source-branch)         | `sourceBranch`                               | `=`, `in`, `!=`           | Merge requests |
 | [State](#state)                         | `state`                                      | `=`                       | Issues, epics, merge requests |
-| [Status](#status)                       | `status`                                     | `=`                       | Issues |
-| [Target branch](#target-branch)         | `targetBranch`                               | `=`, `in`, `!=`           | Merge requests |
-| [Type](#type)                           | `type`                                       | `=`, `in`                 | Issues, epics, merge requests |
+| [Type](#type)                           | `type`                                       | `=`, `in`                 | Issues, merge requests |
 | [Updated at](#updated-at)               | `updated`, `updatedAt`                       | `=`, `>`, `<`, `>=`, `<=` | Issues, epics, merge requests |
 | [Weight](#weight)                       | `weight`                                     | `=`, `!=`                 | Issues        |
 
@@ -164,7 +168,7 @@ The table below provides an overview of all available query fields and their spe
 
 {{< /history >}}
 
-**Description**: Query issues, epics, or merge requests by their author.
+**Description**: Query issues or merge request by their author.
 
 **Allowed value types**:
 
@@ -228,7 +232,7 @@ The table below provides an overview of all available query fields and their spe
 
 {{< /history >}}
 
-**Description**: Query issues by the date when they were closed.
+**Description**: Query issues or merge requests by the date when they were closed.
 
 **Allowed value types**:
 
@@ -269,7 +273,7 @@ The table below provides an overview of all available query fields and their spe
 
 {{< /history >}}
 
-**Description**: Query issues or epics by their visibility to project members.
+**Description**: Query issues by their visibility to project members.
 
 **Allowed value types**:
 
@@ -303,7 +307,7 @@ The table below provides an overview of all available query fields and their spe
 
 {{< /history >}}
 
-**Description**: Query issues, epics, or merge requests by the date when they were created.
+**Description**: Query issues or merge requests by the date when they were created.
 
 **Allowed value types**:
 
@@ -507,7 +511,7 @@ The table below provides an overview of all available query fields and their spe
 
 ### Group
 
-**Description**: Query issues, epics, or merge requests within all projects in a given group.
+**Description**: Query issues or merge requests within all projects in a given group.
 
 **Allowed value types**: `String`
 
@@ -515,7 +519,7 @@ The table below provides an overview of all available query fields and their spe
 
 - Only one group can be queried at a time.
 - The `group` cannot be used together with the `project` field.
-- If omitted when using inside an embedded view in a group object (like an epic), `group` is assumed to
+- If omitted when using inside a GLQL view in a group object (like an epic), `group` is assumed to
   be the current group.
 - Using the `group` field queries all objects in that group, all its subgroups, and child projects.
 - By default, issues or merge requests are searched in all descendant projects across all subgroups.
@@ -573,7 +577,7 @@ The table below provides an overview of all available query fields and their spe
 
 {{< /history >}}
 
-**Description**: Query issues, epics, or merge requests by their IDs.
+**Description**: Query issues or merge requests by their IDs.
 
 **Allowed value types**:
 
@@ -609,7 +613,7 @@ The table below provides an overview of all available query fields and their spe
 
 {{< /history >}}
 
-**Description**: Query issues, epics, or merge requests within the entire hierarchy of a group.
+**Description**: Query within the entire hierarchy of a group.
 
 **Allowed value types**:
 
@@ -706,7 +710,7 @@ The table below provides an overview of all available query fields and their spe
 
 {{< /history >}}
 
-**Description**: Query issues, epics, or merge requests by their associated labels.
+**Description**: Query issues or merge requests by their associated labels.
 
 **Allowed value types**:
 
@@ -834,7 +838,7 @@ The table below provides an overview of all available query fields and their spe
 
 {{< /history >}}
 
-**Description**: Query issues, epics, or merge requests by their associated milestone.
+**Description**: Query issues or merge requests by their associated milestone.
 
 **Allowed value types**:
 
@@ -892,7 +896,7 @@ The table below provides an overview of all available query fields and their spe
 
 - Only one project can be queried at a time.
 - The `project` field cannot be used together with the `group` field.
-- If omitted when using inside an embedded view, `project` is assumed to be the current project.
+- If omitted when using inside a GLQL view, `project` is assumed to be the current project.
 
 **Examples**:
 
@@ -926,42 +930,6 @@ The table below provides an overview of all available query fields and their spe
   type = MergeRequest and reviewer = currentUser()
   ```
 
-### Source branch
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/197407) in GitLab 18.2.
-
-{{< /history >}}
-
-**Description:** Query merge requests by their source branch.
-
-**Allowed value types:** `String`, `List`
-
-**Additional details**:
-
-- `List` values are only supported with the `in` and `!=` operators.
-
-**Examples**:
-
-- List all merge requests from a specific branch:
-
-  ```plaintext
-  type = MergeRequest and sourceBranch = "feature/new-feature"
-  ```
-
-- List all merge requests from multiple branches:
-
-  ```plaintext
-  type = MergeRequest and sourceBranch in ("main", "develop")
-  ```
-
-- List all merge requests that are not from a specific branch:
-
-  ```plaintext
-  type = MergeRequest and sourceBranch != "main"
-  ```
-
 ### State
 
 {{< history >}}
@@ -971,7 +939,7 @@ The table below provides an overview of all available query fields and their spe
 
 {{< /history >}}
 
-**Description**: Query issues, epics, or merge requests by state.
+**Description**: The state of this issue or merge request.
 
 **Allowed value types**:
 
@@ -1009,68 +977,6 @@ The table below provides an overview of all available query fields and their spe
   type = MergeRequest and state = merged
   ```
 
-### Status
-
-{{< details >}}
-
-- Tier: Premium, Ultimate
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/197407) in GitLab 18.2.
-
-{{< /history >}}
-
-**Description:** Query issues by their status.
-
-**Allowed value types:** `String`
-
-**Examples**:
-
-- List all issues with status "To do":
-
-  ```plaintext
-  status = "To do"
-  ```
-
-### Target branch
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/197407) in GitLab 18.2.
-
-{{< /history >}}
-
-**Description:** Query merge requests by their target branch.
-
-**Allowed value types:** `String`, `List`
-
-**Additional details**:
-
-- `List` values are only supported with the `in` and `!=` operators.
-
-**Examples**:
-
-- List all merge requests targeting a specific branch:
-
-  ```plaintext
-  type = MergeRequest and targetBranch = "feature/new-feature"
-  ```
-
-- List all merge requests targeting multiple branches:
-
-  ```plaintext
-  type = MergeRequest and targetBranch in ("main", "develop")
-  ```
-
-- List all merge requests that are not targeting a specific branch:
-
-  ```plaintext
-  type = MergeRequest and targetBranch != "main"
-  ```
-
 ### Type
 
 {{< history >}}
@@ -1080,7 +986,7 @@ The table below provides an overview of all available query fields and their spe
 
 {{< /history >}}
 
-**Description**: The type of object to query: issues, epics, or merge requests.
+**Description**: The type of object to query: one of the work item types or merge requests.
 
 **Allowed value types**:
 
@@ -1099,7 +1005,7 @@ The table below provides an overview of all available query fields and their spe
 
 **Additional details**:
 
-- If omitted when used inside an embedded view, the default `type` is `Issue`.
+- If omitted when used inside a GLQL view, the default `type` is `Issue`.
 - `type = Epic` queries can only be used together with the [group](#group) field.
 
 **Examples**:
@@ -1134,11 +1040,10 @@ The table below provides an overview of all available query fields and their spe
 
 - Alias `updatedAt` [introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/merge_requests/137) in GitLab 18.0.
 - Operators `>=` and `<=` [introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/work_items/58) in GitLab 18.0.
-- Support for querying epics by last updated [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/192680) in GitLab 18.1.
 
 {{< /history >}}
 
-**Description**: Query issues, epics, or merge requests by when they were last updated.
+**Description**: Query issues or merge requests by when they were last updated.
 
 **Allowed value types**:
 
@@ -1173,12 +1078,6 @@ The table below provides an overview of all available query fields and their spe
 
 ### Weight
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-
-{{< /details >}}
-
 **Description**: Query issues by their weight.
 
 **Allowed value types**:
@@ -1204,20 +1103,19 @@ The table below provides an overview of all available query fields and their spe
   weight != 5
   ```
 
-## Fields in embedded views
+## Fields in GLQL views
 
 {{< history >}}
 
-- Field `iteration` [introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-haskell/-/issues/74) in GitLab 17.6.
-- Support for merge requests [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/491246) in GitLab 17.8.
-- Field `lastComment` [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/512154) in GitLab 17.11.
-- Support for epics [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/192680) in GitLab 18.1.
-- Fields `status`, `sourceBranch`, `targetBranch`, `sourceProject`, and `targetProject` [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/197407) in GitLab 18.2.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-haskell/-/issues/74) `iteration` in GitLab 17.6.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/491246) support for `merge requests` in GitLab 17.8.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/512154) `last comment` in GitLab 17.11.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/192680) support for `epics` in GitLab 18.1.
 
 {{< /history >}}
 
-In embedded views, the `fields` view parameter is a comma-separated list of fields, or field functions that
-can be used to indicate what fields to include in the rendered embedded view,
+In GLQL views, the `fields` view component is a comma-separated list of fields, or field functions that
+can be used to indicate what fields to include in the rendered GLQL view,
 for example, `fields: title, state, health, epic, milestone, weight, updated`.
 
 | Field            | Name or alias                         | Objects supported             | Description |
@@ -1232,28 +1130,22 @@ for example, `fields: title, state, health, epic, milestone, weight, updated`.
 | Description      | `description`                         | Issues, epics, merge requests | Display the description of the object |
 | Draft            | `draft`                               | Merge requests                | Display `Yes` or `No` indicating whether the merge request is in draft state |
 | Due date         | `due`, `dueDate`                      | Issues, epics                 | Display time until the object is due |
-| Epic             | `epic`                                | Issues                        | Display a link to the epic for the issue. Available for Premium and Ultimate tiers |
 | Health status    | `health`, `healthStatus`              | Issues                        | Display a badge indicating the health status of the object |
 | ID               | `id`                                  | Issues, epics, merge requests | Display the ID of the object |
-| Iteration        | `iteration`                           | Issues                        | Display the iteration associated with the object. Available for Premium and Ultimate tiers |
+| Iteration        | `iteration`                           | Issues                        | Display the iteration associated with the object |
 | Labels           | `label`, `labels`                     | Issues, epics, merge requests | Display labels associated with the object. Can accept parameters to filter specific labels, for example `labels("workflow::*", "backend")` |
 | Last comment     | `lastComment`                         | Issues, epics, merge requests | Display the last comment made on the object |
 | Merged at        | `merged`, `mergedAt`                  | Merge requests                | Display time since the merge request was merged |
 | Milestone        | `milestone`                           | Issues, epics, merge requests | Display the milestone associated with the object |
 | Reviewers        | `reviewer`, `reviewers`               | Merge requests                | Display users assigned to review the merge request |
-| Source branch    | `sourceBranch`                        | Merge requests                | Display the source branch of the merge request |
-| Source project   | `sourceProject`                       | Merge requests                | Display the source project of the merge request |
 | Start date       | `start`, `startDate`                  | Epics                         | Display the start date of the epic |
 | State            | `state`                               | Issues, epics, merge requests | Display a badge indicating the state of the object. For issues and epics, values are `Open` or `Closed`. For merge requests, values are `Open`, `Closed`, or `Merged` |
-| Status           | `status`                              | Issues                        | Display a badge indicating the status of the issue. For example, "To do" or "Complete". Available in the Premium and Ultimate tiers. |
-| Target branch    | `targetBranch`                        | Merge requests                | Display the target branch of the merge request |
-| Target project   | `targetProject`                       | Merge requests                | Display the target project of the merge request |
 | Title            | `title`                               | Issues, epics, merge requests | Display the title of the object |
 | Type             | `type`                                | Issues                        | Display the work item type, for example `Issue`, `Task`, or `Objective` |
 | Updated at       | `updated`, `updatedAt`                | Issues, epics, merge requests | Display time since the object was last updated |
-| Weight           | `weight`                              | Issues                        | Display the weight of the object. Available in the Premium and Ultimate tiers. |
+| Weight           | `weight`                              | Issues                        | Display the weight of the object |
 
-## Fields to sort embedded views by
+## Fields to sort GLQL views by
 
 {{< history >}}
 
@@ -1261,7 +1153,7 @@ for example, `fields: title, state, health, epic, milestone, weight, updated`.
 
 {{< /history >}}
 
-In embedded views, the `sort` view parameter is a field name followed by
+In GLQL views, the `sort` view parameter is a field name followed by
 a sort order (`asc` or `desc`) that sorts the results by the specified
 field and order.
 
@@ -1350,7 +1242,7 @@ field and order.
 You might encounter these error messages:
 
 ```plaintext
-Embedded view timed out. Add more filters to reduce the number of results.
+GLQL view timed out. Add more filters to reduce the number of results.
 ```
 
 ```plaintext
