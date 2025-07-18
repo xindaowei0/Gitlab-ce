@@ -278,12 +278,7 @@ export default {
       );
     },
     showDraftStatusBadge() {
-      return Boolean(
-        this.isMergeRequest &&
-          this.isOpen &&
-          this.issuable.draft &&
-          this.glFeatures.showMergeRequestStatusDraft,
-      );
+      return Boolean(this.isMergeRequest && this.isOpen && this.issuable.draft);
     },
     statusBadgeVariant() {
       if (this.isMergeRequest && this.isClosed) {
