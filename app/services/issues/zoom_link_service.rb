@@ -68,6 +68,7 @@ module Issues
 
       track_meeting_added_event
       SystemNoteService.zoom_link_added(@issue, @project, current_user)
+      GraphqlTriggers.work_item_updated(@issue) if @issue.persisted?
 
       response
     end
@@ -85,6 +86,7 @@ module Issues
       @added_meeting.update(issue_status: :removed)
       track_meeting_removed_event
       SystemNoteService.zoom_link_removed(@issue, @project, current_user)
+      GraphqlTriggers.work_item_updated(@issue) if @issue.persisted?
     end
 
     def success(message:, payload: nil)
