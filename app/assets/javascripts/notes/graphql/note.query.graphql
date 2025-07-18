@@ -3,6 +3,9 @@ query snakeCaseNote($id: NoteID!) {
     id
     discussion {
       id
+      userPermissions {
+        resolveNote
+      }
       notes {
         nodes {
           id
@@ -43,7 +46,6 @@ query snakeCaseNote($id: NoteID!) {
             adminNote
             readNote
             createNote
-            resolveNote
           }
         }
       }

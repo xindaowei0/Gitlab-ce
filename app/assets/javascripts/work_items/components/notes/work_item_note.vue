@@ -167,7 +167,7 @@ export default {
       return this.note.userPermissions.createNote && this.isFirstNote;
     },
     canResolve() {
-      return this.note.userPermissions.resolveNote && this.isFirstNote && this.hasReplies;
+      return this.isDiscussionResolvable && this.isFirstNote && this.hasReplies;
     },
     noteHeaderClass() {
       return {

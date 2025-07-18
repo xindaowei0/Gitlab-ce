@@ -31,7 +31,6 @@ fragment WorkItemNote on Note {
     adminNote
     awardEmoji
     createNote
-    resolveNote
   }
   systemNoteMetadata {
     id

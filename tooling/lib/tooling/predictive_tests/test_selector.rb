@@ -18,13 +18,12 @@ module Tooling
         changed_files:,
         rspec_test_mapping_path: nil,
         # See https://gitlab.com/gitlab-org/gitlab/-/issues/450374#note_1836131381 on why limit might be used
-        rspec_mappings_limit_percentage: 50,
-        logger: Logger.new($stdout, progname: "predictive test selector")
+        rspec_mappings_limit_percentage: 50
       )
         @changed_files = changed_files
         @rspec_test_mapping_path = rspec_test_mapping_path
         @rspec_mappings_limit_percentage = rspec_mappings_limit_percentage
-        @logger = logger
+        @logger = Logger.new($stdout, progname: "predictive testing")
       end
 
       # Predictive rspec test files specs list
@@ -33,7 +32,7 @@ module Tooling
       def rspec_spec_list
         logger.info "Creating predictive rspec test files specs list ..."
         specs = {
-          test_file_finder_specs: specs_from_mapping,
+          crystalball_mapping_specs: specs_from_mapping,
           graphql_type_mapping_specs: specs_from_graphql_base_types,
           js_changes_specs: system_specs_from_js_changes,
           view_changes_specs: system_specs_from_view_changes

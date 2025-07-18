@@ -4132,6 +4132,9 @@ export const mockWorkItemNotesResponse = {
                 resolved: false,
                 resolvable: false,
                 resolvedBy: null,
+                userPermissions: {
+                  resolveNote: true,
+                },
                 notes: {
                   nodes: [
                     {
@@ -4154,7 +4157,6 @@ export const mockWorkItemNotesResponse = {
                         adminNote: false,
                         awardEmoji: true,
                         createNote: true,
-                        resolveNote: true,
                         __typename: 'NotePermissions',
                       },
                       systemNoteMetadata: {
@@ -4183,6 +4185,9 @@ export const mockWorkItemNotesResponse = {
                 resolved: false,
                 resolvable: false,
                 resolvedBy: null,
+                userPermissions: {
+                  resolveNote: true,
+                },
                 notes: {
                   nodes: [
                     {
@@ -4205,7 +4210,6 @@ export const mockWorkItemNotesResponse = {
                         adminNote: false,
                         awardEmoji: true,
                         createNote: true,
-                        resolveNote: true,
                         __typename: 'NotePermissions',
                       },
                       systemNoteMetadata: {
@@ -4234,6 +4238,9 @@ export const mockWorkItemNotesResponse = {
                 resolved: false,
                 resolvable: false,
                 resolvedBy: null,
+                userPermissions: {
+                  resolveNote: true,
+                },
                 notes: {
                   nodes: [
                     {
@@ -4255,7 +4262,6 @@ export const mockWorkItemNotesResponse = {
                         adminNote: false,
                         awardEmoji: true,
                         createNote: true,
-                        resolveNote: true,
                         __typename: 'NotePermissions',
                       },
                       systemNoteMetadata: {
@@ -4322,6 +4328,9 @@ export const mockWorkItemNotesByIidResponse = {
                   resolved: false,
                   resolvable: false,
                   resolvedBy: null,
+                  userPermissions: {
+                    resolveNote: true,
+                  },
                   notes: {
                     nodes: [
                       {
@@ -4344,7 +4353,6 @@ export const mockWorkItemNotesByIidResponse = {
                           adminNote: false,
                           awardEmoji: true,
                           createNote: true,
-                          resolveNote: true,
                           __typename: 'NotePermissions',
                         },
                         systemNoteMetadata: {
@@ -4376,6 +4384,9 @@ export const mockWorkItemNotesByIidResponse = {
                   resolved: false,
                   resolvable: false,
                   resolvedBy: null,
+                  userPermissions: {
+                    resolveNote: true,
+                  },
                   notes: {
                     nodes: [
                       {
@@ -4398,7 +4409,6 @@ export const mockWorkItemNotesByIidResponse = {
                           adminNote: false,
                           awardEmoji: true,
                           createNote: true,
-                          resolveNote: true,
                           __typename: 'NotePermissions',
                         },
                         systemNoteMetadata: {
@@ -4430,6 +4440,9 @@ export const mockWorkItemNotesByIidResponse = {
                   resolved: false,
                   resolvable: false,
                   resolvedBy: null,
+                  userPermissions: {
+                    resolveNote: true,
+                  },
                   notes: {
                     nodes: [
                       {
@@ -4452,7 +4465,6 @@ export const mockWorkItemNotesByIidResponse = {
                           adminNote: false,
                           awardEmoji: true,
                           createNote: true,
-                          resolveNote: true,
                           __typename: 'NotePermissions',
                         },
                         systemNoteMetadata: {
@@ -4521,6 +4533,9 @@ export const mockMoreWorkItemNotesResponse = {
                   resolved: false,
                   resolvable: false,
                   resolvedBy: null,
+                  userPermissions: {
+                    resolveNote: true,
+                  },
                   notes: {
                     nodes: [
                       {
@@ -4543,7 +4558,6 @@ export const mockMoreWorkItemNotesResponse = {
                           adminNote: false,
                           awardEmoji: true,
                           createNote: true,
-                          resolveNote: true,
                           __typename: 'NotePermissions',
                         },
                         systemNoteMetadata: {
@@ -4575,6 +4589,9 @@ export const mockMoreWorkItemNotesResponse = {
                   resolved: false,
                   resolvable: false,
                   resolvedBy: null,
+                  userPermissions: {
+                    resolveNote: true,
+                  },
                   notes: {
                     nodes: [
                       {
@@ -4597,7 +4614,6 @@ export const mockMoreWorkItemNotesResponse = {
                           adminNote: false,
                           awardEmoji: true,
                           createNote: true,
-                          resolveNote: true,
                           __typename: 'NotePermissions',
                         },
                         systemNoteMetadata: {
@@ -4629,6 +4645,9 @@ export const mockMoreWorkItemNotesResponse = {
                   resolved: false,
                   resolvable: false,
                   resolvedBy: null,
+                  userPermissions: {
+                    resolveNote: true,
+                  },
                   notes: {
                     nodes: [
                       {
@@ -4650,7 +4669,6 @@ export const mockMoreWorkItemNotesResponse = {
                           adminNote: false,
                           awardEmoji: true,
                           createNote: true,
-                          resolveNote: true,
                           __typename: 'NotePermissions',
                         },
                         systemNoteMetadata: {
@@ -4704,6 +4722,9 @@ export const createWorkItemNoteResponse = ({
           resolved: false,
           resolvable: true,
           resolvedBy: null,
+          userPermissions: {
+            resolveNote: true,
+          },
           notes: {
             nodes: [
               {
@@ -4736,7 +4757,6 @@ export const createWorkItemNoteResponse = ({
                   adminNote: true,
                   awardEmoji: true,
                   createNote: true,
-                  resolveNote: true,
                   __typename: 'NotePermissions',
                 },
                 awardEmoji: {
@@ -4781,7 +4801,6 @@ export const mockWorkItemCommentNote = {
     adminNote: false,
     awardEmoji: true,
     createNote: true,
-    resolveNote: true,
     __typename: 'NotePermissions',
   },
   systemNoteMetadata: null,
@@ -4814,6 +4833,9 @@ export const mockWorkItemDiscussion = {
   resolved: false,
   resolvable: true,
   resolvedBy: null,
+  userPermissions: {
+    resolveNote: true,
+  },
   notes: {
     nodes: [mockWorkItemCommentNote],
   },
@@ -4849,6 +4871,9 @@ export const mockWorkItemNotesResponseWithComments = (resolved = false) => {
                     resolved,
                     resolvable: true,
                     resolvedBy: null,
+                    userPermissions: {
+                      resolveNote: true,
+                    },
                     notes: {
                       nodes: [
                         {
@@ -4881,7 +4906,6 @@ export const mockWorkItemNotesResponseWithComments = (resolved = false) => {
                             adminNote: true,
                             awardEmoji: true,
                             createNote: true,
-                            resolveNote: true,
                             __typename: 'NotePermissions',
                           },
                           awardEmoji: {
@@ -4919,7 +4943,6 @@ export const mockWorkItemNotesResponseWithComments = (resolved = false) => {
                             adminNote: true,
                             awardEmoji: true,
                             createNote: true,
-                            resolveNote: true,
                             __typename: 'NotePermissions',
                           },
                           awardEmoji: {
@@ -4937,6 +4960,9 @@ export const mockWorkItemNotesResponseWithComments = (resolved = false) => {
                     resolved,
                     resolvable: true,
                     resolvedBy: null,
+                    userPermissions: {
+                      resolveNote: true,
+                    },
                     notes: {
                       nodes: [
                         {
@@ -4958,7 +4984,6 @@ export const mockWorkItemNotesResponseWithComments = (resolved = false) => {
                             adminNote: false,
                             awardEmoji: true,
                             createNote: true,
-                            resolveNote: true,
                             __typename: 'NotePermissions',
                           },
                           systemNoteMetadata: null,
@@ -5014,6 +5039,9 @@ export const workItemNotesCreateSubscriptionResponse = {
         resolved: false,
         resolvable: false,
         resolvedBy: null,
+        userPermissions: {
+          resolveNote: true,
+        },
         notes: {
           nodes: [
             {
@@ -5035,7 +5063,6 @@ export const workItemNotesCreateSubscriptionResponse = {
                 adminNote: false,
                 awardEmoji: true,
                 createNote: true,
-                resolveNote: true,
                 __typename: 'NotePermissions',
               },
               systemNoteMetadata: {
@@ -5064,7 +5091,6 @@ export const workItemNotesCreateSubscriptionResponse = {
         adminNote: false,
         awardEmoji: true,
         createNote: true,
-        resolveNote: true,
         __typename: 'NotePermissions',
       },
       systemNoteMetadata: {
@@ -5110,7 +5136,6 @@ export const workItemNotesUpdateSubscriptionResponse = {
         adminNote: false,
         awardEmoji: true,
         createNote: true,
-        resolveNote: true,
         __typename: 'NotePermissions',
       },
       systemNoteMetadata: {
@@ -5174,7 +5199,6 @@ export const workItemSystemNoteWithMetadata = {
     adminNote: false,
     awardEmoji: true,
     createNote: true,
-    resolveNote: true,
     __typename: 'NotePermissions',
   },
   systemNoteMetadata: {
@@ -5224,6 +5248,9 @@ export const workItemNotesWithSystemNotesWithChangedDescription = {
                   resolved: false,
                   resolvable: false,
                   resolvedBy: null,
+                  userPermissions: {
+                    resolveNote: true,
+                  },
                   notes: {
                     nodes: [
                       {
@@ -5256,7 +5283,6 @@ export const workItemNotesWithSystemNotesWithChangedDescription = {
                           adminNote: false,
                           awardEmoji: true,
                           createNote: true,
-                          resolveNote: true,
                           __typename: 'NotePermissions',
                         },
                         systemNoteMetadata: {
@@ -5288,6 +5314,9 @@ export const workItemNotesWithSystemNotesWithChangedDescription = {
                   resolved: false,
                   resolvable: false,
                   resolvedBy: null,
+                  userPermissions: {
+                    resolveNote: true,
+                  },
                   notes: {
                     nodes: [
                       {
@@ -5320,7 +5349,6 @@ export const workItemNotesWithSystemNotesWithChangedDescription = {
                           adminNote: false,
                           awardEmoji: true,
                           createNote: true,
-                          resolveNote: true,
                           __typename: 'NotePermissions',
                         },
                         systemNoteMetadata: {
@@ -5352,6 +5380,9 @@ export const workItemNotesWithSystemNotesWithChangedDescription = {
                   resolved: false,
                   resolvable: false,
                   resolvedBy: null,
+                  userPermissions: {
+                    resolveNote: true,
+                  },
                   notes: {
                     nodes: [
                       {
@@ -5384,7 +5415,6 @@ export const workItemNotesWithSystemNotesWithChangedDescription = {
                           adminNote: false,
                           awardEmoji: true,
                           createNote: true,
-                          resolveNote: true,
                           __typename: 'NotePermissions',
                         },
                         systemNoteMetadata: {
@@ -6520,6 +6550,9 @@ export const mockToggleResolveDiscussionResponse = {
           name: 'Administrator',
           __typename: 'UserCore',
         },
+        userPermissions: {
+          resolveNote: true,
+        },
         notes: {
           nodes: [
             {
@@ -6554,7 +6587,6 @@ export const mockToggleResolveDiscussionResponse = {
                 adminNote: true,
                 awardEmoji: true,
                 createNote: true,
-                resolveNote: true,
                 __typename: 'NotePermissions',
               },
               systemNoteMetadata: null,
@@ -6592,7 +6624,6 @@ export const mockToggleResolveDiscussionResponse = {
                 adminNote: true,
                 awardEmoji: true,
                 createNote: true,
-                resolveNote: true,
                 __typename: 'NotePermissions',
               },
               systemNoteMetadata: null,
@@ -6950,6 +6981,14 @@ export const errorTrackingQueryResponseWithStackTrace = getErrorTrackingQueryRes
 });
 
 export const mockRolledUpHealthStatus = [];
+
+export const workItemParentQueryResponse = {
+  data: {
+    namespace: {
+      id: 'gid://gitlab/Group/1',
+    },
+  },
+};
 
 export const mockCreateWorkItemDraftData = {
   workspace: {
@@ -8864,42 +8903,6 @@ export const namespaceWorkItemTypesWithOKRsQueryResponse = {
         __typename: 'WorkItemTypeConnection',
       },
       __typename: 'Namespace',
-    },
-  },
-};
-
-export const availableBulkEditWidgetsQueryResponse = {
-  data: {
-    namespace: {
-      __typename: 'Namespace',
-      id: 'gid://gitlab/Namespaces::ProjectNamespace/34',
-      workItemsWidgets: [
-        'ASSIGNEES',
-        'AWARD_EMOJI',
-        'CRM_CONTACTS',
-        'CURRENT_USER_TODOS',
-        'CUSTOM_FIELDS',
-        'DESCRIPTION',
-        'DESIGNS',
-        'DEVELOPMENT',
-        'EMAIL_PARTICIPANTS',
-        'ERROR_TRACKING',
-        'HEALTH_STATUS',
-        'HIERARCHY',
-        'ITERATION',
-        'LABELS',
-        'LINKED_ITEMS',
-        'LINKED_RESOURCES',
-        'MILESTONE',
-        'NOTES',
-        'NOTIFICATIONS',
-        'PARTICIPANTS',
-        'START_AND_DUE_DATE',
-        'STATUS',
-        'TIME_TRACKING',
-        'VULNERABILITIES',
-        'WEIGHT',
-      ],
     },
   },
 };

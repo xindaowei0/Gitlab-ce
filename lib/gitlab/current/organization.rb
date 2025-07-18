@@ -3,19 +3,18 @@
 module Gitlab
   module Current
     class Organization
-      attr_reader :params, :user, :headers
+      attr_reader :params, :user, :session
 
       SESSION_KEY = :organization_id
-      HTTP_HEADER = 'X-GitLab-Organization-ID'
 
-      def initialize(params: {}, headers: nil, user: nil)
+      def initialize(params: {}, session: nil, user: nil)
         @params = params
         @user = user
-        @headers = headers
+        @session = session
       end
 
       def organization
-        from_params || from_headers || from_user || fallback_organization
+        from_params || from_session || from_user || fallback_organization
       end
 
       private
@@ -24,19 +23,16 @@ module Gitlab
         from_group_params || from_organization_params
       end
 
-      def from_headers
-        return unless headers.respond_to?(:[])
-
-        header_organization_id = headers[HTTP_HEADER]
-        return unless header_organization_id.to_i > 0
-
-        ::Organizations::Organization.find_by_id(header_organization_id)
-      end
-
       def from_user
         return unless user
 
         ::Organizations::Organization.with_user(user).first
+      end
+
+      def from_session
+        return unless session.respond_to?(:[]) && session[SESSION_KEY]
+
+        ::Organizations::Organization.find_by_id(session[SESSION_KEY])
       end
 
       def from_group_params
