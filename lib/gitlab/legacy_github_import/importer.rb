@@ -341,7 +341,8 @@ module Gitlab
 
         ::Import::LoadPlaceholderReferencesWorker.perform_async(
           project.import_type,
-          project.import_state.id
+          project.import_state.id,
+          'current_user_id' => project.creator_id
         )
       end
 

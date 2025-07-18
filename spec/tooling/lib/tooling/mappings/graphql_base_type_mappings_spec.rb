@@ -6,11 +6,16 @@ require_relative '../../../../../tooling/lib/tooling/mappings/graphql_base_type_
 RSpec.describe Tooling::Mappings::GraphqlBaseTypeMappings, feature_category: :tooling do
   # We set temporary folders, and those readers give access to those folder paths
   attr_accessor :foss_folder, :ee_folder, :jh_folder
+  attr_accessor :predictive_tests_file
 
-  let(:instance) { described_class.new(changed_files) }
+  let(:predictive_tests_pathname) { predictive_tests_file.path }
+  let(:instance) { described_class.new(changed_files, predictive_tests_pathname) }
   let(:changed_files) { %w[changed_file1 changed_file2] }
+  let(:predictive_tests_initial_content) { "previously_matching_spec.rb" }
 
   around do |example|
+    self.predictive_tests_file = Tempfile.new('predictive_tests_file')
+
     Dir.mktmpdir('FOSS') do |foss_folder|
       Dir.mktmpdir('EE') do |ee_folder|
         Dir.mktmpdir('JH') do |jh_folder|
@@ -18,7 +23,14 @@ RSpec.describe Tooling::Mappings::GraphqlBaseTypeMappings, feature_category: :to
           self.ee_folder   = ee_folder
           self.jh_folder   = jh_folder
 
-          example.run
+          # See https://ruby-doc.org/stdlib-1.9.3/libdoc/tempfile/rdoc/
+          #     Tempfile.html#class-Tempfile-label-Explicit+close
+          begin
+            example.run
+          ensure
+            predictive_tests_file.close
+            predictive_tests_file.unlink
+          end
         end
       end
     end
@@ -30,6 +42,9 @@ RSpec.describe Tooling::Mappings::GraphqlBaseTypeMappings, feature_category: :to
       'ee' => [foss_folder, ee_folder],
       'jh' => [foss_folder, ee_folder, jh_folder]
     })
+
+    # We write into the temp files initially, to later check how the code modified those files
+    File.write(predictive_tests_pathname, predictive_tests_initial_content)
   end
 
   describe '#execute' do
@@ -38,8 +53,8 @@ RSpec.describe Tooling::Mappings::GraphqlBaseTypeMappings, feature_category: :to
     context 'when no GraphQL files were changed' do
       let(:changed_files) { [] }
 
-      it 'returns empty file list' do
-        expect(subject).to be_empty
+      it 'does not change the output file' do
+        expect { subject }.not_to change { File.read(predictive_tests_pathname) }
       end
     end
 
@@ -58,7 +73,7 @@ RSpec.describe Tooling::Mappings::GraphqlBaseTypeMappings, feature_category: :to
         end
 
         it 'does not change the output file' do
-          expect(subject).to be_empty
+          expect { subject }.not_to change { File.read(predictive_tests_pathname) }
         end
       end
 
@@ -74,7 +89,9 @@ RSpec.describe Tooling::Mappings::GraphqlBaseTypeMappings, feature_category: :to
         end
 
         it 'writes the correct specs in the output' do
-          expect(subject).to match_array(['spec/my_graphql_file_spec.rb'])
+          expect { subject }.to change { File.read(predictive_tests_pathname) }
+                            .from(predictive_tests_initial_content)
+                            .to("#{predictive_tests_initial_content} spec/my_graphql_file_spec.rb")
         end
       end
     end
