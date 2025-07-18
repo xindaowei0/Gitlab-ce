@@ -759,7 +759,7 @@ GEM
       nokogiri (~> 1, >= 1.10.8)
     gitlab-glfm-markdown (0.0.31)
       rb_sys (~> 0.9.109)
-    gitlab-kas-grpc (18.1.0)
+    gitlab-kas-grpc (18.2.0)
       grpc (~> 1.0)
     gitlab-labkit (0.39.0)
       actionpack (>= 5.0.0, < 8.1.0)
@@ -990,7 +990,7 @@ GEM
     haml (5.2.2)
       temple (>= 0.8.0)
       tilt
-    haml_lint (0.62.0)
+    haml_lint (0.64.0)
       haml (>= 5.0)
       parallel (~> 1.10)
       rainbow
@@ -2162,7 +2162,7 @@ DEPENDENCIES
   gitlab-glfm-markdown (~> 0.0.31)
   gitlab-housekeeper!
   gitlab-http!
-  gitlab-kas-grpc (~> 18.1.0)
+  gitlab-kas-grpc (~> 18.2.0)
   gitlab-labkit (~> 0.39.0)
   gitlab-license (~> 2.6)
   gitlab-mail_room (~> 0.0.24)
