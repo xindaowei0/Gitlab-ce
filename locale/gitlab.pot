@@ -26704,6 +26704,9 @@ msgstr ""
 msgid "Failed to delete file! Please try again."
 msgstr ""
 
+msgid "Failed to delete observability service settings."
+msgstr ""
+
 msgid "Failed to deploy to"
 msgstr ""
 
@@ -42799,6 +42802,12 @@ msgid "Object does not exist on the server or you don't have permissions to acce
 msgstr ""
 
 msgid "Observability"
+msgstr ""
+
+msgid "Observability service settings deleted successfully."
+msgstr ""
+
+msgid "Observability service settings updated successfully."
 msgstr ""
 
 msgid "ObservabilityLogs|Attribute"
