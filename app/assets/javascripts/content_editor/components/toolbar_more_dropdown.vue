@@ -47,7 +47,7 @@ export default {
           action: () => this.execute('setHorizontalRule', 'horizontalRule'),
         },
         {
-          text: __('Embedded view'),
+          text: __('GitLab Query Language (GLQL) view'),
           action: () => this.execute('insertGLQLView', 'glqlView'),
           badge: {
             text: __('Beta'),

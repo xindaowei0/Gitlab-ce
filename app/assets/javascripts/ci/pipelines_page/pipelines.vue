@@ -386,7 +386,7 @@ export default {
         v-if="stateToRender === $options.stateMap.loading"
         :label="s__('Pipelines|Loading Pipelines')"
         size="lg"
-        class="gl-mt-5"
+        class="prepend-top-20"
       />
 
       <no-ci-empty-state
