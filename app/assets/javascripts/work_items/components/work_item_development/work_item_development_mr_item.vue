@@ -13,6 +13,7 @@ import {
 import ItemMilestone from '~/issuable/components/issue_milestone.vue';
 import TooltipOnTruncate from '~/vue_shared/directives/tooltip_on_truncate';
 import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
+import UserTooltip from '~/vue_shared/components/user_tooltip.vue';
 import { __, s__, sprintf } from '~/locale';
 import toast from '~/vue_shared/plugins/global_toast';
 import { STATUS_CLOSED, STATUS_MERGED } from '~/issues/constants';
@@ -27,6 +28,7 @@ export default {
     GlAvatar,
     ItemMilestone,
     CiIcon,
+    UserTooltip,
     GlDisclosureDropdown,
     GlDisclosureDropdownItem,
     GlBadge,
@@ -191,9 +193,17 @@ export default {
                 :badge-sr-only-text="assigneesCollapsedTooltip"
               >
                 <template #avatar="{ avatar }">
-                  <gl-avatar-link v-gl-tooltip :href="avatar.webUrl" :title="avatar.name">
-                    <gl-avatar :alt="avatar.name" :src="avatar.avatarUrl" :size="16" />
-                  </gl-avatar-link>
+                  <div ref="userAvatar" class="gl-leading-0">
+                    <gl-avatar-link v-gl-tooltip :href="avatar.webUrl" :aria-label="avatar.name">
+                      <gl-avatar :alt="avatar.name" :src="avatar.avatarUrl" :size="16" />
+                    </gl-avatar-link>
+                    <user-tooltip
+                      :target="() => $refs.userAvatar"
+                      :label="s__('WorkItem|Assignee')"
+                      :name="avatar.name"
+                      :username="avatar.username"
+                    />
+                  </div>
                 </template>
               </gl-avatars-inline>
             </div>
