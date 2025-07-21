@@ -19,7 +19,8 @@ module Namespaces
     idempotent!
 
     def perform
-      results = {}
+      skipped_namespaces = 0
+      processed_namespaces = 0
 
       loop_with_runtime_limit(MAX_RUNTIME) do |runtime_limiter|
         namespace_ids = Namespaces::Descendants.load_outdated_batch(BATCH_SIZE)
@@ -30,17 +31,21 @@ module Namespaces
             .new(namespace_id: namespace_id)
             .execute
 
-          results[result] ||= 0
-          results[result] += 1
+          if result == :processed
+            processed_namespaces += 1
+          else
+            skipped_namespaces += 1
+          end
 
           break if runtime_limiter.over_time?
         end
 
-        # Stop the processing if we had unprocessed namespace. The worker will try it again later.
-        break if results.keys != [:processed]
+        # Stop the processing if we had to skip a namespace. The worker will try it again later.
+        break if skipped_namespaces > 0
       end
 
-      log_extra_metadata_on_done(:result, results)
+      log_extra_metadata_on_done(:result,
+        { processed_namespaces: processed_namespaces, skipped_namespaces: skipped_namespaces })
     end
   end
 end

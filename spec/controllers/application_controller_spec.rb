@@ -74,18 +74,6 @@ RSpec.describe ApplicationController, feature_category: :shared do
       expect(Current.organization).to eq(current_organization)
     end
 
-    context 'when X-GitLab-Organization-ID header is provided' do
-      let_it_be(:header_organization) { create(:organization) }
-
-      it 'sets the organization from header' do
-        request.headers['X-GitLab-Organization-ID'] = header_organization.id.to_s
-
-        get :index, format: :json
-
-        expect(Current.organization).to eq(header_organization)
-      end
-    end
-
     context 'when multiple calls in one example are done' do
       it 'does not update the organization' do
         expect(Current).to receive(:organization=).once.and_call_original
@@ -881,23 +869,6 @@ RSpec.describe ApplicationController, feature_category: :shared do
 
       expect(response).to have_gitlab_http_status(:forbidden)
       expect(response.body).to eq(Gitlab::Auth::IpBlocked.new.message)
-    end
-  end
-
-  describe 'rescue_from Gitlab::Auth::TooManyIps' do
-    controller(described_class) do
-      skip_before_action :authenticate_user!
-
-      def index
-        raise Gitlab::Auth::TooManyIps.new(1, '1.2.3.4', 10)
-      end
-    end
-
-    it 'returns a 403' do
-      get :index
-
-      expect(response).to have_gitlab_http_status(:forbidden)
-      expect(response.headers['Retry-After']).to eq(Gitlab::Auth::UniqueIpsLimiter.config.unique_ips_limit_time_window.to_s)
     end
   end
 

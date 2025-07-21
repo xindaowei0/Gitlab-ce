@@ -1,26 +1,19 @@
-import Vue from 'vue';
-import { PiniaVuePlugin } from 'pinia';
-import { createTestingPinia } from '@pinia/testing';
-import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
-import { useNotes } from '~/notes/store/legacy_notes';
-import PreviewItem from '~/batch_comments/components/preview_item.vue';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
-import { globalAccessorPlugin } from '~/pinia/plugins';
+import PreviewItem from '~/batch_comments/components/preview_item.vue';
+import store from '~/mr_notes/stores';
 import { createDraft } from '../mock_data';
 
 jest.mock('~/behaviors/markdown/render_gfm');
-
-Vue.use(PiniaVuePlugin);
+jest.mock('~/mr_notes/stores', () => jest.requireActual('helpers/mocks/mr_notes/stores'));
 
 describe('Batch comments draft preview item component', () => {
   let wrapper;
-  let pinia;
   let draft;
 
   beforeEach(() => {
-    pinia = createTestingPinia({ plugins: [globalAccessorPlugin] });
-    useLegacyDiffs();
-    useNotes();
+    store.reset();
+
+    store.getters.getDiscussion = jest.fn(() => null);
   });
 
   function createComponent(extra = {}, improvedReviewExperience = false) {
@@ -30,7 +23,9 @@ describe('Batch comments draft preview item component', () => {
     };
 
     wrapper = mountExtended(PreviewItem, {
-      pinia,
+      mocks: {
+        $store: store,
+      },
       propsData: { draft },
       provide: {
         glFeatures: { improvedReviewExperience },
@@ -98,18 +93,17 @@ describe('Batch comments draft preview item component', () => {
 
   describe('for thread', () => {
     beforeEach(() => {
-      useNotes().discussions = [
-        {
-          id: '1',
-          notes: [
-            {
-              author: {
-                name: "Author 'Nick' Name",
-              },
+      store.getters.getDiscussion.mockReturnValue({
+        id: '1',
+        notes: [
+          {
+            author: {
+              name: "Author 'Nick' Name",
             },
-          ],
-        },
-      ];
+          },
+        ],
+      });
+      store.getters.isDiscussionResolved = jest.fn().mockReturnValue(false);
 
       createComponent({ discussion_id: '1', resolve_discussion: true });
     });
@@ -132,4 +126,17 @@ describe('Batch comments draft preview item component', () => {
       expect(wrapper.find('.review-preview-item-header-text').text()).toContain('Your new comment');
     });
   });
+
+  it.each`
+    improvedReviewExperience | component
+    ${true}                  | ${'button'}
+    ${false}                 | ${'span'}
+  `(
+    'renders as $component when improvedReviewExperience is $improvedReviewExperience',
+    ({ improvedReviewExperience }) => {
+      createComponent({}, improvedReviewExperience);
+
+      expect(wrapper.findByTestId('preview-item-header').element).toMatchSnapshot();
+    },
+  );
 });

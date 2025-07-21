@@ -1,7 +1,7 @@
 include:
   - local: .gitlab/ci/rails/shared.gitlab-ci.yml
 
-.db:setup pg16:
+db:setup pg16:
   stage: prepare
   needs: []
   extends:
@@ -18,16 +18,6 @@ include:
     paths:
       - pg_dumpall.sql
 
-db:setup pg16:
-  extends:
-    - .db:setup pg16
-
-# Job name is detected in scripts/utils.sh to set up EE-only databases.
-db:setup-ee pg16:
-  extends:
-    - .db:setup pg16
-    - .rails:rules:setup-test-env-ee
-
 db:rollback single-db-ci-connection:
   extends:
     - db:rollback
@@ -37,6 +27,12 @@ db:rollback single-db-ci-connection:
 db:migrate:reset single-db-ci-connection:
   extends:
     - db:migrate:reset
+    - .single-db-ci-connection
+    - .rails:rules:single-db-ci-connection
+
+db:check-schema-single-db-ci-connection:
+  extends:
+    - db:check-schema
     - .single-db-ci-connection
     - .rails:rules:single-db-ci-connection
 
@@ -61,6 +57,12 @@ db:rollback single-db-sec-connection:
 db:migrate:reset single-db-sec-connection:
   extends:
     - db:migrate:reset
+    - .single-db-sec-connection
+    - .rails:rules:single-db-sec-connection
+
+db:check-schema-single-db-sec-connection:
+  extends:
+    - db:check-schema
     - .single-db-sec-connection
     - .rails:rules:single-db-sec-connection
 
@@ -116,11 +118,11 @@ db:migrate:multi-version-upgrade:
 
       run_with_custom_exit_code db_migrate_multi_version_upgrade
 
-# Validate PG version supported by GitLab
-db:migrate:multi-version-upgrade-pg17:
+# Validate minimum PG version supported by GitLab
+db:migrate:multi-version-upgrade-pg14:
   extends:
     - db:migrate:multi-version-upgrade
-    - .use-pg17
+    - .use-pg14
 
 db:migrate:reset:
   extends: .db-job-base
@@ -136,7 +138,6 @@ db:migrate:reset single-db:
 db:check-schema:
   extends:
     - .db-job-base
-    - .single-db
     - .rails:rules:db:check-schema
   script:
     - |
@@ -147,6 +148,12 @@ db:check-schema:
       }
 
       run_with_custom_exit_code db_check_schema
+
+db:check-schema-single-db:
+  extends:
+    - db:check-schema
+    - .single-db
+    - .rails:rules:single-db
 
 db:check-migrations:
   extends:
