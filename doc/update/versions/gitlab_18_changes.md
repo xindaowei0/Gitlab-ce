@@ -2,7 +2,7 @@
 stage: GitLab Delivery
 group: Self Managed
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: GitLab 18 upgrade notes
+title: GitLab 18 changes
 ---
 
 {{< details >}}
@@ -18,8 +18,7 @@ Ensure you review these instructions for:
 - Your installation type.
 - All versions between your current version and your target version.
 
-For additional information for Helm chart installations, see
-[the Helm chart 9.0 upgrade notes](https://docs.gitlab.com/charts/releases/9_0.html).
+For more information about upgrading GitLab Helm Chart, see [the release notes for 9.0](https://docs.gitlab.com/charts/releases/9_0/).
 
 ## Issues to be aware of when upgrading from 16.11
 

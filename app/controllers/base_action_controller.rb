@@ -37,8 +37,11 @@ class BaseActionController < ActionController::Base
     organization = Gitlab::Current::Organization.new(
       params: organization_params,
       user: current_user,
-      headers: request.headers
+      session: session
     ).organization
+
+    session_key = Gitlab::Current::Organization::SESSION_KEY
+    session[session_key] = organization.id if organization && session[session_key] != organization.id
 
     ::Current.organization = organization
   end
