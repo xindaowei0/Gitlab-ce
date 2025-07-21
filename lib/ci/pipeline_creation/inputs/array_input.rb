@@ -16,6 +16,16 @@ module Ci
 
           error("#{default ? 'default' : 'provided'} value is not an array")
         end
+
+        def actual_value(param)
+          super.map do |item|
+            if item.is_a?(Hash)
+              item.stringify_keys
+            else
+              item
+            end
+          end
+        end
       end
     end
   end

@@ -337,7 +337,7 @@ RSpec.describe Gitlab::Ci::Config::Interpolation::Inputs, feature_category: :pip
       end
     end
 
-    context 'when the default is not a boolean' do
+    context 'when the default is not an array' do
       let(:specs) { { array_input: { default: 'string', type: 'array' } } }
       let(:args) { {} }
 
