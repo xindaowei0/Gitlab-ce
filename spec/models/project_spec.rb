@@ -124,7 +124,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     it { is_expected.to have_many(:ci_pipelines) }
     it { is_expected.to have_many(:ci_refs) }
     it { is_expected.to have_many(:builds) }
-    it { is_expected.to have_many(:bridges) }
     it { is_expected.to have_many(:build_report_results) }
     it { is_expected.to have_many(:runner_projects) }
     it { is_expected.to have_many(:runners) }
@@ -1353,51 +1352,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     context 'when project and any its ancestor are not archived' do
       it 'returns false' do
         expect(user_namespace_project.self_or_ancestors_archived?).to eq(false)
-      end
-    end
-  end
-
-  describe '#ancestors_archived?' do
-    let_it_be(:group) { create(:group) }
-    let_it_be(:subgroup) { create(:group, parent: group) }
-    let_it_be(:user_namespace_project) { create(:project) }
-
-    let_it_be_with_reload(:group_project) { create(:project, group: group) }
-    let_it_be_with_reload(:subgroup_project) { create(:project, group: subgroup) }
-
-    context 'when project itself is archived' do
-      it 'returns false' do
-        group_project.update!(archived: true)
-
-        expect(group_project.ancestors_archived?).to eq(false)
-      end
-    end
-
-    context 'when project is not archived but parent group is archived' do
-      it 'returns true' do
-        group.archive
-
-        expect(group_project.ancestors_archived?).to eq(true)
-      end
-    end
-
-    context 'when project is not archived but parent subgroup is archived' do
-      it 'returns true' do
-        subgroup.archive
-
-        expect(subgroup_project.ancestors_archived?).to eq(true)
-      end
-    end
-
-    context 'when neither project nor any ancestor group is archived' do
-      it 'returns false' do
-        expect(subgroup_project.ancestors_archived?).to eq(false)
-      end
-    end
-
-    context 'when project and any its ancestor are not archived' do
-      it 'returns false' do
-        expect(user_namespace_project.ancestors_archived?).to eq(false)
       end
     end
   end
@@ -9494,6 +9448,16 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
+  describe '#glql_integration_feature_flag_enabled?' do
+    let_it_be(:group_project) { create(:project, :in_subgroup) }
+
+    it_behaves_like 'checks parent group and self feature flag' do
+      let(:feature_flag_method) { :glql_integration_feature_flag_enabled? }
+      let(:feature_flag) { :glql_integration }
+      let(:subject_project) { group_project }
+    end
+  end
+
   describe '#glql_load_on_click_feature_flag_enabled?' do
     let_it_be(:group_project) { create(:project, :in_subgroup) }
 
@@ -10247,6 +10211,24 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       end
 
       expect(project.container_registry_protection_tag_rules).to have_received(:for_actions_and_access).with(%w[push], :maintainer).once
+    end
+  end
+
+  describe '#job_token_policies_enabled?' do
+    let_it_be(:project) { build_stubbed(:project) }
+
+    subject { project.job_token_policies_enabled? }
+
+    where(:setting_enabled) { [true, false] }
+
+    before do
+      project.clear_memoization(:job_token_policies_enabled?)
+      allow(project).to receive_message_chain(:namespace, :root_ancestor, :namespace_settings,
+        :job_token_policies_enabled?).and_return(setting_enabled)
+    end
+
+    with_them do
+      it { is_expected.to eq(setting_enabled) }
     end
   end
 
