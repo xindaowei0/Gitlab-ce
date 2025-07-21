@@ -3,14 +3,6 @@
     "ContainerProtectionAccessLevel",
     "ContainerProtectionTagRule"
   ],
-  "AiCatalogItem": [
-    "AiCatalogAgent",
-    "AiCatalogFlow"
-  ],
-  "AiCatalogItemVersion": [
-    "AiCatalogAgentVersion",
-    "AiCatalogFlowVersion"
-  ],
   "AlertManagementIntegration": [
     "AlertManagementHttpIntegration",
     "AlertManagementPrometheusIntegration"
@@ -67,10 +59,6 @@
     "Issue",
     "MergeRequest",
     "WorkItemWidgetCurrentUserTodos"
-  ],
-  "CustomRoleInterface": [
-    "AdminMemberRole",
-    "MemberRole"
   ],
   "DependencyInterface": [
     "Dependency",
@@ -145,29 +133,15 @@
     "AbuseReportLabel",
     "Label"
   ],
-  "MarkdownPaths": [
-    "GroupNamespaceMarkdownPaths",
-    "ProjectNamespaceMarkdownPaths",
-    "UserNamespaceMarkdownPaths"
-  ],
   "MemberInterface": [
     "GroupMember",
     "PendingGroupMember",
     "PendingProjectMember",
     "ProjectMember"
   ],
-  "MemberRoleInterface": [
-    "MemberRole",
-    "StandardRole"
-  ],
   "NamespaceUnion": [
     "CiDeletedNamespace",
     "Namespace"
-  ],
-  "NamespacesLinkPaths": [
-    "GroupNamespaceLinks",
-    "ProjectNamespaceLinks",
-    "UserNamespaceLinks"
   ],
   "NoteableInterface": [
     "AlertManagementAlert",
@@ -178,7 +152,6 @@
     "EpicIssue",
     "Issue",
     "MergeRequest",
-    "ProjectComplianceViolation",
     "Snippet",
     "Vulnerability",
     "WikiPage"
@@ -194,7 +167,6 @@
     "PipelineExecutionSchedulePolicy",
     "ScanExecutionPolicy",
     "ScanResultPolicy",
-    "SecurityPolicyType",
     "VulnerabilityManagementPolicy"
   ],
   "PackageFileMetadata": [
@@ -216,13 +188,6 @@
   "PipelineInterface": [
     "Pipeline",
     "PipelineMinimalAccess"
-  ],
-  "PolicyAttributesUnion": [
-    "ApprovalPolicyAttributesType",
-    "PipelineExecutionPolicyAttributesType",
-    "PipelineExecutionScheduledPolicyAttributesType",
-    "ScanExecutionPolicyAttributesType",
-    "VulnerabilityManagementPolicyAttributesType"
   ],
   "ProjectInterface": [
     "Project",
@@ -295,7 +260,6 @@
     "MergeRequestReviewer",
     "Namespace",
     "Project",
-    "ProjectComplianceViolation",
     "UserCore",
     "Vulnerability",
     "WikiPage",

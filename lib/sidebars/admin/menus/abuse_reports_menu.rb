@@ -26,7 +26,7 @@ module Sidebars
 
         override :pill_count
         def pill_count
-          @pill_count ||= AbuseReport.open.count
+          @pill_count ||= AbuseReport.count(:all)
         end
 
         override :active_routes

@@ -21,7 +21,6 @@ class User < ApplicationRecord
   include OptionallySearch
   include FromUnion
   include BatchDestroyDependentAssociations
-  include BatchDeleteDependentAssociations
   include BatchNullifyDependentAssociations
   include UpdateHighestRole
   include HasUserType
@@ -31,11 +30,24 @@ class User < ApplicationRecord
   include StripAttribute
   include EachBatch
   include IgnorableColumns
+  include CrossDatabaseIgnoredTables
   include UseSqlFunctionForPrimaryKeyLookups
   include Todoable
-  include Gitlab::InternalEventsTracking
 
-  ignore_column %i[role skype], remove_after: '2025-09-18', remove_with: '18.4'
+  # `ensure_namespace_correct` needs to be moved to an after_commit (?)
+  cross_database_ignore_tables %w[namespaces namespace_settings], url: 'https://gitlab.com/gitlab-org/gitlab/-/issues/424279'
+
+  # `notification_settings_for` is called, and elsewhere `save` is then called.
+  cross_database_ignore_tables %w[notification_settings], url: 'https://gitlab.com/gitlab-org/gitlab/-/issues/424284'
+
+  # Associations with dependent: option
+  cross_database_ignore_tables(
+    %w[namespaces projects project_authorizations issues merge_requests merge_requests issues issues merge_requests events],
+    url: 'https://gitlab.com/gitlab-org/gitlab/-/issues/424285',
+    on: :destroy
+  )
+
+  ignore_column :last_access_from_pipl_country_at, remove_after: '2024-11-17', remove_with: '17.7'
 
   DEFAULT_NOTIFICATION_LEVEL = :participating
 
@@ -50,6 +62,8 @@ class User < ApplicationRecord
 
   MAX_USERNAME_LENGTH = 255
   MIN_USERNAME_LENGTH = 2
+
+  MAX_LIMIT_FOR_ASSIGNEED_ISSUES_COUNT = 100
 
   SECONDARY_EMAIL_ATTRIBUTES = [
     :commit_email,
@@ -86,7 +100,6 @@ class User < ApplicationRecord
   attribute :theme_id, default: -> { gitlab_config.default_theme }
   attribute :color_scheme_id, default: -> { Gitlab::CurrentSettings.default_syntax_highlighting_theme }
   attribute :color_mode_id, default: -> { Gitlab::ColorModes::APPLICATION_DEFAULT }
-  attribute :organization_id, default: -> { Organizations::Organization::DEFAULT_ORGANIZATION_ID }
 
   attr_encrypted :otp_secret,
     key: Gitlab::Application.credentials.otp_key_base,
@@ -187,7 +200,6 @@ class User < ApplicationRecord
   # Namespaces
   has_many :members
   has_many :member_namespaces, through: :members
-  has_many :namespace_deletion_schedules, class_name: '::Namespaces::DeletionSchedule', inverse_of: :deleting_user
 
   # Groups
   has_many :group_members, -> { where(requested_at: nil).where("access_level >= ?", Gitlab::Access::GUEST) }, class_name: 'GroupMember'
@@ -216,6 +228,7 @@ class User < ApplicationRecord
   has_many :personal_projects,        through: :namespace, source: :projects
   has_many :project_members, -> { where(requested_at: nil) }
   has_many :projects, through: :project_members
+  has_many :project_deletion_schedules, class_name: '::Projects::DeletionSchedule', inverse_of: :deleting_user
   has_many :created_projects, foreign_key: :creator_id, class_name: 'Project', dependent: :nullify # rubocop:disable Cop/ActiveRecordDependent
   has_many :created_namespace_details, foreign_key: :creator_id, class_name: 'Namespace::Detail'
   has_many :projects_with_active_memberships, -> { where(members: { state: ::Member::STATE_ACTIVE }) }, through: :project_members, source: :project
@@ -248,7 +261,7 @@ class User < ApplicationRecord
   has_many :abuse_trust_scores,       class_name: 'AntiAbuse::TrustScore', foreign_key: :user_id
   has_many :builds,                   class_name: 'Ci::Build'
   has_many :pipelines,                class_name: 'Ci::Pipeline'
-  has_many :todos,                    dependent: :delete_all # rubocop:disable Cop/ActiveRecordDependent -- legacy behavior
+  has_many :todos,                    dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
   has_many :authored_todos, class_name: 'Todo', dependent: :destroy, foreign_key: :author_id # rubocop:disable Cop/ActiveRecordDependent
   has_many :notification_settings
   has_many :award_emoji, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
@@ -276,11 +289,9 @@ class User < ApplicationRecord
   has_many :term_agreements
   belongs_to :accepted_term, class_name: 'ApplicationSetting::Term'
   belongs_to :created_by, class_name: 'User', optional: true
-  belongs_to :organization, class_name: 'Organizations::Organization'
 
   has_many :organization_users, class_name: 'Organizations::OrganizationUser', inverse_of: :user
-  has_many :organization_user_aliases, class_name: 'Organizations::OrganizationUserAlias', inverse_of: :user # deprecated
-  has_many :organization_user_details, class_name: 'Organizations::OrganizationUserDetail', inverse_of: :user
+  has_many :organization_user_aliases, class_name: 'Organizations::OrganizationUserAlias', inverse_of: :user
 
   has_many :organizations, through: :organization_users, class_name: 'Organizations::Organization', inverse_of: :users,
     disable_joins: true
@@ -413,8 +424,7 @@ class User < ApplicationRecord
     issues: 6,
     merge_requests: 7,
     operations: 8,
-    followed_user_activity: 9,
-    homepage: 12
+    followed_user_activity: 9
   }
 
   # User's Project preference
@@ -432,7 +442,6 @@ class User < ApplicationRecord
     :show_whitespace_in_diffs, :show_whitespace_in_diffs=,
     :view_diffs_file_by_file, :view_diffs_file_by_file=,
     :pass_user_identities_to_ci_jwt, :pass_user_identities_to_ci_jwt=,
-    :dark_color_scheme_id, :dark_color_scheme_id=,
     :tab_width, :tab_width=,
     :sourcegraph_enabled, :sourcegraph_enabled=,
     :gitpod_enabled, :gitpod_enabled=,
@@ -445,13 +454,13 @@ class User < ApplicationRecord
     :render_whitespace_in_code, :render_whitespace_in_code=,
     :markdown_surround_selection, :markdown_surround_selection=,
     :markdown_automatic_lists, :markdown_automatic_lists=,
-    :markdown_maintain_indentation, :markdown_maintain_indentation=,
     :diffs_deletion_color, :diffs_deletion_color=,
     :diffs_addition_color, :diffs_addition_color=,
     :use_new_navigation, :use_new_navigation=,
     :pinned_nav_items, :pinned_nav_items=,
     :achievements_enabled, :achievements_enabled=,
     :enabled_following, :enabled_following=,
+    :home_organization, :home_organization_id, :home_organization_id=,
     :dpop_enabled, :dpop_enabled=,
     :use_work_items_view, :use_work_items_view=,
     :text_editor, :text_editor=,
@@ -466,22 +475,17 @@ class User < ApplicationRecord
   delegate :pronouns, :pronouns=, to: :user_detail, allow_nil: true
   delegate :pronunciation, :pronunciation=, to: :user_detail, allow_nil: true
   delegate :bluesky, :bluesky=, to: :user_detail, allow_nil: true
-  delegate :orcid, :orcid=, to: :user_detail, allow_nil: true
   delegate :mastodon, :mastodon=, to: :user_detail, allow_nil: true
   delegate :linkedin, :linkedin=, to: :user_detail, allow_nil: true
   delegate :twitter, :twitter=, to: :user_detail, allow_nil: true
+  delegate :skype, :skype=, to: :user_detail, allow_nil: true
   delegate :website_url, :website_url=, to: :user_detail, allow_nil: true
   delegate :location, :location=, to: :user_detail, allow_nil: true
-  delegate :organization, :organization=, to: :user_detail, prefix: true, allow_nil: true
+  delegate :organization, :organization=, to: :user_detail, allow_nil: true
   delegate :discord, :discord=, to: :user_detail, allow_nil: true
-  delegate :github, :github=, to: :user_detail, allow_nil: true
   delegate :email_reset_offered_at, :email_reset_offered_at=, to: :user_detail, allow_nil: true
   delegate :project_authorizations_recalculated_at, :project_authorizations_recalculated_at=, to: :user_detail, allow_nil: true
   delegate :bot_namespace, :bot_namespace=, to: :user_detail, allow_nil: true
-  delegate :email_otp, :email_otp=, to: :user_detail, allow_nil: true
-  delegate :email_otp_required_after, :email_otp_required_after=, to: :user_detail, allow_nil: true
-  delegate :email_otp_last_sent_at, :email_otp_last_sent_at=, to: :user_detail, allow_nil: true
-  delegate :email_otp_last_sent_to, :email_otp_last_sent_to=, to: :user_detail, allow_nil: true
 
   accepts_nested_attributes_for :user_preference, update_only: true
   accepts_nested_attributes_for :user_detail, update_only: true
@@ -598,11 +602,19 @@ class User < ApplicationRecord
     end
 
     after_transition any => :active do |user|
-      user.starred_projects.update_counters(star_count: 1)
+      user.class.temporary_ignore_cross_database_tables(
+        %w[projects], url: 'https://gitlab.com/gitlab-org/gitlab/-/issues/424278'
+      ) do
+        user.starred_projects.update_counters(star_count: 1)
+      end
     end
 
     after_transition active: any do |user|
-      user.starred_projects.where('star_count > 0').update_counters(star_count: -1)
+      user.class.temporary_ignore_cross_database_tables(
+        %w[projects], url: 'https://gitlab.com/gitlab-org/gitlab/-/issues/424278'
+      ) do
+        user.starred_projects.where('star_count > 0').update_counters(star_count: -1)
+      end
     end
   end
 
@@ -691,23 +703,11 @@ class User < ApplicationRecord
     .includes(:projects)
   end
 
-  scope :with_organization_user_details, -> do
-    includes(organization_user_details: [:organization])
-  end
-
   scope :left_join_user_detail, -> { left_joins(:user_detail) }
   scope :preload_user_detail, -> { preload(:user_detail) }
 
   scope :by_bot_namespace_ids, ->(namespace_ids) do
     project_bot.joins(:user_detail).where(user_detail: { bot_namespace_id: namespace_ids })
-  end
-
-  scope :with_incoming_email_token, ->(token_values) do
-    where(incoming_email_token: Array.wrap(token_values))
-  end
-
-  scope :with_feed_token, ->(token_values) do
-    where(feed_token: Array.wrap(token_values))
   end
 
   def self.supported_keyset_orderings
@@ -1112,13 +1112,7 @@ class User < ApplicationRecord
     end
 
     def generate_incoming_mail_token
-      "#{prefix_for_incoming_mail_token}#{SecureRandom.hex.to_i(16).to_s(36)}"
-    end
-
-    def prefix_for_incoming_mail_token
-      return INCOMING_MAIL_TOKEN_PREFIX unless Feature.enabled?(:custom_prefix_for_all_token_types, :instance)
-
-      ::Authn::TokenField::PrefixHelper.prepend_instance_prefix(INCOMING_MAIL_TOKEN_PREFIX)
+      "#{INCOMING_MAIL_TOKEN_PREFIX}#{SecureRandom.hex.to_i(16).to_s(36)}"
     end
 
     def username_exists?(username)
@@ -1345,7 +1339,7 @@ class User < ApplicationRecord
     end
 
     if email_taken &&
-        ::Gitlab::CurrentSettings.delay_user_account_self_deletion &&
+        ::Feature.enabled?(:delay_delete_own_user) &&
         User.find_by_any_email(email)&.deleted_own_account?
 
       help_page_url = Rails.application.routes.url_helpers.help_page_url(
@@ -1490,6 +1484,16 @@ class User < ApplicationRecord
     authorizations.where('project_authorizations.access_level >= ?', min_access_level)
   end
 
+  # Returns the projects this user has reporter (or greater) access to, limited
+  # to at most the given projects.
+  #
+  # This method is useful when you have a list of projects and want to
+  # efficiently check to which of these projects the user has at least reporter
+  # access.
+  def projects_with_reporter_access_limited_to(projects)
+    authorized_projects(Gitlab::Access::REPORTER).where(id: projects)
+  end
+
   def owned_projects
     @owned_projects ||= Project.from_union(
       [
@@ -1577,7 +1581,7 @@ class User < ApplicationRecord
   end
 
   def can_select_namespace?
-    has_groups_allowing_project_creation? || admin
+    several_namespaces? || admin
   end
 
   def can?(action, subject = :global, **opts)
@@ -1621,6 +1625,15 @@ class User < ApplicationRecord
     end
   end
   # rubocop: enable CodeReuse/ServiceClass
+
+  def several_namespaces?
+    union_sql = ::Gitlab::SQL::Union.new(
+      [owned_groups,
+        maintainers_groups,
+        groups_with_developer_project_access]).to_sql
+
+    ::Group.from("(#{union_sql}) #{::Group.table_name}").any?
+  end
 
   def namespace_id
     namespace.try :id
@@ -2007,13 +2020,14 @@ class User < ApplicationRecord
     enabled_following && user.enabled_following
   end
 
-  def has_groups_allowing_project_creation?
-    groups_allowing_project_creation.exists?
+  def has_forkable_groups?
+    Groups::AcceptingProjectCreationsFinder.new(self).execute.exists?
   end
 
   def forkable_namespaces
     strong_memoize(:forkable_namespaces) do
       personal_namespace = Namespace.where(id: namespace_id)
+      groups_allowing_project_creation = Groups::AcceptingProjectCreationsFinder.new(self).execute
 
       Namespace.from_union(
         [
@@ -2091,20 +2105,17 @@ class User < ApplicationRecord
     Ci::ProjectMirror.from_union([projects, namespace_projects])
   end
 
-  # Lists runners that are available to the user
-  # (group runners assigned to groups where the user has owner access to
-  # and project runners assigned to projects the user has maintainer access to)
-  def ci_available_runners
-    @ci_available_runners ||=
-      if Feature.enabled?(:optimize_ci_owned_project_runners_query, self)
-        Ci::Runner.from_union([ci_available_project_runners, ci_available_group_runners])
-      else
-        Ci::Runner.from_union([
-          ci_available_project_runners_from_project_members,
-          ci_available_project_runners_from_group_members,
-          ci_available_group_runners
-        ])
-      end
+  def ci_owned_runners
+    @ci_owned_runners ||= Ci::Runner
+        .from_union([ci_owned_project_runners_from_project_members,
+          ci_owned_project_runners_from_group_members,
+          ci_owned_group_runners])
+  end
+
+  def owns_runner?(runner)
+    runner = runner.__getobj__ if runner.is_a?(Ci::RunnerPresenter)
+
+    ci_owned_runners.include?(runner)
   end
 
   def notification_email_for(notification_group)
@@ -2171,18 +2182,13 @@ class User < ApplicationRecord
   end
 
   def merge_request_dashboard_enabled?
-    Feature.enabled?(:merge_request_dashboard, self, type: :beta)
+    Feature.enabled?(:merge_request_dashboard, self, type: :wip)
   end
 
   def assigned_open_merge_requests_count(force: false)
     Rails.cache.fetch(['users', id, 'assigned_open_merge_requests_count', merge_request_dashboard_enabled?], force: force, expires_in: COUNT_CACHE_VALIDITY_PERIOD) do
-      params = { state: 'opened', non_archived: true }
-
-      if merge_request_dashboard_enabled?
-        params = params.merge(include_assigned: true, author_id: id, or: { reviewer_wildcard: 'none', review_states: %w[reviewed requested_changes], only_reviewer_username: ::Users::Internal.duo_code_review_bot.username })
-      else
-        params[:assignee_id] = id
-      end
+      params = { assignee_id: id, state: 'opened', non_archived: true }
+      params[:reviewer_id] = 'none' if merge_request_dashboard_enabled?
 
       MergeRequestsFinder.new(self, params).execute.count
     end
@@ -2190,10 +2196,11 @@ class User < ApplicationRecord
 
   def review_requested_open_merge_requests_count(force: false)
     Rails.cache.fetch(['users', id, 'review_requested_open_merge_requests_count', merge_request_dashboard_enabled?], force: force, expires_in: COUNT_CACHE_VALIDITY_PERIOD) do
-      params = { reviewer_id: id, state: 'opened', non_archived: true }
-      params[:review_states] = %w[unapproved unreviewed review_started] if merge_request_dashboard_enabled?
-
-      MergeRequestsFinder.new(self, params).execute.count
+      if merge_request_dashboard_enabled?
+        MergeRequestsFinder.new(self, assigned_user_id: id, reviewer_review_states: %w[unreviewed unapproved review_started], assigned_review_states: %w[requested_changes reviewed], state: 'opened', non_archived: true).execute.count
+      else
+        MergeRequestsFinder.new(self, reviewer_id: id, state: 'opened', non_archived: true).execute.count
+      end
     end
   end
 
@@ -2205,7 +2212,7 @@ class User < ApplicationRecord
 
   def todos_pending_count(force: false)
     Rails.cache.fetch(['users', id, 'todos_pending_count'], force: force, expires_in: COUNT_CACHE_VALIDITY_PERIOD) do
-      TodosFinder.new(users: self, state: :pending).execute.count
+      TodosFinder.new(self, state: :pending).execute.count
     end
   end
 
@@ -2590,6 +2597,15 @@ class User < ApplicationRecord
     true
   end
 
+  def has_composite_identity?
+    # Since this is called in a number of places in both Sidekiq and Web,
+    # be extra paranoid that this column exists before reading it. This check
+    # can be removed in GitLab 17.8 or later.
+    return false unless has_attribute?(:composite_identity_enforced)
+
+    composite_identity_enforced
+  end
+
   def uploads_sharding_key
     {}
   end
@@ -2622,7 +2638,7 @@ class User < ApplicationRecord
 
   # override, from Devise::Validatable
   def password_required?
-    return false if internal? || project_bot? || security_policy_bot? || placeholder?
+    return false if internal? || project_bot? || security_policy_bot?
 
     super
   end
@@ -2738,7 +2754,7 @@ class User < ApplicationRecord
     is_deleting_own_record = deleted_by.id == id
 
     is_deleting_own_record &&
-      ::Gitlab::CurrentSettings.delay_user_account_self_deletion &&
+      ::Feature.enabled?(:delay_delete_own_user) &&
       has_possible_spam_contributions?
   end
 
@@ -2880,13 +2896,15 @@ class User < ApplicationRecord
     ::Gitlab::Auth::Ldap::Access.allowed?(self)
   end
 
-  def ci_available_project_runners_from_project_members
+  def ci_owned_project_runners_from_project_members
     project_ids = ci_project_ids_for_project_members(Gitlab::Access::MAINTAINER)
 
-    Ci::Runner.belonging_to_project(project_ids)
+    Ci::Runner
+      .joins(:runner_projects)
+      .where(runner_projects: { project: project_ids })
   end
 
-  def ci_available_project_runners_from_group_members
+  def ci_owned_project_runners_from_group_members
     cte_namespace_ids = Gitlab::SQL::CTE.new(
       :cte_namespace_ids,
       ci_namespace_mirrors_for_group_members(Gitlab::Access::MAINTAINER).select(:namespace_id)
@@ -2906,36 +2924,7 @@ class User < ApplicationRecord
       .where('ci_runner_projects.project_id IN (SELECT project_id FROM cte_project_ids)')
   end
 
-  def ci_available_project_runners
-    project_ids = project_authorizations.where(access_level: Gitlab::Access::MAINTAINER..).pluck(:project_id)
-
-    # track the size of project_ids to optimise this query further in future
-    track_ci_available_project_runners_query(project_ids.size)
-
-    # Load all project IDs upfront to handle indirect project access through group invitations
-    # and avoid CTE query when filtering runners for better performance
-    Ci::Runner.belonging_to_project(project_ids)
-  end
-
-  def track_ci_available_project_runners_query(size_of_project_ids)
-    track_internal_event(
-      'query_ci_available_project_runners_with_project_ids',
-      user: self,
-      additional_properties: {
-        value: size_of_project_ids
-      }
-    )
-  end
-
-  def ci_available_group_runners
-    # NOTE: `ci_available_group_runners` does not return the group runners that the user has access to in group A, when
-    # the user is owner of group B and group B has been invited as owner to group A.
-    # Instead it only returns group runners that belong to a group that the user is a direct owner of.
-    # Ideally, we'd add a `min_access_level` argument to `User#authorized_groups`, similar to `User#authorized_projects`
-    # and that would get used by `ci_available_group_runners`, but that would require deeper changes from the
-    # ~"group::authorization" team.
-    # NOTE: Issue captured in https://gitlab.com/gitlab-org/gitlab/-/issues/549985
-
+  def ci_owned_group_runners
     cte_namespace_ids = Gitlab::SQL::CTE.new(
       :cte_namespace_ids,
       ci_namespace_mirrors_for_group_members(Gitlab::Access::OWNER).select(:namespace_id)
@@ -2964,7 +2953,9 @@ class User < ApplicationRecord
   def self.prefix_for_feed_token
     return FEED_TOKEN_PREFIX unless Feature.enabled?(:custom_prefix_for_all_token_types, :instance)
 
-    ::Authn::TokenField::PrefixHelper.prepend_instance_prefix(FEED_TOKEN_PREFIX)
+    # Manually remove gl - we'll add this from the configuration.
+    # Once the feature flag has been removed, we can change FEED_TOKEN_PREFIX to `ft-`
+    ::Authn::TokenField::PrefixHelper.prepend_instance_prefix(FEED_TOKEN_PREFIX.delete_prefix('gl'))
   end
 
   # method overridden in EE
@@ -2978,10 +2969,6 @@ class User < ApplicationRecord
       # We cannot disclose the Pages unique domain, hence returning generic error message
       errors.add(:username, _('has already been taken'))
     end
-  end
-
-  def groups_allowing_project_creation
-    Groups::AcceptingProjectCreationsFinder.new(self).execute
   end
 end
 

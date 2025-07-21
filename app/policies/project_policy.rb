@@ -67,7 +67,7 @@ class ProjectPolicy < BasePolicy
   condition(:external_user) { user.external? }
 
   desc "Project is archived"
-  condition(:archived, scope: :subject, score: 0) { project_archived_or_ancestors_archived? }
+  condition(:archived, scope: :subject, score: 0) { project.archived? }
 
   desc "Project user pipeline variables minimum override role"
   condition(:project_pipeline_override_role_owner) { project.ci_pipeline_variables_minimum_override_role == 'owner' }
@@ -366,6 +366,8 @@ class ProjectPolicy < BasePolicy
     enable :add_catalog_resource
 
     enable :destroy_pipeline
+
+    enable :create_container_registry_protection_immutable_tag_rule
   end
 
   rule { can?(:guest_access) }.policy do
@@ -422,13 +424,6 @@ class ProjectPolicy < BasePolicy
 
   rule { can?(:create_issue) }.enable :create_work_item
 
-  # We cannot use `guest_access` because that includes non-members on public projects
-  # Only guests that are project members are allowed to set metadata when creating new issues
-  rule { guest | can?(:admin_issue) }.policy do
-    enable :set_new_issue_metadata
-    enable :set_new_work_item_metadata
-  end
-
   rule { can?(:create_issue) }.enable :create_task
 
   # These abilities are not allowed to admins that are not members of the project,
@@ -440,7 +435,6 @@ class ProjectPolicy < BasePolicy
 
   rule { can?(:reporter_access) }.policy do
     enable :admin_issue_board
-    enable :read_code
     enable :download_code
     enable :read_statistics
     enable :daily_statistics
@@ -694,9 +688,9 @@ class ProjectPolicy < BasePolicy
     enable :destroy_freeze_period
     enable :admin_feature_flags_client
     enable :register_project_runners
-    enable :create_runners
-    enable :admin_runners
-    enable :read_runners
+    enable :create_runner
+    enable :admin_project_runners
+    enable :read_project_runners
     enable :read_runners_registration_token
     enable :update_runners_registration_token
     enable :admin_project_google_cloud
@@ -709,12 +703,12 @@ class ProjectPolicy < BasePolicy
     enable :read_import_error
     enable :admin_cicd_variables
     enable :admin_push_rules
+    enable :admin_runner
     enable :manage_deploy_tokens
     enable :manage_merge_request_settings
     enable :manage_protected_tags
     enable :change_restrict_user_defined_variables
     enable :create_protected_branch
-    enable :create_branch_rule
     enable :admin_protected_branch
     enable :admin_protected_environments
   end
@@ -727,6 +721,7 @@ class ProjectPolicy < BasePolicy
   end
 
   rule { can?(:admin_build) }.enable :manage_trigger
+  rule { can?(:admin_runner) }.enable :read_runner
 
   rule { public_project & metrics_dashboard_allowed }.policy do
     enable :metrics_dashboard
@@ -893,7 +888,6 @@ class ProjectPolicy < BasePolicy
   rule { repository_disabled }.policy do
     prevent :build_push_code
     prevent :push_code
-    prevent :read_code
     prevent :download_code
     prevent :build_download_code
     prevent :fork_project
@@ -923,6 +917,7 @@ class ProjectPolicy < BasePolicy
     prevent :destroy_container_image
     prevent :destroy_container_image_tag
     prevent :destroy_container_registry_protection_tag_rule
+    prevent :create_container_registry_protection_immutable_tag_rule
   end
 
   rule { anonymous & ~public_project }.prevent_all
@@ -993,7 +988,6 @@ class ProjectPolicy < BasePolicy
     enable :read_deployment
     enable :read_commit_status
     enable :read_container_image
-    enable :read_code
     enable :download_code
     enable :read_release
     enable :download_wiki_code
@@ -1091,7 +1085,6 @@ class ProjectPolicy < BasePolicy
 
   rule { download_code_deploy_key }.policy do
     enable :download_code
-    enable :read_code
   end
 
   rule { push_code_deploy_key }.policy do
@@ -1177,7 +1170,7 @@ class ProjectPolicy < BasePolicy
 
   rule { ~admin & ~organization_owner & ~project_runner_registration_allowed }.policy do
     prevent :register_project_runners
-    prevent :create_runners
+    prevent :create_runner
   end
 
   rule { ~runner_registration_token_enabled }.policy do
@@ -1204,6 +1197,10 @@ class ProjectPolicy < BasePolicy
   rule { can?(:read_project) }.policy do
     enable :read_incident_management_timeline_event_tag
     enable :read_project_metadata
+  end
+
+  rule { can?(:download_code) }.policy do
+    enable :read_code
   end
 
   rule { can?(:developer_access) & namespace_catalog_available }.policy do
@@ -1251,10 +1248,6 @@ class ProjectPolicy < BasePolicy
   end
 
   private
-
-  def project_archived_or_ancestors_archived?
-    project.archived? || (Feature.enabled?(:archive_group, project.root_ancestor) && project.self_or_ancestors_archived?)
-  end
 
   def team_member?
     return false if @user.nil?

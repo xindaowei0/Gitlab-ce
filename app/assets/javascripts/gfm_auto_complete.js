@@ -181,7 +181,7 @@ class GfmAutoComplete {
     // Ensure that all possible work item paths are included
     const { page } = document.body.dataset;
     this.isWorkItemsView =
-      gon.features?.workItemViewForIssues &&
+      (gon.current_user_use_work_items_view || gon.features?.workItemViewForIssues) &&
       (page.includes('groups:work_items') ||
         page.includes('projects:work_items') ||
         page.includes('groups:issues') ||
@@ -1293,7 +1293,7 @@ const loadingSpinner = loadingIconForLegacyJS({
 }).outerHTML;
 
 GfmAutoComplete.Loading = {
-  template: `<li style="pointer-events: none;">${loadingSpinner}Loading…</li>`,
+  template: `<li style="pointer-events: none;">${loadingSpinner}Loading...</li>`,
 };
 
 export default GfmAutoComplete;

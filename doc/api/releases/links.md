@@ -18,19 +18,10 @@ title: Release links API
 
 {{< /history >}}
 
-Use this API to interact with links to [releases](../../user/project/releases/_index.md).
+Use this API to manipulate GitLab [Release](../../user/project/releases/_index.md)
+links. For manipulating other Release assets, see [Release API](_index.md).
 
-GitLab supports asset links with the following protocols:
-
-- `http`
-- `https`
-- `ftp`
-
-{{< alert type="note" >}}
-
-To interact with project releases directly, see the [project release API](_index.md).
-
-{{< /alert >}}
+GitLab supports links to `http`, `https`, and `ftp` assets.
 
 ## List links of a release
 
