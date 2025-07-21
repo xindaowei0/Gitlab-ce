@@ -14,7 +14,7 @@ module Gitlab
         def import(project)
           placeholder_reference_store = project.placeholder_reference_store
 
-          if placeholder_reference_store&.any?
+          if placeholder_reference_store&.any? && !map_to_personal_namespace_owner?(project)
             info(
               project.id,
               message: 'Delaying finalization as placeholder references are pending',
@@ -38,6 +38,11 @@ module Gitlab
           )
 
           self.class.perform_in(PLACEHOLDER_WAIT_INTERVAL.seconds, project.id)
+        end
+
+        def map_to_personal_namespace_owner?(project)
+          project.root_ancestor.user_namespace? &&
+            project.import_data.user_mapping_to_personal_namespace_owner_enabled?
         end
       end
     end

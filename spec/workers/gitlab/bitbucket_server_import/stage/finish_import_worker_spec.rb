@@ -3,7 +3,13 @@
 require 'spec_helper'
 
 RSpec.describe Gitlab::BitbucketServerImport::Stage::FinishImportWorker, feature_category: :importers do
-  let_it_be(:project) { create(:project, :import_started, import_type: :bitbucket_server) }
+  let_it_be_with_reload(:project) do
+    create(
+      :project, :import_started, :in_group,
+      :user_mapping_to_personal_namespace_owner_enabled,
+      import_type: :bitbucket_server
+    )
+  end
 
   subject(:worker) { described_class.new }
 
@@ -77,6 +83,51 @@ RSpec.describe Gitlab::BitbucketServerImport::Stage::FinishImportWorker, feature
           ).once
 
         worker.perform(project.id)
+      end
+
+      context 'when importing into a personal namespace' do
+        before do
+          project.update!(namespace: create(:namespace))
+
+          allow_next_instance_of(::Import::PlaceholderReferences::Store) do |store|
+            allow(store).to receive_messages(any?: true)
+          end
+        end
+
+        it 'does not queue LoadPlaceholderReferencesWorker' do
+          expect(Import::LoadPlaceholderReferencesWorker).not_to receive(:perform_async)
+
+          worker.perform(project.id)
+        end
+
+        it 'does not re-enqueue itself' do
+          expect(described_class).not_to receive(:perform_in)
+
+          worker.perform(project.id)
+        end
+
+        context 'when user_mapping_to_personal_namespace_owner is disabled' do
+          before do
+            project.build_or_assign_import_data(
+              data: { user_mapping_to_personal_namespace_owner_enabled: false }
+            ).save!
+          end
+
+          it 'queues LoadPlaceholderReferencesWorker' do
+            expect(Import::LoadPlaceholderReferencesWorker).to receive(:perform_async).with(
+              project.import_type,
+              project.import_state.id
+            )
+
+            worker.perform(project.id)
+          end
+
+          it 'schedules itself to run again after 30 seconds' do
+            expect(described_class).to receive(:perform_in).with(30.seconds, project.id)
+
+            worker.perform(project.id)
+          end
+        end
       end
     end
   end
