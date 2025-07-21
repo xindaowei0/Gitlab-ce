@@ -2,10 +2,15 @@
 
 namespace :gitlab do
   namespace :git do
-    desc 'GitLab | Git | Check all repos integrity'
+    desc 'GitLab | Git | Check repo integrity'
     task fsck: :gitlab_environment do
+      project_ids = ENV['PROJECT_IDS']&.split(',')
+      relation = Project
+      relation = project_ids&.any?(&:present?) ? relation.where(id: project_ids) : relation
+
       failures = []
-      Project.find_each(batch_size: 100) do |project|
+
+      relation.find_each(batch_size: 100) do |project|
         begin
           project.repository.fsck
 
