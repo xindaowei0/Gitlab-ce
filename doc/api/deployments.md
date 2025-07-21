@@ -18,7 +18,7 @@ title: Deployments API
 
 {{< /history >}}
 
-Use this API to interact with [code deployments](../ci/environments/deployments.md) to GitLab environments.
+Use this API to interact with [code deployments](../ci/environments/deployments.md) to GitLab enviroments.
 
 ## List project deployments
 
