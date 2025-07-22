@@ -2109,6 +2109,9 @@ msgstr ""
 msgid "30+ contributions"
 msgstr ""
 
+msgid "32+ character encryption key for secure communication."
+msgstr ""
+
 msgid "403|403: You do not have the permission to access this page"
 msgstr ""
 
@@ -4831,12 +4834,6 @@ msgid "AdminSettings|Enable smartcn custom analyzer: Search"
 msgstr ""
 
 msgid "AdminSettings|Enable the external redirect warning page for job artifacts"
-msgstr ""
-
-msgid "AdminSettings|Enable unique domains by default"
-msgstr ""
-
-msgid "AdminSettings|Enable unique domains by default for Pages sites to avoid cookie sharing between sites under a given namespace."
 msgstr ""
 
 msgid "AdminSettings|Enabled"
@@ -8763,6 +8760,9 @@ msgstr ""
 msgid "Are you sure you want to delete %{name}? This action cannot be undone."
 msgstr ""
 
+msgid "Are you sure you want to delete the observability service settings? This action cannot be undone."
+msgstr ""
+
 msgid "Are you sure you want to delete this %{commentType}?"
 msgstr ""
 
@@ -11760,16 +11760,10 @@ msgstr ""
 msgid "BulkImport|Placeholder reassignments completed with errors"
 msgstr ""
 
-msgid "BulkImport|Please re-enter your credentials to reconnect."
-msgstr ""
-
 msgid "BulkImport|Project import history"
 msgstr ""
 
 msgid "BulkImport|Re-import creates a new group and does not sync with the existing group."
-msgstr ""
-
-msgid "BulkImport|Reconnect to instance"
 msgstr ""
 
 msgid "BulkImport|Review results"
@@ -11788,9 +11782,6 @@ msgid "BulkImport|Showing %{start} - %{end} of %{total}"
 msgstr ""
 
 msgid "BulkImport|Some groups are imported without projects."
-msgstr ""
-
-msgid "BulkImport|Something went wrong"
 msgstr ""
 
 msgid "BulkImport|Source"
@@ -17491,6 +17482,9 @@ msgstr ""
 msgid "Configure your environments to be deployed to specific geographical regions"
 msgstr ""
 
+msgid "Configure your observability service connection settings."
+msgstr ""
+
 msgid "Confirm"
 msgstr ""
 
@@ -20340,6 +20334,9 @@ msgstr ""
 msgid "Daily"
 msgstr ""
 
+msgid "Danger Zone"
+msgstr ""
+
 msgid "Dashboard"
 msgstr ""
 
@@ -21622,6 +21619,9 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "Delete selected"
+msgstr ""
+
+msgid "Delete settings"
 msgstr ""
 
 msgid "Delete snippet"
@@ -24628,6 +24628,9 @@ msgstr ""
 msgid "Email address copied"
 msgstr ""
 
+msgid "Email address for authentication with the observability service."
+msgstr ""
+
 msgid "Email address suffix"
 msgstr ""
 
@@ -24659,6 +24662,9 @@ msgid "Email notifications"
 msgstr ""
 
 msgid "Email patch"
+msgstr ""
+
+msgid "Email reset removed at:"
 msgstr ""
 
 msgid "Email sent"
@@ -24998,6 +25004,9 @@ msgid "Enabled OAuth authentication sources"
 msgstr ""
 
 msgid "Enables a free Ultimate + GitLab Duo Enterprise trial when you create a new project."
+msgstr ""
+
+msgid "Encryption Key"
 msgstr ""
 
 msgid "End Time"
@@ -26774,6 +26783,9 @@ msgid "Failed to delete custom emoji. Please try again."
 msgstr ""
 
 msgid "Failed to delete file! Please try again."
+msgstr ""
+
+msgid "Failed to delete observability service settings."
 msgstr ""
 
 msgid "Failed to deploy to"
@@ -32246,6 +32258,9 @@ msgid_plural "IdentityVerification|%d countries found"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "IdentityVerification|A code has already been sent to this email address. Check your spam folder or enter another email address."
+msgstr ""
+
 msgid "IdentityVerification|A new code has been sent."
 msgstr ""
 
@@ -32277,6 +32292,9 @@ msgid "IdentityVerification|Country or region"
 msgstr ""
 
 msgid "IdentityVerification|Email Verification"
+msgstr ""
+
+msgid "IdentityVerification|Email update is only offered once."
 msgstr ""
 
 msgid "IdentityVerification|Enter a code."
@@ -42852,6 +42870,9 @@ msgstr ""
 msgid "Number of users for user cap"
 msgstr ""
 
+msgid "O11y Service Settings"
+msgstr ""
+
 msgid "OAuth authorizations"
 msgstr ""
 
@@ -42868,6 +42889,15 @@ msgid "Object does not exist on the server or you don't have permissions to acce
 msgstr ""
 
 msgid "Observability"
+msgstr ""
+
+msgid "Observability Service Configuration"
+msgstr ""
+
+msgid "Observability service settings deleted successfully."
+msgstr ""
+
+msgid "Observability service settings updated successfully."
 msgstr ""
 
 msgid "ObservabilityLogs|Attribute"
@@ -45228,6 +45258,9 @@ msgstr ""
 msgid "Password confirmation"
 msgstr ""
 
+msgid "Password for authentication with the observability service."
+msgstr ""
+
 msgid "Password is required."
 msgstr ""
 
@@ -45493,6 +45526,9 @@ msgid "Permalink"
 msgstr ""
 
 msgid "Permalink copied to clipboard."
+msgstr ""
+
+msgid "Permanently delete the observability service configuration."
 msgstr ""
 
 msgid "Permissions"
@@ -54579,6 +54615,9 @@ msgstr ""
 msgid "Save password"
 msgstr ""
 
+msgid "Save settings"
+msgstr ""
+
 msgid "Saving"
 msgstr ""
 
@@ -58838,6 +58877,9 @@ msgstr ""
 msgid "Service Map"
 msgstr ""
 
+msgid "Service URL"
+msgstr ""
+
 msgid "Service account"
 msgstr ""
 
@@ -60915,9 +60957,6 @@ msgstr ""
 msgid "SquashTmIntegration|Update Squash TM requirements when GitLab issues are modified."
 msgstr ""
 
-msgid "Squashing combines multiple commits into a single commit on merge. This keeps your repository history clean and makes it easier to revert changes."
-msgstr ""
-
 msgid "Stack trace"
 msgstr ""
 
@@ -62914,6 +62953,9 @@ msgid "The Snowplow cookie domain."
 msgstr ""
 
 msgid "The Telegram bot token (for example, `123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11`)."
+msgstr ""
+
+msgid "The URL of your observability service instance."
 msgstr ""
 
 msgid "The URL should start with http:// or https://"
@@ -67679,6 +67721,9 @@ msgid "User %{user} was removed from %{group}."
 msgstr ""
 
 msgid "User API token. The user must have access to the task. All comments are attributed to this user."
+msgstr ""
+
+msgid "User Email"
 msgstr ""
 
 msgid "User ID"

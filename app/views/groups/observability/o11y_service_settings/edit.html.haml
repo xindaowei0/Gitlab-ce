@@ -1,0 +1,61 @@
+- breadcrumb_title _("O11y Service Settings")
+- page_title _("O11y Service Settings")
+- @force_desktop_expanded_sidebar = true
+
+%h1.gl-sr-only= @breadcrumb_title
+
+= render ::Layouts::SettingsBlockComponent.new(_('Observability Service Configuration'),
+  id: 'js-o11y-service-settings',
+  testid: 'o11y-service-settings',
+  expanded: true) do |c|
+  - c.with_description do
+    = _('Configure your observability service connection settings.')
+  - c.with_body do
+    = gitlab_ui_form_for @settings, url: group_observability_o11y_service_settings_path(@group), method: :put, html: { class: 'js-o11y-service-settings-form' }, authenticity_token: true do |f|
+      %input{ type: 'hidden', name: 'update_section', value: 'js-o11y-service-settings' }
+      = form_errors(@settings)
+
+      .row
+        .form-group.col-md-6
+          = f.label :o11y_service_url, _('Service URL'), class: 'label-bold'
+          = f.text_field :o11y_service_url, class: 'form-control', placeholder: 'https://your-o11y-instance.com', data: { testid: 'o11y-service-url-field' }
+          %span.form-text.gl-text-subtle
+            = _('The URL of your observability service instance.')
+
+        .form-group.col-md-6
+          = f.label :o11y_service_user_email, _('User Email'), class: 'label-bold'
+          = f.email_field :o11y_service_user_email, class: 'form-control', placeholder: 'user@example.com', data: { testid: 'o11y-service-user-email-field' }
+          %span.form-text.gl-text-subtle
+            = _('Email address for authentication with the observability service.')
+
+      .row
+        .form-group.col-md-6
+          = f.label :o11y_service_password, _('Password'), class: 'label-bold'
+          = f.password_field :o11y_service_password, class: 'form-control', placeholder: '••••••••', data: { testid: 'o11y-service-password-field' }
+          %span.form-text.gl-text-subtle
+            = _('Password for authentication with the observability service.')
+
+        .form-group.col-md-6
+          = f.label :o11y_service_post_message_encryption_key, _('Encryption Key'), class: 'label-bold'
+          = f.password_field :o11y_service_post_message_encryption_key, class: 'form-control', placeholder: '••••••••', data: { testid: 'o11y-service-encryption-key-field' }
+          %span.form-text.gl-text-subtle
+            = _('32+ character encryption key for secure communication.')
+
+      .form-group.gl-form-group
+        = f.submit _('Save settings'), pajamas_button: true, class: 'js-dirty-submit', data: { testid: 'save-o11y-service-settings-button' }
+
+- if @settings.persisted?
+  = render ::Layouts::SettingsBlockComponent.new(_('Danger Zone'),
+    id: 'js-o11y-service-settings-danger-zone',
+    testid: 'o11y-service-settings-danger-zone',
+    expanded: false) do |c|
+    - c.with_description do
+      = _('Permanently delete the observability service configuration.')
+    - c.with_body do
+      = link_button_to _('Delete settings'), group_observability_o11y_service_settings_path(@group),
+        method: :delete,
+        variant: :danger,
+        category: :secondary,
+        data: { confirm: _('Are you sure you want to delete the observability service settings? This action cannot be undone.'),
+                'confirm-btn-variant': 'danger',
+                testid: 'delete-o11y-service-settings-button' }
