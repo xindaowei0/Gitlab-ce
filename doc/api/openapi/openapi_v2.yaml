@@ -46760,16 +46760,16 @@ definitions:
         type: string
         description: The value of a variable
       protected:
-        type: boolean
+        type: string
         description: Whether the variable is protected
       masked_and_hidden:
-        type: boolean
+        type: string
         description: Whether the variable is masked and hidden
       masked:
-        type: boolean
+        type: string
         description: Whether the variable is masked
       raw:
-        type: boolean
+        type: string
         description: Whether the variable will be expanded
       variable_type:
         type: string
@@ -46794,13 +46794,13 @@ definitions:
         type: string
         description: The value of a variable
       protected:
-        type: boolean
+        type: string
         description: Whether the variable is protected
       masked:
-        type: boolean
+        type: string
         description: Whether the variable is masked
       raw:
-        type: boolean
+        type: string
         description: Whether the variable will be expanded
       variable_type:
         type: string
@@ -48948,7 +48948,7 @@ definitions:
         type: boolean
       remove_project:
         type: boolean
-      admin_security_attributes:
+      admin_security_labels:
         type: boolean
       manage_security_policy_link:
         type: boolean
@@ -48993,10 +48993,6 @@ definitions:
       read_crm_contact:
         type: boolean
       read_dependency:
-        type: boolean
-      read_admin_groups:
-        type: boolean
-      read_admin_projects:
         type: boolean
       read_code:
         type: boolean

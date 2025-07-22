@@ -127,12 +127,22 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
     it { is_expected.to validate_presence_of(:access_level) }
     it { is_expected.to validate_presence_of(:runner_type) }
     it { is_expected.to validate_presence_of(:registration_type) }
+    it { is_expected.to validate_presence_of(:sharding_key_id) }
     it { is_expected.to validate_presence_of(:organization_id).on([:create, :update]) }
 
     context 'when runner is instance type' do
       let(:runner) { build(:ci_runner, :instance_type) }
 
       it { expect(runner).to be_valid }
+
+      context 'when sharding_key_id is present' do
+        let(:runner) { build(:ci_runner, :instance_type, sharding_key_id: non_existing_record_id) }
+
+        it 'is invalid' do
+          expect(runner).to be_invalid
+          expect(runner.errors.full_messages).to contain_exactly('Runner cannot have sharding_key_id assigned')
+        end
+      end
 
       context 'when organization_id is present' do
         let(:runner) { build(:ci_runner, :instance_type, organization_id: non_existing_record_id) }
@@ -1604,7 +1614,7 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
 
     shared_examples 'a group runner encrypted token' do |prefix|
       let(:runner_type) { :group_type }
-      let(:attrs) { { groups: [group], organization_id: group.organization_id } }
+      let(:attrs) { { groups: [group], sharding_key_id: group.id } }
 
       it_behaves_like 'an encrypted routable token for resource', prefix do
         let(:resource) { group }
@@ -1613,7 +1623,7 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
 
     shared_examples 'a project runner encrypted token' do |prefix|
       let(:runner_type) { :project_type }
-      let(:attrs) { { projects: [project], organization_id: project.organization_id } }
+      let(:attrs) { { projects: [project], sharding_key_id: project.id } }
 
       it_behaves_like 'an encrypted routable token for resource', prefix do
         let(:resource) { project }
@@ -1834,6 +1844,48 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
     end
   end
 
+  describe '#ensure_organization_id' do
+    context 'with group runner' do
+      let(:runner) { build(:ci_runner, :group, groups: [group]) }
+
+      specify { expect(runner).to be_valid }
+
+      context 'when organization_id is not present' do
+        before do
+          runner.save!
+
+          # Simulate a pre-existing record with a NULL organization_id value
+          runner.update_columns(organization_id: nil)
+        end
+
+        it 'populates organization_id from owner on save', :aggregate_failures do
+          expect { runner.save! }
+            .to change { runner.organization_id }.from(nil).to(runner.owner.organization_id)
+        end
+      end
+    end
+
+    context 'with project runner' do
+      let(:runner) { build(:ci_runner, :project, projects: [project]) }
+
+      specify { expect(runner).to be_valid }
+
+      context 'when organization_id is not present' do
+        before do
+          runner.save!
+
+          # Simulate a pre-existing record with a NULL organization_id value
+          runner.update_columns(organization_id: nil)
+        end
+
+        it 'populates organization_id from owner on save', :aggregate_failures do
+          expect { runner.save! }
+            .to change { runner.organization_id }.from(nil).to(runner.owner.organization_id)
+        end
+      end
+    end
+  end
+
   describe '#ensure_manager' do
     subject(:ensure_manager) { runner.ensure_manager(system_xid) }
 
@@ -1854,6 +1906,19 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
         expect { ensure_manager }
           .to change { runner.runner_managers.with_system_xid(system_xid).pluck(:organization_id) }
             .from([]).to([runner.organization_id])
+      end
+
+      context 'when organization_id is not present' do
+        before do
+          # Simulate a pre-existing record with a NULL organization_id value
+          runner.update_columns(organization_id: nil)
+        end
+
+        it 'populates organization_id from owner' do
+          expect { ensure_manager }
+            .to change { runner.runner_managers.with_system_xid(system_xid).pluck(:organization_id) }
+              .from([]).to([runner.owner.organization_id])
+        end
       end
     end
 
@@ -2561,6 +2626,45 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
         let(:runner_type) { 'invalid runner type' }
 
         it { is_expected.to contain_exactly(instance_runner, group_runner, project_runner) }
+      end
+    end
+
+    describe '.with_sharding_key' do
+      subject(:scope) { described_class.with_runner_type(runner_type).with_sharding_key(sharding_key_id) }
+
+      let_it_be(:group_runner) { create(:ci_runner, :group, groups: [group]) }
+      let_it_be(:project_runner) { create(:ci_runner, :project, projects: [project, other_project]) }
+
+      context 'with group_type' do
+        let(:runner_type) { 'group_type' }
+
+        context 'when sharding_key_id exists' do
+          let(:sharding_key_id) { group.id }
+
+          it { is_expected.to contain_exactly(group_runner) }
+        end
+
+        context 'when sharding_key_id does not exist' do
+          let(:sharding_key_id) { non_existing_record_id }
+
+          it { is_expected.to eq [] }
+        end
+      end
+
+      context 'with project_type' do
+        let(:runner_type) { 'project_type' }
+
+        context 'when sharding_key_id exists' do
+          let(:sharding_key_id) { project.id }
+
+          it { is_expected.to contain_exactly(project_runner) }
+        end
+
+        context 'when sharding_key_id does not exist' do
+          let(:sharding_key_id) { non_existing_record_id }
+
+          it { is_expected.to eq [] }
+        end
       end
     end
   end

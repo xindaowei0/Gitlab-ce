@@ -9,6 +9,7 @@ title: GLQL fields
 
 - Tier: Free, Premium, Ultimate
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+- Status: Beta
 
 {{< /details >}}
 
@@ -19,9 +20,15 @@ title: GLQL fields
 - Promoted to [beta](../../policy/development_stages_support.md#beta) status in GitLab 17.10.
 - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/476990) from experiment to beta in GitLab 17.10.
 - Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated in GitLab 17.10.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/554870) in GitLab 18.3. Feature flag `glql_integration` removed.
-
 {{< /history >}}
+
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is available for testing, but not ready for production use.
+
+{{< /alert >}}
 
 With GitLab Query Language (GLQL), fields are used to:
 
@@ -536,12 +543,6 @@ The table below provides an overview of all available query fields and their spe
   ```
 
 ### Health status
-
-{{< details >}}
-
-- Tier: Ultimate
-
-{{< /details >}}
 
 {{< history >}}
 
@@ -1238,10 +1239,10 @@ for example, `fields: title, state, health, epic, milestone, weight, updated`.
 | Description      | `description`                         | Issues, epics, merge requests | Display the description of the object |
 | Draft            | `draft`                               | Merge requests                | Display `Yes` or `No` indicating whether the merge request is in draft state |
 | Due date         | `due`, `dueDate`                      | Issues, epics                 | Display time until the object is due |
-| Epic             | `epic`                                | Issues                        | Display a link to the epic for the issue. Available in the Premium and Ultimate tier |
-| Health status    | `health`, `healthStatus`              | Issues                        | Display a badge indicating the health status of the object. Available in the Ultimate tier |
+| Epic             | `epic`                                | Issues                        | Display a link to the epic for the issue. Available for Premium and Ultimate tiers |
+| Health status    | `health`, `healthStatus`              | Issues                        | Display a badge indicating the health status of the object |
 | ID               | `id`                                  | Issues, epics, merge requests | Display the ID of the object |
-| Iteration        | `iteration`                           | Issues                        | Display the iteration associated with the object. Available in the Premium and Ultimate tier |
+| Iteration        | `iteration`                           | Issues                        | Display the iteration associated with the object. Available for Premium and Ultimate tiers |
 | Labels           | `label`, `labels`                     | Issues, epics, merge requests | Display labels associated with the object. Can accept parameters to filter specific labels, for example `labels("workflow::*", "backend")` |
 | Last comment     | `lastComment`                         | Issues, epics, merge requests | Display the last comment made on the object |
 | Merged at        | `merged`, `mergedAt`                  | Merge requests                | Display time since the merge request was merged |

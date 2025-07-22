@@ -74,31 +74,43 @@ verify-tests-metadata:
     - run_with_custom_exit_code scripts/setup/tests-metadata.rb verify
 
 export-predictive-test-metrics:
-  stage: post-test
+  image: ${REGISTRY_HOST}/${REGISTRY_GROUP}/gitlab-build-images/ci/${BUILD_OS}-${OS_VERSION}-slim-ruby-${RUBY_VERSION}:rubygems-${RUBYGEMS_VERSION}-git-${GIT_VERSION}
   extends:
-    - .yarn-cache
-    - .with-ci-node-image
     - .predictive:rules:default
+  stage: post-test
+  allow_failure: true
+  dependencies: []
   variables:
     GLCI_PREDICTIVE_TEST_METRICS_OUTPUT_DIR: "tmp/predictive_tests"
-  dependencies:
-    # required to generate predictive jest test list
-    - graphql-schema-dump
+    GLCI_ALL_FAILED_RSPEC_TESTS_FILE: "${GLCI_PREDICTIVE_TEST_METRICS_OUTPUT_DIR}/rspec_all_failed_tests.txt"
   before_script:
     - source ./scripts/utils.sh
     - source ./scripts/rspec_helpers.sh
-    - yarn_install_script
     - retrieve_failed_tests "${GLCI_PREDICTIVE_TEST_METRICS_OUTPUT_DIR}" "oneline" "latest"
   script:
-    - |
-      tooling/bin/predictive_test_metrics \
-        --export-backend-metrics \
-        --failed-backend-tests-file ${GLCI_PREDICTIVE_TEST_METRICS_OUTPUT_DIR}/rspec_all_failed_tests.txt \
-        --export-frontend-metrics \
-        --failed-frontend-tests-file ${GLCI_PREDICTIVE_TEST_METRICS_OUTPUT_DIR}/jest_failed_tests.txt
+    - tooling/bin/predictive_tests --export-predictive-backend-metrics
   artifacts:
     expire_in: 7d
     paths:
       - $GLCI_PREDICTIVE_TEST_METRICS_OUTPUT_DIR
-    when: always
-  allow_failure: true
+
+export-predictive-test-metrics-frontend:
+  extends:
+    - export-predictive-test-metrics
+    - .yarn-cache
+    - .with-ci-node-image
+  dependencies:
+    - detect-tests
+    - graphql-schema-dump
+  variables:
+    GLCI_JEST_FAILED_TESTS_FILE: "${GLCI_PREDICTIVE_TEST_METRICS_OUTPUT_DIR}/jest_failed_tests.txt"
+  before_script:
+    - !reference [export-predictive-test-metrics, before_script]
+    - yarn_install_script
+  script:
+    - tooling/bin/predictive_tests --export-predictive-frontend-metrics
+  artifacts:
+    expire_in: 7d
+    paths:
+      - $GLCI_PREDICTIVE_TEST_METRICS_OUTPUT_DIR
+      - $JEST_MATCHING_TEST_FILES_PATH
