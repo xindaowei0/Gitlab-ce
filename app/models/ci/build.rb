@@ -84,15 +84,7 @@ module Ci
       inverse_of: :job
     # rubocop:enable Cop/ActiveRecordDependent
 
-    has_many :inputs,
-      ->(build) { in_partition(build) },
-      class_name: 'Ci::JobInput',
-      foreign_key: :job_id,
-      partition_foreign_key: :partition_id,
-      inverse_of: :job
-
     has_many :job_variables, class_name: 'Ci::JobVariable', foreign_key: :job_id, inverse_of: :job
-
     has_many :job_annotations,
       ->(build) { in_partition(build) },
       class_name: 'Ci::JobAnnotation',
@@ -175,6 +167,11 @@ module Ci
         pipeline: :project,
         user: [:user_preference, :user_detail, :followees, :followers]
       )
+    end
+
+    scope :with_exposed_artifacts, -> do
+      joins(:metadata).merge(Ci::BuildMetadata.with_exposed_artifacts)
+        .includes(:metadata, :job_artifacts_metadata)
     end
 
     scope :with_artifacts_not_expired, -> { with_downloadable_artifacts.where('artifacts_expire_at IS NULL OR artifacts_expire_at > ?', Time.current) }
@@ -497,6 +494,10 @@ module Ci
       super do
         execution_config&.destroy
       end
+    end
+
+    def archived?
+      degenerated? || super
     end
 
     def playable?
@@ -1096,7 +1097,7 @@ module Ci
 
     def debug_mode?
       # perform the check on both sides in case the runner version is old
-      debug_trace_enabled? ||
+      metadata&.debug_trace_enabled? ||
         Gitlab::Utils.to_boolean(variables['CI_DEBUG_SERVICES']&.value, default: false) ||
         Gitlab::Utils.to_boolean(variables['CI_DEBUG_TRACE']&.value, default: false)
     end
@@ -1197,7 +1198,7 @@ module Ci
     strong_memoize_attr :source
 
     def token
-      return encoded_jwt if user&.composite_identity_enforced? || use_jwt_for_ci_cd_job_token?
+      return encoded_jwt if user&.has_composite_identity? || use_jwt_for_ci_cd_job_token?
 
       super
     end

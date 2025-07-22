@@ -17,26 +17,8 @@ module Enums # rubocop:disable Gitlab/BoundedContexts -- Existing module
       cluster_image_scanning: 9
     }.freeze
 
-    CONFIGURATION_SOURCE_TYPES = {
-      sbom: 0,
-      pmdb: 1
-    }.with_indifferent_access.freeze
-
     def self.analyzer_types
       ANALYZER_TYPES
-    end
-
-    def self.extended_analyzer_types
-      ANALYZER_TYPES.merge({
-        secret_detection_secret_push_protection: 10,
-        container_scanning_for_registry: 11,
-        secret_detection_pipeline_based: 12,
-        container_scanning_pipeline_based: 13
-      })
-    end
-
-    def self.configuration_source_types
-      CONFIGURATION_SOURCE_TYPES
     end
   end
 end

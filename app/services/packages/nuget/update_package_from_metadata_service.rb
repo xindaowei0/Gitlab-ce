@@ -78,6 +78,8 @@ module Packages
       end
 
       def package_protected?
+        return false if Feature.disabled?(:packages_protected_packages_nuget, @package_file.project)
+
         service_response =
           ::Packages::Protection::CheckRuleExistenceService.for_push(
             project: @package_file.project,

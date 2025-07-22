@@ -1236,9 +1236,7 @@ describe('GfmAutoComplete', () => {
 
     beforeEach(() => {
       window.gon = {
-        features: {
-          workItemViewForIssues: true,
-        },
+        current_user_use_work_items_view: true,
       };
       document.body.dataset.page = 'projects:issues:show';
       setHTMLFixture(`

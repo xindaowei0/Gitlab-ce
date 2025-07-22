@@ -361,11 +361,19 @@ class MergeRequestDiff < ApplicationRecord
   end
 
   def first_commit
-    commits(load_from_gitaly: true).last
+    if Feature.enabled?(:commits_from_gitaly, project)
+      commits(load_from_gitaly: true).last
+    else
+      commits.last
+    end
   end
 
   def last_commit
-    commits(load_from_gitaly: true).first
+    if Feature.enabled?(:commits_from_gitaly, project)
+      commits(load_from_gitaly: true).first
+    else
+      commits.first
+    end
   end
 
   def base_commit

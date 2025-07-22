@@ -70,7 +70,7 @@ RSpec.shared_examples 'work items comments' do |type|
         click_button _('More actions')
 
         expect(page).to have_button _('Copy link')
-        expect(page).to have_button _('Assign to comment author')
+        expect(page).to have_button _('Assign to commenting user')
         expect(page).to have_button _('Delete comment')
         expect(page).to have_button _('Edit comment')
       end
@@ -389,7 +389,7 @@ RSpec.shared_examples 'authored work item guest user permissions' do
       click_button _('More actions'), match: :first
 
       expect(page).to have_button _('Copy link')
-      expect(page).not_to have_button _('Assign to comment author')
+      expect(page).not_to have_button _('Assign to commenting user')
     end
   end
 end
@@ -418,7 +418,7 @@ RSpec.shared_examples 'non-authored work item guest user permissions' do
       click_button _('More actions'), match: :first
 
       expect(page).to have_button _('Copy link')
-      expect(page).not_to have_button _('Assign to comment author')
+      expect(page).not_to have_button _('Assign to commenting user')
     end
   end
 end
@@ -737,7 +737,7 @@ RSpec.shared_examples 'work items crm contacts' do
       click_button _('Edit')
       wait_for_requests
 
-      expect(page).to be_axe_clean.within_testid('work-item-crm-contacts')
+      expect(page).to be_axe_clean.within('[data-testid="work-item-crm-contacts"]')
     end
   end
 end
@@ -762,73 +762,6 @@ RSpec.shared_examples 'work items progress' do
       click_button 'Apply'
 
       expect(page).to have_content '30%'
-    end
-  end
-end
-
-RSpec.shared_examples 'work items status' do
-  context 'when feature is licensed' do
-    context 'when work_item_status_feature_flag feature flag is enabled' do
-      it 'updates and selects system defined work item status' do
-        within_testid 'work-item-status' do
-          click_button 'Edit'
-          select_listbox_item 'In progress'
-
-          expect(page).to have_text 'In progress'
-        end
-      end
-
-      context 'when namespace has custom status' do
-        let(:custom_status) { create(:work_item_custom_status, name: "Ready for development", namespace: root_group) }
-
-        let(:custom_lifecycle) do
-          create(:work_item_custom_lifecycle, default_open_status: custom_status, namespace: root_group)
-        end
-
-        let!(:type_custom_lifecycle) do
-          create(:work_item_type_custom_lifecycle,
-            lifecycle: custom_lifecycle,
-            work_item_type: work_item.work_item_type,
-            namespace: root_group
-          )
-        end
-
-        before do
-          visit work_items_path
-        end
-
-        it 'selects and updates custom status' do
-          within_testid 'work-item-status' do
-            click_button 'Edit'
-            select_listbox_item 'Ready for development'
-
-            expect(page).to have_text 'Ready for development'
-          end
-        end
-      end
-    end
-
-    context 'when work_item_status_feature_flag feature flag is disabled' do
-      before do
-        stub_feature_flags(work_item_status_feature_flag: false)
-        page.refresh
-      end
-
-      it 'does not show the work item status' do
-        expect(page).not_to have_text 'Status'
-      end
-    end
-  end
-
-  context 'when feature is not licensed' do
-    before do
-      stub_licensed_features(work_item_status: false)
-      sign_in(user)
-      visit work_items_path
-    end
-
-    it 'does not show the work item status' do
-      expect(page).not_to have_text 'Status'
     end
   end
 end
