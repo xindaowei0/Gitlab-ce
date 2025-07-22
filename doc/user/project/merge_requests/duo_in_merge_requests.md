@@ -18,7 +18,7 @@ GitLab Duo is designed to provide contextually relevant information during the l
 - Add-on: GitLab Duo Enterprise
 - Offering: GitLab.com, GitLab Self-Managed
 - Status: Beta
-- LLM: Anthropic [Claude 3.7 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-7-sonnet)
+- LLM: Anthropic [Claude 4.0 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4)
 
 {{< /details >}}
 
@@ -30,6 +30,7 @@ GitLab Duo is designed to provide contextually relevant information during the l
 - LLM [updated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/186862) to Claude 3.7 Sonnet in GitLab 17.10
 - Feature flag `add_ai_summary_for_new_mr` [enabled by default](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/186108) in GitLab 17.11.
 - Changed to include Premium in GitLab 18.0.
+- LLM [updated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/198008) to Claude 4.0 Sonnet in GitLab 18.3.
 
 {{< /history >}}
 
@@ -247,8 +248,9 @@ The `instruction_name` value corresponds to the `name` property from your `.gitl
 
 - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/10466) in GitLab 16.0 as an [experiment](../../../policy/development_stages_support.md#experiment).
 - Feature flag `summarize_my_code_review` [enabled by default](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/182448) in GitLab 17.10.
-- LLM [updated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/183873) to Claude 3.7 Sonnet in GitLab 17.11.
+- LLM [updated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/183873) to Claude 4.0 Sonnet in GitLab 17.11.
 - Changed to include Premium in GitLab 18.0.
+- LLM [updated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/198008) to Claude 4.0 Sonnet in GitLab 18.3.
 
 {{< /history >}}
 
@@ -276,7 +278,7 @@ Data usage: When you use this feature, the following data is sent to the large l
 - Tier: Premium, Ultimate
 - Add-on: GitLab Duo Enterprise
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-- LLM: Anthropic [Claude 3.7 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-7-sonnet)
+- LLM: Anthropic [Claude 4.0 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4)
 
 {{< /details >}}
 
