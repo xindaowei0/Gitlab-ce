@@ -38787,6 +38787,9 @@ msgstr ""
 msgid "MemberRole|To delete custom member role, remove role from the following security policies:"
 msgstr ""
 
+msgid "MemberRole|To enhance security, you should %{linkStart}turn on Admin mode%{linkEnd} after assigning a custom admin role. Admin mode requires users to re-authenticate before they access the Admin area."
+msgstr ""
+
 msgid "MemberRole|Unable to export role report. Contact support if this error persists."
 msgstr ""
 
