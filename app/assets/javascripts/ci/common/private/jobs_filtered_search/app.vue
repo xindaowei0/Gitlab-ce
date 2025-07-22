@@ -127,7 +127,7 @@ export default {
     :placeholder="s__('Jobs|Search or filter jobs…')"
     :available-tokens="tokens"
     :value="filteredSearchValue"
-    :search-text-option-label="__('Search for this text (experiment)')"
+    :search-text-option-label="__('Search for this text')"
     terms-as-tokens
     @submit="onSubmit"
   />
