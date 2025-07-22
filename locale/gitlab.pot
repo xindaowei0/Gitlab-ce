@@ -71268,6 +71268,9 @@ msgstr ""
 msgid "WorkItem|Create %{workItemType}"
 msgstr ""
 
+msgid "WorkItem|Create %{workItemType} in %{namespaceType} %{namespaceName}"
+msgstr ""
+
 msgid "WorkItem|Create field"
 msgstr ""
 

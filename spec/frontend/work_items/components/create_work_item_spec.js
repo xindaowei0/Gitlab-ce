@@ -1126,4 +1126,11 @@ describe('Create work item component', () => {
       expect(findDescriptionWidget().props('uploadsPath')).toBe(uploadsPath);
     },
   );
+
+  it('passes the correct aria-label value for WorkItemTitle', async () => {
+    createComponent();
+    await waitForPromises();
+
+    expect(findTitleInput().attributes('aria-label')).toBe('Create epic in project full-path');
+  });
 });

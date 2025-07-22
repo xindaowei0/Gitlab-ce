@@ -68,6 +68,7 @@ import {
   WORK_ITEM_TYPE_NAME_ISSUE,
   WIDGET_TYPE_STATUS,
 } from '../constants';
+import { TITLE_LENGTH_MAX } from '../../issues/constants';
 import createWorkItemMutation from '../graphql/create_work_item.mutation.graphql';
 import namespaceWorkItemTypesQuery from '../graphql/namespace_work_item_types.query.graphql';
 import workItemByIidQuery from '../graphql/work_item_by_iid.query.graphql';
@@ -629,6 +630,13 @@ export default {
       }
       return this.showWorkItemTypeSelect || this.alwaysShowWorkItemTypeSelect;
     },
+    titleAriaLabel() {
+      return sprintf(s__('WorkItem|Create %{workItemType} in %{namespaceType} %{namespaceName}'), {
+        workItemType: NAME_TO_TEXT_LOWERCASE_MAP[this.selectedWorkItemTypeName],
+        namespaceType: this.isGroup ? __('group') : __('project'),
+        namespaceName: this.inputNamespacePath || this.fullPath,
+      });
+    },
   },
   watch: {
     shouldDiscardDraft: {
@@ -659,6 +667,17 @@ export default {
     this.setNumberOfDiscussionsResolved();
     addShortcutsExtension(ShortcutsWorkItems);
     new ZenMode(); // eslint-disable-line no-new
+
+    // Set focus on title field
+    this.$nextTick(async () => {
+      await new Promise((resolve) => {
+        setTimeout(resolve, 250);
+      });
+
+      if (this.$refs.title && this.$refs.title.focusInput) {
+        this.$refs.title.focusInput();
+      }
+    });
   },
   beforeDestroy() {
     document.removeEventListener('keydown', this.handleKeydown);
@@ -692,7 +711,9 @@ export default {
       return widgetDefinitions.indexOf(widgetType) !== -1;
     },
     validate() {
-      this.isTitleValid = Boolean(String(this.workItemTitle).trim());
+      this.isTitleValid =
+        Boolean(String(this.workItemTitle).trim()) &&
+        String(this.workItemTitle).trim().length <= TITLE_LENGTH_MAX;
     },
     setNumberOfDiscussionsResolved() {
       if (this.discussionToResolve || this.mergeRequestToResolveDiscussionsOf) {
@@ -739,6 +760,7 @@ export default {
     async updateDraftData(type, value) {
       if (type === 'title') {
         this.localTitle = value;
+        this.validate();
       }
 
       try {
@@ -1067,6 +1089,7 @@ export default {
             is-editing
             :is-valid="isTitleValid"
             :title="workItemTitle"
+            :aria-label="titleAriaLabel"
             @updateDraft="updateDraftData('title', $event)"
           />
           <title-suggestions
