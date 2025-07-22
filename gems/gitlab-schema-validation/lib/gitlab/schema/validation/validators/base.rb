@@ -23,8 +23,7 @@ module Gitlab
               DifferentDefinitionTables,
               DifferentDefinitionIndexes,
               DifferentDefinitionTriggers,
-              DifferentDefinitionForeignKeys,
-              DifferentSequenceOwners
+              DifferentDefinitionForeignKeys
             ]
           end
 

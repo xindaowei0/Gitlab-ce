@@ -84,10 +84,6 @@ func (m *mockWorkflowStream) Recv() (*pb.Action, error) {
 	return action, nil
 }
 
-func (m *mockWorkflowStream) CloseSend() error {
-	return nil
-}
-
 func TestRunner_Execute(t *testing.T) {
 	tests := []struct {
 		name            string
@@ -257,7 +253,7 @@ func TestRunner_handleWebSocketMessage(t *testing.T) {
 			name:           "send EOF error",
 			message:        []byte(`{"type": "test"}`),
 			sendError:      io.EOF,
-			expectedErrMsg: "",
+			expectedErrMsg: "handleWebSocketMessage: failed to write a gRPC message: EOF",
 		},
 		{
 			name:           "successful message handling",

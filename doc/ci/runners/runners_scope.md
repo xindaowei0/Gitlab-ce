@@ -162,7 +162,7 @@ To enable instance runners for a project:
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Settings > CI/CD**.
 1. Expand **Runners**.
-1. Enable the **Turn on instance runners for this project** toggle.
+1. Turn on the **Enable instance runners for this project** toggle.
 
 ### Enable instance runners for a group
 
@@ -171,7 +171,7 @@ To enable instance runners for a group:
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings > CI/CD**.
 1. Expand **Runners**.
-1. Enable the **Turn on instance runners for this group** toggle.
+1. Turn on the **Enable instance runners for this group** toggle.
 
 ### Disable instance runners for a project
 
@@ -184,7 +184,7 @@ To disable instance runners for a project:
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Settings > CI/CD**.
 1. Expand **Runners**.
-1. In the **Instance runners** area, turn off the **Turn on runners for this project** toggle.
+1. In the **Instance runners** area, turn off the **Enable instance runners for this project** toggle.
 
 Instance runners are automatically disabled for a project:
 
@@ -768,7 +768,7 @@ To determine the IP address of an instance runner:
 1. Select **CI/CD > Runners**.
 1. Find the runner in the table and view the **IP Address** column.
 
-![Admin area showing the IP address column for an instance runner](img/shared_runner_ip_address_v14_5.png)
+![Screenshot showing the IP address column for an instance runner in the GitLab Admin area](img/shared_runner_ip_address_v14_5.png)
 
 ### Determine the IP address of a project runner
 
@@ -779,7 +779,7 @@ project.
 1. Go to the project's **Settings > CI/CD** and expand the **Runners** section.
 1. Select the runner name and find the **IP Address** row.
 
-![Runner details page showing the IP address field for a project runner](img/project_runner_ip_address_v17_6.png)
+![Screenshot showing where to find the IP address for a project runner in the runner details](img/project_runner_ip_address_v17_6.png)
 
 ## Add maintenance notes to runner configuration
 
