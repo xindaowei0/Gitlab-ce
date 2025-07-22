@@ -26,8 +26,9 @@ module Oauth
         return
       end
 
-      # TODO: Change this to MCP once the mcp scope has been created.
-      scopes = client_metadata[:scope].presence || "api"
+      # All dynamically created OAuth applications can only
+      # create mcp scoped access tokens. Disregard any other requests.
+      scopes = "mcp"
 
       redirect_uris = client_metadata[:redirect_uris]
       redirect_uris = [redirect_uris] if redirect_uris.is_a?(String)
