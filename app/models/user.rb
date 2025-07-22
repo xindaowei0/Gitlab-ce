@@ -34,9 +34,6 @@ class User < ApplicationRecord
   include UseSqlFunctionForPrimaryKeyLookups
   include Todoable
   include Gitlab::InternalEventsTracking
-  include SafelyChangeColumnDefault
-
-  columns_changing_default :organization_id
 
   ignore_column %i[role skype], remove_after: '2025-09-18', remove_with: '18.4'
 
@@ -481,10 +478,6 @@ class User < ApplicationRecord
   delegate :email_reset_offered_at, :email_reset_offered_at=, to: :user_detail, allow_nil: true
   delegate :project_authorizations_recalculated_at, :project_authorizations_recalculated_at=, to: :user_detail, allow_nil: true
   delegate :bot_namespace, :bot_namespace=, to: :user_detail, allow_nil: true
-  delegate :email_otp, :email_otp=, to: :user_detail, allow_nil: true
-  delegate :email_otp_required_after, :email_otp_required_after=, to: :user_detail, allow_nil: true
-  delegate :email_otp_last_sent_at, :email_otp_last_sent_at=, to: :user_detail, allow_nil: true
-  delegate :email_otp_last_sent_to, :email_otp_last_sent_to=, to: :user_detail, allow_nil: true
 
   accepts_nested_attributes_for :user_preference, update_only: true
   accepts_nested_attributes_for :user_detail, update_only: true
@@ -2178,7 +2171,7 @@ class User < ApplicationRecord
   end
 
   def assigned_open_merge_requests_count(force: false)
-    Rails.cache.fetch(['users', id, 'assigned_open_merge_requests_count', merge_request_dashboard_enabled?], force: force, expires_in: COUNT_CACHE_VALIDITY_PERIOD, skip_nil: true) do
+    Rails.cache.fetch(['users', id, 'assigned_open_merge_requests_count', merge_request_dashboard_enabled?], force: force, expires_in: COUNT_CACHE_VALIDITY_PERIOD) do
       params = { state: 'opened', non_archived: true }
 
       if merge_request_dashboard_enabled?
@@ -2187,19 +2180,7 @@ class User < ApplicationRecord
         params[:assignee_id] = id
       end
 
-      begin
-        MergeRequestsFinder.new(self, params).execute.count
-      # rubocop:disable Database/RescueStatementTimeout, Database/RescueQueryCanceled -- Expensive query can throw 500 error, temporary while the query gets improved
-      rescue ActiveRecord::StatementTimeout, ActiveRecord::QueryCanceled => e
-        # rubocop:enable Database/RescueStatementTimeout, Database/RescueQueryCanceled
-        Gitlab::AppLogger.error(
-          message: 'Timeout counting assigned merge requests',
-          user_id: id,
-          error: e.message
-        )
-
-        nil
-      end
+      MergeRequestsFinder.new(self, params).execute.count
     end
   end
 
