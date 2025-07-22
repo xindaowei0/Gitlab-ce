@@ -304,11 +304,19 @@ class Repository
   def branch_exists?(branch_name)
     return false unless raw_repository
 
+    if Feature.enabled?(:ref_existence_check_gitaly, project)
+      # Optimization: Use a root_ref cache to check the presence of the default branch
+      return true if branch_name == root_ref
+
+      return ref_exists?(Gitlab::Git::BRANCH_REF_PREFIX + branch_name)
+    end
+
     branch_names_include?(branch_name)
   end
 
   def tag_exists?(tag_name)
     return false unless raw_repository
+    return ref_exists?(Gitlab::Git::TAG_REF_PREFIX + tag_name) if Feature.enabled?(:ref_existence_check_gitaly, project)
 
     tag_names_include?(tag_name)
   end
