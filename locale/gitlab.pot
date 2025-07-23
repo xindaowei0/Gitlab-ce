@@ -2433,6 +2433,9 @@ msgstr ""
 msgid "AICatalog|Agent deleted successfully."
 msgstr ""
 
+msgid "AICatalog|Agent updated successfully."
+msgstr ""
+
 msgid "AICatalog|Agents"
 msgstr ""
 
@@ -2544,7 +2547,16 @@ msgstr ""
 msgid "AICatalog|System Prompt is required."
 msgstr ""
 
+msgid "AICatalog|Test Run"
+msgstr ""
+
+msgid "AICatalog|Test run agents to see how they respond."
+msgstr ""
+
 msgid "AICatalog|The agent could not be added. Please try again."
+msgstr ""
+
+msgid "AICatalog|The agent could not be updated. Please try again."
 msgstr ""
 
 msgid "AICatalog|This agent can be made private if it is not used."
