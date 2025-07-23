@@ -1,6 +1,6 @@
 $super-sidebar-transition-delay: 0.4s;
 $super-sidebar-transition-duration: 0.2s;
-$super-sidebar-transition-hint-duration: $super-sidebar-transition-duration * 0.25;
+$super-sidebar-transition-hint-duration: $super-sidebar-transition-duration / 4;
 $command-palette-spacing: px-to-rem(14px);
 
 @mixin notification-dot($color, $size, $top, $left) {
@@ -393,6 +393,10 @@ $command-palette-spacing: px-to-rem(14px);
 
   .btn-with-notification {
     position: relative;
+
+    .notification-dot-info {
+      @include notification-dot(var(--super-sidebar-accent-color), 9px, 5px, 22px);
+    }
 
     .notification-dot-warning {
       @include notification-dot($orange-300, 12px, 1px, 19px);

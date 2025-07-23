@@ -48,9 +48,10 @@ module Packages
       end
 
       def create_package
-        ::Packages::Go::Package.for_projects(version.mod.project).create!(
+        version.mod.project.packages.create!(
           name: version.mod.name,
           version: version.name,
+          package_type: :golang,
           created_at: version.commit.committed_date
         )
       end

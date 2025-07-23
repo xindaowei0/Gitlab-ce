@@ -8,10 +8,10 @@ RSpec.describe RuboCop::Cop::Performance::ARExistsAndPresentBlank do
     it 'does not flag it as an offense' do
       expect(cop).to receive(:in_haml_file?).with(anything).at_least(:once).and_return(false)
 
-      expect_no_offenses <<~RUBY
+      expect_no_offenses <<~SOURCE
         return unless @users.exists?
         show @users if @users.present?
-      RUBY
+      SOURCE
     end
   end
 
@@ -22,42 +22,42 @@ RSpec.describe RuboCop::Cop::Performance::ARExistsAndPresentBlank do
 
     context 'the same object uses exists? and present?' do
       it 'flags it as an offense' do
-        expect_offense <<~RUBY
+        expect_offense <<~SOURCE
         return unless @users.exists?
         show @users if @users.present?
                        ^^^^^^^^^^^^^^^ Avoid `@users.present?`, because it will generate database query 'Select TABLE.*' which is expensive. Suggest to use `@users.any?` to replace `@users.present?`
-        RUBY
+        SOURCE
       end
     end
 
     context 'the same object uses exists? and blank?' do
       it 'flags it as an offense' do
-        expect_offense <<~RUBY
+        expect_offense <<~SOURCE
         return unless @users.exists?
         show @users if @users.blank?
                        ^^^^^^^^^^^^^ Avoid `@users.blank?`, because it will generate database query 'Select TABLE.*' which is expensive. Suggest to use `@users.empty?` to replace `@users.blank?`
-        RUBY
+        SOURCE
       end
     end
 
     context 'the same object uses exists?, blank? and present?' do
       it 'flags it as an offense' do
-        expect_offense <<~RUBY
+        expect_offense <<~SOURCE
         return unless @users.exists?
         show @users if @users.blank?
                        ^^^^^^^^^^^^^ Avoid `@users.blank?`, because it will generate database query 'Select TABLE.*' which is expensive. Suggest to use `@users.empty?` to replace `@users.blank?`
         show @users if @users.present?
                        ^^^^^^^^^^^^^^^ Avoid `@users.present?`, because it will generate database query 'Select TABLE.*' which is expensive. Suggest to use `@users.any?` to replace `@users.present?`
-        RUBY
+        SOURCE
       end
     end
 
     RSpec.shared_examples 'different object uses exists? and present?/blank?' do |another_method|
       it 'does not flag it as an offense' do
-        expect_no_offenses <<~RUBY
+        expect_no_offenses <<~SOURCE
         return unless @users.exists?
         present @emails if @emails.#{another_method}
-        RUBY
+        SOURCE
       end
     end
 
@@ -75,12 +75,12 @@ RSpec.describe RuboCop::Cop::Performance::ARExistsAndPresentBlank do
 
     context 'when using many present?/empty? without exists?' do
       it 'does not flag it as an offense' do
-        expect_no_offenses <<~RUBY
+        expect_no_offenses <<~SOURCE
         @user.present?
         @user.blank?
         @user.present?
         @user.blank?
-        RUBY
+        SOURCE
       end
     end
 
@@ -88,11 +88,11 @@ RSpec.describe RuboCop::Cop::Performance::ARExistsAndPresentBlank do
       it 'does not flag it as an offense' do
         expect_no_offenses '@users.exists?'
 
-        expect_no_offenses <<~RUBY
+        expect_no_offenses <<~SOURCE
         @users.exists?
         @users.some_other_method?
         @users.exists?
-        RUBY
+        SOURCE
       end
     end
   end

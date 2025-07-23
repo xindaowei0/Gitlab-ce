@@ -4,6 +4,8 @@ import {
   GlLink,
   GlIcon,
   GlButton,
+  GlAvatar,
+  GlAvatarLink,
   GlAvatarsInline,
   GlTooltip,
   GlTooltipDirective,
@@ -11,18 +13,12 @@ import {
 import { __, s__, sprintf } from '~/locale';
 import { isScopedLabel } from '~/lib/utils/common_utils';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import UserLinkWithTooltip from '~/vue_shared/components/user_link_with_tooltip.vue';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import WorkItemLinkChildMetadata from 'ee_else_ce/work_items/components/shared/work_item_link_child_metadata.vue';
 import RichTimestampTooltip from '../rich_timestamp_tooltip.vue';
 import WorkItemTypeIcon from '../work_item_type_icon.vue';
 import WorkItemStateBadge from '../work_item_state_badge.vue';
-import {
-  canRouterNav,
-  findLinkedItemsWidget,
-  findStatusWidget,
-  getDisplayReference,
-} from '../../utils';
+import { canRouterNav, findLinkedItemsWidget, getDisplayReference } from '../../utils';
 import {
   STATE_OPEN,
   WIDGET_TYPE_ASSIGNEES,
@@ -37,13 +33,14 @@ export default {
     created: __('Created'),
     closed: __('Closed'),
     remove: s__('WorkItem|Remove'),
-    assignee: s__('WorkItem|Assignee'),
   },
   components: {
     GlLabel,
     GlLink,
     GlIcon,
     GlButton,
+    GlAvatar,
+    GlAvatarLink,
     GlAvatarsInline,
     GlTooltip,
     RichTimestampTooltip,
@@ -51,7 +48,6 @@ export default {
     WorkItemTypeIcon,
     WorkItemStateBadge,
     WorkItemRelationshipIcons,
-    UserLinkWithTooltip,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -147,14 +143,6 @@ export default {
     displayLabels() {
       return this.showLabels && this.labels.length;
     },
-    workItemStatus() {
-      return findStatusWidget(this.childItem)?.status?.name;
-    },
-    showState() {
-      return this.glFeatures.workItemStatusFeatureFlag
-        ? !this.workItemStatus || !this.isChildItemOpen
-        : true;
-    },
     displayReference() {
       return getDisplayReference(this.workItemFullPath, this.childItem.reference);
     },
@@ -171,7 +159,10 @@ export default {
       return this.blockingCount > 0 || this.blockedByCount > 0;
     },
     issueAsWorkItem() {
-      return !this.isGroup && this.glFeatures.workItemViewForIssues;
+      return (
+        !this.isGroup &&
+        (this.glFeatures.workItemViewForIssues || gon.current_user_use_work_items_view)
+      );
     },
     childItemUniqueId() {
       return `listItem-${this.childItemFullPath}/${getIdFromGraphQLId(this.childItem.id)}`;
@@ -275,7 +266,9 @@ export default {
             :badge-sr-only-text="assigneesCollapsedTooltip"
           >
             <template #avatar="{ avatar }">
-              <user-link-with-tooltip :label="$options.i18n.assignee" :avatar="avatar" />
+              <gl-avatar-link v-gl-tooltip :href="avatar.webUrl" :title="avatar.name">
+                <gl-avatar :alt="avatar.name" :src="avatar.avatarUrl" :size="16" @click.stop />
+              </gl-avatar-link>
             </template>
           </gl-avatars-inline>
           <work-item-relationship-icons
@@ -289,7 +282,6 @@ export default {
           />
           <slot name="child-contents"></slot>
           <span
-            v-if="showState"
             :id="`statusIcon-${childItem.id}`"
             class="gl-cursor-help"
             data-testid="item-status-icon"
