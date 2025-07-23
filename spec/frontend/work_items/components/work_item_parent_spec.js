@@ -14,7 +14,7 @@ import groupWorkItemsQuery from '~/work_items/graphql/group_work_items.query.gra
 import projectWorkItemsQuery from '~/work_items/graphql/project_work_items.query.graphql';
 import workItemsByReferencesQuery from '~/work_items/graphql/work_items_by_references.query.graphql';
 import getAllowedWorkItemParentTypes from '~/work_items/graphql/work_item_allowed_parent_types.query.graphql';
-import { WORK_ITEM_TYPE_ENUM_EPIC } from '~/work_items/constants';
+import { WORK_ITEM_TYPE_ENUM_EPIC, ISSUABLE_STATE_OPEN } from '~/work_items/constants';
 import {
   availableObjectivesResponse,
   mockParentWidgetResponse,
@@ -156,6 +156,7 @@ describe('WorkItemParent component', () => {
         searchByText: true,
         searchTerm: '',
         types: ['ISSUE', 'INCIDENT', 'TICKET'],
+        state: ISSUABLE_STATE_OPEN,
       });
     });
   });
@@ -270,6 +271,19 @@ describe('WorkItemParent component', () => {
       expect(availableWorkItemsSuccessHandler).toHaveBeenCalled();
     });
 
+    it('fetches only open work items', async () => {
+      createComponent();
+
+      showDropdown();
+      await waitForPromises();
+
+      expect(availableWorkItemsSuccessHandler).toHaveBeenCalledWith(
+        expect.objectContaining({
+          state: ISSUABLE_STATE_OPEN,
+        }),
+      );
+    });
+
     it('emits error when the query fails', async () => {
       createComponent({ searchQueryHandler: failedQueryHandler });
 
@@ -298,6 +312,7 @@ describe('WorkItemParent component', () => {
         fullPath: 'full-path',
         searchTerm: '',
         types: [WORK_ITEM_TYPE_ENUM_EPIC],
+        state: ISSUABLE_STATE_OPEN,
         in: undefined,
         iid: null,
         isNumber: false,
@@ -313,6 +328,7 @@ describe('WorkItemParent component', () => {
         fullPath: 'full-path',
         searchTerm: mockText,
         types: [WORK_ITEM_TYPE_ENUM_EPIC],
+        state: ISSUABLE_STATE_OPEN,
         in: 'TITLE',
         iid: null,
         isNumber: false,
@@ -340,6 +356,7 @@ describe('WorkItemParent component', () => {
         fullPath: mockFullPath,
         searchTerm: '',
         types: [WORK_ITEM_TYPE_ENUM_EPIC],
+        state: ISSUABLE_STATE_OPEN,
         in: undefined,
         iid: null,
         isNumber: false,

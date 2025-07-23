@@ -20,6 +20,7 @@ import workItemsByReferencesQuery from '../graphql/work_items_by_references.quer
 import workItemAllowedParentTypesQuery from '../graphql/work_item_allowed_parent_types.query.graphql';
 import {
   I18N_WORK_ITEM_ERROR_UPDATING,
+  ISSUABLE_STATE_OPEN,
   NAME_TO_ENUM_MAP,
   NAME_TO_TEXT_LOWERCASE_MAP,
   NO_WORK_ITEM_IID,
@@ -166,6 +167,7 @@ export default {
           searchTerm: this.searchTerm,
           types: [...this.allowedParentTypes, ...this.allowedParentTypesForNewWorkItemEnums],
           in: this.searchTerm ? 'TITLE' : undefined,
+          state: ISSUABLE_STATE_OPEN,
           iid: null,
           isNumber: false,
           includeAncestors: true,

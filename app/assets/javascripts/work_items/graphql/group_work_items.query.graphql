@@ -2,6 +2,7 @@ query groupWorkItems(
   $searchTerm: String
   $fullPath: ID!
   $types: [IssueType!]
+  $state: IssuableState
   $in: [IssuableSearchableField!]
   $includeAncestors: Boolean = false
   $includeDescendants: Boolean = false
@@ -14,6 +15,7 @@ query groupWorkItems(
     workItems(
       search: $searchTerm
       types: $types
+      state: $state
       in: $in
       includeAncestors: $includeAncestors
       includeDescendants: $includeDescendants

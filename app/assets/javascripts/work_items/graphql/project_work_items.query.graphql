@@ -2,6 +2,7 @@ query projectWorkItems(
   $searchTerm: String
   $fullPath: ID!
   $types: [IssueType!]
+  $state: IssuableState
   $in: [IssuableSearchableField!]
   $iid: String = null
   $searchByIid: Boolean = false
@@ -9,7 +10,8 @@ query projectWorkItems(
 ) {
   workspace: project(fullPath: $fullPath) {
     id
-    workItems(search: $searchTerm, types: $types, in: $in) @include(if: $searchByText) {
+    workItems(search: $searchTerm, types: $types, state: $state, in: $in)
+      @include(if: $searchByText) {
       nodes {
         id
         iid

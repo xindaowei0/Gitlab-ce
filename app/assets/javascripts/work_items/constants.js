@@ -6,6 +6,8 @@ export const BULK_UPDATE_UNASSIGNED = 'unassigned';
 export const STATE_OPEN = 'OPEN';
 export const STATE_CLOSED = 'CLOSED';
 
+export const ISSUABLE_STATE_OPEN = 'opened';
+
 export const STATE_EVENT_REOPEN = 'REOPEN';
 export const STATE_EVENT_CLOSE = 'CLOSE';
 
