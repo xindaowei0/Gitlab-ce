@@ -153,6 +153,9 @@
 .if-merge-request-labels-pipeline-expedite: &if-merge-request-labels-pipeline-expedite
   if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && ($CI_MERGE_REQUEST_LABELS =~ /pipeline::expedited/ || $CI_MERGE_REQUEST_LABELS =~ /pipeline:expedite/)'
 
+.if-merge-request-not-labels-pipeline-run-e2e-omnibus-once: &if-merge-request-not-labels-pipeline-run-e2e-omnibus-once
+  if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && ($CI_MERGE_REQUEST_LABELS !~ /pipeline:run-e2e-omnibus-once/)'
+
 .if-merge-request-labels-frontend-and-feature-flag: &if-merge-request-labels-frontend-and-feature-flag
   if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_MERGE_REQUEST_LABELS =~ /frontend/ && $CI_MERGE_REQUEST_LABELS =~ /feature flag/'
 
@@ -1150,9 +1153,6 @@
 .build-images:rules:build-gdk-image:
   rules:
     - !reference [".qa:rules:e2e-test-never-run", rules]
-    # E2E tests are already executed against cng deployment so gdk is skipped
-    - <<: *if-merge-request-targeting-stable-branch
-      when: never
     - <<: *if-default-branch-schedule-nightly  # already executed in the 2-hourly schedule
       when: never
     - <<: *if-dot-com-gitlab-org-schedule
@@ -2019,9 +2019,6 @@
       when: never
     - <<: *if-default-branch-schedule-nightly  # already executed in the 2-hourly schedule
       when: never
-    # Full suite is already executed against cng deployment which is a proper release environment
-    - <<: *if-merge-request-targeting-stable-branch
-      when: never
     - !reference [".qa:rules:e2e-blocking-base-before", rules]
     # Run tests automatically for MRs that touch Ruby version files
     - <<: *if-merge-request
@@ -2041,6 +2038,9 @@
 
 .qa:rules:e2e:test-on-cng:
   rules:
+    # TODO: Enable for stable branches once cng is fully enabled in mr pipelines
+    - <<: *if-merge-request-targeting-stable-branch
+      when: never
     # TODO: Check security fork is able to build cng images before enabling
     - <<: *if-security-merge-request
       when: never
@@ -3264,8 +3264,6 @@
       when: never
     - !reference [".strict-ee-only-rules", rules]
     - *if-merge-request-labels-as-if-foss
-    - if: '$CI_MERGE_REQUEST_LABELS =~ /pipeline:run-as-if-foss-once/'
-      when: never
     - !reference [".prevent-tier-2-and-below", "rules"]
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
