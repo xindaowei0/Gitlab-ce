@@ -662,6 +662,13 @@ security_categories:
   - table: namespaces
     column: namespace_id
     on_delete: async_delete
+security_finding_token_statuses:
+  - table: security_findings
+    column: security_finding_id
+    on_delete: async_delete
+  - table: projects
+    column: project_id
+    on_delete: async_delete
 security_inventory_filters:
   - table: projects
     column: project_id
