@@ -50,7 +50,7 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
       protectable_branches available_deploy_keys explore_catalog_path
       container_protection_tag_rules pages_force_https pages_use_unique_domain ci_pipeline_creation_request
       ci_pipeline_creation_inputs marked_for_deletion_on permanent_deletion_date
-      merge_request_title_regex merge_request_title_regex_description
+      merge_request_title_regex merge_request_title_regex_description duo_workflow_workflows
     ]
 
     expect(described_class).to include_graphql_fields(*expected_fields)
@@ -141,6 +141,14 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
         end
       end
     end
+  end
+
+  describe 'duo_workflow_workflows field' do
+    subject { described_class.fields['duoWorkflowWorkflows'] }
+
+    it { is_expected.to have_graphql_type(Types::Ai::DuoWorkflows::WorkflowType.connection_type) }
+    it { is_expected.to have_graphql_resolver(Resolvers::Ai::DuoWorkflows::WorkflowsResolver) }
+    it { is_expected.to have_graphql_arguments(:project_path, :sort, :type, :workflow_id, :environment) }
   end
 
   describe 'sast_ci_configuration' do

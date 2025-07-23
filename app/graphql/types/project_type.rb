@@ -857,6 +857,11 @@ module Types
       null: false,
       description: "Project's Pages site uses a unique subdomain."
 
+    field :duo_workflow_workflows, Types::Ai::DuoWorkflows::WorkflowType.connection_type,
+      null: true,
+      description: 'GitLab Duo Agent Platform flows for a project, for all users (remote execution only).',
+      resolver: Resolvers::Ai::DuoWorkflows::WorkflowsResolver
+
     def ci_pipeline_creation_request(request_id:)
       ::Ci::PipelineCreation::Requests.get_request(object, request_id)
     end
