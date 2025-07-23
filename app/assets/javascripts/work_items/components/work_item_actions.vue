@@ -27,7 +27,6 @@ import WorkItemChangeTypeModal from 'ee_else_ce/work_items/components/work_item_
 import {
   sprintfWorkItem,
   BASE_ALLOWED_CREATE_TYPES,
-  STATE_CLOSED,
   WORK_ITEM_TYPE_NAME_KEY_RESULT,
   WORK_ITEM_TYPE_NAME_OBJECTIVE,
   WORK_ITEM_TYPE_NAME_EPIC,
@@ -369,9 +368,6 @@ export default {
     showChangeType() {
       return !this.isEpic && this.canUpdateMetadata;
     },
-    showStateItem() {
-      return this.canUpdate && !(this.workItemState === STATE_CLOSED && this.isDiscussionLocked);
-    },
     allowedWorkItemTypes() {
       if (this.isGroup) {
         return [];
@@ -503,7 +499,6 @@ export default {
         })
         .finally(() => {
           this.isLockDiscussionUpdating = false;
-          this.closeDropdown();
         });
     },
     async promoteToObjective() {
@@ -599,7 +594,7 @@ export default {
       </template>
 
       <work-item-state-toggle
-        v-if="showStateItem"
+        v-if="canUpdate"
         data-testid="state-toggle-action"
         :work-item-id="workItemId"
         :work-item-iid="workItemIid"
@@ -663,7 +658,7 @@ export default {
       >
         <template #list-item>
           <gl-loading-icon v-if="isLockDiscussionUpdating" class="gl-mr-2" inline />
-          <gl-icon v-else :name="lockDiscussionIcon" class="gl-mr-2" variant="subtle" />
+          <gl-icon :name="lockDiscussionIcon" class="gl-mr-2" variant="subtle" />
           {{ lockDiscussionText }}
         </template>
       </gl-disclosure-dropdown-item>
@@ -711,39 +706,39 @@ export default {
         </template>
       </gl-disclosure-dropdown-item>
 
-      <gl-disclosure-dropdown-group bordered>
+      <gl-dropdown-divider />
+
+      <gl-disclosure-dropdown-item
+        v-if="!isAuthor"
+        data-testid="report-abuse-action"
+        @action="handleToggleReportAbuseModal"
+      >
+        <template #list-item>
+          <gl-icon name="abuse" class="gl-mr-2" variant="subtle" />
+          {{ $options.i18n.reportAbuse }}
+        </template>
+      </gl-disclosure-dropdown-item>
+
+      <gl-disclosure-dropdown-item
+        v-if="glFeatures.workItemsBeta && canReportSpam"
+        :item="submitAsSpamItem"
+        data-testid="submit-as-spam-item"
+      />
+
+      <template v-if="canDelete">
         <gl-disclosure-dropdown-item
-          v-if="!isAuthor"
-          data-testid="report-abuse-action"
-          @action="handleToggleReportAbuseModal"
+          data-testid="delete-action"
+          variant="danger"
+          @action="handleDelete"
         >
           <template #list-item>
-            <gl-icon name="abuse" class="gl-mr-2" variant="subtle" />
-            {{ $options.i18n.reportAbuse }}
+            <span>
+              <gl-icon name="remove" class="gl-mr-2" variant="current" />
+              {{ i18n.deleteWorkItem }}
+            </span>
           </template>
         </gl-disclosure-dropdown-item>
-
-        <gl-disclosure-dropdown-item
-          v-if="glFeatures.workItemsBeta && canReportSpam"
-          :item="submitAsSpamItem"
-          data-testid="submit-as-spam-item"
-        />
-
-        <template v-if="canDelete">
-          <gl-disclosure-dropdown-item
-            data-testid="delete-action"
-            variant="danger"
-            @action="handleDelete"
-          >
-            <template #list-item>
-              <span>
-                <gl-icon name="remove" class="gl-mr-2" variant="current" />
-                {{ i18n.deleteWorkItem }}
-              </span>
-            </template>
-          </gl-disclosure-dropdown-item>
-        </template>
-      </gl-disclosure-dropdown-group>
+      </template>
 
       <gl-disclosure-dropdown-group bordered>
         <template #group-label>
@@ -815,7 +810,6 @@ export default {
     <create-work-item-modal
       :allowed-work-item-types="allowedWorkItemTypes"
       :always-show-work-item-type-select="!isGroup"
-      :full-path="fullPath"
       :visible="isCreateWorkItemModalVisible"
       :related-item="relatedItemData"
       :preselected-work-item-type="workItemType"

@@ -48,7 +48,7 @@ describe('RevisionDropdown component', () => {
   });
 
   const findGlListbox = () => wrapper.findComponent(GlCollapsibleListbox);
-  const findGlListboxSearchInput = () => wrapper.findByTestId('listbox-search-input');
+  const findGlListboxSearchInput = () => wrapper.findByTestId('listbox-search-input').find('input');
 
   beforeEach(() => {
     axiosMock.onGet(defaultProps.refsProjectPath).replyOnce(HTTP_STATUS_OK, {
@@ -176,7 +176,7 @@ describe('RevisionDropdown component', () => {
         searchPlaceholder: 'Filter by Git revision',
         searchable: true,
         searching: false,
-        toggleClass: 'compare-dropdown-toggle gl-font-monospace',
+        toggleClass: 'form-control compare-dropdown-toggle gl-min-w-0',
         toggleText: 'Select branch/tag',
       });
     });

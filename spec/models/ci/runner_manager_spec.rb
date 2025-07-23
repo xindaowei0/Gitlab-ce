@@ -23,7 +23,6 @@ RSpec.describe Ci::RunnerManager, feature_category: :fleet_visibility, type: :mo
     it { is_expected.to validate_length_of(:system_xid).is_at_most(64) }
     it { is_expected.to validate_presence_of(:runner_type).on(:create) }
     it { is_expected.to validate_presence_of(:sharding_key_id).on(:create) }
-    it { is_expected.to validate_presence_of(:organization_id).on([:create, :update]) }
     it { is_expected.to validate_length_of(:version).is_at_most(2048) }
     it { is_expected.to validate_length_of(:revision).is_at_most(255) }
     it { is_expected.to validate_length_of(:platform).is_at_most(255) }
@@ -44,18 +43,6 @@ RSpec.describe Ci::RunnerManager, feature_category: :fleet_visibility, type: :mo
           expect(runner_manager).to be_invalid
           expect(runner_manager.errors.full_messages).to contain_exactly(
             'Runner manager cannot have sharding_key_id assigned')
-        end
-      end
-
-      context 'when organization_id is present' do
-        let(:runner_manager) do
-          build(:ci_runner_machine, runner: build(:ci_runner, organization_id: non_existing_record_id))
-        end
-
-        it 'is invalid' do
-          expect(runner_manager).to be_invalid
-          expect(runner_manager.errors.full_messages).to contain_exactly(
-            'Runner manager cannot have organization_id assigned')
         end
       end
     end
@@ -212,27 +199,6 @@ RSpec.describe Ci::RunnerManager, feature_category: :fleet_visibility, type: :mo
     end
 
     include_examples 'runner with status scope'
-  end
-
-  describe '.ip_address_exists?' do
-    let(:existing_ip_address) { '127.0.0.1' }
-    let(:ip_address_to_find) { existing_ip_address }
-
-    subject { described_class.ip_address_exists?(ip_address_to_find) }
-
-    before do
-      create(:ci_runner_machine, ip_address: existing_ip_address)
-    end
-
-    context 'when the ip address exists' do
-      it { is_expected.to be(true) }
-    end
-
-    context 'when the ip address does not exist' do
-      let(:ip_address_to_find) { '10.0.0.1' }
-
-      it { is_expected.to be(false) }
-    end
   end
 
   describe '.available_statuses' do

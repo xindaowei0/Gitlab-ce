@@ -22,7 +22,7 @@ export default {
     };
   },
   computed: {
-    ...mapState(['query', 'groups', 'fetchingGroups', 'groupInitialJson']),
+    ...mapState(['query', 'groups', 'fetchingGroups', 'groupInitialJson', 'useSidebarNavigation']),
     ...mapGetters(['frequentGroups', 'currentScope']),
     selectedGroup() {
       return isEmpty(this.groupInitialJson) ? ANY_OPTION : this.groupInitialJson;

@@ -188,7 +188,7 @@ export default {
     return {
       isMutationAlertVisible: false,
       variable: { ...defaultVariableState, ...this.selectedVariable },
-      visibility: VISIBILITY_MASKED,
+      visibility: VISIBILITY_VISIBLE,
       trackedValidationErrorProperty: undefined,
     };
   },
@@ -403,7 +403,7 @@ export default {
     resetForm() {
       this.variable = { ...this.defaultVariableState };
 
-      this.visibility = VISIBILITY_MASKED;
+      this.visibility = VISIBILITY_VISIBLE;
     },
     setEnvironmentScope(scope) {
       this.variable = { ...this.variable, environmentScope: scope };
@@ -482,7 +482,7 @@ export default {
       @close="close"
     >
       <template #title>
-        <h2 class="gl-heading-3 gl-mb-0">{{ modalTitle }}</h2>
+        <h2 class="gl-m-0">{{ modalTitle }}</h2>
       </template>
       <gl-alert
         v-if="isMutationAlertVisible"

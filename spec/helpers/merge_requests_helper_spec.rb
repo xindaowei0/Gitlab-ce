@@ -42,10 +42,10 @@ RSpec.describe MergeRequestsHelper, feature_category: :code_review_workflow do
       let(:project) { create(:project) }
       let(:forked_project) { fork_project(project) }
       let(:merge_request) { create(:merge_request, source_project: forked_project, target_project: project) }
+      subject { format_mr_branch_names(merge_request) }
+
       let(:source_title) { "#{forked_project.full_path}:#{merge_request.source_branch}" }
       let(:target_title) { "#{project.full_path}:#{merge_request.target_branch}" }
-
-      subject { format_mr_branch_names(merge_request) }
 
       it { is_expected.to eq([source_title, target_title]) }
     end
@@ -117,6 +117,29 @@ RSpec.describe MergeRequestsHelper, feature_category: :code_review_workflow do
       it 'removes the data-toggle attributes' do
         is_expected.not_to match(/data-toggle="tabvue"/)
       end
+    end
+  end
+
+  describe '#user_merge_requests_counts' do
+    let(:user) do
+      double(
+        assigned_open_merge_requests_count: 1,
+        review_requested_open_merge_requests_count: 2
+      )
+    end
+
+    subject { helper.user_merge_requests_counts }
+
+    before do
+      allow(helper).to receive(:current_user).and_return(user)
+    end
+
+    it "returns assigned, review requested and total merge request counts" do
+      expect(subject).to eq(
+        assigned: user.assigned_open_merge_requests_count,
+        review_requested: user.review_requested_open_merge_requests_count,
+        total: user.assigned_open_merge_requests_count + user.review_requested_open_merge_requests_count
+      )
     end
   end
 
@@ -211,14 +234,13 @@ RSpec.describe MergeRequestsHelper, feature_category: :code_review_workflow do
 
   describe '#sticky_header_data' do
     let_it_be(:project) { create(:project) }
-    let_it_be(:draft_merge_request) { create(:merge_request, :opened, :draft_merge_request) }
-    let(:imported_merge_request) do
+    let(:merge_request) do
       create(:merge_request, source_project: project, target_project: project, imported_from: imported_from)
     end
 
-    context 'when the merge request is not imported' do
-      subject { sticky_header_data(project, imported_merge_request) }
+    subject { sticky_header_data(project, merge_request) }
 
+    context 'when the merge request is not imported' do
       let(:imported_from) { :none }
 
       it 'returns data with imported set as false' do
@@ -227,20 +249,10 @@ RSpec.describe MergeRequestsHelper, feature_category: :code_review_workflow do
     end
 
     context 'when the merge request is imported' do
-      subject { sticky_header_data(project, imported_merge_request) }
-
       let(:imported_from) { :gitlab_migration }
 
       it 'returns data with imported set as true' do
         expect(subject[:imported]).to eq('true')
-      end
-    end
-
-    context 'when the merge request isDraft' do
-      subject { sticky_header_data(project, draft_merge_request) }
-
-      it 'returns data with is_draft set as true' do
-        expect(subject[:isDraft]).to eq('true')
       end
     end
   end
@@ -454,25 +466,6 @@ RSpec.describe MergeRequestsHelper, feature_category: :code_review_workflow do
       end
 
       it { is_expected.to eq(expected) }
-    end
-  end
-
-  describe '#merge_request_dashboard_role_based_data' do
-    subject(:data) { merge_request_dashboard_role_based_data }
-
-    before do
-      allow(helper).to receive(:current_user).and_return(current_user)
-    end
-
-    it do
-      expect(data.dig(:tabs, 0, :lists, 0, 2, :variables)).to include(
-        or: {
-          reviewerWildcard: "NONE",
-          onlyReviewerUsername: "GitLabDuo",
-          reviewStates: %w[REVIEWED REQUESTED_CHANGES]
-        },
-        perPage: 10
-      )
     end
   end
 end

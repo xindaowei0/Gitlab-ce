@@ -18,7 +18,7 @@ $top-bar-z-index: 210;
 $settings-sticky-header-height: 3rem;
 $settings-sticky-header-z-index: 98;
 $settings-sticky-footer-height: 3rem;
-$settings-sticky-footer-z-index: #{$settings-sticky-header-z-index + 1};
+$settings-sticky-footer-z-index: #{$settings-sticky-header-z-index +1};
 
 /**
   🚨 Do not use this spacing scale — it is deprecated and being removed. 🚨
@@ -137,8 +137,6 @@ $container-margin: $gl-padding;
 $container-margin-xl: $gl-padding-24;
 $gl-border-radius-base: 4px;
 $gl-border-radius-base-inner: $gl-border-radius-base - 1px;
-$gl-border-radius-lg: 8px;
-$gl-border-radius-lg-inner: $gl-border-radius-lg - 1px;
 $border-radius-small: 2px;
 $border-radius-large: 8px;
 $default-icon-size: 16px;

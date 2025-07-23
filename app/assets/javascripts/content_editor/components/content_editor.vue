@@ -188,13 +188,9 @@ export default {
     markdownEditorEventHub.$emit(CONTENT_EDITOR_READY_EVENT);
     markdownEditorEventHub.$on(CONTENT_EDITOR_PASTE, this.pasteContent);
 
-    // Set Aria label and add class
+    // Set Aria label
     if (this.contentEditor?.tiptapEditor?.view?.dom) {
-      const { dom } = this.contentEditor.tiptapEditor.view;
-      if (dom) {
-        dom.setAttribute('aria-label', __('Rich text editor'));
-        dom.classList.add('rte-text-box');
-      }
+      this.contentEditor.tiptapEditor.view.dom.setAttribute('aria-label', __('Rich text editor'));
     }
   },
   beforeDestroy() {
@@ -233,11 +229,9 @@ export default {
     },
     onFocus() {
       this.focused = true;
-      this.$emit('focus');
     },
     onBlur() {
       this.focused = false;
-      this.$emit('blur');
     },
     notifyLoading() {
       this.isLoading = true;
@@ -268,7 +262,7 @@ export default {
 </script>
 <template>
   <content-editor-provider :content-editor="contentEditor">
-    <div class="md-area gl-relative">
+    <div class="md-area gl-relative gl-overflow-hidden">
       <gl-loading-icon
         v-if="isLoading"
         size="lg"

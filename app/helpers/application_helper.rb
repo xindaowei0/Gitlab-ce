@@ -225,6 +225,16 @@ module ApplicationHelper
   end
 
   # This needs to be used outside of Rails
+  def self.promo_host
+    'about.gitlab.com'
+  end
+
+  # Convenient method for Rails helper
+  def promo_host
+    ApplicationHelper.promo_host
+  end
+
+  # This needs to be used outside of Rails
   def self.community_forum
     'https://forum.gitlab.com'
   end
@@ -234,8 +244,16 @@ module ApplicationHelper
     ApplicationHelper.community_forum
   end
 
+  def self.promo_url
+    "https://#{promo_host}"
+  end
+
+  def promo_url
+    ApplicationHelper.promo_url
+  end
+
   def support_url
-    Gitlab::CurrentSettings.current_application_settings.help_page_support_url.presence || promo_url(path: '/get-help/')
+    Gitlab::CurrentSettings.current_application_settings.help_page_support_url.presence || "#{promo_url}/get-help/"
   end
 
   def instance_review_permitted?
@@ -378,12 +396,6 @@ module ApplicationHelper
     external_redirect_path(url: "https://bsky.app/profile/#{user.bluesky}")
   end
 
-  def orcid_url(user)
-    return '' if user.orcid.blank?
-
-    external_redirect_path(url: "https://orcid.org/#{user.orcid}")
-  end
-
   def mastodon_url(user)
     return '' if user.mastodon.blank?
 
@@ -394,12 +406,6 @@ module ApplicationHelper
     else
       external_redirect_path(url: "https://#{url[2]}/@#{url[1]}")
     end
-  end
-
-  def github_url(user)
-    return '' if user.github.blank?
-
-    "https://github.com/#{user.github}"
   end
 
   def collapsed_super_sidebar?

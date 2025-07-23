@@ -1,19 +1,14 @@
-import { GlFormSelect, GlSprintf } from '@gitlab/ui';
-import { shallowMount } from '@vue/test-utils';
+import { GlFormSelect } from '@gitlab/ui';
+import { mount } from '@vue/test-utils';
 import Vue from 'vue';
-import { PiniaVuePlugin } from 'pinia';
-import { createTestingPinia } from '@pinia/testing';
+// eslint-disable-next-line no-restricted-imports
+import Vuex from 'vuex';
 import MultilineCommentForm from '~/notes/components/multiline_comment_form.vue';
-import { globalAccessorPlugin } from '~/pinia/plugins';
-import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
-import { useNotes } from '~/notes/store/legacy_notes';
-
-Vue.use(PiniaVuePlugin);
+import notesModule from '~/notes/stores/modules';
 
 describe('MultilineCommentForm', () => {
-  let wrapper;
-  let pinia;
-
+  Vue.use(Vuex);
+  const setSelectedCommentPosition = jest.fn();
   const testLine = {
     line_code: 'test',
     type: 'test',
@@ -21,64 +16,63 @@ describe('MultilineCommentForm', () => {
     new_line: 'test',
   };
 
-  const createWrapper = (props = {}) => {
+  const createWrapper = (props = {}, state) => {
+    setSelectedCommentPosition.mockReset();
+
+    const store = new Vuex.Store({
+      modules: { notes: notesModule() },
+      actions: { setSelectedCommentPosition },
+    });
+    if (state) store.replaceState({ ...store.state, ...state });
+
     const propsData = {
       line: { ...testLine },
       commentLineOptions: [{ text: '1' }],
       ...props,
     };
-    wrapper = shallowMount(MultilineCommentForm, { propsData, pinia, stubs: { GlSprintf } });
+    return mount(MultilineCommentForm, { propsData, store });
   };
-
-  beforeEach(() => {
-    pinia = createTestingPinia({ plugins: [globalAccessorPlugin] });
-    useLegacyDiffs();
-    useNotes();
-  });
 
   describe('created', () => {
     it('sets commentLineStart to line', () => {
       const line = { ...testLine };
-      createWrapper({ line });
+      const wrapper = createWrapper({ line });
 
-      // we can't check for .attributes() because of GlFormSelect design
-      // all the attributes get converted to a string, so the line object becomes [object Object]
-      // we can test for the component internals instead which is as reliable as VTUs checks
-      expect(wrapper.findComponent(GlFormSelect).vm.$attrs.value).toEqual(line);
-      expect(useNotes().setSelectedCommentPosition).toHaveBeenCalled();
+      expect(wrapper.vm.commentLineStart).toEqual(line);
+      expect(setSelectedCommentPosition).toHaveBeenCalled();
     });
 
     it('sets commentLineStart to lineRange', () => {
       const lineRange = {
         start: { ...testLine },
       };
-      createWrapper({ lineRange });
+      const wrapper = createWrapper({ lineRange });
 
-      expect(wrapper.findComponent(GlFormSelect).vm.$attrs.value).toEqual(lineRange.start);
-      expect(useNotes().setSelectedCommentPosition).toHaveBeenCalled();
+      expect(wrapper.vm.commentLineStart).toEqual(lineRange.start);
+      expect(setSelectedCommentPosition).toHaveBeenCalled();
     });
   });
 
   describe('destroyed', () => {
     it('calls setSelectedCommentPosition', () => {
-      createWrapper();
+      const wrapper = createWrapper();
       wrapper.destroy();
 
       // Once during created, once during destroyed
-      expect(useNotes().setSelectedCommentPosition).toHaveBeenCalledTimes(2);
+      expect(setSelectedCommentPosition).toHaveBeenCalledTimes(2);
     });
   });
 
   it('handles changing the start line', () => {
     const line = { ...testLine };
-    createWrapper({ line });
+    const wrapper = createWrapper({ line });
     const glSelect = wrapper.findComponent(GlFormSelect);
 
     glSelect.vm.$emit('change', { ...testLine });
 
-    expect(wrapper.findComponent(GlFormSelect).vm.$attrs.value).toEqual(line);
+    expect(wrapper.vm.commentLineStart).toEqual(line);
     expect(wrapper.emitted('input')).toHaveLength(1);
     // Once during created, once during updateCommentLineStart
-    expect(useNotes().setSelectedCommentPosition).toHaveBeenCalledTimes(2);
+    expect(setSelectedCommentPosition).toHaveBeenCalledTimes(2);
   });
 });
