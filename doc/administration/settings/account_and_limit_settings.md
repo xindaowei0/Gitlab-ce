@@ -196,6 +196,7 @@ For details, see [cookies used for sign-in](../../user/profile/_index.md#cookies
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/395038) in GitLab 18.0 with a [flag](../feature_flags/_index.md) named `session_expire_from_init`. Enabled by default.
+- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/198734) in GitLab 18.3. Feature flag `session_expire_from_init` removed.
 
 {{< /history >}}
 
