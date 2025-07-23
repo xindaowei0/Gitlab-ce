@@ -3,7 +3,6 @@ stage: none
 group: unassigned
 info: For assistance with this What's new page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments-to-other-projects-and-subjects.
 title: What's new
-description: See highlights from previous GitLab releases.
 ---
 
 {{< details >}}
@@ -31,11 +30,7 @@ in the first patch release after a new version, such as `13.10.1`.
 
 ## Access What's new
 
-To access the unread **What's new** features:
-
-1. On the left sidebar, at the bottom, select **What's new**.
-
-To access previously watched **What's new** features:
+To access the **What's new** feature:
 
 1. On the left sidebar, at the bottom, select **Help** ({{< icon name="question" >}}).
 1. Select **What's new** from the menu.

@@ -9,16 +9,14 @@ RSpec.describe 'Dashboard Groups page', :js, feature_category: :groups_and_proje
   let(:another_group) { create(:group) }
 
   def click_group_caret(group)
-    within_testid("groups-list-item-#{group.id}") do
-      find_by_testid('nested-groups-project-list-item-toggle-button').click
+    within("#group-#{group.id}") do
+      find_by_testid('group-item-toggle-button').click
     end
     wait_for_requests
   end
 
   def click_options_menu(group)
-    within_testid("groups-list-item-#{group.id}") do
-      find_by_testid('groups-projects-more-actions-dropdown').click
-    end
+    page.find("[data-testid='group-#{group.id}-dropdown-button'").click
   end
 
   it_behaves_like 'a "Your work" page with sidebar and breadcrumbs', :dashboard_groups_path, :groups
@@ -84,7 +82,7 @@ RSpec.describe 'Dashboard Groups page', :js, feature_category: :groups_and_proje
       expect(page).to have_content(group.name)
       expect(page).to have_content(nested_group.parent.name)
       expect(page).not_to have_content(another_group.name)
-      within find_by_testid('nested-groups-projects-list') do
+      within find_by_testid('groups-list-tree-container') do
         expect(find_all('li').length).to eq 2
       end
     end
@@ -103,27 +101,21 @@ RSpec.describe 'Dashboard Groups page', :js, feature_category: :groups_and_proje
     end
 
     it 'shows subgroups inside of its parent group' do
-      expect(has_testid?("groups-list-item-#{group.id}")).to be true
+      expect(page).to have_selector("#group-#{group.id}")
       click_group_caret(group)
-      expect(page).to have_selector(
-        "[data-testid=\"groups-list-item-#{group.id}\"] [data-testid=\"groups-list-item-#{subgroup.id}\"]"
-      )
+      expect(page).to have_selector("#group-#{group.id} #group-#{subgroup.id}")
     end
 
     it 'can toggle parent group' do
       # expand
       click_group_caret(group)
 
-      expect(page).to have_selector(
-        "[data-testid=\"groups-list-item-#{group.id}\"] [data-testid=\"groups-list-item-#{subgroup.id}\"]"
-      )
+      expect(page).to have_selector("#group-#{group.id} #group-#{subgroup.id}")
 
       # collapse
       click_group_caret(group)
 
-      expect(page).not_to have_selector(
-        "[data-testid=\"groups-list-item-#{group.id}\"] [data-testid=\"groups-list-item-#{subgroup.id}\"]"
-      )
+      expect(page).not_to have_selector("#group-#{group.id} #group-#{subgroup.id}")
     end
   end
 
@@ -139,9 +131,7 @@ RSpec.describe 'Dashboard Groups page', :js, feature_category: :groups_and_proje
       end
 
       it 'cannot remove parent group' do
-        within_testid("groups-list-item-#{group.id}") do
-          expect(has_testid?('groups-projects-more-actions-dropdown')).to be false
-        end
+        expect(page).not_to have_selector("[data-testid='group-#{group.id}-dropdown-button'")
       end
     end
 
@@ -156,18 +146,14 @@ RSpec.describe 'Dashboard Groups page', :js, feature_category: :groups_and_proje
       it 'can remove parent group' do
         click_options_menu(group)
 
-        within_testid("groups-list-item-#{group.id}") do
-          expect(page).to have_button('Delete')
-        end
+        expect(page).to have_selector("[data-testid='remove-group-#{group.id}-btn']")
       end
 
       it 'can remove subgroups' do
         click_group_caret(group)
         click_options_menu(subgroup)
 
-        within_testid("groups-list-item-#{subgroup.id}") do
-          expect(page).to have_button('Delete')
-        end
+        expect(page).to have_selector("[data-testid='remove-group-#{subgroup.id}-btn']")
       end
     end
 
@@ -181,21 +167,15 @@ RSpec.describe 'Dashboard Groups page', :js, feature_category: :groups_and_proje
       end
 
       it 'cannot remove the group' do
-        within_testid("groups-list-item-#{group.id}") do
-          expect(page).not_to have_button('Delete')
-        end
+        expect(page).not_to have_selector("[data-testid='remove-group-#{group.id}-btn']")
       end
 
       it 'cannot edit the group' do
-        within_testid("groups-list-item-#{group.id}") do
-          expect(page).not_to have_link('Edit')
-        end
+        expect(page).not_to have_selector("[data-testid='edit-group-#{group.id}-btn']")
       end
 
       it 'can leave the group' do
-        within_testid("groups-list-item-#{group.id}") do
-          expect(page).to have_button('Leave group')
-        end
+        expect(page).to have_selector("[data-testid='leave-group-#{group.id}-btn']")
       end
     end
   end
@@ -220,9 +200,9 @@ RSpec.describe 'Dashboard Groups page', :js, feature_category: :groups_and_proje
 
       # Check first page
       expect(page).to have_content(group2.full_name)
-      expect(has_testid?("groups-list-item-#{group2.id}")).to be true
+      expect(page).to have_selector("#group-#{group2.id}")
       expect(page).not_to have_content(group.full_name)
-      expect(has_testid?("groups-list-item-#{group.id}")).to be false
+      expect(page).not_to have_selector("#group-#{group.id}")
 
       # Go to next page
       find_by_testid('gl-pagination-next').click
@@ -231,9 +211,9 @@ RSpec.describe 'Dashboard Groups page', :js, feature_category: :groups_and_proje
 
       # Check second page
       expect(page).to have_content(group.full_name)
-      expect(has_testid?("groups-list-item-#{group.id}")).to be true
+      expect(page).to have_selector("#group-#{group.id}")
       expect(page).not_to have_content(group2.full_name)
-      expect(has_testid?("groups-list-item-#{group2.id}")).to be false
+      expect(page).not_to have_selector("#group-#{group2.id}")
     end
   end
 

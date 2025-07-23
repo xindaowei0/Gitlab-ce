@@ -30,7 +30,7 @@ module Gitlab
 
         return unless project&.pages_deployed?
 
-        ::Pages::VirtualDomain.new(projects: [project], namespace: project.namespace)
+        ::Pages::VirtualDomain.new(projects: [project])
       end
 
       def by_namespace_domain(name)
@@ -51,11 +51,7 @@ module Gitlab
         return unless domain&.enabled?
         return unless domain&.pages_deployed?
 
-        ::Pages::VirtualDomain.new(
-          projects: [domain.project],
-          domain: domain,
-          namespace: domain.project.namespace
-        )
+        ::Pages::VirtualDomain.new(projects: [domain.project], domain: domain)
       end
     end
   end

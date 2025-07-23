@@ -185,9 +185,8 @@ module QA
           wait_for_resource_deletion(resource['api_path'])
 
           unless resource_not_found?(resource['api_path'])
-            logger.info("Permanently deleting #{resource_info}..." \
-              "\e[31mFAILED - #{response} - Resource still exists\e[0m")
-
+            logger.info("Permanently deleting #{resource_info}..."\
+                        "\e[31mFAILED - #{response} - Resource still exists\e[0m")
             return false
           end
 
@@ -227,14 +226,12 @@ module QA
       end
 
       def files
-        logger.info("Gathering JSON files using pattern #{@file_pattern}...")
+        logger.info('Gathering JSON files...')
         files = Dir.glob(@file_pattern)
 
         if files.empty?
-          logger.info("There is no file with this pattern")
+          logger.info("There is no file with this pattern #{@file_pattern}")
           exit 0
-        else
-          logger.info("Found #{files.size} JSON file(s) to process")
         end
 
         files.reject! { |file| File.zero?(file) }
@@ -262,15 +259,12 @@ module QA
       end
 
       def get_full_path(resource, type)
-        # Get the full path of the project or group again since marking it for deletion changes the name
-        if type == 'project' || type == 'group'
+        # We need to get the full path of the project again since marking it for deletion changes the name
+        if type == 'project'
           response = get_resource(resource['api_path'])
-          if success?(response&.code) && type == 'project'
+          if success?(response&.code)
             project = parse_body(response)
             project[:path_with_namespace]
-          elsif success?(response&.code) && type == 'group'
-            group = parse_body(response)
-            group[:full_path]
           end
         else
           resource['info'].split("'").last
@@ -291,7 +285,7 @@ module QA
       end
 
       def gcs_storage
-        @gcs_storage ||= Fog::Google::Storage.new(
+        @gcs_storage ||= Fog::Storage::Google.new(
           google_project: PROJECT,
           **(File.exist?(json_key) ? { google_json_key_location: json_key } : { google_json_key_string: json_key })
         )

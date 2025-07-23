@@ -9,7 +9,7 @@ module Gitlab
           @job = job
 
           worker_class = worker.is_a?(Class) ? worker : worker.class
-          @worker_name = worker_class.name
+          @worker_class = worker_class.name
         end
 
         # This will continue the middleware chain if the job should be scheduled
@@ -41,7 +41,7 @@ module Gitlab
 
         private
 
-        attr_reader :job, :worker, :worker_name
+        attr_reader :job, :worker, :worker_class
 
         def should_defer_schedule?
           return false if Feature.disabled?(:sidekiq_concurrency_limit_middleware, Feature.current_request, type: :ops)
@@ -58,11 +58,7 @@ module Gitlab
           return false if resumed?
           return true if has_jobs_in_queue?
 
-          if Feature.enabled?(:concurrency_limit_current_limit_from_redis, Feature.current_request)
-            concurrency_service.over_the_limit?(worker_name)
-          else
-            ::Gitlab::SidekiqMiddleware::ConcurrencyLimit::WorkersMap.over_the_limit?(worker: worker)
-          end
+          ::Gitlab::SidekiqMiddleware::ConcurrencyLimit::WorkersMap.over_the_limit?(worker: worker)
         end
 
         def concurrency_service
@@ -72,13 +68,13 @@ module Gitlab
         def track_execution_start
           return if Feature.disabled?(:sidekiq_concurrency_limit_middleware, Feature.current_request, type: :ops)
 
-          concurrency_service.track_execution_start(worker_name)
+          concurrency_service.track_execution_start(worker_class)
         end
 
         def track_execution_end
           return if Feature.disabled?(:sidekiq_concurrency_limit_middleware, Feature.current_request, type: :ops)
 
-          concurrency_service.track_execution_end(worker_name)
+          concurrency_service.track_execution_end(worker_class)
         end
 
         def worker_limit
@@ -90,7 +86,7 @@ module Gitlab
         end
 
         def has_jobs_in_queue?
-          concurrency_service.has_jobs_in_queue?(worker_name)
+          concurrency_service.has_jobs_in_queue?(worker_class)
         end
 
         def defer_job!

@@ -1,6 +1,6 @@
 ---
-stage: Fulfillment
-group: Seat Management
+stage: Software Supply Chain Security
+group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 gitlab_dedicated: no
 title: LDAP synchronization
@@ -796,7 +796,7 @@ network and LDAP server response time affects these metrics.
 
 ### Adjust LDAP user sync schedule
 
-By default, GitLab runs a worker once per day at 01:30 AM server time to
+By default, GitLab runs a worker once per day at 01:30 a.m. server time to
 check and update GitLab users against LDAP.
 
 {{< alert type="warning" >}}

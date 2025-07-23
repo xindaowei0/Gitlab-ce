@@ -27,11 +27,7 @@ export default {
         return TIMESTAMP_TYPES.includes(value);
       },
     },
-    /**
-     * Allows the parent component to override `isExpanded`.
-     * This is needed when searching as we want the tree to be open after searching.
-     */
-    expandedOverride: {
+    initialExpanded: {
       type: Boolean,
       required: false,
       default: false,
@@ -39,7 +35,7 @@ export default {
   },
   data() {
     return {
-      isExpanded: this.expandedOverride,
+      isExpanded: this.initialExpanded,
     };
   },
   computed: {
@@ -105,11 +101,6 @@ export default {
       return this.item.children;
     },
   },
-  watch: {
-    expandedOverride(newValue) {
-      this.isExpanded = newValue;
-    },
-  },
   methods: {
     onNestedItemsToggleClick() {
       this.isExpanded = !this.isExpanded;
@@ -128,11 +119,7 @@ export default {
 <template>
   <component :is="itemComponent" v-bind="itemProps" @refetch="onRefetch">
     <template v-if="item.hasChildren" #children-toggle>
-      <gl-button
-        v-bind="expandButtonProps"
-        data-testid="nested-groups-project-list-item-toggle-button"
-        @click="onNestedItemsToggleClick"
-      />
+      <gl-button v-bind="expandButtonProps" @click="onNestedItemsToggleClick" />
     </template>
     <template v-if="item.hasChildren" #children>
       <!-- eslint-disable-next-line vue/no-undef-components -->
@@ -140,7 +127,7 @@ export default {
         :id="nestedItemsContainerId"
         :items="nestedGroupsProjectsListItems"
         :timestamp-type="timestampType"
-        :expanded-override="expandedOverride"
+        :initial-expanded="initialExpanded"
         :class="nestedItemsContainerClasses"
         @load-children="$emit('load-children', $event)"
         @refetch="onRefetch"
