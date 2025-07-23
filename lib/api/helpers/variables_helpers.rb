@@ -20,6 +20,20 @@ module API
 
         conflict!("There are multiple variables with provided parameters. Please use 'filter[environment_scope]'")
       end
+
+      def audit_variable_access(variable, scope)
+        message = "CI/CD variable '#{variable.key}' accessed with the API"
+        message += " (hidden variable, no value shown)" if variable.hidden?
+
+        audit_context = {
+          name: 'variable_viewed_api',
+          author: current_user,
+          scope: scope,
+          target: variable,
+          message: message
+        }
+        ::Gitlab::Audit::Auditor.audit(audit_context)
+      end
     end
   end
 end
