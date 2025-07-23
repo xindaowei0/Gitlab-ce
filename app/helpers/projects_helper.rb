@@ -851,7 +851,7 @@ module ProjectsHelper
   end
 
   def current_ref
-    @ref || @repository.try(:root_ref)
+    @ref || current_branch || @repository.try(:root_ref)
   end
 
   def project_child_container_class(view_path)
