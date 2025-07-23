@@ -510,7 +510,6 @@
 - users_clicking_registration_features_offer
 - users_creating_merge_requests_with_security_policies
 - users_creating_work_items
-- users_creating_workspaces
 - users_expanding_secure_security_report
 - users_expanding_testing_accessibility_report
 - users_expanding_testing_code_quality_report
@@ -522,7 +521,6 @@
 - users_updating_work_item_milestone
 - users_updating_work_item_title
 - users_updating_work_item_todo
-- users_updating_workspaces
 - users_viewing_analytics_group_devops_adoption
 - users_visiting_audit_events
 - users_visiting_dependencies
