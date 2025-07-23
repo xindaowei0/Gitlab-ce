@@ -51,7 +51,7 @@ describe('Branch dropdown', () => {
   });
 
   it('renders GlDropdownItem components for each branch', () => {
-    expect(findAllBranches()).toHaveLength(mockBranchNames.length);
+    expect(findAllBranches().length).toBe(mockBranchNames.length);
 
     mockBranchNames.forEach((branchName, index) =>
       expect(findAllBranches().at(index).text()).toBe(branchName),

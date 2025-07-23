@@ -306,7 +306,7 @@
 
 @mixin right-sidebar {
   position: fixed;
-  bottom: $calc-application-footer-height;
+  bottom: calc(#{$calc-application-footer-height} + var(--mr-review-bar-height));
   right: 0;
   @apply gl-bg-default;
   z-index: 200;
@@ -484,10 +484,10 @@
 
           .issuable-context-form {
             top: calc(#{$calc-application-header-height} + #{$mr-sticky-header-height});
-            height: calc(#{$calc-application-viewport-height} - #{$mr-sticky-header-height});
+            height: calc(#{$calc-application-viewport-height} - #{$mr-sticky-header-height} - var(--mr-review-bar-height));
             position: sticky;
             padding: 0 $gl-spacing-scale-3;
-            margin-bottom: calc((#{$content-wrapper-padding} * -1));
+            margin-bottom: calc((#{$content-wrapper-padding} * -1) + var(--mr-review-bar-height));
             overflow-y: auto;
             overscroll-behavior: contain;
           }
@@ -762,7 +762,7 @@
   position: absolute;
   bottom: -3px;
   right: -3px;
-  filter: drop-shadow(0 0 0.5px var(--gl-shadow-color-default)) drop-shadow(0 0 1px var(--gl-shadow-color-default)) drop-shadow(0 0 2px var(--gl-shadow-color-default));
+  filter: drop-shadow(0 0 0.5px $white) drop-shadow(0 0 1px $white) drop-shadow(0 0 2px $white);
 }
 
 .sidebar-help-wrap {

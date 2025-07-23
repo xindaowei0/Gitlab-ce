@@ -56,7 +56,7 @@ glab mr merge
 - [`glab changelog`](https://gitlab.com/gitlab-org/cli/-/tree/main/docs/source/changelog): Interact with the changelog API.
 - [`glab check-update`](https://gitlab.com/gitlab-org/cli/-/tree/main/docs/source/check-update): Check for updates to the CLI.
 - [`glab ci`](https://gitlab.com/gitlab-org/cli/-/tree/main/docs/source/ci): Work with GitLab CI/CD pipelines and jobs.
-- [`glab cluster`](https://gitlab.com/gitlab-org/cli/-/tree/main/docs/source/cluster): Manage GitLab agents for Kubernetes and their clusters.
+- [`glab cluster`](https://gitlab.com/gitlab-org/cli/-/tree/main/docs/source/cluster): Manage GitLab Agents for Kubernetes and their clusters.
 - [`glab completion`](https://gitlab.com/gitlab-org/cli/-/tree/main/docs/source/completion): Generate shell completion scripts.
 - [`glab config`](https://gitlab.com/gitlab-org/cli/-/tree/main/docs/source/config): Set and get CLI settings.
 - [`glab deploy-key`](https://gitlab.com/gitlab-org/cli/-/tree/main/docs/source/deploy-key): Manage deploy keys.
@@ -170,21 +170,6 @@ example value 2
 $ echo $CI_JOB_ID
 9811701914
 ```
-
-### Use the CLI as a Docker credential helper
-
-You can use the CLI as a [Docker credential helper](https://docs.docker.com/reference/cli/docker/login/#credential-helpers)
-when pulling images from the GitLab [container registry](../../user/packages/container_registry/_index.md) or the
-[container image dependency proxy](../../user/packages/dependency_proxy/_index.md). To configure the credential helper
-do the following:
-
-1. Run `glab auth login`.
-1. Select the type of GitLab instance to sign in to. If prompted, enter your GitLab hostname.
-1. For sign-in method, select `Web`.
-1. Enter a comma-separated list of domains used for the container registry and container image proxy.
-   When signing in to GitLab.com, default values are provided.
-1. After authenticating, run `glab auth configure-docker` to initialize the credential helper in
-   your Docker configuration.
 
 ## Report issues
 

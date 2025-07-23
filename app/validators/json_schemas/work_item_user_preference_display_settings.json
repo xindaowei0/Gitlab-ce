@@ -19,8 +19,7 @@
           "popularity",
           "weight",
           "comments",
-          "iteration",
-          "status"
+          "iteration"
         ]
       },
       "uniqueItems": true
