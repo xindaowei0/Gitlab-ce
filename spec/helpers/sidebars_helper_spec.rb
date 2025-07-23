@@ -131,6 +131,8 @@ RSpec.describe SidebarsHelper, feature_category: :navigation do
         allow(user).to receive(:review_requested_open_merge_requests_count).and_return(0)
         allow(user).to receive(:todos_pending_count).and_return(3)
         allow(user).to receive(:pinned_nav_items).and_return({ panel_type => %w[foo bar], 'another_panel' => %w[baz] })
+        allow(user).to receive(:review_requested_open_merge_requests_count_in_cache?).and_return(true)
+        allow(user).to receive(:assigned_open_merge_requests_count_in_cache?).and_return(true)
       end
     end
 
@@ -999,6 +1001,40 @@ RSpec.describe SidebarsHelper, feature_category: :navigation do
 
     it 'sets ref_type to nil when not provided' do
       expect(helper.send(:project_sidebar_context_data, project, nil, nil)[:ref_type]).to be_nil
+    end
+  end
+
+  describe '#review_requested_open_merge_requests_count' do
+    let_it_be(:user) { build_stubbed(:user) }
+
+    it 'returns nil if cache does not exist' do
+      allow(user).to receive(:review_requested_open_merge_requests_count_in_cache?).and_return(false)
+
+      expect(helper.review_requested_open_merge_requests_count(user)).to be_nil
+    end
+
+    it 'returns count if cache exists' do
+      allow(user).to receive(:review_requested_open_merge_requests_count_in_cache?).and_return(true)
+      allow(user).to receive(:review_requested_open_merge_requests_count).and_return(10)
+
+      expect(helper.review_requested_open_merge_requests_count(user)).to be(10)
+    end
+  end
+
+  describe '#assigned_open_merge_requests_count' do
+    let_it_be(:user) { build_stubbed(:user) }
+
+    it 'returns nil if cache does not exist' do
+      allow(user).to receive(:assigned_open_merge_requests_count_in_cache?).and_return(false)
+
+      expect(helper.assigned_open_merge_requests_count(user)).to be_nil
+    end
+
+    it 'returns count if cache exists' do
+      allow(user).to receive(:assigned_open_merge_requests_count_in_cache?).and_return(true)
+      allow(user).to receive(:assigned_open_merge_requests_count).and_return(10)
+
+      expect(helper.assigned_open_merge_requests_count(user)).to be(10)
     end
   end
 end

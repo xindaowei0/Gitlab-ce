@@ -6559,6 +6559,46 @@ RSpec.describe User, feature_category: :user_profile do
     it_behaves_like 'OmniAuth user password authentication'
   end
 
+  describe '#assigned_open_merge_requests_count_in_cache?' do
+    subject { user.assigned_open_merge_requests_count_in_cache? }
+
+    let_it_be(:user) { create(:user) }
+
+    it 'returns false when cache does not exist' do
+      allow(Rails.cache).to receive(:exist?).and_return(false)
+
+      is_expected.to be false
+    end
+
+    it 'returns true when cache does exist' do
+      allow(Rails.cache).to receive(:exist?)
+        .with(['users', user.id, 'assigned_open_merge_requests_count', user.merge_request_dashboard_enabled?])
+        .and_return(true)
+
+      is_expected.to be true
+    end
+  end
+
+  describe '#review_requested_open_merge_requests_count_in_cache?' do
+    subject { user.review_requested_open_merge_requests_count_in_cache? }
+
+    let_it_be(:user) { create(:user) }
+
+    it 'returns false when cache does not exist' do
+      allow(Rails.cache).to receive(:exist?).and_return(false)
+
+      is_expected.to be false
+    end
+
+    it 'returns true when cache does exist' do
+      allow(Rails.cache).to receive(:exist?)
+        .with(['users', user.id, 'review_requested_open_merge_requests_count', user.merge_request_dashboard_enabled?])
+        .and_return(true)
+
+      is_expected.to be true
+    end
+  end
+
   describe '#assigned_open_merge_requests_count' do
     subject { user.assigned_open_merge_requests_count(force: true) }
 

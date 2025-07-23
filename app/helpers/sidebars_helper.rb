@@ -86,8 +86,8 @@ module SidebarsHelper
       },
       user_counts: {
         assigned_issues: user.assigned_open_issues_count,
-        assigned_merge_requests: user.assigned_open_merge_requests_count,
-        review_requested_merge_requests: user.review_requested_open_merge_requests_count,
+        assigned_merge_requests: assigned_open_merge_requests_count(user),
+        review_requested_merge_requests: review_requested_open_merge_requests_count(user),
         todos: user.todos_pending_count,
         last_update: time_in_milliseconds
       },
@@ -216,7 +216,19 @@ module SidebarsHelper
   end
 
   def compare_plans_url(*)
-    promo_pricing_url
+    "#{promo_url}/pricing"
+  end
+
+  def review_requested_open_merge_requests_count(user)
+    return unless user.review_requested_open_merge_requests_count_in_cache?
+
+    user.review_requested_open_merge_requests_count
+  end
+
+  def assigned_open_merge_requests_count(user)
+    return unless user.assigned_open_merge_requests_count_in_cache?
+
+    user.assigned_open_merge_requests_count
   end
 
   private
@@ -298,7 +310,7 @@ module SidebarsHelper
           {
             text: _('Assigned'),
             href: merge_requests_dashboard_path(assignee_username: user.username),
-            count: user.assigned_open_merge_requests_count,
+            count: assigned_open_merge_requests_count(user),
             userCount: 'assigned_merge_requests',
             extraAttrs: {
               'data-track-action': 'click_link',
@@ -310,7 +322,7 @@ module SidebarsHelper
           {
             text: _('Review requests'),
             href: merge_requests_dashboard_path(reviewer_username: user.username),
-            count: user.review_requested_open_merge_requests_count,
+            count: review_requested_open_merge_requests_count(user),
             userCount: 'review_requested_merge_requests',
             extraAttrs: {
               'data-track-action': 'click_link',

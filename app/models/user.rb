@@ -2175,6 +2175,14 @@ class User < ApplicationRecord
     Feature.enabled?(:merge_request_dashboard, self, type: :beta)
   end
 
+  def assigned_open_merge_requests_count_in_cache?
+    Rails.cache.exist?(['users', id, 'assigned_open_merge_requests_count', merge_request_dashboard_enabled?])
+  end
+
+  def review_requested_open_merge_requests_count_in_cache?
+    Rails.cache.exist?(['users', id, 'review_requested_open_merge_requests_count', merge_request_dashboard_enabled?])
+  end
+
   def assigned_open_merge_requests_count(force: false)
     Rails.cache.fetch(['users', id, 'assigned_open_merge_requests_count', merge_request_dashboard_enabled?], force: force, expires_in: COUNT_CACHE_VALIDITY_PERIOD) do
       params = { state: 'opened', non_archived: true }
