@@ -37,6 +37,8 @@ module API
             Entities::Ci::JobRequest::Dependency.represent(job.all_dependencies, options.merge(running_job: job))
           end
 
+          expose :inputs, using: Entities::Ci::JobRequest::JobInputs
+
           expose :run, if: ->(job) { job.execution_config&.run_steps.present? } do |job|
             job.execution_config.run_steps.to_json
           end
