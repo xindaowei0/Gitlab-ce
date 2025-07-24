@@ -150,33 +150,9 @@ To commit changes in the Web IDE:
 1. On the left side of the Web IDE, select **Source Control** ({{< icon name="branch" >}}), or
    press <kbd>Control</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd>.
 1. Enter your commit message.
-1. Select one of the following commit options:
-   - **Commit to current branch** - Commits changes to the current branch
-   - **[Create a new branch](#create-a-branch)** - Creates a new branch and commits changes
-   - **[Commit and force push](#commit-and-force-push)** - Force pushes changes to the remote branch
-   - **[Amend commit and force push](#amend-commit-and-force-push)** - Modifies the last commit and force pushes
+1. Commit to the current branch or [create a new branch](#create-a-branch).
 
-### Commit and force push
-
-To commit and force push your changes:
-
-1. Select the action button menu or select the ellipsis ({{< icon name="ellipsis_h" >}}).
-1. Select **Commit and Force push**.
-
-{{< alert type="warning" >}}
-This action overwrites the remote history of the current branch. Use with caution.
-{{< /alert >}}
-
-### Amend commit and force push
-
-To amend the last commit and force push:
-
-1. Select the action button menu or select the ellipsis ({{< icon name="ellipsis_h" >}}).
-1. Select **Amend commit and Force push**.
-
-This updates the last commit and force pushes it to the remote repository. Use this to fix recent commits without creating new ones.
-
-## Create a merge request
+### Create a merge request
 
 To create a [merge request](../merge_requests/_index.md) in the Web IDE:
 
@@ -292,7 +268,7 @@ functionality of the Web IDE. By default, the GitLab Web IDE instance is configu
 
 {{< alert type="note" >}}
 
-To access the VS Code Extension Marketplace, your web browser must have access to the `.cdn.web-ide.gitlab-static.net` assets host. This security requirement ensures that third-party extensions run in isolation, and cannot access your account.
+To access the VS Code Extension Marketplace, your web browser must be able to access the `.cdn.web-ide.gitlab-static.net` assets host. This security requirement ensures that third-party extensions run in isolation, and cannot access your account.
 
 {{< /alert >}}
 
@@ -337,9 +313,9 @@ With the Extensions Marketplace, you can add Vim keybindings to the Web IDE.
 To enable Vim keybindings, install the [Vim](https://open-vsx.org/extension/vscodevim/vim)
 extension. For more information, see [install an extension](#install-an-extension).
 
-#### AsciiDoc Support
+#### ASCIIDoc Support
 
-The [AsciiDoc](https://open-vsx.org/extension/asciidoctor/asciidoctor-vscode) extension provides live preview, syntax highlighting, and snippets for AsciiDoc files in the Web IDE. To use AsciiDoc markup preview in the Web IDE, you must install the AsciiDoc extension. For more information, see [install an extension](#install-an-extension).
+The [ASCIIDoc](https://open-vsx.org/extension/asciidoctor/asciidoctor-vscode) extension provides live preview, syntax highlighting, and snippets for ASCIIDoc files in the Web IDE. To use ASCIIDoc markup preview in the Web IDE, you must install the ASCIIDoc extension. For more information, see [install an extension](#install-an-extension).
 
 ## Related topics
 

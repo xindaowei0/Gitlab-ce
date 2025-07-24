@@ -12,7 +12,6 @@ fragment WikiPageNote on Note {
     }
   }
   maxAccessLevelOfAuthor
-  internal
   body
   bodyHtml
   createdAt
@@ -34,8 +33,15 @@ fragment WikiPageNote on Note {
     adminNote
     awardEmoji
     createNote
+    resolveNote
   }
   discussion {
     id
+    resolved
+    resolvable
+    resolvedBy {
+      id
+      name
+    }
   }
 }

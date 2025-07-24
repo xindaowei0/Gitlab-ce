@@ -228,10 +228,6 @@
     "Project",
     "ProjectMinimalAccess"
   ],
-  "RecentlyViewedItemUnion": [
-    "Issue",
-    "MergeRequest"
-  ],
   "Registrable": [
     "CiSecureFileRegistry",
     "ContainerRepositoryRegistry",
@@ -299,7 +295,6 @@
     "MergeRequestReviewer",
     "Namespace",
     "Project",
-    "ProjectComplianceViolation",
     "UserCore",
     "Vulnerability",
     "WikiPage",

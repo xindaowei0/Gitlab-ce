@@ -579,8 +579,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
           :create_build, :read_build, :update_build, :cancel_build, :admin_build, :destroy_build,
           :create_pipeline_schedule, :read_pipeline_schedule_variables, :update_pipeline_schedule, :admin_pipeline_schedule, :destroy_pipeline_schedule,
           :create_environment, :read_environment, :update_environment, :admin_environment, :destroy_environment,
-          :create_deployment, :read_deployment, :update_deployment, :admin_deployment, :destroy_deployment,
-          :read_resource_group, :update_resource_group
+          :create_deployment, :read_deployment, :update_deployment, :admin_deployment, :destroy_deployment
         ]
 
         expect_disallowed(*builds_permissions)
@@ -614,8 +613,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         :create_environment, :read_environment, :update_environment, :admin_environment, :destroy_environment,
         :create_cluster, :read_cluster, :update_cluster, :admin_cluster,
         :create_deployment, :read_deployment, :update_deployment, :admin_deployment, :destroy_deployment,
-        :download_code, :build_download_code, :read_code,
-        :read_resource_group, :update_resource_group
+        :download_code, :build_download_code, :read_code
       ]
     end
 
@@ -3503,19 +3501,19 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
     end
   end
 
-  describe 'create_runners' do
+  describe 'create_runner' do
     context 'admin' do
       let(:current_user) { admin }
 
       context 'when admin mode is enabled', :enable_admin_mode do
-        it { is_expected.to be_allowed(:create_runners) }
+        it { is_expected.to be_allowed(:create_runner) }
 
         context 'with project runner registration disabled' do
           before do
             stub_application_setting(valid_runner_registrars: ['group'])
           end
 
-          it { is_expected.to be_allowed(:create_runners) }
+          it { is_expected.to be_allowed(:create_runner) }
         end
 
         context 'with specific project runner registration disabled' do
@@ -3523,26 +3521,26 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
             project.update!(runner_registration_enabled: false)
           end
 
-          it { is_expected.to be_allowed(:create_runners) }
+          it { is_expected.to be_allowed(:create_runner) }
         end
       end
 
       context 'when admin mode is disabled' do
-        it { is_expected.to be_disallowed(:create_runners) }
+        it { is_expected.to be_disallowed(:create_runner) }
       end
     end
 
     context 'with owner' do
       let(:current_user) { owner }
 
-      it { is_expected.to be_allowed(:create_runners) }
+      it { is_expected.to be_allowed(:create_runner) }
 
       context 'with project runner registration disabled' do
         before do
           stub_application_setting(valid_runner_registrars: ['group'])
         end
 
-        it { is_expected.to be_disallowed(:create_runners) }
+        it { is_expected.to be_disallowed(:create_runner) }
       end
 
       context 'with specific project runner registration disabled' do
@@ -3550,79 +3548,79 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
           project.update!(runner_registration_enabled: false)
         end
 
-        it { is_expected.to be_disallowed(:create_runners) }
+        it { is_expected.to be_disallowed(:create_runner) }
       end
     end
 
     context 'with maintainer' do
       let(:current_user) { maintainer }
 
-      it { is_expected.to be_allowed(:create_runners) }
+      it { is_expected.to be_allowed(:create_runner) }
     end
 
     %w[anonymous guest planner reporter developer].each do |role|
       context "with #{role}" do
         let(:current_user) { send(role) }
 
-        it { is_expected.to be_disallowed(:create_runners) }
+        it { is_expected.to be_disallowed(:create_runner) }
       end
     end
   end
 
-  describe 'admin_runners' do
+  describe 'admin_project_runners' do
     context 'admin' do
       let(:current_user) { admin }
 
       context 'when admin mode is enabled', :enable_admin_mode do
-        it { is_expected.to be_allowed(:admin_runners) }
+        it { is_expected.to be_allowed(:create_runner) }
       end
 
       context 'when admin mode is disabled' do
-        it { is_expected.to be_disallowed(:admin_runners) }
+        it { is_expected.to be_disallowed(:create_runner) }
       end
     end
 
     context 'with owner' do
       let(:current_user) { owner }
 
-      it { is_expected.to be_allowed(:admin_runners) }
+      it { is_expected.to be_allowed(:create_runner) }
     end
 
     context 'with maintainer' do
       let(:current_user) { maintainer }
 
-      it { is_expected.to be_allowed(:admin_runners) }
+      it { is_expected.to be_allowed(:create_runner) }
     end
 
     %w[anonymous guest planner reporter developer].each do |role|
       context "with #{role}" do
         let(:current_user) { send(role) }
 
-        it { is_expected.to be_disallowed(:admin_runners) }
+        it { is_expected.to be_disallowed(:create_runner) }
       end
     end
   end
 
-  describe 'read_runners' do
+  describe 'read_project_runners' do
     subject(:policy) { described_class.new(user, project) }
 
     context 'with maintainer' do
       let(:user) { maintainer }
 
-      it { is_expected.to be_allowed(:read_runners) }
+      it { is_expected.to be_allowed(:read_project_runners) }
     end
 
     context 'with admin', :enable_admin_mode do
       let(:user) { admin }
 
-      it { is_expected.to be_allowed(:read_runners) }
+      it { is_expected.to be_allowed(:read_project_runners) }
     end
 
     %w[non_member guest planner reporter].each do |role|
       context "with #{role}" do
         let(:user) { send(role) }
 
-        it { is_expected.to be_disallowed(:read_runners) }
+        it { is_expected.to be_disallowed(:read_project_runners) }
       end
     end
   end

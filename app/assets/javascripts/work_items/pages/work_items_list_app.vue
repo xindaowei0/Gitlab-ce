@@ -102,7 +102,6 @@ import {
   WORK_ITEM_TYPE_NAME_ISSUE,
   WORK_ITEM_TYPE_NAME_KEY_RESULT,
   WORK_ITEM_TYPE_NAME_OBJECTIVE,
-  METADATA_KEYS,
 } from '../constants';
 import getUserWorkItemsDisplaySettingsPreferences from '../graphql/get_user_preferences.query.graphql';
 
@@ -171,6 +170,11 @@ export default {
       required: false,
       default: true,
     },
+    newCommentTemplatePaths: {
+      type: Array,
+      required: false,
+      default: () => [],
+    },
     eeSearchTokens: {
       type: Array,
       required: false,
@@ -209,20 +213,12 @@ export default {
   apollo: {
     displaySettings: {
       query: getUserWorkItemsDisplaySettingsPreferences,
-      variables() {
-        return {
-          namespace: this.rootPageFullPath,
-        };
-      },
       update(data) {
-        const commonPreferences = data?.currentUser?.userPreferences?.workItemsDisplaySettings ?? {
-          shouldOpenItemsInSidePanel: true,
-        };
-        const namespacePreferences = data?.currentUser?.workItemPreferences?.displaySettings ?? {};
-        return {
-          commonPreferences,
-          namespacePreferences,
-        };
+        return (
+          data?.currentUser?.userPreferences?.workItemsDisplaySettings ?? {
+            shouldOpenItemsInSidePanel: true,
+          }
+        );
       },
       skip() {
         return !this.isSignedIn;
@@ -360,8 +356,8 @@ export default {
       });
     },
     workItemDrawerEnabled() {
-      const shouldOpenItemsInSidePanel =
-        this.displaySettings.commonPreferences?.shouldOpenItemsInSidePanel ?? true;
+      const shouldOpenItemsInSidePanel = this.displaySettings?.shouldOpenItemsInSidePanel ?? true;
+
       if (!shouldOpenItemsInSidePanel) return false;
 
       if (this.glFeatures.workItemViewForIssues) {
@@ -684,9 +680,6 @@ export default {
     preselectedWorkItemType() {
       return this.isEpicsList ? WORK_ITEM_TYPE_NAME_EPIC : WORK_ITEM_TYPE_NAME_ISSUE;
     },
-    hiddenMetadataKeys() {
-      return this.displaySettings?.namespacePreferences?.hiddenMetadataKeys || [];
-    },
   },
   watch: {
     eeWorkItemUpdateCount() {
@@ -986,9 +979,6 @@ export default {
       this.refetchItems({ refetchCounts: true });
     },
   },
-  constants: {
-    METADATA_KEYS,
-  },
 };
 </script>
 
@@ -1005,6 +995,7 @@ export default {
         :active-item="activeItem"
         :open="isItemSelected"
         :issuable-type="activeWorkItemType"
+        :new-comment-template-paths="newCommentTemplatePaths"
         click-outside-exclude-selector=".issuable-list"
         @close="activeItem = null"
         @addChild="refetchItems"
@@ -1038,7 +1029,6 @@ export default {
         use-keyset-pagination
         :prevent-redirect="workItemDrawerEnabled"
         :detail-loading="detailLoading"
-        :hidden-metadata-keys="hiddenMetadataKeys"
         @click-tab="handleClickTab"
         @dismiss-alert="error = undefined"
         @filter="handleFilter"
@@ -1049,10 +1039,7 @@ export default {
         @select-issuable="handleToggle"
       >
         <template #user-preference>
-          <work-item-user-preferences
-            :display-settings="displaySettings"
-            :full-path="rootPageFullPath"
-          />
+          <work-item-user-preferences :display-settings="displaySettings" />
         </template>
         <template v-if="!isPlanningViewsEnabled" #nav-actions>
           <div class="gl-flex gl-gap-3">
@@ -1118,7 +1105,6 @@ export default {
           <issue-card-time-info
             :issue="issuable"
             :is-work-item-list="true"
-            :hidden-metadata-keys="hiddenMetadataKeys"
             :detail-loading="detailLoading"
           />
         </template>
@@ -1168,10 +1154,7 @@ export default {
         </template>
 
         <template #health-status="{ issuable = {} }">
-          <work-item-health-status
-            v-if="!hiddenMetadataKeys.includes($options.constants.METADATA_KEYS.HEALTH)"
-            :issue="issuable"
-          />
+          <work-item-health-status :issue="issuable" />
         </template>
       </issuable-list>
     </template>

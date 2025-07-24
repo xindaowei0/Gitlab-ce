@@ -98,17 +98,12 @@ export default {
     // Show only when not loading and filtered search has not been triggered
     // So we don't show empty state when results are empty on a filtered search
     showEmptyState() {
-      const queryStringObject = queryToObject(window.location.search);
-      const hasNonDefaultFilters = Object.keys(queryStringObject).some(
-        (key) => key !== 'kind' && queryStringObject[key] !== 'BUILD',
-      );
-
       return (
         this.jobs.list.length === 0 &&
         !this.scope &&
         !this.loading &&
         !this.filterSearchTriggered &&
-        !hasNonDefaultFilters
+        !this.validatedQueryString
       );
     },
     showPagination() {
@@ -119,12 +114,8 @@ export default {
     },
     validatedQueryString() {
       const queryStringObject = queryToObject(window.location.search);
-      const validated = validateQueryString(queryStringObject);
 
-      return {
-        kind: 'BUILD',
-        ...validated,
-      };
+      return validateQueryString(queryStringObject);
     },
   },
   watch: {
@@ -138,27 +129,12 @@ export default {
       }
     },
   },
-  async mounted() {
-    const queryStringObject = queryToObject(window.location.search);
-
-    // Check if kind is missing from the URL and add default
-    if (!queryStringObject?.kind) {
-      const defaultParams = {
-        ...this.validatedQueryString,
-        kind: 'BUILD',
-      };
-
-      updateHistory({
-        url: setUrlParams(defaultParams, window.location.href, true),
-      });
-    }
-  },
   methods: {
     resetRequestData() {
       if (this.glFeatures.feSearchBuildByName) {
-        this.requestData = { statuses: null, sources: null, name: null, kind: 'BUILD' };
+        this.requestData = { statuses: null, sources: null, name: null };
       } else {
-        this.requestData = { statuses: null, sources: null, kind: 'BUILD' };
+        this.requestData = { statuses: null, sources: null };
       }
     },
     resetPagination() {
@@ -209,10 +185,6 @@ export default {
 
         if (filter.type === 'jobs-source') {
           this.requestData.sources = filter.value.data;
-        }
-
-        if (filter.type === 'kind') {
-          this.requestData.kind = filter.value.data;
         }
       });
 

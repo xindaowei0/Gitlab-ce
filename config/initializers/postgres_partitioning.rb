@@ -25,8 +25,8 @@ Gitlab::Database::Partitioning.register_models(
     Ci::JobAnnotation,
     Ci::JobArtifact,
     Ci::JobArtifactReport,
-    Ci::JobInput,
     Ci::Pipeline,
+    Ci::PipelineConfig,
     Ci::PipelineVariable,
     Ci::RunnerManagerBuild,
     Ci::Stage,
@@ -60,8 +60,7 @@ if Gitlab.ee?
       Ai::ActiveContext::Code::Repository,
       Ai::KnowledgeGraph::EnabledNamespace,
       Ai::KnowledgeGraph::Replica,
-      Ai::KnowledgeGraph::Task,
-      Ai::DuoWorkflows::Checkpoint
+      Ai::KnowledgeGraph::Task
     ])
 else
   Gitlab::Database::Partitioning.register_tables(

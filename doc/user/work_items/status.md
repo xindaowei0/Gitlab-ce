@@ -9,13 +9,13 @@ title: Status
 {{< details >}}
 
 - Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+- Offering: GitLab.com, GitLab Self-Managed
 
 {{< /details >}}
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/543862) in GitLab 18.2 [with a flag](../../administration/feature_flags/_index.md) named `work_item_status_feature_flag`. Enabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/543862) in GitLab 18.2 [with a flag](../../administration/feature_flags/_index.md) named `work_item_status_feature_flag`. Disabled by default.
 
 {{< /history >}}
 
@@ -23,6 +23,7 @@ title: Status
 
 The availability of this feature is controlled by a feature flag.
 For more information, see the history.
+This feature is available for testing, but not ready for production use.
 
 {{< /alert >}}
 
@@ -31,10 +32,6 @@ For more information, see the history.
 
 Work item status represents a specific step in a work item's workflow, such as **In progress**, **Done**, or **Won't do**.
 Status provides more granular tracking than the traditional binary open/closed state system used in GitLab Free.
-
-<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
-For a video overview, see [Configurable Status for Issues and Tasks - Complete Walkthrough (GitLab 18.2)](https://www.youtube.com/watch?v=oxN95MSo6UU).
-<!-- Video published on 2025-07-11 -->
 
 Use status to:
 

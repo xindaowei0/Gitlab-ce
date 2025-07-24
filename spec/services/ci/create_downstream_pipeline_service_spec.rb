@@ -405,27 +405,16 @@ RSpec.describe Ci::CreateDownstreamPipelineService, '#execute', feature_category
           expect(subject).to be_success
         end
 
-        context 'when bridge has strategy: depend' do
+        context 'when bridge uses "depend" strategy' do
           let(:trigger) do
             {
               trigger: { include: 'child-pipeline.yml', strategy: 'depend' }
             }
           end
 
-          it 'updates the bridge status to `running`' do
+          it 'update the bridge job to running status' do
             expect { subject }.to change { bridge.status }.from('pending').to('running')
-          end
-        end
-
-        context 'when bridge has strategy: mirror' do
-          let(:trigger) do
-            {
-              trigger: { include: 'child-pipeline.yml', strategy: 'mirror' }
-            }
-          end
-
-          it 'updates the bridge status to `running`' do
-            expect { subject }.to change { bridge.status }.from('pending').to('running')
+            expect(subject).to be_success
           end
         end
 
