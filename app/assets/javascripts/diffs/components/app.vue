@@ -2,6 +2,12 @@
 import { GlLoadingIcon, GlPagination, GlSprintf, GlAlert } from '@gitlab/ui';
 import { GlBreakpointInstance as bp } from '@gitlab/ui/dist/utils';
 import { debounce, throttle } from 'lodash';
+// eslint-disable-next-line no-restricted-imports
+import {
+  mapState as mapVuexState,
+  mapGetters as mapVuexGetters,
+  mapActions as mapVuexActions,
+} from 'vuex';
 import { mapState, mapActions } from 'pinia';
 import FindingsDrawer from 'ee_component/diffs/components/shared/findings_drawer.vue';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
@@ -27,7 +33,6 @@ import getMRCodequalityAndSecurityReports from 'ee_else_ce/diffs/components/grap
 import { useFileBrowser } from '~/diffs/stores/file_browser';
 import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
 import { useNotes } from '~/notes/store/legacy_notes';
-import { useFindingsDrawer } from '~/mr_notes/store/findings_drawer';
 import { sortFindingsByFile } from '../utils/sort_findings_by_file';
 import {
   ALERT_OVERFLOW_HIDDEN,
@@ -253,9 +258,10 @@ export default {
       'flatBlobsList',
       'diffFiles',
     ]),
-    ...mapState(useNotes, ['discussions', 'isNotesFetched', 'getNoteableData']),
+    ...mapState(useNotes, ['isNotesFetched', 'getNoteableData']),
     ...mapState(useFileBrowser, ['fileBrowserVisible']),
-    ...mapState(useFindingsDrawer, ['activeDrawer']),
+    ...mapVuexState('findingsDrawer', ['activeDrawer']),
+    ...mapVuexGetters('findingsDrawer', ['activeDrawer']),
     diffs() {
       if (!this.viewDiffsFileByFile) {
         return this.diffFiles;
@@ -264,9 +270,6 @@ export default {
       return this.diffFiles.filter((file, i) => {
         return file.file_hash === this.currentDiffFileId || (i === 0 && !this.currentDiffFileId);
       });
-    },
-    discussionsCount() {
-      return this.discussions.length;
     },
     canCurrentUserFork() {
       return this.currentUser.can_fork === true && this.currentUser.can_create_merge_request;
@@ -420,7 +423,7 @@ export default {
       this.autoScrolled = true;
     }, DEFAULT_DEBOUNCE_AND_THROTTLE_MS);
     this.$watch(
-      () => this.discussionsCount,
+      () => this.$store.state.notes.discussions.length,
       (newVal, prevVal) => {
         if (newVal > prevVal) {
           this.setDiscussions();
@@ -469,7 +472,7 @@ export default {
       'toggleTreeOpen',
     ]),
     ...mapActions(useFileBrowser, ['setFileBrowserVisibility']),
-    ...mapActions(useFindingsDrawer, ['setDrawer']),
+    ...mapVuexActions('findingsDrawer', ['setDrawer']),
     closeDrawer() {
       this.setDrawer({});
     },
@@ -720,7 +723,7 @@ export default {
 
       if (id.startsWith('#note_')) {
         const noteId = id.replace('#note_', '');
-        const discussion = this.discussions.find(
+        const discussion = this.$store.state.notes.discussions.find(
           (d) => d.diff_file && d.notes.find((n) => n.id === noteId),
         );
 
