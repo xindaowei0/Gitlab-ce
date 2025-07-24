@@ -26,11 +26,21 @@ RSpec.describe DashboardController, feature_category: :code_review_workflow do
       context 'when `personal_homepage` feature is enabled' do
         before do
           stub_feature_flags(personal_homepage: true)
+          allow(Gitlab::InternalEvents).to receive(:track_event)
         end
 
         it 'renders the homepage' do
           get :home
           expect(response).to be_successful.and render_template('root/index')
+        end
+
+        it 'tracks user_views_homepage event' do
+          expect(Gitlab::InternalEvents).to receive(:track_event).with(
+            'user_views_homepage',
+            user: user
+          )
+
+          get :home
         end
       end
     end

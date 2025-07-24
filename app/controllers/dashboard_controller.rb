@@ -31,6 +31,7 @@ class DashboardController < Dashboard::ApplicationController
 
   def home
     if Feature.enabled?(:personal_homepage, current_user)
+      Gitlab::InternalEvents.track_event('user_views_homepage', user: current_user)
       @homepage_app_data = homepage_app_data(current_user)
       render('root/index')
     else

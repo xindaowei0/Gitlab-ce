@@ -24,7 +24,10 @@ class RootController < Dashboard::ProjectsController
 
   def index
     @homepage_app_data = homepage_app_data(current_user)
-    render('root/index') && return if Feature.enabled?(:personal_homepage, current_user)
+    if Feature.enabled?(:personal_homepage, current_user)
+      Gitlab::InternalEvents.track_event('user_views_homepage', user: current_user)
+      render('root/index') && return
+    end
 
     super
   end
