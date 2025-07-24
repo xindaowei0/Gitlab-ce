@@ -914,6 +914,12 @@ For self-compiled installations:
 
 #### Service discovery
 
+{{< history >}}
+
+- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/8971) in GitLab 15.10.
+
+{{< /history >}}
+
 Prerequisites:
 
 - A DNS server.
@@ -1180,17 +1186,9 @@ For more information on Gitaly server configuration, see our
      1. Edit `/etc/gitlab/gitlab.rb`.
      1. Replace `GITLAB_SHELL_SECRET_TOKEN` with the real secret.
 
-        - GitLab 17.5 and later:
-
-          ```ruby
-          gitaly['auth']['token']` = 'GITLAB_SHELL_SECRET_TOKEN'
-          ```
-
-        - GitLab 17.4 and earlier:
-
-          ```ruby
-          gitlab_shell['secret_token'] = 'GITLAB_SHELL_SECRET_TOKEN'
-          ```  
+        ```ruby
+        gitlab_shell['secret_token'] = 'GITLAB_SHELL_SECRET_TOKEN'
+        ```
 
 1. Configure an `internal_api_url`, which is also needed for `git push` operations:
 
@@ -1464,10 +1462,8 @@ Particular attention should be shown to:
    ```
 
 1. Verify on each Gitaly node the Git Hooks can reach GitLab. On each Gitaly node run:
-
-   ```shell
-   sudo -u git -- /opt/gitlab/embedded/bin/gitaly check /var/opt/gitlab/gitaly/config.toml
-   ```
+   - For GitLab 15.3 and later, run `sudo -u git -- /opt/gitlab/embedded/bin/gitaly check /var/opt/gitlab/gitaly/config.toml`.
+   - For GitLab 15.2 and earlier, run `sudo -u git -- /opt/gitlab/embedded/bin/gitaly-hooks check /var/opt/gitlab/gitaly/config.toml`.
 
 1. Verify that GitLab can reach Praefect:
 
@@ -1636,6 +1632,12 @@ For a replication factor:
   should include any planned future growth.
 
 ## Repository verification
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitaly/-/issues/4080) in GitLab 15.0.
+
+{{< /history >}}
 
 Praefect stores metadata about the repositories in a database. If the repositories are modified on disk
 without going through Praefect, the metadata can become inaccurate. For example if a Gitaly node is

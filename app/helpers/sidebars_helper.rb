@@ -216,7 +216,7 @@ module SidebarsHelper
   end
 
   def compare_plans_url(*)
-    promo_pricing_url
+    "#{promo_url}/pricing"
   end
 
   private

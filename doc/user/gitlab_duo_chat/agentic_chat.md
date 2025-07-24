@@ -90,11 +90,10 @@ You can only use Agentic Chat in a project:
 To use Agentic Chat:
 <!-- markdownlint-disable MD044 -->
 1. In VS Code, go to **Settings > Settings**.
-1. Search for `agent platform`.
-1. Under **Gitlab › Duo Agent Platform: Enabled**, select the
-   **Enable GitLab Duo Agent Platform** checkbox.
-1. On the left sidebar, select **GitLab Duo Agent Platform (Beta)** ({{< icon name="duo-agentic-chat" >}}).
-1. Select the **Chat** tab.
+1. Search for `gitlab agentic`.
+1. Under **Gitlab › Duo Agentic Chat: Enabled**, select the
+   **Enable GitLab Duo Agentic Chat** checkbox.
+1. On the left sidebar, select **GitLab Duo Agentic Chat** ({{< icon name="duo-agentic-chat" >}}).
 1. Select **Refresh page** if prompted.
 1. In the message box, enter your question and press **Enter** or select **Send**.
 <!-- markdownlint-enable MD044 -->
@@ -114,10 +113,9 @@ To use Agentic Chat in a project, it must be:
 To use Agentic Chat:
 <!-- markdownlint-disable MD044 -->
 1. In your JetBrains IDE, go to **Settings > Tools > GitLab Duo**.
-1. Under **GitLab Duo Agent Platform (Beta)**, select the **Enable GitLab Duo Agent Platform** checkbox.
+1. Under **Features**, select the **Enable GitLab Duo Agentic Chat** checkbox.
 1. Restart your IDE if prompted.
-1. On the left sidebar, select **GitLab Duo Agent Platform (Beta)** ({{< icon name="duo-agentic-chat" >}}).
-1. Select the **Chat** tab.
+1. On the left sidebar, select **GitLab Duo Agentic Chat** ({{< icon name="duo-agentic-chat" >}}).
 1. In the message box, enter your question and press **Enter** or select **Send**.
 <!-- markdownlint-enable MD044 -->
 Conversations in Agentic Chat do not expire and are stored permanently. You cannot delete these conversations.
@@ -136,7 +134,6 @@ Agentic Chat to follow in every conversation, you can create custom rules.
 Prerequisites:
 
 - For VS Code, [install and configure the GitLab Workflow extension for VS Code](../../editor_extensions/visual_studio_code/setup.md) version 6.32.2 or later.
-- For a JetBrains IDE, [install and configure the GitLab plugin for JetBrains](../../editor_extensions/jetbrains_ide/setup.md) version 3.12.2 or later.
 
 {{< alert type="note" >}}
 
@@ -144,7 +141,9 @@ Conversations that existed before you created any custom rules do not follow tho
 
 {{< /alert >}}
 
-1. In your IDE workspace, create a custom rules file: `.gitlab/duo/chat-rules.md`.
+1. Create a custom rules file:
+   - For VS Code, create a `.gitlab/duo/chat-rules.md` file.
+   - For JetBrains IDEs, create a `.gitlab/rules/chat.md` file.
 1. Enter the custom rules into the file. For example:
 
    ```markdown
