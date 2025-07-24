@@ -209,7 +209,6 @@ module Types
     mount_mutation Mutations::Ci::PipelineTrigger::Delete, experiment: { milestone: '16.3' }
     mount_mutation Mutations::Ci::PipelineTrigger::Update, experiment: { milestone: '16.3' }
     mount_mutation Mutations::Ci::ProjectCiCdSettingsUpdate
-    mount_mutation Mutations::Ci::SafeDisablePipelineVariables
     mount_mutation Mutations::Ci::Runner::BulkDelete, experiment: { milestone: '15.3' }
     mount_mutation Mutations::Ci::Runner::BulkPause, experiment: { milestone: '17.11' }
     mount_mutation Mutations::Ci::Runner::Cache::Clear
@@ -248,17 +247,12 @@ module Types
     mount_mutation Mutations::WorkItems::LinkedItems::Remove, experiment: { milestone: '16.3' }
     mount_mutation Mutations::WorkItems::AddClosingMergeRequest, experiment: { milestone: '17.1' }
     mount_mutation Mutations::WorkItems::Hierarchy::Reorder, experiment: { milestone: '17.3' }
-    mount_mutation Mutations::WorkItems::Hierarchy::AddChildrenItems, experiment: { milestone: '18.2' }
     mount_mutation Mutations::WorkItems::BulkUpdate, experiment: { milestone: '17.4' }
-    mount_mutation Mutations::WorkItems::BulkMove, experiment: { milestone: '18.2' }
-    mount_mutation Mutations::WorkItems::Reorder, experiment: { milestone: '18.3' }
     mount_mutation Mutations::WorkItems::UserPreference::Update, experiment: { milestone: '17.10' }
     mount_mutation Mutations::Users::SavedReplies::Create
     mount_mutation Mutations::Users::SavedReplies::Update
     mount_mutation Mutations::Users::SavedReplies::Destroy
     mount_mutation Mutations::Pages::MarkOnboardingComplete
-    mount_mutation Mutations::Pages::SetPagesForceHttps
-    mount_mutation Mutations::Pages::SetPagesUseUniqueDomain
     mount_mutation Mutations::Uploads::Delete
     mount_mutation Mutations::Users::SetNamespaceCommitEmail
     mount_mutation Mutations::WorkItems::Subscribe, experiment: { milestone: '16.3' }

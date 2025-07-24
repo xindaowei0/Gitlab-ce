@@ -4,16 +4,11 @@ import {
   GlDisclosureDropdownItem,
   GlToggle,
   GlTooltipDirective,
-  GlIcon,
 } from '@gitlab/ui';
-import produce from 'immer';
 import { __, s__ } from '~/locale';
 import { createAlert } from '~/alert';
-import HelpPopover from '~/vue_shared/components/help_popover.vue';
-import updateWorkItemsDisplaySettings from '~/work_items/graphql/update_user_preferences.mutation.graphql';
-import updateWorkItemListUserPreference from '~/work_items/graphql/update_work_item_list_user_preferences.mutation.graphql';
-import getUserWorkItemsDisplaySettingsPreferences from '~/work_items/graphql/get_user_preferences.query.graphql';
-import { WORK_ITEM_LIST_PREFERENCES_METADATA_FIELDS } from '~/work_items/constants';
+import workItemDisplaySettingsQuery from '~/work_items/graphql/get_user_preferences.query.graphql';
+import updateWorkItemsDisplaySettings from '../../graphql/update_user_preferences.mutation.graphql';
 
 export default {
   name: 'WorkItemUserPreferences',
@@ -21,18 +16,19 @@ export default {
     GlDisclosureDropdown,
     GlDisclosureDropdownItem,
     GlToggle,
-    GlIcon,
-    HelpPopover,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
   },
-  inject: ['isGroup', 'isSignedIn'],
+  inject: {
+    isSignedIn: {
+      default: false,
+    },
+  },
   i18n: {
     displayOptions: s__('WorkItems|Display options'),
     yourPreferences: s__('WorkItems|Your preferences'),
     openItemsInSidePanel: s__('WorkItems|Open items in side panel'),
-    fields: s__('WorkItems|Fields'),
   },
   props: {
     displaySettings: {
@@ -40,16 +36,11 @@ export default {
       required: false,
       default: () => ({}),
     },
-    fullPath: {
-      type: String,
-      required: true,
-    },
   },
   data() {
     return {
       isDropdownVisible: false,
       isLoading: false,
-      isFieldPreferenceLoading: false,
     };
   },
   computed: {
@@ -57,15 +48,7 @@ export default {
       return !this.isDropdownVisible ? this.$options.i18n.displayOptions : '';
     },
     shouldOpenItemsInSidePanel() {
-      return this.displaySettings.commonPreferences?.shouldOpenItemsInSidePanel ?? true;
-    },
-    hiddenMetadataKeys() {
-      return this.displaySettings.namespacePreferences?.hiddenMetadataKeys || [];
-    },
-    applicableMetadataPreferences() {
-      return this.$options.constants.WORK_ITEM_LIST_PREFERENCES_METADATA_FIELDS.filter(
-        (item) => !this.isGroup || item.isPresentInGroup,
-      );
+      return this.displaySettings?.shouldOpenItemsInSidePanel ?? true;
     },
   },
   methods: {
@@ -75,73 +58,22 @@ export default {
     hideDropdown() {
       this.isDropdownVisible = false;
     },
-
-    async toggleMetadataDisplaySettings(metadataKey) {
-      if (this.isFieldPreferenceLoading) return;
-      const newHiddenKeys = this.hiddenMetadataKeys.includes(metadataKey)
-        ? this.hiddenMetadataKeys.filter((key) => key !== metadataKey)
-        : [...this.hiddenMetadataKeys, metadataKey];
-
-      const input = {
-        hiddenMetadataKeys: newHiddenKeys,
-      };
-
-      this.isFieldPreferenceLoading = true;
-
-      try {
-        await this.$apollo.mutate({
-          mutation: updateWorkItemListUserPreference,
-          variables: {
-            namespace: this.fullPath,
-            displaySettings: input,
-          },
-          update: (
-            cache,
-            {
-              data: {
-                workItemUserPreferenceUpdate: { userPreferences },
-              },
-            },
-          ) => {
-            cache.updateQuery(
-              {
-                query: getUserWorkItemsDisplaySettingsPreferences,
-                variables: { namespace: this.fullPath },
-              },
-              (existingData) =>
-                produce(existingData, (draftData) => {
-                  draftData.currentUser.workItemPreferences = {
-                    ...(draftData.currentUser.workItemPreferences ?? {}),
-                    displaySettings: userPreferences.displaySettings,
-                  };
-                }),
-            );
-          },
-        });
-      } catch (error) {
-        createAlert({
-          message: __('Something went wrong while saving the preference.'),
-          captureError: true,
-          error,
-        });
-      } finally {
-        this.isFieldPreferenceLoading = false;
-      }
-    },
-
     async toggleSidePanelPreference() {
-      const input = {
-        workItemsDisplaySettings: {
-          shouldOpenItemsInSidePanel: !this.shouldOpenItemsInSidePanel,
-        },
+      const newDisplaySettings = {
+        ...this.displaySettings,
+        shouldOpenItemsInSidePanel: !this.shouldOpenItemsInSidePanel,
       };
 
+      const input = {
+        workItemsDisplaySettings: newDisplaySettings,
+      };
       this.isLoading = true;
-
       try {
         await this.$apollo.mutate({
           mutation: updateWorkItemsDisplaySettings,
-          variables: { input },
+          variables: {
+            input,
+          },
           update: (
             cache,
             {
@@ -150,19 +82,12 @@ export default {
               },
             },
           ) => {
-            cache.updateQuery(
-              {
-                query: getUserWorkItemsDisplaySettingsPreferences,
-                variables: { namespace: this.fullPath },
+            cache.updateQuery({ query: workItemDisplaySettingsQuery }, ({ currentUser }) => ({
+              currentUser: {
+                ...currentUser,
+                userPreferences,
               },
-              (existingData) =>
-                produce(existingData, (draftData) => {
-                  if (draftData?.currentUser?.userPreferences) {
-                    draftData.currentUser.userPreferences.workItemsDisplaySettings =
-                      userPreferences.workItemsDisplaySettings;
-                  }
-                }),
-            );
+            }));
           },
         });
       } catch (error) {
@@ -176,11 +101,9 @@ export default {
       }
     },
   },
-  constants: {
-    WORK_ITEM_LIST_PREFERENCES_METADATA_FIELDS,
-  },
 };
 </script>
+
 <template>
   <gl-disclosure-dropdown
     v-if="isSignedIn"
@@ -196,35 +119,8 @@ export default {
     @shown="showDropdown"
     @hidden="hideDropdown"
   >
-    <div class="gl-pt-2">
-      <span class="gl-pl-4 gl-text-sm gl-font-bold">{{ $options.i18n.fields }}</span>
-      <gl-disclosure-dropdown-item
-        v-for="metadata in applicableMetadataPreferences"
-        :key="metadata.key"
-        class="work-item-dropdown-toggle"
-        @action="toggleMetadataDisplaySettings(metadata.key)"
-      >
-        <template #list-item>
-          <div class="gl-flex gl-items-center gl-gap-3">
-            <gl-icon :name="metadata.icon" />
-            <gl-toggle
-              :value="!hiddenMetadataKeys.includes(metadata.key)"
-              :label="metadata.label"
-              :is-loading="isFieldPreferenceLoading"
-              class="gl-w-full gl-justify-between"
-              label-position="left"
-            />
-          </div>
-        </template>
-      </gl-disclosure-dropdown-item>
-    </div>
-    <div class="border-top gl-mt-2 gl-pt-3">
-      <div>
-        <span class="gl-pl-4 gl-text-sm gl-font-bold">{{ $options.i18n.yourPreferences }}</span>
-        <help-popover icon="information-o">
-          {{ s__('WorkItems|Options applied to all views') }}
-        </help-popover>
-      </div>
+    <div class="gl-mt-2">
+      <span class="gl-pl-4 gl-text-sm gl-font-bold">{{ $options.i18n.yourPreferences }}</span>
       <gl-disclosure-dropdown-item
         class="work-item-dropdown-toggle"
         @action="toggleSidePanelPreference"

@@ -1586,23 +1586,6 @@ Example configuration:
 
 For information on automatically managing GitLab group membership, see [SAML Group Sync](../user/group/saml_sso/group_sync.md).
 
-### Customize SAML session timeout
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/262074) in GitLab 18.2 [with a flag](../administration/feature_flags/_index.md) named `saml_timeout_supplied_by_idp_override`.
-
-{{< /history >}}
-
-By default, GitLab ends SAML sessions after 24 hours. You can customize this duration with
-the `SessionNotOnOrAfter` attribute in the SAML2 AuthnStatement. This attribute contains an
-ISO 8601 timestamp value that indicates when to end the user session. When specified this
-value overrides the default SAML session timeout of 24 hours.
-
-If the instance has a custom [session duration](../administration/settings/account_and_limit_settings.md#session-duration) configured
-that is earlier than the `SessionNotOnOrAfter` timestamp, users must re-authenticate
-when their GitLab user session ends.
-
 ## Bypass two-factor authentication
 
 {{< history >}}
@@ -3054,7 +3037,7 @@ In the following example, the value of `uid` attribute in the SAML response is s
 ## Assertion encryption (optional)
 
 Encrypting the SAML assertion is optional but recommended. This adds an additional layer of protection
-to prevent unencrypted data being logged or intercepted by malicious actors.
+to prevent unencrypted data being logged or intercepted by malicious actors. 
 
 {{< alert type="note" >}}
 
@@ -3088,14 +3071,8 @@ This makes the key file one long string with no line feeds.
                idp_sso_target_url: 'https://login.example.com/idp',
                issuer: 'https://gitlab.example.com',
                name_identifier_format: 'urn:oasis:names:tc:SAML:2.0:nameid-format:persistent',
-               certificate:|
-               -----BEGIN CERTIFICATE-----
-               <redacted>
-               -----END CERTIFICATE-----,
-               private_key:|
-               -----BEGIN PRIVATE KEY-----
-               <redacted>
-               -----END PRIVATE KEY-----
+               certificate: '-----BEGIN CERTIFICATE-----\n<redacted>\n-----END CERTIFICATE-----',
+               private_key: '-----BEGIN PRIVATE KEY-----\n<redacted>\n-----END PRIVATE KEY-----'
        }
      }
    ]
@@ -3125,14 +3102,8 @@ This makes the key file one long string with no line feeds.
      idp_sso_target_url: 'https://login.example.com/idp'
      issuer: 'https://gitlab.example.com'
      name_identifier_format: 'urn:oasis:names:tc:SAML:2.0:nameid-format:persistent'
-     certificate:|
-     -----BEGIN CERTIFICATE-----
-     <redacted>
-     ----END CERTIFICATE-----,
-     private_key:|
-     -----BEGIN PRIVATE KEY-----
-     <redacted>
-     -----END PRIVATE KEY-----
+     certificate: '-----BEGIN CERTIFICATE-----\n<redacted>\n-----END CERTIFICATE-----'
+     private_key: '-----BEGIN PRIVATE KEY-----\n<redacted>\n-----END PRIVATE KEY-----'
    ```
 
 1. Create the Kubernetes Secret:
@@ -3186,14 +3157,8 @@ This makes the key file one long string with no line feeds.
                         idp_sso_target_url: 'https://login.example.com/idp',
                         issuer: 'https://gitlab.example.com',
                         name_identifier_format: 'urn:oasis:names:tc:SAML:2.0:nameid-format:persistent',
-                        certificate:|
-                        -----BEGIN CERTIFICATE-----
-                        <redacted>
-                        -----END CERTIFICATE-----,
-                        private_key:|
-                        -----BEGIN PRIVATE KEY-----
-                        <redacted>
-                        -----END PRIVATE KEY-----
+                        certificate: '-----BEGIN CERTIFICATE-----\n<redacted>\n-----END CERTIFICATE-----',
+                        private_key: '-----BEGIN PRIVATE KEY-----\n<redacted>\n-----END PRIVATE KEY-----'
                 }
               }
            ]

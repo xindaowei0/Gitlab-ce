@@ -1044,7 +1044,7 @@ However, you can make an exception when you are writing a task and you want to r
 of the fields at once. For example:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **CI/CD**.
+1. Select **Settings > CI/CD**.
 1. Expand **General pipelines**.
 1. Complete the fields.
 
@@ -1192,19 +1192,6 @@ without **GitLab Duo**.
 Use **GitLab Duo Agent Platform**. After first use, use **Agent Platform**.
 
 Do not use **Duo Agent Platform** by itself.
-
-## GitLab Duo Core
-
-Use **GitLab Duo Core** for the add-on. Do not use **Duo Core** by itself.
-
-You can also use **the GitLab Duo Core add-on** but omit **add-on** when you can.
-
-In marketing materials, like release posts or blogs, use
-**Premium and Ultimate with GitLab Duo** instead of **GitLab Duo Core**.
-For example:
-
-- [Blog: Unlocking AI for every GitLab Premium and Ultimate customer](https://about.gitlab.com/blog/gitlab-premium-with-duo/)
-- [Release post: Group and project controls for Premium and Ultimate with GitLab Duo](https://about.gitlab.com/releases/2025/07/17/gitlab-18-2-released/#group-and-project-controls-for-premium-and-ultimate-with-gitlab-duo)
 
 ## GitLab Duo Enterprise
 
@@ -1873,7 +1860,7 @@ For more information, see the
 
 When documenting high-level UI elements, use **on** as a preposition. For example:
 
-- On the left sidebar, select **Settings** > **CI/CD**.
+- On the left sidebar, select **Settings > CI/CD**.
 - On the **Grant permission** dialog, select **Group**.
 
 Do not use **from** or **in**. For more information, see the [Microsoft Style Guide](https://learn.microsoft.com/en-us/style-guide/a-z-word-list-term-collections/f/from-vs-on).

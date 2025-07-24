@@ -177,13 +177,6 @@ You can define a devfile in the following locations, relative to your project's 
 - /.devfile/{devfile_name}.yml
 ```
 
-{{< alert type="note" >}}
-
-Devfiles must be placed directly in the `.devfile` folder. Nested subfolders are not supported.
-For example, `.devfile/subfolder/devfile.yaml` is not recognized.
-
-{{< /alert >}}
-
 ### Validation rules
 
 - `schemaVersion` must be [`2.2.0`](https://devfile.io/docs/2.2.0/devfile-schema).
@@ -367,7 +360,8 @@ Terminating the workspace revokes the token.
 
 Use the `GIT_CONFIG_COUNT`, `GIT_CONFIG_KEY_n`, and `GIT_CONFIG_VALUE_n`
 [environment variables](https://git-scm.com/docs/git-config/#Documentation/git-config.txt-GITCONFIGCOUNT)
-for Git authentication in the workspace. These variables require Git 2.31 or later in the workspace container.
+for Git authentication in the workspace. Git added support for these variables in Git 2.31, so the Git version
+you use in the workspace container must be 2.31 or later.
 
 ## Pod interaction in a cluster
 

@@ -26,10 +26,6 @@ import TrainingProviderList from './training_provider_list.vue';
 export default {
   i18n,
   components: {
-    ApplySecurityAttributes: () =>
-      import(
-        'ee_component/security_configuration/security_attributes/components/apply_security_attributes.vue'
-      ),
     AutoDevOpsAlert,
     AutoDevOpsEnabledAlert,
     FeatureCard,
@@ -116,11 +112,6 @@ export default {
     },
     shouldShowVulnerabilityArchives() {
       return this.glFeatures?.vulnerabilityArchival;
-    },
-    shouldShowSecurityAttributes() {
-      return (
-        window.gon?.licensed_features?.securityAttributes && this.glFeatures?.securityContextLabels
-      );
     },
   },
   methods: {
@@ -268,13 +259,6 @@ export default {
           </template>
         </section-layout>
         <vulnerability-archives v-if="shouldShowVulnerabilityArchives" />
-      </gl-tab>
-      <gl-tab
-        v-if="shouldShowSecurityAttributes"
-        :title="s__('SecurityAttributes|Security attributes')"
-        query-param-value="security-attributes"
-      >
-        <apply-security-attributes />
       </gl-tab>
     </gl-tabs>
   </article>

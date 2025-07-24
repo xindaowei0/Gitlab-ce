@@ -198,9 +198,71 @@ http://[your-instance-ip]:8080
 
 ## Connect GitLab to GitLab Observability
 
-### Configure GitLab and Enable the feature flag
+### Configure GitLab
 
-Configure the GitLab O11y URL for your group and enable the feature flag using the Rails console:
+Add the GitLab O11y URL as an environment variable to your GitLab instance:
+
+{{< tabs >}}
+
+{{< tab title="Linux package (Omnibus)" >}}
+
+1. Edit `/etc/gitlab/gitlab.rb`:
+
+   ```ruby
+   gitlab_rails['env'] = {
+     'O11Y_URL' => 'http://[your-o11y-instance-ip]:8080'
+   }
+   ```
+
+1. Reconfigure GitLab:
+
+   ```shell
+   sudo gitlab-ctl reconfigure
+   ```
+
+{{< /tab >}}
+
+{{< tab title="Docker" >}}
+
+```shell
+docker run --detach \
+  --hostname gitlab.example.com \
+  --publish 443:443 --publish 80:80 --publish 22:22 \
+  --name gitlab \
+  --restart always \
+  gitlab/gitlab-ce:latest
+```
+
+The `O11Y_URL` environment variable must be configured in the GitLab configuration file:
+
+1. Access the container:
+
+   ```shell
+   docker exec -it gitlab /bin/bash
+   ```
+
+1. Edit `/etc/gitlab/gitlab.rb`:
+
+   ```ruby
+   gitlab_rails['env'] = {
+     'O11Y_URL' => 'http://[your-o11y-instance-ip]:8080'
+   }
+   ```
+
+1. Reconfigure GitLab:
+
+   ```shell
+   gitlab-ctl reconfigure
+   gitlab-ctl restart
+   ```
+
+{{< /tab >}}
+
+{{< /tabs >}}
+
+### Enable the feature flag
+
+The Observability feature is behind a feature flag. To enable it:
 
 1. Access the Rails console:
 
@@ -224,31 +286,18 @@ Configure the GitLab O11y URL for your group and enable the feature flag using t
 
    {{< /tabs >}}
 
-1. Configure the observability settings for your group and enable the feature flag:
+1. Enable the feature flag for your group:
 
    ```ruby
-   group = Group.find_by_path('your-group-name')
-
-   Observability::GroupO11ySetting.create!(
-     group_id: group.id,
-     o11y_service_url: 'your-o11y-instance-url',
-     o11y_service_user_email: 'your-email@example.com',
-     o11y_service_password: 'your-secure-password',
-     o11y_service_post_message_encryption_key: 'your-super-secret-encryption-key-here-32-chars-minimum'
-   )
-
-   Feature.enable(:observability_sass_features, group)
-
-   Feature.enabled?(:observability_sass_features, group)
+   Feature.enable(:observability_sass_features, Group.find_by_path('your-group-name'))
    ```
 
-   Replace:
-   - `your-group-name` with your actual group path
-   - `your-o11y-instance-url` with your GitLab O11y instance URL (for example: `http://192.168.1.100:8080`)
-   - Email and password with your preferred credentials
-   - Encryption key with a secure 32+ character string
+1. Verify that the feature flag is enabled:
 
-   The last command should return `true` to confirm the feature is enabled.
+   ```ruby
+   Feature.enabled?(:observability_sass_features, Group.find_by_path('your-group-name'))
+   # Should return true
+   ```
 
 ## Use Observability with GitLab
 
@@ -349,34 +398,6 @@ To add OpenTelemetry instrumentation to your applications:
 
 Refer to the [OpenTelemetry documentation](https://opentelemetry.io/docs/instrumentation/) for language-specific guidelines.
 
-## GitLab Observability Templates
-
-GitLab provides pre-built dashboard templates to help you get started with observability quickly. These templates are available at [Experimental Observability O11y Templates](https://gitlab.com/gitlab-org/embody-team/experimental-observability/o11y-templates/).
-
-### Available templates
-
-**Standard OpenTelemetry dashboards**: If you instrument your application with standard OpenTelemetry libraries, you can use these plug-and-play dashboard templates:
-
-- Application performance monitoring dashboards
-- Service dependency visualizations
-- Error rate and latency tracking
-
-**GitLab-specific dashboards**: When you send GitLab OpenTelemetry data to your GitLab O11y instance, use these dashboards for out-of-the-box insights:
-
-- GitLab application performance metrics
-- GitLab service health monitoring
-- GitLab-specific trace analysis
-
-**CI/CD observability**: The repository includes an example GitLab CI/CD pipeline with OpenTelemetry instrumentation that works with the GitLab O11y CI/CD dashboard template JSON file. This helps you monitor your CI/CD pipeline performance and identify bottlenecks.
-
-### Using the templates
-
-1. Clone or download the templates from the repository.
-1. Update the service name in the example application dashboards to match your service name.
-1. Import the JSON files into your GitLab O11y instance.
-1. Configure your applications to send telemetry data using standard OpenTelemetry libraries as described in the [Instrument your application](#instrument-your-application) section.
-1. The dashboards are now available with your application's telemetry data in GitLab O11y.
-
 ## Troubleshooting
 
 ### GitLab Observability instance issues
@@ -404,8 +425,7 @@ docker logs [container_name]
 1. Check that the O11Y_URL environment variable is set:
 
    ```ruby
-   group = Group.find_by_path('your-group-name')
-   group.observability_group_o11y_setting&.o11y_service_url
+   ENV['O11Y_URL']
    ```
 
 1. Ensure the routes are properly registered:

@@ -411,7 +411,7 @@ export default {
         />
       </gl-tab>
 
-      <template #toolbar-end>
+      <template #tabs-end>
         <div class="gl-ml-auto gl-flex gl-gap-2">
           <gl-button
             v-gl-modal="$options.uploadCsvModalId"
