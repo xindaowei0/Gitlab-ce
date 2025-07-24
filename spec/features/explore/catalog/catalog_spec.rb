@@ -115,6 +115,37 @@ RSpec.describe 'CI/CD Catalog', :js, feature_category: :pipeline_composition do
     end
   end
 
+  describe 'legal disclaimer' do
+    before do
+      allow(Gitlab).to receive(:com?).and_return(dot_com)
+      visit explore_catalog_index_path
+    end
+
+    context 'when Gitlab.com?' do
+      let(:dot_com) { true }
+
+      it 'shows legal disclaimer on GitLab.com' do
+        expect(page).to have_content('This catalog contains third-party content')
+        expect(page).to have_content(
+          'Use of this content is subject to the relevant content provider\'s terms of use.'
+        )
+        expect(page).to have_content('GitLab does not control and has no liability for third-party content')
+      end
+    end
+
+    context 'when not Gitlab.com?' do
+      let(:dot_com) { false }
+
+      it 'does not show legal disclaimer' do
+        expect(page).not_to have_content('This catalog contains third-party content')
+        expect(page).not_to have_content(
+          'Use of this content is subject to the relevant content provider\'s terms of use.'
+        )
+        expect(page).not_to have_content('GitLab does not control and has no liability for third-party content')
+      end
+    end
+  end
+
   describe 'Search and sorting' do
     before do
       visit explore_catalog_index_path
