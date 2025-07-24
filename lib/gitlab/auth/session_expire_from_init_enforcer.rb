@@ -19,7 +19,8 @@ module Gitlab
       end
 
       def self.enabled?
-        Gitlab::CurrentSettings.session_expire_from_init
+        Feature.enabled?(:session_expire_from_init, :instance) &&
+          Gitlab::CurrentSettings.session_expire_from_init
       end
 
       def self.timeout_value

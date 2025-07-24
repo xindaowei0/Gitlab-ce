@@ -84,7 +84,7 @@ module RuboCop
       def corrector(node)
         ->(corrector) do
           corrector.insert_after(
-            node,
+            node.source_range,
             " # rubocop: disable #{cop_name}"
           )
         end
