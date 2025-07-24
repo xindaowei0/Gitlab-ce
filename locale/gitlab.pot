@@ -51557,6 +51557,9 @@ msgstr ""
 msgid "Recovery Codes"
 msgstr ""
 
+msgid "Recovery codes"
+msgstr ""
+
 msgid "Redirect to SAML provider to test configuration"
 msgstr ""
 
@@ -67706,9 +67709,6 @@ msgstr ""
 msgid "Use this integration to connect to the Apple App Store with fastlane in CI/CD pipelines."
 msgstr ""
 
-msgid "Use this section to disable your one-time password authenticator and WebAuthn devices. You can also generate new recovery codes."
-msgstr ""
-
 msgid "Use this token to validate received payloads."
 msgstr ""
 
@@ -71765,10 +71765,10 @@ msgstr ""
 msgid "WorkItem|Save and overwrite"
 msgstr ""
 
-msgid "WorkItem|Search existing items, paste URL, or enter reference ID"
+msgid "WorkItem|Search existing items or enter an item's URL or reference ID"
 msgstr ""
 
-msgid "WorkItem|Search or paste URL"
+msgid "WorkItem|Search or enter URL"
 msgstr ""
 
 msgid "WorkItem|Search status"
