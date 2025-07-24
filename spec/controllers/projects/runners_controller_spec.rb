@@ -154,20 +154,60 @@ RSpec.describe Projects::RunnersController, feature_category: :fleet_visibility 
     end
   end
 
-  describe '#destroy' do
-    before_all do
-      project.add_maintainer(user)
-    end
-
-    it 'destroys the runner' do
-      expect_next_instance_of(Ci::Runners::UnregisterRunnerService, runner, user) do |service|
-        expect(service).to receive(:execute).once.and_call_original
+  describe '#edit' do
+    context 'when user is maintainer' do
+      before_all do
+        project.add_maintainer(user)
       end
 
-      delete :destroy, params: params
+      it 'renders show with 200 status code' do
+        get :edit, params: params
 
-      expect(response).to have_gitlab_http_status(:found)
-      expect(Ci::Runner.find_by(id: runner.id)).to be_nil
+        expect(response).to have_gitlab_http_status(:ok)
+      end
+    end
+
+    context 'when user is not maintainer' do
+      before_all do
+        project.add_developer(user)
+      end
+
+      it 'renders a 404' do
+        get :edit, params: params
+
+        expect(response).to have_gitlab_http_status(:not_found)
+      end
+    end
+  end
+
+  describe '#destroy' do
+    context 'when user is a maintainer' do
+      before_all do
+        project.add_maintainer(user)
+      end
+
+      it 'destroys the runner' do
+        expect_next_instance_of(Ci::Runners::UnregisterRunnerService, runner, user) do |service|
+          expect(service).to receive(:execute).once.and_call_original
+        end
+
+        delete :destroy, params: params
+
+        expect(response).to have_gitlab_http_status(:found)
+        expect(Ci::Runner.find_by(id: runner.id)).to be_nil
+      end
+    end
+
+    context 'when user is not maintainer' do
+      before_all do
+        project.add_developer(user)
+      end
+
+      it 'renders a 404' do
+        delete :destroy, params: params
+
+        expect(response).to have_gitlab_http_status(:not_found)
+      end
     end
   end
 
