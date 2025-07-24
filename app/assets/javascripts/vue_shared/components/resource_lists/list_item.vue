@@ -127,7 +127,10 @@ export default {
               </div>
             </template>
             <slot name="avatar-default">
-              <list-item-description :resource="resource" />
+              <list-item-description
+                v-if="resource.descriptionHtml"
+                :description-html="resource.descriptionHtml"
+              />
             </slot>
           </gl-avatar-labeled>
         </div>
