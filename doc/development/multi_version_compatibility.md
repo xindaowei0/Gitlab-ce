@@ -1,7 +1,7 @@
 ---
 stage: none
 group: unassigned
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Backwards compatibility across updates
 ---
 
@@ -51,7 +51,7 @@ Is it ok that some nodes have the new Rails version, but some nodes have the old
 Backward compatibility problems during updates are often very subtle. This is why it is worth
 familiarizing yourself with:
 
-- [Upgrade instructions](../update/_index.md)
+- [Update instructions](../update/_index.md)
 - [Reference architectures](../administration/reference_architectures/_index.md)
 - [GitLab.com's architecture](https://handbook.gitlab.com/handbook/engineering/infrastructure/production/architecture/)
 - [GitLab.com's upgrade pipeline](https://gitlab.com/gitlab-org/release/docs/blob/master/general/deploy/gitlab-com-deployer.md#upgrade-pipeline-default)
@@ -231,7 +231,7 @@ If we look at this schema from a database point of view, we can see two deployme
 And these deployments align perfectly with application changes.
 
 1. At the beginning we have `Version N` on `Schema A`.
-1. Then we have a long transition period with both `Version N` and `Version N+1` on `Schema B`.
+1. Then we have a _long_ transition period with both `Version N` and `Version N+1` on `Schema B`.
 1. When we only have `Version N+1` on `Schema B` the schema changes again.
 1. Finally we have `Version N+1` on `Schema C`.
 

@@ -1,6 +1,7 @@
 import Vue, { nextTick } from 'vue';
 import { GlForm, GlFormGroup, GlFormInput, GlFormCheckbox, GlTooltip } from '@gitlab/ui';
 import VueApollo from 'vue-apollo';
+import namespaceWorkItemTypesQueryResponse from 'test_fixtures/graphql/work_items/project_namespace_work_item_types.query.graphql.json';
 import { stubComponent } from 'helpers/stub_component';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
@@ -23,12 +24,11 @@ import createWorkItemMutation from '~/work_items/graphql/create_work_item.mutati
 import updateWorkItemHierarchyMutation from '~/work_items/graphql/update_work_item_hierarchy.mutation.graphql';
 import namespaceProjectsForLinksWidgetQuery from '~/work_items/graphql/namespace_projects_for_links_widget.query.graphql';
 import {
-  availableWorkItemsResponse,
   createWorkItemMutationResponse,
-  generateWorkItemsListWithId,
-  namespaceProjectsList,
-  namespaceWorkItemTypesQueryResponse,
   updateWorkItemMutationResponse,
+  availableWorkItemsResponse,
+  namespaceProjectsList,
+  generateWorkItemsListWithId,
 } from 'ee_else_ce_jest/work_items/mock_data';
 
 Vue.use(VueApollo);
@@ -336,7 +336,7 @@ describe('WorkItemLinksForm', () => {
 
         expect(findTooltip().exists()).toBe(false);
         expect(confidentialCheckbox.text()).toBe(
-          'Turn on confidentiality: Limit visibility to project members with at least the Planner role.',
+          'This task is confidential and should only be visible to team members with at least the Planner role',
         );
       });
 

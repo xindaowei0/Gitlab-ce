@@ -8,10 +8,10 @@ import ShortcutsNavigation from '~/behaviors/shortcuts/shortcuts_navigation';
 import { parseBoolean } from '~/lib/utils/common_utils';
 import { injectVueAppBreadcrumbs } from '~/lib/utils/breadcrumbs';
 import { apolloProvider } from '~/graphql_shared/issuable_client';
+import { ISSUE_WIT_FEEDBACK_BADGE, WORK_ITEM_TYPE_NAME_ISSUE } from '~/work_items/constants';
 import App from './components/app.vue';
 import WorkItemBreadcrumb from './components/work_item_breadcrumb.vue';
 import activeDiscussionQuery from './components/design_management/graphql/client/active_design_discussion.query.graphql';
-import { WORK_ITEM_TYPE_NAME_EPIC } from './constants';
 import { createRouter } from './router';
 
 Vue.use(VueApollo);
@@ -37,17 +37,17 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
     labelsManagePath,
     registerPath,
     signInPath,
-    hasBlockedIssuesFeature,
     hasGroupBulkEditFeature,
     hasIterationsFeature,
     hasOkrsFeature,
     hasSubepicsFeature,
     hasIssuableHealthStatusFeature,
-    hasCustomFieldsFeature,
+    newCommentTemplatePaths,
     reportAbusePath,
     defaultBranch,
     initialSort,
     isSignedIn,
+    workItemType: listWorkItemType,
     hasEpicsFeature,
     showNewWorkItem,
     canCreateEpic,
@@ -60,27 +60,27 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
     hasLinkedItemsEpicsFeature,
     canCreateProjects,
     newProjectPath,
-    projectNamespaceFullPath,
     hasIssueDateFilterFeature,
     timeTrackingLimitToHours,
-    hasStatusFeature,
-    workItemPlanningViewEnabled,
   } = el.dataset;
 
   const isGroup = workspaceType === WORKSPACE_GROUP;
-  const router = createRouter({ fullPath, workspaceType, defaultBranch });
+  const router = createRouter({ fullPath, workspaceType, defaultBranch, isGroup });
   let listPath = issuesListPath;
 
-  const breadcrumbParams = { workItemType, isGroup };
+  const breadcrumbParams = { workItemType: listWorkItemType, isGroup };
 
-  if (workItemType === WORK_ITEM_TYPE_NAME_EPIC) {
+  if (isGroup) {
     listPath = epicsListPath;
     breadcrumbParams.listPath = epicsListPath;
   } else {
     breadcrumbParams.listPath = issuesListPath;
   }
 
-  injectVueAppBreadcrumbs(router, WorkItemBreadcrumb, apolloProvider, breadcrumbParams);
+  injectVueAppBreadcrumbs(router, WorkItemBreadcrumb, apolloProvider, breadcrumbParams, {
+    // Cf. https://gitlab.com/gitlab-org/gitlab/-/merge_requests/186906
+    singleNavOptIn: true,
+  });
 
   apolloProvider.clients.defaultClient.cache.writeQuery({
     query: activeDiscussionQuery,
@@ -93,6 +93,27 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
     },
   });
 
+  let feedback = {};
+
+  if (gon.features.workItemViewForIssues) {
+    feedback = {
+      ...ISSUE_WIT_FEEDBACK_BADGE,
+    };
+  }
+
+  if (
+    workItemType === WORK_ITEM_TYPE_NAME_ISSUE &&
+    gon.features.workItemsViewPreference &&
+    !isGroup &&
+    !gon.features.useWiViewForIssues
+  ) {
+    import(/* webpackChunkName: 'work_items_feedback' */ '~/work_items_feedback')
+      .then(({ initWorkItemsFeedback }) => {
+        initWorkItemsFeedback(feedback);
+      })
+      .catch({});
+  }
+
   return new Vue({
     el,
     name: 'WorkItemsRoot',
@@ -104,7 +125,6 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
       fullPath,
       isGroup,
       isProject: !isGroup,
-      hasBlockedIssuesFeature: parseBoolean(hasBlockedIssuesFeature),
       hasGroupBulkEditFeature: parseBoolean(hasGroupBulkEditFeature),
       hasIssueWeightsFeature: parseBoolean(hasIssueWeightsFeature),
       hasOkrsFeature: parseBoolean(hasOkrsFeature),
@@ -116,13 +136,12 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
       signInPath,
       hasIterationsFeature: parseBoolean(hasIterationsFeature),
       hasIssuableHealthStatusFeature: parseBoolean(hasIssuableHealthStatusFeature),
-      hasCustomFieldsFeature: parseBoolean(hasCustomFieldsFeature),
       reportAbusePath,
       groupPath,
       groupId,
       initialSort,
       isSignedIn: parseBoolean(isSignedIn),
-      workItemType,
+      workItemType: listWorkItemType,
       hasEpicsFeature: parseBoolean(hasEpicsFeature),
       showNewWorkItem: parseBoolean(showNewWorkItem),
       canCreateEpic: parseBoolean(canCreateEpic),
@@ -135,11 +154,8 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
       canCreateProjects: parseBoolean(canCreateProjects),
       newIssuePath: '',
       newProjectPath,
-      projectNamespaceFullPath,
       hasIssueDateFilterFeature: parseBoolean(hasIssueDateFilterFeature),
       timeTrackingLimitToHours: parseBoolean(timeTrackingLimitToHours),
-      hasStatusFeature: parseBoolean(hasStatusFeature),
-      workItemPlanningViewEnabled: parseBoolean(workItemPlanningViewEnabled),
     },
     mounted() {
       performanceMarkAndMeasure({
@@ -154,7 +170,7 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
     render(createElement) {
       return createElement(App, {
         props: {
-          rootPageFullPath: fullPath,
+          newCommentTemplatePaths: JSON.parse(newCommentTemplatePaths),
           withTabs,
         },
       });

@@ -44,10 +44,6 @@ export default {
       type: Boolean,
       required: true,
     },
-    fullPath: {
-      type: String,
-      required: true,
-    },
     isGroup: {
       type: Boolean,
       required: false,
@@ -219,9 +215,7 @@ export default {
       return container.firstChild;
     },
     initCheckboxes() {
-      this.checkboxes = this.$el.querySelectorAll(
-        '.task-list-item-checkbox:not([data-inapplicable])',
-      );
+      this.checkboxes = this.$el.querySelectorAll('.task-list-item-checkbox');
 
       // enable boxes, disabled by default in markdown
       this.disableCheckboxes(false);
@@ -386,7 +380,6 @@ export default {
     </div>
     <create-work-item-modal
       :description="childDescription"
-      :full-path="fullPath"
       hide-button
       :is-group="isGroup"
       :parent-id="workItemId"

@@ -110,7 +110,7 @@ describe('search box by type component', () => {
     });
   });
 
-  // Regression test for https://gitlab.com/gitlab-org/gitlab-ui/-/issues/937 [CLOSED]
+  // Regression test for https://gitlab.com/gitlab-org/gitlab-ui/-/issues/937
   describe('double input event bug', () => {
     let listener;
 

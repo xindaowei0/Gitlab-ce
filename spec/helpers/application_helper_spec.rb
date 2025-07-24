@@ -281,25 +281,27 @@ RSpec.describe ApplicationHelper do
     end
   end
 
-  describe '#github_url?' do
-    using RSpec::Parameterized::TableSyntax
+  unless Gitlab.jh?
+    describe '#promo_host' do
+      subject { helper.promo_host }
 
-    let(:user) { build_stubbed(:user) }
+      it 'returns the url' do
+        is_expected.to eq('about.gitlab.com')
+      end
+    end
+  end
 
-    subject { helper.github_url(user) }
+  describe '#promo_url' do
+    subject { helper.promo_url }
 
-    before do
-      user.github = github_name
+    it 'returns the url' do
+      is_expected.to eq("https://#{helper.promo_host}")
     end
 
-    where(:github_name, :github_url) do
-      nil      | ''
-      ''       | ''
-      'dosire' | 'https://github.com/dosire'
-    end
+    it 'changes if promo_host changes' do
+      allow(described_class).to receive(:promo_host).and_return('foobar.baz')
 
-    with_them do
-      it { is_expected.to eq(github_url) }
+      is_expected.to eq('https://foobar.baz')
     end
   end
 
@@ -324,7 +326,7 @@ RSpec.describe ApplicationHelper do
 
     context 'when alternate support url is not specified' do
       it 'builds the support url from the promo_url' do
-        expect(helper.support_url).to eq(promo_url(path: '/get-help/'))
+        expect(helper.support_url).to eq(helper.promo_url + '/get-help/')
       end
     end
   end
@@ -670,26 +672,6 @@ RSpec.describe ApplicationHelper do
         it 'returns mastodon url when user handle is set' do
           user.mastodon = '@robin@example.com'
           expect(mastodon).to eq(external_redirect_path(url: 'https://example.com/@robin'))
-        end
-      end
-    end
-
-    describe '#orcid_url' do
-      let(:user) { build(:user) }
-
-      subject(:orcid) { orcid_url(user) }
-
-      context 'without ORCID ID' do
-        it 'returns an empty string' do
-          expect(orcid).to eq('')
-        end
-      end
-
-      context 'with ORCID ID' do
-        it 'returns orcid url' do
-          user.orcid = '1234-1234-1234-1234'
-
-          expect(orcid).to eq(external_redirect_path(url: 'https://orcid.org/1234-1234-1234-1234'))
         end
       end
     end

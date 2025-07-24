@@ -1,10 +1,10 @@
 <script>
-import RunnerShow from '../components/runner_show.vue';
+import RunnerDetailsTabs from '../components/runner_details_tabs.vue';
 
 export default {
   name: 'AdminRunnerShowApp',
   components: {
-    RunnerShow,
+    RunnerDetailsTabs,
   },
   props: {
     runnerId: {
@@ -23,5 +23,5 @@ export default {
 };
 </script>
 <template>
-  <runner-show :runner-id="runnerId" :runners-path="runnersPath" :edit-path="editPath" />
+  <runner-details-tabs :runner-id="runnerId" :runners-path="runnersPath" :edit-path="editPath" />
 </template>

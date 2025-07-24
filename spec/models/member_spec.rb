@@ -1272,7 +1272,7 @@ RSpec.describe Member, feature_category: :groups_and_projects do
 
       expect(member.invite_accepted_at).to be_nil
       expect(member.invite_token).not_to be_nil
-      expect(member).not_to receive(:after_accept_invite)
+      expect_any_instance_of(described_class).not_to receive(:after_accept_invite)
     end
 
     context 'when after accepting invite' do
@@ -1772,20 +1772,6 @@ RSpec.describe Member, feature_category: :groups_and_projects do
         subject(:create_member) { member }
 
         it_behaves_like 'performs all the common hooks'
-      end
-    end
-
-    context 'when importing' do
-      let(:member) { create(:group_member, source: source, importing: true) }
-
-      it 'does not invoke a notification' do
-        allow(Notify).to receive(:member_access_granted_email).and_call_original
-
-        create_member
-
-        expect(Notify)
-          .not_to have_received(:member_access_granted_email)
-          .with(member.real_source_type, member.id)
       end
     end
   end

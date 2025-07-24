@@ -55,9 +55,7 @@ module QA
           Page::Main::Login.perform do |login|
             login.sign_in_using_credentials(user: admin_user)
           rescue Runtime::User::ExpiredPasswordError
-            Support::Retrier.retry_until(retry_on_exception: true, message: "set_up_new_password failed") do
-              login.set_up_new_password(user: admin_user)
-            end
+            login.set_up_new_password(user: admin_user)
           end
 
           Page::Main::Menu.perform(&:sign_out_if_signed_in)
