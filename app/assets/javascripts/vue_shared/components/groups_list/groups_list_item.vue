@@ -165,7 +165,7 @@ export default {
       this.isDeleteModalLoading = true;
 
       try {
-        await axios.delete(this.group.relativeWebUrl, {
+        await axios.delete(this.group.webUrl, {
           params: deleteParams(this.group),
         });
         this.refetch();

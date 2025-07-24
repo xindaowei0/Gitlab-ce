@@ -4,27 +4,25 @@ module Gitlab
   module Git
     module Finders
       class RefsFinder
+        attr_reader :repository, :search, :ref_type
+
         UnknownRefTypeError = Class.new(StandardError)
 
-        def initialize(repository, ref_type:, search: nil, sort_by: nil)
+        def initialize(repository, search:, ref_type:)
           @repository = repository
           @search = search
           @ref_type = ref_type
-          @sort_by = sort_by
         end
 
         def execute
           pattern = [prefix, search, "*"].compact.join
 
           repository.list_refs(
-            [pattern],
-            sort_by: sort_by
+            [pattern]
           )
         end
 
         private
-
-        attr_reader :repository, :search, :ref_type, :sort_by
 
         def prefix
           case ref_type

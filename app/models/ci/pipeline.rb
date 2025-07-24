@@ -35,6 +35,7 @@ module Ci
 
     DEFAULT_CONFIG_PATH = '.gitlab-ci.yml'
 
+    CANCELABLE_STATUSES = (Ci::HasStatus::CANCELABLE_STATUSES + ['manual']).freeze
     UNLOCKABLE_STATUSES = (Ci::Pipeline.completed_statuses + [:manual]).freeze
     # UI only shows 100+. TODO: pass constant to UI for SSoT
     COUNT_FAILED_JOBS_LIMIT = 101
@@ -154,6 +155,8 @@ module Ci
     has_one :parent_pipeline, -> { merge(Ci::Sources::Pipeline.same_project) }, through: :source_pipeline, source: :source_pipeline
     has_one :source_job, through: :source_pipeline, source: :source_job
     has_one :source_bridge, through: :source_pipeline, source: :source_bridge
+
+    has_one :pipeline_config, class_name: 'Ci::PipelineConfig', inverse_of: :pipeline
 
     has_one :pipeline_metadata, class_name: 'Ci::PipelineMetadata', inverse_of: :pipeline
 
@@ -350,13 +353,14 @@ module Ci
         end
       end
 
-      after_transition any => ::Ci::Pipeline.completed_with_manual_statuses do |pipeline|
+      after_transition any => ::Ci::Pipeline.completed_statuses do |pipeline|
         pipeline.run_after_commit do
           ::Ci::PipelineArtifacts::CoverageReportWorker.perform_async(pipeline.id)
+          ::Ci::PipelineArtifacts::CreateQualityReportWorker.perform_async(pipeline.id)
         end
       end
 
-      after_transition any => ::Ci::Pipeline.completed_with_manual_statuses do |pipeline|
+      after_transition any => ::Ci::Pipeline.completed_statuses do |pipeline|
         next unless pipeline.bridge_waiting?
 
         pipeline.run_after_commit do
@@ -366,7 +370,6 @@ module Ci
 
       after_transition any => ::Ci::Pipeline.completed_statuses do |pipeline|
         pipeline.run_after_commit do
-          ::Ci::PipelineArtifacts::CreateQualityReportWorker.perform_async(pipeline.id)
           ::Ci::TestFailureHistoryService.new(pipeline).async.perform_if_needed # rubocop: disable CodeReuse/ServiceClass
         end
       end
@@ -1100,6 +1103,10 @@ module Ci
       object_hierarchy(project_condition: :same).descendants
     end
 
+    def self_and_project_descendants_complete?
+      self_and_project_descendants.all?(&:complete?)
+    end
+
     # Follow the parent-child relationships and return the top-level parent
     def root_ancestor
       return self unless child?
@@ -1125,7 +1132,7 @@ module Ci
     end
 
     def bridge_waiting?
-      source_bridge&.has_strategy?
+      source_bridge&.dependent?
     end
 
     def child?
@@ -1172,25 +1179,6 @@ module Ci
 
     def latest_report_builds_in_self_and_project_descendants(reports_scope = ::Ci::JobArtifact.all_reports)
       builds_in_self_and_project_descendants.with_artifacts(reports_scope)
-    end
-
-    # Expired artifacts are still valid if
-    # "Keep artifacts from most recent successful jobs" is enabled
-    def downloadable_artifacts_in_self_and_project_descendants
-      hierarchy_builds = builds_in_self_and_project_descendants
-
-      artifacts = Ci::JobArtifact
-        .with_job
-        .where(job_id: hierarchy_builds.select(:id))
-        .downloadable
-        .in_partition(self)
-
-      non_expired = artifacts.not_expired
-
-      locked_pipeline_ids = self_and_project_descendants.artifacts_locked.select(:id)
-      from_locked_pipelines = artifacts.joins(:job).where(p_ci_builds: { commit_id: locked_pipeline_ids })
-
-      non_expired.or(from_locked_pipelines).distinct
     end
 
     def builds_with_coverage
@@ -1292,7 +1280,11 @@ module Ci
     end
 
     def has_exposed_artifacts?
-      complete? && builds.latest.any_with_exposed_artifacts?
+      if Feature.enabled?(:ci_stop_using_has_exposed_artifacts_metadata_col, project)
+        complete? && builds.latest.any_with_exposed_artifacts?
+      else
+        complete? && builds.latest.with_exposed_artifacts.exists?
+      end
     end
 
     def has_erasable_artifacts?
@@ -1613,10 +1605,7 @@ module Ci
     end
 
     def protected_for_merge_request?
-      # we do not allow exposing protected variables to merge request pipelines that run against source branches and not merge request refs
-      # see https://gitlab.com/gitlab-org/gitlab/-/merge_requests/196304#note_2611964312
-
-      return false unless merge_request? && merge_request_ref?
+      return false unless merge_request?
       return false unless project.protect_merge_request_pipelines?
 
       # Exposing protected variables to MR Pipelines is explicitly prohibited for cross-project MRs

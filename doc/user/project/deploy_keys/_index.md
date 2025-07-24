@@ -84,7 +84,7 @@ To help detect a potential secret leak, you can use the
 To view the deploy keys available to a project:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Repository**.
+1. Select **Settings > Repository**.
 1. Expand **Deploy keys**.
 
 The deploy keys available are listed:
@@ -104,7 +104,7 @@ Prerequisites:
   key on the host that requires access to the repository.
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Repository**.
+1. Select **Settings > Repository**.
 1. Expand **Deploy keys**.
 1. Select **Add new key**.
 1. Complete the fields.
@@ -152,7 +152,7 @@ Prerequisites:
 To grant a public deploy key access to a project:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Repository**.
+1. Select **Settings > Repository**.
 1. Expand **Deploy keys**.
 1. Select **Publicly accessible deploy keys**.
 1. In the key's row, select **Enable**.
@@ -169,7 +169,7 @@ Prerequisites:
 To edit the project access permissions of a deploy key:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Repository**.
+1. Select **Settings > Repository**.
 1. Expand **Deploy keys**.
 1. In the key's row, select **Edit** ({{< icon name="pencil" >}}).
 1. Select or clear the **Grant write permissions to this key** checkbox.
@@ -186,7 +186,7 @@ Prerequisites:
 To disable a deploy key:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Repository**.
+1. Select **Settings > Repository**.
 1. Expand **Deploy keys**.
 1. Select **Disable** ({{< icon name="cancel" >}}).
 
@@ -219,8 +219,8 @@ This issue occurs because all deploy keys are associated to an account. Because 
 
 To resolve this issue, you can use the deploy keys API to create deploy keys for project service account users, instead of for your own users:
 
-1. [Create a service account user](../../../api/service_accounts.md#create-a-group-service-account).
-1. [Create a personal access token](../../../api/service_accounts.md#create-a-personal-access-token-for-a-group-service-account) for that service account user. This token must have at least the `api` scope.
+1. [Create a service account user](../../../api/group_service_accounts.md#create-a-group-service-account).
+1. [Create a personal access token](../../../api/group_service_accounts.md#create-a-personal-access-token-for-a-group-service-account) for that service account user. This token must have at least the `api` scope.
 1. [Invite the service account user to the project](../../profile/service_accounts.md#service-account-access-to-groups-and-projects).
 1. Use the deploy key API to [create a deploy key for the service account user](../../../api/deploy_keys.md#add-deploy-key):
 

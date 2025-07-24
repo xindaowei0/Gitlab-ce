@@ -284,9 +284,6 @@ While it's possible for a component to use other components in turn, make sure t
   all the time and that consumers of your component get consistent behavior.
 - Update your dependencies regularly by pinning them to newer releases. Then publish a new release of your components with updated
   dependencies.
-- Evaluate the permissions of dependencies, and use dependencies that require the least amount of permissions.
-  For example, if you need to build an image, consider using [Buildah](https://buildah.io/) instead of Docker, so that you don't
-  require a Runner with a privileged Docker daemon.
 
 ### Write a clear `README.md`
 
@@ -667,7 +664,7 @@ Prerequisites:
 - You must have at least the Maintainer role for the project.
 - The project must:
   - Be set as a [catalog project](#set-a-component-project-as-a-catalog-project).
-  - Have a [project description](../../user/project/working_with_projects.md#edit-a-project) defined.
+  - Have a [project description](../../user/project/working_with_projects.md#edit-project-name-and-description) defined.
   - Have a `README.md` file in the root directory for the commit SHA of the tag being released.
   - Have at least one [CI/CD component in the `templates/` directory](#directory-structure)
     for the commit SHA of the tag being released.
@@ -836,7 +833,7 @@ To mirror a GitLab.com component in your GitLab Self-Managed instance:
 1. Make sure that [network outbound requests](../../security/webhooks.md) are allowed for `gitlab.com`.
 1. [Create a group](../../user/group/_index.md#create-a-group) to host the component projects (recommended group: `components`).
 1. [Create a mirror of the component project](../../user/project/repository/mirror/pull.md) in the new group.
-1. Write a [project description](../../user/project/working_with_projects.md#edit-a-project)
+1. Write a [project description](../../user/project/working_with_projects.md#edit-project-name-and-description)
    for the component project mirror because mirroring repositories does not copy the description.
 1. [Set the self-hosted component project as a catalog resource](#set-a-component-project-as-a-catalog-project).
 1. Publish [a new release](../../user/project/releases/_index.md) in the self-hosted component project by

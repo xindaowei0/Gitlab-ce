@@ -70,10 +70,9 @@
         "null"
       ]
     },
-    "root_namespace_id": {
+    "top_level_namespace_path": {
       "type": [
-        "integer",
-        "null"
+        "string"
       ]
     }
   },
