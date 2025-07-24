@@ -24930,6 +24930,7 @@ CREATE TABLE user_details (
     email_otp_last_sent_to text,
     email_otp_last_sent_at timestamp with time zone,
     email_otp_required_after timestamp with time zone,
+    onboarding_experience boolean DEFAULT false NOT NULL,
     CONSTRAINT check_18a53381cd CHECK ((char_length(bluesky) <= 256)),
     CONSTRAINT check_245664af82 CHECK ((char_length(webauthn_xid) <= 100)),
     CONSTRAINT check_444573ee52 CHECK ((char_length(skype) <= 500)),
