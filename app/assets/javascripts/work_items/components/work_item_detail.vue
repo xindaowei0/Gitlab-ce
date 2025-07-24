@@ -176,6 +176,11 @@ export default {
       required: false,
       default: false,
     },
+    newCommentTemplatePaths: {
+      type: Array,
+      required: false,
+      default: () => [],
+    },
     isBoard: {
       type: Boolean,
       required: false,
@@ -582,6 +587,12 @@ export default {
     },
     canPasteDesign() {
       return !this.isSaving && !this.isAddingNotes && !this.editMode && !this.activeChildItem;
+    },
+    commentTemplatePaths() {
+      // Fallback to the newCommentTemplatePaths prop if field from work item is null/undefined or empty
+      return this.workItem?.commentTemplatesPaths?.length
+        ? this.workItem.commentTemplatesPaths
+        : this.newCommentTemplatePaths;
     },
     isDuoWorkflowEnabled() {
       return this.glFeatures.aiDuoAgentIssueToMr;
@@ -1174,7 +1185,7 @@ export default {
               >
                 <h2 class="gl-sr-only">{{ s__('WorkItem|Attributes') }}</h2>
                 <work-item-attributes-wrapper
-                  :class="{ 'gl-top-5': isDrawer }"
+                  :class="{ 'gl-top-11': isDrawer }"
                   :full-path="workItemFullPath"
                   :work-item="workItem"
                   :group-path="groupPath"
@@ -1288,7 +1299,7 @@ export default {
                 :can-create-note="canCreateNote"
                 :is-discussion-locked="isDiscussionLocked"
                 :is-work-item-confidential="workItem.confidential"
-                :new-comment-template-paths="workItem.commentTemplatesPaths"
+                :new-comment-template-paths="commentTemplatePaths"
                 class="gl-pt-5"
                 :use-h2="!isModalOrDrawer"
                 :small-header-style="isModal"
@@ -1311,6 +1322,7 @@ export default {
         :active-item="activeChildItem"
         :open="isItemSelected"
         :issuable-type="activeChildItemType"
+        :new-comment-template-paths="commentTemplatePaths"
         click-outside-exclude-selector=".issuable-list"
         @close="activeChildItem = null"
         @workItemDeleted="deleteChildItem"

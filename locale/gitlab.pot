@@ -1619,6 +1619,9 @@ msgstr ""
 msgid "%{url} (optional)"
 msgstr ""
 
+msgid "%{userName}'s avatar"
+msgstr ""
+
 msgid "%{user_link} added this OAuth application "
 msgstr ""
 
@@ -1686,6 +1689,9 @@ msgid "%{wildcards_link_start}Wildcards%{wildcards_link_end} such as %{code_tag_
 msgstr ""
 
 msgid "'%{group_name}' has been scheduled for deletion and will be deleted on %{date}."
+msgstr ""
+
+msgid "'%{group_name}' has been scheduled for removal on %{removal_time}."
 msgstr ""
 
 msgid "'%{level}' is not a valid visibility level"
@@ -2418,28 +2424,16 @@ msgstr ""
 msgid "AIAgent|Your agent's system prompt will be applied to the chat input."
 msgstr ""
 
-msgid "AICatalog|A public agent can be made private only if it is not used."
-msgstr ""
-
 msgid "AICatalog|AI Catalog"
 msgstr ""
 
 msgid "AICatalog|Agent"
 msgstr ""
 
-msgid "AICatalog|Agent created successfully."
-msgstr ""
-
 msgid "AICatalog|Agent deleted successfully."
 msgstr ""
 
-msgid "AICatalog|Agent updated successfully."
-msgstr ""
-
 msgid "AICatalog|Agents"
-msgstr ""
-
-msgid "AICatalog|Anyone can view and use the agent without authorization. Only maintainers and owners of this project can edit or delete the agent."
 msgstr ""
 
 msgid "AICatalog|Are you sure you want to delete agent %{name}?"
@@ -2452,9 +2446,6 @@ msgid "AICatalog|Build AI agents and flows to automate repetitive tasks and proc
 msgstr ""
 
 msgid "AICatalog|Choose a memorable name for your AI agent."
-msgstr ""
-
-msgid "AICatalog|Choose who can view and interact with this agent after it is published to the public AI catalog."
 msgstr ""
 
 msgid "AICatalog|Create agent"
@@ -2505,13 +2496,7 @@ msgstr ""
 msgid "AICatalog|New agent"
 msgstr ""
 
-msgid "AICatalog|Only developers, maintainers and owners of this project can view and use the agent. Only maintainers and owners  of this project can edit or delete the agent."
-msgstr ""
-
 msgid "AICatalog|Please consider my background in... When explaining concepts, use... My preferred format for responses is... Always include..."
-msgstr ""
-
-msgid "AICatalog|Private"
 msgstr ""
 
 msgid "AICatalog|Project ID"
@@ -2524,9 +2509,6 @@ msgid "AICatalog|Provide default instructions or context that will be included w
 msgstr ""
 
 msgid "AICatalog|Provide instructions or context that will be included for this run."
-msgstr ""
-
-msgid "AICatalog|Public"
 msgstr ""
 
 msgid "AICatalog|Run"
@@ -2550,12 +2532,6 @@ msgstr ""
 msgid "AICatalog|The agent could not be added. Please try again."
 msgstr ""
 
-msgid "AICatalog|The agent could not be updated. Please try again."
-msgstr ""
-
-msgid "AICatalog|This agent can be made private if it is not used."
-msgstr ""
-
 msgid "AICatalog|This agent specializes in... It can help you with... Best suited for..."
 msgstr ""
 
@@ -2565,16 +2541,10 @@ msgstr ""
 msgid "AICatalog|User Prompt is required."
 msgstr ""
 
-msgid "AICatalog|Visibility level is required."
-msgstr ""
-
 msgid "AICatalog|You are an expert in [domain]. Your communication style is [style]. When helping users, you should always... Your key strengths include... You approach problems by..."
 msgstr ""
 
 msgid "AICatalog|cannot be changed from public to private as it has catalog consumers"
-msgstr ""
-
-msgid "AICatalog|cannot change a released item version"
 msgstr ""
 
 msgid "AICatalog|e.g., Research Assistant, Creative Writer, Code Helper"
@@ -4858,12 +4828,6 @@ msgid "AdminSettings|Enable smartcn custom analyzer: Search"
 msgstr ""
 
 msgid "AdminSettings|Enable the external redirect warning page for job artifacts"
-msgstr ""
-
-msgid "AdminSettings|Enable unique domains by default"
-msgstr ""
-
-msgid "AdminSettings|Enable unique domains by default for Pages sites to avoid cookie sharing between sites under a given namespace."
 msgstr ""
 
 msgid "AdminSettings|Enabled"
@@ -7241,9 +7205,6 @@ msgid "An alert has been resolved in %{project_path}."
 msgstr ""
 
 msgid "An alert has been triggered in %{project_path}."
-msgstr ""
-
-msgid "An anonymous service added this dynamically created OAuth application "
 msgstr ""
 
 msgid "An email notification was recently sent from the admin panel. Please wait %{wait_time_in_words} before attempting to send another message."
@@ -11616,9 +11577,6 @@ msgstr ""
 msgid "Browse files"
 msgstr ""
 
-msgid "Browse files at this commit"
-msgstr ""
-
 msgid "Build a new repository or import existing work."
 msgstr ""
 
@@ -11790,16 +11748,10 @@ msgstr ""
 msgid "BulkImport|Placeholder reassignments completed with errors"
 msgstr ""
 
-msgid "BulkImport|Please re-enter your credentials to reconnect."
-msgstr ""
-
 msgid "BulkImport|Project import history"
 msgstr ""
 
 msgid "BulkImport|Re-import creates a new group and does not sync with the existing group."
-msgstr ""
-
-msgid "BulkImport|Reconnect to instance"
 msgstr ""
 
 msgid "BulkImport|Review results"
@@ -11818,9 +11770,6 @@ msgid "BulkImport|Showing %{start} - %{end} of %{total}"
 msgstr ""
 
 msgid "BulkImport|Some groups are imported without projects."
-msgstr ""
-
-msgid "BulkImport|Something went wrong"
 msgstr ""
 
 msgid "BulkImport|Source"
@@ -15431,12 +15380,6 @@ msgstr ""
 msgid "Commit SHA"
 msgstr ""
 
-msgid "Commit SHA copied to clipboard."
-msgstr ""
-
-msgid "Commit actions"
-msgstr ""
-
 msgid "Commit changes"
 msgstr ""
 
@@ -15582,9 +15525,6 @@ msgid "Compare with previous version"
 msgstr ""
 
 msgid "CompareRevisions|%{source_branch} and %{target_branch} are the same."
-msgstr ""
-
-msgid "CompareRevisions|An error occurred while retrieving target projects."
 msgstr ""
 
 msgid "CompareRevisions|Branches"
@@ -19159,9 +19099,6 @@ msgstr ""
 msgid "Create custom type"
 msgstr ""
 
-msgid "Create dynamic tables and lists powered by GitLab Query Language (GLQL) to track issues, epics, and merge requests in real time."
-msgstr ""
-
 msgid "Create empty repository"
 msgstr ""
 
@@ -20634,6 +20571,12 @@ msgstr ""
 msgid "DastProfiles|Enable Basic Authentication"
 msgstr ""
 
+msgid "DastProfiles|Ensures that the provided paths are always scanned. Set to a comma-separated list of URL paths relative to `DAST_TARGET_URL`. When this is set, `DAST_CRAWL_MAX_DEPTH` defaults to 1. To prevent this, set `DAST_OVERRIDE_MAX_DEPTH: false`."
+msgstr ""
+
+msgid "DastProfiles|Ensures that the provided paths are always scanned. Set to a file path containing a list of URL paths relative to `DAST_TARGET_URL`. The file must be plain text with one path per line. When this is set, `DAST_CRAWL_MAX_DEPTH` defaults to 1. To prevent this, set `DAST_OVERRIDE_MAX_DEPTH: false`."
+msgstr ""
+
 msgid "DastProfiles|Enter URLs in a comma-separated list."
 msgstr ""
 
@@ -20851,12 +20794,6 @@ msgid "DastProfiles|Scan method"
 msgstr ""
 
 msgid "DastProfiles|Scan mode"
-msgstr ""
-
-msgid "DastProfiles|Scan only these paths instead of crawling the whole site. Set to a comma-separated list of URL paths relative to `DAST_TARGET_URL`. When this is set, `DAST_CRAWL_MAX_DEPTH` defaults to 1. To prevent this, set `DAST_OVERRIDE_MAX_DEPTH: false`."
-msgstr ""
-
-msgid "DastProfiles|Scan only these paths instead of crawling the whole site. Set to a file path containing a list of URL paths relative to `DAST_TARGET_URL`. The file must be plain text with one path per line. When this is set, `DAST_CRAWL_MAX_DEPTH` defaults to 1. To prevent this, set `DAST_OVERRIDE_MAX_DEPTH: false`."
 msgstr ""
 
 msgid "DastProfiles|Scanner name"
@@ -24695,6 +24632,9 @@ msgid "Email notifications"
 msgstr ""
 
 msgid "Email patch"
+msgstr ""
+
+msgid "Email reset removed at:"
 msgstr ""
 
 msgid "Email sent"
@@ -28829,9 +28769,6 @@ msgstr ""
 msgid "Get started"
 msgstr ""
 
-msgid "Get started with embedded views"
-msgstr ""
-
 msgid "Get started with error tracking"
 msgstr ""
 
@@ -29007,6 +28944,9 @@ msgid "GitLab Duo Chat with Amazon Q"
 msgstr ""
 
 msgid "GitLab Duo Core is now enabled."
+msgstr ""
+
+msgid "GitLab Duo Pro seats"
 msgstr ""
 
 msgid "GitLab Duo code features"
@@ -30605,6 +30545,9 @@ msgstr ""
 msgid "Group compute minutes were successfully reset."
 msgstr ""
 
+msgid "Group deletion is in progress"
+msgstr ""
+
 msgid "Group description (optional)"
 msgstr ""
 
@@ -30624,6 +30567,12 @@ msgid "Group export requests"
 msgstr ""
 
 msgid "Group export started. A download link will be sent by email and made available on this page."
+msgstr ""
+
+msgid "Group has been already marked for deletion"
+msgstr ""
+
+msgid "Group has not been marked for deletion"
 msgstr ""
 
 msgid "Group import could not be scheduled"
@@ -30759,33 +30708,6 @@ msgid "GroupPage|Group ID: %{id}"
 msgstr ""
 
 msgid "GroupPage|Group settings"
-msgstr ""
-
-msgid "GroupProjectArchiveSettings|An error occurred while archiving the group. Please refresh the page an try again."
-msgstr ""
-
-msgid "GroupProjectArchiveSettings|An error occurred while archiving the project. Please refresh the page an try again."
-msgstr ""
-
-msgid "GroupProjectArchiveSettings|Archive"
-msgstr ""
-
-msgid "GroupProjectArchiveSettings|Archive group"
-msgstr ""
-
-msgid "GroupProjectArchiveSettings|Archive project"
-msgstr ""
-
-msgid "GroupProjectArchiveSettings|How do I archive a group?"
-msgstr ""
-
-msgid "GroupProjectArchiveSettings|How do I archive a project?"
-msgstr ""
-
-msgid "GroupProjectArchiveSettings|Make your group read-only while preserving all data and access to its repository, issues, and merge requests."
-msgstr ""
-
-msgid "GroupProjectArchiveSettings|Make your project read-only while preserving all data and access to its repository, issues, and merge requests."
 msgstr ""
 
 msgid "GroupRoadmap|%{dateWord} – No end date"
@@ -31068,6 +30990,12 @@ msgid "GroupSettings|Applied to all subgroups unless overridden by a group owner
 msgstr ""
 
 msgid "GroupSettings|Auto DevOps pipeline was updated for the group"
+msgstr ""
+
+msgid "GroupSettings|Automatic assignment of GitLab Duo Pro seats"
+msgstr ""
+
+msgid "GroupSettings|Automatically assign newly added billable users to GitLab Duo seats."
 msgstr ""
 
 msgid "GroupSettings|Available only on the top-level group. Applies to all subgroups. Groups already shared with a group outside %{group} are still shared unless removed manually."
@@ -32309,6 +32237,9 @@ msgid_plural "IdentityVerification|%d countries found"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "IdentityVerification|A code has already been sent to this email address. Check your spam folder or enter another email address."
+msgstr ""
+
 msgid "IdentityVerification|A new code has been sent."
 msgstr ""
 
@@ -32340,6 +32271,9 @@ msgid "IdentityVerification|Country or region"
 msgstr ""
 
 msgid "IdentityVerification|Email Verification"
+msgstr ""
+
+msgid "IdentityVerification|Email update is only offered once."
 msgstr ""
 
 msgid "IdentityVerification|Enter a code."
@@ -34101,9 +34035,6 @@ msgid "Internal users cannot be deactivated"
 msgstr ""
 
 msgid "Interval"
-msgstr ""
-
-msgid "Introducing embedded views"
 msgstr ""
 
 msgid "Introducing your DevOps adoption analytics"
@@ -35953,9 +35884,6 @@ msgstr ""
 msgid "Job|Browse"
 msgstr ""
 
-msgid "Job|Build"
-msgstr ""
-
 msgid "Job|Cancel"
 msgstr ""
 
@@ -36014,9 +35942,6 @@ msgid "Job|Job has been erased by %{userLink}"
 msgstr ""
 
 msgid "Job|Keep"
-msgstr ""
-
-msgid "Job|Kind"
 msgstr ""
 
 msgid "Job|Log timestamps in UTC."
@@ -36119,9 +36044,6 @@ msgid "Job|This job is stuck because the project doesn't have any runners online
 msgstr ""
 
 msgid "Job|This job is stuck because you don't have any active runners that can run this job."
-msgstr ""
-
-msgid "Job|Trigger"
 msgstr ""
 
 msgid "Job|Update CI/CD variables"
@@ -41658,9 +41580,6 @@ msgid "No agents available to create workspaces. Please consult %{linkStart}Work
 msgstr ""
 
 msgid "No approvers"
-msgstr ""
-
-msgid "No archived labels"
 msgstr ""
 
 msgid "No artifacts found"
@@ -48700,6 +48619,9 @@ msgstr ""
 msgid "Project access tokens"
 msgstr ""
 
+msgid "Project already deleted"
+msgstr ""
+
 msgid "Project already forked"
 msgstr ""
 
@@ -48752,6 +48674,9 @@ msgid "Project feature"
 msgstr ""
 
 msgid "Project groups"
+msgstr ""
+
+msgid "Project has not been marked for deletion"
 msgstr ""
 
 msgid "Project import requests"
@@ -50676,6 +50601,9 @@ msgstr ""
 msgid "ProtectedBranch|Giving merge rights to a protected branch also gives elevated permissions for certain CI/CD features."
 msgstr ""
 
+msgid "ProtectedBranch|How do I use branch rules?"
+msgstr ""
+
 msgid "ProtectedBranch|Inherited - This setting can be changed at the group level"
 msgstr ""
 
@@ -50713,6 +50641,9 @@ msgid "ProtectedBranch|Protected branch was successfully created"
 msgstr ""
 
 msgid "ProtectedBranch|Protected branches"
+msgstr ""
+
+msgid "ProtectedBranch|Protected branches is moving to %{branch_rules_link_start}Branch rules%{branch_rules_link_end}."
 msgstr ""
 
 msgid "ProtectedBranch|Reject code pushes that change files listed in the CODEOWNERS file."
@@ -50761,6 +50692,9 @@ msgid "ProtectedBranch|What are the security implications?"
 msgstr ""
 
 msgid "ProtectedBranch|You can add only groups that have this project shared. %{learn_more_link}"
+msgstr ""
+
+msgid "ProtectedBranch|You can now manage branch protections, approval rules, and status checks in one place."
 msgstr ""
 
 msgid "ProtectedBranch|default"
@@ -52901,12 +52835,6 @@ msgid "Resolved by %{name}"
 msgstr ""
 
 msgid "Resource link added"
-msgstr ""
-
-msgid "ResourceAccessTokensInstanceSettings|Defines how long, in days, to wait before deleting inactive project and group access tokens. If blank, inactive project and group access tokens are not deleted."
-msgstr ""
-
-msgid "ResourceAccessTokensInstanceSettings|Inactive project and group access token retention period"
 msgstr ""
 
 msgid "ResourceListItem|Scheduled for deletion on %{date}"
@@ -58922,9 +58850,6 @@ msgstr ""
 msgid "Service accounts"
 msgstr ""
 
-msgid "ServiceAccounts|%{email} - unconfirmed"
-msgstr ""
-
 msgid "ServiceAccounts|Add service account"
 msgstr ""
 
@@ -60985,9 +60910,6 @@ msgid "SquashTmIntegration|Squash TM webhook URL"
 msgstr ""
 
 msgid "SquashTmIntegration|Update Squash TM requirements when GitLab issues are modified."
-msgstr ""
-
-msgid "Squashing combines multiple commits into a single commit on merge. This keeps your repository history clean and makes it easier to revert changes."
 msgstr ""
 
 msgid "Stack trace"
@@ -66555,9 +66477,6 @@ msgstr ""
 msgid "Unable to apply suggestions to a deleted line."
 msgstr ""
 
-msgid "Unable to authenticate with the observability service. Please check your configuration and try again."
-msgstr ""
-
 msgid "Unable to build Slack link."
 msgstr ""
 
@@ -68944,9 +68863,6 @@ msgstr ""
 msgid "View commit %{commit_id}"
 msgstr ""
 
-msgid "View commit details"
-msgstr ""
-
 msgid "View commits for tag %{tag}"
 msgstr ""
 
@@ -69600,9 +69516,6 @@ msgstr ""
 msgid "VulnerabilityManagement|Identifier code and URL are required fields"
 msgstr ""
 
-msgid "VulnerabilityManagement|Last checked:"
-msgstr ""
-
 msgid "VulnerabilityManagement|Manually add a vulnerability entry into the vulnerability report."
 msgstr ""
 
@@ -69619,9 +69532,6 @@ msgid "VulnerabilityManagement|Related Jira issues"
 msgstr ""
 
 msgid "VulnerabilityManagement|Requires assessment"
-msgstr ""
-
-msgid "VulnerabilityManagement|Retry"
 msgstr ""
 
 msgid "VulnerabilityManagement|Select a method"
@@ -69697,9 +69607,6 @@ msgid "VulnerabilityManagement|Will not fix or a false-positive"
 msgstr ""
 
 msgid "VulnerabilityManagement|invalid issue link or ID"
-msgstr ""
-
-msgid "VulnerabilityManagement|not available"
 msgstr ""
 
 msgid "VulnerabilityStatusTypes|Confirmed"

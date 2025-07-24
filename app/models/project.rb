@@ -288,6 +288,7 @@ class Project < ApplicationRecord
 
   # Packages
   has_many :packages, class_name: 'Packages::Package'
+  has_many :package_files, through: :packages, class_name: 'Packages::PackageFile'
   # repository_files must be destroyed by ruby code in order to properly remove carrierwave uploads
   has_many :rpm_repository_files,
     inverse_of: :project,
@@ -2951,7 +2952,8 @@ class Project < ApplicationRecord
   end
 
   def self_or_ancestors_archived?
-    archived? || namespace.self_or_ancestors_archived?
+    # We can remove `archived?` once we move the project archival to the `namespaces.archived` column
+    archived? || project_namespace.self_or_ancestors_archived?
   end
 
   def ancestors_archived?
@@ -3450,10 +3452,6 @@ class Project < ApplicationRecord
 
   def work_items_alpha_feature_flag_enabled?
     group&.work_items_alpha_feature_flag_enabled? || Feature.enabled?(:work_items_alpha)
-  end
-
-  def work_items_project_issues_list_feature_flag_enabled?
-    group&.work_items_project_issues_list_feature_flag_enabled? || Feature.enabled?(:work_items_project_issues_list, type: :beta)
   end
 
   def work_item_status_feature_available?
