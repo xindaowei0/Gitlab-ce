@@ -1,0 +1,6 @@
+# This file is included dynamically via rules for rails-next pipeline to override `files` array in cache key definition.
+# This is needed because key:files do not support environment variables in the files array entries
+.ruby-gems-cache:
+  key:
+    files:
+      - Gemfile.next.lock

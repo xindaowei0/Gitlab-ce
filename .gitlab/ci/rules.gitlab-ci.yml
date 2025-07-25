@@ -1063,6 +1063,12 @@
     - <<: *if-default-refs
       changes: *gitaly-patterns
 
+.shared:rules:update-ruby-cache:
+  rules:
+    - <<: *if-merge-train
+      when: never
+    - when: always
+
 ######################
 # Build images rules #
 ######################

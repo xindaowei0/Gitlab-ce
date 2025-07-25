@@ -57,3 +57,20 @@ packages-cleanup:
     - install_gitlab_gem
   script:
     - scripts/packages/automated_cleanup.rb
+
+cache-ruby-gems:
+  extends:
+    - .default-retry
+    - .repo-from-artifacts
+    - .ruby-cache-pull-push
+    - .shared:rules:update-ruby-cache
+  stage: preflight
+  variables:
+    BUNDLE_WITHOUT: ""
+  before_script:
+    - source scripts/utils.sh
+  script:
+    - |
+      echo "Updating gems cache"
+      bundle_install_script
+  allow_failure: true
