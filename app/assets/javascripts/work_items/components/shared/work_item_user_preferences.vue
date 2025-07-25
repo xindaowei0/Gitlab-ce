@@ -9,7 +9,6 @@ import {
 import produce from 'immer';
 import { __, s__ } from '~/locale';
 import { createAlert } from '~/alert';
-import { InternalEvents } from '~/tracking';
 import HelpPopover from '~/vue_shared/components/help_popover.vue';
 import updateWorkItemsDisplaySettings from '~/work_items/graphql/update_user_preferences.mutation.graphql';
 import updateWorkItemListUserPreference from '~/work_items/graphql/update_work_item_list_user_preferences.mutation.graphql';
@@ -28,7 +27,6 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
-  mixins: [InternalEvents.mixin()],
   inject: ['isGroup', 'isSignedIn'],
   i18n: {
     displayOptions: s__('WorkItems|Display options'),
@@ -51,7 +49,6 @@ export default {
     return {
       isDropdownVisible: false,
       isLoading: false,
-      isFieldPreferenceLoading: false,
     };
   },
   computed: {
@@ -79,18 +76,13 @@ export default {
     },
 
     async toggleMetadataDisplaySettings(metadataKey) {
-      if (this.isFieldPreferenceLoading) return;
-
-      const wasHidden = this.hiddenMetadataKeys.includes(metadataKey);
-      const newHiddenKeys = wasHidden
+      const newHiddenKeys = this.hiddenMetadataKeys.includes(metadataKey)
         ? this.hiddenMetadataKeys.filter((key) => key !== metadataKey)
         : [...this.hiddenMetadataKeys, metadataKey];
 
       const input = {
         hiddenMetadataKeys: newHiddenKeys,
       };
-
-      this.isFieldPreferenceLoading = true;
 
       try {
         await this.$apollo.mutate({
@@ -114,37 +106,27 @@ export default {
               },
               (existingData) =>
                 produce(existingData, (draftData) => {
-                  draftData.currentUser.workItemPreferences = {
-                    ...(draftData.currentUser.workItemPreferences ?? {}),
-                    displaySettings: userPreferences.displaySettings,
-                  };
+                  if (draftData?.currentUser?.workItemPreferences) {
+                    draftData.currentUser.workItemPreferences.displaySettings =
+                      userPreferences.displaySettings;
+                  }
                 }),
             );
           },
         });
-
-        if (!wasHidden) {
-          this.trackEvent('work_item_metadata_field_hidden', {
-            property: metadataKey,
-          });
-        }
       } catch (error) {
         createAlert({
           message: __('Something went wrong while saving the preference.'),
           captureError: true,
           error,
         });
-      } finally {
-        this.isFieldPreferenceLoading = false;
       }
     },
 
     async toggleSidePanelPreference() {
-      const isEnabled = this.shouldOpenItemsInSidePanel;
-
       const input = {
         workItemsDisplaySettings: {
-          shouldOpenItemsInSidePanel: !isEnabled,
+          shouldOpenItemsInSidePanel: !this.shouldOpenItemsInSidePanel,
         },
       };
 
@@ -177,10 +159,6 @@ export default {
             );
           },
         });
-
-        if (isEnabled) {
-          this.trackEvent('work_item_drawer_disabled');
-        }
       } catch (error) {
         createAlert({
           message: __('Something went wrong while saving the preference.'),
@@ -226,7 +204,6 @@ export default {
             <gl-toggle
               :value="!hiddenMetadataKeys.includes(metadata.key)"
               :label="metadata.label"
-              :is-loading="isFieldPreferenceLoading"
               class="gl-w-full gl-justify-between"
               label-position="left"
             />

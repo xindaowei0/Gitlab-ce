@@ -10,7 +10,6 @@ import updateWorkItemsDisplaySettings from '~/work_items/graphql/update_user_pre
 import updateWorkItemListUserPreference from '~/work_items/graphql/update_work_item_list_user_preferences.mutation.graphql';
 import getUserWorkItemsDisplaySettingsPreferences from '~/work_items/graphql/get_user_preferences.query.graphql';
 import { WORK_ITEM_LIST_PREFERENCES_METADATA_FIELDS } from '~/work_items/constants';
-import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
 
 Vue.use(VueApollo);
 
@@ -30,14 +29,16 @@ const mockCacheData = {
       __typename: 'UserPreferences',
       workItemsDisplaySettings: { shouldOpenItemsInSidePanel: true },
     },
-    workItemPreferences: null,
+    workItemPreferences: {
+      __typename: 'WorkItemPreferences',
+      displaySettings: { hiddenMetadataKeys: [] },
+    },
   },
 };
 
 describe('WorkItemUserPreferences', () => {
   let wrapper;
   let mockApolloProvider;
-  const { bindInternalEventDocument } = useMockInternalEventsTracking();
 
   // Mock handlers
   const successHandler = jest.fn().mockResolvedValue({
@@ -197,16 +198,6 @@ describe('WorkItemUserPreferences', () => {
           error,
         });
       });
-
-      it('tracks work_item_drawer_disabled event when user disables drawer', async () => {
-        const dropdownItems = findDropdownItems();
-        const sidePanelItem = dropdownItems.at(dropdownItems.length - 1);
-
-        const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
-        sidePanelItem.vm.$emit('action');
-        await waitForPromises();
-        expect(trackEventSpy).toHaveBeenCalledWith('work_item_drawer_disabled', {}, undefined);
-      });
     });
 
     describe('metadata field toggles', () => {
@@ -243,29 +234,6 @@ describe('WorkItemUserPreferences', () => {
         });
       });
 
-      it('prevents multiple clicks from triggering duplicate API calls while loading', async () => {
-        const dropdownItems = findDropdownItems();
-        const firstMetadataItem = dropdownItems.at(0);
-        const secondMetadataItem = dropdownItems.at(1);
-
-        firstMetadataItem.vm.$emit('action');
-        secondMetadataItem.vm.$emit('action'); // Should be ignored while loading
-
-        await waitForPromises();
-
-        // Verify only one API call was made
-        expect(namespacePreferencesHandler).toHaveBeenCalledTimes(1);
-
-        // Verify cache was updated correctly (only once)
-        const updatedCacheData = mockApolloProvider.clients.defaultClient.cache.readQuery({
-          query: getUserWorkItemsDisplaySettingsPreferences,
-          variables: { namespace: 'gitlab-org/gitlab' },
-        });
-
-        expect(updatedCacheData.currentUser.workItemPreferences.displaySettings).toEqual({
-          hiddenMetadataKeys: ['assignee'],
-        });
-      });
       it('handles namespace preference errors gracefully', async () => {
         const error = new Error('Network error');
         const errorHandler = jest.fn().mockRejectedValue(error);
@@ -296,23 +264,6 @@ describe('WorkItemUserPreferences', () => {
         const metadataToggles = allToggles;
 
         expect(metadataToggles).toHaveLength(expectedGroupFields.length + 1);
-      });
-
-      it('tracks work_item_metadata_field_hidden event when user hides field', async () => {
-        const dropdownItems = findDropdownItems();
-        const firstMetadataItem = dropdownItems.at(0);
-
-        firstMetadataItem.vm.$emit('action');
-        await waitForPromises();
-
-        const { trackEventSpy } = bindInternalEventDocument(document.body);
-        expect(trackEventSpy).toHaveBeenCalledWith(
-          'work_item_metadata_field_hidden',
-          {
-            property: 'assignee',
-          },
-          undefined,
-        );
       });
     });
   });
