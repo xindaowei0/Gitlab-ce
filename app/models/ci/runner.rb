@@ -105,12 +105,12 @@ module Ci
 
     # currently we have only 1 namespace assigned, but order is here for consistency
     has_one :owner_runner_namespace, -> { order(:id) }, class_name: 'Ci::RunnerNamespace'
-    has_one :owner_runner_project, -> { order(:id) }, class_name: 'Ci::RunnerProject'
 
     has_one :last_build, -> { order('id DESC') }, class_name: 'Ci::Build'
 
     belongs_to :creator, class_name: 'User', optional: true
 
+    before_validation :ensure_organization_id, on: :update
     before_save :ensure_token
     after_destroy :cleanup_runner_queue
 
@@ -228,10 +228,8 @@ module Ci
         .project_type
     end
 
-    # Never contacted runners (NULL contacted_at) appear first when sorting ascending
-    scope :order_contacted_at_asc, -> { order(arel_table[:contacted_at].asc.nulls_first) }
-    # Never contacted runners (NULL contacted_at) appear last when sorting descending
-    scope :order_contacted_at_desc, -> { order(arel_table[:contacted_at].desc.nulls_last) }
+    scope :order_contacted_at_asc, -> { order(contacted_at: :asc) }
+    scope :order_contacted_at_desc, -> { order(contacted_at: :desc) }
     scope :order_created_at_asc, -> { order(created_at: :asc) }
     scope :order_created_at_desc, -> { order(created_at: :desc) }
     scope :order_token_expires_at_asc, -> { order(token_expires_at: :asc) }
@@ -240,11 +238,14 @@ module Ci
     scope :with_tags, -> { preload(:tags) }
     scope :with_creator, -> { preload(:creator) }
 
+    scope :with_encrypted_tokens, ->(token_values) do
+      where(token_encrypted: Array.wrap(token_values))
+    end
+
     scope :with_api_entity_associations, -> { preload(:creator) }
 
     validate :tag_constraints
     validates :sharding_key_id, presence: true, unless: :instance_type?
-    validates :organization_id, presence: true, on: [:create, :update], unless: :instance_type?
     validates :name, length: { maximum: 256 }, if: :name_changed?
     validates :description, length: { maximum: 1024 }, if: :description_changed?
     validates :access_level, presence: true
@@ -253,7 +254,6 @@ module Ci
 
     validate :no_projects, unless: :project_type?
     validate :no_sharding_key_id, if: :instance_type?
-    validate :no_organization_id, if: :instance_type?
     validate :no_groups, unless: :group_type?
     validate :any_project, if: :project_type?
     validate :exactly_one_group, if: :group_type?
@@ -420,14 +420,16 @@ module Ci
     def owner
       case runner_type
       when 'instance_type'
-        memoize_owner { ::User.find_by_id(creator_id) }
+        ::User.find_by_id(creator_id)
       when 'group_type'
-        persisted? ? memoize_owner { owner_runner_namespace&.namespace } : runner_namespaces.first&.namespace
+        runner_namespaces.first&.namespace
       when 'project_type'
         # If runner projects are not yet saved (e.g. when calculating `routable_token`), use in-memory collection
-        persisted? ? memoize_owner { owner_runner_project&.project } : runner_projects.first&.project
+        candidates = persisted? ? runner_projects.order(:id) : runner_projects
+        candidates.first&.project
       end
     end
+    strong_memoize_attr :owner
 
     def belongs_to_one_project?
       runner_projects.one?
@@ -623,6 +625,12 @@ module Ci
         .min&.from_now
     end
 
+    def ensure_organization_id
+      return unless instance_type? || owner.present?
+
+      self.organization_id = instance_type? ? nil : owner.organization_id
+    end
+
     def cleanup_runner_queue
       ::Gitlab::Workhorse.cleanup_key(runner_queue_key)
     end
@@ -656,10 +664,6 @@ module Ci
       errors.add(:runner, 'cannot have sharding_key_id assigned') if sharding_key_id
     end
 
-    def no_organization_id
-      errors.add(:runner, 'cannot have organization_id assigned') if organization_id
-    end
-
     def no_projects
       errors.add(:runner, 'cannot have projects assigned') if runner_projects.any?
     end
@@ -691,12 +695,6 @@ module Ci
       return REGISTRATION_RUNNER_TOKEN_PREFIX if registration_token_registration_type?
 
       CREATED_RUNNER_TOKEN_PREFIX
-    end
-
-    def memoize_owner
-      strong_memoize(:owner) do # rubocop: disable Gitlab/StrongMemoizeAttr -- need to memoize with conditions
-        yield
-      end
     end
   end
 end

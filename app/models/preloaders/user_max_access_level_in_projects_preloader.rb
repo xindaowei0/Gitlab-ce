@@ -6,11 +6,11 @@ module Preloaders
   class UserMaxAccessLevelInProjectsPreloader
     def initialize(projects, user)
       @projects = if projects.is_a?(Array)
-                    Project.id_in(projects)
+                    Project.where(id: projects)
                   else
                     # Push projects base query in to a sub-select to avoid
                     # table name clashes. Performs better than aliasing.
-                    Project.id_in(projects.subquery(:id))
+                    Project.where(id: projects.subquery(:id))
                   end
 
       @user = user

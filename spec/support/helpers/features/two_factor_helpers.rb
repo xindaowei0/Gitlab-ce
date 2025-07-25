@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # These helpers allow you to manage and register
-# WebAuthn devices
+# U2F and WebAuthn devices
 #
 # Usage:
 #   describe "..." do
@@ -27,20 +27,6 @@ module Features
       click_on 'Manage two-factor authentication'
       expect(page).to have_content("Set up new device")
       wait_for_requests
-    end
-
-    # Register OTP authenticator via UI
-    def otp_authenticator_registration(pin, password = nil)
-      click_button _('Register authenticator')
-      fill_in 'current_password', with: password if password
-      fill_in 'pin_code', with: pin
-      click_button _('Register with two-factor app')
-    end
-
-    def otp_authenticator_registration_and_copy_codes(pin, password = nil)
-      otp_authenticator_registration(pin, password)
-      click_button _('Copy codes')
-      click_link _('Proceed')
     end
 
     # Registers webauthn device via UI

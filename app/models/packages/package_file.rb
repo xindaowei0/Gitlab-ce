@@ -62,12 +62,12 @@ class Packages::PackageFile < ApplicationRecord
   end
 
   scope :for_rubygem_with_file_name, ->(project, file_name) do
-    joins(:package).merge(::Packages::Rubygems::Package.for_projects(project)).with_file_name(file_name)
+    joins(:package).merge(project.packages.rubygems).with_file_name(file_name)
   end
 
   scope :for_helm_with_channel, ->(project, channel) do
     joins(:package)
-      .merge(::Packages::Helm::Package.for_projects(project).installable)
+      .merge(project.packages.helm.installable)
       .joins(:helm_file_metadatum)
       .where(packages_helm_file_metadata: { channel: channel })
       .installable
@@ -124,8 +124,6 @@ class Packages::PackageFile < ApplicationRecord
     joins(:conan_file_metadatum)
       .where(packages_conan_file_metadata: { package_revision_id: nil })
   end
-
-  scope :for_projects, ->(project_ids) { where(project_id: project_ids) }
 
   def self.most_recent!
     recent.first!

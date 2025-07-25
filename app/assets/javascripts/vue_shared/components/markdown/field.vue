@@ -139,11 +139,6 @@ export default {
       required: false,
       default: false,
     },
-    editorAiActions: {
-      type: Array,
-      required: false,
-      default: () => [],
-    },
   },
   data() {
     return {
@@ -265,8 +260,6 @@ export default {
         emojis: this.enableAutocomplete,
         members: this.enableAutocomplete,
         issues: this.enableAutocomplete,
-        issuesAlternative: this.enableAutocomplete,
-        workItems: this.enableAutocomplete,
         mergeRequests: this.enableAutocomplete,
         epics: this.enableAutocomplete,
         milestones: this.enableAutocomplete,
@@ -369,7 +362,6 @@ export default {
     :data-uploads-path="uploadsPath"
   >
     <markdown-header
-      :editor-ai-actions="editorAiActions"
       :preview-markdown="previewMarkdown"
       :line-content="lineContent"
       :can-suggest="canSuggest"

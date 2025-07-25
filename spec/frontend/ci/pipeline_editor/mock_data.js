@@ -1,4 +1,5 @@
 import { CI_CONFIG_STATUS_INVALID, CI_CONFIG_STATUS_VALID } from '~/ci/pipeline_editor/constants';
+import { unwrapStagesWithNeeds } from '~/ci/pipeline_details/utils/unwrapping_utils';
 import { DOCS_URL_IN_EE_DIR } from 'jh_else_ce/lib/utils/url_utility';
 
 export const commonOptions = {
@@ -116,7 +117,7 @@ const mockJobFields = {
   when: 'on_success',
   only: { refs: ['branches', 'tags'], __typename: 'CiJobLimitType' },
   except: null,
-  needs: [{ name: 'test', __typename: 'CiConfigNeed' }],
+  needs: { nodes: [], __typename: 'CiConfigNeedConnection' },
   __typename: 'CiConfigJob',
 };
 
@@ -148,107 +149,97 @@ export const mockIncludes = [
   },
 ];
 
-// Mock result of the graphql mutation at:
-// app/assets/javascripts/ci/pipeline_editor/graphql/mutations/ci_lint.mutation.graphql
-export const mockCiLintMutationResponse = {
+// Mock result of the graphql query at:
+// app/assets/javascripts/ci/pipeline_editor/graphql/queries/ci_config.graphql
+export const mockCiConfigQueryResponse = {
   data: {
-    ciLint: {
-      config: {
-        errors: [],
-        warnings: [],
-        includes: mockIncludes,
-        mergedYaml: mockCiYml,
-        status: CI_CONFIG_STATUS_VALID,
-        stages: [
+    ciConfig: {
+      errors: [],
+      includes: mockIncludes,
+      mergedYaml: mockCiYml,
+      status: CI_CONFIG_STATUS_VALID,
+      stages: {
+        __typename: 'CiConfigStageConnection',
+        nodes: [
           {
             name: 'test',
-            groups: [
-              {
-                id: 'group-1',
-                name: 'job_test_1',
-                size: 1,
-                jobs: [
-                  {
-                    ...mockJobFields,
-                    name: 'job_test_1',
-                    script: ['echo "test 1"'],
-                    stage: 'test',
-                    __typename: 'CiConfigJobV2',
+            groups: {
+              nodes: [
+                {
+                  id: 'group-1',
+                  name: 'job_test_1',
+                  size: 1,
+                  jobs: {
+                    nodes: [
+                      {
+                        name: 'job_test_1',
+                        script: ['echo "test 1"'],
+                        ...mockJobFields,
+                      },
+                    ],
+                    __typename: 'CiConfigJobConnection',
                   },
-                ],
-                __typename: 'CiConfigGroupV2',
-              },
-              {
-                id: 'group-2',
-                name: 'job_test_2',
-                size: 1,
-                jobs: [
-                  {
-                    name: 'job_test_2',
-                    script: ['echo "test 2"'],
-                    stage: 'test',
-                    ...mockJobFields,
-                    __typename: 'CiConfigJobV2',
+                  __typename: 'CiConfigGroup',
+                },
+                {
+                  id: 'group-2',
+                  name: 'job_test_2',
+                  size: 1,
+                  jobs: {
+                    nodes: [
+                      {
+                        name: 'job_test_2',
+                        script: ['echo "test 2"'],
+                        ...mockJobFields,
+                      },
+                    ],
+                    __typename: 'CiConfigJobConnection',
                   },
-                ],
-                __typename: 'CiConfigGroupV2',
-              },
-            ],
-            __typename: 'CiConfigStageV2',
+                  __typename: 'CiConfigGroup',
+                },
+              ],
+              __typename: 'CiConfigGroupConnection',
+            },
+            __typename: 'CiConfigStage',
           },
           {
             name: 'build',
-            groups: [
-              {
-                name: 'job_build',
-                size: 1,
-                jobs: [
-                  {
-                    name: 'job_build',
-                    script: ['echo "build"'],
-                    stage: 'build',
-                    ...mockJobFields,
-                    __typename: 'CiConfigJobV2',
+            groups: {
+              nodes: [
+                {
+                  name: 'job_build',
+                  size: 1,
+                  jobs: {
+                    nodes: [
+                      {
+                        name: 'job_build',
+                        script: ['echo "build"'],
+                        ...mockJobFields,
+                      },
+                    ],
+                    __typename: 'CiConfigJobConnection',
                   },
-                ],
-                __typename: 'CiConfigGroupV2',
-              },
-            ],
-
-            __typename: 'CiConfigStageV2',
+                  __typename: 'CiConfigGroup',
+                },
+              ],
+              __typename: 'CiConfigGroupConnection',
+            },
+            __typename: 'CiConfigStage',
           },
         ],
-        __typename: 'CiConfigV2',
       },
-      errors: [],
+      __typename: 'CiConfig',
     },
   },
 };
 
-export const mockMergedConfig = (mergedConfig) => {
-  const { config } = mockCiLintMutationResponse.data.ciLint;
+export const mergeUnwrappedCiConfig = (mergedConfig) => {
+  const { ciConfig } = mockCiConfigQueryResponse.data;
   return {
-    ...config,
+    ...ciConfig,
+    stages: unwrapStagesWithNeeds(ciConfig.stages.nodes),
     ...mergedConfig,
   };
-};
-
-export const ciLintErrorResponse = {
-  data: {
-    ciLint: {
-      config: {
-        errors: ['header:spec:inputs:app_target_region config contains unknown keys: required'],
-        warnings: [],
-        includes: null,
-        mergedYaml: null,
-        status: 'INVALID',
-        stages: [],
-        __typename: 'CiConfigV2',
-      },
-      errors: [],
-      __typename: 'CiLintPayload',
-    },
-  },
 };
 
 export const mockCommitShaResults = {
@@ -501,16 +492,6 @@ export const mockCommitCreateResponseNewEtag = {
         sha: mockCommitNextSha,
       },
       commitPipelinePath: '/api/graphql:pipelines/sha/550ceace1acd373c84d02bd539cb9d4614f786db',
-    },
-  },
-};
-
-export const mockCurrentBranchResponse = {
-  workBranches: {
-    __typename: 'BranchList',
-    current: {
-      __typename: 'WorkBranch',
-      name: mockDefaultBranch,
     },
   },
 };
