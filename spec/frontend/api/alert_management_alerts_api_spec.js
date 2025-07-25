@@ -1,3 +1,5 @@
+// test
+
 import MockAdapter from 'axios-mock-adapter';
 import * as alertManagementAlertsApi from '~/api/alert_management_alerts_api';
 import axios from '~/lib/utils/axios_utils';

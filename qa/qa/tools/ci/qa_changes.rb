@@ -83,6 +83,12 @@ module QA
           only_spec_changes? && mr_diff.all? { |change| change[:deleted_file] }
         end
 
+        def only_non_e2e_test_changes?
+          return false if mr_diff.empty?
+
+          mr_diff.all? { |change| change[:path].start_with?("spec/", "ee/spec/") }
+        end
+
         private
 
         # @return [Array]

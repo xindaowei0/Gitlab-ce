@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+# another test
+
 require 'fast_spec_helper'
 require 'rspec-parameterized'
 
