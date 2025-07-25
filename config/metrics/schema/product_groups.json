@@ -73,7 +73,6 @@
     "tenant_scale",
     "utilization",
     "ux_paper_cuts",
-    "vulnerability_research",
-    "workflow_catalog"
+    "vulnerability_research"
   ]
 }
