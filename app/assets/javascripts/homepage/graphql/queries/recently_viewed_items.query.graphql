@@ -1,20 +1,17 @@
 query RecentlyViewedItems {
   currentUser {
     id
-    recentlyViewedItems {
-      viewedAt
-      item {
-        ... on Issue {
-          id
-          title
-          webUrl
-        }
-        ... on MergeRequest {
-          id
-          title
-          webUrl
-        }
-      }
+    recentlyViewedIssues {
+      id
+      title
+      webUrl
+      updatedAt
+    }
+    recentlyViewedMergeRequests {
+      id
+      title
+      webUrl
+      updatedAt
     }
   }
 }

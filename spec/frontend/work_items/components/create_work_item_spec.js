@@ -881,22 +881,22 @@ describe('Create work item component', () => {
   });
 
   describe('form buttons', () => {
-    it('shows buttons on right and sticky when isModal', async () => {
-      createComponent({ props: { isModal: true } });
+    it('shows buttons on right and sticky when stickyFormSubmit', async () => {
+      createComponent({ props: { stickyFormSubmit: true } });
       await waitForPromises();
 
       expect(findFormButtons().classes('gl-sticky')).toBe(true);
-      expect(findFormButtons().classes('gl-justify-between')).toBe(true);
+      expect(findFormButtons().classes('gl-items-end')).toBe(true);
       expect(findFormButtons().findAllComponents(GlButton).at(0).text()).toBe('Cancel');
       expect(findFormButtons().findAllComponents(GlButton).at(1).text()).toBe('Create epic');
     });
 
-    it('shows buttons on left and sticky when not isModal', async () => {
-      createComponent({ props: { isModal: false } });
+    it('shows buttons on left and inside the grid when not stickyFormSubmit', async () => {
+      createComponent({ props: { stickyFormSubmit: false } });
       await waitForPromises();
 
-      expect(findFormButtons().classes('gl-sticky')).toBe(true);
-      expect(findFormButtons().classes('gl-justify-between')).toBe(true);
+      expect(findFormButtons().classes('gl-sticky')).toBe(false);
+      expect(findFormButtons().classes('gl-items-end')).toBe(false);
       expect(findFormButtons().findAllComponents(GlButton).at(0).text()).toBe('Create epic');
       expect(findFormButtons().findAllComponents(GlButton).at(1).text()).toBe('Cancel');
     });

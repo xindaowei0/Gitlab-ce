@@ -579,8 +579,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
           :create_build, :read_build, :update_build, :cancel_build, :admin_build, :destroy_build,
           :create_pipeline_schedule, :read_pipeline_schedule_variables, :update_pipeline_schedule, :admin_pipeline_schedule, :destroy_pipeline_schedule,
           :create_environment, :read_environment, :update_environment, :admin_environment, :destroy_environment,
-          :create_deployment, :read_deployment, :update_deployment, :admin_deployment, :destroy_deployment,
-          :read_resource_group, :update_resource_group
+          :create_deployment, :read_deployment, :update_deployment, :admin_deployment, :destroy_deployment
         ]
 
         expect_disallowed(*builds_permissions)
@@ -594,10 +593,10 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         project.project_feature.update!(builds_access_level: ProjectFeature::PRIVATE)
       end
 
-      it 'disallows pipeline, commit_status, and build permissions' do
+      it 'disallows pipeline and commit_status permissions' do
         builds_permissions = [
           :create_pipeline, :update_pipeline, :cancel_pipeline, :admin_pipeline, :destroy_pipeline,
-          :create_commit_status, :update_build, :admin_build, :destroy_commit_status
+          :create_commit_status, :update_commit_status, :admin_commit_status, :destroy_commit_status
         ]
 
         expect_disallowed(*builds_permissions)
@@ -614,8 +613,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         :create_environment, :read_environment, :update_environment, :admin_environment, :destroy_environment,
         :create_cluster, :read_cluster, :update_cluster, :admin_cluster,
         :create_deployment, :read_deployment, :update_deployment, :admin_deployment, :destroy_deployment,
-        :download_code, :build_download_code, :read_code,
-        :read_resource_group, :update_resource_group
+        :download_code, :build_download_code, :read_code
       ]
     end
 

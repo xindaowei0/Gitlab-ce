@@ -49,7 +49,7 @@ The table below provides an overview of all available query fields and their spe
 | --------------------------------------- | -------------------------------------------- | ------------------------- | ------------- |
 | [Approved by user](#approved-by-user)   | `approver`, `approvedBy`, `approvers`        | `=`, `!=`                 | Merge requests |
 | [Assignees](#assignees)                 | `assignee`, `assignees`                      | `=`, `in`, `!=`           | Issues, merge requests |
-| [Author](#author)                       | `author`                                     | `=`, `in`, `!=`           | Issues, epics, merge requests |
+| [Author](#author)                       | `author`                                     | `=`, `!=`                 | Issues, epics, merge requests |
 | [Cadence](#cadence)                     | `cadence`                                    | `=`, `in`                 | Issues        |
 | [Closed at](#closed-at)                 | `closed`, `closedAt`                         | `=`, `>`, `<`, `>=`, `<=` | Issues        |
 | [Confidential](#confidential)           | `confidential`                               | `=`, `!=`                 | Issues, epics |
@@ -84,7 +84,6 @@ The table below provides an overview of all available query fields and their spe
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/491246) in GitLab 17.8.
 - Aliases `approvedBy` and `approvers` [introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/merge_requests/137) in GitLab 18.0.
-- Support for `Nullable` values [introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/merge_requests/221) in GitLab 18.3.
 
 {{< /history >}}
 
@@ -95,7 +94,6 @@ The table below provides an overview of all available query fields and their spe
 - `String`
 - `User` (for example, `@username`)
 - `List` (containing `String` or `User` values)
-- `Nullable` (either of `null`, `none`, or `any`)
 
 **Examples**:
 
@@ -103,12 +101,6 @@ The table below provides an overview of all available query fields and their spe
 
   ```plaintext
   type = MergeRequest and approver = (currentUser(), @johndoe)
-  ```
-
-- List all merge requests that are not yet approved
-
-  ```plaintext
-  type = MergeRequest and approver = none
   ```
 
 ### Assignees
@@ -169,7 +161,6 @@ The table below provides an overview of all available query fields and their spe
 {{< history >}}
 
 - Support for querying epics by author [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/192680) in GitLab 18.1.
-- Support for `in` operator [introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/merge_requests/221) in GitLab 18.3.
 
 {{< /history >}}
 
@@ -179,11 +170,6 @@ The table below provides an overview of all available query fields and their spe
 
 - `String`
 - `User` (for example, `@username`)
-- `List` (containing `String` or `User` values)
-
-**Additional details:**
-
-- The `in` operator is not supported for `MergeRequest` types.
 
 **Examples**:
 
@@ -191,12 +177,6 @@ The table below provides an overview of all available query fields and their spe
 
   ```plaintext
   author = @johndoe
-  ```
-
-- List all epics where author is either `@johndoe` or `@janedoe`:
-
-  ```plaintext
-  type = Epic and author in (@johndoe, @janedoe)
   ```
 
 - List all merge requests where author is `@johndoe`:
@@ -556,12 +536,6 @@ The table below provides an overview of all available query fields and their spe
   ```
 
 ### Health status
-
-{{< details >}}
-
-- Tier: Ultimate
-
-{{< /details >}}
 
 {{< history >}}
 
@@ -1258,10 +1232,10 @@ for example, `fields: title, state, health, epic, milestone, weight, updated`.
 | Description      | `description`                         | Issues, epics, merge requests | Display the description of the object |
 | Draft            | `draft`                               | Merge requests                | Display `Yes` or `No` indicating whether the merge request is in draft state |
 | Due date         | `due`, `dueDate`                      | Issues, epics                 | Display time until the object is due |
-| Epic             | `epic`                                | Issues                        | Display a link to the epic for the issue. Available in the Premium and Ultimate tier |
-| Health status    | `health`, `healthStatus`              | Issues                        | Display a badge indicating the health status of the object. Available in the Ultimate tier |
+| Epic             | `epic`                                | Issues                        | Display a link to the epic for the issue. Available for Premium and Ultimate tiers |
+| Health status    | `health`, `healthStatus`              | Issues                        | Display a badge indicating the health status of the object |
 | ID               | `id`                                  | Issues, epics, merge requests | Display the ID of the object |
-| Iteration        | `iteration`                           | Issues                        | Display the iteration associated with the object. Available in the Premium and Ultimate tier |
+| Iteration        | `iteration`                           | Issues                        | Display the iteration associated with the object. Available for Premium and Ultimate tiers |
 | Labels           | `label`, `labels`                     | Issues, epics, merge requests | Display labels associated with the object. Can accept parameters to filter specific labels, for example `labels("workflow::*", "backend")` |
 | Last comment     | `lastComment`                         | Issues, epics, merge requests | Display the last comment made on the object |
 | Merged at        | `merged`, `mergedAt`                  | Merge requests                | Display time since the merge request was merged |

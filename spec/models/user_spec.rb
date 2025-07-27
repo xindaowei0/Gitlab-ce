@@ -198,20 +198,14 @@ RSpec.describe User, feature_category: :user_profile do
     it { is_expected.to delegate_method(:organization).to(:user_detail).with_prefix.allow_nil }
     it { is_expected.to delegate_method(:organization=).to(:user_detail).with_arguments(:args).with_prefix.allow_nil }
 
+    it { is_expected.to delegate_method(:email_reset_offered_at).to(:user_detail).allow_nil }
+    it { is_expected.to delegate_method(:email_reset_offered_at=).to(:user_detail).with_arguments(:args).allow_nil }
+
     it { is_expected.to delegate_method(:project_authorizations_recalculated_at).to(:user_detail).allow_nil }
     it { is_expected.to delegate_method(:project_authorizations_recalculated_at=).to(:user_detail).with_arguments(:args).allow_nil }
 
     it { is_expected.to delegate_method(:bot_namespace).to(:user_detail).allow_nil }
     it { is_expected.to delegate_method(:bot_namespace=).to(:user_detail).with_arguments(:args).allow_nil }
-
-    it { is_expected.to delegate_method(:email_otp).to(:user_detail).allow_nil }
-    it { is_expected.to delegate_method(:email_otp=).to(:user_detail).with_arguments(:args).allow_nil }
-    it { is_expected.to delegate_method(:email_otp_required_after).to(:user_detail).allow_nil }
-    it { is_expected.to delegate_method(:email_otp_required_after=).to(:user_detail).with_arguments(:args).allow_nil }
-    it { is_expected.to delegate_method(:email_otp_last_sent_at).to(:user_detail).allow_nil }
-    it { is_expected.to delegate_method(:email_otp_last_sent_at=).to(:user_detail).with_arguments(:args).allow_nil }
-    it { is_expected.to delegate_method(:email_otp_last_sent_to).to(:user_detail).allow_nil }
-    it { is_expected.to delegate_method(:email_otp_last_sent_to=).to(:user_detail).with_arguments(:args).allow_nil }
   end
 
   describe 'associations' do
@@ -2748,6 +2742,20 @@ RSpec.describe User, feature_category: :user_profile do
         user.remember_me!
 
         expect(user.remember_created_at).to be_nil
+      end
+
+      context 'when session_expire_from_init FF is disabled' do
+        before do
+          stub_feature_flags(session_expire_from_init: false)
+        end
+
+        it 'sets rememberable attributes' do
+          expect(user.remember_created_at).to be_nil
+
+          user.remember_me!
+
+          expect(user.remember_created_at).not_to be_nil
+        end
       end
     end
   end
@@ -6560,12 +6568,11 @@ RSpec.describe User, feature_category: :user_profile do
   end
 
   describe '#assigned_open_merge_requests_count' do
-    subject { user.assigned_open_merge_requests_count(force: true, cached_only: cached_only) }
+    subject { user.assigned_open_merge_requests_count(force: true) }
 
     let_it_be_with_refind(:user) { create(:user) }
     let_it_be_with_refind(:project) { create(:project, :public) }
     let_it_be_with_refind(:archived_project) { create(:project, :public, :archived) }
-    let(:cached_only) { false }
 
     it 'returns number of open merge requests from non-archived projects' do
       create(:merge_request, source_project: project, author: user, assignees: [user])
@@ -6573,14 +6580,6 @@ RSpec.describe User, feature_category: :user_profile do
       create(:merge_request, source_project: archived_project, author: user, assignees: [user])
 
       is_expected.to eq 1
-    end
-
-    context 'when fetching only cached' do
-      let(:cached_only) { true }
-
-      it 'returns nil' do
-        is_expected.to be_nil
-      end
     end
 
     context 'when merge_request_dashboard_author_or_assignee feature flag is enabled' do
@@ -6603,69 +6602,16 @@ RSpec.describe User, feature_category: :user_profile do
         is_expected.to eq 3
       end
     end
-
-    context 'when the query times out' do
-      context 'with ActiveRecord::StatementTimeout' do
-        before do
-          finder_double = instance_double(MergeRequestsFinder)
-          allow(MergeRequestsFinder).to receive(:new).and_return(finder_double)
-          allow(finder_double).to receive_message_chain(:execute, :count)
-            .and_raise(ActiveRecord::StatementTimeout)
-        end
-
-        it 'logs the error' do
-          expect(Gitlab::AppLogger).to receive(:error).with(
-            hash_including(
-              message: 'Timeout counting assigned merge requests',
-              user_id: user.id,
-              error: anything
-            )
-          )
-
-          user.assigned_open_merge_requests_count
-        end
-
-        it 'returns nil' do
-          is_expected.to be_nil
-        end
-      end
-
-      context 'with ActiveRecord::QueryCanceled' do
-        before do
-          finder_double = instance_double(MergeRequestsFinder)
-          allow(MergeRequestsFinder).to receive(:new).and_return(finder_double)
-          allow(finder_double).to receive_message_chain(:execute, :count)
-            .and_raise(ActiveRecord::QueryCanceled)
-        end
-
-        it 'logs the error' do
-          expect(Gitlab::AppLogger).to receive(:error).with(
-            hash_including(
-              message: 'Timeout counting assigned merge requests',
-              user_id: user.id,
-              error: anything
-            )
-          )
-
-          user.assigned_open_merge_requests_count
-        end
-
-        it 'returns nil' do
-          is_expected.to be_nil
-        end
-      end
-    end
   end
 
   describe '#review_requested_open_merge_requests_count' do
-    subject { user.review_requested_open_merge_requests_count(force: true, cached_only: cached_only) }
+    subject { user.review_requested_open_merge_requests_count(force: true) }
 
     let_it_be_with_refind(:user) { create(:user) }
     let_it_be_with_refind(:project) { create(:project, :public) }
     let_it_be_with_refind(:archived_project) { create(:project, :public, :archived) }
 
     let_it_be_with_refind(:mr) { create(:merge_request, source_project: project, author: user, reviewers: [user]) }
-    let(:cached_only) { false }
 
     before_all do
       create(:merge_request, :closed, source_project: project, author: user, reviewers: [user])
@@ -6674,14 +6620,6 @@ RSpec.describe User, feature_category: :user_profile do
 
     it 'returns number of open merge requests from non-archived projects' do
       is_expected.to eq 1
-    end
-
-    context 'when fetching only cached' do
-      let(:cached_only) { true }
-
-      it 'returns nil' do
-        is_expected.to be_nil
-      end
     end
 
     context 'when merge_request_dashboard feature flag is enabled' do

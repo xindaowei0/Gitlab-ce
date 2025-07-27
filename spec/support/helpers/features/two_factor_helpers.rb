@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # These helpers allow you to manage and register
-# WebAuthn devices
+# U2F and WebAuthn devices
 #
 # Usage:
 #   describe "..." do

@@ -175,9 +175,6 @@ ci_runner_taggings:
   - table: tags
     column: tag_id
     on_delete: async_delete
-  - table: organizations
-    column: organization_id
-    on_delete: async_delete
 ci_runner_taggings_group_type:
   - table: namespaces
     column: sharding_key_id
@@ -439,8 +436,8 @@ notes:
   - table: vulnerabilities
     column: noteable_id
     conditions:
-    - column: noteable_type
-      value: Vulnerability
+      - column: noteable_type
+        value: Vulnerability
     on_delete: async_delete
 notification_settings:
   - table: users
@@ -661,14 +658,6 @@ sbom_sources:
   - table: organizations
     column: organization_id
     on_delete: async_delete
-security_categories:
-  - table: namespaces
-    column: namespace_id
-    on_delete: async_delete
-security_inventory_filters:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
 security_scans:
   - table: p_ci_builds
     column: build_id
@@ -706,6 +695,12 @@ user_details:
   - table: namespaces
     column: enterprise_group_id
     on_delete: async_nullify
+virtual_registries_container_cache_entries:
+  - table: virtual_registries_container_upstreams
+    column: upstream_id
+    on_delete: update_column_to
+    target_column: status
+    target_value: 2
 virtual_registries_packages_maven_cache_entries:
   - table: virtual_registries_packages_maven_upstreams
     column: upstream_id
@@ -845,9 +840,6 @@ vulnerability_occurrences:
 vulnerability_partial_scans:
   - table: projects
     column: project_id
-    on_delete: async_delete
-  - table: p_ci_pipelines
-    column: pipeline_id
     on_delete: async_delete
 vulnerability_reads:
   - table: cluster_agents
