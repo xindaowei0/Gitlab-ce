@@ -105,6 +105,7 @@ export default class EditBlob {
     }
 
     this.initFilepathForm();
+    this.initDynamicHeight();
     this.editor.focus();
 
     form.addEventListener('submit', async (event) => {
@@ -132,6 +133,33 @@ export default class EditBlob {
         this.editor.unuse(this.markdownExtensions);
       }
     });
+  }
+
+  initDynamicHeight() {
+    this.editorElement = document.getElementById('editor');
+    this.setEditorHeight();
+
+    this.resizeObserver = new ResizeObserver(() => {
+      this.setEditorHeight();
+    });
+    this.resizeObserver.observe(document.documentElement);
+  }
+
+  setEditorHeight() {
+    if (!this.editorElement) return;
+
+    const contentWrapperHeight = document.querySelector('.content-wrapper')?.clientHeight;
+    const editorElementHeight = this.editorElement.clientHeight;
+    const contentHeight = contentWrapperHeight - editorElementHeight;
+
+    this.editorElement.style.height = `max(calc(100vh - ${contentHeight}px), 500px)`;
+  }
+
+  destroy() {
+    if (this.resizeObserver) {
+      this.resizeObserver.disconnect();
+      this.resizeObserver = null;
+    }
   }
 
   initFilepathForm() {

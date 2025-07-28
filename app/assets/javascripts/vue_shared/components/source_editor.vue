@@ -58,6 +58,7 @@ export default {
   data() {
     return {
       editor: null,
+      resizeObserver: null,
     };
   },
   watch: {
@@ -83,9 +84,16 @@ export default {
     if (!isEmpty(this.extensions)) {
       this.editor.use(this.extensions);
     }
+
+    this.initDynamicHeight();
   },
   beforeDestroy() {
     this.editor.dispose();
+
+    if (this.resizeObserver) {
+      this.resizeObserver.disconnect();
+      this.resizeObserver = null;
+    }
   },
   methods: {
     onFileChange() {
@@ -94,6 +102,22 @@ export default {
     // eslint-disable-next-line vue/no-unused-properties -- getEditor() is part of the component's public API.
     getEditor() {
       return this.editor;
+    },
+    initDynamicHeight() {
+      this.setEditorHeight();
+      this.resizeObserver = new ResizeObserver(() => {
+        this.setEditorHeight();
+      });
+      this.resizeObserver.observe(document.documentElement);
+    },
+    setEditorHeight() {
+      if (!this.$refs.editor) return;
+
+      const contentWrapperHeight = document.querySelector('.content-wrapper')?.clientHeight || 0;
+      const editorElementHeight = this.$refs.editor.clientHeight;
+      const contentHeight = contentWrapperHeight - editorElementHeight;
+
+      this.$refs.editor.style.height = `max(calc(100vh - ${contentHeight}px), 500px)`;
     },
   },
   readyEvent: EDITOR_READY_EVENT,
