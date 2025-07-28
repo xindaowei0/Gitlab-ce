@@ -1,4 +1,5 @@
 # frozen_string_literal: true
+
 class Packages::Package < ApplicationRecord
   include EachBatch
   include Sortable
