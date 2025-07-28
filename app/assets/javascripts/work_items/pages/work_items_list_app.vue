@@ -131,7 +131,9 @@ export default {
     IssueCardStatistics,
     IssueCardTimeInfo,
     WorkItemBulkEditSidebar: () =>
-      import('~/work_items/components/work_item_bulk_edit/work_item_bulk_edit_sidebar.vue'),
+      import(
+        'ee_else_ce/work_items/components/work_item_bulk_edit/work_item_bulk_edit_sidebar.vue'
+      ),
     WorkItemDrawer,
     WorkItemHealthStatus,
     EmptyStateWithoutAnyIssues,

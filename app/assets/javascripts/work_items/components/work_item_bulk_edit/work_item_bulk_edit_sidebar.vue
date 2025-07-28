@@ -89,6 +89,7 @@ export default {
       iterationId: undefined,
       milestoneId: undefined,
       parentId: undefined,
+      fieldsInput: {},
     };
   },
   apollo: {
@@ -146,6 +147,9 @@ export default {
     },
   },
   methods: {
+    handleFieldsInput(fieldsInput) {
+      this.fieldsInput = fieldsInput;
+    },
     async handleFormSubmitted() {
       this.$emit('start');
 
@@ -197,6 +201,9 @@ export default {
                   healthStatus: camelCase(this.healthStatus),
                 }
               : undefined,
+            statusWidget: this.fieldsInput?.status
+              ? { status: this.fieldsInput.status }
+              : undefined,
             iterationWidget: this.iterationId ? { iterationId: this.iterationId } : undefined,
             milestoneWidget: this.milestoneId ? { milestoneId: this.milestoneId } : undefined,
             stateEvent: this.state && this.state.toUpperCase(),
@@ -242,6 +249,7 @@ export default {
       :disabled="!hasItemsSelected"
       data-testid="bulk-edit-state"
     />
+    <slot name="fields" :on-input="handleFieldsInput"></slot>
     <work-item-bulk-edit-assignee
       v-if="isEditableUnlessEpicList"
       v-model="assigneeId"
