@@ -1,5 +1,4 @@
 # frozen_string_literal: true
-
 require 'spec_helper'
 
 RSpec.describe Projects::UpdateService, feature_category: :groups_and_projects do
@@ -509,6 +508,60 @@ RSpec.describe Projects::UpdateService, feature_category: :groups_and_projects d
       end
     end
 
+    context 'when archiving a project' do
+      before do
+        allow(Projects::UnlinkForkService).to receive(:new).and_return(unlink_fork_service)
+      end
+
+      let(:unlink_fork_service) { instance_double(Projects::UnlinkForkService, execute: true) }
+
+      it_behaves_like 'publishing Projects::ProjectAttributesChangedEvent',
+        params: { archived: true },
+        attributes: %w[updated_at archived]
+
+      it 'publishes a ProjectTransferedEvent' do
+        expect { update_project(project, user, archived: true) }
+          .to publish_event(Projects::ProjectArchivedEvent)
+          .with(
+            project_id: project.id,
+            namespace_id: project.namespace_id,
+            root_namespace_id: project.root_namespace.id
+          )
+      end
+
+      context 'when the destroy_fork_network_on_archive feature flag is enabled' do
+        context 'when project is being archived' do
+          it 'calls UnlinkForkService' do
+            project.update!(archived: false)
+
+            expect(Projects::UnlinkForkService).to receive(:new).with(project, user).and_return(unlink_fork_service)
+
+            update_project(project, user, archived: true)
+          end
+        end
+
+        context 'when project is not being archived' do
+          it 'does not call UnlinkForkService' do
+            expect(Projects::UnlinkForkService).not_to receive(:new)
+
+            update_project(project, user, archived: false)
+          end
+        end
+      end
+
+      context 'when the destroy_fork_network_on_archive feature flag is disabled' do
+        before do
+          stub_feature_flags(destroy_fork_network_on_archive: false)
+        end
+
+        it 'does not call UnlinkForkService' do
+          expect(Projects::UnlinkForkService).not_to receive(:new)
+
+          update_project(project, user, archived: true)
+        end
+      end
+    end
+
     context 'when changing operations feature visibility' do
       let(:feature_params) { { operations_access_level: ProjectFeature::DISABLED } }
 
@@ -849,6 +902,67 @@ RSpec.describe Projects::UpdateService, feature_category: :groups_and_projects d
         expect(::Gitlab::ExternalAuthorization).to receive(:access_allowed?).once
 
         update_project(project, user, { name: 'New name' })
+      end
+    end
+
+    context 'when updating nested attributes for prometheus integration' do
+      context 'prometheus integration exists' do
+        let(:prometheus_integration_attributes) do
+          attributes_for(
+            :prometheus_integration,
+            project: project,
+            properties: { api_url: "http://new.prometheus.com", manual_configuration: "0" }
+          )
+        end
+
+        let!(:prometheus_integration) do
+          create(
+            :prometheus_integration,
+            project: project,
+            properties: { api_url: "http://old.prometheus.com", manual_configuration: "0" }
+          )
+        end
+
+        it 'updates existing record' do
+          expect { update_project(project, user, prometheus_integration_attributes: prometheus_integration_attributes) }
+            .to change { prometheus_integration.reload.api_url }
+            .from("http://old.prometheus.com")
+            .to("http://new.prometheus.com")
+        end
+      end
+
+      context 'prometheus integration does not exist' do
+        context 'valid parameters' do
+          let(:prometheus_integration_attributes) do
+            attributes_for(
+              :prometheus_integration,
+              project: project,
+              properties: { api_url: "http://example.prometheus.com", manual_configuration: "0" }
+            )
+          end
+
+          it 'creates new record' do
+            expect { update_project(project, user, prometheus_integration_attributes: prometheus_integration_attributes) }
+              .to change { ::Integrations::Prometheus.where(project: project).count }
+              .from(0)
+              .to(1)
+          end
+        end
+
+        context 'invalid parameters' do
+          let(:prometheus_integration_attributes) do
+            attributes_for(
+              :prometheus_integration,
+              project: project,
+              properties: { api_url: 'invalid-url', manual_configuration: "1" }
+            )
+          end
+
+          it 'does not create new record' do
+            expect { update_project(project, user, prometheus_integration_attributes: prometheus_integration_attributes) }
+              .not_to change { ::Integrations::Prometheus.where(project: project).count }
+          end
+        end
       end
     end
 

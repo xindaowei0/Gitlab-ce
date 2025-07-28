@@ -2,7 +2,6 @@
 stage: Application Security Testing
 group: Static Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Customize SAST analyzer rules in GitLab by disabling, overriding, or replacing predefined rules.
 title: Customize rulesets
 ---
 
@@ -36,12 +35,13 @@ You can disable predefined rules for any SAST analyzer.
 
 When you disable a rule:
 
-- All SAST analyzers that support custom rulesets still scan for the vulnerability. The results are removed as a processing step after the scan completes, and they don't appear in the [`gl-sast-report.json` artifact](_index.md#download-a-sast-report).
-- Findings for the disabled rule no longer appear in the [pipeline security tab](../detect/security_scanning_results.md).
+- Most analyzers still scan for the vulnerability. The results are removed as a processing step after the scan completes, and they don't appear in the [`gl-sast-report.json` artifact](_index.md#download-a-sast-report).
+- Findings for the disabled rule no longer appear in the [pipeline security tab](../vulnerability_report/pipeline.md).
 - Existing findings for the disabled rule on the default branch are marked as [`No longer detected`](../vulnerability_report/_index.md#activity-filter) in the [vulnerability report](../vulnerability_report/_index.md).
 
 The Semgrep-based analyzer handles disabled rules differently:
 
+- To improve performance, the Semgrep-based analyzer doesn't scan for disabled rules at all.
 - If you disable a rule in the Semgrep-based analyzer, existing vulnerability findings for that rule are [automatically resolved](_index.md#automatic-vulnerability-resolution) after you merge the `sast-ruleset.toml` file to the default branch.
 
 See the [Schema](#schema) and [Examples](#examples) sections for information on how

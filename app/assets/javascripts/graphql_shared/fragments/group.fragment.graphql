@@ -24,8 +24,6 @@ fragment Group on Group {
     integerValue
   }
   isLinkedToSubscription
-  markedForDeletion
-  isSelfDeletionInProgress
-  isSelfDeletionScheduled
+  markedForDeletionOn
   permanentDeletionDate
 }

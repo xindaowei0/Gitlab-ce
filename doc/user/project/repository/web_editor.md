@@ -262,7 +262,7 @@ To cancel changes, edit, upload, or delete a file, from the Web Editor:
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/519325) in GitLab 17.10 [with a flag](../../../administration/feature_flags/_index.md) named `blob_overflow_menu`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/519325) in GitLab 17.10 [with a flag](../../../administration/feature_flags.md) named `blob_overflow_menu`. Disabled by default.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/522993) in GitLab 18.1. Feature flag `blob_overflow_menu` removed.
 
 {{< /history >}}
@@ -278,7 +278,7 @@ dropdown list. From this menu, you can:
 To complete these actions:
 
 1. Open the file in GitLab.
-1. In the upper-right corner, next to a filename, select **Actions** ({{< icon name="ellipsis_v" >}}).
+1. In the upper-right corner, next to a file name, select **Actions** ({{< icon name="ellipsis_v" >}}).
 1. Select your desired action.
 
 ## Create a directory

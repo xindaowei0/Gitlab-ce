@@ -13,11 +13,8 @@ export default {
   computed: {
     ...mapState(useBatchComments, ['draftsCount', 'isReviewer', 'shouldAnimateReviewButton']),
   },
-  mounted() {
-    this.fetchDrafts();
-  },
   methods: {
-    ...mapActions(useBatchComments, ['fetchDrafts', 'setDrawerOpened']),
+    ...mapActions(useBatchComments, ['setDrawerOpened']),
   },
 };
 </script>
@@ -27,9 +24,7 @@ export default {
     <gl-button
       variant="confirm"
       data-testid="review-drawer-toggle"
-      :class="{
-        'motion-safe:gl-animate-[review-btn-animate_300ms_ease-in]': shouldAnimateReviewButton,
-      }"
+      :class="{ 'submit-review-dropdown-animated': shouldAnimateReviewButton }"
       @click="setDrawerOpened(true)"
     >
       {{ __('Your review') }}
