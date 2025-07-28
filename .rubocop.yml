@@ -1416,9 +1416,6 @@ RSpec/Dialect:
   # See https://gitlab.com/gitlab-org/gitlab/-/merge_requests/173889#note_2232088196
   Enabled: false
 
-Gitlab/UseParamKeyForConvertingClassName:
-  Enabled: true
-
 Gitlab/NoHelpersInPresenters:
   Enabled: true
   Include:

@@ -68,7 +68,6 @@ import {
   WORK_ITEM_TYPE_NAME_ISSUE,
   WIDGET_TYPE_STATUS,
 } from '../constants';
-import { TITLE_LENGTH_MAX } from '../../issues/constants';
 import createWorkItemMutation from '../graphql/create_work_item.mutation.graphql';
 import namespaceWorkItemTypesQuery from '../graphql/namespace_work_item_types.query.graphql';
 import workItemByIidQuery from '../graphql/work_item_by_iid.query.graphql';
@@ -194,6 +193,11 @@ export default {
       type: String,
       required: false,
       default: null,
+    },
+    stickyFormSubmit: {
+      type: Boolean,
+      required: false,
+      default: false,
     },
     relatedItem: {
       type: Object,
@@ -625,11 +629,6 @@ export default {
       }
       return this.showWorkItemTypeSelect || this.alwaysShowWorkItemTypeSelect;
     },
-    formButtonsClasses() {
-      return this.isModal
-        ? '-gl-mx-5 gl-px-5 gl-bg-overlap gl-py-3'
-        : '-gl-mx-3 -gl-mb-10 gl-px-3 gl-bg-default gl-py-4';
-    },
   },
   watch: {
     shouldDiscardDraft: {
@@ -660,15 +659,6 @@ export default {
     this.setNumberOfDiscussionsResolved();
     addShortcutsExtension(ShortcutsWorkItems);
     new ZenMode(); // eslint-disable-line no-new
-
-    // Set focus on title field
-    this.$nextTick(async () => {
-      await new Promise((resolve) => {
-        setTimeout(resolve, 250);
-      });
-
-      this.$refs.title?.focusInput?.();
-    });
   },
   beforeDestroy() {
     document.removeEventListener('keydown', this.handleKeydown);
@@ -702,9 +692,7 @@ export default {
       return widgetDefinitions.indexOf(widgetType) !== -1;
     },
     validate() {
-      this.isTitleValid =
-        Boolean(String(this.workItemTitle).trim()) &&
-        String(this.workItemTitle).trim().length <= TITLE_LENGTH_MAX;
+      this.isTitleValid = Boolean(String(this.workItemTitle).trim());
     },
     setNumberOfDiscussionsResolved() {
       if (this.discussionToResolve || this.mergeRequestToResolveDiscussionsOf) {
@@ -751,7 +739,6 @@ export default {
     async updateDraftData(type, value) {
       if (type === 'title') {
         this.localTitle = value;
-        this.validate();
       }
 
       try {
@@ -1068,7 +1055,11 @@ export default {
           />
         </gl-form-group>
       </div>
-      <div data-testid="work-item-overview" class="work-item-overview gl-mb-3">
+      <div
+        data-testid="work-item-overview"
+        class="work-item-overview"
+        :class="{ 'gl-mb-3': stickyFormSubmit }"
+      >
         <template v-if="selectedWorkItemTypeId">
           <work-item-title
             ref="title"
@@ -1306,35 +1297,57 @@ export default {
               <div>{{ noMetadataSetPermissionMessage }}</div>
             </template>
           </aside>
-        </template>
-      </div>
-      <div
-        class="gl-border-t gl-sticky gl-bottom-0 gl-z-1 gl-flex gl-flex-col gl-justify-between gl-gap-2 sm:gl-flex-row sm:gl-items-center"
-        :class="formButtonsClasses"
-        data-testid="form-buttons"
-      >
-        <!-- We're duplicating information here in a differnet order, rather than reordering with CSS, to maintain correct tab ordering for accessibility -->
-        <!-- In modal, contribution guidelines come first; in standalone page, buttons come first -->
-        <div v-if="isModal">
-          <div v-if="contributionGuidePath" class="gl-text-sm">
-            <gl-sprintf :message="$options.i18n.contributionGuidelinesText">
+          <div
+            v-if="!stickyFormSubmit"
+            class="gl-col-start-1 gl-mt-3 gl-py-3 gl-text-sm md:gl-text-base"
+            data-testid="form-buttons"
+          >
+            <gl-sprintf
+              v-if="contributionGuidePath"
+              :message="$options.i18n.contributionGuidelinesText"
+            >
               <template #link="{ content }">
                 <gl-link class="gl-font-bold" :href="contributionGuidePath">
                   {{ content }}
                 </gl-link>
               </template>
             </gl-sprintf>
+            <div class="gl-mb-2 gl-flex gl-gap-3" :class="{ 'gl-mt-5': contributionGuidePath }">
+              <gl-button
+                variant="confirm"
+                :loading="loading"
+                :disabled="!isTitleValid"
+                data-testid="create-button"
+                @click="createWorkItem"
+              >
+                {{ createWorkItemText }}
+              </gl-button>
+              <gl-button type="button" data-testid="cancel-button" @click="handleCancelClick">
+                {{ __('Cancel') }}
+              </gl-button>
+            </div>
           </div>
-        </div>
 
-        <!-- In modal, "Cancel" is first; in standalone page, "Create" is first -->
+          <!-- stick to bottom and put the Confirm button on the right -->
+          <!-- bg-overlap to match modal bg -->
+        </template>
+      </div>
+      <div
+        v-if="stickyFormSubmit"
+        class="gl-border-t gl-sticky gl-bottom-0 gl-z-1 -gl-mx-5 gl-flex gl-flex-col gl-justify-between gl-gap-2 gl-bg-overlap gl-px-5 gl-py-3 sm:gl-flex-row sm:gl-items-center"
+        data-testid="form-buttons"
+      >
+        <div v-if="contributionGuidePath" class="gl-text-sm">
+          <gl-sprintf :message="$options.i18n.contributionGuidelinesText">
+            <template #link="{ content }">
+              <gl-link class="gl-font-bold" :href="contributionGuidePath">
+                {{ content }}
+              </gl-link>
+            </template>
+          </gl-sprintf>
+        </div>
         <div class="gl-flex gl-justify-end gl-gap-3">
-          <gl-button
-            v-if="isModal"
-            type="button"
-            data-testid="cancel-button"
-            @click="handleCancelClick"
-          >
+          <gl-button type="button" data-testid="cancel-button" @click="handleCancelClick">
             {{ __('Cancel') }}
           </gl-button>
           <gl-button
@@ -1346,24 +1359,6 @@ export default {
           >
             {{ createWorkItemText }}
           </gl-button>
-          <gl-button
-            v-if="!isModal"
-            type="button"
-            data-testid="cancel-button"
-            @click="handleCancelClick"
-          >
-            {{ __('Cancel') }}
-          </gl-button>
-        </div>
-
-        <div v-if="contributionGuidePath && !isModal" class="gl-text-sm">
-          <gl-sprintf :message="$options.i18n.contributionGuidelinesText">
-            <template #link="{ content }">
-              <gl-link class="gl-font-bold" :href="contributionGuidePath">
-                {{ content }}
-              </gl-link>
-            </template>
-          </gl-sprintf>
         </div>
       </div>
     </template>

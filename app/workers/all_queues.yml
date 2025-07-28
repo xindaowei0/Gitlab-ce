@@ -143,16 +143,6 @@
   :idempotent: false
   :tags: []
   :queue_namespace: :chaos
-- :name: chaos:chaos_db_sleep
-  :worker_name: Chaos::DbSleepWorker
-  :feature_category: :not_owned
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 2
-  :idempotent: false
-  :tags: []
-  :queue_namespace: :chaos
 - :name: chaos:chaos_db_spin
   :worker_name: Chaos::DbSpinWorker
   :feature_category: :not_owned
@@ -3497,16 +3487,6 @@
   :idempotent: true
   :tags: []
   :queue_namespace:
-- :name: ci_runners_update_project_runners_owner
-  :worker_name: Ci::Runners::UpdateProjectRunnersOwnerWorker
-  :feature_category: :runner
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace:
 - :name: ci_safe_disable_pipeline_variables
   :worker_name: Ci::SafeDisablePipelineVariablesWorker
   :feature_category: :ci_variables
@@ -3598,29 +3578,9 @@
   :idempotent: false
   :tags: []
   :queue_namespace:
-- :name: database_collation_checker
-  :worker_name: Database::CollationCheckerWorker
-  :feature_category: :database
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace:
 - :name: database_lock_tables
   :worker_name: Database::LockTablesWorker
   :feature_category: :cell
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace:
-- :name: database_schema_checker
-  :worker_name: Database::SchemaCheckerWorker
-  :feature_category: :database
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown

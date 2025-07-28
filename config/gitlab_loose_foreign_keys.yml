@@ -178,14 +178,6 @@ ci_runner_taggings:
   - table: organizations
     column: organization_id
     on_delete: async_delete
-ci_runner_taggings_group_type:
-  - table: namespaces
-    column: sharding_key_id
-    on_delete: async_delete
-ci_runner_taggings_project_type:
-  - table: projects
-    column: sharding_key_id
-    on_delete: async_delete
 ci_runners:
   - table: users
     column: creator_id
@@ -661,17 +653,9 @@ sbom_sources:
   - table: organizations
     column: organization_id
     on_delete: async_delete
-security_attributes:
-  - table: namespaces
-    column: namespace_id
-    on_delete: async_delete
 security_categories:
   - table: namespaces
     column: namespace_id
-    on_delete: async_delete
-security_inventory_filters:
-  - table: projects
-    column: project_id
     on_delete: async_delete
 security_scans:
   - table: p_ci_builds
@@ -849,9 +833,6 @@ vulnerability_occurrences:
 vulnerability_partial_scans:
   - table: projects
     column: project_id
-    on_delete: async_delete
-  - table: p_ci_pipelines
-    column: pipeline_id
     on_delete: async_delete
 vulnerability_reads:
   - table: cluster_agents

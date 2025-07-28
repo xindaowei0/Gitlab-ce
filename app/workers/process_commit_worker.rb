@@ -10,7 +10,7 @@
 class ProcessCommitWorker
   include ApplicationWorker
 
-  data_consistency :sticky, feature_flag: :process_commit_worker_sticky
+  data_consistency :always
 
   sidekiq_options retry: 3
 
@@ -19,7 +19,7 @@ class ProcessCommitWorker
   weight 3
   idempotent!
   loggable_arguments 2, 3
-  deduplicate :until_executed, feature_flag: :deduplicate_process_commit_worker
+  deduplicate :until_executed
 
   concurrency_limit -> { 1000 }
 

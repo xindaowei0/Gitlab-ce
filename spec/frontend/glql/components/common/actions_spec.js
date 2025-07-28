@@ -28,7 +28,8 @@ describe('GlqlActions', () => {
     expect(findDropdown().exists()).toBe(true);
   });
 
-  it('sets correct text for dropdown', () => {
+  it('sets correct tooltip and text for dropdown', () => {
+    expect(findDropdown().attributes('title')).toBe('Embedded view options');
     expect(findDropdown().props('toggleText')).toBe('Embedded view options');
   });
 

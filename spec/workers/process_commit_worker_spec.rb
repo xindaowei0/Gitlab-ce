@@ -13,14 +13,8 @@ RSpec.describe ProcessCommitWorker, feature_category: :source_code_management do
 
   let(:worker) { described_class.new }
 
-  it_behaves_like 'worker with data consistency', described_class, {
-    data_consistency: :sticky,
-    feature_flag: :process_commit_worker_sticky
-  }
-
   it "is deduplicated" do
     expect(described_class.get_deduplicate_strategy).to eq(:until_executed)
-    expect(described_class.get_deduplication_options).to include(feature_flag: :deduplicate_process_commit_worker)
   end
 
   it 'has a concurrency limit' do
@@ -78,12 +72,11 @@ RSpec.describe ProcessCommitWorker, feature_category: :source_code_management do
       end
 
       context 'when commit is not a merge request merge commit' do
-        context 'when commit has work_item reference', :clean_gitlab_redis_cache do
+        context 'when commit has work_item reference' do
           let(:work_item) { create(:work_item, :task, project: project) }
           let(:work_item_url) { Gitlab::UrlBuilder.build(work_item) }
 
           before do
-            # markdown cache from CacheMarkdownField needs to be cleared otherwise cached references are used
             allow(commit).to receive_messages(
               safe_message: "Ref #{work_item_url}",
               author: author

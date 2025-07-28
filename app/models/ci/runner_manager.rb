@@ -12,6 +12,8 @@ module Ci
     self.table_name = 'ci_runner_machines'
     self.primary_key = :id
 
+    ignore_column :sharding_key_id, remove_with: '18.5', remove_after: '2025-09-22'
+
     AVAILABLE_STATUSES = %w[online offline never_contacted stale].freeze
     AVAILABLE_STATUSES_INCL_DEPRECATED = AVAILABLE_STATUSES
 
@@ -140,17 +142,6 @@ module Ci
       exists?(ip_address:)
     end
 
-    def self.version_regex_expression_for_version(version)
-      case version
-      when /\d+\.\d+\.\d+/
-        '^\d+\.\d+\.\d+'
-      when /\d+\.\d+(\.)?/
-        '^\d+\.\d+\.'
-      else
-        '^\d+\.'
-      end
-    end
-
     def uncached_contacted_at
       read_attribute(:contacted_at)
     end
@@ -204,6 +195,17 @@ module Ci
 
     def no_organization_id
       errors.add(:runner_manager, 'cannot have organization_id assigned') if organization_id
+    end
+
+    def self.version_regex_expression_for_version(version)
+      case version
+      when /\d+\.\d+\.\d+/
+        '^\d+\.\d+\.\d+'
+      when /\d+\.\d+(\.)?/
+        '^\d+\.\d+\.'
+      else
+        '^\d+\.'
+      end
     end
   end
 end

@@ -44,7 +44,6 @@ import {
   STATE_OPEN,
   WIDGET_TYPE_ERROR_TRACKING,
   WIDGET_TYPE_ITERATION,
-  WIDGET_TYPE_LINKED_RESOURCES,
   WIDGET_TYPE_MILESTONE,
   WORK_ITEM_TYPE_NAME_INCIDENT,
 } from '../constants';
@@ -131,7 +130,6 @@ export default {
     WorkItemNotes,
     WorkItemRelationships,
     WorkItemErrorTracking: () => import('~/work_items/components/work_item_error_tracking.vue'),
-    WorkItemLinkedResources: () => import('~/work_items/components/work_item_linked_resources.vue'),
     WorkItemStickyHeader,
     WorkItemAncestors,
     WorkItemTitle,
@@ -177,6 +175,11 @@ export default {
       type: Boolean,
       required: false,
       default: false,
+    },
+    newCommentTemplatePaths: {
+      type: Array,
+      required: false,
+      default: () => [],
     },
     isBoard: {
       type: Boolean,
@@ -276,6 +279,20 @@ export default {
         skip() {
           return !this.workItem?.id;
         },
+      },
+    },
+    allowedChildTypes: {
+      query: getAllowedWorkItemChildTypes,
+      variables() {
+        return {
+          id: this.workItem.id,
+        };
+      },
+      skip() {
+        return !this.workItem?.id;
+      },
+      update(data) {
+        return findHierarchyWidgetDefinition(data.workItem)?.allowedChildTypes?.nodes || [];
       },
     },
     workspacePermissions: {
@@ -403,9 +420,6 @@ export default {
     },
     workItemErrorTracking() {
       return this.findWidget(WIDGET_TYPE_ERROR_TRACKING) ?? {};
-    },
-    workItemLinkedResources() {
-      return this.findWidget(WIDGET_TYPE_LINKED_RESOURCES)?.linkedResources.nodes ?? [];
     },
     workItemHierarchy() {
       return this.findWidget(WIDGET_TYPE_HIERARCHY);
@@ -574,6 +588,12 @@ export default {
     canPasteDesign() {
       return !this.isSaving && !this.isAddingNotes && !this.editMode && !this.activeChildItem;
     },
+    commentTemplatePaths() {
+      // Fallback to the newCommentTemplatePaths prop if field from work item is null/undefined or empty
+      return this.workItem?.commentTemplatesPaths?.length
+        ? this.workItem.commentTemplatesPaths
+        : this.newCommentTemplatePaths;
+    },
     isDuoWorkflowEnabled() {
       return this.glFeatures.aiDuoAgentIssueToMr;
     },
@@ -587,18 +607,6 @@ export default {
       return buildApiUrl(`/api/:version/ai/duo_workflows/workflows`);
     },
   },
-  watch: {
-    'workItem.id': {
-      immediate: true,
-      async handler(newId) {
-        // Update allowedChildTypes using manual query instead of a smart query to prevent cache inconsistency (issue: #521771)
-        const { workItem } = await this.fetchAllowedChildTypes(newId);
-        this.allowedChildTypes = workItem
-          ? findHierarchyWidgetDefinition(workItem)?.allowedChildTypes?.nodes
-          : [];
-      },
-    },
-  },
   beforeDestroy() {
     document.removeEventListener('actioncable:reconnected', this.refetchIfStale);
   },
@@ -607,20 +615,6 @@ export default {
     document.addEventListener('actioncable:reconnected', this.refetchIfStale);
   },
   methods: {
-    async fetchAllowedChildTypes(workItemId) {
-      if (!workItemId) return { workItem: null };
-
-      try {
-        const { data } = await this.$apollo.query({
-          query: getAllowedWorkItemChildTypes,
-          variables: { id: workItemId },
-        });
-
-        return data;
-      } catch (error) {
-        return { workItem: null };
-      }
-    },
     handleWorkItemCreated() {
       this.$apollo.queries.workItem.refetch();
     },
@@ -1191,7 +1185,7 @@ export default {
               >
                 <h2 class="gl-sr-only">{{ s__('WorkItem|Attributes') }}</h2>
                 <work-item-attributes-wrapper
-                  :class="{ 'gl-top-5': isDrawer }"
+                  :class="{ 'gl-top-11': isDrawer }"
                   :full-path="workItemFullPath"
                   :work-item="workItem"
                   :group-path="groupPath"
@@ -1205,11 +1199,6 @@ export default {
                 v-if="workItemErrorTracking.identifier"
                 :full-path="workItemFullPath"
                 :iid="iid"
-              />
-
-              <work-item-linked-resources
-                v-if="workItemLinkedResources.length"
-                :linked-resources="workItemLinkedResources"
               />
 
               <design-widget
@@ -1310,7 +1299,7 @@ export default {
                 :can-create-note="canCreateNote"
                 :is-discussion-locked="isDiscussionLocked"
                 :is-work-item-confidential="workItem.confidential"
-                :new-comment-template-paths="workItem.commentTemplatesPaths"
+                :new-comment-template-paths="commentTemplatePaths"
                 class="gl-pt-5"
                 :use-h2="!isModalOrDrawer"
                 :small-header-style="isModal"
@@ -1333,6 +1322,7 @@ export default {
         :active-item="activeChildItem"
         :open="isItemSelected"
         :issuable-type="activeChildItemType"
+        :new-comment-template-paths="commentTemplatePaths"
         click-outside-exclude-selector=".issuable-list"
         @close="activeChildItem = null"
         @workItemDeleted="deleteChildItem"

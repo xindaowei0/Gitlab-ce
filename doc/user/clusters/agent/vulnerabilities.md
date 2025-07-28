@@ -2,7 +2,6 @@
 stage: Application Security Testing
 group: Composition analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Scans container images in a Kubernetes cluster for vulnerabilities.
 title: Operational container scanning
 ---
 

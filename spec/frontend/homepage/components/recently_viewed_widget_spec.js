@@ -1,6 +1,6 @@
-import Vue from 'vue';
+import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
-import { GlIcon, GlSkeletonLoader } from '@gitlab/ui';
+import { GlButton, GlIcon, GlSkeletonLoader } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
@@ -23,51 +23,32 @@ describe('RecentlyViewedWidget', () => {
     data: {
       currentUser: {
         id: 123,
-        recentlyViewedItems: [
+        recentlyViewedIssues: [
           {
-            viewedAt: '2025-06-21T09:15:00Z',
-            item: {
-              __typename: 'MergeRequest',
-              id: 'mr-1',
-              title: 'Implement authentication improvements',
-              webUrl: '/project/-/merge_requests/456',
-            },
+            id: 'issue-1',
+            title: 'Fix critical bug in payment processing',
+            webUrl: '/project/-/issues/123',
+            updatedAt: '2025-06-20T10:00:00Z',
           },
           {
-            viewedAt: '2025-06-20T10:00:00Z',
-            item: {
-              __typename: 'Issue',
-              id: 'issue-1',
-              title: 'Fix critical bug in payment processing',
-              webUrl: '/project/-/issues/123',
-            },
+            id: 'issue-2',
+            title: 'Add new feature for user management',
+            webUrl: '/project/-/issues/124',
+            updatedAt: '2025-06-19T15:30:00Z',
+          },
+        ],
+        recentlyViewedMergeRequests: [
+          {
+            id: 'mr-1',
+            title: 'Implement authentication improvements',
+            webUrl: '/project/-/merge_requests/456',
+            updatedAt: '2025-06-21T09:15:00Z',
           },
           {
-            viewedAt: '2025-06-19T15:30:00Z',
-            item: {
-              __typename: 'Epic',
-              id: 'epic-1',
-              title: 'Q3 Development Roadmap',
-              webUrl: '/groups/company/-/epics/999',
-            },
-          },
-          {
-            viewedAt: '2025-06-18T15:45:00Z',
-            item: {
-              __typename: 'Issue',
-              id: 'issue-2',
-              title: 'Add new feature for user management',
-              webUrl: '/project/-/issues/124',
-            },
-          },
-          {
-            viewedAt: '2025-06-18T11:45:00Z',
-            item: {
-              __typename: 'MergeRequest',
-              id: 'mr-2',
-              title: 'Update documentation for API endpoints',
-              webUrl: '/project/-/merge_requests/457',
-            },
+            id: 'mr-2',
+            title: 'Update documentation for API endpoints',
+            webUrl: '/project/-/merge_requests/457',
+            updatedAt: '2025-06-18T11:45:00Z',
           },
         ],
       },
@@ -86,10 +67,8 @@ describe('RecentlyViewedWidget', () => {
   };
 
   const findSkeletonLoaders = () => wrapper.findAllComponents(GlSkeletonLoader);
-  const findErrorMessage = () =>
-    wrapper.findByText(
-      'Your recently viewed items are not available. Please refresh the page to try again.',
-    );
+  const findErrorMessage = () => wrapper.findByText('Something went wrong.');
+  const findRetryButton = () => wrapper.findComponent(GlButton);
   const findEmptyState = () =>
     wrapper.findByText('Issues and merge requests you visit will appear here.');
   const findItemsList = () => wrapper.find('ul');
@@ -125,8 +104,24 @@ describe('RecentlyViewedWidget', () => {
       expect(findErrorMessage().exists()).toBe(true);
     });
 
+    it('shows retry link when query fails', () => {
+      expect(findRetryButton().exists()).toBe(true);
+    });
+
     it('captures error with Sentry when query fails', () => {
       expect(Sentry.captureException).toHaveBeenCalledWith(expect.any(Error));
+    });
+
+    it('retries query when retry link is clicked', async () => {
+      // Mock the refetch method to succeed on retry
+      const mockRefetch = jest.fn().mockResolvedValue(mockRecentlyViewedResponse);
+      wrapper.vm.$apollo.queries.items.refetch = mockRefetch;
+
+      await findRetryButton().vm.$emit('click');
+      await nextTick();
+
+      expect(mockRefetch).toHaveBeenCalled();
+      expect(findErrorMessage().exists()).toBe(false);
     });
 
     it('does not show items list during error state', () => {
@@ -140,7 +135,8 @@ describe('RecentlyViewedWidget', () => {
         data: {
           currentUser: {
             id: 123,
-            recentlyViewedItems: [],
+            recentlyViewedIssues: [],
+            recentlyViewedMergeRequests: [],
           },
         },
       };
@@ -179,7 +175,7 @@ describe('RecentlyViewedWidget', () => {
       createComponent();
       await waitForPromises();
 
-      expect(findItemLinks()).toHaveLength(5); // 5 items total (2 MRs, 2 Issues, 1 Epic)
+      expect(findItemLinks()).toHaveLength(4); // 2 issues + 2 MRs
     });
 
     it('handles empty response gracefully', async () => {
@@ -187,7 +183,8 @@ describe('RecentlyViewedWidget', () => {
         data: {
           currentUser: {
             id: 123,
-            recentlyViewedItems: [],
+            recentlyViewedIssues: [],
+            recentlyViewedMergeRequests: [],
           },
         },
       };
@@ -223,18 +220,17 @@ describe('RecentlyViewedWidget', () => {
     });
 
     it('renders the correct number of items', () => {
-      expect(findItemLinks()).toHaveLength(5);
+      expect(findItemLinks()).toHaveLength(4);
     });
 
-    it('sorts items by viewedAt in descending order (most recent first)', () => {
+    it('sorts items by updatedAt in descending order', () => {
       const { items } = wrapper.vm;
 
-      // Should be sorted by viewedAt (backend already sorts): mr-1, issue-1, epic-1, issue-2, mr-2
+      // Should be sorted: mr-1 (2025-06-21), issue-1 (2025-06-20), issue-2 (2025-06-19), mr-2 (2025-06-18)
       expect(items[0].id).toBe('mr-1');
       expect(items[1].id).toBe('issue-1');
-      expect(items[2].id).toBe('epic-1');
-      expect(items[3].id).toBe('issue-2');
-      expect(items[4].id).toBe('mr-2');
+      expect(items[2].id).toBe('issue-2');
+      expect(items[3].id).toBe('mr-2');
     });
 
     it('limits items to MAX_ITEMS', async () => {
@@ -243,14 +239,17 @@ describe('RecentlyViewedWidget', () => {
         data: {
           currentUser: {
             id: 123,
-            recentlyViewedItems: Array.from({ length: 15 }, (_, i) => ({
-              viewedAt: new Date(Date.now() - i * 1000).toISOString(),
-              item: {
-                __typename: 'Issue',
-                id: `issue-${i}`,
-                title: `Issue ${i}`,
-                webUrl: `/issues/${i}`,
-              },
+            recentlyViewedIssues: Array.from({ length: 8 }, (_, i) => ({
+              id: `issue-${i}`,
+              title: `Issue ${i}`,
+              webUrl: `/issues/${i}`,
+              updatedAt: new Date(Date.now() - i * 1000).toISOString(),
+            })),
+            recentlyViewedMergeRequests: Array.from({ length: 8 }, (_, i) => ({
+              id: `mr-${i}`,
+              title: `MR ${i}`,
+              webUrl: `/mrs/${i}`,
+              updatedAt: new Date(Date.now() - (i + 8) * 1000).toISOString(),
             })),
           },
         },
@@ -277,21 +276,11 @@ describe('RecentlyViewedWidget', () => {
       expect(mrItems[0].id).toBe('mr-1');
     });
 
-    it('adds correct icon to epics', () => {
-      const epicItems = wrapper.vm.items.filter((item) => item.icon === 'epic');
-
-      expect(epicItems).toHaveLength(1);
-      expect(epicItems[0].id).toBe('epic-1');
-    });
-
     it('renders items with correct URLs', () => {
       const links = findItemLinks();
 
       expect(links.at(0).attributes('href')).toBe('/project/-/merge_requests/456');
       expect(links.at(1).attributes('href')).toBe('/project/-/issues/123');
-      expect(links.at(2).attributes('href')).toBe('/groups/company/-/epics/999');
-      expect(links.at(3).attributes('href')).toBe('/project/-/issues/124');
-      expect(links.at(4).attributes('href')).toBe('/project/-/merge_requests/457');
     });
 
     it('renders items with correct icons', () => {
@@ -299,17 +288,13 @@ describe('RecentlyViewedWidget', () => {
 
       expect(icons.at(0).props('name')).toBe('merge-request'); // First item is MR
       expect(icons.at(1).props('name')).toBe('issues'); // Second item is issue
-      expect(icons.at(2).props('name')).toBe('epic'); // Third item is epic
-      expect(icons.at(3).props('name')).toBe('issues'); // Fourth item is issue
-      expect(icons.at(4).props('name')).toBe('merge-request'); // Fifth item is MR
     });
 
     it('renders tooltip components for each item', () => {
       const tooltips = findTooltipComponents();
 
-      expect(tooltips).toHaveLength(5);
+      expect(tooltips).toHaveLength(4);
       expect(tooltips.at(0).props('title')).toBe('Implement authentication improvements');
-      expect(tooltips.at(2).props('title')).toBe('Q3 Development Roadmap');
     });
   });
 });

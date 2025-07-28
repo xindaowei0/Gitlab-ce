@@ -32,10 +32,6 @@ export default {
       type: String,
       required: true,
     },
-    activityPath: {
-      type: String,
-      required: true,
-    },
   },
 };
 </script>
@@ -56,7 +52,7 @@ export default {
           />
         </div>
         <todos-widget />
-        <activity-widget :activity-path="activityPath" />
+        <activity-widget />
       </div>
       <div>
         <recently-viewed-widget />

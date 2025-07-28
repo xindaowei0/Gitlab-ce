@@ -30,7 +30,6 @@ export const WIDGET_TYPE_STATUS = 'STATUS';
 export const WIDGET_TYPE_NOTES = 'NOTES';
 export const WIDGET_TYPE_HEALTH_STATUS = 'HEALTH_STATUS';
 export const WIDGET_TYPE_LINKED_ITEMS = 'LINKED_ITEMS';
-export const WIDGET_TYPE_LINKED_RESOURCES = 'LINKED_RESOURCES';
 export const WIDGET_TYPE_COLOR = 'COLOR';
 export const WIDGET_TYPE_DESIGNS = 'DESIGNS';
 export const WIDGET_TYPE_DEVELOPMENT = 'DEVELOPMENT';
@@ -373,7 +372,6 @@ export const newWorkItemOptimisticUserPermissions = {
 };
 
 export const METADATA_KEYS = {
-  STATUS: 'status',
   ASSIGNEE: 'assignee',
   LABELS: 'labels',
   WEIGHT: 'weight',
@@ -387,12 +385,6 @@ export const METADATA_KEYS = {
 };
 
 export const WORK_ITEM_LIST_PREFERENCES_METADATA_FIELDS = [
-  {
-    key: 'status',
-    label: __('Status'),
-    icon: 'status',
-    isPresentInGroup: true,
-  },
   {
     key: 'assignee',
     label: __('Assignee'),

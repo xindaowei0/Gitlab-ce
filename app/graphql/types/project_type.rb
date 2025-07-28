@@ -145,8 +145,7 @@ module Types
 
     field :archived, GraphQL::Types::Boolean,
       null: true,
-      description: 'Indicates the archived status of the project.',
-      method: :self_or_ancestors_archived?
+      description: 'Indicates the archived status of the project.'
 
     field :marked_for_deletion, GraphQL::Types::Boolean,
       null: true,

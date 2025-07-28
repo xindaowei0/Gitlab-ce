@@ -7,10 +7,14 @@ class RemoveShardingKeyCheckConstraintFromCiRunnerMachines < Gitlab::Database::M
   CONSTRAINT_NAME = 'check_sharding_key_id_nullness'
 
   def up
-    # no-op to fix https://gitlab.com/gitlab-com/gl-infra/production/-/issues/20245
+    remove_check_constraint(:instance_type_ci_runner_machines, CONSTRAINT_NAME)
+    remove_check_constraint(:group_type_ci_runner_machines, CONSTRAINT_NAME)
+    remove_check_constraint(:project_type_ci_runner_machines, CONSTRAINT_NAME)
   end
 
   def down
-    # no-op to fix https://gitlab.com/gitlab-com/gl-infra/production/-/issues/20245
+    add_check_constraint(:instance_type_ci_runner_machines, 'sharding_key_id IS NULL', CONSTRAINT_NAME)
+    add_check_constraint(:group_type_ci_runner_machines, 'sharding_key_id IS NOT NULL', CONSTRAINT_NAME)
+    add_check_constraint(:project_type_ci_runner_machines, 'sharding_key_id IS NOT NULL', CONSTRAINT_NAME)
   end
 end

@@ -16,10 +16,12 @@ class CleanupRecordsWithNullShardingKeyIdValuesFromCiRunners < Gitlab::Database:
   end
 
   def up
-    # no-op to fix https://gitlab.com/gitlab-com/gl-infra/production/-/issues/20245
+    # no-op - this migration is required to allow a rollback of `RemoveShardingKeyCheckConstraintFromCiRunners`
   end
 
   def down
-    # no-op to fix https://gitlab.com/gitlab-com/gl-infra/production/-/issues/20245
+    CiRunner.each_batch(of: BATCH_SIZE) do |relation|
+      relation.where.not(runner_type: 1).where(sharding_key_id: nil).delete_all
+    end
   end
 end
