@@ -309,8 +309,19 @@ RSpec.describe 'Edit group settings', feature_category: :groups_and_projects do
   end
 
   describe 'archive', :js do
-    let(:parent) { group }
-    let(:subgroup) { create(:group, parent: group) }
+    let(:ancestor) { group }
+    let(:subgroup) { create(:group, parent: ancestor) }
+
+    shared_examples 'does not render section when `archive_group` flag is disabled' do
+      before do
+        stub_feature_flags(archive_group: false)
+
+        visit edit_group_path(subgroup)
+      end
+
+      specify { expect(page).not_to have_button(s_('GroupProjectArchiveSettings|Archive')) }
+      specify { expect(page).not_to have_button(s_('GroupProjectUnarchiveSettings|Unarchive')) }
+    end
 
     context 'when group is archived' do
       before do
@@ -319,38 +330,42 @@ RSpec.describe 'Edit group settings', feature_category: :groups_and_projects do
         visit edit_group_path(subgroup)
       end
 
-      specify { expect(page).not_to have_button(_('Archive')) }
+      it 'can unarchive group' do
+        visit edit_group_path(subgroup)
+
+        click_button s_('GroupProjectUnarchiveSettings|Unarchive')
+
+        expect(page).to have_current_path(group_path(subgroup))
+        expect(subgroup.reload.archived).to be(false)
+      end
+
+      it_behaves_like 'does not render section when `archive_group` flag is disabled'
     end
 
-    context 'when parent is archived' do
+    context 'when ancestor is archived' do
       before do
-        parent.archive
+        ancestor.archive
 
         visit edit_group_path(subgroup)
       end
 
-      specify { expect(page).not_to have_button(_('Archive')) }
+      specify { expect(page).not_to have_button(s_('GroupProjectArchiveSettings|Archive')) }
+      specify { expect(page).not_to have_button(s_('GroupProjectUnarchiveSettings|Unarchive')) }
     end
 
     context 'when group and parent is not archived' do
+      specify { expect(page).not_to have_button(s_('GroupProjectUnarchiveSettings|Unarchive')) }
+
       it 'can archive group' do
         visit edit_group_path(subgroup)
 
-        click_button _('Archive')
+        click_button s_('GroupProjectArchiveSettings|Archive')
 
         expect(page).to have_current_path(group_path(subgroup))
         expect(subgroup.reload.archived).to be(true)
       end
 
-      context 'when `archive_group` flag is disabled' do
-        before do
-          stub_feature_flags(archive_group: false)
-
-          visit edit_group_path(subgroup)
-        end
-
-        specify { expect(page).not_to have_button(_('Archive')) }
-      end
+      it_behaves_like 'does not render section when `archive_group` flag is disabled'
     end
   end
 
