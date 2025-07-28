@@ -535,8 +535,6 @@ class Project < ApplicationRecord
   accepts_nested_attributes_for :incident_management_setting, update_only: true
   accepts_nested_attributes_for :error_tracking_setting, update_only: true
   accepts_nested_attributes_for :grafana_integration, update_only: true, allow_destroy: true
-  accepts_nested_attributes_for :prometheus_integration, update_only: true
-  accepts_nested_attributes_for :alerting_setting, update_only: true
 
   with_options to: :project_namespace, allow_nil: true do
     delegate :deletion_schedule
@@ -2719,6 +2717,7 @@ class Project < ApplicationRecord
     strong_memoize(:predefined_variables) do
       Gitlab::Ci::Variables::Collection.new
         .concat(predefined_ci_server_variables)
+        .concat(predefined_gitlab_variables)
         .concat(predefined_project_variables)
         .concat(pages_variables)
         .concat(container_registry_variables)
@@ -2729,28 +2728,51 @@ class Project < ApplicationRecord
     end
   end
 
-  def predefined_project_variables
-    strong_memoize(:predefined_project_variables) do
+  def predefined_gitlab_variables
+    strong_memoize(:predefined_gitlab_variables) do
       Gitlab::Ci::Variables::Collection.new
         .append(key: 'GITLAB_FEATURES', value: licensed_features.join(','))
-        .append(key: 'CI_PROJECT_ID', value: id.to_s)
-        .append(key: 'CI_PROJECT_NAME', value: path)
-        .append(key: 'CI_PROJECT_TITLE', value: title)
-        .append(key: 'CI_PROJECT_DESCRIPTION', value: description)
-        .append(key: 'CI_PROJECT_PATH', value: full_path)
-        .append(key: 'CI_PROJECT_PATH_SLUG', value: full_path_slug)
-        .append(key: 'CI_PROJECT_NAMESPACE', value: namespace.full_path)
-        .append(key: 'CI_PROJECT_NAMESPACE_SLUG', value: Gitlab::Utils.slugify(namespace.full_path))
-        .append(key: 'CI_PROJECT_NAMESPACE_ID', value: namespace.id.to_s)
-        .append(key: 'CI_PROJECT_ROOT_NAMESPACE', value: namespace.root_ancestor.path)
-        .append(key: 'CI_PROJECT_URL', value: web_url)
-        .append(key: 'CI_PROJECT_VISIBILITY', value: Gitlab::VisibilityLevel.string_level(visibility_level))
-        .append(key: 'CI_PROJECT_REPOSITORY_LANGUAGES', value: repository_languages.map(&:name).join(',').downcase)
-        .append(key: 'CI_PROJECT_CLASSIFICATION_LABEL', value: external_authorization_classification_label)
-        .append(key: 'CI_DEFAULT_BRANCH', value: default_branch)
-        .append(key: 'CI_DEFAULT_BRANCH_SLUG', value: Gitlab::Utils.slugify(default_branch.to_s))
-        .append(key: 'CI_CONFIG_PATH', value: ci_config_path_or_default)
     end
+  end
+
+  def predefined_project_variables
+    strong_memoize(:predefined_project_variables) do
+      variables = Gitlab::Ci::Variables::Collection.new
+      variables.concat(project_variables)
+      variables.concat(project_namespace_variables)
+      variables.concat(project_misc_variables)
+      variables
+    end
+  end
+
+  def project_variables
+    Gitlab::Ci::Variables::Collection.new
+      .append(key: 'CI_PROJECT_ID', value: id.to_s)
+      .append(key: 'CI_PROJECT_NAME', value: path)
+      .append(key: 'CI_PROJECT_TITLE', value: title)
+      .append(key: 'CI_PROJECT_DESCRIPTION', value: description)
+      .append(key: 'CI_PROJECT_TOPICS', value: topic_list.join(',').downcase)
+  end
+
+  def project_namespace_variables
+    Gitlab::Ci::Variables::Collection.new
+      .append(key: 'CI_PROJECT_PATH', value: full_path)
+      .append(key: 'CI_PROJECT_PATH_SLUG', value: full_path_slug)
+      .append(key: 'CI_PROJECT_NAMESPACE', value: namespace.full_path)
+      .append(key: 'CI_PROJECT_NAMESPACE_SLUG', value: Gitlab::Utils.slugify(namespace.full_path))
+      .append(key: 'CI_PROJECT_NAMESPACE_ID', value: namespace.id.to_s)
+      .append(key: 'CI_PROJECT_ROOT_NAMESPACE', value: namespace.root_ancestor.path)
+  end
+
+  def project_misc_variables
+    Gitlab::Ci::Variables::Collection.new
+      .append(key: 'CI_PROJECT_URL', value: web_url)
+      .append(key: 'CI_PROJECT_VISIBILITY', value: Gitlab::VisibilityLevel.string_level(visibility_level))
+      .append(key: 'CI_PROJECT_REPOSITORY_LANGUAGES', value: repository_languages.map(&:name).join(',').downcase)
+      .append(key: 'CI_PROJECT_CLASSIFICATION_LABEL', value: external_authorization_classification_label)
+      .append(key: 'CI_DEFAULT_BRANCH', value: default_branch)
+      .append(key: 'CI_DEFAULT_BRANCH_SLUG', value: Gitlab::Utils.slugify(default_branch.to_s))
+      .append(key: 'CI_CONFIG_PATH', value: ci_config_path_or_default)
   end
 
   def predefined_ci_server_variables
