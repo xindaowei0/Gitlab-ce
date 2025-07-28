@@ -43134,6 +43134,9 @@ msgstr ""
 msgid "Observability|Creates alerts automatically for Observability-related errors."
 msgstr ""
 
+msgid "Observability|Crypto operation failed"
+msgstr ""
+
 msgid "Observability|Danger Zone"
 msgstr ""
 
@@ -43150,6 +43153,9 @@ msgid "Observability|Enable tracing, metrics, or logs on your project."
 msgstr ""
 
 msgid "Observability|Encryption Key"
+msgstr ""
+
+msgid "Observability|Encryption key is required for secure operation"
 msgstr ""
 
 msgid "Observability|Failed to delete observability service settings."
