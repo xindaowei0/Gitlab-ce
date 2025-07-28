@@ -332,7 +332,7 @@ export default {
         :description="description"
         :full-path="fullPath"
         hide-form-title
-        modal-button-alignment
+        sticky-form-submit
         :is-group="isGroup"
         :parent-id="parentId"
         :show-project-selector="showProjectSelector"

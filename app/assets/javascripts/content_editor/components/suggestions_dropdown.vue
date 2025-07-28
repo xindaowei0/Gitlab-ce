@@ -2,7 +2,6 @@
 import { GlAvatar, GlLoadingIcon, GlIcon } from '@gitlab/ui';
 import { escape } from 'lodash';
 import SafeHtml from '~/vue_shared/directives/safe_html';
-import { REFERENCE_TYPES } from '~/content_editor/constants/reference_types';
 
 export default {
   components: {
@@ -71,59 +70,51 @@ export default {
     },
 
     isCommand() {
-      return this.isReference && this.nodeProps.referenceType === REFERENCE_TYPES.COMMAND;
+      return this.isReference && this.nodeProps.referenceType === 'command';
     },
 
     isUser() {
-      return this.isReference && this.nodeProps.referenceType === REFERENCE_TYPES.USER;
+      return this.isReference && this.nodeProps.referenceType === 'user';
     },
 
     isIssue() {
-      return this.isReference && this.nodeProps.referenceType === REFERENCE_TYPES.ISSUE;
-    },
-
-    isIssueAlternative() {
-      return this.isReference && this.nodeProps.referenceType === REFERENCE_TYPES.ISSUE_ALTERNATIVE;
-    },
-
-    isWorkItem() {
-      return this.isReference && this.nodeProps.referenceType === REFERENCE_TYPES.WORK_ITEM;
+      return this.isReference && this.nodeProps.referenceType === 'issue';
     },
 
     isLabel() {
-      return this.isReference && this.nodeProps.referenceType === REFERENCE_TYPES.LABEL;
+      return this.isReference && this.nodeProps.referenceType === 'label';
     },
 
     isEpic() {
-      return this.isReference && this.nodeProps.referenceType === REFERENCE_TYPES.EPIC;
+      return this.isReference && this.nodeProps.referenceType === 'epic';
     },
 
     isSnippet() {
-      return this.isReference && this.nodeProps.referenceType === REFERENCE_TYPES.SNIPPET;
+      return this.isReference && this.nodeProps.referenceType === 'snippet';
     },
 
     isVulnerability() {
-      return this.isReference && this.nodeProps.referenceType === REFERENCE_TYPES.VULNERABILITY;
+      return this.isReference && this.nodeProps.referenceType === 'vulnerability';
     },
 
     isIteration() {
-      return this.isReference && this.nodeProps.referenceType === REFERENCE_TYPES.ITERATION;
+      return this.isReference && this.nodeProps.referenceType === 'iteration';
     },
 
     isMergeRequest() {
-      return this.isReference && this.nodeProps.referenceType === REFERENCE_TYPES.MERGE_REQUEST;
+      return this.isReference && this.nodeProps.referenceType === 'merge_request';
     },
 
     isMilestone() {
-      return this.isReference && this.nodeProps.referenceType === REFERENCE_TYPES.MILESTONE;
+      return this.isReference && this.nodeProps.referenceType === 'milestone';
     },
 
     isWiki() {
-      return this.nodeProps.referenceType === REFERENCE_TYPES.WIKI;
+      return this.nodeProps.referenceType === 'wiki';
     },
 
     isEmoji() {
-      return this.nodeType === REFERENCE_TYPES.EMOJI;
+      return this.nodeType === 'emoji';
     },
 
     shouldSelectFirstItem() {
@@ -157,28 +148,25 @@ export default {
       if (this.isEmoji) return item.emoji.e;
 
       switch (this.isReference && this.nodeProps.referenceType) {
-        case REFERENCE_TYPES.USER:
+        case 'user':
           return `${this.char}${item.username}`;
-        case REFERENCE_TYPES.ISSUE:
-        case REFERENCE_TYPES.MERGE_REQUEST:
+        case 'issue':
+        case 'merge_request':
           return item.reference || `${this.char}${item.iid}`;
-        case REFERENCE_TYPES.ISSUE_ALTERNATIVE:
-        case REFERENCE_TYPES.WORK_ITEM:
-          return item.reference || `#${item.iid}`;
-        case REFERENCE_TYPES.SNIPPET:
+        case 'snippet':
           return `${this.char}${item.id}`;
-        case REFERENCE_TYPES.MILESTONE:
+        case 'milestone':
           return `${this.char}${item.title}`;
-        case REFERENCE_TYPES.LABEL:
+        case 'label':
           return item.title;
-        case REFERENCE_TYPES.COMMAND:
+        case 'command':
           return `${this.char}${item.name}`;
-        case REFERENCE_TYPES.EPIC:
+        case 'epic':
           return item.reference;
-        case REFERENCE_TYPES.VULNERABILITY:
+        case 'vulnerability':
           return `[vulnerability:${item.id}]`;
-        case REFERENCE_TYPES.WIKI:
-        case REFERENCE_TYPES.ITERATION:
+        case 'wiki':
+        case 'iteration':
           return item.title;
         default:
           return '';
@@ -294,7 +282,7 @@ export default {
         : escape(text);
     },
   },
-  safeHtmlConfig: { ALLOWED_TAGS: ['strong'], ALLOW_DATA_ATTR: false },
+  safeHtmlConfig: { ALLOWED_TAGS: ['strong'] },
 };
 </script>
 
@@ -342,7 +330,7 @@ export default {
                     ></small>
                   </span>
                 </span>
-                <span v-if="isIssue || isIssueAlternative || isWorkItem || isMergeRequest">
+                <span v-if="isIssue || isMergeRequest">
                   <gl-icon
                     v-if="item.icon_name"
                     class="gl-mr-2"
