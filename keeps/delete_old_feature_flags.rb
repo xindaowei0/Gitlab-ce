@@ -28,6 +28,9 @@ module Keeps
       'locale/',
       'db/structure.sql'
     ].freeze
+    BLOCKED_FF = [
+      'work_items'
+    ].freeze
     ROLLOUT_ISSUE_URL_REGEX = %r{\Ahttps://gitlab\.com/(?<project_path>.*)/-/issues/(?<issue_iid>\d+)\z}
     API_ISSUE_URL = "https://gitlab.com/api/v4/projects/%<project_path>s/issues/%<issue_iid>s"
     FEATURE_FLAG_LOG_ISSUES_URL = "https://gitlab.com/gitlab-com/gl-infra/feature-flag-log/-/issues/?search=%<feature_flag_name>s&sort=created_date&state=all&label_name%%5B%%5D=host%%3A%%3Agitlab.com"
@@ -388,7 +391,10 @@ module Keeps
           YAML.safe_load_file(f, permitted_classes: [Symbol], symbolize_names: true))
       end
 
-      feature_definitions.reject { |f| f.milestone.nil? }.sort_by { |f| Gem::Version.new(f.milestone) }.each do |f|
+      feature_definitions.reject! { |f| BLOCKED_FF.include?(f.name) }
+      feature_definitions.reject! { |f| f.milestone.nil? }
+
+      feature_definitions.sort_by { |f| Gem::Version.new(f.milestone) }.each do |f|
         yield(f)
       end
     end
