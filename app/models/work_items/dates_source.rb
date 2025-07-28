@@ -4,6 +4,10 @@ module WorkItems
   class DatesSource < ApplicationRecord
     include FromUnion
 
+    # ElasticSearch is limited to use dates within this range
+    MAX_DATE_LIMIT = Date.new(9999, 12, 31).freeze
+    MIN_DATE_LIMIT = Date.new(1000, 1, 1).freeze
+
     self.table_name = 'work_item_dates_sources'
 
     # namespace is required as the sharding key
@@ -21,6 +25,17 @@ module WorkItems
     before_save :set_fixed_due_date, if: :due_date_is_fixed?
 
     scope :work_items_in, ->(work_items) { where(work_item: work_items) }
+
+    with_options(comparison: {
+      allow_nil: true,
+      less_than_or_equal_to: MAX_DATE_LIMIT,
+      greater_than_or_equal_to: MIN_DATE_LIMIT
+    }) do
+      validates :start_date, if: :start_date_changed?
+      validates :start_date_fixed, if: :start_date_fixed_changed?
+      validates :due_date, if: :due_date_changed?
+      validates :due_date_fixed, if: :due_date_fixed_changed?
+    end
 
     private
 
