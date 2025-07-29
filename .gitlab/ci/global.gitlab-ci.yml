@@ -110,11 +110,11 @@
   policy: push  # We want to rebuild the cache from scratch to ensure stale dependencies are cleaned up.
 
 .assets-tmp-cache: &assets-tmp-cache
-  key: "assets-tmp-${BUILD_OS}-${OS_VERSION}-ruby-${RUBY_VERSION}-gemfile-${BUNDLE_GEMFILE}-node-${NODE_ENV}-v2"
+  key: "assets-tmp-${BUILD_OS}-${OS_VERSION}-ruby-${RUBY_VERSION}-gemfile-${BUNDLE_GEMFILE}-node-${NODE_ENV}-v1"
   paths:
     - tmp/cache/assets/sprockets/
-    - tmp/cache/babel-loader/
-    - tmp/cache/vue-loader/
+    - tmp/cache/webpack/babel-loader/
+    - tmp/cache/webpack/vue-loader/
   policy: pull
 
 .assets-tmp-cache-push: &assets-tmp-cache-push
@@ -143,23 +143,13 @@
   # for keeping only the N latest cache files, so we take advantage of it with `pull-push`.
   policy: push
 
-.cache-analytics:
-  after_script:
-    - |
-      source scripts/utils.sh
-      section_start "cache-analytics" "Uploading cache metrics"
-      bundle exec ruby scripts/cache_metrics || true
-      section_end "cache-analytics"
-
 .setup-test-env-cache:
-  extends: .cache-analytics
   cache:
     - *ruby-gems-cache
     - *gitaly-binaries-cache
     - *go-pkg-cache
 
 .setup-test-env-cache-push:
-  extends: .cache-analytics
   cache:
     - *ruby-gems-cache-push
     - *go-pkg-cache-push
@@ -174,7 +164,6 @@
     - *ruby-gems-cache
 
 .static-analysis-cache:
-  extends: .cache-analytics
   cache:
     - *ruby-gems-cache
     - *node-modules-cache
@@ -278,14 +267,12 @@
     - *node-modules-cache
 
 .assets-compile-cache:
-  extends: .cache-analytics
   cache:
     - *ruby-gems-cache
     - *node-modules-cache
     - *assets-tmp-cache
 
 .assets-compile-cache-push:
-  extends: .cache-analytics
   cache:
     - *ruby-gems-cache  # We don't push this cache as it's already rebuilt by `update-setup-test-env-cache`
     - *node-modules-cache-push

@@ -1,15 +1,8 @@
 <script>
 import { GlIcon, GlLink, GlBadge, GlSprintf } from '@gitlab/ui';
 import timeagoMixin from '~/vue_shared/mixins/timeago';
-import { InternalEvents } from '~/tracking';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import workItemsWidgetMetadataQuery from '../graphql/queries/work_items_widget_metadata.query.graphql';
-import {
-  EVENT_USER_FOLLOWS_LINK_ON_HOMEPAGE,
-  TRACKING_LABEL_ISSUES,
-  TRACKING_PROPERTY_ASSIGNED_TO_YOU,
-  TRACKING_PROPERTY_AUTHORED_BY_YOU,
-} from '../tracking_constants';
 import VisibilityChangeDetector from './visibility_change_detector.vue';
 
 export default {
@@ -21,7 +14,7 @@ export default {
     GlSprintf,
     VisibilityChangeDetector,
   },
-  mixins: [timeagoMixin, InternalEvents.mixin()],
+  mixins: [timeagoMixin],
   props: {
     assignedToYouPath: {
       type: String,
@@ -72,18 +65,6 @@ export default {
       this.hasError = false;
       this.$apollo.queries.metadata.refetch();
     },
-    handleAssignedClick() {
-      this.trackEvent(EVENT_USER_FOLLOWS_LINK_ON_HOMEPAGE, {
-        label: TRACKING_LABEL_ISSUES,
-        property: TRACKING_PROPERTY_ASSIGNED_TO_YOU,
-      });
-    },
-    handleAuthoredClick() {
-      this.trackEvent(EVENT_USER_FOLLOWS_LINK_ON_HOMEPAGE, {
-        label: TRACKING_LABEL_ISSUES,
-        property: TRACKING_PROPERTY_AUTHORED_BY_YOU,
-      });
-    },
   },
 };
 </script>
@@ -112,7 +93,6 @@ export default {
           class="gl-flex gl-items-center gl-gap-3 gl-rounded-small gl-px-1 gl-py-1 !gl-no-underline hover:gl-bg-gray-10 dark:hover:gl-bg-alpha-light-8"
           variant="meta"
           :href="assignedToYouPath"
-          @click="handleAssignedClick"
         >
           {{ s__('HomePageWorkItemsWidget|Assigned to you') }}
           <gl-badge data-testid="assigned-count">{{ assignedCount }}</gl-badge>
@@ -129,7 +109,6 @@ export default {
           class="gl-flex gl-items-center gl-gap-3 gl-rounded-small gl-px-1 gl-py-1 !gl-no-underline hover:gl-bg-gray-10 dark:hover:gl-bg-alpha-light-8"
           variant="meta"
           :href="authoredByYouPath"
-          @click="handleAuthoredClick"
         >
           {{ s__('HomePageWorkItemsWidget|Authored by you') }}
           <gl-badge data-testid="authored-count">{{ authoredCount }}</gl-badge>

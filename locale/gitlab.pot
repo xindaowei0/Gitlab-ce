@@ -2105,7 +2105,7 @@ msgstr ""
 msgid "2FA"
 msgstr ""
 
-msgid "2FADevice|Registered on"
+msgid "2FADevice|Registered On"
 msgstr ""
 
 msgid "30+ contributions"
@@ -2589,9 +2589,6 @@ msgid "AICatalog|cannot change a released item version"
 msgstr ""
 
 msgid "AICatalog|e.g., Research Assistant, Creative Writer, Code Helper"
-msgstr ""
-
-msgid "AICatalog|unable to validate definition"
 msgstr ""
 
 msgid "AISummary|Generates a summary of this issue"
@@ -7715,6 +7712,9 @@ msgstr ""
 msgid "AnalyticsDashboards|Failed to load namespace metadata."
 msgstr ""
 
+msgid "Analytics| Last updated: %{recordedAt}"
+msgstr ""
+
 msgid "Analytics|%{linkStart}Learn more%{linkEnd} about managing and interacting with analytics dashboards."
 msgstr ""
 
@@ -7958,9 +7958,6 @@ msgid "Analytics|Start by choosing a measure"
 msgstr ""
 
 msgid "Analytics|Statistics on namespace usage. Usage data is a cumulative count, and updated monthly."
-msgstr ""
-
-msgid "Analytics|Statistics on namespace usage. Usage data is a cumulative count, and updated monthly. Last updated: %{recordedAt}"
 msgstr ""
 
 msgid "Analytics|Tables"
@@ -12959,9 +12956,6 @@ msgid "Checking branch validity"
 msgstr ""
 
 msgid "Checking branch validity…"
-msgstr ""
-
-msgid "Checking group path availability…"
 msgstr ""
 
 msgid "Checking if merge request can be merged…"
@@ -18726,6 +18720,9 @@ msgstr ""
 msgid "Copy URL"
 msgstr ""
 
+msgid "Copy audio URL"
+msgstr ""
+
 msgid "Copy autocomplete description"
 msgstr ""
 
@@ -18762,6 +18759,9 @@ msgstr ""
 msgid "Copy descriptive label"
 msgstr ""
 
+msgid "Copy diagram URL"
+msgstr ""
+
 msgid "Copy environment"
 msgstr ""
 
@@ -18778,6 +18778,9 @@ msgid "Copy file path"
 msgstr ""
 
 msgid "Copy file permalink"
+msgstr ""
+
+msgid "Copy image URL"
 msgstr ""
 
 msgid "Copy issue URL to clipboard"
@@ -18823,6 +18826,9 @@ msgid "Copy to clipboard"
 msgstr ""
 
 msgid "Copy value"
+msgstr ""
+
+msgid "Copy video URL"
 msgstr ""
 
 msgid "Corpus Management"
@@ -19267,9 +19273,6 @@ msgid "Create wildcard: %{searchTerm}"
 msgstr ""
 
 msgid "Create your first page"
-msgstr ""
-
-msgid "Create your group"
 msgstr ""
 
 msgid "Create, update, or delete a merge request."
@@ -21565,6 +21568,9 @@ msgstr ""
 msgid "Delete asset"
 msgstr ""
 
+msgid "Delete audio"
+msgstr ""
+
 msgid "Delete badge"
 msgstr ""
 
@@ -21597,6 +21603,9 @@ msgstr ""
 msgid "Delete deployment"
 msgstr ""
 
+msgid "Delete diagram"
+msgstr ""
+
 msgid "Delete epic"
 msgstr ""
 
@@ -21610,6 +21619,9 @@ msgid "Delete group immediately?"
 msgstr ""
 
 msgid "Delete identity"
+msgstr ""
+
+msgid "Delete image"
 msgstr ""
 
 msgid "Delete immediately"
@@ -21675,6 +21687,9 @@ msgid "Delete this epic and release all child items?"
 msgstr ""
 
 msgid "Delete user list"
+msgstr ""
+
+msgid "Delete video"
 msgstr ""
 
 msgid "DeleteProject|Couldn't remove the project. A project repository storage move is in progress. Try again when it's complete."
@@ -28113,6 +28128,9 @@ msgstr ""
 msgid "Geo"
 msgstr ""
 
+msgid "Geo Replication - %{node_name}"
+msgstr ""
+
 msgid "Geo Settings"
 msgstr ""
 
@@ -28172,6 +28190,9 @@ msgid "Geo|All"
 msgstr ""
 
 msgid "Geo|All %{replicableType} are being scheduled for %{action}"
+msgstr ""
+
+msgid "Geo|All %{replicable_name}"
 msgstr ""
 
 msgid "Geo|All projects"
@@ -28315,6 +28336,9 @@ msgstr ""
 msgid "Geo|Filter Geo sites"
 msgstr ""
 
+msgid "Geo|Filter by name"
+msgstr ""
+
 msgid "Geo|Geo Replication - %{node_name}"
 msgstr ""
 
@@ -28358,6 +28382,9 @@ msgid "Geo|If enabled, GitLab will handle Object Storage replication using Geo."
 msgstr ""
 
 msgid "Geo|If you want to make changes, you must visit the primary site."
+msgstr ""
+
+msgid "Geo|In progress"
 msgstr ""
 
 msgid "Geo|Internal URL"
@@ -30553,9 +30580,6 @@ msgstr ""
 msgid "Group SAML must be enabled to test"
 msgstr ""
 
-msgid "Group URL"
-msgstr ""
-
 msgid "Group access token creation is disabled in this group."
 msgstr ""
 
@@ -30637,9 +30661,6 @@ msgstr ""
 msgid "Group milestone"
 msgstr ""
 
-msgid "Group name (your organization)"
-msgstr ""
-
 msgid "Group name can contain only letters, digits, dashes, spaces, dots, underscores, parenthesis, and emojis."
 msgstr ""
 
@@ -30656,12 +30677,6 @@ msgid "Group or project"
 msgstr ""
 
 msgid "Group overview content"
-msgstr ""
-
-msgid "Group path is already taken. We've suggested one that is available."
-msgstr ""
-
-msgid "Group path is available."
 msgstr ""
 
 msgid "Group project URLs are prefixed with the group namespace"
@@ -32022,15 +32037,6 @@ msgid "HomePageWorkItemsWidget|The number of issues is not available. Please ref
 msgstr ""
 
 msgid "Homepage"
-msgstr ""
-
-msgid "HomepageActivityWidget|Followed users"
-msgstr ""
-
-msgid "HomepageActivityWidget|Starred projects"
-msgstr ""
-
-msgid "HomepageActivityWidget|Your activity"
 msgstr ""
 
 msgid "HomepageActivityWidget|Your activity feed is not available. Please refresh the page to try again."
@@ -37409,24 +37415,6 @@ msgstr[1] ""
 msgid "Line changes"
 msgstr ""
 
-msgid "LinearIntegration|Linear workspace URL (for example, https://linear.app/example)"
-msgstr ""
-
-msgid "LinearIntegration|The Linear logo is a trademark of Linear Orbit Inc. in the U.S. and other countries."
-msgstr ""
-
-msgid "LinearIntegration|URL must point to a workspace URL like https://linear.app/example"
-msgstr ""
-
-msgid "LinearIntegration|Use Linear as this project's issue tracker."
-msgstr ""
-
-msgid "LinearIntegration|Workspace URL"
-msgstr ""
-
-msgid "LinearIntegration|https://linear.app/example"
-msgstr ""
-
 msgid "Link"
 msgstr ""
 
@@ -38874,9 +38862,6 @@ msgid "MemberRole|To delete custom member role, remove role from all group and p
 msgstr ""
 
 msgid "MemberRole|To delete custom member role, remove role from the following security policies:"
-msgstr ""
-
-msgid "MemberRole|To enhance security, we recommend %{linkStart}enabling Admin mode%{linkEnd} when using custom admin roles. Enabling Admin mode will require users to re-authenticate in GitLab before accessing the Admin area."
 msgstr ""
 
 msgid "MemberRole|Unable to export role report. Contact support if this error persists."
@@ -42058,7 +42043,7 @@ msgstr ""
 msgid "Not adopted"
 msgstr ""
 
-msgid "Not all browsers support WebAuthn. You must save your recovery codes after you first register a two-factor authenticator to be able to sign in."
+msgid "Not all browsers support WebAuthn. You must save your recovery codes after you first register a two-factor authenticator to be able to sign in, even from an unsupported browser."
 msgstr ""
 
 msgid "Not all data has been processed yet, the accuracy of the chart for the selected timeframe is limited."
@@ -47177,9 +47162,6 @@ msgstr ""
 msgid "Please enter your current password."
 msgstr ""
 
-msgid "Please fill in a descriptive name for your group."
-msgstr ""
-
 msgid "Please fill in a name for your topic."
 msgstr ""
 
@@ -47348,9 +47330,6 @@ msgid "Possible LFS configuration issue. This project contains LFS objects but t
 msgstr ""
 
 msgid "Possible to override in each project."
-msgstr ""
-
-msgid "PostStart event references command '%{command}' which has no command definition."
 msgstr ""
 
 msgid "PostStart event references command '%{command}' which is not an exec command. Only exec commands are supported in postStart events"
@@ -53858,9 +53837,6 @@ msgstr ""
 msgid "Runners|No jobs have been run by instance runners in the past 3 hours."
 msgstr ""
 
-msgid "Runners|No project runners are available to be assigned to this project."
-msgstr ""
-
 msgid "Runners|No project runners found"
 msgstr ""
 
@@ -53931,9 +53907,6 @@ msgid "Runners|Operating systems"
 msgstr ""
 
 msgid "Runners|Optional configuration details"
-msgstr ""
-
-msgid "Runners|Other available project runners"
 msgstr ""
 
 msgid "Runners|Other projects"
@@ -54978,9 +54951,6 @@ msgstr ""
 msgid "ScanResultPolicy|Allow specific types of branches to bypass policies based on naming conventions."
 msgstr ""
 
-msgid "ScanResultPolicy|Allow specific users to bypass policies for their specialized workflows."
-msgstr ""
-
 msgid "ScanResultPolicy|Allow the merge request to proceed, even if not all criteria are met"
 msgstr ""
 
@@ -55018,9 +54988,6 @@ msgid "ScanResultPolicy|Choose which groups can bypass this policy"
 msgstr ""
 
 msgid "ScanResultPolicy|Choose which service accounts can bypass this policy."
-msgstr ""
-
-msgid "ScanResultPolicy|Choose which users can bypass this policy"
 msgstr ""
 
 msgid "ScanResultPolicy|Clear all"
@@ -55108,9 +55075,6 @@ msgid "ScanResultPolicy|Grant bypass permissions to users based on their organiz
 msgstr ""
 
 msgid "ScanResultPolicy|Groups"
-msgstr ""
-
-msgid "ScanResultPolicy|If Team frequently needs to push infrastructure configuration changes that trigger policy violations but are pre-approved through your change management process, add specific users to bypass infrastructure policies."
 msgstr ""
 
 msgid "ScanResultPolicy|If selected, the following choices will overwrite %{linkStart}project settings%{linkEnd} but only affect the branches selected in the policy."
@@ -55296,12 +55260,6 @@ msgstr ""
 msgid "ScanResultPolicy|Select token exceptions"
 msgstr ""
 
-msgid "ScanResultPolicy|Select user exceptions"
-msgstr ""
-
-msgid "ScanResultPolicy|Select users exceptions. Choose which users can bypass this policy."
-msgstr ""
-
 msgid "ScanResultPolicy|Service accounts"
 msgstr ""
 
@@ -55321,9 +55279,6 @@ msgid "ScanResultPolicy|There are no access tokens created"
 msgstr ""
 
 msgid "ScanResultPolicy|Unknown"
-msgstr ""
-
-msgid "ScanResultPolicy|Users"
 msgstr ""
 
 msgid "ScanResultPolicy|When %{scanType} %{scanners} runs against the %{branches} %{branchExceptions} and find(s) %{vulnerabilitiesNumber} %{boldDescription} of the following criteria:"
@@ -59543,7 +59498,7 @@ msgstr ""
 msgid "Set up Jira Integration"
 msgstr ""
 
-msgid "Set up a WebAuthn device to enable two-factor authentication (2FA)."
+msgid "Set up a hardware device to enable two-factor authentication (2FA)."
 msgstr ""
 
 msgid "Set up assertions/attributes/claims (email, first_name, last_name) and NameID according to %{docsLinkStart}the documentation %{icon}%{docsLinkEnd}"
@@ -61635,9 +61590,6 @@ msgid "Subscription has not yet been synchronized. %{cta}"
 msgstr ""
 
 msgid "Subscription service outage"
-msgstr ""
-
-msgid "Subscription successfully applied to \"%{group_name}\""
 msgstr ""
 
 msgid "Subscription successfully created."
@@ -69660,9 +69612,6 @@ msgstr ""
 msgid "VulnerabilityManagement|Could not process %{issueReference}: %{errorMessage}."
 msgstr ""
 
-msgid "VulnerabilityManagement|Could not refresh the validity check. Please try again."
-msgstr ""
-
 msgid "VulnerabilityManagement|Create Jira issue"
 msgstr ""
 
@@ -70230,7 +70179,7 @@ msgstr ""
 msgid "Web terminal"
 msgstr ""
 
-msgid "WebAuthn devices"
+msgid "WebAuthn Devices"
 msgstr ""
 
 msgid "WebAuthn only works with HTTPS-enabled websites. Contact your administrator for more details."
@@ -70600,9 +70549,6 @@ msgid "Welcome %{name},"
 msgstr ""
 
 msgid "Welcome back! Your account had been deactivated due to inactivity but is now reactivated."
-msgstr ""
-
-msgid "Welcome to GitLab, %{first_name}!"
 msgstr ""
 
 msgid "Welcome to GitLab, %{name}!"
@@ -72763,9 +72709,6 @@ msgstr ""
 msgid "You can also use project access tokens with Git to authenticate over HTTP(S). %{link_start}Learn more.%{link_end}"
 msgstr ""
 
-msgid "You can always edit this later"
-msgstr ""
-
 msgid "You can check it in your %{pat_link_start}personal access tokens%{pat_link_end} settings."
 msgstr ""
 
@@ -73028,6 +72971,9 @@ msgid "You do not have permission to update the environment."
 msgstr ""
 
 msgid "You do not have permissions to run the import."
+msgstr ""
+
+msgid "You don't have any WebAuthn devices registered yet."
 msgstr ""
 
 msgid "You don't have any applications."
@@ -73429,9 +73375,6 @@ msgid "Your %{plan_name} subscription will expire on %{expires_on}"
 msgstr ""
 
 msgid "Your %{plan_name} subscription with a temporary extension will expire on %{expires_on}"
-msgstr ""
-
-msgid "Your %{plan} plan will be applied to your group."
 msgstr ""
 
 msgid "Your %{resource_type} access token %{codeOpen}%{token_name}%{codeClose} for %{codeOpen}%{resource_path}%{codeClose} will expire in %{days_to_expire} or less."
