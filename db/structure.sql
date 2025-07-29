@@ -867,7 +867,6 @@ BEGIN
 
     IF FOUND THEN
       INSERT INTO group_push_rules (
-        id,
         group_id,
         max_file_size,
         member_check,
@@ -885,7 +884,6 @@ BEGIN
         created_at,
         updated_at
       ) VALUES (
-        push_rule.id,
         NEW.id,
         push_rule.max_file_size,
         push_rule.member_check,
@@ -904,7 +902,6 @@ BEGIN
         push_rule.updated_at
       )
       ON CONFLICT (group_id) DO UPDATE SET
-        id = push_rule.id,
         max_file_size = push_rule.max_file_size,
         member_check = push_rule.member_check,
         prevent_secrets = push_rule.prevent_secrets,
@@ -12898,10 +12895,7 @@ CREATE TABLE clusters (
     management_project_id bigint,
     cleanup_status smallint DEFAULT 1 NOT NULL,
     cleanup_status_reason text,
-    helm_major_version integer DEFAULT 3 NOT NULL,
-    project_id bigint,
-    group_id bigint,
-    organization_id bigint
+    helm_major_version integer DEFAULT 3 NOT NULL
 );
 
 CREATE SEQUENCE clusters_id_seq
@@ -23312,30 +23306,6 @@ CREATE TABLE secret_detection_token_statuses (
     status smallint DEFAULT 0 NOT NULL
 );
 
-CREATE TABLE security_attributes (
-    id bigint NOT NULL,
-    namespace_id bigint NOT NULL,
-    security_category_id bigint NOT NULL,
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    editable_state smallint DEFAULT 0 NOT NULL,
-    name text NOT NULL,
-    description text,
-    color text NOT NULL,
-    CONSTRAINT check_219cd2b143 CHECK ((char_length(color) <= 7)),
-    CONSTRAINT check_518516df75 CHECK ((char_length(description) <= 255)),
-    CONSTRAINT check_5f6fd50ef3 CHECK ((char_length(name) <= 255))
-);
-
-CREATE SEQUENCE security_attributes_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-ALTER SEQUENCE security_attributes_id_seq OWNED BY security_attributes.id;
-
 CREATE TABLE security_categories (
     id bigint NOT NULL,
     namespace_id bigint NOT NULL,
@@ -24931,6 +24901,7 @@ CREATE TABLE user_details (
     provisioned_by_group_id bigint,
     pronouns text,
     pronunciation text,
+    registration_objective smallint,
     phone text,
     linkedin text DEFAULT ''::text NOT NULL,
     twitter text DEFAULT ''::text NOT NULL,
@@ -28747,8 +28718,6 @@ ALTER TABLE ONLY scim_identities ALTER COLUMN id SET DEFAULT nextval('scim_ident
 
 ALTER TABLE ONLY scim_oauth_access_tokens ALTER COLUMN id SET DEFAULT nextval('scim_oauth_access_tokens_id_seq'::regclass);
 
-ALTER TABLE ONLY security_attributes ALTER COLUMN id SET DEFAULT nextval('security_attributes_id_seq'::regclass);
-
 ALTER TABLE ONLY security_categories ALTER COLUMN id SET DEFAULT nextval('security_categories_id_seq'::regclass);
 
 ALTER TABLE ONLY security_findings ALTER COLUMN id SET DEFAULT nextval('security_findings_id_seq'::regclass);
@@ -31829,9 +31798,6 @@ ALTER TABLE ONLY scim_oauth_access_tokens
 
 ALTER TABLE ONLY secret_detection_token_statuses
     ADD CONSTRAINT secret_detection_token_statuses_pkey PRIMARY KEY (vulnerability_occurrence_id);
-
-ALTER TABLE ONLY security_attributes
-    ADD CONSTRAINT security_attributes_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY security_categories
     ADD CONSTRAINT security_categories_pkey PRIMARY KEY (id);
@@ -35520,13 +35486,7 @@ CREATE INDEX index_clusters_on_enabled_and_provider_type_and_id ON clusters USIN
 
 CREATE INDEX index_clusters_on_enabled_cluster_type_id_and_created_at ON clusters USING btree (enabled, cluster_type, id, created_at);
 
-CREATE INDEX index_clusters_on_group_id ON clusters USING btree (group_id);
-
 CREATE INDEX index_clusters_on_management_project_id ON clusters USING btree (management_project_id) WHERE (management_project_id IS NOT NULL);
-
-CREATE INDEX index_clusters_on_organization_id ON clusters USING btree (organization_id);
-
-CREATE INDEX index_clusters_on_project_id ON clusters USING btree (project_id);
 
 CREATE INDEX index_clusters_on_user_id ON clusters USING btree (user_id);
 
@@ -38183,10 +38143,6 @@ CREATE UNIQUE INDEX index_scim_identities_on_lower_extern_uid_and_group_id ON sc
 CREATE UNIQUE INDEX index_scim_identities_on_user_id_and_group_id ON scim_identities USING btree (user_id, group_id);
 
 CREATE UNIQUE INDEX index_scim_oauth_access_tokens_on_group_id_and_token_encrypted ON scim_oauth_access_tokens USING btree (group_id, token_encrypted);
-
-CREATE INDEX index_security_attributes_on_namespace_id ON security_attributes USING btree (namespace_id);
-
-CREATE UNIQUE INDEX index_security_attributes_security_category_name ON security_attributes USING btree (security_category_id, name);
 
 CREATE UNIQUE INDEX index_security_categories_namespace_name ON security_categories USING btree (namespace_id, name);
 
@@ -43439,9 +43395,6 @@ ALTER TABLE ONLY merge_request_predictions
 ALTER TABLE ONLY remote_mirrors
     ADD CONSTRAINT fk_43a9aa4ca8 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
-ALTER TABLE ONLY clusters
-    ADD CONSTRAINT fk_43af04cf6d FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE;
-
 ALTER TABLE ONLY abuse_report_notes
     ADD CONSTRAINT fk_44166fe70f FOREIGN KEY (author_id) REFERENCES users(id) ON DELETE CASCADE;
 
@@ -43720,9 +43673,6 @@ ALTER TABLE ONLY ci_pipeline_chat_data
 
 ALTER TABLE ONLY cluster_agent_tokens
     ADD CONSTRAINT fk_64f741f626 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
-
-ALTER TABLE ONLY clusters
-    ADD CONSTRAINT fk_6518622e81 FOREIGN KEY (group_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY organization_user_details
     ADD CONSTRAINT fk_657140ae14 FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE;
@@ -45052,9 +45002,6 @@ ALTER TABLE ONLY project_requirement_compliance_statuses
 
 ALTER TABLE ONLY application_settings
     ADD CONSTRAINT fk_f9867b3540 FOREIGN KEY (web_ide_oauth_application_id) REFERENCES oauth_applications(id) ON DELETE SET NULL;
-
-ALTER TABLE ONLY clusters
-    ADD CONSTRAINT fk_f9a4914fd4 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY issuable_severities
     ADD CONSTRAINT fk_f9df19ecb6 FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
@@ -46915,9 +46862,6 @@ ALTER TABLE ONLY abuse_report_label_links
 
 ALTER TABLE ONLY packages_packages
     ADD CONSTRAINT fk_rails_e1ac527425 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
-
-ALTER TABLE ONLY security_attributes
-    ADD CONSTRAINT fk_rails_e1ccaa8b02 FOREIGN KEY (security_category_id) REFERENCES security_categories(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY cluster_platforms_kubernetes
     ADD CONSTRAINT fk_rails_e1e2cf841a FOREIGN KEY (cluster_id) REFERENCES clusters(id) ON DELETE CASCADE;
