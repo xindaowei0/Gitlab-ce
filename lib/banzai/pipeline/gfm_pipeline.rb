@@ -40,7 +40,8 @@ module Banzai
           Filter::ExternalLinkFilter, # keep after ImageLinkFilter
           Filter::EmojiFilter,
           Filter::CustomEmojiFilter,
-          Filter::TaskListFilter,
+          # Filter::TaskListFilter,
+          Filter::TaskListNewFilter,
           Filter::SetDirectionFilter,
           Filter::SyntaxHighlightFilter # this filter should remain at the end
         ]

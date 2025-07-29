@@ -208,6 +208,7 @@ module MarkdownMatchers
     set_default_markdown_messages
 
     match do |actual|
+      # binding.pry
       expect(actual).to have_selector('ul.task-list', count: 2)
       expect(actual).to have_selector('li.task-list-item', count: 9)
       expect(actual).to have_selector('li.task-list-item.inapplicable > s', count: 2)

@@ -10,6 +10,7 @@ module Banzai
       TABLE_ALIGNMENT_PATTERN = /text-align: (?<alignment>center|left|right)/
       ALLOWED_IDIFF_CLASSES = %w[idiff left right deletion addition].freeze
 
+      # rubocop:disable Metrics/AbcSize -- some reason
       def customize_allowlist(allowlist)
         allowlist[:allow_comments] = context[:allow_comments]
 
@@ -42,6 +43,10 @@ module Banzai
         allowlist[:attributes]['p'] = %w[class]
         allowlist[:attributes]['span'].push('class')
         allowlist[:attributes]['code'].push('class')
+        allowlist[:attributes]['ul'] = %w[class]
+        allowlist[:attributes]['ol'] = %w[class]
+        allowlist[:attributes]['li'] = %w[class]
+        allowlist[:attributes]['input'] = %w[class]
         allowlist[:transformers].push(self.class.remove_unsafe_classes)
 
         # Allow section elements with data-footnotes attribute
@@ -49,8 +54,13 @@ module Banzai
         allowlist[:attributes]['section'] = %w[data-footnotes]
         allowlist[:attributes]['a'].push('data-footnote-ref', 'data-footnote-backref', 'data-footnote-backref-idx')
 
+        # Allow input for task list checkboxes
+        allowlist[:elements].push('input')
+        allowlist[:attributes]['input'] = %w[type data-inapplicable]
+
         allowlist
       end
+      # rubocop:enable Metrics/AbcSize
 
       class << self
         def remove_unsafe_table_style
@@ -68,6 +78,7 @@ module Banzai
           end
         end
 
+        # rubocop:diable Metrics/CyclomaticComplexity -- some reason
         def remove_unsafe_classes
           ->(env) do
             node = env[:node]
@@ -85,9 +96,16 @@ module Banzai
               node.remove_attribute('class') if remove_span_class?(node)
             when 'code'
               node.remove_attribute('class') if remove_code_class?(node)
+            when 'ul', 'ol'
+              node.remove_attribute('class') if remove_list_class?(node)
+            when 'li'
+              node.remove_attribute('class') if remove_list_item_class?(node)
+            when 'input'
+              node.remove if node[:type] != 'checkbox' || remove_input_class?(node)
             end
           end
         end
+        # rubocop:enable Metrics/CyclomaticComplexity
 
         def remove_link_class?(node)
           node['class'] != 'anchor'
@@ -113,6 +131,20 @@ module Banzai
 
         def remove_code_class?(node)
           node['class'] != 'idiff'
+        end
+
+        def remove_list_class?(node)
+          node['class'] != 'task-list'
+        end
+
+        def remove_list_item_class?(node)
+          node['class'] != 'task-list-item' &&
+            node['class'] != 'inapplicable task-list-item' &&
+            node['class'] != 'task-list-item inapplicable'
+        end
+
+        def remove_input_class?(node)
+          node['class'] != 'task-list-item-checkbox'
         end
 
         def remove_id_attributes

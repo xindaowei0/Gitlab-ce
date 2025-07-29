@@ -19,17 +19,20 @@ module Banzai
           github_pre_lang: true,
           hardbreaks: false,
           header_ids: Banzai::Renderer::USER_CONTENT_ID_PREFIX,
+          inapplicable_tasks: true,
           math_code: true,
           math_dollars: true,
           multiline_block_quotes: true,
           placeholder_detection: true,
           relaxed_autolinks: true,
+          relaxed_tasklist_character: true,
           sourcepos: true,
           smart: false,
           strikethrough: true,
           table: true,
           tagfilter: false,
-          tasklist: false, # still handled by a banzai filter/gem,
+          tasklist: true, # still handled by a banzai filter/gem,
+          tasklist_classes: true,
           wikilinks_title_before_pipe: true,
           unsafe: true
         }.freeze
@@ -44,6 +47,7 @@ module Banzai
         }.freeze
 
         def render(text)
+          # binding.pry
           ::GLFMMarkdown.to_html(text, options: render_options)
         end
 
