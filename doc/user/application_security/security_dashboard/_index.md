@@ -25,7 +25,7 @@ you with a collection of metrics, ratings, and charts for the vulnerabilities de
 The data provided by the Security Dashboards can be used supply to insight on what decisions can be made to improve your security posture. For example, using the 365 day trend view, you can see on which days a significant number of vulnerabilities were introduced. Then you can examine the code changes performed on those particular days in order perform a root-cause analysis to create better policies for preventing the introduction of vulnerabilities in the future.
 
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
-For an overview, see [Security Dashboard - Advanced Security Testing](https://www.youtube.com/watch?v=Uo-pDns1OpQ).
+For an overview, see [Security Dashboard](https://www.youtube.com/watch?v=Uo-pDns1OpQ).
 
 ## Vulnerability metrics in the Value Streams Dashboard
 
@@ -167,28 +167,6 @@ The Security Center displays a maximum of 100 projects, so you may need to use t
 1. Select **Remove project from dashboard** ({{< icon name="remove" >}}).
 
 After you remove projects, the security dashboard and vulnerability report no longer show the vulnerabilities found in those projects' default branches.
-
-## Exporting
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/196607) in GitLab 18.2. Enabled by default.
-
-{{< /history >}}
-
-You can export a PDF file that includes details of the vulnerabilities listed in the security dashboard.
-
-Charts in the export include:
-
-- Vulnerabilities over time
-- Project security status
-- Project's security dashboard
-
-### Export details
-
-To export the details of all vulnerabilities listed in the security dashboard, select **Export**.
-
-When the exported details are available, GitLab sends you an email. To download the exported details, select the link in the email.
 
 ## Related topics
 

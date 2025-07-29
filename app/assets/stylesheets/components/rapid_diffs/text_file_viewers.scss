@@ -1,10 +1,5 @@
 @use 'constants';
 
-.rd-diff-file[data-virtual="text_parallel"],
-.rd-diff-file[data-virtual="text_inline"] {
-  --rd-body-intrinsic-height: calc(#{constants.$code-row-height-target} * var(--virtual-total-rows));
-}
-
 .rd-text-view-root {
   --rd-code-border-adjust: var(--code-border-lightness-adjust, -0.075);
   --rd-line-added-background-color: var(--custom-diff-addition-color, var(--code-new-diff-background-color, $line-number-new));
@@ -147,7 +142,12 @@
   z-index: constants.$diff-file-line-number-z-index;
 }
 
-.rd-hunk-lines:target {
+.rd-line-number:target,
+.rd-line-number:target ~ .rd-line-number {
+  --rd-adjacent-line-border-color: var(--rd-line-border-color);
+}
+
+.rd-hunk-lines:has(> .rd-line-number:target) {
   --rd-line-background-color-override: var(--code-highlighted-line-background-color);
   // handle empty cells
   --code-line-number-background-color: var(--code-highlighted-line-background-color);
@@ -157,10 +157,6 @@
   border-radius: 0 0 var(--rd-row-bottom-right-radius) var(--rd-row-bottom-left-radius);
   outline: 1px solid var(--code-highlighted-line-border-color);
   z-index: constants.$diff-file-highlighted-line-number-z-index;
-}
-
-.rd-hunk-lines:target .rd-line-number {
-  --rd-adjacent-line-border-color: var(--rd-line-border-color);
 }
 
 // child combinator improves performance of the selector

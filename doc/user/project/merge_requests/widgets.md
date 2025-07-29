@@ -85,7 +85,7 @@ To view a list of licenses that detected for your project's dependencies,
 configure [License Compliance](../../compliance/license_scanning_of_cyclonedx_files/_index.md)
 for your project.
 
-![Example of the license compliance information shown on a merge request.](img/license_compliance_widget_v15_3.png)
+![Merge request pipeline](img/license_compliance_widget_v15_3.png)
 
 ## External status checks
 
@@ -104,4 +104,4 @@ see the status of these checks in merge requests
 
 If you enable any application security scanning tools, GitLab shows the results in the security
 scanning widget. For more information, see
-[security scanning output in merge request widget](../../application_security/detect/security_scanning_results.md).
+[security scanning output in merge request widget](../../application_security/detect/security_scan_results.md#merge-request).

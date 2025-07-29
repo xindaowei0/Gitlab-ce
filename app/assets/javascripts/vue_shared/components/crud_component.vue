@@ -144,17 +144,15 @@ export default {
     },
   },
   mounted() {
-    const localStorageValue = localStorage.getItem(this.getLocalStorageKeyName());
-
     if (this.persistCollapsedState) {
       // If collapsed by default and not yet toggled.
-      if (this.collapsed && localStorageValue === null) {
+      if (this.collapsed && localStorage.getItem(this.getLocalStorageKeyName()) === null) {
         this.isCollapsed = true;
       }
 
-      if (localStorageValue === 'true') {
+      if (localStorage.getItem(this.getLocalStorageKeyName()) === 'true') {
         this.$emit('collapsed');
-      } else if (localStorageValue) {
+      } else {
         this.$emit('expanded');
       }
     }

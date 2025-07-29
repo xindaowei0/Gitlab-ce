@@ -175,9 +175,6 @@ ci_runner_taggings:
   - table: tags
     column: tag_id
     on_delete: async_delete
-  - table: organizations
-    column: organization_id
-    on_delete: async_delete
 ci_runner_taggings_group_type:
   - table: namespaces
     column: sharding_key_id
@@ -247,10 +244,6 @@ clusters_managed_resources:
 country_access_logs:
   - table: users
     column: user_id
-    on_delete: async_delete
-dast_pre_scan_verification_steps:
-  - table: projects
-    column: project_id
     on_delete: async_delete
 dast_pre_scan_verifications:
   - table: p_ci_pipelines
@@ -453,19 +446,6 @@ organization_users:
   - table: users
     column: user_id
     on_delete: async_delete
-p_ai_active_context_code_enabled_namespaces:
-  - table: ai_active_context_connections
-    column: connection_id
-    on_delete: async_delete
-p_ai_active_context_code_repositories:
-  - table: projects
-    column: project_id
-    on_delete: update_column_to
-    target_column: state
-    target_value: 240
-  - table: p_ai_active_context_code_enabled_namespaces
-    column: enabled_namespace_id
-    on_delete: async_nullify
 p_ci_build_names:
   - table: projects
     column: project_id
@@ -512,10 +492,6 @@ p_ci_job_artifacts:
   - table: projects
     column: project_id
     on_delete: async_delete
-p_ci_job_inputs:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
 p_ci_pipelines:
   - table: merge_requests
     column: merge_request_id
@@ -553,12 +529,6 @@ packages_build_infos:
   - table: p_ci_pipelines
     column: pipeline_id
     on_delete: async_nullify
-packages_helm_metadata_caches:
-  - table: projects
-    column: project_id
-    on_delete: update_column_to
-    target_column: status
-    target_value: 2
 packages_npm_metadata_caches:
   - table: projects
     column: project_id
@@ -661,18 +631,10 @@ sbom_sources:
   - table: organizations
     column: organization_id
     on_delete: async_delete
-security_attributes:
+security_policy_settings:
   - table: namespaces
-    column: namespace_id
-    on_delete: async_delete
-security_categories:
-  - table: namespaces
-    column: namespace_id
-    on_delete: async_delete
-security_inventory_filters:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
+    column: csp_namespace_id
+    on_delete: async_nullify
 security_scans:
   - table: p_ci_builds
     column: build_id
@@ -683,10 +645,6 @@ security_scans:
 security_trainings:
   - table: projects
     column: project_id
-    on_delete: async_delete
-sent_notifications_7abbf02cb6:
-  - table: namespaces
-    column: namespace_id
     on_delete: async_delete
 snippets:
   - table: organizations
@@ -845,13 +803,6 @@ vulnerability_occurrences:
     on_delete: async_nullify
   - table: projects
     column: project_id
-    on_delete: async_delete
-vulnerability_partial_scans:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-  - table: p_ci_pipelines
-    column: pipeline_id
     on_delete: async_delete
 vulnerability_reads:
   - table: cluster_agents

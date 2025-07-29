@@ -34,8 +34,7 @@ verification methods:
 |:---------------------|:------------------------------------------------|:---------------------------------------------|:------------------------------|
 | Database             | Application data in PostgreSQL                  | Native                                       | Native                        |
 | Database             | Redis                                           | Not applicable <sup>1</sup>                  | Not applicable                |
-| Database             | Advanced search (Elasticsearch or OpenSearch)   | Native                                       | Native                        |
-| Database             | Exact code search (Zoekt)                       | Native                                       | Native                        |
+| Database             | Elasticsearch                                   | Native                                       | Native                        |
 | Database             | SSH public keys                                 | PostgreSQL Replication                       | PostgreSQL Replication        |
 | Git                  | Project repository                              | Geo with Gitaly                              | Gitaly Checksum               |
 | Git                  | Project wiki repository                         | Geo with Gitaly                              | Gitaly Checksum               |
@@ -81,7 +80,7 @@ verification methods:
 1. Redis replication can be used as part of HA with Redis sentinel. It's not used between Geo sites.
 1. Object storage replication can be performed by Geo or by your object storage provider/appliance
    native replication feature.
-1. Object Storage verification is behind a [feature flag](../../feature_flags/_index.md), `geo_object_storage_verification`, [introduced in 16.4](https://gitlab.com/groups/gitlab-org/-/epics/8056) and enabled by default. It uses a checksum of the file size to verify the files.
+1. Object Storage verification is behind a [feature flag](../../feature_flags.md), `geo_object_storage_verification`, [introduced in 16.4](https://gitlab.com/groups/gitlab-org/-/epics/8056) and enabled by default. It uses a checksum of the file size to verify the files.
 
 ### Git repositories
 
@@ -183,7 +182,7 @@ For more information, see the history.
 #### Enable or disable replication (for some data types)
 
 Replication for some data types are released behind feature flags that are **enabled by default**.
-[GitLab administrators with access to the GitLab Rails console](../../feature_flags/_index.md) can opt to disable it for your instance. You can find feature flag names of each of those data types in the notes column of the table below.
+[GitLab administrators with access to the GitLab Rails console](../../feature_flags.md) can opt to disable it for your instance. You can find feature flag names of each of those data types in the notes column of the table below.
 
 To disable, such as for package file replication:
 
@@ -236,10 +235,9 @@ successfully, you must replicate their data using some other means.
 | [Dependency Proxy Images](../../../user/packages/dependency_proxy/_index.md)                                           | [**Yes** (15.7)](https://gitlab.com/groups/gitlab-org/-/epics/8833)           | [**Yes** (15.7)](https://gitlab.com/groups/gitlab-org/-/epics/8833)           | [**Yes** (15.7)](https://gitlab.com/groups/gitlab-org/-/epics/8833)             | [**Yes** (16.4)<sup>3</sup>](https://gitlab.com/groups/gitlab-org/-/epics/8056) |       |
 | [Vulnerability Export](../../../user/application_security/vulnerability_report/_index.md#exporting) | [Not planned](https://gitlab.com/groups/gitlab-org/-/epics/3111)              | No                                                                            | No                                                                              | No                                                                              | Not planned because they are ephemeral and sensitive information. They can be regenerated on demand. |
 | Packages NPM metadata cache                                                                                           | [Not planned](https://gitlab.com/gitlab-org/gitlab/-/issues/408278)           | No                                                                            | No                                                                              | No                                                                              | Not planned because it would not notably improve disaster recovery capabilities nor response times at secondary sites. |
-| SBOM Vulnerability Scan Data                                                                                           | [Not planned](https://gitlab.com/gitlab-org/gitlab/-/issues/398199)           | No                                                                            | No                                                                              | No                                                                              | Not planned because data is temporary and has a short lifespan with limited impact on disaster recovery capabilities at secondary sites. |
 
 **Footnotes**:
 
 1. Migrated to self-service framework in 15.5. See GitLab issue [#337436](https://gitlab.com/gitlab-org/gitlab/-/issues/337436) for more details.
 1. Migrated to self-service framework in 15.11. Behind feature flag `geo_project_wiki_repository_replication`, enabled by default. See GitLab issue [#367925](https://gitlab.com/gitlab-org/gitlab/-/issues/367925) for more details.
-1. Verification of files stored in object storage was [introduced](https://gitlab.com/groups/gitlab-org/-/epics/8056) in GitLab 16.4 [with a feature flag](../../feature_flags/_index.md) named `geo_object_storage_verification`, enabled by default.
+1. Verification of files stored in object storage was [introduced](https://gitlab.com/groups/gitlab-org/-/epics/8056) in GitLab 16.4 [with a feature flag](../../feature_flags.md) named `geo_object_storage_verification`, enabled by default.
