@@ -729,7 +729,7 @@ GEM
       terminal-table (>= 1.5.1)
     gitlab-chronic (0.10.6)
       numerizer (~> 0.2)
-    gitlab-cloud-connector (1.23.0)
+    gitlab-cloud-connector (1.24.0)
       activesupport (~> 7.0)
       jwt (~> 2.9)
     gitlab-crystalball (1.1.1)
@@ -833,8 +833,8 @@ GEM
       google-apis-core (>= 0.9.1, < 2.a)
     google-apis-cloudresourcemanager_v1 (0.31.0)
       google-apis-core (>= 0.9.1, < 2.a)
-    google-apis-compute_v1 (0.57.0)
-      google-apis-core (>= 0.9.1, < 2.a)
+    google-apis-compute_v1 (0.125.0)
+      google-apis-core (>= 0.15.0, < 2.a)
     google-apis-container_v1 (0.43.0)
       google-apis-core (>= 0.9.1, < 2.a)
     google-apis-container_v1beta1 (0.43.0)
@@ -2145,7 +2145,7 @@ DEPENDENCIES
   gitlab-active-context!
   gitlab-backup-cli!
   gitlab-chronic (~> 0.10.5)
-  gitlab-cloud-connector (~> 1.23)
+  gitlab-cloud-connector (~> 1.24)
   gitlab-crystalball (~> 1.1.0)
   gitlab-dangerfiles (~> 4.9.0)
   gitlab-duo-workflow-service-client (~> 0.2)!
@@ -2178,7 +2178,7 @@ DEPENDENCIES
   google-apis-androidpublisher_v3 (~> 0.83.0)
   google-apis-cloudbilling_v1 (~> 0.22.0)
   google-apis-cloudresourcemanager_v1 (~> 0.31.0)
-  google-apis-compute_v1 (~> 0.57.0)
+  google-apis-compute_v1 (~> 0.125.0)
   google-apis-container_v1 (~> 0.43.0)
   google-apis-container_v1beta1 (~> 0.43.0)
   google-apis-core (~> 0.18.0, >= 0.18.0)
