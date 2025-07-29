@@ -2105,7 +2105,7 @@ msgstr ""
 msgid "2FA"
 msgstr ""
 
-msgid "2FADevice|Registered on"
+msgid "2FADevice|Registered On"
 msgstr ""
 
 msgid "30+ contributions"
@@ -18723,6 +18723,9 @@ msgstr ""
 msgid "Copy URL"
 msgstr ""
 
+msgid "Copy audio URL"
+msgstr ""
+
 msgid "Copy autocomplete description"
 msgstr ""
 
@@ -18759,6 +18762,9 @@ msgstr ""
 msgid "Copy descriptive label"
 msgstr ""
 
+msgid "Copy diagram URL"
+msgstr ""
+
 msgid "Copy environment"
 msgstr ""
 
@@ -18775,6 +18781,9 @@ msgid "Copy file path"
 msgstr ""
 
 msgid "Copy file permalink"
+msgstr ""
+
+msgid "Copy image URL"
 msgstr ""
 
 msgid "Copy issue URL to clipboard"
@@ -18820,6 +18829,9 @@ msgid "Copy to clipboard"
 msgstr ""
 
 msgid "Copy value"
+msgstr ""
+
+msgid "Copy video URL"
 msgstr ""
 
 msgid "Corpus Management"
@@ -21562,6 +21574,9 @@ msgstr ""
 msgid "Delete asset"
 msgstr ""
 
+msgid "Delete audio"
+msgstr ""
+
 msgid "Delete badge"
 msgstr ""
 
@@ -21594,6 +21609,9 @@ msgstr ""
 msgid "Delete deployment"
 msgstr ""
 
+msgid "Delete diagram"
+msgstr ""
+
 msgid "Delete epic"
 msgstr ""
 
@@ -21607,6 +21625,9 @@ msgid "Delete group immediately?"
 msgstr ""
 
 msgid "Delete identity"
+msgstr ""
+
+msgid "Delete image"
 msgstr ""
 
 msgid "Delete immediately"
@@ -21672,6 +21693,9 @@ msgid "Delete this epic and release all child items?"
 msgstr ""
 
 msgid "Delete user list"
+msgstr ""
+
+msgid "Delete video"
 msgstr ""
 
 msgid "DeleteProject|Couldn't remove the project. A project repository storage move is in progress. Try again when it's complete."
@@ -28110,6 +28134,9 @@ msgstr ""
 msgid "Geo"
 msgstr ""
 
+msgid "Geo Replication - %{node_name}"
+msgstr ""
+
 msgid "Geo Settings"
 msgstr ""
 
@@ -28169,6 +28196,9 @@ msgid "Geo|All"
 msgstr ""
 
 msgid "Geo|All %{replicableType} are being scheduled for %{action}"
+msgstr ""
+
+msgid "Geo|All %{replicable_name}"
 msgstr ""
 
 msgid "Geo|All projects"
@@ -28312,6 +28342,9 @@ msgstr ""
 msgid "Geo|Filter Geo sites"
 msgstr ""
 
+msgid "Geo|Filter by name"
+msgstr ""
+
 msgid "Geo|Geo Replication - %{node_name}"
 msgstr ""
 
@@ -28355,6 +28388,9 @@ msgid "Geo|If enabled, GitLab will handle Object Storage replication using Geo."
 msgstr ""
 
 msgid "Geo|If you want to make changes, you must visit the primary site."
+msgstr ""
+
+msgid "Geo|In progress"
 msgstr ""
 
 msgid "Geo|Internal URL"
@@ -37406,24 +37442,6 @@ msgstr[1] ""
 msgid "Line changes"
 msgstr ""
 
-msgid "LinearIntegration|Linear workspace URL (for example, https://linear.app/example)"
-msgstr ""
-
-msgid "LinearIntegration|The Linear logo is a trademark of Linear Orbit Inc. in the U.S. and other countries."
-msgstr ""
-
-msgid "LinearIntegration|URL must point to a workspace URL like https://linear.app/example"
-msgstr ""
-
-msgid "LinearIntegration|Use Linear as this project's issue tracker."
-msgstr ""
-
-msgid "LinearIntegration|Workspace URL"
-msgstr ""
-
-msgid "LinearIntegration|https://linear.app/example"
-msgstr ""
-
 msgid "Link"
 msgstr ""
 
@@ -42055,7 +42073,7 @@ msgstr ""
 msgid "Not adopted"
 msgstr ""
 
-msgid "Not all browsers support WebAuthn. You must save your recovery codes after you first register a two-factor authenticator to be able to sign in."
+msgid "Not all browsers support WebAuthn. You must save your recovery codes after you first register a two-factor authenticator to be able to sign in, even from an unsupported browser."
 msgstr ""
 
 msgid "Not all data has been processed yet, the accuracy of the chart for the selected timeframe is limited."
@@ -59540,7 +59558,7 @@ msgstr ""
 msgid "Set up Jira Integration"
 msgstr ""
 
-msgid "Set up a WebAuthn device to enable two-factor authentication (2FA)."
+msgid "Set up a hardware device to enable two-factor authentication (2FA)."
 msgstr ""
 
 msgid "Set up assertions/attributes/claims (email, first_name, last_name) and NameID according to %{docsLinkStart}the documentation %{icon}%{docsLinkEnd}"
@@ -69657,9 +69675,6 @@ msgstr ""
 msgid "VulnerabilityManagement|Could not process %{issueReference}: %{errorMessage}."
 msgstr ""
 
-msgid "VulnerabilityManagement|Could not refresh the validity check. Please try again."
-msgstr ""
-
 msgid "VulnerabilityManagement|Create Jira issue"
 msgstr ""
 
@@ -70227,7 +70242,7 @@ msgstr ""
 msgid "Web terminal"
 msgstr ""
 
-msgid "WebAuthn devices"
+msgid "WebAuthn Devices"
 msgstr ""
 
 msgid "WebAuthn only works with HTTPS-enabled websites. Contact your administrator for more details."
@@ -73025,6 +73040,9 @@ msgid "You do not have permission to update the environment."
 msgstr ""
 
 msgid "You do not have permissions to run the import."
+msgstr ""
+
+msgid "You don't have any WebAuthn devices registered yet."
 msgstr ""
 
 msgid "You don't have any applications."

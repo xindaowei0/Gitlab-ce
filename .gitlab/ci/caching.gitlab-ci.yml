@@ -26,6 +26,12 @@ cache-workhorse:
     paths:
       - ${TMP_TEST_GITLAB_WORKHORSE_PATH}/
 
+.cache-pull-push-base:
+  stage: sync
+  extends:
+    - .default-retry
+    - .shared:rules:update-cache-v2
+
 .cache-assets-base:
   extends:
     - .compile-assets-base
@@ -57,3 +63,31 @@ packages-cleanup:
     - install_gitlab_gem
   script:
     - scripts/packages/automated_cleanup.rb
+
+cache:ruby-gems:
+  image: ${REGISTRY_HOST}/${REGISTRY_GROUP}/gitlab-build-images/ci/${BUILD_OS}-${OS_VERSION}-slim-ruby-${RUBY_VERSION}:rubygems-${RUBYGEMS_VERSION}-git-${GIT_VERSION}
+  extends:
+    - .cache-pull-push-base
+    - .ruby-cache-pull-push
+  stage: sync
+  variables:
+    BUNDLE_WITHOUT: ""
+    GLCI_BUNDLE_SKIP_PG_REINSTALL: "true"
+  before_script:
+    - source scripts/utils.sh
+  script:
+    - |
+      echo "Updating gems cache"
+      bundle_install_script
+  allow_failure: true
+
+cache:node-modules:
+  extends:
+    - .cache-pull-push-base
+    - .with-ci-node-image
+    - .node-modules-cache-pull-push
+  before_script:
+    - source scripts/utils.sh
+  script:
+    - yarn_install_script
+    - yarn patch-package --reverse  # To avoid caching patched modules
