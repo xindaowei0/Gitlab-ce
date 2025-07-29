@@ -2591,9 +2591,6 @@ msgstr ""
 msgid "AICatalog|e.g., Research Assistant, Creative Writer, Code Helper"
 msgstr ""
 
-msgid "AICatalog|unable to validate definition"
-msgstr ""
-
 msgid "AISummary|Generates a summary of this issue"
 msgstr ""
 
@@ -7715,6 +7712,9 @@ msgstr ""
 msgid "AnalyticsDashboards|Failed to load namespace metadata."
 msgstr ""
 
+msgid "Analytics| Last updated: %{recordedAt}"
+msgstr ""
+
 msgid "Analytics|%{linkStart}Learn more%{linkEnd} about managing and interacting with analytics dashboards."
 msgstr ""
 
@@ -7958,9 +7958,6 @@ msgid "Analytics|Start by choosing a measure"
 msgstr ""
 
 msgid "Analytics|Statistics on namespace usage. Usage data is a cumulative count, and updated monthly."
-msgstr ""
-
-msgid "Analytics|Statistics on namespace usage. Usage data is a cumulative count, and updated monthly. Last updated: %{recordedAt}"
 msgstr ""
 
 msgid "Analytics|Tables"
@@ -37409,24 +37406,6 @@ msgstr[1] ""
 msgid "Line changes"
 msgstr ""
 
-msgid "LinearIntegration|Linear workspace URL (for example, https://linear.app/example)"
-msgstr ""
-
-msgid "LinearIntegration|The Linear logo is a trademark of Linear Orbit Inc. in the U.S. and other countries."
-msgstr ""
-
-msgid "LinearIntegration|URL must point to a workspace URL like https://linear.app/example"
-msgstr ""
-
-msgid "LinearIntegration|Use Linear as this project's issue tracker."
-msgstr ""
-
-msgid "LinearIntegration|Workspace URL"
-msgstr ""
-
-msgid "LinearIntegration|https://linear.app/example"
-msgstr ""
-
 msgid "Link"
 msgstr ""
 
@@ -43131,6 +43110,12 @@ msgstr ""
 msgid "Observability|Creates alerts automatically for Observability-related errors."
 msgstr ""
 
+msgid "Observability|Crypto API not supported"
+msgstr ""
+
+msgid "Observability|Crypto operation failed"
+msgstr ""
+
 msgid "Observability|Danger Zone"
 msgstr ""
 
@@ -43194,6 +43179,12 @@ msgstr ""
 msgid "Observability|Last 7 days"
 msgstr ""
 
+msgid "Observability|Length must be a positive integer"
+msgstr ""
+
+msgid "Observability|Message validation failed"
+msgstr ""
+
 msgid "Observability|O11y Service Settings"
 msgstr ""
 
@@ -43245,7 +43236,16 @@ msgstr ""
 msgid "Observability|User Email"
 msgstr ""
 
+msgid "Observability|Valid encryption key is required for secure operation"
+msgstr ""
+
 msgid "Observability|View our %{documentation} for further instructions on how to use these features."
+msgstr ""
+
+msgid "Observability|allowedMessageType must be a non-empty string"
+msgstr ""
+
+msgid "Observability|allowedOrigin must be a non-empty string"
 msgstr ""
 
 msgid "Oct"
