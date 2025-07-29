@@ -869,14 +869,6 @@ RSpec.describe Member, feature_category: :groups_and_projects do
       end
     end
 
-    describe '.preload_users' do
-      let_it_be(:members) { described_class.preload_users.load }
-
-      it 'does not perform any additional queries' do
-        expect { members.map(&:user) }.not_to exceed_query_limit(0)
-      end
-    end
-
     describe '.active_state' do
       let_it_be(:active_group_member) { create(:group_member, group: group) }
       let_it_be(:active_project_member) { create(:project_member, project: project) }
@@ -1280,7 +1272,7 @@ RSpec.describe Member, feature_category: :groups_and_projects do
 
       expect(member.invite_accepted_at).to be_nil
       expect(member.invite_token).not_to be_nil
-      expect(member).not_to receive(:after_accept_invite)
+      expect_any_instance_of(described_class).not_to receive(:after_accept_invite)
     end
 
     context 'when after accepting invite' do

@@ -55,5 +55,6 @@ export function renderGFM(element) {
   highlightCurrentUser(userEls);
   initPopovers(popoverEls);
   addAriaLabels(taskListCheckboxEls);
-  renderGlql(glqlEls.map((e) => e.parentNode));
+
+  if (gon?.features?.glqlIntegration) renderGlql(glqlEls.map((e) => e.parentNode));
 }

@@ -12,10 +12,10 @@ title: Migrate groups and projects by using direct transfer
 
 {{< /details >}}
 
-To migrate GitLab groups and projects by using direct transfer:
+To migrate GitLab groups and projects by using direct transfer, you:
 
-1. Ensure you meet the [prerequisites](#prerequisites).
-1. Review [user contribution and membership mapping](#user-contribution-and-membership-mapping).
+1. Fulfill the [prerequisites](#prerequisites).
+1. Review [user contribution and membership mapping](#user-contribution-and-membership-mapping) and [configure users on the destination instance](#configure-users-on-destination-instance)
 1. [Connect the source GitLab instance](#connect-the-source-gitlab-instance).
 1. [Select groups and projects to import](#select-the-groups-and-projects-to-import) and begin the migration.
 1. [Review the results of the import](#review-results-of-the-import).
@@ -180,6 +180,12 @@ If you do not want to import all user memberships from the source instance, ensu
    - **Import without projects**.
 1. The **Status** column shows the import status of each group. If you leave the page open, it updates in real-time.
 1. After a group has been imported, select its GitLab path to open its GitLab URL.
+
+{{< alert type="warning" >}}
+
+Importing groups with projects is in [beta](../../../policy/development_stages_support.md#beta). This feature is not ready for production use.
+
+{{< /alert >}}
 
 ## Review results of the import
 

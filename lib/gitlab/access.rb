@@ -19,6 +19,18 @@ module Gitlab
     OWNER          = 50
     ADMIN          = 60
 
+    ALL_ROLES = [
+      NO_ACCESS,
+      MINIMAL_ACCESS,
+      GUEST,
+      PLANNER,
+      REPORTER,
+      DEVELOPER,
+      MAINTAINER,
+      OWNER,
+      ADMIN
+    ].freeze
+
     # Branch protection settings
     PROTECTION_NONE          = 0
     PROTECTION_DEV_CAN_PUSH  = 1

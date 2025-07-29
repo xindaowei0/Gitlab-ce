@@ -26,9 +26,9 @@ import TrainingProviderList from './training_provider_list.vue';
 export default {
   i18n,
   components: {
-    ApplySecurityAttributes: () =>
+    ApplySecurityLabels: () =>
       import(
-        'ee_component/security_configuration/security_attributes/components/apply_security_attributes.vue'
+        'ee_component/security_configuration/security_labels/components/apply_security_labels.vue'
       ),
     AutoDevOpsAlert,
     AutoDevOpsEnabledAlert,
@@ -117,9 +117,9 @@ export default {
     shouldShowVulnerabilityArchives() {
       return this.glFeatures?.vulnerabilityArchival;
     },
-    shouldShowSecurityAttributes() {
+    shouldShowSecurityLabels() {
       return (
-        window.gon?.licensed_features?.securityAttributes && this.glFeatures?.securityContextLabels
+        window.gon?.licensed_features?.securityLabels && this.glFeatures?.securityContextLabels
       );
     },
   },
@@ -270,11 +270,11 @@ export default {
         <vulnerability-archives v-if="shouldShowVulnerabilityArchives" />
       </gl-tab>
       <gl-tab
-        v-if="shouldShowSecurityAttributes"
-        :title="s__('SecurityAttributes|Security attributes')"
-        query-param-value="security-attributes"
+        v-if="shouldShowSecurityLabels"
+        :title="s__('SecurityLabels|Security labels')"
+        query-param-value="security-labels"
       >
-        <apply-security-attributes />
+        <apply-security-labels />
       </gl-tab>
     </gl-tabs>
   </article>

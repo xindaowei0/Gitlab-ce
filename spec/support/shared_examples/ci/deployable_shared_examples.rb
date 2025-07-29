@@ -741,7 +741,7 @@ RSpec.shared_examples 'a deployable job' do
   end
 
   def factory_type
-    ::Gitlab::Utils.param_key(described_class)
+    ::Gitlab::Utils::ClassNameConverter.new(described_class).string_representation
   end
 end
 # rubocop:enable Layout/LineLength
