@@ -5060,6 +5060,16 @@ CREATE TABLE merge_request_commits_metadata (
 )
 PARTITION BY RANGE (project_id);
 
+CREATE TABLE merge_requests_mergeability_statuses (
+    merge_request_id bigint NOT NULL,
+    project_id bigint NOT NULL,
+    prepared_at timestamp with time zone,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    status smallint DEFAULT 0 NOT NULL
+)
+PARTITION BY RANGE (merge_request_id);
+
 CREATE TABLE p_ai_active_context_code_enabled_namespaces (
     id bigint NOT NULL,
     namespace_id bigint NOT NULL,
@@ -31044,6 +31054,9 @@ ALTER TABLE ONLY merge_requests_closing_issues
 ALTER TABLE ONLY merge_requests_compliance_violations
     ADD CONSTRAINT merge_requests_compliance_violations_pkey PRIMARY KEY (id);
 
+ALTER TABLE ONLY merge_requests_mergeability_statuses
+    ADD CONSTRAINT merge_requests_mergeability_statuses_pkey PRIMARY KEY (merge_request_id);
+
 ALTER TABLE ONLY merge_requests
     ADD CONSTRAINT merge_requests_pkey PRIMARY KEY (id);
 
@@ -36821,6 +36834,8 @@ CREATE INDEX index_merge_requests_compliance_violations_on_violating_user_id ON 
 CREATE UNIQUE INDEX index_merge_requests_compliance_violations_unique_columns ON merge_requests_compliance_violations USING btree (merge_request_id, violating_user_id, reason);
 
 CREATE INDEX index_merge_requests_for_latest_diffs_with_state_merged ON merge_requests USING btree (latest_merge_request_diff_id, target_project_id) WHERE (state_id = 3);
+
+CREATE INDEX index_merge_requests_mergeability_statuses_on_project_id ON ONLY merge_requests_mergeability_statuses USING btree (project_id);
 
 CREATE INDEX index_merge_requests_on_assignee_id ON merge_requests USING btree (assignee_id);
 
@@ -46223,6 +46238,9 @@ ALTER TABLE ONLY merge_request_diff_details
 ALTER TABLE ONLY packages_package_file_build_infos
     ADD CONSTRAINT fk_rails_871ca3ae21 FOREIGN KEY (package_file_id) REFERENCES packages_package_files(id) ON DELETE CASCADE;
 
+ALTER TABLE merge_requests_mergeability_statuses
+    ADD CONSTRAINT fk_rails_871fe00a04 FOREIGN KEY (merge_request_id) REFERENCES merge_requests(id) ON DELETE CASCADE;
+
 ALTER TABLE ONLY boards_epic_boards
     ADD CONSTRAINT fk_rails_874c573878 FOREIGN KEY (group_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
@@ -47119,6 +47137,9 @@ ALTER TABLE ONLY banned_users
 
 ALTER TABLE ONLY targeted_message_dismissals
     ADD CONSTRAINT fk_rails_fa9d2df3f9 FOREIGN KEY (targeted_message_id) REFERENCES targeted_messages(id) ON DELETE CASCADE;
+
+ALTER TABLE merge_requests_mergeability_statuses
+    ADD CONSTRAINT fk_rails_fae63232c6 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY operations_feature_flags_issues
     ADD CONSTRAINT fk_rails_fb4d2a7cb1 FOREIGN KEY (issue_id) REFERENCES issues(id) ON DELETE CASCADE;

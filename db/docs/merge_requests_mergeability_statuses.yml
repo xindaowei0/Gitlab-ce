@@ -1,0 +1,16 @@
+---
+table_name: merge_requests_mergeability_statuses
+classes:
+- MergeRequests::MergeabilityStatus
+feature_categories:
+- code_review_workflow
+description: |
+  Stores the mergeability status for merge requests. This table was extracted from
+  the merge_requests table to reduce WAL pressure caused by frequent merge_status updates
+  on the heavily indexed merge_requests table.
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/XXXXX
+milestone: "18.3"
+gitlab_schema: gitlab_main_cell
+sharding_key:
+  project_id: projects
+table_size: small
