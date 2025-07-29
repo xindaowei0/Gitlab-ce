@@ -21,6 +21,9 @@ module Gitlab
 
               ensure_test_cases_limited!(total_parsed, max_test_cases)
             end
+
+            set_total_time_from_xml(root, test_suite)
+
           rescue Nokogiri::XML::SyntaxError => e
             test_suite.set_suite_error("JUnit XML parsing failed: #{e}")
           rescue StandardError => e
@@ -28,6 +31,15 @@ module Gitlab
           end
 
           private
+
+          def set_total_time_from_xml(root, test_suite)
+            return unless root
+
+            testsuite = root.dig('testsuites', 'testsuite')
+            return unless testsuite && testsuite['time']
+
+            test_suite.total_time = testsuite['time'].to_f
+          end
 
           def ensure_test_cases_limited!(total_parsed, limit)
             return unless limit > 0 && total_parsed > limit

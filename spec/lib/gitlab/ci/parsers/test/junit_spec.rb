@@ -543,6 +543,45 @@ RSpec.describe Gitlab::Ci::Parsers::Test::Junit do
       end
     end
 
+    context 'when <testsuite> has the `time` attribute' do
+      let(:junit) { '<testsuites><testsuite time="6.15"><testcase name="test"/></testsuite></testsuites>' }
+
+      it 'sets `total_time`' do
+        expect { subject }.not_to raise_error
+
+        expect(test_suite.total_time).to eq(6.15)
+      end
+    end
+
+    context 'when <testsuite> has no `time` attribute' do
+      let(:junit) { '<testsuites><testsuite><testcase name="test"/></testsuite></testsuites>' }
+
+      context 'when <testcase> elements have a `time` attribute' do
+        let(:junit) do
+          <<-EOF.strip_heredoc
+            <testsuites>
+              <testsuite>
+                <testcase name="test1" time="1.02"/>
+                <testcase name="test2" time="2.08"/>
+              </testsuite>
+            </testsuites>
+          EOF
+        end
+
+        it 'calculates `total_time` from individual test cases' do
+          expect { subject }.not_to raise_error
+
+          expect(test_suite.total_time).to eq(3.1)
+        end
+      end
+
+      it 'does not sets `total_time`' do
+        expect { subject }.not_to raise_error
+
+        expect(test_suite.total_time).to eq(0.0)
+      end
+    end
+
     private
 
     def flattened_test_cases(test_suite)
