@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Gitlab
-  class DormantProjectsDeletionWarningTracker
+  class InactiveProjectsDeletionWarningTracker
     include Gitlab::Utils::StrongMemoize
 
     attr_reader :project_id
