@@ -4,11 +4,11 @@
 
 require 'spec_helper'
 
-RSpec.describe 'Dashboard Todos', :js, feature_category: :notifications do
+RSpec.describe 'Dashboard Todos', :js, :with_current_organization, feature_category: :notifications do
   include DesignManagementTestHelpers
 
-  let_it_be(:user) { create(:user) }
-  let_it_be(:user2) { create(:user, name: 'Michael Scott') }
+  let_it_be(:user) { create(:user, organization: current_organization) }
+  let_it_be(:user2) { create(:user, organization: current_organization, name: 'Michael Scott') }
   let_it_be(:author) { create(:user) }
   let_it_be(:project) { create(:project, :public, developers: user) }
   let_it_be(:issue) { create(:issue, project: project, due_date: Date.today, title: "Fix bug") }

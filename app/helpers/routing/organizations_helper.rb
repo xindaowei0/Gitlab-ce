@@ -21,9 +21,15 @@ module Routing
       def self.install
         return if already_installed
 
+        url_helpers = Gitlab::Application.routes.url_helpers
+
+        # Preserve the original root_url for use in specific circumstances.
+        url_helpers.alias_method :unscoped_root_url, :root_url if url_helpers.respond_to?(:root_url)
+
+        # Override URL helpers to be Organization context aware.
         route_pairs = find_route_pairs
         override_module = build_override_module(route_pairs)
-        Gitlab::Application.routes.url_helpers.prepend(override_module)
+        url_helpers.prepend(override_module)
 
         self.already_installed = true
       end
@@ -71,13 +77,15 @@ module Routing
 
               define_method(method_name) do |*args, **kwargs|
                 # rubocop:disable Gitlab/AvoidCurrentOrganization -- Current organization not available earlier.
-                org_scoped_path = Current.organization_assigned &&
-                  !Current.organization.nil? &&
-                  Current.organization.scoped_paths?
+                if Current.organization_assigned &&
+                    !Current.organization.nil? &&
+                    Current.organization.scoped_paths?
+                  kwargs[:organization_path] ||= Current.organization.path
+                end
 
-                if org_scoped_path
+                if kwargs[:organization_path]
                   # Call the Organization helper method
-                  method(org_method_name).call(*args, organization_path: Current.organization.path, **kwargs)
+                  method(org_method_name).call(*args, **kwargs)
                 else
                   # Call the original helper method
                   super(*args, **kwargs)

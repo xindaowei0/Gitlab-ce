@@ -116,7 +116,7 @@ export const PROJECT_DASHBOARD_TABS = [
   INACTIVE_TAB,
 ];
 
-export const BASE_ROUTE = '/dashboard/projects';
+export const BASE_ROUTE = `${gon?.current_organization?.full_path || ''}/dashboard/projects`;
 
 export const ROOT_ROUTE_NAME = 'root';
 
