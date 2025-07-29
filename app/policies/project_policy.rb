@@ -601,6 +601,7 @@ class ProjectPolicy < BasePolicy
     enable :update_merge_request
     enable :reopen_merge_request
     enable :create_commit_status
+    enable :update_commit_status
     enable :create_build
     enable :update_build
     enable :cancel_build
@@ -663,6 +664,7 @@ class ProjectPolicy < BasePolicy
     enable :admin_wiki
     enable :admin_project
     enable :admin_integrations
+    enable :admin_commit_status
     enable :admin_build
     enable :admin_container_image
     enable :admin_pipeline
@@ -692,9 +694,9 @@ class ProjectPolicy < BasePolicy
     enable :destroy_freeze_period
     enable :admin_feature_flags_client
     enable :register_project_runners
-    enable :create_runners
-    enable :admin_runners
-    enable :read_runners
+    enable :create_runner
+    enable :admin_project_runners
+    enable :read_project_runners
     enable :read_runners_registration_token
     enable :update_runners_registration_token
     enable :admin_project_google_cloud
@@ -707,6 +709,7 @@ class ProjectPolicy < BasePolicy
     enable :read_import_error
     enable :admin_cicd_variables
     enable :admin_push_rules
+    enable :admin_runner
     enable :manage_deploy_tokens
     enable :manage_merge_request_settings
     enable :manage_protected_tags
@@ -725,6 +728,7 @@ class ProjectPolicy < BasePolicy
   end
 
   rule { can?(:admin_build) }.enable :manage_trigger
+  rule { can?(:admin_runner) }.enable :read_runner
 
   rule { public_project & metrics_dashboard_allowed }.policy do
     enable :metrics_dashboard
@@ -886,6 +890,8 @@ class ProjectPolicy < BasePolicy
 
     prevent :read_commit_status
     prevent :create_commit_status
+    prevent :update_commit_status
+    prevent :admin_commit_status
     prevent :destroy_commit_status
   end
 
@@ -1176,7 +1182,7 @@ class ProjectPolicy < BasePolicy
 
   rule { ~admin & ~organization_owner & ~project_runner_registration_allowed }.policy do
     prevent :register_project_runners
-    prevent :create_runners
+    prevent :create_runner
   end
 
   rule { ~runner_registration_token_enabled }.policy do

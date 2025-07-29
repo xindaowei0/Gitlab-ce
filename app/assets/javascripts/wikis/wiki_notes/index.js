@@ -5,9 +5,6 @@ import { convertObjectPropsToCamelCase } from '~/lib/utils/common_utils';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
 import { TYPENAME_PROJECT, TYPENAME_GROUP } from '~/graphql_shared/constants';
-import resolvers from './graphql/resolvers';
-import typeDefs from './graphql/typedefs.graphql';
-import initCache from './graphql/cache_init';
 import WikiNotesApp from './components/wiki_notes_app.vue';
 
 export default () => {
@@ -35,11 +32,7 @@ export default () => {
   if (!pageInfo) return false;
 
   Vue.use(VueApollo);
-  const apolloProvider = new VueApollo({
-    defaultClient: createApolloClient(resolvers, { typeDefs }),
-  });
-
-  initCache(apolloProvider.defaultClient.cache);
+  const apolloProvider = new VueApollo({ defaultClient: createApolloClient() });
 
   const pageInfoData = convertObjectPropsToCamelCase(JSON.parse(pageInfo));
   const queryVariables = {

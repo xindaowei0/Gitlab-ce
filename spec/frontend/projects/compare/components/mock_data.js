@@ -3,12 +3,12 @@ const targetProjectRefsPath = 'some/refs/path';
 const paramsName = 'to';
 const paramsBranch = 'main';
 const sourceProject = {
-  text: 'some-to-name',
-  value: '2',
+  name: 'some-to-name',
+  id: '2',
 };
 const targetProject = {
-  text: 'some-to-name',
-  value: '1',
+  name: 'some-to-name',
+  id: '1',
 };
 
 export const appDefaultProps = {

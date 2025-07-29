@@ -178,7 +178,7 @@ export default {
       if (this.tab.listComponent.name === NESTED_GROUPS_PROJECTS_LIST_COMPONENT_NAME) {
         return {
           ...baseProps,
-          expandedOverride: Boolean(this.search),
+          initialExpanded: Boolean(this.search),
         };
       }
 

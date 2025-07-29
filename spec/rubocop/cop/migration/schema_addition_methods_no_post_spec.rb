@@ -9,46 +9,46 @@ RSpec.describe RuboCop::Cop::Migration::SchemaAdditionMethodsNoPost, feature_cat
   end
 
   it "does not allow 'add_column' to be called" do
-    expect_offense(<<~RUBY)
+    expect_offense(<<~CODE)
       def up
         add_column(:table, :column, :boolean)
         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ #{described_class::MSG}
       end
-    RUBY
+    CODE
   end
 
   it "does not allow 'create_table' to be called" do
-    expect_offense(<<~RUBY)
+    expect_offense(<<~CODE)
       def up
         create_table
         ^^^^^^^^^^^^ #{described_class::MSG}
       end
-    RUBY
+    CODE
   end
 
   context "when rolling back migration" do
     it "allows 'add_column' to be called" do
-      expect_no_offenses(<<~RUBY)
+      expect_no_offenses(<<~CODE)
         def down
           add_column(:table, :column, :boolean)
         end
-      RUBY
+      CODE
     end
 
     it "allows 'create_table' to be called" do
-      expect_no_offenses(<<~RUBY)
+      expect_no_offenses(<<~CODE)
         def down
           create_table
         end
-      RUBY
+      CODE
     end
 
     it "allows forbidden method to be called within nested statement" do
-      expect_no_offenses(<<~RUBY)
+      expect_no_offenses(<<~CODE)
         def down
           add_column(:table, :column, :boolean) unless column_exists?(:table, :column)
         end
-      RUBY
+      CODE
     end
   end
 end

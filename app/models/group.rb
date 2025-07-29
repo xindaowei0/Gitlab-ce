@@ -158,8 +158,6 @@ class Group < Namespace
       .where(group_deletion_schedules: { marked_for_deletion_on: date })
   end
 
-  scope :with_integrations, -> { joins(:integrations) }
-
   has_one :harbor_integration, class_name: 'Integrations::Harbor'
 
   # debian_distributions and associated component_files must be destroyed by ruby code in order to properly remove carrierwave uploads
@@ -1105,10 +1103,6 @@ class Group < Namespace
     feature_flag_enabled_for_self_or_ancestor?(:work_items_alpha)
   end
 
-  def work_items_project_issues_list_feature_flag_enabled?
-    feature_flag_enabled_for_self_or_ancestor?(:work_items_project_issues_list, type: :beta)
-  end
-
   def work_item_status_feature_available?
     feature_flag_enabled_for_self_or_ancestor?(:work_item_status_feature_flag, type: :beta) &&
       licensed_feature_available?(:work_item_status)
@@ -1118,8 +1112,12 @@ class Group < Namespace
     feature_flag_enabled_for_self_or_ancestor?(:markdown_placeholders, type: :gitlab_com_derisk)
   end
 
+  def glql_integration_feature_flag_enabled?
+    feature_flag_enabled_for_self_or_ancestor?(:glql_integration)
+  end
+
   def glql_load_on_click_feature_flag_enabled?
-    feature_flag_enabled_for_self_or_ancestor?(:glql_load_on_click, type: :ops)
+    feature_flag_enabled_for_self_or_ancestor?(:glql_load_on_click)
   end
 
   def work_items_bulk_edit_feature_flag_enabled?
