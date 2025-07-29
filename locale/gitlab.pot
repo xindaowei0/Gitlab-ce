@@ -69657,6 +69657,9 @@ msgstr ""
 msgid "VulnerabilityManagement|Could not process %{issueReference}: %{errorMessage}."
 msgstr ""
 
+msgid "VulnerabilityManagement|Could not refresh the validity check. Please try again."
+msgstr ""
+
 msgid "VulnerabilityManagement|Create Jira issue"
 msgstr ""
 
@@ -69688,6 +69691,9 @@ msgid "VulnerabilityManagement|Manually add a vulnerability entry into the vulne
 msgstr ""
 
 msgid "VulnerabilityManagement|Name is a required field"
+msgstr ""
+
+msgid "VulnerabilityManagement|No data available"
 msgstr ""
 
 msgid "VulnerabilityManagement|No longer detected %{timeago} as of commit %{commitShaLink}"
@@ -69778,9 +69784,6 @@ msgid "VulnerabilityManagement|Will not fix or a false-positive"
 msgstr ""
 
 msgid "VulnerabilityManagement|invalid issue link or ID"
-msgstr ""
-
-msgid "VulnerabilityManagement|not available"
 msgstr ""
 
 msgid "VulnerabilityStatusTypes|Confirmed"
