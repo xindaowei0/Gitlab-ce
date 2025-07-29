@@ -10,7 +10,8 @@ module QA
         # These are only values permitted in scenario class pipeline mappings
         #
         # @return [Array]
-        SUPPORTED_PIPELINES = %i[test_on_cng test_on_gdk test_on_omnibus test_on_omnibus_nightly].freeze
+        SUPPORTED_PIPELINES = %i[test_on_cng test_on_gdk test_on_omnibus test_on_omnibus_nightly
+          performance_on_cng].freeze
 
         # Runtime target in seconds for test run within single job
         #
@@ -27,7 +28,8 @@ module QA
           test_on_cng: 0.7, # cng supports parallel_tests, so less jobs are needed to retain target runtime
           test_on_gdk: 0.8, # gdk supports parallel_tests but is in general slower than other environments
           test_on_omnibus: 1.0,
-          test_on_omnibus_nightly: 1.0
+          test_on_omnibus_nightly: 1.0,
+          performance_on_cng: 1 # performance tests on cng, similar to test_on_cng
         }.freeze
 
         RULE_NEVER = "rules:\n  - when: never\n"
@@ -287,7 +289,14 @@ module QA
         # @param parallel_count [Integer]
         # @return [String]
         def update_job_parallel_count(job_definition, parallel_count)
-          pattern = /^(\s*parallel:) \d+$/
+          # Skip parallel configuration for trigger jobs as they don't support it
+          if job_definition.include?("trigger:")
+            logger.info("   skipping parallel count for trigger job")
+            return job_definition
+          end
+
+          # Match parallel: with optional whitespace and optional value (digits or empty)
+          pattern = /^(\s*parallel:)\s*\d*\s*$/
 
           logger.info("   setting parallel count to '#{parallel_count}'")
           return job_definition.sub(pattern, "\\1 #{parallel_count}") if job_definition.match?(pattern)

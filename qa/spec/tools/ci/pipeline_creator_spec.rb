@@ -5,6 +5,103 @@ module QA
   RSpec.describe Tools::Ci::PipelineCreator do
     include Support::Helpers::StubEnv
 
+    # Shared context for basic test setup and environment
+    RSpec.shared_context "with test environment setup" do
+      let(:test_files) { [] }
+      let(:env) { {} }
+      let(:tmp_dir) { Dir.mktmpdir }
+      let(:project_root) { File.expand_path("../", Runtime::Path.qa_root) }
+      let(:cng_pipeline_file) { File.join(tmp_dir, "test-on-cng-pipeline.yml") }
+      let(:generated_cng_yaml) { YAML.load_file(cng_pipeline_file) }
+      let(:skip_pipeline) { File.read(File.join(project_root, ".gitlab/ci/_skip.yml")) }
+      let(:noop_reason) { "no-op run, nothing will be executed!" }
+      let(:noop_pipeline) do
+        <<~YML
+          variables:
+            SKIP_MESSAGE: "#{noop_reason}"
+
+          #{skip_pipeline}
+        YML
+      end
+    end
+
+    # Shared context for test execution data
+    RSpec.shared_context "with test execution data" do
+      let(:runtime) { 10 }
+      let(:runtime_report) { { example => runtime } }
+      let(:example) { "spec_file.rb[1:1]" }
+      let(:status) { "passed" }
+      let(:ruby_version) { "3.2.5" }
+      let(:gitlab_version) { "18.0.0" }
+      let(:md5_sum) { instance_double(Digest::MD5, hexdigest: "3596609a928fe9877e37ed6e9c4f87fa") }
+    end
+
+    # Shared context for pipeline definitions
+    RSpec.shared_context "with pipeline definitions" do
+      let(:omnibus_pipeline_definition) { {} }
+      let(:cng_pipeline_definition) do
+        {
+          "cng-instance" => {
+            "stage" => "test",
+            "script" => "echo 'test'"
+          },
+          "some-other-job" => {
+            "stage" => "report"
+          }
+        }
+      end
+
+      let(:performance_pipeline_definition) do
+        {
+          "run-performance-tests" => {
+            "stage" => "test",
+            "trigger" => {
+              "project" => "gitlab-org/quality/component-performance-testing",
+              "branch" => "main"
+            }
+          },
+          "dotenv-vars" => {
+            "stage" => "test"
+          }
+        }
+      end
+
+      let(:pipeline_definitions) do
+        {
+          "test-on-cng" => cng_pipeline_definition.to_yaml,
+          "test-on-omnibus" => omnibus_pipeline_definition.to_yaml,
+          "test-on-gdk" => "",
+          "test-on-omnibus-nightly" => "",
+          "performance-on-cng" => performance_pipeline_definition.to_yaml
+        }
+      end
+    end
+
+    # Shared context for scenario and variable setup
+    RSpec.shared_context "with scenario setup" do
+      let(:scenario_class) do
+        Class.new(Scenario::Template) do
+          pipeline_mappings test_on_cng: ['cng-instance']
+        end
+      end
+
+      let(:scenario_examples) do
+        {
+          scenario_class => [{ id: example, status: status }],
+          Class.new(Scenario::Template) => [{ id: "spec_file.rb[1:2]", status: "passed" }]
+        }
+      end
+
+      let(:variables) do
+        {
+          "RUBY_VERSION" => ruby_version,
+          "GITLAB_SEMVER_VERSION" => gitlab_version,
+          "FEATURE_FLAGS" => env["QA_FEATURE_FLAGS"],
+          "QA_SUITES" => scenario_class.to_s
+        }.compact
+      end
+    end
+
     subject(:pipeline_creator) do
       described_class.new(
         test_files,
@@ -14,23 +111,7 @@ module QA
       )
     end
 
-    let(:test_files) { [] }
-    let(:env) { {} }
-    let(:tmp_dir) { Dir.mktmpdir }
-    let(:project_root) { File.expand_path("../", Runtime::Path.qa_root) }
-    let(:cng_pipeline_file) { File.join(tmp_dir, "test-on-cng-pipeline.yml") }
-    let(:generated_cng_yaml) { YAML.load_file(cng_pipeline_file) }
-
-    let(:skip_pipeline) { File.read(File.join(project_root, ".gitlab/ci/_skip.yml")) }
-    let(:noop_reason) { "no-op run, nothing will be executed!" }
-    let(:noop_pipeline) do
-      <<~YML
-        variables:
-          SKIP_MESSAGE: "#{noop_reason}"
-
-        #{skip_pipeline}
-      YML
-    end
+    include_context "with test environment setup"
 
     describe "#create_noop" do
       let(:scenario_examples) { {} }
@@ -38,6 +119,7 @@ module QA
 
       before do
         allow(File).to receive(:write).with(/test-on-(gdk|cng|omnibus|omnibus-nightly)-pipeline.yml/, noop_pipeline)
+        allow(File).to receive(:write).with(/performance-on-cng-pipeline.yml/, noop_pipeline)
       end
 
       it "creates a noop pipeline with skip message" do
@@ -52,57 +134,10 @@ module QA
     end
 
     describe "#create" do
-      let(:scenario_class) do
-        Class.new(Scenario::Template) do
-          pipeline_mappings test_on_cng: ['cng-instance']
-        end
-      end
-
-      let(:runtime) { 10 }
-      let(:runtime_report) { { example => runtime } }
-      let(:example) { "spec_file.rb[1:1]" }
-      let(:status) { "passed" }
-      let(:ruby_version) { "3.2.5" }
-      let(:gitlab_version) { "18.0.0" }
-      let(:md5_sum) { instance_double(Digest::MD5, hexdigest: "3596609a928fe9877e37ed6e9c4f87fa") }
-
-      let(:scenario_examples) do
-        {
-          scenario_class => [{ id: example, status: status }],
-          Class.new(Scenario::Template) => [{ id: "spec_file.rb[1:2]", status: "passed" }]
-        }
-      end
-
-      let(:omnibus_pipeline_definition) { {} }
-      let(:cng_pipeline_definition) do
-        {
-          "cng-instance" => {
-            "stage" => "test",
-            "script" => "echo 'test'"
-          },
-          "some-other-job" => {
-            "stage" => "report"
-          }
-        }
-      end
-
-      let(:pipeline_definitions) do
-        {
-          "test-on-cng" => cng_pipeline_definition.to_yaml,
-          "test-on-omnibus" => omnibus_pipeline_definition.to_yaml,
-          "test-on-gdk" => "",
-          "test-on-omnibus-nightly" => ""
-        }
-      end
-
-      let(:variables) do
-        {
-          "RUBY_VERSION" => ruby_version,
-          "GITLAB_SEMVER_VERSION" => gitlab_version,
-          "FEATURE_FLAGS" => env["QA_FEATURE_FLAGS"],
-          "QA_SUITES" => scenario_class.to_s
-        }.compact
-      end
+      include_context "with pipeline definitions"
+      include_context "with test execution data"
+      include_context "with test execution data"
+      include_context "with scenario setup"
 
       before do
         stub_env("RUBY_VERSION", ruby_version)
@@ -406,6 +441,69 @@ module QA
             pipeline_creator.create
 
             expect(generated_cng_yaml).to include({ "variables" => variables })
+          end
+        end
+
+        context "with performance pipeline mapping" do
+          let(:performance_scenario_class) do
+            Class.new(Scenario::Template) do
+              pipeline_mappings performance_on_cng: ['run-performance-tests']
+            end
+          end
+
+          let(:scenario_examples) do
+            {
+              scenario_class => [{ id: example, status: status }],
+              performance_scenario_class => [{ id: example, status: status }]
+            }
+          end
+
+          let(:performance_pipeline_file) { File.join(tmp_dir, "performance-on-cng-pipeline.yml") }
+          let(:generated_performance_yaml) { YAML.load_file(performance_pipeline_file) }
+
+          it "creates performance pipeline with correct job configuration" do
+            pipeline_creator.create
+
+            expect(File.exist?(performance_pipeline_file)).to be(true)
+            # Trigger jobs should not get parallel configuration
+            expect(generated_performance_yaml).to include(performance_pipeline_definition)
+            expect(generated_performance_yaml["run-performance-tests"]).not_to have_key("parallel")
+          end
+        end
+
+        context "with trigger job" do
+          let(:trigger_scenario_class) do
+            Class.new(Scenario::Template) do
+              pipeline_mappings test_on_cng: ['trigger-job']
+            end
+          end
+
+          let(:scenario_examples) do
+            {
+              trigger_scenario_class => [{ id: example, status: status }]
+            }
+          end
+
+          let(:cng_pipeline_definition) do
+            {
+              "trigger-job" => {
+                "stage" => "test",
+                "trigger" => {
+                  "project" => "external/project",
+                  "branch" => "main"
+                }
+              }
+            }
+          end
+
+          it "does not add parallel configuration to trigger jobs" do
+            pipeline_creator.create
+
+            expect(generated_cng_yaml["trigger-job"]).not_to have_key("parallel")
+            expect(generated_cng_yaml["trigger-job"]["trigger"]).to eq({
+              "project" => "external/project",
+              "branch" => "main"
+            })
           end
         end
       end

@@ -17,6 +17,8 @@ workflow:
   script:
     # save extra values to be available for after_script if created dynamically
     - echo "${EXTRA_DEPLOY_VALUES}" > $CI_PROJECT_DIR/EXTRA_DEPLOY_VALUES
+    - cat $CI_PROJECT_DIR/EXTRA_DEPLOY_VALUES
+    - echo $EXTRA_DEPLOY_VALUES
     - export GITLAB_DOMAIN="$(getent hosts docker | awk '{ print $1 }' | head -n1).nip.io"
     - |
       bundle exec orchestrator create deployment "${DEPLOYMENT_TYPE:-kind}" \
@@ -174,7 +176,7 @@ cng-qa-min-redis-version:
       export EXTRA_DEPLOY_VALUES="--set redis.image.tag=${redis_version%.*}"
     - !reference [.cng-test, before_script]
   rules:
-    - !reference [.rules:test:mr-code-patterns, rules]  # run validation for minimal supported redis version only on application code changes
+    - !reference [.rules:test:mr-code-patterns, rules] # run validation for minimal supported redis version only on application code changes
     - *default-branch
 
 # ==========================================

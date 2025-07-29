@@ -21,7 +21,8 @@ module QA
               relative-url
               decomposition-single-db
               decomposition-multiple-db
-            ]
+            ],
+            performance_on_cng: %w[run-performance-tests]
         end
       end
     end
