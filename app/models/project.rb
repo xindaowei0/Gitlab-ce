@@ -288,6 +288,7 @@ class Project < ApplicationRecord
 
   # Packages
   has_many :packages, class_name: 'Packages::Package'
+  has_many :package_files, through: :packages, class_name: 'Packages::PackageFile'
   # repository_files must be destroyed by ruby code in order to properly remove carrierwave uploads
   has_many :rpm_repository_files,
     inverse_of: :project,
@@ -535,11 +536,10 @@ class Project < ApplicationRecord
   accepts_nested_attributes_for :incident_management_setting, update_only: true
   accepts_nested_attributes_for :error_tracking_setting, update_only: true
   accepts_nested_attributes_for :grafana_integration, update_only: true, allow_destroy: true
+  accepts_nested_attributes_for :prometheus_integration, update_only: true
+  accepts_nested_attributes_for :alerting_setting, update_only: true
 
-  with_options to: :project_namespace, allow_nil: true do
-    delegate :deletion_schedule
-    delegate :archived_ancestor
-  end
+  delegate :deletion_schedule, to: :project_namespace, allow_nil: true
   delegate :merge_requests_access_level, :forking_access_level, :issues_access_level, :wiki_access_level, :snippets_access_level, :builds_access_level, :repository_access_level, :package_registry_access_level, :pages_access_level, :metrics_dashboard_access_level, :analytics_access_level, :operations_access_level, :security_and_compliance_access_level, :container_registry_access_level, :environments_access_level, :feature_flags_access_level, :monitor_access_level, :releases_access_level, :infrastructure_access_level, :model_experiments_access_level, :model_registry_access_level, to: :project_feature, allow_nil: true
   delegate :name, to: :owner, allow_nil: true, prefix: true
   delegate :jira_dvcs_server_last_sync_at, to: :feature_usage
@@ -646,7 +646,7 @@ class Project < ApplicationRecord
   validates :star_count, numericality: { greater_than_or_equal_to: 0 }
   validate :check_personal_projects_limit, on: :create
   validate :check_repository_path_availability, on: :update, if: ->(project) { project.renamed? }
-  validate :visibility_level_allowed_by_group, if: :should_validate_visibility_level?
+  validate :visibility_level_allowed_by_namespace, if: :should_validate_visibility_level?
   validate :visibility_level_allowed_as_fork, if: :should_validate_visibility_level?
   validate :validate_pages_https_only, if: -> { changes.has_key?(:pages_https_only) }
   validate :changing_shared_runners_enabled_is_allowed
@@ -937,10 +937,6 @@ class Project < ApplicationRecord
 
   scope :with_api_commit_entity_associations, -> {
     preload(:project_feature, :route, namespace: [:route, :owner])
-  }
-
-  scope :with_group_child_entity_associations, -> {
-    with_route.preload(namespace: [:namespace_settings_with_ancestors_inherited_settings])
   }
 
   scope :with_name, ->(name) { where(name: name) }
@@ -1311,6 +1307,10 @@ class Project < ApplicationRecord
 
   def certificate_based_clusters_enabled?
     !!namespace&.certificate_based_clusters_enabled?
+  end
+
+  def prometheus_integration_active?
+    !!prometheus_integration&.active?
   end
 
   def jenkins_integration_active?
@@ -1826,8 +1826,8 @@ class Project < ApplicationRecord
     new_record? || changes.has_key?(:visibility_level)
   end
 
-  def visibility_level_allowed_by_group
-    return if visibility_level_allowed_by_group?
+  def visibility_level_allowed_by_namespace
+    return if visibility_level_allowed_by_namespace?
 
     level_name = Gitlab::VisibilityLevel.level_name(self.visibility_level).downcase
     group_level_name = Gitlab::VisibilityLevel.level_name(self.group.visibility_level).downcase
@@ -2506,14 +2506,14 @@ class Project < ApplicationRecord
     level <= original_project.visibility_level
   end
 
-  def visibility_level_allowed_by_group?(level = self.visibility_level)
-    return true unless group
+  def visibility_level_allowed_by_namespace?(level = self.visibility_level)
+    return true unless namespace
 
-    level <= group.visibility_level
+    level <= namespace.visibility_level
   end
 
   def visibility_level_allowed?(level = self.visibility_level)
-    visibility_level_allowed_as_fork?(level) && visibility_level_allowed_by_group?(level)
+    visibility_level_allowed_as_fork?(level) && visibility_level_allowed_by_namespace?(level)
   end
 
   def runners_token
@@ -2952,7 +2952,8 @@ class Project < ApplicationRecord
   end
 
   def self_or_ancestors_archived?
-    archived? || namespace.self_or_ancestors_archived?
+    # We can remove `archived?` once we move the project archival to the `namespaces.archived` column
+    archived? || project_namespace.self_or_ancestors_archived?
   end
 
   def ancestors_archived?
@@ -3451,10 +3452,6 @@ class Project < ApplicationRecord
 
   def work_items_alpha_feature_flag_enabled?
     group&.work_items_alpha_feature_flag_enabled? || Feature.enabled?(:work_items_alpha)
-  end
-
-  def work_items_project_issues_list_feature_flag_enabled?
-    group&.work_items_project_issues_list_feature_flag_enabled? || Feature.enabled?(:work_items_project_issues_list, type: :beta)
   end
 
   def work_item_status_feature_available?

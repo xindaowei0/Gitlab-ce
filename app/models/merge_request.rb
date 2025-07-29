@@ -415,12 +415,13 @@ class MergeRequest < ApplicationRecord
       :assignees, :author, :unresolved_notes, :labels, :milestone,
       :timelogs, :latest_merge_request_diff, :reviewers,
       :merge_schedule, :merge_user,
-      target_project: [:project_feature, :project_setting, { namespace: :namespace_settings_with_ancestors_inherited_settings }],
+      target_project: [:project_feature, :project_setting, { project_namespace: :namespace_settings_with_ancestors_inherited_settings }],
       metrics: [:latest_closed_by, :merged_by]
     )
   }
 
   scope :with_csv_entity_associations, -> { preload(:assignees, :approved_by_users, :author, :milestone, metrics: [:merged_by]) }
+  scope :recently_unprepared, -> { where(prepared_at: nil).where(created_at: 2.hours.ago..).order(:created_at, :id) } # id is the tie-breaker
 
   scope :by_target_branch_wildcard, ->(wildcard_branch_name) do
     where("target_branch LIKE ?", ApplicationRecord.sanitize_sql_like(wildcard_branch_name).tr('*', '%'))
@@ -1008,7 +1009,7 @@ class MergeRequest < ApplicationRecord
   end
 
   def non_latest_diffs
-    merge_request_diffs.id_not_in(merge_request_diff.id)
+    merge_request_diffs.where.not(id: merge_request_diff.id)
   end
 
   def note_positions_for_paths(paths, user = nil)
@@ -2136,7 +2137,7 @@ class MergeRequest < ApplicationRecord
   def has_sast_reports?
     if Feature.enabled?(:show_child_reports_in_mr_page, project)
       !!diff_head_pipeline&.complete_or_manual? &&
-        pipeline_has_report_in_self_or_descendants?(:sast)
+        !!diff_head_pipeline&.latest_report_builds_in_self_and_project_descendants(Ci::JobArtifact.of_report_type(:sast))&.exists?
     else
       !!diff_head_pipeline&.complete_or_manual_and_has_reports?(::Ci::JobArtifact.of_report_type(:sast))
     end
@@ -2145,7 +2146,7 @@ class MergeRequest < ApplicationRecord
   def has_secret_detection_reports?
     if Feature.enabled?(:show_child_reports_in_mr_page, project)
       !!diff_head_pipeline&.complete_or_manual? &&
-        pipeline_has_report_in_self_or_descendants?(:secret_detection)
+        !!diff_head_pipeline&.latest_report_builds_in_self_and_project_descendants(Ci::JobArtifact.of_report_type(:secret_detection))&.exists?
     else
       !!diff_head_pipeline&.complete_or_manual_and_has_reports?(::Ci::JobArtifact.of_report_type(:secret_detection))
     end
@@ -2678,12 +2679,12 @@ class MergeRequest < ApplicationRecord
   end
 
   def report_type_enabled?(report_type)
-    supported_report_types_for_child_pipelines = [:sast, :secret_detection, :container_scanning]
+    supported_report_types_for_child_pipelines = [:sast, :secret_detection]
 
     if report_type == :license_scanning
       ::Gitlab::LicenseScanning.scanner_for_pipeline(project, diff_head_pipeline).has_data?
     elsif supported_report_types_for_child_pipelines.include?(report_type) && Feature.enabled?(:show_child_reports_in_mr_page, project)
-      pipeline_has_report_in_self_or_descendants?(report_type)
+      !!diff_head_pipeline&.latest_report_builds_in_self_and_project_descendants(::Ci::JobArtifact.of_report_type(report_type))&.exists?
     else
       !!diff_head_pipeline&.batch_lookup_report_artifact_for_file_type(report_type)
     end
@@ -2695,12 +2696,6 @@ class MergeRequest < ApplicationRecord
     else
       [description, 'false']
     end
-  end
-
-  def pipeline_has_report_in_self_or_descendants?(report_type)
-    !!diff_head_pipeline
-      &.latest_report_builds_in_self_and_project_descendants(::Ci::JobArtifact.of_report_type(report_type))
-      &.exists?
   end
 end
 

@@ -16,14 +16,12 @@ module Gitlab
     READ_USER_SCOPE = :read_user
     CREATE_RUNNER_SCOPE = :create_runner
     MANAGE_RUNNER_SCOPE = :manage_runner
-    MCP_SCOPE = :mcp
     API_SCOPES = [
       API_SCOPE, READ_API_SCOPE,
       READ_USER_SCOPE,
       CREATE_RUNNER_SCOPE, MANAGE_RUNNER_SCOPE,
       K8S_PROXY_SCOPE,
-      SELF_ROTATE_SCOPE,
-      MCP_SCOPE
+      SELF_ROTATE_SCOPE
     ].freeze
 
     # Scopes for Duo
@@ -340,8 +338,7 @@ module Gitlab
           write_repository: %i[download_code push_code],
           create_runner: %i[create_instance_runners create_runners],
           manage_runner: %i[assign_runner update_runner delete_runner],
-          ai_workflows: %i[push_code download_code],
-          mcp: %i[execute_mcp_tool] # This ability doesn't exist yet
+          ai_workflows: %i[push_code download_code]
         }
 
         scopes.flat_map do |scope|
@@ -411,9 +408,8 @@ module Gitlab
         if build.user
           return unless build.user.can_log_in_with_non_expired_password? || bot_user_can_read_project?(build.user, build.project)
 
-          auth_context = { authentication_method: :ci_job_token, authentication_method_id: build.id }
           # If user is assigned to build, use restricted credentials of user
-          Gitlab::Auth::Result.new(build.user, build.project, :build, build_authentication_abilities, auth_context)
+          Gitlab::Auth::Result.new(build.user, build.project, :build, build_authentication_abilities)
         else
           # Otherwise use generic CI credentials (backward compatibility)
           Gitlab::Auth::Result.new(nil, build.project, :ci, build_authentication_abilities)

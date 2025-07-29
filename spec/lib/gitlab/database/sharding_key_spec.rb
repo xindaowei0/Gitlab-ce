@@ -26,6 +26,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       'ci_triggers.project_id',
       'gpg_signatures.project_id',
       *['internal_ids.project_id', 'internal_ids.namespace_id'], # https://gitlab.com/gitlab-org/gitlab/-/issues/451900
+      *['labels.project_id', 'labels.group_id'], # https://gitlab.com/gitlab-org/gitlab/-/issues/434356
       'member_roles.namespace_id', # https://gitlab.com/gitlab-org/gitlab/-/issues/444161
       *['todos.project_id', 'todos.group_id'],
       *uploads_and_partitions
@@ -34,30 +35,30 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
 
   # The following tables are work in progress as part of
   # https://gitlab.com/gitlab-org/gitlab/-/issues/398199
-  # TODO: Remove these exceptions once the issue is closed.
+  # TODO: Remove these excepttions once the issue is closed.
   let(:uploads_and_partitions) do
-    %w[
-      achievement_uploads.namespace_id
-      ai_vectorizable_file_uploads.project_id
-      alert_management_alert_metric_image_uploads.project_id
-      bulk_import_export_upload_uploads.project_id bulk_import_export_upload_uploads.namespace_id
-      dependency_list_export_part_uploads.organization_id
-      dependency_list_export_uploads.organization_id dependency_list_export_uploads.namespace_id
-      dependency_list_export_uploads.project_id
-      design_management_action_uploads.namespace_id
-      import_export_upload_uploads.project_id import_export_upload_uploads.namespace_id
-      issuable_metric_image_uploads.namespace_id
-      namespace_uploads.namespace_id
-      note_uploads.namespace_id
-      organization_detail_uploads.organization_id
-      project_import_export_relation_export_upload_uploads.project_id
-      project_topic_uploads.organization_id
-      project_uploads.project_id
-      snippet_uploads.organization_id
-      vulnerability_export_part_uploads.organization_id
-      vulnerability_export_uploads.organization_id
-      vulnerability_archive_export_uploads.project_id
-      vulnerability_remediation_uploads.project_id
+    [
+      "achievement_uploads.namespace_id",
+      "ai_vectorizable_file_uploads.project_id",
+      "alert_management_alert_metric_image_uploads.project_id",
+      "bulk_import_export_upload_uploads.project_id", "bulk_import_export_upload_uploads.namespace_id",
+      "dependency_list_export_part_uploads.organization_id",
+      "dependency_list_export_uploads.organization_id", "dependency_list_export_uploads.namespace_id",
+      "dependency_list_export_uploads.project_id",
+      "design_management_action_uploads.namespace_id",
+      "import_export_upload_uploads.project_id", "import_export_upload_uploads.namespace_id",
+      "issuable_metric_image_uploads.namespace_id",
+      "namespace_uploads.namespace_id",
+      "note_uploads.namespace_id",
+      "organization_detail_uploads.organization_id",
+      "project_import_export_relation_export_upload_uploads.project_id",
+      "project_topic_uploads.organization_id",
+      "project_uploads.project_id",
+      "snippet_uploads.organization_id",
+      "vulnerability_export_part_uploads.organization_id",
+      "vulnerability_export_uploads.organization_id",
+      "vulnerability_archive_export_uploads.project_id",
+      "vulnerability_remediation_uploads.project_id"
     ]
   end
 
@@ -249,6 +250,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       "bulk_import_failures" => "https://gitlab.com/gitlab-org/gitlab/-/issues/517824",
       "organization_users" => 'https://gitlab.com/gitlab-org/gitlab/-/issues/476210',
       "push_rules" => 'https://gitlab.com/gitlab-org/gitlab/-/issues/476212',
+      "snippets" => 'https://gitlab.com/gitlab-org/gitlab/-/issues/476216',
       "topics" => 'https://gitlab.com/gitlab-org/gitlab/-/issues/463254',
       "oauth_access_tokens" => "https://gitlab.com/gitlab-org/gitlab/-/issues/496717",
       "oauth_access_grants" => "https://gitlab.com/gitlab-org/gitlab/-/issues/496717",
@@ -290,7 +292,6 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       "vulnerability_remediation_uploads" => "https://gitlab.com/gitlab-org/gitlab/-/issues/398199",
       # End of uploads related tables
       "ci_runner_machines" => "https://gitlab.com/gitlab-org/gitlab/-/issues/525293",
-      "clusters" => "https://gitlab.com/gitlab-org/gitlab/-/issues/553452",
       "instance_type_ci_runners" => "https://gitlab.com/gitlab-org/gitlab/-/issues/525293",
       "group_type_ci_runner_machines" => "https://gitlab.com/gitlab-org/gitlab/-/issues/525293",
       "project_type_ci_runner_machines" => "https://gitlab.com/gitlab-org/gitlab/-/issues/525293",

@@ -131,8 +131,6 @@ RSpec.describe SidebarsHelper, feature_category: :navigation do
         allow(user).to receive(:review_requested_open_merge_requests_count).and_return(0)
         allow(user).to receive(:todos_pending_count).and_return(3)
         allow(user).to receive(:pinned_nav_items).and_return({ panel_type => %w[foo bar], 'another_panel' => %w[baz] })
-        allow(user).to receive(:review_requested_open_merge_requests_count_in_cache?).and_return(true)
-        allow(user).to receive(:assigned_open_merge_requests_count_in_cache?).and_return(true)
       end
     end
 
@@ -385,220 +383,82 @@ RSpec.describe SidebarsHelper, feature_category: :navigation do
       end
     end
 
-    describe '"Create new" menu groups', :use_clean_rails_memory_store_caching do
-      def menu_item(href:, text:, id:, component: nil)
+    it 'returns "Create new" menu groups without headers', :use_clean_rails_memory_store_caching do
+      extra_attrs = ->(id) {
         {
-          href: href,
-          text: text,
-          component: component,
-          extraAttrs: {
-            "data-track-label": id,
-            "data-track-action": "click_link",
-            "data-track-property": "nav_create_menu",
-            "data-testid": 'create_menu_item',
-            "data-qa-create-menu-item": id
-          }
+          "data-track-label": id,
+          "data-track-action": "click_link",
+          "data-track-property": "nav_create_menu",
+          "data-testid": 'create_menu_item',
+          "data-qa-create-menu-item": id
         }
-      end
+      }
 
-      context 'without headers' do
-        shared_examples '"Create new" menu groups without headers' do
-          it 'returns "Create new" menu groups without headers' do
-            expect(subject[:create_new_menu_groups]).to eq([
-              {
-                name: "",
-                items: expected_menu_item_groups
-              }
-            ])
-          end
-        end
+      expect(subject[:create_new_menu_groups]).to eq([
+        {
+          name: "",
+          items: [
+            { href: "/projects/new", text: "New project/repository",
+              component: nil,
+              extraAttrs: extra_attrs.call("general_new_project") },
+            { href: "/groups/new", text: "New group",
+              component: nil,
+              extraAttrs: extra_attrs.call("general_new_group") },
+            { href: "/-/organizations/new", text: s_('Organization|New organization'),
+              component: nil,
+              extraAttrs: extra_attrs.call("general_new_organization") },
+            { href: "/-/snippets/new", text: "New snippet",
+              component: nil,
+              extraAttrs: extra_attrs.call("general_new_snippet") }
+          ]
+        }
+      ])
+    end
 
-        context 'when current Organization has scoped paths' do
-          let(:expected_menu_item_groups) do
-            [
-              menu_item(
-                href: "/o/#{current_organization.path}/projects/new",
-                text: "New project/repository",
-                id: "general_new_project"
-              ),
-              menu_item(
-                href: "/o/#{current_organization.path}/groups/new",
-                text: "New group",
-                id: "general_new_group"
-              ),
-              menu_item(
-                href: "/-/organizations/new",
-                text: s_('Organization|New organization'),
-                id: "general_new_organization"
-              ),
-              menu_item(
-                href: "/-/snippets/new",
-                text: "New snippet",
-                id: "general_new_snippet"
-              )
-            ]
-          end
+    it 'returns "Create new" menu groups with headers', :use_clean_rails_memory_store_caching do
+      extra_attrs = ->(id) {
+        {
+          "data-track-label": id,
+          "data-track-action": "click_link",
+          "data-track-property": "nav_create_menu",
+          "data-testid": 'create_menu_item',
+          "data-qa-create-menu-item": id
+        }
+      }
 
-          before do
-            allow(current_organization).to receive(:scoped_paths?).and_return(true)
-          end
+      allow(group).to receive(:persisted?).and_return(true)
+      allow(helper).to receive(:can?).and_return(true)
 
-          include_examples '"Create new" menu groups without headers'
-        end
-
-        context 'when current Organization does not have scoped paths' do
-          let(:expected_menu_item_groups) do
-            [
-              menu_item(
-                href: "/projects/new",
-                text: "New project/repository",
-                id: "general_new_project"
-              ),
-              menu_item(
-                href: "/groups/new",
-                text: "New group",
-                id: "general_new_group"
-              ),
-              menu_item(
-                href: "/-/organizations/new",
-                text: s_('Organization|New organization'),
-                id: "general_new_organization"
-              ),
-              menu_item(
-                href: "/-/snippets/new",
-                text: "New snippet",
-                id: "general_new_snippet"
-              )
-            ]
-          end
-
-          before do
-            allow(current_organization).to receive(:scoped_paths?).and_return(false)
-          end
-
-          include_examples '"Create new" menu groups without headers'
-        end
-      end
-
-      context 'with headers' do
-        before do
-          allow(group).to receive(:persisted?).and_return(true)
-          allow(helper).to receive(:can?).and_return(true)
-        end
-
-        shared_examples '"Create new" menu groups with headers' do
-          it 'returns "Create new" menu groups with headers' do
-            expect(subject[:create_new_menu_groups]).to contain_exactly(
-              a_hash_including(
-                name: "In this group",
-                items: array_including(*in_this_group_menu_items)
-              ),
-              a_hash_including(
-                name: "In GitLab",
-                items: array_including(*in_gitlab_menu_items)
-              )
-            )
-          end
-        end
-
-        context 'when current Organization has scoped paths' do
-          let(:in_this_group_menu_items) do
-            [
-              menu_item(
-                href: "/o/#{current_organization.path}/projects/new",
-                text: "New project/repository",
-                id: "new_project"
-              ),
-              menu_item(
-                href: "/o/#{current_organization.path}/groups/new#create-group-pane",
-                text: "New subgroup",
-                id: "new_subgroup"
-              ),
-              menu_item(
-                href: nil,
-                text: "Invite members",
-                component: 'invite_members',
-                id: "invite"
-              )
-            ]
-          end
-
-          let(:in_gitlab_menu_items) do
-            [
-              menu_item(
-                href: "/o/#{current_organization.path}/projects/new",
-                text: "New project/repository",
-                id: "general_new_project"
-              ),
-              menu_item(
-                href: "/o/#{current_organization.path}/groups/new",
-                text: "New group",
-                id: "general_new_group"
-              ),
-              menu_item(
-                href: "/-/snippets/new",
-                text: "New snippet",
-                id: "general_new_snippet"
-              )
-            ]
-          end
-
-          before do
-            allow(current_organization).to receive(:scoped_paths?).and_return(true)
-          end
-
-          include_examples '"Create new" menu groups with headers'
-        end
-
-        context 'when current Organization does not have scoped paths' do
-          let(:in_this_group_menu_items) do
-            [
-              menu_item(
-                href: "/projects/new",
-                text: "New project/repository",
-                id: "new_project"
-              ),
-              menu_item(
-                href: "/groups/new#create-group-pane",
-                text: "New subgroup",
-                id: "new_subgroup"
-              ),
-              menu_item(
-                href: nil,
-                text: "Invite members",
-                component: 'invite_members',
-                id: "invite"
-              )
-            ]
-          end
-
-          let(:in_gitlab_menu_items) do
-            [
-              menu_item(
-                href: "/projects/new",
-                text: "New project/repository",
-                id: "general_new_project"
-              ),
-              menu_item(
-                href: "/groups/new",
-                text: "New group",
-                id: "general_new_group"
-              ),
-              menu_item(
-                href: "/-/snippets/new",
-                text: "New snippet",
-                id: "general_new_snippet"
-              )
-            ]
-          end
-
-          before do
-            allow(current_organization).to receive(:scoped_paths?).and_return(false)
-          end
-
-          include_examples '"Create new" menu groups with headers'
-        end
-      end
+      expect(subject[:create_new_menu_groups]).to contain_exactly(
+        a_hash_including(
+          name: "In this group",
+          items: array_including(
+            { href: "/projects/new", text: "New project/repository",
+              component: nil,
+              extraAttrs: extra_attrs.call("new_project") },
+            { href: "/groups/new#create-group-pane", text: "New subgroup",
+              component: nil,
+              extraAttrs: extra_attrs.call("new_subgroup") },
+            { href: nil, text: "Invite members",
+              component: 'invite_members',
+              extraAttrs: extra_attrs.call("invite") }
+          )
+        ),
+        a_hash_including(
+          name: "In GitLab",
+          items: array_including(
+            { href: "/projects/new", text: "New project/repository",
+              component: nil,
+              extraAttrs: extra_attrs.call("general_new_project") },
+            { href: "/groups/new", text: "New group",
+              component: nil,
+              extraAttrs: extra_attrs.call("general_new_group") },
+            { href: "/-/snippets/new", text: "New snippet",
+              component: nil,
+              extraAttrs: extra_attrs.call("general_new_snippet") }
+          )
+        )
+      )
     end
 
     describe 'current context' do

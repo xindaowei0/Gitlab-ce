@@ -282,6 +282,7 @@ class User < ApplicationRecord
   belongs_to :organization, class_name: 'Organizations::Organization'
 
   has_many :organization_users, class_name: 'Organizations::OrganizationUser', inverse_of: :user
+  has_many :organization_user_aliases, class_name: 'Organizations::OrganizationUserAlias', inverse_of: :user # deprecated
   has_many :organization_user_details, class_name: 'Organizations::OrganizationUserDetail', inverse_of: :user
 
   has_many :organizations, through: :organization_users, class_name: 'Organizations::Organization', inverse_of: :users,
@@ -477,6 +478,7 @@ class User < ApplicationRecord
   delegate :organization, :organization=, to: :user_detail, prefix: true, allow_nil: true
   delegate :discord, :discord=, to: :user_detail, allow_nil: true
   delegate :github, :github=, to: :user_detail, allow_nil: true
+  delegate :email_reset_offered_at, :email_reset_offered_at=, to: :user_detail, allow_nil: true
   delegate :project_authorizations_recalculated_at, :project_authorizations_recalculated_at=, to: :user_detail, allow_nil: true
   delegate :bot_namespace, :bot_namespace=, to: :user_detail, allow_nil: true
   delegate :email_otp, :email_otp=, to: :user_detail, allow_nil: true
@@ -1888,8 +1890,10 @@ class User < ApplicationRecord
 
     namespace_attributes = { path: username, name: name }
 
-    # Do not explicitly assign if organization is `nil`
-    namespace_attributes[:organization] = organization if organization
+    if organization
+      namespace_attributes[:organization] = organization
+      namespace_attributes[:visibility_level] = organization.visibility_level
+    end
 
     build_namespace(namespace_attributes)
     namespace.build_namespace_settings
@@ -2175,10 +2179,8 @@ class User < ApplicationRecord
     Feature.enabled?(:merge_request_dashboard, self, type: :beta)
   end
 
-  def assigned_open_merge_requests_count(force: false, cached_only: false)
+  def assigned_open_merge_requests_count(force: false)
     Rails.cache.fetch(['users', id, 'assigned_open_merge_requests_count', merge_request_dashboard_enabled?], force: force, expires_in: COUNT_CACHE_VALIDITY_PERIOD, skip_nil: true) do
-      return if cached_only # rubocop:disable Cop/AvoidReturnFromBlocks -- return from method to prevent caching nil when only reading cache
-
       params = { state: 'opened', non_archived: true }
 
       if merge_request_dashboard_enabled?
@@ -2203,10 +2205,8 @@ class User < ApplicationRecord
     end
   end
 
-  def review_requested_open_merge_requests_count(force: false, cached_only: false)
+  def review_requested_open_merge_requests_count(force: false)
     Rails.cache.fetch(['users', id, 'review_requested_open_merge_requests_count', merge_request_dashboard_enabled?], force: force, expires_in: COUNT_CACHE_VALIDITY_PERIOD) do
-      return if cached_only # rubocop:disable Cop/AvoidReturnFromBlocks -- return from method to prevent caching nil when only reading cache
-
       params = { reviewer_id: id, state: 'opened', non_archived: true }
       params[:review_states] = %w[unapproved unreviewed review_started] if merge_request_dashboard_enabled?
 

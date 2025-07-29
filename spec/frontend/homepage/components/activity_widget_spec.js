@@ -1,4 +1,4 @@
-import { GlSkeletonLoader } from '@gitlab/ui';
+import { GlAlert, GlSkeletonLoader } from '@gitlab/ui';
 import MockAdapter from 'axios-mock-adapter';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import waitForPromises from 'helpers/wait_for_promises';
@@ -18,22 +18,14 @@ describe('ActivityWidget', () => {
   const MOCK_CURRENT_USERNAME = 'administrator';
 
   const findSkeletonLoader = () => wrapper.findComponent(GlSkeletonLoader);
-  const findErrorMessage = () =>
-    wrapper.findByText(
-      'Your activity feed is not available. Please refresh the page to try again.',
-    );
+  const findAlert = () => wrapper.findComponent(GlAlert);
   const findEmptyState = () => wrapper.findByTestId('empty-state');
   const findEventsList = () => wrapper.findByTestId('events-list');
   const findDetector = () => wrapper.findComponent(VisibilityChangeDetector);
-  const findAllActivityLink = () => wrapper.find('a[href="/foo/bar"]');
 
   function createWrapper() {
     gon.current_username = MOCK_CURRENT_USERNAME;
-    wrapper = shallowMountExtended(ActivityWidget, {
-      propsData: {
-        activityPath: '/foo/bar',
-      },
-    });
+    wrapper = shallowMountExtended(ActivityWidget);
   }
 
   beforeEach(() => {
@@ -48,29 +40,31 @@ describe('ActivityWidget', () => {
     createWrapper();
 
     expect(findSkeletonLoader().exists()).toBe(true);
-    expect(findErrorMessage().exists()).toBe(false);
+    expect(findAlert().exists()).toBe(false);
     expect(findEmptyState().exists()).toBe(false);
     expect(findEventsList().exists()).toBe(false);
   });
 
-  it('shows an error message if the request errors out', async () => {
+  it('shows an alert if the request errors out', async () => {
     mockAxios
-      .onGet(`/users/${MOCK_CURRENT_USERNAME}/activity?limit=5&is_personal_homepage=1`)
+      .onGet(`/users/${MOCK_CURRENT_USERNAME}/activity?limit=10&is_personal_homepage=1`)
       .reply(500);
     createWrapper();
     await waitForPromises();
 
-    expect(findErrorMessage().exists()).toBe(true);
+    expect(findAlert().exists()).toBe(true);
     expect(findEmptyState().exists()).toBe(false);
     expect(findSkeletonLoader().exists()).toBe(false);
     expect(findEventsList().exists()).toBe(false);
     expect(Sentry.captureException).toHaveBeenCalled();
-    expect(findErrorMessage().exists()).toBe(true);
+    expect(findAlert().text()).toBe(
+      'The activity feed is not available. Please refresh the page to try again.',
+    );
   });
 
   it('shows an empty state if the user has no activity yet', async () => {
     mockAxios
-      .onGet(`/users/${MOCK_CURRENT_USERNAME}/activity?limit=5&is_personal_homepage=1`)
+      .onGet(`/users/${MOCK_CURRENT_USERNAME}/activity?limit=10&is_personal_homepage=1`)
       .reply(200, '');
     createWrapper();
     await waitForPromises();
@@ -85,7 +79,7 @@ describe('ActivityWidget', () => {
     const EVENT_TEXT = 'Some event';
 
     mockAxios
-      .onGet(`/users/${MOCK_CURRENT_USERNAME}/activity?limit=5&is_personal_homepage=1`)
+      .onGet(`/users/${MOCK_CURRENT_USERNAME}/activity?limit=10&is_personal_homepage=1`)
       .reply(200, {
         html: `<li data-testid="${EVENT_TESTID}">${EVENT_TEXT}</li>`,
       });
@@ -93,7 +87,7 @@ describe('ActivityWidget', () => {
     await waitForPromises();
 
     expect(findEventsList().exists()).toBe(true);
-    expect(findErrorMessage().exists()).toBe(false);
+    expect(findAlert().exists()).toBe(false);
     expect(findEmptyState().exists()).toBe(false);
     expect(findSkeletonLoader().exists()).toBe(false);
 
@@ -105,7 +99,7 @@ describe('ActivityWidget', () => {
     const timestampHtml =
       '<time class="js-timeago" title="Jul 4, 2025 12:09pm" datetime="2025-07-04T12:09:51Z" tabindex="0" aria-label="Jul 4, 2025 12:09pm" data-toggle="tooltip" data-placement="top" data-container="body">Jul 04, 2025</time>';
     mockAxios
-      .onGet(`/users/${MOCK_CURRENT_USERNAME}/activity?limit=5&is_personal_homepage=1`)
+      .onGet(`/users/${MOCK_CURRENT_USERNAME}/activity?limit=10&is_personal_homepage=1`)
       .reply(200, {
         html: timestampHtml,
       });
@@ -115,12 +109,6 @@ describe('ActivityWidget', () => {
     const timestampEls = wrapper.vm.$el.querySelectorAll('.js-timeago');
     expect(timestampEls).toHaveLength(1);
     expect(localTimeAgo).toHaveBeenCalledWith(timestampEls);
-  });
-
-  it('shows a link to all activity', () => {
-    createWrapper();
-
-    expect(findAllActivityLink().text()).toBe('All activity');
   });
 
   describe('refresh functionality', () => {

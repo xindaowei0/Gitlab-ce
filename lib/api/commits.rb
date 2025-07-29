@@ -34,14 +34,13 @@ module API
         end
       end
 
-      def web_ide_request?
-        return false unless access_token.respond_to?(:application)
+      def track_commit_events
+        token = find_oauth_access_token
+        web_ide_oauth_app_id = WebIde::DefaultOauthApplication.oauth_application_id
 
-        access_token.application.id == WebIde::DefaultOauthApplication.oauth_application_id
-      end
-
-      def track_web_ide_commit_events
-        return unless web_ide_request?
+        return unless token
+        return unless web_ide_oauth_app_id
+        return unless token.application.id == web_ide_oauth_app_id
 
         Gitlab::InternalEvents.track_event('create_commit_from_web_ide', user: current_user, project: user_project)
         Gitlab::InternalEvents.track_event('g_edit_by_web_ide', user: current_user, project: user_project)
@@ -257,7 +256,7 @@ module API
         if result[:status] == :success
           commit_detail = user_project.repository.commit(result[:result])
 
-          track_web_ide_commit_events
+          track_commit_events
 
           present commit_detail, with: Entities::CommitDetail, include_stats: params[:stats], current_user: current_user
         else
