@@ -4,6 +4,7 @@ import createDefaultClient from '~/lib/graphql';
 import IssuePopover from './components/issue_popover.vue';
 import MRPopover from './components/mr_popover.vue';
 import MilestonePopover from './components/milestone_popover.vue';
+import IterationPopover from './components/iteration_popover.vue';
 import CommentPopover from './components/comment_popover.vue';
 
 export const componentsByReferenceTypeMap = {
@@ -12,6 +13,7 @@ export const componentsByReferenceTypeMap = {
   work_item: IssuePopover,
   merge_request: MRPopover,
   milestone: MilestonePopover,
+  iteration: IterationPopover,
 };
 
 let renderFn;
