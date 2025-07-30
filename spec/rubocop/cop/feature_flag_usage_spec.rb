@@ -9,47 +9,47 @@ RSpec.describe RuboCop::Cop::FeatureFlagUsage, feature_category: :scalability do
 
   context 'when calling Feature.enabled?' do
     it 'registers offence' do
-      expect_offense(<<~RUBY)
+      expect_offense(<<~PATTERN)
         Feature.enabled?(:fflag)
         ^^^^^^^^^^^^^^^^^^^^^^^^ #{msg}
-      RUBY
+      PATTERN
     end
 
     it 'registers offence when called with type parameter' do
-      expect_offense(<<~RUBY)
+      expect_offense(<<~PATTERN)
         Feature.enabled?(:fflag, type: :ops)
         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ #{msg}
-      RUBY
+      PATTERN
     end
 
     it 'registers offence when called under global namespace' do
-      expect_offense(<<~RUBY)
+      expect_offense(<<~PATTERN)
         ::Feature.enabled?(:fflag, type: :ops)
         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ #{msg}
-      RUBY
+      PATTERN
     end
   end
 
   context 'when calling Feature.disabled?' do
     it 'registers offence' do
-      expect_offense(<<~RUBY)
+      expect_offense(<<~PATTERN)
         Feature.disabled?(:fflag)
         ^^^^^^^^^^^^^^^^^^^^^^^^^ #{msg}
-      RUBY
+      PATTERN
     end
 
     it 'registers offence when called with type parameter' do
-      expect_offense(<<~RUBY)
+      expect_offense(<<~PATTERN)
         Feature.disabled?(:fflag, type: :ops)
         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ #{msg}
-      RUBY
+      PATTERN
     end
 
     it 'registers offence when called under global namespace' do
-      expect_offense(<<~RUBY)
+      expect_offense(<<~PATTERN)
         ::Feature.disabled?(:fflag, type: :ops)
         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ #{msg}
-      RUBY
+      PATTERN
     end
   end
 end
