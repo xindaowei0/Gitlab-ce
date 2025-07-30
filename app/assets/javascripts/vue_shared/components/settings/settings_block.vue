@@ -46,7 +46,7 @@ export default {
       return this.id || uniqueId('settings-block-');
     },
     isChevronUp() {
-      return this.localExpanded;
+      return this.expanded;
     },
   },
   watch: {
