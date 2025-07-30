@@ -2,19 +2,19 @@
 
 module Ci
   module Slsa
-    class PublishProvenanceWorker
+    class PublishStatementWorker
       include ApplicationWorker
 
       data_consistency :sticky
 
       idempotent!
 
-      feature_category :artifact_security
+      feature_category :continuous_integration
 
       def perform(build_id)
         build = Ci::Build.find_by_id(build_id)
 
-        PublishProvenanceService.new(build).execute
+        AttestProvenanceService.new(build).execute
       end
     end
   end

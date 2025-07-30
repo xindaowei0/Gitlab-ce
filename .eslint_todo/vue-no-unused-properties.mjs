@@ -61,6 +61,7 @@ export default {
     'app/assets/javascripts/diffs/components/image_diff_overlay.vue',
     'app/assets/javascripts/error_tracking/components/error_details.vue',
     'app/assets/javascripts/error_tracking/components/error_tracking_list.vue',
+    'app/assets/javascripts/groups/components/group_item.vue',
     'app/assets/javascripts/groups/components/invite_members_banner.vue',
     'app/assets/javascripts/integrations/beyond_identity/components/exclusions_list.vue',
     'app/assets/javascripts/integrations/edit/components/integration_form_actions.vue',
@@ -187,6 +188,7 @@ export default {
     'ee/app/assets/javascripts/roadmap/components/roadmap_filters.vue',
     'ee/app/assets/javascripts/roadmap/components/roadmap_shell.vue',
     'ee/app/assets/javascripts/roadmap/components/roadmap_timeline_section.vue',
+    'ee/app/assets/javascripts/tracing/details/tracing_details.vue',
   ],
   rules: {
     'vue/no-unused-properties': 'off',
