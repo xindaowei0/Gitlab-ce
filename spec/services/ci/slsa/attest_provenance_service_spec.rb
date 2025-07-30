@@ -3,7 +3,7 @@
 require 'spec_helper'
 require 'digest'
 
-RSpec.describe Ci::Slsa::PublishProvenanceService, feature_category: :artifact_security do
+RSpec.describe Ci::Slsa::AttestProvenanceService, feature_category: :continuous_integration do
   let(:service) { described_class.new(build) }
 
   describe '#execute' do
@@ -13,8 +13,9 @@ RSpec.describe Ci::Slsa::PublishProvenanceService, feature_category: :artifact_s
     let_it_be(:provenance_statement) { create(:provenance_statement) }
 
     it 'returns result from ProvenanceStatement.from_build' do
-      expect(execute[:status]).to eq(:success)
-      expect(execute[:message]).to eq("OK")
+      expect(Ci::Slsa::ProvenanceStatement).to receive(:from_build).with(build).and_return(provenance_statement)
+
+      execute
     end
 
     context "when the build is nil" do

@@ -18,7 +18,7 @@ describe('PypiInstallation', () => {
   const pipCommandStr = `pip install @gitlab-org/package-15 --index-url ${packageEntity.pypiUrl}`;
   const pypiSetupStr = `[gitlab]
 repository = ${packageEntity.pypiSetupUrl}
-username = gitlab-ci-token
+username = __token__
 password = <your personal access token>`;
 
   const pipCommand = () => wrapper.findByTestId('pip-command');
