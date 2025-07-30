@@ -7,9 +7,6 @@ RSpec.shared_context 'GroupPolicy context' do
       organization: organization)
   end
 
-  let_it_be(:subgroup) { create(:group, :private, parent: group) }
-
-  let_it_be(:anonymous) { nil }
   let_it_be(:guest) { create(:user, guest_of: group) }
   let_it_be(:planner) { create(:user, planner_of: group) }
   let_it_be(:reporter) { create(:user, reporter_of: group) }
@@ -19,8 +16,6 @@ RSpec.shared_context 'GroupPolicy context' do
   let_it_be(:admin) { create(:admin) }
   let_it_be(:non_group_member) { create(:user) }
   let_it_be(:external_user) { create(:user, :external) }
-  let_it_be(:subgroup_guest) { create(:user, guest_of: subgroup) }
-  let_it_be(:subgroup_maintainer) { create(:user, maintainer_of: subgroup) }
 
   let_it_be(:organization_owner) { create(:organization_user, :owner, organization: organization).user }
 
@@ -82,7 +77,7 @@ RSpec.shared_context 'GroupPolicy context' do
       admin_upload destroy_upload
       admin_achievement
       award_achievement
-      read_runners
+      read_group_runners
       admin_push_rules
     ]
   end
@@ -95,7 +90,7 @@ RSpec.shared_context 'GroupPolicy context' do
       admin_namespace
       admin_group_member
       admin_package
-      admin_runners
+      admin_runner
       change_visibility_level
       set_note_created_at
       create_subgroup

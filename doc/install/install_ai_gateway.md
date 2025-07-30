@@ -371,7 +371,7 @@ If access issues persist, check that authentication is correctly configured, and
 
 In case of persistent issues, the error message may suggest bypassing authentication with `AIGW_AUTH__BYPASS_EXTERNAL=true`, but only do this for troubleshooting.
 
-You can also run a [health check](../administration/gitlab_duo/setup.md#run-a-health-check-for-gitlab-duo) by going to **Admin > GitLab Duo**.
+You can also run a [health check](../user/gitlab_duo/setup.md#run-a-health-check-for-gitlab-duo) by going to **Admin > GitLab Duo**.
 
 These tests are performed for offline environments:
 
@@ -482,7 +482,7 @@ To resolve this issue, create a new `EmptyDir` volume and mount it at `/tmp`.
 You can do this in either of the following ways:
 
 - From the command line:
-
+  
   ```shell
   oc set volume <object_type>/<name> --add --name=tmpVol --type=emptyDir --mountPoint=/tmp
   ```
@@ -493,7 +493,7 @@ You can do this in either of the following ways:
   volumes:
   - name: tmp-volume
     emptyDir: {}
-
+  
   volumeMounts:
   - name: tmp-volume
     mountPath: "/tmp"
