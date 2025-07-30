@@ -95,17 +95,17 @@ To enable SAST:
 
 Using a template:
 
-```yaml
-include:
-  - template: Jobs/SAST.gitlab-ci.yml
-```
+   ```yaml
+   include:
+     - template: Jobs/SAST.gitlab-ci.yml
+   ```
 
 Or using a CI component:
 
-```yaml
-include:
-  - component: gitlab.com/components/sast/sast@main
-```
+   ```yaml
+   include:
+     - component: gitlab.com/components/sast/sast@main
+   ```
 
 At this point, SAST is enabled in your pipeline.
 If supported source code is present, the appropriate analyzers and default rules automatically scan for vulnerabilities when a pipeline runs.
@@ -124,8 +124,6 @@ After completing these steps, you can:
 - Review [optimization tips](#optimization).
 - Plan a [rollout to more projects](#roll-out).
 
-For details on other configuration methods, see [Configuration](#configuration).
-
 ## Understanding the results
 
 You can review vulnerabilities in a pipeline:
@@ -134,7 +132,7 @@ You can review vulnerabilities in a pipeline:
 1. On the left sidebar, select **Build > Pipelines**.
 1. Select the pipeline.
 1. Select the **Security** tab.
-1. Either download results, or select a vulnerability to view its details (Ultimate only), including:
+1. Select a vulnerability to view its details, including:
    - Description: Explains the cause of the vulnerability, its potential impact, and recommended remediation steps.
    - Status: Indicates whether the vulnerability has been triaged or resolved.
    - Severity: Categorized into six levels based on impact.
@@ -144,11 +142,7 @@ You can review vulnerabilities in a pipeline:
    - Scanner: Identifies which analyzer detected the vulnerability.
    - Identifiers: A list of references used to classify the vulnerability, such as CWE identifiers and the IDs of the rules that detected it.
 
-SAST vulnerabilities are named according to the primary Common Weakness Enumeration (CWE) identifier for the discovered vulnerability.
-Read the description of each vulnerability finding to learn more about the specific issue that the scanner has detected.
-For more information on SAST coverage, see [SAST rules](rules.md).
-
-In Ultimate, you can also download the security scan results:
+You can also download the security scan results:
 
 - In the pipeline's **Security** tab, select **Download results**.
 
@@ -166,50 +160,6 @@ Additional ways to see SAST results:
 - [Merge request changes view](#merge-request-changes-view): Shows inline annotations for changed lines.
 - [Vulnerability report](../vulnerability_report/_index.md): Shows confirmed vulnerabilities on the default branch.
 
-A pipeline consists of multiple jobs, including SAST and DAST scanning. If any job fails to finish
-for any reason, the security dashboard does not show SAST scanner output. For example, if the SAST
-job finishes but the DAST job fails, the security dashboard does not show SAST results. On failure,
-the analyzer outputs an exit code.
-
-### Merge request widget
-
-{{< details >}}
-
-- Tier: Ultimate
-
-{{< /details >}}
-
-SAST results display in the merge request widget area if a report from the target branch is available for comparison.
-The merge request widget shows:
-
-- new SAST findings that are introduced by the MR.
-- existing findings that are resolved by the MR.
-
-The results are compared using [Advanced Vulnerability Tracking](#advanced-vulnerability-tracking) whenever it is available.
-
-![Security Merge request widget](img/sast_mr_widget_v16_7.png)
-
-### Merge request changes view
-
-{{< details >}}
-
-- Tier: Ultimate
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/10959) in GitLab 16.6 with a [flag](../../../administration/feature_flags/_index.md) named `sast_reports_in_inline_diff`. Disabled by default.
-- Enabled by default in GitLab 16.8.
-- [Feature flag removed](https://gitlab.com/gitlab-org/gitlab/-/issues/410191) in GitLab 16.9.
-
-{{< /history >}}
-
-SAST results display in the merge request **Changes** view. Lines containing SAST
-issues are marked by a symbol beside the gutter. Select the symbol to see the list of issues, then select an issue to see its details.
-
-![SAST Inline Indicator](img/sast_inline_indicator_v16_7.png)
-
 ## Optimization
 
 To optimize SAST according to your requirements you can:
@@ -226,7 +176,7 @@ To disable a rule, for example because it generates too many false positives:
 1. In the vulnerability's details, locate the ID of the rule that triggered the finding.
 1. Use the rule ID to disable the rule. For example, to disable `gosec.G107-1`, add the following in `.gitlab/sast-ruleset.toml`:
 
-   ```toml
+   ```yaml
    [semgrep]
      [[semgrep.ruleset]]
        disable = true
@@ -271,20 +221,20 @@ For more information about our plans for language support in SAST, see the [cate
 | Language                                             | Supported by [GitLab Advanced SAST](gitlab_advanced_sast.md) (Ultimate only)                                      | Supported by another [analyzer](analyzers.md) (all tiers) |
 |------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------|
 | Apex (Salesforce)                                    | {{< icon name="dotted-circle" >}} No                                                                              | {{< icon name="check-circle" >}} Yes: [PMD-Apex](https://gitlab.com/gitlab-org/security-products/analyzers/pmd-apex) |
-| C                                                    | {{< icon name="dotted-circle" >}} No, tracked in [epic 14271](https://gitlab.com/groups/gitlab-org/-/epics/14271) | {{< icon name="check-circle" >}} Yes: [Semgrep](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) with [GitLab-managed rules](rules.md#semgrep-based-analyzer) |
-| C++                                                  | {{< icon name="dotted-circle" >}} No, tracked in [epic 14271](https://gitlab.com/groups/gitlab-org/-/epics/14271) | {{< icon name="check-circle" >}} Yes: [Semgrep](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) with [GitLab-managed rules](rules.md#semgrep-based-analyzer) |
+| C                                                    | {{< icon name="dotted-circle" >}} No; tracked in [epic 14271](https://gitlab.com/groups/gitlab-org/-/epics/14271) | {{< icon name="check-circle" >}} Yes: [Semgrep](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) with [GitLab-managed rules](rules.md#semgrep-based-analyzer) |
+| C++                                                  | {{< icon name="dotted-circle" >}} No; tracked in [epic 14271](https://gitlab.com/groups/gitlab-org/-/epics/14271) | {{< icon name="check-circle" >}} Yes: [Semgrep](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) with [GitLab-managed rules](rules.md#semgrep-based-analyzer) |
 | C#                                                   | {{< icon name="check-circle" >}} Yes                                                                              | {{< icon name="check-circle" >}} Yes: [Semgrep](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) with [GitLab-managed rules](rules.md#semgrep-based-analyzer) |
 | Elixir (Phoenix)                                     | {{< icon name="dotted-circle" >}} No                                                                              | {{< icon name="check-circle" >}} Yes: [Sobelow](https://gitlab.com/gitlab-org/security-products/analyzers/sobelow) |
 | Go                                                   | {{< icon name="check-circle" >}} Yes                                                                              | {{< icon name="check-circle" >}} Yes: [Semgrep](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) with [GitLab-managed rules](rules.md#semgrep-based-analyzer) |
 | Groovy                                               | {{< icon name="dotted-circle" >}} No                                                                              | {{< icon name="check-circle" >}} Yes: [SpotBugs](https://gitlab.com/gitlab-org/security-products/analyzers/spotbugs) with the find-sec-bugs plugin<sup><b><a href="#spotbugs-footnote">1</a></b></sup> |
 | Java                                                 | {{< icon name="check-circle" >}} Yes, including Java Server Pages (JSP)                                           | {{< icon name="check-circle" >}} Yes: [Semgrep](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) with [GitLab-managed rules](rules.md#semgrep-based-analyzer) (including Android) |
 | JavaScript, including Node.js and React              | {{< icon name="check-circle" >}} Yes                                                                              | {{< icon name="check-circle" >}} Yes: [Semgrep](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) with [GitLab-managed rules](rules.md#semgrep-based-analyzer) |
-| Kotlin                                               | {{< icon name="dotted-circle" >}} No, tracked in [epic 15173](https://gitlab.com/groups/gitlab-org/-/epics/15173) | {{< icon name="check-circle" >}} Yes: [Semgrep](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) with [GitLab-managed rules](rules.md#semgrep-based-analyzer) (including Android) |
+| Kotlin                                               | {{< icon name="dotted-circle" >}} No; tracked in [epic 15173](https://gitlab.com/groups/gitlab-org/-/epics/15173) | {{< icon name="check-circle" >}} Yes: [Semgrep](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) with [GitLab-managed rules](rules.md#semgrep-based-analyzer) (including Android) |
 | Objective-C (iOS)                                    | {{< icon name="dotted-circle" >}} No                                                                              | {{< icon name="check-circle" >}} Yes: [Semgrep](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) with [GitLab-managed rules](rules.md#semgrep-based-analyzer) |
-| PHP                                                  | {{< icon name="dotted-circle" >}} No, tracked in [epic 14273](https://gitlab.com/groups/gitlab-org/-/epics/14273) | {{< icon name="check-circle" >}} Yes: [Semgrep](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) with [GitLab-managed rules](rules.md#semgrep-based-analyzer) |
+| PHP                                                  | {{< icon name="dotted-circle" >}} No; tracked in [epic 14273](https://gitlab.com/groups/gitlab-org/-/epics/14273) | {{< icon name="check-circle" >}} Yes: [Semgrep](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) with [GitLab-managed rules](rules.md#semgrep-based-analyzer) |
 | Python                                               | {{< icon name="check-circle" >}} Yes                                                                              | {{< icon name="check-circle" >}} Yes: [Semgrep](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) with [GitLab-managed rules](rules.md#semgrep-based-analyzer) |
 | Ruby, including Ruby on Rails                        | {{< icon name="check-circle" >}} Yes                                                                              | {{< icon name="check-circle" >}} Yes: [Semgrep](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) with [GitLab-managed rules](rules.md#semgrep-based-analyzer) |
-| Scala                                                | {{< icon name="dotted-circle" >}} No, tracked in [epic 15174](https://gitlab.com/groups/gitlab-org/-/epics/15174) | {{< icon name="check-circle" >}} Yes: [Semgrep](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) with [GitLab-managed rules](rules.md#semgrep-based-analyzer) |
+| Scala                                                | {{< icon name="dotted-circle" >}} No; tracked in [epic 15174](https://gitlab.com/groups/gitlab-org/-/epics/15174) | {{< icon name="check-circle" >}} Yes: [Semgrep](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) with [GitLab-managed rules](rules.md#semgrep-based-analyzer) |
 | Swift (iOS)                                          | {{< icon name="dotted-circle" >}} No                                                                              | {{< icon name="check-circle" >}} Yes: [Semgrep](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) with [GitLab-managed rules](rules.md#semgrep-based-analyzer) |
 | TypeScript                                           | {{< icon name="check-circle" >}} Yes                                                                              | {{< icon name="check-circle" >}} Yes: [Semgrep](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) with [GitLab-managed rules](rules.md#semgrep-based-analyzer) |
 | YAML<sup><b><a href="#yaml-footnote">2</a></b></sup> | {{< icon name="check-circle" >}} Yes                                                                              | {{< icon name="check-circle" >}} Yes: [Semgrep](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) with [GitLab-managed rules](rules.md#semgrep-based-analyzer) |
@@ -387,6 +337,13 @@ To use SAST in a FIPS-compliant manner, you must [exclude other analyzers from r
 
 {{< /alert >}}
 
+## Vulnerability details
+
+SAST vulnerabilities are named according to the primary Common Weakness Enumeration (CWE) identifier for the discovered vulnerability.
+Read the description of each vulnerability finding to learn more about the specific issue that the scanner has detected.
+
+For more information on SAST coverage, see [SAST rules](rules.md).
+
 ## Download a SAST report
 
 Each SAST analyzer outputs a JSON report as a job artifact.
@@ -397,6 +354,54 @@ For more information, see:
 
 - [SAST report file schema](https://gitlab.com/gitlab-org/security-products/security-report-schemas/-/blob/master/dist/sast-report-format.json)
 - [Example SAST report file](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep/-/blob/main/qa/expect/js/default/gl-sast-report.json)
+
+## View SAST results
+
+{{< details >}}
+
+- Tier: Ultimate
+- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+
+{{< /details >}}
+
+In Ultimate, the [SAST report file](#download-a-sast-report) is processed by GitLab and the details are shown in the UI:
+
+- [Merge request widget](#merge-request-widget)
+- [Merge request changes view](#merge-request-changes-view)
+- [Vulnerability report](../vulnerability_report/_index.md)
+- [Pipeline security report](../detect/security_scanning_results.md)
+
+A pipeline consists of multiple jobs, including SAST and DAST scanning. If any job fails to finish
+for any reason, the security dashboard does not show SAST scanner output. For example, if the SAST
+job finishes but the DAST job fails, the security dashboard does not show SAST results. On failure,
+the analyzer outputs an exit code.
+
+### Merge request widget
+
+SAST results display in the merge request widget area if a report from the target branch is available for comparison.
+The merge request widget shows:
+
+- new SAST findings that are introduced by the MR.
+- existing findings that are resolved by the MR.
+
+The results are compared using [Advanced Vulnerability Tracking](#advanced-vulnerability-tracking) whenever it is available.
+
+![Security Merge request widget](img/sast_mr_widget_v16_7.png)
+
+### Merge request changes view
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/10959) in GitLab 16.6 with a [flag](../../../administration/feature_flags/_index.md) named `sast_reports_in_inline_diff`. Disabled by default.
+- Enabled by default in GitLab 16.8.
+- [Feature flag removed](https://gitlab.com/gitlab-org/gitlab/-/issues/410191) in GitLab 16.9.
+
+{{< /history >}}
+
+SAST results display in the merge request **Changes** view. Lines containing SAST
+issues are marked by a symbol beside the gutter. Select the symbol to see the list of issues, then select an issue to see its details.
+
+![SAST Inline Indicator](img/sast_inline_indicator_v16_7.png)
 
 ## Configuration
 
@@ -464,11 +469,7 @@ The method you can use depends on your GitLab license tier.
 
 {{< /details >}}
 
-{{< history >}}
-
-- [Removed](https://gitlab.com/gitlab-org/gitlab/-/issues/410013) individual SAST analyzers configuration options from the UI in GitLab 16.2.
-
-{{< /history >}}
+> [Removed](https://gitlab.com/gitlab-org/gitlab/-/issues/410013) individual SAST analyzers configuration options from the UI in GitLab 16.2.
 
 {{< alert type="note" >}}
 
@@ -945,7 +946,7 @@ Some analyzers can be customized with CI/CD variables.
 | `GRADLE_PATH`                       | SpotBugs             | `gradle`                                        | Path to the `gradle` executable. |
 | `JAVA_OPTS`                         | SpotBugs             | `-XX:MaxRAMPercentage=80`                       | Additional arguments for the `java` executable. |
 | `JAVA_PATH`                         | SpotBugs             | `java`                                          | Path to the `java` executable. |
-| `SAST_JAVA_VERSION`                 | SpotBugs             | `17`                                            | Java version used. Supported versions are `17` and `11`. |
+| `SAST_JAVA_VERSION`                 | SpotBugs             | `8` for GitLab < 15 </br> `17` for GitLab >= 15 | Which Java version to use. [Starting in GitLab 15.0](https://gitlab.com/gitlab-org/gitlab/-/issues/352549), supported versions are `11` and `17`. Before GitLab 15.0, supported versions are `8` and `11`. |
 | `MAVEN_CLI_OPTS`                    | SpotBugs             | `--batch-mode -DskipTests=true`                 | Additional arguments for the `mvn` or `mvnw` executable. |
 | `MAVEN_PATH`                        | SpotBugs             | `mvn`                                           | Path to the `mvn` executable. |
 | `MAVEN_REPO_PATH`                   | SpotBugs             | `$HOME/.m2/repository`                          | Path to the Maven local repository (shortcut for the `maven.repo.local` property). |

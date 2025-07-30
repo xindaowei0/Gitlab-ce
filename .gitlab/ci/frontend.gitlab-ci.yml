@@ -24,9 +24,7 @@
     BROWSERSLIST_IGNORE_OLD_DATA: "true"
     WEBPACK_COMPILE_LOG_PATH: "tmp/webpack-output.log"
   stage: prepare
-  needs:
-    - job: cache:ruby-gems
-      optional: true
+  needs: []
   script:
     - run_with_custom_exit_code scripts/compile_assets
     - run_with_custom_exit_code scripts/build_assets_image
@@ -52,7 +50,6 @@ compile-production-assets:
     - !reference [.compile-assets-base, before_script]
     - !reference [.buildx-setup, before_script]
   after_script:
-    - !reference [.compile-assets-base, after_script]
     - source scripts/utils.sh
     - echo "GLCI_ASSETS_IMAGE_TAG=$(assets_image_tag)" > $GLCI_ASSETS_TAG_ENV_FILE_PATH
   artifacts:
@@ -261,9 +258,7 @@ graphql-schema-dump:
     - .default-before_script
     - .frontend:rules:default-frontend-jobs
   stage: fixtures
-  needs:
-    - job: cache:ruby-gems
-      optional: true
+  needs: []
   script:
     - run_with_custom_exit_code bundle exec rake gitlab:graphql:schema:dump
   artifacts:
@@ -450,7 +445,7 @@ jest predictive:
   script:
     - |
       function jest_predictive() {
-        if [[ -s "$GLCI_PREDICTIVE_CHANGED_FILES_PATH" ]] || [[ -s "$GLCI_PREDICTIVE_MATCHING_JS_FILES_PATH" ]]; then
+        if [[ -s "$RSPEC_CHANGED_FILES_PATH" ]] || [[ -s "$RSPEC_MATCHING_JS_FILES_PATH" ]]; then
           scripts/frontend/jest_ci.js --predictive
         fi
       }
@@ -469,7 +464,7 @@ jest-with-fixtures predictive:
   script:
     - |
       function jest_with_fixtures_predictive() {
-        if [[ -s "$GLCI_PREDICTIVE_CHANGED_FILES_PATH" ]] || [[ -s "$GLCI_PREDICTIVE_MATCHING_JS_FILES_PATH" ]]; then
+        if [[ -s "$RSPEC_CHANGED_FILES_PATH" ]] || [[ -s "$RSPEC_MATCHING_JS_FILES_PATH" ]]; then
           scripts/frontend/jest_ci.js --predictive --fixtures
         fi
       }
@@ -486,7 +481,7 @@ jest vue3 predictive:
   script:
     - |
       function jest_vue3_predictive() {
-        if [[ -s "$GLCI_PREDICTIVE_CHANGED_FILES_PATH" ]] || [[ -s "$GLCI_PREDICTIVE_MATCHING_JS_FILES_PATH" ]]; then
+        if [[ -s "$RSPEC_CHANGED_FILES_PATH" ]] || [[ -s "$RSPEC_MATCHING_JS_FILES_PATH" ]]; then
           scripts/frontend/jest_ci.js --vue3 --predictive
         fi
       }
@@ -503,7 +498,7 @@ jest-with-fixtures vue3 predictive:
   script:
     - |
       function jest_with_fixtures_vue3_predictive() {
-        if [[ -s "$GLCI_PREDICTIVE_CHANGED_FILES_PATH" ]] || [[ -s "$GLCI_PREDICTIVE_MATCHING_JS_FILES_PATH" ]]; then
+        if [[ -s "$RSPEC_CHANGED_FILES_PATH" ]] || [[ -s "$RSPEC_MATCHING_JS_FILES_PATH" ]]; then
           scripts/frontend/jest_ci.js --vue3 --predictive --fixtures;
         fi
       }
@@ -521,7 +516,7 @@ jest vue3 check quarantined predictive:
   script:
     - |
       function jest_vue_check_quarantined_predictive() {
-        if [[ -s "$GLCI_PREDICTIVE_CHANGED_FILES_PATH" ]] || [[ -s "$GLCI_PREDICTIVE_MATCHING_JS_FILES_PATH" ]]; then
+        if [[ -s "$RSPEC_CHANGED_FILES_PATH" ]] || [[ -s "$RSPEC_MATCHING_JS_FILES_PATH" ]]; then
           ./scripts/frontend/check_jest_vue3_quarantine.js
         fi
       }
@@ -551,7 +546,7 @@ jest vue3 check quarantined:
   script:
     - |
       function jest_vue3_check_quarantined() {
-        if [[ -s "$GLCI_PREDICTIVE_CHANGED_FILES_PATH" ]] || [[ -s "$GLCI_PREDICTIVE_MATCHING_JS_FILES_PATH" ]]; then
+        if [[ -s "$RSPEC_CHANGED_FILES_PATH" ]] || [[ -s "$RSPEC_MATCHING_JS_FILES_PATH" ]]; then
           ./scripts/frontend/check_jest_vue3_quarantine.js --all
         fi
       }

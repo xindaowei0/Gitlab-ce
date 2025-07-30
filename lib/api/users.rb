@@ -7,9 +7,6 @@ module API
     include Helpers::CustomAttributes
 
     allow_access_with_scope :read_user, if: ->(request) { request.get? || request.head? }
-    allow_access_with_scope :ai_workflows, if: ->(request) do
-      request.head? || request_current_user?(request)
-    end
 
     feature_category :user_profile,
       %w[
@@ -23,10 +20,6 @@ module API
         /users/:id/custom_attributes
         /users/:id/custom_attributes/:key
       ]
-
-    def self.request_current_user?(request)
-      request.get? && request.path.match?(%r{/api/v\d+/user$})
-    end
 
     resource :users, requirements: { uid: /[0-9]*/, id: /[0-9]*/ } do
       include CustomAttributesEndpoints
@@ -173,7 +166,6 @@ module API
         # CE
         optional :username, type: String, desc: 'Get a single user with a specific username'
         optional :extern_uid, type: String, desc: 'Get a single user with a specific external authentication provider UID'
-        optional :public_email, type: String, desc: 'Get a single user with a specific public email'
         optional :provider, type: String, desc: 'The external provider'
         optional :search, type: String, desc: 'Search for a username'
         optional :active, type: Boolean, default: false, desc: 'Filters only active users'
