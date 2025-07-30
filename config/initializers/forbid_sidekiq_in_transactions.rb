@@ -27,7 +27,9 @@ module Sidekiq
     end
 
     def self.inside_transaction?
-      ::ApplicationRecord.inside_transaction? || ::Ci::ApplicationRecord.inside_transaction?
+      ::ApplicationRecord.inside_transaction? ||
+        Gitlab::Database.all_database_connections.values.map(&:klass)
+          .reject { |c| c == ActiveRecord::Base }.any?(&:inside_transaction?)
     end
 
     def self.raise_exception_for_being_inside_a_transaction?
