@@ -89,6 +89,24 @@ export const ORGANIZATION_VISIBILITY_LEVEL_DESCRIPTIONS = {
   [VISIBILITY_LEVEL_PRIVATE_STRING]: s__('Organization|Only accessible by organization members.'),
 };
 
+export const AI_CATALOG_AGENT_VISIBILITY_LEVEL_DESCRIPTIONS = {
+  [VISIBILITY_LEVEL_PUBLIC_STRING]: s__(
+    'AICatalog|Anyone can view and use the agent without authorization. Only maintainers and owners of this project can edit or delete the agent.',
+  ),
+  [VISIBILITY_LEVEL_PRIVATE_STRING]: s__(
+    'AICatalog|Only developers, maintainers and owners of this project can view and use the agent. Only maintainers and owners of this project can edit or delete the agent.',
+  ),
+};
+
+export const AI_CATALOG_FLOW_VISIBILITY_LEVEL_DESCRIPTIONS = {
+  [VISIBILITY_LEVEL_PUBLIC_STRING]: s__(
+    'AICatalog|Anyone can view and use the flow without authorization. Only maintainers and owners of this project can edit or delete the flow.',
+  ),
+  [VISIBILITY_LEVEL_PRIVATE_STRING]: s__(
+    'AICatalog|Only developers, maintainers and owners of this project can view and use the flow. Only maintainers and owners  of this project can edit or delete the flow.',
+  ),
+};
+
 export const VISIBILITY_LEVEL_LABELS = {
   [VISIBILITY_LEVEL_PUBLIC_STRING]: s__('VisibilityLevel|Public'),
   [VISIBILITY_LEVEL_INTERNAL_STRING]: s__('VisibilityLevel|Internal'),
