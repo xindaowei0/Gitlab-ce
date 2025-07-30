@@ -5239,7 +5239,7 @@ msgstr ""
 msgid "AdminStatistics|Notes"
 msgstr ""
 
-msgid "AdminStatistics|SSH keys"
+msgid "AdminStatistics|SSH Keys"
 msgstr ""
 
 msgid "AdminStatistics|Snippets"
@@ -6936,6 +6936,9 @@ msgid "Allows projects to track errors using an Opstrace integration."
 msgstr ""
 
 msgid "Almost there…"
+msgstr ""
+
+msgid "Alpha"
 msgstr ""
 
 msgid "Already blocked"
@@ -19608,6 +19611,9 @@ msgid "CredentialsInventory|Revoke"
 msgstr ""
 
 msgid "CredentialsInventory|Revoked"
+msgstr ""
+
+msgid "CredentialsInventory|SSH Keys"
 msgstr ""
 
 msgid "CredentialsInventory|SSH keys"
@@ -37864,6 +37870,9 @@ msgstr ""
 msgid "Maintenance mode"
 msgstr ""
 
+msgid "MaintenanceMode|There was an error updating the Maintenance Mode Settings"
+msgstr ""
+
 msgid "Make a merge request to propose changes to this project."
 msgstr ""
 
@@ -44111,6 +44120,9 @@ msgstr ""
 msgid "Organization|Get started with organizations"
 msgstr ""
 
+msgid "Organization|Help improve Organizations"
+msgstr ""
+
 msgid "Organization|If you proceed with this change you will lose your owner permissions for this organization, including access to this page."
 msgstr ""
 
@@ -44201,6 +44213,9 @@ msgstr ""
 msgid "Organization|Organizations"
 msgstr ""
 
+msgid "Organization|Organizations is a new feature. Help us make it better by"
+msgstr ""
+
 msgid "Organization|Organizations must have at least one owner."
 msgstr ""
 
@@ -44272,6 +44287,9 @@ msgid "Organization|You don't have any projects yet."
 msgstr ""
 
 msgid "Organization|my-organization"
+msgstr ""
+
+msgid "Organization|sharing your experience"
 msgstr ""
 
 msgid "Organize work with projects"
@@ -54694,6 +54712,12 @@ msgstr ""
 msgid "SSH Key"
 msgstr ""
 
+msgid "SSH Keys"
+msgstr ""
+
+msgid "SSH Keys Help"
+msgstr ""
+
 msgid "SSH fingerprints verify that the client is connecting to the correct host. Check the %{config_link_start}current instance configuration%{config_link_end}."
 msgstr ""
 
@@ -54716,9 +54740,6 @@ msgid "SSH key was added to your account"
 msgstr ""
 
 msgid "SSH keys"
-msgstr ""
-
-msgid "SSH keys Help"
 msgstr ""
 
 msgid "SSH keys allow you to establish a secure connection between your computer and GitLab."
@@ -64113,9 +64134,6 @@ msgid "There was an error summarizing your pending comments."
 msgstr ""
 
 msgid "There was an error syncing project %{name}"
-msgstr ""
-
-msgid "There was an error updating the Maintenance Mode Settings"
 msgstr ""
 
 msgid "There was an error updating your display preferences."
