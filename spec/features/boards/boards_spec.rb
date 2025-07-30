@@ -322,7 +322,7 @@ RSpec.describe 'Project issue boards', :js, feature_category: :portfolio_managem
 
         it 'filters by milestone' do
           set_filter("milestone", "\"#{milestone.title}")
-          click_link milestone.title
+          click_button milestone.title
           filter_submit.click
 
           wait_for_requests
@@ -570,14 +570,6 @@ RSpec.describe 'Project issue boards', :js, feature_category: :portfolio_managem
 
   def submit_filter
     filter_input.native.send_keys(:enter)
-  end
-
-  def click_filter_link(link_text)
-    page.within(filtered_search) do
-      expect(page).to have_button(link_text)
-
-      click_on link_text
-    end
   end
 
   def remove_list
