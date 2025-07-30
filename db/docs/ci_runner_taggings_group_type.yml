@@ -10,5 +10,5 @@ introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/170778
 milestone: '17.6'
 gitlab_schema: gitlab_ci
 sharding_key:
-  organization_id: organizations
+  sharding_key_id: namespaces
 table_size: small

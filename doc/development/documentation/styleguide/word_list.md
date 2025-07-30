@@ -884,11 +884,12 @@ Do not use **easily**. If the user doesn't find the process to be easy, we lose 
 
 Use **edit** for UI documentation and user actions.
 
+Use **update** for API documentation and programmatic changes.
+
 For example:
 
 - To edit your profile settings, select **Edit**.
-
-For API documentation and programmatic changes, use **[update](#update)**.
+- Use this endpoint to update user permissions.
 
 ## e.g.
 
@@ -1191,19 +1192,6 @@ without **GitLab Duo**.
 Use **GitLab Duo Agent Platform**. After first use, use **Agent Platform**.
 
 Do not use **Duo Agent Platform** by itself.
-
-## GitLab Duo Core
-
-Use **GitLab Duo Core** for the add-on. Do not use **Duo Core** by itself.
-
-You can also use **the GitLab Duo Core add-on** but omit **add-on** when you can.
-
-In marketing materials, like release posts or blogs, use
-**Premium and Ultimate with GitLab Duo** instead of **GitLab Duo Core**.
-For example:
-
-- [Blog: Unlocking AI for every GitLab Premium and Ultimate customer](https://about.gitlab.com/blog/gitlab-premium-with-duo/)
-- [Release post: Group and project controls for Premium and Ultimate with GitLab Duo](https://about.gitlab.com/releases/2025/07/17/gitlab-18-2-released/#group-and-project-controls-for-premium-and-ultimate-with-gitlab-duo)
 
 ## GitLab Duo Enterprise
 
@@ -1904,22 +1892,6 @@ like deleting private projects, or adding users to them.
 
 - You can only create private projects.
 
-## optional
-
-If something is optional, such as a command argument, parameter value,
-or a file, use `Optional` followed by a period. For optional topics,
-append `(optional)` to the topic title.
-
-For example:
-
-```markdown
-### This is a topic (optional)
-
-- `value`: Optional. Use it to do something.
-```
-
-Follow the same guidance for [optional task steps](_index.md#optional-steps).
-
 ## override
 
 Use **override** to indicate temporary replacement.
@@ -2304,7 +2276,7 @@ Searching is different from [filtering](#filter).
 When referring to the subscription billing model:
 
 - For GitLab.com, use **seats**. Customers purchase seats. Users occupy seats when they are invited
-  to a group, with some [exceptions](../../../subscriptions/manage_users_and_seats.md#gitlabcom-billing-and-usage).
+  to a group, with some [exceptions](../../../subscriptions/gitlab_com/_index.md#how-seat-usage-is-determined).
 - For GitLab Self-Managed, use **users**. Customers purchase subscriptions for a specified number of **users**.
 
 ## section
@@ -2438,7 +2410,7 @@ Do not use **slave**. Another option is **secondary**. ([Vale](../testing/vale.m
 In the context of:
 
 - Gitaly, storage is physical and must be called a **storage**.
-- Gitaly Cluster (Praefect), storage can be either:
+- Gitaly Cluster, storage can be either:
   - Virtual and must be called a **virtual storage**.
   - Physical and must be called a **physical storage**.
 
@@ -2627,13 +2599,9 @@ For more information, see the
 
 ## update
 
-Use **update** for installing a newer **patch** version of the software,
-or for documenting API and programmatic changes.
-
-For example:
+Use **update** for installing a newer **patch** version of the software only. For example:
 
 - Update GitLab from 14.9 to 14.9.1.
-- Use this endpoint to update user permissions.
 
 Do not use **update** for any other case. Instead, use **[upgrade](#upgrade)** or **[edit](#edit)**.
 

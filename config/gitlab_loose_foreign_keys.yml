@@ -175,9 +175,6 @@ ci_runner_taggings:
   - table: tags
     column: tag_id
     on_delete: async_delete
-  - table: organizations
-    column: organization_id
-    on_delete: async_delete
 ci_runner_taggings_group_type:
   - table: namespaces
     column: sharding_key_id
@@ -387,13 +384,6 @@ groups_visits:
   - table: users
     column: user_id
     on_delete: async_delete
-job_environments:
-  - table: p_ci_builds
-    column: ci_job_id
-    on_delete: async_delete
-  - table: p_ci_pipelines
-    column: ci_pipeline_id
-    on_delete: async_delete
 lfs_object_states:
   - table: lfs_objects
     column: lfs_object_id
@@ -519,10 +509,6 @@ p_ci_job_artifacts:
   - table: projects
     column: project_id
     on_delete: async_delete
-p_ci_job_inputs:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
 p_ci_pipelines:
   - table: merge_requests
     column: merge_request_id
@@ -560,12 +546,6 @@ packages_build_infos:
   - table: p_ci_pipelines
     column: pipeline_id
     on_delete: async_nullify
-packages_helm_metadata_caches:
-  - table: projects
-    column: project_id
-    on_delete: update_column_to
-    target_column: status
-    target_value: 2
 packages_npm_metadata_caches:
   - table: projects
     column: project_id
@@ -667,18 +647,6 @@ sbom_source_packages:
 sbom_sources:
   - table: organizations
     column: organization_id
-    on_delete: async_delete
-security_attributes:
-  - table: namespaces
-    column: namespace_id
-    on_delete: async_delete
-security_categories:
-  - table: namespaces
-    column: namespace_id
-    on_delete: async_delete
-security_inventory_filters:
-  - table: projects
-    column: project_id
     on_delete: async_delete
 security_scans:
   - table: p_ci_builds
@@ -856,9 +824,6 @@ vulnerability_occurrences:
 vulnerability_partial_scans:
   - table: projects
     column: project_id
-    on_delete: async_delete
-  - table: p_ci_pipelines
-    column: pipeline_id
     on_delete: async_delete
 vulnerability_reads:
   - table: cluster_agents

@@ -2,7 +2,7 @@
 stage: GitLab Delivery
 group: Self Managed
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: GitLab 15 upgrade notes
+title: GitLab 15 changes
 ---
 
 {{< details >}}
@@ -18,8 +18,7 @@ Ensure you review these instructions for:
 - Your installation type.
 - All versions between your current version and your target version.
 
-For additional information for Helm chart installations, see
-[the Helm chart 6.0 upgrade notes](https://docs.gitlab.com/charts/releases/6_0.html).
+For more information about upgrading GitLab Helm Chart, see [the release notes for 6.0](https://docs.gitlab.com/charts/releases/6_0.html).
 
 ## 15.11.1
 
