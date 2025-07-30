@@ -3,7 +3,6 @@ stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Runbooks
-description: Executable runbooks, automation, troubleshooting, and operations.
 ---
 
 {{< details >}}
@@ -46,7 +45,7 @@ To create an executable runbook, you need:
 
 - **Kubernetes** - A Kubernetes cluster is required to deploy the rest of the
   applications. The simplest way to get started is to connect a cluster using the
-  [GitLab agent for Kubernetes](../../../clusters/agent/_index.md).
+  [GitLab agent](../../../clusters/agent/_index.md).
 - **Ingress** - Ingress can provide load balancing, SSL termination, and name-based
   virtual hosting. It acts as a web proxy for your applications.
 - **JupyterHub** - [JupyterHub](https://jupyterhub.readthedocs.io/) is a multi-user
@@ -66,7 +65,7 @@ information.
 ## Configure an executable runbook with GitLab
 
 Follow this step-by-step guide to configure an executable runbook in GitLab using
-the components outlined previously and the pre-loaded demo runbook.
+the components outlined above and the pre-loaded demo runbook.
 
 1. Create an [OAuth application for JupyterHub](../../../../integration/oauth_provider.md).
 1. When [installing JupyterHub with Helm](https://zero-to-jupyterhub.readthedocs.io/en/latest/jupyterhub/installation.html),

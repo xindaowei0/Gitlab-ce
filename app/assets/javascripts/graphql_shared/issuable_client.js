@@ -1,6 +1,5 @@
 import produce from 'immer';
 import VueApollo from 'vue-apollo';
-import { unionBy } from 'lodash';
 import { concatPagination } from '@apollo/client/utilities';
 import { makeVar } from '@apollo/client/core';
 import errorQuery from '~/boards/graphql/client/error.query.graphql';
@@ -152,15 +151,11 @@ export const config = {
           },
           // widgets policy because otherwise the subscriptions invalidate the cache
           widgets: {
-            keyArgs: false,
             merge(existing = [], incoming, context) {
               if (existing.length === 0) {
                 return incoming;
               }
-
-              const mergedWidgets = unionBy(existing, incoming, '__typename');
-
-              return mergedWidgets.map((existingWidget) => {
+              return existing.map((existingWidget) => {
                 const incomingWidget = incoming.find(
                   (w) => w.type && w.type === existingWidget.type,
                 );
@@ -250,25 +245,8 @@ export const config = {
                     const items = resultNodes
                       .filter((node) => node.workItem)
                       // normally we would only get a `__ref` for nested properties but we need to extract the full work item
-                      .map((node) => {
-                        /* eslint-disable no-underscore-dangle */
-                        const itemRef = context.cache.extract()[node.workItem.__ref];
-                        const { __typename, id, name, iconName } =
-                          context.cache.extract()[itemRef.workItemType.__ref];
-                        /* eslint-enable no-underscore-dangle */
-
-                        const workItem = {
-                          ...itemRef,
-                          workItemType: {
-                            __typename,
-                            id,
-                            name,
-                            iconName,
-                          },
-                        };
-
-                        return workItem;
-                      });
+                      // eslint-disable-next-line no-underscore-dangle
+                      .map((node) => context.cache.extract()[node.workItem.__ref]);
 
                     // Ensure that any existing linked items are retained
                     const existingLinkedItems = linkedItems();
@@ -279,7 +257,6 @@ export const config = {
                   }
 
                   return {
-                    ...existingWidget,
                     ...incomingWidget,
                     linkedItems: {
                       ...incomingWidget.linkedItems,

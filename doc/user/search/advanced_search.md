@@ -1,5 +1,5 @@
 ---
-stage: AI-powered
+stage: Foundations
 group: Global Search
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Advanced search
@@ -23,7 +23,7 @@ Use advanced search to find exactly what you need across your entire GitLab inst
 With advanced search:
 
 - Identify code patterns across all projects to refactor shared components more efficiently.
-- Locate security vulnerabilities across your entire organization's codebase and dependencies using [advanced vulnerability management](../application_security/vulnerability_report/_index.md#advanced-vulnerability-management).
+- Locate security vulnerabilities in dependencies across your entire organization at once.
 - Track usage of deprecated functions or libraries throughout all repositories.
 - Find discussions buried in issues, merge requests, or comments.
 - Discover existing solutions instead of reinventing functionality that already exists.
@@ -31,47 +31,23 @@ With advanced search:
 Advanced search works in projects, issues, merge requests, milestones,
 users, epics, code, comments, commits, and wikis.
 
-## Use advanced search
+## Enable advanced search
 
-Prerequisites:
-
-- Advanced search must be enabled:
-  - For [GitLab.com](../../subscriptions/gitlab_com/_index.md) and [GitLab Dedicated](../../subscriptions/gitlab_dedicated/_index.md),
-    advanced search is enabled by default in paid subscriptions.
-  - For [GitLab Self-Managed](../../subscriptions/self_managed/_index.md), an administrator must
-    [enable advanced search](../../integration/advanced_search/elasticsearch.md#enable-advanced-search).
-
-To use advanced search:
-
-1. On the left sidebar, select **Search or go to**.
-1. In the search box, enter your search term.
-
-You can also use advanced search in a project or group.
+- For [GitLab.com](../../subscriptions/gitlab_com/_index.md) and [GitLab Dedicated](../../subscriptions/gitlab_dedicated/_index.md),
+  advanced search is enabled in paid subscriptions.
+- For [GitLab Self-Managed](../../subscriptions/self_managed/_index.md), an administrator must
+  [enable advanced search](../../integration/advanced_search/elasticsearch.md#enable-advanced-search).
 
 ## Available scopes
 
 Scopes describe the type of data you're searching.
 The following scopes are available for advanced search:
 
-| Scope          | Global <sup>1</sup> <sup>2</sup>            | Group                                       | Project |
-|----------------|:-------------------------------------------:|:-------------------------------------------:|:-------:|
-| Code           | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes |
-| Comments       | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes |
-| Commits        | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes |
-| Epics          | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="dash-circle" >}} No |
-| Issues         | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes |
-| Merge requests | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes |
-| Milestones     | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes |
-| Projects       | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="dash-circle" >}} No |
-| Users          | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes |
-| Wikis          | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes |
-
-**Footnotes**:
-
-1. An administrator can [disable global search scopes](_index.md#disable-global-search-scopes).
-   On GitLab Self-Managed, global search is not available when limited indexing is enabled by default.
-   An administrator can [enable global search for limited indexing](../../integration/advanced_search/elasticsearch.md#indexed-namespaces).
-1. On GitLab.com, global search is not enabled for code, commits, and wikis.
+| Search level | Code | Comments | Commits | Epics | Issues | Merge requests | Milestones | Projects | Users | Wikis | Notes                                                                                                                                                                                                                                          |
+|--------------|:----:|:--------:|:-------:|:-----:|:------:|:--------------:|:----------:|:--------:|:-----:|:-----:|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Global       |  ✓   |    ✓     |    ✓    |   ✓   |   ✓    |       ✓        |     ✓      |    ✓     |   ✓   |   ✓   | An administrator can [disable global search scopes](_index.md#disable-global-search-scopes). On GitLab Self-Managed, global search is not available when limited indexing is enabled by default. An administrator can [enable global search for limited indexing](../../integration/advanced_search/elasticsearch.md#indexed-namespaces). |
+| Group        |  ✓   |    ✓     |    ✓    |   ✓   |   ✓    |       ✓        |     ✓      |    ✓     |   ✓   |   ✓   |                                                                                                                                                                                                                                                |
+| Project      |  ✓   |    ✓     |    ✓    |       |   ✓    |       ✓        |     ✓      |          |   ✓   |   ✓   |                                                                                                                                                                                                                                                |
 
 ## Syntax
 

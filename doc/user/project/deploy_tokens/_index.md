@@ -3,7 +3,6 @@ stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Deploy tokens
-description: Repository cloning, token creation, and container registry.
 ---
 
 {{< details >}}
@@ -38,7 +37,6 @@ to the following endpoints:
 
 - GitLab package registry public API.
 - [Git commands](https://git-scm.com/docs/gitcredentials#_description).
-- [GitLab virtual registry package operations](../../../api/maven_virtual_registries.md#manage-package-operations).
 
 You can create deploy tokens at either the project or group level:
 
@@ -73,7 +71,7 @@ A deploy token's scope determines the actions it can perform.
 
 {{< history >}}
 
-- Support for `gitlab-deploy-token` at the group level [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/214014) in GitLab 15.1 [with a flag](../../../administration/feature_flags/_index.md) named `ci_variable_for_group_gitlab_deploy_token`. Enabled by default.
+- Support for `gitlab-deploy-token` at the group level [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/214014) in GitLab 15.1 [with a flag](../../../administration/feature_flags.md) named `ci_variable_for_group_gitlab_deploy_token`. Enabled by default.
 - [Feature flag `ci_variable_for_group_gitlab_deploy_token`](https://gitlab.com/gitlab-org/gitlab/-/issues/363621) removed in GitLab 15.4.
 
 {{< /history >}}

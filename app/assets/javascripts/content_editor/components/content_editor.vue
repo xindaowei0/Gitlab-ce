@@ -178,13 +178,6 @@ export default {
         tiptapOptions: {
           autofocus,
           editable,
-          editorProps: {
-            attributes: {
-              'aria-controls': 'content-editor-suggestions',
-              'aria-label': __('Rich text editor'),
-              class: 'rte-text-box',
-            },
-          },
         },
       }),
     );
@@ -194,6 +187,11 @@ export default {
     await this.setSerializedContent(this.markdown);
     markdownEditorEventHub.$emit(CONTENT_EDITOR_READY_EVENT);
     markdownEditorEventHub.$on(CONTENT_EDITOR_PASTE, this.pasteContent);
+
+    // Set Aria label
+    if (this.contentEditor?.tiptapEditor?.view?.dom) {
+      this.contentEditor.tiptapEditor.view.dom.setAttribute('aria-label', __('Rich text editor'));
+    }
   },
   beforeDestroy() {
     markdownEditorEventHub.$off(CONTENT_EDITOR_PASTE, this.pasteContent);
@@ -226,17 +224,14 @@ export default {
         this.notifyLoadingError();
       }
     },
-    // eslint-disable-next-line vue/no-unused-properties -- focus() is part of the component's public API.
     focus() {
       this.contentEditor.tiptapEditor.commands.focus();
     },
     onFocus() {
       this.focused = true;
-      this.$emit('focus');
     },
     onBlur() {
       this.focused = false;
-      this.$emit('blur');
     },
     notifyLoading() {
       this.isLoading = true;
@@ -267,7 +262,7 @@ export default {
 </script>
 <template>
   <content-editor-provider :content-editor="contentEditor">
-    <div class="md-area gl-relative">
+    <div class="md-area gl-relative gl-overflow-hidden">
       <gl-loading-icon
         v-if="isLoading"
         size="lg"

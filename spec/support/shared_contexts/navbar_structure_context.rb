@@ -32,16 +32,6 @@ RSpec.shared_context 'project navbar structure' do
           _('Wiki')
         ]
       },
-
-      if Gitlab.ee?
-        {
-          nav_item: _('Automate'),
-          nav_sub_items: [
-            _('Agent sessions')
-          ]
-        }
-      end,
-
       {
         nav_item: _('Code'),
         nav_sub_items: [
@@ -188,13 +178,6 @@ RSpec.shared_context 'group navbar structure' do
     }
   end
 
-  let(:observability_nav_item) do
-    {
-      nav_item: _("Observability"),
-      nav_sub_items: [_("O11y Service Settings")]
-    }
-  end
-
   let(:structure) do
     [
       {
@@ -218,7 +201,7 @@ RSpec.shared_context 'group navbar structure' do
         nav_item: _("Operate"),
         nav_sub_items: [_("Kubernetes")]
       },
-      observability_nav_item
+      (analyze_nav_item if Gitlab.ee?)
     ]
   end
 end
@@ -288,14 +271,6 @@ RSpec.shared_context '"Explore" navbar structure' do
         nav_item: _("CI/CD Catalog"),
         nav_sub_items: []
       },
-
-      if Gitlab.ee?
-        {
-          nav_item: s_("AICatalog|AI Catalog"),
-          nav_sub_items: []
-        }
-      end,
-
       {
         nav_item: _("Topics"),
         nav_sub_items: []

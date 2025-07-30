@@ -27,11 +27,7 @@ export default {
         return TIMESTAMP_TYPES.includes(value);
       },
     },
-    /**
-     * Allows the parent component to override `isExpanded`.
-     * This is needed when searching as we want the tree to be open after searching.
-     */
-    expandedOverride: {
+    initialExpanded: {
       type: Boolean,
       required: false,
       default: false,
@@ -39,7 +35,7 @@ export default {
   },
   data() {
     return {
-      isExpanded: this.expandedOverride,
+      isExpanded: this.initialExpanded,
     };
   },
   computed: {
@@ -84,8 +80,8 @@ export default {
     },
     moreChildrenLinkText() {
       return n__(
-        'View all (%d more item)',
-        'View all (%d more items)',
+        'One more item',
+        '%d more items',
         this.item.childrenCount - this.item.children.length,
       );
     },
@@ -103,11 +99,6 @@ export default {
     },
     nestedGroupsProjectsListItems() {
       return this.item.children;
-    },
-  },
-  watch: {
-    expandedOverride(newValue) {
-      this.isExpanded = newValue;
     },
   },
   methods: {
@@ -128,11 +119,7 @@ export default {
 <template>
   <component :is="itemComponent" v-bind="itemProps" @refetch="onRefetch">
     <template v-if="item.hasChildren" #children-toggle>
-      <gl-button
-        v-bind="expandButtonProps"
-        data-testid="nested-groups-project-list-item-toggle-button"
-        @click="onNestedItemsToggleClick"
-      />
+      <gl-button v-bind="expandButtonProps" @click="onNestedItemsToggleClick" />
     </template>
     <template v-if="item.hasChildren" #children>
       <!-- eslint-disable-next-line vue/no-undef-components -->
@@ -140,12 +127,12 @@ export default {
         :id="nestedItemsContainerId"
         :items="nestedGroupsProjectsListItems"
         :timestamp-type="timestampType"
-        :expanded-override="expandedOverride"
+        :initial-expanded="initialExpanded"
         :class="nestedItemsContainerClasses"
         @load-children="$emit('load-children', $event)"
         @refetch="onRefetch"
       >
-        <li v-if="hasMoreChildren" class="gl-border-b gl-py-4 gl-pl-7">
+        <li v-if="hasMoreChildren" class="gl-border-b gl-py-4 gl-pl-3">
           <div class="gl-flex gl-h-7 gl-items-center">
             <gl-link :href="item.webUrl" data-testid="more-children-link">
               {{ moreChildrenLinkText }}

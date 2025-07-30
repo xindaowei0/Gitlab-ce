@@ -1,8 +1,7 @@
 ---
-stage: Fulfillment
-group: Seat Management
+stage: Software Supply Chain Security
+group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-gitlab_dedicated: no
 title: LDAP synchronization
 ---
 
@@ -347,11 +346,6 @@ If you frequently experience connection issues between your LDAP server and GitL
 For information on adding group links by using CNs and filters, refer to the
 [GitLab groups documentation](../../../user/group/access_and_permissions.md#manage-group-memberships-with-ldap).
 
-### Link a custom admin role with an LDAP group
-
-For information on adding custom admin role links by using CNs and filters, refer to the
-[manage users using LDAP documentation](../../../user/custom_roles/_index.md#sync-ldap-groups-to-admin-roles).
-
 ### Administrator sync
 
 As an extension of group sync, you can automatically manage your global GitLab
@@ -662,7 +656,7 @@ To enable add-on seat management for groups, you must configure the `duo_add_on_
        ldap:
          servers:
            main:
-            duo_add_on_groups: ['duo_group_1', 'duo_group_2']
+           duo_add_on_groups: => ['duo_group_1', 'duo_group_2'],
    ```
 
 1. Save the file and apply the new values:
@@ -796,7 +790,7 @@ network and LDAP server response time affects these metrics.
 
 ### Adjust LDAP user sync schedule
 
-By default, GitLab runs a worker once per day at 01:30 AM server time to
+By default, GitLab runs a worker once per day at 01:30 a.m. server time to
 check and update GitLab users against LDAP.
 
 {{< alert type="warning" >}}
