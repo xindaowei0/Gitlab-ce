@@ -3,7 +3,10 @@
 require 'spec_helper'
 
 RSpec.describe 'Dashboard Groups page', :js, feature_category: :groups_and_projects do
-  let(:user) { create(:user) }
+  include ListboxHelpers
+
+  let_it_be(:user) { create(:user) }
+
   let(:group) { create(:group) }
   let(:nested_group) { create(:group, :nested) }
   let(:another_group) { create(:group) }
@@ -48,6 +51,37 @@ RSpec.describe 'Dashboard Groups page', :js, feature_category: :groups_and_proje
     expect(page).to have_content(nested_group.parent.name)
     click_group_caret(nested_group.parent)
     expect(page).to have_content(nested_group.name)
+  end
+
+  context 'when inactive tab is selected' do
+    let_it_be(:inactive_group) { create(:group, :archived, name: 'Group C', owners: [user]) }
+
+    before do
+      allow(Kaminari.config).to receive(:default_per_page).and_return(1)
+
+      sign_in(user)
+      visit dashboard_groups_path
+
+      find('a[role="tab"]', text: 'Inactive').click
+
+      # Ensures that only the parent group is returned in the initial load. Expanding its subgroups
+      # should trigger a new API request.
+      select_from_listbox('Name', from: 'Updated date')
+    end
+
+    it 'shows inactive group' do
+      expect(page).to have_content(inactive_group.name)
+    end
+
+    context 'when expanding group' do
+      let_it_be(:subgroup) { create(:group, parent: inactive_group, name: 'Group B') }
+
+      it 'shows subgroups' do
+        click_group_caret(inactive_group)
+
+        expect(page).to have_content(subgroup.name)
+      end
+    end
   end
 
   context 'when filtering groups' do
