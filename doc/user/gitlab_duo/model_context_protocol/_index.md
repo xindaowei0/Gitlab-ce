@@ -9,9 +9,7 @@ title: Use Model Context Protocol with AI-native features
 {{< details >}}
 
 - Tier: Premium, Ultimate
-- Offering: GitLab.com
-- Available on [GitLab Duo with self-hosted models](../../../administration/gitlab_duo_self_hosted/_index.md): No
-- Model hosting options: GitLab-hosted
+- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
 - Status: Experiment
 
 {{< /details >}}
@@ -104,7 +102,7 @@ For more information and examples, see the [MCP example servers documentation](h
     "aws-knowledge": {
       "command": "npx",
       "args": [
-        "mcp-remote",
+        "mcp-remote", 
         "https://knowledge-mcp.global.api.aws"
       ]
     }
