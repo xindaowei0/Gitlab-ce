@@ -393,6 +393,8 @@ POST /virtual_registries/packages/maven/registries/:id/upstreams
 
 You must include both the `username` and `password` in the request, or not at all. If not set, a public (anonymous) request is used to access the upstream.
 
+Two upstream registries with the same credentials (URL, username and password) cannot be added to the same top-level group. Instead, you can [share](#associate-an-upstream-with-a-registry) the same upstream between multiple registries in the same top-level group.
+
 {{< /alert >}}
 
 Example request:
