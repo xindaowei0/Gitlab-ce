@@ -206,7 +206,7 @@ describe('WorkItemLinkChild', () => {
 
       findTreeChildren().vm.$emit('click', 'event');
 
-      expect(wrapper.emitted('toggleDrawer')).toEqual([['event']]);
+      expect(wrapper.emitted('click')).toEqual([['event']]);
     });
 
     it('emits event on removing child item', () => {
@@ -227,7 +227,6 @@ describe('WorkItemLinkChild', () => {
           showLabels: true,
           workItemFullPath,
           showWeight: true,
-          contextualViewEnabled: false,
         });
       });
 
@@ -333,7 +332,7 @@ describe('WorkItemLinkChild', () => {
       expect(wrapper.emitted('drag')).toEqual([['Task']]);
 
       findTreeChildren().vm.$emit('drop');
-      expect(wrapper.emitted('drop')).toHaveLength(1);
+      expect(wrapper.emitted('drop').length).toBe(1);
     });
 
     it.each`

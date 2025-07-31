@@ -8,7 +8,7 @@ describe('DynamicValueRenderer', () => {
   let wrapper;
 
   const defaultProps = {
-    item: { name: 'input1', description: '', type: 'STRING', value: 'value1' },
+    item: { name: 'input1', description: '', type: 'STRING', default: 'value1' },
   };
 
   const createComponent = ({ props = {} } = {}) => {
@@ -97,7 +97,7 @@ describe('DynamicValueRenderer', () => {
             item: {
               ...defaultProps.item,
               type: 'ARRAY',
-              value: ['option1'],
+              default: ['option1'],
               options: ['option1', 'option2', 'option3'],
             },
           },
@@ -175,13 +175,13 @@ describe('DynamicValueRenderer', () => {
       it.each`
         type        | value              | expectedDisplayValue | usesDropdown
         ${'STRING'} | ${'test'}          | ${'test'}            | ${false}
-        ${'NUMBER'} | ${0}               | ${0}                 | ${false}
+        ${'NUMBER'} | ${42}              | ${42}                | ${false}
         ${'ARRAY'}  | ${['a', 'b', 'c']} | ${'["a","b","c"]'}   | ${false}
       `(
         'converts $type value "$value" to display value "$expectedDisplayValue"',
         ({ type, value, expectedDisplayValue, usesDropdown }) => {
           createComponent({
-            props: { item: { ...defaultProps.item, type, value } },
+            props: { item: { ...defaultProps.item, type, default: value } },
           });
 
           const inputType = getInputType(type, usesDropdown);

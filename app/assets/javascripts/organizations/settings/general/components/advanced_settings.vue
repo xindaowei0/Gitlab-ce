@@ -9,31 +9,14 @@ export default {
   i18n: {
     settingsBlock: {
       title: __('Advanced'),
-      description: s__(
-        'Organization|Perform advanced options such as changing the organization URL.',
-      ),
-    },
-  },
-  props: {
-    id: {
-      type: String,
-      required: true,
-    },
-    expanded: {
-      type: Boolean,
-      required: true,
+      description: s__('Organization|Perform advanced options such as deleting the organization.'),
     },
   },
 };
 </script>
 
 <template>
-  <settings-block
-    :id="id"
-    :expanded="expanded"
-    :title="$options.i18n.settingsBlock.title"
-    @toggle-expand="$emit('toggle-expand', $event)"
-  >
+  <settings-block id="organization-settings-advanced" :title="$options.i18n.settingsBlock.title">
     <template #description>{{ $options.i18n.settingsBlock.description }}</template>
     <template #default>
       <change-url />

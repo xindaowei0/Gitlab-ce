@@ -128,8 +128,6 @@ constraints(::Constraints::GroupUrlConstrainer.new) do
         end
 
         delete :leave
-
-        get :invite_search, format: :json
       end
     end
 
@@ -184,11 +182,6 @@ constraints(::Constraints::GroupUrlConstrainer.new) do
     resources :work_items, only: [:index, :show], param: :iid
 
     resource :import_history, only: [:show]
-
-    namespace :observability do
-      resource :o11y_service_settings, only: [:update, :edit, :destroy]
-    end
-    resources :observability, only: [:show]
 
     post :preview_markdown
 

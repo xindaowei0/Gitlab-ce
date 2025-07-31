@@ -1,7 +1,7 @@
 ---
 stage: Data Access
 group: Database Frameworks
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Migration Style Guide
 ---
 
@@ -113,11 +113,11 @@ The result of a [database migration pipeline](database/database_migration_pipeli
 includes the timing information for migrations.
 {{< /alert >}}
 
-| Migration Type             | Recommended Duration | Notes |
-|----------------------------|----------------------|-------|
-| Regular migrations         | `<= 3 minutes`       | A valid exception are changes without which application functionality or performance would be severely degraded and which cannot be delayed. |
-| Post-deployment migrations | `<= 10 minutes`      | A valid exception are schema changes, since they must not happen in background migrations. |
-| Background migrations      | `> 10 minutes`       | Since these are suitable for larger tables, it's not possible to set a precise timing guideline, however, any single query must stay below [`1 second` execution time](database/query_performance.md#timing-guidelines-for-queries) with cold caches. |
+| Migration Type | Recommended Duration | Notes |
+|----|----|---|
+| Regular migrations | `<= 3 minutes` | A valid exception are changes without which application functionality or performance would be severely degraded and which cannot be delayed. |
+| Post-deployment migrations | `<= 10 minutes` | A valid exception are schema changes, since they must not happen in background migrations. |
+| Background migrations | `> 10 minutes` | Since these are suitable for larger tables, it's not possible to set a precise timing guideline, however, any single query must stay below [`1 second` execution time](database/query_performance.md#timing-guidelines-for-queries) with cold caches. |
 
 ## Large Tables Limitations
 
@@ -462,7 +462,7 @@ are run. It's important to maintain a rough correlation between:
 1. When a migration is added to the GitLab codebase.
 1. The timestamp of the migration itself.
 
-A new migration's timestamp should never be before the previous [required upgrade stop](database/required_stops.md).
+A new migration's timestamp should *never* be before the previous [required upgrade stop](database/required_stops.md).
 Migrations are occasionally squashed, and if a migration is added whose timestamp
 falls before the previous required stop, a problem like what happened in
 [issue 408304](https://gitlab.com/gitlab-org/gitlab/-/issues/408304) can occur.
@@ -567,8 +567,10 @@ offers a method to retry the operations with different `lock_timeout` settings
 and wait time between the attempts. Multiple shorter attempts to acquire the necessary
 lock allow the database to process other statements.
 
-When working with `non_transactional` migrations, the `with_lock_retries` method enables explicit control over lock
-acquisition retries and timeout configuration for code blocks executed within the migration.
+Lock retries are controlled by two different helpers:
+
+1. `enable_lock_retries!`: enabled by default for all `transactional` migrations.
+1. `with_lock_retries`: enabled manually for a block within `non-transactional` migrations.
 
 ### Transactional migrations
 
@@ -1279,13 +1281,11 @@ class BuildMetadata
 end
 ```
 
-When using a `JSONB` column, use the [JsonSchemaValidator](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/validators/json_schema_validator.rb) to keep control of the data being inserted over time. You must also specify a `size_limit` to prevent performance issues from large JSONB data, with **64 KB** as the recommended maximum.
-
-The `JsonbSizeLimit` cop enforces this requirement for new validations, as unbounded JSONB growth can cause memory pressure and slow query performance across millions of database records. For larger datasets, use object storage and store references in the database instead.
+When using a `JSONB` column, use the [JsonSchemaValidator](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/validators/json_schema_validator.rb) to keep control of the data being inserted over time.
 
 ```ruby
 class BuildMetadata
-  validates :config_options, json_schema: { filename: 'build_metadata_config_option', size_limit: 64.kilobytes }
+  validates :config_options, json_schema: { filename: 'build_metadata_config_option' }
 end
 ```
 
@@ -1340,7 +1340,7 @@ efficient:
 ```ruby
 class AddSecretToSomething < Gitlab::Database::Migration[2.1]
   def change
-    add_column :something, :secret, :jsonb, null: true
+    add_column :something, :secret, :jsonb
   end
 end
 ```
@@ -1355,32 +1355,6 @@ class Something < ApplicationRecord
   validates :secret, length: { maximum: 510 }
 end
 ```
-
-## Enhanced validation with type safety
-
-For additional data integrity, validate both the format and type of the plain value before encryption:
-
-```ruby
-class Something < ApplicationRecord
-  encrypts :secret
-
-  validates :secret,
-            length: { maximum: 510 },
-            format: { with: /\A[a-zA-Z]+\z/, allow_nil: true }
-
-  validate :ensure_string_type
-
-  private
-
-  def ensure_string_type
-    unless secret.is_a?(String) || secret.nil?
-      errors.add(:secret, "must be a string")
-    end
-  end
-end
-```
-
-This approach validates the plain value (not the underlying JSONB value) using Rails' format validator and ensures type safety by asserting that the attribute is a `String` or `nil`.
 
 ## Testing
 
@@ -1446,7 +1420,7 @@ Use the helper [`each_batch_range`](https://gitlab.com/gitlab-org/gitlab/blob/d4
 
 See the following example to get an idea.
 
-**Purging data in batch**:
+**Purging data in batch:**
 
 ```ruby
 disable_ddl_transaction!

@@ -60,6 +60,7 @@ export default {
       'pageInfo',
       'isLoading',
       'hasError',
+      'options',
       'instanceId',
       'isRotating',
       'hasRotateError',
@@ -85,6 +86,9 @@ export default {
     shouldRenderErrorState() {
       return this.hasError && !this.isLoading;
     },
+    shouldRenderFeatureFlags() {
+      return !this.isLoading && this.featureFlags.length > 0 && !this.hasError;
+    },
     hasNewPath() {
       return !isEmpty(this.newFeatureFlagPath);
     },
@@ -101,11 +105,6 @@ export default {
             'FeatureFlags|Current plan allows for %d feature flags.',
             this.featureFlagsLimit,
           )
-        : '';
-    },
-    countBadgeAriaLabel() {
-      return this.isFeatureFlagsLimitSet
-        ? `${this.countBadgeContents}. ${this.countBadgeTooltipMessage}`
         : '';
     },
     limitExceededAlertMessage() {
@@ -182,21 +181,13 @@ export default {
           <span>
             {{ s__('FeatureFlags|Feature flags') }}
           </span>
-          <button
-            v-if="count && isFeatureFlagsLimitSet"
-            v-gl-tooltip
-            class="gl-ml-3 gl-border-0 gl-bg-transparent gl-p-0 gl-align-middle gl-leading-0"
+          <gl-badge
+            v-if="count"
+            v-gl-tooltip="{ disabled: !isFeatureFlagsLimitSet }"
             :title="countBadgeTooltipMessage"
-            :aria-label="countBadgeAriaLabel"
-            data-testid="ff-count-badge-wrapper"
+            class="gl-ml-3 gl-align-middle"
+            >{{ countBadgeContents }}</gl-badge
           >
-            <gl-badge data-testid="ff-count-badge">
-              {{ countBadgeContents }}
-            </gl-badge>
-          </button>
-          <gl-badge v-else-if="count" class="gl-ml-3 gl-align-middle" data-testid="ff-count-badge">
-            {{ count }}
-          </gl-badge>
         </template>
         <template #actions>
           <gl-button

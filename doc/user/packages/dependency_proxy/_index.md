@@ -103,7 +103,6 @@ echo "$CONTAINER_REGISTRY_PASSWORD" | docker login gitlab.example.com --username
 You can authenticate using:
 
 - Your GitLab username and password.
-- The [GitLab CLI](../../../editor_extensions/gitlab_cli/_index.md#use-the-cli-as-a-docker-credential-helper).
 - A [personal access token](../../profile/personal_access_tokens.md).
 - A [group deploy token](../../project/deploy_tokens/_index.md).
 - A [group access token](../../group/settings/group_access_tokens.md) for the group.
@@ -115,11 +114,6 @@ The token should have the scope set to one of the following:
 - `write_registry`: Grants both read and write access to the container registry.
 - `read_virtual_registry`: Grants read-only access (pull) to container images through the dependency proxy.
 - `write_virtual_registry`: Grants read (pull), write (push), and delete access to container images through the dependency proxy.
-
-When authenticating with the dependency proxy for container images:
-
-- Tokens with the `read_virtual_registry` scope must also include the `read_registry` scope.
-- Tokens with the `write_virtual_registry` scope must also include the `write_registry` scope.
 
 Users accessing the dependency proxy for container images with a personal access token or username and password must
 have at least the Guest role for the group they pull images from.

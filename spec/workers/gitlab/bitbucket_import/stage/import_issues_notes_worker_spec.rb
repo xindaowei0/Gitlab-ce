@@ -69,7 +69,7 @@ RSpec.describe Gitlab::BitbucketImport::Stage::ImportIssuesNotesWorker, feature_
           ).and_call_original
 
         expect { worker.perform(project.id) }
-          .to not_change { Gitlab::BitbucketImport::AdvanceStageWorker.jobs.size }
+          .to change { Gitlab::BitbucketImport::AdvanceStageWorker.jobs.size }.by(0)
           .and raise_error(exception)
       end
     end

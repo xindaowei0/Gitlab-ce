@@ -6,9 +6,13 @@ module EventForward
     SELF_MANAGED_SUFFIX = 'sm'
 
     def forward
-      process_events
+      if ::Feature.enabled?(:collect_product_usage_events, :instance)
+        process_events
 
-      head :ok
+        head :ok
+      else
+        head :not_found
+      end
     end
 
     private

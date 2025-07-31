@@ -84,7 +84,7 @@ export default {
       v-if="!blob.isLoaded"
       :label="__('Loading snippet')"
       size="lg"
-      class="loading-animation gl-mb-6 gl-mt-5"
+      class="loading-animation prepend-top-20 gl-mb-6"
     />
     <source-editor
       v-else

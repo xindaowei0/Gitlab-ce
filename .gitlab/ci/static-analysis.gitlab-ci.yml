@@ -28,6 +28,7 @@ static-analysis:
   extends:
     - .static-analysis-base
     - .static-analysis-cache
+    - .failure_category_after_script
     - .static-analysis:rules:static-analysis
   parallel: 2
   script:
@@ -77,6 +78,9 @@ generate-apollo-graphql-schema:
   variables:
     USE_BUNDLE_INSTALL: "false"
     ESLINT_CODE_QUALITY_REPORT: "gl-code-quality-report.json"
+  artifacts:
+    reports:
+      codequality: gl-code-quality-report.json
 
 eslint-changed-files:
   extends:
@@ -103,9 +107,6 @@ eslint:
       }
 
       run_with_custom_exit_code eslint_script
-  artifacts:
-    reports:
-      codequality: gl-code-quality-report.json
 
 eslint-docs:
   extends:
@@ -128,9 +129,6 @@ haml-lint:
     - .static-analysis-base
     - .ruby-cache
     - .static-analysis:rules:haml-lint
-  needs:
-    - job: cache:ruby-gems
-      optional: true
   script:
     - bundle exec haml-lint --parallel
   artifacts:
@@ -143,6 +141,7 @@ rubocop:
   extends:
     - .static-analysis-base
     - .rubocop-job-cache
+    - .failure_category_after_script
     - .static-analysis:rules:rubocop
   needs:
     - job: detect-tests
@@ -159,7 +158,7 @@ rubocop:
         unset CI_SLACK_WEBHOOK_URL
         fail_on_warnings bundle exec rake rubocop:check:graceful
       else
-        select_existing_files < "${GLCI_PREDICTIVE_CHANGED_FILES_PATH}" > "${RUBOCOP_TARGET_FILES}"
+        select_existing_files < "${RSPEC_CHANGED_FILES_PATH}" > "${RUBOCOP_TARGET_FILES}"
         # Skip running RuboCop if there's no target files
         if [ -s "${RUBOCOP_TARGET_FILES}" ]; then
           fail_on_warnings bundle exec rubocop --parallel --force-exclusion $(cat ${RUBOCOP_TARGET_FILES})
@@ -197,9 +196,7 @@ rubocop:docs-site:
 
 rails-next-dependency-check:
   stage: lint
-  needs:
-    - job: cache:ruby-gems
-      optional: true
+  needs: []
   extends:
     - .ruby-cache
     - .rails:rules:rails-next-dependency-check
@@ -216,6 +213,7 @@ rails-next-dependency-check:
         echo "Gemfile.next.lock contains outdated dependencies, please run the following command and push the changes:"
         echo "bundle exec rake bundler:gemfile:sync"
       fi
+    - !reference [.failure_category_after_script, after_script]
 
 feature-flags-usage:
   extends:
@@ -273,9 +271,7 @@ audit-event-types-verify:
     - .default-before_script
     - .audit-event-types:rules:audit-event-types-verify
   stage: lint
-  needs:
-    - job: cache:ruby-gems
-      optional: true
+  needs: []
   script:
     - bundle exec rake gitlab:audit_event_types:check_docs
 
@@ -288,9 +284,7 @@ custom-roles-verify:
     - .default-before_script
     - .custom-roles:rules:custom-roles-verify
   stage: lint
-  needs:
-    - job: cache:ruby-gems
-      optional: true
+  needs: []
   script:
     - bundle exec rake gitlab:custom_roles:check_docs
 
@@ -303,9 +297,7 @@ ci-job-token-policies-verify:
     - .default-before_script
     - .ci-job-token-policies:rules:ci-job-token-policies-verify
   stage: lint
-  needs:
-    - job: cache:ruby-gems
-      optional: true
+  needs: []
   script:
     - bundle exec rake ci:job_tokens:check_policies
 
@@ -343,7 +335,7 @@ ping-appsec-for-dependency-review:
   variables:
     GIT_CHECKOUT: "false"
     DISABLE_MENTIONS: "false"
-    DISABLE_SCORING: "false"
+    DISABLE_SCORING: "true"
     DISABLE_COMMENTING: "false"
     DEPENDENCY_REVIEW_BOT_CI_REG: "${CI_REGISTRY}/gitlab-com/gl-security/product-security/appsec/tooling/depscore/master"
   extends: [".ping-appsec-for-dependency-review:rules", ".use-docker-in-docker"]

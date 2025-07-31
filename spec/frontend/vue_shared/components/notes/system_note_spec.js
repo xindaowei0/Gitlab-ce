@@ -1,38 +1,30 @@
-import Vue from 'vue';
 import MockAdapter from 'axios-mock-adapter';
 import { mount } from '@vue/test-utils';
-import { PiniaVuePlugin } from 'pinia';
-import { createTestingPinia } from '@pinia/testing';
 import waitForPromises from 'helpers/wait_for_promises';
+import createStore from '~/notes/stores';
 import IssueSystemNote from '~/vue_shared/components/notes/system_note.vue';
 import axios from '~/lib/utils/axios_utils';
 import { HTTP_STATUS_OK } from '~/lib/utils/http_status';
 import { renderGFM } from '~/behaviors/markdown/render_gfm';
-import { globalAccessorPlugin } from '~/pinia/plugins';
-import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
-import { useNotes } from '~/notes/store/legacy_notes';
 
 jest.mock('~/behaviors/markdown/render_gfm');
 
-Vue.use(PiniaVuePlugin);
-
 describe('system note component', () => {
-  let pinia;
   let vm;
   let props;
   let mock;
 
   function createComponent(propsData = {}) {
-    useNotes().setTargetNoteHash(`note_${props.note.id}`);
+    const store = createStore();
+    store.dispatch('setTargetNoteHash', `note_${props.note.id}`);
 
     vm = mount(IssueSystemNote, {
-      pinia,
+      store,
       propsData,
     });
   }
 
   beforeEach(() => {
-    pinia = createTestingPinia({ plugins: [globalAccessorPlugin], stubActions: false });
     props = {
       note: {
         id: '1424',
@@ -51,8 +43,6 @@ describe('system note component', () => {
     };
 
     mock = new MockAdapter(axios);
-    useLegacyDiffs();
-    useNotes();
   });
 
   afterEach(() => {
@@ -122,5 +112,35 @@ describe('system note component', () => {
     await waitForPromises();
 
     expect(vm.find("[data-testid='outdated-lines']").exists()).toBe(true);
+  });
+
+  describe('when duo code review bot', () => {
+    beforeEach(() => {
+      createComponent({
+        note: {
+          id: '1424',
+          author: {
+            id: 1,
+            name: 'Root',
+            username: 'root',
+            state: 'active',
+            avatar_url: 'path',
+            path: '/root',
+            user_type: 'duo_code_review_bot',
+          },
+          note_html: '<p dir="auto">closed</p>',
+          system_note_icon_name: 'status_closed',
+          created_at: '2017-08-02T10:51:58.559Z',
+        },
+      });
+    });
+
+    it('renders loading icon', () => {
+      expect(vm.find('[data-testid="duo-loading-icon"]').exists()).toBe(true);
+    });
+
+    it('renders avatar', () => {
+      expect(vm.find('[data-testid="system-note-avatar"]').exists()).toBe(true);
+    });
   });
 });

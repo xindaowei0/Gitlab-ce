@@ -38,7 +38,7 @@
     "gitaly_git",
     "global_search",
     "hosted_runners",
-    "import",
+    "import_and_integrate",
     "infrastructure",
     "knowledge",
     "mlops",
@@ -73,7 +73,6 @@
     "tenant_scale",
     "utilization",
     "ux_paper_cuts",
-    "vulnerability_research",
-    "workflow_catalog"
+    "vulnerability_research"
   ]
 }
