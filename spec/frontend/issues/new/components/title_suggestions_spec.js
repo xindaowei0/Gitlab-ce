@@ -99,11 +99,11 @@ describe('Issue title suggestions component', () => {
     });
 
     it('adds margin class to first item', () => {
-      expect(wrapper.findAll('li').at(0).classes()).toContain('gl-mb-3');
+      expect(wrapper.findAll('li').at(0).classes()).toContain('gl-mb-4');
     });
 
     it('does not add margin class to last item', () => {
-      expect(wrapper.findAll('li').at(1).classes()).not.toContain('gl-mb-3');
+      expect(wrapper.findAll('li').at(1).classes()).not.toContain('gl-mb-4');
     });
   });
 });
