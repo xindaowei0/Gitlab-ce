@@ -11,6 +11,16 @@ module Environments
       environment = to_resource(job)
 
       if environment.persisted?
+        if Feature.enabled?(:persisted_job_environment_relationship, job.project)
+          job.build_job_environment(
+            environment: environment,
+            expanded_environment_name: environment.name,
+            project: job.project,
+            pipeline: job.pipeline,
+            options: job.environment_options_for_permanent_storage
+          )
+        end
+
         job.persisted_environment = environment
         job.assign_attributes(metadata_attributes: { expanded_environment_name: environment.name })
 

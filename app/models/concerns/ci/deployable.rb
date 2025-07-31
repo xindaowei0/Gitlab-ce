@@ -152,6 +152,16 @@ module Ci
       options.dig(:environment, :deployment_tier) if options
     end
 
+    def environment_options_for_permanent_storage
+      return {} unless options && options[:environment]
+
+      environment_options = options[:environment].slice(:action, :deployment_tier)
+      kubernetes_options = options.dig(:environment, :kubernetes)&.slice(:namespace)
+
+      environment_options[:kubernetes] = kubernetes_options if kubernetes_options.present?
+      environment_options
+    end
+
     def environment_tier
       environment_tier_from_options || persisted_environment.try(:tier)
     end

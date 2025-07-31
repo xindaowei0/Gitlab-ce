@@ -303,6 +303,46 @@ RSpec.shared_examples 'a deployable job' do
     end
   end
 
+  describe '#environment_options_for_permanent_storage' do
+    subject { job.environment_options_for_permanent_storage }
+
+    let(:job) { described_class.new(options: options) }
+    let(:options) do
+      {
+        script: 'script',
+        environment: {
+          name: 'production',
+          deployment_tier: 'production',
+          action: 'prepare',
+          kubernetes: {
+            agent: 'agent',
+            namespace: 'namespace'
+          }
+        }
+      }
+    end
+
+    it { is_expected.to eq({ deployment_tier: 'production', action: 'prepare', kubernetes: { namespace: 'namespace' } }) }
+
+    context 'when there are kubernetes options other than namespace' do
+      let(:options) { { environment: { deployment_tier: 'production', kubernetes: { agent: 'agent' } } } }
+
+      it { is_expected.to eq({ deployment_tier: 'production' }) }
+    end
+
+    context 'when options is empty' do
+      let(:options) { nil }
+
+      it { is_expected.to eq({}) }
+    end
+
+    context 'when options is present but has no environment keyword' do
+      let(:options) { { image: 'image', script: 'script' } }
+
+      it { is_expected.to eq({}) }
+    end
+  end
+
   describe '#environment_tier' do
     subject { job.environment_tier }
 
