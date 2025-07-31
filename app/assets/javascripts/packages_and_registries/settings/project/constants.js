@@ -184,8 +184,6 @@ export const UPDATE_SETTINGS_ERROR_MESSAGE = s__(
   'ContainerRegistry|Something went wrong while updating the cleanup policy.',
 );
 
-export const UPDATE_SETTINGS_SUCCESS_MESSAGE = s__(
-  'ContainerRegistry|Cleanup policy successfully saved.',
-);
+export const UPDATE_SETTINGS_SUCCESS_MESSAGE = s__('ContainerRegistry|Changes saved.');
 
 export const NAME_REGEX_LENGTH = 255;
