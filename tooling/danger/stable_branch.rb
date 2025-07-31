@@ -32,7 +32,7 @@ module Tooling
       MSG
 
       BUG_ERROR_MESSAGE = <<~MSG
-      This branch is meant for backporting bug fixes and flaky spec failures. If this MR qualifies please add the `type::bug` or `failure::flaky-test` label. #{MAINTENANCE_POLICY_MESSAGE}
+      This branch is meant for backporting bug fixes. If this MR qualifies please add the `type::bug` label. #{MAINTENANCE_POLICY_MESSAGE}
       MSG
 
       VERSION_WARNING_MESSAGE = <<~MSG
@@ -146,7 +146,7 @@ module Tooling
       end
 
       def bug_fixes_only?
-        has_bug_label? || has_only_documentation_changes? || has_flaky_failure_label?
+        has_bug_label? || has_only_documentation_changes?
       end
 
       def has_tier_3_label?

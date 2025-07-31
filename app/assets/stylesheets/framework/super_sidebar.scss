@@ -1,6 +1,6 @@
 $super-sidebar-transition-delay: 0.4s;
 $super-sidebar-transition-duration: 0.2s;
-$super-sidebar-transition-hint-duration: $super-sidebar-transition-duration * 0.25;
+$super-sidebar-transition-hint-duration: $super-sidebar-transition-duration / 4;
 $command-palette-spacing: px-to-rem(14px);
 
 @mixin notification-dot($color, $size, $top, $left) {
@@ -394,6 +394,10 @@ $command-palette-spacing: px-to-rem(14px);
   .btn-with-notification {
     position: relative;
 
+    .notification-dot-info {
+      @include notification-dot(var(--super-sidebar-accent-color), 9px, 5px, 22px);
+    }
+
     .notification-dot-warning {
       @include notification-dot($orange-300, 12px, 1px, 19px);
     }
@@ -669,7 +673,7 @@ $command-palette-spacing: px-to-rem(14px);
 
 // Styles for the ScrollScrim component.
 // Should eventually be moved to gitlab-ui.
-// See https://gitlab.com/gitlab-org/gitlab-services/design.gitlab.com/-/issues/2688
+// See https://gitlab.com/gitlab-org/gitlab-ui/-/issues/1869
 
 $scroll-scrim-height: 2.25rem;
 

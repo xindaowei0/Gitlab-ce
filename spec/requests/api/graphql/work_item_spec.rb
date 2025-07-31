@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_category: :team_planning do
+RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
   include GraphqlHelpers
 
   let_it_be(:group) { create(:group) }
@@ -714,21 +714,6 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
             expect(graphql_dig_at(work_item_data, :widgets, "linkedItems", "nodes", "linkId"))
               .to match_array([link1.to_gid.to_s, link2.to_gid.to_s])
           end
-
-          context 'with anonymous user on public project' do
-            let(:current_user) { nil }
-
-            before do
-              project.update!(visibility: ::Gitlab::VisibilityLevel::PUBLIC)
-            end
-
-            it 'returns only items that the user has access to' do
-              post_graphql(query, current_user: current_user)
-
-              expect(graphql_dig_at(work_item_data, :widgets, "linkedItems", "nodes", "linkId"))
-                .to match_array([link1.to_gid.to_s, link2.to_gid.to_s])
-            end
-          end
         end
 
         context 'when limiting the number of results' do
@@ -877,8 +862,7 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
                 { "type" => "NOTIFICATIONS" },
                 { "type" => "PARTICIPANTS" },
                 { "type" => "START_AND_DUE_DATE" },
-                { "type" => "TIME_TRACKING" },
-                { "type" => "LINKED_RESOURCES" }
+                { "type" => "TIME_TRACKING" }
               ]
             )
           end
@@ -960,7 +944,7 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
                   'id' => note.discussion.to_global_id.to_s,
                   'resolvable' => false,
                   'userPermissions' => {
-                    'resolveNote' => false
+                    'resolveNote' => true
                   }
                 ),
                 hash_including(
@@ -1473,7 +1457,7 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
 
           it 'avoids N + 1 queries', :use_sql_query_cache do
             # warm-up already done in the before block
-            control = ActiveRecord::QueryRecorder.new(skip_cached: false) do
+            control = ActiveRecord::QueryRecorder.new do
               post_graphql(query, current_user: current_user)
             end
             expect(graphql_errors).to be_blank

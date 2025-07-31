@@ -1,11 +1,11 @@
-import { GlEmptyState, GlLoadingIcon } from '@gitlab/ui';
+import { GlEmptyState, GlIcon, GlLoadingIcon } from '@gitlab/ui';
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
 import MockAdapter from 'axios-mock-adapter';
 import { mountExtended, extendedWrapper } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
-import { createMockDirective } from 'helpers/vue_mock_directive';
+import { createMockDirective, getBinding } from 'helpers/vue_mock_directive';
 import { createAlert } from '~/alert';
 import { HTTP_STATUS_OK, HTTP_STATUS_TOO_MANY_REQUESTS } from '~/lib/utils/http_status';
 import axios from '~/lib/utils/axios_utils';
@@ -54,8 +54,6 @@ describe('import table', () => {
     },
   };
 
-  const findSomethingWentWrongEmptyState = () =>
-    wrapper.findByTestId('something-went-wrong-empty-state');
   const findImportSelectedDropdown = () => wrapper.findByTestId('import-selected-groups-dropdown');
   const findRowImportDropdownAtIndex = (idx) =>
     wrapper.findAll('tbody td button').wrappers.filter((w) => w.text() === 'Import with projects')[
@@ -66,6 +64,7 @@ describe('import table', () => {
     extendedWrapper(rowWrapper).findByTestId('target-namespace-input');
   const findPaginationDropdownText = () => findPaginationDropdown().find('button').text();
   const findSelectionCount = () => wrapper.findByTestId('selection-count');
+  const findNewPathCol = () => wrapper.findByTestId('new-path-col');
   const findHistoryLink = () => wrapper.findByTestId('history-link');
   const findUnavailableFeaturesWarning = () => wrapper.findByTestId('unavailable-features-alert');
   const findImportProjectsWarning = () => wrapper.findByTestId('import-projects-warning');
@@ -107,7 +106,6 @@ describe('import table', () => {
         historyPath: '/fake_history_path',
         historyShowPath: '/:id/fake_history_path',
         defaultTargetNamespace,
-        importGroupPath: '/fakepath/#import-group-pane',
       },
       directives: {
         GlTooltip: createMockDirective('gl-tooltip'),
@@ -553,7 +551,7 @@ describe('import table', () => {
 
       expect(bulkImportSourceGroupsQueryMock).toHaveBeenCalledWith(
         expect.anything(),
-        expect.objectContaining({ page: 2, perPage: 20 }),
+        expect.objectContaining({ page: 2, perPage: 50 }),
         expect.anything(),
         expect.anything(),
       );
@@ -567,6 +565,24 @@ describe('import table', () => {
         expect.anything(),
         expect.anything(),
       );
+    });
+
+    it('updates status text when page is changed', async () => {
+      const REQUESTED_PAGE = 2;
+      bulkImportSourceGroupsQueryMock.mockResolvedValue({
+        nodes: [FAKE_GROUP],
+        pageInfo: {
+          page: 2,
+          total: 38,
+          perPage: 20,
+          totalPages: 2,
+        },
+        versionValidation: FAKE_VERSION_VALIDATION,
+      });
+      wrapper.findComponent(PaginationLinks).props().change(REQUESTED_PAGE);
+      await waitForPromises();
+
+      expect(wrapper.text()).toContain('Showing 21-21 of 38 groups that you own from');
     });
   });
 
@@ -605,6 +621,21 @@ describe('import table', () => {
         expect.objectContaining({ filter: FILTER_VALUE }),
         expect.anything(),
         expect.anything(),
+      );
+    });
+
+    it('updates status string when search box is submitted', async () => {
+      createComponent({
+        bulkImportSourceGroups: bulkImportSourceGroupsQueryMock,
+      });
+      await waitForPromises();
+
+      const FILTER_VALUE = 'foo';
+      await setFilter(FILTER_VALUE);
+      await waitForPromises();
+
+      expect(wrapper.text()).toContain(
+        'Showing 1-1 of 40 groups that you own matching filter "foo" from',
       );
     });
 
@@ -810,17 +841,33 @@ describe('import table', () => {
 
   it('renders pagination bar with storage key', async () => {
     createComponent({
-      bulkImportSourceGroups: () => ({
-        nodes: [generateFakeEntry({ id: 5, status: STATUSES.FINISHED })],
-        pageInfo: FAKE_PAGE_INFO,
-        versionValidation: FAKE_VERSION_VALIDATION,
-      }),
+      bulkImportSourceGroups: () => new Promise(() => {}),
     });
     await waitForPromises();
 
     expect(wrapper.getComponent(PaginationBar).props('storageKey')).toBe(
       ImportTable.LOCAL_STORAGE_KEY,
     );
+  });
+
+  it('displays info icon with a tooltip', async () => {
+    const NEW_GROUPS = [generateFakeEntry({ id: 1, status: STATUSES.NONE })];
+
+    createComponent({
+      bulkImportSourceGroups: () => ({
+        nodes: NEW_GROUPS,
+        pageInfo: FAKE_PAGE_INFO,
+        versionValidation: FAKE_VERSION_VALIDATION,
+      }),
+    });
+    jest.spyOn(apolloProvider.defaultClient, 'mutate');
+    await waitForPromises();
+
+    const icon = findNewPathCol().findComponent(GlIcon);
+    const tooltip = getBinding(icon.element, 'gl-tooltip');
+
+    expect(tooltip).toBeDefined();
+    expect(tooltip.value).toBe('Path of the new group');
   });
 
   describe('re-import', () => {
@@ -1013,34 +1060,6 @@ describe('import table', () => {
           ],
         },
       });
-    });
-  });
-
-  describe('something went wrong', () => {
-    it('displays error if fetching groups fails', async () => {
-      createComponent({
-        bulkImportSourceGroups: () => {
-          throw new Error();
-        },
-      });
-
-      await waitForPromises();
-
-      expect(findSomethingWentWrongEmptyState().exists()).toBe(true);
-    });
-
-    it('does not display error if fetching groups succesed', async () => {
-      createComponent({
-        bulkImportSourceGroups: () => ({
-          nodes: [FAKE_GROUP],
-          pageInfo: FAKE_PAGE_INFO,
-          versionValidation: FAKE_VERSION_VALIDATION,
-        }),
-      });
-
-      await waitForPromises();
-
-      expect(findSomethingWentWrongEmptyState().exists()).toBe(false);
     });
   });
 });
