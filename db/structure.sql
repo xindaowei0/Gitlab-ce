@@ -6885,7 +6885,6 @@ CREATE TABLE namespace_descendants (
     calculated_at timestamp with time zone,
     all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    self_and_descendant_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
 )
 PARTITION BY HASH (namespace_id);
@@ -6899,7 +6898,6 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_00 (
     calculated_at timestamp with time zone,
     all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    self_and_descendant_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
 );
 
@@ -6912,7 +6910,6 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_01 (
     calculated_at timestamp with time zone,
     all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    self_and_descendant_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
 );
 
@@ -6925,7 +6922,6 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_02 (
     calculated_at timestamp with time zone,
     all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    self_and_descendant_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
 );
 
@@ -6938,7 +6934,6 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_03 (
     calculated_at timestamp with time zone,
     all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    self_and_descendant_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
 );
 
@@ -6951,7 +6946,6 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_04 (
     calculated_at timestamp with time zone,
     all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    self_and_descendant_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
 );
 
@@ -6964,7 +6958,6 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_05 (
     calculated_at timestamp with time zone,
     all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    self_and_descendant_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
 );
 
@@ -6977,7 +6970,6 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_06 (
     calculated_at timestamp with time zone,
     all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    self_and_descendant_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
 );
 
@@ -6990,7 +6982,6 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_07 (
     calculated_at timestamp with time zone,
     all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    self_and_descendant_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
 );
 
@@ -7003,7 +6994,6 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_08 (
     calculated_at timestamp with time zone,
     all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    self_and_descendant_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
 );
 
@@ -7016,7 +7006,6 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_09 (
     calculated_at timestamp with time zone,
     all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    self_and_descendant_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
 );
 
@@ -7029,7 +7018,6 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_10 (
     calculated_at timestamp with time zone,
     all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    self_and_descendant_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
 );
 
@@ -7042,7 +7030,6 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_11 (
     calculated_at timestamp with time zone,
     all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    self_and_descendant_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
 );
 
@@ -7055,7 +7042,6 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_12 (
     calculated_at timestamp with time zone,
     all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    self_and_descendant_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
 );
 
@@ -7068,7 +7054,6 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_13 (
     calculated_at timestamp with time zone,
     all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    self_and_descendant_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
 );
 
@@ -7081,7 +7066,6 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_14 (
     calculated_at timestamp with time zone,
     all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    self_and_descendant_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
 );
 
@@ -7094,7 +7078,6 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_15 (
     calculated_at timestamp with time zone,
     all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    self_and_descendant_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
 );
 
@@ -7107,7 +7090,6 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_16 (
     calculated_at timestamp with time zone,
     all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    self_and_descendant_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
 );
 
@@ -7120,7 +7102,6 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_17 (
     calculated_at timestamp with time zone,
     all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    self_and_descendant_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
 );
 
@@ -7133,7 +7114,6 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_18 (
     calculated_at timestamp with time zone,
     all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    self_and_descendant_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
 );
 
@@ -7146,7 +7126,6 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_19 (
     calculated_at timestamp with time zone,
     all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    self_and_descendant_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
 );
 
@@ -7159,7 +7138,6 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_20 (
     calculated_at timestamp with time zone,
     all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    self_and_descendant_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
 );
 
@@ -7172,7 +7150,6 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_21 (
     calculated_at timestamp with time zone,
     all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    self_and_descendant_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
 );
 
@@ -7185,7 +7162,6 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_22 (
     calculated_at timestamp with time zone,
     all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    self_and_descendant_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
 );
 
@@ -7198,7 +7174,6 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_23 (
     calculated_at timestamp with time zone,
     all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    self_and_descendant_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
 );
 
@@ -7211,7 +7186,6 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_24 (
     calculated_at timestamp with time zone,
     all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    self_and_descendant_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
 );
 
@@ -7224,7 +7198,6 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_25 (
     calculated_at timestamp with time zone,
     all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    self_and_descendant_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
 );
 
@@ -7237,7 +7210,6 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_26 (
     calculated_at timestamp with time zone,
     all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    self_and_descendant_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
 );
 
@@ -7250,7 +7222,6 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_27 (
     calculated_at timestamp with time zone,
     all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    self_and_descendant_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
 );
 
@@ -7263,7 +7234,6 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_28 (
     calculated_at timestamp with time zone,
     all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    self_and_descendant_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
 );
 
@@ -7276,7 +7246,6 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_29 (
     calculated_at timestamp with time zone,
     all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    self_and_descendant_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
 );
 
@@ -7289,7 +7258,6 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_30 (
     calculated_at timestamp with time zone,
     all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    self_and_descendant_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
 );
 
@@ -7302,7 +7270,6 @@ CREATE TABLE gitlab_partitions_static.namespace_descendants_31 (
     calculated_at timestamp with time zone,
     all_active_project_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     all_unarchived_project_ids bigint[] DEFAULT '{}'::bigint[],
-    self_and_descendant_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     CONSTRAINT check_60ae9ef706 CHECK ((all_unarchived_project_ids IS NOT NULL))
 );
 
@@ -21387,6 +21354,7 @@ CREATE TABLE project_ci_cd_settings (
     merge_trains_enabled boolean DEFAULT false,
     auto_rollback_enabled boolean DEFAULT false NOT NULL,
     keep_latest_artifact boolean DEFAULT true NOT NULL,
+    restrict_user_defined_variables boolean DEFAULT false NOT NULL,
     job_token_scope_enabled boolean DEFAULT false NOT NULL,
     runner_token_expiration_interval integer,
     separated_caches boolean DEFAULT true NOT NULL,
@@ -23264,7 +23232,6 @@ CREATE TABLE scan_result_policies (
     namespace_id bigint,
     approval_policy_rule_id bigint,
     CONSTRAINT age_value_null_or_positive CHECK (((age_value IS NULL) OR (age_value >= 0))),
-    CONSTRAINT check_2c600018b6 CHECK ((num_nonnulls(namespace_id, project_id) >= 1)),
     CONSTRAINT check_scan_result_policies_rule_idx_positive CHECK (((rule_idx IS NULL) OR (rule_idx >= 0))),
     CONSTRAINT custom_roles_array_check CHECK ((array_position(custom_roles, NULL::bigint) IS NULL))
 );
