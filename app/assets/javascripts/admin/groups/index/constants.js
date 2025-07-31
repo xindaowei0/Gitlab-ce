@@ -19,6 +19,7 @@ const baseTab = {
       return {
         avatarLabelLink: adminPath,
         editPath: `${adminPath}/edit`,
+        availableActions: group.userPermissions.adminAllResources ? group.availableActions : [],
       };
     }),
   listComponent: GroupsList,

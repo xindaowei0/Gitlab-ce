@@ -19,6 +19,7 @@ fragment Group on Group {
     canLeave
     removeGroup
     viewEditPage
+    adminAllResources
   }
   maxAccessLevel {
     integerValue

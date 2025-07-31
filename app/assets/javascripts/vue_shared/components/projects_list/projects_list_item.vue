@@ -116,7 +116,7 @@ export default {
       return numberToHumanSize(this.project.statistics.storageSize || 0, 1);
     },
     hasStatistics() {
-      return Object.hasOwn(this.project, 'statistics');
+      return Object.hasOwn(this.project, 'statistics') && this.project.statistics !== null;
     },
     starsHref() {
       return `${this.project.relativeWebUrl}/-/starrers`;

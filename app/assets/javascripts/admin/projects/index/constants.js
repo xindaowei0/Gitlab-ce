@@ -32,6 +32,7 @@ const baseTab = {
     formatGraphQLProjects(projects, (project) => ({
       editPath: `/admin/projects/${project.fullPath}/edit`,
       avatarLabelLink: `/admin/projects/${project.fullPath}`,
+      availableActions: project.userPermissions.adminAllResources ? project.availableActions : [],
     })),
 };
 
