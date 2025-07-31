@@ -3,6 +3,7 @@ import VueApollo from 'vue-apollo';
 import { GlToast } from '@gitlab/ui';
 import createDefaultClient from '~/lib/graphql';
 import { parseBooleanDataAttributes } from '~/lib/utils/dom_utils';
+import resolvers from 'ee_component/security_configuration/security_attributes/graphql/resolvers';
 import SecurityConfigurationApp from './components/app.vue';
 import { augmentFeatures } from './utils';
 
@@ -15,7 +16,7 @@ export const initSecurityConfiguration = (el) => {
   Vue.use(GlToast);
 
   const apolloProvider = new VueApollo({
-    defaultClient: createDefaultClient(),
+    defaultClient: createDefaultClient(resolvers),
   });
 
   const {
