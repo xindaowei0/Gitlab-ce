@@ -119,7 +119,7 @@ export default {
 </script>
 
 <template>
-  <visibility-change-detector @visible="reload">
+  <visibility-change-detector data-testid="homepage-todos-widget" @visible="reload">
     <div class="gl-flex gl-items-center gl-justify-between gl-gap-2">
       <h2 class="gl-heading-4 gl-my-4 gl-grow">{{ __('To-do items') }}</h2>
 
