@@ -827,7 +827,7 @@ GEM
       i18n (>= 0.7)
       multi_json
       request_store (>= 1.0)
-    google-apis-androidpublisher_v3 (0.84.0)
+    google-apis-androidpublisher_v3 (0.83.0)
       google-apis-core (>= 0.15.0, < 2.a)
     google-apis-bigquery_v2 (0.90.0)
       google-apis-core (>= 0.15.0, < 2.a)
@@ -1085,7 +1085,7 @@ GEM
       pg (>= 0.18.1)
     jsonpath (1.1.2)
       multi_json
-    jwt (2.10.2)
+    jwt (2.9.3)
       base64
     kaminari (1.2.2)
       activesupport (>= 4.1.0)
@@ -1457,7 +1457,7 @@ GEM
       activerecord (>= 6.1)
       request_store (~> 1.4)
     parallel (1.27.0)
-    parser (3.3.9.0)
+    parser (3.3.8.0)
       ast (~> 2.4.1)
       racc
     parslet (1.8.2)
@@ -2185,7 +2185,7 @@ DEPENDENCIES
   gitlab_omniauth-ldap (~> 2.2.0)
   gitlab_quality-test_tooling (~> 2.10.0)
   gon (~> 6.4.0)
-  google-apis-androidpublisher_v3 (~> 0.84.0)
+  google-apis-androidpublisher_v3 (~> 0.83.0)
   google-apis-cloudbilling_v1 (~> 0.22.0)
   google-apis-cloudresourcemanager_v1 (~> 0.31.0)
   google-apis-compute_v1 (~> 0.125.0)
@@ -2235,7 +2235,7 @@ DEPENDENCIES
   json (~> 2.13.0)
   json_schemer (~> 2.3.0)
   jsonb_accessor (~> 1.4)
-  jwt (~> 2.10.0)
+  jwt (~> 2.9.3)
   kaminari (~> 1.2.2)
   knapsack (~> 4.0.0)
   kramdown (~> 2.5.0)
@@ -2315,7 +2315,7 @@ DEPENDENCIES
   pact (~> 1.64)
   paper_trail (~> 16.0)
   parallel (~> 1.19)
-  parser (= 3.3.9.0)
+  parser (= 3.3.8.0)
   parslet (~> 1.8)
   peek (~> 1.1)
   pg (~> 1.5.6)
