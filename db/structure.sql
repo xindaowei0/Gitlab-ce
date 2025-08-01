@@ -4850,18 +4850,6 @@ CREATE TABLE p_ci_job_artifacts (
 )
 PARTITION BY LIST (partition_id);
 
-CREATE TABLE p_ci_job_definitions (
-    id bigint NOT NULL,
-    partition_id bigint NOT NULL,
-    project_id bigint NOT NULL,
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    interruptible boolean DEFAULT false NOT NULL,
-    checksum bytea NOT NULL,
-    config jsonb DEFAULT '{}'::jsonb NOT NULL
-)
-PARTITION BY LIST (partition_id);
-
 CREATE TABLE p_ci_job_inputs (
     id bigint NOT NULL,
     job_id bigint NOT NULL,
@@ -8227,6 +8215,7 @@ CREATE TABLE ai_active_context_collections (
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
     connection_id bigint NOT NULL,
+    options jsonb DEFAULT '{}'::jsonb NOT NULL,
     CONSTRAINT check_fe84a77f95 CHECK ((char_length(name) <= 255))
 );
 
@@ -12577,11 +12566,9 @@ CREATE TABLE ci_triggers (
     project_id bigint,
     owner_id bigint NOT NULL,
     description character varying,
-    expires_at timestamp with time zone,
-    token_encrypted text,
     encrypted_token bytea,
     encrypted_token_iv bytea,
-    CONSTRAINT check_4905e4c2cb CHECK ((char_length(token_encrypted) <= 255))
+    expires_at timestamp with time zone
 );
 
 CREATE SEQUENCE ci_triggers_id_seq
@@ -17038,17 +17025,11 @@ CREATE TABLE jira_tracker_data (
     project_id bigint,
     group_id bigint,
     organization_id bigint,
-    jira_check_enabled boolean DEFAULT false NOT NULL,
-    jira_assignee_check_enabled boolean DEFAULT false NOT NULL,
-    jira_status_check_enabled boolean DEFAULT false NOT NULL,
-    jira_exists_check_enabled boolean DEFAULT false NOT NULL,
-    jira_allowed_statuses_string text,
     CONSTRAINT check_0bf84b76e9 CHECK ((char_length(vulnerabilities_issuetype) <= 255)),
     CONSTRAINT check_160e0f9fe2 CHECK ((num_nonnulls(instance_integration_id, integration_id) = 1)),
     CONSTRAINT check_214cf6a48b CHECK ((char_length(project_key) <= 255)),
     CONSTRAINT check_4cc5bbc801 CHECK ((char_length(jira_issue_prefix) <= 255)),
-    CONSTRAINT check_9863a0a5fd CHECK ((char_length(jira_issue_regex) <= 255)),
-    CONSTRAINT check_b5ab881f50 CHECK ((char_length(jira_allowed_statuses_string) <= 1024))
+    CONSTRAINT check_9863a0a5fd CHECK ((char_length(jira_issue_regex) <= 255))
 );
 
 CREATE SEQUENCE jira_tracker_data_id_seq
@@ -17780,8 +17761,7 @@ CREATE TABLE merge_request_predictions (
     updated_at timestamp with time zone NOT NULL,
     suggested_reviewers jsonb DEFAULT '{}'::jsonb NOT NULL,
     accepted_reviewers jsonb DEFAULT '{}'::jsonb NOT NULL,
-    project_id bigint,
-    CONSTRAINT check_d25609c35e CHECK ((project_id IS NOT NULL))
+    project_id bigint
 );
 
 CREATE SEQUENCE merge_request_predictions_merge_request_id_seq
@@ -19452,15 +19432,6 @@ CREATE SEQUENCE p_ci_job_annotations_id_seq
     CACHE 1;
 
 ALTER SEQUENCE p_ci_job_annotations_id_seq OWNED BY p_ci_job_annotations.id;
-
-CREATE SEQUENCE p_ci_job_definitions_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-ALTER SEQUENCE p_ci_job_definitions_id_seq OWNED BY p_ci_job_definitions.id;
 
 CREATE SEQUENCE p_ci_job_inputs_id_seq
     START WITH 1
@@ -27030,9 +27001,7 @@ CREATE TABLE x509_commit_signatures (
     project_id bigint NOT NULL,
     x509_certificate_id bigint NOT NULL,
     commit_sha bytea NOT NULL,
-    verification_status smallint DEFAULT 0 NOT NULL,
-    committer_email text,
-    CONSTRAINT check_f6d2a73190 CHECK ((char_length(committer_email) <= 255))
+    verification_status smallint DEFAULT 0 NOT NULL
 );
 
 CREATE SEQUENCE x509_commit_signatures_id_seq
@@ -28556,8 +28525,6 @@ ALTER TABLE ONLY p_batched_git_ref_updates_deletions ALTER COLUMN id SET DEFAULT
 ALTER TABLE ONLY p_catalog_resource_sync_events ALTER COLUMN id SET DEFAULT nextval('p_catalog_resource_sync_events_id_seq'::regclass);
 
 ALTER TABLE ONLY p_ci_builds_metadata ALTER COLUMN id SET DEFAULT nextval('ci_builds_metadata_id_seq'::regclass);
-
-ALTER TABLE ONLY p_ci_job_definitions ALTER COLUMN id SET DEFAULT nextval('p_ci_job_definitions_id_seq'::regclass);
 
 ALTER TABLE ONLY p_ci_job_inputs ALTER COLUMN id SET DEFAULT nextval('p_ci_job_inputs_id_seq'::regclass);
 
@@ -30150,9 +30117,6 @@ ALTER TABLE vulnerability_scanners
 ALTER TABLE ONLY instance_type_ci_runners
     ADD CONSTRAINT check_5c34a3c1db UNIQUE (id);
 
-ALTER TABLE internal_ids
-    ADD CONSTRAINT check_5ecc6454b1 CHECK ((num_nonnulls(namespace_id, project_id) = 1)) NOT VALID;
-
 ALTER TABLE ONLY project_type_ci_runners
     ADD CONSTRAINT check_619c71f3a2 UNIQUE (id);
 
@@ -31382,9 +31346,6 @@ ALTER TABLE ONLY p_ci_job_artifact_reports
 
 ALTER TABLE ONLY p_ci_job_artifacts
     ADD CONSTRAINT p_ci_job_artifacts_pkey PRIMARY KEY (id, partition_id);
-
-ALTER TABLE ONLY p_ci_job_definitions
-    ADD CONSTRAINT p_ci_job_definitions_pkey PRIMARY KEY (id, partition_id);
 
 ALTER TABLE ONLY p_ci_job_inputs
     ADD CONSTRAINT p_ci_job_inputs_pkey PRIMARY KEY (id, partition_id);
@@ -35535,8 +35496,6 @@ CREATE INDEX index_ci_triggers_on_project_id_and_id ON ci_triggers USING btree (
 
 CREATE UNIQUE INDEX index_ci_triggers_on_token ON ci_triggers USING btree (token);
 
-CREATE UNIQUE INDEX index_ci_triggers_on_token_encrypted ON ci_triggers USING btree (token_encrypted);
-
 CREATE INDEX index_ci_unit_test_failures_on_build_id ON ci_unit_test_failures USING btree (build_id);
 
 CREATE INDEX index_ci_unit_test_failures_on_project_id ON ci_unit_test_failures USING btree (project_id);
@@ -37410,10 +37369,6 @@ CREATE UNIQUE INDEX index_p_ci_job_annotations_on_partition_id_job_id_name ON ON
 CREATE INDEX index_p_ci_job_annotations_on_project_id ON ONLY p_ci_job_annotations USING btree (project_id);
 
 CREATE INDEX index_p_ci_job_artifact_reports_on_project_id ON ONLY p_ci_job_artifact_reports USING btree (project_id);
-
-CREATE INDEX index_p_ci_job_definitions_on_interruptible ON ONLY p_ci_job_definitions USING btree (interruptible);
-
-CREATE UNIQUE INDEX index_p_ci_job_definitions_on_project_id_and_checksum ON ONLY p_ci_job_definitions USING btree (project_id, checksum, partition_id);
 
 CREATE UNIQUE INDEX index_p_ci_job_inputs_on_job_id_and_name ON ONLY p_ci_job_inputs USING btree (job_id, name, partition_id);
 
