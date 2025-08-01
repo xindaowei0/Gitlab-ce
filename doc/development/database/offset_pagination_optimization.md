@@ -1,7 +1,7 @@
 ---
 stage: Data Access
 group: Database Frameworks
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Offset pagination optimization
 ---
 
@@ -93,7 +93,7 @@ It produces an execution plan which uses an index scan:
          Buffers: shared hit=73212
          I/O Timings: read=0.000 write=0.000
 
-
+ 
 Time: 143.779 ms
   - planning: 5.222 ms
   - execution: 138.557 ms

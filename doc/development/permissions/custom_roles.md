@@ -1,7 +1,7 @@
 ---
 stage: Software Supply Chain Security
 group: Authorization
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Custom role development guidelines
 ---
 
@@ -228,7 +228,7 @@ rule { custom_role_enables_read_dependency }.enable(:read_dependency)
 ### Step 6: Assess impact to advanced search
 
 Custom roles may impact [advanced search functionality](../../user/search/advanced_search.md#available-scopes) if the ability impacts data that is indexed by Advanced search.
-
+ 
 - Enable [Advanced search and index the instance](https://gitlab.com/gitlab-org/gitlab-development-kit/-/blob/main/doc/howto/elasticsearch.md#enable-elasticsearch-in-the-gdk)
 - Sign in as a member with the custom role assigned to any Group
 - Perform a global search by navigating to `Search or go to...`. Type in a search term and select to search in `all GitLab`.

@@ -137,7 +137,7 @@ module Gitlab
       private
 
       def execute(sql)
-        connection.execute(sql) # rubocop:disable Database/AvoidUsingConnectionExecute -- Required for TimeoutHelpers
+        connection.execute(sql)
       end
 
       def execute_local(sql, read_only: false)

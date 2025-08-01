@@ -10,8 +10,7 @@ import RunnerDetail from '~/ci/runner/components/runner_detail.vue';
 import RunnerGroups from '~/ci/runner/components/runner_groups.vue';
 import RunnerTags from '~/ci/runner/components/runner_tags.vue';
 import RunnerTag from '~/ci/runner/components/runner_tag.vue';
-import RunnerManagers from '~/ci/runner/components/runner_managers.vue';
-import RunnerJobs from '~/ci/runner/components/runner_jobs.vue';
+import RunnerManagersDetail from '~/ci/runner/components/runner_managers_detail.vue';
 
 import { runnerData, runnerWithGroupData } from '../mock_data';
 
@@ -26,15 +25,13 @@ describe('RunnerDetails', () => {
   useFakeDate(mockNow);
 
   const findDetailGroups = () => wrapper.findComponent(RunnerGroups);
-  const findRunnerManagers = () => wrapper.findComponent(RunnerManagers);
-  const findRunnerJobs = () => wrapper.findComponent(RunnerJobs);
+  const findRunnerManagersDetail = () => wrapper.findComponent(RunnerManagersDetail);
 
   const findDdContent = (label) => findDd(label, wrapper).text().replace(/\s+/g, ' ');
 
   const createComponent = ({ props = {}, stubs, mountFn = shallowMountExtended } = {}) => {
     wrapper = mountFn(RunnerDetails, {
       propsData: {
-        runnerId: mockRunner.id,
         ...props,
       },
       stubs: {
@@ -116,27 +113,15 @@ describe('RunnerDetails', () => {
       });
     });
 
-    describe('Status', () => {
-      it('displays runner managers', () => {
+    describe('"Runners" field', () => {
+      it('displays runner managers count of $count', () => {
         createComponent({
           props: {
             runner: mockRunner,
           },
         });
 
-        expect(findRunnerManagers().props('runner')).toEqual(mockRunner);
-      });
-
-      it('displays runner jobs', () => {
-        createComponent({
-          props: {
-            runner: mockRunner,
-            showAccessHelp: true,
-          },
-        });
-
-        expect(findRunnerJobs().props('runnerId')).toEqual(mockRunner.id);
-        expect(findRunnerJobs().props('showAccessHelp')).toEqual(true);
+        expect(findRunnerManagersDetail().props('runner')).toEqual(mockRunner);
       });
     });
 

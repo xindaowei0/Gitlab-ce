@@ -414,13 +414,14 @@ class MergeRequest < ApplicationRecord
     preload_routables.preload(
       :assignees, :author, :unresolved_notes, :labels, :milestone,
       :timelogs, :latest_merge_request_diff, :reviewers,
-      :merge_schedule, :merge_user,
-      target_project: [:project_feature, :project_setting, { namespace: :namespace_settings_with_ancestors_inherited_settings }],
+      :merge_schedule,
+      target_project: [:project_feature, :project_setting],
       metrics: [:latest_closed_by, :merged_by]
     )
   }
 
   scope :with_csv_entity_associations, -> { preload(:assignees, :approved_by_users, :author, :milestone, metrics: [:merged_by]) }
+  scope :recently_unprepared, -> { where(prepared_at: nil).where(created_at: 2.hours.ago..).order(:created_at, :id) } # id is the tie-breaker
 
   scope :by_target_branch_wildcard, ->(wildcard_branch_name) do
     where("target_branch LIKE ?", ApplicationRecord.sanitize_sql_like(wildcard_branch_name).tr('*', '%'))
@@ -501,28 +502,6 @@ class MergeRequest < ApplicationRecord
     )
   end
 
-  scope :with_valid_or_no_reviewers, ->(states, user) do
-    reviewers = Arel::Table.new("#{to_ability_name}_reviewers")
-
-    valid_states_expr = reviewers_subquery
-      .where(reviewers[:user_id].not_eq(user.id))
-      .where(reviewers[:state].in(states))
-      .exists
-
-    no_reviewers_expr = reviewers_subquery.exists.not
-
-    only_user_expr = reviewers_subquery
-      .where(reviewers[:user_id].not_eq(user.id))
-      .exists
-      .not
-
-    where(
-      valid_states_expr
-        .or(no_reviewers_expr)
-        .or(only_user_expr.and(valid_states_expr.not))
-    )
-  end
-
   scope :review_requested_to, ->(user, states = nil) do
     scope = reviewers_subquery.where(Arel::Table.new("#{to_ability_name}_reviewers")[:user_id].eq(user.id))
     scope = scope.where(Arel::Table.new("#{to_ability_name}_reviewers")[:state].in(states)) if states
@@ -593,13 +572,7 @@ class MergeRequest < ApplicationRecord
   end
 
   scope :without_hidden, -> {
-    if Feature.enabled?(:optimize_merge_requests_banned_users_query, :instance)
-      # We add `+ 0` to the author_id to make the query planner use a nested loop and prevent
-      # loading of all banned user IDs for certain queries
-      where_not_exists(Users::BannedUser.where('banned_users.user_id = (merge_requests.author_id + 0)'))
-    else
-      where_not_exists(Users::BannedUser.where('merge_requests.author_id = banned_users.user_id'))
-    end
+    where_not_exists(Users::BannedUser.where('merge_requests.author_id = banned_users.user_id'))
   }
 
   scope :merged_without_state_event_source, -> {
@@ -623,8 +596,7 @@ class MergeRequest < ApplicationRecord
       .pick(MergeRequest::Metrics.time_to_merge_expression)
   end
 
-  alias_method :project, :target_project
-  alias_method :project=, :target_project=
+  alias_attribute :project, :target_project
   alias_attribute :project_id, :target_project_id
 
   # Currently, `merge_when_pipeline_succeeds` column is used as a flag
@@ -990,7 +962,7 @@ class MergeRequest < ApplicationRecord
     end
   end
 
-  def latest_diffs(diff_options = {})
+  def latest_diffs
     diff = diffable_merge_ref? ? merge_head_diff : merge_request_diff
 
     diff.diffs(diff_options)
@@ -1008,7 +980,7 @@ class MergeRequest < ApplicationRecord
   end
 
   def non_latest_diffs
-    merge_request_diffs.id_not_in(merge_request_diff.id)
+    merge_request_diffs.where.not(id: merge_request_diff.id)
   end
 
   def note_positions_for_paths(paths, user = nil)
@@ -1302,19 +1274,12 @@ class MergeRequest < ApplicationRecord
     merge_request_diff.persisted? || create_merge_request_diff
   end
 
-  def create_merge_request_diff(preload_gitaly: false)
+  def create_merge_request_diff
     fetch_ref!
 
     # n+1: https://gitlab.com/gitlab-org/gitlab/-/issues/19377
     Gitlab::GitalyClient.allow_n_plus_1_calls do
-      if preload_gitaly
-        new_diff = merge_request_diffs.build
-        new_diff.preload_gitaly_data
-        new_diff.save!
-      else
-        merge_request_diffs.create!
-      end
-
+      merge_request_diffs.create!
       reload_merge_request_diff
     end
   end
@@ -1360,7 +1325,6 @@ class MergeRequest < ApplicationRecord
 
     clear_memoization(:source_branch_head)
     clear_memoization(:target_branch_head)
-    clear_memoization(:diff_stats)
   end
 
   def reload_diff_if_branch_changed
@@ -1427,7 +1391,7 @@ class MergeRequest < ApplicationRecord
     merge_when_checks_pass_strat = options[:auto_merge_strategy] == ::AutoMergeService::STRATEGY_MERGE_WHEN_CHECKS_PASS || options[:auto_merge_strategy] == ::AutoMergeService::STRATEGY_ADD_TO_MERGE_TRAIN_WHEN_CHECKS_PASS
 
     {
-      skip_ci_check: merge_when_checks_pass_strat,
+      skip_ci_check: options.fetch(:auto_merge_requested, false),
       skip_approved_check: merge_when_checks_pass_strat,
       skip_draft_check: merge_when_checks_pass_strat,
       skip_blocked_check: merge_when_checks_pass_strat,
@@ -1691,7 +1655,7 @@ class MergeRequest < ApplicationRecord
   def closes_issues(current_user = self.author)
     if target_branch == project.default_branch
       messages = [title, description]
-      messages.concat(commits(load_from_gitaly: true).map(&:safe_message)) if merge_request_diff.persisted?
+      messages.concat(commits(load_from_gitaly: Feature.enabled?(:commits_from_gitaly, target_project)).map(&:safe_message)) if merge_request_diff.persisted?
 
       Gitlab::ClosingIssueExtractor.new(project, current_user)
         .closed_by_message(messages.join("\n"))
@@ -1713,7 +1677,7 @@ class MergeRequest < ApplicationRecord
     visible_notes = user.can?(:read_internal_note, project) ? notes : notes.not_internal
 
     messages = [title, description, *visible_notes.pluck(:note)]
-    messages += commits(load_from_gitaly: true).map(&:safe_message) if merge_request_diff.persisted?
+    messages += commits(load_from_gitaly: Feature.enabled?(:commits_from_gitaly, target_project)).map(&:safe_message) if merge_request_diff.persisted?
 
     ext = Gitlab::ReferenceExtractor.new(project, user)
     ext.analyze(messages.join("\n"))
@@ -1798,15 +1762,7 @@ class MergeRequest < ApplicationRecord
   # Returns the oldest multi-line commit
   def first_multiline_commit
     strong_memoize(:first_multiline_commit) do
-      recent_commits(load_from_gitaly: true).without_merge_commits.reverse_each.find(&:description?)
-    end
-  end
-
-  # Returns the description (without the first line/title) of the first multiline commit
-  def first_multiline_commit_description
-    strong_memoize(:first_multiline_commit_description) do
-      commit = first_multiline_commit
-      commit&.description
+      recent_commits(load_from_gitaly: Feature.enabled?(:commits_from_gitaly, target_project)).without_merge_commits.reverse_each.find(&:description?)
     end
   end
 
@@ -2048,7 +2004,7 @@ class MergeRequest < ApplicationRecord
 
   def has_terraform_reports?
     if Feature.enabled?(:show_child_reports_in_mr_page, project)
-      !!diff_head_pipeline&.complete_and_has_self_or_descendant_reports?(Ci::JobArtifact.of_report_type(:terraform))
+      diff_head_pipeline&.latest_report_builds_in_self_and_project_descendants(Ci::JobArtifact.of_report_type(:terraform))&.any?
     else
       diff_head_pipeline&.has_reports?(Ci::JobArtifact.of_report_type(:terraform))
     end
@@ -2141,21 +2097,11 @@ class MergeRequest < ApplicationRecord
   end
 
   def has_sast_reports?
-    if Feature.enabled?(:show_child_reports_in_mr_page, project)
-      !!diff_head_pipeline&.complete_or_manual? &&
-        pipeline_has_report_in_self_or_descendants?(:sast)
-    else
-      !!diff_head_pipeline&.complete_or_manual_and_has_reports?(::Ci::JobArtifact.of_report_type(:sast))
-    end
+    !!diff_head_pipeline&.complete_or_manual_and_has_reports?(::Ci::JobArtifact.of_report_type(:sast))
   end
 
   def has_secret_detection_reports?
-    if Feature.enabled?(:show_child_reports_in_mr_page, project)
-      !!diff_head_pipeline&.complete_or_manual? &&
-        pipeline_has_report_in_self_or_descendants?(:secret_detection)
-    else
-      !!diff_head_pipeline&.complete_or_manual_and_has_reports?(::Ci::JobArtifact.of_report_type(:secret_detection))
-    end
+    !!diff_head_pipeline&.complete_or_manual_and_has_reports?(::Ci::JobArtifact.of_report_type(:secret_detection))
   end
 
   def compare_sast_reports(current_user)
@@ -2199,11 +2145,12 @@ class MergeRequest < ApplicationRecord
   # Note that this could also return SHA from now dangling commits
   #
   def all_commit_shas
-    return commit_shas unless persisted?
+    @all_commit_shas ||= begin
+      return commit_shas unless persisted?
 
-    all_commits.pluck(:sha).uniq
+      all_commits.pluck(:sha).uniq
+    end
   end
-  strong_memoize_attr :all_commit_shas
 
   def merge_commit
     @merge_commit ||= project.commit(merge_commit_sha) if merge_commit_sha
@@ -2345,33 +2292,22 @@ class MergeRequest < ApplicationRecord
     end
   end
 
-  def comparison_base_pipeline(service_class)
-    target_shas = [
-      diff_head_pipeline&.target_sha,
-      diff_base_sha,
-      diff_start_sha
-    ]
+  # Overridden in EE
+  def use_merge_base_pipeline_for_comparison?(_)
+    false
+  end
 
-    target_shas
-      .compact
-      .lazy
-      .filter_map { |sha| target_branch_pipelines_for(sha: sha).last }
-      .first
+  def comparison_base_pipeline(service_class)
+    (use_merge_base_pipeline_for_comparison?(service_class) && merge_base_pipeline) || base_pipeline
+  end
+
+  def base_pipeline
+    @base_pipeline ||= base_pipelines.last
   end
 
   def merge_base_pipeline
-    target_sha = diff_head_pipeline&.target_sha
-
-    return unless target_sha
-
-    target_branch_pipelines_for(sha: target_sha).last
+    @merge_base_pipeline ||= merge_base_pipelines.last
   end
-  strong_memoize_attr :merge_base_pipeline
-
-  def base_pipeline
-    target_branch_pipelines_for(sha: diff_base_sha).last
-  end
-  strong_memoize_attr :base_pipeline
 
   def discussions_rendered_on_frontend?
     true
@@ -2628,6 +2564,16 @@ class MergeRequest < ApplicationRecord
 
   private
 
+  def merge_base_pipelines
+    return ::Ci::Pipeline.none unless diff_head_pipeline&.target_sha
+
+    target_branch_pipelines_for(sha: diff_head_pipeline.target_sha)
+  end
+
+  def base_pipelines
+    target_branch_pipelines_for(sha: diff_base_sha)
+  end
+
   def target_branch_pipelines_for(sha:)
     project.ci_pipelines
            .where(sha: sha, ref: target_branch)
@@ -2685,12 +2631,8 @@ class MergeRequest < ApplicationRecord
   end
 
   def report_type_enabled?(report_type)
-    supported_report_types_for_child_pipelines = [:sast, :secret_detection, :container_scanning]
-
     if report_type == :license_scanning
       ::Gitlab::LicenseScanning.scanner_for_pipeline(project, diff_head_pipeline).has_data?
-    elsif supported_report_types_for_child_pipelines.include?(report_type) && Feature.enabled?(:show_child_reports_in_mr_page, project)
-      pipeline_has_report_in_self_or_descendants?(report_type)
     else
       !!diff_head_pipeline&.batch_lookup_report_artifact_for_file_type(report_type)
     end
@@ -2702,12 +2644,6 @@ class MergeRequest < ApplicationRecord
     else
       [description, 'false']
     end
-  end
-
-  def pipeline_has_report_in_self_or_descendants?(report_type)
-    !!diff_head_pipeline
-      &.latest_report_builds_in_self_and_project_descendants(::Ci::JobArtifact.of_report_type(report_type))
-      &.exists?
   end
 end
 

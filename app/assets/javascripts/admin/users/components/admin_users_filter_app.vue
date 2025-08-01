@@ -1,28 +1,34 @@
 <script>
 import { GlFilteredSearch } from '@gitlab/ui';
 import { setUrlParams, visitUrl } from '~/lib/utils/url_utility';
-import { TOKEN_CONFIGS } from 'ee_else_ce/admin/users/constants';
+import { TOKENS } from '../constants';
 import { initializeValuesFromQuery } from '../utils';
 
+const TOKEN_TYPES = TOKENS.map(({ type }) => type);
+
 export default {
-  components: { GlFilteredSearch },
+  name: 'AdminUsersFilterApp',
+  components: {
+    GlFilteredSearch,
+  },
   data() {
-    const { tokenValues, sort } = initializeValuesFromQuery();
+    const { tokens, sort } = initializeValuesFromQuery();
 
     return {
-      tokenValues,
+      tokens,
       sort,
     };
   },
   computed: {
-    selectedTokenConfig() {
-      const selectedTypes = new Set(this.tokenValues.map(({ type }) => type));
-      return TOKEN_CONFIGS.find(({ type }) => selectedTypes.has(type));
-    },
-    availableTokenConfigs() {
-      // If there's a selected filter, return only that filter. Due to the way the search is
-      // implemented on the backend, only one filter can be used at a time.
-      return this.selectedTokenConfig ? [this.selectedTokenConfig] : TOKEN_CONFIGS;
+    availableTokens() {
+      // Once a token is selected, discard the rest
+      const token = this.tokens.find(({ type }) => TOKEN_TYPES.includes(type));
+
+      if (token) {
+        return TOKENS.filter(({ type }) => type === token.type);
+      }
+
+      return TOKENS;
     },
   },
   methods: {
@@ -50,9 +56,9 @@ export default {
 
 <template>
   <gl-filtered-search
-    v-model="tokenValues"
+    v-model="tokens"
     :placeholder="s__('AdminUsers|Search by name, email, or username')"
-    :available-tokens="availableTokenConfigs"
+    :available-tokens="availableTokens"
     terms-as-tokens
     @submit="search"
   />

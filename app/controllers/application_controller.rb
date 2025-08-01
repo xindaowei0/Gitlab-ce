@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'gon'
+require 'fogbugz'
 
 class ApplicationController < BaseActionController
   use Gitlab::Middleware::ActionControllerStaticContext
@@ -29,6 +30,7 @@ class ApplicationController < BaseActionController
   include StrongPaginationParams
   include Gitlab::HttpRouter::RuleContext
   include Gitlab::HttpRouter::RuleMetrics
+  include ViteCSP
 
   around_action :set_current_ip_address
 
@@ -439,6 +441,13 @@ class ApplicationController < BaseActionController
     Gitlab::CurrentSettings.import_sources.include?('manifest')
   end
 
+  # U2F (universal 2nd factor) devices need a unique identifier for the application
+  # to perform authentication.
+  # https://developers.yubico.com/U2F/App_ID.html
+  def u2f_app_id
+    request.base_url
+  end
+
   def set_current_context(&block)
     # even though feature_category is pre-populated by
     # Gitlab::Middleware::ActionControllerStaticContext
@@ -541,11 +550,15 @@ class ApplicationController < BaseActionController
     auth_user if strong_memoized?(:auth_user)
   end
 
-  # Used by `set_current_organization` in BaseActionController
-  def organization_params
-    params.permit(
-      :controller, :namespace_id, :group_id, :id, :organization_path
-    )
+  def set_current_organization
+    return if ::Current.organization_assigned
+
+    ::Current.organization = Gitlab::Current::Organization.new(
+      params: params.permit(
+        :controller, :namespace_id, :group_id, :id, :organization_path
+      ),
+      user: current_user
+    ).organization
   end
 end
 

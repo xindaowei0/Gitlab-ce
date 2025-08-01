@@ -23,7 +23,7 @@ You can enforce the following restrictions on sign ups:
 ## Disable new sign ups
 
 By default, any user visiting your GitLab domain can sign up for an account. For customers running
-public-facing GitLab instances, we highly recommend that you consider disabling new sign ups if
+public-facing GitLab instances, we **highly** recommend that you consider disabling new sign ups if
 you do not expect public users to sign up for an account. For GitLab Dedicated, new sign ups are
 disabled by default when your instance is provisioned.
 
@@ -167,7 +167,7 @@ You can set a user cap to enforce approvals for new users.
 
 Set a user cap to restrict the number of users who can sign up without administrator approval.
 
-The number of [billable users](../../subscriptions/manage_users_and_seats.md#billable-users) is updated once a day.
+The number of [billable users](../../subscriptions/self_managed/_index.md#billable-users) is updated once a day.
 The user cap might apply only retrospectively after the cap has already been exceeded.
 If the cap is set to a value below the current number of billable users (for example, `1`), the cap is enabled immediately.
 
@@ -289,7 +289,7 @@ See the [documentation on setting up an LDAP user filter](../auth/ldap/_index.md
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/433166) in GitLab 16.9 [with a flag](../feature_flags/_index.md) named `member_promotion_management`.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/433166) in GitLab 16.9 [with a flag](../feature_flags.md) named `member_promotion_management`.
 - Feature flag `member_promotion_management` [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/167757/) from `wip` to `beta` and enabled by default in GitLab 17.5.
 - Feature flag `member_promotion_management` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/187888) in GitLab 18.0.
 
@@ -300,7 +300,7 @@ turn on administrator approval for role promotions. You can then approve or reje
 that are [pending administrator approval](../moderate_users.md#view-users-pending-role-promotion).
 
 - If an administrator adds a user to a group or project:
-  - If the new user role is [billable](../../subscriptions/manage_users_and_seats.md#billable-users),
+  - If the new user role is [billable](../../subscriptions/self_managed/_index.md#billable-users),
   all other membership requests for that user are automatically approved.
   - If the new user role is not billable, other requests for that user remain pending until administrator
   approval.
