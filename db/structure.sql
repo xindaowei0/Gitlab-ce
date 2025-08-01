@@ -4768,6 +4768,13 @@ CREATE TABLE p_ci_builds (
     user_id bigint,
     execution_config_id bigint,
     upstream_pipeline_partition_id bigint,
+    scoped_user_id bigint,
+    timeout integer,
+    timeout_source smallint,
+    exit_code smallint,
+    debug_trace_enabled boolean,
+    expanded_environment_name text,
+    downstream_errors text,
     CONSTRAINT check_1e2fbd1b39 CHECK ((lock_version IS NOT NULL)),
     CONSTRAINT check_9aa9432137 CHECK ((project_id IS NOT NULL))
 )
@@ -30155,6 +30162,12 @@ ALTER TABLE internal_ids
 
 ALTER TABLE ONLY project_type_ci_runners
     ADD CONSTRAINT check_619c71f3a2 UNIQUE (id);
+
+ALTER TABLE p_ci_builds
+    ADD CONSTRAINT check_627d41f639 CHECK ((char_length(expanded_environment_name) <= 255)) NOT VALID;
+
+ALTER TABLE p_ci_builds
+    ADD CONSTRAINT check_66defbe4e1 CHECK ((char_length(downstream_errors) <= 255)) NOT VALID;
 
 ALTER TABLE oauth_applications
     ADD CONSTRAINT check_75750847b8 CHECK ((char_length(scopes) <= 2048)) NOT VALID;
