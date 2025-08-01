@@ -10,7 +10,7 @@ module Gitlab
       attr_accessor :old_path, :new_path, :a_mode, :b_mode, :diff
 
       # Stats properties
-      attr_accessor :new_file, :renamed_file, :deleted_file, :generated, :encoded_file_path
+      attr_accessor :new_file, :renamed_file, :deleted_file, :generated, :encoded_file_path, :binary
 
       alias_method :new_file?, :new_file
       alias_method :deleted_file?, :deleted_file
@@ -44,6 +44,7 @@ module Gitlab
         too_large
         generated
         encoded_file_path
+        binary
       ].freeze
 
       BINARY_NOTICE_PATTERN = %r{Binary files (.*) and (.*) differ}
@@ -157,9 +158,10 @@ module Gitlab
         def has_binary_notice?(text)
           return false unless text.present?
 
-          text.start_with?(BINARY_NOTICE_PATTERN)
+          text.valid_encoding? && text.start_with?(BINARY_NOTICE_PATTERN)
         end
       end
+
       def initialize(raw_diff, expanded: true, replace_invalid_utf8_chars: true, generated: nil)
         @expanded = expanded
         @generated = generated
@@ -202,7 +204,7 @@ module Gitlab
 
       def unidiff
         return diff if diff.blank?
-        return json_safe_diff if detect_binary?(@diff) || has_binary_notice?
+        return json_safe_diff if detected_binary?
 
         old_path_header = new_file? ? '/dev/null' : "a/#{old_path}"
         new_path_header = deleted_file? ? '/dev/null' : "b/#{new_path}"
@@ -260,14 +262,22 @@ module Gitlab
       end
 
       def json_safe_diff
-        return @diff unless detect_binary?(@diff)
+        return @diff unless detected_binary?
 
+        old = new_file? ? '/dev/null' : "a/#{old_path}"
+        new = deleted_file? ? '/dev/null' : "b/#{new_path}"
         # the diff is binary, let's make a message for it
-        Diff.binary_message(@old_path, @new_path)
+        Diff.binary_message(old, new)
       end
 
       def has_binary_notice?
         self.class.has_binary_notice?(@diff)
+      end
+
+      def detected_binary?
+        return @binary unless @binary.nil?
+
+        has_binary_notice? || detect_binary?(@diff)
       end
 
       private
@@ -283,7 +293,7 @@ module Gitlab
       end
 
       def diff_should_be_converted?
-        !detect_binary?(@diff) || !@diff&.valid_encoding?
+        !detected_binary? || !@diff&.valid_encoding?
       end
 
       def init_from_hash(hash)
@@ -304,6 +314,7 @@ module Gitlab
         @renamed_file = gitaly_diff.from_path != gitaly_diff.to_path
         @deleted_file = Gitlab::Git.blank_ref?(gitaly_diff.to_id)
         @too_large = gitaly_diff.too_large if gitaly_diff.respond_to?(:too_large)
+        @binary = gitaly_diff.binary if gitaly_diff.respond_to?(:binary)
         gitaly_overflow = gitaly_diff.try(:overflow_marker)
         @overflow = Diff.collect_patch_overage? && gitaly_overflow
         @encoded_file_path = file_path_encoded?(gitaly_diff.to_path, @new_path) ||

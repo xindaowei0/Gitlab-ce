@@ -7,9 +7,7 @@ graphql-verify:
     - .default-before_script
     - .graphql:rules:graphql-verify
   stage: test
-  needs:
-    - job: cache:ruby-gems
-      optional: true
+  needs: []
   script:
     - |
       function graphql_verify() {

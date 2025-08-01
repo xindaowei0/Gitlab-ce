@@ -387,13 +387,6 @@ groups_visits:
   - table: users
     column: user_id
     on_delete: async_delete
-job_environments:
-  - table: p_ci_builds
-    column: ci_job_id
-    on_delete: async_delete
-  - table: p_ci_pipelines
-    column: ci_pipeline_id
-    on_delete: async_delete
 lfs_object_states:
   - table: lfs_objects
     column: lfs_object_id
@@ -516,10 +509,6 @@ p_ci_job_artifact_reports:
     column: project_id
     on_delete: async_delete
 p_ci_job_artifacts:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-p_ci_job_definitions:
   - table: projects
     column: project_id
     on_delete: async_delete
@@ -671,10 +660,6 @@ sbom_source_packages:
 sbom_sources:
   - table: organizations
     column: organization_id
-    on_delete: async_delete
-security_attributes:
-  - table: namespaces
-    column: namespace_id
     on_delete: async_delete
 security_categories:
   - table: namespaces

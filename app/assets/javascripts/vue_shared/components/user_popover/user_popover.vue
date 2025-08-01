@@ -232,7 +232,7 @@ export default {
         :src="user.avatarUrl"
         :label="user.name"
         :sub-label="username"
-        class="gl-w-full gl-break-anywhere"
+        class="gl-w-full"
       >
         <template v-if="isBlocked">
           <span class="gl-mt-4 gl-italic">{{ $options.I18N_USER_BLOCKED }}</span>

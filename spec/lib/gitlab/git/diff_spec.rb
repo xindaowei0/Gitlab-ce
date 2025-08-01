@@ -17,6 +17,7 @@ RSpec.describe Gitlab::Git::Diff, feature_category: :source_code_management do
       overflow_marker: false,
       collapsed: false,
       too_large: false,
+      binary: false,
       patch: "@@ -4,3 +4,6 @@\n [submodule \"gitlab-shell\"]\n \tpath = gitlab-shell\n \turl = https://github.com/gitlabhq/gitlab-shell.git\n+[submodule \"gitlab-grack\"]\n+\tpath = gitlab-grack\n+\turl = https://gitlab.com/gitlab-org/gitlab-grack.git\n"
     )
   end
@@ -51,7 +52,7 @@ EOT
         let(:diff) { described_class.new(@raw_diff_hash) }
 
         it 'initializes the diff' do
-          expect(diff.to_hash).to eq(@raw_diff_hash.merge(generated: nil))
+          expect(diff.to_hash).to eq(@raw_diff_hash.merge(generated: nil, binary: nil))
         end
 
         it 'does not prune the diff' do
@@ -88,7 +89,7 @@ EOT
         let(:raw_patch) { @raw_diff_hash[:diff] }
 
         it 'initializes the diff' do
-          expect(diff.to_hash).to eq(@raw_diff_hash.merge(generated: nil))
+          expect(diff.to_hash).to eq(@raw_diff_hash.merge(generated: nil, binary: nil))
         end
 
         it 'does not prune the diff' do
@@ -224,6 +225,87 @@ EOT
           expect(diff.encoded_file_path).to eq(false)
         end
       end
+
+      context 'with binary flag from Gitaly' do
+        context 'when the binary flag is true' do
+          let(:gitaly_diff) do
+            Gitlab::GitalyClient::Diff.new(
+              from_path: 'image.png',
+              to_path: 'image.png',
+              old_mode: 0100644,
+              new_mode: 0100644,
+              from_id: '0792c58905eff3432b721f8c4a64363d8e28d9ae',
+              to_id: 'efd587ccb47caf5f31fc954edb21f0a713d9ecc3',
+              binary: true,
+              patch: 'Binary files a/image.png and b/image.png differ'
+            )
+          end
+
+          it 'respects the binary flag from Gitaly' do
+            expect(diff.binary).to eq(true)
+            expect(diff.detected_binary?).to eq(true)
+          end
+
+          it 'returns binary message for json_safe_diff' do
+            expect(diff.json_safe_diff).to eq("Binary files a/image.png and b/image.png differ\n")
+          end
+
+          it 'returns binary message for unidiff' do
+            expect(diff.unidiff).to eq("Binary files a/image.png and b/image.png differ\n")
+          end
+        end
+
+        context 'when the binary flag is false' do
+          let(:gitaly_diff) do
+            Gitlab::GitalyClient::Diff.new(
+              from_path: 'text.txt',
+              to_path: 'text.txt',
+              old_mode: 0100644,
+              new_mode: 0100644,
+              from_id: '0792c58905eff3432b721f8c4a64363d8e28d9ae',
+              to_id: 'efd587ccb47caf5f31fc954edb21f0a713d9ecc3',
+              binary: false,
+              patch: '@@ -1 +1 @@\n-old content\n+new content\n'
+            )
+          end
+
+          let(:diff) { described_class.new(gitaly_diff) }
+
+          it 'respects the binary flag from Gitaly' do
+            expect(diff.binary).to eq(false)
+            expect(diff.detected_binary?).to eq(false)
+          end
+
+          it 'returns the diff content for json_safe_diff' do
+            expect(diff.json_safe_diff).to eq(diff.diff)
+          end
+
+          it 'returns a proper unidiff header' do
+            expect(diff.unidiff).to start_with("--- a/text.txt\n+++ b/text.txt\n")
+          end
+        end
+
+        context 'when the binary flag is not set' do
+          let(:gitaly_diff) do
+            Gitlab::GitalyClient::Diff.new(
+              from_path: 'text.txt',
+              to_path: 'text.txt',
+              old_mode: 0100644,
+              new_mode: 0100644,
+              from_id: '0792c58905eff3432b721f8c4a64363d8e28d9ae',
+              to_id: 'efd587ccb47caf5f31fc954edb21f0a713d9ecc3',
+              patch: '@@ -1 +1 @@\n-old content\n+new content\n'
+            )
+          end
+
+          let(:diff) { described_class.new(gitaly_diff) }
+
+          it 'falls back to manual binary detection' do
+            expect(diff.binary).to be_nil
+            expect(diff.detected_binary?).to eq(false) # Should fall back to detect_binary?
+          end
+        end
+      end
     end
 
     context 'using a Gitaly::CommitDelta' do
@@ -241,7 +323,7 @@ EOT
       let(:diff) { described_class.new(commit_delta) }
 
       it 'initializes the diff' do
-        expect(diff.to_hash).to eq(@raw_diff_hash.merge(diff: '', generated: nil))
+        expect(diff.to_hash).to eq(@raw_diff_hash.merge(diff: '', generated: nil, binary: nil))
       end
 
       it 'is not too large' do
@@ -282,7 +364,7 @@ EOT
 
           it 'will not try to replace characters' do
             expect(Gitlab::EncodingHelper).not_to receive(:encode_utf8_with_replacement_character?)
-            expect(binary_diff(project).diff).not_to be_empty
+            expect(binary_diff.diff).not_to be_empty
           end
         end
       end
@@ -390,9 +472,9 @@ EOT
     let(:project) { create(:project, :repository) }
 
     it 'fake binary message when it detects binary' do
-      diff_message = "Binary files files/images/icn-time-tracking.pdf and files/images/icn-time-tracking.pdf differ\n"
+      diff_message = "Binary files a/files/images/icn-time-tracking.pdf and b/files/images/icn-time-tracking.pdf differ\n"
 
-      diff = binary_diff(project)
+      diff = binary_diff
       expect(diff.diff).not_to be_empty
       expect(diff.json_safe_diff).to eq(diff_message)
     end
@@ -624,9 +706,13 @@ EOT
     end
   end
 
-  def binary_diff(project)
-    # rugged will not detect this as binary, but we can fake it
-    described_class.between(project.repository, 'add-pdf-text-binary', 'add-pdf-text-binary^').first
+  def binary_diff
+    described_class.new(@raw_diff_hash.merge({
+      diff: 'Binary files a/files/images/icn-time-tracking.pdf and b/files/images/icn-time-tracking.pdf differ',
+      old_path: 'files/images/icn-time-tracking.pdf',
+      new_path: 'files/images/icn-time-tracking.pdf',
+      binary: true
+    }))
   end
 
   def create_commit(project, user, params)

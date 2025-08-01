@@ -3,46 +3,21 @@
 module WorkItemsHelper
   include IssuesHelper
 
-  # overridden in EE
   def work_items_data(resource_parent, current_user)
-    group = extract_group(resource_parent)
+    group = resource_parent.is_a?(Group) ? resource_parent : resource_parent.group
 
-    base_data(resource_parent, current_user, group).tap do |data|
-      data[:releases_path] = project_releases_path(resource_parent, format: :json) if resource_parent.is_a?(Project)
-    end
-  end
-
-  # overridden in EE
-  def add_work_item_show_breadcrumb(resource_parent, _iid)
-    path = resource_parent.is_a?(Group) ? issues_group_path(resource_parent) : project_issues_path(resource_parent)
-
-    add_to_breadcrumbs(_('Issues'), path)
-  end
-
-  # overridden in EE
-  def instance_type_new_trial_path(_group)
-    self_managed_new_trial_url
-  end
-
-  private
-
-  def extract_group(resource_parent)
-    resource_parent.is_a?(Group) ? resource_parent : resource_parent.group
-  end
-
-  def base_data(resource_parent, current_user, group)
     {
       autocomplete_award_emojis_path: autocomplete_award_emojis_path,
       can_admin_label: can?(current_user, :admin_label, resource_parent).to_s,
       can_bulk_update: can?(current_user, :admin_issue, resource_parent).to_s,
       full_path: resource_parent.full_path,
       group_path: group&.full_path,
-      issues_list_path: issues_path_for(resource_parent),
-      labels_manage_path: labels_path_for(resource_parent),
+      issues_list_path:
+        resource_parent.is_a?(Group) ? issues_group_path(resource_parent) : project_issues_path(resource_parent),
+      labels_manage_path:
+        resource_parent.is_a?(Group) ? group_labels_path(resource_parent) : project_labels_path(resource_parent),
       register_path: new_user_registration_path(redirect_to_referer: 'yes'),
       sign_in_path: new_session_path(:user, redirect_to_referer: 'yes'),
-      new_trial_path: instance_type_new_trial_path(group),
-      new_comment_template_paths: new_comment_template_paths(group).to_json,
       report_abuse_path: add_category_abuse_reports_path,
       default_branch: resource_parent.is_a?(Project) ? resource_parent.default_branch_or_main : nil,
       initial_sort: current_user&.user_preference&.issues_sort,
@@ -53,16 +28,14 @@ module WorkItemsHelper
       project_namespace_full_path:
         resource_parent.is_a?(Project) ? resource_parent.namespace.full_path : resource_parent.full_path,
       group_id: group&.id,
-      time_tracking_limit_to_hours: Gitlab::CurrentSettings.time_tracking_limit_to_hours.to_s,
-      can_read_crm_organization: can?(current_user, :read_crm_organization, resource_parent.crm_group).to_s
+      time_tracking_limit_to_hours: Gitlab::CurrentSettings.time_tracking_limit_to_hours.to_s
     }
   end
 
-  def issues_path_for(resource_parent)
-    resource_parent.is_a?(Group) ? issues_group_path(resource_parent) : project_issues_path(resource_parent)
-  end
+  # overridden in EE
+  def add_work_item_show_breadcrumb(resource_parent, _iid)
+    path = resource_parent.is_a?(Group) ? issues_group_path(resource_parent) : project_issues_path(resource_parent)
 
-  def labels_path_for(resource_parent)
-    resource_parent.is_a?(Group) ? group_labels_path(resource_parent) : project_labels_path(resource_parent)
+    add_to_breadcrumbs(_('Issues'), path)
   end
 end

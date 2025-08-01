@@ -519,7 +519,7 @@
 .qa-patterns: &qa-patterns
   - ".dockerignore"
   - "{,jh/}qa/**/*"
-  - ".gitlab/ci/{test-on-omnibus,qa-common,test-on-cng,test-on-gdk,performance-on-cng}/*"
+  - ".gitlab/ci/{test-on-omnibus,qa-common,test-on-cng,test-on-gdk}/*"
 
 # See https://gitlab.com/gitlab-org/quality/engineering-productivity/team/-/issues/470
 # for the reasons why we only match those patterns.
@@ -1061,12 +1061,6 @@
     - <<: *if-merge-request-labels-update-caches
     - <<: *if-default-refs
       changes: *gitaly-patterns
-
-.shared:rules:update-ruby-cache:
-  rules:
-    - <<: *if-merge-train
-      when: never
-    - when: always
 
 ######################
 # Build images rules #
@@ -2060,26 +2054,6 @@
     - <<: *if-dot-com-gitlab-org-schedule
       variables: *qa-e2e-test-schedule-variables
 
-.qa:rules:e2e:perf-on-cng:
-  rules:
-    - <<: *if-merge-request-targeting-stable-branch
-      when: never
-    - if: '$CI_PROJECT_NAMESPACE == "gitlab-org/security"'
-      when: never
-    - <<: *if-not-canonical-namespace
-      when: never
-    - <<: *if-merge-request
-      changes: *cng-dependency-patterns
-      when: manual
-    - !reference [".qa:rules:e2e-blocking-base-before", rules]
-    - !reference [".prevent-tier-2-and-below", rules]
-    - !reference [".qa:rules:e2e-blocking-base-after", rules]
-    - !reference [".qa:rules:e2e-schedule-nightly", rules]
-    - <<: *if-default-branch-refs
-    - <<: *if-dot-com-gitlab-org-schedule
-      variables: *qa-e2e-test-schedule-variables
-      when: manual
-
 .qa:rules:test-on-omnibus-nightly:
   rules:
     - !reference [".qa:rules:e2e-test-never-run", rules]
@@ -3052,12 +3026,16 @@
 ###############
 # Setup rules #
 ###############
-.setup:rules:backup-gems:
+.setup:rules:cache-gems:
   rules:
     - <<: *if-not-canonical-namespace
       when: never
     - <<: *if-default-branch-or-tag
       changes: *code-backstage-qa-patterns
+    - <<: *if-dot-com-gitlab-org-merge-request
+      changes: [".gitlab/ci/setup.gitlab-ci.yml"]
+      when: manual
+      allow_failure: true
 
 .setup:rules:dont-interrupt-me:
   rules:

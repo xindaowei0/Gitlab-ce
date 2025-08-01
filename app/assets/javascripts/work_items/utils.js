@@ -181,14 +181,7 @@ const autocompleteSourcesPath = ({ autocompleteType, fullPath, iid, workItemType
   return `${domain}/${basePath}/-/autocomplete_sources/${autocompleteType}?type=WorkItem&${typeId}`;
 };
 
-export const autocompleteDataSources = ({
-  fullPath,
-  iid,
-  workItemTypeId,
-  isGroup = false,
-  markdownPaths = {},
-}) => {
-  const fetchedPaths = markdownPaths;
+export const autocompleteDataSources = ({ fullPath, iid, workItemTypeId, isGroup = false }) => {
   const sources = {
     labels: autocompleteSourcesPath({
       autocompleteType: 'labels',
@@ -260,7 +253,6 @@ export const autocompleteDataSources = ({
       isGroup,
       workItemTypeId,
     }),
-    ...fetchedPaths,
   };
 
   const enableExtensibleReferenceFilters = gon.features?.extensibleReferenceFilters ?? false;
