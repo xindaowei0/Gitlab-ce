@@ -69,7 +69,8 @@ export const getRollbackActionFromDeploymentNode = (deploymentNode, environment)
     return null;
   }
   const isLastDeployment = id === environment.lastDeployment?.id;
-  const { webPath } = job;
+  const { retryable, retryPath, webPath } = job;
+  const retryUrl = retryPath || `${webPath}/retry`;
   return {
     id,
     name: environment.name,
@@ -77,7 +78,8 @@ export const getRollbackActionFromDeploymentNode = (deploymentNode, environment)
       commit: deploymentNode.commit,
       isLast: isLastDeployment,
     },
-    retryUrl: `${webPath}/retry`,
+    retryUrl,
+    retryable,
   };
 };
 
