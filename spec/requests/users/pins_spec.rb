@@ -4,11 +4,14 @@ require 'spec_helper'
 
 RSpec.describe 'Pinning navigation menu items', feature_category: :navigation do
   let(:user) { create(:user) }
+  let(:panel) { 'project' }
   let(:menu_item_ids) { %w[item4 item7] }
+  let(:old_menu_item_ids) { %w[item4] }
   let(:other_panel_data) { { 'group' => ['some_item_id'] } }
 
   before do
-    user.update!(pinned_nav_items: other_panel_data)
+    allow(Gitlab::InternalEvents).to receive(:track_event)
+    user.update!(pinned_nav_items: { **other_panel_data, panel => old_menu_item_ids })
     sign_in(user)
   end
 
@@ -18,7 +21,6 @@ RSpec.describe 'Pinning navigation menu items', feature_category: :navigation do
     end
 
     context 'with valid params' do
-      let(:panel) { 'project' }
       let(:params) { { menu_item_ids: menu_item_ids, panel: panel } }
 
       it 'saves the menu_item_ids for the correct panel' do
@@ -32,16 +34,41 @@ RSpec.describe 'Pinning navigation menu items', feature_category: :navigation do
       it 'responds OK' do
         expect(response).to have_gitlab_http_status(:ok)
       end
+
+      it 'tracks pin nav item event' do
+        expect(Gitlab::InternalEvents).to have_received(:track_event).with(
+          'pin_nav_item_on_sidebar',
+          user: user,
+          category: 'Users::PinsController',
+          additional_properties: { label: panel, property: 'item7' }
+        )
+      end
+
+      it 'tracks unpin nav item event' do
+        put pins_path, params: { panel: panel, menu_item_ids: [] }, headers: { 'ACCEPT' => 'application/json' }
+
+        expect(Gitlab::InternalEvents).to have_received(:track_event).with(
+          'unpin_nav_item_from_sidebar',
+          user: user,
+          category: 'Users::PinsController',
+          additional_properties: { label: panel, property: 'item4' }
+        )
+      end
     end
 
     context 'with invalid params' do
       shared_examples 'unchanged data and error response' do
         it 'does not modify existing panel data' do
-          expect(user.reload.pinned_nav_items).to eq(other_panel_data)
+          pinned_items = { **other_panel_data, panel => old_menu_item_ids }
+          expect(user.reload.pinned_nav_items).to eq(pinned_items)
         end
 
         it 'responds with error' do
           expect(response).to have_gitlab_http_status(:bad_request)
+        end
+
+        it 'does not track an event' do
+          expect(Gitlab::InternalEvents).not_to have_received(:track_event)
         end
       end
 
