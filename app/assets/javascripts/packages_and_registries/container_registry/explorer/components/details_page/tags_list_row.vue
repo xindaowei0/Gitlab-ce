@@ -66,17 +66,7 @@ export default {
       default: true,
       required: false,
     },
-    selectable: {
-      type: Boolean,
-      default: true,
-      required: false,
-    },
     selected: {
-      type: Boolean,
-      default: false,
-      required: false,
-    },
-    canDelete: {
       type: Boolean,
       default: false,
       required: false,
@@ -195,9 +185,8 @@ export default {
   <list-item v-bind="$attrs" :selected="selected">
     <template #left-action>
       <gl-form-checkbox
-        v-if="canDelete"
-        :aria-label="s__('ContainerRegistry|Select tag')"
-        :disabled="disabled || !selectable"
+        v-if="tag.userPermissions.destroyContainerRepositoryTag"
+        :disabled="disabled"
         class="gl-m-0"
         :checked="selected"
         @change="$emit('select')"
@@ -298,9 +287,9 @@ export default {
         </gl-sprintf>
       </span>
     </template>
-    <template v-if="canDelete" #right-action>
+    <template v-if="tag.userPermissions.destroyContainerRepositoryTag" #right-action>
       <gl-disclosure-dropdown
-        :disabled="disabled || !selectable"
+        :disabled="disabled"
         icon="ellipsis_v"
         :toggle-text="$options.i18n.MORE_ACTIONS_TEXT"
         :text-sr-only="true"

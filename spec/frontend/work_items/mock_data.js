@@ -6088,29 +6088,12 @@ export const updateWorkItemMutationResponseFactory = (options) => {
   };
 };
 
-export const workItemNotificationsResponse = (subscribed) => ({
-  data: {
-    workItem: {
-      __typename: 'WorkItem',
-      id: 'gid://gitlab/WorkItem/1',
-      iid: 1,
-      widgets: [
-        {
-          __typename: 'WorkItemWidgetNotifications',
-          type: 'NOTIFICATIONS',
-          subscribed,
-        },
-      ],
-    },
-  },
-});
-
 export const updateWorkItemNotificationsMutationResponse = (subscribed) => ({
   data: {
     workItemSubscribe: {
       workItem: {
         id: 'gid://gitlab/WorkItem/1',
-        iid: 1,
+
         widgets: [
           {
             __typename: 'WorkItemWidgetNotifications',
@@ -8957,6 +8940,13 @@ export const namespacePathsQueryResponse = {
     namespace: {
       id: 'gid://gitlab/Namespaces::ProjectNamespace/34',
       markdownPaths: {
+        issues: '/flightjs/Flight/-/autocomplete_sources/issues?type=WorkItem',
+        members: '/flightjs/Flight/-/autocomplete_sources/members?type=WorkItem',
+        commands: '/flightjs/Flight/-/autocomplete_sources/commands?type=WorkItem',
+        labels: '/flightjs/Flight/-/autocomplete_sources/labels?type=WorkItem',
+        mergeRequests: '/flightjs/Flight/-/autocomplete_sources/merge_requests?type=WorkItem',
+        milestones: '/flightjs/Flight/-/autocomplete_sources/milestones?type=WorkItem',
+        wikis: '/flightjs/Flight/-/autocomplete_sources/wikis?type=WorkItem',
         markdownPreviewPath: '/flightjs/Flight/-/preview_markdown?target_type=WorkItem',
         uploadsPath: '/flightjs/Flight/uploads',
         __typename: 'ProjectNamespaceMarkdownPaths',
