@@ -1,5 +1,7 @@
 <script>
 import { mapActions, mapState } from 'pinia';
+// eslint-disable-next-line no-restricted-imports
+import { mapGetters as mapVuexGetters } from 'vuex';
 import {
   GlDrawer,
   GlModal,
@@ -12,7 +14,6 @@ import {
 } from '@gitlab/ui';
 import { __ } from '~/locale';
 import { createAlert } from '~/alert';
-import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import PreviewItem from '~/batch_comments/components/preview_item.vue';
 import { useBatchComments } from '~/batch_comments/store';
 import { setUrlParams, visitUrl } from '~/lib/utils/url_utility';
@@ -28,7 +29,6 @@ import { trackSavedUsingEditor } from '~/vue_shared/components/markdown/tracking
 import { CLEAR_AUTOSAVE_ENTRY_EVENT, CONTENT_EDITOR_PASTE } from '~/vue_shared/constants';
 import markdownEditorEventHub from '~/vue_shared/components/markdown/eventhub';
 import { updateText } from '~/lib/utils/text_markdown';
-import { useNotes } from '~/notes/store/legacy_notes';
 import userCanApproveQuery from '../queries/can_approve.query.graphql';
 
 const REVIEW_STATES = {
@@ -49,7 +49,10 @@ export default {
           iid: `${this.getNoteableData.iid}`,
         };
       },
-      update: (data) => data.project?.mergeRequest?.userPermissions ?? {},
+      update: (data) => data.project?.mergeRequest?.userPermissions,
+      skip() {
+        return !this.drawerOpened;
+      },
     },
   },
   components: {
@@ -68,7 +71,6 @@ export default {
       import('ee_component/batch_comments/components/summarize_my_review.vue'),
   },
   directives: { GlTooltip },
-  mixins: [glFeatureFlagsMixin()],
   inject: {
     canSummarize: { default: false },
   },
@@ -93,7 +95,7 @@ export default {
   computed: {
     ...mapState(useLegacyDiffs, ['viewDiffsFileByFile', 'projectPath']),
     ...mapState(useBatchComments, ['sortedDrafts', 'draftsCount', 'drawerOpened']),
-    ...mapState(useNotes, ['getNoteableData', 'getNotesData', 'getCurrentUserLastNote']),
+    ...mapVuexGetters(['getNoteableData', 'getNotesData', 'getCurrentUserLastNote']),
     getDrawerHeaderHeight() {
       if (!this.drawerOpened) return '0';
 
@@ -148,7 +150,6 @@ export default {
       'scrollToDraft',
       'setDrawerOpened',
       'publishReview',
-      'publishReviewInBatches',
       'discardDrafts',
       'clearDrafts',
     ]),
@@ -182,11 +183,7 @@ export default {
       try {
         const { note, reviewer_state: reviewerState } = this.noteData;
 
-        if (this.draftsCount > 0 && this.glFeatures.mrReviewBatchSubmit) {
-          await this.publishReviewInBatches(this.noteData);
-        } else {
-          await this.publishReview({ ...this.noteData });
-        }
+        await this.publishReview({ ...this.noteData });
 
         markdownEditorEventHub.$emit(CLEAR_AUTOSAVE_ENTRY_EVENT, this.autosaveKey);
 
@@ -356,7 +353,6 @@ export default {
             type="submit"
             variant="confirm"
             :loading="isSubmitting"
-            class="js-no-auto-disable"
             data-testid="submit-review-button"
           >
             {{ __('Submit review') }}

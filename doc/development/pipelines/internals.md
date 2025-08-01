@@ -198,6 +198,7 @@ that are scoped to a single [configuration keyword](../../ci/yaml/_index.md#job-
 | `.setup-test-env-cache` | Allows a job to use a default `cache` definition suitable for setting up test environment for subsequent Ruby/Rails tasks. |
 | `.ruby-cache` | Allows a job to use a default `cache` definition suitable for Ruby tasks. |
 | `.static-analysis-cache` | Allows a job to use a default `cache` definition suitable for static analysis tasks. |
+| `.ruby-gems-coverage-cache` | Allows a job to use a default `cache` definition suitable for coverage tasks. |
 | `.qa-cache` | Allows a job to use a default `cache` definition suitable for QA tasks. |
 | `.yarn-cache` | Allows a job to use a default `cache` definition suitable for frontend jobs that do a `yarn install`. |
 | `.assets-compile-cache` | Allows a job to use a default `cache` definition suitable for frontend jobs that compile assets. |
@@ -375,7 +376,7 @@ This applies to the parent sections the job extends from as well.
 
 You can just extend the `.fast-no-clone-job`:
 
-**Before**:
+**Before:**
 
 ```yaml
   # Note: No `extends:` is present in the job
@@ -385,7 +386,7 @@ You can just extend the `.fast-no-clone-job`:
       - echo "No need for a git clone!"
 ```
 
-**After**:
+**After:**
 
 ```yaml
   # Note: No `extends:` is present in the job
@@ -408,7 +409,7 @@ For this scenario, you have to:
 1. Extend the `.fast-no-clone-job` as in the first scenario (this will merge the `FILES_TO_DOWNLOAD` variable with the other variables)
 1. Make sure the `before_script` section from `.fast-no-clone-job` is referenced in the `before_script` we use for this job.
 
-**Before**:
+**Before:**
 
 ```yaml
   .base-job:
@@ -423,7 +424,7 @@ For this scenario, you have to:
       - echo "No need for a git clone!"
 ```
 
-**After**:
+**After:**
 
 ```yaml
   .base-job:

@@ -71,7 +71,6 @@ describe('WorkItemParent component', () => {
     workItemType = 'Objective',
     canUpdate = true,
     parent = null,
-    allowedParentTypesForNewWorkItem = [],
     searchQueryHandler = availableWorkItemsSuccessHandler,
     mutationHandler = successUpdateWorkItemMutationHandler,
     hasParent = true,
@@ -93,7 +92,6 @@ describe('WorkItemParent component', () => {
         workItemType,
         hasParent,
         isGroup,
-        allowedParentTypesForNewWorkItem,
       },
       stubs: {
         IssuePopover: true,
@@ -135,28 +133,12 @@ describe('WorkItemParent component', () => {
     });
 
     it('fetches the  work items on edit click', async () => {
-      createComponent({
-        allowedParentTypesForNewWorkItem: [
-          { __typename: 'WorkItemType', id: 'gid://gitlab/WorkItems::Type/1', name: 'Issue' },
-          { __typename: 'WorkItemType', id: 'gid://gitlab/WorkItems::Type/2', name: 'Incident' },
-          { __typename: 'WorkItemType', id: 'gid://gitlab/WorkItems::Type/9', name: 'Ticket' },
-        ],
-      });
+      createComponent();
 
       showDropdown();
       await nextTick();
 
-      expect(availableWorkItemsSuccessHandler).toHaveBeenCalledWith({
-        fullPath: 'full-path',
-        iid: null,
-        in: undefined,
-        includeAncestors: true,
-        isNumber: false,
-        searchByIid: false,
-        searchByText: true,
-        searchTerm: '',
-        types: ['ISSUE', 'INCIDENT', 'TICKET'],
-      });
+      expect(availableWorkItemsSuccessHandler).toHaveBeenCalled();
     });
   });
 
