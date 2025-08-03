@@ -6,7 +6,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
   include ContainerRegistryHelpers
   include ProjectForksHelper
   include ReloadHelpers
-  using RSpec::Parameterized::TableSyntax
 
   let_it_be(:group_sti_name) { Group.sti_name }
   let_it_be(:project_sti_name) { Namespaces::ProjectNamespace.sti_name }
@@ -48,14 +47,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     it { is_expected.to have_one(:deletion_schedule).class_name('Namespaces::DeletionSchedule') }
 
     it do
-      is_expected.to have_one(:namespace_settings_with_ancestors_inherited_settings)
-                       .class_name('NamespaceSetting')
-                       .with_foreign_key('namespace_id')
-                       .with_primary_key('id')
-                       .inverse_of(:namespace)
-    end
-
-    it do
       is_expected.to have_many(:bot_user_details)
                        .class_name('UserDetail')
                        .with_foreign_key(:bot_namespace_id)
@@ -79,6 +70,8 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
   end
 
   shared_examples 'validations called by different namespace types' do |method|
+    using RSpec::Parameterized::TableSyntax
+
     where(:namespace_type, :call_validation) do
       :namespace            | true
       :group                | true
@@ -110,6 +103,8 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     it { is_expected.to validate_numericality_of(:max_artifacts_size).only_integer.is_greater_than(0) }
 
     context 'validating the parent of a namespace' do
+      using RSpec::Parameterized::TableSyntax
+
       where(:parent_type, :child_type, :error) do
         nil                      | ref(:user_sti_name)      | nil
         nil                      | ref(:group_sti_name)     | nil
@@ -184,6 +179,8 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     end
 
     describe 'path validator' do
+      using RSpec::Parameterized::TableSyntax
+
       let_it_be(:parent) { create(:namespace) }
 
       where(:namespace_type, :path, :valid) do
@@ -286,35 +283,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
         end
       end
     end
-
-    describe '#no_conflict_with_organization_user_details' do
-      let!(:user) { create(:user, :with_namespace, organization: organization) }
-      let!(:organization_user_detail) do
-        create(:organization_user_detail, organization: organization, user: user, username: 'test-username')
-      end
-
-      let(:other_organization) { create(:organization) }
-
-      it 'ensures no Organizations::OrganizationUserDetail has username conflicting with path' do
-        namespace = build(:namespace, path: 'test-username', organization: organization)
-
-        expect(namespace).not_to be_valid
-        expect(namespace.errors[:path]).to include('has already been taken')
-      end
-
-      it 'allows conflicting usernames for other organizations' do
-        namespace = build(:namespace, path: 'test-username', organization: other_organization)
-
-        expect(namespace).to be_valid
-      end
-
-      it 'does not check validation unless path has changed' do
-        namespace = create(:namespace)
-
-        expect(namespace).not_to receive(:no_conflict_with_organization_user_details)
-        namespace.update!(two_factor_grace_period: 36)
-      end
-    end
   end
 
   describe "ReferencePatternValidation" do
@@ -359,6 +327,8 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
   end
 
   describe '#to_reference_base' do
+    using RSpec::Parameterized::TableSyntax
+
     let_it_be(:user) { create(:user) }
     let_it_be(:user_namespace) { user.namespace }
 
@@ -994,69 +964,9 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     end
   end
 
-  describe '#archived_ancestor' do
-    let_it_be_with_reload(:root_namespace) { create(:group) }
-    let_it_be_with_reload(:parent_namespace) { create(:group, parent: root_namespace) }
-    let_it_be_with_reload(:child_namespace) { create(:group, parent: parent_namespace) }
-    let_it_be_with_reload(:grandchild_namespace) { create(:group, parent: child_namespace) }
+  describe '#self_or_ancestor_archived?' do
+    using RSpec::Parameterized::TableSyntax
 
-    context 'when no ancestors are archived' do
-      it 'returns nil' do
-        expect(grandchild_namespace.archived_ancestor).to be_nil
-      end
-    end
-
-    context 'when one ancestor is archived' do
-      before do
-        parent_namespace.update!(archived: true)
-      end
-
-      it 'returns the archived ancestor' do
-        expect(grandchild_namespace.archived_ancestor).to eq(parent_namespace)
-      end
-    end
-
-    context 'when multiple ancestors are archived' do
-      before do
-        root_namespace.update!(archived: true)
-        parent_namespace.update!(archived: true)
-      end
-
-      it 'returns the first archived ancestor closest to the descendant' do
-        expect(grandchild_namespace.archived_ancestor).to eq(parent_namespace)
-      end
-    end
-
-    context 'when the namespace itself is archived' do
-      before do
-        grandchild_namespace.update!(archived: true)
-      end
-
-      it 'does not return itself, only ancestors' do
-        expect(grandchild_namespace.archived_ancestor).to be_nil
-      end
-    end
-
-    context 'when namespace has no ancestors' do
-      it 'returns nil for root namespace' do
-        expect(root_namespace.archived_ancestor).to be_nil
-      end
-    end
-
-    context 'with mixed archived and non-archived ancestors' do
-      before do
-        root_namespace.update!(archived: true)
-        # parent_namespace remains non-archived
-        child_namespace.update!(archived: true)
-      end
-
-      it 'returns the first archived ancestor closest to the descendant' do
-        expect(grandchild_namespace.archived_ancestor).to eq(child_namespace)
-      end
-    end
-  end
-
-  describe '#self_or_ancestors_archived?' do
     let(:grandparent) { create(:group) }
     let(:parent) { create(:group, parent: grandparent) }
     let(:namespace) { create(:group, parent: parent) }
@@ -1080,7 +990,7 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
       end
 
       it 'returns the expected result' do
-        expect(namespace.self_or_ancestors_archived?).to eq(expected_result)
+        expect(namespace.self_or_ancestor_archived?).to eq(expected_result)
       end
     end
 
@@ -1089,90 +999,12 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
 
       it 'returns true when archived' do
         root.namespace_settings.update!(archived: true)
-        expect(root.self_or_ancestors_archived?).to eq(true)
+        expect(root.self_or_ancestor_archived?).to eq(true)
       end
 
       it 'returns false when not archived' do
         root.namespace_settings.update!(archived: false)
-        expect(root.self_or_ancestors_archived?).to eq(false)
-      end
-    end
-
-    context 'when namespace_settings_with_ancestors_inherited_settings is loaded' do
-      before do
-        namespace.update!(archived: true)
-        namespace.namespace_settings_with_ancestors_inherited_settings
-      end
-
-      it 'does not execute additional queries' do
-        expect { namespace.self_or_ancestors_archived? }.to match_query_count(0)
-      end
-
-      context 'when namespace_settings is nil' do
-        before do
-          namespace.namespace_settings.destroy!
-          namespace.reload
-          namespace.namespace_settings_with_ancestors_inherited_settings
-        end
-
-        it 'does not raise an error and returns false' do
-          expect { namespace.self_or_ancestors_archived? }.not_to raise_error
-          expect(namespace.self_or_ancestors_archived?).to be false
-        end
-
-        context 'when ancestor is archived' do
-          before do
-            parent.update!(archived: true)
-          end
-
-          it 'does not raise an error and returns true' do
-            expect { namespace.self_or_ancestors_archived? }.not_to raise_error
-            expect(namespace.self_or_ancestors_archived?).to be true
-          end
-        end
-      end
-    end
-  end
-
-  describe '#ancestors_archived?' do
-    let(:grandparent) { create(:group) }
-    let(:parent) { create(:group, parent: grandparent) }
-    let(:namespace) { create(:group, parent: parent) }
-
-    where(:namespace_archived, :parent_archived, :grandparent_archived, :expected_result) do
-      true  | false | false | false
-      true  | false | true  | true
-      true  | true  | false | true
-      true  | true  | true  | true
-      false | true  | true  | true
-      false | true  | false | true
-      false | false | true  | true
-      false | false | false | false
-    end
-
-    with_them do
-      before do
-        namespace.namespace_settings.update!(archived: namespace_archived)
-        parent.namespace_settings.update!(archived: parent_archived)
-        grandparent.namespace_settings.update!(archived: grandparent_archived)
-      end
-
-      it 'returns the expected result' do
-        expect(namespace.ancestors_archived?).to eq(expected_result)
-      end
-    end
-
-    context 'when group has no parent' do
-      let_it_be(:root) { create(:group) }
-
-      it 'returns false when archived' do
-        root.namespace_settings.update!(archived: true)
-        expect(root.ancestors_archived?).to eq(false)
-      end
-
-      it 'returns false when not archived' do
-        root.namespace_settings.update!(archived: false)
-        expect(root.ancestors_archived?).to eq(false)
+        expect(root.self_or_ancestor_archived?).to eq(false)
       end
     end
   end
@@ -1906,6 +1738,21 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     end
   end
 
+  describe ".clean_name" do
+    context "when the name complies with the group name regex" do
+      it "returns the name as is" do
+        valid_name = "Hello - World _ (Hi.)"
+        expect(described_class.clean_name(valid_name)).to eq(valid_name)
+      end
+    end
+
+    context "when the name does not comply with the group name regex" do
+      it "sanitizes the name by replacing all invalid char sequences with a space" do
+        expect(described_class.clean_name("Green'! Test~~~")).to eq("Green Test")
+      end
+    end
+  end
+
   describe ".username_reserved?" do
     subject(:username_reserved) { described_class.username_reserved?(username) }
 
@@ -1944,92 +1791,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
       let(:username) { 'CaPyBaRa' }
 
       it { is_expected.to eq(true) }
-    end
-  end
-
-  describe ".username_reserved_for_organization?" do
-    subject(:username_reserved) { described_class.username_reserved_for_organization?(username, organization) }
-
-    let(:username) { 'capyabra' }
-
-    let_it_be(:user) { create(:user, username: 'capybara', organization: organization) }
-    let_it_be(:group) { create(:group, name: 'capybara-group', organization: organization) }
-    let_it_be(:subgroup) { create(:group, parent: group, name: 'capybara-subgroup') }
-    let_it_be(:project) { create(:project, group: group, name: 'capybara-project') }
-
-    let_it_be(:other_organization) { create(:organization) }
-    let_it_be(:user_other_org) do
-      create(:user, :with_namespace, username: 'other-capybara', organization: other_organization)
-    end
-
-    let_it_be(:group_other_org) { create(:group, path: 'other-capybara-group', organization: other_organization) }
-
-    context 'when given a project name' do
-      let(:username) { 'capyabra-project' }
-
-      it { is_expected.to eq(false) }
-    end
-
-    context 'when given a sub-group name' do
-      let(:username) { 'capybara-subgroup' }
-
-      it { is_expected.to eq(false) }
-    end
-
-    context 'when given a top-level group' do
-      let(:username) { 'capybara-group' }
-
-      it { is_expected.to eq(true) }
-    end
-
-    context 'when given a top-level group in another organization' do
-      let(:username) { 'other-capybara-group' }
-
-      it { is_expected.to eq(false) }
-    end
-
-    context 'when given an existing username' do
-      let(:username) { 'capybara' }
-
-      it { is_expected.to eq(true) }
-    end
-
-    context 'when excluding a particular namespace from the check' do
-      subject(:username_reserved) do
-        described_class.username_reserved_for_organization?(username, organization, excluding: [user.namespace])
-      end
-
-      let(:username) { 'capybara' }
-
-      it { is_expected.to eq(false) }
-    end
-
-    context 'when exclude parameter contains nil values' do
-      subject(:username_reserved) do
-        described_class.username_reserved_for_organization?(username, organization, excluding: [nil, nil])
-      end
-
-      let(:username) { 'capybara' }
-
-      it { is_expected.to eq(true) }
-    end
-
-    context 'when given an existing username in another organization' do
-      let(:username) { 'other-capybara' }
-
-      it { is_expected.to eq(false) }
-    end
-
-    context 'when given a username with varying capitalization' do
-      let(:username) { 'CaPyBaRa' }
-
-      it { is_expected.to eq(true) }
-    end
-
-    context 'when given a username with varying capitalization in another organization' do
-      let(:username) { 'OtHeR-CaPyBaRa' }
-
-      it { is_expected.to eq(false) }
     end
   end
 
@@ -2720,6 +2481,8 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
   end
 
   describe '#closest_setting' do
+    using RSpec::Parameterized::TableSyntax
+
     shared_examples_for 'fetching closest setting' do
       let!(:parent) { create(:group) }
       let!(:group) { create(:group, parent: parent) }
@@ -2772,6 +2535,8 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
   end
 
   describe '#shared_runners_setting' do
+    using RSpec::Parameterized::TableSyntax
+
     where(:shared_runners_enabled, :allow_descendants_override_disabled_shared_runners, :shared_runners_setting) do
       true  | true  | Namespace::SR_ENABLED
       true  | false | Namespace::SR_ENABLED
@@ -2789,6 +2554,8 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
   end
 
   describe '#shared_runners_setting_higher_than?' do
+    using RSpec::Parameterized::TableSyntax
+
     where(:shared_runners_enabled, :allow_descendants_override_disabled_shared_runners, :other_setting, :result) do
       true  | true  | Namespace::SR_ENABLED                    | false
       true  | true  | Namespace::SR_DISABLED_AND_OVERRIDABLE   | true

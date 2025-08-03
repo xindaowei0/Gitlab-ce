@@ -64,7 +64,7 @@ To help identify vulnerabilities of highest severity:
   - **Status**: Confirmed
   - **Activity**: Still detected
   - **Group by**: Severity
-- Prioritize vulnerability analysis of your highest-priority projects - for example, applications
+- Prioritize vulnerability triage on your highest-priority projects - for example, applications
   deployed to customers.
 
 ### Prioritize vulnerabilities that have a solution available
@@ -91,7 +91,7 @@ this information to help analyze a vulnerability.
 
 The following tips may also help you analyze a vulnerability:
 
-- Use [GitLab Duo Vulnerability Explanation](../vulnerabilities/_index.md#vulnerability-explanation)
+- Use [GitLab Duo Vulnerability Explanation](../vulnerabilities/_index.md#explaining-a-vulnerability)
   to help explain the vulnerability and suggest a remediation. Available only for vulnerabilities
   detected by SAST.
 - Use [security training](../vulnerabilities/_index.md#view-security-training-for-a-vulnerability)
