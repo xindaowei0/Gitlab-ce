@@ -16,7 +16,7 @@ GitLab provides a way to push update messages to an irker server. After you conf
 the integration, each push to a project triggers the integration to send data directly
 to the irker server.
 
-See also the [irker integration API documentation](../../../api/project_integrations.md).
+See also the [irker integration API documentation](../../../api/integrations.md).
 
 For more information, see the [irker project homepage](https://gitlab.com/esr/irker).
 
@@ -49,7 +49,7 @@ network. For more details, read
 ## Complete these steps in GitLab
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **Integrations**.
+1. Select **Settings > Integrations**.
 1. Select **irker (IRC gateway)**.
 1. Ensure that the **Active** toggle is enabled.
 1. Optional. Under **Server host**, enter the server host address where `irkerd` runs. If empty,
