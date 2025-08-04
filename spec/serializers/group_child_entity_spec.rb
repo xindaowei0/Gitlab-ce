@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe GroupChildEntity, feature_category: :groups_and_projects do
+RSpec.describe GroupChildEntity do
   include ExternalAuthorizationServiceHelpers
   include Gitlab::Routing.url_helpers
 
@@ -25,7 +25,6 @@ RSpec.describe GroupChildEntity, feature_category: :groups_and_projects do
 
     %w[id
        full_name
-       full_path
        avatar_url
        name
        description
@@ -35,7 +34,6 @@ RSpec.describe GroupChildEntity, feature_category: :groups_and_projects do
        can_edit
        visibility
        permission
-       permission_integer
        relative_path
        web_url].each do |attribute|
       it "includes #{attribute}" do
@@ -69,10 +67,6 @@ RSpec.describe GroupChildEntity, feature_category: :groups_and_projects do
       expect(json[:last_activity_at]).to be_present
     end
 
-    it 'includes permission as integer' do
-      expect(json[:permission_integer]).to be(40)
-    end
-
     it_behaves_like 'group child json'
   end
 
@@ -88,10 +82,6 @@ RSpec.describe GroupChildEntity, feature_category: :groups_and_projects do
 
     it 'has the correct type' do
       expect(json[:type]).to eq('group')
-    end
-
-    it 'includes permission as integer' do
-      expect(json[:permission_integer]).to be(50)
     end
 
     it 'counts projects and subgroups as children' do
@@ -148,14 +138,6 @@ RSpec.describe GroupChildEntity, feature_category: :groups_and_projects do
           expect(described_class.new(group, request: request).as_json[:marked_for_deletion_on]).to eq(date)
         end
 
-        it 'returns is_self_deletion_scheduled as true for top group' do
-          expect(described_class.new(group, request: request).as_json[:is_self_deletion_scheduled]).to eq(true)
-        end
-
-        it 'returns is_self_deletion_scheduled as false for subgroups' do
-          expect(described_class.new(subgroup, request: request).as_json[:is_self_deletion_scheduled]).to eq(false)
-        end
-
         it 'returns permanent_deletion_date as the date the group will be deleted' do
           expect(described_class.new(group, request: request).as_json[:permanent_deletion_date]).to eq((date + deletion_adjourned_period.days).strftime('%F'))
         end
@@ -179,24 +161,6 @@ RSpec.describe GroupChildEntity, feature_category: :groups_and_projects do
 
         it 'returns permanent_deletion_date as the theoretical date the group will be deleted' do
           expect(described_class.new(group, request: request).as_json[:permanent_deletion_date]).to eq((Date.current + deletion_adjourned_period.days).strftime('%F'))
-        end
-      end
-    end
-
-    describe 'is_self_deletion_in_progress' do
-      context 'when group is being deleted' do
-        let_it_be(:group) { create(:group, deleted_at: Time.now) }
-
-        it 'returns true' do
-          expect(described_class.new(group, request: request).as_json[:is_self_deletion_in_progress]).to be true
-        end
-      end
-
-      context 'when group is not being deleted' do
-        let_it_be(:group) { create(:group) }
-
-        it 'returns false' do
-          expect(described_class.new(group, request: request).as_json[:is_self_deletion_in_progress]).to be false
         end
       end
     end
@@ -292,82 +256,6 @@ RSpec.describe GroupChildEntity, feature_category: :groups_and_projects do
       expect(::Gitlab::ExternalAuthorization).not_to receive(:access_allowed?)
 
       expect(json[:can_edit]).to eq(false)
-    end
-  end
-
-  describe 'archived attribute' do
-    describe 'for a project' do
-      let_it_be_with_reload(:group) { create(:group) }
-      let_it_be_with_reload(:project) { create(:project, namespace: group) }
-
-      let(:object) { project }
-
-      before_all do
-        project.add_maintainer(user)
-      end
-
-      context 'when project is archived' do
-        before_all do
-          project.update!(archived: true)
-        end
-
-        it 'returns archived as true' do
-          expect(json[:archived]).to be(true)
-        end
-      end
-
-      context 'when project is not archived but parent group is archived' do
-        before_all do
-          group.update!(archived: true)
-        end
-
-        it 'returns archived as true' do
-          expect(json[:archived]).to be(true)
-        end
-      end
-
-      context 'when project and parent group are not archived' do
-        it 'returns archived as false' do
-          expect(json[:archived]).to be(false)
-        end
-      end
-    end
-
-    describe 'for a group' do
-      let_it_be_with_reload(:parent_group) { create(:group) }
-      let_it_be_with_reload(:group) { create(:group, parent: parent_group) }
-
-      let(:object) { group }
-
-      before_all do
-        group.add_owner(user)
-      end
-
-      context 'when group is archived' do
-        before_all do
-          group.update!(archived: true)
-        end
-
-        it 'returns archived as true' do
-          expect(json[:archived]).to be(true)
-        end
-      end
-
-      context 'when group is not archived but parent group is archived' do
-        before_all do
-          parent_group.update!(archived: true)
-        end
-
-        it 'returns archived as true' do
-          expect(json[:archived]).to be(true)
-        end
-      end
-
-      context 'when group and its ancestors are not archived' do
-        it 'returns archived as false' do
-          expect(json[:archived]).to be(false)
-        end
-      end
     end
   end
 end

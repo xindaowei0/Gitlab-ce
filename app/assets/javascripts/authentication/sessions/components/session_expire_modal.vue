@@ -1,9 +1,9 @@
 <script>
 import { GlModal } from '@gitlab/ui';
 import { uniqueId } from 'lodash';
-import { refreshCurrentPage, visitUrl } from '~/lib/utils/url_utility';
+import { visitUrl } from '~/lib/utils/url_utility';
 import { __ } from '~/locale';
-import { INTERVAL_SESSION_MODAL, BROADCAST_CHANNEL } from '../constants';
+import { INTERVAL_SESSION_MODAL } from '../constants';
 
 export default {
   components: {
@@ -20,8 +20,7 @@ export default {
     },
     signInUrl: {
       type: String,
-      default: null,
-      required: false,
+      required: true,
     },
     title: {
       type: String,
@@ -30,29 +29,17 @@ export default {
   },
   data() {
     return {
-      broadcastChannel: null,
       intervalId: null,
       modalId: uniqueId('expire-session-modal-'),
       showModal: false,
-      timeout: this.sessionTimeout,
     };
   },
-  computed: {
-    reload() {
-      const text = this.signInUrl ? __('Sign in') : __('Reload page');
-      return { text };
-    },
-  },
   async created() {
-    this.broadcastChannel = new BroadcastChannel(BROADCAST_CHANNEL);
-    this.broadcastChannel.postMessage(this.timeout);
-    this.broadcastChannel.addEventListener('message', this.reset);
-    this.setEvents();
+    this.intervalId = setInterval(this.checkStatus, INTERVAL_SESSION_MODAL);
+    document.addEventListener('visibilitychange', this.onDocumentVisible);
   },
   beforeDestroy() {
     this.clearEvents();
-    this.broadcastChannel.removeEventListener('message', this.reset);
-    this.broadcastChannel.close();
   },
   methods: {
     clearEvents() {
@@ -63,16 +50,9 @@ export default {
       }
     },
     checkStatus() {
-      if (Date.now() >= this.timeout) {
+      if (Date.now() >= this.sessionTimeout) {
         this.showModal = true;
         this.clearEvents();
-      }
-    },
-    goTo() {
-      if (this.signInUrl) {
-        visitUrl(this.signInUrl);
-      } else {
-        refreshCurrentPage();
       }
     },
     onDocumentVisible() {
@@ -80,20 +60,11 @@ export default {
         this.checkStatus();
       }
     },
-    /** @param {MessageEvent} event */
-    reset(event) {
-      this.timeout = event.data;
-      if (!this.intervalId) {
-        this.showModal = false;
-        this.setEvents();
-      }
-    },
-    setEvents() {
-      this.intervalId = setInterval(this.checkStatus, INTERVAL_SESSION_MODAL);
-      this.checkStatus();
-      document.addEventListener('visibilitychange', this.onDocumentVisible);
+    goTo() {
+      visitUrl(this.signInUrl);
     },
   },
+  reload: { text: __('Sign in') },
   cancel: { text: __('Cancel') },
 };
 </script>
@@ -103,7 +74,7 @@ export default {
     v-model="showModal"
     :modal-id="modalId"
     :title="title"
-    :action-primary="reload"
+    :action-primary="$options.reload"
     :action-cancel="$options.cancel"
     aria-live="assertive"
     @primary="goTo"

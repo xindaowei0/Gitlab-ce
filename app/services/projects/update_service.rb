@@ -37,6 +37,12 @@ module Projects
       update_project!
       after_update
 
+      if Feature.enabled?(:destroy_fork_network_on_archive, project) &&
+          project.previous_changes[:archived] == [false, true]
+
+        UnlinkForkService.new(project, current_user).execute
+      end
+
       success
     rescue ActiveRecord::ActiveRecordError
       update_failed!
@@ -328,7 +334,36 @@ module Projects
     end
 
     def publish_events
+      publish_project_archived_event
+      publish_project_attributed_changed_event
       publish_project_features_changed_event
+    end
+
+    def publish_project_archived_event
+      return unless project.archived_previously_changed?
+
+      event = Projects::ProjectArchivedEvent.new(data: {
+        project_id: @project.id,
+        namespace_id: @project.namespace_id,
+        root_namespace_id: @project.root_namespace.id
+      })
+
+      Gitlab::EventStore.publish(event)
+    end
+
+    def publish_project_attributed_changed_event
+      changes = @project.previous_changes
+
+      return if changes.blank?
+
+      event = Projects::ProjectAttributesChangedEvent.new(data: {
+        project_id: @project.id,
+        namespace_id: @project.namespace_id,
+        root_namespace_id: @project.root_namespace.id,
+        attributes: changes.keys
+      })
+
+      Gitlab::EventStore.publish(event)
     end
 
     def publish_project_features_changed_event

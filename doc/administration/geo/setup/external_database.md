@@ -24,7 +24,7 @@ in case a Geo site has to be rebuilt.
 
 {{< alert type="note" >}}
 
-If you're using GitLab Geo, we strongly recommend running instances installed by using the Linux package or using
+If you’re using GitLab Geo, we strongly recommend running instances installed by using the Linux package or using
 [validated cloud-managed instances](../../reference_architectures/_index.md#recommended-cloud-providers-and-services),
 as we actively develop and test based on those.
 We cannot guarantee compatibility with other external databases.
@@ -238,7 +238,7 @@ Create and configure the tracking database in your PostgreSQL instance:
 1. Set up PostgreSQL according to the
    [database requirements document](../../../install/requirements.md#postgresql).
 1. Set up a `gitlab_geo` user with a password of your choice, create the `gitlabhq_geo_production` database, and make the user an owner of the database.
-   You can see an example of this setup in the [self-compiled installation documentation](../../../install/self_compiled/_index.md#7-database).
+   You can see an example of this setup in the [self-compiled installation documentation](../../../install/installation.md#7-database).
 1. If you are **not** using a cloud-managed PostgreSQL database, ensure that your secondary
    site can communicate with your tracking database by manually changing the
    `pg_hba.conf` that is associated with your tracking database.
