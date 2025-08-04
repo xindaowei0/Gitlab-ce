@@ -6,7 +6,7 @@ class GroupChildEntity < Grape::Entity
   include MarkupHelper
   include Namespaces::DeletableHelper
 
-  expose :id, :name, :description, :visibility, :full_name, :full_path,
+  expose :id, :name, :description, :visibility, :full_name,
     :created_at, :updated_at, :avatar_url
 
   expose :type do |instance|
@@ -35,10 +35,6 @@ class GroupChildEntity < Grape::Entity
     membership&.human_access
   end
 
-  expose :permission_integer do |instance|
-    membership&.access_level
-  end
-
   expose :marked_for_deletion_on
 
   # It is always enabled since 18.0
@@ -51,9 +47,7 @@ class GroupChildEntity < Grape::Entity
   # Project only attributes
   expose :last_activity_at, if: ->(instance) { project? }
 
-  expose :star_count, if: ->(_instance, _options) { project? }
-
-  expose :self_or_ancestors_archived?, as: :archived
+  expose :star_count, :archived, if: ->(_instance, _options) { project? }
 
   # Group only attributes
   expose :children_count, :parent_id, unless: ->(_instance, _options) { project? }
@@ -96,12 +90,6 @@ class GroupChildEntity < Grape::Entity
   expose :marked_for_deletion do |instance| # rubocop:disable Style/SymbolProc -- Avoid a `ArgumentError: wrong number of arguments (given 1, expected 0)` error
     instance.scheduled_for_deletion_in_hierarchy_chain?
   end
-
-  # For both group and project
-  expose :self_deletion_in_progress?, as: :is_self_deletion_in_progress
-
-  # For both group and project
-  expose :self_deletion_scheduled?, as: :is_self_deletion_scheduled
 
   private
 

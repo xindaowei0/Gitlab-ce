@@ -73,22 +73,26 @@ RSpec.describe ContainerRegistry::Protection::UpdateTagRuleService, '#execute', 
     end
   end
 
-  context 'with invalid params', unless: Gitlab.ee? do
+  context 'with invalid params' do
     using RSpec::Parameterized::TableSyntax
 
     where(:params_invalid, :message_expected) do
       { tag_name_pattern: '' }      | ["Tag name pattern can't be blank"]
       { tag_name_pattern: '*' }     | ['Tag name pattern not valid RE2 syntax: no argument for repetition operator: *']
-      { minimum_access_level_for_delete: nil }  | ['Access levels should both be present']
-      { minimum_access_level_for_push: nil }    | ['Access levels should both be present']
+      { minimum_access_level_for_delete: nil }  | ['Access levels should either both be present or both be nil']
+      { minimum_access_level_for_push: nil }    | ['Access levels should either both be present or both be nil']
       { minimum_access_level_for_delete: 1000 } | "'1000' is not a valid minimum_access_level_for_delete"
       { minimum_access_level_for_push: 1000 }   | "'1000' is not a valid minimum_access_level_for_push"
     end
 
     with_them do
-      let(:params) { super().merge(params_invalid) }
+      let(:params) do
+        super().merge(params_invalid)
+      end
 
       it_behaves_like 'an erroneous service response', message: params[:message_expected]
+
+      it { is_expected.to have_attributes message: message_expected }
     end
   end
 
@@ -168,5 +172,13 @@ RSpec.describe ContainerRegistry::Protection::UpdateTagRuleService, '#execute', 
 
     it_behaves_like 'an erroneous service response',
       message: 'GitLab container registry API not supported'
+  end
+
+  context 'when the rule is immutable' do
+    let_it_be(:container_protection_tag_rule) do
+      create(:container_registry_protection_tag_rule, :immutable, project: project, tag_name_pattern: 'a')
+    end
+
+    it_behaves_like 'an erroneous service response', message: 'Operation not allowed'
   end
 end

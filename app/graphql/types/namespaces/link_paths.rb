@@ -52,7 +52,7 @@ module Types
         fallback_value: nil
 
       field :new_comment_template,
-        [Types::Namespaces::LinkPaths::CommentTemplateType],
+        GraphQL::Types::String,
         null: true,
         description: 'Namespace new_comment_template_paths.',
         fallback_value: nil
