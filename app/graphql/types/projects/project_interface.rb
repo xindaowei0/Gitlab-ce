@@ -32,6 +32,9 @@ module Types
       field :full_path, GraphQL::Types::ID,
         null: true,
         description: 'Full path of the project.'
+      field :group, 'Types::GroupType',
+        null: true,
+        description: 'Group of the project.'
       field :id, GraphQL::Types::ID, null: true,
         description: 'ID of the project.'
       field :name, GraphQL::Types::String,
@@ -40,9 +43,22 @@ module Types
       field :name_with_namespace, GraphQL::Types::String,
         null: true,
         description: 'Name of the project including the namespace.'
+      field :path, GraphQL::Types::String,
+        null: true,
+        description: 'Path of the project.'
+      field :repository, Types::RepositoryType,
+        null: true,
+        description: 'Git repository of the project.'
+      field :user_permissions, Types::PermissionTypes::Project,
+        description: 'Permissions for the current user on the project.',
+        null: true,
+        method: :itself
       field :web_url, GraphQL::Types::String,
         null: true,
         description: 'Web URL of the project.'
+      field :visibility, GraphQL::Types::String,
+        null: true,
+        description: 'Visibility of the project.'
 
       def self.resolve_type(_object, _context)
         ::Types::ProjectType
