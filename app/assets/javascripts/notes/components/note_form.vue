@@ -136,7 +136,7 @@ export default {
   },
   computed: {
     ...mapState(useNotes, [
-      'getDiscussionCurrentUserLastNote',
+      'getDiscussionLastNote',
       'getNoteableData',
       'getNotesDataByProp',
       'getUserDataByProp',
@@ -215,7 +215,13 @@ export default {
       return !this.updatedNoteBody.length || this.isSubmitting;
     },
     isInternalNote() {
-      return this.discussion.confidential;
+      return this.discussionNote.internal || this.discussion.confidential;
+    },
+    discussionNote() {
+      const discussionNote = this.discussion.id
+        ? this.getDiscussionLastNote(this.discussion)
+        : this.note;
+      return discussionNote || {};
     },
     canSuggest() {
       return (
@@ -273,7 +279,7 @@ export default {
     },
     editMyLastNote() {
       if (this.updatedNoteBody === '') {
-        const lastNoteInDiscussion = this.getDiscussionCurrentUserLastNote(this.discussion);
+        const lastNoteInDiscussion = this.getDiscussionLastNote(this.discussion);
 
         if (lastNoteInDiscussion) {
           eventHub.$emit('enterEditMode', {
@@ -293,7 +299,7 @@ export default {
       }
     },
     updatePlaceholder() {
-      this.formFieldProps.placeholder = this.isInternalNote
+      this.formFieldProps.placeholder = this.discussionNote?.internal
         ? this.$options.i18n.bodyPlaceholderInternal
         : this.$options.i18n.bodyPlaceholder;
     },
@@ -392,7 +398,7 @@ export default {
     <div class="flash-container"></div>
     <form :data-line-code="lineCode" class="edit-note common-note-form js-quick-submit gfm-form">
       <comment-field-layout
-        :is-internal-note="isInternalNote"
+        :is-internal-note="discussionNote.internal"
         :note="updatedNoteBody"
         :noteable-data="getNoteableData"
       >
@@ -403,6 +409,7 @@ export default {
           :markdown-docs-path="markdownDocsPath"
           :code-suggestions-config="codeSuggestionsConfig"
           :help-page-path="helpPagePath"
+          :note="discussionNote"
           :noteable-type="noteableType"
           :form-field-props="formFieldProps"
           :autosave-key="autosaveKey"
