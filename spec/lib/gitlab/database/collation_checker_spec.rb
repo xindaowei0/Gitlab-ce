@@ -10,7 +10,6 @@ RSpec.describe Gitlab::Database::CollationChecker, feature_category: :database d
 
     it 'instantiates the class and calls run' do
       instance = instance_double(described_class)
-      result = { 'collation_mismatches' => [], 'corrupted_indexes' => [] }
 
       expect(Gitlab::Database::EachDatabase).to receive(:each_connection)
         .with(only: database_name)
@@ -19,7 +18,7 @@ RSpec.describe Gitlab::Database::CollationChecker, feature_category: :database d
       expect(described_class).to receive(:new)
         .with(connection, database_name, logger)
         .and_return(instance)
-      expect(instance).to receive(:run).and_return(result)
+      expect(instance).to receive(:run)
 
       described_class.run(database_name: database_name, logger: logger)
     end
@@ -40,138 +39,135 @@ RSpec.describe Gitlab::Database::CollationChecker, feature_category: :database d
           allow(connection).to receive(:select_all)
             .with(described_class::COLLATION_VERSION_MISMATCH_QUERY)
             .and_return(empty_results)
-
-          allow(checker).to receive_messages(
-            transform_indexes_to_spot_check: []
-          )
         end
 
-        it 'logs a success message and returns no mismatches or corrupted indexes' do
+        it 'logs a success message and returns no mismatches' do
           expect(logger).to receive(:info).with("Checking for PostgreSQL collation mismatches on main database...")
-          expect(logger).to receive(:info).with("Found 0 indexes to corruption spot check.")
-          expect(logger).to receive(:info).with(
-            "No indexes found for corruption spot check."
-          )
+          expect(logger).to receive(:info).with("No collation mismatches detected on main.")
 
           result = checker.run
 
-          expect(result).to eq({ 'collation_mismatches' => [], 'corrupted_indexes' => [] })
+          expect(result).to eq({ mismatches_found: false, affected_indexes: [] })
         end
       end
 
-      context 'when collation mismatches exist but no indexes are corrupted' do
-        let(:expected_mismatches) do
-          [{ 'collation_name' => 'en_US.utf8', 'stored_version' => '1.2.3', 'actual_version' => '1.2.4' }]
-        end
-
+      context 'when collation mismatches exist but no indexes are affected' do
         let(:mismatches) do
           instance_double(
             ActiveRecord::Result,
-            to_a: expected_mismatches
+            to_a: [{ 'collation_name' => 'en_US.utf8', 'stored_version' => '1.2.3', 'actual_version' => '1.2.4' }]
           )
         end
 
+        let(:empty_affected) { instance_double(ActiveRecord::Result, to_a: []) }
+
         before do
-          allow(checker).to receive_messages(
-            transform_indexes_to_spot_check: ['test_index'],
-            identify_corrupted_indexes: []
-          )
+          allow(connection).to receive(:quote)
+            .with('en_US.utf8')
+            .and_return("'en_US.utf8'")
+
           allow(connection).to receive(:select_all)
             .with(described_class::COLLATION_VERSION_MISMATCH_QUERY)
             .and_return(mismatches)
+
+          allow(connection).to receive(:select_all)
+            .with(/SELECT DISTINCT.*FROM.*pg_collation.*WHERE.*collname IN \('en_US.utf8'\)/m)
+            .and_return(empty_affected)
         end
 
-        it 'logs warnings about mismatches but reports no corrupted indexes' do
+        it 'logs warnings about mismatches but reports no affected indexes' do
           expect(logger).to receive(:info).with("Checking for PostgreSQL collation mismatches on main database...")
-          expect(logger).to receive(:warn).with("Collation mismatches detected on main database!")
+          expect(logger).to receive(:warn).with("⚠️ COLLATION MISMATCHES DETECTED on main database!")
           expect(logger).to receive(:warn).with("1 collation(s) have version mismatches:")
           expect(logger).to receive(:warn).with("  - en_US.utf8: stored=1.2.3, actual=1.2.4")
-
-          expect(logger).to receive(:info).with(
-            "No corrupted indexes detected."
-          )
+          expect(logger).to receive(:info).with("No indexes appear to be affected by the collation mismatches.")
 
           result = checker.run
 
-          expect(result).to eq({
-            'collation_mismatches' => expected_mismatches,
-            'corrupted_indexes' => []
-          })
+          expect(result).to eq({ mismatches_found: true, affected_indexes: [] })
         end
       end
 
-      context 'when both collation mismatches and corrupted indexes are found' do
+      context 'when collation mismatches exist and indexes are affected (mock version)' do
         let(:mismatches) do
-          [{ 'collation_name' => 'en_US.utf8', 'stored_version' => '1.2.3', 'actual_version' => '1.2.4' }]
+          instance_double(
+            ActiveRecord::Result,
+            to_a: [{ 'collation_name' => 'en_US.utf8', 'stored_version' => '1.2.3', 'actual_version' => '1.2.4' }]
+          )
         end
 
-        let(:indexes) do
-          [
-            {
-              'table_name' => 'users',
-              'index_name' => 'index_users_on_username'
-            }
-          ]
-        end
-
-        let(:corrupted_indexes) do
-          [
-            {
-              'index_name' => 'index_users_on_username',
-              'table_name' => 'users',
-              'affected_columns' => 'username',
-              'is_unique' => true,
-              'size_bytes' => 987654,
-              'corruption_types' => ['duplicates'],
-              'needs_deduplication' => true
-            }
-          ]
+        let(:affected_indexes) do
+          instance_double(
+            ActiveRecord::Result,
+            to_a: [
+              {
+                'table_name' => 'projects',
+                'index_name' => 'index_projects_on_name',
+                'affected_columns' => 'name',
+                'index_type' => 'btree',
+                'is_unique' => 't'
+              },
+              {
+                'table_name' => 'users',
+                'index_name' => 'index_users_on_username',
+                'affected_columns' => 'username',
+                'index_type' => 'btree',
+                'is_unique' => 'f'
+              }
+            ]
+          )
         end
 
         before do
-          allow(checker).to receive_messages(
-            check_collation_mismatches: mismatches,
-            transform_indexes_to_spot_check: indexes,
-            identify_corrupted_indexes: corrupted_indexes
-          )
+          allow(connection).to receive(:select_all)
+            .with(described_class::COLLATION_VERSION_MISMATCH_QUERY)
+            .and_return(mismatches)
+
+          allow(connection).to receive(:quote)
+            .with('en_US.utf8')
+            .and_return("'en_US.utf8'")
+
+          allow(connection).to receive(:select_all)
+            .with(/SELECT DISTINCT.*FROM.*pg_collation.*WHERE.*collname IN \('en_US.utf8'\)/m)
+            .and_return(affected_indexes)
         end
 
         it 'logs warnings and provides remediation guidance' do
           # Test basic detection
           expect(logger).to receive(:info).with("Checking for PostgreSQL collation mismatches on main database...")
-          expect(logger).to receive(:info).with("Found 1 indexes to corruption spot check.")
+          expect(logger).to receive(:warn).with("⚠️ COLLATION MISMATCHES DETECTED on main database!")
+          expect(logger).to receive(:warn).with("1 collation(s) have version mismatches:")
+          expect(logger).to receive(:warn).with("  - en_US.utf8: stored=1.2.3, actual=1.2.4")
 
-          # Test corrupted indexes are identified
-          expect(logger).to receive(:warn).with("1 corrupted indexes detected!")
+          # Test affected indexes are listed
           expect(logger).to receive(:warn).with("Affected indexes that need to be rebuilt:")
-
-          # Test index details are logged
-          expect(logger).to receive(:warn).with("  - index_users_on_username on table users")
-          expect(logger).to receive(:warn).with("    • Issues detected: duplicates")
+          expect(logger).to receive(:warn).with("  - index_projects_on_name (btree) on table projects")
+          expect(logger).to receive(:warn).with("    • Affected columns: name")
+          expect(logger).to receive(:warn).with("    • Type: UNIQUE")
+          expect(logger).to receive(:warn).with("  - index_users_on_username (btree) on table users")
           expect(logger).to receive(:warn).with("    • Affected columns: username")
-          expect(logger).to receive(:warn).with("    • Needs deduplication: Yes")
+          expect(logger).to receive(:warn).with("    • Type: NON-UNIQUE")
 
           # Test remediation header
           expect(logger).to receive(:warn).with("\nREMEDIATION STEPS:")
           expect(logger).to receive(:warn).with("1. Put GitLab into maintenance mode")
           expect(logger).to receive(:warn).with("2. Run the following SQL commands:")
 
-          # Test duplicate entry fixes
-          expect(logger).to receive(:warn).with("\n# Step 1: Fix duplicate entries in unique indexes")
+          # Test duplicate entry checks
+          expect(logger).to receive(:warn).with("\n# Step 1: Check for duplicate entries in unique indexes")
           expect(logger).to receive(:warn).with(
-            "-- Fix duplicates in users (unique index: index_users_on_username)"
+            "-- Check for duplicates in projects (unique index: index_projects_on_name)"
           )
-          expect(logger).to receive(:warn) do |message|
-            expect(message).to include(
-              'SELECT', 'username', 'COUNT(*)', 'FROM users', 'GROUP BY username', 'HAVING COUNT(*) > 1'
-            )
-          end
-          expect(logger).to receive(:warn).with(/\n# Use gitlab:db:deduplicate_tags or similar tasks/)
+          expect(logger).to receive(:warn).with(
+            /SELECT name, COUNT\(\*\), ARRAY_AGG\(id\) FROM projects GROUP BY name HAVING COUNT\(\*\) > 1 LIMIT 1;/
+          )
+          expect(logger).to receive(:warn).with(/\n# If duplicates exist/)
 
           # Test index rebuild commands
           expect(logger).to receive(:warn).with("\n# Step 2: Rebuild affected indexes")
           expect(logger).to receive(:warn).with("# Option A: Rebuild individual indexes with minimal downtime:")
-          expect(logger).to receive(:warn).with("REINDEX INDEX CONCURRENTLY index_users_on_username;")
+          expect(logger).to receive(:warn).with("REINDEX INDEX index_projects_on_name CONCURRENTLY;")
+          expect(logger).to receive(:warn).with("REINDEX INDEX index_users_on_username CONCURRENTLY;")
           expect(logger).to receive(:warn).with(
             "\n# Option B: Alternatively, rebuild all indexes at once (requires downtime):"
           )
@@ -190,8 +186,61 @@ RSpec.describe Gitlab::Database::CollationChecker, feature_category: :database d
 
           result = checker.run
 
-          expect(result['collation_mismatches']).to eq(mismatches)
-          expect(result['corrupted_indexes']).to eq(corrupted_indexes)
+          expect(result).to include(mismatches_found: true)
+          expect(result[:affected_indexes]).to eq(affected_indexes.to_a)
+        end
+      end
+
+      context 'when there is an error checking for mismatches' do
+        before do
+          allow(connection).to receive(:select_all)
+            .with(described_class::COLLATION_VERSION_MISMATCH_QUERY)
+            .and_raise(ActiveRecord::StatementInvalid, 'test error')
+        end
+
+        it 'logs the error and returns no mismatches' do
+          expect(logger).to receive(:info).with("Checking for PostgreSQL collation mismatches on main database...")
+          expect(logger).to receive(:error).with("Error checking collation mismatches: test error")
+
+          result = checker.run
+
+          expect(result).to eq({ mismatches_found: false, affected_indexes: [] })
+        end
+      end
+
+      context 'when there is an error finding affected indexes' do
+        let(:mismatches) do
+          instance_double(
+            ActiveRecord::Result,
+            to_a: [{ 'collation_name' => 'en_US.utf8', 'stored_version' => '1.2.3', 'actual_version' => '1.2.4' }]
+          )
+        end
+
+        before do
+          allow(connection).to receive(:select_all)
+            .with(described_class::COLLATION_VERSION_MISMATCH_QUERY)
+            .and_return(mismatches)
+
+          allow(connection).to receive(:quote)
+            .with('en_US.utf8')
+            .and_return("'en_US.utf8'")
+
+          allow(connection).to receive(:select_all)
+            .with(/SELECT DISTINCT.*FROM.*pg_collation.*WHERE.*collname IN \('en_US.utf8'\)/m)
+            .and_raise(ActiveRecord::StatementInvalid, 'test error')
+        end
+
+        it 'logs the error and returns only mismatches' do
+          expect(logger).to receive(:info).with("Checking for PostgreSQL collation mismatches on main database...")
+          expect(logger).to receive(:warn).with("⚠️ COLLATION MISMATCHES DETECTED on main database!")
+          expect(logger).to receive(:warn).with("1 collation(s) have version mismatches:")
+          expect(logger).to receive(:warn).with("  - en_US.utf8: stored=1.2.3, actual=1.2.4")
+          expect(logger).to receive(:error).with("Error finding affected indexes: test error")
+
+          result = checker.run
+
+          expect(result).to include(mismatches_found: true)
+          expect(result[:affected_indexes]).to eq([])
         end
       end
     end
@@ -214,44 +263,34 @@ RSpec.describe Gitlab::Database::CollationChecker, feature_category: :database d
         ).first
       end
 
-      let(:stub_spot_check_hash) do
-        {
-          database_name => {
-            table_name => [index_name]
-          }
-        }
-      end
-
       before do
         skip 'C collation not found in database' unless c_collation_info
 
-        # Make sure any existing test tables are cleaned up
-        connection.execute("DROP TABLE IF EXISTS #{table_name} CASCADE;")
-
-        # Create test table with TWO columns using C collation
+        # Create test table with a column using C collation
         connection.execute(<<~SQL)
           CREATE TABLE #{table_name} (
             id serial PRIMARY KEY,
-            test_col varchar(255) COLLATE "#{c_collation}" NULL,
-            test_col2 varchar(255) COLLATE "#{c_collation}" NULL
+            test_col varchar(255) COLLATE "#{c_collation}" NOT NULL
           );
         SQL
 
-        # Create a regular non-unique index
+        # Create an index on the collated column
         connection.execute(<<~SQL)
-          CREATE INDEX #{index_name} ON #{table_name} (test_col, test_col2);
-        SQL
-        connection.execute(<<~SQL)
-          INSERT INTO #{table_name} (test_col, test_col2) VALUES ('value1', 'valueA');
-          INSERT INTO #{table_name} (test_col, test_col2) VALUES ('value1', NULL);
-          INSERT INTO #{table_name} (test_col, test_col2) VALUES (NULL, 'valueA');
+          CREATE INDEX #{index_name} ON #{table_name} (test_col);
         SQL
 
-        stub_const("#{described_class}::INDEXES_TO_SPOT_CHECK", stub_spot_check_hash)
+        # Insert test data
+        connection.execute(<<~SQL)
+          INSERT INTO #{table_name} (test_col) VALUES ('value1');
+        SQL
       end
 
-      it 'detects collation mismatches' do
-        allow(checker).to receive(:check_collation_mismatches) do
+      after do
+        connection.execute("DROP TABLE IF EXISTS #{table_name} CASCADE;")
+      end
+
+      it 'detects collation mismatch and finds affected index' do
+        allow(checker).to receive(:mismatched_collations) do
           # Create a modified query to simulate actual version being different
           modified_query = described_class::COLLATION_VERSION_MISMATCH_QUERY
             .gsub('collversion', "'123.456'")
@@ -260,51 +299,32 @@ RSpec.describe Gitlab::Database::CollationChecker, feature_category: :database d
           connection.select_all(modified_query).to_a
         end
 
+        # Run the checker with our mocked version mismatch
         result = checker.run
 
-        collation_mismatches = result['collation_mismatches']
-        expect(collation_mismatches).to be_kind_of(Array)
-        expect(collation_mismatches.pluck('collation_name')).to include(c_collation)
-        expect(result['corrupted_indexes']).to eq([])
-      end
+        # Verify we found mismatches
+        expect(result[:mismatches_found]).to be true
 
-      context 'with duplicates corruption' do
-        before do
-          # Insert test data with duplicates
-          connection.execute(<<~SQL)
-          INSERT INTO #{table_name} (test_col, test_col2) VALUES ('value1', 'valueA');
-          INSERT INTO #{table_name} (test_col, test_col2) VALUES ('value1', NULL); -- duplicate on col2 NULL
-          INSERT INTO #{table_name} (test_col, test_col2) VALUES (NULL, 'valueA'); -- duplciate on col1 NULL
-          SQL
+        # Verify we found affected indexes
+        expect(result[:affected_indexes]).not_to be_empty
 
-          # For unique count check, we need to mock fetch_index_info as our index is not real unique
-          allow(checker).to receive(:fetch_index_info).and_return([
-            {
-              'table_name' => table_name,
-              'index_name' => index_name,
-              'affected_columns' => 'test_col, test_col2',
-              'is_unique' => 't',
-              'size_bytes' => 8192
-            }
-          ])
+        # Verify we found our test table index
+        test_indexes = result[:affected_indexes].select { |idx| idx['table_name'] == table_name }
+
+        expect(test_indexes).not_to be_empty, "Expected to find test table index but found none"
+        expect(test_indexes.first['index_name']).to eq(index_name), "Expected to find our specific test index"
+
+        # Verify remediation SQL includes our test index
+        rebuild_commands = []
+        allow(logger).to receive(:warn) do |message|
+          rebuild_commands << message if message.include?('REINDEX INDEX')
         end
 
-        it 'detects duplicate values in unique constraints, ignoring NULLs in unique constraints' do
-          result = checker.run
+        # Run again to capture remediation SQL
+        checker.run
 
-          corrupted_indexes = result['corrupted_indexes']
-          expect(corrupted_indexes).to be_kind_of(Array)
-          expect(corrupted_indexes.size).to eq(1) # NULLs don't count as duplicates
-
-          expect(corrupted_indexes[0]).to include(
-            {
-              'index_name' => index_name,
-              'table_name' => table_name,
-              'corruption_types' => ['duplicates'],
-              'needs_deduplication' => true
-            }
-          )
-        end
+        # Verify rebuild command for our test index
+        expect(rebuild_commands.any? { |cmd| cmd.include?(index_name) }).to be true
       end
     end
   end

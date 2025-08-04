@@ -23,7 +23,6 @@ module Keeps
   class DeleteOldFeatureFlags < ::Gitlab::Housekeeper::Keep
     CUTOFF_MILESTONE_FOR_DISABLED_FLAG = 12
     CUTOFF_MILESTONE_FOR_ENABLED_FLAG = 4
-    MAX_FILES_LIMIT = 80
     Error = Class.new(StandardError)
     GREP_IGNORE = [
       'locale/',
@@ -239,14 +238,8 @@ module Keeps
 
     def ai_patch(feature_flag, change)
       failed_files = []
-      files_to_patch = files_mentioning_feature_flag(feature_flag.name)
 
-      if files_to_patch.size > MAX_FILES_LIMIT
-        @logger.puts "More than #{MAX_FILES_LIMIT} are mentioning feature flag #{feature_flag.name}, Skipping."
-        return false
-      end
-
-      files_to_patch.each do |file|
+      files_mentioning_feature_flag(feature_flag.name).each do |file|
         flag_enabled = get_latest_feature_flag_status(feature_flag) == :enabled
         user_message = remove_feature_flag_prompts.fetch(feature_flag, file, flag_enabled)
 
@@ -390,13 +383,11 @@ module Keeps
     end
 
     def each_feature_flag
-      feature_definitions = all_feature_flag_files.map do |f|
-        Feature::Definition.new(f,
+      all_feature_flag_files.map do |f|
+        feature_definition = Feature::Definition.new(f,
           YAML.safe_load_file(f, permitted_classes: [Symbol], symbolize_names: true))
-      end
 
-      feature_definitions.reject { |f| f.milestone.nil? }.sort_by { |f| Gem::Version.new(f.milestone) }.each do |f|
-        yield(f)
+        yield(feature_definition)
       end
     end
 
@@ -444,6 +435,7 @@ module Keeps
         all_files += result if result.any?
       end
 
+      @logger.puts "All files mentioning feature flag #{feature_flag_name}"
       all_files.uniq
     end
 

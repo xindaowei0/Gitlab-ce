@@ -44,6 +44,7 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
     hasSubepicsFeature,
     hasIssuableHealthStatusFeature,
     hasCustomFieldsFeature,
+    newCommentTemplatePaths,
     reportAbusePath,
     defaultBranch,
     initialSort,
@@ -65,7 +66,6 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
     timeTrackingLimitToHours,
     hasStatusFeature,
     workItemPlanningViewEnabled,
-    canReadCrmOrganization,
   } = el.dataset;
 
   const isGroup = workspaceType === WORKSPACE_GROUP;
@@ -141,7 +141,6 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
       timeTrackingLimitToHours: parseBoolean(timeTrackingLimitToHours),
       hasStatusFeature: parseBoolean(hasStatusFeature),
       workItemPlanningViewEnabled: parseBoolean(workItemPlanningViewEnabled),
-      canReadCrmOrganization: parseBoolean(canReadCrmOrganization),
     },
     mounted() {
       performanceMarkAndMeasure({
@@ -156,6 +155,7 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
     render(createElement) {
       return createElement(App, {
         props: {
+          newCommentTemplatePaths: JSON.parse(newCommentTemplatePaths),
           rootPageFullPath: fullPath,
           withTabs,
         },

@@ -1,6 +1,6 @@
 ---
-stage: Growth
-group: Engagement
+stage: Foundations
+group: Personal Productivity
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: GitLab keyboard shortcuts
 description: Global shortcuts, navigation, and quick access.
@@ -131,8 +131,6 @@ These shortcuts are available when viewing [merge requests](project/merge_reques
 | <kbd>x</kbd>                      |                                   | Move to previous commit. |
 | <kbd>f</kbd>                      |                                   | Toggle file browser. |
 | <kbd>v</kbd>                      |                                   | Mark file as viewed or unviewed. |
-| <kbd>;</kbd>                      |                                   | Expand all files. |
-| <kbd>Shift</kbd> + <kbd>;</kbd>   |                                   | Collapse all files. |
 
 ### Project files
 

@@ -80,14 +80,14 @@ Prerequisites:
 
 Follow the instructions that match your situation:
 
-- [New installations](#new-installations) or enabling the container registry for the first time.
+- [New installation](#new-installations) or enabling the container registry for the first time.
 - Import existing container image metadata to the metadata database:
   - [One-step import](#one-step-import). Only recommended for relatively small registries or no requirement to avoid downtime.
   - [Three-step import](#three-step-import). Recommended for larger container registries.
 
 ### Before you start
 
-- All database connection values are placeholders. You must [create](../postgresql/external.md#container-registry-metadata-database), verify your ability to
+- All database connection values are placeholders. You must create, verify your ability to
   connect to, and manage a new PostgreSQL database for the registry before completing any step.
   - See the full [database configuration](https://gitlab.com/gitlab-org/container-registry/-/blob/master/docs/configuration.md?ref_type=heads#database).
   - See [epic 17005](https://gitlab.com/groups/gitlab-org/-/epics/17005) for progress towards automatic registry database provisioning and management.
@@ -105,10 +105,6 @@ Follow the instructions that match your situation:
   if possible.
 
 ### New installations
-
-Prerequisites:
-
-- Create an [external database](../postgresql/external.md#container-registry-metadata-database).
 
 To enable the database:
 
@@ -156,9 +152,9 @@ You can import your existing container registry metadata in one step or three st
 A few factors affect the duration of the import:
 
 - The size of your existing registry data.
-- The specifications of your PostgreSQL instance.
+- The specifications of your PostgresSQL instance.
 - The number of registry instances running.
-- Network latency between the registry, PostgreSQL and your configured Object Storage.
+- Network latency between the registry, PostgresSQL and your configured Object Storage.
 
 {{< alert type="note" >}}
 
@@ -174,10 +170,6 @@ and layers that remain for longer than 24 hours.
 Choose the one or three step method according to your registry installation.
 
 #### One-step import
-
-Prerequisites:
-
-- Create an [external database](../postgresql/external.md#container-registry-metadata-database).
 
 {{< alert type="warning" >}}
 
@@ -270,10 +262,6 @@ and your registry contains a relatively small amount of data.
 You can now use the metadata database for all operations!
 
 #### Three-step import
-
-Prerequisites:
-
-- Create an [external database](../postgresql/external.md#container-registry-metadata-database).
 
 Follow this guide to import your existing container registry metadata.
 This procedure is recommended for larger sets of metadata or if you are
@@ -854,9 +842,9 @@ they are associated with an image and tag.
 During a registry migration, you might get one of the following errors:
 
 - `ERROR: permission denied for schema public (SQLSTATE 42501)`
-- `ERROR: relation "public.blobs" does not exist (SQLSTATE 42P01)`
+- `ERROR: relation "public.blobs" does not exist (SQLSTATE 42P01)` 
 
-These types of errors are due to a change in PostgreSQL 15+, which removes the default CREATE privileges on the public schema for security reasons.
+These types of errors are due to a change in PostgreSQL 15+, which removes the default CREATE privileges on the public schema for security reasons. 
 By default, only database owners can create objects in the public schema in PostgreSQL 15+.
 
 To resolve the error, run the following command to give a registry user owner privileges of the registry database:
