@@ -45,6 +45,7 @@ import {
   TOKEN_TYPE_TYPE,
   TOKEN_TYPE_UPDATED,
   TOKEN_TYPE_ORGANIZATION,
+  TOKEN_TYPE_RELEASE,
 } from '~/vue_shared/components/filtered_search_bar/constants';
 import IssuableList from '~/vue_shared/issuable/list/components/issuable_list_root.vue';
 import CreateWorkItemModal from '~/work_items/components/create_work_item_modal.vue';
@@ -171,6 +172,7 @@ describeSkipVue3(skipReason, () => {
         showNewWorkItem: true,
         workItemType: null,
         hasStatusFeature: true,
+        releasesPath: '/test/project/-/releases.json',
         ...provide,
       },
       propsData: {
@@ -625,6 +627,28 @@ describeSkipVue3(skipReason, () => {
             ]),
           );
         });
+      });
+    });
+
+    describe('release token', () => {
+      it('excludes release token when isGroup is true', async () => {
+        mountComponent({ provide: { isGroup: true } });
+        await waitForPromises();
+        const tokens = findIssuableList()
+          .props('searchTokens')
+          .map((token) => token.type);
+
+        expect(tokens).not.toContain(TOKEN_TYPE_RELEASE);
+      });
+
+      it('includes release token when isGroup is false (project context)', async () => {
+        mountComponent({ provide: { isGroup: false } });
+        await waitForPromises();
+        const tokens = findIssuableList()
+          .props('searchTokens')
+          .map((token) => token.type);
+
+        expect(tokens).toContain(TOKEN_TYPE_RELEASE);
       });
     });
   });
