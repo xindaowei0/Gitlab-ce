@@ -11,7 +11,7 @@ module BulkImports
 
         def extract(context)
           download_service(context).execute
-          decompression_service(context).execute
+          decompression_service.execute
 
           attributes = ndjson_reader.consume_attributes(relation)
 
@@ -32,17 +32,15 @@ module BulkImports
 
         def download_service(context)
           @download_service ||= BulkImports::FileDownloadService.new(
-            context: context,
+            configuration: context.configuration,
             relative_url: context.entity.relation_download_url_path(relation),
             tmpdir: tmpdir,
             filename: filename
           )
         end
 
-        def decompression_service(context)
-          @decompression_service ||= BulkImports::FileDecompressionService.new(
-            tmpdir: tmpdir, filename: filename, context: context
-          )
+        def decompression_service
+          @decompression_service ||= BulkImports::FileDecompressionService.new(tmpdir: tmpdir, filename: filename)
         end
 
         def ndjson_reader

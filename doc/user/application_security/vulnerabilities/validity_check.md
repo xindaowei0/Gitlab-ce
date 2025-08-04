@@ -28,10 +28,6 @@ This feature is available for testing, but not ready for production use.
 
 {{< /alert >}}
 
-<i class="fa-youtube-play" aria-hidden="true"></i>
-For a demonstration, see [Validity Checks Demo](https://www.youtube.com/watch?v=h0jR0CGNOhI).
-<!-- Video published on 2025-05-20 -->
-
 GitLab validity checks determines whether a secret, like an access token, is active.
 A secret is active when:
 
@@ -54,9 +50,9 @@ To enable validity checks for a project:
 
 - Contact your GitLab representative and ask them to enable validity checks.
 
-If validity checks are enabled, GitLab checks the status of detected secrets when the `secret_detection`
-CI/CD job is complete. To view a secret's status, view the vulnerability details page. To update the
-status of a secret, for example after revoking it, re-run the `secret_detection` CI/CD job.
+If validity checks are enabled, when the `secret_detection` CI/CD job is complete,
+GitLab checks the status of detected secrets. The statuses are displayed on the
+**Findings** page of the vulnerability report.
 
 ### Coverage
 
@@ -64,15 +60,6 @@ Validity checks supports the following secret types:
 
 - GitLab personal access tokens
 - Routable GitLab personal access tokens
-- GitLab deploy tokens
-- GitLab Runner authentication tokens
-- Routable GitLab Runner authentication tokens
-- GitLab Kubernetes agent tokens
-- GitLab SCIM OAuth tokens
-- GitLab CI/CD job tokens
-- GitLab incoming email tokens
-- GitLab feed tokens (v2)
-- GitLab pipeline trigger tokens
 
 ## Secret status
 

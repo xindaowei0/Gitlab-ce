@@ -5,7 +5,6 @@ module Import
     module Pusher
       def push_reference(project, record, attribute, source_user_identifier)
         return unless user_mapping_enabled?(project)
-        return if map_to_personal_namespace_owner?(project)
         return if source_user_identifier.nil?
 
         source_user = source_user_mapper(project).find_source_user(source_user_identifier)
@@ -31,18 +30,13 @@ module Import
       def source_user_mapper(project)
         @user_mapper ||= ::Gitlab::Import::SourceUserMapper.new(
           namespace: project.root_ancestor,
-          source_hostname: project.safe_import_url,
+          source_hostname: project.import_url,
           import_type: ::Import::SOURCE_BITBUCKET_SERVER
         )
       end
 
       def user_mapping_enabled?(project)
         !!project.import_data.user_mapping_enabled?
-      end
-
-      def map_to_personal_namespace_owner?(project)
-        project.root_ancestor.user_namespace? &&
-          project.import_data.user_mapping_to_personal_namespace_owner_enabled?
       end
     end
   end

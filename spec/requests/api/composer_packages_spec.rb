@@ -9,8 +9,10 @@ RSpec.describe API::ComposerPackages, feature_category: :package_registry do
   let_it_be(:personal_access_token) { create(:personal_access_token, user: user) }
   let_it_be(:package_name) { 'package-name' }
   let_it_be(:project, reload: true) { create(:project, :custom_repo, files: { 'composer.json' => { name: package_name }.to_json }, group: group) }
-  let_it_be(:deploy_token_for_project) { create(:deploy_token, read_package_registry: true, write_package_registry: true, projects: [project]) }
-  let_it_be(:deploy_token_for_group) { create(:deploy_token, :group, read_package_registry: true, write_package_registry: true, groups: [group]) }
+  let_it_be(:deploy_token_for_project) { create(:deploy_token, read_package_registry: true, write_package_registry: true) }
+  let_it_be(:project_deploy_token) { create(:project_deploy_token, deploy_token: deploy_token_for_project, project: project) }
+  let_it_be(:deploy_token_for_group) { create(:deploy_token, :group, read_package_registry: true, write_package_registry: true) }
+  let_it_be(:group_deploy_token) { create(:group_deploy_token, deploy_token: deploy_token_for_group, group: group) }
   let_it_be(:job) { create(:ci_build, :running, user: user, project: project) }
 
   let(:snowplow_gitlab_standard_context) do
@@ -61,16 +63,6 @@ RSpec.describe API::ComposerPackages, feature_category: :package_registry do
           with_them do
             include_context 'Composer api project access', auth_method: :basic, project_visibility_level: params[:project_visibility_level], token_type: params[:token_type], valid_token: params[:valid_token] do
               it_behaves_like 'Composer package index', member_role: params[:member_role], expected_status: :success, package_returned: params[:package_returned]
-            end
-          end
-
-          context 'when packages_composer_finder_refactor is disabled' do
-            before do
-              stub_feature_flags(packages_composer_finder_refactor: false)
-            end
-
-            include_context 'Composer api project access', auth_method: :basic, project_visibility_level: 'PUBLIC', token_type: :user, valid_token: true do
-              it_behaves_like 'Composer package index', member_role: :developer, expected_status: :success, package_returned: true
             end
           end
         end
@@ -155,10 +147,6 @@ RSpec.describe API::ComposerPackages, feature_category: :package_registry do
           end
         end
       end
-
-      it_behaves_like 'updating personal access token last used' do
-        let(:headers) { build_token_auth_header(personal_access_token.token) }
-      end
     end
 
     it_behaves_like 'rejects Composer access with unknown group id'
@@ -201,16 +189,6 @@ RSpec.describe API::ComposerPackages, feature_category: :package_registry do
             it_behaves_like params[:shared_examples_name], member_role: params[:member_role], expected_status: params[:expected_status]
           end
         end
-
-        context 'when packages_composer_finder_refactor is disabled' do
-          before do
-            stub_feature_flags(packages_composer_finder_refactor: false)
-          end
-
-          include_context 'Composer api group access', auth_method: :basic, project_visibility_level: 'PUBLIC', token_type: :user, valid_token: true do
-            it_behaves_like 'Composer provider index', member_role: :developer, expected_status: :success
-          end
-        end
       end
 
       context 'with token auth' do
@@ -242,10 +220,6 @@ RSpec.describe API::ComposerPackages, feature_category: :package_registry do
             it_behaves_like params[:shared_examples_name], member_role: params[:member_role], expected_status: params[:expected_status]
           end
         end
-      end
-
-      it_behaves_like 'updating personal access token last used' do
-        let(:headers) { build_token_auth_header(personal_access_token.token) }
       end
 
       it_behaves_like 'Composer access with deploy tokens'
@@ -299,16 +273,6 @@ RSpec.describe API::ComposerPackages, feature_category: :package_registry do
             it_behaves_like params[:shared_examples_name], member_role: params[:member_role], expected_status: params[:expected_status]
           end
         end
-
-        context 'when packages_composer_finder_refactor is disabled' do
-          before do
-            stub_feature_flags(packages_composer_finder_refactor: false)
-          end
-
-          include_context 'Composer api group access', auth_method: :basic, project_visibility_level: 'PUBLIC', token_type: :user, valid_token: true do
-            it_behaves_like 'Composer package api request', member_role: :developer, expected_status: :success
-          end
-        end
       end
 
       context 'with token auth' do
@@ -348,10 +312,6 @@ RSpec.describe API::ComposerPackages, feature_category: :package_registry do
         include_context 'Composer api group access', project_visibility_level: 'PRIVATE', token_type: :user, auth_method: :token do
           it_behaves_like 'process Composer api request', member_role: :developer, expected_status: :not_found
         end
-      end
-
-      it_behaves_like 'updating personal access token last used' do
-        let(:headers) { build_token_auth_header(personal_access_token.token) }
       end
 
       it_behaves_like 'Composer access with deploy tokens'
@@ -404,16 +364,6 @@ RSpec.describe API::ComposerPackages, feature_category: :package_registry do
             it_behaves_like params[:shared_examples_name], member_role: params[:member_role], expected_status: params[:expected_status]
           end
         end
-
-        context 'when packages_composer_finder_refactor is disabled' do
-          before do
-            stub_feature_flags(packages_composer_finder_refactor: false)
-          end
-
-          include_context 'Composer api group access', auth_method: :basic, project_visibility_level: 'PUBLIC', token_type: :user, valid_token: true do
-            it_behaves_like 'Composer package api request', member_role: :developer, expected_status: :success
-          end
-        end
       end
 
       context 'with token auth' do
@@ -445,10 +395,6 @@ RSpec.describe API::ComposerPackages, feature_category: :package_registry do
             it_behaves_like params[:shared_examples_name], member_role: params[:member_role], expected_status: params[:expected_status]
           end
         end
-      end
-
-      it_behaves_like 'updating personal access token last used' do
-        let(:headers) { build_token_auth_header(personal_access_token.token) }
       end
 
       it_behaves_like 'Composer access with deploy tokens'
@@ -522,7 +468,7 @@ RSpec.describe API::ComposerPackages, feature_category: :package_registry do
 
       it 'does not create a new package' do
         expect { subject }
-          .not_to change { ::Packages::Composer::Package.for_projects(project).count }
+          .to change { ::Packages::Composer::Package.for_projects(project).count }.by(0)
 
         expect(response).to have_gitlab_http_status(:created)
       end
@@ -600,11 +546,6 @@ RSpec.describe API::ComposerPackages, feature_category: :package_registry do
 
         it_behaves_like 'process Composer api request', member_role: :developer, expected_status: :unprocessable_entity
       end
-    end
-
-    it_behaves_like 'updating personal access token last used' do
-      let(:headers) { basic_auth_header(user.username, personal_access_token.token) }
-      let(:params) { { tag: 'v1.2.99' } }
     end
   end
 
@@ -719,16 +660,6 @@ RSpec.describe API::ComposerPackages, feature_category: :package_registry do
               end
             end
           end
-
-          context 'when packages_composer_finder_refactor is disabled' do
-            before do
-              stub_feature_flags(packages_composer_finder_refactor: false)
-            end
-
-            include_context 'Composer api project access', auth_method: :basic, project_visibility_level: 'PUBLIC', token_type: :user, valid_token: true do
-              it_behaves_like 'process Composer api request', member_role: :developer, expected_status: :success
-            end
-          end
         end
 
         context 'with token auth' do
@@ -789,10 +720,6 @@ RSpec.describe API::ComposerPackages, feature_category: :package_registry do
 
           it_behaves_like 'returning response status', :success
         end
-      end
-
-      it_behaves_like 'updating personal access token last used' do
-        let(:headers) { basic_auth_header(user.username, personal_access_token.token) }
       end
     end
 

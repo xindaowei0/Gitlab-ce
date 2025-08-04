@@ -12,7 +12,7 @@ title: Service Ping API
 
 {{< /details >}}
 
-Use this API to interact with the GitLab Service Ping process.
+Use this API to interact with the GitLab Service Ping process. For more information, see the Service Ping development guidelines.
 
 ## Export Service Ping data
 
@@ -97,16 +97,16 @@ Example response:
 
 ## Export Service Ping SQL queries
 
+This action is behind the `usage_data_queries_api` feature flag and is available only for the GitLab instance [Administrator](../user/permissions.md) users.
+
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/57016) in GitLab 13.11.
-- [Deployed behind a feature flag](../administration/feature_flags/_index.md) named `usage_data_queries_api`, disabled by default.
+- [Deployed behind a feature flag](../user/feature_flags.md) named `usage_data_queries_api`, disabled by default.
 
 {{< /history >}}
 
-Return all of the raw SQL queries used to compute Service Ping. This action is behind the
-`usage_data_queries_api` feature flag and is available only for the GitLab instance
-[Administrator](../user/permissions.md) users.
+Return all of the raw SQL queries used to compute Service Ping.
 
 ```plaintext
 GET /usage_data/queries
@@ -167,16 +167,16 @@ Example response:
 
 ## UsageDataNonSqlMetrics API
 
+This action is behind the `usage_data_non_sql_metrics` feature flag and is available only for the GitLab instance [Administrator](../user/permissions.md) users.
+
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/57050) in GitLab 13.11.
-- [Deployed behind a feature flag](../administration/feature_flags/_index.md), named `usage_data_non_sql_metrics`, disabled by default.
+- [Deployed behind a feature flag](../user/feature_flags.md), named `usage_data_non_sql_metrics`, disabled by default.
 
 {{< /history >}}
 
-Return all non-SQL metrics data used in the Service ping. This action is behind the
-`usage_data_non_sql_metrics` feature flag and is available only for the GitLab instance
-[Administrator](../user/permissions.md) users.
+Return all non-SQL metrics data used in the Service ping.
 
 Example request:
 

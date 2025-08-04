@@ -104,27 +104,47 @@ RSpec.describe 'Merge request > User selects branches for new MR', :js, feature_
     expect(find('.js-source-branch')).to have_content('fix')
   end
 
-  context 'on changes tab' do
-    let_it_be(:params) { { target_branch: 'master', source_branch: 'fix' } }
-    let_it_be(:merge_request) do
-      Gitlab::GitalyClient.allow_n_plus_1_calls do
-        @merge_request = ::MergeRequests::BuildService
-                           .new(project: project, current_user: user, params: params)
-                           .execute
-      end
+  it 'allows to change the diff view' do
+    visit project_new_merge_request_path(project, merge_request: { target_branch: 'master', source_branch: 'fix' })
+
+    click_link 'Changes'
+
+    expect(page).to have_css('[data-testid="hunk-lines-inline"]')
+    expect(page).not_to have_css('[data-testid="hunk-lines-parallel"]')
+
+    open_diff_view_preferences
+    expect(inline_view_option['aria-selected']).to eq('true')
+    expect(parallel_view_option['aria-selected']).not_to eq('true')
+
+    select_parallel_view
+    open_diff_view_preferences
+
+    expect(inline_view_option['aria-selected']).not_to eq('true')
+    expect(parallel_view_option['aria-selected']).to eq('true')
+    expect(page).not_to have_css('[data-testid="hunk-lines-inline"]')
+    expect(page).to have_css('[data-testid="hunk-lines-parallel"]')
+  end
+
+  context 'without rapid diffs' do
+    before do
+      stub_feature_flags(rapid_diffs: false)
     end
 
-    let_it_be(:diffs) { merge_request.diffs }
-
-    before do
-      visit project_new_merge_request_path(project, merge_request: params)
+    it 'allows to change the diff view' do
+      visit project_new_merge_request_path(project, merge_request: { target_branch: 'master', source_branch: 'fix' })
 
       click_link 'Changes'
 
-      wait_for_requests
-    end
+      expect(page).to have_css('a.btn.selected', text: 'Inline')
+      expect(page).not_to have_css('a.btn.selected', text: 'Side-by-side')
 
-    it_behaves_like 'Rapid Diffs application'
+      click_link 'Side-by-side'
+
+      within '.merge-request' do
+        expect(page).not_to have_css('a.btn.selected', text: 'Inline')
+        expect(page).to have_css('a.btn.selected', text: 'Side-by-side')
+      end
+    end
   end
 
   it 'does not allow non-existing branches' do

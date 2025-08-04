@@ -1,8 +1,8 @@
 ---
 stage: Plan
 group: Knowledge
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
-description: Configuration and contribution guidelines.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
+description: Development guidelines for GitLab Pages
 title: Contribute to GitLab Pages development
 ---
 
@@ -222,7 +222,7 @@ To run tests, you can use these commands:
 # This will run all of the tests in the codebase
 make test
 
-# Run a specific test file
+# Run a specfic test file
 go test ./internal/serving/disk/
 
 # Run a specific test in a file

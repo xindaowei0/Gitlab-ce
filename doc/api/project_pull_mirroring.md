@@ -12,12 +12,13 @@ title: Pull mirroring API
 
 {{< /details >}}
 
-Use the pull mirroring API to manage a project's [pull mirroring](../user/project/repository/mirror/pull.md).
+You can manage project [pull mirroring](../user/project/repository/mirror/pull.md) by using the REST API.
 
 ## Get a project's pull mirror details
 
 {{< history >}}
 
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/354506) in GitLab 15.6.
 - [Extended response](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/168377) to include mirror configuration information in GitLab 17.5. The following configuration settings are included: `enabled`, `mirror_trigger_builds`, `only_mirror_protected_branches`, `mirror_overwrites_diverged_branches`, and `mirror_branch_regex`.
 
 {{< /history >}}
@@ -130,7 +131,8 @@ curl --request PUT \
 
 {{< history >}}
 
-- Feature flag `mirror_only_branches_match_regex` [enabled by default](https://gitlab.com/gitlab-org/gitlab/-/issues/381667) in GitLab 16.0.
+- Field `mirror_branch_regex` [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/381667) in GitLab 15.8 [with a flag](../administration/feature_flags.md) named `mirror_only_branches_match_regex`. Disabled by default.
+- [Enabled by default](https://gitlab.com/gitlab-org/gitlab/-/issues/381667) in GitLab 16.0.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/410354) in GitLab 16.2. Feature flag `mirror_only_branches_match_regex` removed.
 - [Deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/494294) in GitLab 17.6.
 
@@ -144,9 +146,9 @@ This change is a breaking change.
 
 {{< /alert >}}
 
-If the remote repository is publicly accessible or uses `username:token` authentication, use the API
-to configure pull mirroring when [creating](projects.md#create-a-project) or [updating](projects.md#edit-a-project)
-a project.
+Configure pull mirroring while [creating a new project](projects.md#create-a-project) or
+[updating an existing project](projects.md#edit-a-project) by using the API if the remote repository is accessible publicly or by
+using `username:token` authentication.
 
 If your HTTP repository is not publicly accessible, you can add the authentication information to the URL. For example,
 `https://username:token@gitlab.company.com/group/project.git` where `token` is a

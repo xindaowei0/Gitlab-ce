@@ -1,7 +1,6 @@
 @import '../white_base';
 
-.code.white,
-.code.code-syntax-highlight-theme {
+.code.white {
   @include white-base;
   @include conflict-colors('white');
 

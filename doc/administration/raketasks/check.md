@@ -1,6 +1,6 @@
 ---
-stage: GitLab Delivery
-group: Self Managed
+stage: Systems
+group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Integrity check Rake task
 ---
@@ -424,16 +424,10 @@ To reset broken tokens:
 
    {{< /tabs >}}
 
-The `gitlab:doctor:reset_encrypted_tokens` task has the following limitations:
-
-- Non-token attributes, for example `ApplicationSetting:ci_jwt_signing_key` are not reset.
-- The presence of more than one undecryptable attribute in a single model record causes the task
-  to fail with a `TypeError: no implicit conversion of nil into String ... block in aes256_gcm_decrypt` error.
-
 ## Troubleshooting
 
-The following are solutions to problems you might discover using the Rake tasks
-documented previously.
+The following are solutions to problems you might discover using the Rake tasks documented
+above.
 
 ### Dangling objects
 
