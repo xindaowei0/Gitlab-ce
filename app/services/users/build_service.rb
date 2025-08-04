@@ -2,7 +2,7 @@
 
 module Users
   class BuildService < BaseService
-    ALLOWED_USER_TYPES = %i[project_bot security_policy_bot placeholder].freeze
+    ALLOWED_USER_TYPES = %i[project_bot security_policy_bot].freeze
 
     delegate :user_default_internal_regex_enabled?,
       :user_default_internal_regex_instance,
@@ -95,7 +95,6 @@ module Users
       # Allow invalid parameters for the validation errors to bubble up to the User.
       return if organization_params.blank?
 
-      @user.organization_id = organization_params[:organization_id]
       @user.organization_users << Organizations::OrganizationUser.new(
         organization_id: organization_params[:organization_id],
         access_level: organization_access_level
@@ -196,7 +195,7 @@ module Users
         :location,
         :name,
         :note,
-        :user_detail_organization,
+        :organization,
         :password,
         :password_automatically_set,
         :password_expires_at,
@@ -205,13 +204,13 @@ module Users
         :public_email,
         :remember_me,
         :skip_confirmation,
+        :skype,
         :theme_id,
         :twitter,
         :user_type,
         :username,
         :view_diffs_file_by_file,
-        :website_url,
-        :github
+        :website_url
       ]
     end
 

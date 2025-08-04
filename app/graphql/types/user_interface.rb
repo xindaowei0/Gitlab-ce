@@ -27,12 +27,10 @@ module Types
     field :username,
       type: GraphQL::Types::String,
       null: false,
-      scopes: [:api, :read_api, :ai_workflows],
       description: 'Username of the user. Unique within the instance of GitLab.'
     field :name,
       type: GraphQL::Types::String,
       null: false,
-      scopes: [:api, :read_api, :ai_workflows],
       resolver_method: :redacted_name,
       description: 'Human-readable name of the user. ' \
         'Returns `****` if the user is a project bot and the requester does not have permission to view the project.'
@@ -90,9 +88,6 @@ module Types
     field :group_count,
       resolver: Resolvers::Users::GroupCountResolver,
       description: 'Group count for the user.'
-    field :project_count,
-      resolver: Resolvers::Users::ProjectCountResolver,
-      description: 'Project count for the user.'
     field :status,
       type: Types::UserStatusType,
       null: true,
@@ -212,16 +207,10 @@ module Types
       null: true,
       description: 'Discord ID of the user.'
 
-    field :github,
-      type: ::GraphQL::Types::String,
-      null: true,
-      description: 'GitHub profile name of the user.'
-
     field :organization,
       type: ::GraphQL::Types::String,
       null: true,
-      description: 'Who the user represents or works for.',
-      method: :user_detail_organization
+      description: 'Who the user represents or works for.'
 
     field :job_title,
       type: ::GraphQL::Types::String,

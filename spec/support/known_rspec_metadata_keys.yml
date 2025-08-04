@@ -2,7 +2,6 @@
 - :add_ci_connection
 - :aggregate_failures
 - :allow_forgery_protection
-- :allow_rich_text_editor_for_new_users
 - :allow_unrouted_sidekiq_calls
 - :allowed_to_be_slow
 - :api
@@ -166,5 +165,4 @@
 - :without_license
 - :yaml_processor_feature_flag_corectness
 - :zoekt
-- :zoekt_cache_disabled
 - :zoekt_settings_enabled

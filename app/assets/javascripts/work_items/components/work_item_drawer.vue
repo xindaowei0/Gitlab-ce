@@ -13,7 +13,6 @@ import {
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { visitUrl, setUrlParams, updateHistory, removeParams } from '~/lib/utils/url_utility';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
-import { DRAWER_Z_INDEX } from '~/lib/utils/constants';
 import { makeDrawerItemFullPath, makeDrawerUrlParam, canRouterNav } from '../utils';
 
 export default {
@@ -58,6 +57,11 @@ export default {
       required: false,
       default: null,
     },
+    newCommentTemplatePaths: {
+      type: Array,
+      required: false,
+      default: () => [],
+    },
     isBoard: {
       type: Boolean,
       required: false,
@@ -67,7 +71,6 @@ export default {
   data() {
     return {
       copyTooltipText: this.$options.i18n.copyTooltipText,
-      isWaitingForMutation: false,
     };
   },
   computed: {
@@ -82,7 +85,11 @@ export default {
       return `${path}#${this.activeItem.iid}`;
     },
     issueAsWorkItem() {
-      return !this.isGroup && this.glFeatures.workItemViewForIssues;
+      return (
+        !this.isGroup &&
+        (this.glFeatures.workItemViewForIssues ||
+          (this.glFeatures.workItemsViewPreference && gon.current_user_use_work_items_view))
+      );
     },
     getDrawerHeight() {
       return `calc(${getContentWrapperHeight()} + var(--top-bar-height))`;
@@ -173,24 +180,7 @@ export default {
         url: setUrlParams({ [DETAIL_VIEW_QUERY_PARAM_NAME]: params }),
       });
     },
-    handleClose(isClickedOutside, bypassPendingRequests = false) {
-      const { queryManager } = this.$apollo.provider.clients.defaultClient;
-      // We only need this check when the user is on a board and the mutation is pending.
-      this.isWaitingForMutation =
-        this.isBoard &&
-        window.pendingApolloRequests - queryManager.inFlightLinkObservables.size > 0;
-
-      /* Do not close when a modal is open, or when the user is focused in an editor/input.
-       */
-      if (
-        (this.isWaitingForMutation && !bypassPendingRequests) ||
-        document.body.classList.contains('modal-open') ||
-        document.activeElement?.closest('.js-editor') != null ||
-        document.activeElement.classList.contains('gl-form-input')
-      ) {
-        return;
-      }
-
+    handleClose(isClickedOutside) {
       updateHistory({
         url: removeParams([DETAIL_VIEW_QUERY_PARAM_NAME, DETAIL_VIEW_DESIGN_VERSION_PARAM_NAME]),
       });
@@ -205,7 +195,7 @@ export default {
 
       this.$emit('close');
     },
-    async handleClickOutside(event) {
+    handleClickOutside(event) {
       for (const selector of this.$options.defaultExcludedSelectors) {
         const excludedElements = document.querySelectorAll(selector);
         for (const parent of excludedElements) {
@@ -224,26 +214,10 @@ export default {
           }
         }
       }
-      // If on board, wait for all tasks to be resolved before closing the drawer.
-      if (this.isBoard) {
-        await this.$nextTick();
-      }
-
       this.handleClose(true);
     },
     focusOnHeaderLink() {
       this.$refs?.workItemUrl?.$el?.focus();
-    },
-    handleWorkItemUpdated(e) {
-      this.$emit('work-item-updated', e);
-
-      // Force to close the drawer after 100ms even if requests are still pending
-      // to not let UI hanging.
-      if (this.isWaitingForMutation) {
-        setTimeout(() => {
-          this.handleClose(false, true);
-        }, 100);
-      }
     },
   },
   i18n: {
@@ -269,13 +243,7 @@ export default {
     '.modal-content',
     '#create-merge-request-modal',
     '#b-toaster-bottom-left',
-    '.js-tanuki-bot-chat-toggle',
-    '#super-sidebar-search',
-    '#chat-component',
-    '.glql-popover',
-    '.user-popover',
   ],
-  DRAWER_Z_INDEX,
 };
 </script>
 
@@ -283,7 +251,7 @@ export default {
   <gl-drawer
     v-gl-outside="handleClickOutside"
     :open="open"
-    :z-index="$options.DRAWER_Z_INDEX"
+    :z-index="200"
     data-testid="work-item-drawer"
     :header-height="getDrawerHeight"
     header-sticky
@@ -292,29 +260,27 @@ export default {
     @opened="$emit('opened')"
   >
     <template #title>
-      <div class="gl-text gl-flex gl-w-full gl-items-start gl-gap-x-2 xl:gl-px-4">
-        <div class="gl-flex gl-grow gl-items-center gl-gap-2">
-          <gl-link
-            ref="workItemUrl"
-            data-testid="work-item-drawer-ref-link"
-            :href="activeItem.webUrl"
-            class="gl-text-sm gl-font-bold gl-text-default"
-            @click="redirectToWorkItem"
-          >
-            {{ headerReference }}
-          </gl-link>
-          <gl-button
-            v-gl-tooltip
-            data-testid="work-item-drawer-copy-button"
-            :title="copyTooltipText"
-            category="tertiary"
-            icon="link"
-            size="small"
-            :aria-label="$options.i18n.copyTooltipText"
-            :data-clipboard-text="activeItem.webUrl"
-            @click="handleCopyToClipboard"
-          />
-        </div>
+      <div class="gl-text gl-flex gl-w-full gl-items-center gl-gap-x-2 xl:gl-px-4">
+        <gl-link
+          ref="workItemUrl"
+          data-testid="work-item-drawer-ref-link"
+          :href="activeItem.webUrl"
+          class="gl-text-sm gl-font-bold gl-text-default"
+          @click="redirectToWorkItem"
+        >
+          {{ headerReference }}
+        </gl-link>
+        <gl-button
+          v-gl-tooltip
+          data-testid="work-item-drawer-copy-button"
+          :title="copyTooltipText"
+          category="tertiary"
+          icon="link"
+          size="small"
+          :aria-label="$options.i18n.copyTooltipText"
+          :data-clipboard-text="activeItem.webUrl"
+          @click="handleCopyToClipboard"
+        />
         <gl-button
           v-gl-tooltip
           data-testid="work-item-drawer-link-button"
@@ -332,13 +298,13 @@ export default {
       <work-item-detail
         :key="activeItem.iid"
         :work-item-iid="activeItem.iid"
-        :work-item-full-path="activeItemFullPath"
+        :modal-work-item-full-path="activeItemFullPath"
         :modal-is-group="modalIsGroup"
+        :new-comment-template-paths="newCommentTemplatePaths"
         :is-board="isBoard"
         is-drawer
         class="work-item-drawer !gl-pt-0 xl:!gl-px-6"
         @deleteWorkItem="deleteWorkItem"
-        @work-item-updated="handleWorkItemUpdated"
         @workItemTypeChanged="$emit('workItemTypeChanged', $event)"
         v-on="$listeners"
       />

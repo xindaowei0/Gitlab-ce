@@ -189,9 +189,6 @@ export default {
     showCompactCodeDropdown() {
       return this.glFeatures.directoryCodeDropdownUpdates;
     },
-    showBlobControls() {
-      return this.$route.params.path && this.$route.name === 'blobPathDecoded';
-    },
   },
   methods: {
     onInput(selectedRef) {
@@ -215,12 +212,7 @@ export default {
 </script>
 
 <template>
-  <section
-    class="gl-items-center gl-justify-between"
-    :class="{
-      [glFeatures.repositoryFileTreeBrowser ? 'md:gl-flex' : 'sm:gl-flex']: isProjectOverview,
-    }"
-  >
+  <section :class="{ 'gl-items-center gl-justify-between sm:gl-flex': isProjectOverview }">
     <div class="tree-ref-container mb-2 mb-md-0 gl-flex gl-flex-wrap gl-gap-5">
       <ref-selector
         v-if="!isReadmeView"
@@ -228,7 +220,6 @@ export default {
         data-testid="ref-dropdown-container"
         :project-id="projectId"
         :value="refSelectorValue"
-        :default-branch="rootRef"
         use-symbolic-ref-names
         :query-params="refSelectorQueryParams"
         @input="onInput"
@@ -256,20 +247,12 @@ export default {
     </div>
 
     <div
-      :class="[
-        'gl-flex gl-flex-col gl-items-stretch gl-justify-end',
-        glFeatures.repositoryFileTreeBrowser
-          ? 'md:gl-flex-row md:gl-items-center md:gl-gap-5'
-          : 'sm:gl-flex-row sm:gl-items-center sm:gl-gap-5',
-        { 'gl-my-5': !isProjectOverview },
-      ]"
+      class="gl-flex gl-flex-col gl-items-stretch gl-justify-end sm:gl-flex-row sm:gl-items-center sm:gl-gap-5"
+      :class="{ 'gl-my-5': !isProjectOverview }"
     >
       <h1
         v-if="!isReadmeView && !isProjectOverview"
-        :class="[
-          'gl-mt-0 gl-inline-flex gl-flex-1 gl-items-center gl-gap-3 gl-break-words gl-text-size-h1',
-          glFeatures.repositoryFileTreeBrowser ? 'md:gl-my-0' : 'sm:gl-my-0',
-        ]"
+        class="gl-mt-0 gl-inline-flex gl-flex-1 gl-items-center gl-gap-3 gl-break-words gl-text-size-h1 sm:gl-my-0"
         data-testid="repository-heading"
       >
         <file-icon
@@ -289,20 +272,10 @@ export default {
       </h1>
 
       <!-- Tree controls -->
-      <div
-        v-if="!showBlobControls"
-        :class="[
-          'tree-controls gl-mb-3 gl-flex gl-flex-wrap gl-gap-3',
-          glFeatures.repositoryFileTreeBrowser ? 'md:gl-mb-0' : 'sm:gl-mb-0',
-        ]"
-        data-testid="tree-controls-container"
-      >
+      <div v-if="isTreeView" class="tree-controls gl-mb-3 gl-flex gl-flex-wrap gl-gap-3 sm:gl-mb-0">
         <add-to-tree
           v-if="!isReadmeView && showCompactCodeDropdown"
-          :class="[
-            'gl-hidden',
-            glFeatures.repositoryFileTreeBrowser ? 'md:gl-block' : 'sm:gl-block',
-          ]"
+          class="gl-hidden sm:gl-block"
           :current-path="currentPath"
           :can-collaborate="canCollaborate"
           :can-edit-tree="canEditTree"
@@ -319,7 +292,7 @@ export default {
           :upload-path="uploadPath"
           :new-dir-path="newDirPath"
         />
-        <!-- EE lock directory -->
+        <!-- EE: = render_if_exists 'projects/tree/lock_link' -->
         <lock-directory-button
           v-if="!isRoot"
           :project-path="projectPath"
@@ -330,20 +303,14 @@ export default {
           v-gl-tooltip.html="findFileTooltip"
           :aria-keyshortcuts="findFileShortcutKey"
           data-testid="tree-find-file-control"
-          :class="[
-            'gl-w-full',
-            glFeatures.repositoryFileTreeBrowser ? 'md:gl-w-auto' : 'sm:gl-w-auto',
-          ]"
+          class="gl-w-full sm:gl-w-auto"
           @click="handleFindFile"
         >
           {{ $options.i18n.findFile }}
         </gl-button>
         <!-- web ide -->
         <web-ide-link
-          :class="[
-            'gl-w-full sm:!gl-ml-0',
-            glFeatures.repositoryFileTreeBrowser ? 'md:gl-w-auto' : 'sm:gl-w-auto',
-          ]"
+          class="gl-w-full sm:!gl-ml-0 sm:gl-w-auto"
           data-testid="js-tree-web-ide-link"
           :project-id="projectIdAsNumber"
           :project-path="projectPath"
@@ -366,16 +333,11 @@ export default {
           v-on="$listeners"
         />
         <!-- code + mobile panel -->
-        <div
-          :class="[
-            'project-code-holder gl-w-full',
-            glFeatures.repositoryFileTreeBrowser ? 'md:gl-w-auto' : 'sm:gl-w-auto',
-          ]"
-        >
+        <div class="project-code-holder gl-w-full sm:gl-w-auto">
           <div v-if="showCompactCodeDropdown" class="gl-flex gl-justify-end gl-gap-3">
             <add-to-tree
               v-if="!isReadmeView"
-              :class="glFeatures.repositoryFileTreeBrowser ? 'md:gl-hidden' : 'sm:gl-hidden'"
+              class="sm:gl-hidden"
               :current-path="currentPath"
               :can-collaborate="canCollaborate"
               :can-edit-tree="canEditTree"
@@ -404,7 +366,6 @@ export default {
               :directory-download-links="downloadLinks"
               :project-id="projectId"
               :project-path="projectPath"
-              :git-ref="currentRef"
               :show-web-ide-button="showWebIdeButton"
               :is-gitpod-enabled-for-instance="isGitpodEnabledForInstance"
               :is-gitpod-enabled-for-user="isGitpodEnabledForUser"
@@ -417,10 +378,7 @@ export default {
           </div>
           <template v-else-if="!isReadmeView">
             <code-dropdown
-              :class="[
-                'git-clone-holder js-git-clone-holder gl-hidden',
-                glFeatures.repositoryFileTreeBrowser ? 'md:gl-inline-block' : 'sm:gl-inline-block',
-              ]"
+              class="git-clone-holder js-git-clone-holder gl-hidden sm:gl-inline-block"
               :ssh-url="sshUrl"
               :http-url="httpUrl"
               :kerberos-url="kerberosUrl"
@@ -428,20 +386,8 @@ export default {
               :current-path="currentPath"
               :directory-download-links="downloadLinks"
             />
-            <div
-              :class="[
-                'gl-flex gl-w-full gl-gap-3',
-                glFeatures.repositoryFileTreeBrowser
-                  ? 'md:gl-inline-block md:gl-w-auto'
-                  : 'sm:gl-inline-block sm:gl-w-auto',
-              ]"
-            >
-              <div
-                :class="[
-                  'gl-flex gl-w-full gl-items-stretch gl-gap-3',
-                  glFeatures.repositoryFileTreeBrowser ? 'md:gl-hidden' : 'sm:gl-hidden',
-                ]"
-              >
+            <div class="gl-flex gl-w-full gl-gap-3 sm:gl-inline-block sm:gl-w-auto">
+              <div class="gl-flex gl-w-full gl-items-stretch gl-gap-3 sm:gl-hidden">
                 <source-code-download-dropdown
                   :download-links="downloadLinks"
                   :download-artifacts="downloadArtifacts"
@@ -465,7 +411,6 @@ export default {
 
       <!-- Blob controls -->
       <blob-controls
-        v-if="showBlobControls"
         :project-path="projectPath"
         :project-id-as-number="projectIdAsNumber"
         :ref-type="getRefType"

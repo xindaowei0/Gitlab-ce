@@ -211,19 +211,18 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
               'refspecs' => ["+refs/pipelines/#{pipeline.id}:refs/pipelines/#{pipeline.id}",
                              "+refs/heads/#{job.ref}:refs/remotes/origin/#{job.ref}"],
               'depth' => project.ci_default_git_depth,
-              'repo_object_format' => 'sha1',
-              'protected' => job.protected }
+              'repo_object_format' => 'sha1' }
           end
 
           let(:expected_steps) do
             [{ 'name' => 'script',
                'script' => %w[echo],
-               'timeout' => job.timeout_value,
+               'timeout' => job.metadata_timeout,
                'when' => 'on_success',
                'allow_failure' => false },
              { 'name' => 'after_script',
                'script' => %w[ls date],
-               'timeout' => job.timeout_value,
+               'timeout' => job.metadata_timeout,
                'when' => 'always',
                'allow_failure' => true }]
           end
@@ -353,8 +352,6 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
               end
 
               it 'fails the job as a scheduler failure' do
-                allow(Gitlab::ErrorTracking).to receive(:track_and_raise_for_dev_exception)
-
                 request_job
 
                 expect(response).to have_gitlab_http_status(:no_content)
@@ -445,7 +442,7 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
                     },
                     {
                       "name" => "release",
-                      "script" => [a_string_including("glab release create -R $CI_PROJECT_PATH")],
+                      "script" => [a_string_including("glab -R $CI_PROJECT_PATH release create")],
                       "timeout" => 3600,
                       "when" => "on_success",
                       "allow_failure" => false
@@ -518,33 +515,6 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
                 expect(response).to have_gitlab_http_status(:created)
                 expect(json_response['git_info']['depth']).to eq(1)
               end
-            end
-          end
-
-          context 'when job is on a protected branch' do
-            before do
-              create(:protected_branch, project: project, name: job.ref)
-              job.update!(protected: true)
-            end
-
-            it 'includes protected status in git_info' do
-              request_job
-
-              expect(response).to have_gitlab_http_status(:created)
-              expect(json_response['git_info']['protected']).to be true
-            end
-          end
-
-          context 'when job is not on a protected branch' do
-            before do
-              job.update!(protected: false)
-            end
-
-            it 'includes protected status in git_info' do
-              request_job
-
-              expect(response).to have_gitlab_http_status(:created)
-              expect(json_response['git_info']['protected']).to be false
             end
           end
 
@@ -1121,7 +1091,7 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
             }
           end
 
-          it 'returns the image with kubernetes options' do
+          it 'returns the image with docker options' do
             request_job
 
             expect(response).to have_gitlab_http_status(:created)
@@ -1131,41 +1101,6 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
                            'executor_opts' => {
                              'kubernetes' => {
                                'user' => '1001'
-                             }
-                           },
-                           'pull_policy' => nil,
-                           'entrypoint' => nil,
-                           'ports' => [] }
-            )
-          end
-        end
-
-        context 'when image has kubernetes options with user an int' do
-          let(:job) { create(:ci_build, :pending, :queued, pipeline: pipeline, options: options) }
-
-          let(:options) do
-            {
-              image: {
-                name: 'ruby',
-                executor_opts: {
-                  kubernetes: {
-                    user: 1001
-                  }
-                }
-              }
-            }
-          end
-
-          it 'returns the image with kubernetes options' do
-            request_job
-
-            expect(response).to have_gitlab_http_status(:created)
-            expect(json_response).to include(
-              'id' => job.id,
-              'image' => { 'name' => 'ruby',
-                           'executor_opts' => {
-                             'kubernetes' => {
-                               'user' => 1001
                              }
                            },
                            'pull_policy' => nil,

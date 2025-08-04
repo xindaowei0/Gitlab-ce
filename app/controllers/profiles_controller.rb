@@ -92,18 +92,18 @@ class ProfilesController < Profiles::ApplicationController
       :location,
       :mastodon,
       :name,
-      :user_detail_organization,
+      :organization,
       :private_profile,
       :pronouns,
       :pronunciation,
       :public_email,
       :role,
+      :skype,
       :timezone,
       :twitter,
       :username,
       :validation_password,
       :website_url,
-      :github,
       { status: [:emoji, :message, :availability, :clear_status_after] }
     ]
   end

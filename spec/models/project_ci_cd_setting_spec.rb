@@ -70,7 +70,7 @@ RSpec.describe ProjectCiCdSetting, feature_category: :continuous_integration do
       it 'enables restrict_user_defined_variables' do
         setting.pipeline_variables_minimum_override_role = role if role
 
-        expect(project.restrict_user_defined_variables?).to be_truthy
+        expect(project.restrict_user_defined_variables).to be_truthy
       end
     end
 
@@ -80,7 +80,7 @@ RSpec.describe ProjectCiCdSetting, feature_category: :continuous_integration do
       it 'disables restrict_user_defined_variables' do
         setting.pipeline_variables_minimum_override_role = role if role
 
-        expect(project.restrict_user_defined_variables?).to be_falsey
+        expect(project.restrict_user_defined_variables).to be_falsey
       end
     end
 
@@ -108,6 +108,7 @@ RSpec.describe ProjectCiCdSetting, feature_category: :continuous_integration do
 
       before do
         setting.pipeline_variables_minimum_override_role = :maintainer
+        setting.restrict_user_defined_variables = true
       end
 
       it 'returns the set role' do
@@ -116,20 +117,12 @@ RSpec.describe ProjectCiCdSetting, feature_category: :continuous_integration do
     end
 
     context 'when a namespace is defined' do
-      let(:project) { create(:project, :with_namespace_settings) }
+      let_it_be(:project) { create(:project, :with_namespace_settings) }
 
-      it_behaves_like 'sets the default ci_pipeline_variables_minimum_override_role', 'developer'
+      it_behaves_like 'sets the default ci_pipeline_variables_minimum_override_role', 'no_one_allowed'
 
       it_behaves_like 'enables restrict_user_defined_variables', 'maintainer'
       it_behaves_like 'disables restrict_user_defined_variables', 'developer'
-
-      context 'when application setting `pipeline_variables_default_allowed` is false' do
-        before do
-          stub_application_setting(pipeline_variables_default_allowed: false)
-        end
-
-        it_behaves_like 'sets the default ci_pipeline_variables_minimum_override_role', 'no_one_allowed'
-      end
     end
 
     context 'when a namespace is not defined' do
@@ -141,9 +134,9 @@ RSpec.describe ProjectCiCdSetting, feature_category: :continuous_integration do
       it_behaves_like 'disables restrict_user_defined_variables', 'developer'
     end
 
-    context 'when application setting `pipeline_variables_default_allowed` is true' do
+    context 'when feature flag `change_namespace_default_role_for_pipeline_variables` is disabled' do
       before do
-        stub_application_setting(pipeline_variables_default_allowed: true)
+        stub_feature_flags(change_namespace_default_role_for_pipeline_variables: false)
       end
 
       context 'and a namespace is defined' do
@@ -180,17 +173,18 @@ RSpec.describe ProjectCiCdSetting, feature_category: :continuous_integration do
       end
 
       it 'disables restrict_user_defined_variables' do
-        expect(setting.restrict_user_defined_variables?).to be false
+        expect(setting.restrict_user_defined_variables).to be false
       end
     end
 
     context 'when setting nil value' do
       before do
+        setting.restrict_user_defined_variables = false
         setting.pipeline_variables_minimum_override_role = nil
       end
 
       it 'does not change the current settings' do
-        expect(setting.restrict_user_defined_variables?).to be true
+        expect(setting.restrict_user_defined_variables).to be false
       end
     end
   end

@@ -17,9 +17,9 @@ import {
 import {
   LINKED_CATEGORIES_MAP,
   LINKED_ITEMS_ANCHOR,
-  NAME_TO_TEXT_MAP,
   WORKITEM_RELATIONSHIPS_SHOWLABELS_LOCALSTORAGEKEY,
   WORKITEM_RELATIONSHIPS_SHOWCLOSED_LOCALSTORAGEKEY,
+  sprintfWorkItem,
   INJECTION_LINK_CHILD_PREVENT_ROUTER_NAVIGATION,
 } from '../../constants';
 
@@ -79,11 +79,6 @@ export default {
       default: null,
     },
     hasBlockedWorkItemsFeature: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    contextualViewEnabled: {
       type: Boolean,
       required: false,
       default: false,
@@ -184,7 +179,7 @@ export default {
         ),
         { itemCount: this.linkedWorkItemsCount },
       );
-      return sprintf(message, { workItemType: NAME_TO_TEXT_MAP[this.workItemType] });
+      return sprintfWorkItem(message, this.workItemType);
     },
     openRelatesToLinks() {
       return this.displayableLinks(this.linksRelatesTo);
@@ -414,7 +409,6 @@ export default {
         :show-labels="showLabels"
         :work-item-full-path="workItemFullPath"
         :active-child-item-id="activeChildItemId"
-        :contextual-view-enabled="contextualViewEnabled"
         @showModal="
           $emit('showModal', {
             event: $event.event,
@@ -435,7 +429,6 @@ export default {
         :show-labels="showLabels"
         :work-item-full-path="workItemFullPath"
         :active-child-item-id="activeChildItemId"
-        :contextual-view-enabled="contextualViewEnabled"
         @showModal="
           $emit('showModal', {
             event: $event.event,
@@ -456,7 +449,6 @@ export default {
         :show-labels="showLabels"
         :work-item-full-path="workItemFullPath"
         :active-child-item-id="activeChildItemId"
-        :contextual-view-enabled="contextualViewEnabled"
         @showModal="
           $emit('showModal', {
             event: $event.event,

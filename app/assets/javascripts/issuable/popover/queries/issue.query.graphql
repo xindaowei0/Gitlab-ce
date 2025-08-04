@@ -1,5 +1,3 @@
-#import "~/graphql_shared/fragments/user.fragment.graphql"
-
 query workItemPopover($fullPath: ID!, $iid: String!) {
   namespace(fullPath: $fullPath) {
     id
@@ -17,14 +15,6 @@ query workItemPopover($fullPath: ID!, $iid: String!) {
         iconName
       }
       widgets {
-        ... on WorkItemWidgetAssignees {
-          type
-          assignees {
-            nodes {
-              ...User
-            }
-          }
-        }
         ... on WorkItemWidgetMilestone {
           type
           milestone {

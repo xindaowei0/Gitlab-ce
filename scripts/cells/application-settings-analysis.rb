@@ -210,7 +210,6 @@ class ApplicationSettingsAnalysis
       repository_storages_weighted
       require_admin_approval_after_user_signup
       require_admin_two_factor_authentication
-      response_limits
       restricted_visibility_levels
       runners_registration_token_encrypted
       search
@@ -368,8 +367,6 @@ class ApplicationSettingsAnalysis
     ^(
       encrypted_\w+_iv # ignore encryption-related extra columns
       |
-      tmp_\w+ # ignore migrate_to_encrypts-related columns
-      |
       \w+_html # ignore Markdown-caching extra columns
     )$
   }x
@@ -378,7 +375,7 @@ class ApplicationSettingsAnalysis
   DOC_API_SETTINGS_FILE_PATH = File.expand_path('../../doc/api/settings.md', __dir__)
   DOC_API_SETTINGS_TABLE_REGEX = Regexp.new(
     "## Available settings(?:.*?)(?:--\|\n)+?(?<rows>.+)" \
-      "### Dormant project settings", Regexp::MULTILINE
+      "### Inactive project settings", Regexp::MULTILINE
   )
 
   DOC_PAGE_HEADERS = [

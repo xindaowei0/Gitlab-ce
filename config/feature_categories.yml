@@ -28,6 +28,7 @@
 - cell
 - ci_scaling
 - ci_variables
+- cloud_connector
 - cloud_native_installation
 - code_quality
 - code_review_workflow
@@ -36,7 +37,6 @@
 - code_testing
 - compliance_management
 - component_catalog
-- configuration
 - consumables_cost_management
 - container_registry
 - container_scanning
@@ -57,9 +57,7 @@
 - disaster_recovery
 - dora_metrics
 - duo_chat
-- duo_setting
 - duo_workflow
-- durability_metrics
 - dynamic_application_security_testing
 - editor_extensions
 - environment_management
@@ -67,6 +65,7 @@
 - feature_flags
 - fleet_visibility
 - fulfillment_infradev
+- fulfillment_internal_admin_tooling
 - fuzz_testing
 - geo_replication
 - git
@@ -78,15 +77,14 @@
 - hosted_runners
 - importers
 - incident_management
+- infra_cost_data
 - infrastructure_as_code
 - insider_threat
 - instance_resiliency
 - integrations
 - internationalization
 - job_artifacts
-- knowledge_graph
 - markdown
-- mcp_server
 - merge_trains
 - mlops
 - mobile_devops
@@ -101,7 +99,6 @@
 - organization
 - package_registry
 - pages
-- performance_tooling
 - permissions
 - pipeline_composition
 - pipeline_reports
@@ -133,6 +130,7 @@
 - sidekiq
 - software_composition_analysis
 - source_code_management
+- sscs
 - static_application_security_testing
 - subscription_management
 - switchboard
@@ -147,5 +145,4 @@
 - web_ide
 - webhooks
 - wiki
-- workflow_catalog
 - workspaces

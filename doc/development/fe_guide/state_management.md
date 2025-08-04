@@ -1,7 +1,7 @@
 ---
 stage: none
 group: unassigned
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: State management guidance
 ---
 
@@ -64,6 +64,14 @@ If you're still uncertain, prefer using Apollo before Pinia.
   - [Other](https://www.apollographql.com/docs/react/)
 
 ## Pinia
+
+{{< alert type="warning" >}}
+
+**[Pilot Phase](https://gitlab.com/gitlab-org/gitlab/-/issues/479279)**: Adopt Pinia with caution.
+This is a new technology at GitLab and we might not have all the necessary precautions and best practices in place yet.
+If you're considering using Pinia, drop a message in the `#frontend` internal Slack channel for evaluation.
+
+{{< /alert >}}
 
 [Pinia](https://pinia.vuejs.org/) is the client-side state management tool Vue recommends.
 [Learn more about Pinia at GitLab](pinia.md).

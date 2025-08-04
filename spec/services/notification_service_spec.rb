@@ -787,78 +787,6 @@ RSpec.describe NotificationService, :mailer, feature_category: :team_planning do
       end
     end
 
-    describe '#deploy_token_about_to_expire' do
-      let_it_be(:project) { create(:project) }
-      let_it_be(:regular_user) { create(:user) }
-      let_it_be(:project_owner) { create(:user) }
-      let_it_be(:project_maintainer) { create(:user) }
-      let_it_be(:deploy_token) { create(:deploy_token, expires_at: 5.days.from_now.iso8601) }
-      let_it_be(:project_deploy_token) { create(:project_deploy_token, project: project, deploy_token: deploy_token) }
-
-      before do
-        project.add_owner(project_owner)
-        project.add_maintainer(project_maintainer)
-      end
-
-      it 'sends emails to project owner and maintainer' do
-        expect do
-          notification.deploy_token_about_to_expire(project_owner, deploy_token.name, project)
-        end.to have_enqueued_email(project_owner, deploy_token.name, project, {}, mail: "deploy_token_about_to_expire_email")
-
-        expect do
-          notification.deploy_token_about_to_expire(project_maintainer, deploy_token.name, project)
-        end.to have_enqueued_email(project_maintainer, deploy_token.name, project, {}, mail: "deploy_token_about_to_expire_email")
-      end
-
-      it 'logs notification sent message for both users' do
-        expect(Gitlab::AppLogger).to receive(:info).with({
-          message: "Notifying user about expiring deploy tokens",
-          class: described_class,
-          user_id: project_owner.id
-        })
-
-        expect(Gitlab::AppLogger).to receive(:info).with({
-          message: "Notifying user about expiring deploy tokens",
-          class: described_class,
-          user_id: project_maintainer.id
-        })
-
-        notification.deploy_token_about_to_expire(project_owner, deploy_token.name, project)
-        notification.deploy_token_about_to_expire(project_maintainer, deploy_token.name, project)
-      end
-
-      context 'when user is not allowed to receive notifications' do
-        before do
-          project_owner.block!
-        end
-
-        it 'does not send email to blocked user' do
-          expect do
-            notification.deploy_token_about_to_expire(project_owner, deploy_token.name, project)
-          end.not_to have_enqueued_email(project_owner, deploy_token.name, project, {}, mail: "deploy_token_about_to_expire_email")
-
-          expect do
-            notification.deploy_token_about_to_expire(project_maintainer, deploy_token.name, project)
-          end.to have_enqueued_email(project_maintainer, deploy_token.name, project, {}, mail: "deploy_token_about_to_expire_email")
-        end
-      end
-
-      context 'when user is neither owner nor maintainer' do
-        let(:regular_user) { create(:user) }
-
-        it 'does not send email to users without proper permissions' do
-          expect do
-            notification.deploy_token_about_to_expire(regular_user, deploy_token.name, project)
-          end.not_to have_enqueued_email(regular_user, deploy_token.name, project, {}, mail: "deploy_token_about_to_expire_email")
-        end
-
-        it 'does not log notification message for unauthorized users' do
-          expect(Gitlab::AppLogger).not_to receive(:info)
-          notification.deploy_token_about_to_expire(regular_user, deploy_token.name, project)
-        end
-      end
-    end
-
     describe '#access_token_expired' do
       let_it_be(:user) { create(:user) }
       let_it_be(:pat) { create(:personal_access_token, user: user) }
@@ -903,27 +831,6 @@ RSpec.describe NotificationService, :mailer, feature_category: :team_planning do
 
         it 'does not send email to the token owner' do
           expect { notification_service }.not_to have_enqueued_email(user, pat.name, mail: "access_token_revoked_email")
-        end
-      end
-    end
-
-    describe '#access_token_rotated' do
-      let_it_be(:user) { create(:user) }
-      let_it_be(:pat) { create(:personal_access_token, user: user) }
-
-      subject(:notification_service) { notification.access_token_rotated(user, pat.name) }
-
-      it 'sends email to the token owner' do
-        expect { notification_service }.to have_enqueued_email(user, pat.name, mail: "access_token_rotated_email")
-      end
-
-      context 'when user is not allowed to receive notifications' do
-        before do
-          user.block!
-        end
-
-        it 'does not send email to the token owner' do
-          expect { notification_service }.not_to have_enqueued_email(user, pat.name, mail: "access_token_rotated_email")
         end
       end
     end
@@ -1826,8 +1733,8 @@ RSpec.describe NotificationService, :mailer, feature_category: :team_planning do
 
   context 'wiki page note', :deliver_mails_inline do
     let_it_be(:project) { create(:project, :public, :repository) }
-    let_it_be(:wiki_page_meta) { create(:wiki_page_meta, :for_wiki_page, container: project) }
-    let_it_be(:note) { create(:note, noteable: wiki_page_meta, project: project) }
+    let(:wiki_page_meta) { create(:wiki_page_meta, :for_wiki_page, container: project) }
+    let(:note) { create(:note, noteable: wiki_page_meta, project: project) }
 
     before_all do
       build_team(project)
@@ -4036,7 +3943,7 @@ RSpec.describe NotificationService, :mailer, feature_category: :team_planning do
     end
 
     it 'filters out guests when new note is created' do
-      expect(SentNotification).to receive(:record).with(merge_request, any_args).once.and_call_original
+      expect(SentNotification).to receive(:record).with(merge_request, any_args).once
 
       notification.new_note(note)
 

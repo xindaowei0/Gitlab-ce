@@ -78,7 +78,12 @@ quality_level = Quality::TestLevel.new
 RSpec.configure do |config|
   config.use_transactional_fixtures = true
   config.use_instantiated_fixtures = false
-  config.fixture_paths = [Rails.root]
+
+  if ::Gitlab.next_rails?
+    config.fixture_paths = [Rails.root]
+  else
+    config.fixture_path = Rails.root
+  end
 
   config.verbose_retry = true
   config.display_try_failure_messages = true
@@ -223,10 +228,7 @@ RSpec.configure do |config|
 
   config.include_context 'when rendered has no HTML escapes', type: :view
   config.include_context 'with STI disabled', type: :model
-  # Validate JSONB columns only in EE to avoid false positives in FOSS.
-  config.include_context 'with JSONB validated columns', type: :model if Gitlab.ee?
 
-  include StubCurrentOrganization
   include StubFeatureFlags
   include StubSnowplow
   include StubMember
@@ -288,6 +290,9 @@ RSpec.configure do |config|
       # (ie. ApplicationSetting#auto_devops_enabled)
       stub_feature_flags(force_autodevops_on_by_default: false)
 
+      # The survey popover can block the diffs causing specs to fail
+      stub_feature_flags(mr_experience_survey: false)
+
       # Using FortiAuthenticator as OTP provider is disabled by default in
       # tests, until we introduce it in user settings
       stub_feature_flags(forti_authenticator: false)
@@ -321,6 +326,10 @@ RSpec.configure do |config|
       stub_feature_flags(disable_anonymous_project_search: false)
       stub_feature_flags(disable_cancel_redundant_pipelines_service: false)
 
+      # Specs should not require email verification by default, this makes the sign-in flow simpler in
+      # most cases. We do test the email verification flow in the appropriate specs.
+      stub_feature_flags(require_email_verification: false)
+
       # Keep-around refs should only be turned off for specific projects/repositories.
       stub_feature_flags(disable_keep_around_refs: false)
 
@@ -336,13 +345,9 @@ RSpec.configure do |config|
       # we need the `cleanup_data_source_work_item_data` disabled by default to prevent deletion of some data
       stub_feature_flags(cleanup_data_source_work_item_data: false)
 
-      # Since we are very early in development of this feature, it might cause unexpected behaviors when the flag is enabled
-      # Please see https://gitlab.com/groups/gitlab-org/-/epics/17781 for tracking the progress.
-      stub_feature_flags(repository_file_tree_browser: false)
-
-      # Since we are very early in development of this feature, it might cause unexpected behaviors when the flag is enabled
-      # Please see https://gitlab.com/groups/gitlab-org/-/epics/17482 for tracking the progress.
-      stub_feature_flags(project_commits_refactor: false)
+      # Since we are very early in the Vue migration, there isn't much value in testing when the feature flag is enabled
+      # Please see https://gitlab.com/gitlab-org/gitlab/-/issues/523493 for tracking revisiting this.
+      stub_feature_flags(your_work_groups_vue: false)
 
       # New issue page can cause tests to fail if they link to issue or issue list page
       # Default false while we make it compatible
@@ -351,10 +356,6 @@ RSpec.configure do |config|
       # New approval rules cause tests to fail
       # Default false while we make them compatible
       stub_feature_flags(v2_approval_rules: false)
-
-      # New personal homepage is still a WIP and not functional.
-      stub_feature_flags(personal_homepage: false)
-
     else
       unstub_all_feature_flags
     end
@@ -547,24 +548,6 @@ RSpec.configure do |config|
     # a lot of times in our test suite and ids mighht not match any more.
     # See https://gitlab.com/gitlab-org/gitlab/-/issues/509629
     Users::Internal.clear_memoization(:support_bot_id)
-  end
-
-  config.before do
-    # Reconfigures the Cloud Connector data loader to use YamlDataLoader as the default
-    # instead of the DatabaseDataLoader. This is because specs should not rely on
-    # database contents. But this can be overridden to use DatabaseDataLoader by explicitly specifying the
-    # data loader class in the context.
-    Gitlab::CloudConnector::Configuration.data_loader_class = Gitlab::CloudConnector::DataModel::YamlDataLoader
-  end
-
-  # Force markdown editor for all feature tests to avoid issues with rich text editor default
-  # Tests can override this by adding :allow_rich_text_editor_for_new_users tag
-  config.before(:each, type: :feature) do
-    # Skip the override if the test specifically wants rich text editor
-    next if RSpec.current_example.metadata[:allow_rich_text_editor_for_new_users]
-
-    # Set default editor preference for new users in tests to not set (value derived from local storage)
-    allow_any_instance_of(UserPreference).to receive(:text_editor_type).and_return(0) # not_set
   end
 end
 
