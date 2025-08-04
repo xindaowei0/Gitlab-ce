@@ -20,7 +20,7 @@ module Groups
           shared_with_group = group_link.shared_with_group
 
           shared_with_group.refresh_members_authorized_projects(
-            priority: priority_for_refresh(shared_with_group),
+            priority: UserProjectAccessChangedService::MEDIUM_PRIORITY,
             direct_members_only: true
           )
         end

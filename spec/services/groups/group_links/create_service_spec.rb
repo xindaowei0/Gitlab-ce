@@ -86,21 +86,6 @@ RSpec.describe Groups::GroupLinks::CreateService, '#execute', feature_category: 
 
           subject.execute
         end
-
-        context 'when feature-flag `change_priority_for_user_access_refresh_for_group_links` is disabled' do
-          before do
-            stub_feature_flags(change_priority_for_user_access_refresh_for_group_links: false)
-          end
-
-          it 'is executed only for the direct members of the group with high priority' do
-            expect(shared_with_group)
-              .to receive(:refresh_members_authorized_projects)
-              .with(direct_members_only: true, priority: UserProjectAccessChangedService::HIGH_PRIORITY)
-              .once
-
-            subject.execute
-          end
-        end
       end
 
       context 'project authorizations' do

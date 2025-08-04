@@ -19,7 +19,7 @@ module Groups
             next if Feature.enabled?(:skip_group_share_unlink_auth_refresh, group.root_ancestor)
 
             group.refresh_members_authorized_projects(
-              priority: priority_for_refresh(group),
+              priority: UserProjectAccessChangedService::MEDIUM_PRIORITY,
               direct_members_only: true
             )
           end

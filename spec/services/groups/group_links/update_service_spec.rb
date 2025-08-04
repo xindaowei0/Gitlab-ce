@@ -49,21 +49,6 @@ RSpec.describe Groups::GroupLinks::UpdateService, '#execute', feature_category: 
     subject
   end
 
-  context 'when feature-flag `change_priority_for_user_access_refresh_for_group_links` is disabled' do
-    before do
-      stub_feature_flags(change_priority_for_user_access_refresh_for_group_links: false)
-    end
-
-    it 'executes UserProjectAccessChangedService with high priority' do
-      expect(group)
-        .to receive(:refresh_members_authorized_projects)
-        .with(direct_members_only: true, priority: UserProjectAccessChangedService::HIGH_PRIORITY)
-        .once
-
-      subject
-    end
-  end
-
   context 'with only param not requiring authorization refresh' do
     let(:group_link_params) { { expires_at: Date.tomorrow } }
 
