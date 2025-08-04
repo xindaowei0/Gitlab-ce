@@ -14,7 +14,7 @@ module TagsHelper
   end
 
   def tag_description_help_text
-    text = s_('TagsPage|Optionally, add a message to the tag. Leaving this blank creates '\
+    text = s_('TagsPage|Optionally, add a message to the tag. Leaving this blank creates ' \
       'a %{link_start}lightweight tag.%{link_end}') % {
         link_start: '<a href="https://git-scm.com/book/en/v2/Git-Basics-Tagging" ' \
           'target="_blank" rel="noopener noreferrer">',
