@@ -646,7 +646,7 @@ RSpec.describe AuthHelper, feature_category: :system_access do
             'Enter your password to continue. This action cannot be undone.'),
           path: profile_two_factor_auth_path,
           password_required: 'true',
-          size: 'small'
+          variant: 'default'
         }))
       end
     end
@@ -657,7 +657,8 @@ RSpec.describe AuthHelper, feature_category: :system_access do
           button_text: _('Disable two-factor authentication'),
           message: _('Are you sure you want to invalidate your one-time password authenticator and WebAuthn devices?'),
           path: profile_two_factor_auth_path,
-          password_required: 'false'
+          password_required: 'false',
+          variant: 'default'
         }))
       end
     end
