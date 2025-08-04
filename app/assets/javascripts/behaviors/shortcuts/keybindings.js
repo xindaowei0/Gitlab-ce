@@ -132,6 +132,12 @@ export const TOGGLE_CANARY = {
   defaultKeys: ['g x'], // eslint-disable-line @gitlab/require-i18n-strings
 };
 
+export const DUO_CHAT = {
+  id: 'duoShortcuts.duoChat',
+  description: __('Open GitLab Duo Chat'),
+  defaultKeys: ['d'],
+};
+
 export const BOLD_TEXT = {
   id: 'editing.boldText',
   description: __('Bold text'),
@@ -620,6 +626,12 @@ const GLOBAL_SHORTCUTS_GROUP = {
   ],
 };
 
+const DUO_SHORTCUTS_GROUP = {
+  id: 'duoShortcuts',
+  name: __('GitLab Duo Shortcuts'),
+  keybindings: [DUO_CHAT],
+};
+
 export const EDITING_SHORTCUTS_GROUP = {
   id: 'editing',
   name: __('Editing'),
@@ -754,6 +766,7 @@ export const MISC_SHORTCUTS_GROUP = {
 /** All keybindings, grouped and ordered with descriptions */
 export const keybindingGroups = [
   GLOBAL_SHORTCUTS_GROUP,
+  DUO_SHORTCUTS_GROUP,
   EDITING_SHORTCUTS_GROUP,
   WIKI_SHORTCUTS_GROUP,
   REPOSITORY_GRAPH_SHORTCUTS_GROUP,
