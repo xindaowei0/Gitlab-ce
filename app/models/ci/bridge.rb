@@ -173,6 +173,10 @@ module Ci
       action? && !archived? && manual?
     end
 
+    def cancelable?
+      (active? || created?) && !canceling?
+    end
+
     def action?
       %w[manual].include?(self.when)
     end

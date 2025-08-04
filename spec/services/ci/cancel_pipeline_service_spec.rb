@@ -165,6 +165,29 @@ RSpec.describe Ci::CancelPipelineService, :aggregate_failures, feature_category:
           end
         end
 
+        context 'when ActiveRecord::StaleObjectError bubbles up from cancelling the main pipeline jobs' do
+          before do
+            counter = 0
+            allow_any_instance_of(Ci::Build) # rubocop:disable RSpec/AnyInstanceOf -- need to stub multiple times
+            .to receive(:cancel) do
+              counter += 1
+              raise ActiveRecord::StaleObjectError, "Attempt #{counter}" if counter <= 4
+            end
+          end
+
+          it 'retries and still cancels the children' do
+            expect(::Ci::CancelPipelineWorker)
+              .to receive(:perform_async)
+              .with(child_pipeline.id, nil)
+
+            expect(::Ci::CancelPipelineWorker)
+              .to receive(:perform_async)
+              .with(grandchild_pipeline.id, nil)
+
+            expect(response).to be_success
+          end
+        end
+
         context 'when cascade_to_children: false' do
           let(:execute_async) { true }
           let(:cascade_to_children) { false }
@@ -211,10 +234,9 @@ RSpec.describe Ci::CancelPipelineService, :aggregate_failures, feature_category:
           end
 
           extra_update_queries = 4 # transition ... => :canceled, queue pop
-          extra_generic_commit_status_validation_queries = 2 # name_uniqueness_across_types
 
           expect(control2.count)
-            .to eq(control1.count + extra_update_queries + extra_generic_commit_status_validation_queries)
+            .to eq(control1.count + extra_update_queries)
         end
       end
     end

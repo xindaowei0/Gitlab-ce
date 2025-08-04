@@ -42,19 +42,29 @@ module Ci
         return ServiceResponse.error(message: 'Pipeline is not cancelable', reason: :pipeline_not_cancelable)
       end
 
-      log_pipeline_being_canceled
-      update_auto_canceled_pipeline_attributes
+      retries = 3
+      attempt = 0
 
-      if @safe_cancellation
-        # Only build and bridge (trigger) jobs can be interruptible.
-        # We do not cancel GenericCommitStatuses because they can't have the `interruptible` attribute.
-        cancel_jobs(pipeline.processables.cancelable.interruptible)
-      else
-        cancel_jobs(pipeline.cancelable_statuses)
+      begin
+        attempt += 1
+        log_pipeline_being_canceled
+        update_auto_canceled_pipeline_attributes
+
+        if @safe_cancellation
+          # Only build and bridge (trigger) jobs can be interruptible.
+          # We do not cancel GenericCommitStatuses because they can't have the `interruptible` attribute.
+          cancel_jobs(pipeline.processables.cancelable.interruptible)
+        else
+          cancel_jobs(pipeline.cancelable_statuses)
+        end
+
+        cancel_children if cascade_to_children?
+      # Retry the entire process if a job fails to update
+      # This prevents the service from being half executes when the StaleObjectError bubbles up
+      rescue ActiveRecord::StaleObjectError => e
+        retry if attempt <= retries
+        raise e
       end
-
-      cancel_children if cascade_to_children?
-
       ServiceResponse.success
     end
 
@@ -92,15 +102,16 @@ module Ci
     end
 
     def cancel_jobs(jobs)
-      retries = 3
-      retry_lock(jobs, retries, name: 'ci_pipeline_cancel_running') do |jobs_to_cancel|
-        preloaded_relations = [:project, :pipeline, :deployment, :taggings]
+      preloaded_relations = [:project, :pipeline, :deployment, :taggings]
 
-        jobs_to_cancel.find_in_batches do |batch|
-          relation = CommitStatus.id_in(batch)
-          Preloaders::CommitStatusPreloader.new(relation).execute(preloaded_relations)
+      jobs.find_in_batches do |batch|
+        relation = CommitStatus.id_in(batch)
+        Preloaders::CommitStatusPreloader.new(relation).execute(preloaded_relations)
 
-          relation.each { |job| cancel_job(job) }
+        relation.each do |job|
+          retry_lock(job, 3, name: 'ci_job_cancel_running') do |j|
+            cancel_job(j) if j.cancelable?
+          end
         end
       end
     end
@@ -111,6 +122,8 @@ module Ci
         job.auto_canceled_by_partition_id = @auto_canceled_by_pipeline.partition_id
       end
 
+      # Check if it's cancelable before canceling because otherwise we can
+      # get errors from the state machine
       job.cancel
     end
 
