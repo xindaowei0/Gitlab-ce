@@ -1,32 +1,20 @@
 import { GlAvatarLabeled, GlIcon } from '@gitlab/ui';
-import membershipProjectsGraphQlResponse from 'test_fixtures/graphql/projects/your_work/membership_projects.query.graphql.json';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import ListItem from '~/vue_shared/components/resource_lists/list_item.vue';
 import ListItemDescription from '~/vue_shared/components/resource_lists/list_item_description.vue';
 import ListActions from '~/vue_shared/components/list_actions/list_actions.vue';
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
-import { formatGraphQLProjects } from '~/vue_shared/components/projects_list/formatter';
 import { ACTION_EDIT, ACTION_DELETE } from '~/vue_shared/components/list_actions/constants';
 import {
   TIMESTAMP_TYPE_CREATED_AT,
   TIMESTAMP_TYPE_UPDATED_AT,
-  TIMESTAMP_TYPE_LAST_ACTIVITY_AT,
 } from '~/vue_shared/components/resource_lists/constants';
 import { groups } from '../groups_list/mock_data';
 
 describe('ListItem', () => {
   let wrapper;
 
-  const [group] = groups;
-
-  const {
-    data: {
-      projects: { nodes: graphqlProjects },
-    },
-  } = membershipProjectsGraphQlResponse;
-
-  const [project] = formatGraphQLProjects(graphqlProjects);
-
+  const [resource] = groups;
   const actions = {
     [ACTION_EDIT]: {
       href: '/foo',
@@ -37,7 +25,7 @@ describe('ListItem', () => {
   };
 
   const defaultPropsData = {
-    resource: group,
+    resource,
   };
 
   const createComponent = ({ propsData = {}, stubs = {}, scopedSlots = {} } = {}) => {
@@ -47,8 +35,6 @@ describe('ListItem', () => {
         'avatar-meta': '<div data-testid="avatar-meta"></div>',
         stats: '<div data-testid="stats"></div>',
         footer: '<div data-testid="footer"></div>',
-        'children-toggle': '<div data-testid="children-toggle"></div>',
-        children: '<div data-testid="children"></div>',
         ...scopedSlots,
       },
       stubs,
@@ -66,38 +52,15 @@ describe('ListItem', () => {
     const avatarLabeled = findAvatarLabeled();
 
     expect(avatarLabeled.props()).toMatchObject({
-      label: group.avatarLabel,
-      labelLink: group.relativeWebUrl,
+      label: resource.avatarLabel,
+      labelLink: resource.webUrl,
     });
 
     expect(avatarLabeled.attributes()).toMatchObject({
-      'entity-id': group.id.toString(),
-      'entity-name': group.fullName,
-      src: group.avatarUrl,
+      'entity-id': resource.id.toString(),
+      'entity-name': resource.fullName,
+      src: resource.avatarUrl,
       shape: 'rect',
-    });
-  });
-
-  describe('when resource.avatarLabelLink is defined', () => {
-    const avatarLabelLink = '/foo';
-
-    beforeEach(() => {
-      createComponent({ propsData: { resource: { ...group, avatarLabelLink } } });
-    });
-
-    it('uses that for labeLink prop', () => {
-      expect(findAvatarLabeled().props('labelLink')).toBe(avatarLabelLink);
-    });
-  });
-
-  describe('when avatar label is clicked', () => {
-    beforeEach(() => {
-      createComponent();
-      findAvatarLabeled().vm.$emit('label-link-click');
-    });
-
-    it('emits click-avatar event', () => {
-      expect(wrapper.emitted('click-avatar')).toEqual([[]]);
     });
   });
 
@@ -119,18 +82,6 @@ describe('ListItem', () => {
     expect(wrapper.findByTestId('footer').exists()).toBe(true);
   });
 
-  it('renders children-toggle slot', () => {
-    createComponent();
-
-    expect(wrapper.findByTestId('children-toggle').exists()).toBe(true);
-  });
-
-  it('renders children slot', () => {
-    createComponent();
-
-    expect(wrapper.findByTestId('children').exists()).toBe(true);
-  });
-
   describe('when avatar-default slot is provided', () => {
     beforeEach(() => {
       createComponent({
@@ -145,10 +96,33 @@ describe('ListItem', () => {
   });
 
   describe('when avatar-default slot is not provided', () => {
-    it('renders description', () => {
-      createComponent();
+    describe('when resource has a description', () => {
+      beforeEach(() => {
+        createComponent();
+      });
 
-      expect(findDescription().exists()).toBe(true);
+      it('renders description', () => {
+        expect(findDescription().props('descriptionHtml')).toBe(
+          defaultPropsData.resource.descriptionHtml,
+        );
+      });
+    });
+
+    describe('when resource does not have a description', () => {
+      beforeEach(() => {
+        createComponent({
+          propsData: {
+            resource: {
+              ...resource,
+              descriptionHtml: null,
+            },
+          },
+        });
+      });
+
+      it('does not render description', () => {
+        expect(findDescription().exists()).toBe(false);
+      });
     });
   });
 
@@ -181,7 +155,7 @@ describe('ListItem', () => {
 
         expect(findListActions().props()).toMatchObject({
           actions,
-          availableActions: group.availableActions,
+          availableActions: resource.availableActions,
         });
       });
     });
@@ -192,7 +166,7 @@ describe('ListItem', () => {
           propsData: {
             actions,
             resource: {
-              ...group,
+              ...resource,
               availableActions: [],
             },
           },
@@ -234,18 +208,16 @@ describe('ListItem', () => {
   });
 
   describe.each`
-    resource   | timestampType                      | expectedText | expectedTimeProp
-    ${group}   | ${TIMESTAMP_TYPE_CREATED_AT}       | ${'Created'} | ${'createdAt'}
-    ${group}   | ${TIMESTAMP_TYPE_UPDATED_AT}       | ${'Updated'} | ${'updatedAt'}
-    ${project} | ${TIMESTAMP_TYPE_LAST_ACTIVITY_AT} | ${'Updated'} | ${'lastActivityAt'}
-    ${group}   | ${undefined}                       | ${'Created'} | ${'createdAt'}
+    timestampType                | expectedText | expectedTimeProp
+    ${TIMESTAMP_TYPE_CREATED_AT} | ${'Created'} | ${resource.createdAt}
+    ${TIMESTAMP_TYPE_UPDATED_AT} | ${'Updated'} | ${resource.updatedAt}
+    ${undefined}                 | ${'Created'} | ${resource.createdAt}
   `(
     'when `timestampType` prop is $timestampType',
-    ({ resource, timestampType, expectedText, expectedTimeProp }) => {
+    ({ timestampType, expectedText, expectedTimeProp }) => {
       beforeEach(() => {
         createComponent({
           propsData: {
-            resource,
             timestampType,
           },
         });
@@ -253,17 +225,17 @@ describe('ListItem', () => {
 
       it('displays correct text and passes correct `time` prop to `TimeAgoTooltip`', () => {
         expect(wrapper.findByText(expectedText).exists()).toBe(true);
-        expect(findTimeAgoTooltip().props('time')).toBe(resource[expectedTimeProp]);
+        expect(findTimeAgoTooltip().props('time')).toBe(expectedTimeProp);
       });
     },
   );
 
   describe('when timestamp type is not available in resource data', () => {
     beforeEach(() => {
-      const { createdAt, ...groupWithoutCreatedAt } = group;
+      const { createdAt, ...resourceWithoutCreatedAt } = resource;
       createComponent({
         propsData: {
-          resource: groupWithoutCreatedAt,
+          resource: resourceWithoutCreatedAt,
         },
       });
     });
@@ -271,21 +243,5 @@ describe('ListItem', () => {
     it('does not render timestamp', () => {
       expect(findTimeAgoTooltip().exists()).toBe(false);
     });
-  });
-
-  describe('when contentTestid props is passed', () => {
-    beforeEach(() => {
-      createComponent({ propsData: { contentTestid: 'foo' } });
-    });
-
-    it('adds data-testid attribute to content', () => {
-      expect(wrapper.findByTestId('foo').exists()).toBe(true);
-    });
-  });
-
-  it('renders listItemClass prop on first div in li element', () => {
-    createComponent({ propsData: { listItemClass: 'foo' } });
-
-    expect(wrapper.element.firstChild.classList).toContain('foo');
   });
 });

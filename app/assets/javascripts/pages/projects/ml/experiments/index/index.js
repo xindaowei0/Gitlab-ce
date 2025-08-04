@@ -1,9 +1,6 @@
 import Vue from 'vue';
-import VueApollo from 'vue-apollo';
-import createDefaultClient from '~/lib/graphql';
 import MlExperimentsIndex from '~/ml/experiment_tracking/routes/experiments/index';
-
-Vue.use(VueApollo);
+import { convertObjectPropsToCamelCase } from '~/lib/utils/common_utils';
 
 const initIndexMlExperiments = () => {
   const element = document.querySelector('#js-project-ml-experiments-index');
@@ -11,19 +8,17 @@ const initIndexMlExperiments = () => {
     return undefined;
   }
 
-  const { projectPath, emptyStateSvgPath, mlflowTrackingUrl } = element.dataset;
+  const { experiments, pageInfo, emptyStateSvgPath, mlflowTrackingUrl, count } = element.dataset;
   const props = {
-    projectPath,
+    experiments: JSON.parse(experiments),
+    pageInfo: convertObjectPropsToCamelCase(JSON.parse(pageInfo)),
     emptyStateSvgPath,
     mlflowTrackingUrl,
+    count: parseInt(count, 10),
   };
-
-  const apolloProvider = new VueApollo({ defaultClient: createDefaultClient() });
 
   return new Vue({
     el: element,
-    name: 'MlExperimentsIndexApp',
-    apolloProvider,
     render(h) {
       return h(MlExperimentsIndex, { props });
     },

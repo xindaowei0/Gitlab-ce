@@ -1,7 +1,7 @@
 <script>
 import { GlButton, GlSkeletonLoader } from '@gitlab/ui';
-import { mapState, mapActions } from 'pinia';
-import { mergeUrlParams } from '~/lib/utils/url_utility';
+// eslint-disable-next-line no-restricted-imports
+import { mapState, mapActions } from 'vuex';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import DiffFileHeader from '~/diffs/components/diff_file_header.vue';
 import ImageDiffOverlay from '~/diffs/components/image_diff_overlay.vue';
@@ -10,8 +10,6 @@ import { diffViewerModes } from '~/ide/constants';
 import DiffViewer from '~/vue_shared/components/diff_viewer/diff_viewer.vue';
 import { isCollapsed } from '~/diffs/utils/diff_file';
 import { FILE_DIFF_POSITION_TYPE, IMAGE_DIFF_POSITION_TYPE } from '~/diffs/constants';
-import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
-import { useNotes } from '~/notes/store/legacy_notes';
 
 const FIRST_CHAR_REGEX = /^(\+|-| )/;
 
@@ -38,7 +36,9 @@ export default {
     };
   },
   computed: {
-    ...mapState(useLegacyDiffs, ['projectPath']),
+    ...mapState({
+      projectPath: (state) => state.diffs.projectPath,
+    }),
     diffMode() {
       return getDiffMode(this.discussion.diff_file);
     },
@@ -78,12 +78,6 @@ export default {
 
       return this.positionType === FILE_DIFF_POSITION_TYPE;
     },
-    linkedFileDiscussionPath() {
-      const { discussion_path: discussionPath } = this.discussion;
-      const file = this.discussion.diff_file?.file_hash;
-
-      return discussionPath && file ? mergeUrlParams({ file }, discussionPath) : discussionPath;
-    },
     showHeader() {
       if (this.discussion.diff_file) return true;
 
@@ -116,7 +110,7 @@ export default {
     }
   },
   methods: {
-    ...mapActions(useNotes, ['fetchDiscussionDiffLines']),
+    ...mapActions(['fetchDiscussionDiffLines']),
     fetchDiff() {
       this.error = false;
       this.fetchDiscussionDiffLines(this.discussion)
@@ -129,6 +123,7 @@ export default {
       return line.replace(FIRST_CHAR_REGEX, '');
     },
   },
+  userColorSchemeClass: window.gon.user_color_scheme,
 };
 </script>
 
@@ -136,14 +131,14 @@ export default {
   <div :class="{ 'text-file': isTextFile }" class="diff-file file-holder">
     <diff-file-header
       v-if="showHeader"
-      :discussion-path="linkedFileDiscussionPath"
+      :discussion-path="discussion.discussion_path"
       :diff-file="backfilledDiffFile"
       :can-current-user-fork="false"
       class="gl-border gl-border-section"
       :expanded="!isCollapsed"
     />
     <div v-if="isTextFile" class="diff-content">
-      <table class="code js-syntax-highlight code-syntax-highlight-theme">
+      <table class="code js-syntax-highlight" :class="$options.userColorSchemeClass">
         <template v-if="!isFileDiscussion">
           <template v-if="hasTruncatedDiffLines">
             <tr
@@ -209,7 +204,7 @@ export default {
             :file-hash="discussion.diff_file.file_hash"
             :show-comment-icon="true"
             :should-toggle-discussion="false"
-            badge-class="image-comment-badge gl-text-purple-500 gl-bg-default gl-rounded-full gl-border-white gl-border-1 gl-border-solid gl-pointer-events-none gl-shadow-md"
+            badge-class="image-comment-badge gl-text-purple-500 gl-bg-white gl-rounded-full gl-border-white gl-border-1 gl-border-solid gl-pointer-events-none gl-shadow-md"
           />
         </template>
       </diff-viewer>

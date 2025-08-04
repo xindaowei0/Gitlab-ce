@@ -28,29 +28,13 @@ RSpec.describe Issues::CloseWorker, feature_category: :team_planning do
           issue.reload
 
           expect(issue).to be_closed
-          expect(issue.closed_by).to eq(developer)
-        end
-
-        context 'when auto_close_issues_stop_using_commit_author FF is disabled' do
-          before do
-            stub_feature_flags(auto_close_issues_stop_using_commit_author: false)
-          end
-
-          it 'uses author as the current user to close issues' do
-            perform_job
-
-            issue.reload
-
-            expect(issue).to be_closed
-            expect(issue.closed_by).to eq(author)
-          end
         end
 
         it "closes external issues" do
           external_issue = ExternalIssue.new("foo", project)
           closer = instance_double(Issues::CloseService, execute: true)
 
-          expect(Issues::CloseService).to receive(:new).with(container: project, current_user: developer)
+          expect(Issues::CloseService).to receive(:new).with(container: project, current_user: author)
                                                        .and_return(closer)
           expect(closer).to receive(:execute).with(external_issue, commit: commit)
 
@@ -61,7 +45,7 @@ RSpec.describe Issues::CloseWorker, feature_category: :team_planning do
       context "when the user can not update the issues" do
         let(:current_user_id) { create(:user).id }
 
-        it 'does not close the issue' do
+        it 'does not close the issues' do
           perform_job
 
           issue.reload
@@ -70,15 +54,16 @@ RSpec.describe Issues::CloseWorker, feature_category: :team_planning do
         end
       end
 
-      context "when user is not provided to the worker" do
+      # TODO: Remove with https://gitlab.com/gitlab-org/gitlab/-/work_items/509422
+      context "when user is not provided to the worker (backwards compatibility)" do
         let(:current_user_id) { nil }
 
-        it 'does not close the issue' do
+        it 'does closes the issue' do
           perform_job
 
           issue.reload
 
-          expect(issue).not_to be_closed
+          expect(issue).to be_closed
         end
       end
     end

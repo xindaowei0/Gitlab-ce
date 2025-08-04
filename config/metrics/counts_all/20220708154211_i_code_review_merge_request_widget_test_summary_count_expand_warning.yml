@@ -16,6 +16,9 @@ events:
   filter:
     label: test_summary
     property: warning
+distribution:
+- ce
+- ee
 tiers:
 - free
 - premium

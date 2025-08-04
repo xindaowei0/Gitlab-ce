@@ -1,9 +1,6 @@
 import { mountExtended } from 'helpers/vue_test_utils_helper';
-import HealthPresenter from 'ee_else_ce/glql/components/presenters/health.vue';
-import IterationPresenter from 'ee_else_ce/glql/components/presenters/iteration.vue';
-import StatusPresenter from 'ee_else_ce/glql/components/presenters/status.vue';
 import BoolPresenter from '~/glql/components/presenters/bool.vue';
-import HtmlPresenter from '~/glql/components/presenters/html.vue';
+import HealthPresenter from '~/glql/components/presenters/health.vue';
 import IssuablePresenter from '~/glql/components/presenters/issuable.vue';
 import LabelPresenter from '~/glql/components/presenters/label.vue';
 import LinkPresenter from '~/glql/components/presenters/link.vue';
@@ -16,7 +13,7 @@ import TimePresenter from '~/glql/components/presenters/time.vue';
 import UserPresenter from '~/glql/components/presenters/user.vue';
 import NullPresenter from '~/glql/components/presenters/null.vue';
 import CollectionPresenter from '~/glql/components/presenters/collection.vue';
-import TypePresenter from '~/glql/components/presenters/type.vue';
+import IterationPresenter from 'ee_else_ce/glql/components/presenters/iteration.vue';
 import Presenter, { componentForField } from '~/glql/core/presenter';
 import {
   MOCK_EPIC,
@@ -31,9 +28,6 @@ import {
   MOCK_MR_REVIEWERS,
   MOCK_ITERATION,
   MOCK_MR_AUTHOR,
-  MOCK_WORK_ITEM,
-  MOCK_STATUS,
-  MOCK_WORK_ITEM_TYPE,
 } from '../mock_data';
 
 const MOCK_LINK = { title: 'title', webUrl: 'url' };
@@ -56,23 +50,17 @@ describe('componentForField', () => {
     ${'labels'}    | ${MOCK_LABELS}          | ${CollectionPresenter} | ${'CollectionPresenter'}
     ${'milestone'} | ${MOCK_MILESTONE}       | ${MilestonePresenter}  | ${'MilestonePresenter'}
     ${'issue'}     | ${MOCK_ISSUE}           | ${IssuablePresenter}   | ${'IssuablePresenter'}
-    ${'work_item'} | ${MOCK_WORK_ITEM}       | ${IssuablePresenter}   | ${'IssuablePresenter'}
     ${'epic'}      | ${MOCK_EPIC}            | ${IssuablePresenter}   | ${'IssuablePresenter'}
     ${'iteration'} | ${MOCK_ITERATION}       | ${IterationPresenter}  | ${'IterationPresenter'}
-    ${'status'}    | ${MOCK_STATUS}          | ${StatusPresenter}     | ${'StatusPresenter'}
-    ${'type'}      | ${MOCK_WORK_ITEM_TYPE}  | ${TypePresenter}       | ${'TypePresenter'}
   `('returns $presenterName for data type: $dataType', ({ field, presenter }) => {
     expect(componentForField(field)).toBe(presenter);
   });
 
   describe('if field name is passed', () => {
     it.each`
-      fieldName         | field            | presenter          | presenterName
-      ${'health'}       | ${'onTrack'}     | ${HealthPresenter} | ${'HealthPresenter'}
-      ${'healthStatus'} | ${'onTrack'}     | ${HealthPresenter} | ${'HealthPresenter'}
-      ${'state'}        | ${'opened'}      | ${StatePresenter}  | ${'StatePresenter'}
-      ${'lastComment'}  | ${'lastComment'} | ${HtmlPresenter}   | ${'HtmlPresenter'}
-      ${'type'}         | ${'TASK'}        | ${TypePresenter}   | ${'TypePresenter'}
+      fieldName         | field        | presenter          | presenterName
+      ${'healthStatus'} | ${'onTrack'} | ${HealthPresenter} | ${'HealthPresenter'}
+      ${'state'}        | ${'opened'}  | ${StatePresenter}  | ${'StatePresenter'}
     `('returns $presenterName for field name: $fieldName', ({ fieldName, field, presenter }) => {
       expect(componentForField(field, fieldName)).toBe(presenter);
     });

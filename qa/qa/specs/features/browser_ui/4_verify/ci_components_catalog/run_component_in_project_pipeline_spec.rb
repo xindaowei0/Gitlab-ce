@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Verify', product_group: :pipeline_authoring do
+  RSpec.describe 'Verify', :runner, product_group: :pipeline_authoring do
     describe 'CI component', :skip_live_env do
       let(:executor) { "qa-runner-#{Faker::Alphanumeric.alphanumeric(number: 8)}" }
       let(:tag) { '1.0.0' }
@@ -54,7 +54,7 @@ module QA
         Flow::Project.enable_catalog_resource_feature(component_project)
 
         add_ci_file(component_project, 'templates/new-component.yml', component_content)
-        component_project.create_release(tag, legacy_catalog_publish: true)
+        component_project.create_release(tag)
         QA::Runtime::Logger.info("Waiting for #{component_project.name}'s release #{tag} to be available")
         Support::Waiter.wait_until { component_project.has_release?(tag) }
 

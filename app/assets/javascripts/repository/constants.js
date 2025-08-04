@@ -70,7 +70,6 @@ export const DEFAULT_BLOB_INFO = {
 export const JSON_LANGUAGE = 'json';
 export const OPENAPI_FILE_TYPE = 'openapi';
 export const TEXT_FILE_TYPE = 'text';
-export const EMPTY_FILE = 'empty';
 
 export const LFS_STORAGE = 'lfs';
 
@@ -101,12 +100,3 @@ export const POLLING_INTERVAL_BACKOFF = 2;
 export const CONFLICTS_MODAL_ID = 'fork-sync-conflicts-modal';
 
 export const FORK_UPDATED_EVENT = 'fork:updated';
-export const EVENT_FILE_SIZE_LIMIT_EXCEEDED = 'repository_file_size_limit_exceeded';
-
-export const FILE_EXTENSION_MAPPING_HLJS = {
-  '.gleam': 'gleam',
-  '.glimmer': 'glimmer',
-  '.gjs': 'glimmer-javascript',
-  '.gts': 'glimmer-javascript',
-  '.veryl': 'veryl',
-};

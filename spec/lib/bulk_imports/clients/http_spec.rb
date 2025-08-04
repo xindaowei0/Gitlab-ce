@@ -122,7 +122,6 @@ RSpec.describe BulkImports::Clients::HTTP, feature_category: :importers do
           limit: 2
         }
         params[:query] = params[:query].merge(query)
-        params[:max_bytes] = an_instance_of(Integer)
 
         allow(Gitlab::HTTP).to receive(:get).with(uri, params).and_return(response)
       end
@@ -207,7 +206,6 @@ RSpec.describe BulkImports::Clients::HTTP, feature_category: :importers do
         'http://gitlab.example/api/v4/resource',
         hash_including(
           stream_body: true,
-          headers: { 'Accept-Encoding' => 'identity' },
           query: {
             page: described_class::DEFAULT_PAGE,
             per_page: described_class::DEFAULT_PER_PAGE,

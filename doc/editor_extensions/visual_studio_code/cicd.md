@@ -2,23 +2,10 @@
 stage: Create
 group: Editor Extensions
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Use the GitLab Workflow extension for VS Code to handle common GitLab tasks directly in VS Code.
-title: CI/CD pipelines in the VS Code extension
+description: "Use the GitLab Workflow extension for VS Code to handle common GitLab tasks directly in VS Code."
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues/1895) in GitLab VS Code extension 6.14.0 for GitLab 18.1 and later.
-- Added [downstream pipeline logs](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues/1895) for GitLab 18.1 and later.
-
-{{< /history >}}
+# CI/CD pipelines in the VS Code extension
 
 If your GitLab project uses CI/CD pipelines, you can start, watch, and debug CI/CD pipelines from the
 GitLab Workflow extension for VS Code. When you work locally on a Git branch, the bottom status bar
@@ -27,7 +14,7 @@ shows either:
 - The status of its most recent pipeline.
 - **No pipeline** if a pipeline hasn't run yet.
 
-![The bottom status bar, showing the most recent pipeline has failed.](img/status_bar_pipeline_v17_6.png)
+![The bottom status bar, showing the most recent pipeline has failed.](../img/status_bar_pipeline_v17_6.png)
 
 Possible statuses include:
 
@@ -63,7 +50,7 @@ To view pipeline information:
 
 This extension can display an alert in VS Code when a pipeline for your current branch completes:
 
-![Alert showing a pipeline failure](img/pipeline_alert_v17_6.png)
+![Alert showing a pipeline failure](../img/pipeline_alert_v17_6.png)
 
 To show alerts for your current Git branch:
 
@@ -76,16 +63,11 @@ To show alerts for your current Git branch:
 
 To view the output for a CI/CD job for your current branch:
 
-1. On the left vertical menu bar, select **GitLab Workflow** ({{< icon name="tanuki" >}}) to display the extension sidebar.
+1. On the left vertical menu bar, select **GitLab Workflow** (**{tanuki}**) to display the extension sidebar.
 1. On the sidebar, expand **For current branch** to show its most recent pipeline.
 1. Select your desired job to open it in a new VS Code tab:
 
-   ![A pipeline containing CI/CD jobs that are passing, allowed to fail, and failing.](img/view_job_output_v17_6.png)
-
-   The downstream pipelines appear under the pipelines. To open a downstream pipeline job log:
-
-   1. Select the arrow icons to expand or collapse the visibility of the downstream pipelines.
-   1. Select a downstream pipeline. The job log opens in a new VS Code tab.
+   ![A pipeline containing CI/CD jobs that are passing, allowed to fail, and failing.](../img/view_job_output_v17_6.png)
 
 ### Test GitLab CI/CD configuration
 
@@ -106,7 +88,7 @@ Use this command to see a preview of your merged CI/CD configuration file, with 
 1. In VS Code, open your `.gitlab-ci.yml` file, and ensure the file's tab is in focus.
 1. On the top right, select **Show Merged GitLab CI/CD Configuration**:
 
-   ![The VS Code application, showing the icon for viewing merged results.](img/show_merged_configuration_v17_6.png)
+   ![The VS Code application, showing the icon for viewing merged results.](../img/show_merged_configuration_v17_6.png)
 
 VS Code opens a new tab (`.gitlab-ci (Merged).yml`) with full information.
 
@@ -126,4 +108,4 @@ To autocomplete a variable:
 1. Begin entering the name of a variable to display auto-complete options.
 1. Select an option to use it:
 
-   ![Autocomplete options shown for a string](img/ci_variable_autocomplete_v16_6.png)
+   ![Autocomplete options shown for a string](../img/ci_variable_autocomplete_v16_6.png)

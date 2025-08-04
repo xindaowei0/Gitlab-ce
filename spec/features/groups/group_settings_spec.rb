@@ -4,7 +4,6 @@ require 'spec_helper'
 
 RSpec.describe 'Edit group settings', feature_category: :groups_and_projects do
   include Spec::Support::Helpers::ModalHelpers
-  include Features::WebIdeSpecHelpers
 
   let(:user)  { create(:user) }
   let(:group) { create(:group, path: 'foo') }
@@ -92,7 +91,7 @@ RSpec.describe 'Edit group settings', feature_category: :groups_and_projects do
     it 'shows the selection menu' do
       visit edit_group_path(group)
 
-      expect(page).to have_content('Minimum role required to create projects')
+      expect(page).to have_content('Roles allowed to create projects')
     end
   end
 
@@ -281,7 +280,7 @@ RSpec.describe 'Edit group settings', feature_category: :groups_and_projects do
 
         expect(page).to have_current_path("/-/ide/project/#{group.readme_project.present.path_with_namespace}/edit/main/-/README.md/")
 
-        within_web_ide do
+        page.within('.ide') do
           expect(page).to have_text('README.md')
         end
       end
@@ -301,108 +300,8 @@ RSpec.describe 'Edit group settings', feature_category: :groups_and_projects do
 
         expect(page).to have_current_path("/-/ide/project/#{group.full_path}/gitlab-profile/edit/main/-/README.md/")
 
-        within_web_ide do
+        page.within('.ide') do
           expect(page).to have_text('README.md')
-        end
-      end
-    end
-  end
-
-  describe 'archive', :js do
-    let(:parent) { group }
-    let(:subgroup) { create(:group, parent: group) }
-
-    context 'when group is archived' do
-      before do
-        subgroup.archive
-
-        visit edit_group_path(subgroup)
-      end
-
-      specify { expect(page).not_to have_button(_('Archive')) }
-    end
-
-    context 'when parent is archived' do
-      before do
-        parent.archive
-
-        visit edit_group_path(subgroup)
-      end
-
-      specify { expect(page).not_to have_button(_('Archive')) }
-    end
-
-    context 'when group and parent is not archived' do
-      it 'can archive group' do
-        visit edit_group_path(subgroup)
-
-        click_button _('Archive')
-
-        expect(page).to have_current_path(group_path(subgroup))
-        expect(subgroup.reload.archived).to be(true)
-      end
-
-      context 'when `archive_group` flag is disabled' do
-        before do
-          stub_feature_flags(archive_group: false)
-
-          visit edit_group_path(subgroup)
-        end
-
-        specify { expect(page).not_to have_button(_('Archive')) }
-      end
-    end
-  end
-
-  describe 'delayed project deletion' do
-    let(:form_group_selector) { '[data-testid="delayed-project-removal-form-group"]' }
-
-    def remove_with_confirm(button_text, confirm_with, confirm_button_text = 'Confirm')
-      click_button button_text
-      fill_in 'confirm_name_input', with: confirm_with
-      click_button confirm_button_text
-    end
-
-    context 'when immediately deleting a project marked for deletion', :js do
-      before do
-        create(:group_deletion_schedule, group: group, marked_for_deletion_on: 2.days.from_now)
-
-        visit edit_group_path(group)
-      end
-
-      it 'deletes the project immediately', :sidekiq_inline do
-        expect { remove_with_confirm('Delete group', group.path) }.to change { Group.count }.by(-1)
-
-        expect(page).to have_content "is being deleted"
-      end
-    end
-
-    it 'does not display delayed project removal field at group level', :js do
-      visit edit_group_path(group)
-
-      expect(page).not_to have_css(form_group_selector)
-    end
-  end
-
-  describe 'update pages access control' do
-    let_it_be(:group) { create(:group) }
-    let_it_be(:project) { create(:project, :pages_published, namespace: group, pages_access_level: ProjectFeature::PUBLIC) }
-
-    before do
-      stub_pages_setting(access_control: true, enabled: true)
-      allow(::Gitlab::Pages).to receive(:access_control_is_forced?).and_return(false)
-    end
-
-    context 'when group owner changes forced access control settings' do
-      context 'when group access control is being enabled' do
-        it 'project access control should be enforced' do
-          visit edit_group_path(group)
-
-          check 'group_force_pages_access_control'
-
-          expect { save_permissions_group }.to change {
-            project.private_pages?
-          }.from(false).to(true)
         end
       end
     end

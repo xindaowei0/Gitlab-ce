@@ -20,12 +20,11 @@ RSpec.describe 'Cluster agent registration', :js, feature_category: :deployment_
   describe 'when GRPC is available' do
     before do
       allow_next_instance_of(Gitlab::Kas::Client) do |client|
-        allow(client).to receive(:get_connected_agentks_by_agent_ids).and_return([])
+        allow(client).to receive(:get_connected_agents_by_agent_ids).and_return([])
       end
     end
 
-    it 'allows the user to select an agent to install, and displays the resulting agent token',
-      quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/510927' do
+    it 'allows the user to select an agent to install, and displays the resulting agent token' do
       find_by_testid('clusters-default-action-button').click
 
       expect(page).to have_content('Create and register')

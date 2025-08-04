@@ -1,24 +1,19 @@
 ---
-stage: Tenant Scale
+stage: Systems
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Geo Nodes API (deprecated)
 ---
 
-{{< details >}}
+# Geo Nodes API (deprecated)
 
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
-{{< /details >}}
-
-{{< alert type="warning" >}}
-
+WARNING:
 The Geo Nodes API was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/369140) in GitLab 16.0
 and is planned for removal in v5 of the API. Use the [Geo Sites API](geo_sites.md) instead.
 This change is a breaking change.
-
-{{< /alert >}}
 
 To interact with Geo node endpoints, you must authenticate yourself as an
 administrator.
@@ -32,11 +27,10 @@ POST /geo_nodes
 ```
 
 ```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://primary.example.com/api/v4/geo_nodes" \
-  -d "name=himynameissomething" \
-  -d "url=https://another-node.example.com/"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://primary.example.com/api/v4/geo_nodes" \
+     --request POST \
+     -d "name=himynameissomething" \
+     -d "url=https://another-node.example.com/"
 ```
 
 | Attribute                   | Type    | Required | Description                                                      |
@@ -94,9 +88,7 @@ GET /geo_nodes
 ```
 
 ```shell
-curl \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://primary.example.com/api/v4/geo_nodes"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://primary.example.com/api/v4/geo_nodes"
 ```
 
 Example response:
@@ -163,9 +155,7 @@ GET /geo_nodes/:id
 ```
 
 ```shell
-curl \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://primary.example.com/api/v4/geo_nodes/1"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://primary.example.com/api/v4/geo_nodes/1"
 ```
 
 Example response:
@@ -307,9 +297,7 @@ GET /geo_nodes/status
 ```
 
 ```shell
-curl \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://primary.example.com/api/v4/geo_nodes/status"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://primary.example.com/api/v4/geo_nodes/status"
 ```
 
 Example response:
@@ -754,9 +742,7 @@ GET /geo_nodes/:id/status
 ```
 
 ```shell
-curl \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://primary.example.com/api/v4/geo_nodes/2/status"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://primary.example.com/api/v4/geo_nodes/2/status"
 ```
 
 Example response:
@@ -969,8 +955,5 @@ Example response:
 }
 ```
 
-{{< alert type="note" >}}
-
-The `health_status` parameter can only be in a "Healthy" or "Unhealthy" state, while the `health` parameter can be empty, "Healthy", or contain the actual error message.
-
-{{< /alert >}}
+NOTE:
+The `health_status` parameter can only be in an "Healthy" or "Unhealthy" state, while the `health` parameter can be empty, "Healthy", or contain the actual error message.

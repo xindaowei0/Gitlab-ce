@@ -2,23 +2,17 @@
 stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Metadata API
 ---
 
-{{< details >}}
+# Metadata API
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/357032) in GitLab 15.2.
-- `enterprise` [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/103969) in GitLab 15.6.
-- `kas.externalK8sProxyUrl` [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/172373) in GitLab 17.6.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/357032) in GitLab 15.2.
+> - `enterprise` [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/103969) in GitLab 15.6.
+> - `kas.externalK8sProxyUrl` [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/172373) in GitLab 17.6.
 
 Retrieve metadata information for this GitLab instance.
 
@@ -49,13 +43,13 @@ Example response:
 
 ```json
 {
-  "version": "18.1.1-ee",
-  "revision": "ceb07b24cb0",
+  "version": "15.2-pre",
+  "revision": "c401a659d0c",
   "kas": {
     "enabled": true,
     "externalUrl": "grpc://gitlab.example.com:8150",
     "externalK8sProxyUrl": "https://gitlab.example.com:8150/k8s-proxy",
-    "version": "18.1.1"
+    "version": "15.0.0"
   },
   "enterprise": true
 }

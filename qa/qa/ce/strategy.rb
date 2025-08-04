@@ -11,7 +11,7 @@ module QA
           log_browser_versions
 
           # Perform app readiness check before continuing with the whole test suite
-          Tools::ReadinessCheck.perform(wait: 180)
+          Tools::ReadinessCheck.perform(wait: 120)
 
           # Initialize global api admin client
           initialize_admin_api_client!
@@ -55,15 +55,7 @@ module QA
           Page::Main::Login.perform do |login|
             login.sign_in_using_credentials(user: admin_user)
           rescue Runtime::User::ExpiredPasswordError
-            Support::Retrier.retry_until(retry_on_exception: true, message: "set_up_new_password failed") do
-              # Visit the homepage to be re-routed to the new password page if CSRF token authenticity error shown
-              if login.has_text?("Can't verify CSRF token authenticity", wait: 0)
-                login.visit Runtime::Scenario.gitlab_address
-                login.sign_in_using_credentials(user: admin_user)
-              end
-
-              login.set_up_new_password(user: admin_user)
-            end
+            login.set_up_new_password(user: admin_user)
           end
 
           Page::Main::Menu.perform(&:sign_out_if_signed_in)

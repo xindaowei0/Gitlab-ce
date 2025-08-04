@@ -93,44 +93,6 @@ RSpec::Matchers.define :have_graphql_field do |field_name, args = {}|
   end
 end
 
-RSpec::Matchers.define :have_graphql_scopes do |*expected_scopes|
-  match do |field|
-    actual_scopes = field.instance_variable_get(:@scopes) || []
-    actual_scopes.sort == expected_scopes.sort
-  end
-
-  failure_message do |field|
-    actual_scopes = field.instance_variable_get(:@scopes) || []
-    "expected field to have exactly scopes #{expected_scopes.sort.inspect}, but has #{actual_scopes.sort.inspect}"
-  end
-
-  failure_message_when_negated do |field|
-    actual_scopes = field.instance_variable_get(:@scopes) || []
-    "expected field not to have exactly scopes #{expected_scopes.sort.inspect}," \
-      "but it has #{actual_scopes.sort.inspect}"
-  end
-end
-
-RSpec::Matchers.define :include_graphql_scopes do |*expected_scopes|
-  match do |field|
-    actual_scopes = field.instance_variable_get(:@scopes) || []
-    (expected_scopes - actual_scopes).empty?
-  end
-
-  failure_message do |field|
-    actual_scopes = field.instance_variable_get(:@scopes) || []
-    missing = expected_scopes - actual_scopes
-    "expected field to include scopes #{expected_scopes.inspect}, " \
-      "but missing #{missing.inspect}. Has: #{actual_scopes.inspect}"
-  end
-
-  failure_message_when_negated do |field|
-    actual_scopes = field.instance_variable_get(:@scopes) || []
-    present = expected_scopes & actual_scopes
-    "expected field not to include scopes #{expected_scopes.inspect}, but has #{present.inspect}"
-  end
-end
-
 RSpec::Matchers.define :have_graphql_mutation do |mutation_class|
   match do |mutation_type|
     field = mutation_type.fields[GraphqlHelpers.fieldnamerize(mutation_class.graphql_name)]
@@ -151,34 +113,10 @@ RSpec::Matchers.define :have_graphql_arguments do |*expected|
   end
 
   failure_message do |field|
-    expected_values = expected_names(field).sort
-    actual_values = field.arguments.keys.sort
+    names = expected_names(field).inspect
+    args = field.arguments.keys.inspect
 
-    extra_values = actual_values - expected_values
-    missing_values = expected_values - actual_values
-
-    message = <<~MESSAGE
-    expected #{field.name} to have the following arguments:
-    #{expected_values.inspect}
-    but it has
-    #{actual_values.inspect}
-    MESSAGE
-
-    if extra_values.present?
-      message += <<~MESSAGE
-      \n Extra values:
-      #{extra_values.inspect}
-      MESSAGE
-    end
-
-    if missing_values.present?
-      message += <<~MESSAGE
-      \n Missing values:
-      #{missing_values.inspect}
-      MESSAGE
-    end
-
-    message
+    "expected #{field.name} to have the following arguments: #{names}, but it has #{args}."
   end
 end
 

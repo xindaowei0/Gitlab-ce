@@ -1,9 +1,10 @@
 ---
-stage: Create
-group: Import
-info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: GraphQL examples
+stage: Foundations
+group: Import and Integrate
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 ---
+
+# GraphQL examples
 
 GraphQL examples are available for you to test and modify.
 
@@ -15,4 +16,3 @@ GraphQL examples are available for you to test and modify.
 - [Query users](users_example.md)
 - [Use custom emoji](custom_emoji.md)
 - [Migrate epic APIs to work items](epic_work_items_api_migration_guide.md)
-- [Retrieve AI impact analytics data](ai_impact_analytics.md)

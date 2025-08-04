@@ -6,8 +6,6 @@ query namespaceProjectsForLinksWidget($fullPath: ID!, $projectSearch: String) {
       includeSubgroups: true
       includeSiblingProjects: true
       sort: ACTIVITY_DESC
-      includeArchived: false
-      withIssuesEnabled: true
     ) {
       nodes {
         id

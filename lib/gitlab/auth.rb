@@ -7,23 +7,17 @@ module Gitlab
     # Scopes used for GitLab internal API (Kubernetes cluster access)
     K8S_PROXY_SCOPE = :k8s_proxy
 
-    # Scopes used for token allowed to rotate themselves
-    SELF_ROTATE_SCOPE = :self_rotate
-
     # Scopes used for GitLab API access
     API_SCOPE = :api
     READ_API_SCOPE = :read_api
     READ_USER_SCOPE = :read_user
     CREATE_RUNNER_SCOPE = :create_runner
     MANAGE_RUNNER_SCOPE = :manage_runner
-    MCP_SCOPE = :mcp
     API_SCOPES = [
       API_SCOPE, READ_API_SCOPE,
       READ_USER_SCOPE,
       CREATE_RUNNER_SCOPE, MANAGE_RUNNER_SCOPE,
-      K8S_PROXY_SCOPE,
-      SELF_ROTATE_SCOPE,
-      MCP_SCOPE
+      K8S_PROXY_SCOPE
     ].freeze
 
     # Scopes for Duo
@@ -52,13 +46,6 @@ module Gitlab
     WRITE_REGISTRY_SCOPE = :write_registry
     REGISTRY_SCOPES = [READ_REGISTRY_SCOPE, WRITE_REGISTRY_SCOPE].freeze
 
-    # Scopes used for Virtual Registry access
-    READ_VIRTUAL_REGISTRY_SCOPE = :read_virtual_registry
-    WRITE_VIRTUAL_REGISTRY_SCOPE = :write_virtual_registry
-    VIRTUAL_REGISTRY_SCOPES = [
-      READ_VIRTUAL_REGISTRY_SCOPE, WRITE_VIRTUAL_REGISTRY_SCOPE
-    ].freeze
-
     # Scopes used for GitLab Observability access which is outside of the GitLab app itself.
     # Hence the lack of ability mapping in `abilities_for_scopes`.
     READ_OBSERVABILITY_SCOPE = :read_observability
@@ -77,31 +64,6 @@ module Gitlab
 
     # Default scopes for OAuth applications that don't define their own
     DEFAULT_SCOPES = [API_SCOPE].freeze
-
-    # Scopes ordered by permission level, from lowest to highest.
-    # This is used to determine the order of scopes in the UI.
-    # If the scope is not present in this list, it won't appear in the UI.
-    UI_SCOPES_ORDERED_BY_PERMISSION = [
-      READ_SERVICE_PING_SCOPE,
-      READ_USER_SCOPE,
-      READ_REPOSITORY_SCOPE,
-      READ_OBSERVABILITY_SCOPE,
-      READ_VIRTUAL_REGISTRY_SCOPE,
-      READ_REGISTRY_SCOPE,
-      READ_API_SCOPE,
-      SELF_ROTATE_SCOPE,
-      WRITE_REPOSITORY_SCOPE,
-      WRITE_OBSERVABILITY_SCOPE,
-      WRITE_VIRTUAL_REGISTRY_SCOPE,
-      WRITE_REGISTRY_SCOPE,
-      API_SCOPE,
-      AI_FEATURES,
-      CREATE_RUNNER_SCOPE,
-      MANAGE_RUNNER_SCOPE,
-      K8S_PROXY_SCOPE,
-      ADMIN_MODE_SCOPE,
-      SUDO_SCOPE
-    ].freeze
 
     CI_JOB_USER = 'gitlab-ci-token'
 
@@ -254,12 +216,6 @@ module Gitlab
       end
 
       def user_with_password_for_git(login, password)
-        if Feature.enabled?(:prevent_token_prefixed_password_fallback_sessionless, :instance) &&
-            password.present? &&
-            Authn::AgnosticTokenIdentifier.token?(password)
-          return
-        end
-
         user = find_with_user_password(login, password)
         return unless user
 
@@ -280,8 +236,7 @@ module Gitlab
             identity = ::Gitlab::Auth::Identity.link_from_oauth_token(token)
             return if identity && !identity.valid?
 
-            resource_owner_id = identity&.composite? ? identity.scoped_user.id : token.resource_owner_id
-            user = User.id_in(resource_owner_id).first
+            user = User.id_in(token.resource_owner_id).first
             return unless user && user.can_log_in_with_non_expired_password?
 
             Gitlab::Auth::Result.new(user, nil, :oauth, abilities_for_scopes(token.scopes))
@@ -334,14 +289,11 @@ module Gitlab
           read_api: read_only_authentication_abilities,
           read_registry: %i[read_container_image],
           write_registry: %i[create_container_image],
-          read_virtual_registry: %i[read_dependency_proxy],
-          write_virtual_registry: %i[write_dependency_proxy],
           read_repository: %i[download_code],
           write_repository: %i[download_code push_code],
-          create_runner: %i[create_instance_runners create_runners],
+          create_runner: %i[create_instance_runner create_runner],
           manage_runner: %i[assign_runner update_runner delete_runner],
-          ai_workflows: %i[push_code download_code],
-          mcp: %i[execute_mcp_tool] # This ability doesn't exist yet
+          ai_workflows: %i[push_code download_code]
         }
 
         scopes.flat_map do |scope|
@@ -411,9 +363,8 @@ module Gitlab
         if build.user
           return unless build.user.can_log_in_with_non_expired_password? || bot_user_can_read_project?(build.user, build.project)
 
-          auth_context = { authentication_method: :ci_job_token, authentication_method_id: build.id }
           # If user is assigned to build, use restricted credentials of user
-          Gitlab::Auth::Result.new(build.user, build.project, :build, build_authentication_abilities, auth_context)
+          Gitlab::Auth::Result.new(build.user, build.project, :build, build_authentication_abilities)
         else
           # Otherwise use generic CI credentials (backward compatibility)
           Gitlab::Auth::Result.new(nil, build.project, :ci, build_authentication_abilities)
@@ -484,12 +435,6 @@ module Gitlab
         REGISTRY_SCOPES
       end
 
-      def virtual_registry_scopes
-        return [] unless Gitlab.config.dependency_proxy.enabled
-
-        VIRTUAL_REGISTRY_SCOPES
-      end
-
       def resource_bot_scopes
         non_admin_available_scopes - [READ_USER_SCOPE]
       end
@@ -519,8 +464,7 @@ module Gitlab
 
       def unavailable_scopes_for_resource(resource)
         unavailable_ai_features_scopes +
-          unavailable_observability_scopes_for_resource(resource) +
-          unavailable_virtual_registry_scopes_for_resource(resource)
+          unavailable_observability_scopes_for_resource(resource)
       end
 
       def unavailable_ai_features_scopes
@@ -534,14 +478,8 @@ module Gitlab
         OBSERVABILITY_SCOPES
       end
 
-      def unavailable_virtual_registry_scopes_for_resource(resource)
-        return VIRTUAL_REGISTRY_SCOPES if resource.is_a?(Project)
-
-        []
-      end
-
       def non_admin_available_scopes
-        API_SCOPES + REPOSITORY_SCOPES + registry_scopes + virtual_registry_scopes + OBSERVABILITY_SCOPES + AI_FEATURES_SCOPES
+        API_SCOPES + REPOSITORY_SCOPES + registry_scopes + OBSERVABILITY_SCOPES + AI_FEATURES_SCOPES
       end
 
       def find_build_by_token(token)

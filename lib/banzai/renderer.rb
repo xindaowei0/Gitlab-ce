@@ -3,6 +3,7 @@
 module Banzai
   module Renderer
     USER_CONTENT_ID_PREFIX = 'user-content-'
+    HTML_PIPELINE_SUBSCRIPTION = 'call_filter.html_pipeline'
 
     # Convert a Markdown String into an HTML-safe String of HTML
     #
@@ -151,13 +152,11 @@ module Banzai
       # Use a passed class for the pipeline or default to PostProcessPipeline
       pipeline = context.delete(:post_process_pipeline) || ::Banzai::Pipeline::PostProcessPipeline
 
-      instrument_filters do
-        if context[:xhtml]
-          pipeline.to_document(html, context).to_html(save_with: Nokogiri::XML::Node::SaveOptions::AS_XHTML)
-        else
-          pipeline.to_html(html, context)
-        end.html_safe
-      end
+      if context[:xhtml]
+        pipeline.to_document(html, context).to_html(save_with: Nokogiri::XML::Node::SaveOptions::AS_XHTML)
+      else
+        pipeline.to_html(html, context)
+      end.html_safe
     end
 
     def self.cacheless_render(text, context = {})
@@ -192,19 +191,15 @@ module Banzai
       Rails.cache.__send__(:expanded_key, full_cache_key(cache_key, pipeline_name)) # rubocop:disable GitlabSecurity/PublicSend
     end
 
-    # Instrumentation is used for a couple purposes
-    # - tracking timing of filters and the pipeline to manage performance and security.
-    #   See `PipelineTimingCheck`
-    # - outputting debug timing/information for the pipeline.
-    #   Example usage:
-    #     Banzai.render(markdown, project: nil, debug_timing: true)
-    #     Banzai.render(markdown, project: Project.first, debug: true)
+    # this is built specifically for outputting debug timing/information for the Banzai pipeline.
+    # Example usage:
+    #   Banzai.render(markdown, project: nil, debug_timing: true)
+    #   Banzai.render(markdown, project: Project.first, debug: true)
     def self.instrument_filters
       service = ActiveSupport::Notifications
-      Banzai::PipelineBase.default_instrumentation_service = service
-      subscription_name = Banzai::PipelineBase.filter_subscription_name
+      HTML::Pipeline.default_instrumentation_service = service
 
-      service.monotonic_subscribe(subscription_name) do |_event, start, ending, _transaction_id, payload|
+      service.monotonic_subscribe(HTML_PIPELINE_SUBSCRIPTION) do |_event, start, ending, _transaction_id, payload|
         duration = ending - start
         payload[:result][:pipeline_timing] = payload[:result][:pipeline_timing].to_f + duration
 
@@ -225,7 +220,7 @@ module Banzai
 
       yield
     ensure
-      service.unsubscribe(subscription_name) if service
+      service.unsubscribe(HTML_PIPELINE_SUBSCRIPTION) if service
     end
 
     def self.formatted_duration(duration)

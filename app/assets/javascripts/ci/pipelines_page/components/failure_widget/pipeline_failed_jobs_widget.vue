@@ -130,7 +130,7 @@ export default {
     <template #title>
       <gl-button
         variant="link"
-        class="!gl-text-subtle !gl-no-underline"
+        class="!gl-text-subtle"
         :aria-expanded="isExpanded.toString()"
         :aria-controls="$options.ariaControlsId"
         data-testid="toggle-button"

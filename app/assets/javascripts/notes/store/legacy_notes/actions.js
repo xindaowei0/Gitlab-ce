@@ -21,7 +21,6 @@ import mrWidgetEventHub from '~/vue_merge_request_widget/event_hub';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
 import { TYPENAME_NOTE } from '~/graphql_shared/constants';
 import { useBatchComments } from '~/batch_comments/store';
-import { uuids } from '~/lib/utils/uuids';
 import notesEventHub from '../../event_hub';
 
 import promoteTimelineEvent from '../../graphql/promote_timeline_event.mutation.graphql';
@@ -176,7 +175,7 @@ export function initPolling() {
       noteable_id: this.notesData.noteableId,
     },
     {
-      connected: () => {
+      connected() {
         this.fetchUpdatedNotes();
       },
       received(data) {
@@ -411,7 +410,6 @@ export function resolveDiscussion({ discussionId }) {
 }
 
 export function toggleResolveNote({ endpoint, isResolved, discussion }) {
-  const discussionIdMatch = (endpoint || '').match(/discussions\/([^/]+)\/resolve$/);
   const method = isResolved
     ? constants.UNRESOLVE_NOTE_METHOD_NAME
     : constants.RESOLVE_NOTE_METHOD_NAME;
@@ -423,24 +421,6 @@ export function toggleResolveNote({ endpoint, isResolved, discussion }) {
     this.updateResolvableDiscussionsCounts();
 
     this.updateMergeRequestWidget();
-
-    if (!isResolved && discussion && discussionIdMatch) {
-      const discussions = this.discussions || [];
-      const discussionId = discussionIdMatch[1];
-      const actualDiscussion = discussions.find((d) => d.id === discussionId);
-      const currentLineCode = actualDiscussion.line_code;
-      const lineDiscussions = discussions.filter((d) => d.line_code === currentLineCode);
-      const allLineDiscussionsResolved = lineDiscussions.every((d) => d.resolved);
-
-      if (allLineDiscussionsResolved && currentLineCode && lineDiscussions.length > 0) {
-        // tryStore only used for migration, refactor the store to avoid using this helper
-        this.tryStore('legacyDiffs').toggleLineDiscussions({
-          lineCode: actualDiscussion.line_code,
-          fileHash: actualDiscussion.diff_file?.file_hash,
-          expanded: false,
-        });
-      }
-    }
   });
 }
 
@@ -514,7 +494,6 @@ export function saveNote(noteData) {
 
   if (placeholderText.length) {
     this[types.SHOW_PLACEHOLDER_NOTE]({
-      id: uuids()[0],
       noteBody: placeholderText,
       replyId,
     });
@@ -522,7 +501,6 @@ export function saveNote(noteData) {
 
   if (hasQuickActions) {
     this[types.SHOW_PLACEHOLDER_NOTE]({
-      id: uuids()[0],
       isSystemNote: true,
       noteBody: utils.getQuickActionText(note),
       replyId,
@@ -638,28 +616,6 @@ export function fetchUpdatedNotes() {
       }
 
       if (data.notes?.length) {
-        const botNote = data.notes?.find(
-          (note) => note.author.user_type === 'duo_code_review_bot' && !note.system,
-        );
-
-        if (botNote) {
-          let discussions = this.discussions.filter((d) => d.id === botNote.discussion_id);
-
-          if (!discussions.length) {
-            discussions = this.discussions;
-          }
-
-          for (const discussion of discussions) {
-            const systemNote = discussion.notes.find(
-              (note) => note.author.user_type === 'duo_code_review_bot' && note.system,
-            );
-            if (systemNote) {
-              this.removeNote(systemNote);
-              break;
-            }
-          }
-        }
-
         await this.updateOrCreateNotes(data.notes);
         this.startTaskList();
         this.updateResolvableDiscussionsCounts();

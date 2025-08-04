@@ -3,7 +3,14 @@ import Vue, { nextTick } from 'vue';
 import Vuex from 'vuex';
 import VueApollo from 'vue-apollo';
 import { mount, shallowMount } from '@vue/test-utils';
-import { GlAvatarLabeled, GlBadge, GlKeysetPagination, GlLoadingIcon, GlTable } from '@gitlab/ui';
+import {
+  GlAvatarLabeled,
+  GlBadge,
+  GlEmptyState,
+  GlKeysetPagination,
+  GlLoadingIcon,
+  GlTable,
+} from '@gitlab/ui';
 import { createMockDirective, getBinding } from 'helpers/vue_mock_directive';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import { stubComponent } from 'helpers/stub_component';
@@ -19,20 +26,12 @@ import {
   PLACEHOLDER_SORT_SOURCE_NAME_ASC,
   PLACEHOLDER_SORT_SOURCE_NAME_DESC,
   PLACEHOLDER_SORT_STATUS_ASC,
-  PLACEHOLDER_SORT_ID_ASC,
 } from '~/import_entities/import_groups/constants';
 
 import HelpPopover from '~/vue_shared/components/help_popover.vue';
-import EmptyResult from '~/vue_shared/components/empty_result.vue';
 
 import importSourceUsersQuery from '~/members/placeholders/graphql/queries/import_source_users.query.graphql';
-
-import { localeDateFormat } from '~/lib/utils/datetime/locale_dateformat';
-import {
-  importSourceUserCreatedAt,
-  mockSourceUsersQueryResponse,
-  mockSourceUsers,
-} from '../mock_data';
+import { mockSourceUsersQueryResponse, mockSourceUsers } from '../mock_data';
 
 Vue.use(Vuex);
 Vue.use(VueApollo);
@@ -87,7 +86,7 @@ describe('PlaceholdersTable', () => {
     });
   };
 
-  const findEmptyState = () => wrapper.findComponent(EmptyResult);
+  const findEmptyState = () => wrapper.findComponent(GlEmptyState);
   const findLoadingIcon = () => wrapper.findComponent(GlLoadingIcon);
   const findPagination = () => wrapper.findComponent(GlKeysetPagination);
   const findTable = () => wrapper.findComponent(GlTable);
@@ -150,7 +149,6 @@ describe('PlaceholdersTable', () => {
       expect(findTableFields()).toEqual([
         'Placeholder user',
         'Source',
-        'Created at',
         'Reassignment status',
         'Reassign placeholder to',
       ]);
@@ -211,15 +209,6 @@ describe('PlaceholdersTable', () => {
 
       expect(badge.text()).toBe('Not started');
       expect(badgeTooltip.value).toBe('Reassignment not started.');
-    });
-
-    it('renders the createdAt date in correct format', async () => {
-      await waitForPromises();
-      const firstRow = findTableRows().at(0);
-      const expectedDateTime = localeDateFormat.asDateTime.format(
-        new Date(importSourceUserCreatedAt),
-      );
-      expect(firstRow.find('[aria-colindex="3"]').text()).toBe(expectedDateTime);
     });
 
     it('renders avatar for placeholderUser when item status is KEEP_AS_PLACEHOLDER', async () => {
@@ -357,8 +346,9 @@ describe('PlaceholdersTable', () => {
       });
 
       it('renders empty state with short query description', () => {
-        expect(findEmptyState().exists()).toBe(true);
-        expect(findEmptyState().props('searchMinimumLength')).toBe(3);
+        expect(findEmptyState().props('description')).toBe(
+          'Enter at least three characters to search.',
+        );
       });
     });
 
@@ -375,8 +365,7 @@ describe('PlaceholdersTable', () => {
       });
 
       it('renders empty state with no results message', () => {
-        expect(findEmptyState().exists()).toBe(true);
-        expect(findEmptyState().props('searchMinimumLength')).toBe(null);
+        expect(findEmptyState().props('description')).toBe('Edit your search and try again');
       });
     });
 
@@ -457,18 +446,6 @@ describe('PlaceholdersTable', () => {
         }),
       );
     });
-
-    it('to time created, it refetches data using the created_at sort option', async () => {
-      expect(sourceUsersQueryHandler).toHaveBeenCalledTimes(1);
-      await wrapper.setProps({ querySort: PLACEHOLDER_SORT_ID_ASC });
-
-      expect(sourceUsersQueryHandler).toHaveBeenCalledTimes(2);
-      expect(sourceUsersQueryHandler).toHaveBeenCalledWith(
-        expect.objectContaining({
-          sort: PLACEHOLDER_SORT_ID_ASC,
-        }),
-      );
-    });
   });
 
   describe('correctly filters users with failed status', () => {
@@ -531,7 +508,6 @@ describe('PlaceholdersTable', () => {
       expect(findTableFields()).toEqual([
         'Placeholder user',
         'Source',
-        'Created at',
         'Reassignment status',
         'Reassigned to',
       ]);

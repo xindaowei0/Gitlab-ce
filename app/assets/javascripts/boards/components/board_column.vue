@@ -55,11 +55,6 @@ export default {
       type: Number,
       required: true,
     },
-    draggedType: {
-      type: String,
-      required: false,
-      default: null,
-    },
   },
   data() {
     return {
@@ -119,7 +114,7 @@ export default {
       class="board is-expandable gl-relative gl-inline-block gl-h-full gl-whitespace-normal gl-px-3 gl-align-top"
     >
       <div
-        class="gl-relative gl-flex gl-h-full gl-flex-col gl-rounded-base gl-bg-strong dark:gl-bg-subtle"
+        class="gl-relative gl-flex gl-h-full gl-flex-col gl-rounded-base gl-bg-gray-50"
         :class="{ 'board-column-highlighted': highlighted }"
       >
         <board-list-header
@@ -136,9 +131,6 @@ export default {
           :filter-params="filters"
           :show-new-form="showNewForm"
           :column-index="columnIndex"
-          :dragged-type="draggedType"
-          @dragStop="$emit('dragStop')"
-          @dragStart="$emit('dragStart', $event)"
           @toggleNewForm="toggleNewForm"
           @setFilters="$emit('setFilters', $event)"
           @cannot-find-active-item="$emit('cannot-find-active-item')"

@@ -6,38 +6,18 @@ FactoryBot.define do
     sequence(:name) { |n| "package-#{n}" }
     version { '1.0.0' }
 
-    conan_metadatum { association(:conan_metadatum, package: instance) }
+    conan_metadatum
 
     transient do
       without_package_files { false }
-      without_revisions { false }
-      without_package_references { false }
-    end
-
-    conan_recipe_revisions do
-      next [] if without_revisions
-
-      [association(:conan_recipe_revision, package: instance)]
+      package_references { ['1234567890abcdef1234567890abcdef12345678'] }
     end
 
     conan_package_references do
-      next [] if without_package_references
-
-      [association(
-        :conan_package_reference,
-        package: instance,
-        recipe_revision: instance.conan_recipe_revisions.first,
-        info: Gitlab::Json.parse(
-          File.read(Rails.root.join('spec/fixtures/packages/conan/parsed_conaninfo/conaninfo.json'))
-        )
-      )]
-    end
-
-    conan_package_revisions do
-      next [] if without_revisions || without_package_references
-
-      [association(:conan_package_revision, package: instance,
-        package_reference: instance.conan_package_references.first)]
+      package_references.map do |ref|
+        association(:conan_package_reference,
+          reference: ref, package: instance)
+      end
     end
 
     after :build do |package|
@@ -48,19 +28,15 @@ FactoryBot.define do
 
     after :create do |package, evaluator|
       unless evaluator.without_package_files
-        recipe_files = %i[conan_recipe_file conan_recipe_manifest]
-        package_file_traits = %i[conan_package_info conan_package_manifest conan_package]
-        recipe_files.each do |file|
-          create :conan_package_file, file, package: package,
-            conan_recipe_revision: package.conan_recipe_revisions.first
+        %i[conan_recipe_file conan_recipe_manifest].each do |file|
+          create :conan_package_file, file, package: package
         end
 
-        unless evaluator.without_package_references
+        package_file_traits = %i[conan_package_info conan_package_manifest conan_package]
+        package.conan_package_references.each do |reference|
           package_file_traits.each do |file|
             create :conan_package_file, file, package: package,
-              conan_package_reference: package.conan_package_references.first,
-              conan_recipe_revision: package.conan_recipe_revisions.first,
-              conan_package_revision: package.conan_package_revisions.first
+              conan_package_reference: reference
           end
         end
       end

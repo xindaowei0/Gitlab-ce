@@ -1,51 +1,52 @@
 # frozen_string_literal: true
 
+# This cop checks for missing GraphQL descriptions and enforces the description style guide:
+# https://docs.gitlab.com/ee/development/api_graphql_styleguide.html#description-style-guide
+#
+# @safety
+#   This cop is unsafe because not all cases of "this" can be substituted with
+#   "the". This will require a technical writer to assist with the alternative,
+#   proper grammar that can be used for that particular GraphQL descriptions.
+#
+# @examples
+#
+#   # bad
+#   class AwfulType
+#     field :some_field, GraphQL::Types::String
+#   end
+#
+#   class TerribleType
+#     argument :some_argument, GraphQL::Types::String
+#   end
+#
+#   class UngoodType
+#     field :some_argument,
+#       GraphQL::Types::String,
+#       description: "A description that does not end in a period"
+#   end
+#
+#   class BadEnum
+#     value "some_value"
+#   end
+#
+#   # good
+#   class GreatType
+#     argument :some_field,
+#       GraphQL::Types::String,
+#       description: "Well described - a superb description."
+#
+#     field :some_field,
+#       GraphQL::Types::String,
+#       description: "Thorough and compelling description."
+#   end
+#
+#   class GoodEnum
+#     value "some_value", "Good description."
+#   end
+
 module RuboCop
   module Cop
     module Graphql
-      # This cop checks for missing GraphQL descriptions and enforces the description style guide:
-      # https://docs.gitlab.com/ee/development/api_graphql_styleguide.html#description-style-guide
-      #
-      # @note
-      # This cop is unsafe because not all cases of "this" can be substituted with
-      # "the". This will require a technical writer to assist with the alternative,
-      # proper grammar that can be used for that particular GraphQL descriptions.
-      #
-      # @example
-      #
-      #   # bad
-      #   class AwfulType
-      #     field :some_field, GraphQL::Types::String
-      #   end
-      #
-      #   class TerribleType
-      #     argument :some_argument, GraphQL::Types::String
-      #   end
-      #
-      #   class UngoodType
-      #     field :some_argument,
-      #       GraphQL::Types::String,
-      #       description: "A description that does not end in a period"
-      #   end
-      #
-      #   class BadEnum
-      #     value "some_value"
-      #   end
-      #
-      #   # good
-      #   class GreatType
-      #     argument :some_field,
-      #       GraphQL::Types::String,
-      #       description: "Well described - a superb description."
-      #
-      #     field :some_field,
-      #       GraphQL::Types::String,
-      #       description: "Thorough and compelling description."
-      #   end
-      #
-      #   class GoodEnum
-      #     value "some_value", "Good description."
-      #   end
       class Descriptions < RuboCop::Cop::Base
         extend RuboCop::Cop::AutoCorrector
 
@@ -57,27 +58,22 @@ module RuboCop
         MSG_CONTAINS_THIS = "`description` strings should not contain the demonstrative \"this\". "\
           "#{MSG_STYLE_GUIDE_LINK}".freeze
 
-        # @!method graphql_describable?(node)
         def_node_matcher :graphql_describable?, <<~PATTERN
           (send nil? {:field :argument :value} ...)
         PATTERN
 
-        # @!method enum?(node)
         def_node_matcher :enum?, <<~PATTERN
           (send nil? :value ...)
         PATTERN
 
-        # @!method resolver_kwarg(node)
         def_node_matcher :resolver_kwarg, <<~PATTERN
           (... (hash <(pair (sym :resolver) $_) ...>))
         PATTERN
 
-        # @!method description_kwarg(node)
         def_node_matcher :description_kwarg, <<~PATTERN
           (... (hash <(pair (sym :description) $_) ...>))
         PATTERN
 
-        # @!method enum_style_description(node)
         def_node_matcher :enum_style_description, <<~PATTERN
           (send nil? :value _ $str ...)
         PATTERN
@@ -134,7 +130,7 @@ module RuboCop
 
         # Returns true if `description` node is a `:str` (as opposed to a `#copy_field_description` call)
         def string?(description)
-          description.str_type?
+          description.type == :str
         end
 
         # Returns a `Parser::Source::Range` that ends just before the final `String` delimiter.

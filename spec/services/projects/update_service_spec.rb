@@ -1,5 +1,4 @@
 # frozen_string_literal: true
-
 require 'spec_helper'
 
 RSpec.describe Projects::UpdateService, feature_category: :groups_and_projects do
@@ -11,33 +10,42 @@ RSpec.describe Projects::UpdateService, feature_category: :groups_and_projects d
     create(:project, creator: user, namespace: user.namespace)
   end
 
+  shared_examples 'publishing Projects::ProjectAttributesChangedEvent' do |params:, attributes:|
+    it "publishes Projects::ProjectAttributesChangedEvent" do
+      expect { update_project(project, user, params) }
+        .to publish_event(Projects::ProjectAttributesChangedEvent)
+        .with(
+          project_id: project.id,
+          namespace_id: project.namespace_id,
+          root_namespace_id: project.root_namespace.id,
+          attributes: attributes
+        )
+    end
+  end
+
   describe '#execute' do
     let(:admin) { create(:admin) }
 
-    let_it_be(:guest) { create(:user) }
     let_it_be(:maintainer) { create(:user) }
     let_it_be(:developer) { create(:user) }
     let_it_be(:owner) { create(:user) }
 
-    before do
-      stub_container_registry_config(enabled: false)
-    end
-
     context 'when changing restrict_user_defined_variables' do
       using RSpec::Parameterized::TableSyntax
 
-      where(:current_user_role, :project_minimum_role, :to_value, :expected_value, :expected_role, :status) do
-        :owner      | :maintainer | false | false | :developer  | :success
-        :owner      | :developer  | true  | true  | :maintainer | :success
-        :maintainer | :maintainer | false | false | :developer  | :success
-        :maintainer | :maintainer | false | false | :developer  | :success
-        :maintainer | :owner      | false | true  | :owner      | :api_error
-        :maintainer | :developer  | true  | true  | :maintainer | :success
-        :maintainer | :owner      | true  | true  | :owner      | :success
-        :developer  | :owner      | false | true  | :owner      | :api_error
-        :developer  | :maintainer | false | true  | :maintainer | :api_error
-        :developer  | :developer  | true  | false | :developer  | :api_error
-        :guest      | :developer  | true  | false | :developer  | :api_error
+      where(:current_user_role, :project_minimum_role, :from_value, :to_value, :status) do
+        :owner      | :developer  | true  | false | :success
+        :owner      | :maintainer | true  | false | :success
+        :owner      | :developer  | false | true  | :success
+        :owner      | :maintainer | false | true  | :success
+        :maintainer | :developer  | true  | false | :success
+        :maintainer | :maintainer | true  | false | :success
+        :maintainer | :owner      | true  | false | :api_error
+        :maintainer | :owner      | false | true  | :api_error
+        :maintainer | :owner      | true  | true  | :success
+        :developer  | :owner      | true  | false | :api_error
+        :developer  | :developer  | true  | false | :api_error
+        :developer  | :maintainer | true  | false | :api_error
       end
 
       with_them do
@@ -47,20 +55,16 @@ RSpec.describe Projects::UpdateService, feature_category: :groups_and_projects d
           project.add_maintainer(maintainer)
           project.add_developer(developer)
           project.add_owner(owner)
-          project.add_guest(guest)
 
           ci_cd_settings = project.ci_cd_settings
-          ci_cd_settings[:pipeline_variables_minimum_override_role] = project_minimum_role
+          ci_cd_settings.pipeline_variables_minimum_override_role = project_minimum_role
+          ci_cd_settings.restrict_user_defined_variables = from_value
           ci_cd_settings.save!
         end
 
         it 'allows/disallows to change restrict_user_defined_variables' do
           result = update_project(project, current_user, restrict_user_defined_variables: to_value)
           expect(result[:status]).to eq(status)
-
-          project.reload
-          expect(project.restrict_user_defined_variables?).to eq(expected_value)
-          expect(project.ci_pipeline_variables_minimum_override_role).to eq(expected_role.to_s)
         end
       end
     end
@@ -68,16 +72,18 @@ RSpec.describe Projects::UpdateService, feature_category: :groups_and_projects d
     context 'when changing ci_pipeline_variables_minimum_override_role' do
       using RSpec::Parameterized::TableSyntax
 
-      where(:current_user_role, :from_value, :to_value, :status) do
-        :owner      | :owner      | :developer  | :success
-        :owner      | :owner      | :maintainer | :success
-        :owner      | :developer  | :maintainer | :success
-        :owner      | :maintainer | :owner      | :success
-        :maintainer | :owner      | :developer  | :api_error
-        :maintainer | :owner      | :maintainer | :api_error
-        :maintainer | :developer  | :maintainer | :success
-        :maintainer | :maintainer | :owner      | :api_error
-        :developer  | :maintainer | :owner      | :api_error
+      where(:current_user_role, :restrict_user_defined_variables, :from_value, :to_value, :status) do
+        :owner      | true  | :owner      | :developer  | :success
+        :owner      | true  | :owner      | :maintainer | :success
+        :owner      | true  | :developer  | :maintainer | :success
+        :owner      | true  | :maintainer | :owner      | :success
+        :maintainer | true  | :owner      | :developer  | :api_error
+        :maintainer | true  | :owner      | :maintainer | :api_error
+        :maintainer | true  | :developer  | :maintainer | :success
+        :maintainer | true  | :maintainer | :owner      | :api_error
+        :owner      | false | :owner      | :maintainer | :success
+        :maintainer | false | :owner      | :developer  | :api_error
+        :maintainer | false | :maintainer | :owner      | :api_error
       end
 
       with_them do
@@ -89,7 +95,8 @@ RSpec.describe Projects::UpdateService, feature_category: :groups_and_projects d
           project.add_owner(owner)
 
           ci_cd_settings = project.ci_cd_settings
-          ci_cd_settings[:pipeline_variables_minimum_override_role] = from_value
+          ci_cd_settings.pipeline_variables_minimum_override_role = from_value
+          ci_cd_settings.restrict_user_defined_variables = restrict_user_defined_variables
           ci_cd_settings.save!
         end
 
@@ -98,50 +105,13 @@ RSpec.describe Projects::UpdateService, feature_category: :groups_and_projects d
           expect(result[:status]).to eq(status)
         end
       end
-
-      context 'when changing both restrict_user_defined_variables and ci_pipeline_variables_minimum_override_role' do
-        using RSpec::Parameterized::TableSyntax
-
-        where(:current_user_role, :to_restrict, :from_role, :to_role, :expected_restrict, :expected_role, :status) do
-          :owner      | false | :owner      | :developer  | false | :developer  | :success
-          :owner      | false | :owner      | :maintainer | true  | :maintainer | :success
-          :owner      | true  | :developer  | :maintainer | true  | :maintainer | :success
-          :owner      | true  | :maintainer | :developer  | false | :developer  | :success
-          :maintainer | false | :owner      | :developer  | true  | :owner      | :api_error
-          :maintainer | true  | :developer  | :maintainer | true  | :maintainer | :success
-          :maintainer | true  | :maintainer | :developer  | false | :developer  | :success
-          :developer  | false | :maintainer | :owner      | true  | :maintainer | :api_error
-          :developer  | true  | :owner      | :maintainer | true  | :owner      | :api_error
-        end
-
-        with_them do
-          let(:current_user) { public_send(current_user_role) }
-
-          before do
-            project.add_maintainer(maintainer)
-            project.add_developer(developer)
-            project.add_owner(owner)
-
-            ci_cd_settings = project.ci_cd_settings
-            ci_cd_settings[:pipeline_variables_minimum_override_role] = from_role
-            ci_cd_settings.save!
-          end
-
-          it 'allows/disallows changes to both settings' do
-            result = update_project(project, current_user,
-              restrict_user_defined_variables: to_restrict,
-              ci_pipeline_variables_minimum_override_role: to_role.to_s)
-            expect(result[:status]).to eq(status)
-
-            project.reload
-            expect(project.restrict_user_defined_variables?).to eq(expected_restrict)
-            expect(project.ci_pipeline_variables_minimum_override_role).to eq(expected_role.to_s)
-          end
-        end
-      end
     end
 
     context 'when changing visibility level' do
+      it_behaves_like 'publishing Projects::ProjectAttributesChangedEvent',
+        params: { visibility_level: Gitlab::VisibilityLevel::INTERNAL },
+        attributes: %w[updated_at visibility_level]
+
       context 'when visibility_level changes to INTERNAL' do
         it 'updates the project to internal' do
           expect(TodosDestroyer::ProjectPrivateWorker).not_to receive(:perform_in)
@@ -492,6 +462,22 @@ RSpec.describe Projects::UpdateService, feature_category: :groups_and_projects d
       end
     end
 
+    context 'when archiving a project' do
+      it_behaves_like 'publishing Projects::ProjectAttributesChangedEvent',
+        params: { archived: true },
+        attributes: %w[updated_at archived]
+
+      it 'publishes a ProjectTransferedEvent' do
+        expect { update_project(project, user, archived: true) }
+          .to publish_event(Projects::ProjectArchivedEvent)
+          .with(
+            project_id: project.id,
+            namespace_id: project.namespace_id,
+            root_namespace_id: project.root_namespace.id
+          )
+      end
+    end
+
     context 'when changing operations feature visibility' do
       let(:feature_params) { { operations_access_level: ProjectFeature::DISABLED } }
 
@@ -579,7 +565,7 @@ RSpec.describe Projects::UpdateService, feature_category: :groups_and_projects d
         end
 
         def stub_rename_base_repository_in_registry(dry_run:, result: nil)
-          options = { name: new_name, project: project }
+          options = { name: new_name }
           options[:dry_run] = true if dry_run
 
           allow(ContainerRegistry::GitlabApiClient)
@@ -589,7 +575,7 @@ RSpec.describe Projects::UpdateService, feature_category: :groups_and_projects d
         end
 
         def expect_rename_of_base_repository_in_registry(dry_run:, path: nil)
-          options = { name: new_name, project: project }
+          options = { name: new_name }
           options[:dry_run] = true if dry_run
 
           expect(ContainerRegistry::GitlabApiClient)
@@ -687,28 +673,6 @@ RSpec.describe Projects::UpdateService, feature_category: :groups_and_projects d
 
         expect { update_project(project, maintainer, emails_enabled: false) }
           .not_to change { project.emails_enabled }
-      end
-    end
-
-    context 'when updating #max_artifacts_size' do
-      context 'for users who have the ability to update max_artifacts_size', :enable_admin_mode do
-        let(:admin_user) { create(:admin) }
-
-        it 'updates max_artifacts_size' do
-          expect { update_project(project, admin_user, max_artifacts_size: 10) }
-            .to change { project.max_artifacts_size }
-                  .to(10)
-        end
-      end
-
-      context 'for users who do not have the ability to update max_artifacts_size' do
-        it 'does not update max_artifacts_size' do
-          maintainer = create(:user)
-          project.add_member(maintainer, :maintainer)
-
-          expect { update_project(project, maintainer, max_artifacts_size: 10) }
-            .not_to change { project.max_artifacts_size }
-        end
       end
     end
 
@@ -832,6 +796,67 @@ RSpec.describe Projects::UpdateService, feature_category: :groups_and_projects d
         expect(::Gitlab::ExternalAuthorization).to receive(:access_allowed?).once
 
         update_project(project, user, { name: 'New name' })
+      end
+    end
+
+    context 'when updating nested attributes for prometheus integration' do
+      context 'prometheus integration exists' do
+        let(:prometheus_integration_attributes) do
+          attributes_for(
+            :prometheus_integration,
+            project: project,
+            properties: { api_url: "http://new.prometheus.com", manual_configuration: "0" }
+          )
+        end
+
+        let!(:prometheus_integration) do
+          create(
+            :prometheus_integration,
+            project: project,
+            properties: { api_url: "http://old.prometheus.com", manual_configuration: "0" }
+          )
+        end
+
+        it 'updates existing record' do
+          expect { update_project(project, user, prometheus_integration_attributes: prometheus_integration_attributes) }
+            .to change { prometheus_integration.reload.api_url }
+            .from("http://old.prometheus.com")
+            .to("http://new.prometheus.com")
+        end
+      end
+
+      context 'prometheus integration does not exist' do
+        context 'valid parameters' do
+          let(:prometheus_integration_attributes) do
+            attributes_for(
+              :prometheus_integration,
+              project: project,
+              properties: { api_url: "http://example.prometheus.com", manual_configuration: "0" }
+            )
+          end
+
+          it 'creates new record' do
+            expect { update_project(project, user, prometheus_integration_attributes: prometheus_integration_attributes) }
+              .to change { ::Integrations::Prometheus.where(project: project).count }
+              .from(0)
+              .to(1)
+          end
+        end
+
+        context 'invalid parameters' do
+          let(:prometheus_integration_attributes) do
+            attributes_for(
+              :prometheus_integration,
+              project: project,
+              properties: { api_url: 'invalid-url', manual_configuration: "1" }
+            )
+          end
+
+          it 'does not create new record' do
+            expect { update_project(project, user, prometheus_integration_attributes: prometheus_integration_attributes) }
+              .not_to change { ::Integrations::Prometheus.where(project: project).count }
+          end
+        end
       end
     end
 
@@ -1070,90 +1095,6 @@ RSpec.describe Projects::UpdateService, feature_category: :groups_and_projects d
 
         it 'does not trigger event' do
           expect { service_action }.not_to trigger_internal_events('disable_inbound_job_token_scope')
-        end
-      end
-    end
-
-    describe 'with `remove_deletion_schedule` param' do
-      subject(:service_action) { update_project(project, admin, **params) }
-
-      context 'when true' do
-        let(:params) { { remove_deletion_schedule: true } }
-
-        context 'when project is marked for deletion' do
-          let_it_be_with_reload(:project) { create(:project, :aimed_for_deletion) }
-
-          it 'destroys deletion schedule' do
-            service_action
-
-            expect(project.project_namespace.reload.deletion_schedule).to be_nil
-          end
-
-          context 'when deletion schedule destroy failed' do
-            before do
-              allow(project.deletion_schedule)
-                .to receive(:destroy!).and_raise(ActiveRecord::RecordNotDestroyed, 'destroy failed')
-            end
-
-            it 'returns error result', :aggregate_failures do
-              result = service_action
-
-              expect(result[:status]).to eq(:error)
-              expect(result[:message]).to eq('Project could not be updated!')
-            end
-
-            it 'does not destroy deletion schedule' do
-              service_action
-
-              expect(project.project_namespace.reload.deletion_schedule).not_to be_nil
-            end
-
-            context 'when updating other columns' do
-              let(:params) { { remove_deletion_schedule: true, description: 'new' } }
-
-              it 'does not persist other changes' do
-                service_action
-
-                expect(project.reload.description).not_to eq('new')
-              end
-            end
-          end
-
-          context 'when `replicate_deletion_schedule_operations` flag is disabled' do
-            before do
-              stub_feature_flags(replicate_deletion_schedule_operations: false)
-            end
-
-            it 'does not destroy deletion schedule', :aggregate_failures do
-              result = service_action
-
-              expect(result[:status]).to eq(:success)
-              expect(project.project_namespace.reload.deletion_schedule).not_to be_nil
-            end
-          end
-        end
-
-        context 'when project is not marked for deletion' do
-          let_it_be(:project) { create(:project) }
-
-          it 'does not raise error' do
-            result = service_action
-
-            expect(result[:status]).to eq(:success)
-          end
-        end
-      end
-
-      context 'when false' do
-        let_it_be(:project) { create(:project, :aimed_for_deletion) }
-
-        let(:params) { { remove_deletion_schedule: false } }
-
-        it 'does not destroy deletion schedule', :aggregate_failures do
-          result = service_action
-
-          expect(result[:status]).to eq(:success)
-          expect(project.project_namespace.reload.deletion_schedule).not_to be_nil
         end
       end
     end

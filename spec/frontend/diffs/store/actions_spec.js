@@ -1419,6 +1419,34 @@ describe('DiffsStoreActions', () => {
     });
   });
 
+  describe('setShowTreeList', () => {
+    it('commits toggle', () => {
+      return testAction(
+        diffActions.setShowTreeList,
+        { showTreeList: true },
+        {},
+        [{ type: types.SET_SHOW_TREE_LIST, payload: true }],
+        [],
+      );
+    });
+
+    it('updates localStorage', () => {
+      jest.spyOn(localStorage, 'setItem').mockImplementation(() => {});
+
+      diffActions.setShowTreeList({ commit() {} }, { showTreeList: true });
+
+      expect(localStorage.setItem).toHaveBeenCalledWith('mr_tree_show', true);
+    });
+
+    it('does not update localStorage', () => {
+      jest.spyOn(localStorage, 'setItem').mockImplementation(() => {});
+
+      diffActions.setShowTreeList({ commit() {} }, { showTreeList: true, saving: false });
+
+      expect(localStorage.setItem).not.toHaveBeenCalled();
+    });
+  });
+
   describe('renderFileForDiscussionId', () => {
     const rootState = {
       notes: {
@@ -2481,27 +2509,6 @@ describe('DiffsStoreActions', () => {
           unfold: true,
         },
       });
-    });
-  });
-
-  describe('setCurrentFileHash', () => {
-    it('commits SET_CURRENT_DIFF_FILE if hash does not start with note_', () => {
-      return testAction(
-        diffActions.setCurrentFileHash,
-        'filehash',
-        {},
-        [
-          {
-            type: types.SET_CURRENT_DIFF_FILE,
-            payload: 'filehash',
-          },
-        ],
-        [],
-      );
-    });
-
-    it('does not commit SET_CURRENT_DIFF_FILE if hash starts with note_', () => {
-      return testAction(diffActions.setCurrentFileHash, 'note_filehash', {}, [], []);
     });
   });
 });

@@ -15,7 +15,6 @@ class ProjectHook < WebHook
     :issue_hooks,
     :job_hooks,
     :merge_request_hooks,
-    :milestone_hooks,
     :note_hooks,
     :pipeline_hooks,
     :push_hooks,
@@ -28,8 +27,6 @@ class ProjectHook < WebHook
   self.allow_legacy_sti_class = true
 
   self.limit_scope = :project
-
-  has_many :web_hook_logs, foreign_key: 'web_hook_id', inverse_of: :web_hook
 
   belongs_to :project
   validates :project, presence: true

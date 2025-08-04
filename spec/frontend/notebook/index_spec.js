@@ -1,7 +1,6 @@
 import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
 import json from 'test_fixtures/blob/notebook/basic.json';
-import jsonWithRawCell from 'test_fixtures/blob/notebook/raw-output.json';
 import jsonWithWorksheet from 'test_fixtures/blob/notebook/worksheets.json';
 import Notebook from '~/notebook/index.vue';
 
@@ -35,7 +34,7 @@ describe('Notebook component', () => {
     });
 
     it('renders cells', () => {
-      expect(vm.$el.querySelectorAll('.cell')).toHaveLength(json.cells.length);
+      expect(vm.$el.querySelectorAll('.cell').length).toBe(json.cells.length);
     });
 
     it('renders markdown cell', () => {
@@ -47,20 +46,6 @@ describe('Notebook component', () => {
     });
   });
 
-  describe('with JSON of raw cell', () => {
-    beforeEach(() => {
-      vm = buildComponent(jsonWithRawCell);
-      return nextTick();
-    });
-    it('renders code cell when cell type is raw', () => {
-      expect(vm.$el.querySelector('.code')).not.toBeNull();
-    });
-
-    it('renders cells', () => {
-      expect(vm.$el.querySelectorAll('.cell')).toHaveLength(jsonWithRawCell.cells.length);
-    });
-  });
-
   describe('with worksheets', () => {
     beforeEach(() => {
       vm = buildComponent(jsonWithWorksheet);
@@ -69,7 +54,7 @@ describe('Notebook component', () => {
     });
 
     it('renders cells', () => {
-      expect(vm.$el.querySelectorAll('.cell')).toHaveLength(
+      expect(vm.$el.querySelectorAll('.cell').length).toBe(
         jsonWithWorksheet.worksheets[0].cells.length,
       );
     });

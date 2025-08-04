@@ -6,18 +6,10 @@ import CreateWorkItemPage from '~/work_items/pages/create_work_item.vue';
 import CreateWorkItem from '~/work_items/components/create_work_item.vue';
 import workItemRelatedItemQuery from '~/work_items/graphql/work_item_related_item.query.graphql';
 import { visitUrl, updateHistory, removeParams } from '~/lib/utils/url_utility';
-import { setHTMLFixture } from 'helpers/fixtures';
 import waitForPromises from 'helpers/wait_for_promises';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import setWindowLocation from 'helpers/set_window_location_helper';
 import CreateWorkItemCancelConfirmationModal from '~/work_items/components/create_work_item_cancel_confirmation_modal.vue';
-import {
-  WORK_ITEM_TYPE_ENUM_EPIC,
-  WORK_ITEM_TYPE_ENUM_INCIDENT,
-  WORK_ITEM_TYPE_ENUM_ISSUE,
-  WORK_ITEM_TYPE_ENUM_TASK,
-  WORK_ITEM_TYPE_NAME_ISSUE,
-} from '~/work_items/constants';
 
 Vue.use(VueApollo);
 
@@ -39,7 +31,6 @@ const mockRelatedItem = {
     workItem: {
       id: 'gid://gitlab/WorkItem/234',
       reference: 'gitlab#100',
-      webUrl: 'web/url',
       workItemType: {
         id: 'gid://gitlab/WorkitemType/1',
         name: 'Epic',
@@ -53,12 +44,10 @@ describe('Create work item page component', () => {
 
   const relatedItemQueryHandler = jest.fn().mockResolvedValue(mockRelatedItem);
 
-  const createComponent = ({ props = {}, provide = {}, $router = undefined, $route } = {}) => {
+  const createComponent = ($router = undefined, isGroup = true, $route) => {
     wrapper = shallowMount(CreateWorkItemPage, {
       propsData: {
-        workItemTypeEnum: WORK_ITEM_TYPE_ENUM_ISSUE,
-        rootPageFullPath: 'gitlab-org',
-        ...props,
+        workItemTypeName: 'issue',
       },
       apolloProvider: createMockApollo([[workItemRelatedItemQuery, relatedItemQueryHandler]]),
       mocks: {
@@ -67,8 +56,7 @@ describe('Create work item page component', () => {
       },
       provide: {
         fullPath: 'gitlab-org',
-        isGroup: false,
-        ...provide,
+        isGroup,
       },
       stubs: {
         GlModal,
@@ -82,86 +70,31 @@ describe('Create work item page component', () => {
 
   it('passes the isGroup prop to the CreateWorkItem component', () => {
     const pushMock = jest.fn();
-    createComponent({ $router: { push: pushMock } });
+    createComponent({ push: pushMock }, false);
 
     expect(findCreateWorkItem().props()).toMatchObject({
       isGroup: false,
-      preselectedWorkItemType: WORK_ITEM_TYPE_NAME_ISSUE,
-    });
-  });
-
-  it('passes alwaysShowWorkItemTypeSelect prop as `true` to the CreateWorkItem component when isGroup is false', () => {
-    const pushMock = jest.fn();
-    createComponent({ $router: { push: pushMock } });
-
-    expect(findCreateWorkItem().props()).toMatchObject({
-      alwaysShowWorkItemTypeSelect: true,
-      allowedWorkItemTypes: ['Incident', 'Issue', 'Task'],
+      workItemTypeName: 'issue',
     });
   });
 
   it('visits work item detail page after create if router is not present', () => {
     createComponent();
 
-    findCreateWorkItem().vm.$emit('workItemCreated', {
-      workItem: { webUrl: '/work_items/1234' },
-      numberOfDiscussionsResolved: '',
-    });
-
-    expect(visitUrl).toHaveBeenCalledWith('/work_items/1234');
-  });
-
-  it('reloads the page after create if work item created is an incident', () => {
-    createComponent();
-
-    findCreateWorkItem().vm.$emit('workItemCreated', {
-      workItem: { webUrl: '/work_items/1234', workItemType: { name: 'Incident' } },
-      numberOfDiscussionsResolved: '',
-    });
+    findCreateWorkItem().vm.$emit('workItemCreated', { webUrl: '/work_items/1234' });
 
     expect(visitUrl).toHaveBeenCalledWith('/work_items/1234');
   });
 
   it('calls router.push after create if router is present', () => {
     const pushMock = jest.fn();
-    createComponent({ $router: { push: pushMock } });
+    createComponent({ push: pushMock });
 
-    wrapper.findComponent(CreateWorkItem).vm.$emit('workItemCreated', {
-      workItem: { webUrl: '/work_items/1234', iid: '1234' },
-      numberOfDiscussionsResolved: 1,
-    });
+    wrapper
+      .findComponent(CreateWorkItem)
+      .vm.$emit('workItemCreated', { webUrl: '/work_items/1234', iid: '1234' });
 
-    expect(pushMock).toHaveBeenCalledWith({
-      name: 'workItem',
-      params: { iid: '1234' },
-      query: {
-        resolves_discussion: 1,
-      },
-    });
-  });
-
-  describe('project selector', () => {
-    it.each`
-      workItemTypeEnum                | isGroup  | showProjectSelector
-      ${WORK_ITEM_TYPE_ENUM_ISSUE}    | ${true}  | ${true}
-      ${WORK_ITEM_TYPE_ENUM_INCIDENT} | ${true}  | ${true}
-      ${WORK_ITEM_TYPE_ENUM_TASK}     | ${true}  | ${true}
-      ${WORK_ITEM_TYPE_ENUM_EPIC}     | ${true}  | ${false}
-      ${WORK_ITEM_TYPE_ENUM_ISSUE}    | ${false} | ${false}
-      ${WORK_ITEM_TYPE_ENUM_INCIDENT} | ${false} | ${false}
-      ${WORK_ITEM_TYPE_ENUM_TASK}     | ${false} | ${false}
-      ${WORK_ITEM_TYPE_ENUM_EPIC}     | ${false} | ${false}
-    `(
-      'only renders when group and non-epic',
-      ({ workItemTypeEnum, isGroup, showProjectSelector }) => {
-        createComponent({
-          props: { workItemTypeEnum },
-          provide: { isGroup },
-        });
-
-        expect(findCreateWorkItem().props('showProjectSelector')).toBe(showProjectSelector);
-      },
-    );
+    expect(pushMock).toHaveBeenCalledWith({ name: 'workItem', params: { iid: '1234' } });
   });
 
   describe('when the related_item_id url query param is present', () => {
@@ -172,16 +105,15 @@ describe('Create work item page component', () => {
         await waitForPromises();
       });
 
-      it('queries for the related item', () => {
+      it('queries for the releated item', () => {
         expect(relatedItemQueryHandler).toHaveBeenCalledWith({ id: 'gid://gitlab/WorkItem/234' });
       });
 
       it('passes the relatedItem to the CreateWorkItem component', () => {
-        const { id, reference, webUrl, workItemType } = mockRelatedItem.data.workItem;
+        const { id, reference, workItemType } = mockRelatedItem.data.workItem;
         expect(findCreateWorkItem().props('relatedItem')).toEqual({
           id,
           reference,
-          webUrl,
           type: workItemType.name,
         });
       });
@@ -199,36 +131,6 @@ describe('Create work item page component', () => {
         expect(removeParams).toHaveBeenCalledWith(['related_item_id']);
         expect(updateHistory).toHaveBeenCalled();
       });
-    });
-  });
-
-  describe('when the add_related_issue url query param is provided to the backend', () => {
-    beforeEach(async () => {
-      setHTMLFixture(`
-          <div class="new-issue-params hidden">
-            <div class="params-title">
-              i am a title
-            </div>
-            <div class="params-description">
-              i
-              am
-              a
-              description!
-            </div>
-            <div class="params-add-related-issue">
-              234
-            </div>
-            <div class="params-discussion-to-resolve">
-
-            </div>
-          </div>`);
-      createComponent();
-      await waitForPromises();
-      await nextTick();
-    });
-
-    it('queries for the related item', () => {
-      expect(relatedItemQueryHandler).toHaveBeenCalledWith({ id: 'gid://gitlab/WorkItem/234' });
     });
   });
 
@@ -275,7 +177,7 @@ describe('Create work item page component', () => {
         params: { type: 'work_items' },
       };
 
-      createComponent({ $router: { history: historyMock, go: goMock }, $route: routeMock });
+      createComponent({ history: historyMock, go: goMock }, false, routeMock);
 
       findCreateWorkItem().vm.$emit('confirmCancel');
       await nextTick();
@@ -302,7 +204,7 @@ describe('Create work item page component', () => {
         params: { type: 'issues' },
       };
 
-      createComponent({ $router: { history: historyMock }, $route: routeMock });
+      createComponent({ history: historyMock }, false, routeMock);
 
       findCreateWorkItem().vm.$emit('confirmCancel');
       await nextTick();
@@ -316,7 +218,7 @@ describe('Create work item page component', () => {
       expect(visitUrl).toHaveBeenCalledWith('/gitlab-org/gitlab-test/-/issues');
     });
 
-    it('confirmation modal closes when user clicks "Discard changes" and redirects to issues list page when on group `work_items/new` route', async () => {
+    it('confirmation modal closes when user clicks "Discard changes" and redirects to list page when on group `work_items/new` route', async () => {
       const historyMock = {
         base: '/groups/gitlab-org/-',
         current: {
@@ -327,11 +229,7 @@ describe('Create work item page component', () => {
         params: { type: 'work_items' },
       };
 
-      createComponent({
-        provide: { isGroup: true },
-        $router: { history: historyMock },
-        $route: routeMock,
-      });
+      createComponent({ history: historyMock }, true, routeMock);
 
       findCreateWorkItem().vm.$emit('confirmCancel');
       await nextTick();
@@ -342,7 +240,7 @@ describe('Create work item page component', () => {
       await nextTick();
 
       expect(findCancelConfirmationModal().props('isVisible')).toBe(false);
-      expect(visitUrl).toHaveBeenCalledWith('/groups/gitlab-org/-/issues');
+      expect(visitUrl).toHaveBeenCalledWith('/groups/gitlab-org/-/work_items');
     });
 
     it('confirmation modal closes when user clicks "Discard changes" and redirects to list page when on group `epics/new` route', async () => {
@@ -356,11 +254,7 @@ describe('Create work item page component', () => {
         params: { type: 'epics' },
       };
 
-      createComponent({
-        provide: { isGroup: true },
-        $router: { history: historyMock },
-        $route: routeMock,
-      });
+      createComponent({ history: historyMock }, true, routeMock);
 
       findCreateWorkItem().vm.$emit('confirmCancel');
       await nextTick();

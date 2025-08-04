@@ -1,13 +1,12 @@
 <script>
 import { GlButton, GlSprintf, GlLink, GlFormCheckbox } from '@gitlab/ui';
-import { mapState, mapActions } from 'pinia';
+// eslint-disable-next-line no-restricted-imports
+import { mapGetters, mapActions, mapState } from 'vuex';
 import { mergeUrlParams } from '~/lib/utils/url_utility';
 import { __ } from '~/locale';
 import glAbilitiesMixin from '~/vue_shared/mixins/gl_abilities_mixin';
 import MarkdownEditor from '~/vue_shared/components/markdown/markdown_editor.vue';
 import { trackSavedUsingEditor } from '~/vue_shared/components/markdown/tracking';
-import { useBatchComments } from '~/batch_comments/store';
-import { useNotes } from '~/notes/store/legacy_notes';
 import eventHub from '../event_hub';
 import issuableStateMixin from '../mixins/issuable_state';
 import resolvable from '../mixins/resolvable';
@@ -135,18 +134,22 @@ export default {
     };
   },
   computed: {
-    ...mapState(useNotes, [
-      'getDiscussionCurrentUserLastNote',
+    ...mapGetters([
+      'getDiscussionLastNote',
       'getNoteableData',
+      'getNoteableDataByProp',
       'getNotesDataByProp',
       'getUserDataByProp',
     ]),
-    ...mapState(useBatchComments, ['hasDrafts', 'withBatchComments', 'isMergeRequest']),
+    ...mapState({
+      withBatchComments: (state) => state.batchComments?.withBatchComments,
+    }),
+    ...mapGetters('batchComments', ['hasDrafts']),
     autocompleteDataSources() {
       return gl.GfmAutoComplete?.dataSources;
     },
     showBatchCommentsActions() {
-      return this.isMergeRequest && this.noteId === '' && !this.discussion.for_commit;
+      return this.withBatchComments && this.noteId === '' && !this.discussion.for_commit;
     },
     showResolveDiscussionToggle() {
       if (!this.discussion?.notes) return false;
@@ -189,7 +192,7 @@ export default {
       return null;
     },
     markdownPreviewPath() {
-      const notable = this.getNoteableData.preview_note_path;
+      const notable = this.getNoteableDataByProp('preview_note_path');
 
       const previewSuggestions = this.line && this.diffParams;
       const params = previewSuggestions
@@ -215,7 +218,13 @@ export default {
       return !this.updatedNoteBody.length || this.isSubmitting;
     },
     isInternalNote() {
-      return this.discussion.confidential;
+      return this.discussionNote.internal || this.discussion.confidential;
+    },
+    discussionNote() {
+      const discussionNote = this.discussion.id
+        ? this.getDiscussionLastNote(this.discussion)
+        : this.note;
+      return discussionNote || {};
     },
     canSuggest() {
       return (
@@ -259,7 +268,7 @@ export default {
     this.updatePlaceholder();
   },
   methods: {
-    ...mapActions(useNotes, ['toggleResolveNote']),
+    ...mapActions(['toggleResolveNote']),
     shouldToggleResolved(beforeSubmitDiscussionState) {
       return (
         this.showResolveDiscussionToggle && beforeSubmitDiscussionState !== this.newResolvedState()
@@ -273,7 +282,7 @@ export default {
     },
     editMyLastNote() {
       if (this.updatedNoteBody === '') {
-        const lastNoteInDiscussion = this.getDiscussionCurrentUserLastNote(this.discussion);
+        const lastNoteInDiscussion = this.getDiscussionLastNote(this.discussion);
 
         if (lastNoteInDiscussion) {
           eventHub.$emit('enterEditMode', {
@@ -293,7 +302,7 @@ export default {
       }
     },
     updatePlaceholder() {
-      this.formFieldProps.placeholder = this.isInternalNote
+      this.formFieldProps.placeholder = this.discussionNote?.internal
         ? this.$options.i18n.bodyPlaceholderInternal
         : this.$options.i18n.bodyPlaceholder;
     },
@@ -392,7 +401,7 @@ export default {
     <div class="flash-container"></div>
     <form :data-line-code="lineCode" class="edit-note common-note-form js-quick-submit gfm-form">
       <comment-field-layout
-        :is-internal-note="isInternalNote"
+        :is-internal-note="discussionNote.internal"
         :note="updatedNoteBody"
         :noteable-data="getNoteableData"
       >
@@ -402,7 +411,9 @@ export default {
           :render-markdown-path="markdownPreviewPath"
           :markdown-docs-path="markdownDocsPath"
           :code-suggestions-config="codeSuggestionsConfig"
+          :add-spacing-classes="false"
           :help-page-path="helpPagePath"
+          :note="discussionNote"
           :noteable-type="noteableType"
           :form-field-props="formFieldProps"
           :autosave-key="autosaveKey"
@@ -435,7 +446,7 @@ export default {
           <label>
             <template v-if="discussionResolved">
               <gl-form-checkbox v-model="isUnresolving" class="js-unresolve-checkbox">
-                {{ __('Reopen thread') }}
+                {{ __('Unresolve thread') }}
               </gl-form-checkbox>
             </template>
             <template v-else>

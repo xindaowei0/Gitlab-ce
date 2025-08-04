@@ -59,7 +59,7 @@ module Ci
         pipeline_schedules_path: pipeline_schedules_path(project),
         can_create_pipeline: can?(current_user, :create_pipeline, project).to_s,
         new_pipeline_path: can?(current_user, :create_pipeline, project) && new_project_pipeline_path(project),
-        reset_cache_path: can_any?(current_user, [:admin_pipeline, :admin_runners], project) && reset_cache_project_settings_ci_cd_path(project),
+        reset_cache_path: can_any?(current_user, [:admin_pipeline, :admin_runner], project) && reset_cache_project_settings_ci_cd_path(project),
         has_gitlab_ci: has_gitlab_ci?(project).to_s,
         pipeline_editor_path: can?(current_user, :create_pipeline, project) && project_ci_pipeline_editor_path(project),
         suggested_ci_templates: suggested_ci_templates.to_json,
@@ -81,8 +81,8 @@ module Ci
         project_id: project.id,
         pipelines_path: project_pipelines_path(project),
         default_branch: project.default_branch,
-        pipeline_editor_path: project_ci_pipeline_editor_path(project),
-        can_view_pipeline_editor: can_view_pipeline_editor?(project).to_s,
+        pipelines_editor_path: project_ci_pipeline_editor_path(project),
+        can_view_pipeline_editor: can_view_pipeline_editor?(project),
         ref_param: params[:ref] || project.default_branch,
         var_param: params[:var].to_json,
         file_param: params[:file_var].to_json,
@@ -90,8 +90,7 @@ module Ci
         project_refs_endpoint: refs_project_path(project, sort: 'updated_desc'),
         settings_link: project_settings_ci_cd_path(project),
         max_warnings: ::Gitlab::Ci::Warnings::MAX_LIMIT,
-        user_role: project.team.human_max_access(current_user&.id),
-        can_set_pipeline_variables: Ability.allowed?(current_user, :set_pipeline_variables, project).to_s
+        is_maintainer: can?(current_user, :maintainer_access, project)
       }
     end
 

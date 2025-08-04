@@ -3,19 +3,24 @@
 module Ci
   module Runners
     class UpdateProjectRunnersOwnerWorker
-      include ApplicationWorker
+      include Gitlab::EventStore::Subscriber
 
-      loggable_arguments 0, 1
       data_consistency :sticky
 
       idempotent!
 
       feature_category :runner
 
-      def handle_event(_event)
-        # TODO: This worker has been made no-op as part of deprecation.
-        # Remove this worker class in a future release following the
-        # Sidekiq compatibility guidelines.
+      def handle_event(event)
+        return unless feature_enabled?(event.data[:project_id])
+
+        ::Ci::Runners::UpdateProjectRunnersOwnerService.new(event.data[:project_id]).execute
+      end
+
+      private
+
+      def feature_enabled?(project_id)
+        Feature.enabled?(:update_project_runners_owner, Project.actor_from_id(project_id))
       end
     end
   end

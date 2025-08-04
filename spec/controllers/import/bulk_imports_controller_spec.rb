@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Import::BulkImportsController, :with_current_organization, feature_category: :importers do
+RSpec.describe Import::BulkImportsController, feature_category: :importers do
   let_it_be(:user) { create(:user) }
 
   before do
@@ -224,7 +224,7 @@ RSpec.describe Import::BulkImportsController, :with_current_organization, featur
           it 'denies network request' do
             get :status
             expect(controller).to redirect_to(new_group_path(anchor: 'import-group-pane'))
-            expect(flash[:alert]).to eq("Specified URL cannot be used: &quot;#{expected_error}&quot;")
+            expect(flash[:alert]).to eq("Specified URL cannot be used: \"#{expected_error}\"")
           end
         end
 
@@ -417,14 +417,14 @@ RSpec.describe Import::BulkImportsController, :with_current_organization, featur
 
           expect_next_instance_of(
             ::BulkImports::CreateService, user, bulk_import_params[0], { url: instance_url, access_token: pat },
-            fallback_organization: Current.organization
+            fallback_organization: Organizations::Organization.default_organization
           ) do |service|
             allow(service).to receive(:execute).and_return(ServiceResponse.success(payload: bulk_import))
           end
 
           expect_next_instance_of(
             ::BulkImports::CreateService, user, bulk_import_params[1], { url: instance_url, access_token: pat },
-            fallback_organization: Current.organization
+            fallback_organization: Organizations::Organization.default_organization
           ) do |service|
             allow(service).to receive(:execute).and_return(error_response)
           end
@@ -458,7 +458,7 @@ RSpec.describe Import::BulkImportsController, :with_current_organization, featur
 
             expect_next_instance_of(
               ::BulkImports::CreateService, user, entity, { url: instance_url, access_token: pat },
-              fallback_organization: Current.organization
+              fallback_organization: Organizations::Organization.default_organization
             ) do |service|
               allow(service).to receive(:execute).and_return(ServiceResponse.success(payload: bulk_import))
             end
@@ -514,7 +514,6 @@ RSpec.describe Import::BulkImportsController, :with_current_organization, featur
     context 'when importing groups and projects by direct transfer is disabled' do
       before do
         stub_application_setting(bulk_import_enabled: false)
-        stub_feature_flags(override_bulk_import_disabled: false)
 
         allow_next_instance_of(BulkImports::Clients::HTTP) do |instance|
           allow(instance).to receive(:validate_instance_version!).and_return(true)
@@ -537,31 +536,6 @@ RSpec.describe Import::BulkImportsController, :with_current_organization, featur
           get :status
 
           expect(response).to have_gitlab_http_status(:not_found)
-        end
-      end
-
-      context 'when the override_bulk_import_disabled feature flag is enabled' do
-        before do
-          stub_feature_flags(override_bulk_import_disabled: true)
-        end
-
-        context 'POST configure' do
-          it 'does not return 404' do
-            post :configure, params: {
-              bulk_import_gitlab_access_token: 'token', bulk_import_gitlab_url: 'https://gitlab.example'
-            }
-
-            expect(response).to have_gitlab_http_status(:found)
-            expect(response).to redirect_to(status_import_bulk_imports_url)
-          end
-        end
-
-        context 'GET status' do
-          it 'does not return 404' do
-            get :status
-
-            expect(response).to have_gitlab_http_status(:ok)
-          end
         end
       end
     end

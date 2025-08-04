@@ -11,7 +11,6 @@ const BASE_FIELDS = [
   {
     key: 'name',
     label: __('Token name'),
-    isRowHeader: true,
     sortable: true,
   },
   {
@@ -57,7 +56,6 @@ export const FIELDS = [
     key: 'lastUsedIps',
     label: __('Last Used IPs'),
     sortable: false,
-    tdClass: 'gl-break-all gl-min-w-20',
   },
   {
     key: 'expiresAt',

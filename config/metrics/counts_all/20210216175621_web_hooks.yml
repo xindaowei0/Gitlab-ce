@@ -2,11 +2,14 @@
 data_category: optional
 key_path: counts.web_hooks
 description: Count of web hooks
-product_group: import
+product_group: import_and_integrate
 value_type: number
 status: active
 time_frame: all
 data_source: database
+distribution:
+- ce
+- ee
 tiers:
 - free
 - premium

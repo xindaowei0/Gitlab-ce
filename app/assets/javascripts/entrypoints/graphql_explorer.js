@@ -1,16 +1,14 @@
 import '~/webpack';
+
 import gitlabLogo from '@gitlab/svgs/dist/illustrations/gitlab_logo.svg?raw';
 import { gql } from '@apollo/client';
 import { GraphiQL } from 'graphiql';
 /* eslint-disable no-restricted-imports */
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import { Mousetrap } from '~/lib/mousetrap';
 import { DOCS_URL_IN_EE_DIR } from 'jh_else_ce/lib/utils/url_utility';
 /* eslint-enable no-restricted-imports */
 import createDefaultClient, { fetchPolicies } from '~/lib/graphql';
-import { keysFor, TOGGLE_PERFORMANCE_BAR } from '~/behaviors/shortcuts/keybindings';
-import Shortcuts from '~/behaviors/shortcuts/shortcuts';
 
 const apolloClient = createDefaultClient(
   {},
@@ -70,7 +68,7 @@ const GraphiQLLogo = React.createElement(
 
 const graphiqlContainer = document.getElementById('graphiql-container');
 
-function apolloFetcher(graphQLParams, { headers }) {
+function apolloFetcher(graphQLParams) {
   let query = gql(graphQLParams.query);
 
   /*
@@ -91,27 +89,13 @@ function apolloFetcher(graphQLParams, { headers }) {
     };
   }
 
-  const apolloObject = {
+  return apolloClient.subscribe({
     query,
     variables: graphQLParams.variables,
     operationName: graphQLParams.operationName,
-  };
-
-  if (headers?.REQUEST_PATH) {
-    apolloObject.context = {
-      uri: headers?.REQUEST_PATH,
-    };
-  }
-
-  return apolloClient.subscribe(apolloObject);
+  });
 }
 
 createRoot(graphiqlContainer).render(
-  React.createElement(
-    GraphiQL,
-    { defaultQuery, fetcher: apolloFetcher, inputValueDeprecation: true },
-    GraphiQLLogo,
-  ),
+  React.createElement(GraphiQL, { defaultQuery, fetcher: apolloFetcher }, GraphiQLLogo),
 );
-
-Mousetrap.bind(keysFor(TOGGLE_PERFORMANCE_BAR), Shortcuts.onTogglePerfBar);

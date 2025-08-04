@@ -394,8 +394,8 @@ RSpec.describe IntegrationsHelper, feature_category: :integrations do
       :tag_push_events | 'Tag push events'
       :note_events | 'Comments'
       :confidential_note_events | 'Confidential comments'
-      :issues_events | 'Issue events'
-      :confidential_issues_events | 'Confidential issue events'
+      :issues_events | 'Issues events'
+      :confidential_issues_events | 'Confidential issues events'
       :subgroup_events | 'Subgroup events'
       :member_events | 'Member events'
       :merge_requests_events | 'Merge request events'
@@ -405,7 +405,6 @@ RSpec.describe IntegrationsHelper, feature_category: :integrations do
       :deployment_events | 'Deployment events'
       :feature_flag_events | 'Feature flag events'
       :releases_events | 'Releases events'
-      :milestone_events | 'Milestone events'
       :resource_access_token_events | 'Project or group access token events'
       :vulnerability_events | 'Vulnerability events'
     end

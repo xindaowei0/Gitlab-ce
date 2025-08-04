@@ -1,9 +1,10 @@
 ---
 stage: Monitor
 group: Platform Insights
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
-title: Distributed tracing development guidelines
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 ---
+
+# Distributed tracing development guidelines
 
 GitLab is instrumented for distributed tracing. Distributed tracing in GitLab is currently considered **experimental**, as it has not yet been tested at scale on GitLab.com.
 
@@ -54,7 +55,7 @@ all subsystems at GitLab:
     from an upstream system.
 - Correlation IDs are always free text.
   - Correlation IDs should never be used to pass context (for example, a username or an IP address).
-  - Correlation IDs should never be parsed, or manipulated in other ways (for example, split).
+  - Correlation IDs should never be _parsed_, or manipulated in other ways (for example, split).
 
 The [LabKit library](https://gitlab.com/gitlab-org/labkit) provides a standardized interface for working with GitLab
 correlation IDs in the Go programming language. LabKit can be used as a
@@ -112,7 +113,7 @@ tracer:
   jaeger:
     enabled: true
     listen_address: 127.0.0.1
-    version: 1.66.0
+    version: 1.43.0
 ```
 
 After modifying the `gdk.yml` file, reconfigure your GDK by running
@@ -213,9 +214,9 @@ This configuration string uses the Jaeger driver `opentracing://jaeger` with the
 |------|-------|-------------|
 | `http_endpoint` | `http://localhost:14268/api/traces` | Configures Jaeger to send trace information to the HTTP endpoint running on `http://localhost:14268/`. Alternatively, the `upd_endpoint` can be used. |
 | `sampler` | `const` | Configures Jaeger to use the constant sampler (either on or off). |
-| `sampler_param` | `1` | Configures the `const` sampler to sample all traces. Using `0` would sample no traces. |
+| `sampler_param` | `1` | Configures the `const` sampler to sample _all_ traces. Using `0` would sample _no_ traces. |
 
-**Other parameter values are also possible**:
+**Other parameter values are also possible:**
 
 | Name | Example | Description |
 |------|-------|-------------|
@@ -224,12 +225,9 @@ This configuration string uses the Jaeger driver `opentracing://jaeger` with the
 | `sampler_param` | `0.01` | Use a ratio of `0.01` to configure the `probabilistic` sampler to randomly sample _1%_ of traces. |
 | `service_name` | `api` | Override the service name used by the Jaeger backend. This parameter takes precedence over the application-supplied value. |
 
-{{< alert type="note" >}}
-
+NOTE:
 The same `GITLAB_TRACING` value should to be configured in the environment
 variables for all GitLab processes, including Workhorse, Gitaly, Rails, and Sidekiq.
-
-{{< /alert >}}
 
 ### 3. Start the GitLab application
 
@@ -262,9 +260,6 @@ not set.
 
 By default, the Jaeger search UI is available at <http://localhost:16686/search>.
 
-{{< alert type="note" >}}
-
+NOTE:
 Don't forget that you must generate traces by using the application before
 they appear in the Jaeger UI.
-
-{{< /alert >}}

@@ -2,13 +2,12 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Use Code Owners to define experts for your codebase, and set review requirements based on file type or location.
-title: Advanced `CODEOWNERS` configuration
+description: "Use Code Owners to define experts for your code base, and set review requirements based on file type or location."
 ---
 
-The `CODEOWNERS` file helps you define who is responsible for specific files and directories.
-You can use pattern matching, sections, and inheritance rules to assign reviewers to merge requests
-and require their approval before merging.
+# Advanced `CODEOWNERS` configuration
+
+This page describes advanced configuration options for Code Owners in GitLab.
 
 ## Pattern matching
 
@@ -38,7 +37,7 @@ config/db/database-setup.md @docs-team
 
 ## Regular entries and sections
 
-If you set a default Code Owner for a path outside a section, their approval is always required.
+If you set a default Code Owner for a path **outside a section**, their approval is always required.
 Such entries aren't overridden by sections.
 Entries without sections are treated as if they were another, unnamed section:
 
@@ -86,9 +85,9 @@ model/db/   @database
 README.md  @docs
 ```
 
-This code results in three entries under the `Documentation` section header, and two
-entries under `Database`. The entries defined under the sections `Documentation` and
-`DOCUMENTATION` are combined, using the case of the first section.
+This code results in three entries under the **Documentation** section header, and two
+entries under **Database**. The entries defined under the sections **Documentation** and
+**DOCUMENTATION** are combined, using the case of the first section.
 
 ## Define Code Owners for specific files or directories
 
@@ -111,18 +110,17 @@ The Code Owner for `terms.md` would be `@legal-team`.
 
 ## Require multiple approvals from Code Owners
 
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/335451) in GitLab 15.9.
+
 You can require multiple approvals for the Code Owners sections in the Approvals area in merge requests.
 Append the section name with a number `n` in brackets, for example, `[2]` or `[3]`.
 This requires `n` approvals from the Code Owners in this section.
 Valid entries for `n` are integers `≥ 1`. `[1]` is optional because it is the default. Invalid values for `n` are treated as `1`.
 
-{{< alert type="warning" >}}
-
+WARNING:
 [Issue 384881](https://gitlab.com/gitlab-org/gitlab/-/issues/385881) proposes changes
 to the behavior of this setting. Do not intentionally set invalid values. They may
 become valid in the future and cause unexpected behavior.
-
-{{< /alert >}}
 
 To require multiple approvals from Code Owners:
 
@@ -144,7 +142,7 @@ For example, to require two approvals for the `[Documentation]` section:
 
 The `Documentation` Code Owners section in the Approvals area displays two approvals are required:
 
-![MR widget - Multiple Approval Code Owners sections](img/multi_approvals_code_owners_sections_v15_9.png)
+![MR widget - Multiple Approval Code Owners sections](../img/multi_approvals_code_owners_sections_v15_9.png)
 
 ## Group inheritance and eligibility
 
@@ -161,33 +159,30 @@ graph TD
 
 In this example:
 
-- Parent group X (`group-x`) owns Project A.
-- Parent group X also contains a subgroup, Subgroup Y. (`group-x/subgroup-y`)
-- Subgroup Y owns Project B.
+- **Parent group X** (`group-x`) owns **Project A**.
+- **Parent group X** also contains a subgroup, **Subgroup Y**. (`group-x/subgroup-y`)
+- **Subgroup Y** owns **Project B**.
 
 The eligible Code Owners are:
 
-- Project A: the members of Group X only, because Project A doesn't belong to Subgroup Y.
-- Project B: the members of both Group X and Subgroup Y.
+- **Project A**: the members of **Group X** only, because **Project A** doesn't belong to **Subgroup Y**.
+- **Project B**: the members of both **Group X** and **Subgroup Y**.
 
 ### Invite subgroups to parent groups
 
-Inviting Subgroup Y to a parent group of Project A
-[is not supported](https://gitlab.com/gitlab-org/gitlab/-/issues/288851). To set Subgroup Y as
+Inviting **Subgroup Y** to a parent group of **Project A**
+[is not supported](https://gitlab.com/gitlab-org/gitlab/-/issues/288851). To set **Subgroup Y** as
 Code Owners, [invite this group directly to the project](#invite-subgroups-to-projects-in-parent-groups) itself.
 
-{{< alert type="note" >}}
-
+NOTE:
 For approval to be required, groups as Code Owners must have a direct membership
 (not inherited membership) in the project. Approval can only be optional for groups
 that inherit membership. Members in the Code Owners group also must be direct members,
 and not inherit membership from any parent groups.
 
-{{< /alert >}}
-
 ### Invite subgroups to projects in parent groups
 
-You can [invite](../members/sharing_projects_groups.md) Subgroup Y to Project A
+You can [invite](../members/sharing_projects_groups.md) **Subgroup Y** to **Project A**
 so that their members also become eligible Code Owners.
 
 ```mermaid
@@ -203,16 +198,12 @@ graph LR
     F -.-> |Add Subgroup Y<br/> as Code Owners to Project A| J[Approvals can only<br/>be optional] -.-> B
 ```
 
-If you do not invite Subgroup Y to Project A, but make them Code Owners, their approval
+If you do not invite **Subgroup Y** to **Project A**, but make them Code Owners, their approval
 of the merge request becomes optional.
 
 ## Error handling
 
-{{< history >}}
-
-- Error validation [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/216066) in GitLab 16.3.
-
-{{< /history >}}
+> - Error validation [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/216066) in GitLab 16.3.
 
 ### Entries with spaces
 
@@ -290,12 +281,9 @@ If an entry includes no owners, or zero [accessible owners](#inaccessible-or-inc
 exist, the entry is invalid. Because this rule can never be satisfied, GitLab
 auto-approves it in merge requests.
 
-{{< alert type="note" >}}
-
+NOTE:
 When a protected branch has `Require code owner approval` enabled, rules with
 zero owners are still honored.
-
-{{< /alert >}}
 
 ### Minimum approvals
 

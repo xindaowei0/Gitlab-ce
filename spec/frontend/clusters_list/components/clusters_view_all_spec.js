@@ -89,7 +89,7 @@ describe('ClustersViewAllComponent', () => {
     });
 
     it('should render 2 cards', () => {
-      expect(findCards()).toHaveLength(2);
+      expect(findCards().length).toBe(2);
     });
   });
 
@@ -115,13 +115,6 @@ describe('ClustersViewAllComponent', () => {
       await nextTick();
 
       expect(wrapper.emitted('kasDisabled')).toEqual([[true]]);
-    });
-
-    it('should emit `registerAgent` event when received from Agents component', async () => {
-      findAgentsComponent().vm.$emit('registerAgent', 'new-agent-name');
-      await nextTick();
-
-      expect(wrapper.emitted('registerAgent')).toEqual([['new-agent-name']]);
     });
 
     describe('when there are no agents', () => {

@@ -16,6 +16,7 @@ describe('WorkItemCreateBranchMergeRequestSplitButton', () => {
       propsData: {
         workItemFullPath: 'group/project',
         workItemType: 'issue',
+        workItemId: '1',
         workItemIid: '100',
         projectId: 'gid://gitlab/Project/7',
         isConfidentialWorkItem: false,
@@ -56,7 +57,7 @@ describe('WorkItemCreateBranchMergeRequestSplitButton', () => {
       wrapper = createComponent({ isConfidentialWorkItem: true });
       await findCreateModal().vm.$emit('fetchedPermissions', true);
 
-      expect(findMainButton().text()).toBe('Create merge request');
+      expect(findMainButton().text()).toBe('Create confidential merge request');
     });
 
     it('hides the button when the user does not have permission to create merge requests', async () => {

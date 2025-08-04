@@ -55,36 +55,6 @@ RSpec.describe Ci::RunnersFinder, '#execute', feature_category: :fleet_visibilit
       end
 
       context 'filtering' do
-        context 'by ids' do
-          let_it_be(:runner1) { create(:ci_runner) }
-          let_it_be(:runner2) { create(:ci_runner) }
-          let_it_be(:runner3) { create(:ci_runner) }
-
-          context 'when id_in param is provided' do
-            let(:params) { { id_in: [runner1.id, runner2.id] } }
-
-            it 'returns runners with matching ids' do
-              expect(execute).to contain_exactly(runner1, runner2)
-            end
-          end
-
-          context 'when id_in param is empty' do
-            let(:params) { { id_in: [] } }
-
-            it 'returns no runners' do
-              expect(execute).to be_empty
-            end
-          end
-
-          context 'when id_in param contains non-existing ids' do
-            let(:params) { { id_in: [non_existing_record_id] } }
-
-            it 'returns no runners' do
-              expect(execute).to be_empty
-            end
-          end
-        end
-
         context 'by search term' do
           let(:params) { { search: 'term' } }
 
@@ -92,20 +62,6 @@ RSpec.describe Ci::RunnersFinder, '#execute', feature_category: :fleet_visibilit
             expect(Ci::Runner).to receive(:search).with('term').and_call_original
 
             execute
-          end
-        end
-
-        context 'by assignable to project' do
-          let_it_be(:project) { create(:project) }
-          let_it_be(:other_project) { create(:project) }
-          let_it_be(:assigned_runner) { create(:ci_runner, :project, projects: [project]) }
-          let_it_be(:locked_runner) { create(:ci_runner, :project, locked: true, projects: [other_project]) }
-          let_it_be(:assignable_runner) { create(:ci_runner, :project, projects: [other_project]) }
-
-          let(:params) { { assignable_to_project: project } }
-
-          it 'returns assignable runners' do
-            expect(execute).to contain_exactly(assignable_runner)
           end
         end
 
@@ -273,9 +229,21 @@ RSpec.describe Ci::RunnersFinder, '#execute', feature_category: :fleet_visibilit
           let_it_be(:project_runner) { create(:ci_runner, :project, projects: [projects.first]) }
           let_it_be(:project_runner2) { create(:ci_runner, :project, projects: [projects.second]) }
 
-          context 'when owner_full_path is set to first group full_path' do
+          context 'when owner is set to administrators wildcard' do
+            let(:current_user) { admin2 }
             let(:params) do
-              { owner_full_path: groups.first.full_path }
+              { owner: { wildcard: :administrators } }
+            end
+
+            it 'calls corresponding scope and finds admin runner' do
+              expect(Ci::Runner).to receive(:created_by_admins).and_call_original
+              is_expected.to contain_exactly(instance_admin_runner, instance_admin_runner2)
+            end
+          end
+
+          context 'when owner is set to first group full_path' do
+            let(:params) do
+              { owner: { full_path: groups.first.name } }
             end
 
             it 'calls corresponding scope and finds group' do
@@ -284,9 +252,9 @@ RSpec.describe Ci::RunnersFinder, '#execute', feature_category: :fleet_visibilit
             end
           end
 
-          context 'when owner_full_path is set to first project full_path' do
+          context 'when owner is set to first project full_path' do
             let(:params) do
-              { owner_full_path: projects.first.full_path }
+              { owner: { full_path: projects.first.full_path } }
             end
 
             it 'calls corresponding scope and finds project' do
@@ -295,9 +263,9 @@ RSpec.describe Ci::RunnersFinder, '#execute', feature_category: :fleet_visibilit
             end
           end
 
-          context 'when owner_full_path is set to empty path' do
+          context 'when owner is set to empty path' do
             let(:params) do
-              { owner_full_path: '' }
+              { owner: { full_path: '' } }
             end
 
             it 'does not filter' do
@@ -308,9 +276,9 @@ RSpec.describe Ci::RunnersFinder, '#execute', feature_category: :fleet_visibilit
             end
           end
 
-          context 'when owner_full_path is set to a non-existing path' do
+          context 'when owner is set to a non-existing path' do
             let(:params) do
-              { owner_full_path: "not-a-group-or-project" }
+              { owner: { full_path: "not-a-group-or-project" } }
             end
 
             it { is_expected.to be_empty }
@@ -555,14 +523,6 @@ RSpec.describe Ci::RunnersFinder, '#execute', feature_category: :fleet_visibilit
           end
 
           context 'filtering' do
-            context 'by ids' do
-              let(:extra_params) { { id_in: [runner_group.id, runner_sub_group_1.id] } }
-
-              it 'returns correct runners' do
-                expect(subject).to contain_exactly(runner_group, runner_sub_group_1)
-              end
-            end
-
             context 'by search term' do
               let(:extra_params) { { search: 'runner_project_search' } }
 
@@ -722,7 +682,7 @@ RSpec.describe Ci::RunnersFinder, '#execute', feature_category: :fleet_visibilit
     context 'with user as project maintainer' do
       let_it_be(:user) { create(:user, maintainer_of: project) }
 
-      context 'with project runner' do
+      context 'with project runners' do
         let_it_be(:runner_project) { create(:ci_runner, :project, :online, projects: [project]) }
 
         it 'returns runners available to project' do
@@ -764,14 +724,6 @@ RSpec.describe Ci::RunnersFinder, '#execute', feature_category: :fleet_visibilit
         let_it_be(:runner_project_paused) { create(:ci_runner, :project, :paused, :online, projects: [project]) }
         let_it_be(:runner_other_project_paused) { create(:ci_runner, :project, :paused, :online, projects: [other_project]) }
         let_it_be(:runner_manager) { create(:ci_runner_machine, runner: runner_instance_paused, version: '15.10.0') }
-
-        context 'by ids' do
-          let(:extra_params) { { id_in: [runner_project_active.id, runner_project_paused.id] } }
-
-          it 'returns correct runners' do
-            expect(subject).to contain_exactly(runner_project_active, runner_project_paused)
-          end
-        end
 
         context 'by search term' do
           let_it_be(:runner_project_1) { create(:ci_runner, :project, :online, description: 'runner_project_search', projects: [project]) }
@@ -847,58 +799,6 @@ RSpec.describe Ci::RunnersFinder, '#execute', feature_category: :fleet_visibilit
 
       it 'raises Gitlab::Access::AccessDeniedError' do
         expect { execute }.to raise_error(Gitlab::Access::AccessDeniedError)
-      end
-    end
-
-    context 'when user is nil' do
-      let_it_be(:user) { nil }
-
-      it 'raises Gitlab::Access::AccessDeniedError' do
-        expect { execute }.to raise_error(Gitlab::Access::AccessDeniedError)
-      end
-    end
-  end
-
-  context 'user' do
-    let_it_be(:group) { create(:group) }
-    let_it_be(:project) { create(:project, group: group) }
-    let_it_be(:other_group) { create(:group) }
-    let_it_be(:other_project) { create(:project, group: other_group) }
-
-    let(:current_user) { user }
-    let(:extra_params) { {} }
-    let(:params) { { user: user, **extra_params }.compact }
-
-    context 'with user as project maintainer' do
-      let_it_be(:user) { create(:user, maintainer_of: [project, other_project]) }
-
-      context 'with project and group runners' do
-        let_it_be(:project_runner) { create(:ci_runner, :project, :online, projects: [project]) }
-        let_it_be(:group_runner) { create(:ci_runner, :group, :online, groups: [group]) }
-
-        it 'returns project runner' do
-          is_expected.to contain_exactly(project_runner)
-        end
-      end
-
-      context 'when assignable to project is used' do
-        let_it_be(:other_project_runner) { create(:ci_runner, :project, :online, projects: [other_project]) }
-
-        let(:extra_params) { { assignable_to_project: project } }
-
-        it 'returns runners available to project' do
-          is_expected.to contain_exactly(other_project_runner)
-        end
-      end
-    end
-
-    context 'with user as group owner' do
-      let_it_be(:user) { create(:user, owner_of: [group]) }
-      let_it_be(:group_runner) { create(:ci_runner, :group, :online, groups: [group]) }
-      let_it_be(:other_group_runner) { create(:ci_runner, :group, :online, groups: [other_group]) }
-
-      it 'returns only runner of owned group' do
-        is_expected.to contain_exactly(group_runner)
       end
     end
 

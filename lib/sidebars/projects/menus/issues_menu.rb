@@ -37,13 +37,7 @@ module Sidebars
 
         override :active_routes
         def active_routes
-          { path: %w[
-            projects/issues#index
-            projects/issues#show
-            projects/issues#new
-            projects/work_items#index
-            projects/work_items#show
-          ] }
+          { path: %w[projects/issues#index projects/issues#show projects/issues#new] }
         end
 
         override :has_pill?
@@ -115,7 +109,7 @@ module Sidebars
         end
 
         def service_desk_menu_item
-          return ::Sidebars::NilMenuItem.new(item_id: :service_desk) unless ::ServiceDesk.enabled?(context.project)
+          return ::Sidebars::NilMenuItem.new(item_id: :service_desk) unless context.project.service_desk_enabled?
 
           ::Sidebars::MenuItem.new(
             title: _('Service Desk'),

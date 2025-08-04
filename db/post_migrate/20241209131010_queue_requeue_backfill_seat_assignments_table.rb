@@ -11,12 +11,19 @@ class QueueRequeueBackfillSeatAssignmentsTable < Gitlab::Database::Migration[2.2
   SUB_BATCH_SIZE = 1000
 
   def up
-    # no-op, there were invalid records that needs to be fixed.
-    # Fixed by: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/177865
+    delete_batched_background_migration(MIGRATION, :members, :id, [])
+
+    queue_batched_background_migration(
+      MIGRATION,
+      :members,
+      :id,
+      job_interval: DELAY_INTERVAL,
+      batch_size: BATCH_SIZE,
+      sub_batch_size: SUB_BATCH_SIZE
+    )
   end
 
   def down
-    # no-op, there were invalid records that needs to be fixed.
-    # Fixed by: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/177865
+    delete_batched_background_migration(MIGRATION, :members, :id, [])
   end
 end

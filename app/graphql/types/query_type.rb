@@ -7,22 +7,13 @@ module Types
     # The design management context object needs to implement #issue
     DesignManagementObject = Struct.new(:issue)
 
-    def self.authorization_scopes
-      super + [:ai_workflows]
-    end
-
     field :board_list, ::Types::BoardListType,
       null: true,
       resolver: Resolvers::BoardListResolver
     field :ci_application_settings, Types::Ci::ApplicationSettingType,
       null: true,
       description: 'CI related settings that apply to the entire instance.'
-
-    field :ci_config, resolver: Resolvers::Ci::ConfigResolver, complexity: 126, # AUTHENTICATED_MAX_COMPLEXITY / 2 + 1
-      deprecated: {
-        reason: 'Use CiLint mutation: <https://docs.gitlab.com/api/graphql/reference/#mutationcilint>',
-        milestone: '18.1'
-      }
+    field :ci_config, resolver: Resolvers::Ci::ConfigResolver, complexity: 126 # AUTHENTICATED_MAX_COMPLEXITY / 2 + 1
 
     field :ci_pipeline_stage, ::Types::Ci::StageType,
       null: true, description: 'Stage belonging to a CI pipeline.' do
@@ -93,7 +84,7 @@ module Types
       description: 'Find issues visible to the current user. ' \
         'At least one filter must be provided.'
     field :jobs,
-      ::Types::Ci::JobInterface.connection_type,
+      ::Types::Ci::JobType.connection_type,
       null: true,
       description: 'All jobs on this GitLab instance. ' \
         'Returns an empty result for users without administrator access.',
@@ -115,7 +106,6 @@ module Types
     end
     field :namespace, Types::NamespaceType,
       null: true,
-      scopes: [:api, :read_api, :ai_workflows],
       resolver: Resolvers::NamespaceResolver,
       description: "Find a namespace."
     field :note,
@@ -144,8 +134,7 @@ module Types
     field :project, Types::ProjectType,
       null: true,
       resolver: Resolvers::ProjectResolver,
-      description: "Find a project.",
-      scopes: [:api, :read_api, :ai_workflows]
+      description: "Find a project."
     field :projects,
       null: true,
       resolver: Resolvers::ProjectsResolver,
@@ -156,6 +145,7 @@ module Types
     field :runner, Types::Ci::RunnerType,
       null: true,
       resolver: Resolvers::Ci::RunnerResolver,
+      extras: [:lookahead],
       description: "Find a runner."
     field :runner_platforms, resolver: Resolvers::Ci::RunnerPlatformsResolver,
       deprecated: { reason: 'No longer used, use gitlab-runner documentation to learn about supported platforms', milestone: '15.9' }
@@ -206,20 +196,12 @@ module Types
       null: true,
       resolver: Resolvers::Wikis::WikiPageResolver,
       experiment: { milestone: '17.6' },
-      description: 'Find a wiki page.',
-      calls_gitaly: true
+      description: 'Find a wiki page.'
     field :work_item, Types::WorkItemType,
       null: true,
       resolver: Resolvers::WorkItemResolver,
       experiment: { milestone: '15.1' },
       description: 'Find a work item.'
-
-    field :work_item_description_template_content, WorkItems::DescriptionTemplateType,
-      null: true,
-      resolver: Resolvers::WorkItems::DescriptionTemplateContentResolver,
-      experiment: { milestone: '17.9' },
-      description: 'Find a work item description template.',
-      calls_gitaly: true
 
     field :audit_event_definitions,
       Types::AuditEvents::DefinitionType.connection_type,
@@ -233,7 +215,7 @@ module Types
       description: 'Find an abuse report.',
       resolver: Resolvers::AbuseReportResolver
 
-    field :abuse_report_labels, ::Types::AntiAbuse::AbuseReportLabelType.connection_type,
+    field :abuse_report_labels, ::Types::LabelType.connection_type,
       null: true,
       experiment: { milestone: '16.3' },
       description: 'Abuse report labels.',
@@ -315,8 +297,6 @@ module Types
 
     def ci_pipeline_stage(id:)
       stage = ::Gitlab::Graphql::Lazy.force(GitlabSchema.find_by_gid(id))
-      return unless stage
-
       authorized = Ability.allowed?(current_user, :read_build, stage.project)
 
       return unless authorized

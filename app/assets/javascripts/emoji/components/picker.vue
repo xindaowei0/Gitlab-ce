@@ -50,11 +50,6 @@ export default {
       required: false,
       default: true,
     },
-    customEmojiPath: {
-      type: String,
-      required: false,
-      default: '',
-    },
   },
   data() {
     return {
@@ -66,9 +61,6 @@ export default {
     };
   },
   computed: {
-    newEmojiPath() {
-      return this.newCustomEmojiPath || this.customEmojiPath;
-    },
     categoryNames() {
       return CATEGORY_NAMES.filter((c) => {
         if (c === FREQUENTLY_USED_KEY) return hasFrequentlyUsedEmojis();
@@ -82,11 +74,23 @@ export default {
     placement() {
       return this.right ? 'bottom-end' : 'bottom-start';
     },
+    newCustomEmoji() {
+      return {
+        text: __('Create new emoji'),
+        href: this.newCustomEmojiPath,
+        extraAttrs: {
+          'data-testid': 'create-new-emoji',
+        },
+      };
+    },
     smileIcon() {
       return this.isHovered || this.isFocused || this.isVisible;
     },
   },
   methods: {
+    categoryAppeared(category) {
+      this.currentCategory = category;
+    },
     async scrollToCategory(categoryName) {
       const categories = await getEmojiCategories();
       const { top } = categories[categoryName];
@@ -164,7 +168,7 @@ export default {
           @focusout="onButtonFocusLeave"
         >
           <slot name="button-content">
-            <gl-animated-smile-icon :is-on="smileIcon" class="gl-button-icon" />
+            <gl-animated-smile-icon :is-on="smileIcon" />
           </slot>
         </gl-button>
       </template>
@@ -221,12 +225,12 @@ export default {
         </template>
       </emoji-list>
 
-      <template v-if="newEmojiPath" #footer>
+      <template v-if="newCustomEmojiPath" #footer>
         <div
           class="gl-flex gl-flex-col gl-border-t-1 gl-border-t-dropdown !gl-p-2 !gl-pt-0 gl-border-t-solid"
         >
           <gl-button
-            :href="newEmojiPath"
+            :href="newCustomEmojiPath"
             category="tertiary"
             block
             data-testid="create-new-emoji"

@@ -137,7 +137,7 @@ export default {
     },
     resolveCheckboxText() {
       return this.discussion.resolved
-        ? s__('DesignManagement|Reopen thread')
+        ? s__('DesignManagement|Unresolve thread')
         : s__('DesignManagement|Resolve thread');
     },
     firstNote() {
@@ -361,7 +361,7 @@ export default {
       <li
         v-show="isReplyPlaceholderVisible"
         class="reply-wrapper discussion-reply-holder"
-        :class="{ 'gl-bg-subtle': !isLoggedIn }"
+        :class="{ 'gl-bg-gray-10': !isLoggedIn }"
       >
         <template v-if="!isLoggedIn">
           <design-note-signed-out :register-path="registerPath" :sign-in-path="signInPath" />

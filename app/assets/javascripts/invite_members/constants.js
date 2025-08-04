@@ -6,8 +6,7 @@ export const SEARCH_DELAY = 200;
 export const VALID_TOKEN_BACKGROUND = 'gl-bg-green-100';
 export const WARNING_TOKEN_BACKGROUND = 'gl-bg-orange-100';
 export const INVALID_TOKEN_BACKGROUND = 'gl-bg-red-100';
-export const MEMBER_INVITE_LOCALSTORAGE_KEY = 'members_invited_successfully';
-export const GROUP_INVITE_LOCALSTORAGE_KEY = 'group_invited_successfully';
+export const TOAST_MESSAGE_LOCALSTORAGE_KEY = 'members_invited_successfully';
 export const MEMBERS_WITH_QUEUED_STATUS_LOCALSTORAGE_KEY = 'members_queued_successfully';
 
 export const GROUP_FILTERS = {
@@ -15,6 +14,8 @@ export const GROUP_FILTERS = {
   DESCENDANT_GROUPS: 'descendant_groups',
 };
 
+export const USERS_FILTER_ALL = 'all';
+export const USERS_FILTER_SAML_PROVIDER_ID = 'saml_provider_id';
 export const TRIGGER_ELEMENT_BUTTON = 'button';
 export const TOP_NAV_INVITE_MEMBERS_COMPONENT = 'invite_members';
 export const TRIGGER_ELEMENT_WITH_EMOJI = 'text-emoji';
@@ -77,21 +78,16 @@ export const GROUP_PLACEHOLDER = s__('InviteMembersModal|Search for a group to i
 
 export const ACCESS_LEVEL = s__('InviteMembersModal|Select maximum role');
 export const ACCESS_EXPIRE_DATE = s__('InviteMembersModal|Access expiration date (optional)');
-export const MEMBER_INVITE_MESSAGE_SUCCESSFUL = s__(
-  'InviteMembersModal|Members were successfully added.',
-);
-export const GROUP_INVITE_MESSAGE_SUCCESSFUL = s__(
-  'InviteMembersModal|Group was successfully invited. It might take a few minutes for the changes to user access levels to take effect.',
-);
+export const TOAST_MESSAGE_SUCCESSFUL = s__('InviteMembersModal|Members were successfully added.');
 export const QUEUED_MESSAGE_SUCCESSFUL = s__(
   'InviteMembersModal|Some invitations have been queued for administrator approval.',
 );
 export const INVALID_FEEDBACK_MESSAGE_DEFAULT = s__('InviteMembersModal|Something went wrong');
 export const READ_MORE_TEXT = s__(
-  `InviteMembersModal|Invited members are assigned the selected role or the role they have in the group, whichever is lower. Learn more about %{linkStart}roles%{linkEnd}.`,
+  `InviteMembersModal|%{linkStart}Read more%{linkEnd} about role permissions. You can change this later. Invited members are limited to this role or their current group role, whichever is lower.`,
 );
 export const READ_MORE_ACCESS_EXPIRATION_TEXT = s__(
-  `InviteMembersModal|From this date onward, the user can no longer access the group or project. Learn more about %{linkStart}access%{linkEnd}.`,
+  `InviteMembersModal|%{linkStart}Read more%{linkEnd} about access expiration`,
 );
 export const INVITE_BUTTON_TEXT = s__('InviteMembersModal|Invite');
 export const INVITE_BUTTON_TEXT_DISABLED = s__('InviteMembersModal|Manage members');
@@ -129,7 +125,7 @@ export const MEMBER_MODAL_LABELS = {
   },
   searchField: MEMBERS_SEARCH_FIELD,
   placeHolder: MEMBERS_PLACEHOLDER,
-  toastMessageSuccessful: MEMBER_INVITE_MESSAGE_SUCCESSFUL,
+  toastMessageSuccessful: TOAST_MESSAGE_SUCCESSFUL,
   memberErrorListText: MEMBER_ERROR_LIST_TEXT,
   collapsedErrors: COLLAPSED_ERRORS,
   expandedErrors: EXPANDED_ERRORS,
@@ -150,7 +146,7 @@ export const GROUP_MODAL_LABELS = {
   },
   searchField: GROUP_SEARCH_FIELD,
   placeHolder: GROUP_PLACEHOLDER,
-  toastMessageSuccessful: GROUP_INVITE_MESSAGE_SUCCESSFUL,
+  toastMessageSuccessful: TOAST_MESSAGE_SUCCESSFUL,
 };
 
 export const ON_SHOW_TRACK_LABEL = 'over_limit_modal_viewed';

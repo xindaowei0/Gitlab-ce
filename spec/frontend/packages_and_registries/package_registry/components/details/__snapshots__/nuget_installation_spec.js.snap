@@ -2,6 +2,10 @@
 
 exports[`NugetInstallation renders all the messages 1`] = `
 <div>
+  <installation-title-stub
+    options="[object Object]"
+    packagetype="nuget"
+  />
   <code-instruction-stub
     copytext="Copy NuGet Command"
     instruction="nuget install @gitlab-org/package-15 -Source "GitLab""
@@ -10,7 +14,7 @@ exports[`NugetInstallation renders all the messages 1`] = `
     trackinglabel="code_instruction"
   />
   <h3
-    class="gl-heading-3 gl-mt-5"
+    class="gl-text-lg"
   >
     Registry setup
   </h3>
@@ -23,7 +27,7 @@ exports[`NugetInstallation renders all the messages 1`] = `
   />
   For more information on the NuGet registry,
   <gl-link-stub
-    href="/help/user/packages/nuget_repository/_index"
+    href="/help/user/packages/nuget_repository/index"
     target="_blank"
   >
     see the documentation

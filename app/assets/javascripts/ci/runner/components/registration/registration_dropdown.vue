@@ -76,6 +76,9 @@ export default {
           return I18N_REGISTER_RUNNER;
       }
     },
+    isRegistrationTokenPresent() {
+      return Boolean(this.registrationToken);
+    },
     state() {
       if (this.registrationToken && this.allowRegistrationToken) {
         // Legacy registration with registration token can be used, will be fully removed by 18.0
@@ -118,9 +121,9 @@ export default {
     v-if="state !== $options.REGISTRATION_TOKEN_HIDDEN"
     ref="runnerRegistrationDropdown"
     :toggle-text="actionText"
+    toggle-class="!gl-px-3"
     variant="default"
     category="tertiary"
-    size="small"
     v-bind="$attrs"
     icon="ellipsis_v"
     text-sr-only

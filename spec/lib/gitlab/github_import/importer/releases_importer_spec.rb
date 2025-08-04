@@ -39,7 +39,7 @@ RSpec.describe Gitlab::GithubImport::Importer::ReleasesImporter, feature_categor
         placeholder_user_id: placeholder_user.id,
         source_user_identifier: 1,
         source_username: 'User A',
-        source_hostname: project.safe_import_url,
+        source_hostname: project.import_url,
         namespace_id: project.root_ancestor.id
       )
     end
@@ -95,7 +95,7 @@ RSpec.describe Gitlab::GithubImport::Importer::ReleasesImporter, feature_categor
       it 'is idempotent' do
         allow(importer).to receive(:each_release).and_return([github_release])
         expect { importer.execute }.to change { Release.count }.by(1)
-        expect { importer.execute }.not_to change { Release.count } # Idempotency check
+        expect { importer.execute }.to change { Release.count }.by(0) # Idempotency check
       end
 
       context 'when the body has user mentions' do
@@ -324,7 +324,7 @@ RSpec.describe Gitlab::GithubImport::Importer::ReleasesImporter, feature_categor
       it 'is idempotent' do
         allow(importer).to receive(:each_release).and_return([github_release])
         expect { importer.execute }.to change { Release.count }.by(1)
-        expect { importer.execute }.not_to change { Release.count } # Idempotency check
+        expect { importer.execute }.to change { Release.count }.by(0) # Idempotency check
       end
 
       context 'when the body has user mentions' do
@@ -429,20 +429,8 @@ RSpec.describe Gitlab::GithubImport::Importer::ReleasesImporter, feature_categor
           expect(release_hash[:tag]).to eq('1.0')
         end
 
-        context 'when the description is processed for formatting' do
-          let(:body) { "I said to @sam_allen\0 the code should follow @bob's\0 advice. @.ali-ce/group#9?\0" }
-          let(:expected_body) { "I said to `@sam_allen` the code should follow `@bob`'s advice. `@.ali-ce/group#9`?" }
-
-          before do
-            allow(Gitlab::GithubImport::MarkdownText).to receive(:format).and_call_original
-
-            release_hash
-          end
-
-          it 'verify that the formatted description using MarkdownText equals the expected description' do
-            expect(Gitlab::GithubImport::MarkdownText).to have_received(:format)
-            expect(release_hash[:description]).to eq(expected_body)
-          end
+        it 'includes the release description' do
+          expect(release_hash[:description]).to eq('This is my release')
         end
 
         it 'includes the project ID' do

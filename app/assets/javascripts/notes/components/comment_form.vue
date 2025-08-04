@@ -1,7 +1,8 @@
 <script>
 import { GlAlert, GlButton, GlFormCheckbox, GlTooltipDirective } from '@gitlab/ui';
 import $ from 'jquery';
-import { mapActions, mapState } from 'pinia';
+// eslint-disable-next-line no-restricted-imports
+import { mapActions, mapGetters, mapState } from 'vuex';
 import { createAlert } from '~/alert';
 import { STATUS_CLOSED, STATUS_MERGED, STATUS_OPEN, STATUS_REOPENED } from '~/issues/constants';
 import { detectAndConfirmSensitiveTokens } from '~/lib/utils/secret_detection';
@@ -12,18 +13,19 @@ import {
 } from '~/lib/utils/text_utility';
 import { sprintf } from '~/locale';
 import { InternalEvents } from '~/tracking';
+import { badgeState } from '~/merge_requests/components/merge_request_header.vue';
 import MarkdownEditor from '~/vue_shared/components/markdown/markdown_editor.vue';
 import TimelineEntryItem from '~/vue_shared/components/notes/timeline_entry_item.vue';
 import HelpIcon from '~/vue_shared/components/help_icon/help_icon.vue';
 import { trackSavedUsingEditor } from '~/vue_shared/components/markdown/tracking';
 import glAbilitiesMixin from '~/vue_shared/mixins/gl_abilities_mixin';
 import { fetchUserCounts } from '~/super_sidebar/user_counts_fetch';
-import { badgeState } from '~/merge_requests/badge_state';
-import { useNotes } from '~/notes/store/legacy_notes';
+
 import * as constants from '../constants';
 import eventHub from '../event_hub';
 import { COMMENT_FORM } from '../i18n';
 import { createNoteErrorMessages, isSlashCommand } from '../utils';
+
 import issuableStateMixin from '../mixins/issuable_state';
 import CommentFieldLayout from './comment_field_layout.vue';
 import CommentTypeDropdown from './comment_type_dropdown.vue';
@@ -78,15 +80,16 @@ export default {
     };
   },
   computed: {
-    ...mapState(useNotes, [
-      'isToggleStateButtonLoading',
+    ...mapGetters([
       'getCurrentUserLastNote',
-      'getNoteableData',
-      'getNotesData',
       'getUserData',
+      'getNoteableData',
+      'getNoteableDataByProp',
+      'getNotesData',
       'openState',
       'hasDrafts',
     ]),
+    ...mapState(['isToggleStateButtonLoading']),
     autocompleteDataSources() {
       return gl.GfmAutoComplete?.dataSources;
     },
@@ -95,7 +98,6 @@ export default {
         [constants.ISSUE_NOTEABLE_TYPE]: this.$options.i18n.issue,
         [constants.EPIC_NOTEABLE_TYPE]: this.$options.i18n.epic,
         [constants.MERGE_REQUEST_NOTEABLE_TYPE]: this.$options.i18n.mergeRequest,
-        [constants.INCIDENT_NOTEABLE_TYPE]: this.$options.i18n.incident,
       };
 
       const noteableTypeKey =
@@ -152,6 +154,9 @@ export default {
     markdownPreviewPath() {
       return this.getNoteableData.preview_note_path;
     },
+    author() {
+      return this.getUserData;
+    },
     canToggleIssueState() {
       return (
         this.getNoteableData.current_user.can_update &&
@@ -170,6 +175,9 @@ export default {
     },
     isIssue() {
       return constants.NOTEABLE_TYPE_MAPPING[this.noteableType] === constants.ISSUE_NOTEABLE_TYPE;
+    },
+    isEpic() {
+      return constants.NOTEABLE_TYPE_MAPPING[this.noteableType] === constants.EPIC_NOTEABLE_TYPE;
     },
     isMergeRequest() {
       return (
@@ -211,7 +219,7 @@ export default {
     });
   },
   methods: {
-    ...mapActions(useNotes, [
+    ...mapActions([
       'saveNote',
       'removePlaceholderNotes',
       'closeIssuable',
@@ -346,13 +354,15 @@ export default {
         }
       }
     },
+    hasEmailParticipants() {
+      return this.getNoteableData.issue_email_participants?.length;
+    },
     dismissError(index) {
       this.errors.splice(index, 1);
     },
     onInput(value) {
       this.note = value;
     },
-    // eslint-disable-next-line vue/no-unused-properties -- append() is part of the component's public API.
     append(value) {
       this.$refs.markdownEditor.append(value);
     },
@@ -388,12 +398,14 @@ export default {
               :is-internal-note="noteIsInternal"
               :note="note"
               :noteable-data="getNoteableData"
+              :noteable-type="noteableType"
             >
               <markdown-editor
                 ref="markdownEditor"
                 :value="note"
                 :render-markdown-path="markdownPreviewPath"
                 :markdown-docs-path="markdownDocsPath"
+                :add-spacing-classes="false"
                 :form-field-props="formFieldProps"
                 :autosave-key="autosaveKey"
                 :disabled="shouldDisableField"
@@ -417,11 +429,11 @@ export default {
               :user-id="getUserData.id"
               @save="handleSave({ ...saveNoteParams, shouldMeasureTemperature: false })"
             />
-            <div class="note-form-actions gl-flex gl-flex-wrap gl-gap-3">
+            <div class="note-form-actions gl-font-size-0">
               <gl-form-checkbox
                 v-if="canSetInternalNote"
                 v-model="noteIsInternal"
-                class="gl-basis-full"
+                class="gl-mb-2 gl-basis-full"
                 data-testid="internal-note-checkbox"
               >
                 {{ $options.i18n.internal }}
@@ -436,6 +448,7 @@ export default {
                   data-testid="add-to-review-button"
                   category="primary"
                   variant="confirm"
+                  class="gl-mr-3"
                   @click="handleSaveDraft()"
                 >
                   {{ $options.i18n.addToReview }}
@@ -444,6 +457,7 @@ export default {
                   :disabled="disableSubmitButton"
                   data-testid="add-comment-now-button"
                   category="secondary"
+                  class="gl-mr-3"
                   @click.prevent="handleSave()"
                   >{{ $options.i18n.addCommentNow }}</gl-button
                 >
@@ -451,13 +465,13 @@ export default {
               <template v-else>
                 <comment-type-dropdown
                   v-model="noteType"
+                  class="gl-mr-3"
                   data-testid="comment-button"
                   :disabled="disableSubmitButton"
                   :tracking-label="trackingLabel"
                   :is-internal-note="noteIsInternal"
                   :noteable-display-name="noteableDisplayName"
                   :discussions-require-resolution="discussionsRequireResolution"
-                  class="!gl-mb-0"
                   @click="handleSave"
                 />
                 <template v-if="isMergeRequest">
@@ -466,6 +480,7 @@ export default {
                     data-testid="start-review-button"
                     category="secondary"
                     variant="confirm"
+                    class="gl-mr-3"
                     @click="handleSaveDraft()"
                   >
                     {{ $options.i18n.startReview }}

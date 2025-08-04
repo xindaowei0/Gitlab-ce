@@ -19,11 +19,9 @@ import UserSelect from '~/vue_shared/components/user_select/user_select.vue';
 import {
   issuableQueryResponse,
   updateIssueAssigneesMutationResponse,
-  issuableQueryWithPlaceholderResponse,
   mrAssigneesQueryResponse,
-  initialAssigneesPlaceholder,
-  initialAssignees,
 } from '../../mock_data';
+import { userTypes } from '../../constants';
 
 jest.mock('~/alert');
 
@@ -33,6 +31,17 @@ const updateIssueAssigneesMutationSuccess = jest
 const mockError = jest.fn().mockRejectedValue('Error!');
 
 Vue.use(VueApollo);
+
+const initialAssignees = [
+  {
+    id: 'some-user',
+    avatarUrl: 'some-user-avatar',
+    name: 'test',
+    username: 'test',
+    webUrl: '/test',
+    type: userTypes.human,
+  },
+];
 
 describe('Sidebar assignees widget', () => {
   let wrapper;
@@ -141,24 +150,23 @@ describe('Sidebar assignees widget', () => {
     });
 
     it('renders assignees list from API response when resolved', async () => {
-      const user = {
-        __typename: 'UserCore',
-        avatarUrl:
-          'https://www.gravatar.com/avatar/a95e5b71488f4b9d69ce5ff58bfd28d6?s=80&d=identicon',
-        id: 'gid://gitlab/User/2',
-        name: 'Jacki Kub',
-        status: null,
-        type: 'HUMAN',
-        username: 'francina.skiles',
-        webPath: '/franc',
-        webUrl: '/franc',
-      };
-
       createComponent();
       await waitForPromises();
 
-      expect(findUserSelect().props('value')).toEqual([{ ...user, canMerge: false }]);
-      expect(findAssignees().props('users')).toEqual([user]);
+      expect(findAssignees().props('users')).toEqual([
+        {
+          __typename: 'UserCore',
+          id: 'gid://gitlab/User/2',
+          avatarUrl:
+            'https://www.gravatar.com/avatar/a95e5b71488f4b9d69ce5ff58bfd28d6?s=80\u0026d=identicon',
+          name: 'Jacki Kub',
+          username: 'francina.skiles',
+          webUrl: '/franc',
+          webPath: '/franc',
+          status: null,
+          type: userTypes.human,
+        },
+      ]);
     });
 
     it('renders an error when issuable query is rejected', async () => {
@@ -167,7 +175,6 @@ describe('Sidebar assignees widget', () => {
       });
       await waitForPromises();
 
-      expect(findUserSelect().props('value')).toEqual([]);
       expect(createAlert).toHaveBeenCalledWith({
         message: 'An error occurred while fetching participants.',
       });
@@ -225,7 +232,7 @@ describe('Sidebar assignees widget', () => {
                 webUrl: '/root',
                 webPath: '/root',
                 status: null,
-                type: 'HUMAN',
+                type: userTypes.human,
               },
             ],
             id: 'gid://gitlab/Issue/1',
@@ -285,13 +292,13 @@ describe('Sidebar assignees widget', () => {
       it('closes a dropdown after User Select input event', async () => {
         findUserSelect().vm.$emit('input', [{ username: 'root' }]);
 
-        await waitForPromises();
-
         expect(updateIssueAssigneesMutationSuccess).toHaveBeenCalledWith({
           assigneeUsernames: ['root'],
           fullPath: '/mygroup/myProject',
           iid: '1',
         });
+
+        await waitForPromises();
 
         expect(findUserSelect().isVisible()).toBe(false);
       });
@@ -423,89 +430,5 @@ describe('Sidebar assignees widget', () => {
     });
     await waitForPromises();
     expect(findInviteMembersLink().exists()).toBe(true);
-  });
-
-  describe('when Placeholder users are present', () => {
-    const customIssuableQueryHandler = jest
-      .fn()
-      .mockResolvedValue(issuableQueryWithPlaceholderResponse);
-
-    it('filters out placeholders from the assignees list', async () => {
-      createComponent({
-        issuableQueryHandler: customIssuableQueryHandler,
-      });
-
-      await waitForPromises();
-
-      const assignees = findAssignees().props('users');
-
-      expect(assignees.some((user) => user.type === 'PLACEHOLDER')).toBe(false);
-    });
-
-    it('does not display initialAssignee if the initial assignee is a placeholder user', async () => {
-      const pendingPromise = new Promise(() => {});
-      const loadingQueryHandler = jest.fn().mockReturnValue(pendingPromise);
-
-      createComponent({
-        issuableQueryHandler: loadingQueryHandler,
-        props: {
-          initialAssignees: initialAssigneesPlaceholder,
-        },
-      });
-
-      await nextTick();
-
-      expect(findEditableItem().props('initialLoading')).toBe(true);
-      expect(findAssignees().exists()).toBe(false);
-    });
-
-    it('displays the initial assignee if assignee is not a placeholder user', async () => {
-      createComponent({
-        props: {
-          initialAssignees,
-        },
-      });
-
-      await nextTick();
-
-      const assignees = findAssignees().props('users');
-      expect(assignees).toHaveLength(1);
-      expect(assignees[0].type).toEqual('HUMAN');
-    });
-
-    it('does not show the assignee as selected if the assignee is a placeholder', async () => {
-      createComponent({
-        issuableQueryHandler: customIssuableQueryHandler,
-      });
-
-      await waitForPromises();
-
-      const assignees = findAssignees().props('users');
-      expect(assignees).toHaveLength(0);
-    });
-
-    it('does not pass placeholder users to user-select as dropdown values', async () => {
-      createComponent({
-        issuableQueryHandler: customIssuableQueryHandler,
-        props: {
-          initialAssignees: initialAssigneesPlaceholder,
-        },
-      });
-
-      await waitForPromises();
-      expect(findUserSelect().props('value')).toEqual([]);
-    });
-
-    it('does not pass the author to user-select if issuableAuthor is a placeholder user', async () => {
-      createComponent({
-        issuableQueryHandler: customIssuableQueryHandler,
-        props: {
-          initialAssignees,
-        },
-      });
-
-      await waitForPromises();
-      expect(findUserSelect().props('issuableAuthor')).toEqual({});
-    });
   });
 });

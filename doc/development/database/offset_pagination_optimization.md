@@ -1,9 +1,10 @@
 ---
 stage: Data Access
 group: Database Frameworks
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
-title: Offset pagination optimization
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 ---
+
+# Offset pagination optimization
 
 In many REST APIs endpoints, we use [offset-based pagination](pagination_guidelines.md#offset-pagination) which uses the `page` URL parameter to paginate through the results. Offset pagination [scales linearly](pagination_guidelines.md#offset-on-a-large-dataset), the higher the page number, the slower the database query gets. This means that for large page numbers, the database query can time out. This usually happens when third-party integrations and scripts interact with the system as users are unlikely to deliberately visit a high page number.
 
@@ -36,7 +37,7 @@ Optimizations should be always rolled out with feature flags, you can also targe
 
 ```ruby
 # - Only apply optimization for large page number lookups
-# - When label_names filter parameter is given, the optimization will not have effect (complex JOIN).
+# - When label_names filter parameter is given, the optimziation will not have effect (complex JOIN).
 if params[:page] > 100 && params[:label_names].blank? && Feature.enabled?(:my_optimized_offet_query)
   Gitlab::Pagination::Offset::PaginationWithIndexOnlyScan.new(scope: scope, page: params[:page], per_page: params[:per_page]).paginate_with_kaminari
 else
@@ -93,7 +94,7 @@ It produces an execution plan which uses an index scan:
          Buffers: shared hit=73212
          I/O Timings: read=0.000 write=0.000
 
-
+ 
 Time: 143.779 ms
   - planning: 5.222 ms
   - execution: 138.557 ms

@@ -27,7 +27,13 @@ export default {
     };
   },
   computed: {
-    ...mapState(['query', 'projects', 'fetchingProjects', 'projectInitialJson']),
+    ...mapState([
+      'query',
+      'projects',
+      'fetchingProjects',
+      'projectInitialJson',
+      'useSidebarNavigation',
+    ]),
     ...mapGetters(['frequentProjects', 'currentScope']),
     selectedProject() {
       return isEmpty(this.projectInitialJson) ? ANY_OPTION : this.projectInitialJson;
@@ -55,6 +61,7 @@ export default {
       if (project.id) {
         this.setFrequentProject(project);
       }
+
       // This determines if we need to update the group filter or not
       const queryParams = {
         ...(project.namespace?.id && { [GROUP_DATA.queryParam]: project.namespace.id }),
@@ -63,10 +70,6 @@ export default {
         scope: this.currentScope,
         [INCLUDE_ARCHIVED_FILTER_PARAM]: null,
       };
-
-      if (project.id === null) {
-        queryParams.repository_ref = null;
-      }
 
       visitUrl(setUrlParams(queryParams));
     },

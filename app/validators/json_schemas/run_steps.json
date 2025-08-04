@@ -33,10 +33,7 @@
                   "type": "string"
                 },
                 {
-                  "$ref": "#/definitions/gitReference"
-                },
-                {
-                  "$ref": "#/definitions/ociReference"
+                  "$ref": "#/definitions/reference"
                 }
               ]
             }
@@ -44,28 +41,57 @@
         },
         {
           "description": "Run a sequence of steps.",
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "run"
-          ],
-          "properties": {
-            "env": {
-              "$ref": "#/definitions/namedStrings"
-            },
-            "run": {
-              "type": "array",
-              "items": {
-                "$ref": "#/definitions/step"
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "steps"
+              ],
+              "properties": {
+                "env": {
+                  "$ref": "#/definitions/namedStrings"
+                },
+                "steps": {
+                  "description": "Deprecated. Use `run` instead.",
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/definitions/step"
+                  }
+                },
+                "outputs": {
+                  "$ref": "#/definitions/namedValues"
+                },
+                "delegate": {
+                  "type": "string"
+                }
               }
             },
-            "outputs": {
-              "$ref": "#/definitions/namedValues"
-            },
-            "delegate": {
-              "type": "string"
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "run"
+              ],
+              "properties": {
+                "env": {
+                  "$ref": "#/definitions/namedStrings"
+                },
+                "run": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/definitions/step"
+                  }
+                },
+                "outputs": {
+                  "$ref": "#/definitions/namedValues"
+                },
+                "delegate": {
+                  "type": "string"
+                }
+              }
             }
-          }
+          ]
         },
         {
           "description": "Run an action.",
@@ -160,94 +186,36 @@
       },
       "additionalProperties": false
     },
-    "gitReference": {
+    "reference": {
       "type": "object",
-      "description": "GitReference is a reference to a step in a Git repository.",
+      "description": "Git a reference to a step in a Git repository.",
       "additionalProperties": false,
       "required": [
         "git"
       ],
       "properties": {
         "git": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "url",
-            "rev"
-          ],
-          "properties": {
-            "url": {
-              "type": "string"
-            },
-            "dir": {
-              "type": "string"
-            },
-            "rev": {
-              "type": "string"
-            },
-            "file": {
-              "type": "string"
-            }
-          }
+          "$ref": "#/definitions/gitReference"
         }
       }
     },
-    "ociReference": {
+    "gitReference": {
       "type": "object",
-      "description": "OCIReference is a reference to a step hosted in an OCI repository.",
+      "description": "GitReference is a reference to a step in a Git repository containing the full set of configuration options.",
       "additionalProperties": false,
       "required": [
-        "oci"
+        "url",
+        "rev"
       ],
       "properties": {
-        "oci": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "registry",
-            "repository",
-            "tag"
-          ],
-          "properties": {
-            "registry": {
-              "type": "string",
-              "description": "The <host>[:<port>] of the container registry server.",
-              "examples": [
-                "registry.gitlab.com"
-              ]
-            },
-            "repository": {
-              "type": "string",
-              "description": "A path within the registry containing related OCI images. Typically the namespace, project, and image name.",
-              "examples": [
-                "my_group/my_project/image"
-              ]
-            },
-            "tag": {
-              "type": "string",
-              "description": "A pointer to the image manifest hosted in the OCI repository.",
-              "examples": [
-                "latest",
-                "1",
-                "1.5",
-                "1.5.0"
-              ]
-            },
-            "dir": {
-              "type": "string",
-              "description": "A directory inside the OCI image where the step can be found.",
-              "examples": [
-                "/my_steps/hello_world"
-              ]
-            },
-            "file": {
-              "type": "string",
-              "description": "The name of the file that defines the step, defaults to step.yml.",
-              "examples": [
-                "step.yml"
-              ]
-            }
-          }
+        "url": {
+          "type": "string"
+        },
+        "dir": {
+          "type": "string"
+        },
+        "rev": {
+          "type": "string"
         }
       }
     },

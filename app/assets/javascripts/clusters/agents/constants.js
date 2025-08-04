@@ -31,7 +31,7 @@ export const EVENT_DETAILS = {
     body: s__('ClusterAgents|Agent %{strongStart}disconnected%{strongEnd}'),
     titleIcon: {
       name: 'severity-critical',
-      class: 'gl-text-danger',
+      class: 'gl-text-red-800',
     },
   },
 };
@@ -54,7 +54,7 @@ export const INTEGRATION_STATUS_VALID_TOKEN = {
 };
 export const INTEGRATION_STATUS_NO_TOKEN = {
   icon: 'status-alert',
-  iconClass: 'gl-text-danger',
+  iconClass: 'gl-text-red-500',
   text: s__('ClusterAgents|No agent access token'),
 };
 

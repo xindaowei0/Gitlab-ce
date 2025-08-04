@@ -10,7 +10,7 @@ import {
 } from '@gitlab/ui';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
 import { issuableTypeText, TYPE_ISSUE } from '~/issues/constants';
-import { toISOStringWithoutMilliseconds } from '~/lib/utils/datetime_utility';
+import { toISODateFormat } from '~/lib/utils/datetime_utility';
 import { TYPENAME_ISSUE, TYPENAME_MERGE_REQUEST } from '~/graphql_shared/constants';
 import { joinPaths } from '~/lib/utils/url_utility';
 import { s__, sprintf } from '~/locale';
@@ -115,13 +115,6 @@ export default {
       this.isLoading = true;
       this.saveError = '';
 
-      let isoSpentAt = null;
-      if (this.spentAt) {
-        const spentAtMidday = this.spentAt;
-        spentAtMidday.setHours(spentAtMidday.getHours() + 12);
-        isoSpentAt = toISOStringWithoutMilliseconds(spentAtMidday);
-      }
-
       if (this.workItemId) {
         return this.$apollo
           .mutate({
@@ -131,7 +124,7 @@ export default {
                 id: this.workItemId,
                 timeTrackingWidget: {
                   timelog: {
-                    spentAt: isoSpentAt,
+                    spentAt: this.spentAt ? toISODateFormat(this.spentAt) : null,
                     summary: this.summary,
                     timeSpent: this.timeSpent,
                   },
@@ -162,7 +155,7 @@ export default {
           variables: {
             input: {
               timeSpent: this.timeSpent,
-              spentAt: isoSpentAt,
+              spentAt: this.spentAt ? toISODateFormat(this.spentAt) : null,
               summary: this.summary,
               issuableId: this.getIssuableId(),
             },
@@ -233,7 +226,6 @@ export default {
         <gl-form-group
           key="spent-at"
           optional
-          :optional-text="__('(optional)')"
           label-for="spent-at"
           :label="s__(`CreateTimelogForm|Spent at`)"
         >
@@ -248,12 +240,7 @@ export default {
           />
         </gl-form-group>
       </div>
-      <gl-form-group
-        :label="s__('CreateTimelogForm|Summary')"
-        optional
-        :optional-text="__('(optional)')"
-        label-for="summary"
-      >
+      <gl-form-group :label="s__('CreateTimelogForm|Summary')" optional label-for="summary">
         <gl-form-textarea id="summary" v-model="summary" rows="3" no-resize />
       </gl-form-group>
       <gl-alert v-if="saveError" variant="danger" class="gl-mb-3" :dismissible="false">

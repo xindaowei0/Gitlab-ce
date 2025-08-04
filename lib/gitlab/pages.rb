@@ -27,9 +27,8 @@ module Gitlab
       end
 
       def access_control_is_forced?
-        return false unless ::Gitlab.config.pages.access_control
-
-        ::Gitlab::CurrentSettings.current_application_settings.force_pages_access_control
+        ::Gitlab.config.pages.access_control &&
+          ::Gitlab::CurrentSettings.current_application_settings.force_pages_access_control
       end
 
       def enabled?
@@ -54,7 +53,8 @@ module Gitlab
       def multiple_versions_enabled_for?(project)
         return false if project.blank?
 
-        project.licensed_feature_available?(:pages_multiple_versions)
+        ::Feature.enabled?(:pages_multiple_versions_setting, project) &&
+          project.licensed_feature_available?(:pages_multiple_versions)
       end
 
       def generate_unique_domain(project)

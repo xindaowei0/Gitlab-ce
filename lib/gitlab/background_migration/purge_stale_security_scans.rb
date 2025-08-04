@@ -11,9 +11,9 @@ module Gitlab
         self.table_name = 'security_scans'
 
         # Otherwise the schema_spec fails
-        validates :info, json_schema: { filename: 'security_scan_info' }
+        validates :info, json_schema: { filename: 'security_scan_info', draft: 7 }
 
-        enum :status, { succeeded: 1, purged: 6 }
+        enum status: { succeeded: 1, purged: 6 }
 
         scope :to_purge, -> { where('id <= ?', last_stale_record_id) }
         scope :by_range, ->(range) { where(id: range) }

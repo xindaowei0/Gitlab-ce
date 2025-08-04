@@ -5,7 +5,6 @@ require 'spec_helper'
 RSpec.describe API::RubygemPackages, feature_category: :package_registry do
   include PackagesManagerApiSpecHelpers
   include WorkhorseHelpers
-  include HttpBasicAuthHelpers
   using RSpec::Parameterized::TableSyntax
 
   let_it_be_with_reload(:project) { create(:project) }
@@ -20,7 +19,8 @@ RSpec.describe API::RubygemPackages, feature_category: :package_registry do
   let_it_be(:personal_access_token) { create(:personal_access_token) }
   let_it_be(:user) { personal_access_token.user }
   let_it_be(:job) { create(:ci_build, :running, user: user, project: project) }
-  let_it_be(:deploy_token) { create(:deploy_token, read_package_registry: true, write_package_registry: true, projects: [project]) }
+  let_it_be(:deploy_token) { create(:deploy_token, read_package_registry: true, write_package_registry: true) }
+  let_it_be(:project_deploy_token) { create(:project_deploy_token, deploy_token: deploy_token, project: project) }
   let_it_be(:headers) { {} }
 
   let(:snowplow_gitlab_standard_context) { snowplow_context }
@@ -63,11 +63,11 @@ RSpec.describe API::RubygemPackages, feature_category: :package_registry do
     end
 
     where(:user_role, :token_type, :valid_token, :status) do
-      :guest     | :personal_access_token   | true  | :not_found
+      :guest     | :personal_access_token   | true  | :forbidden
       :guest     | :personal_access_token   | false | :unauthorized
       :guest     | :deploy_token            | true  | :not_found
       :guest     | :deploy_token            | false | :unauthorized
-      :guest     | :job_token               | true  | :not_found
+      :guest     | :job_token               | true  | :forbidden
       :guest     | :job_token               | false | :unauthorized
       :reporter  | :personal_access_token   | true  | :not_found
       :reporter  | :personal_access_token   | false | :unauthorized
@@ -107,10 +107,6 @@ RSpec.describe API::RubygemPackages, feature_category: :package_registry do
     subject { get(url, headers: headers) }
 
     it_behaves_like 'an unimplemented route'
-
-    it_behaves_like 'updating personal access token last used' do
-      let(:headers) { build_auth_headers(tokens[:personal_access_token]) }
-    end
   end
 
   describe 'GET /api/v4/projects/:project_id/packages/rubygems/quick/Marshal.4.8/:file_name' do
@@ -119,9 +115,6 @@ RSpec.describe API::RubygemPackages, feature_category: :package_registry do
     subject { get(url, headers: headers) }
 
     it_behaves_like 'an unimplemented route'
-    it_behaves_like 'updating personal access token last used' do
-      let(:headers) { build_auth_headers(tokens[:personal_access_token]) }
-    end
   end
 
   describe 'GET /api/v4/projects/:project_id/packages/rubygems/gems/:file_name' do
@@ -146,7 +139,7 @@ RSpec.describe API::RubygemPackages, feature_category: :package_registry do
         :public  | :guest      | false | :personal_access_token | false | 'rejects rubygems packages access' | :unauthorized
         :public  | :anonymous  | false | :personal_access_token | true  | 'Rubygems gem download'            | :success
         :private | :developer  | true  | :personal_access_token | true  | 'Rubygems gem download'            | :success
-        :private | :guest      | true  | :personal_access_token | true  | 'Rubygems gem download'            | :success
+        :private | :guest      | true  | :personal_access_token | true  | 'rejects rubygems packages access' | :forbidden
         :private | :developer  | true  | :personal_access_token | false | 'rejects rubygems packages access' | :unauthorized
         :private | :guest      | true  | :personal_access_token | false | 'rejects rubygems packages access' | :unauthorized
         :private | :developer  | false | :personal_access_token | true  | 'rejects rubygems packages access' | :not_found
@@ -163,7 +156,7 @@ RSpec.describe API::RubygemPackages, feature_category: :package_registry do
         :public  | :developer  | false | :job_token             | false | 'rejects rubygems packages access' | :unauthorized
         :public  | :guest      | false | :job_token             | false | 'rejects rubygems packages access' | :unauthorized
         :private | :developer  | true  | :job_token             | true  | 'Rubygems gem download'            | :success
-        :private | :guest      | true  | :job_token             | true  | 'Rubygems gem download'            | :success
+        :private | :guest      | true  | :job_token             | true  | 'rejects rubygems packages access' | :forbidden
         :private | :developer  | true  | :job_token             | false | 'rejects rubygems packages access' | :unauthorized
         :private | :guest      | true  | :job_token             | false | 'rejects rubygems packages access' | :unauthorized
         :private | :developer  | false | :job_token             | true  | 'rejects rubygems packages access' | :not_found
@@ -219,10 +212,6 @@ RSpec.describe API::RubygemPackages, feature_category: :package_registry do
         expect(response).to have_gitlab_http_status(:ok)
         expect(response.body).not_to eq(package_file_pending_destruction.file.file.read)
       end
-    end
-
-    it_behaves_like 'updating personal access token last used' do
-      let(:headers) { build_auth_headers(tokens[:personal_access_token]) }
     end
   end
 
@@ -287,10 +276,6 @@ RSpec.describe API::RubygemPackages, feature_category: :package_registry do
 
         it_behaves_like params[:shared_examples_name], params[:user_role], params[:expected_status], params[:member]
       end
-    end
-
-    it_behaves_like 'updating personal access token last used' do
-      let(:headers) { build_auth_headers(tokens[:personal_access_token]) }
     end
   end
 
@@ -394,15 +379,11 @@ RSpec.describe API::RubygemPackages, feature_category: :package_registry do
           allow(Packages::CreatePackageFileService).to receive(:new).and_raise(StandardError)
 
           expect { subject }
-              .to not_change { ::Packages::Rubygems::Package.for_projects(project).count }
-              .and not_change { Packages::PackageFile.count }
+              .to change { project.packages.count }.by(0)
+              .and change { Packages::PackageFile.count }.by(0)
           expect(response).to have_gitlab_http_status(:error)
         end
       end
-    end
-
-    it_behaves_like 'updating personal access token last used' do
-      let(:headers) { build_auth_headers(tokens[:personal_access_token]) }
     end
   end
 
@@ -425,7 +406,7 @@ RSpec.describe API::RubygemPackages, feature_category: :package_registry do
         :public  | :guest      | false | :personal_access_token | false | 'rejects rubygems packages access' | :unauthorized
         :public  | :anonymous  | false | :personal_access_token | true  | 'dependency endpoint success'      | :success
         :private | :developer  | true  | :personal_access_token | true  | 'dependency endpoint success'      | :success
-        :private | :guest      | true  | :personal_access_token | true  | 'dependency endpoint success'      | :success
+        :private | :guest      | true  | :personal_access_token | true  | 'rejects rubygems packages access' | :forbidden
         :private | :developer  | true  | :personal_access_token | false | 'rejects rubygems packages access' | :unauthorized
         :private | :guest      | true  | :personal_access_token | false | 'rejects rubygems packages access' | :unauthorized
         :private | :developer  | false | :personal_access_token | true  | 'rejects rubygems packages access' | :not_found
@@ -442,7 +423,7 @@ RSpec.describe API::RubygemPackages, feature_category: :package_registry do
         :public  | :developer  | false | :job_token             | false | 'rejects rubygems packages access' | :unauthorized
         :public  | :guest      | false | :job_token             | false | 'rejects rubygems packages access' | :unauthorized
         :private | :developer  | true  | :job_token             | true  | 'dependency endpoint success'      | :success
-        :private | :guest      | true  | :job_token             | true  | 'dependency endpoint success'      | :success
+        :private | :guest      | true  | :job_token             | true  | 'rejects rubygems packages access' | :forbidden
         :private | :developer  | true  | :job_token             | false | 'rejects rubygems packages access' | :unauthorized
         :private | :guest      | true  | :job_token             | false | 'rejects rubygems packages access' | :unauthorized
         :private | :developer  | false | :job_token             | true  | 'rejects rubygems packages access' | :not_found
@@ -477,11 +458,6 @@ RSpec.describe API::RubygemPackages, feature_category: :package_registry do
       end
 
       it_behaves_like 'dependency endpoint success', :anonymous, :success
-    end
-
-    it_behaves_like 'updating personal access token last used' do
-      let(:headers) { build_auth_headers(tokens[:personal_access_token]) }
-      let(:params) { {} }
     end
   end
 end

@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Organizations::Organization, type: :model, feature_category: :organization do
+RSpec.describe Organizations::Organization, type: :model, feature_category: :cell do
   let_it_be_with_refind(:organization) { create(:organization) }
 
   describe 'associations' do
@@ -11,7 +11,6 @@ RSpec.describe Organizations::Organization, type: :model, feature_category: :org
     it { is_expected.to have_many :namespaces }
     it { is_expected.to have_many :groups }
     it { is_expected.to have_many :root_groups }
-    it { is_expected.to have_many :integrations }
 
     describe '.root_groups' do
       let_it_be(:group) { create(:group, organization: organization) }
@@ -55,7 +54,7 @@ RSpec.describe Organizations::Organization, type: :model, feature_category: :org
 
       context 'when visibility level is changed' do
         before do
-          organization.visibility_level = Gitlab::VisibilityLevel::PRIVATE
+          organization.visibility_level = Gitlab::VisibilityLevel::PUBLIC
         end
 
         it_behaves_like 'visibility level validation'
@@ -105,7 +104,7 @@ RSpec.describe Organizations::Organization, type: :model, feature_category: :org
       using RSpec::Parameterized::TableSyntax
 
       let(:default_path_error) do
-        "can contain only letters, digits, '_' and '-'. Cannot start with '-'."
+        "can contain only letters, digits, '_', '-' and '.'. Cannot start with '-' or end in '.', '.git' or '.atom'."
       end
 
       let(:reserved_path_error) do
@@ -113,8 +112,10 @@ RSpec.describe Organizations::Organization, type: :model, feature_category: :org
       end
 
       where(:path, :valid, :error_message) do
-        'org.path'        | false  | ref(:default_path_error)
+        'path.'           | false  | ref(:default_path_error)
+        'path.git'        | false  | ref(:default_path_error)
         'new'             | false  | ref(:reserved_path_error)
+        '.path'           | true   | nil
         'org__path'       | true   | nil
         'some-name'       | true   | nil
         'simple'          | true   | nil
@@ -167,10 +168,14 @@ RSpec.describe Organizations::Organization, type: :model, feature_category: :org
     end
 
     describe '.with_user' do
-      let_it_be(:user) { create(:user, organization: organization) }
+      let_it_be(:user) { create(:user) }
       let_it_be(:second_organization) { create(:organization, users: [user]) }
 
       subject(:organizations_for_user) { described_class.with_user(user) }
+
+      before do
+        organization.users << user
+      end
 
       it { is_expected.to eq([organization, second_organization]) }
     end
@@ -199,10 +204,7 @@ RSpec.describe Organizations::Organization, type: :model, feature_category: :org
     subject { organization.visibility_level }
 
     context 'with default' do
-      specify do
-        organization = described_class.new
-        expect(organization.visibility_level).to eq(Gitlab::VisibilityLevel::PRIVATE)
-      end
+      it { is_expected.to eq(Gitlab::VisibilityLevel::PRIVATE) }
     end
 
     context 'with visibility possibilities' do
@@ -309,10 +311,6 @@ RSpec.describe Organizations::Organization, type: :model, feature_category: :org
       expect(Gitlab::UrlBuilder).to receive(:build).with(organization, only_path: nil).and_return(web_url)
       expect(organization.web_url).to eq(web_url)
     end
-  end
-
-  describe '#scoped_paths?' do
-    it { expect(organization.scoped_paths?).to eq(true) }
   end
 
   describe '.search' do
@@ -460,21 +458,6 @@ RSpec.describe Organizations::Organization, type: :model, feature_category: :org
           expect(default_organization.name).to eq('Default')
         end
       end
-    end
-
-    describe '#scoped_paths?' do
-      it { expect(default_organization.scoped_paths?).to eq(false) }
-    end
-  end
-
-  describe 'Feature flagged #scoped_paths?' do
-    # The FF enabled cases are above.
-    context 'when organization_scoped_paths feature flag is disabled' do
-      before do
-        stub_feature_flags(organization_scoped_paths: false)
-      end
-
-      it { expect(organization.scoped_paths?).to eq(false) }
     end
   end
 end

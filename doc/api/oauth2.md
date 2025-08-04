@@ -1,17 +1,15 @@
 ---
 stage: Software Supply Chain Security
 group: Authentication
-info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Third-party authorization to GitLab.
-title: OAuth 2.0 identity provider API
+info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
-{{< details >}}
+# OAuth 2.0 identity provider API
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 Use this API to allow third-party services to access GitLab resources for a user
 with the [OAuth 2.0](https://oauth.net/2/) protocol.
@@ -21,11 +19,7 @@ This functionality is based on the [doorkeeper Ruby gem](https://github.com/door
 
 ## Cross-origin resource sharing
 
-{{< history >}}
-
-- CORS preflight request support [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/364680) in GitLab 15.1.
-
-{{< /history >}}
+> - CORS preflight request support [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/364680) in GitLab 15.1.
 
 Many `/oauth` endpoints support cross-origin resource sharing (CORS). From GitLab 15.1, the following endpoints also
 support [CORS preflight requests](https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS):
@@ -45,12 +39,12 @@ For example, the `X-Requested-With` header can't be used for preflight requests.
 
 GitLab supports the following authorization flows:
 
-- **Authorization code with [Proof Key for Code Exchange (PKCE)](https://www.rfc-editor.org/rfc/rfc7636)**:
+- **Authorization code with [Proof Key for Code Exchange (PKCE)](https://www.rfc-editor.org/rfc/rfc7636):**
   Most secure. Without PKCE, you'd have to include client secrets on mobile clients,
   and is recommended for both client and server apps.
-- **Authorization code**: Secure and common flow. Recommended option for secure
+- **Authorization code:** Secure and common flow. Recommended option for secure
   server-side apps.
-- **Resource owner password credentials**: To be used **only** for securely
+- **Resource owner password credentials:** To be used **only** for securely
   hosted, first-party services. GitLab recommends against use of this flow.
 - **Device Authorization Grant** (GitLab 17.1 and later) Secure flow oriented toward devices without browser access. Requires a secondary device to complete the authorization flow.
 
@@ -92,12 +86,6 @@ authorization with each flow.
 
 ### Authorization code with Proof Key for Code Exchange (PKCE)
 
-{{< history >}}
-
-- Group SAML SSO support for OAuth applications [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/461212) in GitLab 18.2 [with a flag](../administration/feature_flags/_index.md) named `ff_oauth_redirect_to_sso_login`. Disabled by default.
-
-{{< /history >}}
-
 The [PKCE RFC](https://www.rfc-editor.org/rfc/rfc7636#section-1.1) includes a
 detailed flow description, from authorization request through access token.
 The following steps describe our implementation of the flow.
@@ -114,19 +102,19 @@ Before starting the flow, generate the `STATE`, the `CODE_VERIFIER` and the `COD
   state between the request and callback. It should also be used as a CSRF token.
 - The `CODE_VERIFIER` is a random string, between 43 and 128 characters in length,
   which use the characters `A-Z`, `a-z`, `0-9`, `-`, `.`, `_`, and `~`.
-- The `CODE_CHALLENGE` is a URL-safe base64-encoded string of the SHA256 hash of the
+- The `CODE_CHALLENGE` is an URL-safe base64-encoded string of the SHA256 hash of the
   `CODE_VERIFIER`:
   - The SHA256 hash must be in binary format before encoding.
   - In Ruby, you can set that up with `Base64.urlsafe_encode64(Digest::SHA256.digest(CODE_VERIFIER), padding: false)`.
   - For reference, a `CODE_VERIFIER` string of `ks02i3jdikdo2k0dkfodf3m39rjfjsdk0wk349rj3jrhf` when hashed
-    and encoded using the previous Ruby snippet produces a `CODE_CHALLENGE` string
+    and encoded using the Ruby snippet above produces a `CODE_CHALLENGE` string
     of `2i0WFA-0AerkjQm4X4oDEhqA17QIAKNjXpagHBXmO_U`.
 
 1. Request authorization code. To do that, you should redirect the user to the
    `/oauth/authorize` page with the following query parameters:
 
    ```plaintext
-   https://gitlab.example.com/oauth/authorize?client_id=APP_ID&redirect_uri=REDIRECT_URI&response_type=code&state=STATE&scope=REQUESTED_SCOPES&code_challenge=CODE_CHALLENGE&code_challenge_method=S256&root_namespace_id=ROOT_NAMESPACE_ID
+   https://gitlab.example.com/oauth/authorize?client_id=APP_ID&redirect_uri=REDIRECT_URI&response_type=code&state=STATE&scope=REQUESTED_SCOPES&code_challenge=CODE_CHALLENGE&code_challenge_method=S256
    ```
 
    This page asks the user to approve the request from the app to access their
@@ -134,8 +122,6 @@ Before starting the flow, generate the `STATE`, the `CODE_VERIFIER` and the `COD
    redirected back to the specified `REDIRECT_URI`. The [scope parameter](../integration/oauth_provider.md#view-all-authorized-applications)
    is a space-separated list of scopes associated with the user.
    For example,`scope=read_user+profile` requests the `read_user` and `profile` scopes.
-   The `root_namespace_id` is the root namespace ID associated with the project. This optional parameter
-   should be used when [SAML SSO](../user/group/saml_sso/_index.md) is configured for the associated group.
    The redirect includes the authorization `code`, for example:
 
    ```plaintext
@@ -185,29 +171,17 @@ Before starting the flow, generate the `STATE`, the `CODE_VERIFIER` and the `COD
    }
    ```
 
-{{< alert type="note" >}}
-
+NOTE:
 The `redirect_uri` must match the `redirect_uri` used in the original
 authorization request.
-
-{{< /alert >}}
 
 You can now make requests to the API with the access token.
 
 ### Authorization code flow
 
-{{< history >}}
-
-- Group SAML SSO support for OAuth applications [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/461212) in GitLab 18.2 [with a flag](../administration/feature_flags/_index.md) named `ff_oauth_redirect_to_sso_login`. Disabled by default.
-
-{{< /history >}}
-
-{{< alert type="note" >}}
-
+NOTE:
 Check the [RFC spec](https://www.rfc-editor.org/rfc/rfc6749#section-4.1) for a
 detailed flow description.
-
-{{< /alert >}}
 
 The authorization code flow is essentially the same as
 [authorization code flow with PKCE](#authorization-code-with-proof-key-for-code-exchange-pkce),
@@ -220,7 +194,7 @@ be used as a CSRF token.
    `/oauth/authorize` page with the following query parameters:
 
    ```plaintext
-   https://gitlab.example.com/oauth/authorize?client_id=APP_ID&redirect_uri=REDIRECT_URI&response_type=code&state=STATE&scope=REQUESTED_SCOPES&root_namespace_id=ROOT_NAMESPACE_ID
+   https://gitlab.example.com/oauth/authorize?client_id=APP_ID&redirect_uri=REDIRECT_URI&response_type=code&state=STATE&scope=REQUESTED_SCOPES
    ```
 
    This page asks the user to approve the request from the app to access their
@@ -228,8 +202,6 @@ be used as a CSRF token.
    redirected back to the specified `REDIRECT_URI`. The [scope parameter](../integration/oauth_provider.md#view-all-authorized-applications)
    is a space-separated list of scopes associated with the user.
    For example,`scope=read_user+profile` requests the `read_user` and `profile` scopes.
-   The `root_namespace_id` is the root namespace ID associated with the project. This optional parameter
-   should be used when [SAML SSO](../user/group/saml_sso/_index.md) is configured for the associated group.
    The redirect includes the authorization `code`, for example:
 
    ```plaintext
@@ -279,31 +251,24 @@ be used as a CSRF token.
    }
    ```
 
-{{< alert type="note" >}}
-
+NOTE:
 The `redirect_uri` must match the `redirect_uri` used in the original
 authorization request.
-
-{{< /alert >}}
 
 You can now make requests to the API with the access token returned.
 
 ### Device authorization grant flow
 
-{{< history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/332682) in GitLab 17.2 [with a flag](../administration/feature_flags.md) named `oauth2_device_grant_flow`.
+> - [Enabled](https://gitlab.com/gitlab-org/gitlab/-/issues/468479) by default in 17.3.
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/332682) in GitLab 17.2 [with a flag](../administration/feature_flags/_index.md) named `oauth2_device_grant_flow`.
-- [Enabled](https://gitlab.com/gitlab-org/gitlab/-/issues/468479) by default in 17.3.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/505557) in GitLab 17.9. Feature flag `oauth2_device_grant_flow` removed.
+FLAG:
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
 
-{{< /history >}}
-
-{{< alert type="note" >}}
-
+NOTE:
 Check the [RFC spec](https://datatracker.ietf.org/doc/html/rfc8628#section-3.1) for a detailed
 description of the device authorization grant flow, from device authorization request to token response from the browser login.
-
-{{< /alert >}}
 
 The device authorization grant flow makes it possible to securely authenticate your GitLab identity from input constrained devices where browser interactions are not an option.
 
@@ -418,28 +383,19 @@ A sample application that implements the client side device flow can be found at
 
 ### Resource owner password credentials flow
 
-{{< alert type="note" >}}
-
+NOTE:
 Check the [RFC spec](https://www.rfc-editor.org/rfc/rfc6749#section-4.3) for a
 detailed flow description.
 
-{{< /alert >}}
-
-{{< alert type="note" >}}
-
-Resource owner password credentials are disabled for users with
-[two-factor authentication](../user/profile/account/two_factor_authentication.md) turned on
-and [enterprise users](../user/enterprise_user/_index.md)
-with [password authentication disabled for their group](../user/enterprise_user/_index.md#restrict-authentication-methods).
+NOTE:
+The Resource Owner Password Credentials is disabled for users with
+[two-factor authentication](../user/profile/account/two_factor_authentication.md) turned on.
 These users can access the API using [personal access tokens](../user/profile/personal_access_tokens.md)
 instead.
-{{< /alert >}}
 
-{{< alert type="note" >}}
-
+NOTE:
 Ensure the [**Allow password authentication for Git over HTTP(S)**](../administration/settings/sign_in_restrictions.md#password-authentication-enabled)
 checkbox is selected for the GitLab instance to support the password credentials flow.
-{{< /alert >}}
 
 In this flow, a token is requested in exchange for the resource owner credentials
 (username and password).
@@ -451,14 +407,11 @@ The credentials should only be used when:
   privileged application.
 - Other authorization grant types are not available (such as an authorization code).
 
-{{< alert type="warning" >}}
-
+WARNING:
 Never store the user's credentials and only use this grant type when your client
 is deployed to a trusted environment, in 99% of cases
 [personal access tokens](../user/profile/personal_access_tokens.md) are a better
 choice.
-
-{{< /alert >}}
 
 Even though this grant type requires direct client access to the resource owner
 credentials, the resource owner credentials are used for a single request and
@@ -595,8 +548,6 @@ registries, as they:
 
 - Do not allow users to authenticate to:
   - The GitLab [container registry](../user/packages/container_registry/authenticate_with_container_registry.md).
-  - Packages listed in the GitLab [Package registry](../user/packages/package_registry/_index.md).
-  - [Virtual registries](../user/packages/virtual_registry/_index.md).
+  - Packages listed in the GitLab [Package registry](../user/packages/package_registry/index.md).
 - Allow users to get, list, and delete registries through
   the [container registry API](container_registry.md).
-- Allow users to get, list, and delete registry objects through the [Maven virtual registry API](maven_virtual_registries.md).

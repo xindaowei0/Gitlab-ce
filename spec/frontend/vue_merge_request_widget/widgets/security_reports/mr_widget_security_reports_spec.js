@@ -37,10 +37,6 @@ describe('vue_merge_request_widget/widgets/security_reports/mr_widget_security_r
       await waitForPromises();
     });
 
-    it('emits loaded event', () => {
-      expect(wrapper.emitted('loaded')[0]).toContain(0);
-    });
-
     it('displays the correct message', () => {
       expect(wrapper.findByText('Security scans have run').exists()).toBe(true);
     });
@@ -49,7 +45,7 @@ describe('vue_merge_request_widget/widgets/security_reports/mr_widget_security_r
       expect(findWidget().props('helpPopover')).toEqual({
         content: {
           learnMorePath:
-            '/help/user/application_security/detect/security_scanning_results#merge-request-security-widget',
+            '/help/user/application_security/detect/security_scan_results#merge-request',
           text: 'New vulnerabilities are vulnerabilities that the security scan detects in the merge request that are different to existing vulnerabilities in the default branch.',
         },
         options: {

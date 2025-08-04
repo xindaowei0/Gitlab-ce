@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe 'getting organization information', feature_category: :organization do
+RSpec.describe 'getting organization information', feature_category: :cell do
   include GraphqlHelpers
   using RSpec::Parameterized::TableSyntax
 
@@ -37,8 +37,6 @@ RSpec.describe 'getting organization information', feature_category: :organizati
     let(:current_user) { create(:user) }
 
     context 'when organization is private' do
-      let_it_be(:organization) { create(:organization, :private) }
-
       it 'returns no organization' do
         request_organization
 
@@ -47,6 +45,8 @@ RSpec.describe 'getting organization information', feature_category: :organizati
     end
 
     context 'when organization is public' do
+      let_it_be(:organization) { create(:organization, :public) }
+
       it 'only returns the public organization' do
         request_organization
 

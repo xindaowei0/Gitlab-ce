@@ -18,38 +18,29 @@ describe('PerformanceGraph', () => {
     });
   };
 
-  const findLineChart = () => wrapper.findComponent(GlLineChart);
+  const findGraph = () => wrapper.findComponent(PerformanceGraph);
+  const findLineChart = () => findGraph().findComponent(GlLineChart);
   const findEmptyState = () => wrapper.findComponent(GlEmptyState);
 
   describe('rendering', () => {
     it('renders the component', () => {
       createWrapper();
 
-      expect(wrapper.props('candidates')).toEqual(MOCK_CANDIDATES);
-      expect(wrapper.props('metricNames')).toEqual(MOCK_METRICS);
+      expect(findGraph().props('candidates')).toEqual(MOCK_CANDIDATES);
+      expect(findGraph().props('metricNames')).toEqual(MOCK_METRICS);
       expect(findEmptyState().exists()).toBe(false);
     });
 
     it('renders the correct data', () => {
       createWrapper();
 
-      expect(findLineChart().props('data')).toHaveLength(MOCK_METRICS.length);
+      expect(findLineChart().props('data').length).toBe(MOCK_METRICS.length);
       expect(findLineChart().props('data')[0].name).toBe('auc');
       expect(findLineChart().props('data')[1].name).toBe('l1_ratio');
       expect(findLineChart().props('data')[2].name).toBe('rmse');
-      expect(findLineChart().props('data')[0].data).toHaveLength(4);
-      expect(findLineChart().props('data')[1].data).toHaveLength(5);
-      expect(findLineChart().props('data')[2].data).toHaveLength(1);
-    });
-
-    it('sorts the data by created_at in ascending order', () => {
-      createWrapper();
-
-      const data = findLineChart()
-        .props('data')[0]
-        .data.map(({ value }) => value[1]);
-
-      expect(data).toEqual([0.3, 0.4, 0.6, 0.5]);
+      expect(findLineChart().props('data')[0].data.length).toBe(4);
+      expect(findLineChart().props('data')[1].data.length).toBe(5);
+      expect(findLineChart().props('data')[2].data.length).toBe(1);
     });
   });
 

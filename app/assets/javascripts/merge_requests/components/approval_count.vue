@@ -36,15 +36,14 @@ export default {
 </script>
 
 <template>
-  <button
+  <gl-badge
     v-if="approvalCount"
     v-gl-tooltip.viewport.top="tooltipTitle"
     :aria-label="tooltipTitle"
-    class="!gl-cursor-default gl-rounded-pill gl-border-none gl-bg-transparent gl-p-0"
-    data-testid="mr-approvals"
+    icon="check-circle"
+    variant="success"
+    data-testid="mr-appovals"
   >
-    <gl-badge icon="check-circle" variant="success" icon-optically-aligned>
-      {{ approvalCount }}
-    </gl-badge>
-  </button>
+    {{ approvalCount }}
+  </gl-badge>
 </template>

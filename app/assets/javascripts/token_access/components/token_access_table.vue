@@ -1,22 +1,12 @@
 <script>
-import {
-  GlBadge,
-  GlButton,
-  GlIcon,
-  GlLink,
-  GlTable,
-  GlLoadingIcon,
-  GlSprintf,
-  GlTooltipDirective,
-} from '@gitlab/ui';
-import { TYPENAME_CI_JOB_TOKEN_ACCESSIBLE_GROUP } from '~/graphql_shared/constants';
+import { GlButton, GlIcon, GlLink, GlTable, GlLoadingIcon, GlSprintf } from '@gitlab/ui';
+import { TYPENAME_GROUP } from '~/graphql_shared/constants';
 import ProjectAvatar from '~/vue_shared/components/project_avatar.vue';
 import { s__, __ } from '~/locale';
 import { JOB_TOKEN_POLICIES } from '../constants';
 
 export default {
   components: {
-    GlBadge,
     GlButton,
     GlIcon,
     GlLink,
@@ -24,12 +14,6 @@ export default {
     GlLoadingIcon,
     GlSprintf,
     ProjectAvatar,
-  },
-  directives: {
-    GlTooltip: GlTooltipDirective,
-  },
-  i18n: {
-    autopopulated: s__('CICD|Added from log.'),
   },
   inject: ['fullPath'],
   props: {
@@ -42,10 +26,12 @@ export default {
       required: false,
       default: false,
     },
-    loadingMessage: {
-      type: String,
+    // This can be removed after outbound_token_access.vue is removed, which is a deprecated feature. We need to hide
+    // policies for that component, but show them on inbound_token_access.vue.
+    showPolicies: {
+      type: Boolean,
       required: false,
-      default: '',
+      default: true,
     },
   },
   computed: {
@@ -53,7 +39,7 @@ export default {
       const fullPath = {
         key: 'fullPath',
         label: s__('CICD|Group or project'),
-        tdClass: 'md:gl-w-3/5',
+        tdClass: this.showPolicies ? 'md:gl-w-3/5' : 'gl-w-full',
       };
       const policies = {
         key: 'jobTokenPolicies',
@@ -67,13 +53,13 @@ export default {
         tdClass: 'md:!gl-pb-0 md:!gl-pt-4',
       };
 
-      return [fullPath, policies, actions];
+      return this.showPolicies ? [fullPath, policies, actions] : [fullPath, actions];
     },
   },
   methods: {
     itemType(item) {
       // eslint-disable-next-line no-underscore-dangle
-      return item.__typename === TYPENAME_CI_JOB_TOKEN_ACCESSIBLE_GROUP ? 'group' : 'project';
+      return item.__typename === TYPENAME_GROUP ? 'group' : 'project';
     },
     getPolicies(policyKeys) {
       return policyKeys?.map((key) => JOB_TOKEN_POLICIES[key]);
@@ -84,6 +70,9 @@ export default {
     isCurrentProject(item) {
       return item.fullPath === this.fullPath;
     },
+    shouldShowEditButton(item) {
+      return this.showPolicies && !this.isCurrentProject(item);
+    },
   },
 };
 </script>
@@ -92,13 +81,6 @@ export default {
   <gl-table :items="items" :fields="fields" :busy="loading" class="gl-mb-0" stacked="md">
     <template #table-busy>
       <gl-loading-icon size="md" />
-      <p
-        v-if="loadingMessage.length > 0"
-        class="gl-mt-5 gl-text-center"
-        data-testid="loading-message"
-      >
-        {{ loadingMessage }}
-      </p>
     </template>
     <template #cell(fullPath)="{ item }">
       <div class="gl-inline-flex gl-items-center">
@@ -119,18 +101,6 @@ export default {
         <gl-link :href="item.webUrl" data-testid="token-access-name">
           {{ item.fullPath }}
         </gl-link>
-        <gl-icon
-          v-if="item.autopopulated"
-          v-gl-tooltip
-          :title="$options.i18n.autopopulated"
-          :aria-label="$options.i18n.autopopulated"
-          name="log"
-          class="gl-ml-3 gl-shrink-0"
-          data-testid="autopopulated-icon"
-        />
-        <gl-badge v-if="isCurrentProject(item)" class="gl-ml-3">{{
-          __('Current project')
-        }}</gl-badge>
       </div>
     </template>
 
@@ -154,6 +124,7 @@ export default {
     <template #cell(actions)="{ item }">
       <div class="gl-flex gl-gap-2">
         <gl-button
+          v-if="shouldShowEditButton(item)"
           icon="pencil"
           :aria-label="__('Edit')"
           data-testid="token-access-table-edit-button"

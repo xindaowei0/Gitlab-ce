@@ -7,7 +7,6 @@ class UsersController < ApplicationController
   include RendersProjectsList
   include ControllerWithCrossProjectAccessCheck
   include Gitlab::NoteableMetadata
-  include SafeFormatHelper
 
   FOLLOWERS_FOLLOWING_USERS_PER_PAGE = 21
 
@@ -66,8 +65,7 @@ class UsersController < ApplicationController
       end
 
       format.json do
-        msg = safe_format("This endpoint is deprecated. Use %{user_activity_path} instead.",
-          user_activity_path: user_activity_path)
+        msg = "This endpoint is deprecated. Use %s instead." % user_activity_path
         render json: { message: msg }, status: :not_found
       end
     end
@@ -88,10 +86,7 @@ class UsersController < ApplicationController
       format.json do
         load_events
 
-        @is_personal_homepage = params[:is_personal_homepage].present? && Feature.enabled?(:personal_homepage,
-          current_user)
-
-        if Feature.enabled?(:profile_tabs_vue, current_user) && !@is_personal_homepage
+        if Feature.enabled?(:profile_tabs_vue, current_user)
           @events = if user.include_private_contributions?
                       @events
                     else
@@ -100,8 +95,6 @@ class UsersController < ApplicationController
 
           render json: ::Profile::EventSerializer.new(current_user: current_user, target_user: user)
                                                  .represent(@events)
-        elsif @is_personal_homepage && @events.empty?
-          # Return an empty response so that the personal homepage renders its empty state
         else
           pager_json("events/_events", @events.count, events: @events)
         end
@@ -206,9 +199,7 @@ class UsersController < ApplicationController
     rescue StandardError
       Date.today
     end
-
     @events = contributions_calendar.events_by_date(@calendar_date).map(&:present)
-    Events::RenderService.new(current_user).execute(@events)
 
     render 'calendar_activities', layout: false
   end
@@ -299,7 +290,7 @@ class UsersController < ApplicationController
 
   def load_groups
     groups = JoinedGroupsFinder.new(user).execute(current_user)
-    @groups = groups.with_namespace_details.page(params[:page]).without_count
+    @groups = groups.page(params[:page]).without_count
 
     prepare_groups_for_rendering(@groups)
   end

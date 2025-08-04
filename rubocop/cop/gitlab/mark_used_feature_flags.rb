@@ -12,8 +12,8 @@ module RuboCop
       class MarkUsedFeatureFlags < RuboCop::Cop::Base
         include RuboCop::CodeReuseHelpers
 
-        FEATURE_CALLERS = %w[Feature Config::FeatureFlags Gitlab::AiGateway].freeze
-        FEATURE_METHODS = %i[enabled? disabled? push_feature_flag].freeze
+        FEATURE_CALLERS = %w[Feature Config::FeatureFlags].freeze
+        FEATURE_METHODS = %i[enabled? disabled?].freeze
         EXPERIMENT_METHODS = %i[
           experiment
         ].freeze
@@ -63,8 +63,6 @@ module RuboCop
           if flag_arg_is_str_or_sym?(flag_arg)
             if caller_is_feature_gitaly?(node)
               save_used_feature_flag("gitaly_#{flag_value}")
-            elsif caller_is_feature_kas?(node)
-              save_used_feature_flag("kas_#{flag_value}")
             else
               save_used_feature_flag(flag_value)
             end
@@ -160,12 +158,8 @@ module RuboCop
           class_caller(node) == "Feature::Gitaly"
         end
 
-        def caller_is_feature_kas?(node)
-          class_caller(node) == "Feature::Kas"
-        end
-
         def feature_method?(node)
-          FEATURE_METHODS.include?(method_name(node)) && (caller_is_feature?(node) || caller_is_feature_gitaly?(node) || caller_is_feature_kas?(node))
+          FEATURE_METHODS.include?(method_name(node)) && (caller_is_feature?(node) || caller_is_feature_gitaly?(node))
         end
 
         def worker_method?(node)

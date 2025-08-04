@@ -13,6 +13,9 @@ time_frame: all
 data_source: internal_events
 events:
   - name: request_api_proxy_access
+distribution:
+- ce
+- ee
 tiers:
 - free
 - premium

@@ -1,31 +1,22 @@
-import { cloneDeep } from 'lodash';
 import { WIDGET_TYPE_HIERARCHY } from '~/work_items/constants';
 import {
   addHierarchyChild,
   removeHierarchyChild,
   addHierarchyChildren,
   setNewWorkItemCache,
-  updateCacheAfterCreatingNote,
   updateCountsForParent,
 } from '~/work_items/graphql/cache_utils';
-import { findHierarchyWidget, findNotesWidget, getWorkItemWidgets } from '~/work_items/utils';
+import { findHierarchyWidgets } from '~/work_items/utils';
 import getWorkItemTreeQuery from '~/work_items/graphql/work_item_tree.query.graphql';
 import waitForPromises from 'helpers/wait_for_promises';
 import { apolloProvider } from '~/graphql_shared/issuable_client';
 import {
-  childrenWorkItems,
-  createWorkItemNoteResponse,
-  mockWorkItemNotesByIidResponse,
   workItemHierarchyResponse,
+  childrenWorkItems,
   workItemResponseFactory,
-  mockCreateWorkItemDraftData,
-  mockNewWorkItemCache,
-  restoredDraftDataWidgets,
-  restoredDraftDataWidgetsEmpty,
 } from '../mock_data';
 
 describe('work items graphql cache utils', () => {
-  const originalFeatures = window.gon.features;
   const id = 'gid://gitlab/WorkItem/10';
   const mockCacheData = {
     workItem: {
@@ -34,8 +25,6 @@ describe('work items graphql cache utils', () => {
       widgets: [
         {
           type: WIDGET_TYPE_HIERARCHY,
-          hasChildren: true,
-          count: 1,
           children: {
             nodes: [
               {
@@ -48,14 +37,6 @@ describe('work items graphql cache utils', () => {
       ],
     },
   };
-
-  beforeEach(() => {
-    window.gon.features = {};
-  });
-
-  afterAll(() => {
-    window.gon.features = originalFeatures;
-  });
 
   describe('addHierarchyChild', () => {
     it('updates the work item with a new child', () => {
@@ -140,8 +121,6 @@ describe('work items graphql cache utils', () => {
             widgets: [
               {
                 type: WIDGET_TYPE_HIERARCHY,
-                hasChildren: true,
-                count: 3,
                 children: {
                   nodes: [
                     childrenWorkItems[0],
@@ -237,117 +216,239 @@ describe('work items graphql cache utils', () => {
   });
 
   describe('setNewWorkItemCache', () => {
-    let originalWindowLocation;
-    let mockWriteQuery;
+    it('updates cache from localstorage to save cache data', async () => {
+      const mockWriteQuery = jest.fn();
 
-    beforeEach(() => {
-      originalWindowLocation = window.location;
-      delete window.location;
-      window.location = new URL('https://gitlab.example.com');
+      apolloProvider.clients.defaultClient.cache.writeQuery = mockWriteQuery;
       window.gon.current_user_id = 1;
 
-      mockWriteQuery = jest.fn();
-      apolloProvider.clients.defaultClient.cache.writeQuery = mockWriteQuery;
+      const draftData = {
+        workspace: {
+          __typename: 'Namespace',
+          id: 'gitlab-org-epic-id',
+          workItem: {
+            __typename: 'WorkItem',
+            id: 'gid://gitlab/WorkItem/new-epic',
+            iid: 'new-work-item-iid',
+            archived: false,
+            title: 'ssss',
+            state: 'OPEN',
+            description: null,
+            confidential: false,
+            createdAt: null,
+            closedAt: null,
+            webUrl: 'http://127.0.0.1:3000/groups/gitlab-org/-/work_items/new',
+            reference: '',
+            createNoteEmail: null,
+            namespace: {
+              __typename: 'Namespace',
+              id: 'gitlab-org-epic-id',
+              fullPath: 'gitlab-org',
+              name: 'gitlab-org-epic-id',
+            },
+            author: {
+              __typename: 'UserCore',
+              id: 'gid://gitlab/User/1',
+              avatarUrl:
+                'https://www.gravatar.com/avatar/258d8dc916db8cea2cafb6c3cd0cb0246efe061421dbd83ec3a350428cabda4f?s=80&d=identicon',
+              name: 'Administrator',
+              username: 'root',
+              webUrl: 'http://127.0.0.1:3000/root',
+              webPath: '/root',
+            },
+            workItemType: {
+              __typename: 'WorkItemType',
+              id: 'gid://gitlab/WorkItems::Type/8',
+              name: 'Epic',
+              iconName: 'issue-type-epic',
+            },
+            userPermissions: {
+              __typename: 'WorkItemPermissions',
+              deleteWorkItem: true,
+              updateWorkItem: true,
+              adminParentLink: true,
+              setWorkItemMetadata: true,
+              createNote: true,
+              adminWorkItemLink: true,
+              markNoteAsInternal: true,
+            },
+            widgets: [
+              {
+                __typename: 'WorkItemWidgetDescription',
+                type: 'DESCRIPTION',
+                description: '',
+                descriptionHtml: '',
+                lastEditedAt: null,
+                lastEditedBy: null,
+                taskCompletionStatus: null,
+              },
+              {
+                __typename: 'WorkItemWidgetLabels',
+                type: 'LABELS',
+                allowsScopedLabels: true,
+                labels: {
+                  __typename: 'LabelConnection',
+                  nodes: [
+                    {
+                      __typename: 'Label',
+                      id: 'gid://gitlab/GroupLabel/12',
+                      title: 'Brische',
+                      description: null,
+                      color: '#472821',
+                      textColor: '#FFFFFF',
+                    },
+                  ],
+                },
+              },
+              {
+                __typename: 'WorkItemWidgetWeight',
+                type: 'WEIGHT',
+                weight: null,
+                rolledUpWeight: 0,
+                rolledUpCompletedWeight: 0,
+                widgetDefinition: { editable: false, rollUp: true },
+              },
+              {
+                __typename: 'WorkItemWidgetStartAndDueDate',
+                type: 'START_AND_DUE_DATE',
+                dueDate: null,
+                startDate: null,
+                rollUp: false,
+                isFixed: false,
+              },
+              {
+                __typename: 'WorkItemWidgetHealthStatus',
+                type: 'HEALTH_STATUS',
+                healthStatus: null,
+                rolledUpHealthStatus: [],
+              },
+              {
+                __typename: 'WorkItemWidgetLinkedItems',
+                type: 'LINKED_ITEMS',
+                linkedItems: { nodes: [] },
+              },
+              {
+                __typename: 'WorkItemWidgetColor',
+                type: 'COLOR',
+                color: '#1068bf',
+                textColor: '#FFFFFF',
+              },
+              {
+                __typename: 'WorkItemWidgetHierarchy',
+                type: 'HIERARCHY',
+                hasChildren: false,
+                hasParent: false,
+                rolledUpCountsByType: [],
+                parent: null,
+              },
+              {
+                __typename: 'WorkItemWidgetTimeTracking',
+                type: 'TIME_TRACKING',
+                timeEstimate: 0,
+                timelogs: { __typename: 'WorkItemTimelogConnection', nodes: [] },
+                totalTimeSpent: 0,
+              },
+            ],
+          },
+        },
+      };
 
-      localStorage.setItem(
-        `autosave/new-gitlab-org-epic-draft`,
-        JSON.stringify(mockCreateWorkItemDraftData),
+      localStorage.setItem(`autosave/new-gitlab-org-epic-draft`, JSON.stringify(draftData));
+
+      await setNewWorkItemCache(
+        'gitlab-org',
+        [
+          {
+            __typename: 'WorkItemWidgetDefinitionGeneric',
+            type: 'AWARD_EMOJI',
+          },
+          {
+            __typename: 'WorkItemWidgetDefinitionGeneric',
+            type: 'COLOR',
+          },
+          {
+            __typename: 'WorkItemWidgetDefinitionGeneric',
+            type: 'CURRENT_USER_TODOS',
+          },
+          {
+            __typename: 'WorkItemWidgetDefinitionGeneric',
+            type: 'DESCRIPTION',
+          },
+          {
+            __typename: 'WorkItemWidgetDefinitionGeneric',
+            type: 'HEALTH_STATUS',
+          },
+          {
+            __typename: 'WorkItemWidgetDefinitionHierarchy',
+            type: 'HIERARCHY',
+            allowedChildTypes: {
+              __typename: 'WorkItemTypeConnection',
+              nodes: [
+                {
+                  __typename: 'WorkItemType',
+                  id: 'gid://gitlab/WorkItems::Type/8',
+                  name: 'Epic',
+                },
+                {
+                  __typename: 'WorkItemType',
+                  id: 'gid://gitlab/WorkItems::Type/1',
+                  name: 'Issue',
+                },
+              ],
+            },
+          },
+          {
+            __typename: 'WorkItemWidgetDefinitionLabels',
+            type: 'LABELS',
+            allowsScopedLabels: true,
+          },
+          {
+            __typename: 'WorkItemWidgetDefinitionGeneric',
+            type: 'LINKED_ITEMS',
+          },
+          {
+            __typename: 'WorkItemWidgetDefinitionGeneric',
+            type: 'NOTES',
+          },
+          {
+            __typename: 'WorkItemWidgetDefinitionGeneric',
+            type: 'NOTIFICATIONS',
+          },
+          {
+            __typename: 'WorkItemWidgetDefinitionGeneric',
+            type: 'PARTICIPANTS',
+          },
+          {
+            __typename: 'WorkItemWidgetDefinitionGeneric',
+            type: 'START_AND_DUE_DATE',
+          },
+          {
+            __typename: 'WorkItemWidgetDefinitionGeneric',
+            type: 'STATUS',
+          },
+          {
+            __typename: 'WorkItemWidgetDefinitionGeneric',
+            type: 'TIME_TRACKING',
+          },
+          {
+            __typename: 'WorkItemWidgetDefinitionWeight',
+            type: 'WEIGHT',
+            editable: false,
+            rollUp: true,
+          },
+        ],
+        'EPIC',
+        'gid://gitlab/WorkItems::Type/8 ',
+        'issue-type-epic',
       );
 
-      localStorage.setItem(
-        `autosave/new-gitlab-org-widgets-draft`,
-        JSON.stringify(getWorkItemWidgets(mockCreateWorkItemDraftData)),
-      );
-    });
-
-    afterEach(() => {
-      window.location = originalWindowLocation;
-    });
-
-    it('updates cache from localstorage to save cache data', async () => {
-      window.location.search = '';
-      await setNewWorkItemCache(mockNewWorkItemCache);
       await waitForPromises();
 
       expect(mockWriteQuery).toHaveBeenCalledWith(
         expect.objectContaining({
-          data: expect.objectContaining({
-            workspace: expect.objectContaining({
-              workItem: expect.objectContaining({
-                title: mockCreateWorkItemDraftData.workspace.workItem.title,
-                widgets: expect.arrayContaining(restoredDraftDataWidgets),
-              }),
-            }),
-          }),
+          data: draftData,
         }),
       );
-    });
-
-    it.each`
-      description                         | locationSearchString          | expectedTitle                                           | expectedWidgets
-      ${'restores cache with empty form'} | ${'?vulnerability_id=1'}      | ${''}                                                   | ${restoredDraftDataWidgetsEmpty}
-      ${'restores cache with empty form'} | ${'?discussion_to_resolve=1'} | ${''}                                                   | ${restoredDraftDataWidgetsEmpty}
-      ${'restores cache with draft'}      | ${'?type=ISSUE'}              | ${mockCreateWorkItemDraftData.workspace.workItem.title} | ${restoredDraftDataWidgets}
-    `(
-      '$description when URL params include $locationSearchString',
-      async ({ locationSearchString, expectedTitle, expectedWidgets }) => {
-        window.location.search = locationSearchString;
-        await setNewWorkItemCache(mockNewWorkItemCache);
-        await waitForPromises();
-
-        expect(mockWriteQuery).toHaveBeenCalledWith(
-          expect.objectContaining({
-            data: expect.objectContaining({
-              workspace: expect.objectContaining({
-                workItem: expect.objectContaining({
-                  title: expectedTitle,
-                  widgets: expect.arrayContaining(expectedWidgets),
-                }),
-              }),
-            }),
-          }),
-        );
-      },
-    );
-  });
-
-  describe('updateCacheAfterCreatingNote', () => {
-    const findDiscussions = ({ workspace }) =>
-      findNotesWidget(workspace.workItem).discussions.nodes;
-
-    it('adds a new discussion to the notes widget', () => {
-      const currentNotes = mockWorkItemNotesByIidResponse.data;
-      const newNote = createWorkItemNoteResponse().data.createNote.note;
-
-      expect(findDiscussions(currentNotes)).toHaveLength(3);
-
-      const updatedNotes = updateCacheAfterCreatingNote(currentNotes, newNote);
-
-      expect(findDiscussions(updatedNotes)).toHaveLength(4);
-      expect(findDiscussions(updatedNotes).at(-1)).toBe(newNote.discussion);
-    });
-
-    it('does not modify notes widget when newNote is undefined', () => {
-      const currentNotes = mockWorkItemNotesByIidResponse.data;
-      const newNote = undefined;
-
-      expect(findDiscussions(currentNotes)).toHaveLength(3);
-
-      const updatedNotes = updateCacheAfterCreatingNote(currentNotes, newNote);
-
-      expect(findDiscussions(updatedNotes)).toHaveLength(3);
-    });
-
-    it('does not add duplicate discussions', () => {
-      const currentNotes = cloneDeep(mockWorkItemNotesByIidResponse.data);
-      const newNote = createWorkItemNoteResponse().data.createNote.note;
-      findDiscussions(currentNotes).push(newNote.discussion);
-
-      expect(findDiscussions(currentNotes)).toHaveLength(4);
-
-      const updatedNotes = updateCacheAfterCreatingNote(currentNotes, newNote);
-
-      expect(findDiscussions(updatedNotes)).toHaveLength(4);
     });
   });
 
@@ -360,7 +461,7 @@ describe('work items graphql cache utils', () => {
     const workItemType = 'Task';
 
     const getCounts = (data) =>
-      findHierarchyWidget(data.workItem).rolledUpCountsByType.find(
+      findHierarchyWidgets(data.workItem.widgets).rolledUpCountsByType.find(
         (i) => i.workItemType.name === workItemType,
       );
 

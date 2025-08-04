@@ -39,7 +39,7 @@ RSpec.describe 'Merge requests > User mass updates', :js, feature_category: :cod
         visit project_merge_requests_path(project, state: 'closed')
       end
 
-      it 'reopens merge request', :js, quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/524140' do
+      it 'reopens merge request', :js do
         change_status('Open')
 
         expect(page).to have_selector('.merge-request', count: 0)
@@ -51,7 +51,7 @@ RSpec.describe 'Merge requests > User mass updates', :js, feature_category: :cod
 
       click_button 'Bulk edit'
 
-      expect(page).not_to have_button 'Select state'
+      expect(page).not_to have_button 'Select status'
     end
   end
 
@@ -115,7 +115,7 @@ RSpec.describe 'Merge requests > User mass updates', :js, feature_category: :cod
   def change_status(text)
     click_button 'Bulk edit'
     check 'Select all'
-    select_from_listbox(text, from: 'Select state')
+    select_from_listbox(text, from: 'Select status')
     click_update_merge_requests_button
   end
 

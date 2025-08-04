@@ -108,6 +108,7 @@ export default {
   },
   data() {
     return {
+      initialRender: true,
       recentSearchesPromise: null,
       recentSearches: [],
       filterValue: this.initialFilterValue,
@@ -154,9 +155,7 @@ export default {
           // Only include non-string history items (discard items from legacy search)
           if (typeof item !== 'string') {
             const sanitizedItem = uniqueTokens(item);
-            const itemString = sanitizedItem
-              .map((token) => `${token.type}${token.value.operator}${token.value.data}`)
-              .join('');
+            const itemString = JSON.stringify(sanitizedItem);
             // Only include items which aren't already part of history
             if (!knownItems.includes(itemString)) {
               historyItems.push(sanitizedItem);
@@ -399,24 +398,17 @@ export default {
         </template>
       </gl-filtered-search>
     </div>
-    <div
-      :class="{
-        'gl-flex gl-items-center gl-justify-between gl-gap-3': $scopedSlots['user-preference'],
-      }"
-    >
-      <slot name="user-preference"></slot>
-      <gl-sorting
-        v-if="selectedSortOption"
-        :sort-options="transformedSortOptions"
-        :sort-by="sortById"
-        :is-ascending="sortDirectionAscending"
-        class="sort-dropdown-container gl-w-full sm:!gl-m-0 sm:gl-w-auto"
-        dropdown-toggle-class="gl-grow"
-        dropdown-class="gl-grow"
-        sort-direction-toggle-class="!gl-shrink !gl-grow-0"
-        @sortByChange="handleSortByChange"
-        @sortDirectionChange="handleSortDirectionChange"
-      />
-    </div>
+    <gl-sorting
+      v-if="selectedSortOption"
+      :sort-options="transformedSortOptions"
+      :sort-by="sortById"
+      :is-ascending="sortDirectionAscending"
+      class="sort-dropdown-container gl-w-full sm:!gl-m-0 sm:gl-w-auto"
+      dropdown-class="gl-grow"
+      dropdown-toggle-class="gl-grow"
+      sort-direction-toggle-class="!gl-shrink !gl-grow-0"
+      @sortByChange="handleSortByChange"
+      @sortDirectionChange="handleSortDirectionChange"
+    />
   </div>
 </template>

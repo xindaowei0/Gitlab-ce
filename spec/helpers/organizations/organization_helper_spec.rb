@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Organizations::OrganizationHelper, feature_category: :organization do
+RSpec.describe Organizations::OrganizationHelper, feature_category: :cell do
   include Devise::Test::ControllerHelpers
 
   let_it_be(:user) { build_stubbed(:user, organization_groups_projects_sort: 'name_asc') }
@@ -158,10 +158,11 @@ RSpec.describe Organizations::OrganizationHelper, feature_category: :organizatio
           'groups_and_projects_organization_path' => '/-/organizations/default/groups_and_projects',
           'users_organization_path' => '/-/organizations/default/users',
           'new_group_path' => '/-/organizations/default/groups/new',
+          'groups_path' => '/-/organizations/default/groups',
           'new_project_path' => '/projects/new',
           'association_counts' => stubbed_results,
           'organization_groups_projects_sort' => 'name_asc',
-          'organization_groups_projects_display' => 'groups'
+          'organization_groups_projects_display' => 'projects'
         }
       )
     end
@@ -201,11 +202,12 @@ RSpec.describe Organizations::OrganizationHelper, feature_category: :organizatio
         {
           'organization_gid' => 'gid://gitlab/Organizations::Organization/1',
           'new_group_path' => '/-/organizations/default/groups/new',
+          'groups_path' => '/-/organizations/default/groups',
           'new_project_path' => '/projects/new',
           'organization_groups_projects_sort' => 'name_asc',
-          'organization_groups_projects_display' => 'groups',
+          'organization_groups_projects_display' => 'projects',
           'user_preference_sort' => 'name_asc',
-          'user_preference_display' => 'groups'
+          'user_preference_display' => 'projects'
         }
       )
     end
@@ -224,6 +226,19 @@ RSpec.describe Organizations::OrganizationHelper, feature_category: :organizatio
           'organizations_path' => '/-/organizations',
           'root_url' => 'http://test.host/',
           'preview_markdown_path' => '/-/organizations/preview_markdown'
+        }
+      )
+    end
+  end
+
+  describe '#home_organization_setting_app_data' do
+    it 'returns expected json' do
+      current_user = build_stubbed(:user)
+      allow(helper).to receive(:current_user).and_return(current_user)
+
+      expect(Gitlab::Json.parse(helper.home_organization_setting_app_data)).to eq(
+        {
+          'initial_selection' => current_user.user_preference.home_organization_id
         }
       )
     end
@@ -286,17 +301,6 @@ RSpec.describe Organizations::OrganizationHelper, feature_category: :organizatio
         }
       )
     end
-
-    context 'with private organization' do
-      let_it_be(:organization) { build_stubbed(:organization, :private) }
-
-      it 'returns correct available_visibility_levels' do
-        app_data = helper.organization_groups_new_app_data(organization)
-        available_visibility_levels = Gitlab::Json.parse(app_data)['available_visibility_levels']
-
-        expect(available_visibility_levels).to contain_exactly(Gitlab::VisibilityLevel::PRIVATE)
-      end
-    end
   end
 
   describe '#organization_groups_edit_app_data' do
@@ -326,18 +330,6 @@ RSpec.describe Organizations::OrganizationHelper, feature_category: :organizatio
           'path_pattern' => Gitlab::PathRegex::NAMESPACE_FORMAT_REGEX_JS
         }
       )
-    end
-
-    context 'with private organization' do
-      let_it_be(:organization) { build_stubbed(:organization, :private) }
-      let_it_be(:group) { build_stubbed(:group, organization: organization) }
-
-      it 'returns correct available_visibility_levels' do
-        app_data = helper.organization_groups_edit_app_data(organization, group)
-        available_visibility_levels = Gitlab::Json.parse(app_data)['available_visibility_levels']
-
-        expect(available_visibility_levels).to contain_exactly(Gitlab::VisibilityLevel::PRIVATE)
-      end
     end
   end
 
@@ -404,30 +396,6 @@ RSpec.describe Organizations::OrganizationHelper, feature_category: :organizatio
           'organization_activity_all_event' => EventFilter::ALL
         }
       )
-    end
-  end
-
-  describe '#available_visibility_levels_for_group' do
-    context 'with public organization' do
-      let_it_be(:organization) { build(:organization, :public) }
-
-      it 'returns all the visibility levels' do
-        expect(helper.send(:available_visibility_levels_for_group, organization)).to contain_exactly(
-          Gitlab::VisibilityLevel::PRIVATE,
-          Gitlab::VisibilityLevel::INTERNAL,
-          Gitlab::VisibilityLevel::PUBLIC
-        )
-      end
-    end
-
-    context 'with private organization' do
-      let_it_be(:organization) { build(:organization, :private) }
-
-      it 'returns only private visibility level' do
-        expect(helper.send(:available_visibility_levels_for_group, organization)).to contain_exactly(
-          Gitlab::VisibilityLevel::PRIVATE
-        )
-      end
     end
   end
 end

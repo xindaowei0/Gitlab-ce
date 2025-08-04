@@ -12,7 +12,6 @@ RSpec.describe 'Project navbar', :with_license, :js, feature_category: :groups_a
   let_it_be(:project) { create(:project, :repository, namespace: user.namespace) }
 
   before do
-    stub_feature_flags(hide_incident_management_features: false)
     sign_in(user)
 
     stub_config(registry: { enabled: false })
@@ -21,7 +20,7 @@ RSpec.describe 'Project navbar', :with_license, :js, feature_category: :groups_a
     insert_infrastructure_google_cloud_nav
     insert_infrastructure_aws_nav
     project.update!(service_desk_enabled: true)
-    allow(::ServiceDesk).to receive(:supported?).and_return(true)
+    allow(Gitlab::ServiceDesk).to receive(:supported?).and_return(true)
   end
 
   it_behaves_like 'verified navigation bar' do

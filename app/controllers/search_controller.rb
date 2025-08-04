@@ -2,7 +2,6 @@
 
 class SearchController < ApplicationController
   include ControllerWithCrossProjectAccessCheck
-  include SafeFormatHelper
   include SearchHelper
   include ProductAnalyticsTracking
   include Gitlab::InternalEventsTracking
@@ -62,8 +61,6 @@ class SearchController < ApplicationController
       current_user: current_user
     ).fabricate!
 
-    @scope = @search_service_presenter.scope
-    @search_type = search_type
     return unless search_term_valid? && search_type_valid?
 
     return if check_single_commit_result?
@@ -72,6 +69,8 @@ class SearchController < ApplicationController
     @sort = params[:sort] || default_sort
 
     @search_level = @search_service_presenter.level
+    @search_type = search_type
+    @scope = @search_service_presenter.scope
 
     # separate following lines to method that is conditionally triggered when not zoekt multi-result search
     haml_search_results unless multi_match?(scope: @scope, search_type: search_type)
@@ -140,12 +139,8 @@ class SearchController < ApplicationController
   def authenticate?
     return false if action_name == 'opensearch'
     return true if public_visibility_restricted?
-
-    if search_service.global_search? && ::Gitlab::CurrentSettings.global_search_block_anonymous_searches_enabled?
-      return true
-    end
-
-    return true unless ::Gitlab::CurrentSettings.anonymous_searches_allowed?
+    return true if search_service.global_search? && ::Feature.enabled?(:block_anonymous_global_searches, type: :ops)
+    return true if ::Feature.disabled?(:allow_anonymous_searches, type: :ops)
 
     false
   end
@@ -188,9 +183,9 @@ class SearchController < ApplicationController
     return if params[:scope] == 'blobs'
     return unless params[:search].present?
 
-    return unless CODE_SEARCH_LITERALS.any? { |literal| literal.in? params[:search] }
-
-    redirect_to search_path(safe_params.except(:controller, :action).merge(scope: 'blobs'))
+    if CODE_SEARCH_LITERALS.any? { |literal| literal.in? params[:search] }
+      redirect_to search_path(safe_params.except(:controller, :action).merge(scope: 'blobs'))
+    end
   end
 
   # overridden in EE
@@ -237,15 +232,14 @@ class SearchController < ApplicationController
     return false unless commit.present?
 
     link = search_path(safe_params.merge(force_search_results: true))
-    search_link = helpers.link_to('', link)
-
-    flash[:notice] = safe_format(
+    flash[:notice] = ERB::Util.html_escape(
       _(
         "You have been redirected to the only result; " \
           "see the %{a_start}search results%{a_end} instead."
-      ),
-      tag_pair(search_link, :a_start, :a_end)
-    )
+      )
+    ) % {
+      a_start: "<a href=\"#{link}\"><u>".html_safe, a_end: '</u></a>'.html_safe
+    }
     redirect_to project_commit_path(@project, commit)
 
     true
@@ -266,12 +260,10 @@ class SearchController < ApplicationController
     payload[:metadata] ||= {}
     payload[:metadata].merge!(payload_metadata)
 
-    return unless search_service.abuse_detected?
-
-    payload[:metadata]['abuse.confidence'] = Gitlab::Abuse.confidence(:certain)
-    payload[:metadata]['abuse.messages'] = search_service.abuse_messages
-  rescue ActiveRecord::QueryCanceled # rubocop:disable Database/RescueQueryCanceled -- Safetynet on timeout during instrumentation
-    payload
+    if search_service.abuse_detected?
+      payload[:metadata]['abuse.confidence'] = Gitlab::Abuse.confidence(:certain)
+      payload[:metadata]['abuse.messages'] = search_service.abuse_messages
+    end
   end
 
   def payload_metadata
@@ -283,6 +275,7 @@ class SearchController < ApplicationController
       metadata['meta.search.filters.confidential'] = filter_params[:confidential]
       metadata['meta.search.filters.state'] = filter_params[:state]
       metadata['meta.search.force_search_results'] = params[:force_search_results]
+      metadata['meta.search.project_ids'] = params[:project_ids]
       metadata['meta.search.filters.language'] = filter_params[:language]
       metadata['meta.search.type'] = @search_type if @search_type.present?
       metadata['meta.search.level'] = @search_level if @search_level.present?

@@ -9,7 +9,7 @@ import EnvironmentsBlock from '~/ci/job_details/components/environments_block.vu
 import ErasedBlock from '~/ci/job_details/components/erased_block.vue';
 import JobApp from '~/ci/job_details/job_app.vue';
 import JobLog from '~/ci/job_details/components/log/log.vue';
-import JobLogTopBar from '~/ci/job_details/components/job_log_top_bar.vue';
+import JobLogTopBar from 'ee_else_ce/ci/job_details/components/job_log_top_bar.vue';
 import Sidebar from '~/ci/job_details/components/sidebar/sidebar.vue';
 import StuckBlock from '~/ci/job_details/components/stuck_block.vue';
 import UnmetPrerequisitesBlock from '~/ci/job_details/components/unmet_prerequisites_block.vue';
@@ -42,23 +42,23 @@ describe('Job App', () => {
     subscriptionsMoreMinutesUrl: 'https://customers.gitlab.com/buy_pipeline_minutes',
   };
 
-  const createComponent = (abilities = {}) => {
+  const createComponent = () => {
     wrapper = shallowMountExtended(JobApp, {
       propsData: { ...props },
       store,
       provide: {
-        glAbilities: { troubleshootJobWithAi: false, ...abilities },
+        glAbilities: { troubleshootJobWithAi: false },
       },
     });
   };
 
-  const setupAndMount = async ({ jobData = {}, jobLogData = {}, abilities = {} } = {}) => {
+  const setupAndMount = async ({ jobData = {}, jobLogData = {} } = {}) => {
     mock.onGet(initSettings.jobEndpoint).replyOnce(HTTP_STATUS_OK, { ...job, ...jobData });
     mock.onGet(initSettings.logEndpoint).reply(HTTP_STATUS_OK, jobLogData);
 
     const asyncInit = store.dispatch('init', initSettings);
 
-    createComponent(abilities);
+    createComponent();
 
     await asyncInit;
     jest.runOnlyPendingTimers();
@@ -78,7 +78,6 @@ describe('Job App', () => {
 
   const findJobContent = () => wrapper.findByTestId('job-content');
   const findArchivedJob = () => wrapper.findByTestId('archived-job');
-  const findStickyFooter = () => wrapper.findByTestId('rca-bar-component');
 
   beforeEach(() => {
     mock = new MockAdapter(axios);
@@ -189,45 +188,6 @@ describe('Job App', () => {
           },
         }).then(() => {
           expect(findFailedJobComponent().exists()).toBe(true);
-        }));
-    });
-
-    describe('sticky footer', () => {
-      it('does not display the sticky footer if troubleshootJobWithAi is false', () =>
-        setupAndMount({
-          jobData: {
-            status: {
-              group: 'failed',
-              icon: 'status_failed',
-            },
-            has_trace: true,
-            runners: {
-              available: true,
-            },
-            tags: [],
-          },
-        }).then(() => {
-          expect(findStickyFooter().exists()).toBe(false);
-        }));
-
-      it('displays the sticky footer if troubleshootJobWithAi is true', () =>
-        setupAndMount({
-          jobData: {
-            status: {
-              group: 'failed',
-              icon: 'status_failed',
-            },
-            has_trace: true,
-            runners: {
-              available: true,
-            },
-            tags: [],
-          },
-          abilities: {
-            troubleshootJobWithAi: true,
-          },
-        }).then(() => {
-          expect(findStickyFooter().exists()).toBe(true);
         }));
     });
 

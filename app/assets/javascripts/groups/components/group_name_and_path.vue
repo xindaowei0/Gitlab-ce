@@ -34,7 +34,7 @@ export default {
   i18n: {
     inputs: {
       name: {
-        placeholder: __('My group'),
+        placeholder: __('My awesome group'),
         description: s__(
           'Groups|Must start with letter, digit, emoji, or underscore. Can also contain periods, dashes, spaces, and parentheses.',
         ),
@@ -54,7 +54,7 @@ export default {
         validFeedback: s__('Groups|Group path is available.'),
       },
     },
-    apiLoadingMessage: s__('Groups|Checking group URL availability…'),
+    apiLoadingMessage: s__('Groups|Checking group URL availability...'),
     apiErrorMessage: __(
       'An error occurred while checking group path. Please refresh and try again.',
     ),

@@ -5,27 +5,12 @@ require "digest"
 module QA
   module Tools
     module Ci
-      # Pipeline creator class is responsible for creating child pipeline definitions
-      #   of functional e2e tests dynamically. It relies on all child pipelines having the same structure where
-      #   each pipeline will have a set of jobs running functional e2e tests. Dynamic scaling feature requires
-      #   mapping between scenario classes and job names to exist. It also uses knapsack reports for test runtime
-      #   data which is then used to calculate total runtime of particular functional e2e scenario class.
-      #
-      # Class support additional creation of other types of pipelines that will skip any runtime based dynamic logic.
-      # This is useful to still retain functionality to create a noop pipeline when needed and might be otherwise hard
-      #   to implement with pure gitlab CI rules.
-      #
       class PipelineCreator
-        # Supported functional e2e pipeline types that will be generated using dynamic scaling features
+        # Supported pipeline types
         # These are only values permitted in scenario class pipeline mappings
         #
         # @return [Array]
-        FUNCTIONAL_E2E_PIPELINE_TYPES = %i[test_on_cng test_on_gdk test_on_omnibus test_on_omnibus_nightly].freeze
-
-        # Additional pipeline types that will be created by simply copying pipeline definition without applying
-        #   dynamic scaling logic
-        # @return [Array]
-        NON_FUNCTIONAL_PIPELINE_TYPES = %i[performance_on_cng].freeze
+        SUPPORTED_PIPELINES = %i[test_on_cng test_on_gdk test_on_omnibus test_on_omnibus_nightly].freeze
 
         # Runtime target in seconds for test run within single job
         #
@@ -40,7 +25,7 @@ module QA
         # @return [Hash]
         RUNTIME_COEFFICIENT = {
           test_on_cng: 0.7, # cng supports parallel_tests, so less jobs are needed to retain target runtime
-          test_on_gdk: 0.8, # gdk supports parallel_tests but is in general slower than other environments
+          test_on_gdk: 1.0,
           test_on_omnibus: 1.0,
           test_on_omnibus_nightly: 1.0
         }.freeze
@@ -52,8 +37,8 @@ module QA
         # @param pipeline_path [String]
         # @param logger [Logger]
         # @return [void]
-        def self.create_noop(pipeline_path: "tmp", logger: Runtime::Logger.logger, reason: nil)
-          new([], pipeline_path: pipeline_path, logger: logger).create_noop(reason: reason)
+        def self.create_noop(pipeline_path: "tmp", logger: Runtime::Logger.logger)
+          new([], pipeline_path: pipeline_path, logger: logger).create_noop
         end
 
         # @param tests [Array] specific tests to run
@@ -68,39 +53,22 @@ module QA
           @logger = logger
         end
 
-        # Generate functional E2E test pipelines yaml files
-        #
-        # @param pipeline_types [Array] pipeline types to generate
-        # @return [void]
-        def create(pipeline_types = FUNCTIONAL_E2E_PIPELINE_TYPES)
-          unless (pipeline_types - FUNCTIONAL_E2E_PIPELINE_TYPES).empty?
-            raise(ArgumentError, "Unsupported pipeline type filter set!")
-          end
-
-          create_pipeline_definition_files(updated_pipeline_definitions(pipeline_types))
-        end
-
-        # Generate non functional E2E test pipeline yaml files
+        # Generate E2E test pipelines yaml files
         #
         # @return [void]
-        def create_non_functional
-          base_variables = base_pipeline_variables.map { |k, v| "  #{k}: \"#{v}\"" }.join("\n")
-          definitions = non_functional_test_pipeline_definitions.transform_values do |yml|
-            "#{yml}\nvariables:\n#{base_variables}"
+        def create
+          updated_pipeline_definitions.each do |type, yaml|
+            file_name = generated_yml_file_name(type)
+            File.write(file_name, "#{yaml}\n#{variables_section}\n")
+            logger.info("Pipeline definition file created: '#{file_name}'")
           end
-
-          create_pipeline_definition_files(definitions)
         end
 
         # Create noop pipeline definitions for each supported pipeline type
         #
         # @return [void]
-        def create_noop(reason: nil)
-          noop_yml = noop_pipeline_yml(reason || "no-op run, nothing will be executed!")
-
-          (FUNCTIONAL_E2E_PIPELINE_TYPES + NON_FUNCTIONAL_PIPELINE_TYPES).each do |type|
-            File.write(generated_yml_file_name(type), noop_yml)
-          end
+        def create_noop
+          SUPPORTED_PIPELINES.each { |type| FileUtils.cp(noop_pipeline, generated_yml_file_name(type)) }
           logger.info("Created noop pipeline definitions for all E2E test pipelines")
         end
 
@@ -125,11 +93,11 @@ module QA
           @project_root ||= File.expand_path("../", Runtime::Path.qa_root)
         end
 
-        # Content of noop pipeline definition file
+        # Path to noop pipeline definition file
         #
         # @return [String]
         def noop_pipeline
-          @noop_pipeline ||= File.read(File.join(project_root, ".gitlab", "ci", "_skip.yml"))
+          @noop_pipeline ||= File.join(File.join(project_root, ".gitlab", "ci"), "_skip.yml")
         end
 
         # Path for ci configuration files
@@ -143,20 +111,11 @@ module QA
                              end
         end
 
-        # Functional test pipeline definitions
+        # Pipeline definitions
         #
         # @return [Hash<Symbol, String>]
-        def functional_pipeline_definitions
-          @functional_pipeline_definitions ||= FUNCTIONAL_E2E_PIPELINE_TYPES.index_with do |pipeline_type|
-            File.read(File.join(ci_files_path, pipeline_type.to_s.tr("_", "-"), "main.gitlab-ci.yml"))
-          end
-        end
-
-        # Non functional test pipeline definitions
-        #
-        # @return [Hash<Symbol, String>]
-        def non_functional_test_pipeline_definitions
-          @non_functional_test_pipeline_definitions ||= NON_FUNCTIONAL_PIPELINE_TYPES.index_with do |pipeline_type|
+        def pipeline_definitions
+          @pipeline_definitions ||= SUPPORTED_PIPELINES.index_with do |pipeline_type|
             File.read(File.join(ci_files_path, pipeline_type.to_s.tr("_", "-"), "main.gitlab-ci.yml"))
           end
         end
@@ -183,31 +142,20 @@ module QA
           @scenario_examples ||= ScenarioExamples.fetch(tests)
         end
 
-        # Base variables included in all pipeline types
-        #
-        # @return [Hash]
-        def base_pipeline_variables
-          @base_pipeline_variables ||= begin
-            ruby_version = File.read(File.join(project_root, ".ruby-version")).strip
-
-            {
-              "RUBY_VERSION" => ENV["RUBY_VERSION"] || ruby_version,
-              "GITLAB_SEMVER_VERSION" => File.read(File.join(project_root, "VERSION")),
-              "FEATURE_FLAGS" => env["QA_FEATURE_FLAGS"]
-            }.compact
-          end
-        end
-
         # Additional variables section for generated pipeline
         #
         # @return [String]
         def variables_section
           @pipeline_variables ||= "variables:\n".then do |variables|
+            qa_cache_digest = Digest::MD5.file("Gemfile.lock").hexdigest # rubocop:disable Fips/MD5 -- CI specific digest does not require FIPS compliance
+            ruby_version = File.read(File.join(project_root, ".ruby-version")).strip
             vars = {
-              **base_pipeline_variables,
+              "GITLAB_SEMVER_VERSION" => File.read(File.join(project_root, "VERSION")),
+              "GITLAB_QA_CACHE_KEY" => "qa-e2e-ruby-#{ENV['RUBY_VERSION'] || ruby_version}-#{qa_cache_digest}",
+              "FEATURE_FLAGS" => env["QA_FEATURE_FLAGS"],
               # QA_SUITES is only used by test-on-omnibus due to pipeline being reusable in external projects
               "QA_SUITES" => executable_qa_suites,
-              "QA_TESTS" => tests&.join(" ")
+              "QA_TESTS" => tests.any? ? tests.join(" ") : nil
             }.filter_map { |k, v| "  #{k}: \"#{v}\"" unless v.blank? }.join("\n")
 
             "#{variables}#{vars}"
@@ -244,18 +192,6 @@ module QA
             end
         end
 
-        # Create pipeline definition files
-        #
-        # @param definitions [Hash<Symbol, String>]
-        # @return [void]
-        def create_pipeline_definition_files(definitions)
-          definitions.each do |type, yaml|
-            file_name = generated_yml_file_name(type)
-            File.write(file_name, yaml)
-            logger.info("Pipeline definition file created: '#{file_name}'")
-          end
-        end
-
         # Pipeline job runtimes
         #
         # Hash with pipeline type as key and array of runtimes for each job running within that pipeline
@@ -264,7 +200,7 @@ module QA
         def pipeline_job_runtimes
           scenario_runtimes.each_with_object(Hash.new { |hsh, key| hsh[key] = [] }) do |(scenario, runtime), runtimes|
             scenario.pipeline_mapping.each do |pipeline_type, jobs|
-              unless FUNCTIONAL_E2E_PIPELINE_TYPES.include?(pipeline_type)
+              unless SUPPORTED_PIPELINES.include?(pipeline_type)
                 raise "Scenario class '#{scenario}' contains unsupported pipeline type '#{pipeline_type}'"
               end
 
@@ -275,25 +211,15 @@ module QA
 
         # Updated pipeline yml files
         #
-        # @param pipeline_types [Array<Symbol>]
         # @return [Hash<Symbol, String>]
-        def updated_pipeline_definitions(pipeline_types)
+        def updated_pipeline_definitions
           pipeline_job_runtimes.each_with_object({}) do |(pipeline_type, jobs), definitions|
-            next unless pipeline_types.include?(pipeline_type)
-
             logger.info("Processing pipeline '#{pipeline_type}'")
-            zero_runtime = jobs.all? { |job| job[:runtime] == 0 }
-            if zero_runtime
-              logger.info("  All jobs have zero runtime, creating 'no-op' pipeline")
-              next definitions[pipeline_type] = noop_pipeline_yml("no-op run, pipeline has no executable tests")
-            end
-
-            pipeline = jobs.reduce(functional_pipeline_definitions[pipeline_type]) do |pipeline_yml, job|
+            definitions[pipeline_type] = jobs.reduce(pipeline_definitions[pipeline_type]) do |pipeline_yml, job|
               runtime_min = (job[:runtime] / 60).ceil
               logger.info("  Updating '#{job[:name]}' job based on total runtime of '#{runtime_min}' minutes")
               updated_job(job[:name], job[:runtime], pipeline_yml, pipeline_type)
             end
-            definitions[pipeline_type] = "#{pipeline}\n#{variables_section}"
           end
         end
 
@@ -360,19 +286,6 @@ module QA
         # @return [Integer]
         def calculate_parallel_jobs_count(job_runtime, pipeline_type)
           (job_runtime / TEST_RUNTIME_TARGET * RUNTIME_COEFFICIENT.fetch(pipeline_type, 1.0)).ceil
-        end
-
-        # No-op pipeline yml with skip reason message
-        #
-        # @param reason [String]
-        # @return [String]
-        def noop_pipeline_yml(reason)
-          <<~YML
-            variables:
-              SKIP_MESSAGE: "#{reason}"
-
-            #{noop_pipeline}
-          YML
         end
       end
     end

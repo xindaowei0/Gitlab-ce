@@ -160,7 +160,7 @@
 
   [class^='skeleton-line-'] {
     position: relative;
-    @apply gl-bg-strong;
+    background-color: $gray-50;
     height: 10px;
     overflow: hidden;
 

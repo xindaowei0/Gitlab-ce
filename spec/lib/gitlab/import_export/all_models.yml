@@ -10,6 +10,7 @@ issues:
 - milestone
 - iteration
 - work_item_type
+- correct_work_item_type
 - notes
 - resource_label_events
 - resource_weight_events
@@ -83,8 +84,6 @@ issues:
 - observability_metrics
 - observability_logs
 - observability_traces
-- dates_source
-- current_status
 work_item_type:
 - issues
 - namespace
@@ -94,7 +93,6 @@ work_item_type:
 - parent_restrictions
 - allowed_child_types_by_name
 - allowed_parent_types_by_name
-- user_preferences
 events:
 - author
 - project
@@ -256,9 +254,6 @@ merge_requests:
 - approver_users
 - approver_groups
 - approved_by_users
-- v2_approval_rules
-- v2_approval_rules_projects
-- v2_approval_rules_merge_requests
 - draft_notes
 - merge_train_car
 - blocks_as_blocker
@@ -286,8 +281,6 @@ merge_requests:
 - scan_result_policy_reads_through_approval_rules
 - running_scan_result_policy_violations
 - failed_scan_result_policy_violations
-- approval_metrics
-- approval_policy_merge_request_bypass_events
 external_pull_requests:
 - project
 merge_request_diff:
@@ -300,7 +293,6 @@ merge_request_diff_commits:
 - merge_request_diff
 - commit_author
 - committer
-- merge_request_commits_metadata
 merge_request_diff_detail:
 - merge_request_diff
 merge_request_diff_files:
@@ -329,6 +321,7 @@ ci_pipelines: &pipeline_definition
 - bridges
 - processables
 - generic_commit_statuses
+- trigger_requests
 - trigger
 - variables
 - auto_canceled_by
@@ -348,7 +341,6 @@ ci_pipelines: &pipeline_definition
 - external_pull_request
 - deployments
 - environments
-- job_environments
 - chat_data
 - source_pipeline
 - ref_status
@@ -384,7 +376,6 @@ ci_pipelines: &pipeline_definition
 - pipeline_metadata
 - build_execution_configs
 - project_mirror
-- workload
 pipeline_metadata:
 - project
 - pipeline
@@ -423,17 +414,15 @@ builds:
 - resource_group
 - metadata
 - runner
-- trigger
+- trigger_request
 - erased_by
 - deployment
-- job_environment
 - pending_state
 - queuing_entry
 - runtime_metadata
 - trace_chunks
 - report_results
 - namespace
-- inputs
 - job_artifacts
 - job_variables
 - sourced_pipelines
@@ -469,8 +458,6 @@ builds:
 - job_artifacts_cyclonedx
 - job_artifacts_requirements_v2
 - job_artifacts_repository_xray
-- job_definition
-- job_definition_instance
 - runner_manager
 - runner_manager_build
 - runner_session
@@ -496,16 +483,13 @@ bridges:
 - pipeline
 - auto_canceled_by
 - ci_stage
-- job_definition
-- job_definition_instance
 - needs
 - resource
 - sourced_pipeline
 - deployment
-- job_environment
 - resource_group
 - metadata
-- trigger
+- trigger_request
 - downstream_pipeline
 - upstream_pipeline
 generic_commit_statuses:
@@ -518,6 +502,7 @@ variables:
 - project
 triggers:
 - project
+- trigger_requests
 - owner
 pipeline_schedules:
 - project
@@ -525,7 +510,6 @@ pipeline_schedules:
 - pipelines
 - last_pipeline
 - variables
-- inputs
 pipeline_schedule:
 - pipelines
 pipeline_schedule_variables:
@@ -559,7 +543,6 @@ protected_branches:
 - external_status_checks
 - required_code_owners_sections
 - squash_option
-- merge_request_approval_setting
 protected_tags:
 - project
 - create_access_levels
@@ -577,18 +560,15 @@ create_access_levels:
 - protected_tag
 - group
 - deploy_key
-squash_option:
-- protected_branch
 container_repositories:
 - project
 - name
 project:
-- instance_runner_monthly_usages
-- hosted_runner_monthly_usages
 - catalog_resource
 - catalog_resource_sync_events
 - catalog_resource_versions
 - ci_components
+- ci_component_usages
 - ci_component_last_usages
 - external_status_checks
 - base_tags
@@ -601,7 +581,6 @@ project:
 - ci_access_project_authorizations
 - cluster_project
 - workspaces
-- workspace_agentk_states
 - creator
 - cycle_analytics_stages
 - value_streams
@@ -628,7 +607,6 @@ project:
 - alert_hooks_integrations
 - incident_hooks_integrations
 - vulnerability_hooks_integrations
-- ready_active_context_code_repository
 - apple_app_store_integration
 - google_cloud_platform_artifact_registry_integration
 - google_cloud_platform_workload_identity_federation_integration
@@ -676,7 +654,6 @@ project:
 - ewm_integration
 - clickup_integration
 - external_wiki_integration
-- linear_integration
 - mock_ci_integration
 - mock_monitoring_integration
 - squash_tm_integration
@@ -725,7 +702,6 @@ project:
 - stages
 - ci_refs
 - builds
-- bridges
 - processables
 - runner_projects
 - runners
@@ -778,7 +754,6 @@ project:
 - error_tracking_setting
 - gitlab_slack_application_integration
 - github_integration
-- amazon_q_integration
 - git_guardian_integration
 - protected_environments
 - mirror_user
@@ -791,9 +766,6 @@ project:
 - approval_merge_request_rules
 - approval_merge_request_rule_sources
 - approval_project_rules
-- v2_approval_rules
-- v2_approval_rules_projects
-- v2_approval_rules_merge_requests
 - approvers
 - approver_users
 - audit_events
@@ -804,7 +776,6 @@ project:
 - source_pipelines
 - sourced_pipelines
 - vulnerabilities
-- vulnerability_archives
 - vulnerability_exports
 - vulnerability_findings
 - vulnerability_feedback
@@ -828,7 +799,6 @@ project:
 - package_protection_rules
 - rpm_repository_files
 - npm_metadata_caches
-- helm_metadata_caches
 - packages_cleanup_policy
 - dependency_proxy_packages_setting
 - alerting_setting
@@ -931,7 +901,6 @@ project:
 - security_policies
 - approval_policy_rule_project_links
 - approval_policy_rules
-- security_pipeline_execution_config_links
 - secrets_manager
 - observability_metrics
 - observability_traces
@@ -940,10 +909,6 @@ project:
 - security_statistics
 - vulnerability_management_policies
 - project_control_compliance_statuses
-- approval_policies
-- project_requirement_compliance_statuses
-- analyzer_statuses
-- configured_ai_catalog_items
 award_emoji:
 - awardable
 - user
@@ -985,7 +950,6 @@ resource_label_events:
 - merge_request
 - epic
 - label
-- namespace
 error_tracking_setting:
 - project
 suggestions:
@@ -1044,9 +1008,6 @@ lists:
 - board
 - label
 - list_user_preferences
-- group
-- project
-- custom_status
 milestone_releases:
 - milestone
 - release
@@ -1072,7 +1033,6 @@ versions: &version
 - issue
 - designs
 - actions
-- namespace
 zoom_meetings:
 - issue
 sentry_issue:
@@ -1154,7 +1114,6 @@ resource_milestone_events:
   - work_item
   - merge_request
   - milestone
-  - namespace
 resource_state_events:
   - user
   - issue
@@ -1162,7 +1121,6 @@ resource_state_events:
   - merge_request
   - source_merge_request
   - epic
-  - namespace
 iteration:
   - group
   - iterations_cadence
@@ -1175,8 +1133,6 @@ resource_iteration_events:
   - work_item
   - merge_request
   - iteration
-  - triggered_by_work_item
-  - namespace
 iterations_cadence:
   - group
   - iterations
@@ -1233,13 +1189,9 @@ vulnerabilities:
   - external_issue_links
   - issue_links
   - related_issues
-  - latest_severity_override
-  - severity_overrides
   - state_transitions
   - notes
   - user_mentions
-  - sbom_occurrences_vulnerabilities
-  - sbom_occurrences
 vulnerability_finding:
   - scanner
   - primary_identifier
@@ -1261,7 +1213,6 @@ vulnerability_finding:
   - feedbacks
   - finding_evidence
   - security_findings
-  - finding_token_status
 scanner:
   - findings
   - security_findings

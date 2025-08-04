@@ -7,7 +7,8 @@ import {
   GlIcon,
   GlTooltipDirective,
 } from '@gitlab/ui';
-import { mapState } from 'pinia';
+// eslint-disable-next-line no-restricted-imports
+import { mapGetters, mapState } from 'vuex';
 import { __ } from '~/locale';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import { shouldDisableShortcuts } from '~/behaviors/shortcuts/shortcuts_toggle';
@@ -23,11 +24,8 @@ import DiscussionCounter from '~/notes/components/discussion_counter.vue';
 import TodoWidget from '~/sidebar/components/todo_toggle/sidebar_todo_widget.vue';
 import SubscriptionsWidget from '~/sidebar/components/subscriptions/sidebar_subscriptions_widget.vue';
 import ClipboardButton from '~/vue_shared/components/clipboard_button.vue';
-import SubmitReviewButton from '~/batch_comments/components/submit_review_button.vue';
-import { badgeState } from '~/merge_requests/badge_state';
-import { useMrNotes } from '~/mr_notes/store/legacy_mr_notes';
-import { useNotes } from '~/notes/store/legacy_notes';
 import titleSubscription from '../queries/title.subscription.graphql';
+import { badgeState } from './merge_request_header.vue';
 
 export default {
   TYPE_MERGE_REQUEST,
@@ -55,7 +53,6 @@ export default {
     },
   },
   components: {
-    SubmitReviewButton,
     GlIntersectionObserver,
     GlLink,
     GlSprintf,
@@ -87,11 +84,6 @@ export default {
       required: false,
       default: false,
     },
-    isDraft: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
     tabs: {
       type: Array,
       required: true,
@@ -105,12 +97,11 @@ export default {
     };
   },
   computed: {
-    ...mapState(useNotes, [
-      'getNoteableData',
-      'discussionTabCounter',
-      'doneFetchingBatchDiscussions',
-    ]),
-    ...mapState(useMrNotes, ['activeTab']),
+    ...mapGetters(['getNoteableData', 'discussionTabCounter']),
+    ...mapState({
+      activeTab: (state) => state.page.activeTab,
+      doneFetchingBatchDiscussions: (state) => state.notes.doneFetchingBatchDiscussions,
+    }),
     badgeState() {
       return badgeState;
     },
@@ -182,12 +173,8 @@ export default {
         :class="{ 'container-limited': !isFluidLayout }"
       >
         <div class="gl-flex gl-w-full gl-items-center gl-gap-2">
-          <status-badge
-            :issuable-type="$options.TYPE_MERGE_REQUEST"
-            :state="badgeState.state"
-            :is-draft="isDraft"
-          />
-          <imported-badge v-if="isImported" />
+          <status-badge :issuable-type="$options.TYPE_MERGE_REQUEST" :state="badgeState.state" />
+          <imported-badge v-if="isImported" :importable-type="$options.TYPE_MERGE_REQUEST" />
           <a
             v-safe-html:[$options.safeHtmlConfig]="titleHtml"
             href="#top"
@@ -246,7 +233,7 @@ export default {
             </gl-sprintf>
           </div>
         </div>
-        <div class="gl-flex gl-w-full gl-justify-between">
+        <div class="gl-flex gl-w-full">
           <ul
             class="merge-request-tabs nav-tabs nav nav-links gl-m-0 gl-flex gl-flex-nowrap gl-border-b-0 gl-p-0"
           >
@@ -268,9 +255,9 @@ export default {
               </gl-link>
             </li>
           </ul>
-          <div class="gl-hidden gl-items-center gl-gap-3 lg:gl-flex">
+          <div class="gl-ml-auto gl-hidden gl-items-center lg:gl-flex">
             <discussion-counter :blocks-merge="blocksMerge" hide-options />
-            <template v-if="isSignedIn">
+            <div v-if="isSignedIn" :class="{ 'gl-flex gl-gap-3': isNotificationsTodosButtons }">
               <todo-widget
                 :issuable-id="issuableId"
                 :issuable-iid="issuableIid"
@@ -283,8 +270,7 @@ export default {
                 :full-path="projectPath"
                 issuable-type="merge_request"
               />
-            </template>
-            <submit-review-button />
+            </div>
           </div>
         </div>
       </div>

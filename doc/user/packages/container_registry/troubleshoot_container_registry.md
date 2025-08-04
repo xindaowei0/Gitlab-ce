@@ -2,8 +2,9 @@
 stage: Package
 group: Container Registry
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Troubleshooting the GitLab container registry
 ---
+
+# Troubleshooting the GitLab container registry
 
 You must sign in to GitLab with administrator rights to troubleshoot most issues with the GitLab container registry.
 
@@ -76,12 +77,9 @@ The following procedure uses these sample project names:
    docker pull gitlab.example.com/org/build/sample_project/cr:v2.9.1
    ```
 
-   {{< alert type="note" >}}
-
+   NOTE:
    Use either a [personal access token](../../profile/personal_access_tokens.md) or a
-   [deploy token](../../project/deploy_tokens/_index.md) to authenticate your user account.
-
-   {{< /alert >}}
+   [deploy token](../../project/deploy_tokens/index.md) to authenticate your user account.
 
 1. Rename the images to match the new project name:
 
@@ -112,6 +110,15 @@ See this [issue](https://gitlab.com/gitlab-org/gitlab/-/issues/18383) for detail
 You might receive a [`Failed to pull image'](../../../ci/debugging.md#failed-to-pull-image-messages)
 error message when a CI/CD job is unable to pull a container image from a project with a limited
 [CI/CD job token scope](../../../ci/jobs/ci_job_token.md#limit-job-token-scope-for-public-or-internal-projects).
+
+## Slow uploads when using `kaniko` to push large images
+
+When you push large images with `kaniko`, you might experience uncharacteristically long delays.
+
+This is typically a result of [a performance issue with `kaniko` and HTTP/2](https://github.com/GoogleContainerTools/kaniko/issues/2751).
+The current workaround is to use HTTP/1.1 when pushing with `kaniko`.
+
+To use HTTP/1.1, set the `GODEBUG` environment variable to `"http2client=0"`.
 
 ## `OCI manifest found, but accept header does not support OCI manifests` error
 

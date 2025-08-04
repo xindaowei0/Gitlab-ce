@@ -13,7 +13,6 @@ export default {
     GlDisclosureDropdown,
   },
   i18n: {
-    label: s__('ciReport|Security scanning'),
     apiError: s__(
       'SecurityReports|Failed to get security report information. Please reload the page or try again later.',
     ),
@@ -57,8 +56,6 @@ export default {
             }
           });
         });
-
-        this.$emit('loaded', 0);
 
         return artifacts;
       },
@@ -112,8 +109,8 @@ export default {
       text: s__(
         'ciReport|New vulnerabilities are vulnerabilities that the security scan detects in the merge request that are different to existing vulnerabilities in the default branch.',
       ),
-      learnMorePath: helpPagePath('user/application_security/detect/security_scanning_results', {
-        anchor: 'merge-request-security-widget',
+      learnMorePath: helpPagePath('user/application_security/detect/security_scan_results', {
+        anchor: 'merge-request',
       }),
     },
   },
@@ -131,8 +128,6 @@ export default {
     :is-collapsible="false"
     :help-popover="$options.widgetHelpPopover"
     :summary="summary"
-    :label="$options.i18n.label"
-    path="security-reports"
     @is-loading="handleIsLoading"
   >
     <template #action-buttons>

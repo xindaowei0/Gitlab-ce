@@ -23,6 +23,7 @@ describe('Namespace form component', () => {
     namespace,
     addMutationHandler = defaultAddMutationHandler,
     editMutationHandler = defaultEditMutationHandler,
+    addPoliciesToCiJobToken = true,
   } = {}) => {
     wrapper = shallowMountExtended(NamespaceForm, {
       apolloProvider: createMockApollo([
@@ -30,7 +31,7 @@ describe('Namespace form component', () => {
         [editNamespaceMutation, editMutationHandler],
       ]),
       propsData: { namespace },
-      provide: { fullPath: 'full/path' },
+      provide: { fullPath: 'full/path', glFeatures: { addPoliciesToCiJobToken } },
       stubs: {
         GlFormInput: stubComponent(GlFormInput, {
           props: ['autofocus', 'disabled', 'state', 'placeholder'],
@@ -231,6 +232,26 @@ describe('Namespace form component', () => {
 
       it('clears form input error state', () => {
         expect(findFormInput().props('state')).toBe(true);
+      });
+    });
+  });
+
+  describe('when the addPoliciesToCiJobToken feature flag is disabled', () => {
+    beforeEach(() => createWrapper({ addPoliciesToCiJobToken: false }));
+
+    it('does not show permissions selector', () => {
+      expect(findPoliciesSelector().exists()).toBe(false);
+    });
+
+    describe('when namespace is saved', () => {
+      it('calls mutation without defaultPermissions or jobTokenPolicies', () => {
+        findFormInput().vm.$emit('input', 'gitlab');
+        findSubmitButton().vm.$emit('click');
+
+        expect(defaultAddMutationHandler).toHaveBeenCalledWith({
+          projectPath: 'full/path',
+          targetPath: 'gitlab',
+        });
       });
     });
   });

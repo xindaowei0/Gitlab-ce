@@ -1,13 +1,14 @@
 ---
-name: gitlab_base.OutdatedVersions
-description: |
-  Checks for references to versions of GitLab that are no longer supported.
+# Suggestion: gitlab_base.OutdatedVersions
+#
+# Checks for references to versions of GitLab that are no longer supported.
+#
+# For a list of all options, see https://vale.sh/docs/topics/styles/
 extends: existence
 message: "If possible, remove the reference to '%s'."
-link: https://docs.gitlab.com/development/documentation/styleguide/availability_details/#removing-versions
-vocab: false
+link: https://docs.gitlab.com/ee/development/documentation/versions.html
 level: suggestion
 nonword: true
 ignorecase: true
 tokens:
-  - "GitLab v?(2[^0-9]|[4-9]|1[0-5])"
+  - "GitLab v?(2[^[0-9]]|4|5|6|7|8|9|10|11|12|13|14)"

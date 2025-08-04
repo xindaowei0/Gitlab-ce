@@ -16,7 +16,7 @@ class Commit
   include ActsAsPaginatedDiff
   include CacheMarkdownField
   include GlobalID::Identification
-  include ::Repositories::StreamableDiff
+  include Repositories::StreamableDiff
 
   participant :author
   participant :committer
@@ -413,7 +413,7 @@ class Commit
     message_body = ["(cherry picked from commit #{sha})"]
 
     if merged_merge_request?(user)
-      commits_in_merge_request = merged_merge_request(user).commits(load_from_gitaly: true)
+      commits_in_merge_request = merged_merge_request(user).commits
 
       if commits_in_merge_request.present?
         message_body << ""
@@ -550,6 +550,12 @@ class Commit
     "commit:#{sha}"
   end
 
+  def broadcast_notes_changed
+    super
+
+    broadcast_notes_changed_for_related_mrs
+  end
+
   def readable_by?(user)
     Ability.allowed?(user, :read_commit, self)
   end
@@ -596,7 +602,9 @@ class Commit
   end
 
   def first_diffs_slice(limit, diff_options = {})
-    diffs(diff_options.merge(max_files: limit)).diff_files
+    diff_options[:max_files] = limit
+
+    diffs(diff_options)
   end
 
   private
@@ -606,6 +614,10 @@ class Commit
       refs = repository.refs_by_oid(oid: id, ref_patterns: [ref_prefix], limit: limit)
       refs.map { |n| n.delete_prefix(ref_prefix) }
     end
+  end
+
+  def broadcast_notes_changed_for_related_mrs
+    MergeRequest.includes(target_project: :namespace).by_commit_sha(id).find_each(&:broadcast_notes_changed)
   end
 
   def commit_reference(from, referable_commit_id, full: false)

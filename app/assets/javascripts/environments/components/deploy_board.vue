@@ -8,14 +8,7 @@
  * - Button Actions.
  * [Mockup](https://gitlab.com/gitlab-org/gitlab-foss/uploads/2f655655c0eadf655d0ae7467b53002a/environments__deploy-graphic.png)
  */
-import {
-  GlButton,
-  GlLoadingIcon,
-  GlLink,
-  GlTooltip,
-  GlTooltipDirective,
-  GlSprintf,
-} from '@gitlab/ui';
+import { GlLoadingIcon, GlLink, GlTooltip, GlTooltipDirective, GlSprintf } from '@gitlab/ui';
 import { isEmpty } from 'lodash';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import { s__, n__ } from '~/locale';
@@ -28,7 +21,6 @@ export default {
   components: {
     InstanceComponent,
     CanaryIngress,
-    GlButton,
     GlLoadingIcon,
     GlLink,
     GlSprintf,
@@ -52,6 +44,11 @@ export default {
       type: Boolean,
       required: true,
     },
+    graphql: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
   },
   computed: {
     canRenderDeployBoard() {
@@ -61,7 +58,11 @@ export default {
       return this.isEmpty;
     },
     canaryIngress() {
-      return this.deployBoardData.canaryIngress;
+      if (this.graphql) {
+        return this.deployBoardData.canaryIngress;
+      }
+
+      return this.deployBoardData.canary_ingress;
     },
     canRenderCanaryWeight() {
       return !isEmpty(this.canaryIngress);
@@ -86,10 +87,16 @@ export default {
       return n__('Instance', 'Instances', this.instanceCount);
     },
     rollbackUrl() {
-      return this.deployBoardData.rollbackUrl;
+      if (this.graphql) {
+        return this.deployBoardData.rollbackUrl;
+      }
+      return this.deployBoardData.rollback_url;
     },
     abortUrl() {
-      return this.deployBoardData.abortUrl;
+      if (this.graphql) {
+        return this.deployBoardData.abortUrl;
+      }
+      return this.deployBoardData.abort_url;
     },
     deployBoardActions() {
       return this.rollbackUrl || this.abortUrl;
@@ -108,7 +115,11 @@ export default {
       this.$emit('changeCanaryWeight', weight);
     },
     podName(instance) {
-      return instance.podName;
+      if (this.graphql) {
+        return instance.podName;
+      }
+
+      return instance.pod_name;
     },
   },
   emptyStateText: s__(
@@ -170,6 +181,7 @@ export default {
             v-if="canRenderCanaryWeight"
             class="deploy-board-canary-ingress"
             :canary-ingress="canaryIngress"
+            :graphql="graphql"
             @change="changeCanaryWeight"
           />
 
@@ -182,14 +194,13 @@ export default {
               rel="nofollow"
               >{{ __('Rollback') }}</gl-link
             >
-            <gl-button
+            <gl-link
               v-if="abortUrl"
               :href="abortUrl"
-              category="secondary"
-              variant="danger"
+              class="btn btn-danger btn-inverted"
               data-method="post"
               rel="nofollow"
-              >{{ __('Abort') }}</gl-button
+              >{{ __('Abort') }}</gl-link
             >
           </section>
         </div>

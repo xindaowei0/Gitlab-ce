@@ -54,13 +54,10 @@ func TestMain(m *testing.M) {
 		log.WithError(err).Fatal()
 	}
 
+	defer gitaly.CloseConnections()
 	gitaly.InitializeSidechannelRegistry(logrus.StandardLogger())
 
-	code := m.Run()
-
-	gitaly.CloseConnections()
-
-	os.Exit(code)
+	os.Exit(m.Run())
 }
 
 func TestDeniedClone(t *testing.T) {
@@ -795,7 +792,7 @@ func startWorkhorseServer(t *testing.T, authBackend string) *httptest.Server {
 
 func startWorkhorseServerWithConfig(t *testing.T, cfg *config.Config) *httptest.Server {
 	testhelper.ConfigureSecret()
-	u := upstream.NewUpstream(*cfg, logrus.StandardLogger(), nil, nil)
+	u := upstream.NewUpstream(*cfg, logrus.StandardLogger(), nil)
 	newServer := httptest.NewServer(u)
 	t.Cleanup(func() {
 		newServer.Close()

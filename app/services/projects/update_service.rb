@@ -34,12 +34,13 @@ module Projects
       # If the block added errors, don't try to save the project
       return update_failed! if project.errors.any?
 
-      update_project!
-      after_update
+      if project.update(params.except(:default_branch))
+        after_update
 
-      success
-    rescue ActiveRecord::ActiveRecordError
-      update_failed!
+        success
+      else
+        update_failed!
+      end
     rescue ApiError => e
       error(e.message, status: :api_error)
     rescue ValidationError, Gitlab::Pages::UniqueDomainGenerationFailure => e
@@ -53,17 +54,6 @@ module Projects
     end
 
     private
-
-    def update_project!
-      if Feature.disabled?(:replicate_deletion_schedule_operations, project)
-        return project.update!(params.except(*non_assignable_project_params))
-      end
-
-      project.transaction do
-        project.deletion_schedule&.destroy! if params[:remove_deletion_schedule]
-        project.update!(params.except(*non_assignable_project_params))
-      end
-    end
 
     def ensure_ci_cd_settings
       # It's possible that before the fix in https://gitlab.com/gitlab-org/gitlab/-/issues/421050,
@@ -130,12 +120,11 @@ module Projects
       return unless renaming_project_with_container_registry_tags?
 
       unless ContainerRegistry::GitlabApiClient.supports_gitlab_api?
-        raise ValidationError, s_('UpdateProject|Cannot rename or delete project because it contains container registry tags. Delete all container registry tags first. https://docs.gitlab.com/user/packages/container_registry/#move-or-rename-container-registry-repositories')
+        raise ValidationError, s_('UpdateProject|Cannot rename project because it contains container registry tags!')
       end
 
       dry_run = ContainerRegistry::GitlabApiClient.rename_base_repository_path(
-        project.full_path, name: params[:path], project: project, dry_run: true
-      )
+        project.full_path, name: params[:path], dry_run: true)
 
       return if dry_run == :accepted
 
@@ -158,7 +147,7 @@ module Projects
     end
 
     def ambiguous_head_documentation_link
-      url = Rails.application.routes.url_helpers.help_page_path('user/project/repository/branches/_index.md', anchor: 'error-ambiguous-head-branch-exists')
+      url = Rails.application.routes.url_helpers.help_page_path('user/project/repository/branches/index.md', anchor: 'error-ambiguous-head-branch-exists')
 
       format('<a href="%{url}" target="_blank" rel="noopener noreferrer">', url: url)
     end
@@ -180,8 +169,6 @@ module Projects
       params.delete(:emails_enabled) unless can?(current_user, :set_emails_disabled, project)
 
       params.delete(:runner_registration_enabled) if Gitlab::CurrentSettings.valid_runner_registrars.exclude?('project')
-
-      params.delete(:max_artifacts_size) unless can?(current_user, :update_max_artifacts_size, project)
     end
 
     def after_update
@@ -252,7 +239,7 @@ module Projects
       new_restrict_user_defined_variables = params[:restrict_user_defined_variables]
       return false if new_restrict_user_defined_variables.nil?
 
-      project.restrict_user_defined_variables? != new_restrict_user_defined_variables
+      project.restrict_user_defined_variables != new_restrict_user_defined_variables
     end
 
     def changing_pipeline_variables_minimum_override_role?
@@ -328,7 +315,36 @@ module Projects
     end
 
     def publish_events
+      publish_project_archived_event
+      publish_project_attributed_changed_event
       publish_project_features_changed_event
+    end
+
+    def publish_project_archived_event
+      return unless project.archived_previously_changed?
+
+      event = Projects::ProjectArchivedEvent.new(data: {
+        project_id: @project.id,
+        namespace_id: @project.namespace_id,
+        root_namespace_id: @project.root_namespace.id
+      })
+
+      Gitlab::EventStore.publish(event)
+    end
+
+    def publish_project_attributed_changed_event
+      changes = @project.previous_changes
+
+      return if changes.blank?
+
+      event = Projects::ProjectAttributesChangedEvent.new(data: {
+        project_id: @project.id,
+        namespace_id: @project.namespace_id,
+        root_namespace_id: @project.root_namespace.id,
+        attributes: changes.keys
+      })
+
+      Gitlab::EventStore.publish(event)
     end
 
     def publish_project_features_changed_event
@@ -344,10 +360,6 @@ module Projects
       })
 
       Gitlab::EventStore.publish(event)
-    end
-
-    def non_assignable_project_params
-      [:default_branch, :remove_deletion_schedule]
     end
   end
 end

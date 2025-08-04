@@ -7,8 +7,9 @@ status: active
 milestone: "16.0"
 introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/117779
 time_frame: 28d
-data_source: internal_events
+data_source: redis_hll
 data_category: optional
+instrumentation_class: RedisHLLMetric
 events:
 - name: i_container_registry_push_tag_user
   unique: user.id
@@ -22,6 +23,9 @@ events:
   unique: user.id
 performance_indicator_type:
 - gmau
+distribution:
+- ce
+- ee
 tiers:
 - free
 - premium

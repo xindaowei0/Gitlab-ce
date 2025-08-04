@@ -14,8 +14,7 @@ RSpec.describe Git::BranchPushService, :use_clean_rails_redis_caching, :services
   let(:branch)   { 'master' }
   let(:ref)      { "refs/heads/#{branch}" }
   let(:push_options) { nil }
-  let(:gitaly_context) { nil }
-  let(:params) { { change: { oldrev: oldrev, newrev: newrev, ref: ref }, push_options: push_options, gitaly_context: gitaly_context } }
+  let(:params) { { change: { oldrev: oldrev, newrev: newrev, ref: ref }, push_options: push_options } }
 
   let(:service) do
     described_class.new(project, user, **params)
@@ -88,8 +87,7 @@ RSpec.describe Git::BranchPushService, :use_clean_rails_redis_caching, :services
           ref: ref,
           checkout_sha: SeedRepo::Commit::ID,
           variables_attributes: [],
-          push_options: an_instance_of(::Ci::PipelineCreation::PushOptions),
-          gitaly_context: nil
+          push_options: {}
         }
       ).and_call_original
 
@@ -124,7 +122,7 @@ RSpec.describe Git::BranchPushService, :use_clean_rails_redis_caching, :services
           allow(Gitlab::Runtime).to receive(:sidekiq?).and_return(true)
           expect(Sidekiq.logger).to receive(:warn) do |args|
             pipeline_params = args[:pipeline_params]
-            expect(pipeline_params.keys).to match_array(%i[before after ref variables_attributes checkout_sha gitaly_context])
+            expect(pipeline_params.keys).to match_array(%i[before after ref variables_attributes checkout_sha])
           end
 
           expect { subject }.not_to change { Ci::Pipeline.count }
@@ -260,7 +258,7 @@ RSpec.describe Git::BranchPushService, :use_clean_rails_redis_caching, :services
     end
 
     it "creates a note if a pushed commit mentions an issue", :sidekiq_might_not_need_inline do
-      expect(SystemNoteService).to receive(:cross_reference).with(issue, commit, user)
+      expect(SystemNoteService).to receive(:cross_reference).with(issue, commit, commit_author)
 
       subject
     end
@@ -268,7 +266,17 @@ RSpec.describe Git::BranchPushService, :use_clean_rails_redis_caching, :services
     it "only creates a cross-reference note if one doesn't already exist" do
       SystemNoteService.cross_reference(issue, commit, user)
 
-      expect(SystemNoteService).not_to receive(:cross_reference)
+      expect(SystemNoteService).not_to receive(:cross_reference).with(issue, commit, commit_author)
+
+      subject
+    end
+
+    it "defaults to the pushing user if the commit's author is not known", :sidekiq_inline, :use_clean_rails_redis_caching do
+      allow(commit).to receive_messages(
+        author_name: 'unknown name',
+        author_email: 'unknown@email.com'
+      )
+      expect(SystemNoteService).to receive(:cross_reference).with(issue, commit, user)
 
       subject
     end
@@ -281,7 +289,7 @@ RSpec.describe Git::BranchPushService, :use_clean_rails_redis_caching, :services
         allow(project.repository).to receive(:commits_between).with(blankrev, newrev).and_return([])
         allow(project.repository).to receive(:commits_between).with("master", newrev).and_return([commit])
 
-        expect(SystemNoteService).to receive(:cross_reference).with(issue, commit, user)
+        expect(SystemNoteService).to receive(:cross_reference).with(issue, commit, commit_author)
 
         subject
       end
@@ -377,7 +385,7 @@ RSpec.describe Git::BranchPushService, :use_clean_rails_redis_caching, :services
       end
 
       it "creates cross-reference notes", :sidekiq_inline, :use_clean_rails_redis_caching do
-        expect(SystemNoteService).to receive(:cross_reference).with(issue, closing_commit, user)
+        expect(SystemNoteService).to receive(:cross_reference).with(issue, closing_commit, commit_author)
         subject
       end
 

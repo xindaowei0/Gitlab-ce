@@ -47,7 +47,6 @@ import {
   secondsToMilliseconds,
   totalDaysInMonth,
   daysToSeconds,
-  millisecondsToSeconds,
 } from '~/lib/utils/datetime/date_calculation_utility';
 import { useFakeDate } from 'helpers/fake_date';
 
@@ -273,7 +272,7 @@ describe('getSundays', () => {
     const dateOfSundays = [3, 10, 17, 24, 31];
     const sundays = getSundays(new Date(2017, 11, 1));
 
-    expect(sundays).toHaveLength(5);
+    expect(sundays.length).toBe(5);
     sundays.forEach((sunday, index) => {
       expect(sunday.getDate()).toBe(dateOfSundays[index]);
     });
@@ -292,7 +291,7 @@ describe('getTimeframeWindowFrom', () => {
     ];
     const timeframe = getTimeframeWindowFrom(startDate, 5);
 
-    expect(timeframe).toHaveLength(5);
+    expect(timeframe.length).toBe(5);
     timeframe.forEach((timeframeItem, index) => {
       expect(timeframeItem.getFullYear()).toBe(mockTimeframe[index].getFullYear());
       expect(timeframeItem.getMonth()).toBe(mockTimeframe[index].getMonth());
@@ -311,7 +310,7 @@ describe('getTimeframeWindowFrom', () => {
     ];
     const timeframe = getTimeframeWindowFrom(startDate, -5);
 
-    expect(timeframe).toHaveLength(5);
+    expect(timeframe.length).toBe(5);
     timeframe.forEach((timeframeItem, index) => {
       expect(timeframeItem.getFullYear()).toBe(mockTimeframe[index].getFullYear());
       expect(timeframeItem.getMonth()).toBe(mockTimeframe[index].getMonth());
@@ -423,7 +422,7 @@ describe('getDatesInRange', () => {
 
     const range = getDatesInRange(d1, d2);
 
-    expect(range).toHaveLength(31);
+    expect(range.length).toEqual(31);
   });
 
   it('applies mapper function if provided fro each item in range', () => {
@@ -444,14 +443,6 @@ describe('secondsToMilliseconds', () => {
     expect(secondsToMilliseconds(0)).toBe(0);
     expect(secondsToMilliseconds(60)).toBe(60000);
     expect(secondsToMilliseconds(123)).toBe(123000);
-  });
-});
-
-describe('millisecondsToSeconds', () => {
-  it('converts milliseconds to seconds correctly', () => {
-    expect(millisecondsToSeconds(0)).toBe(0);
-    expect(millisecondsToSeconds(60000)).toBe(60);
-    expect(millisecondsToSeconds(123000)).toBe(123);
   });
 });
 

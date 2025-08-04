@@ -2,17 +2,15 @@
 stage: Tenant Scale
 group: Organizations
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Topics API
 ---
 
-{{< details >}}
+# Topics API
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-{{< /details >}}
-
-Use this API to interact with project topics. For more information, see [project topics](../user/project/project_topics.md).
+Interact with project topics using the REST API.
 
 ## List topics
 
@@ -34,8 +32,7 @@ Supported attributes:
 Example request:
 
 ```shell
-curl --request GET \
-  --url "https://gitlab.example.com/api/v4/topics?search=git"
+curl "https://gitlab.example.com/api/v4/topics?search=git"
 ```
 
 Example response:
@@ -89,8 +86,7 @@ Supported attributes:
 Example request:
 
 ```shell
-curl --request GET \
-  --url "https://gitlab.example.com/api/v4/topics/1"
+curl "https://gitlab.example.com/api/v4/topics/1"
 ```
 
 Example response:
@@ -137,9 +133,9 @@ Example request:
 
 ```shell
 curl --request POST \
-    --data "name=topic1&title=Topic 1" \
-    --header "PRIVATE-TOKEN: <your_access_token>" \
-    --url "https://gitlab.example.com/api/v4/topics"
+     --data "name=topic1&title=Topic 1" \
+     --header "PRIVATE-TOKEN: <your_access_token>" \
+     "https://gitlab.example.com/api/v4/topics"
 ```
 
 Example response:
@@ -178,9 +174,9 @@ Example request:
 
 ```shell
 curl --request PUT \
-    --data "name=topic1" \
-    --header "PRIVATE-TOKEN: <your_access_token>" \
-    --url "https://gitlab.example.com/api/v4/topics/1"
+     --data "name=topic1" \
+     --header "PRIVATE-TOKEN: <your_access_token>" \
+     "https://gitlab.example.com/api/v4/topics/1"
 ```
 
 Example response:
@@ -206,9 +202,9 @@ cURL to post data using the header `Content-Type: multipart/form-data`. The
 
 ```shell
 curl --request PUT \
-    --header "PRIVATE-TOKEN: <your_access_token>" \
-    --url "https://gitlab.example.com/api/v4/topics/1" \
-    --form "avatar=@/tmp/example.png"
+     --header "PRIVATE-TOKEN: <your_access_token>" \
+     "https://gitlab.example.com/api/v4/topics/1" \
+     --form "avatar=@/tmp/example.png"
 ```
 
 ### Remove a topic avatar
@@ -219,9 +215,9 @@ Example request:
 
 ```shell
 curl --request PUT \
-    --data "avatar=" \
-    --header "PRIVATE-TOKEN: <your_access_token>" \
-    --url "https://gitlab.example.com/api/v4/topics/1"
+     --data "avatar=" \
+     --header "PRIVATE-TOKEN: <your_access_token>" \
+     "https://gitlab.example.com/api/v4/topics/1"
 ```
 
 ## Delete a project topic
@@ -243,17 +239,13 @@ Example request:
 
 ```shell
 curl --request DELETE \
-    --header "PRIVATE-TOKEN: <your_access_token>" \
-    --url "https://gitlab.example.com/api/v4/topics/1"
+     --header "PRIVATE-TOKEN: <your_access_token>" \
+     "https://gitlab.example.com/api/v4/topics/1"
 ```
 
 ## Merge topics
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/95501) in GitLab 15.4.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/95501) in GitLab 15.4.
 
 You must be an administrator to merge a source topic into a target topic.
 When you merge topics, you delete the source topic and move all assigned projects to the target topic.
@@ -269,19 +261,16 @@ Supported attributes:
 | `source_topic_id` | integer | Yes      | ID of source project topic |
 | `target_topic_id` | integer | Yes      | ID of target project topic |
 
-{{< alert type="note" >}}
-
+NOTE:
 The `source_topic_id` and `target_topic_id` must belong to the same organization.
-
-{{< /alert >}}
 
 Example request:
 
 ```shell
 curl --request POST \
-    --data "source_topic_id=2&target_topic_id=1" \
-    --header "PRIVATE-TOKEN: <your_access_token>" \
-    --url "https://gitlab.example.com/api/v4/topics/merge"
+     --data "source_topic_id=2&target_topic_id=1" \
+     --header "PRIVATE-TOKEN: <your_access_token>" \
+     "https://gitlab.example.com/api/v4/topics/merge"
 ```
 
 Example response:

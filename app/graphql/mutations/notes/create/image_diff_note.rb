@@ -14,7 +14,7 @@ module Mutations
         private
 
         def create_note_params(noteable, args)
-          super.merge({
+          super(noteable, args).merge({
             type: 'DiffNote',
             position: position(noteable, args)
           })

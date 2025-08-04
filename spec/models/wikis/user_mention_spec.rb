@@ -8,8 +8,5 @@ RSpec.describe Wikis::UserMention, feature_category: :wiki do
     it { is_expected.to belong_to(:note).optional(false) }
   end
 
-  it_behaves_like 'has user mentions' do
-    let_it_be(:mentionable_key) { 'wiki_page_meta_id' }
-    let_it_be(:mentionable) { create(:wiki_page_meta, container: create(:group)) }
-  end
+  it_behaves_like 'has user mentions'
 end

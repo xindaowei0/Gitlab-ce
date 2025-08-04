@@ -1,25 +1,24 @@
 ---
-stage: GitLab Delivery
-group: Self Managed
+stage: Systems
+group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Self-compiled installation
 ---
 
-{{< details >}}
+# Self-compiled installation
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 This is the official installation guide to set up a production GitLab server
 using the source files. It was created for and tested on **Debian/Ubuntu** operating systems.
 Read [requirements.md](requirements.md) for hardware and operating system requirements.
 If you want to install on RHEL/CentOS, you should use the [Linux packages](https://about.gitlab.com/install/).
-For many other installation options, see the [main installation page](_index.md).
+For many other installation options, see the [main installation page](index.md).
 
 This guide is long because it covers many cases and includes all commands you
-need. The following steps have been known to work. **Use caution when you deviate**
+need, this is [one of the few installation scripts that actually work out of the box](https://twitter.com/robinvdvleuten/status/424163226532986880).
+The following steps have been known to work. **Use caution when you deviate**
 from this guide. Make sure you don't violate any assumptions GitLab makes about
 its environment. For example, many people run into permission problems because
 they changed the location of directories or run services as the wrong user.
@@ -50,12 +49,12 @@ If the highest number stable branch is unclear, check the [GitLab blog](https://
 
 | Software                | Minimum version | Notes                                                                                                                                                                                                                                                                                  |
 |:------------------------|:----------------|:---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| [Ruby](#2-ruby)         | `3.2.x`         | From GitLab 16.7 to 17.4, Ruby 3.1 is required. In GitLab 17.5 and later, Ruby 3.2 is required. You must use the standard MRI implementation of Ruby. We love [JRuby](https://www.jruby.org/) and [Rubinius](https://github.com/rubinius/rubinius#the-rubinius-language-platform), but GitLab needs several Gems that have native extensions. |
+| [Ruby](#2-ruby)         | `3.2.x`         | In GitLab 17.5 and later, Ruby 3.2 is required. You must use the standard MRI implementation of Ruby. We love [JRuby](https://www.jruby.org/) and [Rubinius](https://github.com/rubinius/rubinius#the-rubinius-language-platform), but GitLab needs several Gems that have native extensions. |
 | [RubyGems](#3-rubygems) | `3.5.x`         | A specific RubyGems version is not required, but you should update to benefit from some known performance improvements. |
 | [Go](#4-go)             | `1.22.x`        | In GitLab 17.1 and later, Go 1.22 or later is required.                                                                                                                                                                                                                                        |
 | [Git](#git)             | `2.47.x`        | In GitLab 17.7 and later, Git 2.47.x and later is required. You should use the [Git version provided by Gitaly](#git).                                                                                                                                                   |
 | [Node.js](#5-node)      | `20.13.x`       | In GitLab 17.0 and later, Node.js 20.13 or later is required.                                                                                                                                                                                                                                  |
-| [PostgreSQL](#7-database) | `16.x`          | In GitLab 18.0 and later, PostgreSQL 16 or later is required.                                                                                                                                                                                                                                  |
+| [PostgreSQL](#7-database) | `14.x`          | In GitLab 17.0 and later, PostgreSQL 14 or later is required.                                                                                                                                                                                                                                  |
 
 ## GitLab directory structure
 
@@ -76,16 +75,18 @@ The following directories are created as you go through the installation steps:
 - `/home/git/gitlab-shell` - Core add-on component of GitLab. Maintains SSH
   cloning and other functionality.
 - `/home/git/repositories` - Bare repositories for all projects organized by
-  namespace. This directory is where the Git repositories which are pushed/pulled are
+  namespace. This is where the Git repositories which are pushed/pulled are
   maintained for all projects. **This area contains critical data for projects.
-  [Keep a backup](../administration/backup_restore/_index.md)**.
+  [Keep a backup](../administration/backup_restore/index.md).**
 
 The default locations for repositories can be configured in `config/gitlab.yml`
 of GitLab and `config.yml` of GitLab Shell.
 
 It is not necessary to create these directories manually now, and doing so can cause errors later in the installation.
 
-## Installation workflow
+For a more in-depth overview, see the [GitLab architecture doc](../development/architecture.md).
+
+## Overview
 
 The GitLab installation consists of setting up the following components:
 
@@ -125,12 +126,9 @@ sudo apt-get install -y build-essential zlib1g-dev libyaml-dev libssl-dev libgdb
   runit-systemd
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 GitLab requires OpenSSL version 1.1. If your Linux distribution includes a different version of OpenSSL,
 you might have to install 1.1 manually.
-
-{{< /alert >}}
 
 ### Git
 
@@ -202,7 +200,7 @@ can install it with:
 sudo apt-get install -y postfix
 ```
 
-Then select `Internet Site` and press <kbd>Enter</kbd> to confirm the hostname.
+Then select 'Internet Site' and press <kbd>Enter</kbd> to confirm the hostname.
 
 ### ExifTool
 
@@ -219,9 +217,15 @@ The Ruby interpreter is required to run GitLab.
 See the [requirements section](#software-requirements) for the minimum
 Ruby requirements.
 
-Ruby version managers such as RVM, rbenv, or chruby can cause hard to diagnose problems with GitLab.
-You should instead [install Ruby](https://www.ruby-lang.org/en/documentation/installation/)
-from the official source code.
+The use of Ruby version managers such as [`RVM`](https://rvm.io/), [`rbenv`](https://github.com/rbenv/rbenv) or [`chruby`](https://github.com/postmodern/chruby) with GitLab
+in production, frequently leads to hard to diagnose problems. Version managers
+are not supported and we strongly advise everyone to follow the instructions
+below to use a system Ruby.
+
+Linux distributions generally have older versions of Ruby available, so these
+instructions are designed to install Ruby from the official source code.
+
+[Install Ruby](https://www.ruby-lang.org/en/documentation/installation/).
 
 ## 3. RubyGems
 
@@ -242,7 +246,7 @@ gem update --system
 ## 4. Go
 
 GitLab has several daemons written in Go. To install
-GitLab, you must install a Go compiler. The following instructions assume you use 64-bit
+GitLab we need a Go compiler. The instructions below assume you use 64-bit
 Linux. You can find downloads for other platforms at the
 [Go download page](https://go.dev/dl/).
 
@@ -279,7 +283,7 @@ sudo apt-get install -y nodejs
 npm install --global yarn
 ```
 
-Visit the official websites for [node](https://nodejs.org/en/download) and [yarn](https://classic.yarnpkg.com/en/docs/install/) if you have any trouble with these steps.
+Visit the official websites for [node](https://nodejs.org/en/download/package-manager/) and [yarn](https://classic.yarnpkg.com/en/docs/install/) if you have any trouble with these steps.
 
 ## 6. System users
 
@@ -291,12 +295,9 @@ sudo adduser --disabled-login --gecos 'GitLab' git
 
 ## 7. Database
 
-{{< alert type="note" >}}
-
+NOTE:
 Only PostgreSQL is supported.
-In GitLab 18.0 and later, we [require PostgreSQL 16+](requirements.md#postgresql).
-
-{{< /alert >}}
+In GitLab 17.0 and later, we [require PostgreSQL 14+](requirements.md#postgresql).
 
 1. Install the database packages.
 
@@ -313,7 +314,7 @@ In GitLab 18.0 and later, we [require PostgreSQL 16+](requirements.md#postgresql
    sudo sh -c 'echo "deb https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" > /etc/apt/sources.list.d/pgdg.list'
    wget --quiet -O - https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo apt-key add -
    sudo apt-get update
-   sudo apt-get -y install postgresql-16
+   sudo apt-get -y install postgresql-14
    ```
 
 1. Verify the PostgreSQL version you have is supported by the version of GitLab you're
@@ -536,11 +537,8 @@ Make sure to replace `<X-Y-stable>` with the stable branch that matches the
 version you want to install. For example, if you want to install 11.8 you would
 use the branch name `11-8-stable`.
 
-{{< alert type="warning" >}}
-
-You can change `<X-Y-stable>` to `master` if you want the "bleeding edge" version, but never install `master` on a production server!
-
-{{< /alert >}}
+WARNING:
+You can change `<X-Y-stable>` to `master` if you want the *bleeding edge* version, but never install `master` on a production server!
 
 ### Configure It
 
@@ -606,12 +604,9 @@ If you want to use HTTPS, see [Using HTTPS](#using-https) for the additional ste
 
 ### Configure GitLab DB Settings
 
-{{< alert type="note" >}}
-
+NOTE:
 From [GitLab 15.9](https://gitlab.com/gitlab-org/gitlab/-/issues/387898), `database.yml` with only a section: `main:` is deprecated.
 In GitLab 17.0 and later, you must have the two `main:` and `ci:` sections in your `database.yml`.
-
-{{< /alert >}}
 
 ```shell
 sudo -u git cp config/database.yml.postgresql config/database.yml
@@ -648,15 +643,12 @@ sudo -u git -H chmod o-rwx config/database.yml
 ```
 
 You should have two sections in your `database.yml`: `main:` and `ci:`. The `ci`:
-connection must be to the same database.
+connection [must be to the same database](../administration/postgresql/multiple_databases.md).
 
 ### Install Gems
 
-{{< alert type="note" >}}
-
+NOTE:
 As of Bundler 1.5.2, you can invoke `bundle install -jN` (where `N` is the number of your processor cores) and enjoy parallel gems installation with measurable difference in completion time (~60% faster). Check the number of your cores with `nproc`. For more information, see this [post](https://thoughtbot.com/blog/parallel-gem-installing-using-bundler).
-
-{{< /alert >}}
 
 Make sure you have `bundle` (run `bundle -v`):
 
@@ -664,7 +656,7 @@ Make sure you have `bundle` (run `bundle -v`):
 - `< 2.x`.
 
 Install the gems (if you want to use Kerberos for user authentication, omit
-`kerberos` in the `--without` option in the following commands):
+`kerberos` in the `--without` option below):
 
 ```shell
 sudo -u git -H bundle config set --local deployment 'true'
@@ -708,12 +700,9 @@ sudo -u git -H bundle exec rake "gitlab:workhorse:install[/home/git/gitlab-workh
 
 ### Install GitLab-Elasticsearch-indexer on Enterprise Edition
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 GitLab-Elasticsearch-Indexer uses [GNU Make](https://www.gnu.org/software/make/). The
 following command-line installs GitLab-Elasticsearch-Indexer in `/home/git/gitlab-elasticsearch-indexer`
@@ -774,7 +763,7 @@ sudo -u git -H editor config.toml
 ```
 
 For more information about configuring Gitaly see
-[the Gitaly documentation](../administration/gitaly/_index.md).
+[the Gitaly documentation](../administration/gitaly/index.md).
 
 ### Install the service
 
@@ -827,7 +816,7 @@ For example, if you're running Redis and PostgreSQL on the same machine as GitLa
   After=redis-server.service postgresql.service
   ```
 
-`systemctl edit` installs drop-in configuration files at `/etc/systemd/system/<name of the unit>.d/override.conf`, so your local configuration is not overwritten when updating the unit files later. To split up your drop-in configuration files, you can add the previous snippets to `.conf` files under `/etc/systemd/system/<name of the unit>.d/`.
+`systemctl edit` installs drop-in configuration files at `/etc/systemd/system/<name of the unit>.d/override.conf`, so your local configuration is not overwritten when updating the unit files later. To split up your drop-in configuration files, you can add the above snippets to `.conf` files under `/etc/systemd/system/<name of the unit>.d/`.
 
 If you manually made changes to the unit files or added drop-in configuration files (without using `systemctl edit`), run the following command for them to take effect:
 
@@ -908,7 +897,7 @@ sudo -u git -H bundle exec rake gitlab:setup RAILS_ENV=production force=yes
 # When done, you see 'Administrator account created:'
 ```
 
-You can set the Administrator/root password and email by supplying them in environmental variables, `GITLAB_ROOT_PASSWORD` and `GITLAB_ROOT_EMAIL`, as seen in the following command. If you don't set the password (and it is set to the default one), wait to expose GitLab to the public internet until the installation is done and you've logged into the server the first time. During the first login, you are forced to change the default password. An Enterprise Edition subscription may also be activated at this time by supplying the activation code in the `GITLAB_ACTIVATION_CODE` environment variable.
+You can set the Administrator/root password and email by supplying them in environmental variables, `GITLAB_ROOT_PASSWORD` and `GITLAB_ROOT_EMAIL`, as seen below. If you don't set the password (and it is set to the default one), wait to expose GitLab to the public internet until the installation is done and you've logged into the server the first time. During the first login, you are forced to change the default password. An Enterprise Edition subscription may also be activated at this time by supplying the activation code in the `GITLAB_ACTIVATION_CODE` environment variable.
 
 ```shell
 sudo -u git -H bundle exec rake gitlab:setup RAILS_ENV=production GITLAB_ROOT_PASSWORD=yourpassword GITLAB_ROOT_EMAIL=youremail GITLAB_ACTIVATION_CODE=yourcode
@@ -987,7 +976,7 @@ sudo editor /etc/nginx/sites-available/gitlab
 
 If you intend to enable GitLab Pages, there is a separate NGINX configuration you need
 to use. Read all about the needed configuration at the
-[GitLab Pages administration guide](../administration/pages/_index.md).
+[GitLab Pages administration guide](../administration/pages/index.md).
 
 If you want to use HTTPS, replace the `gitlab` NGINX configuration with `gitlab-ssl`. See [Using HTTPS](#using-https) for HTTPS configuration details.
 
@@ -1011,7 +1000,7 @@ Verify that the installed version is greater than 1.12.1:
 nginx -v
 ```
 
-If it's lower, you may receive the following error:
+If it's lower, you may receive the error below:
 
 ```plaintext
 nginx: [emerg] unknown "start$temp=[filtered]$rest" variable
@@ -1040,11 +1029,8 @@ sudo -u git -H bundle exec rake gitlab:check RAILS_ENV=production
 
 If all items are green, congratulations on successfully installing GitLab!
 
-{{< alert type="note" >}}
-
+NOTE:
 Supply the `SANITIZE=true` environment variable to `gitlab:check` to omit project names from the output of the check command.
-
-{{< /alert >}}
 
 ### Initial Login
 
@@ -1216,8 +1202,8 @@ bundle list | grep google-protobuf
 bundle check | grep google-protobuf
 ```
 
-In the following command, `3.2.0` is used as an example. Replace it with the version number
-you found prevously:
+Below, `3.2.0` is used as an example. Replace it with the version number
+you found above:
 
 ```shell
 cd /home/git/gitlab
@@ -1225,7 +1211,7 @@ sudo -u git -H gem install google-protobuf --version 3.2.0 --platform ruby
 ```
 
 Finally, you can test whether `google-protobuf` loads correctly. The
-following should print `OK`.
+following should print 'OK'.
 
 ```shell
 sudo -u git -H bundle exec ruby -rgoogle/protobuf -e 'puts :OK'

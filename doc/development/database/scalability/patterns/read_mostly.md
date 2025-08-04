@@ -2,9 +2,10 @@
 stage: Data Access
 group: Database Frameworks
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Learn how to scale operating on read-mostly data at scale
-title: Read-mostly data
+description: 'Learn how to scale operating on read-mostly data at scale'
 ---
+
+# Read-mostly data
 
 This document describes the *read-mostly* pattern introduced in the
 [Database Scalability Working Group](https://handbook.gitlab.com/handbook/company/working-groups/database-scalability/#read-mostly-data).
@@ -29,9 +30,9 @@ is, there typically only exist a few relevant records. This information is kept 
 
 We consider this *read-mostly* data, because it follows above outlined characteristics:
 
-- **Rare writes**: license data very rarely sees any writes after having inserted the license.
-- **Frequent reads**: license data is read extremely often to check if enterprise features can be used.
-- **Small size**: this dataset is very small. On GitLab.com we have 5 records at < 50 kB total relation size.
+- **Rare writes:** license data very rarely sees any writes after having inserted the license.
+- **Frequent reads:** license data is read extremely often to check if enterprise features can be used.
+- **Small size:** this dataset is very small. On GitLab.com we have 5 records at < 50 kB total relation size.
 
 ### Effects of *read-mostly* data at scale
 

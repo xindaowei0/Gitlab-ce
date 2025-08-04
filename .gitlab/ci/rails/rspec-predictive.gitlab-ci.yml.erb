@@ -45,17 +45,17 @@ dont-interrupt-me:
   rules:
     - when: always
   variables:
-    GLCI_PREDICTIVE_RSPEC_TESTS_MAPPING_ENABLED: "true"
+    RSPEC_TESTS_MAPPING_ENABLED: "true"
 
 <% if test_suite_prefix.nil? %>
 .base-rspec-predictive:
   extends:
-    - .rspec-base-pg16
+    - .rspec-base-pg14
     - .base-predictive
   variables:
     # We're using the FOSS one here because we want to exclude EE-only ones
     # For EE-only ones, we have EE-only jobs.
-    RSPEC_TESTS_FILTER_FILE: "${GLCI_PREDICTIVE_RSPEC_MATCHING_TESTS_FOSS_PATH}"
+    RSPEC_TESTS_FILTER_FILE: "${RSPEC_MATCHING_TESTS_FOSS_PATH}"
 
 <% if rspec_files_per_test_level.dig(:migration, :files).size > 0 %>
 rspec migration predictive:
@@ -109,10 +109,10 @@ rspec system predictive:
 <% if test_suite_prefix == 'ee/' %>
 .base-rspec-ee-predictive:
   extends:
-    - .rspec-ee-base-pg16
+    - .rspec-ee-base-pg14
     - .base-predictive
   variables:
-    RSPEC_TESTS_FILTER_FILE: "${GLCI_PREDICTIVE_RSPEC_MATCHING_TESTS_EE_PATH}"
+    RSPEC_TESTS_FILTER_FILE: "${RSPEC_MATCHING_TESTS_EE_PATH}"
 
 <% if rspec_files_per_test_level.dig(:migration, :files).size > 0 %>
 rspec-ee migration predictive:

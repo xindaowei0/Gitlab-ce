@@ -29,7 +29,7 @@ class ActiveSession
     :ip_address, :browser, :os,
     :device_name, :device_type,
     :is_impersonated, :session_id, :session_private_id,
-    :admin_mode, :step_up_authenticated
+    :admin_mode
   ].freeze
   ATTR_READER_LIST = [
     :created_at, :updated_at
@@ -88,10 +88,7 @@ class ActiveSession
         updated_at: timestamp,
         session_private_id: session_private_id,
         is_impersonated: request.session[:impersonator_id].present?,
-        admin_mode: Gitlab::Auth::CurrentUserMode.new(user, request.session).admin_mode?,
-        step_up_authenticated:
-          Feature.enabled?(:omniauth_step_up_auth_for_admin_mode, user) &&
-            ::Gitlab::Auth::Oidc::StepUpAuthentication.succeeded?(request.session)
+        admin_mode: Gitlab::Auth::CurrentUserMode.new(user, request.session).admin_mode?
       )
 
       Gitlab::Instrumentation::RedisClusterValidator.allow_cross_slot_commands do
@@ -247,8 +244,9 @@ class ActiveSession
       # See: https://gitlab.com/gitlab-org/gitlab/-/issues/30516
       # Explanation of why this Marshal.load call is OK:
       # https://gitlab.com/gitlab-com/gl-security/product-security/appsec/appsec-reviews/-/issues/124#note_744576714
-      session_data = ActiveSupport::Cache::SerializerWithFallback[:marshal_7_1].load(raw_session)
-      session_data.is_a?(ActiveSupport::Cache::Entry) ? session_data.value : session_data
+      # rubocop:disable Security/MarshalLoad
+      Marshal.load(raw_session)
+      # rubocop:enable Security/MarshalLoad
     end
   end
 

@@ -5,7 +5,7 @@ import { s__ } from '~/locale';
 import getProtectableBranches from '../graphql/queries/protectable_branches.query.graphql';
 
 const wildcardsHelpDocLink = helpPagePath('user/project/repository/branches/protected', {
-  anchor: 'use-wildcard-rules',
+  anchor: 'protect-multiple-branches-with-wildcard-rules',
 });
 export default {
   name: 'BranchRuleModal',
@@ -93,7 +93,7 @@ export default {
     },
     formDescriptionText() {
       return s__(
-        'BranchRules|Wildcards such as *-stable or production/* are supported. Branch names are case-sensitive. %{linkStart}Learn more.%{linkEnd}',
+        'BranchRules|%{linkStart}Wildcards%{linkEnd} such as *-stable or production/ are supported',
       );
     },
   },

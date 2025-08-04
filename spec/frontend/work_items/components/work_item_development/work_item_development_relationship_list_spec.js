@@ -14,9 +14,6 @@ describe('WorkItemDevelopmentRelationshipList', () => {
     wrapper = shallowMountExtended(WorkItemDevelopmentRelationshipList, {
       propsData: {
         workItemDevWidget,
-        canCreateMergeRequest: true,
-        workItemFullPath: 'gitlab-org/gitlab-test',
-        workItemIid: '1',
       },
     });
   };
@@ -64,7 +61,7 @@ describe('WorkItemDevelopmentRelationshipList', () => {
       }),
     });
 
-    expect(findAllMergeRequests()).toHaveLength(3);
+    expect(findAllMergeRequests().length).toBe(3);
 
     expect(findAllMergeRequests().at(0).props('itemContent')).toEqual(
       expect.objectContaining({

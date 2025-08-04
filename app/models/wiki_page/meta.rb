@@ -5,11 +5,10 @@ class WikiPage
     include Gitlab::Utils::StrongMemoize
     include Mentionable
     include Noteable
-    include Subscribable
-    include Todoable
 
     self.table_name = 'wiki_page_meta'
 
+    CanonicalSlugConflictError = Class.new(ActiveRecord::RecordInvalid)
     WikiPageInvalid = Class.new(ArgumentError)
 
     belongs_to :project, optional: true
@@ -18,7 +17,6 @@ class WikiPage
     has_many :events, as: :target, dependent: :delete_all # rubocop:disable Cop/ActiveRecordDependent -- Technical debt
     has_many :slugs, class_name: 'WikiPage::Slug', foreign_key: 'wiki_page_meta_id', inverse_of: :wiki_page_meta
     has_many :notes, as: :noteable
-    has_many :todos, as: :target
     has_many :user_mentions, class_name: 'Wikis::UserMention', foreign_key: 'wiki_page_meta_id',
       inverse_of: :wiki_page_meta
 
@@ -30,9 +28,6 @@ class WikiPage
       slug_table_name = klass.reflect_on_association(:slugs).table_name
 
       joins(:slugs).where(slug_table_name => { canonical: true, slug: slug })
-    end
-    scope :for_project, ->(project) do
-      where(project: project)
     end
 
     delegate :wiki, to: :container
@@ -77,20 +72,8 @@ class WikiPage
           .limit(2)
 
         if conflict.present?
-          # Ensure the conflict record will be the orphaned record when doing a page update
-          if canonical_slug.size > 1
-            old_slug, _new_slug = canonical_slug
-
-            meta, conflict = conflict, meta if conflict.canonical_slug == old_slug
-          end
-
-          transaction(requires_new: false) do
-            conflict.todos.each_batch do |batch|
-              batch.update_all(target_id: meta.id)
-            end
-
-            conflict.destroy
-          end
+          meta.errors.add(:canonical_slug, 'Duplicate value found')
+          raise CanonicalSlugConflictError, meta
         end
 
         meta
@@ -171,27 +154,8 @@ class WikiPage
       self.canonical_slug = wiki_page.slug
     end
 
-    def gfm_reference(from = nil)
-      "#{container.class.name.downcase} wiki page #{to_reference(from)}"
-    end
-
-    def to_reference(_from = nil)
-      return "[[#{canonical_slug}]]" unless for_group_wiki?
-
+    def to_reference
       canonical_slug
-    end
-
-    def reference_link_text
-      canonical_slug
-    end
-
-    # Used by app/policies/todo_policy.rb
-    def readable_by?(user)
-      Ability.allowed?(user, :read_wiki, self)
-    end
-
-    def to_ability_name
-      'wiki_page'
     end
 
     private
@@ -241,7 +205,7 @@ class WikiPage
       return unless container_id.present? && canonical_slug.present?
 
       offending = self.class.with_canonical_slug(canonical_slug).where(container_key => container_id)
-      offending = offending.id_not_in(id) if persisted?
+      offending = offending.where.not(id: id) if persisted?
 
       return unless offending.exists?
 

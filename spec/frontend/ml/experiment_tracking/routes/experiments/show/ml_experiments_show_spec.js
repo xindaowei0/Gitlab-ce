@@ -62,7 +62,6 @@ describe('MlExperimentsShow', () => {
     emptyStateSvgPath = 'path',
     mountFn = shallowMountExtended,
     mlflowTrackingUrl = 'mlflow/tracking/url',
-    canWriteModelExperiments = true,
   } = {}) => {
     wrapper = mountFn(MlExperimentsShow, {
       propsData: {
@@ -73,7 +72,6 @@ describe('MlExperimentsShow', () => {
         pageInfo,
         emptyStateSvgPath,
         mlflowTrackingUrl,
-        canWriteModelExperiments,
       },
       stubs: { GlTabs, GlBadge, CandidateList, GlSprintf, TimeAgoTooltip },
     });
@@ -104,7 +102,7 @@ describe('MlExperimentsShow', () => {
       expect(findExperimentMetadata().findComponent(GlIcon).props('name')).toBe(
         'issue-type-test-case',
       );
-      expect(findExperimentMetadata().text()).toBe('Experiment created Nov 7, 2022 by root');
+      expect(findExperimentMetadata().text()).toBe('Experiment created in 2 years by root');
 
       expect(findTimeAgoTooltip().props('time')).toBe(MOCK_EXPERIMENT.created_at);
 
@@ -128,16 +126,6 @@ describe('MlExperimentsShow', () => {
 
     it('passes the right props', () => {
       expect(findDeleteButton().props('deletePath')).toBe(MOCK_EXPERIMENT.path);
-    });
-  });
-
-  describe('Delete with no permission', () => {
-    beforeEach(() => {
-      createWrapper({ canWriteModelExperiments: false });
-    });
-
-    it('does not show delete button', () => {
-      expect(findDeleteButton().exists()).toBe(false);
     });
   });
 
@@ -181,7 +169,7 @@ describe('MlExperimentsShow', () => {
     });
 
     it('renders the correct tabs', () => {
-      expect(findTabs().findAllComponents(GlTab)).toHaveLength(3);
+      expect(findTabs().findAllComponents(GlTab).length).toBe(3);
     });
 
     it('renders metadata tab', () => {

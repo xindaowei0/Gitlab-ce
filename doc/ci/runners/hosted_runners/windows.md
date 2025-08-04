@@ -1,17 +1,15 @@
 ---
-stage: Production Engineering
-group: Runners Platform
+stage: Verify
+group: Runner
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Hosted runners on Windows
 ---
 
-{{< details >}}
+# Hosted runners on Windows
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com
-- Status: Beta
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com
+**Status:** Beta
 
 Hosted runners on Windows autoscale by launching virtual machines on
 the Google Cloud Platform. This solution uses an
@@ -35,13 +33,13 @@ GitLab offers the following machine type for hosted runners on Windows.
 ## Supported Windows versions
 
 The Windows runner virtual machine instances do not use the GitLab Docker executor. This means that you can't specify
-[`image`](../../yaml/_index.md#image) or [`services`](../../yaml/_index.md#services) in your pipeline configuration.
+[`image`](../../../ci/yaml/index.md#image) or [`services`](../../../ci/yaml/index.md#services) in your pipeline configuration.
 
 You can execute your job in one of the following Windows versions:
 
-| Version      | Status |
-|--------------|--------|
-| Windows 2022 | `GA`   |
+| Version      | Status        |
+|--------------|---------------|
+| Windows 2022 | `GA`          |
 
 You can find a full list of available pre-installed software in
 the [pre-installed software documentation](https://gitlab.com/gitlab-org/ci-cd/shared-runners/images/gcp/windows-containers/-/blob/main/cookbooks/preinstalled-software/attributes/default.rb).
@@ -53,7 +51,7 @@ The `script` section of your `.gitlab-ci.yml` file therefore requires PowerShell
 
 ## Example `.gitlab-ci.yml` file
 
-Use this example `.gitlab-ci.yml` file to get started with hosted runners on Windows:
+Below is a sample `.gitlab-ci.yml` file that shows how to start using the runners for Windows:
 
 ```yaml
 .windows_job:

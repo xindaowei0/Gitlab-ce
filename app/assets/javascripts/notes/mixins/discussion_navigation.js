@@ -1,7 +1,6 @@
-import { mapActions, mapState } from 'pinia';
+// eslint-disable-next-line no-restricted-imports
+import { mapGetters, mapActions, mapState } from 'vuex';
 import { scrollToElement, contentTop } from '~/lib/utils/common_utils';
-import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
-import { useNotes } from '~/notes/store/legacy_notes';
 
 function isOverviewPage() {
   return window.mrTabs?.currentAction === 'show';
@@ -84,16 +83,18 @@ function handleJumpForBothPages(getDiscussion, ctx, fn, scrollOptions) {
 
 export default {
   computed: {
-    ...mapState(useNotes, [
+    ...mapGetters([
       'nextUnresolvedDiscussionId',
       'previousUnresolvedDiscussionId',
       'getDiscussion',
-      'currentDiscussionId',
     ]),
+    ...mapState({
+      currentDiscussionId: (state) => state.notes.currentDiscussionId,
+    }),
   },
   methods: {
-    ...mapActions(useNotes, ['expandDiscussion', 'setCurrentDiscussionId']),
-    ...mapActions(useLegacyDiffs, ['scrollToFile', 'disableVirtualScroller']),
+    ...mapActions(['expandDiscussion', 'setCurrentDiscussionId']),
+    ...mapActions('diffs', ['scrollToFile', 'disableVirtualScroller']),
 
     async jumpToNextDiscussion(scrollOptions) {
       await this.disableVirtualScroller();
@@ -118,8 +119,11 @@ export default {
     },
 
     jumpToFirstUnresolvedDiscussion() {
-      this.setCurrentDiscussionId(null);
-      this.jumpToNextDiscussion();
+      this.setCurrentDiscussionId(null)
+        .then(() => {
+          this.jumpToNextDiscussion();
+        })
+        .catch(() => {});
     },
   },
 };

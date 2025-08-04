@@ -10,6 +10,9 @@ data_source: system
 instrumentation_class: GitlabSettingsMetric
 options:
   setting_method: allow_signup?
+distribution:
+- ce
+- ee
 tiers:
 - free
 - premium

@@ -41,47 +41,35 @@ module Gitlab
       # Check that the DPoP is signed with a SSH key belonging to the user
       def valid_token_for_user!
         user_public_key = signing_key_for_user!
+        algorithm = algorithm_for_dpop_validation(user_public_key)
         openssh_public_key = convert_public_key_to_openssh_key!(user_public_key)
 
-        payload, header = decode_json_token!(user_public_key, openssh_public_key)
+        # Decode the JSON token again, this time with the key,
+        # the expected algorithm, verifying all the timestamps, etc
+        # Overwrites the attrs, in case .decode returns a different result
+        # when verify is true.
+        payload, header = JWT.decode(
+          token.data,
+          openssh_public_key,
+          true,
+          {
+            required_claims: %w[exp ath iat],
+            algorithm: algorithm,
+            verify_iat: true
+          }
+        )
+
         raise Gitlab::Auth::DpopValidationError, 'Unable to decode JWT' if payload.nil? || header.nil?
 
         jwk = header['jwk']
 
         begin
-          raise Gitlab::Auth::DpopValidationError, 'JWK contains private key' if JWT::JWK::RSA.import(jwk).private?
-
           unless openssh_public_key.to_s == OpenSSL::PKey.read(JWT::JWK::RSA.import(jwk).public_key.to_pem).to_s
             raise 'Failed to parse JWK: invalid JWK'
           end
         rescue StandardError => e
           raise Gitlab::Auth::DpopValidationError, e
         end
-      end
-
-      def decode_json_token!(user_public_key, openssh_public_key)
-        # Decode the JSON token again, this time with the key,
-        # the expected algorithm, verifying all the timestamps, etc
-        # Overwrites the attrs, in case .decode returns a different result
-        # when verify is true.
-        algorithm = algorithm_for_dpop_validation(user_public_key)
-
-        JWT.decode(
-          token.data,
-          openssh_public_key,
-          true,
-          {
-            required_claims: %w[exp ath iat jti],
-            algorithm: algorithm,
-            verify_iat: true
-          }
-        )
-      rescue JWT::ExpiredSignature
-        raise Gitlab::Auth::DpopValidationError, "Signature expired"
-      rescue JWT::MissingRequiredClaim => e
-        raise Gitlab::Auth::DpopValidationError, e.message
-      rescue JWT::InvalidIatError
-        raise Gitlab::Auth::DpopValidationError, "Invalid IAT value"
       end
 
       def signing_key_for_user!

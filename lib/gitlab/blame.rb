@@ -2,17 +2,12 @@
 
 module Gitlab
   class Blame
-    include Gitlab::Utils::StrongMemoize
-
-    IGNORE_REVS_FILE_NAME = '.git-blame-ignore-revs'
-
     attr_accessor :blob, :commit, :range
 
-    def initialize(blob, commit, range: nil, ignore_revs: nil)
+    def initialize(blob, commit, range: nil)
       @blob = blob
       @commit = commit
       @range = range
-      @ignore_revs = ignore_revs
     end
 
     def first_line
@@ -46,23 +41,9 @@ module Gitlab
 
     private
 
-    attr_reader :ignore_revs
-
     def blame
-      Gitlab::Git::Blame.new(
-        repository,
-        @commit.id,
-        @blob.path,
-        range: range,
-        ignore_revisions_blob: ignore_revs ? default_ignore_revisions_ref : nil
-      )
+      @blame ||= Gitlab::Git::Blame.new(repository, @commit.id, @blob.path, range: range)
     end
-    strong_memoize_attr :blame
-
-    def default_ignore_revisions_ref
-      "refs/heads/#{project.default_branch}:#{IGNORE_REVS_FILE_NAME}"
-    end
-    strong_memoize_attr :default_ignore_revisions_ref
 
     def highlighted_lines
       @blob.load_all_data!

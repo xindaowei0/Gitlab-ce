@@ -137,12 +137,14 @@ const mixins = {
 
       return this.isOpen ? 'issue-open-m' : 'issue-close';
     },
-    iconVariant() {
+    iconClass() {
       if (this.isMergeRequest && this.isClosed) {
-        return 'danger';
+        return 'merge-request-status closed issue-token-state-icon-closed';
       }
 
-      return this.isOpen ? 'success' : 'info';
+      return this.isOpen
+        ? 'issue-token-state-icon-open gl-fill-icon-success'
+        : 'issue-token-state-icon-closed gl-fill-icon-info';
     },
     computedLinkElementType() {
       return this.path.length > 0 ? 'a' : 'span';

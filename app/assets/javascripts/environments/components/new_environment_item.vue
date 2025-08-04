@@ -110,9 +110,6 @@ export default {
         ...action,
       }));
     },
-    isEnvironmentStopping() {
-      return this.environment?.state === 'stopping';
-    },
     canStop() {
       return this.environment?.canStop;
     },
@@ -199,7 +196,7 @@ export default {
       <div v-else class="gl-px-4 gl-align-middle" data-testid="deployments-empty-state">
         <gl-sprintf :message="$options.i18n.emptyState">
           <template #link="{ content }">
-            <gl-link :href="helpPagePath" variant="inline">{{ content }}</gl-link>
+            <gl-link :href="helpPagePath">{{ content }}</gl-link>
           </template>
         </gl-sprintf>
       </div>
@@ -232,14 +229,15 @@ export default {
             :actions="actions"
             data-track-action="click_dropdown"
             data-track-label="environment_actions"
-            size="small"
+            graphql
           />
 
           <stop-component
-            v-if="canStop || isEnvironmentStopping"
+            v-if="canStop"
             :environment="environment"
             data-track-action="click_button"
             data-track-label="environment_stop"
+            graphql
           />
 
           <gl-disclosure-dropdown
@@ -257,6 +255,7 @@ export default {
               :environment="environment"
               :is-last-deployment="isLastDeployment"
               :retry-url="retryPath"
+              graphql
               data-track-action="click_button"
               data-track-label="environment_rollback"
             />
@@ -264,6 +263,7 @@ export default {
             <pin
               v-if="canShowAutoStopDate"
               :auto-stop-url="autoStopPath"
+              graphql
               data-track-action="click_button"
               data-track-label="environment_pin"
             />
@@ -280,6 +280,7 @@ export default {
               :environment="environment"
               data-track-action="click_button"
               data-track-label="environment_delete"
+              graphql
             />
           </gl-disclosure-dropdown>
         </div>

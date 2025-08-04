@@ -20,9 +20,7 @@ module Gitlab
     include JwtAuthenticatable
 
     class << self
-      def git_http_ok(
-        repository, repo_type, user, action, show_all_refs: false, need_audit: false,
-        authentication_context: {})
+      def git_http_ok(repository, repo_type, user, action, show_all_refs: false, need_audit: false)
         raise "Unsupported action: #{action}" unless ALLOWED_GIT_HTTP_ACTIONS.include?(action.to_s)
 
         attrs = {
@@ -44,18 +42,6 @@ module Gitlab
             )
           }
         }
-
-        if authentication_context[:authentication_method] == :ci_job_token
-          attrs[:GlBuildID] = authentication_context[:authentication_method_id].to_s
-        end
-
-        if repo_type == Gitlab::GlRepository::PROJECT
-          project = repository.container
-          root_namespace = project&.root_namespace
-
-          attrs[:ProjectID] = project.id if project
-          attrs[:RootNamespaceID] = root_namespace.id if root_namespace
-        end
 
         # Custom option for git-receive-pack command
         receive_max_input_size = Gitlab::CurrentSettings.receive_max_input_size.to_i
@@ -88,9 +74,7 @@ module Gitlab
         ]
       end
 
-      def send_git_archive(
-        repository, ref:, format:, append_sha:, path: nil, include_lfs_blobs: true,
-        exclude_paths: [])
+      def send_git_archive(repository, ref:, format:, append_sha:, path: nil)
         format ||= 'tar.gz'
         format = format.downcase
 
@@ -104,13 +88,11 @@ module Gitlab
 
         raise "Repository or ref not found" if metadata.empty?
 
-        params = send_git_archive_params(repository, metadata, path, archive_format(format), include_lfs_blobs,
-          exclude_paths)
+        params = send_git_archive_params(repository, metadata, path, archive_format(format))
 
         # If present, DisableCache must be a Boolean. Otherwise
         # workhorse ignores it.
         params['DisableCache'] = true if git_archive_cache_disabled?
-        params['UseArchiveCleaner'] = git_archive_cache_cleaner_enabled?
         params['GitalyServer'] = gitaly_server_hash(repository)
 
         [
@@ -193,20 +175,19 @@ module Gitlab
         timeouts: {},
         response_statuses: {},
         response_headers: {},
-        allowed_endpoints: [],
-        restrict_forwarded_response_headers: {}
+        allowed_uris: []
       )
         params = {
           'URL' => url,
           'AllowRedirects' => allow_redirects,
           'AllowLocalhost' => allow_localhost,
-          'AllowedEndpoints' => allowed_endpoints,
+          'AllowedURIs' => allowed_uris,
           'SSRFFilter' => ssrf_filter,
           'Body' => body.to_s,
           'Header' => headers.transform_values { |v| Array.wrap(v) },
           'ResponseHeaders' => response_headers.transform_values { |v| Array.wrap(v) },
           'Method' => method
-        }.merge(restrict_forwarded_response_headers_params(restrict_forwarded_response_headers)).compact
+        }.compact
 
         if timeouts.present?
           params['DialTimeout'] = "#{timeouts[:open]}s" if timeouts[:open]
@@ -250,11 +231,10 @@ module Gitlab
         upload_config: {},
         response_headers: {},
         ssrf_filter: false,
-        allowed_endpoints: [],
-        restrict_forwarded_response_headers: {})
+        allowed_uris: [])
         params = {
           'AllowLocalhost' => allow_localhost,
-          'AllowedEndpoints' => allowed_endpoints,
+          'AllowedURIs' => allowed_uris,
           'Headers' => headers.transform_values { |v| Array.wrap(v) },
           'ResponseHeaders' => response_headers.transform_values { |v| Array.wrap(v) },
           'SSRFFilter' => ssrf_filter,
@@ -265,8 +245,9 @@ module Gitlab
             'Headers' => (upload_config[:headers] || {}).transform_values { |v| Array.wrap(v) },
             'AuthorizedUploadResponse' => upload_config[:authorized_upload_response] || {}
           }.compact_blank!
-        }.merge(restrict_forwarded_response_headers_params(restrict_forwarded_response_headers))
+        }
         params.compact_blank!
+
         [
           SEND_DATA_HEADER,
           "send-dependency:#{encode(params)}"
@@ -372,10 +353,6 @@ module Gitlab
         ENV['WORKHORSE_ARCHIVE_CACHE_DISABLED'].present? || Feature.enabled?(:workhorse_archive_cache_disabled)
       end
 
-      def git_archive_cache_cleaner_enabled?
-        ENV["WORKHORSE_ARCHIVE_CACHE_CLEANER_DISABLED"].blank?
-      end
-
       def archive_format(format)
         case format
         when "tar.bz2", "tbz", "tbz2", "tb2", "bz2"
@@ -389,10 +366,9 @@ module Gitlab
         end
       end
 
-      def send_git_archive_params(repository, metadata, path, format, include_lfs_blobs, exclude_paths)
+      def send_git_archive_params(repository, metadata, path, format)
         {
           'ArchivePath' => metadata['ArchivePath'],
-          'StoragePath' => metadata['StoragePath'],
           'GetArchiveRequest' => encode_binary(
             Gitaly::GetArchiveRequest.new(
               repository: repository.gitaly_repository,
@@ -400,21 +376,10 @@ module Gitlab
               prefix: metadata['ArchivePrefix'],
               format: format,
               path: Gitlab::EncodingHelper.encode_binary(path.presence || ""),
-              include_lfs_blobs: include_lfs_blobs,
-              exclude: exclude_paths.map { |exclude_path| Gitlab::EncodingHelper.encode_binary(exclude_path) }
+              include_lfs_blobs: true
             ).to_proto
           )
         }
-      end
-
-      def restrict_forwarded_response_headers_params(params)
-        params[:enabled] = false unless params.key?(:enabled)
-        {
-          'RestrictForwardedResponseHeaders' => {
-            'Enabled' => params[:enabled],
-            'AllowList' => params[:allow_list] || []
-          }
-        }.compact_blank!
       end
     end
   end

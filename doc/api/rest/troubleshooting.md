@@ -1,17 +1,15 @@
 ---
-stage: Create
-group: Import
-info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
+stage: Foundations
+group: Import and Integrate
 description: Programmatic interaction with GitLab.
-title: Troubleshooting the REST API
+info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
-{{< details >}}
+# REST API troubleshooting
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 When working with the REST API, you might encounter an issue.
 
@@ -46,7 +44,7 @@ The following table shows the possible return codes for API requests.
 | `403 Forbidden`           | The request isn't allowed. For example, the user isn't allowed to delete a project. |
 | `404 Not Found`           | A resource couldn't be accessed. For example, an ID for a resource couldn't be found, or the user isn't authorized to access the resource. |
 | `405 Method Not Allowed`  | The request isn't supported. |
-| `409 Conflict`            | A conflicting resource already exists. |
+| `409 Conflict`            | A conflicting resource already exists. For example, creating a project with a name that already exists. |
 | `412 Precondition Failed` | The request was denied. This can happen if the `If-Unmodified-Since` header is provided when trying to delete a resource, which was modified in between. |
 | `422 Unprocessable`       | The entity couldn't be processed. |
 | `429 Too Many Requests`   | The user exceeded the [application rate limits](../../administration/instance_limits.md#rate-limits). |
@@ -171,7 +169,7 @@ REST API requests can be detected as spam. If a request is detected as spam and:
 ## Error: `404 Not Found` when using a reverse proxy
 
 If your GitLab instance uses a reverse proxy, you might see `404 Not Found` errors when
-using a GitLab [editor extension](../../editor_extensions/_index.md), the GitLab CLI, or
+using a GitLab [editor extension](../../editor_extensions/index.md), the GitLab CLI, or
 API calls with URL-encoded parameters.
 
 This problem occurs when your reverse proxy decodes characters like `/`, `?`, and `@`
@@ -184,9 +182,9 @@ To resolve this problem, edit the configuration for your reverse proxy:
 
 For example:
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Apache configuration" >}}
+:::TabTitle Apache configuration
 
 ```plaintext
 <VirtualHost *:443>
@@ -210,9 +208,7 @@ For example:
 </VirtualHost>
 ```
 
-{{< /tab >}}
-
-{{< tab title="NGINX configuration" >}}
+:::TabTitle NGINX configuration
 
 ```plaintext
 server {
@@ -230,8 +226,6 @@ server {
 }
 ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 For more information, see [issue 18775](https://gitlab.com/gitlab-org/gitlab/-/issues/18775).

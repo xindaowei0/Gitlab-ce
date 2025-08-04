@@ -2,25 +2,26 @@
 
 RSpec.describe ActiveContext::Databases::Elasticsearch::Client do
   let(:options) { { url: 'http://localhost:9200' } }
-  let(:user) { double }
-  let(:collection) { double }
 
   subject(:client) { described_class.new(options) }
 
   describe '#search' do
     let(:elasticsearch_client) { instance_double(Elasticsearch::Client) }
     let(:search_response) { { 'hits' => { 'total' => 5, 'hits' => [] } } }
-    let(:query) { ActiveContext::Query.filter(project_id: 1) }
 
     before do
       allow(client).to receive(:client).and_return(elasticsearch_client)
       allow(elasticsearch_client).to receive(:search).and_return(search_response)
-      allow(collection).to receive_messages(collection_name: 'test', redact_unauthorized_results!: [[], []])
     end
 
     it 'calls search on the Elasticsearch client' do
       expect(elasticsearch_client).to receive(:search)
-      client.search(collection: collection, query: query, user: user)
+      client.search('query')
+    end
+
+    it 'returns a QueryResult object' do
+      result = client.search('query')
+      expect(result).to be_a(ActiveContext::Databases::Elasticsearch::QueryResult)
     end
   end
 
@@ -35,7 +36,7 @@ RSpec.describe ActiveContext::Databases::Elasticsearch::Client do
 
     it 'includes all expected keys with correct values' do
       expect(elasticsearch_config).to include(
-        adapter: :typhoeus,
+        adapter: :net_http,
         urls: 'http://localhost:9200',
         transport_options: {
           request: {
@@ -48,6 +49,17 @@ RSpec.describe ActiveContext::Databases::Elasticsearch::Client do
         log: true,
         debug: true
       )
+    end
+  end
+
+  describe '#prefix' do
+    it 'returns default prefix when not specified' do
+      expect(client.prefix).to eq('gitlab_active_context')
+    end
+
+    it 'returns configured prefix' do
+      client = described_class.new(options.merge(prefix: 'custom'))
+      expect(client.prefix).to eq('custom')
     end
   end
 end

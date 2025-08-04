@@ -29,6 +29,11 @@ export default {
     anchor: 'configuration',
   }),
   props: {
+    id: {
+      type: Number,
+      required: false,
+      default: null,
+    },
     isFinished: {
       type: Boolean,
       required: true,
@@ -111,20 +116,20 @@ export default {
 
     <help-popover v-if="isFinished" icon="information-o" data-testid="reimport-info-icon">
       {{
-        s__('BulkImport|Re-import creates a new group and does not sync with the existing group.')
+        s__('BulkImport|Re-import creates a new group. It does not sync with the existing group.')
       }}
     </help-popover>
 
     <help-popover
       v-if="showImportWithoutProjectsWarning"
       icon="warning"
-      trigger-class="!gl-text-warning"
+      trigger-class="!gl-text-orange-500"
       data-testid="project-creation-warning-icon"
     >
       <gl-sprintf
         :message="
           s__(
-            `BulkImport|You cannot import projects with this group. To import projects, reconfigure the source GitLab instance or group. %{linkStart}Learn more%{linkEnd}.`,
+            `BulkImport|Because of settings on the source GitLab instance or group, you can't import projects with this group. To permit importing projects with this group, reconfigure the source GitLab instance or group. %{linkStart}Learn more.%{linkEnd}`,
           )
         "
       >

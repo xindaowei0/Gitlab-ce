@@ -29,7 +29,7 @@ module API
               package,
               current_user,
               project,
-              conan_package_reference: declared(params)[:conan_package_reference],
+              conan_package_reference: params[:conan_package_reference],
               id: params[:id]
             )
 
@@ -39,11 +39,11 @@ module API
           end
 
           def present_package_download_urls
-            present_download_urls(::API::Entities::Packages::Conan::PackageManifest, &:package_urls)
+            present_download_urls(::API::Entities::ConanPackage::ConanPackageManifest, &:package_urls)
           end
 
           def present_recipe_download_urls
-            present_download_urls(::API::Entities::Packages::Conan::RecipeManifest, &:recipe_urls)
+            present_download_urls(::API::Entities::ConanPackage::ConanRecipeManifest, &:recipe_urls)
           end
 
           def recipe_upload_urls
@@ -68,7 +68,7 @@ module API
 
           def build_package_file_upload_url(file_name)
             options = url_options(file_name).merge(
-              conan_package_reference: declared(params)[:conan_package_reference],
+              conan_package_reference: params[:conan_package_reference],
               package_revision: ::Packages::Conan::FileMetadatum::DEFAULT_REVISION
             )
 
@@ -162,16 +162,12 @@ module API
           def download_package_file(file_type)
             authorize_read_package!(project)
 
-            not_found!('Package') unless package
-
             package_file = ::Packages::Conan::PackageFileFinder
               .new(
                 package,
-                file_name: params[:file_name].to_s,
+                params[:file_name].to_s,
                 conan_file_type: file_type,
-                conan_package_reference: declared(params)[:conan_package_reference],
-                recipe_revision: params[:recipe_revision],
-                package_revision: declared(params)[:package_revision]
+                conan_package_reference: params[:conan_package_reference]
               ).execute!
 
             track_package_event('pull_package', :conan, category: 'API::ConanPackages', project: project, namespace: project.namespace) if params[:file_name] == ::Packages::Conan::FileMetadatum::PACKAGE_BINARY
@@ -216,24 +212,18 @@ module API
           end
 
           def create_package_file_with_type(file_type, current_package)
-            ::Packages::Conan::CreatePackageFileService.new(
-              current_package,
-              params[:file],
-              params.merge(conan_file_type: file_type, build: current_authenticated_job)
-            ).execute
-          end
-
-          def verify_checksum_deploy_header!
-            # conan CLI uses X-Checksum-Deploy header with empty data to check if file already exists, we do not support this feature
-            # See conan source code: https://github.com/conan-io/conan/blob/048565de10232675955056fd41c9f3c4e5305eba/conan/internal/rest/file_uploader.py#L38
-            if headers['X-Checksum-Deploy'] == 'true'
-              not_found!('Non checksum storage')
+            unless params[:file].empty_size?
+              # conan sends two upload requests, the first has no file, so we skip record creation if file.size == 0
+              ::Packages::Conan::CreatePackageFileService.new(
+                current_package,
+                params[:file],
+                params.merge(conan_file_type: file_type, build: current_authenticated_job)
+              ).execute
             end
           end
 
           def upload_package_file(file_type)
             authorize_upload!(project)
-
             bad_request!('File is too large') if project.actual_limits.exceeded?(:conan_max_file_size, params['file.size'].to_i)
 
             current_package = find_or_create_package
@@ -251,8 +241,6 @@ module API
 
             forbidden!
           end
-
-          private
 
           # We override this method from auth_finders because we need to
           # extract the token from the Conan JWT which is specific to the Conan API
@@ -338,10 +326,6 @@ module API
 
           def package_scope
             params[:id].present? ? :project : :instance
-          end
-
-          def search_project
-            project
           end
         end
       end

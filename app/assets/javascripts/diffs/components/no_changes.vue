@@ -1,9 +1,8 @@
 <script>
 import { GlSprintf, GlEmptyState } from '@gitlab/ui';
-import { mapState } from 'pinia';
+// eslint-disable-next-line no-restricted-imports
+import { mapGetters } from 'vuex';
 import { s__, __ } from '~/locale';
-import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
-import { useNotes } from '~/notes/store/legacy_notes';
 
 export default {
   i18n: {
@@ -22,11 +21,11 @@ export default {
     },
   },
   computed: {
-    ...mapState(useLegacyDiffs, [
+    ...mapGetters('diffs', [
       'diffCompareDropdownTargetVersions',
       'diffCompareDropdownSourceVersions',
     ]),
-    ...mapState(useNotes, ['getNoteableData']),
+    ...mapGetters(['getNoteableData']),
     selectedSourceVersion() {
       return this.diffCompareDropdownSourceVersions.find((x) => x.selected);
     },

@@ -26,11 +26,6 @@ FactoryBot.define do
       closed_at { Time.now }
     end
 
-    trait :closed_as_duplicate do
-      closed
-      association :duplicated_to, factory: :work_item
-    end
-
     trait :group_level do
       project { nil }
       association :namespace, factory: :group
@@ -88,6 +83,15 @@ FactoryBot.define do
         work_item.project = nil
         work_item.namespace = evaluator.namespace
       end
+    end
+
+    after(:build) do |work_item, _|
+      next if work_item.attributes['work_item_type_id'].blank?
+
+      # TODO: https://gitlab.com/gitlab-org/gitlab/-/issues/499911
+      work_item.write_attribute(:work_item_type_id, -work_item.attributes['work_item_type_id'])
+      # clearing attribute change to avoid update callbacks on initial save
+      work_item.clear_work_item_type_id_change
     end
 
     # Service Desk Ticket

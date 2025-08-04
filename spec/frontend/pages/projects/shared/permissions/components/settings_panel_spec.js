@@ -1,4 +1,4 @@
-import { GlCard, GlSprintf, GlToggle, GlFormCheckbox } from '@gitlab/ui';
+import { GlSprintf, GlToggle, GlFormCheckbox } from '@gitlab/ui';
 import { shallowMountExtended, mountExtended } from 'helpers/vue_test_utils_helper';
 import ProjectFeatureSetting from '~/pages/projects/shared/permissions/components/project_feature_setting.vue';
 import CiCatalogSettings from '~/pages/projects/shared/permissions/components/ci_catalog_settings.vue';
@@ -44,7 +44,6 @@ const defaultProps = {
     packagesEnabled: true,
     showDefaultAwardEmojis: true,
     warnAboutPotentiallyUnwantedCharacters: true,
-    extendedPratExpiryWebhooksExecute: false,
   },
   isGitlabCom: true,
   canAddCatalogResource: false,
@@ -53,7 +52,7 @@ const defaultProps = {
   allowedVisibilityOptions: [0, 10, 20],
   visibilityHelpPath: '/help/public_access/public_access',
   registryAvailable: false,
-  registryHelpPath: '/help/user/packages/container_registry/_index',
+  registryHelpPath: '/help/user/packages/container_registry/index',
   lfsAvailable: true,
   lfsHelpPath: '/help/topics/git/lfs/index',
   lfsObjectsExist: false,
@@ -63,12 +62,14 @@ const defaultProps = {
   pagesAccessControlForced: false,
   pagesHelpPath: '/help/user/project/pages/introduction#gitlab-pages-access-control',
   packagesAvailable: false,
-  packagesHelpPath: '/help/user/packages/_index',
+  packagesHelpPath: '/help/user/packages/index',
   requestCveAvailable: true,
   confirmationPhrase: 'my-fake-project',
   showVisibilityConfirmModal: false,
   membersPagePath: '/my-fake-project/-/project_members',
+  licensedAiFeaturesAvailable: true,
   policySettingsAvailable: false,
+  duoFeaturesLocked: false,
 };
 
 const FEATURE_ACCESS_LEVEL_ANONYMOUS = 30;
@@ -81,7 +82,7 @@ describe('Settings Panel', () => {
       currentSettings = {},
       glFeatures = {},
       cascadingSettingsData = {},
-      stubs = { GlCard },
+      stubs = {},
       ...customProps
     } = {},
     mountFn = shallowMountExtended,
@@ -128,7 +129,8 @@ describe('Settings Panel', () => {
     findContainerRegistrySettings().findComponent(GlSprintf);
   const findContainerRegistryAccessLevelInput = () =>
     wrapper.find('[name="project[project_feature_attributes][container_registry_access_level]"]');
-  const findPackageAccessLevel = () => wrapper.findByTestId('package-registry-access-level');
+  const findPackageAccessLevel = () =>
+    wrapper.find('[data-testid="package-registry-access-level"]');
   const findPackageRegistryEnabledInput = () => wrapper.find('[name="package_registry_enabled"]');
   const findPackageRegistryAccessLevelHiddenInput = () =>
     wrapper.find(
@@ -149,10 +151,6 @@ describe('Settings Panel', () => {
     wrapper.find(
       'input[name="project[project_setting_attributes][warn_about_potentially_unwanted_characters]"]',
     );
-  const findExtendedPratExpiryWebhooksExecute = () =>
-    wrapper.find(
-      'input[name="project[project_setting_attributes][extended_prat_expiry_webhooks_execute]"]',
-    );
   const findConfirmDangerButton = () => wrapper.findComponent(ConfirmDanger);
   const findEnvironmentsSettings = () => wrapper.findComponent({ ref: 'environments-settings' });
   const findFeatureFlagsSettings = () => wrapper.findComponent({ ref: 'feature-flags-settings' });
@@ -163,6 +161,8 @@ describe('Settings Panel', () => {
   const findModelExperimentsSettings = () =>
     wrapper.findComponent({ ref: 'model-experiments-settings' });
   const findModelRegistrySettings = () => wrapper.findComponent({ ref: 'model-registry-settings' });
+  const findDuoSettings = () => wrapper.findByTestId('duo-settings');
+  const findDuoCascadingLockIcon = () => wrapper.findByTestId('duo-cascading-lock-icon');
   const findPipelineExecutionPolicySettings = () =>
     wrapper.findByTestId('pipeline-execution-policy-settings');
   const findProjectFeatureInputByAttribute = (attributeName) =>
@@ -216,7 +216,7 @@ describe('Settings Panel', () => {
     );
 
     it('should set the visibility level description based upon the selected visibility level', () => {
-      wrapper = mountComponent({ stubs: { GlSprintf, GlCard } });
+      wrapper = mountComponent({ stubs: { GlSprintf } });
 
       setProjectVisibilityLevel(VISIBILITY_LEVEL_INTERNAL_INTEGER);
 
@@ -307,7 +307,7 @@ describe('Settings Panel', () => {
       });
 
       expect(findRepositoryFeatureProjectRow().props('helpText')).toBe(
-        'View and edit files in this project. When set to %{em_start}Everyone With Access%{em_end} non-project members have only read access.',
+        'View and edit files in this project. When set to **Everyone With Access** non-project members have only read access.',
       );
     });
 
@@ -819,24 +819,6 @@ describe('Settings Panel', () => {
     });
   });
 
-  describe('Setting to allow webhook execution for extended intervals', () => {
-    it('should have a "Extended Project Access Tokens Expiry Webhook execution" input when feature is enabled', () => {
-      wrapper = mountComponent({
-        glFeatures: { extendedExpiryWebhookExecutionSetting: true },
-      });
-
-      expect(findExtendedPratExpiryWebhooksExecute().exists()).toBe(true);
-    });
-
-    it('should not have a "Extended Project Access Tokens Expiry Webhook execution" input when feature is disabled', () => {
-      wrapper = mountComponent({
-        glFeatures: { extendedExpiryWebhookExecutionSetting: false },
-      });
-
-      expect(findExtendedPratExpiryWebhooksExecute().exists()).toBe(false);
-    });
-  });
-
   describe('Analytics', () => {
     it('should show the analytics toggle', () => {
       wrapper = mountComponent();
@@ -897,6 +879,91 @@ describe('Settings Panel', () => {
       wrapper = mountComponent({});
 
       expect(findModelRegistrySettings().exists()).toBe(true);
+    });
+  });
+  describe('Duo', () => {
+    it('shows duo toggle', () => {
+      wrapper = mountComponent({});
+
+      expect(findDuoSettings().exists()).toBe(true);
+      expect(findDuoSettings().props()).toEqual({
+        helpPath: '/help/user/ai_features',
+        helpText: 'Use AI-powered features in this project.',
+        label: 'GitLab Duo',
+        locked: false,
+      });
+    });
+
+    describe('when areDuoSettingsLocked is false', () => {
+      it('does not show CascadingLockIcon', () => {
+        wrapper = mountComponent({ duoFeaturesLocked: false });
+        expect(findDuoCascadingLockIcon().exists()).toBe(false);
+      });
+    });
+
+    describe('when areDuoSettingsLocked is true', () => {
+      beforeEach(() => {
+        wrapper = mountComponent(
+          {
+            cascadingSettingsData: {
+              lockedByAncestor: false,
+              lockedByApplicationSetting: false,
+              ancestorNamespace: null,
+            },
+            duoFeaturesLocked: true,
+          },
+          mountExtended,
+        );
+      });
+
+      it('shows CascadingLockIcon when cascadingSettingsData is provided', () => {
+        expect(findDuoCascadingLockIcon().exists()).toBe(true);
+      });
+
+      it('passes correct props to CascadingLockIcon', () => {
+        expect(findDuoCascadingLockIcon().props()).toMatchObject({
+          isLockedByGroupAncestor: false,
+          isLockedByApplicationSettings: false,
+          ancestorNamespace: null,
+        });
+      });
+
+      it('does not show CascadingLockIcon when cascadingSettingsData is empty', () => {
+        wrapper = mountComponent(
+          {
+            cascadingSettingsData: {},
+            duoFeaturesLocked: true,
+          },
+          mountExtended,
+        );
+        expect(findDuoCascadingLockIcon().exists()).toBe(false);
+      });
+
+      it('does not show CascadingLockIcon when cascadingSettingsData is null', () => {
+        wrapper = mountComponent(
+          {
+            glFeatures: { aiSettingsVueProject: true },
+            cascadingSettingsData: null,
+            duoFeaturesLocked: true,
+          },
+          mountExtended,
+        );
+        expect(findDuoCascadingLockIcon().exists()).toBe(false);
+      });
+    });
+  });
+
+  describe('Amazon Q', () => {
+    it('shows Amazon Q text for duo field when Amazon Q is enabled', () => {
+      wrapper = mountComponent({ amazonQAvailable: true });
+
+      expect(findDuoSettings().exists()).toBe(true);
+      expect(findDuoSettings().props()).toEqual({
+        helpPath: '/help/user/duo_amazon_q/index.md',
+        helpText: 'This project can use Amazon Q.',
+        label: 'Amazon Q',
+        locked: false,
+      });
     });
   });
 

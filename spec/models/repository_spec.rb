@@ -10,7 +10,7 @@ RSpec.describe Repository, feature_category: :source_code_management do
   end
 
   let_it_be(:user) { create(:user) }
-  let_it_be_with_refind(:project) { create(:project, :repository) }
+  let_it_be(:project) { create(:project, :repository) }
 
   let(:repository) { project.repository }
   let(:broken_repository) { create(:project, :broken_storage).repository }
@@ -685,93 +685,59 @@ RSpec.describe Repository, feature_category: :source_code_management do
     end
   end
 
-  describe '#list_commits' do
-    it 'returns commits when no query is passed' do
-      commit_ids = repository.list_commits(ref: 'master', pagination_params: { limit: 2 }).map(&:id)
+  describe '#list_commits_by' do
+    it 'returns commits when no filter is applied' do
+      commit_ids = repository.list_commits_by(nil, 'master', limit: 2).map(&:id)
 
-      expect(commit_ids).to eq(%w[b83d6e391c22777fca1ed3012fce84f633d7fed0 498214de67004b1da3d820901307bed2a68a8ef6])
+      expect(commit_ids).to include(
+        'b83d6e391c22777fca1ed3012fce84f633d7fed0',
+        '498214de67004b1da3d820901307bed2a68a8ef6'
+      )
     end
 
     it 'returns commits with messages containing a given string' do
-      commit_ids = repository.list_commits(query: 'test text', ref: 'master').map(&:id)
+      commit_ids = repository.list_commits_by('test text', 'master').map(&:id)
 
-      expect(commit_ids).to eq(%w[b83d6e391c22777fca1ed3012fce84f633d7fed0 498214de67004b1da3d820901307bed2a68a8ef6])
+      expect(commit_ids).to include(
+        'b83d6e391c22777fca1ed3012fce84f633d7fed0',
+        '498214de67004b1da3d820901307bed2a68a8ef6'
+      )
+      expect(commit_ids).not_to include('c84ff944ff4529a70788a5e9003c2b7feae29047')
     end
 
     it 'is case insensitive' do
-      commit_ids = repository.list_commits(query: 'TEST TEXT', ref: 'master').map(&:id)
+      commit_ids = repository.list_commits_by('TEST TEXT', 'master').map(&:id)
 
-      expect(commit_ids).to eq(%w[b83d6e391c22777fca1ed3012fce84f633d7fed0 498214de67004b1da3d820901307bed2a68a8ef6])
+      expect(commit_ids).to include('b83d6e391c22777fca1ed3012fce84f633d7fed0')
     end
 
     it 'returns commits based in before filter' do
-      commit_ids = repository.list_commits(query: 'test text', ref: 'master', committed_before: 1474828200).map(&:id)
-
-      expect(commit_ids).to eq(%w[498214de67004b1da3d820901307bed2a68a8ef6])
+      commit_ids = repository.list_commits_by('test text', 'master', before: 1474828200).map(&:id)
+      expect(commit_ids).to include(
+        '498214de67004b1da3d820901307bed2a68a8ef6'
+      )
+      expect(commit_ids).not_to include('b83d6e391c22777fca1ed3012fce84f633d7fed0')
     end
 
     it 'returns commits based in after filter' do
-      commit_ids = repository.list_commits(query: 'test text', ref: 'master', committed_after: 1474828200).map(&:id)
-
-      expect(commit_ids).to eq(%w[b83d6e391c22777fca1ed3012fce84f633d7fed0])
+      commit_ids = repository.list_commits_by('test text', 'master', after: 1474828200).map(&:id)
+      expect(commit_ids).to include(
+        'b83d6e391c22777fca1ed3012fce84f633d7fed0'
+      )
+      expect(commit_ids).not_to include('498214de67004b1da3d820901307bed2a68a8ef6')
     end
 
     it 'returns commits based in author filter' do
-      commit_ids = repository.list_commits(query: 'test text', ref: 'master', author: 'Job van der Voort').map(&:id)
-      expect(commit_ids).to eq(%w[b83d6e391c22777fca1ed3012fce84f633d7fed0])
-    end
-
-    it 'returns the correct page' do
-      commit_ids = repository.list_commits(
-        ref: 'master', pagination_params: { limit: 1, page_token: 'b83d6e391c22777fca1ed3012fce84f633d7fed0' }
-      ).map(&:id)
-
-      expect(commit_ids).to eq(%w[498214de67004b1da3d820901307bed2a68a8ef6])
-    end
-
-    describe 'pagination_params' do
-      let(:raw_repo) { repository.raw_repository }
-
-      before do
-        allow(raw_repo).to receive(:list_commits).and_call_original
-      end
-
-      context 'when a limit is supplied' do
-        it 'does not modify the limit' do
-          repository.list_commits(ref: 'master', pagination_params: { limit: 10 })
-          expect(raw_repo).to have_received(:list_commits).with(a_hash_including(pagination_params: { limit: 10 }))
-        end
-
-        context 'as nil' do
-          it 'sets the limit to 1000' do
-            repository.list_commits(ref: 'master', pagination_params: { limit: nil })
-            expect(raw_repo).to have_received(:list_commits).with(a_hash_including(pagination_params: { limit: 1000 }))
-          end
-        end
-      end
-
-      context 'when no limit is supplied' do
-        it 'sets the limit to 1000' do
-          repository.list_commits(ref: 'master')
-          expect(raw_repo)
-            .to have_received(:list_commits)
-            .with(a_hash_including(pagination_params: { page_token: nil, limit: 1000 }))
-        end
-      end
-
-      context 'when a page_token is passed' do
-        it 'does not modify it' do
-          repository.list_commits(ref: 'master', pagination_params: { page_token: 'page_token' })
-          expect(raw_repo)
-            .to have_received(:list_commits)
-            .with(a_hash_including(pagination_params: { page_token: 'page_token', limit: 1000 }))
-        end
-      end
+      commit_ids = repository.list_commits_by('test text', 'master', author: 'Job van der Voort').map(&:id)
+      expect(commit_ids).to include(
+        'b83d6e391c22777fca1ed3012fce84f633d7fed0'
+      )
+      expect(commit_ids).not_to include('498214de67004b1da3d820901307bed2a68a8ef6')
     end
 
     describe 'when storage is broken', :broken_storage do
       it 'raises a storage error' do
-        expect_to_raise_storage_error { broken_repository.list_commits(ref: 'master') }
+        expect_to_raise_storage_error { broken_repository.list_commits_by('s') }
       end
     end
   end
@@ -912,7 +878,7 @@ RSpec.describe Repository, feature_category: :source_code_management do
     let(:cache_key) { cache.cache_key(:merged_branch_names) }
 
     before do
-      allow(repository.raw_repository).to receive(:merged_branch_names).with(branch_names, include_identical: false).and_return(already_merged)
+      allow(repository.raw_repository).to receive(:merged_branch_names).with(branch_names).and_return(already_merged)
     end
 
     it { is_expected.to eq(already_merged) }
@@ -978,7 +944,7 @@ RSpec.describe Repository, feature_category: :source_code_management do
 
     context "cache is partially complete" do
       before do
-        allow(repository.raw_repository).to receive(:merged_branch_names).with(["boop"], hash_including(include_identical: anything)).and_return([])
+        allow(repository.raw_repository).to receive(:merged_branch_names).with(["boop"]).and_return([])
         hash = write_hash.except("boop")
         cache.write(:merged_branch_names, hash)
       end
@@ -986,40 +952,9 @@ RSpec.describe Repository, feature_category: :source_code_management do
       it { is_expected.to eq(already_merged) }
 
       it "does fetch from the disk" do
-        expect(repository.raw_repository).to receive(:merged_branch_names).with(["boop"], include_identical: false)
+        expect(repository.raw_repository).to receive(:merged_branch_names).with(["boop"])
 
         subject
-      end
-    end
-
-    context "with include_identical" do
-      let(:root_ref) { repository.root_ref }
-      let(:identical_branch) { 'identical-branch' }
-      let(:stale_branch) { 'stale-branch' }
-
-      before do
-        allow(repository.raw_repository)
-          .to receive(:merged_branch_names)
-          .and_call_original
-
-        repository.create_branch(identical_branch, root_ref)
-        repository.create_branch(stale_branch, 'HEAD~1')
-      end
-
-      context 'when include_identical: true' do
-        it 'includes branches identical to root ref' do
-          merged = repository.merged_branch_names([identical_branch, stale_branch], include_identical: true)
-
-          expect(merged).to match_array([identical_branch, stale_branch])
-        end
-      end
-
-      context 'when include_identical: false' do
-        it 'excludes branches identical to root ref' do
-          merged = repository.merged_branch_names([identical_branch, stale_branch], include_identical: false)
-
-          expect(merged).to match_array([stale_branch])
-        end
       end
     end
 
@@ -1339,14 +1274,14 @@ RSpec.describe Repository, feature_category: :source_code_management do
     it 'properly handles when query is not present' do
       results = repository.search_files_by_content('', 'master')
 
-      expect(results).to be_empty
+      expect(results).to match_array([])
     end
 
     it 'properly handles query when repo is empty' do
       repository = create(:project, :empty_repo).repository
       results = repository.search_files_by_content('test', 'master')
 
-      expect(results).to be_empty
+      expect(results).to match_array([])
     end
 
     describe 'when storage is broken', :broken_storage do
@@ -1381,13 +1316,13 @@ RSpec.describe Repository, feature_category: :source_code_management do
     it 'properly handles when query is only slashes' do
       results = repository.search_files_by_name('//', 'master')
 
-      expect(results).to be_empty
+      expect(results).to match_array([])
     end
 
     it 'properly handles when query is not present' do
       results = repository.search_files_by_name('', 'master')
 
-      expect(results).to be_empty
+      expect(results).to match_array([])
     end
 
     it 'properly handles query when repo is empty' do
@@ -1395,7 +1330,7 @@ RSpec.describe Repository, feature_category: :source_code_management do
 
       results = repository.search_files_by_name('test', 'master')
 
-      expect(results).to be_empty
+      expect(results).to match_array([])
     end
 
     describe 'when storage is broken', :broken_storage do
@@ -1864,7 +1799,7 @@ RSpec.describe Repository, feature_category: :source_code_management do
 
     it "calls Gitaly's OperationService" do
       expect_any_instance_of(Gitlab::GitalyClient::OperationService)
-        .to receive(:user_create_branch).with(branch_name, user, target, skip_ci: false)
+        .to receive(:user_create_branch).with(branch_name, user, target)
         .and_return(nil)
 
       subject
@@ -1895,41 +1830,6 @@ RSpec.describe Repository, feature_category: :source_code_management do
         expect(repository).not_to receive(:expire_branches_cache)
 
         repository.add_branch(user, branch_name, target, expire_cache: false)
-      end
-    end
-
-    context 'skip_ci' do
-      context 'when skip_ci: true' do
-        it 'passes skip-ci: true gitaly context' do
-          allow(::Gitlab::GitalyClient).to receive(:call).and_call_original
-
-          repository.add_branch(user, branch_name, target, skip_ci: true)
-
-          expect(::Gitlab::GitalyClient).to have_received(:call)
-            .with(anything, anything, :user_create_branch, anything, gitaly_context: { 'skip-ci' => true }, timeout: anything)
-        end
-      end
-
-      context 'when skip_ci: false' do
-        it 'does not pass gitaly_context' do
-          allow(::Gitlab::GitalyClient).to receive(:call).and_call_original
-
-          repository.add_branch(user, branch_name, target, skip_ci: false)
-
-          expect(::Gitlab::GitalyClient).to have_received(:call)
-            .with(anything, anything, :user_create_branch, anything, timeout: anything)
-        end
-      end
-
-      context 'when skip_ci not provided' do
-        it 'does not pass gitaly_context' do
-          allow(::Gitlab::GitalyClient).to receive(:call).and_call_original
-
-          repository.add_branch(user, branch_name, target)
-
-          expect(::Gitlab::GitalyClient).to have_received(:call)
-            .with(anything, anything, :user_create_branch, anything, timeout: anything)
-        end
       end
     end
   end
@@ -2127,7 +2027,7 @@ RSpec.describe Repository, feature_category: :source_code_management do
       end
 
       it 'returns empty array' do
-        expect(repository.blobs_at([%w[master foobar]])).to be_empty
+        expect(repository.blobs_at([%w[master foobar]])).to match_array([])
       end
     end
   end
@@ -3972,37 +3872,6 @@ RSpec.describe Repository, feature_category: :source_code_management do
     end
   end
 
-  describe '#diffs_by_changed_paths' do
-    let(:diff_refs) do
-      Gitlab::Diff::DiffRefs.new(
-        base_sha: "913c66a37b4a45b9769037c55c2d238bd0942d2e",
-        head_sha: "874797c3a73b60d2187ed6e2fcabd289ff75171e"
-      )
-    end
-
-    it 'delegates diffs retrieval to BlobPairsService and verifies the returned diff files' do
-      expected_diff_files = [
-        instance_double(Gitlab::Diff::File, new_path: 'a.md'),
-        instance_double(Gitlab::Diff::File, new_path: 'b.md')
-      ]
-
-      allow_next_instance_of(Gitlab::Git::BlobPairsDiffs) do |svc|
-        allow(svc)
-          .to receive(:diffs_by_changed_paths)
-          .with(diff_refs, 0, 10)
-          .and_yield(expected_diff_files)
-      end
-
-      retrieved_diff_files = []
-
-      repository.diffs_by_changed_paths(diff_refs, 0, 10) do |diff_files|
-        retrieved_diff_files.concat(diff_files)
-      end
-
-      expect(retrieved_diff_files).to eq(expected_diff_files)
-    end
-  end
-
   describe '#change_head' do
     let_it_be(:project) { create(:project, :repository) }
 
@@ -4203,30 +4072,6 @@ RSpec.describe Repository, feature_category: :source_code_management do
           )
 
         repository.get_patch_id('HEAD~', 'HEAD')
-      end
-    end
-
-    context 'when a Gitlab::Git::CommandTimedOut is raised' do
-      before do
-        expect(repository.raw_repository)
-          .to receive(:get_patch_id).and_raise(Gitlab::Git::CommandTimedOut)
-      end
-
-      it 'returns nil' do
-        expect(repository.get_patch_id('HEAD', 'f' * 40)).to be_nil
-      end
-
-      it 'reports the exception' do
-        expect(Gitlab::ErrorTracking)
-          .to receive(:track_exception)
-          .with(
-            instance_of(Gitlab::Git::CommandTimedOut),
-            project_id: repository.project.id,
-            old_revision: 'HEAD',
-            new_revision: 'HEAD'
-          )
-
-        repository.get_patch_id('HEAD', 'HEAD')
       end
     end
 
@@ -4502,37 +4347,20 @@ RSpec.describe Repository, feature_category: :source_code_management do
     let_it_be(:project) { create(:project, :repository) }
     let(:target_sha) { repository.commit('master').sha }
     let(:expected_params) do
-      [
-        user,
-       'master', # branch_name
-       'commit message', # commit_message
-       [], # actions
-       'author email', # author_email
-       'author name', # author_name
-       nil, # start_branch_name
-       nil, # start_repository
-       true, # force
-       nil, # start_sha
-       true, # sign
-       target_sha # target_sha
-      ]
+      [user, 'master', 'commit message', [], 'author email', 'author name', nil, nil, true, nil, false, target_sha]
     end
 
-    let(:params) do
-      {
+    subject do
+      repository.commit_files(
+        user,
         branch_name: 'master',
         message: 'commit message',
         author_name: 'author name',
         author_email: 'author email',
         actions: [],
-        force: true
-      }
-    end
-
-    let(:expected_sign) { true }
-
-    subject(:commit_files) do
-      repository.commit_files(user, **params)
+        force: true,
+        sign: false
+      )
     end
 
     it 'finds and passes the branches target_sha' do
@@ -4540,65 +4368,20 @@ RSpec.describe Repository, feature_category: :source_code_management do
         expect(client).to receive(:user_commit_files).with(*expected_params)
       end
 
-      commit_files
+      subject
     end
 
     context 'with an empty branch' do
       let_it_be(:project) { create(:project, :empty_repo) }
+      let(:target_sha) { nil }
 
-      context 'when feature flag is enabled' do
-        before do
-          stub_feature_flags(commit_files_target_sha: true)
+      it 'calls UserCommitFiles RPC' do
+        expect_next_instance_of(Gitlab::GitalyClient::OperationService) do |client|
+          expect(client).to receive(:user_commit_files).with(*expected_params)
         end
 
-        let(:target_sha) { repository.blank_ref }
-
-        it 'calls UserCommitFiles RPC' do
-          expect_next_instance_of(Gitlab::GitalyClient::OperationService) do |client|
-            expect(client).to receive(:user_commit_files).with(*expected_params)
-          end
-
-          commit_files
-        end
-      end
-
-      context 'when feature flag is disabled' do
-        let(:project) { create(:project, :empty_repo) }
-        let(:target_sha) { nil }
-
-        before do
-          stub_feature_flags(commit_files_target_sha: false)
-        end
-
-        it 'calls UserCommitFiles RPC with nil target_sha' do
-          expect_next_instance_of(Gitlab::GitalyClient::OperationService) do |client|
-            expect(client).to receive(:user_commit_files).with(*expected_params)
-          end
-
-          commit_files
-        end
+        subject
       end
     end
-  end
-
-  describe '#ignore_revs_file_blob' do
-    subject { repository.ignore_revs_file_blob }
-
-    context 'when there is a ignore revs file on the default branch' do
-      let(:file_content) { project.commit.id }
-      let(:project_files) do
-        { Gitlab::Blame::IGNORE_REVS_FILE_NAME => file_content }
-      end
-
-      around do |example|
-        create_and_delete_files(project, project_files) do
-          example.run
-        end
-      end
-
-      it { is_expected.to be_a_kind_of(Blob) }
-    end
-
-    it { is_expected.to be_nil }
   end
 end

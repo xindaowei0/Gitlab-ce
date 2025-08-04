@@ -32,6 +32,10 @@ export default {
       type: String,
       required: true,
     },
+    workItemId: {
+      type: String,
+      required: true,
+    },
     projectId: {
       type: String,
       required: true,
@@ -50,6 +54,7 @@ export default {
   data() {
     return {
       showBranchFlow: true,
+      showMergeRequestFlow: false,
       showCreateBranchAndMrModal: false,
       checkingBranchAvailibility: true,
       showCreateOptions: true,
@@ -82,11 +87,17 @@ export default {
 
       return { items, name: __('Branch') };
     },
+    createMergeRequestButtonText() {
+      return this.isConfidentialWorkItem
+        ? __('Create confidential merge request')
+        : this.$options.i18n.createMergeRequest;
+    },
   },
   methods: {
-    openModal(createBranch = true) {
+    openModal(createBranch = true, createMergeRequest = false) {
       this.toggleCreateModal(true);
       this.showBranchFlow = createBranch;
+      this.showMergeRequestFlow = createMergeRequest;
     },
     toggleCreateModal(showOrhide) {
       this.showCreateBranchAndMrModal = showOrhide;
@@ -100,7 +111,7 @@ export default {
 </script>
 
 <template>
-  <div v-if="showCreateOptions">
+  <div v-if="showCreateOptions" class="gl-mt-4">
     <gl-button-group>
       <gl-button
         :loading="checkingBranchAvailibility"
@@ -110,14 +121,9 @@ export default {
         size="medium"
         @click="openModal(false, true)"
       >
-        {{ $options.i18n.createMergeRequest }}
+        {{ createMergeRequestButtonText }}
       </gl-button>
-      <gl-disclosure-dropdown
-        :toggle-text="__('More options')"
-        text-sr-only
-        placement="bottom-end"
-        data-testid="create-options-dropdown"
-      >
+      <gl-disclosure-dropdown placement="bottom-end" data-testid="create-options-dropdown">
         <gl-disclosure-dropdown-group :group="mergeRequestGroup" />
 
         <gl-disclosure-dropdown-group bordered :group="branchGroup" />
@@ -126,7 +132,9 @@ export default {
     <work-item-create-branch-merge-request-modal
       :show-modal="showCreateBranchAndMrModal"
       :show-branch-flow="showBranchFlow"
+      :show-merge-request-flow="showMergeRequestFlow"
       :work-item-iid="workItemIid"
+      :work-item-id="workItemId"
       :work-item-type="workItemType"
       :work-item-full-path="workItemFullPath"
       :is-confidential-work-item="isConfidentialWorkItem"

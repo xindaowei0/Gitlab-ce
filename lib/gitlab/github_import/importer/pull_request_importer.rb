@@ -57,7 +57,8 @@ module Gitlab
         def create_merge_request
           author_id, author_found = user_finder.author_id_for(pull_request)
 
-          description = MarkdownText.format(pull_request.description, pull_request.author, author_found, project: project)
+          description = wrap_mentions_in_backticks(pull_request.description)
+          description = MarkdownText.format(description, pull_request.author, author_found)
 
           attributes = {
             iid: pull_request.iid,
@@ -82,9 +83,7 @@ module Gitlab
         end
 
         def set_merge_request_assignees(merge_request)
-          assignee_id = user_finder.user_id_for(pull_request[:assignee], ghost: false)
-
-          merge_request.assignee_ids = [assignee_id] if assignee_id
+          merge_request.assignee_ids = [user_finder.assignee_id_for(pull_request)]
         end
 
         def insert_git_data(merge_request, already_exists)

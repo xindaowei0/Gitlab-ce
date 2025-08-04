@@ -1,5 +1,4 @@
 # frozen_string_literal: true
-
 module Clusters
   class KnativeServicesFinder
     include ReactiveCaching
@@ -80,7 +79,7 @@ module Clusters
     end
 
     def model_name
-      ::Gitlab::Utils.param_key(self.class)
+      self.class.name.underscore.tr('/', '_')
     end
 
     private

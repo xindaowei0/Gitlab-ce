@@ -35,7 +35,6 @@ module QA
           filter_input.click
           filter_input.set(name)
           click_element 'search-button'
-          wait_for_requests
         end
 
         def go_to_project(name)
@@ -48,23 +47,12 @@ module QA
           click_element('new-project-button', Page::Project::New)
         end
 
-        def click_member_tab
-          # Because project authorization updates are async it is possible that we get to this page before
-          # project authorizations have been updated and therefore the empty state is shown.
-          # Retry until project authorizations have been updated.
-          retry_on_exception(max_attempts: 30, reload: true, sleep_interval: 2) do
-            click_link('Member')
-          end
-          wait_for_requests
-        end
-
         def self.path
           '/'
         end
 
         def clear_project_filter
           click_element 'filtered-search-clear-button'
-          wait_for_requests
         end
 
         private

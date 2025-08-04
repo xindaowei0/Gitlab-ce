@@ -148,29 +148,6 @@ RSpec.describe ::Routing::PseudonymizationHelper, feature_category: :product_ana
       it_behaves_like 'masked url'
     end
 
-    context 'with username in path parameters' do
-      let(:masked_url) { "http://localhost/username" }
-      let(:request) do
-        double(
-          :Request,
-          path_parameters: {
-            controller: 'users',
-            action: 'show',
-            username: 'someuser'
-          },
-          protocol: 'http',
-          host: 'localhost',
-          query_string: ''
-        )
-      end
-
-      before do
-        allow(helper).to receive(:request).and_return(request)
-      end
-
-      it_behaves_like 'masked url'
-    end
-
     context 'when assignee_username is present' do
       let(:masked_url) { "http://localhost/dashboard/issues?assignee_username=masked_assignee_username" }
       let(:request) do
@@ -326,28 +303,7 @@ RSpec.describe ::Routing::PseudonymizationHelper, feature_category: :product_ana
       stub_feature_flags(mask_page_urls: false)
     end
 
-    context 'when snowplow is enabled' do
-      before do
-        stub_application_setting(snowplow_enabled: true)
-      end
-
-      it 'returns nil' do
-        expect(subject).to be_nil
-      end
-    end
-
-    context 'when snowplow is disabled' do
-      before do
-        stub_application_setting(snowplow_enabled: false)
-      end
-
-      it 'does NOT return nil, but generates masked url' do
-        expect(subject).to eq("http://test.host")
-      end
-    end
-
     it 'returns nil' do
-      stub_application_setting(snowplow_enabled: true)
       expect(subject).to be_nil
     end
   end
@@ -407,21 +363,6 @@ RSpec.describe ::Routing::PseudonymizationHelper, feature_category: :product_ana
       let(:masked_url) { 'http://localhost/admin/groups/id' }
 
       it 'masks sensitive parameters in the URL for group admin page' do
-        expect(helper.masked_referrer_url(original_url)).to eq(masked_url)
-      end
-    end
-
-    context 'with controller for users' do
-      let(:original_url) { "http://localhost/someuser" }
-      let(:masked_url) { 'http://localhost/username' }
-
-      it 'masks username in the URL for users controller' do
-        allow(Rails.application.routes).to receive(:recognize_path)
-          .with(original_url)
-          .and_return({ controller: 'users', action: 'show', username: 'someuser' })
-
-        stub_feature_flags(mask_page_urls: true)
-
         expect(helper.masked_referrer_url(original_url)).to eq(masked_url)
       end
     end

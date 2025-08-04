@@ -209,7 +209,7 @@ export default {
 
 <template>
   <tr class="tree-item">
-    <th class="tree-item-file-name gl-relative gl-cursor-default gl-font-normal" scope="row">
+    <td class="tree-item-file-name gl-relative gl-cursor-default">
       <component
         :is="linkComponent"
         ref="link"
@@ -244,17 +244,14 @@ export default {
       <template v-if="isSubmodule">
         @ <gl-link :href="submoduleTreeUrl" class="commit-sha">{{ shortSha }}</gl-link>
       </template>
-      <!-- The z-index of the lock must be the same (or higher) as tree-item-link::before in files.scss -->
       <gl-icon
         v-if="hasLockLabel"
         v-gl-tooltip
-        class="gl-relative gl-z-1"
         :title="commitData.lockLabel"
-        :aria-label="commitData.lockLabel"
         name="lock"
         :size="12"
       />
-    </th>
+    </td>
     <td class="tree-commit cursor-default gl-hidden sm:gl-table-cell">
       <gl-link
         v-if="commitData"
@@ -269,11 +266,7 @@ export default {
     </td>
     <td class="tree-time-ago cursor-default gl-text-right gl-text-subtle">
       <gl-intersection-observer @appear="rowAppeared" @disappear="rowDisappeared">
-        <timeago-tooltip
-          v-if="commitData"
-          :time="commitData.committedDate"
-          :show-date-when-over-a-year="false"
-        />
+        <timeago-tooltip v-if="commitData" :time="commitData.committedDate" />
       </gl-intersection-observer>
       <gl-skeleton-loader v-if="showSkeletonLoader" :lines="1" />
     </td>

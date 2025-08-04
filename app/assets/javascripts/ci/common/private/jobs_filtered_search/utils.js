@@ -1,4 +1,3 @@
-import { JOB_SOURCES } from 'ee_else_ce/ci/common/private/jobs_filtered_search/tokens/constants';
 import { jobStatusValues, jobRunnerTypeValues } from './constants';
 
 // validates query string used for filtered search
@@ -11,20 +10,10 @@ export const validateQueryString = (queryStringObj) => {
         const statusValueValid = jobStatusValues.includes(statusValue);
         return statusValueValid ? { ...acc, statuses: statusValue } : acc;
       }
-      case 'sources': {
-        const sourceValue = queryStringValue.toUpperCase();
-        const sourceValueValid = JOB_SOURCES.some((source) => source.value === sourceValue);
-        return sourceValueValid ? { ...acc, sources: sourceValue } : acc;
-      }
       case 'runnerTypes': {
         const runnerTypesValue = queryStringValue.toUpperCase();
         const runnerTypesValueValid = jobRunnerTypeValues.includes(runnerTypesValue);
         return runnerTypesValueValid ? { ...acc, runnerTypes: runnerTypesValue } : acc;
-      }
-      case 'kind': {
-        const jobKindValue = queryStringValue.toUpperCase();
-        const jobKindValueValid = ['BUILD', 'BRIDGE'].includes(jobKindValue);
-        return jobKindValueValid ? { ...acc, kind: jobKindValue } : acc;
       }
       case 'name': {
         return { ...acc, name: queryStringValue };

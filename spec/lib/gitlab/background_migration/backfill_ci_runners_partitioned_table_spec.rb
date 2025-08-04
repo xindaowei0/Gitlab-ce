@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::BackgroundMigration::BackfillCiRunnersPartitionedTable, schema: 20250113151324,
+RSpec.describe Gitlab::BackgroundMigration::BackfillCiRunnersPartitionedTable,
   feature_category: :runner, migration: :gitlab_ci do
   let(:connection) { Ci::ApplicationRecord.connection }
 

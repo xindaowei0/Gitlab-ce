@@ -24,8 +24,16 @@ module QA
           end
         end
 
-        # The output of the unregister command is verified inside the GitlabRunner class
         runner.unregister!
+
+        page.refresh
+
+        Page::Project::Settings::CiCd.perform do |settings|
+          settings.expand_runners_settings do |page|
+            expect(page).to have_content(executor)
+            expect(page).to have_offline_runner
+          end
+        end
       end
     end
   end

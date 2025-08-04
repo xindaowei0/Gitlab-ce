@@ -20,39 +20,31 @@ module Mutations
           argument :package_name_pattern,
             GraphQL::Types::String,
             required: true,
-            description: copy_field_description(Types::Packages::Protection::RuleType, :package_name_pattern)
+            description:
+              'Package name protected by the protection rule. For example `@my-scope/my-package-*`. ' \
+              'Wildcard character `*` allowed.'
 
           argument :package_type,
             Types::Packages::Protection::RulePackageTypeEnum,
             required: true,
-            description: copy_field_description(Types::Packages::Protection::RuleType, :package_type)
-
-          argument :minimum_access_level_for_delete,
-            Types::Packages::Protection::RuleAccessLevelForDeleteEnum,
-            required: false,
-            experiment: { milestone: '17.10' },
-            description: copy_field_description(Types::Packages::Protection::RuleType, :minimum_access_level_for_delete)
+            description: 'Package type protected by the protection rule. For example `NPM`.'
 
           argument :minimum_access_level_for_push,
             Types::Packages::Protection::RuleAccessLevelEnum,
-            required: false,
+            required: true,
             description: copy_field_description(Types::Packages::Protection::RuleType, :minimum_access_level_for_push)
 
           field :package_protection_rule,
             Types::Packages::Protection::RuleType,
             null: true,
+            experiment: { milestone: '16.5' },
             description: 'Packages protection rule after mutation.'
 
           def resolve(project_path:, **kwargs)
             project = authorized_find!(project_path)
 
-            kwargs.except!(:minimum_access_level_for_delete) if Feature.disabled?(:packages_protected_packages_delete,
-              project)
-
-            response =
-              ::Packages::Protection::CreateRuleService
-                .new(project: project, current_user: current_user, params: kwargs)
-                .execute
+            response = ::Packages::Protection::CreateRuleService.new(project: project, current_user: current_user,
+              params: kwargs).execute
 
             { package_protection_rule: response.payload[:package_protection_rule], errors: response.errors }
           end

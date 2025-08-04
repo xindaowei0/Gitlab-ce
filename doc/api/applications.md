@@ -2,26 +2,21 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Applications API
 ---
 
-{{< details >}}
+# Applications API
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 Use this API to interact instance-wide OAuth applications for:
 
 - [Using GitLab as an authentication provider](../integration/oauth_provider.md).
 - [Allowing access to GitLab resources on a user's behalf](oauth2.md).
 
-{{< alert type="note" >}}
-
+NOTE:
 You cannot use this API to manage group applications or individual user applications.
-
-{{< /alert >}}
 
 Prerequisites:
 
@@ -49,10 +44,9 @@ Supported attributes:
 Example request:
 
 ```shell
-curl --request POST \
-    --header "PRIVATE-TOKEN: <your_access_token>" \
-    --data "name=MyApplication&redirect_uri=http://redirect.uri&scopes=api read_user email" \
-    --url "https://gitlab.example.com/api/v4/applications"
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" \
+     --data "name=MyApplication&redirect_uri=http://redirect.uri&scopes=api read_user email" \
+     "https://gitlab.example.com/api/v4/applications"
 ```
 
 Example response:
@@ -79,9 +73,7 @@ GET /applications
 Example request:
 
 ```shell
-curl --request GET \
-    --header "PRIVATE-TOKEN: <your_access_token>" \
-    --url "https://gitlab.example.com/api/v4/applications"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/applications"
 ```
 
 Example response:
@@ -98,11 +90,8 @@ Example response:
 ]
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 The `secret` value is not exposed by this API.
-
-{{< /alert >}}
 
 ## Delete an application
 
@@ -123,18 +112,12 @@ Supported attributes:
 Example request:
 
 ```shell
-curl --request DELETE \
-    --header "PRIVATE-TOKEN: <your_access_token>" \
-    --url "https://gitlab.example.com/api/v4/applications/:id"
+curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/applications/:id"
 ```
 
 ## Renew an application secret
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/422420) in GitLab 16.11.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/422420) in GitLab 16.11.
 
 Renews an application secret. Returns `200` if the request succeeds.
 
@@ -151,9 +134,7 @@ Supported attributes:
 Example request:
 
 ```shell
-curl --request POST \
-    --header "PRIVATE-TOKEN: <your_access_token>" \
-    --url "https://gitlab.example.com/api/v4/applications/:id/renew-secret"
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/applications/:id/renew-secret"
 ```
 
 Example response:

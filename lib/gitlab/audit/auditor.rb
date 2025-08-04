@@ -81,11 +81,15 @@ module Gitlab
         @authentication_event = @context.fetch(:authentication_event, false)
         @authentication_provider = @context[:authentication_provider]
 
-        return if @is_audit_event_yaml_defined
+        if @is_audit_event_yaml_defined
+          Gitlab::AppLogger.info(message: "Auditor initialized", scope_class: @scope.class.name)
+
+          return
+        end
 
         raise StandardError, "Audit event type YML file is not defined for #{@name}. Please read " \
-          "https://docs.gitlab.com/ee/development/audit_event_guide/" \
-          "#how-to-instrument-new-audit-events for adding a new audit event"
+                             "https://docs.gitlab.com/ee/development/audit_event_guide/" \
+                             "#how-to-instrument-new-audit-events for adding a new audit event"
       end
 
       def single_audit
@@ -169,21 +173,17 @@ module Gitlab
         # Defined in EE
       end
 
-      def build_event(message_or_attrs)
-        params = {
+      def build_event(message)
+        AuditEvents::BuildService.new(
           author: @author,
           scope: @scope,
           target: @target,
           created_at: @created_at,
-          message: message_or_attrs,
+          message: message,
           additional_details: @additional_details,
           ip_address: @ip_address,
           target_details: @target_details
-        }
-
-        params.merge!(message_or_attrs.slice(*params.keys)) if message_or_attrs.is_a?(Hash)
-
-        AuditEvents::BuildService.new(**params).execute
+        ).execute
       end
 
       def log_to_database(events)
@@ -196,8 +196,6 @@ module Gitlab
         end
       rescue ActiveRecord::RecordInvalid => e
         ::Gitlab::ErrorTracking.track_exception(e, audit_operation: @name)
-
-        nil
       end
 
       def log_to_file(events)

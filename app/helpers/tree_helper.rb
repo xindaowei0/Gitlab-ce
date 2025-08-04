@@ -34,13 +34,21 @@ module TreeHelper
   def tree_edit_branch(project = @project, ref = @ref)
     return unless can_edit_tree?(project, ref)
 
-    patch_branch_name(ref)
+    if user_access(project).can_push_to_branch?(ref)
+      ref
+    else
+      patch_branch_name(ref)
+    end
   end
 
   # Generate a patch branch name that should look like:
   # `username-branchname-patch-epoch`
   # where `epoch` is the last 5 digits of the time since epoch (in
   # milliseconds)
+  #
+  # Note: this correlates with how the WebIDE formats the branch name
+  # and if this implementation changes, so should the `placeholderBranchName`
+  # definition in app/assets/javascripts/ide/stores/modules/commit/getters.js
   def patch_branch_name(ref)
     return unless current_user
 
@@ -58,6 +66,10 @@ module TreeHelper
   def edit_in_new_fork_notice
     _("You're not allowed to make changes to this project directly. "\
       "A fork of this project has been created that you can make changes in, so you can submit a merge request.")
+  end
+
+  def edit_in_new_fork_notice_action(action)
+    edit_in_new_fork_notice + (_(" Try to %{action} this file again.") % { action: action })
   end
 
   def path_breadcrumbs(max_links = 6)
@@ -152,7 +164,6 @@ module TreeHelper
       project_id: project.id,
       ref: ref,
       ref_type: @ref_type.to_s,
-      root_ref: repository.root_ref,
       breadcrumbs: breadcrumb_data_attributes,
       project_root_path: project_path(project),
       project_path: project.full_path,
@@ -162,7 +173,7 @@ module TreeHelper
       ssh_url: ssh_enabled? ? ssh_clone_url_to_repo(project) : '',
       http_url: http_enabled? ? http_clone_url_to_repo(project) : '',
       xcode_url: show_xcode_link?(project) ? xcode_uri_to_repo(project) : '',
-      download_links: !project.empty_repo? ? download_links(project, ref, archive_prefix).to_json : [],
+      download_links: !project.empty_repo? ? download_links(project, ref, archive_prefix).to_json : '',
       download_artifacts: pipeline &&
         (previous_artifacts(project, ref, pipeline.latest_builds_with_artifacts).to_json || []),
       escaped_ref: ActionDispatch::Journey::Router::Utils.escape_path(ref)
@@ -219,16 +230,6 @@ module TreeHelper
     }
   end
 
-  def code_dropdown_ide_data
-    {
-      gitpod_enabled: current_user&.gitpod_enabled || false,
-      show_web_ide_button: show_web_ide_button?,
-      show_gitpod_button: show_gitpod_button?,
-      web_ide_url: web_ide_url,
-      gitpod_url: gitpod_url
-    }
-  end
-
   def download_links(project, ref, archive_prefix)
     Gitlab::Workhorse::ARCHIVE_FORMATS.map do |fmt|
       {
@@ -247,17 +248,6 @@ module TreeHelper
         path: project_archive_path(project, id: tree_join(ref, archive_prefix), format: fmt)
       }
     end
-  end
-
-  def compact_code_dropdown_data(project, ref)
-    archive_prefix = ref ? "#{project.path}-#{ref.tr('/', '-')}" : ''
-    {
-      ssh_url: ssh_enabled? ? ssh_clone_url_to_repo(project) : '',
-      http_url: http_enabled? ? http_clone_url_to_repo(project) : '',
-      xcode_url: show_xcode_link?(project) ? xcode_uri_to_repo(project) : '',
-      ide_data: current_user&.namespace ? code_dropdown_ide_data.to_json : '',
-      directory_download_links: !project.empty_repo? ? download_links(project, ref, archive_prefix).to_json : []
-    }
   end
 end
 

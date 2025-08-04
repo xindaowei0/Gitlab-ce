@@ -9,7 +9,6 @@ import {
   HTTP_STATUS_UNPROCESSABLE_ENTITY,
 } from '~/lib/utils/http_status';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
-import BypassConfirmationMessage from '~/members/placeholders/components/bypass_confirmation_message.vue';
 import CsvUploadModal from '~/members/placeholders/components/csv_upload_modal.vue';
 import UploadDropzone from '~/vue_shared/components/upload_dropzone/upload_dropzone.vue';
 import waitForPromises from 'helpers/wait_for_promises';
@@ -30,23 +29,21 @@ describe('CsvUploadModal', () => {
   const findUploadDropzone = () => wrapper.findComponent(UploadDropzone);
   const findUploadErrorAlert = () => wrapper.findByTestId('upload-error');
   const findGlModal = () => wrapper.findComponent(GlModal);
-  const findBypassConfirmationMessage = () => wrapper.findComponent(BypassConfirmationMessage);
 
-  const createComponent = ({ provide = {} } = {}) => {
-    wrapper = shallowMountExtended(CsvUploadModal, {
+  function createComponent() {
+    return shallowMountExtended(CsvUploadModal, {
       propsData: {
         modalId: 'csv-upload-modal',
       },
       provide: {
         ...defaultInjectedAttributes,
-        ...provide,
       },
     });
-  };
+  }
 
   beforeEach(() => {
     mockAxios = new MockAdapter(axios);
-    createComponent();
+    wrapper = createComponent();
   });
 
   afterEach(() => {
@@ -60,33 +57,11 @@ describe('CsvUploadModal', () => {
     expect(downloadLink.attributes('href')).toBe(defaultInjectedAttributes.reassignmentCsvPath);
   });
 
-  describe('allowBypassPlaceholderConfirmation', () => {
-    it('does not render bypass confirmation message when value is null', () => {
-      expect(findBypassConfirmationMessage().exists()).toBe(false);
-    });
-
-    it('renders admin bypass confirmation when `admin` bypass value is passed', () => {
-      createComponent({
-        provide: {
-          allowBypassPlaceholderConfirmation: 'admin',
-        },
-      });
-
-      expect(findBypassConfirmationMessage().exists()).toBe(true);
-    });
-
-    it('renders group owner bypass confirmation when `group_owner` bypass value is passed', () => {
-      createComponent({
-        provide: {
-          allowBypassPlaceholderConfirmation: 'group_owner',
-        },
-      });
-
-      expect(findBypassConfirmationMessage().exists()).toBe(true);
-    });
-  });
-
   describe('CSV upload', () => {
+    beforeEach(() => {
+      jest.spyOn(FileReader.prototype, 'readAsText');
+    });
+
     it('renders the upload dropzone', () => {
       expect(findUploadDropzone().exists()).toBe(true);
     });
@@ -115,23 +90,18 @@ describe('CsvUploadModal', () => {
     });
 
     describe('submitting the data', () => {
-      const preventDefault = jest.fn();
-      const file = new File(['test'], 'file.csv');
-
       beforeEach(() => {
         jest.spyOn(axios, 'post');
-
-        findUploadDropzone().vm.$emit('change', file);
-      });
-
-      it('prevents modal from getting closed', () => {
-        findGlModal().vm.$emit('primary', { preventDefault });
-
-        expect(preventDefault).toHaveBeenCalled();
       });
 
       it('calls the endpoint with the correct data', async () => {
-        findGlModal().vm.$emit('primary', { preventDefault });
+        const uploadDropzone = findUploadDropzone();
+        const file = new File(['test'], 'file.csv');
+
+        uploadDropzone.vm.$emit('change', file);
+        await waitForPromises();
+
+        findGlModal().vm.$emit('primary');
         await waitForPromises();
 
         const expectedFormData = new FormData();
@@ -148,7 +118,7 @@ describe('CsvUploadModal', () => {
             .onPost(MOCK_REASSIGNMENT_CSV_PATH)
             .reply(HTTP_STATUS_OK, { message: mockMessage });
 
-          findGlModal().vm.$emit('primary', { preventDefault });
+          findGlModal().vm.$emit('primary');
           await waitForPromises();
 
           expect(createAlert).toHaveBeenCalledWith({
@@ -166,7 +136,7 @@ describe('CsvUploadModal', () => {
             .onPost(MOCK_REASSIGNMENT_CSV_PATH)
             .reply(HTTP_STATUS_UNPROCESSABLE_ENTITY, { message: mockMessage });
 
-          findGlModal().vm.$emit('primary', { preventDefault });
+          findGlModal().vm.$emit('primary');
           await waitForPromises();
 
           expect(createAlert).toHaveBeenCalledWith({
@@ -179,7 +149,7 @@ describe('CsvUploadModal', () => {
             .onPost(MOCK_REASSIGNMENT_CSV_PATH)
             .reply(HTTP_STATUS_INTERNAL_SERVER_ERROR, { error: new Error('error uploading CSV') });
 
-          findGlModal().vm.$emit('primary', { preventDefault });
+          findGlModal().vm.$emit('primary');
           await waitForPromises();
 
           expect(createAlert).toHaveBeenCalledWith({

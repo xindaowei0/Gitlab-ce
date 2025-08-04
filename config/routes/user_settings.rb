@@ -14,7 +14,6 @@ namespace :user_settings do
     end
   end
   resources :personal_access_tokens, only: [:index, :create] do
-    put :toggle_dpop, on: :collection
     member do
       put :revoke
       put :rotate
@@ -28,11 +27,6 @@ namespace :user_settings do
   resources :ssh_keys, only: [:index, :show, :create, :destroy] do
     member do
       delete :revoke
-    end
-  end
-  resources :integration_accounts, only: [:index, :new, :create, :destroy], controller: '/profiles/chat_names' do
-    collection do
-      delete :deny
     end
   end
 end

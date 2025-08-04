@@ -101,42 +101,18 @@ module Gitlab
           author = row.delete('commit_author')
           committer = row.delete('committer')
 
-          # We temporarily add 'project' to the attributes for DiffCommitUser processing,
-          # but MergeRequestDiffCommit doesn't have a project_id column, so we remove it
-          row.delete('project')
-
           row['commit_author'] = author ||
             find_or_create_diff_commit_user(aname, amail)
 
           row['committer'] = committer ||
             find_or_create_diff_commit_user(cname, cmail)
 
-          if Feature.enabled?(:merge_request_diff_commits_dedup, project)
-            commit_metadata = row.slice('authored_date', 'committed_date', 'sha', 'message', 'trailers')
-            commit_metadata['project_id'] = project.id
-            commit_metadata['commit_author'] = row['commit_author']
-            commit_metadata['committer'] = row['committer']
-
-            row['merge_request_commits_metadata'] = find_or_create_merge_request_commits_metadata(commit_metadata)
-          end
-
           MergeRequestDiffCommit.new(row)
         end
 
         def find_or_create_diff_commit_user(name, email)
           find_with_cache([MergeRequest::DiffCommitUser, name, email]) do
-            MergeRequest::DiffCommitUser.find_or_create(
-              name,
-              email,
-              project.organization_id,
-              with_organization: Feature.enabled?(:add_organization_to_diff_commit_users, project)
-            )
-          end
-        end
-
-        def find_or_create_merge_request_commits_metadata(metadata = {})
-          find_with_cache([MergeRequest::CommitsMetadata, metadata['project_id'], metadata['sha']]) do
-            MergeRequest::CommitsMetadata.find_or_create(metadata)
+            MergeRequest::DiffCommitUser.find_or_create(name, email)
           end
         end
 
@@ -204,7 +180,9 @@ module Gitlab
         def find_work_item_type
           base_type = @attributes['base_type']
 
-          find_with_cache([::WorkItems::Type, base_type]) do
+          # Using a tmp key to invalidate cache. Should be removed in next release
+          # TODO: https://gitlab.com/gitlab-org/gitlab/-/issues/497857
+          find_with_cache([::WorkItems::Type, base_type, :tmp_correct_id]) do
             if ::WorkItems::Type.base_types.key?(base_type)
               ::WorkItems::Type.default_by_type(base_type)
             else

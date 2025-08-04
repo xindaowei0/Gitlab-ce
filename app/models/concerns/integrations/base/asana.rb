@@ -97,22 +97,14 @@ module Integrations
       end
 
       def check_commit(message, push_msg)
-        # matches any of:
+        # matches either:
         # - #1234
         # - https://app.asana.com/0/{project_gid}/{task_gid}
-        # - https://app.asana.com/1/{workspace_id}/project/{project_gid}/task/{task_gid}
         # optionally preceded with:
         # - fix/ed/es/ing
         # - close/s/d
         # - closing
-        issue_finder = %r{
-          (?:
-            https://app\.asana\.com/0/\d+/ |
-            https://app\.asana\.com/1/\d+/project/\d+/task/ |
-            \#
-          )
-          (\w+)
-        }ix
+        issue_finder = %r{(?:https://app\.asana\.com/\d+/\w+/(\w+)|#(\w+))}i
         proceded_keyword_finder = %r{(fix\w*|clos[ei]\w*)\s*\z}i
 
         message.split(issue_finder).each_slice(2) do |prepended_text, task_id|
@@ -120,7 +112,7 @@ module Integrations
 
           begin
             story_on_task_url = format(STORY_URL_TEMPLATE, task_gid: task_id)
-            Clients::HTTP.post(
+            Gitlab::HTTP.post(
               story_on_task_url,
               headers: { "Authorization" => "Bearer #{api_key}" },
               body: { text: "#{push_msg} #{message}" }
@@ -128,8 +120,7 @@ module Integrations
 
             if prepended_text.match?(proceded_keyword_finder)
               task_url = format(TASK_URL_TEMPLATE, task_gid: task_id)
-              Clients::HTTP.put(task_url, headers: { "Authorization" => "Bearer #{api_key}" },
-                body: { completed: true })
+              Gitlab::HTTP.put(task_url, headers: { "Authorization" => "Bearer #{api_key}" }, body: { completed: true })
             end
           rescue StandardError => e
             log_error(e.message)
@@ -139,7 +130,7 @@ module Integrations
       end
 
       def test(_)
-        result = Clients::HTTP.get(PERSONAL_ACCESS_TOKEN_TEST_URL, headers: { "Authorization" => "Bearer #{api_key}" })
+        result = Gitlab::HTTP.get(PERSONAL_ACCESS_TOKEN_TEST_URL, headers: { "Authorization" => "Bearer #{api_key}" })
 
         if result.success?
           { success: true }

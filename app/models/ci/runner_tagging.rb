@@ -19,26 +19,12 @@ module Ci
     belongs_to :tag, class_name: 'Ci::Tag', optional: false
 
     validates :runner_type, presence: true
-    validates :organization_id, presence: true, on: [:create, :update], unless: :instance_type?
-
-    validate :no_organization_id, if: :instance_type?
-
-    scope :scoped_runners, -> do
-      where(arel_table[:runner_id].eq(Ci::Runner.arel_table[Ci::Runner.primary_key]))
-    end
-
-    scope :scoped_taggables, -> { scoped_runners }
+    validates :sharding_key_id, presence: true
 
     private
 
     def set_runner_type
       self.runner_type = runner.runner_type
-    end
-
-    def no_organization_id
-      return if organization_id.nil?
-
-      errors.add(:organization_id, 'instance_type runners must not have an organization_id')
     end
   end
 end

@@ -1,8 +1,6 @@
 import produce from 'immer';
 import VueApollo from 'vue-apollo';
-import { unionBy } from 'lodash';
 import { concatPagination } from '@apollo/client/utilities';
-import { makeVar } from '@apollo/client/core';
 import errorQuery from '~/boards/graphql/client/error.query.graphql';
 import selectedBoardItemsQuery from '~/boards/graphql/client/selected_board_items.query.graphql';
 import isShowingLabelsQuery from '~/graphql_shared/client/is_showing_labels.query.graphql';
@@ -13,21 +11,13 @@ import {
   WIDGET_TYPE_NOTES,
   WIDGET_TYPE_AWARD_EMOJI,
   WIDGET_TYPE_HIERARCHY,
-  WIDGET_TYPE_LINKED_ITEMS,
-  WIDGET_TYPE_ASSIGNEES,
-  WIDGET_TYPE_VULNERABILITIES,
-  WIDGET_TYPE_STATUS,
+  WIDGET_TYPE_DESIGNS,
 } from '~/work_items/constants';
 
 import isExpandedHierarchyTreeChildQuery from '~/work_items/graphql/client/is_expanded_hierarchy_tree_child.query.graphql';
 import activeBoardItemQuery from 'ee_else_ce/boards/graphql/client/active_board_item.query.graphql';
 import activeDiscussionQuery from '~/work_items/components/design_management/graphql/client/active_design_discussion.query.graphql';
 import { updateNewWorkItemCache, workItemBulkEdit } from '~/work_items/graphql/resolvers';
-import { preserveDetailsState } from '~/work_items/utils';
-
-export const linkedItems = makeVar({});
-export const currentAssignees = makeVar({});
-export const availableStatuses = makeVar({});
 
 export const config = {
   typeDefs,
@@ -55,38 +45,38 @@ export const config = {
             toReference({ __typename: 'LocalWorkItemChildIsExpanded', id: variables.id }),
         },
       },
-      MergeRequestConnection: {
-        merge: true,
-      },
       DesignManagement: {
         merge(existing = {}, incoming) {
           return { ...existing, ...incoming };
+        },
+      },
+      WorkItemDescriptionTemplateConnection: {
+        fields: {
+          nodes: {
+            read(_, { variables }) {
+              const templates = [
+                /* eslint-disable @gitlab/require-i18n-strings */
+                { name: 'template 1', content: 'A template' },
+                { name: 'template 2', content: 'Another template' },
+                { name: 'template 3', content: 'Secret template omg wow' },
+                { name: 'template 4', content: 'Another another template' },
+                /* eslint-enable @gitlab/require-i18n-strings */
+              ];
+              if (variables.search) {
+                return templates.filter(({ name }) => name.includes(variables.search));
+              }
+              if (variables.name) {
+                return templates.filter(({ name }) => name === variables.name);
+              }
+              return templates;
+            },
+          },
         },
       },
       Project: {
         fields: {
           projectMembers: {
             keyArgs: ['fullPath', 'search', 'relations', 'first'],
-          },
-        },
-      },
-      Namespace: {
-        fields: {
-          merge: true,
-        },
-      },
-      WorkItemWidgetDescription: {
-        fields: {
-          descriptionHtml: {
-            merge(_, incoming) {
-              const el = document.querySelector('.work-item-description');
-              if (!el) {
-                return incoming;
-              }
-
-              const descriptionHtml = preserveDetailsState(el, incoming);
-              return descriptionHtml || incoming;
-            },
           },
         },
       },
@@ -137,32 +127,15 @@ export const config = {
           },
         },
       },
-      WorkItemWidgetVulnerabilities: {
-        fields: {
-          // If we add any key args, the relatedVulnerabilities field becomes relatedVulnerabilities({"first":50,"after":"xyz"}) and
-          // kills any possibility to handle it on the widget level without hardcoding a string.
-          relatedVulnerabilities: {
-            keyArgs: false,
-          },
-        },
-      },
       WorkItem: {
         fields: {
-          // Prevent `reference` from being transformed into `reference({"fullPath":true})`
-          reference: {
-            keyArgs: false,
-          },
           // widgets policy because otherwise the subscriptions invalidate the cache
           widgets: {
-            keyArgs: false,
             merge(existing = [], incoming, context) {
               if (existing.length === 0) {
                 return incoming;
               }
-
-              const mergedWidgets = unionBy(existing, incoming, '__typename');
-
-              return mergedWidgets.map((existingWidget) => {
+              return existing.map((existingWidget) => {
                 const incomingWidget = incoming.find(
                   (w) => w.type && w.type === existingWidget.type,
                 );
@@ -213,95 +186,9 @@ export const config = {
                   };
                 }
 
-                // we want to concat next page of vulnerabilities work items within Vulnerabilities widget to the existing ones
-                if (
-                  incomingWidget?.type === WIDGET_TYPE_VULNERABILITIES &&
-                  context.variables.after &&
-                  incomingWidget.relatedVulnerabilities?.nodes
-                ) {
-                  // concatPagination won't work because we were placing new widget here so we have to do this manually
-                  return {
-                    ...incomingWidget,
-                    relatedVulnerabilities: {
-                      ...incomingWidget.relatedVulnerabilities,
-                      nodes: [
-                        ...existingWidget.relatedVulnerabilities.nodes,
-                        ...incomingWidget.relatedVulnerabilities.nodes,
-                      ],
-                    },
-                  };
-                }
-
-                // this ensures that we don’t override linkedItems.workItem when updating parent
-                if (incomingWidget?.type === WIDGET_TYPE_LINKED_ITEMS) {
-                  if (!incomingWidget.linkedItems) {
-                    return existingWidget;
-                  }
-
-                  const incomingNodes = incomingWidget.linkedItems?.nodes || [];
-                  const existingNodes = existingWidget.linkedItems?.nodes || [];
-
-                  const resultNodes = incomingNodes.map((incomingNode) => {
-                    const existingNode =
-                      existingNodes.find((n) => n.linkId === incomingNode.linkId) ?? {};
-                    return { ...existingNode, ...incomingNode };
-                  });
-
-                  // we only set up linked items when the widget is present and has `workItem` property
-                  if (context.variables.iid) {
-                    const items = resultNodes
-                      .filter((node) => node.workItem)
-                      // normally we would only get a `__ref` for nested properties but we need to extract the full work item
-                      .map((node) => {
-                        /* eslint-disable no-underscore-dangle */
-                        const itemRef = context.cache.extract()[node.workItem.__ref];
-                        const { __typename, id, name, iconName } =
-                          context.cache.extract()[itemRef.workItemType.__ref];
-                        /* eslint-enable no-underscore-dangle */
-
-                        const workItem = {
-                          ...itemRef,
-                          workItemType: {
-                            __typename,
-                            id,
-                            name,
-                            iconName,
-                          },
-                        };
-
-                        return workItem;
-                      });
-
-                    // Ensure that any existing linked items are retained
-                    const existingLinkedItems = linkedItems();
-                    linkedItems({
-                      ...existingLinkedItems,
-                      [`${context.variables.fullPath}:${context.variables.iid}`]: items,
-                    });
-                  }
-
-                  return {
-                    ...existingWidget,
-                    ...incomingWidget,
-                    linkedItems: {
-                      ...incomingWidget.linkedItems,
-                      nodes: resultNodes,
-                    },
-                  };
-                }
-
-                if (existingWidget?.type === WIDGET_TYPE_ASSIGNEES && context.variables.id) {
-                  const workItemAssignees = existingWidget.assignees?.nodes || [];
-                  const users = workItemAssignees.map(
-                    // eslint-disable-next-line no-underscore-dangle
-                    (user) => context.cache.extract()[user.__ref],
-                  );
-
-                  const existingAssignees = currentAssignees();
-                  currentAssignees({
-                    ...existingAssignees,
-                    [`${context.variables.id}`]: users,
-                  });
+                // Prevent cache being overwritten when opening a design
+                if (incomingWidget?.type === WIDGET_TYPE_DESIGNS && context.variables.filenames) {
+                  return existingWidget;
                 }
 
                 return { ...existingWidget, ...incomingWidget };
@@ -339,61 +226,10 @@ export const config = {
         merge: true,
       },
       WorkItemType: {
-        // this prevents child and parent work item types from overriding each other
         fields: {
-          supportedConversionTypes: {
-            merge(__, incoming) {
-              return incoming;
-            },
-          },
           widgetDefinitions: {
-            merge(existing = [], incoming, context) {
-              if (existing.length === 0) {
-                return incoming;
-              }
-
-              if (context.variables.fullPath) {
-                const existingAvailableStatuses = availableStatuses();
-                const cacheNodes = context.cache.extract();
-
-                // Get available work item types for the namespace
-                const workItemTypes = Object.keys(cacheNodes).filter((cacheKey) =>
-                  cacheKey.includes('WorkItemType:'),
-                );
-
-                // Collect available statuses per work item type
-                const statusesForTypes = workItemTypes.reduce((acc, currentType) => {
-                  const typeWidgetDefs = cacheNodes[currentType].widgetDefinitions;
-                  if (typeWidgetDefs) {
-                    const { allowedStatuses } =
-                      typeWidgetDefs.find((widget) => widget.type === WIDGET_TYPE_STATUS) || {};
-
-                    // Only capture once statuses are available in cache
-                    if (allowedStatuses) {
-                      // Normalize type ID key name
-                      acc[currentType.split('WorkItemType:').pop()] = allowedStatuses.map(
-                        // eslint-disable-next-line no-underscore-dangle
-                        (status) => cacheNodes[status.__ref],
-                      );
-                    }
-                  }
-                  return acc;
-                }, {});
-
-                // Set type-to-status map in reactive prop
-                availableStatuses({
-                  ...existingAvailableStatuses,
-                  [context.variables.fullPath]: statusesForTypes,
-                });
-              }
-
-              return existing.map((existingWidget) => {
-                const incomingWidget = incoming.find(
-                  (w) => w.type && w.type === existingWidget.type,
-                );
-
-                return { ...existingWidget, ...incomingWidget };
-              });
+            merge(existing = [], incoming) {
+              return [...existing, ...incoming];
             },
           },
         },

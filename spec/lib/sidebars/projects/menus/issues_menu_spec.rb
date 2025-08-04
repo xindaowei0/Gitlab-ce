@@ -14,8 +14,7 @@ RSpec.describe Sidebars::Projects::Menus::IssuesMenu, feature_category: :navigat
     let(:extra_attrs) do
       {
         item_id: :project_issue_list,
-        active_routes: { path: %w[projects/issues#index projects/issues#show projects/issues#new
-          projects/work_items#index projects/work_items#show] },
+        active_routes: { path: %w[projects/issues#index projects/issues#show projects/issues#new] },
         pill_count: menu.pill_count,
         pill_count_field: menu.pill_count_field,
         has_pill: menu.has_pill?,
@@ -70,7 +69,7 @@ RSpec.describe Sidebars::Projects::Menus::IssuesMenu, feature_category: :navigat
 
       describe 'when service desk is supported' do
         before do
-          allow(::ServiceDesk).to receive(:supported?).and_return(true)
+          allow(Gitlab::ServiceDesk).to receive(:supported?).and_return(true)
         end
 
         describe 'when service desk is enabled' do
@@ -92,7 +91,7 @@ RSpec.describe Sidebars::Projects::Menus::IssuesMenu, feature_category: :navigat
 
       describe 'when service desk is unsupported' do
         before do
-          allow(::ServiceDesk).to receive(:supported?).and_return(false)
+          allow(Gitlab::ServiceDesk).to receive(:supported?).and_return(false)
           project.update!(service_desk_enabled: true)
         end
 

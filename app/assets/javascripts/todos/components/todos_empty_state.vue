@@ -4,7 +4,8 @@ import emptyTodosAllDoneSvg from '@gitlab/svgs/dist/illustrations/empty-todos-al
 import emptyTodosSvg from '@gitlab/svgs/dist/illustrations/empty-todos-md.svg';
 import { s__ } from '~/locale';
 import { helpPagePath } from '~/helpers/help_page_helper';
-import { TODO_EMPTY_TITLE_POOL, TABS_INDICES } from '../constants';
+import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
+import { TODO_EMPTY_TITLE_POOL, getTabsIndices } from '../constants';
 
 export default {
   components: {
@@ -12,6 +13,7 @@ export default {
     GlLink,
     GlSprintf,
   },
+  mixins: [glFeatureFlagMixin()],
   inject: {
     currentTab: {
       type: Number,
@@ -52,10 +54,10 @@ export default {
       return this.$options.emptyTodosAllDoneSvg;
     },
     isDoneTab() {
-      return this.currentTab === TABS_INDICES.done;
+      return this.currentTab === getTabsIndices().done;
     },
     isSnoozedTab() {
-      return this.currentTab === TABS_INDICES.snoozed;
+      return this.glFeatures.todosSnoozing && this.currentTab === getTabsIndices().snoozed;
     },
   },
   methods: {

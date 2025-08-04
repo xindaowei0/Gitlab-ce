@@ -69,7 +69,7 @@ export default {
         class: [
           'js-log-line',
           'job-log-line',
-          { 'job-log-line-highlight': isHighlighted || applyHashHighlight },
+          { 'gl-bg-gray-700': isHighlighted || applyHashHighlight },
         ],
       },
       [

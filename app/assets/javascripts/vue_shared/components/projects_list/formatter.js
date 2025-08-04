@@ -1,5 +1,5 @@
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
-import { availableGraphQLProjectActions } from '~/vue_shared/components/projects_list/utils';
+import { availableGraphQLProjectActions } from 'ee_else_ce/vue_shared/components/projects_list/utils';
 
 export const formatGraphQLProjects = (projects, callback = () => {}) =>
   projects.map(
@@ -10,14 +10,12 @@ export const formatGraphQLProjects = (projects, callback = () => {}) =>
       issuesAccessLevel,
       forkingAccessLevel,
       maxAccessLevel: accessLevel,
-      group,
-      fullPath,
       ...project
     }) => {
       const baseProject = {
         ...project,
         id: getIdFromGraphQLId(id),
-        nameWithNamespace,
+        name: nameWithNamespace,
         avatarLabel: nameWithNamespace,
         mergeRequestsAccessLevel: mergeRequestsAccessLevel.stringValue,
         issuesAccessLevel: issuesAccessLevel.stringValue,
@@ -25,9 +23,6 @@ export const formatGraphQLProjects = (projects, callback = () => {}) =>
         isForked: false,
         accessLevel,
         availableActions: availableGraphQLProjectActions(project),
-        isPersonal: group === null,
-        fullPath,
-        relativeWebUrl: `/${fullPath}`,
       };
 
       return {

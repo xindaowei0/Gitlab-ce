@@ -2,11 +2,14 @@
 data_category: optional
 key_path: database.pg_system_id
 description: TBD
-product_group: self_managed
+product_group: distribution_deploy
 value_type: number
 status: active
 time_frame: all
 data_source: system
+distribution:
+- ce
+- ee
 tiers:
 - free
 - premium

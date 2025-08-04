@@ -1,15 +1,25 @@
 ---
 stage: none
 group: unassigned
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
-title: Using review apps in the development of GitLab
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 ---
+
+# Using review apps in the development of GitLab
 
 Review apps are deployed using the `start-review-app-pipeline` job which triggers a child pipeline containing a series of jobs to perform the various tasks needed to deploy a review app.
 
 ![start-review-app-pipeline job](img/review-app-parent-pipeline_v14_4.png)
 
-To start a review-app, add the `pipeline:run-review-app` label on your merge request, and trigger a new CI/CD pipeline.
+For any of the following scenarios, the `start-review-app-pipeline` job would be automatically started (only when the merge request is approved):
+
+- for merge requests with CI configuration changes
+- for merge requests with frontend changes
+- for merge requests with changes to `{,ee/,jh/}{app/controllers}/**/*`
+- for merge requests with changes to `{,ee/,jh/}{app/models}/**/*`
+- for merge requests with changes to `{,ee/,jh/}lib/{,ee/,jh/}gitlab/**/*`
+- for merge requests with QA changes
+- for scheduled pipelines
+- the MR has the `pipeline:run-review-app` label set
 
 ## Bypass failed review app deployment to merge a broken `master` fix
 
@@ -106,7 +116,7 @@ graph TD
   A["build-qa-image, compile-production-assets<br/>(canonical default refs only)"];
   B1[start-review-app-pipeline];
   B[review-build-cng];
-  C["review-deploy<br><br>Helm deploys the review app using the Cloud<br/>Native images built by the CNG-mirror pipeline.<br><br>Cloud Native images are deployed to the #96;review-apps#96;<br>Kubernetes (GKE) cluster, in the GCP #96;gitlab-review-apps#96; project."];
+  C["review-deploy<br><br>Helm deploys the review app using the Cloud<br/>Native images built by the CNG-mirror pipeline.<br><br>Cloud Native images are deployed to the `review-apps`<br>Kubernetes (GKE) cluster, in the GCP `gitlab-review-apps` project."];
   D[CNG-mirror];
 
   A --> B1
@@ -115,12 +125,12 @@ graph TD
   D -.->|depends on the multi-project pipeline| B
   B --> C
 
-subgraph "1#46; gitlab-org/gitlab parent pipeline"
+subgraph "1. gitlab-org/gitlab parent pipeline"
   A
   B1
   end
 
-subgraph "2#46; gitlab-org/gitlab child pipeline"
+subgraph "2. gitlab-org/gitlab child pipeline"
   B
   C
   end
@@ -167,7 +177,7 @@ subgraph "CNG-mirror pipeline"
    use your review app thanks to the direct link to it from the MR widget. To log
    into the review app, see "Sign in to my review app?" below.
 
-**Additional notes**:
+**Additional notes:**
 
 - If the `review-deploy` job keeps failing (and a manual retry didn't help),
   post a message in the `#g_qe_engineering_productivity` channel and/or create a `~"Engineering Productivity"` `~"dx::review apps"` `~"type::bug"`
@@ -178,16 +188,16 @@ subgraph "CNG-mirror pipeline"
   stop a review app manually, and is also started by GitLab once a merge
   request's branch is deleted after being merged.
 - The Kubernetes cluster is connected to the `gitlab` projects using the
-  [GitLab Kubernetes integration](../../user/infrastructure/clusters/_index.md). This basically
+  [GitLab Kubernetes integration](../../user/infrastructure/clusters/index.md). This basically
   allows to have a link to the review app directly from the merge request widget.
 
 ### Auto-stopping of review apps
 
 Review apps are automatically stopped 2 days after the last deployment thanks to
-the [Environment auto-stop](../../ci/environments/_index.md#stop-an-environment-after-a-certain-time-period) feature.
+the [Environment auto-stop](../../ci/environments/index.md#stop-an-environment-after-a-certain-time-period) feature.
 
 If you need your review app to stay up for a longer time, you can
-[pin its environment](../../ci/environments/_index.md#override-an-environments-scheduled-stop-date-and-time) or retry the
+[pin its environment](../../ci/environments/index.md#override-an-environments-scheduled-stop-date-and-time) or retry the
 `review-deploy` job to update the "latest deployed at" time.
 
 The `review-cleanup` job that automatically runs in scheduled
@@ -241,8 +251,8 @@ find a way to limit it to only us.**
 ### Helpful command-line tools
 
 - [K9s](https://github.com/derailed/k9s) - enables CLI dashboard across pods and enabling filtering by labels
-- [Stern](https://github.com/stern/stern) - enables cross pod log tailing based on label/field selectors
+- [Stern](https://github.com/wercker/stern) - enables cross pod log tailing based on label/field selectors
 
 ---
 
-[Return to Testing documentation](_index.md)
+[Return to Testing documentation](index.md)

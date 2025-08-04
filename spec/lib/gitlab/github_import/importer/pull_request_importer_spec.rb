@@ -16,7 +16,7 @@ RSpec.describe Gitlab::GithubImport::Importer::PullRequestImporter, :clean_gitla
     create(
       :import_source_user,
       source_user_identifier: user_representation_1.id,
-      source_hostname: project.safe_import_url,
+      source_hostname: project.import_url,
       import_type: Import::SOURCE_GITHUB,
       namespace: project.root_ancestor
     )
@@ -26,7 +26,7 @@ RSpec.describe Gitlab::GithubImport::Importer::PullRequestImporter, :clean_gitla
     create(
       :import_source_user,
       source_user_identifier: user_representation_2.id,
-      source_hostname: project.safe_import_url,
+      source_hostname: project.import_url,
       import_type: Import::SOURCE_GITHUB,
       namespace: project.root_ancestor
     )
@@ -135,21 +135,13 @@ RSpec.describe Gitlab::GithubImport::Importer::PullRequestImporter, :clean_gitla
       ])
     end
 
-    context 'when the description is processed for formatting' do
-      let(:description) { "I said to @sam_allen\0 the code should follow @bob's\0 advice. @.ali-ce/group#9?\0" }
-      let(:expected_description) do
-        "I said to `@sam_allen` the code should follow `@bob`'s advice. `@.ali-ce/group#9`?"
-      end
+    context 'when the description has user mentions' do
+      let(:description) { 'You can ask @knejad by emailing xyz@gitlab.com' }
 
-      before do
-        allow(Gitlab::GithubImport::MarkdownText).to receive(:format).and_call_original
-
+      it 'adds backticks to the username' do
         importer.execute
-      end
 
-      it 'verify that the formatted description using MarkdownText equals the expected description' do
-        expect(Gitlab::GithubImport::MarkdownText).to have_received(:format)
-        expect(MergeRequest.last.description).to eq(expected_description)
+        expect(MergeRequest.last.description).to eq("You can ask `@knejad` by emailing xyz@gitlab.com")
       end
     end
 

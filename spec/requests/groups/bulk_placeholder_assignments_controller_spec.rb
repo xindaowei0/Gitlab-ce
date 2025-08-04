@@ -7,7 +7,6 @@ RSpec.describe Groups::BulkPlaceholderAssignmentsController, feature_category: :
 
   let_it_be(:user) { create(:user) }
   let_it_be(:group) { create(:group, :public, owners: user) }
-  let_it_be(:source_user) { create(:import_source_user, namespace: group) }
   let(:file) { fixture_file_upload('spec/fixtures/import/user_mapping/user_mapping_upload.csv') }
 
   describe 'GET /groups/*group_id/-/group_members/bulk_reassignment_file' do
@@ -58,6 +57,18 @@ RSpec.describe Groups::BulkPlaceholderAssignmentsController, feature_category: :
           expect(flash[:alert]).to eq('my error message')
         end
       end
+
+      context 'when :importer_user_mapping_reassignment_csv is disabled' do
+        before do
+          stub_feature_flags(importer_user_mapping_reassignment_csv: false)
+        end
+
+        it 'responds with 404' do
+          request
+
+          expect(response).to have_gitlab_http_status(:not_found)
+        end
+      end
     end
   end
 
@@ -75,14 +86,6 @@ RSpec.describe Groups::BulkPlaceholderAssignmentsController, feature_category: :
     context 'when signed in' do
       before do
         sign_in(user)
-      end
-
-      it 'executes the csv reassignment service' do
-        expect_next_instance_of(Import::SourceUsers::BulkReassignFromCsvService) do |service|
-          expect(service).to receive(:async_execute).and_call_original
-        end
-
-        request
       end
 
       it 'responds with success' do
@@ -108,27 +111,18 @@ RSpec.describe Groups::BulkPlaceholderAssignmentsController, feature_category: :
           request
 
           expect(response).to have_gitlab_http_status(:unprocessable_entity)
-          expect(json_response).to eq({
-            'message' => s_('UserMapping|You must upload a CSV file with a .csv file extension.')
-          })
         end
       end
 
-      context 'and the file contents are invalid' do
+      context 'when :importer_user_mapping_reassignment_csv is disabled' do
         before do
-          expect_next_instance_of(::Import::UserMapping::ReassignmentCsvValidator) do |service|
-            allow(service).to receive(:errors).and_return(['This is wrong.', 'That is wrong.'])
-          end
+          stub_feature_flags(importer_user_mapping_reassignment_csv: false)
         end
 
-        it 'returns unprocessable_entity' do
+        it 'responds with 404' do
           request
 
-          expect(response).to have_gitlab_http_status(:unprocessable_entity)
-          expect(json_response).to eq({
-            'message' => 'The following errors are preventing the sheet from ' \
-              'being processed: This is wrong. That is wrong.'
-          })
+          expect(response).to have_gitlab_http_status(:not_found)
         end
       end
     end

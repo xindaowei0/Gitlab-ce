@@ -414,6 +414,32 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
     end
   end
 
+  describe '#show_projects' do
+    let(:projects) do
+      Project.all
+    end
+
+    it 'returns true when there are projects' do
+      expect(helper.show_projects?(projects, {})).to eq(true)
+    end
+
+    it 'returns true when there are no projects but a name is given' do
+      expect(helper.show_projects?(Project.none, name: 'foo')).to eq(true)
+    end
+
+    it 'returns true when there are no projects but personal is present' do
+      expect(helper.show_projects?(Project.none, personal: 'true')).to eq(true)
+    end
+
+    it 'returns false when there are no projects and there is no name' do
+      expect(helper.show_projects?(Project.none, {})).to eq(false)
+    end
+
+    it 'returns true when there are no projects but archived param is "only"' do
+      expect(helper.show_projects?(Project.none, archived: 'only')).to eq(true)
+    end
+  end
+
   describe '#push_to_create_project_command' do
     let(:user) { build_stubbed(:user, username: 'john') }
 
@@ -709,6 +735,37 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
     end
   end
 
+  describe '#can_admin_project_member?' do
+    context 'when user is project owner' do
+      let(:user) { project.owner }
+
+      it 'returns true for owner of project' do
+        expect(helper.can_admin_project_member?(project)).to eq true
+      end
+    end
+
+    context 'when user is not a project owner' do
+      using RSpec::Parameterized::TableSyntax
+
+      where(:user_project_role, :can_admin) do
+        :maintainer | true
+        :developer | false
+        :reporter | false
+        :guest | false
+      end
+
+      with_them do
+        before do
+          project.add_role(user, user_project_role)
+        end
+
+        it 'resolves if the user can import members' do
+          expect(helper.can_admin_project_member?(project)).to eq can_admin
+        end
+      end
+    end
+  end
+
   describe '#project_license_name(project)', :request_store do
     let_it_be(:repository) { project.repository }
 
@@ -850,6 +907,14 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
 
             it { is_expected.to be_falsey }
           end
+
+          context 'when lfs_misconfiguration_banner feature flag is disabled' do
+            before do
+              stub_feature_flags(lfs_misconfiguration_banner: false)
+            end
+
+            it { is_expected.to be_falsey }
+          end
         end
       end
 
@@ -882,40 +947,24 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
     end
   end
 
-  describe '#push_project_breadcrumbs' do
-    subject { helper.push_project_breadcrumbs(project) }
+  describe '#project_title' do
+    subject { helper.project_title(project) }
 
-    it 'enqueues the elements in the breadcrumb schema list in the correct order' do
-      expect(helper).to receive(:push_to_schema_breadcrumb).with(project.namespace.name, user_path(project.owner)).ordered
-      expect(helper).to receive(:push_to_schema_breadcrumb).with(project.name, project_path(project), nil).ordered
+    it 'enqueues the elements in the breadcrumb schema list' do
+      expect(helper).to receive(:push_to_schema_breadcrumb).with(project.namespace.name, user_path(project.owner))
+      expect(helper).to receive(:push_to_schema_breadcrumb).with(project.name, project_path(project), nil)
 
       subject
     end
 
     context 'with malicious owner name' do
-      let(:malicious_owner_name) { 'a<a class="fixed-top" href=/api/v4' }
-
       before do
-        allow_any_instance_of(User).to receive(:name).and_return(malicious_owner_name)
+        allow_any_instance_of(User).to receive(:name).and_return('a<a class="fixed-top" href=/api/v4')
       end
 
       it 'escapes the malicious owner name' do
-        expect(helper).not_to receive(:push_to_schema_breadcrumb).with(malicious_owner_name, user_path(project.owner))
-        expect(helper).to receive(:push_to_schema_breadcrumb).with('a', user_path(project.owner))
-
-        subject
+        expect(subject).not_to include('<a class="fixed-top" href="/api/v4"></a>')
       end
-    end
-  end
-
-  describe '#remove_project_message' do
-    subject(:message) { helper.remove_project_message }
-
-    specify do
-      deletion_date = helper.permanent_deletion_date_formatted(Date.current)
-
-      expect(message).to eq "Deleting a project places it into a read-only state until #{deletion_date}, " \
-        "at which point the project will be permanently deleted. Are you ABSOLUTELY sure?"
     end
   end
 
@@ -946,7 +995,6 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
         containerRegistryEnabled: !!project.container_registry_enabled,
         lfsEnabled: !!project.lfs_enabled,
         emailsEnabled: project.emails_enabled?,
-        extendedPratExpiryWebhooksExecute: project.extended_prat_expiry_webhooks_execute?,
         showDefaultAwardEmojis: project.show_default_award_emojis?,
         securityAndComplianceAccessLevel: project.security_and_compliance_access_level,
         containerRegistryAccessLevel: project.project_feature.container_registry_access_level,
@@ -1094,7 +1142,7 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
 
     subject { helper.fork_button_data_attributes(project) }
 
-    where(:has_user, :project_already_forked, :has_groups_allowing_project_creation, :expected) do
+    where(:has_user, :project_already_forked, :has_forkable_groups, :expected) do
       false | false | false | nil
       true  | false | false | data_attributes_without_user_fork_url
       true  | false | true  | data_attributes_without_user_fork_url
@@ -1111,7 +1159,7 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
         allow(user).to receive(:can?).with(:fork_project, project).and_return(true)
         allow(user).to receive(:can?).with(:create_projects, anything).and_return(true)
         allow(user).to receive(:already_forked?).with(project).and_return(project_already_forked)
-        allow(user).to receive(:has_groups_allowing_project_creation?).and_return(has_groups_allowing_project_creation)
+        allow(user).to receive(:has_forkable_groups?).and_return(has_forkable_groups)
 
         allow(project).to receive(:forks_count).and_return(4)
         allow(project).to receive(:full_path).and_return(project_path)
@@ -1246,25 +1294,27 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
 
       it { is_expected.to include(expected) }
     end
+  end
 
-    context "when project is not marked for deletion" do
-      before do
-        allow(project).to receive(:self_deletion_scheduled?).and_return(false)
-      end
+  describe '#visibility_level_name' do
+    using RSpec::Parameterized::TableSyntax
 
-      subject { helper.home_panel_data_attributes }
-
-      it { is_expected.to include({ is_project_marked_for_deletion: "false" }) }
+    where(:banned_user, :feature_flag_enabled, :expected) do
+      true  | true  | 'banned'
+      false | false | 'private'
+      true  | false | 'private'
+      false | true  | 'private'
     end
 
-    context "when project is marked for deletion" do
+    with_them do
       before do
-        allow(project).to receive(:self_deletion_scheduled?).and_return(true)
+        stub_feature_flags(hide_projects_of_banned_users: feature_flag_enabled)
+        allow(project).to receive(:created_and_owned_by_banned_user?).and_return(banned_user)
       end
 
-      subject { helper.home_panel_data_attributes }
+      subject { visibility_level_name(project) }
 
-      it { is_expected.to include({ is_project_marked_for_deletion: "true" }) }
+      it { is_expected.to eq(expected) }
     end
   end
 
@@ -1294,118 +1344,43 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
     it_behaves_like 'configure import method modal'
   end
 
-  describe "#archiving_available?" do
-    subject(:archiving_available?) { helper.archiving_available?(project) }
-
-    context 'with nil project' do
-      let_it_be(:project) { nil }
-
-      it { is_expected.to be(false) }
-    end
-
-    context 'with unsaved project' do
-      let_it_be(:project) { build(:project) }
-
-      it { is_expected.to be(false) }
-    end
-
-    shared_context 'with current user :archive_project permission' do |can_manage|
-      before do
-        allow(helper)
-          .to receive(:can?)
-          .with(user, :archive_project, project)
-          .and_return(can_manage)
-      end
-    end
-
-    context 'with an active project' do
-      context 'when current user cannot manage archiving' do
-        include_context 'with current user :archive_project permission', false
-
-        it { is_expected.to be(false) }
-      end
-
-      context 'when current user can manage archiving' do
-        include_context 'with current user :archive_project permission', true
-
-        it { is_expected.to be(true) }
-      end
-    end
-
-    context 'with an archived project' do
-      before do
-        project.archived = true
-        project.save!
-      end
-
-      context 'when current user cannot manage archiving' do
-        include_context 'with current user :archive_project permission', false
-
-        it { is_expected.to be(false) }
-      end
-
-      context 'when current user can manage archiving' do
-        include_context 'with current user :archive_project permission', true
-
-        it { is_expected.to be(true) }
-      end
-    end
-
-    context 'with a project marked for deletion' do
-      before do
-        project.marked_for_deletion_at = Time.current
-        project.save!
-      end
-
-      context 'when current user cannot manage archiving' do
-        include_context 'with current user :archive_project permission', false
-
-        it { is_expected.to be(false) }
-      end
-
-      context 'when current user can manage archiving' do
-        include_context 'with current user :archive_project permission', true
-
-        it { is_expected.to be(false) }
-      end
-    end
-  end
-
   describe "#show_archived_project_banner?" do
-    subject(:show_archived_project_banner?) { helper.show_archived_project_banner?(project) }
+    shared_examples 'does not show the banner' do |pass_project: true|
+      it do
+        expect(project.archived?).to be(false)
+        expect(helper.show_archived_project_banner?(pass_project ? project : nil)).to be(false)
+      end
+    end
 
-    context 'with nil project' do
-      let_it_be(:project) { nil }
-
-      it { is_expected.to be(false) }
+    context 'with no project' do
+      it_behaves_like 'does not show the banner', pass_project: false
     end
 
     context 'with unsaved project' do
       let_it_be(:project) { build(:project) }
 
-      it { is_expected.to be(false) }
+      it_behaves_like 'does not show the banner'
     end
 
-    context 'with an active project' do
-      it { is_expected.to be(false) }
-    end
-
-    context 'with an archived project' do
-      before do
-        project.archived = true
-        project.save!
+    context 'with the setting enabled' do
+      context 'with an active project' do
+        it_behaves_like 'does not show the banner'
       end
 
-      it { is_expected.to be(true) }
-    end
+      context 'with an inactive project' do
+        before do
+          project.archived = true
+          project.save!
+        end
 
-    context 'with a project marked for deletion' do
-      before do
-        project.marked_for_deletion_at = Time.current
-        project.save!
+        it 'shows the banner' do
+          expect(project.present?).to be(true)
+          expect(project.saved?).to be(true)
+          expect(project.archived?).to be(true)
+          expect(helper.show_archived_project_banner?(project)).to be(true)
+          expect(helper.show_inactive_project_deletion_banner?(project)).to be(false)
+        end
       end
-
-      it { is_expected.to be(false) }
     end
   end
 
@@ -1459,13 +1434,13 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
   end
 
   describe '#inactive_project_deletion_date' do
-    let(:tracker) { instance_double(::Gitlab::DormantProjectsDeletionWarningTracker) }
+    let(:tracker) { instance_double(::Gitlab::InactiveProjectsDeletionWarningTracker) }
 
     before do
       stub_application_setting(inactive_projects_delete_after_months: 2)
       stub_application_setting(inactive_projects_send_warning_email_after_months: 1)
 
-      allow(::Gitlab::DormantProjectsDeletionWarningTracker).to receive(:new).with(project.id).and_return(tracker)
+      allow(::Gitlab::InactiveProjectsDeletionWarningTracker).to receive(:new).with(project.id).and_return(tracker)
       allow(tracker).to receive(:scheduled_deletion_date).and_return('2022-03-01')
     end
 
@@ -1846,15 +1821,15 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
       end
 
       it 'returns visibility level content_tag' do
-        expected_result = "<button class=\"has-tooltip gl-border-0 gl-bg-transparent gl-p-0 gl-leading-0 gl-text-inherit\" data-container=\"body\" data-placement=\"top\" title=\"#{description}\" type=\"button\" aria-label=\"#{description}\">#{icon}</button>"
+        expected_result = "<span class=\"has-tooltip\" data-container=\"body\" data-placement=\"top\" title=\"#{description}\">#{icon}</span>"
         expect(helper.visibility_level_content(project)).to eq(expected_result)
       end
 
       it 'returns visibility level content_tag with extra CSS classes' do
-        expected_result = "<button class=\"has-tooltip gl-border-0 gl-bg-transparent gl-p-0 gl-leading-0 gl-text-inherit extra-class\" data-container=\"body\" data-placement=\"top\" title=\"#{description}\" type=\"button\" aria-label=\"#{description}\">#{icon}</button>"
+        expected_result = "<span class=\"has-tooltip extra-class\" data-container=\"body\" data-placement=\"top\" title=\"#{description}\">#{icon}</span>"
 
         expect(helper).to receive(:visibility_level_icon)
-          .with(anything, options: { class: 'extra-icon-class', variant: nil })
+          .with(anything, options: { class: 'extra-icon-class' })
           .and_return(icon)
         result = helper.visibility_level_content(project, css_class: 'extra-class', icon_css_class: 'extra-icon-class')
         expect(result).to eq(expected_result)
@@ -1862,6 +1837,35 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
     end
 
     it_behaves_like 'returns visibility level content_tag'
+
+    context 'when project creator is banned' do
+      let(:hidden_resource_icon) { '<svg>fake hidden resource icon</svg>' }
+
+      before do
+        allow(project).to receive(:created_and_owned_by_banned_user?).and_return(true)
+        allow(helper).to receive(:hidden_resource_icon).and_return(hidden_resource_icon)
+      end
+
+      it 'returns hidden resource icon' do
+        expect(helper.visibility_level_content(project)).to eq hidden_resource_icon
+      end
+    end
+
+    context 'with hide_projects_of_banned_users feature flag disabled' do
+      before do
+        stub_feature_flags(hide_projects_of_banned_users: false)
+      end
+
+      it_behaves_like 'returns visibility level content_tag'
+
+      context 'when project creator is banned' do
+        before do
+          allow(project).to receive(:created_and_owned_by_banned_user?).and_return(true)
+        end
+
+        it_behaves_like 'returns visibility level content_tag'
+      end
+    end
   end
 
   describe '#hidden_issue_icon' do
@@ -1978,7 +1982,9 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
       expect(Gitlab::Json.parse(helper.dashboard_projects_app_data)).to eq(
         {
           'initial_sort' => 'created_desc',
-          'programming_languages' => ProgrammingLanguage.most_popular
+          'programming_languages' => ProgrammingLanguage.most_popular,
+          'empty_state_projects_svg_path' => helper.image_path('illustrations/empty-state/empty-projects-md.svg'),
+          'empty_state_search_svg_path' => helper.image_path('illustrations/empty-state/empty-search-md.svg')
         }
       )
     end
@@ -2002,16 +2008,39 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
 
     with_them do
       let(:request) { instance_double(ActionDispatch::Request, path: helper.send(request_path)) }
-      let(:collection) { Project.where(id: authorized_projects) }
 
       before do
         allow(helper).to receive(:request).and_return(request)
-        allow(user).to receive(:authorized_projects).and_return(collection)
+        allow(user).to receive(:authorized_projects).and_return(authorized_projects)
       end
 
       it 'returns the correct boolean response' do
         expect(helper.show_dashboard_projects_welcome_page?).to eq(result)
       end
+    end
+  end
+
+  describe '#delete_immediately_message' do
+    subject { helper.delete_immediately_message(project) }
+
+    it 'returns correct message' do
+      expect(subject).to eq "This action deletes <code>#{project.path_with_namespace}</code> and everything this project contains. <strong>There is no going back.</strong>"
+    end
+  end
+
+  describe '#project_delete_immediately_button_data' do
+    subject { helper.project_delete_immediately_button_data(project) }
+
+    it 'returns expected hash' do
+      expect(subject).to match({
+        form_path: project_path(project, permanently_delete: true),
+        confirm_phrase: project.path_with_namespace,
+        is_fork: 'false',
+        issues_count: '0',
+        merge_requests_count: '0',
+        forks_count: '0',
+        stars_count: '0'
+      })
     end
   end
 

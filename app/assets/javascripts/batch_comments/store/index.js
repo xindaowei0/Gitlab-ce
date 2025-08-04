@@ -6,15 +6,13 @@ import * as getters from './getters';
 export const useBatchComments = defineStore('batchComments', {
   state() {
     return {
+      withBatchComments: true,
       isDraftsFetched: false,
       drafts: [],
       isPublishing: false,
       currentlyPublishingDrafts: [],
       shouldAnimateReviewButton: false,
-      isMergeRequest: false,
-      drawerOpened: false,
-      // TODO: this gets populated from the sidebar_reviewers.vue, we should have a separate store for this
-      isReviewer: false,
+      reviewBarRendered: false,
     };
   },
   actions: {

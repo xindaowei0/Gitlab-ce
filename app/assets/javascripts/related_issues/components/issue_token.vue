@@ -73,7 +73,7 @@ export default {
         :class="{
           'issue-token-title issue-token-end gl-flex gl-items-baseline gl-overflow-hidden gl-pl-3 gl-text-subtle':
             isCondensed,
-          'issue-title gl-truncate': !isCondensed,
+          'issue-title block-truncated': !isCondensed,
           'gl-rounded-br-small gl-rounded-tr-small gl-pr-3': !canRemove,
         }"
         class="js-issue-token-title"
@@ -92,13 +92,12 @@ export default {
         <gl-icon
           v-if="hasState"
           v-gl-tooltip
-          class="issue-token-state-icon"
+          :class="iconClass"
           :name="iconName"
           :size="12"
           :title="stateTitle"
           :aria-label="state"
           data-testid="referenceIcon"
-          :variant="iconVariant"
         />
         {{ displayReference }}
       </component>

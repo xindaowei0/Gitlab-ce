@@ -36,8 +36,7 @@ module Gitlab
       :auth_fail_token_id,
       :auth_fail_requested_scopes,
       :http_router_rule_action,
-      :http_router_rule_type,
-      :kubernetes_agent_id
+      :http_router_rule_type
     ].freeze
     private_constant :KNOWN_KEYS
 
@@ -74,8 +73,7 @@ module Gitlab
       Attribute.new(:auth_fail_token_id, String),
       Attribute.new(:auth_fail_requested_scopes, String),
       Attribute.new(:http_router_rule_action, String),
-      Attribute.new(:http_router_rule_type, String),
-      Attribute.new(:kubernetes_agent, ::Clusters::Agent)
+      Attribute.new(:http_router_rule_type, String)
     ].freeze
     private_constant :APPLICATION_ATTRIBUTES
 
@@ -165,7 +163,6 @@ module Gitlab
         hash[:pipeline_id] = -> { job&.pipeline_id } if set_values.include?(:job)
         hash[:job_id] = -> { job&.id } if set_values.include?(:job)
         hash[:artifact_size] = -> { artifact&.size } if set_values.include?(:artifact)
-        hash[:kubernetes_agent_id] = -> { kubernetes_agent&.id } if set_values.include?(:kubernetes_agent)
       end
     end
     # rubocop: enable Metrics/CyclomaticComplexity
@@ -260,7 +257,8 @@ module Gitlab
       strong_memoize(:runner_project) do
         next unless runner&.project_type?
 
-        runner.owner
+        runner_projects = runner.runner_projects.take(2) # rubocop: disable CodeReuse/ActiveRecord
+        runner_projects.first.project if runner_projects.one?
       end
     end
 
@@ -268,7 +266,7 @@ module Gitlab
       strong_memoize(:runner_group) do
         next unless runner&.group_type?
 
-        runner.owner
+        runner.groups.first
       end
     end
 

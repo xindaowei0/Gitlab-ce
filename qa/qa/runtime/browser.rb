@@ -59,19 +59,6 @@ module QA
 
             chrome_options[:args] << 'disable-search-engine-choice-screen'
 
-            # Add preferences to auto-allow clipboard access
-            chrome_options[:prefs] = {} if chrome_options[:prefs].nil?
-
-            # Set clipboard permissions to allowed (1)
-            chrome_options[:prefs]['profile.content_settings.exceptions.clipboard'] = {
-              '*': { setting: 1 }
-            }
-
-            # domain name can be blocked by chrome if domain name is similar to another website
-            # https://chromeenterprise.google/policies/#LookalikeWarningAllowlistDomains
-            # https://gitlab.com/gitlab-org/quality/test-governance/request-for-help/-/issues/13
-            apply_lookalike_policy if QA::Runtime::Env.running_in_ci?
-
             # Allows chrome to consider all actions as secure when no ssl is used
             Runtime::Scenario.attributes[:gitlab_address].tap do |address|
               next unless address.start_with?('http://')
@@ -83,12 +70,10 @@ module QA
             # TODO: Set for remote grid as well once Sauce Labs tests are deprecated and Options.chrome is added
             # See https://gitlab.com/gitlab-org/gitlab/-/merge_requests/112258
             unless QA::Runtime::Env.remote_grid
-              chrome_options[:prefs] = {} unless chrome_options[:prefs]
-
-              chrome_options[:prefs].merge!({
+              chrome_options[:prefs] = {
                 'download.default_directory' => File.expand_path(QA::Runtime::Env.chrome_default_download_path),
                 'download.prompt_for_download' => false
-              })
+              }
             end
 
             # Specify the user-agent to allow challenges to be bypassed
@@ -231,25 +216,6 @@ module QA
 
       def self.chrome_profile_location
         ::File.expand_path('../../tmp/qa-profile', __dir__)
-      end
-
-      # Adds GitLab host to allow list to avoid lookalike warnings
-      def self.apply_lookalike_policy
-        gitlab_host = URI.parse(Runtime::Scenario.attributes[:gitlab_address]).host
-        policy_dir = "/etc/opt/chrome/policies/managed"
-        policy_file = File.join(policy_dir, "lookalike-policy.json")
-
-        return if File.exist?(policy_file)
-
-        policy = {
-          "LookalikeWarningAllowlistDomains" => [gitlab_host]
-        }
-
-        FileUtils.mkdir_p(policy_dir)
-        File.write(policy_file, JSON.pretty_generate(policy))
-        QA::Runtime::Logger.info("Chrome LookalikeWarningAllowlistDomains policy created to allow: #{gitlab_host}")
-      rescue StandardError => e
-        QA::Runtime::Logger.info("Chrome policy creation failed: #{e.message}")
       end
 
       ##

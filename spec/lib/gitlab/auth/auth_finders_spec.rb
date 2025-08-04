@@ -706,14 +706,6 @@ RSpec.describe Gitlab::Auth::AuthFinders, feature_category: :system_access do
       expect(find_personal_access_token).to be_nil
     end
 
-    it 'returns nil if PAT looks like a build token' do
-      set_header('SCRIPT_NAME', nil)
-      set_header('PATH_INFO', '/api/v4/jobs/1')
-      set_header(described_class::PRIVATE_TOKEN_HEADER, "#{::Ci::Build::TOKEN_PREFIX}ABCD")
-
-      expect(find_personal_access_token).to be_nil
-    end
-
     it 'returns exception if invalid personal_access_token' do
       set_header(described_class::PRIVATE_TOKEN_HEADER, 'invalid_token')
 
@@ -765,15 +757,18 @@ RSpec.describe Gitlab::Auth::AuthFinders, feature_category: :system_access do
     end
 
     context 'with composite identity', :request_store do
-      let_it_be(:user) { create(:user, :service_account, composite_identity_enforced: true) }
+      let(:user) { create(:user, username: 'gitlab-duo') }
 
       before do
+        allow_any_instance_of(::User).to receive(:has_composite_identity?) do |user|
+          user.username == 'gitlab-duo'
+        end
+
         set_bearer_token(oauth_access_token.plaintext_token)
       end
 
       context 'when scoped user is specified' do
-        let(:scoped_user) { create(:user) }
-        let(:scopes) { "user:#{scoped_user.id}" }
+        let(:scopes) { "user:#{user.id}" }
 
         context 'when linking composite identitiy succeeds' do
           it 'returns the oauth token' do
@@ -1148,14 +1143,6 @@ RSpec.describe Gitlab::Auth::AuthFinders, feature_category: :system_access do
         allow_any_instance_of(described_class).to receive(:access_token).and_return(oauth_access_token)
       end
 
-      it 'includes the OAuth application ID in the token info' do
-        validate_and_save_access_token!(reset_token: true)
-
-        expect(::Current.token_info).to match(a_hash_including({
-          token_application_id: oauth_access_token.application_id
-        }))
-      end
-
       context 'when reset_token is true' do
         it 'reloads the access token before validation' do
           expect(oauth_access_token).to receive(:reload)
@@ -1322,21 +1309,29 @@ RSpec.describe Gitlab::Auth::AuthFinders, feature_category: :system_access do
     context 'when route_setting allows cluster agent token' do
       let(:route_authentication_setting) { { cluster_agent_token_allowed: true } }
 
-      context 'Gitlab-Agent-Api-Request header is empty' do
+      context 'Authorization header is empty' do
         it { is_expected.to be_nil }
       end
 
-      context 'Gitlab-Agent-Api-Request header does not matches the agent token' do
+      context 'Authorization header is incorrect' do
         before do
-          request.headers['Gitlab-Agent-Api-Request'] = 'ABCD'
+          request.headers['Authorization'] = 'Bearer ABCD'
         end
 
         it { is_expected.to be_nil }
       end
 
-      context 'Gitlab-Agent-Api-Request header matches agent token' do
+      context 'Authorization header is malformed' do
         before do
-          request.headers['Gitlab-Agent-Api-Request'] = agent_token.token
+          request.headers['Authorization'] = 'Bearer'
+        end
+
+        it { is_expected.to be_nil }
+      end
+
+      context 'Authorization header matches agent token' do
+        before do
+          request.headers['Authorization'] = "Bearer #{agent_token.token}"
         end
 
         it { is_expected.to eq(agent_token) }
@@ -1347,6 +1342,32 @@ RSpec.describe Gitlab::Auth::AuthFinders, feature_category: :system_access do
           end
 
           it { is_expected.to be_nil }
+        end
+      end
+
+      context 'when using Gitlab-Agentk-Api-Request header' do
+        context 'when the token is incorrect' do
+          before do
+            request.headers['Gitlab-Agentk-Api-Request'] = 'ABCD'
+          end
+
+          it { is_expected.to be_nil }
+        end
+
+        context 'when the token is correct' do
+          before do
+            request.headers['Gitlab-Agentk-Api-Request'] = agent_token.token
+          end
+
+          it { is_expected.to eq(agent_token) }
+
+          context 'when the token has been revoked' do
+            before do
+              agent_token.revoked!
+            end
+
+            it { is_expected.to be_nil }
+          end
         end
       end
     end

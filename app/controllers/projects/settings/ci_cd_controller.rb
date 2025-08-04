@@ -8,18 +8,18 @@ module Projects
       NUMBER_OF_RUNNERS_PER_PAGE = 20
 
       layout 'project_settings'
-      before_action :authorize_admin_pipeline!, except: [:reset_cache, :show, :update]
+      before_action :authorize_admin_pipeline!, except: [:reset_cache, :show]
       before_action :authorize_show_cicd_settings!, only: :show
-      before_action :authorize_update_cicd_settings!, only: :update
       before_action :authorize_reset_cache!, only: :reset_cache
       before_action :check_builds_available!
-      before_action :define_variables, only: :show
+      before_action :define_variables
 
       before_action do
         push_frontend_feature_flag(:ci_variables_pages, current_user)
         push_frontend_feature_flag(:allow_push_repository_for_job_token, @project)
+        push_frontend_feature_flag(:add_policies_to_ci_job_token, @project)
+
         push_frontend_ability(ability: :admin_project, resource: @project, user: current_user)
-        push_frontend_ability(ability: :admin_protected_environments, resource: @project, user: current_user)
       end
 
       helper_method :highlight_badge
@@ -32,7 +32,7 @@ module Projects
         @variable_limit = ::Plan.default.actual_limits.project_ci_variables
 
         triggers = ::Ci::TriggerSerializer.new.represent(
-          @project.triggers.with_last_used, current_user: current_user, project: @project
+          @project.triggers, current_user: current_user, project: @project
         )
 
         @triggers_json = Gitlab::Json.dump(triggers)
@@ -44,8 +44,7 @@ module Projects
         Projects::UpdateService.new(project, current_user, update_params).tap do |service|
           result = service.execute
           if result[:status] == :success
-            flash[:toast] = safe_format(_("Pipelines settings for '%{project_name}' were successfully updated."),
-              project_name: @project.name)
+            flash[:toast] = _("Pipelines settings for '%{project_name}' were successfully updated.") % { project_name: @project.name }
 
             run_autodevops_pipeline(service)
 
@@ -104,7 +103,7 @@ module Projects
       def authorize_reset_cache!
         return if can_any?(current_user, [
           :admin_pipeline,
-          :admin_runners
+          :admin_runner
         ], project)
 
         access_denied!
@@ -113,17 +112,7 @@ module Projects
       def authorize_show_cicd_settings!
         return if can_any?(current_user, [
           :admin_cicd_variables,
-          :admin_protected_environments,
-          :admin_runners
-        ], project)
-
-        access_denied!
-      end
-
-      def authorize_update_cicd_settings!
-        return if can_any?(current_user, [
-          :admin_pipeline,
-          :admin_protected_environments
+          :admin_runner
         ], project)
 
         access_denied!
@@ -142,7 +131,6 @@ module Projects
           :runners_token, :builds_enabled, :build_allow_git_fetch,
           :build_timeout_human_readable, :public_builds, :ci_separated_caches,
           :auto_cancel_pending_pipelines, :ci_config_path, :auto_rollback_enabled,
-          :protect_merge_request_pipelines,
           { auto_devops_attributes: [:id, :domain, :enabled, :deploy_strategy],
             ci_cd_settings_attributes: permitted_project_ci_cd_settings_params }
         ].tap do |list|
@@ -180,12 +168,10 @@ module Projects
       end
 
       def define_runners_variables
-        return if Feature.enabled?(:vue_project_runners_settings, @project)
-
         @project_runners = @project.runners.ordered.page(params[:project_page]).per(NUMBER_OF_RUNNERS_PER_PAGE).with_tags
 
         @assignable_runners = current_user
-          .ci_available_runners
+          .ci_owned_runners
           .assignable_for(project)
           .ordered
           .page(params[:specific_page]).per(NUMBER_OF_RUNNERS_PER_PAGE)
@@ -208,7 +194,7 @@ module Projects
       end
 
       def define_triggers_variables
-        @triggers = @project.triggers.with_last_used
+        @triggers = @project.triggers
           .present(current_user: current_user)
 
         @trigger = ::Ci::Trigger.new

@@ -5,7 +5,7 @@ import SettingsBlock from '~/vue_shared/components/settings/settings_block.vue';
 import ContainerRegistrySection from '~/packages_and_registries/settings/project/components/container_registry_section.vue';
 import ContainerExpirationPolicy from '~/packages_and_registries/settings/project/components/container_expiration_policy.vue';
 import ContainerProtectionRepositoryRules from '~/packages_and_registries/settings/project/components/container_protection_repository_rules.vue';
-import ContainerProtectionTagRules from 'ee_else_ce/packages_and_registries/settings/project/components/container_protection_tag_rules.vue';
+import ContainerProtectionTagRules from '~/packages_and_registries/settings/project/components/container_protection_tag_rules.vue';
 
 describe('Container registry project settings section', () => {
   let wrapper;
@@ -18,7 +18,9 @@ describe('Container registry project settings section', () => {
   const findContainerProtectionTagRules = () => wrapper.findComponent(ContainerProtectionTagRules);
 
   const defaultProvide = {
-    isContainerRegistryMetadataDatabaseEnabled: true,
+    glFeatures: {
+      containerRegistryProtectedTags: true,
+    },
   };
 
   const mountComponent = ({ provide = defaultProvide, props = {} } = {}) => {
@@ -41,18 +43,18 @@ describe('Container registry project settings section', () => {
 
     it('renders with title', () => {
       expect(findSettingsBlock().props('title')).toBe('Container registry');
-      expect(findSettingsBlock().props('expanded')).toBe(false);
+      expect(findSettingsBlock().props('defaultExpanded')).toBe(false);
     });
 
     it('renders with description', () => {
       expect(findSettingsBlock().text()).toBe(
-        'The GitLab container registry is a secure and private registry for container images. It’s built on open source software and completely integrated within GitLab. Use GitLab CI/CD to create and publish images. Use the GitLab API to manage the registry across groups and projects.',
+        'The GitLab Container Registry is a secure and private registry for container images. It’s built on open source software and completely integrated within GitLab. Use GitLab CI/CD to create and publish images. Use the GitLab API to manage the registry across groups and projects.',
       );
     });
 
     it('renders the help page link with correct href', () => {
       const link = findLink();
-      const docsPath = helpPagePath('/user/packages/container_registry/_index.md');
+      const docsPath = helpPagePath('/user/packages/container_registry/index.md');
 
       expect(link.attributes('href')).toBe(docsPath);
     });
@@ -69,17 +71,17 @@ describe('Container registry project settings section', () => {
       mountComponent({ props: { expanded: true } });
     });
 
-    it('sets settings block `expanded` prop to true', () => {
-      expect(findSettingsBlock().props('expanded')).toBe(true);
+    it('sets settings block `defaultExpanded` prop to true', () => {
+      expect(findSettingsBlock().props('defaultExpanded')).toBe(true);
     });
   });
 
-  describe('when "isContainerRegistryMetadataDatabaseEnabled" is set to false', () => {
+  describe('when feature flag "containerRegistryProtectedTags" is disabled', () => {
     it('container protection tag rules settings is hidden', () => {
       mountComponent({
         provide: {
           ...defaultProvide,
-          isContainerRegistryMetadataDatabaseEnabled: false,
+          glFeatures: { containerRegistryProtectedTags: false },
         },
       });
 

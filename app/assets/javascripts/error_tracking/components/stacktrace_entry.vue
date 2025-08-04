@@ -68,12 +68,13 @@ export default {
       this.isExpanded = !this.isExpanded;
     },
     lineNum(line) {
-      return line[0] ?? line.lineNumber;
+      return line[0];
     },
     lineCode(line) {
-      return line[1] ?? line.line;
+      return line[1];
     },
   },
+  userColorScheme: window.gon.user_color_scheme,
 };
 </script>
 
@@ -121,18 +122,20 @@ export default {
       </div>
     </div>
 
-    <table v-if="isExpanded" class="code code-syntax-highlight-theme js-syntax-highlight">
+    <table v-if="isExpanded" :class="$options.userColorScheme" class="code js-syntax-highlight">
       <tbody>
-        <tr v-for="(line, index) in lines" :key="`stacktrace-line-${index}`" class="line_holder">
-          <td class="diff-line-num" :class="{ old: isHighlighted(lineNum(line)) }">
-            {{ lineNum(line) }}
-          </td>
-          <td
-            v-safe-html="lineCode(line)"
-            class="line_content"
-            :class="{ old: isHighlighted(lineNum(line)) }"
-          ></td>
-        </tr>
+        <template v-for="(line, index) in lines">
+          <tr :key="`stacktrace-line-${index}`" class="line_holder">
+            <td class="diff-line-num" :class="{ old: isHighlighted(lineNum(line)) }">
+              {{ lineNum(line) }}
+            </td>
+            <td
+              v-safe-html="lineCode(line)"
+              class="line_content"
+              :class="{ old: isHighlighted(lineNum(line)) }"
+            ></td>
+          </tr>
+        </template>
       </tbody>
     </table>
   </div>

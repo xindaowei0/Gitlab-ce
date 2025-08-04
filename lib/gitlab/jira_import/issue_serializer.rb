@@ -27,7 +27,7 @@ module Gitlab
           author_id: reporter,
           assignee_ids: assignees,
           label_ids: label_ids,
-          work_item_type_id: @work_item_type.id
+          correct_work_item_type_id: @work_item_type.correct_id
         }
       end
 

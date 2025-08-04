@@ -2,15 +2,13 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: User moderation API
 ---
 
-{{< details >}}
+# User moderation API
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed, GitLab Dedicated
 
 Use this API to moderate user accounts. For more information, see [Moderate users](../administration/moderate_users.md).
 
@@ -33,9 +31,7 @@ Supported attributes:
 | `id`       | integer | yes      | ID of user account |
 
 ```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/users/42/approve"
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/users/42/approve"
 ```
 
 Returns:
@@ -78,9 +74,7 @@ Supported attributes:
 | `id`       | integer | yes      | ID of user account |
 
 ```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/users/42/reject"
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/users/42/reject"
 ```
 
 Returns:
@@ -122,12 +116,6 @@ Supported attributes:
 |------------|---------|----------|--------------------|
 | `id`       | integer | yes      | ID of user account |
 
-```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/users/42/deactivate"
-```
-
 Returns:
 
 - `201 OK` on success.
@@ -155,12 +143,6 @@ Supported attributes:
 |------------|---------|----------|--------------------|
 | `id`       | integer | yes      | ID of user account |
 
-```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/users/42/activate"
-```
-
 Returns:
 
 - `201 OK` on success.
@@ -184,12 +166,6 @@ Supported attributes:
 | Attribute  | Type    | Required | Description        |
 |------------|---------|----------|--------------------|
 | `id`       | integer | yes      | ID of user account |
-
-```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/users/42/block"
-```
 
 Returns:
 
@@ -217,12 +193,6 @@ Supported attributes:
 |------------|---------|----------|--------------------|
 | `id`       | integer | yes      | ID of user account |
 
-```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/users/42/unblock"
-```
-
 Returns:
 
 - `201 OK` on success.
@@ -247,12 +217,6 @@ Supported attributes:
 |------------|---------|----------|--------------------|
 | `id`       | integer | yes      | ID of user account |
 
-```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/users/42/ban"
-```
-
 Returns:
 
 - `201 OK` on success.
@@ -276,12 +240,6 @@ Supported attributes:
 | Attribute  | Type    | Required | Description        |
 |------------|---------|----------|--------------------|
 | `id`       | integer | yes      | ID of user account |
-
-```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/users/42/unban"
-```
 
 Returns:
 

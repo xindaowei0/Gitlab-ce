@@ -1,5 +1,5 @@
 include:
-  - component: ${CI_SERVER_FQDN}/gitlab-org/components/danger-review/danger-review@2.1.0
+  - component: ${CI_SERVER_FQDN}/gitlab-org/components/danger-review/danger-review@2.0.0
     inputs:
       job_image: "${DEFAULT_CI_IMAGE}"
       job_stage: "preflight"
@@ -13,16 +13,11 @@ danger-review:
   extends:
     - .default-retry
     - .ruby-node-cache
-  needs:
-    - job: cache:ruby-gems
-      optional: true
-    - job: cache:node-modules
-      optional: true
+  # extending from .review:rules:danger doesn't work
+  rules: !reference [.review:rules:danger, rules]
   variables:
     BUNDLE_WITH: "danger"
   before_script:
     - source scripts/utils.sh
     - bundle_install_script
     - yarn_install_script
-# extending from .review:rules:danger doesn't work
-  rules: !reference [.review:rules:danger, rules]

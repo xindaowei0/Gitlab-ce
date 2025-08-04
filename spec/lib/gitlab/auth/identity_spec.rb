@@ -3,7 +3,7 @@
 require 'spec_helper'
 
 RSpec.describe Gitlab::Auth::Identity, :request_store, feature_category: :system_access do
-  let_it_be_with_reload(:primary_user) { create(:user, :service_account) }
+  let_it_be(:primary_user) { create(:user) }
   let_it_be(:scoped_user) { create(:user) }
 
   describe '.link_from_oauth_token' do
@@ -14,7 +14,7 @@ RSpec.describe Gitlab::Auth::Identity, :request_store, feature_category: :system
 
     context 'when composite identity is required for the actor' do
       before do
-        primary_user.update!(composite_identity_enforced: true)
+        allow(primary_user).to receive(:has_composite_identity?).and_return(true)
       end
 
       it 'returns an identity' do
@@ -52,12 +52,11 @@ RSpec.describe Gitlab::Auth::Identity, :request_store, feature_category: :system
 
       context 'when actor user does not have composite identity enforced' do
         before do
-          primary_user.update!(composite_identity_enforced: false)
+          allow(primary_user).to receive(:has_composite_identity?).and_return(false)
         end
 
         context 'when token has composite user scope' do
-          it 'returns a valid, non-composite identity' do
-            expect(identity).to be_valid
+          it 'returns an identity' do
             expect(identity).not_to be_composite
             expect(identity).not_to be_linked
           end
@@ -69,12 +68,18 @@ RSpec.describe Gitlab::Auth::Identity, :request_store, feature_category: :system
             create(:oauth_access_token, user: primary_user, scopes: token_scopes)
           end
 
-          it 'returns a valid, non-composite identity' do
-            expect(identity).to be_valid
+          it 'returns an identity' do
             expect(identity).not_to be_composite
             expect(identity).not_to be_linked
           end
         end
+      end
+    end
+
+    context 'when composite identity is not required for the actor' do
+      it 'fabricates a valid identity' do
+        expect(identity).not_to be_composite
+        expect(identity).to be_valid
       end
     end
   end
@@ -86,7 +91,7 @@ RSpec.describe Gitlab::Auth::Identity, :request_store, feature_category: :system
 
     context 'when composite identity is required for the actor' do
       before do
-        primary_user.update!(composite_identity_enforced: true)
+        allow(primary_user).to receive(:has_composite_identity?).and_return(true)
       end
 
       it 'returns an identity' do
@@ -119,40 +124,53 @@ RSpec.describe Gitlab::Auth::Identity, :request_store, feature_category: :system
   end
 
   describe '.link_from_web_request' do
-    context 'when service_account has composite identity enforced' do
-      before do
-        primary_user.update!(composite_identity_enforced: true)
-      end
+    context 'when composite identity feature flag is enabled' do
+      context 'when service_account has composite identity enforced' do
+        before do
+          allow(primary_user).to receive(:has_composite_identity?).and_return(true)
+        end
 
-      it 'creates and links identity with scope user' do
-        identity = described_class.link_from_web_request(
-          service_account: primary_user,
-          scoped_user: scoped_user
-        )
-
-        expect(identity.primary_user).to eq(primary_user)
-        expect(identity.scoped_user).to eq(scoped_user)
-        expect(identity).to be_linked
-      end
-
-      context 'when trying to link different scoped users' do
-        let(:another_scope_user) { create(:user) }
-
-        it 'raises IdentityLinkMismatchError when trying to link different scoped users' do
+        it 'creates and links identity with scope user' do
           identity = described_class.link_from_web_request(
             service_account: primary_user,
             scoped_user: scoped_user
           )
 
-          expect do
-            identity.link!(another_scope_user)
-          end.to raise_error(described_class::IdentityLinkMismatchError)
+          expect(identity.primary_user).to eq(primary_user)
+          expect(identity.scoped_user).to eq(scoped_user)
+          expect(identity).to be_linked
+        end
+
+        context 'when trying to link different scoped users' do
+          let(:another_scope_user) { create(:user) }
+
+          it 'raises IdentityLinkMismatchError when trying to link different scoped users' do
+            identity = described_class.link_from_web_request(
+              service_account: primary_user,
+              scoped_user: scoped_user
+            )
+
+            expect do
+              identity.link!(another_scope_user)
+            end.to raise_error(described_class::IdentityLinkMismatchError)
+          end
         end
       end
 
       context 'when service_account does not have composite identity enforced' do
+        it 'creates identity without linking' do
+          identity = described_class.link_from_web_request(
+            service_account: primary_user,
+            scoped_user: scoped_user
+          )
+
+          expect(identity).not_to be_linked
+        end
+      end
+
+      context 'when composite identity feature flag is disabled' do
         before do
-          primary_user.update!(composite_identity_enforced: false)
+          stub_feature_flags(composite_identity: false)
         end
 
         it 'creates identity without linking' do
@@ -161,6 +179,7 @@ RSpec.describe Gitlab::Auth::Identity, :request_store, feature_category: :system
             scoped_user: scoped_user
           )
 
+          expect(identity.primary_user).to eq(primary_user)
           expect(identity).not_to be_linked
         end
       end
@@ -174,22 +193,6 @@ RSpec.describe Gitlab::Auth::Identity, :request_store, feature_category: :system
             )
           end.to raise_error(described_class::MissingServiceAccountError)
         end
-      end
-    end
-  end
-
-  describe '#valid?' do
-    context 'when a composite identity is linked to another composite identity' do
-      before do
-        allow(primary_user).to receive(:composite_identity_enforced).and_return(true)
-        allow(scoped_user).to receive(:composite_identity_enforced).and_return(true)
-      end
-
-      it 'is not valid' do
-        identity = described_class.fabricate(primary_user)
-        identity.link!(scoped_user)
-
-        expect(identity).not_to be_valid
       end
     end
   end
@@ -230,7 +233,7 @@ RSpec.describe Gitlab::Auth::Identity, :request_store, feature_category: :system
       described_class.new(primary_user).sidekiq_link!(job)
 
       expect(job[described_class::COMPOSITE_IDENTITY_SIDEKIQ_ARG])
-        .to match_array([primary_user.id, scoped_user.id])
+        .to eq([primary_user.id, scoped_user.id])
     end
   end
 

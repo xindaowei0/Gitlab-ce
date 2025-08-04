@@ -6,7 +6,7 @@ RSpec.describe Gitlab::GithubImport::Importer::Events::ChangedReviewer, feature_
   subject(:importer) { described_class.new(project, client) }
 
   let_it_be(:project) { create(:project, :repository, :with_import_url) }
-  let_it_be_with_reload(:requested_reviewer) { create(:user) }
+  let_it_be(:requested_reviewer) { create(:user) }
   let_it_be(:review_requester) { create(:user) }
   let_it_be(:issuable) { create(:merge_request, source_project: project, target_project: project) }
 
@@ -65,18 +65,6 @@ RSpec.describe Gitlab::GithubImport::Importer::Events::ChangedReviewer, feature_
             note_id: Note.last.id
           )
         )
-    end
-
-    context 'when requested_reviewer is nil' do
-      before do
-        requested_reviewer.username = nil
-      end
-
-      it 'references `@ghost`' do
-        importer.execute(issue_event)
-
-        expect(issuable.notes.last.note).to end_with('`@ghost`')
-      end
     end
   end
 
@@ -138,7 +126,7 @@ RSpec.describe Gitlab::GithubImport::Importer::Events::ChangedReviewer, feature_
           placeholder_user_id: review_requester.id,
           source_user_identifier: review_requester.id,
           source_username: review_requester.username,
-          source_hostname: project.safe_import_url,
+          source_hostname: project.import_url,
           namespace_id: project.root_ancestor.id
         )
       end
@@ -149,7 +137,7 @@ RSpec.describe Gitlab::GithubImport::Importer::Events::ChangedReviewer, feature_
           placeholder_user_id: requested_reviewer.id,
           source_user_identifier: requested_reviewer.id,
           source_username: requested_reviewer.username,
-          source_hostname: project.safe_import_url,
+          source_hostname: project.import_url,
           namespace_id: project.root_ancestor.id
         )
       end

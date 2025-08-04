@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Repositories
-  class GitHttpController < ::Repositories::GitHttpClientController
+  class GitHttpController < Repositories::GitHttpClientController
     include WorkhorseRequest
 
     before_action :access_check
@@ -78,11 +78,7 @@ module Repositories
 
     def render_ok
       set_workhorse_internal_api_content_type
-
-      params = { authentication_context: authentication_result.authentication_context }
-      yield(params) if block_given?
-
-      render json: Gitlab::Workhorse.git_http_ok(repository, repo_type, user, action_name, **params)
+      render json: Gitlab::Workhorse.git_http_ok(repository, repo_type, user, action_name)
     end
 
     def render_403_with_exception(exception)
@@ -156,4 +152,4 @@ module Repositories
   end
 end
 
-::Repositories::GitHttpController.prepend_mod_with('Repositories::GitHttpController')
+Repositories::GitHttpController.prepend_mod_with('Repositories::GitHttpController')

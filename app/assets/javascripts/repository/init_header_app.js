@@ -36,7 +36,6 @@ export default function initHeaderApp({ router, isReadmeView = false, isBlobView
       ref,
       escapedRef,
       refType,
-      rootRef,
       projectId,
       breadcrumbsCanCollaborate,
       breadcrumbsCanEditTree,
@@ -62,10 +61,6 @@ export default function initHeaderApp({ router, isReadmeView = false, isBlobView
       downloadLinks,
       downloadArtifacts,
       projectShortPath,
-      isBinary,
-      newWorkspacePath,
-      organizationId,
-      fullName,
     } = headerEl.dataset;
 
     const {
@@ -111,11 +106,11 @@ export default function initHeaderApp({ router, isReadmeView = false, isBlobView
         isReadmeView,
         isFork: parseBoolean(isFork),
         needsToFork: parseBoolean(needsToFork),
-        isGitpodEnabledForUser: parseBoolean(gitpodEnabled),
+        gitpodEnabled: parseBoolean(gitpodEnabled),
         isBlob: parseBoolean(isBlob),
         showEditButton: parseBoolean(showEditButton),
         showWebIdeButton: parseBoolean(showWebIdeButton),
-        isGitpodEnabledForInstance: parseBoolean(showGitpodButton),
+        showGitpodButton: parseBoolean(showGitpodButton),
         showPipelineEditorUrl: parseBoolean(showPipelineEditorUrl),
         webIdeUrl,
         editUrl,
@@ -127,22 +122,20 @@ export default function initHeaderApp({ router, isReadmeView = false, isBlobView
         xcodeUrl,
         sshUrl,
         kerberosUrl,
-        newWorkspacePath,
         downloadLinks: downloadLinks ? JSON.parse(downloadLinks) : null,
         downloadArtifacts: downloadArtifacts ? JSON.parse(downloadArtifacts) : [],
         isBlobView,
-        isBinary: parseBoolean(isBinary),
-        rootRef,
-        organizationId,
       },
       apolloProvider,
-      router: router || createRouter(projectPath, escapedRef, fullName),
+      router: router || createRouter(projectPath, escapedRef),
       render(h) {
         return h(HeaderArea, {
           props: {
             refType,
             currentRef: ref,
+            // BlobControls:
             projectPath,
+            // RefSelector:
             projectId,
           },
         });

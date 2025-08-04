@@ -1,6 +1,7 @@
 <script>
-import { GlIcon, GlLink, GlSprintf, GlSkeletonLoader } from '@gitlab/ui';
-import { eventHubByKey } from '../../utils/event_hub_factory';
+import { GlIcon, GlLink, GlSprintf } from '@gitlab/ui';
+import { helpPagePath } from '~/helpers/help_page_helper';
+import { __ } from '~/locale';
 import Sorter from '../../core/sorter';
 import ThResizable from '../common/th_resizable.vue';
 
@@ -10,10 +11,9 @@ export default {
     GlIcon,
     GlLink,
     GlSprintf,
-    GlSkeletonLoader,
     ThResizable,
   },
-  inject: ['presenter', 'queryKey'],
+  inject: ['presenter'],
   props: {
     data: {
       required: true,
@@ -25,11 +25,6 @@ export default {
       type: Object,
       validator: ({ fields }) => Array.isArray(fields) && fields.length > 0,
     },
-    showPreview: {
-      required: false,
-      type: Boolean,
-      default: false,
-    },
   },
   data() {
     const items = this.data.nodes.slice();
@@ -38,51 +33,42 @@ export default {
       items,
       fields: this.config.fields,
       sorter: new Sorter(items),
-      eventHub: eventHubByKey(this.queryKey),
-      isLoadingMore: false,
-      pageSize: 5,
+
+      table: null,
     };
   },
-  mounted() {
-    this.eventHub.$on('loadMore', (pageSize) => {
-      this.pageSize = pageSize;
-      this.isLoadingMore = true;
-    });
+  computed: {
+    docsPath() {
+      return `${helpPagePath('user/glql/index')}#glql-views`;
+    },
+  },
+  async mounted() {
+    await this.$nextTick();
 
-    this.eventHub.$on('loadMoreComplete', (newData) => {
-      this.items = newData.nodes.slice();
-      this.sorter = this.sorter.clone(this.items);
-      this.isLoadingMore = false;
-    });
-
-    this.eventHub.$on('loadMoreError', () => {
-      this.isLoadingMore = false;
-    });
+    this.table = this.$refs.table;
+  },
+  i18n: {
+    generatedMessage: __('%{linkStart}View%{linkEnd} powered by GLQL'),
   },
 };
 </script>
 <template>
-  <div class="gl-table-shadow">
-    <table class="!gl-my-0 gl-overflow-y-hidden">
-      <thead class="!gl-border-b !gl-border-section gl-text-sm">
-        <tr>
-          <th-resizable
-            v-for="(field, fieldIndex) in fields"
-            :key="field.key"
-            class="gl-relative !gl-border-section !gl-bg-subtle !gl-p-0 !gl-text-subtle gl-text-subtle dark:!gl-bg-strong"
-          >
+  <div class="!gl-my-4">
+    <table ref="table" class="!gl-mb-2 !gl-mt-0 gl-overflow-y-hidden">
+      <thead>
+        <tr v-if="table">
+          <th-resizable v-for="(field, fieldIndex) in fields" :key="field.key" :table="table">
             <div
               :data-testid="`column-${fieldIndex}`"
-              class="gl-l-0 gl-r-0 gl-absolute gl-w-full gl-cursor-pointer gl-truncate gl-px-5 gl-py-3 gl-transition-colors hover:gl-bg-strong dark:hover:gl-bg-neutral-700"
+              class="gl-cursor-pointer"
               @click="sorter.sortBy(field.key)"
             >
+              {{ field.label }}
               <gl-icon
                 v-if="sorter.options.fieldName === field.key"
                 :name="sorter.options.ascending ? 'arrow-up' : 'arrow-down'"
               />
-              {{ field.label }}
             </div>
-            <div class="gl-pointer-events-none gl-py-3">&nbsp;</div>
           </th-resizable>
         </tr>
       </thead>
@@ -92,27 +78,27 @@ export default {
           :key="item.id"
           :data-testid="`table-row-${itemIndex}`"
         >
-          <td
-            v-for="field in fields"
-            :key="field.key"
-            class="!gl-border-l-0 !gl-border-r-0 !gl-border-section gl-bg-subtle !gl-px-5 !gl-py-3 gl-transition-colors"
-          >
-            <!-- eslint-disable-next-line @gitlab/vue-no-new-non-primitive-in-template -->
+          <td v-for="field in fields" :key="field.key">
             <component :is="presenter.forField(item, field.key)" />
           </td>
         </tr>
-        <template v-if="showPreview || isLoadingMore">
-          <tr v-for="i in pageSize" :key="i">
-            <td
-              v-for="field in fields"
-              :key="field.key"
-              class="!gl-border-l-0 !gl-border-r-0 !gl-border-t-0 !gl-border-section gl-bg-subtle !gl-px-5 !gl-py-3 gl-transition-colors"
-            >
-              <gl-skeleton-loader :width="60" :lines="1" :equal-width-lines="true" />
-            </td>
-          </tr>
-        </template>
+        <tr v-if="!items.length">
+          <td :colspan="fields.length" class="gl-text-center">
+            {{ __('No data found for this query') }}
+          </td>
+        </tr>
       </tbody>
     </table>
+    <div
+      class="gl-mt-3 gl-flex gl-items-center gl-gap-1 gl-text-sm gl-text-subtle"
+      data-testid="footer"
+    >
+      <gl-icon class="gl-mb-1 gl-mr-1" :size="12" name="tanuki" />
+      <gl-sprintf :message="$options.i18n.generatedMessage">
+        <template #link="{ content }">
+          <gl-link :href="docsPath" target="_blank">{{ content }}</gl-link>
+        </template>
+      </gl-sprintf>
+    </div>
   </div>
 </template>

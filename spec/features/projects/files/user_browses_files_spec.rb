@@ -78,12 +78,13 @@ RSpec.describe "User browses files", :js, feature_category: :source_code_managem
       expect(page).to have_link("Browse Files").and have_no_link("Browse Directory")
     end
 
-    it "copies permalink URL" do
+    it "redirects to the permalink URL" do
       click_link(".gitignore")
-      click_button("File actions")
-      click_button("Copy permalink")
+      click_link("Permalink")
 
-      expect(page).to have_text("Permalink copied to clipboard.")
+      permalink_path = project_blob_path(project, "#{project.repository.commit.sha}/.gitignore")
+
+      expect(page).to have_current_path(permalink_path, ignore_query: true)
     end
   end
 
@@ -141,12 +142,13 @@ RSpec.describe "User browses files", :js, feature_category: :source_code_managem
         visit(project_tree_path(project, "markdown"))
       end
 
-      it "copies permalink URL" do
+      it "redirects to the permalink URL" do
         click_link(".gitignore")
-        click_button("File actions")
-        click_button("Copy permalink")
+        click_link("Permalink")
 
-        expect(page).to have_text("Permalink copied to clipboard.")
+        permalink_path = project_blob_path(project, "#{project.repository.commit('markdown').sha}/.gitignore")
+
+        expect(page).to have_current_path(permalink_path, ignore_query: true)
       end
 
       it "shows correct files and links" do

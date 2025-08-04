@@ -30,7 +30,6 @@ FactoryBot.define do
       deployment_events { true }
       feature_flag_events { true }
       releases_events { true }
-      milestone_events { true }
       emoji_events { true }
       vulnerability_events { true }
     end
@@ -40,7 +39,7 @@ FactoryBot.define do
     end
 
     trait :permanently_disabled do
-      recent_failures { WebHooks::AutoDisabling::PERMANENTLY_DISABLED_FAILURE_THRESHOLD + 1 }
+      recent_failures { WebHooks::AutoDisabling::FAILURE_THRESHOLD + 1 }
     end
   end
 end

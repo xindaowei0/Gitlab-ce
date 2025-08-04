@@ -320,72 +320,6 @@ RSpec.describe Gitlab::Help::HugoTransformer do
       end
     end
 
-    it 'converts maintained-versions shortcodes to maintenance policy message' do
-      content = <<~MARKDOWN
-        # Documentation
-
-        Current maintained versions:
-
-        {{< maintained-versions >}}
-
-        More content here.
-      MARKDOWN
-
-      expected_content = <<~MARKDOWN
-        # Documentation
-
-        Current maintained versions:
-
-        https://docs.gitlab.com/policy/maintenance/#maintained-versions
-
-        More content here.
-      MARKDOWN
-
-      expect(transformer.transform(content).strip).to eq(expected_content.strip)
-    end
-
-    it 'handles maintained-versions shortcode with self-closing syntax' do
-      content = '{{< maintained-versions />}}'
-
-      expected_content = 'https://docs.gitlab.com/policy/maintenance/#maintained-versions'
-
-      expect(transformer.transform(content).strip).to eq(expected_content.strip)
-    end
-
-    it 'codeblocks are rendered as-is even after other shortcode transformations' do
-      content = <<~MARKDOWN
-        # Documentation
-
-        Current maintained versions:
-
-        {{< maintained-versions >}}
-
-        More content here.
-
-        ```markdown
-        - example 1
-        - example 1 escaped backticks \`backticks\`
-        ```
-      MARKDOWN
-
-      expected_content = <<~MARKDOWN
-        # Documentation
-
-        Current maintained versions:
-
-        https://docs.gitlab.com/policy/maintenance/#maintained-versions
-
-        More content here.
-
-        ```markdown
-        - example 1
-        - example 1 escaped backticks \`backticks\`
-        ```
-      MARKDOWN
-
-      expect(transformer.transform(content).strip).to eq(expected_content.strip)
-    end
-
     describe '#find_next_heading_level' do
       it 'returns level 2 when no previous headings exist' do
         content = "Some content without headings"
@@ -442,51 +376,6 @@ RSpec.describe Gitlab::Help::HugoTransformer do
 
         level = transformer.send(:find_next_heading_level, content, content.length)
         expect(level).to eq(2)
-      end
-    end
-  end
-
-  describe '#hugo_anchor' do
-    let(:transformer) { described_class.new }
-
-    context 'with non-string input' do
-      it 'returns without error' do
-        expect(transformer.hugo_anchor(nil)).to eq('')
-        expect(transformer.hugo_anchor(123)).to eq('123')
-        expect(transformer.hugo_anchor(false)).to eq('false')
-      end
-    end
-
-    context 'with string input not containing code blocks' do
-      it 'handles title with spaces' do
-        expect(transformer.hugo_anchor('Toggle notes confidentiality on APIs')).to \
-          eq('toggle-notes-confidentiality-on-apis')
-      end
-
-      it 'handles title with special characters' do
-        expect(transformer.hugo_anchor('Updating CI/CD job tokens to JWT standard')).to \
-          eq('updating-cicd-job-tokens-to-jwt-standard')
-      end
-    end
-
-    context 'with string input containing code blocks' do
-      it 'handles single code block' do
-        expect(transformer.hugo_anchor('The `ci_job_token_scope_enabled` projects API attribute is deprecated')).to \
-          eq('the-ci_job_token_scope_enabled-projects-api-attribute-is-deprecated')
-      end
-
-      it 'handles multiple code blocks' do
-        expect(transformer.hugo_anchor('Replace `add_on_purchase` GraphQL field with `add_on_purchases`')).to \
-          eq('replace-add_on_purchase-graphql-field-with-add_on_purchases')
-      end
-
-      it 'handles code block with special characters' do
-        expect(transformer.hugo_anchor('The `heroku/builder:22` image is deprecated')).to \
-          eq('the-herokubuilder22-image-is-deprecated')
-      end
-
-      it 'handles empty code block' do
-        expect(transformer.hugo_anchor('``')).to eq('')
       end
     end
   end

@@ -26,15 +26,9 @@ module Types
     mount_mutation Mutations::Security::CiConfiguration::ConfigureSast
     mount_mutation Mutations::Security::CiConfiguration::ConfigureSastIac
     mount_mutation Mutations::Security::CiConfiguration::ConfigureSecretDetection
-    mount_mutation Mutations::AlertManagement::PrometheusIntegration::Create, deprecated: {
-      reason: 'Use HttpIntegrationCreate', milestone: '18.2'
-    }
-    mount_mutation Mutations::AlertManagement::PrometheusIntegration::Update, deprecated: {
-      reason: 'Use HttpIntegrationUpdate', milestone: '18.2'
-    }
-    mount_mutation Mutations::AlertManagement::PrometheusIntegration::ResetToken, deprecated: {
-      reason: 'Use HttpIntegrationResetToken', milestone: '18.2'
-    }
+    mount_mutation Mutations::AlertManagement::PrometheusIntegration::Create
+    mount_mutation Mutations::AlertManagement::PrometheusIntegration::Update
+    mount_mutation Mutations::AlertManagement::PrometheusIntegration::ResetToken
     mount_mutation Mutations::AwardEmojis::Add
     mount_mutation Mutations::AwardEmojis::Remove
     mount_mutation Mutations::AwardEmojis::Toggle
@@ -48,7 +42,6 @@ module Types
     mount_mutation Mutations::Repositories::Branches::Create, calls_gitaly: true
     mount_mutation Mutations::Repositories::Branches::Delete, calls_gitaly: true
     mount_mutation Mutations::Repositories::Tags::Create, calls_gitaly: true
-    mount_mutation Mutations::Repositories::Tags::Delete, calls_gitaly: true
     mount_mutation Mutations::Clusters::Agents::Create
     mount_mutation Mutations::Clusters::Agents::Delete
     mount_mutation Mutations::Clusters::AgentTokens::Create
@@ -93,6 +86,7 @@ module Types
     mount_mutation Mutations::Issues::Move
     mount_mutation Mutations::Issues::LinkAlerts
     mount_mutation Mutations::Issues::UnlinkAlert
+    mount_mutation Mutations::Issues::BulkUpdate, experiment: { milestone: '15.9' }
     mount_mutation Mutations::Labels::Create
     mount_mutation Mutations::Members::Groups::BulkUpdate
     mount_mutation Mutations::Members::Projects::BulkUpdate
@@ -133,7 +127,6 @@ module Types
     mount_mutation Mutations::Projects::SyncFork, calls_gitaly: true, experiment: { milestone: '15.9' }
     mount_mutation Mutations::Projects::TextReplace, calls_gitaly: true, experiment: { milestone: '17.1' }
     mount_mutation Mutations::Projects::Star, experiment: { milestone: '16.7' }
-    mount_mutation Mutations::Projects::BranchRules::SquashOptions::Update, experiment: { milestone: '17.9' }
     mount_mutation Mutations::BranchRules::Update, experiment: { milestone: '16.7' }
     mount_mutation Mutations::BranchRules::Create, experiment: { milestone: '16.7' }
     mount_mutation Mutations::Releases::Create
@@ -151,14 +144,9 @@ module Types
     mount_mutation Mutations::Todos::MarkDone
     mount_mutation Mutations::Todos::Restore
     mount_mutation Mutations::Todos::MarkAllDone
-    mount_mutation Mutations::Todos::ResolveMany, experiment: { milestone: '17.9' }
     mount_mutation Mutations::Todos::RestoreMany
     mount_mutation Mutations::Todos::Snooze, experiment: { milestone: '17.4' }
     mount_mutation Mutations::Todos::UnSnooze, experiment: { milestone: '17.4' }
-    mount_mutation Mutations::Todos::SnoozeMany, experiment: { milestone: '17.9' }
-    mount_mutation Mutations::Todos::UnsnoozeMany, experiment: { milestone: '17.9' }
-    mount_mutation Mutations::Todos::DeleteMany, experiment: { milestone: '17.11' }
-    mount_mutation Mutations::Todos::DeleteAllDone, experiment: { milestone: '17.11' }
     mount_mutation Mutations::Snippets::Destroy
     mount_mutation Mutations::Snippets::Update
     mount_mutation Mutations::Snippets::Create
@@ -192,10 +180,6 @@ module Types
     mount_mutation Mutations::Ci::JobTokenScope::RemoveGroup
     mount_mutation Mutations::Ci::JobTokenScope::RemoveProject
     mount_mutation Mutations::Ci::JobTokenScope::UpdateJobTokenPolicies, experiment: { milestone: '17.6' }
-    mount_mutation Mutations::Ci::JobTokenScope::AutopopulateAllowlist, experiment: { milestone: '17.9' }
-    mount_mutation Mutations::Ci::JobTokenScope::ClearAllowlistAutopopulations, experiment: { milestone: '17.9' }
-    mount_mutation Mutations::Ci::Lint
-    mount_mutation Mutations::Ci::NamespaceSettingsUpdate, experiment: { milestone: '17.9' }
     mount_mutation Mutations::Ci::Pipeline::Cancel
     mount_mutation Mutations::Ci::Pipeline::Create
     mount_mutation Mutations::Ci::Pipeline::Destroy
@@ -209,21 +193,16 @@ module Types
     mount_mutation Mutations::Ci::PipelineTrigger::Delete, experiment: { milestone: '16.3' }
     mount_mutation Mutations::Ci::PipelineTrigger::Update, experiment: { milestone: '16.3' }
     mount_mutation Mutations::Ci::ProjectCiCdSettingsUpdate
-    mount_mutation Mutations::Ci::SafeDisablePipelineVariables
     mount_mutation Mutations::Ci::Runner::BulkDelete, experiment: { milestone: '15.3' }
-    mount_mutation Mutations::Ci::Runner::BulkPause, experiment: { milestone: '17.11' }
     mount_mutation Mutations::Ci::Runner::Cache::Clear
     mount_mutation Mutations::Ci::Runner::Create, experiment: { milestone: '15.10' }
     mount_mutation Mutations::Ci::Runner::Delete
     mount_mutation Mutations::Ci::Runner::Update
-    mount_mutation Mutations::Ci::Runner::AssignToProject, experiment: { milestone: '18.1' }
-    mount_mutation Mutations::Ci::Runner::UnassignFromProject, experiment: { milestone: '18.1' }
     mount_mutation Mutations::Ci::RunnersRegistrationToken::Reset, deprecated: {
       reason: 'Underlying feature was deprecated in 15.6 and will be removed in 18.0',
       milestone: '17.7'
     }
     mount_mutation Mutations::Namespace::PackageSettings::Update
-    mount_mutation Mutations::Namespaces::RegenerateNewWorkItemEmailAddress, experiment: { milestone: '18.2' }
     mount_mutation Mutations::Groups::Update
     mount_mutation Mutations::UserCallouts::Create
     mount_mutation Mutations::UserPreferences::Update
@@ -231,9 +210,9 @@ module Types
     mount_mutation Mutations::Packages::BulkDestroy,
       extensions: [::Gitlab::Graphql::Limit::FieldCallCount => { limit: 1 }]
     mount_mutation Mutations::Packages::DestroyFile
-    mount_mutation Mutations::Packages::Protection::Rule::Create
-    mount_mutation Mutations::Packages::Protection::Rule::Delete
-    mount_mutation Mutations::Packages::Protection::Rule::Update
+    mount_mutation Mutations::Packages::Protection::Rule::Create, experiment: { milestone: '16.5' }
+    mount_mutation Mutations::Packages::Protection::Rule::Delete, experiment: { milestone: '16.6' }
+    mount_mutation Mutations::Packages::Protection::Rule::Update, experiment: { milestone: '16.6' }
     mount_mutation Mutations::Packages::DestroyFiles
     mount_mutation Mutations::Packages::Cleanup::Policy::Update
     mount_mutation Mutations::Echo
@@ -241,24 +220,17 @@ module Types
     mount_mutation Mutations::WorkItems::CreateFromTask, experiment: { milestone: '15.1' }
     mount_mutation Mutations::WorkItems::Delete, experiment: { milestone: '15.1' }
     mount_mutation Mutations::WorkItems::Update, experiment: { milestone: '15.1' }
-    mount_mutation Mutations::WorkItems::CSV::Export, experiment: { milestone: '15.10' }
-    mount_mutation Mutations::WorkItems::CSV::Import, experiment: { milestone: '18.2' }
+    mount_mutation Mutations::WorkItems::Export, experiment: { milestone: '15.10' }
     mount_mutation Mutations::WorkItems::Convert, experiment: { milestone: '15.11' }
     mount_mutation Mutations::WorkItems::LinkedItems::Add, experiment: { milestone: '16.3' }
     mount_mutation Mutations::WorkItems::LinkedItems::Remove, experiment: { milestone: '16.3' }
     mount_mutation Mutations::WorkItems::AddClosingMergeRequest, experiment: { milestone: '17.1' }
     mount_mutation Mutations::WorkItems::Hierarchy::Reorder, experiment: { milestone: '17.3' }
-    mount_mutation Mutations::WorkItems::Hierarchy::AddChildrenItems, experiment: { milestone: '18.2' }
     mount_mutation Mutations::WorkItems::BulkUpdate, experiment: { milestone: '17.4' }
-    mount_mutation Mutations::WorkItems::BulkMove, experiment: { milestone: '18.2' }
-    mount_mutation Mutations::WorkItems::Reorder, experiment: { milestone: '18.3' }
-    mount_mutation Mutations::WorkItems::UserPreference::Update, experiment: { milestone: '17.10' }
     mount_mutation Mutations::Users::SavedReplies::Create
     mount_mutation Mutations::Users::SavedReplies::Update
     mount_mutation Mutations::Users::SavedReplies::Destroy
     mount_mutation Mutations::Pages::MarkOnboardingComplete
-    mount_mutation Mutations::Pages::SetPagesForceHttps
-    mount_mutation Mutations::Pages::SetPagesUseUniqueDomain
     mount_mutation Mutations::Uploads::Delete
     mount_mutation Mutations::Users::SetNamespaceCommitEmail
     mount_mutation Mutations::WorkItems::Subscribe, experiment: { milestone: '16.3' }
@@ -273,7 +245,6 @@ module Types
     mount_mutation Mutations::BranchRules::Delete, experiment: { milestone: '16.9' }
     mount_mutation Mutations::Pages::Deployment::Delete, experiment: { milestone: '17.1' }
     mount_mutation Mutations::Pages::Deployment::Restore, experiment: { milestone: '17.1' }
-    mount_mutation Mutations::Wikis::WikiPageSubscribe, experiment: { milestone: '18.1' }
   end
 end
 

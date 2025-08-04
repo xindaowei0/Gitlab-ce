@@ -75,9 +75,8 @@ export default {
           action: () => {
             this.openModal();
           },
-          variant: 'danger',
           extraAttrs: {
-            class: 'js-delete-branch-button',
+            class: 'js-delete-branch-button !gl-text-red-500',
             'aria-label': this.deleteBranchText,
             'data-testid': 'delete-branch-button',
           },

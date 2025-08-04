@@ -14,7 +14,7 @@ RSpec.describe 'Resolve an open thread in a merge request by creating an issue',
 
   def resolve_discussion_selector
     title = 'Create issue to resolve thread'
-    url = new_project_issue_path(project, discussion_to_resolve: discussion.id, merge_request_to_resolve_discussions_of: merge_request.iid, merge_request_id: merge_request.id)
+    url = new_project_issue_path(project, discussion_to_resolve: discussion.id, merge_request_to_resolve_discussions_of: merge_request.iid)
     "a[title=\"#{title}\"][href=\"#{url}\"]"
   end
 
@@ -48,7 +48,7 @@ RSpec.describe 'Resolve an open thread in a merge request by creating an issue',
 
       it 'shows the link for creating a new issue when unresolving a thread' do
         page.within '.diff-content' do
-          click_button 'Reopen thread'
+          click_button 'Unresolve thread'
         end
 
         expect(page).to have_css resolve_discussion_selector
@@ -87,7 +87,7 @@ RSpec.describe 'Resolve an open thread in a merge request by creating an issue',
 
     it 'shows a notice to ask someone else to resolve the threads' do
       expect(page).to have_content("The thread at #{merge_request.to_reference} "\
-                                   "(discussion #{discussion.first_note.id}) will stay open. "\
+                                   "(discussion #{discussion.first_note.id}) will stay unresolved. "\
                                    "Ask someone with permission to resolve it.")
     end
   end

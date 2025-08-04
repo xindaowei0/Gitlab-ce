@@ -319,19 +319,9 @@ RSpec.describe API::Helpers, feature_category: :shared do
             end
           end
 
-          context 'when job token policies are skipped' do
+          context 'when the `enforce_job_token_policies` feature flag is disabled' do
             before do
-              allow(helper).to receive(:route_setting).with(:authorization).and_return(skip_job_token_policies: true)
-            end
-
-            it { is_expected.to eq project }
-          end
-
-          context 'when the project feature is publicly accessible' do
-            let_it_be(:project) { create(:project, :public, :builds_enabled) }
-
-            before do
-              allow(helper).to receive(:route_setting).with(:authorization).and_return(allow_public_access_for_enabled_project_features: :builds)
+              stub_feature_flags(enforce_job_token_policies: false)
             end
 
             it { is_expected.to eq project }
@@ -345,6 +335,14 @@ RSpec.describe API::Helpers, feature_category: :shared do
             expect(helper).to receive(:forbidden!).with('This action is unauthorized for CI/CD job tokens.')
 
             find_project!
+          end
+
+          context 'when the `enforce_job_token_policies` feature flag is disabled' do
+            before do
+              stub_feature_flags(enforce_job_token_policies: false)
+            end
+
+            it { is_expected.to eq project }
           end
         end
 
@@ -619,7 +617,7 @@ RSpec.describe API::Helpers, feature_category: :shared do
     end
 
     context 'when organization is private' do
-      let_it_be(:private_organization) { create(:organization, :private) }
+      let_it_be(:private_organization) { create(:organization) }
 
       context 'when user is authenticated' do
         context 'when user is part of the organization' do
@@ -1258,7 +1256,7 @@ RSpec.describe API::Helpers, feature_category: :shared do
       it 'does not destroy given project' do
         expect(project).not_to receive(:destroy)
 
-        expect { helper.destroy_conditionally!(project) }.to throw_symbol(:error).and not_change { Project.count }
+        expect { helper.destroy_conditionally!(project) }.to throw_symbol(:error).and change { Project.count }.by(0)
       end
     end
   end
@@ -1378,16 +1376,14 @@ RSpec.describe API::Helpers, feature_category: :shared do
     let(:content_type) { nil }
     let(:content_disposition) { nil }
     let(:extra_response_headers) { {} }
-    let(:extra_send_url_params) { {} }
 
     subject do
       helper.present_carrierwave_file!(
         artifact.file,
-        supports_direct_download:,
-        content_disposition:,
-        content_type:,
-        extra_response_headers:,
-        extra_send_url_params:
+        supports_direct_download: supports_direct_download,
+        content_disposition: content_disposition,
+        content_type: content_type,
+        extra_response_headers: extra_response_headers
       )
     end
 
@@ -1503,27 +1499,6 @@ RSpec.describe API::Helpers, feature_category: :shared do
             subject
           end
         end
-
-        context 'with extra_send_url_params set' do
-          let(:extra_send_url_params) { { restrict_forwarded_response_headers: { enabled: true, allow_list: ['x-optional-header'] } } }
-
-          it 'sends a workhorse header with the response headers' do
-            expect(helper).to receive(:status).with(:ok)
-            expect(helper).to receive(:body).with('')
-            expect(helper).to receive(:header) do |name, value|
-              expect(name).to eq(Gitlab::Workhorse::SEND_DATA_HEADER)
-              command, encoded_params = value.split(":")
-              params = Gitlab::Json.parse(Base64.urlsafe_decode64(encoded_params))
-
-              expect(command).to eq('send-url')
-              restrict_forwarded_response_headers_params = params['RestrictForwardedResponseHeaders']
-              expect(restrict_forwarded_response_headers_params['Enabled']).to be_truthy
-              expect(restrict_forwarded_response_headers_params['AllowList']).to contain_exactly('x-optional-header')
-            end
-
-            subject
-          end
-        end
       end
     end
   end
@@ -1542,13 +1517,12 @@ RSpec.describe API::Helpers, feature_category: :shared do
       end
 
       it 'redirects to a CDN-fronted URL' do
+        expect(helper).to receive(:redirect)
         expect_next_instance_of(ObjectStorage::CDN::FileUrl) do |instance|
           expect(instance).to receive(:url).and_call_original
         end
-
         expect(Gitlab::ApplicationContext).to receive(:push).with(artifact: artifact.file.model).and_call_original
         expect(Gitlab::ApplicationContext).to receive(:push).with(artifact_used_cdn: false).and_call_original
-        expect(helper).to receive(:redirect)
 
         subject
       end
@@ -1557,9 +1531,9 @@ RSpec.describe API::Helpers, feature_category: :shared do
         let(:is_head_request) { true }
 
         it 'redirects to a CDN-fronted URL' do
+          expect(helper).to receive(:redirect)
           expect(ObjectStorage::S3).to receive(:signed_head_url).and_call_original
           expect(Gitlab::ApplicationContext).to receive(:push).with(artifact: artifact.file.model).and_call_original
-          expect(helper).to receive(:redirect)
 
           subject
         end
@@ -1640,57 +1614,45 @@ RSpec.describe API::Helpers, feature_category: :shared do
     end
   end
 
-  describe 'error helper methods with reason' do
-    where(:method_name, :expected_code, :expected_message) do
-      [
-        [:forbidden!, 403, '403 Forbidden'],
-        [:bad_request!, 400, '400 Bad request'],
-        [:unauthorized!, 401, '401 Unauthorized']
-      ]
+  describe '#unauthorized!' do
+    it 'renders 401' do
+      expect(helper).to receive(:render_api_error_with_reason!).with(401, '401 Unauthorized', nil)
+
+      helper.unauthorized!
     end
 
-    with_them do
-      it "renders #{params[:expected_code]}" do
-        expect(helper).to receive(:render_api_error_with_reason!).with(expected_code, expected_message, nil)
+    it 'renders 401 with a reason' do
+      expect(helper).to receive(:render_api_error_with_reason!).with(401, '401 Unauthorized', 'custom reason')
 
-        helper.send(method_name)
-      end
-
-      it "renders #{params[:expected_code]} with a reason" do
-        expect(helper).to receive(:render_api_error_with_reason!).with(expected_code, expected_message, 'custom reason')
-
-        helper.send(method_name, 'custom reason')
-      end
+      helper.unauthorized!('custom reason')
     end
   end
 
-  describe 'error helper methods with message' do
-    where(:method_name, :expected_code, :expected_message) do
-      [
-        [:not_allowed!, :method_not_allowed, '405 Method Not Allowed'],
-        [:not_acceptable!, 406, '406 Not Acceptable'],
-        [:service_unavailable!, 503, '503 Service Unavailable'],
-        [:conflict!, 409, '409 Conflict'],
-        [:unprocessable_entity!, :unprocessable_entity, '422 Unprocessable Entity'],
-        [:file_too_large!, 413, '413 Request Entity Too Large'],
-        [:not_modified!, 304, '304 Not Modified'],
-        [:no_content!, 204, '204 No Content'],
-        [:created!, 201, '201 Created']
-      ]
+  describe '#forbidden!' do
+    it 'renders 401' do
+      expect(helper).to receive(:render_api_error_with_reason!).with(403, '403 Forbidden', nil)
+
+      helper.forbidden!
     end
 
-    with_them do
-      it "renders #{params[:expected_code]}" do
-        expect(helper).to receive(:render_api_error!).with(expected_message, expected_code)
+    it 'renders 401 with a reason' do
+      expect(helper).to receive(:render_api_error_with_reason!).with(403, '403 Forbidden', 'custom reason')
 
-        helper.send(method_name)
-      end
+      helper.forbidden!('custom reason')
+    end
+  end
 
-      it "renders #{params[:expected_code]} with a custom message" do
-        expect(helper).to receive(:render_api_error!).with('custom message', expected_code)
+  describe '#bad_request!' do
+    it 'renders 400' do
+      expect(helper).to receive(:render_api_error_with_reason!).with(400, '400 Bad request', nil)
 
-        helper.send(method_name, 'custom message')
-      end
+      helper.bad_request!
+    end
+
+    it 'renders 401 with a reason' do
+      expect(helper).to receive(:render_api_error_with_reason!).with(400, '400 Bad request', 'custom reason')
+
+      helper.bad_request!('custom reason')
     end
   end
 

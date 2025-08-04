@@ -46,11 +46,6 @@ export default {
       type: String,
       required: true,
     },
-    placement: {
-      type: String,
-      required: false,
-      default: 'top',
-    },
   },
   data() {
     return {
@@ -163,8 +158,8 @@ export default {
   <gl-popover
     :target="target"
     boundary="viewport"
-    :placement="placement"
-    :css-classes="['gl-min-w-34']"
+    placement="top"
+    :css-classes="['gl-min-w-fit']"
     show
   >
     <div class="gl-flex gl-items-center gl-gap-2">

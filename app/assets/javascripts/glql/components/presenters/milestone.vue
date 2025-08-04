@@ -1,6 +1,6 @@
 <script>
 import { GlLink } from '@gitlab/ui';
-import initIssuablePopovers from '~/issuable/popover';
+import initIssuablePopovers from 'ee_else_ce/issuable/popover';
 import { extractGroupOrProject } from '../../utils/common';
 
 export default {
@@ -16,8 +16,6 @@ export default {
   },
   data() {
     return {
-      project: undefined,
-      group: undefined,
       ...extractGroupOrProject(this.data.webPath),
     };
   },
@@ -29,12 +27,9 @@ export default {
 <template>
   <gl-link
     ref="reference"
-    class="gfm gfm-milestone"
     data-reference-type="milestone"
-    :data-original="`%\&quot;${data.title}\&quot;`"
     :title="data.title"
     :data-project="project"
-    :data-group="group"
     :data-milestone="data.id"
     :href="data.webPath"
     >%{{ data.title }}</gl-link

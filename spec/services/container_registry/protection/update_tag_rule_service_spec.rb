@@ -3,8 +3,6 @@
 require 'spec_helper'
 
 RSpec.describe ContainerRegistry::Protection::UpdateTagRuleService, '#execute', feature_category: :container_registry do
-  include ContainerRegistryHelpers
-
   let_it_be(:project) { create(:project, :repository) }
   let_it_be(:current_user) { create(:user, maintainer_of: project) }
   let_it_be_with_reload(:container_protection_tag_rule) do
@@ -23,10 +21,6 @@ RSpec.describe ContainerRegistry::Protection::UpdateTagRuleService, '#execute', 
   end
 
   subject(:service_execute) { service.execute }
-
-  before do
-    stub_gitlab_api_client_to_support_gitlab_api(supported: true)
-  end
 
   shared_examples 'a successful service response' do
     let(:expected_attributes) { params }
@@ -73,22 +67,26 @@ RSpec.describe ContainerRegistry::Protection::UpdateTagRuleService, '#execute', 
     end
   end
 
-  context 'with invalid params', unless: Gitlab.ee? do
+  context 'with invalid params' do
     using RSpec::Parameterized::TableSyntax
 
     where(:params_invalid, :message_expected) do
       { tag_name_pattern: '' }      | ["Tag name pattern can't be blank"]
       { tag_name_pattern: '*' }     | ['Tag name pattern not valid RE2 syntax: no argument for repetition operator: *']
-      { minimum_access_level_for_delete: nil }  | ['Access levels should both be present']
-      { minimum_access_level_for_push: nil }    | ['Access levels should both be present']
+      { minimum_access_level_for_delete: nil }  | ["Minimum access level for delete can't be blank"]
+      { minimum_access_level_for_push: nil }    | ["Minimum access level for push can't be blank"]
       { minimum_access_level_for_delete: 1000 } | "'1000' is not a valid minimum_access_level_for_delete"
       { minimum_access_level_for_push: 1000 }   | "'1000' is not a valid minimum_access_level_for_push"
     end
 
     with_them do
-      let(:params) { super().merge(params_invalid) }
+      let(:params) do
+        super().merge(params_invalid)
+      end
 
       it_behaves_like 'an erroneous service response', message: params[:message_expected]
+
+      it { is_expected.to have_attributes message: message_expected }
     end
   end
 
@@ -159,14 +157,5 @@ RSpec.describe ContainerRegistry::Protection::UpdateTagRuleService, '#execute', 
     let(:current_user) { nil }
 
     it { expect { service_execute }.to raise_error(ArgumentError) }
-  end
-
-  context 'when the GitLab API is not supported' do
-    before do
-      stub_gitlab_api_client_to_support_gitlab_api(supported: false)
-    end
-
-    it_behaves_like 'an erroneous service response',
-      message: 'GitLab container registry API not supported'
   end
 end

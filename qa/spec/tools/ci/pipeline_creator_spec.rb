@@ -19,77 +19,20 @@ module QA
     let(:tmp_dir) { Dir.mktmpdir }
     let(:project_root) { File.expand_path("../", Runtime::Path.qa_root) }
     let(:cng_pipeline_file) { File.join(tmp_dir, "test-on-cng-pipeline.yml") }
-    let(:performance_pipeline_file) { File.join(tmp_dir, "performance-on-cng-pipeline.yml") }
     let(:generated_cng_yaml) { YAML.load_file(cng_pipeline_file) }
 
-    let(:gitlab_version) { "18.0.0" }
-    let(:ruby_version) { "3.2.5" }
-
-    let(:skip_pipeline) { File.read(File.join(project_root, ".gitlab/ci/_skip.yml")) }
-    let(:noop_reason) { "no-op run, nothing will be executed!" }
-    let(:noop_pipeline) do
-      <<~YML
-        variables:
-          SKIP_MESSAGE: "#{noop_reason}"
-
-        #{skip_pipeline}
-      YML
-    end
-
-    before do
-      stub_env("RUBY_VERSION", ruby_version)
-    end
-
     describe "#create_noop" do
+      let(:noop_pipeline) { "noop pipeline template" }
       let(:scenario_examples) { {} }
-      let(:noop_reason) { "no-op run, pipeline:skip-e2e label detected" }
 
       before do
-        allow(File).to receive(:write)
-          .with(/(test|performance)-on-(gdk|cng|omnibus|omnibus-nightly)-pipeline.yml/, noop_pipeline)
+        allow(FileUtils).to receive(:cp)
       end
 
-      it "creates a noop pipeline with skip message" do
-        described_class.create_noop(
-          logger: instance_double(Logger, info: nil, debug: nil),
-          pipeline_path: tmp_dir,
-          reason: noop_reason
-        )
+      it "creates a noop pipeline" do
+        described_class.create_noop(logger: instance_double(Logger, info: nil, debug: nil), pipeline_path: tmp_dir)
 
-        expect(File).to have_received(:write).with(cng_pipeline_file, noop_pipeline)
-        expect(File).to have_received(:write).with(performance_pipeline_file, noop_pipeline)
-      end
-    end
-
-    describe "#create_non_functional" do
-      let(:perf_pipeline) do
-        {
-          "performance-trigger-job" => {
-            "stage" => "test",
-            "script" => "echo 'test'"
-          }
-        }
-      end
-
-      let(:generated_perf_pipeline_definition) { YAML.load_file(performance_pipeline_file) }
-
-      before do
-        allow(File).to receive(:read).and_call_original
-        allow(File).to receive(:read).with(File.join(project_root, "VERSION")).and_return(gitlab_version)
-        allow(File).to receive(:read)
-          .with(File.join(project_root, ".gitlab/ci/performance-on-cng/main.gitlab-ci.yml"))
-          .and_return(perf_pipeline.to_yaml)
-      end
-
-      it "creates pipeline definitions for non functional test pipelines with base variables added" do
-        pipeline_creator.create_non_functional
-
-        expect(generated_perf_pipeline_definition).to eq(perf_pipeline.merge({
-          "variables" => {
-            "RUBY_VERSION" => ruby_version,
-            "GITLAB_SEMVER_VERSION" => gitlab_version
-          }
-        }))
+        expect(FileUtils).to have_received(:cp).with(File.join(project_root, ".gitlab/ci/_skip.yml"), cng_pipeline_file)
       end
     end
 
@@ -104,6 +47,8 @@ module QA
       let(:runtime_report) { { example => runtime } }
       let(:example) { "spec_file.rb[1:1]" }
       let(:status) { "passed" }
+      let(:ruby_version) { "3.2.5" }
+      let(:gitlab_version) { "18.0.0" }
       let(:md5_sum) { instance_double(Digest::MD5, hexdigest: "3596609a928fe9877e37ed6e9c4f87fa") }
 
       let(:scenario_examples) do
@@ -137,14 +82,15 @@ module QA
 
       let(:variables) do
         {
-          "RUBY_VERSION" => ruby_version,
           "GITLAB_SEMVER_VERSION" => gitlab_version,
+          "GITLAB_QA_CACHE_KEY" => "qa-e2e-ruby-#{ruby_version}-#{md5_sum.hexdigest}",
           "FEATURE_FLAGS" => env["QA_FEATURE_FLAGS"],
           "QA_SUITES" => scenario_class.to_s
         }.compact
       end
 
       before do
+        stub_env("RUBY_VERSION", ruby_version)
         stub_env("CI_PROJECT_NAMESPACE", "gitlab-org")
 
         allow(Tools::Ci::ScenarioExamples).to receive(:fetch).with(test_files).and_return(scenario_examples)
@@ -165,7 +111,7 @@ module QA
         it "only creates pipeline definitions for pipeline mappings present in scenarios", :aggregate_failures do
           pipeline_creator.create
 
-          (described_class::FUNCTIONAL_E2E_PIPELINE_TYPES - [:test_on_cng]).each do |pipeline_type|
+          (described_class::SUPPORTED_PIPELINES - [:test_on_cng]).each do |pipeline_type|
             expect(File.exist?(File.join(tmp_dir, "#{pipeline_type.to_s.tr('_', '-')}-pipeline.yml"))).to(
               be(false),
               "Expected pipeline file to not be created for #{pipeline_type}"
@@ -185,16 +131,6 @@ module QA
           expect(generated_cng_yaml).to include("some-other-job" => cng_pipeline_definition["some-other-job"])
         end
 
-        it "only creates specifically selected pipelines" do
-          pipeline_creator.create([:test_on_omnibus])
-
-          expect(File.exist?(cng_pipeline_file)).to be(false)
-        end
-
-        it "raises error on incorrect pipeline type in argument" do
-          expect { pipeline_creator.create([:test_on_dot_com]) }.to raise_error(ArgumentError)
-        end
-
         context "with specific test files" do
           let(:test_files) { ["some_spec.rb", "some_other_spec.rb"] }
 
@@ -207,86 +143,27 @@ module QA
           end
         end
 
-        context "with skipped job" do
-          let(:second_scenario_class) do
-            Class.new(Scenario::Template) do
-              pipeline_mappings test_on_cng: ['cng-second-job']
-            end
-          end
+        context "with skipped job and existing rule" do
+          let(:scenario_examples) { { scenario_class => [{ id: example, status: "pending" }] } }
 
-          let(:scenario_examples) do
+          let(:cng_pipeline_definition) do
             {
-              scenario_class => [{ id: example, status: "pending" }],
-              second_scenario_class => [{ id: example, status: "passed" }]
+              "cng-instance" => {
+                "stage" => "test",
+                "rules" => [{ "if" => "condition" }, { "when" => "always" }],
+                "script" => "echo 'test'"
+              }
             }
           end
 
-          context "with existing rule" do
-            let(:cng_pipeline_definition) do
-              {
-                "cng-instance" => {
-                  "stage" => "test",
-                  "rules" => [{ "if" => "condition" }, { "when" => "always" }],
-                  "script" => "echo 'test'"
-                },
-                "cng-second-job" => {
-                  "stage" => "test",
-                  "script" => "echo 'test'"
-                }
-              }
-            end
-
-            it "replaces existing rule with rule: never" do
-              pipeline_creator.create
-
-              expect(generated_cng_yaml).to include(cng_pipeline_definition.deep_merge({
-                "cng-instance" => {
-                  "rules" => [{ "when" => "never" }]
-                },
-                "cng-second-job" => {
-                  "parallel" => 1
-                }
-              }))
-            end
-          end
-
-          context "without existing rule" do
-            let(:cng_pipeline_definition) do
-              {
-                "cng-instance" => {
-                  "stage" => "test",
-                  "script" => "echo 'test'"
-                },
-                "cng-second-job" => {
-                  "stage" => "test",
-                  "script" => "echo 'test'"
-                }
-              }
-            end
-
-            it "adds rule: never" do
-              pipeline_creator.create
-
-              expect(generated_cng_yaml).to include(cng_pipeline_definition.deep_merge({
-                "cng-instance" => {
-                  "rules" => [{ "when" => "never" }]
-                },
-                "cng-second-job" => {
-                  "parallel" => 1
-                }
-              }))
-            end
-          end
-        end
-
-        context "with all jobs having 0 runtime" do
-          let(:noop_reason) { "no-op run, pipeline has no executable tests" }
-          let(:scenario_examples) { { scenario_class => [{ id: example, status: "pending" }] } }
-
-          it "create noop pipeline" do
+          it "replaces existing rule with rule: never" do
             pipeline_creator.create
 
-            expect(generated_cng_yaml).to eq(YAML.safe_load(noop_pipeline))
+            expect(generated_cng_yaml).to include(cng_pipeline_definition.deep_merge({
+              "cng-instance" => {
+                "rules" => [{ "when" => "never" }]
+              }
+            }))
           end
         end
 
@@ -403,6 +280,20 @@ module QA
             expect(generated_cng_yaml).to include(cng_pipeline_definition.deep_merge({
               "cng-instance" => {
                 "parallel" => 1
+              }
+            }))
+          end
+        end
+
+        context "with no executable examples" do
+          let(:status) { "pending" }
+
+          it "skips the job" do
+            pipeline_creator.create
+
+            expect(generated_cng_yaml).to include(cng_pipeline_definition.deep_merge({
+              "cng-instance" => {
+                "rules" => [{ "when" => "never" }]
               }
             }))
           end

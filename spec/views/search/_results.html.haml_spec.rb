@@ -90,9 +90,7 @@ RSpec.describe 'search/_results', feature_category: :global_search do
           it 'renders the click text event tracking attributes' do
             render
 
-            expect(rendered)
-              .to trigger_internal_events('click_search_result').on_click
-              .with(additional_properties: { label: scope, value: 1 })
+            expect(rendered).to have_internal_tracking(event: 'click_search_result', label: scope)
           end
         end
 
@@ -100,7 +98,7 @@ RSpec.describe 'search/_results', feature_category: :global_search do
           it 'does not render the click text event tracking attributes' do
             render
 
-            expect(rendered).not_to trigger_internal_events
+            expect(rendered).not_to have_internal_tracking(event: 'click_search_result', label: scope)
           end
         end
       end
@@ -136,9 +134,7 @@ RSpec.describe 'search/_results', feature_category: :global_search do
           it 'renders the click text event tracking attributes' do
             render
 
-            expect(rendered)
-              .to trigger_internal_events('click_search_result').on_click
-              .with(additional_properties: { label: scope, value: 1 })
+            expect(rendered).to have_internal_tracking(event: 'click_search_result', label: scope)
           end
         end
 
@@ -146,7 +142,7 @@ RSpec.describe 'search/_results', feature_category: :global_search do
           it 'does not render the click text event tracking attributes' do
             render
 
-            expect(rendered).not_to trigger_internal_events
+            expect(rendered).not_to have_internal_tracking(event: 'click_search_result', label: scope)
           end
         end
 

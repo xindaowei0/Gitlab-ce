@@ -5,18 +5,12 @@ class BasePolicy < DeclarativePolicy::Base
   with_options scope: :user, score: 0
   condition(:admin) do
     next false if @user&.from_ci_job_token?
-    next true if user_is_user? && @user.admin_bot?
 
     if Gitlab::CurrentSettings.admin_mode
-      @user&.admin? && Gitlab::Auth::CurrentUserMode.new(@user).admin_mode?
+      Gitlab::Auth::CurrentUserMode.new(@user).admin_mode?
     else
       @user&.admin?
     end
-  end
-
-  desc "The current instance is a GitLab Dedicated instance"
-  condition :gitlab_dedicated do
-    Gitlab::CurrentSettings.gitlab_dedicated_instance?
   end
 
   desc "User is blocked"
@@ -77,12 +71,6 @@ class BasePolicy < DeclarativePolicy::Base
   with_options scope: :global, score: 0
   condition(:can_create_organization) { Gitlab::CurrentSettings.can_create_organization }
 
-  desc "Only admins can destroy projects"
-  condition(:owner_cannot_destroy_project, scope: :global) do
-    ::Gitlab::CurrentSettings.current_application_settings
-      .default_project_deletion_protection
-  end
-
   desc "The application is restricted from public visibility"
   condition(:restricted_public_level, scope: :global) do
     Gitlab::CurrentSettings.current_application_settings.restricted_visibility_levels.include?(Gitlab::VisibilityLevel::PUBLIC)
@@ -104,10 +92,6 @@ class BasePolicy < DeclarativePolicy::Base
     enable :change_repository_storage
   end
 
-  rule { gitlab_dedicated & admin }.policy do
-    enable :read_dedicated_hosted_runner_usage
-  end
-
   rule { default }.enable :read_cross_project
 
   condition(:is_gitlab_com, score: 0, scope: :global) { ::Gitlab.com? }
@@ -119,25 +103,6 @@ class BasePolicy < DeclarativePolicy::Base
 
   def user_is_user?
     user.is_a?(User)
-  end
-
-  def owns_organization?(org)
-    return false unless org.present?
-    return false unless user_is_user?
-
-    # Admin is often automatically assigned as an owner of the default organization
-    # so we only want to return true here if an admin user is running in admin mode
-    return false if admin_mode_required?
-
-    # Load the owners with a single query.
-    org.owner_user_ids.include?(@user.id)
-  end
-
-  def admin_mode_required?
-    return false unless @user&.admin?
-    return false unless Gitlab::CurrentSettings.admin_mode
-
-    !Gitlab::Auth::CurrentUserMode.new(@user).admin_mode?
   end
 end
 

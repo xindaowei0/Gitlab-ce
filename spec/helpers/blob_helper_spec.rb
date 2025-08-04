@@ -84,6 +84,10 @@ RSpec.describe BlobHelper, feature_category: :source_code_management do
   context 'viewer related' do
     let_it_be(:project) { create(:project, lfs_enabled: true) }
 
+    before do
+      allow(Gitlab.config.lfs).to receive(:enabled).and_return(true)
+    end
+
     let(:viewer_class) do
       Class.new(BlobViewer::Base) do
         include BlobViewer::ServerSide
@@ -96,10 +100,6 @@ RSpec.describe BlobHelper, feature_category: :source_code_management do
 
     let(:viewer) { viewer_class.new(blob) }
     let(:blob) { fake_blob }
-
-    before do
-      allow(Gitlab.config.lfs).to receive(:enabled).and_return(true)
-    end
 
     describe '#blob_render_error_reason' do
       context 'for error :too_large' do
@@ -398,10 +398,8 @@ RSpec.describe BlobHelper, feature_category: :source_code_management do
     let(:project) { create(:project) }
     let(:user) { build_stubbed(:user) }
     let(:ref) { 'main' }
-    let(:organization) { build_stubbed(:organization) }
 
     before do
-      Current.organization = organization
       allow(helper).to receive_messages(selected_branch: ref, current_user: user)
     end
 
@@ -415,9 +413,7 @@ RSpec.describe BlobHelper, feature_category: :source_code_management do
         user_id: user.to_global_id,
         target_branch: ref,
         original_branch: ref,
-        escaped_ref: ActionDispatch::Journey::Router::Utils.escape_path(ref),
-        can_download_code: 'false',
-        full_name: project.name_with_namespace
+        can_download_code: 'false'
       })
     end
 
@@ -586,13 +582,11 @@ RSpec.describe BlobHelper, feature_category: :source_code_management do
   describe '#vue_blob_header_app_data' do
     let_it_be(:project) { create(:project) }
     let_it_be(:blob) { fake_blob(path: 'README.md') }
-    let(:ref) { 'feature' }
+    let(:ref) { 'main' }
     let(:ref_type) { :branch }
     let(:breadcrumb_data) { { title: 'README.md', 'is-last': true } }
-    let(:organization) { build_stubbed(:organization) }
 
     before do
-      Current.organization = organization
       assign(:project, project)
       assign(:ref, ref)
       assign(:ref_type, ref_type)
@@ -602,7 +596,6 @@ RSpec.describe BlobHelper, feature_category: :source_code_management do
     it 'returns data related to blob header' do
       expect(helper.vue_blob_header_app_data(project, blob, ref)).to include({
         blob_path: blob.path,
-        is_binary: blob.binary?,
         breadcrumbs: breadcrumb_data,
         escaped_ref: ref,
         history_link: project_commits_path(project, ref),
@@ -611,8 +604,7 @@ RSpec.describe BlobHelper, feature_category: :source_code_management do
         project_path: project.full_path,
         project_short_path: project.path,
         ref_type: ref_type.to_s,
-        ref: ref,
-        root_ref: project.repository.root_ref
+        ref: ref
       })
     end
   end

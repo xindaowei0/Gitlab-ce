@@ -2,31 +2,25 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Syntax of `CODEOWNERS` file
 ---
 
-{{< details >}}
+# `CODEOWNERS` syntax
 
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 The `CODEOWNERS` file uses a syntax to define ownership rules.
 Each line in the file represents a rule, and specifies a file path pattern and one or more owners.
 The key elements are:
 
-- File paths: Specific files, directories, or wildcards.
-- Code Owners: Use `@mentions` for users, groups, or roles.
-- Comments: Lines starting with `#` are ignored. Inline comments are unsupported.
-  Any Code Owners listed in a comment are parsed.
-- Sections: Optional groupings of rules, defined using `[Section name]`.
+- **File paths**: Specific files, directories, or wildcards.
+- **Code Owners**: Use `@mentions` for users, groups, or roles.
+- **Comments**: Lines starting with `#` are ignored.
+- **Sections**: Optional groupings of rules, defined using `[Section name]`.
 
-{{< alert type="note" >}}
-
+NOTE:
 If an entry is duplicated in a section, [the last entry is used](advanced.md#define-code-owners-for-specific-files-or-directories). Rules defined later in the file take precedence over earlier rules.
-
-{{< /alert >}}
 
 Here are some examples:
 
@@ -49,8 +43,7 @@ README @group @group/with-nested/subgroup
 # Specify a Code Owner to a directory and all its contents:
 /docs/ @all-docs
 /docs/* @root-docs
-/docs/**/*.md @markdown-docs  # Match specific file types in any subdirectory
-/db/**/index.md @index-docs   # Match a specific file name in any subdirectory
+/docs/**/*.md @root-docs
 
 # Use a section to group related rules:
 [Documentation]
@@ -87,7 +80,7 @@ internal/README.md @user4
 README.md @user3
 ```
 
-- The Code Owners for the `README.md` in the root directory are:
+- The Code Owners for the `README.md` in the _root_ directory are:
   - `@admin`, from the unnamed section.
   - `@user1` and `@user2`, from `[README Owners]`.
   - `@user3`, from `[README other owners]`.
@@ -107,9 +100,9 @@ internal/README.md @user2
 ```
 
 Each Code Owner in the merge request widget is listed under a label.
-The following image shows `Default`, `Frontend`, and `Technical Writing` sections:
+The following image shows **Default**, **Frontend**, and **Technical Writing** sections:
 
-![MR widget - Sectional Code Owners](img/sectional_code_owners_v17_4.png)
+![MR widget - Sectional Code Owners](../img/sectional_code_owners_v17_4.png)
 
 For more section configuration options, see:
 
@@ -148,6 +141,9 @@ Examples:
 ```
 
 ### Set default Code Owner for a section
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/371711) in GitLab 15.11 [with a flag](../../../administration/feature_flags.md) named `codeowners_default_owners`. Disabled by default.
+> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/115888) in GitLab 15.11. Feature flag `codeowners_default_owners` removed.
 
 If multiple file paths inside a section share the same ownership, define default
 Code Owners for the section.
@@ -203,7 +199,7 @@ In this example, the `[Go]` section is optional:
 
 The optional Code Owners section displays in merge requests under the description:
 
-![MR widget - Optional Code Owners sections](img/optional_code_owners_sections_v17_4.png)
+![MR widget - Optional Code Owners sections](../img/optional_code_owners_sections_v17_4.png)
 
 If a section is duplicated in the file, and one of them is marked as optional and the other isn't, the section is required.
 
@@ -212,59 +208,14 @@ when changes are submitted by using merge requests. If a change is submitted dir
 to the protected branch, approval from Code Owners is still required, even if the
 section is marked as optional.
 
-## Eligible code owners
-
-Eligibility rules determine who can be a valid code owner. Specific rules apply depending on the
-reference method in the `CODEOWNERS` file: username, group, or role.
-
-### User eligibility
-
-To be eligible as code owners, users referenced by their username (`@username`) must be authorized
-for the project. The following rules apply:
-
-- Project and group visibility settings do not affect eligibility.
-- Users [banned from a group](../../group/moderate_users.md) cannot be Code Owners.
-- Eligible users include those with:
-  - Direct membership in the project with Developer role or higher.
-  - Membership in the project's group (direct or inherited).
-  - Membership in any of the project's group's ancestors.
-  - Direct or inherited membership in a group that has been invited to the project.
-  - Direct membership (but not inherited) in a group that has been invited to the project's group.
-  - Direct membership (but not inherited) in a group that has been invited to the project's group's ancestor.
-
-### Group eligibility
-
-When referencing a group with group name (`@group_name`) or nested group name (`@nested/group/names`),
-the following rules apply:
-
-- Group visibility settings do not affect eligibility.
-- Only direct members of the referenced group are eligible. Inherited members are not included.
-- Eligible groups include:
-  - The project's group.
-  - The project's group's ancestors.
-  - Groups that are invited to the project with Developer role or higher.
-
-### Role eligibility
-
-When referencing a role (`@@role`), the following rules apply:
-
-- Only Developer, Maintainer, and Owner roles can be used as Code Owners.
-- Only direct project members with the specified role are eligible.
-- Roles are not inclusive of higher roles. For example, specifying `@@developer` does not include
-  users with Maintainer or Owner roles.
-
-For more complex scenarios involving group inheritance and eligibility,
-see [Group inheritance and eligibility](advanced.md#group-inheritance-and-eligibility).
-
 ## Add a role as a Code Owner
 
-{{< history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/282438) in GitLab 17.7 [with a flag](../../../administration/feature_flags.md) named `codeowner_role_approvers`.
+> - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/497504) in GitLab 17.8.
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/282438) in GitLab 17.7 [with a flag](../../../administration/feature_flags/_index.md) named `codeowner_role_approvers`.
-- [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/497504) in GitLab 17.8.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/512623) in GitLab 17.9 Feature flag `codeowner_role_approvers` removed.
-
-{{< /history >}}
+FLAG:
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
 
 You can add or set a role for direct project members as Code Owners:
 
@@ -290,55 +241,23 @@ role as Code Owners for `file.md`:
 
 ## Add a group as a Code Owner
 
-You can set direct members of a group or subgroup as a Code Owner.
-For more information about group membership, see [Membership types](../members/_index.md#membership-types).
+To set the members of a group or subgroup as a Code Owner:
 
-Prerequisites:
-
-- The group must be [invited to the project](../members/sharing_projects_groups.md#invite-a-group-to-a-project).
-
-To set direct members of a group or subgroup as a Code Owner:
-
-1. Open the `CODEOWNERS` file.
-1. Enter text that follows one of these patterns:
-
-   ```plaintext
-   # All direct group members as Code Owners for a file
-   file.md @group-x
-
-   # All direct subgroup members as Code Owners for a file
-   file.md @group-x/subgroup-y
-
-   # All direct group and direct subgroup members as Code Owners for a file
-   file.md @group-x @group-x/subgroup-y
-   ```
-
-1. Save the file.
-1. Commit and merge the changes.
-
-### Example configuration
+In the `CODEOWNERS` file, enter text that follows one of these patterns:
 
 ```plaintext
-[Maintainers]
-* @gitlab-org/maintainers/group-name
+# All group members as Code Owners for a file
+file.md @group-x
+
+# All subgroup members as Code Owners for a file
+file.md @group-x/subgroup-y
+
+# All group and subgroup members as Code Owners for a file
+file.md @group-x @group-x/subgroup-y
 ```
 
-In this example:
-
-- The group `group-name` is listed under the `[Maintainers]` section.
-- The `group-name` contains the following direct members:
-
-  ![List of group members.](img/direct_group_members_v17_9.png)
-
-- In the merge request approval widget, the same direct members are listed as `Maintainers`:
-
-  ![Merge request maintainers.](img/merge_request_maintainers_v17_9.png)
-
-{{< alert type="note" >}}
-
+NOTE:
 When [Global SAML group memberships lock](../../group/saml_sso/group_sync.md#global-saml-group-memberships-lock) is enabled, you cannot set a group or subgroup as a Code Owner. For more information, see [Incompatibility with Global SAML group memberships lock](troubleshooting.md#incompatibility-with-global-saml-group-memberships-lock).
-
-{{< /alert >}}
 
 If you encounter issues, refer to [User not shown as possible approver](troubleshooting.md#user-not-shown-as-possible-approver).
 
@@ -352,7 +271,7 @@ and are matched against the repository root.
 Paths starting with `/` match from the repository root:
 
 ```plaintext
-# Matches only README.md in the root.
+# # Matches only README.md in the root.
 /README.md
 
 # Matches only README.md inside the /docs directory.
@@ -371,26 +290,23 @@ README.md @username
 internal/README.md
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 When using globstar paths, be cautious of unintended matches.
 For example, `README.md` without a leading `/` matches any `README.md`
 file in any directory or subdirectory of the repository.
 
-{{< /alert >}}
-
 ### Directory paths
 
-End a path with `/` to match all files in the directory and its subdirectories:
+Paths ending with `/` match any file in the directory:
 
 ```plaintext
-# Matches all files in /docs/ and its subdirectories
+# This is the same as `/docs/**/*`
 /docs/
 ```
 
 ### Wildcard paths
 
-Use `*` to match multiple characters:
+Use wildcards to match multiple characters:
 
 ```plaintext
 # Any markdown files in the docs directory
@@ -411,89 +327,12 @@ Use `*` to match multiple characters:
 
 ### Globstar paths
 
-Use `**` to match files or patterns across multiple directory levels:
+Use `**` to match zero or more directories recursively:
 
 ```plaintext
-# For example: /docs/index.md, /docs/api/index.md, and /docs/api/graphql/index.md.
+# Matches /docs/index.md, /docs/api/index.md, and /docs/api/graphql/index.md.
 /docs/**/index.md
 ```
-
-To match all files in a directory,
-use [directory paths](#directory-paths) with a trailing slash (`/`).
-
-### Exclusion patterns
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/180162) in GitLab 17.10 [with a flag](../../../administration/feature_flags/_index.md) named `codeowners_file_exclusions`.
-- [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/517075) in GitLab 17.10.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/517309) in GitLab 17.11. Feature flag `codeowners_file_exclusions` removed.
-
-{{< /history >}}
-
-Prefix files or paths with `!` to exempt or exclude them from requiring code owner approval.
-Exclusions apply in their section. In the following example:
-
-- The `pom.xml` exclusion applies to the default section.
-- The `/config/**/*.rb` exclusion only affects Ruby files in the Ruby section.
-
-```plaintext
-# All files require approval from @username
-* @username
-
-# Except pom.xml which needs no approval
-!pom.xml
-
-[Ruby]
-# All ruby files require approval from @ruby-team
-*.rb @ruby-team
-
-# Except Ruby files in the config directory
-!/config/**/*.rb
-```
-
-The following guidelines explain how exclusion patterns behave:
-
-- Exclusions are evaluated in order in their section. For example:
-
-  ```plaintext
-  * @default-owner
-  !*.rb                      # Excludes all Ruby files.
-  /special/*.rb @ruby-owner  # This won't take effect as *.rb is already excluded.
-  ```
-
-- After a pattern is excluded, it cannot be included again in the same section:
-
-  ```plaintext
-  [Ruby]
-  *.rb @ruby-team           # All Ruby files need Ruby team approval.
-  !/config/**/*.rb          # Ruby files in config don't need Ruby team approval.
-  /config/routes.rb @ops    # This won't take effect as config Ruby files are excluded.
-  ```
-
-- Files matching an exclusion pattern do not require code owner approval for that section.
-  If you need different exclusions for different owners, use multiple sections:
-
-  ```plaintext
-  [Ruby]
-  *.rb @ruby-team
-  !/config/**/*.rb        # Config Ruby files don't need Ruby team approval.
-
-  [Config]
-  /config/ @ops-team      # Config files still require ops-team approval.
-  ```
-
-- Use exclusions for files that are automatically updated:
-
-  ```plaintext
-  * @default-owner
-
-  # Files updated by automation don't need approval.
-  !package-lock.json
-  !yarn.lock
-  !**/generated/          # Any files in generated directories.
-  !.gitlab-ci.yml
-  ```
 
 ## Entry owners
 
@@ -511,8 +350,8 @@ For more information on adding groups as Code Owners, see [Add a group as a Code
 
 ## Related topics
 
-- [Code Owners](_index.md)
+- [Code Owners](index.md)
 - [Advanced `CODEOWNERS` configuration](advanced.md)
-- [Merge request approvals](../merge_requests/approvals/_index.md)
+- [Merge request approvals](../merge_requests/approvals/index.md)
 - [Protected branches](../repository/branches/protected.md)
 - [Troubleshooting Code Owners](troubleshooting.md)

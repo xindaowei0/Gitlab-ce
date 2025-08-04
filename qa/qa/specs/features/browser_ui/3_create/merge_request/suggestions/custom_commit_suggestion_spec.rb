@@ -5,7 +5,7 @@ module QA
     describe 'Merge request suggestions', product_group: :code_review do
       let(:commit_message) { 'Applying suggested change for testing purposes.' }
       let(:project) { create(:project, name: 'mr-suggestions-project') }
-      let!(:merge_request) do
+      let(:merge_request) do
         create(:merge_request,
           project: project,
           title: 'Needs some suggestions',
@@ -37,8 +37,6 @@ module QA
         Page::MergeRequest::Show.perform do |merge_request|
           merge_request.click_diffs_tab
           merge_request.apply_suggestion_with_message(commit_message)
-
-          merge_request.expand_collapsed_discussions
 
           expect(merge_request).to have_suggestions_applied
 

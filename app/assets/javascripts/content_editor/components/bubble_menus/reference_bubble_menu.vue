@@ -50,9 +50,6 @@ export default {
     isIssue() {
       return this.referenceType === REFERENCE_TYPES.ISSUE;
     },
-    isIssueAlternative() {
-      return this.referenceType === REFERENCE_TYPES.ISSUE_ALTERNATIVE;
-    },
     isMergeRequest() {
       return this.referenceType === REFERENCE_TYPES.MERGE_REQUEST;
     },
@@ -60,13 +57,7 @@ export default {
       return this.referenceType === REFERENCE_TYPES.EPIC;
     },
     isExpandable() {
-      return (
-        this.isIssue ||
-        this.isIssueAlternative ||
-        this.isWorkItem ||
-        this.isMergeRequest ||
-        this.isEpic
-      );
+      return this.isIssue || this.isWorkItem || this.isMergeRequest || this.isEpic;
     },
     showSummary() {
       return !this.isEpic;
@@ -166,7 +157,7 @@ export default {
   <editor-state-observer :debounce="0" @transaction="updateReferenceInfoToState">
     <bubble-menu
       v-show="isExpandable"
-      class="gl-rounded-base gl-bg-overlap gl-shadow"
+      class="gl-rounded-base gl-bg-white gl-shadow"
       plugin-key="bubbleMenuReference"
       :should-show="shouldShow"
       :tippy-options="$options.tippyOptions"

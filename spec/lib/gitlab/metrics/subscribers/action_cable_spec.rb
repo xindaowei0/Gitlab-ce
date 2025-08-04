@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::Metrics::Subscribers::ActionCable, :request_store, feature_category: :durability_metrics do
+RSpec.describe Gitlab::Metrics::Subscribers::ActionCable, :request_store, feature_category: :cloud_connector do
   let(:subscriber) { described_class.new }
   let(:counter) { double(:counter) }
   let(:transmitted_bytes_counter) { double(:counter) }
@@ -174,7 +174,7 @@ RSpec.describe Gitlab::Metrics::Subscribers::ActionCable, :request_store, featur
     let(:channel_class) { 'IssuesChannel' }
     let(:payload) do
       {
-        channel_class: channel_class
+          channel_class: channel_class
       }
     end
 

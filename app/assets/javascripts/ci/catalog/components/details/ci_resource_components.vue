@@ -1,13 +1,5 @@
 <script>
-import {
-  GlEmptyState,
-  GlIcon,
-  GlLink,
-  GlLoadingIcon,
-  GlTableLite,
-  GlTruncate,
-  GlTooltipDirective,
-} from '@gitlab/ui';
+import { GlEmptyState, GlLink, GlLoadingIcon, GlTableLite, GlTruncate } from '@gitlab/ui';
 import { createAlert } from '~/alert';
 import { __, s__ } from '~/locale';
 import { helpPagePath } from '~/helpers/help_page_helper';
@@ -17,17 +9,13 @@ import getCiCatalogResourceComponents from '../../graphql/queries/get_ci_catalog
 export default {
   components: {
     GlEmptyState,
-    GlIcon,
     GlLink,
     GlLoadingIcon,
     GlTableLite,
     GlTruncate,
     HelpIcon,
   },
-  directives: {
-    GlTooltip: GlTooltipDirective,
-  },
-  inputHelpLink: helpPagePath('ci/inputs/_index.md', {
+  inputHelpLink: helpPagePath('ci/yaml/inputs', {
     anchor: 'define-input-parameters-with-specinputs',
   }),
   props: {
@@ -124,19 +112,6 @@ export default {
       >
         <h3 class="gl-mt-0 gl-text-size-h2" data-testid="component-name">
           {{ component.name }}
-          <span
-            v-gl-tooltip.top
-            data-testid="usage-count"
-            :title="
-              s__(
-                'CiCatalogComponent|The number of projects that used the component in the last 30 days.',
-              )
-            "
-            class="gl-ml-2 gl-text-sm gl-font-normal gl-text-subtle"
-          >
-            <gl-icon name="chart" />
-            <span class="gl-ml-1">{{ component.last30DayUsageCount }}</span>
-          </span>
         </h3>
         <pre
           data-testid="copy-to-clipboard"
@@ -171,12 +146,7 @@ export default {
             </template>
             <template #cell(default)="{ item }">
               <code v-if="item.default" data-testid="input-default">
-                <gl-truncate
-                  :text="`${item.default}`"
-                  position="end"
-                  class="gl-max-w-34"
-                  with-tooltip
-                />
+                <gl-truncate :text="item.default" position="end" class="gl-max-w-34" with-tooltip />
               </code>
             </template>
           </gl-table-lite>

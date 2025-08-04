@@ -299,7 +299,7 @@ describe('BoardForm', () => {
 
       await waitForPromises();
       expect(global.window.location.href).not.toContain('?group_by=epic');
-      expect(wrapper.emitted('updateBoard')).toHaveLength(1);
+      expect(wrapper.emitted('updateBoard').length).toBe(1);
       expect(wrapper.emitted('updateBoard')).toEqual([
         [
           {
@@ -397,7 +397,7 @@ describe('BoardForm', () => {
       createComponent({
         props: { canAdminBoard: true, currentPage: formType.delete },
       });
-      findModal().vm.$emit('primary', { preventDefault: jest.fn() });
+      findModal().vm.$emit('primary');
 
       await waitForPromises();
 
@@ -418,7 +418,7 @@ describe('BoardForm', () => {
         },
       });
 
-      findModal().vm.$emit('primary', { preventDefault: jest.fn() });
+      findModal().vm.$emit('primary');
 
       await waitForPromises();
 

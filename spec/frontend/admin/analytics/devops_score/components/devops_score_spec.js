@@ -45,14 +45,14 @@ describe('DevopsScore', () => {
 
       it('displays the correct message', () => {
         expect(findEmptyState().text().replace(/\s+/g, ' ')).toBe(
-          'Data is still calculating… It may be several days before you see feature usage data. See example DevOps Score page in our documentation.',
+          'Data is still calculating... It may be several days before you see feature usage data. See example DevOps Score page in our documentation.',
         );
       });
 
       it('contains a link to the feature documentation', () => {
         expect(findDocsLink().exists()).toBe(true);
         expect(findDocsLink().attributes('href')).toBe(
-          '/help/administration/analytics/devops_adoption',
+          '/help/administration/analytics/dev_ops_reports',
         );
       });
     });

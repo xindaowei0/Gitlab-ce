@@ -25,7 +25,6 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
 
   it { is_expected.to have_many(:deployments) }
   it { is_expected.to have_many(:alert_management_alerts) }
-  it { is_expected.to have_many(:managed_resources) }
   it { is_expected.to have_one(:upcoming_deployment) }
   it { is_expected.to have_one(:latest_opened_most_severe_alert) }
 
@@ -823,7 +822,7 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
             actions = subject
 
             expect(environment).to be_stopped
-            expect(actions).to be_empty
+            expect(actions).to match_array([])
           end
 
           context 'when the auto stop setting is set to :with_action' do
@@ -835,7 +834,7 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
               actions = subject
 
               expect(environment).to be_available
-              expect(actions).to be_empty
+              expect(actions).to match_array([])
             end
           end
         end
@@ -1643,7 +1642,7 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
     subject { environment.calculate_reactive_cache }
 
     it 'overrides default reactive_cache_hard_limit to 10 Mb' do
-      expect(described_class.reactive_cache_hard_limit).to eq(10.megabytes)
+      expect(described_class.reactive_cache_hard_limit).to eq(10.megabyte)
     end
 
     it 'returns cache data from the deployment platform' do
@@ -1670,6 +1669,94 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
     end
   end
 
+  describe '#has_metrics?' do
+    subject { environment.has_metrics? }
+
+    context 'when the environment is available' do
+      context 'with a deployment service' do
+        let_it_be(:project) { create(:project, :with_prometheus_integration, :repository) }
+
+        context 'and a deployment' do
+          let!(:deployment) { create(:deployment, environment: environment) }
+
+          it { is_expected.to be_truthy }
+        end
+
+        context 'and no deployments' do
+          it { is_expected.to be_truthy }
+        end
+
+        context 'and the prometheus adapter is not configured' do
+          before do
+            allow(environment.prometheus_adapter).to receive(:configured?).and_return(false)
+          end
+
+          it { is_expected.to be_falsy }
+        end
+      end
+
+      context 'without a monitoring service' do
+        it { is_expected.to be_falsy }
+      end
+
+      context 'when sample metrics are enabled' do
+        before do
+          stub_env('USE_SAMPLE_METRICS', 'true')
+        end
+
+        context 'with no prometheus adapter configured' do
+          before do
+            allow(environment.prometheus_adapter).to receive(:configured?).and_return(false)
+          end
+
+          it { is_expected.to be_truthy }
+        end
+      end
+    end
+
+    describe '#has_sample_metrics?' do
+      subject { environment.has_metrics? }
+
+      let(:project) { create(:project) }
+
+      context 'when sample metrics are enabled' do
+        before do
+          stub_env('USE_SAMPLE_METRICS', 'true')
+        end
+
+        context 'with no prometheus adapter configured' do
+          before do
+            allow(environment.prometheus_adapter).to receive(:configured?).and_return(false)
+          end
+
+          it { is_expected.to be_truthy }
+        end
+
+        context 'with the environment stopped' do
+          before do
+            environment.stop
+          end
+
+          it { is_expected.to be_falsy }
+        end
+      end
+
+      context 'when sample metrics are not enabled' do
+        it { is_expected.to be_falsy }
+      end
+    end
+
+    context 'when the environment is unavailable' do
+      let_it_be(:project) { create(:project, :with_prometheus_integration) }
+
+      before do
+        environment.stop
+      end
+
+      it { is_expected.to be_falsy }
+    end
+  end
+
   describe '#has_running_deployments?' do
     subject { environment.has_running_deployments? }
 
@@ -1683,6 +1770,49 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
       it 'return true' do
         is_expected.to eq(true)
       end
+    end
+  end
+
+  describe '#additional_metrics' do
+    let_it_be(:project) { create(:project, :with_prometheus_integration) }
+    let(:metric_params) { [] }
+
+    subject { environment.additional_metrics(*metric_params) }
+
+    context 'when the environment has additional metrics' do
+      before do
+        allow(environment).to receive(:has_metrics?).and_return(true)
+      end
+
+      it 'returns the additional metrics from the deployment service' do
+        expect(environment.prometheus_adapter)
+          .to receive(:query)
+          .with(:additional_metrics_environment, environment)
+          .and_return(:fake_metrics)
+
+        is_expected.to eq(:fake_metrics)
+      end
+
+      context 'when time window arguments are provided' do
+        let(:metric_params) { [1552642245.067, Time.current] }
+
+        it 'queries with the expected parameters' do
+          expect(environment.prometheus_adapter)
+            .to receive(:query)
+            .with(:additional_metrics_environment, environment, *metric_params.map(&:to_f))
+            .and_return(:fake_metrics)
+
+          is_expected.to eq(:fake_metrics)
+        end
+      end
+    end
+
+    context 'when the environment does not have metrics' do
+      before do
+        allow(environment).to receive(:has_metrics?).and_return(false)
+      end
+
+      it { is_expected.to be_nil }
     end
   end
 
@@ -2193,50 +2323,6 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
       create(:deployment, environment: environment1, updated_at: 2.weeks.ago)
 
       is_expected.to match_array([environment])
-    end
-  end
-
-  describe '#set_default_auto_stop_setting' do
-    let(:environment) { create(:environment, project: project) }
-
-    subject { environment.set_default_auto_stop_setting }
-
-    context 'when auto_stop_setting is not set' do
-      %w[production staging].each do |tier|
-        context "when #{tier} environment" do
-          let(:environment) { create(:environment, project: project, name: 'production', tier: :production) }
-
-          it 'sets auto_stop_setting to :with_action' do
-            expect { subject }.to change { environment.auto_stop_setting }.from('always').to('with_action')
-          end
-        end
-      end
-
-      %w[testing development other].each do |tier|
-        context "when #{tier} environment" do
-          let(:environment) { create(:environment, project: project, name: tier, tier: tier.to_sym) }
-
-          it 'sets auto_stop_setting to :always' do
-            expect { subject }.not_to change { environment.auto_stop_setting }
-          end
-        end
-      end
-
-      context 'when feature flag is disabled' do
-        before do
-          stub_feature_flags(new_default_for_auto_stop: false)
-        end
-
-        %w[production staging testing development other].each do |tier|
-          context "when #{tier} environment" do
-            let(:environment) { create(:environment, project: project, name: tier, tier: tier.to_sym) }
-
-            it 'sets auto_stop_setting to :always' do
-              expect { subject }.not_to change { environment.auto_stop_setting }
-            end
-          end
-        end
-      end
     end
   end
 end

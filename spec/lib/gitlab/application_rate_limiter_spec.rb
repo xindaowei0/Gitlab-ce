@@ -28,21 +28,6 @@ RSpec.describe Gitlab::ApplicationRateLimiter, :clean_gitlab_redis_rate_limiting
   end
 
   describe '.throttled?' do
-    context 'when redis is unavailable' do
-      before do
-        broken_redis = Redis.new(
-          url: 'redis://127.0.0.0:0',
-          custom: { instrumentation_class: Gitlab::Redis::RateLimiting.instrumentation_class }
-        )
-        allow(Gitlab::Redis::RateLimiting).to receive(:with).and_yield(broken_redis)
-        allow(Gitlab::ErrorTracking).to receive(:track_and_raise_for_dev_exception)
-      end
-
-      it 'returns false' do
-        expect(subject.throttled?(:test_action, scope: [user])).to eq(false)
-      end
-    end
-
     context 'when the key is invalid' do
       context 'is provided as a Symbol' do
         context 'but is not defined in the rate_limits Hash' do
@@ -317,8 +302,8 @@ RSpec.describe Gitlab::ApplicationRateLimiter, :clean_gitlab_redis_rate_limiting
   end
 
   describe '.resource_usage_throttled?', :request_store do
-    let(:resource_key) { :throttled_resource_duration }
-    let(:resource_key_2) { :another_throttled_resource_duration }
+    let(:resource_key) { 'throttled_resource_duration' }
+    let(:resource_key_2) { 'another_throttled_resource_duration' }
 
     let(:threshold) { 100 }
     let(:interval) { 60 }
@@ -400,28 +385,6 @@ RSpec.describe Gitlab::ApplicationRateLimiter, :clean_gitlab_redis_rate_limiting
               :test_action, scope: scope, resource_key: resource_key, threshold: threshold, interval: interval
             )
           ).to eq(false)
-        end
-      end
-    end
-
-    context 'with peek' do
-      let(:scope) { [user, project] }
-      let(:start_time) { Time.current.beginning_of_hour }
-      let(:kwargs) { { scope: scope, resource_key: resource_key, threshold: threshold, interval: interval } }
-
-      it 'allows peeking at the current resource usage without changing its value' do
-        travel_to(start_time) do
-          # increment usage up to threshold
-          expect(subject.resource_usage_throttled?(:test_action, **kwargs)).to eq(false)
-
-          # peeking at current usage returns false because the value is still the same as threshold
-          expect(subject.resource_usage_throttled?(:test_action, peek: true, **kwargs)).to eq(false)
-
-          # increment again, current usage is now > threshold
-          expect(subject.resource_usage_throttled?(:test_action, **kwargs)).to eq(true)
-
-          # peeking again
-          expect(subject.resource_usage_throttled?(:test_action, peek: true, **kwargs)).to eq(true)
         end
       end
     end
@@ -612,8 +575,8 @@ RSpec.describe Gitlab::ApplicationRateLimiter, :clean_gitlab_redis_rate_limiting
       {
         message: 'Application_Rate_Limiter_Request',
         env: type,
-        method: 'GET',
         remote_ip: request.ip,
+        request_method: 'GET',
         path: request.filtered_path
       }
     end

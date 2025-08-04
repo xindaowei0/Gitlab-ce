@@ -52,19 +52,10 @@ RSpec.describe Admin::UsersController, :with_current_organization, feature_categ
       end
     end
 
-    it 'eager loads required associations' do
+    it 'eager loads authorized projects association' do
       get :index
 
-      expect(assigns(:users).first.association(:trusted_with_spam_attribute)).to be_loaded
-      expect(assigns(:users).first.association(:identities)).to be_loaded
-    end
-
-    it 'avoids N+1 query', :use_sql_query_cache do
-      base_query_count = ActiveRecord::QueryRecorder.new(skip_cached: false) { get :index }
-
-      create_list(:user, 3)
-
-      expect { get :index }.not_to exceed_query_limit(base_query_count)
+      expect(assigns(:users).first.association(:authorized_projects)).to be_loaded
     end
 
     context 'pagination' do
@@ -518,7 +509,7 @@ RSpec.describe Admin::UsersController, :with_current_organization, feature_categ
 
         user.reload
         expect(user.banned?).to be_falsey
-        expect(flash[:alert]).to eq _('Error occurred. You cannot ban blocked users.')
+        expect(flash[:alert]).to eq _('Error occurred. User was not banned')
       end
     end
   end
@@ -625,7 +616,7 @@ RSpec.describe Admin::UsersController, :with_current_organization, feature_categ
     end
   end
 
-  describe 'POST #create' do
+  describe 'POST create' do
     let_it_be(:user_params) { attributes_for(:user) }
 
     it 'creates the user' do

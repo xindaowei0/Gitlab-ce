@@ -15,7 +15,7 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
 
   describe 'constants' do
     it 'API_SCOPES contains all scopes for API access' do
-      expect(subject::API_SCOPES).to match_array %i[api read_user read_api create_runner manage_runner k8s_proxy self_rotate mcp]
+      expect(subject::API_SCOPES).to match_array %i[api read_user read_api create_runner manage_runner k8s_proxy]
     end
 
     it 'ADMIN_SCOPES contains all scopes for ADMIN access' do
@@ -37,21 +37,18 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
     it 'DEFAULT_SCOPES contains all default scopes' do
       expect(subject::DEFAULT_SCOPES).to match_array [:api]
     end
-
-    it 'VIRTUAL_REGISTRY_SCOPES contains all scopes for Virtual Registry access' do
-      expect(subject::VIRTUAL_REGISTRY_SCOPES).to match_array %i[read_virtual_registry write_virtual_registry]
-    end
   end
 
   describe 'available_scopes' do
     before do
       stub_container_registry_config(enabled: true)
-      stub_config(dependency_proxy: { enabled: true })
     end
 
     it 'contains all non-default scopes' do
-      # MCP_SCOPE is available, but not in the UI.
-      expect(subject.all_available_scopes - [subject::MCP_SCOPE]).to match_array(subject::UI_SCOPES_ORDERED_BY_PERMISSION)
+      expect(subject.all_available_scopes).to match_array %i[
+        api read_user read_api read_repository read_service_ping write_repository read_registry write_registry
+        sudo admin_mode read_observability write_observability create_runner manage_runner k8s_proxy ai_features
+      ]
     end
 
     it 'contains for non-admin user all non-default scopes without ADMIN access and without observability scopes' do
@@ -59,7 +56,7 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
 
       expect(subject.available_scopes_for(user)).to match_array %i[
         api read_user read_api read_repository write_repository read_registry write_registry
-        create_runner manage_runner k8s_proxy ai_features self_rotate read_virtual_registry write_virtual_registry mcp
+        create_runner manage_runner k8s_proxy ai_features
       ]
     end
 
@@ -68,7 +65,7 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
 
       expect(subject.available_scopes_for(user)).to match_array %i[
         api read_user read_api read_repository read_service_ping write_repository read_registry write_registry
-        sudo admin_mode create_runner manage_runner k8s_proxy ai_features self_rotate read_virtual_registry write_virtual_registry mcp
+        sudo admin_mode create_runner manage_runner k8s_proxy ai_features
       ]
     end
 
@@ -76,7 +73,6 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
       expect(subject.available_scopes_for(project)).to match_array %i[
         api read_api read_repository write_repository read_registry write_registry
         read_observability write_observability create_runner manage_runner k8s_proxy ai_features
-        self_rotate mcp
       ]
     end
 
@@ -86,7 +82,6 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
       expect(subject.available_scopes_for(group)).to match_array %i[
         api read_api read_repository write_repository read_registry write_registry
         read_observability write_observability create_runner manage_runner k8s_proxy ai_features
-        self_rotate read_virtual_registry write_virtual_registry mcp
       ]
     end
 
@@ -103,7 +98,6 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
         email
         k8s_proxy
         manage_runner
-        mcp
         openid
         profile
         read_api
@@ -112,14 +106,11 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
         read_repository
         read_service_ping
         read_user
-        self_rotate
         sudo
         user:*
         write_observability
         write_registry
         write_repository
-        read_virtual_registry
-        write_virtual_registry
       ]
     end
 
@@ -136,7 +127,7 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
 
           expect(subject.available_scopes_for(group)).to match_array %i[
             api read_api read_repository write_repository read_registry write_registry create_runner manage_runner
-            k8s_proxy ai_features self_rotate read_virtual_registry write_virtual_registry mcp
+            k8s_proxy ai_features
           ]
         end
 
@@ -148,7 +139,7 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
 
           expect(subject.available_scopes_for(project)).to match_array %i[
             api read_api read_repository write_repository read_registry write_registry create_runner manage_runner
-            k8s_proxy ai_features self_rotate mcp
+            k8s_proxy ai_features
           ]
         end
       end
@@ -169,7 +160,6 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
           expect(subject.available_scopes_for(group)).to match_array %i[
             api read_api read_repository write_repository read_registry write_registry
             read_observability write_observability create_runner manage_runner k8s_proxy ai_features
-            self_rotate read_virtual_registry write_virtual_registry mcp
           ]
         end
 
@@ -178,7 +168,7 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
 
           expect(subject.available_scopes_for(user)).to match_array %i[
             api read_user read_api read_repository write_repository read_registry write_registry read_service_ping
-            sudo admin_mode create_runner manage_runner k8s_proxy ai_features self_rotate read_virtual_registry write_virtual_registry mcp
+            sudo admin_mode create_runner manage_runner k8s_proxy ai_features
           ]
         end
 
@@ -186,7 +176,6 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
           expect(subject.available_scopes_for(project)).to match_array %i[
             api read_api read_repository write_repository read_registry write_registry
             read_observability write_observability create_runner manage_runner k8s_proxy ai_features
-            self_rotate mcp
           ]
         end
 
@@ -199,7 +188,6 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
           expect(subject.available_scopes_for(other_group)).to match_array %i[
             api read_api read_repository write_repository read_registry write_registry
             create_runner manage_runner k8s_proxy ai_features
-            self_rotate read_virtual_registry write_virtual_registry mcp
           ]
         end
 
@@ -212,7 +200,7 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
 
           expect(subject.available_scopes_for(other_project)).to match_array %i[
             api read_api read_repository write_repository read_registry write_registry
-            create_runner manage_runner k8s_proxy ai_features self_rotate mcp
+            create_runner manage_runner k8s_proxy ai_features
           ]
         end
       end
@@ -236,40 +224,6 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
 
         it 'contains all registry related scopes' do
           expect(subject.registry_scopes).to eq %i[read_registry write_registry]
-        end
-      end
-    end
-
-    context 'virtual_registry_scopes' do
-      context 'when dependency proxy and virtual registry are both disabled' do
-        before do
-          stub_config(dependency_proxy: { enabled: false })
-        end
-
-        it 'is empty' do
-          expect(subject.virtual_registry_scopes).to eq []
-        end
-      end
-
-      context 'when dependency proxy is enabled' do
-        let(:virtual_registry_scopes) { %i[read_virtual_registry write_virtual_registry] }
-
-        it 'contains all virtual registry related scopes' do
-          expect(subject.virtual_registry_scopes).to eq virtual_registry_scopes
-        end
-
-        context 'for a Project' do
-          it 'does not include virtual registry scopes' do
-            expect(subject.available_scopes_for(build_stubbed(:project))).to not_include(*virtual_registry_scopes)
-          end
-        end
-
-        %i[user group].each do |resource_type|
-          context "for a #{resource_type}" do
-            it 'includes the virtual registry scopes' do
-              expect(subject.available_scopes_for(build_stubbed(resource_type))).to include(*virtual_registry_scopes)
-            end
-          end
         end
       end
     end
@@ -573,7 +527,7 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
           'read_api'            | described_class.read_only_authentication_abilities
           'read_repository'     | %i[download_code]
           'write_repository'    | %i[download_code push_code]
-          'create_runner'       | %i[create_instance_runners create_runners]
+          'create_runner'       | %i[create_instance_runner create_runner]
           'manage_runner'       | %i[assign_runner update_runner delete_runner]
           'read_user'           | []
           'sudo'                | []
@@ -647,38 +601,13 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
       it 'succeeds for personal access tokens with the `create_runner` scope' do
         personal_access_token = create(:personal_access_token, scopes: ['create_runner'])
 
-        expect_results_with_abilities(personal_access_token, %i[create_instance_runners create_runners])
+        expect_results_with_abilities(personal_access_token, %i[create_instance_runner create_runner])
       end
 
       it 'succeeds for personal access tokens with the `manage_runner` scope' do
         personal_access_token = create(:personal_access_token, scopes: ['manage_runner'])
 
         expect_results_with_abilities(personal_access_token, %i[assign_runner update_runner delete_runner])
-      end
-
-      it 'does not try to authenticate with LDAP when password is an expired token' do
-        pat = create(:personal_access_token, :expired, scopes: ['read_repository'], user: user)
-
-        expect(Gitlab::Auth::Ldap::Authentication).not_to receive(:login)
-        expect(gl_auth.find_for_git_client('ldap_user', pat.token, project: nil, request: request))
-          .to have_attributes(auth_failure)
-      end
-
-      it 'does not try to authenticate with LDAP when password is a revoked token' do
-        pat = create(:personal_access_token, :revoked, scopes: ['read_repository'], user: user)
-
-        expect(Gitlab::Auth::Ldap::Authentication).not_to receive(:login)
-        expect(gl_auth.find_for_git_client('ldap_user', pat.token, project: nil, request: request))
-          .to have_attributes(auth_failure)
-      end
-
-      it 'falls back to LDAP authentication when the feature flag is disabled' do
-        pat = create(:personal_access_token, :revoked, scopes: ['read_repository'], user: user)
-        stub_feature_flags(prevent_token_prefixed_password_fallback_sessionless: false)
-
-        expect(Gitlab::Auth::Ldap::Authentication).to receive(:login)
-        expect(gl_auth.find_for_git_client('ldap_user', pat.token, project: project, request: request))
-          .to have_attributes(auth_failure)
       end
 
       context 'when registry is enabled' do
@@ -967,7 +896,7 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
 
       context 'when deploy token and user have the same username' do
         let(:username) { 'normal_user' }
-        let!(:user) { create(:user, username: username) }
+        let(:user) { create(:user, username: username) }
         let(:deploy_token) { create(:deploy_token, username: username, read_registry: false, projects: [project]) }
 
         it 'succeeds for the token' do
@@ -982,23 +911,6 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
 
           expect(gl_auth.find_for_git_client(username, user.password, project: project, request: request))
             .to have_attributes(auth_success)
-        end
-
-        it 'does not fallback to database authentication when token is revoked' do
-          deploy_token.revoke!
-
-          expect_any_instance_of(::Gitlab::Auth::Database::Authentication).not_to receive(:login)
-          expect(gl_auth.find_for_git_client(username, deploy_token.token, project: project, request: request))
-            .to have_attributes(auth_failure)
-        end
-
-        it 'falls back to database authentication when the feature flag is disabled' do
-          stub_feature_flags(prevent_token_prefixed_password_fallback_sessionless: false)
-          deploy_token.revoke!
-
-          expect_any_instance_of(::Gitlab::Auth::Database::Authentication).to receive(:login)
-          expect(gl_auth.find_for_git_client(username, deploy_token.token, project: project, request: request))
-            .to have_attributes(auth_failure)
         end
       end
 
@@ -1316,145 +1228,27 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
       end
     end
 
-    context 'with LDAP enabled' do
-      include LdapHelpers
-
-      let(:provider) { 'ldapmain' }
-
+    context "with ldap enabled" do
       before do
-        stub_ldap_setting(enabled: true)
-        allow(Devise).to receive(:omniauth_providers).and_return([provider.to_sym])
+        allow(Gitlab::Auth::Ldap::Config).to receive(:enabled?).and_return(true)
       end
 
-      it 'does not try to authenticate with LDAP fallback for local users' do
+      it "tries to autheticate with db before ldap" do
         expect(Gitlab::Auth::Ldap::Authentication).not_to receive(:login)
 
         expect(gl_auth.find_with_user_password(username, user.password)).to eq(user)
       end
 
-      it 'does not find user by using LDAP fallback for authentication' do
+      it "does not find user by using ldap as fallback to for authentication" do
         expect(Gitlab::Auth::Ldap::Authentication).to receive(:login).and_return(nil)
 
         expect(gl_auth.find_with_user_password('ldap_user', 'password')).to be_nil
       end
 
-      it 'finds a user by using LDAP fallback for authentication' do
+      it "find new user by using ldap as fallback to for authentication" do
         expect(Gitlab::Auth::Ldap::Authentication).to receive(:login).and_return(user)
 
         expect(gl_auth.find_with_user_password('ldap_user', 'password')).to eq(user)
-      end
-
-      context 'for LDAP users' do
-        subject(:authentication) { gl_auth.find_with_user_password(login, password) }
-
-        let(:uid) { 'john-ldap' }
-        let(:gitlab_username) { 'john-gitlab' }
-        let(:dn) { user_dn(uid) }
-        let(:user) { create(:omniauth_user, :ldap, username: gitlab_username, extern_uid: dn) }
-        let(:password) { 'password' }
-
-        let(:adapter) { instance_double(OmniAuth::LDAP::Adaptor) }
-
-        before do
-          allow_next_instance_of(Gitlab::Auth::Ldap::Authentication) do |instance|
-            allow(instance).to receive(:adapter).and_return(adapter)
-          end
-        end
-
-        context 'when LDAP UID does not match GitLab username' do
-          context 'with LDAP UID' do
-            let(:login) { uid }
-
-            it 'finds a user by using LDAP fallback for authentication' do
-              expect(Gitlab::Auth::Ldap::Authentication).to receive(:login).with(login, password).and_return(user)
-
-              expect(authentication).to eq(user)
-            end
-          end
-
-          context 'with GitLab username' do
-            let(:login) { gitlab_username }
-
-            it "uses LDAP authentication based on the user's LDAP identity" do
-              expect(Gitlab::Auth::Ldap::Authentication).not_to receive(:login)
-              ldap_authentication = instance_double(Gitlab::Auth::Ldap::Authentication)
-              expect(Gitlab::Auth::Ldap::Authentication).to receive(:new).with(provider, user).and_return(ldap_authentication)
-              expect(ldap_authentication).to receive(:login).with(login, password).and_return(user)
-
-              expect(authentication).to eq(user)
-            end
-
-            it "identifies the user's LDAP UID and uses it for authentication" do
-              stub_ldap_person_find_by_dn(ldap_user_entry(uid), provider)
-
-              expect(adapter).to receive(:bind_as).with(
-                filter: Net::LDAP::Filter.equals(Gitlab::Auth::Ldap::Config.new(provider).uid, uid),
-                size: 1,
-                password: password
-              ).and_return(ldap_user_entry(uid))
-
-              expect(authentication).to eq(user)
-            end
-          end
-        end
-
-        context 'when LDAP UID matches GitLab username' do
-          let(:gitlab_username) { uid }
-          let(:login) { uid }
-
-          it "uses LDAP authentication based on the user's LDAP identity" do
-            expect(Gitlab::Auth::Ldap::Authentication).not_to receive(:login)
-            ldap_authentication = instance_double(Gitlab::Auth::Ldap::Authentication)
-            expect(Gitlab::Auth::Ldap::Authentication).to receive(:new).with(provider, user).and_return(ldap_authentication)
-            expect(ldap_authentication).to receive(:login).with(login, password).and_return(user)
-
-            expect(authentication).to eq(user)
-          end
-
-          it "identifies the user's LDAP UID and uses it for authentication" do
-            stub_ldap_person_find_by_dn(ldap_user_entry(uid), provider)
-
-            expect(adapter).to receive(:bind_as).with(
-              filter: Net::LDAP::Filter.equals(Gitlab::Auth::Ldap::Config.new(provider).uid, uid),
-              size: 1,
-              password: password
-            ).and_return(ldap_user_entry(uid))
-
-            expect(authentication).to eq(user)
-          end
-        end
-
-        context 'when LDAP UID matches GitLab username of another user' do
-          let!(:another_user) { create(:user, username: uid) }
-
-          context 'with LDAP UID' do
-            let(:login) { uid }
-
-            it 'tries to autheticate as another user' do
-              expect(Gitlab::Auth::Ldap::Authentication).not_to receive(:login)
-              expect(Gitlab::Auth::Ldap::Authentication).not_to receive(:new)
-              expect(Gitlab::Auth::Database::Authentication).to receive(:new).with('database', another_user).and_call_original
-
-              expect(authentication).to be_nil
-            end
-          end
-
-          context 'with GitLab username' do
-            let(:login) { gitlab_username }
-
-            it "identifies the user's LDAP UID and uses it for authentication" do
-              stub_ldap_person_find_by_dn(ldap_user_entry(uid), provider)
-
-              expect(adapter).to receive(:bind_as).with(
-                filter: Net::LDAP::Filter.equals(Gitlab::Auth::Ldap::Config.new(provider).uid, uid),
-                size: 1,
-                password: password
-              ).and_return(ldap_user_entry(uid))
-
-              expect(authentication).to eq(user)
-            end
-          end
-        end
       end
     end
 

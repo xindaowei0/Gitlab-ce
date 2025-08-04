@@ -65,9 +65,7 @@ RSpec.describe Groups::GroupMembersHelper, feature_category: :groups_and_project
         group_name: shared_group.name,
         group_path: shared_group.full_path,
         can_approve_access_requests: true,
-        available_roles: available_roles,
-        allow_inactive_placeholder_reassignment: 'false',
-        allow_bypass_placeholder_confirmation: nil
+        available_roles: available_roles
       }
 
       expect(subject).to include(expected)
@@ -185,66 +183,11 @@ RSpec.describe Groups::GroupMembersHelper, feature_category: :groups_and_project
         )
       end
     end
-
-    context 'when allow_admin_bypass for current_user is false' do
-      before do
-        expect_next_instance_of(Import::UserMapping::AdminBypassAuthorizer, current_user) do |authorizer|
-          allow(authorizer).to receive(:allowed?).and_return(false)
-        end
-      end
-
-      it 'returns "allow_inactive_placeholder_reassignment" as "false"' do
-        expect(subject[:allow_inactive_placeholder_reassignment]).to eq('false')
-      end
-
-      it 'returns "allow_bypass_placeholder_confirmation" as "false"' do
-        expect(subject[:allow_bypass_placeholder_confirmation]).to be_nil
-      end
-    end
-
-    context 'when allow_admin_bypass for current_user is true' do
-      before do
-        expect_next_instance_of(Import::UserMapping::AdminBypassAuthorizer, current_user) do |authorizer|
-          allow(authorizer).to receive(:allowed?).and_return(true)
-        end
-      end
-
-      it 'returns "allow_inactive_placeholder_reassignment" as "true"' do
-        expect(subject[:allow_inactive_placeholder_reassignment]).to eq('true')
-      end
-
-      it 'returns "allow_bypass_placeholder_confirmation" as "admin"' do
-        expect(subject[:allow_bypass_placeholder_confirmation]).to eq('admin')
-      end
-    end
-
-    context 'when allow_group_owner_enterprise_bypass is true' do
-      before do
-        allow(helper).to receive(:allow_group_owner_enterprise_bypass?).and_return(true)
-      end
-
-      it 'returns "allow_bypass_placeholder_confirmation" as "group_owner"' do
-        expect(subject[:allow_bypass_placeholder_confirmation]).to eq('group_owner')
-      end
-    end
   end
 
   describe '#group_member_header_subtext' do
-    let(:current_user) { create(:user) }
-
-    before do
-      allow(helper).to receive(:current_user).and_return(current_user)
-      allow(helper).to receive(:can?).with(current_user, :invite_group_members, group).and_return(true)
-    end
-
     it 'contains expected text with group name' do
       expect(helper.group_member_header_subtext(group)).to match("You're viewing members of .*#{group.name}")
-    end
-  end
-
-  describe '#allow_group_owner_enterprise_bypass?' do
-    it 'returns false' do
-      expect(helper.allow_group_owner_enterprise_bypass?(group)).to be(false)
     end
   end
 end

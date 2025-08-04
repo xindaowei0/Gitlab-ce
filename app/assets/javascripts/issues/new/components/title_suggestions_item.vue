@@ -72,8 +72,7 @@ export default {
         v-gl-tooltip.bottom
         :title="__('Confidential')"
         name="eye-slash"
-        class="gl-mr-2 gl-cursor-help"
-        variant="warning"
+        class="gl-mr-2 gl-cursor-help gl-text-orange-500"
       />
       <gl-link
         :href="suggestion.webUrl"

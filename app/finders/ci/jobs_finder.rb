@@ -33,7 +33,7 @@ module Ci
     end
 
     def all_jobs
-      raise Gitlab::Access::AccessDeniedError unless can?(current_user, :read_admin_cicd)
+      raise Gitlab::Access::AccessDeniedError unless current_user&.can_admin_all_resources?
 
       type.all
     end
@@ -42,18 +42,7 @@ module Ci
       return unless runner
       raise Gitlab::Access::AccessDeniedError unless can?(current_user, :read_builds, runner)
 
-      return jobs_by_type(runner, type).relevant unless params[:match_compatible_runner_only]
-
-      # rubocop:disable CodeReuse/ServiceClass -- service contains logic to find pending builds for a given runner type
-      pending_builds = Ci::Queue::BuildQueueService.new(runner).build_candidates
-      # rubocop:enable CodeReuse/ServiceClass
-
-      # rubocop:disable CodeReuse/ActiveRecord -- Remove ordering on inner query for performance, and allow custom query to include partition information
-      subquery = pending_builds.reorder(nil).select(:build_id, :partition_id)
-      Ci::Build.joins("JOIN (#{subquery.to_sql}) AS pending_subquery ON
-        #{Ci::Build.table_name}.id = pending_subquery.build_id AND
-        #{Ci::Build.table_name}.partition_id = pending_subquery.partition_id")
-      # rubocop:enable CodeReuse/ActiveRecord
+      jobs_by_type(runner, type).relevant
     end
 
     def project_jobs
@@ -71,7 +60,7 @@ module Ci
       params[:include_retried] ? jobs_scope : jobs_scope.latest
     end
 
-    # Overridden in EE
+    # Overriden in EE
     def filter_builds(builds)
       builds = filter_by_with_artifacts(builds)
       builds = filter_by_runner_types(builds)
@@ -99,7 +88,7 @@ module Ci
       builds.with_runner_type(params[:runner_type])
     end
 
-    # Overridden in EE
+    # Overriden in EE
     def use_runner_type_filter?
       params[:runner_type].present? && Feature.enabled?(:admin_jobs_filter_runner_type, project, type: :ops)
     end

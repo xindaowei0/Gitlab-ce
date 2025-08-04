@@ -1,16 +1,14 @@
 ---
-stage: Data access
-group: Durability
+stage: Systems
+group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Redis replication and failover providing your own instance
 ---
 
-{{< details >}}
+# Redis replication and failover providing your own instance
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 If you're hosting GitLab on a cloud provider, you can optionally use a managed
 service for Redis. For example, AWS offers ElastiCache that runs Redis.
@@ -48,7 +46,7 @@ Note the Redis node's IP address or hostname, port, and password (if required).
    # Required if Redis authentication is configured on the Redis node
    gitlab_rails['redis_password'] = '<redis_password>'
 
-   # Set to true if instance is using Redis SSL
+   # Set to true if instance is using Redis SSL 
    gitlab_rails['redis_ssl'] = true
    ```
 

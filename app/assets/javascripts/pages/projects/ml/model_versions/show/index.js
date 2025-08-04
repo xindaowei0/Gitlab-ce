@@ -5,7 +5,4 @@ import { ShowMlModelVersion } from '~/ml/model_registry/apps';
 
 Vue.use(VueRouter);
 
-initSimpleApp('#js-mount-show-ml-model-version', ShowMlModelVersion, {
-  withApolloProvider: true,
-  name: 'ShowMlModelVersion',
-});
+initSimpleApp('#js-mount-show-ml-model-version', ShowMlModelVersion, { withApolloProvider: true });

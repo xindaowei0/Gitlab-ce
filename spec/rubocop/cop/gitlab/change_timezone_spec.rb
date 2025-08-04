@@ -6,10 +6,10 @@ require_relative '../../../../rubocop/cop/gitlab/change_timezone'
 RSpec.describe RuboCop::Cop::Gitlab::ChangeTimezone do
   context 'Time.zone=' do
     it 'registers an offense with no 2nd argument' do
-      expect_offense(<<~RUBY)
+      expect_offense(<<~PATTERN)
         Time.zone = 'Awkland'
         ^^^^^^^^^^^^^^^^^^^^^ Do not change timezone in the runtime (application or rspec), it could result [...]
-      RUBY
+      PATTERN
     end
   end
 end

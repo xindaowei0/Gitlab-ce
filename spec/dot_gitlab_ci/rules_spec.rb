@@ -7,7 +7,7 @@ require('fast_spec_helper') # NOTE: Do not remove the parentheses from this requ
 
 PatternsList = Struct.new(:name, :patterns)
 
-RSpec.describe '.gitlab/ci/rules.gitlab-ci.yml', :unlimited_max_formatted_output_length, feature_category: :tooling do
+RSpec.describe '.gitlab/ci/rules.gitlab-ci.yml', feature_category: :tooling do
   config = YAML.safe_load_file(
     File.expand_path('../../.gitlab/ci/rules.gitlab-ci.yml', __dir__),
     aliases: true
@@ -62,14 +62,6 @@ RSpec.describe '.gitlab/ci/rules.gitlab-ci.yml', :unlimited_max_formatted_output
           # exception: `.if-merge-request-labels-pipeline-expedite` should both be set to "never",
           #            because when we set this label on an MR, we don't want to run either jobs.
           if base['if'] == config['.if-merge-request-labels-pipeline-expedite']['if']
-            expect(derived).to eq(base)
-            expect(derived['when']).to eq('never')
-            next
-          end
-
-          # exception: `.if-default-branch-schedule-weekly` should both be set to "never"
-          #            because the weekly job is a small subset of tests. We don't want to run either jobs.
-          if base['if'] == config['.if-default-branch-schedule-weekly']['if']
             expect(derived).to eq(base)
             expect(derived['when']).to eq('never')
             next
@@ -143,14 +135,46 @@ RSpec.describe '.gitlab/ci/rules.gitlab-ci.yml', :unlimited_max_formatted_output
     end
   end
 
+  describe 'start-as-if-foss' do
+    let(:base_rules) { config.dig('.as-if-foss:rules:start-as-if-foss', 'rules') }
+
+    context 'with .as-if-foss:rules:start-as-if-foss:allow-failure:manual' do
+      let(:derived_rules) { config.dig('.as-if-foss:rules:start-as-if-foss:allow-failure:manual', 'rules') }
+
+      it 'has the same rules as the base and also allow-failure and manual' do
+        base_rules.zip(derived_rules).each do |(base, derived)|
+          # !references should be the same. Stop rules should be the same.
+          if base.is_a?(Array) || base['when'] == 'never'
+            expect(base).to eq(derived)
+          else
+            expect(derived).to eq(
+              base.merge('allow_failure' => true, 'when' => 'manual'))
+          end
+        end
+      end
+    end
+
+    context 'with .as-if-foss:rules:start-as-if-foss:allow-failure' do
+      let(:derived_rules) { config.dig('.as-if-foss:rules:start-as-if-foss:allow-failure', 'rules') }
+
+      it 'has the same rules as the base and also allow-failure' do
+        base_rules.zip(derived_rules).each do |(base, derived)|
+          # !references should be the same. Stop rules should be the same.
+          if base.is_a?(Array) || base['when'] == 'never'
+            expect(base).to eq(derived)
+          else
+            expect(derived).to eq(base.merge('allow_failure' => true))
+          end
+        end
+      end
+    end
+  end
+
   describe 'patterns' do
     foss_context = !Gitlab.ee?
     no_matching_needed_files = (
       [
         '.byebug_history',
-        '.devfile.yaml',
-        '.devfile/ci_runner.yaml',
-        '.devfile/search.yaml',
         '.editorconfig',
         '.eslintcache',
         '.git-blame-ignore-revs',
@@ -160,8 +184,6 @@ RSpec.describe '.gitlab/ci/rules.gitlab-ci.yml', :unlimited_max_formatted_output
         '.gitlab/agents/review-apps/config.yaml',
         '.gitlab/changelog_config.yml',
         '.gitlab/CODEOWNERS',
-        '.gitlab/lint/unused_helper_methods/excluded_methods.yml',
-        '.gitlab/lint/unused_helper_methods/potential_methods_to_remove.yml',
         '.gitleaksignore',
         '.gitpod.yml',
         '.graphqlrc',
@@ -190,12 +212,10 @@ RSpec.describe '.gitlab/ci/rules.gitlab-ci.yml', :unlimited_max_formatted_output
         'LICENSE',
         'Pipfile.lock',
         'storybook/.env.template',
-        'storybook/.babelrc.json',
         'yarn-error.log'
       ] +
       Dir.glob('.bundle/**/*') +
       Dir.glob('.github/*') +
-      Dir.glob('.gitlab/duo/**/*') +
       Dir.glob('.gitlab/{issue,merge_request}_templates/**/*') +
       Dir.glob('.gitlab/*.toml') +
       Dir.glob('{,**/}.{DS_Store,gitignore,gitkeep,keep}', File::FNM_DOTMATCH) +
@@ -214,9 +234,7 @@ RSpec.describe '.gitlab/ci/rules.gitlab-ci.yml', :unlimited_max_formatted_output
       Dir.glob('qa/.{,**/}*') +
       Dir.glob('qa/**/.gitlab-ci.yml') +
       Dir.glob('shared/**/*') +
-      Dir.glob('workhorse/.*') +
-      Dir.glob('.idea/**/*', File::FNM_DOTMATCH) +
-      Dir.glob('.yarn-cache/**/*', File::FNM_DOTMATCH)
+      Dir.glob('workhorse/.*')
     ).freeze
     no_matching_needed_files_ci_specific = (
       [

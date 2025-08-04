@@ -31,10 +31,6 @@ module GroupsHelper
     Ability.allowed?(current_user, :admin_group_member, group)
   end
 
-  def can_invite_group_member?(group)
-    Ability.allowed?(current_user, :invite_group_members, group)
-  end
-
   def show_prevent_inviting_groups_outside_hierarchy_setting?(group)
     group.root?
   end
@@ -45,12 +41,29 @@ module GroupsHelper
     group.try(:avatar_url) || ActionController::Base.helpers.image_path('no_group_avatar.png')
   end
 
-  def push_group_breadcrumbs(group)
-    sorted_ancestors(group).with_route.reverse_each do |parent|
+  def group_title(group)
+    @has_group_title = true
+    full_title = []
+
+    sorted_ancestors(group).with_route.reverse_each.with_index do |parent, index|
+      if index > 0
+        add_to_breadcrumb_collapsed_links(
+          { text: simple_sanitize(parent.name), href: group_path(parent), avatar_url: parent.try(:avatar_url) },
+          location: :before
+        )
+      else
+        full_title << breadcrumb_list_item(group_title_link(parent, hidable: false))
+      end
+
       push_to_schema_breadcrumb(simple_sanitize(parent.name), group_path(parent), parent.try(:avatar_url))
     end
 
+    full_title << render("layouts/nav/breadcrumbs/collapsed_inline_list", location: :before, title: _("Show all breadcrumbs"))
+
+    full_title << breadcrumb_list_item(group_title_link(group))
     push_to_schema_breadcrumb(simple_sanitize(group.name), group_path(group), group.try(:avatar_url))
+
+    full_title.join.html_safe
   end
 
   def projects_lfs_status(group)
@@ -75,6 +88,61 @@ module GroupsHelper
 
     content_tag(:span, class: "lfs-#{status}") do
       "#{status.humanize} #{projects_lfs_status(group)}"
+    end
+  end
+
+  def group_confirm_modal_data(group:, remove_form_id: nil, permanently_remove: false, button_text: nil)
+    {
+      remove_form_id: remove_form_id,
+      button_text: button_text.nil? ? _('Delete group') : button_text,
+      button_testid: 'remove-group-button',
+      disabled: group.linked_to_subscription?.to_s,
+      confirm_danger_message: remove_group_message(group, permanently_remove),
+      phrase: group.full_path,
+      html_confirmation_message: 'true'
+    }
+  end
+
+  # Overridden in EE
+  def remove_group_message(group, permanently_remove)
+    content_tag :div do
+      content = ''.html_safe
+      content << content_tag(:span, _("You are about to delete the group %{group_name}.") % { group_name: group.name })
+
+      additional_content = additional_removed_items(group)
+      content << additional_content if additional_content.present?
+
+      content << remove_group_warning
+    end
+  end
+
+  def additional_removed_items(group)
+    relations = {
+      _('subgroup') => group.children,
+      _('active project') => group.all_projects.non_archived,
+      _('archived project') => group.all_projects.archived
+    }
+
+    counts = relations.filter_map do |singular, relation|
+      count = limited_counter_with_delimiter(relation, limit: 100, include_zero: false)
+      content_tag(:li, pluralize(count, singular)) if count
+    end.join.html_safe
+
+    if counts.present?
+      content_tag(:span, _(" This action will also delete:")) +
+        content_tag(:ul, counts)
+    else
+      ''.html_safe
+    end
+  end
+
+  def remove_group_warning
+    message = _('After you delete a group, you %{strongOpen}cannot%{strongClose} restore it or its components.')
+    content_tag(:p, class: 'gl-mb-0') do
+      ERB::Util.html_escape(message) % {
+        strongOpen: '<strong>'.html_safe,
+        strongClose: '</strong>'.html_safe
+      }
     end
   end
 
@@ -131,10 +199,9 @@ module GroupsHelper
   def group_overview_tabs_app_data(group)
     {
       group_id: group.id,
-      subgroups_and_projects_endpoint:
-        group_children_path(group, format: :json, archived: false, not_aimed_for_deletion: true),
+      subgroups_and_projects_endpoint: group_children_path(group, format: :json),
       shared_projects_endpoint: group_shared_projects_path(group, format: :json),
-      inactive_projects_endpoint: group_children_path(group, format: :json, active: false),
+      inactive_projects_endpoint: group_children_path(group, format: :json, archived: 'only'),
       current_group_visibility: group.visibility,
       initial_sort: project_list_sort_by,
       show_schema_markup: 'true',
@@ -167,14 +234,6 @@ module GroupsHelper
       readme_project_path: group.readme_project&.present&.path_with_namespace,
       group_path: group.full_path,
       group_id: group.id
-    }
-  end
-
-  def group_archive_settings_app_data(group)
-    {
-      resource_type: 'group',
-      resource_id: group.id,
-      resource_path: group_path(group)
     }
   end
 

@@ -74,12 +74,12 @@ RSpec.describe Packages::GroupPackagesFinder, feature_category: :package_registr
             :developer  | :public  | :private | :all
             :maintainer | :public  | :private | :all
             :anonymous  | :private | :enabled | :none
-            :guest      | :private | :enabled | :all
+            :guest      | :private | :enabled | :none
             :reporter   | :private | :enabled | :all
             :developer  | :private | :enabled | :all
             :maintainer | :private | :enabled | :all
             :anonymous  | :private | :private | :none
-            :guest      | :private | :private | :all
+            :guest      | :private | :private | :none
             :reporter   | :private | :private | :all
             :developer  | :private | :private | :all
             :maintainer | :private | :private | :all
@@ -117,36 +117,12 @@ RSpec.describe Packages::GroupPackagesFinder, feature_category: :package_registr
           end
         end
 
-        context 'when allow_guest_plus_roles_to_pull_packages is disabled' do
-          let(:add_user_to_group) { false }
-
-          before do
-            subgroup.update!(visibility: 'private')
-            group.update!(visibility: 'private')
-
-            project.add_guest(user)
-            subproject.add_guest(user)
-
-            stub_feature_flags(allow_guest_plus_roles_to_pull_packages: false)
-          end
-
-          %w[enabled private].each do |repository_visibility|
-            context "when repository visiblity #{repository_visibility}" do
-              before do
-                project.update!(visibility: 'private', repository_access_level: repository_visibility)
-                subproject.update!(visibility: 'private', repository_access_level: repository_visibility)
-              end
-
-              it { is_expected.to match_array([]) }
-            end
-          end
-        end
-
         context 'deploy tokens' do
           let(:add_user_to_group) { false }
 
           context 'group deploy token' do
-            let_it_be(:deploy_token_for_group) { create(:deploy_token, :group, read_package_registry: true, groups: [group.reload]) }
+            let_it_be(:deploy_token_for_group) { create(:deploy_token, :group, read_package_registry: true) }
+            let_it_be(:group_deploy_token) { create(:group_deploy_token, deploy_token: deploy_token_for_group, group: group) }
 
             let(:user) { deploy_token_for_group }
 
@@ -158,7 +134,8 @@ RSpec.describe Packages::GroupPackagesFinder, feature_category: :package_registr
           end
 
           context 'project deploy token' do
-            let_it_be(:deploy_token_for_project) { create(:deploy_token, read_package_registry: true, projects: [subproject]) }
+            let_it_be(:deploy_token_for_project) { create(:deploy_token, read_package_registry: true) }
+            let_it_be(:project_deploy_token) { create(:project_deploy_token, deploy_token: deploy_token_for_project, project: subproject) }
 
             let(:user) { deploy_token_for_project }
 

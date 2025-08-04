@@ -129,7 +129,7 @@ export default {
     },
     resolveCheckboxText() {
       return this.discussion.resolved
-        ? s__('DesignManagement|Reopen thread')
+        ? s__('DesignManagement|Unresolve thread')
         : s__('DesignManagement|Resolve thread');
     },
     firstNote() {
@@ -160,6 +160,11 @@ export default {
     },
     isFormVisible() {
       return this.isFormRendered && this.discussionWithOpenForm === this.discussion.id;
+    },
+    designsVersion() {
+      return this.$route.query.version
+        ? `gid://gitlab/DesignManagement::Version/${this.$route.query.version}`
+        : null;
     },
   },
   mounted() {
@@ -310,7 +315,7 @@ export default {
     <design-note-pin :is-resolved="discussion.resolved" :label="discussion.index" />
     <ul
       class="design-discussion gl-border gl-relative gl-list-none gl-rounded-base gl-border-section gl-p-0"
-      :class="{ 'active-discussion': isDiscussionActive }"
+      :class="{ 'gl-bg-blue-50': isDiscussionActive }"
       data-testid="design-discussion-content"
     >
       <design-note
@@ -368,7 +373,7 @@ export default {
       <li
         v-show="isReplyPlaceholderVisible"
         class="reply-wrapper discussion-reply-holder"
-        :class="{ 'gl-bg-subtle': !$options.isLoggedIn }"
+        :class="{ 'gl-bg-gray-10': !$options.isLoggedIn }"
       >
         <template v-if="!$options.isLoggedIn">
           <design-note-signed-out :register-path="registerPath" :sign-in-path="signInPath" />

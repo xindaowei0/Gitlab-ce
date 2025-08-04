@@ -8,7 +8,7 @@ import { userPreferenceSortName, userPreferenceSortDirection } from './utils';
 import App from './components/app.vue';
 
 export const createRouter = () => {
-  const routes = [{ path: '/', name: ORGANIZATION_ROOT_ROUTE_NAME, component: App }];
+  const routes = [{ path: '/', name: ORGANIZATION_ROOT_ROUTE_NAME }];
 
   const router = new VueRouter({
     routes,
@@ -30,6 +30,7 @@ export const initOrganizationsGroupsAndProjects = () => {
   const {
     organizationGid,
     newGroupPath,
+    groupsPath,
     newProjectPath,
     canCreateGroup,
     canCreateProject,
@@ -52,6 +53,7 @@ export const initOrganizationsGroupsAndProjects = () => {
     provide: {
       organizationGid,
       newGroupPath,
+      groupsPath,
       newProjectPath,
       canCreateGroup,
       canCreateProject,

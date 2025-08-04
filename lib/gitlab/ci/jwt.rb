@@ -7,7 +7,7 @@ module Gitlab
       DEFAULT_EXPIRE_TIME = 60 * 5
 
       def self.for_build(build)
-        self.new(build, ttl: build.timeout_value).encoded
+        self.new(build, ttl: build.metadata_timeout).encoded
       end
 
       def initialize(build, ttl:)
@@ -58,8 +58,7 @@ module Gitlab
           ref_protected: build.protected.to_s
         }
 
-        if Feature.enabled?(:ci_jwt_groups_direct, project, type: :ops) ||
-            Feature.enabled?(:ci_jwt_groups_direct, project.root_namespace, type: :ops)
+        if Feature.enabled?(:ci_jwt_groups_direct, project, type: :ops)
           direct_groups = user&.first_group_paths
           fields[:groups_direct] = direct_groups if direct_groups
         end

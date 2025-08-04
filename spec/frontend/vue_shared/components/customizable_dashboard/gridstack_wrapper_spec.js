@@ -12,14 +12,31 @@ import {
 } from '~/vue_shared/components/customizable_dashboard/constants';
 import { loadCSSFile } from '~/lib/utils/css_utils';
 import waitForPromises from 'helpers/wait_for_promises';
-import { parsePanelToGridItem } from '~/vue_shared/components/customizable_dashboard/utils';
-import { dashboard, mockPanel } from './mock_data';
+import {
+  parsePanelToGridItem,
+  createNewVisualizationPanel,
+} from '~/vue_shared/components/customizable_dashboard/utils';
+import { dashboard, builtinDashboard } from './mock_data';
 
 const mockGridSetStatic = jest.fn();
 const mockGridDestroy = jest.fn();
 const mockGridLoad = jest.fn();
 
-jest.mock('gridstack');
+jest.mock('gridstack', () => {
+  const actualModule = jest.requireActual('gridstack');
+
+  return {
+    GridStack: {
+      init: jest.fn().mockImplementation((config) => {
+        const instance = actualModule.GridStack.init(config);
+        instance.load = mockGridLoad.mockImplementation(instance.load);
+        instance.setStatic = mockGridSetStatic;
+        instance.destroy = mockGridDestroy;
+        return instance;
+      }),
+    },
+  };
+});
 
 jest.mock('~/lib/utils/css_utils', () => ({
   loadCSSFile: jest.fn(),
@@ -45,7 +62,6 @@ describe('GridstackWrapper', () => {
     });
   };
 
-  const findGrid = () => wrapper.findByTestId('gridstack-grid');
   const findGridStackPanels = () => wrapper.findAllByTestId('grid-stack-panel');
   const findGridItemContentById = (panelId) =>
     wrapper.find(`[gs-id="${panelId}"]`).find('.grid-stack-item-content');
@@ -57,16 +73,6 @@ describe('GridstackWrapper', () => {
 
     panelSlots = [];
   });
-  beforeEach(() => {
-    GridStack.init = jest.fn().mockImplementation((config) => {
-      const actualModule = jest.requireActual('gridstack');
-      const instance = actualModule.GridStack.init(config);
-      instance.load = mockGridLoad.mockImplementation(instance.load);
-      instance.setStatic = mockGridSetStatic;
-      instance.destroy = mockGridDestroy;
-      return instance;
-    });
-  });
 
   describe('default behaviour', () => {
     beforeEach(() => {
@@ -75,20 +81,17 @@ describe('GridstackWrapper', () => {
     });
 
     it('sets up GridStack', () => {
-      expect(GridStack.init).toHaveBeenCalledWith(
-        {
-          alwaysShowResizeHandle: true,
-          staticGrid: true,
-          animate: true,
-          margin: GRIDSTACK_MARGIN,
-          handle: GRIDSTACK_CSS_HANDLE,
-          cellHeight: GRIDSTACK_CELL_HEIGHT,
-          minRow: GRIDSTACK_MIN_ROW,
-          columnOpts: { breakpoints: [{ w: breakpoints.md, c: 1 }] },
-          float: true,
-        },
-        findGrid().element,
-      );
+      expect(GridStack.init).toHaveBeenCalledWith({
+        alwaysShowResizeHandle: true,
+        staticGrid: true,
+        animate: true,
+        margin: GRIDSTACK_MARGIN,
+        handle: GRIDSTACK_CSS_HANDLE,
+        cellHeight: GRIDSTACK_CELL_HEIGHT,
+        minRow: GRIDSTACK_MIN_ROW,
+        columnOpts: { breakpoints: [{ w: breakpoints.md, c: 1 }] },
+        float: true,
+      });
     });
 
     it('loads the parsed dashboard config', () => {
@@ -100,19 +103,21 @@ describe('GridstackWrapper', () => {
     });
 
     it('renders a panel once it has been added', async () => {
-      expect(findPanelById(mockPanel.id).exists()).toBe(false);
+      const newPanel = createNewVisualizationPanel(builtinDashboard.panels[0].visualization);
+
+      expect(findPanelById(newPanel.id).exists()).toBe(false);
 
       wrapper.setProps({
         value: {
           ...dashboard,
-          panels: [...dashboard.panels, mockPanel],
+          panels: [...dashboard.panels, newPanel],
         },
       });
 
       await waitForPromises();
 
-      const gridItem = findGridItemContentById(mockPanel.id);
-      const panel = findPanelById(mockPanel.id);
+      const gridItem = findGridItemContentById(newPanel.id);
+      const panel = findPanelById(newPanel.id);
 
       expect(panel.element.parentElement).toBe(gridItem.element);
     });
@@ -175,7 +180,6 @@ describe('GridstackWrapper', () => {
         expect.objectContaining({
           staticGrid: false,
         }),
-        findGrid().element,
       );
     });
 
@@ -236,59 +240,6 @@ describe('GridstackWrapper', () => {
           },
         ],
       ]);
-    });
-  });
-
-  describe('when panel properties change', () => {
-    beforeEach(() => {
-      loadCSSFile.mockResolvedValue();
-      createWrapper({
-        value: {
-          ...dashboard,
-          panels: [{ ...dashboard.panels[0], loading: true }],
-        },
-      });
-    });
-
-    const getLatestPanelData = () => panelSlots.at(-1).panel;
-
-    it('updates the UI when panel properties change', async () => {
-      const updatedPanel = {
-        ...dashboard.panels[0],
-        loading: false,
-      };
-
-      expect(getLatestPanelData().loading).toBe(true);
-
-      await wrapper.setProps({
-        value: {
-          ...dashboard,
-          panels: [updatedPanel],
-        },
-      });
-
-      expect(getLatestPanelData().loading).toBe(false);
-    });
-
-    it('does not update gridAttributes in panel props when panel properties change', async () => {
-      const updatedPanel = {
-        ...dashboard.panels[0],
-        loading: false,
-        gridAttributes: {
-          ...dashboard.panels[0].gridAttributes,
-          xPos: 999,
-          yPos: 888,
-        },
-      };
-
-      await wrapper.setProps({
-        value: {
-          ...dashboard,
-          panels: [updatedPanel],
-        },
-      });
-
-      expect(getLatestPanelData()).not.toHaveProperty('gridAttributes');
     });
   });
 

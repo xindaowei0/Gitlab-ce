@@ -15,18 +15,9 @@ class RunPipelineScheduleWorker
 
   def perform(schedule_id, user_id, options = {})
     schedule = Ci::PipelineSchedule.find_by_id(schedule_id)
-
-    return unless schedule&.project
-    return if schedule.project.self_or_ancestors_archived?
-
-    if Feature.enabled?(:notify_pipeline_schedule_owner_unavailable,
-      schedule.project) && !schedule_owner_still_available?(schedule)
-      return
-    end
-
     user = User.find_by_id(user_id)
 
-    return unless user
+    return unless schedule && schedule.project && user
 
     options.symbolize_keys!
 
@@ -44,8 +35,8 @@ class RunPipelineScheduleWorker
       .new(schedule.project, user, ref: schedule.ref)
       .execute(
         :schedule,
-        save_on_errors: true, ignore_skip_ci: true,
-        schedule: schedule, inputs: schedule.inputs_hash
+        save_on_errors: true,
+        ignore_skip_ci: true, schedule: schedule
       )
   rescue StandardError => e
     error(schedule, e)
@@ -57,17 +48,6 @@ class RunPipelineScheduleWorker
     # Ensure `next_run_at` is set properly before creating a pipeline.
     # Otherwise, multiple pipelines could be created in a short interval.
     schedule.schedule_next_run!
-  end
-
-  def schedule_owner_still_available?(schedule)
-    return true if schedule.owner&.can?(:create_pipeline, schedule.project)
-
-    notify_project_owner(schedule)
-    false
-  end
-
-  def notify_project_owner(schedule)
-    NotificationService.new.pipeline_schedule_owner_unavailable(schedule)
   end
 
   def error(schedule, error)

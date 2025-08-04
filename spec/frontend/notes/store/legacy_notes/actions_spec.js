@@ -26,7 +26,7 @@ import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
 import { useNotes } from '~/notes/store/legacy_notes';
 import { createCustomGetters, createTestPiniaAction } from 'helpers/pinia_helpers';
 import { useBatchComments } from '~/batch_comments/store';
-import { globalAccessorPlugin } from '~/pinia/plugins';
+import { globalAccessorPlugin } from '~/pinia';
 import {
   discussionMock,
   notesDataMock,
@@ -43,6 +43,7 @@ jest.mock('~/alert', () => ({
     dismiss: mockAlertDismiss,
   })),
 }));
+
 jest.mock('~/vue_shared/plugins/global_toast');
 
 describe('Actions Notes Store', () => {
@@ -329,17 +330,6 @@ describe('Actions Notes Store', () => {
       );
     });
 
-    it('calls fetchUpdatedNotes in the connected callback', () => {
-      store.fetchUpdatedNotes.mockResolvedValue();
-
-      store.setNotesData(notesDataMock);
-      store.initPolling();
-
-      actionCable.subscriptions.subscriptions.at(-1).connected();
-
-      expect(store.fetchUpdatedNotes).toHaveBeenCalledTimes(1);
-    });
-
     it('prevents `fetchUpdatedNotes` being called multiple times within time limit when action cable receives contineously new events', () => {
       store.fetchUpdatedNotes.mockResolvedValue();
       getters = { getNotesDataByProp: () => 123456789 };
@@ -372,30 +362,6 @@ describe('Actions Notes Store', () => {
       await store.fetchUpdatedNotes();
 
       expect(store.lastFetchedAt).toBe('123456');
-    });
-
-    describe('when includes duo code review note', () => {
-      it('removes duo code review sytem note', () => {
-        const systemNote = { author: { user_type: 'duo_code_review_bot' }, system: true };
-
-        axiosMock.onGet(notesDataMock.notesPath).reply(HTTP_STATUS_OK, {
-          notes: [{ author: { user_type: 'duo_code_review_bot' }, system: false }],
-          last_fetched_at: '123456',
-        });
-
-        return testAction(
-          store.fetchUpdatedNotes,
-          undefined,
-          { discussions: [{ notes: [systemNote] }] },
-          [],
-          [
-            {
-              type: store.removeNote,
-              payload: systemNote,
-            },
-          ],
-        );
-      });
     });
   });
 
@@ -638,169 +604,6 @@ describe('Actions Notes Store', () => {
           ],
         );
       });
-
-      describe('auto-collapse', () => {
-        let legacyDiffsStore;
-        let mockToggleLineDiscussions;
-
-        beforeEach(() => {
-          legacyDiffsStore = useLegacyDiffs();
-          mockToggleLineDiscussions = jest.fn();
-          legacyDiffsStore.toggleLineDiscussions = mockToggleLineDiscussions;
-        });
-
-        it('collapses line discussions when all discussions on the line are resolved', () => {
-          const localRes = {
-            resolved: true,
-            expanded: true,
-            discussion_id: '1',
-            id: '1',
-          };
-
-          axiosMock.reset();
-          axiosMock.onAny().reply(HTTP_STATUS_OK, localRes);
-          axiosMock.onPut(`${TEST_HOST}/discussions/1/resolve`).replyOnce(200, localRes);
-
-          return testAction(
-            store.toggleResolveNote,
-            { endpoint: `${TEST_HOST}/discussions/1/resolve`, isResolved: false, discussion: true },
-            {
-              discussions: [
-                {
-                  resolved: true,
-                  discussion_id: '1',
-                  id: '1',
-                  individual_note: true,
-                  notes: [],
-                  line_code: 'abc123',
-                  diff_file: { file_hash: 'file123' },
-                },
-                {
-                  resolved: true,
-                  discussion_id: '2',
-                  id: '2',
-                  individual_note: true,
-                  notes: [],
-                  line_code: 'abc123',
-                },
-              ],
-            },
-            [
-              {
-                type: store[types.UPDATE_DISCUSSION],
-                payload: localRes,
-              },
-            ],
-            [
-              {
-                type: store.updateResolvableDiscussionsCounts,
-              },
-              {
-                type: store.updateMergeRequestWidget,
-              },
-            ],
-          ).then(() => {
-            expect(mockToggleLineDiscussions).toHaveBeenCalledWith({
-              lineCode: 'abc123',
-              fileHash: 'file123',
-              expanded: false,
-            });
-          });
-        });
-
-        it('does not collapse when there are unresolved discussions on the same line', () => {
-          return testAction(
-            store.toggleResolveNote,
-            { endpoint: `${TEST_HOST}`, isResolved: false, discussion: true },
-            {
-              discussions: [
-                {
-                  resolved: true,
-                  discussion_id: 1,
-                  id: 1,
-                  individual_note: true,
-                  notes: [],
-                  line_code: 'abc123',
-                },
-                {
-                  resolved: false,
-                  discussion_id: 2,
-                  id: 2,
-                  individual_note: true,
-                  notes: [],
-                  line_code: 'abc123',
-                },
-              ],
-            },
-            [
-              {
-                type: store[types.UPDATE_DISCUSSION],
-                payload: res,
-              },
-            ],
-            [
-              {
-                type: store.updateResolvableDiscussionsCounts,
-              },
-              {
-                type: store.updateMergeRequestWidget,
-              },
-            ],
-          );
-        });
-
-        it('does not collapse when unresolving a discussion', () => {
-          return testAction(
-            store.toggleResolveNote,
-            { endpoint: `${TEST_HOST}`, isResolved: true, discussion: true },
-            {
-              discussions: [
-                { resolved: false, discussion_id: 1, id: 1, individual_note: true, notes: [] },
-              ],
-            },
-            [
-              {
-                type: store[types.UPDATE_DISCUSSION],
-                payload: res,
-              },
-            ],
-            [
-              {
-                type: store.updateResolvableDiscussionsCounts,
-              },
-              {
-                type: store.updateMergeRequestWidget,
-              },
-            ],
-          );
-        });
-
-        it('does not collapse when discussion parameter is false', () => {
-          return testAction(
-            store.toggleResolveNote,
-            { endpoint: `${TEST_HOST}`, isResolved: false, discussion: false },
-            {
-              discussions: [
-                { resolved: true, discussion_id: 1, id: 1, individual_note: true, notes: [] },
-              ],
-            },
-            [
-              {
-                type: store[types.UPDATE_NOTE],
-                payload: res,
-              },
-            ],
-            [
-              {
-                type: store.updateResolvableDiscussionsCounts,
-              },
-              {
-                type: store.updateMergeRequestWidget,
-              },
-            ],
-          );
-        });
-      });
     });
   });
 
@@ -947,7 +750,6 @@ describe('Actions Notes Store', () => {
         { discussions: [discussion] },
         [{ type: store[types.UPDATE_DISCUSSION], payload: discussion }],
         [
-          { type: store.updateOrCreateNotes, payload: [] },
           { type: store.updateMergeRequestWidget },
           { type: store.startTaskList },
           { type: store.updateResolvableDiscussionsCounts },

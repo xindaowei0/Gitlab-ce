@@ -206,11 +206,11 @@ RSpec.shared_examples 'process terraform module upload' do |user_type, status, a
   RSpec.shared_examples 'creates terraform module package files' do
     it 'creates package files', :aggregate_failures do
       expect { subject }
-          .to change { ::Packages::TerraformModule::Package.for_projects(project).count }.by(1)
+          .to change { project.packages.count }.by(1)
           .and change { Packages::PackageFile.count }.by(1)
       expect(response).to have_gitlab_http_status(status)
 
-      package_file = ::Packages::TerraformModule::Package.for_projects(project).last.package_files.reload.last
+      package_file = project.packages.last.package_files.reload.last
       expect(package_file.file_name).to eq('mymodule-mysystem-1.0.0.tgz')
     end
   end
@@ -314,7 +314,7 @@ RSpec.shared_examples 'handling project level terraform module download requests
       :public   | :developer | false | :personal_access_token | 'grants terraform module package file access' | :success
       :public   | :guest     | false | :personal_access_token | 'grants terraform module package file access' | :success
       :private  | :developer | true  | :personal_access_token | 'grants terraform module package file access' | :success
-      :private  | :guest     | true  | :personal_access_token | 'grants terraform module package file access' | :success
+      :private  | :guest     | true  | :personal_access_token | 'rejects terraform module packages access'  | :forbidden
       :private  | :developer | false | :personal_access_token | 'rejects terraform module packages access'  | :not_found
       :private  | :guest     | false | :personal_access_token | 'rejects terraform module packages access'  | :not_found
       :internal | :developer | true  | :personal_access_token | 'grants terraform module package file access' | :success
@@ -327,7 +327,7 @@ RSpec.shared_examples 'handling project level terraform module download requests
       :public   | :developer  | false | :job_token  | 'grants terraform module package file access' | :success
       :public   | :guest      | false | :job_token  | 'grants terraform module package file access' | :success
       :private  | :developer  | true  | :job_token  | 'grants terraform module package file access' | :success
-      :private  | :guest      | true  | :job_token  | 'grants terraform module package file access' | :success
+      :private  | :guest      | true  | :job_token  | 'rejects terraform module packages access'    | :forbidden
       :private  | :developer  | false | :job_token  | 'rejects terraform module packages access'    | :not_found
       :private  | :guest      | false | :job_token  | 'rejects terraform module packages access'    | :not_found
       :internal | :developer  | true  | :job_token  | 'grants terraform module package file access' | :success
@@ -416,9 +416,15 @@ RSpec.shared_examples 'handling project level terraform module download requests
   context 'with invalid package name' do
     let(:headers) { basic_auth_headers }
 
-    [nil, '', '%20', 'unknown'].each do |pkg_name|
+    [nil, '', '%20', 'unknown', '..%2F..', '../..'].each do |pkg_name|
       context "with package name #{pkg_name}" do
         let(:package_name) { pkg_name }
+
+        before do
+          # TODO: remove spec once the feature flag is removed
+          # https://gitlab.com/gitlab-org/gitlab/-/issues/415460
+          stub_feature_flags(check_path_traversal_middleware_reject_requests: false)
+        end
 
         it_behaves_like 'rejects terraform module packages access', :anonymous, :not_found
       end
@@ -444,10 +450,6 @@ RSpec.shared_examples 'handling project level terraform module download requests
 
   it_behaves_like 'accessing a public/internal project with another project\'s job token' do
     let(:headers) { basic_auth_headers(::Gitlab::Auth::CI_JOB_USER, token) }
-  end
-
-  it_behaves_like 'updating personal access token last used' do
-    let(:headers) { basic_auth_headers(user.username, tokens[:personal_access_token]) }
   end
 
   def basic_auth_headers(username = user.username, password = personal_access_token.token)

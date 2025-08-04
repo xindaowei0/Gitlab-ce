@@ -14,7 +14,7 @@ RSpec.describe Gitlab::GithubImport::Importer::PullRequests::ReviewImporter, :cl
     create(
       :import_source_user,
       source_user_identifier: 999,
-      source_hostname: project.safe_import_url,
+      source_hostname: project.import_url,
       import_type: Import::SOURCE_GITHUB,
       namespace: project.root_ancestor
     )
@@ -129,8 +129,8 @@ RSpec.describe Gitlab::GithubImport::Importer::PullRequests::ReviewImporter, :cl
 
           it 'does not import second approve and note' do
             expect { subject.execute }
-              .to not_change { Note.count }
-              .and not_change { Approval.count }
+              .to change { Note.count }.by(0)
+              .and change { Approval.count }.by(0)
           end
 
           it 'only pushes placeholder references for reviewer' do
@@ -315,8 +315,8 @@ RSpec.describe Gitlab::GithubImport::Importer::PullRequests::ReviewImporter, :cl
 
             it 'does not import second approve and note' do
               expect { subject.execute }
-                .to not_change { Note.count }
-                .and not_change { Approval.count }
+                .to change { Note.count }.by(0)
+                .and change { Approval.count }.by(0)
             end
           end
         end
@@ -440,9 +440,8 @@ RSpec.describe Gitlab::GithubImport::Importer::PullRequests::ReviewImporter, :cl
             .to change { Note.count }.by(1)
 
           last_note = merge_request.notes.last
-
-          expect(last_note.note).to eq('approved this merge request')
-          expect(last_note.author).to eq(Users::Internal.ghost)
+          expect(last_note.note).to eq('**Review:** Approved')
+          expect(last_note.author).to eq(project.creator)
           expect(last_note.created_at).to eq(submitted_at)
         end
       end

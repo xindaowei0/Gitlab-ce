@@ -100,6 +100,24 @@ RSpec.describe Groups::GroupMembersController, feature_category: :groups_and_pro
             )
           end
         end
+
+        context 'when importer_user_mapping feature flag is disabled' do
+          it 'returns 0 counts' do
+            stub_feature_flags(importer_user_mapping: false)
+
+            create(:import_source_user, :pending_reassignment, namespace: group)
+
+            get :index, params: { group_id: group }
+
+            expect(assigns(:placeholder_users_count)).to eq(
+              pagination: {
+                total_items: 0,
+                awaiting_reassignment_items: 0,
+                reassigned_items: 0
+              }
+            )
+          end
+        end
       end
     end
 
@@ -189,12 +207,12 @@ RSpec.describe Groups::GroupMembersController, feature_category: :groups_and_pro
     context 'access expiry date' do
       subject do
         put :update, xhr: true, params: {
-          group_member: {
-            expires_at: expires_at
-          },
-          group_id: group,
-          id: requester
-        }
+                                          group_member: {
+                                            expires_at: expires_at
+                                          },
+                                          group_id: group,
+                                          id: requester
+                                        }
       end
 
       context 'when set to a date in the past' do

@@ -2,15 +2,13 @@
 stage: Verify
 group: Pipeline Execution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Using Git submodules with GitLab CI/CD
 ---
 
-{{< details >}}
+# Using Git submodules with GitLab CI/CD
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 Use [Git submodules](https://git-scm.com/book/en/v2/Git-Tools-Submodules) to keep
 a Git repository as a subdirectory of another Git repository. You can clone another
@@ -23,11 +21,7 @@ You have multiple options to configure it to work in a GitLab CI/CD job.
 
 ### Using absolute URLs
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab-runner/-/merge_requests/3198) in GitLab Runner 15.11.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab-runner/-/merge_requests/3198) in GitLab Runner 15.11.
 
 For example, your generated `.gitmodules` configuration might look like the following if:
 
@@ -58,12 +52,9 @@ You do not need to configure additional variables in this case, but you need to 
 
 ### Using relative URLs
 
-{{< alert type="warning" >}}
-
+WARNING:
 If you use relative URLs, submodules may resolve incorrectly in forking workflows.
 Use absolute URLs instead if you expect your project to have forks.
-
-{{< /alert >}}
 
 When your submodule is on the same GitLab server, you can also use relative URLs in
 your `.gitmodules` file:
@@ -74,7 +65,7 @@ your `.gitmodules` file:
   url = ../../project.git
 ```
 
-The previous configuration instructs Git to automatically deduce the URL to
+The above configuration instructs Git to automatically deduce the URL to
 use when cloning sources. You can clone with HTTPS in all your CI/CD jobs, and you
 can continue to use SSH to clone locally.
 
@@ -87,12 +78,6 @@ For submodules not located on the same GitLab server, always use the full URL:
 ```
 
 ## Use Git submodules in CI/CD jobs
-
-Prerequisites:
-
-- If you use the [`CI_JOB_TOKEN`](../jobs/ci_job_token.md) to clone a submodule in a
-  pipeline job, you must have at least the Reporter role for the submodule repository to pull the code.
-- [CI/CD job token access](../jobs/ci_job_token.md#control-job-token-access-to-your-project) must be properly configured in the upstream submodule project.
 
 To make submodules work correctly in CI/CD jobs:
 
@@ -131,6 +116,11 @@ To make submodules work correctly in CI/CD jobs:
      GIT_SUBMODULE_UPDATE_FLAGS: --jobs 4
    ```
 
+If you use the [`CI_JOB_TOKEN`](../jobs/ci_job_token.md) to clone a submodule in a
+pipeline job, the user executing the job must be assigned to a role that has
+[permission](../../user/permissions.md#cicd) to trigger a pipeline
+in the upstream submodule project. Additionally, [CI/CD job token access](../jobs/ci_job_token.md#control-job-token-access-to-your-project) must be properly configured in the upstream submodule project.
+
 ## Troubleshooting
 
 ### Can't find the `.gitmodules` file
@@ -142,35 +132,8 @@ hidden files.
 If there is no `.gitmodules` file, it's possible the submodule settings are in a
 [`git config`](https://www.atlassian.com/git/tutorials/setting-up-a-repository/git-config) file.
 
-### Error: `fatal: run_command returned non-zero status`
+### `fatal: run_command returned non-zero status` error
 
 This error can happen in a job when working with submodules and the `GIT_STRATEGY` is set to `fetch`.
 
 Setting the `GIT_STRATEGY` to `clone` should resolve the issue.
-
-### Error: `fatal: could not read Username for 'https://gitlab.com': No such device or address`
-
-If you're using GitLab hosted runners, you may encounter this error when your CI/CD job attempts to clone or fetch Git submodules.
-
-During CI/CD pipeline execution, GitLab Runners automatically perform Git URL substitution to authenticate
-through `CI_JOB_TOKEN`:
-
-```shell
-git config --global url."https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_FQDN}".insteadOf "${CI_SERVER_FQDN}"
-```
-
-For GitLab hosted runners, the `CI_SERVER_FQDN` is different from `https://gitlab.com`.
-If your submodule resides in `https://gitlab.com`,
-this substitution is not performed, leading to the error.
-
-One way to resolve this error is to create a `pre_get_sources_script` and
-configure the URL substitution with `CI_JOB_TOKEN` manually:
-
-   ```yaml
-   variables:
-     GIT_SUBMODULE_STRATEGY: recursive
-     GIT_SUBMODULE_DEPTH: 1
-   hooks:
-     pre_get_sources_script:
-       - git config --global url."https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_FQDN}".insteadOf "${SUBMODULE_URL}"
-   ```

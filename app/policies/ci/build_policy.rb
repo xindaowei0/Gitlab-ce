@@ -4,7 +4,7 @@ module Ci
   class BuildPolicy < CommitStatusPolicy
     include Ci::DeployablePolicy
 
-    delegate(:project) { @subject.project }
+    delegate { @subject.project }
 
     condition(:protected_ref) do
       access = ::Gitlab::UserAccess.new(@user, container: @subject.project)
@@ -33,7 +33,7 @@ module Ci
     end
 
     condition(:archived, scope: :subject) do
-      @subject.archived?(log: true)
+      @subject.archived?
     end
 
     condition(:artifacts_public, scope: :subject) do
@@ -80,20 +80,27 @@ module Ci
     # Authorizing the user to access to protected entities.
     # There is a "jailbreak" mode to exceptionally bypass the authorization,
     # however, you should NEVER allow it, rather suspect it's a wrong feature/product design.
+    rule { ~can?(:jailbreak) & (archived | (protected_ref & ~admin)) }.policy do
+      prevent :update_commit_status
+    end
+
     rule { ~can?(:jailbreak) & (archived | protected_ref) }.policy do
-      ProjectPolicy::UPDATE_JOB_PERMISSIONS.each { |perm| prevent(perm) }
-      ProjectPolicy::CLEANUP_JOB_PERMISSIONS.each { |perm| prevent(perm) }
+      prevent :cancel_build
+      prevent :update_build
+      prevent :erase_build
     end
 
     rule { can?(:admin_build) | (can?(:update_build) & owner_of_job & unprotected_ref) }.enable :erase_build
 
     rule { can?(:public_access) & branch_allows_collaboration }.policy do
       enable :cancel_build
-
-      ProjectPolicy::UPDATE_JOB_PERMISSIONS.each { |perm| enable(perm) }
+      enable :update_build
+      enable :update_commit_status
     end
 
     rule { can?(:update_build) & terminal & owner_of_job }.enable :create_build_terminal
+
+    rule { can?(:update_build) }.enable :play_job
 
     rule { is_web_ide_terminal & can?(:create_web_ide_terminal) & (admin | owner_of_job) }.policy do
       enable :read_web_ide_terminal

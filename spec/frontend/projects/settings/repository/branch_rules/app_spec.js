@@ -97,21 +97,15 @@ describe('Branch rules app', () => {
 
     const { nodes } = branchRulesMockResponse.data.project.branchRules;
 
-    expect(findAllBranchRules()).toHaveLength(nodes.length);
+    expect(findAllBranchRules().length).toBe(nodes.length);
 
-    expect(findAllBranchRules().at(0).props()).toEqual(
-      expect.objectContaining({
-        name: nodes[0].name,
-        branchProtection: nodes[0].branchProtection,
-      }),
-    );
+    expect(findAllBranchRules().at(0).props('name')).toBe(nodes[0].name);
 
-    expect(findAllBranchRules().at(1).props()).toEqual(
-      expect.objectContaining({
-        name: nodes[1].name,
-        branchProtection: nodes[1].branchProtection,
-      }),
-    );
+    expect(findAllBranchRules().at(0).props('branchProtection')).toEqual(nodes[0].branchProtection);
+
+    expect(findAllBranchRules().at(1).props('name')).toBe(nodes[1].name);
+
+    expect(findAllBranchRules().at(1).props('branchProtection')).toEqual(nodes[1].branchProtection);
   });
 
   it('displays an error if branch rules query fails', async () => {
@@ -154,7 +148,7 @@ describe('Branch rules app', () => {
             disabled: true,
             variant: 'confirm',
           },
-          text: 'Create branch rule',
+          text: 'Create protected branch',
         },
       });
     });
@@ -232,7 +226,7 @@ describe('Branch rules app', () => {
         await findAddBranchRuleDropdown().vm.$emit('shown');
         await nextTick();
 
-        expect(findAddBranchRuleDropdown().props('items')).toHaveLength(
+        expect(findAddBranchRuleDropdown().props('items').length).toEqual(
           addBranchRulesItems.length - nodes.length,
         );
       });

@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'gon'
+require 'fogbugz'
 
 class ApplicationController < BaseActionController
   use Gitlab::Middleware::ActionControllerStaticContext
@@ -29,8 +30,6 @@ class ApplicationController < BaseActionController
   include StrongPaginationParams
   include Gitlab::HttpRouter::RuleContext
   include Gitlab::HttpRouter::RuleMetrics
-
-  around_action :set_current_ip_address
 
   before_action :authenticate_user!, except: [:route_not_found]
   before_action :set_current_organization
@@ -68,6 +67,10 @@ class ApplicationController < BaseActionController
     :bitbucket_server_import_enabled?, :fogbugz_import_enabled?,
     :git_import_enabled?, :gitlab_project_import_enabled?,
     :manifest_import_enabled?, :masked_page_url
+
+  def self.endpoint_id_for_action(action_name)
+    "#{name}##{action_name}"
+  end
 
   rescue_from Encoding::CompatibilityError do |exception|
     log_exception(exception)
@@ -185,6 +188,27 @@ class ApplicationController < BaseActionController
   end
   strong_memoize_attr :auth_user
 
+  # Devise defines current_user to be:
+  #
+  # def current_user
+  #   @current_user ||= warden.authenticate(scope: mapping)
+  # end
+  #
+  # That means whenever current_user is called and `@current_user` is
+  # nil, Warden will attempt to authenticate a user. To avoid
+  # reauthenticating anonymous users, we may need to invalidate
+  # the user.
+  def reset_auth_user!
+    return if strong_memoized?(:auth_user) && auth_user
+
+    # Controllers usually call auth_user first, but for some controllers
+    # authenticate_sessionless_user! is called after that. If we relied
+    # on the memoized auth_user, the value would always be nil for
+    # sessionless users.
+    clear_memoization(:auth_user)
+    auth_user
+  end
+
   def log_exception(exception)
     # At this point, the controller already exits set_current_context around
     # block. To maintain the context while handling error exception, we need to
@@ -262,10 +286,7 @@ class ApplicationController < BaseActionController
 
   def render_409(message = nil)
     respond_to do |format|
-      format.html do
-        render template: "errors/request_conflict", formats: :html, layout: "errors", status: :conflict,
-          locals: { message: message }
-      end
+      format.html { render template: "errors/request_conflict", formats: :html, layout: "errors", status: :conflict, locals: { message: message } }
       format.any { head :conflict }
     end
   end
@@ -314,8 +335,7 @@ class ApplicationController < BaseActionController
     return unless current_user && current_user.deactivated?
 
     sign_out current_user
-    flash[:alert] =
-      _("Your account has been deactivated by your administrator. Please log back in to reactivate your account.")
+    flash[:alert] = _("Your account has been deactivated by your administrator. Please log back in to reactivate your account.")
     redirect_to new_user_session_path
   end
 
@@ -356,10 +376,7 @@ class ApplicationController < BaseActionController
   end
 
   def configure_permitted_parameters
-    devise_parameter_sanitizer.permit(
-      :sign_in,
-      keys: [:username, :email, :password, :login, :remember_me, :otp_attempt]
-    )
+    devise_parameter_sanitizer.permit(:sign_in, keys: [:username, :email, :password, :login, :remember_me, :otp_attempt])
   end
 
   def hexdigest(string)
@@ -439,6 +456,13 @@ class ApplicationController < BaseActionController
     Gitlab::CurrentSettings.import_sources.include?('manifest')
   end
 
+  # U2F (universal 2nd factor) devices need a unique identifier for the application
+  # to perform authentication.
+  # https://developers.yubico.com/U2F/App_ID.html
+  def u2f_app_id
+    request.base_url
+  end
+
   def set_current_context(&block)
     # even though feature_category is pre-populated by
     # Gitlab::Middleware::ActionControllerStaticContext
@@ -456,10 +480,6 @@ class ApplicationController < BaseActionController
     yield
   ensure
     @current_context = Gitlab::ApplicationContext.current
-  end
-
-  def set_current_ip_address(&block)
-    ::Gitlab::IpAddressState.with(request.ip, &block) # rubocop: disable CodeReuse/ActiveRecord -- not an ActiveRecord model
   end
 
   def set_locale(&block)
@@ -541,11 +561,15 @@ class ApplicationController < BaseActionController
     auth_user if strong_memoized?(:auth_user)
   end
 
-  # Used by `set_current_organization` in BaseActionController
-  def organization_params
-    params.permit(
-      :controller, :namespace_id, :group_id, :id, :organization_path
-    )
+  def set_current_organization
+    return if ::Current.organization_assigned
+
+    ::Current.organization = Gitlab::Current::Organization.new(
+      params: params.permit(
+        :controller, :namespace_id, :group_id, :id, :organization_path
+      ),
+      user: current_user
+    ).organization
   end
 end
 

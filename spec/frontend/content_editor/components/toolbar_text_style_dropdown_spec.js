@@ -45,7 +45,7 @@ describe('content_editor/components/toolbar_text_style_dropdown', () => {
     TEXT_STYLE_DROPDOWN_ITEMS.forEach((textStyle, index) => {
       expect(findListbox().props('items').at(index).text).toContain(textStyle.label);
     });
-    expect(findListbox().props('items')).toHaveLength(TEXT_STYLE_DROPDOWN_ITEMS.length);
+    expect(findListbox().props('items').length).toBe(TEXT_STYLE_DROPDOWN_ITEMS.length);
   });
 
   describe('when there is an active item', () => {
@@ -70,10 +70,6 @@ describe('content_editor/components/toolbar_text_style_dropdown', () => {
     it('sets dropdown as enabled', () => {
       expect(findListbox().props('disabled')).toBe(false);
     });
-
-    it('sets the header text to "Text style"', () => {
-      expect(findListbox().props('headerText')).toBe('Text style');
-    });
   });
 
   describe('when there isn’t an active item', () => {
@@ -89,10 +85,6 @@ describe('content_editor/components/toolbar_text_style_dropdown', () => {
 
     it('sets dropdown toggle text to Text style', () => {
       expect(findListbox().props('toggleText')).toBe('Text style');
-    });
-
-    it('sets the header text to "Text style"', () => {
-      expect(findListbox().props('headerText')).toBe('Text style');
     });
   });
 

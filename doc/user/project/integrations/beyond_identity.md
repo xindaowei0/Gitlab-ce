@@ -2,32 +2,19 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Integrate GitLab with Beyond Identity to verify GPG keys added to user accounts.
-title: Beyond Identity
+description: "Integrate GitLab with Beyond Identity to verify GPG keys added to user accounts."
 ---
 
-{{< details >}}
+# Beyond Identity
 
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab Self-Managed, GitLab Dedicated
 
-{{< /details >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/431433) in GitLab 16.9.
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/431433) in GitLab 16.9.
-
-{{< /history >}}
-
-In GitLab, users can sign their commits after [adding a GPG key to their profile](../repository/signed_commits/gpg.md).
-The GitLab integration with [Beyond Identity](https://www.beyondidentity.com/) extends this feature.
-
-When configured, this integration uses Beyond Identity to validate any new GPG key that a user adds
-to their profile. Keys that do not pass validation are rejected, and the user must upload a new key.
-
-When a user pushes a signed commit to the GitLab instance, GitLab runs a pre-receive
-check to validate those commits against the GPG key stored in the user's profile.
-This ensures that only commits signed with validated keys are accepted.
+Configure GitLab to verify GPG keys issued by [Beyond Identity](https://www.beyondidentity.com/)
+added to a user profile.
 
 ## Set up the Beyond Identity integration for your instance
 
@@ -65,11 +52,7 @@ Web commits are accepted without a signature.
 
 ## Skip push check for service accounts
 
-{{< history >}}
-
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/454369) in GitLab 16.11.
-
-{{< /history >}}
 
 Prerequisites:
 
@@ -86,13 +69,9 @@ To skip the push check for [service accounts](../../profile/service_accounts.md)
 
 ## Exclude groups or projects from the Beyond Identity check
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/454372) in GitLab 17.0 [with a flag](../../../administration/feature_flags/_index.md) named `beyond_identity_exclusions`. Enabled by default.
-- Option to exclude groups [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/454372) in GitLab 17.1.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/457893) in GitLab 17.7. Feature flag `beyond_identity_exclusions` removed.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/454372) in GitLab 17.0 [with a flag](../../../administration/feature_flags.md) named `beyond_identity_exclusions`. Enabled by default.
+> - Ability to exclude groups [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/454372) in GitLab 17.1.
+> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/457893) in GitLab 17.7. Feature flag `beyond_identity_exclusions` removed.
 
 Prerequisites:
 

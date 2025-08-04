@@ -85,6 +85,10 @@ module BlobHelper
     !blob.stored_externally? && can_collaborate_with_project?(project)
   end
 
+  def leave_edit_message
+    _("Leave edit mode? All unsaved changes will be lost.")
+  end
+
   def editing_preview_title(filename)
     if Gitlab::MarkupHelper.previewable?(filename)
       _('Preview')
@@ -295,16 +299,13 @@ module BlobHelper
       user_id: current_user.present? ? current_user.to_global_id : '',
       target_branch: selected_branch,
       original_branch: ref,
-      escaped_ref: ActionDispatch::Journey::Router::Utils.escape_path(ref),
-      can_download_code: can?(current_user, :download_code, project).to_s,
-      full_name: project.name_with_namespace
+      can_download_code: can?(current_user, :download_code, project).to_s
     }
   end
 
   def vue_blob_header_app_data(project, blob, ref)
     {
       blob_path: blob.path,
-      is_binary: blob.binary?,
       breadcrumbs: breadcrumb_data_attributes,
       escaped_ref: ActionDispatch::Journey::Router::Utils.escape_path(ref),
       history_link: project_commits_path(project, ref),
@@ -313,8 +314,7 @@ module BlobHelper
       project_path: project.full_path,
       project_short_path: project.path,
       ref_type: @ref_type.to_s,
-      ref: ref,
-      root_ref: project.repository.root_ref
+      ref: ref
     }
   end
 
