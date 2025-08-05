@@ -51,16 +51,12 @@ module Observability
     def formatted_auth_tokens
       return {} unless observability_setting
 
-      begin
-        tokens = Observability::O11yToken.generate_tokens(observability_setting)
-      rescue StandardError => e
-        Gitlab::ErrorTracking.log_exception(e)
-        return {}
-      end
-
-      return {} if tokens.blank?
-
+      tokens = Observability::O11yToken.generate_tokens(observability_setting)
       tokens.transform_keys { |key| key.to_s.underscore }
+    rescue StandardError => e
+      Gitlab::ErrorTracking.log_exception(e)
+
+      {}
     end
   end
 end

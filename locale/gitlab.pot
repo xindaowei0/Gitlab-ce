@@ -43304,6 +43304,9 @@ msgstr ""
 msgid "Observability|Are you sure you want to delete the observability service settings? This action cannot be undone."
 msgstr ""
 
+msgid "Observability|Authentication failed. Please refresh the page."
+msgstr ""
+
 msgid "Observability|Configure your observability service connection settings."
 msgstr ""
 
@@ -43311,6 +43314,9 @@ msgid "Observability|Create issues from this page to view them as related items 
 msgstr ""
 
 msgid "Observability|Creates alerts automatically for Observability-related errors."
+msgstr ""
+
+msgid "Observability|Crypto API not available"
 msgstr ""
 
 msgid "Observability|Danger Zone"
@@ -43376,10 +43382,16 @@ msgstr ""
 msgid "Observability|Last 7 days"
 msgstr ""
 
-msgid "Observability|O11y Service Settings"
+msgid "Observability|Length must be a positive integer"
 msgstr ""
 
-msgid "Observability|Observability Dashboard"
+msgid "Observability|Loading metrics..."
+msgstr ""
+
+msgid "Observability|Message validation failed"
+msgstr ""
+
+msgid "Observability|O11y Service Settings"
 msgstr ""
 
 msgid "Observability|Observability Service Configuration"
@@ -43428,6 +43440,12 @@ msgid "Observability|User Email"
 msgstr ""
 
 msgid "Observability|View our %{documentation} for further instructions on how to use these features."
+msgstr ""
+
+msgid "Observability|allowedMessageType must be a non-empty string"
+msgstr ""
+
+msgid "Observability|allowedOrigin must be a non-empty string"
 msgstr ""
 
 msgid "Oct"
