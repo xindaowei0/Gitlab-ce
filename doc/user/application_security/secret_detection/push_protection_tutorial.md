@@ -30,7 +30,7 @@ This tutorial is adapted from the following GitLab Unfiltered videos:
 
 ## Before you begin
 
-Before you begin this tutorial make sure you have the following:
+Make sure you have the following before you complete this tutorial:
 
 - A GitLab Ultimate subscription.
 - A test project. You can use any project you like, but consider creating a test project specifically for this tutorial.
