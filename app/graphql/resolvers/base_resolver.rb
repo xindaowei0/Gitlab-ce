@@ -162,7 +162,7 @@ module Resolvers
     end
 
     def current_user
-      context[:current_user]
+      context.fetch(:current_user)
     end
 
     # Overridden in sub-classes (see .single, .last)
