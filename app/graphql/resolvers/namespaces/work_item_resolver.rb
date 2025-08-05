@@ -7,6 +7,11 @@ module Resolvers
 
       argument :iid, GraphQL::Types::String, required: true, description: 'IID of the work item.'
 
+      RECENT_SERVICES_MAP = {
+        'issue' => ::Gitlab::Search::RecentIssues,
+        'epic' => ::Gitlab::Search::RecentEpics
+      }.freeze
+
       def ready?(**args)
         return false if resource_parent.is_a?(Group) && !resource_parent.licensed_feature_available?(:epics)
 
@@ -14,10 +19,25 @@ module Resolvers
       end
 
       def resolve(iid:)
-        ::WorkItem.find_by_namespace_id_and_iid(resource_parent.id, iid)
+        work_item = ::WorkItem.find_by_namespace_id_and_iid(resource_parent.id, iid)
+
+        log_recent_view(work_item) if work_item && current_user
+
+        work_item
       end
 
       private
+
+      def log_recent_view(work_item)
+        base_type = work_item.work_item_type.base_type
+
+        return unless RECENT_SERVICES_MAP.key?(base_type)
+
+        service_class = RECENT_SERVICES_MAP[base_type]
+        return unless defined?(service_class)
+
+        service_class.new(user: current_user).log_view(work_item)
+      end
 
       def resource_parent
         # The namespace could have been loaded in batch by `BatchLoader`.
