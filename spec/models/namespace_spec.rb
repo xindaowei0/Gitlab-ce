@@ -1837,6 +1837,12 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
 
         it_behaves_like 'returns statistics'
       end
+
+      it 'is idempotent' do
+        statistics = described_class.with_statistics.with_statistics.order("storage_size DESC").first
+
+        expect(statistics.repository_size).to eq(111)
+      end
     end
 
     context 'without projects' do
