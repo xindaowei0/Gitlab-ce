@@ -519,10 +519,6 @@ p_ci_job_artifacts:
   - table: projects
     column: project_id
     on_delete: async_delete
-p_ci_job_definition_instances:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
 p_ci_job_definitions:
   - table: projects
     column: project_id
@@ -613,10 +609,6 @@ project_security_statistics:
     column: project_id
     on_delete: async_delete
 project_states:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-project_to_security_attributes:
   - table: projects
     column: project_id
     on_delete: async_delete

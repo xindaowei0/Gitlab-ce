@@ -9,7 +9,7 @@ title: Use Model Context Protocol with AI-native features
 {{< details >}}
 
 - Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+- Offering: GitLab.com
 - Available on [GitLab Duo with self-hosted models](../../../administration/gitlab_duo_self_hosted/_index.md): No
 - Model hosting options: GitLab-hosted
 - Status: Experiment
@@ -39,8 +39,6 @@ To use a feature with MCP:
 
 - Turn on MCP for your group.
 - Configure the MCP servers you want the feature to connect to.
-
-For a click-through demo, see [Duo Agent Platform - MCP integration](https://gitlab.navattic.com/mcp). <!-- Demo published on 2025-08-05 -->
 
 ## Prerequisites
 

@@ -347,7 +347,12 @@ constraints(::Constraints::ProjectUrlConstrainer.new) do
             get :search
           end
 
-          resources :deployments, only: [:index, :show]
+          resources :deployments, only: [:index, :show] do
+            member do
+              get :metrics
+              get :additional_metrics
+            end
+          end
         end
 
         resources :alert_management, only: [:index] do

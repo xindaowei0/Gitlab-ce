@@ -392,7 +392,7 @@ module Gitlab
       end
 
       def ai_reviewable?
-        diffable? && text?
+        diffable? && text? && !excluded?
       end
 
       def modified_file?
@@ -417,7 +417,15 @@ module Gitlab
         DiffViewer::Image.can_render?(self, verify_binary: !stored_externally?)
       end
 
+      def excluded?
+        Feature.enabled?(:use_duo_context_exclusion, repository.project) && file_excluded?
+      end
+
       private
+
+      def file_excluded?
+        ::Ai::FileExclusionService.new(@repository.project).execute([file_path]).payload.first[:excluded]
+      end
 
       def diffable_by_attribute?
         repository.attributes(file_path).fetch('diff', true)

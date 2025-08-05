@@ -756,17 +756,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     end
   end
 
-  describe '.unlocked' do
-    subject { described_class.unlocked }
-
-    let_it_be(:unlocked_pipeline) { create(:ci_pipeline, locked: :unlocked) }
-    let_it_be(:artifacts_locked_pipeline) { create(:ci_pipeline, locked: :artifacts_locked) }
-
-    it 'contains all unlocked pipelines' do
-      is_expected.to contain_exactly(unlocked_pipeline)
-    end
-  end
-
   describe '.with_pipeline_source' do
     subject { described_class.with_pipeline_source(source) }
 
@@ -3208,12 +3197,12 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
       subject(:latest_successful_for_refs) { described_class.latest_successful_for_refs(refs) }
 
       context 'when refs are specified' do
+        let(:refs) { %w[first_ref second_ref third_ref] }
+
         before do
           create(:ci_empty_pipeline, status: :success, ref: 'first_ref', sha: 'sha')
           create(:ci_empty_pipeline, status: :success, ref: 'second_ref', sha: 'sha')
         end
-
-        let(:refs) { %w[first_ref second_ref third_ref] }
 
         let!(:latest_successful_pipeline_for_first_ref) do
           create(:ci_empty_pipeline, status: :success, ref: 'first_ref', sha: 'sha')
