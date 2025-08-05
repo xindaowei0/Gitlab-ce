@@ -35,7 +35,7 @@ RSpec.shared_context 'GroupPolicy context' do
 
   let(:guest_permissions) do
     %i[
-      read_label read_group read_group_metadata read_namespace_via_membership read_group_activity
+      read_label read_group read_group_metadata upload_file read_namespace_via_membership read_group_activity
       read_group_issues read_group_boards read_group_labels read_group_milestones
       read_group_merge_requests
     ]
@@ -71,7 +71,6 @@ RSpec.shared_context 'GroupPolicy context' do
       create_custom_emoji
       create_package
       read_cluster
-      read_observability_portal
     ]
   end
 

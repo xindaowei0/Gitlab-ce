@@ -69,10 +69,13 @@ export default {
       return findHealthStatusWidget(this.workItem);
     },
     shouldRolledUpWeightBeVisible() {
-      return this.rolledUpWeight !== null;
+      return this.showRolledUpWeight && this.rolledUpWeight !== null;
     },
     showRolledUpProgress() {
       return this.rolledUpWeight && this.rolledUpCompletedWeight !== null;
+    },
+    showRolledUpWeight() {
+      return this.workItemWeight?.widgetDefinition?.rollUp;
     },
     rolledUpWeight() {
       return this.workItemWeight?.rolledUpWeight;

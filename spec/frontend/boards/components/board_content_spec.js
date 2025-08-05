@@ -84,7 +84,9 @@ describe('BoardContent', () => {
         fullPath: 'project-path',
       },
       stubs: {
-        BoardContentSidebar,
+        BoardContentSidebar: stubComponent(BoardContentSidebar, {
+          template: '<div></div>',
+        }),
         BoardDrawerWrapper: stubComponent(BoardDrawerWrapper, {
           template: `
             <div>

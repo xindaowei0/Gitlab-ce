@@ -48,6 +48,9 @@ default:
 .default-merge-request-variables: &default-merge-request-variables
   ADD_SLOW_TEST_NOTE_TO_MERGE_REQUEST: "true"
   CREATE_RAILS_TEST_FAILURE_ISSUES: "false"
+  FF_NETWORK_PER_BUILD: "true"
+  FF_TIMESTAMPS: "true"
+  FF_USE_FASTZIP: "true"
   NO_SOURCEMAPS: "true"
   GLCI_PUSH_RAILS_TEST_FAILURE_ISSUES_TO_GCS: "true"
 
@@ -207,8 +210,7 @@ workflow:
         GLCI_PUSH_RAILS_TEST_FAILURE_ISSUES_TO_GCS: "false"
 
 variables:
-  DEFAULT_PG_VERSION: "16" # default version is used to detect when job uses different postgres version
-  PG_VERSION: $DEFAULT_PG_VERSION
+  PG_VERSION: "16"
   DEFAULT_CI_IMAGE: "${REGISTRY_HOST}/${REGISTRY_GROUP}/gitlab-build-images/ci/${BUILD_OS}-${OS_VERSION}-slim-ruby-${RUBY_VERSION}-golang-${GO_VERSION}-node-${NODE_VERSION}-postgresql-${PG_VERSION}:rubygems-${RUBYGEMS_VERSION}-git-${GIT_VERSION}-lfs-${LFS_VERSION}-chrome-${CHROME_VERSION}-yarn-${YARN_VERSION}-graphicsmagick-${GRAPHICSMAGICK_VERSION}"
   DEFAULT_JOB_TAG: "gitlab-org"
   GITLAB_LARGE_RUNNER_OPTIONAL: "gitlab-org"  # overridden just in gitlab-org/gitlab
@@ -299,11 +301,6 @@ variables:
   CACHE_ASSETS_AS_PACKAGE: "true"
   REUSE_FRONTEND_FIXTURES_ENABLED: "true"
   SIMPLECOV: "true"
-
-  # Runner features
-  FF_NETWORK_PER_BUILD: "true"
-  FF_TIMESTAMPS: "true"
-  FF_USE_FASTZIP: "true"
 
 include:
   - local: .gitlab/ci/_skip.yml
