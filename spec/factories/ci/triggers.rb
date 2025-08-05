@@ -2,6 +2,7 @@
 
 FactoryBot.define do
   factory :ci_trigger_without_token, class: 'Ci::Trigger' do
+    project
     owner
 
     factory :ci_trigger do

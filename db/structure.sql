@@ -12610,7 +12610,8 @@ CREATE TABLE ci_triggers (
     token_encrypted text,
     encrypted_token bytea,
     encrypted_token_iv bytea,
-    CONSTRAINT check_4905e4c2cb CHECK ((char_length(token_encrypted) <= 255))
+    CONSTRAINT check_4905e4c2cb CHECK ((char_length(token_encrypted) <= 255)),
+    CONSTRAINT check_8120a40ce8 CHECK ((project_id IS NOT NULL))
 );
 
 CREATE SEQUENCE ci_triggers_id_seq
