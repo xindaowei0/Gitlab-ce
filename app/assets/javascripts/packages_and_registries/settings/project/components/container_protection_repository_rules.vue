@@ -136,12 +136,12 @@ export default {
       return this.isLoadingprotectionRules && !this.containsTableItems;
     },
     drawerTitle() {
-      return this.protectionRuleMutationItem
+      return this.mutationItem
         ? s__('ContainerRegistry|Edit protection rule')
         : s__('ContainerRegistry|Add protection rule');
     },
     toastMessage() {
-      return this.protectionRuleMutationItem
+      return this.mutationItem
         ? s__('ContainerRegistry|Protection rule updated.')
         : s__('ContainerRegistry|Protection rule created.');
     },
@@ -197,11 +197,11 @@ export default {
       this.refetchProtectionRules();
     },
     openEditFormDrawer(item) {
-      this.protectionRuleMutationItem = item;
+      this.mutationItem = item;
       this.showDrawer = true;
     },
     openNewFormDrawer() {
-      this.protectionRuleMutationItem = null;
+      this.mutationItem = null;
       this.showDrawer = true;
     },
     closeDrawer() {
@@ -361,7 +361,7 @@ export default {
           </template>
           <template #default>
             <container-protection-repository-rule-form
-              :rule="protectionRuleMutationItem"
+              :rule="mutationItem"
               @cancel="closeDrawer"
               @submit="handleSubmit"
             />

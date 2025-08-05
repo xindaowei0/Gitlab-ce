@@ -11,10 +11,9 @@ import BrandLogo from 'jh_else_ce/super_sidebar/components/brand_logo.vue';
 import MergeRequestMenu from '~/super_sidebar/components/merge_request_menu.vue';
 import OrganizationSwitcher from '~/super_sidebar/components/organization_switcher.vue';
 import UserBar from '~/super_sidebar/components/user_bar.vue';
-import { createMockDirective } from 'helpers/vue_mock_directive';
+import { createMockDirective, getBinding } from 'helpers/vue_mock_directive';
 import waitForPromises from 'helpers/wait_for_promises';
 import { userCounts } from '~/super_sidebar/user_counts_manager';
-import { fetchUserCounts } from '~/super_sidebar/user_counts_fetch';
 import { isLoggedIn } from '~/lib/utils/common_utils';
 import { stubComponent } from 'helpers/stub_component';
 import { defaultOrganization as currentOrganization } from 'jest/organizations/mock_data';
@@ -25,7 +24,6 @@ import {
   MOCK_SCOPED_SEARCH_OPTIONS,
 } from './global_search/mock_data';
 
-jest.mock('~/super_sidebar/user_counts_fetch');
 jest.mock('~/lib/utils/common_utils');
 
 describe('UserBar component', () => {
@@ -219,6 +217,11 @@ describe('UserBar component', () => {
       expect(findSearchButton().exists()).toBe(true);
     });
 
+    it('search button should have tooltip', () => {
+      const tooltip = getBinding(findSearchButton().element, 'gl-tooltip');
+      expect(tooltip.value).toBe(`Type <kbd>/</kbd> to search`);
+    });
+
     it('search button should have tracking', async () => {
       const { trackEventSpy } = bindInternalEventDocument(findSearchButton().element);
       await findSearchButton().vm.$emit('click');
@@ -232,6 +235,22 @@ describe('UserBar component', () => {
 
     it('should render search modal', () => {
       expect(findSearchModal().exists()).toBe(true);
+    });
+
+    describe('Search tooltip', () => {
+      it('should hide search tooltip when modal is shown', async () => {
+        findSearchModal().vm.$emit('shown');
+        await nextTick();
+        const tooltip = getBinding(findSearchButton().element, 'gl-tooltip');
+        expect(tooltip.value).toBe('');
+      });
+
+      it('should add search tooltip when modal is hidden', async () => {
+        findSearchModal().vm.$emit('hidden');
+        await nextTick();
+        const tooltip = getBinding(findSearchButton().element, 'gl-tooltip');
+        expect(tooltip.value).toBe(`Type <kbd>/</kbd> to search`);
+      });
     });
   });
 
@@ -326,36 +345,4 @@ describe('UserBar component', () => {
       });
     },
   );
-
-  describe('merge request counts', () => {
-    it('calls fetchUserCounts if merge requests count are null', () => {
-      createWrapper({
-        sidebarData: {
-          ...mockSidebarData,
-          user_counts: {
-            ...mockSidebarData.user_counts,
-            review_requested_merge_requests: null,
-            assigned_merge_requests: null,
-          },
-        },
-      });
-
-      expect(fetchUserCounts).toHaveBeenCalled();
-    });
-
-    it('does not call fetchUserCounts if merge requests count exist', () => {
-      createWrapper({
-        sidebarData: {
-          ...mockSidebarData,
-          user_counts: {
-            ...mockSidebarData.user_counts,
-            review_requested_merge_requests: 3,
-            assigned_merge_requests: 3,
-          },
-        },
-      });
-
-      expect(fetchUserCounts).not.toHaveBeenCalled();
-    });
-  });
 });

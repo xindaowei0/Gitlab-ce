@@ -96,7 +96,7 @@ To protect a branch for all the projects in a group:
 1. Select **Settings > Repository**.
 1. Expand **Protected branches**.
 1. Select **Add protected branch**.
-1. In the **Branch** text box, type the branch name or a [wildcard](#use-wildcard-rules) (`*`).
+1. In the **Branch** text box, type the branch name or a wildcard.
    Branch names and wildcards [are case-sensitive](_index.md#name-your-branch).
 1. From the **Allowed to merge** list, select a role that can merge into this branch.
 1. From the **Allowed to push and merge** list, select a role that can push to this branch.
@@ -126,7 +126,7 @@ To protect multiple branches at the same time:
 1. Select **Settings > Repository**.
 1. Expand **Protected branches**.
 1. Select **Add protected branch**.
-1. From the **Branch** dropdown list, type the branch name and a wildcard (`*`).
+1. From the **Branch** dropdown list, type the branch name and a wildcard.
    Branch names and wildcards [are case-sensitive](_index.md#name-your-branch). For example:
 
    | Wildcard protected branch | Matching branches                                      |
@@ -374,9 +374,9 @@ Thus, they can skip merge request approval rules, Code Owners included.
 The permission to merge or push to protected branches defines
 whether or not a user can run CI/CD pipelines and execute actions on jobs.
 
-Merge request pipelines run on the source branch or a merge request reference based on the source branch. A pipeline isn't created if the user doesn't have permission to merge or push to the source branch.
-
-When a merge request is between protected branches, [protected variables and runners are available to the pipeline](../../../../ci/pipelines/merge_request_pipelines.md#control-access-to-protected-variables-and-runners) if the user has permission to update both the source and target branches.
+Because [merge request pipelines](../../../../ci/pipelines/merge_request_pipelines.md) run on the source
+branch, a pipeline isn't created if the user opening a merge request does not have permission to merge
+or push to the source branch.
 
 See [Security on protected branches](../../../../ci/pipelines/_index.md#pipeline-security-on-protected-branches)
 for details about the pipelines security model.

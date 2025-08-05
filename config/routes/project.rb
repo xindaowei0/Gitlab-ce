@@ -123,6 +123,7 @@ constraints(::Constraints::ProjectUrlConstrainer.new) do
 
           resource :operations, only: [:show, :update] do
             member do
+              post :reset_alerting_token
               post :reset_pagerduty_token
             end
           end
@@ -347,7 +348,12 @@ constraints(::Constraints::ProjectUrlConstrainer.new) do
             get :search
           end
 
-          resources :deployments, only: [:index, :show]
+          resources :deployments, only: [:index, :show] do
+            member do
+              get :metrics
+              get :additional_metrics
+            end
+          end
         end
 
         resources :alert_management, only: [:index] do
