@@ -1,5 +1,5 @@
 #import "~/graphql_shared/fragments/page_info.fragment.graphql"
-#import "~/graphql_shared/fragments/group.fragment.graphql"
+#import "~/graphql_shared/fragments/group_fragment.fragment.graphql"
 
 query getOrganizationGroups(
   $id: OrganizationsOrganizationID!
@@ -21,7 +21,7 @@ query getOrganizationGroups(
       after: $after
     ) {
       nodes {
-        ...Group
+        ...GroupFragment
         organizationEditPath
       }
       pageInfo {

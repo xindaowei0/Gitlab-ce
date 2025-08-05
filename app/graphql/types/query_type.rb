@@ -77,7 +77,7 @@ module Types
       null: true,
       resolver: Resolvers::GroupResolver,
       description: "Find a group."
-    field :groups, Types::GroupType.connection_type,
+    field :groups, Types::Namespaces::GroupInterface.connection_type,
       null: true,
       resolver: Resolvers::GroupsResolver,
       description: "Find groups."

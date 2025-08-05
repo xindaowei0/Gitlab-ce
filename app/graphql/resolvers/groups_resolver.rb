@@ -5,7 +5,7 @@ module Resolvers
     include ResolvesGroups
     include Gitlab::Graphql::Authorize::AuthorizeResource
 
-    type Types::GroupType.connection_type, null: true
+    type Types::Namespaces::GroupInterface.connection_type, null: true
 
     argument :ids, [GraphQL::Types::ID],
       required: false,

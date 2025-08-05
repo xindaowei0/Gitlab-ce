@@ -1,0 +1,34 @@
+fragment GroupFragment on GroupInterface {
+  id
+  avatarUrl
+  name
+  fullName
+  fullPath
+  userPermissions {
+    canLeave
+    removeGroup
+    viewEditPage
+    adminAllResources @gl_introduced(version: "18.3.0")
+  }
+  ... on Group {
+    parent {
+      id
+    }
+    webUrl
+    descriptionHtml
+    descendantGroupsCount
+    projectsCount
+    groupMembersCount
+    visibility
+    createdAt
+    updatedAt
+    maxAccessLevel {
+      integerValue
+    }
+    isLinkedToSubscription
+    markedForDeletion
+    isSelfDeletionInProgress
+    isSelfDeletionScheduled
+    permanentDeletionDate
+  }
+}

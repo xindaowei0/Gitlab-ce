@@ -1035,9 +1035,14 @@ class Project < ApplicationRecord
       where(
         'EXISTS (?) OR projects.visibility_level IN (?)',
         user.authorizations_for_projects(min_access_level: min_access_level),
-        Gitlab::VisibilityLevel.levels_for_user(user)
+        self.visibility_levels_for_user(user)
       )
     end
+  end
+
+  # Overridden in EE
+  def self.visibility_levels_for_user(user)
+    Gitlab::VisibilityLevel.levels_for_user(user)
   end
 
   # Define two instance methods:

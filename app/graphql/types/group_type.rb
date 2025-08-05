@@ -8,77 +8,18 @@ module Types
 
     implements ::Types::Namespaces::GroupInterface
 
-    connection_type_class Types::CountableConnectionType
-
     authorize :read_group
 
     expose_permissions Types::PermissionTypes::Group
-
-    field :web_url,
-      type: GraphQL::Types::String,
-      null: false,
-      description: 'Web URL of the group.'
-
-    field :organization_edit_path, GraphQL::Types::String,
-      null: true,
-      description: 'Path for editing group at the organization level.',
-      experiment: { milestone: '17.1' }
-
-    field :avatar_url,
-      type: GraphQL::Types::String,
-      null: true,
-      description: 'Avatar URL of the group.'
-
-    field :created_at, Types::TimeType,
-      null: true,
-      description: 'Timestamp of the group creation.'
-
-    field :updated_at, Types::TimeType,
-      null: true,
-      description: 'Timestamp of when the group was last updated.'
-
-    field :custom_emoji,
-      type: Types::CustomEmojiType.connection_type,
-      null: true,
-      resolver: Resolvers::CustomEmojiResolver,
-      description: 'Custom emoji in this namespace.'
-
-    field :share_with_group_lock,
-      type: GraphQL::Types::Boolean,
-      null: true,
-      description: 'Indicates if sharing a project with another group within the group is prevented.'
-
-    field :project_creation_level,
-      type: GraphQL::Types::String,
-      null: true,
-      method: :project_creation_level_str,
-      description: 'Permission level required to create projects in the group.'
-
-    field :subgroup_creation_level,
-      type: GraphQL::Types::String,
-      null: true,
-      method: :subgroup_creation_level_str,
-      description: 'Permission level required to create subgroups within the group.'
-
-    field :require_two_factor_authentication,
-      type: GraphQL::Types::Boolean,
-      null: true,
-      description: 'Indicates if all users in the group are required to set up two-factor authentication.'
-
-    field :two_factor_grace_period,
-      type: GraphQL::Types::Int,
-      null: true,
-      description: 'Time before two-factor authentication is enforced.'
-
-    field :auto_devops_enabled,
-      type: GraphQL::Types::Boolean,
-      null: true,
-      description: 'Indicates whether Auto DevOps is enabled for all projects within the group.'
 
     field :emails_disabled,
       type: GraphQL::Types::Boolean,
       null: true,
       description: 'Indicates if a group has email notifications disabled.'
+    field :web_url,
+      type: GraphQL::Types::String,
+      null: false,
+      description: 'Web URL of the group.'
 
     field :emails_enabled,
       type: GraphQL::Types::Boolean,

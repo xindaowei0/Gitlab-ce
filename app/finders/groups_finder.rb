@@ -61,7 +61,7 @@ class GroupsFinder < UnionFinder
   def all_groups
     return [owned_groups] if params[:owned]
     return [groups_with_min_access_level] if min_access_level?
-    return [Group.all] if current_user&.can_read_all_resources? && all_available?
+    return [Group.all] if can_read_all_groups? && all_available?
 
     groups = [
       authorized_groups,
@@ -190,6 +190,11 @@ class GroupsFinder < UnionFinder
 
   def include_public_groups?
     current_user.nil? || all_available?
+  end
+
+  # Overridden in EE
+  def can_read_all_groups?
+    current_user&.can_read_all_resources?
   end
 
   def all_available?
