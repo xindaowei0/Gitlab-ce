@@ -190,10 +190,7 @@ export const TOGGLE_MARKDOWN_PREVIEW = {
   // However, this particular shortcut has been in place since before the `mod` key was available.
   // We've chosen to leave this implemented as-is for the time being to avoid breaking people's workflows.
   // See discussion in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/45308#note_527490548.
-  // Update 2025-07-17: Adding `alt` version to fix an issue in Windows
-  // This new combination is compatible across Mac, Linux and Windows.
-  // See https://gitlab.com/gitlab-org/gitlab/-/issues/17600#note_2633177789
-  defaultKeys: ['ctrl+shift+p', 'command+shift+p', 'alt+shift+p'],
+  defaultKeys: ['ctrl+shift+p', 'command+shift+p'],
 };
 
 /**
@@ -460,19 +457,19 @@ export const MR_GO_TO_FILE = {
   customizable: false,
 };
 
-export const MR_FOCUS_FILE_BROWSER = {
-  id: 'mergeRequests.focusFileBrowser',
-  description: __('Focus file browser'),
+export const MR_TOGGLE_FILE_BROWSER_DEPRECATED = {
+  id: 'mergeRequests.toggleFileBrowserDeprecated',
+  description: __('Toggle file browser'),
   defaultKeys: ['f'],
   customizable: false,
-  // there's no filtered search on the page, instead we focus the file browser search manually
+  // TODO: remap https://gitlab.com/gitlab-org/gitlab/-/issues/533312#note_2433282146
   overrideGlobalHotkey: true,
 };
 
 export const MR_TOGGLE_FILE_BROWSER = {
   id: 'mergeRequests.toggleFileBrowser',
   description: __('Toggle file browser'),
-  defaultKeys: ['shift+f'],
+  defaultKeys: ['mod+b'],
   customizable: false,
 };
 
@@ -720,7 +717,6 @@ const MR_SHORTCUTS_GROUP = {
     MR_NEXT_UNRESOLVED_DISCUSSION,
     MR_PREVIOUS_UNRESOLVED_DISCUSSION,
     MR_COPY_SOURCE_BRANCH_NAME,
-    MR_FOCUS_FILE_BROWSER,
     MR_TOGGLE_FILE_BROWSER,
     MR_ADD_TO_REVIEW,
     MR_ADD_COMMENT_NOW,

@@ -163,8 +163,6 @@ module Ci
     has_many :latest_builds_report_results, through: :latest_builds, source: :report_results
     has_many :pipeline_artifacts, class_name: 'Ci::PipelineArtifact', inverse_of: :pipeline, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
 
-    has_many :job_environments, class_name: 'Environments::Job', inverse_of: :pipeline
-
     accepts_nested_attributes_for :variables, reject_if: :persisted?
 
     delegate :full_path, to: :project, prefix: true
@@ -352,9 +350,10 @@ module Ci
         end
       end
 
-      after_transition any => ::Ci::Pipeline.completed_with_manual_statuses do |pipeline|
+      after_transition any => ::Ci::Pipeline.completed_statuses do |pipeline|
         pipeline.run_after_commit do
           ::Ci::PipelineArtifacts::CoverageReportWorker.perform_async(pipeline.id)
+          ::Ci::PipelineArtifacts::CreateQualityReportWorker.perform_async(pipeline.id)
         end
       end
 
@@ -368,7 +367,6 @@ module Ci
 
       after_transition any => ::Ci::Pipeline.completed_statuses do |pipeline|
         pipeline.run_after_commit do
-          ::Ci::PipelineArtifacts::CreateQualityReportWorker.perform_async(pipeline.id)
           ::Ci::TestFailureHistoryService.new(pipeline).async.perform_if_needed # rubocop: disable CodeReuse/ServiceClass
         end
       end
@@ -464,7 +462,6 @@ module Ci
     scope :with_pipeline_source, ->(source) { where(source: source) }
     scope :preload_pipeline_metadata, -> { preload(:pipeline_metadata) }
     scope :not_ref_protected, -> { where("#{quoted_table_name}.protected IS NOT true") }
-    scope :unlocked, -> { where(locked: :unlocked) }
 
     scope :outside_pipeline_family, ->(pipeline) do
       where.not(id: pipeline.same_family_pipeline_ids)
@@ -1103,6 +1100,10 @@ module Ci
       object_hierarchy(project_condition: :same).descendants
     end
 
+    def self_and_project_descendants_complete?
+      self_and_project_descendants.all?(&:complete?)
+    end
+
     # Follow the parent-child relationships and return the top-level parent
     def root_ancestor
       return self unless child?
@@ -1295,7 +1296,11 @@ module Ci
     end
 
     def has_exposed_artifacts?
-      complete? && builds.latest.any_with_exposed_artifacts?
+      if Feature.enabled?(:ci_stop_using_has_exposed_artifacts_metadata_col, project)
+        complete? && builds.latest.any_with_exposed_artifacts?
+      else
+        complete? && builds.latest.with_exposed_artifacts.exists?
+      end
     end
 
     def has_erasable_artifacts?
@@ -1616,10 +1621,7 @@ module Ci
     end
 
     def protected_for_merge_request?
-      # we do not allow exposing protected variables to merge request pipelines that run against source branches and not merge request refs
-      # see https://gitlab.com/gitlab-org/gitlab/-/merge_requests/196304#note_2611964312
-
-      return false unless merge_request? && merge_request_ref?
+      return false unless merge_request?
       return false unless project.protect_merge_request_pipelines?
 
       # Exposing protected variables to MR Pipelines is explicitly prohibited for cross-project MRs

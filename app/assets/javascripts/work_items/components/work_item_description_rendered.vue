@@ -219,9 +219,7 @@ export default {
       return container.firstChild;
     },
     initCheckboxes() {
-      this.checkboxes = this.$el.querySelectorAll(
-        '.task-list-item-checkbox:not([data-inapplicable])',
-      );
+      this.checkboxes = this.$el.querySelectorAll('.task-list-item-checkbox');
 
       // enable boxes, disabled by default in markdown
       this.disableCheckboxes(false);
@@ -361,7 +359,7 @@ export default {
     <div
       v-else
       ref="description"
-      class="js-work-item-description work-item-description description md gl-relative gl-overflow-y-hidden gl-clearfix"
+      class="js-work-item-description work-item-description description md gl-relative gl-clearfix"
     >
       <div
         ref="gfm-content"

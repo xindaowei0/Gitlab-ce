@@ -169,9 +169,7 @@ docs-lint deprecations-and-removals:
     - .default-before_script
     - .docs:rules:deprecations-and-removals
   stage: lint
-  needs:
-    - job: cache:ruby-gems
-      optional: true
+  needs: []
   script:
     - |
       function docs_lint_deprecations_and_removals() {

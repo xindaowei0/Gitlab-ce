@@ -8,12 +8,11 @@ export const setupIdeContainer = (baseEl) => {
   const element = document.createElement('div');
   element.id = baseEl.getAttribute('id');
   element.classList.add(
-    'gl-flex',
+    'gl-hidden',
     'gl-justify-center',
     'gl-items-center',
     'gl-relative',
     'gl-h-full',
-    'gl-invisible',
   );
 
   baseEl.insertAdjacentElement('afterend', element);
@@ -21,7 +20,8 @@ export const setupIdeContainer = (baseEl) => {
   return {
     element,
     show() {
-      element.classList.remove('gl-invisible');
+      element.classList.add('gl-flex');
+      element.classList.remove('gl-hidden');
       baseEl.remove();
     },
   };
