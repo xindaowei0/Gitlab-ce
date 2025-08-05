@@ -2,7 +2,7 @@
 stage: Create
 group: Import
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: "Use the GitLab REST API for programmatic interaction with GitLab. Includes requests, rate limits, pagination, encoding, versioning, and response handling."
+description: Programmatic interaction with GitLab.
 title: REST API
 ---
 
@@ -256,7 +256,7 @@ In boolean arguments, you should only set `true` or `false` values (not `null`).
 {{< /history >}}
 
 After [path changes](../../user/project/repository/_index.md#repository-path-changes) the
-REST API might respond with a message noting that the endpoint has moved. When this happens, use
+REST API might respond with a message noting that the endpoint has moved. When this happens, used
 the endpoint specified in the `Location` header.
 
 Example of a project moved to a different path:

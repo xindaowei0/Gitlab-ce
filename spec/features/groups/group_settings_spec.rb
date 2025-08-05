@@ -6,10 +6,11 @@ RSpec.describe 'Edit group settings', feature_category: :groups_and_projects do
   include Spec::Support::Helpers::ModalHelpers
   include Features::WebIdeSpecHelpers
 
-  let_it_be(:user) { create(:user) }
-  let_it_be_with_reload(:group) { create(:group, path: 'foo', owners: [user]) }
+  let(:user)  { create(:user) }
+  let(:group) { create(:group, path: 'foo') }
 
   before do
+    group.add_owner(user)
     sign_in(user)
   end
 
@@ -247,6 +248,8 @@ RSpec.describe 'Edit group settings', feature_category: :groups_and_projects do
   end
 
   describe 'group README', :js do
+    let_it_be(:group) { create(:group) }
+
     context 'with gitlab-profile project and README.md' do
       let_it_be(:project) { create(:project, :readme, namespace: group) }
 
@@ -305,68 +308,6 @@ RSpec.describe 'Edit group settings', feature_category: :groups_and_projects do
     end
   end
 
-  describe 'archive', :js do
-    let_it_be_with_reload(:ancestor) { group }
-    let_it_be_with_reload(:subgroup) { create(:group, parent: ancestor) }
-
-    shared_examples 'does not render archive settings when `archive_group` flag is disabled' do
-      before do
-        stub_feature_flags(archive_group: false)
-
-        visit edit_group_path(subgroup)
-      end
-
-      specify { expect(page).not_to have_button(s_('GroupProjectArchiveSettings|Archive')) }
-      specify { expect(page).not_to have_button(s_('GroupProjectUnarchiveSettings|Unarchive')) }
-    end
-
-    context 'when group is archived',
-      skip: 'Returns a 404 in CE due to a bug: https://gitlab.com/gitlab-org/gitlab/-/issues/558811' do
-      before do
-        subgroup.archive
-
-        visit edit_group_path(subgroup)
-      end
-
-      it 'can unarchive group', :aggregate_failures do
-        click_button s_('GroupProjectUnarchiveSettings|Unarchive')
-
-        expect(page).to have_current_path(group_path(subgroup))
-        expect(subgroup.reload.archived).to be(false)
-      end
-
-      it_behaves_like 'does not render archive settings when `archive_group` flag is disabled'
-    end
-
-    context 'when ancestor is archived' do
-      before do
-        ancestor.archive
-
-        visit edit_group_path(subgroup)
-      end
-
-      it 'cannot archive or unarchive group', :aggregate_failures do
-        expect(page).not_to have_button(s_('GroupProjectArchiveSettings|Archive'))
-        expect(page).not_to have_button(s_('GroupProjectUnarchiveSettings|Unarchive'))
-      end
-    end
-
-    context 'when group and parent is not archived' do
-      before do
-        visit edit_group_path(subgroup)
-      end
-
-      it 'can archive group', :aggregate_failures do
-        click_button s_('GroupProjectArchiveSettings|Archive')
-
-        expect(page).to have_current_path(group_path(subgroup))
-        expect(subgroup.reload.archived).to be(true)
-      end
-
-      it_behaves_like 'does not render archive settings when `archive_group` flag is disabled'
-    end
-  end
-
   describe 'delayed project deletion' do
     let(:form_group_selector) { '[data-testid="delayed-project-removal-form-group"]' }
 
@@ -398,7 +339,7 @@ RSpec.describe 'Edit group settings', feature_category: :groups_and_projects do
   end
 
   describe 'update pages access control' do
-    let_it_be(:group) { create(:group, owners: [user]) }
+    let_it_be(:group) { create(:group) }
     let_it_be(:project) { create(:project, :pages_published, namespace: group, pages_access_level: ProjectFeature::PUBLIC) }
 
     before do

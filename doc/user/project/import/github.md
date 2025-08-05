@@ -294,7 +294,7 @@ of mapping user contributions for GitLab.com and GitLab Self-Managed.
 ### Old method of user contribution mapping
 
 You can use the old user contribution mapping method for imports to GitLab Self-Managed and GitLab Dedicated instances.
-To use this method, `github_user_mapping` must be disabled.
+To use this method, `importer_user_mapping` and `github_user_mapping` must be disabled.
 For imports to GitLab.com, you must
 use the [improved method](_index.md#user-contribution-and-membership-mapping) instead.
 
@@ -332,7 +332,7 @@ Mirroring does not sync any new or updated pull requests from your GitHub projec
 
 {{< /alert >}}
 
-## Improve the speed of imports on GitLab Self-Managed instances
+## Improve the speed of imports on self-managed instances
 
 Administrator access on the GitLab server is required for these steps.
 

@@ -285,7 +285,7 @@ For more information on:
 
 {{< tab title="Self-compiled (source)" >}}
 
-1. Make sure GitLab is [configured with HTTPS](../install/self_compiled/_index.md#using-https).
+1. Make sure GitLab is [configured with HTTPS](../install/installation.md#using-https).
 1. Configure the [common settings](omniauth.md#configure-common-settings)
    to add `saml` as a single sign-on provider. This enables Just-In-Time
    account provisioning for users who do not have an existing GitLab account.
@@ -3088,14 +3088,8 @@ This makes the key file one long string with no line feeds.
                idp_sso_target_url: 'https://login.example.com/idp',
                issuer: 'https://gitlab.example.com',
                name_identifier_format: 'urn:oasis:names:tc:SAML:2.0:nameid-format:persistent',
-               certificate:|
-               -----BEGIN CERTIFICATE-----
-               <redacted>
-               -----END CERTIFICATE-----,
-               private_key:|
-               -----BEGIN PRIVATE KEY-----
-               <redacted>
-               -----END PRIVATE KEY-----
+               certificate: '-----BEGIN CERTIFICATE-----\n<redacted>\n-----END CERTIFICATE-----',
+               private_key: '-----BEGIN PRIVATE KEY-----\n<redacted>\n-----END PRIVATE KEY-----'
        }
      }
    ]
@@ -3125,14 +3119,8 @@ This makes the key file one long string with no line feeds.
      idp_sso_target_url: 'https://login.example.com/idp'
      issuer: 'https://gitlab.example.com'
      name_identifier_format: 'urn:oasis:names:tc:SAML:2.0:nameid-format:persistent'
-     certificate:|
-     -----BEGIN CERTIFICATE-----
-     <redacted>
-     ----END CERTIFICATE-----,
-     private_key:|
-     -----BEGIN PRIVATE KEY-----
-     <redacted>
-     -----END PRIVATE KEY-----
+     certificate: '-----BEGIN CERTIFICATE-----\n<redacted>\n-----END CERTIFICATE-----'
+     private_key: '-----BEGIN PRIVATE KEY-----\n<redacted>\n-----END PRIVATE KEY-----'
    ```
 
 1. Create the Kubernetes Secret:
@@ -3186,14 +3174,8 @@ This makes the key file one long string with no line feeds.
                         idp_sso_target_url: 'https://login.example.com/idp',
                         issuer: 'https://gitlab.example.com',
                         name_identifier_format: 'urn:oasis:names:tc:SAML:2.0:nameid-format:persistent',
-                        certificate:|
-                        -----BEGIN CERTIFICATE-----
-                        <redacted>
-                        -----END CERTIFICATE-----,
-                        private_key:|
-                        -----BEGIN PRIVATE KEY-----
-                        <redacted>
-                        -----END PRIVATE KEY-----
+                        certificate: '-----BEGIN CERTIFICATE-----\n<redacted>\n-----END CERTIFICATE-----',
+                        private_key: '-----BEGIN PRIVATE KEY-----\n<redacted>\n-----END PRIVATE KEY-----'
                 }
               }
            ]
@@ -3575,7 +3557,7 @@ To configure group SAML SSO:
 
 {{< tab title="Self-compiled (source)" >}}
 
-1. Make sure GitLab is [configured with HTTPS](../install/self_compiled/_index.md#using-https).
+1. Make sure GitLab is [configured with HTTPS](../install/installation.md#using-https).
 1. Edit `/home/git/gitlab/config/gitlab.yml` to enable OmniAuth and the `group_saml` provider:
 
    ```yaml

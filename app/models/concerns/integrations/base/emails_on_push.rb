@@ -10,7 +10,7 @@ module Integrations
 
       class_methods do
         def valid_recipients(recipients)
-          recipients.delete('<>').split.grep(Devise.email_regexp).uniq(&:downcase)
+          recipients.split.grep(Devise.email_regexp).uniq(&:downcase)
         end
 
         def title
