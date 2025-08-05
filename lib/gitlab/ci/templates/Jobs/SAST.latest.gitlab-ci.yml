@@ -45,19 +45,7 @@ sast:
 
 .gitlab-advanced-sast-exist-rules:
   exists:
-    - '**/*.py'
-    - '**/*.go'
-    - '**/*.java'
-    - '**/*.jsp'
-    - '**/*.js'
-    - '**/*.jsx'
-    - '**/*.ts'
-    - '**/*.tsx'
-    - '**/*.cjs'
-    - '**/*.mjs'
-    - '**/*.cs'
-    - '**/*.rb'
-    - '**/*.php'
+    - '**/{*.py,*.go,*.java,*.jsp,*.js,*.jsx,*.ts,*.tsx,*.cjs,*.mjs,*.cs,*.rb,*.php}'
 
 gitlab-advanced-sast:
   extends: .sast-analyzer
@@ -164,58 +152,11 @@ pmd-apex-sast:
 
 .semgrep-exist-rules:
   exists:
-    - '**/*.py'
-    - '**/*.js'
-    - '**/*.jsx'
-    - '**/*.ts'
-    - '**/*.tsx'
-    - '**/*.cjs'
-    - '**/*.mjs'
-    - '**/*.c'
-    - '**/*.cc'
-    - '**/*.cpp'
-    - '**/*.c++'
-    - '**/*.cp'
-    - '**/*.cxx'
-    - '**/*.h'
-    - '**/*.hpp'
-    - '**/*.go'
-    - '**/*.java'
-    - '**/*.cs'
-    - '**/*.scala'
-    - '**/*.sc'
-    - '**/*.php'
-    - '**/*.swift'
-    - '**/*.m'
-    - '**/*.rb'
-    - '**/*.kt'
-    - '**/*.properties'
-    - '**/application*.yml'
-    - '**/bootstrap*.yml'
-    - '**/application*.yaml'
-    - '**/bootstrap*.yaml'
+    - '**/{*.py,*.js,*.jsx,*.ts,*.tsx,*.cjs,*.mjs,*.c,*.cc,*.cpp,*.c++,*.cp,*.cxx,*.h,*.hpp,*.go,*.java,*.cs,*.scala,*.sc,*.php,*.swift,*.m,*.rb,*.kt,*.properties,application*.yml,bootstrap*.yml,application*.yaml,bootstrap*.yaml}'
 
 .semgrep-with-advanced-sast-exist-rules:
   exists:
-    - '**/*.c'
-    - '**/*.cc'
-    - '**/*.cpp'
-    - '**/*.c++'
-    - '**/*.cp'
-    - '**/*.cxx'
-    - '**/*.h'
-    - '**/*.hpp'
-    - '**/*.scala'
-    - '**/*.sc'
-    - '**/*.php'
-    - '**/*.swift'
-    - '**/*.m'
-    - '**/*.kt'
-    - '**/*.properties'
-    - '**/application*.yml'
-    - '**/bootstrap*.yml'
-    - '**/application*.yaml'
-    - '**/bootstrap*.yaml'
+    - '**/{*.c,*.cc,*.cpp,*.c++,*.cp,*.cxx,*.h,*.hpp,*.scala,*.sc,*.php,*.swift,*.m,*.kt,*.properties,application*.yml,bootstrap*.yml,application*.yaml,bootstrap*.yaml}'
 
 semgrep-sast:
   extends: .sast-analyzer
