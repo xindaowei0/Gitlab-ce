@@ -101,6 +101,11 @@ and IRAP Top Secret.
 
 ### IRAP Official
 
+The following table lists the requirements supported by GitLab for IRAP Official and the controls for the requirements.
+You can use the
+[`irap_official.json` template](https://gitlab.com/gitlab-org/software-supply-chain-security/compliance/engineering/compliance-adherence-templates/-/blob/main/irap_official.json?ref_type=heads)
+to create a compliance framework for this standard.
+
 | IRAP Official requirement                                 | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Supported controls |
 |:----------------------------------------------------------|:------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:-------------------|
 | ISM-0402 Application security testing                     | Applications are comprehensively tested for vulnerabilities, using static application security testing and dynamic application security testing, prior to their initial release and any subsequent releases.                                                                                                                                                                                                                                                | <ul><li>SAST running</li><li>DAST running</li></ul> |
@@ -115,6 +120,11 @@ and IRAP Top Secret.
 | ISM-1875 Protecting credentials                           | Networks are scanned at least monthly to identify any credentials that are being stored in the clear.                                                                                                                                                                                                                                                                                                                                                       | <ul><li>Secret detection running</li></ul> |
 
 ### IRAP Protected
+
+The following table lists the requirements supported by GitLab for IRAP Protected and the controls for the requirements.
+You can use the
+[`irap_protected.json` template](https://gitlab.com/gitlab-org/software-supply-chain-security/compliance/engineering/compliance-adherence-templates/-/blob/main/irap_protected.json?ref_type=heads)
+to create a compliance framework for this standard.
 
 | IRAP Protected requirement                                | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Supported controls |
 |:----------------------------------------------------------|:------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:-------------------|
@@ -131,6 +141,11 @@ and IRAP Top Secret.
 
 ### IRAP Secret
 
+The following table lists the requirements supported by GitLab for IRAP Secret and the controls for the requirements.
+You can use the
+[`irap_secret.json` template](https://gitlab.com/gitlab-org/software-supply-chain-security/compliance/engineering/compliance-adherence-templates/-/blob/main/irap_secret.json?ref_type=heads)
+to create a compliance framework for this standard.
+
 | IRAP Secret requirement                                   | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Supported controls |
 |:----------------------------------------------------------|:------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:-------------------|
 | ISM-0402 Application security testing                     | Applications are comprehensively tested for vulnerabilities, using static application security testing and dynamic application security testing, prior to their initial release and any subsequent releases.                                                                                                                                                                                                                                                | <ul><li>SAST running</li><li>DAST running</li></ul> |
@@ -145,6 +160,11 @@ and IRAP Top Secret.
 | ISM-1875 Protecting credentials                           | Networks are scanned at least monthly to identify any credentials that are being stored in the clear.                                                                                                                                                                                                                                                                                                                                                       | <ul><li>Secret detection running</li></ul> |
 
 ### IRAP Top Secret
+
+The following table lists the requirements supported by GitLab for IRAP Top Secret and the controls for the requirements.
+You can use the
+[`irap_top_secret.json` template](https://gitlab.com/gitlab-org/software-supply-chain-security/compliance/engineering/compliance-adherence-templates/-/blob/main/irap_top_secret.json?ref_type=heads)
+to create a compliance framework for this standard.
 
 | IRAP Top Secret requirement                               | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Supported controls |
 |:----------------------------------------------------------|:------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:-------------------|
@@ -184,12 +204,15 @@ ISO 27001 is an internationally recognized standard that provides a framework fo
 Information Security Management System (ISMS).
 
 The following table lists the requirements supported by GitLab for ISO 27001 and the controls for the requirements.
+You can use the
+[`iso_27001:2022.json` template](https://gitlab.com/gitlab-org/software-supply-chain-security/compliance/engineering/compliance-adherence-templates/-/blob/main/iso_27001:2022.json?ref_type=heads)
+to create a compliance framework for this standard.
 
 | ISO 27001 requirement                               | Description                                                                                                                                                                                                  | Supported controls |
 |:----------------------------------------------------|:-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:-------------------|
 | 5.3 Segregation of duties                           | Conflicting duties and conflicting areas of responsibility shall be segregated.                                                                                                                              | <ul><li>At least two approvals</li><li>Author approved merge request is forbidden</li><li>Committers approved merge request is forbidden</li><li>Merge requests approval rules prevent editing</li></ul> |
 | 5.17 Authentication information                     | Allocation and management of authentication information should be controlled by a management process, including advising personnel on the appropriate handling of authentication information.                | <ul><li>Secret detection running</li></ul> |
-| 5.18 Access rights                                  | Access rights to information and other associated assets should be provisioned, reviewed, modified, and removed in accordance with the organization's topic-specific policy on and rules for access control. | <ul><li>At least two approvals</li><li>Author approved merge request is forbidden</li><li>Committers approved merge request is forbidden</li><li>Merge requests approval rules prevent editing</li></ul> |
+| 5.18 Access rights                                  | Access rights to information and other associated assets should be provisioned, reviewed, modified and removed in accordance with the organization's topic-specific policy on and rules for access control.  | <ul><li>At least two approvals</li><li>Author approved merge request is forbidden</li><li>Committers approved merge request is forbidden</li><li>Merge requests approval rules prevent editing</li></ul> |
 | 5.32 Intellectual property rights                   | The organization should implement appropriate procedures to protect intellectual property rights.                                                                                                            | <ul><li>License compliance running</li></ul> |
 | 8.4 Access to source code                           | Read and write access to source code, development tools and software libraries shall be appropriately managed.                                                                                               | <ul><li>Default branch protected</li></ul> |
 | 8.8 Management of technical vulnerabilities         | Information about technical vulnerabilities of information systems in use shall be obtained, the organization's exposure to such vulnerabilities shall be evaluated and appropriate measures shall be taken. | <ul><li>Dependency scanning running</li><li>Container scanning running</li><li>SAST running</li><li>DAST running</li><li>API security running</li><li>Fuzz testing running</li></ul> |
