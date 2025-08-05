@@ -2,7 +2,7 @@
 
 module Groups
   module Observability
-    class O11yServiceSettingsController < ApplicationController
+    class O11yServiceSettingsController < Groups::ApplicationController
       include Gitlab::Utils::StrongMemoize
 
       before_action :authenticate_user!

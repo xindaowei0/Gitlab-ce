@@ -28,7 +28,8 @@ module Gitlab
             target_column: config['target_column'],
             target_value: config['target_value'],
             delete_limit: config['delete_limit'],
-            conditions: conditions
+            conditions: conditions,
+            worker_class: (config['worker_class'] || '::LooseForeignKeys::CleanupWorker').constantize
           }
         )
       end
