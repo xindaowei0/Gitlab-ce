@@ -1951,9 +1951,6 @@ msgstr ""
 msgid ".git-blame-ignore-revs is not a file"
 msgstr ""
 
-msgid ".gitlab-ci.yml with aliases/anchors is not supported. Please change the CI configuration manually."
-msgstr ""
-
 msgid "/"
 msgstr ""
 
@@ -3618,6 +3615,12 @@ msgstr ""
 msgid "Achievements|Avatar"
 msgstr ""
 
+msgid "Achievements|Award"
+msgstr ""
+
+msgid "Achievements|Award achievements"
+msgstr ""
+
 msgid "Achievements|Awarded %{timeAgo} by %{namespace}"
 msgstr ""
 
@@ -3643,6 +3646,9 @@ msgid "Achievements|View your achievements on your %{link_start}profile%{link_en
 msgstr ""
 
 msgid "Achievements|View your achievements on your profile."
+msgstr ""
+
+msgid "Achievements|You're awarding users the %{achievementName} achievement"
 msgstr ""
 
 msgid "Acknowledge"
