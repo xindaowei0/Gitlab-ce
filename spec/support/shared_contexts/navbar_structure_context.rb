@@ -108,7 +108,7 @@ RSpec.shared_context 'project navbar structure' do
           _('CI/CD'),
           _('Packages and registries'),
           _('Monitor'),
-          s_('UsageQuota|Usage quotas')
+          s_('UsageQuota|Usage Quotas')
         ]
       }
     ].compact
@@ -128,7 +128,7 @@ RSpec.shared_context 'project navbar structure' do
       _('Packages and registries'),
       _('Monitor'),
       _('Analytics'),
-      s_('UsageQuota|Usage quotas')
+      s_('UsageQuota|Usage Quotas')
     ]
     structure
   end
@@ -154,7 +154,7 @@ RSpec.shared_context 'group navbar structure' do
         _('CI/CD'),
         _('Applications'),
         _('Packages and registries'),
-        s_('UsageQuota|Usage quotas'),
+        s_('UsageQuota|Usage Quotas'),
         _('Domain Verification')
       ]
     }
@@ -232,6 +232,10 @@ RSpec.shared_context 'dashboard navbar structure' do
       },
       {
         nav_item: _("Groups"),
+        nav_sub_items: []
+      },
+      {
+        nav_item: _('Organizations'),
         nav_sub_items: []
       },
       {

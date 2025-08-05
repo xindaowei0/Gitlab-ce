@@ -281,7 +281,7 @@ describe('Package Files', () => {
         createComponent({ canDelete });
         await waitForPromises();
 
-        expect(findFirstRow().findComponent(GlDisclosureDropdown).exists()).toBe(false);
+        expect(findFirstActionMenu().exists()).toBe(false);
       });
     });
   });

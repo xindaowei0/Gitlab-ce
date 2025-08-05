@@ -347,7 +347,12 @@ constraints(::Constraints::ProjectUrlConstrainer.new) do
             get :search
           end
 
-          resources :deployments, only: [:index, :show]
+          resources :deployments, only: [:index, :show] do
+            member do
+              get :metrics
+              get :additional_metrics
+            end
+          end
         end
 
         resources :alert_management, only: [:index] do
@@ -410,7 +415,7 @@ constraints(::Constraints::ProjectUrlConstrainer.new) do
           to: 'snippets/blobs#raw',
           format: false,
           as: :snippet_blob_raw,
-          constraints: { snippet_id: /\d+/, ref: %r{[^\/]+} }
+          constraints: { snippet_id: /\d+/ }
 
         draw :issues
         draw :merge_requests
