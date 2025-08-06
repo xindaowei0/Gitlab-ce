@@ -27,7 +27,7 @@ module Gitlab
 
         def reference_store_pending?
           return false unless import_settings(project).user_mapping_enabled?
-
+          return false if map_to_personal_namespace_owner?
           return false unless placeholder_reference_store.any?
 
           ::Import::LoadPlaceholderReferencesWorker.perform_async(
@@ -61,6 +61,11 @@ module Gitlab
 
         def placeholder_reference_store
           @placeholder_reference_store ||= project.placeholder_reference_store
+        end
+
+        def map_to_personal_namespace_owner?
+          project.root_ancestor.user_namespace? &&
+            import_settings(project).user_mapping_to_personal_namespace_owner_enabled?
         end
       end
     end

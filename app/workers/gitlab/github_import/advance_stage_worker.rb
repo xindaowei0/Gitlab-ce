@@ -47,7 +47,10 @@ module Gitlab
         project = Project.find_by_id(project_id)
         import_settings = Gitlab::GithubImport::Settings.new(project)
 
-        load_references(project) if import_settings.user_mapping_enabled?
+        map_to_personal_namespace_owner = project.root_ancestor.user_namespace? &&
+          import_settings.user_mapping_to_personal_namespace_owner_enabled?
+
+        load_references(project) if import_settings.user_mapping_enabled? && !map_to_personal_namespace_owner
 
         super
       end

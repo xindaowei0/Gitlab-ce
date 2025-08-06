@@ -13,8 +13,13 @@ module Gitlab
         # client - An instance of Gitlab::GithubImport::Client.
         # project - An instance of Project.
         def import(client, project)
-          return skip_to_next_stage(project) if import_settings(project).disabled?(:collaborators_import) ||
-            !has_push_access?(client, project.import_source)
+          return move_to_next_stage(project, {}) if import_settings(project).disabled?(:collaborators_import) ||
+            map_contributions_to_personal_namespace_owner?(project)
+
+          unless has_push_access?(client, project.import_source)
+            log_no_push_access(project)
+            return move_to_next_stage(project, {})
+          end
 
           info(project.id, message: 'starting importer', importer: 'Importer::CollaboratorsImporter')
 
@@ -29,7 +34,11 @@ module Gitlab
           client.repository(repo).dig(:permissions, :push)
         end
 
-        def skip_to_next_stage(project)
+        def map_contributions_to_personal_namespace_owner?(project)
+          project.root_ancestor.user_namespace? && project.import_data.user_mapping_to_personal_namespace_owner_enabled?
+        end
+
+        def log_no_push_access(project)
           Gitlab::GithubImport::Logger.warn(
             log_attributes(
               project.id,
@@ -37,7 +46,6 @@ module Gitlab
               importer: 'Importer::CollaboratorsImporter'
             )
           )
-          move_to_next_stage(project, {})
         end
 
         def move_to_next_stage(project, waiters = {})
