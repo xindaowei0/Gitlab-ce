@@ -48,7 +48,7 @@ To view storage usage for a project:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Do one of the following:
-   - To view total storage usage, select **Settings > Usage quotas**.
+   - To view total storage usage, select **Settings > Usage Quotas**.
     Under **Namespace entities**, select **Container Registry** to view individual repositories.
    - To view storage usage by repository directly, select **Deploy > Container Registry**.
 
@@ -185,7 +185,6 @@ The cleanup policy:
 1. Excludes the N tags based on the `keep_n` value (Number of tags to retain).
 1. Excludes the tags more recent than the `older_than` value (Expiration interval).
 1. Excludes [protected tags](protected_container_tags.md).
-1. Excludes [immutable tags](immutable_container_tags.md).
 1. Deletes the remaining tags in the list from the container registry.
 
 {{< alert type="warning" >}}
@@ -262,7 +261,7 @@ To create a cleanup policy in the UI:
    |----------------------------|-------------|
    | **Toggle**                 | Turn the policy on or off. |
    | **Run cleanup**            | How often the policy should run. |
-   | **Keep the most recent**   | How many tags to always keep for each image. |
+   | **Keep the most recent**   | How many tags to _always_ keep for each image. |
    | **Keep tags matching**     | A regex pattern that determines which tags to preserve. The `latest` tag is always preserved. For all tags, use `.*`. See other [regex pattern examples](#regex-pattern-examples). |
    | **Remove tags older than** | Remove only tags older than X days. |
    | **Remove tags matching**   | A regex pattern that determines which tags to remove. This value cannot be blank. For all tags, use `.*`. See other [regex pattern examples](#regex-pattern-examples). |

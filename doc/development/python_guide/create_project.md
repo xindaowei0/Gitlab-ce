@@ -1,7 +1,7 @@
 ---
 stage: none
 group: unassigned
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Create a new python projects
 ---
 
@@ -253,7 +253,7 @@ test:
 
 ## Adding reviewer roulette
 
-We recommend reviewer roulette to distribute review workload across reviewers and maintainers. A pool of Python Reviewers is available
+We recommend reviewer roulette to distribute review workload across reviewers and maintainers. A pool of Python Reviewers is available 
 for small Python projects and can be configured following [these steps](maintainership.md#how-to-set-up-a-python-code-review-process).
 
 To create a pool of reviewers specific to a project:

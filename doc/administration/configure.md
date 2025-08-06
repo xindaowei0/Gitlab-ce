@@ -1,6 +1,6 @@
 ---
-stage: GitLab Delivery
-group: Self Managed
+stage: Systems
+group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Configuration settings.
 title: Configure GitLab
@@ -44,7 +44,6 @@ Customize and configure GitLab Self-Managed.
 - [Terraform limits](settings/terraform_limits.md)
 - [Packages](packages/_index.md)
 - [Web terminals](integration/terminal.md)
-- [What's new](whats-new.md)
 - [Wikis](wikis/_index.md)
 - [Invalidate Markdown cache](invalidate_markdown_cache.md)
 - [Issue closing pattern](issue_closing_pattern.md)

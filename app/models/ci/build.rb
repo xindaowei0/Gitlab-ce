@@ -84,15 +84,7 @@ module Ci
       inverse_of: :job
     # rubocop:enable Cop/ActiveRecordDependent
 
-    has_many :inputs,
-      ->(build) { in_partition(build) },
-      class_name: 'Ci::JobInput',
-      foreign_key: :job_id,
-      partition_foreign_key: :partition_id,
-      inverse_of: :job
-
     has_many :job_variables, class_name: 'Ci::JobVariable', foreign_key: :job_id, inverse_of: :job
-
     has_many :job_annotations,
       ->(build) { in_partition(build) },
       class_name: 'Ci::JobAnnotation',
@@ -177,6 +169,11 @@ module Ci
       )
     end
 
+    scope :with_exposed_artifacts, -> do
+      joins(:metadata).merge(Ci::BuildMetadata.with_exposed_artifacts)
+        .includes(:metadata, :job_artifacts_metadata)
+    end
+
     scope :with_artifacts_not_expired, -> { with_downloadable_artifacts.where('artifacts_expire_at IS NULL OR artifacts_expire_at > ?', Time.current) }
     scope :with_pipeline_locked_artifacts, -> { joins(:pipeline).where('pipeline.locked': Ci::Pipeline.lockeds[:artifacts_locked]) }
     scope :last_month, -> { where('created_at > ?', Date.today - 1.month) }
@@ -219,10 +216,8 @@ module Ci
 
     scope :with_pipeline_source_type, ->(pipeline_source_type) { joins(:pipeline).where(pipeline: { source: pipeline_source_type }) }
     scope :created_after, ->(time) { where(arel_table[:created_at].gt(time)) }
-    scope :created_before, ->(time) { where(arel_table[:created_at].lt(time)) }
     scope :updated_after, ->(time) { where(arel_table[:updated_at].gt(time)) }
     scope :for_project_ids, ->(project_ids) { where(project_id: project_ids) }
-    scope :with_token_present, -> { where.not(token_encrypted: nil) }
 
     add_authentication_token_field :token,
       encrypted: :required,
@@ -236,7 +231,6 @@ module Ci
 
     after_commit :track_ci_secrets_management_id_tokens_usage, on: :create, if: :id_tokens?
     after_commit :track_ci_build_created_event, on: :create
-    after_commit :trigger_job_status_change_subscription, if: :saved_change_to_status?
 
     class << self
       # This is needed for url_for to work,
@@ -417,15 +411,6 @@ module Ci
       ::Ci::BuildTag
     end
 
-    def self.keep_artifacts!
-      update_all(artifacts_expire_at: nil)
-      Ci::JobArtifact.where(job: self.select(:id)).update_all(expire_at: nil)
-    end
-
-    def trigger_job_status_change_subscription
-      GraphqlTriggers.ci_job_status_updated(self)
-    end
-
     # A Ci::Bridge may transition to `canceling` as a result of strategy: :depend
     # but only a Ci::Build will transition to `canceling`` via `.cancel`
     def supports_canceling?
@@ -502,6 +487,10 @@ module Ci
       super do
         execution_config&.destroy
       end
+    end
+
+    def archived?
+      degenerated? || super
     end
 
     def playable?
@@ -596,7 +585,6 @@ module Ci
       Gitlab::Ci::Variables::Collection.new.tap do |variables|
         break variables unless persisted? && persisted_environment.present?
 
-        variables.append(key: 'CI_ENVIRONMENT_ID', value: persisted_environment.id.to_s)
         variables.append(key: 'CI_ENVIRONMENT_SLUG', value: environment_slug)
 
         # Here we're passing unexpanded environment_url for runner to expand,
@@ -660,6 +648,7 @@ module Ci
         .concat(dependency_proxy_variables)
         .concat(job_jwt_variables)
         .concat(scoped_variables)
+        .concat(job_variables)
         .concat(persisted_environment_variables)
     end
     strong_memoize_attr :base_variables
@@ -751,7 +740,15 @@ module Ci
     end
 
     def ensure_trace_metadata!
-      Ci::BuildTraceMetadata.find_or_upsert_for!(id, partition_id, project_id)
+      Ci::BuildTraceMetadata.find_or_upsert_for!(id, partition_id)
+    end
+
+    def artifacts_expose_as
+      options.dig(:artifacts, :expose_as)
+    end
+
+    def artifacts_paths
+      options.dig(:artifacts, :paths)
     end
 
     def needs_touch?
@@ -862,6 +859,11 @@ module Ci
 
     def has_expiring_archive_artifacts?
       has_expiring_artifacts? && job_artifacts_archive.present?
+    end
+
+    def self.keep_artifacts!
+      update_all(artifacts_expire_at: nil)
+      Ci::JobArtifact.where(job: self.select(:id)).update_all(expire_at: nil)
     end
 
     def keep_artifacts!
@@ -1089,7 +1091,7 @@ module Ci
 
     def debug_mode?
       # perform the check on both sides in case the runner version is old
-      debug_trace_enabled? ||
+      metadata&.debug_trace_enabled? ||
         Gitlab::Utils.to_boolean(variables['CI_DEBUG_SERVICES']&.value, default: false) ||
         Gitlab::Utils.to_boolean(variables['CI_DEBUG_TRACE']&.value, default: false)
     end
@@ -1189,8 +1191,13 @@ module Ci
     end
     strong_memoize_attr :source
 
+    # Can be removed in Rails 7.1. Related to: Gitlab.next_rails?
+    def to_partial_path
+      'jobs/job'
+    end
+
     def token
-      return encoded_jwt if user&.composite_identity_enforced? || use_jwt_for_ci_cd_job_token?
+      return encoded_jwt if user&.has_composite_identity? || use_jwt_for_ci_cd_job_token?
 
       super
     end

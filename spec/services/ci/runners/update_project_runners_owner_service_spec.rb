@@ -28,7 +28,7 @@ RSpec.describe ::Ci::Runners::UpdateProjectRunnersOwnerService, '#execute', feat
   let_it_be(:owned_runner3_manager) { create(:ci_runner_machine, runner: owned_runner3) }
   let_it_be(:owned_runner4_manager) { create(:ci_runner_machine, runner: owned_runner4) }
 
-  let(:service) { described_class.new(owner_project.id, owner_project.namespace_id) }
+  let(:service) { described_class.new(owner_project.id) }
 
   subject(:execute) { service.execute }
 

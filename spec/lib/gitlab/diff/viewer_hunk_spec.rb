@@ -42,7 +42,7 @@ RSpec.describe Gitlab::Diff::ViewerHunk, feature_category: :code_review_workflow
 
   describe '#init_from_expanded_lines' do
     it 'returns empty array for empty lines' do
-      expect(described_class.init_from_expanded_lines([], false, 0)).to eq([])
+      expect(described_class.init_from_expanded_lines([], false, 0)).to be_nil
     end
 
     it 'returns an array with a single hunk' do
@@ -169,7 +169,7 @@ RSpec.describe Gitlab::Diff::ViewerHunk, feature_category: :code_review_workflow
     it 'returns up and down' do
       lines = [old_line(old_pos: 1), match_line, new_line(old_pos: 25)]
       instance = described_class.init_from_diff_lines(lines)[1]
-      expect(instance.header.expand_directions).to match_array([:up, :down])
+      expect(instance.header.expand_directions).to match_array([:down, :up])
     end
   end
 

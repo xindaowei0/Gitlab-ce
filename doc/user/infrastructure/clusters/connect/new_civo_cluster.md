@@ -12,12 +12,12 @@ Learn how to create a new cluster on Civo Kubernetes through
 and Kubernetes Terraform providers to create Civo Kubernetes clusters. You connect the clusters to GitLab
 by using the GitLab agent for Kubernetes.
 
-**Before you begin**:
+**Before you begin:**
 
 - A [Civo account](https://dashboard.civo.com/signup).
 - [A runner](https://docs.gitlab.com/runner/install/) you can use to run the GitLab CI/CD pipeline.
 
-**Steps**:
+**Steps:**
 
 1. [Import the example project](#import-the-example-project).
 1. [Register the agent for Kubernetes](#register-the-agent).
@@ -61,7 +61,7 @@ To create a GitLab agent for Kubernetes:
 
 Use CI/CD environment variables to configure your project.
 
-**Required configuration**:
+**Required configuration:**
 
 1. On the left sidebar, select **Settings > CI/CD**.
 1. Expand **Variables**.
@@ -71,7 +71,7 @@ Use CI/CD environment variables to configure your project.
 
 ![Required configuration](img/variables_civo_v17_3.png)
 
-**Optional configuration**:
+**Optional configuration:**
 
 The file [`variables.tf`](https://gitlab.com/civocloud/gitlab-terraform-civo/-/blob/master/variables.tf)
 contains other variables that you can override according to your needs:
@@ -81,8 +81,8 @@ contains other variables that you can override according to your needs:
 - `TF_VAR_cluster_description`: Set a description for the cluster. To create a reference to your GitLab project on your Civo cluster detail page, set this value to `$CI_PROJECT_URL`. This value helps you determine which project was responsible for provisioning the cluster you see on the Civo dashboard.
 - `TF_VAR_target_nodes_size`: Set the size of the nodes to use for the cluster
 - `TF_VAR_num_target_nodes`: Set the number of Kubernetes nodes.
-- `TF_VAR_agent_version`: Set the version of the GitLab agent for Kubernetes.
-- `TF_VAR_agent_namespace`: Set the Kubernetes namespace for the GitLab agent for Kubernetes.
+- `TF_VAR_agent_version`: Set the version of the GitLab agent.
+- `TF_VAR_agent_namespace`: Set the Kubernetes namespace for the GitLab agent.
 
 Refer to the [Civo Terraform provider](https://registry.terraform.io/providers/civo/civo/latest/docs/resources/kubernetes_cluster) and the [Kubernetes Terraform provider](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs) documentation for further resource options.
 

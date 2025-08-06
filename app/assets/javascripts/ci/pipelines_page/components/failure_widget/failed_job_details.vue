@@ -1,13 +1,13 @@
 <script>
 import { GlButton, GlLink, GlTooltip, GlTooltipDirective } from '@gitlab/ui';
 import { createAlert } from '~/alert';
-import { __, s__ } from '~/locale';
+import { __, s__, sprintf } from '~/locale';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import { BRIDGE_KIND, BUILD_KIND } from '~/ci/pipeline_details/graph/constants';
 import RetryMrFailedJobMutation from '~/ci/merge_requests/graphql/mutations/retry_mr_failed_job.mutation.graphql';
-import RootCauseAnalysisButton from 'ee_else_ce/ci/job_details/components/root_cause_analysis_button.vue';
+import RootCauseAnalysisHotspotExperiment from 'ee_else_ce/ci/job_details/components/root_cause_analysis_hotspot_experiment.vue';
 
 export default {
   components: {
@@ -15,7 +15,7 @@ export default {
     GlButton,
     GlLink,
     GlTooltip,
-    RootCauseAnalysisButton,
+    RootCauseAnalysisHotspotExperiment,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -60,6 +60,9 @@ export default {
         ? this.$options.i18n.cannotRetryTrigger
         : this.$options.i18n.cannotRetry;
     },
+    tooltipText() {
+      return sprintf(this.$options.i18n.jobActionTooltipText, { jobName: this.job.name });
+    },
     isBuildJob() {
       return this.job.kind === BUILD_KIND;
     },
@@ -94,6 +97,7 @@ export default {
     cannotReadBuild: s__("Job|You do not have permission to read this job's log."),
     cannotRetry: s__('Job|You do not have permission to run this job again.'),
     cannotRetryTrigger: s__('Job|You cannot rerun trigger jobs from this list.'),
+    jobActionTooltipText: s__('Pipelines|Retry %{jobName} Job'),
     retry: __('Run again'),
     retryError: __('There was an error while running this job again'),
   },
@@ -124,7 +128,7 @@ export default {
         {{ tooltipErrorText }}
       </gl-tooltip>
       <div class="col-4 gl-flex gl-max-w-full gl-flex-grow gl-justify-end gl-gap-3">
-        <root-cause-analysis-button
+        <root-cause-analysis-hotspot-experiment
           :job-gid="job.id"
           :job-status-group="statusGroup"
           :can-troubleshoot-job="canTroubleshootJob"

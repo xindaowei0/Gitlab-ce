@@ -9,7 +9,7 @@ RSpec.describe ProjectsFinder, feature_category: :groups_and_projects do
 
   describe '#execute' do
     let_it_be(:group) { create(:group, :public) }
-    let_it_be(:user) { create(:user, :with_namespace, organizations: [group.organization]) }
+    let_it_be(:user) { create(:user, organizations: [group.organization]) }
 
     let_it_be(:private_project) do
       create(:project, :private, name: 'A', path: 'A')
@@ -198,19 +198,13 @@ RSpec.describe ProjectsFinder, feature_category: :groups_and_projects do
         let_it_be(:aimed_for_deletion_project) { create(:project, :public, marked_for_deletion_at: 2.days.ago, pending_delete: false) }
         let_it_be(:pending_deletion_project) { create(:project, :public, marked_for_deletion_at: 1.month.ago, pending_delete: true) }
 
-        let_it_be(:group_aimed_for_deletion) { create(:group_with_deletion_schedule) }
-        let_it_be(:group_aimed_for_deletion_project) { create(:project, :public, group: group_aimed_for_deletion) }
-
-        it { is_expected.to contain_exactly(aimed_for_deletion_project, group_aimed_for_deletion_project) }
+        it { is_expected.to contain_exactly(aimed_for_deletion_project) }
       end
 
       describe 'filter by not aimed for deletion' do
         let_it_be(:params) { { not_aimed_for_deletion: true } }
         let_it_be(:aimed_for_deletion_project) { create(:project, :public, marked_for_deletion_at: 2.days.ago, pending_delete: false) }
         let_it_be(:pending_deletion_project) { create(:project, :public, marked_for_deletion_at: 1.month.ago, pending_delete: true) }
-
-        let_it_be(:group_aimed_for_deletion) { create(:group_with_deletion_schedule) }
-        let_it_be(:group_aimed_for_deletion_project) { create(:project, :public, group: group_aimed_for_deletion) }
 
         it { is_expected.to contain_exactly(public_project, internal_project) }
       end
@@ -321,7 +315,7 @@ RSpec.describe ProjectsFinder, feature_category: :groups_and_projects do
           end
 
           it 'does not perform search' do
-            is_expected.to match_array([public_project, public_project_2])
+            is_expected.to eq([public_project_2, public_project])
           end
         end
 
@@ -376,16 +370,11 @@ RSpec.describe ProjectsFinder, feature_category: :groups_and_projects do
         let_it_be(:archived_project) { create(:project, :archived, :public) }
         let_it_be(:for_deletion_project) { create(:project, :public, marked_for_deletion_at: Date.current) }
 
-        let_it_be(:archived_group_project) { create(:project, :public, group: create(:group, :archived)) }
-        let_it_be(:for_deletion_group_project) do
-          create(:project, :public, group: create(:group_with_deletion_schedule))
-        end
-
         where :test_params, :expected_projects do
-          {}                | [ref(:active_projects), ref(:archived_project), ref(:for_deletion_project), ref(:archived_group_project), ref(:for_deletion_group_project)]
-          { active: nil  }  | [ref(:active_projects), ref(:archived_project), ref(:for_deletion_project), ref(:archived_group_project), ref(:for_deletion_group_project)]
+          {}                | [ref(:active_projects), ref(:archived_project), ref(:for_deletion_project)]
+          { active: nil  }  | [ref(:active_projects), ref(:archived_project), ref(:for_deletion_project)]
           { active: true }  | [ref(:active_projects)]
-          { active: false } | [ref(:archived_project), ref(:for_deletion_project), ref(:archived_group_project), ref(:for_deletion_group_project)]
+          { active: false } | [ref(:archived_project), ref(:for_deletion_project)]
         end
 
         with_them do
@@ -396,8 +385,7 @@ RSpec.describe ProjectsFinder, feature_category: :groups_and_projects do
       end
 
       describe 'filter by archived' do
-        let_it_be(:archived_project) { create(:project, :public, :archived, name: 'E', path: 'E') }
-        let_it_be(:archived_group_project) { create(:project, :public, group: create(:group, :archived)) }
+        let!(:archived_project) { create(:project, :public, :archived, name: 'E', path: 'E') }
 
         context 'non_archived=true' do
           let(:params) { { non_archived: true } }
@@ -408,25 +396,19 @@ RSpec.describe ProjectsFinder, feature_category: :groups_and_projects do
         context 'non_archived=false' do
           let(:params) { { non_archived: false } }
 
-          it { is_expected.to match_array([public_project, internal_project, archived_project, archived_group_project]) }
+          it { is_expected.to match_array([public_project, internal_project, archived_project]) }
         end
 
         describe 'filter by archived only' do
           let(:params) { { archived: 'only' } }
 
-          it { is_expected.to match_array([archived_project, archived_group_project]) }
+          it { is_expected.to eq([archived_project]) }
         end
 
         describe 'filter by archived for backward compatibility' do
           let(:params) { { archived: false } }
 
           it { is_expected.to match_array([public_project, internal_project]) }
-        end
-
-        describe 'filter by archived is present and is nil' do
-          let(:params) { { archived: nil } }
-
-          it { is_expected.to match_array([public_project, internal_project, archived_project, archived_group_project]) }
         end
       end
 
@@ -559,41 +541,6 @@ RSpec.describe ProjectsFinder, feature_category: :groups_and_projects do
         end
 
         it { is_expected.to match_array([organization_project]) }
-      end
-
-      context 'filter by namespace_path' do
-        context 'when project is in group' do
-          let_it_be(:group) { create(:group, owners: [user]) }
-          let_it_be(:project) { create(:project, group: group, owners: [user]) }
-
-          context 'when `namespace_path` matches group path' do
-            let(:params) { { namespace_path: group.full_path } }
-
-            it { is_expected.to contain_exactly(project) }
-          end
-
-          context 'when `namespace_path` does not match' do
-            let(:params) { { namespace_path: 'non_existent_path' } }
-
-            it { is_expected.to be_empty }
-          end
-        end
-
-        context 'when project is owned by user' do
-          let_it_be(:project) { create(:project, namespace: user.namespace, owners: [user]) }
-
-          context 'when `namespace_path` matches user namespace' do
-            let(:params) { { namespace_path: user.namespace.full_path } }
-
-            it { is_expected.to contain_exactly(project) }
-          end
-
-          context 'when `namespace_path` does not match' do
-            let(:params) { { namespace_path: 'non_existent_path' } }
-
-            it { is_expected.to be_empty }
-          end
-        end
       end
 
       describe 'when with_issues_enabled is true' do

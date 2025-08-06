@@ -12,7 +12,7 @@ title: Resource group API
 
 {{< /details >}}
 
-Use this API to interact with [resource groups](../ci/resource_groups/_index.md).
+You can read more about [controlling the job concurrency with resource groups](../ci/resource_groups/_index.md).
 
 ## Get all resource groups for a project
 
@@ -113,6 +113,7 @@ Example of response
       "bio": "",
       "location": null,
       "public_email": null,
+      "skype": "",
       "linkedin": "",
       "twitter": "",
       "website_url": "",

@@ -1,7 +1,8 @@
 <script>
 import { GlAlert, GlButton, GlFormCheckbox, GlTooltipDirective } from '@gitlab/ui';
 import $ from 'jquery';
-import { mapActions, mapState } from 'pinia';
+// eslint-disable-next-line no-restricted-imports
+import { mapActions, mapGetters, mapState } from 'vuex';
 import { createAlert } from '~/alert';
 import { STATUS_CLOSED, STATUS_MERGED, STATUS_OPEN, STATUS_REOPENED } from '~/issues/constants';
 import { detectAndConfirmSensitiveTokens } from '~/lib/utils/secret_detection';
@@ -18,12 +19,13 @@ import HelpIcon from '~/vue_shared/components/help_icon/help_icon.vue';
 import { trackSavedUsingEditor } from '~/vue_shared/components/markdown/tracking';
 import glAbilitiesMixin from '~/vue_shared/mixins/gl_abilities_mixin';
 import { fetchUserCounts } from '~/super_sidebar/user_counts_fetch';
+
 import { badgeState } from '~/merge_requests/badge_state';
-import { useNotes } from '~/notes/store/legacy_notes';
 import * as constants from '../constants';
 import eventHub from '../event_hub';
 import { COMMENT_FORM } from '../i18n';
 import { createNoteErrorMessages, isSlashCommand } from '../utils';
+
 import issuableStateMixin from '../mixins/issuable_state';
 import CommentFieldLayout from './comment_field_layout.vue';
 import CommentTypeDropdown from './comment_type_dropdown.vue';
@@ -78,15 +80,16 @@ export default {
     };
   },
   computed: {
-    ...mapState(useNotes, [
-      'isToggleStateButtonLoading',
+    ...mapGetters([
       'getCurrentUserLastNote',
-      'getNoteableData',
-      'getNotesData',
       'getUserData',
+      'getNoteableData',
+      'getNoteableDataByProp',
+      'getNotesData',
       'openState',
       'hasDrafts',
     ]),
+    ...mapState(['isToggleStateButtonLoading']),
     autocompleteDataSources() {
       return gl.GfmAutoComplete?.dataSources;
     },
@@ -152,6 +155,9 @@ export default {
     markdownPreviewPath() {
       return this.getNoteableData.preview_note_path;
     },
+    author() {
+      return this.getUserData;
+    },
     canToggleIssueState() {
       return (
         this.getNoteableData.current_user.can_update &&
@@ -170,6 +176,9 @@ export default {
     },
     isIssue() {
       return constants.NOTEABLE_TYPE_MAPPING[this.noteableType] === constants.ISSUE_NOTEABLE_TYPE;
+    },
+    isEpic() {
+      return constants.NOTEABLE_TYPE_MAPPING[this.noteableType] === constants.EPIC_NOTEABLE_TYPE;
     },
     isMergeRequest() {
       return (
@@ -211,7 +220,7 @@ export default {
     });
   },
   methods: {
-    ...mapActions(useNotes, [
+    ...mapActions([
       'saveNote',
       'removePlaceholderNotes',
       'closeIssuable',
@@ -346,13 +355,15 @@ export default {
         }
       }
     },
+    hasEmailParticipants() {
+      return this.getNoteableData.issue_email_participants?.length;
+    },
     dismissError(index) {
       this.errors.splice(index, 1);
     },
     onInput(value) {
       this.note = value;
     },
-    // eslint-disable-next-line vue/no-unused-properties -- append() is part of the component's public API.
     append(value) {
       this.$refs.markdownEditor.append(value);
     },

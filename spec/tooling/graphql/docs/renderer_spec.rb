@@ -299,13 +299,13 @@ RSpec.describe Tooling::Graphql::Docs::Renderer do
 
           ##### `DeprecatedTest.fooWithArgs`
 
+          A description.
+
           {{< details >}}
           **Deprecated** in GitLab 1.10.
           Do not use.
           Use: [`X.y`](#xy).
           {{< /details >}}
-
-          A description.
 
           Returns [`String!`](#string).
 
@@ -336,13 +336,13 @@ RSpec.describe Tooling::Graphql::Docs::Renderer do
         <<~DOC
           ### `Query.bar`
 
+          A bar.
+
           {{< details >}}
           **Deprecated** in GitLab 10.11.
           This was renamed.
           Use: [`Query.foo`](#queryfoo).
           {{< /details >}}
-
-          A bar.
 
           Returns [`Int`](#int).
         DOC
@@ -425,12 +425,12 @@ RSpec.describe Tooling::Graphql::Docs::Renderer do
 
           ##### `AlphaTest.fooWithArgs`
 
+          A description.
+
           {{< details >}}
           **Introduced** in GitLab 1.10.
           **Status**: Experiment.
           {{< /details >}}
-
-          A description.
 
           Returns [`String!`](#string).
 
@@ -461,12 +461,12 @@ RSpec.describe Tooling::Graphql::Docs::Renderer do
         <<~DOC
           ### `Query.bar`
 
+          A bar.
+
           {{< details >}}
           **Introduced** in GitLab 10.11.
           **Status**: Experiment.
           {{< /details >}}
-
-          A bar.
 
           Returns [`Int`](#int).
         DOC
@@ -617,16 +617,16 @@ RSpec.describe Tooling::Graphql::Docs::Renderer do
             | ---- | ---- | ----------- |
             | <a id="mutationmakeitprettyclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
             | <a id="mutationmakeitprettyprettinessfactor"></a>`prettinessFactor` | [`Float!`](#float) | How much prettier?. |
-            | <a id="mutationmakeitprettypulchritude"></a>`pulchritude` {{< icon name="warning-solid" >}} | [`Float`](#float) | **Deprecated**: This was renamed. Please use `prettinessFactor`. Deprecated in GitLab 72.34. |
+            | <a id="mutationmakeitprettypulchritude"></a>`pulchritude` {{< icon name="warning-solid" >}} | [`Float`](#float) | **Deprecated:** This was renamed. Please use `prettinessFactor`. Deprecated in GitLab 72.34. |
 
             #### Fields
 
             | Name | Type | Description |
             | ---- | ---- | ----------- |
             | <a id="mutationmakeitprettyclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
-            | <a id="mutationmakeitprettyerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during the mutation. |
+            | <a id="mutationmakeitprettyerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during execution of the mutation. |
             | <a id="mutationmakeitprettyeverything"></a>`everything` | [`String`](#string) | What we made prettier. |
-            | <a id="mutationmakeitprettyomnis"></a>`omnis` {{< icon name="warning-solid" >}} | [`String`](#string) | **Deprecated**: This was renamed. Please use `everything`. Deprecated in GitLab 72.34. |
+            | <a id="mutationmakeitprettyomnis"></a>`omnis` {{< icon name="warning-solid" >}} | [`String`](#string) | **Deprecated:** This was renamed. Please use `everything`. Deprecated in GitLab 72.34. |
           DOC
         end
       end

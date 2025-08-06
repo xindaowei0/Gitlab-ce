@@ -1,41 +1,34 @@
 import { shallowMount } from '@vue/test-utils';
 import { createTestingPinia } from '@pinia/testing';
-import { GlAnimatedSidebarIcon, GlButton, GlTooltip } from '@gitlab/ui';
+import { GlAnimatedSidebarIcon, GlButton } from '@gitlab/ui';
 import Vue, { nextTick } from 'vue';
 import { PiniaVuePlugin } from 'pinia';
 import FileBrowserToggle from '~/diffs/components/file_browser_toggle.vue';
 import { useFileBrowser } from '~/diffs/stores/file_browser';
-import {
-  keysFor,
-  MR_TOGGLE_FILE_BROWSER,
-  MR_FOCUS_FILE_BROWSER,
-} from '~/behaviors/shortcuts/keybindings';
+import { keysFor, MR_TOGGLE_FILE_BROWSER } from '~/behaviors/shortcuts/keybindings';
 import { shouldDisableShortcuts } from '~/behaviors/shortcuts/shortcuts_toggle';
 import { Mousetrap } from '~/lib/mousetrap';
+import { createMockDirective, getBinding } from 'helpers/vue_mock_directive';
 import { parseBoolean } from '~/lib/utils/common_utils';
-import { setHTMLFixture } from 'helpers/fixtures';
 
 jest.mock('~/behaviors/shortcuts/shortcuts_toggle');
 
-const toggleHotkeys = keysFor(MR_TOGGLE_FILE_BROWSER);
-const focusHotkeys = keysFor(MR_FOCUS_FILE_BROWSER);
+const hotkeys = keysFor(MR_TOGGLE_FILE_BROWSER);
 
 Vue.use(PiniaVuePlugin);
 
 describe('FileBrowserToggle', () => {
   let wrapper;
-  let showToast;
 
   const findToggle = () => wrapper.findComponent(GlButton);
 
   const createComponent = () => {
     const pinia = createTestingPinia();
     useFileBrowser();
-    showToast = jest.fn();
     wrapper = shallowMount(FileBrowserToggle, {
       pinia,
-      mocks: {
-        $toast: { show: showToast },
+      directives: {
+        GlTooltip: createMockDirective('gl-tooltip'),
       },
     });
   };
@@ -57,7 +50,7 @@ describe('FileBrowserToggle', () => {
     expect(toggle.props('selected')).toBe(true);
     expect(toggle.attributes('data-testid')).toBe('file-tree-button');
     expect(toggle.attributes('aria-label')).toBe('Hide file browser');
-    expect(toggle.attributes('aria-keyshortcuts')).toBe(toggleHotkeys[0]);
+    expect(toggle.attributes('aria-keyshortcuts')).toBe(hotkeys[0]);
     const icon = toggle.findComponent(GlAnimatedSidebarIcon);
     expect(icon.exists()).toBe(true);
     // Vue compat doesn't know about component props if it extends other component
@@ -87,53 +80,37 @@ describe('FileBrowserToggle', () => {
   });
 
   describe('shortcuts', () => {
-    describe('toggle visibility', () => {
-      it('toggles visibility on shortcut trigger', () => {
-        createComponent();
-        Mousetrap.trigger(toggleHotkeys[0]);
-        expect(useFileBrowser().toggleFileBrowserVisibility).toHaveBeenCalled();
-      });
-
-      it('does not toggle visibility on shortcut trigger after component is destroyed', () => {
-        createComponent();
-        wrapper.destroy();
-        Mousetrap.trigger(toggleHotkeys[0]);
-        expect(useFileBrowser().toggleFileBrowserVisibility).not.toHaveBeenCalled();
-      });
+    it('toggles visibility on shortcut trigger', () => {
+      createComponent();
+      Mousetrap.trigger(hotkeys[0]);
+      expect(useFileBrowser().toggleFileBrowserVisibility).toHaveBeenCalled();
     });
 
-    describe('focus', () => {
-      it('focuses search field on shortcut trigger', async () => {
-        setHTMLFixture(`<input id="diff-tree-search">`);
-        createComponent();
-        Mousetrap.trigger(focusHotkeys[0]);
-        await nextTick();
-        expect(useFileBrowser().setFileBrowserVisibility).toHaveBeenCalledWith(true);
-        expect(document.activeElement).toBe(document.querySelector('#diff-tree-search'));
-      });
-
-      it('does not focus on shortcut trigger after component is destroyed', () => {
-        createComponent();
-        wrapper.destroy();
-        Mousetrap.trigger(focusHotkeys[0]);
-        expect(useFileBrowser().setFileBrowserVisibility).not.toHaveBeenCalled();
-      });
+    it('does not toggle visibility on shortcut trigger after component is destroyed', () => {
+      createComponent();
+      wrapper.destroy();
+      Mousetrap.trigger(hotkeys[0]);
+      expect(useFileBrowser().toggleFileBrowserVisibility).not.toHaveBeenCalled();
     });
   });
 
   describe('tooltip', () => {
-    const findTooltip = () => wrapper.findComponent(GlTooltip);
+    const findTooltip = () => getBinding(findToggle().element, 'gl-tooltip');
 
-    it('displays hide message for open file browser', () => {
+    it('Displays hide message for open file browser', () => {
       createComponent();
-      expect(findTooltip().text()).toContain('Hide file browser');
+      expect(findTooltip().value).toBe(
+        'Hide file browser <kbd aria-hidden="true" class="flat gl-ml-1">f</kbd>',
+      );
     });
 
-    it('displays show message for hidden file browser', async () => {
+    it('Displays show message for hidden file browser', async () => {
       createComponent();
       useFileBrowser().fileBrowserVisible = false;
       await nextTick();
-      expect(findTooltip().text()).toContain('Show file browser');
+      expect(findTooltip().value).toBe(
+        'Show file browser <kbd aria-hidden="true" class="flat gl-ml-1">f</kbd>',
+      );
     });
   });
 });

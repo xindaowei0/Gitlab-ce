@@ -9,14 +9,13 @@ import membershipProjectsGraphQlResponse from 'test_fixtures/graphql/projects/yo
 import contributedProjectsGraphQlResponse from 'test_fixtures/graphql/projects/your_work/contributed_projects.query.graphql.json';
 import dashboardGroupsResponse from 'test_fixtures/groups/dashboard/index.json';
 import dashboardGroupsWithChildrenResponse from 'test_fixtures/groups/dashboard/index_with_children.json';
-import { shallowMountExtended, mountExtended } from 'helpers/vue_test_utils_helper';
+import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import axios from '~/lib/utils/axios_utils';
 import TabView from '~/groups_projects/components/tab_view.vue';
 import { formatProjects } from '~/projects/your_work/utils';
 import ProjectsList from '~/vue_shared/components/projects_list/projects_list.vue';
 import ResourceListsEmptyState from '~/vue_shared/components/resource_lists/empty_state.vue';
 import NestedGroupsProjectsList from '~/vue_shared/components/nested_groups_projects_list/nested_groups_projects_list.vue';
-import NestedGroupsProjectsListItem from '~/vue_shared/components/nested_groups_projects_list/nested_groups_projects_list_item.vue';
 import { DEFAULT_PER_PAGE } from '~/api';
 import { createAlert } from '~/alert';
 import {
@@ -38,7 +37,6 @@ import { ACCESS_LEVEL_OWNER_INTEGER, ACCESS_LEVEL_OWNER_STRING } from '~/access_
 import { TIMESTAMP_TYPE_CREATED_AT } from '~/vue_shared/components/resource_lists/constants';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import { resolvers } from '~/groups/your_work/graphql/resolvers';
-import { markRaw } from '~/lib/utils/vue3compat/mark_raw';
 import waitForPromises from 'helpers/wait_for_promises';
 import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
 import { pageInfoMultiplePages, programmingLanguages } from './mock_data';
@@ -64,11 +62,6 @@ describe('TabView', () => {
       [FILTERED_SEARCH_TOKEN_LANGUAGE]: '8',
       [FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL]: ACCESS_LEVEL_OWNER_INTEGER,
     },
-    filtersAsQueryVariables: {
-      programmingLanguageName: 'CoffeeScript',
-      minAccessLevel: ACCESS_LEVEL_OWNER_STRING,
-    },
-    search: 'foo',
     filteredSearchTermKey: FILTERED_SEARCH_TERM_KEY,
     timestampType: TIMESTAMP_TYPE_CREATED_AT,
     programmingLanguages,
@@ -82,14 +75,10 @@ describe('TabView', () => {
     paginationType: PAGINATION_TYPE_KEYSET,
   };
 
-  const createComponent = ({
-    handlers = [],
-    propsData = {},
-    mountFn = shallowMountExtended,
-  } = {}) => {
+  const createComponent = ({ handlers = [], propsData = {} } = {}) => {
     mockApollo = createMockApollo(handlers, resolvers(endpoint));
 
-    wrapper = mountFn(TabView, {
+    wrapper = shallowMountExtended(TabView, {
       apolloProvider: mockApollo,
       propsData: { ...defaultPropsData, ...propsData },
     });
@@ -115,14 +104,14 @@ describe('TabView', () => {
 
   describe.each`
     tab                | handler                                                                                     | expectedVariables                                                                          | expectedProjects
-    ${CONTRIBUTED_TAB} | ${[CONTRIBUTED_TAB.query, jest.fn().mockResolvedValue(contributedProjectsGraphQlResponse)]} | ${{ contributed: true, starred: false, sort: defaultPropsData.sort.toUpperCase() }}        | ${contributedProjectsGraphQlResponse.data.currentUser.contributedProjects}
-    ${PERSONAL_TAB}    | ${[PERSONAL_TAB.query, jest.fn().mockResolvedValue(personalProjectsGraphQlResponse)]}       | ${{ personal: true, membership: false, archived: 'EXCLUDE', sort: defaultPropsData.sort }} | ${personalProjectsGraphQlResponse.data.projects}
-    ${MEMBER_TAB}      | ${[MEMBER_TAB.query, jest.fn().mockResolvedValue(membershipProjectsGraphQlResponse)]}       | ${{ personal: false, membership: true, archived: 'EXCLUDE', sort: defaultPropsData.sort }} | ${membershipProjectsGraphQlResponse.data.projects}
-    ${STARRED_TAB}     | ${[STARRED_TAB.query, jest.fn().mockResolvedValue(starredProjectsGraphQlResponse)]}         | ${{ contributed: false, starred: true, sort: defaultPropsData.sort.toUpperCase() }}        | ${starredProjectsGraphQlResponse.data.currentUser.starredProjects}
-    ${INACTIVE_TAB}    | ${[INACTIVE_TAB.query, jest.fn().mockResolvedValue(inactiveProjectsGraphQlResponse)]}       | ${{ personal: false, membership: true, archived: 'ONLY', sort: defaultPropsData.sort }}    | ${inactiveProjectsGraphQlResponse.data.projects}
+    ${CONTRIBUTED_TAB} | ${[CONTRIBUTED_TAB.query, jest.fn().mockResolvedValue(contributedProjectsGraphQlResponse)]} | ${{ contributed: true, starred: false, sort: defaultPropsData.sort.toUpperCase() }}        | ${contributedProjectsGraphQlResponse.data.currentUser.contributedProjects.nodes}
+    ${PERSONAL_TAB}    | ${[PERSONAL_TAB.query, jest.fn().mockResolvedValue(personalProjectsGraphQlResponse)]}       | ${{ personal: true, membership: false, archived: 'EXCLUDE', sort: defaultPropsData.sort }} | ${personalProjectsGraphQlResponse.data.projects.nodes}
+    ${MEMBER_TAB}      | ${[MEMBER_TAB.query, jest.fn().mockResolvedValue(membershipProjectsGraphQlResponse)]}       | ${{ personal: false, membership: true, archived: 'EXCLUDE', sort: defaultPropsData.sort }} | ${membershipProjectsGraphQlResponse.data.projects.nodes}
+    ${STARRED_TAB}     | ${[STARRED_TAB.query, jest.fn().mockResolvedValue(starredProjectsGraphQlResponse)]}         | ${{ contributed: false, starred: true, sort: defaultPropsData.sort.toUpperCase() }}        | ${starredProjectsGraphQlResponse.data.currentUser.starredProjects.nodes}
+    ${INACTIVE_TAB}    | ${[INACTIVE_TAB.query, jest.fn().mockResolvedValue(inactiveProjectsGraphQlResponse)]}       | ${{ personal: false, membership: true, archived: 'ONLY', sort: defaultPropsData.sort }}    | ${inactiveProjectsGraphQlResponse.data.projects.nodes}
   `(
     'onMount when route name is $tab.value',
-    ({ tab, handler, expectedVariables, expectedProjects: { nodes, count } }) => {
+    ({ tab, handler, expectedVariables, expectedProjects }) => {
       describe('when GraphQL request is loading', () => {
         beforeEach(() => {
           createComponent({ handlers: [handler], propsData: { tab } });
@@ -147,8 +136,9 @@ describe('TabView', () => {
             first: DEFAULT_PER_PAGE,
             before: null,
             after: null,
-            search: defaultPropsData.search,
-            ...defaultPropsData.filtersAsQueryVariables,
+            search: defaultPropsData.filters[defaultPropsData.filteredSearchTermKey],
+            programmingLanguageName: 'CoffeeScript',
+            minAccessLevel: ACCESS_LEVEL_OWNER_STRING,
             ...expectedVariables,
           });
         });
@@ -157,12 +147,8 @@ describe('TabView', () => {
           expect(wrapper.emitted('query-complete')).toEqual([[]]);
         });
 
-        it('emits update-count event', () => {
-          expect(wrapper.emitted('update-count')).toEqual([[tab, count]]);
-        });
-
         it('passes items to `ProjectsList` component', () => {
-          expect(findProjectsList().props('items')).toEqual(formatProjects(nodes));
+          expect(findProjectsList().props('items')).toEqual(formatProjects(expectedProjects));
         });
 
         it('passes `timestampType` prop to `ProjectsList` component', () => {
@@ -200,7 +186,8 @@ describe('TabView', () => {
 
         it('displays error alert', () => {
           expect(createAlert).toHaveBeenCalledWith({
-            message: "Your projects couldn't be loaded. Refresh the page to try again.",
+            message:
+              'An error occurred loading the projects. Please refresh the page to try again.',
             error,
             captureError: true,
           });
@@ -209,92 +196,30 @@ describe('TabView', () => {
     },
   );
 
-  describe('when queryErrorMessage is not defined', () => {
-    const error = new Error();
-
-    beforeEach(async () => {
-      createComponent({
-        handlers: [[CONTRIBUTED_TAB.query, jest.fn().mockRejectedValue(error)]],
-        propsData: { tab: { ...CONTRIBUTED_TAB, queryErrorMessage: undefined } },
-      });
-      await waitForPromises();
-    });
-
-    it('displays error alert with fallback message', () => {
-      expect(createAlert).toHaveBeenCalledWith({
-        message: 'An error occurred. Refresh the page to try again.',
-        error,
-        captureError: true,
-      });
-    });
-  });
-
   describe('when tab.listComponent is NestedGroupsProjectsList', () => {
+    beforeEach(() => {
+      mockAxios.onGet(endpoint).replyOnce(200, dashboardGroupsResponse);
+    });
+
     describe('when search is defined', () => {
       beforeEach(async () => {
-        mockAxios.onGet(endpoint).replyOnce(200, dashboardGroupsResponse);
-        createComponent({
-          propsData: { tab: MEMBER_TAB_GROUPS },
-        });
+        createComponent({ propsData: { tab: MEMBER_TAB_GROUPS } });
         await waitForPromises();
       });
 
-      it('passes expandedOverride prop as true', () => {
-        expect(wrapper.findComponent(NestedGroupsProjectsList).props('expandedOverride')).toBe(
-          true,
-        );
-      });
-    });
-
-    describe('when GraphQL query is cached and search is cleared', () => {
-      // We need to globally render components to avoid circular references
-      // https://v2.vuejs.org/v2/guide/components-edge-cases.html#Circular-References-Between-Components
-      Vue.component('NestedGroupsProjectsList', NestedGroupsProjectsList);
-      Vue.component('NestedGroupsProjectsListItem', NestedGroupsProjectsListItem);
-
-      beforeEach(async () => {
-        mockAxios.onGet(endpoint).replyOnce(200, dashboardGroupsWithChildrenResponse);
-        createComponent({
-          propsData: {
-            tab: { ...MEMBER_TAB_GROUPS, listComponent: markRaw(NestedGroupsProjectsList) },
-            search: '',
-          },
-          mountFn: mountExtended,
-        });
-        await waitForPromises();
-
-        mockAxios.onGet(endpoint).replyOnce(200, dashboardGroupsWithChildrenResponse);
-        await wrapper.setProps({ search: 'foo' });
-        await waitForPromises();
-
-        await wrapper.setProps({ search: '' });
-      });
-
-      it('collapses groups that were expanded due to searching', () => {
-        expect(
-          wrapper
-            .findByTestId('nested-groups-project-list-item-toggle-button')
-            .attributes('aria-expanded'),
-        ).toBe('false');
+      it('passes initialExpanded prop as true', () => {
+        expect(wrapper.findComponent(NestedGroupsProjectsList).props('initialExpanded')).toBe(true);
       });
     });
 
     describe('when search is empty', () => {
       beforeEach(async () => {
-        mockAxios.onGet(endpoint).replyOnce(200, dashboardGroupsResponse);
-        createComponent({
-          propsData: {
-            tab: MEMBER_TAB_GROUPS,
-            filters: {},
-            filtersAsQueryVariables: {},
-            search: '',
-          },
-        });
+        createComponent({ propsData: { tab: MEMBER_TAB_GROUPS, filters: {} } });
         await waitForPromises();
       });
 
-      it('passes expandedOverride prop as false', () => {
-        expect(wrapper.findComponent(NestedGroupsProjectsList).props('expandedOverride')).toBe(
+      it('passes initialExpanded prop as false', () => {
+        expect(wrapper.findComponent(NestedGroupsProjectsList).props('initialExpanded')).toBe(
           false,
         );
       });
@@ -303,10 +228,6 @@ describe('TabView', () => {
     describe('when load-children event is fired', () => {
       const [group] = dashboardGroupsResponse;
       const [{ children }] = dashboardGroupsWithChildrenResponse;
-
-      beforeEach(() => {
-        mockAxios.onGet(endpoint).replyOnce(200, dashboardGroupsResponse);
-      });
 
       describe('when API request is loading', () => {
         beforeEach(async () => {
@@ -365,7 +286,8 @@ describe('TabView', () => {
 
         it('displays error alert', () => {
           expect(createAlert).toHaveBeenCalledWith({
-            message: "Your groups couldn't be loaded. Refresh the page to try again.",
+            message:
+              'An error occurred loading the projects. Please refresh the page to try again.',
             error: new Error('Network Error'),
             captureError: true,
           });
@@ -403,7 +325,6 @@ describe('TabView', () => {
             projects: {
               nodes: personalProjectsGraphQlResponse.data.projects.nodes,
               pageInfo: pageInfoMultiplePages,
-              count: personalProjectsGraphQlResponse.data.projects.count,
             },
           },
         }),

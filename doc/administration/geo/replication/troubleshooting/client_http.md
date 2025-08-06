@@ -22,7 +22,7 @@ requests redirected from the secondary to the primary site do not properly send 
 Authorization header. This may result in either an infinite `Authorization <-> Redirect`
 loop, or Authorization error messages.
 
-### Error: `Net::ReadTimeout` when pushing through SSH on a Geo secondary
+### Error: Net::ReadTimeout when pushing through SSH on a Geo secondary
 
 When you push large repositories through SSH on a Geo secondary site, you may encounter a timeout.
 This is because Rails proxies the push to the primary and has a 60 second default timeout,
@@ -73,7 +73,7 @@ To resolve this issue:
 1. Set `nginx['proxy_custom_buffer_size'] = '8k'` in `/etc/gitlab.rb` on all web nodes on the secondary site.
 1. Reconfigure the **secondary** using `sudo gitlab-ctl reconfigure`.
 
-If you still get this error, you can further increase the buffer size by repeating the previous steps
+If you still get this error, you can further increase the buffer size by repeating the steps above
 and changing the `8k` size, for example by doubling it to `16k`.
 
 ### Geo Admin area shows `Unknown` for health status and 'Request failed with status code 401'

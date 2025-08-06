@@ -9,7 +9,6 @@ import {
   MAX_METRIC_PRECISION,
   UNITS,
   VALUE_STREAM_METRIC_DISPLAY_UNITS,
-  VALUE_STREAM_METRIC_METADATA,
   VALUE_STREAM_METRIC_TILE_METADATA,
 } from './constants';
 
@@ -169,30 +168,17 @@ export const generateValueStreamsDashboardLink = (
 };
 
 /**
- * Generates a URL link to the metric's report based on the namespace type.
- * @param {String} metricId – Metric's identifier
- * @param {String} namespacePath - Path of the specified namespace
- * @param {Boolean} isProjectNamespace
- * @returns {String} URL link to the metric's report
+ * Extracts the relevant feature and license flags needed for VSA
+ *
+ * @param {Object} gon the global `window.gon` object populated when the page loads
+ * @returns an object containing the extracted feature flags and their boolean status
  */
-export const generateMetricLink = ({
-  metricId = null,
-  namespacePath = null,
-  isProjectNamespace = false,
-} = {}) => {
-  const { groupLink, projectLink } = VALUE_STREAM_METRIC_METADATA[metricId] ?? {};
-  const hasLinks = groupLink || projectLink;
-
-  if (!hasLinks || !namespacePath) return '';
-
-  return joinPaths(
-    '/',
-    gon.relative_url_root,
-    !isProjectNamespace ? 'groups' : '',
-    namespacePath,
-    isProjectNamespace ? projectLink : groupLink,
-  );
-};
+export const extractVSAFeaturesFromGON = () => ({
+  // licensed feature toggles
+  cycleAnalyticsForGroups: Boolean(gon?.licensed_features?.cycleAnalyticsForGroups),
+  cycleAnalyticsForProjects: Boolean(gon?.licensed_features?.cycleAnalyticsForProjects),
+  groupLevelAnalyticsDashboard: Boolean(gon?.licensed_features?.groupLevelAnalyticsDashboard),
+});
 
 /**
  * Takes a raw GraphQL response which could contain data for a group or project namespace,

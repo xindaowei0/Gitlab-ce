@@ -3,8 +3,8 @@
 module Ci
   class Partition < Ci::ApplicationRecord
     INITIAL_PARTITION_VALUE = 100
-    LAST_STATIC_PARTITION_VALUE = 102
-    DEFAULT_PARTITION_VALUES = (INITIAL_PARTITION_VALUE..LAST_STATIC_PARTITION_VALUE).to_a.freeze
+    LATEST_PARTITION_VALUE = 102
+    DEFAULT_PARTITION_VALUES = (INITIAL_PARTITION_VALUE..LATEST_PARTITION_VALUE).to_a.freeze
 
     validates :id, :status, presence: true
     validates :status, uniqueness: { if: ->(partition) { partition.status_changed? && partition.current? } }
@@ -23,9 +23,7 @@ module Ci
         transition [:ready, :active] => :current
       end
 
-      before_transition any => :current do |partition|
-        next false unless partition.all_partitions_exist?
-
+      before_transition any => :current do
         Ci::Partition.with_status(:current).update_all(status: Ci::Partition.statuses[:active])
       end
     end
@@ -55,6 +53,7 @@ module Ci
 
       def provisioning(partition_id)
         Ci::Partition
+          .with_status(:preparing)
           .id_after(partition_id)
           .order(id: :asc)
           .first
