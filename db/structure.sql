@@ -15462,6 +15462,7 @@ CREATE TABLE gpg_signatures (
     verification_status smallint DEFAULT 0 NOT NULL,
     gpg_key_subkey_id bigint,
     author_email text,
+    CONSTRAINT check_271c7cad6d CHECK ((project_id IS NOT NULL)),
     CONSTRAINT check_d113461ed1 CHECK ((char_length(author_email) <= 255))
 );
 
@@ -30232,9 +30233,6 @@ ALTER TABLE ONLY chat_names
 
 ALTER TABLE ONLY chat_teams
     ADD CONSTRAINT chat_teams_pkey PRIMARY KEY (id);
-
-ALTER TABLE gpg_signatures
-    ADD CONSTRAINT check_271c7cad6d CHECK ((project_id IS NOT NULL)) NOT VALID;
 
 ALTER TABLE workspaces
     ADD CONSTRAINT check_2a89035b04 CHECK ((personal_access_token_id IS NOT NULL)) NOT VALID;
