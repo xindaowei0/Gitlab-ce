@@ -10,6 +10,14 @@ module Discussions
       position = result[:position]
       outdated = result[:outdated]
 
+      if outdated && position.nil?
+        Gitlab::ErrorTracking.log_exception(
+          StandardError.new("Position tracer returned nil for outdated discussion"),
+          discussion_id: discussion.id
+        )
+        return
+      end
+
       discussion.notes.each do |note|
         if outdated
           note.change_position = position

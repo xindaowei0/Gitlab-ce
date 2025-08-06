@@ -223,5 +223,57 @@ RSpec.describe Discussions::UpdateDiffPositionService, feature_category: :code_r
         include_examples 'outdated diff note'
       end
     end
+
+    context 'when position tracer returns nil for outdated discussion' do
+      let(:line) { 9 }
+      let(:tracer_double) { instance_double(Gitlab::Diff::PositionTracer) }
+
+      before do
+        allow(Gitlab::Diff::PositionTracer).to receive(:new).and_return(tracer_double)
+        allow(tracer_double).to receive(:trace).and_return({ position: nil, outdated: true })
+      end
+
+      it 'logs an exception with context' do
+        expect(Gitlab::ErrorTracking).to receive(:log_exception).with(
+          an_instance_of(StandardError),
+          hash_including(
+            discussion_id: discussion.id
+          )
+        )
+
+        subject.execute(discussion)
+      end
+
+      it 'returns early without updating discussion notes' do
+        expect(Gitlab::ErrorTracking).to receive(:log_exception)
+
+        original_notes_count = discussion.notes.count
+        original_position = discussion.position
+        original_change_position = discussion.change_position
+
+        subject.execute(discussion)
+
+        expect(discussion.notes.count).to eq(original_notes_count)
+        expect(discussion.position).to eq(original_position)
+        expect(discussion.change_position).to eq(original_change_position)
+      end
+
+      it 'does not create a system note' do
+        expect(Gitlab::ErrorTracking).to receive(:log_exception)
+        expect(SystemNoteService).not_to receive(:diff_discussion_outdated)
+
+        subject.execute(discussion)
+      end
+
+      it 'does not save any notes' do
+        expect(Gitlab::ErrorTracking).to receive(:log_exception)
+
+        discussion.notes.each do |note|
+          expect(note).not_to receive(:save)
+        end
+
+        subject.execute(discussion)
+      end
+    end
   end
 end
