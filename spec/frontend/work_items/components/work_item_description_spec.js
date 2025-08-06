@@ -15,21 +15,17 @@ import WorkItemDescriptionTemplatesListbox from '~/work_items/components/work_it
 import updateWorkItemMutation from '~/work_items/graphql/update_work_item.mutation.graphql';
 import workItemByIidQuery from '~/work_items/graphql/work_item_by_iid.query.graphql';
 import workItemDescriptionTemplateQuery from '~/work_items/graphql/work_item_description_template.query.graphql';
-import namespacePathsQuery from '~/work_items/graphql/namespace_paths.query.graphql';
 import projectPermissionsQuery from '~/work_items/graphql/ai_permissions_for_project.query.graphql';
-import { autocompleteDataSources, newWorkItemId } from '~/work_items/utils';
+import { autocompleteDataSources, markdownPreviewPath, newWorkItemId } from '~/work_items/utils';
 import { ROUTES, NEW_WORK_ITEM_IID, NEW_WORK_ITEM_GID } from '~/work_items/constants';
 import {
   updateWorkItemMutationResponse,
   workItemByIidResponseFactory,
   workItemQueryResponse,
-  namespacePathsQueryResponse,
 } from 'ee_else_ce_jest/work_items/mock_data';
 
 jest.mock('~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal');
 jest.mock('~/lib/utils/autosave');
-
-const { markdownPaths } = namespacePathsQueryResponse.data.namespace;
 
 describe('WorkItemDescription', () => {
   let wrapper;
@@ -81,8 +77,6 @@ describe('WorkItemDescription', () => {
     .fn()
     .mockResolvedValue(mockWorkspacePermissionsResponse);
 
-  const mockNamespacePathsHandler = jest.fn().mockResolvedValue(namespacePathsQueryResponse);
-
   const mockFullPath = 'test-project-path';
 
   const createComponent = async ({
@@ -116,7 +110,6 @@ describe('WorkItemDescription', () => {
         [updateWorkItemMutation, mutationHandler],
         [workItemDescriptionTemplateQuery, descriptionTemplateHandler],
         [projectPermissionsQuery, workspacePermissionsHandler],
-        [namespacePathsQuery, mockNamespacePathsHandler],
       ]),
       propsData: {
         fullPath,
@@ -165,8 +158,8 @@ describe('WorkItemDescription', () => {
 
       expect(findMarkdownEditor().props()).toMatchObject({
         supportsQuickActions: true,
-        renderMarkdownPath: markdownPaths.markdownPreviewPath,
-        autocompleteDataSources: autocompleteDataSources({ fullPath, iid, markdownPaths }),
+        renderMarkdownPath: markdownPreviewPath({ fullPath, iid }),
+        autocompleteDataSources: autocompleteDataSources({ fullPath, iid }),
       });
     });
 
@@ -204,12 +197,11 @@ describe('WorkItemDescription', () => {
 
       expect(findMarkdownEditor().props()).toMatchObject({
         supportsQuickActions: true,
-        renderMarkdownPath: markdownPaths.markdownPreviewPath,
+        renderMarkdownPath: markdownPreviewPath({ fullPath, iid, isGroup: true }),
         autocompleteDataSources: autocompleteDataSources({
           fullPath,
           iid,
           isGroup: true,
-          markdownPaths,
         }),
       });
     });
@@ -256,13 +248,16 @@ describe('WorkItemDescription', () => {
 
       expect(findMarkdownEditor().props()).toMatchObject({
         supportsQuickActions: true,
-        renderMarkdownPath: markdownPaths.markdownPreviewPath,
+        renderMarkdownPath: markdownPreviewPath({
+          fullPath,
+          iid: NEW_WORK_ITEM_IID,
+          isGroup: true,
+        }),
         autocompleteDataSources: autocompleteDataSources({
           fullPath,
           iid: NEW_WORK_ITEM_IID,
           isGroup: true,
           workItemTypeId: 'gid://gitlab/WorkItems::Type/5',
-          markdownPaths,
         }),
       });
     });
@@ -366,35 +361,24 @@ describe('WorkItemDescription', () => {
   });
 
   describe('when edit mode is active', () => {
-    it('does not show markdown editor while markdown paths are loading', () => {
+    it('shows markdown editor in edit mode only when the correct props are passed', () => {
       createComponent({ editMode: true });
-
-      expect(findMarkdownEditor().exists()).toBe(false);
-    });
-
-    it('shows markdown editor in edit mode only when the correct props are passed', async () => {
-      createComponent({ editMode: true });
-      await waitForPromises();
 
       expect(findMarkdownEditor().exists()).toBe(true);
     });
 
-    it('emits the `updateDraft` event when the description is updated', async () => {
+    it('emits the `updateDraft` event when the description is updated', () => {
       createComponent({ editMode: true });
       const updatedDesc = 'updated desc with inline editing disabled';
-
-      await waitForPromises();
 
       findMarkdownEditor().vm.$emit('input', updatedDesc);
 
       expect(wrapper.emitted('updateDraft')).toEqual([[updatedDesc]]);
     });
 
-    it('does not emit the `updateDraft` event when the description is updated from mounted hook of markdown-editor', async () => {
+    it('does not emit the `updateDraft` event when the description is updated from mounted hook of markdown-editor', () => {
       createComponent({ editMode: true, isCreateFlow: true });
       const updatedDesc = 'updated desc with inline editing disabled';
-
-      await waitForPromises();
 
       findMarkdownEditor().vm.$emit('input', updatedDesc, true);
 

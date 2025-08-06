@@ -196,15 +196,10 @@ class Groups::DependencyProxyForContainersController < ::Groups::DependencyProxy
   end
 
   def ssrf_params
-    return {} if Feature.disabled?(:dependency_proxy_for_containers_ssrf_protection, group)
-
     {
       ssrf_filter: true,
       allow_localhost: allow_localhost?,
-      # rubocop:disable Naming/InclusiveLanguage -- existing setting
-      allowed_endpoints: ObjectStoreSettings.enabled_endpoint_uris +
-        Gitlab::CurrentSettings.outbound_local_requests_whitelist
-      # rubocop:enable Naming/InclusiveLanguage
+      allowed_endpoints: ObjectStoreSettings.enabled_endpoint_uris
     }
   end
 

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 require 'spec_helper'
 
-RSpec.describe ApplicationController, feature_category: :shared do
+RSpec.describe ApplicationController, :with_current_organization, feature_category: :shared do
   include TermsHelper
 
   let(:user) { create(:user) }
@@ -58,7 +58,7 @@ RSpec.describe ApplicationController, feature_category: :shared do
 
   describe '#set_current_organization' do
     let_it_be(:user) { create(:user) }
-    let_it_be(:current_organization) { user.organization }
+    let_it_be(:current_organization) { create(:organization, users: [user]) }
 
     before do
       sign_in user
@@ -69,46 +69,18 @@ RSpec.describe ApplicationController, feature_category: :shared do
     end
 
     it 'sets current organization and session' do
-      get :index, format: :html
-
-      expect(Current.organization).to eq(current_organization)
-      expect(session[Gitlab::Current::Organization::SESSION_KEY]).to eq(current_organization.id)
-    end
-
-    it 'does not set the session when the request format is not HTML' do
       get :index, format: :json
 
       expect(Current.organization).to eq(current_organization)
-      expect(session[Gitlab::Current::Organization::SESSION_KEY]).to be_nil
-    end
-
-    it 'does not set organization in session when set_current_organization_in_session feature flag is disabled' do
-      stub_feature_flags(set_current_organization_from_session: false)
-
-      get :index, format: :html
-
-      expect(Current.organization).to eq(current_organization)
-      expect(session[Gitlab::Current::Organization::SESSION_KEY]).to be_nil
-    end
-
-    context 'when X-GitLab-Organization-ID header is provided' do
-      let_it_be(:header_organization) { create(:organization) }
-
-      it 'sets the organization from header' do
-        request.headers['X-GitLab-Organization-ID'] = header_organization.id.to_s
-
-        get :index, format: :html
-
-        expect(Current.organization).to eq(header_organization)
-      end
+      expect(session[Gitlab::Current::Organization::SESSION_KEY]).to eq(current_organization.id)
     end
 
     context 'when multiple calls in one example are done' do
       it 'does not update the organization' do
         expect(Current).to receive(:organization=).once.and_call_original
 
-        get :index, format: :html
-        get :index, format: :html
+        get :index, format: :json
+        get :index, format: :json
       end
     end
   end

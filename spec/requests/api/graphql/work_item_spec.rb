@@ -960,7 +960,7 @@ RSpec.describe 'Query.work_item(id)', :with_current_organization, feature_catego
                   'id' => note.discussion.to_global_id.to_s,
                   'resolvable' => false,
                   'userPermissions' => {
-                    'resolveNote' => false
+                    'resolveNote' => true
                   }
                 ),
                 hash_including(

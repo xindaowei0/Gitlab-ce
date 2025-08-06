@@ -81,6 +81,14 @@
 
 .light { @apply gl-text-default; }
 
+.slead {
+  @apply gl-text-default;
+  font-size: 14px;
+  margin-bottom: 12px;
+  font-weight: $gl-font-weight-normal;
+  line-height: 24px;
+}
+
 .tab-content {
   overflow: visible;
   @include media-breakpoint-down(sm) {
@@ -115,6 +123,16 @@ hr {
 
   &-100 {
     @include str-truncated(100%);
+  }
+}
+
+.block-truncated {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  .str-truncated {
+    display: inline;
   }
 }
 

@@ -9,11 +9,11 @@ Configure Gitaly Cluster (Praefect) using either:
 
 - Gitaly Cluster (Praefect) configuration instructions available as part of
   [reference architectures](../../reference_architectures/_index.md) for installations of up to:
-  - [60 RPS or 3,000 users](../../reference_architectures/3k_users.md#configure-gitaly-cluster-praefect).
-  - [100 RPS or 5,000 users](../../reference_architectures/5k_users.md#configure-gitaly-cluster-praefect).
-  - [200 RPS or 10,000 users](../../reference_architectures/10k_users.md#configure-gitaly-cluster-praefect).
-  - [500 RPS or 25,000 users](../../reference_architectures/25k_users.md#configure-gitaly-cluster-praefect).
-  - [1000 RPS or 50,000 users](../../reference_architectures/50k_users.md#configure-gitaly-cluster-praefect).
+  - [60 RPS or 3,000 users](../../reference_architectures/3k_users.md#configure-gitaly-cluster).
+  - [100 RPS or 5,000 users](../../reference_architectures/5k_users.md#configure-gitaly-cluster).
+  - [200 RPS or 10,000 users](../../reference_architectures/10k_users.md#configure-gitaly-cluster).
+  - [500 RPS or 25,000 users](../../reference_architectures/25k_users.md#configure-gitaly-cluster).
+  - [1000 RPS or 50,000 users](../../reference_architectures/50k_users.md#configure-gitaly-cluster).
 - The custom configuration instructions that follow on this page.
 
 Smaller GitLab installations may need only [Gitaly itself](../_index.md).
@@ -914,6 +914,12 @@ For self-compiled installations:
 
 #### Service discovery
 
+{{< history >}}
+
+- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/8971) in GitLab 15.10.
+
+{{< /history >}}
+
 Prerequisites:
 
 - A DNS server.
@@ -1180,17 +1186,9 @@ For more information on Gitaly server configuration, see our
      1. Edit `/etc/gitlab/gitlab.rb`.
      1. Replace `GITLAB_SHELL_SECRET_TOKEN` with the real secret.
 
-        - GitLab 17.5 and later:
-
-          ```ruby
-          gitaly['gitlab_secret'] = 'GITLAB_SHELL_SECRET_TOKEN'
-          ```
-
-        - GitLab 17.4 and earlier:
-
-          ```ruby
-          gitlab_shell['secret_token'] = 'GITLAB_SHELL_SECRET_TOKEN'
-          ```
+        ```ruby
+        gitlab_shell['secret_token'] = 'GITLAB_SHELL_SECRET_TOKEN'
+        ```
 
 1. Configure an `internal_api_url`, which is also needed for `git push` operations:
 
@@ -1418,19 +1416,11 @@ Particular attention should be shown to:
    - Method 2:
 
      1. Edit `/etc/gitlab/gitlab.rb`.
-     1. Replace `GITLAB_SHELL_SECRET_TOKEN` with the real secret:
+     1. Replace `GITLAB_SHELL_SECRET_TOKEN` with the real secret.
 
-        - GitLab 17.5 and later:
-
-          ```ruby
-          gitaly['gitlab_secret'] = 'GITLAB_SHELL_SECRET_TOKEN'
-          ```
-
-        - GitLab 17.4 and earlier:
-
-          ```ruby
-          gitlab_shell['secret_token'] = 'GITLAB_SHELL_SECRET_TOKEN'
-          ```
+        ```ruby
+        gitlab_shell['secret_token'] = 'GITLAB_SHELL_SECRET_TOKEN'
+        ```
 
 1. Add Prometheus monitoring settings by editing `/etc/gitlab/gitlab.rb`. If Prometheus
    is enabled on a different node, make edits on that node instead.
@@ -1472,10 +1462,8 @@ Particular attention should be shown to:
    ```
 
 1. Verify on each Gitaly node the Git Hooks can reach GitLab. On each Gitaly node run:
-
-   ```shell
-   sudo -u git -- /opt/gitlab/embedded/bin/gitaly check /var/opt/gitlab/gitaly/config.toml
-   ```
+   - For GitLab 15.3 and later, run `sudo -u git -- /opt/gitlab/embedded/bin/gitaly check /var/opt/gitlab/gitaly/config.toml`.
+   - For GitLab 15.2 and earlier, run `sudo -u git -- /opt/gitlab/embedded/bin/gitaly-hooks check /var/opt/gitlab/gitaly/config.toml`.
 
 1. Verify that GitLab can reach Praefect:
 
@@ -1644,6 +1632,12 @@ For a replication factor:
   should include any planned future growth.
 
 ## Repository verification
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitaly/-/issues/4080) in GitLab 15.0.
+
+{{< /history >}}
 
 Praefect stores metadata about the repositories in a database. If the repositories are modified on disk
 without going through Praefect, the metadata can become inaccurate. For example if a Gitaly node is

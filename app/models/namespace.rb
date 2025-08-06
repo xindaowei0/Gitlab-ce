@@ -193,7 +193,7 @@ class Namespace < ApplicationRecord
       :resource_access_token_notify_inherited_locked?,
       :resource_access_token_notify_inherited_locked_by_ancestor?,
       :resource_access_token_notify_inherited_locked_by_application_setting?
-    delegate :jwt_ci_cd_job_token_enabled?
+    delegate :jwt_ci_cd_job_token_enabled?, :job_token_policies_enabled?
 
     with_options allow_nil: true do
       delegate :prevent_sharing_groups_outside_hierarchy, :prevent_sharing_groups_outside_hierarchy=
@@ -430,14 +430,9 @@ class Namespace < ApplicationRecord
     !!namespace_settings&.archived?
   end
 
-  def archived_ancestor
-    ancestors(hierarchy_order: :asc, skope: Namespace).archived.first
-  end
-
   def self_or_ancestors_archived?
-    if association(:namespace_settings_with_ancestors_inherited_settings).loaded? &&
-        namespace_settings_with_ancestors_inherited_settings
-      return namespace_settings_with_ancestors_inherited_settings.archived
+    if association(:namespace_settings_with_ancestors_inherited_settings).loaded?
+      return !!namespace_settings_with_ancestors_inherited_settings&.archived
     end
 
     self_and_ancestors(skope: Namespace).archived.exists?
