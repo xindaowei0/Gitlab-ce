@@ -3,7 +3,6 @@ stage: Create
 group: Import
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Import your project from GitHub to GitLab
-description: "Import projects from GitHub to GitLab."
 ---
 
 {{< details >}}
@@ -333,7 +332,7 @@ Mirroring does not sync any new or updated pull requests from your GitHub projec
 
 {{< /alert >}}
 
-## Improve the speed of imports on GitLab Self-Managed instances
+## Improve the speed of imports on self-managed instances
 
 Administrator access on the GitLab server is required for these steps.
 

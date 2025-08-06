@@ -181,14 +181,7 @@ const autocompleteSourcesPath = ({ autocompleteType, fullPath, iid, workItemType
   return `${domain}/${basePath}/-/autocomplete_sources/${autocompleteType}?type=WorkItem&${typeId}`;
 };
 
-export const autocompleteDataSources = ({
-  fullPath,
-  iid,
-  workItemTypeId,
-  isGroup = false,
-  markdownPaths = {},
-}) => {
-  const fetchedPaths = markdownPaths;
+export const autocompleteDataSources = ({ fullPath, iid, workItemTypeId, isGroup = false }) => {
   const sources = {
     labels: autocompleteSourcesPath({
       autocompleteType: 'labels',
@@ -260,50 +253,29 @@ export const autocompleteDataSources = ({
       isGroup,
       workItemTypeId,
     }),
-    ...fetchedPaths,
   };
 
-  const enableExtensibleReferenceFilters = gon.features?.extensibleReferenceFilters ?? false;
-  const extensibleReferenceFilters = enableExtensibleReferenceFilters
-    ? {
-        issuesAlternative: autocompleteSourcesPath({
-          autocompleteType: 'issues',
-          fullPath,
-          iid,
-          isGroup,
-          workItemTypeId,
-        }),
-        workItems: autocompleteSourcesPath({
-          autocompleteType: 'issues',
-          fullPath,
-          iid,
-          isGroup,
-          workItemTypeId,
-        }),
-      }
-    : {};
-
   // contacts and snippets are only available in project scope
-  const projectOnlySources = !isGroup
-    ? {
-        contacts: autocompleteSourcesPath({
-          autocompleteType: 'contacts',
-          fullPath,
-          iid,
-          isGroup,
-          workItemTypeId,
-        }),
-        snippets: autocompleteSourcesPath({
-          autocompleteType: 'snippets',
-          fullPath,
-          iid,
-          isGroup,
-          workItemTypeId,
-        }),
-      }
-    : {};
+  const projectOnlySources = {
+    contacts: autocompleteSourcesPath({
+      autocompleteType: 'contacts',
+      fullPath,
+      iid,
+      isGroup,
+      workItemTypeId,
+    }),
+    snippets: autocompleteSourcesPath({
+      autocompleteType: 'snippets',
+      fullPath,
+      iid,
+      isGroup,
+      workItemTypeId,
+    }),
+  };
 
-  return { ...sources, ...extensibleReferenceFilters, ...projectOnlySources };
+  if (isGroup) return sources;
+
+  return { ...sources, ...projectOnlySources };
 };
 
 export const markdownPreviewPath = ({ fullPath, iid, isGroup = false }) => {

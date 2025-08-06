@@ -50,7 +50,7 @@ describe('ArchiveSettings', () => {
       createComponent({ props: { resourceType } });
 
       expect(findGlCard().text()).toContain(
-        `Make your ${resourceType} read-only. You can still access its data, work items, and merge requests.`,
+        `Make your ${resourceType} read-only while preserving all data and access to its repository, issues, and merge requests.`,
       );
     });
 
@@ -128,7 +128,7 @@ describe('ArchiveSettings', () => {
 
         it('shows error alert', () => {
           expect(createAlert).toHaveBeenCalledWith({
-            message: `An error occurred while archiving the ${resourceType}. Please refresh the page and try again.`,
+            message: `An error occurred while archiving the ${resourceType}. Please refresh the page an try again.`,
             error,
             captureError: true,
           });

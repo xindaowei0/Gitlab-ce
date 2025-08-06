@@ -417,11 +417,6 @@ module Ci
       ::Ci::BuildTag
     end
 
-    def self.keep_artifacts!
-      update_all(artifacts_expire_at: nil)
-      Ci::JobArtifact.where(job: self.select(:id)).update_all(expire_at: nil)
-    end
-
     def trigger_job_status_change_subscription
       GraphqlTriggers.ci_job_status_updated(self)
     end
@@ -596,7 +591,6 @@ module Ci
       Gitlab::Ci::Variables::Collection.new.tap do |variables|
         break variables unless persisted? && persisted_environment.present?
 
-        variables.append(key: 'CI_ENVIRONMENT_ID', value: persisted_environment.id.to_s)
         variables.append(key: 'CI_ENVIRONMENT_SLUG', value: environment_slug)
 
         # Here we're passing unexpanded environment_url for runner to expand,
@@ -754,6 +748,14 @@ module Ci
       Ci::BuildTraceMetadata.find_or_upsert_for!(id, partition_id, project_id)
     end
 
+    def artifacts_expose_as
+      options.dig(:artifacts, :expose_as)
+    end
+
+    def artifacts_paths
+      options.dig(:artifacts, :paths)
+    end
+
     def needs_touch?
       Time.current - updated_at > 15.minutes.to_i
     end
@@ -862,6 +864,11 @@ module Ci
 
     def has_expiring_archive_artifacts?
       has_expiring_artifacts? && job_artifacts_archive.present?
+    end
+
+    def self.keep_artifacts!
+      update_all(artifacts_expire_at: nil)
+      Ci::JobArtifact.where(job: self.select(:id)).update_all(expire_at: nil)
     end
 
     def keep_artifacts!

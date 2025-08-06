@@ -6,18 +6,16 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
-	"os"
+	"net/url"
 	"testing"
 
-	"github.com/redis/go-redis/v9"
+	"github.com/alicebob/miniredis/v2"
 	"github.com/sirupsen/logrus"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/config"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/testhelper"
-
-	configRedis "gitlab.com/gitlab-org/gitlab/workhorse/internal/redis"
 )
 
 func TestStaticCORS(t *testing.T) {
@@ -156,13 +154,15 @@ func TestAllowedProxyRouteWithCircuitBreaker(t *testing.T) {
 	}))
 	defer railsServer.Close()
 
-	rdb := initRdb(t)
+	redisConfig, cleanup := setupRedisConfig(t)
+	defer cleanup()
 
 	config := newUpstreamConfig(railsServer.URL)
 	config.CircuitBreakerConfig.Enabled = true
 	config.CircuitBreakerConfig.ConsecutiveFailures = consecutiveFailures
+	config.Redis = redisConfig
 
-	upstreamHandler := newUpstream(*config, logrus.StandardLogger(), configureRoutes, nil, rdb)
+	upstreamHandler := newUpstream(*config, logrus.StandardLogger(), configureRoutes, nil)
 	ws := httptest.NewServer(upstreamHandler)
 	defer ws.Close()
 
@@ -193,15 +193,19 @@ func TestAllowedProxyRouteWithCircuitBreaker(t *testing.T) {
 	assert.Equal(t, "This endpoint has been requested too many times. Try again later.", string(body3))
 }
 
-func initRdb(t *testing.T) *redis.Client {
-	buf, err := os.ReadFile("../../config.toml")
+func setupRedisConfig(t *testing.T) (*config.RedisConfig, func()) {
+	s, err := miniredis.Run()
 	require.NoError(t, err)
-	cfg, err := config.LoadConfig(string(buf))
+
+	redisURL, err := url.Parse("redis://" + s.Addr())
 	require.NoError(t, err)
-	rdb, err := configRedis.Configure(cfg)
-	require.NoError(t, err)
-	t.Cleanup(func() {
-		assert.NoError(t, rdb.Close())
-	})
-	return rdb
+	redisConfig := &config.RedisConfig{
+		URL: config.TomlURL{URL: *redisURL},
+	}
+
+	cleanup := func() {
+		s.Close()
+	}
+
+	return redisConfig, cleanup
 }

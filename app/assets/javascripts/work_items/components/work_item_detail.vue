@@ -29,6 +29,7 @@ import { buildApiUrl } from '~/api/api_utils';
 import {
   i18n,
   WIDGET_TYPE_ASSIGNEES,
+  WIDGET_TYPE_NOTIFICATIONS,
   WIDGET_TYPE_CURRENT_USER_TODOS,
   WIDGET_TYPE_DESCRIPTION,
   WIDGET_TYPE_AWARD_EMOJI,
@@ -210,7 +211,7 @@ export default {
       showSidebar: true,
       truncationEnabled: true,
       lastRealtimeUpdatedAt: new Date(),
-      refetchError: null,
+      isRefetching: false,
     };
   },
   apollo: {
@@ -242,10 +243,8 @@ export default {
         return data.workspace.workItem ?? {};
       },
       error() {
-        if (this.workItem?.id === this.workItemId || this.workItem?.iid === this.workItemIid) {
-          this.refetchError = s__(
-            'WorkItem|Your data might be out of date. Refresh to see the latest information.',
-          );
+        if (this.isRefetching) {
+          this.isRefetching = false;
           return;
         }
         this.setEmptyState();
@@ -259,11 +258,6 @@ export default {
         if (isEmpty(this.workItem)) {
           this.setEmptyState();
         }
-        if (!res.error) {
-          this.error = null;
-          this.refetchError = null;
-        }
-
         if (!(this.isModal || this.isDrawer) && this.workItem.namespace) {
           const path = this.workItem.namespace.fullPath
             ? ` · ${this.workItem.namespace.fullPath}`
@@ -389,6 +383,9 @@ export default {
     canReorderDesign() {
       return this.hasDesignWidget && this.workspacePermissions.moveDesign;
     },
+    workItemNotificationsSubscribed() {
+      return Boolean(this.findWidget(WIDGET_TYPE_NOTIFICATIONS)?.subscribed);
+    },
     workItemCurrentUserTodos() {
       return this.findWidget(WIDGET_TYPE_CURRENT_USER_TODOS);
     },
@@ -437,7 +434,7 @@ export default {
         : __('Resolved 1 discussion.');
     },
     showIntersectionObserver() {
-      return !this.isModal && !this.editMode;
+      return !this.isModal && !this.editMode && !this.isDrawer;
     },
     workItemLinkedItems() {
       return this.workItemType === WORK_ITEM_TYPE_NAME_EPIC
@@ -534,6 +531,7 @@ export default {
         fullPath: this.workItemFullPath,
         workItemId: this.workItem.id,
         hideSubscribe: this.newTodoAndNotificationsEnabled,
+        subscribedToNotifications: this.workItemNotificationsSubscribed,
         workItemType: this.workItemType,
         workItemIid: this.iid,
         projectId: this.workItemProjectId,
@@ -583,7 +581,7 @@ export default {
       return getIdFromGraphQLId(this.workItemProjectId);
     },
     agentPrivileges() {
-      return [1, 2, 3, 4, 5];
+      return [1, 2, 5];
     },
     agentInvokePath() {
       return buildApiUrl(`/api/:version/ai/duo_workflows/workflows`);
@@ -630,7 +628,7 @@ export default {
       this.editMode = true;
     },
     findWidget(type) {
-      return this.workItem?.widgets?.find((widget) => widget.type === type);
+      return this.widgets?.find((widget) => widget.type === type);
     },
     toggleConfidentiality(confidentialStatus) {
       this.updateInProgress = true;
@@ -896,6 +894,7 @@ export default {
       const now = new Date();
       const staleThreshold = 5 * 60 * 1000; // 5 minutes in milliseconds
       if (now - this.lastRealtimeUpdatedAt > staleThreshold) {
+        this.isRefetching = true;
         this.$apollo.queries.workItem.refetch();
         this.lastRealtimeUpdatedAt = now;
       }
@@ -926,9 +925,9 @@ export default {
         :parent-work-item-confidentiality="parentWorkItemConfidentiality"
         :full-path="workItemFullPath"
         :is-modal="isModal"
-        :is-drawer="isDrawer"
         :work-item="workItem"
         :is-sticky-header-showing="isStickyHeaderShowing"
+        :work-item-notifications-subscribed="workItemNotificationsSubscribed"
         @hideStickyHeader="hideStickyHeader"
         @showStickyHeader="showStickyHeader"
         @deleteWorkItem="$emit('deleteWorkItem', { workItemType, workItemId: workItem.id })"
@@ -975,25 +974,6 @@ export default {
         <section v-if="updateError" class="flash-container flash-container-page sticky">
           <gl-alert class="gl-mb-3" variant="danger" @dismiss="updateError = undefined">
             {{ updateError }}
-          </gl-alert>
-        </section>
-        <section
-          v-if="refetchError"
-          :class="isDrawer ? 'gl-sticky gl-top-0' : 'flash-container flash-container-page sticky'"
-          :style="{ zIndex: 100 }"
-          data-testid="work-item-refetch-alert"
-        >
-          <gl-alert class="gl-mb-3" variant="warning" @dismiss="refetchError = null">
-            <span>{{ refetchError }}</span>
-            <gl-button
-              class="gl-ml-2"
-              category="primary"
-              variant="confirm"
-              size="small"
-              @click="$apollo.queries.workItem.refetch()"
-            >
-              {{ __('Refresh') }}
-            </gl-button>
           </gl-alert>
         </section>
         <section :class="workItemBodyClass">
@@ -1058,6 +1038,7 @@ export default {
                 <work-item-notifications-widget
                   v-if="newTodoAndNotificationsEnabled"
                   :work-item-id="workItem.id"
+                  :subscribed-to-notifications="workItemNotificationsSubscribed"
                   @error="updateError = $event"
                 />
                 <work-item-actions
@@ -1144,6 +1125,7 @@ export default {
                   :without-heading-anchors="isDrawer"
                   :hide-fullscreen-markdown-button="isDrawer"
                   :truncation-enabled="truncationEnabled"
+                  :uploads-path="uploadsPath"
                   @updateWorkItem="updateWorkItem"
                   @updateDraft="updateDraft('description', $event)"
                   @cancelEditing="cancelEditing"
@@ -1209,7 +1191,7 @@ export default {
               >
                 <h2 class="gl-sr-only">{{ s__('WorkItem|Attributes') }}</h2>
                 <work-item-attributes-wrapper
-                  :class="{ 'gl-top-9': isDrawer }"
+                  :class="{ 'gl-top-5': isDrawer }"
                   :full-path="workItemFullPath"
                   :work-item="workItem"
                   :group-path="groupPath"

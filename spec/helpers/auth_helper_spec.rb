@@ -4,6 +4,7 @@ require "spec_helper"
 
 RSpec.describe AuthHelper, feature_category: :system_access do
   include LoginHelpers
+  include Devise::Test::ControllerHelpers # Remove when we delete the redesign_user_account_otp feature flag
 
   describe "#enabled_button_based_providers_for_signup" do
     [[true, %w[github gitlab]],
@@ -645,8 +646,7 @@ RSpec.describe AuthHelper, feature_category: :system_access do
           message: _('Are you sure you want to invalidate your one-time password authenticator and WebAuthn devices? ' \
             'Enter your password to continue. This action cannot be undone.'),
           path: profile_two_factor_auth_path,
-          password_required: 'true',
-          size: 'small'
+          password_required: 'true'
         }))
       end
     end
@@ -673,7 +673,6 @@ RSpec.describe AuthHelper, feature_category: :system_access do
           method: 'post',
           path: codes_profile_two_factor_auth_path,
           password_required: 'true',
-          size: 'small',
           variant: 'default'
         }))
       end

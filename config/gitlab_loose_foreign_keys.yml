@@ -7,13 +7,6 @@ ai_conversation_messages:
   - table: ai_conversation_threads
     column: thread_id
     on_delete: async_delete
-ai_flow_triggers:
-  - table: users
-    column: user_id
-    on_delete: async_nullify
-  - table: projects
-    column: project_id
-    on_delete: async_delete
 analyzer_namespace_statuses:
   - table: namespaces
     column: namespace_id
@@ -394,13 +387,6 @@ groups_visits:
   - table: users
     column: user_id
     on_delete: async_delete
-job_environments:
-  - table: p_ci_builds
-    column: ci_job_id
-    on_delete: async_delete
-  - table: p_ci_pipelines
-    column: ci_pipeline_id
-    on_delete: async_delete
 lfs_object_states:
   - table: lfs_objects
     column: lfs_object_id
@@ -526,14 +512,6 @@ p_ci_job_artifacts:
   - table: projects
     column: project_id
     on_delete: async_delete
-p_ci_job_definition_instances:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-p_ci_job_definitions:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
 p_ci_job_inputs:
   - table: projects
     column: project_id
@@ -623,10 +601,6 @@ project_states:
   - table: projects
     column: project_id
     on_delete: async_delete
-project_to_security_attributes:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
 projects:
   - table: users
     column: marked_for_deletion_by_user_id
@@ -686,10 +660,6 @@ sbom_source_packages:
 sbom_sources:
   - table: organizations
     column: organization_id
-    on_delete: async_delete
-security_attributes:
-  - table: namespaces
-    column: namespace_id
     on_delete: async_delete
 security_categories:
   - table: namespaces
@@ -875,9 +845,6 @@ vulnerability_occurrences:
 vulnerability_partial_scans:
   - table: projects
     column: project_id
-    on_delete: async_delete
-  - table: p_ci_pipelines
-    column: pipeline_id
     on_delete: async_delete
 vulnerability_reads:
   - table: cluster_agents

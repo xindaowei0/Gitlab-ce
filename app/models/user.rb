@@ -1471,7 +1471,7 @@ class User < ApplicationRecord
   end
 
   def authorized_project?(project, min_access_level = nil)
-    authorized_projects(min_access_level).exists?(id: project.id)
+    authorized_projects(min_access_level).exists?({ id: project.id })
   end
 
   # Typically used in conjunction with projects table to get projects
@@ -1888,10 +1888,8 @@ class User < ApplicationRecord
 
     namespace_attributes = { path: username, name: name }
 
-    if organization
-      namespace_attributes[:organization] = organization
-      namespace_attributes[:visibility_level] = organization.visibility_level
-    end
+    # Do not explicitly assign if organization is `nil`
+    namespace_attributes[:organization] = organization if organization
 
     build_namespace(namespace_attributes)
     namespace.build_namespace_settings
@@ -2177,10 +2175,8 @@ class User < ApplicationRecord
     Feature.enabled?(:merge_request_dashboard, self, type: :beta)
   end
 
-  def assigned_open_merge_requests_count(force: false, cached_only: false)
-    Rails.cache.fetch(['users', id, 'assigned_open_merge_requests_count', merge_request_dashboard_enabled?], force: force, expires_in: COUNT_CACHE_VALIDITY_PERIOD, skip_nil: true) do
-      return if cached_only # rubocop:disable Cop/AvoidReturnFromBlocks -- return from method to prevent caching nil when only reading cache
-
+  def assigned_open_merge_requests_count(force: false)
+    Rails.cache.fetch(['users', id, 'assigned_open_merge_requests_count', merge_request_dashboard_enabled?], force: force, expires_in: COUNT_CACHE_VALIDITY_PERIOD) do
       params = { state: 'opened', non_archived: true }
 
       if merge_request_dashboard_enabled?
@@ -2189,26 +2185,12 @@ class User < ApplicationRecord
         params[:assignee_id] = id
       end
 
-      begin
-        MergeRequestsFinder.new(self, params).execute.count
-      # rubocop:disable Database/RescueStatementTimeout, Database/RescueQueryCanceled -- Expensive query can throw 500 error, temporary while the query gets improved
-      rescue ActiveRecord::StatementTimeout, ActiveRecord::QueryCanceled => e
-        # rubocop:enable Database/RescueStatementTimeout, Database/RescueQueryCanceled
-        Gitlab::AppLogger.error(
-          message: 'Timeout counting assigned merge requests',
-          user_id: id,
-          error: e.message
-        )
-
-        nil
-      end
+      MergeRequestsFinder.new(self, params).execute.count
     end
   end
 
-  def review_requested_open_merge_requests_count(force: false, cached_only: false)
+  def review_requested_open_merge_requests_count(force: false)
     Rails.cache.fetch(['users', id, 'review_requested_open_merge_requests_count', merge_request_dashboard_enabled?], force: force, expires_in: COUNT_CACHE_VALIDITY_PERIOD) do
-      return if cached_only # rubocop:disable Cop/AvoidReturnFromBlocks -- return from method to prevent caching nil when only reading cache
-
       params = { reviewer_id: id, state: 'opened', non_archived: true }
       params[:review_states] = %w[unapproved unreviewed review_started] if merge_request_dashboard_enabled?
 

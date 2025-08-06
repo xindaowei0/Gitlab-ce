@@ -705,7 +705,6 @@ Gitlab/AvoidFeatureGet:
 
 Gitlab/FeatureFlagKeyDynamic:
   Enabled: true
-  SafeAutoCorrect: false
 
 RSpec/WebMockEnable:
   Enabled: true
@@ -1375,7 +1374,6 @@ Cop/ActiveRecordDependent:
 
 Gitlab/Rails/AttrEncrypted:
   Enabled: true
-  SafeAutoCorrect: false
   Include:
   - '{,ee/,jh/}app/models/**/*.rb'
   - 'db/migrate/*.rb'
@@ -1418,8 +1416,10 @@ RSpec/Dialect:
   # See https://gitlab.com/gitlab-org/gitlab/-/merge_requests/173889#note_2232088196
   Enabled: false
 
-Gitlab/UseParamKeyForConvertingClassName:
+Gitlab/UseClassNameConverter:
   Enabled: true
+  Exclude:
+    - 'lib/gitlab/utils/class_name_converter.rb'
 
 Gitlab/NoHelpersInPresenters:
   Enabled: true

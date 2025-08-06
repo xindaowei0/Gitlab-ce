@@ -1,5 +1,5 @@
 <script>
-import { GlButton, GlCard, GlLink } from '@gitlab/ui';
+import { GlButton, GlCard, GlLink, GlTooltipDirective } from '@gitlab/ui';
 import { s__ } from '~/locale';
 import { visitUrl } from '~/lib/utils/url_utility';
 import { createAlert } from '~/alert';
@@ -13,6 +13,9 @@ export default {
     GlCard,
     GlLink,
     GlButton,
+  },
+  directives: {
+    GlTooltip: GlTooltipDirective,
   },
   props: {
     resourceType: {
@@ -38,21 +41,21 @@ export default {
     [RESOURCE_TYPES.GROUP]: {
       header: s__('GroupProjectArchiveSettings|Archive group'),
       description: s__(
-        'GroupProjectArchiveSettings|Make your group read-only. You can still access its data, work items, and merge requests.',
+        'GroupProjectArchiveSettings|Make your group read-only while preserving all data and access to its repository, issues, and merge requests.',
       ),
       helpLink: s__('GroupProjectArchiveSettings|How do I archive a group?'),
       error: s__(
-        'GroupProjectArchiveSettings|An error occurred while archiving the group. Please refresh the page and try again.',
+        'GroupProjectArchiveSettings|An error occurred while archiving the group. Please refresh the page an try again.',
       ),
     },
     [RESOURCE_TYPES.PROJECT]: {
       header: s__('GroupProjectArchiveSettings|Archive project'),
       description: s__(
-        'GroupProjectArchiveSettings|Make your project read-only. You can still access its data, work items, and merge requests.',
+        'GroupProjectArchiveSettings|Make your project read-only while preserving all data and access to its repository, issues, and merge requests.',
       ),
       helpLink: s__('GroupProjectArchiveSettings|How do I archive a project?'),
       error: s__(
-        'GroupProjectArchiveSettings|An error occurred while archiving the project. Please refresh the page and try again.',
+        'GroupProjectArchiveSettings|An error occurred while archiving the project. Please refresh the page an try again.',
       ),
     },
   },
@@ -78,7 +81,6 @@ export default {
         visitUrl(this.resourcePath);
       } catch (error) {
         createAlert({ message: this.i18n.error, error, captureError: true });
-      } finally {
         this.loading = false;
       }
     },

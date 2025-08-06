@@ -80,6 +80,7 @@ describe('Create work item component', () => {
   const workItemQuerySuccessHandler = jest.fn().mockResolvedValue(createWorkItemQueryResponse());
   const namespaceWorkItemTypes =
     namespaceWorkItemTypesQueryResponse.data.workspace.workItemTypes.nodes;
+  const { webUrl: namespaceWebUrl } = namespaceWorkItemTypesQueryResponse.data.workspace;
   const mockRelatedItem = {
     id: 'gid://gitlab/WorkItem/22',
     type: 'Issue',
@@ -146,7 +147,6 @@ describe('Create work item component', () => {
         hasIssuableHealthStatusFeature: false,
         hasIterationsFeature: true,
         hasIssueWeightsFeature: false,
-        issuesSettings: '/groups/twitter/-/settings/issues',
         ...provide,
       },
       stubs: {
@@ -881,8 +881,8 @@ describe('Create work item component', () => {
   });
 
   describe('form buttons', () => {
-    it('shows buttons on right and sticky when isModal', async () => {
-      createComponent({ props: { isModal: true } });
+    it('shows buttons on right and sticky when stickyFormSubmit', async () => {
+      createComponent({ props: { stickyFormSubmit: true } });
       await waitForPromises();
 
       expect(findFormButtons().classes('gl-sticky')).toBe(true);
@@ -891,12 +891,12 @@ describe('Create work item component', () => {
       expect(findFormButtons().findAllComponents(GlButton).at(1).text()).toBe('Create epic');
     });
 
-    it('shows buttons on left and sticky when not isModal', async () => {
-      createComponent({ props: { isModal: false } });
+    it('shows buttons on left and inside the grid when not stickyFormSubmit', async () => {
+      createComponent({ props: { stickyFormSubmit: false } });
       await waitForPromises();
 
-      expect(findFormButtons().classes('gl-sticky')).toBe(true);
-      expect(findFormButtons().classes('gl-justify-between')).toBe(true);
+      expect(findFormButtons().classes('gl-sticky')).toBe(false);
+      expect(findFormButtons().classes('gl-justify-between')).toBe(false);
       expect(findFormButtons().findAllComponents(GlButton).at(0).text()).toBe('Create epic');
       expect(findFormButtons().findAllComponents(GlButton).at(1).text()).toBe('Cancel');
     });
@@ -1112,4 +1112,18 @@ describe('Create work item component', () => {
       });
     });
   });
+
+  it.each`
+    isGroupWorkItem | uploadsPath
+    ${true}         | ${`${namespaceWebUrl}/-/uploads`}
+    ${false}        | ${`${namespaceWebUrl}/uploads`}
+  `(
+    'passes correct uploads path for markdown editor when isGroupWorkItem is $isGroupWorkItem',
+    async ({ isGroupWorkItem, uploadsPath }) => {
+      createComponent({ isGroupWorkItem });
+      await waitForPromises();
+
+      expect(findDescriptionWidget().props('uploadsPath')).toBe(uploadsPath);
+    },
+  );
 });

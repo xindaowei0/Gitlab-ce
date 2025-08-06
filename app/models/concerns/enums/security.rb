@@ -23,16 +23,8 @@ module Enums # rubocop:disable Gitlab/BoundedContexts -- Existing module
       failed: 2
     }.freeze
 
-    EDITABLE_STATES = {
-      locked: 0,
-      editable_attributes: 10,
-      editable: 20
-    }.freeze
-
-    DEFAULT_CONFIGURATION_SOURCE = :sbom
-
     CONFIGURATION_SOURCE_TYPES = {
-      DEFAULT_CONFIGURATION_SOURCE => 0,
+      sbom: 0,
       pmdb: 1
     }.with_indifferent_access.freeze
 
@@ -51,10 +43,6 @@ module Enums # rubocop:disable Gitlab/BoundedContexts -- Existing module
 
     def self.analyzer_statuses
       ANALYZER_STATUSES
-    end
-
-    def self.editable_states
-      EDITABLE_STATES
     end
 
     def self.configuration_source_types

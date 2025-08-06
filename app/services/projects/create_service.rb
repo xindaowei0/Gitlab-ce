@@ -157,7 +157,7 @@ module Projects
     end
 
     def create_project_settings
-      Gitlab::Pages.add_unique_domain_to(project) if Gitlab::CurrentSettings.pages_unique_domain_default_enabled
+      Gitlab::Pages.add_unique_domain_to(project)
 
       @project.project_setting.save if @project.project_setting.changed?
     end

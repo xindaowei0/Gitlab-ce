@@ -62,7 +62,7 @@ module Gitlab
       gon.diagramsnet_url = Gitlab::CurrentSettings.diagramsnet_url if Gitlab::CurrentSettings.diagramsnet_enabled
 
       if current_organization && Feature.enabled?(:ui_for_organizations, current_user)
-        gon.current_organization = current_organization.slice(:id, :name, :full_path, :web_url, :avatar_url)
+        gon.current_organization = current_organization.slice(:id, :name, :web_url, :avatar_url)
       end
 
       add_gon_user_specific
@@ -99,7 +99,6 @@ module Gitlab
       push_frontend_feature_flag(:work_items_client_side_boards, current_user)
       push_frontend_feature_flag(:glql_work_items, current_user, type: :wip)
       push_frontend_feature_flag(:whats_new_featured_carousel)
-      push_frontend_feature_flag(:extensible_reference_filters, current_user)
     end
 
     # Exposes the state of a feature flag to the frontend code.
