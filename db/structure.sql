@@ -12633,7 +12633,8 @@ CREATE TABLE ci_triggers (
     encrypted_token_iv bytea,
     expires_at timestamp with time zone,
     token_encrypted text,
-    CONSTRAINT check_4905e4c2cb CHECK ((char_length(token_encrypted) <= 255))
+    CONSTRAINT check_4905e4c2cb CHECK ((char_length(token_encrypted) <= 255)),
+    CONSTRAINT check_8120a40ce8 CHECK ((project_id IS NOT NULL))
 );
 
 CREATE SEQUENCE ci_triggers_id_seq
@@ -18683,6 +18684,7 @@ CREATE TABLE namespace_settings (
     allow_enterprise_bypass_placeholder_confirmation boolean DEFAULT false NOT NULL,
     enterprise_bypass_expires_at timestamp with time zone,
     hide_email_on_profile boolean DEFAULT false NOT NULL,
+    allow_personal_snippets boolean DEFAULT true NOT NULL,
     CONSTRAINT check_0ba93c78c7 CHECK ((char_length(default_branch_name) <= 255)),
     CONSTRAINT check_namespace_settings_security_policies_is_hash CHECK ((jsonb_typeof(security_policies) = 'object'::text)),
     CONSTRAINT namespace_settings_unique_project_download_limit_alertlist_size CHECK ((cardinality(unique_project_download_limit_alertlist) <= 100)),
