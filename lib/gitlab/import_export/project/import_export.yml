@@ -660,7 +660,6 @@ included_attributes:
     - :last_edited_by_id
     - :discussion_locked
     - :health_status
-    - :external_key
     - :issue_type
   group_members:
     - :access_level
