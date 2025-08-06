@@ -2461,6 +2461,9 @@ msgstr ""
 msgid "AICatalog|Delete agent"
 msgstr ""
 
+msgid "AICatalog|Description"
+msgstr ""
+
 msgid "AICatalog|Description is required."
 msgstr ""
 
@@ -2554,6 +2557,9 @@ msgstr ""
 msgid "AICatalog|System Prompt is required."
 msgstr ""
 
+msgid "AICatalog|System prompt"
+msgstr ""
+
 msgid "AICatalog|Test Run"
 msgstr ""
 
@@ -2582,6 +2588,9 @@ msgid "AICatalog|User Prompt"
 msgstr ""
 
 msgid "AICatalog|User Prompt is required."
+msgstr ""
+
+msgid "AICatalog|User prompt"
 msgstr ""
 
 msgid "AICatalog|Visibility level is required."
@@ -38749,16 +38758,19 @@ msgstr ""
 msgid "MemberInviteEmail|Invitation to join the %{project_or_group} %{project_or_group_name}"
 msgstr ""
 
-msgid "MemberRole|%{adminCount} Admin"
+msgid "MemberRole|%{count} Admin"
+msgstr ""
+
+msgid "MemberRole|%{count} Custom"
+msgstr ""
+
+msgid "MemberRole|%{count} Default"
 msgstr ""
 
 msgid "MemberRole|%{count} of %{total} permissions added"
 msgstr ""
 
 msgid "MemberRole|%{count} of %{total} permissions selected"
-msgstr ""
-
-msgid "MemberRole|%{defaultCount} Default %{customCount} Custom"
 msgstr ""
 
 msgid "MemberRole|%{requirement} has to be enabled in order to enable %{permission}"
@@ -69529,6 +69541,9 @@ msgstr ""
 msgid "VirtualRegistry|Failed to search cache entries."
 msgstr ""
 
+msgid "VirtualRegistry|Failed to update position of the upstream. Please try again."
+msgstr ""
+
 msgid "VirtualRegistry|Get started with virtual registries"
 msgstr ""
 
@@ -69578,6 +69593,9 @@ msgid "VirtualRegistry|Password (optional)"
 msgstr ""
 
 msgid "VirtualRegistry|Please provide a valid URL."
+msgstr ""
+
+msgid "VirtualRegistry|Position of the upstream has been updated successfully"
 msgstr ""
 
 msgid "VirtualRegistry|Registry types"
