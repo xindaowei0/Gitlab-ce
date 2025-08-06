@@ -255,6 +255,25 @@ RSpec.describe Projects::MergeRequestsController, feature_category: :source_code
     end
 
     describe '#rapid_diffs' do
+      context 'when the feature flag rapid_diffs is disabled' do
+        before do
+          stub_feature_flags(rapid_diffs: false)
+        end
+
+        it 'returns 404' do
+          get diffs_project_merge_request_path(project, merge_request, rapid_diffs: 'true')
+
+          expect(response).to have_gitlab_http_status(:not_found)
+        end
+
+        it 'uses diffs action when rapid_diffs query parameter doesnt exist' do
+          get diffs_project_merge_request_path(project, merge_request)
+
+          expect(response).to have_gitlab_http_status(:ok)
+          expect(response.body).to include('data-page="projects:merge_requests:diffs"')
+        end
+      end
+
       it 'returns 200' do
         get diffs_project_merge_request_path(project, merge_request, rapid_diffs: 'true')
 
@@ -273,6 +292,26 @@ RSpec.describe Projects::MergeRequestsController, feature_category: :source_code
         get diffs_project_merge_request_path(project, merge_request, rapid_diffs: 'true')
 
         expect(response.body.scan('<diff-file ').size).to eq(5)
+      end
+
+      context 'for stream_url' do
+        it 'returns stream_url with offset' do
+          get diffs_project_merge_request_path(project, merge_request, rapid_diffs: 'true')
+
+          url = "/#{project.full_path}/-/merge_requests/#{merge_request.iid}/diffs_stream?offset=5&view=inline"
+
+          expect(assigns(:stream_url)).to eq(url)
+        end
+
+        context 'when view is set to parallel' do
+          it 'returns stream_url with parallel view' do
+            get diffs_project_merge_request_path(project, merge_request, rapid_diffs: 'true', view: 'parallel')
+
+            url = "/#{project.full_path}/-/merge_requests/#{merge_request.iid}/diffs_stream?offset=5&view=parallel"
+
+            expect(assigns(:stream_url)).to eq(url)
+          end
+        end
       end
     end
 

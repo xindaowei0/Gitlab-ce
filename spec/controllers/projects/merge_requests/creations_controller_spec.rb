@@ -103,19 +103,6 @@ RSpec.describe Projects::MergeRequests::CreationsController, feature_category: :
         end
       end
     end
-
-    context 'for a new new request' do
-      render_views
-
-      let(:params) { get_diff_params }
-
-      it 'renders the default template' do
-        get :new, params: params
-
-        expect(response).to be_successful
-        expect(response).to render_template(:new)
-      end
-    end
   end
 
   describe 'GET diffs' do

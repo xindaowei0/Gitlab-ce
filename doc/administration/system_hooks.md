@@ -1,10 +1,9 @@
 ---
-stage: Create
-group: Import
+stage: Foundations
+group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 gitlab_dedicated: yes
 title: System hooks
-description: "Use system hooks to trigger HTTP POST requests from GitLab events. Includes JSON payload examples."
 ---
 
 {{< details >}}

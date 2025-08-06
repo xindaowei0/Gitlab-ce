@@ -241,7 +241,7 @@ module MergeRequests
     end
 
     def create_pipeline_for(merge_request, user, async: false, allow_duplicate: false)
-      create_pipeline_params = params.slice(:push_options, :gitaly_context).merge(allow_duplicate: allow_duplicate)
+      create_pipeline_params = params.slice(:push_options).merge(allow_duplicate: allow_duplicate)
       service = MergeRequests::CreatePipelineService.new(
         project: project, current_user: user, params: create_pipeline_params
       )
@@ -289,7 +289,7 @@ module MergeRequests
     end
 
     def trigger_user_merge_request_updated(merge_request)
-      [merge_request.author, *merge_request.assignees, *merge_request.reviewers].uniq.each do |user|
+      [merge_request.assignees, merge_request.reviewers].flatten.uniq.each do |user|
         GraphqlTriggers.user_merge_request_updated(user, merge_request)
       end
     end
@@ -328,10 +328,6 @@ module MergeRequests
       ::Users::Internal.duo_code_review_bot
     end
     strong_memoize_attr :duo_code_review_bot
-
-    def invalidate_all_users_cache_count(merge_request)
-      invalidate_cache_counts(merge_request, users: [*merge_request.assignees, *merge_request.reviewers, merge_request.author].uniq)
-    end
   end
 end
 

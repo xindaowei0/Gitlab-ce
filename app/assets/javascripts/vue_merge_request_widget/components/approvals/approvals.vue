@@ -50,11 +50,6 @@ export default {
       required: false,
       default: false,
     },
-    isCollapsible: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
     collapsed: {
       type: Boolean,
       required: false,
@@ -263,10 +258,9 @@ export default {
 <template>
   <div v-if="approvals" class="js-mr-approvals mr-section-container">
     <state-container
-      data-testid="state-container"
       :is-loading="isLoading"
       status="approval"
-      :is-collapsible="isCollapsible"
+      is-collapsible
       collapse-on-desktop
       :collapsed="collapsed"
       :expand-details-tooltip="__('Expand eligible approvers')"
@@ -276,7 +270,7 @@ export default {
     >
       <template v-if="isLoading">{{ $options.FETCH_LOADING }}</template>
       <template v-else>
-        <div class="gl-flex gl-flex-col">
+        <div class="gl-z-1 gl-flex gl-flex-col">
           <div
             class="gl-flex gl-flex-col gl-flex-wrap gl-items-baseline gl-gap-3 sm:gl-flex-row sm:gl-items-center"
           >
@@ -308,6 +302,7 @@ export default {
               :category="action.category"
               :loading="isApproving"
               data-testid="approve-button"
+              class="gl-z-1"
               @click="action.action"
             >
               {{ action.text }}

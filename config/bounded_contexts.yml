@@ -30,8 +30,8 @@ domains:
       - duo_chat
       - ai_abstraction_layer
       - code_suggestions # Also in CodeSuggestions
+      - cloud_connector # Also in CloudConnector
       - duo_workflow
-      - workflow_catalog
       - knowledge_graph
 
   Analytics:
@@ -93,9 +93,7 @@ domains:
   CloudConnector:
     description:
     feature_categories:
-      - plan_provisioning
-      - add-on_provisioning
-      - system_access
+      - cloud_connector
 
   Clusters:
     description:
@@ -195,11 +193,6 @@ domains:
     description:
     feature_categories:
       - mlops
-
-  Mcp:
-    description: MCP server, tools and associated classes and tooling.
-    feature_categories:
-      - mcp_server
 
   Namespaces:
     description: Managing groups, subgroups and user namespaces

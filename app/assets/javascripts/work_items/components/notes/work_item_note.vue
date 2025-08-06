@@ -92,11 +92,6 @@ export default {
       required: false,
       default: () => [],
     },
-    canReply: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
     canSetWorkItemMetadata: {
       type: Boolean,
       required: false,
@@ -169,10 +164,10 @@ export default {
       };
     },
     showReply() {
-      return this.canReply && this.isFirstNote;
+      return this.note.userPermissions.createNote && this.isFirstNote;
     },
     canResolve() {
-      return this.isDiscussionResolvable && this.isFirstNote && this.hasReplies;
+      return this.note.userPermissions.resolveNote && this.isFirstNote && this.hasReplies;
     },
     noteHeaderClass() {
       return {
