@@ -2320,6 +2320,9 @@ msgstr ""
 msgid "AI Agent was successfully deleted"
 msgstr ""
 
+msgid "AI Flow Triggers"
+msgstr ""
+
 msgid "AI Gateway"
 msgstr ""
 
@@ -19193,6 +19196,9 @@ msgstr ""
 msgid "Create a new %{codeStart}.gitlab-ci.yml%{codeEnd} file at the root of the repository to get started."
 msgstr ""
 
+msgid "Create a new AI flow trigger"
+msgstr ""
+
 msgid "Create a new fork"
 msgstr ""
 
@@ -24548,7 +24554,13 @@ msgstr ""
 msgid "Edit %{ruleName}"
 msgstr ""
 
+msgid "Edit AI flow trigger"
+msgstr ""
+
 msgid "Edit Comment"
+msgstr ""
+
+msgid "Edit Flow Trigger"
 msgstr ""
 
 msgid "Edit Geo Site"
@@ -27772,6 +27784,9 @@ msgid "FloC|Federated Learning of Cohorts (FLoC)"
 msgstr ""
 
 msgid "FloC|Participate in FLoC"
+msgstr ""
+
+msgid "Flow triggers"
 msgstr ""
 
 msgid "Focus file browser"
@@ -41544,6 +41559,9 @@ msgid "New %{type} in %{project}"
 msgstr ""
 
 msgid "New File"
+msgstr ""
+
+msgid "New Flow Trigger"
 msgstr ""
 
 msgid "New Group"
