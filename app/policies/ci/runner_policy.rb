@@ -114,8 +114,11 @@ module Ci
       enable :delete_runner
     end
 
-    rule { is_instance_runner }.policy do
-      # Any authenticated user can read instance runner information
+    rule { is_instance_runner & any_maintainer_owned_groups_inheriting_shared_runners }.policy do
+      enable :read_runner
+    end
+
+    rule { is_instance_runner & any_maintainer_projects_inheriting_shared_runners }.policy do
       enable :read_runner
     end
 
@@ -135,17 +138,11 @@ module Ci
       enable :update_runner
     end
 
-    rule { can?(:read_runner) }.policy do
-      enable :read_runner_sensitive_data
-    end
-
-    rule { creator }.enable :read_ephemeral_token
-
     rule { ~admin & belongs_to_multiple_projects }.prevent :delete_runner
 
     rule { ~admin & locked }.prevent :assign_runner
 
-    rule { is_instance_runner & ~can_admin_runner }.prevent :read_runner_sensitive_data
+    rule { creator }.enable :read_ephemeral_token
   end
 end
 
