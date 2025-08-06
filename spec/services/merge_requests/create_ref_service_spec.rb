@@ -30,7 +30,7 @@ RSpec.describe MergeRequests::CreateRefService, feature_category: :merge_trains 
       )
     end
 
-    subject(:result) do
+    let(:service) do
       described_class.new(
         current_user: user,
         merge_request: merge_request,
@@ -38,7 +38,11 @@ RSpec.describe MergeRequests::CreateRefService, feature_category: :merge_trains 
         source_sha: source_sha,
         first_parent_ref: first_parent_ref,
         merge_params: merge_params
-      ).execute
+      )
+    end
+
+    subject(:result) do
+      service.execute
     end
 
     context 'when there is a user-caused gitaly error' do
@@ -86,6 +90,39 @@ RSpec.describe MergeRequests::CreateRefService, feature_category: :merge_trains 
           message: 'Base parent commit 2',
           branch_name: first_parent_ref
         )
+      end
+      shared_examples 'generate ref merge request commits' do |commit_count|
+        context 'when coming from a merge train' do
+          let!(:train_car) { create(:merge_train_car, merge_request: merge_request) }
+
+          it 'created generated ref merge request commits' do
+            result
+
+            expect(MergeRequests::GeneratedRefCommit.where.not(project: project, merge_request_iid: merge_request.iid))
+              .to be_empty
+
+            expect(MergeRequests::GeneratedRefCommit.where(project: project,
+              merge_request_iid: merge_request.iid).count).to eq(
+                commit_count
+              )
+          end
+
+          context 'when ff for generate ref commits is disabled' do
+            before do
+              stub_feature_flags(generate_ref_commits: false)
+            end
+
+            include_examples 'does not generate ref merge request commits'
+          end
+        end
+      end
+
+      shared_examples 'does not generate ref merge request commits' do
+        it 'does not create generated ref merge request commits' do
+          result
+
+          expect(MergeRequests::GeneratedRefCommit.exists?).to be false
+        end
       end
 
       shared_examples_for 'writing with a merge commit' do
@@ -222,6 +259,30 @@ RSpec.describe MergeRequests::CreateRefService, feature_category: :merge_trains 
         end
       end
 
+      context 'when a database error occurs' do
+        let!(:train_car) { create(:merge_train_car, merge_request: merge_request) }
+
+        before do
+          project.merge_method = :rebase_merge
+          project.save!
+          allow(project).to receive(:can_create_new_ref_commits?).and_return(true)
+        end
+
+        context 'when pg error' do
+          before do
+            allow(MergeRequests::GeneratedRefCommit).to receive(:upsert_all).and_raise(PG::Error)
+          end
+
+          it 'rescues and logs PG::Error' do
+            expect(Gitlab::AppLogger).to receive(:error).with(
+              a_string_including("Failed to store generated ref commits")
+            )
+
+            result
+          end
+        end
+      end
+
       context 'when the merge commit message is provided at time of merge' do
         let(:expected_merge_commit) { 'something custom' }
         let(:extra_mr_merge_params) { {} }
@@ -266,6 +327,7 @@ RSpec.describe MergeRequests::CreateRefService, feature_category: :merge_trains 
       context 'when merged commit strategy' do
         include_examples 'merge commits without squash'
         include_examples 'merge commits with squash'
+        include_examples 'does not generate ref merge request commits'
       end
 
       context 'when semi-linear merge strategy' do
@@ -276,6 +338,7 @@ RSpec.describe MergeRequests::CreateRefService, feature_category: :merge_trains 
 
         include_examples 'merge commits without squash'
         include_examples 'merge commits with squash'
+        include_examples 'generate ref merge request commits', 3
 
         context 'when the target ref changes between rebase and merge' do
           # this tests internal handling of expected_old_oid
@@ -307,6 +370,7 @@ RSpec.describe MergeRequests::CreateRefService, feature_category: :merge_trains 
         end
 
         it_behaves_like 'writing without a merge commit'
+        it_behaves_like 'generate ref merge request commits', 2
 
         context 'when squash set' do
           let(:squash) { true }
