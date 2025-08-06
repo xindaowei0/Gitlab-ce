@@ -2461,6 +2461,9 @@ msgstr ""
 msgid "AICatalog|Delete agent"
 msgstr ""
 
+msgid "AICatalog|Description"
+msgstr ""
+
 msgid "AICatalog|Description is required."
 msgstr ""
 
@@ -2554,6 +2557,9 @@ msgstr ""
 msgid "AICatalog|System Prompt is required."
 msgstr ""
 
+msgid "AICatalog|System prompt"
+msgstr ""
+
 msgid "AICatalog|Test Run"
 msgstr ""
 
@@ -2582,6 +2588,9 @@ msgid "AICatalog|User Prompt"
 msgstr ""
 
 msgid "AICatalog|User Prompt is required."
+msgstr ""
+
+msgid "AICatalog|User prompt"
 msgstr ""
 
 msgid "AICatalog|Visibility level is required."
@@ -3705,7 +3714,7 @@ msgstr ""
 msgid "Activity|An error occurred while retrieving activity. Reload the page to try again."
 msgstr ""
 
-msgid "Actual Version"
+msgid "Actual version"
 msgstr ""
 
 msgid "Add"
@@ -4255,6 +4264,9 @@ msgstr ""
 msgid "Admin notes"
 msgstr ""
 
+msgid "AdminAIPoweredFeatures|AI agents, such as Agentic Chat and agent flows, that work in parallel to accomplish tasks simultaneously. %{linkStart}Learn more.%{linkEnd}"
+msgstr ""
+
 msgid "AdminAIPoweredFeatures|AI-native features"
 msgstr ""
 
@@ -4298,6 +4310,9 @@ msgid "AdminAIPoweredFeatures|Features"
 msgstr ""
 
 msgid "AdminAIPoweredFeatures|GitLab Default %{defaultModel}"
+msgstr ""
+
+msgid "AdminAIPoweredFeatures|GitLab Duo Agent Platform"
 msgstr ""
 
 msgid "AdminAIPoweredFeatures|GitLab Duo Chat"
@@ -5947,7 +5962,7 @@ msgstr ""
 msgid "AdvancedSearch|You have pending obsolete migrations"
 msgstr ""
 
-msgid "Affected Columns"
+msgid "Affected columns"
 msgstr ""
 
 msgid "After it is removed, the fork relationship can only be restored by using the API. This project will no longer be able to receive or send merge requests to the upstream project or other forks."
@@ -15130,10 +15145,10 @@ msgstr ""
 msgid "Collapse sidebar"
 msgstr ""
 
-msgid "Collation Mismatches"
+msgid "Collation mismatches"
 msgstr ""
 
-msgid "Collation Name"
+msgid "Collation name"
 msgstr ""
 
 msgid "Collector hostname"
@@ -18959,7 +18974,7 @@ msgstr ""
 msgid "Correlation ID"
 msgstr ""
 
-msgid "Corrupted Indexes"
+msgid "Corrupted indexes"
 msgstr ""
 
 msgid "Cost Factor Settings"
@@ -21312,13 +21327,10 @@ msgstr ""
 msgid "Database update failed"
 msgstr ""
 
-msgid "DatabaseDiagnostics|Checking for recent diagnostic results..."
+msgid "DatabaseDiagnostics|Collation health check"
 msgstr ""
 
-msgid "DatabaseDiagnostics|Collation Health Check"
-msgstr ""
-
-msgid "DatabaseDiagnostics|Collation mismatches are shown for informational purposes and may not indicate a problem."
+msgid "DatabaseDiagnostics|Collation mismatches are informational and might not indicate a problem."
 msgstr ""
 
 msgid "DatabaseDiagnostics|Contact Support"
@@ -21327,7 +21339,7 @@ msgstr ""
 msgid "DatabaseDiagnostics|Database: %{name}"
 msgstr ""
 
-msgid "DatabaseDiagnostics|Detect collation-related index corruption issues that may occur after OS upgrades"
+msgid "DatabaseDiagnostics|Detect collation-related index corruption issues that might occur after OS upgrade"
 msgstr ""
 
 msgid "DatabaseDiagnostics|Issues detected"
@@ -21342,16 +21354,13 @@ msgstr ""
 msgid "DatabaseDiagnostics|No diagnostics have been run yet. Click \"Run Collation Check\" to analyze your database for potential collation issues."
 msgstr ""
 
-msgid "DatabaseDiagnostics|Run Collation Check"
-msgstr ""
-
-msgid "DatabaseDiagnostics|Running diagnostics..."
+msgid "DatabaseDiagnostics|Run collation check"
 msgstr ""
 
 msgid "DatabaseDiagnostics|The database diagnostic job is taking longer than expected. You can check back later or try running it again."
 msgstr ""
 
-msgid "DatabaseDiagnostics|These issues require manual remediation. Read our documentation on PostgreSQL OS upgrades for step-by-step instructions."
+msgid "DatabaseDiagnostics|These issues require manual remediation."
 msgstr ""
 
 msgid "DatadogIntegration|%{link_start}API key%{link_end} used for authentication with Datadog."
@@ -23042,6 +23051,9 @@ msgid "Details block"
 msgstr ""
 
 msgid "Details of violation-%{violationId}"
+msgstr ""
+
+msgid "Detect and resolve database issues."
 msgstr ""
 
 msgid "Detect host keys"
@@ -33648,10 +33660,10 @@ msgstr ""
 msgid "Index"
 msgstr ""
 
-msgid "Index Name"
+msgid "Index deletion is canceled"
 msgstr ""
 
-msgid "Index deletion is canceled"
+msgid "Index name"
 msgstr ""
 
 msgid "Index root namespaces automatically"
@@ -38749,16 +38761,19 @@ msgstr ""
 msgid "MemberInviteEmail|Invitation to join the %{project_or_group} %{project_or_group_name}"
 msgstr ""
 
-msgid "MemberRole|%{adminCount} Admin"
+msgid "MemberRole|%{count} Admin"
+msgstr ""
+
+msgid "MemberRole|%{count} Custom"
+msgstr ""
+
+msgid "MemberRole|%{count} Default"
 msgstr ""
 
 msgid "MemberRole|%{count} of %{total} permissions added"
 msgstr ""
 
 msgid "MemberRole|%{count} of %{total} permissions selected"
-msgstr ""
-
-msgid "MemberRole|%{defaultCount} Default %{customCount} Custom"
 msgstr ""
 
 msgid "MemberRole|%{requirement} has to be enabled in order to enable %{permission}"
@@ -41505,6 +41520,9 @@ msgid "Nav|Sign out and sign in with a different account"
 msgstr ""
 
 msgid "Needs attention"
+msgstr ""
+
+msgid "Needs deduplication"
 msgstr ""
 
 msgid "Neither gitlab_instance_uid or sub found on Cloud Connector token"
@@ -50728,6 +50746,9 @@ msgstr ""
 msgid "Promotions|Keep track of events in your project"
 msgstr ""
 
+msgid "Promotions|Learn more"
+msgstr ""
+
 msgid "Promotions|Merge request approvals"
 msgstr ""
 
@@ -50765,6 +50786,12 @@ msgid "Promotions|This feature is locked."
 msgstr ""
 
 msgid "Promotions|Try it for free"
+msgstr ""
+
+msgid "Promotions|Unlock epics, advanced boards, status, weight, iterations, and more to seamlessly tie your strategy to your DevSecOps workflows with GitLab."
+msgstr ""
+
+msgid "Promotions|Upgrade for advanced agile planning"
 msgstr ""
 
 msgid "Promotions|Upgrade plan"
@@ -61731,7 +61758,7 @@ msgstr ""
 msgid "StorageSize|Unknown"
 msgstr ""
 
-msgid "Stored Version"
+msgid "Stored version"
 msgstr ""
 
 msgid "Strikethrough (%{modifierKey}%{shiftKey}X)"
@@ -66177,9 +66204,6 @@ msgid "Tool Coverage"
 msgstr ""
 
 msgid "ToolCoverage|Project coverage"
-msgstr ""
-
-msgid "Tools for detecting and resolving database issues in self-managed GitLab instances."
 msgstr ""
 
 msgid "Topic %{source_topic} was successfully merged into topic %{target_topic}."
