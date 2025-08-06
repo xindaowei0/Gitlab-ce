@@ -18,8 +18,7 @@ module Repositories
     weight 5
     loggable_arguments 0, 1, 2, 3
 
-    def perform(gl_repository, identifier, changes, push_options = {}, params = {})
-      gitaly_context = params['gitaly_context'] || {}
+    def perform(gl_repository, identifier, changes, push_options = {})
       container, project, repo_type = Gitlab::GlRepository.parse(gl_repository)
       @project = project
       @gl_repository = gl_repository
@@ -33,7 +32,7 @@ module Repositories
       # Use Sidekiq.logger so arguments can be correlated with execution
       # time and thread ID's.
       Sidekiq.logger.info "changes: #{changes.inspect}" if SidekiqLogArguments.enabled?
-      post_received = Gitlab::GitPostReceive.new(container, identifier, changes, push_options, gitaly_context)
+      post_received = Gitlab::GitPostReceive.new(container, identifier, changes, push_options)
 
       if repo_type.wiki?
         process_wiki_changes(post_received, container)
@@ -62,13 +61,12 @@ module Repositories
 
       push_options = post_received.push_options
       changes = post_received.changes
-      gitaly_context = post_received.gitaly_context
 
       # We only need to expire certain caches once per push
       expire_caches(post_received, project.repository)
       enqueue_project_cache_update(post_received, project)
 
-      process_ref_changes(project, user, push_options: push_options, changes: changes, gitaly_context: gitaly_context)
+      process_ref_changes(project, user, push_options: push_options, changes: changes)
       update_remote_mirrors(post_received, project)
       after_project_changes_hooks(project, user, changes.refs, changes.repository_data)
     end

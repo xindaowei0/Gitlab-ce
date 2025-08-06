@@ -1,8 +1,9 @@
 <script>
 import { GlButton } from '@gitlab/ui';
-import { sprintf, s__ } from '~/locale';
+import { sprintf } from '~/locale';
 import {
   UPDATE_SETTINGS_ERROR_MESSAGE,
+  UPDATE_SETTINGS_SUCCESS_MESSAGE,
   KEEP_N_DUPLICATED_PACKAGE_FILES_DESCRIPTION,
   KEEP_N_DUPLICATED_PACKAGE_FILES_FIELDNAME,
   KEEP_N_DUPLICATED_PACKAGE_FILES_LABEL,
@@ -113,7 +114,7 @@ export default {
           if (errorMessage) {
             throw errorMessage;
           } else {
-            this.$toast.show(s__('PackageRegistry|Changes saved.'));
+            this.$toast.show(UPDATE_SETTINGS_SUCCESS_MESSAGE);
           }
         })
         .catch(() => {

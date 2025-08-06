@@ -208,7 +208,7 @@ export default {
     'rssPath',
     'showNewIssueLink',
     'groupId',
-    'hasStatusFeature',
+    'commentTemplatePaths',
   ],
   props: {
     eeSearchTokens: {
@@ -371,7 +371,6 @@ export default {
     apiFilterParams() {
       return convertToApiParams(this.filterTokens, {
         hasCustomFieldsFeature: this.hasCustomFieldsFeature,
-        hasStatusFeature: this.hasStatusFeature,
       });
     },
     urlFilterParams() {
@@ -560,7 +559,7 @@ export default {
         tokens.push({
           type: TOKEN_TYPE_ORGANIZATION,
           title: TOKEN_TITLE_ORGANIZATION,
-          icon: 'organization',
+          icon: 'users',
           token: CrmOrganizationToken,
           fullPath: this.fullPath,
           isProject: this.isProject,
@@ -1036,6 +1035,7 @@ export default {
       :open="isIssuableSelected"
       :active-item="activeIssuable"
       :issuable-type="$options.issuableType"
+      :new-comment-template-paths="commentTemplatePaths"
       click-outside-exclude-selector=".issuable-list"
       @close="activeIssuable = null"
       @work-item-updated="updateIssuablesCache"

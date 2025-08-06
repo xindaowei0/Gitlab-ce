@@ -28,11 +28,11 @@ RSpec.describe 'Import work items', feature_category: :team_planning do
       )
     end
 
-    context 'when work_items_project_issues_list feature flag is disabled' do
+    context 'when import_export_work_items_csv feature flag is disabled' do
       let(:current_user) { reporter }
 
       before do
-        stub_feature_flags(work_items_project_issues_list: false)
+        stub_feature_flags(import_export_work_items_csv: false)
       end
 
       it 'returns feature flag disabled error' do
@@ -41,7 +41,7 @@ RSpec.describe 'Import work items', feature_category: :team_planning do
         expect(graphql_errors).to be_present
         error_messages = graphql_errors.pluck('message')
         expect(error_messages).to include(
-          match(/work_items_project_issues_list.*feature flag is disabled/)
+          match(/import_export_work_items_csv.*feature flag is disabled/)
         )
       end
     end
