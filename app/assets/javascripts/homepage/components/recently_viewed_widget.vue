@@ -1,20 +1,14 @@
 <script>
 import { GlIcon, GlSkeletonLoader } from '@gitlab/ui';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
-import { InternalEvents } from '~/tracking';
 import TooltipOnTruncate from '~/vue_shared/components/tooltip_on_truncate/tooltip_on_truncate.vue';
 import RecentlyViewedItemsQuery from '../graphql/queries/recently_viewed_items.query.graphql';
-import {
-  EVENT_USER_FOLLOWS_LINK_ON_HOMEPAGE,
-  TRACKING_LABEL_RECENTLY_VIEWED,
-} from '../tracking_constants';
 import VisibilityChangeDetector from './visibility_change_detector.vue';
 
 const MAX_ITEMS = 10;
 
 export default {
   components: { GlIcon, GlSkeletonLoader, VisibilityChangeDetector, TooltipOnTruncate },
-  mixins: [InternalEvents.mixin()],
   data() {
     return {
       items: [],
@@ -55,16 +49,8 @@ export default {
       const iconMap = {
         Issue: 'issues',
         MergeRequest: 'merge-request',
-        Epic: 'epic',
       };
       return iconMap[itemType] || 'question';
-    },
-    handleItemClick(item) {
-      this.trackEvent(EVENT_USER_FOLLOWS_LINK_ON_HOMEPAGE, {
-        label: TRACKING_LABEL_RECENTLY_VIEWED,
-        // eslint-disable-next-line no-underscore-dangle
-        property: item.__typename,
-      });
     },
   },
   MAX_ITEMS,
@@ -73,7 +59,7 @@ export default {
 
 <template>
   <visibility-change-detector @visible="reload">
-    <h2 class="gl-heading-4 gl-mb-4 gl-mt-0">{{ __('Recently viewed') }}</h2>
+    <h4 class="gl-heading-4 gl-mb-4 gl-mt-0">{{ __('Recently viewed') }}</h4>
 
     <p v-if="error">
       {{
@@ -97,7 +83,6 @@ export default {
         <a
           :href="item.webUrl"
           class="gl-flex gl-items-center gl-gap-2 gl-rounded-small gl-p-1 gl-text-default hover:gl-bg-subtle hover:gl-text-default hover:gl-no-underline"
-          @click="handleItemClick(item)"
         >
           <gl-icon :name="item.icon" class="gl-shrink-0" />
           <tooltip-on-truncate

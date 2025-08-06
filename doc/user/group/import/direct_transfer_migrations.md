@@ -3,7 +3,6 @@ stage: Create
 group: Import
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Migrate groups and projects by using direct transfer
-description: "Migrate groups and projects between GitLab instances by using direct transfer."
 ---
 
 {{< details >}}
@@ -13,10 +12,10 @@ description: "Migrate groups and projects between GitLab instances by using dire
 
 {{< /details >}}
 
-To migrate GitLab groups and projects by using direct transfer:
+To migrate GitLab groups and projects by using direct transfer, you:
 
-1. Ensure you meet the [prerequisites](#prerequisites).
-1. Review [user contribution and membership mapping](#user-contribution-and-membership-mapping).
+1. Fulfill the [prerequisites](#prerequisites).
+1. Review [user contribution and membership mapping](#user-contribution-and-membership-mapping) and [configure users on the destination instance](#configure-users-on-destination-instance)
 1. [Connect the source GitLab instance](#connect-the-source-gitlab-instance).
 1. [Select groups and projects to import](#select-the-groups-and-projects-to-import) and begin the migration.
 1. [Review the results of the import](#review-results-of-the-import).

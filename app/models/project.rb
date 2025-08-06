@@ -243,7 +243,6 @@ class Project < ApplicationRecord
   has_one :jenkins_integration, class_name: 'Integrations::Jenkins'
   has_one :jira_integration, class_name: 'Integrations::Jira'
   has_one :jira_cloud_app_integration, class_name: 'Integrations::JiraCloudApp'
-  has_one :linear_integration, class_name: 'Integrations::Linear'
   has_one :mattermost_integration, class_name: 'Integrations::Mattermost'
   has_one :mattermost_slash_commands_integration, class_name: 'Integrations::MattermostSlashCommands'
   has_one :matrix_integration, class_name: 'Integrations::Matrix'
@@ -536,11 +535,10 @@ class Project < ApplicationRecord
   accepts_nested_attributes_for :incident_management_setting, update_only: true
   accepts_nested_attributes_for :error_tracking_setting, update_only: true
   accepts_nested_attributes_for :grafana_integration, update_only: true, allow_destroy: true
+  accepts_nested_attributes_for :prometheus_integration, update_only: true
+  accepts_nested_attributes_for :alerting_setting, update_only: true
 
-  with_options to: :project_namespace, allow_nil: true do
-    delegate :deletion_schedule
-    delegate :archived_ancestor
-  end
+  delegate :deletion_schedule, to: :project_namespace, allow_nil: true
   delegate :merge_requests_access_level, :forking_access_level, :issues_access_level, :wiki_access_level, :snippets_access_level, :builds_access_level, :repository_access_level, :package_registry_access_level, :pages_access_level, :metrics_dashboard_access_level, :analytics_access_level, :operations_access_level, :security_and_compliance_access_level, :container_registry_access_level, :environments_access_level, :feature_flags_access_level, :monitor_access_level, :releases_access_level, :infrastructure_access_level, :model_experiments_access_level, :model_registry_access_level, to: :project_feature, allow_nil: true
   delegate :name, to: :owner, allow_nil: true, prefix: true
   delegate :jira_dvcs_server_last_sync_at, to: :feature_usage
@@ -2728,7 +2726,6 @@ class Project < ApplicationRecord
     end
   end
 
-  # rubocop: disable Metrics/AbcSize -- TODO: Method size will be reduced in follow-up MR, see https://gitlab.com/gitlab-org/gitlab/-/merge_requests/199182#note_2655958320
   def predefined_project_variables
     strong_memoize(:predefined_project_variables) do
       Gitlab::Ci::Variables::Collection.new
@@ -2737,7 +2734,6 @@ class Project < ApplicationRecord
         .append(key: 'CI_PROJECT_NAME', value: path)
         .append(key: 'CI_PROJECT_TITLE', value: title)
         .append(key: 'CI_PROJECT_DESCRIPTION', value: description)
-        .append(key: 'CI_PROJECT_TOPICS', value: topic_list.first(20).join(',').downcase)
         .append(key: 'CI_PROJECT_PATH', value: full_path)
         .append(key: 'CI_PROJECT_PATH_SLUG', value: full_path_slug)
         .append(key: 'CI_PROJECT_NAMESPACE', value: namespace.full_path)
@@ -2753,7 +2749,6 @@ class Project < ApplicationRecord
         .append(key: 'CI_CONFIG_PATH', value: ci_config_path_or_default)
     end
   end
-  # rubocop: enable Metrics/AbcSize
 
   def predefined_ci_server_variables
     Gitlab::Ci::Variables::Collection.new
@@ -3266,8 +3261,6 @@ class Project < ApplicationRecord
     ids
   end
 
-  # TODO: remove this with the rollout of
-  # https://gitlab.com/gitlab-org/gitlab/-/issues/558119
   def package_already_taken?(package_name, package_version, package_type:)
     Packages::Package.with_name(package_name)
       .with_version(package_version)

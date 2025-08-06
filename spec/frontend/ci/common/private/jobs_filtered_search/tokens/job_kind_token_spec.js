@@ -17,7 +17,7 @@ describe('Job Kind Token', () => {
   const defaultProps = {
     config: {
       type: TOKEN_TYPE_JOB_KIND,
-      icon: 'kind',
+      icon: 'preferences',
       title: TOKEN_TITLE_JOB_KIND,
       unique: true,
     },

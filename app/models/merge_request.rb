@@ -1302,19 +1302,12 @@ class MergeRequest < ApplicationRecord
     merge_request_diff.persisted? || create_merge_request_diff
   end
 
-  def create_merge_request_diff(preload_gitaly: false)
+  def create_merge_request_diff
     fetch_ref!
 
     # n+1: https://gitlab.com/gitlab-org/gitlab/-/issues/19377
     Gitlab::GitalyClient.allow_n_plus_1_calls do
-      if preload_gitaly
-        new_diff = merge_request_diffs.build
-        new_diff.preload_gitaly_data
-        new_diff.save!
-      else
-        merge_request_diffs.create!
-      end
-
+      merge_request_diffs.create!
       reload_merge_request_diff
     end
   end
@@ -2143,7 +2136,7 @@ class MergeRequest < ApplicationRecord
   def has_sast_reports?
     if Feature.enabled?(:show_child_reports_in_mr_page, project)
       !!diff_head_pipeline&.complete_or_manual? &&
-        pipeline_has_report_in_self_or_descendants?(:sast)
+        !!diff_head_pipeline&.latest_report_builds_in_self_and_project_descendants(Ci::JobArtifact.of_report_type(:sast))&.exists?
     else
       !!diff_head_pipeline&.complete_or_manual_and_has_reports?(::Ci::JobArtifact.of_report_type(:sast))
     end
@@ -2152,7 +2145,7 @@ class MergeRequest < ApplicationRecord
   def has_secret_detection_reports?
     if Feature.enabled?(:show_child_reports_in_mr_page, project)
       !!diff_head_pipeline&.complete_or_manual? &&
-        pipeline_has_report_in_self_or_descendants?(:secret_detection)
+        !!diff_head_pipeline&.latest_report_builds_in_self_and_project_descendants(Ci::JobArtifact.of_report_type(:secret_detection))&.exists?
     else
       !!diff_head_pipeline&.complete_or_manual_and_has_reports?(::Ci::JobArtifact.of_report_type(:secret_detection))
     end
@@ -2685,12 +2678,12 @@ class MergeRequest < ApplicationRecord
   end
 
   def report_type_enabled?(report_type)
-    supported_report_types_for_child_pipelines = [:sast, :secret_detection, :container_scanning]
+    supported_report_types_for_child_pipelines = [:sast, :secret_detection]
 
     if report_type == :license_scanning
       ::Gitlab::LicenseScanning.scanner_for_pipeline(project, diff_head_pipeline).has_data?
     elsif supported_report_types_for_child_pipelines.include?(report_type) && Feature.enabled?(:show_child_reports_in_mr_page, project)
-      pipeline_has_report_in_self_or_descendants?(report_type)
+      !!diff_head_pipeline&.latest_report_builds_in_self_and_project_descendants(::Ci::JobArtifact.of_report_type(report_type))&.exists?
     else
       !!diff_head_pipeline&.batch_lookup_report_artifact_for_file_type(report_type)
     end
@@ -2702,12 +2695,6 @@ class MergeRequest < ApplicationRecord
     else
       [description, 'false']
     end
-  end
-
-  def pipeline_has_report_in_self_or_descendants?(report_type)
-    !!diff_head_pipeline
-      &.latest_report_builds_in_self_and_project_descendants(::Ci::JobArtifact.of_report_type(report_type))
-      &.exists?
   end
 end
 

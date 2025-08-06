@@ -9,7 +9,7 @@ class ApplicationSetting < ApplicationRecord
   include Gitlab::EncryptedAttribute
   include SafelyChangeColumnDefault
 
-  columns_changing_default :enforce_ci_inbound_job_token_scope_enabled, :deletion_adjourned_period
+  columns_changing_default :enforce_ci_inbound_job_token_scope_enabled
 
   ignore_column :pre_receive_secret_detection_enabled, remove_with: '17.9', remove_after: '2025-02-15'
 
@@ -1262,7 +1262,7 @@ class ApplicationSetting < ApplicationRecord
   end
 
   def reset_deletion_warning_redis_key
-    Gitlab::DormantProjectsDeletionWarningTracker.reset_all
+    Gitlab::InactiveProjectsDeletionWarningTracker.reset_all
   end
 
   def should_prevent_visibility_restriction?

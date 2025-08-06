@@ -514,15 +514,6 @@ module Gitlab
         end
       end
 
-      # Returns an array of DiffBlob objects that represent diffs between
-      # pairs of blobs in a repository using raw changed path information.
-      # More efficient for large batches of files compared to diff_blobs.
-      def diff_blobs_with_raw_info(...)
-        wrapped_gitaly_errors do
-          gitaly_diff_client.diff_blobs_with_raw_info(...)
-        end
-      end
-
       # Return an array of Diff objects that represent the diff
       # between +from+ and +to+.  See Diff::filter_diff_options for the allowed
       # diff options.  The +options+ hash can also include :break_rewrites to
@@ -1141,27 +1132,19 @@ module Gitlab
         end
       end
 
-      def list_commits(
-        ref:,
-        query: nil,
-        author: nil,
-        committed_before: nil,
-        committed_after: nil,
-        pagination_params: { page_token: nil, limit: 1000 }
-      )
-        pagination_params[:limit] ||= 1000
+      def list_commits_by(query, ref, author: nil, before: nil, after: nil, limit: 1000)
+        params = {
+          author: author,
+          ignore_case: true,
+          commit_message_patterns: query,
+          before: before,
+          after: after,
+          reverse: false,
+          pagination_params: { limit: limit }
+        }
 
         wrapped_gitaly_errors do
-          gitaly_commit_client.list_commits(
-            [ref],
-            author: author,
-            ignore_case: true,
-            commit_message_patterns: query,
-            before: committed_before,
-            after: committed_after,
-            reverse: false,
-            pagination_params: pagination_params
-          )
+          gitaly_commit_client.list_commits([ref], params)
         end
       end
 

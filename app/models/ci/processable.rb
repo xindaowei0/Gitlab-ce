@@ -16,19 +16,6 @@ module Ci
     has_one :resource, class_name: 'Ci::Resource', foreign_key: 'build_id', inverse_of: :processable
     has_one :sourced_pipeline, class_name: 'Ci::Sources::Pipeline', foreign_key: :source_job_id, inverse_of: :source_job
     has_one :trigger, through: :pipeline
-    has_one :job_environment, class_name: 'Environments::Job', inverse_of: :job
-    has_one :job_definition_instance, ->(job) { in_partition(job) },
-      class_name: 'Ci::JobDefinitionInstance',
-      foreign_key: :job_id,
-      partition_foreign_key: :partition_id,
-      inverse_of: :job
-
-    has_one :job_definition, ->(job) { in_partition(job) },
-      class_name: 'Ci::JobDefinition',
-      foreign_key: :job_id,
-      partition_foreign_key: :partition_id,
-      inverse_of: :jobs,
-      through: :job_definition_instance
 
     belongs_to :resource_group, class_name: 'Ci::ResourceGroup', inverse_of: :processables
 
@@ -117,6 +104,10 @@ module Ci
       end
     end
 
+    def assign_resource_from_resource_group(processable)
+      Ci::ResourceGroups::AssignResourceFromResourceGroupWorker.perform_async(processable.resource_group_id)
+    end
+
     def self.select_with_aggregated_needs(project)
       aggregated_needs_names = Ci::BuildNeed
         .scoped_build
@@ -139,10 +130,6 @@ module Ci
          ELSE #{scheduling_types[:stage]}
          END"
       )
-    end
-
-    def assign_resource_from_resource_group(processable)
-      Ci::ResourceGroups::AssignResourceFromResourceGroupWorker.perform_async(processable.resource_group_id)
     end
 
     validates :type, presence: true

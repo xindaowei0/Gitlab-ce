@@ -3,7 +3,6 @@ stage: Create
 group: Import
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: irker (IRC gateway)
-description: "Configure the irker integration to send GitLab push notifications to IRC channels."
 ---
 
 {{< details >}}
@@ -17,7 +16,7 @@ GitLab provides a way to push update messages to an irker server. After you conf
 the integration, each push to a project triggers the integration to send data directly
 to the irker server.
 
-See also the [irker integration API documentation](../../../api/project_integrations.md).
+See also the [irker integration API documentation](../../../api/integrations.md).
 
 For more information, see the [irker project homepage](https://gitlab.com/esr/irker).
 

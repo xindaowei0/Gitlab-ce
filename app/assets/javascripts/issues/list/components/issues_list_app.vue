@@ -208,7 +208,6 @@ export default {
     'rssPath',
     'showNewIssueLink',
     'groupId',
-    'hasStatusFeature',
   ],
   props: {
     eeSearchTokens: {
@@ -371,7 +370,6 @@ export default {
     apiFilterParams() {
       return convertToApiParams(this.filterTokens, {
         hasCustomFieldsFeature: this.hasCustomFieldsFeature,
-        hasStatusFeature: this.hasStatusFeature,
       });
     },
     urlFilterParams() {
@@ -560,7 +558,7 @@ export default {
         tokens.push({
           type: TOKEN_TYPE_ORGANIZATION,
           title: TOKEN_TITLE_ORGANIZATION,
-          icon: 'organization',
+          icon: 'users',
           token: CrmOrganizationToken,
           fullPath: this.fullPath,
           isProject: this.isProject,

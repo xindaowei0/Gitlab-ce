@@ -1,4 +1,5 @@
 import { GlFilteredSearchToken } from '@gitlab/ui';
+
 import { OPERATORS_IS } from '~/vue_shared/components/filtered_search_bar/constants';
 import { s__, __, sprintf } from '~/locale';
 
@@ -30,7 +31,7 @@ const createTokenConfig = (options) => ({
 });
 
 // This is exported so the EE version of constants.js can call it.
-export const getFilterTokenConfigs = (accessLevelOptions) => [
+export const getTokenConfigs = (accessLevelOptions) => [
   createTokenConfig({
     title: s__('AdminUsers|Access level'),
     type: 'access_level',
@@ -73,13 +74,10 @@ export const getFilterTokenConfigs = (accessLevelOptions) => [
   }),
 ];
 
-// Overridden in EE.
-export const getStandardTokenConfigs = () => [];
-// Overridden in EE.
-export const ACCESS_LEVEL_OPTIONS = [
+export const TOKEN_CONFIGS = getTokenConfigs([
   { value: 'admins', title: s__('AdminUsers|Administrator') },
   { value: 'external', title: s__('AdminUsers|External') },
-];
+]);
 
 export const SOLO_OWNED_ORGANIZATIONS_REQUESTED_COUNT = 10;
 
