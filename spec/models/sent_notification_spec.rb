@@ -104,6 +104,30 @@ RSpec.describe SentNotification, :request_store, feature_category: :shared do
     end
   end
 
+  describe 'scopes' do
+    describe '.for_month' do
+      let!(:sent_notification) { create(:sent_notification) }
+      let(:created_at) { sent_notification.created_at.in_time_zone('UTC') }
+      let(:year) { created_at.strftime('%Y').to_i }
+      let(:month) { created_at.strftime('%-m').to_i }
+
+      subject { described_class.for_month(year, month) }
+
+      before do
+        create(:sent_notification, created_at: 2.months.from_now)
+      end
+
+      it { is_expected.to contain_exactly(sent_notification) }
+
+      context 'when date is last month of the year' do
+        let(:december_date) { Time.current.in_time_zone('UTC').change(month: 12) }
+        let!(:sent_notification) { create(:sent_notification, created_at: december_date) }
+
+        it { is_expected.to contain_exactly(sent_notification) }
+      end
+    end
+  end
+
   shared_examples 'a successful sent notification' do
     it 'creates a new SentNotification' do
       expect { subject }.to change { described_class.count }.by(1)
@@ -125,7 +149,14 @@ RSpec.describe SentNotification, :request_store, feature_category: :shared do
 
     subject { described_class.for(reply_key) }
 
+    context 'when reply_key is not a string' do
+      let(:reply_key) { nil }
+
+      it { is_expected.to be_nil }
+    end
+
     context 'when reply key uses old format' do
+      let_it_be(:sent_notification) { create(:sent_notification, :legacy_reply_key, project: project) }
       let(:reply_key) { sent_notification.reply_key }
 
       it { is_expected.to eq(sent_notification) }
@@ -140,10 +171,8 @@ RSpec.describe SentNotification, :request_store, feature_category: :shared do
     end
 
     context 'when reply key uses partitioned table format' do
-      let(:reply_key) do
-        # TODO: This can be simplified to calling partitioned_reply_key when the FF is removed
-        microseconds = (sent_notification.created_at.to_r * 1_000_000).to_i
-        "i_#{sent_notification.id}-k_#{sent_notification.reply_key}-t_#{microseconds}"
+      let_it_be(:reply_key) do
+        sent_notification.partitioned_reply_key
       end
 
       it { is_expected.to eq(sent_notification) }
@@ -204,6 +233,23 @@ RSpec.describe SentNotification, :request_store, feature_category: :shared do
       it 'sets in_reply_to_discussion_id' do
         expect(subject.in_reply_to_discussion_id).to eq(note.discussion_id)
       end
+    end
+  end
+
+  describe '#partitioned_reply_key' do
+    let_it_be(:sent_notification) { create(:sent_notification, id: 1000, project: project) }
+    let(:created_at) { sent_notification.created_at }
+    let(:expected_year) { created_at.year.to_s(described_class::INTEGER_CONVERT_BASE) }
+    let(:expected_month) { created_at.month.to_s(described_class::INTEGER_CONVERT_BASE) }
+
+    subject { sent_notification.partitioned_reply_key }
+
+    it { is_expected.to eq("#{expected_year}-#{expected_month}-#{sent_notification.reply_key}-rs") }
+
+    context 'when sent_notification is not persisted' do
+      let(:sent_notification) { build(:sent_notification) }
+
+      it { is_expected.to eq(sent_notification.reply_key) }
     end
   end
 

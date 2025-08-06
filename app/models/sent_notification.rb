@@ -4,10 +4,16 @@ class SentNotification < ApplicationRecord
   include EachBatch
 
   INVALID_NOTEABLE = Class.new(StandardError)
-  # Email reply key is in the form: i_<id-64-bit>-k_<32-char-hex-key>-t_<timestamp-64-bit>
-  PARTITIONED_REPLY_KEY_REGEX = /i_(?<id>\d{1,19})-k_(?<reply_key>[a-f\d]{32})-t_(?<timestamp>\d{1,19})/
+  REPLY_KEY_TIME_ZONE = 'UTC'
+  INTEGER_CONVERT_BASE = 36
+  BASE36_REGEX = /[0-9a-z]/
+  # Email reply key is in the form: <base36-4-digit-year>-<base36-month-int>-<16-byte-base64-key>-<base36-64-bit-int>
+  PARTITIONED_REPLY_KEY_REGEX = %r{
+    (?<year>#{BASE36_REGEX}{1,3})-(?<month>#{BASE36_REGEX}{1})-(?<reply_key>[0-9a-zA-z\-_]{22})
+    -(?<id>#{BASE36_REGEX}{1,13})
+  }x
   LEGACY_REPLY_KEY_REGEX = /(?<legacy_key>[a-f\d]{32})/
-  FULL_REPLY_KEY_REGEX = /((#{LEGACY_REPLY_KEY_REGEX})|(#{PARTITIONED_REPLY_KEY_REGEX}))/
+  FULL_REPLY_KEY_REGEX = /(?:(#{LEGACY_REPLY_KEY_REGEX})|(#{PARTITIONED_REPLY_KEY_REGEX}))/
 
   belongs_to :project
   belongs_to :noteable, polymorphic: true # rubocop:disable Cop/PolymorphicAssociations
@@ -23,11 +29,31 @@ class SentNotification < ApplicationRecord
   validate :note_valid
 
   before_validation :ensure_sharding_key
-  before_create :ensure_created_at
+
+  scope :for_month, ->(year, month) {
+    next_month = Integer(month) + 1
+    next_year = Integer(year)
+
+    if next_month > 12
+      next_month = 1
+      next_year += 1
+    end
+
+    sql = <<~SQL
+      "sent_notifications"."created_at" >= make_timestamptz(:year, :month, 1, 0, 0, 0, 'UTC')
+        AND "sent_notifications"."created_at" < make_timestamptz(:next_year, :next_month, 1, 0, 0, 0, 'UTC')
+    SQL
+
+    where(sql, year: year, month: month, next_year: next_year, next_month: next_month)
+  }
 
   class << self
     def reply_key
-      SecureRandom.hex(16)
+      if Feature.enabled?(:sent_notifications_partitioned_reply_key, :instance)
+        SecureRandom.urlsafe_base64(16)
+      else
+        SecureRandom.hex(16)
+      end
     end
 
     def for(reply_key)
@@ -37,8 +63,11 @@ class SentNotification < ApplicationRecord
       return unless matches
 
       if matches[:reply_key]
-        created_at_from_timestamp = Gitlab::Utils::TimeIntegerConverter.new(matches[:timestamp]).to_time
-        find_by(id: matches[:id], reply_key: matches[:reply_key], created_at: created_at_from_timestamp)
+        id = matches[:id].to_i(INTEGER_CONVERT_BASE)
+        year = matches[:year].to_i(INTEGER_CONVERT_BASE)
+        month = matches[:month].to_i(INTEGER_CONVERT_BASE)
+
+        for_month(year, month).find_by(id: id, reply_key: matches[:reply_key])
       else
         find_by(reply_key: matches[:legacy_key])
       end
@@ -79,10 +108,14 @@ class SentNotification < ApplicationRecord
 
   def partitioned_reply_key
     return reply_key if Feature.disabled?(:sent_notifications_partitioned_reply_key, :instance)
+    return reply_key unless persisted?
 
-    microseconds = Gitlab::Utils::TimeIntegerConverter.new(created_at).to_i
+    created_at_utc = created_at.in_time_zone(REPLY_KEY_TIME_ZONE)
+    year = created_at_utc.year.to_s(INTEGER_CONVERT_BASE)
+    month = created_at_utc.month.to_s(INTEGER_CONVERT_BASE)
+    encoded_id = id.to_s(INTEGER_CONVERT_BASE)
 
-    "i_#{id}-k_#{reply_key}-t_#{microseconds}"
+    "#{year}-#{month}-#{reply_key}-#{encoded_id}"
   end
 
   def unsubscribable?
@@ -128,12 +161,6 @@ class SentNotification < ApplicationRecord
   end
 
   private
-
-  # TODO: Remove in 18.1 as this is only necessary while the default is loaded via the migration.
-  # See https://gitlab.com/gitlab-org/gitlab/-/merge_requests/186703#note_2432949624
-  def ensure_created_at
-    self.created_at = Time.current
-  end
 
   def ensure_sharding_key
     self.namespace_id = namespace_id_from_noteable

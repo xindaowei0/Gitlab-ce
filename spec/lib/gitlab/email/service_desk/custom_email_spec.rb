@@ -68,6 +68,7 @@ RSpec.describe Gitlab::Email::ServiceDesk::CustomEmail, feature_category: :servi
         it { is_expected.to eq(reply_key) }
 
         context 'when a legacy reply_key is used' do
+          let(:sent_notification) { create(:sent_notification, :legacy_reply_key, project: project) }
           let(:reply_key) { sent_notification.reply_key }
 
           it { is_expected.to eq(reply_key) }

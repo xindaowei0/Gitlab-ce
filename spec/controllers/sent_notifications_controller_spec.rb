@@ -35,7 +35,7 @@ RSpec.describe SentNotificationsController, feature_category: :shared do
     create(:sent_notification, project: target_project, noteable: noteable, recipient: user)
   end
 
-  let(:id) { sent_notification.reply_key }
+  let(:id) { sent_notification.partitioned_reply_key }
   let(:perform_request) { unsubscribe }
 
   def force_unsubscribe
@@ -62,7 +62,7 @@ RSpec.describe SentNotificationsController, feature_category: :shared do
 
   shared_examples 'validates parameters and records' do
     context 'when the ID passed does not exist' do
-      let(:id) { sent_notification.reply_key.reverse }
+      let(:id) { sent_notification.partitioned_reply_key.reverse }
 
       before do
         perform_request
