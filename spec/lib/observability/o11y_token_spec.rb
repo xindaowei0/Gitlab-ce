@@ -236,6 +236,51 @@ RSpec.describe Observability::O11yToken, feature_category: :observability do
     end
   end
 
+  describe '#login_url' do
+    subject(:o11y_token) { described_class.new(o11y_settings) }
+
+    it 'returns a valid URL that points to the login endpoint' do
+      login_url = o11y_token.send(:login_url)
+
+      expect(login_url).to be_a(String)
+      expect(login_url).to include('/api/v1/login')
+      expect { URI.parse(login_url) }.not_to raise_error
+    end
+
+    it 'preserves the base URL structure while appending the login path' do
+      login_url = o11y_token.send(:login_url)
+      parsed_url = URI.parse(login_url)
+
+      expect(parsed_url.host).to eq('o11y.example.com')
+      expect(parsed_url.scheme).to eq('https')
+      expect(parsed_url.path).to eq('/api/v1/login')
+    end
+
+    it 'handles various base URL formats correctly' do
+      [
+        'https://o11y.example.com',
+        'https://o11y.example.com/',
+        'https://o11y.example.com/api',
+        'https://o11y.example.com/api/',
+        'http://localhost:3000',
+        'https://o11y.example.com:8080'
+      ].each do |base_url|
+        o11y_settings = instance_double(
+          Observability::GroupO11ySetting,
+          o11y_service_url: base_url,
+          o11y_service_user_email: 'test@example.com',
+          o11y_service_password: 'password123'
+        )
+        o11y_token = described_class.new(o11y_settings)
+
+        login_url = o11y_token.send(:login_url)
+
+        expect { URI.parse(login_url) }.not_to raise_error
+        expect(login_url).to include('/api/v1/login')
+      end
+    end
+  end
+
   describe Observability::O11yToken::TokenResponse do
     let(:token_response) do
       described_class.new(
