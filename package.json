@@ -262,6 +262,7 @@
     "@gitlab/stylelint-config": "6.2.2",
     "@graphql-eslint/eslint-plugin": "4.4.0",
     "@pinia/testing": "^0.1.5",
+    "@tailwindcss/container-queries": "^0.1.1",
     "@testing-library/dom": "^7.16.2",
     "@types/jest": "^29.5.12",
     "@types/lodash": "^4.14.197",
