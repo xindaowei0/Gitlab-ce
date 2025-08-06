@@ -42,14 +42,25 @@ module Gitlab
         filter_identifiers.matches_filters?(identifiers)
       end
 
-      # The each_change method must update local working copy files and yield a Change object which describes the
-      # specific changed files and other data that will be used to generate a merge request. This is the core
-      # implementation details for a specific housekeeper keep. This does not need to commit the changes or create the
-      # merge request as that is handled by the gitlab-housekeeper gem.
+      # The each_change method should perform early return checks and yield a Change object with context.
+      # This method should NOT perform file modifications or other side effects.
+      # All actual changes should be implemented in the make_change method.
       #
       # @yieldparam [Gitlab::Housekeeper::Change]
       def each_change
         raise NotImplementedError, "A Keep must implement each_change method"
+      end
+
+      # The make_change method performs the actual file modifications and prepares the final Change object.
+      # This method receives a Change object from each_change and should:
+      # - Perform all file modifications and side effects
+      # - Set the final change details (title, description, changed_files, etc.)
+      # - Return the completed Change object, or nil if no changes should be made
+      #
+      # @param [Gitlab::Housekeeper::Change] change The change object with context from each_change
+      # @return [Gitlab::Housekeeper::Change, nil] The completed change object or nil
+      def make_change(change)
+        raise NotImplementedError, "A Keep must implement make_change method"
       end
 
       private
