@@ -2608,7 +2608,6 @@ RSpec/ContextWording:
     - 'spec/support/shared_examples/models/chat_integration_shared_examples.rb'
     - 'spec/support/shared_examples/models/cluster_application_status_shared_examples.rb'
     - 'spec/support/shared_examples/models/cluster_application_version_shared_examples.rb'
-    - 'spec/support/shared_examples/models/clusters/prometheus_client_shared.rb'
     - 'spec/support/shared_examples/models/concerns/can_move_repository_storage_shared_examples.rb'
     - 'spec/support/shared_examples/models/concerns/composite_id_shared_examples.rb'
     - 'spec/support/shared_examples/models/concerns/incident_management/escalatable_shared_examples.rb'
