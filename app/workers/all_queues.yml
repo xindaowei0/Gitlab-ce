@@ -58,7 +58,7 @@
   :feature_category: :permissions
   :has_external_dependencies: false
   :urgency: :low
-  :resource_boundary: :cpu
+  :resource_boundary: :unknown
   :weight: 1
   :idempotent: true
   :tags: []
@@ -78,7 +78,7 @@
   :feature_category: :permissions
   :has_external_dependencies: false
   :urgency: :low
-  :resource_boundary: :cpu
+  :resource_boundary: :unknown
   :weight: 2
   :idempotent: true
   :tags: []
@@ -135,16 +135,6 @@
   :queue_namespace: :batched_background_migrations
 - :name: chaos:chaos_cpu_spin
   :worker_name: Chaos::CpuSpinWorker
-  :feature_category: :not_owned
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 2
-  :idempotent: false
-  :tags: []
-  :queue_namespace: :chaos
-- :name: chaos:chaos_db_sleep
-  :worker_name: Chaos::DbSleepWorker
   :feature_category: :not_owned
   :has_external_dependencies: false
   :urgency: :low
@@ -2201,17 +2191,6 @@
   :tags:
   - :cronjob_child
   :queue_namespace: :package_cleanup
-- :name: package_cleanup:packages_helm_cleanup_stale_metadata_cache
-  :worker_name: Packages::Helm::CleanupStaleMetadataCacheWorker
-  :feature_category: :package_registry
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags:
-  - :cronjob_child
-  :queue_namespace: :package_cleanup
 - :name: package_cleanup:packages_mark_package_files_for_destruction
   :worker_name: Packages::MarkPackageFilesForDestructionWorker
   :feature_category: :package_registry
@@ -2971,7 +2950,7 @@
   :feature_category: :permissions
   :has_external_dependencies: false
   :urgency: :high
-  :resource_boundary: :cpu
+  :resource_boundary: :unknown
   :weight: 2
   :idempotent: true
   :tags: []
@@ -3528,16 +3507,6 @@
   :idempotent: true
   :tags: []
   :queue_namespace:
-- :name: ci_slsa_publish_provenance
-  :worker_name: Ci::Slsa::PublishProvenanceWorker
-  :feature_category: :artifact_security
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace:
 - :name: ci_unlock_pipelines_in_queue
   :worker_name: Ci::UnlockPipelinesInQueueWorker
   :feature_category: :job_artifacts
@@ -3609,29 +3578,9 @@
   :idempotent: false
   :tags: []
   :queue_namespace:
-- :name: database_collation_checker
-  :worker_name: Database::CollationCheckerWorker
-  :feature_category: :database
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace:
 - :name: database_lock_tables
   :worker_name: Database::LockTablesWorker
   :feature_category: :cell
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace:
-- :name: database_schema_checker
-  :worker_name: Database::SchemaCheckerWorker
-  :feature_category: :database
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown

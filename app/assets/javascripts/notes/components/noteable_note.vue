@@ -1,7 +1,9 @@
 <script>
 import { GlSprintf, GlAvatarLink, GlAvatar } from '@gitlab/ui';
 import { escape } from 'lodash';
-import { mapState, mapActions } from 'pinia';
+// eslint-disable-next-line no-restricted-imports
+import { mapGetters as mapVuexGetters, mapActions as mapVuexActions } from 'vuex';
+import { mapState } from 'pinia';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import { confirmAction } from '~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal';
@@ -15,7 +17,6 @@ import { __, s__, sprintf } from '~/locale';
 import { renderGFM } from '~/behaviors/markdown/render_gfm';
 import { detectAndConfirmSensitiveTokens } from '~/lib/utils/secret_detection';
 import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
-import { useNotes } from '~/notes/store/legacy_notes';
 import eventHub from '../event_hub';
 import noteable from '../mixins/noteable';
 import resolvable from '../mixins/resolvable';
@@ -128,7 +129,7 @@ export default {
   },
   computed: {
     ...mapState(useLegacyDiffs, ['getDiffFileByHash']),
-    ...mapState(useNotes, ['targetNoteHash', 'getNoteableData', 'getUserData', 'commentsDisabled']),
+    ...mapVuexGetters(['targetNoteHash', 'getNoteableData', 'getUserData', 'commentsDisabled']),
     isEditing: {
       get() {
         return this.note.isEditing ?? this.isEditingLocal;
@@ -247,9 +248,6 @@ export default {
       const isFileComment = this.note.position?.position_type === 'file';
       return !this.isOverviewTab && (this.line || isFileComment);
     },
-    isAmazonQCodeReview() {
-      return this.author.username === 'amazon-q';
-    },
   },
   created() {
     const line = this.note.position?.line_range?.start || this.line;
@@ -273,7 +271,7 @@ export default {
   },
 
   methods: {
-    ...mapActions(useNotes, [
+    ...mapVuexActions([
       'deleteNote',
       'removeNote',
       'updateNote',
@@ -519,7 +517,6 @@ export default {
           :is-resolved="note.resolved || note.resolve_discussion"
           :is-resolving="isResolving"
           :resolved-by="note.resolved_by"
-          :is-amazon-q-code-review="isAmazonQCodeReview"
           :is-draft="note.isDraft"
           :resolve-discussion="note.isDraft && note.resolve_discussion"
           :discussion-id="discussionId"

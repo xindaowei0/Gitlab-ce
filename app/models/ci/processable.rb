@@ -16,19 +16,6 @@ module Ci
     has_one :resource, class_name: 'Ci::Resource', foreign_key: 'build_id', inverse_of: :processable
     has_one :sourced_pipeline, class_name: 'Ci::Sources::Pipeline', foreign_key: :source_job_id, inverse_of: :source_job
     has_one :trigger, through: :pipeline
-    has_one :job_environment, class_name: 'Environments::Job', inverse_of: :job
-    has_one :job_definition_instance, ->(job) { in_partition(job) },
-      class_name: 'Ci::JobDefinitionInstance',
-      foreign_key: :job_id,
-      partition_foreign_key: :partition_id,
-      inverse_of: :job
-
-    has_one :job_definition, ->(job) { in_partition(job) },
-      class_name: 'Ci::JobDefinition',
-      foreign_key: :job_id,
-      partition_foreign_key: :partition_id,
-      inverse_of: :jobs,
-      through: :job_definition_instance
 
     belongs_to :resource_group, class_name: 'Ci::ResourceGroup', inverse_of: :processables
 
@@ -57,14 +44,6 @@ module Ci
       joins(:metadata).where.not(
         Ci::BuildMetadata.table_name => { id: Ci::BuildMetadata.scoped_build.with_interruptible.select(:id) }
       )
-    end
-
-    # The run after commit queue is processed LIFO
-    # We need to ensure that the Redis data is persisted before any other callbacks the might depend on it.
-    before_commit do |job|
-      job.run_after_commit do
-        redis_state.save if defined?(@redis_state)
-      end
     end
 
     state_machine :status do
@@ -117,6 +96,10 @@ module Ci
       end
     end
 
+    def assign_resource_from_resource_group(processable)
+      Ci::ResourceGroups::AssignResourceFromResourceGroupWorker.perform_async(processable.resource_group_id)
+    end
+
     def self.select_with_aggregated_needs(project)
       aggregated_needs_names = Ci::BuildNeed
         .scoped_build
@@ -139,10 +122,6 @@ module Ci
          ELSE #{scheduling_types[:stage]}
          END"
       )
-    end
-
-    def assign_resource_from_resource_group(processable)
-      Ci::ResourceGroups::AssignResourceFromResourceGroupWorker.perform_async(processable.resource_group_id)
     end
 
     validates :type, presence: true
@@ -179,7 +158,7 @@ module Ci
       # ignore the persisted `scoped_user_id`, because that is propagated
       # together with `options` to cloned jobs.
       # We also handle the case where `user` is `nil` (legacy behavior in specs).
-      return unless user&.composite_identity_enforced?
+      return unless user&.has_composite_identity?
 
       User.find_by_id(options[:scoped_user_id])
     end
@@ -189,10 +168,6 @@ module Ci
       return false if retried? || archived? || deployment_rejected?
 
       success? || failed? || canceled? || canceling?
-    end
-
-    def archived?(...)
-      degenerated? || super
     end
 
     def aggregated_needs_names
@@ -290,21 +265,7 @@ module Ci
     end
 
     def manual_confirmation_message
-      options[:manual_confirmation] if manual_job? && playable?
-    end
-
-    def redis_state
-      strong_memoize(:redis_state) do
-        Ci::JobRedisState.find_or_initialize_by(job: self)
-      end
-    end
-
-    def enqueue_immediately?
-      redis_state.enqueue_immediately?
-    end
-
-    def set_enqueue_immediately!
-      redis_state.enqueue_immediately = true
+      options[:manual_confirmation] if manual_job?
     end
 
     private

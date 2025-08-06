@@ -2,7 +2,7 @@
 stage: GitLab Delivery
 group: Self Managed
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: GitLab 17 upgrade notes
+title: GitLab 17 changes
 ---
 
 {{< details >}}
@@ -18,8 +18,7 @@ Ensure you review these instructions for:
 - Your installation type.
 - All versions between your current version and your target version.
 
-For additional information for Helm chart installations, see
-[the Helm chart 8.0 upgrade notes](https://docs.gitlab.com/charts/releases/8_0.html).
+For more information about upgrading GitLab Helm Chart, see [the release notes for 8.0](https://docs.gitlab.com/charts/releases/8_0.html).
 
 ## Issues to be aware of when upgrading from 16.11
 
@@ -376,10 +375,6 @@ In GitLab 17.8, three new secrets have been added to support the new encryption 
 
 If you have a multi-node configuration, you must [ensure these secrets are the same on all nodes](#unify-new-encryption-secrets).
 
-### Geo installations 17.11.0
-
-- GitLab versions 17.11 through 18.1 have a known issue where Git operations proxied from a secondary Geo site fail with HTTP 500 errors. To resolve this issue, upgrade to GitLab 17.11.5 or later.
-
 ## 17.10.0
 
 ### New encryption secrets
@@ -391,10 +386,6 @@ In GitLab 17.8, three new secrets have been added to support the new encryption 
 - `active_record_encryption_key_derivation_salt`
 
 If you have a multi-node configuration, you must [ensure these secrets are the same on all nodes](#unify-new-encryption-secrets).
-
-### Geo installations 17.10.0
-
-- GitLab versions 17.10 through 18.1 have a known issue where Git operations proxied from a secondary Geo site fail with HTTP 500 errors. To resolve this issue, upgrade to GitLab 17.11.5 or later.
 
 ## 17.9.0
 
@@ -456,7 +447,7 @@ ensure that your proxy server does not alter or remove signed HTTP headers.
 
 ## 17.7.0
 
-- Git 2.47.0 and later is required by Gitaly. For self-compiled installations, you should use the [Git version provided by Gitaly](../../install/self_compiled/_index.md#git).
+- Git 2.47.0 and later is required by Gitaly. For self-compiled installations, you should use the [Git version provided by Gitaly](../../install/installation.md#git).
 - FIPS Linux packages now use the system Libgcrypt, except FIPS Linux packages for AmazonLinux 2. Previous versions of the FIPS Linux packages used the
   same Libgcrypt used by the regular Linux packages, which was a bug. For more information, see
   the GitLab development documentation about FIPS.
@@ -476,7 +467,7 @@ to identify and assess the compatibility of your external integrations.
 - Cloud Native GitLab (CNG) already upgraded to OpenSSL 3 in GitLab 16.7.0. If you are using Cloud Native GitLab, no
   action is needed. However, [Cloud Native Hybrid](../../administration/reference_architectures/_index.md#recommended-cloud-providers-and-services) installations
   use the Linux packages for stateful components, such as Gitaly. For those components, you will need to verify
-  the TLS versions, ciphers, and certificates that are used to work with the security level changes
+  the TLS versions, ciphers, and certificates that are used to work with the security level changes 
   in the following discussion.
 
 With the upgrade to OpenSSL 3:
@@ -538,9 +529,9 @@ The OpenSSL 3 upgrade has been postponed to GitLab 17.7.0.
     database migrations as your existing environments. This isn't necessary if you're restoring from backup into the
     new environment as the database restore removes the existing database schema definition and uses the definition
     that's stored as part of the backup.
-- Git 2.46.0 and later is required by Gitaly. For self-compiled installations, you should use the [Git version provided by Gitaly](../../install/self_compiled/_index.md#git).
+- Git 2.46.0 and later is required by Gitaly. For self-compiled installations, you should use the [Git version provided by Gitaly](../../install/installation.md#git).
 - S3 object storage uploads in Workhorse are now handled by default using the [AWS SDK v2 for Go](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/164597). If you experience issues
-  with S3 object storage uploads, you can downgrade to v1 of by disabling the `workhorse_use_aws_sdk_v2` [feature flag](../../administration/feature_flags/_index.md#enable-or-disable-the-feature).
+  with S3 object storage uploads, you can downgrade to v1 of by disabling the `workhorse_use_aws_sdk_v2` [feature flag](../../administration/feature_flags.md#enable-or-disable-the-feature).
 - When you upgrade to GitLab 17.4, an OAuth application is generated for the Web IDE.
   If your GitLab server's external URL configuration in the `GitLab.rb` file contains uppercase letters, the Web IDE might fail to load.
   To resolve this issue, see [update the OAuth callback URL](../../user/project/web_ide/_index.md#update-the-oauth-callback-url).
@@ -557,12 +548,12 @@ The OpenSSL 3 upgrade has been postponed to GitLab 17.7.0.
 
   Then run `gitlab-ctl reconfigure`.
 
-  ALPN enforcement has been disabled again in [GitLab 17.5.5 and other versions](../../administration/gitaly/praefect/configure.md#alpn-enforcement).
+  ALPN enforcement has been disabled again in [GitLab 17.5.5 and other versions](../../administration/gitaly/praefect.md#alpn-enforcement).
   Upgrading to one of those versions removes the need to set `GRPC_ENFORCE_ALPN_ENABLED`.
 
 ## 17.3.0
 
-- Git 2.45.0 and later is required by Gitaly. For self-compiled installations, you should use the [Git version provided by Gitaly](../../install/self_compiled/_index.md#git).
+- Git 2.45.0 and later is required by Gitaly. For self-compiled installations, you should use the [Git version provided by Gitaly](../../install/installation.md#git).
 
 ### Geo installations 17.3.0
 
@@ -645,7 +636,7 @@ The OpenSSL 3 upgrade has been postponed to GitLab 17.7.0.
 - The default [changelog](../../user/project/changelogs.md) template generates links as full URLs instead of GitLab specific references.
   For more information, see [merge request 155806](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/155806).
 - Git 2.44.0 and later is required by Gitaly. For self-compiled installations,
-  you should use the [Git version provided by Gitaly](../../install/self_compiled/_index.md#git).
+  you should use the [Git version provided by Gitaly](../../install/installation.md#git).
 - Upgrading to GitLab 17.1.0 or 17.1.1 or having unfinished background migrations from GitLab 17.0 can result
   in a failure when running the migrations.
   This is due to a bug.
@@ -792,58 +783,58 @@ If you have a multi-node configuration, you must ensure these secrets are the sa
 
    On GitLab >= 18.0.0, >= 17.11.2, >= 17.10.6, or >= 17.9.8, run:
 
-   ```shell
-   gitlab-rake gitlab:doctor:encryption_keys
-   ```
+      ```shell
+      gitlab-rake gitlab:doctor:encryption_keys
+      ```
 
    For other versions, you can proceed directly to select a reference node ("Case 1" in the following list), as we assume you don't have encrypted data yet.
 
    Based on the command output, determine which process to follow:
 
    - Case 1: If all `Encryption keys usage for <model>` reports show `NONE`:
-     - Select any Sidekiq or GitLab application node as the reference node.
-     - Copy `/etc/gitlab/gitlab-secrets.json` from this node to all other nodes.
+       - Select any Sidekiq or GitLab application node as the reference node.
+       - Copy `/etc/gitlab/gitlab-secrets.json` from this node to all other nodes.
    - Case 2: If all reported keys use the same key ID:
      - Select the node where the key exists as the reference node.
      - Copy `/etc/gitlab/gitlab-secrets.json` from this node to all other nodes.
 
        For example, if node 1 provides the following output:
 
-       ```shell
-       Gathering existing encryption keys:
-       - active_record_encryption_primary_key: ID => `bb32`; truncated secret => `bEt...eBU`
-       - active_record_encryption_deterministic_key: ID => `445f`; truncated secret => `MJo...yg5`
+        ```shell
+        Gathering existing encryption keys:
+        - active_record_encryption_primary_key: ID => `bb32`; truncated secret => `bEt...eBU`
+        - active_record_encryption_deterministic_key: ID => `445f`; truncated secret => `MJo...yg5`
 
-       [... snipped for brevity ...]
+        [... snipped for brevity ...]
 
-       Encryption keys usage for VirtualRegistries::Packages::Maven::Upstream: NONE
-       Encryption keys usage for Ai::ActiveContext::Connection: NONE
-       Encryption keys usage for CloudConnector::Keys: NONE
-       Encryption keys usage for DependencyProxy::GroupSetting:
-       - `bb32` => 8
-       Encryption keys usage for Ci::PipelineScheduleInput:
-       - `bb32` => 1
-       ```
+        Encryption keys usage for VirtualRegistries::Packages::Maven::Upstream: NONE
+        Encryption keys usage for Ai::ActiveContext::Connection: NONE
+        Encryption keys usage for CloudConnector::Keys: NONE
+        Encryption keys usage for DependencyProxy::GroupSetting:
+        - `bb32` => 8
+        Encryption keys usage for Ci::PipelineScheduleInput:
+        - `bb32` => 1
+        ```
 
-       And node 2 provides the following output (the `(UNKNOWN KEY!)` is fine as long as a single key ID is used. For example, `bb32` here):
+        And node 2 provides the following output (the `(UNKNOWN KEY!)` is fine as long as a single key ID is used. For example, `bb32` here):
 
-       ```shell
-       Gathering existing encryption keys:
-       - active_record_encryption_primary_key: ID => `83kf`; truncated secret => `pKq...ikC`
-       - active_record_encryption_deterministic_key: ID => `b722`; truncated secret => `Lma...iJ7`
+        ```shell
+        Gathering existing encryption keys:
+        - active_record_encryption_primary_key: ID => `83kf`; truncated secret => `pKq...ikC`
+        - active_record_encryption_deterministic_key: ID => `b722`; truncated secret => `Lma...iJ7`
 
-       [... snipped for brevity ...]
+        [... snipped for brevity ...]
 
-       Encryption keys usage for VirtualRegistries::Packages::Maven::Upstream: NONE
-       Encryption keys usage for Ai::ActiveContext::Connection: NONE
-       Encryption keys usage for CloudConnector::Keys: NONE
-       Encryption keys usage for DependencyProxy::GroupSetting:
-       - `bb32` (UNKNOWN KEY!) => 8
-       Encryption keys usage for Ci::PipelineScheduleInput:
-       - `bb32` (UNKNOWN KEY!) => 1
-       ```
+        Encryption keys usage for VirtualRegistries::Packages::Maven::Upstream: NONE
+        Encryption keys usage for Ai::ActiveContext::Connection: NONE
+        Encryption keys usage for CloudConnector::Keys: NONE
+        Encryption keys usage for DependencyProxy::GroupSetting:
+        - `bb32` (UNKNOWN KEY!) => 8
+        Encryption keys usage for Ci::PipelineScheduleInput:
+        - `bb32` (UNKNOWN KEY!) => 1
+        ```
 
-       In this example, select node 1 as the reference node because it contains the `bb32` key that's used by both nodes.
+        In this example, select node 1 as the reference node because it contains the `bb32` key that's used by both nodes.
    - Case 3: If different key IDs are used for the same data across nodes (for example, if node 1 shows `-bb32 => 1` and node 2 shows `-83kf => 1`):
      - This requires re-encrypting all data with a single encryption key.
      - Alternatively, if you're willing to lose some data, you can delete records so all remaining records use the same key ID.

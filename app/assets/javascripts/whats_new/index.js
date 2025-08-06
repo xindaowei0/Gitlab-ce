@@ -4,7 +4,7 @@ import store from './store';
 
 let whatsNewApp;
 
-export default (versionDigest, withClose) => {
+export default (versionDigest) => {
   if (whatsNewApp) {
     store.dispatch('openDrawer');
   } else {
@@ -17,7 +17,6 @@ export default (versionDigest, withClose) => {
         return createElement(WhatsNewApp, {
           props: {
             versionDigest,
-            withClose,
           },
         });
       },
