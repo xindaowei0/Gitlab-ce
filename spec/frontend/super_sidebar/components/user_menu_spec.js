@@ -57,7 +57,16 @@ describe('UserMenu component', () => {
     createWrapper();
 
     expect(findDropdown().props('dropdownOffset')).toEqual({
-      crossAxis: -192,
+      crossAxis: -211,
+      mainAxis: 4,
+    });
+  });
+
+  it('decreases the dropdown offset when impersonating a user', () => {
+    createWrapper(null, null, { isImpersonating: true });
+
+    expect(findDropdown().props('dropdownOffset')).toEqual({
+      crossAxis: -177,
       mainAxis: 4,
     });
   });

@@ -9,8 +9,6 @@ import {
   GlSprintf,
   GlExperimentBadge,
 } from '@gitlab/ui';
-import { uniqueId } from 'lodash';
-import { sha256 } from '~/lib/utils/text_utility';
 import { __, sprintf } from '~/locale';
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
 import { renderMarkdown } from '~/notes/utils';
@@ -21,7 +19,7 @@ import { copyGLQLNodeAsGFM } from '../../utils/copy_as_gfm';
 import { executeAndPresentQuery, presentPreview, loadMore } from '../../core';
 import Counter from '../../utils/counter';
 import { eventHubByKey } from '../../utils/event_hub_factory';
-import GlqlPagination from './pagination.vue';
+import GlqlFooter from './footer.vue';
 import GlqlActions from './actions.vue';
 import GlqlFootnote from './footnote.vue';
 
@@ -39,7 +37,7 @@ export default {
     GlExperimentBadge,
     GlIntersectionObserver,
     CrudComponent,
-    GlqlPagination,
+    GlqlFooter,
     GlqlFootnote,
     GlqlActions,
   },
@@ -57,10 +55,9 @@ export default {
   data() {
     return {
       eventHub: eventHubByKey(this.queryKey),
-      crudComponentId: `glql-${this.queryKey}`,
 
       queryModalSettings: {
-        id: uniqueId('glql-modal-'),
+        id: `glql-${this.queryKey}`,
         show: false,
         title: '',
         primaryAction: { text: __('Copy source') },
@@ -94,8 +91,7 @@ export default {
     },
     title() {
       return (
-        this.config.title ||
-        (this.config.display === 'table' ? __('Embedded table view') : __('Embedded list view'))
+        this.config.title || (this.config.display === 'table' ? __('GLQL table') : __('GLQL list'))
       );
     },
     showEmptyState() {
@@ -112,14 +108,13 @@ export default {
       return `\`\`\`glql\n${this.query}\n\`\`\``;
     },
   },
-  watch: {
-    previewPresenter(previewPresenter) {
-      this.isCollapsed = previewPresenter?.config?.collapsed || false;
-    },
-  },
   async mounted() {
     this.loadOnClick = this.glFeatures.glqlLoadOnClick;
 
+    this.eventHub.$on('viewSource', this.viewSource.bind(this));
+    this.eventHub.$on('copySource', this.copySource.bind(this));
+    this.eventHub.$on('copyAsGFM', this.copyAsGFM.bind(this));
+    this.eventHub.$on('reload', this.reload.bind(this));
     this.eventHub.$on('loadMore', this.loadMore.bind(this));
   },
 
@@ -227,7 +222,7 @@ export default {
     renderMarkdown,
     async trackRender() {
       try {
-        this.trackEvent('render_glql_block', { label: await sha256(this.query) });
+        this.trackEvent('render_glql_block', { label: this.queryKey });
       } catch (e) {
         // ignore any tracking errors
       }
@@ -237,13 +232,13 @@ export default {
   i18n: {
     glqlDisplayError: {
       variant: 'warning',
-      title: __('An error occurred when trying to display this embedded view:'),
+      title: __('An error occurred when trying to display this GLQL view:'),
     },
     glqlLimitError: {
       variant: 'warning',
       title: sprintf(
         __(
-          'Only %{n} embedded views can be automatically displayed on a page. Click the button below to manually display this block.',
+          'Only %{n} GLQL views can be automatically displayed on a page. Click the button below to manually display this block.',
         ),
         { n: MAX_GLQL_BLOCKS },
       ),
@@ -251,19 +246,16 @@ export default {
     },
     glqlTimeoutError: {
       variant: 'warning',
-      title: sprintf(
-        __('Embedded view timed out. Add more filters to reduce the number of results.'),
-        {
-          n: MAX_GLQL_BLOCKS,
-        },
-      ),
+      title: sprintf(__('GLQL view timed out. Add more filters to reduce the number of results.'), {
+        n: MAX_GLQL_BLOCKS,
+      }),
       action: __('Retry'),
     },
     glqlForbiddenError: {
       variant: 'danger',
-      title: __('Embedded view timed out. Try again later.'),
+      title: __('GLQL view timed out. Try again later.'),
     },
-    loadGlqlView: __('Load embedded view'),
+    loadGlqlView: __('Load GLQL view'),
   },
   numGlqlBlocks: new Counter(MAX_GLQL_BLOCKS),
 };
@@ -296,43 +288,38 @@ export default {
     <gl-intersection-observer v-else @appear="loadGlqlBlock">
       <template v-if="finalPresenter || previewPresenter">
         <crud-component
-          :anchor-id="crudComponentId"
+          :anchor-id="queryKey"
           :title="title"
           :description="config.description"
           :count="data.count"
           is-collapsible
-          :collapsed="isCollapsed"
           persist-collapsed-state
           class="!gl-mt-5"
-          :body-class="{ '!gl-m-0 !gl-p-0': data.count || isPreview, '!gl-overflow-hidden': true }"
+          :body-class="{ '!gl-m-0 !gl-p-0': data.count || isPreview }"
           @collapsed="isCollapsed = true"
           @expanded="isCollapsed = false"
         >
           <template #actions>
-            <glql-actions
-              :show-copy-contents="showCopyContentsAction"
-              :modal-title="title"
-              @viewSource="viewSource"
-              @copySource="copySource"
-              @copyAsGFM="copyAsGFM"
-              @reload="reload"
-            />
+            <glql-actions :show-copy-contents="showCopyContentsAction" :modal-title="title" />
           </template>
 
           <component :is="finalPresenter.component" v-if="finalPresenter" ref="presenter" />
           <component :is="previewPresenter.component" v-else-if="previewPresenter && !hasError" />
           <div
             v-if="data.count && data.nodes.length < data.count"
-            class="glql-load-more gl-border-t gl-border-section gl-p-3"
+            class="gl-border-t gl-border-section gl-p-3"
           >
-            <glql-pagination :count="data.nodes.length" :total-count="data.count" />
+            <glql-footer :count="data.nodes.length" :total-count="data.count" />
           </div>
 
           <template v-if="showEmptyState" #empty>
             {{ __('No data found for this query.') }}
           </template>
+
+          <template #footer>
+            <glql-footnote />
+          </template>
         </crud-component>
-        <glql-footnote v-if="!isCollapsed" />
       </template>
       <div v-else-if="hasError" class="markdown-code-block gl-relative">
         <pre :class="preClasses"><code>{{ query }}</code></pre>

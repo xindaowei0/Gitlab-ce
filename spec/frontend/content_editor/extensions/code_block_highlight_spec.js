@@ -98,12 +98,12 @@ describe('content_editor/extensions/code_block_highlight', () => {
     });
   });
 
-  describe('when inserting an embedded view', () => {
+  describe('when inserting a GLQL view', () => {
     beforeEach(() => {
       tiptapEditor.commands.insertGLQLView();
     });
 
-    it('inserts an embedded view', () => {
+    it('inserts a GLQL view', () => {
       expect(tiptapEditor.getJSON()).toEqual(
         doc(
           codeBlock(
