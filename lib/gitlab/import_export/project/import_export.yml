@@ -956,7 +956,6 @@ excluded_attributes:
     - :issue_id
     - :merge_request_id
     - :label_id
-    - :namespace_id
   runners:
     - :token
     - :token_encrypted
@@ -1205,10 +1204,6 @@ export_reorders:
       column: :relative_position
       direction: :asc
       nulls_position: :nulls_last
-    merge_requests:
-      column: :created_at
-      direction: :asc
-      nulls_position: :nulls_last
 
 # EE specific relationships and settings to include. All of this will be merged
 # into the previous structures if EE is used.
@@ -1375,7 +1370,6 @@ ee:
   excluded_attributes:
     project:
       - :vulnerability_hooks_integrations
-      - :ready_active_context_code_repository
     approval_rules:
       - :created_at
       - :updated_at

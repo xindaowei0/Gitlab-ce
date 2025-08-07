@@ -17,9 +17,7 @@ Doorkeeper.configure do
     else
       # Ensure user is redirected to redirect_uri after login
       session[:user_return_to] = request.fullpath
-
-      resolver = Gitlab::Auth::OAuth::OauthResourceOwnerRedirectResolver.new(request, session)
-      redirect_to(resolver.resolve_redirect_url)
+      redirect_to(new_user_session_url)
       nil
     end
   end

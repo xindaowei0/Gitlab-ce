@@ -27,7 +27,7 @@ These environments ensure that different projects don't interfere with each othe
 Each workspace includes its own set of dependencies, libraries, and tools,
 which you can customize to meet the specific needs of each project.
 
-A workspace can exist for a maximum of approximately one calendar year, `8760` hours. After this, it is automatically terminated.
+A Workspace can exist for a maximum of approximately one calendar year, `8760` hours. After this, it is automatically terminated.
 
 For a click-through demo, see [GitLab workspaces](https://tech-marketing.gitlab.io/static-demos/workspaces/ws_html.html).
 
@@ -62,7 +62,7 @@ A running workspace remains accessible to the user even if user permissions are 
 To manage workspaces from a project:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. In the upper right, select **Code**.
+1. In the upper right, select **Edit**.
 1. From the dropdown list, under **Your workspaces**, you can:
    - Restart, stop, or terminate an existing workspace.
    - Create a new workspace.
@@ -177,30 +177,17 @@ You can define a devfile in the following locations, relative to your project's 
 - /.devfile/{devfile_name}.yml
 ```
 
-{{< alert type="note" >}}
-
-Devfiles must be placed directly in the `.devfile` folder. Nested subfolders are not supported.
-For example, `.devfile/subfolder/devfile.yaml` is not recognized.
-
-{{< /alert >}}
-
 ### Validation rules
 
 - `schemaVersion` must be [`2.2.0`](https://devfile.io/docs/2.2.0/devfile-schema).
 - The devfile must have at least one component.
-- The devfile size must not exceed 3 MB.
 - For `components`:
   - Names must not start with `gl-`.
   - Only [`container`](#container-component-type) and `volume` are supported.
-- For `commands`:
-  - IDs must not start with `gl-`.
-  - Only `exec` and `apply` command types are supported.
-  - For `exec` commands, only the following options are supported: `commandLine`, `component`, `label`, and `hotReloadCapable`.
-  - When `hotReloadCapable` is specified for `exec` commands, it must be set to `false`.
+- For `commands`, IDs must not start with `gl-`.
 - For `events`:
   - Names must not start with `gl-`.
-  - Only `preStart` and [`postStart`](#user-defined-poststart-events) are supported.
-  - The Devfile standard only allows exec commands to be linked to `postStart` events. If you want an apply command, you must use a `preStart` event.
+  - Only `preStart` is supported.
 - `parent`, `projects`, and `starterProjects` are not supported.
 - For `variables`, keys must not start with `gl-`, `gl_`, `GL-`, or `GL_`.
 - For `attributes`:
@@ -214,76 +201,16 @@ You can specify the base image, dependencies, and other settings.
 
 The `container` component type supports the following schema properties only:
 
-| Property          | Description                                                                                                                    |
-|----------------   | -------------------------------------------------------------------------------------------------------------------------------|
-| `image`           | Name of the container image to use for the workspace.                                                                          |
-| `memoryRequest`   | Minimum amount of memory the container can use.                                                                                |
-| `memoryLimit`     | Maximum amount of memory the container can use.                                                                                |
-| `cpuRequest`      | Minimum amount of CPU the container can use.                                                                                   |
-| `cpuLimit`        | Maximum amount of CPU the container can use.                                                                                   |
-| `env`             | Environment variables to use in the container. Names must not start with `gl-`.                                                |
-| `endpoints`       | Port mappings to expose from the container. Names must not start with `gl-`.                                                   |
-| `volumeMounts`    | Storage volume to mount in the container.                                                                                      |
-| `overrideCommand` | Override the container entrypoint with a keep-alive command. Defaults vary by component type.                                  |
-
-#### `overrideCommand` attribute
-
-The `overrideCommand` attribute is a boolean that controls how Workspaces handle container entrypoints.
-This attribute determines whether the container's original entrypoint is preserved or replaced
-with a keep-alive command.
-
-The default value for `overrideCommand` depends on the component type:
-
-- Main component with attribute `gl/inject-editor: true`: Defaults to `true` when not specified.
-- All other components: Defaults to `false` when not specified.
-
-When `true`, the container entrypoint is replaced with `tail -f /dev/null` to keep the
-container running.
-When `false`, the container uses either the devfile component `command`/`args` or the built container
-image's `Entrypoint`/`Cmd`.
-
-The following table shows how `overrideCommand` affects container behavior. For clarity, these terms
-are used in the table:
-
-- Devfile component: The `command` and `args` properties in the devfile component entry.
-- Container image: The `Entrypoint` and `Cmd` fields in the OCI container image.
-
-| `overrideCommand` | Devfile component | Container image | Result |
-|-------------------|-------------------|-----------------|--------|
-| `true`            | Specified         | Specified       | Validation error: Devfile component `command`/`args` cannot be specified when `overrideCommand` is `true`. |
-| `true`            | Specified         | Not specified   | Validation error: Devfile component `command`/`args` cannot be specified when `overrideCommand` is `true`. |
-| `true`            | Not specified     | Specified       | Container entrypoint replaced with `tail -f /dev/null`. |
-| `true`            | Not specified     | Not specified   | Container entrypoint replaced with `tail -f /dev/null`. |
-| `false`           | Specified         | Specified       | Devfile component `command`/`args` used as entrypoint. |
-| `false`           | Specified         | Not specified   | Devfile component `command`/`args` used as entrypoint. |
-| `false`           | Not specified     | Specified       | Container image `Entrypoint`/`Cmd` used. |
-| `false`           | Not specified     | Not specified   | Container exits prematurely (`CrashLoopBackOff`). <sup>1</sup> |
-
-**Footnotes**:
-
-1. When you create a workspace, it cannot access container image details, for example, from private
-or internal registries. When `overrideCommand` is `false` and the Devfile doesn't specify `command`
-or `args`, GitLab does not validate container images or check for required `Entrypoint` or `Cmd` fields.
-You must ensure that either the Devfile or container specifies these fields, or the container exits
-prematurely and the workspace fails to start.
-
-### User-defined `postStart` events
-
-You can define custom `postStart` events in your devfile to run commands after the workspace starts.
-These `postStart` events do not block workspace accessibility. The workspace becomes available as
-soon as internal initialization is complete, even if your custom `postStart` commands are still
-running or waiting to run.
-
-Use this type of event to:
-
-- Set up development dependencies.
-- Configure the workspace environment.
-- Run initialization scripts.
-
-`postStart` event names must not start with `gl-` and can only reference `exec` type commands.
-
-For an example that shows how to configure `postStart` events,
-see the [example configurations](#example-configurations).
+| Property       | Description                                                                                                                    |
+|----------------| -------------------------------------------------------------------------------------------------------------------------------|
+| `image`        | Name of the container image to use for the workspace.                                                                          |
+| `memoryRequest`| Minimum amount of memory the container can use.                                                                                |
+| `memoryLimit`  | Maximum amount of memory the container can use.                                                                                |
+| `cpuRequest`   | Minimum amount of CPU the container can use.                                                                                   |
+| `cpuLimit`     | Maximum amount of CPU the container can use.                                                                                   |
+| `env`          | Environment variables to use in the container. Names must not start with `gl-`.                                                |
+| `endpoints`    | Port mappings to expose from the container. Names must not start with `gl-`.                                                   |
+| `volumeMounts` | Storage volume to mount in the container.                                                                                      |
 
 ### Example configurations
 
@@ -305,30 +232,13 @@ components:
       endpoints:
         - name: http-3000
           targetPort: 3000
-commands:
-  - id: install-dependencies
-    exec:
-      component: tooling-container
-      commandLine: "npm install"
-  - id: setup-environment
-    exec:
-      component: tooling-container
-      commandLine: "echo 'Setting up development environment'"
-events:
-  postStart:
-    - install-dependencies
-    - setup-environment
 ```
-
-{{< alert type="note" >}}
-
-This container image is for demonstration purposes only. To use your own container image,
-see [Arbitrary user IDs](#arbitrary-user-ids).
-
-{{< /alert >}}
 
 For more information, see the [devfile documentation](https://devfile.io/docs/2.2.0/devfile-schema).
 For other examples, see the [`examples` projects](https://gitlab.com/gitlab-org/remote-development/examples).
+
+This container image is for demonstration purposes only.
+To use your own container image, see [Arbitrary user IDs](#arbitrary-user-ids).
 
 ## Workspace container requirements
 
@@ -383,7 +293,7 @@ For more information, see [GitLab Workflow extension for VS Code](https://gitlab
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/438491) as a [beta](../../policy/development_stages_support.md#beta) in GitLab 16.9 [with a flag](../../administration/feature_flags/_index.md) named `allow_extensions_marketplace_in_workspace`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/438491) as a [beta](../../policy/development_stages_support.md#beta) in GitLab 16.9 [with a flag](../../administration/feature_flags.md) named `allow_extensions_marketplace_in_workspace`. Disabled by default.
 - Feature flag `allow_extensions_marketplace_in_workspace` [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/454669) in GitLab 17.6.
 
 {{< /history >}}
@@ -414,7 +324,8 @@ Terminating the workspace revokes the token.
 
 Use the `GIT_CONFIG_COUNT`, `GIT_CONFIG_KEY_n`, and `GIT_CONFIG_VALUE_n`
 [environment variables](https://git-scm.com/docs/git-config/#Documentation/git-config.txt-GITCONFIGCOUNT)
-for Git authentication in the workspace. These variables require Git 2.31 or later in the workspace container.
+for Git authentication in the workspace. Git added support for these variables in Git 2.31, so the Git version
+you use in the workspace container must be 2.31 or later.
 
 ## Pod interaction in a cluster
 
@@ -468,29 +379,6 @@ see [Create a custom workspace image that supports arbitrary user IDs](create_im
 
 For more information, see the
 [OpenShift documentation](https://docs.openshift.com/container-platform/4.12/openshift_images/create-images.html#use-uid_create-images).
-
-## Shallow cloning
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/543982) in GitLab 18.2 [with a flag](../../administration/feature_flags/_index.md) named `workspaces_shallow_clone_project`. Disabled by default.
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
-This feature is available for testing, but not ready for production use.
-
-{{< /alert >}}
-
-When you create a workspace, GitLab uses shallow cloning to improve performance.
-A shallow clone downloads only the latest commit history instead of the complete Git history,
-which significantly reduces the initial clone time for large repositories.
-
-After the workspace starts, Git converts the shallow clone to a full clone in the background.
-This process is transparent and doesn't affect your development workflow.
 
 ## Related topics
 

@@ -107,7 +107,10 @@ describe('Abuse Report Note', () => {
       await findNoteActions().vm.$emit('startEditing');
 
       expect(findEditNote().exists()).toBe(true);
-      expect(findEditNote().props('note')).toBe(mockNote);
+      expect(findEditNote().props()).toMatchObject({
+        abuseReportId: mockAbuseReportId,
+        note: mockNote,
+      });
 
       expect(findNoteHeader().exists()).toBe(false);
       expect(findNoteBody().exists()).toBe(false);

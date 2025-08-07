@@ -3,6 +3,8 @@
 module Resolvers
   module Ci
     class RunnerResolver < BaseResolver
+      include LooksAhead
+
       type Types::Ci::RunnerType, null: true
       description 'Runner information.'
 
@@ -11,8 +13,20 @@ module Resolvers
         required: true,
         description: 'Runner ID.'
 
-      def resolve(id:)
-        GitlabSchema.object_from_id(id, expected_type: ::Ci::Runner)
+      def resolve_with_lookahead(id:)
+        find_runner(id: id)
+      end
+
+      private
+
+      def find_runner(id:)
+        preloads = []
+        preloads << :creator if lookahead.selects?(:created_by)
+        preloads << :tags if lookahead.selects?(:tag_list)
+
+        runner_id = GitlabSchema.parse_gid(id, expected_type: ::Ci::Runner).model_id
+
+        ::Gitlab::Graphql::Loaders::BatchModelLoader.new(::Ci::Runner, runner_id, preloads).find
       end
     end
   end
