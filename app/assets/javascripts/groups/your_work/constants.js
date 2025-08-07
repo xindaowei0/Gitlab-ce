@@ -9,7 +9,6 @@ import NestedGroupsProjectsList from '~/vue_shared/components/nested_groups_proj
 import ResourceListsEmptyState from '~/vue_shared/components/resource_lists/empty_state.vue';
 import { formatGroups } from './utils';
 import groupsQuery from './graphql/queries/groups.query.graphql';
-import activeGroupsQuery from './graphql/queries/active_groups.query.graphql';
 
 const baseTab = {
   formatter: formatGroups,
@@ -20,7 +19,6 @@ const baseTab = {
     description: s__(
       'Organization|A group is a collection of several projects. If you organize your projects under a group, it works like a folder.',
     ),
-    'data-testid': 'groups-empty-state',
   },
   query: groupsQuery,
   queryPath: 'groups',
@@ -33,7 +31,6 @@ export const MEMBER_TAB = {
   text: __('Member'),
   value: 'member',
   countsQueryPath: 'member',
-  query: activeGroupsQuery,
 };
 
 export const INACTIVE_TAB = {

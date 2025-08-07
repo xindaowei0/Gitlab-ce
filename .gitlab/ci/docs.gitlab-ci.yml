@@ -120,18 +120,8 @@ docs hugo_build:
     # of the Docs website.
     - |
       if [[ $CI_MERGE_REQUEST_TARGET_BRANCH_NAME =~ [0-9]+-[0-9]+-stable ]]; then
-        BRANCH_NAME=$CI_MERGE_REQUEST_TARGET_BRANCH_NAME
-        echo "Detected merge request to stable branch: $BRANCH_NAME"
-      # Check if we're directly on a stable branch (direct push/commit)
-      elif [[ $CI_COMMIT_BRANCH =~ [0-9]+-[0-9]+-stable ]]; then
-        BRANCH_NAME=$CI_COMMIT_BRANCH
-        echo "Detected direct commit to stable branch: $BRANCH_NAME"
-      fi
-
-      # Extract version info if we found a stable branch
-      if [[ -n $BRANCH_NAME ]]; then
-        MAJOR=$(echo $BRANCH_NAME | cut -d '-' -f 1)
-        MINOR=$(echo $BRANCH_NAME | cut -d '-' -f 2)
+        MAJOR=$(echo $CI_MERGE_REQUEST_TARGET_BRANCH_NAME | cut -d '-' -f 1)
+        MINOR=$(echo $CI_MERGE_REQUEST_TARGET_BRANCH_NAME | cut -d '-' -f 2)
         # Convert GitLab style (17-9-stable-ee) to Docs style (17.9)
         DOCS_BRANCH="$MAJOR.$MINOR"
         echo "Using docs-gitlab-com branch $DOCS_BRANCH for release branch"
@@ -169,9 +159,7 @@ docs-lint deprecations-and-removals:
     - .default-before_script
     - .docs:rules:deprecations-and-removals
   stage: lint
-  needs:
-    - job: cache:ruby-gems
-      optional: true
+  needs: []
   script:
     - |
       function docs_lint_deprecations_and_removals() {
@@ -201,29 +189,12 @@ docs-i18n-lint markdown:
   stage: lint
   needs: []
   script:
+    - 'echo "  link-fragments: false" >> .markdownlint-cli2.yaml'
     - source ./scripts/utils.sh
     - |
-      function docs_i18n_lint_markdown() {
+      function docs_lint_markdown() {
         install_gitlab_gem
-        scripts/i18n_lint_doc.sh
+        scripts/lint-i18n-doc.sh
       }
 
-      run_with_custom_exit_code docs_i18n_lint_markdown
-
-# Verify localized documentation files have corresponding English versions
-docs-i18n-lint paths:
-  extends:
-    - .default-retry
-    - .docs:rules:docs-i18n-lint
-    - .docs-markdown-lint-image
-  stage: lint
-  needs: []
-  script:
-    - source ./scripts/utils.sh
-    - |
-      function docs_i18n_verify_paths() {
-        install_gitlab_gem
-        scripts/i18n_verify_paths.sh
-      }
-
-      run_with_custom_exit_code docs_i18n_verify_paths
+      run_with_custom_exit_code docs_lint_markdown
