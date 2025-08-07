@@ -18,9 +18,7 @@ module Ci
 
       # TODO: use User#ci_available_project_runners once the optimize_ci_owned_project_runners_query FF is removed
       # (https://gitlab.com/gitlab-org/gitlab/-/issues/551320)
-      # force load this so it doesn't load with runner.id for every
-      # runner to check if a user can access them, causing N+1
-      @user.ci_available_runners.load.include?(runner)
+      @user.ci_available_runners.include?(runner)
     end
 
     condition(:creator) do
@@ -68,11 +66,7 @@ module Ci
       next true if maintainer_in_owner_scope?
 
       # Check if runner is associated to any projects where user is a maintainer+
-      DeclarativePolicy.user_scope do
-        @subject.projects.any? do |project|
-          can?(:maintainer_access, project)
-        end
-      end
+      @subject.projects.visible_to_user_and_access_level(@user, Gitlab::Access::MAINTAINER).exists?
     end
 
     condition(:maintainer_in_owner_scope) do
@@ -120,8 +114,11 @@ module Ci
       enable :delete_runner
     end
 
-    rule { is_instance_runner }.policy do
-      # Any authenticated user can read instance runner information
+    rule { is_instance_runner & any_maintainer_owned_groups_inheriting_shared_runners }.policy do
+      enable :read_runner
+    end
+
+    rule { is_instance_runner & any_maintainer_projects_inheriting_shared_runners }.policy do
       enable :read_runner
     end
 
@@ -141,17 +138,11 @@ module Ci
       enable :update_runner
     end
 
-    rule { can?(:read_runner) }.policy do
-      enable :read_runner_sensitive_data
-    end
-
-    rule { creator }.enable :read_ephemeral_token
-
     rule { ~admin & belongs_to_multiple_projects }.prevent :delete_runner
 
     rule { ~admin & locked }.prevent :assign_runner
 
-    rule { is_instance_runner & ~can_admin_runner }.prevent :read_runner_sensitive_data
+    rule { creator }.enable :read_ephemeral_token
   end
 end
 

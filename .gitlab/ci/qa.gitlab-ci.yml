@@ -1,6 +1,9 @@
+.cache-job-base:
+  image: ${REGISTRY_HOST}/${REGISTRY_GROUP}/gitlab-build-images/ci/${BUILD_OS}-${OS_VERSION}-slim-ruby-${RUBY_VERSION}:rubygems-${RUBYGEMS_VERSION}-git-${GIT_VERSION}
+
 .qa-job-base:
   extends:
-    - .with-ruby-slim-image
+    - .cache-job-base
     - .default-retry
     - .qa-cache
   stage: test
@@ -69,7 +72,7 @@
 cache-qa-gems:
   extends:
     - .qa-job-base
-    - .with-ruby-slim-image
+    - .cache-job-base
     - .qa-cache-push
     - .qa:rules:update-gem-cache
   stage: prepare
@@ -79,7 +82,7 @@ cache-qa-gems:
 cache-orchestrator-gems:
   extends:
     - .qa-orchestrator-job-base
-    - .with-ruby-slim-image
+    - .cache-job-base
     - .qa-orchestrator-cache-push
     - .qa:rules:update-orchestrator-gem-cache
   stage: prepare

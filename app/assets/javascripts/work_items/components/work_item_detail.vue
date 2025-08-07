@@ -437,7 +437,7 @@ export default {
         : __('Resolved 1 discussion.');
     },
     showIntersectionObserver() {
-      return !this.isModal && !this.editMode;
+      return !this.isModal && !this.editMode && !this.isDrawer;
     },
     workItemLinkedItems() {
       return this.workItemType === WORK_ITEM_TYPE_NAME_EPIC
@@ -577,7 +577,7 @@ export default {
       return !this.isSaving && !this.isAddingNotes && !this.editMode && !this.activeChildItem;
     },
     isDuoWorkflowEnabled() {
-      return this.glFeatures.duoWorkflowInCi;
+      return this.glFeatures.aiDuoAgentIssueToMr;
     },
     projectIdAsNumber() {
       return getIdFromGraphQLId(this.workItemProjectId);
@@ -926,7 +926,6 @@ export default {
         :parent-work-item-confidentiality="parentWorkItemConfidentiality"
         :full-path="workItemFullPath"
         :is-modal="isModal"
-        :is-drawer="isDrawer"
         :work-item="workItem"
         :is-sticky-header-showing="isStickyHeaderShowing"
         @hideStickyHeader="hideStickyHeader"
@@ -1209,7 +1208,7 @@ export default {
               >
                 <h2 class="gl-sr-only">{{ s__('WorkItem|Attributes') }}</h2>
                 <work-item-attributes-wrapper
-                  :class="{ 'gl-top-9': isDrawer }"
+                  :class="{ 'gl-top-5': isDrawer }"
                   :full-path="workItemFullPath"
                   :work-item="workItem"
                   :group-path="groupPath"

@@ -69,7 +69,7 @@ gem 'sprockets-rails', '~>  3.5.1', feature_category: :shared
 gem 'view_component', '~> 3.23.2', feature_category: :shared
 
 # Supported DBs
-gem 'pg', '~> 1.6.1', feature_category: :database
+gem 'pg', '~> 1.5.6', feature_category: :database
 
 gem 'rugged', '~> 1.6', feature_category: :gitaly
 
@@ -222,11 +222,11 @@ gem 'google-cloud-storage', '~> 1.45.0', feature_category: :shared
 # We need >= 0.11.1 because that's when match_glob support is added to list_objects
 gem 'google-apis-core', '~> 0.18.0', '>= 0.18.0', feature_category: :shared
 gem 'google-apis-compute_v1', '~> 0.125.0', feature_category: :shared
-gem 'google-apis-container_v1', '~> 0.100.0', feature_category: :shared
+gem 'google-apis-container_v1', '~> 0.43.0', feature_category: :shared
 gem 'google-apis-container_v1beta1', '~> 0.43.0', feature_category: :shared
 gem 'google-apis-cloudbilling_v1', '~> 0.22.0', feature_category: :shared
 gem 'google-apis-cloudresourcemanager_v1', '~> 0.31.0', feature_category: :shared
-gem 'google-apis-iam_v1', '~> 0.73.0', feature_category: :shared
+gem 'google-apis-iam_v1', '~> 0.72.0', feature_category: :shared
 gem 'google-apis-serviceusage_v1', '~> 0.28.0', feature_category: :shared
 gem 'google-apis-sqladmin_v1beta4', '~> 0.41.0', feature_category: :shared
 gem 'google-apis-androidpublisher_v3', '~> 0.84.0', feature_category: :shared
@@ -287,7 +287,7 @@ gem 'rack', '~> 2.2.9', feature_category: :shared
 gem 'rack-timeout', '~> 0.7.0', require: 'rack/timeout/base', feature_category: :shared
 
 group :puma do
-  gem 'puma', '= 6.6.1', require: false, feature_category: :shared
+  gem 'puma', '= 6.6.0', require: false, feature_category: :shared
   gem 'sd_notify', '~> 0.1.0', require: false, feature_category: :shared
 end
 

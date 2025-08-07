@@ -301,7 +301,7 @@ RSpec.describe Group, feature_category: :groups_and_projects do
 
         it 'does not allow a subgroup to have the same name as an existing subgroup' do
           sub_group1 = create(:group, parent: group, name: "SG", path: 'api')
-          sub_group2 = described_class.new(parent: group, name: "SG", path: 'api2', organization: sub_group1.organization)
+          sub_group2 = described_class.new(parent: group, name: "SG", path: 'api2', organization: organization)
 
           expect(sub_group1).to be_valid
           expect(sub_group2).not_to be_valid
@@ -2516,7 +2516,9 @@ RSpec.describe Group, feature_category: :groups_and_projects do
 
     context 'when organization owner' do
       let_it_be(:group) { create(:group) }
-      let_it_be(:org_owner) { create(:user, owner_of: group.organization) }
+      let_it_be(:org_owner) do
+        create(:organization_owner, organization: organization).user
+      end
 
       it 'returns OWNER by default' do
         expect(group.max_member_access_for_user(org_owner)).to eq(Gitlab::Access::OWNER)
@@ -4371,21 +4373,7 @@ RSpec.describe Group, feature_category: :groups_and_projects do
 
     subject { group.supports_group_work_items? }
 
-    it 'returns false' do
-      expect(subject).to be false
-    end
-  end
-
-  describe '#has_active_hooks?' do
-    let(:group) { build(:group) }
-
-    subject { group.has_active_hooks? }
-
-    # Would work in plain CE-version since it's implementation always returns false.
-    # Would work in EE-version since licensed features are disabled for specs in specs/ by deafult.
-    it 'returns false' do
-      expect(subject).to be false
-    end
+    it { is_expected.to be false }
   end
 
   describe '#glql_load_on_click_feature_flag_enabled?' do
