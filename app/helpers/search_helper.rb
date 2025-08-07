@@ -11,6 +11,7 @@ module SearchHelper
     :snippets,
     :sort,
     :force_search_results,
+    :project_ids,
     :type
   ].freeze
 
@@ -304,9 +305,8 @@ module SearchHelper
       { category: "Help", label: _("Markdown Help"),                url: help_page_path("user/markdown.md") },
       { category: "Help", label: _("Permissions Help"),             url: help_page_path("user/permissions.md") },
       { category: "Help", label: _("Public Access Help"),           url: help_page_path("user/public_access.md") },
-      { category: "Help", label: _("Rake Tasks Help"),
-        url: help_page_path("administration/raketasks/_index.md") },
-      { category: "Help", label: _("SSH Keys Help"), url: help_page_path("user/ssh.md") },
+      { category: "Help", label: _("Rake Tasks Help"),              url: help_page_path("raketasks/_index.md") },
+      { category: "Help", label: _("SSH Keys Help"),                url: help_page_path("user/ssh.md") },
       {
         category: "Help",
         label: s_("Webhooks|System hooks help"),
@@ -469,6 +469,29 @@ module SearchHelper
 
   def search_result_sanitize(str)
     Sanitize.clean(str)
+  end
+
+  def search_filter_link(scope, label, data: {}, search: {})
+    search_params = params
+      .merge(search)
+      .merge({ scope: scope })
+      .permit(SEARCH_GENERIC_PARAMS)
+
+    if @scope == scope
+      li_class = 'active'
+      count = formatted_count(scope)
+    else
+      badge_class = 'js-search-count hidden'
+      badge_data = { url: search_count_path(search_params) }
+    end
+
+    content_tag :li, class: li_class, data: data do
+      link_to search_path(search_params) do
+        concat label
+        concat ' '
+        concat gl_badge_tag(count, { class: badge_class, data: badge_data })
+      end
+    end
   end
 
   def active_nav?(active_scope, active_type, type)

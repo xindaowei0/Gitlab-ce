@@ -7,50 +7,51 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"time"
 
 	redis "github.com/redis/go-redis/v9"
-	gobreaker "github.com/sony/gobreaker/v2"
+	"github.com/sony/gobreaker/v2"
 
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/config"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/log"
 )
 
 const (
-	enableCircuitBreakerHeader = "Enable-Workhorse-Circuit-Breaker"
-	errorMsg                   = "This endpoint has been requested too many times. Try again later."
+	Timeout             = 60 * time.Second  // Timeout is the duration to transition to half-open when open
+	Interval            = 180 * time.Second // Interval is the duration to clear consecutive failures (and other gobreaker.Counts) when closed
+	MaxRequests         = 1                 // MaxRequests is the number of failed requests to open the circuit breaker when half-open
+	ConsecutiveFailures = 5                 // ConsecutiveFailures is the number of consecutive failures to open the circuit breaker when closed
 )
 
 type roundTripper struct {
-	delegate            http.RoundTripper
-	store               *RedisStore
-	timeout             time.Duration // Timeout is the duration to transition to half-open when open
-	interval            time.Duration // Interval is the duration to clear consecutive failures (and other gobreaker.Counts) when closed
-	maxRequests         uint32        // MaxRequests is the number of failed requests to open the circuit breaker when half-open
-	consecutiveFailures uint32        // ConsecutiveFailures is the number of consecutive failures to open the circuit breaker when closed
+	delegate http.RoundTripper
+	store    *gobreaker.RedisStore
 }
 
 // NewRoundTripper returns a new RoundTripper that wraps the provided RoundTripper with a circuit breaker
-func NewRoundTripper(delegate http.RoundTripper, circuitBreakerConfig *config.CircuitBreakerConfig, rdb *redis.Client) http.RoundTripper {
-	if rdb == nil {
+func NewRoundTripper(delegate http.RoundTripper, cfg *config.RedisConfig) http.RoundTripper {
+	if cfg == nil {
+		return delegate
+	}
+
+	opt, err := redis.ParseURL(cfg.URL.String())
+	if err != nil {
+		log.WithError(err).Info("gobreaker: failed to parse redis URL")
 		return delegate
 	}
 
 	return &roundTripper{
-		delegate:            delegate,
-		store:               NewRedisStore(rdb),
-		timeout:             time.Duration(circuitBreakerConfig.Timeout) * time.Second,
-		interval:            time.Duration(circuitBreakerConfig.Interval) * time.Second,
-		maxRequests:         circuitBreakerConfig.MaxRequests,
-		consecutiveFailures: circuitBreakerConfig.ConsecutiveFailures,
+		delegate: delegate,
+		store:    gobreaker.NewRedisStore(opt.Addr),
 	}
 }
 
 // RoundTrip wraps the provided delegate RoundTripper with a circuit breaker.
 func (r roundTripper) RoundTrip(req *http.Request) (res *http.Response, err error) {
-	cb, err := r.newCircuitBreaker(req, r.store)
+	cb, err := newCircuitBreaker(req, r.store)
 	if err != nil {
 		return r.delegate.RoundTrip(req)
 	}
@@ -61,7 +62,10 @@ func (r roundTripper) RoundTrip(req *http.Request) (res *http.Response, err erro
 			return nil, roundTripErr
 		}
 
-		defer func() { _ = roundTripRes.Body.Close() }()
+		err = roundTripRes.Body.Close()
+		if err != nil {
+			return nil, err
+		}
 
 		return roundTripRes, responseToError(roundTripRes)
 	})
@@ -71,13 +75,14 @@ func (r roundTripper) RoundTrip(req *http.Request) (res *http.Response, err erro
 	}
 
 	if errors.Is(executeErr, gobreaker.ErrOpenState) {
+		errorMsg := "This endpoint has been requested too many times. Try again later."
 		resp := &http.Response{
 			StatusCode: http.StatusTooManyRequests,
 			Body:       io.NopCloser(bytes.NewBufferString(errorMsg)),
 			Header:     make(http.Header),
 		}
 
-		resp.Header.Set("Retry-After", r.timeout.String())
+		resp.Header.Set("Retry-After", Timeout.String())
 
 		return resp, nil
 	}
@@ -85,7 +90,7 @@ func (r roundTripper) RoundTrip(req *http.Request) (res *http.Response, err erro
 	return nil, executeErr
 }
 
-func (r roundTripper) newCircuitBreaker(req *http.Request, store *RedisStore) (*gobreaker.DistributedCircuitBreaker[any], error) {
+func newCircuitBreaker(req *http.Request, store *gobreaker.RedisStore) (*gobreaker.DistributedCircuitBreaker[any], error) {
 	var st gobreaker.Settings
 
 	key, err := getRedisKey(req)
@@ -93,15 +98,14 @@ func (r roundTripper) newCircuitBreaker(req *http.Request, store *RedisStore) (*
 		return nil, err
 	}
 	st.Name = key
-	st.MaxRequests = r.maxRequests
-	st.Timeout = r.timeout
-	st.Interval = r.interval
+	st.MaxRequests = MaxRequests
+	st.Timeout = Timeout
 
 	st.OnStateChange = func(name string, from gobreaker.State, to gobreaker.State) {
 		log.WithFields(log.Fields{"name": name, "from": from.String(), "to": to.String()}).Info("gobreaker: state change")
 	}
 	st.ReadyToTrip = func(counts gobreaker.Counts) bool {
-		return counts.ConsecutiveFailures > r.consecutiveFailures
+		return counts.ConsecutiveFailures > ConsecutiveFailures
 	}
 	st.IsSuccessful = func(err error) bool {
 		return err == nil
@@ -137,9 +141,17 @@ func getRedisKey(req *http.Request) (string, error) {
 
 // If there was a Too Many Requests error in the http response, return an error to be passed into IsSuccessful()
 func responseToError(res *http.Response) error {
-	if res.Header.Get(enableCircuitBreakerHeader) != "true" || res.StatusCode != http.StatusTooManyRequests {
+	if res.StatusCode != http.StatusTooManyRequests {
 		return nil
 	}
 
-	return errors.New("rate limited")
+	body, err := io.ReadAll(res.Body)
+	if err != nil {
+		return fmt.Errorf("failed to read response body: %w", err)
+	}
+
+	defer func() { _ = res.Body.Close() }()
+	res.Body = io.NopCloser(bytes.NewBuffer(body))
+
+	return errors.New(string(body))
 }

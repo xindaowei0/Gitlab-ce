@@ -13,10 +13,9 @@ danger-review:
   extends:
     - .default-retry
     - .ruby-node-cache
+    - .failure_category_after_script
   needs:
     - job: cache:ruby-gems
-      optional: true
-    - job: cache:node-modules
       optional: true
   variables:
     BUNDLE_WITH: "danger"

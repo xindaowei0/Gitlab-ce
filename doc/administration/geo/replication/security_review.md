@@ -42,6 +42,7 @@ from [owasp.org](https://owasp.org/).
   private projects. Geo replicates them all indiscriminately. "Selective sync"
   exists for files and repositories (but not database content), which would permit
   only less-sensitive projects to be replicated to a **secondary** site if desired.
+- See also: [GitLab data classification policy](https://handbook.gitlab.com/handbook/security/data-classification-standard/).
 
 ### What data backup and retention requirements have been defined for the application?
 
@@ -60,7 +61,7 @@ from [owasp.org](https://owasp.org/).
 ### How do the end-users interact with the application?
 
 - **Secondary** sites provide all the interfaces a **primary** site does
-  (notably an HTTP/HTTPS web application, and HTTP/HTTPS or SSH Git repository
+  (notably a HTTP/HTTPS web application, and HTTP/HTTPS or SSH Git repository
   access), but is constrained to read-only activities. The principal use case is
   envisioned to be cloning Git repositories from the **secondary** site in favor of the
   **primary** site, but end-users may use the GitLab web interface to view information like projects,
@@ -273,7 +274,7 @@ from [owasp.org](https://owasp.org/).
 
 ### What user authorization requirements have been defined?
 
-- **Secondary** sites must only be able to read data. They cannot mutate data on the **primary** site.
+- **Secondary** sites must only be able to *read* data. They cannot mutate data on the **primary** site.
 
 ### What session management requirements have been defined?
 

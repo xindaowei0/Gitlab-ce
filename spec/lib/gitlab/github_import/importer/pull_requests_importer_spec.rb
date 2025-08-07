@@ -113,15 +113,14 @@ RSpec.describe Gitlab::GithubImport::Importer::PullRequestsImporter, feature_cat
 
   describe '#each_object_to_import', :clean_gitlab_redis_shared_state do
     before do
-      page = instance_double(Gitlab::GithubImport::Client::Page, objects: [pull_request], url: nil)
+      page = double(:page, objects: [pull_request], number: 1)
 
       expect(client)
         .to receive(:each_page)
         .with(
           :pull_requests,
-          nil,
           'foo/bar',
-          { state: 'all', sort: 'created', direction: 'asc' }
+          { state: 'all', sort: 'created', direction: 'asc', page: 1 }
         )
         .and_yield(page)
     end

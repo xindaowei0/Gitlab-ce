@@ -83,7 +83,7 @@ describe('Job Sidebar Details Container', () => {
       ['api', 'Source: API'],
       ['chat', 'Source: Chat'],
       ['container_registry_push', 'Source: Container Registry Push'],
-      ['duo_workflow', 'Source: Duo Agent Platform'],
+      ['duo_workflow', 'Source: Duo Workflow'],
       ['external', 'Source: External'],
       ['external_pull_request_event', 'Source: External Pull Request'],
       ['merge_request_event', 'Source: Merge Request'],
@@ -162,9 +162,6 @@ describe('Job Sidebar Details Container', () => {
       expect(findTestSummary().exists()).toBe(true);
       expect(findTestSummary().text()).toContain('Test summary');
       expect(findTestSummary().text()).toContain('1');
-      expect(findTestSummary().props('path')).toBe(
-        '/root/test-unit-test-reports/-/pipelines/512/test_report?job_name=test',
-      );
     });
 
     it('does not display the test summary section', async () => {

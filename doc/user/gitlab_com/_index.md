@@ -3,7 +3,6 @@ stage: none
 group: unassigned
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: GitLab.com settings
-description: Instance configurations.
 ---
 
 {{< details >}}
@@ -50,6 +49,8 @@ this limit. Repository limits apply to both public and private projects.
 
 ## Backups
 
+[See our backup strategy](https://handbook.gitlab.com/handbook/engineering/infrastructure/production/#backups).
+
 To back up an entire project on GitLab.com, you can export it:
 
 - [Through the UI](../project/settings/import_export.md).
@@ -76,7 +77,6 @@ the related documentation:
 | Artifacts maximum size (compressed)                                              | 1 GB                                                                                                       | See [Maximum artifacts size](../../administration/settings/continuous_integration.md#set-maximum-artifacts-size). |
 | Artifacts [expiry time](../../ci/yaml/_index.md#artifactsexpire_in)               | 30 days unless otherwise specified                                                                         | See [Default artifacts expiration](../../administration/settings/continuous_integration.md#set-default-artifacts-expiration). Artifacts created before June 22, 2020 have no expiry. |
 | Scheduled Pipeline Cron                                                          | `*/5 * * * *`                                                                                              | See [Pipeline schedules advanced configuration](../../administration/cicd/_index.md#change-maximum-scheduled-pipeline-frequency). |
-| Maximum jobs in a single pipeline                                                | `500` for Free tier, `1000` for all trial tiers, `1500` for Premium, and `2000` for Ultimate.              | See [Maximum number of jobs in a pipeline](../../administration/instance_limits.md#maximum-number-of-jobs-in-a-pipeline). |
 | Maximum jobs in active pipelines                                                 | `500` for Free tier, `1000` for all trial tiers, `20000` for Premium, and `100000` for Ultimate.           | See [Number of jobs in active pipelines](../../administration/instance_limits.md#number-of-jobs-in-active-pipelines). |
 | Maximum CI/CD subscriptions to a project                                         | `2`                                                                                                        | See [Number of CI/CD subscriptions to a project](../../administration/instance_limits.md#number-of-cicd-subscriptions-to-a-project). |
 | Maximum number of pipeline triggers in a project                                 | `25000`                                                                                                    | See [Limit the number of pipeline triggers](../../administration/instance_limits.md#limit-the-number-of-pipeline-triggers). |
@@ -287,11 +287,11 @@ GitLab.com uses the IP ranges `34.74.90.64/28` and `34.74.226.0/24` for traffic 
 fleet. This whole range is solely allocated to GitLab. Connections from webhooks or
 repository mirroring come from these IP addresses. You should allow these connections.
 
-- Incoming connections - GitLab.com is fronted by Cloudflare. For incoming connections to GitLab.com,
+- **Incoming connections** - GitLab.com is fronted by Cloudflare. For incoming connections to GitLab.com,
   allow CIDR blocks of Cloudflare ([IPv4](https://www.cloudflare.com/ips-v4/) and
   [IPv6](https://www.cloudflare.com/ips-v6/)).
 
-- Outgoing connections from CI/CD runners - We don't provide static IP addresses for outgoing
+- **Outgoing connections from CI/CD runners** - We don't provide static IP addresses for outgoing
   connections from CI/CD runners. However, these guidelines can help:
   - Linux GPU-enabled and Linux Arm64 runners are deployed into Google Cloud, in `us-central1`.
   - Other GitLab.com instance runners are deployed into Google Cloud in `us-east1`.
@@ -300,6 +300,29 @@ repository mirroring come from these IP addresses. You should allow these connec
 To configure an IP-based firewall, you must allow both [AWS IP address ranges](https://docs.aws.amazon.com/vpc/latest/userguide/aws-ip-ranges.html) and [Google Cloud IP address ranges](https://cloud.google.com/compute/docs/faq#find_ip_range).
 
 See how to look up [IP address ranges or CIDR blocks for GCP](https://cloud.google.com/compute/docs/faq#find_ip_range).
+
+## Logs on GitLab.com
+
+[Fluentd](https://gitlab.com/gitlab-com/runbooks/tree/master/logging/doc#fluentd)
+parses our logs, then sends them to:
+
+- [Stackdriver Logging](https://gitlab.com/gitlab-com/runbooks/tree/master/logging/doc#stackdriver),
+  which stores logs long-term in Google Cold Storage (GCS).
+- [Cloud Pub/Sub](https://gitlab.com/gitlab-com/runbooks/tree/master/logging/doc#cloud-pubsub),
+  which forwards logs to an [Elastic cluster](https://gitlab.com/gitlab-com/runbooks/tree/master/logging/doc#elastic) using [`pubsubbeat`](https://gitlab.com/gitlab-com/runbooks/tree/master/logging/doc#pubsubbeat-vms).
+
+For more information, see our runbooks:
+
+- A [detailed list of what we're logging](https://gitlab.com/gitlab-com/runbooks/-/tree/master/docs/logging#what-are-we-logging)
+- Our [current log retention policies](https://gitlab.com/gitlab-com/runbooks/-/tree/master/docs/logging#retention)
+- A [diagram of our logging infrastructure](https://gitlab.com/gitlab-com/runbooks/-/tree/master/docs/logging#logging-infrastructure-overview)
+
+### Job logs
+
+By default, GitLab does not expire job logs. Job logs are retained indefinitely,
+and can't be configured on GitLab.com to expire. You can erase job logs
+[manually with the Jobs API](../../api/jobs.md#erase-a-job) or by
+[deleting a pipeline](../../ci/pipelines/_index.md#delete-a-pipeline)
 
 ## Maximum number of reviewers and assignees
 
@@ -319,7 +342,7 @@ Merge requests enforce these maximums:
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/521970) in GitLab 17.10 [with a flag](../../administration/feature_flags/_index.md) named `merge_requests_diffs_limit`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/521970) in GitLab 17.10 [with a flag](../../administration/feature_flags.md) named `merge_requests_diffs_limit`. Disabled by default.
 - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/521970) in GitLab 17.10.
 
 {{< /history >}}
@@ -339,7 +362,7 @@ close the affected merge request and create a new merge request.
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/527036) in GitLab 17.11 [with a flag](../../administration/feature_flags/_index.md) named `merge_requests_diff_commits_limit`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/527036) in GitLab 17.11 [with a flag](../../administration/feature_flags.md) named `merge_requests_diff_commits_limit`. Disabled by default.
 
 {{< /history >}}
 
@@ -377,11 +400,10 @@ Settings related to the deletion of projects and groups.
 
 - Delayed group deletion enabled by default for GitLab Premium and GitLab Ultimate in GitLab 16.1.
 - [Moved](https://gitlab.com/groups/gitlab-org/-/epics/17208) from GitLab Premium to GitLab Free in 18.0.
-- [Increased deletion period](https://gitlab.com/groups/gitlab-org/-/epics/17375) from seven days to 30 days in 18.0.2.
 
 {{< /history >}}
 
-Groups are permanently deleted after a 30-day delay.
+Groups are permanently deleted after a seven-day delay.
 
 See how to [view and restore groups marked for deletion](../group/_index.md#restore-a-group).
 
@@ -391,17 +413,16 @@ See how to [view and restore groups marked for deletion](../group/_index.md#rest
 
 - Delayed project deletion enabled by default for GitLab Premium and GitLab Ultimate in GitLab 16.1.
 - [Moved](https://gitlab.com/groups/gitlab-org/-/epics/17208) from GitLab Premium to GitLab Free in 18.0.
-- [Increased deletion period](https://gitlab.com/groups/gitlab-org/-/epics/17375) from seven-days to 30 days in 18.0.2.
 
 {{< /history >}}
 
-Projects are permanently deleted after a 30-day delay.
+Projects are permanently deleted after a seven-day delay.
 
 See how to [view and restore projects marked for deletion](../project/working_with_projects.md#restore-a-project).
 
-### Dormant project deletion
+### Inactive project deletion
 
-[Dormant project deletion](../../administration/dormant_project_deletion.md) is disabled on GitLab.com.
+[Inactive project deletion](../../administration/inactive_project_deletion.md) is disabled on GitLab.com.
 
 ## Package registry limits
 
@@ -436,9 +457,8 @@ documentation.
 
 When a request is rate limited, GitLab responds with a `429` status
 code. The client should wait before attempting the request again. There
-may also be informational headers with this response detailed in
-[rate limiting responses](#rate-limiting-responses). Rate limiting responses
-for the Projects, Groups, and Users APIs do not include informational headers.
+are also informational headers with this response detailed in
+[rate limiting responses](#rate-limiting-responses).
 
 The following table describes the rate limits for GitLab.com:
 
@@ -486,7 +506,9 @@ More details are available on the rate limits for
 
 GitLab can rate-limit requests at several layers. The rate limits listed here
 are configured in the application. These limits are the most
-restrictive for each IP address.
+restrictive for each IP address. For more information about the rate limits
+for GitLab.com, see
+[the documentation in the handbook](https://handbook.gitlab.com/handbook/engineering/infrastructure/rate-limiting).
 
 ### Group and project import by uploading export files
 
@@ -669,14 +691,12 @@ The limit varies depending on your plan and the number of seats in your subscrip
 
 ### Security policy limits
 
-The maximum number of policies that you can add to a security policy project. These limits apply to each policy type individually. For example, you can have five merge request approval policies and five scan execution policies in the same security policy project.
-
-| Policy type                                            | Default limit                             |
-|--------------------------------------------------------|-------------------------------------------|
-| Merge request approval policies                        | Five policies per security policy project |
-| Scan execution policies                                | Five policies per security policy project |
-| Pipeline execution policies                            | Five policies per security policy project |
-| Vulnerability management policies                      | Five policies per security policy project |
+| Policy type                                                         | Default limit            |
+|:--------------------------------------------------------------------|:-----------------------|
+| Merge request approval policy                                       | 5 per security policy project |
+| Scan execution policy                                               | 5 per security policy project |
+| Pipeline execution policy                                           | 5 per security policy project |
+| Vulnerability management policy                                     | 5 per security policy project |
 
 ### Other limits
 

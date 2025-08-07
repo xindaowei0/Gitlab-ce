@@ -97,7 +97,7 @@ describe('RunnerProjects', () => {
     });
 
     it('Shows projects', () => {
-      expect(findRunnerAssignedItems()).toHaveLength(mockProjects.length);
+      expect(findRunnerAssignedItems().length).toBe(mockProjects.length);
     });
 
     it('Shows a project', () => {
@@ -186,30 +186,6 @@ describe('RunnerProjects', () => {
 
         expect(mockRunnerProjectsQuery).toHaveBeenCalledTimes(1);
       });
-
-      describe('No results', () => {
-        beforeEach(() => {
-          runnerProjectsData.data.runner.projectCount = 1;
-          runnerProjectsData.data.runner.projects = {
-            nodes: [],
-            pageInfo: {
-              hasNextPage: false,
-              hasPreviousPage: false,
-              startCursor: '',
-              endCursor: '',
-            },
-          };
-
-          mockRunnerProjectsQuery.mockResolvedValueOnce(runnerProjectsData);
-
-          findGlSearchBoxByType().vm.$emit('input', 'my search');
-          return waitForPromises();
-        });
-
-        it('renders the list', () => {
-          expect(findCrud().exists()).toBe(true);
-        });
-      });
     });
   });
 
@@ -218,7 +194,7 @@ describe('RunnerProjects', () => {
       createComponent();
 
       expect(wrapper.findByText(I18N_NO_PROJECTS_FOUND).exists()).toBe(false);
-      expect(findRunnerAssignedItems()).toHaveLength(0);
+      expect(findRunnerAssignedItems().length).toBe(0);
 
       expect(findGlSearchBoxByType().props('isLoading')).toBe(true);
     });

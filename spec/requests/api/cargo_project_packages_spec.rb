@@ -10,14 +10,12 @@ RSpec.describe API::CargoProjectPackages, feature_category: :package_registry do
   let_it_be(:group) { create(:group) }
   let_it_be(:project) { create(:project, group: group) }
   let_it_be(:personal_access_token) { create(:personal_access_token, user: user) }
-  let_it_be(:deploy_token) do
-    create(:deploy_token, read_package_registry: true, write_package_registry: true, projects: [project])
-  end
-
+  let_it_be(:deploy_token) { create(:deploy_token, read_package_registry: true, write_package_registry: true) }
   let_it_be(:deploy_token_without_permission) do
     create(:deploy_token, read_package_registry: false, write_package_registry: false)
   end
 
+  let_it_be(:project_deploy_token) { create(:project_deploy_token, deploy_token: deploy_token, project: project) }
   let_it_be(:job) { create(:ci_build, :running, user: user, project: project) }
   let(:headers) { {} }
 
@@ -64,7 +62,6 @@ RSpec.describe API::CargoProjectPackages, feature_category: :package_registry do
         end
 
         it_behaves_like 'successful config response'
-        it_behaves_like 'updating personal access token last used'
       end
 
       context 'with unauthenticated user' do

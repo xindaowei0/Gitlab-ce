@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Organizations::GroupsController, feature_category: :organization do
+RSpec.describe Organizations::GroupsController, feature_category: :cell do
   let_it_be(:organization) { create(:organization) }
 
   describe 'GET #new' do
@@ -202,7 +202,7 @@ RSpec.describe Organizations::GroupsController, feature_category: :organization 
       specify do
         gitlab_request
 
-        expect(group).to be_self_deletion_scheduled
+        expect(group).to be_marked_for_deletion
       end
     end
 
@@ -210,7 +210,7 @@ RSpec.describe Organizations::GroupsController, feature_category: :organization 
       specify do
         gitlab_request
 
-        expect(group).not_to be_self_deletion_scheduled
+        expect(group).not_to be_marked_for_deletion
       end
     end
 
@@ -257,7 +257,7 @@ RSpec.describe Organizations::GroupsController, feature_category: :organization 
 
           context 'when mark for deletion succeeds' do
             it 'marks the group for delayed deletion' do
-              expect { gitlab_request }.to change { group.reload.self_deletion_scheduled? }.from(false).to(true)
+              expect { gitlab_request }.to change { group.reload.marked_for_deletion? }.from(false).to(true)
             end
 
             it 'does not immediately delete the group' do
@@ -269,8 +269,7 @@ RSpec.describe Organizations::GroupsController, feature_category: :organization 
             it 'schedules the group for deletion' do
               gitlab_request
 
-              message = format("'%{group_name}' has been scheduled for deletion and will be deleted on",
-                group_name: group.reload.name)
+              message = format("'%{group_name}' has been scheduled for removal on", group_name: group.name)
               expect(response).to have_gitlab_http_status(:ok)
               expect(json_response['message']).to include(message)
             end
@@ -281,11 +280,11 @@ RSpec.describe Organizations::GroupsController, feature_category: :organization 
 
             before do
               allow(::Groups::MarkForDeletionService).to receive_message_chain(:new, :execute)
-                                                           .and_return(ServiceResponse.error(message: error))
+                                                           .and_return({ status: :error, message: error })
             end
 
             it 'does not mark the group for deletion' do
-              expect { gitlab_request }.not_to change { group.reload.self_deletion_scheduled? }.from(false)
+              expect { gitlab_request }.not_to change { group.reload.marked_for_deletion? }.from(false)
             end
 
             it 'renders the error' do

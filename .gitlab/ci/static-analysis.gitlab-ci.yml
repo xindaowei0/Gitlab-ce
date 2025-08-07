@@ -28,12 +28,8 @@ static-analysis:
   extends:
     - .static-analysis-base
     - .static-analysis-cache
+    - .failure_category_after_script
     - .static-analysis:rules:static-analysis
-  needs:
-    - job: cache:ruby-gems
-      optional: true
-    - job: cache:node-modules
-      optional: true
   parallel: 2
   script:
     - |
@@ -82,6 +78,9 @@ generate-apollo-graphql-schema:
   variables:
     USE_BUNDLE_INSTALL: "false"
     ESLINT_CODE_QUALITY_REPORT: "gl-code-quality-report.json"
+  artifacts:
+    reports:
+      codequality: gl-code-quality-report.json
 
 eslint-changed-files:
   extends:
@@ -108,9 +107,6 @@ eslint:
       }
 
       run_with_custom_exit_code eslint_script
-  artifacts:
-    reports:
-      codequality: gl-code-quality-report.json
 
 eslint-docs:
   extends:
@@ -148,6 +144,7 @@ rubocop:
   extends:
     - .static-analysis-base
     - .rubocop-job-cache
+    - .failure_category_after_script
     - .static-analysis:rules:rubocop
   needs:
     - job: detect-tests
@@ -164,7 +161,7 @@ rubocop:
         unset CI_SLACK_WEBHOOK_URL
         fail_on_warnings bundle exec rake rubocop:check:graceful
       else
-        select_existing_files < "${GLCI_PREDICTIVE_CHANGED_FILES_PATH}" > "${RUBOCOP_TARGET_FILES}"
+        select_existing_files < "${RSPEC_CHANGED_FILES_PATH}" > "${RUBOCOP_TARGET_FILES}"
         # Skip running RuboCop if there's no target files
         if [ -s "${RUBOCOP_TARGET_FILES}" ]; then
           fail_on_warnings bundle exec rubocop --parallel --force-exclusion $(cat ${RUBOCOP_TARGET_FILES})
@@ -221,6 +218,7 @@ rails-next-dependency-check:
         echo "Gemfile.next.lock contains outdated dependencies, please run the following command and push the changes:"
         echo "bundle exec rake bundler:gemfile:sync"
       fi
+    - !reference [.failure_category_after_script, after_script]
 
 feature-flags-usage:
   extends:
@@ -348,7 +346,7 @@ ping-appsec-for-dependency-review:
   variables:
     GIT_CHECKOUT: "false"
     DISABLE_MENTIONS: "false"
-    DISABLE_SCORING: "false"
+    DISABLE_SCORING: "true"
     DISABLE_COMMENTING: "false"
     DEPENDENCY_REVIEW_BOT_CI_REG: "${CI_REGISTRY}/gitlab-com/gl-security/product-security/appsec/tooling/depscore/master"
   extends: [".ping-appsec-for-dependency-review:rules", ".use-docker-in-docker"]

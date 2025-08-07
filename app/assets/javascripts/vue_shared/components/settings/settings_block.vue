@@ -1,11 +1,11 @@
 <script>
-import { GlButton, GlCollapse, GlAnimatedChevronLgRightDownIcon } from '@gitlab/ui';
+import { GlButton, GlCollapse } from '@gitlab/ui';
 import { uniqueId } from 'lodash';
 
 import { __ } from '~/locale';
 
 export default {
-  components: { GlButton, GlCollapse, GlAnimatedChevronLgRightDownIcon },
+  components: { GlButton, GlCollapse },
   props: {
     title: {
       type: String,
@@ -17,7 +17,7 @@ export default {
       required: false,
       default: null,
     },
-    expanded: {
+    defaultExpanded: {
       type: Boolean,
       default: false,
       required: false,
@@ -25,39 +25,29 @@ export default {
   },
   data() {
     return {
-      localExpanded: window.location.hash?.replace('#', '') === this.id || this.expanded,
+      expanded: window.location.hash?.replace('#', '') === this.id || this.defaultExpanded,
     };
   },
-
   computed: {
     ariaExpanded() {
-      return this.localExpanded ? 'true' : 'false';
+      return this.expanded ? 'true' : 'false';
     },
     toggleButtonText() {
-      return this.localExpanded ? this.$options.i18n.collapseText : this.$options.i18n.expandText;
+      return this.expanded ? this.$options.i18n.collapseText : this.$options.i18n.expandText;
     },
     toggleButtonAriaLabel() {
       return `${this.toggleButtonText} ${this.$scopedSlots.title || this.title}`;
     },
     expandedClass() {
-      return this.localExpanded ? 'expanded' : '';
+      return this.expanded ? 'expanded' : '';
     },
     collapseId() {
       return this.id || uniqueId('settings-block-');
     },
-    isChevronUp() {
-      return this.localExpanded;
-    },
-  },
-  watch: {
-    expanded(newValue) {
-      this.localExpanded = newValue;
-    },
   },
   methods: {
     toggleExpanded() {
-      this.localExpanded = !this.localExpanded;
-      this.$emit('toggle-expand', this.localExpanded);
+      this.expanded = !this.expanded;
     },
   },
   i18n: {
@@ -76,15 +66,16 @@ export default {
         <gl-button
           category="tertiary"
           size="small"
-          class="settings-toggle gl-shrink-0 !gl-px-0 !gl-pl-2"
+          class="settings-toggle gl-shrink-0 !gl-pl-2 !gl-pr-0"
+          icon="chevron-lg-right"
+          button-text-classes="gl-sr-only"
           :aria-label="toggleButtonAriaLabel"
           :aria-expanded="ariaExpanded"
           :aria-controls="collapseId"
           data-testid="settings-block-toggle"
           @click="toggleExpanded"
         >
-          <gl-animated-chevron-lg-right-down-icon variant="default" :is-on="isChevronUp" />
-          <div class="gl-sr-only">{{ toggleButtonText }}</div>
+          {{ toggleButtonText }}
         </gl-button>
       </div>
       <div class="gl-grow">
@@ -104,7 +95,7 @@ export default {
         <p class="gl-m-0 gl-text-subtle"><slot name="description"></slot></p>
       </div>
     </div>
-    <gl-collapse :id="collapseId" :visible="localExpanded" data-testid="settings-block-content">
+    <gl-collapse :id="collapseId" v-model="expanded" data-testid="settings-block-content">
       <div class="gl-pl-7 gl-pt-5 sm:gl-pl-8">
         <slot></slot>
       </div>

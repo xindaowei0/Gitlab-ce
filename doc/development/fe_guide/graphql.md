@@ -1,7 +1,7 @@
 ---
 stage: none
 group: unassigned
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: GraphQL
 ---
 
@@ -1601,7 +1601,7 @@ it('testing failure', () => {
   createComponent();
   await waitForPromises();
 
-  // code below now will be executed
+  // code below now will be executred
 })
 ```
 

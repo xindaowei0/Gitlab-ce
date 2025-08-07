@@ -6,6 +6,7 @@ module Operations
 
     DEFAULT_UNLEASH_API_VERSION = 1
     FEATURE_FLAGS_CLIENT_TOKEN_PREFIX = 'glffct-'
+    FEATURE_FLAGS_CLIENT_TOKEN_PREFIX_PREFIX_WITHOUT_INSTANCE_PREFIX = 'ffct-'
 
     self.table_name = 'operations_feature_flags_clients'
 
@@ -34,9 +35,13 @@ module Operations
     end
 
     def self.prefix_for_feature_flags_client_token
-      return FEATURE_FLAGS_CLIENT_TOKEN_PREFIX unless Feature.enabled?(:custom_prefix_for_all_token_types, :instance)
-
-      ::Authn::TokenField::PrefixHelper.prepend_instance_prefix(FEATURE_FLAGS_CLIENT_TOKEN_PREFIX)
+      if Feature.enabled?(:custom_prefix_for_all_token_types, :instance)
+        ::Authn::TokenField::PrefixHelper.prepend_instance_prefix(
+          FEATURE_FLAGS_CLIENT_TOKEN_PREFIX_PREFIX_WITHOUT_INSTANCE_PREFIX
+        )
+      else
+        FEATURE_FLAGS_CLIENT_TOKEN_PREFIX
+      end
     end
 
     def unleash_api_version
