@@ -6,6 +6,7 @@ import { throttle, isEmpty } from 'lodash';
 import { mapGetters, mapState, mapActions } from 'vuex';
 import JobLogTopBar from '~/ci/job_details/components/job_log_top_bar.vue';
 import RootCauseAnalysisButton from 'ee_else_ce/ci/job_details/components/root_cause_analysis_button.vue';
+import AgenticButton from 'ee_else_ce/ai/components/agentic_button.vue';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import glAbilitiesMixin from '~/vue_shared/mixins/gl_abilities_mixin';
 import { isScrolledToBottom } from '~/lib/utils/scroll_utils';
@@ -32,6 +33,7 @@ export default {
     Log,
     JobLogTopBar,
     RootCauseAnalysisButton,
+    AgenticButton,
     StuckBlock,
     UnmetPrerequisitesBlock,
     Sidebar,
@@ -324,11 +326,15 @@ export default {
             ]"
             data-testid="rca-bar-component"
           >
-            <div class="gl-flex gl-w-full">
+            <div class="gl-flex gl-w-full gl-gap-3">
               <root-cause-analysis-button
                 :job-id="job.id"
                 :job-status-group="job.status.group"
                 :can-troubleshoot-job="glAbilities.troubleshootJobWithAi"
+              />
+              <agentic-button
+                prompt="troubleshoot this broken pipeline!"
+                :resource-id="job.id.toString()"
               />
             </div>
           </nav>
