@@ -190,7 +190,7 @@ more than once, a `400 Bad Request` error occurs.
 By default, when a PyPI package is not found in the GitLab package registry, the request is forwarded to [pypi.org](https://pypi.org/). This behavior:
 
 - Is enabled by default for all GitLab instances
-- Can be configured in the group's **Packages and registries** settings
+- Can be configured in the group's *Packages and registries* settings
 - Applies even when using the `--index-url` flag
 
 Administrators can disable this behavior globally in the [Continuous Integration settings](../../../administration/settings/continuous_integration.md#control-package-forwarding). Group Owners can disable this behavior for specific groups in the **Packages and registries** section of the group settings.
@@ -297,7 +297,7 @@ If this is a private registry, you can authenticate in a couple of ways. For exa
 - Using your `requirements.txt` file:
 
   ```plaintext
-  --extra-index-url https://gitlab-ci-token:<personal_token>@gitlab.example.com/api/v4/projects/<project_id>/packages/pypi/simple
+  --extra-index-url https://__token__:<personal_token>@gitlab.example.com/api/v4/projects/<project_id>/packages/pypi/simple
   package-name==1.0.0
   ```
 
@@ -305,7 +305,7 @@ If this is a private registry, you can authenticate in a couple of ways. For exa
 
   ```plaintext
   machine gitlab.example.com
-  login gitlab-ci-token
+  login __token__
   password <personal_token>
   ```
 

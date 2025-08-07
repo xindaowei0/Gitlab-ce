@@ -77,14 +77,10 @@ For more information, see the [list of settings that can be accessed through API
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/427549) in GitLab 16.8.
-- Support for enforcing 2FA for regular users who have custom admin roles [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/556110) in GitLab 18.3.
 
 {{< /history >}}
 
-Administrators can enforce 2FA for both:
-
-- Administrator users.
-- Regular users who have been assigned a [custom admin role](../user/custom_roles/_index.md).
+Administrators can enforce 2FA for administrator users in a GitLab Self-Managed instance.
 
 1. On the left sidebar, at the bottom, select **Admin**.
 1. On the left sidebar, select **Settings > General**.
@@ -113,8 +109,7 @@ You can enforce 2FA for all users in a group or subgroup.
 
 {{< alert type="note" >}}
 
-2FA enforcement applies to both [direct and inherited members](../user/project/members/_index.md#membership-types) group members.
-If 2FA is enforced on a subgroup, inherited members (members of the ancestor groups) must also enroll an authentication factor.
+2FA enforcement applies to both [direct and inherited members](../user/project/members/_index.md#membership-types) group members. If 2FA is enforced on a subgroup, members of the parent group must also enroll an authentication factor.
 
 {{< /alert >}}
 
@@ -143,13 +138,6 @@ The GitLab [incoming email](../administration/incoming_email.md) feature does no
 
 By default, each subgroup can configure 2FA requirements that might differ from the parent group.
 
-{{< alert type="note" >}}
-
-Inherited members might also have different 2FA requirements applied at higher levels in the hierarchy.
-In such cases, the most restrictive requirement takes precedence.
-
-{{< /alert >}}
-
 To prevent subgroups from setting individual 2FA requirements:
 
 1. Go to the top-level group's **Settings > General**.
@@ -162,9 +150,9 @@ If a project belonging to a group that enables or enforces 2FA is [shared](../us
 with a group that does not enable or enforce 2FA, members of the non-2FA group can access that project
 without using 2FA. For example:
 
-- Group A has 2FA enabled and enforced. Group B does not have 2FA enabled.
-- If a project, P, that belongs to group A is shared with group B, members
-  of group B can access project P without 2FA.
+- Group *A* has 2FA enabled and enforced. Group *B* does not have 2FA enabled.
+- If a project, *P*, that belongs to group *A* is shared with group *B*, members
+  of group *B* can access project *P* without 2FA.
 
 To ensure this does not occur, [prevent sharing of projects](../user/project/members/sharing_projects_groups.md#prevent-a-project-from-being-shared-with-groups)
 for the 2FA group.
@@ -198,22 +186,6 @@ when they next sign in to GitLab.
 
 {{< /alert >}}
 
-### For all users
-
-To disable 2FA for all users even when forced 2FA is disabled, use the following Rake task.
-
-- For installations that use the Linux package:
-
-  ```shell
-  sudo gitlab-rake gitlab:two_factor:disable_for_all_users
-  ```
-
-- For self-compiled installations:
-
-  ```shell
-  sudo -u git -H bundle exec rake gitlab:two_factor:disable_for_all_users RAILS_ENV=production
-  ```
-
 ### For a single user
 
 #### Administrators
@@ -232,7 +204,7 @@ The administrator is notified that 2FA has been disabled.
 
 #### Non-administrators
 
-You can use either the Rails console or the
+In GitLab 15.2 and later, you can use either the Rails console or the
 [API endpoint](../api/users.md#disable-two-factor-authentication-for-a-user) to disable 2FA
 for a non-administrator.
 
@@ -240,25 +212,21 @@ You can disable 2FA for your own account.
 
 You cannot use the API endpoint to disable 2FA for administrators.
 
-#### Enterprise users
+### For all users
 
-{{< details >}}
+To disable 2FA for all users even when forced 2FA is disabled, use the following Rake task.
 
-- Tier: Premium, Ultimate
-- Offering: GitLab.com
+- For installations that use the Linux package:
 
-{{< /details >}}
+  ```shell
+  sudo gitlab-rake gitlab:two_factor:disable_for_all_users
+  ```
 
-Top-level group Owners can disable two-factor authentication (2FA) for enterprise users.
+- For self-compiled installations:
 
-To disable 2FA:
-
-1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Manage > Members**.
-1. Find a user with the **Enterprise** and **2FA** badges.
-1. Select **More actions** ({{< icon name="ellipsis_v" >}}) and select **Disable two-factor authentication**.
-
-You can also [use the API](../api/group_enterprise_users.md#disable-two-factor-authentication-for-an-enterprise-user) to disable 2FA for enterprise users, including enterprise users who are no longer a member of the group.
+  ```shell
+  sudo -u git -H bundle exec rake gitlab:two_factor:disable_for_all_users RAILS_ENV=production
+  ```
 
 ## 2FA for Git over SSH operations
 
@@ -269,9 +237,16 @@ You can also [use the API](../api/group_enterprise_users.md#disable-two-factor-a
 
 {{< /details >}}
 
+{{< history >}}
+
+- It's deployed behind a feature flag, disabled by default.
+- Push notification support [introduced](https://gitlab.com/gitlab-org/gitlab-shell/-/issues/506) in GitLab 15.3.
+
+{{< /history >}}
+
 {{< alert type="flag" >}}
 
-By default this feature is not available. To make it available, an administrator can [enable the feature flag](../administration/feature_flags/_index.md) named `two_factor_for_cli`. This feature is not ready for production use. This feature flag also affects [session duration for Git Operations when 2FA is enabled](../administration/settings/account_and_limit_settings.md#customize-session-duration-for-git-operations-when-2fa-is-enabled).
+On GitLab Self-Managed, by default this feature is not available. To make it available, an administrator can [enable the feature flag](../administration/feature_flags.md) named `two_factor_for_cli`. On GitLab.com and GitLab Dedicated, this feature is not available. This feature is not ready for production use. This feature flag also affects [session duration for Git Operations when 2FA is enabled](../administration/settings/account_and_limit_settings.md#customize-session-duration-for-git-operations-when-2fa-is-enabled).
 
 {{< /alert >}}
 
@@ -287,7 +262,7 @@ ssh git@<hostname> 2fa_verify
 Then authenticate by either:
 
 - Entering the correct OTP.
-- Responding to a device push notification if
+- In GitLab 15.3 and later, responding to a device push notification if
   [FortiAuthenticator is enabled](../user/profile/account/two_factor_authentication.md#enable-a-one-time-password-authenticator-using-fortiauthenticator).
 
 After successful authentication, you can perform Git over SSH operations for 15 minutes (default) with the associated
@@ -295,7 +270,7 @@ SSH key.
 
 ### Security limitation
 
-2FA does not protect users with compromised private SSH keys.
+2FA does not protect users with compromised *private* SSH keys.
 
 Once an OTP is verified, anyone can run Git over SSH with that private SSH key for
 the configured [session duration](../administration/settings/account_and_limit_settings.md#customize-session-duration-for-git-operations-when-2fa-is-enabled).

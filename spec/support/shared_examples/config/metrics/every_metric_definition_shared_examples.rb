@@ -20,6 +20,7 @@ RSpec.shared_examples 'every metric definition' do
 
   let(:ignored_metric_files_key_patterns) do
     %w[
+      ci_runners_online
       mock_ci
       mock_monitoring
       user_auth_by_provider
@@ -107,15 +108,14 @@ RSpec.shared_examples 'every metric definition' do
   describe 'metrics classes' do
     let(:parent_metric_classes) do
       [
-        Gitlab::Usage::Metrics::Instrumentations::BaseIntegrationsMetric,
         Gitlab::Usage::Metrics::Instrumentations::BaseMetric,
-        Gitlab::Usage::Metrics::Instrumentations::CountCreatingCiBuildMetric,
-        Gitlab::Usage::Metrics::Instrumentations::DatabaseMetric,
+        Gitlab::Usage::Metrics::Instrumentations::BaseIntegrationsMetric,
         Gitlab::Usage::Metrics::Instrumentations::GenericMetric,
+        Gitlab::Usage::Metrics::Instrumentations::DatabaseMetric,
+        Gitlab::Usage::Metrics::Instrumentations::RedisMetric,
+        Gitlab::Usage::Metrics::Instrumentations::RedisHLLMetric,
         Gitlab::Usage::Metrics::Instrumentations::NumbersMetric,
         Gitlab::Usage::Metrics::Instrumentations::PrometheusMetric,
-        Gitlab::Usage::Metrics::Instrumentations::RedisHLLMetric,
-        Gitlab::Usage::Metrics::Instrumentations::RedisMetric,
         Gitlab::Usage::Metrics::Instrumentations::TotalCountMetric
       ]
     end
@@ -127,7 +127,6 @@ RSpec.shared_examples 'every metric definition' do
     def assert_uses_all_nested_classes(parent_module)
       parent_module.constants(false).each do |const_name|
         next if const_name == :TotalSumMetric # TODO: Remove when first metric is implemented
-        next if const_name == :UniqueTotalsMetric # TODO: Remove when first metric is implemented
 
         constant = parent_module.const_get(const_name, false)
         next if parent_metric_classes.include?(constant) ||

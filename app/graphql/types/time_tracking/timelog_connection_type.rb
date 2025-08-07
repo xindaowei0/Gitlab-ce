@@ -10,10 +10,12 @@ module Types
         description: 'Total time spent in seconds.'
 
       def total_spent_time
+        # rubocop: disable CodeReuse/ActiveRecord
         relation = object.items
 
         # sometimes relation is an Array
-        relation = relation.without_order if relation.respond_to?(:reorder)
+        relation = relation.reorder(nil) if relation.respond_to?(:reorder)
+        # rubocop: enable CodeReuse/ActiveRecord
 
         relation.sum(:time_spent)
       end

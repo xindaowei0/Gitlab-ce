@@ -2,14 +2,14 @@
 
 require 'spec_helper'
 
-RSpec.describe "Admin::Projects", :with_current_organization, feature_category: :groups_and_projects do
+RSpec.describe "Admin::Projects", feature_category: :groups_and_projects do
   include Features::MembersHelpers
   include Features::InviteMembersModalHelpers
   include Spec::Support::Helpers::ModalHelpers
   include ListboxHelpers
   include MobileHelpers
 
-  let_it_be_with_reload(:user) { create(:user, organization: current_organization) }
+  let_it_be_with_reload(:user) { create :user }
   let_it_be_with_reload(:project) { create(:project, :with_namespace_settings) }
   let_it_be_with_reload(:admin) { create(:admin, timezone: 'Asia/Shanghai') }
   let(:current_user) { admin }
@@ -42,11 +42,15 @@ RSpec.describe "Admin::Projects", :with_current_organization, feature_category: 
   end
 
   describe "GET /admin/projects" do
+    let_it_be(:archived_project) { create :project, :public, :archived }
+
     context 'for an admin' do
       before do
         expect(project).to be_persisted
         visit admin_projects_path
       end
+
+      it_behaves_like 'showing all projects'
 
       context 'for "jh transition banner" part' do
         before do
@@ -61,10 +65,11 @@ RSpec.describe "Admin::Projects", :with_current_organization, feature_category: 
         end
       end
 
-      it 'renders projects tabs list', :js do
-        expect(page).to have_selector('.gl-tabs')
-        expect(page).to have_selector('.vue-filtered-search-bar-container')
-        expect(page).to have_content(project.name)
+      it 'has project edit and delete button' do
+        page.within('.project-row') do
+          expect(page).to have_link 'Edit'
+          expect(page).to have_button 'Delete'
+        end
       end
     end
   end
@@ -72,15 +77,13 @@ RSpec.describe "Admin::Projects", :with_current_organization, feature_category: 
   describe "GET /admin/projects/:namespace_id/:id" do
     let_it_be(:access_request) { create(:project_member, :access_request, project: project) }
 
-    shared_examples 'renders project edit page' do
-      it "has project info", :aggregate_failures do
-        expect(page).to have_current_path admin_project_path(project), ignore_query: true
-        expect(page).to have_content(project.path)
-        expect(page).to have_content(project.name)
-        expect(page).to have_content(project.full_name)
-        expect(page).to have_content(project.creator.name)
-        expect(page).to have_content(project.id)
+    context 'for an admin' do
+      before do
+        visit admin_projects_path
+        click_link project.name
       end
+
+      it_behaves_like 'showing project details'
 
       it 'shows access requests with link to manage access' do
         within_testid('access-requests') do
@@ -99,15 +102,6 @@ RSpec.describe "Admin::Projects", :with_current_organization, feature_category: 
           expect(page).to have_link 'Edit'
         end
       end
-    end
-
-    context 'for an admin', :js do
-      before do
-        visit admin_projects_path
-        click_link project.name_with_namespace
-      end
-
-      it_behaves_like 'renders project edit page'
     end
   end
 
@@ -171,7 +165,15 @@ RSpec.describe "Admin::Projects", :with_current_organization, feature_category: 
   end
 
   describe 'project edit', :js do
-    it 'shows breadcrumbs' do
+    before do
+      resize_window(1920, 1080)
+    end
+
+    after do
+      restore_window_size
+    end
+
+    it 'shows all breadcrumbs' do
       project_params = { id: project.to_param, namespace_id: project.namespace.to_param }
       visit edit_admin_namespace_project_path(project_params)
 

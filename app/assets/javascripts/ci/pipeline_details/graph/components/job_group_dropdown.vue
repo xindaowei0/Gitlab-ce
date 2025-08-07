@@ -72,7 +72,7 @@ export default {
       // We change the placement of the dropdown based on the breakpoint.
       // This is not an ideal solution, but rather a temporary solution
       // until we find a better solution in
-      // https://gitlab.com/gitlab-org/gitlab-services/design.gitlab.com/-/issues/2400
+      // https://gitlab.com/gitlab-org/gitlab-ui/-/issues/2615
       return this.isMobile ? 'bottom-start' : 'right-start';
     },
     isFailed() {
@@ -118,16 +118,16 @@ export default {
       <button
         type="button"
         :class="[cssClassJobName, { 'ci-job-item-failed': isFailed }]"
-        class="gl-bg-transparent"
+        class="gl-w-full gl-bg-transparent gl-pr-4"
       >
-        <div class="gl-flex gl-items-center gl-justify-between">
+        <div class="gl-flex gl-items-stretch gl-justify-between">
           <job-item
             :type="$options.jobItemTypes.jobDropdown"
             :job="group"
             :stage-name="stageName"
             hide-tooltip
           />
-          <gl-badge variant="muted">
+          <gl-badge variant="muted" class="-gl-ml-5 -gl-mr-2 gl-self-center">
             {{ group.size }}
           </gl-badge>
         </div>
