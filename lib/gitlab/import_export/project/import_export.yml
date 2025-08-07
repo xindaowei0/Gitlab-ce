@@ -660,6 +660,7 @@ included_attributes:
     - :last_edited_by_id
     - :discussion_locked
     - :health_status
+    - :external_key
     - :issue_type
   group_members:
     - :access_level
@@ -906,7 +907,6 @@ excluded_attributes:
     - :work_item_type_id
     - :email_message_id
     - :incident_management_issuable_escalation_status
-    - :external_key
   merge_request: &merge_request_excluded_definition
     - :milestone_id
     - :sprint_id
@@ -956,7 +956,6 @@ excluded_attributes:
     - :issue_id
     - :merge_request_id
     - :label_id
-    - :namespace_id
   runners:
     - :token
     - :token_encrypted
@@ -1060,7 +1059,6 @@ excluded_attributes:
     - :due_date_sourcing_epic_id
     - :issue_id
     - :work_item_parent_link_id
-    - :external_key
   epic_issue:
     - :epic_id
     - :issue_id
@@ -1204,10 +1202,6 @@ export_reorders:
   project:
     issues:
       column: :relative_position
-      direction: :asc
-      nulls_position: :nulls_last
-    merge_requests:
-      column: :created_at
       direction: :asc
       nulls_position: :nulls_last
 
@@ -1376,7 +1370,6 @@ ee:
   excluded_attributes:
     project:
       - :vulnerability_hooks_integrations
-      - :ready_active_context_code_repository
     approval_rules:
       - :created_at
       - :updated_at

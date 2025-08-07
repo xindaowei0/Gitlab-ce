@@ -53,8 +53,7 @@ RSpec.describe 'Query.project(fullPath).pipelines.jobs.manualVariables', feature
     expect(variables_data).to be_empty
   end
 
-  it 'does not fetch job variables for generic commit statuses or bridges' do
-    create(:generic_commit_status, pipeline: pipeline)
+  it 'does not fetch job variables for bridges' do
     create(:ci_bridge, :manual, pipeline: pipeline)
 
     post_graphql(query, current_user: user)

@@ -2,7 +2,7 @@
 stage: AI-powered
 group: Duo Chat
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Troubleshooting GitLab Duo Chat
+title: GitLab Duo Chat troubleshooting
 ---
 
 When working with GitLab Duo Chat, you might encounter the following issues.
@@ -229,15 +229,6 @@ You might get an error that states
 
 This error occurs when GitLab Duo Chat is not available in your subscription.
 Try a different request and contact your administrator.
-
-## `Error G3002`
-
-You might get an error that states
-`I'm sorry, you have not selected a default GitLab Duo namespace. Please select a default GitLab Duo namespace in your user preferences.`.
-
-This error occurs when you belong to multiple GitLab Duo namespaces, and have not selected a default namespace.
-
-To resolve this, [select a default GitLab Duo namespace](../gitlab_duo/model_selection.md#assign-a-default-gitlab-duo-namespace), and try your request again.
 
 ## Header mismatch issue
 

@@ -419,7 +419,11 @@ class Issue < ApplicationRecord
   end
 
   def self.alternative_reference_prefix_with_postfix
-    '[issue:'
+    if Feature.enabled?(:extensible_reference_filters, Feature.current_request)
+      '[issue:'
+    else
+      ''
+    end
   end
 
   def self.reference_postfix
@@ -675,10 +679,12 @@ class Issue < ApplicationRecord
   end
 
   # rubocop: disable CodeReuse/ServiceClass
-  def invalidate_project_counter_caches
+  def update_project_counter_caches
+    # TODO: Fix counter cache for issues in group
+    # TODO: see https://gitlab.com/gitlab-org/gitlab/-/work_items/393125
     return unless project
 
-    Projects::OpenIssuesCountService.new(project).delete_cache
+    Projects::OpenIssuesCountService.new(project).refresh_cache
   end
   # rubocop: enable CodeReuse/ServiceClass
 

@@ -10,7 +10,7 @@ describe('formatGroups', () => {
     expect(formatGroups(graphQLGroups)).toEqual(
       formatGraphQLGroups(graphQLGroups).map((group) => ({
         ...group,
-        editPath: group.editPath,
+        editPath: `${group.webUrl}/-/edit`,
         avatarLabel: group.name,
         children: expect.any(Object),
       })),
