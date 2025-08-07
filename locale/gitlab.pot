@@ -27792,6 +27792,9 @@ msgstr ""
 msgid "Focus file browser"
 msgstr ""
 
+msgid "Focus file tree browser filter bar"
+msgstr ""
+
 msgid "Focus filter bar"
 msgstr ""
 
@@ -43391,6 +43394,9 @@ msgstr ""
 msgid "Observability|Filter data by month:"
 msgstr ""
 
+msgid "Observability|Group is required"
+msgstr ""
+
 msgid "Observability|Includes Logs, Traces and Metrics. %{learnMoreLink}"
 msgstr ""
 
@@ -43448,6 +43454,9 @@ msgstr ""
 msgid "Observability|Permanently delete the observability service configuration."
 msgstr ""
 
+msgid "Observability|Project not found"
+msgstr ""
+
 msgid "Observability|Related issues"
 msgstr ""
 
@@ -43478,7 +43487,13 @@ msgstr ""
 msgid "Observability|User Email"
 msgstr ""
 
+msgid "Observability|User is required"
+msgstr ""
+
 msgid "Observability|View our %{documentation} for further instructions on how to use these features."
+msgstr ""
+
+msgid "Observability|You are not authorized to request observability access"
 msgstr ""
 
 msgid "Observability|allowedMessageType must be a non-empty string"
@@ -52877,7 +52892,7 @@ msgstr ""
 msgid "Repository: %{counter_repositories} / Wikis: %{counter_wikis} / Build Artifacts: %{counter_build_artifacts} / Pipeline Artifacts: %{counter_pipeline_artifacts} / LFS: %{counter_lfs_objects} / Snippets: %{counter_snippets} / Packages: %{counter_packages} / Uploads: %{counter_uploads}"
 msgstr ""
 
-msgid "Repository|Filter (e.g. *.vue) (f)"
+msgid "Repository|Filter (e.g. *.vue)"
 msgstr ""
 
 msgid "Repository|New branch"
