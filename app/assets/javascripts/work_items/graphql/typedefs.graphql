@@ -133,8 +133,24 @@ type ActiveDesignDiscussion {
   source: String
 }
 
+type LocalLifecycle {
+  id: ID
+  name: String
+  defaultOpenStatus: WorkItemStatus
+  defaultClosedStatus: WorkItemStatus
+  defaultDuplicateStatus: WorkItemStatus
+  workItemTypes: [WorkItemType]
+  statuses: [WorkItemStatus]
+}
+
+type LocalNamespace {
+  id: ID
+  lifecycle: LocalLifecycle
+}
+
 extend type Query {
   activeDesignDiscussion: ActiveDesignDiscussion
+  namespaceDefaultLifecycle: LocalNamespace
 }
 
 type LocalWorkItemChildIsExpanded {
