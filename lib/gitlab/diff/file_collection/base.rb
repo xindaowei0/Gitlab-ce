@@ -6,7 +6,7 @@ module Gitlab
       class Base
         include Gitlab::Utils::StrongMemoize
 
-        attr_reader :project, :diff_options, :diff_refs, :fallback_diff_refs, :diffable
+        attr_reader :project, :diff_options, :diff_refs, :fallback_diff_refs, :diffable, :repository
 
         delegate :count, :size, :real_size, to: :raw_diff_files
 
@@ -14,7 +14,7 @@ module Gitlab
           ::Commit.max_diff_options.merge(ignore_whitespace_change: false, expanded: false, include_stats: true, use_extra_viewer_as_main: false)
         end
 
-        def initialize(diffable, project:, diff_options: nil, diff_refs: nil, fallback_diff_refs: nil)
+        def initialize(diffable, project:, repository: nil, diff_options: nil, diff_refs: nil, fallback_diff_refs: nil)
           diff_options = self.class.default_options.merge(diff_options || {})
 
           @diffable = diffable
@@ -24,7 +24,7 @@ module Gitlab
           @diff_options = diff_options
           @diff_refs = diff_refs
           @fallback_diff_refs = fallback_diff_refs
-          @repository = project.repository
+          @repository = repository || project.repository
           @use_extra_viewer_as_main = diff_options.delete(:use_extra_viewer_as_main)
         end
 
@@ -100,7 +100,7 @@ module Gitlab
           strong_memoize(:diff_stats) do
             next unless fetch_diff_stats?
 
-            @repository.diff_stats(diff_refs.base_sha, diff_refs.head_sha)
+            repository.diff_stats(diff_refs.base_sha, diff_refs.head_sha)
           end
         end
 
@@ -116,7 +116,7 @@ module Gitlab
           stats = diff_stats_collection&.find_by_path(diff.new_path)
 
           diff_file = Gitlab::Diff::File.new(diff,
-            repository: project.repository,
+            repository: repository,
             diff_refs: diff_refs,
             fallback_diff_refs: fallback_diff_refs,
             stats: stats,

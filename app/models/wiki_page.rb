@@ -165,7 +165,7 @@ class WikiPage
   def count_versions
     return [] unless persisted?
 
-    wiki.repository.count_commits(ref: wiki.default_branch, path: page.path)
+    versions(ref: wiki.default_branch, path: page.path).size
   end
 
   def last_version

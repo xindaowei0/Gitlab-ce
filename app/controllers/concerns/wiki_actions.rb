@@ -251,19 +251,19 @@ module WikiActions
 
   # rubocop:disable Gitlab/ModuleWithInstanceVariables
   def history
-    if page
-      @commits_count = page.count_versions
-      @commits = Kaminari.paginate_array(page.versions(page: pagination_params[:page].to_i),
-        total_count: page.count_versions)
-        .page(pagination_params[:page])
+    return render_404 unless page
 
-      render 'shared/wikis/history'
-    else
-      redirect_to(
-        wiki_path(wiki),
-        notice: _("Page not found")
-      )
-    end
+    versions = page.versions(page: pagination_params[:page].to_i)
+
+    response = Wikis::Pages::BuildHistoryService
+      .new(container: container, current_user: current_user, params: { page: page, commits: versions })
+      .execute
+
+    @commits_count = page.count_versions
+    @history_entries = Kaminari.paginate_array(response.payload[:history_entries], total_count: @commits_count)
+      .page(pagination_params[:page])
+
+    render 'shared/wikis/history'
   end
   # rubocop:enable Gitlab/ModuleWithInstanceVariables
 

@@ -86,7 +86,7 @@ RSpec.shared_examples_for 'wikis API returns wiki page' do
     before do
       wiki.update_page(page.page, content: new_content, message: 'updated page')
 
-      expect(page.count_versions).to eq(2)
+      expect(page.versions.size).to eq(2)
 
       request
     end

@@ -30,20 +30,20 @@
             %th= _('Diff')
             %th= _('Last updated')
         %tbody
-          - @commits.each_with_index do |commit, i|
+          - @history_entries.each_with_index do |entry, i|
             %tr
               %td{ data: { label: _('Version') } }
-                = link_to wiki_page_path(@wiki, @page, version_id: commit.id) do
+                = link_to wiki_page_path(@wiki, entry.filename, version_id: entry.commit.id) do
                   v#{@commits_count - i}
               %td{ data: { label: _('Author') } }
-                = commit.author_name
+                = entry.commit.author_name
               %td{ data: { label: _('Diff') } }
                 .commit-content
-                  = link_to wiki_page_path(@wiki, @page, action: :diff, version_id: commit.id), { title: commit.message } do
-                    = commit.message
+                  = link_to wiki_page_path(@wiki, entry.filename, action: :diff, version_id: entry.commit.id), { title: entry.commit.message } do
+                    = entry.commit.message
               %td{ data: { label: _('Last updated') } }
-                = time_ago_with_tooltip(commit.authored_date)
+                = time_ago_with_tooltip(entry.commit.authored_date)
   - c.with_pagination do
-    = paginate @commits, theme: 'gitlab'
+    = paginate @history_entries, theme: 'gitlab'
 
 = render 'shared/wikis/sidebar'

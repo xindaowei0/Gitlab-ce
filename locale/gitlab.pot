@@ -19634,9 +19634,6 @@ msgstr ""
 msgid "Created on %{created_at}"
 msgstr ""
 
-msgid "Created on %{date}"
-msgstr ""
-
 msgid "Created on:"
 msgstr ""
 
@@ -45383,9 +45380,6 @@ msgid "Packages and registries"
 msgstr ""
 
 msgid "Packages and registries settings"
-msgstr ""
-
-msgid "Page not found"
 msgstr ""
 
 msgid "PagerDutySettings|Active"

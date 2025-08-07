@@ -122,6 +122,10 @@ class Wiki
       ::File.basename(filename, ::File.extname(filename)).tr('-', ' ')
     end
 
+    def strip_extension(path)
+      path&.sub(/\.[^.]+\z/, "")
+    end
+
     def cname(name, char_white_sub = '-', char_other_sub = '-')
       name.to_s.gsub(/\s/, char_white_sub).gsub(/[<>+]/, char_other_sub)
     end
@@ -530,6 +534,10 @@ class Wiki
     self.class.canonicalize_filename(filename)
   end
 
+  def strip_extension(filename)
+    self.class.strip_extension(filename)
+  end
+
   def find_matched_file(title, version)
     # This method is invoked when:
     #  - Determining how the Wiki button should be rendered on the Repository page (based on whether the wiki exists).
@@ -573,10 +581,6 @@ class Wiki
     # features. So, we have to compose another more-friendly regexp to pass to
     # Gitaly side.
     Wiki::MARKUPS.map { |_, format| format[:extension_regex].source }.join("|")
-  end
-
-  def strip_extension(path)
-    path.sub(/\.[^.]+\z/, "")
   end
 
   def list_page_paths(limit: 0, offset: 0)

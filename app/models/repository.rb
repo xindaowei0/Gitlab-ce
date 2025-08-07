@@ -152,7 +152,8 @@ class Repository
       ref: ref,
       path: opts[:path],
       author: opts[:author],
-      follow: Array(opts[:path]).length == 1 && Feature.disabled?(:remove_file_commit_history_following, type: :ops),
+      follow: (Array(opts[:path]).length == 1 && Feature.disabled?(:remove_file_commit_history_following, type: :ops)) ||
+        repo_type == Gitlab::GlRepository::WIKI,
       limit: opts[:limit],
       offset: opts[:offset],
       skip_merges: !!opts[:skip_merges],
