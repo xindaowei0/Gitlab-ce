@@ -108,6 +108,23 @@ function bundle_install_script() {
     eval "bundle install ${BUNDLE_INSTALL_FLAGS}"
   fi
 
+  # pg 1.6+ comes with precompiled extensions which should allow us to remove this after it is upgraded
+  if [[ "$GLCI_BUNDLE_SKIP_PG_REINSTALL" != "true" && $(bundle info pg) ]]; then
+    # If a job overrides default postgres version, reinstall pg gem to compile native extensions correctly
+    if [[ "$PG_VERSION" != "$DEFAULT_PG_VERSION" ]]; then
+      echo "Reinstalling pg gem to ensure native extensions match postgres version"
+      # Bundler will complain about replacing gems in world-writeable directories, so lock down access.
+      # This appears to happen when the gems are uncached, since the Runner uses a restrictive umask.
+      find vendor -type d -exec chmod 700 {} +
+      # When we test multiple versions of PG in the same pipeline, we have a single `setup-test-env`
+      # job but the `pg` gem needs to be rebuilt since it includes extensions (https://guides.rubygems.org/gems-with-extensions).
+      # Uncomment the following line if multiple versions of PG are tested in the same pipeline.
+      bundle pristine pg
+    else
+      echo "Default version of postgres in use, skipping reinstallation of pg gem"
+    fi
+  fi
+
   section_end "bundle-install"
 }
 
@@ -125,6 +142,14 @@ function yarn_install_script_storybook() {
   retry yarn storybook:install --frozen-lockfile
 
   section_end "yarn-install-storybook"
+}
+
+function assets_compile_script() {
+  section_start "assets-compile" "Compiling frontend assets"
+
+  bin/rake gitlab:assets:compile
+
+  section_end "assets-compile"
 }
 
 function setup_database_yml() {
@@ -356,10 +381,12 @@ function fail_pipeline_early() {
 }
 
 function assets_image_tag() {
+  local cache_assets_hash_file="cached-assets-hash.txt"
+
   if [[ -n "${CI_COMMIT_TAG}" ]]; then
     echo -n "${CI_COMMIT_REF_NAME}"
-  elif [[ -f "${GLCI_GITLAB_ASSETS_HASH_FILE}" ]]; then
-    echo -n "assets-hash-$(cat ${GLCI_GITLAB_ASSETS_HASH_FILE} | cut -c1-10)"
+  elif [[ -f "${cache_assets_hash_file}" ]]; then
+    echo -n "assets-hash-$(cat ${cache_assets_hash_file} | cut -c1-10)"
   else
     echo -n "${CI_COMMIT_SHA}"
   fi

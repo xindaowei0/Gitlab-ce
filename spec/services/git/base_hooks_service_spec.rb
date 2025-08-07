@@ -193,11 +193,12 @@ RSpec.describe Git::BaseHooksService, feature_category: :source_code_management 
         params[:push_options] = push_options
       end
 
-      it 'triggers an async pipeline creation', :sidekiq_inline do
-        allow(Ci::CreatePipelineService).to receive(:new).and_call_original
+      it 'calls the create pipeline service' do
+        expect(Ci::PipelineCreation::PushOptions).to receive(:new).with(push_options).and_call_original
+
         expect(Ci::CreatePipelineService)
           .to receive(:new)
-          .with(project, user, pipeline_params.merge(push_options: push_options.deep_stringify_keys))
+          .with(project, user, pipeline_params)
           .and_call_original
 
         expect { subject.execute }.to change { Ci::Pipeline.count }.by(1)
@@ -214,36 +215,6 @@ RSpec.describe Git::BaseHooksService, feature_category: :source_code_management 
 
         my_job_deploy = pipeline.builds.find { |build| build.name == 'my-job-deploy' }
         expect(my_job_deploy.options[:script]).to eq(['echo "Deploying to staging using blue-green strategy"'])
-      end
-
-      context 'when feature flag "async_pipeline_creation_on_push" is disabled' do
-        before do
-          stub_feature_flags(async_pipeline_creation_on_push: false)
-        end
-
-        it 'calls the create pipeline service' do
-          expect(Ci::PipelineCreation::PushOptions).to receive(:new).with(push_options).and_call_original
-
-          expect(Ci::CreatePipelineService)
-            .to receive(:new)
-                  .with(project, user, pipeline_params)
-                  .and_call_original
-
-          expect { subject.execute }.to change { Ci::Pipeline.count }.by(1)
-
-          pipeline = Ci::Pipeline.last
-
-          my_job_test = pipeline.builds.find { |build| build.name == 'my-job-test' }
-          expect(my_job_test.allow_failure).to be(true)
-
-          expect(pipeline.builds.count { |build| build.name.starts_with?('my-job-build') }).to eq(3)
-
-          my_job_test2 = pipeline.builds.find { |build| build.name == 'my-job-test-2' }
-          expect(my_job_test2.options[:script]).to eq(["echo 1", "echo 2"])
-
-          my_job_deploy = pipeline.builds.find { |build| build.name == 'my-job-deploy' }
-          expect(my_job_deploy.options[:script]).to eq(['echo "Deploying to staging using blue-green strategy"'])
-        end
       end
     end
   end
@@ -262,54 +233,24 @@ RSpec.describe Git::BaseHooksService, feature_category: :source_code_management 
     end
 
     shared_examples 'creates pipeline with params and expected variables' do
-      let(:pipeline_service) { double(execute_async: service_response) }
-      let(:service_response) { double(error?: false) }
+      let(:pipeline_service) { double(execute: service_response) }
+      let(:service_response) { double(error?: false, payload: pipeline, message: "Error") }
+      let(:pipeline) { double(persisted?: true) }
 
-      it 'triggers an async pipeline creation' do
+      it 'calls the create pipeline service' do
         expect(Ci::CreatePipelineService)
           .to receive(:new)
-                .with(project, user, pipeline_params.merge(push_options: push_options&.deep_stringify_keys))
-                .and_return(pipeline_service)
+          .with(project, user, pipeline_params)
+          .and_return(pipeline_service)
         expect(subject).not_to receive(:log_pipeline_errors)
 
         subject.execute
       end
-
-      context 'when feature flag "async_pipeline_creation_on_push" is disabled' do
-        let(:pipeline_service) { double(execute: service_response) }
-        let(:service_response) { double(error?: false, payload: pipeline, message: "Error") }
-        let(:pipeline) { double(persisted?: true) }
-
-        before do
-          stub_feature_flags(async_pipeline_creation_on_push: false)
-        end
-
-        it 'calls the create pipeline service' do
-          expect(Ci::CreatePipelineService)
-            .to receive(:new)
-                  .with(project, user, pipeline_params)
-                  .and_return(pipeline_service)
-          expect(subject).not_to receive(:log_pipeline_errors)
-
-          subject.execute
-        end
-      end
-    end
-
-    context 'without providing push options' do
-      let(:push_options) { nil }
-      let(:variables_attributes) { [] }
-
-      it_behaves_like 'creates pipeline with params and expected variables'
     end
 
     context 'with empty push options' do
       let(:push_options) { {} }
       let(:variables_attributes) { [] }
-
-      before do
-        params[:push_options] = push_options
-      end
 
       it_behaves_like 'creates pipeline with params and expected variables'
     end
@@ -400,13 +341,9 @@ RSpec.describe Git::BaseHooksService, feature_category: :source_code_management 
       }
     end
 
-    let(:pipeline_service) { double(execute: service_response, execute_async: double(error?: false)) }
+    let(:pipeline_service) { double(execute: service_response) }
     let(:push_options) { {} }
     let(:variables_attributes) { [] }
-
-    before do
-      stub_feature_flags(async_pipeline_creation_on_push: false)
-    end
 
     context "when the pipeline is persisted" do
       let(:pipeline) { double(persisted?: true) }
