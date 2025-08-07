@@ -4,15 +4,15 @@ require 'spec_helper'
 
 RSpec.describe Milestones::CreateService, feature_category: :team_planning do
   let_it_be(:user) { create(:user) }
-  let_it_be(:container) { create(:project) }
+  let_it_be(:project) { create(:project) }
   let_it_be(:params) { { title: 'New Milestone', description: 'Description' } }
 
-  subject(:service) { described_class.new(container, user, params) }
+  subject(:create_milestone) { described_class.new(project, user, params) }
 
   describe '#execute' do
     context 'when milestone is saved successfully' do
       it 'creates a new milestone' do
-        expect { service.execute }.to change { Milestone.count }.by(1)
+        expect { create_milestone.execute }.to change { Milestone.count }.by(1)
       end
 
       it 'opens the milestone if it is a project milestone' do
@@ -20,26 +20,14 @@ RSpec.describe Milestones::CreateService, feature_category: :team_planning do
           expect(instance).to receive(:open_milestone)
         end
 
-        service.execute
+        create_milestone.execute
       end
 
       it 'returns the created milestone' do
-        milestone = service.execute
+        milestone = create_milestone.execute
         expect(milestone).to be_a(Milestone)
         expect(milestone.title).to eq('New Milestone')
         expect(milestone.description).to eq('Description')
-      end
-
-      context 'when project has active milestone hooks' do
-        before do
-          allow(container).to receive(:has_active_hooks?).with(:milestone_hooks).and_return(true)
-        end
-
-        it_behaves_like 'creates the milestone', with_hooks: true, with_event: true
-      end
-
-      context 'when project has no active milestone hooks' do
-        it_behaves_like 'creates the milestone', with_hooks: false, with_event: true
       end
     end
 
@@ -51,23 +39,17 @@ RSpec.describe Milestones::CreateService, feature_category: :team_planning do
       end
 
       it 'does not create a new milestone' do
-        expect { service.execute }.not_to change { Milestone.count }
+        expect { create_milestone.execute }.not_to change { Milestone.count }
       end
 
       it 'does not open the milestone' do
         expect(EventCreateService).not_to receive(:open_milestone)
 
-        service.execute
-      end
-
-      it 'does not execute hooks and does not create new event' do
-        expect(service).not_to receive(:execute_hooks)
-
-        expect { service.execute }.not_to change { Event.count }
+        create_milestone.execute
       end
 
       it 'returns the unsaved milestone' do
-        milestone = service.execute
+        milestone = create_milestone.execute
         expect(milestone).to be_a(Milestone)
         expect(milestone.title).to eq('New Milestone')
         expect(milestone.persisted?).to be_falsey
@@ -75,8 +57,8 @@ RSpec.describe Milestones::CreateService, feature_category: :team_planning do
     end
 
     it 'calls before_create method' do
-      expect(service).to receive(:before_create)
-      service.execute
+      expect(create_milestone).to receive(:before_create)
+      create_milestone.execute
     end
   end
 

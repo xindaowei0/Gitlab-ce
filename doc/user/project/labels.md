@@ -37,7 +37,7 @@ Use three types of labels in GitLab:
 
 {{< history >}}
 
-- Real-time updates in the sidebar [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/241538) in GitLab 14.10 with a [feature flag](../../administration/feature_flags/_index.md) named `realtime_labels`, disabled by default.
+- Real-time updates in the sidebar [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/241538) in GitLab 14.10 with a [feature flag](../../administration/feature_flags.md) named `realtime_labels`, disabled by default.
 - Real-time updates in the sidebar [enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/357370#note_991987201) in GitLab 15.1.
 - Real-time updates in the sidebar [enabled by default](https://gitlab.com/gitlab-org/gitlab/-/issues/357370) in GitLab 15.5.
 - Real-time updates in the sidebar [generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/103199) in GitLab 15.6. Feature flag `realtime_labels` removed.
@@ -274,74 +274,6 @@ To delete a **group** label:
    - Next to the label you want to edit, select **Edit** ({{< icon name="pencil" >}}).
 
 1. Select **Delete**.
-
-## Archived labels
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/4233) in GitLab 18.3 [with a flag](../../administration/feature_flags/_index.md) named `labels_archive`. Disabled by default.
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
-This feature is available for testing, but not ready for production use.
-
-{{< /alert >}}
-
-You can archive labels that are no longer actively used but need to be preserved
-for historical perspective and search purposes.
-
-For example, you might archive
-release labels like `Q4-25` after a release is complete, keeping them available
-for searches while removing them from the label selection dropdown list.
-
-When you archive a label:
-
-- The label is hidden from the label selection dropdown list in issues, merge requests, and epics.
-- The label remains visible on existing issues, merge requests, and epics where it was previously assigned.
-- You can still search for the label and view historical data.
-- The label appears in a separate **Archived** tab on the **Labels** page.
-
-### Archive a label
-
-Prerequisites:
-
-- You must have at least the Planner role for the project or group.
-
-To archive a label:
-
-1. On the left sidebar, select **Search or go to** and find your project or group.
-1. Select **Manage > Labels**.
-1. Next to the label you want to archive, select **Edit** ({{< icon name="pencil" >}}).
-1. Select the **Archived** checkbox.
-1. Select **Save changes**.
-
-### View archived labels
-
-To view archived labels:
-
-1. On the left sidebar, select **Search or go to** and find your project or group.
-1. Select **Manage > Labels**.
-1. Go to the labels page for your project or group.
-1. Select the **Archived** tab.
-
-### Unarchive a label
-
-Prerequisites:
-
-- You must have at least the Planner role for the project or group.
-
-To unarchive a label:
-
-1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Manage > Labels**.
-1. Select the **Archived** tab.
-1. Next to the label you want to unarchive, select **Edit** ({{< icon name="pencil" >}}).
-1. Clear the **Archived** checkbox.
-1. Select Save changes.
 
 ## Promote a project label to a group label
 
@@ -620,7 +552,7 @@ To learn what happens when you sort by priority or label priority, see
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/408676) in GitLab 16.3 [with a flag](../../administration/feature_flags/_index.md) named `enforce_locked_labels_on_merge`. This feature is [beta](../../policy/development_stages_support.md). Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/408676) in GitLab 16.3 [with a flag](../../administration/feature_flags.md) named `enforce_locked_labels_on_merge`. This feature is [beta](../../policy/development_stages_support.md). Disabled by default.
 - Minimum role to lock labels [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) from Reporter to Planner in GitLab 17.7.
 
 {{< /history >}}
