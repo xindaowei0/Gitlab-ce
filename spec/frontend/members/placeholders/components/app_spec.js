@@ -2,12 +2,11 @@ import Vue, { nextTick } from 'vue';
 // eslint-disable-next-line no-restricted-imports
 import Vuex from 'vuex';
 import VueApollo from 'vue-apollo';
-import { GlTab, GlTabs, GlModal, GlAlert, GlSprintf } from '@gitlab/ui';
+import { GlTab, GlTabs, GlModal, GlAlert } from '@gitlab/ui';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import { mountExtended, shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import { stubComponent, RENDER_ALL_SLOTS_TEMPLATE } from 'helpers/stub_component';
 import PlaceholdersTabApp from '~/members/placeholders/components/app.vue';
-import BypassConfirmationMessage from '~/members/placeholders/components/bypass_confirmation_message.vue';
 import CsvUploadModal from '~/members/placeholders/components/csv_upload_modal.vue';
 import KeepAllAsPlaceholderModal from '~/members/placeholders/components/keep_all_as_placeholder_modal.vue';
 import FilteredSearchBar from '~/vue_shared/components/filtered_search_bar/filtered_search_bar_root.vue';
@@ -77,7 +76,6 @@ describe('PlaceholdersTabApp', () => {
       },
       mocks: { $toast },
       stubs: {
-        GlSprintf,
         GlTabs: stubComponent(GlTabs, {
           template: RENDER_ALL_SLOTS_TEMPLATE,
         }),
@@ -228,33 +226,6 @@ describe('PlaceholdersTabApp', () => {
     createComponent();
 
     expect(findAlert().exists()).toBe(true);
-    expect(findAlert().text()).toBe(
-      'Contribution and membership reassignment cannot be undone. Incorrect reassignment poses a security risk, so check carefully before you reassign.',
-    );
-  });
-
-  describe('when allowBypassPlaceholderConfirmation is passed', () => {
-    beforeEach(() => {
-      createComponent({
-        provide: { allowBypassPlaceholderConfirmation: 'group_owner' },
-      });
-    });
-
-    it('renders alert with message', () => {
-      expect(findAlert().findComponent(BypassConfirmationMessage).exists()).toBe(true);
-    });
-  });
-
-  describe('when allowBypassPlaceholderConfirmation is null', () => {
-    beforeEach(() => {
-      createComponent({
-        provide: { allowBypassPlaceholderConfirmation: null },
-      });
-    });
-
-    it('renders alert with message', () => {
-      expect(findAlert().findComponent(BypassConfirmationMessage).exists()).toBe(false);
-    });
   });
 
   it('renders tabs', () => {

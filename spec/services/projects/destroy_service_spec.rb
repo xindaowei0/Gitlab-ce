@@ -216,40 +216,6 @@ RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publi
         expect { destroy_project(project, user, {}) }.to change { model.count }.by(-records_count)
       end
     end
-
-    it 'deletes MergeRequest::CommitsMetadata records associated to project' do
-      another_project = create(:project, :repository)
-      create(:merge_request, source_project: another_project)
-
-      records_count = MergeRequest::CommitsMetadata.where(project_id: project.id).count
-
-      expect(records_count).not_to eq(0)
-
-      expect { destroy_project(project, user, {}) }
-        .to change { MergeRequest::CommitsMetadata.count }
-        .by(-records_count)
-
-      expect(MergeRequest::CommitsMetadata.count).not_to eq(0)
-    end
-
-    context 'when there are no MergeRequest::CommitsMetadata records associated to project' do
-      it 'does not delete MergeRequest::CommitsMetadata records' do
-        another_project = create(:project, :repository)
-
-        expect { destroy_project(another_project, user, {}) }
-          .not_to change { MergeRequest::CommitsMetadata.count }
-      end
-    end
-
-    context 'when merge_request_diff_commits_dedup is disabled' do
-      before do
-        stub_feature_flags(merge_request_diff_commits_dedup: false)
-      end
-
-      it 'does not delete MergeRequest::CommitsMetadata records' do
-        expect { destroy_project(project, user, {}) }.not_to change { MergeRequest::CommitsMetadata.count }
-      end
-    end
   end
 
   context 'deleting a project with merge request diffs' do
@@ -1008,62 +974,6 @@ RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publi
 
         expect { service.send(:delete_environments) }
           .to change { Environment.for_project(project).count }.from(3).to(0)
-      end
-    end
-  end
-
-  describe '#destroy_orphaned_ci_job_artifacts!' do
-    let(:service) { described_class.new(project, user) }
-
-    context 'when there are no orphaned job artifacts' do
-      let(:no_job_artifacts) { Ci::JobArtifact.none }
-
-      before do
-        allow(Ci::JobArtifact).to receive(:for_project).with(project).and_return(no_job_artifacts)
-      end
-
-      it 'returns early without performing any destroy operations' do
-        expect(no_job_artifacts).not_to receive(:begin_fast_destroy)
-        expect(no_job_artifacts).not_to receive(:finalize_fast_destroy)
-
-        service.send(:destroy_orphaned_ci_job_artifacts!)
-      end
-    end
-
-    context 'when there are orphaned job artifacts' do
-      let(:job) { create(:ci_build, project: project) }
-      let(:orphaned_job_artifact) { create(:ci_job_artifact, job: job, project: project) }
-
-      before do
-        orphaned_job_artifact.connection.transaction do
-          orphaned_job_artifact.connection.execute(<<~SQL)
-            SET session_replication_role = 'replica';
-          SQL
-
-          orphaned_job_artifact.update_column(:job_id, non_existing_record_id)
-
-          orphaned_job_artifact.connection.execute(<<~SQL)
-            SET session_replication_role = 'origin';
-          SQL
-        end
-      end
-
-      it 'destroys orphaned artifacts' do
-        expect { destroy_project(project, user) }.to change { Ci::JobArtifact.count }.by(-1)
-
-        expect(Ci::JobArtifact.exists?(orphaned_job_artifact.id)).to be_falsey
-      end
-
-      it 'logs that the artifacts have been destroyed' do
-        allow(Gitlab::AppLogger).to receive(:info) # Logged during artifact deletion
-
-        expect(Gitlab::AppLogger).to receive(:info).with(
-          class: described_class.name,
-          project_id: project.id,
-          message: 'Orphaned CI job artifacts deleted'
-        )
-
-        service.send(:destroy_orphaned_ci_job_artifacts!)
       end
     end
   end

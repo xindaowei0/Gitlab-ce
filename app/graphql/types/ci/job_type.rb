@@ -103,8 +103,6 @@ module Types
         description: 'Path to the ref.'
       field :retried, GraphQL::Types::Boolean, null: true,
         description: 'Indicates that the job has been retried.'
-      field :retry_path, GraphQL::Types::String, null: true,
-        description: 'Retry path of the job.'
       field :retryable, GraphQL::Types::Boolean, null: false,
         description: 'Indicates the job can be retried.'
       field :scheduled, GraphQL::Types::Boolean, null: false, method: :scheduled?,
@@ -242,13 +240,7 @@ module Types
       end
 
       def web_path
-        ::Gitlab::Routing.url_helpers.project_job_path(object.project, object) unless object.is_a?(::Ci::Bridge)
-      end
-
-      def retry_path
-        return unless retryable
-
-        ::Gitlab::Routing.url_helpers.retry_project_job_path(object.project, object)
+        ::Gitlab::Routing.url_helpers.project_job_path(object.project, object)
       end
 
       def play_path
@@ -264,16 +256,10 @@ module Types
       end
 
       def manual_variables
-        if object.try(:action?) && !object.is_a?(GenericCommitStatus)
-          BatchLoader::GraphQL.for(object.id).batch do |job_ids, loader|
-            variables_by_job_id = ::Ci::JobVariable.for_jobs(job_ids).group_by(&:job_id)
-
-            job_ids.each do |id|
-              loader.call(id, variables_by_job_id[id] || [])
-            end
-          end
+        if object.action? && object.respond_to?(:job_variables)
+          object.job_variables
         else
-          ::Ci::JobVariable.none
+          []
         end
       end
 

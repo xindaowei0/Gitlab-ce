@@ -2,20 +2,17 @@
 stage: Fulfillment
 group: Subscription Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Customers Portal is a comprehensive self-service hub for purchasing and managing GitLab subscriptions and billing.
+description: Payment and company details.
 title: The Customers Portal
 ---
 
-The Customers Portal is your comprehensive self-service hub for managing GitLab subscriptions and billing. You can purchase GitLab products, manage your subscriptions throughout the entire subscription lifecycle, view and pay invoices, and access your billing details and contact information.
-
-See the following pages for specific instructions on managing your subscription:
+For some management tasks for your subscription and account, such as purchasing additional seats or storage and viewing invoices, you use the Customers Portal. See the following pages for specific instructions on managing your subscription:
 
 - [GitLab SaaS subscription](gitlab_com/_index.md)
 - [GitLab Self-Managed subscription](self_managed/_index.md)
-- [Manage subscription](manage_subscription.md)
 
 If you made your purchase through an authorized reseller, you must contact them directly to make changes to your subscription.
-For more information, see [Customers that purchased through a reseller](#subscription-purchased-through-a-reseller).
+For more information, see [Customers that purchased through a reseller](#customers-that-purchased-through-a-reseller).
 
 ## Sign in to Customers Portal
 
@@ -97,48 +94,12 @@ To change the subscription contact:
 
 ### Add a billing account manager
 
-Billing account managers can view and edit subscriptions, payment methods, and account settings, as well as pay and download invoices.
+Billing account managers can view and manage subscriptions and billing account information in the Customers Portal.
 
 To add another billing account manager for your account:
 
 1. Ensure an account exists in the [Customers Portal](https://customers.gitlab.com/customers/sign_in) for the user you want to add.
-1. Sign in to the [Customers Portal](https://customers.gitlab.com/customers/sign_in).
-1. On the left sidebar, select **Billing account settings**.
-1. Scroll to the **Billing account managers** section.
-1. Select **Invite billing account manager**.
-1. Enter the email address of the user you want to add.
-1. Select **Invite**.
-
-The invited user receives an email with an invitation to the Customers Portal.
-The invitation is valid for seven days.
-If the user does not accept the invitation before it expires, you can send them a new invitation.
-You can have maximum 15 pending invitations at a time.
-
-### Remove a billing account manager
-
-You can remove billing account managers from your account at any time.
-After you remove a billing account manager, they no longer have access to view or edit your billing account information.
-
-To remove a billing account manager:
-
-1. Sign in to the [Customers Portal](https://customers.gitlab.com/customers/sign_in).
-1. On the left sidebar, select **Billing account settings**.
-1. Scroll to the **Billing account managers** section.
-1. In the list, next to the billing account manager you want to remove, select **Remove**.
-1. In the confirmation dialog, select **Remove** to confirm the action.
-
-### Revoke a billing account manager invitation
-
-You can revoke invitations that have not yet been accepted.
-Users that have been invited but have not yet accepted the invitation display the name **Awaiting user registration**.
-
-To revoke an invitation:
-
-1. Sign in to the [Customers Portal](https://customers.gitlab.com/customers/sign_in).
-1. On the left sidebar, select **Billing account settings**.
-1. Scroll to the **Billing account managers** section.
-1. In the list, next to the invited user with the **Awaiting user registration** name, select **Remove**.
-1. In the confirmation dialog, select **Remove** to revoke the invitation.
+1. [Create a ticket with the Support team](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=360000071293). Include any relevant material in your request.
 
 ### Change your billing contact
 
@@ -169,6 +130,18 @@ To change the billing contact:
      1. Enter the contact details.
      1. Select **Save changes**.
 
+### Troubleshooting your billing or subscription contact's name
+
+If the billing account manager's email is linked to contacts with different first or last names, you will be prompted to update the name.
+
+If you are the billing account manager, follow the instructions to [update your personal profile](#change-profile-owner-information).
+
+If you are not the billing account manager, notify them to update their personal profile.
+
+### Troubleshooting your subscription contact
+
+If the subscription contact is no longer a billing account manager, you will be prompted to select a new contact. Follow the instructions to [change your subscription contact](#change-your-subscription-contact).
+
 ## Change your payment method
 
 Purchases in the Customers Portal require a credit card on record as a payment method. You can add
@@ -194,10 +167,6 @@ method as the default:
 1. On the left sidebar, select **Billing account settings**.
 1. **Edit** the selected payment method and check the **Make default payment method** checkbox.
 1. Select **Save Changes**.
-
-### Delete a default payment method
-
-You cannot delete your default payment method directly through the Customers Portal. To delete a default payment method, [contact our Billing team](https://customers.gitlab.com/contact_us) for assistance.
 
 ## Pay for an invoice
 
@@ -245,24 +214,7 @@ To change the GitLab.com account linked to your Customers Portal profile:
 1. Under **Your GitLab.com account**, select **Change linked account**.
 1. Sign in to the [GitLab.com](https://gitlab.com/users/sign_in) account you want to link to the Customers Portal profile.
 
-## Tax ID for non-US customers
-
-A Tax ID is a unique number assigned by tax authorities to businesses registered for Value Added Tax (VAT), Goods and Services Tax (GST), or similar indirect taxes.
-
-Providing a valid Tax ID may reduce your tax burden by allowing us to apply reverse charge mechanisms instead of charging VAT/GST on your invoices. Without a valid Tax ID, we charge applicable VAT/GST rates based on your location.
-
-If your business isn't registered for indirect taxes (due to size thresholds or other reasons), we apply the standard VAT/GST rate according to local regulations.
-
-For detailed Tax ID formats by country and additional information, see our [complete Tax ID reference guide](https://handbook.gitlab.com/handbook/finance/tax/#frequently-asked-questions---tax-id-for-non-us-customers).
-
-## Troubleshooting
-
-If you encounter issues or have questions about your GitLab subscription,
-visit the [Contact us](https://customers.gitlab.com/contact_us) page.
-This page lists resources, services, and contact options of the sales, billing, and support teams,
-which ensures quick access to the right help.
-
-### Subscription purchased through a reseller
+## Customers that purchased through a reseller
 
 If you purchased a subscription through an authorized reseller (including GCP and AWS marketplaces), you have access to the Customers Portal to:
 
@@ -283,16 +235,7 @@ After your subscription order is processed, you will receive several emails:
 - A "Welcome to the Customers Portal" email, including instructions on how to sign in.
 - A purchase confirmation email with instructions on how to provision access.
 
-### Billing and subscription contact's names don't match
+## Get support
 
-If the billing account manager's email is linked to contacts with different first or last names,
-you will be prompted to update the name.
-
-If you are the billing account manager, follow the instructions to [update your personal profile](#change-profile-owner-information).
-
-If you are not the billing account manager, notify them to update their personal profile.
-
-### Subscription contact is no longer account manager
-
-If the subscription contact is no longer a billing account manager, you will be prompted to select a new contact.
-Follow the instructions to [change your subscription contact](#change-your-subscription-contact).
+If you encounter issues or have questions about your GitLab subscription, visit the [Contact us](https://customers.gitlab.com/contact_us) page.
+This page lists resources, services, and contact options of the sales, billing, and support teams, ensuring quick access to the right help.

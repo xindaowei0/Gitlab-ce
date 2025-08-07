@@ -54,9 +54,7 @@ module Glql
     end
 
     def logs
-      graphql_logs = super.presence || [{}]
-
-      graphql_logs.map do |log|
+      super.map do |log|
         log.merge(
           glql_referer: request.headers["Referer"],
           glql_query_sha: query_sha
@@ -67,8 +65,7 @@ module Glql
     def check_rate_limit
       return unless Gitlab::ApplicationRateLimiter.peek(:glql, scope: query_sha)
 
-      raise GlqlQueryLockedError,
-        'Query temporarily blocked due to repeated timeouts. Please try again later or narrow your search scope.'
+      raise GlqlQueryLockedError, 'Query execution is locked due to repeated failures.'
     end
 
     def increment_rate_limit_counter

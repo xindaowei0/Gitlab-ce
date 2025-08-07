@@ -5,11 +5,10 @@ graphql-verify:
     - .default-retry
     - .ruby-cache
     - .default-before_script
+    - .failure_category_after_script
     - .graphql:rules:graphql-verify
   stage: test
-  needs:
-    - job: cache:ruby-gems
-      optional: true
+  needs: []
   script:
     - |
       function graphql_verify() {

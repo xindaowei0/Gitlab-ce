@@ -12,12 +12,9 @@ title: Project-level CI/CD variables API
 
 {{< /details >}}
 
-Use this API to interact with [CI/CD variables](../ci/variables/_index.md#for-a-project) for a project.
-
 ## List project variables
 
-Get list of a project's variables. Use the `page` and `per_page` [pagination](rest/_index.md#offset-based-pagination)
-parameters to control the pagination of results.
+Get list of a project's variables.
 
 ```plaintext
 GET /projects/:id/variables

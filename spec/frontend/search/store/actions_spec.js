@@ -260,7 +260,6 @@ describe('Global Search Store Actions', () => {
       let originalGon;
       let commit;
       let fetchSidebarCountSpy;
-      let modifySearchQuerySpy;
 
       beforeEach(() => {
         originalGon = window.gon;
@@ -269,10 +268,6 @@ describe('Global Search Store Actions', () => {
         fetchSidebarCountSpy = jest
           .spyOn(actions, 'fetchSidebarCount')
           .mockImplementation(() => Promise.resolve());
-
-        modifySearchQuerySpy = jest
-          .spyOn(storeUtils, 'modifySearchQuery')
-          .mockReturnValue('mocked-clean-url');
 
         window.gon = { features: {} };
         storeUtils.isSidebarDirty = jest.fn().mockReturnValue(false);
@@ -288,7 +283,6 @@ describe('Global Search Store Actions', () => {
       afterEach(() => {
         window.gon = originalGon;
         fetchSidebarCountSpy.mockRestore();
-        modifySearchQuerySpy.mockRestore();
       });
 
       describe('when only "page" attribute changes', () => {
@@ -565,7 +559,7 @@ describe('Global Search Store Actions', () => {
     it('should not request anything', async () => {
       await testAction({ action: actions.fetchSidebarCount, state, expectedMutations: [] });
 
-      expect(mock.history.get).toHaveLength(0);
+      expect(mock.history.get.length).toBe(0);
     });
   });
 

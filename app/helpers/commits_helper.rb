@@ -69,6 +69,12 @@ module CommitsHelper
     crumbs.html_safe
   end
 
+  # Return Project default branch, if it present in array
+  # Else - first branch in array (mb last actual branch)
+  def commit_default_branch(project, branches)
+    branches.include?(project.default_branch) ? branches.delete(project.default_branch) : branches.pop
+  end
+
   # Returns a link formatted as a commit branch link
   def commit_branch_link(url, text)
     gl_badge_tag(text, { variant: :info, icon: 'branch' }, { href: url, class: 'gl-font-monospace gl-mb-1' })
@@ -115,17 +121,6 @@ module CommitsHelper
 
     render Pajamas::ButtonComponent.new(href: url, button_options: { title: tooltip, class: 'has-tooltip btn-icon', data: { container: 'body' } }) do
       sprite_icon('folder-open')
-    end
-  end
-
-  def path_to_browse_file_or_directory(project, ref, path)
-    return project_tree_path(project, ref) if path.blank?
-
-    path_to_item = tree_join(ref, path)
-    if commit_blob.present?
-      project_blob_path(project, path_to_item)
-    else
-      project_tree_path(project, path_to_item)
     end
   end
 

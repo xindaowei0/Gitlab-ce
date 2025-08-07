@@ -1,7 +1,7 @@
 ---
 stage: none
 group: unassigned
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Running tests that require special setup
 ---
 
@@ -54,7 +54,7 @@ If you need to run Jenkins manually outside of the tests, refer to the README fo
 If Jenkins Docker container exits without providing any information in the logs, try increasing the memory used by
 the Docker Engine.
 
-## Gitaly Cluster (Praefect) tests
+## Gitaly Cluster tests
 
 The tests tagged `:gitaly_ha` are orchestrated tests that can only be run against a set of Docker containers as configured and started by [the `Test::Integration::GitalyCluster` GitLab QA scenario](https://gitlab.com/gitlab-org/gitlab-qa/-/blob/master/docs/what_tests_can_be_run.md#testintegrationgitalycluster-ceeefull-image-address).
 

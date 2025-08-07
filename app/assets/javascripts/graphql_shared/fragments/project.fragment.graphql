@@ -32,7 +32,6 @@ fragment Project on Project {
   userPermissions {
     removeProject
     viewEditPage
-    adminAllResources @gl_introduced(version: "18.3.0")
   }
   maxAccessLevel {
     integerValue
@@ -46,5 +45,6 @@ fragment Project on Project {
     }
   }
   markedForDeletionOn
+  isAdjournedDeletionEnabled
   permanentDeletionDate
 }

@@ -3,7 +3,6 @@ stage: Tenant Scale
 group: Organizations
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Use a project as a Go package
-description: Go modules and import calls.
 ---
 
 {{< details >}}
@@ -118,14 +117,20 @@ Follow [`golang/go#26232`](https://github.com/golang/go/issues/26232) for detail
 ### Workaround: use `.git` in the module name
 
 There is a way to skip `go get` request and force Go to use a Git authentication
-directly, but it requires a modification of the module name. [From Go documentation](https://go.dev/ref/mod#vcs-find):
+directly, but it requires a modification of the module name.
 
-> If the module path has a VCS qualifier (one of `.bzr`, `.fossil`, `.git`, `.hg`, `.svn`)
+<!-- markdownlint-disable proper-names -->
+
+> If the module path has a VCS qualifier (one of .bzr, .fossil, .git, .hg, .svn)
 > at the end of a path component, the go command will use everything up to that
 > path qualifier as the repository URL. For example, for the module
-> `example.com/foo.git/bar`, the go command downloads the repository
-> at `example.com/foo.git` using Git, expecting to find the module
+> example.com/foo.git/bar, the go command downloads the repository
+> at example.com/foo.git using git, expecting to find the module
 > in the bar subdirectory.
+
+<!-- markdownlint-enable proper-names -->
+
+[From Go documentation](https://go.dev/ref/mod#vcs-find)
 
 1. Go to `go.mod` of the Go module in a private subgroup.
 1. Add `.git` to the module name.
