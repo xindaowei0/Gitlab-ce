@@ -12,7 +12,6 @@ title: GitLab Duo model selection
 - Add-on: GitLab Duo Core, Pro or Enterprise
 - Offering: GitLab.com
 - Status: Private beta
-- Available on GitLab Duo with self-hosted models: Not supported
 
 {{< /details >}}
 

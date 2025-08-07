@@ -53,7 +53,7 @@ PATH
       minitest (~> 5.11.0)
       mutex_m (~> 0.3)
       parallel (~> 1.19)
-      pg (~> 1.6.1)
+      pg (~> 1.5.6)
       rack (~> 2.2.9)
       rainbow (~> 3.0)
       rexml (~> 3.4.0)
@@ -210,7 +210,7 @@ GEM
       nkf
       rexml
     RedCloth (4.3.4)
-    acme-client (2.0.23)
+    acme-client (2.0.22)
       base64 (~> 0.2)
       faraday (>= 1.0, < 3.0.0)
       faraday-retry (>= 1.0, < 3.0.0)
@@ -600,7 +600,7 @@ GEM
     factory_bot_rails (6.5.0)
       factory_bot (~> 6.5)
       railties (>= 6.1.0)
-    faraday (2.13.4)
+    faraday (2.13.3)
       faraday-net_http (>= 2.0, < 3.5)
       json
       logger
@@ -723,7 +723,7 @@ GEM
       terminal-table (>= 1.5.1)
     gitlab-chronic (0.10.6)
       numerizer (~> 0.2)
-    gitlab-cloud-connector (1.24.0)
+    gitlab-cloud-connector (1.23.0)
       activesupport (~> 7.0)
       jwt (~> 2.9)
     gitlab-crystalball (1.1.1)
@@ -821,7 +821,7 @@ GEM
       i18n (>= 0.7)
       multi_json
       request_store (>= 1.0)
-    google-apis-androidpublisher_v3 (0.84.0)
+    google-apis-androidpublisher_v3 (0.83.0)
       google-apis-core (>= 0.15.0, < 2.a)
     google-apis-bigquery_v2 (0.90.0)
       google-apis-core (>= 0.15.0, < 2.a)
@@ -831,8 +831,8 @@ GEM
       google-apis-core (>= 0.9.1, < 2.a)
     google-apis-compute_v1 (0.125.0)
       google-apis-core (>= 0.15.0, < 2.a)
-    google-apis-container_v1 (0.100.0)
-      google-apis-core (>= 0.15.0, < 2.a)
+    google-apis-container_v1 (0.43.0)
+      google-apis-core (>= 0.9.1, < 2.a)
     google-apis-container_v1beta1 (0.43.0)
       google-apis-core (>= 0.9.1, < 2.a)
     google-apis-core (0.18.0)
@@ -845,7 +845,7 @@ GEM
       retriable (>= 2.0, < 4.a)
     google-apis-dns_v1 (0.36.0)
       google-apis-core (>= 0.11.0, < 2.a)
-    google-apis-iam_v1 (0.73.0)
+    google-apis-iam_v1 (0.72.0)
       google-apis-core (>= 0.15.0, < 2.a)
     google-apis-iamcredentials_v1 (0.15.0)
       google-apis-core (>= 0.9.0, < 2.a)
@@ -1079,7 +1079,7 @@ GEM
       pg (>= 0.18.1)
     jsonpath (1.1.2)
       multi_json
-    jwt (2.10.2)
+    jwt (2.9.3)
       base64
     kaminari (1.2.2)
       activesupport (>= 4.1.0)
@@ -1451,7 +1451,7 @@ GEM
       activerecord (>= 6.1)
       request_store (~> 1.4)
     parallel (1.27.0)
-    parser (3.3.9.0)
+    parser (3.3.8.0)
       ast (~> 2.4.1)
       racc
     parslet (1.8.2)
@@ -1460,7 +1460,7 @@ GEM
     pdf-core (0.10.0)
     peek (1.1.0)
       railties (>= 4.0.0)
-    pg (1.6.1)
+    pg (1.5.9)
     pg_query (6.1.0)
       google-protobuf (>= 3.25.3)
     plist (3.7.0)
@@ -1514,7 +1514,7 @@ GEM
       date
       stringio
     public_suffix (6.0.1)
-    puma (6.6.1)
+    puma (6.6.0)
       nio4r (~> 2.0)
     pyu-ruby-sasl (0.0.3.3)
     raabro (1.4.0)
@@ -2150,7 +2150,7 @@ DEPENDENCIES
   gitlab-active-context!
   gitlab-backup-cli!
   gitlab-chronic (~> 0.10.5)
-  gitlab-cloud-connector (~> 1.24)
+  gitlab-cloud-connector (~> 1.23)
   gitlab-crystalball (~> 1.1.0)
   gitlab-dangerfiles (~> 4.9.0)
   gitlab-duo-workflow-service-client (~> 0.2)!
@@ -2180,14 +2180,14 @@ DEPENDENCIES
   gitlab_omniauth-ldap (~> 2.2.0)
   gitlab_quality-test_tooling (~> 2.10.0)
   gon (~> 6.4.0)
-  google-apis-androidpublisher_v3 (~> 0.84.0)
+  google-apis-androidpublisher_v3 (~> 0.83.0)
   google-apis-cloudbilling_v1 (~> 0.22.0)
   google-apis-cloudresourcemanager_v1 (~> 0.31.0)
   google-apis-compute_v1 (~> 0.125.0)
-  google-apis-container_v1 (~> 0.100.0)
+  google-apis-container_v1 (~> 0.43.0)
   google-apis-container_v1beta1 (~> 0.43.0)
   google-apis-core (~> 0.18.0, >= 0.18.0)
-  google-apis-iam_v1 (~> 0.73.0)
+  google-apis-iam_v1 (~> 0.72.0)
   google-apis-serviceusage_v1 (~> 0.28.0)
   google-apis-sqladmin_v1beta4 (~> 0.41.0)
   google-apis-storage_v1 (~> 0.29)
@@ -2230,7 +2230,7 @@ DEPENDENCIES
   json (~> 2.13.0)
   json_schemer (~> 2.3.0)
   jsonb_accessor (~> 1.4)
-  jwt (~> 2.10.0)
+  jwt (~> 2.9.3)
   kaminari (~> 1.2.2)
   knapsack (~> 4.0.0)
   kramdown (~> 2.5.0)
@@ -2310,10 +2310,10 @@ DEPENDENCIES
   pact (~> 1.64)
   paper_trail (~> 16.0)
   parallel (~> 1.19)
-  parser (= 3.3.9.0)
+  parser (= 3.3.8.0)
   parslet (~> 1.8)
   peek (~> 1.1)
-  pg (~> 1.6.1)
+  pg (~> 1.5.6)
   pg_query (~> 6.1.0)
   png_quantizator (~> 0.2.1)
   prawn
@@ -2323,7 +2323,7 @@ DEPENDENCIES
   pry-byebug
   pry-rails (~> 0.3.9)
   pry-shell (~> 0.6.4)
-  puma (= 6.6.1)
+  puma (= 6.6.0)
   rack (~> 2.2.9)
   rack-attack (~> 6.7.0)
   rack-cors (~> 2.0.1)

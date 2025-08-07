@@ -2,14 +2,15 @@
 
 require 'spec_helper'
 
-RSpec.describe 'Edit group settings', :with_current_organization, feature_category: :groups_and_projects do
+RSpec.describe 'Edit group settings', feature_category: :groups_and_projects do
   include Spec::Support::Helpers::ModalHelpers
   include Features::WebIdeSpecHelpers
 
-  let_it_be(:user) { create(:user, organization: current_organization) }
-  let_it_be_with_reload(:group) { create(:group, path: 'foo', owners: [user]) }
+  let(:user)  { create(:user) }
+  let(:group) { create(:group, path: 'foo') }
 
   before do
+    group.add_owner(user)
     sign_in(user)
   end
 
@@ -128,35 +129,15 @@ RSpec.describe 'Edit group settings', :with_current_organization, feature_catego
     it 'has a root URL label for top-level group' do
       visit edit_group_path(group)
 
-      expect(find(:css, '.group-root-path').text).to eq(unscoped_root_url)
+      expect(find(:css, '.group-root-path').text).to eq(root_url)
     end
 
-    context 'with scoped paths' do
-      before do
-        allow(current_organization).to receive(:scoped_paths?).and_return(true)
-      end
+    it 'has a parent group URL label for a subgroup group' do
+      subgroup = create(:group, parent: group)
 
-      it 'has a parent group URL label for a subgroup group' do
-        subgroup = create(:group, parent: group)
+      visit edit_group_path(subgroup)
 
-        visit edit_group_path(subgroup)
-
-        expect(find(:css, '.group-root-path').text).to eq(group_url(subgroup.parent) + '/')
-      end
-    end
-
-    context 'without scoped paths' do
-      before do
-        allow(current_organization).to receive(:scoped_paths?).and_return(false)
-      end
-
-      it 'has a parent group URL label for a subgroup group' do
-        subgroup = create(:group, parent: group)
-
-        visit edit_group_path(subgroup)
-
-        expect(find(:css, '.group-root-path').text).to eq(group_url(subgroup.parent) + '/')
-      end
+      expect(find(:css, '.group-root-path').text).to eq(group_url(subgroup.parent) + '/')
     end
   end
 
@@ -267,6 +248,8 @@ RSpec.describe 'Edit group settings', :with_current_organization, feature_catego
   end
 
   describe 'group README', :js do
+    let_it_be(:group) { create(:group) }
+
     context 'with gitlab-profile project and README.md' do
       let_it_be(:project) { create(:project, :readme, namespace: group) }
 
@@ -326,64 +309,48 @@ RSpec.describe 'Edit group settings', :with_current_organization, feature_catego
   end
 
   describe 'archive', :js do
-    let_it_be_with_reload(:ancestor) { group }
-    let_it_be_with_reload(:subgroup) { create(:group, parent: ancestor) }
+    let(:parent) { group }
+    let(:subgroup) { create(:group, parent: group) }
 
-    shared_examples 'does not render archive settings when `archive_group` flag is disabled' do
-      before do
-        stub_feature_flags(archive_group: false)
-
-        visit edit_group_path(subgroup)
-      end
-
-      specify { expect(page).not_to have_button(s_('GroupProjectArchiveSettings|Archive')) }
-      specify { expect(page).not_to have_button(s_('GroupProjectUnarchiveSettings|Unarchive')) }
-    end
-
-    context 'when group is archived',
-      skip: 'Returns a 404 in CE due to a bug: https://gitlab.com/gitlab-org/gitlab/-/issues/558811' do
+    context 'when group is archived' do
       before do
         subgroup.archive
 
         visit edit_group_path(subgroup)
       end
 
-      it 'can unarchive group', :aggregate_failures do
-        click_button s_('GroupProjectUnarchiveSettings|Unarchive')
-
-        expect(page).to have_current_path(group_path(subgroup))
-        expect(subgroup.reload.archived).to be(false)
-      end
-
-      it_behaves_like 'does not render archive settings when `archive_group` flag is disabled'
+      specify { expect(page).not_to have_button(_('Archive')) }
     end
 
-    context 'when ancestor is archived' do
+    context 'when parent is archived' do
       before do
-        ancestor.archive
+        parent.archive
 
         visit edit_group_path(subgroup)
       end
 
-      it 'cannot archive or unarchive group', :aggregate_failures do
-        expect(page).not_to have_button(s_('GroupProjectArchiveSettings|Archive'))
-        expect(page).not_to have_button(s_('GroupProjectUnarchiveSettings|Unarchive'))
-      end
+      specify { expect(page).not_to have_button(_('Archive')) }
     end
 
     context 'when group and parent is not archived' do
-      before do
+      it 'can archive group' do
         visit edit_group_path(subgroup)
-      end
 
-      it 'can archive group', :aggregate_failures do
-        click_button s_('GroupProjectArchiveSettings|Archive')
+        click_button _('Archive')
 
         expect(page).to have_current_path(group_path(subgroup))
         expect(subgroup.reload.archived).to be(true)
       end
 
-      it_behaves_like 'does not render archive settings when `archive_group` flag is disabled'
+      context 'when `archive_group` flag is disabled' do
+        before do
+          stub_feature_flags(archive_group: false)
+
+          visit edit_group_path(subgroup)
+        end
+
+        specify { expect(page).not_to have_button(_('Archive')) }
+      end
     end
   end
 
@@ -418,7 +385,7 @@ RSpec.describe 'Edit group settings', :with_current_organization, feature_catego
   end
 
   describe 'update pages access control' do
-    let_it_be(:group) { create(:group, owners: [user]) }
+    let_it_be(:group) { create(:group) }
     let_it_be(:project) { create(:project, :pages_published, namespace: group, pages_access_level: ProjectFeature::PUBLIC) }
 
     before do

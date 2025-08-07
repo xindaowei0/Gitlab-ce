@@ -243,7 +243,6 @@ class Project < ApplicationRecord
   has_one :jenkins_integration, class_name: 'Integrations::Jenkins'
   has_one :jira_integration, class_name: 'Integrations::Jira'
   has_one :jira_cloud_app_integration, class_name: 'Integrations::JiraCloudApp'
-  has_one :linear_integration, class_name: 'Integrations::Linear'
   has_one :mattermost_integration, class_name: 'Integrations::Mattermost'
   has_one :mattermost_slash_commands_integration, class_name: 'Integrations::MattermostSlashCommands'
   has_one :matrix_integration, class_name: 'Integrations::Matrix'
@@ -647,7 +646,7 @@ class Project < ApplicationRecord
   validates :star_count, numericality: { greater_than_or_equal_to: 0 }
   validate :check_personal_projects_limit, on: :create
   validate :check_repository_path_availability, on: :update, if: ->(project) { project.renamed? }
-  validate :visibility_level_allowed_by_namespace, if: :should_validate_visibility_level?
+  validate :visibility_level_allowed_by_group, if: :should_validate_visibility_level?
   validate :visibility_level_allowed_as_fork, if: :should_validate_visibility_level?
   validate :validate_pages_https_only, if: -> { changes.has_key?(:pages_https_only) }
   validate :changing_shared_runners_enabled_is_allowed
@@ -867,6 +866,10 @@ class Project < ApplicationRecord
     joins("INNER JOIN routes rs ON rs.source_id = projects.id AND rs.source_type = 'Project'")
       .where('rs.path LIKE ?', "#{sanitize_sql_like(path)}/%")
       .allow_cross_joins_across_databases(url: 'https://gitlab.com/gitlab-org/gitlab/-/issues/421843')
+  end
+  scope :inside_path_preloaded, ->(path) do
+    preload(:topics, :project_topics, :route)
+      .inside_path(path)
   end
 
   scope :with_jira_installation, ->(installation_id) do
@@ -1827,14 +1830,12 @@ class Project < ApplicationRecord
     new_record? || changes.has_key?(:visibility_level)
   end
 
-  def visibility_level_allowed_by_namespace
-    return if visibility_level_allowed_by_namespace?
+  def visibility_level_allowed_by_group
+    return if visibility_level_allowed_by_group?
 
     level_name = Gitlab::VisibilityLevel.level_name(self.visibility_level).downcase
-    # Use group visibility level directly when available to avoid stale association issues
-    namespace_visibility = group ? group.visibility_level : namespace.visibility_level
-    namespace_level_name = Gitlab::VisibilityLevel.level_name(namespace_visibility).downcase
-    self.errors.add(:visibility_level, _("%{level_name} is not allowed in a %{namespace_level_name} namespace.") % { level_name: level_name, namespace_level_name: namespace_level_name })
+    group_level_name = Gitlab::VisibilityLevel.level_name(self.group.visibility_level).downcase
+    self.errors.add(:visibility_level, _("%{level_name} is not allowed in a %{group_level_name} group.") % { level_name: level_name, group_level_name: group_level_name })
   end
 
   def visibility_level_allowed_as_fork
@@ -2509,17 +2510,14 @@ class Project < ApplicationRecord
     level <= original_project.visibility_level
   end
 
-  def visibility_level_allowed_by_namespace?(level = self.visibility_level)
-    return true unless group || namespace
-    return level <= group.visibility_level if group
+  def visibility_level_allowed_by_group?(level = self.visibility_level)
+    return true unless group
 
-    return true unless Feature.enabled?(:user_namespace_allowed_visibility, namespace)
-
-    level <= namespace.visibility_level
+    level <= group.visibility_level
   end
 
   def visibility_level_allowed?(level = self.visibility_level)
-    visibility_level_allowed_as_fork?(level) && visibility_level_allowed_by_namespace?(level)
+    visibility_level_allowed_as_fork?(level) && visibility_level_allowed_by_group?(level)
   end
 
   def runners_token
@@ -2733,7 +2731,6 @@ class Project < ApplicationRecord
     end
   end
 
-  # rubocop: disable Metrics/AbcSize -- TODO: Method size will be reduced in follow-up MR, see https://gitlab.com/gitlab-org/gitlab/-/merge_requests/199182#note_2655958320
   def predefined_project_variables
     strong_memoize(:predefined_project_variables) do
       Gitlab::Ci::Variables::Collection.new
@@ -2742,7 +2739,6 @@ class Project < ApplicationRecord
         .append(key: 'CI_PROJECT_NAME', value: path)
         .append(key: 'CI_PROJECT_TITLE', value: title)
         .append(key: 'CI_PROJECT_DESCRIPTION', value: description)
-        .append(key: 'CI_PROJECT_TOPICS', value: topic_list.first(20).join(',').downcase)
         .append(key: 'CI_PROJECT_PATH', value: full_path)
         .append(key: 'CI_PROJECT_PATH_SLUG', value: full_path_slug)
         .append(key: 'CI_PROJECT_NAMESPACE', value: namespace.full_path)
@@ -2758,7 +2754,6 @@ class Project < ApplicationRecord
         .append(key: 'CI_CONFIG_PATH', value: ci_config_path_or_default)
     end
   end
-  # rubocop: enable Metrics/AbcSize
 
   def predefined_ci_server_variables
     Gitlab::Ci::Variables::Collection.new
@@ -3271,8 +3266,6 @@ class Project < ApplicationRecord
     ids
   end
 
-  # TODO: remove this with the rollout of
-  # https://gitlab.com/gitlab-org/gitlab/-/issues/558119
   def package_already_taken?(package_name, package_version, package_type:)
     Packages::Package.with_name(package_name)
       .with_version(package_version)

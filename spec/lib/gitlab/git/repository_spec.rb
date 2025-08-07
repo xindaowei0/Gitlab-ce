@@ -1727,35 +1727,6 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
     end
   end
 
-  describe '#diff_blobs_with_raw_info' do
-    let(:gitaly_diff_client) { double('Gitlab::GitalyClient::DiffService') }
-    let(:changed_paths) do
-      [
-        Gitaly::ChangedPaths.new(
-          path: '/README',
-          status: :ADDED,
-          old_mode: 0,
-          new_mode: 33188,
-          old_blob_id: "0000000000000000000000000000000000000000",
-          new_blob_id: "ec4cf24cd106b6483345b92f2195491b6d852890"
-        )
-      ]
-    end
-
-    before do
-      allow(repository).to receive(:gitaly_diff_client).and_return(gitaly_diff_client)
-      allow(gitaly_diff_client).to receive(:diff_blobs_with_raw_info)
-
-      repository.diff_blobs_with_raw_info(changed_paths)
-    end
-
-    it 'passes the values to the diff client' do
-      expect(gitaly_diff_client)
-        .to have_received(:diff_blobs_with_raw_info)
-        .with(changed_paths)
-    end
-  end
-
   describe '#diff_stats' do
     let(:left_commit_id) { 'feature' }
     let(:right_commit_id) { 'master' }

@@ -11,13 +11,12 @@ title: GitLab Duo Agent Platform
 - Add-on: GitLab Duo Core, Pro, or Enterprise
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
 - Status: Beta
-- Available on GitLab Duo with self-hosted models: Not supported
 
 {{< /details >}}
 
 {{< history >}}
 
-- Introduced as [a beta](../../policy/development_stages_support.md) in GitLab 18.2.
+- Introduced as [a beta](../../policy/development_stages_support.md) in GitLab 18.2. 
 
 {{< /history >}}
 

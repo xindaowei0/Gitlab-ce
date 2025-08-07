@@ -1302,19 +1302,12 @@ class MergeRequest < ApplicationRecord
     merge_request_diff.persisted? || create_merge_request_diff
   end
 
-  def create_merge_request_diff(preload_gitaly: false)
+  def create_merge_request_diff
     fetch_ref!
 
     # n+1: https://gitlab.com/gitlab-org/gitlab/-/issues/19377
     Gitlab::GitalyClient.allow_n_plus_1_calls do
-      if preload_gitaly
-        new_diff = merge_request_diffs.build
-        new_diff.preload_gitaly_data
-        new_diff.save!
-      else
-        merge_request_diffs.create!
-      end
-
+      merge_request_diffs.create!
       reload_merge_request_diff
     end
   end
@@ -2001,11 +1994,7 @@ class MergeRequest < ApplicationRecord
   end
 
   def has_test_reports?
-    if Feature.enabled?(:show_child_reports_in_mr_page, project)
-      !!diff_head_pipeline&.has_test_reports?
-    else
-      diff_head_pipeline&.has_reports?(Ci::JobArtifact.of_report_type(:test))
-    end
+    diff_head_pipeline&.has_reports?(Ci::JobArtifact.of_report_type(:test))
   end
 
   # rubocop: disable Metrics/AbcSize -- Despite being long, this method is quite straightforward. Splitting it in smaller chunks would likely reduce readability.

@@ -12,7 +12,6 @@ title: Agent flows
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
 - Status: Beta
 - LLM: Anthropic [Claude Sonnet 4](https://www.anthropic.com/claude/sonnet)
-- Available on GitLab Duo with self-hosted models: Not supported
 
 {{< /details >}}
 

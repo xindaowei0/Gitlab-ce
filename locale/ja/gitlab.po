@@ -14,7 +14,7 @@ msgstr ""
 "X-Crowdin-Language: ja\n"
 "X-Crowdin-File: /master/locale/gitlab.pot\n"
 "X-Crowdin-File-ID: 16\n"
-"PO-Revision-Date: 2025-08-05 11:02\n"
+"PO-Revision-Date: 2025-07-23 10:59\n"
 
 msgid " %{start} to %{end}"
 msgstr "%{start}から%{end}まで"
@@ -344,21 +344,21 @@ msgid "%d month"
 msgid_plural "%d months"
 msgstr[0] "%dヶ月"
 
-msgid "%d more assignee"
-msgid_plural "%d more assignees"
-msgstr[0] ""
-
 msgid "%d more comment"
 msgid_plural "%d more comments"
 msgstr[0] "%d個以上のコメント"
 
 msgid "%d open thread"
 msgid_plural "%d open threads"
-msgstr[0] "%d件のオープンスレッド"
+msgstr[0] ""
 
 msgid "%d option"
 msgid_plural "%d options"
 msgstr[0] "%d個のオプション"
+
+msgid "%d package"
+msgid_plural "%d packages"
+msgstr[0] "%d件のパッケージ"
 
 msgid "%d pending comment"
 msgid_plural "%d pending comments"
@@ -435,6 +435,10 @@ msgstr[0] "イメージ名ごとに%d個のタグ"
 msgid "%d template found"
 msgid_plural "%d templates found"
 msgstr[0] "%d個のテンプレートが見つかりました"
+
+msgid "%d version"
+msgid_plural "%d versions"
+msgstr[0] "%dバージョン"
 
 msgid "%d vulnerability"
 msgid_plural "%d vulnerabilities"
@@ -801,7 +805,7 @@ msgid "%{failures} of %{total} failed"
 msgstr "%{total} 件中%{failures} 件が失敗しました"
 
 msgid "%{feedbackStart}Leave feedback%{feedbackEnd} | %{docStart}Documentation%{docEnd}"
-msgstr "%{feedbackStart}フィードバックを残す%{feedbackEnd} | %{docStart}ドキュメント%{docEnd}"
+msgstr ""
 
 msgid "%{filePath} deleted"
 msgstr "%{filePath}が削除されました"
@@ -1028,7 +1032,7 @@ msgid "%{listToShow}, and %{awardsListLength} more"
 msgstr "%{listToShow}とその他%{awardsListLength}件"
 
 msgid "%{list} list help popover"
-msgstr "%{list}リストのヘルプポップオーバー"
+msgstr ""
 
 msgid "%{locker} has a lock on \"%{path}\". %{additionalPhrase}"
 msgstr "%{locker}が「%{path}」をロックしています。%{additionalPhrase}"
@@ -1428,7 +1432,7 @@ msgid "%{title} webhook (for example, `%{example}`)."
 msgstr "%{title} webhook (たとえば、「%{example}」)"
 
 msgid "%{title}: %{exceptions}"
-msgstr "%{title}: %{exceptions}"
+msgstr ""
 
 msgid "%{tooltipText} image"
 msgstr "%{tooltipText}イメージ"
@@ -1548,7 +1552,7 @@ msgid "'%{template_name}' is unknown or invalid"
 msgstr "「%{template_name}」は不明、または無効です"
 
 msgid "'%{type}' command '%{command}' must specify a 'component'"
-msgstr "'%{type}' コマンド '%{command}' は 'component'の指定が必要"
+msgstr ""
 
 msgid "'%{value}' days of inactivity must be greater than or equal to 90"
 msgstr "'%{value}'の非アクティブ日数は90以上でなければなりません"
@@ -1581,9 +1585,6 @@ msgid "'allow: %{allow}' must be a string"
 msgstr "'allow: %{allow}' は文字列でなければなりません"
 
 msgid "'attributes' for component '%{component_name}' must be a Hash"
-msgstr ""
-
-msgid "'attributes' in component '%{component}' must be a Hash"
 msgstr ""
 
 msgid "'command' must be a Hash"
@@ -1624,7 +1625,7 @@ msgid_plural "(%d closed)"
 msgstr[0] "(%d 個のクローズ)"
 
 msgid "(%{count}) %{exceptions}"
-msgstr "(%{count}) %{exceptions}"
+msgstr ""
 
 msgid "(%{mrCount} merged)"
 msgstr "(%{mrCount} 個のマージ済み)"
@@ -1634,6 +1635,9 @@ msgstr "(%{value}) はすでに使用されています"
 
 msgid "(+%{count}&nbsp;rules)"
 msgstr "(+%{count}ルール)"
+
+msgid "(Copy)"
+msgstr "(コピー)"
 
 msgid "(Limited to %{quota} compute minutes per month)"
 msgstr "(1か月あたりのコンピューティング時間は%{quota}に制限されています)"
@@ -1918,8 +1922,8 @@ msgstr "コントリビュート 20-29 件"
 msgid "2FA"
 msgstr "2FA"
 
-msgid "2FADevice|Registered on"
-msgstr ""
+msgid "2FADevice|Registered On"
+msgstr "登録済み"
 
 msgid "30+ contributions"
 msgstr "コントリビュート 30 件以上"
@@ -2236,196 +2240,124 @@ msgstr "エージェントの更新"
 msgid "AIAgent|Your agent's system prompt will be applied to the chat input."
 msgstr "エージェントのシステムプロンプトがチャット入力に適用されます。"
 
-msgid "AICatalog|A public agent can be made private only if it is not used."
-msgstr "公開エージェントはそれが使用されていない場合のみ非公開にできます。"
-
 msgid "AICatalog|AI Catalog"
 msgstr "AIカタログ"
 
 msgid "AICatalog|Agent"
-msgstr "エージェント"
-
-msgid "AICatalog|Agent created successfully."
-msgstr "エージェントの作成が完了しました。"
-
-msgid "AICatalog|Agent deleted successfully."
-msgstr "エージェントの削除が完了しました。"
-
-msgid "AICatalog|Agent not found."
 msgstr ""
 
-msgid "AICatalog|Agent updated successfully."
-msgstr "エージェントの更新が完了しました。"
+msgid "AICatalog|Agent created successfully."
+msgstr ""
+
+msgid "AICatalog|Agent deleted successfully."
+msgstr ""
 
 msgid "AICatalog|Agents"
 msgstr "エージェント"
 
-msgid "AICatalog|Anyone can view and use the agent without authorization. Only maintainers and owners of this project can edit or delete the agent."
+msgid "AICatalog|Are you sure you want to delete agent %{name}?"
 msgstr ""
 
-msgid "AICatalog|Are you sure you want to delete agent %{name}?"
-msgstr "%{name}エージェントを削除しますか?"
-
 msgid "AICatalog|Briefly describe what this agent is designed to do and its key capabilities."
-msgstr "このエージェントの設計目的とその主な機能を簡単に説明します。"
-
-msgid "AICatalog|Briefly describe what this flow is designed to do and its key capabilities."
 msgstr ""
 
 msgid "AICatalog|Build AI agents and flows to automate repetitive tasks and processes."
-msgstr "AIエージェントとフローを構築して、反復的なタスクとプロセスを自動化します。"
-
-msgid "AICatalog|Choose a memorable name for your AI agent."
-msgstr "AIエージェントに覚えておける名前を選びます。"
-
-msgid "AICatalog|Choose a memorable name for your AI flow."
 msgstr ""
 
-msgid "AICatalog|Choose who can view and interact with this agent after it is published to the public AI catalog."
+msgid "AICatalog|Choose a memorable name for your AI agent."
 msgstr ""
 
 msgid "AICatalog|Create agent"
-msgstr "エージェントを作成"
+msgstr ""
 
-msgid "AICatalog|Create flow"
+msgid "AICatalog|Create new agent"
 msgstr ""
 
 msgid "AICatalog|Define the agent's personality, expertise, and behavioral guidelines. This shapes how the agent responds and approaches tasks."
 msgstr ""
 
 msgid "AICatalog|Delete agent"
-msgstr "エージェントの削除"
+msgstr ""
 
 msgid "AICatalog|Description is required."
-msgstr "説明は必須です。"
+msgstr ""
 
 msgid "AICatalog|Edit"
-msgstr "編集"
+msgstr ""
 
 msgid "AICatalog|Edit agent"
 msgstr "エージェントの編集"
 
-msgid "AICatalog|Edit flow"
-msgstr ""
-
 msgid "AICatalog|Failed to delete agent. %{error}"
-msgstr "エージェントの削除に失敗しました。%{error}"
+msgstr ""
 
 msgid "AICatalog|Failed to run agent."
-msgstr "エージェントの実行に失敗しました。"
+msgstr ""
 
 msgid "AICatalog|Flow"
-msgstr "フロー"
-
-msgid "AICatalog|Flow created successfully."
-msgstr ""
-
-msgid "AICatalog|Flow not found."
-msgstr ""
-
-msgid "AICatalog|Flow updated successfully."
 msgstr ""
 
 msgid "AICatalog|Flows"
-msgstr "フロー"
+msgstr ""
 
 msgid "AICatalog|Get started with the AI Catalog"
 msgstr ""
 
 msgid "AICatalog|Input cannot exceed %{value} characters. Please shorten your input."
-msgstr "入力は最大%{value}文字までです。入力を短くしてください。"
+msgstr ""
 
 msgid "AICatalog|Modify the agent settings and configuration."
-msgstr "エージェントの設定を修正します。"
-
-msgid "AICatalog|Modify the flow settings and configuration."
 msgstr ""
 
 msgid "AICatalog|Name is required."
-msgstr "名前は必須です。"
-
-msgid "AICatalog|New agent"
-msgstr "新しいエージェント"
-
-msgid "AICatalog|New flow"
 msgstr ""
 
-msgid "AICatalog|Only developers, maintainers and owners of this project can view and use the agent. Only maintainers and owners  of this project can edit or delete the agent."
+msgid "AICatalog|New agent"
 msgstr ""
 
 msgid "AICatalog|Please consider my background in... When explaining concepts, use... My preferred format for responses is... Always include..."
 msgstr ""
 
-msgid "AICatalog|Private"
-msgstr "非公開"
-
 msgid "AICatalog|Project ID"
-msgstr "プロジェクトID"
+msgstr ""
 
 msgid "AICatalog|Project ID is required."
-msgstr "プロジェクトIDは必須です。"
+msgstr ""
 
 msgid "AICatalog|Provide default instructions or context that will be included with every user interaction."
-msgstr "すべてのユーザーとのやりとりに含まれる、デフォルトの指示やコンテキストを提供します。"
+msgstr ""
 
 msgid "AICatalog|Provide instructions or context that will be included for this run."
-msgstr "この実行に含まれる手順やコンテキストを提供します。"
-
-msgid "AICatalog|Public"
-msgstr "公開"
+msgstr ""
 
 msgid "AICatalog|Run"
-msgstr "実行"
+msgstr ""
 
 msgid "AICatalog|Run agent"
-msgstr "エージェントの実行"
+msgstr ""
 
 msgid "AICatalog|Save changes"
-msgstr "変更を保存"
+msgstr ""
 
 msgid "AICatalog|Select a project for your AI agent to be associated with."
-msgstr "関連するAIエージェントのプロジェクトを選択してください。"
-
-msgid "AICatalog|Select a project for your AI flow to be associated with."
 msgstr ""
 
 msgid "AICatalog|System Prompt"
-msgstr "システムプロンプト"
-
-msgid "AICatalog|System Prompt is required."
-msgstr "システムプロンプトは必須です。"
-
-msgid "AICatalog|Test Run"
 msgstr ""
 
-msgid "AICatalog|Test run agents to see how they respond."
+msgid "AICatalog|System Prompt is required."
 msgstr ""
 
 msgid "AICatalog|The agent could not be added. Please try again."
 msgstr ""
 
-msgid "AICatalog|The agent could not be updated. Please try again."
-msgstr ""
-
-msgid "AICatalog|The flow could not be added. Please try again."
-msgstr ""
-
-msgid "AICatalog|This agent can be made private if it is not used."
-msgstr ""
-
 msgid "AICatalog|This agent specializes in... It can help you with... Best suited for..."
-msgstr ""
-
-msgid "AICatalog|This flow specializes in... It can help you with... Best suited for..."
 msgstr ""
 
 msgid "AICatalog|User Prompt"
 msgstr ""
 
 msgid "AICatalog|User Prompt is required."
-msgstr ""
-
-msgid "AICatalog|Visibility level is required."
 msgstr ""
 
 msgid "AICatalog|You are an expert in [domain]. Your communication style is [style]. When helping users, you should always... Your key strengths include... You approach problems by..."
@@ -2438,9 +2370,6 @@ msgid "AICatalog|cannot change a released item version"
 msgstr ""
 
 msgid "AICatalog|e.g., Research Assistant, Creative Writer, Code Helper"
-msgstr ""
-
-msgid "AICatalog|unable to validate definition"
 msgstr ""
 
 msgid "AISummary|Generates a summary of this issue"
@@ -3512,6 +3441,9 @@ msgstr "有効化"
 msgid "Active"
 msgstr "有効"
 
+msgid "Active Sessions"
+msgstr "アクティブセッション"
+
 msgid "Active group access tokens"
 msgstr "有効なグループアクセストークン"
 
@@ -3524,9 +3456,6 @@ msgstr "有効なパイプライントリガートークン"
 msgid "Active project access tokens"
 msgstr "有効なプロジェクトアクセストークン"
 
-msgid "Active sessions"
-msgstr ""
-
 msgid "ActiveSessions|with Step-up Authentication"
 msgstr "ステップアップ認証を使用"
 
@@ -3535,9 +3464,6 @@ msgstr "アクティビティー"
 
 msgid "Activity|An error occurred while retrieving activity. Reload the page to try again."
 msgstr "アクティビティーを取得する際にエラーが発生しました。ページを再読み込みして、再度お試しください。"
-
-msgid "Actual Version"
-msgstr ""
 
 msgid "Add"
 msgstr "追加"
@@ -3747,7 +3673,7 @@ msgid "Add files"
 msgstr "ファイルの追加"
 
 msgid "Add group"
-msgstr "グループの追加"
+msgstr ""
 
 msgid "Add group or project"
 msgstr "グループまたはプロジェクトを追加"
@@ -3840,7 +3766,7 @@ msgid "Add request manually"
 msgstr "リクエストを手動で追加"
 
 msgid "Add role"
-msgstr "ロールの追加"
+msgstr ""
 
 msgid "Add search filter"
 msgstr "検索フィルターを追加する"
@@ -3885,7 +3811,7 @@ msgid "Add topics to projects to help users find them."
 msgstr "プロジェクトにトピックを追加して、ユーザがプロジェクトを見つけやすくします。"
 
 msgid "Add user"
-msgstr "ユーザーの追加"
+msgstr ""
 
 msgid "Add variable"
 msgstr "変数を追加する"
@@ -4031,25 +3957,37 @@ msgstr "この%{issuable_type}を作成した%{issuable_type}に関連するよ�
 
 msgid "AdherenceReport|%{pendingCount}/%{totalCount} control is pending"
 msgid_plural "AdherenceReport|%{pendingCount}/%{totalCount} controls are pending"
-msgstr[0] "%{pendingCount}/%{totalCount} の制御が保留中"
+msgstr[0] ""
 
 msgid "AdherenceReport|Failed controls"
 msgstr "失敗したコントロール"
+
+msgid "AdherenceReport|Have questions or thoughts on the new improvements we made? %{linkStart}Please provide feedback on your experience%{linkEnd}."
+msgstr "新しく改善された点についてご質問やご意見がありましたら、%{linkStart}ぜひフィードバックをお寄せください%{linkEnd}。"
+
+msgid "AdherenceReport|Learn more about the changes in our %{linkStart}documentation%{linkEnd}."
+msgstr "変更については、%{linkStart}ドキュメント%{linkEnd}からご確認いただけます。"
 
 msgid "AdherenceReport|No statuses found."
 msgstr "ステータスが見つかりません。"
 
 msgid "AdherenceReport|Passed controls"
-msgstr "合格した制御"
+msgstr ""
 
 msgid "AdherenceReport|Pending controls"
-msgstr "保留中の制御"
+msgstr ""
+
+msgid "AdherenceReport|Show old report"
+msgstr "古いレポートの表示"
 
 msgid "AdherenceReport|There was an error loading adherence report."
 msgstr "遵守レポートのロード中にエラーが発生しました。"
 
 msgid "AdherenceReport|To show a status here, you must %{linkStart}create a compliance framework with requirements and controls%{linkEnd} and apply it to projects in this group. New frameworks can take a few minutes to appear."
-msgstr "ここに状態を表示するには、%{linkStart}要求と制御のあるコンプライアンスフレームワークを作成し%{linkEnd}このグループのプロジェクトに適用しなければなりません。新しいフレームワークが表示されるには数分かかることがあります。"
+msgstr ""
+
+msgid "AdherenceReport|We are replacing the standards adherence report with the compliance status report, which includes new features to enhance your compliance workflow."
+msgstr "標準遵守レポートをコンプライアンスステータスレポートに移行する予定です。このレポートにはコンプライアンスワークフローを強化する新しい機能が含まれています。"
 
 msgid "Adjust how frequently the GitLab UI polls for updates."
 msgstr "GitLab UI の更新頻度を調整します。"
@@ -4088,7 +4026,7 @@ msgid "AdminAIPoweredFeatures|AI-native features"
 msgstr "AIネイティブ機能"
 
 msgid "AdminAIPoweredFeatures|AI-native features that help users accomplish tasks during the lifecycle of a merge request. %{linkStart}Learn more.%{linkEnd}"
-msgstr "AIネイティブな機能は、マージリクエストがオープンの間ユーザーがタスクを完了することをサポートします。%{linkStart}詳しくはこちら%{linkEnd}"
+msgstr ""
 
 msgid "AdminAIPoweredFeatures|AI-native features that support users outside of Chat or Code Suggestions. %{linkStart}Learn more.%{linkEnd}"
 msgstr ""
@@ -4124,7 +4062,7 @@ msgid "AdminAIPoweredFeatures|Feature"
 msgstr "機能"
 
 msgid "AdminAIPoweredFeatures|Features"
-msgstr "機能"
+msgstr ""
 
 msgid "AdminAIPoweredFeatures|GitLab Default %{defaultModel}"
 msgstr ""
@@ -4148,7 +4086,7 @@ msgid "AdminAIPoweredFeatures|Select a self-hosted model"
 msgstr "セルフホストモデルの選択"
 
 msgid "AdminAIPoweredFeatures|Select the model for the feature"
-msgstr "機能のためのモデルを選択する"
+msgstr ""
 
 msgid "AdminAiPoweredFeatures|%{selected_model} is incompatible with the %{title} feature"
 msgstr "%{selected_model}は%{title}機能との互換性はありません"
@@ -4375,6 +4313,15 @@ msgstr "ここに作成されたラベルは自動的に新しいプロジェク
 msgid "AdminLabels|They can be used to categorize issues and merge requests."
 msgstr "イシューとマージリクエストを分類するために使用できます。"
 
+msgid "AdminProjects| You’re about to permanently delete the project %{projectName}, its repository, and all related resources, including issues and merge requests. After you confirm and press %{strong_start}Delete project%{strong_end}, it cannot be undone or recovered."
+msgstr "プロジェクトの%{projectName}、そのリポジトリ、イシュー、マージリクエストなどのすべての関連リソースを永久に削除しようとしています。再度確認して%{strong_start}プロジェクトを削除%{strong_end}を押してください。削除してから、元に戻すことはできません。"
+
+msgid "AdminProjects|Delete"
+msgstr "削除"
+
+msgid "AdminProjects|Delete Project %{projectName}?"
+msgstr "プロジェクト%{projectName}を削除しますか ?"
+
 msgid "AdminSelfHostedModels|A unique and descriptive name for your deployment."
 msgstr "一意で説明的なデプロイ名。"
 
@@ -4529,7 +4476,7 @@ msgid "AdminSelfHostedModels|There was an error saving the self-hosted model. Pl
 msgstr "セルフホストモデルの保存中にエラーが発生しました。もう一度やり直してください。"
 
 msgid "AdminSelfHostedModels|This model cannot be applied to all %{mainFeature} sub-features"
-msgstr "このモデルを、すべての%{mainFeature}サブ機能に適用することはできません"
+msgstr ""
 
 msgid "AdminSelfHostedModels|This self-hosted model cannot be deleted"
 msgstr "このセルフホストモデルは削除できません"
@@ -4985,7 +4932,7 @@ msgid "AdminSettings|Size and domain settings for Pages static sites."
 msgstr "Pagesの静的サイトのサイズとドメイン設定。"
 
 msgid "AdminSettings|Skip confirmation when administrators reassign placeholder users %{link_start}%{icon}%{link_end}"
-msgstr "プレースホルダーユーザーを管理者が再アサインする時の確認をスキップする %{link_start}%{icon}%{link_end}"
+msgstr ""
 
 msgid "AdminSettings|The URL of your Cube instance."
 msgstr "CubeインスタンスのURL。"
@@ -5479,6 +5426,9 @@ msgstr "このユーザーのアクセスレベルはLDAPで管理されてい�
 msgid "AdminUsers|To confirm, type %{name}"
 msgstr "確認のため、%{name}を入力してください"
 
+msgid "AdminUsers|To confirm, type %{projectName}"
+msgstr "確認のため、%{projectName}を入力してください"
+
 msgid "AdminUsers|To confirm, type %{username}."
 msgstr "確認する場合は、%{username}と入力してください。"
 
@@ -5776,9 +5726,6 @@ msgstr "古くなった %{count}保留中の%{migrations_link_start} 拡張検�
 msgid "AdvancedSearch|You have pending obsolete migrations"
 msgstr "古くなった、保留中の移行があります"
 
-msgid "Affected Columns"
-msgstr ""
-
 msgid "After it is removed, the fork relationship can only be restored by using the API. This project will no longer be able to receive or send merge requests to the upstream project or other forks."
 msgstr "一度削除すると、forkの関係を元に戻すにはこのAPIを使う必要があります。このプロジェクトはそのアップストリームまたは他のフォークプロジェクトへマージリクエストを送信または受信できなくなります。"
 
@@ -5810,7 +5757,10 @@ msgid "Agent not found for provided id."
 msgstr "指定されたエージェントIDは見つかりません。"
 
 msgid "Agent sessions"
-msgstr "エージェントセッション"
+msgstr ""
+
+msgid "Agents"
+msgstr "エージェント"
 
 msgid "AiAgents|Agent Name"
 msgstr "エージェント名"
@@ -5828,7 +5778,7 @@ msgid "AiImpactAnalytics|Assigned Duo seat engagement"
 msgstr ""
 
 msgid "AiImpactAnalytics|Code Suggestions: Acceptance rate"
-msgstr "コード提案の受け入れ率"
+msgstr ""
 
 msgid "AiImpactAnalytics|Code Suggestions: Usage"
 msgstr ""
@@ -5891,7 +5841,7 @@ msgid "AiPowered|Amazon Q Setup"
 msgstr "Amazon Qセットアップ"
 
 msgid "AiPowered|Are you sure you want to turn off GitLab Duo Agent Platform?"
-msgstr "GitLab Duo Agent Platformを無効にしますか?"
+msgstr ""
 
 msgid "AiPowered|Assign models to AI-native features."
 msgstr "モデルをAIネイティブ機能にアサインします。"
@@ -5945,7 +5895,7 @@ msgid "AiPowered|Contact sales for Duo Enterprise"
 msgstr "Duo Enterpriseのセールスに問い合わせる"
 
 msgid "AiPowered|Control whether AI-powered features are available."
-msgstr "AI活用機能の有効無効を制御します。"
+msgstr ""
 
 msgid "AiPowered|Control whether GitLab can process your code and project data to provide context to AI-powered features."
 msgstr ""
@@ -5990,7 +5940,7 @@ msgid "AiPowered|Explore GitLab Duo Core"
 msgstr "GitLab Duo Coreを試す"
 
 msgid "AiPowered|Failed to disable GitLab Duo Agent Platform."
-msgstr "GitLab Duo Agent Platformの無効にできませんでした。"
+msgstr ""
 
 msgid "AiPowered|Failed to enable GitLab Duo Agent Platform."
 msgstr ""
@@ -6011,7 +5961,7 @@ msgid "AiPowered|Get started with GitLab Duo Core"
 msgstr "GitLab Duo Coreを始めよう"
 
 msgid "AiPowered|GitLab Duo Agent Platform"
-msgstr "GitLab Duo Agent Platform"
+msgstr ""
 
 msgid "AiPowered|GitLab Duo Agent Platform has successfully been turned off."
 msgstr ""
@@ -6068,7 +6018,7 @@ msgid "AiPowered|Local AI gateway URL"
 msgstr "ローカルAIゲートウェイのURL"
 
 msgid "AiPowered|Lock tooltip icon"
-msgstr "ロックツールチップアイコン"
+msgstr ""
 
 msgid "AiPowered|Might result in requests having higher latency."
 msgstr "リクエストのレイテンシーが長くなる可能性があります。"
@@ -6637,7 +6587,7 @@ msgid "All required approvals must be given."
 msgstr "必須の承認はすべて必要です。"
 
 msgid "All threads resolved!"
-msgstr "すべてのスレッドは解決済みです"
+msgstr "全てのスレッドは解決済みです。"
 
 msgid "All to-do items"
 msgstr "すべてのTo-Doアイテム"
@@ -6779,9 +6729,6 @@ msgstr "Opstrace統合を使用してプロジェクトがエラーをトラッ�
 
 msgid "Almost there…"
 msgstr "登録完了まであと少しです…"
-
-msgid "Alpha"
-msgstr ""
 
 msgid "Already blocked"
 msgstr "ブロック済み"
@@ -7269,9 +7216,6 @@ msgstr "保留中のコメントの取得中にエラーが発生しました"
 msgid "An error occurred while fetching reference"
 msgstr "参照の取得中にエラーが発生しました"
 
-msgid "An error occurred while fetching results"
-msgstr ""
-
 msgid "An error occurred while fetching reviewers."
 msgstr "レビュアーの取得中にエラーが発生しました。"
 
@@ -7428,9 +7372,6 @@ msgstr "設定の保存中にエラーが発生しました。もう一度保存
 msgid "An error occurred while searching for labels, please try again."
 msgstr "ラベルの検索中にエラーが発生しました。もう一度やり直してください。"
 
-msgid "An error occurred while starting diagnostics"
-msgstr ""
-
 msgid "An error occurred while subscribing to this page. Please try again later."
 msgstr ""
 
@@ -7558,8 +7499,32 @@ msgstr "分析設定"
 msgid "AnalyticsDashboards|Failed to load namespace metadata."
 msgstr "ネームスペースのメタデータの読み込みに失敗しました。"
 
+msgid "Analytics| Last updated: %{recordedAt}"
+msgstr "最終更新日: %{recordedAt}"
+
 msgid "Analytics|%{linkStart}Learn more%{linkEnd} about managing and interacting with analytics dashboards."
 msgstr "解析ダッシュボードを使った管理ややりとりについて%{linkStart}詳しく学ぶ%{linkEnd}。"
+
+msgid "Analytics|A dashboard with that name already exists."
+msgstr "同じ名前のダッシュボードがすでに存在します。"
+
+msgid "Analytics|A visualization with that name already exists."
+msgstr "同名の可視化が存在します。"
+
+msgid "Analytics|Add a visualization"
+msgstr "可視化を追加"
+
+msgid "Analytics|Add to dashboard"
+msgstr "ダッシュボードに追加"
+
+msgid "Analytics|Add visualization"
+msgstr "可視化を追加"
+
+msgid "Analytics|Add visualizations"
+msgstr "可視化を追加"
+
+msgid "Analytics|An error occurred while loading data"
+msgstr "データの読み込み中にエラーが発生しました"
 
 msgid "Analytics|Analytics dashboards"
 msgstr "分析ダッシュボード"
@@ -7570,11 +7535,50 @@ msgstr "%{group_name}の分析設定を正常に更新しました。"
 msgid "Analytics|Analytics settings for '%{project_name}' were successfully updated."
 msgstr "%{project_name} の分析設定を正常に更新しました。"
 
+msgid "Analytics|Are you sure you want to cancel creating this dashboard?"
+msgstr "本当にこのダッシュボードの作成をキャンセルしますか?"
+
+msgid "Analytics|Are you sure you want to cancel creating this visualization?"
+msgstr "本当にこのビジュアライゼーションの作成をキャンセルしますか?"
+
+msgid "Analytics|Are you sure you want to cancel editing this dashboard?"
+msgstr "本当にこのダッシュボードの編集をキャンセルしますか?"
+
+msgid "Analytics|Cancel"
+msgstr "キャンセル"
+
+msgid "Analytics|Charts"
+msgstr "チャート"
+
+msgid "Analytics|Code"
+msgstr "コード"
+
+msgid "Analytics|Column chart"
+msgstr "縦棒チャート"
+
+msgid "Analytics|Configure Dashboard Project"
+msgstr "ダッシュボードプロジェクトの設定"
+
 msgid "Analytics|Configure analytics reports."
 msgstr "分析レポートを設定します。"
 
+msgid "Analytics|Continue creating"
+msgstr "作成を続ける"
+
+msgid "Analytics|Continue editing"
+msgstr "編集を続ける"
+
+msgid "Analytics|Could not clone the dashboard. Refresh the page to try again."
+msgstr "ダッシュボードをクローンできませんでした。ページを更新してもう一度お試しください。"
+
 msgid "Analytics|Create dashboard %{dashboardSlug}"
 msgstr "ダッシュボード %{dashboardSlug}を作成"
+
+msgid "Analytics|Create your dashboard"
+msgstr "ダッシュボードを作成する"
+
+msgid "Analytics|Create your visualization"
+msgstr "可視化を作成"
 
 msgid "Analytics|Created by GitLab"
 msgstr "GitLabにより作成"
@@ -7582,8 +7586,38 @@ msgstr "GitLabにより作成"
 msgid "Analytics|Custom"
 msgstr "カスタム"
 
+msgid "Analytics|Custom dashboards"
+msgstr "カスタムダッシュボード"
+
+msgid "Analytics|Dashboard description"
+msgstr "ダッシュボードの説明"
+
+msgid "Analytics|Dashboard description (optional)"
+msgstr "ダッシュボードの説明(オプション)"
+
 msgid "Analytics|Dashboard not found"
 msgstr "ダッシュボードが見つかりません"
+
+msgid "Analytics|Dashboard title"
+msgstr "ダッシュボードタイトル"
+
+msgid "Analytics|Dashboard was cloned successfully"
+msgstr "ダッシュボードのクローンが正常に作成されました"
+
+msgid "Analytics|Dashboard was saved successfully"
+msgstr "ダッシュボードは正常に保存されました"
+
+msgid "Analytics|Dashboards are created by editing the groups dashboard files."
+msgstr "グループのダッシュボードファイルを編集して、ダッシュボードを作成します。"
+
+msgid "Analytics|Dashboards are created by editing the projects dashboard files."
+msgstr "ダッシュボードは、プロジェクトダッシュボードファイルを編集することによって作成されます。"
+
+msgid "Analytics|Data explorer"
+msgstr "データエクスプローラー"
+
+msgid "Analytics|Data table"
+msgstr "データ表"
 
 msgid "Analytics|Date range"
 msgstr "日付範囲"
@@ -7600,6 +7634,27 @@ msgstr[0] "日付と時刻はUTCタイムゾーンで表示されます。日付
 
 msgid "Analytics|Default date range '%{defaultOption}' is not included in the list of dateRange options"
 msgstr "デフォルトの日付範囲「%{defaultOption}」はdateRangeオプションのリストに含まれていません。"
+
+msgid "Analytics|Edit"
+msgstr "編集"
+
+msgid "Analytics|Edit your dashboard"
+msgstr "ダッシュボードを編集"
+
+msgid "Analytics|Enter a dashboard description"
+msgstr "ダッシュボードの説明を入力"
+
+msgid "Analytics|Enter a dashboard title"
+msgstr "ダッシュボードタイトルを入力"
+
+msgid "Analytics|Enter a visualization title"
+msgstr "可視化のタイトルを入力"
+
+msgid "Analytics|Error while saving dashboard"
+msgstr "ダッシュボードの保存中にエラーが発生しました"
+
+msgid "Analytics|Error while saving visualization."
+msgstr "可視化の保存中にエラーが発生しました。"
 
 msgid "Analytics|Events received since %{date}"
 msgstr "%{date}日以降に受信したイベント"
@@ -7631,6 +7686,12 @@ msgstr "最終更新日: %{recordedAt}"
 msgid "Analytics|Learn more about %{docsLinkStart}AI impact analytics%{docsLinkEnd} and %{subscriptionLinkStart}GitLab Duo seats%{subscriptionLinkEnd}."
 msgstr "%{docsLinkStart}AIインパクト分析%{docsLinkEnd}および%{subscriptionLinkStart}GitLab Duoシート%{subscriptionLinkEnd}の詳細を確認してください。"
 
+msgid "Analytics|Line chart"
+msgstr "折れ線チャート"
+
+msgid "Analytics|New dashboard"
+msgstr "新規ダッシュボード"
+
 msgid "Analytics|No dashboard matches the specified URL path."
 msgstr "指定された URL パスに一致するダッシュボードがありません。"
 
@@ -7643,11 +7704,35 @@ msgstr "概要"
 msgid "Analytics|Refresh the page to try again or see %{linkStart}troubleshooting documentation%{linkEnd}."
 msgstr "ページを更新してもう一度試すか、 %{linkStart}トラブルシューティングドキュメント%{linkEnd} を参照してください。"
 
+msgid "Analytics|Save and add to Dashboard"
+msgstr "保存してダッシュボードに追加"
+
+msgid "Analytics|Save your dashboard"
+msgstr "ダッシュボードを保存"
+
+msgid "Analytics|Save your visualization"
+msgstr "可視化を保存"
+
+msgid "Analytics|Select a measurement"
+msgstr "測定を選択"
+
+msgid "Analytics|Select a visualization type"
+msgstr "可視化の種類を選択"
+
+msgid "Analytics|Single statistic"
+msgstr "単一統計"
+
+msgid "Analytics|Single stats"
+msgstr "単一統計"
+
 msgid "Analytics|Something is wrong with your panel visualization configuration. See %{linkStart}troubleshooting documentation%{linkEnd}."
 msgstr "パネルの可視化設定に問題があります。%{linkStart}トラブルシューティングのドキュメント%{linkEnd}を参照してください。"
 
 msgid "Analytics|Something went wrong while connecting to your data source. See %{linkStart}troubleshooting documentation%{linkEnd}."
 msgstr "データソースへの接続中に問題が発生しました。 %{linkStart}トラブルシューティングドキュメント%{linkEnd} を参照してください。"
+
+msgid "Analytics|Something went wrong while loading available visualizations. Refresh the page to try again."
+msgstr "利用可能な可視化の読み込み中に問題が発生しました。ページを更新してもう一度お試しください。"
 
 msgid "Analytics|Something went wrong while loading the dashboard. Refresh the page to try again or see %{linkStart}troubleshooting documentation%{linkEnd}."
 msgstr "ダッシュボードの読み込み中に問題が発生しました。 %{linkStart}トラブルシューティングドキュメント%{linkEnd} を参照するかこのページを再読み込みしてください。"
@@ -7655,11 +7740,20 @@ msgstr "ダッシュボードの読み込み中に問題が発生しました。
 msgid "Analytics|Something went wrong."
 msgstr "問題が発生しました。"
 
+msgid "Analytics|Start by choosing a measure"
+msgstr "最初に測定を選択する"
+
 msgid "Analytics|Statistics on namespace usage. Usage data is a cumulative count, and updated monthly."
 msgstr "ネームスペースの使用状況に関する統計。使用状況データは累積値であり、毎月更新されます。"
 
-msgid "Analytics|Statistics on namespace usage. Usage data is a cumulative count, and updated monthly. Last updated: %{recordedAt}"
-msgstr ""
+msgid "Analytics|Tables"
+msgstr "表"
+
+msgid "Analytics|The visualization preview displays only the last 7 days. Dashboard visualizations can display the entire date range."
+msgstr "視覚化プレビューには過去7日間のみが表示されます。ダッシュボードの視覚化を使用すると日付範囲全体を表示できます。"
+
+msgid "Analytics|To create your own dashboards, first configure a project to store your dashboards."
+msgstr "独自のダッシュボードを作成するには、先にダッシュボードを保存するためのプロジェクトを構成してください。"
 
 msgid "Analytics|Unable to update analytics settings. Please try again."
 msgstr "分析設定を更新できません。もう一度やり直してください。"
@@ -7679,11 +7773,23 @@ msgstr "使用状況データは累積値であり、毎月更新されます。
 msgid "Analytics|Use ClickHouse for supported analytics reports. Available when %{link_start}ClickHouse is configured%{link_end}."
 msgstr "サポートされている分析レポートにClickHouseを使用します。%{link_start}ClickHouseが設定されている%{link_end}場合に使用できます。"
 
+msgid "Analytics|Use the data explorer to create custom visualizations. After you save a visualization, you can add it to a dashboard."
+msgstr "データエクスプローラーを使用してカスタムの可視化を作成します。可視化を保存した後、ダッシュボードに追加できます。"
+
 msgid "Analytics|View available dashboards"
 msgstr "利用可能なダッシュボードを表示"
 
 msgid "Analytics|View metrics only for users who have consented to activity tracking."
 msgstr "アクティビティーのトラッキングに同意したユーザーのみのメトリクスを表示します。"
+
+msgid "Analytics|Visualization"
+msgstr "可視化"
+
+msgid "Analytics|Visualization title"
+msgstr "可視化のタイトル"
+
+msgid "Analytics|Visualization was saved successfully"
+msgstr "可視化は正常に保存されました"
 
 msgid "Analyze your dependencies for known vulnerabilities."
 msgstr "依存関係に含まれている既知の脆弱性を分析します。"
@@ -7906,7 +8012,7 @@ msgid "ApplicationSettings|Change setting and approve pending users?"
 msgstr "設定を変更して保留中のユーザーを承認しますか？"
 
 msgid "ApplicationSettings|Changing the user cap to %{userCap} would exceed the licensed user count of %{licensedUserCount}, which may result in %{linkStart}seat overages%{linkEnd}. Are you sure you want to proceed with the change?"
-msgstr "ユーザーのキャパシティを%{userCap}に変更すると、ライセンスされたユーザー数%{licensedUserCount}を超えることになります。その結果として%{linkStart}シート超過%{linkEnd}になります。本当にこの変更を続行しますか?"
+msgstr ""
 
 msgid "ApplicationSettings|Controlled access"
 msgstr "アクセスを制御する"
@@ -9125,10 +9231,10 @@ msgid "Authenticated API requests"
 msgstr "認証されたAPIリクエスト"
 
 msgid "Authenticated Git HTTP rate limit period in seconds"
-msgstr "認証されているGit HTTPレート制限期間(秒単位)"
+msgstr ""
 
 msgid "Authenticated Git HTTP request rate limit"
-msgstr "認証されているGit HTTPリクエストのレート制限"
+msgstr ""
 
 msgid "Authenticated Git LFS rate limit period in seconds"
 msgstr "認証された Git LFS レート制限期間 (秒単位)"
@@ -9153,6 +9259,9 @@ msgstr "認証"
 
 msgid "Authentication Failure"
 msgstr "認証失敗"
+
+msgid "Authentication Log"
+msgstr "認証ログ"
 
 msgid "Authentication error: enable 2FA in your profile settings to continue using GitLab: %{mfa_help_page}"
 msgstr "認証エラー：GitLabを使用し続けるには、プロファイル設定で2FAを有効にしてください: %{mfa_help_page}"
@@ -9180,12 +9289,6 @@ msgstr "AIゲートウェイサービスによる認証は成功しました。"
 
 msgid "Author"
 msgstr "作成者"
-
-msgid "Author ID"
-msgstr ""
-
-msgid "Author name"
-msgstr ""
 
 msgid "Author: %{author_name}"
 msgstr "作者: %{author_name}"
@@ -9318,9 +9421,6 @@ msgstr "オートコンプリートのヒント"
 
 msgid "Autocomplete usage hint"
 msgstr "オートコンプリート使用方法のヒント"
-
-msgid "Automate"
-msgstr "自動化"
 
 msgid "Automatic certificate management using %{lets_encrypt_link_start}Let's Encrypt%{lets_encrypt_link_end}"
 msgstr "%{lets_encrypt_link_start}Let's Encrypt%{lets_encrypt_link_end} を用いて自動的に証明書を管理"
@@ -9556,8 +9656,8 @@ msgstr "BambooサーバーへのAPIアクセス権を持つユーザー。"
 msgid "Banned"
 msgstr "BANされました"
 
-msgid "Banner message (optional)"
-msgstr "バナーメッセージ (オプション)"
+msgid "Banner message"
+msgstr "バナーメッセージ"
 
 msgid "Based on"
 msgstr "に基づいた"
@@ -9842,10 +9942,10 @@ msgid "BillingPlans|Introducing GitLab Duo Enterprise"
 msgstr "GitLab Duo Enterpriseのご紹介"
 
 msgid "BillingPlans|Learn more about Premium"
-msgstr "Premiumプランの詳細"
+msgstr ""
 
 msgid "BillingPlans|Learn more about Ultimate"
-msgstr "Ultimateプランの詳細"
+msgstr ""
 
 msgid "BillingPlans|Learn more about each plan by visiting our %{pricing_page_link}."
 msgstr "各プランの詳細については、%{pricing_page_link}をご確認ください。"
@@ -10666,6 +10766,9 @@ msgstr "ブランチターゲットを削除しました。"
 msgid "Branch target does not exist"
 msgstr "ブランチターゲットが存在しません"
 
+msgid "BranchRules|%{linkStart}Wildcards%{linkEnd} such as *-stable or production/ are supported"
+msgstr "%{linkStart}ワイルドカード%{linkEnd}は*-stableやproduction/などがサポートされています"
+
 msgid "BranchRules|%{linkStart}Wildcards%{linkEnd} such as *-stable or production/* are supported."
 msgstr "%{linkStart}ワイルドカード%{linkEnd} *-stable やproduction/*などがサポートされています。"
 
@@ -10950,9 +11053,6 @@ msgstr "ユーザーとグループ"
 
 msgid "BranchRules|View details"
 msgstr "詳細を表示"
-
-msgid "BranchRules|Wildcards such as *-stable or production/* are supported. Branch names are case-sensitive. %{linkStart}Learn more.%{linkEnd}"
-msgstr ""
 
 msgid "BranchRules|You are about to delete the %{name} status check."
 msgstr "%{name}のステータス チェックを削除しようとしています。"
@@ -11278,9 +11378,6 @@ msgstr ""
 msgid "Browse files"
 msgstr "ファイルを参照"
 
-msgid "Browse files at this commit"
-msgstr ""
-
 msgid "Build a new repository or import existing work."
 msgstr "新しいリポジトリをビルドするか、既存の作業をインポートします。"
 
@@ -11309,7 +11406,7 @@ msgid "Bulk update"
 msgstr "一括更新"
 
 msgid "BulkImports|Placeholder user confirmation"
-msgstr "プレースホルダーユーザーの確認"
+msgstr ""
 
 msgid "BulkImport|%{count} placeholder user has been matched to a user."
 msgid_plural "BulkImport|%{count} placeholder users have been matched to users."
@@ -11384,7 +11481,7 @@ msgid "BulkImport|Import groups by direct transfer"
 msgstr "直接転送でグループをインポート"
 
 msgid "BulkImport|Import user memberships. %{helpLink}"
-msgstr "ユーザーのメンバーシップをインポートします。%{helpLink}"
+msgstr ""
 
 msgid "BulkImport|Import with projects"
 msgstr "プロジェクトを含めてインポート"
@@ -11450,7 +11547,7 @@ msgid "BulkImport|Placeholder reassignments completed with errors"
 msgstr "プレースホルダーの再割り当てが完了しましたが、エラーが発生しました"
 
 msgid "BulkImport|Please re-enter your credentials to reconnect."
-msgstr "再接続するために認証情報を再入力してください。"
+msgstr ""
 
 msgid "BulkImport|Project import history"
 msgstr "プロジェクトインポートの履歴"
@@ -11459,7 +11556,7 @@ msgid "BulkImport|Re-import creates a new group and does not sync with the exist
 msgstr "再インポートすると新しいグループが作成されますが、既存のグループとは同期されません。"
 
 msgid "BulkImport|Reconnect to instance"
-msgstr "インスタンスへ再接続"
+msgstr ""
 
 msgid "BulkImport|Review results"
 msgstr "結果を表示する"
@@ -11943,7 +12040,7 @@ msgid "CICD|Use separate caches for protected branches"
 msgstr "保護ブランチに別のキャッシュを使用する"
 
 msgid "CICD|When disabled (recommended), the %{default_role_link_start}default role to use pipeline variables%{default_role_link_end} setting is set to %{strongStart}No one allowed%{strongEnd} for new groups, which cascades to new projects in the new groups. When enabled, the setting defaults to %{strongStart}Developer%{strongEnd} instead. %{link_start}Learn more%{link_end}."
-msgstr "無効(推奨)の場合、新しいグループの%{default_role_link_start}パイプライン変数を使用するためのデフォルトのロール%{default_role_link_end}設定は「%{strongStart}誰も許可しない%{strongEnd}」に設定され、新しいグループ内の新しいプロジェクトにも適用されます。有効にすると、この設定はデフォルトで「%{strongStart}開発者%{strongEnd}」に設定されます。%{link_start}詳しく見る%{link_end}。"
+msgstr ""
 
 msgid "CICD|When enabled, all projects must use their allowlist to control CI/CD job token access between projects. The option to allow access from all groups and projects is hidden. %{link_start}Learn More.%{link_end}"
 msgstr "有効にした場合、すべてのプロジェクトでその許可リストを使用して、プロジェクト間のCI/CDジョブトークンアクセスを制御する必要があります。すべてのグループとプロジェクトからのアクセスを許可するオプションは非表示です。%{link_start}詳しくはこちら%{link_end}"
@@ -12567,7 +12664,7 @@ msgid "Check feature availability on namespace plan"
 msgstr "ネームスペースの計画で機能が利用できるかチェックする"
 
 msgid "Check option: %{option}"
-msgstr "オプションのチェック: %{option}"
+msgstr ""
 
 msgid "Check out branch"
 msgstr "ブランチをチェックアウト"
@@ -12610,6 +12707,9 @@ msgstr "ブランチの有効性を確認しています"
 
 msgid "Checking branch validity…"
 msgstr "ブランチの有効性を確認しています…"
+
+msgid "Checking group path availability…"
+msgstr "グループパスの可用性を確認中…"
 
 msgid "Checking if merge request can be merged…"
 msgstr "マージリクエストがマージできるか確認中…"
@@ -12697,9 +12797,6 @@ msgstr "接続して、CI/CDパイプラインを実行したいリポジトリ�
 
 msgid "Ci config already present"
 msgstr "Ci configはすでに存在します"
-
-msgid "CiCatalogComponent|CI/CD Catalog"
-msgstr "CI/CDカタログ"
 
 msgid "CiCatalogComponent|Component details not available"
 msgstr "コンポーネントの詳細が利用できません。"
@@ -12844,9 +12941,6 @@ msgstr "CI/CDカタログプロジェクトの取得中にエラーが発生し�
 
 msgid "CiCatalog|There was an error fetching the CI/CD Catalog project count."
 msgstr "CI/CDカタログプロジェクト数の取得中にエラーが発生しました。"
-
-msgid "CiCatalog|This catalog contains third-party content. Use of this content is subject to the relevant content provider's terms of use. GitLab does not control and has no liability for third-party content."
-msgstr ""
 
 msgid "CiCatalog|This component project can only be viewed by project members."
 msgstr "このコンポーネントプロジェクトはプロジェクトメンバーにのみ表示されます。"
@@ -13365,6 +13459,9 @@ msgstr "クライアントサイド DSN"
 
 msgid "Clientside traces sample rate"
 msgstr "クライアント側がトレースするサンプルレート"
+
+msgid "Clone"
+msgstr "クローン"
 
 msgid "Clone repository"
 msgstr "リポジトリをクローン"
@@ -14816,7 +14913,7 @@ msgid "CodeownersValidation|Group needs at least Developer access to the project
 msgstr "グループのメンバーがマージリクエストを承認するには、少なくともそのプロジェクトに対するデベロッパーアクセス権が必要です。"
 
 msgid "CodeownersValidation|Hide errors"
-msgstr "エラーを非表示"
+msgstr "エラーを隠す"
 
 msgid "CodeownersValidation|How are errors handled?"
 msgstr "エラーをどのように扱われますか?"
@@ -14908,12 +15005,6 @@ msgstr "この設定を折りたたむ"
 msgid "Collapse sidebar"
 msgstr "サイドバーを折りたたむ"
 
-msgid "Collation Mismatches"
-msgstr "照合の不一致"
-
-msgid "Collation Name"
-msgstr "照合名"
-
 msgid "Collector hostname"
 msgstr "コレクターのホスト名"
 
@@ -14921,7 +15012,7 @@ msgid "Color"
 msgstr "色"
 
 msgid "ColorMode|Auto"
-msgstr "自動"
+msgstr ""
 
 msgid "ColorMode|Dark"
 msgstr ""
@@ -14960,7 +15051,7 @@ msgid "Command"
 msgstr "コマンド"
 
 msgid "Command '%{command}' must have one of the supported command types: %{supported_types}"
-msgstr "コマンド'%{command}'はサポートしているコマンドタイプのひとつでなければなりません。: %{supported_types}"
+msgstr ""
 
 msgid "Command id '%{command}' must not start with '%{prefix}'"
 msgstr "コマンドID「%{command}」を「%{prefix}」で始めることはできません"
@@ -15006,6 +15097,9 @@ msgstr "コメント"
 
 msgid "Comment '%{label}' position"
 msgstr "コメント「%{label}」の位置"
+
+msgid "Comment Templates"
+msgstr "コメントテンプレート"
 
 msgid "Comment added to the timeline."
 msgstr "タイムラインにコメントが追加されました。"
@@ -15085,12 +15179,6 @@ msgstr "コミット (コミットメッセージの編集時)"
 
 msgid "Commit SHA"
 msgstr "コミットの SHA"
-
-msgid "Commit SHA copied to clipboard."
-msgstr "コミットSHAをクリップボードにコピーしました。"
-
-msgid "Commit actions"
-msgstr ""
 
 msgid "Commit changes"
 msgstr "変更をコミットする"
@@ -15381,19 +15469,19 @@ msgid "Compliance Center|Frameworks"
 msgstr "フレームワーク"
 
 msgid "Compliance Center|Overview"
-msgstr "概要"
+msgstr ""
 
 msgid "Compliance Center|Report and manage compliance status, violations, and compliance frameworks for the group. %{linkStart}Learn more%{linkEnd}."
 msgstr "グループのコンプライアンスのステータス、違反、コンプライアンスフレームワークを報告し管理します。%{linkStart}詳しく見る%{linkEnd}。"
 
 msgid "Compliance Center|Status"
-msgstr "状態"
+msgstr ""
 
 msgid "Compliance Center|Violations"
 msgstr "違反"
 
 msgid "Compliance and security policy group"
-msgstr "コンプライアンスとセキュリティポリシーグループ"
+msgstr ""
 
 msgid "Compliance center"
 msgstr "コンプライアンスセンター"
@@ -15408,19 +15496,19 @@ msgid "Compliance report|Actions"
 msgstr ""
 
 msgid "Compliance report|Edit framework"
-msgstr "フレームワークを編集"
+msgstr ""
 
 msgid "Compliance report|Framework name"
-msgstr "フレームワーク名"
+msgstr ""
 
 msgid "Compliance report|Policies"
-msgstr "ポリシー"
+msgstr ""
 
 msgid "Compliance report|Projects"
-msgstr "プロジェクト"
+msgstr ""
 
 msgid "Compliance report|Requirements"
-msgstr "要求"
+msgstr ""
 
 msgid "Compliance report|Requirements without controls"
 msgstr ""
@@ -15942,7 +16030,7 @@ msgid "ComplianceReport|Compliance pipelines are deprecated"
 msgstr "コンプライアンスパイプラインが非推奨になっています"
 
 msgid "ComplianceReport|Controls"
-msgstr "制御"
+msgstr ""
 
 msgid "ComplianceReport|Create a new framework"
 msgstr "新しいフレームワークを作成"
@@ -15966,7 +16054,7 @@ msgid "ComplianceReport|Edit the framework"
 msgstr "フレームワークを編集"
 
 msgid "ComplianceReport|Failed"
-msgstr "失敗"
+msgstr ""
 
 msgid "ComplianceReport|Failed to load the compliance violation. Refresh the page and try again."
 msgstr ""
@@ -16004,6 +16092,9 @@ msgstr "ただし、削除しなければならないコンプライアンスパ
 msgid "ComplianceReport|Less than 2 approvers"
 msgstr "2 人未満の承認者"
 
+msgid "ComplianceReport|Location"
+msgstr ""
+
 msgid "ComplianceReport|Migrate pipeline to a policy"
 msgstr "パイプラインをポリシーに移行する"
 
@@ -16039,9 +16130,6 @@ msgstr ""
 
 msgid "ComplianceReport|Please remove the compliance pipeline configuration from the compliance framework so that the new pipeline execution policy can take precedence."
 msgstr "新しいパイプライン実行ポリシーが適用されるように、コンプライアンスフレームワークからコンプライアンスパイプライン設定を削除してください。"
-
-msgid "ComplianceReport|Project"
-msgstr ""
 
 msgid "ComplianceReport|Projects covered by frameworks"
 msgstr ""
@@ -16110,13 +16198,13 @@ msgid "ComplianceReport|View the framework details"
 msgstr "フレームワークの詳細を表示"
 
 msgid "ComplianceReport|Violated control and framework"
-msgstr "違反の制御とフレームワーク"
+msgstr ""
 
 msgid "ComplianceReport|Violation status updated successfully."
 msgstr ""
 
 msgid "ComplianceReport|We are replacing the violations report with a new version that includes enhanced features for your compliance workflow."
-msgstr "違反レポートは新しいバージョンに置き換えられます。これにはコンプライアンスワークフローを強化する新しい機能が備わっています。"
+msgstr ""
 
 msgid "ComplianceReport|You are viewing the compliance centre for %{project}. To see information for all projects, go to %{linkStart}group%{linkEnd}."
 msgstr "現在、%{project}のコンプライアンスセンターを表示しています。すべてのプロジェクトの情報を表示するには、%{linkStart}グループ%{linkEnd}に移動してください。"
@@ -16152,9 +16240,6 @@ msgstr "コミッターによって承認されたマージリクエストを防
 msgid "ComplianceStandardsAdherence|A rule is configured to require two approvals."
 msgstr "二人の承認を必要とするように設定されたルール。"
 
-msgid "ComplianceStandardsAdherence|API security running"
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|Add adequate administrators"
 msgstr "適切な管理者の追加"
 
@@ -16170,26 +16255,11 @@ msgstr "デフォルトのブランチに直接プッシュする人を決定す
 msgid "ComplianceStandardsAdherence|All attached frameworks"
 msgstr "すべての付属フレームワーク"
 
-msgid "ComplianceStandardsAdherence|At least one approval"
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|At least one non-author approval"
 msgstr "少なくとも1個の非作成者の承認"
 
 msgid "ComplianceStandardsAdherence|At least two approvals"
 msgstr "少なくとも 2 つの承認"
-
-msgid "ComplianceStandardsAdherence|Auth SSO enabled"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Author approved merge request is forbidden"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Branch deletion disabled"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|CI/CD job token scope enabled"
-msgstr ""
 
 msgid "ComplianceStandardsAdherence|Change your project visibility settings to comply with organizational security requirements."
 msgstr "組織のセキュリティ要件を満たすために、プロジェクトの表示レベルの設定を変更します。"
@@ -16202,18 +16272,6 @@ msgstr "チェック"
 
 msgid "ComplianceStandardsAdherence|Checks"
 msgstr "チェック"
-
-msgid "ComplianceStandardsAdherence|Code changes requires code owners"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Code owner approval required"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Code quality running"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Committers approved merge request is forbidden"
-msgstr ""
 
 msgid "ComplianceStandardsAdherence|Configure DAST in your CI/CD pipeline to automatically test your application for security issues."
 msgstr "セキュリティ上の問題からアプリケーションを自動的にテストするために、お使いのCI/CDパイプラインにDASTを設定します。"
@@ -16323,9 +16381,6 @@ msgstr "あなたのプロジェクトの設定を変更して、コード品質
 msgid "ComplianceStandardsAdherence|Configure your project to reset approvals when new changes are pushed."
 msgstr "プロジェクトを設定して新しい変更がプッシュされたときに承認をリセットする。"
 
-msgid "ComplianceStandardsAdherence|Container scanning running"
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|Controls whether users can merge changes to the default branch."
 msgstr "ユーザーがデフォルトのブランチに変更をマージできるかどうかを制御します。"
 
@@ -16338,9 +16393,6 @@ msgstr "プロジェクトのフォークを作成します。"
 msgid "ComplianceStandardsAdherence|Create valid CI configuration"
 msgstr "有効なCI設定の作成"
 
-msgid "ComplianceStandardsAdherence|DAST running"
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|DAST scan"
 msgstr "DASTスキャン"
 
@@ -16352,21 +16404,6 @@ msgstr "DASTスキャナには、デフォルトブランチのパイプライ�
 
 msgid "ComplianceStandardsAdherence|Date since last status change"
 msgstr "ステータスが最後に変更されてからの日付"
-
-msgid "ComplianceStandardsAdherence|Default branch protected"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Default branch protected from direct push"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Default branch users can merge"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Default branch users can push"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Dependency scanning running"
-msgstr ""
 
 msgid "ComplianceStandardsAdherence|Disable branch deletion"
 msgstr "ブランチの削除を無効にする"
@@ -16439,9 +16476,6 @@ msgstr "コードオーナーの承認を適用する"
 
 msgid "ComplianceStandardsAdherence|Ensure each repository has at least two administrators assigned for redundancy."
 msgstr "バックアップ体制として、それぞれのリポジトリに2人以上の管理者をアサインしてください。"
-
-msgid "ComplianceStandardsAdherence|Ensure two administrators per repository"
-msgstr ""
 
 msgid "ComplianceStandardsAdherence|Ensure version control is properly configured for your project."
 msgstr "プロジェクトでバージョンコントロールが適切に設定されていることを確実してください。"
@@ -16605,9 +16639,6 @@ msgstr "脆弱性がSLOのしきい値内になっていることを確認して
 msgid "ComplianceStandardsAdherence|Ensures webhooks are securely configured."
 msgstr "Webhookがセキュアに設定されていることを確認してください。"
 
-msgid "ComplianceStandardsAdherence|Error tracking enabled"
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|Establish a process to periodically review and archive inactive repositories."
 msgstr "アクティブではないリポジトリを定期的にレビューして削除するプロセスを確立します。"
 
@@ -16632,29 +16663,14 @@ msgstr "修正が利用可能"
 msgid "ComplianceStandardsAdherence|Fix suggestions"
 msgstr "修正の提案"
 
-msgid "ComplianceStandardsAdherence|Force push disabled"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Forks exist for the project"
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|Framework"
 msgstr "フレームワーク"
 
 msgid "ComplianceStandardsAdherence|Frameworks"
 msgstr "フレームワーク"
 
-msgid "ComplianceStandardsAdherence|Fuzz testing running"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|GitLab license level Ultimate"
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|Group by"
 msgstr "グループ化"
-
-msgid "ComplianceStandardsAdherence|Has valid CI/CD configuration"
-msgstr ""
 
 msgid "ComplianceStandardsAdherence|Have DAST scanner configured in pipeline configuration"
 msgstr "パイプライン設定でDASTスキャナーが設定されている"
@@ -16677,9 +16693,6 @@ msgstr "コミットを追加したマージリクエストを承認しないよ
 msgid "ComplianceStandardsAdherence|How to fix"
 msgstr "修正方法"
 
-msgid "ComplianceStandardsAdherence|IaC scanning running"
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|Implement API security testing"
 msgstr "APIセキュリティテストの実装"
 
@@ -16701,17 +16714,8 @@ msgstr "ユーザーレビュープロセスの実装"
 msgid "ComplianceStandardsAdherence|Implement vulnerability SLOs"
 msgstr "脆弱性SLOの実装"
 
-msgid "ComplianceStandardsAdherence|Internal visibility is forbidden"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Issue tracking enabled"
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|Last scanned"
 msgstr "前回スキャンした日"
-
-msgid "ComplianceStandardsAdherence|License compliance running"
-msgstr ""
 
 msgid "ComplianceStandardsAdherence|Lock approval rules"
 msgstr "承認ルールのロック"
@@ -16719,20 +16723,8 @@ msgstr "承認ルールのロック"
 msgid "ComplianceStandardsAdherence|Merge request approval rules"
 msgstr "マージリクエストの承認ルール"
 
-msgid "ComplianceStandardsAdherence|Merge request commit reset approvals"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Merge requests approval rules prevent editing"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Merge requests require code owner approval"
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|More information"
 msgstr "詳細情報"
-
-msgid "ComplianceStandardsAdherence|More members than admins"
-msgstr ""
 
 msgid "ComplianceStandardsAdherence|No projects with standards adherence checks found"
 msgstr "標準遵守チェックのあるプロジェクトは見つかりません"
@@ -16754,9 +16746,6 @@ msgstr "なし"
 
 msgid "ComplianceStandardsAdherence|Other compliance frameworks applied to %{linkStart}%{projectName}%{linkEnd}"
 msgstr "%{linkStart}%{projectName}%{linkEnd}に適用されるその他のコンプライアンスフレームワーク"
-
-msgid "ComplianceStandardsAdherence|Package Hunter no findings untriaged"
-msgstr ""
 
 msgid "ComplianceStandardsAdherence|Passed"
 msgstr "合格"
@@ -16800,29 +16789,11 @@ msgstr "マージリクエストにコミットしたユーザーがそれを承
 msgid "ComplianceStandardsAdherence|Project"
 msgstr "プロジェクト"
 
-msgid "ComplianceStandardsAdherence|Project not archived"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Project not marked for deletion"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Project pipelines not public"
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|Project repository exists"
 msgstr "プロジェクトリポジトリが存在する"
 
-msgid "ComplianceStandardsAdherence|Project visibility not public"
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|Projects"
 msgstr "プロジェクト"
-
-msgid "ComplianceStandardsAdherence|Protected branches exist"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Push protection enabled"
-msgstr ""
 
 msgid "ComplianceStandardsAdherence|Raw filter values is not currently supported. Please use available values."
 msgstr "Rawフィルタの値は現在サポートされていません。利用可能な値を使用してください。"
@@ -16830,20 +16801,8 @@ msgstr "Rawフィルタの値は現在サポートされていません。利用
 msgid "ComplianceStandardsAdherence|Raw text search is not currently supported. Please use the available filters."
 msgstr "Rawテキスト検索は現在サポートされていません。利用可能なフィルタを使用してください。"
 
-msgid "ComplianceStandardsAdherence|Require MFA at organization level"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Require MFA for contributors"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Require branch up to date"
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|Require code owner approval"
 msgstr "コードオーナーの承認の要求"
-
-msgid "ComplianceStandardsAdherence|Require linear history"
-msgstr ""
 
 msgid "ComplianceStandardsAdherence|Require resolved discussions"
 msgstr "ディスカッションの解決は必須"
@@ -16854,41 +16813,20 @@ msgstr "要求事項"
 msgid "ComplianceStandardsAdherence|Requirements"
 msgstr "要求"
 
-msgid "ComplianceStandardsAdherence|Requires signed commits"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Reset approvals on push"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Resolve discussions required"
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|Restrict pipeline access"
 msgstr "パイプラインへのアクセスを制限する"
 
 msgid "ComplianceStandardsAdherence|Restrict pipeline visibility"
 msgstr "パイプラインの表示を制限する"
 
-msgid "ComplianceStandardsAdherence|Restrict push/merge access"
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|Restrict variable creation"
 msgstr "変数の作成を制限する"
-
-msgid "ComplianceStandardsAdherence|Restricted build access"
-msgstr ""
 
 msgid "ComplianceStandardsAdherence|Restricts access to build artifacts and pipeline outputs."
 msgstr "ビルドアーティファクトおよびパイプライン出力へのアクセスを制限します。"
 
 msgid "ComplianceStandardsAdherence|Restricts who can push to or merge into protected branches."
 msgstr "保護ブランチへのプッシュやマージを実行できる人を制限します。"
-
-msgid "ComplianceStandardsAdherence|Review and archive stale repositories"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Review and remove inactive users"
-msgstr ""
 
 msgid "ComplianceStandardsAdherence|Review and secure all webhook configurations to prevent unauthorized access."
 msgstr "すべてのWebhook設定を確認し、認証されていないアクセスから保護します。"
@@ -16897,7 +16835,7 @@ msgid "ComplianceStandardsAdherence|Review and triage all package hunter finding
 msgstr "すべてのパッケージハンターの検出結果を確認して優先順位付けし、リスクを評価して対応します。"
 
 msgid "ComplianceStandardsAdherence|Review and update the project status to ensure it is not marked for deletion."
-msgstr "プロジェクトのステータスをレビューし、更新して確実に削除対象としてマークされないようにします。"
+msgstr ""
 
 msgid "ComplianceStandardsAdherence|Review archive status"
 msgstr "アーカイブの状態を確認する"
@@ -16908,9 +16846,6 @@ msgstr "プロジェクトの状態を確認する"
 msgid "ComplianceStandardsAdherence|Review the project archive status and unarchive if necessary for active projects."
 msgstr "プロジェクトのアーカイブステータスを確認し、必要に応じて有効なプロジェクトのアーカイブを解除します。"
 
-msgid "ComplianceStandardsAdherence|SAST running"
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|SAST scan"
 msgstr "SASTスキャン"
 
@@ -16920,14 +16855,8 @@ msgstr "SASTスキャナーは、デフォルトブランチのパイプライ�
 msgid "ComplianceStandardsAdherence|SAST scanner is not configured in the pipeline configuration for the default branch."
 msgstr "デフォルトブランチには、パイプライン設定でSASTスキャナーが設定されていません。"
 
-msgid "ComplianceStandardsAdherence|Secret detection running"
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|Secure webhook configurations"
 msgstr "安全なWebhook設定"
-
-msgid "ComplianceStandardsAdherence|Secure webhooks"
-msgstr ""
 
 msgid "ComplianceStandardsAdherence|Set up CI/CD job token scope restrictions to enhance pipeline security."
 msgstr "パイプラインのセキュリティを向上するために、CI/CDジョブトークンのスコープを制限するように設定します。"
@@ -16993,12 +16922,9 @@ msgid "ComplianceStandardsAdherence|Set up requirements for branches to be up to
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Set up strict permission controls for repository access."
-msgstr "リポジトリアクセスに対して厳格な権限管理を設定する。"
-
-msgid "ComplianceStandardsAdherence|Set up your project to maintain a clean, linear commit history."
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|Stale branch cleanup enabled"
+msgid "ComplianceStandardsAdherence|Set up your project to maintain a clean, linear commit history."
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Standard"
@@ -17010,26 +16936,14 @@ msgstr "標準"
 msgid "ComplianceStandardsAdherence|Status"
 msgstr "ステータス"
 
-msgid "ComplianceStandardsAdherence|Status checks required"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Status page configured"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Strict Permission for Repository"
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|Success reason"
 msgstr "成功理由"
-
-msgid "ComplianceStandardsAdherence|Terraform enabled"
-msgstr ""
 
 msgid "ComplianceStandardsAdherence|The following features help satisfy this requirement."
 msgstr "次の機能は、この要求事項を満たすのに役立ちます。"
 
 msgid "ComplianceStandardsAdherence|This is an external control for %{link}"
-msgstr "これは%{link}の外部コントロール"
+msgstr ""
 
 msgid "ComplianceStandardsAdherence|Triage package hunter findings"
 msgstr "パッケージハンターの検出結果の優先順位付け"
@@ -17052,20 +16966,14 @@ msgstr "Ultimateライセンスへのアップグレード"
 msgid "ComplianceStandardsAdherence|Upgrade your GitLab license to Ultimate to access all security and compliance features."
 msgstr "GitLabのライセンスをUltimateにアップグレードすると、すべてのセキュリティとコンプライアンスに関する機能にアクセスできます。"
 
-msgid "ComplianceStandardsAdherence|User-defined CI/CD variables restricted to maintainers"
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|User-defined CI/CD variables restricted to maintainers."
-msgstr "ユーザー定義のCI/CD変数をメンテナーに制限する。"
+msgstr ""
 
 msgid "ComplianceStandardsAdherence|View details"
 msgstr "詳細を見る"
 
 msgid "ComplianceStandardsAdherence|View details (fix available)"
 msgstr "詳細を表示(修正可能)"
-
-msgid "ComplianceStandardsAdherence|Vulnerabilities SLO days over threshold"
-msgstr ""
 
 msgid "ComplianceStandardsAdherence|Your standards adherence CSV export for the group \"%{group_name}\" is attached to this email."
 msgstr "「%{group_name}」グループの標準準拠CSVエクスポートがこのメールに添付されました。"
@@ -17083,10 +16991,10 @@ msgid "ComplianceViolations|Your Compliance Violations CSV export for the group 
 msgstr "エクスポートされた%{group_link}グループのコンプライアンス違反のCSVファイルがこのメールに添付されました。"
 
 msgid "ComplianceViolation|Audit event captured"
-msgstr "監査イベントがキャプチャされました"
+msgstr ""
 
 msgid "ComplianceViolation|Control"
-msgstr "制御"
+msgstr ""
 
 msgid "ComplianceViolation|Detected"
 msgstr "検出済み"
@@ -17098,10 +17006,10 @@ msgid "ComplianceViolation|Fix suggestion generated for this failed control"
 msgstr ""
 
 msgid "ComplianceViolation|Framework"
-msgstr "フレームワーク"
+msgstr ""
 
 msgid "ComplianceViolation|Go to project settings"
-msgstr "プロジェクト設定へ移動"
+msgstr ""
 
 msgid "ComplianceViolation|In review"
 msgstr "確認中"
@@ -17110,13 +17018,13 @@ msgid "ComplianceViolation|Registered event IP"
 msgstr "登録されたイベントIP"
 
 msgid "ComplianceViolation|Requirement"
-msgstr "要求"
+msgstr ""
 
 msgid "ComplianceViolation|Resolved"
 msgstr "解決済み"
 
 msgid "ComplianceViolation|Violation created based on associated framework"
-msgstr "関連したフレームワークに基づいて作成された違反"
+msgstr ""
 
 msgid "Compliance|Framework deleted successfully"
 msgstr "フレームワークが正常に削除されました"
@@ -17242,7 +17150,7 @@ msgid "Configure SAST IaC in `.gitlab-ci.yml`, creating this file if it does not
 msgstr "`.gitlab-ci.yml` で SAST IaC を設定します。このファイルがまだ存在していない場合は作成します。"
 
 msgid "Configure SAST and Secret Detection in `.gitlab-ci.yml`, creating this file if it does not already exist"
-msgstr "`.gitlab-ci.yml`でSASTとシークレットの検出を設定します。このファイルがまだ存在していない場合、作成します"
+msgstr ""
 
 msgid "Configure SAST in `.gitlab-ci.yml` using the GitLab managed template. You can [add variable overrides](https://docs.gitlab.com/ee/user/application_security/sast/#customizing-the-sast-settings) to customize SAST settings."
 msgstr "GitLab管理テンプレートを使用してSASTを設定してください。SAST設定をカスタマイズするには、[変数のオーバーライドを追加](https://docs.gitlab.com/ee/user/application_security/sast/#customizing-the-sast-settings)してください。"
@@ -17251,7 +17159,7 @@ msgid "Configure SAST in `.gitlab-ci.yml`, creating this file if it does not alr
 msgstr "`.gitlab-ci.yml`でSASTを設定します。このファイルがまだ存在していない場合、作成します"
 
 msgid "Configure Secret Detection in `.gitlab-ci.yml` using the GitLab managed template. You can [add variable overrides](https://docs.gitlab.com/user/application_security/secret_detection/pipeline/configure) to customize Secret Detection settings."
-msgstr "GitLab管理テンプレートを使用して、`.gitlab-ci.yml` でのシークレット検出を設定します。[変数を上書き追加](https://docs.gitlab.com/user/application_security/secret_detection/pipeline/configure) するとシークレット検出設定をカスタマイズできます。"
+msgstr ""
 
 msgid "Configure Secret Detection in `.gitlab-ci.yml`, creating this file if it does not already exist"
 msgstr "`.gitlab-ci.yml`でシークレットの検出を設定します。このファイルがまだ存在していない場合、作成します"
@@ -17308,7 +17216,7 @@ msgid "Configure runner version management and registration settings."
 msgstr "Runnerのバージョン管理と登録の設定を行います。"
 
 msgid "Configure search access and visibility settings for search scopes."
-msgstr "検索アクセスと検索スコープの表示レベル設定を調整する。"
+msgstr ""
 
 msgid "Configure settings for Advanced Search with Elasticsearch."
 msgstr "Elasticsearchの高度な検索の設定を行います。"
@@ -17461,7 +17369,7 @@ msgid "Connect repositories from GitHub"
 msgstr "GitHubからリポジトリに接続"
 
 msgid "Connect with your team and collaborate on a project."
-msgstr "あなたのチームと連携して、プロジェクトで共同作業を行いましょう。"
+msgstr ""
 
 msgid "Connect your external repositories, and CI/CD pipelines will run for new commits. A GitLab project will be created with only CI/CD features enabled."
 msgstr "外部リポジトリに接続して、新しいコミットがあればCI/CDパイプラインを実行します。CI/CDの機能が有効である場合のみ、GitLabプロジェクトは作成されます。"
@@ -17553,7 +17461,7 @@ msgid "ContainerRegistry|Add rule"
 msgstr "ルールを追加する"
 
 msgid "ContainerRegistry|Apply immutability rule to tags matching"
-msgstr "一致するタグに対して変更不可のルールを適用する"
+msgstr ""
 
 msgid "ContainerRegistry|Are you sure you want to delete the protected container tags rule %{tagNamePattern}?"
 msgstr "保護コンテナタグルール%{tagNamePattern}を削除しますか?"
@@ -17906,9 +17814,6 @@ msgstr "クリーンアップを実行する頻度:"
 
 msgid "ContainerRegistry|Save storage space by automatically deleting tags from the container registry and keeping the ones you want. %{linkStart}How does cleanup work?%{linkEnd}"
 msgstr "コンテナレジストリからタグを自動的に削除し、必要なタグを保持することでストレージスペースを節約できます。%{linkStart}クリーンアップはどのように機能しますか? %{linkEnd}"
-
-msgid "ContainerRegistry|Select tag"
-msgstr ""
 
 msgid "ContainerRegistry|Set cleanup rules"
 msgstr "クリーンアップルールの設定"
@@ -18549,6 +18454,9 @@ msgstr "SSH 公開キーをコピー"
 msgid "Copy URL"
 msgstr "URL をコピー"
 
+msgid "Copy audio URL"
+msgstr "オーディオURLをコピー"
+
 msgid "Copy autocomplete description"
 msgstr "オートコンプリートの説明をコピー"
 
@@ -18585,6 +18493,9 @@ msgstr "カスタマイズ名をコピー"
 msgid "Copy descriptive label"
 msgstr "説明ラベルをコピー"
 
+msgid "Copy diagram URL"
+msgstr "ダイアグラムのURLをコピー"
+
 msgid "Copy environment"
 msgstr "環境をコピー"
 
@@ -18602,6 +18513,9 @@ msgstr "ファイルのパスをコピー"
 
 msgid "Copy file permalink"
 msgstr "ファイルのパーマリンクをコピー"
+
+msgid "Copy image URL"
+msgstr "イメージのURLをコピー"
 
 msgid "Copy issue URL to clipboard"
 msgstr "イシューの URL をクリップボードにコピー"
@@ -18634,7 +18548,7 @@ msgid "Copy secret"
 msgstr "シークレットをコピー"
 
 msgid "Copy selected ref"
-msgstr "選択したrefをコピー"
+msgstr ""
 
 msgid "Copy source"
 msgstr "ソースをコピー"
@@ -18647,6 +18561,9 @@ msgstr "クリップボードにコピー"
 
 msgid "Copy value"
 msgstr "値のコピー"
+
+msgid "Copy video URL"
+msgstr "ビデオURLをコピー"
 
 msgid "Corpus Management"
 msgstr "コーパス管理"
@@ -18716,9 +18633,6 @@ msgstr "合計サイズ: %{totalSize}"
 
 msgid "Correlation ID"
 msgstr "相関ID"
-
-msgid "Corrupted Indexes"
-msgstr ""
 
 msgid "Cost Factor Settings"
 msgstr "コスト要因の設定"
@@ -18887,6 +18801,9 @@ msgstr "国またはリージョン"
 
 msgid "Country or region is required."
 msgstr "国またはリージョンは必須です。"
+
+msgid "Counts"
+msgstr "カウント"
 
 msgid "Counts reflect children you may not have access to."
 msgstr "カウントにはあなたがアクセスできない可能性がある子要素を含んでいることがあります。"
@@ -19091,6 +19008,9 @@ msgstr "ワイルドカードの作成: %{searchTerm}"
 
 msgid "Create your first page"
 msgstr "最初のページを作成"
+
+msgid "Create your group"
+msgstr "グループを作成"
 
 msgid "Create, update, or delete a merge request."
 msgstr "マージリクエストを作成、更新、または削除します。"
@@ -19792,7 +19712,7 @@ msgid "CycleAnalyticsStage|is not available for the selected group"
 msgstr "は選択されたグループでは使用できません"
 
 msgid "CycleAnalytics|%{issuableType} time in stage"
-msgstr "%{issuableType} のステージ滞在時間"
+msgstr ""
 
 msgid "CycleAnalytics|%{selectedLabelsCount} label selected (%{maxLabels} max)"
 msgid_plural "CycleAnalytics|%{selectedLabelsCount} labels selected (%{maxLabels} max)"
@@ -20033,7 +19953,7 @@ msgid "DORA4Metrics|Lead time for changes (median days)"
 msgstr "変更のリードタイム (中央値、日)"
 
 msgid "DORA4Metrics|Looking for DORA metrics?"
-msgstr "DORAメトリクスを探していますか?"
+msgstr ""
 
 msgid "DORA4Metrics|Low"
 msgstr "低"
@@ -20180,7 +20100,7 @@ msgid "DORA4Metrics|You have insufficient permissions to view"
 msgstr "表示するために必要な権限がありません"
 
 msgid "DPoP preference updated."
-msgstr "DPoP環境設定を更新しました。"
+msgstr ""
 
 msgid "DSA keys are considered deprecated."
 msgstr ""
@@ -20449,6 +20369,12 @@ msgstr "認証を有効にする"
 msgid "DastProfiles|Enable Basic Authentication"
 msgstr "ベーシック認証を有効にする"
 
+msgid "DastProfiles|Ensures that the provided paths are always scanned. Set to a comma-separated list of URL paths relative to `DAST_TARGET_URL`. When this is set, `DAST_CRAWL_MAX_DEPTH` defaults to 1. To prevent this, set `DAST_OVERRIDE_MAX_DEPTH: false`."
+msgstr ""
+
+msgid "DastProfiles|Ensures that the provided paths are always scanned. Set to a file path containing a list of URL paths relative to `DAST_TARGET_URL`. The file must be plain text with one path per line. When this is set, `DAST_CRAWL_MAX_DEPTH` defaults to 1. To prevent this, set `DAST_OVERRIDE_MAX_DEPTH: false`."
+msgstr ""
+
 msgid "DastProfiles|Enter URLs in a comma-separated list."
 msgstr "カンマ区切り形式でURLを入力します。"
 
@@ -20498,7 +20424,7 @@ msgid "DastProfiles|Generate graph"
 msgstr "グラフの生成"
 
 msgid "DastProfiles|Hide debug messages"
-msgstr "デバッグメッセージを非表示"
+msgstr "デバッグメッセージを隠す"
 
 msgid "DastProfiles|Hostnames included in this variable are accessed, not attacked, and not reported against."
 msgstr "この変数に含まれるホスト名がアクセスしていますが、攻撃は行われておらず、報告もされていません。"
@@ -20591,13 +20517,13 @@ msgid "DastProfiles|Number of workers that passive scan in parallel. Defaults to
 msgstr "並列でパッシブスキャンを実行するワーカーの数。デフォルトで使用可能なCPU数です。"
 
 msgid "DastProfiles|OTP field"
-msgstr "OTPフィールド"
+msgstr ""
 
 msgid "DastProfiles|OTP secret key"
-msgstr "OTPシークレットキー"
+msgstr ""
 
 msgid "DastProfiles|OTP submit field"
-msgstr "OTP送信フィールド"
+msgstr ""
 
 msgid "DastProfiles|PKCS12 certificate"
 msgstr "PKCS12証明書"
@@ -20667,12 +20593,6 @@ msgstr "スキャンモード"
 
 msgid "DastProfiles|Scan mode"
 msgstr "スキャンモード"
-
-msgid "DastProfiles|Scan only these paths instead of crawling the whole site. Set to a comma-separated list of URL paths relative to `DAST_TARGET_URL`. When this is set, `DAST_CRAWL_MAX_DEPTH` defaults to 1. To prevent this, set `DAST_OVERRIDE_MAX_DEPTH: false`."
-msgstr ""
-
-msgid "DastProfiles|Scan only these paths instead of crawling the whole site. Set to a file path containing a list of URL paths relative to `DAST_TARGET_URL`. The file must be plain text with one path per line. When this is set, `DAST_CRAWL_MAX_DEPTH` defaults to 1. To prevent this, set `DAST_OVERRIDE_MAX_DEPTH: false`."
-msgstr ""
 
 msgid "DastProfiles|Scanner name"
 msgstr "スキャナー名"
@@ -21042,7 +20962,7 @@ msgid "DastSiteValidation|You will not be able to run active scans against %{url
 msgstr "%{url}に対するアクティブなスキャンが実行できません。"
 
 msgid "Data Management"
-msgstr "データ管理"
+msgstr ""
 
 msgid "Data is still calculating…"
 msgstr "データを計算中です…"
@@ -21056,56 +20976,8 @@ msgstr "データの種類"
 msgid "Database '%{database_name}' is using PostgreSQL %{pg_version_current}, but this version of GitLab requires PostgreSQL %{pg_version_minimum}. Please upgrade your environment to a supported PostgreSQL version. See %{pg_requirements_url} for details."
 msgstr "データベース「%{database_name}」では、PostgreSQL %{pg_version_current}が使用されていますが、このバージョンのGitLabには少なくともPostgreSQL %{pg_version_minimum}が必要です。サポートされているPostgreSQLバージョンにご利用環境をアップグレードしてください。詳細については、%{pg_requirements_url}を参照してください。"
 
-msgid "Database Diagnostics"
-msgstr "データベース診断"
-
-msgid "Database diagnostics"
-msgstr "データベース診断"
-
 msgid "Database update failed"
 msgstr "データベースの更新に失敗しました"
-
-msgid "DatabaseDiagnostics|Checking for recent diagnostic results..."
-msgstr ""
-
-msgid "DatabaseDiagnostics|Collation Health Check"
-msgstr "ヘルスチェックの照合"
-
-msgid "DatabaseDiagnostics|Collation mismatches are shown for informational purposes and may not indicate a problem."
-msgstr ""
-
-msgid "DatabaseDiagnostics|Contact Support"
-msgstr ""
-
-msgid "DatabaseDiagnostics|Database: %{name}"
-msgstr ""
-
-msgid "DatabaseDiagnostics|Detect collation-related index corruption issues that may occur after OS upgrades"
-msgstr ""
-
-msgid "DatabaseDiagnostics|Issues detected"
-msgstr ""
-
-msgid "DatabaseDiagnostics|Last checked: %{timestamp}"
-msgstr ""
-
-msgid "DatabaseDiagnostics|Learn more"
-msgstr ""
-
-msgid "DatabaseDiagnostics|No diagnostics have been run yet. Click \"Run Collation Check\" to analyze your database for potential collation issues."
-msgstr ""
-
-msgid "DatabaseDiagnostics|Run Collation Check"
-msgstr ""
-
-msgid "DatabaseDiagnostics|Running diagnostics..."
-msgstr ""
-
-msgid "DatabaseDiagnostics|The database diagnostic job is taking longer than expected. You can check back later or try running it again."
-msgstr ""
-
-msgid "DatabaseDiagnostics|These issues require manual remediation. Read our documentation on PostgreSQL OS upgrades for step-by-step instructions."
-msgstr ""
 
 msgid "DatadogIntegration|%{link_start}API key%{link_end} used for authentication with Datadog."
 msgstr "Datadogでの認証に使用する%{link_start}APIキー%{link_end}。"
@@ -21199,6 +21071,9 @@ msgstr "%{start_date}–%{end_date}"
 
 msgid "Dates"
 msgstr "日付"
+
+msgid "Day"
+msgstr "日"
 
 msgid "Day of month"
 msgstr "日"
@@ -21425,6 +21300,9 @@ msgstr "アカウントを削除"
 msgid "Delete asset"
 msgstr "アセットを削除"
 
+msgid "Delete audio"
+msgstr "オーディオを削除する"
+
 msgid "Delete badge"
 msgstr "バッジを削除します"
 
@@ -21456,6 +21334,9 @@ msgstr "デプロイキーを削除"
 msgid "Delete deployment"
 msgstr "デプロイを削除"
 
+msgid "Delete diagram"
+msgstr "ダイアグラムを削除"
+
 msgid "Delete epic"
 msgstr "エピックを削除"
 
@@ -21471,8 +21352,11 @@ msgstr "すぐにグループを削除しますか?"
 msgid "Delete identity"
 msgstr "識別子を削除"
 
+msgid "Delete image"
+msgstr "イメージを削除"
+
 msgid "Delete immediately"
-msgstr "今すぐ削除"
+msgstr ""
 
 msgid "Delete internal note"
 msgstr "内部メモを削除"
@@ -21535,6 +21419,9 @@ msgstr "このエピックを削除して、すべての子アイテムをリリ
 msgid "Delete user list"
 msgstr "ユーザーリストを削除"
 
+msgid "Delete video"
+msgstr "ビデオを削除"
+
 msgid "DeleteProject|Couldn't remove the project. A project repository storage move is in progress. Try again when it's complete."
 msgstr "プロジェクトを削除できませんでした。プロジェクトリポジトリストレージの移動が進行中です。完了したらもう一度お試しください。"
 
@@ -21584,7 +21471,7 @@ msgid "Deleted"
 msgstr "削除済み"
 
 msgid "Deleted account nickname: %{chat_name}!"
-msgstr "アカウントのニックネーム%{chat_name}を削除しました"
+msgstr ""
 
 msgid "Deleted commits:"
 msgstr "削除されたコミット:"
@@ -21608,7 +21495,7 @@ msgid "Deleting protected branches is blocked by security policies"
 msgstr "保護ブランチの削除はセキュリティポリシーによってブロックされます"
 
 msgid "Deletion in progress"
-msgstr "削除中"
+msgstr ""
 
 msgid "Deletion scheduled at: %{time}"
 msgstr "削除予定時: %{time}"
@@ -21681,8 +21568,8 @@ msgstr "依存関係リストのエクスポート"
 msgid "Dependencies|Direct dependents"
 msgstr "直接の依存関係"
 
-msgid "Dependencies|Enter at least 2 characters to view available components."
-msgstr ""
+msgid "Dependencies|Enter at least 3 characters to view available components."
+msgstr "利用可能なコンポーネントを表示するには、少なくとも3文字を入力してください。"
 
 msgid "Dependencies|Error exporting the dependency list. Please reload the page."
 msgstr "依存関係リストのエクスポートにエラーが発生しました。ページをリロードしてください。"
@@ -22679,7 +22566,7 @@ msgid "DesignManagement|Hide comments"
 msgstr "コメントを非表示にする"
 
 msgid "DesignManagement|Reopen thread"
-msgstr "スレッドを再オープン"
+msgstr ""
 
 msgid "DesignManagement|Requested design version does not exist."
 msgstr "リクエストされたデザインのバージョンは存在しません。"
@@ -22754,10 +22641,10 @@ msgid "Destination"
 msgstr "保存先"
 
 msgid "Destination activated successfully."
-msgstr "送信先は正常に有効化されました。"
+msgstr ""
 
 msgid "Destination deactivated successfully."
-msgstr "送信先は正常に無効化されました。"
+msgstr ""
 
 msgid "Destination path"
 msgstr "出力先のパス"
@@ -22778,7 +22665,7 @@ msgid "Details block"
 msgstr "詳細ブロック"
 
 msgid "Details of violation-%{violationId}"
-msgstr "攻撃-%{violationId}の詳細"
+msgstr ""
 
 msgid "Detect host keys"
 msgstr "ホストキーを検出"
@@ -22802,7 +22689,7 @@ msgid "Development widget is not enabled for this work item type"
 msgstr "この作業アイテムタイプの開発ウィジェットが有効になっていません"
 
 msgid "Devfile size (%{current_size}) exceeds the maximum allowed size of %{max_size}"
-msgstr "Devfileサイズ(%{current_size})は許可されている最大サイズ%{max_size}を超過しています"
+msgstr ""
 
 msgid "Device name"
 msgstr "デバイス名"
@@ -23145,6 +23032,9 @@ msgstr "差分行の取得中に問題が発生しました。"
 
 msgid "Diffs|with %{additions} and %{deletions}"
 msgstr "%{additions}と%{deletions}"
+
+msgid "Dimension"
+msgstr "サイズ"
 
 msgid "Direct"
 msgstr "ダイレクト"
@@ -23631,82 +23521,82 @@ msgid "Duo Workflow|Something went wrong saving Duo Workflow settings"
 msgstr "Duoワークフロー設定の保存中にエラーが発生しました"
 
 msgid "DuoAgenticChat|GitLab Duo Agentic Chat"
-msgstr "GitLab Duo Agentic Chat"
+msgstr ""
 
 msgid "DuoAgentsPlatform|Agent session"
-msgstr "エージェントセッション"
+msgstr ""
 
 msgid "DuoAgentsPlatform|Agent sessions"
-msgstr "エージェントセッション"
+msgstr ""
 
 msgid "DuoAgentsPlatform|Automate"
-msgstr "自動化"
+msgstr ""
 
 msgid "DuoAgentsPlatform|Convert Jenkins to CI"
-msgstr "JenkinsをCIに変換"
+msgstr ""
 
 msgid "DuoAgentsPlatform|Could not display logs. Please try again."
-msgstr "ログを表示できません。もう一度やり直してください。"
+msgstr ""
 
 msgid "DuoAgentsPlatform|Enter the path to your Jenkinsfile."
-msgstr "Jenkinsファイルへのパスを入力してください。"
+msgstr ""
 
 msgid "DuoAgentsPlatform|Failed to fetch workflows"
-msgstr "ワークフローの取得に失敗しました"
+msgstr ""
 
 msgid "DuoAgentsPlatform|Fetching logs..."
-msgstr "ログを取得中…"
+msgstr ""
 
 msgid "DuoAgentsPlatform|ID"
-msgstr "ID"
+msgstr ""
 
 msgid "DuoAgentsPlatform|Name"
-msgstr "名前"
+msgstr ""
 
 msgid "DuoAgentsPlatform|New"
-msgstr "新規"
+msgstr ""
 
 msgid "DuoAgentsPlatform|New agent sessions will appear here."
-msgstr "新しいエージェントセッションがここに表示されます。"
+msgstr ""
 
 msgid "DuoAgentsPlatform|New session"
-msgstr "新しいセッション"
+msgstr ""
 
 msgid "DuoAgentsPlatform|No agent sessions yet"
-msgstr "エージェントセッションはまだありません"
+msgstr ""
 
 msgid "DuoAgentsPlatform|No logs available yet."
-msgstr "利用可能なログはまだありません。"
+msgstr ""
 
 msgid "DuoAgentsPlatform|Output"
-msgstr "出力"
+msgstr ""
 
 msgid "DuoAgentsPlatform|Path must be a Jenkinsfile with the exact matching case."
-msgstr "パスは、Jenkinsfileで大文字と小文字が完全に一致している必要があります。"
+msgstr ""
 
 msgid "DuoAgentsPlatform|Prompt"
-msgstr "プロンプト"
+msgstr ""
 
 msgid "DuoAgentsPlatform|Select a flow"
-msgstr "フローを選択"
+msgstr ""
 
 msgid "DuoAgentsPlatform|Something went wrong while fetching Agent Flows"
-msgstr "エージェントフローの取得中に問題が発生しました。"
+msgstr ""
 
 msgid "DuoAgentsPlatform|Start agent session"
-msgstr "エージェントセッションの開始"
+msgstr ""
 
 msgid "DuoAgentsPlatform|Start an agent session"
-msgstr "エージェントセッションを開始"
+msgstr ""
 
 msgid "DuoAgentsPlatform|Status"
-msgstr "ステータス"
+msgstr ""
 
 msgid "DuoAgentsPlatform|Unknown"
-msgstr "不明"
+msgstr ""
 
 msgid "DuoAgentsPlatform|Updated"
-msgstr "更新済み"
+msgstr ""
 
 msgid "DuoChat|%{linkStart}Learn how%{linkEnd} to set up Code Suggestions and Chat in your IDE. You can also use Chat in GitLab. Ask questions about:"
 msgstr "IDEでコード提案とチャットを設定する方法を%{linkStart}学習%{linkEnd}します。GitLabでもチャットを使用できます。次の点について質問してください:"
@@ -23715,7 +23605,7 @@ msgid "DuoChat|AI features are now available"
 msgstr "AI機能が利用可能になりました"
 
 msgid "DuoChat|Agentic mode (Beta)"
-msgstr "エージェントモード(ベータ版)"
+msgstr ""
 
 msgid "DuoChat|An administrator has turned off GitLab Duo for this %{reason}"
 msgstr "管理者が%{reason}のため、GitLab Duoを無効にしました"
@@ -23748,7 +23638,7 @@ msgid "DuoChat|No results found"
 msgstr "結果が見つかりませんでした"
 
 msgid "DuoChat|Search %{categoryLabel}…"
-msgstr "%{categoryLabel}を検索 …"
+msgstr ""
 
 msgid "DuoChat|The issue, epic, merge request, or code you're viewing"
 msgstr "表示されているイシュー、エピック、マージリクエスト、コード"
@@ -23799,10 +23689,10 @@ msgid "DuoCoreTrialDiscover|Advanced CI/CD"
 msgstr "高度なCI/CD"
 
 msgid "DuoCoreTrialDiscover|Automate coding and delivery"
-msgstr "コーディングとデリバリーを自動化"
+msgstr ""
 
 msgid "DuoCoreTrialDiscover|Automated compliance"
-msgstr "自動化したコンプライアンス"
+msgstr ""
 
 msgid "DuoCoreTrialDiscover|Boost productivity with smart code assistance"
 msgstr ""
@@ -23991,58 +23881,58 @@ msgid "DuoFeatures|Allows the specified file in the specified directory, even if
 msgstr ""
 
 msgid "DuoFeatures|Cancel"
-msgstr "キャンセル"
+msgstr ""
 
 msgid "DuoFeatures|Delete exclusion rule?"
-msgstr "除外ルールを削除しますか？"
+msgstr ""
 
 msgid "DuoFeatures|Do you want to delete this exclusion rule?"
-msgstr "この除外ルールを削除しますか?"
+msgstr ""
 
 msgid "DuoFeatures|Excludes all .env files"
-msgstr "すべての .envファイルを除外"
+msgstr ""
 
 msgid "DuoFeatures|Excludes all .key files in any subdirectory"
-msgstr "サブディレクトリ中のすべての .keyファイルを除外"
+msgstr ""
 
 msgid "DuoFeatures|Excludes entire secrets directory"
 msgstr ""
 
 msgid "DuoFeatures|Excludes the specified file"
-msgstr "指定ファイルを除外"
+msgstr ""
 
 msgid "DuoFeatures|Failed to delete the exclusion rule. Try again."
-msgstr "除外ルールの削除に失敗しました。もう一度試してください。"
+msgstr ""
 
 msgid "DuoFeatures|Files or directories"
-msgstr "ファイルまたはディレクトリ"
+msgstr ""
 
 msgid "DuoFeatures|GitLab Duo context exclusions"
 msgstr ""
 
 msgid "DuoFeatures|Manage Exclusions"
-msgstr "除外の管理"
+msgstr ""
 
 msgid "DuoFeatures|Manage exclusions"
-msgstr "除外の管理"
+msgstr ""
 
 msgid "DuoFeatures|No exclusion rules defined. Add a rule to exclude files from GitLab Duo context."
-msgstr "除外ルールが定義されていません。GitLab Duoのコンテキストからファイルを除外するルールを追加してください。"
+msgstr ""
 
 msgid "DuoFeatures|Pattern"
-msgstr "パターン"
+msgstr ""
 
 msgid "DuoFeatures|Save exclusions"
-msgstr "除外を保存"
+msgstr ""
 
 msgid "DuoFeatures|Specify project files and directories that GitLab Duo will not access. Excluded content is never sent to AI models. %{linkStart}learn more%{linkEnd}."
 msgstr ""
 
 msgid "DuoFeatures|The exclusion rule was deleted."
-msgstr "この除外ルールは削除されました。"
+msgstr ""
 
 msgid "DuoFeatures|View examples of exclusions."
-msgstr "除外の例を表示します。"
+msgstr ""
 
 msgid "DuoProDiscover|A single platform integrates the best AI model for each use case across the entire development workflow."
 msgstr "開発ワークフロー全体にわたるユースケースで利用できる、優れたAIをインテグレートした単一プラットフォームです。"
@@ -24165,16 +24055,16 @@ msgid "DuoProTrial|You have successfully started a Duo Pro trial that will expir
 msgstr "Duo Proトライアル版の使用を開始しました。トライアル版の有効期限は%{exp_date}です。新しいGitLab Duo機能へのアクセスをメンバーに提供するには、メンバーをGitLab Duo Proシートに%{assign_link_start}アサインしてください%{assign_link_end}。"
 
 msgid "DuoTrialDiscover|Ask questions, explore concepts, test ideas, and receive instant feedback directly in your workflow."
-msgstr "ワークフロー内で直接質問をしたり、概念を検索したり、アイデアをテストしながら、すぐにフィードバックを受け取ることができます。"
+msgstr ""
 
 msgid "DuoWorkflowSettings|Model Context Protocol"
-msgstr "Model Context Protocol"
+msgstr ""
 
 msgid "DuoWorkflowSettings|Turn on MCP support for GitLab Duo Agentic Chat and GitLab Duo Agent Platform"
-msgstr "GitLab Duo Agentic ChatとGitLab Duo Agent PlatformのMCPサポートを有効にする"
+msgstr ""
 
 msgid "DuoWorkflowSettings|Turn on Model Context Protocol (MCP) support"
-msgstr "Model Context Protocol (MCP)サポートを有効にする"
+msgstr ""
 
 msgid "Duplicate entries found for compliance controls for the requirement."
 msgstr "コンプライアンスコントロールで、この要件の重複したエントリが見つかりました。"
@@ -24184,9 +24074,6 @@ msgstr "パッケージの重複"
 
 msgid "Duplicate page: A page with that title already exists in the file %{file}"
 msgstr "重複ページ: そのタイトルのページは既にファイル「%{file}」に存在します"
-
-msgid "Duplicates"
-msgstr "重複"
 
 msgid "Duration"
 msgstr "期間"
@@ -24235,13 +24122,13 @@ msgid "ERROR: %{error}"
 msgstr "エラー: %{error}"
 
 msgid "Each element in 'components' must be a Hash"
-msgstr "「components」の各要素はハッシュにしてください"
+msgstr ""
 
 msgid "Each project can also have an issue tracker and a wiki."
 msgstr "各プロジェクトにはイシュートラッカーとWikiもあります。"
 
 msgid "Eclipse"
-msgstr "Eclipse"
+msgstr ""
 
 msgid "Edit"
 msgstr "編集"
@@ -24391,7 +24278,7 @@ msgid "Edit user: %{user_name}"
 msgstr "ユーザーを編集: %{user_name}"
 
 msgid "Edit value"
-msgstr "値を編集"
+msgstr ""
 
 msgid "Edit video description"
 msgstr "動画の説明を編集"
@@ -24430,7 +24317,7 @@ msgid "Editing"
 msgstr "編集中"
 
 msgid "Editor Extensions"
-msgstr "エディタ拡張機能"
+msgstr ""
 
 msgid "Editor toolbar"
 msgstr "エディタツールバー"
@@ -24502,7 +24389,7 @@ msgid "Email display name"
 msgstr "メールの表示名"
 
 msgid "Email exclusion pattern"
-msgstr "メール除外パターン"
+msgstr ""
 
 msgid "Email must be provided."
 msgstr "メールアドレスの入力が必要です。"
@@ -24526,7 +24413,7 @@ msgid "Email the pipeline status to a list of recipients."
 msgstr "メールで、パイプラインのステータスを受信者のリストに送信します。"
 
 msgid "Email verification for locked accounts"
-msgstr "ロックしたアカウントのメール認証"
+msgstr ""
 
 msgid "Email:"
 msgstr "メール:"
@@ -24604,10 +24491,10 @@ msgid "Embed"
 msgstr "埋め込み"
 
 msgid "Embedded list view"
-msgstr "埋め込みリスト表示"
+msgstr ""
 
 msgid "Embedded table view"
-msgstr "埋め込みテーブル表示"
+msgstr ""
 
 msgid "Embedded view"
 msgstr ""
@@ -25029,15 +24916,6 @@ msgstr "このユーザーは、「エンタープライズ ユーザー」グ�
 msgid "EnterpriseUsers|The user is already an enterprise user of the group"
 msgstr "このユーザーはすでにこのグループのエンタープライズユーザーです"
 
-msgid "Entity ID"
-msgstr "エンティティID"
-
-msgid "Entity path"
-msgstr "エンテイティパス"
-
-msgid "Entity type"
-msgstr "エンティティタイプ"
-
 msgid "Environment"
 msgstr "環境"
 
@@ -25450,7 +25328,7 @@ msgid "Epic actions"
 msgstr "Epicアクション"
 
 msgid "Epic and its work item parent must be the same"
-msgstr "エピックとその作業アイテムの親は同じでなければなりません"
+msgstr ""
 
 msgid "Epic boards"
 msgstr "エピックボード"
@@ -25929,9 +25807,6 @@ msgstr "サブスクリプションのシート数に達したとしても、引
 msgid "Event '%{event}' of type '%{event_type}' must not start with '%{prefix}'"
 msgstr "タイプ「%{event_type}」のイベント「%{event}」を「%{prefix}」で始めることはできません"
 
-msgid "Event name"
-msgstr "イベント名"
-
 msgid "Event tag (optional)"
 msgstr "イベントタグ(オプション)"
 
@@ -26105,7 +25980,7 @@ msgid "Example"
 msgstr "例"
 
 msgid "Example:"
-msgstr "例:"
+msgstr ""
 
 msgid "Example: (feature|hotfix)\\/.*"
 msgstr "例: (feature|hotfix)\\/.*"
@@ -26127,7 +26002,7 @@ msgstr "除外ポリシー:"
 
 msgid "Exception"
 msgid_plural "Exceptions"
-msgstr[0] "例外"
+msgstr[0] ""
 
 msgid "Exceptions"
 msgstr "例外"
@@ -26243,7 +26118,7 @@ msgid "ExperimentTracking|Performance graph will be shown when runs with logged 
 msgstr "記録されたメトリクスが利用可能な場合、パフォーマンスグラフが表示されます。"
 
 msgid "ExperimentTracking|Promote run"
-msgstr "プロモートの実行"
+msgstr ""
 
 msgid "ExperimentTracking|Run"
 msgstr "実行"
@@ -26276,13 +26151,13 @@ msgid "Expires %{preposition} %{expires_at}"
 msgstr "%{expires_at}%{preposition}期限切れ"
 
 msgid "Expires at"
-msgstr "有効期限"
+msgstr ""
 
 msgid "Expiring soon"
 msgstr "まもなく期限切れ"
 
 msgid "Expiry date"
-msgstr "有効期限"
+msgstr ""
 
 msgid "Explain current vulnerability."
 msgstr "現在の脆弱性を説明します。"
@@ -26294,7 +26169,7 @@ msgid "Explicitly subscribed"
 msgstr "明示的に購読済み"
 
 msgid "Explicitly unsubscribed"
-msgstr "明示的にサブスクライブしない"
+msgstr ""
 
 msgid "Explore"
 msgstr "検索"
@@ -26363,16 +26238,16 @@ msgid "ExtensionMarketplace|An unknown error occurred. Please try again."
 msgstr "不明なエラーが発生しました。もう一度やり直してください。"
 
 msgid "ExtensionMarketplace|Disable Open VSX extension registry to set a custom value for this field."
-msgstr "このフィールドにカスタム値を設定するには、Open VSX拡張レジストリを無効にします。"
+msgstr ""
 
 msgid "ExtensionMarketplace|Enable Extension Marketplace"
-msgstr "拡張マーケットプレースを有効にする"
+msgstr ""
 
 msgid "ExtensionMarketplace|Enable the VS Code extension marketplace for all users."
-msgstr "すべてのユーザーに対してVS Code拡張マーケットプレースを有効にします。"
+msgstr ""
 
 msgid "ExtensionMarketplace|Extension marketplace settings updated."
-msgstr "拡張マーケットプレースの設定が更新されました。"
+msgstr ""
 
 msgid "ExtensionMarketplace|Extension registry settings"
 msgstr "レジストリ設定を表示する"
@@ -26387,7 +26262,7 @@ msgid "ExtensionMarketplace|Item URL"
 msgstr "アイテムURL"
 
 msgid "ExtensionMarketplace|Learn more about the %{linkStart}Open VSX Registry%{linkEnd}"
-msgstr "詳しくは、%{linkStart}Open VSXレジストリ%{linkEnd}をご覧ください"
+msgstr ""
 
 msgid "ExtensionMarketplace|Resource URL Template"
 msgstr "リソースURLテンプレート"
@@ -26417,7 +26292,7 @@ msgid "External storage for repository static objects"
 msgstr "リポジトリの静的オブジェクトの外部ストレージ"
 
 msgid "External users"
-msgstr "外部ユーザー"
+msgstr ""
 
 msgid "ExternalAuthorizationService|Classification label"
 msgstr "分類ラベル"
@@ -26625,9 +26500,6 @@ msgstr "リポジトリの作成に失敗しました"
 msgid "Failed to create resources"
 msgstr "リソースの作成に失敗しました"
 
-msgid "Failed to create security category"
-msgstr "セキュリティカテゴリを作成できませんでした"
-
 msgid "Failed to create wiki"
 msgstr "wiki を作成できませんでした"
 
@@ -26734,7 +26606,7 @@ msgid "Failed to load groups, users and deploy keys."
 msgstr "グループ、ユーザー、デプロイキーの読み込みに失敗しました。"
 
 msgid "Failed to load iterations. Please try again."
-msgstr "イテレーションの読み込みに失敗しました。もう一度やり直してください。"
+msgstr ""
 
 msgid "Failed to load labels. Please try again."
 msgstr "ラベルのロードに失敗しました。もう一度やり直してください。"
@@ -26758,19 +26630,19 @@ msgid "Failed to load the Web IDE"
 msgstr "Web IDEの読み込みに失敗しました"
 
 msgid "Failed to load work items. Please try again."
-msgstr "作業アイテムのロードに失敗しました。もう一度やり直してください。"
+msgstr ""
 
 msgid "Failed to make repository read-only: %{reason}"
 msgstr "リポジトリを読み取り専用にできませんでした。%{reason}"
 
 msgid "Failed to mark the %{work_item_type} as duplicate of itself."
-msgstr "%{work_item_type}を重複としてマークできませんでした。"
+msgstr ""
 
 msgid "Failed to mark this %{work_item_type} as a duplicate because referenced item was not found."
-msgstr "参照されたアイテムが見つからないため、この%{work_item_type}を重複としてマークできませんでした。"
+msgstr ""
 
 msgid "Failed to mark this %{work_item_type} as duplicate due to insufficient permissions."
-msgstr "十分な権限がないため、%{work_item_type}を重複としてマークできませんでした。"
+msgstr ""
 
 msgid "Failed to measure the comment temperature. Please try again."
 msgstr ""
@@ -26791,13 +26663,13 @@ msgid "Failed to publish issue on status page."
 msgstr "ステータスページのイシューを公開できませんでした。"
 
 msgid "Failed to rebase. Please try again."
-msgstr "rebaseに失敗しました。もう一度お試しください。"
+msgstr ""
 
 msgid "Failed to refresh compliance requirement status. Error: %{error_message}"
 msgstr "コンプライアンス要件のステータスの更新に失敗しました。エラー: %{error_message}"
 
 msgid "Failed to regenerate new work item email address"
-msgstr "新しい作業アイテムのメールアドレスの再生成に失敗しました"
+msgstr ""
 
 msgid "Failed to regenerate unique domain"
 msgstr "固有ドメインの再生成に失敗しました"
@@ -26884,7 +26756,7 @@ msgid "Failed to update compliance requirement control. Error: %{error_message}"
 msgstr "コンプライアンス要件コントロールの更新に失敗しました。エラー: %{error_message}"
 
 msgid "Failed to update destination status. Please try again."
-msgstr "宛先のステータスを更新できませんでした。もう一度やり直してください。"
+msgstr ""
 
 msgid "Failed to update framework"
 msgstr "フレームワークの更新に失敗しました"
@@ -26938,7 +26810,7 @@ msgid "Feature flag"
 msgstr "機能フラグ"
 
 msgid "Feature flag `custom_admin_roles` is not enabled for the instance"
-msgstr "機能フラグ「custom_admin_roles」はこのインスタンスでは有効ではありません"
+msgstr ""
 
 msgid "Feature flag status"
 msgstr "フィーチャーフラグの状態"
@@ -27059,6 +26931,9 @@ msgstr "ID"
 msgid "FeatureFlags|Inactive"
 msgstr "無効"
 
+msgid "FeatureFlags|Inactive flag for %{scope}"
+msgstr "%{scope}の非アクティブフラグ"
+
 msgid "FeatureFlags|Install a %{docsLinkAnchoredStart}compatible client library%{docsLinkAnchoredEnd} and specify the API URL, application name, and instance ID during the configuration setup. %{docsLinkStart}More Information%{docsLinkEnd}"
 msgstr "%{docsLinkAnchoredStart}互換性のあるクライアントライブラリ%{docsLinkAnchoredEnd}をインストールし、構成のセットアップ中にAPI URL、アプリケーション名、インスタンスIDを指定します。%{docsLinkStart}詳しくはこちら%{docsLinkEnd}"
 
@@ -27159,19 +27034,19 @@ msgid "FeatureFlag|User List"
 msgstr "ユーザーリスト"
 
 msgid "FeaturedUpdate|%{current} / %{total}"
-msgstr "%{current} / %{total}"
+msgstr ""
 
 msgid "FeaturedUpdate|Discover AI-native features including Code Suggestions and Chat in your IDE in GitLab Premium and Ultimate."
 msgstr ""
 
 msgid "FeaturedUpdate|Featured updates"
-msgstr "機能の更新"
+msgstr ""
 
 msgid "FeaturedUpdate|GitLab Premium and Ultimate with Duo"
 msgstr ""
 
 msgid "FeaturedUpdate|Granular access controls for GitLab Duo Core"
-msgstr "GitLab Duo Coreの綿密なアクセス制御"
+msgstr ""
 
 msgid "FeaturedUpdate|Set detailed permissions for GitLab Duo Core across projects and groups to fit your workflow."
 msgstr ""
@@ -27476,9 +27351,6 @@ msgstr "コホートの連合学習 (FLoC)"
 msgid "FloC|Participate in FLoC"
 msgstr "FLoCへ参加"
 
-msgid "Focus file browser"
-msgstr ""
-
 msgid "Focus filter bar"
 msgstr "フィルターバーにフォーカス"
 
@@ -27759,7 +27631,7 @@ msgid "Frameworks"
 msgstr "フレームワーク"
 
 msgid "France"
-msgstr "フランス"
+msgstr ""
 
 msgid "Free Ultimate Trial with GitLab Duo Enterprise"
 msgstr "GitLab Duo Enterpriseが付属したUltimateの無料トライアル"
@@ -27889,7 +27761,7 @@ msgid "Generate API key at %{site}"
 msgstr "%{site}でAPIキーを生成"
 
 msgid "Generate MR with Duo"
-msgstr "Duoでマージリクエストを生成"
+msgstr ""
 
 msgid "Generate a default set of labels"
 msgstr "デフォルトのラベルセットを生成"
@@ -27901,7 +27773,7 @@ msgid "Generate group access tokens scoped to this group for your applications t
 msgstr "GitLab API へのアクセスが必要なアプリケーションのために、このグループに適用されるグループアクセストークンを生成します。"
 
 msgid "Generate merge request with Duo"
-msgstr "Duoでマージリクエストを生成"
+msgstr ""
 
 msgid "Generate new export"
 msgstr "新しい エクスポートを生成"
@@ -27944,6 +27816,9 @@ msgstr "差分"
 
 msgid "Geo"
 msgstr "Geo"
+
+msgid "Geo Replication - %{node_name}"
+msgstr "Geoレプリケーション - %{node_name}"
 
 msgid "Geo Settings"
 msgstr "Geo 設定"
@@ -27990,7 +27865,7 @@ msgid "Geo|%{titlePlural} synced"
 msgstr ""
 
 msgid "Geo|%{titlePlural} verified"
-msgstr "%{titlePlural}は検証済み"
+msgstr ""
 
 msgid "Geo|Add New Site"
 msgstr "新しいサイトを追加"
@@ -28003,6 +27878,9 @@ msgstr "すべて"
 
 msgid "Geo|All %{replicableType} are being scheduled for %{action}"
 msgstr "すべての%{replicableType}が%{action}としてスケジュールされています"
+
+msgid "Geo|All %{replicable_name}"
+msgstr "すべての %{replicable_name}"
 
 msgid "Geo|All projects"
 msgstr "すべてのプロジェクト"
@@ -28023,19 +27901,19 @@ msgid "Geo|Allowed Geo IP should contain valid IP addresses"
 msgstr "許可された Geo IP には有効な IP アドレスを含む必要があります"
 
 msgid "Geo|CI Job Artifact"
-msgstr "CIジョブアーティファクト"
+msgstr ""
 
 msgid "Geo|CI Job Artifacts"
-msgstr "CIジョブアーティファクト"
+msgstr ""
 
 msgid "Geo|CI Secure File"
-msgstr "CIセキュアファイル"
+msgstr ""
 
 msgid "Geo|CI Secure Files"
 msgstr ""
 
 msgid "Geo|Checksum: %{verificationChecksum}"
-msgstr "チェックサム: %{verificationChecksum}"
+msgstr ""
 
 msgid "Geo|Checksummed"
 msgstr "チェックサム計算済み"
@@ -28145,6 +28023,9 @@ msgstr "ファイルの同期並列処理制限"
 msgid "Geo|Filter Geo sites"
 msgstr "Geoサイトのフィルタリング"
 
+msgid "Geo|Filter by name"
+msgstr "名前で絞り込み"
+
 msgid "Geo|Geo Replication - %{node_name}"
 msgstr "Geoレプリケーション - %{node_name}"
 
@@ -28190,6 +28071,9 @@ msgstr "有効にすると、GitLabではGeoを使用してオブジェクトス
 msgid "Geo|If you want to make changes, you must visit the primary site."
 msgstr "変更を加えたい場合は、プライマリサイトにアクセスする必要があります。"
 
+msgid "Geo|In progress"
+msgstr "進行中"
+
 msgid "Geo|Internal URL"
 msgstr "内部URL"
 
@@ -28197,10 +28081,10 @@ msgid "Geo|Internal URL (optional)"
 msgstr "内部URL (オプション)"
 
 msgid "Geo|LFS Object"
-msgstr "LFSオブジェクト"
+msgstr ""
 
 msgid "Geo|LFS Objects"
-msgstr "LFSオブジェクト"
+msgstr ""
 
 msgid "Geo|Last event ID"
 msgstr "最後のイベントID"
@@ -28212,7 +28096,7 @@ msgid "Geo|Last event ID processed"
 msgstr "最後に処理されたイベント ID"
 
 msgid "Geo|Last synced: %{timeAgo}"
-msgstr "最終同期日: %{timeAgo}"
+msgstr ""
 
 msgid "Geo|Last time verified"
 msgstr "前回の確認日時"
@@ -28254,7 +28138,7 @@ msgid "Geo|Must match with the %{codeStart}geo_node_name%{codeEnd} in %{codeStar
 msgstr "%{codeStart}geo_node_name%{codeEnd} (%{codeStart}/etc/gitlab/gitlab.rb%{codeEnd}内) と一致しなければなりません。"
 
 msgid "Geo|No %{itemTitle} were found. If you believe this may be an error, please refer to the %{linkStart}Geo Troubleshooting%{linkEnd} documentation for more information."
-msgstr "%{itemTitle}は見つかりませんでした。これがエラーだと思われる場合には、%{linkStart}Geoトラブルシューティング%{linkEnd}ドキュメントから詳細をご確認ください。"
+msgstr ""
 
 msgid "Geo|No %{replicable_type} were found. If you believe this may be an error, please refer to the %{linkStart}Geo Troubleshooting%{linkEnd} documentation for more information."
 msgstr "%{replicable_type}は見つかりませんでした。これがエラーであると思われる場合、詳しくは%{linkStart}Geoトラブルシューティング%{linkEnd}ドキュメントを参照してください。"
@@ -28350,7 +28234,7 @@ msgid "Geo|Removing a Geo site stops the synchronization to and from that site. 
 msgstr "Geo サイトを削除すると、そのサイトからの同期またはそのサイトへの同期が停止します。本当に削除しますか?"
 
 msgid "Geo|Replicable ID: %{id}"
-msgstr "複製可能なID: %{id}"
+msgstr ""
 
 msgid "Geo|Replicated data is verified with the secondary site(s) using checksums"
 msgstr "複製したデータは、セカンダリサイトでチェックサムを使用して検証されます"
@@ -28365,10 +28249,10 @@ msgid "Geo|Replication Details"
 msgstr "レプリケーションの詳細"
 
 msgid "Geo|Replication failure"
-msgstr "レプリケーション失敗"
+msgstr ""
 
 msgid "Geo|Replication information"
-msgstr "レプリケーション情報"
+msgstr ""
 
 msgid "Geo|Replication slot WAL"
 msgstr "レプリケーションスロットWAL"
@@ -28377,13 +28261,13 @@ msgid "Geo|Replication slots"
 msgstr "レプリケーションスロット"
 
 msgid "Geo|Replication status"
-msgstr "レプリケーションのステータス"
+msgstr ""
 
 msgid "Geo|Replication summary"
 msgstr "レプリケーションのサマリー"
 
 msgid "Geo|Replication: %{status}"
-msgstr "レプリケーション: %{status}"
+msgstr ""
 
 msgid "Geo|Repository synchronization concurrency limit"
 msgstr "リポジトリの同期並列処理制限"
@@ -28395,7 +28279,7 @@ msgid "Geo|Resync all"
 msgstr "すべて再同期"
 
 msgid "Geo|Resync all %{type}"
-msgstr "すべての%{type}を再同期"
+msgstr ""
 
 msgid "Geo|Reverify"
 msgstr "再検証"
@@ -28404,7 +28288,7 @@ msgid "Geo|Reverify all"
 msgstr "すべて再検証"
 
 msgid "Geo|Reverify all %{type}"
-msgstr "すべての%{type}を再検証"
+msgstr ""
 
 msgid "Geo|Review replication status, and resynchronize and reverify items with the primary site."
 msgstr "レプリケーションのステータスをレビューし、プライマリサイト間でアイテムを再同期および再検証します。"
@@ -28548,10 +28432,10 @@ msgid "Geo|This GitLab instance is subscribed to the %{insufficient_license} tie
 msgstr "このGitLabインスタンスは%{insufficient_license}ランクのライセンスで許可されています。Geoは、Premiumライセンス以上のユーザーだけが利用できます。"
 
 msgid "Geo|This will resync all %{type}. It may take some time to complete. Are you sure you want to continue?"
-msgstr "すべての%{type}を再同期します。完了には時間がかかる場合があります。続行してもよろしいですか?"
+msgstr ""
 
 msgid "Geo|This will reverify all %{type}. It may take some time to complete. Are you sure you want to continue?"
-msgstr "すべての%{type}を再検証します。完了には時間がかかる場合があります。続行してもよろしいですか?"
+msgstr ""
 
 msgid "Geo|Time in seconds"
 msgstr "時間 (秒)"
@@ -28587,7 +28471,7 @@ msgid "Geo|Verification concurrency limit"
 msgstr "検証の並行処理の制限"
 
 msgid "Geo|Verification failure"
-msgstr "検証失敗"
+msgstr ""
 
 msgid "Geo|Verification information"
 msgstr "検証情報"
@@ -28599,7 +28483,7 @@ msgid "Geo|Verification status"
 msgstr "検証ステータス"
 
 msgid "Geo|Verification: %{status}"
-msgstr "検証: %{status}"
+msgstr ""
 
 msgid "Geo|Verified"
 msgstr "検証済み"
@@ -28626,7 +28510,7 @@ msgid "Geo|secondary"
 msgstr "セカンダリ"
 
 msgid "Germany"
-msgstr "ドイツ"
+msgstr ""
 
 msgid "Get a support subscription"
 msgstr "サポートサブスクリプションの取得"
@@ -28662,7 +28546,7 @@ msgid "GetStarted|Use GitLab Duo locally"
 msgstr "GitLab Duoをローカルで使用"
 
 msgid "GetStarted|You've ended the tutorial."
-msgstr "チュートリアルを終了しました。"
+msgstr ""
 
 msgid "GiB"
 msgstr "GiB"
@@ -29028,7 +28912,7 @@ msgid "GitLabPages|Configure pages"
 msgstr "ページを設定"
 
 msgid "GitLabPages|DNS check successful"
-msgstr "DNSのチェック完了"
+msgstr ""
 
 msgid "GitLabPages|DNS check unsuccessful"
 msgstr "DNSのチェック失敗"
@@ -29454,7 +29338,7 @@ msgid "GlobalSearch|Files"
 msgstr "ファイル"
 
 msgid "GlobalSearch|Files count summary"
-msgstr "ファイル件数の概要"
+msgstr ""
 
 msgid "GlobalSearch|Filters"
 msgstr "フィルター"
@@ -29646,7 +29530,7 @@ msgid "GlobalSearch|Search results are loading"
 msgstr "検索結果を読み込み中"
 
 msgid "GlobalSearch|Search results summary"
-msgstr "検索結果の概要"
+msgstr ""
 
 msgid "GlobalSearch|Settings"
 msgstr "設定"
@@ -29706,6 +29590,9 @@ msgstr "結果にソースブランチを含めるか除外するかを切り替
 
 msgid "GlobalSearch|Toggle if results have target branch included or excluded"
 msgstr ""
+
+msgid "GlobalSearch|Type %{kbdOpen}/%{kbdClose} to search"
+msgstr "こちらに入力すると検索できます%{kbdOpen} %{kbdClose}"
 
 msgid "GlobalSearch|Type for new suggestions to appear below."
 msgstr "新しい候補を表示するには入力してください。"
@@ -29927,7 +29814,7 @@ msgid "Go to your snippets"
 msgstr "あなたのスニペットへ移動"
 
 msgid "Good job!"
-msgstr "おつかれさまです！"
+msgstr ""
 
 msgid "Google Artifact Registry"
 msgstr "Googleアーティファクトのレジストリ"
@@ -30366,13 +30253,16 @@ msgid "Group Git LFS status:"
 msgstr "グループGit LFSの状態:"
 
 msgid "Group Name"
-msgstr "グループ名"
+msgstr ""
 
 msgid "Group Owner must have signed in with SAML before enabling Group Managed Accounts"
 msgstr "グループ管理アカウントを有効にする前に、グループ所有者が SAML でサインインしている必要があります"
 
 msgid "Group SAML must be enabled to test"
 msgstr "テストするには、グループのSAMLを有効にする必要があります"
+
+msgid "Group URL"
+msgstr "グループURL"
 
 msgid "Group access token creation is disabled in this group."
 msgstr "このグループでは、グループアクセストークンの作成は無効です。"
@@ -30455,11 +30345,14 @@ msgstr "グループメンバーシップの有効期限が削除されました
 msgid "Group milestone"
 msgstr "グループマイルストーン"
 
+msgid "Group name (your organization)"
+msgstr "グループ名 (あなたの組織)"
+
 msgid "Group name can contain only letters, digits, dashes, spaces, dots, underscores, parenthesis, and emojis."
 msgstr "グループ名には、文字、数字、ダッシュ、スペース、ドット、アンダースコア、括弧、絵文字のみを使用できます。"
 
 msgid "Group name is required."
-msgstr "グループ名が必要です。"
+msgstr ""
 
 msgid "Group name must start with a letter, digit, emoji, or underscore."
 msgstr "グループ名は、文字、数字、絵文字、またはアンダースコアで始めてください。"
@@ -30472,6 +30365,12 @@ msgstr "グループまたはプロジェクト"
 
 msgid "Group overview content"
 msgstr "グループ概要の内容"
+
+msgid "Group path is already taken. We've suggested one that is available."
+msgstr "グループのパスはすでに使用されています。利用可能なパスを提案しました。"
+
+msgid "Group path is available."
+msgstr "そのグループパスは利用可能です。"
 
 msgid "Group project URLs are prefixed with the group namespace"
 msgstr "グループプロジェクトのURLの先頭にはグループのネームスペースが追加されています"
@@ -30507,7 +30406,7 @@ msgid "Group-level wiki is disabled."
 msgstr "グループレベルのwikiは無効です。"
 
 msgid "Group/project"
-msgstr "グループ/プロジェクト"
+msgstr ""
 
 msgid "Group: %{group_name}"
 msgstr "グループ: %{group_name}"
@@ -30553,33 +30452,6 @@ msgstr "グループID: %{id}"
 
 msgid "GroupPage|Group settings"
 msgstr "グループ設定"
-
-msgid "GroupProjectArchiveSettings|An error occurred while archiving the group. Please refresh the page an try again."
-msgstr "グループのアーカイブ中にエラーが発生しました。ページを更新して、もう一度試してください。"
-
-msgid "GroupProjectArchiveSettings|An error occurred while archiving the project. Please refresh the page an try again."
-msgstr "プロジェクトのアーカイブ中にエラーが発生しました。ページを更新して、もう一度試してください。"
-
-msgid "GroupProjectArchiveSettings|Archive"
-msgstr "アーカイブ"
-
-msgid "GroupProjectArchiveSettings|Archive group"
-msgstr ""
-
-msgid "GroupProjectArchiveSettings|Archive project"
-msgstr ""
-
-msgid "GroupProjectArchiveSettings|How do I archive a group?"
-msgstr ""
-
-msgid "GroupProjectArchiveSettings|How do I archive a project?"
-msgstr ""
-
-msgid "GroupProjectArchiveSettings|Make your group read-only. You can still access its data, work items, and merge requests."
-msgstr ""
-
-msgid "GroupProjectArchiveSettings|Make your project read-only. You can still access its data, work items, and merge requests."
-msgstr ""
 
 msgid "GroupRoadmap|%{dateWord} – No end date"
 msgstr "%{dateWord} – 終了日未設定"
@@ -30770,9 +30642,6 @@ msgstr "SAML シングル サインオンの設定"
 msgid "GroupSAML|SAML group link was successfully removed."
 msgstr "SAMLグループのリンクが正常に削除されました。"
 
-msgid "GroupSAML|SCIM Identifier"
-msgstr "SCIM識別"
-
 msgid "GroupSAML|SCIM Token"
 msgstr "SCIM トークン"
 
@@ -30914,8 +30783,8 @@ msgstr "このグループのバッジをカスタマイズします。"
 msgid "GroupSettings|Default to Auto DevOps pipeline for all projects within this group"
 msgstr "このグループ内のすべてのプロジェクトに対してデフォルトの Auto DevOps パイプライン"
 
-msgid "GroupSettings|Disable personal access tokens"
-msgstr "パーソナルアクセストークンを無効にする"
+msgid "GroupSettings|Disable personal access tokens for enterprise users"
+msgstr "エンタープライズユーザーのパーソナルアクセストークンを無効にする"
 
 msgid "GroupSettings|Disable user invitations to groups and projects within %{group}"
 msgstr ""
@@ -30947,9 +30816,6 @@ msgstr "SSH証明書の適用"
 msgid "GroupSettings|Enterprise user accounts can use the extension marketplace in the Web IDE and workspaces."
 msgstr "Enterpriseユーザーアカウントは、Web IDEおよびワークスペースで拡張機能マーケットプレイスを使用できます。"
 
-msgid "GroupSettings|Enterprise users"
-msgstr "エンタープライズのユーザー"
-
 msgid "GroupSettings|Experiment"
 msgstr "Experiment版"
 
@@ -30974,20 +30840,14 @@ msgstr "グループメンションは無効です"
 msgid "GroupSettings|Group path cannot be longer than %{length} characters."
 msgstr "グループパスは%{length}文字以下で設定する必要があります。"
 
-msgid "GroupSettings|Hide email address from public profile"
-msgstr ""
-
 msgid "GroupSettings|How do I manage group SSH certificates?"
 msgstr "グループのSSH証明書はどのように管理しますか?"
 
-msgid "GroupSettings|If enabled, enterprise users cannot use personal access tokens. %{learn_more_link}."
-msgstr ""
+msgid "GroupSettings|If enabled, enterprise user accounts will not be able to use personal access tokens. %{learn_more_link}."
+msgstr "有効にすると、エンタープライズユーザーアカウントはパーソナルアクセストークンを使用できなくなります。%{learn_more_link}"
 
 msgid "GroupSettings|If enabled, group access tokens expiry webhooks execute 60, 30, and 7 days before the token expires. If disabled, these webhooks only execute 7 days before the token expires."
 msgstr "有効にすると、グループアクセストークンの有効期限Webhookは、トークンの有効期限が切れる60日前、30日前、7日前に実行されます。無効にすると、これらのWebhookはトークンの有効期限が切れる7日前にのみ実行されます。"
-
-msgid "GroupSettings|If enabled, hides email addresses on public profile pages for enterprise users."
-msgstr ""
 
 msgid "GroupSettings|If enabled, individual user accounts will be able to use only issued SSH certificates for Git access. It doesn't apply to service accounts, deploy keys, and other types of internal accounts."
 msgstr "有効にすると、個々のユーザーアカウントはGitアクセスに発行されたSSH証明書のみを使用することができます。 サービスアカウント、デプロイキー、その他のタイプの内部アカウントには適用されません。"
@@ -31060,9 +30920,6 @@ msgstr "このグループの各Pagesサイトのすべてのコンテンツの�
 
 msgid "GroupSettings|Set the initial name and protections for the default branch of new repositories created in the group."
 msgstr "グループで作成された新しいリポジトリの、デフォルトブランチの初期名と保護を設定します。"
-
-msgid "GroupSettings|Settings that apply only to enterprise users associated with this group."
-msgstr ""
 
 msgid "GroupSettings|The Auto DevOps pipeline runs if no alternative CI configuration file is found."
 msgstr "代替のCI設定ファイルが見つからない場合は、Auto DevOpsパイプラインが実行されます。"
@@ -31721,10 +31578,10 @@ msgid "Hide"
 msgstr "非表示"
 
 msgid "Hide Live Preview"
-msgstr "ライブプレビューを非表示"
+msgstr "ライブプレビューを隠す"
 
 msgid "Hide all comments"
-msgstr "すべてのコメントを非表示"
+msgstr "すべてのコメントを隠す"
 
 msgid "Hide archived projects"
 msgstr "アーカイブしたプロジェクトを非表示"
@@ -31772,7 +31629,7 @@ msgid "Hide sidebar"
 msgstr "サイドバーを非表示にする"
 
 msgid "Hide tooltips or popovers"
-msgstr "ツールチップまたはポップオーバーを非表示"
+msgstr "ツールチップまたはポップオーバーを隠す"
 
 msgid "Hide values"
 msgstr "非表示"
@@ -31817,19 +31674,13 @@ msgid "History of authentications"
 msgstr "認証履歴"
 
 msgid "Home"
-msgstr "ホーム"
+msgstr ""
 
 msgid "Home page URL"
 msgstr "ホームページのURL"
 
 msgid "HomePageMergeRequestsWidget|The number of merge requests is not available. Please refresh the page to try again, or visit the %{linkStart}dashboard%{linkEnd}."
 msgstr ""
-
-msgid "HomePageRecentlyViewedWidget|Your recently viewed items are not available. Please refresh the page to try again."
-msgstr ""
-
-msgid "HomePageTodosWidget|Your to-do items are not available. Please refresh the page to try again."
-msgstr "To Doアイテムは利用できません。このページを更新してもう一度試してください。"
 
 msgid "HomePageWorkItemsWidget|Assigned to you"
 msgstr ""
@@ -31843,17 +31694,8 @@ msgstr ""
 msgid "Homepage"
 msgstr "ホームページ"
 
-msgid "HomepageActivityWidget|Followed users"
+msgid "HomepageActivityWidget|The activity feed is not available. Please refresh the page to try again."
 msgstr ""
-
-msgid "HomepageActivityWidget|Starred projects"
-msgstr ""
-
-msgid "HomepageActivityWidget|Your activity"
-msgstr "アクティビティー"
-
-msgid "HomepageActivityWidget|Your activity feed is not available. Please refresh the page to try again."
-msgstr "アクテイビティフィードは利用できません。このページを更新してもう一度試してください。"
 
 msgid "Homepage|Start creating merge requests, pushing code, commenting in issues, and doing other work to view a feed of your activity here."
 msgstr ""
@@ -31880,7 +31722,7 @@ msgid "Hour (UTC)"
 msgstr "時間 (UTC)"
 
 msgid "Hours"
-msgstr "時間"
+msgstr ""
 
 msgid "Housekeeping"
 msgstr "ハウスキーピング"
@@ -31910,7 +31752,7 @@ msgid "How do I rename an environment?"
 msgstr "環境の名前を変更するにはどうすればいいですか?"
 
 msgid "How do I renew my subscription?"
-msgstr "サブスクリプションを更新する方法"
+msgstr ""
 
 msgid "How do I set up a Google Chat webhook?"
 msgstr "Google Chat Webhookを設定するには?"
@@ -31943,7 +31785,7 @@ msgid "HttpDestinationValidator validates only http external audit event destina
 msgstr "HttpDestinationValidatorは、HTTP外部監査イベントの宛先のみを検証します。"
 
 msgid "Human"
-msgstr "ヒト"
+msgstr ""
 
 msgid "I agree that GitLab can contact me by email or telephone about its product, services, or events."
 msgstr "GitLabが、製品、サービス、またはイベントに関してメールまたは電話で私に連絡することに同意します。"
@@ -32077,9 +31919,6 @@ msgstr "IP '%{value}'は有効なCIDRではありません: IPの後にスラッ
 msgid "IP Address"
 msgstr "IPアドレス"
 
-msgid "IP address"
-msgstr "IPアドレス"
-
 msgid "IP address expiration time"
 msgstr "IP アドレスの有効期限"
 
@@ -32093,7 +31932,7 @@ msgid "IP subnet restriction only allowed for top-level groups"
 msgstr "IP サブネット制限は最上位グループにのみ許可されます"
 
 msgid "IaC security"
-msgstr "IaCセキュリティ"
+msgstr ""
 
 msgid "Icon"
 msgstr "アイコン"
@@ -32163,7 +32002,7 @@ msgid "IdentityVerification|Country or region"
 msgstr "国または地域"
 
 msgid "IdentityVerification|Email Verification"
-msgstr "メール認証"
+msgstr ""
 
 msgid "IdentityVerification|Enter a code."
 msgstr "コードを入力"
@@ -32211,10 +32050,10 @@ msgid "IdentityVerification|Maximum login attempts exceeded. Wait %{interval} an
 msgstr "最大ログイン試行回数を超えました。%{interval}を待って再度お試し下さい。"
 
 msgid "IdentityVerification|Payment Method Verification"
-msgstr "支払い方法の認証"
+msgstr ""
 
 msgid "IdentityVerification|Phone Number Verification"
-msgstr "電話番号の認証"
+msgstr ""
 
 msgid "IdentityVerification|Phone number"
 msgstr "電話番号"
@@ -32657,7 +32496,7 @@ msgid "ImportProjects|All organizations"
 msgstr "すべての組織"
 
 msgid "ImportProjects|Are you sure you want to import the project to a personal namespace?"
-msgstr "このプロジェクトを個人のネームスペースにインポートしますか?"
+msgstr ""
 
 msgid "ImportProjects|Blocked import URL: %{message}"
 msgstr "ブロックされたインポートURL: %{message}"
@@ -32940,13 +32779,13 @@ msgid "InProductMarketing|Ensure compliance"
 msgstr "コンプライアンスを確保する"
 
 msgid "InProductMarketing|Experience the power of Ultimate + GitLab Duo Enterprise"
-msgstr "UltimateとGitLab Duoエンタープライズの機能を経験"
+msgstr ""
 
 msgid "InProductMarketing|Free guest users"
 msgstr "無料ゲストユーザー"
 
 msgid "InProductMarketing|Get Started with GitLab"
-msgstr "GitLabを始めましょう"
+msgstr ""
 
 msgid "InProductMarketing|GitLab Duo Enterprise: AI across the software development lifecycle"
 msgstr "GitLab Duo Enterprise：ソフトウェア開発ライフサイクル全体にわたるAI"
@@ -33087,7 +32926,7 @@ msgid "IncidentManagement|Paged"
 msgstr "通知"
 
 msgid "IncidentManagement|Paging status"
-msgstr "ページングステータス"
+msgstr ""
 
 msgid "IncidentManagement|Published"
 msgstr "公開済み"
@@ -33325,9 +33164,6 @@ msgstr "行をインデント"
 
 msgid "Index"
 msgstr "インデックス"
-
-msgid "Index Name"
-msgstr "インデックス名"
 
 msgid "Index deletion is canceled"
 msgstr "インデックスの削除がキャンセルされました"
@@ -34276,7 +34112,7 @@ msgid "InviteReminderEmail|Hey there!"
 msgstr "こんにちは！"
 
 msgid "InviteReminderEmail|In case you missed it…"
-msgstr "見逃した場合…"
+msgstr ""
 
 msgid "InviteReminderEmail|Invitation pending"
 msgstr "招待は保留中です"
@@ -35150,9 +34986,6 @@ msgstr "これで、Jira Cloudのイシュー内にGitLab.comのアクティビ�
 msgid "JiraConnect|Your browser is not supported"
 msgstr "お使いのブラウザはサポートされていません"
 
-msgid "JiraIntegration|Comma-separated list of allowed Jira issue statuses."
-msgstr ""
-
 msgid "JiraIntegration|Enable viewing Jira issues in GitLab."
 msgstr "GitLabでJiraのイシューの表示を可能にする"
 
@@ -35191,18 +35024,6 @@ msgstr "Jiraで使用するメールアドレスまたはユーザー名。Jira 
 
 msgid "JiraIntegration|Turn on Jira issue creation for GitLab vulnerabilities."
 msgstr "GitLab脆弱性についてJiraのイシューを作成することを有効にします。"
-
-msgid "JiraIntegration|Verify Jira issues referenced in commit messages exist before allowing the push."
-msgstr ""
-
-msgid "JiraIntegration|Verify the Jira issues referenced in commit messages exist in Jira."
-msgstr ""
-
-msgid "JiraIntegration|Verify the committer is the assignee of the Jira issues referenced in commit messages."
-msgstr ""
-
-msgid "JiraIntegration|Verify the status of Jira issues referenced in commit messages."
-msgstr ""
 
 msgid "JiraIntegration|When set to `true`, opens a prefilled form on the Jira instancewhen creating a Jira issue from a vulnerability."
 msgstr "「true」に設定すると、脆弱性からJiraのイシューを作成するときに、Jiraインスタンス上で事前に入力したフォームが開きます。"
@@ -35258,9 +35079,6 @@ msgstr "Jira cloudのAPIトークンまたはJira Data CenterとJira Serverの�
 msgid "JiraService|API token or password"
 msgstr "APIトークンまたはパスワード"
 
-msgid "JiraService|Allowed statuses"
-msgstr ""
-
 msgid "JiraService|An error occurred while fetching the Jira issue list"
 msgstr "Jiraイシューリストの取得中にエラーが発生しました"
 
@@ -35276,20 +35094,8 @@ msgstr "JiraインスタンスのベースURL"
 msgid "JiraService|Basic"
 msgstr "Basic"
 
-msgid "JiraService|Check assignee"
-msgstr ""
-
-msgid "JiraService|Check issue exists"
-msgstr ""
-
-msgid "JiraService|Check issue status"
-msgstr ""
-
 msgid "JiraService|Comma-separated list of Jira project keys. Leave blank to include all available keys."
 msgstr "Jiraプロジェクトキーのカンマ区切りリスト。利用可能なすべてのキーを含めるには空白のままにします。"
-
-msgid "JiraService|Comma-separated list of allowed Jira issue statuses."
-msgstr ""
 
 msgid "JiraService|Create Jira issues for vulnerabilities"
 msgstr "脆弱性のJiraイシューを作成する"
@@ -35314,9 +35120,6 @@ msgstr "メールアドレスまたはユーザー名"
 
 msgid "JiraService|Enable Jira transitions"
 msgstr "Jiraトランジションを有効にする"
-
-msgid "JiraService|Enable Jira verification"
-msgstr ""
 
 msgid "JiraService|Enter a Jira project key to generate issue types."
 msgstr "Jiraプロジェクトキーを入力してイシューのタイプを生成します。"
@@ -35390,9 +35193,6 @@ msgstr "Jiraプロジェクトキー"
 msgid "JiraService|Jira project keys"
 msgstr "Jiraプロジェクトキー"
 
-msgid "JiraService|Jira verification"
-msgstr ""
-
 msgid "JiraService|Leave blank to use your current configuration"
 msgstr "現在の設定を使用するには空白のままにしてください"
 
@@ -35410,9 +35210,6 @@ msgstr "新しいJiraパーソナルアクセストークン"
 
 msgid "JiraService|Open Jira"
 msgstr "Jiraを開く"
-
-msgid "JiraService|Ready, In Progress, Review"
-msgstr ""
 
 msgid "JiraService|Recommended. Only available for Jira Data Center and Jira Server."
 msgstr "推奨します。Jira Data CenterとJira Serverでのみ利用できます。"
@@ -35446,21 +35243,6 @@ msgstr "正規表現を使用してJiraのイシューキーを一致させま�
 
 msgid "JiraService|Using Jira for issue tracking?"
 msgstr "イシューのトラッキングにJiraを使いますか？"
-
-msgid "JiraService|Verify Jira issues referenced in commit messages against specific rules before allowing the push."
-msgstr ""
-
-msgid "JiraService|Verify Jira issues referenced in commit messages exist before allowing the push."
-msgstr ""
-
-msgid "JiraService|Verify the Jira issues referenced in commit messages exist in Jira."
-msgstr ""
-
-msgid "JiraService|Verify the committer is the assignee of the Jira issues referenced in commit messages."
-msgstr ""
-
-msgid "JiraService|Verify the status of Jira issues referenced in commit messages."
-msgstr ""
 
 msgid "JiraService|View Jira issues"
 msgstr "Jiraイシューの表示"
@@ -35637,7 +35419,7 @@ msgid "JobSource|Container Registry Push"
 msgstr "コンテナレジストリのプッシュ"
 
 msgid "JobSource|Duo Agent Platform"
-msgstr "Duo Agent Platform"
+msgstr ""
 
 msgid "JobSource|Duo Workflow"
 msgstr "Duo Workflow"
@@ -35823,9 +35605,6 @@ msgstr "このジョブを強制的にキャンセルしてもよろしいです
 msgid "Job|Browse"
 msgstr "閲覧"
 
-msgid "Job|Build"
-msgstr "ビルド"
-
 msgid "Job|Cancel"
 msgstr "キャンセル"
 
@@ -35885,9 +35664,6 @@ msgstr "%{userLink} によってジョブが消去されました"
 
 msgid "Job|Keep"
 msgstr "維持"
-
-msgid "Job|Kind"
-msgstr "種類"
 
 msgid "Job|Log timestamps in UTC."
 msgstr "ログのUTCタイムスタンプ。"
@@ -35991,9 +35767,6 @@ msgstr "プロジェクトにオンラインの Runner が割り当てられて�
 msgid "Job|This job is stuck because you don't have any active runners that can run this job."
 msgstr "このジョブを実行できるアクティブなRunnerがないため、このジョブは停止しています。"
 
-msgid "Job|Trigger"
-msgstr "トリガー"
-
 msgid "Job|Update CI/CD variables"
 msgstr "CI/CD変数を更新"
 
@@ -36034,7 +35807,7 @@ msgid "Join Zoom meeting"
 msgstr "Zoom ミーティングに参加する"
 
 msgid "Join an existing project"
-msgstr "既存のプロジェクトに参加"
+msgstr ""
 
 msgid "Joined %{user_created_time}"
 msgstr "%{user_created_time}に参加しました"
@@ -36094,7 +35867,7 @@ msgid "Key features"
 msgstr "主な機能"
 
 msgid "Key length should be at least 2048 bits."
-msgstr "キーの長さは少くとも2048ビットにしてください。"
+msgstr ""
 
 msgid "Key:"
 msgstr "キー:"
@@ -36403,10 +36176,10 @@ msgid "LDAP|Default, minimum permission level for LDAP group members of %{group_
 msgstr "%{group_name}のLDAPグループメンバーのデフォルトの最小権限レベル。"
 
 msgid "LDAP|Ended at:"
-msgstr "終了日時:"
+msgstr ""
 
 msgid "LDAP|Group cn"
-msgstr "グループ cn"
+msgstr ""
 
 msgid "LDAP|If you do not belong to this LDAP user filter you will lose ownership of %{group_name}."
 msgstr "このLDAPユーザーフィルターに属していない場合、%{group_name}の所有権がなくなります。"
@@ -36427,7 +36200,7 @@ msgid "LDAP|LDAP user filter"
 msgstr "LDAPユーザーフィルター"
 
 msgid "LDAP|Last successful sync:"
-msgstr "最後に完了した同期の日時:"
+msgstr ""
 
 msgid "LDAP|Never synced"
 msgstr ""
@@ -36439,7 +36212,7 @@ msgid "LDAP|Select LDAP group"
 msgstr "LDAPグループを選択"
 
 msgid "LDAP|Select a server to fetch groups."
-msgstr "グループを読み込むサーバーを選択します。"
+msgstr ""
 
 msgid "LDAP|Select server"
 msgstr "サーバーを選択"
@@ -36451,10 +36224,10 @@ msgid "LDAP|Start typing"
 msgstr "ここに入力"
 
 msgid "LDAP|Started at:"
-msgstr "開始日時:"
+msgstr ""
 
 msgid "LDAP|Sync created at:"
-msgstr "同期の作成日時:"
+msgstr ""
 
 msgid "LDAP|Sync error:"
 msgstr ""
@@ -36493,13 +36266,13 @@ msgid "LFSStatus|Enabled"
 msgstr "有効"
 
 msgid "Label"
-msgstr "ラベル"
+msgstr ""
 
 msgid "Label %{labelName} was not found"
 msgstr "%{labelName}ラベルが見つかりませんでした"
 
 msgid "Label '%{command_label}' for command id '%{command}' must not start with '%{prefix}'"
-msgstr "コマンドID「%{command}」のラベル「%{command_label}」を「%{prefix}」で始めることはできません"
+msgstr ""
 
 msgid "Label actions dropdown"
 msgstr "ラベルアクションドロップダウン"
@@ -36660,7 +36433,7 @@ msgid "Last name"
 msgstr "お名前(姓)"
 
 msgid "Last name is required."
-msgstr "姓は必須です。"
+msgstr ""
 
 msgid "Last repository check (%{last_check_timestamp}) failed. See the 'repocheck.log' file for error messages."
 msgstr "前回のリポジトリチェックは (%{last_check_timestamp}) 失敗しました。エラーメッセージは `repocheck.log` ファイルを参照してください。"
@@ -37080,6 +36853,9 @@ msgstr "グループを離脱"
 msgid "Leave project"
 msgstr "プロジェクトを離脱"
 
+msgid "Legacy Prometheus integrations cannot currently be removed"
+msgstr "従来のPrometheusインテグレーションは現在削除できません"
+
 msgid "Legacy Web IDE"
 msgstr "レガシーWeb IDE"
 
@@ -37090,7 +36866,7 @@ msgid "Legacy license"
 msgstr "レガシーライセンス"
 
 msgid "Less Details"
-msgstr "詳細を非表示"
+msgstr "詳細を隠す"
 
 msgid "Less restrictive visibility"
 msgstr "より制限の少ない表示レベル"
@@ -37260,24 +37036,6 @@ msgstr[0] "行"
 
 msgid "Line changes"
 msgstr "行の変更"
-
-msgid "LinearIntegration|Linear workspace URL (for example, https://linear.app/example)"
-msgstr ""
-
-msgid "LinearIntegration|The Linear logo is a trademark of Linear Orbit Inc. in the U.S. and other countries."
-msgstr ""
-
-msgid "LinearIntegration|URL must point to a workspace URL like https://linear.app/example"
-msgstr ""
-
-msgid "LinearIntegration|Use Linear as this project's issue tracker."
-msgstr ""
-
-msgid "LinearIntegration|Workspace URL"
-msgstr ""
-
-msgid "LinearIntegration|https://linear.app/example"
-msgstr ""
 
 msgid "Link"
 msgstr "リンク"
@@ -37654,12 +37412,6 @@ msgstr "メンテナー"
 msgid "Maintenance mode"
 msgstr "メンテナンスモード"
 
-msgid "MaintenanceMode|By disabling maintenance mode your banner message will be lost."
-msgstr ""
-
-msgid "MaintenanceMode|There was an error updating the Maintenance Mode Settings"
-msgstr ""
-
 msgid "Make a merge request to propose changes to this project."
 msgstr ""
 
@@ -37758,9 +37510,6 @@ msgstr "GitLabインスタンス内のすべてのプロジェクトにおける
 
 msgid "Manage security policy settings in your GitLab instance"
 msgstr "GitLabインスタンスのセキュリティポリシー設定を管理する"
-
-msgid "Manage statuses"
-msgstr ""
 
 msgid "Manage templates…"
 msgstr "テンプレートを管理…"
@@ -38737,9 +38486,6 @@ msgstr ""
 msgid "MemberRole|To delete custom member role, remove role from the following security policies:"
 msgstr ""
 
-msgid "MemberRole|To enhance security, we recommend %{linkStart}enabling Admin mode%{linkEnd} when using custom admin roles. Enabling Admin mode will require users to re-authenticate in GitLab before accessing the Admin area."
-msgstr ""
-
 msgid "MemberRole|Unable to export role report. Contact support if this error persists."
 msgstr "ロールレポートをエクスポートできません。このエラーが続く場合は、サポートにお問い合わせください。"
 
@@ -39424,8 +39170,8 @@ msgstr "レビュアーが変更をリクエスト"
 msgid "MergeRequest|Reviewer started review"
 msgstr "レビュアーがレビューを開始"
 
-msgid "MergeRequest|Search (e.g. *.vue) (%{SHORTCUT})"
-msgstr ""
+msgid "MergeRequest|Search (e.g. *.vue) (%{MODIFIER_KEY}P)"
+msgstr "検索(例 *.vue)（%{MODIFIER_KEY}P）"
 
 msgid "MergeRequest|There are no changes yet"
 msgstr "変更はまだありません"
@@ -39546,6 +39292,15 @@ msgstr "メトリクス - Prometheus"
 
 msgid "Metrics Dashboard"
 msgstr "メトリクスダッシュボード"
+
+msgid "Metrics Dashboard YAML definition"
+msgstr "メトリクスダッシュボード YAML 定義"
+
+msgid "Metrics Dashboard YAML definition is invalid:"
+msgstr "メトリクスダッシュボード YAML 定義が無効です:"
+
+msgid "Metrics Dashboard YAML definition is valid."
+msgstr "メトリクスダッシュボード YAML 定義が有効です。"
 
 msgid "Metrics Explorer"
 msgstr ""
@@ -39794,6 +39549,9 @@ msgstr "最低限必要な承認"
 msgid "Minimum role required to cancel a pipeline or job"
 msgstr "パイプラインまたはジョブをキャンセルするために必要な最小のロール"
 
+msgid "Minute"
+msgstr "分"
+
 msgid "Minutes"
 msgstr "分"
 
@@ -40014,6 +39772,9 @@ msgstr ""
 msgid "MlExperimentTracking|No logged experiment metadata"
 msgstr "記録された検証メタデータはありません"
 
+msgid "MlExperimentTracking|No logged metadata"
+msgstr ""
+
 msgid "MlExperimentTracking|No logged metrics"
 msgstr "記録されたメトリクスはありません"
 
@@ -40092,6 +39853,10 @@ msgstr "作成者: %{author}"
 msgid "MlModelRegistry|%d model"
 msgid_plural "MlModelRegistry|%d models"
 msgstr[0] "%d件のモデル"
+
+msgid "MlModelRegistry|%d version"
+msgid_plural "MlModelRegistry|%d versions"
+msgstr[0] "%dバージョン"
 
 msgid "MlModelRegistry|(Optional)"
 msgstr "(オプション)"
@@ -41386,17 +41151,26 @@ msgstr "コンプライアンスセンターに戻る"
 msgid "NewFramework|Compliance framework created!"
 msgstr "コンプライアンスフレームワークを作成しました！"
 
+msgid "NewFramework|Feedback?"
+msgstr "フィードバック？"
+
 msgid "NewFramework|Go to the %{linkStart}compliance center%{linkEnd} to apply this framework to projects."
 msgstr "%{linkStart}コンプライアンスセンター%{linkEnd}に移動して、このフレームワークをプロジェクトに適用します。"
 
 msgid "NewFramework|Go to the %{linkStart}policy management page%{linkEnd} to scope a policy for this framework."
 msgstr "このフレームワークのポリシーのスコープを設定するには、 %{linkStart}ポリシー管理ページ%{linkEnd}に移動します。"
 
+msgid "NewFramework|Have questions or thoughts on the new improvements we made? %{linkStart}Please provide feedback on your experience%{linkEnd}."
+msgstr "新しく改善された点についてご質問やご意見がございましたら、%{linkStart}ぜひフィードバックをお寄せください%{linkEnd}。"
+
 msgid "NewFramework|How do I apply the framework to projects?"
 msgstr "フレームワークをプロジェクトに適用するにはどうすればよいですか？"
 
 msgid "NewFramework|How to scope policies?"
 msgstr "ポリシーのスコープを定めるには？"
+
+msgid "NewFramework|New improvements to creating compliance framework."
+msgstr "コンプライアンスフレームワークの作成に対する新たな改善。"
 
 msgid "NewFramework|Policies scoped to a framework serve as solutions to specific compliance requirements and are applied to projects."
 msgstr "フレームワークを対象とするポリシーは、特定のコンプライアンス要求事項に対するソリューションとして機能し、プロジェクトに適用されます。"
@@ -41539,9 +41313,6 @@ msgstr "適用されたフィルターと一致する子エピックはありま
 msgid "No child items are currently assigned."
 msgstr "現在、子アイテムはアサインされていません。"
 
-msgid "No collation mismatches detected."
-msgstr ""
-
 msgid "No comment templates found."
 msgstr "コメントテンプレートが見つかりませんでした。"
 
@@ -41572,9 +41343,6 @@ msgstr "コントリビュートなし"
 msgid "No contributions were found"
 msgstr "コントリビュートが見つかりません"
 
-msgid "No corrupted indexes detected."
-msgstr ""
-
 msgid "No credit card data for matching"
 msgstr "照合するクレジットカードデータがありません"
 
@@ -41584,14 +41352,8 @@ msgstr "データがありません"
 msgid "No data available"
 msgstr "利用可能なデータがありません。"
 
-msgid "No data available."
-msgstr ""
-
 msgid "No data found for this query."
 msgstr "このクエリに該当するデータは見つかりませんでした。"
-
-msgid "No default Duo group found. Select a default Duo group in your user preferences and try again."
-msgstr ""
 
 msgid "No deployments found"
 msgstr "デプロイが見つかりません"
@@ -41915,8 +41677,8 @@ msgstr "接続なし"
 msgid "Not adopted"
 msgstr "採用されていません"
 
-msgid "Not all browsers support WebAuthn. You must save your recovery codes after you first register a two-factor authenticator to be able to sign in."
-msgstr ""
+msgid "Not all browsers support WebAuthn. You must save your recovery codes after you first register a two-factor authenticator to be able to sign in, even from an unsupported browser."
+msgstr "すべてのブラウザがWebAuthnをサポートしているわけではありません。サポートされていないブラウザからでもサインインできるようにするには、最初に2要素認証を登録した後にリカバリコードを保存する必要があります。"
 
 msgid "Not all data has been processed yet, the accuracy of the chart for the selected timeframe is limited."
 msgstr "すべてのデータがまだ処理できていません。そのため、選択した時間範囲のチャートの精度は制限されています。"
@@ -42969,41 +42731,17 @@ msgstr "次のようなものではありません"
 msgid "Observability|%{events} events"
 msgstr "%{events}イベント"
 
-msgid "Observability|32+ character encryption key for secure communication."
-msgstr ""
-
-msgid "Observability|Are you sure you want to delete the observability service settings? This action cannot be undone."
-msgstr ""
-
-msgid "Observability|Configure your observability service connection settings."
-msgstr ""
-
 msgid "Observability|Create issues from this page to view them as related items here."
 msgstr "このページからイシューを作成し、関連アイテムとしてここに表示します。"
 
 msgid "Observability|Creates alerts automatically for Observability-related errors."
 msgstr "可観測性関連のエラーに対して自動的にアラートを作成します。"
 
-msgid "Observability|Danger Zone"
-msgstr ""
-
-msgid "Observability|Delete settings"
-msgstr ""
-
-msgid "Observability|Email address for authentication with the observability service."
-msgstr ""
-
 msgid "Observability|Enable Observability alerts"
 msgstr "可観測性アラートを有効にする"
 
 msgid "Observability|Enable tracing, metrics, or logs on your project."
 msgstr "プロジェクトのトレーシング、メトリクス、またはlogを有効にします。"
-
-msgid "Observability|Encryption Key"
-msgstr ""
-
-msgid "Observability|Failed to delete observability service settings."
-msgstr ""
 
 msgid "Observability|Failed to load observability usage data."
 msgstr "可観測性の使用状況データの読み込みに失敗しました。"
@@ -43047,41 +42785,17 @@ msgstr "過去5分"
 msgid "Observability|Last 7 days"
 msgstr "過去7日"
 
-msgid "Observability|O11y Service Settings"
-msgstr ""
-
 msgid "Observability|Observability Dashboard"
 msgstr "可観測性ダッシュボード"
 
-msgid "Observability|Observability Service Configuration"
-msgstr ""
-
-msgid "Observability|Observability service settings deleted successfully."
-msgstr ""
-
-msgid "Observability|Observability service settings updated successfully."
-msgstr ""
-
-msgid "Observability|Password for authentication with the observability service."
-msgstr ""
-
-msgid "Observability|Permanently delete the observability service configuration."
-msgstr ""
-
 msgid "Observability|Related issues"
 msgstr "関連したイシュー"
-
-msgid "Observability|Service URL"
-msgstr ""
 
 msgid "Observability|Sorry, there is no usage data for the selected period"
 msgstr "申し訳ございません。選択された期間中の使用状況データはありません"
 
 msgid "Observability|Sorry, your filter produced no results"
 msgstr "申し訳ありませんが、指定したフィルターでは該当する結果がありませんでした。"
-
-msgid "Observability|The URL of your observability service instance."
-msgstr ""
 
 msgid "Observability|To widen your search, change or remove filters above"
 msgstr "検索範囲を広げるには、上のフィルターを変更または削除してください"
@@ -43094,9 +42808,6 @@ msgstr "別の期間を選択してみてください。"
 
 msgid "Observability|Usage by day"
 msgstr "日別の使用状況"
-
-msgid "Observability|User Email"
-msgstr ""
 
 msgid "Observability|View our %{documentation} for further instructions on how to use these features."
 msgstr "これらの機能の使用方法の詳細については、%{documentation}をご覧ください。"
@@ -43890,9 +43601,6 @@ msgstr "現在の組織"
 msgid "Organization|Get started with organizations"
 msgstr "組織の利用を開始する"
 
-msgid "Organization|Help improve Organizations"
-msgstr ""
-
 msgid "Organization|If you proceed with this change you will lose your owner permissions for this organization, including access to this page."
 msgstr "この変更を続行すると、この組織に対するオーナー権限を失います。また、このページへのアクセスもできなくなります。"
 
@@ -43983,9 +43691,6 @@ msgstr "組織が正常に変更されました。"
 msgid "Organization|Organizations"
 msgstr "組織"
 
-msgid "Organization|Organizations is a new feature. Help us make it better by"
-msgstr ""
-
 msgid "Organization|Organizations must have at least one owner."
 msgstr "組織には、少なくとも一人のオーナーを設定する必要があります。"
 
@@ -44056,9 +43761,6 @@ msgstr "まだプロジェクトがありません。"
 
 msgid "Organization|my-organization"
 msgstr "私の組織"
-
-msgid "Organization|sharing your experience"
-msgstr ""
 
 msgid "Organize work with projects"
 msgstr "プロジェクトで作業を整理する"
@@ -44329,10 +44031,6 @@ msgstr "パッケージタイプは Helm でなければなりません"
 
 msgid "Package type must be NuGet"
 msgstr "パッケージタイプがNuGetでなければなりません"
-
-msgid "PackageRegistry|%{count} selected"
-msgid_plural "PackageRegistry|%{count} selected"
-msgstr[0] ""
 
 msgid "PackageRegistry|%{linkStart}Wildcards%{linkEnd} such as `my-package-*` are supported."
 msgstr "`my-package-*`などの%{linkStart}ワイルドカード%{linkEnd}がサポートされています。"
@@ -46001,7 +45699,7 @@ msgid "PipelineSource|Container Registry Push"
 msgstr "コンテナレジストリのプッシュ"
 
 msgid "PipelineSource|Duo Agent Platform"
-msgstr "Duo Agent Platform"
+msgstr ""
 
 msgid "PipelineSource|External"
 msgstr "外部"
@@ -46216,6 +45914,9 @@ msgstr ""
 
 msgid "Pipelines|By revoking a trigger token you will break any processes making use of it. Are you sure?"
 msgstr "トリガーを失効させると、それを使用しているプロセスが破損します。本当によろしいですか?"
+
+msgid "Pipelines|Child pipeline (%{linkStart}parent%{linkEnd})"
+msgstr "子パイプライン（%{linkStart}親%{linkEnd}）"
 
 msgid "Pipelines|Clear runner caches"
 msgstr "Runnerキャッシュを削除"
@@ -46603,9 +46304,6 @@ msgstr "変更は正常にコミットされました。次に、新しいマー
 
 msgid "Pipelines|branch"
 msgstr "ブランチ"
-
-msgid "Pipelines|child pipeline"
-msgstr ""
 
 msgid "Pipelines|error"
 msgstr "エラー"
@@ -47036,6 +46734,9 @@ msgstr "コメントテンプレートの内容を入力してください。"
 msgid "Please enter your current password."
 msgstr "現在のパスワードを入力してください。"
 
+msgid "Please fill in a descriptive name for your group."
+msgstr "あなたのグループのわかりやすい名前を記入してください。"
+
 msgid "Please fill in a name for your topic."
 msgstr "トピックの名前を入力してください。"
 
@@ -47204,9 +46905,6 @@ msgstr "LFS設定の問題があります。このプロジェクトにはLFSオ
 
 msgid "Possible to override in each project."
 msgstr "各プロジェクトで上書きできます。"
-
-msgid "PostStart event references command '%{command}' which has no command definition."
-msgstr ""
 
 msgid "PostStart event references command '%{command}' which is not an exec command. Only exec commands are supported in postStart events"
 msgstr "PostStartイベントで参照されるコマンド「%{command}」はexecコマンドではありません。PostStartイベントでののみexecコマンドがサポートされています。"
@@ -47380,7 +47078,7 @@ msgid "Preferences|Dark color scheme"
 msgstr ""
 
 msgid "Preferences|Default GitLab Duo namespace"
-msgstr "デフォルトのGitLab Duoのネームスペース"
+msgstr ""
 
 msgid "Preferences|Default text editor"
 msgstr "デフォルトテキストエディタ"
@@ -47745,8 +47443,14 @@ msgstr "Cube APIキー"
 msgid "ProductAnalytics|Current month to date"
 msgstr "現在の月の累計"
 
+msgid "ProductAnalytics|Custom event name"
+msgstr "カスタムイベント名"
+
 msgid "ProductAnalytics|Details on how to configure product analytics to collect data."
 msgstr "データを収集するためにプロダクト分析を構成する方法の詳細。"
+
+msgid "ProductAnalytics|Dimension"
+msgstr "ディメンション"
 
 msgid "ProductAnalytics|Edit project provider settings"
 msgstr "プロジェクトプロバイダー設定を編集する"
@@ -47772,6 +47476,9 @@ msgstr "プロダクト分析を始める"
 msgid "ProductAnalytics|GitLab-managed provider"
 msgstr "GitLab管理のプロバイダー"
 
+msgid "ProductAnalytics|Group by"
+msgstr "グループ化対象"
+
 msgid "ProductAnalytics|Help us improve Product Analytics Dashboards by sharing your experience."
 msgstr "プロダクト分析ダッシュボードの改善にご協力ください。"
 
@@ -47792,6 +47499,9 @@ msgstr "インスタンスの読み込み中"
 
 msgid "ProductAnalytics|Manage your own analytics provider to process, store, and query analytics data."
 msgstr "分析データを処理、保存、およびクエリするために、独自の分析プロバイダーを管理します。"
+
+msgid "ProductAnalytics|Measure"
+msgstr "測定"
 
 msgid "ProductAnalytics|Month"
 msgstr "月"
@@ -49273,7 +48983,7 @@ msgid "ProjectSettings|Configure %{link_start}data sources%{link_end} to be used
 msgstr "ダッシュボードに使用できる%{link_start}データソース%{link_end}を設定します。"
 
 msgid "ProjectSettings|Configure GitLab Duo features for this project."
-msgstr "このプロジェクトのGitLab Duo機能を設定します。"
+msgstr ""
 
 msgid "ProjectSettings|Configure your infrastructure."
 msgstr "インフラストラクチャを構成します。"
@@ -50452,17 +50162,11 @@ msgstr "プロンプトキャッシュ"
 msgid "Prompt users to upload SSH keys"
 msgstr "SSHキーをアップロードするようにユーザーに促す"
 
-msgid "Properties 'command', 'args' for component '%{name}' can only be specified when the 'overrideCommand' attribute is set to false"
-msgstr ""
-
 msgid "Property 'dedicatedPod' of component '%{component}' is not yet supported"
 msgstr ""
 
 msgid "Property 'hotReloadCapable' for exec command '%{command}' must be false when specified"
 msgstr "実行コマンド「%{command}」のプロパティ「hotReloadCapable」を指定するときは必ずfalseにしてください。"
-
-msgid "Property 'overrideCommand' of component '%{name}' must be a boolean (true or false)"
-msgstr ""
 
 msgid "Protect"
 msgstr "保護"
@@ -50576,7 +50280,7 @@ msgid "ProtectedBranch|Giving merge rights to a protected branch also gives elev
 msgstr "保護ブランチへのマージ権限を与えることにより、特定のCI/CD機能に対する権限も高くなります。"
 
 msgid "ProtectedBranch|How do I use branch rules?"
-msgstr ""
+msgstr "ブランチルールの使用方法"
 
 msgid "ProtectedBranch|Inherited - This setting can be changed at the group level"
 msgstr "継承された - この設定はグループレベルで変更できます"
@@ -50618,7 +50322,7 @@ msgid "ProtectedBranch|Protected branches"
 msgstr "保護ブランチ"
 
 msgid "ProtectedBranch|Protected branches is moving to %{branch_rules_link_start}Branch rules%{branch_rules_link_end}."
-msgstr ""
+msgstr "保護ブランチは%{branch_rules_link_start}ブランチルール%{branch_rules_link_end}に移動しました。"
 
 msgid "ProtectedBranch|Reject code pushes that change files listed in the CODEOWNERS file."
 msgstr "CODEOWNERSファイルにリストされているファイルを変更するプッシュを拒否します。"
@@ -50669,7 +50373,7 @@ msgid "ProtectedBranch|You can add only groups that have this project shared. %{
 msgstr "このプロジェクトを共有しているグループのみを追加できます。%{learn_more_link}"
 
 msgid "ProtectedBranch|You can now manage branch protections, approval rules, and status checks in one place."
-msgstr ""
+msgstr "ブランチ保護、承認ルール、ステータスの確認をひとつの場所で管理できるようになりました。"
 
 msgid "ProtectedBranch|default"
 msgstr "デフォルト"
@@ -51198,6 +50902,9 @@ msgstr "Qがメッセージを受け取りました！"
 msgid "QualitySummary|Project quality"
 msgstr "プロジェクトの品質"
 
+msgid "Quarter"
+msgstr "四半期"
+
 msgid "Queued"
 msgstr "キュー済"
 
@@ -51436,9 +51143,6 @@ msgstr "パスワード復旧"
 
 msgid "Recovery Codes"
 msgstr "リカバリコード"
-
-msgid "Recovery codes"
-msgstr ""
 
 msgid "Redirect to SAML provider to test configuration"
 msgstr "SAMLプロバイダーへリダイレクトして設定をテストする"
@@ -52794,12 +52498,6 @@ msgstr "%{name} によって解決"
 msgid "Resource link added"
 msgstr "リソースリンクを追加しました"
 
-msgid "ResourceAccessTokensInstanceSettings|Defines how long, in days, to wait before deleting inactive project and group access tokens. If blank, inactive project and group access tokens are not deleted."
-msgstr ""
-
-msgid "ResourceAccessTokensInstanceSettings|Inactive project and group access token retention period"
-msgstr ""
-
 msgid "ResourceListItem|Scheduled for deletion on %{date}"
 msgstr ""
 
@@ -53687,9 +53385,6 @@ msgstr "過去3時間以内に、このグループに割り当てられたグ�
 msgid "Runners|No jobs have been run by instance runners in the past 3 hours."
 msgstr "過去3時間以内にインスタンスRunnerが実行したジョブはありません。"
 
-msgid "Runners|No project runners are available to be assigned to this project."
-msgstr ""
-
 msgid "Runners|No project runners found"
 msgstr ""
 
@@ -53761,9 +53456,6 @@ msgstr "オペレーティングシステム"
 
 msgid "Runners|Optional configuration details"
 msgstr "オプションの設定の詳細"
-
-msgid "Runners|Other available project runners"
-msgstr ""
 
 msgid "Runners|Other projects"
 msgstr "その他のプロジェクト"
@@ -54297,9 +53989,6 @@ msgstr "このページを離れると、Runnerトークンへのアクセスが
 msgid "Runners|You've registered a new runner!"
 msgstr "新しいRunnerを登録しました！"
 
-msgid "Runners|You've registered a new runner! Your runner is online and ready to run jobs."
-msgstr ""
-
 msgid "Runners|Your runner is online and ready to run jobs."
 msgstr "Runnerがオンラインになっていて、ジョブを実行できる状態です。"
 
@@ -54437,10 +54126,10 @@ msgid "SSH Key"
 msgstr "SSHキー"
 
 msgid "SSH Keys"
-msgstr ""
+msgstr "SSHキー"
 
 msgid "SSH Keys Help"
-msgstr ""
+msgstr "SSHキーのヘルプ"
 
 msgid "SSH fingerprints verify that the client is connecting to the correct host. Check the %{config_link_start}current instance configuration%{config_link_end}."
 msgstr "SSHフィンガープリントで、クライアントが正しいホストに接続していることを確認できます。%{config_link_start}現在のインスタンス設定%{config_link_end}を確認してください。"
@@ -54805,9 +54494,6 @@ msgstr "サービスアカウントが利用できないときに特定の自動
 msgid "ScanResultPolicy|Allow specific types of branches to bypass policies based on naming conventions."
 msgstr "命名規則に基づいて、特定の種類のブランチがポリシーを無視できるようにします。"
 
-msgid "ScanResultPolicy|Allow specific users to bypass policies for their specialized workflows."
-msgstr ""
-
 msgid "ScanResultPolicy|Allow the merge request to proceed, even if not all criteria are met"
 msgstr "すべての条件を満たしていなくても、マージリクエストを続行できるようにする"
 
@@ -54841,16 +54527,7 @@ msgstr "ライセンスを選択"
 msgid "ScanResultPolicy|Choose criteria type"
 msgstr "基準の種類を選択"
 
-msgid "ScanResultPolicy|Choose which groups can bypass this policy"
-msgstr ""
-
-msgid "ScanResultPolicy|Choose which roles can bypass this policy"
-msgstr ""
-
 msgid "ScanResultPolicy|Choose which service accounts can bypass this policy."
-msgstr ""
-
-msgid "ScanResultPolicy|Choose which users can bypass this policy"
 msgstr ""
 
 msgid "ScanResultPolicy|Clear all"
@@ -54939,9 +54616,6 @@ msgstr "組織のロールまたはカスタムロールのアサインに基づ
 
 msgid "ScanResultPolicy|Groups"
 msgstr "グループ"
-
-msgid "ScanResultPolicy|If Team frequently needs to push infrastructure configuration changes that trigger policy violations but are pre-approved through your change management process, add specific users to bypass infrastructure policies."
-msgstr ""
 
 msgid "ScanResultPolicy|If selected, the following choices will overwrite %{linkStart}project settings%{linkEnd} but only affect the branches selected in the policy."
 msgstr "選択した場合、次のオプションにより%{linkStart}プロジェクト設定%{linkEnd}が上書きされますが、ポリシーで選択されたブランチにのみ影響します。"
@@ -55093,9 +54767,6 @@ msgstr ""
 msgid "ScanResultPolicy|Select all"
 msgstr "すべて選択"
 
-msgid "ScanResultPolicy|Select group exceptions"
-msgstr ""
-
 msgid "ScanResultPolicy|Select group exceptions. Choose which groups can bypass this policy."
 msgstr ""
 
@@ -55111,9 +54782,6 @@ msgstr "ライセンスを選択"
 msgid "ScanResultPolicy|Select list type"
 msgstr "リストタイプを選択"
 
-msgid "ScanResultPolicy|Select role exceptions"
-msgstr ""
-
 msgid "ScanResultPolicy|Select role exceptions. Choose which roles can bypass this policy."
 msgstr ""
 
@@ -55127,12 +54795,6 @@ msgid "ScanResultPolicy|Select service accounts"
 msgstr ""
 
 msgid "ScanResultPolicy|Select token exceptions"
-msgstr ""
-
-msgid "ScanResultPolicy|Select user exceptions"
-msgstr ""
-
-msgid "ScanResultPolicy|Select users exceptions. Choose which users can bypass this policy."
 msgstr ""
 
 msgid "ScanResultPolicy|Service accounts"
@@ -55155,9 +54817,6 @@ msgstr ""
 
 msgid "ScanResultPolicy|Unknown"
 msgstr "不明"
-
-msgid "ScanResultPolicy|Users"
-msgstr ""
 
 msgid "ScanResultPolicy|When %{scanType} %{scanners} runs against the %{branches} %{branchExceptions} and find(s) %{vulnerabilitiesNumber} %{boldDescription} of the following criteria:"
 msgstr "%{scanType} %{scanners} を %{branches} %{branchExceptions} で実行して、%{vulnerabilitiesNumber} %{boldDescription} を見つけたとき:"
@@ -55584,6 +55243,9 @@ msgstr "シート"
 msgid "Seats owed"
 msgstr "不足しているシート数"
 
+msgid "Second"
+msgstr "秒"
+
 msgid "Secondary email:"
 msgstr "セカンダリメール:"
 
@@ -55931,9 +55593,6 @@ msgstr ""
 msgid "SecurityAttributes|Categories"
 msgstr ""
 
-msgid "SecurityAttributes|Category"
-msgstr ""
-
 msgid "SecurityAttributes|Category details"
 msgstr ""
 
@@ -55980,9 +55639,6 @@ msgid "SecurityAttributes|Name"
 msgstr ""
 
 msgid "SecurityAttributes|Name is required"
-msgstr ""
-
-msgid "SecurityAttributes|Remove attribute"
 msgstr ""
 
 msgid "SecurityAttributes|Save changes"
@@ -56520,9 +56176,6 @@ msgstr "ボットコメントにコンサルタントが表示されるため、
 msgid "SecurityOrchestration|A new project will be created to be used to store security policies. If a project already exists with security policies, link it via the policy list page."
 msgstr "セキュリティポリシーを格納する新しいプロジェクトが作成されました。プロジェクトにセキュリティポリシーがすでにある場合、ポリシーリストページからリンクします。"
 
-msgid "SecurityOrchestration|A scan execution policy exceeds the limit of %{maxCount} actions per policy. Remove or separate out actions across multiple policies to reduce the number of actions in one policy."
-msgstr ""
-
 msgid "SecurityOrchestration|A scan execution policy exceeds the limit of %{maxScanExecutionPolicySchedules} scheduled rules per policy. Remove or consolidate rules across policies to reduce the total number of rules."
 msgstr "スキャン実行ポリシーが、ポリシーあたりのスケジュールしたルールの上限%{maxScanExecutionPolicySchedules}個を超えています。ポリシー間でルールを削除するか統合して、ルールの総数を減らしてください。"
 
@@ -56567,6 +56220,9 @@ msgstr "アラートを閉じると、情報は二度と表示されません。
 
 msgid "SecurityOrchestration|After this merge request is merged, go to [%{framework}](%{link}) and remove the compliance pipeline so that the new pipeline execution policy can take precedence."
 msgstr "このマージリクエストがマージされた場合、[%{framework}](%{link})に移動してコンプライアンスパイプラインを消去すると、新しいパイプライン実行ポリシーが優先されるようになります。"
+
+msgid "SecurityOrchestration|All pipeline sources"
+msgstr ""
 
 msgid "SecurityOrchestration|All projects in linked groups"
 msgstr "リンクされたグループ内のすべてのプロジェクト"
@@ -56940,9 +56596,6 @@ msgstr "継承"
 msgid "SecurityOrchestration|Inherited from %{namespace}"
 msgstr "%{namespace}から継承"
 
-msgid "SecurityOrchestration|Inherited policy"
-msgstr ""
-
 msgid "SecurityOrchestration|Invalid Compliance Framework ID(s)"
 msgstr "無効なコンプライアンスフレームワークID"
 
@@ -56979,8 +56632,8 @@ msgstr "ロジックエラー"
 msgid "SecurityOrchestration|Manual pipeline run"
 msgstr ""
 
-msgid "SecurityOrchestration|Maximum action limit for scan execution policies exceeded"
-msgstr ""
+msgid "SecurityOrchestration|Maximum action limit for scan execution policies will be enabled in 18.0"
+msgstr "スキャン実施ポリシーのアクション最大制限数は18.0内に有効化されます"
 
 msgid "SecurityOrchestration|Maximum security policy project schedule rule count exceeded"
 msgstr "セキュリティポリシーのプロジェクトスケジュールルールの最大数を超えました"
@@ -57243,6 +56896,9 @@ msgstr ""
 
 msgid "SecurityOrchestration|Scan execution policies can only be created by project owners."
 msgstr "スキャン実行ポリシーは、プロジェクトオーナーのみが作成できます。"
+
+msgid "SecurityOrchestration|Scan execution policies that exceed the maximum of %{maxCount} actions per policy have been detected. Those policies will not work after GitLab 18.0 (May 15, 2025). Before then you must edit these policies to reduce the number of actions."
+msgstr "スキャン実行ポリシーが、ポリシーあたりのアクション数の上限である%{maxCount}個を超えていることが検出されました。これらのポリシーは、GitLab 18.0 (2025年5月15日リリース)以降は機能しなくなります。それまでに、これらのポリシーを編集してアクション数を減らす必要があります。"
 
 msgid "SecurityOrchestration|Scan execution policies using `custom` scan action have been detected. Policies using this action will not work after GitLab 18.0 (May 10, 2025). You must edit these policies to remove the deprecated action. Learn more about the %{linkStart}pipeline execution policy%{linkEnd}."
 msgstr "「カスタム」スキャンアクションを使用したスキャン実行ポリシーが検出されました。このアクションを使用するポリシーは、GitLab 18.0 (2025年5月10日)以降は機能しません。非推奨のアクションを消去するには、これらのポリシーを編集する必要があります。%{linkStart}パイプライン実行ポリシー%{linkEnd}の詳細をご確認ください。"
@@ -57811,9 +57467,6 @@ msgstr ""
 msgid "SecurityOrchestration|on every"
 msgstr "毎回"
 
-msgid "SecurityOrchestration|pipeline sources"
-msgstr ""
-
 msgid "SecurityOrchestration|projects with compliance frameworks"
 msgstr "コンプライアンスフレームワークを持つプロジェクト"
 
@@ -58236,9 +57889,6 @@ msgstr "到達可能性:"
 
 msgid "SecurityReports|Remove project from dashboard"
 msgstr "ダッシュボードのプロジェクトを削除"
-
-msgid "SecurityReports|Report Type"
-msgstr ""
 
 msgid "SecurityReports|Report export in progress. After the report is generated, an email will be sent with the download link."
 msgstr "レポートをエクスポート中です。このレポートが生成されたあとで、ダウンロードリンクつきのメールを送信します。"
@@ -58829,9 +58479,6 @@ msgstr "サービスアカウントは正常に更新されました。"
 msgid "Service accounts"
 msgstr "サービスアカウント"
 
-msgid "ServiceAccounts|%{email} - unconfirmed"
-msgstr ""
-
 msgid "ServiceAccounts|Add service account"
 msgstr "サービスアカウントの追加"
 
@@ -59366,8 +59013,8 @@ msgstr "CI/CDを設定"
 msgid "Set up Jira Integration"
 msgstr "Jira インテグレーションを設定"
 
-msgid "Set up a WebAuthn device to enable two-factor authentication (2FA)."
-msgstr ""
+msgid "Set up a hardware device to enable two-factor authentication (2FA)."
+msgstr "ハードウェアデバイスを設定して、2要素認証を有効にします。"
 
 msgid "Set up assertions/attributes/claims (email, first_name, last_name) and NameID according to %{docsLinkStart}the documentation %{icon}%{docsLinkEnd}"
 msgstr "%{docsLinkStart}ドキュメント%{icon}%{docsLinkEnd}に従って、アサーション / 属性 / クレーム (email、first_name、last_name) およびNameIDを設定してください"
@@ -60493,6 +60140,9 @@ msgstr "問題が発生して、プロジェクトを取得できません。"
 msgid "Something went wrong, unable to search projects"
 msgstr "問題が発生しました。プロジェクトを検索できません"
 
+msgid "Something went wrong."
+msgstr ""
+
 msgid "Something went wrong. Please try again later"
 msgstr "問題が発生しました。後ほどもう一度お試しください。"
 
@@ -61316,17 +60966,11 @@ msgstr "ストレージ:"
 msgid "StorageSize|Unknown"
 msgstr "不明"
 
-msgid "Stored Version"
-msgstr ""
-
 msgid "Strikethrough (%{modifierKey}%{shiftKey}X)"
 msgstr "取り消し線 (%{modifierKey}%{shiftKey}X)"
 
 msgid "Strikethrough text"
 msgstr "テキストに取り消し線を引く"
-
-msgid "Structural"
-msgstr ""
 
 msgid "Sub-batch size"
 msgstr "サブバッチのサイズ"
@@ -61462,6 +61106,9 @@ msgstr "サブスクリプションはまだ同期されていません。%{cta}
 
 msgid "Subscription service outage"
 msgstr "サブスクリプションサービスの停止"
+
+msgid "Subscription successfully applied to \"%{group_name}\""
+msgstr "サブスクリプションが %{group_name} に正常に適用されました"
 
 msgid "Subscription successfully created."
 msgstr "サブスクリプションの作成に成功しました。"
@@ -61799,9 +61446,6 @@ msgstr "提案が見つからなかったため、提案は適用できません
 msgid "Suggestion(s)"
 msgstr "提案"
 
-msgid "Suggestions"
-msgstr ""
-
 msgid "Suggestions are not applicable as one or more suggestions were not found."
 msgstr "提案がひとつも見つからなかったため、提案は適用できません。"
 
@@ -62090,9 +61734,6 @@ msgstr "システムを開始しました"
 msgid "TXT"
 msgstr "TXT"
 
-msgid "Table"
-msgstr ""
-
 msgid "Table of contents"
 msgstr "目次"
 
@@ -62261,9 +61902,6 @@ msgstr "GitLabのすべての機能は、ドキュメントでご確認いただ
 msgid "Target"
 msgstr "ターゲット"
 
-msgid "Target ID"
-msgstr ""
-
 msgid "Target Path"
 msgstr "対象パス"
 
@@ -62342,13 +61980,13 @@ msgstr "次のネームスペースのIDは無効であり、無視されまし�
 msgid "TargetedMessage|Namespace IDs are limited to a maximum of %{limit}."
 msgstr "ネームスペースIDの上限は%{limit}です。"
 
-msgid "TargettedMessages|Contact us"
+msgid "TargettedMessages|Get access to both GitLab Premium and Duo Pro for %{strike}$48%{end_strike} $19 a month for a year!"
 msgstr ""
 
-msgid "TargettedMessages|For a limited time only, new customers can access all the benefits of Premium, plus advanced AI features for just $19. Contact our sales team today to take advantage while this offer lasts!"
+msgid "TargettedMessages|Get in Touch"
 msgstr ""
 
-msgid "TargettedMessages|Get access to Premium + GitLab Duo for %{strike}$29%{end_strike} $19 per user/month"
+msgid "TargettedMessages|With GitLab Premium and Duo Pro, you’ll be able to stay ahead of the competition by shortening cycle times and increasing developer productivity. To take advantage of the offer, get in touch with our team today!"
 msgstr ""
 
 msgid "Task"
@@ -62825,6 +62463,9 @@ msgstr "ご購入ありがとうございます!"
 
 msgid "That's OK, I don't want to renew"
 msgstr "大丈夫です。更新はしません"
+
+msgid "The %{old} shortcut is deprecated. Use %{new} shortcut instead."
+msgstr ""
 
 msgid "The %{plan_name} is no longer available to purchase. For more information about how this will impact you, check our %{faq_link_start}frequently asked questions%{faq_link_end}."
 msgstr "%{plan_name} はもう購入できません。これがあなたにどのような影響を与えるかについては、%{faq_link_start}よくある質問%{faq_link_end}をご確認ください。"
@@ -63833,6 +63474,9 @@ msgstr "保留中のコメントの要約にエラーが発生しました。"
 
 msgid "There was an error syncing project %{name}"
 msgstr "%{name} プロジェクトの同期中にエラーが発生しました"
+
+msgid "There was an error updating the Maintenance Mode Settings"
+msgstr "メンテナンスモード設定の更新中にエラーが発生しました"
 
 msgid "There was an error updating your display preferences."
 msgstr ""
@@ -65727,9 +65371,6 @@ msgstr "ツールカバレッジ"
 msgid "ToolCoverage|Project coverage"
 msgstr "プロジェクトカバレッジ"
 
-msgid "Tools for detecting and resolving database issues in self-managed GitLab instances."
-msgstr ""
-
 msgid "Topic %{source_topic} was successfully merged into topic %{target_topic}."
 msgstr "トピック%{source_topic}はトピック%{target_topic} に正常にマージされました。"
 
@@ -66667,9 +66308,6 @@ msgstr "不満?"
 msgid "Unhelpful or irrelevant"
 msgstr "役に立たない、または無関係"
 
-msgid "Unique"
-msgstr ""
-
 msgid "Unique identifier for the target chat or the username of the target channel (in the format `@channelusername`)."
 msgstr "ターゲットチャットの固有識別子またはターゲットチャネルのユーザー名(「@channelusername」形式)。"
 
@@ -67049,11 +66687,11 @@ msgstr "いいね"
 msgid "Usage"
 msgstr "使い方"
 
+msgid "Usage Quotas"
+msgstr "使用量クォータ"
+
 msgid "Usage breakdown"
 msgstr "使用状況の内訳"
-
-msgid "Usage quotas"
-msgstr ""
 
 msgid "Usage statistics"
 msgstr "使用状況の統計"
@@ -67073,7 +66711,7 @@ msgstr "転送データの読み込み中にエラーが発生しました。ペ
 msgid "UsageQuotas|Container registry storage statistics are not used to calculate the total project storage. Total project storage is calculated after namespace container deduplication, where the total of all unique containers is added to the namespace storage total."
 msgstr ""
 
-msgid "UsageQuotas|Loading Usage quotas tab content"
+msgid "UsageQuotas|Loading Usage Quotas tab content"
 msgstr ""
 
 msgid "UsageQuotas|Namespace transfer data used"
@@ -67190,8 +66828,8 @@ msgstr "CI/CDが作成したジョブのアーティファクト。"
 msgid "UsageQuota|Learn more about usage quotas."
 msgstr "使用クォータの詳細はこちら。"
 
-msgid "UsageQuota|Loading Usage quotas tabs"
-msgstr ""
+msgid "UsageQuota|Loading Usage Quotas tabs"
+msgstr "使用クォータタブの読み込み中"
 
 msgid "UsageQuota|Local proxy used for frequently-accessed upstream Docker images."
 msgstr "アクセス頻度の高いupstream Dockerイメージに使用されるローカルプロキシ。"
@@ -67268,8 +66906,8 @@ msgstr "プロジェクトストレージの統計情報の取得中に問題が
 msgid "UsageQuota|Something went wrong while fetching runner filters"
 msgstr "Runnerフィルターの取得中に問題が発生しました"
 
-msgid "UsageQuota|Something went wrong while loading Usage quotas Tabs."
-msgstr ""
+msgid "UsageQuota|Something went wrong while loading Usage Quotas Tabs."
+msgstr "使用クォータタブの読み込み中に問題が発生しました。"
 
 msgid "UsageQuota|Storage per project included in %{planName} subscription"
 msgstr "%{planName} サブスクリプションに含まれているプロジェクト毎のストレージ"
@@ -67331,6 +66969,9 @@ msgstr "使用状況の内訳を転送する"
 msgid "UsageQuota|Usage"
 msgstr "使用量"
 
+msgid "UsageQuota|Usage Quotas"
+msgstr "使用量割り当て"
+
 msgid "UsageQuota|Usage breakdown"
 msgstr "使用状況の内訳"
 
@@ -67353,9 +66994,6 @@ msgid "UsageQuota|Usage of resources across your projects"
 msgstr "プロジェクト全体のリソースの使用状況"
 
 msgid "UsageQuota|Usage of shared resources across the projects in your instance"
-msgstr ""
-
-msgid "UsageQuota|Usage quotas"
 msgstr ""
 
 msgid "UsageQuota|User settings %{gt} Usage quotas"
@@ -67549,6 +67187,9 @@ msgstr "このインテグレーションを利用すると、CI/CDパイプラ�
 
 msgid "Use this integration to connect to the Apple App Store with fastlane in CI/CD pipelines."
 msgstr "このインテグレーションを利用すると、CI/CDパイプライン上でfastlaneを用いてApple App Storeに接続できます。"
+
+msgid "Use this section to disable your one-time password authenticator and WebAuthn devices. You can also generate new recovery codes."
+msgstr "このセクションを使用して、ワンタイムパスワード認証システムおよびWebAuthnデバイスを無効にします。また、新しいリカバリコードを生成することもできます。"
 
 msgid "Use this token to validate received payloads."
 msgstr "このトークンを使用して受信したペイロードを認証します。"
@@ -68799,9 +68440,6 @@ msgstr "変更されたファイルを表示"
 msgid "View commit %{commit_id}"
 msgstr "コミット%{commit_id}を表示"
 
-msgid "View commit details"
-msgstr ""
-
 msgid "View commits for tag %{tag}"
 msgstr "タグ%{tag}用のコミットを表示"
 
@@ -69103,9 +68741,6 @@ msgstr ""
 msgid "VirtualRegistry|Registry types"
 msgstr "レジストリタイプ"
 
-msgid "VirtualRegistry|Something went wrong while creating the upstream. Please try again."
-msgstr ""
-
 msgid "VirtualRegistry|Test upstream"
 msgstr "アップストリームのテスト"
 
@@ -69123,9 +68758,6 @@ msgstr "更新日: %{date}"
 
 msgid "VirtualRegistry|Upstream URL"
 msgstr "アップストリームのURL"
-
-msgid "VirtualRegistry|Upstream created successfully"
-msgstr ""
 
 msgid "VirtualRegistry|Upstreams"
 msgstr "アップストリーム"
@@ -69432,9 +69064,6 @@ msgstr "コメントは必須です。"
 
 msgid "VulnerabilityManagement|Could not process %{issueReference}: %{errorMessage}."
 msgstr "%{issueReference}を処理できませんでした:%{errorMessage}。"
-
-msgid "VulnerabilityManagement|Could not refresh the validity check. Please try again."
-msgstr ""
 
 msgid "VulnerabilityManagement|Create Jira issue"
 msgstr "Jira イシューを作成"
@@ -69997,11 +69626,14 @@ msgstr "%{strong_start}%{project_name}%{strong_end}でディスクの使用量�
 msgid "Web IDE"
 msgstr "Web IDE"
 
+msgid "Web IDE and workspaces"
+msgstr "Web IDEとワークスペース"
+
 msgid "Web terminal"
 msgstr "Webターミナル"
 
-msgid "WebAuthn devices"
-msgstr ""
+msgid "WebAuthn Devices"
+msgstr "WebAuthnデバイス"
 
 msgid "WebAuthn only works with HTTPS-enabled websites. Contact your administrator for more details."
 msgstr "WebAuthnはHTTPSが有効なWebサイトでのみ動作します。詳細については管理者に連絡してください。"
@@ -70216,9 +69848,6 @@ msgstr "メンバーイベント"
 msgid "Webhooks|Merge request events"
 msgstr "マージリクエストイベント"
 
-msgid "Webhooks|Milestone events"
-msgstr ""
-
 msgid "Webhooks|Must match part of URL"
 msgstr "URLの一部と一致する必要があります"
 
@@ -70348,6 +69977,9 @@ msgstr "水"
 msgid "Wednesday"
 msgstr "水曜日"
 
+msgid "Week"
+msgstr "週間"
+
 msgid "Weekday"
 msgstr "平日"
 
@@ -70371,6 +70003,9 @@ msgstr ""
 
 msgid "Welcome back! Your account had been deactivated due to inactivity but is now reactivated."
 msgstr "おかえりなさい。このアカウントは活動停止により無効化されていましたが、現在は再び有効化されています。"
+
+msgid "Welcome to GitLab, %{first_name}!"
+msgstr "%{first_name} さん、GitLab へようこそ!"
 
 msgid "Welcome to GitLab, %{name}!"
 msgstr "%{name}さん、GitLab へようこそ！"
@@ -71426,13 +71061,6 @@ msgstr "その他のアクション"
 msgid "WorkItem|Move"
 msgstr "移動"
 
-msgid "WorkItem|Move item"
-msgid_plural "WorkItem|Move %d items"
-msgstr[0] ""
-
-msgid "WorkItem|Moved %{movedWorkItemCount} of %{totalCount} items"
-msgstr ""
-
 msgid "WorkItem|Multi select"
 msgstr "複数選択"
 
@@ -71487,17 +71115,8 @@ msgstr "現在開かれている子アイテムはありません。"
 msgid "WorkItem|No custom fields have been archived. Archive custom fields to remove them from active work items while preserving their data."
 msgstr "カスタムフィールドはアーカイブされていません。データが保護されている間に、カスタムフィールドをアーカイブして、アーカイブ作業アイテムから削除します。"
 
-msgid "WorkItem|No destination selected"
-msgstr ""
-
-msgid "WorkItem|No health status"
-msgstr ""
-
 msgid "WorkItem|No items"
 msgstr "アイテムなし"
-
-msgid "WorkItem|No items selected"
-msgstr ""
 
 msgid "WorkItem|No iteration"
 msgstr "反復なし"
@@ -71513,9 +71132,6 @@ msgstr "一致する結果がありません"
 
 msgid "WorkItem|No milestone"
 msgstr "マイルストーンなし"
-
-msgid "WorkItem|No parent"
-msgstr ""
 
 msgid "WorkItem|No template"
 msgstr "テンプレートなし"
@@ -71601,20 +71217,17 @@ msgstr "要件"
 msgid "WorkItem|Reset template"
 msgstr "テンプレートをリセット"
 
-msgid "WorkItem|Resources"
-msgstr ""
-
 msgid "WorkItem|Rose"
 msgstr "ローズ"
 
 msgid "WorkItem|Save and overwrite"
 msgstr "保存して上書き"
 
-msgid "WorkItem|Search existing items or enter an item's URL or reference ID"
-msgstr ""
+msgid "WorkItem|Search existing items, paste URL, or enter reference ID"
+msgstr "既存のアイテムの検索、URLの貼り付け、または参照IDの入力を行う"
 
-msgid "WorkItem|Search or enter URL"
-msgstr ""
+msgid "WorkItem|Search or paste URL"
+msgstr "URLを検索または貼り付ける"
 
 msgid "WorkItem|Search status"
 msgstr "ステータスを検索する"
@@ -71630,9 +71243,6 @@ msgstr "プロジェクトを選択する"
 
 msgid "WorkItem|Select a status"
 msgstr "ステータスを選択する"
-
-msgid "WorkItem|Select destination"
-msgstr ""
 
 msgid "WorkItem|Select parent"
 msgstr "親を選択"
@@ -71705,9 +71315,6 @@ msgstr "ラベルを取得するときに問題が発生しました。もう一
 
 msgid "WorkItem|Something went wrong when fetching status. Please try again."
 msgstr "ステータスの取得中に問題が発生しました。もう一度お試しください。"
-
-msgid "WorkItem|Something went wrong when fetching user permissions"
-msgstr ""
 
 msgid "WorkItem|Something went wrong when fetching work item types. Please try again"
 msgstr "作業アイテムの種類を取得するときに問題が発生しました。もう一度やり直してください。"
@@ -71877,9 +71484,6 @@ msgstr "タイプ"
 msgid "WorkItem|Type changed."
 msgstr "種類を変更しました。"
 
-msgid "WorkItem|Unable to fetch destination projects."
-msgstr ""
-
 msgid "WorkItem|Unable to find selected template."
 msgstr "選択したテンプレートが見つかりません。"
 
@@ -71945,12 +71549,6 @@ msgstr "祖先を表示する権限がありません。"
 
 msgid "WorkItem|You're only seeing %{boldStart}other activity%{boldEnd} in the feed. To add a comment, switch to one of the following options."
 msgstr "フィードには%{boldStart}ほかのアクティビティー%{boldEnd}のみが表示されています。コメントを追加するには次のいずれかのオプションに切り替えます。"
-
-msgid "WorkItem|Your data might be out of date. Refresh to see the latest information."
-msgstr ""
-
-msgid "WorkItem|Zoom link"
-msgstr ""
 
 msgid "WorkItem|at risk"
 msgstr "リスクあり"
@@ -72553,11 +72151,14 @@ msgstr "グループアクセストークンをGitで使用してHTTP(S)で認�
 msgid "You can also use project access tokens with Git to authenticate over HTTP(S). %{link_start}Learn more.%{link_end}"
 msgstr "プロジェクトアクセストークンを Git で使用して HTTP(S) で認証することもできます。%{link_start}詳細はこちら。%{link_end}"
 
+msgid "You can always edit this later"
+msgstr "後でいつでも変更することができます。"
+
 msgid "You can check it in your %{pat_link_start}personal access tokens%{pat_link_end} settings."
 msgstr "%{pat_link_start}パーソナルアクセストークン%{pat_link_end}の設定で確認できます。"
 
-msgid "You can check it in your personal access tokens settings %{pat_link}."
-msgstr ""
+msgid "You can check it in your in your personal access tokens settings %{pat_link}."
+msgstr "パーソナルアクセストークンの設定%{pat_link}で確認できます。"
 
 msgid "You can check your tokens or create a new one in your %{pat_link_start}personal access tokens settings%{pat_link_end}."
 msgstr "%{pat_link_start}パーソナルアクセストークンの設定%{pat_link_end}でトークンを確認したり、新しいトークンを作成したりできます。"
@@ -72669,12 +72270,6 @@ msgstr "既存のトークンを使用して、管理できます。 %{link_star
 
 msgid "You can unsubscribe from further updates to this ticket. To receive updates in the future, you will have to be added again as a participant."
 msgstr "このチケットに関する今後のお知らせの購読を解除できます。今後お知らせを受信するには、参加者として再度登録する必要があります。"
-
-msgid "You can view it in your %{pat_link_start}personal access tokens%{pat_link_end} settings."
-msgstr ""
-
-msgid "You can view it in your personal access tokens settings %{pat_link}."
-msgstr ""
 
 msgid "You can view the source or %{linkStart}%{cloneIcon} clone the repository%{linkEnd}"
 msgstr "ソースを表示できます。または%{linkStart}%{cloneIcon}このリポジトリをクローン%{linkEnd}できます"
@@ -72822,6 +72417,9 @@ msgstr "この環境を更新する権限がありません。"
 
 msgid "You do not have permissions to run the import."
 msgstr "このインポートを実行する権限がありません"
+
+msgid "You don't have any WebAuthn devices registered yet."
+msgstr "あなたはまだWebAuthn対応機器を登録していません。"
 
 msgid "You don't have any applications."
 msgstr "アプリケーションがありません。"
@@ -73223,6 +72821,9 @@ msgstr "あなたの%{plan_name}のサブスクリプションは%{expires_on} �
 msgid "Your %{plan_name} subscription with a temporary extension will expire on %{expires_on}"
 msgstr "一時延長された%{plan_name}のサブスクリプションは%{expires_on}に終了します"
 
+msgid "Your %{plan} plan will be applied to your group."
+msgstr "あなたの%{plan}プランがあなたのグループに適用されます。"
+
 msgid "Your %{resource_type} access token %{codeOpen}%{token_name}%{codeClose} for %{codeOpen}%{resource_path}%{codeClose} will expire in %{days_to_expire} or less."
 msgstr "%{codeOpen}%{resource_path}%{codeClose}の%{resource_type}アクセストークン %{codeOpen}%{token_name}%{codeClose}が%{days_to_expire}日以内に失効します。"
 
@@ -73541,15 +73142,6 @@ msgstr "パスワードリセットトークンは有効期限切れです。"
 
 msgid "Your personal access token has been revoked"
 msgstr "パーソナルアクセストークンが失効しました"
-
-msgid "Your personal access token has been rotated"
-msgstr ""
-
-msgid "Your personal access token, named %{code_start}%{token_name}%{code_end}, has been rotated."
-msgstr ""
-
-msgid "Your personal access token, named %{token_name}, has been rotated."
-msgstr ""
 
 msgid "Your personal access tokens have expired"
 msgstr "パーソナルアクセストークンの有効期限が切れました"
@@ -74050,9 +73642,6 @@ msgstr "フレームワークの数は%{count}以上に超えてはいけませ�
 
 msgid "cannot have more than %{count} requirements"
 msgstr "要件数は%{count}個以上にできません"
-
-msgid "cannot have more than 50 attributes per category"
-msgstr ""
 
 msgid "cannot include leading slash or directory traversal."
 msgstr "先頭にスラッシュを含むことやディレクトリトラバーサルを含むことはできません。"
@@ -75122,6 +74711,15 @@ msgstr "%{mergeError}。"
 msgid "mrWidget|%{mergeError}. Try again."
 msgstr "%{mergeError}。もう一度やり直してください。"
 
+msgid "mrWidget|%{metricsLinkStart} Memory %{metricsLinkEnd} usage %{emphasisStart} decreased %{emphasisEnd} from %{memoryFrom}MB to %{memoryTo}MB"
+msgstr "%{metricsLinkStart}メモリ%{metricsLinkEnd}使用率が%{memoryFrom}MBから%{memoryTo}MBへ%{emphasisStart}減少%{emphasisEnd}"
+
+msgid "mrWidget|%{metricsLinkStart} Memory %{metricsLinkEnd} usage %{emphasisStart} increased %{emphasisEnd} from %{memoryFrom}MB to %{memoryTo}MB"
+msgstr "%{metricsLinkStart}メモリ%{metricsLinkEnd}使用率が%{memoryFrom}MBから%{memoryTo}MBへ%{emphasisStart}増加%{emphasisEnd}"
+
+msgid "mrWidget|%{metricsLinkStart} Memory %{metricsLinkEnd} usage is %{emphasisStart} unchanged %{emphasisEnd} at %{memoryFrom}MB"
+msgstr "%{metricsLinkStart}メモリ%{metricsLinkEnd}使用率は%{memoryFrom}MBから%{emphasisStart}変化なし%{emphasisEnd}"
+
 msgid "mrWidget|1 invalid rule has been approved automatically"
 msgid_plural "mrWidget|%{count} invalid rules have been approved automatically"
 msgstr[0] "%{count}件の無効なルールが自動的に承認されました。"
@@ -75217,11 +74815,17 @@ msgstr[0] "イシューをクローズ"
 msgid "mrWidget|Delete source branch"
 msgstr "ソースブランチを削除"
 
+msgid "mrWidget|Deployment statistics are not available currently"
+msgstr "デプロイ統計は現在利用できません"
+
 msgid "mrWidget|Did not close"
 msgstr "クローズしていない"
 
 msgid "mrWidget|Edit merge request"
 msgstr ""
+
+msgid "mrWidget|Failed to load deployment statistics"
+msgstr "デプロイ統計の読み込みに失敗しました"
 
 msgid "mrWidget|GitLab %{linkStart}CI/CD can automatically build, test, and deploy your application.%{linkEnd} It only takes a few minutes to get started, and we can help you create a pipeline configuration file."
 msgstr "GitLab%{linkStart}CI/CDは、アプリケーションを自動的にビルド、テスト、およびデプロイできます。%{linkEnd} 開始には数分間しかかかりません。パイプライン設定ファイルの作成をお手伝いします。"
@@ -75237,6 +74841,9 @@ msgstr "最後のパイプラインがフォークプロジェクトで実行さ
 
 msgid "mrWidget|Information"
 msgstr "情報"
+
+msgid "mrWidget|Loading deployment statistics"
+msgstr "デプロイ統計を読み込み中"
 
 msgid "mrWidget|Members who can merge are allowed to add commits."
 msgstr "マージできるメンバーはコミットを追加できます。"
@@ -75830,36 +75437,6 @@ msgstr "差分を表示"
 msgid "reply should have same confidentiality as top-level note"
 msgstr "返信にはトップレベルのメモと同じ公開設定が求められます"
 
-msgid "reportType|API Fuzzing"
-msgstr ""
-
-msgid "reportType|Cluster Image Scanning"
-msgstr ""
-
-msgid "reportType|Container Scanning"
-msgstr ""
-
-msgid "reportType|Container Scanning for Registry"
-msgstr ""
-
-msgid "reportType|Coverage Fuzzing"
-msgstr ""
-
-msgid "reportType|DAST"
-msgstr ""
-
-msgid "reportType|Dependency Scanning"
-msgstr ""
-
-msgid "reportType|Generic"
-msgstr ""
-
-msgid "reportType|SAST"
-msgstr ""
-
-msgid "reportType|Secret Detection"
-msgstr ""
-
 msgid "repositories"
 msgstr "リポジトリ"
 
@@ -76044,7 +75621,7 @@ msgid "targeting "
 msgstr "ターゲティング"
 
 msgid "targets all protected branches"
-msgstr "すべての保護ブランチをターゲットにする"
+msgstr ""
 
 msgid "targets default branch"
 msgstr ""

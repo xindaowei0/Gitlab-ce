@@ -34,20 +34,10 @@ module Groups
       end
 
       def setup_authorizations
-        if Feature.enabled?(
-          :project_authorizations_update_in_background_for_group_shares,
-          shared_with_group.root_ancestor
+        shared_with_group.refresh_members_authorized_projects(
+          priority: priority_for_refresh(shared_with_group),
+          direct_members_only: true
         )
-          AuthorizedProjectUpdate::EnqueueGroupMembersRefreshAuthorizedProjectsWorker.perform_async(
-            shared_with_group.id,
-            { 'priority' => priority_for_refresh(shared_with_group).to_s, 'direct_members_only' => true }
-          )
-        else
-          shared_with_group.refresh_members_authorized_projects(
-            priority: priority_for_refresh(shared_with_group),
-            direct_members_only: true
-          )
-        end
       end
     end
   end
