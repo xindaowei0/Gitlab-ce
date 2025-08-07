@@ -165,7 +165,7 @@ export default class AutocompleteHelper {
       label: ['title'],
       epic: ['iid', 'title'],
       iteration: ['id', 'title'],
-      status: ['name'],
+      status: ['title'],
       vulnerability: ['id', 'title'],
       merge_request: ['iid', 'title'],
       milestone: ['title', 'iid'],
