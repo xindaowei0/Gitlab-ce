@@ -130,7 +130,7 @@ module Issues
     end
 
     def execute_group_mention_hooks(issue, issue_data)
-      return unless issue.instance_of?(Issue)
+      return unless issue.is_a?(Issue)
 
       args = {
         mentionable_type: 'Issue',
