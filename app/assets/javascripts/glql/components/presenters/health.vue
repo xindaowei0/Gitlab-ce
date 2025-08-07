@@ -1,12 +1,40 @@
 <script>
-import NullPresenter from './null.vue';
+import { GlBadge } from '@gitlab/ui';
+import { __ } from '~/locale';
 
-// EE feature, for CE, delegate to null presenter
+const badgeVariants = {
+  onTrack: 'success',
+  needsAttention: 'warning',
+  atRisk: 'danger',
+};
+
+const badgeLabels = {
+  onTrack: __('On track'),
+  needsAttention: __('Needs attention'),
+  atRisk: __('At risk'),
+};
+
 export default {
   name: 'HealthPresenter',
-  components: { NullPresenter },
+  components: {
+    GlBadge,
+  },
+  props: {
+    data: {
+      required: true,
+      type: String,
+    },
+  },
+  computed: {
+    badgeVariant() {
+      return badgeVariants[this.data];
+    },
+    badgeLabel() {
+      return badgeLabels[this.data];
+    },
+  },
 };
 </script>
 <template>
-  <null-presenter />
+  <gl-badge :variant="badgeVariant">{{ badgeLabel }}</gl-badge>
 </template>

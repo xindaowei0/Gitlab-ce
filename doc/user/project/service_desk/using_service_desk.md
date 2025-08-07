@@ -30,9 +30,8 @@ To create a Service Desk issue, an end user does not need to know anything about
 the GitLab instance. They just send an email to the address they are given, and
 receive an email back from GitLab Support Bot, confirming receipt:
 
-```plaintext
-Thank you for your support request! We are tracking your request as ticket `#%{issue_iid}`, and will respond as soon as we can.
-```
+> Thank you for your support request! We are tracking your request as ticket `#%{issue_iid}`,
+> and will respond as soon as we can.
 
 This email also gives the end user an option to unsubscribe.
 
@@ -74,7 +73,7 @@ issues created through customer support requests, and filter or interact with th
 ![Service Desk Issue tracker](img/service_desk_issue_tracker_v16_10.png)
 
 Messages from the end user are shown as coming from the special
-[Support Bot user](../../../subscriptions/manage_users_and_seats.md#criteria-for-non-billable-users).
+[Support Bot user](../../../subscriptions/self_managed/_index.md#billable-users).
 You can read and write comments as you usually do in GitLab:
 
 - The project's visibility (private, internal, public) does not affect Service Desk.

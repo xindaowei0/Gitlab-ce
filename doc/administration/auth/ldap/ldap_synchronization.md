@@ -662,7 +662,7 @@ To enable add-on seat management for groups, you must configure the `duo_add_on_
        ldap:
          servers:
            main:
-            duo_add_on_groups: ['duo_group_1', 'duo_group_2']
+           duo_add_on_groups: => ['duo_group_1', 'duo_group_2'],
    ```
 
 1. Save the file and apply the new values:
@@ -796,7 +796,7 @@ network and LDAP server response time affects these metrics.
 
 ### Adjust LDAP user sync schedule
 
-By default, GitLab runs a worker once per day at 01:30 AM server time to
+By default, GitLab runs a worker once per day at 01:30 a.m. server time to
 check and update GitLab users against LDAP.
 
 {{< alert type="warning" >}}
