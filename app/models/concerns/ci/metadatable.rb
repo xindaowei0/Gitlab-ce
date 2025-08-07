@@ -7,6 +7,7 @@ module Ci
   #
   module Metadatable
     extend ActiveSupport::Concern
+    include Gitlab::Utils::StrongMemoize
 
     included do
       has_one :metadata,
@@ -85,11 +86,11 @@ module Ci
     end
 
     def options
-      read_metadata_attribute(:options, :config_options, {})
+      read_metadata_attribute(:options, :config_options, :options, {})
     end
 
     def yaml_variables
-      read_metadata_attribute(:yaml_variables, :config_variables, [])
+      read_metadata_attribute(:yaml_variables, :config_variables, :yaml_variables, [])
     end
 
     def options=(value)
@@ -152,14 +153,22 @@ module Ci
 
     private
 
-    def read_metadata_attribute(legacy_key, metadata_key, default_value = nil)
-      read_attribute(legacy_key) || metadata&.read_attribute(metadata_key) || default_value
+    def read_metadata_attribute(legacy_key, metadata_key, job_definition_key, default_value = nil)
+      (legacy_key && read_attribute(legacy_key)) ||
+        (read_from_new_destination? && job_definition&.config && job_definition.config[job_definition_key]) ||
+        metadata&.read_attribute(metadata_key) ||
+        default_value
     end
 
     def write_metadata_attribute(legacy_key, metadata_key, value)
       ensure_metadata.write_attribute(metadata_key, value)
       write_attribute(legacy_key, nil)
     end
+
+    def read_from_new_destination?
+      Feature.enabled?(:read_from_new_ci_destinations, project)
+    end
+    strong_memoize_attr :read_from_new_destination?
   end
 end
 
