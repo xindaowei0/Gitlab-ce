@@ -70,12 +70,14 @@ packages-cleanup:
 
 cache:ruby-gems:
   extends:
-    - .with-ruby-postgres-slim-image
+    - .with-ruby-slim-image
     - .cache-pull-push-base
     - .ruby-cache-pull-push
   stage: sync
   variables:
     BUNDLE_WITHOUT: ""
+    GLCI_BUNDLE_SKIP_PG_REINSTALL: "true"
+    FF_USE_FASTZIP: "true"
   before_script:
     - source scripts/utils.sh
   script:

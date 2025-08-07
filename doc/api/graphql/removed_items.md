@@ -1,9 +1,8 @@
 ---
-stage: Create
-group: Import
+stage: Foundations
+group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: GraphQL API removed items
-description: "List of deprecated and removed items in the GitLab GraphQL API."
 ---
 
 {{< details >}}

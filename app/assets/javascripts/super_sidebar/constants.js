@@ -24,7 +24,6 @@ export const sidebarState = Vue.observable({
 export const duoChatGlobalState = Vue.observable({
   commands: [],
   isShown: false,
-  isAgenticChatShown: false,
 });
 
 export const SUPER_SIDEBAR_PEEK_OPEN_DELAY = 200;
@@ -59,6 +58,8 @@ export const PINNED_NAV_STORAGE_KEY = 'super-sidebar-pinned-nav-item-clicked';
 export const DROPDOWN_Y_OFFSET = 4;
 
 export const NAV_ITEM_LINK_ACTIVE_CLASS = 'super-sidebar-nav-item-current';
+
+export const IMPERSONATING_OFFSET = 34;
 
 // Frequent items constants
 export const FREQUENT_ITEMS = {

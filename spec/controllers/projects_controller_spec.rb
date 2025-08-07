@@ -537,7 +537,7 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
       subject { get :show, params: { namespace_id: public_project.namespace.path, id: public_project.path } }
 
       let(:ancestor_notice_regex) do
-        /This project will be deleted on .* because its parent group is scheduled for deletion\./
+        /The parent group of this project is pending deletion, so this project will also be deleted on .*./
       end
 
       context 'when the parent group has not been scheduled for deletion' do
@@ -1039,8 +1039,7 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
           id: project.path,
           project: {
             project_setting_attributes: {
-              merge_request_title_regex: 'aaa',
-              merge_request_title_regex_description: 'Test description'
+              merge_request_title_regex: 'aaa'
             }
           }
         }
@@ -1048,7 +1047,6 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
         project.reload
 
         expect(project.merge_request_title_regex).to eq('aaa')
-        expect(project.merge_request_title_regex_description).to eq('Test description')
       end
     end
 
@@ -1230,7 +1228,7 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
       specify :aggregate_failures do
         delete :destroy, params: { namespace_id: project.namespace, id: project }
 
-        expect(project.self_deletion_scheduled?).to be_falsey
+        expect(project.marked_for_deletion?).to be_falsey
         expect(response).to have_gitlab_http_status(:found)
         expect(response).to redirect_to(dashboard_projects_path)
       end
@@ -1240,7 +1238,7 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
       specify :aggregate_failures do
         delete :destroy, params: { namespace_id: project.namespace, id: project }
 
-        expect(project.reload.self_deletion_scheduled?).to be_truthy
+        expect(project.reload.marked_for_deletion?).to be_truthy
         expect(project.reload.hidden?).to be_falsey
         expect(response).to have_gitlab_http_status(:found)
         expect(response).to redirect_to(project_path(project))
@@ -1253,7 +1251,7 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
     it 'does not mark project for deletion because of error' do
       message = 'Error'
 
-      expect(::Projects::MarkForDeletionService).to receive_message_chain(:new, :execute).and_return(ServiceResponse.error(message: message))
+      expect(::Projects::MarkForDeletionService).to receive_message_chain(:new, :execute).and_return({ status: :error, message: message })
 
       delete :destroy, params: { namespace_id: project.namespace, id: project }
 
@@ -1278,15 +1276,14 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
       end
 
       context 'when permanently_delete param is not set' do
-        it 'redirects to edit page' do
+        it 'does nothing' do
           expect(ProjectDestroyWorker).not_to receive(:perform_async)
 
           delete :destroy, params: { namespace_id: project.namespace, id: project }
 
           expect(project.reload.pending_delete).to eq(false)
-          expect(response).to have_gitlab_http_status(:ok)
-          expect(response).to render_template(:edit)
-          expect(flash[:alert]).to include('Project has been already marked for deletion')
+          expect(response).to have_gitlab_http_status(:found)
+          expect(response).to redirect_to(project_path(project))
         end
       end
     end
@@ -1302,7 +1299,7 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
         specify :aggregate_failures do
           delete :destroy, params: { namespace_id: project.namespace, id: project }
 
-          expect(project.self_deletion_scheduled?).to be_falsey
+          expect(project.marked_for_deletion?).to be_falsey
           expect(response).to have_gitlab_http_status(:found)
           expect(response).to redirect_to(dashboard_projects_path)
         end
@@ -1312,7 +1309,7 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
         specify :aggregate_failures do
           delete :destroy, params: { namespace_id: project.namespace, id: project }
 
-          expect(project.reload.self_deletion_scheduled?).to be_truthy
+          expect(project.reload.marked_for_deletion?).to be_truthy
           expect(project.reload.hidden?).to be_falsey
           expect(response).to have_gitlab_http_status(:found)
           expect(response).to redirect_to(project_path(project))
@@ -1325,7 +1322,7 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
       it 'does not mark project for deletion because of error' do
         message = 'Error'
 
-        expect(::Projects::MarkForDeletionService).to receive_message_chain(:new, :execute).and_return(ServiceResponse.error(message: message))
+        expect(::Projects::MarkForDeletionService).to receive_message_chain(:new, :execute).and_return({ status: :error, message: message })
 
         delete :destroy, params: { namespace_id: project.namespace, id: project }
 
@@ -1350,15 +1347,14 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
         end
 
         context 'when permanently_delete param is not set' do
-          it 'redirects to edit page' do
+          it 'does nothing' do
             expect(ProjectDestroyWorker).not_to receive(:perform_async)
 
             delete :destroy, params: { namespace_id: project.namespace, id: project }
 
             expect(project.reload.pending_delete).to eq(false)
-            expect(response).to have_gitlab_http_status(:ok)
-            expect(response).to render_template(:edit)
-            expect(flash[:alert]).to include('Project has been already marked for deletion')
+            expect(response).to have_gitlab_http_status(:found)
+            expect(response).to redirect_to(project_path(project))
           end
         end
       end
@@ -1389,7 +1385,7 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
 
     it 'does not restore project because of error' do
       message = 'Error'
-      expect(::Projects::RestoreService).to receive_message_chain(:new, :execute).and_return(ServiceResponse.error(message: message))
+      expect(::Projects::RestoreService).to receive_message_chain(:new, :execute).and_return({ status: :error, message: message })
 
       post :restore, params: { namespace_id: project.namespace, project_id: project }
 

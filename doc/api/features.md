@@ -28,9 +28,7 @@ GET /features
 ```
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/features"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/features"
 ```
 
 Example response:
@@ -89,9 +87,7 @@ GET /features/definitions
 ```
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/features/definitions"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/features/definitions"
 ```
 
 Example response:
@@ -119,7 +115,7 @@ percentage of time.
 
 {{< alert type="warning" >}}
 
-Before you enable a feature still in development, you should understand the [security and stability risks](../administration/feature_flags/_index.md#risks-when-enabling-features-still-in-development).
+Before you enable a feature still in development, you should understand the [security and stability risks](../administration/feature_flags.md#risks-when-enabling-features-still-in-development).
 
 {{< /alert >}}
 
@@ -144,10 +140,7 @@ You can enable or disable a feature for a `feature_group`, a `user`,
 a `group`, a `namespace`, a `project`, and a `repository` in a single API call.
 
 ```shell
-curl --request POST \
-  --data "value=30" \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/features/new_library"
+curl --data "value=30" --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/features/new_library"
 ```
 
 Example response:
