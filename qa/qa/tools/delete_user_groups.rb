@@ -4,8 +4,8 @@
 #   - If `dry_run` is true the script will list groups to be deleted, but it won't delete them
 
 # Required environment variables: GITLAB_QA_ACCESS_TOKEN, GITLAB_ADDRESS
-# Optional environment variables: DELETE_BEFORE - YYYY-MM-DD, YYYY-MM-DD HH:MM:SS, or YYYY-MM-DDT00:00:00Z
-#   - Set DELETE_BEFORE to delete only groups that were created before the given date (default: 24 hours ago)
+# Optional environment variables: DELETE_BEFORE
+#   - Set DELETE_BEFORE to delete only groups that were created before the given date (default: 1 day ago)
 
 # Run `rake delete_user_groups`
 
@@ -19,7 +19,6 @@ module QA
         gitlab-e2e-sandbox-group-5
         gitlab-e2e-sandbox-group-6
         gitlab-e2e-sandbox-group-7
-        gitlab-e2e-sandbox-group-8
         quality-e2e-tests
         quality-e2e-tests-2
         quality-e2e-tests-3
@@ -31,7 +30,7 @@ module QA
         qa-perf-testing
         remote-development].freeze
 
-      # @example - delete user groups older than 24 hours
+      # @example - delete user groups older than 1 day
       #   GITLAB_ADDRESS=<address> \
       #   GITLAB_QA_ACCESS_TOKEN=<token> \
       #   bundle exec rake delete_user_groups
@@ -84,7 +83,6 @@ module QA
         groups = fetch_resources("groups?owned=true&top_level_only=true")
 
         groups.select do |group|
-          # sandbox groups can't be deleted immediately so ignore ones already marked for deletion
           group[:marked_for_deletion_on].nil? \
           && @exclude_groups.exclude?(group[:path])
         end
