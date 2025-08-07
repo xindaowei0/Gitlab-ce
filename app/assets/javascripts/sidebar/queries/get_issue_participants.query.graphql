@@ -7,7 +7,6 @@ query issueParticipants($fullPath: ID!, $iid: String!, $getStatus: Boolean = fal
     issuable: issue(iid: $iid) {
       id
       participants {
-        count
         nodes {
           ...User
           ...UserAvailability @include(if: $getStatus)

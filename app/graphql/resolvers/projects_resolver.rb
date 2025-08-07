@@ -87,9 +87,8 @@ module Resolvers
         :group,
         :invited_groups,
         :project_setting,
-        :project_namespace,
         {
-          namespace: [:namespace_settings_with_ancestors_inherited_settings]
+          project_namespace: [:namespace_settings_with_ancestors_inherited_settings]
         }
       ]
     end
