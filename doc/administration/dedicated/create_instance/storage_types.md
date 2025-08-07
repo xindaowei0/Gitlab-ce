@@ -1,6 +1,6 @@
 ---
-stage: GitLab Dedicated
-group: Switchboard
+stage: SaaS Platforms
+group: GitLab Dedicated
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Learn how storage is allocated and managed in GitLab Dedicated, including repository storage and object storage.
 title: GitLab Dedicated storage types
@@ -42,10 +42,25 @@ is distributed among the Gitaly nodes in your instance based on your reference a
 #### Repository storage per Gitaly node
 
 Each Gitaly node in your instance has a specific storage capacity. This capacity affects how large individual
-repositories can be, because no single repository can exceed the capacity of a single Gitaly node.
+repositories can be, as no single repository can exceed the capacity of a single Gitaly node.
 
 For example, if each Gitaly node has 100 GB of storage capacity and there are 3 Gitaly nodes, your instance
 can store a total of 300 GB of repository data, but no single repository can exceed 100 GB.
+
+#### View repository storage per Gitaly node
+
+To view your repository storage capacity per Gitaly node:
+
+1. Sign in to [Switchboard](https://console.gitlab-dedicated.com/).
+1. Select your tenant.
+1. From the tenant overview page, view the value listed under **Total repository capacity**.
+
+{{< alert type="note" >}}
+
+While this field in Switchboard is labeled "Total repository capacity," this value represents the
+repository storage capacity per Gitaly node, not the total capacity across all nodes.
+
+{{< /alert >}}
 
 ### Object storage
 

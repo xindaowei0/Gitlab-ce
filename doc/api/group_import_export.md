@@ -1,9 +1,8 @@
 ---
-stage: Create
-group: Import
+stage: Foundations
+group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Group import and export API
-description: "Import and export groups with the REST API."
 ---
 
 {{< details >}}
@@ -25,7 +24,7 @@ Group exports include the following:
 - Group badges
 - Group members
 - Group wikis (Premium and Ultimate only)
-- Subgroups. Each subgroup includes all previous data in the list.
+- Subgroups. Each subgroup includes all data above
 
 To preserve group-level relationships from imported projects, you should run group export and import first. This way,
 you can import project exports into the desired group structure.
@@ -54,9 +53,7 @@ POST /groups/:id/export
 | `id`      | integer/string | yes      | ID of the group |
 
 ```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/groups/1/export"
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/1/export"
 ```
 
 ```json
@@ -80,11 +77,10 @@ GET /groups/:id/export/download
 ```shell
 group=1
 token=secret
-
-curl --request GET \
-  --header "PRIVATE-TOKEN: ${token}" \
-  --output download_group_${group}.tar.gz \
-  --url "https://gitlab.example.com/api/v4/groups/${group}/export/download"
+curl --request GET\
+     --header "PRIVATE-TOKEN: ${token}" \
+     --output download_group_${group}.tar.gz \
+     "https://gitlab.example.com/api/v4/groups/${group}/export/download"
 ```
 
 ```shell
@@ -126,11 +122,9 @@ The `file=` parameter must point to a file on your file system and be preceded
 by `@`. For example:
 
 ```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --form "name=imported-group" --form "path=imported-group" \
-  --form "file=@/path/to/file" \
-  --url "https://gitlab.example.com/api/v4/groups/import"
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" \
+     --form "name=imported-group" --form "path=imported-group" \
+     --form "file=@/path/to/file" "https://gitlab.example.com/api/v4/groups/import"
 ```
 
 ## Related topics

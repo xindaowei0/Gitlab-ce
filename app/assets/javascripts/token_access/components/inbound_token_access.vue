@@ -21,6 +21,7 @@ import inboundRemoveProjectCIJobTokenScopeMutation from '../graphql/mutations/in
 import inboundRemoveGroupCIJobTokenScopeMutation from '../graphql/mutations/inbound_remove_group_ci_job_token_scope.mutation.graphql';
 import inboundUpdateCIJobTokenScopeMutation from '../graphql/mutations/inbound_update_ci_job_token_scope.mutation.graphql';
 import inboundGetCIJobTokenScopeQuery from '../graphql/queries/inbound_get_ci_job_token_scope.query.graphql';
+import inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery from '../graphql/queries/inbound_get_groups_and_projects_with_ci_job_token_scope.query.graphql';
 import autopopulateAllowlistMutation from '../graphql/mutations/autopopulate_allowlist.mutation.graphql';
 import getCiJobTokenScopeAllowlistQuery from '../graphql/queries/get_ci_job_token_scope_allowlist.query.graphql';
 import getAuthLogCountQuery from '../graphql/queries/get_auth_log_count.query.graphql';
@@ -90,7 +91,7 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
-  inject: ['enforceAllowlist', 'fullPath', 'projectAllowlistLimit'],
+  inject: ['enforceAllowlist', 'fullPath', 'projectAllowlistLimit', 'isJobTokenPoliciesEnabled'],
   apollo: {
     authLogCount: {
       query: getAuthLogCountQuery,
@@ -125,20 +126,35 @@ export default {
     },
     groupsAndProjectsWithAccess: {
       query() {
-        return getCiJobTokenScopeAllowlistQuery;
+        return this.isJobTokenPoliciesEnabled
+          ? getCiJobTokenScopeAllowlistQuery
+          : inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery;
       },
       variables() {
         return { fullPath: this.fullPath };
       },
       update({ project }) {
-        const allowlist = project?.ciJobTokenScopeAllowlist;
-        const groups = this.mapAllowlistNodes(allowlist?.groupsAllowlist);
-        const projects = this.mapAllowlistNodes(allowlist?.projectsAllowlist);
-        // Add a dummy entry for the current project. The new ciJobTokenScopeAllowlist endpoint doesn't have an entry
-        // for the current project like the old ciJobTokenScope endpoint did, so we have to add it in manually, if it
-        // doesn't exist yet.
-        if (!projects.some(({ id }) => id === project.id))
+        let groups;
+        let projects;
+
+        if (this.isJobTokenPoliciesEnabled) {
+          const allowlist = project?.ciJobTokenScopeAllowlist;
+          groups = this.mapAllowlistNodes(allowlist?.groupsAllowlist);
+          projects = this.mapAllowlistNodes(allowlist?.projectsAllowlist);
+          // Add a dummy entry for the current project. The new ciJobTokenScopeAllowlist endpoint doesn't have an entry
+          // for the current project like the old ciJobTokenScope endpoint did, so we have to add it in manually.
           projects.push({ ...project, defaultPermissions: true, jobTokenPolicies: [] });
+        } else {
+          projects = project?.ciJobTokenScope?.inboundAllowlist?.nodes ?? [];
+          groups = project?.ciJobTokenScope?.groupsAllowlist?.nodes ?? [];
+          const groupAllowlistAutopopulatedIds =
+            project?.ciJobTokenScope?.groupAllowlistAutopopulatedIds ?? [];
+          const inboundAllowlistAutopopulatedIds =
+            project?.ciJobTokenScope?.inboundAllowlistAutopopulatedIds ?? [];
+
+          projects = this.addAutopopulatedAttribute(projects, inboundAllowlistAutopopulatedIds);
+          groups = this.addAutopopulatedAttribute(groups, groupAllowlistAutopopulatedIds);
+        }
 
         return { projects, groups };
       },
@@ -194,14 +210,8 @@ export default {
       return actions;
     },
     allowlist() {
-      // Show the current project at the top of the allowlist for better UX
       const { groups, projects } = this.groupsAndProjectsWithAccess;
-      const allItems = [...groups, ...projects];
-      const currentProject = allItems.find((item) => item.fullPath === this.fullPath);
-      const otherItems = allItems
-        .filter((item) => item !== currentProject)
-        .sort((a, b) => a.fullPath.localeCompare(b.fullPath));
-      return currentProject ? [currentProject, ...otherItems] : otherItems;
+      return [...groups, ...projects];
     },
     disclosureDropdownOptions() {
       return [
@@ -400,6 +410,12 @@ export default {
       this.namespaceToEdit = namespace;
       showFormFn();
     },
+    addAutopopulatedAttribute(collection, idList) {
+      return collection.map((item) => ({
+        ...item,
+        autopopulated: idList.includes(item.id),
+      }));
+    },
   },
 };
 </script>
@@ -521,6 +537,7 @@ export default {
           :items="allowlist"
           :loading="isAllowlistLoading"
           :loading-message="allowlistLoadingMessage"
+          :show-policies="isJobTokenPoliciesEnabled"
           @editItem="showNamespaceForm($event, showForm)"
           @removeItem="namespaceToRemove = $event"
         />

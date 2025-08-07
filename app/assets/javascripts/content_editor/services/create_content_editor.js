@@ -35,7 +35,6 @@ export const createContentEditor = ({
   const eventHub = eventHubFactory();
   const assetResolver = new AssetResolver({ renderMarkdown });
   const serializer = new MarkdownSerializer({ serializerConfig });
-
   const autocompleteHelper = new AutocompleteHelper({
     dataSourceUrls: autocompleteDataSources,
     sidebarMediator,
@@ -65,8 +64,6 @@ export const createContentEditor = ({
 
   const trackedExtensions = allExtensions.map(trackInputRulesAndShortcuts);
   const tiptapEditor = createTiptapEditor({ extensions: trackedExtensions, ...tiptapOptions });
-
-  autocompleteHelper.tiptapEditor = tiptapEditor;
 
   return new ContentEditor({
     tiptapEditor,

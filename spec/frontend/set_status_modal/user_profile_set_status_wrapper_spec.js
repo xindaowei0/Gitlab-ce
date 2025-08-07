@@ -80,7 +80,9 @@ describe('UserProfileSetStatusWrapper', () => {
 
         await nextTick();
 
-        expect(findInput(defaultProvide.fields.clearStatusAfter.name).element.value).toBe('');
+        expect(
+          findInput(defaultProvide.fields.clearStatusAfter.name).attributes('value'),
+        ).toBeUndefined();
       });
     });
 

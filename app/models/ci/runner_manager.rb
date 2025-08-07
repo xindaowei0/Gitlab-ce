@@ -55,7 +55,7 @@ module Ci
     validates :runner, presence: true
     validates :runner_type, presence: true, on: :create
     validates :system_xid, presence: true, length: { maximum: 64 }
-    validates :organization_id, presence: true, on: [:create, :update], unless: :instance_type?
+    validates :sharding_key_id, presence: true, on: :create, unless: :instance_type?
     validates :version, length: { maximum: 2048 }
     validates :revision, length: { maximum: 255 }
     validates :platform, length: { maximum: 255 }
@@ -64,7 +64,7 @@ module Ci
     validates :config, json_schema: { filename: 'ci_runner_config' }
     validates :runtime_features, json_schema: { filename: 'ci_runner_runtime_features' }
 
-    validate :no_organization_id, if: :instance_type?
+    validate :no_sharding_key_id, if: :instance_type?
 
     cached_attr_reader :version, :revision, :platform, :architecture, :ip_address, :contacted_at,
       :executor_type, :creation_state
@@ -136,21 +136,6 @@ module Ci
         .transform_values { |s| Ci::RunnerVersion.statuses.key(s).to_sym }
     end
 
-    def self.ip_address_exists?(ip_address)
-      exists?(ip_address:)
-    end
-
-    def self.version_regex_expression_for_version(version)
-      case version
-      when /\d+\.\d+\.\d+/
-        '^\d+\.\d+\.\d+'
-      when /\d+\.\d+(\.)?/
-        '^\d+\.\d+\.'
-      else
-        '^\d+\.'
-      end
-    end
-
     def uncached_contacted_at
       read_attribute(:contacted_at)
     end
@@ -202,8 +187,21 @@ module Ci
       Ci::Runners::ProcessRunnerVersionUpdateWorker.perform_async(new_version)
     end
 
-    def no_organization_id
-      errors.add(:runner_manager, 'cannot have organization_id assigned') if organization_id
+    def no_sharding_key_id
+      return if sharding_key_id.nil?
+
+      errors.add(:runner_manager, 'cannot have sharding_key_id assigned')
+    end
+
+    def self.version_regex_expression_for_version(version)
+      case version
+      when /\d+\.\d+\.\d+/
+        '^\d+\.\d+\.\d+'
+      when /\d+\.\d+(\.)?/
+        '^\d+\.\d+\.'
+      else
+        '^\d+\.'
+      end
     end
   end
 end
