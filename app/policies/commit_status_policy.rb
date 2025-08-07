@@ -3,5 +3,7 @@
 class CommitStatusPolicy < BasePolicy
   delegate { @subject.project }
 
-  rule { ~can?(:read_commit_status) }.prevent :read_build
+  %w[read create update admin].each do |action|
+    rule { ~can?(:"#{action}_commit_status") }.prevent :"#{action}_build"
+  end
 end
