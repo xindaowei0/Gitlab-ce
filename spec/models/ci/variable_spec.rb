@@ -30,6 +30,16 @@ RSpec.describe Ci::Variable, feature_category: :ci_variables do
     it { is_expected.to contain_exactly(matching_variable) }
   end
 
+  describe '.by_keys' do
+    let!(:matching_variable) { create(:ci_variable, key: 'PRODUCTION') }
+    let!(:another_matching_variable) { create(:ci_variable, key: 'DEVELOPMENT') }
+    let!(:non_matching_variable) { create(:ci_variable, key: 'STAGING') }
+
+    subject { described_class.by_keys(%w[PRODUCTION DEVELOPMENT]) }
+
+    it { is_expected.to contain_exactly(matching_variable, another_matching_variable) }
+  end
+
   describe '.unprotected' do
     subject { described_class.unprotected }
 

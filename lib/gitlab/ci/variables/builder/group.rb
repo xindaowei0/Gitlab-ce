@@ -11,12 +11,16 @@ module Gitlab
             @group = group
           end
 
-          def secret_variables(environment:, protected_ref: false)
+          def secret_variables(environment:, protected_ref: false, only_workload_variables: false)
             return [] unless group
 
             variables = base_scope
             variables = variables.unprotected unless protected_ref
             variables = variables.for_environment(environment)
+
+            # Filter to only allow variables marked as available to AI agents for workload pipelines
+            variables = variables.where(allow_in_ai_agents: true) if only_workload_variables
+
             variables = variables.group_by(&:group_id)
             variables = list_of_ids.reverse.flat_map { |group| variables[group.id] }.compact
             Gitlab::Ci::Variables::Collection.new(variables)

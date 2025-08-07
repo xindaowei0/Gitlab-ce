@@ -27,6 +27,8 @@ module Gitlab
 
               # yaml_variables is how we inject dynamic configuration into a workload
               variables.concat(job.yaml_variables)
+              variables.concat(secret_group_variables(environment: environment, include_protected_vars: false))
+              variables.concat(secret_project_variables(environment: environment, include_protected_vars: false))
               next
             end
 
@@ -170,7 +172,8 @@ module Gitlab
             group_variables_builder
               .secret_variables(
                 environment: environment,
-                protected_ref: include_protected_vars)
+                protected_ref: include_protected_vars,
+                only_workload_variables: pipeline.only_workload_variables?)
           end
         end
 
@@ -179,7 +182,8 @@ module Gitlab
             project_variables_builder
               .secret_variables(
                 environment: environment,
-                protected_ref: include_protected_vars)
+                protected_ref: include_protected_vars,
+                only_workload_variables: pipeline.only_workload_variables?)
           end
         end
 

@@ -18,6 +18,7 @@ module Ci
       scope: [:group_id, :environment_scope],
       message: "(%{value}) has already been taken"
     }
+    validates :allow_in_ai_agents, inclusion: { in: [true, false] }
 
     scope :unprotected, -> { where(protected: false) }
     scope :by_environment_scope, ->(environment_scope) { where(environment_scope: environment_scope) }
