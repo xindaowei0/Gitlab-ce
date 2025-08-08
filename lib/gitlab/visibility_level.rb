@@ -25,7 +25,6 @@ module Gitlab
     PRIVATE  = 0 unless const_defined?(:PRIVATE)
     INTERNAL = 10 unless const_defined?(:INTERNAL)
     PUBLIC   = 20 unless const_defined?(:PUBLIC)
-    LEVELS_FOR_ADMINS = [PRIVATE, INTERNAL, PUBLIC].freeze
 
     class << self
       delegate :values, to: :options
@@ -34,7 +33,7 @@ module Gitlab
         return [PUBLIC] unless user
 
         if user.can_read_all_resources?
-          LEVELS_FOR_ADMINS
+          [PRIVATE, INTERNAL, PUBLIC]
         elsif user.external?
           [PUBLIC]
         else
