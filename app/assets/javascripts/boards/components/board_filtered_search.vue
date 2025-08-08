@@ -404,10 +404,6 @@ export default {
 
       return filtersCopy;
     },
-    updateTokens() {
-      this.$emit('setFilters', this.formattedFilterParams());
-      this.filteredSearchKey += 1;
-    },
     handleFilter(filters) {
       this.filterParams = this.getFilterParams(filters);
 
