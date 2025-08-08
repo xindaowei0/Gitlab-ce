@@ -3,7 +3,7 @@
 FactoryBot.define do
   factory :personal_access_token do
     user
-    organization { user&.organization || association(:common_organization) }
+    organization
     sequence(:name) { |n| "PAT #{n}" }
     description { "Token description" }
     revoked { false }

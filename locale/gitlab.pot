@@ -1814,9 +1814,6 @@ msgstr ""
 msgid "(no user)"
 msgstr ""
 
-msgid "(open and assigned)"
-msgstr ""
-
 msgid "(open and unassigned)"
 msgstr ""
 
@@ -3717,7 +3714,7 @@ msgstr ""
 msgid "Activity|An error occurred while retrieving activity. Reload the page to try again."
 msgstr ""
 
-msgid "Actual version"
+msgid "Actual Version"
 msgstr ""
 
 msgid "Add"
@@ -5965,7 +5962,7 @@ msgstr ""
 msgid "AdvancedSearch|You have pending obsolete migrations"
 msgstr ""
 
-msgid "Affected columns"
+msgid "Affected Columns"
 msgstr ""
 
 msgid "After it is removed, the fork relationship can only be restored by using the API. This project will no longer be able to receive or send merge requests to the upstream project or other forks."
@@ -7091,9 +7088,6 @@ msgstr ""
 msgid "AmazonQ|Delete the IAM role."
 msgstr ""
 
-msgid "AmazonQ|Disconnect"
-msgstr ""
-
 msgid "AmazonQ|Enter the IAM role's ARN."
 msgstr ""
 
@@ -7167,6 +7161,9 @@ msgid "AmazonQ|Provider URL"
 msgstr ""
 
 msgid "AmazonQ|Provider type"
+msgstr ""
+
+msgid "AmazonQ|Remove"
 msgstr ""
 
 msgid "AmazonQ|Remove IAM role's ARN"
@@ -7794,6 +7791,9 @@ msgstr[1] ""
 msgid "Analytics|Default date range '%{defaultOption}' is not included in the list of dateRange options"
 msgstr ""
 
+msgid "Analytics|Events received since %{date}"
+msgstr ""
+
 msgid "Analytics|Exclude anonymous users"
 msgstr ""
 
@@ -7827,6 +7827,9 @@ msgstr ""
 msgid "Analytics|No results match your query or filter."
 msgstr ""
 
+msgid "Analytics|Overview"
+msgstr ""
+
 msgid "Analytics|Refresh the page to try again or see %{linkStart}troubleshooting documentation%{linkEnd}."
 msgstr ""
 
@@ -7855,6 +7858,9 @@ msgid "Analytics|Updating dashboard %{dashboardSlug}"
 msgstr ""
 
 msgid "Analytics|Updating visualization %{visualizationName}"
+msgstr ""
+
+msgid "Analytics|Usage breakdown"
 msgstr ""
 
 msgid "Analytics|Usage data is a cumulative count and is updated monthly."
@@ -10102,7 +10108,7 @@ msgstr ""
 msgid "BillingPlans|See all %{plan_name} features"
 msgstr ""
 
-msgid "BillingPlans|Start a GitLab Duo Enterprise trial to try all end-to-end AI capabilities from GitLab. You can try it for free for %{duration} days, no credit card required."
+msgid "BillingPlans|Start a GitLab Duo Enterprise trial to try all end-to-end AI capabilities from GitLab. You can try it for free for 60 days, no credit card required."
 msgstr ""
 
 msgid "BillingPlans|Start a free GitLab Duo Enterprise Trial"
@@ -12175,9 +12181,6 @@ msgid "CONTRIBUTING"
 msgstr ""
 
 msgid "CPU"
-msgstr ""
-
-msgid "CSP group"
 msgstr ""
 
 msgid "CSV is being generated and will be emailed to you upon completion."
@@ -14528,6 +14531,12 @@ msgstr ""
 msgid "ClusterIntegration|Instance cluster"
 msgstr ""
 
+msgid "ClusterIntegration|Integration disabled"
+msgstr ""
+
+msgid "ClusterIntegration|Integration enabled"
+msgstr ""
+
 msgid "ClusterIntegration|Invalid configuration project"
 msgstr ""
 
@@ -15136,10 +15145,10 @@ msgstr ""
 msgid "Collapse sidebar"
 msgstr ""
 
-msgid "Collation mismatches"
+msgid "Collation Mismatches"
 msgstr ""
 
-msgid "Collation name"
+msgid "Collation Name"
 msgstr ""
 
 msgid "Collector hostname"
@@ -18977,7 +18986,7 @@ msgstr ""
 msgid "Correlation ID"
 msgstr ""
 
-msgid "Corrupted indexes"
+msgid "Corrupted Indexes"
 msgstr ""
 
 msgid "Cost Factor Settings"
@@ -21327,10 +21336,13 @@ msgstr ""
 msgid "Database update failed"
 msgstr ""
 
-msgid "DatabaseDiagnostics|Collation health check"
+msgid "DatabaseDiagnostics|Checking for recent diagnostic results..."
 msgstr ""
 
-msgid "DatabaseDiagnostics|Collation mismatches are informational and might not indicate a problem."
+msgid "DatabaseDiagnostics|Collation Health Check"
+msgstr ""
+
+msgid "DatabaseDiagnostics|Collation mismatches are shown for informational purposes and may not indicate a problem."
 msgstr ""
 
 msgid "DatabaseDiagnostics|Contact Support"
@@ -21339,7 +21351,7 @@ msgstr ""
 msgid "DatabaseDiagnostics|Database: %{name}"
 msgstr ""
 
-msgid "DatabaseDiagnostics|Detect collation-related index corruption issues that might occur after OS upgrade"
+msgid "DatabaseDiagnostics|Detect collation-related index corruption issues that may occur after OS upgrades"
 msgstr ""
 
 msgid "DatabaseDiagnostics|Issues detected"
@@ -21354,13 +21366,16 @@ msgstr ""
 msgid "DatabaseDiagnostics|No diagnostics have been run yet. Click \"Run Collation Check\" to analyze your database for potential collation issues."
 msgstr ""
 
-msgid "DatabaseDiagnostics|Run collation check"
+msgid "DatabaseDiagnostics|Run Collation Check"
+msgstr ""
+
+msgid "DatabaseDiagnostics|Running diagnostics..."
 msgstr ""
 
 msgid "DatabaseDiagnostics|The database diagnostic job is taking longer than expected. You can check back later or try running it again."
 msgstr ""
 
-msgid "DatabaseDiagnostics|These issues require manual remediation."
+msgid "DatabaseDiagnostics|These issues require manual remediation. Read our documentation on PostgreSQL OS upgrades for step-by-step instructions."
 msgstr ""
 
 msgid "DatadogIntegration|%{link_start}API key%{link_end} used for authentication with Datadog."
@@ -23053,9 +23068,6 @@ msgstr ""
 msgid "Details of violation-%{violationId}"
 msgstr ""
 
-msgid "Detect and resolve database issues."
-msgstr ""
-
 msgid "Detect host keys"
 msgstr ""
 
@@ -24238,9 +24250,6 @@ msgid "DuoEnterpriseTrial|Stay on top of regulatory requirements with self-hoste
 msgstr ""
 
 msgid "DuoEnterpriseTrial|We just need some additional information to activate your trial."
-msgstr ""
-
-msgid "DuoEnterpriseTrial|We need a few more details from you to activate your trial."
 msgstr ""
 
 msgid "DuoEnterpriseTrial|You have successfully started a Duo Enterprise trial that will expire on %{exp_date}. To give members access to new GitLab Duo Enterprise features, %{assign_link_start}assign them%{assign_link_end} to GitLab Duo Enterprise seats."
@@ -27798,9 +27807,6 @@ msgstr ""
 msgid "Focus file browser"
 msgstr ""
 
-msgid "Focus file tree browser filter bar"
-msgstr ""
-
 msgid "Focus filter bar"
 msgstr ""
 
@@ -28956,7 +28962,7 @@ msgstr ""
 msgid "Get a support subscription"
 msgstr ""
 
-msgid "Get access to all Ultimate and GitLab Duo AI-native features, free for %{duration} days. No credit card required."
+msgid "Get access to all Ultimate and GitLab Duo AI-native features, free for 60 days. No credit card required."
 msgstr ""
 
 msgid "Get free trial"
@@ -32341,9 +32347,6 @@ msgstr ""
 msgid "I'm sorry, you don't have the GitLab Duo subscription required to use Duo Chat. Please contact your administrator."
 msgstr ""
 
-msgid "I'm sorry, you have not selected a default GitLab Duo namespace. Please select a default GitLab Duo namespace in your user preferences."
-msgstr ""
-
 msgid "I'm sorry, you've entered too many prompts. Please run /clear or /reset before asking the next question."
 msgstr ""
 
@@ -33690,10 +33693,10 @@ msgstr ""
 msgid "Index"
 msgstr ""
 
-msgid "Index deletion is canceled"
+msgid "Index Name"
 msgstr ""
 
-msgid "Index name"
+msgid "Index deletion is canceled"
 msgstr ""
 
 msgid "Index root namespaces automatically"
@@ -41549,9 +41552,6 @@ msgstr ""
 msgid "Needs attention"
 msgstr ""
 
-msgid "Needs deduplication"
-msgstr ""
-
 msgid "Neither gitlab_instance_uid or sub found on Cloud Connector token"
 msgstr ""
 
@@ -43403,9 +43403,6 @@ msgstr ""
 msgid "Observability|Filter data by month:"
 msgstr ""
 
-msgid "Observability|Group is required"
-msgstr ""
-
 msgid "Observability|Includes Logs, Traces and Metrics. %{learnMoreLink}"
 msgstr ""
 
@@ -43463,9 +43460,6 @@ msgstr ""
 msgid "Observability|Permanently delete the observability service configuration."
 msgstr ""
 
-msgid "Observability|Project not found"
-msgstr ""
-
 msgid "Observability|Related issues"
 msgstr ""
 
@@ -43496,13 +43490,7 @@ msgstr ""
 msgid "Observability|User Email"
 msgstr ""
 
-msgid "Observability|User is required"
-msgstr ""
-
 msgid "Observability|View our %{documentation} for further instructions on how to use these features."
-msgstr ""
-
-msgid "Observability|You are not authorized to request observability access"
 msgstr ""
 
 msgid "Observability|allowedMessageType must be a non-empty string"
@@ -48119,6 +48107,9 @@ msgstr ""
 msgid "ProductAnalytics|An error occurred while fetching project settings. Refresh the page to try again."
 msgstr ""
 
+msgid "ProductAnalytics|Analytics events by month"
+msgstr ""
+
 msgid "ProductAnalytics|Analyze your product with Product Analytics"
 msgstr ""
 
@@ -48155,10 +48146,16 @@ msgstr ""
 msgid "ProductAnalytics|Cube API key"
 msgstr ""
 
+msgid "ProductAnalytics|Current month to date"
+msgstr ""
+
 msgid "ProductAnalytics|Details on how to configure product analytics to collect data."
 msgstr ""
 
 msgid "ProductAnalytics|Edit project provider settings"
+msgstr ""
+
+msgid "ProductAnalytics|Events"
 msgstr ""
 
 msgid "ProductAnalytics|For more information, see the %{linkStart}docs%{linkEnd}."
@@ -48173,6 +48170,9 @@ msgstr ""
 msgid "ProductAnalytics|For this option:"
 msgstr ""
 
+msgid "ProductAnalytics|Get started with product analytics"
+msgstr ""
+
 msgid "ProductAnalytics|GitLab-managed provider"
 msgstr ""
 
@@ -48185,16 +48185,40 @@ msgstr ""
 msgid "ProductAnalytics|Instrument your application"
 msgstr ""
 
+msgid "ProductAnalytics|Learn how to enable product analytics"
+msgstr ""
+
+msgid "ProductAnalytics|Learn how to onboard projects"
+msgstr ""
+
 msgid "ProductAnalytics|Loading instance"
 msgstr ""
 
 msgid "ProductAnalytics|Manage your own analytics provider to process, store, and query analytics data."
 msgstr ""
 
+msgid "ProductAnalytics|Month"
+msgstr ""
+
+msgid "ProductAnalytics|No projects found"
+msgstr ""
+
 msgid "ProductAnalytics|Override the instance analytics configuration for this project."
 msgstr ""
 
+msgid "ProductAnalytics|Previous month"
+msgstr ""
+
 msgid "ProductAnalytics|Product analytics onboarding"
+msgstr ""
+
+msgid "ProductAnalytics|Product analytics usage is calculated based on the total number of events received from projects within the group. Contact your account manager if you need additional event quota. %{usageQuotaLinkStart}Learn more%{usageQuotaLinkEnd}. If GitLab manages your cluster, then GitLab retains your analytics data for 1 year. %{dataRetentionLinkStart}Learn more about data retention policy%{dataRetentionLinkEnd}."
+msgstr ""
+
+msgid "ProductAnalytics|Projects"
+msgstr ""
+
+msgid "ProductAnalytics|Projects (%{maxProjects} of %{totalProjects} shown)"
 msgstr ""
 
 msgid "ProductAnalytics|Reset existing project provider settings"
@@ -48218,6 +48242,9 @@ msgstr ""
 msgid "ProductAnalytics|Snowplow configurator connection string"
 msgstr ""
 
+msgid "ProductAnalytics|Something went wrong while loading product analytics usage data. Refresh the page to try again."
+msgstr ""
+
 msgid "ProductAnalytics|Tell us what you think!"
 msgstr ""
 
@@ -48239,6 +48266,9 @@ msgstr ""
 msgid "ProductAnalytics|The system is creating your analytics provider. In the meantime, you can instrument your application."
 msgstr ""
 
+msgid "ProductAnalytics|This group has no projects with product analytics onboarded in the current period."
+msgstr ""
+
 msgid "ProductAnalytics|This might take a while, feel free to navigate away from this page and come back later."
 msgstr ""
 
@@ -48246,6 +48276,9 @@ msgid "ProductAnalytics|This project has analytics provider settings configured.
 msgstr ""
 
 msgid "ProductAnalytics|This project has analytics provider settings configured. If you continue, the settings for projects will be reset so that provider settings for the instance can be used."
+msgstr ""
+
+msgid "ProductAnalytics|This table excludes projects that do not have product analytics onboarded."
 msgstr ""
 
 msgid "ProductAnalytics|To continue, you must agree to event storage and processing in this region."
@@ -48257,7 +48290,16 @@ msgstr ""
 msgid "ProductAnalytics|Track the performance of your product, and optimize your product and development processes."
 msgstr ""
 
+msgid "ProductAnalytics|Track your product's performance, and optimize your product and development processes."
+msgstr ""
+
 msgid "ProductAnalytics|Uncheck if you would like to configure a different provider for this project."
+msgstr ""
+
+msgid "ProductAnalytics|Usage by month"
+msgstr ""
+
+msgid "ProductAnalytics|Usage by project"
 msgstr ""
 
 msgid "ProductAnalytics|Use GitLab-managed provider"
@@ -52901,7 +52943,7 @@ msgstr ""
 msgid "Repository: %{counter_repositories} / Wikis: %{counter_wikis} / Build Artifacts: %{counter_build_artifacts} / Pipeline Artifacts: %{counter_pipeline_artifacts} / LFS: %{counter_lfs_objects} / Snippets: %{counter_snippets} / Packages: %{counter_packages} / Uploads: %{counter_uploads}"
 msgstr ""
 
-msgid "Repository|Filter (e.g. *.vue)"
+msgid "Repository|Filter (e.g. *.vue) (f)"
 msgstr ""
 
 msgid "Repository|New branch"
@@ -56106,13 +56148,7 @@ msgstr ""
 msgid "Secrets|Add secret"
 msgstr ""
 
-msgid "Secrets|An error occurred while enabling the Secrets Manager."
-msgstr ""
-
 msgid "Secrets|An error occurred while fetching secrets. Please try again."
-msgstr ""
-
-msgid "Secrets|An error occurred while fetching the Secret manager status."
 msgstr ""
 
 msgid "Secrets|An error occurred while fetching the Secret manager status. Please try again."
@@ -59043,9 +59079,6 @@ msgstr ""
 msgid "Select labels (optional)"
 msgstr ""
 
-msgid "Select language"
-msgstr ""
-
 msgid "Select merge moment"
 msgstr ""
 
@@ -60362,9 +60395,6 @@ msgid "Size Limits"
 msgstr ""
 
 msgid "Size limit per repository (MiB)"
-msgstr ""
-
-msgid "Skip to input"
 msgstr ""
 
 msgid "Skip to main content"
@@ -61758,7 +61788,7 @@ msgstr ""
 msgid "StorageSize|Unknown"
 msgstr ""
 
-msgid "Stored version"
+msgid "Stored Version"
 msgstr ""
 
 msgid "Strikethrough (%{modifierKey}%{shiftKey}X)"
@@ -65119,7 +65149,7 @@ msgstr ""
 msgid "TierBadgePopover|This project uses the %{tier} GitLab tier. %{copyEnd}"
 msgstr ""
 
-msgid "TierBadgePopover|Want to enhance team productivity and access advanced features like Merge Approvals, Push rules, Epics, Code Review Analytics, and Container Scanning? Try all GitLab has to offer for free for %{duration} days. No credit card required."
+msgid "TierBadgePopover|Want to enhance team productivity and access advanced features like Merge Approvals, Push rules, Epics, Code Review Analytics, and Container Scanning? Try all GitLab has to offer for free for 60 days. No credit card required."
 msgstr ""
 
 msgid "TierBadge|Free"
@@ -66206,6 +66236,9 @@ msgstr ""
 msgid "ToolCoverage|Project coverage"
 msgstr ""
 
+msgid "Tools for detecting and resolving database issues in self-managed GitLab instances."
+msgstr ""
+
 msgid "Topic %{source_topic} was successfully merged into topic %{target_topic}."
 msgstr ""
 
@@ -66658,7 +66691,7 @@ msgstr ""
 msgid "Trial|Welcome to GitLab"
 msgstr ""
 
-msgid "Trial|Your free Ultimate & GitLab Duo Enterprise Trial lasts for %{duration} days. After this period, you can maintain a GitLab Free account forever, or upgrade to a paid plan."
+msgid "Trial|Your free Ultimate & GitLab Duo Enterprise Trial lasts for 60 days. After this period, you can maintain a GitLab Free account forever, or upgrade to a paid plan."
 msgstr ""
 
 msgid "Trigger"
@@ -67714,6 +67747,9 @@ msgid "UsageQuota|Pipeline artifacts and job artifacts, created with CI/CD."
 msgstr ""
 
 msgid "UsageQuota|Precise calculation of container registry storage size is delayed because it is too large for synchronous estimation. Precise evaluation will be scheduled within 24 hours."
+msgstr ""
+
+msgid "UsageQuota|Product analytics"
 msgstr ""
 
 msgid "UsageQuota|Projects under this namespace have %{planLimit} of storage limit applied to repository and LFS objects."
