@@ -238,6 +238,7 @@ You might get an error that states
 This error occurs when you belong to multiple GitLab Duo namespaces, and have not selected a default namespace.
 
 To resolve this, [select a default GitLab Duo namespace](../gitlab_duo/model_selection.md#assign-a-default-gitlab-duo-namespace), and try your request again.
+You can opt out of this requirement by disabling the `ai_user_default_duo_namespace` feature flag while [Model Selection](../gitlab_duo/model_selection.md) is in beta.
 
 ## Header mismatch issue
 

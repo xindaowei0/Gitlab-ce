@@ -19,6 +19,7 @@ title: GitLab Duo model selection
 {{< history >}}
 
 - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/17570) for top-level groups in GitLab 18.1 with a [flag](../../administration/feature_flags/_index.md) named `ai_model_switching`. Disabled by default.
+- Opt-out of [assigning a default Duo namespace](#assign-a-default-gitlab-duo-namespace), the feature flag `ai_user_default_duo_namespace` is available.
 
 {{< /history >}}
 
@@ -103,3 +104,13 @@ This might cause increased latency with code completion requests.
 ### Agentic Chat incompatibility
 
 When a specific LLM is selected for GitLab Duo Chat or its sub-features, [GitLab Duo Agentic Chat](../gitlab_duo_chat/agentic_chat.md) is not available in that namespace.
+
+### Code Suggestions returns a 422 error
+
+When you have more than one namespace assigning you Duo seats.
+You might encounter an error code `422` with the message `No default Duo group found. Select a default Duo group in your user preferences and try again.`.
+
+You can resolve this in two ways:
+
+- [Assign a default GitLab Duo namespace](#assign-a-default-gitlab-duo-namespace) as instructed above.
+- Contact support to opt-out of this requirement by disabling the `ai_user_default_duo_namespace` feature flag while this feature is in beta.
