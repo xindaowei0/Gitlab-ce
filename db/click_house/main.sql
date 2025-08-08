@@ -335,12 +335,12 @@ CREATE TABLE hierarchy_work_items
     `work_item_type_id` Int64,
     `namespace_id` Int64,
     `start_date` Nullable(Date32),
+    `label_ids` Array(Int64) DEFAULT [],
+    `assignee_ids` Array(Int64) DEFAULT [],
     `custom_status_id` Int64,
     `system_defined_status_id` Int64,
     `version` DateTime64(6, 'UTC') DEFAULT now(),
-    `deleted` Bool DEFAULT false,
-    `label_ids` String DEFAULT '',
-    `assignee_ids` String DEFAULT ''
+    `deleted` Bool DEFAULT false
 )
 ENGINE = ReplacingMergeTree(version, deleted)
 PRIMARY KEY (traversal_path, work_item_type_id, id)
@@ -380,23 +380,6 @@ CREATE TABLE schema_migrations
 ENGINE = ReplacingMergeTree(applied_at)
 PRIMARY KEY version
 ORDER BY version
-SETTINGS index_granularity = 8192;
-
-CREATE TABLE siphon_approvals
-(
-    `id` Int64,
-    `merge_request_id` Int64,
-    `user_id` Int64,
-    `created_at` DateTime64(6, 'UTC'),
-    `updated_at` DateTime64(6, 'UTC'),
-    `patch_id_sha` String DEFAULT '',
-    `project_id` Int64,
-    `_siphon_replicated_at` DateTime64(6, 'UTC') DEFAULT now(),
-    `_siphon_deleted` Bool DEFAULT false
-)
-ENGINE = ReplacingMergeTree(_siphon_replicated_at, _siphon_deleted)
-PRIMARY KEY (merge_request_id, id)
-ORDER BY (merge_request_id, id)
 SETTINGS index_granularity = 8192;
 
 CREATE TABLE siphon_bulk_import_entities
@@ -533,56 +516,6 @@ CREATE TABLE siphon_label_links
 ENGINE = ReplacingMergeTree(_siphon_replicated_at, _siphon_deleted)
 PRIMARY KEY id
 ORDER BY id
-SETTINGS index_granularity = 8192;
-
-CREATE TABLE siphon_merge_request_assignees
-(
-    `id` Int64,
-    `user_id` Int64,
-    `merge_request_id` Int64,
-    `created_at` DateTime64(6, 'UTC'),
-    `project_id` Int64,
-    `_siphon_replicated_at` DateTime64(6, 'UTC') DEFAULT now(),
-    `_siphon_deleted` Bool DEFAULT false
-)
-ENGINE = ReplacingMergeTree(_siphon_replicated_at, _siphon_deleted)
-PRIMARY KEY (merge_request_id, id)
-ORDER BY (merge_request_id, id)
-SETTINGS index_granularity = 8192;
-
-CREATE TABLE siphon_merge_request_metrics
-(
-    `merge_request_id` Int64,
-    `latest_build_started_at` Nullable(DateTime64(6, 'UTC')),
-    `latest_build_finished_at` Nullable(DateTime64(6, 'UTC')),
-    `first_deployed_to_production_at` Nullable(DateTime64(6, 'UTC')),
-    `merged_at` Nullable(DateTime64(6, 'UTC')),
-    `created_at` DateTime64(6, 'UTC'),
-    `updated_at` DateTime64(6, 'UTC'),
-    `merged_by_id` Nullable(Int64),
-    `latest_closed_by_id` Nullable(Int64),
-    `latest_closed_at` Nullable(DateTime64(6, 'UTC')),
-    `first_comment_at` Nullable(DateTime64(6, 'UTC')),
-    `first_commit_at` Nullable(DateTime64(6, 'UTC')),
-    `last_commit_at` Nullable(DateTime64(6, 'UTC')),
-    `diff_size` Nullable(Int64),
-    `modified_paths_size` Nullable(Int64),
-    `commits_count` Nullable(Int64),
-    `first_approved_at` Nullable(DateTime64(6, 'UTC')),
-    `first_reassigned_at` Nullable(DateTime64(6, 'UTC')),
-    `added_lines` Nullable(Int64),
-    `removed_lines` Nullable(Int64),
-    `target_project_id` Nullable(Int64),
-    `id` Int64,
-    `first_contribution` Bool DEFAULT false,
-    `pipeline_id` Nullable(Int64),
-    `reviewer_first_assigned_at` Nullable(DateTime64(6, 'UTC')),
-    `_siphon_replicated_at` DateTime64(6, 'UTC') DEFAULT now(),
-    `_siphon_deleted` Bool DEFAULT false
-)
-ENGINE = ReplacingMergeTree(_siphon_replicated_at, _siphon_deleted)
-PRIMARY KEY (merge_request_id, id)
-ORDER BY (merge_request_id, id)
 SETTINGS index_granularity = 8192;
 
 CREATE TABLE siphon_merge_requests
@@ -1330,8 +1263,8 @@ CREATE MATERIALIZED VIEW hierarchy_work_items_mv TO hierarchy_work_items
     `work_item_type_id` Int64,
     `namespace_id` Int64,
     `start_date` Nullable(Date32),
-    `label_ids` String,
-    `assignee_ids` String,
+    `label_ids` Array(Int64),
+    `assignee_ids` Array(Int64),
     `custom_status_id` Int64,
     `system_defined_status_id` Int64,
     `version` DateTime64(6, 'UTC'),
@@ -1365,7 +1298,7 @@ AS WITH
     (
         SELECT
             work_item_id,
-            concat('/', arrayStringConcat(arraySort(groupArray(label_id)), '/'), '/') AS label_ids
+            arraySort(groupArray(label_id)) AS label_ids
         FROM
         (
             SELECT
@@ -1390,7 +1323,7 @@ AS WITH
     (
         SELECT
             issue_id,
-            concat('/', arrayStringConcat(arraySort(groupArray(user_id)), '/'), '/') AS user_ids
+            arraySort(groupArray(user_id)) AS user_ids
         FROM
         (
             SELECT

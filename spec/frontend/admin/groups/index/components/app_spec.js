@@ -2,7 +2,6 @@ import Vue from 'vue';
 import VueApollo from 'vue-apollo';
 import VueRouter from 'vue-router';
 import { GlEmptyState } from '@gitlab/ui';
-import adminGroupsGraphQlResponse from 'test_fixtures/graphql/admin/groups.query.graphql.json';
 import { shallowMountExtended, mountExtended } from 'helpers/vue_test_utils_helper';
 import AdminGroupsApp from '~/admin/groups/index/components/app.vue';
 import { createRouter } from '~/admin/groups/index/index';
@@ -42,17 +41,19 @@ const defaultRoute = {
 
 describe('AdminGroupsApp', () => {
   let wrapper;
+  let mockApollo;
 
   const createComponent = async ({
     mountFn = shallowMountExtended,
-    handlers = [],
+    adminGroupsQueryHandler = jest.fn(),
     route = defaultRoute,
+    stubs = {},
   } = {}) => {
-    const apolloProvider = createMockApollo(handlers);
+    mockApollo = createMockApollo([[adminGroupsQuery, adminGroupsQueryHandler]]);
     const router = createRouter();
     await router.push(route);
 
-    wrapper = mountFn(AdminGroupsApp, { apolloProvider, router });
+    wrapper = mountFn(AdminGroupsApp, { stubs, apolloProvider: mockApollo, router });
   };
 
   const findTabByName = (name) =>
@@ -60,7 +61,7 @@ describe('AdminGroupsApp', () => {
   const findEmptyState = () => wrapper.findComponent(GlEmptyState);
 
   afterEach(() => {
-    window.gon = {};
+    mockApollo = null;
   });
 
   it('renders TabsWithList component and passes correct props', async () => {
@@ -87,38 +88,13 @@ describe('AdminGroupsApp', () => {
     });
   });
 
-  it('renders relative URL that supports relative_url_root', async () => {
-    window.gon = { relative_url_root: '/gitlab' };
-
-    await createComponent({
-      mountFn: mountExtended,
-      handlers: [[adminGroupsQuery, jest.fn().mockResolvedValue(adminGroupsGraphQlResponse)]],
-    });
-    await waitForPromises();
-
-    const {
-      data: {
-        groups: {
-          nodes: [expectedGroup],
-        },
-      },
-    } = adminGroupsGraphQlResponse;
-
-    expect(wrapper.findByRole('link', { name: expectedGroup.fullName }).attributes('href')).toBe(
-      `/gitlab/admin/groups/${expectedGroup.fullPath}`,
-    );
-  });
-
   describe('when there are no groups', () => {
     beforeEach(async () => {
       await createComponent({
         mountFn: mountExtended,
-        handlers: [
-          [
-            adminGroupsQuery,
-            jest.fn().mockResolvedValue({ data: { groups: { nodes: [], pageInfo: {} } } }),
-          ],
-        ],
+        adminGroupsQueryHandler: jest
+          .fn()
+          .mockResolvedValue({ data: { groups: { nodes: [], pageInfo: {} } } }),
       });
 
       await waitForPromises();

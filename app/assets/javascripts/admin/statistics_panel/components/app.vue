@@ -14,7 +14,7 @@ export default {
     };
   },
   computed: {
-    ...mapState(['isLoading']),
+    ...mapState(['isLoading', 'statistics']),
     ...mapGetters(['getStatistics']),
   },
   mounted() {

@@ -9,14 +9,11 @@ module Gitlab
 
       def increment(cache_key, expiry)
         with_redis do |redis|
-          added, new_value = redis.pipelined do |pipeline|
+          redis.pipelined do |pipeline|
             pipeline.sadd?(cache_key, resource_key)
+            pipeline.expire(cache_key, expiry)
             pipeline.scard(cache_key)
-          end
-
-          redis.expire(cache_key, expiry) if added && new_value == 1
-
-          new_value
+          end.last
         end
       end
 

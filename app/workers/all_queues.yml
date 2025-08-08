@@ -143,16 +143,6 @@
   :idempotent: false
   :tags: []
   :queue_namespace: :chaos
-- :name: chaos:chaos_db_sleep
-  :worker_name: Chaos::DbSleepWorker
-  :feature_category: :not_owned
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 2
-  :idempotent: false
-  :tags: []
-  :queue_namespace: :chaos
 - :name: chaos:chaos_db_spin
   :worker_name: Chaos::DbSpinWorker
   :feature_category: :not_owned
@@ -644,16 +634,6 @@
   :resource_boundary: :unknown
   :weight: 1
   :idempotent: false
-  :tags: []
-  :queue_namespace: :cronjob
-- :name: cronjob:deploy_tokens_expiring
-  :worker_name: DeployTokens::ExpiringWorker
-  :feature_category: :continuous_delivery
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
   :tags: []
   :queue_namespace: :cronjob
 - :name: cronjob:environments_auto_delete_cron
@@ -2211,17 +2191,6 @@
   :tags:
   - :cronjob_child
   :queue_namespace: :package_cleanup
-- :name: package_cleanup:packages_helm_cleanup_stale_metadata_cache
-  :worker_name: Packages::Helm::CleanupStaleMetadataCacheWorker
-  :feature_category: :package_registry
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags:
-  - :cronjob_child
-  :queue_namespace: :package_cleanup
 - :name: package_cleanup:packages_mark_package_files_for_destruction
   :worker_name: Packages::MarkPackageFilesForDestructionWorker
   :feature_category: :package_registry
@@ -3538,9 +3507,9 @@
   :idempotent: true
   :tags: []
   :queue_namespace:
-- :name: ci_slsa_publish_provenance
-  :worker_name: Ci::Slsa::PublishProvenanceWorker
-  :feature_category: :artifact_security
+- :name: ci_slsa_publish_statement
+  :worker_name: Ci::Slsa::PublishStatementWorker
+  :feature_category: :continuous_integration
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
@@ -3619,29 +3588,9 @@
   :idempotent: false
   :tags: []
   :queue_namespace:
-- :name: database_collation_checker
-  :worker_name: Database::CollationCheckerWorker
-  :feature_category: :database
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace:
 - :name: database_lock_tables
   :worker_name: Database::LockTablesWorker
   :feature_category: :cell
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace:
-- :name: database_schema_checker
-  :worker_name: Database::SchemaCheckerWorker
-  :feature_category: :database
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
