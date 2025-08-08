@@ -1,0 +1,13 @@
+- description: Create a weekly/monthly metric for a single event
+  inputs:
+    keystrokes:
+    - "2\n" # Enum-select: New Metric -- calculate how often one or more existing events occur over time
+    - "3\n" # Enum-select: Database -- record value of a particular field or count of database rows
+    - "instrumentation" # Filters to the analytics instrumentation group
+    - "\n" # Accept analytics:monitor:analytics_instrumentation
+    - "y\n" # Create file
+    - "4\n" # Exit
+  outputs:
+    files:
+    - path: ee/config/metrics/counts_all/issues_count.yml
+      content: spec/fixtures/scripts/internal_events/metrics/database_metric.yml

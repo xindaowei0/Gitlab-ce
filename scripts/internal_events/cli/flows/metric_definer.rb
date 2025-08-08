@@ -2,6 +2,7 @@
 
 require_relative '../helpers'
 require_relative '../text/metric_definer'
+require_relative 'database_metric_definer'
 
 # Entrypoint for flow to create an metric definition file
 module InternalEventsCli
@@ -36,6 +37,8 @@ module InternalEventsCli
 
       def run
         type = prompt_for_metric_type
+        return InternalEventsCli::Flows::DatabaseMetricDefiner.new(cli).run if type == :database_metric
+
         prompt_for_events(type)
 
         return unless @selected_event_paths.any?
@@ -113,9 +116,6 @@ module InternalEventsCli
             **multiselect_opts,
             **filter_opts(header_size: 7)
           )
-        when :database_metric
-          cli.error DATABASE_METRIC_NOTICE
-          cli.say feedback_notice
         end
       end
 

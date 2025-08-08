@@ -14,9 +14,10 @@ module InternalEventsCli
     :time_frame,
     :data_source,
     :data_category,
-    :tiers,
-    :events
+    :tiers
   ].freeze
+
+  EVENT_METRIC_FIELDS = (NEW_METRIC_FIELDS + [:events]).freeze
 
   ADDITIONAL_METRIC_FIELDS = [
     :milestone_removed,
@@ -38,7 +39,7 @@ module InternalEventsCli
     performance_indicator_type: []
   }.freeze
 
-  ExistingMetric = Struct.new(*NEW_METRIC_FIELDS, *ADDITIONAL_METRIC_FIELDS, :file_path, keyword_init: true) do
+  ExistingMetric = Struct.new(*EVENT_METRIC_FIELDS, *ADDITIONAL_METRIC_FIELDS, :file_path, keyword_init: true) do
     def identifier
       events&.dig(0, 'unique')&.chomp('.id')
     end
@@ -78,7 +79,7 @@ module InternalEventsCli
     end
   end
 
-  NewMetric = Struct.new(*NEW_METRIC_FIELDS, :identifier, :actions, :key, :filters, :operator, keyword_init: true) do
+  NewMetric = Struct.new(*EVENT_METRIC_FIELDS, :identifier, :actions, :key, :filters, :operator, keyword_init: true) do
     def formatted_output
       METRIC_DEFAULTS
         .merge(to_h.compact)
@@ -86,7 +87,7 @@ module InternalEventsCli
         .merge(
           key_path: key_path,
           events: events)
-        .slice(*NEW_METRIC_FIELDS)
+        .slice(*EVENT_METRIC_FIELDS)
         .transform_keys(&:to_s)
         .to_yaml(line_width: 150)
     end
