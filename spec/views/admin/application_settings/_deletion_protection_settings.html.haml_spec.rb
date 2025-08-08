@@ -14,9 +14,15 @@ RSpec.describe 'admin/application_settings/_deletion_protection_settings', featu
     assign(:application_setting, application_setting)
   end
 
-  it 'renders the deletion protection settings app root' do
-    render
+  context 'when feature flag is enabled' do
+    before do
+      stub_feature_flags(downtier_delayed_deletion: true)
+    end
 
-    expect(rendered).to have_selector('#js-admin-deletion-protection-settings')
+    it 'renders the deletion protection settings app root' do
+      render
+
+      expect(rendered).to have_selector('#js-admin-deletion-protection-settings')
+    end
   end
 end

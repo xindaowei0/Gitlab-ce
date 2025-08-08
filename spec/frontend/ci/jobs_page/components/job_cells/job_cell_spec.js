@@ -62,24 +62,11 @@ describe('Job Cell', () => {
   });
 
   describe('Ref of the job', () => {
-    it("renders a LinkCell with href set to the job's refPath", () => {
+    it('displays the ref name and links to the ref', () => {
       createComponent();
 
       expect(findJobRef().text()).toBe(mockJob.refName);
-      expect(findJobRef().props('href')).toBe(mockJob.refPath);
-    });
-
-    describe('when URL of the job ref is not available', () => {
-      beforeEach(() => {
-        mockJob.refPath = null;
-
-        createComponent();
-      });
-
-      it('renders a LinkCell with href set to null', () => {
-        expect(findJobRef().text()).toBe(mockJob.refName);
-        expect(findJobRef().props('href')).toBe(null);
-      });
+      expect(findJobRef().attributes('href')).toBe(mockJob.refPath);
     });
 
     it('displays fork icon when job is not created by tag', () => {
@@ -98,24 +85,13 @@ describe('Job Cell', () => {
   });
 
   describe('Commit of the job', () => {
-    it("renders a LinkCell with href set to the job's refPath", () => {
+    beforeEach(() => {
       createComponent();
-
-      expect(findJobSha().text()).toBe(mockJob.shortSha);
-      expect(findJobSha().props('href')).toBe(mockJob.commitPath);
     });
 
-    describe('when URL of the job ref is not available', () => {
-      beforeEach(() => {
-        mockJob.commitPath = null;
-
-        createComponent();
-      });
-
-      it('renders a LinkCell with href set to null', () => {
-        expect(findJobSha().text()).toBe(mockJob.shortSha);
-        expect(findJobSha().props('href')).toBe(null);
-      });
+    it('displays the sha and links to the commit', () => {
+      expect(findJobSha().text()).toBe(mockJob.shortSha);
+      expect(findJobSha().attributes('href')).toBe(mockJob.commitPath);
     });
   });
 

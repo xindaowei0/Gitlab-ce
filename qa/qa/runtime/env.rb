@@ -98,16 +98,8 @@ module QA
         enabled?(ENV['COVERBAND_ENABLED'], default: false)
       end
 
-      def istanbul_coverage_enabled?
-        ENV['BABEL_ENV'] == 'istanbul'
-      end
-
       def selective_execution_improved_enabled?
         enabled?(ENV['SELECTIVE_EXECUTION_IMPROVED'], default: false)
-      end
-
-      def frontend_selective_execution_enabled?
-        enabled?(ENV['FRONTEND_SELECTIVE_EXECUTION'], default: false)
       end
 
       def mr_targeting_stable_branch?
@@ -133,7 +125,7 @@ module QA
       # set to 'false' to have the browser run visibly instead of headless
       def webdriver_headless?
         if ENV.key?('CHROME_HEADLESS')
-          Rails.application.deprecators[:qa].warn("CHROME_HEADLESS is deprecated. Use WEBDRIVER_HEADLESS instead.")
+          ActiveSupport::Deprecation.warn("CHROME_HEADLESS is deprecated. Use WEBDRIVER_HEADLESS instead.")
         end
 
         return enabled?(ENV['WEBDRIVER_HEADLESS']) unless ENV['WEBDRIVER_HEADLESS'].nil?
@@ -163,10 +155,8 @@ module QA
         gitlab_host.include?('.com')
       end
 
-      # This method can be removed after decommissioning `release` instance
-      # https://gitlab.com/groups/gitlab-com/gl-infra/-/epics/1571
       def running_on_release?
-        gitlab_host == 'release.gitlab.net'
+        gitlab_host.include?('release.gitlab.net')
       end
 
       def running_on_dev?

@@ -87,7 +87,14 @@ export default {
       'isProjectInvalid',
       'projectSelectionLabel',
     ]),
-    ...mapState(['enabled', 'integrated', 'projects', 'selectedProject', 'settingsLoading']),
+    ...mapState([
+      'enabled',
+      'integrated',
+      'projects',
+      'selectedProject',
+      'settingsLoading',
+      'token',
+    ]),
     showGitlabDsnSetting() {
       return this.integrated && this.enabled && this.gitlabDsn;
     },
@@ -211,6 +218,7 @@ export default {
           :project-selection-label="projectSelectionLabel"
           :projects="projects"
           :selected-project="selectedProject"
+          :token="token"
           @select-project="updateSelectedProject"
         />
       </div>

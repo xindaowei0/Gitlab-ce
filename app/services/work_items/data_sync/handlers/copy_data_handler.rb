@@ -22,12 +22,12 @@ module WorkItems
             created_at: work_item.created_at,
             updated_at: work_item.updated_at,
             updated_by_id: work_item.updated_by_id,
-            state_id: work_item.state_id,
             closed_at: work_item.closed_at,
             closed_by_id: work_item.closed_by_id,
             duplicated_to_id: work_item.duplicated_to_id,
             moved_to_id: work_item.moved_to_id,
             promoted_to_epic_id: work_item.promoted_to_epic_id,
+            external_key: work_item.external_key,
             upvotes_count: work_item.upvotes_count,
             blocking_issues_count: work_item.blocking_issues_count,
             work_item_type: target_work_item_type,
@@ -59,7 +59,7 @@ module WorkItems
         private
 
         def skip_system_notes?
-          (operation == :clone && !!params[:clone_with_notes]) || operation == :move || operation == :promote
+          (operation == :clone && !!params[:clone_with_notes]) || operation == :move
         end
 
         def relative_position

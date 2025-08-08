@@ -163,13 +163,12 @@ export const packageData = (extend) => ({
   composerUrl: 'http://gdk.test:3000/api/v4/group/22/-/packages/composer/packages.json',
   conanUrl: 'http://gdk.test:3000/api/v4/projects/1/packages/conan',
   pypiUrl:
-    'http://gitlab-ci-token:<your_personal_token>@gdk.test:3000/api/v4/projects/1/packages/pypi/simple',
+    'http://__token__:<your_personal_token>@gdk.test:3000/api/v4/projects/1/packages/pypi/simple',
   publicPackage: false,
   pypiSetupUrl: 'http://gdk.test:3000/api/v4/projects/1/packages/pypi',
   protectionRuleExists: false,
   ...userPermissionsData,
   ...extend,
-  metadata: null,
 });
 
 export const conanMetadata = () => ({
@@ -237,7 +236,13 @@ export const packageDetailsQuery = ({ extendPackage = {} } = {}) => ({
   data: {
     package: {
       ...packageData(),
-      metadata: packageTypeMetadataQueryMapping[extendPackage.packageType]?.() || null,
+      metadata: {
+        ...conanMetadata(),
+        ...composerMetadata(),
+        ...pypiMetadata(),
+        ...mavenMetadata(),
+        ...nugetMetadata(),
+      },
       project: {
         id: '1',
         path: 'projectPath',

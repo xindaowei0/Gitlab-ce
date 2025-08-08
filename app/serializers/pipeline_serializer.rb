@@ -2,7 +2,6 @@
 
 class PipelineSerializer < BaseSerializer
   include WithPagination
-
   entity PipelineDetailsEntity
 
   # rubocop: disable CodeReuse/ActiveRecord
@@ -41,6 +40,7 @@ class PipelineSerializer < BaseSerializer
       :retryable_builds,
       :stages,
       :trigger,
+      :trigger_requests,
       :user,
       (:latest_statuses if preload_statuses),
       (:limited_failed_builds if disable_failed_builds),
@@ -53,10 +53,7 @@ class PipelineSerializer < BaseSerializer
           target_project: [:route, { namespace: :route }]
         },
         pending_builds: :project,
-        project: [
-          :route,
-          { namespace: [:route, :namespace_settings_with_ancestors_inherited_settings] }
-        ],
+        project: [:route, { namespace: :route }],
         triggered_by_pipeline: [{ project: [:route, { namespace: :route }] }, :user],
         triggered_pipelines: [
           (:latest_statuses if preload_downstream_statuses),

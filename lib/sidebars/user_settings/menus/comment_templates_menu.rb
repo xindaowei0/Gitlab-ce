@@ -13,7 +13,7 @@ module Sidebars
 
         override :title
         def title
-          _('Comment templates')
+          _('Comment Templates')
         end
 
         override :sprite_icon

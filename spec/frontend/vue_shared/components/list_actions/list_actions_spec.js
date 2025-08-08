@@ -37,28 +37,30 @@ describe('ListActions', () => {
       {
         text: 'Edit',
         href: '/-/edit',
+        order: 1,
       },
       {
         text: 'Delete',
         variant: 'danger',
         action: expect.any(Function),
+        order: 3,
       },
     ]);
   });
 
   it('allows adding custom actions', () => {
-    const ACTION_CUSTOM = 'custom';
+    const ACTION_LEAVE = 'leave';
 
     createComponent({
       propsData: {
         actions: {
           ...defaultPropsData.actions,
-          [ACTION_CUSTOM]: {
-            text: 'Custom',
+          [ACTION_LEAVE]: {
+            text: 'Leave project',
             action: () => {},
           },
         },
-        availableActions: [ACTION_EDIT, ACTION_CUSTOM, ACTION_DELETE],
+        availableActions: [ACTION_EDIT, ACTION_LEAVE, ACTION_DELETE],
       },
     });
 
@@ -66,15 +68,17 @@ describe('ListActions', () => {
       {
         text: 'Edit',
         href: '/-/edit',
+        order: 1,
       },
       {
-        text: 'Custom',
+        text: 'Leave project',
         action: expect.any(Function),
       },
       {
         text: 'Delete',
         variant: 'danger',
         action: expect.any(Function),
+        order: 3,
       },
     ]);
   });
@@ -90,6 +94,7 @@ describe('ListActions', () => {
       {
         text: 'Edit',
         href: '/-/edit',
+        order: 1,
       },
     ]);
   });
@@ -106,10 +111,12 @@ describe('ListActions', () => {
         text: 'Delete',
         variant: 'danger',
         action: expect.any(Function),
+        order: 3,
       },
       {
         text: 'Edit',
         href: '/-/edit',
+        order: 1,
       },
     ]);
   });

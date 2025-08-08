@@ -9,22 +9,6 @@ module RuboCop
   module Cop
     module BackgroundMigration
       # Checks the batched background migration has the corresponding dictionary file
-      #
-      # @example
-      #   # bad
-      #   # Invalid dictionary file missing required keys:
-      #   # ---
-      #   # name: :SomethingWrong
-      #   # note: :just some note
-      #
-      #   # good
-      #   # Valid dictionary file structure:
-      #   # ---
-      #   # table_name: <Database table name>
-      #   # feature_category:
-      #       - <List of feature categories using this table.>
-      #   # introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/XXXX
-      #   # milestone: '17.5'
       class DictionaryFile < RuboCop::Cop::Base
         include MigrationHelpers
 
@@ -41,12 +25,10 @@ module RuboCop
 
         DICTIONARY_DIR = "db/docs/batched_background_migrations"
 
-        # @!method batched_background_migration_name_node(node)
         def_node_matcher :batched_background_migration_name_node, <<~PATTERN
           `(send nil? :queue_batched_background_migration $_ ...)
         PATTERN
 
-        # @!method migration_constant_value(node)
         def_node_matcher :migration_constant_value, <<~PATTERN
           `(casgn nil? %const_name ({sym|str} $_))
         PATTERN

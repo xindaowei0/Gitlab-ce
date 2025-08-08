@@ -7,13 +7,13 @@ import {
   GlTooltipDirective,
 } from '@gitlab/ui';
 import { sprintf, s__ } from '~/locale';
+import { visitUrl } from '~/lib/utils/url_utility';
 import getOpenMrCountForBlobPath from '~/repository/queries/open_mr_count.query.graphql';
 import getOpenMrsForBlobPath from '~/repository/queries/open_mrs.query.graphql';
 import { nDaysBefore } from '~/lib/utils/datetime/date_calculation_utility';
-import { formatDate } from '~/lib/utils/datetime/date_format_utility';
+import { toYmd } from '~/analytics/shared/utils';
 import { logError } from '~/lib/logger';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
-import { InternalEvents } from '~/tracking';
 import MergeRequestListItem from './merge_request_list_item.vue';
 
 const OPEN_MR_AGE_LIMIT_DAYS = 30;
@@ -27,7 +27,6 @@ export default {
     MergeRequestListItem,
   },
   directives: { GlTooltip: GlTooltipDirective },
-  mixins: [InternalEvents.mixin()],
   inject: ['currentRef'],
   props: {
     projectPath: {
@@ -57,7 +56,7 @@ export default {
     },
     createdAfter() {
       const lookbackDate = nDaysBefore(new Date(), OPEN_MR_AGE_LIMIT_DAYS - 1, { utc: true });
-      return formatDate(lookbackDate, 'yyyy-mm-dd HH:MM:ss Z', true);
+      return toYmd(lookbackDate);
     },
     isLoading() {
       return this.$apollo.queries.loading;
@@ -83,13 +82,6 @@ export default {
       update({ project: { mergeRequests: { count } = {} } = {} } = {}) {
         return count;
       },
-      result() {
-        if (this.openMrsCount > 0) {
-          this.trackEvent('render_recent_mrs_for_file_on_branch_badge', {
-            value: this.openMrsCount,
-          });
-        }
-      },
       error(error) {
         logError(
           `Failed to fetch merge request count. See exception details for more information.`,
@@ -106,12 +98,7 @@ export default {
       skip() {
         return !this.isDropdownOpen;
       },
-      update: (data) =>
-        data?.project?.mergeRequests?.nodes?.map((node) => ({
-          ...node,
-          text: node.title,
-          href: node.webUrl,
-        })) || [],
+      update: (data) => data?.project?.mergeRequests?.nodes || [],
       error(error) {
         logError(
           `Failed to fetch merge requests. See exception details for more information.`,
@@ -119,6 +106,11 @@ export default {
         );
         Sentry.captureException(error);
       },
+    },
+  },
+  methods: {
+    handleMergeRequestClick(webUrl) {
+      visitUrl(webUrl);
     },
   },
 };
@@ -148,7 +140,6 @@ export default {
           class="gl-h-full"
           :title="badgeTitle"
           :aria-label="badgeTitle"
-          tag="a"
         >
           {{ openMRsCountText }}
         </gl-badge>
@@ -156,7 +147,7 @@ export default {
     </template>
 
     <template #header>
-      <div class="gl-border-b-1 gl-border-default gl-p-4 gl-font-bold gl-border-b-solid">
+      <div class="gl-border-b-1 gl-border-gray-100 gl-p-4 gl-font-bold gl-border-b-solid">
         {{ s__('OpenMrBadge|Open merge requests') }}
         <gl-badge>{{ openMrsCount }}</gl-badge>
       </div>
@@ -171,7 +162,7 @@ export default {
       <gl-disclosure-dropdown-item
         v-for="mergeRequest in openMrs"
         :key="mergeRequest.iid"
-        :item="mergeRequest"
+        @action="handleMergeRequestClick(mergeRequest.webUrl)"
       >
         <template #list-item>
           <merge-request-list-item :merge-request="mergeRequest" />

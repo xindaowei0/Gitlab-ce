@@ -619,7 +619,6 @@ included_attributes:
     - :created_at
     - :sha
     - :author_id
-    - :namespace_id
   issue_assignees:
     - :user_id
   merge_request_assignees:
@@ -660,6 +659,7 @@ included_attributes:
     - :last_edited_by_id
     - :discussion_locked
     - :health_status
+    - :external_key
     - :issue_type
   group_members:
     - :access_level
@@ -906,7 +906,6 @@ excluded_attributes:
     - :work_item_type_id
     - :email_message_id
     - :incident_management_issuable_escalation_status
-    - :external_key
   merge_request: &merge_request_excluded_definition
     - :milestone_id
     - :sprint_id
@@ -931,6 +930,7 @@ excluded_attributes:
     - :artifacts_size
     - :commands
     - :runner_id
+    - :trigger_request_id
     - :erased_by_id
     - :auto_canceled_by_id
     - :stage_id
@@ -952,11 +952,11 @@ excluded_attributes:
     - :group_id
   resource_label_events:
     - :reference
+    - :reference_html
     - :epic_id
     - :issue_id
     - :merge_request_id
     - :label_id
-    - :namespace_id
   runners:
     - :token
     - :token_encrypted
@@ -1048,9 +1048,6 @@ excluded_attributes:
     - :label_id
     - :milestone_id
     - :iteration_id
-    - :system_defined_status_identifier
-    - :custom_status_id
-
   epic:
     - :start_date_sourcing_milestone_id
     - :due_date_sourcing_milestone_id
@@ -1060,7 +1057,6 @@ excluded_attributes:
     - :due_date_sourcing_epic_id
     - :issue_id
     - :work_item_parent_link_id
-    - :external_key
   epic_issue:
     - :epic_id
     - :issue_id
@@ -1119,13 +1115,6 @@ excluded_attributes:
     - :description_html
     - :icon_name
     - :namespace_id
-    - :updated_at
-  current_status:
-    - :id
-    - :namespace_id
-    - :work_item_id
-    - :system_defined_status_id
-    - :custom_status_id
     - :updated_at
   note_diff_file:
     - :id
@@ -1204,10 +1193,6 @@ export_reorders:
   project:
     issues:
       column: :relative_position
-      direction: :asc
-      nulls_position: :nulls_last
-    merge_requests:
-      column: :created_at
       direction: :asc
       nulls_position: :nulls_last
 
@@ -1332,6 +1317,7 @@ ee:
       - :report_type
       - :findings
     findings:
+      - :project_fingerprint
       - :project_id
       - :location_fingerprint
       - :primary_identifier_fingerprint
@@ -1356,6 +1342,7 @@ ee:
     primary_identifier: *identifiers_definition
     vulnerability_finding:
       - :uuid
+      - :project_fingerprint
       - :project_id
       - :location_fingerprint
       - :name
@@ -1376,7 +1363,6 @@ ee:
   excluded_attributes:
     project:
       - :vulnerability_hooks_integrations
-      - :ready_active_context_code_repository
     approval_rules:
       - :created_at
       - :updated_at

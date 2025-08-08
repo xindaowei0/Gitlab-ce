@@ -13,13 +13,12 @@ module AuthorizedProjectUpdate # rubocop:disable Gitlab/BoundedContexts -- keepi
     idempotent!
     deduplicate :until_executing, including_scheduled: true
 
-    def perform(group_id, params = {})
+    def perform(group_id)
       group = Group.find_by_id(group_id)
       return unless group
 
       group.refresh_members_authorized_projects(
-        priority: params.fetch('priority', UserProjectAccessChangedService::LOW_PRIORITY).to_sym,
-        direct_members_only: params.fetch('direct_members_only', false)
+        priority: UserProjectAccessChangedService::LOW_PRIORITY
       )
     end
   end

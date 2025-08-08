@@ -1,9 +1,8 @@
 ---
-stage: Create
-group: Import
+stage: Foundations
+group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Migrate groups and projects by using direct transfer
-description: "Migrate groups and projects between GitLab instances by using direct transfer."
 ---
 
 {{< details >}}
@@ -13,10 +12,10 @@ description: "Migrate groups and projects between GitLab instances by using dire
 
 {{< /details >}}
 
-To migrate GitLab groups and projects by using direct transfer:
+To migrate GitLab groups and projects by using direct transfer, you:
 
-1. Ensure you meet the [prerequisites](#prerequisites).
-1. Review [user contribution and membership mapping](#user-contribution-and-membership-mapping).
+1. Fulfill the [prerequisites](#prerequisites).
+1. Review [user contribution and membership mapping](#user-contribution-and-membership-mapping) and [configure users on the destination instance](#configure-users-on-destination-instance)
 1. [Connect the source GitLab instance](#connect-the-source-gitlab-instance).
 1. [Select groups and projects to import](#select-the-groups-and-projects-to-import) and begin the migration.
 1. [Review the results of the import](#review-results-of-the-import).
@@ -45,20 +44,19 @@ Before migrating by using direct transfer, see the following prerequisites.
 
 ### Versions
 
-To maximize the chance of a successful and performant migration:
+To maximize the chance of a successful and performant migration, you should:
 
-- Upgrade both the source and destination instances to GitLab 16.8 or later for bulk import and export of relations.
+- Upgrade both the source and destination instances to GitLab 16.8 or later to use bulk import and export of relations.
   For more information, see [epic 9036](https://gitlab.com/groups/gitlab-org/-/epics/9036).
-- Migrate between versions that are as late as possible for bug fixes and other improvements.
+- Migrate between versions that are as new as possible. Update the source and destination instances to as late a version
+  as possible to take advantage of bug fixes and improvements added over time.
+- [Configure Sidekiq](../../project/import/_index.md#sidekiq-configuration) properly.
 
-If the source and destination instances are not the same version,
-the source instance must not be more than two [minor](../../../policy/maintenance.md#versioning)
-versions earlier than the destination instance.
-This requirement does not apply for migrations from GitLab.com to GitLab Dedicated.
+We have successfully tested migrations between a source instance running GitLab 16.2 and a destination instance running
+GitLab 16.8.
 
 ### Configuration
 
-- Ensure [Sidekiq is properly configured](../../project/import/_index.md#sidekiq-configuration).
 - Both GitLab instances must have group migration by direct transfer
   [enabled in application settings](../../../administration/settings/import_and_export_settings.md#enable-migration-of-groups-and-projects-by-direct-transfer)
   by an instance administrator.
@@ -104,8 +102,8 @@ This requirement does not apply for migrations from GitLab.com to GitLab Dedicat
 {{< /history >}}
 
 This method of user contribution and membership mapping is available for
-GitLab Self-Managed when `bulk_import_importer_user_mapping` is disabled.
-This feature flag is enabled by default.
+GitLab Self-Managed when `importer_user_mapping` and `bulk_import_importer_user_mapping` are disabled.
+These feature flags are enabled by default.
 For information on the default method available for GitLab Self-Managed and GitLab.com,
 see [user contribution and membership mapping](../../project/import/_index.md#user-contribution-and-membership-mapping).
 
@@ -182,6 +180,12 @@ If you do not want to import all user memberships from the source instance, ensu
 1. The **Status** column shows the import status of each group. If you leave the page open, it updates in real-time.
 1. After a group has been imported, select its GitLab path to open its GitLab URL.
 
+{{< alert type="warning" >}}
+
+Importing groups with projects is in [beta](../../../policy/development_stages_support.md#beta). This feature is not ready for production use.
+
+{{< /alert >}}
+
 ## Review results of the import
 
 {{< history >}}
@@ -222,7 +226,7 @@ To view group import history:
 1. Sign in to GitLab.
 1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New group**.
 1. Select **Import group**.
-1. In the upper-right corner, select **View import history**.
+1. In the upper-right corner, select **History**.
 1. If there are any errors for a particular import, select **Show errors** to see their details.
 
 ## Cancel a running migration

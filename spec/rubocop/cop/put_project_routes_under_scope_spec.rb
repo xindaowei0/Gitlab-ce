@@ -9,28 +9,28 @@ RSpec.describe RuboCop::Cop::PutProjectRoutesUnderScope do
       offense = "#{route_method} :notes"
       marker = '^' * offense.size
 
-      expect_offense(<<~RUBY)
+      expect_offense(<<~PATTERN)
       scope '-' do
         resource :issues
       end
 
       #{offense}
       #{marker} Put new project routes under /-/ scope
-      RUBY
+      PATTERN
     end
   end
 
   it 'does not register an offense when resource inside the scope' do
-    expect_no_offenses(<<~RUBY)
+    expect_no_offenses(<<~PATTERN)
       scope '-' do
         resource :issues
         resource :notes
       end
-    RUBY
+    PATTERN
   end
 
   it 'does not register an offense when resource is deep inside the scope' do
-    expect_no_offenses(<<~RUBY)
+    expect_no_offenses(<<~PATTERN)
       scope '-' do
         resource :issues
         resource :projects do
@@ -39,20 +39,20 @@ RSpec.describe RuboCop::Cop::PutProjectRoutesUnderScope do
           end
         end
       end
-    RUBY
+    PATTERN
   end
 
   it 'does not register an offense for the root route' do
-    expect_no_offenses(<<~RUBY)
+    expect_no_offenses(<<~PATTERN)
       get '/'
-    RUBY
+    PATTERN
   end
 
   it 'does not register an offense for the root route within scope' do
-    expect_no_offenses(<<~RUBY)
+    expect_no_offenses(<<~PATTERN)
       scope '-' do
         get '/'
       end
-    RUBY
+    PATTERN
   end
 end

@@ -71,14 +71,6 @@ module NavbarStructureHelper
     )
   end
 
-  def insert_virtual_registry_nav
-    insert_after_sub_nav_item(
-      _('Package registry'),
-      within: _('Deploy'),
-      new_sub_nav_item_name: _('Virtual registry')
-    )
-  end
-
   def insert_google_artifact_registry_nav
     insert_after_sub_nav_item(
       _('Container registry'),
@@ -151,16 +143,6 @@ module NavbarStructureHelper
     )
   end
 
-  def insert_contribution_analytics_nav
-    insert_after_nav_item(
-      _('Operate'),
-      new_nav_item: {
-        nav_item: _("Analyze"),
-        nav_sub_items: [_("Contribution analytics")]
-      }
-    )
-  end
-
   def project_analytics_sub_nav_item
     [
       _('Value stream analytics'),
@@ -171,6 +153,10 @@ module NavbarStructureHelper
       (_('Merge request analytics') if Gitlab.ee?),
       _('Model experiments')
     ]
+  end
+
+  def group_analytics_sub_nav_item
+    [_("Contribution analytics")]
   end
 end
 

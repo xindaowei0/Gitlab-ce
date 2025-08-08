@@ -97,7 +97,7 @@ describe('Branch rules app', () => {
 
     const { nodes } = branchRulesMockResponse.data.project.branchRules;
 
-    expect(findAllBranchRules()).toHaveLength(nodes.length);
+    expect(findAllBranchRules().length).toBe(nodes.length);
 
     expect(findAllBranchRules().at(0).props()).toEqual(
       expect.objectContaining({
@@ -154,7 +154,7 @@ describe('Branch rules app', () => {
             disabled: true,
             variant: 'confirm',
           },
-          text: 'Create branch rule',
+          text: 'Create protected branch',
         },
       });
     });
@@ -232,7 +232,7 @@ describe('Branch rules app', () => {
         await findAddBranchRuleDropdown().vm.$emit('shown');
         await nextTick();
 
-        expect(findAddBranchRuleDropdown().props('items')).toHaveLength(
+        expect(findAddBranchRuleDropdown().props('items').length).toEqual(
           addBranchRulesItems.length - nodes.length,
         );
       });

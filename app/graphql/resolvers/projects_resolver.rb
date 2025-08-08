@@ -39,25 +39,9 @@ module Resolvers
       required: false,
       description: "Return only projects that are trending."
 
-    argument :aimed_for_deletion, GraphQL::Types::Boolean,
-      required: false,
-      description: 'Return only projects marked for deletion.'
-
     argument :not_aimed_for_deletion, GraphQL::Types::Boolean,
       required: false,
       description: "Exclude projects that are marked for deletion."
-
-    argument :marked_for_deletion_on, ::Types::DateType,
-      required: false,
-      description: 'Date when the project was marked for deletion.'
-
-    argument :active, GraphQL::Types::Boolean,
-      required: false,
-      description: "Filters by projects that are not archived and not marked for deletion."
-
-    argument :visibility_level, ::Types::VisibilityLevelsEnum,
-      required: false,
-      description: 'Filter projects by visibility level.'
 
     before_connection_authorization do |projects, current_user|
       ::Preloaders::UserMaxAccessLevelInProjectsPreloader.new(projects, current_user).execute
@@ -82,16 +66,7 @@ module Resolvers
     end
 
     def unconditional_includes
-      [
-        :creator,
-        :group,
-        :invited_groups,
-        :project_setting,
-        :project_namespace,
-        {
-          namespace: [:namespace_settings_with_ancestors_inherited_settings]
-        }
-      ]
+      [:creator, :group, :invited_groups, :project_setting]
     end
 
     def finder_params(args)
@@ -104,11 +79,7 @@ module Resolvers
         min_access_level: args[:min_access_level],
         language_name: args[:programming_language_name],
         trending: args[:trending],
-        aimed_for_deletion: args[:aimed_for_deletion],
         not_aimed_for_deletion: args[:not_aimed_for_deletion],
-        marked_for_deletion_on: args[:marked_for_deletion_on],
-        visibility_level: args[:visibility_level],
-        active: args[:active],
         current_organization: ::Current.organization
       }
     end

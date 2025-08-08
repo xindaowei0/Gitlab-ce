@@ -268,7 +268,7 @@ module API
     def find_namespace(id)
       if INTEGER_ID_REGEX.match?(id.to_s)
         # We need to stick to an up-to-date replica or primary db here in order to properly observe the namespace
-        # recently created by GitlabSubscriptions::Trials::UltimateCreateService.
+        # recently created by GitlabSubscriptions::Trials::CreateService#create_group_flow.
         # See https://gitlab.com/gitlab-org/customers-gitlab-com/-/issues/9808
         ::Namespace.sticking.find_caught_up_replica(:namespace, id)
 
@@ -376,8 +376,7 @@ module API
     end
 
     def authorize_read_application_statistics!
-      authenticate!
-      forbidden! unless current_user.can?(:read_application_statistics)
+      authenticated_as_admin!
     end
 
     def authorize!(action, subject = :global, reason = nil)
@@ -499,9 +498,11 @@ module API
       permitted_attrs.to_h
     end
 
+    # rubocop: disable CodeReuse/ActiveRecord
     def filter_by_iid(items, iid)
-      items.iid_in(iid)
+      items.where(iid: iid)
     end
+    # rubocop: enable CodeReuse/ActiveRecord
 
     # rubocop: disable CodeReuse/ActiveRecord
     def filter_by_title(items, title)
@@ -567,8 +568,8 @@ module API
       render_api_error!(message || '405 Method Not Allowed', :method_not_allowed)
     end
 
-    def not_acceptable!(message = nil)
-      render_api_error!(message || '406 Not Acceptable', 406)
+    def not_acceptable!
+      render_api_error!('406 Not Acceptable', 406)
     end
 
     def service_unavailable!(message = nil)
@@ -583,8 +584,8 @@ module API
       render_api_error!(message || '422 Unprocessable Entity', :unprocessable_entity)
     end
 
-    def file_too_large!(message = nil)
-      render_api_error!(message || '413 Request Entity Too Large', 413)
+    def file_too_large!
+      render_api_error!('413 Request Entity Too Large', 413)
     end
 
     def too_many_requests!(message = nil, retry_after: 1.minute)
@@ -593,20 +594,20 @@ module API
       render_api_error!(message || '429 Too Many Requests', 429)
     end
 
-    def not_modified!(message = nil)
-      render_api_error!(message || '304 Not Modified', 304)
+    def not_modified!
+      render_api_error!('304 Not Modified', 304)
     end
 
-    def no_content!(message = nil)
-      render_api_error!(message || '204 No Content', 204)
+    def no_content!
+      render_api_error!('204 No Content', 204)
     end
 
-    def created!(message = nil)
-      render_api_error!(message || '201 Created', 201)
+    def created!
+      render_api_error!('201 Created', 201)
     end
 
-    def accepted!(message = nil)
-      render_api_error!(message || '202 Accepted', 202)
+    def accepted!(message = '202 Accepted')
+      render_api_error!(message, 202)
     end
 
     def render_validation_error!(models, status = 400)
@@ -809,7 +810,6 @@ module API
       finder_params[:non_public] = true if params[:membership].present?
       finder_params[:starred] = true if params[:starred].present?
       finder_params[:archived] = archived_param unless params[:archived].nil?
-      finder_params[:active] = params[:active] unless params[:active].nil?
       finder_params
     end
 
@@ -835,11 +835,9 @@ module API
       finder_params[:user] = params.delete(:user) if params[:user]
       finder_params[:id_after] = sanitize_id_param(params[:id_after]) if params[:id_after]
       finder_params[:id_before] = sanitize_id_param(params[:id_before]) if params[:id_before]
-
-      %i[updated_after updated_before include_pending_delete marked_for_deletion_on].each do |param|
-        finder_params[param] = declared_params[param] if declared_params[param]
-      end
-
+      finder_params[:updated_after] = declared_params[:updated_after] if declared_params[:updated_after]
+      finder_params[:updated_before] = declared_params[:updated_before] if declared_params[:updated_before]
+      finder_params[:include_pending_delete] = declared_params[:include_pending_delete] if declared_params[:include_pending_delete]
       finder_params
     end
 
@@ -1027,7 +1025,7 @@ module API
     end
 
     def handle_job_token_failure!(project)
-      if current_user&.from_ci_job_token? && current_user.ci_job_token_scope
+      if current_user&.from_ci_job_token? && current_user&.ci_job_token_scope
         source_project = current_user.ci_job_token_scope.current_project
         error_message = format("Authentication by CI/CD job token not allowed from %{source_project_path} to %{target_project_path}.", source_project_path: source_project.path, target_project_path: project.path)
 

@@ -1,6 +1,7 @@
-import { GlDisclosureDropdown, GlModal, GlDisclosureDropdownItem, GlLoadingIcon } from '@gitlab/ui';
+import { GlDisclosureDropdown, GlModal, GlDisclosureDropdownItem } from '@gitlab/ui';
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
+import namespaceWorkItemTypesQueryResponse from 'test_fixtures/graphql/work_items/project_namespace_work_item_types.query.graphql.json';
 
 import createMockApollo from 'helpers/mock_apollo_helper';
 import { stubComponent } from 'helpers/stub_component';
@@ -27,16 +28,13 @@ import {
 import updateWorkItemMutation from '~/work_items/graphql/update_work_item.mutation.graphql';
 import updateWorkItemNotificationsMutation from '~/work_items/graphql/update_work_item_notifications.mutation.graphql';
 import namespaceWorkItemTypesQuery from '~/work_items/graphql/namespace_work_item_types.query.graphql';
-import getWorkItemNotificationsByIdQuery from '~/work_items/graphql/get_work_item_notifications_by_id.query.graphql';
 import convertWorkItemMutation from '~/work_items/graphql/work_item_convert.mutation.graphql';
 
 import {
-  convertWorkItemMutationErrorResponse,
   convertWorkItemMutationResponse,
-  namespaceWorkItemTypesQueryResponse,
   updateWorkItemMutationResponse,
   updateWorkItemNotificationsMutationResponse,
-  workItemNotificationsResponse,
+  convertWorkItemMutationErrorResponse,
 } from 'ee_else_ce_jest/work_items/mock_data';
 
 jest.mock('~/lib/utils/common_utils');
@@ -90,11 +88,9 @@ describe('WorkItemActions component', () => {
         text: x.text(),
       };
     });
-  const findNotificationsToggleForm = () => wrapper.findByTestId('notifications-toggle-form');
-  const findNotificationsToggle = () => wrapper.findByTestId('notifications-toggle');
+  const findNotificationsToggle = () => wrapper.findByTestId('notifications-toggle-form');
   const findMoveButton = () => wrapper.findByTestId('move-action');
   const findMoveModal = () => wrapper.findComponent(MoveWorkItemModal);
-  const findLoadingIcon = () => wrapper.findComponent(GlLoadingIcon);
 
   const modalShowSpy = jest.fn();
   const $toast = {
@@ -103,12 +99,6 @@ describe('WorkItemActions component', () => {
   };
 
   const typesQuerySuccessHandler = jest.fn().mockResolvedValue(namespaceWorkItemTypesQueryResponse);
-  const notificationOffQueryHandler = jest
-    .fn()
-    .mockResolvedValue(workItemNotificationsResponse(false));
-  const notificationOnQueryHandler = jest
-    .fn()
-    .mockResolvedValue(workItemNotificationsResponse(true));
   const convertWorkItemMutationSuccessHandler = jest
     .fn()
     .mockResolvedValue(convertWorkItemMutationResponse);
@@ -140,6 +130,7 @@ describe('WorkItemActions component', () => {
     isGroup = false,
     isParentConfidential = false,
     okrsMvc = false,
+    subscribedToNotifications = false,
     convertWorkItemMutationHandler = convertWorkItemMutationSuccessHandler,
     notificationsMutationHandler,
     lockDiscussionMutationHandler = lockDiscussionMutationResolver,
@@ -149,17 +140,15 @@ describe('WorkItemActions component', () => {
     hideSubscribe = undefined,
     hasChildren = false,
     canCreateRelatedItem = true,
+    workItemsBeta = true,
     parentId = null,
     projectId = 'gid://gitlab/Project/1',
     namespaceFullName = 'GitLab.org / GitLab Test',
-    updateInProgress = false,
-    notificationsQueryHandler = notificationOnQueryHandler,
   } = {}) => {
     wrapper = shallowMountExtended(WorkItemActions, {
       isLoggedIn: isLoggedIn(),
       apolloProvider: createMockApollo([
         [namespaceWorkItemTypesQuery, typesQuerySuccessHandler],
-        [getWorkItemNotificationsByIdQuery, notificationsQueryHandler],
         [convertWorkItemMutation, convertWorkItemMutationHandler],
         [updateWorkItemNotificationsMutation, notificationsMutationHandler],
         [updateWorkItemMutation, lockDiscussionMutationHandler],
@@ -181,6 +170,7 @@ describe('WorkItemActions component', () => {
         canMove,
         isConfidential,
         isDiscussionLocked,
+        subscribedToNotifications,
         isParentConfidential,
         workItemType,
         workItemReference,
@@ -193,7 +183,6 @@ describe('WorkItemActions component', () => {
         namespaceFullName,
         showSidebar: true,
         truncationEnabled: true,
-        updateInProgress,
       },
       mocks: {
         $toast,
@@ -201,6 +190,7 @@ describe('WorkItemActions component', () => {
       provide: {
         glFeatures: {
           okrsMvc,
+          workItemsBeta,
         },
         hasOkrsFeature,
       },
@@ -282,7 +272,7 @@ describe('WorkItemActions component', () => {
         text: 'Copy issue email address',
       },
       {
-        group: true,
+        divider: true,
       },
       {
         testId: 'report-abuse-action',
@@ -392,14 +382,12 @@ describe('WorkItemActions component', () => {
       },
     );
 
-    it('emits `toggleWorkItemConfidentiality` event when clicked', async () => {
+    it('emits `toggleWorkItemConfidentiality` event when clicked', () => {
       createComponent();
 
       findConfidentialityToggleButton().vm.$emit('action');
 
       expect(wrapper.emitted('toggleWorkItemConfidentiality')[0]).toEqual([true]);
-
-      await nextTick();
       expect(toast).toHaveBeenCalledWith('Confidentiality turned on.');
     });
 
@@ -413,12 +401,6 @@ describe('WorkItemActions component', () => {
       expect(findConfidentialityToggleButton().props('item')).toMatchObject({
         extraAttrs: { disabled: true },
       });
-    });
-
-    it('shows loading icon badge when the work item is confidential', () => {
-      createComponent({ updateInProgress: true });
-
-      expect(findLoadingIcon().exists()).toBe(true);
     });
   });
 
@@ -472,28 +454,24 @@ describe('WorkItemActions component', () => {
       ${'shows notification subscription'}         | ${undefined}
     `('$scenario when hideSubscribe is set to $hideSubscribe', ({ hideSubscribe }) => {
       createComponent({ hideSubscribe });
-      expect(findNotificationsToggleForm().exists()).toBe(!hideSubscribe);
+      expect(findNotificationsToggle().exists()).toBe(!hideSubscribe);
     });
 
     it.each`
-      scenario        | subscribedToNotification | notificationsQueryHandler      | notificationsMutationHandler     | subscribed | toastMessage
-      ${'turned off'} | ${true}                  | ${notificationOnQueryHandler}  | ${toggleNotificationsOffHandler} | ${false}   | ${'Notifications turned off.'}
-      ${'turned on'}  | ${false}                 | ${notificationOffQueryHandler} | ${toggleNotificationsOnHandler}  | ${true}    | ${'Notifications turned on.'}
+      scenario        | subscribedToNotifications | notificationsMutationHandler     | subscribed | toastMessage
+      ${'turned off'} | ${true}                   | ${toggleNotificationsOffHandler} | ${false}   | ${'Notifications turned off.'}
+      ${'turned on'}  | ${false}                  | ${toggleNotificationsOnHandler}  | ${true}    | ${'Notifications turned on.'}
     `(
       'calls mutation and displays toast when notification toggle is $scenario',
       async ({
-        subscribedToNotification,
+        subscribedToNotifications,
         notificationsMutationHandler,
         subscribed,
         toastMessage,
-        notificationsQueryHandler,
       }) => {
-        createComponent({ notificationsMutationHandler, notificationsQueryHandler });
-        await waitForPromises();
+        createComponent({ notificationsMutationHandler, subscribedToNotifications });
 
-        expect(findNotificationsToggle().props().value).toBe(subscribedToNotification);
-
-        findNotificationsToggleForm().vm.$emit('action', subscribed);
+        findNotificationsToggle().vm.$emit('action', !subscribedToNotifications);
         await waitForPromises();
 
         expect(notificationsMutationHandler).toHaveBeenCalledWith({
@@ -508,9 +486,8 @@ describe('WorkItemActions component', () => {
 
     it('emits error when the update notification mutation fails', async () => {
       createComponent({ notificationsMutationHandler: toggleNotificationsFailureHandler });
-      await waitForPromises();
 
-      findNotificationsToggleForm().vm.$emit('action', false);
+      findNotificationsToggle().vm.$emit('action', false);
       await waitForPromises();
 
       expect(wrapper.emitted('error')).toEqual([['Failed to subscribe']]);

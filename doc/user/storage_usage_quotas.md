@@ -51,7 +51,7 @@ Prerequisites:
 To view storage:
 
 1. On the left sidebar, select **Search or go to** and find your project or group.
-1. Select **Settings > Usage quotas**.
+1. Select **Settings > Usage Quotas**.
 1. Select the **Storage** tab to see namespace storage usage.
 1. To view storage usage for a project, in the table at the bottom, select a project. Storage usage is updated every 90 minutes.
 
@@ -60,8 +60,8 @@ namespace to recalculate the storage.
 
 Storage and network usage is calculated with the binary measurement system (1024 unit multiples).
 Storage usage is displayed in kibibytes (KiB), mebibytes (MiB),
-or gibibytes (GiB). 1 KiB is 2<sup>10</sup> bytes (1024 bytes),
-1 MiB is 2<sup>20</sup> bytes (1024 kibibytes), and 1 GiB is 2<sup>30</sup> bytes (1024 mebibytes).
+or gibibytes (GiB). 1 KiB is 2^10 bytes (1024 bytes),
+1 MiB is 2^20 bytes (1024 kibibytes), and 1 GiB is 2^30 bytes (1024 mebibytes).
 
 ## View project fork storage usage
 
@@ -70,7 +70,7 @@ A cost factor is applied to the storage consumed by project forks so that forks 
 To view the amount of namespace storage the fork has used:
 
 1. On the left sidebar, select **Search or go to** and find your project or group.
-1. Select **Settings > Usage quotas**.
+1. Select **Settings > Usage Quotas**.
 1. Select the **Storage** tab. The **Total** column displays the amount of namespace storage used by the fork as a portion of the actual size of the fork on disk.
 
 The cost factor applies to the project repository, LFS objects, job artifacts, packages, snippets, and the wiki.
@@ -93,7 +93,7 @@ for the namespace. After the purchase has completed, the read-only state is remo
 restored. The amount of available purchased storage must always
 be greater than zero.
 
-The **Storage** tab of the **Usage quotas** page displays the following:
+The **Storage** tab of the **Usage Quotas** page displays the following:
 
 - Purchased storage available is running low.
 - Projects that are at risk of becoming read-only if purchased storage available is zero.
@@ -102,7 +102,7 @@ The **Storage** tab of the **Usage quotas** page displays the following:
 
 The total storage includes the free and excess storage purchased.
 The remaining excess storage is expressed as a percentage and calculated as:
-100 % - ((excess storage used - excess storage purchased) × 100).
+100 % - ((excess storage used - excess storage purchased) * 100).
 
 ### Excess storage example
 
@@ -134,7 +134,7 @@ If some projects' repositories and LFS grow past the 10 GiB quota, the available
 In this example:
 
 - Available purchased storage is 40 GiB: 50 GiB (purchased storage) - 10 GiB (total excess storage used). Consequently, the projects are no longer read-only.
-- Excess storage usage is 20%: 10 GiB / 50 GiB × 100.
+- Excess storage usage is 20%: 10 GiB / 50 GiB * 100.
 - Remaining purchased storage is 80%.
 
 ## Manage storage usage
