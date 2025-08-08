@@ -43,6 +43,10 @@ module Users
 
     def render_two_factor_auth_recovery_settings_check; end
 
+    def render_default_duo_namespace_required_alert?
+      Ai::ModelSelection::DefaultDuoNamespaceService.new(current_user).default_duo_namespace_required?
+    end
+
     def show_suggest_popover?
       !user_dismissed?(SUGGEST_POPOVER_DISMISSED)
     end
