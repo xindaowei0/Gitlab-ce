@@ -349,9 +349,7 @@ module ApplicationSettingImplementation
         reindexing_minimum_relative_bloat_size: 0.2,
         git_push_pipeline_limit: 4,
         disable_invite_members: false,
-        enforce_pipl_compliance: true,
-        model_prompt_cache_enabled: true,
-        lock_model_prompt_cache_enabled: false
+        enforce_pipl_compliance: true
       }.tap do |hsh|
         hsh.merge!(non_production_defaults) unless Rails.env.production?
       end
