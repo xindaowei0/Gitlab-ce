@@ -40,8 +40,5 @@ FactoryBot.define do
     group
   end
 
-  factory :admin_label, traits: [:base_label], class: 'Label' do
-    template { true }
-    organization
-  end
+  factory :admin_label, traits: [:base_label], class: 'Label'
 end
