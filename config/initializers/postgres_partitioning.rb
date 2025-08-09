@@ -39,8 +39,7 @@ Gitlab::Database::Partitioning.register_models(
     Users::GroupVisit,
     Users::ProjectVisit,
     MergeRequest::CommitsMetadata,
-    WebHookLog,
-    MergeRequests::GeneratedRefCommit
+    WebHookLog
   ])
 
 if Gitlab.ee?

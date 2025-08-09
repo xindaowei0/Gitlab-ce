@@ -868,10 +868,6 @@ class Project < ApplicationRecord
       .where('rs.path LIKE ?', "#{sanitize_sql_like(path)}/%")
       .allow_cross_joins_across_databases(url: 'https://gitlab.com/gitlab-org/gitlab/-/issues/421843')
   end
-  scope :inside_path_preloaded, ->(path) do
-    preload(:topics, :project_topics, :route)
-      .inside_path(path)
-  end
 
   scope :with_jira_installation, ->(installation_id) do
     joins(namespace: :jira_connect_subscriptions)
@@ -3005,10 +3001,6 @@ class Project < ApplicationRecord
     end
   end
 
-  def can_create_new_ref_commits?
-    merge_method != :merge
-  end
-
   def merge_method=(method)
     case method.to_s
     when "ff"
@@ -3480,6 +3472,10 @@ class Project < ApplicationRecord
 
   def glql_load_on_click_feature_flag_enabled?
     group&.glql_load_on_click_feature_flag_enabled? || Feature.enabled?(:glql_load_on_click, self, type: :ops)
+  end
+
+  def work_items_bulk_edit_feature_flag_enabled?
+    group&.work_items_bulk_edit_feature_flag_enabled? || Feature.enabled?(:work_items_bulk_edit, self, type: :wip)
   end
 
   def markdown_placeholders_feature_flag_enabled?
