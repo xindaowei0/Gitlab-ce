@@ -541,17 +541,6 @@ class Issue < ApplicationRecord
     branch_name
   end
 
-  def self.supported_keyset_orderings
-    {
-      id: [:asc, :desc],
-      title: [:asc, :desc],
-      created_at: [:asc, :desc],
-      updated_at: [:asc, :desc],
-      due_date: [:asc, :desc],
-      relative_position: [:asc, :desc]
-    }
-  end
-
   # Temporary disable moving null elements because of performance problems
   # For more information check https://gitlab.com/gitlab-com/gl-infra/production/-/issues/4321
   def check_repositioning_allowed!
@@ -686,10 +675,12 @@ class Issue < ApplicationRecord
   end
 
   # rubocop: disable CodeReuse/ServiceClass
-  def invalidate_project_counter_caches
+  def update_project_counter_caches
+    # TODO: Fix counter cache for issues in group
+    # TODO: see https://gitlab.com/gitlab-org/gitlab/-/work_items/393125
     return unless project
 
-    Projects::OpenIssuesCountService.new(project).delete_cache
+    Projects::OpenIssuesCountService.new(project).refresh_cache
   end
   # rubocop: enable CodeReuse/ServiceClass
 

@@ -2,7 +2,7 @@
 stage: Package
 group: Package Registry
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Maven virtual registry API
+title: Maven Virtual Registry API
 ---
 
 {{< details >}}
@@ -21,12 +21,7 @@ Review the documentation carefully before you use them.
 
 {{< /alert >}}
 
-Use this API to:
-
-- Create and manage Maven virtual registries.
-- Configure upstream registries.
-- Manage cache entries.
-- Handle package downloads and uploads.
+Use this API to create and manage Maven virtual registries, configure upstream registries, manage cache entries, and handle package downloads and uploads.
 
 ## Manage virtual registries
 
@@ -215,12 +210,6 @@ If successful, returns a [`200 OK`](rest/troubleshooting.md#status-codes) status
 
 {{< /history >}}
 
-{{< alert type="warning" >}}
-
-Deleting a virtual registry also deletes all associated upstream registries that are not shared with other virtual registries, along with their cache entries.
-
-{{< /alert >}}
-
 Deletes a specific Maven virtual registry.
 
 ```plaintext
@@ -273,55 +262,7 @@ If successful, returns a [`204 No Content`](rest/troubleshooting.md#status-codes
 
 Use the following endpoints to configure and manage upstream Maven registries.
 
-### List all upstream registries for a top-level group
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/550728) in GitLab 18.3 [with a flag](../administration/feature_flags/_index.md) named `maven_virtual_registry`. Enabled by default.
-
-{{< /history >}}
-
-Lists all upstream registries for a top-level group.
-
-```plaintext
-GET /groups/:id/-/virtual_registries/packages/maven/upstreams
-```
-
-Supported attributes:
-
-| Attribute | Type | Required | Description |
-|:----------|:-----|:---------|:------------|
-| `id` | string/integer | yes | The group ID or full group path. Must be a top-level group. |
-| `page` | integer | no | The page number. Defaults to 1. |
-| `per_page` | integer | no | The number of items per page. Defaults to 20. |
-
-Example request:
-
-```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-     --header "Accept: application/json" \
-     --url "https://gitlab.example.com/api/v4/groups/5/-/virtual_registries/packages/maven/upstreams"
-```
-
-Example response:
-
-```json
-[
-  {
-    "id": 1,
-    "group_id": 5,
-    "url": "https://repo.maven.apache.org/maven2",
-    "name": "Maven Central",
-    "description": "Maven Central repository",
-    "cache_validity_hours": 24,
-    "username": "user",
-    "created_at": "2024-05-30T12:28:27.855Z",
-    "updated_at": "2024-05-30T12:28:27.855Z"
-  }
-]
-```
-
-### List all upstream registries for a virtual registry
+### List all upstream registries
 
 {{< history >}}
 

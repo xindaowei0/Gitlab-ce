@@ -25,9 +25,6 @@ Gitlab::Database::Partitioning.register_models(
     Ci::JobAnnotation,
     Ci::JobArtifact,
     Ci::JobArtifactReport,
-    Ci::JobDefinition,
-    Ci::JobDefinitionInstance,
-    Ci::JobInput,
     Ci::Pipeline,
     Ci::PipelineVariable,
     Ci::RunnerManagerBuild,
@@ -39,8 +36,7 @@ Gitlab::Database::Partitioning.register_models(
     Users::GroupVisit,
     Users::ProjectVisit,
     MergeRequest::CommitsMetadata,
-    WebHookLog,
-    MergeRequests::GeneratedRefCommit
+    WebHookLog
   ])
 
 if Gitlab.ee?
