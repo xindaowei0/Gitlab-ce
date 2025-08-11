@@ -3,7 +3,7 @@ stage: Create
 group: Editor Extensions
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Connect and use GitLab Duo in JetBrains IDEs.
-title: Troubleshooting JetBrains
+title: JetBrains troubleshooting
 ---
 
 If the steps on this page don't solve your problem, check the
@@ -25,7 +25,7 @@ To enable debug logs in JetBrains:
 1. Select **OK** or **Save**.
 
 If you experience [certificate errors](#certificate-errors) or other connection errors, and
-use an HTTP proxy to connect to your GitLab instance, you must
+use a HTTP proxy to connect to your GitLab instance, you must
 [configure the Language Server to use a proxy](../language_server/_index.md#configure-the-language-server-to-use-a-proxy)
 for the GitLab Language Server.
 

@@ -117,37 +117,6 @@ module Gitlab
                   "[Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/502476) in GitLab 17.6."
               )
             },
-            DAST_AUTH_OTP_FIELD: {
-              additional: true,
-              auth: true,
-              type: "selector",
-              example: "name:otp",
-              name: s_("DastProfiles|OTP field"),
-              description: s_(
-                "DastProfiles|A selector describing the element used to enter the one-time password on the login form."
-              )
-            },
-            DAST_AUTH_OTP_KEY: {
-              additional: false,
-              auth: true,
-              type: "String",
-              example: "I5UXITDBMIQEIQKTKQFA====",
-              name: s_("DastProfiles|OTP secret key"),
-              description: s_(
-                "DastProfiles|The Base32 encoded secret key to use when generating a one-time password to " \
-                  "authenticate to the website.")
-            },
-            DAST_AUTH_OTP_SUBMIT_FIELD: {
-              additional: true,
-              auth: true,
-              type: "selector",
-              example: "css:input[type=submit]",
-              name: s_("DastProfiles|OTP submit field"),
-              description: s_(
-                "DastProfiles|A selector describing the element that is clicked on to submit the OTP form " \
-                  "when it is separate from the username."
-              )
-            },
             DAST_AUTH_PASSWORD: {
               additional: false,
               auth: true,
@@ -181,11 +150,11 @@ module Gitlab
               additional: true,
               auth: true,
               type: "URL",
-              example: "https://www.site.com/welcome*",
+              example: "https://www.site.com/welcome",
               name: s_("DastProfiles|Success URL"),
               description: s_(
                 "DastProfiles|A URL that is compared to the URL in the browser to determine if authentication " \
-                  "has succeeded after the login form is submitted. Wildcard `*` can be used to match a dynamic URL."
+                  "has succeeded after the login form is submitted."
               )
             },
             DAST_AUTH_SUCCESS_IF_ELEMENT_FOUND: {
@@ -528,7 +497,7 @@ module Gitlab
               example: "/builds/project/urls.txt",
               name: s_("DastProfiles|Target paths file"),
               description: s_(
-                "DastProfiles|Scan only these paths instead of crawling the whole site. " \
+                "DastProfiles|Ensures that the provided paths are always scanned. " \
                   "Set to a file path containing a list of URL paths relative to `DAST_TARGET_URL`. " \
                   "The file must be plain text with one path per line. When this is set, " \
                   "`DAST_CRAWL_MAX_DEPTH` defaults to 1. To prevent this, set `DAST_OVERRIDE_MAX_DEPTH: false`."
@@ -540,7 +509,7 @@ module Gitlab
               example: "/page1.html,/category1/page3.html",
               name: s_("DastProfiles|Target paths"),
               description: s_(
-                "DastProfiles|Scan only these paths instead of crawling the whole site. " \
+                "DastProfiles|Ensures that the provided paths are always scanned. " \
                   "Set to a comma-separated list of URL paths relative to `DAST_TARGET_URL`. When this is set, " \
                   "`DAST_CRAWL_MAX_DEPTH` defaults to 1. To prevent this, set `DAST_OVERRIDE_MAX_DEPTH: false`."
               )

@@ -13,7 +13,6 @@ RSpec.describe Ci::Trigger, feature_category: :continuous_integration do
 
   describe 'validations' do
     it { is_expected.to validate_presence_of(:owner) }
-    it { is_expected.to validate_presence_of(:project) }
   end
 
   describe 'before_validation' do
@@ -33,7 +32,7 @@ RSpec.describe Ci::Trigger, feature_category: :continuous_integration do
 
   describe 'scopes' do
     describe '.with_last_used' do
-      let_it_be(:ci_trigger) { create(:ci_trigger, project: create(:project)) }
+      let_it_be(:ci_trigger) { create(:ci_trigger) }
 
       context 'when no pipelines' do
         it 'returns the trigger with last_used as nil' do
@@ -72,78 +71,10 @@ RSpec.describe Ci::Trigger, feature_category: :continuous_integration do
         end
       end
     end
+  end
 
-    it_behaves_like 'encrypted attribute', :encrypted_token_tmp, :db_key_base_32 do
-      let(:record) { create(:ci_trigger_without_token, project: project) }
-    end
-
-    describe '.with_token' do
-      context 'when ff lookup for encrypted token is enabled' do
-        let_it_be(:project) { create(:project) }
-        let_it_be(:trigger_1) { create(:ci_trigger, project: project) }
-        let_it_be(:trigger_2) { create(:ci_trigger, project: project) }
-        let_it_be(:trigger_3) { create(:ci_trigger, project: project) }
-
-        it 'returns the trigger for a valid token' do
-          result = described_class.with_token(trigger_1.token)
-
-          expect(result).to contain_exactly(trigger_1)
-        end
-
-        it 'returns the triggers for multiple valid tokens' do
-          result = described_class.with_token([trigger_1.token, trigger_2.token])
-
-          expect(result).to contain_exactly(trigger_1, trigger_2)
-        end
-
-        it 'ignores blank tokens' do
-          result = described_class.with_token([nil, '', '   '])
-
-          expect(result).to be_empty
-        end
-
-        it 'does not return triggers for invalid token' do
-          result = described_class.with_token('nonexistent-token')
-
-          expect(result).to be_empty
-        end
-      end
-
-      context 'when ff lookup for encrypted token is disabled' do
-        let_it_be(:project) { create(:project) }
-        let_it_be(:trigger_1) { create(:ci_trigger, project: project) }
-        let_it_be(:trigger_2) { create(:ci_trigger, project: project) }
-        let_it_be(:trigger_3) { create(:ci_trigger, project: project) }
-
-        before do
-          stub_feature_flags(encrypted_trigger_token_lookup: false)
-        end
-
-        it 'returns the trigger for a valid token' do
-          result = described_class.with_token(trigger_1.token)
-
-          expect(result).to contain_exactly(trigger_1)
-        end
-
-        it 'returns the triggers for multiple valid tokens' do
-          result = described_class.with_token([trigger_1.token, trigger_2.token])
-
-          expect(result).to contain_exactly(trigger_1, trigger_2)
-        end
-
-        it 'ignores blank tokens' do
-          result = described_class.with_token([nil, '', '   '])
-
-          expect(result).to be_empty
-        end
-
-        it 'does not return triggers for invalid token' do
-          result = described_class.with_token('nonexistent-token')
-
-          expect(result).to be_empty
-        end
-      end
-    end
+  it_behaves_like 'encrypted attribute', :encrypted_token_tmp, :db_key_base_32 do
+    let(:record) { create(:ci_trigger_without_token) }
   end
 
   describe '#last_used' do
@@ -173,7 +104,7 @@ RSpec.describe Ci::Trigger, feature_category: :continuous_integration do
   end
 
   describe '#short_token' do
-    let(:trigger) { create(:ci_trigger, project: project) }
+    let(:trigger) { create(:ci_trigger) }
 
     subject { trigger.short_token }
 
@@ -217,7 +148,6 @@ RSpec.describe Ci::Trigger, feature_category: :continuous_integration do
 
   it_behaves_like 'it has loose foreign keys' do
     let(:factory_name) { :ci_trigger }
-    let(:factory_attributes) { { project: project } }
   end
 
   it_behaves_like 'loose foreign key with custom delete limit' do
@@ -228,7 +158,7 @@ RSpec.describe Ci::Trigger, feature_category: :continuous_integration do
   context 'loose foreign key on ci_triggers.owner_id' do
     it_behaves_like 'cleanup by a loose foreign key' do
       let!(:parent) { create(:user) }
-      let!(:model) { create(:ci_trigger, owner: parent, project: project) }
+      let!(:model) { create(:ci_trigger, owner: parent) }
     end
   end
 
@@ -249,7 +179,6 @@ RSpec.describe Ci::Trigger, feature_category: :continuous_integration do
         expect(trigger.encrypted_token_iv).not_to be_nil
 
         expect(trigger.reload.encrypted_token_tmp).to eq(trigger.token)
-        expect(trigger.token_encrypted).not_to be_nil
       end
     end
 
@@ -262,7 +191,6 @@ RSpec.describe Ci::Trigger, feature_category: :continuous_integration do
         expect(trigger.encrypted_token_iv).not_to be_nil
 
         expect(trigger.reload.encrypted_token_tmp).to eq(trigger.token)
-        expect(trigger.token_encrypted).not_to be_nil
       end
     end
 
@@ -273,8 +201,6 @@ RSpec.describe Ci::Trigger, feature_category: :continuous_integration do
           .to change { trigger.encrypted_token }
           .and change { trigger.encrypted_token_iv }
           .and change { trigger.encrypted_token_tmp }.from("token").to("new token")
-          .and change { trigger.token }.from("token").to("new token")
-          .and change { trigger.token_encrypted }
       end
     end
   end

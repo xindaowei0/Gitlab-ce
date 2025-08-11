@@ -1,10 +1,7 @@
 import IterationPresenter from 'ee_else_ce/glql/components/presenters/iteration.vue';
-import StatusPresenter from 'ee_else_ce/glql/components/presenters/status.vue';
-import HealthPresenter from 'ee_else_ce/glql/components/presenters/health.vue';
 import BoolPresenter from '../components/presenters/bool.vue';
-import CodePresenter from '../components/presenters/code.vue';
 import CollectionPresenter from '../components/presenters/collection.vue';
-import DimensionPresenter from '../components/presenters/dimension.vue';
+import HealthPresenter from '../components/presenters/health.vue';
 import IssuablePresenter from '../components/presenters/issuable.vue';
 import LabelPresenter from '../components/presenters/label.vue';
 import LinkPresenter from '../components/presenters/link.vue';
@@ -16,7 +13,6 @@ import StatePresenter from '../components/presenters/state.vue';
 import TablePresenter from '../components/presenters/table.vue';
 import TextPresenter from '../components/presenters/text.vue';
 import TimePresenter from '../components/presenters/time.vue';
-import TypePresenter from '../components/presenters/type.vue';
 import UserPresenter from '../components/presenters/user.vue';
 
 const presentersByObjectType = {
@@ -31,22 +27,14 @@ const presentersByObjectType = {
   UserCore: UserPresenter,
   Label: LabelPresenter,
   Iteration: IterationPresenter,
-  WorkItemStatus: StatusPresenter,
-  WorkItemType: TypePresenter,
-
-  GlqlDimension: DimensionPresenter,
 };
 
 const presentersByFieldName = {
-  health: HealthPresenter,
   healthStatus: HealthPresenter,
   state: StatePresenter,
   description: HtmlPresenter,
   descriptionHtml: HtmlPresenter,
   lastComment: HtmlPresenter,
-  sourceBranch: CodePresenter,
-  targetBranch: CodePresenter,
-  type: TypePresenter,
 };
 
 const presentersByDisplayType = {
@@ -81,14 +69,13 @@ export function componentForField(field, fieldName) {
 }
 
 export default class Presenter {
-  config;
-  component;
-  data;
+  #config;
+  #component;
 
   forField(item, fieldName, props) {
     const field = fieldName === 'title' || !fieldName ? item : item[fieldName];
     const component = componentForField(field, fieldName);
-    const { source } = this.config || {};
+    const { source } = this.#config || {};
 
     return {
       render(h) {
@@ -108,9 +95,8 @@ export default class Presenter {
     const component = presentersByDisplayType[display] || ListPresenter;
     const additionalProps = additionalPropsByDisplayType[display] || {};
 
-    this.config = config;
-    this.data = data;
-    this.component = {
+    this.#config = config;
+    this.#component = {
       provide: {
         presenter: this,
         queryKey,
@@ -124,8 +110,13 @@ export default class Presenter {
 
     return this;
   }
+
+  get component() {
+    return this.#component;
+  }
 }
 
 export const present = (data, config, props) => {
-  return new Presenter().init({ data, config, ...props });
+  const presenter = new Presenter().init({ data, config, ...props });
+  return presenter.component;
 };

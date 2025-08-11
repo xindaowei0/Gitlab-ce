@@ -26,10 +26,10 @@ Documentation is not typically required when a **backend feature** is added or c
 
 ## Pipelines and branch naming
 
-The CI/CD pipelines for the `gitlab` and `gitlab-runner` projects are configured to
+The [CI/CD pipelines for the `gitlab` and `gitlab-runner` projects](../pipelines/_index.md) are configured to
 run shorter, faster pipelines on merge requests that contain only documentation changes.
 
-If you submit documentation-only changes to `omnibus-gitlab`, `charts/gitlab`, or `gitlab-operator`,
+If you submit documentation-only changes to Omnibus, Charts, or Operator,
 to make the shorter pipeline run, you must follow these guidelines when naming your branch:
 
 | Branch name           | Valid example                |
@@ -48,10 +48,6 @@ When you edit these pages, the long pipeline appears the same as in a code MR,
 but you do not need any additional approvals. If the `pre-merge-checks` job fails on merge with a
 `Expected latest pipeline (link) to be a tier-3 pipeline!` message, add the `~"pipeline::tier-3"`
 label to the MR and run a new pipeline.
-
-If your merge requests include any code changes, long pipelines are run for them.
-
-For more information on long pipelines, see [pipelines for the GitLab project](../pipelines/_index.md).
 
 ## Moving content
 
@@ -99,8 +95,8 @@ enhancement. They are responsible for:
   [assigned to the DevOps stage group](https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments)
   that is delivering the new feature or feature enhancements.
 
-When possible, the merge request with the code should include the
-documentation.
+The first merge request where a feature can be tested should include the
+documentation, even if the feature is behind a feature flag.
 For more information, see the [guidelines](feature_flags.md).
 
 The author of this MR, either a frontend or backend developer, should write the documentation.
@@ -653,6 +649,12 @@ Remember:
 
 The documentation under `/doc/solutions` is created, maintained, copy edited,
 and merged by the Solutions Architect team.
+
+## AI-generated content
+
+Community members can make AI-generated contributions to GitLab documentation, provided they follow the guidelines in our [DCO or our CLA terms](https://about.gitlab.com/community/contribute/dco-cla/).
+
+GitLab team members must follow the guidelines documented in the [internal handbook](https://internal.gitlab.com/handbook/product/ai-strategy/ai-integration-effort/legal_restrictions/).
 
 ## Related topics
 
