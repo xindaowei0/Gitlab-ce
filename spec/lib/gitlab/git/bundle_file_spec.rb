@@ -12,15 +12,8 @@ RSpec.describe Gitlab::Git::BundleFile do
       valid_bundle.close!
     end
 
-    it 'returns nil for a valid v2 bundle' do
+    it 'returns nil for a valid bundle' do
       valid_bundle.write("# v2 git bundle\nfoo bar baz\n")
-      valid_bundle.close
-
-      expect(described_class.check!(valid_bundle_path)).to be_nil
-    end
-
-    it 'returns nil for a valid v3 bundle' do
-      valid_bundle.write("# v3 git bundle\nfoo bar baz\n")
       valid_bundle.close
 
       expect(described_class.check!(valid_bundle_path)).to be_nil
