@@ -359,7 +359,6 @@ RSpec/ExampleWithoutDescription:
     - 'spec/lib/gitlab/user_access_spec.rb'
     - 'spec/lib/gitlab/utils/lazy_attributes_spec.rb'
     - 'spec/lib/gitlab/wiki_pages/front_matter_parser_spec.rb'
-    - 'spec/lib/grafana/client_spec.rb'
     - 'spec/lib/json_web_token/rsa_token_spec.rb'
     - 'spec/lib/release_highlights/validator/entry_spec.rb'
     - 'spec/lib/sbom/package_url/decoder_spec.rb'
