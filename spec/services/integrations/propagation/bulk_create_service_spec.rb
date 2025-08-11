@@ -57,6 +57,31 @@ RSpec.describe Integrations::Propagation::BulkCreateService, feature_category: :
           updated_at: eq(Time.current)
         )
       end
+
+      context 'when data_fields does not have a sharding key' do
+        it 'logs absence of a sharding key' do
+          non_existing_integration_id = non_existing_record_id
+
+          batch = Array.wrap(build(association, id: nil))
+          service = described_class.new(integration, batch, association)
+
+          allow(service).to receive(:bulk_insert_integrations).and_return([non_existing_integration_id])
+          allow(service).to receive(:bulk_insert_new)
+
+          expect(::Gitlab::IntegrationsLogger).to receive(:info).with(
+            message: 'BulkCreateService: data_fields without sharding key',
+            integration_id: non_existing_integration_id,
+            integration_class: integration.class.name,
+            data_fields_id: nil,
+            data_fields_class: integration.data_fields.class.name,
+            association: association,
+            sharding_keys: { "#{association}_id" => nil },
+            record_id: nil
+          )
+
+          service.execute
+        end
+      end
     end
 
     context 'when integration has organization' do

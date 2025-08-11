@@ -51,10 +51,14 @@ module Integrations
         attributes = data_fields_hash(:create)
 
         items_to_insert = integration_ids.zip(batch).map do |integration_id, record|
-          attributes.merge(
+          item_attributes = attributes.merge(
             integration_fk_name => integration_id,
             "#{association}_id" => record.id
           )
+
+          log_data_fields_without_sharding_key(item_attributes, record)
+
+          item_attributes
         end
 
         bulk_insert_new(model, items_to_insert)
@@ -86,6 +90,23 @@ module Integrations
         end
 
         bulk_insert_new(SlackWorkspace::IntegrationApiScope, items_to_insert)
+      end
+
+      def log_data_fields_without_sharding_key(item, record)
+        sharding_keys = item.slice('project_id', 'group_id', 'organization_id')
+
+        return unless sharding_keys.compact.empty?
+
+        ::Gitlab::IntegrationsLogger.info(
+          message: 'BulkCreateService: data_fields without sharding key',
+          integration_id: item['integration_id'],
+          integration_class: integration.class.name,
+          data_fields_id: item['id'],
+          data_fields_class: integration.data_fields.class.name,
+          association: association,
+          sharding_keys: sharding_keys,
+          record_id: record&.id
+        )
       end
     end
   end
