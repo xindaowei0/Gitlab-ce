@@ -19,7 +19,7 @@ module QA
           end
 
           view 'app/views/projects/settings/_archive.html.haml' do
-            element 'archive-project-link'
+            feature_flag_controlled_element(:archive_group, 'archive-button', 'archive-project-link')
             element 'unarchive-project-link'
           end
 
@@ -80,8 +80,8 @@ module QA
           end
 
           def archive_project
-            click_element 'archive-project-link'
-            click_confirmation_ok_button
+            click_element feature_flag_controlled_element(:archive_group, 'archive-button', 'archive-project-link')
+            click_confirmation_ok_button_if_present
           end
 
           def unarchive_project
