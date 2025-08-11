@@ -29,7 +29,7 @@ The following features can act as MCP clients, and connect to and run
 external tools from MCP servers:
 
 - [GitLab Duo Agentic Chat](../../../user/gitlab_duo_chat/agentic_chat.md)
-- The [software development flow](../../../user/duo_agent_platform/flows/software_development.md)
+- The [software development flow](../../../user/duo_agent_platform/software_development_flow.md)
 
 This connectivity means these features can now use context and information external to GitLab to
 generate more powerful answers for customers.
@@ -46,14 +46,11 @@ For a click-through demo, see [Duo Agent Platform - MCP integration](https://git
 Before using a GitLab Duo feature with MCP, you must:
 
 - Install [Visual Studio Code](https://code.visualstudio.com/download) (VS Code).
-- Set up the [GitLab Workflow extension for VS Code](https://marketplace.visualstudio.com/items?itemName=GitLab.gitlab-workflow#setup). 
-  - MCP support requires version 6.28.2 and later.
-  - Workspace and user configuration features require version 6.35.6 and later.
-
+- Set up the [GitLab Workflow extension for VS Code](https://marketplace.visualstudio.com/items?itemName=GitLab.gitlab-workflow#setup). MCP requires version 6.28.2 and later.
 - Meet the feature prerequisites as required:
 
   - [Agentic Chat prerequisites](../../../user/gitlab_duo_chat/agentic_chat.md#use-agentic-chat-in-vs-code).
-  - [Software development flow prerequisites](../../../user/duo_agent_platform/flows/software_development.md#prerequisites).
+  - [Software development flow prerequisites](../../../user/duo_agent_platform/software_development_flow.md#prerequisites).
 
 ## Turn on MCP for your group
 
@@ -70,13 +67,6 @@ To turn MCP on or off for your group:
 
 To integrate MCP with the Language Server, set up workspace configuration, user configuration, or both.
 The GitLab Language Server loads and merges the configuration files.
-
-### Version compatibility
-
-| GitLab Workflow extension version | MCP features available |
-|-----------------------------------|------------------------|
-| 6.28.2 - 6.35.5  | Basic MCP support, with no workspace or user configuration |
-| 6.35.6 and later | Full MCP support, including workspace and user configuration |
 
 ### Create workspace configuration
 

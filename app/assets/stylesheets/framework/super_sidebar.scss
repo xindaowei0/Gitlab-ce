@@ -20,8 +20,7 @@ $command-palette-spacing: px-to-rem(14px);
   z-index: $super-sidebar-skip-to-z-index;
 }
 
-.super-sidebar,
-.super-topbar {
+.super-sidebar {
   --super-sidebar-bg: var(--gl-background-color-strong);
   --super-sidebar-accent-color-fg: var(--gl-color-blue-800);
   --super-sidebar-accent-color-bg: var(--gl-color-blue-100);
@@ -67,8 +66,7 @@ $command-palette-spacing: px-to-rem(14px);
   $accent-color-bg,
   $accent-color-badge: $accent-color-fg,
 ) {
-  .super-sidebar,
-  .super-topbar {
+  .super-sidebar {
     --super-sidebar-bg: #{$background};
     --super-sidebar-accent-color-fg: #{$accent-color-fg};
     --super-sidebar-accent-color-bg: #{$accent-color-bg};
@@ -754,16 +752,4 @@ $scroll-scrim-height: 2.25rem;
 
 .custom-gradient-progress .gl-progress {
   background: linear-gradient(90deg, #ffb177 0%, #936fff 100%);
-}
-
-.super-topbar {
-  position: fixed;
-  top: $calc-system-headers-height;
-  left: 0;
-  width: 100vw;
-  height: var(--header-height);
-  padding: 0 1rem;
-
-  background-color: var(--super-sidebar-bg);
-  z-index: calc($super-sidebar-z-index + 1);
 }
