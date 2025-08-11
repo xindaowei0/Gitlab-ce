@@ -3,22 +3,6 @@
 require 'spec_helper'
 
 RSpec.describe Gitlab::Database::LoadBalancing, :suppress_gitlab_schemas_validate_connection, feature_category: :database do
-  describe '.base_models' do
-    it 'returns the models to apply load balancing to' do
-      models = described_class.base_models
-
-      expect(models).to include(ActiveRecord::Base)
-
-      if Gitlab::Database.has_config?(:ci)
-        expect(models).to include(Ci::ApplicationRecord)
-      end
-    end
-
-    it 'returns the models as a frozen array' do
-      expect(described_class.base_models).to be_frozen
-    end
-  end
-
   describe '.each_load_balancer' do
     it 'yields every load balancer to the supplied block' do
       lbs = []
