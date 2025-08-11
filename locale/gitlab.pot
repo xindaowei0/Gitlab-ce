@@ -9030,9 +9030,6 @@ msgstr ""
 msgid "At least one field of %{one_of_required_fields} must be present"
 msgstr ""
 
-msgid "At least one of %{params} must be true"
-msgstr ""
-
 msgid "At least one of group_id or project_id must be specified"
 msgstr ""
 
@@ -23958,7 +23955,16 @@ msgstr ""
 msgid "DuoAgentsPlatform|Create a new automated AI workflow trigger."
 msgstr ""
 
+msgid "DuoAgentsPlatform|Create flow trigger"
+msgstr ""
+
+msgid "DuoAgentsPlatform|Create flow triggers to automatically run pipelines when specified events occur in your project."
+msgstr ""
+
 msgid "DuoAgentsPlatform|Enter the path to your Jenkinsfile."
+msgstr ""
+
+msgid "DuoAgentsPlatform|Failed to fetch flow triggers"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Failed to fetch workflows"
@@ -23976,7 +23982,7 @@ msgstr ""
 msgid "DuoAgentsPlatform|ID"
 msgstr ""
 
-msgid "DuoAgentsPlatform|Manage automated AI workflows within your project."
+msgid "DuoAgentsPlatform|Manage automated flows within your project."
 msgstr ""
 
 msgid "DuoAgentsPlatform|Name"
@@ -23995,6 +24001,9 @@ msgid "DuoAgentsPlatform|New session"
 msgstr ""
 
 msgid "DuoAgentsPlatform|No agent sessions yet"
+msgstr ""
+
+msgid "DuoAgentsPlatform|No flow triggers yet"
 msgstr ""
 
 msgid "DuoAgentsPlatform|No logs available yet."
@@ -57674,9 +57683,6 @@ msgstr ""
 msgid "SecurityOrchestration|Maximum security policy project schedule rule count exceeded"
 msgstr ""
 
-msgid "SecurityOrchestration|Merge Release Security"
-msgstr ""
-
 msgid "SecurityOrchestration|Merge Request Security"
 msgstr ""
 
@@ -57860,6 +57866,9 @@ msgid "SecurityOrchestration|Project cannot be deleted because it is linked as a
 msgstr ""
 
 msgid "SecurityOrchestration|Reason for snoozing policy (optional)"
+msgstr ""
+
+msgid "SecurityOrchestration|Release Security"
 msgstr ""
 
 msgid "SecurityOrchestration|Remove %{group}"
