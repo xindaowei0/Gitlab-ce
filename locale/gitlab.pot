@@ -6845,6 +6845,9 @@ msgstr ""
 msgid "All required approvals must be given."
 msgstr ""
 
+msgid "All severities"
+msgstr ""
+
 msgid "All threads resolved!"
 msgstr ""
 
