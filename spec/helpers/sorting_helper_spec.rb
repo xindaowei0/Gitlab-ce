@@ -66,9 +66,10 @@ RSpec.describe SortingHelper, feature_category: :shared do
 
   describe '#admin_users_sort_options' do
     it 'returns correct link attributes in array' do
-      options = admin_users_sort_options(filter: 'filter', search_query: 'search')
+      options = admin_users_sort_options(filter: 'filter', admin_role_id: '123', search_query: 'search')
 
       expect(options[0][:href]).to include('filter')
+      expect(options[0][:href]).to include('admin_role_id')
       expect(options[0][:href]).to include('search')
       options.each do |option|
         expect(option[:href]).to include(option[:value])
