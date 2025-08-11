@@ -1,6 +1,6 @@
 ---
-stage: none
-group: unassigned
+stage: Create
+group: Import
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
 description: Development guidelines for Integrations
 title: Integration development guidelines
@@ -525,7 +525,7 @@ see the [feature deprecation guidelines](../deprecation_guidelines/_index.md).
 
 ### Deprecate an integration
 
-You must announce any deprecation no later than the third milestone preceding intended removal.
+You must announce any deprecation [no later than the third milestone preceding intended removal](../deprecation_guidelines/_index.md#when-can-a-feature-be-deprecated).
 To deprecate an integration:
 
 - [Add a deprecation entry](../deprecation_guidelines/_index.md#update-the-deprecations-and-removals-documentation).

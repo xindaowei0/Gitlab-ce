@@ -172,18 +172,6 @@ Do not use title case for **GitLab Agent** or **GitLab Agent for Kubernetes**.
 
 When referring to the specific component in technical contexts, use `agentk` in backticks.
 
-## agent for workspace
-
-Use lowercase **agent for workspace** when referring to the component that runs
-in a workspace and is used to access the workspace. Do not use title case for **Workspace**. For example:
-
-- The agent for workspace handles GitLab integration tasks in the workspace.
-- Configure the agent for workspace to connect your development environment.
-
-When referring to the specific component in technical contexts, use `agentw` in backticks.
-
-Do not confuse with [agent for Kubernetes](#agent-for-kubernetes).
-
 ## agent access token
 
 The token generated when you create an agent for Kubernetes. Use **agent access token**, not:
@@ -214,9 +202,9 @@ Use **AI**. Do not spell out **artificial intelligence**.
 
 ## AI agent
 
-When writing about AI, the **agent** is an entity that performs actions for the user.
+When writing about AI, the **AI agent** is an entity that performs actions for the user.
 
-You can use **AI agent** if **agent** on its own is not clear.
+After first use, you can use **agent** without **AI**.
 
 When you're interacting with an AI agent, a [**session**](#session) is running.
 The user can stop a session.
@@ -1080,9 +1068,8 @@ Filtering is different from [searching](#search).
 
 ## flows
 
-GitLab provides multiple **flows** that are run by [agents](#ai-agent).
-
-Do not use **agent flow**.
+GitLab provides multiple **flows** that are run by [AI agents](#ai-agent).
+Both **flow** and **agent flow** are acceptable.
 
 You choose a flow. You start a [**session**](#session).
 
@@ -1475,7 +1462,7 @@ Use lowercase for **issue weights**.
 
 ## IP address
 
-Use **IP address** when referring to addresses used with Internet Protocol (IP). Do not refer to an IP address as an
+Use **IP address** when refering to addresses used with Internet Protocal (IP). Do not refer to an IP address as an
 **IP**.
 
 ## it
@@ -2380,10 +2367,8 @@ Use title case for **Service Desk**.
 
 ## session
 
-When an [agent](#ai-agent) is working on a [**flow**](#flows), a **session** is running.
+When an [AI agent](#ai-agent) is working on a [**flow**](#flows), a **session** is running.
 The session can start and stop.
-
-Do not use **AI session** or **agent session**.
 
 ## setup, set up
 
@@ -2779,6 +2764,18 @@ For example:
 - The workaround is to temporarily pin your template to the deprecated version.
 
 See also [resolution](#resolution-resolve).
+
+## agent for workspace
+
+Use lowercase **agent for workspace** when referring to the component that runs
+in a workspace and is used to access the workspace. Do not use title case for **Workspace**. For example:
+
+- The agent for workspace handles GitLab integration tasks in the workspace.
+- Configure the agent for workspace to connect your development environment.
+
+When referring to the specific component in technical contexts, use `agentw` in backticks.
+
+Do not confuse with [agent for Kubernetes](#agent-for-kubernetes).
 
 ## while
 

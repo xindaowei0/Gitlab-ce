@@ -328,27 +328,15 @@ module InternalEventsCli
           TEXT
         end
 
-        non_sum_metrics_list = []
-        sum_metrics_list = []
-        related_metrics.map do |metric|
-          target_array = metric.operator == 'sum(value)' ? sum_metrics_list : non_sum_metrics_list
-          target_array << "    '#{metric.key_path}'"
-        end
+        metrics_list = related_metrics.map do |metric|
+          "    '#{metric.key_path}'"
+        end.join(",\n")
 
-        metrics_list = ""
-        unless non_sum_metrics_list.empty?
-          metrics_list += <<~TEXT.chomp
+        unless metrics_list.empty?
+          metrics_list = <<~TEXT.chomp
             .and increment_usage_metrics(
-            #{non_sum_metrics_list.join(",\n")}
+            #{metrics_list}
               )
-          TEXT
-        end
-
-        unless sum_metrics_list.empty?
-          metrics_list += <<~TEXT.chomp
-            .and increment_usage_metrics(
-            #{sum_metrics_list.join(",\n")}
-              ).by(#{PROPERTY_EXAMPLES.fetch('value')})
           TEXT
         end
 

@@ -5,6 +5,30 @@ require_relative '../../../../../tooling/lib/tooling/ci_analytics/cache_log_pars
 
 RSpec.describe Tooling::CiAnalytics::CacheLogParser, feature_category: :tooling do
   describe '.extract_cache_events' do
+    context 'with package registry operations' do
+      let(:log_content) do
+        <<~LOG
+          2025-07-25T13:35:12.734729Z ** Fetching cached assets with assets hash 16ac23511b7abbf45496caa79ec34f27107a7ba209e6e46750ffd85ca12f4e8e **
+          2025-07-25T13:35:15.234729Z The archive was not found. The server returned status 404.
+          2025-07-25T13:35:16.234729Z Compiling frontend assets
+          2025-07-25T13:35:45.234729Z gitlab:assets:fix_urls finished
+        LOG
+      end
+
+      it 'extracts package registry miss events without crashing' do
+        expect { described_class.extract_cache_events(log_content) }.not_to raise_error
+
+        events = described_class.extract_cache_events(log_content)
+
+        expect(events.size).to eq(1)
+        event = events.first
+        expect(event[:cache_key]).to eq('assets-package-16ac23511b7a')
+        expect(event[:cache_type]).to eq('assets-package')
+        expect(event[:cache_operation]).to eq('pull')
+        expect(event[:cache_result]).to eq('miss')
+      end
+    end
+
     context 'with standard cache operations' do
       let(:log_content) do
         <<~LOG
@@ -33,7 +57,7 @@ RSpec.describe Tooling::CiAnalytics::CacheLogParser, feature_category: :tooling 
       let(:log_content) do
         <<~LOG
           2025-07-24T14:11:26.953582Z Checking cache for node-modules-debian-bookworm-test-22...
-          2025-07-24T14:11:35.382214Z WARNING: file does not exist
+          2025-07-24T14:11:35.382214Z WARNING: node-modules-debian-bookworm-test-22: not found
           2025-07-24T14:11:46.639408Z Installing Yarn packages
           2025-07-24T14:11:50.334110Z Done in 5.2s.
         LOG
@@ -121,6 +145,32 @@ RSpec.describe Tooling::CiAnalytics::CacheLogParser, feature_category: :tooling 
     let(:events) { [] }
     let(:timestamp) { Time.parse('2025-07-25T13:35:12.734729Z') }
 
+    it 'handles fetching assets pattern' do
+      assets_hash = "16ac23511b7abbf45496caa79ec34f27107a7ba209e6e46750ffd85ca12f4e8e"
+      line = "** Fetching cached assets with assets hash #{assets_hash} **"
+
+      expect { described_class.parse_package_registry_operations(line, timestamp, current_cache, events) }
+        .not_to raise_error
+    end
+
+    it 'handles downloading package pattern' do
+      line = "Downloading archive at https://gitlab.com/api/v4/projects/278964/packages/generic/assets/test-ee-hash/assets-test-ee-hash-v2.tar.gz..."
+      current_cache[:cache_key] = 'test-package'
+
+      described_class.parse_package_registry_operations(line, timestamp, current_cache, events)
+
+      expect(current_cache[:cache_result]).to eq('hit')
+    end
+
+    it 'handles uploading package pattern' do
+      line = "Uploading assets package"
+
+      described_class.parse_package_registry_operations(line, timestamp, current_cache, events)
+
+      expect(events.size).to eq(1)
+      expect(events.first[:cache_operation]).to eq('push')
+    end
+
     it 'handles package not found pattern' do
       line = "The archive was not found. The server returned status 404."
       current_cache[:cache_key] = 'test-package'
@@ -130,15 +180,61 @@ RSpec.describe Tooling::CiAnalytics::CacheLogParser, feature_category: :tooling 
       expect(events.size).to eq(1)
       expect(events.first[:cache_result]).to eq('miss')
     end
+
+    it 'handles package downloaded pattern' do
+      line = "Archive downloaded successfully"
+      current_cache[:cache_key] = 'test-package'
+      current_cache[:cache_result] = 'hit'
+      current_cache[:started_at] = timestamp - 10
+
+      described_class.parse_package_registry_operations(line, timestamp, current_cache, events)
+
+      expect(events.size).to eq(1)
+      expect(events.first[:cache_key]).to eq('test-package')
+    end
+
+    it 'handles package uploaded pattern' do
+      events << {
+        cache_operation: 'push',
+        cache_type: 'assets-package',
+        cache_result: 'creating',
+        started_at: timestamp - 30
+      }
+      line = "Assets package uploaded successfully"
+
+      described_class.parse_package_registry_operations(line, timestamp, current_cache, events)
+
+      expect(events.first[:cache_result]).to eq('created')
+      expect(events.first[:duration]).to eq(30.0)
+    end
+  end
+
+  describe '.handle_downloading_package' do
+    it 'sets cache result to hit when cache key exists' do
+      current_cache = { cache_key: 'test-package' }
+      described_class.handle_downloading_package(current_cache)
+
+      expect(current_cache[:cache_result]).to eq('hit')
+      expect(current_cache[:cache_size_bytes]).to be_nil
+    end
+
+    it 'returns early when no cache key' do
+      current_cache = {}
+      result = described_class.handle_downloading_package(current_cache)
+
+      expect(result).to be_nil
+      expect(current_cache[:cache_result]).to be_nil
+    end
   end
 
   describe '.handle_package_downloaded' do
     let(:timestamp) { Time.now }
     let(:events) { [] }
 
-    it 'processes successful package download as hit' do
+    it 'processes successful package download' do
       current_cache = {
         cache_key: 'test-package',
+        cache_result: 'hit',
         started_at: timestamp - 10
       }
 
@@ -146,7 +242,6 @@ RSpec.describe Tooling::CiAnalytics::CacheLogParser, feature_category: :tooling 
 
       expect(events.size).to eq(1)
       expect(events.first[:cache_key]).to eq('test-package')
-      expect(events.first[:cache_result]).to eq('hit')
       expect(current_cache).to be_empty
     end
 
@@ -157,6 +252,72 @@ RSpec.describe Tooling::CiAnalytics::CacheLogParser, feature_category: :tooling 
 
       expect(result).to be_nil
       expect(events).to be_empty
+    end
+
+    it 'returns early when cache result is not hit' do
+      current_cache = { cache_key: 'test', cache_result: 'miss' }
+
+      result = described_class.handle_package_downloaded(timestamp, current_cache, events)
+
+      expect(result).to be_nil
+      expect(events).to be_empty
+    end
+  end
+
+  describe '.handle_uploading_package' do
+    let(:timestamp) { Time.now }
+    let(:events) { [] }
+
+    it 'creates package upload event' do
+      described_class.handle_uploading_package(timestamp, events)
+
+      expect(events.size).to eq(1)
+      event = events.first
+      expect(event[:cache_key]).to eq('assets-package-upload')
+      expect(event[:cache_type]).to eq('assets-package')
+      expect(event[:cache_operation]).to eq('push')
+      expect(event[:cache_result]).to eq('creating')
+      expect(event[:started_at]).to eq(timestamp)
+    end
+  end
+
+  describe '.handle_package_uploaded' do
+    let(:timestamp) { Time.now }
+    let(:start_time) { timestamp - 60 }
+
+    it 'completes package upload event' do
+      events = [{
+        cache_operation: 'push',
+        cache_type: 'assets-package',
+        cache_result: 'creating',
+        started_at: start_time
+      }]
+
+      described_class.handle_package_uploaded(timestamp, events)
+
+      upload_event = events.first
+      expect(upload_event[:cache_result]).to eq('created')
+      expect(upload_event[:duration]).to eq(60.0)
+      expect(upload_event[:cache_size_bytes]).to be_nil
+    end
+
+    it 'returns early when no upload event found' do
+      events = []
+
+      result = described_class.handle_package_uploaded(timestamp, events)
+
+      expect(result).to be_nil
+    end
+
+    it 'returns early when no matching upload event' do
+      events = [{
+        cache_operation: 'pull', # Different operation
+        cache_type: 'assets-package'
+      }]
+
+      result = described_class.handle_package_uploaded(timestamp, events)
+
+      expect(result).to be_nil
     end
   end
 
@@ -171,11 +332,6 @@ RSpec.describe Tooling::CiAnalytics::CacheLogParser, feature_category: :tooling 
       expect(result).to eq('node-modules')
     end
 
-    it 'identifies assets cache' do
-      result = described_class.infer_cache_type('assets-gitlab-org-gitlab-production')
-      expect(result).to eq('assets')
-    end
-
     it 'identifies go cache from go-pkg' do
       result = described_class.infer_cache_type('go-pkg-debian-bookworm-22')
       expect(result).to eq('go')
@@ -184,6 +340,16 @@ RSpec.describe Tooling::CiAnalytics::CacheLogParser, feature_category: :tooling 
     it 'identifies go cache from gitaly' do
       result = described_class.infer_cache_type('gitaly-binaries-debian-bookworm-22')
       expect(result).to eq('go')
+    end
+
+    it 'identifies assets-package cache' do
+      result = described_class.infer_cache_type('assets-package-425ea29327e8')
+      expect(result).to eq('assets-package')
+    end
+
+    it 'identifies regular assets cache' do
+      result = described_class.infer_cache_type('assets-tmp-debian-bookworm-ruby-3.3.8')
+      expect(result).to eq('assets')
     end
 
     it 'identifies rubocop cache' do
@@ -224,7 +390,7 @@ RSpec.describe Tooling::CiAnalytics::CacheLogParser, feature_category: :tooling 
     end
 
     it 'infers assets compilation for assets' do
-      result = described_class.infer_operation_command('assets')
+      result = described_class.infer_operation_command('assets-test', 'assets')
       expect(result).to eq('assets compilation')
     end
 
@@ -389,7 +555,7 @@ RSpec.describe Tooling::CiAnalytics::CacheLogParser, feature_category: :tooling 
     context 'with cache creation scenario' do
       let(:cache_creation_log) do
         <<~LOG
-          2025-07-24T14:11:26.953582Z WARNING: file does not exist
+          2025-07-24T14:11:26.953582Z WARNING: go-pkg-debian-bookworm-22: not found
           2025-07-24T14:11:27.953582Z Installing Go dependencies...
           2025-07-24T14:13:30.953582Z Creating cache go-pkg-debian-bookworm-22...
           2025-07-24T14:15:45.953582Z Created cache
