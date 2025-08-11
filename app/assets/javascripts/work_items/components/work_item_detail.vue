@@ -239,7 +239,7 @@ export default {
         if (this.workItemId) {
           return data.workItem ?? {};
         }
-        return data.workspace?.workItem ?? {};
+        return data.workspace.workItem ?? {};
       },
       error() {
         if (this.workItem?.id === this.workItemId || this.workItem?.iid === this.workItemIid) {
@@ -577,7 +577,7 @@ export default {
       return !this.isSaving && !this.isAddingNotes && !this.editMode && !this.activeChildItem;
     },
     isDuoWorkflowEnabled() {
-      return this.glFeatures.duoWorkflowInCi;
+      return this.glFeatures.aiDuoAgentIssueToMr;
     },
     projectIdAsNumber() {
       return getIdFromGraphQLId(this.workItemProjectId);
@@ -1165,7 +1165,6 @@ export default {
                       <duo-workflow-action
                         v-if="isDuoWorkflowEnabled"
                         :project-id="projectIdAsNumber"
-                        :project-path="workItemFullPath"
                         :title="__('Generate MR with Duo')"
                         :hover-message="__('Generate merge request with Duo')"
                         :goal="workItem.webUrl"

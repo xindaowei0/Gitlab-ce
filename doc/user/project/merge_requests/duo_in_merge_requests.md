@@ -73,7 +73,7 @@ Data usage: The diff of changes between the source branch's head and the target 
 - Feature flag `ai_review_merge_request` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/190639) in GitLab 18.1.
 - Feature flag `duo_code_review_chat` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/190640) in GitLab 18.1.
 - Generally available in GitLab 18.1.
-- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/524929) to be available on GitLab Duo with self-hosted models in beta in GitLab 18.3.
+- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/524929) to be available on GitLab Duo with self-hosted models in beta in GitLab 18.3
 
 {{< /history >}}
 
@@ -256,7 +256,7 @@ When you've completed your review of a merge request and are ready to [submit yo
 1. When you are ready to submit your review, select **Finish review**.
 1. Select **Add Summary**.
 
-The summary is displayed in the comment box. You can edit and refine the summary before you submit your review.
+The summary is displayed in the comment box. You can edit and refine the summary prior to submitting your review.
 
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i> [Watch an overview](https://www.youtube.com/watch?v=Bx6Zajyuy9k)
 
