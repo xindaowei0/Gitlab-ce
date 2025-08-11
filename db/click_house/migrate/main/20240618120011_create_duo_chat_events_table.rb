@@ -17,7 +17,7 @@ class CreateDuoChatEventsTable < ClickHouse::Migration
 
   def down
     execute <<~SQL
-      DROP TABLE IF EXISTS duo_chat_events
+      DROP VIEW IF EXISTS duo_chat_events
     SQL
   end
 end

@@ -1,7 +1,6 @@
 .with-fixtures-needs:
   needs:
     - "rspec-all frontend_fixture"
-    - "rspec-all frontend_fixture clickhouse"
 
 .with-graphql-schema-dump-needs:
   needs:
@@ -12,10 +11,10 @@
     - .default-retry
     - .default-before_script
     - .assets-compile-cache
+    - .failure_category_after_script
     - .with-ci-node-image
   variables:
     SETUP_DB: "false"
-    USE_BUNDLE_INSTALL: "false" # skip bundle install from default prepare_build script
     WEBPACK_VENDOR_DLL: "true"
     # Disable warnings in browserslist which can break on backports
     # https://github.com/browserslist/browserslist/blob/a287ec6/node.js#L367-L384
@@ -23,7 +22,10 @@
     WEBPACK_COMPILE_LOG_PATH: "tmp/webpack-output.log"
   stage: prepare
   needs:
-    - cache:assets-hash
+    - job: cache:ruby-gems
+      optional: true
+    - job: cache:node-modules
+      optional: true
   script:
     - run_with_custom_exit_code scripts/compile_assets
     - run_with_custom_exit_code scripts/build_assets_image
@@ -45,18 +47,18 @@ compile-production-assets:
     - !reference [.compile-assets-base, before_script]
     - !reference [.buildx-setup, before_script]
   after_script:
-    - !reference [.compile-assets-base, after_script]
     - source scripts/utils.sh
     - echo "GLCI_ASSETS_IMAGE_TAG=$(assets_image_tag)" > $GLCI_ASSETS_TAG_ENV_FILE_PATH
+    - !reference [.failure_category_after_script, after_script]
   artifacts:
     name: webpack-report
     expire_in: 31d
     paths:
       # These assets are used in:
       # - GitLab UI for integration tests: https://gitlab.com/gitlab-org/gitlab-ui/-/blob/e88493b3c855aea30bf60baee692a64606b0eb1e/.storybook/preview-head.pug#L1
+      - cached-assets-hash.txt
       - public/assets/
-      - ${WEBPACK_COMPILE_LOG_PATH}
-      - ${GLCI_GITLAB_ASSETS_HASH_FILE}
+      - "${WEBPACK_COMPILE_LOG_PATH}"
     when: always
     reports:
       dotenv: $GLCI_ASSETS_TAG_ENV_FILE_PATH
@@ -79,32 +81,24 @@ compile-test-assets:
       - "${WEBPACK_COMPILE_LOG_PATH}"
     when: always
 
-build-vite-prod:
-  extends:
-    - .production
-    - .default-retry
-    - .with-ci-node-image
-    - .yarn-cache
-    - .frontend:rules:compile-production-assets
-  stage: prepare
-  needs:
-    - job: cache:node-modules
-      optional: true
-  script:
-    - source scripts/utils.sh
-    - yarn_install_script
-    - yarn vite-prod
-  allow_failure: true
-  artifacts:
-    expire_in: 1h
-    paths:
-      - public/vite-dev/
-
 gdk:compile-test-assets:
   extends:
     - compile-test-assets
-    - .assets-compile-cache-pull
     - .build-images:rules:build-gdk-image
+
+update-assets-compile-production-cache:
+  extends:
+    - compile-production-assets
+    - .assets-compile-cache-push
+    - .shared:rules:update-cache
+  artifacts: {}  # This job's purpose is only to update the cache.
+
+update-assets-compile-test-cache:
+  extends:
+    - compile-test-assets
+    - .assets-compile-cache-push
+    - .shared:rules:update-cache
+  artifacts: {}  # This job's purpose is only to update the cache.
 
 update-storybook-yarn-cache:
   extends:
@@ -150,14 +144,15 @@ retrieve-frontend-fixtures:
   extends:
     - .default-retry
     - .default-before_script
+    - .failure_category_after_script
     - .ruby-cache
+    - .use-pg16
     - .repo-from-artifacts
   stage: fixtures
   needs:
     - "setup-test-env"
     - "retrieve-tests-metadata"
     - "retrieve-frontend-fixtures"
-    - "compile-test-assets"
     # it's ok to wait for the repo artifact as we're waiting for setup-test-env (which takes longer than clone-gitlab-repo) anyway
     - !reference [.repo-from-artifacts, needs]
   variables:
@@ -173,6 +168,7 @@ retrieve-frontend-fixtures:
         exit 0
       fi
     - !reference [.base-script, script]
+    - run_with_custom_exit_code rspec_parallelized_job
   artifacts:
     name: frontend-fixtures
     expire_in: 31d
@@ -187,23 +183,12 @@ retrieve-frontend-fixtures:
 # Builds FOSS fixtures in the FOSS project.
 rspec-all frontend_fixture:
   extends:
-    - .use-pg16
     - .frontend-fixtures-base
     - .frontend:rules:frontend_fixture
-  script:
-    - !reference [.frontend-fixtures-base, script]
-    - run_with_custom_exit_code rspec_parallelized_job "--tag ~click_house"
+  needs:
+    - !reference [.frontend-fixtures-base, needs]
+    - "compile-test-assets"
   parallel: 7
-
-rspec-all frontend_fixture clickhouse:
-  extends:
-    - .use-pg16-clickhouse25
-    - .frontend-fixtures-base
-    - .frontend:rules:frontend_fixture
-  script:
-    - !reference [.clickhouse-setup, script]
-    - !reference [.frontend-fixtures-base, script]
-    - run_with_custom_exit_code rspec_parallelized_job "--tag click_house"
 
 # Uploads EE fixtures in the EE project.
 # Uploads FOSS fixtures in the FOSS project.
@@ -273,6 +258,7 @@ upload-graphql-schema-dump:
     - .default-retry
     - .yarn-cache
     - .with-ci-node-image
+    - .failure_category_after_script
   variables:
     # Disable warnings in browserslist which can break on backports
     # https://github.com/browserslist/browserslist/blob/a287ec6/node.js#L367-L384
@@ -430,7 +416,7 @@ jest predictive:
   script:
     - |
       function jest_predictive() {
-        if [[ -s "$GLCI_PREDICTIVE_CHANGED_FILES_PATH" ]] || [[ -s "$GLCI_PREDICTIVE_MATCHING_JS_FILES_PATH" ]]; then
+        if [[ -s "$RSPEC_CHANGED_FILES_PATH" ]] || [[ -s "$RSPEC_MATCHING_JS_FILES_PATH" ]]; then
           scripts/frontend/jest_ci.js --predictive
         fi
       }
@@ -449,7 +435,7 @@ jest-with-fixtures predictive:
   script:
     - |
       function jest_with_fixtures_predictive() {
-        if [[ -s "$GLCI_PREDICTIVE_CHANGED_FILES_PATH" ]] || [[ -s "$GLCI_PREDICTIVE_MATCHING_JS_FILES_PATH" ]]; then
+        if [[ -s "$RSPEC_CHANGED_FILES_PATH" ]] || [[ -s "$RSPEC_MATCHING_JS_FILES_PATH" ]]; then
           scripts/frontend/jest_ci.js --predictive --fixtures
         fi
       }
@@ -466,7 +452,7 @@ jest vue3 predictive:
   script:
     - |
       function jest_vue3_predictive() {
-        if [[ -s "$GLCI_PREDICTIVE_CHANGED_FILES_PATH" ]] || [[ -s "$GLCI_PREDICTIVE_MATCHING_JS_FILES_PATH" ]]; then
+        if [[ -s "$RSPEC_CHANGED_FILES_PATH" ]] || [[ -s "$RSPEC_MATCHING_JS_FILES_PATH" ]]; then
           scripts/frontend/jest_ci.js --vue3 --predictive
         fi
       }
@@ -483,7 +469,7 @@ jest-with-fixtures vue3 predictive:
   script:
     - |
       function jest_with_fixtures_vue3_predictive() {
-        if [[ -s "$GLCI_PREDICTIVE_CHANGED_FILES_PATH" ]] || [[ -s "$GLCI_PREDICTIVE_MATCHING_JS_FILES_PATH" ]]; then
+        if [[ -s "$RSPEC_CHANGED_FILES_PATH" ]] || [[ -s "$RSPEC_MATCHING_JS_FILES_PATH" ]]; then
           scripts/frontend/jest_ci.js --vue3 --predictive --fixtures;
         fi
       }
@@ -501,7 +487,7 @@ jest vue3 check quarantined predictive:
   script:
     - |
       function jest_vue_check_quarantined_predictive() {
-        if [[ -s "$GLCI_PREDICTIVE_CHANGED_FILES_PATH" ]] || [[ -s "$GLCI_PREDICTIVE_MATCHING_JS_FILES_PATH" ]]; then
+        if [[ -s "$RSPEC_CHANGED_FILES_PATH" ]] || [[ -s "$RSPEC_MATCHING_JS_FILES_PATH" ]]; then
           ./scripts/frontend/check_jest_vue3_quarantine.js
         fi
       }
@@ -531,7 +517,7 @@ jest vue3 check quarantined:
   script:
     - |
       function jest_vue3_check_quarantined() {
-        if [[ -s "$GLCI_PREDICTIVE_CHANGED_FILES_PATH" ]] || [[ -s "$GLCI_PREDICTIVE_MATCHING_JS_FILES_PATH" ]]; then
+        if [[ -s "$RSPEC_CHANGED_FILES_PATH" ]] || [[ -s "$RSPEC_MATCHING_JS_FILES_PATH" ]]; then
           ./scripts/frontend/check_jest_vue3_quarantine.js --all
         fi
       }

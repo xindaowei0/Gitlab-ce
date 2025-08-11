@@ -25,23 +25,19 @@ Gitlab::Database::Partitioning.register_models(
     Ci::JobAnnotation,
     Ci::JobArtifact,
     Ci::JobArtifactReport,
-    Ci::JobDefinition,
-    Ci::JobDefinitionInstance,
-    Ci::JobInput,
     Ci::Pipeline,
+    Ci::PipelineConfig,
     Ci::PipelineVariable,
     Ci::RunnerManagerBuild,
     Ci::Stage,
     Ci::Workloads::Workload,
-    Ci::Workloads::VariableInclusions,
     CommitStatus,
     Gitlab::Database::BackgroundMigration::BatchedJobTransitionLog,
     LooseForeignKeys::DeletedRecord,
     Users::GroupVisit,
     Users::ProjectVisit,
     MergeRequest::CommitsMetadata,
-    WebHookLog,
-    MergeRequests::GeneratedRefCommit
+    WebHookLog
   ])
 
 if Gitlab.ee?
@@ -56,16 +52,9 @@ if Gitlab.ee?
       Ai::CodeSuggestionEvent,
       Ai::DuoChatEvent,
       Ai::TroubleshootJobEvent,
-      Ai::UsageEvent,
       Vulnerabilities::Archive,
       Vulnerabilities::ArchivedRecord,
-      Vulnerabilities::ArchiveExport,
-      Ai::ActiveContext::Code::EnabledNamespace,
-      Ai::ActiveContext::Code::Repository,
-      Ai::KnowledgeGraph::EnabledNamespace,
-      Ai::KnowledgeGraph::Replica,
-      Ai::KnowledgeGraph::Task,
-      Ai::DuoWorkflows::Checkpoint
+      Vulnerabilities::ArchiveExport
     ])
 else
   Gitlab::Database::Partitioning.register_tables(

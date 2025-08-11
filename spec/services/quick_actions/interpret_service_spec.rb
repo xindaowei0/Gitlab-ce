@@ -433,12 +433,6 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
     end
 
     shared_examples 'spend command with valid date' do
-      let(:timezone) { 'Europe/Athens' }
-
-      before do
-        allow(developer).to receive(:timezone).and_return(timezone)
-      end
-
       it 'populates spend time: 1800 with date in date type format' do
         _, updates, _ = service.execute(content, issuable)
 
@@ -446,7 +440,7 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
           category: nil,
           duration: 1800,
           user_id: developer.id,
-          spent_at: Date.parse(date).in_time_zone(timezone).midday
+          spent_at: Date.parse(date).midday
         })
       end
     end
@@ -1524,91 +1518,6 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
 
         it_behaves_like 'label command' do
           let(:issuable) { issue }
-        end
-      end
-    end
-
-    context 'with an archived label' do
-      let(:archived) { create(:label, :archived, project: project, title: 'archived') }
-
-      it_behaves_like 'label command' do
-        let(:content) { %(/label ~"#{inprogress.title}" ~#{bug.title} ~#{archived.title}) }
-        let(:issuable) { issue }
-      end
-
-      it_behaves_like 'label command' do
-        let(:content) { %(/label ~"#{inprogress.title}" ~#{bug.title} ~#{archived.title}) }
-        let(:issuable) { merge_request }
-      end
-
-      it_behaves_like 'relabel command' do
-        let(:content) { %(/relabel ~"#{inprogress.title}" ~#{archived.title}) }
-        let(:issuable) { issue }
-      end
-
-      it_behaves_like 'relabel command' do
-        let(:content) { %(/relabel ~"#{inprogress.title}" ~#{archived.title}) }
-        let(:issuable) { merge_request }
-      end
-
-      context 'with the feature flag :labels_archived disabled' do
-        before do
-          stub_feature_flags(labels_archive: false)
-        end
-
-        shared_examples 'label command with archived label' do
-          it 'fetches label ids and populates add_label_ids if content contains /label' do
-            _, updates, _ = service.execute(content, issuable)
-
-            expect(updates).to match(add_label_ids: contain_exactly(bug.id, inprogress.id, archived.id))
-          end
-
-          it 'returns the label message' do
-            _, _, message = service.execute(content, issuable)
-
-            expect(message).to match %r{Added ~".*" ~".*" ~".*" labels.}
-            expect(message).to include(bug.to_reference(format: :name))
-            expect(message).to include(inprogress.to_reference(format: :name))
-            expect(message).to include(archived.to_reference(format: :name))
-          end
-        end
-
-        shared_examples 'relabel command with archived label' do
-          it 'populates label_ids: [] if content contains /relabel' do
-            issuable.update!(label_ids: [bug.id])
-            _, updates, _ = service.execute(content, issuable)
-
-            expect(updates).to match(label_ids: contain_exactly(inprogress.id, archived.id))
-          end
-
-          it 'returns the relabel message' do
-            issuable.update!(label_ids: [bug.id])
-            _, _, message = service.execute(content, issuable)
-
-            expect(message).to match %r{Replaced all labels with ~".*" ~".*" labels.}
-            expect(message).to include(inprogress.to_reference(format: :name))
-            expect(message).to include(archived.to_reference(format: :name))
-          end
-        end
-
-        it_behaves_like 'label command with archived label' do
-          let(:content) { %(/label ~"#{inprogress.title}" ~#{bug.title} ~#{archived.title}) }
-          let(:issuable) { issue }
-        end
-
-        it_behaves_like 'label command with archived label' do
-          let(:content) { %(/label ~"#{inprogress.title}" ~#{bug.title} ~#{archived.title}) }
-          let(:issuable) { merge_request }
-        end
-
-        it_behaves_like 'relabel command with archived label' do
-          let(:content) { %(/relabel ~"#{inprogress.title}" ~#{archived.title}) }
-          let(:issuable) { issue }
-        end
-
-        it_behaves_like 'relabel command with archived label' do
-          let(:content) { %(/relabel ~"#{inprogress.title}" ~#{archived.title}) }
-          let(:issuable) { merge_request }
         end
       end
     end
@@ -3500,17 +3409,6 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
               expect(message).to eq("Cannot assign a confidential parent item to a non-confidential child item. Make " \
                 "the child item confidential and try again.")
               expect(task_work_item.reload.work_item_parent).to be_nil
-            end
-          end
-
-          context 'when the child will become confidential, and the parent is confidential' do
-            let_it_be(:confidential_parent) { create(:work_item, :issue, :confidential, project: project) }
-            let(:content) { "/confidential\n/set_parent #{confidential_parent.to_reference(project)}" }
-
-            it 'sets correct update params' do
-              _, updates, _ = service.execute(content, task_work_item)
-
-              expect(updates).to eq({ set_parent: confidential_parent, confidential: true })
             end
           end
 

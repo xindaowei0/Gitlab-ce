@@ -20,8 +20,6 @@ module PreferencesHelper
     validate_dashboard_choices!(dashboards)
     dashboards -= excluded_dashboard_choices
 
-    dashboards -= ['homepage'] unless Feature.enabled?(:personal_homepage, current_user)
-
     dashboards.map do |key|
       {
         # Use `fetch` so `KeyError` gets raised when a key is missing
@@ -45,8 +43,7 @@ module PreferencesHelper
       todos: _("Your To-Do List"),
       issues: _("Assigned issues"),
       merge_requests: _("Assigned merge requests"),
-      operations: _("Operations Dashboard"),
-      homepage: _("Personal homepage")
+      operations: _("Operations Dashboard")
     }.compact.with_indifferent_access.freeze
   end
 
@@ -83,10 +80,6 @@ module PreferencesHelper
     @user_color_mode ||= Gitlab::ColorModes.for_user(current_user).css_class
   end
 
-  def user_application_light_mode?
-    user_application_color_mode == 'gl-light'
-  end
-
   def user_application_dark_mode?
     user_application_color_mode == 'gl-dark'
   end
@@ -101,14 +94,6 @@ module PreferencesHelper
 
   def user_color_scheme
     Gitlab::ColorSchemes.for_user(current_user).css_class
-  end
-
-  def user_light_color_scheme
-    Gitlab::ColorSchemes.light_for_user(current_user).css_class
-  end
-
-  def user_dark_color_scheme
-    Gitlab::ColorSchemes.dark_for_user(current_user).css_class
   end
 
   def user_tab_width
@@ -178,7 +163,7 @@ module PreferencesHelper
   private
 
   def extensions_marketplace_view
-    return unless WebIde::ExtensionMarketplace.feature_enabled_from_application_settings?
+    return unless WebIde::ExtensionMarketplace.feature_enabled?(user: current_user)
 
     build_extensions_marketplace_view(
       title: s_("Preferences|Web IDE"),

@@ -155,27 +155,14 @@ RSpec.describe Projects::JobsController, :clean_gitlab_redis_shared_state, featu
       end
 
       context 'when the job is a bridge' do
-        context 'with a downstream pipeline' do
-          let!(:downstream_pipeline) { create(:ci_pipeline, child_of: pipeline) }
-          let(:job) { downstream_pipeline.source_job }
+        let!(:downstream_pipeline) { create(:ci_pipeline, child_of: pipeline) }
+        let(:job) { downstream_pipeline.source_job }
 
-          it 'redirects to the downstream pipeline page' do
-            get_show(id: job.id)
+        it 'redirects to the downstream pipeline page' do
+          get_show(id: job.id)
 
-            expect(response).to have_gitlab_http_status(:found)
-            expect(response).to redirect_to(namespace_project_pipeline_path(id: downstream_pipeline.id))
-          end
-        end
-
-        context 'without a downstream pipeline' do
-          let(:job) { create(:ci_bridge, pipeline: pipeline) }
-
-          it 'redirects to the job pipeline path' do
-            get_show(id: job.id)
-
-            expect(response).to have_gitlab_http_status(:found)
-            expect(response).to redirect_to(project_pipeline_path(project, pipeline.id))
-          end
+          expect(response).to have_gitlab_http_status(:found)
+          expect(response).to redirect_to(namespace_project_pipeline_path(id: downstream_pipeline.id))
         end
       end
     end
@@ -391,7 +378,7 @@ RSpec.describe Projects::JobsController, :clean_gitlab_redis_shared_state, featu
             sign_in(user)
           end
 
-          it 'returns job' do
+          it 'user can edit runner' do
             get_show_json
 
             expect(response).to have_gitlab_http_status(:ok)
@@ -410,12 +397,12 @@ RSpec.describe Projects::JobsController, :clean_gitlab_redis_shared_state, featu
             sign_in(user)
           end
 
-          it 'returns job' do
+          it 'user can not edit runner' do
             get_show_json
 
             expect(response).to have_gitlab_http_status(:ok)
             expect(response).to match_response_schema('job/job_details')
-            expect(json_response['runner']).to have_key('edit_path')
+            expect(json_response['runner']).not_to have_key('edit_path')
           end
         end
 
@@ -428,12 +415,12 @@ RSpec.describe Projects::JobsController, :clean_gitlab_redis_shared_state, featu
             sign_in(user)
           end
 
-          it 'returns job' do
+          it 'user can not edit runner' do
             get_show_json
 
             expect(response).to have_gitlab_http_status(:ok)
             expect(response).to match_response_schema('job/job_details')
-            expect(json_response['runner']).to have_key('edit_path')
+            expect(json_response['runner']).not_to have_key('edit_path')
           end
         end
       end

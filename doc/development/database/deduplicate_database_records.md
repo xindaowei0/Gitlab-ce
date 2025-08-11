@@ -1,7 +1,7 @@
 ---
 stage: Data Access
 group: Database
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Deduplicate database records in a database table
 ---
 
@@ -83,7 +83,6 @@ def up
       .group(:project_id, :title)
       .having('COUNT(*) > 1')
       .pluck(:project_id, :title)
-    next if duplicates.empty?
 
     value_list = Arel::Nodes::ValuesList.new(duplicates).to_sql
 

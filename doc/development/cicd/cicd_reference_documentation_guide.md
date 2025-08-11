@@ -1,7 +1,7 @@
 ---
 stage: Verify
 group: Pipeline Authoring
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Documenting pipeline configuration keywords
 ---
 
@@ -45,8 +45,6 @@ Each keyword entry in the reference:
 - (Optional) Can also include the following sections when needed:
   - [Additional details](#additional-details)
   - [Related topics](#related-topics)
-
-- Must use a horizontal divider (`---`) to separate keyword entries.
 
 The keyword name must always be in backticks without a final `:`, like `artifacts`, not `artifacts:`.
 If it is a subkey of another keyword, write out all the subkeys to the "parent" key the first time it

@@ -78,6 +78,7 @@ The protected branch displays in the list of protected branches.
 
 {{< history >}}
 
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/106532) in GitLab 15.9 [with a flag](../../../../administration/feature_flags.md) named `group_protected_branches`. Disabled by default.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/500250) in GitLab 17.6. Feature flag `group_protected_branches` removed.
 
 {{< /history >}}
@@ -96,7 +97,7 @@ To protect a branch for all the projects in a group:
 1. Select **Settings > Repository**.
 1. Expand **Protected branches**.
 1. Select **Add protected branch**.
-1. In the **Branch** text box, type the branch name or a [wildcard](#use-wildcard-rules) (`*`).
+1. In the **Branch** text box, type the branch name or a wildcard.
    Branch names and wildcards [are case-sensitive](_index.md#name-your-branch).
 1. From the **Allowed to merge** list, select a role that can merge into this branch.
 1. From the **Allowed to push and merge** list, select a role that can push to this branch.
@@ -112,7 +113,7 @@ in the **Admin** area.
 ## Use wildcard rules
 
 When using wildcards, multiple rules can apply to a single branch.
-If more than one rule applies to a branch, the most permissive rule controls
+If more than one rule applies to a branch, the _most permissive_ rule controls
 how the branch behaves. For merge controls to work properly, set
 **Allowed to push and merge** to a broader set of users than **Allowed to merge**.
 
@@ -126,7 +127,7 @@ To protect multiple branches at the same time:
 1. Select **Settings > Repository**.
 1. Expand **Protected branches**.
 1. Select **Add protected branch**.
-1. From the **Branch** dropdown list, type the branch name and a wildcard (`*`).
+1. From the **Branch** dropdown list, type the branch name and a wildcard.
    Branch names and wildcards [are case-sensitive](_index.md#name-your-branch). For example:
 
    | Wildcard protected branch | Matching branches                                      |
@@ -225,13 +226,13 @@ graph TD
 
 In this example:
 
-- Parent group X (`group-x`) owns Project A.
-- Parent group X also contains a subgroup, Subgroup Y. (`group-x/subgroup-y`)
-- Project A is shared with Subgroup Y.
+- **Parent group X** (`group-x`) owns **Project A**.
+- **Parent group X** also contains a subgroup, **Subgroup Y**. (`group-x/subgroup-y`)
+- **Project A** is shared with **Subgroup Y**.
 
 The eligible groups for protected branch permissions are:
 
-- Project A: Both Group X and Subgroup Y, because Project A is shared with Subgroup Y.
+- **Project A**: Both **Group X** and **Subgroup Y**, because **Project A** is shared with **Subgroup Y**.
 
 #### Share projects with groups
 
@@ -251,7 +252,7 @@ graph LR
     F -.-> |Add Subgroup Y<br/> to protected branch settings| J[Settings will not<br/>take effect] -.-> B
 ```
 
-To grant access to Subgroup Y members for Project A, you must share the project with
+To grant access to **Subgroup Y** members for **Project A**, you must share the project with
 the subgroup. Adding the subgroup directly to the protected branch settings is not effective
 and isn't applicable to subgroup members.
 
@@ -329,7 +330,7 @@ Members who can push to this branch can now also force push.
 {{< /details >}}
 
 For a protected branch, you can require at least one approval by a [Code Owner](../../codeowners/_index.md).
-If a branch is protected by multiple rules, code owner approval is required if any of
+If a branch is protected by multiple rules, code owner approval is required if _any_ of
 the applicable rules have **Required approval from code owners** enabled.
 
 To protect a new branch and enable Code Owner's approval:
@@ -374,9 +375,9 @@ Thus, they can skip merge request approval rules, Code Owners included.
 The permission to merge or push to protected branches defines
 whether or not a user can run CI/CD pipelines and execute actions on jobs.
 
-Merge request pipelines run on the source branch or a merge request reference based on the source branch. A pipeline isn't created if the user doesn't have permission to merge or push to the source branch.
-
-When a merge request is between protected branches, [protected variables and runners are available to the pipeline](../../../../ci/pipelines/merge_request_pipelines.md#control-access-to-protected-variables-and-runners) if the user has permission to update both the source and target branches.
+Because [merge request pipelines](../../../../ci/pipelines/merge_request_pipelines.md) run on the source
+branch, a pipeline isn't created if the user opening a merge request does not have permission to merge
+or push to the source branch.
 
 See [Security on protected branches](../../../../ci/pipelines/_index.md#pipeline-security-on-protected-branches)
 for details about the pipelines security model.

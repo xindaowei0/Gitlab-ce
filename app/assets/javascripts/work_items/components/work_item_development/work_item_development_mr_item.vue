@@ -3,6 +3,8 @@ import {
   GlLink,
   GlIcon,
   GlAvatarsInline,
+  GlAvatarLink,
+  GlAvatar,
   GlTooltipDirective,
   GlDisclosureDropdown,
   GlDisclosureDropdownItem,
@@ -11,20 +13,19 @@ import {
 import ItemMilestone from '~/issuable/components/issue_milestone.vue';
 import TooltipOnTruncate from '~/vue_shared/directives/tooltip_on_truncate';
 import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
-import UserLinkWithTooltip from '~/vue_shared/components/user_link_with_tooltip.vue';
 import { __, s__, sprintf } from '~/locale';
 import toast from '~/vue_shared/plugins/global_toast';
 import { STATUS_CLOSED, STATUS_MERGED } from '~/issues/constants';
-import { localeDateFormat, newDate } from '~/lib/utils/datetime_utility';
 
 export default {
   components: {
     GlLink,
     GlIcon,
     GlAvatarsInline,
+    GlAvatarLink,
+    GlAvatar,
     ItemMilestone,
     CiIcon,
-    UserLinkWithTooltip,
     GlDisclosureDropdown,
     GlDisclosureDropdownItem,
     GlBadge,
@@ -105,10 +106,6 @@ export default {
     iconTooltip() {
       return __('Merge request');
     },
-    badgeTooltip() {
-      const tooltipTime = this.isMRMerged ? this.itemContent.mergedAt : this.itemContent.closedAt;
-      return localeDateFormat.asDateTimeFull.format(newDate(tooltipTime));
-    },
   },
   methods: {
     copyToClipboard(text, message) {
@@ -170,12 +167,7 @@ export default {
             <div
               class="item-assignees order-md-2 gl-flex gl-shrink-0 gl-items-center gl-gap-3 gl-self-end"
             >
-              <gl-badge
-                v-if="isMergedOrClosed"
-                v-gl-tooltip
-                :variant="stateBadgeVariant"
-                :title="badgeTooltip"
-              >
+              <gl-badge v-if="isMergedOrClosed" :variant="stateBadgeVariant">
                 {{ stateBadgeLabel }}
               </gl-badge>
               <ci-icon v-if="detailedStatus" :status="detailedStatus" />
@@ -189,7 +181,9 @@ export default {
                 :badge-sr-only-text="assigneesCollapsedTooltip"
               >
                 <template #avatar="{ avatar }">
-                  <user-link-with-tooltip :label="s__('WorkItem|Assignee')" :avatar="avatar" />
+                  <gl-avatar-link v-gl-tooltip :href="avatar.webUrl" :title="avatar.name">
+                    <gl-avatar :alt="avatar.name" :src="avatar.avatarUrl" :size="16" />
+                  </gl-avatar-link>
                 </template>
               </gl-avatars-inline>
             </div>

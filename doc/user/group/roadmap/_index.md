@@ -3,7 +3,6 @@ stage: Plan
 group: Product Planning
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Roadmap
-description: Epic progress, timelines, milestones, and goals.
 ---
 
 {{< details >}}
@@ -51,7 +50,7 @@ milestone bar or title, a popover appears with its title, start date, and due
 date. You can also select the chevron ({{< icon name="chevron-down" >}}) next to the **Milestones**
 heading to toggle the list of the milestone bars.
 
-![The roadmap view with epics and milestones.](img/roadmap_view_v14_3.png)
+![roadmap view](img/roadmap_view_v14_3.png)
 
 From an epic, you can also [view the roadmap filtered to this epic's descendants](../epics/_index.md#roadmap-in-epics).
 

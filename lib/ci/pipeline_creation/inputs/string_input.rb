@@ -32,7 +32,7 @@ module Ci
         override :validate_options
         def validate_options(value)
           return unless options && value
-          return if options.map(&:to_s).include?(value)
+          return if options.include?(value)
 
           error("`#{value}` cannot be used because it is not in the list of allowed options")
         end
@@ -45,7 +45,7 @@ module Ci
 
           safe_regex = ::Gitlab::UntrustedRegexp.new(regex)
 
-          return if safe_regex.match?(value, allow_empty_string: true)
+          return if safe_regex.match?(value)
 
           error("#{default ? 'default' : 'provided'} value does not match required RegEx pattern")
         rescue RegexpError

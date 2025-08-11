@@ -102,8 +102,7 @@ export default class GroupsStore {
       memberCount: rawGroupItem.number_users_with_delimiter,
       starCount: rawGroupItem.star_count,
       updatedAt: rawGroupItem.updated_at,
-      markedForDeletion: rawGroupItem.marked_for_deletion,
-      isSelfDeletionInProgress: rawGroupItem.is_self_deletion_in_progress,
+      pendingRemoval: rawGroupItem.marked_for_deletion,
       microdata: this.showSchemaMarkup ? getGroupItemMicrodata(rawGroupItem) : {},
       lastActivityAt: rawGroupItem.last_activity_at
         ? rawGroupItem.last_activity_at

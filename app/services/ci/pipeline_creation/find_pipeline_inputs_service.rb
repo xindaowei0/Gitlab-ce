@@ -21,7 +21,7 @@ module Ci
         end
 
         if !project.repository.branch_or_tag?(ref) || sha.blank?
-          return error_response(s_('Pipelines|The branch or tag does not exist'))
+          return error_response(s_('Pipelines|Can only run new pipelines for an existing branch or tag'))
         end
 
         # The project config may not exist if the project is using a policy.
@@ -34,8 +34,7 @@ module Ci
         # but inside the included file.
         if project_config.internal_include_prepended?
           # We need to read the uninterpolated YAML of the included file.
-          yaml_context = ::Gitlab::Ci::Config::Yaml::Context.new
-          yaml_content = ::Gitlab::Ci::Config::Yaml.load!(project_config.content, yaml_context)
+          yaml_content = ::Gitlab::Ci::Config::Yaml.load!(project_config.content)
           yaml_result = yaml_result_of_internal_include(yaml_content)
           return error_response(s_('Pipelines|Invalid YAML syntax')) unless yaml_result&.valid?
 
