@@ -7127,6 +7127,9 @@ msgstr ""
 msgid "AmazonQ|GitLab Duo with Amazon Q"
 msgstr ""
 
+msgid "AmazonQ|GitLab Duo with Amazon Q - Trial ends on %{formatted_date}"
+msgstr ""
+
 msgid "AmazonQ|GitLab Duo with Amazon Q has been successfully disconnected"
 msgstr ""
 
@@ -7245,6 +7248,9 @@ msgid "AmazonQ|When you save, Amazon Q will be turned off for all subgroups, and
 msgstr ""
 
 msgid "AmazonQ|Within your AWS account, create an IAM role for Amazon Q and the relevant identity provider. %{helpStart}Learn how to create an IAM role%{helpEnd}."
+msgstr ""
+
+msgid "AmazonQ|Your trial of GitLab Duo with Amazon Q has ended"
 msgstr ""
 
 msgid "AmazonQ|dev"
