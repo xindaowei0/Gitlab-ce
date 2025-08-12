@@ -108,7 +108,6 @@ $solarized-dark-il: #2aa198;
   --diff-expansion-background-color: #{lighten($solarized-dark-pre-bg, 10%)};
 
   --code-background: #{$solarized-dark-pre-bg};
-  --code-empty-background: #{darken($solarized-dark-pre-bg, 1.5%)};
 
   --code-line-number-background-color: #{$solarized-dark-line-bg};
   --code-line-number-color: #{$solarized-dark-line-color};
@@ -445,5 +444,3 @@ $solarized-dark-il: #2aa198;
   .vi { color: $solarized-dark-vi; } /* Name.Variable.Instance */
   .il { color: $solarized-dark-il; } /* Literal.Number.Integer.Long */
 }
-
-@include merge-conflicts-syntax-highlight-theme('solarized-dark');

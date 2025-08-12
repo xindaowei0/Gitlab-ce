@@ -4,14 +4,11 @@ module API
   class Groups < ::API::Base
     include PaginationParams
     include Helpers::CustomAttributes
-    include APIGuard
 
     before do
       authenticate_non_get!
       set_current_organization
     end
-
-    allow_access_with_scope :ai_workflows, if: ->(request) { request.get? || request.head? }
 
     helpers Helpers::GroupsHelpers
 
@@ -79,7 +76,7 @@ module API
       def authorized_params?(group, params)
         return true if can?(current_user, :admin_group, group)
 
-        can?(current_user, :admin_runners, group) &&
+        can?(current_user, :admin_runner, group) &&
           params.keys == [:shared_runners_setting]
       end
 
@@ -340,7 +337,7 @@ module API
         group.preload_shared_group_links
 
         mark_throttle! :update_namespace_name, scope: group if params.key?(:name) && params[:name].present?
-        authorize_any! [:admin_group, :admin_runners], group
+        authorize_any! [:admin_group, :admin_runner], group
 
         group.remove_avatar! if params.key?(:avatar) && params[:avatar].nil?
 
