@@ -7,13 +7,6 @@ ai_conversation_messages:
   - table: ai_conversation_threads
     column: thread_id
     on_delete: async_delete
-ai_flow_triggers:
-  - table: users
-    column: user_id
-    on_delete: async_nullify
-  - table: projects
-    column: project_id
-    on_delete: async_delete
 analyzer_namespace_statuses:
   - table: namespaces
     column: namespace_id
@@ -526,10 +519,6 @@ p_ci_job_artifacts:
   - table: projects
     column: project_id
     on_delete: async_delete
-p_ci_job_definition_instances:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
 p_ci_job_definitions:
   - table: projects
     column: project_id
@@ -562,13 +551,6 @@ p_ci_runner_machine_builds:
 p_ci_stages:
   - table: projects
     column: project_id
-    on_delete: async_delete
-p_ci_workload_variable_inclusions:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-  - table: p_ci_workloads
-    column: workload_id
     on_delete: async_delete
 p_ci_workloads:
   - table: projects
@@ -627,10 +609,6 @@ project_security_statistics:
     column: project_id
     on_delete: async_delete
 project_states:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-project_to_security_attributes:
   - table: projects
     column: project_id
     on_delete: async_delete
@@ -702,10 +680,6 @@ security_categories:
   - table: namespaces
     column: namespace_id
     on_delete: async_delete
-security_finding_token_statuses:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
 security_inventory_filters:
   - table: projects
     column: project_id
@@ -720,6 +694,10 @@ security_scans:
 security_trainings:
   - table: projects
     column: project_id
+    on_delete: async_delete
+sent_notifications_7abbf02cb6:
+  - table: namespaces
+    column: namespace_id
     on_delete: async_delete
 snippets:
   - table: organizations

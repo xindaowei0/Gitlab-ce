@@ -155,8 +155,6 @@ label:
 - priorities
 - epic_board_labels
 - epic_lists
-- group
-- organization
 milestone:
 - group
 - project
@@ -289,8 +287,6 @@ merge_requests:
 - running_scan_result_policy_violations
 - failed_scan_result_policy_violations
 - approval_metrics
-- approval_policy_merge_request_bypass_events
-- generated_ref_commits
 external_pull_requests:
 - project
 merge_request_diff:
@@ -304,10 +300,6 @@ merge_request_diff_commits:
 - commit_author
 - committer
 - merge_request_commits_metadata
-merge_request_commits_metadata:
-- commit_author
-- committer
-- merge_request_diff_commits
 merge_request_diff_detail:
 - merge_request_diff
 merge_request_diff_files:
@@ -476,8 +468,6 @@ builds:
 - job_artifacts_cyclonedx
 - job_artifacts_requirements_v2
 - job_artifacts_repository_xray
-- job_definition
-- job_definition_instance
 - runner_manager
 - runner_manager_build
 - runner_session
@@ -503,8 +493,6 @@ bridges:
 - pipeline
 - auto_canceled_by
 - ci_stage
-- job_definition
-- job_definition_instance
 - needs
 - resource
 - sourced_pipeline
@@ -590,7 +578,6 @@ container_repositories:
 - project
 - name
 project:
-- ai_flow_triggers
 - instance_runner_monthly_usages
 - hosted_runner_monthly_usages
 - catalog_resource

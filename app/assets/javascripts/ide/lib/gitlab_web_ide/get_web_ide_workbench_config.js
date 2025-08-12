@@ -46,10 +46,7 @@ export const getWebIDEWorkbenchConfig = async () => {
 
     const workbenchBaseUrl = await buildWorkbenchUrl();
 
-    await pingWorkbench({
-      el: document.body,
-      config: { workbenchBaseUrl, gitlabUrl: getGitLabUrl() },
-    });
+    await pingWorkbench({ el: document.body, config: { workbenchBaseUrl } });
 
     return {
       workbenchBaseUrl,

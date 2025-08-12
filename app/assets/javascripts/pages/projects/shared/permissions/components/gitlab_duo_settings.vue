@@ -61,7 +61,7 @@ export default {
     return {
       autoReviewEnabled: this.amazonQAutoReviewEnabled,
       duoEnabled: this.duoFeaturesEnabled,
-      exclusionRules: this.duoContextExclusionSettings?.exclusionRules || [],
+      exclusionRules: this.duoContextExclusionSettings?.exclusion_rules || [],
     };
   },
   computed: {
@@ -172,7 +172,6 @@ export default {
 
     <exclusion-settings
       v-if="shouldShowExclusionSettings"
-      class="gl-mt-6"
       :exclusion-rules="exclusionRules"
       @update="handleExclusionRulesUpdate"
     />

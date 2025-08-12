@@ -22,12 +22,7 @@ export default {
     VisibilityChangeDetector,
   },
   mixins: [timeagoMixin, InternalEvents.mixin()],
-  inject: [
-    'duoCodeReviewBotUsername',
-    'mergeRequestsReviewRequestedTitle',
-    'mergeRequestsYourMergeRequestsTitle',
-  ],
-
+  inject: ['duoCodeReviewBotUsername'],
   props: {
     reviewRequestedPath: {
       type: String,
@@ -122,7 +117,7 @@ export default {
           :href="reviewRequestedPath"
           @click="handleReviewRequestedClick"
         >
-          {{ mergeRequestsReviewRequestedTitle }}
+          {{ __('Review requested') }}
           <gl-badge data-testid="review-requested-count">{{ reviewRequestedCount }}</gl-badge>
           <span
             v-if="reviewRequestedLastUpdatedAt"
@@ -139,7 +134,7 @@ export default {
           :href="assignedToYouPath"
           @click="handleAssignedClick"
         >
-          {{ mergeRequestsYourMergeRequestsTitle }}
+          {{ __('Assigned to you') }}
           <gl-badge data-testid="assigned-count">{{ assignedCount }}</gl-badge>
           <span
             v-if="assignedLastUpdatedAt"

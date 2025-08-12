@@ -1,9 +1,8 @@
 ---
-stage: none
-group: unassigned
+stage: Create
+group: Import
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Project integrations
-description: "User documentation for project and group integrations. Includes a list of available integrations."
 ---
 
 {{< details >}}

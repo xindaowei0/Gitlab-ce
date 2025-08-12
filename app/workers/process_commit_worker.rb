@@ -11,9 +11,8 @@ class ProcessCommitWorker
   include ApplicationWorker
 
   MAX_TIME_TRACKING_REFERENCES = 5
-  DEFER_ON_HEALTH_DELAY = 5.seconds
 
-  data_consistency :sticky
+  data_consistency :sticky, feature_flag: :process_commit_worker_sticky
 
   sidekiq_options retry: 3
 
@@ -22,17 +21,9 @@ class ProcessCommitWorker
   weight 3
   idempotent!
   loggable_arguments 2, 3
-  deduplicate :until_executed
+  deduplicate :until_executed, feature_flag: :deduplicate_process_commit_worker
 
   concurrency_limit -> { 1000 }
-
-  defer_on_database_health_signal :gitlab_main, [:notes], DEFER_ON_HEALTH_DELAY
-
-  def self.defer_on_database_health_signal?(job_args: [])
-    return false if job_args.empty?
-
-    Feature.enabled?(:process_commit_worker_deferred, Project.actor_from_id(job_args[0]))
-  end
 
   # project_id - The ID of the project this commit belongs to.
   # user_id - The ID of the user that pushed the commit.
@@ -51,14 +42,8 @@ class ProcessCommitWorker
     commit = Commit.build_from_sidekiq_hash(project, commit_hash)
     author = commit.author || user
 
-    closing_user = if Feature.enabled?(:auto_close_issues_stop_using_commit_author, project)
-                     user
-                   else
-                     author
-                   end
-
-    process_commit_message(project, commit, user, closing_user, default)
-    update_issue_metrics(commit, closing_user)
+    process_commit_message(project, commit, user, author, default)
+    update_issue_metrics(commit, author)
   end
 
   private

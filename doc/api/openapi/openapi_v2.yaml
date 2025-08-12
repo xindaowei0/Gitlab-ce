@@ -2418,6 +2418,68 @@ paths:
       tags:
       - groups
       operationId: getApiV4GroupsIdProvisionedUsers
+  "/api/v4/groups/{id}/users":
+    get:
+      description: Get a list of users for the group
+      produces:
+      - application/json
+      parameters:
+      - in: query
+        name: search
+        description: Search users by name, email or username
+        type: string
+        required: false
+      - in: query
+        name: active
+        description: Filters only active users
+        type: boolean
+        default: false
+        required: false
+      - in: query
+        name: include_saml_users
+        description: Return users with a SAML identity in this group
+        type: boolean
+        required: false
+      - in: query
+        name: include_service_accounts
+        description: Return service accounts owned by this group
+        type: boolean
+        required: false
+      - in: query
+        name: page
+        description: Current page number
+        type: integer
+        format: int32
+        default: 1
+        required: false
+        example: 1
+      - in: query
+        name: per_page
+        description: Number of items per page
+        type: integer
+        format: int32
+        default: 20
+        required: false
+        example: 20
+      - in: path
+        name: id
+        type: integer
+        format: int32
+        required: true
+      responses:
+        '200':
+          description: Get a list of users for the group
+          schema:
+            "$ref": "#/definitions/API_Entities_UserPublic"
+        '400':
+          description: Bad request
+        '403':
+          description: Forbidden
+        '404':
+          description: 404 Not Found
+      tags:
+      - groups
+      operationId: getApiV4GroupsIdUsers
   "/api/v4/groups/{id}/ssh_certificates":
     get:
       summary: Get a list of Groups::SshCertificate for a Group.
@@ -44775,7 +44837,7 @@ definitions:
         properties:
           duo_workflow_mcp_enabled:
             type: boolean
-            description: Enable MCP support for Duo Agent Platform
+            description: Enable MCP support for Duo Workflow
     required:
     - name
     - path
@@ -44972,7 +45034,7 @@ definitions:
         properties:
           duo_workflow_mcp_enabled:
             type: boolean
-            description: Enable MCP support for Duo Agent Platform
+            description: Enable MCP support for Duo Workflow
       prevent_sharing_groups_outside_hierarchy:
         type: boolean
         description: Prevent sharing groups within this namespace with any groups
@@ -47718,24 +47780,6 @@ definitions:
         type: boolean
         description: When set to `true`, opens a prefilled form on the Jira instancewhen
           creating a Jira issue from a vulnerability.
-      jira_check_enabled:
-        type: boolean
-        description: Verify Jira issues referenced in commit messages exist before
-          allowing the push.
-      jira_exists_check_enabled:
-        type: boolean
-        description: Verify the Jira issues referenced in commit messages exist in
-          Jira.
-      jira_assignee_check_enabled:
-        type: boolean
-        description: Verify the committer is the assignee of the Jira issues referenced
-          in commit messages.
-      jira_status_check_enabled:
-        type: boolean
-        description: Verify the status of Jira issues referenced in commit messages.
-      jira_allowed_statuses_as_string:
-        type: string
-        description: Comma-separated list of allowed Jira issue statuses.
       commit_events:
         type: boolean
         description: Trigger event when a commit is created or updated.
@@ -54286,24 +54330,6 @@ definitions:
         type: boolean
         description: When set to `true`, opens a prefilled form on the Jira instancewhen
           creating a Jira issue from a vulnerability.
-      jira_check_enabled:
-        type: boolean
-        description: Verify Jira issues referenced in commit messages exist before
-          allowing the push.
-      jira_exists_check_enabled:
-        type: boolean
-        description: Verify the Jira issues referenced in commit messages exist in
-          Jira.
-      jira_assignee_check_enabled:
-        type: boolean
-        description: Verify the committer is the assignee of the Jira issues referenced
-          in commit messages.
-      jira_status_check_enabled:
-        type: boolean
-        description: Verify the status of Jira issues referenced in commit messages.
-      jira_allowed_statuses_as_string:
-        type: string
-        description: Comma-separated list of allowed Jira issue statuses.
       commit_events:
         type: boolean
         description: Trigger event when a commit is created or updated.
@@ -56146,24 +56172,6 @@ definitions:
         type: boolean
         description: When set to `true`, opens a prefilled form on the Jira instancewhen
           creating a Jira issue from a vulnerability.
-      jira_check_enabled:
-        type: boolean
-        description: Verify Jira issues referenced in commit messages exist before
-          allowing the push.
-      jira_exists_check_enabled:
-        type: boolean
-        description: Verify the Jira issues referenced in commit messages exist in
-          Jira.
-      jira_assignee_check_enabled:
-        type: boolean
-        description: Verify the committer is the assignee of the Jira issues referenced
-          in commit messages.
-      jira_status_check_enabled:
-        type: boolean
-        description: Verify the status of Jira issues referenced in commit messages.
-      jira_allowed_statuses_as_string:
-        type: string
-        description: Comma-separated list of allowed Jira issue statuses.
       commit_events:
         type: boolean
         description: Trigger event when a commit is created or updated.

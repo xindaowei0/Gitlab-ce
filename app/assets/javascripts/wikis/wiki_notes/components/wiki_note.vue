@@ -44,26 +44,6 @@ export default {
       required: false,
       default: false,
     },
-    resolvable: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    resolved: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    resolvedBy: {
-      type: Object,
-      required: false,
-      default: () => ({}),
-    },
-    discussionId: {
-      type: String,
-      required: false,
-      default: '',
-    },
   },
   data() {
     return {
@@ -134,16 +114,11 @@ export default {
         },
         noteParent: {
           'gl-rounded-lg gl-border gl-border-section': !this.replyNote,
-          'gl-pl-8 gl-pr-5 -gl-mx-5': this.replyNote,
+          'gl-ml-7': this.replyNote,
           'gl-bg-section gl-ml-8': !this.replyNote,
           'internal-note-bg': this.note.internal,
         },
       };
-    },
-    canResolve() {
-      if (!this.resolvable) return false;
-
-      return this.note.userPermissions?.resolveNote;
     },
   },
   mounted() {
@@ -325,10 +300,6 @@ export default {
             :note-url="note.url"
             :can-award-emoji="canAwardEmoji"
             :access-level="note.maxAccessLevelOfAuthor"
-            :can-resolve="canResolve"
-            :is-resolved="resolved"
-            :resolved-by="resolvedBy"
-            :discussion-id="discussionId"
             @reply="$emit('reply')"
             @edit="toggleEditing(true)"
             @delete="deleteNote"

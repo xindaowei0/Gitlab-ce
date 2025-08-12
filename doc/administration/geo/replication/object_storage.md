@@ -13,11 +13,7 @@ title: Geo with Object storage
 
 {{< /details >}}
 
-{{< history >}}
-
-- Verification of files stored in object storage was [introduced](https://gitlab.com/groups/gitlab-org/-/epics/8056) in GitLab 16.4 [with a flag](../../feature_flags/_index.md) named `geo_object_storage_verification`. Enabled by default.
-
-{{< /history >}}
+> Verification of files stored in object storage was [introduced](https://gitlab.com/groups/gitlab-org/-/epics/8056) in GitLab 16.4 [with a flag](../../feature_flags/_index.md) named `geo_object_storage_verification`. Enabled by default.
 
 Geo can be used in combination with Object Storage (AWS S3, or other compatible object storage).
 
@@ -39,6 +35,8 @@ To have:
 
 - GitLab manage replication, follow [Enabling GitLab replication](#enabling-gitlab-managed-object-storage-replication).
 - Third-party services manage replication, follow [Third-party replication services](#third-party-replication-services).
+
+See [Object storage replication tests](geo_validation_tests.md#object-storage-replication-tests) for comparisons between GitLab-managed replication and third-party replication.
 
 [Read more about using object storage with GitLab](../../object_storage.md).
 

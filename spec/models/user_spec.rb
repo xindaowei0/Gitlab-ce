@@ -281,8 +281,8 @@ RSpec.describe User, feature_category: :user_profile do
 
     describe '#triggers' do
       let_it_be_with_refind(:user) { create(:user) }
-      let_it_be(:expired_trigger) { create(:ci_trigger, expires_at: 5.years.ago, owner: user, project: create(:project, maintainers: [user])) }
-      let_it_be(:valid_trigger) { create(:ci_trigger, expires_at: 1.month.from_now, owner: user, project: create(:project, maintainers: [user])) }
+      let_it_be(:expired_trigger) { create(:ci_trigger, expires_at: 5.years.ago, owner: user) }
+      let_it_be(:valid_trigger) { create(:ci_trigger, expires_at: 1.month.from_now, owner: user) }
 
       it { is_expected.to have_many(:triggers).class_name('Ci::Trigger').with_foreign_key('owner_id') }
 
@@ -2608,7 +2608,7 @@ RSpec.describe User, feature_category: :user_profile do
       it 'returns feed token with instance prefix' do
         user = create(:user)
 
-        expect(user.feed_token).to start_with("#{instance_prefix}-glft-")
+        expect(user.feed_token).to start_with("#{instance_prefix}glft-")
       end
     end
 
@@ -6022,59 +6022,6 @@ RSpec.describe User, feature_category: :user_profile do
             value: project_size
           }
         )
-      end
-    end
-
-    context 'when user has access to many projects' do
-      let_it_be(:projects_with_runners) { [project1, project2, project3] }
-      let_it_be(:runners) { Ci::Runner.belonging_to_project(projects_with_runners.pluck(:id)) } # runners created in parent block
-
-      before_all do
-        projects_with_runners.each { |project| project.add_maintainer(user) }
-      end
-
-      context "when project count within threshold" do
-        before do
-          stub_const("#{described_class.name}::CI_RUNNERS_PROJECT_COUNT_LIMIT", 3)
-        end
-
-        it 'uses the non-batched approach' do
-          expect(Ci::RunnerProject).not_to receive(:existing_project_ids)
-          ci_available_project_runners
-        end
-
-        it 'returns the correct runners' do
-          expect(ci_available_project_runners).to include(runner1, runner2)
-        end
-      end
-
-      context "when project count exceeds threshold" do
-        before do
-          stub_const("#{described_class.name}::CI_RUNNERS_PROJECT_COUNT_LIMIT", 2)
-          stub_const("#{described_class.name}::CI_PROJECT_RUNNERS_BATCH_SIZE", 2)
-        end
-
-        it 'returns only runners for projects that have runners', :aggregate_failures do
-          expect(ci_available_project_runners).to include(*runners)
-          expect(ci_available_project_runners.count).to eq(runners.count)
-        end
-
-        context 'processes the projects in batches' do
-          let(:batch_sizes) { [] }
-
-          before do
-            expect(Ci::RunnerProject).to receive(:existing_project_ids).and_wrap_original do |m, *args|
-              batch_sizes << args.first.size
-              m.call(*args)
-            end.exactly(2)
-          end
-
-          it 'with the correct batch sizes' do
-            ci_available_project_runners
-
-            expect(batch_sizes).to match_array([2, 1])
-          end
-        end
       end
     end
   end
