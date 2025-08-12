@@ -1461,4 +1461,78 @@ describe('GfmAutoComplete', () => {
       });
     });
   });
+
+  describe('commands sorting', () => {
+    let autocomplete;
+    let $textarea;
+    let ajaxSpy;
+
+    const getCommandsItems = () => getAutocompleteDropdownItems('at-view-commands');
+
+    afterEach(() => {
+      autocomplete?.destroy();
+      resetHTMLFixture();
+      ajaxSpy?.mockRestore();
+    });
+
+    it('sorts default suggestions alphabetically when there is no query', async () => {
+      ajaxSpy = jest.spyOn(AjaxCache, 'retrieve').mockReturnValue(
+        Promise.resolve([
+          { name: 'zebra', aliases: [], params: [], description: '' },
+          { name: 'alpha', aliases: [], params: [], description: '' },
+          { name: 'beta', aliases: [], params: [], description: '' },
+        ]),
+      );
+
+      setHTMLFixture('<textarea data-supports-quick-actions="true"></textarea>');
+      autocomplete = new GfmAutoComplete({
+        commands: `${TEST_HOST}/autocomplete_sources/commands`,
+      });
+      $textarea = $('textarea');
+      autocomplete.setup($textarea, { commands: true });
+
+      triggerDropdown($textarea, '/');
+      await waitForPromises();
+
+      const items = getCommandsItems();
+      expect(items).toHaveLength(3);
+      expect(items[0]).toContain('/alpha');
+      expect(items[1]).toContain('/beta');
+      expect(items[2]).toContain('/zebra');
+    });
+
+    it('does not re-sort results when a query is present; preserves source order', async () => {
+      ajaxSpy = jest.spyOn(AjaxCache, 'retrieve').mockReturnValue(
+        Promise.resolve([
+          { name: 'zebra', aliases: [], params: [], description: '' },
+          { name: 'alpha', aliases: [], params: [], description: '' },
+          { name: 'beta', aliases: [], params: [], description: '' },
+        ]),
+      );
+
+      // Stub default at.js sorter to identity so we can assert our code preserves order
+      const defaultSorterSpy = jest
+        .spyOn($.fn.atwho.default.callbacks, 'sorter')
+        .mockImplementation((q, items) => items);
+
+      setHTMLFixture('<textarea data-supports-quick-actions="true"></textarea>');
+      autocomplete = new GfmAutoComplete({
+        commands: `${TEST_HOST}/autocomplete_sources/commands`,
+      });
+      $textarea = $('textarea');
+      autocomplete.setup($textarea, { commands: true });
+
+      // Type a query so our sorter should not alpha sort; with identity default sorter, order should match source
+      triggerDropdown($textarea, '/a');
+      await waitForPromises();
+
+      const items = getCommandsItems();
+      expect(items).toHaveLength(3);
+      expect(items[0]).toContain('/zebra');
+      expect(items[1]).toContain('/alpha');
+      expect(items[2]).toContain('/beta');
+
+      defaultSorterSpy.mockRestore();
+    });
+  });
 });
