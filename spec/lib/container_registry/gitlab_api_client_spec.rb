@@ -964,11 +964,17 @@ RSpec.describe ContainerRegistry::GitlabApiClient, feature_category: :container_
   describe '.statistics' do
     subject { described_class.statistics }
 
-    before do
-      stub_container_registry_config(enabled: true, api_url: registry_api_url, key: 'spec/fixtures/x509_certificate_pk.key')
-    end
+    context 'when the registry is enabled' do
+      before do
+        stub_container_registry_config(enabled: true, api_url: registry_api_url, key: 'spec/fixtures/x509_certificate_pk.key')
+        expect(Auth::ContainerRegistryAuthenticationService).to receive(:statistics_token).and_return(token)
+        expect_next_instance_of(described_class) do |client|
+          expect(client).to receive(:statistics).and_call_original
+        end
+      end
 
-    it_behaves_like 'querying and parsing statistics'
+      it_behaves_like 'querying and parsing statistics'
+    end
 
     context 'when the registry is disabled' do
       before do
