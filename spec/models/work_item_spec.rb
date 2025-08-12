@@ -35,6 +35,11 @@ RSpec.describe WorkItem, feature_category: :portfolio_management do
         .class_name('::WorkItems::ParentLink')
         .with_foreign_key('work_item_parent_id')
     end
+
+    it 'has one `work_item_transitions`' do
+      is_expected.to have_one(:work_item_transitions)
+        .class_name('::WorkItems::Transition')
+    end
   end
 
   describe '.work_item_children_by_relative_position' do
