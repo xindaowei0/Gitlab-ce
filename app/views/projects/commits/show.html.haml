@@ -10,7 +10,11 @@
   = auto_discovery_link_tag(:atom, project_commits_path(@project, @ref, rss_url_options), title: "#{@project.name}:#{@ref} commits")
 
 - if Feature.enabled?(:project_commits_refactor, @project)
-  #js-commit-list{ data: { "project-full-path" => @project.full_path } }
+  #js-commit-list{ data: {
+    "project_full_path" => @project.full_path,
+    "browse_files_path" => path_to_browse_file_or_directory(@project, @ref, @path),
+    "commits_feed_path" => project_commits_path(@project, @id, rss_url_options)
+  } }
 
 - else
   .js-project-commits-show{ 'data-commits-limit' => @limit }
