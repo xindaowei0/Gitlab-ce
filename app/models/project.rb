@@ -578,7 +578,6 @@ class Project < ApplicationRecord
       delegate :separated_caches, :separated_caches=
       delegate :id_token_sub_claim_components, :id_token_sub_claim_components=
       delegate :delete_pipelines_in_seconds, :delete_pipelines_in_seconds=
-      delegate :display_pipeline_variables, :display_pipeline_variables=
     end
   end
 
@@ -3120,6 +3119,14 @@ class Project < ApplicationRecord
     Gitlab::CurrentSettings.max_attachment_size.megabytes.to_i
   end
 
+  def object_pool_params
+    return {} unless !forked? && git_objects_poolable?
+
+    {
+      pool_repository: pool_repository || create_new_pool_repository
+    }
+  end
+
   # Git objects are only poolable when the project is or has:
   # - Hashed storage -> The object pool will have a remote to its members, using relative paths.
   #                     If the repository path changes we would have to update the remote.
@@ -3311,12 +3318,6 @@ class Project < ApplicationRecord
   override :git_garbage_collect_worker_klass
   def git_garbage_collect_worker_klass
     Projects::GitGarbageCollectWorker
-  end
-
-  def ci_display_pipeline_variables?
-    return false unless ci_cd_settings
-
-    ci_cd_settings.display_pipeline_variables?
   end
 
   def ci_forward_deployment_enabled?
@@ -3641,11 +3642,6 @@ class Project < ApplicationRecord
   # Overridden for EE
   def licensed_ai_features_available?
     false
-  end
-
-  # Ensures project has a pool repository without exposing private creation logic
-  def ensure_pool_repository
-    pool_repository || create_new_pool_repository
   end
 
   private

@@ -382,7 +382,7 @@ RSpec.describe Keeps::DeleteOldFeatureFlags, feature_category: :tooling do
     end
   end
 
-  describe '#each_identified_change' do
+  describe '#each_change' do
     before do
       allow(keep).to receive(:can_remove_ff?).and_return(true)
     end
@@ -406,10 +406,7 @@ RSpec.describe Keeps::DeleteOldFeatureFlags, feature_category: :tooling do
         expect(FileUtils).to receive(:rm).with(feature_flag_file)
 
         actual_changes = []
-        keep.each_identified_change do |change|
-          keep.make_change!(change)
-          actual_changes << change
-        end
+        keep.each_change { |change| actual_changes << change }
 
         expect(actual_changes.size).to eq(1)
 
@@ -449,10 +446,7 @@ RSpec.describe Keeps::DeleteOldFeatureFlags, feature_category: :tooling do
         expect(FileUtils).to receive(:rm).with(feature_flag_patch_path)
 
         actual_changes = []
-        keep.each_identified_change do |change|
-          keep.make_change!(change)
-          actual_changes << change
-        end
+        keep.each_change { |change| actual_changes << change }
 
         expect(actual_changes.size).to eq(1)
 
