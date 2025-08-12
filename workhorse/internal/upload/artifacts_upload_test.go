@@ -14,7 +14,7 @@ import (
 	"os"
 	"testing"
 
-	jwt "github.com/golang-jwt/jwt/v5"
+	"github.com/golang-jwt/jwt/v5"
 
 	"gitlab.com/gitlab-org/labkit/log"
 
