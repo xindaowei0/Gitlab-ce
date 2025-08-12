@@ -44,8 +44,6 @@ describe('WorkItemDescriptionRendered', () => {
         workItemType,
         withoutHeadingAnchors,
         enableTruncation,
-      },
-      provide: {
         fullPath: 'full/path',
       },
       stubs: {
@@ -278,6 +276,7 @@ describe('WorkItemDescriptionRendered', () => {
 and more text
 
 and even more`,
+          fullPath: 'full/path',
           hideButton: true,
           isGroup: false,
           namespaceFullName: '',
