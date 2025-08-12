@@ -4,7 +4,7 @@ module Gitlab
   module GithubImport
     module Importer
       class NoteAttachmentsImporter
-        attr_reader :note_text, :project, :client
+        attr_reader :note_text, :project, :client, :web_endpoint
 
         SUPPORTED_RECORD_TYPES = [::Release.name, ::Issue.name, ::MergeRequest.name, ::Note.name].freeze
 
@@ -15,12 +15,14 @@ module Gitlab
           @note_text = note_text
           @project = project
           @client = client
+          @web_endpoint = client.web_endpoint
         end
 
         def execute
-          return unless note_text.has_attachments?
+          attachments = Gitlab::GithubImport::MarkdownText.fetch_attachments(note_text.text, web_endpoint)
+          return if attachments.blank?
 
-          new_text = note_text.attachments.reduce(note_text.text) do |text, attachment|
+          new_text = attachments.reduce(note_text.text) do |text, attachment|
             new_url = gitlab_attachment_link(attachment)
 
             # we need to update video media file links with the correct markdown format
@@ -57,7 +59,7 @@ module Gitlab
         # From: https://github.com/login/test-import-attachments-source/blob/main/example.md
         # To: https://gitlab.com/login/test-import-attachments-target/-/blob/main/example.md
         def convert_project_content_link(attachment_url, import_source)
-          path_without_domain = attachment_url.gsub(::Gitlab::GithubImport::MarkdownText.github_url, '')
+          path_without_domain = attachment_url.gsub(web_endpoint, '')
           path_without_import_source = path_without_domain.gsub(import_source, '').delete_prefix('/')
           path_with_blob_prefix = "/-#{path_without_import_source}"
 
@@ -67,9 +69,15 @@ module Gitlab
         # in: an instance of Gitlab::GithubImport::Markdown::Attachment
         # out: gitlab attachment markdown url
         def download_attachment(attachment)
-          downloader = ::Gitlab::GithubImport::AttachmentsDownloader.new(attachment.url, options: options)
+          downloader = ::Gitlab::GithubImport::AttachmentsDownloader.new(attachment.url, options: options,
+            web_endpoint: web_endpoint)
           file = downloader.perform
+
+          # for ghe imports check on filetype to add ext to video attachments
+          file = update_ghe_video_path(file) unless web_endpoint == ::Octokit::Default.web_endpoint
+
           uploader = UploadService.new(project, file, FileUploader).execute
+
           uploader.to_h[:url]
         end
 
@@ -107,6 +115,21 @@ module Gitlab
           when ::Note.name
             :note
           end
+        end
+
+        def update_ghe_video_path(file)
+          filepath = file.path
+          return file if File.extname(filepath).present?
+
+          mime_type = Marcel::MimeType.for(Pathname.new(filepath))
+          return file unless mime_type.start_with?('video/')
+
+          extension = Mime::Type.lookup(mime_type)&.symbol&.to_s
+          return file if extension.blank?
+
+          new_path = "#{filepath}.#{extension}"
+          FileUtils.mv(filepath, new_path)
+          File.open(new_path, 'rb')
         end
       end
     end

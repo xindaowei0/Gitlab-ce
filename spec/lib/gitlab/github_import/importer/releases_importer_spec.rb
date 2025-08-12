@@ -5,7 +5,7 @@ require 'spec_helper'
 RSpec.describe Gitlab::GithubImport::Importer::ReleasesImporter, feature_category: :importers do
   let_it_be(:project) { create(:project, :with_import_url) }
   let_it_be(:placeholder_user) { create(:user) }
-  let(:client) { double(:client) }
+  let(:client) { instance_double(Gitlab::GithubImport::Client, web_endpoint: 'https://github.com') }
   let(:importer) { described_class.new(project, client) }
   let(:github_release_name) { 'Initial Release' }
   let(:created_at) { Time.new(2017, 1, 1, 12, 00) }

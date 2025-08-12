@@ -52,11 +52,20 @@ module Gitlab
         # Builds a new note using a Hash that was built from a JSON payload.
         def self.from_json_hash(raw_hash)
           hash = Representation.symbolize_hash(raw_hash)
+          web_endpoint = formatted_web_endpoint(hash[:html_url])
 
           hash[:author] &&= Representation::User.from_json_hash(hash[:author])
-          hash[:note] &&= GithubImport::MarkdownText.format(hash[:note])
+          hash[:note] &&= GithubImport::MarkdownText.format(hash[:note], web_endpoint)
 
           new(hash)
+        end
+
+        def self.formatted_web_endpoint(html_url)
+          return unless html_url
+
+          uri = URI.parse(html_url)
+          uri.path = ''
+          uri.to_s
         end
 
         attr_accessor :merge_request

@@ -10,10 +10,23 @@ RSpec.describe Gitlab::GithubImport::AttachmentsDownloader, feature_category: :i
 
   let(:chunk_double) { instance_double(HTTParty::ResponseFragment, code: 200) }
 
+  describe '#initialize' do
+    context 'with GHE web_endpoint' do
+      let(:web_endpoint) { 'https://github.enterprise.com' }
+
+      subject(:downloader) { described_class.new(file_url, web_endpoint: web_endpoint) }
+
+      it 'sets the web_endpoint' do
+        expect(downloader.web_endpoint).to eq(web_endpoint)
+      end
+    end
+  end
+
   describe '#perform' do
     before do
       allow(Gitlab::HTTP).to receive(:perform_request)
         .with(Net::HTTP::Get, file_url, stream_body: true).and_yield(chunk_double)
+      allow(downloader).to receive(:web_endpoint).and_return('https://github.com')
     end
 
     context 'when file valid' do
@@ -184,6 +197,22 @@ RSpec.describe Gitlab::GithubImport::AttachmentsDownloader, feature_category: :i
     it 'removes file with parent folder' do
       downloader.delete
       expect(Dir.exist?(tmp_dir_path)).to eq false
+    end
+  end
+
+  describe '#github_assets_url_regex' do
+    context 'with GHE domain' do
+      let(:web_endpoint) { 'https://github.enterprise.com' }
+      let(:file_url) { "#{web_endpoint}/project/assets/142635249/4b9f9c90-f060-4845-97cf-b24c558bcb11" }
+
+      subject(:downloader) { described_class.new(file_url, web_endpoint: web_endpoint) }
+
+      it 'matches GHE assets URLs' do
+        allow(Gitlab::Auth::OAuth::Provider).to receive(:config_for).with('github').and_return(nil)
+
+        regex = downloader.send(:github_assets_url_regex)
+        expect(file_url).to match(regex)
+      end
     end
   end
 end

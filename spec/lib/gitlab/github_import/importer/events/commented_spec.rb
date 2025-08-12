@@ -8,7 +8,7 @@ RSpec.describe Gitlab::GithubImport::Importer::Events::Commented, feature_catego
   let_it_be(:project) { create(:project, :repository) }
   let_it_be(:user) { create(:user) }
 
-  let(:client) { instance_double('Gitlab::GithubImport::Client') }
+  let(:client) { instance_double('Gitlab::GithubImport::Client', web_endpoint: 'https://github.com') }
   let(:issuable) { create(:issue, project: project) }
 
   let(:issue_event) do
