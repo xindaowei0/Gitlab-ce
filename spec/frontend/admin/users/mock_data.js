@@ -42,13 +42,12 @@ export const paths = {
   unban: '/admin/users/id/unban',
 };
 
-export const createMembershipCountResponse = (data) => ({
+export const createGroupCountResponse = (groupCounts) => ({
   data: {
     users: {
-      nodes: data.map(({ id, groupCount, projectCount }) => ({
+      nodes: groupCounts.map(({ id, groupCount }) => ({
         id: `gid://gitlab/User/${id}`,
         groupCount,
-        projectCount,
         __typename: 'UserCore',
       })),
       __typename: 'UserCoreConnection',
@@ -107,15 +106,26 @@ export const multipleWithExtrasSoloOwnedOrganizations = {
   nodes: range(SOLO_OWNED_ORGANIZATIONS_REQUESTED_COUNT).map((index) => organization(index)),
 };
 
-export const getExpectedFilterTokenConfigs = (accessLevelOptions) => [
-  {
-    title: 'Access level',
-    type: 'access_level',
-    token: GlFilteredSearchToken,
-    operators: OPERATORS_IS,
-    unique: true,
-    options: accessLevelOptions,
-  },
+export const expectedAccessLevelToken = {
+  title: 'Access level',
+  type: 'access_level',
+  token: GlFilteredSearchToken,
+  operators: OPERATORS_IS,
+  unique: true,
+  options: IS_EE
+    ? [
+        { value: 'admins', title: 'Administrator' },
+        { value: 'auditors', title: 'Auditor' },
+        { value: 'external', title: 'External' },
+      ]
+    : [
+        { value: 'admins', title: 'Administrator' },
+        { value: 'external', title: 'External' },
+      ],
+};
+
+export const expectedTokens = [
+  expectedAccessLevelToken,
   {
     title: 'State',
     type: 'state',
@@ -164,9 +174,3 @@ export const getExpectedFilterTokenConfigs = (accessLevelOptions) => [
     options: [{ value: 'ldap_sync', title: 'True' }],
   },
 ];
-
-export const FILTER_TOKEN_CONFIGS = getExpectedFilterTokenConfigs([
-  { value: 'admins', title: 'Administrator' },
-  { value: 'external', title: 'External' },
-]);
-export const STANDARD_TOKEN_CONFIGS = [];

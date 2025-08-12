@@ -4,6 +4,7 @@ Style/RedundantParentheses:
   Exclude:
     - 'app/graphql/resolvers/concerns/caching_array_resolver.rb'
     - 'app/graphql/resolvers/tree_resolver.rb'
+    - 'app/models/ci/build_metadata.rb'
     - 'app/services/lfs/file_transformer.rb'
     - 'app/services/members/invite_service.rb'
     - 'app/services/projects/lfs_pointers/lfs_object_download_list_service.rb'
@@ -14,7 +15,7 @@ Style/RedundantParentheses:
     - 'ee/app/services/concerns/approval_rules/updater.rb'
     - 'ee/app/services/merge_trains/refresh_service.rb'
     - 'ee/lib/ee/gitlab/git_access.rb'
-    - 'ee/lib/gitlab/scim/params_parser.rb'
+    - 'ee/lib/ee/gitlab/scim/params_parser.rb'
     - 'ee/spec/requests/lfs_locks_api_spec.rb'
     - 'lib/api/appearance.rb'
     - 'lib/file_size_validator.rb'

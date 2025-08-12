@@ -5,8 +5,6 @@ require "spec_helper"
 RSpec.shared_examples "expose all link paths fields for the namespace" do
   include GraphqlHelpers
 
-  let(:type_specific_fields) { [] }
-
   specify do
     expected_fields = %i[
       contributionGuidePath
@@ -17,19 +15,13 @@ RSpec.shared_examples "expose all link paths fields for the namespace" do
       register
       reportAbuse
       signIn
-      emailsHelpPagePath
-      markdownHelpPath
-      quickActionsHelpPath
     ]
-
-    expected_fields.push(*type_specific_fields)
 
     if Gitlab.ee?
       expected_fields.push(*%i[
         epicsList
         groupIssues
         labelsFetch
-        issuesSettings
       ])
     end
 
@@ -45,9 +37,6 @@ RSpec.shared_examples "common namespace link paths values" do
     :register | "/users/sign_up?redirect_to_referer=yes"
     :report_abuse | "/-/abuse_reports/add_category"
     :sign_in | "/users/sign_in?redirect_to_referer=yes"
-    :emails_help_page_path | "/help/development/emails.md#email-namespace"
-    :markdown_help_path | "/help/user/markdown.md"
-    :quick_actions_help_path | "/help/user/project/quick_actions.md"
   end
 
   with_them do

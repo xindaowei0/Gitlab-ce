@@ -2,7 +2,7 @@ import TimeAgoTooltip from './time_ago_tooltip.vue';
 
 export default {
   component: TimeAgoTooltip,
-  title: 'vue_shared/time_ago_tooltip',
+  title: 'vue_shared/components/time_ago_tooltip',
 };
 
 const Template = (args, { argTypes }) => ({
@@ -13,7 +13,7 @@ const Template = (args, { argTypes }) => ({
 
 export const Default = Template.bind({});
 Default.args = {
-  time: new Date().getTime() - 60e3 * 60 * 24 * 2,
+  time: '2024-11-18T17:39:57.000+00:00',
   tooltipPlacement: 'top',
   cssClass: '',
   dateTimeFormat: 'asDateTime',

@@ -4,7 +4,14 @@ module RapidDiffs
   module Resource
     extend ActiveSupport::Concern
 
+    def diffs_stream_url(resource, offset = nil, diff_view = nil)
+      return if offset && offset > resource.diffs_for_streaming.diff_files.count
+
+      diffs_stream_resource_url(resource, offset, diff_view)
+    end
+
     def diff_files_metadata
+      return render_404 unless rapid_diffs_enabled?
       return render_404 unless diffs_resource.present?
 
       render json: {
@@ -13,6 +20,7 @@ module RapidDiffs
     end
 
     def diffs_stats
+      return render_404 unless rapid_diffs_enabled?
       return render_404 unless diffs_resource.present?
 
       render json: RapidDiffs::DiffsStatsEntity.represent(
@@ -25,6 +33,7 @@ module RapidDiffs
     end
 
     def diff_file
+      return render_404 unless rapid_diffs_enabled?
       return render_404 unless diffs_resource.present?
 
       old_path = diff_file_params[:old_path]
@@ -49,6 +58,10 @@ module RapidDiffs
 
     private
 
+    def rapid_diffs_enabled?
+      ::Feature.enabled?(:rapid_diffs, current_user, type: :wip)
+    end
+
     def diffs_resource(options = {})
       raise NotImplementedError
     end
@@ -62,6 +75,10 @@ module RapidDiffs
         options[:paths] = [old_path, new_path].compact
         diffs_resource(**options.merge(extra_options)).diff_files.first
       end
+    end
+
+    def diffs_stream_resource_url(resource, offset, diff_view)
+      raise NotImplementedError
     end
 
     # When overridden this mthod should return a path to view diffs in an email-friendly format.

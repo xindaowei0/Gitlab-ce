@@ -1,8 +1,8 @@
 import Vue from 'vue';
 import { GlToast } from '@gitlab/ui';
 import VueApollo from 'vue-apollo';
-import { getApolloProvider } from '~/issues/list/issue_client';
 import { convertObjectPropsToCamelCase, parseBoolean } from '~/lib/utils/common_utils';
+import { apolloProvider } from '~/graphql_shared/issuable_client';
 import { JS_TOGGLE_EXPAND_CLASS, CONTEXT_NAMESPACE_GROUPS } from './constants';
 import createStore from './components/global_search/store';
 import {
@@ -10,7 +10,6 @@ import {
   initSuperSidebarCollapsedState,
 } from './super_sidebar_collapsed_state_manager';
 import SuperSidebar from './components/super_sidebar.vue';
-import SuperTopbar from './components/super_topbar.vue';
 import SuperSidebarToggle from './components/super_sidebar_toggle.vue';
 
 export { initPageBreadcrumbs } from './super_sidebar_breadcrumbs';
@@ -95,7 +94,7 @@ export const getSuperSidebarData = () => {
   };
 };
 
-export const initSuperSidebar = async ({
+export const initSuperSidebar = ({
   el,
   rootPath,
   currentPath,
@@ -126,7 +125,7 @@ export const initSuperSidebar = async ({
   return new Vue({
     el,
     name: 'SuperSidebarRoot',
-    apolloProvider: await getApolloProvider(),
+    apolloProvider,
     provide: {
       rootPath,
       currentPath,
@@ -194,69 +193,6 @@ export const initSuperSidebarToggle = () => {
       // Copy classes from HAML-defined button to ensure same positioning,
       // including JS_TOGGLE_EXPAND_CLASS.
       return h(SuperSidebarToggle, { class: el.className });
-    },
-  });
-};
-
-/**
- * This init function duplicates the args of `initSuperSidebar` for now.
- * TODO: When we clean up the `global_topbar` feature flag, we should remove the unused args from
- * both functions.
- */
-export const initSuperTopbar = async ({
-  rootPath,
-  sidebarData,
-  searchPath,
-  issuesPath,
-  mrPath,
-  autocompletePath,
-  settingsPath,
-  searchContext,
-  projectsPath,
-  groupsPath,
-  projectFilesPath,
-  projectBlobPath,
-  commandPaletteCommands,
-  commandPaletteLinks,
-  contextSwitcherLinks,
-  isImpersonating,
-}) => {
-  const el = document.querySelector('.js-super-topbar');
-  if (!el) return false;
-
-  return new Vue({
-    el,
-    apolloProvider: await getApolloProvider(),
-    provide: {
-      rootPath,
-      isImpersonating,
-
-      commandPaletteCommands,
-      commandPaletteLinks,
-      contextSwitcherLinks,
-      autocompletePath,
-      settingsPath,
-      searchContext,
-      projectFilesPath,
-      projectBlobPath,
-      projectsPath,
-      groupsPath,
-      groupPath: groupsPath,
-    },
-    store: createStore({
-      searchPath,
-      issuesPath,
-      mrPath,
-      autocompletePath,
-      searchContext,
-      search: '',
-    }),
-    render(h) {
-      return h(SuperTopbar, {
-        props: {
-          sidebarData,
-        },
-      });
     },
   });
 };

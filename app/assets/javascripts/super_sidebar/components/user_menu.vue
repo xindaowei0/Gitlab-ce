@@ -10,16 +10,14 @@ import {
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import { s__, __, sprintf } from '~/locale';
 import Tracking from '~/tracking';
+import PersistentUserCallout from '~/persistent_user_callout';
 import { SET_STATUS_MODAL_ID } from '~/set_status_modal/constants';
-import axios from '~/lib/utils/axios_utils';
-import { visitUrl } from '~/lib/utils/url_utility';
-import * as Sentry from '~/sentry/sentry_browser_wrapper';
-import { logError } from '~/lib/logger';
-import { USER_MENU_TRACKING_DEFAULTS, DROPDOWN_Y_OFFSET } from '../constants';
+import { USER_MENU_TRACKING_DEFAULTS, DROPDOWN_Y_OFFSET, IMPERSONATING_OFFSET } from '../constants';
 import UserMenuProfileItem from './user_menu_profile_item.vue';
 
 // Left offset required for the dropdown to be aligned with the super sidebar
-const DROPDOWN_X_OFFSET_BASE = -192;
+const DROPDOWN_X_OFFSET_BASE = -211;
+const DROPDOWN_X_OFFSET_IMPERSONATING = DROPDOWN_X_OFFSET_BASE + IMPERSONATING_OFFSET;
 
 export default {
   SET_STATUS_MODAL_ID,
@@ -53,6 +51,7 @@ export default {
     GlModal: GlModalDirective,
   },
   mixins: [Tracking.mixin()],
+  inject: ['isImpersonating'],
   props: {
     data: {
       required: true,
@@ -129,6 +128,7 @@ export default {
         warningText: this.$options.i18n.oneOfGroupsRunningOutOfPipelineMinutes,
         href: this.data.pipeline_minutes?.buy_pipeline_minutes_path,
         extraAttrs: {
+          class: 'js-follow-link',
           ...USER_MENU_TRACKING_DEFAULTS,
           'data-track-label': 'buy_pipeline_minutes',
         },
@@ -199,6 +199,14 @@ export default {
         'current-clear-status-after': clearAfter || '',
       };
     },
+    buyPipelineMinutesCalloutData() {
+      return this.showNotificationDot
+        ? {
+            'data-feature-id': this.data.pipeline_minutes.callout_attrs.feature_id,
+            'data-dismiss-endpoint': this.data.pipeline_minutes.callout_attrs.dismiss_endpoint,
+          }
+        : {};
+    },
     showEnterAdminModeItem() {
       return (
         this.data.admin_mode.user_is_admin &&
@@ -219,7 +227,7 @@ export default {
     dropdownOffset() {
       return {
         mainAxis: DROPDOWN_Y_OFFSET,
-        crossAxis: DROPDOWN_X_OFFSET_BASE,
+        crossAxis: this.isImpersonating ? DROPDOWN_X_OFFSET_IMPERSONATING : DROPDOWN_X_OFFSET_BASE,
       };
     },
   },
@@ -241,38 +249,21 @@ export default {
       this.$refs.userDropdown.close();
     },
     initBuyCIMinsCallout() {
-      const el = this.$refs?.buyPipelineMinutesNotificationCallout?.$el;
-      el?.addEventListener('click', this.onBuyCIMinutesItemClick);
+      if (this.showNotificationDot) {
+        PersistentUserCallout.factory(this.$refs?.buyPipelineMinutesNotificationCallout.$el);
+      }
     },
-    async onBuyCIMinutesItemClick(event) {
-      /* NOTE: We're not sure this event is tracked by anyone
-       * whether it stays will depend on the outcome of this discussion:
-       * https://gitlab.com/gitlab-org/gitlab/-/issues/402713#note_1343072135
-       */
-      const {
-        'track-action': trackAction,
-        'track-label': label,
-        'track-property': property,
-      } = this.data.pipeline_minutes.tracking_attrs;
-      this.track(trackAction, { label, property });
-
-      // Proceed to the URL if the notification dot is not shown
-      if (!this.showNotificationDot) return;
-
-      event.preventDefault();
-      const href = this.data.pipeline_minutes?.buy_pipeline_minutes_path;
-      const featureId = this.data.pipeline_minutes.callout_attrs.feature_id;
-      const dismissEndpoint = this.data.pipeline_minutes.callout_attrs.dismiss_endpoint;
-
-      try {
-        // dismiss the notification dot Callout
-        await axios.post(dismissEndpoint, { feature_name: featureId });
-      } catch (error) {
-        logError(error);
-        Sentry.captureException(error);
-      } finally {
-        // visit the URL whether the callout notification is dismissed or not
-        visitUrl(href);
+    /* We're not sure this event is tracked by anyone
+      whether it stays will depend on the outcome of this discussion:
+      https://gitlab.com/gitlab-org/gitlab/-/issues/402713#note_1343072135 */
+    trackBuyCIMins() {
+      if (this.addBuyPipelineMinutesMenuItem) {
+        const {
+          'track-action': trackAction,
+          'track-label': label,
+          'track-property': property,
+        } = this.data.pipeline_minutes.tracking_attrs;
+        this.track(trackAction, { label, property });
       }
     },
     trackSignOut() {
@@ -290,7 +281,6 @@ export default {
     <gl-disclosure-dropdown
       ref="userDropdown"
       :dropdown-offset="dropdownOffset"
-      class="super-sidebar-user-dropdown"
       data-testid="user-dropdown"
       :auto-close="false"
       @shown="onShow"
@@ -354,7 +344,9 @@ export default {
           v-if="addBuyPipelineMinutesMenuItem"
           ref="buyPipelineMinutesNotificationCallout"
           :item="buyPipelineMinutesItem"
+          v-bind="buyPipelineMinutesCalloutData"
           data-testid="buy-pipeline-minutes-item"
+          @action="trackBuyCIMins"
         >
           <template #list-item>
             <span class="gl-flex gl-flex-col">

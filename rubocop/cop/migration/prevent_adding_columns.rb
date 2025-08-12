@@ -60,7 +60,7 @@ module RuboCop
         end
 
         def valid_table_node?(table_name)
-          table_name && table_name.sym_type?
+          table_name && table_name.type == :sym
         end
       end
     end
