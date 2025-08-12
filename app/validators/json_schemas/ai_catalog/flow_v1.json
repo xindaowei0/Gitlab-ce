@@ -28,14 +28,9 @@
             "type": "integer"
           },
           "pinned_version_prefix": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "type": "string",
-                "pattern": "^\\d+(?:\\.\\d+){0,2}$"
-              }
+            "type": [
+              "string",
+              "null"
             ]
           }
         },
