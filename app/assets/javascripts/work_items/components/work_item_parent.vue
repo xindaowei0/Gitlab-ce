@@ -175,7 +175,7 @@ export default {
         return !this.searchStarted && !this.allowedChildTypes?.length;
       },
       update(data) {
-        return data.workspace?.workItems?.nodes?.filter((wi) => this.workItemId !== wi.id) || [];
+        return data.workspace.workItems.nodes.filter((wi) => this.workItemId !== wi.id) || [];
       },
       error() {
         this.$emit(
@@ -329,7 +329,7 @@ export default {
     :update-in-progress="updateInProgress"
     :reset-button-label="s__('WorkItem|Clear')"
     :toggle-dropdown-text="listboxText"
-    :search-placeholder="s__('WorkItem|Search or enter URL')"
+    :search-placeholder="s__('WorkItem|Search or paste URL')"
     data-testid="work-item-parent"
     @dropdownShown="onListboxShown"
     @dropdownHidden="onListboxHide"

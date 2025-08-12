@@ -5,7 +5,7 @@ module Resolvers
     prepend ::Projects::LookAheadPreloads
     include ProjectSearchArguments
 
-    type Types::Projects::ProjectInterface.connection_type, null: true
+    type Types::ProjectType.connection_type, null: true
 
     argument :ids, [GraphQL::Types::ID],
       required: false,
@@ -87,9 +87,8 @@ module Resolvers
         :group,
         :invited_groups,
         :project_setting,
-        :project_namespace,
         {
-          namespace: [:namespace_settings_with_ancestors_inherited_settings]
+          project_namespace: [:namespace_settings_with_ancestors_inherited_settings]
         }
       ]
     end
