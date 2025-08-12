@@ -19,6 +19,8 @@ module Gitlab
       gon.markdown_automatic_lists      = current_user&.markdown_automatic_lists
       gon.markdown_maintain_indentation = current_user&.markdown_maintain_indentation
       gon.math_rendering_limits_enabled = Gitlab::CurrentSettings.math_rendering_limits_enabled
+      gon.allow_iframes_in_markdown     = Gitlab::CurrentSettings.allow_iframes_in_markdown?
+      gon.iframe_src_allowlist          = Gitlab::CurrentSettings.iframe_src_allowlist
 
       add_browsersdk_tracking
 
@@ -98,10 +100,9 @@ module Gitlab
       push_frontend_feature_flag(:new_project_creation_form, current_user, type: :wip)
       push_frontend_feature_flag(:work_items_client_side_boards, current_user)
       push_frontend_feature_flag(:glql_work_items, current_user, type: :wip)
-      push_frontend_feature_flag(:glql_aggregation, current_user, type: :wip)
       push_frontend_feature_flag(:whats_new_featured_carousel)
       push_frontend_feature_flag(:extensible_reference_filters, current_user)
-      push_frontend_feature_flag(:global_topbar, current_user)
+      push_frontend_feature_flag(:allow_iframes_in_markdown, current_user)
     end
 
     # Exposes the state of a feature flag to the frontend code.

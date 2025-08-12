@@ -177,7 +177,6 @@ export default {
     'hasStatusFeature',
     'canReadCrmContact',
     'releasesPath',
-    'metadataLoading',
   ],
   props: {
     eeWorkItemUpdateCount: {
@@ -262,7 +261,7 @@ export default {
         return data?.namespace.workItems.nodes ?? [];
       },
       skip() {
-        return isEmpty(this.pageParams) || this.metadataLoading;
+        return isEmpty(this.pageParams);
       },
       result({ data }) {
         this.namespaceId = data?.namespace?.id;
@@ -286,7 +285,7 @@ export default {
         return data?.namespace.workItems.nodes ?? [];
       },
       skip() {
-        return isEmpty(this.pageParams) || this.metadataLoading;
+        return isEmpty(this.pageParams);
       },
       result({ data }) {
         this.handleListDataResults(data);
@@ -891,11 +890,7 @@ export default {
       this.updateState(tokens);
       this.pageParams = getInitialPageParams(this.pageSize);
 
-      this.$router.push({ query: this.urlParams }).catch((error) => {
-        if (error.name !== 'NavigationDuplicated') {
-          throw error;
-        }
-      });
+      this.$router.push({ query: this.urlParams });
     },
     handleNextPage() {
       this.pageParams = {

@@ -35,6 +35,8 @@ class ApplicationSetting < ApplicationRecord
     archive_builds_in_seconds: 'Archive job value'
   }.freeze
 
+  attribute :allow_iframes_in_markdown, :boolean, default: false
+
   # matches the size set in the database constraint
   DEFAULT_BRANCH_PROTECTIONS_DEFAULT_MAX_SIZE = 1.kilobyte
 
@@ -90,6 +92,7 @@ class ApplicationSetting < ApplicationRecord
   serialize :disabled_oauth_sign_in_sources, type: Array # rubocop:disable Cop/ActiveRecordSerialize
   serialize :domain_allowlist, type: Array # rubocop:disable Cop/ActiveRecordSerialize
   serialize :domain_denylist, type: Array # rubocop:disable Cop/ActiveRecordSerialize
+  serialize :iframe_src_allowlist, type: Array # rubocop:disable Cop/ActiveRecordSerialize
 
   # See https://gitlab.com/gitlab-org/gitlab/-/issues/300916
   serialize :asset_proxy_allowlist, type: Array # rubocop:disable Cop/ActiveRecordSerialize
@@ -1275,9 +1278,14 @@ class ApplicationSetting < ApplicationRecord
   end
 
   def should_reset_inactive_project_deletion_warning?
-    saved_change_to_inactive_projects_delete_after_months? || saved_change_to_delete_inactive_projects?(from: true,
-      to: false)
+    (previous_changes.keys & %w[delete_inactive_projects deletion_adjourned_period]).any?
   end
+
+  def iframe_src_allowlist
+    super || []
+  end
+
+  public :iframe_src_allowlist
 end
 
 ApplicationSetting.prepend_mod_with('ApplicationSetting')

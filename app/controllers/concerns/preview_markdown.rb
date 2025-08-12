@@ -73,7 +73,8 @@ module PreviewMarkdown
       ref: params[:ref],
       # Disable comments in markdown for IE browsers because comments in IE
       # could allow script execution.
-      allow_comments: !browser.ie?
+      allow_comments: !browser.ie?,
+      allow_iframes: Gitlab::CurrentSettings.allow_iframes_in_markdown?
     )
   end
 end

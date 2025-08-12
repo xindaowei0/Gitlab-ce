@@ -1,5 +1,3 @@
-- @main_wrapper_class =  "gl-@container/main" if @allow_main_container_query
-
 .layout-page{ class: page_with_sidebar_class }
   -# Render the parent group sidebar while creating a new subgroup/project, see GroupsController#new.
   - group = @parent_group || @group
@@ -24,7 +22,6 @@
       = dispensable_render 'shared/outdated_browser'
       = dispensable_render_if_exists "layouts/header/licensed_user_count_threshold"
       = dispensable_render_if_exists "layouts/header/licensed_user_count_threshold_block_seat_overages"
-      = dispensable_render_if_exists "layouts/header/default_duo_namespace_required_alert"
       -# This is needed by [GitLab JH](https://gitlab.com/gitlab-jh/jh-team/gitlab/-/issues/13)
       = dispensable_render_if_exists "layouts/header/account_notification"
       = dispensable_render "shared/groups_projects/self_or_ancestor_marked_for_deletion_notice", context: context
@@ -52,7 +49,7 @@
       = render "layouts/nav/top_bar"
 
     %div{ class: "#{container_class unless @no_container} #{@content_class}" }
-      %main.content{ id: "content-body", **page_itemtype, class: @main_wrapper_class }
+      %main.content{ id: "content-body", **page_itemtype }
         = render "layouts/flash" unless @hide_flash
         = yield :after_flash_content
         = yield :before_content

@@ -102,6 +102,22 @@ addHook('afterSanitizeAttributes', (node) => {
   }
 });
 
+// Allow restoring of src from known safe data attributes when present
+addHook('afterSanitizeAttributes', (node) => {
+  // Matches usage from Markdown renderers that store canonical URLs
+  const tag = node.tagName;
+  if (tag !== 'IMG' && tag !== 'IFRAME') return;
+
+  const dataset = node?.dataset || {};
+  if (Object.prototype.hasOwnProperty.call(dataset, 'canonicalSrc')) {
+    node.setAttribute('src', dataset.canonicalSrc);
+  }
+
+  if (Object.prototype.hasOwnProperty.call(dataset, 'original')) {
+    node.setAttribute('src', dataset.original);
+  }
+});
+
 const TEMPORARY_ATTRIBUTE = 'data-temp-href-target';
 
 addHook('beforeSanitizeAttributes', (node, _, config) => {
@@ -149,6 +165,57 @@ addHook('afterSanitizeAttributes', (node, _, config) => {
   }
 });
 
-export const sanitize = (val, config) => dompurifySanitize(val, { ...defaultConfig, ...config });
+// Block iframes entirely when the setting is disabled
+addHook('beforeSanitizeElements', (node) => {
+  if (node.tagName === 'IFRAME' && !window.gon?.allow_iframes_in_markdown) {
+    node.remove();
+  }
+});
+
+// Enforce iframe src allowlist when enabled
+addHook('afterSanitizeAttributes', (node) => {
+  if (node.tagName === 'IFRAME') {
+    const url = node.getAttribute('src');
+    const allowlist = window.gon?.iframe_src_allowlist || [];
+    const isAllowed =
+      Boolean(url) && allowlist.some((domain) => url.startsWith(`https://${domain}`));
+
+    if (!isAllowed) {
+      node.remove();
+    }
+  }
+});
+
+export const sanitize = (val, config) => {
+  const finalConfig = { ...defaultConfig, ...config };
+
+  if (window.gon?.allow_iframes_in_markdown) {
+    finalConfig.ADD_TAGS = finalConfig.ADD_TAGS || [];
+    if (!finalConfig.ADD_TAGS.includes('iframe')) {
+      finalConfig.ADD_TAGS.push('iframe');
+    }
+
+    const iframeAttrs = [
+      'src',
+      'width',
+      'height',
+      'title',
+      'frameborder',
+      'allow',
+      'allowfullscreen',
+      'referrerpolicy',
+      'style',
+    ];
+
+    finalConfig.ADD_ATTR = finalConfig.ADD_ATTR || [];
+    iframeAttrs.forEach((attr) => {
+      if (!finalConfig.ADD_ATTR.includes(attr)) {
+        finalConfig.ADD_ATTR.push(attr);
+      }
+    });
+  }
+
+  return dompurifySanitize(val, finalConfig);
+};
 
 export { isValidAttribute };

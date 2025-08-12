@@ -42,6 +42,8 @@ module CacheMarkdownField
 
     context[:user] = self.parent_user if Feature.enabled?(:personal_snippet_reference_filters, context[:author])
 
+    context[:allow_iframes] = Gitlab::CurrentSettings.allow_iframes_in_markdown?
+
     context
   end
 

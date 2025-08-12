@@ -28,6 +28,7 @@ module Gitlab
           allow_sentry(directives)
           allow_framed_gitlab_paths(directives)
           allow_customersdot(directives)
+          allow_iframes(directives)
           csp_level_3_backport(directives)
           add_browsersdk_tracking(directives)
 
@@ -177,6 +178,12 @@ module Gitlab
           return unless customersdot_host
 
           append_to_directive(directives, 'frame_src', customersdot_host)
+        end
+
+        def allow_iframes(directives)
+          return unless Gitlab::CurrentSettings.allow_iframes_in_markdown?
+
+          append_to_directive(directives, 'frame_src', Gitlab::CurrentSettings.iframe_src_allowlist.join(' '))
         end
 
         # The follow contains workarounds to patch Safari's lack of support for CSP Level 3

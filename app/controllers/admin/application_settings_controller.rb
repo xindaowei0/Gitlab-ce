@@ -206,6 +206,8 @@ module Admin
         :default_branch_name,
         :auto_approve_pending_users,
         :pipeline_variables_default_allowed,
+        :allow_iframes_in_markdown,
+        :iframe_src_allowlist_raw,
         { disabled_oauth_sign_in_sources: [],
           import_sources: [],
           package_metadata_purl_types: [],

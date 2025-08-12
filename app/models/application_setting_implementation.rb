@@ -498,6 +498,14 @@ module ApplicationSettingImplementation
     self.search_rate_limit_allowlist = strings_to_array(values).map(&:downcase)
   end
 
+  def iframe_src_allowlist_raw
+    array_to_string(iframe_src_allowlist)
+  end
+
+  def iframe_src_allowlist_raw=(values)
+    self.iframe_src_allowlist = strings_to_array(values)
+  end
+
   def asset_proxy_whitelist=(values)
     values = strings_to_array(values) if values.is_a?(String)
 

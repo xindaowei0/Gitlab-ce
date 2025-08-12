@@ -214,9 +214,9 @@ Use **AI**. Do not spell out **artificial intelligence**.
 
 ## AI agent
 
-When writing about AI, the **agent** is an entity that performs actions for the user.
+When writing about AI, the **AI agent** is an entity that performs actions for the user.
 
-You can use **AI agent** if **agent** on its own is not clear.
+After first use, you can use **agent** without **AI**.
 
 When you're interacting with an AI agent, a [**session**](#session) is running.
 The user can stop a session.
@@ -1080,9 +1080,8 @@ Filtering is different from [searching](#search).
 
 ## flows
 
-GitLab provides multiple **flows** that are run by [agents](#ai-agent).
-
-Do not use **agent flow**.
+GitLab provides multiple **flows** that are run by [AI agents](#ai-agent).
+Both **flow** and **agent flow** are acceptable.
 
 You choose a flow. You start a [**session**](#session).
 
@@ -2380,10 +2379,8 @@ Use title case for **Service Desk**.
 
 ## session
 
-When an [agent](#ai-agent) is working on a [**flow**](#flows), a **session** is running.
+When an [AI agent](#ai-agent) is working on a [**flow**](#flows), a **session** is running.
 The session can start and stop.
-
-Do not use **AI session** or **agent session**.
 
 ## setup, set up
 
@@ -2733,19 +2730,6 @@ Pay attention to spacing by the letter **v**. In semantic versioning, no space e
 ## via
 
 Do not use Latin abbreviations. Use **with**, **through**, or **by using** instead. ([Vale](../testing/vale.md) rule: [`LatinTerms.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/.vale/gitlab_base/LatinTerms.yml))
-
-## virtual registry
-
-Use lowercase for **virtual registry**.
-
-On first mention on a page, use **GitLab virtual registry**.
-Thereafter, use **virtual registry** by itself.
-
-Use:
-
-- The GitLab virtual registry supports A, B, and C.
-- You can configure your applications to use one virtual registry instead
-of multiple upstream registries.
 
 ## VS Code user interface
 

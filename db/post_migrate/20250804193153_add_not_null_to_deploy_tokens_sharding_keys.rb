@@ -5,10 +5,10 @@ class AddNotNullToDeployTokensShardingKeys < Gitlab::Database::Migration[2.3]
   milestone '18.3'
 
   def up
-    # No-op: This migration created constraint violations on staging, see https://gitlab.com/gitlab-com/gl-infra/production/-/issues/20317
+    add_multi_column_not_null_constraint :deploy_tokens, :project_id, :group_id
   end
 
   def down
-    # No op
+    remove_multi_column_not_null_constraint :deploy_tokens, :project_id, :group_id
   end
 end

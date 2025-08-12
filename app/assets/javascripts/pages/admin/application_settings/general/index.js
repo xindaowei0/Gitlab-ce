@@ -5,6 +5,11 @@ import { initAdminDeletionProtectionSettings } from '~/admin/application_setting
 import initAccountAndLimitsSection from '../account_and_limits';
 import initGitpod from '../gitpod';
 import initSignupRestrictions from '../signup_restrictions';
+import initIframeSettings from '../iframe';
+
+document.addEventListener('DOMContentLoaded', () => {
+  initIframeSettings();
+});
 
 (() => {
   initAccountAndLimitsSection();

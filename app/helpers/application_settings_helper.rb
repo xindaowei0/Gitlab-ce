@@ -317,6 +317,7 @@ module ApplicationSettingsHelper
       :domain_allowlist,
       # TODO Remove domain_allowlist_raw in APIv5 (See https://gitlab.com/gitlab-org/gitlab-foss/issues/67204)
       :domain_allowlist_raw,
+      :iframe_src_allowlist_raw,
       :outbound_local_requests_allowlist_raw,
       :dsa_key_restriction,
       :ecdsa_key_restriction,
@@ -759,11 +760,6 @@ module ApplicationSettingsHelper
     {
       deletion_adjourned_period: @application_setting[:deletion_adjourned_period]
     }
-  end
-
-  # Overridden in EE
-  def custom_admin_roles_available?
-    false
   end
 end
 

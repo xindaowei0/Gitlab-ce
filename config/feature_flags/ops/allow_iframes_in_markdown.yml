@@ -1,0 +1,8 @@
+---
+name: allow_iframes_in_markdown
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/1
+rollout_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/1
+milestone: '1.0'
+group: group::editor
+type: ops
+default_enabled: false

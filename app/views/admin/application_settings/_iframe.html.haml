@@ -1,0 +1,23 @@
+- expanded = integration_expanded?('iframe_')
+
+= render ::Layouts::SettingsBlockComponent.new(_('Iframe embedding'),
+  id: 'js-iframe-settings',
+  testid: 'admin-iframe-settings',
+  expanded: expanded) do |c|
+  - c.with_description do
+    = _('Configure iframe embedding for Markdown documents.')
+  - c.with_body do
+    = gitlab_ui_form_for @application_setting, url: general_admin_application_settings_path(anchor: 'js-iframe-settings'), html: { class: 'fieldset-form', id: 'iframe-settings' } do |f|
+      = form_errors(@application_setting) if expanded
+
+      %fieldset
+        .form-group
+          = f.gitlab_ui_checkbox_component :allow_iframes_in_markdown, _('Allow iframes in Markdown'), help_text: _('Allows the use of iframes in Markdown documents for all users. This may be a security risk if you do not trust all users of your GitLab instance.')
+
+        .form-group{ id: 'iframe-allowlist-group', style: @application_setting.allow_iframes_in_markdown? ? '' : 'display: none;' }
+          = f.label :iframe_src_allowlist_raw, _('Allowed iframe sources'), class: 'label-bold'
+          = f.text_area :iframe_src_allowlist_raw, class: 'form-control gl-form-input', rows: 8
+          .form-text.gl-text-subtle
+            = _('A list of domains that are allowed to be embedded as iframes. One domain per line.')
+
+      = f.submit _('Save changes'), pajamas_button: true
