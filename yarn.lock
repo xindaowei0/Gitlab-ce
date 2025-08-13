@@ -1336,11 +1336,19 @@
   resolved "https://registry.yarnpkg.com/@fastify/busboy/-/busboy-3.1.1.tgz#af3aea7f1e52ec916d8b5c9dcc0f09d4c060a3fc"
   integrity sha512-5DGmA8FTdB2XbDeEwc/5ZXBl6UbBAyBOOLlPuBnZ/N1SwdH9Ii+cOX3tBROlDgcTXxjOYnLMVoKk9+FXAw0CJw==
 
-"@floating-ui/core@^1.7.3":
+"@floating-ui/core@^1.7.2", "@floating-ui/core@^1.7.3":
   version "1.7.3"
   resolved "https://registry.yarnpkg.com/@floating-ui/core/-/core-1.7.3.tgz#462d722f001e23e46d86fd2bd0d21b7693ccb8b7"
   integrity sha512-sGnvb5dmrJaKEZ+LDIpguvdX3bDlEllmv4/ClQ9awcmCZrlx5jQyyMWFM5kBI+EyNOCDDiKk8il0zeuX3Zlg/w==
   dependencies:
+    "@floating-ui/utils" "^0.2.10"
+
+"@floating-ui/dom@1.7.2":
+  version "1.7.2"
+  resolved "https://registry.yarnpkg.com/@floating-ui/dom/-/dom-1.7.2.tgz#3540b051cf5ce0d4f4db5fb2507a76e8ea5b4a45"
+  integrity sha512-7cfaOQuCS27HD7DX+6ib2OrnW+b4ZBwDNnCcT0uTyidcmyWb03FnQqJybDBoCnpdxwBSfA94UAYlRCt7mV+TbA==
+  dependencies:
+    "@floating-ui/core" "^1.7.2"
     "@floating-ui/utils" "^0.2.10"
 
 "@floating-ui/dom@1.7.3", "@floating-ui/dom@^1.0.0", "@floating-ui/dom@^1.7.3":
@@ -1387,10 +1395,10 @@
     core-js "^3.29.1"
     mitt "^3.0.1"
 
-"@gitlab/duo-ui@^10.15.3":
-  version "10.15.3"
-  resolved "https://registry.yarnpkg.com/@gitlab/duo-ui/-/duo-ui-10.15.3.tgz#6948c0edba50e4833c68f95e7f1833cbd9d57411"
-  integrity sha512-3L6xNINyDGuDdP+nBZCW2AXljIc0ylmjA5geCJdwenfECLWze/yiuR+yoJuBzzuyGZBuyLkC4BGXCZhlUQzs/g==
+"@gitlab/duo-ui@^10.13.2":
+  version "10.13.2"
+  resolved "https://registry.yarnpkg.com/@gitlab/duo-ui/-/duo-ui-10.13.2.tgz#a0b9d04a1f7d4d746e73771c0e0dce844d8fef07"
+  integrity sha512-342ksFH9VXzgehGoE0lOZwanHtQHoUUEpU0rM8I8siNHmr/pE+oWWQP0/kF3Mxsn9fuiE3we8HR6go6ajo+RPQ==
   dependencies:
     "@floating-ui/dom" "1.7.3"
     echarts "^5.3.2"
@@ -1436,10 +1444,10 @@
   resolved "https://registry.yarnpkg.com/@gitlab/noop/-/noop-1.0.1.tgz#71a831146ee02732b4a61d2d3c11204564753454"
   integrity sha512-s++4wjMYeDvBp9IO59DBrWjy8SE/gFkjTDO5ck2W0S6Vv7OlqgErwL7pHngAnrSmTJAzyUG8wHGqo0ViS4jn5Q==
 
-"@gitlab/query-language-rust@0.18.6":
-  version "0.18.6"
-  resolved "https://registry.yarnpkg.com/@gitlab/query-language-rust/-/query-language-rust-0.18.6.tgz#7ef273e50e3e55ef891d0d3b78d7675515195e85"
-  integrity sha512-DBLT91SQavOiBK7SiQfTZMTj6lV2bLCkJpRoqMXGS2GE4T+sfBkW0ViCZDHTs0bfMsjbaMq+rmdgEKZuxYWJNA==
+"@gitlab/query-language-rust@0.18.3":
+  version "0.18.3"
+  resolved "https://registry.yarnpkg.com/@gitlab/query-language-rust/-/query-language-rust-0.18.3.tgz#59eb5b1db9f6d2b971f061c8b7208bbbda7e1c7b"
+  integrity sha512-rtYzDOjDGktQtyewEhUbuWNVknGaeRSZGx8wiN20TYMW8UwQV2w3cE1RWgw3VbpLhZ/er5EJdxRzGUKgKds7NA==
 
 "@gitlab/stylelint-config@6.2.2":
   version "6.2.2"
@@ -1455,12 +1463,12 @@
   resolved "https://registry.yarnpkg.com/@gitlab/svgs/-/svgs-3.143.0.tgz#8cd8d8a1ece3c397ce612d164871b110b3f2be9f"
   integrity sha512-7bEUgcGGYfQ4caulLPJeTiDBkzqLy1TCMZqqhN+P1Tw5Fz/Rl8YngJN3mqDbpPLUJVlR+bIoX/wRkmI9roIHLw==
 
-"@gitlab/ui@115.11.0":
-  version "115.11.0"
-  resolved "https://registry.yarnpkg.com/@gitlab/ui/-/ui-115.11.0.tgz#4bb74e46d09b8362575036a92db8679e5a485f85"
-  integrity sha512-7zQdHH8GFv3Y0Hur+1ibM41h3Cv0nMhandnAK6EQNRF48g3sQPgnIR8cSVSKTNkptVPzc+qf0Z3y4Hf4q8pk5Q==
+"@gitlab/ui@115.9.2":
+  version "115.9.2"
+  resolved "https://registry.yarnpkg.com/@gitlab/ui/-/ui-115.9.2.tgz#61266880a3079f4c4bccf213fb6421ed36ba4857"
+  integrity sha512-p4Emv0g+lbAwZddKCc0Q8Jse4TstYMt6WDf4UGqJN2+35/HocWbNCgdtZgmROtBJx0fyD7HnAPIyu2jotSWSug==
   dependencies:
-    "@floating-ui/dom" "1.7.3"
+    "@floating-ui/dom" "1.7.2"
     echarts "^5.6.0"
     gridstack "^12.2.2"
     iframe-resizer "^4.4.5"
@@ -15310,10 +15318,10 @@ vite-plugin-ruby@^5.1.1:
     debug "^4.3.4"
     fast-glob "^3.3.2"
 
-vite@^7.1.2:
-  version "7.1.2"
-  resolved "https://registry.yarnpkg.com/vite/-/vite-7.1.2.tgz#62ffd8a915977ff387fbe7a731af1a650ec5006e"
-  integrity sha512-J0SQBPlQiEXAF7tajiH+rUooJPo0l8KQgyg4/aMunNtrOa7bwuZJsJbDWzeljqQpgftxuq5yNJxQ91O9ts29UQ==
+vite@^7.1.0:
+  version "7.1.0"
+  resolved "https://registry.yarnpkg.com/vite/-/vite-7.1.0.tgz#6fb13c74c13cfdd0e200ee61d6ea6e8fafc2e8b5"
+  integrity sha512-3jdAy3NhBJYsa/lCFcnRfbK4kNkO/bhijFCnv5ByUQk/eekYagoV2yQSISUrhpV+5JiY5hmwOh7jNnQ68dFMuQ==
   dependencies:
     esbuild "^0.25.0"
     fdir "^6.4.6"
