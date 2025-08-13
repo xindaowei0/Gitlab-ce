@@ -922,8 +922,8 @@ module Types
       field "#{feature}_enabled", GraphQL::Types::Boolean, null: true,
         description: "Indicates if #{name_string} enabled for the current user"
 
-      define_method "#{feature}_enabled" do # rubocop:disable Performance/StringIdentifierArgument
-        object.feature_available?(feature, context[:current_user]) # rubocop:disable Gitlab/FeatureAvailableUsage
+      define_method "#{feature}_enabled" do
+        object.feature_available?(feature, context[:current_user])
       end
     end
 

@@ -52,11 +52,11 @@ class Projects::CompareController < Projects::ApplicationController
       end
 
       format.patch do
-        compare ? send_git_patch(source_project.repository, compare.diff_refs) : render_404
+        send_git_patch source_project.repository, compare.diff_refs
       end
 
       format.diff do
-        compare ? send_git_diff(source_project.repository, compare.diff_refs) : render_404
+        send_git_diff source_project.repository, compare.diff_refs
       end
     end
   end

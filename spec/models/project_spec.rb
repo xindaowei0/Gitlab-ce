@@ -1695,8 +1695,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
           'push_repository_for_job_token_allowed' => 'ci_',
           'job_token_scope_enabled' => 'ci_outbound_',
           'id_token_sub_claim_components' => 'ci_',
-          'delete_pipelines_in_seconds' => 'ci_',
-          'display_pipeline_variables' => 'ci_'
+          'delete_pipelines_in_seconds' => 'ci_'
         }
       end
 
@@ -1838,12 +1837,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     describe '#ci_push_repository_for_job_token_allowed?' do
       it_behaves_like 'a ci_cd_settings predicate method', prefix: 'ci_' do
         let(:delegated_method) { :push_repository_for_job_token_allowed? }
-      end
-    end
-
-    describe '#ci_display_pipeline_variables?' do
-      it_behaves_like 'a ci_cd_settings predicate method', prefix: 'ci_' do
-        let(:delegated_method) { :display_pipeline_variables? }
       end
     end
 
@@ -5453,28 +5446,14 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
-  context 'with inside_path' do
+  describe 'inside_path' do
     let!(:project1) { create(:project, namespace: create(:namespace, path: 'name_pace')) }
     let!(:project2) { create(:project) }
     let!(:project3) { create(:project, namespace: create(:namespace, path: 'namespace')) }
     let!(:path) { project1.namespace.full_path }
 
-    describe 'inside_path' do
-      it 'returns correct project' do
-        expect(described_class.inside_path(path)).to eq([project1])
-      end
-    end
-
-    describe '.inside_path_preloaded' do
-      it 'preloads the specified associations' do
-        projects = described_class.inside_path_preloaded(path)
-
-        project = projects.first
-
-        expect(project.association(:topics)).to be_loaded
-        expect(project.association(:project_topics)).to be_loaded
-        expect(project.association(:route)).to be_loaded
-      end
+    it 'returns correct project' do
+      expect(described_class.inside_path(path)).to eq([project1])
     end
   end
 
@@ -7976,6 +7955,27 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
+  describe '#object_pool_params' do
+    let(:project) { create(:project, :repository, :public) }
+
+    subject { project.object_pool_params }
+
+    context 'when the objects cannot be pooled' do
+      let(:project) { create(:project, :repository, :private) }
+
+      it { is_expected.to be_empty }
+    end
+
+    context 'when a pool is created' do
+      it 'returns that pool repository' do
+        expect(subject).not_to be_empty
+        expect(subject[:pool_repository]).to be_persisted
+
+        expect(project.reload.pool_repository).to eq(subject[:pool_repository])
+      end
+    end
+  end
+
   describe '#git_objects_poolable?' do
     subject { project }
 
@@ -10339,21 +10339,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       expect(project.repository).to receive(:merge_base).once.and_call_original
 
       2.times { project.merge_base_commit(commit1.id, commit2.id) }
-    end
-  end
-
-  describe '#ensure_pool_repository' do
-    let_it_be_with_reload(:project) { create(:project) }
-
-    it 'returns existing pool repository when present' do
-      pool_repo = create(:pool_repository, source_project: project)
-
-      expect(project.ensure_pool_repository).to eq(pool_repo)
-    end
-
-    it 'creates new pool repository when none exists' do
-      expect { project.ensure_pool_repository }.to change { PoolRepository.count }.by(1)
-      expect(project.ensure_pool_repository).to be_a(PoolRepository)
     end
   end
 end
