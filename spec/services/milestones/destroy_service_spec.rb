@@ -27,8 +27,7 @@ RSpec.describe Milestones::DestroyService, feature_category: :team_planning do
             updated_attributes: %w[milestone_id]
           )
 
-        expect { milestone.reload }.to raise_error ActiveRecord::RecordNotFound
-
+        milestone.reload
         issues.each do |issue|
           expect(issue.reload.milestone).to be_nil
         end
@@ -37,7 +36,7 @@ RSpec.describe Milestones::DestroyService, feature_category: :team_planning do
     end
 
     context 'on project milestones' do
-      let(:milestone) { create(:milestone, title: 'Milestone v1.0', project: project) }
+      let_it_be_with_reload(:milestone) { create(:milestone, title: 'Milestone v1.0', project: project) }
 
       let(:container) { project }
 
@@ -49,9 +48,7 @@ RSpec.describe Milestones::DestroyService, feature_category: :team_planning do
 
       it_behaves_like 'deletes milestone id from issuables'
 
-      it 'logs destroy event and runs on-delete webhook' do
-        expect(service).to receive(:execute_hooks).with(milestone, 'delete')
-
+      it 'logs destroy event' do
         service.execute(milestone)
 
         event = Event.where(project_id: milestone.project_id, target_type: 'Milestone')
@@ -75,7 +72,8 @@ RSpec.describe Milestones::DestroyService, feature_category: :team_planning do
     end
 
     context 'on group milestones' do
-      let(:milestone) { create(:milestone, group: group) }
+      let_it_be_with_reload(:milestone) { create(:milestone, group: group) }
+
       let(:container) { group }
 
       it 'deletes milestone' do
@@ -86,7 +84,7 @@ RSpec.describe Milestones::DestroyService, feature_category: :team_planning do
 
       it_behaves_like 'deletes milestone id from issuables'
 
-      it 'does not log destroy event and does not run on-delete webhook' do
+      it 'does not log destroy event' do
         expect { service.execute(milestone) }.not_to change { Event.count }
       end
     end

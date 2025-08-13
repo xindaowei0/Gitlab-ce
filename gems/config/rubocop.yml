@@ -49,10 +49,6 @@ Gemspec/AvoidExecutingGit:
 Gemspec/RequiredRubyVersion:
   Enabled: false
 
-# This cop doesn't make sense in the context of gems
-Gitlab/Ai/OrderConstants:
-  Enabled: false
-
 # This cop enforces domain bounded contexts which generally
 # are not applicable to gems.
 Gitlab/BoundedContexts:
@@ -72,10 +68,6 @@ Gitlab/NamespacedClass:
 
 # This cop doesn't make sense in the context of gems
 Gitlab/RSpec/AvoidSetup:
-  Enabled: false
-
-# This cop doesn't make sense in the context of gems
-Gitlab/RSpec/MisplacedEeSpecFile:
   Enabled: false
 
 # This cop doesn't make sense in the context of gems
@@ -155,25 +147,3 @@ Rails/StrongParams:
 # This cop doesn't make sense in the context of gems
 Gitlab/NoFindInWorkers:
   Enabled: false
-
-Rake/TopLevelMethodDefinition:
-  Enabled: true
-  Include:
-    - '**/Rakefile'
-    - '**/*.rake'
-
-Scalability/RandomCronSchedule:
-  Enabled: false
-
-Database/AvoidUsingConnectionExecute:
-  Enabled: false
-
-RSpec/RedundantMetatagType:
-  Enabled: false
-
-# This cop doesn't make sense in the context of gems
-Gitlab/NoHelpersInPresenters:
-  Enabled: false
-  Include:
-    - '{,ee/,jh/}app/presenters/**/*.rb'
-

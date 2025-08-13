@@ -11,7 +11,7 @@ and install it.
 
 Prerequisites:
 
-- JetBrains IDEs: 2023.2.X and later.
+- JetBrains IDEs: **2023.2.X** and later.
 - GitLab version 16.8 or later.
 
 If you use an older version of a JetBrains IDE, download a version of the plugin compatible with your IDE:
@@ -73,10 +73,6 @@ To install a pre-release build, either:
   [install it from disk](https://www.jetbrains.com/help/idea/managing-plugins.html#install_plugin_from_disk).
 - [Add the `alpha` plugin repository](https://www.jetbrains.com/help/idea/managing-plugins.html#add_plugin_repos)
   to your IDE. For the repository URL, use `https://plugins.jetbrains.com/plugins/alpha/list`.
-
-  {{< alert type="note" >}}
-  To see the alpha release after adding the `alpha` plugin repository, you might need to uninstall and reinstall the GitLab Duo plugin.
-  {{< /alert >}}
 
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For a video tutorial of this process, see

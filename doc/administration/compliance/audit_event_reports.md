@@ -28,7 +28,7 @@ To view instance audit events:
    - Project
    - Date Range
 
-Instance audit events can also be accessed using the [instance audit events API](../../api/audit_events.md#instance-audit-events).
+Instance audit events can also be accessed using the [instance audit events API](../../api/audit_events.md#instance-audit-events). Instance audit event queries are limited to a maximum of 30 days.
 
 ## Exporting audit events
 
@@ -98,7 +98,7 @@ When a user is [impersonated](../admin_area.md#user-impersonation), their action
 - Audit events include information about the impersonating administrator.
 - Extra audit events are recorded for the start and end of the administrator's impersonation session.
 
-![An audit event with an impersonated user.](img/impersonated_audit_events_v15_7.png)
+![An audit event with an impersonated user.](../img/impersonated_audit_events_v15_7.png)
 
 ## Time zones
 

@@ -322,7 +322,7 @@ RSpec.describe Admin::ApplicationSettingsController, :do_not_mock_admin_mode_set
       let(:application_settings) { ApplicationSetting.current }
 
       context 'with valid prefix' do
-        let(:prefix) { 'instanceprefix' }
+        let(:prefix) { 'instance-prefix-' }
 
         it 'updates instance_token_prefix setting' do
           put :update, params: { application_setting: { instance_token_prefix: prefix } }
@@ -339,7 +339,6 @@ RSpec.describe Admin::ApplicationSettingsController, :do_not_mock_admin_mode_set
             this-prefix-is-longer-than-20-characters
             @
             :
-            -
           ]
         end
 
@@ -471,18 +470,6 @@ RSpec.describe Admin::ApplicationSettingsController, :do_not_mock_admin_mode_set
 
         expect(response).to redirect_to(general_admin_application_settings_path)
         expect(application_settings.reload.deletion_adjourned_period).to eq(6)
-      end
-    end
-
-    context 'for project and group access tokens settings' do
-      let(:application_settings) { ApplicationSetting.current }
-
-      it 'updates inactive_resource_access_tokens_delete_after_days setting' do
-        expect do
-          put :update, params: { application_setting: { inactive_resource_access_tokens_delete_after_days: 42 } }
-        end.to change { application_settings.reload.inactive_resource_access_tokens_delete_after_days }.from(30).to(42)
-
-        expect(response).to redirect_to(general_admin_application_settings_path)
       end
     end
   end

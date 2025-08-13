@@ -1,4 +1,0 @@
-fragment ContainerRepositoryTagProtection on ContainerProtectionAccessLevel {
-  minimumAccessLevelForPush
-  minimumAccessLevelForDelete
-}

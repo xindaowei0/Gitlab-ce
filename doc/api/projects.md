@@ -254,8 +254,7 @@ Example response:
     "events": "http://example.com/api/v4/projects/1/events",
     "members": "http://example.com/api/v4/projects/1/members",
     "cluster_agents": "http://example.com/api/v4/projects/1/cluster_agents"
-  },
-  "spp_repository_pipeline_access": false // Only visible if the security_orchestration_policies feature is available
+  }
 }
 ```
 
@@ -357,20 +356,11 @@ List projects.
 {{< history >}}
 
 - The `_links.cluster_agents` attribute in the response was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/347047) in GitLab 15.0.
-- `web_based_commit_signing_enabled` [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/194650) in GitLab 18.2 [with a flag](../administration/feature_flags/_index.md) named `use_web_based_commit_signing_enabled`. Disabled by default.
 
 {{< /history >}}
 
-{{< alert type="flag" >}}
-
-The availability of the  `web_based_commit_signing_enabled` attribute is controlled by a feature flag.
-For more information, see the history.
-This feature is available for testing, but not ready for production use.
-
-{{< /alert >}}
-
 Get a list of all visible projects across GitLab for the authenticated user.
-When accessed without authentication, only public projects with simple fields
+When accessed without authentication, only public projects with _simple_ fields
 are returned.
 
 ```plaintext
@@ -379,40 +369,39 @@ GET /projects
 
 Supported attributes:
 
-| Attribute                     | Type     | Required | Description                                                                                                                                                                                                                                                                                                                                                                                  |
-|:------------------------------|:---------|:---------|:---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `archived`                    | boolean  | No       | Limit by archived status.                                                                                                                                                                                                                                                                                                                                                                    |
-| `id_after`                    | integer  | No       | Limit results to projects with IDs greater than the specified ID.                                                                                                                                                                                                                                                                                                                            |
-| `id_before`                   | integer  | No       | Limit results to projects with IDs less than the specified ID.                                                                                                                                                                                                                                                                                                                               |
-| `imported`                    | boolean  | No       | Limit results to projects which were imported from external systems by current user.                                                                                                                                                                                                                                                                                                         |
-| `include_hidden`              | boolean  | No       | Include hidden projects. _(administrators only)_ Premium and Ultimate only.                                                                                                                                                                                                                                                                                                                  |
-| `include_pending_delete`      | boolean  | No       | Include projects pending deletion. _(administrators only)_                                                                                                                                                                                                                                                                                                                                   |
-| `last_activity_after`         | datetime | No       | Limit results to projects with last activity after specified time. Format: ISO 8601 (`YYYY-MM-DDTHH:MM:SSZ`)                                                                                                                                                                                                                                                                                 |
-| `last_activity_before`        | datetime | No       | Limit results to projects with last activity before specified time. Format: ISO 8601 (`YYYY-MM-DDTHH:MM:SSZ`)                                                                                                                                                                                                                                                                                |
-| `membership`                  | boolean  | No       | Limit by projects that the current user is a member of.                                                                                                                                                                                                                                                                                                                                      |
-| `min_access_level`            | integer  | No       | Limit by current user minimal [role (`access_level`)](members.md#roles).                                                                                                                                                                                                                                                                                                                     |
+| Attribute                     | Type     | Required | Description |
+|:------------------------------|:---------|:---------|:------------|
+| `archived`                    | boolean  | No       | Limit by archived status. |
+| `id_after`                    | integer  | No       | Limit results to projects with IDs greater than the specified ID. |
+| `id_before`                   | integer  | No       | Limit results to projects with IDs less than the specified ID. |
+| `imported`                    | boolean  | No       | Limit results to projects which were imported from external systems by current user. |
+| `include_hidden`              | boolean  | No       | Include hidden projects. _(administrators only)_ Premium and Ultimate only. |
+| `include_pending_delete`      | boolean  | No       | Include projects pending deletion. _(administrators only)_ |
+| `last_activity_after`         | datetime | No       | Limit results to projects with last activity after specified time. Format: ISO 8601 (`YYYY-MM-DDTHH:MM:SSZ`) |
+| `last_activity_before`        | datetime | No       | Limit results to projects with last activity before specified time. Format: ISO 8601 (`YYYY-MM-DDTHH:MM:SSZ`) |
+| `membership`                  | boolean  | No       | Limit by projects that the current user is a member of. |
+| `min_access_level`            | integer  | No       | Limit by current user minimal [role (`access_level`)](members.md#roles). |
 | `order_by`                    | string   | No       | Return projects ordered by `id`, `name`, `path`, `created_at`, `updated_at`, `star_count`, `last_activity_at`, or `similarity` fields. `repository_size`, `storage_size`, `packages_size` or `wiki_size` fields are only allowed for administrators. `similarity` is only available when searching and is limited to projects that the current user is a member of. Default is `created_at`. |
-| `owned`                       | boolean  | No       | Limit by projects explicitly owned by the current user.                                                                                                                                                                                                                                                                                                                                      |
-| `repository_checksum_failed`  | boolean  | No       | Limit projects where the repository checksum calculation has failed. Premium and Ultimate only.                                                                                                                                                                                                                                                                                              |
-| `repository_storage`          | string   | No       | Limit results to projects stored on `repository_storage`. _(administrators only)_                                                                                                                                                                                                                                                                                                            |
-| `search_namespaces`           | boolean  | No       | Include ancestor namespaces when matching search criteria. Default is `false`.                                                                                                                                                                                                                                                                                                               |
-| `search`                      | string   | No       | Return list of projects with a `path`, `name`, or `description` matching the search criteria (case-insensitive, substring match). Multiple terms can be provided, separated by an escaped space, either `+` or `%20`, and will be ANDed together. Example: `one+two` will match substrings `one` and `two` (in any order).                                                                   |
-| `simple`                      | boolean  | No       | Return only limited fields for each project. This operation is a no-op without authentication where only simple fields are returned.                                                                                                                                                                                                                                                         |
-| `sort`                        | string   | No       | Return projects sorted in `asc` or `desc` order. Default is `desc`.                                                                                                                                                                                                                                                                                                                          |
-| `starred`                     | boolean  | No       | Limit by projects starred by the current user.                                                                                                                                                                                                                                                                                                                                               |
-| `statistics`                  | boolean  | No       | Include project statistics. Available only to users with at least the Reporter role.                                                                                                                                                                                                                                                                                                         |
-| `topic_id`                    | integer  | No       | Limit results to projects with the assigned topic given by the topic ID.                                                                                                                                                                                                                                                                                                                     |
-| `topic`                       | string   | No       | Comma-separated topic names. Limit results to projects that match all of given topics. See `topics` attribute.                                                                                                                                                                                                                                                                               |
-| `updated_after`               | datetime | No       | Limit results to projects last updated after the specified time. Format: ISO 8601 (`YYYY-MM-DDTHH:MM:SSZ`). [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/393979) in GitLab 15.10. For this filter to work, you must also provide `updated_at` as the `order_by` attribute.                                                                                                     |
-| `updated_before`              | datetime | No       | Limit results to projects last updated before the specified time. Format: ISO 8601 (`YYYY-MM-DDTHH:MM:SSZ`). [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/393979) in GitLab 15.10. For this filter to work, you must also provide `updated_at` as the `order_by` attribute.                                                                                                    |
-| `visibility`                  | string   | No       | Limit by visibility `public`, `internal`, or `private`.                                                                                                                                                                                                                                                                                                                                      |
-| `wiki_checksum_failed`        | boolean  | No       | Limit projects where the wiki checksum calculation has failed. Premium and Ultimate only.                                                                                                                                                                                                                                                                                                    |
-| `with_custom_attributes`      | boolean  | No       | Include [custom attributes](custom_attributes.md) in response. _(administrator only)_                                                                                                                                                                                                                                                                                                        |
-| `with_issues_enabled`         | boolean  | No       | Limit by enabled issues feature.                                                                                                                                                                                                                                                                                                                                                             |
-| `with_merge_requests_enabled` | boolean  | No       | Limit by enabled merge requests feature.                                                                                                                                                                                                                                                                                                                                                     |
-| `with_programming_language`   | string   | No       | Limit by projects which use the given programming language.                                                                                                                                                                                                                                                                                                                                  |
-| `marked_for_deletion_on`      | date     | No       | Filter by date when project was marked for deletion. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/463939) in GitLab 17.1. Premium and Ultimate only.                                                                                                                                                                                                                           |
-| `active`                      | boolean  | No       | Limit by projects that are not archived and not marked for deletion.                                                                                                                                                                                                                                                                                                                         |
+| `owned`                       | boolean  | No       | Limit by projects explicitly owned by the current user. |
+| `repository_checksum_failed`  | boolean  | No       | Limit projects where the repository checksum calculation has failed. Premium and Ultimate only. |
+| `repository_storage`          | string   | No       | Limit results to projects stored on `repository_storage`. _(administrators only)_ |
+| `search_namespaces`           | boolean  | No       | Include ancestor namespaces when matching search criteria. Default is `false`. |
+| `search`                      | string   | No       | Return list of projects with a `path`, `name`, or `description` matching the search criteria (case-insensitive, substring match). Multiple terms can be provided, separated by an escaped space, either `+` or `%20`, and will be ANDed together. Example: `one+two` will match substrings `one` and `two` (in any order). |
+| `simple`                      | boolean  | No       | Return only limited fields for each project. This operation is a no-op without authentication where only simple fields are returned. |
+| `sort`                        | string   | No       | Return projects sorted in `asc` or `desc` order. Default is `desc`. |
+| `starred`                     | boolean  | No       | Limit by projects starred by the current user. |
+| `statistics`                  | boolean  | No       | Include project statistics. Available only to users with at least the Reporter role. |
+| `topic_id`                    | integer  | No       | Limit results to projects with the assigned topic given by the topic ID. |
+| `topic`                       | string   | No       | Comma-separated topic names. Limit results to projects that match all of given topics. See `topics` attribute. |
+| `updated_after`               | datetime | No       | Limit results to projects last updated after the specified time. Format: ISO 8601 (`YYYY-MM-DDTHH:MM:SSZ`). [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/393979) in GitLab 15.10. For this filter to work, you must also provide `updated_at` as the `order_by` attribute. |
+| `updated_before`              | datetime | No       | Limit results to projects last updated before the specified time. Format: ISO 8601 (`YYYY-MM-DDTHH:MM:SSZ`). [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/393979) in GitLab 15.10. For this filter to work, you must also provide `updated_at` as the `order_by` attribute. |
+| `visibility`                  | string   | No       | Limit by visibility `public`, `internal`, or `private`. |
+| `wiki_checksum_failed`        | boolean  | No       | Limit projects where the wiki checksum calculation has failed. Premium and Ultimate only. |
+| `with_custom_attributes`      | boolean  | No       | Include [custom attributes](custom_attributes.md) in response. _(administrator only)_ |
+| `with_issues_enabled`         | boolean  | No       | Limit by enabled issues feature. |
+| `with_merge_requests_enabled` | boolean  | No       | Limit by enabled merge requests feature. |
+| `with_programming_language`   | string   | No       | Limit by projects which use the given programming language. |
+| `marked_for_deletion_on`      | date     | No       | Filter by date when project was marked for deletion. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/463939) in GitLab 17.1. Premium and Ultimate only. |
 
 This endpoint supports [keyset pagination](rest/_index.md#keyset-based-pagination) for selected `order_by` options.
 
@@ -421,7 +410,7 @@ When `simple=true` or the user is unauthenticated this returns something like:
 Example request:
 
 ```shell
-curl --request GET "https://gitlab.example.com/api/v4/projects?simple=true"
+curl --request GET "https://gitlab.example.com/api/v4/projects"
 ```
 
 Example response:
@@ -451,7 +440,6 @@ Example response:
     "avatar_url": "https://gitlab.example.com/uploads/project/avatar/4/uploads/avatar.png",
     "star_count": 0,
     "last_activity_at": "2013-09-30T13:46:02Z",
-    "visibility": "public",
     "namespace": {
       "id": 2,
       "name": "Diaspora",
@@ -952,7 +940,7 @@ Example response:
 
 ### List projects a user has contributed to
 
-Returns a list of visible projects a given user has contributed to within the past year. For more information about what counts as a contribution, [view projects you have contributed to](../user/project/working_with_projects.md#view-projects-you-work-with).
+Returns a list of visible projects a given user has contributed to within the past year. For more information about what counts as a contribution, see [view projects you have contributed to](../user/project/working_with_projects.md#view-projects-you-have-contributed-to).
 
 ```plaintext
 GET /users/:user_id/contributed_projects
@@ -1692,7 +1680,6 @@ Supported general project attributes:
 | `auto_cancel_pending_pipelines`                    | string            | No       | Auto-cancel pending pipelines. This action toggles between an enabled state and a disabled state; it is not a boolean. |
 | `auto_devops_deploy_strategy`                      | string            | No       | Auto Deploy strategy (`continuous`, `manual`, or `timed_incremental`). |
 | `auto_devops_enabled`                              | boolean           | No       | Enable Auto DevOps for this project. |
-| `auto_duo_code_review_enabled`                     | boolean           | No       | Enable automatic reviews by GitLab Duo on merge requests. See [Duo in merge requests](../user/project/merge_requests/duo_in_merge_requests.md#have-gitlab-duo-review-your-code). Ultimate only. |
 | `autoclose_referenced_issues`                      | boolean           | No       | Set whether auto-closing referenced issues on default branch. |
 | `avatar`                                           | mixed             | No       | Image file for avatar of the project. |
 | `build_git_strategy`                               | string            | No       | The Git strategy. Defaults to `fetch`. |
@@ -1756,7 +1743,6 @@ Supported general project attributes:
 | `show_default_award_emojis`                        | boolean           | No       | Show default emoji reactions. |
 | `snippets_enabled`                                 | boolean           | No       | _(Deprecated)_ Enable snippets for this project. Use `snippets_access_level` instead. |
 | `issue_branch_template`                            | string            | No       | Template used to suggest names for [branches created from issues](../user/project/merge_requests/creating_merge_requests.md#from-an-issue). _([Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/21243) in GitLab 15.6.)_ |
-| `spp_repository_pipeline_access`                   | boolean           | No       | Allow users and tokens read-only access to fetch security policy configurations from this project. Required for enforcing security policies in projects that use this project as their security policy source. Ultimate only. |
 | `squash_commit_template`                           | string            | No       | [Template](../user/project/merge_requests/commit_templates.md) used to create squash commit message in merge requests. |
 | `squash_option`                                    | string            | No       | One of `never`, `always`, `default_on`, or `default_off`. |
 | `suggestion_commit_message`                        | string            | No       | The commit message used to apply merge request suggestions. |
@@ -1765,7 +1751,6 @@ Supported general project attributes:
 | `visibility`                                       | string            | No       | See [project visibility level](#project-visibility-level). |
 | `warn_about_potentially_unwanted_characters`       | boolean           | No       | Enable warnings about usage of potentially unwanted characters in this project. |
 | `wiki_enabled`                                     | boolean           | No       | _(Deprecated)_ Enable wiki for this project. Use `wiki_access_level` instead. |
-| `web_based_commit_signing_enabled`                 | boolean           | No       | Enables web-based commit signing for commits created from the GitLab UI. Available only on GitLab SaaS. |
 
 For example, to toggle the setting for [instance runners on a GitLab.com project](../ci/runners/_index.md):
 
@@ -2158,19 +2143,20 @@ Example response:
 
 ### Delete a project
 
-{{< history >}}
-
-- Immediately deleting projects was [enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/396500) in GitLab 15.11.
-- [Marking project for deletion was moved](https://gitlab.com/groups/gitlab-org/-/epics/17208) from GitLab Premium to GitLab Free in 18.0.
-
-{{< /history >}}
-
 Delete a project. This endpoint:
 
 - Deletes a project including all associated resources, including issues and merge requests.
-- Marks the project for deletion. On GitLab.com, by default, the deletion happens 30 days later. On GitLab Self-Managed,
-  the retention period depends on the [instance settings](../administration/settings/visibility_and_access_controls.md#deletion-protection).
-- Deletes project immediately if the project is marked for deletion (GitLab 15.11 and later).
+- On [Premium or Ultimate](https://about.gitlab.com/pricing/) tiers,
+  [delayed project deletion](../user/project/working_with_projects.md#delayed-project-deletion)
+  is applied if enabled.
+- From [GitLab 15.11](https://gitlab.com/gitlab-org/gitlab/-/issues/396500) on
+  [Premium or Ultimate](https://about.gitlab.com/pricing/) tiers, deletes a project immediately if:
+  - The project is already marked for deletion.
+  - The `permanently_remove` and `full_path` parameters are passed.
+- From [GitLab 16.0](https://gitlab.com/gitlab-org/gitlab/-/issues/220382) on
+  [Premium or Ultimate](https://about.gitlab.com/pricing/) tiers, delayed project deletion is enabled by default.
+  The deletion happens after the number of days specified in the
+  [default deletion delay](../administration/settings/visibility_and_access_controls.md#deletion-protection).
 
 {{< alert type="warning" >}}
 
@@ -2188,10 +2174,17 @@ Supported attributes:
 | Attribute            | Type              | Required | Description |
 |:---------------------|:------------------|:---------|:------------|
 | `id`                 | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
-| `full_path`          | string            | no       | Full path of project to use with `permanently_remove`. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/396500) in GitLab 15.11 for Premium and Ultimate only and moved to GitLab Free in 18.0. To find the project path, use `path_with_namespace` from [get single project](projects.md#get-a-single-project). Premium and Ultimate only. |
-| `permanently_remove` | boolean/string    | no       | Immediately deletes a project if it is marked for deletion. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/396500) in GitLab 15.11 for Premium and Ultimate only and moved to GitLab Free in 18.0. |
+| `full_path`          | string            | no       | Full path of project to use with `permanently_remove`. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/396500) in GitLab 15.11. To find the project path, use `path_with_namespace` from [get single project](projects.md#get-a-single-project). Premium and Ultimate only. |
+| `permanently_remove` | boolean/string    | no       | Immediately deletes a project if it is marked for deletion. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/396500) in GitLab 15.11. Premium and Ultimate only. |
 
 ### Restore a project marked for deletion
+
+{{< details >}}
+
+- Tier: Premium, Ultimate
+- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+
+{{< /details >}}
 
 Restore a project that is marked for deletion.
 
@@ -2210,7 +2203,7 @@ Supported attributes:
 Transfer a project to a new namespace.
 
 For information on prerequisites for transferring a project, see
-[Transfer a project to another namespace](../user/project/working_with_projects.md#transfer-a-project).
+[Transfer a project to another namespace](../user/project/settings/migrate_projects.md#transfer-a-project-to-another-namespace).
 
 ```plaintext
 PUT /projects/:id/transfer
@@ -2614,7 +2607,8 @@ Supported attributes:
 
 ## Get the path to repository storage
 
-Get the path to repository storage for the specified project. If you're using Gitaly Cluster (Praefect), see [Praefect-generated replica paths](../administration/gitaly/praefect/_index.md#praefect-generated-replica-paths) instead.
+Get the path to repository storage for specified project if Gitaly Cluster is not being used. If Gitaly Cluster is being used, see
+[Praefect-generated replica paths](../administration/gitaly/_index.md#praefect-generated-replica-paths).
 
 Available for administrators only.
 
@@ -2650,14 +2644,13 @@ Supported attributes:
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/160960) in GitLab 17.3.
-- [Renamed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/186602) from `setPreReceiveSecretDetection` in GitLab 17.11.
 
 {{< /history >}}
 
 If you have at least the Developer role, the following requests could also return the `secret_push_protection_enabled` value.
-Some of these requests have stricter requirements about roles. Refer to the endpoints previously mentioned for clarification.
+Note that some of these requests have stricter requirements about roles. Refer to the endpoints above for clarification.
 Use this information to determine whether secret push protection is enabled for a project.
-To modify the `secret_push_protection_enabled` value, use the [Project Security Settings API](project_security_settings.md).
+To modify the `secret_push_protection_enabled` value, please use the [Project Security Settings API](project_security_settings.md).
 
 - `GET /projects`
 - `GET /projects/:id`
@@ -2680,20 +2673,3 @@ Example response:
   ...
 }
 ```
-
-## Troubleshooting
-
-### Unexpected `restrict_user_defined_variables` value in response
-
-If you set conflicting values for `restrict_user_defined_variables` and `ci_pipeline_variables_minimum_override_role`,
-the response values might differ from what you expect because the `pipeline_variables_minimum_override_role`
-setting has higher priority.
-
-For example, if you:
-
-- Set `restrict_user_defined_variables` to `true` and `ci_pipeline_variables_minimum_override_role` to `developer`,
-  the response returns `restrict_user_defined_variables: false`. Setting `ci_pipeline_variables_minimum_override_role`
-  to `developer` takes precedence and variables are not restricted.
-- Set `restrict_user_defined_variables` to `false` and `ci_pipeline_variables_minimum_override_role` to `maintainer`,
-  The response returns `restrict_user_defined_variables: true` because setting `ci_pipeline_variables_minimum_override_role`
-  to `maintainer` takes precedence and variables are restricted.

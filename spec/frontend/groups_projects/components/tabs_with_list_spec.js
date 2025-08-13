@@ -25,10 +25,6 @@ import {
   FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL,
   SORT_DIRECTION_DESC,
   SORT_DIRECTION_ASC,
-  PAGINATION_TYPE_KEYSET,
-  PAGINATION_TYPE_OFFSET,
-  FILTERED_SEARCH_TOKEN_VISIBILITY_LEVEL,
-  FILTERED_SEARCH_TOKEN_NAMESPACE,
 } from '~/groups_projects/constants';
 import { RECENT_SEARCHES_STORAGE_KEY_PROJECTS } from '~/filtered_search/recent_searches_storage_keys';
 import {
@@ -52,8 +48,6 @@ import {
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
-import { VISIBILITY_LEVEL_PRIVATE_STRING } from '~/visibility_level/constants';
-import Api from '~/api';
 import { programmingLanguages } from './mock_data';
 
 jest.mock('~/alert');
@@ -71,8 +65,6 @@ const defaultPropsData = {
   filteredSearchSupportedTokens: [
     FILTERED_SEARCH_TOKEN_LANGUAGE,
     FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL,
-    FILTERED_SEARCH_TOKEN_VISIBILITY_LEVEL,
-    FILTERED_SEARCH_TOKEN_NAMESPACE,
   ],
   filteredSearchTermKey: FILTERED_SEARCH_TERM_KEY,
   filteredSearchNamespace: FILTERED_SEARCH_NAMESPACE,
@@ -95,11 +87,7 @@ const defaultPropsData = {
     pagination: 'click_pagination_on_your_work_projects',
     tabs: 'click_tab_on_your_work_projects',
     sort: 'click_sort_on_your_work_projects',
-    initialLoad: 'initial_load_on_your_work_projects',
   },
-  tabCountsQuery: projectCountsQuery,
-  tabCountsQueryErrorMessage: 'An error occurred loading the project counts.',
-  paginationType: PAGINATION_TYPE_KEYSET,
 };
 
 const { bindInternalEventDocument } = useMockInternalEventsTracking();
@@ -155,11 +143,6 @@ describe('TabsWithList', () => {
     extendedWrapper(findTabByName(tabName)).findByTestId('tab-counter-badge').text();
   const findFilteredSearchAndSort = () => wrapper.findComponent(FilteredSearchAndSort);
   const findTabView = () => wrapper.findComponent(TabView);
-  const findBadge = () => wrapper.findComponent(GlBadge);
-
-  beforeEach(() => {
-    jest.spyOn(Api, 'namespaces').mockResolvedValue([]);
-  });
 
   afterEach(() => {
     router = null;
@@ -167,150 +150,46 @@ describe('TabsWithList', () => {
   });
 
   describe('template', () => {
-    describe('when tab counts are loading', () => {
-      it('shows badges with -', async () => {
+    describe('when project counts are loading', () => {
+      it('does not show count badges', async () => {
         await createComponent();
-        expect(getTabCount('Contributed')).toBe('-');
-        expect(getTabCount('Starred')).toBe('-');
-        expect(getTabCount('Personal')).toBe('-');
-        expect(getTabCount('Member')).toBe('-');
-        expect(getTabCount('Inactive')).toBe('-');
+        expect(wrapper.findComponent(GlBadge).exists()).toBe(false);
       });
     });
 
-    describe('when tab counts are successfully retrieved', () => {
+    describe('when project counts are successfully retrieved', () => {
       beforeEach(async () => {
         await createComponent();
         await waitForPromises();
       });
 
-      it('skips active tab count but shows count for other tabs', () => {
-        expect(getTabCount('Contributed')).toBe('-');
-        expect(getTabCount('Starred')).toBe('0');
-        expect(getTabCount('Personal')).toBe('0');
-        expect(getTabCount('Member')).toBe('2');
-        expect(getTabCount('Inactive')).toBe('0');
-      });
-
-      describe('when TabView component emits update-count event', () => {
-        beforeEach(() => {
-          findTabView().vm.$emit('update-count', CONTRIBUTED_TAB, 5);
-        });
-
-        it('updates count of active tab', () => {
-          expect(getTabCount('Contributed')).toBe('5');
-        });
-      });
-    });
-
-    describe('when tab counts are not successfully retrieved', () => {
-      const error = new Error();
-
-      describe('when tabCountsQueryErrorMessage prop is passed', () => {
-        beforeEach(async () => {
-          await createComponent({ projectsCountHandler: jest.fn().mockRejectedValue(error) });
-          await waitForPromises();
-        });
-
-        it('displays error alert with message', () => {
-          expect(createAlert).toHaveBeenCalledWith({
-            message: defaultPropsData.tabCountsQueryErrorMessage,
-            error,
-            captureError: true,
-          });
-        });
-      });
-
-      describe('when tabCountsQueryErrorMessage prop is not passed', () => {
-        beforeEach(async () => {
-          await createComponent({
-            projectsCountHandler: jest.fn().mockRejectedValue(error),
-            propsData: { tabCountsQueryErrorMessage: undefined },
-          });
-          await waitForPromises();
-        });
-
-        it('displays error alert with default message', () => {
-          expect(createAlert).toHaveBeenCalledWith({
-            message: 'An error occurred loading the tab counts.',
-            error,
-            captureError: true,
-          });
-        });
-      });
-    });
-
-    describe('when tabCountsQuery prop is not passed', () => {
-      beforeEach(async () => {
-        await createComponent({ propsData: { tabCountsQuery: {} } });
-        await waitForPromises();
-      });
-
-      it('does not make GraphQL query or show tab count badges', () => {
-        expect(findBadge().exists()).toBe(false);
-      });
-    });
-
-    describe('when shouldUpdateActiveTabCountFromTabQuery prop is false', () => {
-      beforeEach(async () => {
-        await createComponent({ propsData: { shouldUpdateActiveTabCountFromTabQuery: false } });
-        await waitForPromises();
-      });
-
-      it('fetches count for all tabs', () => {
-        expect(successHandler).toHaveBeenCalledWith(
-          expect.objectContaining({
-            skipContributed: false,
-            skipStarred: false,
-            skipPersonal: false,
-            skipMember: false,
-            skipInactive: false,
-          }),
-        );
+      it('shows count badges', () => {
         expect(getTabCount('Contributed')).toBe('2');
         expect(getTabCount('Starred')).toBe('0');
         expect(getTabCount('Personal')).toBe('0');
         expect(getTabCount('Member')).toBe('2');
         expect(getTabCount('Inactive')).toBe('0');
       });
+    });
 
-      describe('when filtering', () => {
-        beforeEach(async () => {
-          await mockApollo.defaultClient.clearStore();
-          findFilteredSearchAndSort().vm.$emit('filter', {
-            [defaultPropsData.filteredSearchTermKey]: searchTerm,
-            [FILTERED_SEARCH_TOKEN_LANGUAGE]: ['5'],
-            [FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL]: ['50'],
-            [FILTERED_SEARCH_TOKEN_VISIBILITY_LEVEL]: [VISIBILITY_LEVEL_PRIVATE_STRING],
-            [FILTERED_SEARCH_TOKEN_NAMESPACE]: ['namespace'],
-          });
-          await waitForPromises();
-        });
+    describe('when project counts are not successfully retrieved', () => {
+      const error = new Error();
 
-        it('only fetches the active tab with filters applied', () => {
-          expect(successHandler).toHaveBeenCalledWith({
-            minAccessLevel: 'OWNER',
-            programmingLanguageName: 'CSS',
-            visibilityLevel: VISIBILITY_LEVEL_PRIVATE_STRING,
-            namespacePath: 'namespace',
-            search: searchTerm,
-            skipContributed: false,
-            skipStarred: true,
-            skipPersonal: true,
-            skipMember: true,
-            skipInactive: true,
-          });
+      beforeEach(async () => {
+        await createComponent({ projectsCountHandler: jest.fn().mockRejectedValue(error) });
+        await waitForPromises();
+      });
+
+      it('displays error alert', () => {
+        expect(createAlert).toHaveBeenCalledWith({
+          message: 'An error occurred loading the project counts.',
+          error,
+          captureError: true,
         });
       });
 
-      describe('when TabView component emits update-count event', () => {
-        beforeEach(() => {
-          findTabView().vm.$emit('update-count', CONTRIBUTED_TAB, 5);
-        });
-
-        it('does not update tab count', () => {
-          expect(getTabCount('Contributed')).toBe('2');
-        });
+      it('does not show count badges', () => {
+        expect(wrapper.findComponent(GlBadge).exists()).toBe(false);
       });
     });
 
@@ -345,7 +224,6 @@ describe('TabsWithList', () => {
         filteredSearchNamespace: defaultPropsData.filteredSearchNamespace,
         filteredSearchRecentSearchesStorageKey:
           defaultPropsData.filteredSearchRecentSearchesStorageKey,
-        searchInputPlaceholder: 'Filter or search (3 character minimum)',
         sortOptions: defaultPropsData.sortOptions,
         activeSortOption: SORT_OPTION_CREATED,
         isAscending: false,
@@ -380,26 +258,39 @@ describe('TabsWithList', () => {
 
         expect(trackEventSpy).toHaveBeenCalledWith(
           'search_on_your_work_projects',
-          { label: CONTRIBUTED_TAB.value },
+          { label: 'Contributed' },
           undefined,
         );
         expect(trackEventSpy).toHaveBeenCalledWith(
           'filter_by_language_on_your_work_projects',
-          { label: CONTRIBUTED_TAB.value, property: '5' },
+          { label: 'Contributed', property: 'CSS' },
           undefined,
         );
         expect(trackEventSpy).toHaveBeenCalledWith(
           'filter_by_role_on_your_work_projects',
-          { label: CONTRIBUTED_TAB.value, property: '50' },
+          { label: 'Contributed', property: 'Owner' },
           undefined,
         );
+      });
+
+      describe('when invalid filter option is used', () => {
+        it('does not track events', async () => {
+          const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
+
+          findFilteredSearchAndSort().vm.$emit('filter', {
+            [FILTERED_SEARCH_TOKEN_LANGUAGE]: ['51'],
+          });
+          await waitForPromises();
+
+          expect(trackEventSpy).not.toHaveBeenCalled();
+        });
       });
     });
 
     describe('when sort is changed', () => {
       let trackEventSpy;
 
-      const setup = async (propsData = {}) => {
+      beforeEach(async () => {
         await createComponent({
           route: {
             ...defaultRoute,
@@ -408,57 +299,35 @@ describe('TabsWithList', () => {
               [QUERY_PARAM_END_CURSOR]: mockEndCursor,
             },
           },
-          propsData,
         });
 
         trackEventSpy = bindInternalEventDocument(wrapper.element).trackEventSpy;
 
         findFilteredSearchAndSort().vm.$emit('sort-by-change', SORT_OPTION_UPDATED.value);
         await waitForPromises();
-      };
+      });
 
-      it('updates query string', async () => {
-        await setup();
-
+      it('updates query string', () => {
         expect(router.currentRoute.query).toEqual({
           [defaultPropsData.filteredSearchTermKey]: searchTerm,
           sort: `${SORT_OPTION_UPDATED.value}_${SORT_DIRECTION_DESC}`,
         });
       });
 
-      describe('when `userPreferencesSortKey` prop is passed', () => {
-        it('calls `userPreferencesUpdate` mutation with correct variables', async () => {
-          await setup({ userPreferencesSortKey: 'projectsSort' });
-
-          expect(userPreferencesUpdateSuccessHandler).toHaveBeenCalledWith({
-            input: { projectsSort: 'LATEST_ACTIVITY_DESC' },
-          });
+      it('calls `userPreferencesUpdate` mutation with correct variables', () => {
+        expect(userPreferencesUpdateSuccessHandler).toHaveBeenCalledWith({
+          input: { projectsSort: 'LATEST_ACTIVITY_DESC' },
         });
       });
 
-      describe('when `userPreferencesSortKey` prop is not passed', () => {
-        it('does not call `userPreferencesUpdate` mutation', async () => {
-          await setup();
-
-          expect(userPreferencesUpdateSuccessHandler).not.toHaveBeenCalled();
-        });
-      });
-
-      it('does not call Sentry.captureException', async () => {
-        await setup();
-
+      it('does not call Sentry.captureException', () => {
         expect(Sentry.captureException).not.toHaveBeenCalled();
       });
 
-      it('tracks event', async () => {
-        await setup();
-
+      it('tracks event', () => {
         expect(trackEventSpy).toHaveBeenCalledWith(
           'click_sort_on_your_work_projects',
-          {
-            label: CONTRIBUTED_TAB.value,
-            property: `${SORT_OPTION_UPDATED.value}_${SORT_DIRECTION_DESC}`,
-          },
+          { label: 'Contributed', property: `${SORT_OPTION_UPDATED.value}_${SORT_DIRECTION_DESC}` },
           undefined,
         );
       });
@@ -467,7 +336,7 @@ describe('TabsWithList', () => {
     describe('when sort direction is changed', () => {
       let trackEventSpy;
 
-      const setup = async (propsData = {}) => {
+      beforeEach(async () => {
         await createComponent({
           route: {
             ...defaultRoute,
@@ -476,57 +345,35 @@ describe('TabsWithList', () => {
               [QUERY_PARAM_END_CURSOR]: mockEndCursor,
             },
           },
-          propsData,
         });
 
         trackEventSpy = bindInternalEventDocument(wrapper.element).trackEventSpy;
 
         findFilteredSearchAndSort().vm.$emit('sort-direction-change', true);
         await waitForPromises();
-      };
+      });
 
-      it('updates query string', async () => {
-        await setup();
-
+      it('updates query string', () => {
         expect(router.currentRoute.query).toEqual({
           [defaultPropsData.filteredSearchTermKey]: searchTerm,
           sort: `${SORT_OPTION_CREATED.value}_${SORT_DIRECTION_ASC}`,
         });
       });
 
-      describe('when `userPreferencesSortKey` prop is passed', () => {
-        it('calls `userPreferencesUpdate` mutation with correct variables', async () => {
-          await setup({ userPreferencesSortKey: 'projectsSort' });
-
-          expect(userPreferencesUpdateSuccessHandler).toHaveBeenCalledWith({
-            input: { projectsSort: 'CREATED_ASC' },
-          });
+      it('calls `userPreferencesUpdate` mutation with correct variables', () => {
+        expect(userPreferencesUpdateSuccessHandler).toHaveBeenCalledWith({
+          input: { projectsSort: 'CREATED_ASC' },
         });
       });
 
-      describe('when `userPreferencesSortKey` prop is not passed', () => {
-        it('does not call `userPreferencesUpdate` mutation', async () => {
-          await setup();
-
-          expect(userPreferencesUpdateSuccessHandler).not.toHaveBeenCalled();
-        });
-      });
-
-      it('does not call Sentry.captureException', async () => {
-        await setup();
-
+      it('does not call Sentry.captureException', () => {
         expect(Sentry.captureException).not.toHaveBeenCalled();
       });
 
-      it('tracks event', async () => {
-        await setup();
-
+      it('tracks event', () => {
         expect(trackEventSpy).toHaveBeenCalledWith(
           'click_sort_on_your_work_projects',
-          {
-            label: CONTRIBUTED_TAB.value,
-            property: `${SORT_OPTION_CREATED.value}_${SORT_DIRECTION_ASC}`,
-          },
+          { label: 'Contributed', property: `${SORT_OPTION_CREATED.value}_${SORT_DIRECTION_ASC}` },
           undefined,
         );
       });
@@ -537,10 +384,7 @@ describe('TabsWithList', () => {
     const error = new Error();
 
     beforeEach(async () => {
-      await createComponent({
-        userPreferencesUpdateHandler: jest.fn().mockRejectedValue(error),
-        propsData: { userPreferencesSortKey: 'projectsSort' },
-      });
+      await createComponent({ userPreferencesUpdateHandler: jest.fn().mockRejectedValue(error) });
 
       findFilteredSearchAndSort().vm.$emit('sort-by-change', SORT_OPTION_UPDATED.value);
       await waitForPromises();
@@ -567,8 +411,6 @@ describe('TabsWithList', () => {
       [defaultPropsData.filteredSearchTermKey]: 'foo',
       [FILTERED_SEARCH_TOKEN_LANGUAGE]: '8',
       [FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL]: ACCESS_LEVEL_OWNER_INTEGER,
-      [FILTERED_SEARCH_TOKEN_VISIBILITY_LEVEL]: VISIBILITY_LEVEL_PRIVATE_STRING,
-      [FILTERED_SEARCH_TOKEN_NAMESPACE]: 'namespace',
       [QUERY_PARAM_END_CURSOR]: mockEndCursor,
       [QUERY_PARAM_START_CURSOR]: mockStartCursor,
     };
@@ -587,25 +429,17 @@ describe('TabsWithList', () => {
       expect(findTabView().props('tab')).toMatchObject(expectedTab);
     });
 
-    it('passes sorting, filtering, pagination, and event tracking props', () => {
+    it('passes sorting, filtering, and pagination props', () => {
       expect(findTabView().props()).toMatchObject({
         sort: query.sort,
         filters: {
           [defaultPropsData.filteredSearchTermKey]: query[defaultPropsData.filteredSearchTermKey],
           [FILTERED_SEARCH_TOKEN_LANGUAGE]: query[FILTERED_SEARCH_TOKEN_LANGUAGE],
           [FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL]: query[FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL],
-          [FILTERED_SEARCH_TOKEN_VISIBILITY_LEVEL]: query[FILTERED_SEARCH_TOKEN_VISIBILITY_LEVEL],
-          [FILTERED_SEARCH_TOKEN_NAMESPACE]: query[FILTERED_SEARCH_TOKEN_NAMESPACE],
         },
-        filtersAsQueryVariables: {
-          programmingLanguageName: 'CoffeeScript',
-          minAccessLevel: 'OWNER',
-        },
-        search: 'foo',
         filteredSearchTermKey: defaultPropsData.filteredSearchTermKey,
         endCursor: mockEndCursor,
         startCursor: mockStartCursor,
-        eventTracking: defaultPropsData.eventTracking,
       });
     });
   });
@@ -642,9 +476,9 @@ describe('TabsWithList', () => {
       });
     });
 
-    it('falls back to defaultSortOption prop descending order', () => {
+    it('falls back to defaultSortOption prop ascending order', () => {
       expect(findTabView().props()).toMatchObject({
-        sort: `${defaultPropsData.defaultSortOption.value}_${SORT_DIRECTION_DESC}`,
+        sort: `${defaultPropsData.defaultSortOption.value}_${SORT_DIRECTION_ASC}`,
       });
     });
   });
@@ -686,7 +520,7 @@ describe('TabsWithList', () => {
 
         expect(trackEventSpy).toHaveBeenCalledWith(
           'click_tab_on_your_work_projects',
-          { label: PERSONAL_TAB.value },
+          { label: PERSONAL_TAB.text },
           undefined,
         );
       });
@@ -732,7 +566,7 @@ describe('TabsWithList', () => {
     });
   });
 
-  describe('when keyset page is changed', () => {
+  describe('when page is changed', () => {
     let trackEventSpy;
 
     describe('when going to next page', () => {
@@ -745,7 +579,7 @@ describe('TabsWithList', () => {
 
         trackEventSpy = bindInternalEventDocument(wrapper.element).trackEventSpy;
 
-        findTabView().vm.$emit('keyset-page-change', {
+        findTabView().vm.$emit('page-change', {
           endCursor: mockEndCursor,
           startCursor: null,
           hasPreviousPage: true,
@@ -763,7 +597,7 @@ describe('TabsWithList', () => {
       it('tracks event', () => {
         expect(trackEventSpy).toHaveBeenCalledWith(
           'click_pagination_on_your_work_projects',
-          { label: CONTRIBUTED_TAB.value, property: 'next' },
+          { label: 'Contributed', property: 'next' },
           undefined,
         );
       });
@@ -785,12 +619,11 @@ describe('TabsWithList', () => {
 
         trackEventSpy = bindInternalEventDocument(wrapper.element).trackEventSpy;
 
-        findTabView().vm.$emit('keyset-page-change', {
+        findTabView().vm.$emit('page-change', {
           endCursor: null,
           startCursor: mockStartCursor,
           hasPreviousPage: true,
         });
-        await waitForPromises();
       });
 
       it('sets `start_cursor` query string', () => {
@@ -802,35 +635,10 @@ describe('TabsWithList', () => {
       it('tracks event', () => {
         expect(trackEventSpy).toHaveBeenCalledWith(
           'click_pagination_on_your_work_projects',
-          { label: CONTRIBUTED_TAB.value, property: 'previous' },
+          { label: 'Contributed', property: 'previous' },
           undefined,
         );
       });
-    });
-  });
-
-  describe('when offset page is changed', () => {
-    beforeEach(async () => {
-      await createComponent({
-        route: defaultRoute,
-        propsData: {
-          paginationType: PAGINATION_TYPE_OFFSET,
-        },
-      });
-
-      findTabView().vm.$emit('offset-page-change', 2);
-
-      await waitForPromises();
-    });
-
-    it('sets `page` query string', () => {
-      expect(router.currentRoute.query).toMatchObject({
-        page: '2',
-      });
-    });
-
-    it('passes page prop to TabView component', () => {
-      expect(findTabView().props('page')).toBe(2);
     });
   });
 
@@ -858,51 +666,6 @@ describe('TabsWithList', () => {
 
     it('correctly passes timestampType prop to TabView component', () => {
       expect(findTabView().props('timestampType')).toBe(expectedTimestampType);
-    });
-  });
-
-  describe('when refetch event is fired', () => {
-    beforeEach(async () => {
-      await createComponent();
-      await waitForPromises();
-      await mockApollo.defaultClient.clearStore();
-      findTabView().vm.$emit('refetch');
-      await waitForPromises();
-    });
-
-    it('refetches tab counts', () => {
-      expect(successHandler).toHaveBeenCalledTimes(2);
-    });
-  });
-
-  describe('when TabView emits query-complete event', () => {
-    let trackEventSpy;
-
-    beforeEach(async () => {
-      await createComponent();
-      trackEventSpy = bindInternalEventDocument(wrapper.element).trackEventSpy;
-      findTabView().vm.$emit('query-complete');
-    });
-
-    describe('on initial load', () => {
-      it('tracks event', () => {
-        expect(trackEventSpy).toHaveBeenCalledWith(
-          defaultPropsData.eventTracking.initialLoad,
-          { label: CONTRIBUTED_TAB.value },
-          undefined,
-        );
-      });
-    });
-
-    describe('on second load', () => {
-      beforeEach(() => {
-        trackEventSpy.mockClear();
-        findTabView().vm.$emit('query-complete');
-      });
-
-      it('does not track event', () => {
-        expect(trackEventSpy).not.toHaveBeenCalled();
-      });
     });
   });
 });

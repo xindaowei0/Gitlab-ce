@@ -238,7 +238,7 @@ FactoryBot.define do
     end
 
     trait :triggered do
-      pipeline factory: :ci_pipeline, traits: [:triggered]
+      trigger_request { association :ci_trigger_request, project_id: pipeline.project_id }
     end
 
     trait :tag do
@@ -362,8 +362,8 @@ FactoryBot.define do
 
     trait :artifacts do
       after(:create) do |build, evaluator|
-        create(:ci_job_artifact, :mocked_checksum, :archive, :public, job: build, expire_at: build.artifacts_expire_at)
-        create(:ci_job_artifact, :mocked_checksum, :metadata, :public, job: build, expire_at: build.artifacts_expire_at)
+        create(:ci_job_artifact, :archive, :public, job: build, expire_at: build.artifacts_expire_at)
+        create(:ci_job_artifact, :metadata, :public, job: build, expire_at: build.artifacts_expire_at)
         build.reload
       end
     end
@@ -387,7 +387,6 @@ FactoryBot.define do
     trait :report_results do
       after(:build) do |build|
         build.report_results << build(:ci_build_report_result)
-        build.job_artifacts << build(:ci_job_artifact, :junit, job: build)
       end
     end
 

@@ -1,11 +1,14 @@
 import { produce } from 'immer';
+import VueApollo from 'vue-apollo';
 import { map, isEqual } from 'lodash';
-import { getApolloProvider } from '~/issues/list/issue_client';
+import { apolloProvider } from '~/graphql_shared/issuable_client';
+import { issuesListClient } from '~/issues/list';
 import { TYPENAME_USER } from '~/graphql_shared/constants';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
 import { getBaseURL } from '~/lib/utils/url_utility';
 import { convertEachWordToTitleCase } from '~/lib/utils/text_utility';
 import { getDraft, clearDraft } from '~/lib/utils/autosave';
+import { findWidget } from '~/issues/list/utils';
 import {
   newWorkItemOptimisticUserPermissions,
   WIDGET_TYPE_ASSIGNEES,
@@ -26,7 +29,6 @@ import {
   WIDGET_TYPE_LINKED_ITEMS,
   STATE_CLOSED,
   WIDGET_TYPE_CUSTOM_FIELDS,
-  WIDGET_TYPE_STATUS,
 } from 'ee_else_ce/work_items/constants';
 import {
   findCurrentUserTodosWidget,
@@ -34,11 +36,9 @@ import {
   findHierarchyWidgetChildren,
   findNotesWidget,
   getNewWorkItemAutoSaveKey,
-  getNewWorkItemWidgetsAutoSaveKey,
   isNotesWidget,
   newWorkItemFullPath,
   newWorkItemId,
-  getWorkItemWidgets,
 } from '../utils';
 import workItemByIidQuery from './work_item_by_iid.query.graphql';
 import workItemByIdQuery from './work_item_by_id.query.graphql';
@@ -304,31 +304,55 @@ export const updateWorkItemCurrentTodosWidget = ({ cache, fullPath, iid, todos }
   cache.writeQuery({ ...query, data: newData });
 };
 
-export const getNewWorkItemSharedCache = ({
-  workItemAttributesWrapperOrder,
-  widgetDefinitions,
+export const setNewWorkItemCache = async (
   fullPath,
-  context,
+  widgetDefinitions,
   workItemType,
-  relatedItemId,
-  isValidWorkItemDescription,
+  workItemTypeId,
+  workItemTypeIconName,
+  workItemTitle = '',
   workItemDescription = '',
-}) => {
-  const widgetsAutosaveKey = getNewWorkItemWidgetsAutoSaveKey({ fullPath, context, relatedItemId });
-  const fullDraftAutosaveKey = getNewWorkItemAutoSaveKey({
-    fullPath,
-    context,
-    workItemType,
-    relatedItemId,
-  });
-  const workItemTypeSpecificWidgets =
-    getWorkItemWidgets(JSON.parse(getDraft(fullDraftAutosaveKey))) || {};
-  const sharedCacheWidgets = JSON.parse(getDraft(widgetsAutosaveKey)) || {};
+  // eslint-disable-next-line max-params
+) => {
+  const workItemAttributesWrapperOrder = [
+    WIDGET_TYPE_ASSIGNEES,
+    WIDGET_TYPE_LABELS,
+    WIDGET_TYPE_WEIGHT,
+    WIDGET_TYPE_MILESTONE,
+    WIDGET_TYPE_ITERATION,
+    WIDGET_TYPE_START_AND_DUE_DATE,
+    WIDGET_TYPE_PROGRESS,
+    WIDGET_TYPE_HEALTH_STATUS,
+    WIDGET_TYPE_LINKED_ITEMS,
+    WIDGET_TYPE_COLOR,
+    WIDGET_TYPE_CUSTOM_FIELDS,
+    WIDGET_TYPE_HIERARCHY,
+    WIDGET_TYPE_TIME_TRACKING,
+    WIDGET_TYPE_PARTICIPANTS,
+    WIDGET_TYPE_CRM_CONTACTS,
+  ];
 
+  if (!widgetDefinitions) {
+    return;
+  }
+
+  const workItemTitleCase = convertEachWordToTitleCase(workItemType.split('_').join(' '));
   const availableWidgets = widgetDefinitions?.flatMap((i) => i.type) || [];
-  const draftTitle = sharedCacheWidgets.TITLE || '';
-  const draftDescription = sharedCacheWidgets[WIDGET_TYPE_DESCRIPTION]?.description || null;
+  const currentUserId = convertToGraphQLId(TYPENAME_USER, gon?.current_user_id);
+  const baseURL = getBaseURL();
+  const isValidWorkItemTitle = workItemTitle.trim().length > 0;
+  const isValidWorkItemDescription = workItemDescription.trim().length > 0;
+
   const widgets = [];
+
+  const autosaveKey = getNewWorkItemAutoSaveKey(fullPath, workItemType);
+  const getStorageDraftString = getDraft(autosaveKey);
+  const draftData = JSON.parse(getDraft(autosaveKey));
+
+  const draftTitle = draftData?.workspace?.workItem?.title || '';
+  const draftDescriptionWidget =
+    findWidget(WIDGET_TYPE_DESCRIPTION, draftData?.workspace?.workItem) || {};
+  const draftDescription = draftDescriptionWidget?.description || null;
 
   widgets.push({
     type: WIDGET_TYPE_DESCRIPTION,
@@ -351,9 +375,7 @@ export const getNewWorkItemSharedCache = ({
           allowsMultipleAssignees: assigneesWidgetData.allowsMultipleAssignees || false,
           canInviteMembers: assigneesWidgetData.canInviteMembers || false,
           assignees: {
-            nodes: sharedCacheWidgets[WIDGET_TYPE_ASSIGNEES]
-              ? sharedCacheWidgets[WIDGET_TYPE_ASSIGNEES]?.assignees.nodes || []
-              : [],
+            nodes: [],
             __typename: 'UserCoreConnection',
           },
           __typename: 'WorkItemWidgetAssignees',
@@ -363,8 +385,6 @@ export const getNewWorkItemSharedCache = ({
       if (widgetName === WIDGET_TYPE_LINKED_ITEMS) {
         widgets.push({
           type: WIDGET_TYPE_LINKED_ITEMS,
-          blockingCount: 0,
-          blockedByCount: 0,
           linkedItems: {
             nodes: [],
           },
@@ -375,11 +395,8 @@ export const getNewWorkItemSharedCache = ({
       if (widgetName === WIDGET_TYPE_CRM_CONTACTS) {
         widgets.push({
           type: 'CRM_CONTACTS',
-          contactsAvailable: false,
           contacts: {
-            nodes: sharedCacheWidgets[WIDGET_TYPE_CRM_CONTACTS]
-              ? sharedCacheWidgets[WIDGET_TYPE_CRM_CONTACTS]?.contacts.nodes || []
-              : [],
+            nodes: [],
             __typename: 'CustomerRelationsContactConnection',
           },
           __typename: 'WorkItemWidgetCrmContacts',
@@ -394,9 +411,7 @@ export const getNewWorkItemSharedCache = ({
           type: 'LABELS',
           allowsScopedLabels: labelsWidgetData.allowsScopedLabels,
           labels: {
-            nodes: sharedCacheWidgets[WIDGET_TYPE_LABELS]
-              ? sharedCacheWidgets[WIDGET_TYPE_LABELS]?.labels.nodes || []
-              : [],
+            nodes: [],
             __typename: 'LabelConnection',
           },
           __typename: 'WorkItemWidgetLabels',
@@ -410,9 +425,7 @@ export const getNewWorkItemSharedCache = ({
 
         widgets.push({
           type: 'WEIGHT',
-          weight: sharedCacheWidgets[WIDGET_TYPE_WEIGHT]
-            ? sharedCacheWidgets[WIDGET_TYPE_WEIGHT]?.weight || null
-            : null,
+          weight: null,
           rolledUpWeight: 0,
           rolledUpCompletedWeight: 0,
           widgetDefinition: {
@@ -426,9 +439,7 @@ export const getNewWorkItemSharedCache = ({
       if (widgetName === WIDGET_TYPE_MILESTONE) {
         widgets.push({
           type: 'MILESTONE',
-          milestone: sharedCacheWidgets[WIDGET_TYPE_MILESTONE]
-            ? sharedCacheWidgets[WIDGET_TYPE_MILESTONE]?.milestone || null
-            : null,
+          milestone: null,
           projectMilestone: false,
           __typename: 'WorkItemWidgetMilestone',
         });
@@ -436,22 +447,18 @@ export const getNewWorkItemSharedCache = ({
 
       if (widgetName === WIDGET_TYPE_ITERATION) {
         widgets.push({
-          iteration: sharedCacheWidgets[WIDGET_TYPE_ITERATION]
-            ? sharedCacheWidgets[WIDGET_TYPE_ITERATION]?.iteration || null
-            : null,
+          iteration: null,
           type: 'ITERATION',
           __typename: 'WorkItemWidgetIteration',
         });
       }
 
       if (widgetName === WIDGET_TYPE_START_AND_DUE_DATE) {
-        const startDueDateDraft = sharedCacheWidgets[WIDGET_TYPE_START_AND_DUE_DATE] || {};
-
         widgets.push({
           type: 'START_AND_DUE_DATE',
-          dueDate: startDueDateDraft?.dueDate || null,
-          startDate: startDueDateDraft?.startDate || null,
-          isFixed: startDueDateDraft?.isFixed || false,
+          dueDate: null,
+          startDate: null,
+          isFixed: false,
           rollUp: false,
           __typename: 'WorkItemWidgetStartAndDueDate',
         });
@@ -469,9 +476,7 @@ export const getNewWorkItemSharedCache = ({
       if (widgetName === WIDGET_TYPE_HEALTH_STATUS) {
         widgets.push({
           type: 'HEALTH_STATUS',
-          healthStatus: sharedCacheWidgets[WIDGET_TYPE_HEALTH_STATUS]
-            ? sharedCacheWidgets[WIDGET_TYPE_HEALTH_STATUS]?.healthStatus || null
-            : null,
+          healthStatus: null,
           rolledUpHealthStatus: [],
           __typename: 'WorkItemWidgetHealthStatus',
         });
@@ -480,54 +485,18 @@ export const getNewWorkItemSharedCache = ({
       if (widgetName === WIDGET_TYPE_COLOR) {
         widgets.push({
           type: 'COLOR',
-          color: sharedCacheWidgets[WIDGET_TYPE_COLOR]
-            ? sharedCacheWidgets[WIDGET_TYPE_COLOR]?.color || '#1068bf'
-            : '#1068bf',
+          color: '#1068bf',
           textColor: '#FFFFFF',
           __typename: 'WorkItemWidgetColor',
         });
       }
 
-      if (widgetName === WIDGET_TYPE_STATUS) {
-        const { defaultOpenStatus } = widgetDefinitions.find(
-          (widget) => widget.type === WIDGET_TYPE_STATUS,
-        );
-        widgets.push({
-          type: 'STATUS',
-          status: sharedCacheWidgets[WIDGET_TYPE_STATUS]
-            ? sharedCacheWidgets[WIDGET_TYPE_STATUS]?.status || defaultOpenStatus
-            : defaultOpenStatus,
-          __typename: 'WorkItemWidgetStatus',
-        });
-      }
-
       if (widgetName === WIDGET_TYPE_HIERARCHY) {
-        // Get parent value from shared widget localStorage entry.
-        const cachedParent = sharedCacheWidgets[WIDGET_TYPE_HIERARCHY]?.parent || null;
-        // Get parent value from type-specific localStorage entry.
-        const typeSpecificParent =
-          workItemTypeSpecificWidgets[WIDGET_TYPE_HIERARCHY]?.parent || null;
-
-        // Set fallback parent value
-        let parent = workItemTypeSpecificWidgets[WIDGET_TYPE_HIERARCHY] ? typeSpecificParent : null;
-
-        if (cachedParent) {
-          // Set parent from cached parent only if it is compatible
-          // with current work item type, fall back to type-specific parent otherwise.
-          const allowedParentTypes =
-            widgetDefinitions.find((widget) => widget.type === WIDGET_TYPE_HIERARCHY)
-              ?.allowedParentTypes?.nodes || [];
-
-          parent = allowedParentTypes.some((type) => type.id === cachedParent.workItemType.id)
-            ? cachedParent
-            : typeSpecificParent;
-        }
-
         widgets.push({
           type: 'HIERARCHY',
           hasChildren: false,
           hasParent: false,
-          parent,
+          parent: null,
           depthLimitReachedByType: [],
           rolledUpCountsByType: [],
           children: {
@@ -552,132 +521,26 @@ export const getNewWorkItemSharedCache = ({
       }
 
       if (widgetName === WIDGET_TYPE_CUSTOM_FIELDS) {
-        // Get available custom fields for this work item type
         const customFieldsWidgetData = widgetDefinitions.find(
           (definition) => definition.type === WIDGET_TYPE_CUSTOM_FIELDS,
         );
-        const availableCustomFieldValues = customFieldsWidgetData.customFieldValues;
-        // Get custom fields with set values from shared widget localStorage entry.
-        const cachedCustomFieldValues =
-          sharedCacheWidgets[WIDGET_TYPE_CUSTOM_FIELDS]?.customFieldValues;
-        // Get custom fields with set values from type-specific localStorage entry.
-        const typeSpecificCustomFieldValues =
-          workItemTypeSpecificWidgets[WIDGET_TYPE_CUSTOM_FIELDS]?.customFieldValues || [];
-
-        // Set fallback custom fields value.
-        let customFieldValues = workItemTypeSpecificWidgets[WIDGET_TYPE_CUSTOM_FIELDS]
-          ? typeSpecificCustomFieldValues
-          : customFieldsWidgetData?.customFieldValues ?? [];
-
-        if (cachedCustomFieldValues && availableCustomFieldValues) {
-          // Create a merged list of custom fields and its values from shared cache & type-specific cache
-          customFieldValues = availableCustomFieldValues.map((availableField) => {
-            const cachedField = cachedCustomFieldValues.find(
-              (cached) => cached.customField.id === availableField.customField.id,
-            );
-            const typeSpecificField = typeSpecificCustomFieldValues.find(
-              (typeField) => typeField.customField.id === availableField.customField.id,
-            );
-
-            // Grab appropriate field value
-            let fieldValue = {};
-            if (cachedField?.selectedOptions || typeSpecificField?.selectedOptions) {
-              fieldValue = {
-                selectedOptions: cachedField?.selectedOptions || typeSpecificField?.selectedOptions,
-              };
-            } else if (cachedField?.value || typeSpecificField?.value) {
-              fieldValue = { value: cachedField?.value || typeSpecificField?.value };
-            }
-
-            // Set field value only if present, return empty field otherwise
-            if (Object.keys(fieldValue).length) {
-              return {
-                ...availableField,
-                ...fieldValue,
-              };
-            }
-            return { ...availableField };
-          });
-        }
 
         widgets.push({
           type: WIDGET_TYPE_CUSTOM_FIELDS,
-          customFieldValues,
+          customFieldValues: customFieldsWidgetData?.customFieldValues ?? [],
           __typename: 'WorkItemWidgetCustomFields',
         });
       }
     }
   });
 
-  return {
-    draftTitle,
-    draftDescription,
-    widgets,
-  };
-};
-
-export const setNewWorkItemCache = async ({
-  fullPath,
-  context,
-  widgetDefinitions,
-  workItemType,
-  workItemTypeId,
-  workItemTypeIconName,
-  relatedItemId,
-  workItemTitle = '',
-  workItemDescription = '',
-  confidential = false,
-}) => {
-  const workItemAttributesWrapperOrder = [
-    WIDGET_TYPE_STATUS,
-    WIDGET_TYPE_ASSIGNEES,
-    WIDGET_TYPE_LABELS,
-    WIDGET_TYPE_WEIGHT,
-    WIDGET_TYPE_MILESTONE,
-    WIDGET_TYPE_ITERATION,
-    WIDGET_TYPE_START_AND_DUE_DATE,
-    WIDGET_TYPE_PROGRESS,
-    WIDGET_TYPE_HEALTH_STATUS,
-    WIDGET_TYPE_LINKED_ITEMS,
-    WIDGET_TYPE_COLOR,
-    WIDGET_TYPE_CUSTOM_FIELDS,
-    WIDGET_TYPE_HIERARCHY,
-    WIDGET_TYPE_TIME_TRACKING,
-    WIDGET_TYPE_PARTICIPANTS,
-    WIDGET_TYPE_CRM_CONTACTS,
-  ];
-
-  if (!widgetDefinitions) {
-    return;
-  }
-
-  const workItemTitleCase = convertEachWordToTitleCase(workItemType.split('_').join(' '));
-  const currentUserId = convertToGraphQLId(TYPENAME_USER, gon?.current_user_id);
-  const baseURL = getBaseURL();
-  const isValidWorkItemTitle = workItemTitle.trim().length > 0;
-  const isValidWorkItemDescription = workItemDescription.trim().length > 0;
-
-  const autosaveKey = getNewWorkItemAutoSaveKey({ fullPath, context, workItemType, relatedItemId });
-  const getStorageDraftString = getDraft(autosaveKey);
-
-  const draftData = JSON.parse(getDraft(autosaveKey));
-  const widgets = [];
-
-  const sharedCache = getNewWorkItemSharedCache({
-    workItemAttributesWrapperOrder,
-    widgetDefinitions,
-    fullPath,
-    context,
-    workItemType,
-    isValidWorkItemDescription,
-    workItemDescription,
-    relatedItemId,
+  const issuesListApolloProvider = new VueApollo({
+    defaultClient: await issuesListClient(),
   });
 
-  const { draftTitle } = sharedCache;
-  widgets.push(...sharedCache.widgets);
-
-  const cacheProvider = await getApolloProvider();
+  const cacheProvider = document.querySelector('.js-issues-list-app')
+    ? issuesListApolloProvider
+    : apolloProvider;
 
   const newWorkItemPath = newWorkItemFullPath(fullPath, workItemType);
 
@@ -716,13 +579,10 @@ export const setNewWorkItemCache = async ({
           id: newWorkItemId(workItemType),
           iid: NEW_WORK_ITEM_IID,
           archived: false,
-          hidden: false,
-          imported: false,
           title: isValidWorkItemTitle ? workItemTitle : draftTitle,
-          titleHtml: null,
           state: 'OPEN',
           description: null,
-          confidential,
+          confidential: false,
           createdAt: null,
           updatedAt: null,
           closedAt: null,
@@ -732,7 +592,6 @@ export const setNewWorkItemCache = async ({
           movedToWorkItemUrl: null,
           duplicatedToWorkItemUrl: null,
           promotedToEpicUrl: null,
-          showPlanUpgradePromotion: false,
           project: null,
           namespace: {
             id: newWorkItemPath,
@@ -758,7 +617,6 @@ export const setNewWorkItemCache = async ({
             __typename: 'WorkItemType',
           },
           userPermissions: newWorkItemOptimisticUserPermissions,
-          commentTemplatesPaths: [],
           widgets,
           __typename: 'WorkItem',
         },

@@ -2,12 +2,11 @@
 stage: Create
 group: Remote Development
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Configure the GitLab agent for Kubernetes to support workspaces.
+description: Configure the GitLab agent for workspaces.
 title: Workspace settings
 ---
 
-Workspace settings configure how the GitLab agent for Kubernetes manages remote development environments
-in
+Workspace settings configure how the GitLab agent manages remote development environments in
 your Kubernetes cluster. These settings control:
 
 - Resource allocation
@@ -17,7 +16,7 @@ your Kubernetes cluster. These settings control:
 
 ## Set up a basic workspace configuration
 
-To set up a basic workspace configuration:
+To set up a basic Workspace configuration:
 
 1. Open your configuration YAML file.
 1. Add these minimum required settings:
@@ -43,13 +42,13 @@ Updating any of these settings, except `enabled`, does not affect existing works
 
 | Setting                                                                                   | Description                                                                                   | Format                                                      | Default value                           | Required |
 |-------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------|-------------------------------------------------------------|-----------------------------------------|----------|
-| [`enabled`](#enabled)                                                                     | Indicates whether remote development is enabled for the GitLab agent for Kubernetes.                         | Boolean                                                     | `false`                                 | Yes      |
+| [`enabled`](#enabled)                                                                     | Indicates whether remote development is enabled for the GitLab agent.                         | Boolean                                                     | `false`                                 | Yes      |
 | [`dns_zone`](#dns_zone)                                                                   | DNS zone where workspaces are available.                                                      | String. Valid DNS format.                                   | None                                    | Yes      |
 | [`gitlab_workspaces_proxy`](#gitlab_workspaces_proxy)                                     | Namespace where [`gitlab-workspaces-proxy`](set_up_gitlab_agent_and_proxies.md) is installed. | String. Valid Kubernetes namespace name.                    | `gitlab-workspaces`                     | No       |
 | [`network_policy`](#network_policy)                                                       | Firewall rules for workspaces.                                                                | Object containing `enabled` and `egress` fields.            | See [`network_policy`](#network_policy) | No       |
 | [`default_resources_per_workspace_container`](#default_resources_per_workspace_container) | Default requests and limits for CPU and memory per workspace container.                       | Object with `requests` and `limits` for CPU and memory.     | `{}`                                    | No       |
 | [`max_resources_per_workspace`](#max_resources_per_workspace)                             | Maximum requests and limits for CPU and memory per workspace.                                 | Object with `requests` and `limits` for CPU and memory      | `{}`                                    | No       |
-| [`workspaces_quota`](#workspaces_quota)                                                   | Maximum number of workspaces for the GitLab agent for Kubernetes.                                            | Integer                                                     | `-1`                                    | No       |
+| [`workspaces_quota`](#workspaces_quota)                                                   | Maximum number of workspaces for the GitLab agent.                                            | Integer                                                     | `-1`                                    | No       |
 | [`workspaces_per_user_quota`](#workspaces_per_user_quota)                                 | Maximum number of workspaces per user.                                                        | Integer                                                     | `-1`                                    | No       |
 | [`use_kubernetes_user_namespaces`](#use_kubernetes_user_namespaces)                       | Indicates whether to use user namespaces in Kubernetes.                                       | Boolean: `true` or `false`                                  | `false`                                 | No       |
 | [`default_runtime_class`](#default_runtime_class)                                         | Default Kubernetes `RuntimeClass`.                                                            | String. Valid `RuntimeClass` name.                          | `""`                                    | No       |
@@ -59,14 +58,13 @@ Updating any of these settings, except `enabled`, does not affect existing works
 | [`labels`](#labels)                                                                       | Labels to apply to Kubernetes objects.                                                        | Map of key-value pairs. Valid Kubernetes label format       | `{}`                                    | No       |
 | [`max_active_hours_before_stop`](#max_active_hours_before_stop)                           | Maximum number of hours a workspace can be active before it is stopped.                       | Integer                                                     | `36`                                    | No       |
 | [`max_stopped_hours_before_termination`](#max_stopped_hours_before_termination)           | Maximum number of hours a workspace can be stopped before it is terminated.                   | Integer                                                     | `744`                                   | No       |
-| [`shared_namespace`](#shared_namespace)                                                   | Indicates whether to use a shared Kubernetes namespace.                                    | String                                                      | `""`                                    | No       |
 
 ### `enabled`
 
 Use this setting to define whether:
 
-- The GitLab agent for Kubernetes can communicate with the GitLab instance.
-- You can [create a workspace](configuration.md#create-a-workspace) with the GitLab agent for Kubernetes.
+- The GitLab agent can communicate with the GitLab instance.
+- You can [create a workspace](configuration.md#create-a-workspace) with the GitLab agent.
 
 The default value is `false`.
 
@@ -79,23 +77,14 @@ remote_development:
   enabled: true
 ```
 
-{{< alert type="note" >}}
-
-If `enabled` is set to `false` for an agent that has active or stopped workspaces,
-those workspaces become orphaned and unusable.
-
-Before you disable remote development on an agent:
-
-- Ensure all associated workspaces are no longer needed.
-- Manually delete any running workspaces to remove them from the Kubernetes cluster.
-
-{{< /alert >}}
+If remote development is disabled, an administrator must manually delete any
+running workspaces to remove those workspaces from the Kubernetes cluster.
 
 ### `dns_zone`
 
 Use this setting to define the DNS zone of the URL where workspaces are available.
 
-Example configuration:
+**Example configuration:**
 
 ```yaml
 remote_development:
@@ -110,7 +99,7 @@ Use this setting to define the namespace where
 [`gitlab-workspaces-proxy`](set_up_gitlab_agent_and_proxies.md) is installed.
 The default value for `gitlab_workspaces_proxy.namespace` is `gitlab-workspaces`.
 
-Example configuration:
+**Example configuration:**
 
 ```yaml
 remote_development:
@@ -174,7 +163,7 @@ Each element of the list defines an `allow` attribute with an optional `except` 
 `allow` defines an IP range to allow traffic from.
 `except` lists IP ranges to exclude from the `allow` range.
 
-Example configuration:
+**Example configuration:**
 
 ```yaml
 remote_development:
@@ -210,7 +199,7 @@ Any resources you define in your [devfile](_index.md#devfile) override this sett
 For `default_resources_per_workspace_container`, `requests` and `limits` are required.
 For more information about possible CPU and memory values, see [Resource units in Kubernetes](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/#resource-units-in-kubernetes).
 
-Example configuration:
+**Example configuration:**
 
 ```yaml
 remote_development:
@@ -244,15 +233,7 @@ For more information about possible CPU and memory values, see:
 
 Workspaces fail when they exceed the values you set for `requests` and `limits`.
 
-{{< alert type="note" >}}
-
-If [`shared_namespace`](#shared_namespace) is set, `max_resources_per_workspace` must be an
-empty hash. Users can create a Kubernetes [Resource quota](https://kubernetes.io/docs/concepts/policy/resource-quotas/)
-in the `shared_namespace` to achieve the same result as specifying this value here.
-
-{{< /alert >}}
-
-Example configuration:
+**Example configuration:**
 
 ```yaml
 remote_development:
@@ -278,7 +259,7 @@ to perform bootstrapping operations such as cloning the project repository.
 
 {{< /history >}}
 
-Use this setting to set the maximum number of workspaces for the GitLab agent for Kubernetes.
+Use this setting to set the maximum number of workspaces for the GitLab agent.
 
 You cannot create new workspaces for an agent when:
 
@@ -291,7 +272,7 @@ for an agent, the agent's workspaces are not terminated automatically.
 The default value is `-1` (unlimited).
 Possible values are greater than or equal to `-1`.
 
-Example configuration:
+**Example configuration:**
 
 ```yaml
 remote_development:
@@ -321,7 +302,7 @@ for a user, the user's workspaces are not terminated automatically.
 The default value is `-1` (unlimited).
 Possible values are greater than or equal to `-1`.
 
-Example configuration:
+**Example configuration:**
 
 ```yaml
 remote_development:
@@ -345,7 +326,7 @@ running inside the container from the user on the host.
 
 The default value is `false`. Before you set the value to `true`, ensure your Kubernetes cluster supports user namespaces.
 
-Example configuration:
+**Example configuration:**
 
 ```yaml
 remote_development:
@@ -369,7 +350,7 @@ Use this setting to select the container runtime configuration used to run the c
 
 The default value is `""`, which denotes the absence of a value.
 
-Example configuration:
+**Example configuration:**
 
 ```yaml
 remote_development:
@@ -406,7 +387,7 @@ The default value is `false`. The value can be set to `true` only if either:
 - [`default_runtime_class`](#default_runtime_class) is set to a non-empty value.
 - [`use_kubernetes_user_namespaces`](#use_kubernetes_user_namespaces) is set to `true`.
 
-Example configuration:
+**Example configuration:**
 
 ```yaml
 remote_development:
@@ -432,7 +413,7 @@ or `kubernetes.io/dockerconfigjson` required by workspaces to pull private image
 
 The default value is `[]`.
 
-Example configuration:
+**Example configuration:**
 
 ```yaml
 remote_development:
@@ -448,7 +429,6 @@ In this example, the secret `image-pull-secret-name` from the namespace
 
 For `image_pull_secrets`, the `name` and `namespace` attributes are required.
 The name of the secret must be unique.
-If [`shared_namespace`](#shared_namespace) is set, the namespace of the secret must be the same as the `shared_namespace`.
 
 If the secret you've specified does not exist in the Kubernetes cluster, the secret is ignored.
 When you delete or update the secret, the secret is deleted or updated
@@ -466,7 +446,7 @@ Use this setting to attach arbitrary non-identifying metadata to the Kubernetes 
 
 The default value is `{}`.
 
-Example configuration:
+**Example configuration:**
 
 ```yaml
 remote_development:
@@ -501,7 +481,7 @@ Use this setting to attach arbitrary identifying metadata to the Kubernetes obje
 
 The default value is `{}`.
 
-Example configuration:
+**Example configuration:**
 
 ```yaml
 remote_development:
@@ -536,8 +516,9 @@ For more information about `labels`, see
 
 {{< /history >}}
 
-This setting automatically stops the agent's workspaces after they have been active for the specified
-number of hours. An active state is any non-stopped or non-terminated state.
+Use this setting to automatically stop the agent's workspaces after the specified number of hours
+have passed, because the workspace last transitioned to an active state.
+An "active state" is defined as any non-stopped or non-terminated state.
 
 The timer for this setting starts when you create the workspace, and is reset every time you
 restart the workspace.
@@ -546,7 +527,7 @@ It also applies even if the workspace is in an error or failure state.
 The default value is `36`, or one and a half days. This avoids stopping the workspace during
 the user's typical working hours.
 
-Example configuration:
+**Example configuration:**
 
 ```yaml
 remote_development:
@@ -578,7 +559,7 @@ state for the specified number of hours.
 
 The default value is `722`, or approximately one month.
 
-Example configuration:
+**Example configuration:**
 
 ```yaml
 remote_development:
@@ -596,41 +577,6 @@ A valid value:
 
 The automatic termination is only triggered on a full reconciliation, which happens every hour.
 This means that the workspace might stop for up to one hour longer than the configured value.
-
-### `shared_namespace`
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/12327) in GitLab 18.0.
-
-{{< /history >}}
-
-Use this setting to specify a shared Kubernetes namespace for all workspaces.
-
-The default value is `""`, which creates each new workspace in its own separate Kubernetes namespace.
-
-When you specify a value, all workspaces exist in that Kubernetes namespace instead of individual namespaces.
-
-Setting a value for `shared_namespace` imposes restrictions on the acceptable values for [`image_pull_secrets`](#image_pull_secrets) and [`max_resources_per_workspace`](#max_resources_per_workspace).
-
-Example configuration:
-
-```yaml
-remote_development:
-  # NOTE: This is a partial example.
-  # Some required fields are not included.
-  shared_namespace: "example-shared-namespace"
-```
-
-A valid value:
-
-- Contains at most 63 characters.
-- Contains only lowercase alphanumeric characters or '-'.
-- Starts with an alphanumeric character.
-- Ends with an alphanumeric character.
-
-For more information about Kubernetes namespaces, see
-[Namespaces](https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/).
 
 ## Complete example configuration
 
@@ -690,5 +636,4 @@ remote_development:
 
   max_active_hours_before_stop: 60
   max_stopped_hours_before_termination: 4332
-  shared_namespace: ""
 ```

@@ -81,7 +81,7 @@ With GitLab-managed Kubernetes resources, you can:
 
 - Set up environments securely without manual intervention.
 - Control resource creation and access without giving developers administrative cluster permissions.
-- Provide self-service capabilities for developers when they create a new project or environment.
+- Provide self-service capabilities for [developers](https://handbook.gitlab.com/handbook/product/personas/#sasha-software-developer) when they create a new project or environment.
 - Allow developers to deploy testing and development versions in dedicated or shared namespaces.
 
 Prerequisites:
@@ -120,12 +120,12 @@ To migrate from GitLab-managed clusters to GitLab-managed Kubernetes resources:
      - apiVersion: v1
        kind: Namespace
        metadata:
-         name: project-{{ .project.id }}-{{ .environment.slug }}
+         name: {{ .project.slug }}-{{ .project.id }}-{{ .environment.slug }}
      - apiVersion: rbac.authorization.k8s.io/v1
        kind: RoleBinding
        metadata:
          name: bind-{{ .agent.id }}-{{ .project.id }}-{{ .environment.slug }}
-         namespace: project-{{ .project.id }}-{{ .environment.slug }}
+         namespace: {{ .project.slug }}-{{ .project.id }}-{{ .environment.slug }}
        subjects:
          - kind: Group
            apiGroup: rbac.authorization.k8s.io
@@ -143,12 +143,12 @@ To migrate from GitLab-managed clusters to GitLab-managed Kubernetes resources:
      - apiVersion: v1
        kind: Namespace
        metadata:
-         name: project-{{ .project.id }}
+         name: {{ .project.slug }}-{{ .project.id }}
      - apiVersion: rbac.authorization.k8s.io/v1
        kind: RoleBinding
        metadata:
          name: bind-{{ .agent.id }}-{{ .project.id }}-{{ .environment.slug }}
-         namespace: project-{{ .project.id }}
+         namespace: {{ .project.slug }}-{{ .project.id }}
        subjects:
          - kind: Group
            apiGroup: rbac.authorization.k8s.io
@@ -166,7 +166,7 @@ To migrate from GitLab-managed clusters to GitLab-managed Kubernetes resources:
 
 ## Migrate from Auto DevOps
 
-In your Auto DevOps project, you can use the GitLab agent for Kubernetes to connect with your Kubernetes cluster.
+In your Auto DevOps project, you can use the GitLab agent to connect with your Kubernetes cluster.
 
 Prerequisites
 
@@ -223,7 +223,7 @@ agent, go through the following steps:
 
 ## Migrate a cluster management project
 
-See [how to use a cluster management project with the GitLab agent for Kubernetes](../../clusters/management_project_template.md).
+See [how to use a cluster management project with the GitLab agent](../../clusters/management_project_template.md).
 
 ## Migrate cluster monitoring features
 

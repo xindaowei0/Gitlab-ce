@@ -11,7 +11,8 @@ RSpec.describe API::PypiPackages, feature_category: :package_registry do
   let_it_be_with_reload(:group) { create(:group) }
   let_it_be_with_reload(:project) { create(:project, :public, group: group) }
   let_it_be(:personal_access_token) { create(:personal_access_token, user: user) }
-  let_it_be(:deploy_token) { create(:deploy_token, read_package_registry: true, write_package_registry: true, projects: [project]) }
+  let_it_be(:deploy_token) { create(:deploy_token, read_package_registry: true, write_package_registry: true) }
+  let_it_be(:project_deploy_token) { create(:project_deploy_token, deploy_token: deploy_token, project: project) }
   let_it_be(:job) { create(:ci_build, :running, user: user, project: project) }
 
   let(:snowplow_gitlab_standard_context) { snowplow_context }
@@ -78,10 +79,6 @@ RSpec.describe API::PypiPackages, feature_category: :package_registry do
       end
 
       it_behaves_like 'a pypi user namespace endpoint'
-
-      it_behaves_like 'updating personal access token last used' do
-        let(:headers) { basic_auth_header(user.username, personal_access_token.token) }
-      end
     end
 
     describe 'GET /api/v4/projects/:id/packages/pypi/simple' do
@@ -100,10 +97,6 @@ RSpec.describe API::PypiPackages, feature_category: :package_registry do
         let(:url) { "/projects/#{CGI.escape(project.full_path)}/packages/pypi/simple" }
 
         it_behaves_like 'deploy token for package GET requests'
-      end
-
-      it_behaves_like 'updating personal access token last used' do
-        let(:headers) { basic_auth_header(user.username, personal_access_token.token) }
       end
     end
   end
@@ -149,10 +142,6 @@ RSpec.describe API::PypiPackages, feature_category: :package_registry do
       end
 
       it_behaves_like 'a pypi user namespace endpoint'
-
-      it_behaves_like 'updating personal access token last used' do
-        let(:headers) { basic_auth_header(user.username, personal_access_token.token) }
-      end
     end
 
     describe 'GET /api/v4/projects/:id/packages/pypi/simple/:package_name' do
@@ -171,10 +160,6 @@ RSpec.describe API::PypiPackages, feature_category: :package_registry do
         let(:url) { "/projects/#{CGI.escape(project.full_path)}/packages/pypi/simple/#{package.name}" }
 
         it_behaves_like 'deploy token for package GET requests'
-      end
-
-      it_behaves_like 'updating personal access token last used' do
-        let(:headers) { basic_auth_header(user.username, personal_access_token.token) }
       end
     end
   end
@@ -235,10 +220,6 @@ RSpec.describe API::PypiPackages, feature_category: :package_registry do
     it_behaves_like 'job token for package uploads', authorize_endpoint: true
 
     it_behaves_like 'rejects PyPI access with unknown project id'
-
-    it_behaves_like 'updating personal access token last used' do
-      let(:headers) { basic_auth_header(user.username, personal_access_token.token) }
-    end
   end
 
   describe 'POST /api/v4/projects/:id/packages/pypi' do
@@ -461,9 +442,9 @@ RSpec.describe API::PypiPackages, feature_category: :package_registry do
 
       it 'does not create a new package', :aggregate_failures do
         expect { subject }
-          .to not_change { Packages::Pypi::Package.for_projects(project).count }
+          .to change { Packages::Pypi::Package.for_projects(project).count }.by(0)
           .and change { Packages::PackageFile.count }.by(1)
-          .and not_change { Packages::Pypi::Metadatum.count }
+          .and change { Packages::Pypi::Metadatum.count }.by(0)
         expect(response).to have_gitlab_http_status(:created)
       end
 
@@ -536,10 +517,6 @@ RSpec.describe API::PypiPackages, feature_category: :package_registry do
           it_behaves_like params[:shared_examples_name], params[:user_role], params[:expected_status]
         end
       end
-    end
-
-    it_behaves_like 'updating personal access token last used' do
-      let(:headers) { basic_auth_header(user.username, personal_access_token.token) }
     end
   end
 

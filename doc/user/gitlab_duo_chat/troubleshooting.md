@@ -2,7 +2,7 @@
 stage: AI-powered
 group: Duo Chat
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Troubleshooting GitLab Duo Chat
+title: GitLab Duo Chat troubleshooting
 ---
 
 When working with GitLab Duo Chat, you might encounter the following issues.
@@ -25,7 +25,6 @@ If this does not work, you can also check the following troubleshooting document
 - [Microsoft Visual Studio](../../editor_extensions/visual_studio/visual_studio_troubleshooting.md).
 - [JetBrains IDEs](../../editor_extensions/jetbrains_ide/jetbrains_troubleshooting.md).
 - [Neovim](../../editor_extensions/neovim/neovim_troubleshooting.md).
-- [Eclipse](../../editor_extensions/eclipse/troubleshooting.md).
 - [Troubleshooting GitLab Duo](../gitlab_duo/troubleshooting.md).
 - [Troubleshooting GitLab Duo Self-Hosted](../../administration/gitlab_duo_self_hosted/troubleshooting.md).
 
@@ -207,6 +206,13 @@ You might get an error that states
 
 This error occurs when ReAct agent failed to find a solution for your query. Try a different prompt or clear your conversation history with `/clear`.
 
+## `Error A9999`
+
+You might get an error that states
+`I'm sorry, I couldn't respond in time. Please try again. Error code: A9999`.
+
+This error occurs when an unknown error occurs in ReAct agent. Try your request again.
+
 ## `Error A6000`
 
 You might get an error that states
@@ -215,13 +221,6 @@ You might get an error that states
 This is a fallback error that occurs when there is a problem with GitLab Duo Chat.
 Try a more specific request, enter `/clear` to start a new chat, or leave feedback to help us improve.
 
-## `Error A9999`
-
-You might get an error that states
-`I'm sorry, I couldn't respond in time. Please try again. Error code: A9999`.
-
-This error occurs when an unknown error occurs in ReAct agent. Try your request again.
-
 ## `Error G3001`
 
 You might get an error that states
@@ -229,18 +228,6 @@ You might get an error that states
 
 This error occurs when GitLab Duo Chat is not available in your subscription.
 Try a different request and contact your administrator.
-
-## `Error G3002`
-
-You might get an error that states
-`I'm sorry, you have not selected a default GitLab Duo namespace. Please select a default GitLab Duo namespace in your user preferences.`.
-
-This error occurs when you belong to multiple GitLab Duo namespaces, and have not selected a default namespace.
-
-To resolve this, you can do either of the following:
-
-- [Assign a default GitLab Duo namespace](../gitlab_duo/model_selection.md#assign-a-default-gitlab-duo-namespace).
-- To opt out of this requirement whilst the model selection feature is in beta, ask [GitLab Support](https://about.gitlab.com/support/) to disable the `ai_user_default_duo_namespace` feature flag.
 
 ## Header mismatch issue
 

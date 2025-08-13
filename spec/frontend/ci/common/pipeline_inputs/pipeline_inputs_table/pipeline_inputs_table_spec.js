@@ -1,7 +1,7 @@
 import { GlIcon, GlTableLite } from '@gitlab/ui';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
 import PipelineInputsTable from '~/ci/common/pipeline_inputs/pipeline_inputs_table/pipeline_inputs_table.vue';
-import DynamicValueRenderer from '~/ci/common/pipeline_inputs/pipeline_inputs_table/value_column/dynamic_value_renderer.vue';
+import DynamicValueRenderer from '~/ci/common/pipeline_inputs/pipeline_inputs_table/dynamic_value_renderer.vue';
 import HelpIcon from '~/vue_shared/components/help_icon/help_icon.vue';
 import Markdown from '~/vue_shared/components/markdown/non_gfm_markdown.vue';
 
@@ -14,11 +14,10 @@ describe('PipelineInputsTable', () => {
         name: 'input1',
         description: 'This is a **markdown** description',
         type: '',
-        value: 'value1',
+        default: 'value1',
         required: true,
-        isSelected: true,
       },
-      { name: 'input2', description: '', type: '', value: 'value2', isSelected: true },
+      { name: 'input2', description: '', type: '', default: 'value2' },
     ],
   };
 
@@ -54,22 +53,6 @@ describe('PipelineInputsTable', () => {
     });
   });
 
-  describe('selected inputs', () => {
-    it('only renders rows for selected inputs', () => {
-      createComponent({
-        props: {
-          inputs: [
-            { name: 'input1', description: '', type: '', value: 'value1', isSelected: true },
-            { name: 'input2', description: '', type: '', value: 'value2', isSelected: false },
-          ],
-        },
-      });
-      expect(findRows()).toHaveLength(1);
-      expect(findRows().at(0).text()).toContain('input1');
-      expect(findRows().at(0).text()).not.toContain('input2');
-    });
-  });
-
   describe('name column', () => {
     it('shows a red asterisk for required inputs', () => {
       createComponent();
@@ -100,7 +83,7 @@ describe('PipelineInputsTable', () => {
     it('renders an info icon if the type is ARRAY', () => {
       createComponent({
         props: {
-          inputs: [{ name: 'input1', description: '', type: 'ARRAY', value: [], isSelected: true }],
+          inputs: [{ name: 'input1', description: '', type: 'ARRAY', default: [] }],
         },
       });
 
@@ -111,7 +94,7 @@ describe('PipelineInputsTable', () => {
     it('does not render an info icon if the type is not ARRAY', () => {
       createComponent({
         props: {
-          inputs: [{ name: 'input1', description: '', type: 'STRING', value: 'value1' }],
+          inputs: [{ name: 'input1', description: '', type: 'STRING', default: 'value1' }],
         },
       });
 
@@ -147,7 +130,7 @@ describe('PipelineInputsTable', () => {
       expect(wrapper.emitted().update).toHaveLength(1);
       expect(wrapper.emitted().update[0][0]).toEqual({
         ...updatedItem,
-        value: newValue,
+        default: newValue,
       });
     });
   });

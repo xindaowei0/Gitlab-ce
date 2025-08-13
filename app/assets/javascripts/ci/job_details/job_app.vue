@@ -4,8 +4,8 @@ import { GlBreakpointInstance as bp } from '@gitlab/ui/dist/utils';
 import { throttle, isEmpty } from 'lodash';
 // eslint-disable-next-line no-restricted-imports
 import { mapGetters, mapState, mapActions } from 'vuex';
-import JobLogTopBar from '~/ci/job_details/components/job_log_top_bar.vue';
-import RootCauseAnalysisButton from 'ee_else_ce/ci/job_details/components/root_cause_analysis_button.vue';
+import JobLogTopBar from 'ee_else_ce/ci/job_details/components/job_log_top_bar.vue';
+import RootCauseAnalysisHotspotExperiment from 'ee_else_ce/ci/job_details/components/root_cause_analysis_hotspot_experiment.vue';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import glAbilitiesMixin from '~/vue_shared/mixins/gl_abilities_mixin';
 import { isScrolledToBottom } from '~/lib/utils/scroll_utils';
@@ -31,7 +31,7 @@ export default {
     GlIcon,
     Log,
     JobLogTopBar,
-    RootCauseAnalysisButton,
+    RootCauseAnalysisHotspotExperiment,
     StuckBlock,
     UnmetPrerequisitesBlock,
     Sidebar,
@@ -92,8 +92,10 @@ export default {
       'fullScreenEnabled',
     ]),
     ...mapGetters([
+      'headerTime',
       'hasUnmetPrerequisitesFailure',
       'shouldRenderCalloutMessage',
+      'shouldRenderTriggeredLabel',
       'hasEnvironment',
       'shouldRenderSharedRunnerLimitWarning',
       'hasJobLog',
@@ -235,7 +237,14 @@ export default {
       <div class="build-page" data-testid="job-content">
         <!-- Header Section -->
         <header>
-          <job-header :job-id="job.id" :user="job.user" @clickedSidebarButton="toggleSidebar" />
+          <job-header
+            :status="job.status"
+            :time="headerTime"
+            :user="job.user"
+            :should-render-triggered-label="shouldRenderTriggeredLabel"
+            :name="jobName"
+            @clickedSidebarButton="toggleSidebar"
+          />
           <gl-alert
             v-if="shouldRenderHeaderCallout"
             variant="danger"
@@ -314,18 +323,15 @@ export default {
             @exitFullscreen="exitFullscreen"
           />
 
-          <log :search-results="searchResults" @toggleCollapsibleLine="updateScroll" />
+          <log :search-results="searchResults" />
 
           <nav
             v-if="displayStickyFooter"
-            :class="[
-              'rca-bar-component gl-fixed gl-px-5 gl-py-2 xl:gl-px-6',
-              { 'rca-bar-component-fullscreen': fullScreenEnabled },
-            ]"
+            class="rca-bar-component gl-fixed gl-px-5 gl-py-2 xl:gl-px-6"
             data-testid="rca-bar-component"
           >
-            <div class="gl-flex gl-w-full">
-              <root-cause-analysis-button
+            <div class="rca-bar-content gl-flex gl-w-full" data-testid="rca-bar-content">
+              <root-cause-analysis-hotspot-experiment
                 :job-id="job.id"
                 :job-status-group="job.status.group"
                 :can-troubleshoot-job="glAbilities.troubleshootJobWithAi"
@@ -339,6 +345,7 @@ export default {
         <empty-state
           v-if="!hasJobLog || showUpdateVariablesState"
           :illustration-path="emptyStateIllustration.image"
+          :illustration-size-class="emptyStateIllustration.size"
           :is-retryable="isJobRetryable"
           :job-id="job.id"
           :job-name="jobName"

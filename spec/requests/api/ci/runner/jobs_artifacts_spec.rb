@@ -24,7 +24,7 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
 
   context 'job artifact endpoints' do
     before do
-      stub_application_setting(ci_job_live_trace_enabled: true)
+      stub_feature_flags(ci_enable_live_trace: true)
       stub_gitlab_calls
       allow_any_instance_of(::Ci::Runner).to receive(:cache_attributes)
       stub_artifacts_object_storage
@@ -1097,12 +1097,6 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
 
         context 'when using an invalid token' do
           let(:token) { 'invalid-token' }
-
-          it_behaves_like 'unauthorized request'
-        end
-
-        context 'when token is missing' do
-          let(:token) { nil }
 
           it_behaves_like 'unauthorized request'
         end

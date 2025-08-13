@@ -10,7 +10,7 @@ RSpec.describe QA::Tools::Ci::CodePathsMapping do
   let(:file_paths) { ["/test_code/test_code_path_mappings.json"] }
   let(:logger) { instance_double("Logger", info: true, warn: true, debug: true) }
   let(:gcs_client_options) { { force: true, content_type: 'application/json' } }
-  let(:gcs_client) { double("Fog::Google::StorageJSON::Real", put_object: nil) } # rubocop:disable RSpec/VerifiedDoubles -- Class has `put_object` method but is not getting verified
+  let(:gcs_client) { double("Fog::Storage::GoogleJSON::Real", put_object: nil) } # rubocop:disable RSpec/VerifiedDoubles -- Class has `put_object` method but is not getting verified
   let(:gcs_project) { 'gitlab-qa-resources' }
   let(:gcs_bucket_name) { 'code-path-mappings' }
   let(:gcs_credentials) { 'code-path-mappings-gcs-credentials' }
@@ -30,7 +30,7 @@ RSpec.describe QA::Tools::Ci::CodePathsMapping do
   end
 
   before do
-    allow(Fog::Google::Storage).to receive(:new)
+    allow(Fog::Storage::Google).to receive(:new)
                                      .with(google_project: gcs_project,
                                        google_json_key_string: gcs_credentials)
                                      .and_return(gcs_client)
@@ -47,29 +47,6 @@ RSpec.describe QA::Tools::Ci::CodePathsMapping do
     it "exports mapping json to GCS and writes it as job artifact", :aggregate_failures do
       expect(logger).to receive(:info).with("Number of mapping files found: #{file_paths.size}")
       expect(gcs_client).to receive(:put_object).with(gcs_bucket_name, file_path, pretty_generated_mapping_json)
-      described_class.export(glob)
-    end
-  end
-
-  context "with bucket and file name prefix passed as arguments" do
-    let(:new_bucket) { "new_bucket" }
-    let(:upload_file_name) { "new_name_prefix" }
-    let(:expected_file_path) { "#{commit_ref}/#{run_type}/#{upload_file_name}-#{ENV['CI_PIPELINE_ID']}.json" }
-
-    it "exports mapping json with correct file name prefix" do
-      expect(logger).to receive(:info).with("Number of mapping files found: #{file_paths.size}")
-      expect(gcs_client).to receive(:put_object).with(new_bucket, expected_file_path, pretty_generated_mapping_json)
-      described_class.export(glob, bucket: new_bucket, file_name: upload_file_name)
-    end
-  end
-
-  context "with bucket and file name prefix not passed as arguments" do
-    let(:default_bucket) { QA::Tools::Ci::CodePathsMapping::DEFAULT_BUCKET }
-    let(:default_filename) { QA::Tools::Ci::CodePathsMapping::DEFAULT_FILE_NAME }
-    let(:expected_file_path) { "#{commit_ref}/#{run_type}/#{default_filename}-#{ENV['CI_PIPELINE_ID']}.json" }
-
-    it "exports mapping json with default file name prefix to default bucket" do
-      expect(gcs_client).to receive(:put_object).with(default_bucket, expected_file_path, pretty_generated_mapping_json)
       described_class.export(glob)
     end
   end

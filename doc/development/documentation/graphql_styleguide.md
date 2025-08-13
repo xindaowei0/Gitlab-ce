@@ -1,7 +1,7 @@
 ---
 stage: none
 group: unassigned
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 description: Writing styles, markup, formatting, and other standards for GraphQL API's GitLab Documentation.
 title: Creating a GraphQL example page
 ---
@@ -15,10 +15,6 @@ use cases, with samples that readers can use directly in the GraphQL explorer, c
 
 This section describes the steps required to add your GraphQL examples to
 GitLab documentation.
-
-For information about adding a resource to the
-[GraphQL API resources](../../api/graphql/reference/_index.md) page,
-see the [description style guide](../api_graphql_styleguide.md#description-style-guide).
 
 ## Add a dedicated GraphQL page
 

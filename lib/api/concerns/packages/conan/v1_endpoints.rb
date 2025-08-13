@@ -19,6 +19,8 @@ module API
           included do
             helpers do
               def x_conan_server_capabilities_header
+                return [] unless Feature.enabled?(:conan_package_revisions_support, Feature.current_request)
+
                 ['revisions']
               end
             end
@@ -37,6 +39,34 @@ module API
 
             get 'ping', urgency: :default do
               header 'X-Conan-Server-Capabilities', x_conan_server_capabilities_header.join(',')
+            end
+
+            namespace 'users' do
+              before do
+                authenticate!
+              end
+
+              format :txt
+              content_type :txt, 'text/plain'
+
+              desc 'Authenticate user against conan CLI' do
+                detail 'This feature was introduced in GitLab 12.2'
+                success code: 200
+                failure [
+                  { code: 401, message: 'Unauthorized' },
+                  { code: 404, message: 'Not Found' }
+                ]
+                tags %w[conan_packages]
+              end
+
+              route_setting :authentication, job_token_allowed: true, basic_auth_personal_access_token: true
+              route_setting :authorization, skip_job_token_policies: true
+
+              get 'authenticate', urgency: :low do
+                unauthorized! unless token
+
+                token.to_jwt
+              end
             end
 
             params do
@@ -381,7 +411,6 @@ module API
                 route_setting :authorization, job_token_policies: :admin_packages
 
                 put 'authorize', urgency: :low do
-                  verify_checksum_deploy_header!
                   authorize_workhorse!(subject: project, maximum_size: project.actual_limits.conan_max_file_size)
                 end
               end
@@ -430,7 +459,6 @@ module API
                 route_setting :authorization, job_token_policies: :admin_packages
 
                 put 'authorize', urgency: :low do
-                  verify_checksum_deploy_header!
                   authorize_workhorse!(subject: project, maximum_size: project.actual_limits.conan_max_file_size)
                 end
 
