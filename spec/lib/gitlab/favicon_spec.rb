@@ -56,6 +56,12 @@ RSpec.describe Gitlab::Favicon, :request_store do
     end
   end
 
+  describe '.web_ide_favicon' do
+    it 'returns the web ide favicon path' do
+      expect(described_class.web_ide_favicon).to match_asset_path '/assets/favicon-web-ide.png'
+    end
+  end
+
   describe '.available_status_names' do
     subject { described_class.available_status_names }
 
