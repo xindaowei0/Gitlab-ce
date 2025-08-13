@@ -36,6 +36,16 @@ module CommitsHelper
     }
   end
 
+  def commit_list_app_data(project, ref, ref_type, path)
+    {
+      'project_full_path' => project.full_path,
+      'project_path' => project.path,
+      'escaped_ref' => ActionDispatch::Journey::Router::Utils.escape_path(ref),
+      'ref_type' => ref_type.to_s,
+      'path' => path
+    }
+  end
+
   # Breadcrumb links for a Project and, if applicable, a tree path
   def commits_breadcrumbs
     return unless @project && @ref

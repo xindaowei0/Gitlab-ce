@@ -7,13 +7,17 @@ export default function initCommitListApp() {
 
   if (!commitListEl) return;
 
-  const { projectFullPath } = commitListEl.dataset;
+  const { projectFullPath, projectPath, refType, escapedRef, path } = commitListEl.dataset;
 
   // eslint-disable-next-line no-new
   new Vue({
     el: commitListEl,
     provide: {
       projectFullPath,
+      projectPath,
+      escapedRef,
+      refType,
+      path,
     },
     apolloProvider,
     render(h) {

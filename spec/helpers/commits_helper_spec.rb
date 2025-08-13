@@ -124,6 +124,25 @@ RSpec.describe CommitsHelper do
     end
   end
 
+  describe '#commit_list_app_data' do
+    let_it_be(:project) { build(:project, :repository) }
+    let(:ref) { 'main' }
+    let(:ref_type) { :branch }
+    let(:path) { 'app/models' }
+
+    subject { helper.commit_list_app_data(project, ref, ref_type, path) }
+
+    it 'returns a hash with the correct structure' do
+      expect(subject).to include({
+        'project_full_path' => project.full_path,
+        'project_path' => project.path,
+        'escaped_ref' => ref,
+        'ref_type' => ref_type.to_s,
+        'path' => path
+      })
+    end
+  end
+
   describe 'commit_path' do
     it 'returns a persisted merge request commit path' do
       project = create(:project, :repository)
