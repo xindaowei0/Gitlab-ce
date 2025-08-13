@@ -1,15 +1,13 @@
-import { useNotes } from '~/notes/store/legacy_notes';
+import store from '~/mr_notes/stores';
 
 export function initOverviewTabCounter() {
   const discussionsCount = document.querySelector('.js-discussions-count');
-
-  const store = useNotes();
-  let counter = store.discussionTabCounter;
-  store.$subscribe(() => {
-    const newCounter = store.discussionTabCounter;
-    if (counter !== newCounter) {
-      counter = newCounter;
-      discussionsCount.textContent = newCounter;
-    }
-  });
+  store.watch(
+    (state, getters) => getters.discussionTabCounter,
+    (val) => {
+      if (typeof val !== 'undefined') {
+        discussionsCount.textContent = val;
+      }
+    },
+  );
 }
