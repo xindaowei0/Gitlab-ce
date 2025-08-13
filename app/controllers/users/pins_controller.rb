@@ -37,8 +37,8 @@ module Users
     end
 
     def track_nav_item_change(panel, new_menu_items, prev_menu_items)
-      removed_item = prev_menu_items - new_menu_items
-      added_item = new_menu_items - prev_menu_items
+      removed_item = (prev_menu_items - new_menu_items).reject(&:blank?)
+      added_item = (new_menu_items - prev_menu_items).reject(&:blank?)
 
       track_unpin_event(panel, removed_item.first) if removed_item.present?
       track_pin_event(panel, added_item.first) if added_item.present?
@@ -53,6 +53,8 @@ module Users
           property: item
         }
       )
+
+      experiment(:default_pinned_nav_items, actor: current_user).track(:unpin_menu_item, label: item)
     end
 
     def track_pin_event(panel, item)
@@ -64,6 +66,8 @@ module Users
           property: item
         }
       )
+
+      experiment(:default_pinned_nav_items, actor: current_user).track(:pin_menu_item, label: item)
     end
   end
 end

@@ -63,6 +63,28 @@ RSpec.describe 'Pinning navigation menu items', feature_category: :navigation do
             }
           )
       end
+
+      context 'for experiment', :experiment do
+        let(:exp) { instance_double(ApplicationExperiment) }
+
+        before do
+          allow_next_instance_of(Users::PinsController) do |controller|
+            allow(controller).to receive(:experiment)
+              .with(:default_pinned_nav_items, actor: user)
+              .and_return(exp)
+          end
+        end
+
+        it 'tracks event for pinning nav items' do
+          expect(exp).to receive(:track).with(:pin_menu_item, label: 'item7')
+          update_pins
+        end
+
+        it 'tracks event for unpinning nav items' do
+          expect(exp).to receive(:track).with(:unpin_menu_item, label: 'item4')
+          put pins_path, params: { panel: panel, menu_item_ids: [] }, headers: { 'ACCEPT' => 'application/json' }
+        end
+      end
     end
 
     context 'with invalid params' do

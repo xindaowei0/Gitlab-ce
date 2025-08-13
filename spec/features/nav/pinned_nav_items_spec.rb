@@ -57,6 +57,79 @@ RSpec.describe 'Navigation menu item pinning', :js, feature_category: :navigatio
       end
     end
 
+    describe 'project default pins in nav items experiment', :experiment, :saas do
+      let_it_be(:other_project) { create(:project, :repository, developers: user) }
+
+      before do
+        visit project_path(other_project)
+      end
+
+      it 'shows candidate pins' do
+        stub_experiments(default_pinned_nav_items: :candidate)
+
+        experiment(:default_pinned_nav_items) do |e|
+          e.candidate do
+            within_testid 'pinned-nav-items' do
+              nav_ids = %i[files pipelines members project_merge_request_list project_issue_list]
+              nav_ids.each { |nav_id| expect(page).to have_css("a[data-track-label='#{nav_id}']") }
+            end
+          end
+        end
+      end
+
+      it 'shows control pins' do
+        stub_experiments(default_pinned_nav_items: :control)
+
+        experiment(:default_pinned_nav_items) do |e|
+          e.control do
+            within_testid 'pinned-nav-items' do
+              nav_ids = %i[project_issue_list project_merge_request_list]
+              nav_ids.each { |nav_id| expect(page).to have_css("a[data-track-label='#{nav_id}']") }
+            end
+          end
+        end
+      end
+    end
+
+    describe 'group default pins in nav items experiment', :experiment, :saas do
+      let_it_be(:group) { create(:group_with_plan, plan: :ultimate_plan) }
+
+      before_all do
+        group.add_owner(user)
+      end
+
+      before do
+        stub_licensed_features(epics: true)
+        visit group_path(group)
+      end
+
+      it 'shows candidate pins' do
+        stub_experiments(default_pinned_nav_items: :candidate)
+
+        experiment(:default_pinned_nav_items) do |e|
+          e.candidate do
+            within_testid 'pinned-nav-items' do
+              nav_ids = %i[members group_issue_list group_merge_request_list group_epic_list]
+              nav_ids.each { |nav_id| expect(page).to have_css("a[data-track-label='#{nav_id}']") }
+            end
+          end
+        end
+      end
+
+      it 'shows control pins' do
+        stub_experiments(default_pinned_nav_items: :control)
+
+        experiment(:default_pinned_nav_items) do |e|
+          e.control do
+            within_testid 'pinned-nav-items' do
+              nav_ids = %i[group_issue_list group_merge_request_list group_epic_list]
+              nav_ids.each { |nav_id| expect(page).to have_css("a[data-track-label='#{nav_id}']") }
+            end
+          end
+        end
+      end
+    end
+
     describe 'when all pins are removed' do
       before do
         remove_pin('Work items')
