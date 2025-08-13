@@ -1,5 +1,5 @@
 #import "~/graphql_shared/fragments/page_info.fragment.graphql"
-#import "~/graphql_shared/fragments/project.fragment.graphql"
+#import "~/graphql_shared/fragments/admin_project.fragment.graphql"
 
 query getAdminProjects(
   $active: Boolean
@@ -14,7 +14,7 @@ query getAdminProjects(
   $programmingLanguageName: String
   $namespacePath: ID
 ) {
-  projects(
+  projects: adminProjects(
     active: $active
     first: $first
     last: $last
@@ -29,9 +29,11 @@ query getAdminProjects(
   ) {
     count
     nodes {
-      ...Project
-      statistics {
-        storageSize
+      ...AdminProject
+      ... on Project {
+        statistics {
+          storageSize
+        }
       }
     }
     pageInfo {
