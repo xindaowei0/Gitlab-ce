@@ -6,10 +6,10 @@ require_relative '../../../../rubocop/cop/graphql/id_type'
 
 RSpec.describe RuboCop::Cop::Graphql::IDType, feature_category: :api do
   it 'adds an offense when GraphQL::Types::ID is used as a param to #argument' do
-    expect_offense(<<~RUBY)
+    expect_offense(<<~TYPE)
       argument :some_arg, GraphQL::Types::ID, some: other, params: do_not_matter
       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Do not use GraphQL::Types::ID, use a specific GlobalIDType instead
-    RUBY
+    TYPE
   end
 
   context 'allowlisted arguments' do
@@ -29,54 +29,54 @@ RSpec.describe RuboCop::Cop::Graphql::IDType, feature_category: :api do
   end
 
   it 'adds an offense when GraphQL::Types::ID is used with an IID field' do
-    expect_offense(<<~RUBY)
+    expect_offense(<<~TYPE)
       field :iid, GraphQL::Types::ID, some: other, params: do_not_matter
       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Do not use GraphQL::Types::ID for IIDs, use GraphQL::Types::String instead
-    RUBY
+    TYPE
   end
 
   it 'adds an offense when GraphQL::Types::ID is used with an IID-like field' do
-    expect_offense(<<~RUBY)
+    expect_offense(<<~TYPE)
       field :issue_iid, GraphQL::Types::ID, some: other, params: do_not_matter
       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Do not use GraphQL::Types::ID for IIDs, use GraphQL::Types::String instead
-    RUBY
+    TYPE
   end
 
   it 'adds an offense when GraphQL::Types::ID is used with an IID argument' do
-    expect_offense(<<~RUBY)
+    expect_offense(<<~TYPE)
       argument :iid, GraphQL::Types::ID, some: other, params: do_not_matter
       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Do not use GraphQL::Types::ID for IIDs, use GraphQL::Types::String instead
-    RUBY
+    TYPE
   end
 
   it 'adds an offense when GraphQL::Types::ID is used with an IID-like argument' do
-    expect_offense(<<~RUBY)
+    expect_offense(<<~TYPE)
       argument :merge_request_iid, GraphQL::Types::ID, some: other, params: do_not_matter
       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Do not use GraphQL::Types::ID for IIDs, use GraphQL::Types::String instead
-    RUBY
+    TYPE
   end
 
   it 'does not add an offense when GraphQL::Types::String is used with an IID field' do
-    expect_no_offenses(<<~RUBY)
+    expect_no_offenses(<<~TYPE)
       field :iid, GraphQL::Types::String, some: other, params: do_not_matter
-    RUBY
+    TYPE
   end
 
   it 'does not add an offense when GraphQL::Types::String is used with an IID-like field' do
-    expect_no_offenses(<<~RUBY)
+    expect_no_offenses(<<~TYPE)
       field :issue_iid, GraphQL::Types::String, some: other, params: do_not_matter
-    RUBY
+    TYPE
   end
 
   it 'does not add an offense when GraphQL::Types::String is used with an IID argument' do
-    expect_no_offenses(<<~RUBY)
+    expect_no_offenses(<<~TYPE)
       argument :iid, GraphQL::Types::String, some: other, params: do_not_matter
-    RUBY
+    TYPE
   end
 
   it 'does not add an offense when GraphQL::Types::String is used with an IID-like argument' do
-    expect_no_offenses(<<~RUBY)
+    expect_no_offenses(<<~TYPE)
       argument :merge_request_iid, GraphQL::Types::String, some: other, params: do_not_matter
-    RUBY
+    TYPE
   end
 end

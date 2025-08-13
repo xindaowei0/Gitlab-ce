@@ -3573,7 +3573,7 @@ release_job:
 この例では、次の場合にリリースを作成します。
 
 - Gitタグをプッシュする際。
-- UIの**コード > タグ**でGitタグを追加する際。
+- UIの\[**コード > タグ**]でGitタグを追加する際。
 
 **追加の詳細情報**
 
@@ -3710,7 +3710,7 @@ job:
 
 **追加の詳細情報**
 
-- `description`は、`release-cli`を実行するShellによって評価されます。説明の定義にはCI/CD変数を使用できますが、一部のShellでは変数を参照するために[使用する構文が異なります](../variables/_index.md#use-cicd-variables-in-job-scripts)。同じように、一部のShellでは特殊文字をエスケープすることが必要になる場合があります。たとえば、バッククォート（`` ` ``）をバックスラッシュ（` \ `）でエスケープことが必要になる場合があります。
+- `description`は、`release-cli`を実行するShellによって評価されます。説明の定義にはCI/CD変数を使用できますが、一部のShellでは変数を参照するために[使用する構文が異なります](../variables/_index.md#use-cicd-variables-in-job-scripts)。同じように、一部のShellでは特殊文字をエスケープすることが必要になる場合があります。たとえば、バッククォート（`` ` ``）をバックスラッシュ（<code>\</code>）でエスケープことが必要になる場合があります。
 
 #### `release:ref`
 
@@ -5686,7 +5686,7 @@ default:
   | `schedules`              | [スケジュールされたパイプライン](../pipelines/schedules.md)の場合。 |
   | `tags`                   | パイプラインのGit参照がタグの場合。 |
   | `triggers`               | [トリガートークン](../triggers/_index.md#configure-cicd-jobs-to-run-in-triggered-pipelines)を使用して作成されたパイプラインの場合。 |
-  | `web`                    | プロジェクトの**ビルド > パイプライン**セクションから、GitLab UIで**新しいパイプライン**を選択して作成されたパイプラインの場合。 |
+  | `web`                    | プロジェクトの**\[ビルド] > \[パイプライン]**セクションから、GitLab UIで**\[新しいパイプライン]**を選択して作成されたパイプラインの場合。 |
 
 **`only:refs`および`except:refs`の例**
 

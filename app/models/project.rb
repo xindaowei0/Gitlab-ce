@@ -88,7 +88,6 @@ class Project < ApplicationRecord
   MAX_SUGGESTIONS_TEMPLATE_LENGTH = 255
   MAX_COMMIT_TEMPLATE_LENGTH = 500
   MAX_MERGE_REQUEST_TITLE_REGEX = 255
-  MAX_MERGE_REQUEST_TITLE_REGEX_DESCRIPTION = 255
 
   INSTANCE_RUNNER_RUNNING_JOBS_MAX_BUCKET = 5
 
@@ -169,8 +168,6 @@ class Project < ApplicationRecord
 
   after_save :reload_project_namespace_details
 
-  after_save :invalidate_namespace_cache, if: :saved_change_to_archived?
-
   use_fast_destroy :build_trace_chunks
 
   has_many :project_topics, -> { order(:id) }, class_name: 'Projects::ProjectTopic'
@@ -243,7 +240,6 @@ class Project < ApplicationRecord
   has_one :jenkins_integration, class_name: 'Integrations::Jenkins'
   has_one :jira_integration, class_name: 'Integrations::Jira'
   has_one :jira_cloud_app_integration, class_name: 'Integrations::JiraCloudApp'
-  has_one :linear_integration, class_name: 'Integrations::Linear'
   has_one :mattermost_integration, class_name: 'Integrations::Mattermost'
   has_one :mattermost_slash_commands_integration, class_name: 'Integrations::MattermostSlashCommands'
   has_one :matrix_integration, class_name: 'Integrations::Matrix'
@@ -289,6 +285,7 @@ class Project < ApplicationRecord
 
   # Packages
   has_many :packages, class_name: 'Packages::Package'
+  has_many :package_files, through: :packages, class_name: 'Packages::PackageFile'
   # repository_files must be destroyed by ruby code in order to properly remove carrierwave uploads
   has_many :rpm_repository_files,
     inverse_of: :project,
@@ -299,7 +296,6 @@ class Project < ApplicationRecord
     class_name: 'Packages::Debian::ProjectDistribution',
     dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
   has_many :npm_metadata_caches, class_name: 'Packages::Npm::MetadataCache'
-  has_many :helm_metadata_caches, class_name: 'Packages::Helm::MetadataCache'
   has_one :packages_cleanup_policy, class_name: 'Packages::Cleanup::Policy', inverse_of: :project
   has_many :package_protection_rules,
     class_name: 'Packages::Protection::Rule',
@@ -455,7 +451,6 @@ class Project < ApplicationRecord
   has_many :pipeline_metadata, class_name: 'Ci::PipelineMetadata', inverse_of: :project
   has_many :pending_builds, class_name: 'Ci::PendingBuild'
   has_many :builds, class_name: 'Ci::Build', inverse_of: :project
-  has_many :bridges, class_name: 'Ci::Bridge', inverse_of: :project
   has_many :processables, class_name: 'Ci::Processable', inverse_of: :project
   has_many :build_trace_chunks, class_name: 'Ci::BuildTraceChunk', through: :builds, source: :trace_chunks, dependent: :restrict_with_error
   has_many :build_report_results, class_name: 'Ci::BuildReportResult', inverse_of: :project
@@ -536,11 +531,10 @@ class Project < ApplicationRecord
   accepts_nested_attributes_for :incident_management_setting, update_only: true
   accepts_nested_attributes_for :error_tracking_setting, update_only: true
   accepts_nested_attributes_for :grafana_integration, update_only: true, allow_destroy: true
+  accepts_nested_attributes_for :prometheus_integration, update_only: true
+  accepts_nested_attributes_for :alerting_setting, update_only: true
 
-  with_options to: :project_namespace, allow_nil: true do
-    delegate :deletion_schedule
-    delegate :archived_ancestor
-  end
+  delegate :deletion_schedule, to: :project_namespace, allow_nil: true
   delegate :merge_requests_access_level, :forking_access_level, :issues_access_level, :wiki_access_level, :snippets_access_level, :builds_access_level, :repository_access_level, :package_registry_access_level, :pages_access_level, :metrics_dashboard_access_level, :analytics_access_level, :operations_access_level, :security_and_compliance_access_level, :container_registry_access_level, :environments_access_level, :feature_flags_access_level, :monitor_access_level, :releases_access_level, :infrastructure_access_level, :model_experiments_access_level, :model_registry_access_level, to: :project_feature, allow_nil: true
   delegate :name, to: :owner, allow_nil: true, prefix: true
   delegate :jira_dvcs_server_last_sync_at, to: :feature_usage
@@ -578,7 +572,6 @@ class Project < ApplicationRecord
       delegate :separated_caches, :separated_caches=
       delegate :id_token_sub_claim_components, :id_token_sub_claim_components=
       delegate :delete_pipelines_in_seconds, :delete_pipelines_in_seconds=
-      delegate :display_pipeline_variables, :display_pipeline_variables=
     end
   end
 
@@ -606,7 +599,6 @@ class Project < ApplicationRecord
       delegate :duo_features_enabled, :duo_features_enabled=
       delegate :model_prompt_cache_enabled, :model_prompt_cache_enabled=
       delegate :merge_request_title_regex, :merge_request_title_regex=
-      delegate :merge_request_title_regex_description, :merge_request_title_regex_description=
       delegate :web_based_commit_signing_enabled, :web_based_commit_signing_enabled=
     end
   end
@@ -648,7 +640,7 @@ class Project < ApplicationRecord
   validates :star_count, numericality: { greater_than_or_equal_to: 0 }
   validate :check_personal_projects_limit, on: :create
   validate :check_repository_path_availability, on: :update, if: ->(project) { project.renamed? }
-  validate :visibility_level_allowed_by_namespace, if: :should_validate_visibility_level?
+  validate :visibility_level_allowed_by_group, if: :should_validate_visibility_level?
   validate :visibility_level_allowed_as_fork, if: :should_validate_visibility_level?
   validate :validate_pages_https_only, if: -> { changes.has_key?(:pages_https_only) }
   validate :changing_shared_runners_enabled_is_allowed
@@ -869,10 +861,6 @@ class Project < ApplicationRecord
       .where('rs.path LIKE ?', "#{sanitize_sql_like(path)}/%")
       .allow_cross_joins_across_databases(url: 'https://gitlab.com/gitlab-org/gitlab/-/issues/421843')
   end
-  scope :inside_path_preloaded, ->(path) do
-    preload(:topics, :project_topics, :route)
-      .inside_path(path)
-  end
 
   scope :with_jira_installation, ->(installation_id) do
     joins(namespace: :jira_connect_subscriptions)
@@ -943,10 +931,6 @@ class Project < ApplicationRecord
 
   scope :with_api_commit_entity_associations, -> {
     preload(:project_feature, :route, namespace: [:route, :owner])
-  }
-
-  scope :with_group_child_entity_associations, -> {
-    with_route.preload(namespace: [:namespace_settings_with_ancestors_inherited_settings])
   }
 
   scope :with_name, ->(name) { where(name: name) }
@@ -1040,20 +1024,9 @@ class Project < ApplicationRecord
       where(
         'EXISTS (?) OR projects.visibility_level IN (?)',
         user.authorizations_for_projects(min_access_level: min_access_level),
-        self.visibility_levels_for_user(user)
+        Gitlab::VisibilityLevel.levels_for_user(user)
       )
     end
-  end
-
-  # Auditors can :read_all_resources while admins can :read_all_resources and
-  # read_admin_projects. In EE, a regular user can read_admin_projects through
-  # custom admin roles.
-  def self.visibility_levels_for_user(user)
-    can_read_all_projects = user&.can_read_all_resources? || user&.can?(:read_admin_projects)
-
-    return ::Gitlab::VisibilityLevel::LEVELS_FOR_ADMINS if can_read_all_projects
-
-    Gitlab::VisibilityLevel.levels_for_user(user)
   end
 
   # Define two instance methods:
@@ -1328,6 +1301,10 @@ class Project < ApplicationRecord
 
   def certificate_based_clusters_enabled?
     !!namespace&.certificate_based_clusters_enabled?
+  end
+
+  def prometheus_integration_active?
+    !!prometheus_integration&.active?
   end
 
   def jenkins_integration_active?
@@ -1671,28 +1648,11 @@ class Project < ApplicationRecord
     notes.where(noteable_type: "Commit")
   end
 
-  # Returns sanitized import URL.
-  #
-  # @param `masked:` [Boolean] Toggles how URL will be sanitized. Defaults to `true`.
-  #  when `true` the userinfo credentials will be masked,
-  #  when `false` the userinfo credentials will be stripped.
-  #
-  # @example project.safe_import_url #=> "https://*****:*****@example.com"
-  # @example project.safe_import_url(masked: false) # => "https://example.com"
-  #
-  # @return [String] Sanitized import URL.
-  def safe_import_url(masked: true)
-    url = Gitlab::UrlSanitizer.new(import_url)
-    masked ? url.masked_url : url.sanitized_url
-  end
-
   def import_url=(value)
     if Gitlab::UrlSanitizer.valid?(value)
-      # Assign sanitized URL, stripped of userinfo credentials, to `Project#import_url` attribute.
       import_url = Gitlab::UrlSanitizer.new(value)
       super(import_url.sanitized_url)
 
-      # Assign any userinfo credentials to the `ProjectImportData#credentials` attribute.
       credentials = import_url.credentials.to_h.transform_values { |value| CGI.unescape(value.to_s) }
       build_or_assign_import_data(credentials: credentials)
     else
@@ -1700,17 +1660,6 @@ class Project < ApplicationRecord
     end
   end
 
-  # WARNING - This method returns sensitive userinfo credentials of the import URL.
-  # Use `#safe_import_url` instead unless it is necessary to include sensitive credentials.
-  #
-  # Builds an import URL including userinfo credentials from the `import_url` attribute
-  # and the encrypted `ProjectImportData#credentials`.
-  #
-  # @see #safe_import_url
-  #
-  # @example project.import_url #=> "https://user:secretpassword@example.com"
-  #
-  # @return [String] Unsanitized import URL.
   def import_url
     if import_data && super.present?
       import_url = Gitlab::UrlSanitizer.new(super, credentials: import_data.credentials)
@@ -1720,6 +1669,10 @@ class Project < ApplicationRecord
     end
   rescue StandardError
     super
+  end
+
+  def valid_import_url?
+    valid?(:import_url) || errors.messages[:import_url].nil?
   end
 
   def build_or_assign_import_data(data: nil, credentials: nil)
@@ -1732,7 +1685,7 @@ class Project < ApplicationRecord
   end
 
   def import?
-    external_import? || forked? || gitlab_project_import? || jira_import? || gitlab_project_migration? || Gitlab::ImportSources.template?(import_type)
+    external_import? || forked? || gitlab_project_import? || jira_import? || gitlab_project_migration?
   end
 
   def external_import?
@@ -1743,6 +1696,11 @@ class Project < ApplicationRecord
     return false if import_type.nil? || mirror? || forked?
 
     gitea_import? || github_import? || bitbucket_import? || bitbucket_server_import?
+  end
+
+  def safe_import_url(masked: true)
+    url = Gitlab::UrlSanitizer.new(import_url)
+    masked ? url.masked_url : url.sanitized_url
   end
 
   def jira_import?
@@ -1775,7 +1733,7 @@ class Project < ApplicationRecord
 
   def github_enterprise_import?
     github_import? &&
-      URI.parse(safe_import_url).host != URI.parse(Octokit::Default::API_ENDPOINT).host
+      URI.parse(import_url).host != URI.parse(Octokit::Default::API_ENDPOINT).host
   end
 
   # Determine whether any kind of import is in progress.
@@ -1843,14 +1801,12 @@ class Project < ApplicationRecord
     new_record? || changes.has_key?(:visibility_level)
   end
 
-  def visibility_level_allowed_by_namespace
-    return if visibility_level_allowed_by_namespace?
+  def visibility_level_allowed_by_group
+    return if visibility_level_allowed_by_group?
 
     level_name = Gitlab::VisibilityLevel.level_name(self.visibility_level).downcase
-    # Use group visibility level directly when available to avoid stale association issues
-    namespace_visibility = group ? group.visibility_level : namespace.visibility_level
-    namespace_level_name = Gitlab::VisibilityLevel.level_name(namespace_visibility).downcase
-    self.errors.add(:visibility_level, _("%{level_name} is not allowed in a %{namespace_level_name} namespace.") % { level_name: level_name, namespace_level_name: namespace_level_name })
+    group_level_name = Gitlab::VisibilityLevel.level_name(self.group.visibility_level).downcase
+    self.errors.add(:visibility_level, _("%{level_name} is not allowed in a %{group_level_name} group.") % { level_name: level_name, group_level_name: group_level_name })
   end
 
   def visibility_level_allowed_as_fork
@@ -2525,17 +2481,14 @@ class Project < ApplicationRecord
     level <= original_project.visibility_level
   end
 
-  def visibility_level_allowed_by_namespace?(level = self.visibility_level)
-    return true unless group || namespace
-    return level <= group.visibility_level if group
+  def visibility_level_allowed_by_group?(level = self.visibility_level)
+    return true unless group
 
-    return true unless Feature.enabled?(:user_namespace_allowed_visibility, namespace)
-
-    level <= namespace.visibility_level
+    level <= group.visibility_level
   end
 
   def visibility_level_allowed?(level = self.visibility_level)
-    visibility_level_allowed_as_fork?(level) && visibility_level_allowed_by_namespace?(level)
+    visibility_level_allowed_as_fork?(level) && visibility_level_allowed_by_group?(level)
   end
 
   def runners_token
@@ -2749,7 +2702,6 @@ class Project < ApplicationRecord
     end
   end
 
-  # rubocop: disable Metrics/AbcSize -- TODO: Method size will be reduced in follow-up MR, see https://gitlab.com/gitlab-org/gitlab/-/merge_requests/199182#note_2655958320
   def predefined_project_variables
     strong_memoize(:predefined_project_variables) do
       Gitlab::Ci::Variables::Collection.new
@@ -2758,7 +2710,6 @@ class Project < ApplicationRecord
         .append(key: 'CI_PROJECT_NAME', value: path)
         .append(key: 'CI_PROJECT_TITLE', value: title)
         .append(key: 'CI_PROJECT_DESCRIPTION', value: description)
-        .append(key: 'CI_PROJECT_TOPICS', value: topic_list.first(20).join(',').downcase)
         .append(key: 'CI_PROJECT_PATH', value: full_path)
         .append(key: 'CI_PROJECT_PATH_SLUG', value: full_path_slug)
         .append(key: 'CI_PROJECT_NAMESPACE', value: namespace.full_path)
@@ -2770,11 +2721,9 @@ class Project < ApplicationRecord
         .append(key: 'CI_PROJECT_REPOSITORY_LANGUAGES', value: repository_languages.map(&:name).join(',').downcase)
         .append(key: 'CI_PROJECT_CLASSIFICATION_LABEL', value: external_authorization_classification_label)
         .append(key: 'CI_DEFAULT_BRANCH', value: default_branch)
-        .append(key: 'CI_DEFAULT_BRANCH_SLUG', value: Gitlab::Utils.slugify(default_branch.to_s))
         .append(key: 'CI_CONFIG_PATH', value: ci_config_path_or_default)
     end
   end
-  # rubocop: enable Metrics/AbcSize
 
   def predefined_ci_server_variables
     Gitlab::Ci::Variables::Collection.new
@@ -2973,15 +2922,7 @@ class Project < ApplicationRecord
   end
 
   def archived
-    super && !self_deletion_scheduled?
-  end
-
-  def self_or_ancestors_archived?
-    archived? || namespace.self_or_ancestors_archived?
-  end
-
-  def ancestors_archived?
-    ancestors.archived.exists?
+    super && !marked_for_deletion?
   end
 
   def renamed?
@@ -3004,10 +2945,6 @@ class Project < ApplicationRecord
     else
       :merge
     end
-  end
-
-  def can_create_new_ref_commits?
-    merge_method != :merge
   end
 
   def merge_method=(method)
@@ -3118,6 +3055,14 @@ class Project < ApplicationRecord
 
   def max_attachment_size
     Gitlab::CurrentSettings.max_attachment_size.megabytes.to_i
+  end
+
+  def object_pool_params
+    return {} unless !forked? && git_objects_poolable?
+
+    {
+      pool_repository: pool_repository || create_new_pool_repository
+    }
   end
 
   # Git objects are only poolable when the project is or has:
@@ -3283,6 +3228,18 @@ class Project < ApplicationRecord
     ids
   end
 
+  def package_already_taken?(package_name, package_version, package_type:)
+    Packages::Package.with_name(package_name)
+      .with_version(package_version)
+      .with_package_type(package_type)
+      .not_pending_destruction
+      .for_projects(
+        root_ancestor.all_projects
+          .id_not_in(id)
+          .select(:id)
+      ).exists?
+  end
+
   def default_branch_or_main
     return default_branch if default_branch
 
@@ -3311,12 +3268,6 @@ class Project < ApplicationRecord
   override :git_garbage_collect_worker_klass
   def git_garbage_collect_worker_klass
     Projects::GitGarbageCollectWorker
-  end
-
-  def ci_display_pipeline_variables?
-    return false unless ci_cd_settings
-
-    ci_cd_settings.display_pipeline_variables?
   end
 
   def ci_forward_deployment_enabled?
@@ -3468,21 +3419,25 @@ class Project < ApplicationRecord
     group&.work_items_alpha_feature_flag_enabled? || Feature.enabled?(:work_items_alpha)
   end
 
-  def work_items_project_issues_list_feature_flag_enabled?
-    group&.work_items_project_issues_list_feature_flag_enabled? || Feature.enabled?(:work_items_project_issues_list, type: :beta)
+  def work_item_epic_milestones_feature_flag_enabled?
+    group&.work_item_epic_milestones_feature_flag_enabled? || Feature.enabled?(:work_item_epic_milestones, type: :beta)
   end
 
   def work_item_status_feature_available?
-    (group&.work_item_status_feature_available? || Feature.enabled?(:work_item_status_feature_flag)) &&
+    (group&.work_item_status_feature_available? || Feature.enabled?(:work_item_status_feature_flag, type: :wip)) &&
       licensed_feature_available?(:work_item_status)
   end
 
-  def glql_load_on_click_feature_flag_enabled?
-    group&.glql_load_on_click_feature_flag_enabled? || Feature.enabled?(:glql_load_on_click, self, type: :ops)
+  def glql_integration_feature_flag_enabled?
+    group&.glql_integration_feature_flag_enabled? || Feature.enabled?(:glql_integration, self)
   end
 
-  def markdown_placeholders_feature_flag_enabled?
-    group&.markdown_placeholders_feature_flag_enabled? || Feature.enabled?(:markdown_placeholders, self, type: :gitlab_com_derisk)
+  def glql_load_on_click_feature_flag_enabled?
+    group&.glql_load_on_click_feature_flag_enabled? || Feature.enabled?(:glql_load_on_click, self)
+  end
+
+  def continue_indented_text_feature_flag_enabled?
+    group&.continue_indented_text_feature_flag_enabled? || Feature.enabled?(:continue_indented_text, self, type: :wip)
   end
 
   def enqueue_record_project_target_platforms
@@ -3632,21 +3587,16 @@ class Project < ApplicationRecord
     end
   end
 
-  def has_container_registry_protected_tag_rules?(action:, access_level:)
-    strong_memoize_with(:has_container_registry_protected_tag_rules, action, access_level) do
-      container_registry_protection_tag_rules.for_actions_and_access([action], access_level).exists?
+  def has_container_registry_protected_tag_rules?(action:, access_level:, include_immutable: true)
+    strong_memoize_with(:has_container_registry_protected_tag_rules, action, access_level, include_immutable) do
+      container_registry_protection_tag_rules.for_actions_and_access([action], access_level, include_immutable:).exists?
     end
   end
 
-  # Overridden for EE
-  def licensed_ai_features_available?
-    false
+  def job_token_policies_enabled?
+    namespace.root_ancestor.namespace_settings&.job_token_policies_enabled?
   end
-
-  # Ensures project has a pool repository without exposing private creation logic
-  def ensure_pool_repository
-    pool_repository || create_new_pool_repository
-  end
+  strong_memoize_attr :job_token_policies_enabled?
 
   private
 
@@ -3893,10 +3843,6 @@ class Project < ApplicationRecord
     return unless (previous_changes.keys & %w[description description_html cached_markdown_version]).any? && project_namespace.namespace_details.present?
 
     project_namespace.namespace_details.reset
-  end
-
-  def invalidate_namespace_cache
-    Namespaces::Descendants.expire_for([namespace_id])
   end
 
   # SyncEvents are created by PG triggers (with the function `insert_projects_sync_event`)

@@ -165,7 +165,7 @@ There are multiple kinds of customizations available:
 
 To create a ruleset configuration file:
 
-1. Create a `.gitlab` directory at the root of your project, if one doesn't already exist.
+1. Create a `.gitlab` directory at the root of your project, if one doesn’t already exist.
 1. Create a file named `secret-detection-ruleset.toml` in the `.gitlab` directory.
 
 ### Modify rules from the default ruleset
@@ -504,12 +504,6 @@ To use a `url` passthrough, add the following to `.gitlab/secret-detection-rules
 ```
 
 For more information on the passthrough syntax to use, see [Schema](custom_rulesets_schema.md#schema).
-
-#### With a scan execution policy
-
-To extend and enforce the ruleset with a scan execution policy:
-
-- Follow the steps in [Set up a pipeline secret detection configuration with a scan execution policy](https://support.gitlab.com/hc/en-us/articles/18863735262364-How-to-set-up-a-centrally-managed-pipeline-secret-detection-configuration-applied-via-Scan-Execution-Policy).
 
 ### Ignore patterns and paths
 

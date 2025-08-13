@@ -272,10 +272,6 @@
           "markdownDescription": "Reports will be uploaded as artifacts, and often displayed in the GitLab UI, such as in merge requests. [Learn More](https://docs.gitlab.com/ci/yaml/#artifactsreports).",
           "additionalProperties": false,
           "properties": {
-            "accessibility": {
-              "type": "string",
-              "description": "Path to JSON file with accessibility report."
-            },
             "annotations": {
               "type": "string",
               "description": "Path to JSON file with annotations report."
@@ -756,10 +752,7 @@
               "additionalProperties": false,
               "properties": {
                 "user": {
-                  "type": [
-                    "string",
-                    "integer"
-                  ],
+                  "type": ["string", "integer"],
                   "minLength": 1,
                   "maxLength": 255,
                   "description": "Username or UID to use for the container. It also supports the UID:GID format."
@@ -853,10 +846,7 @@
                 "additionalProperties": false,
                 "properties": {
                   "user": {
-                    "type": [
-                      "string",
-                      "integer"
-                    ],
+                    "type": ["string", "integer"],
                     "minLength": 1,
                     "maxLength": 255,
                     "description": "Username or UID to use for the container. It also supports the UID:GID format."
@@ -1038,51 +1028,26 @@
               ],
               "additionalProperties": false
             },
-            "aws_secrets_manager": {
-              "oneOf": [
-                {
-                  "type": "string",
-                  "description": "The ARN or name of the secret to retrieve. To retrieve a secret from another account, you must use an ARN."
+            "akeyless": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
                 },
-                {
-                  "type": "object",
-                  "markdownDescription": "Defines the secret to be fetched from AWS Secrets Manager. The secret_id refers to the ARN or name of the secret in AWS Secrets Manager. Version_id and version_stage are optional parameters that can be used to specify a specific version of the secret, else AWSCURRENT version will be returned.",
-                  "properties": {
-                    "secret_id": {
-                      "type": "string",
-                      "description": "The ARN or name of the secret to retrieve. To retrieve a secret from another account, you must use an ARN."
-                    },
-                    "version_id": {
-                      "type": "string",
-                      "description": "The unique identifier of the version of the secret to retrieve. If you include both this parameter and VersionStage, the two parameters must refer to the same secret version. If you don't specify either a VersionStage or VersionId, Secrets Manager returns the AWSCURRENT version."
-                    },
-                    "version_stage": {
-                      "type": "string",
-                      "description": "The staging label of the version of the secret to retrieve. If you include both this parameter and VersionStage, the two parameters must refer to the same secret version. If you don't specify either a VersionStage or VersionId, Secrets Manager returns the AWSCURRENT version."
-                    },
-                    "region": {
-                      "type": "string",
-                      "description": "The AWS region where the secret is stored. Use this to override the region for a specific secret. Defaults to AWS_REGION variable."
-                    },
-                    "role_arn": {
-                      "type": "string",
-                      "description": "The ARN of the IAM role to assume before retrieving the secret. Use this to override the ARN. Defaults to AWS_ROLE_ARN variable."
-                    },
-                    "role_session_name": {
-                      "type": "string",
-                      "description": "The name of the session to use when assuming the role. Use this to override the session name. Defaults to AWS_ROLE_SESSION_NAME variable."
-                    },
-                    "field": {
-                      "type": "string",
-                      "description": "The name of the field to retrieve from the secret. If not specified, the entire secret is retrieved."
-                    }
-                  },
-                  "required": [
-                    "secret_id"
-                  ],
-                  "additionalProperties": false
+                "data_key": {
+                  "type": "string"
+                },
+                "cert_user_name": {
+                  "type": "string"
+                },
+                "public_key_data": {
+                  "type": "string"
+                },
+                "csr_data": {
+                  "type": "string"
                 }
-              ]
+              },
+              "additionalProperties": false
             },
             "file": {
               "type": "boolean",
@@ -1112,7 +1077,7 @@
             },
             {
               "required": [
-                "aws_secrets_manager"
+                "akeyless"
               ]
             }
           ],
@@ -2446,11 +2411,10 @@
                   "type": "string"
                 },
                 "strategy": {
-                  "description": "You can mirror or depend on the pipeline status from the triggered pipeline to the source bridge job by using strategy: `depend` or `mirror`",
+                  "description": "You can mirror the pipeline status from the triggered pipeline to the source bridge job by using strategy: depend",
                   "type": "string",
                   "enum": [
-                    "depend",
-                    "mirror"
+                    "depend"
                   ]
                 },
                 "inputs": {
@@ -2631,11 +2595,10 @@
                   ]
                 },
                 "strategy": {
-                  "description": "You can mirror or depend on the pipeline status from the triggered pipeline to the source bridge job by using strategy: `depend` or `mirror`",
+                  "description": "You can mirror the pipeline status from the triggered pipeline to the source bridge job by using strategy: depend",
                   "type": "string",
                   "enum": [
-                    "depend",
-                    "mirror"
+                    "depend"
                   ]
                 },
                 "forward": {

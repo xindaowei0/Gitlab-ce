@@ -1,7 +1,6 @@
 <script>
 import { GlLoadingIcon, GlButton } from '@gitlab/ui';
 import { uniqueId } from 'lodash';
-import { computed } from 'vue';
 import { logError } from '~/lib/logger';
 import { captureException } from '~/sentry/sentry_browser_wrapper';
 import BlobContent from '~/blob/components/blob_content.vue';
@@ -99,7 +98,7 @@ export default {
         if (this.isTooLarge) {
           this.trackEvent(EVENT_FILE_SIZE_LIMIT_EXCEEDED, {
             label: this.blobInfo.language,
-            property: String(this.blobInfo.size),
+            property: this.blobInfo.size,
           });
         }
 
@@ -119,7 +118,7 @@ export default {
     },
   },
   provide() {
-    return { blobHash: uniqueId(), currentRef: computed(() => this.currentRef) };
+    return { blobHash: uniqueId() };
   },
   props: {
     path: {
@@ -273,9 +272,6 @@ export default {
         this.switchViewer(useSimpleViewer ? SIMPLE_BLOB_VIEWER : RICH_BLOB_VIEWER);
       },
     },
-    $route(newValue, oldValue) {
-      if (newValue?.path !== oldValue?.path) this.setShowBlame(false); // Always hide blame panel when navigating
-    },
   },
   methods: {
     onError() {
@@ -373,14 +369,12 @@ export default {
       if (this.$route?.query?.plain === '0') {
         // If the user is not viewing plain code and clicks the blame button, we always want to show blame info
         // For instance, when viewing the rendered version of a Markdown file
-        this.setShowBlame(true);
+        this.showBlame = true;
       } else {
-        this.setShowBlame(!this.showBlame);
+        this.showBlame = !this.showBlame;
       }
-    },
-    setShowBlame(showBlame) {
-      this.showBlame = showBlame;
-      const blame = showBlame === true ? '1' : '0';
+
+      const blame = this.showBlame === true ? '1' : '0';
       if (this.$route?.query?.blame === blame) return;
       this.$router.push({ path: this.$route.path, query: { ...this.$route.query, blame } });
     },
@@ -407,7 +401,6 @@ export default {
         :project-path="projectPath"
         :project-id="projectId"
         :is-using-lfs="isUsingLfs"
-        :current-ref="currentRef"
         @viewer-changed="handleViewerChanged"
         @copy="onCopy"
         @edit="editBlob"

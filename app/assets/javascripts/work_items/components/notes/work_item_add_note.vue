@@ -152,7 +152,7 @@ export default {
         };
       },
       update(data) {
-        return data.workspace?.workItem ?? {};
+        return data.workspace.workItem ?? {};
       },
       skip() {
         return !this.workItemIid;
@@ -220,7 +220,7 @@ export default {
       };
     },
     resolveDiscussionTitle() {
-      return this.isDiscussionResolved ? __('Reopen thread') : __('Resolve thread');
+      return this.isDiscussionResolved ? __('Unresolve thread') : __('Resolve thread');
     },
     hasEmailParticipantsWidget() {
       return Boolean(findEmailParticipantsWidget(this.workItem));

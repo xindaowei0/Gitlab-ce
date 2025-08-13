@@ -850,16 +850,6 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
 
             it { is_expected.to be_falsey }
           end
-
-          context 'when user has dismissed the callout' do
-            before do
-              allow(user).to receive(:dismissed_callout_for_project?)
-                .with(feature_name: :lfs_misconfiguration_banner, project: project)
-                .and_return(true)
-            end
-
-            it { is_expected.to be_falsey }
-          end
         end
       end
 
@@ -1104,7 +1094,7 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
 
     subject { helper.fork_button_data_attributes(project) }
 
-    where(:has_user, :project_already_forked, :has_groups_allowing_project_creation, :expected) do
+    where(:has_user, :project_already_forked, :has_forkable_groups, :expected) do
       false | false | false | nil
       true  | false | false | data_attributes_without_user_fork_url
       true  | false | true  | data_attributes_without_user_fork_url
@@ -1121,7 +1111,7 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
         allow(user).to receive(:can?).with(:fork_project, project).and_return(true)
         allow(user).to receive(:can?).with(:create_projects, anything).and_return(true)
         allow(user).to receive(:already_forked?).with(project).and_return(project_already_forked)
-        allow(user).to receive(:has_groups_allowing_project_creation?).and_return(has_groups_allowing_project_creation)
+        allow(user).to receive(:has_forkable_groups?).and_return(has_forkable_groups)
 
         allow(project).to receive(:forks_count).and_return(4)
         allow(project).to receive(:full_path).and_return(project_path)
@@ -1259,7 +1249,7 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
 
     context "when project is not marked for deletion" do
       before do
-        allow(project).to receive(:self_deletion_scheduled?).and_return(false)
+        allow(project).to receive(:marked_for_deletion?).and_return(false)
       end
 
       subject { helper.home_panel_data_attributes }
@@ -1269,7 +1259,7 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
 
     context "when project is marked for deletion" do
       before do
-        allow(project).to receive(:self_deletion_scheduled?).and_return(true)
+        allow(project).to receive(:marked_for_deletion?).and_return(true)
       end
 
       subject { helper.home_panel_data_attributes }
@@ -1417,13 +1407,6 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
 
       it { is_expected.to be(false) }
     end
-
-    context 'with archived group' do
-      let_it_be(:group) { create(:group, :archived) }
-      let_it_be(:project) { create(:project, group: group) }
-
-      it { is_expected.to be(true) }
-    end
   end
 
   describe '#show_inactive_project_deletion_banner?' do
@@ -1476,13 +1459,13 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
   end
 
   describe '#inactive_project_deletion_date' do
-    let(:tracker) { instance_double(::Gitlab::DormantProjectsDeletionWarningTracker) }
+    let(:tracker) { instance_double(::Gitlab::InactiveProjectsDeletionWarningTracker) }
 
     before do
       stub_application_setting(inactive_projects_delete_after_months: 2)
       stub_application_setting(inactive_projects_send_warning_email_after_months: 1)
 
-      allow(::Gitlab::DormantProjectsDeletionWarningTracker).to receive(:new).with(project.id).and_return(tracker)
+      allow(::Gitlab::InactiveProjectsDeletionWarningTracker).to receive(:new).with(project.id).and_return(tracker)
       allow(tracker).to receive(:scheduled_deletion_date).and_return('2022-03-01')
     end
 
@@ -2062,21 +2045,6 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
 
         expect(subject).to eq(options_for_select(blank_option + domain_options + gitlab_default_option))
       end
-    end
-  end
-
-  describe '#project_archive_settings_app_data' do
-    let_it_be(:project) { create(:project) }
-
-    subject { helper.project_archive_settings_app_data(project) }
-
-    it 'returns correct data' do
-      is_expected.to match({
-        resource_type: 'project',
-        resource_id: project.id,
-        resource_path: including(project.full_path),
-        help_path: '/help/user/project/working_with_projects.md#archive-a-project'
-      })
     end
   end
 end
