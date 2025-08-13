@@ -7658,9 +7658,6 @@ msgstr ""
 msgid "An error occurred while searching for labels, please try again."
 msgstr ""
 
-msgid "An error occurred while starting diagnostics"
-msgstr ""
-
 msgid "An error occurred while subscribing to this page. Please try again later."
 msgstr ""
 
@@ -11548,7 +11545,13 @@ msgstr ""
 msgid "Bulk update"
 msgstr ""
 
-msgid "BulkImports|Placeholder user confirmation"
+msgid "BulkImports|end date is required when bypass is enabled."
+msgstr ""
+
+msgid "BulkImports|end date must be a future date."
+msgstr ""
+
+msgid "BulkImports|end date must not be more than a year in the future."
 msgstr ""
 
 msgid "BulkImport|%{count} placeholder user has been matched to a user."
@@ -21384,6 +21387,9 @@ msgstr ""
 msgid "Database update failed"
 msgstr ""
 
+msgid "DatabaseDiagnostics|An error occurred while starting diagnostics"
+msgstr ""
+
 msgid "DatabaseDiagnostics|Collation health check"
 msgstr ""
 
@@ -21396,7 +21402,19 @@ msgstr ""
 msgid "DatabaseDiagnostics|Database: %{name}"
 msgstr ""
 
+msgid "DatabaseDiagnostics|Details"
+msgstr ""
+
 msgid "DatabaseDiagnostics|Detect collation-related index corruption issues that might occur after OS upgrade"
+msgstr ""
+
+msgid "DatabaseDiagnostics|Detect database schema inconsistencies and structural issues"
+msgstr ""
+
+msgid "DatabaseDiagnostics|Foreign keys"
+msgstr ""
+
+msgid "DatabaseDiagnostics|Indexes"
 msgstr ""
 
 msgid "DatabaseDiagnostics|Issues detected"
@@ -21408,10 +21426,31 @@ msgstr ""
 msgid "DatabaseDiagnostics|Learn more"
 msgstr ""
 
+msgid "DatabaseDiagnostics|Missing items"
+msgstr ""
+
 msgid "DatabaseDiagnostics|No diagnostics have been run yet. Click \"Run Collation Check\" to analyze your database for potential collation issues."
 msgstr ""
 
+msgid "DatabaseDiagnostics|No schema issues detected."
+msgstr ""
+
 msgid "DatabaseDiagnostics|Run collation check"
+msgstr ""
+
+msgid "DatabaseDiagnostics|Run schema check"
+msgstr ""
+
+msgid "DatabaseDiagnostics|Schema health check"
+msgstr ""
+
+msgid "DatabaseDiagnostics|Select \"Run Schema Check\" to analyze your database schema for potential issues."
+msgstr ""
+
+msgid "DatabaseDiagnostics|Sequences"
+msgstr ""
+
+msgid "DatabaseDiagnostics|Tables"
 msgstr ""
 
 msgid "DatabaseDiagnostics|The database diagnostic job is taking longer than expected. You can check back later or try running it again."
@@ -26750,9 +26789,6 @@ msgid "Expires at"
 msgstr ""
 
 msgid "Expiring soon"
-msgstr ""
-
-msgid "Expiry date"
 msgstr ""
 
 msgid "Explain current vulnerability."
@@ -37988,6 +38024,9 @@ msgid "Loading %{count} more..."
 msgstr ""
 
 msgid "Loading %{name}"
+msgstr ""
+
+msgid "Loading custom roles"
 msgstr ""
 
 msgid "Loading file actions"
@@ -58047,6 +58086,9 @@ msgstr ""
 msgid "SecurityOrchestration|Roles"
 msgstr ""
 
+msgid "SecurityOrchestration|Roles (%{count})"
+msgstr ""
+
 msgid "SecurityOrchestration|Rule mode"
 msgstr ""
 
@@ -68842,6 +68884,9 @@ msgstr ""
 msgid "UserMapping|Placeholder user"
 msgstr ""
 
+msgid "UserMapping|Placeholder user confirmation"
+msgstr ""
+
 msgid "UserMapping|Placeholder user could not be reassigned."
 msgstr ""
 
@@ -68863,9 +68908,6 @@ msgstr ""
 msgid "UserMapping|Placeholders"
 msgstr ""
 
-msgid "UserMapping|Placeholders can be reassigned to enterprise users without user confirmation."
-msgstr ""
-
 msgid "UserMapping|Please upload a valid CSV file."
 msgstr ""
 
@@ -68873,6 +68915,9 @@ msgid "UserMapping|Reassign"
 msgstr ""
 
 msgid "UserMapping|Reassign placeholder to"
+msgstr ""
+
+msgid "UserMapping|Reassign placeholders to enterprise users without user confirmation"
 msgstr ""
 
 msgid "UserMapping|Reassign to"
@@ -69005,6 +69050,9 @@ msgid "UserMapping|Use a CSV file to reassign contributions from placeholder use
 msgstr ""
 
 msgid "UserMapping|User ID"
+msgstr ""
+
+msgid "UserMapping|When to restore user confirmation"
 msgstr ""
 
 msgid "UserMapping|You can assign active users with regular or auditor access only."
@@ -76645,6 +76693,12 @@ msgid "or"
 msgstr ""
 
 msgid "or sign in with"
+msgstr ""
+
+msgid "organization must match the item consumer's organization"
+msgstr ""
+
+msgid "organization must match the item's organization"
 msgstr ""
 
 msgid "organizations can only be added to root groups and groups configured as CRM targets"
