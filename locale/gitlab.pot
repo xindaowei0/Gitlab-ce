@@ -751,9 +751,6 @@ msgid_plural "%{count} archived projects"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "%{count} bypass %{configurations} defined:"
-msgstr ""
-
 msgid "%{count} contact"
 msgid_plural "%{count} contacts"
 msgstr[0] ""
@@ -1172,9 +1169,6 @@ msgid "%{model_name} not found"
 msgstr ""
 
 msgid "%{mrText}, this issue will be closed automatically."
-msgstr ""
-
-msgid "%{name} %{codeStart}%{username}%{codeEnd}"
 msgstr ""
 
 msgid "%{name} (Busy)"
@@ -1842,9 +1836,6 @@ msgid "(we need your current password to confirm your changes)"
 msgstr ""
 
 msgid "* All times are in UTC unless specified"
-msgstr ""
-
-msgid "*-stable"
 msgstr ""
 
 msgid "+ %{amount} more"
@@ -2623,10 +2614,10 @@ msgstr ""
 msgid "AICatalog|You are an expert in [domain]. Your communication style is [style]. When helping users, you should always... Your key strengths include... You approach problems by..."
 msgstr ""
 
-msgid "AICatalog|cannot be changed as it has been released"
+msgid "AICatalog|cannot be changed from public to private as it has catalog consumers"
 msgstr ""
 
-msgid "AICatalog|cannot be changed from public to private as it has catalog consumers"
+msgid "AICatalog|cannot change a released item version"
 msgstr ""
 
 msgid "AICatalog|e.g., Research Assistant, Creative Writer, Code Helper"
@@ -4333,9 +4324,6 @@ msgstr ""
 msgid "AdminAIPoweredFeatures|Features"
 msgstr ""
 
-msgid "AdminAIPoweredFeatures|GitLab AI vendor model"
-msgstr ""
-
 msgid "AdminAIPoweredFeatures|GitLab Default %{defaultModel}"
 msgstr ""
 
@@ -4366,10 +4354,10 @@ msgstr ""
 msgid "AdminAiPoweredFeatures|%{selected_model} is incompatible with the %{title} feature"
 msgstr ""
 
-msgid "AdminAiPoweredFeatures|Disabled"
+msgid "AdminAiPoweredFeatures|AI vendor"
 msgstr ""
 
-msgid "AdminAiPoweredFeatures|GitLab AI vendor model"
+msgid "AdminAiPoweredFeatures|Disabled"
 msgstr ""
 
 msgid "AdminAiPoweredFeatures|Self-hosted model"
@@ -4586,15 +4574,6 @@ msgid "AdminLabels|Labels created here will be automatically added to new projec
 msgstr ""
 
 msgid "AdminLabels|They can be used to categorize issues and merge requests."
-msgstr ""
-
-msgid "AdminProjects| You’re about to permanently delete the project %{projectName}, its repository, and all related resources, including issues and merge requests. After you confirm and press %{strong_start}Delete project%{strong_end}, it cannot be undone or recovered."
-msgstr ""
-
-msgid "AdminProjects|Delete"
-msgstr ""
-
-msgid "AdminProjects|Delete Project %{projectName}?"
 msgstr ""
 
 msgid "AdminSelfHostedModels|A unique and descriptive name for your deployment."
@@ -5704,9 +5683,6 @@ msgstr ""
 msgid "AdminUsers|To confirm, type %{name}"
 msgstr ""
 
-msgid "AdminUsers|To confirm, type %{projectName}"
-msgstr ""
-
 msgid "AdminUsers|To confirm, type %{username}."
 msgstr ""
 
@@ -6271,6 +6247,9 @@ msgstr ""
 msgid "AiPowered|GitLab Duo availability"
 msgstr ""
 
+msgid "AiPowered|GitLab Duo seat assignment is now located in GitLab Duo settings."
+msgstr ""
+
 msgid "AiPowered|GitLab Duo with Amazon Q"
 msgstr ""
 
@@ -6322,6 +6301,9 @@ msgstr ""
 msgid "AiPowered|Purchase Duo Pro seats"
 msgstr ""
 
+msgid "AiPowered|Seat assignment for GitLab Duo has moved"
+msgstr ""
+
 msgid "AiPowered|Self-hosted beta models and features"
 msgstr ""
 
@@ -6371,6 +6353,9 @@ msgid "AiPowered|Upgrade to"
 msgstr ""
 
 msgid "AiPowered|Use beta models and features in GitLab Duo Self-Hosted"
+msgstr ""
+
+msgid "AiPowered|View GitLab Duo settings"
 msgstr ""
 
 msgid "AiPowered|View configuration"
@@ -9007,6 +8992,9 @@ msgstr ""
 msgid "Assigned to %{assignee_name}"
 msgstr ""
 
+msgid "Assigned to you"
+msgstr ""
+
 msgid "Assignee"
 msgid_plural "%d Assignees"
 msgstr[0] ""
@@ -9040,6 +9028,9 @@ msgid "At least one approval from a code owner is required to change files match
 msgstr ""
 
 msgid "At least one field of %{one_of_required_fields} must be present"
+msgstr ""
+
+msgid "At least one of %{params} must be true"
 msgstr ""
 
 msgid "At least one of group_id or project_id must be specified"
@@ -11182,7 +11173,7 @@ msgstr ""
 msgid "BranchRules|View details"
 msgstr ""
 
-msgid "BranchRules|Wildcards such as %{stable} or %{production} are supported. Branch names are case-sensitive. %{linkStart}Learn more.%{linkEnd}"
+msgid "BranchRules|Wildcards such as *-stable or production/* are supported. Branch names are case-sensitive. %{linkStart}Learn more.%{linkEnd}"
 msgstr ""
 
 msgid "BranchRules|You are about to delete the %{name} status check."
@@ -11908,9 +11899,6 @@ msgstr ""
 msgid "CICDAnalytics|Deployment frequency"
 msgstr ""
 
-msgid "CICDAnalytics|Failure rate"
-msgstr ""
-
 msgid "CICDAnalytics|Instance runner duration is the total runtime of all jobs that ran on instance runners"
 msgstr ""
 
@@ -11918,9 +11906,6 @@ msgid "CICDAnalytics|Instance runner pipeline minute duration by month"
 msgstr ""
 
 msgid "CICDAnalytics|Lead time"
-msgstr ""
-
-msgid "CICDAnalytics|Median duration"
 msgstr ""
 
 msgid "CICDAnalytics|Projects with releases"
@@ -11940,25 +11925,7 @@ msgstr ""
 msgid "CICDAnalytics|Something went wrong while fetching release statistics"
 msgstr ""
 
-msgid "CICDAnalytics|Success rate"
-msgstr ""
-
-msgid "CICDAnalytics|The median time it takes for pipelines to complete."
-msgstr ""
-
-msgid "CICDAnalytics|The percentage of pipelines that completed successfully."
-msgstr ""
-
-msgid "CICDAnalytics|The percentage of pipelines that failed."
-msgstr ""
-
-msgid "CICDAnalytics|The total number of pipelines that have run in the selected time period."
-msgstr ""
-
 msgid "CICDAnalytics|Time to restore service"
-msgstr ""
-
-msgid "CICDAnalytics|Total pipeline runs"
 msgstr ""
 
 msgid "CICDAnalytics|What is instance runner duration?"
@@ -19166,6 +19133,9 @@ msgstr ""
 msgid "Couldn't delete link due to an internal error."
 msgstr ""
 
+msgid "Couldn't delete work item link due to an internal error."
+msgstr ""
+
 msgid "Couldn't fetch the linked file."
 msgstr ""
 
@@ -23655,6 +23625,9 @@ msgstr ""
 msgid "Display blame info"
 msgstr ""
 
+msgid "Display block"
+msgstr ""
+
 msgid "Display by"
 msgstr ""
 
@@ -23674,9 +23647,6 @@ msgid "Display source"
 msgstr ""
 
 msgid "Display time tracking in issues in total hours only. %{link_start}What is time tracking?%{link_end}"
-msgstr ""
-
-msgid "Display view"
 msgstr ""
 
 msgid "Do not display content for customer experience improvement and offers from third parties"
@@ -23970,28 +23940,13 @@ msgstr ""
 msgid "DuoAgenticChat|GitLab Duo Agentic Chat"
 msgstr ""
 
-msgid "DuoAgentsPlatform|Actions"
-msgstr ""
-
 msgid "DuoAgentsPlatform|Agent session"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Agent sessions"
 msgstr ""
 
-msgid "DuoAgentsPlatform|An error occurred while fetching users."
-msgstr ""
-
-msgid "DuoAgentsPlatform|Are you sure you want to delete this flow trigger? This action cannot be undone."
-msgstr ""
-
 msgid "DuoAgentsPlatform|Automate"
-msgstr ""
-
-msgid "DuoAgentsPlatform|Config Path"
-msgstr ""
-
-msgid "DuoAgentsPlatform|Config path"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Convert Jenkins to CI"
@@ -24000,52 +23955,10 @@ msgstr ""
 msgid "DuoAgentsPlatform|Could not display logs. Please try again."
 msgstr ""
 
-msgid "DuoAgentsPlatform|Create a new flow trigger."
-msgstr ""
-
-msgid "DuoAgentsPlatform|Create flow trigger"
-msgstr ""
-
-msgid "DuoAgentsPlatform|Create flow triggers to automatically run pipelines when specified events occur in your project."
-msgstr ""
-
-msgid "DuoAgentsPlatform|Default"
-msgstr ""
-
-msgid "DuoAgentsPlatform|Delete flow trigger"
-msgstr ""
-
-msgid "DuoAgentsPlatform|Delete trigger"
-msgstr ""
-
-msgid "DuoAgentsPlatform|Description"
-msgstr ""
-
-msgid "DuoAgentsPlatform|Edit flow trigger"
-msgstr ""
-
-msgid "DuoAgentsPlatform|Edit flow trigger."
-msgstr ""
-
-msgid "DuoAgentsPlatform|Edit trigger"
-msgstr ""
-
-msgid "DuoAgentsPlatform|Enter a description for this flow trigger"
+msgid "DuoAgentsPlatform|Create a new automated AI workflow trigger."
 msgstr ""
 
 msgid "DuoAgentsPlatform|Enter the path to your Jenkinsfile."
-msgstr ""
-
-msgid "DuoAgentsPlatform|Event Type"
-msgstr ""
-
-msgid "DuoAgentsPlatform|Event types"
-msgstr ""
-
-msgid "DuoAgentsPlatform|Failed to delete flow trigger."
-msgstr ""
-
-msgid "DuoAgentsPlatform|Failed to fetch flow triggers"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Failed to fetch workflows"
@@ -24054,16 +23967,7 @@ msgstr ""
 msgid "DuoAgentsPlatform|Fetching logs..."
 msgstr ""
 
-msgid "DuoAgentsPlatform|Flow trigger created successfully."
-msgstr ""
-
-msgid "DuoAgentsPlatform|Flow trigger deleted successfully."
-msgstr ""
-
-msgid "DuoAgentsPlatform|Flow trigger not found."
-msgstr ""
-
-msgid "DuoAgentsPlatform|Flow trigger updated successfully."
+msgid "DuoAgentsPlatform|Flow trigger details"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Flow triggers"
@@ -24072,7 +23976,7 @@ msgstr ""
 msgid "DuoAgentsPlatform|ID"
 msgstr ""
 
-msgid "DuoAgentsPlatform|Manage automated flows within your project."
+msgid "DuoAgentsPlatform|Manage automated AI workflows within your project."
 msgstr ""
 
 msgid "DuoAgentsPlatform|Name"
@@ -24093,43 +23997,19 @@ msgstr ""
 msgid "DuoAgentsPlatform|No agent sessions yet"
 msgstr ""
 
-msgid "DuoAgentsPlatform|No flow triggers yet"
-msgstr ""
-
 msgid "DuoAgentsPlatform|No logs available yet."
 msgstr ""
 
 msgid "DuoAgentsPlatform|Output"
 msgstr ""
 
-msgid "DuoAgentsPlatform|Owner"
-msgstr ""
-
 msgid "DuoAgentsPlatform|Path must be a Jenkinsfile with the exact matching case."
-msgstr ""
-
-msgid "DuoAgentsPlatform|Path to configuration file"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Prompt"
 msgstr ""
 
-msgid "DuoAgentsPlatform|Save changes"
-msgstr ""
-
 msgid "DuoAgentsPlatform|Select a flow"
-msgstr ""
-
-msgid "DuoAgentsPlatform|Select a service account user"
-msgstr ""
-
-msgid "DuoAgentsPlatform|Select one or multiple event types"
-msgstr ""
-
-msgid "DuoAgentsPlatform|Select user"
-msgstr ""
-
-msgid "DuoAgentsPlatform|Service account user"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Something went wrong while fetching Agent Flows"
@@ -24144,16 +24024,13 @@ msgstr ""
 msgid "DuoAgentsPlatform|Status"
 msgstr ""
 
-msgid "DuoAgentsPlatform|The flow trigger could not be created. Try again."
-msgstr ""
-
-msgid "DuoAgentsPlatform|The flow trigger could not be updated. Try again."
-msgstr ""
-
 msgid "DuoAgentsPlatform|Unknown"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Updated"
+msgstr ""
+
+msgid "DuoAgentsPlatform|View and manage this flow trigger."
 msgstr ""
 
 msgid "DuoChat|%{linkStart}Learn how%{linkEnd} to set up Code Suggestions and Chat in your IDE. You can also use Chat in GitLab. Ask questions about:"
@@ -28298,9 +28175,6 @@ msgstr ""
 msgid "From"
 msgstr ""
 
-msgid "From %{codeStart}%{source}%{codeEnd} to: %{codeStart}%{target}%{codeEnd}"
-msgstr ""
-
 msgid "From %{code_open}%{source_title}%{code_close} into"
 msgstr ""
 
@@ -30835,6 +30709,9 @@ msgid "Gravatar"
 msgstr ""
 
 msgid "Gravatar enabled"
+msgstr ""
+
+msgid "Grid"
 msgstr ""
 
 msgid "Group"
@@ -37990,9 +37867,6 @@ msgstr ""
 msgid "Loading full blame…"
 msgstr ""
 
-msgid "Loading groups"
-msgstr ""
-
 msgid "Loading items"
 msgstr ""
 
@@ -38009,9 +37883,6 @@ msgid "Loading snippet"
 msgstr ""
 
 msgid "Loading the Web IDE"
-msgstr ""
-
-msgid "Loading users"
 msgstr ""
 
 msgid "Loading…"
@@ -39007,9 +38878,6 @@ msgstr ""
 msgid "MemberRole|Admin role is used by one or more LDAP synchronizations. Remove LDAP syncs, then delete role."
 msgstr ""
 
-msgid "MemberRole|Also applies to users that are assigned a custom admin role."
-msgstr ""
-
 msgid "MemberRole|Are you sure you want to delete this role?"
 msgstr ""
 
@@ -39286,7 +39154,7 @@ msgstr ""
 msgid "MemberRole|To delete custom member role, remove role from the following security policies:"
 msgstr ""
 
-msgid "MemberRole|To enhance security, we recommend enabling %{adminModeLinkStart}Admin Mode%{adminModeLinkEnd} and %{mfaLinkStart}Require administrators to enable 2FA%{mfaLinkEnd} when using custom admin roles. Enabling Admin Mode will require users to re-authenticate in GitLab before accessing the Admin area."
+msgid "MemberRole|To enhance security, we recommend %{linkStart}enabling Admin mode%{linkEnd} when using custom admin roles. Enabling Admin mode will require users to re-authenticate in GitLab before accessing the Admin area."
 msgstr ""
 
 msgid "MemberRole|Unable to export role report. Contact support if this error persists."
@@ -39343,11 +39211,15 @@ msgstr ""
 msgid "Members of a group may only view projects they have permission to access"
 msgstr ""
 
-msgid "Members of these groups can also merge into this branch: %{branch}"
-msgstr ""
+msgid "Members of this group can also merge into this branch: %{branch}"
+msgid_plural "Members of these groups can also merge into this branch: %{branch}"
+msgstr[0] ""
+msgstr[1] ""
 
-msgid "Members of these groups can also push to this branch: %{branch}"
-msgstr ""
+msgid "Members of this group can also push to this branch: %{branch}"
+msgid_plural "Members of these groups can also push to this branch: %{branch}"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "MembersOverage|Continue with overages"
 msgstr ""
@@ -41043,19 +40915,10 @@ msgstr ""
 msgid "ModelSelection|Model Selection"
 msgstr ""
 
-msgid "ModelSelection|Model Selection is enabled for GitLab Duo, which requires a default namespace to be set. You must select a default namespace in profile preferences to continue using GitLab Duo features."
-msgstr ""
-
-msgid "ModelSelection|Select default namespace for GitLab Duo"
-msgstr ""
-
 msgid "ModelSelection|Successfully updated %{mainFeature} / %{title}"
 msgstr ""
 
 msgid "ModelSelection|Successfully updated all %{mainFeature} features"
-msgstr ""
-
-msgid "ModelSelection|Update profile preferences"
 msgstr ""
 
 msgid "Modified"
@@ -44384,7 +44247,7 @@ msgstr ""
 msgid "Online license"
 msgstr ""
 
-msgid "Only %{n} embedded views can be automatically displayed on a page. Click the button below to manually display this view."
+msgid "Only %{n} embedded views can be automatically displayed on a page. Click the button below to manually display this block."
 msgstr ""
 
 msgid "Only %{workspaceType} members with %{permissions} can view or be notified about this %{issuableType}."
@@ -55003,6 +54866,9 @@ msgstr ""
 msgid "Runners|Unassign"
 msgstr ""
 
+msgid "Runners|Unassign runner %{name}?"
+msgstr ""
+
 msgid "Runners|Understand how long it takes for runners to pick up a job. %{linkStart}How is this calculated?%{linkEnd}"
 msgstr ""
 
@@ -55146,7 +55012,13 @@ msgstr ""
 msgid "Runner|The CSV export contains a list of projects, the number of minutes used by instance runners, and the number of jobs that ran. When the export is completed, it is sent as an attachment to your email."
 msgstr ""
 
+msgid "Runner|The runner will be unassigned from this project. Depending on your permissions for this runner, you might not be able to assign it again. Are you sure you want to continue?"
+msgstr ""
+
 msgid "Runner|Unassign from project"
+msgstr ""
+
+msgid "Runner|Unassign runner from project"
 msgstr ""
 
 msgid "Runner|Your CSV export has started. It will be sent to your email inbox when its ready."
@@ -56741,9 +56613,6 @@ msgstr ""
 msgid "SecurityApprovals|Requires approval for decreases in test coverage."
 msgstr ""
 
-msgid "SecurityAttributes|+%{additionalAttributeCount} more"
-msgstr ""
-
 msgid "SecurityAttributes|Add attribute"
 msgstr ""
 
@@ -56814,9 +56683,6 @@ msgid "SecurityAttributes|Save changes"
 msgstr ""
 
 msgid "SecurityAttributes|Security attributes"
-msgstr ""
-
-msgid "SecurityAttributes|Security attributes for %{projectName}"
 msgstr ""
 
 msgid "SecurityAttributes|Security attributes help classify and organize your projects. Attributes are managed at the group level. You can add or remove attributes to this project as needed."
@@ -57472,9 +57338,6 @@ msgstr ""
 msgid "SecurityOrchestration|Automatically selected runners"
 msgstr ""
 
-msgid "SecurityOrchestration|Branch exceptions (%{count})"
-msgstr ""
-
 msgid "SecurityOrchestration|Branch types don't match any existing branches."
 msgstr ""
 
@@ -57820,6 +57683,9 @@ msgstr ""
 msgid "SecurityOrchestration|Maximum security policy project schedule rule count exceeded"
 msgstr ""
 
+msgid "SecurityOrchestration|Merge Release Security"
+msgstr ""
+
 msgid "SecurityOrchestration|Merge Request Security"
 msgstr ""
 
@@ -57945,9 +57811,6 @@ msgstr ""
 msgid "SecurityOrchestration|Policies are invalid"
 msgstr ""
 
-msgid "SecurityOrchestration|Policy Bypass Options"
-msgstr ""
-
 msgid "SecurityOrchestration|Policy Type"
 msgstr ""
 
@@ -58006,9 +57869,6 @@ msgid "SecurityOrchestration|Project cannot be deleted because it is linked as a
 msgstr ""
 
 msgid "SecurityOrchestration|Reason for snoozing policy (optional)"
-msgstr ""
-
-msgid "SecurityOrchestration|Release Security"
 msgstr ""
 
 msgid "SecurityOrchestration|Remove %{group}"
@@ -58387,9 +58247,6 @@ msgid "SecurityOrchestration|Use the format %{schemaStart}path-to-package@packag
 msgstr ""
 
 msgid "SecurityOrchestration|Use this compliance and security policy group to create security policies. Do not create new projects in this group."
-msgstr ""
-
-msgid "SecurityOrchestration|Users and Groups (%{count})"
 msgstr ""
 
 msgid "SecurityOrchestration|Users can skip pipelines"
@@ -63962,11 +63819,15 @@ msgstr[1] ""
 msgid "The following personal access tokens have expired:"
 msgstr ""
 
-msgid "The following users can also merge into this branch: %{branch}"
-msgstr ""
+msgid "The following user can also merge into this branch: %{branch}"
+msgid_plural "The following users can also merge into this branch: %{branch}"
+msgstr[0] ""
+msgstr[1] ""
 
-msgid "The following users can also push to this branch: %{branch}"
-msgstr ""
+msgid "The following user can also push to this branch: %{branch}"
+msgid_plural "The following users can also push to this branch: %{branch}"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "The fork relationship has been removed."
 msgstr ""
@@ -67571,9 +67432,6 @@ msgstr ""
 msgid "Units|d"
 msgstr ""
 
-msgid "Units|m"
-msgstr ""
-
 msgid "Units|ms"
 msgstr ""
 
@@ -68036,6 +67894,9 @@ msgid "UsageQuota|Filter projects data by month"
 msgstr ""
 
 msgid "UsageQuota|Git repository."
+msgstr ""
+
+msgid "UsageQuota|GitLab Duo"
 msgstr ""
 
 msgid "UsageQuota|Gitlab-integrated Docker container registry for storing Docker Images."
@@ -72648,10 +72509,10 @@ msgstr ""
 msgid "WorkItem|Something went wrong when removing item. Please refresh this page."
 msgstr ""
 
-msgid "WorkItem|Something went wrong when trying to add a child item. Please try again."
+msgid "WorkItem|Something went wrong when trying to add a child. Please try again."
 msgstr ""
 
-msgid "WorkItem|Something went wrong when trying to create a child item. Please try again."
+msgid "WorkItem|Something went wrong when trying to create a child. Please try again."
 msgstr ""
 
 msgid "WorkItem|Something went wrong when trying to link a item. Please try again."
@@ -75348,11 +75209,6 @@ msgstr ""
 msgid "conaninfo is too large. Maximum size is %{max_size} characters"
 msgstr ""
 
-msgid "configuration"
-msgid_plural "configurations"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "contacts can only be added to root groups and groups configured as CRM targets"
 msgstr ""
 
@@ -75693,9 +75549,6 @@ msgid "https://your-bitbucket-server"
 msgstr ""
 
 msgid "i18n|%{language} (%{percent_translated}%% translated)"
-msgstr ""
-
-msgid "id:"
 msgstr ""
 
 msgid "if"
@@ -76715,9 +76568,6 @@ msgid "private key does not match certificate."
 msgstr ""
 
 msgid "processing"
-msgstr ""
-
-msgid "production/*"
 msgstr ""
 
 msgid "project"

@@ -4,8 +4,7 @@ module Gitlab
   module Database
     module LooseForeignKeys
       ALLOWED_WORKER_CLASSES = [
-        'LooseForeignKeys::CleanupWorker',
-        'LooseForeignKeys::MergeRequestDiffCommitCleanupWorker'
+        'LooseForeignKeys::CleanupWorker'
       ].freeze
 
       def self.definitions_by_table
