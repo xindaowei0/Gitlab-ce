@@ -4,7 +4,7 @@ mutation createWikiPageNote(
   $input: CreateNoteInput!
   $changeResolve: Boolean!
   $resolve: Boolean!
-  $discussionId: DiscussionID!
+  $discussionId: DiscussionID
   $skipCreateNote: Boolean!
 ) {
   createNote(input: $input) @skip(if: $skipCreateNote) {

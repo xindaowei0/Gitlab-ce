@@ -9,7 +9,7 @@ module Mutations
 
       argument :id,
         Types::GlobalIDType[Discussion],
-        required: true,
+        required: false,
         description: 'Global ID of the discussion.'
 
       argument :resolve,
@@ -23,6 +23,8 @@ module Mutations
         description: 'Discussion after mutation.'
 
       def resolve(id:, resolve:)
+        return { errors: ['Discussion ID is required to toggle resolution status'] } unless id
+
         discussion = authorized_find_discussion!(id: id)
         errors = []
 
