@@ -23970,10 +23970,19 @@ msgstr ""
 msgid "DuoAgentPlatform|Error occurred when starting the flow."
 msgstr ""
 
+msgid "DuoAgentPlatform|Executor ID"
+msgstr ""
+
 msgid "DuoAgentPlatform|Flow started successfully."
 msgstr ""
 
 msgid "DuoAgentPlatform|Flow started successfully. To view progress, see %{linkStart}Session %{id}%{linkEnd}."
+msgstr ""
+
+msgid "DuoAgentPlatform|Status"
+msgstr ""
+
+msgid "DuoAgentPlatform|Type"
 msgstr ""
 
 msgid "DuoAgenticChat|GitLab Duo Agentic Chat"
