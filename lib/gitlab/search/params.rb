@@ -8,7 +8,7 @@ module Gitlab
       SEARCH_CHAR_LIMIT = 4096
       SEARCH_TERM_LIMIT = 64
       MIN_TERM_LENGTH = 2
-      BOOLEAN_PARAMS = %i[confidential exclude_forks include_archived].freeze
+      BOOLEAN_PARAMS = %i[confidential include_archived include_forked].freeze
 
       # Generic validation
       validates :query_string, length: { maximum: SEARCH_CHAR_LIMIT }
@@ -33,7 +33,7 @@ module Gitlab
           # like @query_string
           #
           # This takes precedence over values in @raw_params
-          public_send(key) # rubocop:disable GitlabSecurity/PublicSend -- metaprogramming is needed
+          public_send(key) # rubocop:disable GitlabSecurity/PublicSend
         else
           raw_params[key]
         end
@@ -67,6 +67,14 @@ module Gitlab
         abuse_detection.validate if detect_abuse?
 
         super
+      end
+
+      def valid?
+        if detect_abuse?
+          abuse_detection.valid? && super
+        else
+          super
+        end
       end
 
       private

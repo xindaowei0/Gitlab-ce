@@ -1,30 +1,23 @@
-import { GlButton, GlAvatarLink, GlTooltip, GlLoadingIcon } from '@gitlab/ui';
-import { createMockSubscription } from 'mock-apollo-client';
-import Vue from 'vue';
-import VueApollo from 'vue-apollo';
-import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
-import createMockApollo from 'helpers/mock_apollo_helper';
-import waitForPromises from 'helpers/wait_for_promises';
-import { createAlert } from '~/alert';
+import { GlButton, GlAvatarLink, GlTooltip } from '@gitlab/ui';
+import { shallowMount } from '@vue/test-utils';
+import { extendedWrapper } from 'helpers/vue_test_utils_helper';
 import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
 import JobHeader from '~/ci/job_details/components/job_header.vue';
 import TimeagoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
-import getJobQuery from '~/ci/job_details/graphql/queries/get_job.query.graphql';
-import jobCiStatusUpdatedSubscription from '~/ci/job_details/graphql/subscriptions/job_ci_status_updated.subscription.graphql';
-import { mockJobResponse } from '../mock_data';
-
-Vue.use(VueApollo);
-
-jest.mock('~/alert');
 
 describe('Header CI Component', () => {
   let wrapper;
-  let apolloProvider;
-  let mockSubscription;
-  let subscriptionHandler;
 
   const defaultProps = {
-    jobId: 13051,
+    status: {
+      group: 'failed',
+      icon: 'status_failed',
+      label: 'failed',
+      text: 'failed',
+      details_path: 'path',
+    },
+    name: 'build_job',
+    time: '2017-05-08T14:57:39.781Z',
     user: {
       id: 1234,
       web_url: 'path',
@@ -33,68 +26,34 @@ describe('Header CI Component', () => {
       email: 'foo@bar.com',
       avatar_url: 'link',
     },
+    shouldRenderTriggeredLabel: true,
   };
-
-  const successHandler = jest.fn().mockResolvedValue(mockJobResponse);
-  const failedHandler = jest.fn().mockRejectedValue(new Error('GraphQL Error'));
 
   const findCiIcon = () => wrapper.findComponent(CiIcon);
   const findTimeAgo = () => wrapper.findComponent(TimeagoTooltip);
   const findUserLink = () => wrapper.findComponent(GlAvatarLink);
   const findSidebarToggleBtn = () => wrapper.findComponent(GlButton);
   const findStatusTooltip = () => wrapper.findComponent(GlTooltip);
-  const findLoadingIcon = () => wrapper.findComponent(GlLoadingIcon);
   const findJobName = () => wrapper.findByTestId('job-name');
 
-  const defaultHandlers = [[getJobQuery, successHandler]];
-
-  const createMockApolloProvider = (handlers) => {
-    return createMockApollo(handlers);
-  };
-
-  const createComponent = (props, handlers = defaultHandlers) => {
-    mockSubscription = createMockSubscription();
-    subscriptionHandler = jest.fn().mockReturnValue(mockSubscription);
-    apolloProvider = createMockApolloProvider(handlers);
-
-    apolloProvider.defaultClient.setRequestHandler(
-      jobCiStatusUpdatedSubscription,
-      subscriptionHandler,
+  const createComponent = (props) => {
+    wrapper = extendedWrapper(
+      shallowMount(JobHeader, {
+        propsData: {
+          ...defaultProps,
+          ...props,
+        },
+      }),
     );
-
-    wrapper = shallowMountExtended(JobHeader, {
-      propsData: {
-        ...defaultProps,
-        ...props,
-      },
-      provide: {
-        projectPath: 'gitlab-org/gitlab',
-      },
-      apolloProvider,
-    });
   };
-
-  describe('loading', () => {
-    it('should display a loading icon', () => {
-      createComponent();
-
-      expect(findLoadingIcon().exists()).toBe(true);
-    });
-  });
 
   describe('render', () => {
-    beforeEach(async () => {
+    beforeEach(() => {
       createComponent();
-
-      await waitForPromises();
-    });
-
-    it('should not display a loading icon', () => {
-      expect(findLoadingIcon().exists()).toBe(false);
     });
 
     it('renders the correct job name', () => {
-      expect(findJobName().text()).toBe('artifact_job');
+      expect(findJobName().text()).toBe(defaultProps.name);
     });
 
     it('should render status badge', () => {
@@ -108,20 +67,11 @@ describe('Header CI Component', () => {
     it('should render sidebar toggle button', () => {
       expect(findSidebarToggleBtn().exists()).toBe(true);
     });
-
-    it('calls query with correct variables', () => {
-      expect(successHandler).toHaveBeenCalledWith({
-        fullPath: 'gitlab-org/gitlab',
-        id: 'gid://gitlab/Ci::Build/13051',
-      });
-    });
   });
 
   describe('user avatar', () => {
-    beforeEach(async () => {
+    beforeEach(() => {
       createComponent();
-
-      await waitForPromises();
     });
 
     it('contains the username', () => {
@@ -140,12 +90,10 @@ describe('Header CI Component', () => {
     describe('when the user has a status', () => {
       const STATUS_MESSAGE = 'Working on exciting features...';
 
-      beforeEach(async () => {
+      beforeEach(() => {
         createComponent({
           user: { ...defaultProps.user, status: { message: STATUS_MESSAGE } },
         });
-
-        await waitForPromises();
       });
 
       it('renders a tooltip', () => {
@@ -156,12 +104,10 @@ describe('Header CI Component', () => {
     describe('with data from GraphQL', () => {
       const userId = 1;
 
-      beforeEach(async () => {
+      beforeEach(() => {
         createComponent({
           user: { ...defaultProps.user, id: `gid://gitlab/User/${1}` },
         });
-
-        await waitForPromises();
       });
 
       it('has the correct user id', () => {
@@ -176,78 +122,12 @@ describe('Header CI Component', () => {
     });
   });
 
-  describe('triggered label', () => {
-    it('should render created keyword', async () => {
-      createComponent();
-
-      await waitForPromises();
+  describe('shouldRenderTriggeredLabel', () => {
+    it('should render created keyword when the shouldRenderTriggeredLabel is false', () => {
+      createComponent({ shouldRenderTriggeredLabel: false });
 
       expect(wrapper.text()).toContain('Created');
       expect(wrapper.text()).not.toContain('Started');
-    });
-  });
-
-  describe('real time updates', () => {
-    beforeEach(async () => {
-      createComponent();
-
-      await waitForPromises();
-    });
-
-    it('updates job status', async () => {
-      expect(findCiIcon().props('status')).toEqual({
-        __typename: 'DetailedStatus',
-        detailsPath: '/root/ci-project/-/jobs/13051',
-        icon: 'status_success',
-        id: 'success-13051-13051',
-        text: 'Passed',
-      });
-
-      mockSubscription.next({
-        data: {
-          ciJobStatusUpdated: {
-            id: 'gid://gitlab/Ci::Build/389',
-            detailedStatus: {
-              __typename: 'DetailedStatus',
-              detailsPath: '/root/ci-project/-/jobs/389',
-              icon: 'status_running',
-              id: 'running-389-389',
-              text: 'Running',
-            },
-          },
-        },
-      });
-
-      await waitForPromises();
-
-      expect(subscriptionHandler).toHaveBeenCalledWith({ jobId: 'gid://gitlab/Ci::Build/13051' });
-      expect(findCiIcon().props('status')).toEqual({
-        __typename: 'DetailedStatus',
-        id: 'running-389-389',
-        icon: 'status_running',
-        text: 'Running',
-        detailsPath: '/root/ci-project/-/jobs/389',
-      });
-    });
-  });
-
-  describe('error', () => {
-    beforeEach(async () => {
-      createComponent(defaultProps, [[getJobQuery, failedHandler]]);
-
-      await waitForPromises();
-    });
-
-    it('shows error alert on GraphQL error', () => {
-      expect(createAlert).toHaveBeenCalledWith({
-        captureError: true,
-        error: expect.any(Error),
-        message: 'An error occurred while fetching the job header data.',
-      });
-    });
-
-    it('does not call the graphql subscription when there is no job data', () => {
-      expect(subscriptionHandler).not.toHaveBeenCalled();
     });
   });
 });

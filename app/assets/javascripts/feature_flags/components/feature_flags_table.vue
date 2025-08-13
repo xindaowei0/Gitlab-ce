@@ -3,7 +3,6 @@ import {
   GlBadge,
   GlButton,
   GlButtonGroup,
-  GlIcon,
   GlTooltipDirective,
   GlModal,
   GlToggle,
@@ -25,7 +24,6 @@ export default {
     GlBadge,
     GlButton,
     GlButtonGroup,
-    GlIcon,
     GlModal,
     GlToggle,
     GlTableLite,
@@ -89,6 +87,13 @@ export default {
     },
   },
   methods: {
+    scopeTooltipText(scope) {
+      return !scope.active
+        ? sprintf(s__('FeatureFlags|Inactive flag for %{scope}'), {
+            scope: scope.environmentScope,
+          })
+        : '';
+    },
     strategyBadgeText(strategy) {
       return labelForStrategy(strategy);
     },
@@ -161,19 +166,20 @@ export default {
 
       <template #cell(name)="{ item = {} }">
         <div class="gl-flex" data-testid="feature-flag-title">
-          <div class="gl-mt-2 gl-flex gl-items-center">
+          <div class="gl-flex gl-items-center">
             <div class="feature-flag-name text-monospace text-wrap gl-break-anywhere">
               {{ item.name }}
             </div>
             <div :data-testid="`feature-flag-description-${item.id}`">
-              <button
+              <gl-button
                 v-if="item.description"
-                v-gl-tooltip="item.description"
+                v-gl-tooltip.hover="item.description"
                 :aria-label="item.description"
-                class="gl-mx-3 gl-border-0 gl-bg-transparent gl-p-0 gl-leading-0"
-              >
-                <gl-icon name="information-o" variant="info" />
-              </button>
+                class="gl-mx-3 !gl-p-0"
+                category="tertiary"
+                size="small"
+                icon="information-o"
+              />
             </div>
           </div>
         </div>
@@ -198,7 +204,7 @@ export default {
         >
           <template v-if="item.edit_path">
             <gl-button
-              v-gl-tooltip="$options.i18n.editLabel"
+              v-gl-tooltip.hover.bottom="$options.i18n.editLabel"
               data-testid="feature-flag-edit-button"
               class="gl-flex-grow"
               icon="pencil"
@@ -208,7 +214,7 @@ export default {
           </template>
           <template v-if="item.destroy_path">
             <gl-button
-              v-gl-tooltip="$options.i18n.deleteLabel"
+              v-gl-tooltip.hover.bottom="$options.i18n.deleteLabel"
               class="gl-flex-grow"
               variant="danger"
               icon="remove"
@@ -225,7 +231,7 @@ export default {
         >
           <template v-if="item.edit_path">
             <gl-button
-              v-gl-tooltip="$options.i18n.editLabel"
+              v-gl-tooltip.hover.bottom="$options.i18n.editLabel"
               data-testid="feature-flag-edit-button"
               class="gl-flex-grow"
               icon="pencil"
@@ -235,7 +241,7 @@ export default {
           </template>
           <template v-if="item.destroy_path">
             <gl-button
-              v-gl-tooltip="$options.i18n.deleteLabel"
+              v-gl-tooltip.hover.bottom="$options.i18n.deleteLabel"
               data-testid="feature-flag-delete-button"
               class="gl-flex-grow"
               variant="danger"

@@ -1,6 +1,5 @@
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
-import { availableGraphQLProjectActions } from '~/vue_shared/components/projects_list/utils';
-import { joinPaths } from '~/lib/utils/url_utility';
+import { availableGraphQLProjectActions } from 'ee_else_ce/vue_shared/components/projects_list/utils';
 
 export const formatGraphQLProjects = (projects, callback = () => {}) =>
   projects.map(
@@ -12,7 +11,6 @@ export const formatGraphQLProjects = (projects, callback = () => {}) =>
       forkingAccessLevel,
       maxAccessLevel: accessLevel,
       group,
-      fullPath,
       ...project
     }) => {
       const baseProject = {
@@ -27,8 +25,6 @@ export const formatGraphQLProjects = (projects, callback = () => {}) =>
         accessLevel,
         availableActions: availableGraphQLProjectActions(project),
         isPersonal: group === null,
-        fullPath,
-        relativeWebUrl: joinPaths('/', gon.relative_url_root, fullPath),
       };
 
       return {

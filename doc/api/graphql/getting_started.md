@@ -1,9 +1,8 @@
 ---
-stage: Developer Experience
-group: API
+stage: Foundations
+group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Run GraphQL API queries and mutations
-description: "Guide to running GraphQL queries and mutations with examples."
 ---
 
 {{< details >}}
@@ -14,6 +13,10 @@ description: "Guide to running GraphQL queries and mutations with examples."
 {{< /details >}}
 
 This guide demonstrates basic usage of the GitLab GraphQL API.
+
+Read the [GraphQL API style guide](../../development/api_graphql_styleguide.md)
+for implementation details aimed at developers who wish to work on developing
+the API itself.
 
 ## Running examples
 
@@ -51,23 +54,19 @@ Example:
 
 ```shell
 GRAPHQL_TOKEN=<your-token>
-curl --request POST \
-  --url "https://gitlab.com/api/graphql" \
-  --header "Authorization: Bearer $GRAPHQL_TOKEN" \
-  --header "Content-Type: application/json" \
-  --data "{\"query\": \"query {currentUser {name}}\"}"
+curl "https://gitlab.com/api/graphql" --header "Authorization: Bearer $GRAPHQL_TOKEN" \
+     --header "Content-Type: application/json" --request POST \
+     --data "{\"query\": \"query {currentUser {name}}\"}"
 ```
 
 To nest strings in the query string,
-wrap the data in single quotes or escape the strings with ` \\ `:
+wrap the data in single quotes or escape the strings with <code>&#92;&#92;</code>:
 
 ```shell
-curl --request POST \
-  --url "https://gitlab.com/api/graphql" \
-  --header "Authorization: Bearer $GRAPHQL_TOKEN" \
-  --header "Content-Type: application/json" \
-  --data '{"query": "query {project(fullPath: \"<group>/<subgroup>/<project>\") {jobs {nodes {id duration}}}}"}'
-  # or "{\"query\": \"query {project(fullPath: \\\"<group>/<subgroup>/<project>\\\") {jobs {nodes {id duration}}}}\"}"
+curl "https://gitlab.com/api/graphql" --header "Authorization: Bearer $GRAPHQL_TOKEN" \
+    --header "Content-Type: application/json" --request POST \
+    --data '{"query": "query {project(fullPath: \"<group>/<subgroup>/<project>\") {jobs {nodes {id duration}}}}"}'
+      # or "{\"query\": \"query {project(fullPath: \\\"<group>/<subgroup>/<project>\\\") {jobs {nodes {id duration}}}}\"}"
 ```
 
 ### Rails console
@@ -398,7 +397,7 @@ query {
 
 Pagination is a way of only asking for a subset of the records, such as the
 first ten. If we want more of them, we can make another request for the next
-ten from the server in the form of something like `give me the next ten records`.
+ten from the server in the form of something like `please give me the next ten records`.
 
 By default, the GitLab GraphQL API returns 100 records per page. To change this
 behavior, use `first` or `last` arguments. Both arguments take a value, so

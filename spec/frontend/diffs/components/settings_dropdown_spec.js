@@ -4,7 +4,6 @@ import SettingsDropdown from '~/diffs/components/settings_dropdown.vue';
 
 const defaultProps = {
   diffViewType: 'inline',
-  showWhitespace: false,
 };
 
 describe('Diff settings dropdown component', () => {
@@ -44,7 +43,7 @@ describe('Diff settings dropdown component', () => {
   describe('whitespace toggle', () => {
     it('does not set as checked when showWhitespace is false', () => {
       createComponent({ showWhitespace: false });
-      // https://gitlab.com/gitlab-org/gitlab-services/design.gitlab.com/-/issues/2268
+      // https://gitlab.com/gitlab-org/gitlab-ui/-/issues/3033
       // GlFormCheckbox is missing checked prop and doesn't inherit attrs
       // We can only check against its internal state unfortunately
       expect(findWhitespaceCheckbox().vm.$attrs.checked).toBe(false);
@@ -87,10 +86,5 @@ describe('Diff settings dropdown component', () => {
         expect(wrapper.emitted('toggleFileByFile')).toEqual([[eventValue]]);
       },
     );
-
-    it('can be hidden', () => {
-      createComponent({ fileByFileSupported: false });
-      expect(findFileByFileCheckbox().exists()).toBe(false);
-    });
   });
 });

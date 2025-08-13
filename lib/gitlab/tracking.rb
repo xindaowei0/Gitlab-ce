@@ -8,8 +8,8 @@ module Gitlab
     class << self
       delegate :flush, to: :tracker
 
-      def frontend_connect_directly_to_snowplow_collector?
-        Gitlab::CurrentSettings.snowplow_enabled? && !Gitlab::CurrentSettings.snowplow_collector_hostname.blank?
+      def enabled?
+        tracker.enabled?
       end
 
       def micro_verification_enabled?
@@ -23,7 +23,8 @@ module Gitlab
 
         contexts = [
           Tracking::StandardContext.new(
-            namespace: namespace,
+            namespace_id: namespace&.id,
+            plan_name: namespace&.actual_plan_name,
             project_id: project_id,
             user: user,
             **extra).to_context, *context
@@ -32,8 +33,8 @@ module Gitlab
         track_struct_event(tracker, category, action, label: label, property: property, value: value, contexts: contexts)
       end
 
-      def frontend_client_options(group)
-        tracker.frontend_client_options(group)
+      def options(group)
+        tracker.options(group)
       end
 
       def collector_hostname

@@ -1,14 +1,14 @@
-import { GlEmptyState } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import EmptyState from '~/ci/job_details/components/empty_state.vue';
 import ManualJobForm from '~/ci/job_details/components/manual_job_form.vue';
-import { mockId } from '../mock_data';
+import { mockFullPath, mockId, mockPipelineVariablesPermissions } from '../mock_data';
 
 describe('Empty State', () => {
   let wrapper;
 
   const defaultProps = {
     illustrationPath: 'illustrations/empty-state/empty-job-pending-md.svg',
+    illustrationSizeClass: '',
     jobId: mockId,
     jobName: 'My job',
     title: 'This job has not started yet',
@@ -16,20 +16,31 @@ describe('Empty State', () => {
     isRetryable: true,
   };
 
-  const createWrapper = ({ props = {} } = {}) => {
+  const defaultProvide = {
+    projectPath: mockFullPath,
+    userRole: 'maintainer',
+  };
+
+  const createWrapper = ({
+    props,
+    pipelineVariablesPermissionsMixin = mockPipelineVariablesPermissions(true),
+  } = {}) => {
     wrapper = shallowMountExtended(EmptyState, {
       propsData: {
         ...defaultProps,
         ...props,
       },
+      provide: {
+        ...defaultProvide,
+      },
+      mixins: [pipelineVariablesPermissionsMixin],
     });
   };
 
   const content = 'This job is in pending state and is waiting to be picked by a runner';
 
-  const findEmptyState = () => wrapper.findComponent(GlEmptyState);
-  const findEmptyStateImage = () => findEmptyState().props('svgPath');
-  const findTitle = () => findEmptyState().props('title');
+  const findEmptyStateImage = () => wrapper.find('img');
+  const findTitle = () => wrapper.findByTestId('job-empty-state-title');
   const findContent = () => wrapper.findByTestId('job-empty-state-content');
   const findAction = () => wrapper.findByTestId('job-empty-state-action');
   const findManualVarsForm = () => wrapper.findComponent(ManualJobForm);
@@ -40,11 +51,15 @@ describe('Empty State', () => {
     });
 
     it('renders empty state image', () => {
-      expect(findEmptyStateImage()).toBe(defaultProps.illustrationPath);
+      expect(findEmptyStateImage().exists()).toBe(true);
+    });
+
+    it('renders alt text', () => {
+      expect(findEmptyStateImage().attributes('alt')).toBe('Manual job empty state image');
     });
 
     it('renders provided title', () => {
-      expect(findTitle()).toBe(defaultProps.title);
+      expect(findTitle().text().trim()).toBe(defaultProps.title);
     });
   });
 
@@ -142,6 +157,43 @@ describe('Empty State', () => {
 
     it('does not render manual variables form', () => {
       expect(findManualVarsForm().exists()).toBe(false);
+    });
+  });
+
+  describe('when user is allowed to see the pipeline variables', () => {
+    beforeEach(() => {
+      createWrapper({
+        props: { content, isRetryable: false, playable: true, scheduled: false },
+      });
+    });
+
+    it('provides `canViewPipelineVariables` as `true` to manual variables form', () => {
+      expect(findManualVarsForm().props('canViewPipelineVariables')).toBe(true);
+    });
+
+    it('renders additional text for pipeline variables when it is not a retryable job', () => {
+      expect(findContent().text()).toContain(
+        'You can add CI/CD variables below for last-minute configuration changes before starting the job.',
+      );
+    });
+  });
+
+  describe('when user is not allowed to see the pipeline variables', () => {
+    beforeEach(() => {
+      createWrapper({
+        props: { content, isRetryable: false, playable: true, scheduled: false },
+        pipelineVariablesPermissionsMixin: mockPipelineVariablesPermissions(false),
+      });
+    });
+
+    it('provides `canViewPipelineVariables` as `false` to manual variables form', () => {
+      expect(findManualVarsForm().props('canViewPipelineVariables')).toBe(false);
+    });
+
+    it('does not render additional text for pipeline variables when it is not a retryable job', () => {
+      expect(findContent().text()).not.toContain(
+        'You can add CI/CD variables below for last-minute configuration changes before starting the job.',
+      );
     });
   });
 

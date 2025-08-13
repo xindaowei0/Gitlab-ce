@@ -14,28 +14,20 @@ import {
   TAB_VULNERABILITY_MANAGEMENT_INDEX,
   i18n,
   SECRET_PUSH_PROTECTION,
-  SECRET_DETECTION,
-  LICENSE_INFORMATION_SOURCE,
 } from '../constants';
 import AutoDevOpsAlert from './auto_dev_ops_alert.vue';
 import AutoDevOpsEnabledAlert from './auto_dev_ops_enabled_alert.vue';
 import FeatureCard from './feature_card.vue';
-import PipelineSecretDetectionFeatureCard from './pipeline_secret_detection_feature_card.vue';
 import SecretPushProtectionFeatureCard from './secret_push_protection_feature_card.vue';
 import TrainingProviderList from './training_provider_list.vue';
 
 export default {
   i18n,
   components: {
-    ApplySecurityAttributes: () =>
-      import(
-        'ee_component/security_configuration/security_attributes/components/apply_security_attributes.vue'
-      ),
     AutoDevOpsAlert,
     AutoDevOpsEnabledAlert,
     FeatureCard,
     SecretPushProtectionFeatureCard,
-    PipelineSecretDetectionFeatureCard,
     GlAlert,
     GlLink,
     GlSprintf,
@@ -54,10 +46,6 @@ export default {
     PageHeading,
     VulnerabilityArchives: () =>
       import('ee_component/security_configuration/components/vulnerability_archives.vue'),
-    LicenseInformationSourceFeatureCard: () =>
-      import(
-        'ee_component/security_configuration/components/license_information_source_feature_card.vue'
-      ),
   },
   directives: { SafeHtml },
   mixins: [glFeatureFlagsMixin()],
@@ -122,11 +110,6 @@ export default {
     shouldShowVulnerabilityArchives() {
       return this.glFeatures?.vulnerabilityArchival;
     },
-    shouldShowSecurityAttributes() {
-      return (
-        window.gon?.licensed_features?.securityAttributes && this.glFeatures?.securityContextLabels
-      );
-    },
   },
   methods: {
     getComponentName(feature) {
@@ -136,13 +119,6 @@ export default {
       if (feature.type === REPORT_TYPE_CONTAINER_SCANNING_FOR_REGISTRY) {
         return 'container-scanning-for-registry-feature-card';
       }
-      if (feature.type === SECRET_DETECTION) {
-        return 'pipeline-secret-detection-feature-card';
-      }
-      if (feature.type === LICENSE_INFORMATION_SOURCE) {
-        return 'license-information-source-feature-card';
-      }
-
       return 'feature-card';
     },
     dismissAutoDevopsEnabledAlert() {
@@ -276,13 +252,6 @@ export default {
           </template>
         </section-layout>
         <vulnerability-archives v-if="shouldShowVulnerabilityArchives" />
-      </gl-tab>
-      <gl-tab
-        v-if="shouldShowSecurityAttributes"
-        :title="s__('SecurityAttributes|Security attributes')"
-        query-param-value="security-attributes"
-      >
-        <apply-security-attributes />
       </gl-tab>
     </gl-tabs>
   </article>

@@ -2,7 +2,7 @@
 
 module Packages
   module Nuget
-    class CreateOrUpdatePackageService < Packages::CreatePackageService
+    class CreateOrUpdatePackageService < BaseService
       include ::Gitlab::Utils::StrongMemoize
       include ExclusiveLeaseGuard
 
@@ -24,10 +24,6 @@ module Packages
       def execute
         return UNAUTHORIZED_ERROR unless can?(current_user, :create_package, project)
         return DUPLICATE_ERROR unless ::Namespace::PackageSetting.duplicates_allowed?(existing_package)
-
-        if package_protected?(package_name: metadata[:package_name], package_type: :nuget)
-          return ERROR_RESPONSE_PACKAGE_PROTECTED
-        end
 
         package = try_obtain_lease { process_package }
 

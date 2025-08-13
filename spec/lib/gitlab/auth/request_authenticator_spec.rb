@@ -90,61 +90,37 @@ RSpec.describe Gitlab::Auth::RequestAuthenticator, feature_category: :system_acc
 
       it { is_expected.to be_can_sign_in_bot(user) }
     end
-
-    context 'the user is a service account, for an archive request' do
-      let_it_be(:user) { build(:user, :service_account) }
-
-      before do
-        env['SCRIPT_NAME'] = '/project/-/archive/main/project-main.tar.gz'
-      end
-
-      it { is_expected.to be_can_sign_in_bot(user) }
-    end
-
-    context 'the user is a project bot, for an archive request' do
-      let(:user) { build(:user, :project_bot) }
-
-      before do
-        env['SCRIPT_NAME'] = '/project/-/archive/main/project-main.tar.gz'
-      end
-
-      it { is_expected.to be_can_sign_in_bot(user) }
-    end
   end
 
   describe '#find_authenticated_requester' do
     let_it_be(:api_user) { create(:user) }
-    let_it_be(:deploy_token) { create(:deploy_token) }
+    let_it_be(:deploy_token_user) { create(:user) }
 
-    context 'when deploy token is present' do
-      it 'returns the deploy token and skips user authentication' do
-        allow_next_instance_of(described_class) do |authenticator|
-          expect(authenticator).to receive(:deploy_token_from_request).and_return(deploy_token)
-          expect(authenticator).not_to receive(:user)
-        end
-
-        expect(subject.find_authenticated_requester([:api])).to eq deploy_token
+    it 'returns the deploy token if it exists' do
+      allow_next_instance_of(described_class) do |authenticator|
+        expect(authenticator).to receive(:deploy_token_from_request).and_return(deploy_token_user)
+        allow(authenticator).to receive(:user).and_return(nil)
       end
+
+      expect(subject.find_authenticated_requester([:api])).to eq deploy_token_user
     end
 
-    context 'when deploy token is not present' do
-      it 'falls back to user authentication' do
-        allow_next_instance_of(described_class) do |authenticator|
-          expect(authenticator).to receive(:deploy_token_from_request).and_return(nil)
-          expect(authenticator).to receive(:user).with([:api]).and_return(api_user)
-        end
-
-        expect(subject.find_authenticated_requester([:api])).to eq api_user
+    it 'returns the user id if it exists' do
+      allow_next_instance_of(described_class) do |authenticator|
+        allow(authenticator).to receive(:deploy_token_from_request).and_return(deploy_token_user)
+        expect(authenticator).to receive(:user).and_return(api_user)
       end
 
-      it 'returns nil when no authentication method succeeds' do
-        allow_next_instance_of(described_class) do |authenticator|
-          expect(authenticator).to receive(:deploy_token_from_request).and_return(nil)
-          expect(authenticator).to receive(:user).with([:api]).and_return(nil)
-        end
+      expect(subject.find_authenticated_requester([:api])).to eq api_user
+    end
 
-        expect(subject.find_authenticated_requester([:api])).to be_nil
+    it 'rerturns nil if no match is found' do
+      allow_next_instance_of(described_class) do |authenticator|
+        expect(authenticator).to receive(:deploy_token_from_request).and_return(nil)
+        expect(authenticator).to receive(:user).and_return(nil)
       end
+
+      expect(subject.find_authenticated_requester([:api])).to eq nil
     end
   end
 
@@ -475,13 +451,6 @@ RSpec.describe Gitlab::Auth::RequestAuthenticator, feature_category: :system_acc
           deploy_token_allowed: expected_deploy_token_allowed
         })
       end
-    end
-  end
-
-  describe '#graphql_authorization_scopes' do
-    it 'includes base scopes' do
-      scopes = subject.send(:graphql_authorization_scopes)
-      expect(scopes).to include(:api, :read_api)
     end
   end
 end

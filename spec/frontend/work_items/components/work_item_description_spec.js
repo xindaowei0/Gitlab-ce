@@ -15,21 +15,16 @@ import WorkItemDescriptionTemplatesListbox from '~/work_items/components/work_it
 import updateWorkItemMutation from '~/work_items/graphql/update_work_item.mutation.graphql';
 import workItemByIidQuery from '~/work_items/graphql/work_item_by_iid.query.graphql';
 import workItemDescriptionTemplateQuery from '~/work_items/graphql/work_item_description_template.query.graphql';
-import namespacePathsQuery from '~/work_items/graphql/namespace_paths.query.graphql';
-import projectPermissionsQuery from '~/work_items/graphql/ai_permissions_for_project.query.graphql';
-import { autocompleteDataSources, newWorkItemId } from '~/work_items/utils';
+import { autocompleteDataSources, markdownPreviewPath, newWorkItemId } from '~/work_items/utils';
 import { ROUTES, NEW_WORK_ITEM_IID, NEW_WORK_ITEM_GID } from '~/work_items/constants';
 import {
   updateWorkItemMutationResponse,
   workItemByIidResponseFactory,
   workItemQueryResponse,
-  namespacePathsQueryResponse,
 } from 'ee_else_ce_jest/work_items/mock_data';
 
 jest.mock('~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal');
 jest.mock('~/lib/utils/autosave');
-
-const { markdownPaths } = namespacePathsQueryResponse.data.namespace;
 
 describe('WorkItemDescription', () => {
   let wrapper;
@@ -65,24 +60,6 @@ describe('WorkItemDescription', () => {
     },
   });
 
-  const mockWorkspacePermissionsResponse = {
-    data: {
-      workspace: {
-        id: 'gid://gitlab/Project/1',
-        userPermissions: {
-          generateDescription: true,
-        },
-        __typename: 'Project',
-      },
-    },
-  };
-
-  const mockWorkspacePermissionsHandler = jest
-    .fn()
-    .mockResolvedValue(mockWorkspacePermissionsResponse);
-
-  const mockNamespacePathsHandler = jest.fn().mockResolvedValue(namespacePathsQueryResponse);
-
   const mockFullPath = 'test-project-path';
 
   const createComponent = async ({
@@ -93,10 +70,10 @@ describe('WorkItemDescription', () => {
     workItemResponseHandler = jest.fn().mockResolvedValue(workItemResponse),
     isEditing = false,
     isGroup = false,
-    newWorkItemType = workItemQueryResponse.data.workItem.workItemType.name,
     workItemId = workItemQueryResponse.data.workItem.id,
     workItemIid = '1',
     workItemTypeId = workItemQueryResponse.data.workItem.workItemType.id,
+    workItemTypeName = workItemQueryResponse.data.workItem.workItemType.name,
     editMode = false,
     showButtonsBelowField,
     descriptionTemplateHandler = successfulTemplateHandler,
@@ -104,7 +81,6 @@ describe('WorkItemDescription', () => {
     routeQuery = {},
     fullPath = mockFullPath,
     hideFullscreenMarkdownButton = false,
-    workspacePermissionsHandler = mockWorkspacePermissionsHandler,
   } = {}) => {
     router = {
       replace: jest.fn(),
@@ -115,15 +91,13 @@ describe('WorkItemDescription', () => {
         [workItemByIidQuery, workItemResponseHandler],
         [updateWorkItemMutation, mutationHandler],
         [workItemDescriptionTemplateQuery, descriptionTemplateHandler],
-        [projectPermissionsQuery, workspacePermissionsHandler],
-        [namespacePathsQuery, mockNamespacePathsHandler],
       ]),
       propsData: {
         fullPath,
         workItemId,
         workItemIid,
         workItemTypeId,
-        newWorkItemType,
+        workItemTypeName,
         editMode,
         showButtonsBelowField,
         isCreateFlow,
@@ -165,8 +139,8 @@ describe('WorkItemDescription', () => {
 
       expect(findMarkdownEditor().props()).toMatchObject({
         supportsQuickActions: true,
-        renderMarkdownPath: markdownPaths.markdownPreviewPath,
-        autocompleteDataSources: autocompleteDataSources({ fullPath, iid, markdownPaths }),
+        renderMarkdownPath: markdownPreviewPath({ fullPath, iid }),
+        autocompleteDataSources: autocompleteDataSources({ fullPath, iid }),
       });
     });
 
@@ -204,12 +178,11 @@ describe('WorkItemDescription', () => {
 
       expect(findMarkdownEditor().props()).toMatchObject({
         supportsQuickActions: true,
-        renderMarkdownPath: markdownPaths.markdownPreviewPath,
+        renderMarkdownPath: markdownPreviewPath({ fullPath, iid, isGroup: true }),
         autocompleteDataSources: autocompleteDataSources({
           fullPath,
           iid,
           isGroup: true,
-          markdownPaths,
         }),
       });
     });
@@ -256,13 +229,16 @@ describe('WorkItemDescription', () => {
 
       expect(findMarkdownEditor().props()).toMatchObject({
         supportsQuickActions: true,
-        renderMarkdownPath: markdownPaths.markdownPreviewPath,
+        renderMarkdownPath: markdownPreviewPath({
+          fullPath,
+          iid: NEW_WORK_ITEM_IID,
+          isGroup: true,
+        }),
         autocompleteDataSources: autocompleteDataSources({
           fullPath,
           iid: NEW_WORK_ITEM_IID,
           isGroup: true,
           workItemTypeId: 'gid://gitlab/WorkItems::Type/5',
-          markdownPaths,
         }),
       });
     });
@@ -366,39 +342,19 @@ describe('WorkItemDescription', () => {
   });
 
   describe('when edit mode is active', () => {
-    it('does not show markdown editor while markdown paths are loading', () => {
+    it('shows markdown editor in edit mode only when the correct props are passed', () => {
       createComponent({ editMode: true });
-
-      expect(findMarkdownEditor().exists()).toBe(false);
-    });
-
-    it('shows markdown editor in edit mode only when the correct props are passed', async () => {
-      createComponent({ editMode: true });
-      await waitForPromises();
 
       expect(findMarkdownEditor().exists()).toBe(true);
     });
 
-    it('emits the `updateDraft` event when the description is updated', async () => {
+    it('emits the `updateDraft` event when the description is updated', () => {
       createComponent({ editMode: true });
       const updatedDesc = 'updated desc with inline editing disabled';
-
-      await waitForPromises();
 
       findMarkdownEditor().vm.$emit('input', updatedDesc);
 
       expect(wrapper.emitted('updateDraft')).toEqual([[updatedDesc]]);
-    });
-
-    it('does not emit the `updateDraft` event when the description is updated from mounted hook of markdown-editor', async () => {
-      createComponent({ editMode: true, isCreateFlow: true });
-      const updatedDesc = 'updated desc with inline editing disabled';
-
-      await waitForPromises();
-
-      findMarkdownEditor().vm.$emit('input', updatedDesc, true);
-
-      expect(wrapper.emitted('updateDraft')).toBeUndefined();
     });
 
     it('emits the `updateWorkItem` event when submitting the description', async () => {
@@ -444,28 +400,6 @@ describe('WorkItemDescription', () => {
           expect(findDescriptionTemplateWarning().exists()).toBe(true);
           expect(findCancelApplyTemplate().exists()).toBe(true);
           expect(findApplyTemplate().exists()).toBe(true);
-        });
-
-        it('does not display a warning when a description is pre-populated in create mode', async () => {
-          // Mimic component mount with a pre-populated description
-          await createComponent({
-            editMode: true,
-            workItemResponseHandler: jest
-              .fn()
-              .mockResolvedValue(
-                workItemByIidResponseFactory({ description: 'Pre-filled description' }),
-              ),
-            workItemId: newWorkItemId(workItemQueryResponse.data.workItem.workItemType.name),
-          });
-          await nextTick();
-          await waitForPromises();
-
-          expect(findDescriptionTemplateWarning().exists()).toBe(false);
-          expect(findCancelApplyTemplate().exists()).toBe(false);
-          expect(findApplyTemplate().exists()).toBe(false);
-
-          // No template is selected when description is pre-filled
-          expect(findDescriptionTemplateListbox().props('template')).toBeNull();
         });
 
         it('hides the warning when the cancel button is clicked', async () => {
@@ -831,105 +765,6 @@ describe('WorkItemDescription', () => {
       await createComponent({ hideFullscreenMarkdownButton: true, isEditing: true });
 
       expect(findMarkdownEditor().props('restrictedToolBarItems')).toEqual(['full-screen']);
-    });
-  });
-
-  describe('workspacePermissions query', () => {
-    it('is not called for groups', async () => {
-      const workspacePermissionsHandler = jest
-        .fn()
-        .mockResolvedValue(mockWorkspacePermissionsResponse);
-
-      await createComponent({
-        isGroup: true,
-        isEditing: true,
-        workspacePermissionsHandler,
-      });
-
-      expect(workspacePermissionsHandler).not.toHaveBeenCalled();
-    });
-
-    it('is called for projects', async () => {
-      const workspacePermissionsHandler = jest
-        .fn()
-        .mockResolvedValue(mockWorkspacePermissionsResponse);
-
-      await createComponent({
-        isGroup: false,
-        isEditing: true,
-        workspacePermissionsHandler,
-      });
-
-      expect(workspacePermissionsHandler).toHaveBeenCalledWith({
-        fullPath: mockFullPath,
-      });
-    });
-
-    describe('user has generateDescription permission', () => {
-      beforeEach(async () => {
-        const workspacePermissionsHandler = jest
-          .fn()
-          .mockResolvedValue(mockWorkspacePermissionsResponse);
-
-        await createComponent({
-          isGroup: false,
-          isEditing: true,
-          workspacePermissionsHandler,
-        });
-      });
-
-      it('passes editorAiActions prop to MarkdownEditor', () => {
-        const editorAiActions = findMarkdownEditor().props('editorAiActions');
-        expect(editorAiActions).toHaveLength(1);
-      });
-    });
-
-    describe('user does not have generateDescription permission', () => {
-      beforeEach(async () => {
-        const workspacePermissionsHandlerNoPermission = jest.fn().mockResolvedValue({
-          data: {
-            workspace: {
-              id: 'gid://gitlab/Project/1',
-              userPermissions: {
-                generateDescription: false,
-              },
-              __typename: 'Project',
-            },
-          },
-        });
-
-        await createComponent({
-          isGroup: false,
-          isEditing: true,
-          workspacePermissionsHandler: workspacePermissionsHandlerNoPermission,
-        });
-      });
-
-      it('passes empty editorAiActions prop to MarkdownEditor', () => {
-        const editorAiActions = findMarkdownEditor().props('editorAiActions');
-        expect(editorAiActions).toHaveLength(0);
-      });
-    });
-
-    describe('when workspace is null', () => {
-      beforeEach(async () => {
-        const workspacePermissionsHandlerNullWorkspace = jest.fn().mockResolvedValue({
-          data: {
-            workspace: null,
-          },
-        });
-
-        await createComponent({
-          isGroup: false,
-          isEditing: true,
-          workspacePermissionsHandler: workspacePermissionsHandlerNullWorkspace,
-        });
-      });
-
-      it('passes empty editorAiActions prop to MarkdownEditor', () => {
-        const editorAiActions = findMarkdownEditor().props('editorAiActions');
-        expect(editorAiActions).toHaveLength(0);
-      });
     });
   });
 });

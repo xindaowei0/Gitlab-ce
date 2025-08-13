@@ -1,7 +1,7 @@
 ---
 stage: Monitor
 group: Analytics Instrumentation
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Quick start for Internal Event Tracking
 ---
 
@@ -126,7 +126,7 @@ track_internal_event(
 )
 ```
 
-Add custom properties only in addition to the built-in properties. Additional properties can only have string or numeric values.
+Please add custom properties only in addition to the built-in properties. Additional properties can only have string or numeric values.
 
 {{< alert type="warning" >}}
 
@@ -196,7 +196,60 @@ Notice that only updates to total counters are batched. If `n` unique metrics an
 
 ### Backend testing
 
-When testing code that triggers internal events or increments metrics, you can use the `trigger_internal_events` and `increment_usage_metrics` matchers on a block argument.
+When testing code that simply triggers an internal event and make sure it increments all the related metrics,
+you can use the `internal_event_tracking` shared example.
+
+```ruby
+it_behaves_like 'internal event tracking' do
+  let(:event) { 'update_issue_severity' }
+  let(:category) { described_class.name }
+  let(:project) { issue.project }
+  let(:user) { issue.author }
+  let(:additional_properties) { { label: issue.issueable_severity } }
+  subject(:service_action) { described_class.new(issue).execute }
+end
+```
+
+It requires a context containing:
+
+- `subject` - the action that triggers the event
+- `event` - the name of the event
+
+Optionally, the context can contain:
+
+- `user`
+- `project`
+- `namespace`. If not provided, `project.namespace` will be used (if `project` is available).
+- `category`
+- `additional_properties`
+- `event_attribute_overrides` - is used when its necessary to override the attributes available in parent context. For example:
+
+```ruby
+let(:event) { 'create_new_issue' }
+
+it_behaves_like 'internal event tracking' do
+  let(:event_attribute_overrides) { { event: 'create_new_milestone'} }
+
+  subject(:service_action) { described_class.new(issue).save }
+end
+```
+
+If present in the context, the following legacy options will be respected by the shared example but are discouraged:
+
+- `label`
+- `property`
+- `value`
+
+Prefer including these attributes via `additional_properties` instead.
+
+```ruby
+let(:additional_properties) { { label: "value" } }
+```
+
+#### Composable matchers
+
+When a singe action triggers an event multiple times, triggers multiple different events, or increments some metrics but not others for the event,
+you can use the `trigger_internal_events` and `increment_usage_metrics` matchers on a block argument.
 
 ```ruby
  expect { subject }
@@ -234,13 +287,6 @@ expect { subject }
     .at_least(:once)
   .and change { mr.notes.count }.by(1)
 ```
-
-{{< alert type="note" >}}
-
-Debugging tip: If your new tests are failing due to metrics not being incremented when you expect them to be,
-you may need to apply the `:clean_gitlab_redis_shared_state` trait to clear the Redis cache between examples.
-
-{{< /alert >}}
 
 To test that an event was not triggered, you can use the `not_trigger_internal_events` matcher. It does not accept message chains.
 
@@ -547,7 +593,7 @@ describe('DeleteApplication', () => {
 #### Haml with data attributes
 
 If you are using [data attributes](#data-event-attribute) to track internal events at the Haml layer,
-you can use the [`trigger_internal_events` matcher](#backend-testing) to assert that the expected properties are present.
+you can use the [`trigger_internal_events` matcher](#composable-matchers) to assert that the expected properties are present.
 
 For example, if you need to test the below Haml,
 

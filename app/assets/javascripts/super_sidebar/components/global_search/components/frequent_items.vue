@@ -1,11 +1,12 @@
 <script>
 import { GlDisclosureDropdownGroup, GlDisclosureDropdownItem, GlIcon } from '@gitlab/ui';
+import { truncateNamespace } from '~/lib/utils/text_utility';
 import { joinPaths } from '~/lib/utils/url_utility';
 import { TRACKING_UNKNOWN_PANEL } from '~/super_sidebar/constants';
 import { TRACKING_CLICK_COMMAND_PALETTE_ITEM, OVERLAY_GOTO } from '../command_palette/constants';
 import FrequentItem from './frequent_item.vue';
 import FrequentItemSkeleton from './frequent_item_skeleton.vue';
-import SearchResultFocusLayover from './global_search_focus_overlay.vue';
+import SearchResultHoverLayover from './global_search_hover_overlay.vue';
 
 export default {
   name: 'FrequentlyVisitedItems',
@@ -18,7 +19,7 @@ export default {
     GlIcon,
     FrequentItem,
     FrequentItemSkeleton,
-    SearchResultFocusLayover,
+    SearchResultHoverLayover,
   },
   props: {
     loading: {
@@ -76,7 +77,7 @@ export default {
         forRenderer: {
           id: item.id,
           title: item.name,
-          subtitle: item.namespace,
+          subtitle: truncateNamespace(item.namespace),
           avatar: item.avatarUrl,
         },
       }));
@@ -106,7 +107,7 @@ export default {
         v-for="item of formattedItems"
         :key="item.forDropdown.id"
         :item="item.forDropdown"
-        class="show-on-focus-or-hover--context show-focus-layover"
+        class="show-on-focus-or-hover--context show-hover-layover"
         @action="$emit('action')"
       >
         <template #list-item><frequent-item :item="item.forRenderer" /></template>
@@ -117,12 +118,12 @@ export default {
       <span class="gl-mx-3 gl-my-3 gl-text-sm gl-text-subtle">{{ emptyStateText }}</span>
     </gl-disclosure-dropdown-item>
 
-    <gl-disclosure-dropdown-item key="all" :item="viewAllItem" class="show-focus-layover">
+    <gl-disclosure-dropdown-item key="all" :item="viewAllItem" class="show-hover-layover">
       <template #list-item>
-        <search-result-focus-layover :text-message="$options.i18n.OVERLAY_GOTO">
-          <gl-icon :name="viewAllItemsIcon" class="!gl-w-5 gl-text-subtle" />
+        <search-result-hover-layover :text-message="$options.i18n.OVERLAY_GOTO">
+          <gl-icon :name="viewAllItemsIcon" class="!gl-w-6" />
           {{ viewAllItemsText }}
-        </search-result-focus-layover>
+        </search-result-hover-layover>
       </template>
     </gl-disclosure-dropdown-item>
   </gl-disclosure-dropdown-group>

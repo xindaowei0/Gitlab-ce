@@ -49,6 +49,7 @@ export default {
     'issuableType',
     'isGroupBoard',
     'fullPath',
+    'commentTemplatePaths',
   ],
   props: {
     boardId: {
@@ -91,7 +92,6 @@ export default {
       boardHeight: null,
       highlightedLists: [],
       columnsThatCannotFindActiveItem: 0,
-      draggedType: null,
     };
   },
   computed: {
@@ -257,12 +257,6 @@ export default {
         });
       }
     },
-    handleDragStart({ itemType }) {
-      this.draggedType = itemType;
-    },
-    handleDragStop() {
-      this.draggedType = null;
-    },
   },
 };
 </script>
@@ -295,9 +289,6 @@ export default {
         :list-query-variables="listQueryVariables"
         :lists="boardListsById"
         :can-admin-list="canAdminList"
-        :dragged-type="draggedType"
-        @dragStart="handleDragStart"
-        @dragStop="handleDragStop"
         @highlight-list="highlightList"
         @setActiveList="$emit('setActiveList', $event)"
         @setFilters="$emit('setFilters', $event)"
@@ -380,8 +371,8 @@ export default {
           :open="Boolean(activeIssuable && activeIssuable.iid)"
           :active-item="activeIssuable"
           :issuable-type="issuableType"
+          :new-comment-template-paths="commentTemplatePaths"
           click-outside-exclude-selector=".board-card"
-          is-board
           @close="
             onDrawerClosed();
             $emit('drawer-closed');

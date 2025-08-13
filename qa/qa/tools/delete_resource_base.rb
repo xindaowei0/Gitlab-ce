@@ -12,14 +12,15 @@ module QA
 
       ITEMS_PER_PAGE = '100'
       PAGE_CUTOFF = '10'
-      SANDBOX_GROUPS = %w[gitlab-e2e-sandbox-group-1
-        gitlab-e2e-sandbox-group-2
-        gitlab-e2e-sandbox-group-3
-        gitlab-e2e-sandbox-group-4
-        gitlab-e2e-sandbox-group-5
-        gitlab-e2e-sandbox-group-6
-        gitlab-e2e-sandbox-group-7
-        gitlab-e2e-sandbox-group-8].freeze
+      SANDBOX_GROUPS = %w[gitlab-qa-sandbox-group
+        gitlab-qa-sandbox-group-0
+        gitlab-qa-sandbox-group-1
+        gitlab-qa-sandbox-group-2
+        gitlab-qa-sandbox-group-3
+        gitlab-qa-sandbox-group-4
+        gitlab-qa-sandbox-group-5
+        gitlab-qa-sandbox-group-6
+        gitlab-qa-sandbox-group-7].freeze
 
       def initialize(dry_run: false)
         %w[GITLAB_ADDRESS GITLAB_QA_ACCESS_TOKEN].each do |var|
@@ -28,7 +29,7 @@ module QA
 
         @api_client = Runtime::API::Client.new(ENV['GITLAB_ADDRESS'],
           personal_access_token: ENV['GITLAB_QA_ACCESS_TOKEN'])
-        @delete_before = Time.parse(ENV['DELETE_BEFORE'] || (Time.now - (24 * 3600)).to_s).utc.iso8601(3)
+        @delete_before = Date.parse(ENV['DELETE_BEFORE'] || (Date.today - 1).to_s)
         @dry_run = dry_run
         @permanently_delete = !!(ENV['PERMANENTLY_DELETE'].to_s =~ /true|1|y/i)
         @type = nil
@@ -39,8 +40,8 @@ module QA
       # @param [Hash] resource
       # @return [Array<String, Hash>] results
       def delete_permanently(resource)
-        # Get the path of the project or group again since marking it for deletion changes the name
-        resource = get_resource(resource) if @type.include?('project') || @type.include?('group')
+        # We need to get the path_with_namespace of the project again since marking it for deletion changes the name
+        resource = get_resource(resource) if @type.include?('project')
         return unless resource
 
         path = resource_path(resource)
@@ -130,7 +131,7 @@ module QA
 
         unless user_response.code == HTTP_STATUS_OK
           logger.error("Request for #{qa_username} returned (#{user_response.code}): `#{user_response}` ")
-          exit 1 if fatal_response?(user_response.code)
+          exit 1 if user_response.code == HTTP_STATUS_UNAUTHORIZED
           return
         end
 
@@ -165,10 +166,10 @@ module QA
           ).url
 
           if response.code == HTTP_STATUS_OK
-            resources.concat(parse_body(response).select { |r| Time.parse(r[:created_at]) < @delete_before })
+            resources.concat(parse_body(response).select { |r| Date.parse(r[:created_at]) < @delete_before })
           else
             logger.error("Request for #{@type} returned (#{response.code}): `#{response}` ")
-            exit 1 if fatal_response?(response.code)
+            exit 1 if response.code == HTTP_STATUS_UNAUTHORIZED
           end
 
           page_no = response.headers[:x_next_page].to_s
@@ -282,7 +283,7 @@ module QA
       # @param resource [Hash] Resource to check
       # @param fetch_again [Boolean] Whether to fetch the resource again before checking
       # @return [Boolean]
-      def self_deletion_scheduled?(resource, fetch_again: false)
+      def marked_for_deletion?(resource, fetch_again: false)
         if fetch_again
           resource = get_resource(resource)
           return false unless resource
@@ -359,7 +360,7 @@ module QA
           if permanent
             deleted
           else
-            deleted || (success?(response&.code) && self_deletion_scheduled?(parse_body(response)))
+            deleted || (success?(response&.code) && marked_for_deletion?(parse_body(response)))
           end
         end
       end

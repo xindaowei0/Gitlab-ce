@@ -1,112 +1,134 @@
 <script>
-import { GlIcon, GlSkeletonLoader } from '@gitlab/ui';
-import { sortBy } from '../../core/sorter';
+import { GlIcon, GlLink, GlSprintf, GlSkeletonLoader } from '@gitlab/ui';
+import { __ } from '~/locale';
+import CrudComponent from '~/vue_shared/components/crud_component.vue';
+import Sorter from '../../core/sorter';
 import ThResizable from '../common/th_resizable.vue';
-import FieldPresenter from './field.vue';
-
-const DEFAULT_PAGE_SIZE = 5;
+import GlqlFooter from '../common/footer.vue';
+import GlqlActions from '../common/actions.vue';
 
 export default {
   name: 'TablePresenter',
   components: {
     GlIcon,
+    GlLink,
+    GlSprintf,
     GlSkeletonLoader,
+    GlqlFooter,
     ThResizable,
-    FieldPresenter,
+    CrudComponent,
+    GlqlActions,
   },
+  inject: ['presenter', 'queryKey'],
   props: {
     data: {
-      required: false,
+      required: true,
       type: Object,
-      default: () => ({ nodes: [] }),
+      validator: ({ nodes }) => Array.isArray(nodes),
     },
-    fields: {
-      required: false,
-      type: Array,
-      default: () => [],
+    config: {
+      required: true,
+      type: Object,
+      validator: ({ fields }) => Array.isArray(fields) && fields.length > 0,
     },
-    loading: {
+    isPreview: {
       required: false,
-      type: [Boolean, Number],
+      type: Boolean,
       default: false,
     },
   },
   data() {
+    const items = this.data.nodes.slice();
+
     return {
-      items: this.data.nodes.slice(),
-      sortOptions: { fieldName: null, ascending: true },
+      items,
+      fields: this.config.fields,
+      sorter: new Sorter(items),
+      table: null,
+      isCollapsed: false,
     };
   },
   computed: {
-    pageSize() {
-      return typeof this.loading === 'number' ? this.loading : DEFAULT_PAGE_SIZE;
+    title() {
+      return this.config.title || __('GLQL table');
+    },
+    showCopyContentsAction() {
+      return Boolean(this.items.length) && !this.isCollapsed && !this.isPreview;
+    },
+    showEmptyState() {
+      return !this.items.length && !this.isPreview;
     },
   },
-  watch: {
-    data() {
-      this.items = this.data.nodes.slice();
-    },
-  },
-  methods: {
-    sortBy(fieldName) {
-      const { options, items } = sortBy(this.items, fieldName, this.sortOptions);
-      this.items = items;
-      this.sortOptions = options;
-    },
+  async mounted() {
+    await this.$nextTick();
+
+    this.table = this.$refs.table;
   },
 };
 </script>
 <template>
-  <div class="gl-table-shadow">
-    <table class="!gl-my-0 gl-overflow-y-hidden">
-      <thead class="!gl-border-b !gl-border-section gl-text-sm">
-        <tr>
-          <th-resizable
-            v-for="(field, fieldIndex) in fields"
-            :key="field.key"
-            class="gl-relative !gl-border-section !gl-bg-subtle !gl-p-0 !gl-text-subtle gl-text-subtle dark:!gl-bg-strong"
-          >
-            <div
-              :data-testid="`column-${fieldIndex}`"
-              class="gl-l-0 gl-r-0 gl-absolute gl-w-full gl-cursor-pointer gl-truncate gl-px-5 gl-py-3 hover:gl-bg-strong dark:hover:gl-bg-neutral-700"
-              @click="sortBy(field.key)"
-            >
-              <gl-icon
-                v-if="sortOptions.fieldName === field.key"
-                :name="sortOptions.ascending ? 'arrow-up' : 'arrow-down'"
-              />
-              {{ field.label }}
-            </div>
-            <div class="gl-pointer-events-none gl-py-3">&nbsp;</div>
-          </th-resizable>
-        </tr>
-      </thead>
-      <tbody>
-        <tr
-          v-for="(item, itemIndex) in items"
-          :key="item.id"
-          :data-testid="`table-row-${itemIndex}`"
-        >
-          <td
-            v-for="field in fields"
-            :key="field.key"
-            class="!gl-border-l-0 !gl-border-r-0 !gl-border-section gl-bg-subtle !gl-px-5 !gl-py-3"
-          >
-            <field-presenter :item="item" :field-key="field.key" />
-          </td>
-        </tr>
-        <template v-if="loading">
-          <tr v-for="i in pageSize" :key="i">
-            <td
-              v-for="field in fields"
-              :key="field.key"
-              class="!gl-border-l-0 !gl-border-r-0 !gl-border-t-0 !gl-border-section gl-bg-subtle !gl-px-5 !gl-py-3"
-            >
-              <gl-skeleton-loader :width="60" :lines="1" :equal-width-lines="true" />
-            </td>
+  <crud-component
+    :anchor-id="queryKey"
+    :title="title"
+    :description="config.description"
+    :count="items.length"
+    is-collapsible
+    persist-collapsed-state
+    class="!gl-mt-5 gl-overflow-hidden"
+    :body-class="{ '!gl-m-[-1px] !gl-p-0': items.length || isPreview }"
+    footer-class="!gl-border-t-0"
+    @collapsed="isCollapsed = true"
+    @expanded="isCollapsed = false"
+  >
+    <template #actions>
+      <glql-actions :show-copy-contents="showCopyContentsAction" :modal-title="title" />
+    </template>
+    <div class="gl-table-shadow">
+      <table ref="table" class="!gl-my-0 gl-overflow-y-hidden">
+        <thead class="gl-text-sm">
+          <tr v-if="table">
+            <th-resizable v-for="(field, fieldIndex) in fields" :key="field.key" :table="table">
+              <div
+                :data-testid="`column-${fieldIndex}`"
+                class="gl-cursor-pointer"
+                @click="sorter.sortBy(field.key)"
+              >
+                {{ field.label }}
+                <gl-icon
+                  v-if="sorter.options.fieldName === field.key"
+                  :name="sorter.options.ascending ? 'arrow-up' : 'arrow-down'"
+                />
+              </div>
+            </th-resizable>
           </tr>
-        </template>
-      </tbody>
-    </table>
-  </div>
+        </thead>
+        <tbody class="!gl-bg-subtle">
+          <template v-if="isPreview">
+            <tr v-for="i in 5" :key="i">
+              <td v-for="field in fields" :key="field.key">
+                <gl-skeleton-loader :width="120" :lines="1" />
+              </td>
+            </tr>
+          </template>
+          <template v-else-if="items.length">
+            <tr
+              v-for="(item, itemIndex) in items"
+              :key="item.id"
+              :data-testid="`table-row-${itemIndex}`"
+            >
+              <td v-for="field in fields" :key="field.key">
+                <component :is="presenter.forField(item, field.key)" />
+              </td>
+            </tr>
+          </template>
+        </tbody>
+      </table>
+    </div>
+
+    <template v-if="showEmptyState" #empty>
+      {{ __('No data found for this query.') }}
+    </template>
+
+    <template #footer><glql-footer /></template>
+  </crud-component>
 </template>

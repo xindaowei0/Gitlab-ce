@@ -43,8 +43,6 @@ export default {
     WebIdeLink: () => import('ee_else_ce/vue_shared/components/web_ide_link.vue'),
     LockDirectoryButton: () =>
       import('ee_component/repository/components/lock_directory_button.vue'),
-    HeaderLockIcon: () =>
-      import('ee_component/repository/components/header_area/header_lock_icon.vue'),
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -116,13 +114,6 @@ export default {
       required: true,
     },
   },
-  data() {
-    return {
-      directoryLocked: false,
-      fileLocked: false,
-      lockAuthor: undefined,
-    };
-  },
   computed: {
     isTreeView() {
       return this.$route.name !== 'blobPathDecoded';
@@ -140,9 +131,6 @@ export default {
     },
     fileIconName() {
       return this.isTreeView ? 'folder-open' : this.directoryName;
-    },
-    isLocked() {
-      return this.isTreeView ? this.directoryLocked : this.fileLocked;
     },
     getRefType() {
       return this.$route.query.ref_type;
@@ -189,9 +177,6 @@ export default {
     showCompactCodeDropdown() {
       return this.glFeatures.directoryCodeDropdownUpdates;
     },
-    showBlobControls() {
-      return this.$route.params.path && this.$route.name === 'blobPathDecoded';
-    },
   },
   methods: {
     onInput(selectedRef) {
@@ -202,25 +187,12 @@ export default {
       InternalEvents.trackEvent(FIND_FILE_BUTTON_CLICK);
       Shortcuts.focusSearchFile();
     },
-    onLockedDirectory({ isLocked, lockAuthor }) {
-      this.directoryLocked = isLocked;
-      this.lockAuthor = lockAuthor;
-    },
-    onLockedFile({ isLocked, lockAuthor }) {
-      this.fileLocked = isLocked;
-      this.lockAuthor = lockAuthor;
-    },
   },
 };
 </script>
 
 <template>
-  <section
-    class="gl-items-center gl-justify-between"
-    :class="{
-      [glFeatures.repositoryFileTreeBrowser ? 'md:gl-flex' : 'sm:gl-flex']: isProjectOverview,
-    }"
-  >
+  <section :class="{ 'gl-items-center gl-justify-between sm:gl-flex': isProjectOverview }">
     <div class="tree-ref-container mb-2 mb-md-0 gl-flex gl-flex-wrap gl-gap-5">
       <ref-selector
         v-if="!isReadmeView"
@@ -228,7 +200,6 @@ export default {
         data-testid="ref-dropdown-container"
         :project-id="projectId"
         :value="refSelectorValue"
-        :default-branch="rootRef"
         use-symbolic-ref-names
         :query-params="refSelectorQueryParams"
         @input="onInput"
@@ -256,20 +227,12 @@ export default {
     </div>
 
     <div
-      :class="[
-        'gl-flex gl-flex-col gl-items-stretch gl-justify-end',
-        glFeatures.repositoryFileTreeBrowser
-          ? 'md:gl-flex-row md:gl-items-center md:gl-gap-5'
-          : 'sm:gl-flex-row sm:gl-items-center sm:gl-gap-5',
-        { 'gl-my-5': !isProjectOverview },
-      ]"
+      class="gl-flex gl-flex-col gl-items-stretch gl-justify-end sm:gl-flex-row sm:gl-items-center sm:gl-gap-5"
+      :class="{ 'gl-my-5': !isProjectOverview }"
     >
       <h1
         v-if="!isReadmeView && !isProjectOverview"
-        :class="[
-          'gl-mt-0 gl-inline-flex gl-flex-1 gl-items-center gl-gap-3 gl-break-words gl-text-size-h1',
-          glFeatures.repositoryFileTreeBrowser ? 'md:gl-my-0' : 'sm:gl-my-0',
-        ]"
+        class="gl-mt-0 gl-flex-1 gl-break-words gl-text-size-h1 sm:gl-my-0"
         data-testid="repository-heading"
       >
         <file-icon
@@ -277,32 +240,16 @@ export default {
           :folder="isTreeView"
           opened
           aria-hidden="true"
-          class="gl-inline-flex"
+          class="gl-mr-3 gl-inline-flex"
           :class="{ 'gl-text-subtle': isTreeView }"
         />{{ directoryName }}
-        <header-lock-icon
-          v-if="!isRoot"
-          :is-tree-view="isTreeView"
-          :is-locked="isLocked"
-          :lock-author="lockAuthor"
-        />
       </h1>
 
       <!-- Tree controls -->
-      <div
-        v-if="!showBlobControls"
-        :class="[
-          'tree-controls gl-mb-3 gl-flex gl-flex-wrap gl-gap-3',
-          glFeatures.repositoryFileTreeBrowser ? 'md:gl-mb-0' : 'sm:gl-mb-0',
-        ]"
-        data-testid="tree-controls-container"
-      >
+      <div v-if="isTreeView" class="tree-controls gl-mb-3 gl-flex gl-flex-wrap gl-gap-3 sm:gl-mb-0">
         <add-to-tree
           v-if="!isReadmeView && showCompactCodeDropdown"
-          :class="[
-            'gl-hidden',
-            glFeatures.repositoryFileTreeBrowser ? 'md:gl-block' : 'sm:gl-block',
-          ]"
+          class="gl-hidden sm:gl-block"
           :current-path="currentPath"
           :can-collaborate="canCollaborate"
           :can-edit-tree="canEditTree"
@@ -319,31 +266,20 @@ export default {
           :upload-path="uploadPath"
           :new-dir-path="newDirPath"
         />
-        <!-- EE lock directory -->
-        <lock-directory-button
-          v-if="!isRoot"
-          :project-path="projectPath"
-          :path="currentPath"
-          @lockedDirectory="onLockedDirectory"
-        />
+        <!-- EE: = render_if_exists 'projects/tree/lock_link' -->
+        <lock-directory-button v-if="!isRoot" :project-path="projectPath" :path="currentPath" />
         <gl-button
           v-gl-tooltip.html="findFileTooltip"
           :aria-keyshortcuts="findFileShortcutKey"
           data-testid="tree-find-file-control"
-          :class="[
-            'gl-w-full',
-            glFeatures.repositoryFileTreeBrowser ? 'md:gl-w-auto' : 'sm:gl-w-auto',
-          ]"
+          class="gl-w-full sm:gl-w-auto"
           @click="handleFindFile"
         >
           {{ $options.i18n.findFile }}
         </gl-button>
         <!-- web ide -->
         <web-ide-link
-          :class="[
-            'gl-w-full sm:!gl-ml-0',
-            glFeatures.repositoryFileTreeBrowser ? 'md:gl-w-auto' : 'sm:gl-w-auto',
-          ]"
+          class="gl-w-full sm:!gl-ml-0 sm:gl-w-auto"
           data-testid="js-tree-web-ide-link"
           :project-id="projectIdAsNumber"
           :project-path="projectPath"
@@ -366,16 +302,11 @@ export default {
           v-on="$listeners"
         />
         <!-- code + mobile panel -->
-        <div
-          :class="[
-            'project-code-holder gl-w-full',
-            glFeatures.repositoryFileTreeBrowser ? 'md:gl-w-auto' : 'sm:gl-w-auto',
-          ]"
-        >
+        <div v-if="!isReadmeView" class="project-code-holder gl-w-full sm:gl-w-auto">
           <div v-if="showCompactCodeDropdown" class="gl-flex gl-justify-end gl-gap-3">
             <add-to-tree
               v-if="!isReadmeView"
-              :class="glFeatures.repositoryFileTreeBrowser ? 'md:gl-hidden' : 'sm:gl-hidden'"
+              class="sm:gl-hidden"
               :current-path="currentPath"
               :can-collaborate="canCollaborate"
               :can-edit-tree="canEditTree"
@@ -404,23 +335,14 @@ export default {
               :directory-download-links="downloadLinks"
               :project-id="projectId"
               :project-path="projectPath"
-              :git-ref="currentRef"
               :show-web-ide-button="showWebIdeButton"
-              :is-gitpod-enabled-for-instance="isGitpodEnabledForInstance"
-              :is-gitpod-enabled-for-user="isGitpodEnabledForUser"
+              :show-gitpod-button="isGitpodEnabledForInstance"
             />
-            <repository-overflow-menu
-              :full-path="projectPath"
-              :path="currentPath"
-              :current-ref="currentRef"
-            />
+            <repository-overflow-menu v-if="comparePath" />
           </div>
-          <template v-else-if="!isReadmeView">
+          <template v-else>
             <code-dropdown
-              :class="[
-                'git-clone-holder js-git-clone-holder gl-hidden',
-                glFeatures.repositoryFileTreeBrowser ? 'md:gl-inline-block' : 'sm:gl-inline-block',
-              ]"
+              class="git-clone-holder js-git-clone-holder gl-hidden sm:gl-inline-block"
               :ssh-url="sshUrl"
               :http-url="httpUrl"
               :kerberos-url="kerberosUrl"
@@ -428,49 +350,33 @@ export default {
               :current-path="currentPath"
               :directory-download-links="downloadLinks"
             />
-            <div
-              :class="[
-                'gl-flex gl-w-full gl-gap-3',
-                glFeatures.repositoryFileTreeBrowser
-                  ? 'md:gl-inline-block md:gl-w-auto'
-                  : 'sm:gl-inline-block sm:gl-w-auto',
-              ]"
-            >
-              <div
-                :class="[
-                  'gl-flex gl-w-full gl-items-stretch gl-gap-3',
-                  glFeatures.repositoryFileTreeBrowser ? 'md:gl-hidden' : 'sm:gl-hidden',
-                ]"
-              >
-                <source-code-download-dropdown
-                  :download-links="downloadLinks"
-                  :download-artifacts="downloadArtifacts"
-                />
-                <clone-code-dropdown
-                  class="mobile-git-clone js-git-clone-holder !gl-w-full"
-                  :ssh-url="sshUrl"
-                  :http-url="httpUrl"
-                  :kerberos-url="kerberosUrl"
-                />
-              </div>
-              <repository-overflow-menu
-                :full-path="projectPath"
-                :path="currentPath"
-                :current-ref="currentRef"
+            <div class="gl-flex gl-items-stretch gl-gap-3 sm:gl-hidden">
+              <source-code-download-dropdown
+                :download-links="downloadLinks"
+                :download-artifacts="downloadArtifacts"
               />
+              <clone-code-dropdown
+                class="mobile-git-clone js-git-clone-holder !gl-w-full"
+                :ssh-url="sshUrl"
+                :http-url="httpUrl"
+                :kerberos-url="kerberosUrl"
+              />
+              <repository-overflow-menu v-if="comparePath" />
             </div>
           </template>
         </div>
+        <repository-overflow-menu
+          v-if="comparePath && !showCompactCodeDropdown"
+          class="gl-hidden sm:gl-inline-flex"
+        />
       </div>
 
       <!-- Blob controls -->
       <blob-controls
-        v-if="showBlobControls"
         :project-path="projectPath"
         :project-id-as-number="projectIdAsNumber"
         :ref-type="getRefType"
         :is-binary="isBinary"
-        @lockedFile="onLockedFile"
       />
     </div>
   </section>
