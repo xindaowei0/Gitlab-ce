@@ -39,10 +39,6 @@ describe('OtherUpdates', () => {
       createWrapper({ features: mockFeatures });
     });
 
-    it('renders the "Other updates" title', () => {
-      expect(wrapper.find('h5').text()).toBe('Other updates');
-    });
-
     it('renders infinite scroll component', () => {
       const infiniteScroll = findInfiniteScroll();
 
@@ -163,6 +159,27 @@ describe('OtherUpdates', () => {
         expect(scroll.exists()).toBe(true);
         expect(skeletonLoader.exists()).toBe(false);
       });
+    });
+  });
+
+  describe('with fetching watcher', () => {
+    it('emits bottomReached event when fetched items does not fully populate the scroll', async () => {
+      createWrapper({ features: [], fetching: true });
+
+      const mockScrollContainer = {
+        scrollHeight: 300,
+        clientHeight: 400,
+      };
+
+      wrapper.vm.$refs.infiniteScroll = {
+        $refs: {
+          infiniteContainer: mockScrollContainer,
+        },
+      };
+
+      await wrapper.setProps({ fetching: false });
+
+      expect(wrapper.emitted('bottomReached')).toHaveLength(1);
     });
   });
 
