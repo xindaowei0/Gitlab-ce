@@ -128,9 +128,7 @@ export default {
     },
     enableCheckboxes() {
       if (this.canUpdate) {
-        const checkboxes = this.$el.querySelectorAll(
-          '.task-list-item-checkbox:not([data-inapplicable])',
-        );
+        const checkboxes = this.$el.querySelectorAll('.task-list-item-checkbox');
 
         // enable boxes, disabled by default in markdown
         checkboxes.forEach((checkbox) => {

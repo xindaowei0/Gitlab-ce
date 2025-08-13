@@ -167,9 +167,7 @@ This feature is meant to prevent accidental reassignment to users outside your o
 
 {{< alert type="note" >}}
 
-When you use a supported method to import projects to a
-[personal namespace](../../namespace/_index.md#types-of-namespaces),
-user contribution mapping is not supported.
+User contribution mapping is not supported when you import projects to a [personal namespace](../../namespace/_index.md#types-of-namespaces).
 When you import to a personal namespace, all contributions are assigned to
 a single non-functional user called `Import User` and they cannot be reassigned.
 [Issue 525342](https://gitlab.com/gitlab-org/gitlab/-/issues/525342) proposes to map all contributions to the importing user instead.
@@ -308,11 +306,9 @@ Instead, contributions are mapped automatically to the user.
 
 {{< /history >}}
 
-When you delete a top-level group that contains placeholder users,
-these users are automatically scheduled for removal.
-This process might take some time to complete.
-However, placeholder users remain in the system if
-they're also associated with other projects or groups.
+When you delete a top-level group that contains placeholder users, those placeholder users are
+automatically removed. However, placeholder users remain in the system if they are also associated
+with projects or groups outside the deleted top-level group.
 
 {{< alert type="note" >}}
 
@@ -345,7 +341,7 @@ To view your current placeholder user usage and limits:
 
 1. On the left sidebar, select **Search or go to** and
    find your group. This group must be at the top level.
-1. Select **Settings > Usage quotas**.
+1. Select **Settings > Usage Quotas**.
 1. Select the **Import** tab.
 
 You cannot determine the number of placeholder users you need in advance.

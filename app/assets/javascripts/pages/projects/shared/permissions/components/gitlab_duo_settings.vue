@@ -1,5 +1,5 @@
 <script>
-import { GlToggle, GlButton } from '@gitlab/ui';
+import { GlCard, GlToggle, GlButton } from '@gitlab/ui';
 import CascadingLockIcon from '~/namespaces/cascading_settings/components/cascading_lock_icon.vue';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { __, s__ } from '~/locale';
@@ -13,6 +13,7 @@ export default {
   },
   name: 'GitlabDuoSettings',
   components: {
+    GlCard,
     GlToggle,
     GlButton,
     ProjectSettingRow,
@@ -61,7 +62,7 @@ export default {
     return {
       autoReviewEnabled: this.amazonQAutoReviewEnabled,
       duoEnabled: this.duoFeaturesEnabled,
-      exclusionRules: this.duoContextExclusionSettings?.exclusionRules || [],
+      exclusionRules: this.duoContextExclusionSettings?.exclusion_rules || [],
     };
   },
   computed: {
@@ -118,7 +119,11 @@ export default {
 </script>
 
 <template>
-  <div class="project-visibility-setting" data-testid="gitlab-duo-settings">
+  <gl-card
+    class="project-visibility-setting"
+    body-class="gl-flex gl-flex-col gl-gap-6"
+    data-testid="gitlab-duo-settings-card"
+  >
     <project-setting-row
       v-if="duoEnabledSetting"
       data-testid="duo-settings"
@@ -172,7 +177,6 @@ export default {
 
     <exclusion-settings
       v-if="shouldShowExclusionSettings"
-      class="gl-mt-6"
       :exclusion-rules="exclusionRules"
       @update="handleExclusionRulesUpdate"
     />
@@ -198,14 +202,15 @@ export default {
       />
     </div>
 
-    <gl-button
-      variant="confirm"
-      type="submit"
-      class="gl-mt-6"
-      data-testid="gitlab-duo-save-button"
-      :disabled="duoFeaturesLocked"
-    >
-      {{ $options.i18n.saveChanges }}
-    </gl-button>
-  </div>
+    <template #footer>
+      <gl-button
+        variant="confirm"
+        type="submit"
+        data-testid="gitlab-duo-save-button"
+        :disabled="duoFeaturesLocked"
+      >
+        {{ $options.i18n.saveChanges }}
+      </gl-button>
+    </template>
+  </gl-card>
 </template>

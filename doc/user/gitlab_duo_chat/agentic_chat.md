@@ -9,10 +9,9 @@ title: GitLab Duo Agentic Chat
 
 - Tier: Premium, Ultimate
 - Add-on: GitLab Duo Core, Pro, or Enterprise
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-- Status: Beta
-- LLM: Anthropic [Claude Sonnet 4](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4)
-- Available on GitLab Duo with self-hosted models: Not supported
+- Offering: GitLab.com, GitLab Self-Managed
+- Status: Experiment
+- LLMs: Anthropic [Claude Sonnet 4](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4)
 
 {{< /details >}}
 
@@ -23,8 +22,6 @@ title: GitLab Duo Agentic Chat
 - GitLab UI [introduced on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/546140) in GitLab 18.2 [with flags](../../administration/feature_flags/_index.md) named `duo_workflow_workhorse` and `duo_workflow_web_chat_mutation_tools`. Both flags are enabled by default.
 - Feature flag `duo_agentic_chat` enabled by default in GitLab 18.2.
 - JetBrains IDEs [introduced](https://gitlab.com/gitlab-org/editor-extensions/gitlab-jetbrains-plugin/-/issues/1077) in GitLab 18.2.
-- GitLab Duo Agentic Chat changed to beta in GitLab 18.2.
-- Visual Studio for Windows [introduced](https://gitlab.com/gitlab-org/editor-extensions/gitlab-visual-studio-extension/-/issues/245) in GitLab 18.3.
 
 {{< /history >}}
 
@@ -59,12 +56,7 @@ For an overview, see [GitLab Duo Agentic Chat](https://youtu.be/uG9-QLAJrrg?si=c
 
 ## Use Agentic Chat
 
-You can use Agentic Chat in:
-
-- The GitLab UI.
-- VS Code.
-- A JetBrains IDE.
-- Visual Studio for Windows.
+You can use Agentic Chat in the GitLab UI or in VS Code.
 
 Prerequisites:
 
@@ -77,7 +69,6 @@ Prerequisites:
 
 To use Agentic Chat in the GitLab UI:
 
-1. Go to a project in a group that meets the prerequisites.
 1. In the upper-right corner, select **GitLab Duo Chat**. A drawer opens on the right side of your screen.
 1. Under the chat text box, turn on the **Agentic mode (Beta)** toggle.
 1. Enter your question in the chat text box and press <kbd>Enter</kbd> or select **Send**. It may take a few seconds for the interactive AI chat to produce an answer.
@@ -97,14 +88,14 @@ You can only use Agentic Chat in a project:
 To use Agentic Chat:
 <!-- markdownlint-disable MD044 -->
 1. In VS Code, go to **Settings > Settings**.
-1. Search for `agent platform`.
-1. Under **Gitlab › Duo Agent Platform: Enabled**, select the
-   **Enable GitLab Duo Agent Platform** checkbox.
-1. On the left sidebar, select **GitLab Duo Agent Platform (Beta)** ({{< icon name="duo-agentic-chat" >}}).
-1. Select the **Chat** tab.
+1. Search for `gitlab agentic`.
+1. Under **Gitlab › Duo Agentic Chat: Enabled**, select the
+   **Enable GitLab Duo Agentic Chat** checkbox.
+1. On the left sidebar, select **GitLab Duo Agentic Chat** ({{< icon name="duo-agentic-chat" >}}).
 1. Select **Refresh page** if prompted.
-1. In the message box, enter your question and press <kbd>Enter</kbd> or select **Send**.
+1. In the message box, enter your question and press **Enter** or select **Send**.
 <!-- markdownlint-enable MD044 -->
+Conversations in Agentic Chat do not expire and are stored permanently. You cannot delete these conversations.
 
 ### Use Agentic Chat in JetBrains IDEs
 
@@ -120,98 +111,14 @@ To use Agentic Chat in a project, it must be:
 To use Agentic Chat:
 <!-- markdownlint-disable MD044 -->
 1. In your JetBrains IDE, go to **Settings > Tools > GitLab Duo**.
-1. Under **GitLab Duo Agent Platform (Beta)**, select the **Enable GitLab Duo Agent Platform** checkbox.
+1. Under **Features**, select the **Enable GitLab Duo Agentic Chat** checkbox.
 1. Restart your IDE if prompted.
-1. On the left sidebar, select **GitLab Duo Agent Platform (Beta)** ({{< icon name="duo-agentic-chat" >}}).
-1. Select the **Chat** tab.
-1. In the message box, enter your question and press <kbd>Enter</kbd> or select **Send**.
+1. On the left sidebar, select **GitLab Duo Agentic Chat** ({{< icon name="duo-agentic-chat" >}}).
+1. In the message box, enter your question and press **Enter** or select **Send**.
 <!-- markdownlint-enable MD044 -->
+Conversations in Agentic Chat do not expire and are stored permanently. You cannot delete these conversations.
 
-### Use Agentic Chat in Visual Studio
-
-Prerequisites:
-
-- You have [installed and configured the GitLab extension for Visual Studio](../../editor_extensions/visual_studio/setup.md) version 0.60.0 or later.
-
-To use Agentic Chat in a project, it must be:
-
-- Hosted on a GitLab instance.
-- Part of a group that meets the prerequisites.
-
-To use Agentic Chat:
-<!-- markdownlint-disable MD044 -->
-1. In Visual Studio, go to **Tools > Options > GitLab**.
-1. Under **GitLab**, select **General**.
-1. For **Enable Agentic Duo Chat (experimental)**, select **True**, and then **OK**.
-1. Select **Extensions > GitLab > Open Agentic Chat**.
-1. In the message box, enter your question and press **Enter**.
-<!-- markdownlint-enable MD044 -->
-
-### View the chat history
-
-{{< history >}}
-
-- Chat history [introduced](https://gitlab.com/groups/gitlab-org/-/epics/17922) on IDEs in GitLab 18.2.
-- [Added](https://gitlab.com/gitlab-org/gitlab/-/issues/556875) for GitLab UI in GitLab 18.3.
-
-{{< /history >}}
-
-To view your chat history:
-
-- In the GitLab UI: In the upper-right corner of the Chat drawer, select
-  **Chat history** ({{< icon name="history" >}}).
-- In your IDE: In the upper-right corner of the message box, select
-  **Chat history** ({{< icon name="history" >}}).
-
-In the GitLab UI, all of the conversations in your chat history are visible.
-
-In your IDE, the last 20 conversations are visible. [Issue 1308](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/issues/1308) proposes to change this.
-
-### Have multiple conversations
-
-{{< history >}}
-
-- Multiple conversations [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/556875) in GitLab 18.3.
-
-{{< /history >}}
-
-You can have an unlimited number of simultaneous conversations with Agentic Chat.
-
-Your conversations synchronize across Agentic Chat in the GitLab UI and your IDE.
-
-1. Open Agentic Chat in the GitLab UI or your IDE.
-1. Enter your question and press <kbd>Enter</kbd> or select **Send**.
-1. Create a new conversation:
-
-   - In the GitLab UI: In the upper-right corner of the drawer, select **New chat**
-     ({{< icon name="duo-chat-new" >}}).
-   - In your IDE: In the upper-right corner of the message box, select **New chat**
-     ({{< icon name="plus" >}}).
-
-1. Enter your question and press <kbd>Enter</kbd> or select **Send**.
-1. To view all of your conversations, look at your [chat history](#view-the-chat-history).
-1. To switch between conversations, in your chat history, select the
-   appropriate conversation.
-1. IDE only: To search for a specific conversation in the chat history, in the
-   **Search chats** text box, enter your search term.
-
-Because of LLM context window limits, conversations are truncated to 200,000 tokens
-(roughly 800,000 characters) each.
-
-### Delete a conversation
-
-{{< history >}}
-
-- Ability to delete a conversation [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/545289) in GitLab 18.2.
-
-{{< /history >}}
-
-1. In the GitLab UI or your IDE, select the [chat history](#view-the-chat-history).
-1. In the history, select **Delete this chat** ({{< icon name="remove" >}}).
-
-Individual conversations expire and are automatically deleted after 30 days of inactivity.
-
-### Create custom rules
+#### Create custom rules
 
 {{< history >}}
 
@@ -219,14 +126,11 @@ Individual conversations expire and are automatically deleted after 30 days of i
 
 {{< /history >}}
 
-In your IDE, if you have specific instructions that you want
-Agentic Chat to follow in every conversation, you can create custom rules.
+If you have specific instructions that you want Agentic Chat to follow in every conversation, you can create custom rules.
 
 Prerequisites:
 
-- For VS Code, [install and configure the GitLab Workflow extension for VS Code](../../editor_extensions/visual_studio_code/setup.md) version 6.32.2 or later.
-- For a JetBrains IDE, [install and configure the GitLab plugin for JetBrains](../../editor_extensions/jetbrains_ide/setup.md) version 3.12.2 or later.
-- For Visual Studio, [install and configure the GitLab extension for Visual Studio](../../editor_extensions/visual_studio/setup.md) version 0.60.0 or later.
+- You have [installed and configured the GitLab Workflow extension for VS Code](../../editor_extensions/visual_studio_code/setup.md) version 6.32.2 or later.
 
 {{< alert type="note" >}}
 
@@ -234,7 +138,7 @@ Conversations that existed before you created any custom rules do not follow tho
 
 {{< /alert >}}
 
-1. In your IDE workspace, create a custom rules file: `.gitlab/duo/chat-rules.md`.
+1. Create a `.gitlab/duo/chat-rules.md` file.
 1. Enter the custom rules into the file. For example:
 
    ```markdown
@@ -280,7 +184,7 @@ Agentic Chat extends Chat capabilities with the following features:
 | Combine information from multiple sources |               No |                                                            Yes                                                                                                                   |
 | Analyze pipeline logs |                                   Yes. Requires Duo Enterprise add-on. |                          Yes                                                                                                                   |
 | Restart a conversation |                                  Yes. Use `/reset`. |                                            Yes. Use `/reset`.                                                                                                    |
-| Delete a conversation |                                   Yes. Use `/clear`.|                                             Yes, in the chat history                                                                                                            |
+| Delete a conversation |                                   Yes. Use `/clear`.|                                             No                                                                                                                    |
 | Create issues and MRs |                                   No |                                                            Yes                                                                                                                   |
 | Use Git |                                                 No |                                                            Yes, IDEs only                                                                                                        |
 | Run Shell commands |                                      No |                                                            Yes, IDEs only                                                                                                        |
@@ -320,17 +224,6 @@ might impact its functionality.
 To help resolve Agentic Chat networking issues, see the
 [GitLab Duo Agent Platform network issue troubleshooting documentation](../duo_agent_platform/troubleshooting.md#network-issues).
 
-### Agentic Chat does not show up in the IDE
-
-You might find that Agentic Chat is not visible in your IDE. To resolve this, make sure that:
-
-1. You have enabled Agentic Chat in the [VS Code](#use-agentic-chat-in-vs-code) or [JetBrains IDE](#use-agentic-chat-in-jetbrains-ides) settings.
-1. You have one project open in your IDE workspace, and that [project is connected to a GitLab project](../duo_agent_platform/troubleshooting.md#view-the-project-in-the-gitlab-workflow-extension).
-1. The [GitLab project is in a group namespace](../duo_agent_platform/troubleshooting.md#project-not-in-a-group-namespace).
-1. You have a Premium or Ultimate subscription.
-1. [GitLab Duo is turned on](../gitlab_duo/turn_on_off.md).
-1. [GitLab Duo experimental and beta features are turned on](../gitlab_duo/turn_on_off.md#turn-on-beta-and-experimental-features) for your top-level group on GitLab.com, or your instance on GitLab Self-Managed. Contact your administrator if necessary.
-
 ### Slow response times
 
 Agentic Chat has significant latency when processing requests.
@@ -351,7 +244,7 @@ used in the search.
 
 ## Feedback
 
-Because this is a beta feature, your feedback is valuable in helping us improve it.
+Because this is an experimental feature, your feedback is valuable in helping us improve it.
 Share your experiences, suggestions, or issues in [issue 542198](https://gitlab.com/gitlab-org/gitlab/-/issues/542198).
 
 ## Related topics

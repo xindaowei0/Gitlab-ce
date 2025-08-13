@@ -2,6 +2,42 @@
 documentation](doc/development/changelog.md) for instructions on adding your own
 entry.
 
+## 18.2.2 (2025-08-12)
+
+### Added (1 change)
+
+- [Add outbound allowlist to allowed endpoints for SSRF filter](https://gitlab.com/gitlab-org/security/gitlab/-/commit/23e2fe82bd5ccb84b739833ecd0092129c690c2a)
+
+### Fixed (7 changes)
+
+- [Detect CORS problems in Web IDE](https://gitlab.com/gitlab-org/security/gitlab/-/commit/84bd4650037396a8b0df0dcf6b7747b669418e91)
+- [Fix Web IDE loading race condition](https://gitlab.com/gitlab-org/security/gitlab/-/commit/8b48753fdce4a4fac10a07f45f1c1208afc32227)
+- [Fix numpad enter not working for revision compare dropdown](https://gitlab.com/gitlab-org/security/gitlab/-/commit/a802fcffc7359add5f39acfd6a1ef057f4b5ea08)
+- [Fix another case where Sidekiq can take too long to shut down](https://gitlab.com/gitlab-org/security/gitlab/-/commit/0d78035880ee5ed4f3fc7eac3b0aff67a5262103)
+- [Fix: include relative URL root in PDF worker and cMap paths](https://gitlab.com/gitlab-org/security/gitlab/-/commit/f7254c6383db50493e211a79a5a3dec7a8b603c4)
+- [New projects inherit parent value for duo_features_enabled](https://gitlab.com/gitlab-org/security/gitlab/-/commit/478689b1f93ee21bb8bfa38eb7142e3e2ed3822b) **GitLab Enterprise Edition**
+- [Skip Geo secondary for SyncProjectPolicyWorker](https://gitlab.com/gitlab-org/security/gitlab/-/commit/20de308d39a6821b741b83d37cdef1d3718ace50) **GitLab Enterprise Edition**
+
+### Changed (2 changes)
+
+- [Check root namespace of project framework for SAAS only](https://gitlab.com/gitlab-org/security/gitlab/-/commit/051fe36ef0e9b208a8ede74bce73c8a6082f94d5) **GitLab Enterprise Edition**
+- [Fix case sensitivity in CODEOWNERS validation](https://gitlab.com/gitlab-org/security/gitlab/-/commit/3c87a2c77787747a37be3069a91d7bdf7f98f42b) **GitLab Enterprise Edition**
+
+### Security (12 changes)
+
+- [Sanitize html for legacy simple blob viewer and code navigation nodes](https://gitlab.com/gitlab-org/security/gitlab/-/commit/61f1c480da2916cd20eb82f1ae4ba8b0b96029c6) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5203))
+- [Remove the destroy issue permission from the planner role](https://gitlab.com/gitlab-org/security/gitlab/-/commit/d604e0418ef28a03d49aa38830e1e8a6862d50ec) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5145))
+- [Release names are unbounded, leads to server crash](https://gitlab.com/gitlab-org/security/gitlab/-/commit/bc504676f35f3cd17a6e397b2e14c232e4982c19) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5208))
+- [Block access to assigned issues when group has IP restriction](https://gitlab.com/gitlab-org/security/gitlab/-/commit/859a6a48b098369ff31878d8caad7916be4bbc21) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5161))
+- [More rigorous sanitization of placeholders](https://gitlab.com/gitlab-org/security/gitlab/-/commit/2c5937032ef4ef28234fecfe291bd072550e2545) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5205))
+- [Restrict jobs artifacts API endpoint to token access](https://gitlab.com/gitlab-org/security/gitlab/-/commit/408839b414bfe5715d02027dc180f3be03f1cc10) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5154))
+- [Only show titleHtml when valid](https://gitlab.com/gitlab-org/security/gitlab/-/commit/d6a1743777deb7a142cd27343b7b88e960c2a328) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5177))
+- [Prevent edits to MRAP approval rules](https://gitlab.com/gitlab-org/security/gitlab/-/commit/65bebfb6a10cb6b53c10788b59dc783abbe4ad22) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5200))
+- [Fix CI ID Token claims for forked project MR jobs](https://gitlab.com/gitlab-org/security/gitlab/-/commit/0ff776e5233cc24abc009930ede023782d42572e) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5187))
+- [Change wiki_page_max_content_bytes default to 5 MB and in existing instances](https://gitlab.com/gitlab-org/security/gitlab/-/commit/337a1cf51c823e9cf3a2ab0891947b1bff855faf) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5142))
+- [Prevent unauthorized maintainers from modifying runner records](https://gitlab.com/gitlab-org/security/gitlab/-/commit/07fdcbf5442a1a6088c0cc11837a38bdeae858c1) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5172))
+- [Add length validations to ChatName model fields](https://gitlab.com/gitlab-org/security/gitlab/-/commit/5438b5d6bd8afe47a127f9680a6e84bc52aa69a4) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5149))
+
 ## 18.2.1 (2025-07-22)
 
 ### Fixed (1 change)
@@ -772,15 +808,6 @@ entry.
 - [Remove pat_last_used_at_optimization FF](https://gitlab.com/gitlab-org/gitlab/-/commit/07b0af7a1bef7be80a2b9ed8d1a8e1ee38b8b0fb) ([merge request](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/193718))
 - [Add NOT NULL on incident_management_pending_alert_escalations](https://gitlab.com/gitlab-org/gitlab/-/commit/9eb4353a140f28bb89931e52a7606657915e95b9) ([merge request](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/193647))
 - [Sync translations from crowdin (2025-05-28)](https://gitlab.com/gitlab-org/gitlab/-/commit/b7be101322f296e7351d9f2348e5ee32ead9228a) ([merge request](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/192769))
-
-## 18.1.3 (2025-07-22)
-
-### Security (4 changes)
-
-- [Sensitive Information Disclosure via resource_group API Despite Repository and...](https://gitlab.com/gitlab-org/security/gitlab/-/commit/a4b4f9fe9d9e3b92d9519a4d11aa9bee6487b101) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5156))
-- [Prevent Duo Code Review from Showing Internal Notes](https://gitlab.com/gitlab-org/security/gitlab/-/commit/181999a033b2b0972c4b22edcea776a68a3d4a13) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5086))
-- [Restrict Service Desk email visibility to reporter+ role](https://gitlab.com/gitlab-org/security/gitlab/-/commit/22af4f97cd80bffcba82b311d4caa31a075ae2f3) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5151))
-- [Add authorization to job field on deployment type](https://gitlab.com/gitlab-org/security/gitlab/-/commit/743c520ceffb91b16590355ebbaf9a97b413ff5f) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5133))
 
 ## 18.1.2 (2025-07-09)
 
@@ -1725,15 +1752,6 @@ entry.
 - [Finalize BBM BackfillResourceLinkEventsNamespaceId](https://gitlab.com/gitlab-org/gitlab/-/commit/fd595f31be545706d287e85b9782b63e47a9f92f) ([merge request](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/190912))
 - [Change users_preferences.organization_groups_projects_display defaults](https://gitlab.com/gitlab-org/gitlab/-/commit/c0bed48fc7a755413edf1090c86a33a798771d37) ([merge request](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/190331))
 - [Quarantine a flaky test](https://gitlab.com/gitlab-org/gitlab/-/commit/06fdc6c5fb9a7490c5fe8e6b1eb3a8b0f065f950) ([merge request](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/189248))
-
-## 18.0.5 (2025-07-22)
-
-### Security (4 changes)
-
-- [Sensitive Information Disclosure via resource_group API Despite Repository and...](https://gitlab.com/gitlab-org/security/gitlab/-/commit/473718bbd85174f8f9c60b9fa8ba6028a00d3ac1) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5157))
-- [Prevent Duo Code Review from Showing Internal Notes](https://gitlab.com/gitlab-org/security/gitlab/-/commit/7e057275a4ccc5b03270a37822f0bd5906379bc7) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5087))
-- [Restrict Service Desk email visibility to reporter+ role](https://gitlab.com/gitlab-org/security/gitlab/-/commit/b8e10067cdaa6f2fcb8e737ff98cbbda7a3c1c42) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5152))
-- [Add authorization to job field on deployment type](https://gitlab.com/gitlab-org/security/gitlab/-/commit/14ccab850f5a380811dd495aeec0b035dadfc288) ([merge request](https://gitlab.com/gitlab-org/security/gitlab/-/merge_requests/5132))
 
 ## 18.0.4 (2025-07-09)
 
