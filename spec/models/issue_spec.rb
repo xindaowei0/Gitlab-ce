@@ -1977,27 +1977,21 @@ RSpec.describe Issue, feature_category: :team_planning do
     end
   end
 
-  describe ".invalidate_project_counter_caches" do
-    let(:count_service) { instance_double(Projects::OpenIssuesCountService) }
-
-    context "when the project exists" do
-      it "calls Projects::OpenIssuesCountService" do
-        allow(Projects::OpenIssuesCountService).to receive(:new).with(reusable_project).and_return(count_service)
-        expect(count_service).to receive(:delete_cache)
-
-        subject.invalidate_project_counter_caches
+  describe '#work_item_type_id=', :aggregate_failures do
+    let_it_be(:type1) do
+      create(:work_item_type, :non_default).tap do |type|
+        type.update!(old_id: type.id, id: type.id * 1000)
       end
     end
 
-    context "when the project does not exist" do
-      let_it_be(:group) { create(:group) }
-      let_it_be(:group_work_item) { create(:work_item, :group_level, namespace: group) }
+    it 'fallbacks to work_item_types.old_id if passed' do
+      issue = build(:issue, project: reusable_project, work_item_type: nil)
 
-      it "does not call Projects::OpenIssuesCountService" do
-        expect(Projects::OpenIssuesCountService).not_to receive(:new).with(reusable_project)
+      expect(issue.work_item_type_id).to be_nil
 
-        group_work_item.invalidate_project_counter_caches
-      end
+      issue.work_item_type_id = type1.old_id
+
+      expect(issue.work_item_type_id).to eq(type1.id)
     end
   end
 end

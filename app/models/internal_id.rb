@@ -21,10 +21,9 @@ class InternalId < ApplicationRecord
   belongs_to :project
   belongs_to :namespace
 
-  enum :usage, Enums::InternalId.usage_resources
+  enum usage: Enums::InternalId.usage_resources
 
   validates :usage, presence: true
-  validate :one_of_project_or_namespace_is_present
 
   scope :filter_by, ->(scope, usage) do
     where(**scope, usage: usage)
@@ -202,13 +201,5 @@ class InternalId < ApplicationRecord
     def usage_value
       @usage_value ||= InternalId.usages[usage.to_s]
     end
-  end
-
-  private
-
-  def one_of_project_or_namespace_is_present
-    errors.add(:base, "both project and namespace can't be blank") if project.blank? && namespace.blank?
-
-    errors.add(:base, "both project and namespace can't be set") if project.present? && namespace.present?
   end
 end

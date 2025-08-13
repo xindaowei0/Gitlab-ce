@@ -6,7 +6,6 @@ module Ci
     include Limitable
     include Expirable
     include Gitlab::EncryptedAttribute
-    include TokenAuthenticatable
 
     TRIGGER_TOKEN_PREFIX = 'glptt-'
 
@@ -16,11 +15,11 @@ module Ci
     belongs_to :project
     belongs_to :owner, class_name: "User"
 
+    has_many :trigger_requests
     has_many :pipelines, class_name: 'Ci::Pipeline'
 
     validates :token, presence: true, uniqueness: true
     validates :owner, presence: true
-    validates :project, presence: true
 
     validate :expires_at_before_instance_max_expiry_date, on: :create
 
@@ -32,54 +31,19 @@ module Ci
       encode: false
 
     before_validation :set_default_values
+
     before_save :copy_token_to_encrypted_token
 
-    # rubocop:disable Gitlab/TokenWithoutPrefix -- we are doing this ourselves here since ensure_token
-    # does not work as expected
-    add_authentication_token_field(:token,
-      encrypted: -> {
-        Feature.enabled?(:encrypted_trigger_token_lookup, :instance) ? :required : :migrating
-      }
-    )
-    # rubocop:enable Gitlab/TokenWithoutPrefix
-    scope :with_last_used, -> do
-      ci_pipelines = Ci::Pipeline.arel_table
-      last_used_pipelines =
-        ci_pipelines
-          .project(ci_pipelines[:created_at].as('last_used'))
-          .where(ci_pipelines[:trigger_id].eq(arel_table[:id]))
-          .order(ci_pipelines[:id].desc)
-          .take(1)
-      query = joins(Arel.sql("LEFT JOIN LATERAL (#{last_used_pipelines.to_sql}) last_used_pipelines ON TRUE"))
-      query = query.select(default_select_columns) if query.select_values.blank?
-      query.select(:last_used)
-    end
-
-    scope :with_token, ->(tokens) {
-      tokens = Array.wrap(tokens).compact.reject(&:blank?)
-      if Feature.enabled?(:encrypted_trigger_token_lookup, :instance)
-        encrypted_tokens = tokens.map { |token| Ci::Trigger.encode(token) }
-        where(token_encrypted: encrypted_tokens)
-      else
-        where(token: tokens)
-      end
-    }
-
-    def token=(token_value)
-      super
-      self.set_token(token_value)
-    end
-
     def set_default_values
-      self.set_token(self.attributes['token']) if self.attributes['token'].present?
-      self.set_token("#{TRIGGER_TOKEN_PREFIX}#{SecureRandom.hex(20)}") if self.token.blank?
+      self.token = "#{TRIGGER_TOKEN_PREFIX}#{SecureRandom.hex(20)}" if self.token.blank?
     end
 
     def last_used
-      # The instance should be preloaded by `.with_last_used` for performance reason
-      return attributes['last_used'] if attributes.has_key?('last_used')
-
-      pipelines.order(id: :desc).pick(:created_at)
+      if ::Feature.enabled?(:ci_read_trigger_from_ci_pipeline, project)
+        pipelines.last&.created_at
+      else
+        trigger_requests.last&.created_at
+      end
     end
 
     def short_token

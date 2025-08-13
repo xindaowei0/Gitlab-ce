@@ -1,44 +1,36 @@
-import { escapeRegExp, kebabCase } from 'lodash';
+import { escapeRegExp } from 'lodash';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
-import { joinPaths, queryToObject } from '~/lib/utils/url_utility';
+import { queryToObject, joinPaths } from '~/lib/utils/url_utility';
 import AccessorUtilities from '~/lib/utils/accessor';
 import { parseBoolean } from '~/lib/utils/common_utils';
-import { getDraft, updateDraft } from '~/lib/utils/autosave';
 import { TYPE_EPIC, TYPE_ISSUE } from '~/issues/constants';
+
 import {
-  DEFAULT_PAGE_SIZE_CHILD_ITEMS,
-  NAME_TO_ENUM_MAP,
-  NAME_TO_ICON_MAP,
-  NAME_TO_ROUTE_MAP,
-  NEW_WORK_ITEM_GID,
   NEW_WORK_ITEM_IID,
-  STATE_CLOSED,
   WIDGET_TYPE_ASSIGNEES,
   WIDGET_TYPE_AWARD_EMOJI,
   WIDGET_TYPE_COLOR,
-  WIDGET_TYPE_CRM_CONTACTS,
   WIDGET_TYPE_CURRENT_USER_TODOS,
-  WIDGET_TYPE_CUSTOM_FIELDS,
   WIDGET_TYPE_DESCRIPTION,
   WIDGET_TYPE_DESIGNS,
-  WIDGET_TYPE_DEVELOPMENT,
-  WIDGET_TYPE_EMAIL_PARTICIPANTS,
   WIDGET_TYPE_ERROR_TRACKING,
   WIDGET_TYPE_HEALTH_STATUS,
   WIDGET_TYPE_HIERARCHY,
-  WIDGET_TYPE_ITERATION,
   WIDGET_TYPE_LABELS,
   WIDGET_TYPE_LINKED_ITEMS,
-  WIDGET_TYPE_LINKED_RESOURCES,
   WIDGET_TYPE_MILESTONE,
   WIDGET_TYPE_NOTES,
   WIDGET_TYPE_START_AND_DUE_DATE,
-  WIDGET_TYPE_STATUS,
   WIDGET_TYPE_TIME_TRACKING,
-  WIDGET_TYPE_VULNERABILITIES,
   WIDGET_TYPE_WEIGHT,
-  WORK_ITEM_TYPE_NAME_ISSUE,
+  ISSUABLE_EPIC,
+  WORK_ITEMS_TYPE_MAP,
+  WORK_ITEM_TYPE_ENUM_EPIC,
   WORK_ITEM_TYPE_ROUTE_WORK_ITEM,
+  NEW_WORK_ITEM_GID,
+  DEFAULT_PAGE_SIZE_CHILD_ITEMS,
+  STATE_CLOSED,
+  NAME_TO_ENUM_MAP,
 } from './constants';
 
 export const isAssigneesWidget = (widget) => widget.type === WIDGET_TYPE_ASSIGNEES;
@@ -47,35 +39,20 @@ export const isMilestoneWidget = (widget) => widget.type === WIDGET_TYPE_MILESTO
 
 export const isNotesWidget = (widget) => widget.type === WIDGET_TYPE_NOTES;
 
-export const findAssigneesWidget = (workItem) =>
-  workItem?.widgets?.find((widget) => widget.type === WIDGET_TYPE_ASSIGNEES);
-
 export const findAwardEmojiWidget = (workItem) =>
   workItem?.widgets?.find((widget) => widget.type === WIDGET_TYPE_AWARD_EMOJI);
 
 export const findColorWidget = (workItem) =>
   workItem?.widgets?.find((widget) => widget.type === WIDGET_TYPE_COLOR);
 
-export const findCrmContactsWidget = (workItem) =>
-  workItem?.widgets?.find((widget) => widget.type === WIDGET_TYPE_CRM_CONTACTS);
-
 export const findCurrentUserTodosWidget = (workItem) =>
   workItem?.widgets?.find((widget) => widget.type === WIDGET_TYPE_CURRENT_USER_TODOS);
-
-export const findCustomFieldsWidget = (workItem) =>
-  workItem?.widgets?.find((widget) => widget.type === WIDGET_TYPE_CUSTOM_FIELDS);
 
 export const findDescriptionWidget = (workItem) =>
   workItem?.widgets?.find((widget) => widget.type === WIDGET_TYPE_DESCRIPTION);
 
 export const findDesignsWidget = (workItem) =>
   workItem?.widgets?.find((widget) => widget.type === WIDGET_TYPE_DESIGNS);
-
-export const findDevelopmentWidget = (workItem) =>
-  workItem?.widgets?.find((widget) => widget.type === WIDGET_TYPE_DEVELOPMENT);
-
-export const findEmailParticipantsWidget = (workItem) =>
-  workItem?.widgets?.find((widget) => widget.type === WIDGET_TYPE_EMAIL_PARTICIPANTS);
 
 export const findErrorTrackingWidget = (workItem) =>
   workItem?.widgets?.find((widget) => widget.type === WIDGET_TYPE_ERROR_TRACKING);
@@ -86,17 +63,11 @@ export const findHealthStatusWidget = (workItem) =>
 export const findHierarchyWidget = (workItem) =>
   workItem?.widgets?.find((widget) => widget.type === WIDGET_TYPE_HIERARCHY);
 
-export const findIterationWidget = (workItem) =>
-  workItem?.widgets?.find((widget) => widget.type === WIDGET_TYPE_ITERATION);
-
 export const findLabelsWidget = (workItem) =>
   workItem?.widgets?.find((widget) => widget.type === WIDGET_TYPE_LABELS);
 
 export const findLinkedItemsWidget = (workItem) =>
   workItem?.widgets?.find((widget) => widget.type === WIDGET_TYPE_LINKED_ITEMS);
-
-export const findLinkedResourcesWidget = (workItem) =>
-  workItem?.widgets?.find((widget) => widget.type === WIDGET_TYPE_LINKED_RESOURCES);
 
 export const findMilestoneWidget = (workItem) =>
   workItem?.widgets?.find((widget) => widget.type === WIDGET_TYPE_MILESTONE);
@@ -107,14 +78,8 @@ export const findNotesWidget = (workItem) =>
 export const findStartAndDueDateWidget = (workItem) =>
   workItem?.widgets?.find((widget) => widget.type === WIDGET_TYPE_START_AND_DUE_DATE);
 
-export const findStatusWidget = (workItem) =>
-  workItem?.widgets?.find((widget) => widget.type === WIDGET_TYPE_STATUS);
-
 export const findTimeTrackingWidget = (workItem) =>
   workItem?.widgets?.find((widget) => widget.type === WIDGET_TYPE_TIME_TRACKING);
-
-export const findVulnerabilitiesWidget = (workItem) =>
-  workItem?.widgets?.find((widget) => widget.type === WIDGET_TYPE_VULNERABILITIES);
 
 export const findWeightWidget = (workItem) =>
   workItem?.widgets?.find((widget) => widget.type === WIDGET_TYPE_WEIGHT);
@@ -125,20 +90,13 @@ export const findHierarchyWidgetChildren = (workItem) =>
 export const findHierarchyWidgetAncestors = (workItem) =>
   findHierarchyWidget(workItem)?.ancestors?.nodes || [];
 
-export const formatLabelForListbox = (label) => ({
-  text: label.title,
-  value: label.id,
-  color: label.color,
-});
-
-export const formatUserForListbox = (user) => ({
-  ...user,
-  text: user.name,
-  value: user.id,
-});
-
 export const convertTypeEnumToName = (workItemTypeEnum) =>
   Object.keys(NAME_TO_ENUM_MAP).find((name) => NAME_TO_ENUM_MAP[name] === workItemTypeEnum);
+
+export const getWorkItemIcon = (icon) => {
+  if (icon === ISSUABLE_EPIC) return WORK_ITEMS_TYPE_MAP[WORK_ITEM_TYPE_ENUM_EPIC].icon;
+  return icon;
+};
 
 /**
  * TODO: Remove this method with https://gitlab.com/gitlab-org/gitlab/-/issues/479637
@@ -155,7 +113,7 @@ export const getDefaultHierarchyChildrenCount = () => {
 export const formatAncestors = (workItem) =>
   findHierarchyWidgetAncestors(workItem).map((ancestor) => ({
     ...ancestor,
-    icon: NAME_TO_ICON_MAP[ancestor.workItemType?.name],
+    icon: getWorkItemIcon(ancestor.workItemType?.iconName),
     href: ancestor.webUrl,
   }));
 
@@ -181,14 +139,7 @@ const autocompleteSourcesPath = ({ autocompleteType, fullPath, iid, workItemType
   return `${domain}/${basePath}/-/autocomplete_sources/${autocompleteType}?type=WorkItem&${typeId}`;
 };
 
-export const autocompleteDataSources = ({
-  fullPath,
-  iid,
-  workItemTypeId,
-  isGroup = false,
-  markdownPaths = {},
-}) => {
-  const fetchedPaths = markdownPaths;
+export const autocompleteDataSources = ({ fullPath, iid, workItemTypeId, isGroup = false }) => {
   const sources = {
     labels: autocompleteSourcesPath({
       autocompleteType: 'labels',
@@ -260,69 +211,43 @@ export const autocompleteDataSources = ({
       isGroup,
       workItemTypeId,
     }),
-    ...fetchedPaths,
   };
 
-  const enableExtensibleReferenceFilters = gon.features?.extensibleReferenceFilters ?? false;
-  const extensibleReferenceFilters = enableExtensibleReferenceFilters
-    ? {
-        issuesAlternative: autocompleteSourcesPath({
-          autocompleteType: 'issues',
-          fullPath,
-          iid,
-          isGroup,
-          workItemTypeId,
-        }),
-        workItems: autocompleteSourcesPath({
-          autocompleteType: 'issues',
-          fullPath,
-          iid,
-          isGroup,
-          workItemTypeId,
-        }),
-      }
-    : {};
-
   // contacts and snippets are only available in project scope
-  const projectOnlySources = !isGroup
-    ? {
-        contacts: autocompleteSourcesPath({
-          autocompleteType: 'contacts',
-          fullPath,
-          iid,
-          isGroup,
-          workItemTypeId,
-        }),
-        snippets: autocompleteSourcesPath({
-          autocompleteType: 'snippets',
-          fullPath,
-          iid,
-          isGroup,
-          workItemTypeId,
-        }),
-      }
-    : {};
+  const projectOnlySources = {
+    contacts: autocompleteSourcesPath({
+      autocompleteType: 'contacts',
+      fullPath,
+      iid,
+      isGroup,
+      workItemTypeId,
+    }),
+    snippets: autocompleteSourcesPath({
+      autocompleteType: 'snippets',
+      fullPath,
+      iid,
+      isGroup,
+      workItemTypeId,
+    }),
+  };
 
-  return { ...sources, ...extensibleReferenceFilters, ...projectOnlySources };
+  if (isGroup) return sources;
+
+  return { ...sources, ...projectOnlySources };
 };
 
 export const markdownPreviewPath = ({ fullPath, iid, isGroup = false }) => {
   const domain = gon.relative_url_root || '';
   const basePath = isGroup ? `groups/${fullPath}` : fullPath;
-  const targetId = iid === NEW_WORK_ITEM_IID ? '' : `&target_id=${iid}`;
-  return `${domain}/${basePath}/-/preview_markdown?target_type=WorkItem${targetId}`;
+  return `${domain}/${basePath}/-/preview_markdown?target_type=WorkItem&target_id=${iid}`;
 };
 
 // the path for creating a new work item of that type, e.g. /groups/gitlab-org/-/epics/new
-export const newWorkItemPath = ({ fullPath, isGroup = false, workItemType, query = '' }) => {
+export const newWorkItemPath = ({ fullPath, isGroup = false, workItemTypeName, query = '' }) => {
   const domain = gon.relative_url_root || '';
   const basePath = isGroup ? `groups/${fullPath}` : fullPath;
-  // We have a special case to redirect to /groups/my-group/-/work_items/new
-  // instead of /groups/my-group/-/issues/new
   const type =
-    isGroup && workItemType === WORK_ITEM_TYPE_NAME_ISSUE
-      ? WORK_ITEM_TYPE_ROUTE_WORK_ITEM
-      : NAME_TO_ROUTE_MAP[workItemType] || WORK_ITEM_TYPE_ROUTE_WORK_ITEM;
+    WORK_ITEMS_TYPE_MAP[workItemTypeName]?.routeParamName || WORK_ITEM_TYPE_ROUTE_WORK_ITEM;
   return `${domain}/${basePath}/-/${type}/new${query}`;
 };
 
@@ -438,93 +363,9 @@ export const makeDrawerUrlParam = (activeItem, fullPath, issuableType = TYPE_ISS
   );
 };
 
-export const getAutosaveKeyQueryParamString = () => {
-  const allowedKeysInQueryParamString = [
-    'vulnerability_id',
-    'discussion_to_resolve',
-    'issue[issue_type]',
-    'issuable_template',
-  ];
-  const queryParams = new URLSearchParams(window.location.search);
-  // Remove extra params from queryParams
-  const allKeys = Array.from(queryParams.keys());
-  for (const key of allKeys) {
-    if (!allowedKeysInQueryParamString.includes(key)) {
-      queryParams.delete(key);
-    }
-  }
-
-  return queryParams.toString();
-};
-
-const getBaseNewWorkItemAutoSaveKey = ({ fullPath, context, relatedItemId }) => {
-  const relatedId = getIdFromGraphQLId(relatedItemId);
-  const queryParamString = getAutosaveKeyQueryParamString();
-
-  let baseKey = `new-${fullPath}-${context}`;
-
-  if (relatedId) {
-    baseKey += `-related-id-${relatedId}`;
-  }
-  if (queryParamString) {
-    baseKey += `-${queryParamString}`;
-  }
-
-  return baseKey;
-};
-
-export const getNewWorkItemAutoSaveKey = ({ fullPath, context, workItemType, relatedItemId }) => {
-  if (!(fullPath && context && workItemType)) {
-    throw new Error('Must provide fullPath && context && workItemType');
-  }
-
-  const baseKey = getBaseNewWorkItemAutoSaveKey({ fullPath, context, workItemType, relatedItemId });
-  return `${baseKey}-${kebabCase(workItemType)}-draft`; // eslint-disable-line @gitlab/require-i18n-strings
-};
-
-export const getNewWorkItemWidgetsAutoSaveKey = ({ fullPath, context, relatedItemId }) => {
-  if (!(fullPath && context)) {
-    throw new Error('Must provide fullPath && context');
-  }
-
-  const baseKey = getBaseNewWorkItemAutoSaveKey({ fullPath, context, relatedItemId });
-  return `${baseKey}-widgets-draft`;
-};
-
-export const getWorkItemWidgets = (draftData) => {
-  if (!draftData?.workspace?.workItem) return {};
-
-  const widgets = {};
-  for (const widget of draftData.workspace.workItem.widgets || []) {
-    if (widget.type) {
-      widgets[widget.type] = widget;
-    }
-  }
-  widgets.TITLE = draftData.workspace.workItem.title;
-  widgets.TYPE = draftData.workspace.workItem.workItemType;
-
-  return widgets;
-};
-
-export const updateDraftWorkItemType = ({ fullPath, context, workItemType, relatedItemId }) => {
-  const widgetsAutosaveKey = getNewWorkItemWidgetsAutoSaveKey({
-    fullPath,
-    context,
-    relatedItemId,
-  });
-  const sharedCacheWidgets = JSON.parse(getDraft(widgetsAutosaveKey)) || {};
-  sharedCacheWidgets.TYPE = workItemType;
-  updateDraft(widgetsAutosaveKey, JSON.stringify(sharedCacheWidgets));
-};
-
-export const getDraftWorkItemType = ({ fullPath, context, relatedItemId }) => {
-  const widgetsAutosaveKey = getNewWorkItemWidgetsAutoSaveKey({
-    fullPath,
-    context,
-    relatedItemId,
-  });
-  const sharedCacheWidgets = JSON.parse(getDraft(widgetsAutosaveKey)) || {};
-  return sharedCacheWidgets.TYPE;
+export const getNewWorkItemAutoSaveKey = (fullPath, workItemType) => {
+  if (!workItemType || !fullPath) return '';
+  return `new-${fullPath}-${workItemType.toLowerCase()}-draft`;
 };
 
 export const isItemDisplayable = (item, showClosed) => {

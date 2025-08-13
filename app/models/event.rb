@@ -53,7 +53,7 @@ class Event < ApplicationRecord
 
   sha_attribute :fingerprint
 
-  enum :action, ACTIONS, suffix: true
+  enum action: ACTIONS, _suffix: true
 
   delegate :name, :email, :public_email, :username, to: :author, prefix: true, allow_nil: true
   delegate :title, to: :issue, prefix: true, allow_nil: true
@@ -390,7 +390,7 @@ class Event < ApplicationRecord
       .where('last_activity_at <= ?', RESET_PROJECT_ACTIVITY_INTERVAL.ago)
       .touch_all(:last_activity_at, time: created_at)
 
-    Gitlab::DormantProjectsDeletionWarningTracker.new(project_id).reset
+    Gitlab::InactiveProjectsDeletionWarningTracker.new(project_id).reset
   end
 
   def authored_by?(user)

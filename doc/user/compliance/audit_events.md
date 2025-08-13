@@ -98,7 +98,7 @@ Project audit events can also be accessed using the [project audit events API](.
 
 The time zone used for audit events depends on where you view them:
 
-- In GitLab UI, your local time zone is used.
+- In GitLab UI, your local time zone (GitLab 15.7 and later) or UTC (GitLab 15.6 and earlier) is used.
 - The [audit events API](../../api/audit_events.md) returns dates and times in UTC by default, or the
   [configured time zone](../../administration/timezone.md) on GitLab Self-Managed.
 - In CSV exports, UTC is used.
@@ -109,8 +109,8 @@ If you don't see the event you want in any of the epics, you can either:
 
 - Use the **Audit event proposal** issue template to
   [create an issue](https://gitlab.com/gitlab-org/gitlab/-/issues/new?issuable_template=Audit%20Event%20Proposal) to request it.
-- Contribute to GitLab and add the event.
+- [Add it yourself](../../development/audit_event_guide/_index.md).
 
 ## Administer topics
 
-Instance administrators can [administer audit events](../../administration/compliance/audit_event_reports.md) from the **Admin** area.
+Instance administrators can [administer audit events](../../administration/audit_event_reports.md) from the **Admin** area.

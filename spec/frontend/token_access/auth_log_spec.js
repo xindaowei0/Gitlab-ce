@@ -87,7 +87,9 @@ describe('TokenAccess component', () => {
 
       await waitForPromises();
 
-      expect(findCrudComponentBody().text()).toContain('No authentication events to display.');
+      expect(findCrudComponentBody().text()).toContain(
+        'No authentication events in the last 30 days.',
+      );
     });
 
     it('displays a table when data is available', async () => {

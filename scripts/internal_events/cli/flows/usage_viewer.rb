@@ -12,9 +12,9 @@ module InternalEventsCli
       PROPERTY_EXAMPLES = {
         'label' => "'string'",
         'property' => "'string'",
-        'value' => '72'
+        'value' => '72',
+        'custom_key' => 'custom_value'
       }.freeze
-      DEFAULT_PROPERTY_VALUE = "'custom_value'"
 
       attr_reader :cli, :event
 
@@ -131,11 +131,34 @@ module InternalEventsCli
       end
 
       def rspec_examples
+        identifier_args = identifiers.map do |identifier|
+          "  let(:#{identifier}) { create(:#{identifier}) }\n"
+        end.join('')
+
+        property_args = format_additional_properties do |property, value|
+          "    #{property}: #{value}"
+        end
+
+        if property_args.any?
+          property_arg = format_prefix '  ', <<~TEXT
+            let(:additional_properties) do
+              {
+            #{property_args.join(",\n")}
+              }
+            end
+          TEXT
+        end
+
+        args = [*identifier_args, *property_arg].join('')
+
         cli.say format_warning <<~TEXT
           #{divider}
           #{format_help('# RSPEC')}
 
-          #{format_warning(rspec_composable_matchers)}
+          it_behaves_like 'internal event tracking' do
+            let(:event) { '#{action}' }
+            let(:category) { described_class.name }
+          #{args}end
 
           #{divider}
         TEXT
@@ -291,72 +314,11 @@ module InternalEventsCli
 
       def format_additional_properties
         additional_properties.map do |property, details|
-          example_value = PROPERTY_EXAMPLES.fetch(property, DEFAULT_PROPERTY_VALUE)
+          example_value = PROPERTY_EXAMPLES[property]
           description = details['description'] || 'TODO'
 
           yield(property, example_value, description)
         end
-      end
-
-      def rspec_composable_matchers
-        identifier_args = identifiers.map do |identifier|
-          "    #{identifier}: #{identifier}"
-        end
-
-        property_args = format_additional_properties do |property, value|
-          "  #{property}: #{value}"
-        end
-
-        if property_args.any?
-          property_args = format_prefix '    ', <<~TEXT.chomp
-            additional_properties: {
-            #{property_args.join(",\n")}
-            }
-          TEXT
-        end
-
-        args = []
-        args += [*identifier_args] unless identifier_args.empty?
-        args += [*property_args] unless property_args.empty?
-        args = args.join(",\n")
-
-        unless args.empty?
-          args = <<~TEXT.chomp
-            .with(
-            #{args}
-              )
-          TEXT
-        end
-
-        non_sum_metrics_list = []
-        sum_metrics_list = []
-        related_metrics.map do |metric|
-          target_array = metric.operator == 'sum(value)' ? sum_metrics_list : non_sum_metrics_list
-          target_array << "    '#{metric.key_path}'"
-        end
-
-        metrics_list = ""
-        unless non_sum_metrics_list.empty?
-          metrics_list += <<~TEXT.chomp
-            .and increment_usage_metrics(
-            #{non_sum_metrics_list.join(",\n")}
-              )
-          TEXT
-        end
-
-        unless sum_metrics_list.empty?
-          metrics_list += <<~TEXT.chomp
-            .and increment_usage_metrics(
-            #{sum_metrics_list.join(",\n")}
-              ).by(#{PROPERTY_EXAMPLES.fetch('value')})
-          TEXT
-        end
-
-        <<~TEXT.chomp
-          it "triggers an internal event" do
-            expect { subject }.to trigger_internal_events('#{action}')#{args}#{metrics_list}
-          end
-        TEXT
       end
 
       def js_formatted_args(indent:)

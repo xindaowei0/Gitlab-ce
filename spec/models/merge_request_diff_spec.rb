@@ -58,15 +58,6 @@ RSpec.describe MergeRequestDiff, feature_category: :code_review_workflow do
     it { expect(subject.reload.patch_id_sha).to eq('f14ae956369247901117b8b7d237c9dc605898c5') }
 
     it 'creates commits with empty messages' do
-      allow(MergeRequestDiffCommit).to receive(:create_bulk).and_call_original
-
-      expect(MergeRequestDiffCommit).to have_received(:create_bulk).with(
-        an_instance_of(Integer),
-        anything, # commits array
-        subject.project,
-        skip_commit_data: true
-      )
-
       expect(subject.commits).to all(have_attributes(message: ''))
     end
 
@@ -128,26 +119,6 @@ RSpec.describe MergeRequestDiff, feature_category: :code_review_workflow do
           Gitaly::ListRefsResponse::Reference.new(name: "refs/#{Repository::REF_KEEP_AROUND}/#{merge_request.source_branch_sha}", target: merge_request.source_branch_sha)
         ])
       end
-    end
-
-    context 'when the gitaly data is preloaded' do
-      let(:merge_request) { create(:merge_request) }
-
-      subject(:diff) do
-        mr_diff = merge_request.merge_request_diffs.build
-        mr_diff.preload_gitaly_data
-        mr_diff.save!
-        mr_diff
-      end
-
-      it { expect(subject).to be_valid }
-      it { expect(subject).to be_persisted }
-      it { expect(subject.commits.count).to eq(29) }
-      it { expect(subject.diffs.count).to eq(20) }
-      it { expect(subject.head_commit_sha).to eq('b83d6e391c22777fca1ed3012fce84f633d7fed0') }
-      it { expect(subject.base_commit_sha).to eq('ae73cb07c9eeaf35924a10f713b364d32b2dd34f') }
-      it { expect(subject.start_commit_sha).to eq('0b4bc9a49b562e85de7cc9e834518ea6828729b9') }
-      it { expect(subject.reload.patch_id_sha).to eq('f14ae956369247901117b8b7d237c9dc605898c5') }
     end
   end
 
@@ -738,65 +709,6 @@ RSpec.describe MergeRequestDiff, feature_category: :code_review_workflow do
       end
     end
 
-    describe '#diffs_for_streaming' do
-      shared_examples 'diffs with generated files check' do
-        it 'checks generated files' do
-          diffs = diff_with_commits.diffs_for_streaming(offset_index: 0)
-
-          expect(diffs.diff_files.first.generated?).not_to be_nil
-        end
-      end
-
-      context 'when no persisted files available' do
-        before do
-          diff_with_commits.clean!
-        end
-
-        it_behaves_like 'diffs with generated files check'
-
-        it 'returns a Gitlab::Diff::FileCollection::Compare' do
-          diffs = diff_with_commits.diffs_for_streaming(offset_index: 5)
-
-          expect(diffs).to be_a(Gitlab::Diff::FileCollection::Compare)
-          expect(diffs.diff_files.size).to eq(15)
-        end
-      end
-
-      context 'when persisted files available' do
-        it_behaves_like 'diffs with generated files check'
-
-        it 'returns paginated diffs' do
-          diffs = diff_with_commits.diffs_for_streaming(offset_index: 5)
-
-          expect(diffs).to be_a(Gitlab::Diff::FileCollection::MergeRequestDiffStream)
-          expect(diffs.diff_files.size).to eq(15)
-        end
-
-        it 'sorts diff files directory first' do
-          diff_with_commits.update!(sorted: false) # Mark as unsorted so it'll re-order
-
-          expect(diff_with_commits.diffs_for_streaming(offset_index: 5).diff_paths).to eq(
-            [
-              'files/lfs/lfs_object.iso',
-              'files/ruby/popen.rb',
-              'files/ruby/regex.rb',
-              'files/.DS_Store',
-              'files/whitespace',
-              'foo/bar/.gitkeep',
-              'with space/README.md',
-              '.DS_Store',
-              '.gitattributes',
-              '.gitignore',
-              '.gitmodules',
-              'CHANGELOG',
-              'README',
-              'gitlab-grack',
-              'gitlab-shell'
-            ])
-        end
-      end
-    end
-
     describe '#diffs' do
       let(:diff_options) { {} }
 
@@ -1365,11 +1277,31 @@ RSpec.describe MergeRequestDiff, feature_category: :code_review_workflow do
     it 'returns first commit' do
       expect(diff_with_commits.first_commit.sha).to eq(diff_with_commits.merge_request_diff_commits.last.sha)
     end
+
+    context 'when "more_commits_from_gitaly" feature flag is disabled' do
+      before do
+        stub_feature_flags(more_commits_from_gitaly: false)
+      end
+
+      it 'returns first commit' do
+        expect(diff_with_commits.first_commit.sha).to eq(diff_with_commits.merge_request_diff_commits.last.sha)
+      end
+    end
   end
 
   describe '#last_commit' do
     it 'returns last commit' do
       expect(diff_with_commits.last_commit.sha).to eq(diff_with_commits.merge_request_diff_commits.first.sha)
+    end
+
+    context 'when "more_commits_from_gitaly" feature flag is disabled' do
+      before do
+        stub_feature_flags(more_commits_from_gitaly: false)
+      end
+
+      it 'returns last commit' do
+        expect(diff_with_commits.last_commit.sha).to eq(diff_with_commits.merge_request_diff_commits.first.sha)
+      end
     end
   end
 
@@ -1490,10 +1422,6 @@ RSpec.describe MergeRequestDiff, feature_category: :code_review_workflow do
         expect { |b| diff.opening_external_diff(&b) }.to yield_with_args(File)
       end
 
-      it 'sets external_diff_store to local' do
-        expect(diff.external_diff_store).to eq(ObjectStorage::Store::LOCAL)
-      end
-
       it 'is re-entrant' do
         outer_file_a =
           diff.opening_external_diff do |outer_file|
@@ -1506,36 +1434,6 @@ RSpec.describe MergeRequestDiff, feature_category: :code_review_workflow do
 
         diff.opening_external_diff do |outer_file_b|
           expect(outer_file_a).not_to eq(outer_file_b)
-        end
-      end
-
-      context 'object storage' do
-        before do
-          stub_external_diffs_object_storage(ExternalDiffUploader)
-        end
-
-        context 'when diff storage is local' do
-          before do
-            diff_with_commits.update_column(described_class::STORE_COLUMN, ObjectStorage::Store::LOCAL)
-          end
-
-          it 'updates value to remote' do
-            diff.opening_external_diff do
-              expect(diff.external_diff_store).to eq(ObjectStorage::Store::REMOTE)
-            end
-          end
-
-          context 'when feature flag update_external_diff_storage is disabled' do
-            before do
-              stub_feature_flags(update_external_diff_storage: false)
-            end
-
-            it 'does not update value to remote' do
-              diff.opening_external_diff do
-                expect(diff.external_diff_store).to eq(ObjectStorage::Store::LOCAL)
-              end
-            end
-          end
         end
       end
     end
@@ -1729,28 +1627,6 @@ RSpec.describe MergeRequestDiff, feature_category: :code_review_workflow do
       it 'returns false' do
         expect(merge_request_diff.has_encoded_file_paths?).to eq(false)
       end
-    end
-  end
-
-  it_behaves_like 'object storable' do
-    let(:locally_stored) do
-      merge_request_diff = create(:merge_request_diff)
-
-      if merge_request_diff.external_diff_store == ObjectStorage::Store::REMOTE
-        merge_request_diff.update_column(described_class::STORE_COLUMN, ObjectStorage::Store::LOCAL)
-      end
-
-      merge_request_diff
-    end
-
-    let(:remotely_stored) do
-      merge_request_diff = create(:merge_request_diff)
-
-      if merge_request_diff.external_diff_store == ObjectStorage::Store::LOCAL
-        merge_request_diff.update_column(described_class::STORE_COLUMN, ObjectStorage::Store::REMOTE)
-      end
-
-      merge_request_diff
     end
   end
 end

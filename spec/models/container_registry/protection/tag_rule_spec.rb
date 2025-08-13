@@ -57,6 +57,7 @@ RSpec.describe ContainerRegistry::Protection::TagRule, type: :model, feature_cat
     describe '#tag_name_pattern' do
       it { is_expected.to validate_presence_of(:tag_name_pattern) }
       it { is_expected.to validate_length_of(:tag_name_pattern).is_at_most(100) }
+      it { is_expected.to validate_uniqueness_of(:tag_name_pattern).scoped_to(:project_id) }
 
       describe 'regex validations' do
         valid_regexps = %w[master .* v.+ v10.1.* (?:v.+|master|release)]
@@ -68,37 +69,6 @@ RSpec.describe ContainerRegistry::Protection::TagRule, type: :model, feature_cat
 
         invalid_regexps.each do |invalid_regexp|
           it { is_expected.not_to allow_value(invalid_regexp).for(:tag_name_pattern) }
-        end
-      end
-
-      describe 'uniqueness validations' do
-        let_it_be(:project) { create(:project) }
-        let_it_be(:tag_name_pattern) { 'v*' }
-
-        before_all do
-          create(:container_registry_protection_tag_rule, project:, tag_name_pattern:)
-        end
-
-        context 'with duplicate tag_name_pattern in the same project' do
-          subject { build(:container_registry_protection_tag_rule, project:, tag_name_pattern:) }
-
-          it 'is invalid' do
-            is_expected.to be_invalid.and have_attributes(
-              errors: match_array(['Tag name pattern has already been taken'])
-            )
-          end
-        end
-
-        context 'with duplicate tag_name_pattern in a different project' do
-          subject do
-            build(
-              :container_registry_protection_tag_rule,
-              project: build_stubbed(:project),
-              tag_name_pattern: tag_name_pattern
-            )
-          end
-
-          it { is_expected.to be_valid }
         end
       end
     end
@@ -117,31 +87,35 @@ RSpec.describe ContainerRegistry::Protection::TagRule, type: :model, feature_cat
       end
 
       context 'when both access levels are present' do
-        it { is_expected.to be_valid }
-      end
-
-      context 'when both access levels are nil', unless: Gitlab.ee? do
-        let(:minimum_access_level_for_delete) { nil }
-        let(:minimum_access_level_for_push) { nil }
-
-        it 'is not valid' do
-          is_expected.to be_invalid.and have_attributes(errors: match_array(['Access levels should both be present']))
+        it 'is valid' do
+          expect(tag_rule).to be_valid
         end
       end
 
-      context 'when minimum_access_level_for_push is nil', unless: Gitlab.ee? do
+      context 'when both access levels are nil' do
+        let(:minimum_access_level_for_delete) { nil }
         let(:minimum_access_level_for_push) { nil }
 
-        it 'is not valid' do
-          is_expected.to be_invalid.and have_attributes(errors: match_array(['Access levels should both be present']))
+        it 'is valid' do
+          expect(tag_rule).to be_valid
         end
       end
 
-      context 'when minimum_access_level_for_delete is nil', unless: Gitlab.ee? do
+      context 'when minimum_access_level_for_push is nil' do
+        let(:minimum_access_level_for_push) { nil }
+
+        it 'is not valid' do
+          expect(tag_rule).not_to be_valid
+          expect(tag_rule.errors[:base]).to include('Access levels should either both be present or both be nil')
+        end
+      end
+
+      context 'when minimum_access_level_for_delete is nil' do
         let(:minimum_access_level_for_delete) { nil }
 
         it 'is not valid' do
-          is_expected.to be_invalid.and have_attributes(errors: match_array(['Access levels should both be present']))
+          expect(tag_rule).not_to be_valid
+          expect(tag_rule.errors[:base]).to include('Access levels should either both be present or both be nil')
         end
       end
     end
@@ -176,21 +150,28 @@ RSpec.describe ContainerRegistry::Protection::TagRule, type: :model, feature_cat
         minimum_access_level_for_delete: :admin)
     end
 
+    let_it_be(:rule_five) do
+      create(:container_registry_protection_tag_rule,
+        tag_name_pattern: 'five',
+        minimum_access_level_for_push: nil,
+        minimum_access_level_for_delete: nil)
+    end
+
     where(:user_access_level, :actions, :expected_rules) do
-      Gitlab::Access::DEVELOPER  | ['push']         | lazy { [rule_one, rule_two, rule_three, rule_four] }
-      Gitlab::Access::DEVELOPER  | ['delete']       | lazy { [rule_one, rule_two, rule_three, rule_four] }
-      Gitlab::Access::DEVELOPER  | %w[push delete]  | lazy { [rule_one, rule_two, rule_three, rule_four] }
-      Gitlab::Access::DEVELOPER  | ['unknown']      | lazy { [rule_one, rule_two, rule_three, rule_four] }
-      Gitlab::Access::DEVELOPER  | %w[push unknown] | lazy { [rule_one, rule_two, rule_three, rule_four] }
-      Gitlab::Access::MAINTAINER | ['push']         | lazy { [rule_two, rule_four] }
-      Gitlab::Access::MAINTAINER | ['delete']       | lazy { [rule_three, rule_four] }
-      Gitlab::Access::MAINTAINER | %w[push delete]  | lazy { [rule_two, rule_three, rule_four] }
-      Gitlab::Access::OWNER      | ['push']         | lazy { [rule_four] }
-      Gitlab::Access::OWNER      | ['delete']       | lazy { [rule_three, rule_four] }
-      Gitlab::Access::OWNER      | %w[push delete]  | lazy { [rule_three, rule_four] }
-      Gitlab::Access::ADMIN      | ['push']         | lazy { [] }
-      Gitlab::Access::ADMIN      | ['delete']       | lazy { [] }
-      Gitlab::Access::ADMIN      | %w[push delete]  | lazy { [] }
+      Gitlab::Access::DEVELOPER  | ['push']         | lazy { [rule_one, rule_two, rule_three, rule_four, rule_five] }
+      Gitlab::Access::DEVELOPER  | ['delete']       | lazy { [rule_one, rule_two, rule_three, rule_four, rule_five] }
+      Gitlab::Access::DEVELOPER  | %w[push delete]  | lazy { [rule_one, rule_two, rule_three, rule_four, rule_five] }
+      Gitlab::Access::DEVELOPER  | ['unknown']      | lazy { [rule_one, rule_two, rule_three, rule_four, rule_five] }
+      Gitlab::Access::DEVELOPER  | %w[push unknown] | lazy { [rule_one, rule_two, rule_three, rule_four, rule_five] }
+      Gitlab::Access::MAINTAINER | ['push']         | lazy { [rule_two, rule_four, rule_five] }
+      Gitlab::Access::MAINTAINER | ['delete']       | lazy { [rule_three, rule_four, rule_five] }
+      Gitlab::Access::MAINTAINER | %w[push delete]  | lazy { [rule_two, rule_three, rule_four, rule_five] }
+      Gitlab::Access::OWNER      | ['push']         | lazy { [rule_four, rule_five] }
+      Gitlab::Access::OWNER      | ['delete']       | lazy { [rule_three, rule_four, rule_five] }
+      Gitlab::Access::OWNER      | %w[push delete]  | lazy { [rule_three, rule_four, rule_five] }
+      Gitlab::Access::ADMIN      | ['push']         | lazy { [rule_five] }
+      Gitlab::Access::ADMIN      | ['delete']       | lazy { [rule_five] }
+      Gitlab::Access::ADMIN      | %w[push delete]  | lazy { [rule_five] }
     end
 
     with_them do
@@ -231,11 +212,18 @@ RSpec.describe ContainerRegistry::Protection::TagRule, type: :model, feature_cat
         minimum_access_level_for_delete: :admin)
     end
 
+    let_it_be(:rule_five) do
+      create(:container_registry_protection_tag_rule,
+        tag_name_pattern: 'five',
+        minimum_access_level_for_push: nil,
+        minimum_access_level_for_delete: nil)
+    end
+
     where(:user_access_level, :expected_rules) do
-      Gitlab::Access::DEVELOPER  | lazy { [rule_one, rule_two, rule_three, rule_four] }
-      Gitlab::Access::MAINTAINER | lazy { [rule_three, rule_four] }
-      Gitlab::Access::OWNER      | lazy { [rule_three, rule_four] }
-      Gitlab::Access::ADMIN      | lazy { [] }
+      Gitlab::Access::DEVELOPER  | lazy { [rule_one, rule_two, rule_three, rule_four, rule_five] }
+      Gitlab::Access::MAINTAINER | lazy { [rule_three, rule_four, rule_five] }
+      Gitlab::Access::OWNER      | lazy { [rule_three, rule_four, rule_five] }
+      Gitlab::Access::ADMIN      | lazy { [rule_five] }
     end
 
     with_them do
@@ -282,6 +270,22 @@ RSpec.describe ContainerRegistry::Protection::TagRule, type: :model, feature_cat
     with_them do
       it { is_expected.to be(expected_result) }
     end
+
+    context 'for an immutable tag rule' do
+      let_it_be(:rule) do
+        build(:container_registry_protection_tag_rule, :immutable)
+      end
+
+      it_behaves_like 'returning same result for different access levels', true
+
+      context 'when the feature container_registry_immutable_tags is disabled' do
+        before do
+          stub_feature_flags(container_registry_immutable_tags: false)
+        end
+
+        it_behaves_like 'returning same result for different access levels', false
+      end
+    end
   end
 
   describe '#delete_restricted?' do
@@ -304,10 +308,26 @@ RSpec.describe ContainerRegistry::Protection::TagRule, type: :model, feature_cat
     with_them do
       it { is_expected.to be(expected_result) }
     end
+
+    context 'for an immutable tag rule' do
+      let_it_be(:rule) do
+        build(:container_registry_protection_tag_rule, :immutable)
+      end
+
+      it_behaves_like 'returning same result for different access levels', true
+
+      context 'when the feature container_registry_immutable_tags is disabled' do
+        before do
+          stub_feature_flags(container_registry_immutable_tags: false)
+        end
+
+        it_behaves_like 'returning same result for different access levels', false
+      end
+    end
   end
 
-  describe '#mutable?' do
-    subject { rule.mutable? }
+  describe '#immutable?' do
+    subject { rule.immutable? }
 
     context 'when access levels are nil' do
       let(:rule) do
@@ -318,19 +338,19 @@ RSpec.describe ContainerRegistry::Protection::TagRule, type: :model, feature_cat
         )
       end
 
-      it { is_expected.to be(false) }
+      it { is_expected.to be(true) }
     end
 
     context 'when access levels are not nil' do
       let(:rule) do
         build(
           :container_registry_protection_tag_rule,
-          minimum_access_level_for_push: Gitlab::Access::OWNER,
-          minimum_access_level_for_delete: Gitlab::Access::MAINTAINER
+          minimum_access_level_for_push: :owner,
+          minimum_access_level_for_delete: :owner
         )
       end
 
-      it { is_expected.to be(true) }
+      it { is_expected.to be(false) }
     end
   end
 
@@ -355,6 +375,24 @@ RSpec.describe ContainerRegistry::Protection::TagRule, type: :model, feature_cat
       it { is_expected.to be(true) }
     end
 
+    context 'when the rule is immutable' do
+      let_it_be(:rule) { build(:container_registry_protection_tag_rule, :immutable, project:) }
+
+      where(:user_role, :expected_result) do
+        :developer   | false
+        :maintainer  | false
+        :owner       | true
+      end
+
+      with_them do
+        before do
+          project.send(:"add_#{user_role}", user)
+        end
+
+        it { is_expected.to be(expected_result) }
+      end
+    end
+
     context 'when the rule is mutable' do
       let_it_be(:rule) { build(:container_registry_protection_tag_rule, project:) }
 
@@ -371,22 +409,6 @@ RSpec.describe ContainerRegistry::Protection::TagRule, type: :model, feature_cat
 
         it { is_expected.to be(expected_result) }
       end
-    end
-  end
-
-  describe '#matches_tag_name?' do
-    let_it_be(:rule) { build(:container_registry_protection_tag_rule, tag_name_pattern: 'v1.*') }
-
-    subject { rule.matches_tag_name?(tag_name) }
-
-    where(:tag_name, :expected_result) do
-      'v1.0.0' | true
-      'v2.0.0' | false
-      ''       | false
-    end
-
-    with_them do
-      it { is_expected.to be(expected_result) }
     end
   end
 end

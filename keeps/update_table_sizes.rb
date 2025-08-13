@@ -17,18 +17,10 @@ module Keeps
 
     RUBOCOP_PATH = 'rubocop/rubocop-migrations.yml'
 
-    def each_identified_change
+    def each_change
       return unless tables_to_update.any?
 
-      change = ::Gitlab::Housekeeper::Change.new
-      change.identifiers = change_identifiers
-      change.context = { tables_to_update: tables_to_update }
-      yield(change)
-    end
-
-    def make_change!(change)
-      tables_to_update = change.context[:tables_to_update]
-      build_change_details(change, tables_to_update.keys)
+      change = build_change(tables_to_update.keys)
       change.changed_files = []
 
       tables_to_update.each do |table_name, classification|
@@ -38,7 +30,7 @@ module Keeps
       update_rubocop_migrations_file(tables_to_update)
       change.changed_files << RUBOCOP_PATH
 
-      change
+      yield(change)
     end
 
     private
@@ -62,7 +54,9 @@ module Keeps
     strong_memoize_attr :table_sizes
 
     def table_has_data?(table_name)
-      postgres_ai.table_has_data?(table_name)
+      result = postgres_ai.table_has_data?(table_name)
+
+      Gitlab::Utils.to_boolean(result.first.fetch('exists'))
     end
 
     def fetch_table_classification(table_name)
@@ -90,21 +84,24 @@ module Keeps
     end
     strong_memoize_attr :tables_to_update
 
-    def build_change_details(change, table_names)
+    def build_change(table_names)
+      change = ::Gitlab::Housekeeper::Change.new
       change.title = "Update table_size database dictionary entries".truncate(70, omission: '')
+      change.identifiers = change_identifiers
       change.changelog_type = 'added'
       change.labels = labels
       change.reviewers = reviewer('maintainer::database')
 
       change.description = <<~MARKDOWN
-      Updates database dictionary entries for `#{table_names.join(', ')}`.
+      Updates database dictionary entries for `#{table_names.join(', ')}`
 
-      The classification of table size changed as defined in the [database dictionary](https://docs.gitlab.com/development/database/database_dictionary/#schema).
+      You can read more about our process to classify table size in
+      https://docs.gitlab.com/ee/development/database/large_tables_limitations.html.
 
-      Read more about our process to classify table size in our [documentation](https://docs.gitlab.com/ee/development/database/large_tables_limitations.html).
-
-      Verify this MR by inspecting the `postgres_table_sizes` view for each affected table.
+      Verify this MR as it was automatically created by `gitlab-housekeeper`.
       MARKDOWN
+
+      change
     end
 
     def update_dictionary_file(table_name, size)

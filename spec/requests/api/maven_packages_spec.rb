@@ -10,7 +10,7 @@ RSpec.describe API::MavenPackages, feature_category: :package_registry do
 
   let_it_be_with_refind(:package_settings) { create(:namespace_package_setting, :group) }
   let_it_be_with_refind(:group) { package_settings.namespace }
-  let_it_be(:user) { create(:user, organization: group.organization) }
+  let_it_be(:user) { create(:user) }
   let_it_be(:project, reload: true) { create(:project, :public, namespace: group, developers: user) }
   let_it_be(:package, reload: true) { create(:maven_package, project: project, name: project.full_path) }
   let_it_be(:maven_metadatum, reload: true) { package.maven_metadatum }
@@ -18,8 +18,10 @@ RSpec.describe API::MavenPackages, feature_category: :package_registry do
   let_it_be(:jar_file) { package.package_files.with_file_name_like('%.jar').first }
   let_it_be(:personal_access_token) { create(:personal_access_token, user: user) }
   let_it_be(:job, reload: true) { create(:ci_build, user: user, status: :running, project: project) }
-  let_it_be(:deploy_token) { create(:deploy_token, read_package_registry: true, write_package_registry: true, projects: [project]) }
-  let_it_be(:deploy_token_for_group) { create(:deploy_token, :group, read_package_registry: true, write_package_registry: true, groups: [group]) }
+  let_it_be(:deploy_token) { create(:deploy_token, read_package_registry: true, write_package_registry: true) }
+  let_it_be(:project_deploy_token) { create(:project_deploy_token, deploy_token: deploy_token, project: project) }
+  let_it_be(:deploy_token_for_group) { create(:deploy_token, :group, read_package_registry: true, write_package_registry: true) }
+  let_it_be(:group_deploy_token) { create(:group_deploy_token, deploy_token: deploy_token_for_group, group: group) }
 
   let(:snowplow_gitlab_standard_context) { { project: project, namespace: project.namespace, user: user, property: 'i_package_maven_user' } }
 
@@ -175,7 +177,12 @@ RSpec.describe API::MavenPackages, feature_category: :package_registry do
         end
       end
 
-      subject { download_file(file_name: package_file.file_name, request_headers: headers) }
+      subject do
+        download_file(
+          file_name: package_file.file_name,
+          request_headers: headers
+        )
+      end
 
       if params[:valid]
         it_behaves_like 'allowing the download'
@@ -194,18 +201,15 @@ RSpec.describe API::MavenPackages, feature_category: :package_registry do
   end
 
   shared_examples 'downloads with a job token' do
-    shared_examples 'invalid download' do
-      it_behaves_like 'not allowing the download with', :unauthorized
-    end
-
-    where(:token, :sent_using, :shared_example_name) do
-      lazy { job.token } | :custom_params | 'allowing the download'
-      'not_valid'        | :custom_params | 'invalid download'
-      lazy { job.token } | :basic_auth    | 'allowing the download'
-      'not_valid'        | :basic_auth    | 'invalid download'
+    where(:valid, :sent_using) do
+      true  | :custom_params
+      false | :custom_params
+      true  | :basic_auth
+      false | :basic_auth
     end
 
     with_them do
+      let(:token) { valid ? job.token : 'not_valid' }
       let(:headers) { basic_auth_header(::Gitlab::Auth::CI_JOB_USER, token) }
       let(:params) { { job_token: token } }
 
@@ -219,7 +223,11 @@ RSpec.describe API::MavenPackages, feature_category: :package_registry do
       end
 
       context 'with a running job' do
-        it_behaves_like params[:shared_example_name]
+        if params[:valid]
+          it_behaves_like 'allowing the download'
+        else
+          it_behaves_like 'not allowing the download with', :unauthorized
+        end
       end
 
       context 'with a finished job' do
@@ -449,10 +457,7 @@ RSpec.describe API::MavenPackages, feature_category: :package_registry do
           another_user = create(:user)
           project.add_developer(another_user)
 
-          # We force the id of the deploy token and the user to be the same,
-          # which requires deleting the joining record as we cannot update
-          # the id while foreign keys reference it.
-          unauthorized_deploy_token.project_deploy_tokens.delete_all(:delete_all)
+          # We force the id of the deploy token and the user to be the same
           unauthorized_deploy_token.update!(id: another_user.id)
 
           download_file(
@@ -490,10 +495,6 @@ RSpec.describe API::MavenPackages, feature_category: :package_registry do
 
         expect(response).to have_gitlab_http_status(:forbidden)
       end
-    end
-
-    it_behaves_like 'updating personal access token last used' do
-      subject { download_file_with_token(file_name: package_file.file_name) }
     end
 
     def download_file(file_name:, params: {}, request_headers: headers, path: maven_metadatum.path)
@@ -730,8 +731,6 @@ RSpec.describe API::MavenPackages, feature_category: :package_registry do
 
         it_behaves_like 'successfully returning the file'
       end
-
-      it_behaves_like 'updating personal access token last used'
     end
 
     context 'maven metadata file' do
@@ -785,10 +784,6 @@ RSpec.describe API::MavenPackages, feature_category: :package_registry do
           subject
         end
       end
-    end
-
-    it_behaves_like 'updating personal access token last used' do
-      subject { download_file_with_token(file_name: package_file.file_name) }
     end
 
     def download_file(file_name:, params: {}, request_headers: headers, path: maven_metadatum.path, group_id: group.id)
@@ -903,10 +898,6 @@ RSpec.describe API::MavenPackages, feature_category: :package_registry do
 
     it_behaves_like 'forwarding package requests'
 
-    it_behaves_like 'updating personal access token last used' do
-      subject { download_file_with_token(file_name: package_file.file_name) }
-    end
-
     def download_file(file_name:, params: {}, request_headers: headers, path: maven_metadatum.path)
       get api("/projects/#{project.id}/packages/maven/" \
               "#{path}/#{file_name}"), params: params, headers: request_headers
@@ -978,10 +969,7 @@ RSpec.describe API::MavenPackages, feature_category: :package_registry do
       another_user = create(:user)
       project.add_developer(another_user)
 
-      # We force the id of the deploy token and the user to be the same,
-      # which requires deleting the joining record as we cannot update
-      # the id while foreign keys reference it.
-      unauthorized_deploy_token.project_deploy_tokens.delete_all(:delete_all)
+      # We force the id of the deploy token and the user to be the same
       unauthorized_deploy_token.update!(id: another_user.id)
 
       authorize_upload({}, headers.merge(Gitlab::Auth::AuthFinders::DEPLOY_TOKEN_HEADER => unauthorized_deploy_token.token))
@@ -1000,7 +988,7 @@ RSpec.describe API::MavenPackages, feature_category: :package_registry do
 
       with_them do
         it 'authorizes upload' do
-          authorize_upload({}, headers.merge(basic_auth_header(username, password)))
+          authorize_upload({}, headers.merge(headers.merge(basic_auth_header(username, password))))
 
           expect(response).to have_gitlab_http_status(:ok)
         end
@@ -1080,10 +1068,6 @@ RSpec.describe API::MavenPackages, feature_category: :package_registry do
           it_behaves_like params[:shared_examples_name]
         end
       end
-    end
-
-    it_behaves_like 'updating personal access token last used' do
-      subject { authorize_upload_with_token }
     end
 
     def authorize_upload(params = {}, request_headers = headers)
@@ -1182,7 +1166,7 @@ RSpec.describe API::MavenPackages, feature_category: :package_registry do
       it 'creates package and stores package file' do
         expect_use_primary
 
-        expect { upload_file_with_token(params: params) }.to change { ::Packages::Maven::Package.for_projects(project).count }.by(1)
+        expect { upload_file_with_token(params: params) }.to change { project.packages.count }.by(1)
           .and change { Packages::Maven::Metadatum.count }.by(1)
           .and change { Packages::PackageFile.count }.by(1)
 
@@ -1213,13 +1197,10 @@ RSpec.describe API::MavenPackages, feature_category: :package_registry do
       it 'rejects uploads by a unauthorized deploy token with same id as a user with access' do
         unauthorized_deploy_token = create(:deploy_token, read_package_registry: true, write_package_registry: true)
 
-        another_user = create(:user, id: unauthorized_deploy_token.id)
+        another_user = create(:user)
         project.add_developer(another_user)
 
-        # We force the id of the deploy token and the user to be the same,
-        # which requires deleting the joining record as we cannot update
-        # the id while foreign keys reference it.
-        unauthorized_deploy_token.project_deploy_tokens.delete_all(:delete_all)
+        # We force the id of the deploy token and the user to be the same
         unauthorized_deploy_token.update!(id: another_user.id)
 
         upload_file(
@@ -1250,7 +1231,7 @@ RSpec.describe API::MavenPackages, feature_category: :package_registry do
         let(:file_name) { 'a' * (Packages::Maven::FindOrCreatePackageService::MAX_FILE_NAME_LENGTH + 1) }
 
         it 'rejects request' do
-          expect { upload_file_with_token(params: params, file_name: file_name) }.not_to change { ::Packages::Maven::Package.for_projects(project).count }
+          expect { upload_file_with_token(params: params, file_name: file_name) }.not_to change { project.packages.count }
 
           expect(response).to have_gitlab_http_status(:bad_request)
           expect(json_response['message']).to include('File name is too long')
@@ -1261,7 +1242,7 @@ RSpec.describe API::MavenPackages, feature_category: :package_registry do
         let(:version) { '$%123' }
 
         it 'rejects request' do
-          expect { upload_file_with_token(params: params) }.not_to change { ::Packages::Maven::Package.for_projects(project).count }
+          expect { upload_file_with_token(params: params) }.not_to change { project.packages.count }
 
           expect(response).to have_gitlab_http_status(:bad_request)
           expect(json_response['message']).to include('Validation failed')
@@ -1466,8 +1447,6 @@ RSpec.describe API::MavenPackages, feature_category: :package_registry do
           end
         end
       end
-
-      it_behaves_like 'updating personal access token last used'
     end
 
     def upload_file(params: {}, request_headers: headers, file_extension: 'jar', file_name: 'my-app-1.0-20180724.124855-1')

@@ -8,6 +8,14 @@ description: Npm package metadata
 introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/73639
 milestone: '14.5'
 gitlab_schema: gitlab_main_cell
-sharding_key:
-  project_id: projects
+desired_sharding_key:
+  project_id:
+    references: projects
+    backfill_via:
+      parent:
+        foreign_key: package_id
+        table: packages_packages
+        sharding_key: project_id
+        belongs_to: package
+desired_sharding_key_migration_job_name: BackfillPackagesNpmMetadataProjectId
 table_size: small

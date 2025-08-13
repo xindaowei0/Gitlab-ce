@@ -24,9 +24,11 @@ module WorkItems
       end
 
       def linkable_issuables(work_items)
-        @linkable_issuables ||= work_items.select do |work_item|
-          can_add_to_parent?(issuable, work_item) && linkable?(work_item)
-        end
+        @linkable_issuables ||= if can_add_to_parent?(issuable)
+                                  work_items.select { |work_item| linkable?(work_item) }
+                                else
+                                  []
+                                end
       end
 
       def linkable?(work_item)
@@ -38,7 +40,7 @@ module WorkItems
       end
 
       # Overriden in EE
-      def can_add_to_parent?(parent_work_item, _child_work_item = nil)
+      def can_add_to_parent?(parent_work_item)
         can_admin_link?(parent_work_item)
       end
 
@@ -51,11 +53,7 @@ module WorkItems
           })
         end
 
-        return if events.blank?
-
-        issuable.run_after_commit_or_now do
-          Gitlab::EventStore.publish_group(events)
-        end
+        Gitlab::EventStore.publish_group(events) if events.any?
       end
 
       override :previous_related_issuables

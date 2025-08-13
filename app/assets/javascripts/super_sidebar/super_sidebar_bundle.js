@@ -1,8 +1,9 @@
 import Vue from 'vue';
-import { GlToast } from '@gitlab/ui';
+import { GlBreadcrumb, GlToast } from '@gitlab/ui';
 import VueApollo from 'vue-apollo';
-import { getApolloProvider } from '~/issues/list/issue_client';
 import { convertObjectPropsToCamelCase, parseBoolean } from '~/lib/utils/common_utils';
+import { apolloProvider } from '~/graphql_shared/issuable_client';
+import { staticBreadcrumbs } from '~/lib/utils/breadcrumbs';
 import { JS_TOGGLE_EXPAND_CLASS, CONTEXT_NAMESPACE_GROUPS } from './constants';
 import createStore from './components/global_search/store';
 import {
@@ -10,10 +11,8 @@ import {
   initSuperSidebarCollapsedState,
 } from './super_sidebar_collapsed_state_manager';
 import SuperSidebar from './components/super_sidebar.vue';
-import SuperTopbar from './components/super_topbar.vue';
 import SuperSidebarToggle from './components/super_sidebar_toggle.vue';
-
-export { initPageBreadcrumbs } from './super_sidebar_breadcrumbs';
+import AdvancedSearchModal from './components/global_search/components/global_search_header_app.vue';
 
 Vue.use(GlToast);
 Vue.use(VueApollo);
@@ -95,7 +94,7 @@ export const getSuperSidebarData = () => {
   };
 };
 
-export const initSuperSidebar = async ({
+export const initSuperSidebar = ({
   el,
   rootPath,
   currentPath,
@@ -126,7 +125,7 @@ export const initSuperSidebar = async ({
   return new Vue({
     el,
     name: 'SuperSidebarRoot',
-    apolloProvider: await getApolloProvider(),
+    apolloProvider,
     provide: {
       rootPath,
       currentPath,
@@ -198,19 +197,32 @@ export const initSuperSidebarToggle = () => {
   });
 };
 
-/**
- * This init function duplicates the args of `initSuperSidebar` for now.
- * TODO: When we clean up the `global_topbar` feature flag, we should remove the unused args from
- * both functions.
- */
-export const initSuperTopbar = async ({
+export function initPageBreadcrumbs() {
+  const el = document.querySelector('#js-vue-page-breadcrumbs');
+  if (!el) return false;
+  const { breadcrumbsJson } = el.dataset;
+
+  staticBreadcrumbs.items = JSON.parse(breadcrumbsJson);
+
+  return new Vue({
+    el,
+    name: 'SuperSidebarBreadcrumbs',
+    render(h) {
+      return h(GlBreadcrumb, {
+        props: staticBreadcrumbs,
+      });
+    },
+  });
+}
+
+export function initAdvancedSearchModal({
   rootPath,
+  isSaas,
   sidebarData,
   searchPath,
   issuesPath,
   mrPath,
   autocompletePath,
-  settingsPath,
   searchContext,
   projectsPath,
   groupsPath,
@@ -219,29 +231,30 @@ export const initSuperTopbar = async ({
   commandPaletteCommands,
   commandPaletteLinks,
   contextSwitcherLinks,
-  isImpersonating,
-}) => {
-  const el = document.querySelector('.js-super-topbar');
+  isGroup,
+}) {
+  const el = document.querySelector('#js-advanced-search-modal');
+
   if (!el) return false;
 
   return new Vue({
     el,
-    apolloProvider: await getApolloProvider(),
+    name: 'SuperSidebarRoot',
+    apolloProvider,
     provide: {
       rootPath,
-      isImpersonating,
-
       commandPaletteCommands,
       commandPaletteLinks,
       contextSwitcherLinks,
       autocompletePath,
-      settingsPath,
       searchContext,
       projectFilesPath,
       projectBlobPath,
       projectsPath,
       groupsPath,
-      groupPath: groupsPath,
+      fullPath: sidebarData.work_items?.full_path,
+      isGroup,
+      isSaas: parseBoolean(isSaas),
     },
     store: createStore({
       searchPath,
@@ -252,11 +265,7 @@ export const initSuperTopbar = async ({
       search: '',
     }),
     render(h) {
-      return h(SuperTopbar, {
-        props: {
-          sidebarData,
-        },
-      });
+      return h(AdvancedSearchModal);
     },
   });
-};
+}

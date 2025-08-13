@@ -9,6 +9,29 @@ export default {
   name: 'ProjectsList',
   components: { ProjectsListItem },
   props: {
+    /**
+     * Expected format:
+     *
+     * {
+     *   id: number | string;
+     *   name: string;
+     *   webUrl: string;
+     *   topics: string[];
+     *   forksCount?: number;
+     *   avatarUrl: string | null;
+     *   starCount: number;
+     *   visibility: string;
+     *   issuesAccessLevel: string;
+     *   forkingAccessLevel: string;
+     *   openIssuesCount: number;
+     *   permissions: {
+     *     projectAccess: { accessLevel: 50 };
+     *   };
+     *   descriptionHtml: string;
+     *   updatedAt: string;
+     *   createdAt: string;
+     * }[]
+     */
     items: {
       type: Array,
       required: true,
@@ -45,11 +68,6 @@ export default {
       :list-item-class="listItemClass"
       :timestamp-type="timestampType"
       @refetch="$emit('refetch')"
-      @hover-visibility="$emit('hover-visibility', $event)"
-      @hover-stat="$emit('hover-stat', $event)"
-      @click-stat="$emit('click-stat', $event)"
-      @click-avatar="$emit('click-avatar')"
-      @click-topic="$emit('click-topic')"
     />
   </ul>
 </template>

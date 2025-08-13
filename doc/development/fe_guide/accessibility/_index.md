@@ -1,7 +1,7 @@
 ---
 stage: none
 group: unassigned
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Accessibility
 ---
 
@@ -27,8 +27,8 @@ It enables the linter to analyze some of the Pajamas components by mapping them 
 Uncover accessibility problems and ensure that your features stay accessible over time by
 [implementing automated A11Y tests](automated_testing.md).
 
-- [Accessibility Storybook tests](storybook_tests.md)
-- [Accessibility feature tests](feature_tests.md)
+- [When to add accessibility tests](automated_testing.md#when-to-add-accessibility-tests)
+- [How to add accessibility tests](automated_testing.md#how-to-add-accessibility-tests)
 
 ## Accessibility best practices
 

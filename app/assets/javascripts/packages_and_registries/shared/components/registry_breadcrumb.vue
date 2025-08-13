@@ -1,6 +1,6 @@
 <script>
 // We are using gl-breadcrumb only at the last child of the handwritten breadcrumb
-// until this gitlab-ui issue is resolved: https://gitlab.com/gitlab-org/gitlab-ui/-/issues/1079 [CLOSED]
+// until this gitlab-ui issue is resolved: https://gitlab.com/gitlab-org/gitlab-ui/-/issues/1079
 //
 // See the CSS workaround in app/assets/stylesheets/pages/registry.scss when this file is changed.
 import { GlBreadcrumb } from '@gitlab/ui';
@@ -8,12 +8,6 @@ import { GlBreadcrumb } from '@gitlab/ui';
 export default {
   components: {
     GlBreadcrumb,
-  },
-  props: {
-    staticBreadcrumbs: {
-      type: Array,
-      required: true,
-    },
   },
   computed: {
     rootRoute() {
@@ -26,14 +20,13 @@ export default {
       return this.$route.name === this.rootRoute.name;
     },
     detailsRouteName() {
-      return `${this.$route.params?.id}`;
+      return this.detailsRoute.meta.nameGenerator();
     },
     isLoaded() {
       return this.isRootRoute || this.detailsRouteName;
     },
     allCrumbs() {
       const crumbs = [
-        ...this.staticBreadcrumbs,
         {
           text: this.rootRoute.meta.nameGenerator(),
           to: this.rootRoute.path,
@@ -42,7 +35,7 @@ export default {
       if (!this.isRootRoute) {
         crumbs.push({
           text: this.detailsRouteName,
-          href: this.detailsRoute.path,
+          href: this.detailsRoute.meta.path,
         });
       }
       return crumbs;
