@@ -11,10 +11,6 @@ module Resolvers
       required: false,
       default_value: MembersFinder::DEFAULT_RELATIONS
 
-    argument :access_levels, [Types::AccessLevelEnum],
-      description: 'Filter members by the given access levels.',
-      required: false
-
     private
 
     def finder_class

@@ -52,6 +52,10 @@ export GRAPHQL_SCHEMA_PACKAGE="graphql-schema.tar.gz"
 export GRAPHQL_SCHEMA_PATH="tmp/tests/graphql/"
 export GRAPHQL_SCHEMA_PACKAGE_URL="${API_PACKAGES_BASE_URL}/graphql-schema/master/${GRAPHQL_SCHEMA_PACKAGE}"
 
+# Assets constants
+export GITLAB_ASSETS_PATHS_LIST="cached-assets-hash.txt app/assets/javascripts/locale/**/app.js public/assets/"
+export GITLAB_ASSETS_PACKAGE_VERSION="v2" # bump this version each time GITLAB_ASSETS_PATHS_LIST is changed
+
 export GITLAB_EDITION="ee"
 if [[ "${FOSS_ONLY:-no}" = "1" ]] || [[ "${CI_PROJECT_NAME}" = "gitlab-foss" ]]; then
   export GITLAB_EDITION="foss"
@@ -60,6 +64,10 @@ fi
 if [[ "${CI_SERVER_HOST}" = "jihulab.com" ]]; then
   export GITLAB_EDITION="jh"
 fi
+
+export GITLAB_ASSETS_HASH="${GITLAB_ASSETS_HASH:-"NO_HASH"}"
+export GITLAB_ASSETS_PACKAGE="assets-${NODE_ENV}-${GITLAB_EDITION}-${GITLAB_ASSETS_HASH}-${GITLAB_ASSETS_PACKAGE_VERSION}.tar.gz"
+export GITLAB_ASSETS_PACKAGE_URL="${API_PACKAGES_BASE_URL}/assets/${NODE_ENV}-${GITLAB_EDITION}-${GITLAB_ASSETS_HASH}/${GITLAB_ASSETS_PACKAGE}"
 
 # Fixtures constants
 export FIXTURES_PATH="tmp/tests/frontend/**/*"
@@ -98,6 +106,23 @@ function strip_executable_binaries() {
   local path="$1"
 
   find "$path" -executable -type f ! -size 0 -print0 | xargs -0 grep -IL . | xargs strip || true
+}
+
+# Assets functions
+function gitlab_assets_archive_doesnt_exist() {
+  archive_doesnt_exist "${GITLAB_ASSETS_PACKAGE_URL}"
+}
+
+function download_and_extract_gitlab_assets() {
+  read_curl_package "${GITLAB_ASSETS_PACKAGE_URL}" | extract_package
+}
+
+function create_gitlab_assets_package() {
+  create_package "${GITLAB_ASSETS_PACKAGE}" "${GITLAB_ASSETS_PATHS_LIST}"
+}
+
+function upload_gitlab_assets_package() {
+  upload_package "${GITLAB_ASSETS_PACKAGE}" "${GITLAB_ASSETS_PACKAGE_URL}"
 }
 
 # Fixtures functions
@@ -207,62 +232,7 @@ export FINGERPRINTS_PACKAGE_URL="${API_PACKAGES_BASE_URL}/auto-explain-logs/mast
 
 function extract_and_upload_fingerprints() {
   echo "Extracting SQL query fingerprints from ${RSPEC_AUTO_EXPLAIN_LOG_PATH}"
-  ruby scripts/sql_fingerprint_extractor.rb "${RSPEC_AUTO_EXPLAIN_LOG_PATH}" "${FINGERPRINTS_FILE}.new"
-
-  # Check if any new fingerprints were found
-  new_count=$(wc -l < "${FINGERPRINTS_FILE}.new")
-  if [ "$new_count" -eq 0 ]; then
-    echo "No fingerprints found in current run, exiting early"
-    rm "${FINGERPRINTS_FILE}.new"
-    return 0
-  fi
-
-  echo "Found ${new_count} fingerprints in current run"
-
-  # Attempt to download the previous package directly
-  echo "Attempting to download previous fingerprints package..."
-  if curl -s -f "${FINGERPRINTS_PACKAGE_URL}" -o latest_fingerprints.tar.gz; then
-    echo "Previous fingerprints package downloaded successfully"
-
-    # Extract the package
-    mkdir -p temp_fingerprints
-    if tar -xzf latest_fingerprints.tar.gz -C temp_fingerprints; then
-
-      if [ -f "temp_fingerprints/${FINGERPRINTS_FILE}" ]; then
-        echo "Merging with existing fingerprints..."
-        # Combine both files and remove duplicates
-        cat "temp_fingerprints/${FINGERPRINTS_FILE}" "${FINGERPRINTS_FILE}.new" | sort | uniq > "${FINGERPRINTS_FILE}"
-
-        # Count and report stats
-        old_count=$(wc -l < "temp_fingerprints/${FINGERPRINTS_FILE}")
-        new_total=$(wc -l < "${FINGERPRINTS_FILE}")
-        added_count=$((new_total - old_count))
-
-        if [ "$added_count" -eq 0 ]; then
-          echo "No new unique fingerprints found, exiting early"
-          rm -rf temp_fingerprints latest_fingerprints.tar.gz "${FINGERPRINTS_FILE}.new" "${FINGERPRINTS_FILE}"
-          return 0
-        fi
-
-        echo "Previous fingerprints: ${old_count}"
-        echo "Newly added fingerprints: ${added_count}"
-        echo "Total unique fingerprints: ${new_total}"
-      else
-        echo "No fingerprints file found in package, using new ones only"
-        mv "${FINGERPRINTS_FILE}.new" "${FINGERPRINTS_FILE}"
-      fi
-    else
-      echo "Failed to extract package, using new fingerprints only"
-      mv "${FINGERPRINTS_FILE}.new" "${FINGERPRINTS_FILE}"
-    fi
-
-    # Clean up
-    rm -rf temp_fingerprints latest_fingerprints.tar.gz
-  else
-    echo "No previous fingerprints package found or unable to download, using new fingerprints only"
-    mv "${FINGERPRINTS_FILE}.new" "${FINGERPRINTS_FILE}"
-  fi
-
+  ruby scripts/extract_fingerprints "${RSPEC_AUTO_EXPLAIN_LOG_PATH}" "${FINGERPRINTS_FILE}"
   create_package "${FINGERPRINTS_PACKAGE}" "${FINGERPRINTS_FILE}"
   upload_package "${FINGERPRINTS_PACKAGE}" "${FINGERPRINTS_PACKAGE_URL}"
 }

@@ -74,7 +74,11 @@ start-review-app-pipeline:
   resource_group: review/${CI_COMMIT_REF_SLUG}${SCHEDULE_TYPE}  # CI_ENVIRONMENT_SLUG is not available here and we want this to be the same as the environment
   stage: review
   needs:
-    - job: compile-production-assets
+    - job: rails-production-server-boot-puma-example
+      optional: true
+    - job: rails-production-server-boot-puma-cng
+      optional: true
+    - job: build-assets-image
       artifacts: false
   # We do not want to have ALL global variables passed as trigger variables,
   # as they cannot be overridden. See this issue for more context:

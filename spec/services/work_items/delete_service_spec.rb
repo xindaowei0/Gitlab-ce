@@ -31,7 +31,7 @@ RSpec.describe WorkItems::DeleteService, feature_category: :team_planning do
           .to publish_event(::WorkItems::WorkItemDeletedEvent).with({
             id: work_item.id,
             namespace_id: work_item.namespace_id,
-            previous_work_item_parent_id: work_item.work_item_parent&.id
+            work_item_parent_id: work_item.work_item_parent&.id
           }.tap(&:compact_blank!))
       end
     end
@@ -76,7 +76,7 @@ RSpec.describe WorkItems::DeleteService, feature_category: :team_planning do
     context 'when user is planner' do
       let(:user) { planner }
 
-      it_behaves_like 'fails to delete work item'
+      it_behaves_like 'deletes work item'
 
       context 'with incident type' do
         let(:work_item) { incident }

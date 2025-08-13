@@ -42,7 +42,7 @@ module Ci
     end.freeze
     LIVE_STORES = %i[redis redis_trace_chunks].freeze
 
-    enum :data_store, DATA_STORES
+    enum data_store: DATA_STORES
 
     scope :live, -> { where(data_store: LIVE_STORES) }
     scope :persisted, -> { where.not(data_store: LIVE_STORES).order(:chunk_index) }
@@ -257,13 +257,7 @@ module Ci
       #
       # TODO consider using callbacks and state machine to remove old data
       #
-      saved = unsafe_set_data!(current_data)
-
-      # We've seen save! fail silently so don't delete the redis data to allow
-      # a self-heal to happen automatically the next run, raise to re-try
-      if Feature.enabled?(:self_heal_build_trace_chunk_flushing, build.project) && !saved
-        raise FailedToPersistDataError, 'Check PG logs'
-      end
+      unsafe_set_data!(current_data)
 
       old_store_class.delete_data(self)
     end

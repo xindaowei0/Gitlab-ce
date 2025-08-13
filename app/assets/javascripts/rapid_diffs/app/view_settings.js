@@ -3,8 +3,8 @@ import { mapState, mapActions } from 'pinia';
 import { parseBoolean } from '~/lib/utils/common_utils';
 import { useDiffsView } from '~/rapid_diffs/stores/diffs_view';
 import DiffAppControls from '~/diffs/components/diff_app_controls.vue';
-import { DiffFile } from '~/rapid_diffs/web_components/diff_file';
-import { COLLAPSE_FILE, EXPAND_FILE } from '~/rapid_diffs/adapter_events';
+import { DiffFile } from '~/rapid_diffs/diff_file';
+import { COLLAPSE_FILE, EXPAND_FILE } from '~/rapid_diffs/events';
 import { useDiffsList } from '~/rapid_diffs/stores/diffs_list';
 
 const collapseAllFiles = () => {
@@ -39,12 +39,10 @@ const initSettingsApp = (el, pinia) => {
           showWhitespace: this.showWhitespace,
           diffViewType: this.viewType,
           viewDiffsFileByFile: this.singleFileMode,
-          fileByFileSupported: false,
           isLoading: this.isLoading,
           addedLines: this.diffsStats?.addedLines,
           removedLines: this.diffsStats?.removedLines,
           diffsCount: this.diffsStats?.diffsCount,
-          hideOnNarrowScreen: false,
         },
         on: {
           updateDiffViewType: this.updateViewType,
@@ -57,12 +55,14 @@ const initSettingsApp = (el, pinia) => {
   });
 };
 
-export const initViewSettings = ({ pinia, target, appData }) => {
-  const { showWhitespace, diffViewType, updateUserEndpoint } = appData;
+export const initViewSettings = ({ pinia, streamUrl }) => {
+  const target = document.querySelector('[data-view-settings]');
+  const { showWhitespace, diffViewType, updateUserEndpoint } = target.dataset;
   useDiffsView(pinia).$patch({
     showWhitespace: parseBoolean(showWhitespace),
     viewType: diffViewType,
     updateUserEndpoint,
+    streamUrl,
   });
   useDiffsList(pinia).fillInLoadedFiles();
   return initSettingsApp(target, pinia);

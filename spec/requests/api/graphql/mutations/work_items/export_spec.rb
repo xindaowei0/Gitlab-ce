@@ -11,8 +11,8 @@ RSpec.describe 'Export work items', feature_category: :team_planning do
   let_it_be(:work_item) { create(:work_item, project: project) }
 
   let(:input) { { 'projectPath' => project.full_path } }
-  let(:mutation) { graphql_mutation(:workItemsCsvExport, input) }
-  let(:mutation_response) { graphql_mutation_response(:work_items_csv_export) }
+  let(:mutation) { graphql_mutation(:workItemExport, input) }
+  let(:mutation_response) { graphql_mutation_response(:work_item_export) }
 
   context 'when user is not allowed to export work items' do
     let(:current_user) { guest }
@@ -20,15 +20,15 @@ RSpec.describe 'Export work items', feature_category: :team_planning do
     it_behaves_like 'a mutation that returns a top-level access error'
   end
 
-  context 'when work_items_project_issues_list feature flag is disabled' do
+  context 'when import_export_work_items_csv feature flag is disabled' do
     let(:current_user) { reporter }
 
     before do
-      stub_feature_flags(work_items_project_issues_list: false)
+      stub_feature_flags(import_export_work_items_csv: false)
     end
 
     it_behaves_like 'a mutation that returns top-level errors',
-      errors: ['`work_items_project_issues_list` feature flag is disabled.']
+      errors: ['`import_export_work_items_csv` feature flag is disabled.']
   end
 
   context 'when user has permissions to export work items' do
@@ -47,7 +47,7 @@ RSpec.describe 'Export work items', feature_category: :team_planning do
 
     it 'schedules export job with given arguments', :aggregate_failures do
       expected_arguments = {
-        selected_fields: ['title', 'description', 'author', 'type', 'author username', 'created at'],
+        selected_fields: ['title', 'description', 'author', 'type', 'author username', 'created_at'],
         author_username: 'admin',
         iids: [work_item.iid.to_s],
         state: 'opened',

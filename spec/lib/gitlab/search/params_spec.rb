@@ -40,32 +40,32 @@ RSpec.describe Gitlab::Search::Params, feature_category: :global_search do
   end
 
   describe '#slice' do
-    let(:controller_params) { ActionController::Parameters.new(group_id: 123, search: search, exclude_forks: true) }
+    let(:controller_params) { ActionController::Parameters.new(group_id: 123, search: search, include_forked: true) }
     let(:params) { described_class.new(controller_params) }
 
     it 'returns a new params object with only the specified keys' do
-      sliced = params.slice(:exclude_forks, :group_id, :project_id)
+      sliced = params.slice(:include_forked, :group_id, :project_id)
 
       expect(sliced).to be_a(Hash)
-      expect(sliced[:exclude_forks]).to be(true)
+      expect(sliced[:include_forked]).to be(true)
       expect(sliced[:group_id]).to eq(123)
       expect(sliced[:project_id]).to be_nil
     end
 
     it 'works with string keys' do
-      sliced = params.slice('exclude_forks', 'group_id', 'project_id')
+      sliced = params.slice('include_forked', 'group_id', 'project_id')
 
       expect(sliced).to be_a(Hash)
-      expect(sliced['exclude_forks']).to be(true)
+      expect(sliced['include_forked']).to be(true)
       expect(sliced['group_id']).to eq(123)
       expect(sliced['project_id']).to be_nil
     end
 
     it 'handles mixed string and symbol keys' do
-      sliced = params.slice(:exclude_forks, 'group_id')
+      sliced = params.slice(:include_forked, 'group_id')
 
       expect(sliced).to be_a(Hash)
-      expect(sliced[:exclude_forks]).to be(true)
+      expect(sliced[:include_forked]).to be(true)
       expect(sliced[:group_id]).to eq(123)
       expect(sliced[:project_id]).to be_nil
     end
@@ -120,6 +120,22 @@ RSpec.describe Gitlab::Search::Params, feature_category: :global_search do
       let(:search) { 'a' * (::Gitlab::Search::Params::SEARCH_CHAR_LIMIT + 1) }
 
       it { is_expected.not_to be_valid }
+    end
+  end
+
+  describe '#valid?' do
+    context 'when detect_abuse is disabled' do
+      let(:detect_abuse) { false }
+
+      it 'does NOT validate AbuseDetector' do
+        expect(Gitlab::Search::AbuseDetection).not_to receive(:new)
+        search_params.valid?
+      end
+    end
+
+    it 'validates AbuseDetector on validation' do
+      expect(Gitlab::Search::AbuseDetection).to receive(:new).at_least(:once).and_call_original
+      search_params.valid?
     end
   end
 
@@ -198,16 +214,38 @@ RSpec.describe Gitlab::Search::Params, feature_category: :global_search do
       end
     end
 
-    described_class::BOOLEAN_PARAMS.each do |boolean_param|
-      describe "for #{boolean_param}" do
-        let(:params) { ActionController::Parameters.new(group_id: 123, search: search, boolean_param => input) }
+    describe 'for confidential' do
+      let(:params) { ActionController::Parameters.new(group_id: 123, search: search, confidential: input) }
 
-        include_context 'with inputs'
+      include_context 'with inputs'
 
-        with_them do
-          it 'transforms param' do
-            expect(search_params[boolean_param]).to eq(expected)
-          end
+      with_them do
+        it 'transforms param' do
+          expect(search_params[:confidential]).to eq(expected)
+        end
+      end
+    end
+
+    describe 'for include_archived' do
+      let(:params) { ActionController::Parameters.new(group_id: 123, search: search, include_archived: input) }
+
+      include_context 'with inputs'
+
+      with_them do
+        it 'transforms param' do
+          expect(search_params[:include_archived]).to eq(expected)
+        end
+      end
+    end
+
+    describe 'for include_forked' do
+      let(:params) { ActionController::Parameters.new(group_id: 123, search: search, include_forked: input) }
+
+      include_context 'with inputs'
+
+      with_them do
+        it 'transforms param' do
+          expect(search_params[:include_forked]).to eq(expected)
         end
       end
     end

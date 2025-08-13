@@ -765,15 +765,18 @@ RSpec.describe Gitlab::Auth::AuthFinders, feature_category: :system_access do
     end
 
     context 'with composite identity', :request_store do
-      let_it_be(:user) { create(:user, :service_account, composite_identity_enforced: true) }
+      let_it_be(:user) { create(:user, username: 'user-with-composite-identity') }
 
       before do
+        allow_any_instance_of(::User).to receive(:composite_identity_enforced) do |user|
+          user.username == 'user-with-composite-identity'
+        end
+
         set_bearer_token(oauth_access_token.plaintext_token)
       end
 
       context 'when scoped user is specified' do
-        let(:scoped_user) { create(:user) }
-        let(:scopes) { "user:#{scoped_user.id}" }
+        let(:scopes) { "user:#{user.id}" }
 
         context 'when linking composite identitiy succeeds' do
           it 'returns the oauth token' do
@@ -1322,21 +1325,29 @@ RSpec.describe Gitlab::Auth::AuthFinders, feature_category: :system_access do
     context 'when route_setting allows cluster agent token' do
       let(:route_authentication_setting) { { cluster_agent_token_allowed: true } }
 
-      context 'Gitlab-Agent-Api-Request header is empty' do
+      context 'Authorization header is empty' do
         it { is_expected.to be_nil }
       end
 
-      context 'Gitlab-Agent-Api-Request header does not matches the agent token' do
+      context 'Authorization header is incorrect' do
         before do
-          request.headers['Gitlab-Agent-Api-Request'] = 'ABCD'
+          request.headers['Authorization'] = 'Bearer ABCD'
         end
 
         it { is_expected.to be_nil }
       end
 
-      context 'Gitlab-Agent-Api-Request header matches agent token' do
+      context 'Authorization header is malformed' do
         before do
-          request.headers['Gitlab-Agent-Api-Request'] = agent_token.token
+          request.headers['Authorization'] = 'Bearer'
+        end
+
+        it { is_expected.to be_nil }
+      end
+
+      context 'Authorization header matches agent token' do
+        before do
+          request.headers['Authorization'] = "Bearer #{agent_token.token}"
         end
 
         it { is_expected.to eq(agent_token) }
@@ -1347,6 +1358,32 @@ RSpec.describe Gitlab::Auth::AuthFinders, feature_category: :system_access do
           end
 
           it { is_expected.to be_nil }
+        end
+      end
+
+      context 'when using Gitlab-Agentk-Api-Request header' do
+        context 'when the token is incorrect' do
+          before do
+            request.headers['Gitlab-Agentk-Api-Request'] = 'ABCD'
+          end
+
+          it { is_expected.to be_nil }
+        end
+
+        context 'when the token is correct' do
+          before do
+            request.headers['Gitlab-Agentk-Api-Request'] = agent_token.token
+          end
+
+          it { is_expected.to eq(agent_token) }
+
+          context 'when the token has been revoked' do
+            before do
+              agent_token.revoked!
+            end
+
+            it { is_expected.to be_nil }
+          end
         end
       end
     end

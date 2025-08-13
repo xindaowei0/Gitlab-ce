@@ -34,15 +34,13 @@ describe('WorkItemAwardEmoji component', () => {
   let mockApolloProvider;
 
   const mutationErrorMessage = 'Failed to update the award';
-  const newCustomEmojiPath = '/groups/gitlab-org/-/custom_emoji/new';
 
-  const workItemQueryResponse = workItemByIidResponseFactory({ newCustomEmojiPath });
+  const workItemQueryResponse = workItemByIidResponseFactory();
   const mockWorkItem = workItemQueryResponse.data.workspace.workItem;
 
   const awardEmojiQuerySuccessHandler = jest.fn().mockResolvedValue(workItemQueryResponse);
   const awardEmojiQueryEmptyHandler = jest.fn().mockResolvedValue(
     workItemByIidResponseFactory({
-      newCustomEmojiPath,
       awardEmoji: {
         ...mockAwardsWidget,
         nodes: [],
@@ -51,7 +49,6 @@ describe('WorkItemAwardEmoji component', () => {
   );
   const awardEmojiQueryThumbsUpHandler = jest.fn().mockResolvedValue(
     workItemByIidResponseFactory({
-      newCustomEmojiPath,
       awardEmoji: {
         ...mockAwardsWidget,
         nodes: [mockAwardEmojiThumbsUp],
@@ -81,9 +78,9 @@ describe('WorkItemAwardEmoji component', () => {
   };
 
   const createComponent = ({
-    props = {},
     awardEmojiQueryHandler = awardEmojiQuerySuccessHandler,
     awardEmojiMutationHandler = awardEmojiAddSuccessHandler,
+    workItemIid = '1',
   } = {}) => {
     mockApolloProvider = createMockApollo(
       [
@@ -112,9 +109,7 @@ describe('WorkItemAwardEmoji component', () => {
       propsData: {
         workItemId: 'gid://gitlab/WorkItem/1',
         workItemFullpath: 'test-project-path',
-        workItemIid: '1',
-        workItemArchived: false,
-        ...props,
+        workItemIid,
       },
     });
   };
@@ -140,7 +135,6 @@ describe('WorkItemAwardEmoji component', () => {
 
     expect(findAwardsList().exists()).toBe(true);
     expect(findAwardsList().props()).toEqual({
-      customEmojiPath: newCustomEmojiPath,
       canAwardEmoji: true,
       currentUserId: 5,
       defaultAwards: [EMOJI_THUMBS_UP, EMOJI_THUMBS_DOWN],
@@ -182,7 +176,6 @@ describe('WorkItemAwardEmoji component', () => {
 
   it('renders awards list given by multiple users', async () => {
     const mockWorkItemAwardEmojiDifferentUser = workItemByIidResponseFactory({
-      newCustomEmojiPath,
       awardEmoji: {
         ...mockAwardsWidget,
         nodes: [mockAwardEmojiThumbsUp, mockAwardEmojiDifferentUser],
@@ -298,7 +291,6 @@ describe('WorkItemAwardEmoji component', () => {
     describe('when there is no next page', () => {
       const awardEmojiQuerySingleItemHandler = jest.fn().mockResolvedValue(
         workItemByIidResponseFactory({
-          newCustomEmojiPath,
           awardEmoji: {
             ...mockAwardsWidget,
             nodes: [mockAwardEmojiThumbsUp],
@@ -323,7 +315,6 @@ describe('WorkItemAwardEmoji component', () => {
     describe('when there is next page', () => {
       const awardEmojisQueryMoreThanDefaultHandler = jest.fn().mockResolvedValueOnce(
         workItemByIidResponseFactory({
-          newCustomEmojiPath,
           awardEmoji: mockMoreThanDefaultAwardEmojisWidget,
         }),
       );
@@ -351,29 +342,6 @@ describe('WorkItemAwardEmoji component', () => {
         });
         expect(awardEmojisQueryMoreThanDefaultHandler).toHaveBeenCalledTimes(2);
       });
-    });
-  });
-
-  describe('can award emoji', () => {
-    it('can award emoji when user is logged in and work item is not archived', () => {
-      isLoggedIn.mockReturnValue(true);
-      createComponent({ props: { workItemArchived: false } });
-
-      expect(findAwardsList().props('canAwardEmoji')).toBe(true);
-    });
-
-    it('returns false when user is not logged in', () => {
-      isLoggedIn.mockReturnValue(false);
-      createComponent({ props: { workItemArchived: false } });
-
-      expect(findAwardsList().props('canAwardEmoji')).toBe(false);
-    });
-
-    it('returns false when work item is archived', () => {
-      isLoggedIn.mockReturnValue(true);
-      createComponent({ props: { workItemArchived: true } });
-
-      expect(findAwardsList().props('canAwardEmoji')).toBe(false);
     });
   });
 });

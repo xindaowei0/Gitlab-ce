@@ -1,9 +1,9 @@
 import Vue, { nextTick } from 'vue';
+import axios from 'axios';
 import AxiosMockAdapter from 'axios-mock-adapter';
 import VueApollo from 'vue-apollo';
 import { PiniaVuePlugin } from 'pinia';
 import { createTestingPinia } from '@pinia/testing';
-import axios from '~/lib/utils/axios_utils';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
@@ -149,12 +149,12 @@ describe('sidebar reviewers', () => {
       createComponent();
 
       expect(mediator.addSelfReview).not.toHaveBeenCalled();
-      expect(mediator.store.reviewers).toHaveLength(0);
+      expect(mediator.store.reviewers.length).toBe(0);
 
       wrapper.vm.reviewBySelf();
 
       expect(mediator.addSelfReview).toHaveBeenCalled();
-      expect(mediator.store.reviewers).toHaveLength(1);
+      expect(mediator.store.reviewers.length).toBe(1);
     });
   });
 });

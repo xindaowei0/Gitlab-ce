@@ -2,8 +2,6 @@
 import { GlTooltipDirective, GlButton, GlButtonGroup, GlLoadingIcon } from '@gitlab/ui';
 import { InternalEvents } from '~/tracking';
 import { HISTORY_BUTTON_CLICK } from '~/tracking/constants';
-import { logError } from '~/lib/logger';
-import { captureException } from '~/sentry/sentry_browser_wrapper';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import pathLastCommitQuery from 'shared_queries/repository/path_last_commit.query.graphql';
 import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
@@ -64,7 +62,7 @@ export default {
       result() {
         // we use a manual subscribeToMore call due to issues with
         // the skip hook not working correctly for the subscription
-        if (this.commit?.pipeline?.id) {
+        if (this.showRealTimePipelineStatus && this.commit?.pipeline?.id) {
           this.$apollo.queries.commit.subscribeToMore({
             document: pipelineCiStatusUpdatedSubscription,
             variables: {
@@ -95,9 +93,6 @@ export default {
         }
       },
       error(error) {
-        logError(`Unexpected error while fetching projectInfo query`, error);
-        captureException(error);
-
         throw error;
       },
       pollInterval: POLL_INTERVAL,
@@ -133,6 +128,9 @@ export default {
     showCommitId() {
       return this.commit?.sha?.substr(0, 8);
     },
+    showRealTimePipelineStatus() {
+      return this.glFeatures.ciPipelineStatusRealtime;
+    },
   },
   watch: {
     currentPath() {
@@ -163,10 +161,10 @@ export default {
     <commit-info :commit="commit" class="gl-hidden sm:gl-flex">
       <div class="commit-actions gl-my-2 gl-flex gl-items-start gl-gap-3">
         <signature-badge v-if="commit.signature" :signature="commit.signature" class="gl-h-7" />
-        <div v-if="commit.pipeline.id" class="gl-flex gl-h-7 gl-items-center">
+        <div v-if="commit.pipeline.id" class="gl-ml-5 gl-flex gl-h-7 gl-items-center">
           <ci-icon :status="commit.pipeline.detailedStatus" class="gl-mr-2" />
         </div>
-        <gl-button-group class="js-commit-sha-group gl-flex gl-items-center">
+        <gl-button-group class="js-commit-sha-group gl-ml-4 gl-flex gl-items-center">
           <gl-button
             label
             class="gl-font-monospace dark:!gl-bg-strong"

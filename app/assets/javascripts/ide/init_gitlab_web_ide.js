@@ -2,14 +2,13 @@ import { start } from '@gitlab/web-ide';
 import { convertObjectPropsToCamelCase } from '~/lib/utils/common_utils';
 import csrf from '~/lib/utils/csrf';
 import Tracking from '~/tracking';
-import { getLineRangeFromHash } from '~/lib/utils/url_utility';
 import {
   getBaseConfig,
   getOAuthConfig,
-  setupIdeContainer,
+  setupRootElement,
   handleTracking,
   handleUpdateUrl,
-  getWebIDEWorkbenchConfig,
+  isMultiDomainEnabled,
 } from './lib/gitlab_web_ide';
 import { GITLAB_WEB_IDE_FEEDBACK_ISSUE } from './constants';
 import { renderWebIdeError } from './render_web_ide_error';
@@ -18,6 +17,14 @@ const getMRTargetProject = () => {
   const url = new URL(window.location.href);
 
   return url.searchParams.get('target_project') || '';
+};
+
+const getCrossOriginExtensionHostFlagValue = (extensionMarketplaceSettings) => {
+  return (
+    extensionMarketplaceSettings?.enabled ||
+    extensionMarketplaceSettings?.reason === 'opt_in_unset' ||
+    extensionMarketplaceSettings?.reason === 'opt_in_disabled'
+  );
 };
 
 export const initGitlabWebIDE = async (el) => {
@@ -36,9 +43,7 @@ export const initGitlabWebIDE = async (el) => {
     signOutPath,
   } = el.dataset;
 
-  const languageServerWebIDE = gon?.features?.webIdeLanguageServer || false;
-  const webIdeWorkbenchConfig = await getWebIDEWorkbenchConfig();
-  const container = setupIdeContainer(el);
+  const rootEl = setupRootElement(el);
   const editorFont = editorFontJSON
     ? convertObjectPropsToCamelCase(JSON.parse(editorFontJSON), { deep: true })
     : null;
@@ -56,20 +61,18 @@ export const initGitlabWebIDE = async (el) => {
         'X-Requested-With': 'XMLHttpRequest',
       };
 
-  const lineRange = getLineRangeFromHash();
+  const isLanguageServerEnabled = gon?.features?.webIdeLanguageServer || false;
 
   try {
     // See ClientOnlyConfig https://gitlab.com/gitlab-org/gitlab-web-ide/-/blob/main/packages/web-ide-types/src/config.ts#L17
-    const { ready } = await start(container.element, {
-      ...getBaseConfig(),
-      ...webIdeWorkbenchConfig,
+    await start(rootEl, {
+      ...(await getBaseConfig()),
       nonce,
       httpHeaders,
       auth: oauthConfig,
       projectPath,
       ref,
       filePath,
-      lineRange,
       mrId,
       mrTargetProject: getMRTargetProject(),
       forkInfo,
@@ -80,10 +83,15 @@ export const initGitlabWebIDE = async (el) => {
         signIn: el.dataset.signInPath,
       },
       featureFlags: {
-        languageServerWebIDE,
-        additionalSourceControlOperations: true,
+        crossOriginExtensionHost: getCrossOriginExtensionHostFlagValue(
+          extensionMarketplaceSettings,
+        ),
+        languageServerWebIDE: isLanguageServerEnabled,
+        dedicatedWebIDEOrigin: isMultiDomainEnabled(),
       },
       editorFont,
+      // TODO: Use extensionMarketplaceSettings when https://gitlab.com/gitlab-org/gitlab-web-ide/-/merge_requests/425
+      // is merged and deployed.
       extensionsGallerySettings: extensionMarketplaceSettings,
       settingsContextHash,
       codeSuggestionsEnabled,
@@ -92,10 +100,6 @@ export const initGitlabWebIDE = async (el) => {
       // See https://gitlab.com/gitlab-org/gitlab-web-ide/-/blob/main/packages/web-ide-types/src/config.ts#L86
       telemetryEnabled: Tracking.enabled(),
     });
-
-    await ready;
-
-    container.show();
   } catch (error) {
     renderWebIdeError({ error, signOutPath });
   }

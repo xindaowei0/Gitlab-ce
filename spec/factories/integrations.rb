@@ -95,6 +95,8 @@ FactoryBot.define do
     active { true }
     api_url { 'https://prometheus.example.com/' }
     manual_configuration { true }
+    google_iap_audience_client_id { 'IAP_CLIENT_ID.apps.googleusercontent.com' }
+    google_iap_service_account_json { '{ type: "service_account", project_id: "123" }' }
   end
 
   factory :bamboo_integration, class: 'Integrations::Bamboo' do
@@ -502,13 +504,6 @@ FactoryBot.define do
     jira_cloud_app_service_ids { 'b:YXJpOmNsb3VkOmdyYXBoOjpzZXJ2aWNlLzI=' }
   end
 
-  factory :linear_integration, class: 'Integrations::Linear' do
-    project
-    active { true }
-    type { 'Integrations::Linear' }
-    workspace_url { 'https://linear.app/example' }
-  end
-
   # this is for testing storing values inside properties, which is deprecated and will be removed in
   # https://gitlab.com/gitlab-org/gitlab/issues/29404
   trait :without_properties_callback do
@@ -535,6 +530,5 @@ FactoryBot.define do
   trait :instance do
     project { nil }
     instance { true }
-    organization { association(:common_organization) }
   end
 end

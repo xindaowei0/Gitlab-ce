@@ -1,8 +1,7 @@
 ---
-stage: Application Security Testing
+stage: Secure
 group: Composition analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Scans container images in a Kubernetes cluster for vulnerabilities.
 title: Operational container scanning
 ---
 
@@ -26,7 +25,7 @@ In GitLab agent for Kubernetes 16.10.0 and later and GitLab agent Helm Chart 1.2
 ## Enable operational container scanning
 
 You can use OCS to scan container images in your cluster for security vulnerabilities.
-In GitLab agent for Kubernetes 16.9 and later, OCS uses a [wrapper image](https://gitlab.com/gitlab-org/security-products/analyzers/trivy-k8s-wrapper) around [Trivy](https://github.com/aquasecurity/trivy) to scan images for vulnerabilities.
+In GitLab agent 16.9 and later, OCS uses a [wrapper image](https://gitlab.com/gitlab-org/security-products/analyzers/trivy-k8s-wrapper) around [Trivy](https://github.com/aquasecurity/trivy) to scan images for vulnerabilities.
 Before GitLab 16.9, OCS directly used the [Trivy](https://github.com/aquasecurity/trivy) image.
 
 OCS can be configured to run on a cadence by using `agent config` or a project's scan execution policy.
@@ -240,7 +239,7 @@ For example:
 
 ```yaml
 container_scanning:
-  report_max_size: "300000000" # 300 MB
+  report_max_size: "300000000" # 300MB
 ```
 
 ## Configure Trivy Kubernetes resource detection
@@ -285,9 +284,9 @@ To do this:
 
 {{< /history >}}
 
-By default, the GitLab agent for Kubernetes deletes the Trivy report artifact after a scan has completed.
+By default, the GitLab agent deletes the Trivy report artifact after a scan has completed.
 
-You can configure the agent to preserve the report artifact, so you can view the report in its raw state.
+You can configure the GitLab agent to preserve the report artifact, so you can view the report in its raw state.
 
 To do this:
 
@@ -307,7 +306,7 @@ To view vulnerability information in GitLab:
 1. Select the **Agent** tab.
 1. Select an agent to view the cluster vulnerabilities.
 
-![Cluster agent security tab UI](img/cluster_agent_security_tab_v14_8.png)
+![Cluster agent security tab UI](../img/cluster_agent_security_tab_v14_8.png)
 
 This information can also be found under [operational vulnerabilities](../../application_security/vulnerability_report/_index.md#operational-vulnerabilities).
 
@@ -329,10 +328,10 @@ To scan private images, the scanner relies on the image pull secrets (direct ref
 
 ## Known issues
 
-In GitLab agent for Kubernetes 16.9 and later, operational container scanning:
+In GitLab agent 16.9 and later, operational container scanning:
 
 - Handles Trivy reports of up to 100 MB. For previous releases, this limit is 10 MB.
-- Is disabled when the GitLab agent for Kubernetes runs in `fips` mode.
+- Is [disabled](../../../development/fips_gitlab.md#unsupported-features-in-fips-mode) when the GitLab agent runs in `fips` mode.
 
 ## Troubleshooting
 
@@ -344,7 +343,7 @@ To resolve this, [configure the resource requirement](#configure-scanner-resourc
 
 ### `Pod ephemeral local storage usage exceeds the total limit of containers`
 
-OCS scans could fail for Kubernetes clusters that have low default ephemeral storage. For example, [GKE autopilot](https://cloud.google.com/kubernetes-engine/docs/concepts/autopilot-resource-requests#defaults) sets the default ephemeral storage to 1 GB. This is an issue for OCS when scanning namespaces with large images, as there may not be enough space to store all data necessary for OCS.
+OCS scans could fail for Kubernetes clusters that have low default ephemeral storage. For example, [GKE autopilot](https://cloud.google.com/kubernetes-engine/docs/concepts/autopilot-resource-requests#defaults) sets the default ephemeral storage to 1GB. This is an issue for OCS when scanning namespaces with large images, as there may not be enough space to store all data necessary for OCS.
 
 To resolve this, [configure the resource requirement](#configure-scanner-resource-requirements) to increase the amount of ephemeral storage available.
 

@@ -123,7 +123,7 @@ module API
         end
         params do
           requires :job_id, type: Integer, desc: 'The ID of a job', documentation: { example: 88 }
-          optional :force, type: Boolean, desc: 'Force cancellation for a job with a state of `canceling`', documentation: { example: true }
+          optional :force, type: Boolean, desc: 'Whether to force cancellation for a job in `canceling` state', documentation: { example: true }
         end
         post ':id/jobs/:job_id/cancel', urgency: :low, feature_category: :continuous_integration do
           authorize_cancel_builds!
@@ -237,8 +237,6 @@ module API
       end
 
       resource :job do
-        helpers ::API::Helpers::KasHelpers
-
         before do
           # Use primary for both main and ci database as authenticating in the scope of runners will load
           # Ci::Build model and other standard authn related models like License, Project and User.
@@ -295,8 +293,6 @@ module API
               protected_ref: pipeline.protected_ref? },
             pipeline.project
           ).execute
-
-          set_feature_flag_header(user: current_user, project: project)
 
           # See https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/blob/master/doc/kubernetes_ci_access.md#apiv4joballowed_agents-api
           {
