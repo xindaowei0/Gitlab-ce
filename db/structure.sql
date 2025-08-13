@@ -1103,6 +1103,56 @@ $$;
 
 COMMENT ON FUNCTION table_sync_function_40ecbfb353() IS 'Partitioning migration: table sync for uploads table';
 
+CREATE FUNCTION table_sync_function_d452a5847a() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+IF (TG_OP = 'DELETE') THEN
+  DELETE FROM sent_notifications_7abbf02cb6 where "id" = OLD."id";
+ELSIF (TG_OP = 'UPDATE') THEN
+  UPDATE sent_notifications_7abbf02cb6
+  SET "project_id" = NEW."project_id",
+    "noteable_id" = NEW."noteable_id",
+    "noteable_type" = NEW."noteable_type",
+    "recipient_id" = NEW."recipient_id",
+    "commit_id" = NEW."commit_id",
+    "reply_key" = NEW."reply_key",
+    "in_reply_to_discussion_id" = NEW."in_reply_to_discussion_id",
+    "issue_email_participant_id" = NEW."issue_email_participant_id",
+    "namespace_id" = NEW."namespace_id",
+    "created_at" = NEW."created_at"
+  WHERE sent_notifications_7abbf02cb6."id" = NEW."id";
+ELSIF (TG_OP = 'INSERT') THEN
+  INSERT INTO sent_notifications_7abbf02cb6 ("project_id",
+    "noteable_id",
+    "noteable_type",
+    "recipient_id",
+    "commit_id",
+    "reply_key",
+    "in_reply_to_discussion_id",
+    "id",
+    "issue_email_participant_id",
+    "namespace_id",
+    "created_at")
+  VALUES (NEW."project_id",
+    NEW."noteable_id",
+    NEW."noteable_type",
+    NEW."recipient_id",
+    NEW."commit_id",
+    NEW."reply_key",
+    NEW."in_reply_to_discussion_id",
+    NEW."id",
+    NEW."issue_email_participant_id",
+    NEW."namespace_id",
+    NEW."created_at");
+END IF;
+RETURN NULL;
+
+END
+$$;
+
+COMMENT ON FUNCTION table_sync_function_d452a5847a() IS 'Partitioning migration: table sync for sent_notifications table';
+
 CREATE FUNCTION timestamp_coalesce(t1 timestamp with time zone, t2 anyelement) RETURNS timestamp without time zone
     LANGUAGE plpgsql IMMUTABLE
     AS $$
@@ -4728,8 +4778,7 @@ CREATE TABLE p_ci_job_artifacts (
     exposed_as text,
     exposed_paths text[],
     CONSTRAINT check_27f0f6dbab CHECK ((file_store IS NOT NULL)),
-    CONSTRAINT check_9f04410cf4 CHECK ((char_length(file_final_path) <= 1024)),
-    CONSTRAINT check_b8fac815e7 CHECK ((char_length(exposed_as) <= 100))
+    CONSTRAINT check_9f04410cf4 CHECK ((char_length(file_final_path) <= 1024))
 )
 PARTITION BY LIST (partition_id);
 
@@ -5153,6 +5202,21 @@ CREATE TABLE security_findings (
     CONSTRAINT check_6c2851a8c9 CHECK ((uuid IS NOT NULL))
 )
 PARTITION BY LIST (partition_number);
+
+CREATE TABLE sent_notifications_7abbf02cb6 (
+    project_id bigint,
+    noteable_id bigint,
+    noteable_type character varying,
+    recipient_id bigint,
+    commit_id character varying,
+    reply_key character varying NOT NULL,
+    in_reply_to_discussion_id character varying,
+    id bigint NOT NULL,
+    issue_email_participant_id bigint,
+    namespace_id bigint NOT NULL,
+    created_at timestamp with time zone NOT NULL
+)
+PARTITION BY RANGE (created_at);
 
 CREATE TABLE user_audit_events (
     id bigint DEFAULT nextval('shared_audit_event_id_seq'::regclass) NOT NULL,
@@ -8125,7 +8189,6 @@ CREATE TABLE ai_active_context_collections (
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
     connection_id bigint NOT NULL,
-    options jsonb DEFAULT '{}'::jsonb NOT NULL,
     CONSTRAINT check_fe84a77f95 CHECK ((char_length(name) <= 255))
 );
 
@@ -9605,8 +9668,6 @@ CREATE TABLE application_settings (
     sdrs_enabled boolean DEFAULT false NOT NULL,
     sdrs_jwt_signing_key jsonb,
     resource_access_tokens_settings jsonb DEFAULT '{}'::jsonb NOT NULL,
-    auto_duo_code_review_enabled boolean DEFAULT false NOT NULL,
-    lock_auto_duo_code_review_enabled boolean DEFAULT false NOT NULL,
     CONSTRAINT app_settings_container_reg_cleanup_tags_max_list_size_positive CHECK ((container_registry_cleanup_tags_service_max_list_size >= 0)),
     CONSTRAINT app_settings_dep_proxy_ttl_policies_worker_capacity_positive CHECK ((dependency_proxy_ttl_group_policy_worker_capacity >= 0)),
     CONSTRAINT app_settings_ext_pipeline_validation_service_url_text_limit CHECK ((char_length(external_pipeline_validation_service_url) <= 255)),
@@ -15355,7 +15416,6 @@ CREATE TABLE gpg_signatures (
     author_email text,
     committer_email text,
     CONSTRAINT check_0ce2b9f622 CHECK ((char_length(committer_email) <= 255)),
-    CONSTRAINT check_271c7cad6d CHECK ((project_id IS NOT NULL)),
     CONSTRAINT check_d113461ed1 CHECK ((char_length(author_email) <= 255))
 );
 
@@ -18580,8 +18640,6 @@ CREATE TABLE namespace_settings (
     enterprise_bypass_expires_at timestamp with time zone,
     hide_email_on_profile boolean DEFAULT false NOT NULL,
     allow_personal_snippets boolean DEFAULT true NOT NULL,
-    auto_duo_code_review_enabled boolean,
-    lock_auto_duo_code_review_enabled boolean DEFAULT false NOT NULL,
     CONSTRAINT check_0ba93c78c7 CHECK ((char_length(default_branch_name) <= 255)),
     CONSTRAINT check_namespace_settings_security_policies_is_hash CHECK ((jsonb_typeof(security_policies) = 'object'::text)),
     CONSTRAINT namespace_settings_unique_project_download_limit_alertlist_size CHECK ((cardinality(unique_project_download_limit_alertlist) <= 100)),
@@ -21411,8 +21469,7 @@ CREATE TABLE project_ci_cd_settings (
     push_repository_for_job_token_allowed boolean DEFAULT false NOT NULL,
     id_token_sub_claim_components character varying[] DEFAULT '{project_path,ref_type,ref}'::character varying[] NOT NULL,
     delete_pipelines_in_seconds integer,
-    allow_composite_identities_to_run_pipelines boolean DEFAULT false NOT NULL,
-    display_pipeline_variables boolean DEFAULT false NOT NULL
+    allow_composite_identities_to_run_pipelines boolean DEFAULT false NOT NULL
 );
 
 CREATE SEQUENCE project_ci_cd_settings_id_seq
@@ -22066,7 +22123,7 @@ CREATE TABLE project_settings (
     extended_prat_expiry_webhooks_execute boolean DEFAULT false NOT NULL,
     merge_request_title_regex text,
     protect_merge_request_pipelines boolean DEFAULT true NOT NULL,
-    auto_duo_code_review_enabled boolean,
+    auto_duo_code_review_enabled boolean DEFAULT false NOT NULL,
     model_prompt_cache_enabled boolean,
     web_based_commit_signing_enabled boolean DEFAULT false NOT NULL,
     duo_context_exclusion_settings jsonb DEFAULT '{}'::jsonb NOT NULL,
@@ -30174,6 +30231,9 @@ ALTER TABLE ONLY chat_teams
 ALTER TABLE epic_issues
     ADD CONSTRAINT check_048dce81f3 CHECK ((work_item_parent_link_id IS NOT NULL)) NOT VALID;
 
+ALTER TABLE gpg_signatures
+    ADD CONSTRAINT check_271c7cad6d CHECK ((project_id IS NOT NULL)) NOT VALID;
+
 ALTER TABLE workspaces
     ADD CONSTRAINT check_2a89035b04 CHECK ((personal_access_token_id IS NOT NULL)) NOT VALID;
 
@@ -30201,14 +30261,14 @@ ALTER TABLE ONLY project_type_ci_runners
 ALTER TABLE ONLY group_type_ci_runners
     ADD CONSTRAINT check_81b90172a6 UNIQUE (id);
 
-ALTER TABLE merge_request_cleanup_schedules
-    ADD CONSTRAINT check_8ac5179c82 CHECK ((project_id IS NOT NULL)) NOT VALID;
-
 ALTER TABLE merge_request_context_commit_diff_files
     ADD CONSTRAINT check_90390c308c CHECK ((project_id IS NOT NULL)) NOT VALID;
 
 ALTER TABLE related_epic_links
     ADD CONSTRAINT check_a6d9d7c276 CHECK ((issue_link_id IS NOT NULL)) NOT VALID;
+
+ALTER TABLE p_ci_job_artifacts
+    ADD CONSTRAINT check_b8fac815e7 CHECK ((char_length(exposed_as) <= 100)) NOT VALID;
 
 ALTER TABLE sprints
     ADD CONSTRAINT check_ccd8a1eae0 CHECK ((start_date IS NOT NULL)) NOT VALID;
@@ -32033,6 +32093,9 @@ ALTER TABLE ONLY security_training_providers
 
 ALTER TABLE ONLY security_trainings
     ADD CONSTRAINT security_trainings_pkey PRIMARY KEY (id);
+
+ALTER TABLE ONLY sent_notifications_7abbf02cb6
+    ADD CONSTRAINT sent_notifications_7abbf02cb6_pkey PRIMARY KEY (id, created_at);
 
 ALTER TABLE ONLY sent_notifications
     ADD CONSTRAINT sent_notifications_pkey PRIMARY KEY (id);
@@ -34494,6 +34557,12 @@ CREATE INDEX idx_open_issues_on_project_and_confidential_and_author_and_id ON is
 CREATE INDEX idx_p_ai_active_context_code_repositories_enabled_namespace_id ON ONLY p_ai_active_context_code_repositories USING btree (enabled_namespace_id);
 
 CREATE INDEX idx_p_ci_finished_pipeline_ch_sync_evts_on_project_namespace_id ON ONLY p_ci_finished_pipeline_ch_sync_events USING btree (project_namespace_id);
+
+CREATE INDEX idx_p_sent_notifications_on_issue_email_participant_id ON ONLY sent_notifications_7abbf02cb6 USING btree (issue_email_participant_id);
+
+CREATE INDEX idx_p_sent_notifications_on_namespace_id ON ONLY sent_notifications_7abbf02cb6 USING btree (namespace_id);
+
+CREATE INDEX idx_p_sent_notifications_on_noteable_type_noteable_id_and_id ON ONLY sent_notifications_7abbf02cb6 USING btree (noteable_id, id) WHERE ((noteable_type)::text = 'Issue'::text);
 
 CREATE INDEX idx_packages_debian_group_component_files_on_architecture_id ON packages_debian_group_component_files USING btree (architecture_id);
 
@@ -42483,6 +42552,8 @@ CREATE TRIGGER sync_project_authorizations_to_migration AFTER INSERT OR DELETE O
 
 CREATE TRIGGER table_sync_trigger_4ea4473e79 AFTER INSERT OR DELETE OR UPDATE ON uploads FOR EACH ROW EXECUTE FUNCTION table_sync_function_40ecbfb353();
 
+CREATE TRIGGER table_sync_trigger_a747bc4a6e AFTER INSERT OR DELETE OR UPDATE ON sent_notifications FOR EACH ROW EXECUTE FUNCTION table_sync_function_d452a5847a();
+
 CREATE TRIGGER tags_loose_fk_trigger AFTER DELETE ON tags REFERENCING OLD TABLE AS old_table FOR EACH STATEMENT EXECUTE FUNCTION insert_into_loose_foreign_keys_deleted_records();
 
 CREATE TRIGGER terraform_state_versions_loose_fk_trigger AFTER DELETE ON terraform_state_versions REFERENCING OLD TABLE AS old_table FOR EACH STATEMENT EXECUTE FUNCTION insert_into_loose_foreign_keys_deleted_records();
@@ -45445,6 +45516,9 @@ ALTER TABLE ONLY security_policies
 
 ALTER TABLE ONLY subscription_user_add_on_assignment_versions
     ADD CONSTRAINT fk_rails_091e013a61 FOREIGN KEY (organization_id) REFERENCES organizations(id);
+
+ALTER TABLE sent_notifications_7abbf02cb6
+    ADD CONSTRAINT fk_rails_091ff9020c FOREIGN KEY (issue_email_participant_id) REFERENCES issue_email_participants(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY trending_projects
     ADD CONSTRAINT fk_rails_09feecd872 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;

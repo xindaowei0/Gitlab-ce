@@ -2418,6 +2418,68 @@ paths:
       tags:
       - groups
       operationId: getApiV4GroupsIdProvisionedUsers
+  "/api/v4/groups/{id}/users":
+    get:
+      description: Get a list of users for the group
+      produces:
+      - application/json
+      parameters:
+      - in: query
+        name: search
+        description: Search users by name, email or username
+        type: string
+        required: false
+      - in: query
+        name: active
+        description: Filters only active users
+        type: boolean
+        default: false
+        required: false
+      - in: query
+        name: include_saml_users
+        description: Return users with a SAML identity in this group
+        type: boolean
+        required: false
+      - in: query
+        name: include_service_accounts
+        description: Return service accounts owned by this group
+        type: boolean
+        required: false
+      - in: query
+        name: page
+        description: Current page number
+        type: integer
+        format: int32
+        default: 1
+        required: false
+        example: 1
+      - in: query
+        name: per_page
+        description: Number of items per page
+        type: integer
+        format: int32
+        default: 20
+        required: false
+        example: 20
+      - in: path
+        name: id
+        type: integer
+        format: int32
+        required: true
+      responses:
+        '200':
+          description: Get a list of users for the group
+          schema:
+            "$ref": "#/definitions/API_Entities_UserPublic"
+        '400':
+          description: Bad request
+        '403':
+          description: Forbidden
+        '404':
+          description: 404 Not Found
+      tags:
+      - groups
+      operationId: getApiV4GroupsIdUsers
   "/api/v4/groups/{id}/ssh_certificates":
     get:
       summary: Get a list of Groups::SshCertificate for a Group.
@@ -44683,7 +44745,6 @@ definitions:
                   enum:
                   - 30
                   - 40
-                  - 60
                   - 0
               required:
               - access_level
@@ -44703,7 +44764,6 @@ definitions:
                   enum:
                   - 30
                   - 40
-                  - 60
                   - 0
               required:
               - access_level
@@ -44880,7 +44940,6 @@ definitions:
                   enum:
                   - 30
                   - 40
-                  - 60
                   - 0
               required:
               - access_level
@@ -44900,7 +44959,6 @@ definitions:
                   enum:
                   - 30
                   - 40
-                  - 60
                   - 0
               required:
               - access_level
@@ -51123,15 +51181,9 @@ definitions:
     type: object
     properties:
       total:
-        type: object
-        example:
-          time: 0.42
-          count: 2
-          success: 2
-          failed: 0
-          skipped: 0
-          error: 0
-          suite_error:
+        type: integer
+        format: int32
+        example: 3363
       test_suites:
         "$ref": "#/definitions/TestSuiteSummaryEntity"
     description: TestReportSummaryEntity model
@@ -62154,7 +62206,6 @@ definitions:
         enum:
         - 30
         - 40
-        - 60
         - 0
       merge_access_level:
         type: integer
@@ -62164,7 +62215,6 @@ definitions:
         enum:
         - 30
         - 40
-        - 60
         - 0
       allow_force_push:
         type: boolean
@@ -62178,7 +62228,6 @@ definitions:
         enum:
         - 30
         - 40
-        - 60
       allowed_to_push:
         type: array
         description: An array of users/groups allowed to push
@@ -62191,7 +62240,6 @@ definitions:
               enum:
               - 30
               - 40
-              - 60
               - 0
             deploy_key_id:
               type: integer
@@ -62224,7 +62272,6 @@ definitions:
               enum:
               - 30
               - 40
-              - 60
               - 0
             user_id:
               type: integer
@@ -62253,7 +62300,6 @@ definitions:
               enum:
               - 30
               - 40
-              - 60
             user_id:
               type: integer
               format: int32
@@ -62289,7 +62335,6 @@ definitions:
         enum:
         - 30
         - 40
-        - 60
       allowed_to_push:
         type: array
         description: An array of users/groups allowed to push
@@ -62302,7 +62347,6 @@ definitions:
               enum:
               - 30
               - 40
-              - 60
               - 0
             deploy_key_id:
               type: integer
@@ -62335,7 +62379,6 @@ definitions:
               enum:
               - 30
               - 40
-              - 60
               - 0
             user_id:
               type: integer
@@ -62364,7 +62407,6 @@ definitions:
               enum:
               - 30
               - 40
-              - 60
             user_id:
               type: integer
               format: int32
@@ -62408,7 +62450,6 @@ definitions:
         enum:
         - 30
         - 40
-        - 60
         - 0
         example: 30
       allowed_to_create:
@@ -62423,7 +62464,6 @@ definitions:
               enum:
               - 30
               - 40
-              - 60
               - 0
             user_id:
               type: integer

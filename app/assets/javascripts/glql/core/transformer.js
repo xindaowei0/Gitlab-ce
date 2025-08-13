@@ -1,7 +1,7 @@
 import { glql } from '@gitlab/query-language-rust';
 import { glqlAggregationEnabled } from '../utils/feature_flags';
 
-export const transform = async (data = { project: { issues: { nodes: [] } } }, config) => {
+export const transform = async (data, config) => {
   const result = await glql.transform(data, {
     fields: config.fields,
     aggregate: glqlAggregationEnabled() ? config.aggregate : undefined,
@@ -9,5 +9,9 @@ export const transform = async (data = { project: { issues: { nodes: [] } } }, c
 
   if (!result.success) throw new Error(result.error);
 
-  return { data: result.data, fields: result.fields };
+  // eslint-disable-next-line no-param-reassign
+  config.source = result.source || 'issues';
+  // eslint-disable-next-line no-param-reassign
+  config.fields = result.fields;
+  return result.data;
 };
