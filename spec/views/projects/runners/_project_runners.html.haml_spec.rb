@@ -17,25 +17,25 @@ RSpec.describe 'projects/runners/_project_runners.html.haml', feature_category: 
 
     context 'when user can create project runner' do
       before do
-        allow(view).to receive(:can?).with(user, :create_runners, project).and_return(true)
+        allow(view).to receive(:can?).with(user, :create_runner, project).and_return(true)
       end
 
       it 'renders the New project runner button' do
         render 'projects/runners/project_runners', project: project
 
-        expect(rendered).to have_link(s_('Runners|Create project runner'), href: new_project_runner_path(project))
+        expect(rendered).to have_link(s_('Runners|New project runner'), href: new_project_runner_path(project))
       end
     end
 
     context 'when user cannot create project runner' do
       before do
-        allow(view).to receive(:can?).with(user, :create_runners, project).and_return(false)
+        allow(view).to receive(:can?).with(user, :create_runner, project).and_return(false)
       end
 
       it 'does not render the New project runner button' do
         render 'projects/runners/project_runners', project: project
 
-        expect(rendered).not_to have_link(s_('Runners|Create project runner'))
+        expect(rendered).not_to have_link(s_('Runners|New project runner'))
       end
     end
   end

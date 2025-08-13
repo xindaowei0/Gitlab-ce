@@ -27,6 +27,8 @@ import SharedProjectsEmptyState from './empty_states/shared_projects_empty_state
 import SharedGroupsEmptyState from './empty_states/shared_groups_empty_state.vue';
 import InactiveProjectsEmptyState from './empty_states/inactive_projects_empty_state.vue';
 
+const MIN_SEARCH_LENGTH = 3;
+
 export default {
   components: {
     GlTabs,
@@ -225,7 +227,9 @@ export default {
     onFilter(filtersQuery) {
       this.search = filtersQuery[OVERVIEW_TABS_FILTERED_SEARCH_TERM_KEY];
 
-      this.handleSearchOrSortChange();
+      if (!this.search || this.search.length >= MIN_SEARCH_LENGTH) {
+        this.handleSearchOrSortChange();
+      }
     },
   },
   i18n: {
@@ -259,28 +263,30 @@ export default {
     >
       <groups-app :action="key" :service="service" :store="store">
         <template v-if="emptyStateComponent" #empty-state>
-          <component :is="emptyStateComponent" :search="search" />
+          <component :is="emptyStateComponent" />
         </template>
       </groups-app>
     </gl-tab>
-    <template #toolbar-end>
-      <filtered-search-and-sort
-        class="gl-w-full gl-border-b-0"
-        :filtered-search-namespace="$options.filteredSearch.namespace"
-        :filtered-search-tokens="$options.filteredSearch.tokens"
-        :filtered-search-term-key="$options.filteredSearch.searchTermKey"
-        :filtered-search-recent-searches-storage-key="
-          $options.filteredSearch.recentSearchesStorageKey
-        "
-        :filtered-search-query="$route.query"
-        :is-ascending="isAscending"
-        :sort-options="activeTabSortOptions"
-        :active-sort-option="activeSortOption"
-        :search-input-placeholder="$options.i18n.searchPlaceholder"
-        @filter="onFilter"
-        @sort-direction-change="onSortDirectionChange"
-        @sort-by-change="onSortByChange"
-      />
+    <template #tabs-end>
+      <li class="gl-w-full">
+        <filtered-search-and-sort
+          class="gl-border-b-0"
+          :filtered-search-namespace="$options.filteredSearch.namespace"
+          :filtered-search-tokens="$options.filteredSearch.tokens"
+          :filtered-search-term-key="$options.filteredSearch.searchTermKey"
+          :filtered-search-recent-searches-storage-key="
+            $options.filteredSearch.recentSearchesStorageKey
+          "
+          :filtered-search-query="$route.query"
+          :is-ascending="isAscending"
+          :sort-options="activeTabSortOptions"
+          :active-sort-option="activeSortOption"
+          :search-input-placeholder="$options.i18n.searchPlaceholder"
+          @filter="onFilter"
+          @sort-direction-change="onSortDirectionChange"
+          @sort-by-change="onSortByChange"
+        />
+      </li>
     </template>
   </gl-tabs>
 </template>

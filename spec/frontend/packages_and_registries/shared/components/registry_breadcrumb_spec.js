@@ -15,9 +15,8 @@ describe('Registry Breadcrumb', () => {
     { name: 'details', path: '/:id', meta: { nameGenerator, path: '/details' } },
   ];
 
-  const mountComponent = ($route, props = {}) => {
+  const mountComponent = ($route) => {
     wrapper = shallowMount(component, {
-      propsData: { staticBreadcrumbs: [], ...props },
       mocks: {
         $route,
         $router: {
@@ -54,20 +53,16 @@ describe('Registry Breadcrumb', () => {
     });
 
     it('passes root and details to `items` prop', () => {
-      const breadcrumbItems = wrapper.findComponent(GlBreadcrumb).props('items');
-      expect(breadcrumbItems).toHaveLength(2);
-      expect(breadcrumbItems[0]).toEqual({
-        text: 'mock name',
-        to: '/',
-      });
-      expect(breadcrumbItems[1].href).toBe('/:id');
+      expect(wrapper.findComponent(GlBreadcrumb).props('items')).toEqual([
+        {
+          text: 'mock name',
+          to: '/',
+        },
+        {
+          text: 'mock name',
+          href: '/details',
+        },
+      ]);
     });
-  });
-
-  it('passes static breadcrumbs along with route breadcrumbs', () => {
-    mountComponent(routes[1], { staticBreadcrumbs: [{ text: 'Static', href: '/static' }] });
-    const breadcrumbItems = wrapper.findComponent(GlBreadcrumb).props('items');
-    expect(breadcrumbItems).toHaveLength(3);
-    expect(breadcrumbItems[0]).toEqual({ text: 'Static', href: '/static' });
   });
 });

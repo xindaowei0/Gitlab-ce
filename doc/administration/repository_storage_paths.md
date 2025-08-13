@@ -1,10 +1,8 @@
 ---
-stage: Data Access
+stage: Systems
 group: Gitaly
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-gitlab_dedicated: no
 title: Repository storage
-description: How GitLab stores repository data.
 ---
 
 {{< details >}}
@@ -18,7 +16,7 @@ GitLab stores [repositories](../user/project/repository/_index.md) on repository
 storage is either:
 
 - Physical storage configured with a `gitaly_address` that points to a [Gitaly node](gitaly/_index.md).
-- [Virtual storage](gitaly/praefect/_index.md#virtual-storage) that stores repositories on a Gitaly Cluster (Praefect).
+- [Virtual storage](gitaly/_index.md#virtual-storage) that stores repositories on a Gitaly Cluster.
 
 {{< alert type="warning" >}}
 
@@ -31,7 +29,7 @@ access repositories through a physical or virtual storage.
 For more information on:
 
 - Configuring Gitaly, see [Configure Gitaly](gitaly/configure_gitaly.md).
-- Configuring Gitaly Cluster (Praefect), see [Configure Gitaly Cluster (Praefect)](gitaly/praefect/configure.md).
+- Configuring Gitaly Cluster, see [Configure Gitaly Cluster](gitaly/praefect.md).
 
 ## Hashed storage
 
@@ -131,7 +129,7 @@ The output includes the project ID and the project name. For example:
 Object pools are repositories used to deduplicate [forks of public and internal projects](../user/project/repository/forking_workflow.md) and
 contain the objects from the source project. Using `objects/info/alternates`, the source project and
 forks use the object pool for shared objects. For more information, see
-Git object deduplication information in the GitLab development documentation.
+[How Git object deduplication works in GitLab](../development/git_object_deduplication.md).
 
 Objects are moved from the source project to the object pool when housekeeping is run on the source
 project. Object pool repositories are stored similarly to regular repositories in a directory called `@pools` instead of `@hashed`
@@ -179,11 +177,11 @@ For example:
 "@groups/#{hash[0..1]}/#{hash[2..3]}/#{hash}.wiki.git"
 ```
 
-### Gitaly Cluster (Praefect) storage
+### Gitaly Cluster storage
 
-If Gitaly Cluster (Praefect) is used, Praefect manages storage locations. The internal path used by Praefect for the repository
+If Gitaly Cluster is used, Praefect manages storage locations. The internal path used by Praefect for the repository
 differs from the hashed path. For more information, see
-[Praefect-generated replica paths](gitaly/praefect/_index.md#praefect-generated-replica-paths).
+[Praefect-generated replica paths](gitaly/_index.md#praefect-generated-replica-paths).
 
 ### Repository file archive cache
 
@@ -326,4 +324,4 @@ See [the tracking issue](https://gitlab.com/gitlab-org/gitlab/-/issues/36175) fo
 ## Move repositories
 
 To move a repository to a different repository storage (for example, from `default` to `storage2`), use the
-same process as [migrating to Gitaly Cluster (Praefect)](gitaly/praefect/_index.md#migrate-to-gitaly-cluster-praefect).
+same process as [migrating to Gitaly Cluster](gitaly/_index.md#migrate-to-gitaly-cluster).

@@ -3,7 +3,6 @@
 module MergeRequests
   class RefreshService < MergeRequests::BaseService
     include Gitlab::Utils::StrongMemoize
-
     attr_reader :push
 
     def execute(oldrev, newrev, ref)
@@ -22,16 +21,9 @@ module MergeRequests
       # Be sure to close outstanding MRs before reloading them to avoid generating an
       # empty diff during a manual merge
       close_upon_missing_source_branch_ref
-
-      ::Gitlab::Metrics.measure(:post_merge_manually_merged) do
-        post_merge_manually_merged
-      end
-
+      post_merge_manually_merged
       link_forks_lfs_objects
-
-      ::Gitlab::Metrics.measure(:reload_merge_requests) do
-        reload_merge_requests
-      end
+      reload_merge_requests
 
       merge_requests_for_source_branch.each do |mr|
         outdate_suggestions(mr)
@@ -50,15 +42,7 @@ module MergeRequests
 
         notify_about_push(mr)
         mark_mr_as_draft_from_commits(mr)
-      end
-
-      ::Gitlab::Metrics.measure(:execute_mr_web_hooks) do
-        merge_requests_for_source_branch.each do |mr|
-          execute_mr_web_hooks(mr)
-        end
-      end
-
-      merge_requests_for_source_branch.each do |mr|
+        execute_mr_web_hooks(mr)
         # Run at the end of the loop to avoid any potential contention on the MR object
         refresh_pipelines_on_merge_requests(mr) unless @push.branch_removed?
         merge_request_activity_counter.track_mr_including_ci_config(user: mr.author, merge_request: mr)
@@ -164,7 +148,6 @@ module MergeRequests
 
         if branch_and_project_match?(merge_request) || @push.force_push?
           merge_request.reload_diff(current_user)
-          schedule_duo_code_review(merge_request)
           # Clear existing merge error if the push were directed at the
           # source branch. Clearing the error when the target branch
           # changes will hide the error from the user.
@@ -347,10 +330,6 @@ module MergeRequests
           .from_project(project)
           .from_source_branches(@push.branch_name)
           .from_fork
-    end
-
-    def schedule_duo_code_review(merge_request)
-      # Overridden in EE
     end
   end
 end

@@ -5,8 +5,6 @@ module API
     include APIGuard
     include Helpers::OpenApi
 
-    use ::Gitlab::Middleware::IpAddress
-
     LOG_FILENAME = Rails.root.join("log", "api_json.log")
 
     NO_SLASH_URL_PART_REGEX = %r{[^/]+}
@@ -377,7 +375,6 @@ module API
       mount ::API::GroupMilestones
       mount ::API::Issues
       mount ::API::Labels
-      mount ::API::Mcp::Base # MCP uses JSON-RPC for base protocol, omit from OpenAPI V2 documentation for REST API
       mount ::API::Notes
       mount ::API::NotificationSettings
       mount ::API::ProjectEvents

@@ -50,10 +50,8 @@ query getEnvironmentDetails(
           webPath
           job {
             ...DeploymentJob
-            retryPath @gl_introduced(version: "18.3.0")
             deploymentPipeline: pipeline {
               id
-              path
               ... on Pipeline {
                 jobs(whenExecuted: ["manual"], retried: false) {
                   nodes {
@@ -62,10 +60,6 @@ query getEnvironmentDetails(
                   }
                 }
               }
-            }
-            downstreamPipeline {
-              id
-              path
             }
           }
           commit {

@@ -3,7 +3,9 @@
 require 'spec_helper'
 
 RSpec.describe Oauth::TokensController, feature_category: :system_access do
-  let_it_be(:organization) { create(:organization) }
+  # The logic is still depending on the database default
+  # https://gitlab.com/gitlab-org/gitlab/-/issues/507325
+  let_it_be(:organization) { create(:organization, :default) }
 
   describe 'POST /oauth/token' do
     context 'with dynamic user scope', :aggregate_failures do
@@ -21,7 +23,7 @@ RSpec.describe Oauth::TokensController, feature_category: :system_access do
               client_secret: oauth_application.secret,
               client_id: oauth_application.uid,
               redirect_uri: oauth_application.redirect_uri,
-              code: oauth_access_grant.plaintext_token
+              code: oauth_access_grant.token
             }
           )
 
@@ -31,14 +33,14 @@ RSpec.describe Oauth::TokensController, feature_category: :system_access do
       end
 
       context 'when refresh token flow' do
-        let_it_be(:oauth_token) { create(:oauth_access_token, application: oauth_application, scopes: scopes, use_refresh_token: true) }
+        let_it_be(:oauth_token) { create(:oauth_access_token, application: oauth_application, scopes: scopes) }
 
         it 'returns an access token with the dynamic scopes' do
           post(
             '/oauth/token',
             params: {
               grant_type: 'refresh_token',
-              refresh_token: oauth_token.plaintext_refresh_token,
+              refresh_token: oauth_token.refresh_token,
               client_secret: oauth_application.secret,
               client_id: oauth_application.uid,
               redirect_uri: oauth_application.redirect_uri,
@@ -60,7 +62,7 @@ RSpec.describe Oauth::TokensController, feature_category: :system_access do
       end
 
       context 'when user does not have two factor enabled' do
-        let_it_be(:user) { create(:user, password: password, organizations: [organization]) }
+        let_it_be(:user) { create(:user, password: password) }
 
         it 'authenticates successfully' do
           expect(::Gitlab::Auth).to receive(:find_with_user_password).and_call_original
@@ -128,131 +130,6 @@ RSpec.describe Oauth::TokensController, feature_category: :system_access do
             expect(::Gitlab::Auth).to receive(:find_with_user_password)
 
             authenticate(password)
-          end
-        end
-      end
-    end
-
-    describe 'PKCE validation for dynamic applications' do
-      let_it_be(:user) { create(:user) }
-
-      context 'with dynamic OAuth application' do
-        let_it_be(:oauth_application) { create(:oauth_application, :dynamic) }
-        let_it_be(:oauth_access_grant) do
-          create(:oauth_access_grant,
-            application: oauth_application,
-            redirect_uri: oauth_application.redirect_uri,
-            resource_owner_id: user.id)
-        end
-
-        let(:base_params) do
-          {
-            grant_type: 'authorization_code',
-            client_id: oauth_application.uid,
-            client_secret: oauth_application.secret,
-            redirect_uri: oauth_application.redirect_uri,
-            code: oauth_access_grant.plaintext_token
-          }
-        end
-
-        context 'when code_verifier is missing' do
-          it 'returns bad request with PKCE error' do
-            post('/oauth/token', params: base_params)
-
-            expect(response).to have_gitlab_http_status(:bad_request)
-            expect(response.parsed_body).to eq({
-              'error' => 'invalid_request',
-              'error_description' => 'PKCE code_verifier is required for dynamic OAuth applications'
-            })
-          end
-        end
-
-        context 'when code_verifier is blank' do
-          it 'returns bad request with PKCE error' do
-            post('/oauth/token', params: base_params.merge(code_verifier: ''))
-
-            expect(response).to have_gitlab_http_status(:bad_request)
-            expect(response.parsed_body).to eq({
-              'error' => 'invalid_request',
-              'error_description' => 'PKCE code_verifier is required for dynamic OAuth applications'
-            })
-          end
-        end
-
-        context 'when code_verifier is present' do
-          it 'allows the request to proceed past PKCE validation' do
-            post('/oauth/token', params: base_params.merge(code_verifier: 'valid_code_verifier'))
-
-            expect(response.parsed_body['error']).not_to eq('invalid_request')
-            expect(response.parsed_body['error_description']).not_to include('PKCE code_verifier is required')
-          end
-        end
-      end
-
-      context 'with non-dynamic OAuth application' do
-        let_it_be(:oauth_application) { create(:oauth_application) }
-        let_it_be(:oauth_access_grant) do
-          create(:oauth_access_grant,
-            application: oauth_application,
-            redirect_uri: oauth_application.redirect_uri,
-            resource_owner_id: user.id)
-        end
-
-        let(:base_params) do
-          {
-            grant_type: 'authorization_code',
-            client_id: oauth_application.uid,
-            client_secret: oauth_application.secret,
-            redirect_uri: oauth_application.redirect_uri,
-            code: oauth_access_grant.plaintext_token
-          }
-        end
-
-        context 'when code_verifier is missing' do
-          it 'does not enforce PKCE validation' do
-            post('/oauth/token', params: base_params)
-
-            # Should not be rejected due to missing code_verifier
-            expect(response.parsed_body['error']).not_to eq('invalid_request')
-
-            if response.parsed_body['error_description']
-              expect(
-                response.parsed_body['error_description']
-              ).not_to include('PKCE')
-            end
-          end
-        end
-      end
-
-      context 'with application that is explicitly not dynamic' do
-        let_it_be(:oauth_application) { create(:oauth_application, :without_owner) }
-        let_it_be(:oauth_access_grant) do
-          create(:oauth_access_grant,
-            application: oauth_application,
-            redirect_uri: oauth_application.redirect_uri,
-            resource_owner_id: user.id)
-        end
-
-        let(:base_params) do
-          {
-            grant_type: 'authorization_code',
-            client_id: oauth_application.uid,
-            client_secret: oauth_application.secret,
-            redirect_uri: oauth_application.redirect_uri,
-            code: oauth_access_grant.token
-          }
-        end
-
-        context 'when code_verifier is missing' do
-          it 'does not enforce PKCE validation' do
-            post('/oauth/token', params: base_params)
-
-            expect(response.parsed_body['error']).not_to eq('invalid_request')
-
-            if response.parsed_body['error_description']
-              expect(response.parsed_body['error_description'])
-                .not_to include('PKCE')
-            end
           end
         end
       end

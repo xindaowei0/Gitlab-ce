@@ -4,7 +4,7 @@ constraints(::Constraints::GroupUrlConstrainer.new) do
   scope(
     path: 'groups/*id',
     controller: :groups,
-    constraints: { id: Gitlab::PathRegex.full_namespace_route_regex, format: /(atom|ics)/ }
+    constraints: { id: Gitlab::PathRegex.full_namespace_route_regex, format: /(html|json|atom|ics)/ }
   ) do
     scope(path: '-') do
       # rubocop:disable Cop/PutGroupRoutesUnderScope -- These routes are legit and the cop rule will be improved in https://gitlab.com/gitlab-org/gitlab/-/issues/230703
@@ -12,6 +12,7 @@ constraints(::Constraints::GroupUrlConstrainer.new) do
       get :issues, as: :issues_group_calendar, action: :issues_calendar, constraints: ->(req) { req.format == :ics }
       get :issues, as: :issues_group
       get :merge_requests, as: :merge_requests_group
+      get :projects, as: :projects_group, to: redirect('%{id}')
       get :details, as: :details_group
       get :activity, as: :activity_group
       put :transfer, as: :transfer_group
@@ -27,7 +28,6 @@ constraints(::Constraints::GroupUrlConstrainer.new) do
     end
 
     get '/', action: :show, as: :group_canonical
-    delete '/', action: :destroy, as: :destroy_group_canonical
   end
 
   scope(
@@ -128,8 +128,6 @@ constraints(::Constraints::GroupUrlConstrainer.new) do
         end
 
         delete :leave
-
-        get :invite_search, format: :json
       end
     end
 
@@ -183,14 +181,6 @@ constraints(::Constraints::GroupUrlConstrainer.new) do
 
     resources :work_items, only: [:index, :show], param: :iid
 
-    resource :import_history, only: [:show]
-
-    namespace :observability do
-      resource :o11y_service_settings, only: [:update, :edit, :destroy]
-      resource :access_requests, only: [:new, :create]
-    end
-    resources :observability, only: [:show]
-
     post :preview_markdown
 
     post '/restore' => '/groups#restore', as: :restore
@@ -199,7 +189,7 @@ constraints(::Constraints::GroupUrlConstrainer.new) do
   scope(
     path: '*id',
     as: :group,
-    constraints: { id: Gitlab::PathRegex.full_namespace_route_regex, format: /(atom)/ },
+    constraints: { id: Gitlab::PathRegex.full_namespace_route_regex, format: /(html|json|atom)/ },
     controller: :groups
   ) do
     get '/', action: :show

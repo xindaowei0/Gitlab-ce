@@ -6,10 +6,7 @@ fragment WorkItem on WorkItem {
   id
   iid
   archived
-  hidden
-  imported
   title
-  titleHtml
   state
   description
   confidential
@@ -20,7 +17,6 @@ fragment WorkItem on WorkItem {
   createNoteEmail
   movedToWorkItemUrl
   duplicatedToWorkItemUrl
-  showPlanUpgradePromotion
   project {
     id
   }
@@ -41,10 +37,6 @@ fragment WorkItem on WorkItem {
   }
   userPermissions {
     ...WorkItemPermissions
-  }
-  commentTemplatesPaths {
-    text
-    href
   }
   widgets {
     ...WorkItemWidgets

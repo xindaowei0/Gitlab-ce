@@ -4,9 +4,28 @@
 
 Migrations are similiar to database migrations: they create collections, update schemas, run backfills, etc.
 
-See [migrations](migrations.md) for more details.
+### Migration to create a collection
 
-A migration worker applies migrations for the active connection. See [Migrations](how_it_works.md#migrations).
+Create a file in `ActiveContext::Config.migrations_path`, e.g. `ee/db/active_context/migrate/20250311135734_create_merge_requests.rb`:
+
+```ruby
+# frozen_string_literal: true
+
+class CreateMergeRequests < ActiveContext::Migration[1.0]
+  milestone '17.9'
+
+  def migrate!
+    create_collection :merge_requests, number_of_partitions: 3 do |c|
+      c.bigint :issue_id, index: true
+      c.bigint :namespace_id, index: true
+      c.prefix :traversal_ids
+      c.vector :embeddings, dimensions: 768
+    end
+  end
+end
+```
+
+A migration worker will apply migrations for the active connection. See [Migrations](how_it_works.md#migrations).
 
 If you want to run the worker manually, execute:
 
@@ -18,41 +37,27 @@ Ai::ActiveContext::MigrationWorker.new.perform
 
 Queues keep track of items needing to be processed in bulk asynchronously. A queue definition has a unique key which registers queues based on the number of shards defined. Each shard creates a queue.
 
-To create a new queue:
+To create a new queue: add a file, extend `ActiveContext::Concerns::Queue` and define `number_of_shards`:
 
-1. Add a file, extend `ActiveContext::Concerns::Queue` and define `number_of_shards`. You can also override the `shard_limit` method.
+```ruby
+# frozen_string_literal: true
 
-    ```ruby
-    # frozen_string_literal: true
-
-    module Ai
-      module Context
-        module Queues
-          class MergeRequest
-            class << self
-              include ActiveContext::Concerns::Queue
-
-              def number_of_shards
-                2
-              end
-
-              def shard_limit
-                500
-              end
-            end
+module Ai
+  module Context
+    module Queues
+      class MergeRequest
+        class << self
+          def number_of_shards
+            2
           end
         end
+
+        include ActiveContext::Concerns::Queue
       end
     end
-    ```
-
-2. Make sure the queue is registered by adding it to the `queue_classes` configuration.
-
-    ```ruby
-    ActiveContext.configure do |config|
-      config.queue_classes = [::Ai::Context::Queues::MergeRequest]
-    end
-    ```
+  end
+end
+```
 
 To access the unique queues:
 
@@ -81,7 +86,7 @@ Instance methods required:
 
 - `init`: reads from `serialized_args`
 - `as_indexed_json` or `as_indexed_jsons`: a hash or array of hashes containing the data representation of the object
-- `operation`: determines the operation which can be one of `upsert`, `update` or `delete`. See [operation types](#operation-types) for more details.
+- `operation`: determines the operation which can be one of `upsert` or `delete`
 - `identifier`: unique identifier
 
 Optional methods:
@@ -130,7 +135,7 @@ When documents with a populated content field already exists:
 
 ```ruby
 add_preprocessor :embeddings do |refs|
-  apply_embeddings(refs: refs, content_field: :content)
+  apply_embeddings(refs: refs, target_field: :embedding, content_field: :content)
 end
 ```
 
@@ -138,33 +143,13 @@ When the ref doesn't have existing documents:
 
 ```ruby
 add_preprocessor :embeddings do |refs|
-  apply_embeddings(refs: refs, content_method: :title_and_description)
+  apply_embeddings(refs: refs, target_field: :embedding, content_field: :title_and_description)
 end
 
 def title_and_description
   "Title: #{database_record.title}\n\nDescription: #{database_record.description}"
 end
 ```
-
-See [how to set initial embedding model](how_to.md#set-embedding-model) and [how to migrate from one embedding model to another](how_to.md#migrate-from-one-embedding-model-to-another).
-
-### Operation types
-
-#### `upsert`
-
-Creates or updates documents, handling cases where a single reference has less documents than before by performing a delete cleanup operation.
-
-The document content can be full or partial json.
-
-#### `update`
-
-Updates documents that already exist.
-
-The document content can be full or partial json.
-
-#### `delete`
-
-Deletes all documents belonging to a reference.
 
 ### Examples
 
@@ -449,7 +434,7 @@ results.to_a
 ```ruby
 target_embedding = ::ActiveContext::Embeddings.generate_embeddings("some text")
 
-query = ActiveContext::Query.filter(project_id: 1).knn(target: "embeddings", vector: target_embedding, k: 1)
+query = ActiveContext::Query.filter(project_id: 1).knn(target: "embeddings", vector: target_embedding, limit: 1)
 
 results = Ai::Context::Collections::MergeRequest.search(user: current_user, query: query)
 

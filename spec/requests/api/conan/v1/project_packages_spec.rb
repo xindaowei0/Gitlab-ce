@@ -14,6 +14,18 @@ RSpec.describe API::Conan::V1::ProjectPackages, feature_category: :package_regis
     it_behaves_like 'conan ping endpoint' do
       let(:x_conan_server_capabilities_header) { 'revisions' }
     end
+
+    context 'when the conan_package_revisions_support FF is disabled' do
+      before do
+        stub_feature_flags(conan_package_revisions_support: false)
+      end
+
+      it 'contains "" in the X-Conan-Server-Capabilities header' do
+        get api(url), headers: headers
+
+        expect(response.headers['X-Conan-Server-Capabilities']).to be_empty
+      end
+    end
   end
 
   describe 'GET /api/v4/projects/:id/packages/conan/v1/conans/search' do
@@ -43,6 +55,8 @@ RSpec.describe API::Conan::V1::ProjectPackages, feature_category: :package_regis
   end
 
   context 'with recipe endpoints' do
+    include_context 'for conan recipe endpoints'
+
     let(:url_prefix) { "#{Settings.gitlab.base_url}/api/v4/projects/#{project_id}" }
     let(:recipe_path) { package.conan_recipe_path }
 
@@ -132,15 +146,6 @@ RSpec.describe API::Conan::V1::ProjectPackages, feature_category: :package_regis
       end
 
       it_behaves_like 'delete package endpoint'
-    end
-
-    describe 'GET /api/v4/projects/:id/packages/conan/v1/conans/:package_name/:package_version/:package_username' \
-      '/:package_channel/search' do
-      let(:url) { "/projects/#{project_id}/packages/conan/v1/conans/#{recipe_path}/search" }
-
-      it_behaves_like 'GET package references metadata endpoint'
-      it_behaves_like 'accept get request on private project with access to package registry for everyone'
-      it_behaves_like 'project not found by project id'
     end
   end
 

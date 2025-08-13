@@ -12,13 +12,7 @@ title: Project push rules API
 
 {{< /details >}}
 
-Use the project push rules API to manage [push rules for projects](../user/project/repository/push_rules.md).
-
-{{< alert type="note" >}}
-
-GitLab uses [RE2 syntax](https://github.com/google/re2/wiki/Syntax) for all regular expressions in push rules.
-
-{{< /alert >}}
+You can manage [push rules](../user/project/repository/push_rules.md) for projects by using the REST API.
 
 ## Get project push rules
 
@@ -75,7 +69,7 @@ Supported attributes:
 | `commit_message_negative_regex` | string            | No       | No commit message is allowed to match this regular expression. |
 | `commit_message_regex`          | string            | No       | All commit messages must match this regular expression. |
 | `deny_delete_tag`               | boolean           | No       | Deny deleting a tag. |
-| `file_name_regex`               | string            | No       | All committed filenames must not match this regular expression. |
+| `file_name_regex`               | string            | No       | All committed filenames must **not** match this regular expression. |
 | `max_file_size`                 | integer           | No       | Maximum file size (MB). |
 | `member_check`                  | boolean           | No       | Restrict commits by author (email) to existing GitLab users. |
 | `prevent_secrets`               | boolean           | No       | GitLab rejects any files that are likely to contain secrets. |
@@ -102,7 +96,7 @@ Supported attributes:
 | `commit_message_negative_regex` | string            | No       | No commit message is allowed to match this regular expression. |
 | `commit_message_regex`          | string            | No       | All commit messages must match this regular expression. |
 | `deny_delete_tag`               | boolean           | No       | Deny deleting a tag. |
-| `file_name_regex`               | string            | No       | All committed filenames must not match this regular expression. |
+| `file_name_regex`               | string            | No       | All committed filenames must **not** match this regular expression. |
 | `max_file_size`                 | integer           | No       | Maximum file size (MB). |
 | `member_check`                  | boolean           | No       | Restrict commits by author (email) to existing GitLab users. |
 | `prevent_secrets`               | boolean           | No       | GitLab rejects any files that are likely to contain secrets. |

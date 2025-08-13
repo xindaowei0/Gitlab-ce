@@ -85,7 +85,7 @@ module Gitlab
       end
 
       def composite?
-        @user.composite_identity_enforced?
+        @user.has_composite_identity?
       end
 
       def sidekiq_link!(job)
@@ -111,9 +111,8 @@ module Gitlab
 
       def valid?
         return true unless composite?
-        return false unless linked?
 
-        !scoped_user.composite_identity_enforced?
+        linked?
       end
 
       def scoped_user

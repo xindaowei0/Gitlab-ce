@@ -13,12 +13,9 @@ RSpec.describe 'Public Snippets', :js, feature_category: :source_code_management
     wait_for_requests
 
     expect(page).to have_content(content)
-
-    within_testid('snippet-header') do
-      click_button('Code')
-      expect(page).to have_field('Embed', readonly: true, with: "<script src=\"#{url}.js\"></script>")
-      expect(page).to have_field('Share', readonly: true, with: url)
-    end
+    click_button('Code')
+    expect(page).to have_field('Embed', readonly: true, with: "<script src=\"#{url}.js\"></script>")
+    expect(page).to have_field('Share', readonly: true, with: url)
   end
 
   it 'unauthenticated user should see raw public snippets' do

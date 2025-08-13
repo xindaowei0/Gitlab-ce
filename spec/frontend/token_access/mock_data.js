@@ -79,7 +79,7 @@ export const mockGroups = [
     defaultPermissions: false,
     jobTokenPolicies: ['READ_JOBS', 'ADMIN_DEPLOYMENTS'],
     autopopulated: true,
-    __typename: 'CiJobTokenAccessibleGroup',
+    __typename: 'Group',
   },
   {
     id: 2,
@@ -89,7 +89,7 @@ export const mockGroups = [
     defaultPermissions: true,
     jobTokenPolicies: [],
     autopopulated: true,
-    __typename: 'CiJobTokenAccessibleGroup',
+    __typename: 'Group',
   },
   {
     id: 3,
@@ -99,7 +99,7 @@ export const mockGroups = [
     defaultPermissions: false,
     jobTokenPolicies: [],
     autopopulated: false,
-    __typename: 'CiJobTokenAccessibleGroup',
+    __typename: 'Group',
   },
 ];
 
@@ -164,6 +164,48 @@ export const inboundJobTokenScopeDisabledResponse = {
   },
 };
 
+export const inboundGroupsAndProjectsWithScopeResponse = (hasAutopopulatedEntries = true) => ({
+  data: {
+    project: {
+      __typename: 'Project',
+      id: 1,
+      ciJobTokenScope: {
+        __typename: 'CiJobTokenScopeType',
+        inboundAllowlist: {
+          __typename: 'CiJobTokenAccessibleProjectConnection',
+          nodes: [
+            {
+              __typename: 'CiJobTokenAccessibleProject',
+              fullPath: 'root/ci-project',
+              id: 'gid://gitlab/Project/23',
+              name: 'ci-project',
+              avatarUrl: '',
+              webUrl: 'http://localhost/root/ci-project',
+            },
+          ],
+        },
+        groupsAllowlist: {
+          __typename: 'CiJobTokenAccessibleGroupConnection',
+          nodes: [
+            {
+              __typename: 'CiJobTokenAccessibleGroup',
+              fullPath: 'root/ci-group',
+              id: 'gid://gitlab/Group/45',
+              name: 'ci-group',
+              avatarUrl: '',
+              webUrl: 'http://localhost/root/ci-group',
+            },
+          ],
+        },
+        groupAllowlistAutopopulatedIds: hasAutopopulatedEntries ? ['gid://gitlab/Group/45'] : [],
+        inboundAllowlistAutopopulatedIds: hasAutopopulatedEntries
+          ? ['gid://gitlab/Project/23']
+          : [],
+      },
+    },
+  },
+});
+
 export const getSaveNamespaceHandler = (error) =>
   jest.fn().mockResolvedValue({
     data: { saveNamespace: { errors: error ? [error] : [] } },
@@ -224,70 +266,6 @@ export const mockAuthLogsCountResponse = (count) => ({
       ciJobTokenAuthLogs: {
         __typename: 'CiJobTokenAuthLogConnection',
         count,
-      },
-    },
-  },
-});
-
-export const mockCiJobTokenScopeAllowlistResponse = (hasAutopopulatedEntries = true) => ({
-  data: {
-    project: {
-      id: 'gid://gitlab/Project/26',
-      name: 'my-repo',
-      fullPath: 'root/my-repo',
-      avatarUrl: '',
-      webUrl: 'http://localhost/root/my-repo',
-      ciJobTokenScopeAllowlist: {
-        groupsAllowlist: {
-          nodes: [
-            {
-              defaultPermissions: true,
-              jobTokenPolicies: [],
-              autopopulated: hasAutopopulatedEntries,
-              target: {
-                id: 'gid://gitlab/Group/4',
-                name: 'zed',
-                fullPath: 'zed',
-                avatarUrl: '',
-                webUrl: 'http://localhost/zed',
-                __typename: 'CiJobTokenAccessibleGroup',
-              },
-              __typename: 'CiJobTokenScopeAllowlistEntry',
-            },
-          ],
-        },
-        projectsAllowlist: {
-          nodes: [
-            {
-              defaultPermissions: true,
-              jobTokenPolicies: [],
-              autopopulated: hasAutopopulatedEntries,
-              target: {
-                id: 'gid://gitlab/Project/23',
-                name: 'your-repo',
-                fullPath: 'root/your-repo',
-                avatarUrl: '',
-                webUrl: 'http://localhost/root/your-repo',
-                __typename: 'CiJobTokenAccessibleProject',
-              },
-              __typename: 'CiJobTokenScopeAllowlistEntry',
-            },
-            {
-              defaultPermissions: true,
-              jobTokenPolicies: [],
-              autopopulated: hasAutopopulatedEntries,
-              target: {
-                id: 'gid://gitlab/Project/14',
-                name: 'abc123',
-                fullPath: 'abc/123',
-                avatarUrl: '',
-                webUrl: 'http://localhost/abc/123',
-                __typename: 'CiJobTokenAccessibleProject',
-              },
-              __typename: 'CiJobTokenScopeAllowlistEntry',
-            },
-          ],
-        },
       },
     },
   },

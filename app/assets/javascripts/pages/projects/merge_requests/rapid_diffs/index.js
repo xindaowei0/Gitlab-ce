@@ -1,4 +1,8 @@
 import { initMrPage } from '~/pages/projects/merge_requests/page';
-import { createRapidDiffsApp } from '~/rapid_diffs';
+import { createRapidDiffsApp } from '~/rapid_diffs/app';
 
-initMrPage(createRapidDiffsApp);
+initMrPage();
+
+const app = createRapidDiffsApp();
+app.streamRemainingDiffs();
+app.init();

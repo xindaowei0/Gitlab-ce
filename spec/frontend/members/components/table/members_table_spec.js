@@ -126,9 +126,13 @@ describe('MembersTable', () => {
     });
 
     describe('Role column', () => {
-      beforeEach(() => createComponent({ members: [memberMock], tableFields: ['maxRole'] }));
+      const createMaxRoleComponent = (member = memberMock) => {
+        createComponent({ members: [member], tableFields: ['maxRole'] });
+      };
 
       it('shows the role button', () => {
+        createMaxRoleComponent();
+
         expect(findRoleButton().text()).toBe('Owner');
       });
     });
@@ -316,8 +320,12 @@ describe('MembersTable', () => {
   });
 
   describe('QA testid', () => {
+    const createMaxRoleComponent = (member = memberMock) => {
+      createComponent({ members: [member], tableFields: ['maxRole'] });
+    };
+
     it('adds testid to table row', () => {
-      createComponent({ members: [memberMock], tableFields: ['maxRole'] });
+      createMaxRoleComponent();
 
       expect(findTable().find('tbody tr').attributes('data-testid')).toContain('members-table-row');
     });

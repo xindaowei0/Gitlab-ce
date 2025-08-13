@@ -45,8 +45,7 @@ module Emails
 
       @current_user = @user = @key.user
       @target_url = user_url(@user)
-      email_with_layout(to: @user.notification_email_or_default,
-        subject: subject(_("SSH key was added to your account")))
+      email_with_layout(to: @user.notification_email_or_default, subject: subject("SSH key was added to your account"))
     end
     # rubocop: enable CodeReuse/ActiveRecord
 
@@ -58,8 +57,7 @@ module Emails
 
       @current_user = @user = @gpg_key.user
       @target_url = user_url(@user)
-      email_with_layout(to: @user.notification_email_or_default,
-        subject: subject(_("GPG key was added to your account")))
+      mail_with_locale(to: @user.notification_email_or_default, subject: subject("GPG key was added to your account"))
     end
     # rubocop: enable CodeReuse/ActiveRecord
 
@@ -146,39 +144,6 @@ module Emails
       email_with_layout(
         to: @user.notification_email_or_default,
         subject: subject(_("Your personal access token has been revoked"))
-      )
-    end
-
-    def access_token_rotated_email(user, token_name)
-      return unless user&.active?
-
-      @user = user
-      @token_name = token_name
-      @target_url = user_settings_personal_access_tokens_url
-
-      email_with_layout(
-        to: @user.notification_email_or_default,
-        subject: subject(_("Your personal access token has been rotated"))
-      )
-    end
-
-    def deploy_token_about_to_expire_email(user, token_name, project, params = {})
-      params = params.with_indifferent_access
-
-      @user = user
-      @project = project
-      @target_url = project_settings_repository_url(project, anchor: "js-deploy-tokens")
-      @days_to_expire = params.fetch(:days_to_expire, DeployToken::DAYS_TO_EXPIRE)
-      @token_name = token_name
-      @user_role = project.team.owner?(user) ? _('an Owner') : _('a Maintainer')
-
-      email_with_layout(
-        to: @user.notification_email_or_default,
-        subject: subject(
-          _("Your deploy token will expire in %{days_to_expire} days or less") % {
-            days_to_expire: @days_to_expire
-          }
-        )
       )
     end
 

@@ -8,47 +8,10 @@ module RuboCop
       class CreateTableWithForeignKeys < RuboCop::Cop::Base
         include MigrationHelpers
 
-        # List of tables added to ensure backward compatibility with high traffic tables
-        HIGH_TRAFFIC_TABLES = [
-          :alert_management_alerts,
-          :approvals,
-          :ci_namespace_mirrors,
-          :ci_refs,
-          :deployment_merge_requests,
-          :diff_note_positions,
-          :error_tracking_error_events,
-          :gitlab_subscriptions,
-          :gpg_signatures,
-          :label_links,
-          :lfs_objects,
-          :lfs_objects_projects,
-          :members,
-          :merge_request_cleanup_schedules,
-          :merge_request_user_mentions,
-          :namespace_settings,
-          :oauth_access_grants,
-          :pm_package_version_licenses,
-          :pm_package_versions,
-          :project_ci_cd_settings,
-          :project_daily_statistics,
-          :project_features,
-          :project_settings,
-          :project_statistics,
-          :protected_branches,
-          :resource_state_events,
-          :routes,
-          :user_agent_details,
-          :user_details,
-          :user_preferences,
-          :users,
-          :vulnerability_occurrence_identifiers
-        ].freeze
-
         MSG = 'Creating a table with more than one foreign key at once violates our migration style guide. ' \
           'For more details check the ' \
           'https://docs.gitlab.com/ee/development/migration_style_guide.html#creating-a-new-table-when-we-have-two-foreign-keys'
 
-        # @!method create_table_with_block?(node)
         def_node_matcher :create_table_with_block?, <<~PATTERN
           (block
             (send nil? :create_table ...)
@@ -56,12 +19,10 @@ module RuboCop
             _)
         PATTERN
 
-        # @!method belongs_to_and_references(node)
         def_node_search :belongs_to_and_references, <<~PATTERN
           (send _var {:references :belongs_to} $...)
         PATTERN
 
-        # @!method foreign_key_options(node)
         def_node_search :foreign_key_options, <<~PATTERN
           (_pair
             {(sym :foreign_key) (str "foreign_key")}
@@ -69,19 +30,16 @@ module RuboCop
           )
         PATTERN
 
-        # @!method to_table(node)
         def_node_search :to_table, <<~PATTERN
           (_pair
             {(sym :to_table) (str "to_table")} {(sym $...) (str $...)}
           )
         PATTERN
 
-        # @!method argument_name?(node)
         def_node_matcher :argument_name?, <<~PATTERN
           {(sym $...) (str $...)}
         PATTERN
 
-        # @!method standalone_foreign_keys(node)
         def_node_search :standalone_foreign_keys, <<~PATTERN
           (send _var :foreign_key $...)
         PATTERN
@@ -99,11 +57,7 @@ module RuboCop
         def violates?(node)
           tables = all_target_tables(node).uniq
 
-          tables.length > 1 && !(tables & forbidden_tables).empty?
-        end
-
-        def forbidden_tables
-          (large_or_over_limit_tables + HIGH_TRAFFIC_TABLES).uniq
+          tables.length > 1 && !(tables & high_traffic_tables).empty?
         end
 
         def all_target_tables(node)

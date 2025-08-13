@@ -1,11 +1,11 @@
-import { mapActions } from 'pinia';
-import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
+// eslint-disable-next-line no-restricted-imports
+import { mapActions } from 'vuex';
 
 export default {
   methods: {
-    ...mapActions(useLegacyDiffs, ['toggleFileDiscussion']),
+    ...mapActions(['toggleDiscussion']),
     clickedToggle(discussion) {
-      this.toggleFileDiscussion(discussion);
+      this.toggleDiscussion({ discussionId: discussion.id });
     },
     toggleText(discussion, index) {
       return index + 1;

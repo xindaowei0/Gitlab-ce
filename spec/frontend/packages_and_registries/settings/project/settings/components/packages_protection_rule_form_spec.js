@@ -24,8 +24,8 @@ describe('Packages Protection Rule Form', () => {
   const defaultProvidedValues = {
     projectPath: 'path',
     glFeatures: {
+      packagesProtectedPackagesConan: true,
       packagesProtectedPackagesDelete: true,
-      packagesProtectedPackagesHelm: true,
     },
   };
 
@@ -94,38 +94,23 @@ describe('Packages Protection Rule Form', () => {
         mountComponent();
 
         expect(findPackageTypeSelect().exists()).toBe(true);
-        expect(packageTypeSelectOptions()).toEqual([
-          'CONAN',
-          'GENERIC',
-          'HELM',
-          'MAVEN',
-          'NPM',
-          'NUGET',
-          'PYPI',
-        ]);
+        expect(packageTypeSelectOptions()).toEqual(['CONAN', 'MAVEN', 'NPM', 'PYPI']);
       });
 
-      describe('when feature flag packagesProtectedPackagesHelm is disabled', () => {
-        it('contains available options without option "HELM"', () => {
+      describe('when feature flag packagesProtectedPackagesConan is disabled', () => {
+        it('contains available options without option "CONAN"', () => {
           mountComponent({
             provide: {
               ...defaultProvidedValues,
               glFeatures: {
                 ...defaultProvidedValues.glFeatures,
-                packagesProtectedPackagesHelm: false,
+                packagesProtectedPackagesConan: false,
               },
             },
           });
 
           expect(findPackageTypeSelect().exists()).toBe(true);
-          expect(packageTypeSelectOptions()).toEqual([
-            'CONAN',
-            'GENERIC',
-            'MAVEN',
-            'NPM',
-            'NUGET',
-            'PYPI',
-          ]);
+          expect(packageTypeSelectOptions()).toEqual(['MAVEN', 'NPM', 'PYPI']);
         });
       });
     });
@@ -242,31 +227,31 @@ describe('Packages Protection Rule Form', () => {
     });
   });
 
-  describe('form actions', () => {
-    describe.each`
-      description                       | props                                       | submitButtonText
-      ${'when form has no prop "rule"'} | ${{}}                                       | ${'Add rule'}
-      ${'when form has prop "rule"'}    | ${{ rule: packagesProtectionRulesData[0] }} | ${'Save changes'}
-    `('$description', ({ props, submitButtonText }) => {
-      beforeEach(() => {
-        mountComponent({
-          props,
-        });
-      });
-
-      describe('submit button', () => {
-        it(`renders text: ${submitButtonText}`, () => {
-          expect(findSubmitButton().text()).toBe(submitButtonText);
-        });
-      });
-
-      describe('cancel button', () => {
-        it('renders with text: "Cancel"', () => {
-          expect(findCancelButton().text()).toBe('Cancel');
-        });
+  describe.each`
+    description                       | props                                       | submitButtonText
+    ${'when form has no prop "rule"'} | ${{}}                                       | ${'Add rule'}
+    ${'when form has prop "rule"'}    | ${{ rule: packagesProtectionRulesData[0] }} | ${'Save changes'}
+  `('$description', ({ props, submitButtonText }) => {
+    beforeEach(() => {
+      mountComponent({
+        props,
       });
     });
 
+    describe('submit button', () => {
+      it(`renders text: ${submitButtonText}`, () => {
+        expect(findSubmitButton().text()).toBe(submitButtonText);
+      });
+    });
+
+    describe('cancel button', () => {
+      it('renders with text: "Cancel"', () => {
+        expect(findCancelButton().text()).toBe('Cancel');
+      });
+    });
+  });
+
+  describe('form actions', () => {
     describe('submit button', () => {
       it.each`
         packageNamePattern                                              | submitButtonDisabled
