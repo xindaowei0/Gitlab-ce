@@ -29,6 +29,11 @@ export default {
     anchor: 'configuration',
   }),
   props: {
+    id: {
+      type: Number,
+      required: false,
+      default: null,
+    },
     isFinished: {
       type: Boolean,
       required: true,
@@ -124,7 +129,7 @@ export default {
       <gl-sprintf
         :message="
           s__(
-            `BulkImport|You cannot import projects with this group. To import projects, reconfigure the source GitLab instance or group. %{linkStart}Learn more%{linkEnd}.`,
+            `BulkImport|You cannot import projects with this group. To import projects, reconfigure the source GitLab instance or group. %{linkStart}Learn more.%{linkEnd}`,
           )
         "
       >

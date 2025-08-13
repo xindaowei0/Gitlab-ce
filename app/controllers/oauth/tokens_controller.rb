@@ -3,38 +3,10 @@
 class Oauth::TokensController < Doorkeeper::TokensController
   include EnforcesTwoFactorAuthentication
   include RequestPayloadLogger
-  include Gitlab::InternalEventsTracking
 
   alias_method :auth_user, :current_user
 
-  before_action :validate_pkce_for_dynamic_applications, only: [:create]
-
-  def create
-    if authorize_response.status == :ok
-      track_internal_event(
-        'oauth_authorize_with_gitlab',
-        user: authorize_response.token.resource_owner,
-        additional_properties: {
-          label: server.client.present?.to_s,
-          property: params[:grant_type] # rubocop:disable Rails/StrongParams -- This pattern is followed in the gem
-        }
-      )
-    end
-
-    super
-  end
-
   private
-
-  def validate_pkce_for_dynamic_applications
-    return unless server.client&.application&.dynamic?
-    return unless params[:code_verifier].blank? # rubocop:disable Rails/StrongParams -- Only accessing a single named param
-
-    render json: {
-      error: 'invalid_request',
-      error_description: 'PKCE code_verifier is required for dynamic OAuth applications'
-    }, status: :bad_request
-  end
 
   def validate_presence_of_client
     return if Doorkeeper.config.skip_client_authentication_for_password_grant.call

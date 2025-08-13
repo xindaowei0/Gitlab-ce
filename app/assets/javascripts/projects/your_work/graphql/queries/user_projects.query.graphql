@@ -24,7 +24,6 @@ query getYourWorkUserProjects(
       search: $search
       minAccessLevel: $minAccessLevel
       programmingLanguageName: $programmingLanguageName
-      includePersonal: true
     ) @include(if: $contributed) {
       nodes {
         ...Project
@@ -32,7 +31,6 @@ query getYourWorkUserProjects(
       pageInfo {
         ...PageInfo
       }
-      count
     }
     starredProjects(
       first: $first
@@ -50,7 +48,6 @@ query getYourWorkUserProjects(
       pageInfo {
         ...PageInfo
       }
-      count
     }
   }
 }

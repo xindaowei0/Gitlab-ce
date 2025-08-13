@@ -42,7 +42,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       .inverse_of(:build)
   end
 
-  it { is_expected.to have_many(:inputs).with_foreign_key(:job_id) }
   it { is_expected.to have_many(:job_variables).with_foreign_key(:job_id) }
   it { is_expected.to have_many(:report_results).with_foreign_key(:build_id) }
   it { is_expected.to have_many(:pages_deployments).with_foreign_key(:ci_build_id) }
@@ -79,13 +78,11 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
   describe 'partition query' do
     subject { build.reload }
 
-    it_behaves_like 'including partition key for relation', :inputs
     it_behaves_like 'including partition key for relation', :trace_chunks
     it_behaves_like 'including partition key for relation', :build_source
     it_behaves_like 'including partition key for relation', :job_artifacts
     it_behaves_like 'including partition key for relation', :job_annotations
     it_behaves_like 'including partition key for relation', :runner_manager_build
-
     Ci::JobArtifact.file_types.each_key do |key|
       it_behaves_like 'including partition key for relation', :"job_artifacts_#{key}"
     end
@@ -119,14 +116,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       end
     end
 
-    describe 'created_before' do
-      subject { described_class.created_before(1.day.ago) }
-
-      it 'returns the builds created before the given time' do
-        is_expected.to contain_exactly(old_build)
-      end
-    end
-
     describe 'updated_after' do
       subject { described_class.updated_after(1.day.ago) }
 
@@ -155,16 +144,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
         is_expected.to contain_exactly(new_build)
       end
     end
-
-    describe 'with_token_present' do
-      it 'returns the builds with a non nil token' do
-        expect(described_class.with_token_present).to include(old_build)
-
-        old_build.remove_token!
-
-        expect(described_class.with_token_present).not_to include(old_build)
-      end
-    end
   end
 
   describe 'callbacks' do
@@ -190,18 +169,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
             project: project,
             additional_properties: { property: name }
           )
-      end
-    end
-
-    describe 'job status update subscription trigger' do
-      %w[cancel! drop! run! skip! success!].each do |action|
-        context "when build receives #{action} event" do
-          it 'triggers GraphQL subscription ciJobStatusUpdated' do
-            expect(GraphqlTriggers).to receive(:ci_job_status_updated).with(build)
-
-            build.public_send(action)
-          end
-        end
       end
     end
   end
@@ -401,6 +368,36 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
     context 'when build is still running' do
       let!(:build) { create(:ci_build, :running, pipeline: pipeline) }
+
+      it 'returns an empty array' do
+        is_expected.to be_empty
+      end
+    end
+  end
+
+  describe '.with_exposed_artifacts' do
+    subject { described_class.with_exposed_artifacts }
+
+    let_it_be(:job1) { create(:ci_build, pipeline: pipeline) }
+    let_it_be(:job3) { create(:ci_build, pipeline: pipeline) }
+
+    let!(:job2) { create(:ci_build, options: options, pipeline: pipeline) }
+
+    context 'when some jobs have exposed artifacts and some not' do
+      let(:options) { { artifacts: { expose_as: 'test', paths: ['test'] } } }
+
+      before_all do
+        job1.ensure_metadata.update!(has_exposed_artifacts: nil)
+        job3.ensure_metadata.update!(has_exposed_artifacts: false)
+      end
+
+      it 'selects only the jobs with exposed artifacts' do
+        is_expected.to eq([job2])
+      end
+    end
+
+    context 'when job does not expose artifacts' do
+      let(:options) { nil }
 
       it 'returns an empty array' do
         is_expected.to be_empty
@@ -2202,6 +2199,14 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
     it 'does not persist data in build' do
       expect(build.read_attribute(:options)).to be_nil
     end
+
+    context 'when options include artifacts:expose_as' do
+      let(:build) { create(:ci_build, options: { artifacts: { expose_as: 'test' } }, pipeline: pipeline) }
+
+      it 'saves the presence of expose_as into build metadata' do
+        expect(build.metadata).to have_exposed_artifacts
+      end
+    end
   end
 
   describe '#other_scheduled_actions' do
@@ -2526,7 +2531,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
           { key: 'CI_NODE_TOTAL', value: '1', public: true, masked: false },
           { key: 'CI', value: 'true', public: true, masked: false },
           { key: 'GITLAB_CI', value: 'true', public: true, masked: false },
-          { key: 'CI_SERVER_FQDN', value: Gitlab.config.gitlab.server_fqdn, public: true, masked: false },
+          { key: 'CI_SERVER_FQDN', value: Gitlab.config.gitlab_ci.server_fqdn, public: true, masked: false },
           { key: 'CI_SERVER_URL', value: Gitlab.config.gitlab.url, public: true, masked: false },
           { key: 'CI_SERVER_HOST', value: Gitlab.config.gitlab.host, public: true, masked: false },
           { key: 'CI_SERVER_PORT', value: Gitlab.config.gitlab.port.to_s, public: true, masked: false },
@@ -2544,7 +2549,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
           { key: 'CI_PROJECT_NAME', value: project.path, public: true, masked: false },
           { key: 'CI_PROJECT_TITLE', value: project.title, public: true, masked: false },
           { key: 'CI_PROJECT_DESCRIPTION', value: project.description, public: true, masked: false },
-          { key: 'CI_PROJECT_TOPICS', value: project.topic_list.first(20).join(',').downcase, public: true, masked: false },
           { key: 'CI_PROJECT_PATH', value: project.full_path, public: true, masked: false },
           { key: 'CI_PROJECT_PATH_SLUG', value: project.full_path_slug, public: true, masked: false },
           { key: 'CI_PROJECT_NAMESPACE', value: project.namespace.full_path, public: true, masked: false },
@@ -2556,7 +2560,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
           { key: 'CI_PROJECT_REPOSITORY_LANGUAGES', value: project.repository_languages.map(&:name).join(',').downcase, public: true, masked: false },
           { key: 'CI_PROJECT_CLASSIFICATION_LABEL', value: project.external_authorization_classification_label, public: true, masked: false },
           { key: 'CI_DEFAULT_BRANCH', value: project.default_branch, public: true, masked: false },
-          { key: 'CI_DEFAULT_BRANCH_SLUG', value: Gitlab::Utils.slugify(project.default_branch.to_s), public: true, masked: false },
           { key: 'CI_CONFIG_PATH', value: project.ci_config_path_or_default, public: true, masked: false },
           { key: 'CI_PAGES_DOMAIN', value: Gitlab.config.pages.host, public: true, masked: false },
           { key: 'CI_PAGES_HOSTNAME', value: pages_hostname, public: true, masked: false },
@@ -2669,7 +2672,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
           end
 
           before do
-            environment = create(:environment, project: build.project, name: 'staging')
+            create(:environment, project: build.project, name: 'staging')
 
             build.yaml_variables = [{ key: 'YAML_VARIABLE', value: 'var', public: true }]
             build.environment = 'staging'
@@ -2686,7 +2689,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
             insert_expected_predefined_variables(
               [
                 { key: 'YAML_VARIABLE', value: 'staging', public: true, masked: false },
-                { key: 'CI_ENVIRONMENT_ID', value: environment.id, public: true, masked: false },
                 { key: 'CI_ENVIRONMENT_SLUG', value: 'start', public: true, masked: false },
                 { key: 'CI_ENVIRONMENT_URL', value: 'https://gitlab.com', public: true, masked: false }
               ],
@@ -2801,7 +2803,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
     context 'when build has an environment' do
       let(:expected_environment_variables) do
         [
-          { key: 'CI_ENVIRONMENT_ID', value: build.persisted_environment.id.to_s, public: true, masked: false },
           { key: 'CI_ENVIRONMENT_NAME', value: 'production', public: true, masked: false },
           { key: 'CI_ENVIRONMENT_ACTION', value: 'start', public: true, masked: false },
           { key: 'CI_ENVIRONMENT_TIER', value: 'production', public: true, masked: false },
@@ -3321,6 +3322,8 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
     end
 
     context 'for deploy tokens' do
+      let(:deploy_token) { create(:deploy_token, :gitlab_deploy_token) }
+
       let(:deploy_token_variables) do
         [
           { key: 'CI_DEPLOY_USER', value: deploy_token.username, public: true, masked: false },
@@ -3329,7 +3332,9 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       end
 
       context 'when gitlab-deploy-token exists for project' do
-        let!(:deploy_token) { create(:deploy_token, :gitlab_deploy_token, projects: [project]) }
+        before do
+          project.deploy_tokens << deploy_token
+        end
 
         it 'includes deploy token variables' do
           is_expected.to include(*deploy_token_variables)
@@ -3343,7 +3348,9 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
         end
 
         context 'when gitlab-deploy-token exists for group' do
-          let!(:deploy_token) { create(:deploy_token, :gitlab_deploy_token, :group, groups: [group]) }
+          before do
+            group.deploy_tokens << deploy_token
+          end
 
           it 'includes deploy token variables' do
             is_expected.to include(*deploy_token_variables)
@@ -4938,8 +4945,77 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
     end
   end
 
-  it_behaves_like 'a degenerable job' do
-    subject(:job) { create(:ci_build, pipeline: pipeline) }
+  describe '#degenerated?' do
+    context 'when build is degenerated' do
+      subject { create(:ci_build, :degenerated, pipeline: pipeline) }
+
+      it { is_expected.to be_degenerated }
+    end
+
+    context 'when build is valid' do
+      subject { create(:ci_build, pipeline: pipeline) }
+
+      it { is_expected.not_to be_degenerated }
+
+      context 'and becomes degenerated' do
+        before do
+          subject.degenerate!
+        end
+
+        it { is_expected.to be_degenerated }
+      end
+    end
+  end
+
+  describe 'degenerate!' do
+    let(:build) { create(:ci_build, pipeline: pipeline) }
+
+    subject { build.degenerate! }
+
+    before do
+      build.ensure_metadata
+      build.needs.create!(name: 'another-job')
+    end
+
+    it 'drops metadata' do
+      subject
+
+      expect(build.reload).to be_degenerated
+      expect(build.metadata).to be_nil
+      expect(build.needs).to be_empty
+    end
+  end
+
+  describe '#archived?' do
+    before do
+      pipeline.update!(created_at: 1.day.ago)
+    end
+
+    context 'when build is degenerated' do
+      subject { build_stubbed(:ci_build, :degenerated, pipeline: pipeline) }
+
+      it { is_expected.to be_archived }
+    end
+
+    context 'for old pipelines' do
+      subject { build_stubbed(:ci_build, pipeline: pipeline) }
+
+      context 'when archive_builds_in is set' do
+        before do
+          stub_application_setting(archive_builds_in_seconds: 3600)
+        end
+
+        it { is_expected.to be_archived }
+      end
+
+      context 'when archive_builds_in is not set' do
+        before do
+          stub_application_setting(archive_builds_in_seconds: nil)
+        end
+
+        it { is_expected.not_to be_archived }
+      end
+    end
   end
 
   describe '#read_metadata_attribute' do
@@ -5241,23 +5317,12 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       it { is_expected.to eq false }
     end
 
-    context 'when metadata does not exist but job is not degenerated' do
+    context 'when metadata does not exist' do
       before do
-        # Very old jobs populated this column instead of metadata
-        build.update_column(:options, { my_config: 'value' })
-        build.metadata.delete
-        build.reload
+        build.metadata.destroy!
       end
 
       it { is_expected.to eq false }
-    end
-
-    context 'when job is degenerated' do
-      before do
-        build.degenerate!
-      end
-
-      it { is_expected.to eq true }
     end
   end
 
@@ -5606,7 +5671,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
     it 'delegates to Ci::BuildTraceMetadata' do
       expect(Ci::BuildTraceMetadata)
         .to receive(:find_or_upsert_for!)
-        .with(build.id, build.partition_id, build.project_id)
+        .with(build.id, build.partition_id)
 
       build.ensure_trace_metadata!
     end
@@ -6115,7 +6180,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
     before do
       allow(::Ci::JobToken::Jwt).to receive(:encode).with(build).and_return(jwt_token)
       build.set_token(database_token)
-      allow(build).to receive_message_chain(:user, :composite_identity_enforced?).and_return(composite_identity?)
+      allow(build).to receive_message_chain(:user, :has_composite_identity?).and_return(composite_identity?)
       allow(build).to receive_message_chain(:namespace, :root_ancestor, :namespace_settings, :jwt_ci_cd_job_token_enabled?)
         .and_return(jwt_enabled?)
     end

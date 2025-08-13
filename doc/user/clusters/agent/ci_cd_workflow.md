@@ -39,14 +39,14 @@ Prerequisites:
 To update a Kubernetes cluster with GitLab CI/CD:
 
 1. Ensure you have a working Kubernetes cluster and the manifests are in a GitLab project.
-1. In the same GitLab project, [register and install the GitLab agent for Kubernetes](install/_index.md).
+1. In the same GitLab project, [register and install the GitLab agent](install/_index.md).
 1. [Update your `.gitlab-ci.yml` file](#update-your-gitlab-ciyml-file-to-run-kubectl-commands) to
    select the agent's Kubernetes context and run the Kubernetes API commands.
 1. Run your pipeline to deploy to or update the cluster.
 
 If you have multiple GitLab projects that contain Kubernetes manifests:
 
-1. [Install the GitLab agent for Kubernetes](install/_index.md) in its own project, or in one of the
+1. [Install the GitLab agent](install/_index.md) in its own project, or in one of the
    GitLab projects where you keep Kubernetes manifests.
 1. [Authorize agent access](#authorize-agent-access) in your GitLab projects.
 1. Optional. For added security, [use impersonation](#restrict-project-and-group-access-by-using-impersonation).
@@ -56,9 +56,9 @@ If you have multiple GitLab projects that contain Kubernetes manifests:
 
 ## Authorize agent access
 
-If you have multiple projects with Kubernetes manifests, you must authorize
-these projects to access the agent. You can authorize agent access for individual
-projects, groups, or subgroups so all projects have access.
+If you have multiple projects with Kubernetes manifests, you must authorize 
+these projects to access the agent. You can authorize agent access for individual 
+projects, groups, or subgroups so all projects have access.  
 For added security, you can also
 [use impersonation](#restrict-project-and-group-access-by-using-impersonation).
 
@@ -70,7 +70,6 @@ Authorization configuration can take one or two minutes to propagate.
 
 - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/346566) to remove hierarchy restrictions in GitLab 15.6.
 - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/356831) to allow authorizing projects in a user namespace in GitLab 15.7.
-- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/377932) to allow the authorization of groups that belong to different top-level groups in GitLab 18.1.
 
 {{< /history >}}
 
@@ -86,8 +85,7 @@ To authorize the GitLab project where you keep Kubernetes manifests to access th
        - id: path/to/project
    ```
 
-   - Authorized projects must have the same top-level group or user namespace as the agent's configuration project, unless the
-     [instance level authorization](#authorize-all-projects-in-your-gitlab-instance-to-access-the-agent) application setting is enabled.
+   - Authorized projects must have the same top-level group or user namespace as the agent's configuration project.
    - You can install additional agents into the same cluster to accommodate additional hierarchies.
    - You can authorize up to 500 projects.
 
@@ -102,7 +100,6 @@ After making these changes:
 {{< history >}}
 
 - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/346566) to remove hierarchy restrictions in GitLab 15.6.
-- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/377932) to allow the authorization of groups that belong to different top-level groups in GitLab 18.1.
 
 {{< /history >}}
 
@@ -118,8 +115,7 @@ To authorize all of the GitLab projects in a group or subgroup to access the age
        - id: path/to/group/subgroup
    ```
 
-   - Authorized groups must have the same top-level group as the agent's configuration project, unless the
-     [instance level authorization](#authorize-all-projects-in-your-gitlab-instance-to-access-the-agent) application setting is enabled.
+   - Authorized groups must have the same top-level group as the agent's configuration project.
    - You can install additional agents into the same cluster to accommodate additional hierarchies.
    - All of the subgroups of an authorized group also have access to the same agent (without being specified individually).
    - You can authorize up to 500 groups.
@@ -180,11 +176,9 @@ To authorize the agent to access all of the GitLab projects:
      instance: {}
    ```
 
-After making these changes to the agent configuration file:
+After making these changes to the agent configuration file: 
 
-- All CI/CD jobs in all projects in your instance are authorized to access the agent.
-  You can use CI/CD job impersonation with RBAC to grant or restrict access as needed.
-  For more information, see [Restrict project and group access by using impersonation](#restrict-project-and-group-access-by-using-impersonation).
+- The agent is authorized to access all projects in your instance.
 - All CI/CD jobs include a `kubeconfig` file with contexts for every shared agent connection.
 - The `kubeconfig` path is available in the `$KUBECONFIG` environment variable.
 - You can choose the context to run `kubectl` commands from your CI/CD scripts.
@@ -437,7 +431,7 @@ In this example:
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/467936) in GitLab 17.3 [with a flag](../../../administration/feature_flags/_index.md) named `kubernetes_agent_protected_branches`. Disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/467936) in GitLab 17.3 [with a flag](../../../administration/feature_flags.md) named `kubernetes_agent_protected_branches`. Disabled by default.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/467936) in GitLab 17.10. Feature flag `kubernetes_agent_protected_branches` removed.
 
 {{< /history >}}

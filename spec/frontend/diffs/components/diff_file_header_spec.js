@@ -1,4 +1,3 @@
-import { GlAnimatedChevronRightDownIcon } from '@gitlab/ui';
 import Vue, { nextTick } from 'vue';
 import { createTestingPinia } from '@pinia/testing';
 import { PiniaVuePlugin } from 'pinia';
@@ -64,10 +63,6 @@ describe('DiffFileHeader component', () => {
   const findReplacedFileButton = () => wrapper.findComponent({ ref: 'replacedFileButton' });
   const findViewFileButton = () => wrapper.findComponent({ ref: 'viewButton' });
   const findCollapseButton = () => wrapper.findComponent({ ref: 'collapseButton' });
-  // In Vue3 this is kebabbed, in Vue2 it is not
-  const findCollapseIconIsOn = () =>
-    wrapper.findComponent(GlAnimatedChevronRightDownIcon).attributes('is-on') ||
-    wrapper.findComponent(GlAnimatedChevronRightDownIcon).attributes('ison');
   const findEditButton = () => wrapper.findComponent({ ref: 'editButton' });
   const findReviewFileCheckbox = () => wrapper.find("[data-testid='fileReviewCheckbox']");
 
@@ -99,16 +94,13 @@ describe('DiffFileHeader component', () => {
     expect(findCollapseButton().exists()).toBe(collapsible);
   });
 
-  it('GlAnimatedChevronRightDownIcon isOn prop is true if expanded', () => {
-    createComponent({ props: { expanded: true, collapsible: true } });
-
-    expect(findCollapseIconIsOn()).toBe('true');
-  });
-
-  it('GlAnimatedChevronRightDownIcon isOn prop is false if collapsed', () => {
-    createComponent({ props: { expanded: false, collapsible: true } });
-
-    expect(findCollapseIconIsOn()).toBeUndefined();
+  it.each`
+    expanded | icon
+    ${true}  | ${'chevron-down'}
+    ${false} | ${'chevron-right'}
+  `('collapse icon is $icon if expanded is $expanded', ({ icon, expanded }) => {
+    createComponent({ props: { expanded, collapsible: true } });
+    expect(findCollapseButton().props('icon')).toBe(icon);
   });
 
   it('when header is clicked emits toggleFile', async () => {
@@ -322,7 +314,7 @@ describe('DiffFileHeader component', () => {
         it('dispatches toggleFileDiscussionWrappers when user clicks on toggle discussions button', () => {
           createComponent({ props: { diffFile, addMergeRequestButtons: true } });
           expect(findToggleDiscussionsButton().exists()).toBe(true);
-          findToggleDiscussionsButton().props('item').action();
+          findToggleDiscussionsButton().vm.$emit('click');
           expect(useLegacyDiffs().toggleFileDiscussionWrappers).toHaveBeenCalledWith(
             getFirstDiffFile(),
           );
@@ -383,8 +375,8 @@ describe('DiffFileHeader component', () => {
               addMergeRequestButtons: true,
             },
           });
-          expect(findViewFileButton().props('item').href).toBe(viewPath);
-          expect(findViewFileButton().props('item').text).toEqual(
+          expect(findViewFileButton().attributes('href')).toBe(viewPath);
+          expect(findViewFileButton().text()).toEqual(
             `View file @ ${getFirstDiffFile().content_sha.substr(0, 8)}`,
           );
         });
@@ -428,10 +420,8 @@ describe('DiffFileHeader component', () => {
 
         it('toggles full diff on click', () => {
           createComponent({ props: fullyNotExpandedFileProps });
-          findExpandButton().props('item').action();
-          expect(useLegacyDiffs().toggleFullDiff).toHaveBeenCalledWith(
-            fullyNotExpandedFileProps.diffFile.file_path,
-          );
+          findExpandButton().vm.$emit('click');
+          expect(useLegacyDiffs().toggleFullDiff).toHaveBeenCalled();
         });
       });
     });

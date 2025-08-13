@@ -1,9 +1,8 @@
 import { nextTick } from 'vue';
-import { GlButton, GlIcon, GlAnimatedChevronLgDownUpIcon } from '@gitlab/ui';
+import { GlButton, GlIcon } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
 import { useLocalStorageSpy } from 'helpers/local_storage_helper';
-import { parseBoolean } from '~/lib/utils/common_utils';
 
 describe('CRUD Component', () => {
   useLocalStorageSpy();
@@ -36,7 +35,6 @@ describe('CRUD Component', () => {
   const findFooter = () => wrapper.findByTestId('crud-footer');
   const findPagination = () => wrapper.findByTestId('crud-pagination');
   const findCollapseToggle = () => wrapper.findByTestId('crud-collapse-toggle');
-  const findChevronIcon = () => wrapper.findComponent(GlAnimatedChevronLgDownUpIcon);
 
   afterEach(() => {
     localStorage.clear();
@@ -146,7 +144,7 @@ describe('CRUD Component', () => {
   });
 
   describe('with persistCollapsedState=true', () => {
-    describe('when the localStorage key is undefined', () => {
+    describe('when the localStorage key is false or undefined', () => {
       beforeEach(() => {
         createComponent(
           {
@@ -170,11 +168,6 @@ describe('CRUD Component', () => {
         expect(localStorage.setItem).toHaveBeenCalledWith('crud-collapse-test-anchor', true);
         expect(findBody().exists()).toBe(false);
       });
-
-      it('does not emit an event on mounted when no local storage key is set', () => {
-        expect(wrapper.emitted('collapsed')).toBeUndefined();
-        expect(wrapper.emitted('expanded')).toBeUndefined();
-      });
     });
 
     describe('when the localStorage key is true', () => {
@@ -195,37 +188,12 @@ describe('CRUD Component', () => {
         expect(findBody().exists()).toBe(false);
       });
 
-      it('emits an event on mounted', () => {
-        expect(wrapper.emitted('collapsed').at(0)).toEqual([]);
-        expect(wrapper.emitted('expanded')).toBeUndefined();
-      });
-
       it('toggles the collapsible area and sets the localStorage key to false', async () => {
         findCollapseToggle().vm.$emit('click');
         await nextTick();
 
         expect(localStorage.setItem).toHaveBeenCalledWith('crud-collapse-test-anchor', false);
         expect(findBody().text()).toBe('Body slot');
-      });
-    });
-
-    describe('when the localStorage key is false', () => {
-      beforeEach(() => {
-        localStorage.setItem('crud-collapse-test-anchor', 'false');
-        createComponent(
-          {
-            isCollapsible: true,
-            persistCollapsedState: true,
-            anchorId: 'test-anchor',
-            toggleText: 'Form action toggle',
-          },
-          { default: '<p>Body slot</p>' },
-        );
-      });
-
-      it('emits an event on mounted', () => {
-        expect(wrapper.emitted('collapsed')).toBeUndefined();
-        expect(wrapper.emitted('expanded').at(0)).toEqual([]);
       });
     });
   });
@@ -235,10 +203,6 @@ describe('CRUD Component', () => {
       createComponent({ isCollapsible: true }, { default: '<p>Body slot</p>' });
 
       expect(findCollapseToggle().exists()).toBe(true);
-      // Vue compat doesn't know about component props if it extends other component
-      expect(
-        findChevronIcon().props('isOn') ?? parseBoolean(findChevronIcon().attributes('is-on')),
-      ).toBe(true);
     });
 
     it('click on toggle hides content', async () => {
@@ -249,10 +213,6 @@ describe('CRUD Component', () => {
       await findCollapseToggle().vm.$emit('click');
 
       expect(findBody().exists()).toBe(false);
-      // Vue compat doesn't know about component props if it extends other component
-      expect(
-        findChevronIcon().props('isOn') ?? parseBoolean(findChevronIcon().attributes('is-on')),
-      ).toBe(false);
     });
 
     it('`collapsed` hides content by default', () => {

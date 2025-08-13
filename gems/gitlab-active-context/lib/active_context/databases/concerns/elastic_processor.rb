@@ -36,7 +36,7 @@ module ActiveContext
       #   query = ActiveContext::Query.filter(status: 'active').knn(
       #     target: 'embedding',
       #     vector: [0.1, 0.2],
-      #     k: 5
+      #     limit: 5
       #   )
       #   processor = Processor.new
       #   processor.process(query)
@@ -248,9 +248,9 @@ module ActiveContext
           node_values = node.value
           preset_values = collection.current_search_embedding_version
 
-          k = node_values[:k]
+          k = node_values[:limit]
           field = node_values[:target] || preset_values[:field]
-          vector = node_values[:vector] || get_embeddings(node_values[:content], preset_values)
+          vector = node_values[:vector] || get_embeddings(node_values[:content], preset_values[:model])
 
           {
             k: k,

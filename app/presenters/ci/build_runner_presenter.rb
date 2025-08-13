@@ -7,13 +7,6 @@ module Ci
     RUNNER_REMOTE_TAG_PREFIX = 'refs/tags/'
     RUNNER_REMOTE_BRANCH_PREFIX = 'refs/remotes/origin/'
 
-    attr_reader :queue_size, :queue_depth
-
-    def set_queue_metrics(size:, depth:)
-      @queue_size = [0, size.to_i].max
-      @queue_depth = [0, depth.to_i].max
-    end
-
     def artifacts
       return unless options[:artifacts]
 
@@ -41,24 +34,6 @@ module Ci
 
     def repo_object_format
       project.repository_object_format.to_s
-    end
-
-    def runner_inputs
-      return [] unless options&.key?(:inputs)
-
-      input_values = inputs.index_by(&:name)
-
-      options.fetch(:inputs, {}).map do |name, spec|
-        input_value = input_values[name.to_s]&.value || spec[:default]
-
-        {
-          key: name,
-          value: {
-            content: input_value,
-            type: spec[:input_type]
-          }
-        }
-      end
     end
 
     def runner_variables

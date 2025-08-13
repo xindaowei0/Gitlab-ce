@@ -6,7 +6,7 @@ import {
   GlTooltipDirective,
 } from '@gitlab/ui';
 import { s__, __ } from '~/locale';
-import { visitUrl, appendLineRangeHashToUrl } from '~/lib/utils/url_utility';
+import { visitUrl } from '~/lib/utils/url_utility';
 import Tracking from '~/tracking';
 import ConfirmForkModal from '~/vue_shared/components/web_ide/confirm_fork_modal.vue';
 import { keysFor, GO_TO_PROJECT_WEBIDE } from '~/behaviors/shortcuts/keybindings';
@@ -144,11 +144,6 @@ export default {
       required: false,
       default: false,
     },
-    customTooltipText: {
-      type: String,
-      required: false,
-      default: __('You cannot edit this file'),
-    },
   },
   data() {
     return {
@@ -238,8 +233,7 @@ export default {
           }
         : {
             handle: () => {
-              const url = appendLineRangeHashToUrl(this.webIdeUrl);
-              visitUrl(url, true);
+              visitUrl(this.webIdeUrl, true);
             },
           };
 
@@ -309,7 +303,7 @@ export default {
       return showWebIdeButton || showEditButton;
     },
     tooltipText() {
-      return this.disabled ? this.customTooltipText : '';
+      return this.disabled ? __('Editing this file is not supported') : '';
     },
   },
   methods: {

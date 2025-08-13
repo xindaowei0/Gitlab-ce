@@ -80,10 +80,11 @@ RSpec.describe Ci::JobToken::ProjectScopeLink, feature_category: :continuous_int
       expect(link.errors[:target_project]).to contain_exactly("can't be blank")
     end
 
-    it 'can have a target project that is the source project', :aggregate_failures do
+    it 'must have a target project different than source project', :aggregate_failures do
       link = build(:ci_job_token_project_scope_link, target_project: project, source_project: project)
 
-      expect(link).to be_valid
+      expect(link).not_to be_valid
+      expect(link.errors[:target_project]).to contain_exactly("can't be the same as the source project")
     end
 
     describe 'job token policies' do

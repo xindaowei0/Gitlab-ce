@@ -16,7 +16,7 @@ class IssuableBaseService < ::BaseContainerService
     @callbacks = available_callbacks.filter_map do |callback_class|
       callback_params = params.slice(*callback_class::ALLOWED_PARAMS)
 
-      next if callback_params.empty? && !execute_without_params(callback_class)
+      next if callback_params.empty?
 
       callback_class.new(issuable: issuable, current_user: current_user, params: callback_params)
     end
@@ -31,29 +31,10 @@ class IssuableBaseService < ::BaseContainerService
     end
   end
 
-  # Helper method, that is being used when we initialize the callbacks,
-  # to dynamically determine if a callback class can be executed without params
-  def execute_without_params(callback_class)
-    # We should update execute without params only during creation.
-    # During update the services are not build to run without params.
-    return false unless create_service?
-
-    callback_class.execute_without_params?
-  end
-
-  # Method to determine if this is a create service for a WorkItem or Issue
-  def create_service?
-    class_name = self.class.name
-
-    class_name.include?('WorkItems::CreateService') || class_name.include?('Issues::CreateService')
-  end
-
   def self.constructor_container_arg(value)
     # TODO: Dynamically determining the type of a constructor arg based on the class is an antipattern,
-    # but the root cause is that epic services had inheritance issues where inheritance may not be the
-    # appropriate pattern. Epic services like WorkItems::LegacyEpics::UpdateService need to use `group:`
-    # as the container arg while other issuable services use `container:` or `project:`.
-    # See more details in WorkItems::LegacyEpics::UpdateService comments.
+    # but the root cause is that Epics::BaseService has some issues that inheritance may not be the
+    # appropriate pattern. See more details in comments at the top of Epics::BaseService#initialize.
     # Follow on issue to address this:
     # https://gitlab.com/gitlab-org/gitlab/-/issues/328438
 
@@ -237,9 +218,10 @@ class IssuableBaseService < ::BaseContainerService
       set_crm_contacts(issuable, add_crm_contact_emails)
       execute_triggers
       execute_hooks(issuable)
-      invalidate_cache_counts(issuable, users: issuable.assignees) unless issuable.allows_reviewers?
 
-      issuable.invalidate_project_counter_caches
+      users_to_invalidate = issuable.allows_reviewers? ? issuable.assignees | issuable.reviewers : issuable.assignees
+      invalidate_cache_counts(issuable, users: users_to_invalidate)
+      issuable.update_project_counter_caches
     end
 
     issuable
@@ -352,7 +334,7 @@ class IssuableBaseService < ::BaseContainerService
         )
 
         execute_triggers
-        issuable.invalidate_project_counter_caches if update_project_counters
+        issuable.update_project_counter_caches if update_project_counters
       end
     end
 
@@ -491,7 +473,7 @@ class IssuableBaseService < ::BaseContainerService
     when 'add'
       todo_service.mark_todo(issuable, current_user)
     when 'done'
-      todo = TodosFinder.new(users: current_user).find_by(target: issuable)
+      todo = TodosFinder.new(current_user).find_by(target: issuable)
       todo_service.resolve_todo(todo, current_user) if todo
     end
   end
