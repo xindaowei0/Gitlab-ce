@@ -122,11 +122,11 @@
 
   // Fixed headings are default for markdown
   h1 {
-    @apply gl-heading-1-fixed gl-mt-7;
+    @apply gl-heading-1-fixed gl-mt-7 gl-pb-2 gl-border-b;
   }
 
   h2:not(:where(.crud-header) h2) {
-    @apply gl-heading-2-fixed gl-mt-6;
+    @apply gl-heading-2-fixed gl-mt-6 gl-pb-2 gl-border-b;
   }
 
   h3 {
@@ -206,11 +206,6 @@
           inset 0 0 0 0 var(--gl-shadow-color-default),
           inset 16px 0 14px -14px var(--gl-shadow-color-default);
     }
-  }
-
-  // Fix border bleed.
-  .gl-table-shadow:not(:has(+ .glql-load-more)) {
-    clip-path: inset(0 round 0 0 1px 1px);
   }
 
   .gl-table-shadow {
@@ -789,12 +784,6 @@
 
   .text-justify {
     text-align: justify !important;
-  }
-
-  /* AsciiDoc(tor) table of contents */
-
-  .toc > div {
-    @apply gl-font-bold;
   }
 
   @include email-code-block;

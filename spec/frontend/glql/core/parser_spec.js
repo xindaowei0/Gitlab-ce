@@ -46,15 +46,8 @@ describe('parse', () => {
     "display": "list",
     "fields": "title",
   },
-  "fields": [
-    {
-      "key": "title",
-      "label": "Title",
-      "name": "title",
-    },
-  ],
-  "query": "query GLQL($before: String, $after: String, $limit: Int) {
-  issues(assigneeUsernames: "root", before: $before, after: $after, first: $limit) {
+  "query": "query GLQL {
+  issues(assigneeUsernames: "root") {
     nodes {
       id
       iid
@@ -74,20 +67,7 @@ describe('parse', () => {
   }
 }
 ",
-  "variables": {
-    "after": {
-      "type": "String",
-      "value": null,
-    },
-    "before": {
-      "type": "String",
-      "value": null,
-    },
-    "limit": {
-      "type": "Int",
-      "value": null,
-    },
-  },
+  "variables": [],
 }
 `);
   });
@@ -106,25 +86,8 @@ assignee = currentUser()`),
     "display": "table",
     "fields": "title, assignees, dueDate",
   },
-  "fields": [
-    {
-      "key": "title",
-      "label": "Title",
-      "name": "title",
-    },
-    {
-      "key": "assignees",
-      "label": "Assignees",
-      "name": "assignees",
-    },
-    {
-      "key": "dueDate",
-      "label": "Due date",
-      "name": "dueDate",
-    },
-  ],
-  "query": "query GLQL($before: String, $after: String, $limit: Int) {
-  issues(assigneeUsernames: "root", before: $before, after: $after, first: $limit) {
+  "query": "query GLQL {
+  issues(assigneeUsernames: "root") {
     nodes {
       id
       iid
@@ -154,20 +117,7 @@ assignee = currentUser()`),
   }
 }
 ",
-  "variables": {
-    "after": {
-      "type": "String",
-      "value": null,
-    },
-    "before": {
-      "type": "String",
-      "value": null,
-    },
-    "limit": {
-      "type": "Int",
-      "value": null,
-    },
-  },
+  "variables": [],
 }
 `);
   });
@@ -187,25 +137,8 @@ query: assignee = currentUser()
     "fields": "title, assignees, dueDate",
     "limit": 20,
   },
-  "fields": [
-    {
-      "key": "title",
-      "label": "Title",
-      "name": "title",
-    },
-    {
-      "key": "assignees",
-      "label": "Assignees",
-      "name": "assignees",
-    },
-    {
-      "key": "dueDate",
-      "label": "Due date",
-      "name": "dueDate",
-    },
-  ],
-  "query": "query GLQL($before: String, $after: String, $limit: Int) {
-  issues(assigneeUsernames: "root", before: $before, after: $after, first: $limit) {
+  "query": "query GLQL {
+  issues(assigneeUsernames: "root", first: 20) {
     nodes {
       id
       iid
@@ -235,20 +168,7 @@ query: assignee = currentUser()
   }
 }
 ",
-  "variables": {
-    "after": {
-      "type": "String",
-      "value": null,
-    },
-    "before": {
-      "type": "String",
-      "value": null,
-    },
-    "limit": {
-      "type": "Int",
-      "value": null,
-    },
-  },
+  "variables": [],
 }
 `);
   });
@@ -289,13 +209,8 @@ describe('parseQuery', () => {
     const { query: result } = await parseQuery(query, config);
 
     expect(prettify(result)).toMatchInlineSnapshot(`
-"query GLQL($before: String, $after: String, $limit: Int) {
-  issues(
-    assigneeUsernames: "foobar"
-    before: $before
-    after: $after
-    first: $limit
-  ) {
+"query GLQL {
+  issues(assigneeUsernames: "foobar", first: 50) {
     nodes {
       id
       iid
@@ -332,14 +247,12 @@ describe('parseQuery', () => {
     const { query: result } = await parseQuery(query, config);
 
     expect(prettify(result)).toMatchInlineSnapshot(`
-"query GLQL($before: String, $after: String, $limit: Int) {
+"query GLQL {
   project(fullPath: "gitlab-org/gitlab") {
     issues(
       assigneeUsernames: "foobar"
       or: {labelNames: ["bug", "feature"]}
-      before: $before
-      after: $after
-      first: $limit
+      first: 50
     ) {
       nodes {
         id
