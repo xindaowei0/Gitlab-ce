@@ -9019,6 +9019,12 @@ msgstr ""
 msgid "Assigned to %{assignee_name}"
 msgstr ""
 
+msgid "Assigned weight"
+msgstr ""
+
+msgid "Assigned weight does not match total of its child items."
+msgstr ""
+
 msgid "Assignee"
 msgid_plural "%d Assignees"
 msgstr[0] ""
@@ -55443,9 +55449,6 @@ msgstr ""
 msgid "ScanExecutionPolicy|%{labelStart}File path:%{labelEnd} %{filePath}"
 msgstr ""
 
-msgid "ScanExecutionPolicy|%{period} %{days} around %{time} %{timezoneLabel} %{timezone}"
-msgstr ""
-
 msgid "ScanExecutionPolicy|%{rules} actions for %{scopes} %{branches} %{agents} %{branchExceptions} %{namespaces} %{period}"
 msgstr ""
 
@@ -55615,6 +55618,9 @@ msgid "ScanExecutionPolicy|Value"
 msgstr ""
 
 msgid "ScanExecutionPolicy|agent"
+msgstr ""
+
+msgid "ScanExecutionPolicy|at the following times: %{period} %{days} around %{time} %{timezone}, run for: %{duration}, %{timezoneLabel}"
 msgstr ""
 
 msgid "ScanExecutionPolicy|branch"
@@ -57440,6 +57446,9 @@ msgid "SecurityOrchestration|A scan execution policy exceeds the limit of %{maxS
 msgstr ""
 
 msgid "SecurityOrchestration|API request"
+msgstr ""
+
+msgid "SecurityOrchestration|Access tokens (%{count})"
 msgstr ""
 
 msgid "SecurityOrchestration|Accounts exceptions (%{count})"
@@ -66782,6 +66791,9 @@ msgstr ""
 msgid "Total memory (GB)"
 msgstr ""
 
+msgid "Total of child items"
+msgstr ""
+
 msgid "Total test time for all commits/merges"
 msgstr ""
 
@@ -71406,6 +71418,9 @@ msgid "Weight %{weight}"
 msgstr ""
 
 msgid "Weight - %{maxIssueWeight}"
+msgstr ""
+
+msgid "Weight conflict warning"
 msgstr ""
 
 msgid "Welcome %{name},"
