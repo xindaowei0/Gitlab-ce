@@ -101,22 +101,19 @@ export default {
       @close="close"
     >
       <template #title>
-        <h3 id="whats-new-drawer-heading" class="gl-heading-3-fixed gl-my-3 gl-ml-3">
+        <h2 id="whats-new-drawer-heading" class="page-title gl-heading-2-fixed gl-my-2 gl-ml-3">
           {{ __("What's new at GitLab") }}
-        </h3>
+        </h2>
       </template>
 
-      <div>
-        <featured-carousel v-if="whatsNewFeaturedCarouselEnabled" />
+      <featured-carousel v-if="whatsNewFeaturedCarouselEnabled" />
 
-        <other-updates
-          :features="features"
-          :fetching="fetching"
-          :drawer-body-height="drawerBodyHeight"
-          class="gl-pt-3"
-          @bottomReached="bottomReached"
-        />
-      </div>
+      <other-updates
+        :features="features"
+        :fetching="fetching"
+        :drawer-body-height="drawerBodyHeight"
+        @bottomReached="bottomReached"
+      />
     </gl-drawer>
     <div v-if="open" class="whats-new-modal-backdrop modal-backdrop" @click="close"></div>
   </div>

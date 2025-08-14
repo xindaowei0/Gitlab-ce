@@ -1189,6 +1189,9 @@ msgstr ""
 msgid "%{name} is reserved for %{type} report type"
 msgstr ""
 
+msgid "%{name} is scheduled for %{action}"
+msgstr ""
+
 msgid "%{name} not checked"
 msgstr ""
 
@@ -7269,9 +7272,6 @@ msgid "AmazonQ|When you save, Amazon Q will be turned off for all subgroups, and
 msgstr ""
 
 msgid "AmazonQ|Within your AWS account, create an IAM role for Amazon Q and the relevant identity provider. %{helpStart}Learn how to create an IAM role%{helpEnd}."
-msgstr ""
-
-msgid "AmazonQ|Your Amazon Q connection is missing or has been deleted. You'll need to reconnect to use this feature. Please see [Set up GitLab Duo with Amazon Q](https://docs.gitlab.com/user/duo_amazon_q/setup/#setup) for how to reconnect your Amazon Q developer plugin."
 msgstr ""
 
 msgid "AmazonQ|dev"
@@ -15439,9 +15439,6 @@ msgid "Commits"
 msgstr ""
 
 msgid "Commits & branches"
-msgstr ""
-
-msgid "Commits breadcrumb"
 msgstr ""
 
 msgid "Commits feed"
@@ -27687,12 +27684,6 @@ msgstr ""
 msgid "FeaturedUpdate|%{current} / %{total}"
 msgstr ""
 
-msgid "FeaturedUpdate|%{releaseNumber} Release"
-msgstr ""
-
-msgid "FeaturedUpdate|Close article"
-msgstr ""
-
 msgid "FeaturedUpdate|Discover AI-native features including Code Suggestions and Chat in your IDE in GitLab Premium and Ultimate."
 msgstr ""
 
@@ -27703,9 +27694,6 @@ msgid "FeaturedUpdate|GitLab Premium and Ultimate with Duo"
 msgstr ""
 
 msgid "FeaturedUpdate|Granular access controls for GitLab Duo Core"
-msgstr ""
-
-msgid "FeaturedUpdate|Open article"
 msgstr ""
 
 msgid "FeaturedUpdate|Set detailed permissions for GitLab Duo Core across projects and groups to fit your workflow."
@@ -28554,6 +28542,9 @@ msgstr ""
 msgid "Geo|All"
 msgstr ""
 
+msgid "Geo|All %{replicableType} are being scheduled for %{action}"
+msgstr ""
+
 msgid "Geo|All projects"
 msgstr ""
 
@@ -28956,12 +28947,6 @@ msgstr ""
 msgid "Geo|Review replication status, and resynchronize and reverify items with the primary site."
 msgstr ""
 
-msgid "Geo|Scheduled %{name} for %{actionName}."
-msgstr ""
-
-msgid "Geo|Scheduled all %{replicableType} for %{actionName}."
-msgstr ""
-
 msgid "Geo|Secondary"
 msgstr ""
 
@@ -29103,10 +29088,7 @@ msgstr ""
 msgid "Geo|There was an error saving this Geo Site"
 msgstr ""
 
-msgid "Geo|There was an error scheduling %{actionName} for all %{replicableType}."
-msgstr ""
-
-msgid "Geo|There was an error scheduling %{name} for %{actionName}."
+msgid "Geo|There was an error scheduling action %{action} for %{replicableType}"
 msgstr ""
 
 msgid "Geo|There was an error updating the Geo Settings"
@@ -42534,6 +42516,11 @@ msgstr ""
 msgid "No work item found."
 msgstr ""
 
+msgid "No worries, you can still use all the %{strong}%{plan_name}%{strong_close} features for now. You have %{remaining_days} day to renew your subscription."
+msgid_plural "No worries, you can still use all the %{strong}%{plan_name}%{strong_close} features for now. You have %{remaining_days} days to renew your subscription."
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "No wrap"
 msgstr ""
 
@@ -47824,9 +47811,6 @@ msgid "PlantUML diagram"
 msgstr ""
 
 msgid "Please %{link_to_register} or %{link_to_sign_in} to comment"
-msgstr ""
-
-msgid "Please %{link_to_sign_in} to comment"
 msgstr ""
 
 msgid "Please %{registerLinkStart}register%{registerLinkEnd} or %{signInLinkStart}sign in%{signInLinkEnd} to add a comment."
@@ -53390,7 +53374,7 @@ msgstr ""
 msgid "Repository: %{counter_repositories} / Wikis: %{counter_wikis} / Build Artifacts: %{counter_build_artifacts} / Pipeline Artifacts: %{counter_pipeline_artifacts} / LFS: %{counter_lfs_objects} / Snippets: %{counter_snippets} / Packages: %{counter_packages} / Uploads: %{counter_uploads}"
 msgstr ""
 
-msgid "Repository|Filter files (*.vue, *.rb...)"
+msgid "Repository|Filter (e.g. *.vue)"
 msgstr ""
 
 msgid "Repository|New branch"
@@ -63514,9 +63498,6 @@ msgstr ""
 msgid "Terraform|Actions"
 msgstr ""
 
-msgid "Terraform|Alternatively, use the Terraform or OpenTofu CLI directly. You must use a personal access token with the scope set to api. %{linkStart}How do I create a personal access token?%{linkEnd}."
-msgstr ""
-
 msgid "Terraform|An error occurred while changing the state file"
 msgstr ""
 
@@ -63577,9 +63558,6 @@ msgstr ""
 msgid "Terraform|Pipeline"
 msgstr ""
 
-msgid "Terraform|Recommended. Run the following command with glab. You must use glab 1.66 or later:"
-msgstr ""
-
 msgid "Terraform|Remove"
 msgstr ""
 
@@ -63598,7 +63576,7 @@ msgstr ""
 msgid "Terraform|Support for periods (`.`) in Terraform state names might break existing states. Refer to the %{link_start}troubleshooting%{link_end} to learn more."
 msgstr ""
 
-msgid "Terraform|Terraform init"
+msgid "Terraform|Terraform init command"
 msgstr ""
 
 msgid "Terraform|Terraform states"
@@ -63610,7 +63588,7 @@ msgstr ""
 msgid "Terraform|The job %{strong_start}%{name}%{strong_end} generated a report."
 msgstr ""
 
-msgid "Terraform|To access this Terraform state from your local computer, use either GitLab CLI (glab) or the REST API."
+msgid "Terraform|To get access to this terraform state from your local computer, run the following command at the command line. The first line requires a personal access token with API read and write access. %{linkStart}How do I create a personal access token?%{linkEnd}."
 msgstr ""
 
 msgid "Terraform|To remove the State file and its versions, type %{name} to confirm:"
@@ -64829,6 +64807,9 @@ msgid "There was an error subscribing to this label."
 msgstr ""
 
 msgid "There was an error summarizing your pending comments."
+msgstr ""
+
+msgid "There was an error syncing project %{name}"
 msgstr ""
 
 msgid "There was an error updating your display preferences."
@@ -74343,9 +74324,6 @@ msgid "Your %{spammable_entity_type} has been recognized as spam. Please, change
 msgstr ""
 
 msgid "Your %{strong}%{plan_name}%{strong_close} subscription for %{strong}%{namespace_name}%{strong_close} will expire on %{strong}%{expires_on}%{strong_close}."
-msgstr ""
-
-msgid "Your %{strong}%{plan_name}%{strong_close} subscription has expired. Please renew your subscription to continue using paid features."
 msgstr ""
 
 msgid "Your Activity"
