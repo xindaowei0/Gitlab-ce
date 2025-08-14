@@ -22,5 +22,20 @@ module CommitSignatures
     def signed_by_user
       commit&.committer
     end
+
+    def emails_for_verification
+      return verified_committer_emails if verified_system?
+
+      return verified_committer_emails & x509_certificate.all_emails if x509?
+
+      signed_by_user&.verified_emails
+    end
+
+    def verified_committer_emails
+      user = User.find_by_any_email(committer_email, confirmed: true)
+      return user.verified_emails if user
+
+      []
+    end
   end
 end
