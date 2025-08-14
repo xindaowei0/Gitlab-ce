@@ -2521,6 +2521,9 @@ msgstr ""
 msgid "AICatalog|Get started with the AI Catalog"
 msgstr ""
 
+msgid "AICatalog|Here is my task:"
+msgstr ""
+
 msgid "AICatalog|Input cannot exceed %{value} characters. Please shorten your input."
 msgstr ""
 
