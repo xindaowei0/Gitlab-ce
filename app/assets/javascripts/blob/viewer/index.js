@@ -1,5 +1,4 @@
 import $ from 'jquery';
-import { sanitize } from '~/lib/dompurify';
 import { renderGFM } from '~/behaviors/markdown/render_gfm';
 import { createAlert } from '~/alert';
 import { __ } from '~/locale';
@@ -46,8 +45,8 @@ const loadViewer = (viewerParam) => {
   viewer.dataset.loading = 'true';
 
   return axios.get(url).then(({ data }) => {
-    const unsafeHtml = data.html;
-    viewer.innerHTML = sanitize(unsafeHtml);
+    // eslint-disable-next-line no-unsanitized/property
+    viewer.innerHTML = data.html;
 
     window.requestIdleCallback(() => {
       delete viewer.dataset.loading;

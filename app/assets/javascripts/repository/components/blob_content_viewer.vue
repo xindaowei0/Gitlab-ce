@@ -273,11 +273,6 @@ export default {
         this.switchViewer(useSimpleViewer ? SIMPLE_BLOB_VIEWER : RICH_BLOB_VIEWER);
       },
     },
-    $route({ query }) {
-      if (!this.glFeatures.inlineBlame) return;
-      if (query?.blame === '1') this.setShowBlame(true);
-      else this.setShowBlame(false); // Always hide blame panel by default
-    },
   },
   methods: {
     onError() {
@@ -375,16 +370,13 @@ export default {
       if (this.$route?.query?.plain === '0') {
         // If the user is not viewing plain code and clicks the blame button, we always want to show blame info
         // For instance, when viewing the rendered version of a Markdown file
-        this.setShowBlame(true);
+        this.showBlame = true;
       } else {
-        this.setShowBlame(!this.showBlame);
+        this.showBlame = !this.showBlame;
       }
-    },
-    setShowBlame(showBlame) {
-      this.showBlame = showBlame;
-      const blame = showBlame === true ? '1' : '0';
-      const routerBlameState = this.$route?.query?.blame;
-      if (routerBlameState === blame || (!showBlame && !routerBlameState)) return; // If blame state is the same as requested, ignore
+
+      const blame = this.showBlame === true ? '1' : '0';
+      if (this.$route?.query?.blame === blame) return;
       this.$router.push({ path: this.$route.path, query: { ...this.$route.query, blame } });
     },
   },

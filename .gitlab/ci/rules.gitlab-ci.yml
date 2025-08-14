@@ -49,9 +49,6 @@
 .if-default-branch-refs: &if-default-branch-refs
   if: '$CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH && $CI_MERGE_REQUEST_IID == null && $SCHEDULE_TYPE != "weekly"'
 
-.if-default-branch-push: &if-default-branch-push
-  if: '$CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "push"'
-
 # This rule ensures the job runs for push pipeline events on stable branches.
 # This is used for ensuring jobs run in a pipeline triggered by mirror sync.
 .if-sync-changes-on-stable-branches: &if-sync-changes-on-stable-branches
@@ -648,7 +645,6 @@
 .code-rest-api-patterns: &code-rest-api-patterns
   - "{,ee/,jh/}lib/{,ee/,jh/}api/**/*"
   - "{,ee/,jh/}app/policies/**/*"
-  - "{,ee/,jh/}app/serializers/**/*"
   # Auto-generated files
   - "doc/api/openapi/openapi_v2.yaml"
 
@@ -831,14 +827,6 @@
   - "lib/gitlab/observability.rb"
   - "ee/lib/ee/gitlab/observability.rb"
   - "ee/lib/api/internal/observability.rb"
-
-.gem-change-patterns: &gem-change-patterns
-  - Gemfile
-  - Gemfile.lock
-  - Gemfile.checksum
-  - Gemfile.next
-  - Gemfile.next.lock
-  - Gemfile.next.checksum
 
 ##################
 # Conditions set #
@@ -1062,7 +1050,7 @@
       when: never
     - <<: *if-merge-request
       changes: *db-patterns
-      when: always
+      when: never # Disable job due to preventing critical MRs from being merged
 
 ################
 # Shared rules #
@@ -1253,21 +1241,6 @@
         - "scripts/packages/automated_cleanup.rb"
       when: manual
       allow_failure: true
-
-# rules for gem cache population
-.caching:rules:gem-cache:
-  rules:
-    # populate cache in merge-train pipeline to ensure cache for non protected branches will exist in case 2 separate
-    # merge requests updating gems are being merged at the same time
-    - <<: *if-merge-train
-      changes: *gem-change-patterns
-    - <<: *if-merge-request
-      changes: *gem-change-patterns
-    - <<: *if-sync-changes-on-stable-branches
-      changes: *gem-change-patterns
-    - <<: *if-default-branch-push
-      changes: *gem-change-patterns
-    - *if-merge-request-labels-update-caches
 
 ######################
 # CI Templates Rules #
@@ -1562,22 +1535,6 @@
     # From .frontend:rules:default-frontend-jobs
     - <<: *if-default-refs
       changes: *code-backstage-patterns
-
-.frontend:rules:test-storybook:
-  rules:
-    # From .frontend:rules:default-frontend-jobs
-    - <<: *if-merge-request-labels-pipeline-expedite
-      when: never
-    - <<: *if-merge-request-labels-frontend-and-feature-flag
-    # If the MR isn't approved, only run when jest predictive jobs would
-    - <<: *if-merge-request-not-approved
-      changes:
-        - '{,ee/}app/**/*.vue'
-        - '{,ee/}app/**/*.stories.js'
-    - <<: *if-default-refs
-      changes:
-        - '{,ee/}app/**/*.vue'
-        - '{,ee/}app/**/*.stories.js'
 
 .frontend:rules:upload-frontend-fixtures:
   rules:

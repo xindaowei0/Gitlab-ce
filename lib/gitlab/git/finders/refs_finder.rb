@@ -16,8 +16,7 @@ module Gitlab
         end
 
         def execute
-          # **/* allows to match any level of nesting
-          pattern = [prefix, "**/*", search, "*"].compact.join
+          pattern = [prefix, search, "*"].compact.join
 
           repository.list_refs(
             [pattern],
