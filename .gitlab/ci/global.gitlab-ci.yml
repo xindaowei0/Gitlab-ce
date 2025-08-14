@@ -239,11 +239,11 @@
   cache:
     - *qa-ruby-gems-cache
 
-.qa-cache-pull-push:
+.qa-cache-push:
   variables: *qa-bundler-variables
   cache:
     - <<: *qa-ruby-gems-cache
-      policy: pull-push
+      policy: push
 
 .cng-qa-cache:
   variables:
@@ -267,11 +267,11 @@
   cache:
     - <<: *qa-ruby-orchestrator-gems-cache
 
-.qa-orchestrator-cache-pull-push:
+.qa-orchestrator-cache-push:
   variables: *qa-bundler-variables
   cache:
     - <<: *qa-ruby-orchestrator-gems-cache
-      policy: pull-push
+      policy: push
 
 .yarn-cache:
   cache:

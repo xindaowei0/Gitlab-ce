@@ -26,8 +26,7 @@ module Mcp
               description: 'The internal ID of a project\'s issue.'
             }
           },
-          required: %w[id iid],
-          additionalProperties: false
+          required: %w[id iid]
         }
       end
 

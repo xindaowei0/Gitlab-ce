@@ -1,5 +1,6 @@
 <script>
 import { GlSprintf, GlFormGroup } from '@gitlab/ui';
+import { __ } from '~/locale';
 
 export default {
   components: {
@@ -21,6 +22,11 @@ export default {
       type: String,
       required: false,
       default: null,
+    },
+    helpLinkText: {
+      type: String,
+      required: false,
+      default: __('Learn more'),
     },
     helpText: {
       type: String,
@@ -61,7 +67,7 @@ export default {
         </gl-sprintf>
       </span>
       <span v-if="helpPath"
-        ><a :href="helpPath" target="_blank">{{ __('Learn more') }}</a
+        ><a :href="helpPath" target="_blank">{{ helpLinkText }}</a
         >.</span
       >
     </div>

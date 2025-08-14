@@ -3,14 +3,11 @@ import { GlToggle, GlButton } from '@gitlab/ui';
 import CascadingLockIcon from '~/namespaces/cascading_settings/components/cascading_lock_icon.vue';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { __, s__ } from '~/locale';
-import { duoHelpPath, amazonQHelpPath } from '../constants';
+import { amazonQHelpPath, duoFlowHelpPath, duoHelpPath } from '../constants';
 import ProjectSettingRow from './project_setting_row.vue';
 import ExclusionSettings from './exclusion_settings.vue';
 
 export default {
-  i18n: {
-    saveChanges: __('Save changes'),
-  },
   name: 'GitlabDuoSettings',
   components: {
     GlToggle,
@@ -56,15 +53,24 @@ export default {
       required: false,
       default: () => ({}),
     },
+    initialDuoFlowEnabled: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
   },
   data() {
     return {
       autoReviewEnabled: this.amazonQAutoReviewEnabled,
       duoEnabled: this.duoFeaturesEnabled,
       exclusionRules: this.duoContextExclusionSettings?.exclusionRules || [],
+      duoFlowEnabled: this.initialDuoFlowEnabled,
     };
   },
   computed: {
+    areDuoFlowsAvailable() {
+      return this.duoEnabled && this.glFeatures.duoWorkflowInCi;
+    },
     duoEnabledSetting() {
       if (this.amazonQAvailable) {
         return {
@@ -113,6 +119,11 @@ export default {
         this.$el.closest('form')?.submit();
       });
     },
+  },
+  duoFlowHelpPath,
+  i18n: {
+    learnMore: s__('DuoAgentPlatform|What are flows?'),
+    saveChanges: __('Save changes'),
   },
 };
 </script>
@@ -164,7 +175,31 @@ export default {
             :label="s__('AI|Auto Review')"
             label-position="hidden"
             name="project[amazon_q_auto_review_enabled]"
-            data-testid="amazon_q_auto_review_enabled"
+            data-testid="amazon-q-auto-review-enabled"
+          />
+        </project-setting-row>
+      </div>
+      <div
+        v-else-if="areDuoFlowsAvailable"
+        class="project-feature-setting-group gl-flex gl-flex-col gl-gap-5 gl-pl-5 md:gl-pl-7"
+      >
+        <project-setting-row
+          :label="s__('DuoAgentPlatform|Allow flow execution')"
+          class="gl-mt-5"
+          :help-text="
+            s__('DuoAgentPlatform|Allow GitLab Duo agents to execute flows in this project.')
+          "
+          :help-link-text="$options.i18n.learnMore"
+          :help-path="$options.duoFlowHelpPath"
+        >
+          <gl-toggle
+            v-model="duoFlowEnabled"
+            class="gl-mt-2"
+            :disabled="duoFeaturesLocked || !duoEnabled"
+            :label="s__('DuoAgentPlatform|Remote GitLab Duo Flows')"
+            label-position="hidden"
+            name="project[project_setting_attributes][duo_remote_flows_enabled]"
+            data-testid="duo-remote-flows-enabled"
           />
         </project-setting-row>
       </div>
