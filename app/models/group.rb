@@ -520,7 +520,7 @@ class Group < Namespace
 
     def prevent_project_creation?(user, project_creation_setting)
       return true if project_creation_setting == ::Gitlab::Access::NO_ONE_PROJECT_ACCESS
-      return false if Ability.allowed?(user, :admin_all_resources)
+      return false if user.can_admin_all_resources?
 
       project_creation_setting == ::Gitlab::Access::ADMINISTRATOR_PROJECT_ACCESS
     end
@@ -1121,6 +1121,10 @@ class Group < Namespace
 
   def glql_load_on_click_feature_flag_enabled?
     feature_flag_enabled_for_self_or_ancestor?(:glql_load_on_click, type: :ops)
+  end
+
+  def work_items_bulk_edit_feature_flag_enabled?
+    feature_flag_enabled_for_self_or_ancestor?(:work_items_bulk_edit, type: :wip)
   end
 
   # overriden in EE

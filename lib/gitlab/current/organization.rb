@@ -35,7 +35,7 @@ module Gitlab
       def from_user
         return unless user
 
-        user.organization
+        ::Organizations::Organization.with_user(user).first
       end
 
       def from_group_params

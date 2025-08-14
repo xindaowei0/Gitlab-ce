@@ -563,13 +563,6 @@ p_ci_stages:
   - table: projects
     column: project_id
     on_delete: async_delete
-p_ci_workload_variable_inclusions:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-  - table: p_ci_workloads
-    column: workload_id
-    on_delete: async_delete
 p_ci_workloads:
   - table: projects
     column: project_id
@@ -578,10 +571,6 @@ p_knowledge_graph_replicas:
   - table: p_knowledge_graph_enabled_namespaces
     column: knowledge_graph_enabled_namespace_id
     on_delete: async_nullify
-p_sent_notifications:
-  - table: namespaces
-    column: namespace_id
-    on_delete: async_delete
 packages_build_infos:
   - table: p_ci_pipelines
     column: pipeline_id
@@ -724,6 +713,10 @@ security_scans:
 security_trainings:
   - table: projects
     column: project_id
+    on_delete: async_delete
+sent_notifications_7abbf02cb6:
+  - table: namespaces
+    column: namespace_id
     on_delete: async_delete
 snippets:
   - table: organizations

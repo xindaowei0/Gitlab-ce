@@ -6,7 +6,6 @@ import { TAB_KEY_CODE } from '~/lib/utils/keycodes';
 import { keysFor, TOGGLE_SUPER_SIDEBAR } from '~/behaviors/shortcuts/keybindings';
 import { __, s__ } from '~/locale';
 import Tracking from '~/tracking';
-import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import {
   sidebarState,
   JS_TOGGLE_EXPAND_CLASS,
@@ -36,7 +35,7 @@ export default {
     ScrollScrim,
     TrialWidget: () => import('jh_else_ee/contextual_sidebar/components/trial_widget.vue'),
   },
-  mixins: [glFeatureFlagsMixin(), Tracking.mixin()],
+  mixins: [Tracking.mixin()],
   i18n: {
     skipToMainContent: __('Skip to main content'),
     primaryNavigation: s__('Navigation|Primary navigation'),
@@ -170,7 +169,7 @@ export default {
       return this.$refs.userBar.$el.querySelector('a');
     },
     lastFocusableElement() {
-      if (this.isAdmin && !this.glFeatures.globalTopbar) {
+      if (this.isAdmin) {
         return this.$refs.adminAreaLink.$el;
       }
       return this.$refs.helpCenter.$el.querySelector('button');
@@ -222,12 +221,7 @@ export default {
       <h2 id="super-sidebar-heading" class="gl-sr-only">
         {{ $options.i18n.primaryNavigation }}
       </h2>
-      <user-bar
-        v-if="!glFeatures.globalTopbar"
-        ref="userBar"
-        :has-collapse-button="!showOverlay"
-        :sidebar-data="sidebarData"
-      />
+      <user-bar ref="userBar" :has-collapse-button="!showOverlay" :sidebar-data="sidebarData" />
       <div class="contextual-nav gl-flex gl-grow gl-flex-col gl-overflow-hidden">
         <div
           v-if="sidebarData.current_context_header"
@@ -257,7 +251,7 @@ export default {
             <help-center ref="helpCenter" :sidebar-data="sidebarData" />
 
             <gl-button
-              v-if="isAdmin && !glFeatures.globalTopbar"
+              v-if="isAdmin"
               ref="adminAreaLink"
               class="gl-fixed gl-right-0 gl-mb-2 gl-mr-3"
               data-testid="sidebar-admin-link"

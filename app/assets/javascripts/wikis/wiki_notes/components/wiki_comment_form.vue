@@ -283,7 +283,7 @@ export default {
                 @input="onInput"
               />
             </comment-field-layout>
-            <div v-if="replyOrEdit" class="gl-font-size-0 gl-flex gl-flex-wrap gl-gap-3">
+            <div v-if="replyOrEdit" class="gl-font-size-0 gl-mt-4 gl-flex gl-flex-wrap gl-gap-4">
               <gl-button
                 :disabled="disableSubmitButton()"
                 category="primary"

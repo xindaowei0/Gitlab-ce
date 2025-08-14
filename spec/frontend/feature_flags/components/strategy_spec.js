@@ -161,7 +161,7 @@ describe('Feature flags strategy', () => {
         strategy = {
           name: ROLLOUT_STRATEGY_PERCENT_ROLLOUT,
           parameters: { percentage: '50', groupId: 'default' },
-          scopes: [{ environmentScope: 'production', id: 1, shouldBeDestroyed: false }],
+          scopes: [{ environmentScope: 'production', id: 1 }],
         };
         const propsData = { strategy, index: 0 };
         factory({ propsData, provide });
@@ -176,10 +176,7 @@ describe('Feature flags strategy', () => {
             {
               name: ROLLOUT_STRATEGY_PERCENT_ROLLOUT,
               parameters: { percentage: '50', groupId: PERCENT_ROLLOUT_GROUP_ID },
-              scopes: [
-                { environmentScope: 'production', id: 1, shouldBeDestroyed: true },
-                { environmentScope: '*' },
-              ],
+              scopes: [{ environmentScope: 'production', id: 1, shouldBeDestroyed: true }],
             },
           ],
         ]);
