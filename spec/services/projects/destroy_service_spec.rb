@@ -216,40 +216,6 @@ RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publi
         expect { destroy_project(project, user, {}) }.to change { model.count }.by(-records_count)
       end
     end
-
-    it 'deletes MergeRequest::CommitsMetadata records associated to project' do
-      another_project = create(:project, :repository)
-      create(:merge_request, source_project: another_project)
-
-      records_count = MergeRequest::CommitsMetadata.where(project_id: project.id).count
-
-      expect(records_count).not_to eq(0)
-
-      expect { destroy_project(project, user, {}) }
-        .to change { MergeRequest::CommitsMetadata.count }
-        .by(-records_count)
-
-      expect(MergeRequest::CommitsMetadata.count).not_to eq(0)
-    end
-
-    context 'when there are no MergeRequest::CommitsMetadata records associated to project' do
-      it 'does not delete MergeRequest::CommitsMetadata records' do
-        another_project = create(:project, :repository)
-
-        expect { destroy_project(another_project, user, {}) }
-          .not_to change { MergeRequest::CommitsMetadata.count }
-      end
-    end
-
-    context 'when merge_request_diff_commits_dedup is disabled' do
-      before do
-        stub_feature_flags(merge_request_diff_commits_dedup: false)
-      end
-
-      it 'does not delete MergeRequest::CommitsMetadata records' do
-        expect { destroy_project(project, user, {}) }.not_to change { MergeRequest::CommitsMetadata.count }
-      end
-    end
   end
 
   context 'deleting a project with merge request diffs' do
@@ -553,7 +519,36 @@ RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publi
 
       subject { destroy_project(project, user) }
 
-      context 'when there are tag protection rules' do
+      context 'when there are immutable tag protection rules' do
+        before_all do
+          create(:container_registry_protection_tag_rule,
+            :immutable,
+            project: project,
+            tag_name_pattern: 'immutable'
+          )
+
+          project.add_owner(user)
+          project.container_repositories << create(:container_repository)
+        end
+
+        context 'when there are registry tags' do
+          before do
+            stub_container_registry_tags(repository: project.full_path, tags: ['tag'])
+            allow_any_instance_of(described_class)
+              .to receive(:remove_legacy_registry_tags).and_return(true)
+          end
+
+          it 'ignores the immutable tag protection rules' do
+            is_expected.to be(true)
+          end
+        end
+
+        context 'when there are no registry tags' do
+          it { is_expected.to be true }
+        end
+      end
+
+      context 'when there are mutable tag protection rules only' do
         before_all do
           create(:container_registry_protection_tag_rule,
             project: project,
