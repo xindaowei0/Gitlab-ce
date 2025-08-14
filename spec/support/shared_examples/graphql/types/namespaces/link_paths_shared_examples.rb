@@ -17,7 +17,6 @@ RSpec.shared_examples "expose all link paths fields for the namespace" do
       register
       reportAbuse
       signIn
-      userExportEmail
     ]
 
     expected_fields.push(*type_specific_fields)
@@ -27,7 +26,6 @@ RSpec.shared_examples "expose all link paths fields for the namespace" do
         epicsList
         groupIssues
         labelsFetch
-        issuesSettings
       ])
     end
 
