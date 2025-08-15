@@ -662,8 +662,8 @@ deploy-to-production:
     name: production
 ```
 
-To create release instead, use the [`release`](../yaml/_index.md#release)
-keyword with the [release-cli](https://gitlab.com/gitlab-org/release-cli/-/tree/master/docs)
+To create a release, use the [`release`](../yaml/_index.md#release)
+keyword with the [`glab` CLI](https://gitlab.com/gitlab-org/cli)
 tool to create releases for [Git tags](../../user/project/repository/tags/_index.md).
 
 For example, in a GitLab CI/CD `.gitlab-ci.yml` file:
@@ -671,7 +671,7 @@ For example, in a GitLab CI/CD `.gitlab-ci.yml` file:
 ```yaml
 release_job:
   stage: release
-  image: registry.gitlab.com/gitlab-org/release-cli:latest
+  image: registry.gitlab.com/gitlab-org/cli:latest
   rules:
     - if: $CI_COMMIT_TAG                  # Run this job when a tag is created manually
   script:
@@ -679,7 +679,7 @@ release_job:
   release:
     tag_name: $CI_COMMIT_TAG
     name: 'Release $CI_COMMIT_TAG'
-    description: 'Release created using the release-cli.'
+    description: 'Release created using the CLI.'
 ```
 
 ### Security Scanning features
