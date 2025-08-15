@@ -27,25 +27,20 @@ import WorkItemChangeTypeModal from 'ee_else_ce/work_items/components/work_item_
 import {
   sprintfWorkItem,
   BASE_ALLOWED_CREATE_TYPES,
-  CREATION_CONTEXT_RELATED_ITEM,
-  STATE_CLOSED,
   WORK_ITEM_TYPE_NAME_KEY_RESULT,
   WORK_ITEM_TYPE_NAME_OBJECTIVE,
   WORK_ITEM_TYPE_NAME_EPIC,
   WORK_ITEM_TYPE_NAME_ISSUE,
-  WIDGET_TYPE_NOTIFICATIONS,
 } from '../constants';
 import updateWorkItemMutation from '../graphql/update_work_item.mutation.graphql';
 import updateWorkItemNotificationsMutation from '../graphql/update_work_item_notifications.mutation.graphql';
 import convertWorkItemMutation from '../graphql/work_item_convert.mutation.graphql';
 import namespaceWorkItemTypesQuery from '../graphql/namespace_work_item_types.query.graphql';
-import getWorkItemNotificationsByIdQuery from '../graphql/get_work_item_notifications_by_id.query.graphql';
 import WorkItemStateToggle from './work_item_state_toggle.vue';
 import CreateWorkItemModal from './create_work_item_modal.vue';
 import MoveWorkItemModal from './move_work_item_modal.vue';
 
 export default {
-  CREATION_CONTEXT_RELATED_ITEM,
   i18n: {
     enableConfidentiality: s__('WorkItem|Turn on confidentiality'),
     disableConfidentiality: s__('WorkItem|Turn off confidentiality'),
@@ -155,6 +150,11 @@ export default {
       required: false,
       default: false,
     },
+    subscribedToNotifications: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
     workItemReference: {
       type: String,
       required: false,
@@ -246,7 +246,6 @@ export default {
       isMoveWorkItemModalVisible: false,
       workItemTypes: [],
       updateInProgressPromise: null,
-      workItemNotificationsSubscribed: false,
     };
   },
   apollo: {
@@ -262,28 +261,6 @@ export default {
       },
       skip() {
         return !this.canUpdateMetadata || this.workItemType !== WORK_ITEM_TYPE_NAME_KEY_RESULT;
-      },
-    },
-    workItemNotificationsSubscribed: {
-      query: () => {
-        return getWorkItemNotificationsByIdQuery;
-      },
-      variables() {
-        return {
-          id: this.workItemId,
-        };
-      },
-      skip() {
-        return !this.workItemId;
-      },
-      update(data) {
-        return Boolean(
-          data?.workItem?.widgets?.find((widget) => widget.type === WIDGET_TYPE_NOTIFICATIONS)
-            ?.subscribed,
-        );
-      },
-      error(error) {
-        Sentry.captureException(error);
       },
     },
   },
@@ -391,9 +368,6 @@ export default {
     showChangeType() {
       return !this.isEpic && this.canUpdateMetadata;
     },
-    showStateItem() {
-      return this.canUpdate && !(this.workItemState === STATE_CLOSED && this.isDiscussionLocked);
-    },
     allowedWorkItemTypes() {
       if (this.isGroup) {
         return [];
@@ -472,22 +446,6 @@ export default {
             input: {
               id: this.workItemId,
               subscribed,
-            },
-          },
-          optimisticResponse: {
-            workItemSubscribe: {
-              errors: [],
-              workItem: {
-                __typename: 'WorkItem',
-                id: this.workItemId,
-                widgets: [
-                  {
-                    type: WIDGET_TYPE_NOTIFICATIONS,
-                    subscribed,
-                    __typename: 'WorkItemWidgetNotifications',
-                  },
-                ],
-              },
             },
           },
         })
@@ -575,7 +533,6 @@ export default {
     },
     showDropdown() {
       this.isDropdownVisible = true;
-      this.$emit('dropdown-show');
     },
     hideDropdown() {
       this.isDropdownVisible = false;
@@ -614,11 +571,11 @@ export default {
         <gl-disclosure-dropdown-item
           class="gl-flex gl-w-full gl-justify-end"
           data-testid="notifications-toggle-form"
-          @action="toggleNotifications(!workItemNotificationsSubscribed)"
+          @action="toggleNotifications(!subscribedToNotifications)"
         >
           <template #list-item>
             <gl-toggle
-              :value="workItemNotificationsSubscribed"
+              :value="subscribedToNotifications"
               label-position="left"
               data-testid="notifications-toggle"
               class="work-item-dropdown-toggle gl-justify-between"
@@ -638,7 +595,7 @@ export default {
       </template>
 
       <work-item-state-toggle
-        v-if="showStateItem"
+        v-if="canUpdate"
         data-testid="state-toggle-action"
         :work-item-id="workItemId"
         :work-item-iid="workItemIid"
@@ -763,7 +720,7 @@ export default {
         </gl-disclosure-dropdown-item>
 
         <gl-disclosure-dropdown-item
-          v-if="canReportSpam"
+          v-if="glFeatures.workItemsBeta && canReportSpam"
           :item="submitAsSpamItem"
           data-testid="submit-as-spam-item"
         />
@@ -854,7 +811,6 @@ export default {
     <create-work-item-modal
       :allowed-work-item-types="allowedWorkItemTypes"
       :always-show-work-item-type-select="!isGroup"
-      :creation-context="$options.CREATION_CONTEXT_RELATED_ITEM"
       :full-path="fullPath"
       :visible="isCreateWorkItemModalVisible"
       :related-item="relatedItemData"

@@ -87,9 +87,8 @@ module Resolvers
         :group,
         :invited_groups,
         :project_setting,
-        :project_namespace,
         {
-          namespace: [:namespace_settings_with_ancestors_inherited_settings]
+          project_namespace: [:namespace_settings_with_ancestors_inherited_settings]
         }
       ]
     end
@@ -109,7 +108,7 @@ module Resolvers
         marked_for_deletion_on: args[:marked_for_deletion_on],
         visibility_level: args[:visibility_level],
         active: args[:active],
-        organization: ::Current.organization
+        current_organization: ::Current.organization
       }
     end
 

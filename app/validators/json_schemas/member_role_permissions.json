@@ -31,7 +31,7 @@
     "admin_runners": {
       "type": "boolean"
     },
-    "admin_security_attributes": {
+    "admin_security_labels": {
       "type": "boolean"
     },
     "admin_security_testing": {
@@ -77,9 +77,6 @@
       "type": "boolean"
     },
     "read_admin_users": {
-      "type": "boolean"
-    },
-    "read_admin_groups": {
       "type": "boolean"
     },
     "read_code": {

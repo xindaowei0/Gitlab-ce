@@ -245,24 +245,6 @@ Compatible CycloneDX SBOM generators that provide the licenses field can be foun
 
 Only licenses providing an SPDX identifier are currently supported. Extending this feature beyond SDPX licenses is tracked in [issue 505677](https://gitlab.com/gitlab-org/gitlab/-/issues/505677).
 
-### Configure license information source
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/501662) in GitLab 18.3.
-
-{{< /history >}}
-
-Choose which license information source to use when both are available.
-
-To configure the preferred source of license information for a project:
-
-1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Secure** > **Security configuration**.
-1. In the **License information source** section, select either:
-   - **SBOM** (default) - Uses license information from CycloneDX reports.
-   - **PMDB** - Uses license information from the external license database.
-
 ## Troubleshooting
 
 ### A CycloneDX file is not being scanned and appears to provide no results
