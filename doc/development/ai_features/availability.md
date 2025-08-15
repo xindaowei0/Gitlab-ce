@@ -18,17 +18,17 @@ developer perspective and includes technical details.
 
 In the UI, the "GitLab Duo Enterprise availability" setting shows 3 options:
 
-1. **On by default** - Features are enabled and child entities inherit this setting
-1. **Off by default** - Features are disabled but can be overridden by child entities
-1. **Always off** - Features are disabled and cannot be overridden by child entities
+1. **Set on for all below** - Features are enabled and child entities inherit this setting
+1. **Set off for all below** - Features are disabled but can be overridden by child entities
+1. **Set always off for all below** - Features are disabled and cannot be overridden by child entities
 
 These UI options map directly to the following database states:
 
 | UI Option | `duo_features_enabled` | `lock_duo_features_enabled` |
 |-----------|------------------------|----------------------------|
-| On by default | `true` | `false` |
-| Off by default | `false` | `false` |
-| Always off | `false` | `true` |
+| Set on for all below | `true` | `false` |
+| Set off for all below | `false` | `false` |
+| Set always off for all below | `false` | `true` |
 
 ### Cascading Settings Implementation
 
@@ -43,7 +43,7 @@ This cascading behavior means:
    - A group with `duo_features_enabled: true` can have a subgroup with `duo_features_enabled: false`
 1. When the setting is `true` at a parent level, all child entities are reset to `true`
 1. When the setting is `false` at a parent level, all child entities are reset to `false`
-1. A parent entity can "lock" the setting using `lock_duo_features_enabled: true` (displayed as "Always off" in the UI)
+1. A parent entity can "lock" the setting using `lock_duo_features_enabled: true` (displayed as "Set always off for all below" in the UI)
    - When locked, child entities cannot override the parent setting
    - This effectively disables GitLab Duo features for the entire hierarchy below that point
 
@@ -87,7 +87,7 @@ Disabling GitLab Duo features (`duo_features_enabled: false`) in a group:
 
 #### Example Scenario
 
-If a user has a GitLab Duo license but belongs to a group where GitLab Duo features are set to "Always off", they can still:
+If a user has a GitLab Duo license but belongs to a group where GitLab Duo features are set to "Set always off for all below", they can still:
 
 - Use GitLab Duo Chat for questions about issues in free projects
 - Use Code Suggestions on their personal projects
@@ -181,7 +181,7 @@ The following settings pages are available for configuring GitLab Duo on GitLab.
   - Assign paid GitLab Duo seats (if available)
   - Access GitLab Duo Configuration
 - `/groups/$GROUP_PATH/-/settings/gitlab_duo/configuration`
-  - Configure GitLab Duo availability ("On by default", "Off by default", or "Always off")
+  - Configure GitLab Duo availability ("Set on for all below", "Set off for all below", or "Set always off for all below")
   - Enable experimental and beta GitLab Duo features
 
 ##### Subgroup Settings
@@ -199,12 +199,12 @@ The following settings pages are available for configuring GitLab Duo on GitLab.
 
 For Premium and Ultimate GitLab Self-Managed and Dedicated instances, the feature availability logic follows similar patterns as GitLab.com with one key difference:
 
-Instance administrators have the ability to set GitLab Duo features to "Always off" at the instance level. When configured this way, all GitLab Duo features are disabled for all users across the entire instance, regardless of individual license assignments.
+Instance administrators have the ability to set GitLab Duo features to "Set always off for all below" at the instance level. When configured this way, all GitLab Duo features are disabled for all users across the entire instance, regardless of individual license assignments.
 
 ```mermaid
 flowchart TD
     A[Start] --> B{Instance has Duo features
-                   set to 'Always off'?}
+                   set to 'Set always off for all below'?}
     B -->|Yes| C[Cannot use GitLab Duo]
     B -->|No| D{Has Duo Pro/Enterprise license?}
     D -->|No| E[Cannot use GitLab Duo]
@@ -247,7 +247,7 @@ instances with Duo Core settings taken into consideration:
 ```mermaid
 flowchart TD
     A[Start] --> B{Instance has Duo features
-                   set to 'Always off'?}
+                   set to 'Set always off for all below'?}
     B -->|Yes| C[Cannot use GitLab Duo]
     B -->|No| D{Has Duo Pro/Enterprise license?}
     D -->|Yes| E[Can use GitLab Duo]

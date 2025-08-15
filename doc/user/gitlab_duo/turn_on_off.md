@@ -61,7 +61,7 @@ To change GitLab Duo Core availability:
 1. Select **Change configuration**.
 1. Under **GitLab Duo availability in this namespace**, select an option.
 1. Under **GitLab Duo Core**, select or clear the **Turn on IDE features** checkbox.
-   If you selected **Always off** for GitLab Duo availability, you cannot access
+   If you selected **Set always off for below** for GitLab Duo availability, you cannot access
    this setting.
 1. Select **Save changes**.
 
@@ -82,7 +82,7 @@ To change GitLab Duo Core availability:
 1. Select **Change configuration**.
 1. Under **GitLab Duo availability in this instance**, select an option.
 1. Under **GitLab Duo Core**, select or clear the **Turn on IDE features** checkbox.
-   If you selected **Always off** for GitLab Duo availability, you cannot access
+   If you selected **Set always off for below** for GitLab Duo availability, you cannot access
    this setting.
 1. Select **Save changes**.
 

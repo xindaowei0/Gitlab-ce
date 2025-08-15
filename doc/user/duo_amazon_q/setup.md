@@ -233,10 +233,10 @@ To finish setting up GitLab Duo with Amazon Q:
 1. Select **View configuration setup**.
 1. Under **IAM role's ARN**, paste the ARN.
 1. To determine which groups and projects can use GitLab Duo with Amazon Q, choose an option:
-   - To turn it on for the instance, but let groups and projects turn it off, select **On by default**.
+   - To turn it on for the instance, but let groups and projects turn it off, select **Set on for all below**.
      - Optional. To configure Amazon Q to automatically review code in merge requests, select **Have Amazon Q review code in merge requests automatically**.
-   - To turn it off for the instance, but let groups and projects turn it on, select **Off by default**.
-   - To turn it off for the instance, and to prevent groups or projects from ever turning it on, select **Always off**.
+   - To turn it off for the instance, but let groups and projects turn it on, select **Set off for all below**.
+   - To turn it off for the instance, and to prevent groups or projects from ever turning it on, select **Set always off for all below**.
 
 1. Select **Save changes**.
 
@@ -312,7 +312,7 @@ To turn off GitLab Duo with Amazon Q for the instance:
 1. Select **Settings > General**.
 1. Expand **GitLab Duo with Amazon Q**.
 1. Select **View configuration setup**.
-1. Select **Always off**.
+1. Select **Set always off for all below**.
 1. Select **Save changes**.
 
 ### Turn off for a group
@@ -327,8 +327,8 @@ To turn off GitLab Duo with Amazon Q for a group:
 1. Select **Settings > General**.
 1. Expand **Amazon Q**.
 1. Choose an option:
-   - To turn it off for the group, but let other groups or projects turn it on, select **Off by default**.
-   - To turn if off for the group, and to prevent other groups or projects from turning it on, select **Always off**.
+   - To turn it off for the group, but let other groups or projects turn it on, select **Set off for all below**.
+   - To turn if off for the group, and to prevent other groups or projects from turning it on, select **Set always off for all below**.
 1. Select **Save changes**.
 
 ### Turn off for a project
