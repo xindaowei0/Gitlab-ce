@@ -5,6 +5,7 @@ import { mountExtended } from 'helpers/vue_test_utils_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
 import { stubCrypto } from 'helpers/crypto';
+
 import GlqlFacade from '~/glql/components/common/facade.vue';
 import GlqlActions from '~/glql/components/common/actions.vue';
 import { parse } from '~/glql/core/parser';
@@ -86,6 +87,24 @@ describe('GlqlFacade', () => {
 
     expect(wrapper.findComponent(DataPresenter).props('loading')).toBe(true);
     expect(wrapper.findComponent(GlSkeletonLoader).exists()).toBe(true);
+  });
+
+  describe('when the query includes a collapsed flag', () => {
+    beforeEach(async () => {
+      parse.mockResolvedValue({
+        ...MOCK_PARSE_OUTPUT,
+        config: { ...MOCK_PARSE_OUTPUT.config, collapsed: true },
+      });
+
+      await createComponent({
+        queryYaml: 'query: assignee = "foo"\n collapsed: true',
+      });
+      await triggerIntersectionObserver();
+    });
+
+    it('renders the crud component as collapsed', () => {
+      expect(wrapper.findComponent(CrudComponent).props('collapsed')).toBe(true);
+    });
   });
 
   describe('when the query is successful', () => {
