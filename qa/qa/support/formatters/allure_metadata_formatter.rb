@@ -13,8 +13,6 @@ module QA
       class AllureMetadataFormatter < ::RSpec::Core::Formatters::BaseFormatter
         include Support::InfluxdbTools
 
-        ISSUE_PROJECT = "gitlab-org/quality/e2e-test-issues"
-
         ::RSpec::Core::Formatters.register(self, :example_finished)
 
         # Finished example
@@ -62,14 +60,13 @@ module QA
           }.map { |key, value| "#{key}=#{value}" }.join('&')
 
           exception_message = example.exception.message || ""
-          message_lines = strip_ansi_codes(example_notification.message_lines) || []
-          exception_message_lines = message_lines.first(20)
+          exception_message_lines = strip_ansi_codes(example_notification.message_lines) || []
           search_terms = {
             test_file_path: example.file_path.gsub('./qa/specs/features/', '').to_s,
             exception_message: exception_message_lines.empty? ? exception_message : exception_message_lines.join("\n")
           }.map { |_, value| "search=#{ERB::Util.url_encode(value)}" }.join('&')
 
-          search_url = "https://gitlab.com/#{ISSUE_PROJECT}/-/issues?#{search_parameters}&#{search_terms}"
+          search_url = "https://gitlab.com/gitlab-org/gitlab/-/issues?#{search_parameters}&#{search_terms}"
           example.issue('Failure issues', search_url)
         rescue StandardError => e
           log(:error, "Failed to add failure issue link for example '#{example.description}', error: #{e}")
@@ -99,13 +96,10 @@ module QA
         def set_behavior_categories(example)
           file_path = example.file_path.gsub('./qa/specs/features', '')
           devops_stage = file_path.match(%r{\d{1,2}_(\w+)/})&.captures&.first
-
-          feature_category = example.metadata[:feature_category]
           product_group = example.metadata[:product_group]
 
           example.epic(devops_stage) if devops_stage
-          example.feature(feature_category) if feature_category
-          example.feature(product_group) if product_group && feature_category.nil?
+          example.feature(product_group) if product_group
         end
 
         # Print log message

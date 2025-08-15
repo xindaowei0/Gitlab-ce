@@ -10,9 +10,8 @@ RSpec.describe Ci::RunnerTagging, feature_category: :runner do
 
   describe 'validations' do
     it { is_expected.to validate_presence_of(:runner_type) }
-    it { is_expected.to validate_presence_of(:organization_id).on([:create, :update]) }
 
-    describe 'organization_id' do
+    describe 'sharding_key_id' do
       subject(:runner_tagging) { runner.taggings.first }
 
       context 'when runner_type is instance_type' do
@@ -20,9 +19,9 @@ RSpec.describe Ci::RunnerTagging, feature_category: :runner do
 
         it { is_expected.to be_valid }
 
-        context 'and organization_id is not nil' do
+        context 'and sharding_key_id is not nil' do
           before do
-            runner_tagging.organization_id = non_existing_record_id
+            runner_tagging.sharding_key_id = group.id
           end
 
           it { is_expected.to be_invalid }
@@ -34,9 +33,9 @@ RSpec.describe Ci::RunnerTagging, feature_category: :runner do
 
         it { is_expected.to be_valid }
 
-        context 'and organization_id is nil' do
+        context 'and sharding_key_id is nil' do
           before do
-            runner_tagging.organization_id = nil
+            runner_tagging.sharding_key_id = nil
           end
 
           it { is_expected.to be_invalid }
@@ -98,39 +97,6 @@ RSpec.describe Ci::RunnerTagging, feature_category: :runner do
         let_it_be(:model) do
           create(:ci_runner_tagging, runner: runner, runner_type: runner.runner_type, sharding_key_id: parent.id,
             tag_id: tag.id)
-        end
-      end
-    end
-
-    context 'with loose foreign key on organizations.id' do
-      context 'with group runner type' do
-        it_behaves_like 'cleanup by a loose foreign key' do
-          let(:model_table_name) { 'ci_runner_taggings' }
-          let(:lfk_column) { :organization_id }
-          let_it_be(:parent) { create(:organization) }
-          let_it_be(:group) { create(:group, organization: parent) }
-          let_it_be(:runner) { create(:ci_runner, :group, groups: [group]) }
-          let_it_be(:tag) { create(:ci_tag, name: 'ruby') }
-          let_it_be(:model) do
-            create(:ci_runner_tagging, runner: runner, runner_type: runner.runner_type,
-              organization_id: parent.id, tag_id: tag.id)
-          end
-        end
-      end
-
-      context 'with project runner type' do
-        it_behaves_like 'cleanup by a loose foreign key' do
-          let(:model_table_name) { 'ci_runner_taggings' }
-          let(:lfk_column) { :organization_id }
-          let_it_be(:parent) { create(:organization) }
-          let_it_be(:group) { create(:group, organization: parent) }
-          let_it_be(:project) { create(:project, group: group) }
-          let_it_be(:runner) { create(:ci_runner, :project, projects: [project]) }
-          let_it_be(:tag) { create(:ci_tag, name: 'ruby') }
-          let_it_be(:model) do
-            create(:ci_runner_tagging, runner: runner, runner_type: runner.runner_type,
-              organization_id: parent.id, tag_id: tag.id)
-          end
         end
       end
     end

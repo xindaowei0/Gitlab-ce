@@ -2,9 +2,9 @@ import organizationGroupsGraphQlResponse from 'test_fixtures/graphql/organizatio
 import { formatGraphQLGroups } from '~/vue_shared/components/groups_list/formatter';
 import {
   ACTION_EDIT,
+  ACTION_DELETE,
   ACTION_LEAVE,
   ACTION_RESTORE,
-  ACTION_DELETE_IMMEDIATELY,
 } from '~/vue_shared/components/list_actions/constants';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 
@@ -16,13 +16,8 @@ const {
   },
 } = organizationGroupsGraphQlResponse;
 
-afterEach(() => {
-  window.gon = {};
-});
-
 describe('formatGraphQLGroups', () => {
   it('correctly formats the groups with edit, delete, and leave permissions', () => {
-    window.gon = { relative_url_root: '/gitlab' };
     const [firstMockGroup] = organizationGroups;
     const formattedGroups = formatGraphQLGroups(organizationGroups, (group) => ({
       customProperty: group.fullName,
@@ -37,14 +32,13 @@ describe('formatGraphQLGroups', () => {
       accessLevel: {
         integerValue: 50,
       },
-      availableActions: [ACTION_EDIT, ACTION_RESTORE, ACTION_LEAVE, ACTION_DELETE_IMMEDIATELY],
+      availableActions: [ACTION_EDIT, ACTION_RESTORE, ACTION_LEAVE, ACTION_DELETE],
       children: [],
       childrenLoading: false,
       hasChildren: false,
-      relativeWebUrl: `/gitlab/${firstMockGroup.fullPath}`,
       customProperty: firstMockGroup.fullName,
     });
-    expect(formattedGroups).toHaveLength(organizationGroups.length);
+    expect(formattedGroups.length).toBe(organizationGroups.length);
   });
 
   it('correctly formats the groups without edit, delete, and leave permissions', () => {
@@ -63,6 +57,6 @@ describe('formatGraphQLGroups', () => {
       availableActions: [],
     });
 
-    expect(formattedGroups).toHaveLength(organizationGroups.length);
+    expect(formattedGroups.length).toBe(organizationGroups.length);
   });
 });

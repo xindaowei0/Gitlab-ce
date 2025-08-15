@@ -14,7 +14,7 @@ title: License scanning of CycloneDX files
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/384932) in GitLab 15.9 for GitLab SaaS [with two flags](../../../administration/feature_flags/_index.md) named `license_scanning_sbom_scanner` and `package_metadata_synchronization`. Both flags disabled by default.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/384932) in GitLab 15.9 for GitLab SaaS [with two flags](../../../administration/feature_flags.md) named `license_scanning_sbom_scanner` and `package_metadata_synchronization`. Both flags disabled by default.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/385176) in GitLab 16.4. Feature flags `license_scanning_sbom_scanner` and `package_metadata_synchronization` removed.
 - The legacy License Compliance analyzer (`License-Scanning.gitlab-ci.yml`) was [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/439162) in GitLab 17.0.
 - In GitLab 17.5 we introduced the ability to use a CycloneDX report artifact as a source of data for license information behind the feature flag `license_scanning_with_sbom_licenses`, disabled by default.
@@ -44,7 +44,7 @@ No contextual information (for example, a list of project dependencies) is sent 
 To enable License scanning of CycloneDX files:
 
 - Using the Dependency Scanning template
-  - Enable [Dependency Scanning](../../application_security/dependency_scanning/_index.md#getting-started)
+  - Enable [Dependency Scanning](../../application_security/dependency_scanning/_index.md#enabling-the-analyzer)
       and ensure that its prerequisites are met.
   - On GitLab Self-Managed, you can [choose package registry metadata to synchronize](../../../administration/settings/security_and_compliance.md#choose-package-registry-metadata-to-sync) in the **Admin** area for the GitLab instance. For this data synchronization to work, you must allow outbound network traffic from your GitLab instance to the domain `storage.googleapis.com`. If you have limited or no network connectivity then refer to the documentation section [running in an offline environment](#running-in-an-offline-environment) for further guidance.
 - Or use the [CI/CD component](../../../ci/components/_index.md) for applicable package registries.
@@ -234,13 +234,8 @@ CycloneDX reports for licenses. For more information, see the offline [quick sta
 
 ## Use CycloneDX report as a source of license information
 
-{{< history >}}
-
-- Introduced in GitLab 17.5 [with a flag](../../../administration/feature_flags/_index.md) named `license_scanning_with_sbom_licenses`. Disabled by default.
-- Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated in GitLab 17.6.
-- Generally available in GitLab 17.8. Feature flag `license_scanning_with_sbom_licenses` removed.
-
-{{< /history >}}
+The ability to use a CI report artifact as a source of license information data was introduced in GitLab 17.5 behind the feature flag `license_scanning_with_sbom_licenses` and enabled by default in 17.6.
+In GitLab 17.8 the feature flag `license_scanning_with_sbom_licenses` was removed.
 
 The License Scanning uses the [licenses](https://cyclonedx.org/use-cases/#license-compliance) field of the CycloneDX JSON SBOM when available. If the license information is unavailable, the license information imported from the external license database will be used(current behavior).
 License information can be provided using a valid SPDX identifier or a license name. However, providing a license using an SPDX License Expression is not supported.
@@ -249,24 +244,6 @@ More information about the license field format can be found on the [CycloneDX](
 Compatible CycloneDX SBOM generators that provide the licenses field can be found in the [CycloneDX Tool Center](https://cyclonedx.org/tool-center/).
 
 Only licenses providing an SPDX identifier are currently supported. Extending this feature beyond SDPX licenses is tracked in [issue 505677](https://gitlab.com/gitlab-org/gitlab/-/issues/505677).
-
-### Configure license information source
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/501662) in GitLab 18.3.
-
-{{< /history >}}
-
-Choose which license information source to use when both are available.
-
-To configure the preferred source of license information for a project:
-
-1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Secure** > **Security configuration**.
-1. In the **License information source** section, select either:
-   - **SBOM** (default) - Uses license information from CycloneDX reports.
-   - **PMDB** - Uses license information from the external license database.
 
 ## Troubleshooting
 

@@ -125,9 +125,7 @@ export default {
           {{ $options.i18n.noForks }}<br />
           <gl-sprintf :message="$options.i18n.forkTheProject">
             <template #link="{ content }">
-              <gl-link :href="newForkPath">
-                {{ content }}
-              </gl-link>
+              <a :href="newForkPath" target="_blank" class="help-link">{{ content }}</a>
             </template>
           </gl-sprintf>
         </template>

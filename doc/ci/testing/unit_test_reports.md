@@ -25,14 +25,13 @@ Use unit test reports when you want to:
 Unit test reports require the JUnit XML format and do not affect job status.
 To make a job fail when tests fail, your job's [script](../yaml/_index.md#script) must exit with a non-zero status.
 
-GitLab Runner uploads your test results in JUnit XML format as [artifacts](../yaml/artifacts_reports.md#artifactsreportsjunit).
+GitLab Runner uploads your test results in [JUnit XML format](https://www.ibm.com/docs/en/developer-for-zos/16.0?topic=formats-junit-xml-format)
+as [artifacts](../yaml/artifacts_reports.md#artifactsreportsjunit).
 When you go to a merge request, your test results are compared between the source branch (head) and target branch (base) to show what changed.
 
 ## File format and size limits
 
 Unit test reports must use JUnit XML format with specific requirements to ensure proper parsing and display.
-
-### File requirements
 
 Your test report files must:
 
@@ -43,51 +42,6 @@ Your test report files must:
 If you have duplicate test names, only the first test is used and others with the same name are ignored.
 
 For test case limits, see [Maximum test cases per unit test report](../../user/gitlab_com/_index.md#cicd).
-
-### JUnit XML format specification
-
-GitLab parses the following elements and attributes from your JUnit XML files:
-
-| XML Element  | XML Attribute   | Description |
-| ------------ | --------------- | ----------- |
-| `testsuite`  | `name`          | Test suite name (parsed but not displayed in UI) |
-| `testcase`   | `classname`     | Test class or category name (used as the suite name) |
-| `testcase`   | `name`          | Individual test name |
-| `testcase`   | `file`          | File path where the test is defined |
-| `testcase`   | `time`          | Test execution time in seconds |
-| `failure`    | Element content | Failure message and stack trace |
-| `error`      | Element content | Error message and stack trace |
-| `skipped`    | Element content | Reason for skipping the test |
-| `system-out` | Element content | System output and attachment tags (only parsed from `testcase` elements) |
-| `system-err` | Element content | System error output (only parsed from `testcase` elements) |
-
-{{< alert type="note" >}}
-
-The `testcase classname` attribute is used as the suite name, not the `testsuite name` attribute.
-
-{{< /alert >}}
-
-#### XML structure example
-
-```xml
-<testsuites>
-  <testsuite name="Authentication Tests" tests="1" failures="1">
-    <testcase classname="LoginTest" name="test_invalid_password" file="spec/auth_spec.rb" time="0.23">
-      <failure>Expected authentication to fail</failure>
-      <system-out>[[ATTACHMENT|screenshots/failure.png]]</system-out>
-    </testcase>
-  </testsuite>
-</testsuites>
-```
-
-This XML displays in GitLab as:
-
-- Suite: `LoginTest` (from `testcase classname`)
-- Name: `test_invalid_password` (from `testcase name`)
-- File: `spec/auth_spec.rb` (from `testcase file`)
-- Time: `0.23s` (from `testcase time`)
-- Screenshot: Available in test details dialog (from `testcase system-out`)
-- Not displayed: "Authentication Tests" (from `testsuite name`)
 
 ## Test result types
 
@@ -195,28 +149,9 @@ To view pipeline test results:
 1. Select the **Tests** tab.
 1. Select any test suite to see individual test cases.
 
-![Test results showing 1671 tests with 1 minute 11 seconds total execution time and individual job execution times.](img/pipelines_junit_test_report_v18_3.png)
+![Pipeline test results](img/pipelines_junit_test_report_v18_1.png)
 
 You can also retrieve test reports with the [Pipelines API](../../api/pipelines.md#get-a-test-report-for-a-pipeline).
-
-### Test timing metrics
-
-Test results display different timing metrics:
-
-Pipeline duration
-: Elapsed time from when the pipeline starts until it completes.
-
-Test execution time
-: Total time spent running all tests across all jobs, added together.
-
-Queue time
-: Time jobs spent waiting for available runners.
-
-When jobs run in parallel, cumulative test execution time can exceed pipeline duration.
-
-Pipeline duration shows how long you wait for results, while test execution time shows compute resources used.
-
-For example, a pipeline that completes in 81 minutes might show 9 hours 10 minutes of test execution time if many test jobs run in parallel across multiple runners.
 
 ## Add screenshots to test reports
 

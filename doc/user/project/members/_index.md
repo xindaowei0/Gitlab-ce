@@ -24,7 +24,7 @@ control access to project resources.
 
 {{< history >}}
 
-- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/219230) to display invited group members on the Members tab of the Members page in GitLab 16.10 [with a flag](../../../administration/feature_flags/_index.md) named `webui_members_inherited_users`. Disabled by default.
+- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/219230) to display invited group members on the Members tab of the Members page in GitLab 16.10 [with a flag](../../../administration/feature_flags.md) named `webui_members_inherited_users`. Disabled by default.
 - Feature flag `webui_members_inherited_users` was [enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/219230) in GitLab 17.0.
 - Feature flag `webui_members_inherited_users` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/163627) in GitLab 17.4. Members of invited groups displayed by default.
 
@@ -56,8 +56,7 @@ flowchart RL
       D{{Inherited shared member}}
       E{{Shared member}}
     end
-    A-->|Inherited membership in Project X
-         Direct membership in Group A|C
+    A-->|Inherited membership in Project X\nDirect membership in Group A|C
   end
   subgraph Group C
     G(Direct member)
@@ -65,11 +64,8 @@ flowchart RL
   subgraph Group B
     F(Direct member)
   end
-  F-->|Group B
-       invited to
-       Group A|B
-  B-->|Inherited membership in Project X
-       Indirect membership in Group A|D
+  F-->|Group B\ninvited to\nGroup A|B
+  B-->|Inherited membership in Project X\nIndirect membership in Group A|D
   G-->|Group C invited to Project X|E
 ```
 

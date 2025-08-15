@@ -6,7 +6,6 @@ module Banzai
       def self.filters
         @filters ||= FilterArray[
           Filter::TruncateVisibleFilter,
-          Filter::PlaceholdersPostFilter,
           *internal_link_filters,
           Filter::AbsoluteLinkFilter,
           Filter::BroadcastMessagePlaceholdersFilter
@@ -29,9 +28,9 @@ module Banzai
         context.merge(
           post_process: true
         )
-
-        Filter::AssetProxyFilter.transform_context(context)
       end
     end
   end
 end
+
+Banzai::Pipeline::PostProcessPipeline.prepend_mod_with('Banzai::Pipeline::PostProcessPipeline')

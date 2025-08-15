@@ -56,14 +56,12 @@ module Issues
       perform_incident_management_actions(issue)
       execute_hooks(issue, 'close')
       invalidate_cache_counts(issue, users: issue.assignees)
-      issue.invalidate_project_counter_caches
+      issue.update_project_counter_caches
       track_incident_action(current_user, issue, :incident_closed)
 
       store_first_mentioned_in_commit_at(issue, closed_via) if closed_via.is_a?(MergeRequest)
 
       Milestones::ClosedIssuesCountService.new(issue.milestone).delete_cache if issue.milestone
-
-      GraphqlTriggers.work_item_updated(issue)
 
       issue
     end

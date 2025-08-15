@@ -8,19 +8,15 @@ import {
   ROUTES,
   RELATED_ITEM_ID_URL_QUERY_PARAM,
   BASE_ALLOWED_CREATE_TYPES,
-  CREATION_CONTEXT_NEW_ROUTE,
   WORK_ITEM_TYPE_NAME_EPIC,
   WORK_ITEM_TYPE_NAME_INCIDENT,
   WORK_ITEM_TYPE_NAME_ISSUE,
   WORK_ITEM_TYPE_NAME_TASK,
-  WORK_ITEM_TYPE_ROUTE_WORK_ITEM,
-  WORK_ITEM_TYPE_ROUTE_ISSUE,
 } from '../constants';
 import workItemRelatedItemQuery from '../graphql/work_item_related_item.query.graphql';
 import { convertTypeEnumToName } from '../utils';
 
 export default {
-  CREATION_CONTEXT_NEW_ROUTE,
   name: 'CreateWorkItemPage',
   components: {
     CreateWorkItem,
@@ -126,15 +122,14 @@ export default {
       const isWorkItemRoute = this.$route.params?.type === 'work_items';
       const isGroupWorkItemRoute = isWorkItemRoute && this.$router.history.base.includes('groups');
 
-      /**
-       * If the route is epics, issues or work items on the group level
-       * (because work items on the project level is not yet available)
-       * we redirect to the list page when the user clicks on cancel,
-       * otherwise we go back to the previous page.
-       */
-      if (Boolean(listPath) && isWorkItemRoute && isGroupWorkItemRoute) {
-        visitUrl(listPath.replaceAll(WORK_ITEM_TYPE_ROUTE_WORK_ITEM, WORK_ITEM_TYPE_ROUTE_ISSUE));
-      } else if (Boolean(listPath) && (!isWorkItemRoute || isGroupWorkItemRoute)) {
+      /*
+        If the route is epics, issues or work items on the group level
+        (because work items on the project level is not yet available)
+        we redirect to the list page when the user clicks on cancel,
+        otherwise we go back to the previous page.
+      */
+
+      if (Boolean(listPath) && (!isWorkItemRoute || isGroupWorkItemRoute)) {
         visitUrl(listPath);
       } else {
         this.$router.go(-1);
@@ -166,7 +161,6 @@ export default {
 <template>
   <div>
     <create-work-item
-      :creation-context="$options.CREATION_CONTEXT_NEW_ROUTE"
       :full-path="rootPageFullPath"
       :preselected-work-item-type="workItemType"
       :is-group="isGroup"

@@ -61,27 +61,6 @@ class WorkItem < Issue
       .where(work_item_parent_links: { work_item_parent_id: parent_ids })
   }
 
-  scope :no_parent, -> {
-    where_not_exists(WorkItems::ParentLink.where(
-      WorkItems::ParentLink.arel_table[:work_item_id].eq(Issue.arel_table[:id])
-    ))
-  }
-
-  scope :any_parent, -> {
-    where_exists(::WorkItems::ParentLink.where(
-      ::WorkItems::ParentLink.arel_table[:work_item_id].eq(Issue.arel_table[:id])
-    ))
-  }
-
-  scope :not_in_parent_ids, ->(parent_ids) {
-    where_not_exists(
-      WorkItems::ParentLink.where(
-        WorkItems::ParentLink.arel_table[:work_item_id].eq(Issue.arel_table[:id])
-                             .and(WorkItems::ParentLink.arel_table[:work_item_parent_id].in(parent_ids))
-      )
-    )
-  }
-
   class << self
     def find_by_namespace_and_iid!(namespace, iid)
       find_by!(namespace: namespace, iid: iid)
@@ -103,7 +82,11 @@ class WorkItem < Issue
     end
 
     def alternative_reference_prefix_with_postfix
-      '[work_item:'
+      if Feature.enabled?(:extensible_reference_filters, Feature.current_request)
+        '[work_item:'
+      else
+        ''
+      end
     end
 
     def reference_pattern
@@ -222,29 +205,6 @@ class WorkItem < Issue
           (issue_links.target_id = issues.id AND issue_links.source_id IN (#{query_ids})#{type_condition})")
         .preload(preload)
         .reorder(linked_items_keyset_order)
-    end
-
-    def find_on_namespaces(ids:, resource_parent:)
-      return none if resource_parent.nil?
-
-      group_namespaces = resource_parent.self_and_descendants.select(:id) if resource_parent.is_a?(Group)
-
-      project_namespaces =
-        if resource_parent.is_a?(Project)
-          Project.id_in(resource_parent)
-        else
-          resource_parent.all_projects
-        end.select('projects.project_namespace_id as id')
-
-      namespaces = Namespace.from_union(
-        [group_namespaces, project_namespaces].compact,
-        remove_duplicates: false
-      )
-
-      Gitlab::SQL::CTE.new(:work_item_ids_cte, id_in(ids))
-        .apply_to(all)
-        .in_namespaces_with_cte(namespaces)
-        .includes(:work_item_type)
     end
   end
 

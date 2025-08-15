@@ -10,22 +10,19 @@ RSpec.describe InternalEventsCli::Helpers::MetricOptions::Option, feature_catego
   let(:filter_name) { nil }
   let(:defined) { false }
   let(:supported) { true }
-  let(:operator) { 'unique_count' }
   let(:styling_stub) { Pastel.new }
 
-  let(:metric) do
-    instance_double(InternalEventsCli::NewMetric,
-      time_frame: instance_double(InternalEventsCli::Metric::TimeFrames, description: "Time frame"),
-      identifier: InternalEventsCli::Metric::Identifier.new(identifier),
-      operator: InternalEventsCli::Metric::Operator.new(operator)
-    )
+  let(:metrics) do
+    [instance_double(InternalEventsCli::NewMetric,
+      time_frame: instance_double(InternalEventsCli::Metric::TimeFrame, description: "time frame"))]
   end
 
   subject(:option) do
     described_class.new(
+      identifier: identifier,
       events_name: events_name,
       filter_name: filter_name,
-      metric: metric,
+      metrics: metrics,
       defined: defined,
       supported: supported
     )
@@ -45,7 +42,7 @@ RSpec.describe InternalEventsCli::Helpers::MetricOptions::Option, feature_catego
     it 'highlights key words in the name' do
       expect(option.formatted).to eq({
         name: "<cyan>Time frame</cyan> count of <cyan>unique users</cyan> who triggered a list of events",
-        value: metric
+        value: metrics
       })
     end
 
@@ -56,7 +53,7 @@ RSpec.describe InternalEventsCli::Helpers::MetricOptions::Option, feature_catego
         expect(option.formatted).to eq({
           name: "<cyan>Time frame</cyan> count of <cyan>unique users</cyan> who triggered a list of events " \
             "<cyan>where label/prop/anything</cyan> is...",
-          value: metric
+          value: metrics
         })
       end
     end
@@ -68,7 +65,7 @@ RSpec.describe InternalEventsCli::Helpers::MetricOptions::Option, feature_catego
     it 'formats the option as disabled' do
       expect(option.formatted).to eq({
         name: "<bright_black>Time frame count of unique users who triggered a list of events</bright_black>",
-        value: metric,
+        value: metrics,
         disabled: "<bold><bright_black>(already defined)</bright_black></bold>"
       })
     end
@@ -80,7 +77,7 @@ RSpec.describe InternalEventsCli::Helpers::MetricOptions::Option, feature_catego
         expect(option.formatted).to eq({
           name: "<bright_black>Time frame count of unique users who triggered " \
             "a list of events where filtered</bright_black>",
-          value: metric,
+          value: metrics,
           disabled: "<bold><bright_black>(already defined)</bright_black></bold>"
         })
       end
@@ -93,7 +90,7 @@ RSpec.describe InternalEventsCli::Helpers::MetricOptions::Option, feature_catego
     it 'formats the option as disabled' do
       expect(option.formatted).to eq({
         name: "<bright_black>Time frame count of unique users who triggered a list of events</bright_black>",
-        value: metric,
+        value: metrics,
         disabled: "<bold><bright_black>(user unavailable)</bright_black></bold>"
       })
     end
@@ -105,7 +102,7 @@ RSpec.describe InternalEventsCli::Helpers::MetricOptions::Option, feature_catego
         expect(option.formatted).to eq({
           name: "<bright_black>Time frame count of unique users who triggered " \
             "a list of events where filtered</bright_black>",
-          value: metric,
+          value: metrics,
           disabled: "<bold><bright_black>(user unavailable)</bright_black></bold>"
         })
       end
@@ -119,19 +116,37 @@ RSpec.describe InternalEventsCli::Helpers::MetricOptions::Option, feature_catego
       expect(option.formatted).to eq({
         name: "<cyan>Time frame</cyan> count of <cyan>unique values for 'label'</cyan> " \
           "from a list of events occurrences",
-        value: metric
+        value: metrics
       })
     end
   end
 
   context 'with no identifier' do
     let(:identifier) { nil }
-    let(:operator) { 'count' }
 
     it 'highlights key words in the name' do
       expect(option.formatted).to eq({
         name: "<cyan>Time frame</cyan> count of a list of events occurrences",
-        value: metric
+        value: metrics
+      })
+    end
+  end
+
+  context 'with multiple metrics' do
+    let(:metrics) do
+      [
+        instance_double(InternalEventsCli::NewMetric,
+          time_frame: instance_double(InternalEventsCli::Metric::TimeFrame, description: "time frame 1")),
+        instance_double(InternalEventsCli::NewMetric,
+          time_frame: instance_double(InternalEventsCli::Metric::TimeFrame, description: "time frame 2"))
+      ]
+    end
+
+    it 'highlights key words in the name' do
+      expect(option.formatted).to eq({
+        name: "<cyan>Time frame 1/Time frame 2</cyan> count of <cyan>unique users</cyan> " \
+          "who triggered a list of events",
+        value: metrics
       })
     end
   end
@@ -182,17 +197,15 @@ RSpec.describe InternalEventsCli::Helpers::MetricOptions::EventSelection, featur
       expect(selection.shared_filters).to contain_exactly('property', 'value')
       expect(selection.filter_options).to contain_exactly('property', 'value')
       expect(selection.shared_identifiers).to contain_exactly('user', 'project', 'namespace')
-      expect(selection.operable_identifiers).to contain_exactly(
-        'user', 'project', 'namespace', 'property', 'value', nil
-      )
+      expect(selection.uniqueness_options).to contain_exactly('user', 'project', 'namespace', 'property', 'value', nil)
 
-      expect(selection.supports_operations?('user')).to be(true)
-      expect(selection.supports_operations?('label')).to be(false)
-      expect(selection.supports_operations?(nil)).to be(true)
+      expect(selection.can_be_unique?('user')).to be(true)
+      expect(selection.can_be_unique?('label')).to be(false)
+      expect(selection.can_be_unique?(nil)).to be(true)
 
-      expect(selection.can_filter_when_operated_on?('value')).to be(true)
-      expect(selection.can_filter_when_operated_on?('label')).to be(false)
-      expect(selection.can_filter_when_operated_on?('user')).to be(true)
+      expect(selection.can_filter_when_unique?('value')).to be(true)
+      expect(selection.can_filter_when_unique?('label')).to be(false)
+      expect(selection.can_filter_when_unique?('user')).to be(true)
 
       expect(selection.exclude_filter_identifier?('property')).to be(false)
       expect(selection.exclude_filter_identifier?('value')).to be(false)
@@ -214,16 +227,16 @@ RSpec.describe InternalEventsCli::Helpers::MetricOptions::EventSelection, featur
       expect(selection.shared_filters).to contain_exactly('property')
       expect(selection.filter_options).to contain_exactly('property', 'value')
       expect(selection.shared_identifiers).to contain_exactly('user', 'namespace')
-      expect(selection.operable_identifiers).to contain_exactly('user', 'namespace', 'property', nil)
+      expect(selection.uniqueness_options).to contain_exactly('user', 'namespace', 'property', nil)
 
-      expect(selection.supports_operations?('user')).to be(true)
-      expect(selection.supports_operations?('property')).to be(true)
-      expect(selection.supports_operations?('project')).to be(false)
+      expect(selection.can_be_unique?('user')).to be(true)
+      expect(selection.can_be_unique?('property')).to be(true)
+      expect(selection.can_be_unique?('project')).to be(false)
 
-      expect(selection.can_filter_when_operated_on?('value')).to be(false)
-      expect(selection.can_filter_when_operated_on?('label')).to be(false)
-      expect(selection.can_filter_when_operated_on?('property')).to be(true)
-      expect(selection.can_filter_when_operated_on?('user')).to be(true)
+      expect(selection.can_filter_when_unique?('value')).to be(false)
+      expect(selection.can_filter_when_unique?('label')).to be(false)
+      expect(selection.can_filter_when_unique?('property')).to be(true)
+      expect(selection.can_filter_when_unique?('user')).to be(true)
 
       expect(selection.exclude_filter_identifier?('property')).to be(false)
       expect(selection.exclude_filter_identifier?('value')).to be(false)
@@ -246,16 +259,16 @@ RSpec.describe InternalEventsCli::Helpers::MetricOptions::EventSelection, featur
       expect(selection.shared_filters).to be_empty
       expect(selection.filter_options).to contain_exactly('property', 'value')
       expect(selection.shared_identifiers).to contain_exactly('user')
-      expect(selection.operable_identifiers).to contain_exactly('user', nil)
+      expect(selection.uniqueness_options).to contain_exactly('user', nil)
 
-      expect(selection.supports_operations?('user')).to be(true)
-      expect(selection.supports_operations?('property')).to be(false)
-      expect(selection.supports_operations?('project')).to be(false)
+      expect(selection.can_be_unique?('user')).to be(true)
+      expect(selection.can_be_unique?('property')).to be(false)
+      expect(selection.can_be_unique?('project')).to be(false)
 
-      expect(selection.can_filter_when_operated_on?('value')).to be(false)
-      expect(selection.can_filter_when_operated_on?('label')).to be(false)
-      expect(selection.can_filter_when_operated_on?('property')).to be(false)
-      expect(selection.can_filter_when_operated_on?('user')).to be(true)
+      expect(selection.can_filter_when_unique?('value')).to be(false)
+      expect(selection.can_filter_when_unique?('label')).to be(false)
+      expect(selection.can_filter_when_unique?('property')).to be(false)
+      expect(selection.can_filter_when_unique?('user')).to be(true)
 
       expect(selection.exclude_filter_identifier?('property')).to be(false)
       expect(selection.exclude_filter_identifier?('value')).to be(false)

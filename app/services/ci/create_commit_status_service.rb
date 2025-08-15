@@ -6,8 +6,6 @@ module Ci
     include ::Gitlab::Utils::StrongMemoize
     include ::Services::ReturnServiceResponses
 
-    InvalidState = Class.new(StandardError)
-
     delegate :sha, to: :commit
 
     # Default number of pipelines to return
@@ -87,7 +85,6 @@ module Ci
     def first_matching_pipeline
       limit = params[:pipeline_id] ? nil : DEFAULT_LIMIT_PIPELINES
       pipelines = project.ci_pipelines.newest_first(sha: sha, limit: limit)
-      pipelines = pipelines.not_archived
       pipelines = pipelines.for_ref(params[:ref]) if params[:ref]
       pipelines = pipelines.id_in(params[:pipeline_id]) if params[:pipeline_id]
       pipelines.first
@@ -177,7 +174,7 @@ module Ci
       when 'skipped'
         job.skip!
       else
-        raise InvalidState, 'invalid state'
+        raise('invalid state')
       end
     end
 
