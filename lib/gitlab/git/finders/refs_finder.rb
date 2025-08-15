@@ -16,8 +16,7 @@ module Gitlab
         end
 
         def execute
-          # **/* allows to match any level of nesting
-          pattern = [prefix, "**/*", search, "*"].compact.join
+          pattern = [prefix, search, "*"].compact.join
 
           repository.list_refs(
             [pattern],
@@ -35,8 +34,6 @@ module Gitlab
         attr_reader :repository, :search, :ref_type, :sort_by, :page_token
 
         def pagination_params
-          return unless @per_page
-
           { limit: per_page, page_token: page_token }.compact
         end
 

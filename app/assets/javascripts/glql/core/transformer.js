@@ -9,5 +9,9 @@ export const transform = async (data, config) => {
 
   if (!result.success) throw new Error(result.error);
 
+  // eslint-disable-next-line no-param-reassign
+  config.source = result.source || 'issues';
+  // eslint-disable-next-line no-param-reassign
+  config.fields = result.fields;
   return result.data;
 };

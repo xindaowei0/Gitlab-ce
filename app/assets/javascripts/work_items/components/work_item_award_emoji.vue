@@ -105,7 +105,7 @@ export default {
         } else {
           this.isLoading = false;
         }
-        if (data?.workspace) {
+        if (data) {
           this.newCustomEmojiPath =
             findAwardEmojiWidget(data.workspace?.workItem)?.newCustomEmojiPath || '';
           this.$emit('emoji-updated', data.workspace?.workItem);

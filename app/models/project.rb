@@ -578,7 +578,6 @@ class Project < ApplicationRecord
       delegate :separated_caches, :separated_caches=
       delegate :id_token_sub_claim_components, :id_token_sub_claim_components=
       delegate :delete_pipelines_in_seconds, :delete_pipelines_in_seconds=
-      delegate :display_pipeline_variables, :display_pipeline_variables=
     end
   end
 
@@ -2046,9 +2045,7 @@ class Project < ApplicationRecord
   def create_labels
     Label.templates.each do |label|
       # slice on column_names to ensure an added DB column will not break a mixed deployment
-      params = label.attributes
-                    .slice(*Label.column_names)
-                    .except('id', 'template', 'created_at', 'updated_at', 'type', 'organization_id')
+      params = label.attributes.slice(*Label.column_names).except('id', 'template', 'created_at', 'updated_at', 'type')
       Labels::FindOrCreateService.new(nil, self, params).execute(skip_authorization: true)
     end
   end
@@ -3313,12 +3310,6 @@ class Project < ApplicationRecord
   override :git_garbage_collect_worker_klass
   def git_garbage_collect_worker_klass
     Projects::GitGarbageCollectWorker
-  end
-
-  def ci_display_pipeline_variables?
-    return false unless ci_cd_settings
-
-    ci_cd_settings.display_pipeline_variables?
   end
 
   def ci_forward_deployment_enabled?
