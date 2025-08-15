@@ -27,7 +27,7 @@ export default {
           action: () => this.insert('codeBlock'),
         },
         {
-          text: __('Details block'),
+          text: __('Collapsible section'),
           action: () => this.insertList('details', 'detailsContent'),
         },
         {
