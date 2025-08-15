@@ -51,7 +51,6 @@ describe('Work item comment form component', () => {
   let workItemResponseHandler;
 
   const mockAutosaveKey = 'test-auto-save-key';
-  const mockAutosaveKeyInternalNote = 'test-auto-save-key/InternalNote';
 
   const emailParticipantsSuccessHandler = jest
     .fn()
@@ -115,7 +114,6 @@ describe('Work item comment form component', () => {
         workItemType,
         ariaLabel: 'test-aria-label',
         autosaveKey: mockAutosaveKey,
-        autosaveKeyInternalNote: mockAutosaveKeyInternalNote,
         isSubmitting,
         initialValue,
         markdownPreviewPath: '/group/project/preview_markdown?target_type=WorkItem',
@@ -495,15 +493,8 @@ describe('Work item comment form component', () => {
         expect(findConfirmButton().text()).toBe(WorkItemCommentForm.i18n.addInternalNote);
       });
 
-      it('calls `updateDraft` with correct parameters', () => {
-        findInternalNoteCheckbox().vm.$emit('input', true);
-
-        expect(autosave.updateDraft).toHaveBeenCalledWith(mockAutosaveKeyInternalNote, true);
-      });
-
       it('emits `submitForm` event on closing of work item', async () => {
         findInternalNoteCheckbox().vm.$emit('input', true);
-
         findWorkItemToggleStateButton().vm.$emit('submit-comment');
 
         await waitForPromises();
@@ -560,23 +551,5 @@ describe('Work item comment form component', () => {
     await waitForPromises();
 
     expect(findWorkItemToggleStateButton().props('parentId')).toBe('example-id');
-  });
-
-  it('emits `focus` event on markdown editor focus', async () => {
-    createComponent();
-    await waitForPromises();
-
-    findMarkdownEditor().vm.$emit('focus');
-
-    expect(wrapper.emitted('focus')).toHaveLength(1);
-  });
-
-  it('emits `blur` event on markdown editor blur', async () => {
-    createComponent();
-    await waitForPromises();
-
-    findMarkdownEditor().vm.$emit('blur');
-
-    expect(wrapper.emitted('blur')).toHaveLength(1);
   });
 });

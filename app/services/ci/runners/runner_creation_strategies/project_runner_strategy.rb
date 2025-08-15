@@ -15,7 +15,6 @@ module Ci
           params.merge!({
             runner_type: 'project_type',
             sharding_key_id: scope&.id,
-            organization_id: scope&.organization_id,
             projects: [scope]
           })
         end
@@ -25,7 +24,7 @@ module Ci
         end
 
         def authorized_user?
-          user.present? && user.can?(:create_runners, scope)
+          user.present? && user.can?(:create_runner, scope)
         end
 
         private

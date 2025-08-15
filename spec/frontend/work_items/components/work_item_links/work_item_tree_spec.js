@@ -1,6 +1,7 @@
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
 import { GlAlert } from '@gitlab/ui';
+import namespaceWorkItemTypesQueryResponse from 'test_fixtures/graphql/work_items/project_namespace_work_item_types.query.graphql.json';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
@@ -31,7 +32,6 @@ import { useLocalStorageSpy } from 'helpers/local_storage_helper';
 import * as utils from '~/work_items/utils';
 import {
   mockRolledUpCountsByType,
-  namespaceWorkItemTypesQueryResponse,
   workItemHierarchyTreeResponse,
   workItemHierarchyPaginatedTreeResponse,
   workItemHierarchyTreeEmptyResponse,
@@ -75,7 +75,6 @@ describe('WorkItemTree', () => {
     workItemHierarchyTreeHandler = workItemHierarchyTreeResponseHandler,
     shouldWaitForPromise = true,
     closedChildrenCount = 0,
-    useCachedRolledUpWeights = false,
   } = {}) => {
     wrapper = shallowMountExtended(WorkItemTree, {
       propsData: {
@@ -95,7 +94,6 @@ describe('WorkItemTree', () => {
       provide: {
         hasSubepicsFeature,
         closedChildrenCount,
-        glFeatures: { useCachedRolledUpWeights },
       },
       stubs: { CrudComponent },
     });
@@ -137,17 +135,14 @@ describe('WorkItemTree', () => {
   });
 
   it.each`
-    workItemType                     | useCachedRolledUpWeights | showTaskWeight
-    ${WORK_ITEM_TYPE_NAME_EPIC}      | ${false}                 | ${false}
-    ${WORK_ITEM_TYPE_NAME_TASK}      | ${false}                 | ${true}
-    ${WORK_ITEM_TYPE_NAME_OBJECTIVE} | ${false}                 | ${true}
-    ${WORK_ITEM_TYPE_NAME_EPIC}      | ${true}                  | ${true}
-    ${WORK_ITEM_TYPE_NAME_TASK}      | ${true}                  | ${true}
-    ${WORK_ITEM_TYPE_NAME_OBJECTIVE} | ${true}                  | ${true}
+    workItemType                     | showTaskWeight
+    ${WORK_ITEM_TYPE_NAME_EPIC}      | ${false}
+    ${WORK_ITEM_TYPE_NAME_TASK}      | ${true}
+    ${WORK_ITEM_TYPE_NAME_OBJECTIVE} | ${true}
   `(
-    'passes `showTaskWeight` as $showTaskWeight when the type is $workItemType and useCachedRolledUpWeights is $useCachedRolledUpWeights',
-    async ({ workItemType, useCachedRolledUpWeights, showTaskWeight }) => {
-      await createComponent({ workItemType, useCachedRolledUpWeights });
+    'passes `showTaskWeight` as $showTaskWeight when the type is $workItemType',
+    async ({ workItemType, showTaskWeight }) => {
+      await createComponent({ workItemType });
 
       expect(findWorkItemLinkChildrenWrapper().props().showTaskWeight).toBe(showTaskWeight);
     },

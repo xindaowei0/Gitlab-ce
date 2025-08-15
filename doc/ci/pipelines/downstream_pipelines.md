@@ -17,9 +17,9 @@ Downstream pipelines run independently and concurrently to the upstream pipeline
 that triggered them.
 
 - A [parent-child pipeline](downstream_pipelines.md#parent-child-pipelines) is a downstream pipeline
-  triggered in the same project as the first pipeline.
+  triggered in the *same* project as the first pipeline.
 - A [multi-project pipeline](#multi-project-pipelines) is a downstream pipeline triggered
-  in a different project than the first pipeline.
+  in a *different* project than the first pipeline.
 
 You can sometimes use parent-child pipelines and multi-project pipelines for similar purposes,
 but there are [key differences](pipeline_architectures.md).
@@ -38,7 +38,7 @@ Child pipelines:
 - Do not directly affect the overall status of the ref the pipeline runs against. For example,
   if a pipeline fails for the main branch, it's common to say that "main is broken".
   The status of child pipelines only affects the status of the ref if the child
-  pipeline is triggered with [`trigger:strategy`](../yaml/_index.md#triggerstrategy).
+  pipeline is triggered with [`strategy:depend`](../yaml/_index.md#triggerstrategy).
 - Are automatically canceled if the pipeline is configured with [`interruptible`](../yaml/_index.md#interruptible)
   when a new pipeline is created for the same ref.
 - Are not displayed in the project's pipeline list. You can only view child pipelines on
@@ -67,7 +67,7 @@ Multi-project pipelines:
   choose the ref of the downstream pipeline, and pass CI/CD variables to it.
 - Affect the overall status of the ref of the project it runs in, but does not
   affect the status of the triggering pipeline's ref, unless it was triggered with
-  [`trigger:strategy`](../yaml/_index.md#triggerstrategy).
+  [`strategy:depend`](../yaml/_index.md#triggerstrategy).
 - Are not automatically canceled in the downstream project when using [`interruptible`](../yaml/_index.md#interruptible)
   if a new pipeline runs for the same ref in the upstream pipeline. They can be
   automatically canceled if a new pipeline is triggered for the same ref on the downstream project.
@@ -273,7 +273,7 @@ For example, using `rules`:
 In child pipelines, `$CI_PIPELINE_SOURCE` always has a value of `parent_pipeline`, so:
 
 - You can use `if: $CI_PIPELINE_SOURCE == "parent_pipeline"` to ensure child pipeline jobs always run.
-- You can't use `if: $CI_PIPELINE_SOURCE == "merge_request_event"` to configure child pipeline
+- You _can't_ use `if: $CI_PIPELINE_SOURCE == "merge_request_event"` to configure child pipeline
   jobs to run for merge request pipelines. Instead, use `if: $CI_MERGE_REQUEST_ID`
   to set child pipeline jobs to run only when the parent pipeline is a merge request pipeline. The parent pipeline's
   [`CI_MERGE_REQUEST_*` predefined variables](../variables/predefined_variables.md#predefined-variables-for-merge-request-pipelines)
@@ -334,7 +334,7 @@ as a list of cards on the right of the graph. From this view, you can:
 
 {{< history >}}
 
-- Retry from graph view [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/354974) in GitLab 15.0 [with a flag](../../administration/feature_flags/_index.md) named `downstream_retry_action`. Disabled by default.
+- Retry from graph view [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/354974) in GitLab 15.0 [with a flag](../../administration/feature_flags.md) named `downstream_retry_action`. Disabled by default.
 - Retry from graph view [generally available and feature flag removed](https://gitlab.com/gitlab-org/gitlab/-/issues/357406) in GitLab 15.1.
 
 {{< /history >}}
@@ -348,7 +348,7 @@ To retry failed and canceled jobs, select **Retry** ({{< icon name="retry" >}}):
 
 {{< history >}}
 
-- Retry trigger job from graph view [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/367547) in GitLab 15.10 [with a flag](../../administration/feature_flags/_index.md) named `ci_recreate_downstream_pipeline`. Disabled by default.
+- Retry trigger job from graph view [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/367547) in GitLab 15.10 [with a flag](../../administration/feature_flags.md) named `ci_recreate_downstream_pipeline`. Disabled by default.
 - [Generally available](https://gitlab.com/groups/gitlab-org/-/epics/6947) in GitLab 15.11. Feature flag `ci_recreate_downstream_pipeline` removed.
 
 {{< /history >}}
@@ -363,7 +363,7 @@ To recreate a downstream pipeline:
 
 {{< history >}}
 
-- Retry from graph view [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/354974) in GitLab 15.0 [with a flag](../../administration/feature_flags/_index.md) named `downstream_retry_action`. Disabled by default.
+- Retry from graph view [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/354974) in GitLab 15.0 [with a flag](../../administration/feature_flags.md) named `downstream_retry_action`. Disabled by default.
 - Retry from graph view [generally available and feature flag removed](https://gitlab.com/gitlab-org/gitlab/-/issues/357406) in GitLab 15.1.
 
 {{< /history >}}
@@ -428,7 +428,7 @@ In this example:
 ### Mirror the status of a downstream pipeline in the trigger job
 
 You can mirror the status of the downstream pipeline in the trigger job
-by using [`strategy: mirror`](../yaml/_index.md#triggerstrategy):
+by using [`strategy: depend`](../yaml/_index.md#triggerstrategy):
 
 {{< tabs >}}
 
@@ -439,7 +439,7 @@ trigger_job:
   trigger:
     include:
       - local: path/to/child-pipeline.yml
-    strategy: mirror
+    strategy: depend
 ```
 
 {{< /tab >}}
@@ -450,7 +450,7 @@ trigger_job:
 trigger_job:
   trigger:
     project: my/project
-    strategy: mirror
+    strategy: depend
 ```
 
 {{< /tab >}}
@@ -629,7 +629,7 @@ but not from [merged results pipelines](merged_results_pipelines.md).
 
 ## Pass inputs to a downstream pipeline
 
-You can use the [`inputs`](../inputs/_index.md) keyword to pass input values to downstream pipelines.
+You can use the [`inputs`](../yaml/inputs.md) keyword to pass input values to downstream pipelines.
 Inputs provide advantages over variables including type checking, validation through options,
 descriptions, and default values.
 
@@ -841,7 +841,7 @@ the ones defined in the upstream project take precedence.
 
 {{< /details >}}
 
-You can pass variables to a downstream pipeline with [`dotenv` variable inheritance](../variables/job_scripts.md#pass-an-environment-variable-to-another-job).
+You can pass variables to a downstream pipeline with [`dotenv` variable inheritance](../variables/_index.md#pass-an-environment-variable-to-another-job).
 
 For example, in a [multi-project pipeline](#multi-project-pipelines):
 
@@ -931,7 +931,7 @@ stages:
   trigger:
     project: project-group/deployment-project
     branch: main
-    strategy: mirror
+    strategy: depend
 
 deploy-review:
   stage: deploy

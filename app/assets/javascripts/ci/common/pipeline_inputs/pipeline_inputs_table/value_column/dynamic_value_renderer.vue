@@ -99,7 +99,7 @@ export default {
       form: initForm({
         fields: {
           [this.item.name]: {
-            value: this.item.value,
+            value: this.item.default,
             required: this.item.required || false,
           },
         },
@@ -110,10 +110,10 @@ export default {
   computed: {
     inputValue: {
       get() {
-        return this.convertToDisplayValue(this.item.value);
+        return this.convertToDisplayValue(this.item.default);
       },
       set(newValue) {
-        if (newValue === this.convertToDisplayValue(this.item.value)) return;
+        if (newValue === this.convertToDisplayValue(this.item.default)) return;
 
         // convert to number if number type
         const value = this.item.type === INPUT_TYPES.NUMBER ? Number(newValue) : newValue;
@@ -167,7 +167,7 @@ export default {
   },
   methods: {
     convertToDisplayValue(value) {
-      if (value == null || value === '') {
+      if (!value) {
         return '';
       }
 
@@ -193,7 +193,6 @@ export default {
       v-model="inputValue"
       block
       :aria-label="item.name"
-      toggle-class="!gl-pl-4"
       :header-text="__('Options')"
       :items="dropdownOptions"
     />

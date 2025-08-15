@@ -3,7 +3,6 @@
 module API
   module Ci
     class Pipelines < ::API::Base
-      include ::API::Concerns::McpAccess
       include PaginationParams
       include APIGuard
 
@@ -12,7 +11,6 @@ module API
 
       before { authenticate_non_get! }
 
-      allow_mcp_access_read
       allow_access_with_scope :ai_workflows, if: ->(request) { request.get? || request.head? }
 
       params do
@@ -169,7 +167,7 @@ module API
             .new(current_user: current_user, pipeline: pipeline, params: params)
             .execute
 
-          builds = builds.with_preloads.preload(:metadata, :job_definition, :runner_manager, :ci_stage) # rubocop:disable CodeReuse/ActiveRecord -- preload job.archived?
+          builds = builds.with_preloads.preload(:metadata, :runner_manager, :ci_stage) # rubocop:disable CodeReuse/ActiveRecord -- preload job.archived?
 
           present paginate(builds), with: Entities::Ci::Job
         end

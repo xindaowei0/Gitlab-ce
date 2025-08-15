@@ -1,6 +1,10 @@
 @import 'page_bundles/mixins_and_variables_and_functions';
 
 .repo-charts {
+  .sub-header {
+    margin: 20px 0;
+  }
+
   .commit-stats li {
     font-size: 16px;
   }

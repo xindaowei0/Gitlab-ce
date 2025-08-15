@@ -4,13 +4,11 @@ gitlab_schemas:
   - gitlab_internal
   - gitlab_shared
   - gitlab_main
-  - gitlab_main_org
   - gitlab_main_cell
   - gitlab_main_cell_local
   - gitlab_pm
   - gitlab_main_clusterwide
-  - gitlab_main_cell_setting
-  - gitlab_main_user
+  - gitlab_main_clusterwide_setting
 lock_gitlab_schemas:
   - gitlab_ci
   - gitlab_ci_cell_local

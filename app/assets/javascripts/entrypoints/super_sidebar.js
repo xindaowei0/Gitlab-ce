@@ -5,12 +5,12 @@ import {
   initSuperSidebarToggle,
   initPageBreadcrumbs,
   getSuperSidebarData,
-  initSuperTopbar,
+  initAdvancedSearchModal,
 } from '~/super_sidebar/super_sidebar_bundle';
 
 const superSidebarData = getSuperSidebarData();
 
 initSuperSidebar(superSidebarData);
 initSuperSidebarToggle();
-initSuperTopbar(superSidebarData);
 initPageBreadcrumbs();
+initAdvancedSearchModal(superSidebarData);

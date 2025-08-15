@@ -146,25 +146,6 @@ RSpec.describe Users::UpdateService, feature_category: :user_profile do
             end.to change { user.reload.job_title }
             expect(result[:status]).to eq(:success)
           end
-
-          context 'when password authentication is disabled for SSO users' do
-            before do
-              stub_application_setting(disable_password_authentication_for_users_with_sso_identities: true)
-            end
-
-            context 'when the user has SSO identity' do
-              let_it_be(:user) { create(:omniauth_user) }
-
-              it 'does not require password', :aggregate_failures do
-                result = {}
-
-                expect do
-                  result = update_user(user, { email: 'example@example.com' })
-                end.to change { user.reload.unconfirmed_email }
-                expect(result[:status]).to eq(:success)
-              end
-            end
-          end
         end
       end
 
@@ -290,11 +271,8 @@ RSpec.describe Users::UpdateService, feature_category: :user_profile do
 
         context 'when organization_users param count exceeds limit' do
           let_it_be(:organization_users_attributes) do
-            create_list(
-              :organization_user,
-              described_class::ORGANIZATION_USERS_LIMIT + 1,
-              :without_common_organization, user: current_user
-            ).map { |o| o.slice(:id) }
+            create_list(:organization_user, described_class::ORGANIZATION_USERS_LIMIT + 1, user: current_user)
+              .map { |o| o.slice(:id) }
           end
 
           it_behaves_like 'organization user update fails', format(

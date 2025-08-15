@@ -1,9 +1,8 @@
 ---
-stage: Developer Experience
-group: API
+stage: Foundations
+group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: REST API resources
-description: "GitLab REST API resources organized by context (project, group, standalone, and templates) with endpoint paths."
 ---
 
 {{< details >}}
@@ -67,7 +66,7 @@ The following API resources are available in the project context:
 | [Freeze Periods](freeze_periods.md)                                            | `/projects/:id/freeze_periods` |
 | [Go Proxy](packages/go_proxy.md)                                               | `/projects/:id/packages/go` |
 | [Helm repository](packages/helm.md)                                            | `/projects/:id/packages/helm_repository` |
-| [Integrations](project_integrations.md) (Formerly "services")                          | `/projects/:id/integrations` |
+| [Integrations](integrations.md) (Formerly "services")                          | `/projects/:id/integrations` |
 | [Invitations](invitations.md)                                                  | `/projects/:id/invitations` (also available for groups) |
 | [Issue boards](boards.md)                                                      | `/projects/:id/boards` |
 | [Issue links](issue_links.md)                                                  | `/projects/:id/issues/.../links` |
@@ -106,7 +105,7 @@ The following API resources are available in the project context:
 | [Project-level variables](project_level_variables.md)                          | `/projects/:id/variables` |
 | [Projects](projects.md) including setting Webhooks                             | `/projects`, `/projects/:id/hooks` (also available for users) |
 | [Protected branches](protected_branches.md)                                    | `/projects/:id/protected_branches` |
-| [Protected container registry](container_repository_protection_rules.md)       | `/projects/:id/registry/protection/rules` |
+| [Protected container registry](project_container_registry_protection_rules.md) | `/projects/:id/registry/protection/rules` |
 | [Protected environments](protected_environments.md)                            | `/projects/:id/protected_environments` |
 | [Protected packages](project_packages_protection_rules.md)                     | `/projects/:id/packages/protection/rules` |
 | [Protected tags](protected_tags.md)                                            | `/projects/:id/protected_tags` |
@@ -200,7 +199,6 @@ The following API resources are available outside of project and group contexts 
 | [Merge requests](merge_requests.md)                                                          | `/merge_requests` (also available for groups and projects) |
 | [Namespaces](namespaces.md)                                                                  | `/namespaces` |
 | [Notification settings](notification_settings.md)                                            | `/notification_settings` (also available for groups and projects) |
-| [Compliance and Policy settings](compliance_policy_settings.md)         | `/admin/security/compliance_policy_settings` |
 | [Pages domains](pages_domains.md)                                                            | `/pages/domains` (also available for projects) |
 | [Personal access tokens](personal_access_tokens.md)                                          | `/personal_access_tokens` |
 | [Plan limits](plan_limits.md)                                                                | `/application/plan_limits` |

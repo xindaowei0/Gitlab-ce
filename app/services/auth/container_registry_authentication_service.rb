@@ -15,7 +15,6 @@ module Auth
       :build_destroy_container_image
     ].freeze
     PROTECTED_TAG_ACTIONS = %w[push delete].freeze
-    ALLOWED_REGISTRY_SCOPE_NAMES = %w[catalog statistics].freeze
 
     def execute(authentication_abilities:)
       @authentication_abilities = authentication_abilities
@@ -81,10 +80,6 @@ module Auth
       )
     end
 
-    def self.statistics_token
-      access_token({ 'statistics' => ['*'] }, 'registry')
-    end
-
     def self.access_token(names_and_actions, type = 'repository', use_key_as_project_path: false, project: nil)
       registry = Gitlab.config.registry
       token = JSONWebToken::RSAToken.new(registry.key)
@@ -142,7 +137,8 @@ module Auth
 
     def self.patterns_metadata(project, user, actions)
       {
-        tag_deny_access_patterns: tag_deny_access_patterns(project, user, actions)
+        tag_deny_access_patterns: tag_deny_access_patterns(project, user, actions),
+        tag_immutable_patterns: tag_immutable_patterns(project, actions)
       }
     end
 
@@ -166,7 +162,7 @@ module Auth
       return patterns if user.can_admin_all_resources?
 
       user_access_level = project.team.max_member_access(user.id)
-      applicable_rules = rules.for_actions_and_access(actions_to_check, user_access_level)
+      applicable_rules = rules.for_actions_and_access(actions_to_check, user_access_level, include_immutable: false)
 
       applicable_rules.each do |rule|
         if actions_to_check.include?('push') && rule.push_restricted?(user_access_level)
@@ -179,6 +175,14 @@ module Auth
       end
 
       patterns
+    end
+
+    def self.tag_immutable_patterns(project, actions)
+      return if project.nil?
+      return unless Feature.enabled?(:container_registry_immutable_tags, project)
+      return unless (actions & %w[push delete *]).any?
+
+      project.container_registry_protection_tag_rules.immutable.pluck_tag_name_patterns.presence
     end
 
     def authorized_token(*accesses)
@@ -237,7 +241,7 @@ module Auth
 
     def process_registry_access(type, name, actions)
       return unless current_user&.admin?
-      return unless ALLOWED_REGISTRY_SCOPE_NAMES.include?(name)
+      return unless name == 'catalog'
       return unless actions == ['*']
 
       { type: type, name: name, actions: ['*'] }

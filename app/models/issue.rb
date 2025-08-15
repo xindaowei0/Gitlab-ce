@@ -56,6 +56,9 @@ class Issue < ApplicationRecord
   # This default came from the enum `issue_type` column. Defined as default in the DB
   DEFAULT_ISSUE_TYPE = :issue
 
+  # prevent caching this column by rails, as we want to easily remove it after the backfilling
+  ignore_column :tmp_epic_id, remove_with: '16.11', remove_after: '2024-03-31'
+
   # Interim columns to convert integer IDs to bigint
   ignore_column :author_id_convert_to_bigint, remove_with: '17.8', remove_after: '2024-12-13'
   ignore_column :closed_by_id_convert_to_bigint, remove_with: '17.8', remove_after: '2024-12-13'
@@ -67,8 +70,7 @@ class Issue < ApplicationRecord
   ignore_column :project_id_convert_to_bigint, remove_with: '17.8', remove_after: '2024-12-13'
   ignore_column :promoted_to_epic_id_convert_to_bigint, remove_with: '17.8', remove_after: '2024-12-13'
   ignore_column :updated_by_id_convert_to_bigint, remove_with: '17.8', remove_after: '2024-12-13'
-
-  ignore_column :external_key, remove_with: '18.5', remove_after: '2025-09-18'
+  ignore_column :correct_work_item_type_id, remove_with: '18.0', remove_after: '2025-04-17'
 
   belongs_to :project
   belongs_to :namespace, inverse_of: :issues
@@ -124,7 +126,7 @@ class Issue < ApplicationRecord
     inverse_of: :work_item,
     autosave: true
 
-  alias_method :escalation_status, :incident_management_issuable_escalation_status
+  alias_attribute :escalation_status, :incident_management_issuable_escalation_status
 
   accepts_nested_attributes_for :issuable_severity, update_only: true
   accepts_nested_attributes_for :sentry_issue
@@ -208,8 +210,6 @@ class Issue < ApplicationRecord
   scope :preload_awardable, -> { preload(:award_emoji) }
   scope :preload_namespace, -> { preload(:namespace) }
   scope :preload_routables, -> { preload(project: [:route, { namespace: :route }]) }
-  scope :preload_namespace_routables, -> { preload(namespace: [:route, { parent: :route }]) }
-  scope :preload_for_rss, -> { preload(:author, :assignees, :labels, :milestone, :work_item_type, :project, { project: :namespace }) }
 
   scope :with_alert_management_alerts, -> { joins(:alert_management_alert) }
   scope :with_api_entity_associations, -> {
@@ -337,13 +337,6 @@ class Issue < ApplicationRecord
       where('issues.namespace_id IN (SELECT id FROM namespace_ids)').with(cte.to_arel)
     end
 
-    def with_accessible_sub_namespace_ids_cte(namespace_ids)
-      # Using materialized: true to ensure the CTE is computed once and reused, which significantly improves performance
-      # for complex queries. See: https://gitlab.com/gitlab-org/gitlab/-/issues/548094
-      accessible_sub_namespace_ids = Gitlab::SQL::CTE.new(:accessible_sub_namespace_ids, namespace_ids, materialized: true)
-      with(accessible_sub_namespace_ids.to_arel)
-    end
-
     override :order_upvotes_desc
     def order_upvotes_desc
       reorder(upvotes_count: :desc)
@@ -415,40 +408,20 @@ class Issue < ApplicationRecord
   # Alternative prefix for situations where the standard prefix would be
   # interpreted as a comment, most notably to begin commit messages with
   # (e.g. "GL-123: My commit")
-  def self.alternative_reference_prefix_without_postfix
+  def self.alternative_reference_prefix
     'GL-'
   end
 
-  def self.alternative_reference_prefix_with_postfix
-    '[issue:'
-  end
-
-  def self.reference_postfix
-    ']'
-  end
-
-  # Pattern used to extract issue references from text
+  # Pattern used to extract `#123` issue references from text
+  #
   # This pattern supports cross-project references.
   def self.reference_pattern
-    prefix_with_postfix = alternative_reference_prefix_with_postfix
-    if prefix_with_postfix.empty?
-      @reference_pattern ||= %r{
+    @reference_pattern ||= %r{
       (?:
         (#{Project.reference_pattern})?#{Regexp.escape(reference_prefix)} |
-        #{Regexp.escape(alternative_reference_prefix_without_postfix)}
+        #{Regexp.escape(alternative_reference_prefix)}
       )#{Gitlab::Regex.issue}
     }x
-    else
-      %r{
-    ((?:
-      (#{Project.reference_pattern})?#{Regexp.escape(reference_prefix)} |
-      #{alternative_reference_prefix_without_postfix}
-    )#{Gitlab::Regex.issue}) |
-    ((?:
-      #{Regexp.escape(prefix_with_postfix)}(#{Project.reference_pattern}/)?
-    )#{Gitlab::Regex.issue(reference_postfix)})
-  }x
-    end
   end
 
   def self.link_reference_pattern
@@ -540,17 +513,6 @@ class Issue < ApplicationRecord
     end
 
     branch_name
-  end
-
-  def self.supported_keyset_orderings
-    {
-      id: [:asc, :desc],
-      title: [:asc, :desc],
-      created_at: [:asc, :desc],
-      updated_at: [:asc, :desc],
-      due_date: [:asc, :desc],
-      relative_position: [:asc, :desc]
-    }
   end
 
   # Temporary disable moving null elements because of performance problems
@@ -687,10 +649,12 @@ class Issue < ApplicationRecord
   end
 
   # rubocop: disable CodeReuse/ServiceClass
-  def invalidate_project_counter_caches
+  def update_project_counter_caches
+    # TODO: Fix counter cache for issues in group
+    # TODO: see https://gitlab.com/gitlab-org/gitlab/-/work_items/393125
     return unless project
 
-    Projects::OpenIssuesCountService.new(project).delete_cache
+    Projects::OpenIssuesCountService.new(project).refresh_cache
   end
   # rubocop: enable CodeReuse/ServiceClass
 

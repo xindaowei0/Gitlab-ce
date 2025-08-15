@@ -143,7 +143,7 @@ export default {
     },
     hideWhenEmptySelector: {
       type: String,
-      required: false,
+      required: true,
       default: null,
     },
     isExpandedFn: {
@@ -161,10 +161,6 @@ export default {
   },
   watch: {
     hasMatches(newHasMatches) {
-      if (this.hideWhenEmptySelector === null) {
-        return;
-      }
-
       document.querySelectorAll(this.hideWhenEmptySelector).forEach((section) => {
         section.classList.toggle(HIDE_CLASS, !newHasMatches);
       });

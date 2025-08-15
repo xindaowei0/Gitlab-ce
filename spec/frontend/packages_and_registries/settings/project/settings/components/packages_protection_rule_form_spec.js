@@ -23,7 +23,10 @@ describe('Packages Protection Rule Form', () => {
 
   const defaultProvidedValues = {
     projectPath: 'path',
-    glFeatures: { packagesProtectedPackagesDelete: true },
+    glFeatures: {
+      packagesProtectedPackagesNuget: true,
+      packagesProtectedPackagesDelete: true,
+    },
   };
 
   const findPackageNamePatternInput = () =>
@@ -91,15 +94,24 @@ describe('Packages Protection Rule Form', () => {
         mountComponent();
 
         expect(findPackageTypeSelect().exists()).toBe(true);
-        expect(packageTypeSelectOptions()).toEqual([
-          'CONAN',
-          'GENERIC',
-          'HELM',
-          'MAVEN',
-          'NPM',
-          'NUGET',
-          'PYPI',
-        ]);
+        expect(packageTypeSelectOptions()).toEqual(['CONAN', 'MAVEN', 'NPM', 'NUGET', 'PYPI']);
+      });
+
+      describe('when feature flag packagesProtectedPackagesNuget is disabled', () => {
+        it('contains available options without option "NUGET"', () => {
+          mountComponent({
+            provide: {
+              ...defaultProvidedValues,
+              glFeatures: {
+                ...defaultProvidedValues.glFeatures,
+                packagesProtectedPackagesNuget: false,
+              },
+            },
+          });
+
+          expect(findPackageTypeSelect().exists()).toBe(true);
+          expect(packageTypeSelectOptions()).toEqual(['CONAN', 'MAVEN', 'NPM', 'PYPI']);
+        });
       });
     });
 
@@ -215,31 +227,31 @@ describe('Packages Protection Rule Form', () => {
     });
   });
 
-  describe('form actions', () => {
-    describe.each`
-      description                       | props                                       | submitButtonText
-      ${'when form has no prop "rule"'} | ${{}}                                       | ${'Add rule'}
-      ${'when form has prop "rule"'}    | ${{ rule: packagesProtectionRulesData[0] }} | ${'Save changes'}
-    `('$description', ({ props, submitButtonText }) => {
-      beforeEach(() => {
-        mountComponent({
-          props,
-        });
-      });
-
-      describe('submit button', () => {
-        it(`renders text: ${submitButtonText}`, () => {
-          expect(findSubmitButton().text()).toBe(submitButtonText);
-        });
-      });
-
-      describe('cancel button', () => {
-        it('renders with text: "Cancel"', () => {
-          expect(findCancelButton().text()).toBe('Cancel');
-        });
+  describe.each`
+    description                       | props                                       | submitButtonText
+    ${'when form has no prop "rule"'} | ${{}}                                       | ${'Add rule'}
+    ${'when form has prop "rule"'}    | ${{ rule: packagesProtectionRulesData[0] }} | ${'Save changes'}
+  `('$description', ({ props, submitButtonText }) => {
+    beforeEach(() => {
+      mountComponent({
+        props,
       });
     });
 
+    describe('submit button', () => {
+      it(`renders text: ${submitButtonText}`, () => {
+        expect(findSubmitButton().text()).toBe(submitButtonText);
+      });
+    });
+
+    describe('cancel button', () => {
+      it('renders with text: "Cancel"', () => {
+        expect(findCancelButton().text()).toBe('Cancel');
+      });
+    });
+  });
+
+  describe('form actions', () => {
     describe('submit button', () => {
       it.each`
         packageNamePattern                                              | submitButtonDisabled

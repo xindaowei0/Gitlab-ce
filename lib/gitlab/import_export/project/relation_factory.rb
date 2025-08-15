@@ -40,7 +40,6 @@ module Gitlab
                       links: 'Releases::Link',
                       commit_author: 'MergeRequest::DiffCommitUser',
                       committer: 'MergeRequest::DiffCommitUser',
-                      merge_request_commits_metadata: 'MergeRequest::CommitsMetadata',
                       merge_request_diff_commits: 'MergeRequestDiffCommit',
                       work_item_type: 'WorkItems::Type',
                       user_contributions: 'User',
@@ -69,7 +68,6 @@ module Gitlab
           Ci::ExternalPullRequest
           DesignManagement::Design
           MergeRequest::DiffCommitUser
-          MergeRequest::CommitsMetadata
           MergeRequestDiffCommit
           WorkItems::Type
         ].freeze
@@ -266,27 +264,6 @@ module Gitlab
 
         def setup_design_management_version
           @relation_hash['namespace_id'] = @importable.project_namespace_id
-        end
-
-        def find_or_create_object!
-          return unique_relation_object if unique_relation?
-
-          # Can't use IDs as validation exists calling `group` or `project` attributes
-          finder_hash = parsed_relation_hash.tap do |hash|
-            if relation_class.attribute_method?('group_id') && @importable.is_a?(::Project)
-              hash['group'] = @importable.group
-            end
-
-            # Add project for DiffCommitUser to determine organization_id
-            if @relation_name == :'MergeRequest::DiffCommitUser' || @relation_name == :MergeRequestDiffCommit
-              hash['project'] = @importable
-            end
-
-            hash[importable_class_name] = @importable if relation_class.reflect_on_association(importable_class_name.to_sym)
-            hash.delete(importable_column_name)
-          end
-
-          @object_builder.build(relation_class, finder_hash)
         end
 
         def compute_relative_position
