@@ -65,6 +65,8 @@ RSpec.describe 'Dashboard Groups page', :js, :with_organization_url_helpers, fea
         expect(page).not_to have_content(subgroup.name)
         expect(page).not_to have_content(inactive_subgroup.name)
 
+        # Needs to be triggered twice due to a bug: https://gitlab.com/gitlab-org/gitlab/-/issues/558510
+        click_group_caret(group)
         click_group_caret(group)
 
         expect(page).to have_content(group.name)
@@ -100,6 +102,8 @@ RSpec.describe 'Dashboard Groups page', :js, :with_organization_url_helpers, fea
       it 'shows subgroups' do
         expect(page).not_to have_content(subgroup.name)
 
+        # Needs to be triggered twice due to a bug: https://gitlab.com/gitlab-org/gitlab/-/issues/558510
+        click_group_caret(inactive_group)
         click_group_caret(inactive_group)
 
         expect(page).to have_content(subgroup.name)
@@ -176,27 +180,6 @@ RSpec.describe 'Dashboard Groups page', :js, :with_organization_url_helpers, fea
       expect(page).not_to have_selector(
         "[data-testid=\"groups-list-item-#{group.id}\"] [data-testid=\"groups-list-item-#{subgroup.id}\"]"
       )
-    end
-
-    context 'when user has no access to root group but has access to subgroup' do
-      let!(:root_group) { create(:group, :private) }
-      let!(:accessible_subgroup) { create(:group, :private, parent: root_group) }
-
-      before do
-        accessible_subgroup.add_owner(user)
-        sign_in(user)
-        visit dashboard_groups_path
-      end
-
-      it 'shows caret button for root group and displays accessible subgroup when expanded' do
-        expect(has_testid?("groups-list-item-#{root_group.id}")).to be true
-        within_testid("groups-list-item-#{root_group.id}") do
-          expect(page).to have_testid('nested-groups-project-list-item-toggle-button')
-        end
-
-        click_group_caret(root_group)
-        expect(page).to have_selector("[data-testid=\"groups-list-item-#{accessible_subgroup.id}\"]")
-      end
     end
   end
 

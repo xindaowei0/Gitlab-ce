@@ -29,7 +29,7 @@ The following features can act as MCP clients, and connect to and run
 external tools from MCP servers:
 
 - [GitLab Duo Agentic Chat](../../../user/gitlab_duo_chat/agentic_chat.md)
-- The [software development flow](../../../user/duo_agent_platform/flows/software_development.md)
+- The [software development flow](../../../user/duo_agent_platform/software_development_flow.md)
 
 This connectivity means these features can now use context and information external to GitLab to
 generate more powerful answers for customers.
@@ -50,10 +50,10 @@ Before using a GitLab Duo feature with MCP, you must:
   - MCP support requires version 6.28.2 and later.
   - Workspace and user configuration features require version 6.35.6 and later.
 
-- Meet the prerequisites required for:
+- Meet the feature prerequisites as required:
 
-  - [GitLab Duo Chat (Agentic)](../../../user/gitlab_duo_chat/agentic_chat.md#use-gitlab-duo-chat-in-vs-code).
-  - [Software development flow](../../../user/duo_agent_platform/flows/software_development.md#prerequisites).
+  - [Agentic Chat prerequisites](../../../user/gitlab_duo_chat/agentic_chat.md#use-agentic-chat-in-vs-code).
+  - [Software development flow prerequisites](../../../user/duo_agent_platform/software_development_flow.md#prerequisites).
 
 ## Turn on MCP for your group
 
@@ -216,17 +216,5 @@ to improve it. Share your experiences, suggestions, or issues in
 - [Demo - Agentic Chat MCP Tool Call Approval](https://www.youtube.com/watch?v=_cHoTmG8Yj8)
 
 ## Troubleshooting
-
-### `Error starting server filesystem: Error: spawn ... ENOENT`
-
-This error occurs when you specify a command using a relative path (like `node` instead of `/usr/bin/node`), and that command cannot be found in the `PATH` environment variable that was passed to the GitLab Language Server.
-
-{{< alert type="note" >}}
-
-Improvements to resolving `PATH` are being planned in [issue 1345](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/issues/1345).
-
-{{< /alert >}}
-
-### Troubleshooting MCP in VS Code
 
 For troubleshooting information, see [troubleshooting the GitLab Workflow extension for VS Code](../../../editor_extensions/visual_studio_code/troubleshooting.md).

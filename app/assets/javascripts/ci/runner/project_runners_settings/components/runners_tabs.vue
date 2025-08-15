@@ -68,10 +68,6 @@ export default {
     };
   },
   methods: {
-    notOwnedByProject(runner) {
-      // A runner owned by this project cannot be unassigned
-      return runner.ownerProject?.fullPath !== this.projectFullPath;
-    },
     onError(event) {
       this.$emit('error', event);
     },
@@ -110,7 +106,7 @@ export default {
       </template>
       <template #other-runner-actions="{ runner }">
         <runner-toggle-assign-button
-          v-if="notOwnedByProject(runner)"
+          v-if="runner.ownerProject.fullPath !== projectFullPath"
           :project-full-path="projectFullPath"
           :runner="runner"
           :assigns="false"

@@ -13,7 +13,7 @@ const defaultProps = {
   duoFeaturesLocked: false,
   licensedAiFeaturesAvailable: true,
   duoContextExclusionSettings: {
-    exclusionRules: ['*.log', 'node_modules/'],
+    exclusion_rules: ['*.log', 'node_modules/'],
   },
 };
 
@@ -304,7 +304,7 @@ describe('GitlabDuoSettings', () => {
       wrapper = mountComponent(
         {
           licensedAiFeaturesAvailable: true,
-          duoContextExclusionSettings: { exclusionRules: [] },
+          duoContextExclusionSettings: { exclusion_rules: [] },
         },
         { useDuoContextExclusion: true },
       );

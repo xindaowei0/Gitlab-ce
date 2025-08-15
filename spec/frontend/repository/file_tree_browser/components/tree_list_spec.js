@@ -1,5 +1,5 @@
 import Vue, { nextTick } from 'vue';
-import { GlFormInput, GlIcon, GlTooltip } from '@gitlab/ui';
+import { GlFormInput, GlIcon } from '@gitlab/ui';
 import VueApollo from 'vue-apollo';
 import waitForPromises from 'helpers/wait_for_promises';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
@@ -62,7 +62,6 @@ describe('Tree List', () => {
   const findFilterInput = () => wrapper.findComponent(GlFormInput);
   const findFilterIcon = () => wrapper.findComponent(GlIcon);
   const findNoFilesMessage = () => wrapper.findByText('No files found');
-  const findTooltip = () => wrapper.findComponent(GlTooltip);
 
   it('calls apollo query with correct parameters', () => {
     expect(getQueryHandlerSuccess).toHaveBeenCalledWith({
@@ -200,9 +199,10 @@ describe('Tree List', () => {
       expect(mockFocus).toHaveBeenCalled();
     });
 
-    it('displays tooltip', () => {
-      createComponent();
-      expect(findTooltip().exists()).toBe(true);
+    it('displays shortcut in placeholder when shortcuts are enabled', () => {
+      const filterInput = wrapper.findByTestId('ftb-filter-input');
+      const placeholder = filterInput.props('placeholder');
+      expect(placeholder).toContain(`(f)`);
     });
 
     it('binds and unbinds Mousetrap shortcut', () => {
@@ -239,9 +239,13 @@ describe('Tree List', () => {
       expect(mockFocus).not.toHaveBeenCalled();
     });
 
-    it('does not display tooltip', () => {
-      createComponent();
-      expect(findTooltip().exists()).toBe(false);
+    it('does not display shortcut in placeholder when shortcuts are disabled', () => {
+      const filterInput = wrapper.findByTestId('ftb-filter-input');
+      const placeholder = filterInput.props('placeholder');
+      const shortcutKey = keysFor(FOCUS_FILE_TREE_BROWSER_FILTER_BAR)[0];
+
+      expect(placeholder).not.toContain(`(${shortcutKey})`);
+      expect(placeholder).toBe('Filter (e.g. *.vue)');
     });
 
     it('does not bind mousetrap shortcut when shortcuts are disabled', () => {

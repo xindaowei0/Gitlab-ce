@@ -1,7 +1,6 @@
 /* eslint no-param-reassign: "off" */
 import MockAdapter from 'axios-mock-adapter';
 import $ from 'jquery';
-import fuzzaldrinPlus from 'fuzzaldrin-plus';
 import labelsFixture from 'test_fixtures/autocomplete_sources/labels.json';
 import { setHTMLFixture, resetHTMLFixture } from 'helpers/fixtures';
 import GfmAutoComplete, {
@@ -26,17 +25,12 @@ import {
   mockIssues,
   mockAssignees,
 } from 'ee_else_ce_jest/gfm_auto_complete/mock_data';
-import { InternalEvents } from '~/tracking';
 
 const mockSpriteIcons = '/icons.svg';
 
 jest.mock('~/graphql_shared/issuable_client', () => ({
   linkedItems: jest.fn(),
   currentAssignees: jest.fn(),
-}));
-
-jest.mock('fuzzaldrin-plus', () => ({
-  filter: jest.fn((items) => items),
 }));
 
 describe('escape', () => {
@@ -202,7 +196,6 @@ describe('GfmAutoComplete', () => {
       mock = new MockAdapter(axios);
       jest.spyOn(axios, 'get');
       jest.spyOn(AjaxCache, 'retrieve');
-      jest.spyOn(InternalEvents, 'trackEvent');
     });
 
     afterEach(() => {
@@ -247,15 +240,6 @@ describe('GfmAutoComplete', () => {
             params: { search: 'query2' },
             signal: expect.any(AbortSignal),
           });
-        });
-
-        it('tracks autocomplete event for wikis', () => {
-          fetchData.call(context, {}, '[[', 'query');
-
-          expect(InternalEvents.trackEvent).toHaveBeenCalledTimes(1);
-          expect(InternalEvents.trackEvent).toHaveBeenCalledWith(
-            'trigger_autocomplete_for_wiki_links',
-          );
         });
 
         it.each([HTTP_STATUS_OK, HTTP_STATUS_INTERNAL_SERVER_ERROR])(
@@ -899,11 +883,6 @@ describe('GfmAutoComplete', () => {
     const expectLabels = ({ input, output }) => {
       triggerDropdown($textarea, input);
 
-      if (input === '~bg') {
-        expect(fuzzaldrinPlus.filter).toHaveBeenCalledWith(expect.any(Array), 'bg', {
-          key: 'title',
-        });
-      }
       expect(getDropdownItems()).toEqual(output.map((label) => label.title));
     };
 
@@ -915,7 +894,6 @@ describe('GfmAutoComplete', () => {
       it.each`
         input           | output
         ${'~'}          | ${unassignedLabels}
-        ${'~bg'}        | ${unassignedLabels}
         ${'/label ~'}   | ${unassignedLabels}
         ${'/labels ~'}  | ${unassignedLabels}
         ${'/relabel ~'} | ${unassignedLabels}
@@ -931,7 +909,6 @@ describe('GfmAutoComplete', () => {
       it.each`
         input           | output
         ${'~'}          | ${allLabels}
-        ${'~bg'}        | ${allLabels}
         ${'/label ~'}   | ${unassignedLabels}
         ${'/labels ~'}  | ${unassignedLabels}
         ${'/relabel ~'} | ${allLabels}

@@ -172,38 +172,15 @@ class Group < Namespace
 
   has_one :group_feature, inverse_of: :group, class_name: 'Groups::FeatureSetting'
 
-  delegate(
-    :default_branch_name,
-    :jobs_to_be_done,
-    :new_user_signups_cap,
-    :prevent_sharing_groups_outside_hierarchy,
-    :require_dpop_for_manage_api_endpoints,
-    :require_dpop_for_manage_api_endpoints?,
-    :require_dpop_for_manage_api_endpoints=,
-    :seat_control,
-    :setup_for_company,
-    to: :namespace_settings
-  )
+  delegate :prevent_sharing_groups_outside_hierarchy, :new_user_signups_cap, :setup_for_company, :jobs_to_be_done, :seat_control, to: :namespace_settings
+  delegate :runner_token_expiration_interval, :runner_token_expiration_interval=, :runner_token_expiration_interval_human_readable, :runner_token_expiration_interval_human_readable=, to: :namespace_settings, allow_nil: true
+  delegate :subgroup_runner_token_expiration_interval, :subgroup_runner_token_expiration_interval=, :subgroup_runner_token_expiration_interval_human_readable, :subgroup_runner_token_expiration_interval_human_readable=, to: :namespace_settings, allow_nil: true
+  delegate :project_runner_token_expiration_interval, :project_runner_token_expiration_interval=, :project_runner_token_expiration_interval_human_readable, :project_runner_token_expiration_interval_human_readable=, to: :namespace_settings, allow_nil: true
+  delegate :force_pages_access_control, :force_pages_access_control=, to: :namespace_settings, allow_nil: true
+  delegate :model_prompt_cache_enabled, :model_prompt_cache_enabled=, to: :namespace_settings, allow_nil: true
 
-  delegate(
-    :force_pages_access_control,
-    :force_pages_access_control=,
-    :model_prompt_cache_enabled,
-    :model_prompt_cache_enabled=,
-    :project_runner_token_expiration_interval_human_readable,
-    :project_runner_token_expiration_interval_human_readable=,
-    :project_runner_token_expiration_interval,
-    :project_runner_token_expiration_interval=,
-    :runner_token_expiration_interval_human_readable,
-    :runner_token_expiration_interval_human_readable=,
-    :runner_token_expiration_interval,
-    :runner_token_expiration_interval=,
-    :subgroup_runner_token_expiration_interval_human_readable,
-    :subgroup_runner_token_expiration_interval_human_readable=,
-    :subgroup_runner_token_expiration_interval,
-    :subgroup_runner_token_expiration_interval=,
-    to: :namespace_settings, allow_nil: true
-  )
+  delegate :require_dpop_for_manage_api_endpoints, :require_dpop_for_manage_api_endpoints=, to: :namespace_settings
+  delegate :require_dpop_for_manage_api_endpoints?, to: :namespace_settings
 
   accepts_nested_attributes_for :variables, allow_destroy: true
   accepts_nested_attributes_for :group_feature, update_only: true
@@ -543,7 +520,7 @@ class Group < Namespace
 
     def prevent_project_creation?(user, project_creation_setting)
       return true if project_creation_setting == ::Gitlab::Access::NO_ONE_PROJECT_ACCESS
-      return false if Ability.allowed?(user, :admin_all_resources)
+      return false if user.can_admin_all_resources?
 
       project_creation_setting == ::Gitlab::Access::ADMINISTRATOR_PROJECT_ACCESS
     end
@@ -1144,6 +1121,10 @@ class Group < Namespace
 
   def glql_load_on_click_feature_flag_enabled?
     feature_flag_enabled_for_self_or_ancestor?(:glql_load_on_click, type: :ops)
+  end
+
+  def work_items_bulk_edit_feature_flag_enabled?
+    feature_flag_enabled_for_self_or_ancestor?(:work_items_bulk_edit, type: :wip)
   end
 
   # overriden in EE
