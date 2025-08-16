@@ -67,7 +67,6 @@ describe('Work items router', () => {
       router,
       provide: {
         canAdminLabel: true,
-        duoRemoteFlowsEnabled: false,
         fullPath: 'full-path',
         groupPath: '',
         isGroup: false,
