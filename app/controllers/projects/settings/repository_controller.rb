@@ -87,8 +87,19 @@ module Projects
         @deploy_keys = DeployKeysPresenter.new(@project, current_user: current_user)
 
         define_deploy_token_variables
+        define_ref_names
         define_protected_refs
         remote_mirror
+      end
+
+      def define_ref_names
+        @tag_names = Gitlab::SafeRequestStore.fetch("tag_names:#{@project.id}") do
+          @project.repository.tag_names
+        end
+
+        @branch_names = Gitlab::SafeRequestStore.fetch("branch_names:#{@project.id}") do
+          @project.repository.branch_names
+        end
       end
 
       # rubocop: disable CodeReuse/ActiveRecord
@@ -97,8 +108,8 @@ module Projects
         @protected_tags = @project.protected_tags.preload_access_levels.order(:name).page(pagination_params[:page])
         @protected_branch = @project.protected_branches.new
         @protected_tag = @project.protected_tags.new
+        @protected_tags_count = @protected_tags.reduce(0) { |sum, tag| sum + tag.matching(@tag_names).size }
 
-        @protected_tags_count = @protected_tags.reduce(0) { |sum, tag| sum + tag.matching(@project.repository.tag_names).size }
         load_gon_index
       end
       # rubocop: enable CodeReuse/ActiveRecord
@@ -139,11 +150,11 @@ module Projects
       end
 
       def protectable_tags_for_dropdown
-        { open_tags: ProtectableDropdown.new(@project, :tags).hash }
+        { open_tags: ProtectableDropdown.new(@project, :tags, ref_names: @tag_names).array }
       end
 
       def protectable_branches_for_dropdown
-        { open_branches: ProtectableDropdown.new(@project, :branches).hash }
+        { open_branches: ProtectableDropdown.new(@project, :branches, ref_names: @branch_names).array }
       end
 
       def define_deploy_token_variables

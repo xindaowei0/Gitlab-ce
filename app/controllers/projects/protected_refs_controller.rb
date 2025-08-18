@@ -57,6 +57,10 @@ class Projects::ProtectedRefsController < Projects::ApplicationController
 
   protected
 
+  def ref_type
+    raise NotImplementedError, "Subclasses must implement ref_type method"
+  end
+
   def create_service_class
     service_namespace::CreateService
   end
