@@ -2,9 +2,8 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::Database::Migrations::TestBackgroundRunner, :redis do
+RSpec.describe Gitlab::Database::Migrations::TestBackgroundRunner, :redis, feature_category: :database do
   include Gitlab::Database::Migrations::ReestablishedConnectionStack
-  include Gitlab::Database::Migrations::BackgroundMigrationHelpers
   include Database::MigrationTestingHelpers
 
   # In order to test the interaction between queueing sidekiq jobs and seeing those jobs in queues,
@@ -15,6 +14,8 @@ RSpec.describe Gitlab::Database::Migrations::TestBackgroundRunner, :redis do
 
   let(:result_dir) { Dir.mktmpdir }
   let(:connection) { ApplicationRecord.connection }
+  let(:tracking_database) { Gitlab::Database.db_config_name(connection) }
+  let(:coordinator) { Gitlab::BackgroundMigration.coordinator_for_database(tracking_database) }
 
   after do
     FileUtils.rm_rf(result_dir)
@@ -33,7 +34,7 @@ RSpec.describe Gitlab::Database::Migrations::TestBackgroundRunner, :redis do
 
     before do
       (1..5).each do |i|
-        migrate_in(i.minutes, migration_name, [i])
+        coordinator.perform_in(i.minutes, migration_name, [i])
       end
     end
 
@@ -68,7 +69,7 @@ RSpec.describe Gitlab::Database::Migrations::TestBackgroundRunner, :redis do
 
         before do
           (1..5).each do |i|
-            migrate_in(i.minutes, other_migration_name, [i])
+            coordinator.perform_in(i.minutes, other_migration_name, [i])
           end
         end
 
