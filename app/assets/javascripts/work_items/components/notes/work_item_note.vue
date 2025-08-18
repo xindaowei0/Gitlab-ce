@@ -92,11 +92,6 @@ export default {
       required: false,
       default: () => [],
     },
-    canReply: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
     canSetWorkItemMetadata: {
       type: Boolean,
       required: false,
@@ -116,11 +111,6 @@ export default {
       type: Boolean,
       required: false,
       default: false,
-    },
-    resolvedBy: {
-      type: Object,
-      required: false,
-      default: () => ({}),
     },
     hideFullscreenMarkdownButton: {
       type: Boolean,
@@ -169,10 +159,10 @@ export default {
       };
     },
     showReply() {
-      return this.canReply && this.isFirstNote;
+      return this.note.userPermissions.createNote && this.isFirstNote;
     },
     canResolve() {
-      return this.isDiscussionResolvable && this.isFirstNote && this.hasReplies;
+      return this.note.userPermissions.resolveNote && this.isFirstNote && this.hasReplies;
     },
     noteHeaderClass() {
       return {
@@ -182,9 +172,6 @@ export default {
     autosaveKey() {
       // eslint-disable-next-line @gitlab/require-i18n-strings
       return `${this.note.id}-comment`;
-    },
-    autosaveKeyInternalNote() {
-      return `${this.note.id}-internal-note`;
     },
     lastEditedBy() {
       return this.note.lastEditedBy;
@@ -225,6 +212,9 @@ export default {
     },
     isWorkItemConfidential() {
       return this.workItem.confidential;
+    },
+    discussionResolvedBy() {
+      return this.note.discussion.resolvedBy;
     },
   },
   mounted() {
@@ -296,7 +286,6 @@ export default {
             : undefined,
         });
         clearDraft(this.autosaveKey);
-        clearDraft(this.autosaveKeyInternalNote);
       } catch (error) {
         updateDraft(this.autosaveKey, commentText);
         this.isEditing = true;
@@ -424,7 +413,7 @@ export default {
               :can-resolve="canResolve"
               :is-resolved="isDiscussionResolved"
               :is-resolving="isResolving"
-              :resolved-by="resolvedBy"
+              :resolved-by="discussionResolvedBy"
               @startReplying="showReplyForm"
               @startEditing="startEditing"
               @resolve="$emit('resolve')"
@@ -442,7 +431,6 @@ export default {
             :work-item-type="workItemType"
             :aria-label="__('Edit comment')"
             :autosave-key="autosaveKey"
-            :autosave-key-internal-note="autosaveKeyInternalNote"
             :initial-value="note.body"
             :comment-button-text="__('Save comment')"
             :autocomplete-data-sources="autocompleteDataSources"

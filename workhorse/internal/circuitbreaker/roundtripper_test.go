@@ -2,23 +2,19 @@ package circuitbreaker
 
 import (
 	"bytes"
-	"context"
 	"encoding/json"
 	"errors"
 	"io"
 	"net/http"
-	"os"
+	"net/url"
 	"strings"
 	"testing"
-	"time"
 
-	redis "github.com/redis/go-redis/v9"
+	"github.com/alicebob/miniredis/v2"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/config"
-
-	configRedis "gitlab.com/gitlab-org/gitlab/workhorse/internal/redis"
 )
 
 // mockRoundTripper implements http.RoundTripper for testing
@@ -36,7 +32,8 @@ func (m *mockRoundTripper) RoundTrip(_ *http.Request) (*http.Response, error) {
 }
 
 func TestRoundTripCircuitBreaker(t *testing.T) {
-	rdb := InitRdb(t)
+	redisConfig, cleanup := setupRedisConfig(t)
+	defer cleanup()
 
 	testCases := []struct {
 		name       string
@@ -52,8 +49,7 @@ func TestRoundTripCircuitBreaker(t *testing.T) {
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
 			delegateResponseHeader := http.Header{
-				tc.name:                    []string{tc.name},
-				enableCircuitBreakerHeader: []string{"true"},
+				tc.name: []string{tc.name},
 			}
 			mockRT := &mockRoundTripper{
 				response: &http.Response{
@@ -62,7 +58,7 @@ func TestRoundTripCircuitBreaker(t *testing.T) {
 					Header:     delegateResponseHeader,
 				},
 			}
-			rt := NewRoundTripper(mockRT, &config.DefaultCircuitBreakerConfig, rdb)
+			rt := NewRoundTripper(mockRT, redisConfig)
 
 			reqBody, err := json.Marshal(map[string]string{"key_id": "test-user-" + tc.name})
 			require.NoError(t, err)
@@ -70,7 +66,7 @@ func TestRoundTripCircuitBreaker(t *testing.T) {
 			require.NoError(t, err)
 
 			// Make enough requests to trip the circuit breaker
-			for range config.DefaultCircuitBreakerConfig.ConsecutiveFailures + 2 {
+			for range ConsecutiveFailures + 1 {
 				resp, _ := rt.RoundTrip(req)
 
 				body, err := io.ReadAll(resp.Body)
@@ -96,7 +92,7 @@ func TestRoundTripCircuitBreaker(t *testing.T) {
 				resp.Body = io.NopCloser(bytes.NewBuffer(body))
 
 				circuitBreakerHeader := http.Header{
-					"Retry-After": []string{(time.Duration(config.DefaultCircuitBreakerConfig.Timeout) * time.Second).String()},
+					"Retry-After": []string{Timeout.String()},
 				}
 				assert.Equal(t, http.StatusTooManyRequests, resp.StatusCode)
 				assert.Equal(t, "This endpoint has been requested too many times. Try again later.", string(body))
@@ -108,65 +104,7 @@ func TestRoundTripCircuitBreaker(t *testing.T) {
 	}
 }
 
-func TestResponseToErrorHeaderCondition(t *testing.T) {
-	testCases := []struct {
-		name           string
-		headerValue    string
-		statusCode     int
-		expectedError  bool
-		expectedErrMsg string
-	}{
-		{
-			name:           "Header true with 429 status",
-			headerValue:    "true",
-			statusCode:     http.StatusTooManyRequests,
-			expectedError:  true,
-			expectedErrMsg: "rate limited",
-		},
-		{
-			name:          "Header false with 429 status",
-			headerValue:   "false",
-			statusCode:    http.StatusTooManyRequests,
-			expectedError: false,
-		},
-		{
-			name:          "Missing header with 429 status",
-			headerValue:   "",
-			statusCode:    http.StatusTooManyRequests,
-			expectedError: false,
-		},
-		{
-			name:          "Header true with 200 status",
-			headerValue:   "true",
-			statusCode:    http.StatusOK,
-			expectedError: false,
-		},
-	}
-
-	for _, tc := range testCases {
-		t.Run(tc.name, func(t *testing.T) {
-			header := http.Header{}
-			if tc.headerValue != "" {
-				header.Set(enableCircuitBreakerHeader, tc.headerValue)
-			}
-
-			res := &http.Response{
-				StatusCode: tc.statusCode,
-				Header:     header,
-			}
-
-			err := responseToError(res)
-
-			if tc.expectedError {
-				require.EqualError(t, err, tc.expectedErrMsg)
-			} else {
-				assert.NoError(t, err)
-			}
-		})
-	}
-}
-
-func TestNilRedisInstance(t *testing.T) {
+func TestRedisConfigErrors(t *testing.T) {
 	mockRT := &mockRoundTripper{
 		response: &http.Response{
 			StatusCode: http.StatusOK,
@@ -174,29 +112,54 @@ func TestNilRedisInstance(t *testing.T) {
 		},
 	}
 
-	rt := NewRoundTripper(mockRT, &config.DefaultCircuitBreakerConfig, nil)
+	testCases := []struct {
+		name        string
+		redisConfig *config.RedisConfig
+	}{
+		{
+			name:        "Nil Redis config",
+			redisConfig: nil,
+		},
+		{
+			name: "Invalid Redis URL",
+			redisConfig: func() *config.RedisConfig {
+				invalidURL, _ := url.Parse("invalid://localhost:6379")
+				return &config.RedisConfig{
+					URL: config.TomlURL{URL: *invalidURL},
+				}
+			}(),
+		},
+	}
 
-	req, err := http.NewRequest("GET", "http://example.com", nil)
-	require.NoError(t, err)
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			rt := NewRoundTripper(mockRT, tc.redisConfig)
 
-	resp, _ := rt.RoundTrip(req)
+			req, err := http.NewRequest("GET", "http://example.com", nil)
+			require.NoError(t, err)
 
-	body, err := io.ReadAll(resp.Body)
-	require.NoError(t, err)
-	resp.Body.Close()
+			resp, _ := rt.RoundTrip(req)
 
-	// Request goes to the delegate roundTripper
-	assert.Equal(t, http.StatusOK, resp.StatusCode)
-	assert.Equal(t, delegateBody, string(body))
+			body, err := io.ReadAll(resp.Body)
+			require.NoError(t, err)
+			resp.Body.Close()
+			resp.Body = io.NopCloser(bytes.NewBuffer(body))
+
+			// Should use delegate directly in both cases
+			assert.Equal(t, http.StatusOK, resp.StatusCode)
+			assert.Equal(t, delegateBody, string(body))
+		})
+	}
 }
 
 func TestCircuitBreakerNilRedisKey(t *testing.T) {
-	rdb := InitRdb(t)
+	redisConfig, cleanup := setupRedisConfig(t)
+	defer cleanup()
 
 	errorResp := delegateErrorResponse()
 	mockRT := &mockRoundTripper{response: errorResp}
 	errorResp.Body.Close()
-	rt := NewRoundTripper(mockRT, &config.DefaultCircuitBreakerConfig, rdb)
+	rt := NewRoundTripper(mockRT, redisConfig)
 
 	reqBody, err := json.Marshal(map[string]string{"not_a_key_id": "test-value"})
 	require.NoError(t, err)
@@ -208,12 +171,13 @@ func TestCircuitBreakerNilRedisKey(t *testing.T) {
 }
 
 func TestCircuitBreakerRedisKeyException(t *testing.T) {
-	rdb := InitRdb(t)
+	redisConfig, cleanup := setupRedisConfig(t)
+	defer cleanup()
 
 	errorResp := delegateErrorResponse()
 	mockRT := &mockRoundTripper{response: errorResp}
 	errorResp.Body.Close()
-	rt := NewRoundTripper(mockRT, &config.DefaultCircuitBreakerConfig, rdb)
+	rt := NewRoundTripper(mockRT, redisConfig)
 
 	req, err := http.NewRequest("POST", "http://example.com", &errorReader{})
 	require.NoError(t, err)
@@ -225,7 +189,6 @@ func delegateErrorResponse() *http.Response {
 	return &http.Response{
 		StatusCode: http.StatusTooManyRequests,
 		Body:       io.NopCloser(bytes.NewBufferString(delegateBody)),
-		Header:     http.Header{enableCircuitBreakerHeader: []string{"true"}},
 	}
 }
 
@@ -236,9 +199,7 @@ func (e *errorReader) Read(_ []byte) (n int, err error) {
 }
 
 func testCircuitBreakerResponse(t *testing.T, rt http.RoundTripper, req *http.Request, expectedBody string) {
-	// We make 3 additional requests. 1 to track the user in the circuit breaker, the second to open the circuit breaker, and the third
-	// to test against the opened circuit breaker
-	for range config.DefaultCircuitBreakerConfig.ConsecutiveFailures + 3 {
+	for range ConsecutiveFailures + 2 {
 		resp, _ := rt.RoundTrip(req)
 
 		body, err := io.ReadAll(resp.Body)
@@ -251,7 +212,7 @@ func testCircuitBreakerResponse(t *testing.T, rt http.RoundTripper, req *http.Re
 	}
 }
 
-func TestGetUserKey(t *testing.T) {
+func TestGetRedisKey(t *testing.T) {
 	tests := []struct {
 		name     string
 		body     string
@@ -260,7 +221,7 @@ func TestGetUserKey(t *testing.T) {
 		{
 			name:     "with key_id",
 			body:     `{"key_id":"123456"}`,
-			expected: "123456",
+			expected: "gobreaker:key_id:123456",
 		},
 		{
 			name:     "without key_id",
@@ -279,7 +240,7 @@ func TestGetUserKey(t *testing.T) {
 			req, err := http.NewRequest("POST", "http://example.com", strings.NewReader(tc.body))
 			require.NoError(t, err)
 
-			key, _ := getUserKey(req)
+			key, _ := getRedisKey(req)
 			assert.Equal(t, tc.expected, key)
 
 			// Verify body can still be read
@@ -290,16 +251,20 @@ func TestGetUserKey(t *testing.T) {
 	}
 }
 
-func InitRdb(t *testing.T) *redis.Client {
-	buf, err := os.ReadFile("../../config.toml")
+// Create a miniredis instance
+func setupRedisConfig(t *testing.T) (*config.RedisConfig, func()) {
+	s, err := miniredis.Run()
 	require.NoError(t, err)
-	cfg, err := config.LoadConfig(string(buf))
+
+	redisURL, err := url.Parse("redis://" + s.Addr())
 	require.NoError(t, err)
-	rdb, err := configRedis.Configure(cfg)
-	require.NoError(t, err)
-	t.Cleanup(func() {
-		rdb.FlushAll(context.Background())
-		assert.NoError(t, rdb.Close())
-	})
-	return rdb
+	redisConfig := &config.RedisConfig{
+		URL: config.TomlURL{URL: *redisURL},
+	}
+
+	cleanup := func() {
+		s.Close()
+	}
+
+	return redisConfig, cleanup
 }

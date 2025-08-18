@@ -69,6 +69,9 @@ export default {
     graphqlResourceEtag() {
       return graphqlEtagPipelinePath(this.graphqlPath, this.pipelineIid);
     },
+    bodyClasses() {
+      return this.isExpanded ? '' : 'gl-hidden';
+    },
     failedJobsCountBadge() {
       return `${this.isMaximumJobLimitReached ? '100+' : this.failedJobsCount}`;
     },
@@ -127,7 +130,7 @@ export default {
     <template #title>
       <gl-button
         variant="link"
-        class="!gl-text-subtle !gl-no-underline"
+        class="!gl-text-subtle"
         :aria-expanded="isExpanded.toString()"
         :aria-controls="$options.ariaControlsId"
         data-testid="toggle-button"
@@ -137,6 +140,7 @@ export default {
         <span class="gl-font-bold gl-text-subtle">
           {{ __('Failed jobs') }}
         </span>
+        <span class="gl-absolute gl-inset-0" aria-hidden="true"></span>
       </gl-button>
     </template>
     <template #count>
@@ -148,6 +152,7 @@ export default {
       <gl-button
         v-if="isExpanded"
         href="https://gitlab.com/gitlab-org/gitlab/-/issues/502436"
+        class="gl-z-1"
         data-testid="feedback-button"
         size="small"
       >

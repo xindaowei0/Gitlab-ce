@@ -2,8 +2,6 @@
 
 module Issuables
   class AuthorFilter < BaseFilter
-    include GroupMembersFilterable
-
     def filter(issuables)
       filtered = by_author(issuables)
       filtered = by_author_union(filtered)
@@ -16,10 +14,7 @@ module Issuables
       if params[:author_id].present?
         issuables.authored(params[:author_id])
       elsif params[:author_username].present?
-        filter_param =
-          extract_group_member_ids(params[:author_username]) || User.by_username(params[:author_username])
-
-        issuables.authored(filter_param)
+        issuables.authored(User.by_username(params[:author_username]))
           .allow_cross_joins_across_databases(url: "https://gitlab.com/gitlab-org/gitlab/-/issues/419221")
       else
         issuables

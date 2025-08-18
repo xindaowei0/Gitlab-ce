@@ -69,6 +69,14 @@ RSpec.describe 'CI configuration validation - branch pipelines', feature_categor
     end
   end
 
+  context 'when MR is created from "release-tools/update-gitaly" source branch' do
+    let(:source_branch) { 'release-tools/update-gitaly' }
+    let(:changed_files) { ['GITALY_SERVER_VERSION'] }
+    let(:expected_job_name) { 'update-gitaly-binaries-cache' }
+
+    it_behaves_like 'merge request pipeline'
+  end
+
   context 'when MR targeting a stable branch is changing app/models/user.rb' do
     let(:target_branch)     { '16-10-stable-ee' }
     let(:changed_files)     { ['app/models/user.rb'] }
@@ -138,15 +146,5 @@ RSpec.describe 'CI configuration validation - branch pipelines', feature_categor
 
       it_behaves_like 'merge train pipeline'
     end
-  end
-
-  context 'when MR changes vite.config.js and pipeline is tier 3' do
-    let(:mr_labels) { ['pipeline::tier-3'] }
-    let(:source_branch) { 'vite-change' }
-    let(:changed_files) { ['vite.config.js'] }
-
-    where(expected_job_name: %w[compile-production-assets build-vite-prod])
-
-    with_them { it_behaves_like 'merge request pipeline' }
   end
 end

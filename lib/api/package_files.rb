@@ -80,7 +80,7 @@ module API
 
         if Feature.enabled?(:packages_protected_packages_delete, user_project)
           service_response =
-            Packages::Protection::CheckRuleExistenceService.for_delete(
+            Packages::Protection::CheckDeleteRuleExistenceService.new(
               project: user_project,
               current_user: current_user,
               params: { package_name: package.name, package_type: package.package_type }
@@ -97,9 +97,7 @@ module API
         destroy_conditionally!(package_file) do |package_file|
           package_file.pending_destruction!
 
-          enqueue_sync_npm_metadata_cache_worker(user_project, package.name) if package.npm?
-
-          package.sync_helm_metadata_cache if package.helm?
+          enqueue_sync_metadata_cache_worker(user_project, package.name) if package.npm?
         end
       end
     end

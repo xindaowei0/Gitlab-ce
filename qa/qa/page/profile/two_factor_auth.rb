@@ -8,8 +8,7 @@ module QA
           element 'configure-it-later-button'
         end
 
-        view 'app/views/profiles/two_factor_auths/_otp_registration.html.haml' do
-          element 'register-otp-authenticator-button'
+        view 'app/views/profiles/two_factor_auths/show.html.haml' do
           element 'otp-secret-content'
           element 'pin-code-field'
           element 'current-password-field'
@@ -33,8 +32,6 @@ module QA
         end
 
         def otp_secret_content
-          click_register_otp_authenticator_button
-
           find_element('otp-secret-content').text.gsub('Key:', '').delete(' ')
         end
 
@@ -44,10 +41,6 @@ module QA
 
         def set_current_password(password)
           fill_element('current-password-field', password)
-        end
-
-        def click_register_otp_authenticator_button
-          click_element 'register-otp-authenticator-button'
         end
 
         def click_register_2fa_app_button

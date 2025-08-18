@@ -3,7 +3,6 @@ stage: Verify
 group: Pipeline Authoring
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: CI/CD components
-description: Reusable, versioned CI/CD components for pipelines.
 ---
 
 {{< details >}}
@@ -15,7 +14,7 @@ description: Reusable, versioned CI/CD components for pipelines.
 
 {{< history >}}
 
-- Introduced as an [experimental feature](../../policy/development_stages_support.md#experiment) in GitLab 16.0, [with a flag](../../administration/feature_flags/_index.md) named `ci_namespace_catalog_experimental`. Disabled by default.
+- Introduced as an [experimental feature](../../policy/development_stages_support.md#experiment) in GitLab 16.0, [with a flag](../../administration/feature_flags.md) named `ci_namespace_catalog_experimental`. Disabled by default.
 - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/groups/gitlab-org/-/epics/9897) in GitLab 16.2.
 - [Feature flag `ci_namespace_catalog_experimental` removed](https://gitlab.com/gitlab-org/gitlab/-/issues/394772) in GitLab 16.3.
 - [Moved](https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/130824) to [beta](../../policy/development_stages_support.md#beta) in GitLab 16.6.
@@ -93,12 +92,10 @@ The repository must contain:
 
 - A `README.md` Markdown file documenting the details of all the components in the repository.
 - A top level `templates/` directory that contains all the component configurations.
-  In this directory:
-  - For simple components, use single files ending in `.yml` for each component, like `templates/secret-detection.yml`.
-  - For complex components, create subdirectories with a `template.yml` for each component,
-    like `templates/secret-detection/template.yml`. Only the `template.yml` file is used by other projects
-    using the component. Other files in these directories are not released with the component,
-    but can be used for things like tests or building container images.
+  You can define components in this directory:
+  - In single files ending in `.yml` for each component, like `templates/secret-detection.yml`.
+  - In subdirectories containing `template.yml` files as entry points, for components
+    that bundle together multiple related files. For example, `templates/secret-detection/template.yml`.
 
 {{< alert type="note" >}}
 
@@ -225,8 +222,8 @@ might not be published in the CI/CD catalog, but could be used for testing.
 
 {{< /history >}}
 
-You can use a special format to specify the latest [semantic version](#semantic-versioning) in a range
-when referencing a CI/CD catalog component.
+When [referencing a CI/CD catalog component](#component-versions), you can use a
+special format to specify the latest [semantic version](#semantic-versioning) in a range.
 
 This approach offers significant benefits for both consumers and authors of components:
 
@@ -265,9 +262,6 @@ In this example, referencing the component with:
 - `1.1` would use the `1.1.1` version.
 - `~latest` would use the `2.1.0` version.
 
-Semantic version ranges only work with published CI/CD catalog components, not with regular project components.
-This ensures that when you use shorthand syntax like `1.2` or `~latest`, you only pull components that have been validated and published to the catalog, rather than potentially untested code from any repository.
-
 Pre-release versions are never fetched when referencing a version range. To fetch
 a pre-release version, specify the full version, for example `1.0.1-rc`.
 
@@ -287,9 +281,6 @@ While it's possible for a component to use other components in turn, make sure t
   all the time and that consumers of your component get consistent behavior.
 - Update your dependencies regularly by pinning them to newer releases. Then publish a new release of your components with updated
   dependencies.
-- Evaluate the permissions of dependencies, and use dependencies that require the least amount of permissions.
-  For example, if you need to build an image, consider using [Buildah](https://buildah.io/) instead of Docker, so that you don't
-  require a Runner with a privileged Docker daemon.
 
 ### Write a clear `README.md`
 
@@ -670,7 +661,7 @@ Prerequisites:
 - You must have at least the Maintainer role for the project.
 - The project must:
   - Be set as a [catalog project](#set-a-component-project-as-a-catalog-project).
-  - Have a [project description](../../user/project/working_with_projects.md#edit-a-project) defined.
+  - Have a [project description](../../user/project/working_with_projects.md#edit-project-name-and-description) defined.
   - Have a `README.md` file in the root directory for the commit SHA of the tag being released.
   - Have at least one [CI/CD component in the `templates/` directory](#directory-structure)
     for the commit SHA of the tag being released.
@@ -735,23 +726,22 @@ To publish the component project in the catalog again, you need to [publish a ne
 
 {{< history >}}
 
-- [Introduced for GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/433443) in GitLab 16.11
-- [Introduced for GitLab Self-Managed and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/issues/460125) in GitLab 18.1
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/433443) in GitLab 16.11
 
 {{< /history >}}
 
 Some CI/CD components are badged with an icon to show that the component was created
-and is maintained by users verified by GitLab or the instance administrator:
+and is maintained by users verified by GitLab:
 
-- GitLab-maintained ({{< icon name="tanuki-verified" >}}): GitLab.com components that are created and maintained by GitLab.
-- GitLab Partner ({{< icon name="partner-verified" >}}): GitLab.com components that are independently created
+- GitLab-maintained ({{< icon name="tanuki-verified" >}}): Components that are created and maintained by GitLab.
+- GitLab Partner ({{< icon name="partner-verified" >}}): Components that are independently created
   and maintained by a GitLab-verified partner.
 
   GitLab partners can contact a member of the GitLab Partner Alliance to have their
-  namespace on GitLab.com flagged as GitLab-verified. Then any CI/CD components located in the
+  namespace flagged as GitLab-verified. Then any CI/CD components located in the
   namespace are badged as GitLab Partner components. The Partner Alliance member
-  creates an [internal request issue (GitLab team members only)](https://gitlab.com/gitlab-com/support/internal-requests/-/issues/new?issuable_template=CI%20Catalog%20Badge%20Request)
-  on behalf of the verified partner.
+  creates an internal request issue on behalf of the verified partner (GitLab team members only):
+  `https://gitlab.com/gitlab-com/support/internal-requests/-/issues/new?issuable_template=CI%20Catalog%20Badge%20Request`.
 
   {{< alert type="warning" >}}
 
@@ -762,44 +752,6 @@ and is maintained by users verified by GitLab or the instance administrator:
   and any liability related thereto shall be between the publisher of the content and the end user.
 
   {{< /alert >}}
-
-- Verified creator ({{< icon name="check-sm" >}}): Components created and maintained by
-  a user verified by an administrator.
-
-#### Set a component as maintained by a verified creator
-
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced for GitLab Self-Managed and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/issues/460125) in GitLab 18.1
-
-{{< /history >}}
-
-A GitLab administrator can set a CI/CD component as created and maintained by a verified creator:
-
-1. Open GraphiQL in the instance with your administrator account, for example at: `https://gitlab.example.com/-/graphql-explorer`.
-1. Run this query, replacing `root-level-group` with the root namespace of the component to verify:
-
-   ```graphql
-   mutation {
-     verifiedNamespaceCreate(input: { namespacePath: "root-level-group",
-       verificationLevel: VERIFIED_CREATOR_SELF_MANAGED
-       }) {
-       errors
-     }
-   }
-   ```
-
-After the query completes, all components in projects in the root namespace are verified.
-The **Verified creator** badge displays next to the component names in the CI/CD catalog.
-
-To remove the badge from a component, repeat the query with `UNVERIFIED` for `verificationLevel`.
 
 ## Convert a CI/CD template to a component
 
@@ -839,7 +791,7 @@ To mirror a GitLab.com component in your GitLab Self-Managed instance:
 1. Make sure that [network outbound requests](../../security/webhooks.md) are allowed for `gitlab.com`.
 1. [Create a group](../../user/group/_index.md#create-a-group) to host the component projects (recommended group: `components`).
 1. [Create a mirror of the component project](../../user/project/repository/mirror/pull.md) in the new group.
-1. Write a [project description](../../user/project/working_with_projects.md#edit-a-project)
+1. Write a [project description](../../user/project/working_with_projects.md#edit-project-name-and-description)
    for the component project mirror because mirroring repositories does not copy the description.
 1. [Set the self-hosted component project as a catalog resource](#set-a-component-project-as-a-catalog-project).
 1. Publish [a new release](../../user/project/releases/_index.md) in the self-hosted component project by

@@ -19,7 +19,7 @@ title: Package registry
 {{< /history >}}
 
 With the GitLab package registry, you can use GitLab as a private or public registry for a variety
-of [supported package managers](supported_functionality.md).
+of [supported package managers](supported_package_managers.md).
 You can publish and share packages, which can be consumed as a dependency in downstream projects.
 
 ## Package workflows
@@ -49,7 +49,7 @@ When you view packages in a group:
 - Only the projects you can access are displayed.
 - If a project is private, or you are not a member of the project, the packages from that project are not displayed.
 
-To learn how to create and upload a package, follow the instructions for your [package type](supported_functionality.md).
+To learn how to create and upload a package, follow the instructions for your [package type](supported_package_managers.md).
 
 ## Use GitLab CI/CD
 
@@ -171,7 +171,7 @@ Several known issues exist when you allow anyone to pull from the package regist
 - Terraform module registry endpoints for namespaces are supported.
 - Other group and instance endpoints are not fully supported. Support for group endpoints is proposed in [epic 14234](https://gitlab.com/groups/gitlab-org/-/epics/14234).
 - It does not work with the [Composer](../composer_repository/_index.md#install-a-composer-package), because Composer only has a group endpoint.
-- It works with Conan, but using [`conan search`](../conan_1_repository/_index.md#search-for-conan-packages-in-the-package-registry) does not work.
+- It works with Conan, but using [`conan search`](../conan_repository/_index.md#search-for-conan-packages-in-the-package-registry) does not work.
 
 ## Audit events
 
@@ -184,8 +184,7 @@ Several known issues exist when you allow anyone to pull from the package regist
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/329588) in GitLab 17.10 [with a flag](../../../administration/feature_flags/_index.md) named `package_registry_audit_events`. Disabled by default.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/554817) in GitLab 18.2. Feature flag `package_registry_audit_events` removed.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/329588) in GitLab 17.10 [with a flag](../../../administration/feature_flags.md) named `package_registry_audit_events`. Disabled by default.
 
 {{< /history >}}
 

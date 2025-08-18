@@ -9,7 +9,6 @@ import groupRunnersData from 'test_fixtures/graphql/ci/runner/list/group_runners
 import groupRunnersDataPaginated from 'test_fixtures/graphql/ci/runner/list/group_runners.query.graphql.paginated.json';
 import groupRunnersCountData from 'test_fixtures/graphql/ci/runner/list/group_runners_count.query.graphql.json';
 import projectRunnersData from 'test_fixtures/graphql/ci/runner/list/project_runners.query.graphql.json';
-import projectAssignableRunnersData from 'test_fixtures/graphql/ci/runner/list/project_assignable_runners.query.graphql.json';
 
 // Register runner queries
 import runnerForRegistration from 'test_fixtures/graphql/ci/runner/register/runner_for_registration.query.graphql.json';
@@ -20,6 +19,7 @@ import runnerData from 'test_fixtures/graphql/ci/runner/show/runner.query.graphq
 import runnerWithGroupData from 'test_fixtures/graphql/ci/runner/show/runner.query.graphql.with_group.json';
 import runnerProjectsData from 'test_fixtures/graphql/ci/runner/show/runner_projects.query.graphql.json';
 import runnerJobsData from 'test_fixtures/graphql/ci/runner/show/runner_jobs.query.graphql.json';
+import runnerManagersData from 'test_fixtures/graphql/ci/runner/show/runner_managers.query.graphql.json';
 
 // Edit runner queries
 import runnerFormData from 'test_fixtures/graphql/ci/runner/edit/runner_form.query.graphql.json';
@@ -473,13 +473,13 @@ export {
   groupRunnersDataPaginated,
   groupRunnersCountData,
   projectRunnersData,
-  projectAssignableRunnersData,
   emptyPageInfo,
   runnerData,
   runnerJobCountData,
   runnerWithGroupData,
   runnerProjectsData,
   runnerJobsData,
+  runnerManagersData,
   runnerFormData,
   runnerCreateResult,
   runnerForRegistration,

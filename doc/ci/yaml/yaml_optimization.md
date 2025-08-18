@@ -3,7 +3,6 @@ stage: Verify
 group: Pipeline Authoring
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Optimize GitLab CI/CD configuration files
-description: Use YAML anchors, !reference tags, and the `extends` keyword to reduce CI/CD configuration file complexity.
 ---
 
 {{< details >}}
@@ -327,7 +326,8 @@ to the contents of the `script`:
 ### Merge details
 
 You can use `extends` to merge hashes but not arrays.
-When there are duplicate keys, GitLab performs a reverse deep merge based on the keys.
+The algorithm used for merge is "closest scope wins". When there are
+duplicate keys, GitLab performs a reverse deep merge based on the keys.
 Keys from the last member always override anything defined on other
 levels. For example:
 

@@ -5,7 +5,6 @@ class WikiPage
     include Gitlab::Utils::StrongMemoize
     include Mentionable
     include Noteable
-    include Subscribable
     include Todoable
 
     self.table_name = 'wiki_page_meta'
@@ -241,7 +240,7 @@ class WikiPage
       return unless container_id.present? && canonical_slug.present?
 
       offending = self.class.with_canonical_slug(canonical_slug).where(container_key => container_id)
-      offending = offending.id_not_in(id) if persisted?
+      offending = offending.where.not(id: id) if persisted?
 
       return unless offending.exists?
 
