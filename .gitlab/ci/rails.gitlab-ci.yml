@@ -583,6 +583,8 @@ rspec:coverage:
       optional: true
   script:
     - run_with_custom_exit_code bundle exec scripts/merge-simplecov
+    # Split into many coverage files, or copy the main coverage file as a fallback.
+    - bundle exec scripts/cobertura_splitter.rb coverage/coverage.xml || cp coverage/coverage.xml coverage/coverage-0.xml
   coverage: '/LOC \((\d+\.\d+%)\) covered.$/'
   artifacts:
     name: coverage
@@ -594,7 +596,7 @@ rspec:coverage:
     reports:
       coverage_report:
         coverage_format: cobertura
-        path: coverage/coverage.xml
+        path: coverage/coverage-*.xml
 
 rspec:undercoverage:
   extends:
