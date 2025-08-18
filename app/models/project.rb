@@ -578,7 +578,6 @@ class Project < ApplicationRecord
       delegate :separated_caches, :separated_caches=
       delegate :id_token_sub_claim_components, :id_token_sub_claim_components=
       delegate :delete_pipelines_in_seconds, :delete_pipelines_in_seconds=
-      delegate :display_pipeline_variables, :display_pipeline_variables=
     end
   end
 
@@ -964,15 +963,10 @@ class Project < ApplicationRecord
 
   scope :with_topic, ->(topic) { where(id: topic.project_topics.select(:project_id)) }
 
-  scope :contains_all_topic_names, ->(topic_names) do
-    topic_names = Array.wrap(topic_names)
+  scope :with_topic_by_name_and_organization_id, ->(topic_name, organization_ids) do
+    topic = Projects::Topic.find_by_name_and_organization_id(topic_name, organization_ids)
 
-    project_topics = Projects::ProjectTopic.joins(:topic)
-      .where(topic: { name: topic_names })
-      .group(:project_id)
-      .having(%(COUNT(DISTINCT "topic"."name") = ?), topic_names.count)
-
-    where(id: project_topics.select(:project_id))
+    topic ? with_topic(topic) : none
   end
 
   scope :pending_data_repair_analysis, -> do
@@ -2051,9 +2045,7 @@ class Project < ApplicationRecord
   def create_labels
     Label.templates.each do |label|
       # slice on column_names to ensure an added DB column will not break a mixed deployment
-      params = label.attributes
-                    .slice(*Label.column_names)
-                    .except('id', 'template', 'created_at', 'updated_at', 'type', 'organization_id')
+      params = label.attributes.slice(*Label.column_names).except('id', 'template', 'created_at', 'updated_at', 'type')
       Labels::FindOrCreateService.new(nil, self, params).execute(skip_authorization: true)
     end
   end
@@ -2320,7 +2312,6 @@ class Project < ApplicationRecord
     end
   end
 
-  # Overridden in EE
   def membership_locked?
     false
   end
@@ -3128,6 +3119,14 @@ class Project < ApplicationRecord
     Gitlab::CurrentSettings.max_attachment_size.megabytes.to_i
   end
 
+  def object_pool_params
+    return {} unless !forked? && git_objects_poolable?
+
+    {
+      pool_repository: pool_repository || create_new_pool_repository
+    }
+  end
+
   # Git objects are only poolable when the project is or has:
   # - Hashed storage -> The object pool will have a remote to its members, using relative paths.
   #                     If the repository path changes we would have to update the remote.
@@ -3319,12 +3318,6 @@ class Project < ApplicationRecord
   override :git_garbage_collect_worker_klass
   def git_garbage_collect_worker_klass
     Projects::GitGarbageCollectWorker
-  end
-
-  def ci_display_pipeline_variables?
-    return false unless ci_cd_settings
-
-    ci_cd_settings.display_pipeline_variables?
   end
 
   def ci_forward_deployment_enabled?
@@ -3649,11 +3642,6 @@ class Project < ApplicationRecord
   # Overridden for EE
   def licensed_ai_features_available?
     false
-  end
-
-  # Ensures project has a pool repository without exposing private creation logic
-  def ensure_pool_repository
-    pool_repository || create_new_pool_repository
   end
 
   private

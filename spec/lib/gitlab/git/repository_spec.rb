@@ -1115,19 +1115,6 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
       end
     end
 
-    context 'offset' do
-      where(:offset) do
-        [-1, nil, 0]
-      end
-
-      with_them do
-        it 'returns commits with the given offset' do
-          commits = repository.log(offset: offset)
-          expect(commits).to be_an(Array)
-        end
-      end
-    end
-
     context 'limit validation' do
       where(:limit) do
         [0, nil, '', 'foo']
@@ -1919,7 +1906,7 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
         it 'returns default values' do
           expect(gitaly_commit_client)
             .to have_received(:find_changed_paths)
-            .with(['sha'], merge_commit_diff_mode: nil, find_renames: false, diff_filters: nil)
+            .with(['sha'], merge_commit_diff_mode: nil, find_renames: false)
         end
       end
 
@@ -1933,7 +1920,7 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
         it 'passes the value on to the commit client' do
           expect(gitaly_commit_client)
             .to have_received(:find_changed_paths)
-            .with(['sha'], merge_commit_diff_mode: merge_commit_diff_mode, find_renames: false, diff_filters: nil)
+            .with(['sha'], merge_commit_diff_mode: merge_commit_diff_mode, find_renames: false)
         end
       end
 
@@ -1947,7 +1934,7 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
         it 'passes the value on to the commit client' do
           expect(gitaly_commit_client)
             .to have_received(:find_changed_paths)
-            .with(['sha'], merge_commit_diff_mode: nil, find_renames: find_renames, diff_filters: nil)
+            .with(['sha'], merge_commit_diff_mode: nil, find_renames: find_renames)
         end
       end
     end

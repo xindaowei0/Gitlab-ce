@@ -1,6 +1,6 @@
 ---
 stage: AI-powered
-group: Agent Foundations
+group: Duo Workflow
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: GitLab Duo Agent Platform
 ---
@@ -32,5 +32,5 @@ in the GitLab UI and the VS Code and JetBrains IDEs.
 
 ## Related topics
 
-- [GitLab Duo Agentic Chat](../gitlab_duo_chat/agentic_chat.md)
+- [GitLab Duo Agentic Chat](../gitlab_duo_chat/_index.md)
 - [Flows](flows/_index.md)

@@ -22,6 +22,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       'analytics_devops_adoption_segments.namespace_id',
       *['badges.project_id', 'badges.group_id'],
       'ci_sources_pipelines.project_id',
+      *['internal_ids.project_id', 'internal_ids.namespace_id'], # https://gitlab.com/gitlab-org/gitlab/-/issues/451900
       'member_roles.namespace_id', # https://gitlab.com/gitlab-org/gitlab/-/issues/444161
       *['todos.project_id', 'todos.group_id'],
       *uploads_and_partitions
@@ -299,8 +300,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       "customer_relations_contacts" => "https://gitlab.com/gitlab-org/gitlab/-/issues/549029",
       "issue_tracker_data" => "https://gitlab.com/gitlab-org/gitlab/-/issues/549030",
       "jira_tracker_data" => "https://gitlab.com/gitlab-org/gitlab/-/issues/549032",
-      "zentao_tracker_data" => "https://gitlab.com/gitlab-org/gitlab/-/issues/549043",
-      "abuse_reports" => "https://gitlab.com/gitlab-org/gitlab/-/issues/553435"
+      "zentao_tracker_data" => "https://gitlab.com/gitlab-org/gitlab/-/issues/549043"
     }
     has_lfk = ->(lfks) { lfks.any? { |k| k.options[:column] == 'organization_id' && k.to_table == 'organizations' } }
 

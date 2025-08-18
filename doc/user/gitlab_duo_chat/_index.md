@@ -2,7 +2,7 @@
 stage: AI-powered
 group: Duo Chat
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: GitLab Duo Chat (Classic)
+title: GitLab Duo Chat
 ---
 
 {{< details >}}
@@ -10,7 +10,7 @@ title: GitLab Duo Chat (Classic)
 - Tier: Premium, Ultimate
 - Add-on: GitLab Duo Core, Pro, or Enterprise, GitLab Duo with Amazon Q
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-- LLMs: Anthropic Claude and Vertex AI Search. The LLM depends on the question asked.
+- LLMs: Anthropic [Claude 4.0 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4), Anthropic [Claude 3.7 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-7-sonnet), Anthropic [Claude 3.5 Sonnet V2](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-5-sonnet-v2), Anthropic [Claude 3.5 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-5-sonnet), Anthropic [Claude 3.5 Haiku](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-5-haiku), and [Vertex AI Search](https://cloud.google.com/enterprise-search). The LLM depends on the question asked.
 - LLM for Amazon Q: Amazon Q Developer
 - Available on [GitLab Duo with self-hosted models](../../administration/gitlab_duo_self_hosted/_index.md): Yes
 
@@ -24,11 +24,10 @@ title: GitLab Duo Chat (Classic)
 - Changed from Ultimate to [Premium](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/142808) tier in GitLab 16.9 while in [beta](../../policy/development_stages_support.md#beta).
 - [Generally available](../../policy/development_stages_support.md#generally-available) in GitLab 16.11.
 - Changed to require GitLab Duo add-on in GitLab 17.6 and later.
-- Updated naming to GitLab Duo Chat (Classic) in 18.3.
 
 {{< /history >}}
 
-GitLab Duo Chat (Classic) is an AI assistant that accelerates development with
+GitLab Duo Chat is an AI assistant that accelerates development with
 contextual, conversational AI. Chat:
 
 - Explains code and suggests improvements directly in your development environment.
@@ -39,8 +38,6 @@ contextual, conversational AI. Chat:
 
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i> [Watch an overview](https://www.youtube.com/watch?v=ZQBAuf-CTAY)
 <!-- Video published on 2024-04-18 -->
-
-Learn about the new [GitLab Duo Chat (Agentic)](agentic_chat.md).
 
 ## Supported editor extensions
 
@@ -91,6 +88,12 @@ To view the history:
 - In the upper-right corner of the Chat drawer, select **Chat history** ({{< icon name="history" >}}).
 
 ### Have multiple conversations
+
+{{< details >}}
+
+- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+
+{{< /details >}}
 
 {{< history >}}
 
@@ -334,6 +337,22 @@ To use GitLab Duo Chat in the GitLab for Eclipse plugin:
    - On macOS: <kbd>Option</kbd>+<kbd>d</kbd>
 1. In the message box, enter your question and press <kbd>Enter</kbd> or select **Send**.
 
+## Watch a demo and get tips
+
+<div class="video-fallback">
+  <a href="https://youtu.be/l6vsd1HMaYA?si=etXpFbj1cBvWyj3_">View how to set up and use GitLab Duo Chat</a>.
+</div>
+<figure class="video-container">
+  <iframe src="https://www.youtube-nocookie.com/embed/l6vsd1HMaYA?si=etXpFbj1cBvWyj3_" frameborder="0" allowfullscreen> </iframe>
+</figure>
+<!-- Video published on 2023-11-10 -->
+
+For tips and tricks about integrating GitLab Duo Chat into your DevSecOps workflows,
+read the blog post:
+[10 best practices for using AI-powered GitLab Duo Chat](https://about.gitlab.com/blog/2024/04/02/10-best-practices-for-using-ai-powered-gitlab-duo-chat/).
+
+[View examples of how to use GitLab Duo Chat](examples.md).
+
 ## Configure Chat conversation expiration
 
 {{< history >}}
@@ -363,7 +382,7 @@ Different language models can be the source for GitLab Duo Chat.
 - On GitLab.com or GitLab Self-Managed, the default GitLab AI vendor models and
   cloud-based AI gateway that is hosted by GitLab.
 - On GitLab Self-Managed, in GitLab 17.9 and later, [GitLab Duo Self-Hosted with a supported self-hosted model](../../administration/gitlab_duo_self_hosted/_index.md). Self-hosted models maximize
-  security and privacy by making sure nothing is sent to an external model. You can use GitLab AI vendor models, other supported language models, or bring your own compatible model.
+  security and privacy by making sure nothing is sent to an external model.
 
 ## Input and output length
 

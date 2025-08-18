@@ -314,7 +314,7 @@ export default {
             @exitFullscreen="exitFullscreen"
           />
 
-          <log :search-results="searchResults" @toggleCollapsibleLine="updateScroll" />
+          <log :search-results="searchResults" />
 
           <nav
             v-if="displayStickyFooter"

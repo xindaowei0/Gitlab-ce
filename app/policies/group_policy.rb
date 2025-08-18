@@ -45,7 +45,7 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
   condition(:create_projects_disabled) do
     next true if @user.nil?
 
-    visibility_levels = if can?(:admin_all_resources)
+    visibility_levels = if @user.can_admin_all_resources?
                           # admin can create projects even with restricted visibility levels
                           Gitlab::VisibilityLevel.values
                         else
@@ -153,6 +153,7 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     prevent :create_subgroup
     prevent :edit_billing
     prevent :import_projects
+    prevent :remove_group
     prevent :reopen_issue
     prevent :transfer_projects
     prevent :update_issue
@@ -198,6 +199,7 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     enable :admin_issue
     enable :admin_work_item
     enable :update_issue
+    enable :destroy_issue
     enable :read_confidential_issues
     enable :read_crm_organization
     enable :read_crm_contact
@@ -484,7 +486,7 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
 
   rule { can?(:admin_group) | can?(:admin_runners) }.enable :admin_group_or_admin_runners
 
-  rule { can?(:remove_group) | can?(:archive_group) }.enable :view_edit_page
+  rule { can?(:remove_group) }.enable :view_edit_page
 
   # TODO: Remove this rule and move :read_package permission from reporter to guest
   # with the rollout of the FF allow_guest_plus_roles_to_pull_packages

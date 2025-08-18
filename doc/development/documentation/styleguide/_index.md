@@ -273,9 +273,6 @@ Use sentence case for topic titles. For example:
 When referring to specific user interface text, like a button label, page, tab,
 or menu item, use the same capitalization that's displayed in the user interface.
 
-The only exception is text that's all uppercase (for example, `RECENT FLOWS`).
-In this case, use sentence case.
-
 If you think the user interface text contains style mistakes,
 create an issue or an MR to propose a change to the user interface text.
 
@@ -1353,7 +1350,7 @@ To emphasize an area in a screenshot, use an arrow.
 - Use the arrow style shown in the following image.
 - If you have multiple arrows, make them parallel when possible.
 
-![Red arrow callouts highlighting ci/cd component tabs for all users and your groups.](img/callouts_v18_3.png)
+![Red arrow callouts highlighting issue and merge request icons in the GitLab user interface.](img/callouts_v14_6.png)
 
 #### Image requirements
 
