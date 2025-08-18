@@ -94,6 +94,32 @@ export default {
         },
       });
     },
+    async toggleShowDrafts(mergeRequestDashboardShowDrafts) {
+      try {
+        await this.$apollo.mutate({
+          mutation: updatePreferencesMutation,
+          variables: {
+            mergeRequestDashboardShowDrafts,
+          },
+        });
+
+        window.location.reload();
+      } catch (error) {
+        this.savingPreferences = false;
+
+        createAlert({
+          message: __('There was an error updating your show drafts preference.'),
+          error,
+          captureError: true,
+          primaryButton: {
+            text: __('Try again'),
+            clickHandler: () => {
+              this.toggleShowDrafts(mergeRequestDashboardShowDrafts);
+            },
+          },
+        });
+      }
+    },
     async updateListType(mergeRequestDashboardListType) {
       this.savingPreferences = true;
 
@@ -155,8 +181,14 @@ export default {
       </template>
       <template #footer>
         <div
-          class="gl-flex gl-flex-col gl-border-t-1 gl-border-t-dropdown-divider gl-px-4 gl-py-3 gl-border-t-solid"
+          class="gl-flex gl-flex-col gl-gap-4 gl-border-t-1 gl-border-t-dropdown-divider gl-px-4 gl-py-3 gl-border-t-solid"
         >
+          <gl-toggle
+            :label="__('Show drafts')"
+            label-position="left"
+            :value="preferences.showDrafts"
+            @change="toggleShowDrafts"
+          />
           <local-storage-sync
             :value="isShowingLabels"
             storage-key="gl-show-merge-request-labels"

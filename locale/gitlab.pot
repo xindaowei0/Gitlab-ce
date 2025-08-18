@@ -6391,7 +6391,7 @@ msgstr ""
 msgid "AiPowered|Turn on GitLab Duo Agent Platform"
 msgstr ""
 
-msgid "AiPowered|Turn on Web and IDE features"
+msgid "AiPowered|Turn on IDE features"
 msgstr ""
 
 msgid "AiPowered|Turn on experiment and beta GitLab Duo features"
@@ -6424,7 +6424,7 @@ msgstr ""
 msgid "AiPowered|When GitLab Duo is not available, prompt caching cannot be turned on."
 msgstr ""
 
-msgid "AiPowered|When turned on, all billable users can access GitLab Duo Chat and Code Suggestions in Web and supported IDEs."
+msgid "AiPowered|When turned on, all billable users can access GitLab Duo Chat and Code Suggestions in supported IDEs."
 msgstr ""
 
 msgid "AiPowered|When you save, GitLab Duo will be turned off for all groups, subgroups, and projects."
@@ -24144,9 +24144,6 @@ msgstr ""
 msgid "DuoAgentsPlatform|Description"
 msgstr ""
 
-msgid "DuoAgentsPlatform|Do not assign the service account a role in your project with higher permissions than the users of that service account."
-msgstr ""
-
 msgid "DuoAgentsPlatform|Edit flow trigger"
 msgstr ""
 
@@ -24280,9 +24277,6 @@ msgid "DuoAgentsPlatform|Unknown"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Updated"
-msgstr ""
-
-msgid "DuoAgentsPlatform|⚠️ Create a unique service account for each project."
 msgstr ""
 
 msgid "DuoChat|%{linkStart}Learn how%{linkEnd} to set up Code Suggestions and Chat in your IDE. You can also use Chat in GitLab. Ask questions about:"
@@ -60705,6 +60699,9 @@ msgstr ""
 msgid "Show details"
 msgstr ""
 
+msgid "Show drafts"
+msgstr ""
+
 msgid "Show epics in global search results"
 msgstr ""
 
@@ -61496,9 +61493,6 @@ msgid "Something went wrong while promoting the issue to an epic. Please try aga
 msgstr ""
 
 msgid "Something went wrong while promoting the note to timeline event."
-msgstr ""
-
-msgid "Something went wrong while removing the license. Please try again."
 msgstr ""
 
 msgid "Something went wrong while reopening a requirement."
@@ -64916,6 +64910,9 @@ msgid "There was an error summarizing your pending comments."
 msgstr ""
 
 msgid "There was an error updating your display preferences."
+msgstr ""
+
+msgid "There was an error updating your show drafts preference."
 msgstr ""
 
 msgid "There was an error when reseting email token."

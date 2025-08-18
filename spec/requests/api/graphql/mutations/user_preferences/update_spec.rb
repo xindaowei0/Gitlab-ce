@@ -19,6 +19,7 @@ RSpec.describe Mutations::UserPreferences::Update, feature_category: :user_profi
       'visibilityPipelineIdType' => 'IID',
       'useWorkItemsView' => true,
       'mergeRequestDashboardListType' => 'ROLE_BASED',
+      'mergeRequestDashboardShowDrafts' => true,
       'workItemsDisplaySettings' => { 'shouldOpenItemsInSidePanel' => false }
     }
   end
@@ -51,6 +52,7 @@ RSpec.describe Mutations::UserPreferences::Update, feature_category: :user_profi
       expect(mutation_response['userPreferences']['visibilityPipelineIdType']).to eq('IID')
       expect(mutation_response['userPreferences']['useWorkItemsView']).to eq(true)
       expect(mutation_response['userPreferences']['mergeRequestDashboardListType']).to eq('ROLE_BASED')
+      expect(mutation_response['userPreferences']['mergeRequestDashboardShowDrafts']).to eq(true)
       expect(mutation_response['userPreferences']['workItemsDisplaySettings']).to eq({
         'shouldOpenItemsInSidePanel' => false
       })
@@ -62,6 +64,7 @@ RSpec.describe Mutations::UserPreferences::Update, feature_category: :user_profi
       expect(current_user.user_preference.visibility_pipeline_id_type).to eq('iid')
       expect(current_user.user_preference.use_work_items_view).to eq(true)
       expect(current_user.user_preference.merge_request_dashboard_list_type).to eq('role_based')
+      expect(current_user.user_preference.merge_request_dashboard_show_drafts).to eq(true)
       expect(current_user.user_preference.work_items_display_settings).to eq({ 'shouldOpenItemsInSidePanel' => false })
     end
   end
@@ -77,6 +80,7 @@ RSpec.describe Mutations::UserPreferences::Update, feature_category: :user_profi
         visibility_pipeline_id_type: 'id',
         use_work_items_view: false,
         merge_request_dashboard_list_type: 'action_based',
+        merge_request_dashboard_show_drafts: false,
         work_items_display_settings: { 'shouldOpenItemsInSidePanel' => true }
       }
     end
@@ -104,6 +108,7 @@ RSpec.describe Mutations::UserPreferences::Update, feature_category: :user_profi
       expect(current_user.user_preference.visibility_pipeline_id_type).to eq('iid')
       expect(current_user.user_preference.use_work_items_view).to eq(true)
       expect(current_user.user_preference.merge_request_dashboard_list_type).to eq('role_based')
+      expect(current_user.user_preference.merge_request_dashboard_show_drafts).to eq(true)
       expect(current_user.user_preference.work_items_display_settings).to eq({
         'shouldOpenItemsInSidePanel' => false
       })

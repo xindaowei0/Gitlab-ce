@@ -598,6 +598,7 @@ module MergeRequestsHelper
                 helpContent: _("Merge requests you authored or are assigned to, without reviewers."),
                 query: 'authorOrAssigneeMergeRequests',
                 variables: {
+                  draft: current_user.merge_request_dashboard_show_drafts ? nil : false,
                   or: {
                     reviewerWildcard: 'NONE',
                     onlyReviewerUsername: duo_code_review_bot.username
