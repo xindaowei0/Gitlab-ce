@@ -72,7 +72,6 @@
 - git
 - gitaly
 - gitlab_cli
-- gitlab_docs
 - global_search
 - groups_and_projects
 - helm_chart_registry

@@ -20,7 +20,7 @@ title: Storage
 
 {{< /details >}}
 
-Each project in a Free tier namespace on GitLab.com has 10 GiB of free storage for its Git repository and Large File Storage (LFS).
+All Free projects on GitLab.com have 10 GiB of free storage for their Git repository and Large File Storage (LFS).
 
 When a project's repository and LFS exceed 10 GiB, the project is set to a read-only state.
 You cannot push changes to a read-only project.
@@ -171,8 +171,7 @@ To exceed the free tier 10 GiB limit on your Free GitLab.com namespace, you can 
 
 Prerequisites:
 
-- You must have the Owner role or be a billing account manager.
-- The billing account must be linked to the subscription for the personal or group's namespace.
+- You must have the Owner role.
 
 {{< alert type="note" >}}
 

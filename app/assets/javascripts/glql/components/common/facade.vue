@@ -8,7 +8,7 @@ import { renderMarkdown } from '~/notes/utils';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import { InternalEvents } from '~/tracking';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import { parse } from '../../core/parser';
+import { parse, parseYAML, parseQuery } from '../../core/parser';
 import { execute } from '../../core/executor';
 import { transform } from '../../core/transformer';
 import DataPresenter from '../presenters/data.vue';
@@ -102,14 +102,10 @@ export default {
       return `\`\`\`glql\n${this.queryYaml}\n\`\`\``;
     },
   },
-  watch: {
-    config() {
-      this.isCollapsed = this.config?.collapsed || false;
-    },
-  },
   async mounted() {
     this.loadOnClick = this.glFeatures.glqlLoadOnClick;
   },
+
   methods: {
     viewSource({ title }) {
       Object.assign(this.queryModalSettings, { title, show: true });
@@ -127,20 +123,17 @@ export default {
       await copyGLQLNodeAsGFM(this.$refs.presenter.$el);
     },
 
-    setVariable(key, value) {
-      if (this.variables[key]) {
-        this.variables[key].value = value;
-      }
-    },
-
     async loadMore(count) {
       try {
         this.loading = count;
+        const parsedYaml = parseYAML(this.queryYaml);
+        const { query, config, variables } = await parseQuery(parsedYaml.query, {
+          ...parsedYaml.config,
+          cursorAfter: this.data.pageInfo.endCursor,
+          limit: DEFAULT_PAGE_SIZE,
+        });
 
-        this.setVariable('after', this.data.pageInfo.endCursor);
-        this.setVariable('limit', DEFAULT_PAGE_SIZE);
-
-        const data = await transform(await execute(this.query, this.variables), this.config);
+        const { data } = await transform(await execute(query, variables), config);
         this.data = {
           ...this.data,
           pageInfo: data.pageInfo,
@@ -154,6 +147,8 @@ export default {
     },
 
     async loadGlqlBlock() {
+      if (this.data) return;
+
       await this.parseQuery();
       if (!this.hasError && (this.glFeatures.glqlLoadOnClick || this.checkGlqlBlocksCount())) {
         await this.executeQuery();
@@ -171,8 +166,9 @@ export default {
         if (this.hasError) return;
 
         this.loading = true;
-        this.setVariable('limit', this.config.limit);
-        this.data = await transform(await execute(this.query, this.variables), this.config);
+
+        const { data } = await transform(await execute(this.query, this.variables), this.config);
+        this.data = data;
 
         this.trackRender();
       } catch (error) {
@@ -193,10 +189,12 @@ export default {
 
     async parseQuery() {
       try {
-        const { query, config, variables, fields } = await parse(this.queryYaml);
+        const { query, config, variables } = await parse(this.queryYaml);
         this.query = query;
         this.config = config;
         this.variables = variables;
+
+        const { fields } = await transform(undefined, this.config);
         this.fields = fields;
         this.loading = true;
       } catch (error) {
@@ -299,7 +297,7 @@ export default {
         @click="loadOnClick = false"
       >{{ $options.i18n.loadGlqlView }}</gl-button><code class="gl-opacity-2">{{ queryYaml }}</code></pre>
     </div>
-    <gl-intersection-observer v-else @appear.once="loadGlqlBlock">
+    <gl-intersection-observer v-else @appear="loadGlqlBlock">
       <template v-if="query && !hasError">
         <crud-component
           :anchor-id="crudComponentId"

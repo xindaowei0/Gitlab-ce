@@ -106,6 +106,16 @@ gdk:compile-test-assets:
     - .assets-compile-cache-pull
     - .build-images:rules:build-gdk-image
 
+update-storybook-yarn-cache:
+  extends:
+    - .default-retry
+    - .default-utils-before_script
+    - .storybook-yarn-cache-push
+    - .shared:rules:update-cache
+  stage: prepare
+  script:
+    - yarn_install_script_storybook
+
 retrieve-frontend-fixtures:
   variables:
     SETUP_DB: "false"
@@ -653,7 +663,7 @@ webpack-dev-server:
 compile-storybook:
   extends:
     - .frontend-test-base
-    - .storybook-yarn-cache-pull-push
+    - .storybook-yarn-cache
     - .repo-from-artifacts
     - .frontend:rules:compile-storybook
   stage: pages
@@ -671,33 +681,3 @@ compile-storybook:
   script:
     - yarn_install_script_storybook
     - yarn run storybook:build
-
-test-storybook:
-  extends:
-    - .frontend-test-base
-    - .storybook-yarn-cache
-    - .repo-from-artifacts
-    - .frontend:rules:test-storybook
-  stage: test-frontend
-  needs:
-    # it's ok to wait for the repo artifact as we're waiting for the fixtures (which wait for the repo artifact) anyway
-    - !reference [.repo-from-artifacts, needs]
-    - !reference [.with-fixtures-needs, needs]
-    - !reference [.with-graphql-schema-dump-needs, needs]
-  allow_failure: true
-  timeout: 30m
-  artifacts:
-    name: storybook-test-results
-    access: developer
-    expire_in: 31d
-    when: always
-    paths:
-      - storybook/storybook-results.json
-  script:
-    - yarn_install_script_storybook
-    - yarn --cwd ./storybook playwright install --with-deps chromium
-    - yarn run storybook:start &
-    - STORYBOOK_PID=$!
-    - until curl -f http://localhost:6006 >/dev/null 2>&1; do sleep 1; done  # Wait for Storybook to start
-    - yarn run storybook:dev:test
-    - kill $STORYBOOK_PID || true

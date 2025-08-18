@@ -29815,11 +29815,6 @@ paths:
         type: boolean
         required: false
       - in: formData
-        name: override_params[duo_remote_flows_enabled]
-        description: Enable GitLab Duo remote flows for this project
-        type: boolean
-        required: false
-      - in: formData
         name: override_params[spp_repository_pipeline_access]
         description: Grant read-only access to security policy configurations for
           enforcement in linked CI/CD projects
@@ -30483,11 +30478,6 @@ paths:
       - in: formData
         name: override_params[auto_duo_code_review_enabled]
         description: Enable automatic reviews by GitLab Duo on merge requests
-        type: boolean
-        required: false
-      - in: formData
-        name: override_params[duo_remote_flows_enabled]
-        description: Enable GitLab Duo remote flows for this project
         type: boolean
         required: false
       - in: formData
@@ -31233,11 +31223,6 @@ paths:
       - in: formData
         name: override_params[auto_duo_code_review_enabled]
         description: Enable automatic reviews by GitLab Duo on merge requests
-        type: boolean
-        required: false
-      - in: formData
-        name: override_params[duo_remote_flows_enabled]
-        description: Enable GitLab Duo remote flows for this project
         type: boolean
         required: false
       - in: formData
@@ -44498,6 +44483,8 @@ definitions:
         type: string
       lock_duo_features_enabled:
         type: string
+      auto_duo_code_review_enabled:
+        type: string
       web_based_commit_signing_enabled:
         type: string
     description: API_Entities_Group model
@@ -45056,6 +45043,9 @@ definitions:
         type: boolean
         description: Indicates if the GitLab Duo features enabled setting is enforced
           for all subgroups
+      auto_duo_code_review_enabled:
+        type: boolean
+        description: Enable automatic reviews by GitLab Duo on merge requests
       web_based_commit_signing_enabled:
         type: boolean
         description: Enable web based commit signing for this group
@@ -45174,6 +45164,8 @@ definitions:
       duo_features_enabled:
         type: string
       lock_duo_features_enabled:
+        type: string
+      auto_duo_code_review_enabled:
         type: string
       web_based_commit_signing_enabled:
         type: string
@@ -45610,8 +45602,6 @@ definitions:
       prevent_merge_without_jira_issue:
         type: string
       auto_duo_code_review_enabled:
-        type: string
-      duo_remote_flows_enabled:
         type: string
       web_based_commit_signing_enabled:
         type: string
@@ -49097,6 +49087,8 @@ definitions:
       read_dependency:
         type: boolean
       read_admin_groups:
+        type: boolean
+      read_admin_projects:
         type: boolean
       read_code:
         type: boolean
@@ -60580,9 +60572,6 @@ definitions:
       auto_duo_code_review_enabled:
         type: boolean
         description: Enable automatic reviews by GitLab Duo on merge requests
-      duo_remote_flows_enabled:
-        type: boolean
-        description: Enable GitLab Duo remote flows for this project
       spp_repository_pipeline_access:
         type: boolean
         description: Grant read-only access to security policy configurations for
@@ -60999,9 +60988,6 @@ definitions:
       auto_duo_code_review_enabled:
         type: boolean
         description: Enable automatic reviews by GitLab Duo on merge requests
-      duo_remote_flows_enabled:
-        type: boolean
-        description: Enable GitLab Duo remote flows for this project
       spp_repository_pipeline_access:
         type: boolean
         description: Grant read-only access to security policy configurations for
@@ -61436,8 +61422,6 @@ definitions:
       prevent_merge_without_jira_issue:
         type: string
       auto_duo_code_review_enabled:
-        type: string
-      duo_remote_flows_enabled:
         type: string
       web_based_commit_signing_enabled:
         type: string
@@ -61891,9 +61875,6 @@ definitions:
       auto_duo_code_review_enabled:
         type: boolean
         description: Enable automatic reviews by GitLab Duo on merge requests
-      duo_remote_flows_enabled:
-        type: boolean
-        description: Enable GitLab Duo remote flows for this project
       spp_repository_pipeline_access:
         type: boolean
         description: Grant read-only access to security policy configurations for

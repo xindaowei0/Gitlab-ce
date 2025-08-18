@@ -2,7 +2,9 @@
 
 require 'spec_helper'
 
-RSpec.describe Projects::DeploymentsController, feature_category: :deployment_management do
+RSpec.describe Projects::DeploymentsController do
+  include ApiHelpers
+
   let(:user) { create(:user) }
   let(:project) { create(:project, :repository) }
   let(:environment) { create(:environment, name: 'production', project: project) }
@@ -83,8 +85,6 @@ RSpec.describe Projects::DeploymentsController, feature_category: :deployment_ma
   end
 
   describe 'GET #show' do
-    render_views
-
     let(:deployment) { create(:deployment, :success, environment: environment) }
 
     subject do

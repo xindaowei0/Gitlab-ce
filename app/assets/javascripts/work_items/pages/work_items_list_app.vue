@@ -100,10 +100,8 @@ import WorkItemHealthStatus from '../components/work_item_health_status.vue';
 import WorkItemDrawer from '../components/work_item_drawer.vue';
 import WorkItemListHeading from '../components/work_item_list_heading.vue';
 import WorkItemUserPreferences from '../components/shared/work_item_user_preferences.vue';
-import WorkItemListActions from '../components/work_item_list_actions.vue';
 import {
   BASE_ALLOWED_CREATE_TYPES,
-  CREATION_CONTEXT_LIST_ROUTE,
   DETAIL_VIEW_QUERY_PARAM_NAME,
   NAME_TO_ENUM_MAP,
   STATE_CLOSED,
@@ -139,7 +137,6 @@ const statusMap = {
 };
 
 export default {
-  CREATION_CONTEXT_LIST_ROUTE,
   issuableListTabs,
   components: {
     GlLoadingIcon,
@@ -156,7 +153,6 @@ export default {
     LocalBoard,
     WorkItemListHeading,
     WorkItemUserPreferences,
-    WorkItemListActions,
   },
   mixins: [glFeatureFlagMixin()],
   inject: [
@@ -1168,7 +1164,6 @@ export default {
               v-if="showNewWorkItem"
               :allowed-work-item-types="allowedWorkItemTypes"
               :always-show-work-item-type-select="!isEpicsList"
-              :creation-context="$options.CREATION_CONTEXT_LIST_ROUTE"
               :full-path="rootPageFullPath"
               :is-group="isGroup"
               :preselected-work-item-type="preselectedWorkItemType"
@@ -1199,13 +1194,11 @@ export default {
                 v-if="showNewWorkItem"
                 :allowed-work-item-types="allowedWorkItemTypes"
                 :always-show-work-item-type-select="!isEpicsList"
-                :creation-context="$options.CREATION_CONTEXT_LIST_ROUTE"
                 :full-path="rootPageFullPath"
                 :is-group="isGroup"
                 :preselected-work-item-type="preselectedWorkItemType"
                 @workItemCreated="refetchItems"
               />
-              <work-item-list-actions />
             </div>
           </work-item-list-heading>
         </template>
@@ -1287,7 +1280,6 @@ export default {
       <empty-state-without-any-issues>
         <template #new-issue-button>
           <create-work-item-modal
-            :creation-context="$options.CREATION_CONTEXT_LIST_ROUTE"
             :full-path="rootPageFullPath"
             :is-group="isGroup"
             :preselected-work-item-type="preselectedWorkItemType"

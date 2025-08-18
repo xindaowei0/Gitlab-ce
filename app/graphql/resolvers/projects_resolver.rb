@@ -5,7 +5,7 @@ module Resolvers
     prepend ::Projects::LookAheadPreloads
     include ProjectSearchArguments
 
-    type Types::ProjectType.connection_type, null: true
+    type Types::Projects::ProjectInterface.connection_type, null: true
 
     argument :ids, [GraphQL::Types::ID],
       required: false,
@@ -109,7 +109,7 @@ module Resolvers
         marked_for_deletion_on: args[:marked_for_deletion_on],
         visibility_level: args[:visibility_level],
         active: args[:active],
-        organization: ::Current.organization
+        current_organization: ::Current.organization
       }
     end
 

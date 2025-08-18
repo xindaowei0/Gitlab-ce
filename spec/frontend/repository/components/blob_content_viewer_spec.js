@@ -211,6 +211,7 @@ describe('Blob content viewer component', () => {
 
         await triggerBlame();
 
+        expect(mockRouterPush).toHaveBeenCalledWith({ path: '/', query: { blame: '0' } });
         expect(findSourceViewer().props('showBlame')).toBe(false);
       });
 
@@ -219,21 +220,12 @@ describe('Blob content viewer component', () => {
         await createComponent({ blob: simpleViewerMock });
         await triggerBlame(); // First open blame
 
-        await router.replace({ path: '/mock_path', query: { blame: '0' } }); // Close it via param
-        expect(findSourceViewer().props('showBlame')).toBe(false);
+        await router.replace('/mock_path');
 
-        await router.replace({ path: '/mock_path', query: { blame: '1' } }); // Open it via param
-        expect(findSourceViewer().props('showBlame')).toBe(true);
-      });
-
-      it('hides the blame whenever the viewer changes', async () => {
-        loadViewer.mockReturnValueOnce(SourceViewer);
-        await createComponent({ blob: simpleViewerMock });
-        await triggerBlame(); // First open blame
-
-        findBlobHeader().vm.$emit('viewer-changed', SIMPLE_BLOB_VIEWER);
-        await nextTick();
-
+        expect(mockRouterPush).toHaveBeenCalledWith({
+          path: '/mock_path',
+          query: { blame: '0' },
+        });
         expect(findSourceViewer().props('showBlame')).toBe(false);
       });
 
