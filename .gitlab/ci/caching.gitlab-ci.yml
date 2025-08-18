@@ -1,4 +1,3 @@
-#===== extensions ======
 .cache-pull-push-base:
   stage: sync
   extends:
@@ -8,6 +7,7 @@
     GIT_DEPTH: 1
     GIT_STRATEGY: fetch
   allow_failure: true
+
 #=================================
 # Dependencies
 #=================================
@@ -70,7 +70,6 @@ cache:e2e-ruby-gems:
 cache:e2e-ruby-gems-e2e-runners:
   extends:
     - cache:e2e-ruby-gems
-    - .caching:rules:e2e-gem-cache-e2e-runners
   tags:
     - e2e
 
@@ -91,16 +90,31 @@ cache:orchestrator-gems:
 #=================================
 # Workhorse
 #=================================
-cache:workhorse-hash:
+cache-workhorse:
   extends:
-    - .cache-pull-push-base
-    - .with-alpine-image
+    - .default-retry
+    - .default-before_script
+    - .ruby-cache
+    - .setup-test-env-cache
+    - .caching:rules:cache-workhorse
+  stage: prepare
+  variables:
+    SETUP_DB: "false"
   script:
-    - echo "GLCI_WORKHORSE_HASH=$(git rev-parse HEAD:workhorse)" > build.env
-    - echo "Calculated workhorse checksum - $(cat build.env)"
+    - |
+      function cache_workhorse() {
+        source scripts/gitlab_component_helpers.sh
+        gitlab_workhorse_archive_doesnt_exist || { echoinfo "INFO: Exiting early as package exists."; exit 0; }
+        scripts/setup-test-env
+        select_gitlab_workhorse_essentials
+        create_gitlab_workhorse_package
+        upload_gitlab_workhorse_package
+      }
+      run_with_custom_exit_code cache_workhorse
   artifacts:
-    reports:
-      dotenv: build.env
+    expire_in: 7d
+    paths:
+      - ${TMP_TEST_GITLAB_WORKHORSE_PATH}/
 
 #=================================
 # Frontend assets

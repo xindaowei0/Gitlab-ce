@@ -468,10 +468,6 @@
   - "{,ee/,jh/}{bin,config,db,elastic,gems,generator_templates,lib}/**/*"
   - "{,ee/,jh/}spec/**/*"
 
-.search-version-patterns: &search-version-patterns
-  - "GITLAB_ELASTICSEARCH_INDEXER_VERSION"
-  - "GITLAB_ZOEKT_VERSION"
-
 # Redis patterns
 .redis-patterns: &redis-patterns
   - "{,ee/,jh/}{,spec/}app/models/concerns/redis_cacheable{,_spec}.rb"
@@ -864,8 +860,6 @@
       changes: *search-backend-patterns
     - <<: *if-merge-request-labels-group-global-search
       changes: *search-backend-patterns
-    - <<: *if-merge-request
-      changes: *search-version-patterns
 
 .rails:rules:ee-and-foss-default-rules:
   rules:
@@ -1080,6 +1074,12 @@
     - <<: *if-foss-schedule
     - <<: *if-merge-request-labels-update-caches
 
+.shared:rules:update-gitaly-binaries-cache:
+  rules:
+    - <<: *if-merge-request-labels-update-caches
+    - <<: *if-default-refs
+      changes: *gitaly-patterns
+
 # This rule is used by new cache implementation which updates cache automatically when cache is invalidated by changes
 .shared:rules:update-cache-v2:
   rules:
@@ -1221,6 +1221,22 @@
 #################
 # Caching rules #
 #################
+.caching:rules:cache-workhorse:
+  rules:
+    - <<: *if-not-ee
+      when: never
+    # That would run for any project that has a "maintenance" pipeline schedule
+    # but in fact, the cache package is only uploaded for gitlab.com/gitlab-org/gitlab and jihulab.com/gitlab-cn/gitlab
+    - <<: *if-schedule-maintenance
+    - <<: *if-dot-com-gitlab-org-default-branch
+      changes: ["workhorse/**/*"]
+    - <<: *if-dot-com-gitlab-org-merge-request
+      changes:
+        - ".gitlab/ci/caching.gitlab-ci.yml"
+        - "scripts/gitlab_component_helpers.sh"
+      when: manual
+      allow_failure: true
+
 .caching:rules:packages-cleanup:
   rules:
     - <<: *if-not-ee
@@ -1252,13 +1268,6 @@
     - <<: *if-default-branch-push
       changes: *gem-change-patterns
     - *if-merge-request-labels-update-caches
-
-# e2e runners are only available in .com and in gitlab-org grouped projects
-.caching:rules:e2e-gem-cache-e2e-runners:
-  rules:
-    - <<: *if-not-dot-com-gitlab-org-and-not-jihulab
-      when: never
-    - !reference [.shared:rules:update-cache-v2, rules]
 
 ######################
 # CI Templates Rules #
@@ -1750,6 +1759,42 @@
 ############
 # QA rules #
 ############
+.qa:rules:update-gem-cache:
+  rules:
+    - <<: *if-merge-train
+      when: never
+    - <<: *if-default-branch-schedule-weekly
+      when: never
+    - if: '$CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH || $CI_COMMIT_REF_NAME =~ /^[\d-]+-stable(-ee)?$/ || $CI_COMMIT_REF_NAME =~ /^\d+-\d+-auto-deploy-\d+$/ || $CI_COMMIT_REF_NAME =~ /^security\//'
+      changes:
+        - qa/Gemfile.lock
+    - <<: *if-merge-request
+      changes:
+        - qa/Gemfile.lock
+    - when: manual
+      allow_failure: true
+
+.qa:rules:update-gem-cache-e2e:
+  rules:
+    - <<: *if-not-dot-com-gitlab-org-and-not-jihulab
+      when: never
+    - !reference [.qa:rules:update-gem-cache, rules]
+
+.qa:rules:update-orchestrator-gem-cache:
+  rules:
+    - <<: *if-merge-train
+      when: never
+    - <<: *if-default-branch-schedule-weekly
+      when: never
+    - if: '$CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH || $CI_COMMIT_REF_NAME =~ /^[\d-]+-stable(-ee)?$/ || $CI_COMMIT_REF_NAME =~ /^\d+-\d+-auto-deploy-\d+$/ || $CI_COMMIT_REF_NAME =~ /^security\//'
+      changes:
+        - qa/gems/gitlab-orchestrator/Gemfile.lock
+    - <<: *if-merge-request
+      changes:
+        - qa/gems/gitlab-orchestrator/Gemfile.lock
+    - when: manual
+      allow_failure: true
+
 .qa:rules:metadata-lint:
   rules:
     - <<: *if-default-refs
