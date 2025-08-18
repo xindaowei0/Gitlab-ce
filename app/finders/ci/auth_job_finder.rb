@@ -11,7 +11,7 @@ module Ci
       @token = token
     end
 
-    def execute!(allow_canceling: false)
+    def execute!(allow_canceling: true)
       find_job_by_token.tap do |job|
         next unless job
 
