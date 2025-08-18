@@ -81,10 +81,14 @@ export default {
         message: this.message,
         sourceBranch: this.sourceBranch,
         openMergeRequest: this.openMergeRequest,
+        resetCommitMessageFn: this.resetCommitMessage,
       });
     },
     onReset() {
       this.$emit('resetContent');
+    },
+    resetCommitMessage() {
+      this.message = this.defaultMessage;
     },
     scrollIntoView() {
       this.$el.scrollIntoView({ behavior: 'smooth' });

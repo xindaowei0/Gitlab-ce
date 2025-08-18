@@ -78,7 +78,7 @@ export default {
     },
   },
   methods: {
-    async onCommitSubmit({ message, sourceBranch, openMergeRequest }) {
+    async onCommitSubmit({ message, sourceBranch, openMergeRequest, resetCommitMessageFn }) {
       this.isSaving = true;
 
       this.trackCommitEvent();
@@ -129,6 +129,9 @@ export default {
           if (this.currentBranch === sourceBranch) {
             this.$emit('updateCommitSha');
           }
+
+          // Reset commit message after successful commit
+          resetCommitMessageFn();
         }
       } catch (error) {
         this.$emit('showError', { type: COMMIT_FAILURE, reasons: [error?.message] });
