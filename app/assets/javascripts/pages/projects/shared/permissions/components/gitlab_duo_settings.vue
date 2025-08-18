@@ -1,18 +1,20 @@
 <script>
-import { GlToggle, GlLink, GlButton, GlSprintf } from '@gitlab/ui';
+import { GlCard, GlToggle, GlButton } from '@gitlab/ui';
 import CascadingLockIcon from '~/namespaces/cascading_settings/components/cascading_lock_icon.vue';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { __, s__ } from '~/locale';
-import { amazonQHelpPath, duoFlowHelpPath, duoHelpPath } from '../constants';
+import { duoHelpPath, amazonQHelpPath } from '../constants';
 import ProjectSettingRow from './project_setting_row.vue';
 import ExclusionSettings from './exclusion_settings.vue';
 
 export default {
+  i18n: {
+    saveChanges: __('Save changes'),
+  },
   name: 'GitlabDuoSettings',
   components: {
+    GlCard,
     GlToggle,
-    GlSprintf,
-    GlLink,
     GlButton,
     ProjectSettingRow,
     CascadingLockIcon,
@@ -55,24 +57,15 @@ export default {
       required: false,
       default: () => ({}),
     },
-    initialDuoFlowEnabled: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     return {
       autoReviewEnabled: this.amazonQAutoReviewEnabled,
       duoEnabled: this.duoFeaturesEnabled,
-      exclusionRules: this.duoContextExclusionSettings?.exclusionRules || [],
-      duoFlowEnabled: this.initialDuoFlowEnabled,
+      exclusionRules: this.duoContextExclusionSettings?.exclusion_rules || [],
     };
   },
   computed: {
-    areDuoFlowsAvailable() {
-      return this.duoEnabled && this.glFeatures.duoWorkflowInCi;
-    },
     duoEnabledSetting() {
       if (this.amazonQAvailable) {
         return {
@@ -122,15 +115,15 @@ export default {
       });
     },
   },
-  duoFlowHelpPath,
-  i18n: {
-    saveChanges: __('Save changes'),
-  },
 };
 </script>
 
 <template>
-  <div class="project-visibility-setting" data-testid="gitlab-duo-settings">
+  <gl-card
+    class="project-visibility-setting"
+    body-class="gl-flex gl-flex-col gl-gap-6"
+    data-testid="gitlab-duo-settings-card"
+  >
     <project-setting-row
       v-if="duoEnabledSetting"
       data-testid="duo-settings"
@@ -176,44 +169,14 @@ export default {
             :label="s__('AI|Auto Review')"
             label-position="hidden"
             name="project[amazon_q_auto_review_enabled]"
-            data-testid="amazon-q-auto-review-enabled"
+            data-testid="amazon_q_auto_review_enabled"
           />
-        </project-setting-row>
-      </div>
-      <div
-        v-else-if="areDuoFlowsAvailable"
-        class="project-feature-setting-group gl-flex gl-flex-col gl-gap-5 gl-pl-5 md:gl-pl-7"
-      >
-        <project-setting-row
-          :label="s__('DuoAgentPlatform|Allow flow execution')"
-          class="gl-mt-5"
-          :help-text="
-            s__('DuoAgentPlatform|Allow GitLab Duo agents to execute flows in this project.')
-          "
-        >
-          <gl-toggle
-            v-model="duoFlowEnabled"
-            class="gl-mt-2"
-            :disabled="duoFeaturesLocked || !duoEnabled"
-            :label="s__('DuoAgentPlatform|Remote GitLab Duo Flows')"
-            label-position="hidden"
-            name="project[project_setting_attributes][duo_remote_flows_enabled]"
-            data-testid="duo-remote-flows-enabled"
-          />
-          <template #help-link>
-            <gl-sprintf :message="s__('DuoAgentPlatform|%{linkStart}What are flows%{linkEnd}?')">
-              <template #link="{ content }">
-                <gl-link :href="$options.duoFlowHelpPath" target="_blank">{{ content }}</gl-link>
-              </template>
-            </gl-sprintf>
-          </template>
         </project-setting-row>
       </div>
     </project-setting-row>
 
     <exclusion-settings
       v-if="shouldShowExclusionSettings"
-      class="gl-mt-6"
       :exclusion-rules="exclusionRules"
       @update="handleExclusionRulesUpdate"
     />
@@ -239,14 +202,15 @@ export default {
       />
     </div>
 
-    <gl-button
-      variant="confirm"
-      type="submit"
-      class="gl-mt-6"
-      data-testid="gitlab-duo-save-button"
-      :disabled="duoFeaturesLocked"
-    >
-      {{ $options.i18n.saveChanges }}
-    </gl-button>
-  </div>
+    <template #footer>
+      <gl-button
+        variant="confirm"
+        type="submit"
+        data-testid="gitlab-duo-save-button"
+        :disabled="duoFeaturesLocked"
+      >
+        {{ $options.i18n.saveChanges }}
+      </gl-button>
+    </template>
+  </gl-card>
 </template>
