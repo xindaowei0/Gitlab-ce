@@ -7,7 +7,6 @@ RSpec.describe MergeRequests::RemoveApprovalService, feature_category: :code_rev
     let(:user) { create(:user) }
     let(:project) { create(:project) }
     let(:merge_request) { create(:merge_request, source_project: project, reviewers: [user]) }
-    let!(:existing_approval) { create(:approval, merge_request: merge_request) }
 
     subject(:service) { described_class.new(project: project, current_user: user) }
 
@@ -63,7 +62,7 @@ RSpec.describe MergeRequests::RemoveApprovalService, feature_category: :code_rev
       end
 
       it 'removes the approval' do
-        expect { execute! }.to change { merge_request.approvals.size }.from(2).to(1)
+        expect { execute! }.to change { merge_request.approvals.size }.from(1).to(0)
       end
 
       it 'changes reviewers state to unapproved' do
@@ -78,12 +77,34 @@ RSpec.describe MergeRequests::RemoveApprovalService, feature_category: :code_rev
         }
       end
 
-      it 'creates an unapproval note, triggers a web hook, and sends a notification' do
-        expect(service).to receive(:execute_hooks).with(merge_request, 'unapproved')
-        expect(SystemNoteService).to receive(:unapprove_mr)
-        expect(notification_service).to receive_message_chain(:async, :unapprove_mr).with(merge_request, user)
+      context 'when MR has multiple approvals and stays approved after removal' do
+        let!(:other_user) { create(:user) }
+        let!(:additional_approval) { create(:approval, user: other_user, merge_request: merge_request) }
 
-        execute!
+        before do
+          project.add_developer(other_user)
+        end
+
+        # With the improved logic, CE now uses state transition detection too
+        # In this test: 2 approvals to 1 approval, so MR stays approved
+        it 'creates an unapproval note, triggers unapproval web hook, and sends notification' do
+          expect(service).to receive(:execute_hooks).with(merge_request, 'unapproval')
+          expect(SystemNoteService).to receive(:unapprove_mr)
+          expect(notification_service).to receive_message_chain(:async, :unapprove_mr).with(merge_request, user)
+
+          execute!
+        end
+      end
+
+      context 'when MR becomes unapproved after removal' do
+        # Default case: only 1 approval exists, removing it makes MR unapproved
+        it 'creates an unapproval note, triggers unapproved web hook, and sends notification' do
+          expect(service).to receive(:execute_hooks).with(merge_request, 'unapproved')
+          expect(SystemNoteService).to receive(:unapprove_mr)
+          expect(notification_service).to receive_message_chain(:async, :unapprove_mr).with(merge_request, user)
+
+          execute!
+        end
       end
 
       it 'does not trigger a web hook when skip_notification is true' do
