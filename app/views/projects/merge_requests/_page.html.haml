@@ -19,14 +19,14 @@
   - if mr_action == 'diffs' && !@file_by_file_default
     - add_page_startup_api_call @endpoint_diff_batch_url
 
-.merge-request{ data: { mr_action: mr_action, url: merge_request_path(@merge_request, format: :json), project_path: @merge_request.project.full_path, lock_version: @merge_request.lock_version, diffs_batch_cache_key: @diffs_batch_cache_key } }
+.merge-request{ data: { mr_action: mr_action, url: merge_request_path(@merge_request, format: :json), project_path: project_path(@merge_request.project), lock_version: @merge_request.lock_version, diffs_batch_cache_key: @diffs_batch_cache_key } }
   = render "projects/merge_requests/mr_title"
   #js-review-drawer{ data: review_bar_data(@merge_request, current_user) }
   #js-merge-sticky-header{ data: { data: sticky_header_data(@project, @merge_request).to_json } }
   .merge-request-details.issuable-details{ data: { id: @merge_request.project.id } }
     .merge-request-sticky-header.gl-border-b{ class: "!gl-h-auto" }
       = render "projects/merge_requests/mr_box"
-      .merge-request-tabs-container.gl-flex.gl-justify-between.gl-relative{ class: "#{'is-merge-request' if !fluid_layout} #{'js-tabs-affix' unless ENV['RAILS_ENV'] == 'test'}" }
+      .merge-request-tabs-container.gl-flex.gl-justify-between.gl-relative.md:gl-z-1{ class: "#{'is-merge-request' if !fluid_layout} #{'js-tabs-affix' unless ENV['RAILS_ENV'] == 'test'}" }
         %ul.merge-request-tabs.nav-tabs.nav.nav-links.gl-flex.gl-flex-nowrap.gl-m-0.gl-p-0.gl-w-full.lg:gl-w-auto.gl-border-0.gl-h-9
           = render "projects/merge_requests/tabs/tab", class: "notes-tab", testid: "notes-tab" do
             = tab_link_for @merge_request, :show, force_link: @commit.present? do
@@ -110,5 +110,8 @@
   = render "projects/commit/change", type: 'cherry-pick', commit: @merge_request.commit_to_cherry_pick
 
 #js-reviewer-drawer-portal
+
+- if current_user && Feature.enabled?(:mr_experience_survey, current_user)
+  #js-mr-experience-survey{ data: { account_age: current_user.account_age_in_days } }
 
 = render 'shared/web_ide_path'

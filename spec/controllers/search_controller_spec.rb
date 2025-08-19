@@ -38,6 +38,7 @@ RSpec.describe SearchController, feature_category: :global_search do
           expect(payload[:metadata]['meta.search.force_search_results']).to eq('true')
           expect(payload[:metadata]['meta.search.filters.confidential']).to eq('true')
           expect(payload[:metadata]['meta.search.filters.state']).to eq('true')
+          expect(payload[:metadata]['meta.search.project_ids']).to eq(%w[456 789])
           expect(payload[:metadata]['meta.search.type']).to eq('basic')
           expect(payload[:metadata]['meta.search.level']).to eq('global')
           expect(payload[:metadata]['meta.search.filters.language']).to eq(['ruby'])
@@ -46,7 +47,7 @@ RSpec.describe SearchController, feature_category: :global_search do
         end
         params = {
           scope: 'issues', search: 'hello world', group_id: '123', page: '2', project_id: '456', language: ['ruby'],
-          confidential: true, include_archived: true, state: true, force_search_results: true
+          project_ids: %w[456 789], confidential: true, include_archived: true, state: true, force_search_results: true
         }
         get action, params: params
       end
@@ -685,6 +686,7 @@ RSpec.describe SearchController, feature_category: :global_search do
           expect(payload[:metadata]['meta.search.force_search_results']).to eq('true')
           expect(payload[:metadata]['meta.search.filters.confidential']).to eq('true')
           expect(payload[:metadata]['meta.search.filters.state']).to eq('true')
+          expect(payload[:metadata]['meta.search.project_ids']).to eq(%w[456 789])
           expect(payload[:metadata]['meta.search.type']).to eq('basic')
           expect(payload[:metadata]['meta.search.level']).to eq('global')
           expect(payload[:metadata]['meta.search.filters.language']).to eq(['ruby'])
@@ -697,6 +699,7 @@ RSpec.describe SearchController, feature_category: :global_search do
           group_id: '123',
           page: '2',
           project_id: '456',
+          project_ids: %w[456 789],
           confidential: true,
           include_archived: true,
           state: true,

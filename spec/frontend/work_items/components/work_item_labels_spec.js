@@ -6,7 +6,6 @@ import waitForPromises from 'helpers/wait_for_promises';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import { mockTracking } from 'helpers/tracking_helper';
 import { TRACKING_CATEGORY_SHOW } from '~/work_items/constants';
-import { newWorkItemId } from '~/work_items/utils';
 import DropdownContentsCreateView from '~/sidebar/components/labels/labels_select_widget/dropdown_contents_create_view.vue';
 import groupLabelsQuery from '~/sidebar/components/labels/labels_select_widget/graphql/group_labels.query.graphql';
 import projectLabelsQuery from '~/sidebar/components/labels/labels_select_widget/graphql/project_labels.query.graphql';
@@ -27,9 +26,7 @@ import {
 
 Vue.use(VueApollo);
 
-const mockFullPath = 'test-project-path';
-const mockWorkItemId = 'gid://gitlab/WorkItem/1';
-const mockWorkItemType = 'Task';
+const workItemId = 'gid://gitlab/WorkItem/1';
 
 describe('WorkItemLabels component', () => {
   /** @type {import('helpers/vue_test_utils_helper').ExtendedWrapper} */
@@ -72,10 +69,7 @@ describe('WorkItemLabels component', () => {
     workItemQueryHandler = workItemQuerySuccess,
     searchQueryHandler = projectLabelsQueryHandler,
     updateWorkItemMutationHandler = successUpdateWorkItemMutationHandler,
-    fullPath = mockFullPath,
-    workItemId = mockWorkItemId,
     workItemIid = '1',
-    workItemType = mockWorkItemType,
   } = {}) => {
     wrapper = shallowMountExtended(WorkItemLabels, {
       apolloProvider: createMockApollo([
@@ -86,17 +80,17 @@ describe('WorkItemLabels component', () => {
       ]),
       provide: {
         canAdminLabel: true,
-        issuesListPath: `${fullPath}/issues`,
+        issuesListPath: 'test-project-path/issues',
         epicsListPath: 'groups/some-group/-/epics',
-        labelsManagePath: `${fullPath}/labels`,
+        labelsManagePath: 'test-project-path/labels',
       },
       propsData: {
         workItemId,
         workItemIid,
         canUpdate,
         isGroup,
-        fullPath,
-        workItemType,
+        fullPath: 'test-project-path',
+        workItemType: 'Task',
       },
     });
   };
@@ -123,7 +117,7 @@ describe('WorkItemLabels component', () => {
   const getMutationInput = (addLabelIds, removeLabelIds) => {
     return {
       input: {
-        id: mockWorkItemId,
+        id: workItemId,
         labelsWidget: {
           addLabelIds,
           removeLabelIds,
@@ -214,7 +208,7 @@ describe('WorkItemLabels component', () => {
 
     expect(findWorkItemSidebarDropdownWidget().props('listItems')).toHaveLength(result);
     expect(handler).toHaveBeenCalledWith({
-      fullPath: mockFullPath,
+      fullPath: 'test-project-path',
       searchTerm,
     });
     expect(groupLabelsQueryHandler).not.toHaveBeenCalled();
@@ -295,25 +289,6 @@ describe('WorkItemLabels component', () => {
     expect(successRemoveLabelWorkItemMutationHandler).toHaveBeenCalledWith(
       getMutationInput([], [label2Id, label3Id]),
     );
-  });
-
-  it('update labels when labels are removed during create mode', async () => {
-    createComponent({
-      workItemId: newWorkItemId(mockWorkItemType),
-      workItemQueryHandler: workItemQueryWithLabelsHandler,
-      updateWorkItemMutationHandler: successRemoveLabelWorkItemMutationHandler,
-    });
-
-    await waitForPromises();
-
-    findRegularLabel().vm.$emit('close', label1Id);
-
-    await nextTick();
-
-    expect(wrapper.emitted('updateWidgetDraft')).toEqual([
-      [{ labels: [mockLabels[1], mockLabels[2]] }],
-    ]);
-    expect(successRemoveLabelWorkItemMutationHandler).not.toHaveBeenCalled();
   });
 
   it('update labels when labels are added or removed at same time', async () => {
@@ -525,8 +500,8 @@ describe('WorkItemLabels component', () => {
             toggleText: 'No labels',
           });
           expect(findDropdownContentsCreateView().props()).toEqual({
-            attrWorkspacePath: mockFullPath,
-            fullPath: mockFullPath,
+            attrWorkspacePath: 'test-project-path',
+            fullPath: 'test-project-path',
             labelCreateType: 'project',
             searchKey: '',
             workspaceType: 'project',

@@ -128,11 +128,20 @@ export default {
     listStatusIconName() {
       return this.listStatus?.iconName;
     },
+    isIterationList() {
+      return this.listType === ListType.iteration;
+    },
     showListHeaderButton() {
       return !this.disabled && this.listType !== ListType.closed;
     },
+    showMilestoneListDetails() {
+      return this.listType === ListType.milestone && this.list.milestone && this.showListDetails;
+    },
     showAssigneeListDetails() {
       return this.listType === ListType.assignee && this.showListDetails;
+    },
+    showIterationListDetails() {
+      return this.isIterationList && this.showListDetails;
     },
     showListDetails() {
       return !this.list.collapsed || !this.isSwimlanesHeader;
@@ -203,9 +212,6 @@ export default {
         id: this.list.id,
         filters: this.filterParams,
       };
-    },
-    showStatusIcon() {
-      return this.listType === 'status' && (!this.isSwimlanesHeader || !this.list.collapsed);
     },
   },
   apollo: {
@@ -381,7 +387,7 @@ export default {
         />
       </a>
       <gl-icon
-        v-if="showStatusIcon"
+        v-if="listType === 'status'"
         data-testid="status-icon"
         :name="listStatusIconName"
         :size="12"

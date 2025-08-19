@@ -5,7 +5,6 @@ import Vuex from 'vuex';
 import Vue, { nextTick } from 'vue';
 import MockAdapter from 'axios-mock-adapter';
 import VueApollo from 'vue-apollo';
-import VueRouter from 'vue-router';
 import axios from '~/lib/utils/axios_utils';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
@@ -23,7 +22,6 @@ import blobInfoQuery from 'shared_queries/repository/blob_info.query.graphql';
 import projectInfoQuery from 'ee_else_ce/repository/queries/project_info.query.graphql';
 import highlightMixin from '~/repository/mixins/highlight_mixin';
 import getRefMixin from '~/repository/mixins/get_ref';
-import { InternalEvents } from '~/tracking';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import CodeIntelligence from '~/code_navigation/components/app.vue';
 import * as urlUtility from '~/lib/utils/url_utility';
@@ -33,7 +31,6 @@ import { HTTP_STATUS_INTERNAL_SERVER_ERROR, HTTP_STATUS_OK } from '~/lib/utils/h
 import LineHighlighter from '~/blob/line_highlighter';
 import { LEGACY_FILE_TYPES } from '~/repository/constants';
 import { SIMPLE_BLOB_VIEWER, RICH_BLOB_VIEWER } from '~/blob/components/constants';
-import eventHub from '~/notes/event_hub';
 import {
   simpleViewerMock,
   richViewerMock,
@@ -44,7 +41,7 @@ import {
   projectMock,
   getProjectMockWithOverrides,
 } from 'ee_else_ce_jest/repository/mock_data';
-import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
+import { mockTracking } from 'helpers/tracking_helper';
 
 jest.mock('~/repository/components/blob_viewers');
 jest.mock('~/lib/utils/url_utility');
@@ -55,36 +52,25 @@ jest.mock('~/alert');
 let wrapper;
 let blobInfoMockResolver;
 let projectInfoMockResolver;
-let router;
-let mockRouterPush;
+let trackingSpy;
 
 Vue.use(Vuex);
-
-const { bindInternalEventDocument } = useMockInternalEventsTracking();
 
 const mockAxios = new MockAdapter(axios);
 
 const createMockStore = () =>
   new Vuex.Store({ actions: { fetchData: jest.fn, setInitialData: jest.fn() } });
 
+const mockRouterPush = jest.fn();
+const mockRouter = {
+  push: mockRouterPush,
+};
 const highlightWorker = { postMessage: jest.fn() };
 
 const legacyViewerUrl = '/some_file.js?format=json&viewer=simple';
 
-const createComponent = async (mockData = {}, mountFn = shallowMount) => {
+const createComponent = async (mockData = {}, mountFn = shallowMount, mockRoute = {}) => {
   Vue.use(VueApollo);
-  Vue.use(VueRouter);
-
-  router = new VueRouter({
-    routes: [
-      { path: '/', name: 'root', component: { template: '<div/>' } },
-      { path: '/mock_path', name: 'mock_path', component: { template: '<div/>' } },
-    ],
-    mode: 'history',
-  });
-
-  mockRouterPush = jest.fn();
-  router.push = mockRouterPush;
 
   const {
     blob = simpleViewerMock,
@@ -136,16 +122,20 @@ const createComponent = async (mockData = {}, mountFn = shallowMount) => {
       store: createMockStore(),
       apolloProvider: fakeApollo,
       propsData: propsMock,
-      mixins: [getRefMixin, highlightMixin, glFeatureFlagMixin(), InternalEvents.mixin()],
+      mixins: [getRefMixin, highlightMixin, glFeatureFlagMixin()],
+      mocks: {
+        $route: mockRoute,
+        $router: mockRouter,
+      },
       provide: {
         targetBranch: 'test',
         originalBranch: 'default-ref',
         glFeatures: { inlineBlame: true },
         ...inject,
       },
-      router,
     }),
   );
+  trackingSpy = mockTracking(undefined, wrapper.element, jest.spyOn);
 
   await waitForPromises();
 };
@@ -185,6 +175,7 @@ describe('Blob content viewer component', () => {
       expect(findBlobHeader().props('hideViewerSwitcher')).toEqual(false);
       expect(findBlobHeader().props('blob')).toEqual(simpleViewerMock);
       expect(findBlobHeader().props('showBlameToggle')).toEqual(true);
+      expect(findBlobHeader().props('projectId')).toEqual(projectMock.id);
       expect(mockRouterPush).not.toHaveBeenCalled();
     });
 
@@ -206,34 +197,12 @@ describe('Blob content viewer component', () => {
 
         await triggerBlame();
 
-        expect(mockRouterPush).toHaveBeenCalledWith({ path: '/', query: { blame: '1' } });
+        expect(mockRouterPush).toHaveBeenCalledWith({ query: { blame: '1' } });
         expect(findSourceViewer().props('showBlame')).toBe(true);
 
         await triggerBlame();
 
-        expect(findSourceViewer().props('showBlame')).toBe(false);
-      });
-
-      it('hides the blame when route changes', async () => {
-        loadViewer.mockReturnValueOnce(SourceViewer);
-        await createComponent({ blob: simpleViewerMock });
-        await triggerBlame(); // First open blame
-
-        await router.replace({ path: '/mock_path', query: { blame: '0' } }); // Close it via param
-        expect(findSourceViewer().props('showBlame')).toBe(false);
-
-        await router.replace({ path: '/mock_path', query: { blame: '1' } }); // Open it via param
-        expect(findSourceViewer().props('showBlame')).toBe(true);
-      });
-
-      it('hides the blame whenever the viewer changes', async () => {
-        loadViewer.mockReturnValueOnce(SourceViewer);
-        await createComponent({ blob: simpleViewerMock });
-        await triggerBlame(); // First open blame
-
-        findBlobHeader().vm.$emit('viewer-changed', SIMPLE_BLOB_VIEWER);
-        await nextTick();
-
+        expect(mockRouterPush).toHaveBeenCalledWith({ query: { blame: '0' } });
         expect(findSourceViewer().props('showBlame')).toBe(false);
       });
 
@@ -308,28 +277,6 @@ describe('Blob content viewer component', () => {
         },
       );
 
-      describe('code navigation', () => {
-        const setup = async (viewer, viewerType) => {
-          jest.spyOn(eventHub, '$emit').mockImplementation();
-          mockAxios
-            .onGet(`/some_file.js?format=json&viewer=${viewerType}`)
-            .replyOnce(HTTP_STATUS_OK, 'test');
-          await createComponent({ blob: viewer });
-        };
-
-        it('emits showBlobInteractionZones for text files', async () => {
-          await setup(simpleViewerMock, 'simple');
-
-          expect(eventHub.$emit).toHaveBeenCalledWith('showBlobInteractionZones', 'some_file.js');
-        });
-
-        it('does not emit showBlobInteractionZones non-text files', async () => {
-          await setup(richViewerMock, 'rich');
-
-          expect(eventHub.$emit).not.toHaveBeenCalled();
-        });
-      });
-
       it('loads the LineHighlighter', async () => {
         mockAxios.onGet(legacyViewerUrl).replyOnce(HTTP_STATUS_OK, 'test');
         await createComponent({ blob: { ...simpleViewerMock, fileType } });
@@ -387,8 +334,7 @@ describe('Blob content viewer component', () => {
     });
 
     it('updates viewer type when viewer changed is clicked', async () => {
-      await createComponent({ blob: richViewerMock });
-      await router.replace('/mock_path');
+      await createComponent({ blob: richViewerMock }, shallowMount, { path: '/mock_path' });
 
       expect(findBlobContent().props('activeViewer')).toEqual(
         expect.objectContaining({
@@ -490,15 +436,10 @@ describe('Blob content viewer component', () => {
         });
 
         if (tooLarge) {
-          const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
-          expect(trackEventSpy).toHaveBeenCalledWith(
-            'repository_file_size_limit_exceeded',
-            {
-              label: language,
-              property: String(size),
-            },
-            undefined,
-          );
+          expect(trackingSpy).toHaveBeenCalledWith(undefined, 'view_source', {
+            label: 'repository_file_size_limit_exceeded',
+            property: { label: language, property: size },
+          });
         }
 
         await waitForPromises();
@@ -615,8 +556,10 @@ describe('Blob content viewer component', () => {
         await createComponent(
           { blob: hasRichViewer ? richViewerMock : simpleViewerMock },
           shallowMount,
+          { query: { plain } },
         );
-        await router.replace(`?plain=${plain}`);
+
+        await nextTick();
 
         expect(findBlobContent().props('activeViewer')).toEqual(
           expect.objectContaining({

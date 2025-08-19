@@ -47,7 +47,7 @@ For more information on troubleshooting GitLab Duo, see:
 We provide two debugging scripts to help administrators verify their self-hosted model configuration.
 
 1. Debug the GitLab to AI gateway connection. From your GitLab instance, run the
-   [Rake task](../../administration/raketasks/_index.md):
+   [Rake task](../../raketasks/_index.md):
 
    ```shell
    gitlab-rake "gitlab:duo:verify_self_hosted_setup[<username>]"
@@ -73,15 +73,15 @@ We provide two debugging scripts to help administrators verify their self-hosted
      poetry run troubleshoot [options]
      ```
 
-     The `troubleshoot` command supports the following options:
+      The `troubleshoot` command supports the following options:
 
-     | Option               | Default          | Example                                                       | Description |
-     |----------------------|------------------|---------------------------------------------------------------|-------------|
-     | `--endpoint`         | `localhost:5052` | `--endpoint=localhost:5052`                                   | AI Gateway endpoint |
-     | `--model-family`     | -                | `--model-family=mistral`                                      | Model family to test. Possible values are `mistral`, `mixtral`, `gpt`, or `claude_3` |
-     | `--model-endpoint`   | -                | `--model-endpoint=http://localhost:4000/v1`                   | Model endpoint. For models hosted on vLLM, add the `/v1` suffix. |
-     | `--model-identifier` | -                | `--model-identifier=custom_openai/Mixtral-8x7B-Instruct-v0.1` | Model identifier. |
-     | `--api-key`          | -                | `--api-key=your-api-key`                                      | Model API key. |
+      | Option | Description | Default | Example |
+      |--------|-------------|---------|---------|
+      | `--endpoint` | AI Gateway endpoint | `localhost:5052` | `--endpoint=localhost:5052` |
+      | `--model-family` | Model family to test. Possible values are `mistral`, `mixtral`, `gpt`, or `claude_3` | - | `--model-family=mistral` |
+      | `--model-endpoint` | Model endpoint. For models hosted on vLLM, add the `/v1` suffix. | - | `--model-endpoint=http://localhost:4000/v1` |
+      | `--model-identifier` | Model identifier. | - | `--model-identifier=custom_openai/Mixtral-8x7B-Instruct-v0.1` |
+      | `--api-key` | Model API key. | - | `--api-key=your-api-key` |
 
      **Examples**:
 
@@ -118,7 +118,7 @@ raise an issue on the issue tracker.
 
 ## GitLab Duo health check is not working
 
-When you [run a health check for GitLab Duo](../../administration/gitlab_duo/setup.md#run-a-health-check-for-gitlab-duo), you might get an error like a `401 response from the AI gateway`.
+When you [run a health check for GitLab Duo](../../user/gitlab_duo/setup.md#run-a-health-check-for-gitlab-duo), you might get an error like a `401 response from the AI gateway`.
 
 To resolve, first check if GitLab Duo features are functioning correctly. For example, send a message to Duo Chat.
 
@@ -500,7 +500,7 @@ If a feature is not working or a feature button (for example, **`/troubleshoot`*
 
    Then restart GitLab and check if the feature becomes accessible.
 
-   **Important**: After troubleshooting, restart GitLab **without** this flag set.
+   > **Important**: After troubleshooting, restart GitLab **without** this flag set.
 
    {{< alert type="warning" >}}
 
@@ -515,4 +515,3 @@ If a feature is not working or a feature button (for example, **`/troubleshoot`*
 ## Related topics
 
 - [GitLab Duo troubleshooting](../../user/gitlab_duo_chat/troubleshooting.md)
-- [Support Engineer Playbook and Common Issues](support_engineer_playbook.md)

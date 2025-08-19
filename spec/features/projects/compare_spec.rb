@@ -3,14 +3,11 @@
 require "spec_helper"
 
 RSpec.describe "Compare", :js, feature_category: :source_code_management do
-  let_it_be(:user)    { create(:user) }
-  let_it_be(:project) { create(:project, :repository) }
-
-  before_all do
-    project.add_maintainer(user)
-  end
+  let(:user)    { create(:user) }
+  let(:project) { create(:project, :repository) }
 
   before do
+    project.add_maintainer(user)
     sign_in user
   end
 
@@ -57,6 +54,25 @@ RSpec.describe "Compare", :js, feature_category: :source_code_management do
       it_behaves_like 'compares branches'
     end
 
+    it 'renders additions info when click unfold diff' do
+      visit project_compare_index_path(project)
+
+      select_using_dropdown('from', RepoHelpers.sample_commit.parent_id, commit: true)
+      select_using_dropdown('to', RepoHelpers.sample_commit.id, commit: true)
+
+      click_button 'Compare'
+      expect(page).to have_content 'Commits on Source 1'
+      expect(page).to have_content "Showing 2 changed files"
+
+      diff = first('.js-unfold')
+      diff.click
+      wait_for_requests
+
+      page.within diff.query_scope do
+        expect(first('.new_line').text).not_to have_content "..."
+      end
+    end
+
     context 'when project have an open merge request' do
       let!(:merge_request) do
         create(
@@ -69,7 +85,7 @@ RSpec.describe "Compare", :js, feature_category: :source_code_management do
         )
       end
 
-      it 'compares branches' do
+      it 'compares branches', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/547867' do
         visit project_compare_index_path(project)
 
         select_using_dropdown('from', 'master')
@@ -78,6 +94,7 @@ RSpec.describe "Compare", :js, feature_category: :source_code_management do
         click_button 'Compare'
 
         expect(page).to have_content 'Commits on Source 1'
+        expect(page).to have_content 'Showing 1 changed file with 5 additions and 0 deletions'
         expect(page).to have_link 'View open merge request', href: project_merge_request_path(project, merge_request)
         expect(page).not_to have_link 'Create merge request'
       end
@@ -93,75 +110,50 @@ RSpec.describe "Compare", :js, feature_category: :source_code_management do
       expect(find(".js-compare-from-dropdown .gl-new-dropdown-contents")).to have_selector('li.gl-new-dropdown-item', count: 1)
     end
 
-    context 'with legacy diffs' do
+    context 'when commit has overflow', :js do
+      it 'displays warning' do
+        visit project_compare_index_path(project, from: "feature", to: "master")
+
+        allow(Commit).to receive(:max_diff_options).and_return(max_files: 3)
+        allow_next_instance_of(DiffHelper) do |instance|
+          allow(instance).to receive(:render_overflow_warning?).and_return(true)
+        end
+
+        click_button('Compare')
+
+        within_testid('too-many-changes-alert') do
+          expect(page).to have_text("Some changes are not shown. For a faster browsing experience, only 3 of 3+ files are shown.")
+          expect(page).not_to have_link("Plain diff")
+          expect(page).not_to have_link("Patches")
+        end
+      end
+    end
+
+    context "pagination" do
       before do
-        stub_feature_flags(rapid_diffs_on_compare_show: false)
+        stub_const("Projects::CompareController::COMMIT_DIFFS_PER_PAGE", 1)
       end
 
-      it 'renders additions info when click unfold diff' do
-        visit project_compare_index_path(project)
+      it "shows an adjusted count for changed files on this page" do
+        visit project_compare_index_path(project, from: "feature", to: "master")
 
-        select_using_dropdown('from', RepoHelpers.sample_commit.parent_id, commit: true)
-        select_using_dropdown('to', RepoHelpers.sample_commit.id, commit: true)
+        click_button('Compare')
 
-        click_button 'Compare'
-        expect(page).to have_content 'Commits on Source 1'
-        expect(page).to have_content "Showing 2 changed files"
-
-        diff = first('.js-unfold')
-        diff.click
-        wait_for_requests
-
-        page.within diff.query_scope do
-          expect(first('.new_line').text).not_to have_content "..."
-        end
+        expect(page).to have_content("Showing 1 changed file")
       end
 
-      context 'when commit has overflow', :js do
-        it 'displays warning' do
-          visit project_compare_index_path(project, from: "feature", to: "master")
+      it "shows commits list only on the first page" do
+        visit project_compare_index_path(project, from: "feature", to: "master")
+        click_button('Compare')
 
-          allow(Commit).to receive(:max_diff_options).and_return(max_files: 3)
-          allow_next_instance_of(DiffHelper) do |instance|
-            allow(instance).to receive(:render_overflow_warning?).and_return(true)
-          end
+        expect(page).to have_content 'Commits on Source 29'
 
-          click_button('Compare')
-
-          within_testid('too-many-changes-alert') do
-            expect(page).to have_text("Some changes are not shown. For a faster browsing experience, only 3 of 3+ files are shown.")
-            expect(page).not_to have_link("Plain diff")
-            expect(page).not_to have_link("Patches")
-          end
-        end
-      end
-
-      context "pagination" do
-        before do
-          stub_const("Projects::CompareController::COMMIT_DIFFS_PER_PAGE", 1)
+        # go to the second page
+        within(".files .gl-pagination") do
+          click_on("2")
         end
 
-        it "shows an adjusted count for changed files on this page" do
-          visit project_compare_index_path(project, from: "feature", to: "master")
-
-          click_button('Compare')
-
-          expect(page).to have_content("Showing 1 changed file")
-        end
-
-        it "shows commits list only on the first page" do
-          visit project_compare_index_path(project, from: "feature", to: "master")
-          click_button('Compare')
-
-          expect(page).to have_content 'Commits on Source 29'
-
-          # go to the second page
-          within(".files .gl-pagination") do
-            click_on("2")
-          end
-
-          expect(page).not_to have_content 'Commits on Source 29'
-        end
+        expect(page).not_to have_content 'Commits on Source 29'
       end
     end
 
@@ -172,7 +164,7 @@ RSpec.describe "Compare", :js, feature_category: :source_code_management do
       let(:diffs) { compare.diffs }
 
       before do
-        visit project_compare_path(project, from: from, to: to)
+        visit project_compare_path(project, from: from, to: to, rapid_diffs: true)
 
         wait_for_requests
       end
@@ -210,7 +202,6 @@ RSpec.describe "Compare", :js, feature_category: :source_code_management do
     dropdown.fill_in("Filter by Git revision", with: selection)
 
     wait_for_requests
-    sleep 0.3 # Allow Vue component to render search results
 
     if commit
       # wait for searching for commits to finish

@@ -16,7 +16,6 @@ RSpec.describe "User creates issue", :js, feature_category: :team_planning do
     stub_feature_flags(work_item_planning_view: false)
     stub_feature_flags(work_item_view_for_issues: true)
     stub_feature_flags(work_items_alpha: false)
-    stub_feature_flags(work_items_project_issues_list: false)
   end
 
   context "when unauthenticated" do
@@ -217,7 +216,6 @@ RSpec.describe "User creates issue", :js, feature_category: :team_planning do
         fill_in 'Title', with: issue.title
 
         expect(page).to have_text('Similar items')
-
         expect(page).to have_css('.suggestion-item', text: issue.title, count: 1)
       end
     end
@@ -287,8 +285,6 @@ RSpec.describe "User creates issue", :js, feature_category: :team_planning do
     before do
       sign_in(user)
       visit(new_project_issue_path(project))
-
-      wait_for_all_requests
     end
 
     it_behaves_like 'rich text editor - autocomplete'
@@ -298,8 +294,6 @@ RSpec.describe "User creates issue", :js, feature_category: :team_planning do
     it_behaves_like 'rich text editor - links'
     it_behaves_like 'rich text editor - media'
     it_behaves_like 'rich text editor - selection'
-
-    it_behaves_like 'embedded views (GLQL)'
   end
 
   context "when signed in as user with special characters in their name" do

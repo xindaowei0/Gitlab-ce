@@ -19,7 +19,7 @@ describe('~/ide/lib/gitlab_web_ide/get_base_config', () => {
   stubCrypto();
 
   beforeEach(() => {
-    getGitLabUrl.mockReturnValue(GITLAB_URL);
+    getGitLabUrl.mockReturnValueOnce(GITLAB_URL);
 
     process.env.GITLAB_WEB_IDE_PUBLIC_PATH = TEST_GITLAB_WEB_IDE_PUBLIC_PATH;
     window.gon.relative_url_root = '';
@@ -43,6 +43,7 @@ describe('~/ide/lib/gitlab_web_ide/get_base_config', () => {
       it('return workbenchConfiguration based on gitlabUrl', () => {
         expect(getGitLabUrl).toHaveBeenCalledWith(TEST_GITLAB_WEB_IDE_PUBLIC_PATH);
         expect(config).toEqual({
+          featureFlags: { crossOriginExtensionHost: false },
           crossOriginExtensionHost: false,
           workbenchBaseUrl: GITLAB_URL,
         });
@@ -61,10 +62,10 @@ describe('~/ide/lib/gitlab_web_ide/get_base_config', () => {
           el: document.body,
           config: {
             workbenchBaseUrl: `https://workbench-82f9aaae2ef4f6ffb993ca55c2a2eb.cdn.web-ide.gitlab-static.net/gitlab-web-ide-vscode-workbench-${packageJSON.version}`,
-            gitlabUrl: 'https://gitlab.example.com',
           },
         });
         expect(config).toEqual({
+          featureFlags: { crossOriginExtensionHost: true },
           crossOriginExtensionHost: true,
           workbenchBaseUrl: `https://workbench-82f9aaae2ef4f6ffb993ca55c2a2eb.cdn.web-ide.gitlab-static.net/gitlab-web-ide-vscode-workbench-${packageJSON.version}`,
           extensionsHostBaseUrl: `https://{{uuid}}.cdn.web-ide.gitlab-static.net/gitlab-web-ide-vscode-workbench-${packageJSON.version}/vscode`,
@@ -84,11 +85,11 @@ describe('~/ide/lib/gitlab_web_ide/get_base_config', () => {
           el: document.body,
           config: {
             workbenchBaseUrl: `https://workbench-82f9aaae2ef4f6ffb993ca55c2a2eb.cdn.web-ide.gitlab-static.net/gitlab-web-ide-vscode-workbench-${packageJSON.version}`,
-            gitlabUrl: 'https://gitlab.example.com',
           },
         });
         expect(getGitLabUrl).toHaveBeenCalledWith(TEST_GITLAB_WEB_IDE_PUBLIC_PATH);
         expect(result).toEqual({
+          featureFlags: { crossOriginExtensionHost: false },
           crossOriginExtensionHost: false,
           workbenchBaseUrl: GITLAB_URL,
         });

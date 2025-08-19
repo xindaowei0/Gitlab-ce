@@ -36,16 +36,33 @@ to search for code in all GitLab or in a specific project.
 Exact code search is powered by [Zoekt](https://github.com/sourcegraph/zoekt)
 and is used by default in groups where the feature is enabled.
 
+## Enable exact code search
+
+- For [GitLab.com](../../subscriptions/gitlab_com/_index.md),
+  exact code search is enabled in paid subscriptions.
+- For [GitLab Self-Managed](../../subscriptions/self_managed/_index.md), an administrator must
+  [install Zoekt](../../integration/exact_code_search/zoekt.md#install-zoekt) and
+  [enable exact code search](../../integration/exact_code_search/zoekt.md#enable-exact-code-search).
+
+In user preferences, you can [disable exact code search](../profile/preferences.md#disable-exact-code-search)
+to use [advanced search](advanced_search.md) instead.
+
+## Available scopes
+
+Scopes describe the type of data you're searching.
+The following scopes are available for exact code search:
+
+| Scope | Global <sup>1</sup>                | Group                                       | Project |
+|-------|:----------------------------------:|:-------------------------------------------:|:-------:|
+| Code  | {{< icon name="dash-circle" >}} No | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes |
+
+**Footnotes**:
+
+1. An administrator can [disable global search scopes](_index.md#disable-global-search-scopes).
+   On GitLab Self-Managed, an administrator can enable global search
+   with the [`zoekt_cross_namespace_search`](exact_code_search.md#global-code-search) feature flag.
+
 ## Use exact code search
-
-Prerequisites:
-
-- Exact code search must be enabled:
-  - For [GitLab.com](../../subscriptions/gitlab_com/_index.md),
-    exact code search is enabled by default in paid subscriptions.
-  - For [GitLab Self-Managed](../../subscriptions/self_managed/_index.md), an administrator must
-    [install Zoekt](../../integration/exact_code_search/zoekt.md#install-zoekt) and
-    [enable exact code search](../../integration/exact_code_search/zoekt.md#enable-exact-code-search).
 
 To use exact code search:
 
@@ -55,34 +72,28 @@ To use exact code search:
 
 You can also use exact code search in a project or group.
 
-## Available scopes
-
-Scopes describe the type of data you're searching.
-The following scopes are available for exact code search:
-
-| Scope | Global <sup>1</sup> <sup>2</sup>   | Group                                       | Project |
-|-------|:----------------------------------:|:-------------------------------------------:|:-------:|
-| Code  | {{< icon name="dash-circle" >}} No | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes |
-
-**Footnotes**:
-
-1. An administrator can [disable global search scopes](_index.md#disable-global-search-scopes).
-   On GitLab Self-Managed, an administrator can enable global search
-   with the [`zoekt_cross_namespace_search`](exact_code_search.md#global-code-search) feature flag.
-1. On GitLab.com, global search is not enabled.
-
 ## Zoekt search API
 
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/143666) in GitLab 16.9 [with a flag](../../administration/feature_flags/_index.md) named `zoekt_search_api`. Enabled by default.
-- [Generally available](https://gitlab.com/gitlab-com/gl-infra/production/-/issues/17522) in GitLab 18.4. Feature flag `zoekt_search_api` removed.
 
 {{< /history >}}
+
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is available for testing, but not ready for production use.
+
+{{< /alert >}}
 
 With the Zoekt search API, you can use the [search API](../../api/search.md) for exact code search.
 If you want to use [advanced search](advanced_search.md) or basic search instead, see
 [specify a search type](_index.md#specify-a-search-type).
+
+By default, the Zoekt search API is disabled on GitLab.com to avoid breaking changes.
+To request access to this feature, contact GitLab.
 
 ## Global code search
 

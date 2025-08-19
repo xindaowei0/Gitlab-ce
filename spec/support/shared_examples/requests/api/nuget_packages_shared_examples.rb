@@ -704,10 +704,6 @@ RSpec.shared_examples 'nuget authorize upload endpoint' do
 
   it_behaves_like 'deploy token for package uploads'
 
-  it_behaves_like 'updating personal access token last used' do
-    let(:headers) { basic_auth_header(user.username, personal_access_token.token) }
-  end
-
   it_behaves_like 'job token for package uploads', authorize_endpoint: true do
     let_it_be(:job) { create(:ci_build, :running, user: user, project: project) }
   end
@@ -814,10 +810,6 @@ RSpec.shared_examples 'nuget upload endpoint' do |symbol_package: false|
 
   it_behaves_like 'deploy token for package uploads'
 
-  it_behaves_like 'updating personal access token last used' do
-    let(:headers) { basic_auth_header(user.username, personal_access_token.token) }
-  end
-
   it_behaves_like 'job token for package uploads' do
     let_it_be(:job) { create(:ci_build, :running, user: user, project: project) }
   end
@@ -906,6 +898,14 @@ RSpec.shared_examples 'nuget upload endpoint' do |symbol_package: false|
         subject
 
         expect(json_response).to include 'message' => '403 Forbidden - Package protected.'
+      end
+
+      context 'when feature flag :packages_protected_packages_nuget is disabled' do
+        before do
+          stub_feature_flags(packages_protected_packages_nuget: false)
+        end
+
+        it_behaves_like 'successful nuget upload'
       end
     end
 

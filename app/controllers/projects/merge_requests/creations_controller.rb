@@ -12,8 +12,6 @@ class Projects::MergeRequests::CreationsController < Projects::MergeRequests::Ap
   before_action :apply_diff_view_cookie!, only: [:diffs, :diff_for_path]
   before_action :build_merge_request, except: [:create]
 
-  feature_category :continuous_integration, [:pipelines]
-
   urgency :low, [
     :new,
     :create,
@@ -31,7 +29,10 @@ class Projects::MergeRequests::CreationsController < Projects::MergeRequests::Ap
 
   def new
     define_new_vars
+    return unless rapid_diffs?
 
+    # load 'rapid_diffs' javascript entrypoint instead of 'new'
+    @js_action_name = 'rapid_diffs'
     @rapid_diffs_presenter = ::RapidDiffs::MergeRequestCreationPresenter.new(
       @merge_request,
       project,
@@ -39,6 +40,7 @@ class Projects::MergeRequests::CreationsController < Projects::MergeRequests::Ap
       diff_options,
       { merge_request: merge_request_params }
     )
+    render action: :rapid_diffs
   end
 
   def create
@@ -151,6 +153,16 @@ class Projects::MergeRequests::CreationsController < Projects::MergeRequests::Ap
     @labels = LabelsFinder.new(current_user, project_id: @project.id).execute
 
     set_pipeline_variables
+  end
+
+  def rapid_diffs?
+    ::Feature.enabled?(:rapid_diffs, current_user, type: :beta) &&
+      ::Feature.enabled?(:rapid_diffs_on_mr_creation, current_user, type: :beta) &&
+      !rapid_diffs_disabled?
+  end
+
+  def rapid_diffs_disabled?
+    ::Feature.enabled?(:rapid_diffs_debug, current_user, type: :ops) && params[:rapid_diffs_disabled] == 'true'
   end
 
   # rubocop: disable CodeReuse/ActiveRecord

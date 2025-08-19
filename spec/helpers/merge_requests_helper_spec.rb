@@ -42,10 +42,10 @@ RSpec.describe MergeRequestsHelper, feature_category: :code_review_workflow do
       let(:project) { create(:project) }
       let(:forked_project) { fork_project(project) }
       let(:merge_request) { create(:merge_request, source_project: forked_project, target_project: project) }
+      subject { format_mr_branch_names(merge_request) }
+
       let(:source_title) { "#{forked_project.full_path}:#{merge_request.source_branch}" }
       let(:target_title) { "#{project.full_path}:#{merge_request.target_branch}" }
-
-      subject { format_mr_branch_names(merge_request) }
 
       it { is_expected.to eq([source_title, target_title]) }
     end
@@ -211,14 +211,13 @@ RSpec.describe MergeRequestsHelper, feature_category: :code_review_workflow do
 
   describe '#sticky_header_data' do
     let_it_be(:project) { create(:project) }
-    let_it_be(:draft_merge_request) { create(:merge_request, :opened, :draft_merge_request) }
-    let(:imported_merge_request) do
+    let(:merge_request) do
       create(:merge_request, source_project: project, target_project: project, imported_from: imported_from)
     end
 
-    context 'when the merge request is not imported' do
-      subject { sticky_header_data(project, imported_merge_request) }
+    subject { sticky_header_data(project, merge_request) }
 
+    context 'when the merge request is not imported' do
       let(:imported_from) { :none }
 
       it 'returns data with imported set as false' do
@@ -227,20 +226,10 @@ RSpec.describe MergeRequestsHelper, feature_category: :code_review_workflow do
     end
 
     context 'when the merge request is imported' do
-      subject { sticky_header_data(project, imported_merge_request) }
-
       let(:imported_from) { :gitlab_migration }
 
       it 'returns data with imported set as true' do
         expect(subject[:imported]).to eq('true')
-      end
-    end
-
-    context 'when the merge request isDraft' do
-      subject { sticky_header_data(project, draft_merge_request) }
-
-      it 'returns data with is_draft set as true' do
-        expect(subject[:isDraft]).to eq('true')
       end
     end
   end
@@ -406,7 +395,7 @@ RSpec.describe MergeRequestsHelper, feature_category: :code_review_workflow do
 
     it 'returns the correct data' do
       expected_data = {
-        namespace_id: group.id,
+        group_id: group.id,
         full_path: group.full_path,
         show_new_resource_dropdown: "false",
         autocomplete_award_emojis_path: autocomplete_award_emojis_path,

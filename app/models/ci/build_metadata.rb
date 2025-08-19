@@ -27,6 +27,7 @@ module Ci
     validates :build, presence: true
     validates :id_tokens, json_schema: { filename: 'build_metadata_id_tokens' }
     validates :secrets, json_schema: { filename: 'build_metadata_secrets' }
+    validate :validate_config_options_schema, if: :ci_validate_config_options_enabled?
 
     attribute :config_options, ::Gitlab::Database::Type::SymbolizedJsonb.new
     attribute :config_variables, ::Gitlab::Database::Type::SymbolizedJsonb.new
@@ -39,6 +40,7 @@ module Ci
     end
 
     scope :with_interruptible, -> { where(interruptible: true) }
+    scope :with_exposed_artifacts, -> { where(has_exposed_artifacts: true) }
 
     enum :timeout_source, {
       unknown_timeout_source: 1,
@@ -64,6 +66,46 @@ module Ci
 
     def set_build_project
       self.project_id ||= build.project_id
+    end
+
+    def ci_validate_config_options_enabled?
+      Feature.enabled?(:ci_validate_config_options, project, type: :gitlab_com_derisk)
+    end
+
+    def validate_config_options_schema
+      return unless ci_validate_config_options_enabled?
+
+      validator = JsonSchemaValidator.new({
+        filename: 'build_metadata_config_options',
+        attributes: [:config_options]
+      })
+
+      validator.validate_each(self, :config_options, config_options)
+
+      return if errors[:config_options].empty?
+
+      Gitlab::AppJsonLogger.warn(
+        class: self.class.name,
+        message: 'Invalid config_options schema detected',
+        build_metadata_id: id,
+        project_id: project_id,
+        schema_errors: errors[:config_options],
+        feature_flag: 'ci_validate_config_options',
+        feature_flag_enabled: true
+      )
+
+      if Rails.env.development?
+
+        Gitlab::ErrorTracking.track_and_raise_for_dev_exception(
+          StandardError.new('ConfigOptions schema validation failed'),
+          build_metadata_id: id,
+          project_id: project_id,
+          schema_errors: errors[:config_options],
+          feature_flag: 'ci_validate_config_options'
+        )
+      else
+        errors.delete(:config_options)
+      end
     end
   end
 end

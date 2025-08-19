@@ -1,7 +1,6 @@
 <script>
 import { GlLoadingIcon, GlButton } from '@gitlab/ui';
 import { uniqueId } from 'lodash';
-import { computed } from 'vue';
 import { logError } from '~/lib/logger';
 import { captureException } from '~/sentry/sentry_browser_wrapper';
 import BlobContent from '~/blob/components/blob_content.vue';
@@ -99,7 +98,7 @@ export default {
         if (this.isTooLarge) {
           this.trackEvent(EVENT_FILE_SIZE_LIMIT_EXCEEDED, {
             label: this.blobInfo.language,
-            property: String(this.blobInfo.size),
+            property: this.blobInfo.size,
           });
         }
 
@@ -119,7 +118,7 @@ export default {
     },
   },
   provide() {
-    return { blobHash: uniqueId(), currentRef: computed(() => this.currentRef) };
+    return { blobHash: uniqueId(), currentRef: this.currentRef };
   },
   props: {
     path: {
@@ -273,11 +272,6 @@ export default {
         this.switchViewer(useSimpleViewer ? SIMPLE_BLOB_VIEWER : RICH_BLOB_VIEWER);
       },
     },
-    $route({ query }) {
-      if (!this.glFeatures.inlineBlame) return;
-      if (query?.blame === '1') this.setShowBlame(true);
-      else this.setShowBlame(false); // Always hide blame panel by default
-    },
   },
   methods: {
     onError() {
@@ -319,9 +313,7 @@ export default {
 
           await this.$nextTick();
           handleLocationHash(); // Ensures that we scroll to the hash when async content is loaded
-          if (type === SIMPLE_BLOB_VIEWER) {
-            eventHub.$emit('showBlobInteractionZones', this.blobInfo.path);
-          }
+          eventHub.$emit('showBlobInteractionZones', this.blobInfo.path);
         })
         .catch(() => this.displayError())
         .finally(() => {
@@ -339,7 +331,6 @@ export default {
       }
     },
     handleViewerChanged(newViewer) {
-      this.setShowBlame(false);
       this.switchViewer(newViewer);
       const plain = newViewer === SIMPLE_BLOB_VIEWER ? '1' : '0';
       if (this.$route?.query?.plain === plain) return;
@@ -376,16 +367,13 @@ export default {
       if (this.$route?.query?.plain === '0') {
         // If the user is not viewing plain code and clicks the blame button, we always want to show blame info
         // For instance, when viewing the rendered version of a Markdown file
-        this.setShowBlame(true);
+        this.showBlame = true;
       } else {
-        this.setShowBlame(!this.showBlame);
+        this.showBlame = !this.showBlame;
       }
-    },
-    setShowBlame(showBlame) {
-      this.showBlame = showBlame;
-      const blame = showBlame === true ? '1' : '0';
-      const routerBlameState = this.$route?.query?.blame;
-      if (routerBlameState === blame || (!showBlame && !routerBlameState)) return; // If blame state is the same as requested, ignore
+
+      const blame = this.showBlame === true ? '1' : '0';
+      if (this.$route?.query?.blame === blame) return;
       this.$router.push({ path: this.$route.path, query: { ...this.$route.query, blame } });
     },
   },

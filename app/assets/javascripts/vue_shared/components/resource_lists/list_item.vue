@@ -35,7 +35,7 @@ export default {
       type: Object,
       required: true,
       validator(resource) {
-        const requiredKeys = ['id', 'avatarUrl', 'avatarLabel', 'relativeWebUrl'];
+        const requiredKeys = ['id', 'avatarUrl', 'avatarLabel', 'webUrl'];
 
         return requiredKeys.every((key) => Object.prototype.hasOwnProperty.call(resource, key));
       },
@@ -78,7 +78,7 @@ export default {
   },
   computed: {
     avatarLabelLink() {
-      return this.resource.avatarLabelLink || this.resource.relativeWebUrl;
+      return this.resource.avatarLabelLink || this.resource.webUrl;
     },
     statsPadding() {
       return this.showIcon ? 'gl-pl-11' : 'gl-pl-8';
@@ -117,7 +117,7 @@ export default {
             :src="resource.avatarUrl"
             shape="rect"
             :size="32"
-            @label-link-click="(event) => $emit('click-avatar', event)"
+            @label-link-click="$emit('click-avatar')"
           >
             <template #meta>
               <div class="gl-px-1">
@@ -127,7 +127,10 @@ export default {
               </div>
             </template>
             <slot name="avatar-default">
-              <list-item-description :resource="resource" />
+              <list-item-description
+                v-if="resource.descriptionHtml"
+                :description-html="resource.descriptionHtml"
+              />
             </slot>
           </gl-avatar-labeled>
         </div>

@@ -5,7 +5,7 @@ import { mountExtended } from 'helpers/vue_test_utils_helper';
 import HelpCenter from '~/super_sidebar/components/help_center.vue';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import { FORUM_URL, PROMO_URL, CONTRIBUTE_URL } from '~/constants';
-import { useLocalStorageSpy, useWithoutLocalStorage } from 'helpers/local_storage_helper';
+import { useLocalStorageSpy } from 'helpers/local_storage_helper';
 import { STORAGE_KEY } from '~/whats_new/utils/notification';
 import { mockTracking } from 'helpers/tracking_helper';
 import { sidebarData } from '../mock_data';
@@ -24,8 +24,7 @@ describe('HelpCenter component', () => {
   };
   const withinComponent = () => within(wrapper.element);
   const findButton = (name) => withinComponent().getByRole('button', { name });
-  const findWhatsNew = () => wrapper.findByTestId('sidebar-whatsnew-button');
-  const findNotificationCount = () => wrapper.findByTestId('notification-count');
+  const findNotificationDot = () => wrapper.findByTestId('notification-dot');
 
   const createWrapper = (sidebarDataOverride = sidebarData, provide = {}) => {
     wrapper = mountExtended(HelpCenter, {
@@ -93,11 +92,11 @@ describe('HelpCenter component', () => {
     });
 
     it('renders menu items', () => {
-      expect(findWhatsNew().exists()).toBe(true);
       expect(findDropdownGroup(0).props('group').items).toEqual(getDefaultHelpItems());
 
       expect(findDropdownGroup(1).props('group').items).toEqual([
         expect.objectContaining({ text: HelpCenter.i18n.shortcuts }),
+        expect.objectContaining({ text: HelpCenter.i18n.whatsnew }),
       ]);
     });
 
@@ -114,18 +113,6 @@ describe('HelpCenter component', () => {
         ...getDefaultHelpItems(),
         PRIVACY_HELP_ITEM,
       ]);
-    });
-
-    describe('when localStorage is disabled', () => {
-      useWithoutLocalStorage();
-
-      beforeEach(() => {
-        createWrapper();
-      });
-
-      it('renders component without errors', () => {
-        expect(findDropdown().exists()).toBe(true);
-      });
     });
 
     describe('compare plans URL', () => {
@@ -156,24 +143,6 @@ describe('HelpCenter component', () => {
     it('passes custom offset to the dropdown', () => {
       expect(findDropdown().props('dropdownOffset')).toEqual({
         mainAxis: 4,
-      });
-    });
-
-    describe('with matching version digest in local storage', () => {
-      useLocalStorageSpy();
-
-      beforeEach(() => {
-        window.localStorage.setItem(STORAGE_KEY, 1);
-        createWrapper(sidebarData);
-      });
-
-      it('renders menu items', () => {
-        expect(findDropdownGroup(0).props('group').items).toEqual(getDefaultHelpItems());
-
-        expect(findDropdownGroup(1).props('group').items).toEqual([
-          expect.objectContaining({ text: HelpCenter.i18n.shortcuts }),
-          expect.objectContaining({ text: HelpCenter.i18n.whatsnew }),
-        ]);
       });
     });
 
@@ -282,10 +251,7 @@ describe('HelpCenter component', () => {
       });
 
       it("shows the What's new slideout", () => {
-        expect(toggleWhatsNewDrawer).toHaveBeenCalledWith(
-          sidebarData.whats_new_version_digest,
-          expect.any(Function),
-        );
+        expect(toggleWhatsNewDrawer).toHaveBeenCalledWith(sidebarData.whats_new_version_digest);
       });
 
       it("shows the existing What's new slideout instance on subsequent clicks", () => {
@@ -304,7 +270,7 @@ describe('HelpCenter component', () => {
           expect.objectContaining({
             trackAction: 'click_button',
             trackLabel: 'whats_new',
-            trackProperty: 'nav_whats_new',
+            trackProperty: 'nav_help_menu',
           }),
         );
       });
@@ -319,8 +285,8 @@ describe('HelpCenter component', () => {
           });
         });
 
-        it('does not render notification count', () => {
-          expect(findNotificationCount().exists()).toBe(false);
+        it('does not render notification dot', () => {
+          expect(findNotificationDot().exists()).toBe(false);
         });
       });
 
@@ -334,8 +300,8 @@ describe('HelpCenter component', () => {
           });
         });
 
-        it('renders notification count', () => {
-          expect(findNotificationCount().exists()).toBe(true);
+        it('renders notification dot', () => {
+          expect(findNotificationDot().exists()).toBe(true);
         });
 
         describe("when What's new drawer is opened", () => {
@@ -343,8 +309,8 @@ describe('HelpCenter component', () => {
             findButton("What's new").click();
           });
 
-          it('renders notification count', () => {
-            expect(findNotificationCount().exists()).toBe(true);
+          it('does not render notification dot', () => {
+            expect(findNotificationDot().exists()).toBe(false);
           });
         });
 
@@ -357,8 +323,8 @@ describe('HelpCenter component', () => {
             });
           });
 
-          it('does not render notification count', () => {
-            expect(findNotificationCount().exists()).toBe(false);
+          it('does not render notification dot', () => {
+            expect(findNotificationDot().exists()).toBe(false);
           });
         });
       });

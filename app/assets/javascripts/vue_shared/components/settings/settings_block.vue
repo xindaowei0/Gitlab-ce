@@ -1,11 +1,11 @@
 <script>
-import { GlButton, GlCollapse, GlAnimatedChevronLgRightDownIcon } from '@gitlab/ui';
+import { GlButton, GlCollapse } from '@gitlab/ui';
 import { uniqueId } from 'lodash';
 
 import { __ } from '~/locale';
 
 export default {
-  components: { GlButton, GlCollapse, GlAnimatedChevronLgRightDownIcon },
+  components: { GlButton, GlCollapse },
   props: {
     title: {
       type: String,
@@ -45,9 +45,6 @@ export default {
     collapseId() {
       return this.id || uniqueId('settings-block-');
     },
-    isChevronUp() {
-      return this.localExpanded;
-    },
   },
   watch: {
     expanded(newValue) {
@@ -76,15 +73,16 @@ export default {
         <gl-button
           category="tertiary"
           size="small"
-          class="settings-toggle gl-shrink-0 !gl-px-0 !gl-pl-2"
+          class="settings-toggle gl-shrink-0 !gl-pl-2 !gl-pr-0"
+          icon="chevron-lg-right"
+          button-text-classes="gl-sr-only"
           :aria-label="toggleButtonAriaLabel"
           :aria-expanded="ariaExpanded"
           :aria-controls="collapseId"
           data-testid="settings-block-toggle"
           @click="toggleExpanded"
         >
-          <gl-animated-chevron-lg-right-down-icon variant="default" :is-on="isChevronUp" />
-          <div class="gl-sr-only">{{ toggleButtonText }}</div>
+          {{ toggleButtonText }}
         </gl-button>
       </div>
       <div class="gl-grow">

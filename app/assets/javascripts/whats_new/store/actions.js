@@ -31,8 +31,7 @@ export default {
         },
       })
       .then(({ data, headers }) => {
-        const featuresPerRelease = [{ releaseHeading: true, release: data[0]?.release }, ...data];
-        commit(types.ADD_FEATURES, featuresPerRelease);
+        commit(types.ADD_FEATURES, data);
 
         const normalizedHeaders = normalizeHeaders(headers);
         const { nextPage } = parseIntPagination(normalizedHeaders);

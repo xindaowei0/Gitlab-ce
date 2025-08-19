@@ -34,14 +34,8 @@ module API
         end
       end
 
-      def web_ide_request?
-        return false unless access_token.respond_to?(:application)
-
-        access_token.application.id == WebIde::DefaultOauthApplication.oauth_application_id
-      end
-
-      def track_web_ide_commit_events
-        return unless web_ide_request?
+      def track_commit_events
+        return unless find_user_from_warden
 
         Gitlab::InternalEvents.track_event('create_commit_from_web_ide', user: current_user, project: user_project)
         Gitlab::InternalEvents.track_event('g_edit_by_web_ide', user: current_user, project: user_project)
@@ -257,7 +251,7 @@ module API
         if result[:status] == :success
           commit_detail = user_project.repository.commit(result[:result])
 
-          track_web_ide_commit_events
+          track_commit_events
 
           present commit_detail, with: Entities::CommitDetail, include_stats: params[:stats], current_user: current_user
         else
@@ -483,10 +477,8 @@ module API
 
         # Gitaly RPC doesn't support pagination, but we still can limit the number of requested records
         # Example: per_page = 50, page = 3
-        # Limit will be set to 151 to capture enough records for Kaminari pagination to extract the right slice.
-        # 1 is added to the limit so that Kaminari knows there are more records and correctly sets the x-next-page
-        # and Link headers.
-        limit = ([per_page, Kaminari.config.max_per_page].min * page) + 1
+        # Limit will be set to 150 to capture enough records for Kaminari pagination to extract the right slice
+        limit = [per_page, Kaminari.config.max_per_page].min * page
 
         args = {
           type: declared_params[:type],
@@ -501,9 +493,7 @@ module API
 
         refs = Kaminari.paginate_array(refs)
 
-        # Due to the limit applied above to capture just enough records, disable x-total, x-total-page, and "last" link
-        # in the response header. Without this, the response headers would contain incorrect and misleading values.
-        present paginate(refs, without_count: true), with: Entities::BasicRef
+        present paginate(refs), with: Entities::BasicRef
       end
 
       desc 'Post comment to commit' do

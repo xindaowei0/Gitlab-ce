@@ -172,10 +172,6 @@ RSpec.describe API::GenericPackages, feature_category: :package_registry do
           expect(response).to have_gitlab_http_status(expected_status)
         end
       end
-
-      it_behaves_like 'updating personal access token last used' do
-        subject { authorize_upload_file(workhorse_headers.merge(personal_access_token_header)) }
-      end
     end
 
     context 'application security' do
@@ -253,6 +249,14 @@ RSpec.describe API::GenericPackages, feature_category: :package_registry do
 
           expect(response).to have_gitlab_http_status(:forbidden)
           expect(json_response).to include 'message' => '403 Forbidden - Package protected.'
+        end
+
+        context 'when feature flag :packages_protected_packages_generic is disabled' do
+          before do
+            stub_feature_flags(packages_protected_packages_generic: false)
+          end
+
+          it_behaves_like 'authorized package'
         end
       end
 
@@ -446,7 +450,7 @@ RSpec.describe API::GenericPackages, feature_category: :package_registry do
               aggregate_failures do
                 expect(response).to have_gitlab_http_status(:created)
 
-                package = ::Packages::Generic::Package.for_projects(project).find_by(name: 'mypackage')
+                package = project.packages.find_by(name: 'mypackage')
                 expect(package).to be_hidden
               end
             end
@@ -513,48 +517,17 @@ RSpec.describe API::GenericPackages, feature_category: :package_registry do
           end
         end
 
-        context 'with special characters in filename' do
-          where(:symbol, :file_name) do
-            [
-              ['+', 'my+file.tar.gz'],
-              ['~', 'my~file.tar.gz'],
-              ['@', 'myfile@1.1.tar.gz']
-            ]
-          end
+        context 'when there is + sign is in filename' do
+          it 'creates a package and package file with filename' do
+            headers = workhorse_headers.merge(auth_header)
 
-          with_them do
-            it "creates package with #{params[:symbol]} in the filename", :aggregate_failures do
-              headers = workhorse_headers.merge(auth_header)
+            upload_file(params, headers, file_name: 'my+file.tar.gz')
 
-              expect do
-                upload_file(params, headers, file_name:)
-              end.to change { ::Packages::Generic::Package.for_projects(project).count }.by(1)
-
+            aggregate_failures do
+              package = ::Packages::Generic::Package.for_projects(project).last
               expect(response).to have_gitlab_http_status(:created)
-              expect(::Packages::PackageFile.for_projects(project).find_by(file_name:)).not_to be_nil
+              expect(package.package_files.last.file_name).to eq('my+file.tar.gz')
             end
-          end
-        end
-      end
-
-      context 'when filename contains @ or ~ symbol at beginning or end' do
-        where(:symbol, :file_name, :description) do
-          [
-            ['@', 'myfile1.1.tar.gz@', 'at the end'],
-            ['@', '@myfile1.1.tar.gz', 'at the beginning'],
-            ['~', 'myfile.tar.gz~', 'at the end'],
-            ['~', '~myfile.tar.gz', 'at the beginning']
-          ]
-        end
-
-        with_them do
-          it "returns a bad request when #{params[:symbol]} is #{params[:description]} of filename",
-            :aggregate_failures do
-            headers = workhorse_headers.merge(personal_access_token_header)
-
-            upload_file(params, headers, file_name: file_name)
-
-            expect(response).to have_gitlab_http_status(:bad_request)
           end
         end
       end
@@ -830,6 +803,14 @@ RSpec.describe API::GenericPackages, feature_category: :package_registry do
           expect(response).to have_gitlab_http_status(:forbidden)
           expect(json_response).to include 'message' => '403 Forbidden - Package protected.'
         end
+
+        context 'when feature flag :packages_protected_packages_generic is disabled' do
+          before do
+            stub_feature_flags(packages_protected_packages_generic: false)
+          end
+
+          it_behaves_like 'uploaded package'
+        end
       end
 
       where(:package_name_pattern, :minimum_access_level_for_push, :auth_header, :shared_examples_name) do
@@ -856,10 +837,6 @@ RSpec.describe API::GenericPackages, feature_category: :package_registry do
       with_them do
         it_behaves_like params[:shared_examples_name]
       end
-    end
-
-    it_behaves_like 'updating personal access token last used' do
-      subject { upload_file(params, workhorse_headers.merge(personal_access_token_header)) }
     end
 
     def upload_file(
@@ -1156,19 +1133,8 @@ RSpec.describe API::GenericPackages, feature_category: :package_registry do
       end
 
       context 'when direct download is disabled' do
-        let(:disposition_header) do
+        let(:dispositon_header) do
           "attachment; filename=\"#{package_file.file_name}\"; filename*=UTF-8\'\'#{package_file.file_name}"
-        end
-
-        let(:expected_headers) do
-          {
-            allow_localhost: true,
-            allowed_endpoints: [],
-            response_headers: {
-              'Content-Disposition' => disposition_header
-            },
-            ssrf_filter: true
-          }
         end
 
         before do
@@ -1177,20 +1143,14 @@ RSpec.describe API::GenericPackages, feature_category: :package_registry do
 
         it 'sends a file with response-content-disposition and filename' do
           expect(::Gitlab::Workhorse).to receive(:send_url)
-            .with(instance_of(String), expected_headers)
+            .with(instance_of(String), { response_headers: { 'Content-Disposition' => dispositon_header } })
             .and_call_original
 
           download
 
           expect(response).to have_gitlab_http_status(:ok)
         end
-
-        it_behaves_like 'package registry SSRF protection'
       end
-    end
-
-    it_behaves_like 'updating personal access token last used' do
-      subject { download_file(personal_access_token_header) }
     end
 
     def download_file(request_headers, package_name: nil, file_name: nil)

@@ -28,33 +28,15 @@ RSpec.describe 'Bulk update work items', feature_category: :team_planning do
     }
   end
 
-  before_all do
-    # Ensure support bot user is created so creation doesn't count towards query limit
-    # and we don't try to obtain an exclusive lease within a transaction.
-    # See https://gitlab.com/gitlab-org/gitlab/-/issues/509629
-    Users::Internal.support_bot_id
-  end
-
   context 'when Gitlab is FOSS only' do
     unless Gitlab.ee?
-      context 'when parent_id is a group' do
+      context 'when parent is a group' do
         let(:parent) { group }
 
         it 'does not allow bulk updating work items at the group level' do
           post_graphql_mutation(mutation, current_user: current_user)
 
           expect_graphql_errors_to_include(/does not represent an instance of WorkItems::Parent/)
-        end
-      end
-
-      context 'when full_path is a group' do
-        let(:base_arguments) { { full_path: group.full_path, ids: updatable_work_item_ids } }
-
-        it 'does not allow bulk updating work items at the group level' do
-          post_graphql_mutation(mutation, current_user: current_user)
-
-          expect_graphql_errors_to_include("The resource that you are attempting to access does not exist or you " \
-            "don't have permission to perform this action")
         end
       end
     end
@@ -224,24 +206,6 @@ RSpec.describe 'Bulk update work items', feature_category: :team_planning do
     end
   end
 
-  context 'when updating parent' do
-    let_it_be(:parent_work_item) { create(:work_item, :issue, project: project) }
-    let_it_be(:task_work_item) { create(:work_item, :task, project: project) }
-    let_it_be(:issue_work_item) { updatable_work_items.first }
-    let_it_be(:updatable_work_items) { [task_work_item, issue_work_item] }
-
-    let(:additional_arguments) { { hierarchy_widget: { parent_id: parent_work_item.to_gid.to_s } } }
-
-    it 'updates the parent for the appropriate work item(s)' do
-      expect do
-        post_graphql_mutation(mutation, current_user: current_user)
-      end.to not_change { issue_work_item.reload.work_item_parent }.from(nil)
-        .and change { task_work_item.reload.work_item_parent }.from(nil).to(parent_work_item)
-
-      expect(mutation_response).to include('updatedWorkItemCount' => 1)
-    end
-  end
-
   context 'when updating multiple attributes simultaneously' do
     let_it_be(:assignee) { create(:user, developer_of: group) }
     let_it_be(:milestone) { create(:milestone, project: project) }
@@ -263,7 +227,7 @@ RSpec.describe 'Bulk update work items', feature_category: :team_planning do
       }
     end
 
-    it 'updates all specified attributes', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/553628' do
+    it 'updates all specified attributes' do
       expect do
         post_graphql_mutation(mutation, current_user: current_user)
         updatable_work_items.each(&:reload)
@@ -382,60 +346,6 @@ RSpec.describe 'Bulk update work items', feature_category: :team_planning do
       expect(mutation_response).to include(
         'updatedWorkItemCount' => 0
       )
-    end
-  end
-
-  context 'when neither parent_id or full_path are passed' do
-    let(:base_arguments) { { ids: updatable_work_item_ids } }
-
-    it 'raises an error' do
-      post_graphql_mutation(mutation, current_user: current_user)
-
-      expect_graphql_errors_to_include('One and only one of [fullPath, parentId] arguments is required.')
-    end
-  end
-
-  context 'when full_path is passed' do
-    context 'when parent_id is also passed' do
-      let(:base_arguments) do
-        { parent_id: parent.to_gid.to_s, full_path: parent.full_path, ids: updatable_work_item_ids }
-      end
-
-      it 'raises an error' do
-        post_graphql_mutation(mutation, current_user: current_user)
-
-        expect_graphql_errors_to_include('One and only one of [fullPath, parentId] arguments is required.')
-      end
-    end
-
-    context 'when full_path is the path of a user namespace' do
-      let(:user_namespace) { create(:user_namespace) }
-
-      let(:base_arguments) do
-        { full_path: user_namespace.full_path, ids: updatable_work_item_ids }
-      end
-
-      it 'raises an error' do
-        post_graphql_mutation(mutation, current_user: current_user)
-
-        expect_graphql_errors_to_include("The resource that you are attempting to access does not exist or you don't " \
-          "have permission to perform this action")
-      end
-    end
-
-    context 'when full_path is the path of a valid project' do
-      let(:base_arguments) do
-        { full_path: project.full_path, ids: updatable_work_item_ids }
-      end
-
-      it 'updates work items' do
-        expect do
-          post_graphql_mutation(mutation, current_user: current_user)
-          updatable_work_items.each(&:reload)
-        end.to change { updatable_work_items.flat_map(&:label_ids) }.from([label1.id] * 2).to([label2.id] * 2)
-
-        expect(mutation_response).to include('updatedWorkItemCount' => updatable_work_items.count)
-      end
     end
   end
 end

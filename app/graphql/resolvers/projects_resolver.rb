@@ -70,6 +70,8 @@ module Resolvers
         .new(current_user: current_user, params: finder_params(args), project_ids_relation: parse_gids(args[:ids]))
         .execute
 
+      projects.each { |project| BatchLoader::GraphQL.wrap(project.self_or_ancestors_archived?) }
+
       apply_lookahead(projects)
     end
 
@@ -82,16 +84,7 @@ module Resolvers
     end
 
     def unconditional_includes
-      [
-        :creator,
-        :group,
-        :invited_groups,
-        :project_setting,
-        :project_namespace,
-        {
-          namespace: [:namespace_settings_with_ancestors_inherited_settings]
-        }
-      ]
+      [:creator, :group, :invited_groups, :project_setting, :project_namespace]
     end
 
     def finder_params(args)
@@ -109,7 +102,7 @@ module Resolvers
         marked_for_deletion_on: args[:marked_for_deletion_on],
         visibility_level: args[:visibility_level],
         active: args[:active],
-        organization: ::Current.organization
+        current_organization: ::Current.organization
       }
     end
 

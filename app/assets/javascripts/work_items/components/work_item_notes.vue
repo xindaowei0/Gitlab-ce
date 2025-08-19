@@ -161,6 +161,9 @@ export default {
     initialLoading() {
       return this.$apollo.queries.workItemNotes.loading && !this.isLoadingMore;
     },
+    someNotesLoaded() {
+      return !this.initialLoading || this.previewNote;
+    },
     pageInfo() {
       return this.workItemNotes?.pageInfo;
     },
@@ -344,7 +347,7 @@ export default {
         this.$emit('error', i18n.fetchError);
       },
       result({ data }) {
-        this.workItemNamespace = data?.workspace?.workItem?.namespace;
+        this.workItemNamespace = data.workspace?.workItem?.namespace;
         this.isLoadingMore = false;
         if (this.hasNextPage) {
           this.fetchMoreNotes();
@@ -563,7 +566,8 @@ export default {
       @changeSort="setSort"
       @changeFilter="setFilter"
     />
-    <div class="issuable-discussion gl-mb-5 !gl-clearfix">
+    <work-item-notes-loading v-if="initialLoading" class="gl-mt-5" />
+    <div v-if="someNotesLoaded" class="issuable-discussion gl-mb-5 !gl-clearfix">
       <div v-if="formAtTop && !commentsDisabled" class="js-comment-form">
         <ul class="notes notes-form timeline">
           <work-item-add-note
@@ -578,9 +582,7 @@ export default {
           />
         </ul>
       </div>
-      <work-item-notes-loading
-        v-if="initialLoading || (formAtTop && isLoadingMore && !notesCached)"
-      />
+      <work-item-notes-loading v-if="formAtTop && isLoadingMore && !notesCached" />
       <ul class="notes main-notes-list timeline">
         <template v-for="discussion in notesArray">
           <system-note
@@ -602,7 +604,6 @@ export default {
               :markdown-preview-path="markdownPreviewPath"
               :new-comment-template-paths="newCommentTemplatePaths"
               :assignees="assignees"
-              :can-reply="canCreateNote"
               :can-set-work-item-metadata="canSetWorkItemMetadata"
               :is-discussion-locked="isDiscussionLocked"
               :is-work-item-confidential="isWorkItemConfidential"

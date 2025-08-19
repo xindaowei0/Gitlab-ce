@@ -90,31 +90,6 @@ RSpec.describe 'Adding a Note', feature_category: :team_planning do
       end
     end
 
-    context 'for a wiki page' do
-      let_it_be_with_reload(:wiki_page_meta) { create(:wiki_page_meta, :for_wiki_page, container: project) }
-      let(:noteable) { wiki_page_meta }
-      let(:mutation) { graphql_mutation(:create_note, variables) }
-      let(:variables_extra) { {} }
-      let(:variables) do
-        {
-          noteable_id: GitlabSchema.id_from_object(noteable).to_s,
-          body: body
-        }.merge(variables_extra)
-      end
-
-      context 'when using internal param' do
-        let(:variables_extra) { { internal: true } }
-
-        it_behaves_like 'a Note mutation with confidential notes'
-
-        context 'when user does not have permission' do
-          let(:current_user) { user }
-
-          it_behaves_like 'a Note mutation when the user does not have permission'
-        end
-      end
-    end
-
     context 'for an issue' do
       let_it_be_with_reload(:issue) { create(:issue, project: project) }
       let(:noteable) { issue }
@@ -188,19 +163,6 @@ RSpec.describe 'Adding a Note', feature_category: :team_planning do
         expect { post_graphql_mutation(mutation, current_user: current_user) }
           .to change { noteable.reload.merge_jid.present? }.from(false).to(true)
       end
-    end
-  end
-
-  describe '.authorization' do
-    it 'allows ai_workflows scope token' do
-      expect(Mutations::Notes::Create::Note.authorization.permitted_scopes).to include(:ai_workflows)
-    end
-  end
-
-  describe 'note field with :ai_workflows scope' do
-    it "includes :ai_workflows scope for the note field" do
-      field = Mutations::Notes::Create::Note.fields['note']
-      expect(field.instance_variable_get(:@scopes)).to include(:ai_workflows)
     end
   end
 end

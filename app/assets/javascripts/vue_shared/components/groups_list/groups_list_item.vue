@@ -9,11 +9,7 @@ import { VISIBILITY_TYPE_ICON, GROUP_VISIBILITY_TYPE } from '~/visibility_level/
 import { ACCESS_LEVEL_LABELS, ACCESS_LEVEL_NO_ACCESS_INTEGER } from '~/access_level/constants';
 import { __ } from '~/locale';
 import { numberToMetricPrefix, numberToHumanSize, isNumeric } from '~/lib/utils/number_utils';
-import {
-  ACTION_DELETE,
-  ACTION_DELETE_IMMEDIATELY,
-  ACTION_LEAVE,
-} from '~/vue_shared/components/list_actions/constants';
+import { ACTION_DELETE, ACTION_LEAVE } from '~/vue_shared/components/list_actions/constants';
 import {
   TIMESTAMP_TYPES,
   TIMESTAMP_TYPE_CREATED_AT,
@@ -24,7 +20,7 @@ import { renderDeleteSuccessToast, deleteParams } from '~/vue_shared/components/
 import GroupListItemLeaveModal from '~/vue_shared/components/groups_list/group_list_item_leave_modal.vue';
 import GroupListItemPreventDeleteModal from '~/vue_shared/components/groups_list/group_list_item_prevent_delete_modal.vue';
 import GroupListItemActions from '~/vue_shared/components/groups_list/group_list_item_actions.vue';
-import ListItemInactiveBadge from '~/vue_shared/components/resource_lists/list_item_inactive_badge.vue';
+import GroupListItemInactiveBadge from './group_list_item_inactive_badge.vue';
 
 export default {
   i18n: {
@@ -44,9 +40,7 @@ export default {
     GroupListItemLeaveModal,
     GroupListItemPreventDeleteModal,
     GroupListItemDeleteModal,
-    ListItemInactiveBadge,
-    GroupsListItemPlanBadge: () =>
-      import('ee_component/vue_shared/components/groups_list/groups_list_item_plan_badge.vue'),
+    GroupListItemInactiveBadge,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -130,16 +124,13 @@ export default {
         return null;
       }
 
-      return numberToHumanSize(this.group.projectStatistics?.storageSize || 0);
+      return numberToHumanSize(this.group.rootStorageStatistics?.storageSize || 0);
     },
     hasStorageSize() {
-      return Object.hasOwn(this.group, 'projectStatistics');
+      return Object.hasOwn(this.group, 'rootStorageStatistics');
     },
     hasActionDelete() {
-      return (
-        this.group.availableActions?.includes(ACTION_DELETE) ||
-        this.group.availableActions?.includes(ACTION_DELETE_IMMEDIATELY)
-      );
+      return this.group.availableActions?.includes(ACTION_DELETE);
     },
     hasActionLeave() {
       return this.group.availableActions?.includes(ACTION_LEAVE);
@@ -165,7 +156,7 @@ export default {
       this.isDeleteModalLoading = true;
 
       try {
-        await axios.delete(this.group.relativeWebUrl, {
+        await axios.delete(this.group.webUrl, {
           params: deleteParams(this.group),
         });
         this.refetch();
@@ -211,9 +202,8 @@ export default {
     </template>
 
     <template #stats>
-      <list-item-inactive-badge :resource="group" />
+      <group-list-item-inactive-badge :group="group" />
       <gl-badge v-if="hasStorageSize" data-testid="storage-size">{{ storageSize }}</gl-badge>
-      <groups-list-item-plan-badge :group="group" />
       <list-item-stat
         v-if="showDescendantGroupsCount"
         :tooltip-text="$options.i18n.subgroups"

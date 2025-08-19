@@ -5,6 +5,6 @@ FactoryBot.define do
     recorded_at { Time.current }
     payload { { test: 'test' } }
     metadata { { name: 'test', time_elapsed: 100, error: nil } }
-    organization { association :common_organization }
+    association :organization, factory: :organization
   end
 end

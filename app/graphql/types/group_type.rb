@@ -358,11 +358,6 @@ module Types
       description: 'Cluster agents associated with projects in the group and its subgroups.',
       resolver: ::Resolvers::Clusters::AgentsResolver
 
-    field :archived, GraphQL::Types::Boolean,
-      description: 'Indicates the archived status of the group.',
-      experiment: { milestone: '18.3' },
-      method: :self_or_ancestors_archived?
-
     field :marked_for_deletion, GraphQL::Types::Boolean,
       null: false,
       description: 'Indicates if group or any ancestor is scheduled to be deleted.',
@@ -391,12 +386,6 @@ module Types
       null: false,
       description: 'Indicates if group deletion is scheduled.',
       method: :self_deletion_scheduled?,
-      experiment: { milestone: '18.2' }
-
-    field :project_statistics, Types::Namespaces::ProjectStatisticsType,
-      method: :itself,
-      null: true,
-      description: 'Statistics of the projects in the group. Only available from [Query.groups](#querygroups).',
       experiment: { milestone: '18.2' }
 
     def label(title:)

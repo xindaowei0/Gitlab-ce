@@ -285,7 +285,7 @@ For more information on:
 
 {{< tab title="Self-compiled (source)" >}}
 
-1. Make sure GitLab is [configured with HTTPS](../install/self_compiled/_index.md#using-https).
+1. Make sure GitLab is [configured with HTTPS](../install/installation.md#using-https).
 1. Configure the [common settings](omniauth.md#configure-common-settings)
    to add `saml` as a single sign-on provider. This enables Just-In-Time
    account provisioning for users who do not have an existing GitLab account.
@@ -777,7 +777,7 @@ These attributes are case-sensitive.
 
 | Field           | Supported default keys                                                                                                                                                         |
 |-----------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Email (required)| `email`, `mail`, `http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress`, `http://schemas.microsoft.com/ws/2008/06/identity/claims/emailaddress`, `http://schemas.xmlsoap.org/ws/2005/05/identity/claims/email`, `http://schemas.microsoft.com/ws/2008/06/identity/claims/email`                  |
+| Email (required)| `email`, `mail`, `http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress`, `http://schemas.microsoft.com/ws/2008/06/identity/claims/emailaddress`                  |
 | Full Name       | `name`, `http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name`, `http://schemas.microsoft.com/ws/2008/06/identity/claims/name`                                           |
 | First Name      | `first_name`, `firstname`, `firstName`, `http://schemas.xmlsoap.org/ws/2005/05/identity/claims/givenname`, `http://schemas.microsoft.com/ws/2008/06/identity/claims/givenname` |
 | Last Name       | `last_name`, `lastname`, `lastName`, `http://schemas.xmlsoap.org/ws/2005/05/identity/claims/surname`, `http://schemas.microsoft.com/ws/2008/06/identity/claims/surname`   |
@@ -1585,23 +1585,6 @@ Example configuration:
 ## Automatically manage SAML Group Sync
 
 For information on automatically managing GitLab group membership, see [SAML Group Sync](../user/group/saml_sso/group_sync.md).
-
-### Customize SAML session timeout
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/262074) in GitLab 18.2 [with a flag](../administration/feature_flags/_index.md) named `saml_timeout_supplied_by_idp_override`.
-
-{{< /history >}}
-
-By default, GitLab ends SAML sessions after 24 hours. You can customize this duration with
-the `SessionNotOnOrAfter` attribute in the SAML2 AuthnStatement. This attribute contains an
-ISO 8601 timestamp value that indicates when to end the user session. When specified this
-value overrides the default SAML session timeout of 24 hours.
-
-If the instance has a custom [session duration](../administration/settings/account_and_limit_settings.md#session-duration) configured
-that is earlier than the `SessionNotOnOrAfter` timestamp, users must re-authenticate
-when their GitLab user session ends.
 
 ## Bypass two-factor authentication
 
@@ -3054,7 +3037,7 @@ In the following example, the value of `uid` attribute in the SAML response is s
 ## Assertion encryption (optional)
 
 Encrypting the SAML assertion is optional but recommended. This adds an additional layer of protection
-to prevent unencrypted data being logged or intercepted by malicious actors.
+to prevent unencrypted data being logged or intercepted by malicious actors. 
 
 {{< alert type="note" >}}
 
@@ -3088,14 +3071,8 @@ This makes the key file one long string with no line feeds.
                idp_sso_target_url: 'https://login.example.com/idp',
                issuer: 'https://gitlab.example.com',
                name_identifier_format: 'urn:oasis:names:tc:SAML:2.0:nameid-format:persistent',
-               certificate:|
-               -----BEGIN CERTIFICATE-----
-               <redacted>
-               -----END CERTIFICATE-----,
-               private_key:|
-               -----BEGIN PRIVATE KEY-----
-               <redacted>
-               -----END PRIVATE KEY-----
+               certificate: '-----BEGIN CERTIFICATE-----\n<redacted>\n-----END CERTIFICATE-----',
+               private_key: '-----BEGIN PRIVATE KEY-----\n<redacted>\n-----END PRIVATE KEY-----'
        }
      }
    ]
@@ -3125,14 +3102,8 @@ This makes the key file one long string with no line feeds.
      idp_sso_target_url: 'https://login.example.com/idp'
      issuer: 'https://gitlab.example.com'
      name_identifier_format: 'urn:oasis:names:tc:SAML:2.0:nameid-format:persistent'
-     certificate:|
-     -----BEGIN CERTIFICATE-----
-     <redacted>
-     ----END CERTIFICATE-----,
-     private_key:|
-     -----BEGIN PRIVATE KEY-----
-     <redacted>
-     -----END PRIVATE KEY-----
+     certificate: '-----BEGIN CERTIFICATE-----\n<redacted>\n-----END CERTIFICATE-----'
+     private_key: '-----BEGIN PRIVATE KEY-----\n<redacted>\n-----END PRIVATE KEY-----'
    ```
 
 1. Create the Kubernetes Secret:
@@ -3186,14 +3157,8 @@ This makes the key file one long string with no line feeds.
                         idp_sso_target_url: 'https://login.example.com/idp',
                         issuer: 'https://gitlab.example.com',
                         name_identifier_format: 'urn:oasis:names:tc:SAML:2.0:nameid-format:persistent',
-                        certificate:|
-                        -----BEGIN CERTIFICATE-----
-                        <redacted>
-                        -----END CERTIFICATE-----,
-                        private_key:|
-                        -----BEGIN PRIVATE KEY-----
-                        <redacted>
-                        -----END PRIVATE KEY-----
+                        certificate: '-----BEGIN CERTIFICATE-----\n<redacted>\n-----END CERTIFICATE-----',
+                        private_key: '-----BEGIN PRIVATE KEY-----\n<redacted>\n-----END PRIVATE KEY-----'
                 }
               }
            ]
@@ -3575,7 +3540,7 @@ To configure group SAML SSO:
 
 {{< tab title="Self-compiled (source)" >}}
 
-1. Make sure GitLab is [configured with HTTPS](../install/self_compiled/_index.md#using-https).
+1. Make sure GitLab is [configured with HTTPS](../install/installation.md#using-https).
 1. Edit `/home/git/gitlab/config/gitlab.yml` to enable OmniAuth and the `group_saml` provider:
 
    ```yaml

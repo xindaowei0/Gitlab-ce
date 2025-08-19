@@ -17,7 +17,7 @@ title: Dependency scanning by using SBOM
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/395692) in GitLab 17.1 and officially released in GitLab 17.3 with a flag named `dependency_scanning_using_sbom_reports`.
 - [Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/issues/395692) in GitLab 17.5.
-- Released [lockfile-based Dependency Scanning](https://gitlab.com/gitlab-org/security-products/analyzers/dependency-scanning/-/blob/main/README.md?ref_type=heads#supported-files) analyzer as an [Experiment](../../../../policy/development_stages_support.md#experiment) in GitLab 17.4.
+- Released [lockfile-based Dependency Scanning](https://gitlab.com/gitlab-org/security-products/analyzers/dependency-scanning/-/blob/main/README.md?ref_type=heads#supported-files) analyzer as an [Experiment](../../../../policy/development_stages_support.md#experiment-features) in GitLab 17.4.
 - Released [Dependency Scanning CI/CD Component](https://gitlab.com/explore/catalog/components/dependency-scanning) version [`0.4.0`](https://gitlab.com/components/dependency-scanning/-/tags/0.4.0) in GitLab 17.5 with support for the [lockfile-based Dependency Scanning](https://gitlab.com/gitlab-org/security-products/analyzers/dependency-scanning/-/blob/main/README.md?ref_type=heads#supported-files) analyzer.
 - [Enabled by default with the latest Dependency Scanning CI/CD templates](https://gitlab.com/gitlab-org/gitlab/-/issues/519597) for Cargo, Conda, Cocoapods, and Swift in GitLab 17.9.
 - Feature flag `dependency_scanning_using_sbom_reports` removed in GitLab 17.10.
@@ -52,13 +52,9 @@ Enable the Dependency Scanning using SBOM feature with one of the following opti
 - Use the `latest` Dependency Scanning CI/CD template `Dependency-Scanning.latest.gitlab-ci.yml` to enable a GitLab provided analyzer.
   - The (deprecated) Gemnasium analyzer is used by default.
   - To enable the new Dependency Scanning analyzer, set the CI/CD variable `DS_ENFORCE_NEW_ANALYZER` to `true`.
-  - A [supported lock file, dependency graph](https://gitlab.com/gitlab-org/security-products/analyzers/dependency-scanning/#supported-files),
-  or [trigger file](#trigger-files) must exist in the repository to create the `dependency-scanning` job in pipelines.
 - Use the [Scan Execution Policies](../../policies/scan_execution_policies.md) with the `latest` template to enable a GitLab provided analyzer.
   - The (deprecated) Gemnasium analyzer is used by default.
   - To enable the new Dependency Scanning analyzer, set the CI/CD variable `DS_ENFORCE_NEW_ANALYZER` to `true`.
-  - A [supported lock file, dependency graph](https://gitlab.com/gitlab-org/security-products/analyzers/dependency-scanning/#supported-files),
-  or [trigger file](#trigger-files) must exist in the repository to create the `dependency-scanning` job in pipelines.
 - Use the [Dependency Scanning CI/CD component](https://gitlab.com/explore/catalog/components/dependency-scanning) to enable the new Dependency Scanning analyzer.
 - Provide your own CycloneDX SBOM document as [a CI/CD artifact report](../../../../ci/yaml/artifacts_reports.md#artifactsreportscyclonedx) from a successful pipeline.
 
@@ -102,20 +98,6 @@ and enforce the new Dependency Scanning analyzer by setting the CI/CD variable `
   include:
     - component: $CI_SERVER_FQDN/components/dependency-scanning/main@0
   ```
-
-#### Trigger files
-
-Trigger files create a `dependency-scanning` CI/CD job when using the [latest Dependency Scanning CI template](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Jobs/Dependency-Scanning.latest.gitlab-ci.yml).
-The analyzer does not scan these files.
-Your project can be supported if you use a trigger file to [build](#language-specific-instructions) a [supported lock file](https://gitlab.com/gitlab-org/security-products/analyzers/dependency-scanning/#supported-files).
-
-| Language | Files |
-| -------- | ------- |
-| C#/Visual Basic | `*.csproj`, `*.vbproj` |
-| Java | `pom.xml` |
-| Java/Kotlin | `build.gradle`, `build.gradle.kts` |
-| Python | `requirements.pip`, `Pipfile`, `requires.txt`, `setup.py` |
-| Scala | `build.sbt` |
 
 #### Language-specific instructions
 
@@ -172,8 +154,8 @@ This method gives information about dependencies which are direct.
 To enable the CI/CD component on a Gradle project:
 
 1. Edit the `build.gradle` or `build.gradle.kts` to use the
-   [gradle-dependency-lock-plugin](https://github.com/nebula-plugins/gradle-dependency-lock-plugin/wiki/Usage#example) or use an init script.
-1. Configure the `.gitlab-ci.yml` file to generate the `dependencies.lock` and `dependencies.direct.lock` artifacts, and pass them
+   [gradle-dependency-lock-plugin](https://github.com/nebula-plugins/gradle-dependency-lock-plugin/wiki/Usage#example).
+1. Configure the `.gitlab-ci.yml` file to generate the `dependencies.lock` artifacts, and pass them
    to the `dependency-scanning` job.
 
 The following example demonstrates how to configure the component
@@ -184,44 +166,30 @@ stages:
   - build
   - test
 
+# Define the image that contains Java and Gradle
 image: gradle:8.0-jdk11
 
 include:
   - component: $CI_SERVER_FQDN/components/dependency-scanning/main@0
 
-generate nebula lockfile:
+build:
   # Running in the build stage ensures that the dependency-scanning job
-  # receives the scannable artifacts.
+  # receives the dependencies.lock artifacts.
   stage: build
   script:
-    - |
-      cat << EOF > nebula.gradle
-      initscript {
-          repositories {
-            mavenCentral()
-          }
-          dependencies {
-              classpath 'com.netflix.nebula:gradle-dependency-lock-plugin:12.7.1'
-          }
-      }
-
-      allprojects {
-          apply plugin: nebula.plugin.dependencylock.DependencyLockPlugin
-      }
-      EOF
-      ./gradlew --init-script nebula.gradle -PdependencyLock.includeTransitives=true -PdependencyLock.lockFile=dependencies.lock generateLock saveLock
-      ./gradlew --init-script nebula.gradle -PdependencyLock.includeTransitives=false -PdependencyLock.lockFile=dependencies.direct.lock generateLock saveLock
-      # generateLock saves the lock file in the build/ directory of a project
-      # and saveLock copies it into the root of a project. To avoid duplicates
-      # and get an accurate location of the dependency, use find to remove the
-      # lock files in the build/ directory only.
+    - gradle generateLock saveLock
+    - gradle assemble
+  # generateLock saves the lock file in the build/ directory of a project
+  # and saveLock copies it into the root of a project. To avoid duplicates
+  # and get an accurate location of the dependency, use find to remove the
+  # lock files in the build/ directory only.
   after_script:
-    - find . -path '*/build/dependencies*.lock' -print -delete
-  # Collect all generated artifacts and pass them onto jobs in sequential stages.
+    - find . -path '*/build/dependencies.lock' -print -delete
+  # Collect all dependencies.lock artifacts and pass them onto jobs
+  # in sequential stages.
   artifacts:
     paths:
-      - '**/dependencies*.lock'
-      - '**/dependencies*.lock'
+      - "**/dependencies.lock"
 ```
 
 ###### HtmlDependencyReportTask
@@ -324,9 +292,7 @@ build:
 
 ##### pip
 
-If your project provides a `requirements.txt` lock file generated by the [pip-compile command line tool](https://pip-tools.readthedocs.io/en/latest/cli/pip-compile/),
-the Dependency Scanning analyzer can extract the list of components and the dependency graph information,
-which provides support for the [dependency path](../../dependency_list/_index.md#dependency-paths) feature.
+If your project provides a `requirements.txt` lock file generated by the [pip-compile command line tool](https://pip-tools.readthedocs.io/en/latest/cli/pip-compile/), the Dependency Scanning analyzer can extract the list of components and the dependency graph information, which provides support for the [dependency path](../../dependency_list/_index.md#dependency-paths) feature.
 
 Alternatively, your project can provide a `pipdeptree.json` dependency graph export generated by the [`pipdeptree --json` command line utility](https://pypi.org/project/pipdeptree/).
 
@@ -355,11 +321,6 @@ build:
     access: developer
     paths: ["**/pipdeptree.json"]
 ```
-
-Because of a [known issue](https://github.com/tox-dev/pipdeptree/issues/107), `pipdeptree` does not mark
-[optional dependencies](https://setuptools.pypa.io/en/latest/userguide/dependency_management.html#optional-dependencies)
-as dependencies of the parent package. As a result, Dependency Scanning marks them as direct dependencies of the project,
-instead of as transitive dependencies.
 
 ##### Pipenv
 
@@ -574,7 +535,6 @@ The following variables allow configuration of global dependency scanning settin
 | `DS_INCLUDE_DEV_DEPENDENCIES` | When set to `"false"`, development dependencies are not reported. Only projects using Composer, Conda, Gradle, Maven, npm, pnpm, Pipenv, Poetry, or uv are supported. Default: `"true"` |
 | `DS_PIPCOMPILE_REQUIREMENTS_FILE_NAME_PATTERN`   | Defines which requirement files to process using glob pattern matching (for example, `requirements*.txt` or `*-requirements.txt`). The pattern should match filenames only, not directory paths. See [glob pattern documentation](https://github.com/bmatcuk/doublestar/tree/v1?tab=readme-ov-file#patterns) for syntax details. |
 | `SECURE_ANALYZERS_PREFIX`   | Override the name of the Docker registry providing the official default images (proxy). |
-| `DS_FF_LINK_COMPONENTS_TO_GIT_FILES`   | Link components in the dependency list to files committed to the repository rather than lockfiles and graph files generated dynamically in a CI/CD pipeline. This ensures all components are linked to a source file in the repository. Default: `"false"`. |
 
 ##### Overriding dependency scanning jobs
 
@@ -690,98 +650,6 @@ To use the dependency scanning analyzer:
    variables:
      SECURE_ANALYZERS_PREFIX: "docker-registry.example.com/analyzers"
    ```
-
-## Security policies
-
-Use security policies to enforce Dependency Scanning across multiple projects.
-The appropriate policy type depends on whether your projects have scannable artifacts committed to their repositories.
-
-### Scan execution policies
-
-[Scan execution policies](../../policies/scan_execution_policies.md) are supported for all projects that have scannable artifacts committed to their repositories. These artifacts include lockfiles, dependency graph files, and other files that can be directly analyzed to identify dependencies.
-
-For projects with these artifacts, scan execution policies provide the fastest and most straightforward way to enforce Dependency Scanning.
-
-### Pipeline execution policies
-
-For projects that don't have scannable artifacts committed to their repositories,
-you must use [pipeline execution policies](../../policies/pipeline_execution_policies.md).
-These policies use a custom CI/CD job to generate scannable artifacts before invoking Dependency Scanning.
-
-Pipeline execution policies:
-
-- Generate lockfiles or dependency graphs as part of your CI/CD pipeline.
-- Customize the dependency detection process for your specific project requirements.
-- Implement the language-specific instructions for build tools like Gradle and Maven.
-
-#### Example: Pipeline execution policy for a Gradle project
-
-For a Gradle project without a scannable artifact committed to the repository, a pipeline execution policy with an artifact generation step is required. This example uses the `nebula` plugin.
-
-In the dedicated security policies project create or update the main policy file (for example, `policy.yml`):
-
-```yaml
-pipeline_execution_policy:
-- name: Enforce Gradle dependency scanning with SBOM
-  description: Generate dependency artifact and run Dependency Scanning.
-  enabled: true
-  pipeline_config_strategy: inject_policy
-  content:
-    include:
-      - project: $SECURITY_POLICIES_PROJECT
-        file: "dependency-scanning.yml"
-```
-
-Add `dependency-scanning.yml`:
-
-```yaml
-stages:
-  - build
-  - test
-
-variables:
-  DS_ENFORCE_NEW_ANALYZER: "true"
-
-include:
-  - template: Jobs/Dependency-Scanning.latest.gitlab-ci.yml
-
-generate nebula lockfile:
-  image: openjdk:11-jdk
-  stage: build
-  script:
-    - |
-      cat << EOF > nebula.gradle
-      initscript {
-          repositories {
-            mavenCentral()
-          }
-          dependencies {
-              classpath 'com.netflix.nebula:gradle-dependency-lock-plugin:12.7.1'
-          }
-      }
-
-      allprojects {
-          apply plugin: nebula.plugin.dependencylock.DependencyLockPlugin
-      }
-      EOF
-      ./gradlew --init-script nebula.gradle -PdependencyLock.includeTransitives=true -PdependencyLock.lockFile=dependencies.lock generateLock saveLock
-      ./gradlew --init-script nebula.gradle -PdependencyLock.includeTransitives=false -PdependencyLock.lockFile=dependencies.direct.lock generateLock saveLock
-  after_script:
-    - find . -path '*/build/dependencies.lock' -print -delete
-  artifacts:
-    paths:
-      - '**/dependencies.lock'
-      - '**/dependencies.direct.lock'
-```
-
-This approach ensures that:
-
-1. A pipeline run in the Gradle project generates the scannable artifacts.
-1. Dependency Scanning is enforced and has access to the scannable artifacts.
-1. All projects in the policy scope consistently follow the same dependency scanning approach.
-1. Configuration changes can be managed centrally and applied across multiple projects.
-
-For more details on implementing pipeline execution policies for different build tools, refer to the [language-specific instructions](#language-specific-instructions).
 
 ## Troubleshooting
 

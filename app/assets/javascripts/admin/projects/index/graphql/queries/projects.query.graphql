@@ -10,9 +10,7 @@ query getAdminProjects(
   $sort: String
   $search: String
   $minAccessLevel: AccessLevelEnum
-  $visibilityLevel: VisibilityLevelsEnum
   $programmingLanguageName: String
-  $namespacePath: ID
 ) {
   projects(
     active: $active
@@ -24,15 +22,10 @@ query getAdminProjects(
     search: $search
     minAccessLevel: $minAccessLevel
     programmingLanguageName: $programmingLanguageName
-    visibilityLevel: $visibilityLevel
-    namespacePath: $namespacePath
   ) {
     count
     nodes {
       ...Project
-      statistics {
-        storageSize
-      }
     }
     pageInfo {
       ...PageInfo

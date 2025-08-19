@@ -38,7 +38,7 @@ class Profiles::TwoFactorAuthsController < Profiles::ApplicationController
 
       render 'create'
     else
-      @otp_error = { message: _('Invalid pin code.') }
+      @error = { message: _('Invalid pin code.') }
       @account_string = account_string
 
       setup_show_page
@@ -197,7 +197,7 @@ class Profiles::TwoFactorAuthsController < Profiles::ApplicationController
     options = webauthn_options
     session[:challenge] = options.challenge
 
-    gon.push(webauthn: { options: options })
+    gon.push(webauthn: { options: options, app_id: u2f_app_id })
   end
 
   def webauthn_registrations

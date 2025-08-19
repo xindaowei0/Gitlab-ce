@@ -13,7 +13,7 @@ RSpec.describe Admin::ApplicationSettingsController, '(JavaScript fixtures)', ty
 
   before do
     stub_env('IN_MEMORY_APPLICATION_SETTINGS', 'false')
-    Labkit::Metrics::Client.enable!
+    allow(Gitlab::Metrics).to receive(:metrics_folder_present?).and_return(true)
     sign_in(admin)
     enable_admin_mode!(admin)
   end

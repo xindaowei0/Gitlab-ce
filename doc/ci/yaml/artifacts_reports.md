@@ -170,6 +170,12 @@ but the artifacts themselves are not shared with parent pipelines.
 
 ## `artifacts:reports:codequality`
 
+{{< history >}}
+
+- Multiple reports in diff annotations and full pipeline report [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/9014) in GitLab 15.7.
+
+{{< /history >}}
+
 The `codequality` report collects [code quality issues](../testing/code_quality.md). The
 collected code quality report uploads to GitLab as an artifact.
 
@@ -223,6 +229,12 @@ GitLab can display the results of one or more reports in:
 - Tier: Ultimate
 
 {{< /details >}}
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/360766) in GitLab 15.3
+
+{{< /history >}}
 
 This report is a Software Bill of Materials describing the components of a project
 following the [CycloneDX](https://cyclonedx.org/docs/1.4) protocol format.
@@ -297,8 +309,7 @@ reports can be downloaded from the pipeline details page. If necessary, you can 
 [artifacts:access](_index.md#artifactsaccess) to restrict the users that can download
 the report artifacts in a job.
 
-GitLab uses the [`dotenv` gem](https://github.com/bkeepers/dotenv) for handling dotenv files,
-and handles dotenv files differently than [the original dotenv rules](https://github.com/motdotla/dotenv?tab=readme-ov-file#what-rules-does-the-parsing-engine-follow):
+The exceptions to the [original dotenv rules](https://github.com/motdotla/dotenv#rules) are:
 
 - The variable key can contain only letters, digits, and underscores (`_`).
 - The maximum size of the `.env` file is 5 KB.
@@ -425,7 +436,7 @@ The collected SAST report uploads to GitLab as an artifact.
 
 For more information, see:
 
-- [View SAST results](../../user/application_security/sast/_index.md#understanding-the-results)
+- [View SAST results](../../user/application_security/sast/_index.md#view-sast-results)
 - [SAST output](../../user/application_security/sast/_index.md#download-a-sast-report)
 
 ## `artifacts:reports:secret_detection`

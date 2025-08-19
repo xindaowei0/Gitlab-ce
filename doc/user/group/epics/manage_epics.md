@@ -132,9 +132,12 @@ To reorder list items, when viewing an epic:
 {{< history >}}
 
 - [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) the minimum user role from Reporter to Planner in GitLab 17.7.
-- [Added](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/200186) more bulk editing attributes in GitLab 18.3.
 
 {{< /history >}}
+
+Users with at least the Planner role can manage epics.
+
+When bulk editing epics in a group, you can edit their labels.
 
 Prerequisites:
 
@@ -147,16 +150,6 @@ To update multiple epics at the same time:
 1. Select the checkboxes next to each epic you want to edit.
 1. Select the appropriate fields and their values from the sidebar.
 1. Select **Update selected**.
-
-When bulk editing epics in a group, you can edit the following attributes:
-
-- State (open or closed)
-- [Assignees](#assignees)
-- [Milestone](../../project/milestones/_index.md)
-- [Labels](../../project/labels.md)
-- [Health status](#health-status)
-- [Notification](../../profile/notifications.md) subscription
-- [Confidentiality](#make-an-epic-confidential)
 
 ## Prevent truncating descriptions with "Read more"
 
@@ -400,44 +393,6 @@ the epic's [confidentiality status](#make-an-epic-confidential):
 - Private group and non-confidential epic: You must have at least the Guest role for the group.
 - Confidential epic (regardless of group visibility): You must have at least the Planner
   role for the group.
-
-### Configure epic display preferences
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/393559) in GitLab 18.2.
-
-{{< /history >}}
-
-You can customize how epics are displayed in the epic list by showing or hiding specific metadata
-fields and configuring view preferences.
-
-GitLab saves your display preferences at different levels:
-
-- **Fields**: Saved per namespace. You can have different field visibility settings for different
-  groups and projects based on your workflow needs. For example, you can show assignee and labels
-  in one group, but hide them in another group.
-- **Your preferences**: Saved globally across all projects and groups. This ensures consistent
-  behavior for how you prefer to view work items.
-
-To configure epic display preferences:
-
-1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Plan** > **Epics**.
-1. In the top right corner, select **Display options** ({{< icon name="preferences" >}}).
-1. Under **Fields**, turn on or turn off the metadata you want to display:
-   - **Assignee**: Who the epic is assigned to.
-   - **Labels**: Epic labels.
-   - **Milestone**: Milestone information.
-   - **Dates**: Due dates and date ranges.
-   - **Health**: Health status indicators.
-   - **Blocked/Blocking**: Blocking relationship indicators.
-   - **Comments**: Comment counts.
-   - **Popularity**: Popularity metrics.
-1. Under **Your preferences**, turn on or turn off **Open items in side panel** to choose how
-   epics open when you select them:
-   - On (default): Epics open in a drawer on the right side of the screen.
-   - Off: Epics open in a full page view.
 
 ### Open epics in a drawer
 
@@ -841,6 +796,13 @@ To move an issue to another epic:
 
 1. Go to the **Child items** section.
 1. Drag issues into the desired parent epic in the visible hierarchy.
+
+### Use an epic template for repeating issues
+
+You can create a spreadsheet template to manage a pattern of consistently repeating issues.
+
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
+For an introduction to epic templates, see [GitLab Epics and Epic Template Tip](https://www.youtube.com/watch?v=D74xKFNw8vg).
 
 ## Multi-level child epics
 

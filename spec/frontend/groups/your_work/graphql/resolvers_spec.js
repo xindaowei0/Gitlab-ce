@@ -42,6 +42,7 @@ describe('your work groups resolver', () => {
     await makeQuery();
 
     expect(mockAxios.history.get[0].params).toEqual({
+      active: true,
       filter: 'foo',
       sort: 'created_desc',
       page: 2,
@@ -60,9 +61,8 @@ describe('your work groups resolver', () => {
     expect(nodes[0]).toMatchObject({
       __typename: TYPENAME_GROUP,
       id: convertToGraphQLId(TYPENAME_GROUP, mockGroup.id),
-      fullPath: 'frontend-fixtures-group',
+      fullPath: '/frontend-fixtures-group',
       fullName: 'frontend-fixtures-group',
-      editPath: '/groups/frontend-fixtures-group/-/edit',
       parent: { id: null },
       webUrl: mockGroup.web_url,
       descriptionHtml: '',
@@ -74,8 +74,6 @@ describe('your work groups resolver', () => {
       createdAt: mockGroup.created_at,
       updatedAt: mockGroup.updated_at,
       markedForDeletion: mockGroup.marked_for_deletion,
-      isSelfDeletionInProgress: mockGroup.is_self_deletion_in_progress,
-      isSelfDeletionScheduled: mockGroup.is_self_deletion_scheduled,
       isLinkedToSubscription: mockGroup.is_linked_to_subscription,
       permanentDeletionDate: mockGroup.permanent_deletion_date,
       userPermissions: {
@@ -99,7 +97,6 @@ describe('your work groups resolver', () => {
         },
       ],
       childrenCount: 1,
-      hasChildren: true,
     });
 
     expect(pageInfo).toEqual({

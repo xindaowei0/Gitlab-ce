@@ -343,14 +343,6 @@ RSpec.describe Ci::CreateDownstreamPipelineService, '#execute', feature_category
             echo: { script: 'echo' })
         end
 
-        let(:stub_config) { false }
-
-        let(:trigger) do
-          {
-            trigger: { include: 'child-pipeline.yml' }
-          }
-        end
-
         shared_examples 'creates a child pipeline' do
           it 'creates only one new pipeline' do
             expect { subject }
@@ -391,6 +383,14 @@ RSpec.describe Ci::CreateDownstreamPipelineService, '#execute', feature_category
           upstream_pipeline.update!(sha: upstream_project.commit.id)
         end
 
+        let(:stub_config) { false }
+
+        let(:trigger) do
+          {
+            trigger: { include: 'child-pipeline.yml' }
+          }
+        end
+
         it_behaves_like 'creates a child pipeline'
 
         it_behaves_like 'logs downstream pipeline creation' do
@@ -405,27 +405,16 @@ RSpec.describe Ci::CreateDownstreamPipelineService, '#execute', feature_category
           expect(subject).to be_success
         end
 
-        context 'when bridge has strategy: depend' do
+        context 'when bridge uses "depend" strategy' do
           let(:trigger) do
             {
               trigger: { include: 'child-pipeline.yml', strategy: 'depend' }
             }
           end
 
-          it 'updates the bridge status to `running`' do
+          it 'update the bridge job to running status' do
             expect { subject }.to change { bridge.status }.from('pending').to('running')
-          end
-        end
-
-        context 'when bridge has strategy: mirror' do
-          let(:trigger) do
-            {
-              trigger: { include: 'child-pipeline.yml', strategy: 'mirror' }
-            }
-          end
-
-          it 'updates the bridge status to `running`' do
-            expect { subject }.to change { bridge.status }.from('pending').to('running')
+            expect(subject).to be_success
           end
         end
 

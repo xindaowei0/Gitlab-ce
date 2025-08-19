@@ -46,20 +46,23 @@ export const getWebIDEWorkbenchConfig = async () => {
 
     const workbenchBaseUrl = await buildWorkbenchUrl();
 
-    await pingWorkbench({
-      el: document.body,
-      config: { workbenchBaseUrl, gitlabUrl: getGitLabUrl() },
-    });
+    await pingWorkbench({ el: document.body, config: { workbenchBaseUrl } });
 
     return {
       workbenchBaseUrl,
       extensionsHostBaseUrl,
       crossOriginExtensionHost: true,
+      featureFlags: {
+        crossOriginExtensionHost: true,
+      },
     };
   } catch (e) {
     return {
       workbenchBaseUrl: getGitLabUrl(process.env.GITLAB_WEB_IDE_PUBLIC_PATH),
       crossOriginExtensionHost: false,
+      featureFlags: {
+        crossOriginExtensionHost: false,
+      },
     };
   }
 };
