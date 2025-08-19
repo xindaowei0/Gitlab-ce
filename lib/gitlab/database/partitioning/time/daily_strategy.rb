@@ -9,8 +9,10 @@ module Gitlab
           PARTITION_SUFFIX = '%Y%m%d'
 
           def current_partitions
-            Gitlab::Database::PostgresPartition.for_parent_table(table_name).map do |partition|
-              TimePartition.from_sql(table_name, partition.name, partition.condition)
+            Gitlab::Database::SharedModel.using_connection(model.connection) do
+              Gitlab::Database::PostgresPartition.for_parent_table(table_name).map do |partition|
+                TimePartition.from_sql(table_name, partition.name, partition.condition)
+              end
             end
           end
 

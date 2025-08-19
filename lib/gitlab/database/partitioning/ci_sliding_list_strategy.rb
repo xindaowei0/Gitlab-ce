@@ -8,10 +8,12 @@ module Gitlab
         POSSIBLE_PARTITIONS_PER_EXECUTION = 5
 
         def current_partitions
-          Gitlab::Database::PostgresPartition.for_parent_table(table_name).map do |partition|
-            MultipleNumericListPartition.from_sql(table_name, partition.name, partition.condition,
-              schema: partition.schema)
-          end.sort
+          Gitlab::Database::SharedModel.using_connection(model.connection) do
+            Gitlab::Database::PostgresPartition.for_parent_table(table_name).map do |partition|
+              MultipleNumericListPartition.from_sql(table_name, partition.name, partition.condition,
+                schema: partition.schema)
+            end.sort
+          end
         end
 
         def initial_partition

@@ -157,11 +157,13 @@ RSpec.describe Gitlab::Database::Partitioning, feature_category: :database do
       it 'creates partitions in each database' do
         skip_if_shared_database(:ci)
 
+        # the first table name is monthly partitioned, so it's partition already exists
+        # and we don't expect more to be created, so we use `by` here.
         expect { described_class.sync_partitions(models) }
           .to change { find_partitions(table_names.first, conn: main_connection).size }.from(0)
           .and change { find_partitions(table_names.last, conn: main_connection).size }.from(0)
-          .and change { find_partitions(table_names.first, conn: ci_connection).size }.from(0)
           .and change { find_partitions(table_names.last, conn: ci_connection).size }.from(0)
+          .and not_change { find_partitions(table_names.first, conn: ci_connection).size }
       end
 
       it 'does not create partitions in each database if restricted' do

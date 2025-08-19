@@ -19,9 +19,11 @@ module Gitlab
         end
 
         def current_partitions
-          Gitlab::Database::PostgresPartition.for_parent_table(table_name).map do |partition|
-            SingleNumericListPartition.from_sql(table_name, partition.name, partition.condition)
-          end.sort
+          Gitlab::Database::SharedModel.using_connection(model.connection) do
+            Gitlab::Database::PostgresPartition.for_parent_table(table_name).map do |partition|
+              SingleNumericListPartition.from_sql(table_name, partition.name, partition.condition)
+            end.sort
+          end
         end
 
         def missing_partitions
