@@ -19,9 +19,6 @@ RSpec.describe 'User creates a project', :js, feature_category: :groups_and_proj
     click_link 'Create blank project'
     fill_in(:project_name, with: 'Empty')
 
-    click_on 'Pick a group or namespace'
-    select_listbox_item user.username
-
     expect(page).to have_checked_field 'Initialize repository with a README'
     uncheck 'Initialize repository with a README'
 
@@ -43,9 +40,6 @@ RSpec.describe 'User creates a project', :js, feature_category: :groups_and_proj
 
     click_link 'Create blank project'
     fill_in(:project_name, with: 'With initial commits')
-
-    click_on 'Pick a group or namespace'
-    select_listbox_item user.username
 
     expect(page).to have_checked_field 'Initialize repository with a README'
     expect(page).to have_unchecked_field 'Enable Static Application Security Testing (SAST)'
@@ -73,9 +67,6 @@ RSpec.describe 'User creates a project', :js, feature_category: :groups_and_proj
       click_link 'Create blank project'
       click_button 'Experimental settings'
       fill_in(:project_name, with: 'With initial commits')
-
-      click_on 'Pick a group or namespace'
-      select_listbox_item user.username
 
       expect(page).to have_checked_field 'Initialize repository with a README'
       expect(page).to have_unchecked_field sha256_field
@@ -149,9 +140,6 @@ RSpec.describe 'User creates a project', :js, feature_category: :groups_and_proj
       fill_in :project_name, with: 'a-new-project'
       fill_in :project_path, with: 'a-new-project'
 
-      click_on 'Pick a group or namespace'
-      select_listbox_item group.full_path
-
       page.within('#content-body') do
         click_button('Create project')
       end
@@ -174,9 +162,6 @@ RSpec.describe 'User creates a project', :js, feature_category: :groups_and_proj
 
       click_link 'Create blank project'
       fill_in(:project_name, with: 'With Default Integration')
-
-      click_on 'Pick a group or namespace'
-      select_listbox_item user.username
 
       page.within('#content-body') do
         click_button('Create project')

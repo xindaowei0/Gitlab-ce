@@ -2410,15 +2410,6 @@ msgstr ""
 msgid "AIAgent|Your agent's system prompt will be applied to the chat input."
 msgstr ""
 
-msgid "AICatalog| Agent"
-msgstr ""
-
-msgid "AICatalog| Draft node"
-msgstr ""
-
-msgid "AICatalog| Flow nodes (Coming soon)"
-msgstr ""
-
 msgid "AICatalog|A public agent can be made private only if it is not used."
 msgstr ""
 
@@ -2495,9 +2486,6 @@ msgid "AICatalog|Description"
 msgstr ""
 
 msgid "AICatalog|Description is required."
-msgstr ""
-
-msgid "AICatalog|Draft node"
 msgstr ""
 
 msgid "AICatalog|Edit"
@@ -2593,9 +2581,6 @@ msgstr ""
 msgid "AICatalog|Select a project for your AI flow to be associated with."
 msgstr ""
 
-msgid "AICatalog|Select agent"
-msgstr ""
-
 msgid "AICatalog|Select tools that this agent will have access to."
 msgstr ""
 
@@ -2611,16 +2596,16 @@ msgstr ""
 msgid "AICatalog|Test run agents to see how they respond."
 msgstr ""
 
-msgid "AICatalog|The agent could not be added. Try again."
+msgid "AICatalog|The agent could not be added. Please try again."
 msgstr ""
 
-msgid "AICatalog|The agent could not be updated. Try again."
+msgid "AICatalog|The agent could not be updated. Please try again."
 msgstr ""
 
-msgid "AICatalog|The flow could not be added. Try again."
+msgid "AICatalog|The flow could not be added. Please try again."
 msgstr ""
 
-msgid "AICatalog|The flow could not be updated. Try again."
+msgid "AICatalog|The flow could not be updated. Please try again."
 msgstr ""
 
 msgid "AICatalog|This agent can be made private if it is not used."
@@ -6391,7 +6376,7 @@ msgstr ""
 msgid "AiPowered|Turn on GitLab Duo Agent Platform"
 msgstr ""
 
-msgid "AiPowered|Turn on Web and IDE features"
+msgid "AiPowered|Turn on IDE features"
 msgstr ""
 
 msgid "AiPowered|Turn on experiment and beta GitLab Duo features"
@@ -6424,7 +6409,7 @@ msgstr ""
 msgid "AiPowered|When GitLab Duo is not available, prompt caching cannot be turned on."
 msgstr ""
 
-msgid "AiPowered|When turned on, all billable users can access GitLab Duo Chat and Code Suggestions in Web and supported IDEs."
+msgid "AiPowered|When turned on, all billable users can access GitLab Duo Chat and Code Suggestions in supported IDEs."
 msgstr ""
 
 msgid "AiPowered|When you save, GitLab Duo will be turned off for all groups, subgroups, and projects."
@@ -18105,6 +18090,9 @@ msgstr ""
 msgid "ContainerRegistry|Image repository deletion failed"
 msgstr ""
 
+msgid "ContainerRegistry|Image repository not found"
+msgstr ""
+
 msgid "ContainerRegistry|Image repository temporarily cannot be marked for deletion. Please try again in a few minutes. %{docLinkStart}More details%{docLinkEnd}"
 msgstr ""
 
@@ -24144,9 +24132,6 @@ msgstr ""
 msgid "DuoAgentsPlatform|Description"
 msgstr ""
 
-msgid "DuoAgentsPlatform|Do not assign the service account a role in your project with higher permissions than the users of that service account."
-msgstr ""
-
 msgid "DuoAgentsPlatform|Edit flow trigger"
 msgstr ""
 
@@ -24280,9 +24265,6 @@ msgid "DuoAgentsPlatform|Unknown"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Updated"
-msgstr ""
-
-msgid "DuoAgentsPlatform|⚠️ Create a unique service account for each project."
 msgstr ""
 
 msgid "DuoChat|%{linkStart}Learn how%{linkEnd} to set up Code Suggestions and Chat in your IDE. You can also use Chat in GitLab. Ask questions about:"
@@ -32850,9 +32832,6 @@ msgstr ""
 msgid "IdentityVerification|Email Verification"
 msgstr ""
 
-msgid "IdentityVerification|Email Verification has been disabled and resending a code is not required. Log in again."
-msgstr ""
-
 msgid "IdentityVerification|Enter a code."
 msgstr ""
 
@@ -33376,6 +33355,9 @@ msgstr ""
 msgid "ImportProjects|Imported files will be kept. You can import this repository again later."
 msgstr ""
 
+msgid "ImportProjects|Importing a project into a personal namespace results in all contributions being mapped to the same bot user and they cannot be reassigned. To map contributions to actual users, import the project to a group instead."
+msgstr ""
+
 msgid "ImportProjects|Importing the project failed"
 msgstr ""
 
@@ -33419,12 +33401,6 @@ msgid "ImportProjects|To import collaborators, or if your project has Git LFS fi
 msgstr ""
 
 msgid "ImportProjects|Update of imported projects with realtime changes failed"
-msgstr ""
-
-msgid "ImportProjects|When you import to a personal namespace, all contributions are assigned to a single non-functional user and they cannot be reassigned. To map contributions to real users, import to a group instead."
-msgstr ""
-
-msgid "ImportProjects|When you import to a personal namespace, all contributions are assigned to the personal namespace owner and they cannot be reassigned. To map contributions to real users, import to a group instead."
 msgstr ""
 
 msgid "Imported"
@@ -43736,9 +43712,6 @@ msgstr ""
 msgid "Observability|Are you sure you want to delete the observability service settings? This action cannot be undone."
 msgstr ""
 
-msgid "Observability|Authentication failed"
-msgstr ""
-
 msgid "Observability|Beta Release"
 msgstr ""
 
@@ -43850,16 +43823,10 @@ msgstr ""
 msgid "Observability|Group is required"
 msgstr ""
 
-msgid "Observability|Iframe not ready for communication"
-msgstr ""
-
 msgid "Observability|Important Information"
 msgstr ""
 
 msgid "Observability|Includes Logs, Traces and Metrics. %{learnMoreLink}"
-msgstr ""
-
-msgid "Observability|Invalid iframe provided"
 msgstr ""
 
 msgid "Observability|Kubernetes Monitoring"
@@ -44066,9 +44033,6 @@ msgstr ""
 msgid "Observability|allowedOrigin must be a non-empty string"
 msgstr ""
 
-msgid "Observability|authTokens must be an object"
-msgstr ""
-
 msgid "Observability|documentation"
 msgstr ""
 
@@ -44076,9 +44040,6 @@ msgid "Observability|for %{group_name}"
 msgstr ""
 
 msgid "Observability|for detailed setup instructions and best practices"
-msgstr ""
-
-msgid "Observability|targetPath must be a non-empty string"
 msgstr ""
 
 msgid "Oct"
@@ -53088,9 +53049,6 @@ msgstr ""
 msgid "Reopens this %{quick_action_target}."
 msgstr ""
 
-msgid "Reorder"
-msgstr ""
-
 msgid "Replace"
 msgstr ""
 
@@ -61519,9 +61477,6 @@ msgstr ""
 msgid "Something went wrong while promoting the note to timeline event."
 msgstr ""
 
-msgid "Something went wrong while removing the license. Please try again."
-msgstr ""
-
 msgid "Something went wrong while reopening a requirement."
 msgstr ""
 
@@ -65559,9 +65514,6 @@ msgstr ""
 msgid "This project can be restored until %{date}. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
-msgid "This project cannot be %{visibilityLevel} because the visibility of %{openShowLink}%{name}%{closeShowLink} is %{visibility}."
-msgstr ""
-
 msgid "This project cannot be %{visibilityLevel} because the visibility of %{openShowLink}%{name}%{closeShowLink} is %{visibility}. To make this project %{visibilityLevel}, you must first %{openEditLink}change the visibility%{closeEditLink} of the parent group."
 msgstr ""
 
@@ -67702,6 +67654,9 @@ msgid "Unarchive project"
 msgstr ""
 
 msgid "Unarchiving the project restores its members' ability to make commits, and create issues, comments, and other entities. %{strong_start}After you unarchive the project, it displays in the search and on the dashboard.%{strong_end} %{link_start}Learn more.%{link_end}"
+msgstr ""
+
+msgid "Unassign"
 msgstr ""
 
 msgid "Unassign all"
@@ -70142,6 +70097,9 @@ msgid "VirtualRegistry|%{hours} hour cache"
 msgid_plural "VirtualRegistry|%{hours} hours cache"
 msgstr[0] ""
 msgstr[1] ""
+
+msgid "VirtualRegistry|%{size} KB"
+msgstr ""
 
 msgid "VirtualRegistry|%{size} storage used"
 msgstr ""

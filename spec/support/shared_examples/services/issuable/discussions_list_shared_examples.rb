@@ -32,10 +32,8 @@ RSpec.shared_examples 'listing issuable discussions' do |user_role:, internal_di
         discussions = next_page_discussions_service.execute
 
         expect(discussions.count).to eq(2)
-
-        added_labels = [label, label_2].sort_by(&:name)
         expect(discussions.first.notes.map(&:note)).to match_array(
-          ["added #{added_labels.map(&:to_reference).join(' ')} labels"]
+          ["added #{label.to_reference} #{label_2.to_reference} labels"]
         )
         expect(discussions.second.notes.map(&:note)).to match_array(["removed #{label.to_reference} label"])
       end
