@@ -1,6 +1,6 @@
 ---
-stage: Production Engineering
-group: Runners Platform
+stage: Verify
+group: Runner
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Hosted runners on Windows
 ---
@@ -53,7 +53,7 @@ The `script` section of your `.gitlab-ci.yml` file therefore requires PowerShell
 
 ## Example `.gitlab-ci.yml` file
 
-Use this example `.gitlab-ci.yml` file to get started with hosted runners on Windows:
+Below is a sample `.gitlab-ci.yml` file that shows how to start using the runners for Windows:
 
 ```yaml
 .windows_job:

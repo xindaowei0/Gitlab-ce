@@ -106,10 +106,6 @@ module QA
         enabled?(ENV['SELECTIVE_EXECUTION_IMPROVED'], default: false)
       end
 
-      def frontend_selective_execution_enabled?
-        enabled?(ENV['FRONTEND_SELECTIVE_EXECUTION'], default: false)
-      end
-
       def mr_targeting_stable_branch?
         /^[\d-]+-stable(-ee|-jh)?$/.match?(ENV['CI_MERGE_REQUEST_TARGET_BRANCH_NAME'] || "")
       end
@@ -133,7 +129,7 @@ module QA
       # set to 'false' to have the browser run visibly instead of headless
       def webdriver_headless?
         if ENV.key?('CHROME_HEADLESS')
-          Rails.application.deprecators[:qa].warn("CHROME_HEADLESS is deprecated. Use WEBDRIVER_HEADLESS instead.")
+          ActiveSupport::Deprecation.warn("CHROME_HEADLESS is deprecated. Use WEBDRIVER_HEADLESS instead.")
         end
 
         return enabled?(ENV['WEBDRIVER_HEADLESS']) unless ENV['WEBDRIVER_HEADLESS'].nil?
@@ -184,14 +180,6 @@ module QA
 
       def qa_cookies
         ENV['QA_COOKIES'] && ENV['QA_COOKIES'].split(';')
-      end
-
-      def running_against_cell?
-        return false unless qa_cookies
-
-        qa_cookies.any? do |cookie|
-          cookie.start_with?("_gitlab_session=cell-")
-        end
       end
 
       def signup_disabled?

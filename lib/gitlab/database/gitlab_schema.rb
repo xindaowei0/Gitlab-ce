@@ -29,7 +29,6 @@ module Gitlab
       IMPLICIT_GITLAB_SCHEMAS = {
         '_test_gitlab_main_clusterwide_' => :gitlab_main_clusterwide,
         '_test_gitlab_main_cell_' => :gitlab_main_cell,
-        '_test_gitlab_main_org_' => :gitlab_main_org,
         '_test_gitlab_main_' => :gitlab_main,
         '_test_gitlab_ci_' => :gitlab_ci,
         '_test_gitlab_sec_' => :gitlab_sec,
@@ -90,10 +89,6 @@ module Gitlab
 
       def self.require_sharding_key?(schema)
         Gitlab::Database.all_gitlab_schemas[schema.to_s].require_sharding_key
-      end
-
-      def self.sharding_root_tables(schema)
-        Gitlab::Database.all_gitlab_schemas[schema.to_s].sharding_root_tables
       end
 
       def self.cross_joins_allowed?(table_schemas, all_tables)

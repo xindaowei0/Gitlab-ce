@@ -12,35 +12,34 @@ RSpec.describe FlushCounterIncrementsWorker, :counter_attribute, feature_categor
     let(:attribute) { model.class.counter_attributes.first }
     let(:worker) { described_class.new }
 
-    subject(:service) { worker.perform(model.class.name, model.id, attribute) }
+    subject { worker.perform(model.class.name, model.id, attribute) }
 
     it 'commits increments to database' do
-      relation_double = instance_double(ActiveRecord::Relation, take: model)
-      expect(model.class).to receive(:primary_key_in).with([model.id]).and_return(relation_double)
+      expect(model.class).to receive(:find_by_id).and_return(model)
       expect_next_instance_of(Gitlab::Counters::BufferedCounter, model, attribute) do |service|
         expect(service).to receive(:commit_increment!)
       end
 
-      service
+      subject
     end
 
     context 'when model class does not exist' do
-      subject(:service) { worker.perform('NonExistentModel', 1, attribute) }
+      subject { worker.perform('NonExistentModel', 1, attribute) }
 
       it 'does nothing' do
         expect(Gitlab::Counters::BufferedCounter).not_to receive(:new)
 
-        service
+        subject
       end
     end
 
     context 'when record does not exist' do
-      subject(:service) { worker.perform(model.class.name, non_existing_record_id, attribute) }
+      subject { worker.perform(model.class.name, non_existing_record_id, attribute) }
 
       it 'does nothing' do
         expect(Gitlab::Counters::BufferedCounter).not_to receive(:new)
 
-        service
+        subject
       end
     end
   end

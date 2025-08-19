@@ -241,23 +241,7 @@ RSpec.describe Groups::UpdateService, feature_category: :groups_and_projects do
           expect(updated_group.crm_enabled?).to be_truthy
         end
 
-        context 'when crm_source_group_id unchanged' do
-          let(:params) { { crm_source_group_id: public_group.id.to_s } }
-
-          let!(:issue) { create(:issue, project: create(:project, group: public_group)) }
-          let!(:contact) { create(:contact, group: public_group) }
-          let!(:issue_contact) { create(:issue_customer_relations_contact, issue: issue, contact: contact) }
-
-          it 'does not trigger contact source validation' do
-            public_group.crm_settings.update!(source_group_id: public_group.id)
-
-            described_class.new(public_group, user, params).execute
-
-            expect(public_group.errors).to be_empty
-          end
-        end
-
-        context 'when crm_source_group_id changed' do
+        context 'when crm_source_group_id present' do
           let(:params) { { crm_source_group_id: internal_group.id } }
 
           it 'updates crm_group' do
@@ -625,6 +609,41 @@ RSpec.describe Groups::UpdateService, feature_category: :groups_and_projects do
       it 'does not update the attribute' do
         expect { service.execute }.not_to change { internal_group.default_branch_protection_defaults }
         expect { service.execute }.not_to change { internal_group.namespace_settings.default_branch_protection_defaults }
+      end
+    end
+  end
+
+  context 'EventStore' do
+    let(:service) { described_class.new(group, user, **params) }
+    let(:root_group) { create(:group, path: 'root') }
+    let(:group) do
+      create(:group, parent: root_group, path: 'old-path', owners: user)
+    end
+
+    context 'when changing a group path' do
+      let(:new_path) { SecureRandom.hex }
+      let(:params) { { path: new_path } }
+
+      it 'publishes a GroupPathChangedEvent' do
+        old_path = group.full_path
+
+        expect { service.execute }
+          .to publish_event(Groups::GroupPathChangedEvent)
+          .with(
+            group_id: group.id,
+            root_namespace_id: group.root_ancestor.id,
+            old_path: old_path,
+            new_path: "root/#{new_path}"
+          )
+      end
+    end
+
+    context 'when not changing a group path' do
+      let(:params) { { name: 'very-new-name' } }
+
+      it 'does not publish a GroupPathChangedEvent' do
+        expect { service.execute }
+          .not_to publish_event(Groups::GroupPathChangedEvent)
       end
     end
   end

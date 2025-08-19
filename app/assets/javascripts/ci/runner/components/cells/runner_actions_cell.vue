@@ -38,11 +38,11 @@ export default {
     },
   },
   methods: {
-    onToggledPaused(event) {
-      this.$emit('toggledPaused', event);
+    onToggledPaused() {
+      this.$emit('toggledPaused');
     },
-    onDeleted(event) {
-      this.$emit('deleted', event);
+    onDeleted(value) {
+      this.$emit('deleted', value);
     },
   },
 };
@@ -50,6 +50,7 @@ export default {
 
 <template>
   <gl-button-group>
+    <slot><!-- space for other actions --></slot>
     <runner-edit-button v-if="canUpdate && editUrl" :size="size" :href="editUrl" />
     <runner-pause-button
       v-if="canUpdate"
@@ -58,7 +59,6 @@ export default {
       :size="size"
       @toggledPaused="onToggledPaused"
     />
-    <slot><!-- space for other actions --></slot>
     <runner-delete-button
       v-if="canDelete"
       :runner="runner"

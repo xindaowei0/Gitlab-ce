@@ -91,6 +91,8 @@ module Groups
       end
 
       update_two_factor_requirement_for_subgroups
+
+      publish_event
     end
 
     def update_two_factor_requirement_for_subgroups
@@ -142,7 +144,7 @@ module Groups
 
       crm_enabled = params.delete(:crm_enabled)
       crm_enabled = true if crm_enabled.nil?
-      crm_source_group_id = params.delete(:crm_source_group_id).presence&.to_i
+      crm_source_group_id = params.delete(:crm_source_group_id).presence
       return if group.crm_enabled? == crm_enabled && group.crm_settings&.source_group_id == crm_source_group_id
 
       if group.crm_settings&.source_group_id != crm_source_group_id && group.has_issues_with_contacts?
@@ -183,6 +185,21 @@ module Groups
 
       group.errors.add(:update_shared_runners, result[:message])
       false
+    end
+
+    def publish_event
+      return unless renaming?
+
+      event = Groups::GroupPathChangedEvent.new(
+        data: {
+          group_id: group.id,
+          root_namespace_id: group.root_ancestor.id,
+          old_path: @full_path_before,
+          new_path: group.full_path
+        }
+      )
+
+      Gitlab::EventStore.publish(event)
     end
 
     def non_assignable_group_params

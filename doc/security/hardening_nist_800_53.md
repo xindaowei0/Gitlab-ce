@@ -58,7 +58,7 @@ enforce security policies. GitLab includes a suite of security tools
 that you can incorporate into the development of customer applications,
 including but not limited to:
 
-- [Security configuration](../user/application_security/detect/security_configuration.md)
+- [Security configuration](../user/application_security/configuration/_index.md)
 - [Container Scanning](../user/application_security/container_scanning/_index.md)
 - [Dependency Scanning](../user/application_security/dependency_scanning/_index.md)
 - [Static Application Security Testing](../user/application_security/sast/_index.md)
@@ -276,7 +276,7 @@ Information and Event Management (SIEM) solution.
 
 #### Event Types
 
-GitLab outlines the [configurable audit event log types](../administration/compliance/audit_event_streaming.md),
+GitLab outlines the [configurable audit event log types](../administration/audit_event_streaming/_index.md),
 which can be streamed and/or saved to a database. Administrators are
 able to configure the events that they'd like captured for their GitLab
 instance.

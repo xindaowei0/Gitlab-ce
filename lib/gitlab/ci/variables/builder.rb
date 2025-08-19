@@ -27,10 +27,6 @@ module Gitlab
 
               # yaml_variables is how we inject dynamic configuration into a workload
               variables.concat(job.yaml_variables)
-
-              variables.concat(
-                user_defined_variables(options: job.options, environment: environment, job_variables: job.manual_variables)
-              )
               next
             end
 
@@ -42,9 +38,11 @@ module Gitlab
             variables.concat(job.yaml_variables)
             variables.concat(user_variables(job.user))
             variables.concat(job.dependency_variables) if dependencies
-            variables.concat(
-              user_defined_variables(options: job.options, environment: environment, job_variables: job.manual_variables)
-            )
+            variables.concat(secret_instance_variables)
+            variables.concat(secret_group_variables(environment: environment))
+            variables.concat(secret_project_variables(environment: environment))
+            variables.concat(pipeline.variables)
+            variables.concat(pipeline_schedule_variables)
             variables.concat(release_variables)
           end
         end
@@ -58,12 +56,6 @@ module Gitlab
 
               # yaml_variables is how we inject dynamic configuration into a workload
               variables.concat(job.yaml_variables)
-              variables.concat(
-                user_defined_variables(
-                  options: job.options, environment: environment, job_variables: job.manual_variables,
-                  expose_project_variables: expose_project_variables, expose_group_variables: expose_group_variables
-                )
-              )
               next
             end
 
@@ -75,12 +67,11 @@ module Gitlab
             variables.concat(job.yaml_variables)
             variables.concat(user_variables(job.user))
             variables.concat(job.dependency_variables) if dependencies
-            variables.concat(
-              user_defined_variables(
-                options: job.options, environment: environment, job_variables: job.manual_variables,
-                expose_project_variables: expose_project_variables, expose_group_variables: expose_group_variables
-              )
-            )
+            variables.concat(secret_instance_variables)
+            variables.concat(secret_group_variables(environment: environment, include_protected_vars: expose_group_variables))
+            variables.concat(secret_project_variables(environment: environment, include_protected_vars: expose_project_variables))
+            variables.concat(pipeline.variables)
+            variables.concat(pipeline_schedule_variables)
             variables.concat(release_variables)
           end
         end
@@ -94,9 +85,6 @@ module Gitlab
 
               # yaml_variables is how we inject dynamic configuration into a workload
               variables.concat(job_attr[:yaml_variables])
-
-              # NOTE: We never include user_defined_variables in pipeline_seed as the workload object has not been
-              # persisted yet
               next
             end
 
@@ -108,7 +96,11 @@ module Gitlab
             variables.concat(job_attr[:yaml_variables])
             variables.concat(user_variables(user))
             # job.dependency_variables: No need because dependencies are not in the Seed step.
-            variables.concat(user_defined_variables(options: job_attr[:options], environment: environment))
+            variables.concat(secret_instance_variables)
+            variables.concat(secret_group_variables(environment: environment))
+            variables.concat(secret_project_variables(environment: environment))
+            variables.concat(pipeline.variables)
+            variables.concat(pipeline_schedule_variables)
             variables.concat(release_variables)
           end
         end
@@ -120,7 +112,11 @@ module Gitlab
 
             variables.concat(project.predefined_variables)
             variables.concat(pipeline_variables_builder.predefined_variables)
-            variables.concat(user_defined_variables(options: {}, environment: nil))
+            variables.concat(secret_instance_variables)
+            variables.concat(secret_group_variables(environment: nil))
+            variables.concat(secret_project_variables(environment: nil))
+            variables.concat(pipeline.variables)
+            variables.concat(pipeline_schedule_variables)
           end
         end
 
@@ -171,32 +167,28 @@ module Gitlab
           end
         end
 
-        def secret_instance_variables(only: nil)
+        def secret_instance_variables
           strong_memoize(:secret_instance_variables) do
             instance_variables_builder
-              .secret_variables(protected_ref: protected_ref?, only: only)
+              .secret_variables(protected_ref: protected_ref?)
           end
         end
 
-        def secret_group_variables(environment:, include_protected_vars: protected_ref?, only: nil)
+        def secret_group_variables(environment:, include_protected_vars: protected_ref?)
           strong_memoize_with(:secret_group_variables, environment, include_protected_vars) do
             group_variables_builder
               .secret_variables(
                 environment: environment,
-                protected_ref: include_protected_vars,
-                only: only
-              )
+                protected_ref: include_protected_vars)
           end
         end
 
-        def secret_project_variables(environment:, include_protected_vars: protected_ref?, only: nil)
+        def secret_project_variables(environment:, include_protected_vars: protected_ref?)
           strong_memoize_with(:secret_project_variables, environment, include_protected_vars) do
             project_variables_builder
               .secret_variables(
                 environment: environment,
-                protected_ref: include_protected_vars,
-                only: only
-              )
+                protected_ref: include_protected_vars)
           end
         end
 
@@ -295,24 +287,6 @@ module Gitlab
           )
         end
 
-        def user_defined_variables(options:, environment:, job_variables: nil, expose_group_variables: protected_ref?, expose_project_variables: protected_ref?) # rubocop:disable Lint/UnusedMethodArgument -- options will be used in EE
-          only = if pipeline.only_workload_variables?
-                   pipeline.workload&.included_ci_variable_names || []
-                 end
-
-          Gitlab::Ci::Variables::Collection.new.tap do |variables|
-            variables.concat(secret_instance_variables(only: only))
-            variables.concat(secret_group_variables(environment: environment, include_protected_vars: expose_group_variables, only: only))
-            variables.concat(secret_project_variables(environment: environment, include_protected_vars: expose_project_variables, only: only))
-
-            next if pipeline.only_workload_variables?
-
-            variables.concat(pipeline.variables)
-            variables.concat(pipeline_schedule_variables)
-            variables.concat(job_variables)
-          end
-        end
-
         def job_name_slug(job_name)
           job_name && Gitlab::Utils.slugify(job_name)
         end
@@ -325,7 +299,7 @@ module Gitlab
 
         def protected_ref?
           strong_memoize(:protected_ref) do
-            pipeline.protected_ref?
+            project.protected_for?(pipeline.jobs_git_ref)
           end
         end
 

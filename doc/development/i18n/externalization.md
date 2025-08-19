@@ -1,7 +1,7 @@
 ---
-stage: Create
-group: Import
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+stage: Foundations
+group: Import and Integrate
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Internationalization for GitLab
 ---
 
@@ -349,7 +349,7 @@ use `%{created_at}` in Ruby but `%{createdAt}` in JavaScript. Make sure to
     ...
     computed: {
       userWelcome() {
-        return sprintf(__('Hello %{username}'), { username: this.user.name });
+        sprintf(__('Hello %{username}'), { username: this.user.name });
       }
     }
     ...
@@ -944,17 +944,6 @@ When using variables to add text into translatable strings, several localization
 
    # Use topic-comment structure:
    s_('WorkItem|Related items: %{workItemType} → %{relatedWorkItemType}')
-```
-
-### Combining patterns
-
-You can combine translation helper functions to handle complex scenarios that require
-multiple features like namespacing, pluralization, and parameter substitution.
-
-For example:
-
-```ruby
-   ns_('BulkImport|%{count} placeholder user has been created.', 'BulkImport|%{count} placeholder users have been created.', @success_count)
 ```
 
 ## Case transformation in translatable strings

@@ -13,34 +13,24 @@ title: GitLab Dedicated maintenance and release schedule
 
 {{< /details >}}
 
-Regular maintenance is performed on GitLab Dedicated instances according to scheduled maintenance windows and release upgrade timelines.
-
-During scheduled maintenance windows, the following tasks might be performed:
-
-- Application and operating system software patches and upgrades.
-- Operating system restarts.
-- Infrastructure upgrades.
-- Activities needed to operate and enhance the availability or security of your tenant.
-- Feature enhancements.
+GitLab performs regular maintenance to your GitLab Dedicated instance. This page outlines the maintenance windows and release upgrade schedule.
 
 ## Maintenance windows
 
 Maintenance is performed outside standard working hours:
 
-| Region                          | Day           | Time (UTC) |
-|---------------------------------|---------------|------------|
-| Asia Pacific                    | Wednesday     | 1:00 PM-5:00 PM |
-| Europe, Middle East, and Africa | Tuesday       | 1:00 AM-5:00 AM |
-| Americas (Option 1)             | Tuesday       | 7:00 AM-11:00 AM |
-| Americas (Option 2)             | Sunday-Monday | 9:00 PM-1:00 AM |
+| Region | Day | Time (UTC) |
+|--------|-----|------------|
+| Asia Pacific | Wednesday | 13:00 - 17:00 |
+| Europe, Middle East, and Africa | Tuesday | 01:00 - 05:00 |
+| Americas (Option 1) | Tuesday | 07:00 - 11:00 |
+| Americas (Option 2) | Sunday-Monday | 21:00 - 01:00 |
 
-You choose your maintenance window during [onboarding](create_instance/_index.md#step-2-create-your-gitlab-dedicated-instance).
-This window cannot be changed after your instance is created.
-To view your maintenance window, go to [Switchboard](tenant_overview.md#maintenance-windows).
+View your maintenance window in [Switchboard](tenant_overview.md#maintenance-windows), including upcoming and recent maintenance. You can postpone scheduled maintenance to another window in the same week by contacting your Customer Success Manager at least one week in advance.
 
 {{< alert type="note" >}}
 
-The scheduled weekly maintenance window is separate from [emergency maintenance](#emergency-maintenance), which can happen at any time.
+The scheduled weekly maintenance window is separate from [emergency maintenance](#emergency-maintenance), which cannot be postponed.
 
 {{< /alert >}}
 
@@ -54,7 +44,7 @@ Longer service interruptions are rare. If extended downtime is expected, GitLab 
 
 {{< alert type="note" >}}
 
-Performance degradation or downtime during the scheduled maintenance window does not count against the system service level availability (SLA).
+Performance degradation or downtime during the scheduled maintenance window does not count against [the system Service Level Availability](https://handbook.gitlab.com/handbook/engineering/infrastructure/team/gitlab-dedicated/slas/).
 
 {{< /alert >}}
 
@@ -74,42 +64,19 @@ For example, GitLab 16.9 released on 2024-02-15. Instances in the EMEA and Ameri
 
 {{< alert type="note" >}}
 
-If a production change lock (PCL) is active during a scheduled upgrade, GitLab defers the upgrade to the first maintenance window after the PCL ends.
-
-A PCL for GitLab Dedicated is a complete pause on all production changes during periods of reduced team availability such as major holidays. During a PCL, the following is paused:
-
-- Configuration changes using Switchboard.
-- Code deployments or infrastructure changes.
-- Automated maintenance.
-- New customer onboarding.
-
-When a PCL is in effect, Switchboard displays a notification banner to alert users.
-PCLs help ensure system stability when support resources may be limited.
+If a production change lock (PCL) is active during a scheduled upgrade, GitLab defers the upgrade to the first maintenance window after the PCL ends. For more information, including upcoming and current PCL periods, see [Production Change Lock](https://handbook.gitlab.com/handbook/engineering/infrastructure/team/gitlab-dedicated/#production-change-lock-pcl).
 
 {{< /alert >}}
 
 ## Emergency maintenance
 
-Emergency maintenance is initiated when urgent actions are required on a GitLab Dedicated tenant instance. For example, when a critical (S1) security vulnerability requires urgent patching, GitLab performs emergency maintenance to upgrade your tenant instance to a secure version. This maintenance can occur outside scheduled maintenance windows.
+In an event of a platform outage, degradation, or a security event requiring urgent action,
+GitLab performs emergency maintenance per
+[the emergency change processes](https://handbook.gitlab.com/handbook/engineering/infrastructure/emergency-change-processes/).
 
-GitLab prioritizes stability and security while minimizing customer impact during emergency maintenance. The specific maintenance procedures follow established internal processes, and all changes undergo appropriate internal review and approval before they are applied.
+Emergency maintenance is initiated when urgent actions need to be executed by GitLab on a
+GitLab Dedicated tenant instance. For example, when a critical (S1) security vulnerability requires urgent patching, GitLab performs emergency maintenance to upgrade your tenant instance to a secure version. This maintenance can occur outside scheduled maintenance windows.
 
-GitLab provides advance notice when possible and sends complete details
-after the issue is resolved. The GitLab Support team:
+GitLab provides advance emergency maintenance notice when possible and sends complete details after the issue is resolved. The GitLab Support team creates a support ticket and notifies all [Switchboard users](create_instance/_index.md#step-1-get-access-to-switchboard) by email.
 
-- Creates a support ticket for tracking.
-- Sends email notifications only to addresses listed as **Operational email addresses** in the
-  **Customer communication** section of Switchboard.
-- Copies your Customer Success Manager (CSM) on all communications.
-
-You cannot postpone emergency maintenance because it is critical to stability and security.
-
-### Verify your operational contacts
-
-To ensure you receive maintenance notifications:
-
-1. Sign in to [Switchboard](https://console.gitlab-dedicated.com/).
-1. Select your tenant.
-1. In the **Customer communication** section, review the email addresses listed under **Operational email addresses**.
-
-To update these contacts, submit a support ticket.
+You cannot postpone emergency maintenance, because the same process must be applied to all GitLab Dedicated instances to ensure their security and availability.

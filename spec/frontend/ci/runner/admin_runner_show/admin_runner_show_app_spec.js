@@ -1,6 +1,6 @@
 import { shallowMount } from '@vue/test-utils';
 import AdminRunnerShowApp from '~/ci/runner/admin_runner_show/admin_runner_show_app.vue';
-import RunnerShow from '~/ci/runner/components/runner_show.vue';
+import RunnerDetailsTabs from '~/ci/runner/components/runner_details_tabs.vue';
 
 const mockRunnerId = '1';
 const mockRunnersPath = '/runners';
@@ -9,7 +9,7 @@ const mockEditPath = '/runners/1/edit';
 describe('AdminRunnerShowApp', () => {
   let wrapper;
 
-  const findRunnerShow = () => wrapper.findComponent(RunnerShow);
+  const findRunnerDetailsTabs = () => wrapper.findComponent(RunnerDetailsTabs);
 
   beforeEach(() => {
     wrapper = shallowMount(AdminRunnerShowApp, {
@@ -22,7 +22,7 @@ describe('AdminRunnerShowApp', () => {
   });
 
   it('passes the correct props', () => {
-    expect(findRunnerShow().props()).toMatchObject({
+    expect(findRunnerDetailsTabs().props()).toMatchObject({
       runnerId: mockRunnerId,
       runnersPath: mockRunnersPath,
       editPath: mockEditPath,

@@ -16,9 +16,9 @@ title: Tags
 In Git, a tag marks an important point in a repository's history.
 Git supports two types of tags:
 
-- Lightweight tags point to specific commits, and contain no other information.
+- **Lightweight tags** point to specific commits, and contain no other information.
   Also known as soft tags. Create or remove them as needed.
-- Annotated tags contain metadata, can be signed for verification purposes,
+- **Annotated tags** contain metadata, can be signed for verification purposes,
   and can't be changed.
 
 The creation or deletion of a tag can be used as a trigger for automation, including:
@@ -35,10 +35,9 @@ setting deployment or release tags automatically.
 
 In the GitLab UI, each tag displays:
 
-![Example of a single tag](img/tag-display_v18_3.png)
+![Example of a single tag](img/tag-display_v15_9.png)
 
-- The tag name ({{< icon name="tag" >}})
-- Copy the tag name ({{< icon name="copy-to-clipboard" >}}).
+- The tag name. ({{< icon name="tag" >}})
 - Optional. If the tag is [protected](../../protected_tags.md), a **protected** badge.
 - The commit SHA ({{< icon name="commit" >}}), linked to the commit's contents.
 - The commit's title and creation date.
@@ -56,6 +55,12 @@ To view all existing tags for a project:
 1. Select **Code > Tags**.
 
 ## View tagged commits in the commits list
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/18795) in GitLab 15.10.
+
+{{< /history >}}
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Code > Commits**.
@@ -115,14 +120,6 @@ GitLab enforces these additional rules on all tags:
 - Tag names starting with 40 or 64 hexadecimal characters are prohibited, because they are similar to Git commit hashes.
 - Tag names cannot start with `-`, `refs/heads/`, `refs/tags/`, or `refs/remotes/`
 - Tag names are case-sensitive.
-
-## Copy a tag name
-
-To copy a tag name to your clipboard:
-
-1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Code** > **Tags**.
-1. Next to the tag name, select **Copy tag name** ({{< icon name="copy-to-clipboard" >}}).
 
 ## Prevent tag deletion
 

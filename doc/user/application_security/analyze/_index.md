@@ -3,7 +3,6 @@ stage: Application Security Testing
 group: Static Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Analyze
-description: Vulnerability analysis and evaluation.
 ---
 
 Analysis is the third phase of the vulnerability management lifecycle: detect, triage, analyze,
@@ -22,7 +21,7 @@ The scope of the analysis phase is all those vulnerabilities that have been thro
 and confirmed as needing further action. To list these vulnerabilities, use the following filter
 criteria in the vulnerability report:
 
-- **Status**: Confirmed
+- **Status:** Confirmed
 
 ## Risk analysis
 
@@ -61,10 +60,10 @@ To help identify vulnerabilities of highest severity:
   to help prioritize vulnerabilities for analysis.
 - For each group, use the following filter criteria in the vulnerability report to prioritize
   analysis of vulnerabilities by severity:
-  - **Status**: Confirmed
-  - **Activity**: Still detected
-  - **Group by**: Severity
-- Prioritize vulnerability analysis of your highest-priority projects - for example, applications
+  - **Status:** Confirmed
+  - **Activity:** Still detected
+  - **Group by:** Severity
+- Prioritize vulnerability triage on your highest-priority projects - for example, applications
   deployed to customers.
 
 ### Prioritize vulnerabilities that have a solution available
@@ -77,11 +76,11 @@ Use the following filter criteria in the vulnerability report to identify vulner
 a solution available.
 
 - For vulnerabilities detected by SBOM scanning, use the criteria:
-  - **Status**: Confirmed
-  - **Activity**: Has a solution
+  - **Status:** Confirmed
+  - **Activity:** Has a solution
 - For vulnerabilities detected by SAST, use the criteria:
-  - **Status**: Confirmed
-  - **Activity**: Vulnerability Resolution available
+  - **Status:** Confirmed
+  - **Activity:** Vulnerability Resolution available
 
 ## Vulnerability details and action
 
@@ -91,7 +90,7 @@ this information to help analyze a vulnerability.
 
 The following tips may also help you analyze a vulnerability:
 
-- Use [GitLab Duo Vulnerability Explanation](../vulnerabilities/_index.md#vulnerability-explanation)
+- Use [GitLab Duo Vulnerability Explanation](../vulnerabilities/_index.md#explaining-a-vulnerability)
   to help explain the vulnerability and suggest a remediation. Available only for vulnerabilities
   detected by SAST.
 - Use [security training](../vulnerabilities/_index.md#view-security-training-for-a-vulnerability)

@@ -2,7 +2,6 @@
 stage: AI-powered
 group: AI Framework
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Set up and manage GitLab Duo with Amazon Q on a Self-Managed instance using AWS integration.
 title: Set up GitLab Duo with Amazon Q
 ---
 
@@ -16,7 +15,7 @@ title: Set up GitLab Duo with Amazon Q
 
 {{< history >}}
 
-- Introduced as an [experiment](../../policy/development_stages_support.md#experiment) in GitLab 17.7 [with a flag](../../administration/feature_flags/_index.md) named `amazon_q_integration`. Disabled by default.
+- Introduced as an [experiment](../../policy/development_stages_support.md#experiment) in GitLab 17.7 [with a flag](../../administration/feature_flags.md) named `amazon_q_integration`. Disabled by default.
 - Feature flag `amazon_q_integration` removed in GitLab 17.8.
 - Generally available in GitLab 17.11.
 
@@ -24,15 +23,14 @@ title: Set up GitLab Duo with Amazon Q
 
 {{< alert type="note" >}}
 
-GitLab Duo with Amazon Q cannot be combined with other GitLab Duo add-ons.
+If you have a GitLab Duo Pro or Duo Enterprise add-on, this feature is not available.
 
 {{< /alert >}}
 
-To get a subscription for GitLab Duo with Amazon Q, contact your Account Executive.
+To use GitLab Duo with Amazon Q, you can [request access to a lab environment](https://about.gitlab.com/partners/technology-partners/aws/#interest).
 
-To request a trial, [fill out this form](https://about.gitlab.com/partners/technology-partners/aws/#form).
-
-To set up GitLab Duo with Amazon Q on GitLab Self-Managed, complete the following steps.
+If you'd prefer to set up GitLab Duo with Amazon Q on GitLab Self-Managed,
+complete the following steps.
 
 ## Set up GitLab Duo with Amazon Q
 
@@ -49,7 +47,7 @@ To set up GitLab Duo with Amazon Q, you must:
 ### Prerequisites
 
 - You must have GitLab Self-Managed:
-  - On GitLab 17.11 or later.
+  - On GitLab 17.8 or later.
   - On an instance in AWS. The instance must allow incoming network access to Amazon Q services originating from these IP addresses:
     - `34.228.181.128`
     - `44.219.176.187`
@@ -271,11 +269,8 @@ With the condition key, you can limit who can use CMK for encrypting or decrypti
             "AWS": "arn:aws:iam::<awsAccountId>:role/<rolename>"
          },
          "Action": [
-            "kms:Decrypt",
-            "kms:DescribeKey",
-            "kms:Encrypt",
-            "kms:GenerateDataKey",
             "kms:GenerateDataKeyWithoutPlaintext",
+            "kms:Decrypt",
             "kms:ReEncryptFrom",
             "kms:ReEncryptTo"
          ],

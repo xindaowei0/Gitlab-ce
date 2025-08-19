@@ -16,7 +16,7 @@ title: Enable logging for self-hosted models
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/12972) in GitLab 17.1 [with a flag](../feature_flags/_index.md) named `ai_custom_model`. Disabled by default.
+- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/12972) in GitLab 17.1 [with a flag](../feature_flags.md) named `ai_custom_model`. Disabled by default.
 - [Enabled on GitLab Self-Managed](https://gitlab.com/groups/gitlab-org/-/epics/15176) in GitLab 17.6.
 - Changed to require GitLab Duo add-on in GitLab 17.6 and later.
 - Feature flag `ai_custom_model` removed in GitLab 17.8.
@@ -34,7 +34,7 @@ logging for GitLab Duo Self-Hosted.
 Prerequisites:
 
 - You must be an administrator.
-- You must have a Premium or Ultimate subscription.
+- You must have an Ultimate subscription.
 - You must have a GitLab Duo Enterprise add-on.
 
 To enable logging:
@@ -104,11 +104,11 @@ Logging in the `application.json`, `production_json.log`, and `production.log` f
 
 ### Logging Control
 
-You control a subset of these logs by turning [AI Logs](#enable-logging) on and off through the Duo settings page. Turning AI logs off disables logging for specific operations.
+You control a subset of these logs by turning AI Logs on and off through the Duo settings page. Turning AI logs off disables logging for specific operations.
 
 ### The `llm.log` file
 
-When [AI Logs](#enable-logging) are enabled, code generation and Chat events that occur through your GitLab Self-Managed instance are captured in the [`llm.log` file](../logs/_index.md#llmlog). The log file does not capture anything when it is not enabled. Code completion logs are captured directly in the AI gateway. These logs are not transmitted to GitLab, and are only visible on your GitLab Self-Managed infrastructure.
+When AI Logs are enabled, the [`llm.log` file](../logs/_index.md#llmlog) in your GitLab Self-Managed instance, code generation and Chat events that occur through your instance are captured. The log file does not capture anything when it is not enabled. Code completion logs are captured directly in the AI gateway. These logs are not transmitted to GitLab, and are only visible on your GitLab Self-Managed infrastructure.
 
 - [Rotate, manage, export, and visualize the logs in `llm.log`](../logs/_index.md).
 - [View the log file location (for example, so you can delete logs)](../logs/_index.md#llm-input-and-output-logging).
@@ -282,7 +282,7 @@ By default, the log does not contain LLM prompt input and response output to sup
 In this configuration, both GitLab and the AI gateway are hosted by the customer.
 
 - **Logging Behavior**: Full logging is enabled, and all prompts, inputs, and outputs are logged to `llm.log` on the instance.
-- When [AI logs](#enable-logging) are enabled, extra debugging information is logged, including:
+- When AI logs are enabled, extra debugging information is logged, including:
   - Preprocessed prompts.
   - Final prompts.
   - Additional context.
@@ -290,33 +290,23 @@ In this configuration, both GitLab and the AI gateway are hosted by the customer
   - The customer has full control over data handling.
   - Logging of sensitive information can be enabled or disabled at the customer's discretion.
 
-  {{< alert type="note" >}}
-
-  When an AI feature uses a GitLab AI third-party vendor model, no detailed logs are generated in the GitLab-hosted AI gateway, even when [AI logs are enabled](#enable-logging). This prevents unintended leaks of sensitive information.
-
-  {{< /alert >}}
-
 ### GitLab Self-Managed and GitLab-managed AI gateway (cloud-connected)
 
 In this scenario, the customer hosts GitLab but relies on the GitLab-managed AI gateway for AI processing.
 
 - **Logging Behavior**: Prompts and inputs sent to the AI gateway are **not logged** in the cloud-connected AI gateway to prevent exposure of sensitive information such as personally identifiable information (PII).
-- **Expanded Logging**: Even if [AI logs are enabled](#enable-logging), no detailed logs are generated in the GitLab-managed AI gateway to avoid unintended leaks of sensitive information.
+- **Expanded Logging**: Even if the `:expanded_ai_logging` feature flag is enabled, no detailed logs are generated in the GitLab-managed AI gateway to avoid unintended leaks of sensitive information.
   - Logging remains **minimal** in this setup, and the expanded logging features are disabled by default.
 - **Privacy**: This configuration is designed to ensure that sensitive data is not logged in a cloud environment.
 
 ## AI logs
 
-The [AI logs](#enable-logging) control whether additional debugging information, including prompts and inputs, is logged. This configuration is essential for monitoring and debugging AI-related activities.
+The AI logs control whether additional debugging information, including prompts and inputs, is logged. This configuration is essential for monitoring and debugging AI-related activities.
 
 ### Behavior by Deployment Setup
 
-- **GitLab Self-Managed and self-hosted AI gateway**:
-  - The setting enables detailed logging to `llm.log` on both the self-hosted instance and the AI gateway, capturing inputs and outputs for AI models.
-  - Logging remains disabled for the cloud-connected AI gateway to protect sensitive data, even when a feature uses a GitLab third-party vendor model.
-- **GitLab Self-Managed and GitLab-managed AI gateway**:
-  - The setting enables detailed logging to `llm.log` on your GitLab Self-Managed instance.
-  - The setting does **not** activate expanded logging for the GitLab-managed AI gateway. Logging remains disabled for the cloud-connected AI gateway to protect sensitive data.
+- **GitLab Self-Managed and self-hosted AI gateway**: The feature flag enables detailed logging to `llm.log` on the self-hosted instance, capturing inputs and outputs for AI models.
+- **GitLab Self-Managed and GitLab-managed AI gateway**: The feature flag enables logging on your GitLab Self-Managed instance. However, the flag does **not** activate expanded logging for the GitLab-managed AI gateway side. Logging remains disabled for the cloud-connected AI gateway to protect sensitive data.
 
 ### Logging in cloud-connected AI gateways
 

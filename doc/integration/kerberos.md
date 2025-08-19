@@ -39,7 +39,7 @@ system's Kerberos settings.
    If your GitLab server is `gitlab.example.com` and your Kerberos realm
    `EXAMPLE.COM`, create a Service Principal `HTTP/gitlab.example.com@EXAMPLE.COM`
    in your Kerberos database.
-1. Create a keytab on the GitLab server for the Service Principal. For example,
+1. Create a keytab on the GitLab server for the above Service Principal. For example,
    `/etc/http.keytab`.
 
 The keytab is a sensitive file and must be readable by the GitLab user. Set
@@ -57,7 +57,7 @@ sudo chmod 0600 /etc/http.keytab
 {{< alert type="note" >}}
 
 For self-compiled installations, make sure the `kerberos` gem group
-[has been installed](../install/self_compiled/_index.md#install-gems).
+[has been installed](../install/installation.md#install-gems).
 
 {{< /alert >}}
 
@@ -270,7 +270,7 @@ offers only `basic` authentication.
 
 {{< alert type="note" >}}
 
-[Git 2.4 and later](https://github.com/git/git/blob/master/Documentation/RelNotes/2.4.0.adoc?plain=1#L225-L228) supports falling back to `basic` authentication if the
+[Git 2.4 and later](https://github.com/git/git/blob/master/Documentation/RelNotes/2.4.0.txt#L225-L228) supports falling back to `basic` authentication if the
 username and password is passed interactively or through a credentials manager. It fails to fall back when the username and password is passed as part of the URL instead. For example,
 this can happen in GitLab CI/CD jobs that [authenticate with the CI/CD job token](../ci/jobs/ci_job_token.md).
 

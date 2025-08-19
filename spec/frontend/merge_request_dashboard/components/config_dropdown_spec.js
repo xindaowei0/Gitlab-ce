@@ -1,15 +1,13 @@
 import Vue, { nextTick } from 'vue';
-import { GlToggle, GlCollapsibleListbox, GlPopover } from '@gitlab/ui';
+import { GlToggle, GlCollapsibleListbox } from '@gitlab/ui';
 import VueApollo from 'vue-apollo';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
-import { makeMockUserCalloutDismisser } from 'helpers/mock_user_callout_dismisser';
 import LocalStorageSync from '~/vue_shared/components/local_storage_sync.vue';
 import ConfigDropdown from '~/merge_request_dashboard/components/config_dropdown.vue';
 import isShowingLabelsQuery from '~/graphql_shared/client/is_showing_labels.query.graphql';
-import currentUserPreferencesQuery from '~/merge_request_dashboard/queries/current_user_preferences.query.graphql';
 import updatePreferencesMutation from '~/merge_request_dashboard/queries/update_preferences.mutation.graphql';
 
 Vue.use(VueApollo);
@@ -18,13 +16,11 @@ describe('Merge request dashboard config dropdown component', () => {
   let wrapper;
   let setIsShowingLabelsMutationMock;
   let updatePreferencesMutationMock;
-  let userCalloutDismissSpy;
 
   const findDropdown = () => wrapper.findComponent(GlCollapsibleListbox);
-  const findPopover = () => wrapper.findComponent(GlPopover);
   const { bindInternalEventDocument } = useMockInternalEventsTracking();
 
-  function createComponent({ isShowingLabels = false, shouldShowCallout = true } = {}) {
+  function createComponent(isShowingLabels = false) {
     setIsShowingLabelsMutationMock = jest.fn();
     updatePreferencesMutationMock = jest.fn().mockResolvedValue({
       data: {
@@ -38,20 +34,7 @@ describe('Merge request dashboard config dropdown component', () => {
     };
 
     const apolloProvider = createMockApollo(
-      [
-        [updatePreferencesMutation, updatePreferencesMutationMock],
-        [
-          currentUserPreferencesQuery,
-          jest.fn().mockResolvedValue({
-            data: {
-              currentUser: {
-                id: 1,
-                userPreferences: { listType: 'role_based' },
-              },
-            },
-          }),
-        ],
-      ],
+      [[updatePreferencesMutation, updatePreferencesMutationMock]],
       resolvers,
     );
 
@@ -62,16 +45,8 @@ describe('Merge request dashboard config dropdown component', () => {
       },
     });
 
-    userCalloutDismissSpy = jest.fn();
-
     wrapper = shallowMountExtended(ConfigDropdown, {
       apolloProvider,
-      stubs: {
-        UserCalloutDismisser: makeMockUserCalloutDismisser({
-          dismiss: userCalloutDismissSpy,
-          shouldShowCallout,
-        }),
-      },
     });
   }
 
@@ -117,7 +92,7 @@ describe('Merge request dashboard config dropdown component', () => {
     async ({ isShowingLabels, property }) => {
       const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
 
-      createComponent({ isShowingLabels });
+      createComponent(isShowingLabels);
 
       wrapper.findComponent(GlToggle).vm.$emit('change');
 
@@ -141,7 +116,7 @@ describe('Merge request dashboard config dropdown component', () => {
   `(
     'mutates apollo cache on GlDisclosureDropdownItem action event with isShowingLabels value as $mutationValue',
     async ({ isShowingLabels, mutationValue }) => {
-      createComponent({ isShowingLabels });
+      createComponent(isShowingLabels);
 
       wrapper.findComponent(GlToggle).vm.$emit('change');
 
@@ -201,24 +176,4 @@ describe('Merge request dashboard config dropdown component', () => {
       );
     },
   );
-
-  it('displays explanation popover when shouldShowCallout is true', () => {
-    createComponent({ shouldShowCallout: true });
-
-    expect(findPopover().exists()).toBe(true);
-  });
-
-  it('does not display explanation popover when shouldShowCallout is false', () => {
-    createComponent({ shouldShowCallout: false });
-
-    expect(findPopover().exists()).toBe(false);
-  });
-
-  it('calls dismiss method when hiding popover', () => {
-    createComponent({ shouldShowCallout: true });
-
-    findPopover().vm.$emit('hidden');
-
-    expect(userCalloutDismissSpy).toHaveBeenCalled();
-  });
 });
