@@ -8,7 +8,7 @@ title: GitLab MCP server
 
 {{< details >}}
 
-- Tier: Premium, Ultimate
+- Tier: Free, Premium, Ultimate
 - Offering: GitLab.com, GitLab Self-Managed
 - Status: Experiment
 
