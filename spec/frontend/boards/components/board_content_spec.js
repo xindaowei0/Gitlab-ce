@@ -82,9 +82,12 @@ describe('BoardContent', () => {
         isGroupBoard: true,
         disabled: false,
         fullPath: 'project-path',
+        commentTemplatePaths: [],
       },
       stubs: {
-        BoardContentSidebar,
+        BoardContentSidebar: stubComponent(BoardContentSidebar, {
+          template: '<div></div>',
+        }),
         BoardDrawerWrapper: stubComponent(BoardDrawerWrapper, {
           template: `
             <div>

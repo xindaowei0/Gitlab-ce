@@ -177,15 +177,27 @@ export default {
             return acc.concat({
               name,
               path,
-              to: buildURLwithRefType({ path: to, refType: this.refType }),
+              to: !this.isBlobView
+                ? buildURLwithRefType({ path: to, refType: this.refType })
+                : null,
+              url: buildURLwithRefType({
+                path: joinPaths(this.projectRootPath, to),
+                refType: this.refType,
+              }),
             });
           },
           [
             {
               name: this.projectShortPath,
               path: '/',
-              to: buildURLwithRefType({
-                path: joinPaths('/-/tree', this.escapedRef),
+              to: !this.isBlobView
+                ? buildURLwithRefType({
+                    path: joinPaths('/-/tree', this.escapedRef),
+                    refType: this.refType,
+                  })
+                : null,
+              url: buildURLwithRefType({
+                path: joinPaths(this.projectRootPath, '/-/tree', this.escapedRef),
                 refType: this.refType,
               }),
             },

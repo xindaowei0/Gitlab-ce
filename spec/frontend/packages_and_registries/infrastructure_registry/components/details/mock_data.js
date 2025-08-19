@@ -43,5 +43,5 @@ export const generateMavenSetupXml = () => `<repositories>
 
 export const pypiSetupCommandStr = `[gitlab]
 repository = foo
-username = gitlab-ci-token
+username = __token__
 password = <your personal access token>`;

@@ -217,6 +217,7 @@ export default {
     <template #alert>
       <invite-group-notification
         v-if="freeUserCapEnabled"
+        :name="name"
         :notification-text="$options.labels[inviteTo].notificationText"
         :notification-link="$options.labels[inviteTo].notificationLink"
         class="gl-mb-5"
