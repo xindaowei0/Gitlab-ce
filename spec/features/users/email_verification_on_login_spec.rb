@@ -2,10 +2,11 @@
 
 require 'spec_helper'
 
-RSpec.describe 'Email Verification On Login', :clean_gitlab_redis_rate_limiting, :js, feature_category: :instance_resiliency, quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/556094' do
+RSpec.describe 'Email Verification On Login', :clean_gitlab_redis_rate_limiting, :js, :with_organization_url_helpers, feature_category: :instance_resiliency do
   include EmailHelpers
 
   let_it_be_with_reload(:user) { create(:user) }
+  let_it_be(:current_organization) { user.organization }
   let_it_be(:another_user) { create(:user) }
   let_it_be(:new_email) { build_stubbed(:user).email }
 
@@ -356,9 +357,11 @@ RSpec.describe 'Email Verification On Login', :clean_gitlab_redis_rate_limiting,
         user.reload
         expect(user.locked_at).not_to be_nil
         expect(user.unlock_token).not_to be_nil
-        mail = find_email_for(user)
 
-        expect(mail.to).to match_array([user.email])
+        mail = wait_for('mail found for user') { find_email_for(user) }
+        mail_to = mail&.to
+        expect(mail_to).not_to be_nil
+        expect(mail_to).to match_array([user.email])
         expect(mail.subject).to eq('Unlock instructions')
         unlock_url = mail.body.parts.first.to_s[/http.*/]
 
@@ -388,8 +391,10 @@ RSpec.describe 'Email Verification On Login', :clean_gitlab_redis_rate_limiting,
   end
 
   def expect_instructions_email_and_extract_code(email: nil)
-    mail = find_email_for(email || user)
-    expect(mail.to).to match_array([email || user.email])
+    mail = wait_for('mail found for email || user') { find_email_for(email || user) }
+    mail_to = mail&.to
+    expect(mail_to).not_to be_nil
+    expect(mail_to).to match_array([email || user.email])
     expect(mail.subject).to eq(s_('IdentityVerification|Verify your identity'))
     code = mail.body.parts.first.to_s[/\d{#{Users::EmailVerification::GenerateTokenService::TOKEN_LENGTH}}/o]
     reset_delivered_emails!
