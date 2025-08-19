@@ -42,6 +42,7 @@ RSpec.describe AbuseReportsController, :with_organization_url_helpers, feature_c
         expect(assigns(:abuse_report)).to be_kind_of(AbuseReport)
         expect(assigns(:abuse_report)).to have_attributes(
           user_id: user.id,
+          organization_id: user.organization_id,
           category: abuse_category,
           reported_from_url: ref_url
         )
@@ -111,6 +112,13 @@ RSpec.describe AbuseReportsController, :with_organization_url_helpers, feature_c
         expect do
           post abuse_reports_path(abuse_report: attrs)
         end.to change { AbuseReport.count }.by(1)
+      end
+
+      it 'sets organization_id from the reported user' do
+        post abuse_reports_path(abuse_report: attrs)
+
+        abuse_report = AbuseReport.last
+        expect(abuse_report.organization_id).to eq(user.organization_id)
       end
 
       it 'calls notify' do

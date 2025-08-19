@@ -8,6 +8,7 @@ class AbuseReportsController < ApplicationController
   def add_category
     @abuse_report = AbuseReport.new(
       user_id: @user.id,
+      organization_id: @user.organization_id,
       category: report_params[:category],
       reported_from_url: report_params[:reported_from_url]
     )
@@ -25,6 +26,7 @@ class AbuseReportsController < ApplicationController
   def create
     @abuse_report = AbuseReport.new(report_params)
     @abuse_report.reporter = current_user
+    @abuse_report.organization_id = current_user.organization_id
 
     if @abuse_report.save
       @abuse_report.notify
