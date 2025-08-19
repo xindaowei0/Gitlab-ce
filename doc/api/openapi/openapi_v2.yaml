@@ -42137,8 +42137,7 @@ paths:
       description: |-
         This feature was introduced in GitLab 17.5. \
                             This feature is currently in an experimental state. \
-                            This feature is behind the `allow_organization_creation` feature flag. \
-                            In GitLab 18.3, feature flag changed to `organization_switching`.
+                            This feature is behind the `allow_organization_creation` feature flag.
       produces:
       - application/json
       consumes:
@@ -49098,8 +49097,6 @@ definitions:
       read_dependency:
         type: boolean
       read_admin_groups:
-        type: boolean
-      read_admin_projects:
         type: boolean
       read_code:
         type: boolean
