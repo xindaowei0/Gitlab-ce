@@ -6,7 +6,8 @@ module Types
 
     field :ci_job_status_updated,
       subscription: Subscriptions::Ci::Jobs::StatusUpdated, null: true,
-      description: 'Triggered when a job status is updated.'
+      description: 'Triggered when a job status is updated.',
+      experiment: { milestone: '18.1' }
 
     field :ci_pipeline_status_updated,
       subscription: Subscriptions::Ci::Pipelines::StatusUpdated, null: true,

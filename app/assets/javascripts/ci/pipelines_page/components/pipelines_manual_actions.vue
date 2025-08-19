@@ -29,12 +29,8 @@ export default {
     GlLoadingIcon,
   },
   mixins: [Tracking.mixin()],
-  inject: ['manualActionsLimit'],
+  inject: ['fullPath', 'manualActionsLimit'],
   props: {
-    fullPath: {
-      type: String,
-      required: true,
-    },
     iid: {
       type: Number,
       required: true,
