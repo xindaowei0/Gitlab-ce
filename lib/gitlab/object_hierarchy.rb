@@ -25,9 +25,11 @@ module Gitlab
 
     # Returns the set of descendants of a given relation, but excluding the given
     # relation
+    # rubocop: disable CodeReuse/ActiveRecord
     def descendants
-      base_and_descendants.id_not_in(descendants_base.select(:id))
+      base_and_descendants.where.not(id: descendants_base.select(:id))
     end
+    # rubocop: enable CodeReuse/ActiveRecord
 
     # Returns the maximum depth starting from the base
     # A base object with no children has a maximum depth of `1`
@@ -41,9 +43,11 @@ module Gitlab
     # Passing an `upto` will stop the recursion once the specified parent_id is
     # reached. So all ancestors *lower* than the specified ancestor will be
     # included.
+    # rubocop: disable CodeReuse/ActiveRecord
     def ancestors(upto: nil, hierarchy_order: nil)
-      base_and_ancestors(upto: upto, hierarchy_order: hierarchy_order).id_not_in(ancestors_base.select(:id))
+      base_and_ancestors(upto: upto, hierarchy_order: hierarchy_order).where.not(id: ancestors_base.select(:id))
     end
+    # rubocop: enable CodeReuse/ActiveRecord
 
     # Returns a relation that includes the ancestors_base set of objects
     # and all their ancestors (recursively).
@@ -80,18 +84,22 @@ module Gitlab
     #
     # When `with_depth` is `true`, a `depth` column is included where it starts with `1` for the base objects
     # and incremented as we go down the descendant tree
+    # rubocop: disable CodeReuse/ActiveRecord
     def base_and_descendants(with_depth: false)
       outer_select_relation = unscoped_model.all
       outer_select_relation = outer_select_relation.select(objects_table[Arel.star]) if with_depth # Otherwise Active Record will not select `depth` as it's not a table column
 
       read_only(base_and_descendants_cte(with_depth: with_depth).apply_to(outer_select_relation))
     end
+    # rubocop: enable CodeReuse/ActiveRecord
 
     # Returns a relation that includes ID of the descendants_base set of objects
     # and all their descendants IDs (recursively).
+    # rubocop: disable CodeReuse/ActiveRecord
     def base_and_descendant_ids
       read_only(base_and_descendant_ids_cte.apply_to(unscoped_model.select(objects_table[:id])))
     end
+    # rubocop: enable CodeReuse/ActiveRecord
 
     # Returns a relation that includes the base objects, their ancestors,
     # and the descendants of the base objects.

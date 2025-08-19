@@ -1,16 +1,16 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Package', feature_category: :package_registry do
+  RSpec.describe 'Package' do
     describe 'npm Registry project level endpoint', :object_storage, :external_api_calls,
-      feature_category: :package_registry do
+      product_group: :package_registry do
       using RSpec::Parameterized::TableSyntax
       include Runtime::Fixtures
       include Support::Helpers::MaskToken
 
-      let!(:personal_access_token) { Runtime::User::Store.test_user.current_personal_access_token }
       let!(:group) { create(:group) }
       let!(:registry_scope) { group.sandbox.name }
+      let!(:personal_access_token) { Resource::PersonalAccessToken.fabricate_via_api!.token }
       let!(:project) { create(:project, :private, name: 'npm-project-level', group: group) }
       let!(:runner) do
         create(:project_runner,
@@ -100,7 +100,7 @@ module QA
           end
 
           Page::Project::Packages::Show.perform do |show|
-            expect(show).to have_package_info(name: package.name, version: "1.0.0")
+            expect(show).to have_package_info(package.name, "1.0.0")
           end
         end
       end

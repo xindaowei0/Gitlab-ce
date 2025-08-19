@@ -9,10 +9,9 @@ module RuboCop
 
         ALLOWLISTED_ARGUMENTS = %i[
           full_path project_path group_path target_project_path target_group_path target_path namespace_path
-          context_namespace_path parent_path
+          context_namespace_path
         ].freeze
 
-        # @!method iid_with_id?(node)
         def_node_matcher :iid_with_id?, <<~PATTERN
           (send nil? {:field :argument}
             (sym #iid?)
@@ -20,7 +19,6 @@ module RuboCop
             (...)?)
         PATTERN
 
-        # @!method graphql_id_allowed?(node)
         def_node_search :graphql_id_allowed?, <<~PATTERN
           (send nil? :argument (_ #does_not_match?) (const (const (const nil? :GraphQL) :Types) :ID) ...)
         PATTERN

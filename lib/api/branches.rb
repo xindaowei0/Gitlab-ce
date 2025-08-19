@@ -65,7 +65,6 @@ module API
             expires_in: 60.minutes,
             cache_context: ->(branch) {
               [
-                user_project.cache_key,
                 current_user&.cache_key,
                 merged_branch_names.include?(branch.name),
                 user_project.default_branch
@@ -73,8 +72,6 @@ module API
             }
           )
         end
-      rescue RegexpError
-        render_api_error!('Regex is invalid', 400)
       end
 
       resource ':id/repository/branches/:branch', requirements: BRANCH_ENDPOINT_REQUIREMENTS do

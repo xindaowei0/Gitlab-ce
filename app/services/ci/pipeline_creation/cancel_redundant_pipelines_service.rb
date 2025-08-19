@@ -25,11 +25,7 @@ module Ci
         return if pipeline.parent_pipeline? # skip if child pipeline
         return unless project.auto_cancel_pending_pipelines?
 
-        cancelable_pipelines.each do |cancelable_pipe|
-          configured_cancellation_for(cancelable_pipe)
-        end
-
-        log_cancelable_pipeline_outcomes
+        auto_cancel_all_pipelines_with_cancelable_statuses
       end
 
       private
@@ -53,47 +49,49 @@ module Ci
       end
       strong_memoize_attr :ref_head_sha
 
-      def cancelable_pipelines
-        cancelable_status_pipeline_pks.each_slice(PK_BATCH_SIZE).with_object([]) do |pks_batch, cancelables|
+      def auto_cancel_all_pipelines_with_cancelable_statuses
+        cancelable_status_pipeline_pks.each_slice(PK_BATCH_SIZE) do |pks_batch|
           Ci::Pipeline.primary_key_in(pks_batch).order_id_asc.each do |cancelable|
-            next if should_skip?(cancelable)
+            case cancelable.source.to_sym
+            when *Enums::Ci::Pipeline.ci_sources.keys
+              # Newer pipelines are not cancelable. This doesn't normally occur
+              # but needs to be handled in asynchronous execution.
+              next if cancelable.created_at >= pipeline.created_at
+            when :parent_pipeline
+              # Child pipelines are cancelable based on the root parent age
+              next if cancelable.root_ancestor.created_at >= pipeline.created_at
+            else
+              # Skip other pipeline sources
+              next
+            end
 
-            # Keep the actual Pipeline instantiated
-            # so we can cancel it directly.
-            cancelables << cancelable
+            next if cancelable.sha == pipeline.sha
+            next if cancelable.sha == ref_head_sha
+
+            if cancelable.created_at < pipelines_created_after
+              @skipped_for_old_age += 1
+
+              next
+            end
+
+            # Cancel method based on configured strategy
+            configured_cancellation_for(cancelable)
           end
         end
-      end
 
-      def should_skip?(cancelable)
-        return true if cancelable.sha == pipeline.sha
-        return true if cancelable.sha == ref_head_sha
-        return true unless cancelable_source?(cancelable)
-
-        if cancelable.created_at < pipelines_created_after
-          @skipped_for_old_age += 1
-
-          return true
-        end
-
-        false
-      end
-
-      def cancelable_source?(cancelable)
-        case cancelable.source.to_sym
-        when *Enums::Ci::Pipeline.ci_sources.keys
-          # Newer pipelines are not cancelable. This doesn't normally occur
-          # but needs to be handled in asynchronous execution.
-          return false if cancelable.created_at >= pipeline.created_at
-        when :parent_pipeline
-          # Child pipelines are cancelable based on the root parent age
-          return false if cancelable.root_ancestor.created_at >= pipeline.created_at
-        else
-          # Skip other pipeline sources
-          return false
-        end
-
-        true
+        Gitlab::AppLogger.info(
+          class: self.class.name,
+          message: "Canceling redundant pipelines",
+          cancellable_count: cancelable_status_pipeline_pks.count,
+          skipped_for_old_age: @skipped_for_old_age,
+          conservatively_cancelled: @conservatively_cancelled,
+          aggressively_cancelled: @aggressively_cancelled,
+          configured_to_not_cancel: @configured_to_not_cancel,
+          canceled_by_pipeline_id: pipeline.id,
+          project_id: pipeline.project_id,
+          ref: pipeline.ref,
+          sha: pipeline.sha
+        )
       end
 
       def configured_cancellation_for(cancelable)
@@ -143,22 +141,6 @@ module Ci
           cascade_to_children: false,
           safe_cancellation: safe_cancellation
         ).force_execute
-      end
-
-      def log_cancelable_pipeline_outcomes
-        Gitlab::AppLogger.info(
-          class: self.class.name,
-          message: "Canceling redundant pipelines",
-          cancellable_count: cancelable_status_pipeline_pks.count,
-          skipped_for_old_age: @skipped_for_old_age,
-          conservatively_cancelled: @conservatively_cancelled,
-          aggressively_cancelled: @aggressively_cancelled,
-          configured_to_not_cancel: @configured_to_not_cancel,
-          canceled_by_pipeline_id: pipeline.id,
-          project_id: pipeline.project_id,
-          ref: pipeline.ref,
-          sha: pipeline.sha
-        )
       end
 
       def pipelines_created_after

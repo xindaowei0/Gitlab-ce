@@ -37,18 +37,14 @@ import {
   nMonthsBefore,
   nSecondsAfter,
   nSecondsBefore,
-  nHoursAfter,
   nWeeksAfter,
   nWeeksBefore,
   nYearsAfter,
   nYearsBefore,
   removeTime,
   secondsToDays,
-  secondsToMinutes,
   secondsToMilliseconds,
   totalDaysInMonth,
-  daysToSeconds,
-  millisecondsToSeconds,
 } from '~/lib/utils/datetime/date_calculation_utility';
 import { useFakeDate } from 'helpers/fake_date';
 
@@ -274,7 +270,7 @@ describe('getSundays', () => {
     const dateOfSundays = [3, 10, 17, 24, 31];
     const sundays = getSundays(new Date(2017, 11, 1));
 
-    expect(sundays).toHaveLength(5);
+    expect(sundays.length).toBe(5);
     sundays.forEach((sunday, index) => {
       expect(sunday.getDate()).toBe(dateOfSundays[index]);
     });
@@ -293,7 +289,7 @@ describe('getTimeframeWindowFrom', () => {
     ];
     const timeframe = getTimeframeWindowFrom(startDate, 5);
 
-    expect(timeframe).toHaveLength(5);
+    expect(timeframe.length).toBe(5);
     timeframe.forEach((timeframeItem, index) => {
       expect(timeframeItem.getFullYear()).toBe(mockTimeframe[index].getFullYear());
       expect(timeframeItem.getMonth()).toBe(mockTimeframe[index].getMonth());
@@ -312,7 +308,7 @@ describe('getTimeframeWindowFrom', () => {
     ];
     const timeframe = getTimeframeWindowFrom(startDate, -5);
 
-    expect(timeframe).toHaveLength(5);
+    expect(timeframe.length).toBe(5);
     timeframe.forEach((timeframeItem, index) => {
       expect(timeframeItem.getFullYear()).toBe(mockTimeframe[index].getFullYear());
       expect(timeframeItem.getMonth()).toBe(mockTimeframe[index].getMonth());
@@ -424,7 +420,7 @@ describe('getDatesInRange', () => {
 
     const range = getDatesInRange(d1, d2);
 
-    expect(range).toHaveLength(31);
+    expect(range.length).toEqual(31);
   });
 
   it('applies mapper function if provided fro each item in range', () => {
@@ -440,27 +436,11 @@ describe('getDatesInRange', () => {
   });
 });
 
-describe('secondsToMinutes', () => {
-  it('converts seconds to milliseconds correctly', () => {
-    expect(secondsToMinutes(0)).toBe(0);
-    expect(secondsToMinutes(60)).toBe(1);
-    expect(secondsToMinutes(123)).toBe(2.05);
-  });
-});
-
 describe('secondsToMilliseconds', () => {
   it('converts seconds to milliseconds correctly', () => {
     expect(secondsToMilliseconds(0)).toBe(0);
     expect(secondsToMilliseconds(60)).toBe(60000);
     expect(secondsToMilliseconds(123)).toBe(123000);
-  });
-});
-
-describe('millisecondsToSeconds', () => {
-  it('converts milliseconds to seconds correctly', () => {
-    expect(millisecondsToSeconds(0)).toBe(0);
-    expect(millisecondsToSeconds(60000)).toBe(60);
-    expect(millisecondsToSeconds(123000)).toBe(123);
   });
 });
 
@@ -551,29 +531,6 @@ describe('date addition/subtraction methods', () => {
       ({ inputAsString, numberOfDays, options, expectedAsString }) => {
         const inputDate = new Date(inputAsString);
         const actual = nDaysBefore(inputDate, numberOfDays, options);
-
-        expect(actual.toISOString()).toBe(expectedAsString);
-      },
-    );
-  });
-
-  describe('nHoursAfter', () => {
-    const input = '2024-12-23T00:00:00.000Z';
-
-    it.each`
-      inputAsString | numberOfHours | expectedAsString
-      ${input}      | ${1}          | ${'2024-12-23T01:00:00.000Z'}
-      ${input}      | ${3}          | ${'2024-12-23T03:00:00.000Z'}
-      ${input}      | ${-1}         | ${'2024-12-22T23:00:00.000Z'}
-      ${input}      | ${0}          | ${'2024-12-23T00:00:00.000Z'}
-      ${input}      | ${0.6}        | ${'2024-12-23T00:00:00.000Z'}
-      ${input}      | ${18}         | ${'2024-12-23T18:00:00.000Z'}
-      ${input}      | ${48}         | ${'2024-12-25T00:00:00.000Z'}
-    `(
-      'when the provided date is $inputAsString, numberOfHours is $numberOfHours, and the options parameter is $options, returns $expectedAsString',
-      ({ inputAsString, numberOfHours, expectedAsString }) => {
-        const inputDate = new Date(inputAsString);
-        const actual = nHoursAfter(inputDate, numberOfHours);
 
         expect(actual.toISOString()).toBe(expectedAsString);
       },
@@ -988,16 +945,4 @@ describe('getStartOfWeek', () => {
       expect(actual.toISOString()).toEqual(expectedAsString);
     },
   );
-});
-
-describe('daysToSeconds', () => {
-  it('converts days to seconds correctly', () => {
-    expect(daysToSeconds(0)).toBe(0);
-    expect(daysToSeconds(0.1)).toBe(8640);
-    expect(daysToSeconds(0.5)).toBe(43200);
-    expect(daysToSeconds(1)).toBe(86400);
-    expect(daysToSeconds(2.5)).toBe(216000);
-    expect(daysToSeconds(3)).toBe(259200);
-    expect(daysToSeconds(5)).toBe(432000);
-  });
 });

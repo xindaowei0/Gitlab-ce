@@ -1,5 +1,5 @@
 <script>
-import { GlAlert, GlBadge, GlKeysetPagination, GlPagination } from '@gitlab/ui';
+import { GlAlert, GlBadge, GlKeysetPagination, GlSkeletonLoader, GlPagination } from '@gitlab/ui';
 import EmptyResult from '~/vue_shared/components/empty_result.vue';
 import LocalStorageSync from '~/vue_shared/components/local_storage_sync.vue';
 import PageSizeSelector from '~/vue_shared/components/page_size_selector.vue';
@@ -8,12 +8,14 @@ import { __ } from '~/locale';
 import { DRAG_DELAY } from '~/sortable/constants';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import FilteredSearchBar from '~/vue_shared/components/filtered_search_bar/filtered_search_bar_root.vue';
-import ResourceListsLoadingStateList from '~/vue_shared/components/resource_lists/loading_state_list.vue';
+import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
+
 import issuableEventHub from '~/issues/list/eventhub';
 import { DEFAULT_SKELETON_COUNT, PAGE_SIZE_STORAGE_KEY } from '../constants';
 import IssuableBulkEditSidebar from './issuable_bulk_edit_sidebar.vue';
 import IssuableItem from './issuable_item.vue';
 import IssuableTabs from './issuable_tabs.vue';
+import IssuableGrid from './issuable_grid.vue';
 
 const VueDraggable = () => import('vuedraggable');
 
@@ -30,17 +32,19 @@ export default {
     GlAlert,
     GlBadge,
     GlKeysetPagination,
+    GlSkeletonLoader,
     IssuableTabs,
     FilteredSearchBar,
     IssuableItem,
+    IssuableGrid,
     IssuableBulkEditSidebar,
     GlPagination,
     VueDraggable,
     PageSizeSelector,
-    ResourceListsLoadingStateList,
     LocalStorageSync,
     EmptyResult,
   },
+  mixins: [glFeatureFlagMixin()],
   props: {
     namespace: {
       type: String,
@@ -205,6 +209,11 @@ export default {
       required: false,
       default: false,
     },
+    isGridView: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
     activeIssuable: {
       type: Object,
       required: false,
@@ -214,21 +223,6 @@ export default {
       type: Boolean,
       required: false,
       default: false,
-    },
-    issuableItemClass: {
-      type: String,
-      required: false,
-      default: '',
-    },
-    detailLoading: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    hiddenMetadataKeys: {
-      type: Array,
-      required: false,
-      default: () => [],
     },
   },
   data() {
@@ -256,6 +250,9 @@ export default {
     },
     issuablesWrapper() {
       return this.isManualOrdering ? VueDraggable : 'ul';
+    },
+    gridViewFeatureEnabled() {
+      return Boolean(this.glFeatures?.issuesGridView);
     },
     hasItems() {
       return this.issuables.length > 0;
@@ -322,19 +319,17 @@ export default {
 
 <template>
   <div class="issuable-list-container">
-    <slot name="list-header">
-      <issuable-tabs
-        :tabs="tabs"
-        :tab-counts="tabCounts"
-        :current-tab="currentTab"
-        :truncate-counts="truncateCounts"
-        @click="$emit('click-tab', $event)"
-      >
-        <template #nav-actions>
-          <slot name="nav-actions"></slot>
-        </template>
-      </issuable-tabs>
-    </slot>
+    <issuable-tabs
+      :tabs="tabs"
+      :tab-counts="tabCounts"
+      :current-tab="currentTab"
+      :truncate-counts="truncateCounts"
+      @click="$emit('click-tab', $event)"
+    >
+      <template #nav-actions>
+        <slot name="nav-actions"></slot>
+      </template>
+    </issuable-tabs>
     <filtered-search-bar
       :namespace="namespace"
       :recent-searches-storage-key="recentSearchesStorageKey"
@@ -353,11 +348,7 @@ export default {
       @checked-input="handleAllIssuablesCheckedInput"
       @onFilter="$emit('filter', $event)"
       @onSort="$emit('sort', $event)"
-    >
-      <template #user-preference>
-        <slot name="user-preference"></slot>
-      </template>
-    </filtered-search-bar>
+    />
     <gl-alert
       v-if="error"
       variant="danger"
@@ -376,15 +367,15 @@ export default {
       </template>
     </issuable-bulk-edit-sidebar>
     <slot name="list-body"></slot>
-    <resource-lists-loading-state-list
-      v-if="issuablesLoading"
-      :left-lines-count="3"
-      :list-length="skeletonItemCount"
-    />
+    <ul v-if="issuablesLoading" class="content-list">
+      <li v-for="n in skeletonItemCount" :key="n" class="issue !gl-px-5 !gl-py-5">
+        <gl-skeleton-loader />
+      </li>
+    </ul>
     <template v-else>
       <component
         :is="issuablesWrapper"
-        v-if="issuables.length > 0"
+        v-if="issuables.length > 0 && !isGridView"
         class="content-list issuable-list issues-list"
         :class="{ 'manual-ordering': isManualOrdering }"
         v-bind="$options.vueDraggableAttributes"
@@ -393,7 +384,7 @@ export default {
         <issuable-item
           v-for="issuable in issuables"
           :key="issuable.id"
-          :class="[{ 'gl-cursor-grab': isManualOrdering }, issuableItemClass]"
+          :class="{ 'gl-cursor-grab': isManualOrdering }"
           data-testid="issuable-container"
           :data-qa-issuable-title="issuable.title"
           :has-scoped-labels-feature="hasScopedLabelsFeature"
@@ -406,8 +397,6 @@ export default {
           :show-work-item-type-icon="showWorkItemTypeIcon"
           :prevent-redirect="preventRedirect"
           :is-active="isIssuableActive(issuable)"
-          :detail-loading="detailLoading"
-          :hidden-metadata-keys="hiddenMetadataKeys"
           @checked-input="handleIssuableCheckedInput(issuable, $event)"
           @select-issuable="$emit('select-issuable', $event)"
         >
@@ -441,25 +430,16 @@ export default {
           <template #title-icons>
             <slot name="title-icons" :issuable="issuable"></slot>
           </template>
-          <template #discussions>
-            <slot name="discussions" :issuable="issuable"></slot>
-          </template>
-          <template #health-status>
-            <slot name="health-status" :issuable="issuable"></slot>
-          </template>
-          <template #custom-status>
-            <slot name="custom-status" :issuable="issuable"></slot>
-          </template>
         </issuable-item>
       </component>
+      <div v-else-if="issuables.length > 0 && isGridView">
+        <issuable-grid />
+      </div>
       <empty-result v-else-if="initialFilterValue.length > 0" />
       <slot v-else-if="!error" name="empty-state"></slot>
     </template>
 
-    <div
-      data-testid="list-footer"
-      class="gl-relative gl-mt-6 gl-flex gl-justify-between md:!gl-justify-center"
-    >
+    <div class="gl-relative gl-mt-6 gl-flex gl-justify-between md:!gl-justify-center">
       <gl-keyset-pagination
         v-if="showPaginationControls && useKeysetPagination"
         :has-next-page="hasNextPage"

@@ -1,7 +1,8 @@
 <script>
 import { GlButton, GlLoadingIcon, GlSprintf, GlAlert, GlLink } from '@gitlab/ui';
 import { escape } from 'lodash';
-import { mapActions, mapState } from 'pinia';
+// eslint-disable-next-line no-restricted-imports
+import { mapActions, mapGetters, mapState } from 'vuex';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import { IdState } from 'vendor/vue-virtual-scroller';
 import DiffContent from 'jh_else_ce/diffs/components/diff_content.vue';
@@ -9,19 +10,15 @@ import { createAlert } from '~/alert';
 import { hasDiff } from '~/helpers/diffs_helper';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import { diffViewerErrors } from '~/ide/constants';
-import { clearDraft } from '~/lib/utils/autosave';
 import { scrollToElement, isElementStuck } from '~/lib/utils/common_utils';
-import { capitalizeFirstCharacter } from '~/lib/utils/text_utility';
 import { sprintf } from '~/locale';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import notesEventHub from '~/notes/event_hub';
 import DiffFileDrafts from '~/batch_comments/components/diff_file_drafts.vue';
 import NoteForm from '~/notes/components/note_form.vue';
 import diffLineNoteFormMixin from '~/notes/mixins/diff_line_note_form';
+
 import { fileContentsId } from '~/diffs/components/diff_row_utils';
-import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
-import { useMrNotes } from '~/mr_notes/store/legacy_mr_notes';
-import { useNotes } from '~/notes/store/legacy_notes';
 import {
   DIFF_FILE_AUTOMATIC_COLLAPSE,
   DIFF_FILE_MANUAL_COLLAPSE,
@@ -107,11 +104,6 @@ export default {
       required: false,
       default: null,
     },
-    isDiffViewActive: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   idState() {
     return {
@@ -126,35 +118,9 @@ export default {
     genericError: SOMETHING_WENT_WRONG,
   },
   computed: {
-    ...mapState(useLegacyDiffs, [
-      'currentDiffFileId',
-      'conflictResolutionPath',
-      'canMerge',
-      'getDiffFileDiscussions',
-      'isVirtualScrollingEnabled',
-      'linkedFile',
-    ]),
-    ...mapState(useMrNotes, ['isLoggedIn']),
-    ...mapState(useNotes, ['isNotesFetched', 'getNoteableData', 'noteableType']),
-    autosaveKey() {
-      if (!this.isLoggedIn) return '';
-
-      const {
-        id,
-        noteable_type: noteableTypeUnderscored,
-        noteableType,
-        diff_head_sha: diffHeadSha,
-      } = this.noteableData;
-
-      return [
-        'Autosave|Note', // eslint-disable-line @gitlab/require-i18n-strings
-        capitalizeFirstCharacter(noteableTypeUnderscored || noteableType),
-        id,
-        diffHeadSha,
-        FILE_DIFF_POSITION_TYPE,
-        this.file.id,
-      ].join('/');
-    },
+    ...mapState('diffs', ['currentDiffFileId', 'conflictResolutionPath', 'canMerge']),
+    ...mapGetters(['isNotesFetched', 'getNoteableData', 'noteableType']),
+    ...mapGetters('diffs', ['getDiffFileDiscussions', 'isVirtualScrollingEnabled', 'linkedFile']),
     isLinkedFile() {
       return this.file === this.linkedFile;
     },
@@ -215,12 +181,7 @@ export default {
       return !this.isCollapsed || this.automaticallyCollapsed;
     },
     showWarning() {
-      return (
-        !this.reviewed &&
-        this.isCollapsed &&
-        this.automaticallyCollapsed &&
-        !this.viewDiffsFileByFile
-      );
+      return this.isCollapsed && this.automaticallyCollapsed && !this.viewDiffsFileByFile;
     },
     expandableWarning() {
       return this.file.viewer?.generated
@@ -249,12 +210,6 @@ export default {
         (f) => f.position?.position_type === FILE_DIFF_POSITION_TYPE,
       );
     },
-    expandedFileDiscussions() {
-      return this.fileDiscussions.filter((d) => d.expandedOnDiff);
-    },
-    collapsedFileDiscussions() {
-      return this.fileDiscussions.filter((d) => !d.expandedOnDiff);
-    },
     showFileDiscussions() {
       return (
         !this.file.viewer?.manuallyCollapsed &&
@@ -266,6 +221,9 @@ export default {
     },
     fileId() {
       return fileContentsId(this.file);
+    },
+    isFileDiscussionsExpanded() {
+      return this.fileDiscussions.every((d) => d.expandedOnDiff);
     },
   },
   watch: {
@@ -289,15 +247,9 @@ export default {
         }
       },
     },
-    diffFileHash: {
-      handler(newHash, oldHash) {
-        if (oldHash) notesEventHub.$off(`loadCollapsedDiff/${oldHash}`, this.requestDiff);
-        notesEventHub.$on(`loadCollapsedDiff/${newHash}`, this.requestDiff);
-      },
-      immediate: true,
-    },
   },
   created() {
+    notesEventHub.$on(`loadCollapsedDiff/${this.file.file_hash}`, this.requestDiff);
     eventHub.$on(EVT_EXPAND_ALL_FILES, this.expandAllListener);
   },
   mounted() {
@@ -314,11 +266,10 @@ export default {
     }
   },
   beforeDestroy() {
-    notesEventHub.$off(`loadCollapsedDiff/${this.diffFileHash}`, this.requestDiff);
     eventHub.$off(EVT_EXPAND_ALL_FILES, this.expandAllListener);
   },
   methods: {
-    ...mapActions(useLegacyDiffs, [
+    ...mapActions('diffs', [
       'loadCollapsedDiff',
       'assignDiscussionsToDiff',
       'prefetchFileNeighbors',
@@ -327,11 +278,6 @@ export default {
       'toggleFileCommentForm',
       'toggleFileDiscussion',
     ]),
-    handleFileCommentCancel() {
-      this.toggleFileCommentForm(this.file.file_path);
-
-      clearDraft(this.autosaveKey);
-    },
     manageViewedEffects() {
       if (
         !this.idState.hasToggled &&
@@ -449,19 +395,9 @@ export default {
       this.addToReview(note, this.$options.FILE_DIFF_POSITION_TYPE, parentElement, errorCallback);
     },
     toggleFileDiscussionVisibility() {
-      this.collapsedFileDiscussions.forEach((d) => this.toggleFileDiscussion(d));
+      this.fileDiscussions.forEach((d) => this.toggleFileDiscussion(d));
     },
   },
-  warningClasses: [
-    'collapsed-file-warning',
-    'gl-rounded-b-base',
-    'gl-px-5',
-    'gl-py-4',
-    'gl-flex',
-    'gl-flex-col',
-    'sm:gl-items-start',
-    'gl-gap-3',
-  ],
   CONFLICT_TEXT,
   FILE_DIFF_POSITION_TYPE,
   generatedDiffFileDocsPath: helpPagePath('user/project/merge_requests/changes.html', {
@@ -479,10 +415,9 @@ export default {
       'has-body': showBody,
       'is-virtual-scrolling': isVirtualScrollingEnabled,
       'linked-file': isLinkedFile,
-      'diff-file-is-active': isDiffViewActive,
     }"
     :data-path="file.new_path"
-    class="diff-file file-holder"
+    class="diff-file file-holder gl-mb-5"
   >
     <gl-alert
       v-if="!showLoadingIcon && file.conflict_type"
@@ -550,7 +485,7 @@ export default {
 
     <div
       v-if="idState.forkMessageVisible"
-      class="js-file-fork-suggestion-section file-fork-suggestion gl-border-1 gl-border-t-0 gl-border-solid gl-border-default"
+      class="js-file-fork-suggestion-section file-fork-suggestion gl-border-1 gl-border-t-0 gl-border-solid gl-border-gray-100"
     >
       <span v-safe-html="forkMessage" class="file-fork-suggestion-note"></span>
       <gl-button
@@ -582,35 +517,35 @@ export default {
       >
         <div v-if="showFileDiscussions" data-testid="file-discussions">
           <div class="diff-file-discussions-wrapper">
+            <template v-if="isFileDiscussionsExpanded">
+              <diff-discussions
+                v-if="fileDiscussions.length"
+                class="diff-file-discussions"
+                data-testid="diff-file-discussions"
+                :discussions="fileDiscussions"
+              />
+              <diff-file-drafts
+                :file-hash="file.file_hash"
+                :show-pin="false"
+                :position-type="$options.FILE_DIFF_POSITION_TYPE"
+                class="diff-file-discussions"
+              />
+            </template>
             <diff-file-discussion-expansion
-              v-if="collapsedFileDiscussions.length"
-              :discussions="collapsedFileDiscussions"
+              v-else
+              :discussions="fileDiscussions"
               @toggle="toggleFileDiscussionVisibility"
-            />
-            <diff-discussions
-              v-if="expandedFileDiscussions.length"
-              class="diff-file-discussions"
-              data-testid="diff-file-discussions"
-              :discussions="expandedFileDiscussions"
-            />
-            <diff-file-drafts
-              :file-hash="file.file_hash"
-              :show-pin="false"
-              :position-type="$options.FILE_DIFF_POSITION_TYPE"
-              :autosave-key="autosaveKey"
-              class="diff-file-discussions"
             />
             <note-form
               v-if="file.hasCommentForm"
               :save-button-title="__('Comment')"
               :diff-file="file"
-              :autosave-key="autosaveKey"
               autofocus
               class="gl-px-5 gl-py-3"
               data-testid="file-note-form"
               @handleFormUpdate="handleSaveNote"
               @handleFormUpdateAddToReview="handleSaveDraftNote"
-              @cancelForm="handleFileCommentCancel"
+              @cancelForm="toggleFileCommentForm(file.file_path)"
             />
           </div>
         </div>
@@ -621,8 +556,11 @@ export default {
           data-testid="loader-icon"
         />
         <div v-else-if="errorMessage" class="diff-viewer">
-          <div v-if="isFileTooLarge" :class="$options.warningClasses">
-            <p class="!gl-mb-0">
+          <div
+            v-if="isFileTooLarge"
+            class="collapsed-file-warning gl-rounded-bl-base gl-rounded-br-base gl-bg-orange-50 gl-p-7 gl-text-center"
+          >
+            <p class="gl-mb-5">
               {{ $options.i18n.tooLarge }}
             </p>
             <gl-button data-testid="blob-button" category="secondary" :href="viewBlobHref">
@@ -634,8 +572,11 @@ export default {
           <div v-else v-safe-html="errorMessage" class="nothing-here-block"></div>
         </div>
         <template v-else>
-          <div v-if="showWarning" :class="$options.warningClasses" data-testid="diff-file-warning">
-            <p class="!gl-mb-0">
+          <div
+            v-if="showWarning"
+            class="collapsed-file-warning gl-rounded-bl-base gl-rounded-br-base gl-bg-orange-50 gl-p-7 gl-text-center"
+          >
+            <p class="gl-mb-5">
               <gl-sprintf :message="expandableWarning">
                 <template #tag="{ content }">
                   <code>{{ content }}</code>
@@ -658,7 +599,6 @@ export default {
             :sast-data="sastData"
             :diff-file="file"
             :help-page-path="helpPagePath"
-            :autosave-key="autosaveKey"
             @load-file="requestDiff"
           />
         </template>

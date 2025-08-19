@@ -17,18 +17,6 @@ module Gitlab
       GITALY_INTERNAL_URL = 'ssh://gitaly/internal.git'
       GITLAB_PROJECTS_TIMEOUT = Gitlab.config.gitlab_shell.git_timeout
       EMPTY_REPOSITORY_CHECKSUM = '0000000000000000000000000000000000000000'
-      DEFAULT_LOG_OPTIONS = {
-        limit: 10,
-        offset: 0,
-        path: nil,
-        author: nil,
-        follow: false,
-        skip_merges: false,
-        after: nil,
-        before: nil,
-        all: false,
-        message_regex: nil
-      }.freeze
 
       NoRepository = Class.new(::Gitlab::Git::BaseError)
       CommitNotFound = Class.new(::Gitlab::Git::BaseError)
@@ -60,7 +48,6 @@ module Gitlab
       attr_reader :storage, :gl_repository, :gl_project_path, :container
 
       delegate :list_oversized_blobs, :list_all_blobs, :list_blobs, to: :gitaly_blob_client
-      delegate :repository_info, to: :gitaly_repository_client
 
       # This remote name has to be stable for all types of repositories that
       # can join an object pool. If it's structure ever changes, a migration
@@ -273,8 +260,7 @@ module Gitlab
           'ArchivePrefix' => prefix,
           'ArchivePath' => archive_file_path(storage_path, commit.id, prefix, format),
           'CommitId' => commit.id,
-          'GitalyRepository' => gitaly_repository.to_h,
-          'StoragePath' => storage_path
+          'GitalyRepository' => gitaly_repository.to_h
         }
       end
 
@@ -372,13 +358,23 @@ module Gitlab
       #     path: 'app/models',
       #     limit: 10,
       #     offset: 5,
-      #     after: Time.new(2016, 4, 21, 14, 32, 10),
-      #     message_regex: 'project'
+      #     after: Time.new(2016, 4, 21, 14, 32, 10)
       #   )
       def log(options)
-        raise ArgumentError, 'Invalid message_regex pattern' unless valid_message_regex?(options[:message_regex])
+        default_options = {
+          limit: 10,
+          offset: 0,
+          path: nil,
+          author: nil,
+          follow: false,
+          skip_merges: false,
+          after: nil,
+          before: nil,
+          all: false
+        }
 
-        options = DEFAULT_LOG_OPTIONS.merge(options)
+        options = default_options.merge(options)
+        options[:offset] ||= 0
 
         limit = options[:limit]
         if limit == 0 || !limit.is_a?(Integer)
@@ -466,14 +462,17 @@ module Gitlab
       def raw_changes_between(old_rev, new_rev)
         @raw_changes_between ||= {}
 
-        return [] if new_rev.blank? || Gitlab::Git.blank_ref?(new_rev)
+        @raw_changes_between[[old_rev, new_rev]] ||=
+          begin
+            return [] if new_rev.blank? || Gitlab::Git.blank_ref?(new_rev)
 
-        @raw_changes_between[[old_rev, new_rev]] ||= wrapped_gitaly_errors do
-          gitaly_repository_client.raw_changes_between(old_rev, new_rev)
-            .each_with_object([]) do |msg, arr|
-            msg.raw_changes.each { |change| arr << ::Gitlab::Git::RawDiffChange.new(change) }
+            wrapped_gitaly_errors do
+              gitaly_repository_client.raw_changes_between(old_rev, new_rev)
+                .each_with_object([]) do |msg, arr|
+                msg.raw_changes.each { |change| arr << ::Gitlab::Git::RawDiffChange.new(change) }
+              end
+            end
           end
-        end
       rescue ArgumentError => e
         raise Gitlab::Git::Repository::GitError, e
       end
@@ -490,18 +489,18 @@ module Gitlab
         gitaly_commit_client.ancestor?(from, to)
       end
 
-      def merged_branch_names(branch_names = [], include_identical: false)
+      def merged_branch_names(branch_names = [])
         return [] unless root_ref
 
-        root_branch = find_branch(root_ref)
-        return [] unless root_branch
+        root_sha = find_branch(root_ref)&.target
 
-        root_sha = root_branch.target
-        root_branch_name = root_branch.name
+        return [] unless root_sha
 
-        wrapped_gitaly_errors do
-          Set.new(gitaly_merged_branch_names(branch_names, root_sha, root_branch_name, include_identical: include_identical))
+        branches = wrapped_gitaly_errors do
+          gitaly_merged_branch_names(branch_names, root_sha)
         end
+
+        Set.new(branches)
       end
 
       # Returns an array of DiffBlob objects that represent a diff between
@@ -510,15 +509,6 @@ module Gitlab
       def diff_blobs(...)
         wrapped_gitaly_errors do
           gitaly_diff_client.diff_blobs(...)
-        end
-      end
-
-      # Returns an array of DiffBlob objects that represent diffs between
-      # pairs of blobs in a repository using raw changed path information.
-      # More efficient for large batches of files compared to diff_blobs.
-      def diff_blobs_with_raw_info(...)
-        wrapped_gitaly_errors do
-          gitaly_diff_client.diff_blobs_with_raw_info(...)
         end
       end
 
@@ -546,13 +536,13 @@ module Gitlab
         empty_diff_stats
       end
 
-      def find_changed_paths(treeish_objects, merge_commit_diff_mode: nil, find_renames: false, diff_filters: nil)
+      def find_changed_paths(treeish_objects, merge_commit_diff_mode: nil, find_renames: false)
         processed_objects = treeish_objects.compact
 
         return [] if processed_objects.empty?
 
         wrapped_gitaly_errors do
-          gitaly_commit_client.find_changed_paths(processed_objects, merge_commit_diff_mode: merge_commit_diff_mode, find_renames: find_renames, diff_filters: diff_filters)
+          gitaly_commit_client.find_changed_paths(processed_objects, merge_commit_diff_mode: merge_commit_diff_mode, find_renames: find_renames)
         end
       rescue CommandError, TypeError, NoRepository
         []
@@ -648,9 +638,9 @@ module Gitlab
         # TODO: implement this method
       end
 
-      def add_branch(branch_name, user:, target:, skip_ci: false)
+      def add_branch(branch_name, user:, target:)
         wrapped_gitaly_errors do
-          gitaly_operation_client.user_create_branch(branch_name, user, target, skip_ci: skip_ci)
+          gitaly_operation_client.user_create_branch(branch_name, user, target)
         end
       end
 
@@ -910,11 +900,14 @@ module Gitlab
       # forced - should we use --force flag?
       # no_tags - should we use --no-tags flag?
       # prune - should we use --prune flag?
+      # check_tags_changed - should we ask gitaly to calculate whether any tags changed?
+      # check_repo_changed - should we ask gitaly to calculate if the repo has changed?
       # resolved_address - resolved IP address for provided URL
-      def fetch_remote(
+      # lfs_sync_before_branch_updates - passed in lfs_sync_before_branch_updates FF
+      def fetch_remote( # rubocop:disable Metrics/ParameterLists
         url,
         refmap: nil, ssh_auth: nil, forced: false, no_tags: false, prune: true,
-        http_authorization_header: "", resolved_address: "")
+        check_tags_changed: false, check_repo_changed: false, http_authorization_header: "", resolved_address: "", lfs_sync_before_branch_updates: false)
         wrapped_gitaly_errors do
           gitaly_repository_client.fetch_remote(
             url,
@@ -923,6 +916,9 @@ module Gitlab
             forced: forced,
             no_tags: no_tags,
             prune: prune,
+            check_tags_changed: check_tags_changed,
+            lfs_sync_before_branch_updates: lfs_sync_before_branch_updates,
+            check_repo_changed: check_repo_changed,
             timeout: GITLAB_PROJECTS_TIMEOUT,
             http_authorization_header: http_authorization_header,
             resolved_address: resolved_address
@@ -1030,8 +1026,8 @@ module Gitlab
         user, branch_name:, message:, actions:,
         author_email: nil, author_name: nil,
         start_branch_name: nil, start_sha: nil, start_repository: nil,
-        force: false, sign: true, target_sha: nil
-      )
+        force: false, sign: true, target_sha: nil)
+
         wrapped_gitaly_errors do
           gitaly_operation_client.user_commit_files(user, branch_name,
             message, actions, author_email, author_name, start_branch_name,
@@ -1130,37 +1126,31 @@ module Gitlab
         gitaly_repository_client.search_files_by_regexp(ref, filter, limit: limit, offset: offset).map do |file|
           Gitlab::EncodingHelper.encode_utf8(file)
         end
-      rescue GRPC::NotFound
-        raise NoRepository
       end
 
       def find_commits_by_message(query, ref, path, limit, offset)
         wrapped_gitaly_errors do
-          gitaly_commit_client.commits_by_message(query, revision: ref, path: path, limit: limit, offset: offset)
+          gitaly_commit_client
+            .commits_by_message(query, revision: ref, path: path, limit: limit, offset: offset)
+            .map { |c| commit(c) }
         end
       end
 
-      def list_commits(
-        ref:,
-        query: nil,
-        author: nil,
-        committed_before: nil,
-        committed_after: nil,
-        pagination_params: { page_token: nil, limit: 1000 }
-      )
-        pagination_params[:limit] ||= 1000
+      def list_commits_by(query, ref, author: nil, before: nil, after: nil, limit: 1000)
+        params = {
+          author: author,
+          ignore_case: true,
+          commit_message_patterns: query,
+          before: before,
+          after: after,
+          reverse: false,
+          pagination_params: { limit: limit }
+        }
 
         wrapped_gitaly_errors do
-          gitaly_commit_client.list_commits(
-            [ref],
-            author: author,
-            ignore_case: true,
-            commit_message_patterns: query,
-            before: committed_before,
-            after: committed_after,
-            reverse: false,
-            pagination_params: pagination_params
-          )
+          gitaly_commit_client
+            .list_commits([ref], params)
+            .map { |c| commit(c) }
         end
       end
 
@@ -1273,14 +1263,50 @@ module Gitlab
       end
       # rubocop: enable CodeReuse/ActiveRecord
 
+      def diffs_by_changed_paths(diff_refs, offset, batch_size = 30)
+        changed_paths = find_changed_paths(
+          [Gitlab::Git::DiffTree.new(diff_refs.base_sha, diff_refs.head_sha)],
+          find_renames: true
+        )
+
+        changed_paths.drop(offset).each_slice(batch_size) do |batched_changed_paths|
+          blob_pairs = batched_changed_paths.map do |changed_path|
+            Gitaly::DiffBlobsRequest::BlobPair.new(
+              left_blob: changed_path.old_blob_id,
+              right_blob: changed_path.new_blob_id
+            )
+          end
+
+          yield diff_files_by_blob_pairs(blob_pairs, batched_changed_paths, diff_refs)
+        end
+      end
+
       private
 
-      def valid_message_regex?(pattern)
-        return true unless pattern
+      def diff_files_by_blob_pairs(blob_pairs, changed_paths, diff_refs)
+        diff_blobs = diff_blobs(blob_pairs, patch_bytes_limit: Gitlab::Git::Diff.patch_hard_limit_bytes)
 
-        !!Gitlab::UntrustedRegexp.new(pattern)
-      rescue RegexpError
-        false
+        changed_diff_blobs = diff_blobs.zip(changed_paths)
+
+        changed_diff_blobs.map do |diff_blob, changed_path|
+          diff = Gitlab::Git::Diff.new({
+            diff: diff_blob.patch,
+            too_large: diff_blob.over_patch_bytes_limit,
+            new_path: changed_path.path,
+            old_path: changed_path.old_path,
+            a_mode: changed_path.old_mode,
+            b_mode: changed_path.new_mode,
+            new_file: changed_path.status == :ADDED,
+            renamed_file: changed_path.status == :RENAMED,
+            deleted_file: changed_path.status == :DELETED
+          })
+
+          Gitlab::Diff::File.new(
+            diff,
+            repository: container.repository,
+            diff_refs: diff_refs
+          )
+        end
       end
 
       def check_blobs_generated(base, head, changed_paths)
@@ -1290,7 +1316,7 @@ module Gitlab
       end
 
       def repository_info_size_megabytes
-        bytes = repository_info.size
+        bytes = gitaly_repository_client.repository_info.size
 
         Gitlab::Utils.bytes_to_megabytes(bytes).round(2)
       end
@@ -1305,13 +1331,12 @@ module Gitlab
         end
       end
 
-      def gitaly_merged_branch_names(branch_names, root_sha, root_branch_name, include_identical: false)
+      def gitaly_merged_branch_names(branch_names, root_sha)
         qualified_branch_names = branch_names.map { |b| "refs/heads/#{b}" }
-        merged_branches = gitaly_ref_client.merged_branches(qualified_branch_names)
 
-        return merged_branches.reject { |b| b.name == root_branch_name }.map(&:name) if include_identical
-
-        merged_branches.reject { |b| b.target == root_sha }.map(&:name)
+        gitaly_ref_client.merged_branches(qualified_branch_names)
+          .reject { |b| b.target == root_sha }
+          .map(&:name)
       end
 
       def process_count_commits_options(options)

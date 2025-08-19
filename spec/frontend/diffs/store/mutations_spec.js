@@ -58,7 +58,7 @@ describe('DiffsStoreMutations', () => {
 
       mutations[types.SET_DIFF_FILES](state, ['file', 'another file']);
 
-      expect(state.diffFiles).toHaveLength(2);
+      expect(state.diffFiles.length).toEqual(2);
     });
 
     it('should not set anything except diffFiles in state', () => {
@@ -309,7 +309,7 @@ describe('DiffsStoreMutations', () => {
         diffPositionByLineCode,
       });
 
-      expect(state.diffFiles[0][INLINE_DIFF_LINES_KEY][0].discussions).toHaveLength(1);
+      expect(state.diffFiles[0][INLINE_DIFF_LINES_KEY][0].discussions.length).toEqual(1);
       expect(state.diffFiles[0][INLINE_DIFF_LINES_KEY][0].discussions[0].id).toEqual(1);
     });
 
@@ -356,7 +356,7 @@ describe('DiffsStoreMutations', () => {
         diffPositionByLineCode,
       });
 
-      expect(state.diffFiles[0].discussions).toHaveLength(1);
+      expect(state.diffFiles[0].discussions.length).toEqual(1);
       expect(state.diffFiles[0].discussions[0].id).toEqual(1);
     });
 
@@ -406,7 +406,7 @@ describe('DiffsStoreMutations', () => {
         diffPositionByLineCode,
       });
 
-      expect(state.diffFiles[0][INLINE_DIFF_LINES_KEY][0].discussions).toHaveLength(1);
+      expect(state.diffFiles[0][INLINE_DIFF_LINES_KEY][0].discussions.length).toEqual(1);
       expect(state.diffFiles[0][INLINE_DIFF_LINES_KEY][0].discussions[0].id).toEqual(1);
 
       mutations[types.SET_LINE_DISCUSSIONS_FOR_FILE](state, {
@@ -414,7 +414,7 @@ describe('DiffsStoreMutations', () => {
         diffPositionByLineCode,
       });
 
-      expect(state.diffFiles[0][INLINE_DIFF_LINES_KEY][0].discussions).toHaveLength(1);
+      expect(state.diffFiles[0][INLINE_DIFF_LINES_KEY][0].discussions.length).toEqual(1);
       expect(state.diffFiles[0][INLINE_DIFF_LINES_KEY][0].discussions[0].id).toEqual(1);
     });
 
@@ -464,7 +464,7 @@ describe('DiffsStoreMutations', () => {
         diffPositionByLineCode,
       });
 
-      expect(state.diffFiles[0][INLINE_DIFF_LINES_KEY][0].discussions).toHaveLength(1);
+      expect(state.diffFiles[0][INLINE_DIFF_LINES_KEY][0].discussions.length).toEqual(1);
       expect(state.diffFiles[0][INLINE_DIFF_LINES_KEY][0].discussions[0].id).toEqual(1);
 
       mutations[types.SET_LINE_DISCUSSIONS_FOR_FILE](state, {
@@ -476,7 +476,7 @@ describe('DiffsStoreMutations', () => {
         diffPositionByLineCode,
       });
 
-      expect(state.diffFiles[0][INLINE_DIFF_LINES_KEY][0].discussions[0].notes).toHaveLength(1);
+      expect(state.diffFiles[0][INLINE_DIFF_LINES_KEY][0].discussions[0].notes.length).toBe(1);
       expect(state.diffFiles[0][INLINE_DIFF_LINES_KEY][0].discussions[0].resolved).toBe(true);
     });
 
@@ -542,7 +542,7 @@ describe('DiffsStoreMutations', () => {
         diffPositionByLineCode,
       });
 
-      expect(state.diffFiles[0][INLINE_DIFF_LINES_KEY][0].discussions).toHaveLength(1);
+      expect(state.diffFiles[0][INLINE_DIFF_LINES_KEY][0].discussions.length).toBe(1);
     });
 
     it('should add legacy discussions to the given line', () => {
@@ -590,7 +590,7 @@ describe('DiffsStoreMutations', () => {
         diffPositionByLineCode,
       });
 
-      expect(state.diffFiles[0][INLINE_DIFF_LINES_KEY][0].discussions).toHaveLength(1);
+      expect(state.diffFiles[0][INLINE_DIFF_LINES_KEY][0].discussions.length).toEqual(1);
       expect(state.diffFiles[0][INLINE_DIFF_LINES_KEY][0].discussions[0].id).toEqual(1);
     });
 
@@ -672,7 +672,7 @@ describe('DiffsStoreMutations', () => {
         diffPositionByLineCode: null,
       });
 
-      expect(state.diffFiles[0].discussions).toHaveLength(1);
+      expect(state.diffFiles[0].discussions.length).toEqual(1);
     });
 
     describe('expanded state', () => {
@@ -928,7 +928,7 @@ describe('DiffsStoreMutations', () => {
         lineCode: 'ABC_1',
       });
 
-      expect(state.diffFiles[0][INLINE_DIFF_LINES_KEY][0].discussions).toHaveLength(0);
+      expect(state.diffFiles[0][INLINE_DIFF_LINES_KEY][0].discussions.length).toEqual(0);
     });
   });
 
@@ -943,22 +943,6 @@ describe('DiffsStoreMutations', () => {
       };
 
       mutations[types.TOGGLE_FOLDER_OPEN](state, 'path');
-
-      expect(state.treeEntries.path.opened).toBe(true);
-    });
-  });
-
-  describe('SET_FOLDER_OPEN', () => {
-    it('toggles entry opened prop', () => {
-      const state = {
-        treeEntries: {
-          path: {
-            opened: false,
-          },
-        },
-      };
-
-      mutations[types.SET_FOLDER_OPEN](state, { path: 'path', opened: true });
 
       expect(state.treeEntries.path.opened).toBe(true);
     });
@@ -991,6 +975,16 @@ describe('DiffsStoreMutations', () => {
       mutations[types.TREE_ENTRY_DIFF_LOADING](state, { path: 'path', loading: false });
 
       expect(state.treeEntries.path.diffLoading).toBe(false);
+    });
+  });
+
+  describe('SET_SHOW_TREE_LIST', () => {
+    it('sets showTreeList', () => {
+      const state = createState();
+
+      mutations[types.SET_SHOW_TREE_LIST](state, true);
+
+      expect(state.showTreeList).toBe(true, 'Failed to toggle showTreeList to true');
     });
   });
 
@@ -1332,7 +1326,7 @@ describe('DiffsStoreMutations', () => {
 
       mutations[types.ADD_DRAFT_TO_FILE](state, { filePath: 'path', draft: 'test' });
 
-      expect(state.diffFiles[0].drafts).toHaveLength(1);
+      expect(state.diffFiles[0].drafts.length).toEqual(1);
       expect(state.diffFiles[0].drafts[0]).toEqual('test');
     });
   });

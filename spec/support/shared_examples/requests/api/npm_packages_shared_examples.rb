@@ -14,7 +14,7 @@ RSpec.shared_examples 'handling get metadata requests' do |scope: :project|
 
   let(:headers) { {} }
 
-  subject(:request) { get(url, headers: headers) }
+  subject { get(url, headers: headers) }
 
   shared_examples 'accept metadata request' do |status:|
     it 'accepts the metadata request' do
@@ -98,7 +98,7 @@ RSpec.shared_examples 'handling get metadata requests' do |scope: :project|
               set_visibility('private', scope)
             end
 
-            it_behaves_like 'accept metadata request', status: :ok
+            it_behaves_like 'reject metadata request', status: :forbidden
           end
         end
 
@@ -131,16 +131,6 @@ RSpec.shared_examples 'handling get metadata requests' do |scope: :project|
     end
   end
 
-  context 'with a project namespace' do
-    # The `if: scope == :project` modifier doesn't work as expected, so do this instead.
-    if scope == :project
-      it_behaves_like 'enforcing job token policies', :read_packages,
-        allow_public_access_for_enabled_project_features: :package_registry do
-        let(:headers) { build_token_auth_header(target_job.token) }
-      end
-    end
-  end
-
   context 'with a group namespace' do
     it_behaves_like 'handles authentication'
   end
@@ -168,7 +158,7 @@ RSpec.shared_examples 'handling get metadata requests' do |scope: :project|
     end
 
     context 'with a job token for a completed job' do
-      let(:headers) { job_token_auth_header(job) }
+      let(:headers) { build_token_auth_header(job.token) }
 
       before do
         job.update!(status: :success)
@@ -215,7 +205,7 @@ RSpec.shared_examples 'handling get metadata requests' do |scope: :project|
         true  | :public  | nil       | 'redirect metadata request'            | :redirected
         false | :public  | nil       | 'returning response status with error' | :not_found
         false | :private | nil       | 'reject metadata request'              | :unauthorized
-        false | :private | :guest    | 'returning response status with error' | :not_found
+        false | :private | :guest    | 'reject metadata request'              | :forbidden
         false | :private | :reporter | 'returning response status with error' | :not_found
       end
 
@@ -270,9 +260,9 @@ RSpec.shared_examples 'handling audit request' do |path:, scope: :project|
   let(:params) do
     ActiveSupport::Gzip.compress(
       Gitlab::Json.dump({
-        '@gitlab-org/npm-test': ['1.0.6'],
-        'call-bind': ['1.0.2']
-      })
+                          '@gitlab-org/npm-test': ['1.0.6'],
+                          'call-bind': ['1.0.2']
+                        })
     )
   end
 
@@ -280,7 +270,7 @@ RSpec.shared_examples 'handling audit request' do |path:, scope: :project|
     { 'HTTP_CONTENT_ENCODING' => 'gzip', 'CONTENT_TYPE' => 'application/json' }
   end
 
-  subject(:request) { post(url, headers: headers.merge(default_headers), params: params) }
+  subject { post(url, headers: headers.merge(default_headers), params: params) }
 
   shared_examples 'accept audit request' do |status:|
     it 'accepts the audit request' do
@@ -309,86 +299,93 @@ RSpec.shared_examples 'handling audit request' do |path:, scope: :project|
     end
   end
 
-  context 'authentication' do
+  shared_examples 'handling all conditions' do
     include_context 'dependency proxy helpers context'
 
-    context 'when unauthenticated' do
-      let(:auth) { nil }
-      let(:headers) { {} }
+    where(:auth, :request_forward, :visibility, :user_role, :expected_result, :expected_status) do
+      nil                    | true  | :public   | nil        | :reject     | :unauthorized
+      nil                    | false | :public   | nil        | :reject     | :unauthorized
+      nil                    | true  | :private  | nil        | :reject     | :unauthorized
+      nil                    | false | :private  | nil        | :reject     | :unauthorized
+      nil                    | true  | :internal | nil        | :reject     | :unauthorized
+      nil                    | false | :internal | nil        | :reject     | :unauthorized
 
-      it_behaves_like 'reject audit request', status: :unauthorized
+      :oauth                 | true  | :public   | :guest     | :redirect   | :temporary_redirect
+      :oauth                 | true  | :public   | :reporter  | :redirect   | :temporary_redirect
+      :oauth                 | false | :public   | :guest     | :accept     | :ok
+      :oauth                 | false | :public   | :reporter  | :accept     | :ok
+      :oauth                 | true  | :private  | :reporter  | :redirect   | :temporary_redirect
+      :oauth                 | false | :private  | :guest     | :reject     | :forbidden
+      :oauth                 | false | :private  | :reporter  | :accept     | :ok
+      :oauth                 | true  | :private  | :guest     | :redirect   | :temporary_redirect
+      :oauth                 | true  | :internal | :guest     | :redirect   | :temporary_redirect
+      :oauth                 | true  | :internal | :reporter  | :redirect   | :temporary_redirect
+      :oauth                 | false | :internal | :guest     | :accept     | :ok
+      :oauth                 | false | :internal | :reporter  | :accept     | :ok
+
+      :personal_access_token | true  | :public   | :guest     | :redirect   | :temporary_redirect
+      :personal_access_token | true  | :public   | :reporter  | :redirect   | :temporary_redirect
+      :personal_access_token | false | :public   | :guest     | :accept     | :ok
+      :personal_access_token | false | :public   | :reporter  | :accept     | :ok
+      :personal_access_token | true  | :private  | :guest     | :redirect   | :temporary_redirect
+      :personal_access_token | true  | :private  | :reporter  | :redirect   | :temporary_redirect
+      :personal_access_token | false | :private  | :guest     | :reject     | :forbidden # instance might fail
+      :personal_access_token | false | :private  | :reporter  | :accept     | :ok
+      :personal_access_token | true  | :internal | :guest     | :redirect   | :temporary_redirect
+      :personal_access_token | true  | :internal | :reporter  | :redirect   | :temporary_redirect
+      :personal_access_token | false | :internal | :guest     | :accept     | :ok
+      :personal_access_token | false | :internal | :reporter  | :accept     | :ok
+
+      :job_token             | true  | :public   | :developer | :redirect   | :temporary_redirect
+      :job_token             | false | :public   | :developer | :accept     | :ok
+      :job_token             | true  | :private  | :developer | :redirect   | :temporary_redirect
+      :job_token             | false | :private  | :developer | :accept     | :ok
+      :job_token             | true  | :internal | :developer | :redirect   | :temporary_redirect
+      :job_token             | false | :internal | :developer | :accept     | :ok
+
+      :deploy_token          | true  | :public   | nil        | :redirect   | :temporary_redirect
+      :deploy_token          | false | :public   | nil        | :accept     | :ok
+      :deploy_token          | true  | :private  | nil        | :redirect   | :temporary_redirect
+      :deploy_token          | false | :private  | nil        | :accept     | :ok
+      :deploy_token          | true  | :internal | nil        | :redirect   | :temporary_redirect
+      :deploy_token          | false | :internal | nil        | :accept     | :ok
     end
 
-    context 'when authenticated' do
-      let(:headers) { build_headers_for_auth_type(auth) }
-
-      context 'with request_forward enabled' do
-        let(:auth) { :oauth }
-
-        before do
-          set_npm_package_requests_forwarding(true, scope)
-        end
-
-        it_behaves_like 'redirect audit request', status: :temporary_redirect
+    with_them do
+      let(:headers) do
+        build_headers_for_auth_type(auth)
       end
 
-      context 'with request_forward disabled' do
-        before do
-          set_npm_package_requests_forwarding(false, scope)
-        end
+      before do
+        project.send("add_#{user_role}", user) if user_role
+        project.update!(visibility: visibility.to_s)
 
-        context 'with project scope', if: scope == :project do
-          before do
-            project.update!(visibility: 'private')
-          end
-
-          context 'with guest user' do
-            let(:auth) { :oauth }
-
-            before do
-              project.add_guest(user)
-            end
-
-            it_behaves_like 'accept audit request', status: :ok
-          end
-
-          it_behaves_like 'enforcing job token policies', :read_packages,
-            allow_public_access_for_enabled_project_features: scope == :project ? :package_registry : nil do
-            before_all do
-              project.add_reporter(user)
-            end
-
-            let(:headers) { build_token_auth_header(target_job.token) }
-          end
-
-          %i[oauth personal_access_token job_token deploy_token].each do |auth|
-            context "with #{auth}" do
-              let(:auth) { auth }
-
-              before do
-                project.add_reporter(user)
-              end
-
-              it_behaves_like 'accept audit request', status: :ok
-            end
-          end
-        end
-
-        context 'with group or instance scope', if: %i[group instance].include?(scope) do
-          %i[oauth personal_access_token job_token deploy_token].each do |auth|
-            context "with #{auth}" do
-              let(:auth) { auth }
-
-              before do
-                project.add_reporter(user)
-              end
-
-              it_behaves_like 'reject audit request with error', status: :not_found
-            end
-          end
+        if %i[instance group].include?(scope)
+          allow_fetch_application_setting(attribute: "npm_package_requests_forwarding", return_value: request_forward)
+        else
+          allow_fetch_cascade_application_setting(attribute: "npm_package_requests_forwarding", return_value: request_forward)
         end
       end
+
+      example_name = "#{params[:expected_result]} audit request"
+      status = params[:expected_status]
+
+      if %i[instance group].include?(scope) && params[:expected_status] != :unauthorized
+        if params[:request_forward]
+          example_name = 'redirect audit request'
+          status = :temporary_redirect
+        else
+          example_name = 'reject audit request with error'
+          status = :not_found
+        end
+      end
+
+      it_behaves_like example_name, status: status
     end
+  end
+
+  context 'with a group namespace' do
+    it_behaves_like 'handling all conditions'
   end
 
   context 'with a developer' do
@@ -398,7 +395,7 @@ RSpec.shared_examples 'handling audit request' do |path:, scope: :project|
       project.add_developer(user)
     end
 
-    context 'with a job token for a completed job' do
+    context 'with a job token' do
       let(:headers) { build_token_auth_header(job.token) }
 
       before do
@@ -418,7 +415,7 @@ RSpec.shared_examples 'handling get dist tags requests' do |scope: :project|
 
   let(:headers) { {} }
 
-  subject(:request) { get(url, headers: headers) }
+  subject { get(url, headers: headers) }
 
   shared_examples 'reject package tags request' do |status:|
     before do
@@ -470,7 +467,7 @@ RSpec.shared_examples 'handling get dist tags requests' do |scope: :project|
             project.update!(visibility: 'private')
           end
 
-          it_behaves_like 'accept package tags request', status: :ok
+          it_behaves_like 'reject package tags request', status: :forbidden
         end
       end
 
@@ -496,11 +493,6 @@ RSpec.shared_examples 'handling get dist tags requests' do |scope: :project|
         end
       end
     end
-  end
-
-  it_behaves_like 'enforcing job token policies', :read_packages,
-    allow_public_access_for_enabled_project_features: :package_registry do
-    let(:headers) { build_token_auth_header(target_job.token) }
   end
 
   context 'with a group namespace' do
@@ -548,7 +540,7 @@ RSpec.shared_examples 'handling get dist tags requests' do |scope: :project|
         :internal | nil       | 'reject package tags request'          | :unauthorized
         :public   | :guest    | 'returning response status with error' | :not_found
         :internal | :guest    | 'returning response status with error' | :not_found
-        :private  | :guest    | 'returning response status with error' | :not_found
+        :private  | :guest    | 'reject package tags request'          | :forbidden
         :public   | :reporter | 'returning response status with error' | :not_found
       end
 
@@ -602,7 +594,7 @@ RSpec.shared_examples 'handling create dist tag requests' do |scope: :project|
   end
 
   shared_examples 'handling all conditions' do
-    subject(:request) { put(url, env: env, headers: headers) }
+    subject { put(url, env: env, headers: headers) }
 
     context 'with unauthenticated requests' do
       let(:package_name) { 'unscoped-package' }
@@ -646,7 +638,7 @@ RSpec.shared_examples 'handling delete dist tag requests' do |scope: :project|
   end
 
   shared_examples 'handling all conditions' do
-    subject(:request) { delete(url, headers: headers) }
+    subject { delete(url, headers: headers) }
 
     context 'with unauthenticated requests' do
       let(:package_name) { 'unscoped-package' }
@@ -739,10 +731,6 @@ RSpec.shared_examples 'handles authenticated requests, for tags create or delete
       project.update!(visibility: 'private')
     end
 
-    it_behaves_like 'enforcing job token policies', :admin_packages do
-      let(:headers) { build_token_auth_header(target_job.token) }
-    end
-
     context 'with authentication methods' do
       %i[oauth personal_access_token job_token deploy_token].each do |auth|
         context "with #{auth}" do
@@ -753,18 +741,6 @@ RSpec.shared_examples 'handles authenticated requests, for tags create or delete
 
           it_behaves_like "accept #{action} package tag request", status: :ok
         end
-      end
-    end
-
-    if action == :delete
-      context 'with packages_tags_finder_use_packages_class feature flag disabled' do
-        let(:headers) { build_headers_for_auth_type(:oauth) }
-
-        before do
-          stub_feature_flags(packages_tags_finder_use_packages_class: false)
-        end
-
-        it_behaves_like 'accept delete package tag request', status: :ok
       end
     end
   end
@@ -782,7 +758,7 @@ RSpec.shared_examples 'rejects invalid package names' do
 end
 
 RSpec.shared_examples 'handling get metadata requests for packages in multiple projects' do
-  let_it_be(:project2) { create(:project, :private, namespace: namespace) }
+  let_it_be(:project2) { create(:project, namespace: namespace) }
   let_it_be(:package2) do
     create(:npm_package,
       project: project2,
@@ -795,6 +771,8 @@ RSpec.shared_examples 'handling get metadata requests for packages in multiple p
   subject { get(url, headers: headers) }
 
   before_all do
+    project.update!(visibility: 'private')
+
     group.add_guest(user)
     project.add_reporter(user)
     project2.add_reporter(user)
@@ -818,34 +796,27 @@ RSpec.shared_examples 'handling get metadata requests for packages in multiple p
     end
   end
 
-  context 'when allow_guest_plus_roles_to_pull_packages is disabled' do
+  context 'with limited access to the project with the last package version' do
+    before_all do
+      project2.add_guest(user)
+    end
+
+    it 'includes matching package versions from authorized projects in the response' do
+      subject
+
+      expect(json_response['versions'].keys).to contain_exactly(package.version)
+    end
+  end
+
+  context 'with limited access to the project with the first package version' do
     before do
-      stub_feature_flags(allow_guest_plus_roles_to_pull_packages: false)
+      project.add_guest(user)
     end
 
-    context 'with limited access to the project with the last package version' do
-      before_all do
-        project2.add_guest(user)
-      end
+    it 'includes matching package versions from authorized projects in the response' do
+      subject
 
-      it 'includes matching package versions from authorized projects in the response' do
-        subject
-
-        expect(json_response['versions'].keys).to contain_exactly(package.version)
-      end
-    end
-
-    context 'with limited access to the project with the first package version' do
-      before do
-        project.update!(visibility: 'private')
-        project.add_guest(user)
-      end
-
-      it 'includes matching package versions from authorized projects in the response' do
-        subject
-
-        expect(json_response['versions'].keys).to contain_exactly(package2.version)
-      end
+      expect(json_response['versions'].keys).to contain_exactly(package2.version)
     end
   end
 end

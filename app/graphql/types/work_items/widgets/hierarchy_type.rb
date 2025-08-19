@@ -10,7 +10,7 @@ module Types
         graphql_name 'WorkItemWidgetHierarchy'
         description 'Represents a hierarchy widget'
 
-        implements ::Types::WorkItems::WidgetInterface
+        implements Types::WorkItems::WidgetInterface
 
         field :parent, ::Types::WorkItemType,
           null: true, complexity: 5,
@@ -18,16 +18,13 @@ module Types
 
         field :children, ::Types::WorkItemType.connection_type,
           null: true, complexity: 5,
-          description: 'Child work items.',
-          resolver: Resolvers::WorkItems::ChildrenResolver,
-          skip_type_authorization: [:read_work_item]
+          description: 'Child work items.'
 
         field :ancestors, ::Types::WorkItemType.connection_type,
           null: true, complexity: 5,
           description: 'Ancestors (parents) of the work item.',
           extras: [:lookahead],
-          resolver: Resolvers::WorkItems::AncestorsResolver,
-          skip_type_authorization: [:read_work_item]
+          resolver: Resolvers::WorkItems::AncestorsResolver
 
         field :has_children, GraphQL::Types::Boolean,
           null: false, description: 'Indicates if the work item has children.'
@@ -35,13 +32,13 @@ module Types
         field :has_parent, GraphQL::Types::Boolean,
           null: false, method: :has_parent?, description: 'Indicates if the work item has a parent.'
 
-        field :rolled_up_counts_by_type, [::Types::WorkItems::WorkItemTypeCountsByStateType],
+        field :rolled_up_counts_by_type, [Types::WorkItems::WorkItemTypeCountsByStateType],
           null: false, description: 'Counts of descendant work items by work item type and state.',
-          experiment: { milestone: '17.3' }
+          alpha: { milestone: '17.3' }
 
-        field :depth_limit_reached_by_type, [::Types::WorkItems::WorkItemTypeDepthLimitReachedByType],
+        field :depth_limit_reached_by_type, [Types::WorkItems::WorkItemTypeDepthLimitReachedByType],
           null: false, description: 'Depth limit reached by allowed work item type.',
-          experiment: { milestone: '17.4' }
+          alpha: { milestone: '17.4' }
 
         # rubocop: disable CodeReuse/ActiveRecord
         def has_children?
@@ -49,7 +46,7 @@ module Types
             links_for_parents = ::WorkItems::ParentLink.for_parents(ids)
                                            .select(:work_item_parent_id)
                                            .group(:work_item_parent_id)
-                                           .without_order
+                                           .reorder(nil)
 
             links_for_parents.each { |link| loader.call(link.work_item_parent_id, true) }
           end
@@ -57,6 +54,13 @@ module Types
         # rubocop: enable CodeReuse/ActiveRecord
 
         alias_method :has_children, :has_children?
+
+        def children
+          relation = object.children
+          relation = relation.inc_relations_for_permission_check unless object.children.loaded?
+
+          relation
+        end
       end
       # rubocop:enable Graphql/AuthorizeTypes
     end

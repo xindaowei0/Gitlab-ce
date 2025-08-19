@@ -28,8 +28,11 @@ describe('Timeline events form', () => {
   useFakeDate(fakeDate);
   let wrapper;
 
-  const mountComponent = ({ mountMethod = mountExtended } = {}, props = {}) => {
+  const mountComponent = ({ mountMethod = mountExtended } = {}, props = {}, glFeatures = {}) => {
     wrapper = mountMethod(TimelineEventsForm, {
+      provide: {
+        glFeatures,
+      },
       propsData: {
         showSaveAndAdd: true,
         isEventProcessed: false,
@@ -51,10 +54,10 @@ describe('Timeline events form', () => {
   });
 
   const findMarkdownField = () => wrapper.findComponent(MarkdownField);
-  const findSubmitButton = () => wrapper.findByTestId('save-button');
-  const findSubmitAndAddButton = () => wrapper.findByTestId('save-and-add-button');
-  const findCancelButton = () => wrapper.findByTestId('cancel-button');
-  const findDeleteButton = () => wrapper.findByTestId('delete-button');
+  const findSubmitButton = () => wrapper.findByText(timelineFormI18n.save);
+  const findSubmitAndAddButton = () => wrapper.findByText(timelineFormI18n.saveAndAdd);
+  const findCancelButton = () => wrapper.findByText(timelineFormI18n.cancel);
+  const findDeleteButton = () => wrapper.findByText(timelineFormI18n.delete);
   const findDatePicker = () => wrapper.findComponent(GlDatepicker);
   const findHourInput = () => wrapper.findByTestId('input-hours');
   const findMinuteInput = () => wrapper.findByTestId('input-minutes');

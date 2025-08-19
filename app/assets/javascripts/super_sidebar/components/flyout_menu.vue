@@ -36,11 +36,6 @@ export default {
       type: Array,
       required: true,
     },
-    asyncCount: {
-      type: Object,
-      required: false,
-      default: () => ({}),
-    },
   },
   data() {
     return {
@@ -51,9 +46,9 @@ export default {
       hoverTimeoutId: null,
       showSVG: true,
       targetRect: null,
-      cleanup: null,
     };
   },
+  cleanupFunction: undefined,
   computed: {
     topSVGPoints() {
       const x = (this.currentMouseX / this.targetRect.width) * 100;
@@ -121,11 +116,13 @@ export default {
         };
       });
 
-    this.cleanup = autoUpdate(target, flyout, updatePosition);
+    this.$options.cleanupFunction = autoUpdate(target, flyout, updatePosition);
+  },
+  beforeUnmount() {
+    this.$options.cleanupFunction();
+    clearTimeout(this.hoverTimeoutId);
   },
   beforeDestroy() {
-    this.cleanup();
-    clearTimeout(this.hoverTimeoutId);
     const target = document.querySelector(`#${this.targetId}`);
     target.removeEventListener('mousemove', this.onMouseMove);
   },
@@ -156,7 +153,7 @@ export default {
     @mouseleave="$emit('mouseleave')"
   >
     <ul
-      class="gl-min-w-20 gl-max-w-34 gl-list-none gl-rounded-base gl-border-1 gl-border-solid gl-border-default gl-bg-subtle gl-p-2 gl-pb-1 gl-shadow-md dark:gl-bg-strong"
+      class="gl-min-w-20 gl-max-w-34 gl-list-none gl-rounded-base gl-border-1 gl-border-solid gl-border-gray-100 gl-bg-white gl-p-2 gl-pb-1 gl-shadow-md"
       @mouseenter="showSVG = false"
     >
       <nav-item
@@ -164,7 +161,6 @@ export default {
         :key="item.id"
         :item="item"
         :is-flyout="true"
-        :async-count="asyncCount"
         @pin-add="(itemId, itemTitle) => $emit('pin-add', itemId, itemTitle)"
         @pin-remove="(itemId, itemTitle) => $emit('pin-remove', itemId, itemTitle)"
         @nav-link-click="$emit('nav-link-click')"

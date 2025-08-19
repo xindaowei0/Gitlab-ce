@@ -1,5 +1,6 @@
 ---
 RSpec/SpecFilePathFormat:
+  Details: grace period
   Exclude:
     - 'ee/spec/models/merge_request/blocking_spec.rb'
     - 'ee/spec/requests/api/ci/runner/jobs_put_spec.rb'
@@ -30,6 +31,7 @@ RSpec/SpecFilePathFormat:
     - 'spec/requests/api/issues/post_projects_issues_spec.rb'
     - 'spec/requests/api/issues/put_projects_issues_spec.rb'
     - 'spec/requests/api/pages/pages_spec.rb'
+    - 'spec/rubocop/cop/rspec/httparty_basic_auth_spec.rb'
     - 'spec/services/ci/create_pipeline_service/artifacts_spec.rb'
     - 'spec/services/ci/create_pipeline_service/cache_spec.rb'
     - 'spec/services/ci/create_pipeline_service/creation_errors_and_warnings_spec.rb'
@@ -40,7 +42,6 @@ RSpec/SpecFilePathFormat:
     - 'spec/services/ci/create_pipeline_service/environment_spec.rb'
     - 'spec/services/ci/create_pipeline_service/evaluate_runner_tags_spec.rb'
     - 'spec/services/ci/create_pipeline_service/include_spec.rb'
-    - 'spec/services/ci/create_pipeline_service/inputs_spec.rb'
     - 'spec/services/ci/create_pipeline_service/limit_active_jobs_spec.rb'
     - 'spec/services/ci/create_pipeline_service/logger_spec.rb'
     - 'spec/services/ci/create_pipeline_service/merge_requests_spec.rb'
@@ -54,7 +55,6 @@ RSpec/SpecFilePathFormat:
     - 'spec/services/ci/create_pipeline_service/rules_spec.rb'
     - 'spec/services/ci/create_pipeline_service/run_spec.rb'
     - 'spec/services/ci/create_pipeline_service/scripts_spec.rb'
-    - 'spec/services/ci/create_pipeline_service/stop_linting_spec.rb'
     - 'spec/services/ci/create_pipeline_service/tags_spec.rb'
     - 'spec/services/ci/create_pipeline_service/variables_spec.rb'
     - 'spec/services/ci/create_pipeline_service/workflow_auto_cancel_spec.rb'

@@ -5,8 +5,6 @@ query getBlobSearchQuery(
   $page: Int
   $chunkCount: Int
   $regex: Boolean
-  $includeArchived: Boolean
-  $excludeForks: Boolean
 ) {
   blobSearch(
     search: $search
@@ -15,8 +13,6 @@ query getBlobSearchQuery(
     page: $page
     chunkCount: $chunkCount
     regex: $regex
-    includeArchived: $includeArchived
-    excludeForks: $excludeForks
   ) {
     fileCount
     files {
@@ -24,7 +20,7 @@ query getBlobSearchQuery(
       chunks {
         lines {
           lineNumber
-          highlights
+          richText
           text
         }
         matchCountInChunk
@@ -34,7 +30,6 @@ query getBlobSearchQuery(
       matchCountTotal
       path
       projectPath
-      language
     }
     matchCount
     perPage

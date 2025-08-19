@@ -1,12 +1,8 @@
-import Vue from 'vue';
 import { mount } from '@vue/test-utils';
-import { PiniaVuePlugin } from 'pinia';
-import { createTestingPinia } from '@pinia/testing';
 import DiffExpansionCell from '~/diffs/components/diff_expansion_cell.vue';
 import { INLINE_DIFF_VIEW_TYPE } from '~/diffs/constants';
 import { getPreviousLineIndex } from '~/diffs/store/utils';
-import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
-import { globalAccessorPlugin } from '~/pinia/plugins';
+import { createStore } from '~/mr_notes/stores';
 import { getDiffFileMock } from '../mock_data/diff_file';
 
 const EXPAND_UP_CLASS = '.js-unfold';
@@ -54,18 +50,17 @@ function getLine(file, type, index) {
   return handler(file[source][index]);
 }
 
-Vue.use(PiniaVuePlugin);
-
 describe('DiffExpansionCell', () => {
   let mockFile;
   let mockLine;
-  let pinia;
+  let store;
 
   beforeEach(() => {
-    pinia = createTestingPinia({ plugins: [globalAccessorPlugin] });
-    useLegacyDiffs().loadMoreLines.mockResolvedValue();
     mockFile = getDiffFileMock();
     mockLine = getLine(mockFile, INLINE_DIFF_VIEW_TYPE, 8);
+    store = createStore();
+    store.state.diffs.diffFiles = [mockFile];
+    jest.spyOn(store, 'dispatch').mockReturnValue(Promise.resolve());
   });
 
   const createComponent = (options = {}) => {
@@ -79,7 +74,7 @@ describe('DiffExpansionCell', () => {
     };
     const propsData = { ...defaults, ...options };
 
-    return mount(DiffExpansionCell, { propsData, pinia });
+    return mount(DiffExpansionCell, { store, propsData });
   };
 
   const findExpandUp = (wrapper) => wrapper.find(EXPAND_UP_CLASS);
@@ -126,8 +121,12 @@ describe('DiffExpansionCell', () => {
         describe(`with diffViewType (${diffViewType})`, () => {
           beforeEach(() => {
             mockLine = getLine(mockFile, diffViewType, lineIndex);
-            useLegacyDiffs().diffFiles = [{ ...mockFile, ...file }];
-            useLegacyDiffs().diffViewType = diffViewType;
+            store.state.diffs.diffFiles = [{ ...mockFile, ...file }];
+            store.state.diffs.diffViewType = diffViewType;
+          });
+
+          it('does not initially dispatch anything', () => {
+            expect(store.dispatch).not.toHaveBeenCalled();
           });
 
           it('on expand all clicked, dispatch loadMoreLines', () => {
@@ -142,7 +141,8 @@ describe('DiffExpansionCell', () => {
 
             findExpandAll(wrapper).trigger('click');
 
-            expect(useLegacyDiffs().loadMoreLines).toHaveBeenCalledWith(
+            expect(store.dispatch).toHaveBeenCalledWith(
+              'diffs/loadMoreLines',
               makeLoadMoreLinesPayload({
                 fileHash: mockFile.file_hash,
                 toLine: newLineNumber - 1,
@@ -163,7 +163,8 @@ describe('DiffExpansionCell', () => {
 
             findExpandUp(wrapper).trigger('click');
 
-            expect(useLegacyDiffs().loadMoreLines).toHaveBeenCalledWith(
+            expect(store.dispatch).toHaveBeenCalledWith(
+              'diffs/loadMoreLines',
               makeLoadMoreLinesPayload({
                 fileHash: mockFile.file_hash,
                 toLine: newLineNumber - 1,
@@ -189,7 +190,7 @@ describe('DiffExpansionCell', () => {
 
             findExpandDown(wrapper).trigger('click');
 
-            expect(useLegacyDiffs().loadMoreLines).toHaveBeenCalledWith({
+            expect(store.dispatch).toHaveBeenCalledWith('diffs/loadMoreLines', {
               endpoint: mockFile.context_lines_path,
               params: {
                 since: 1,

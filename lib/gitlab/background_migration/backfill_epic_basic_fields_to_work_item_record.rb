@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+# rubocop: disable Metrics/ClassLength -- exceeds the 100 lines limit by 4 lines
 module Gitlab
   module BackgroundMigration
     class BackfillEpicBasicFieldsToWorkItemRecord < BatchedMigrationJob
@@ -15,7 +16,7 @@ module Gitlab
       MATCHING_BASIC_FIELDS = %i[
         author_id iid state_id title title_html description description_html cached_markdown_version lock_version
         last_edited_at last_edited_by_id created_at updated_at closed_at closed_by_id confidential
-        imported_from
+        external_key imported_from
       ].freeze
 
       class Epics < ApplicationRecord
@@ -166,3 +167,4 @@ module Gitlab
     end
   end
 end
+# rubocop: enable Metrics/ClassLength

@@ -30,7 +30,7 @@
 
   .commit-committer-link,
   .commit-author-link {
-    @apply gl-text-default;
+    color: $gl-text-color;
     font-weight: $gl-font-weight-bold;
   }
 
@@ -38,12 +38,5 @@
     &.branches {
       margin-left: 8px;
     }
-  }
-}
-
-.page-heading-actions {
-  > .gl-button,
-  > .gl-disclosure-dropdown {
-    @apply gl-w-full sm:gl-w-auto;
   }
 }

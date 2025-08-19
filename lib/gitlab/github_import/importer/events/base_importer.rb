@@ -6,8 +6,6 @@ module Gitlab
       module Events
         # Base class for importing issue events during project import from GitHub
         class BaseImporter
-          include ::Import::PlaceholderReferences::Pusher
-
           # project - An instance of `Project`.
           # client - An instance of `Gitlab::GithubImport::Client`.
           def initialize(project, client)
@@ -41,23 +39,17 @@ module Gitlab
             issue_event.issuable_type == MergeRequest.name
           end
 
-          # `PruneOldEventsWorker` deletes Event records older than a cutoff date.
-          # Before importing Events, check if they would be pruned.
-          def event_outside_cutoff?(issue_event)
-            issue_event.created_at < PruneOldEventsWorker::CUTOFF_DATE.ago && PruneOldEventsWorker.pruning_enabled?
-          end
-
           def resource_event_belongs_to(issue_event)
             belongs_to_key = merge_request_event?(issue_event) ? :merge_request_id : :issue_id
             { belongs_to_key => issuable_db_id(issue_event) }
           end
 
-          def backticked_username(user)
-            "`@#{user&.login || 'ghost'}`"
+          def imported_from
+            ::Import::HasImportSource::IMPORT_SOURCES[:github]
           end
 
-          def imported_from
-            ::Import::SOURCE_GITHUB
+          def import_settings
+            @import_settings ||= Gitlab::GithubImport::Settings.new(project)
           end
         end
       end

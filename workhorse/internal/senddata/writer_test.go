@@ -9,6 +9,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
+	"gitlab.com/gitlab-org/gitlab/workhorse/internal/api"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/headers"
 )
 
@@ -62,7 +63,7 @@ const (
 
 type testInjecter struct{}
 
-func (ti *testInjecter) Inject(w http.ResponseWriter, _ *http.Request, _ string) {
+func (ti *testInjecter) Inject(w http.ResponseWriter, _ *http.Request, _ string, _ *api.API) {
 	io.WriteString(w, testInjecterData)
 }
 

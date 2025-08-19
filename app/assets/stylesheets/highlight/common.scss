@@ -1,5 +1,3 @@
-@use "sass:color";
-
 @import '../framework/variables';
 @import './conflict_colors';
 @import 'page_bundles/mixins_and_variables_and_functions';
@@ -47,20 +45,20 @@
 }
 
 @mixin line-number-hover {
-  background-color: $gl-color-purple-100;
-  border-color: $gl-color-purple-200;
+  background-color: $purple-100;
+  border-color: $purple-200;
 
   a {
-    color: $gl-color-neutral-600;
+    color: $gray-600;
   }
 }
 
 @mixin line-number-hover-dark {
-  background-color: $gl-color-purple-800;
-  border-color: $gl-color-purple-300;
+  background-color: $purple-800;
+  border-color: $purple-300;
 
   a {
-    color: $gl-color-purple-50;
+    color: $purple-50;
   }
 }
 
@@ -130,10 +128,10 @@
   }
 }
 
-@mixin line-hover-bg($color: $gl-color-neutral-50) {
+@mixin line-hover-bg($color: $gray-50) {
   &:hover,
   &:focus-within {
-    background-color: color.adjust($color, $lightness: -10);
+    background-color: darken($color, 10);
   }
 }
 
@@ -141,72 +139,6 @@
   &.blob-viewer {
     .hljs-#{$suffix} {
       color: $color;
-    }
-  }
-}
-
-/**
-* Extends values from syntax highlight themes for merge conflict view.
-*/
-@mixin merge-conflicts-syntax-highlight-theme($theme) {
-  #conflicts {
-    .header.line_content,
-    .diff-line-num {
-      &.origin {
-        background-color: map-get($conflict-colors, #{$theme}-header-origin-neutral);
-        border-color: map-get($conflict-colors, #{$theme}-header-origin-neutral);
-
-        &.selected {
-          background-color: map-get($conflict-colors, #{$theme}-header-origin-chosen);
-          border-color: map-get($conflict-colors, #{$theme}-header-origin-chosen);
-        }
-
-        &.unselected {
-          background-color: map-get($conflict-colors, #{$theme}-header-not-chosen);
-          border-color: map-get($conflict-colors, #{$theme}-header-not-chosen);
-        }
-      }
-
-      &.head {
-        background-color: map-get($conflict-colors, #{$theme}-header-head-neutral);
-        border-color: map-get($conflict-colors, #{$theme}-header-head-neutral);
-
-        &.selected {
-          background-color: map-get($conflict-colors, #{$theme}-header-head-chosen);
-          border-color: map-get($conflict-colors, #{$theme}-header-head-chosen);
-        }
-
-        &.unselected {
-          background-color: map-get($conflict-colors, #{$theme}-header-not-chosen);
-          border-color: map-get($conflict-colors, #{$theme}-header-not-chosen);
-        }
-      }
-    }
-
-    .line_content {
-      &.origin {
-        background-color: map-get($conflict-colors, #{$theme}-line-origin-neutral);
-
-        &.selected {
-          background-color: map-get($conflict-colors, #{$theme}-line-origin-chosen);
-        }
-
-        &.unselected {
-          background-color: map-get($conflict-colors, #{$theme}-line-not-chosen);
-        }
-      }
-
-      &.head {
-        background-color: map-get($conflict-colors, #{$theme}-line-head-neutral);
-
-        &.selected {
-          background-color: map-get($conflict-colors, #{$theme}-line-head-chosen);
-        }
-
-        &.unselected {
-          background-color: map-get($conflict-colors, #{$theme}-line-not-chosen);
-        }
-      }
     }
   }
 }

@@ -25,6 +25,10 @@ export default {
     EditedAt,
   },
   props: {
+    abuseReportId: {
+      type: String,
+      required: true,
+    },
     note: {
       type: Object,
       required: true,
@@ -55,7 +59,7 @@ export default {
       return true;
     },
     editedAtClasses() {
-      return this.showReplyButton ? 'gl-text-subtle gl-pl-3' : 'gl-text-subtle gl-pl-8';
+      return this.showReplyButton ? 'gl-text-secondary gl-pl-3' : 'gl-text-secondary gl-pl-8';
     },
   },
   methods: {
@@ -93,6 +97,7 @@ export default {
     <div class="timeline-content !gl-pb-4">
       <abuse-report-edit-note
         v-if="isEditing"
+        :abuse-report-id="abuseReportId"
         :note="updatedNote"
         @cancelEditing="cancelEditing"
         @updateNote="updateNote"

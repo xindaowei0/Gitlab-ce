@@ -3,6 +3,7 @@ package senddata
 import (
 	"net/http"
 
+	"gitlab.com/gitlab-org/gitlab/workhorse/internal/api"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/headers"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/helper"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/helper/nginx"
@@ -35,15 +36,17 @@ type sendDataResponseWriter struct {
 	hijacked  bool
 	req       *http.Request
 	injecters []Injecter
+	api       *api.API
 }
 
 // SendData intercepts HTTP responses and allows injecting content before sending them
-func SendData(h http.Handler, injecters ...Injecter) http.Handler {
+func SendData(h http.Handler, api *api.API, injecters ...Injecter) http.Handler {
 	return contentprocessor.SetContentHeaders(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		s := sendDataResponseWriter{
 			rw:        w,
 			req:       r,
 			injecters: injecters,
+			api:       api,
 		}
 		defer s.flush()
 		h.ServeHTTP(&s, r)
@@ -92,7 +95,7 @@ func (s *sendDataResponseWriter) tryInject() bool {
 			s.hijacked = true
 			nginx.DisableResponseBuffering(s.rw)
 			crw := helper.NewCountingResponseWriter(s.rw)
-			injecter.Inject(crw, s.req, header)
+			injecter.Inject(crw, s.req, header, s.api)
 			sendDataResponses.WithLabelValues(injecter.Name()).Inc()
 			sendDataResponseBytes.WithLabelValues(injecter.Name()).Add(float64(crw.Count()))
 			return true

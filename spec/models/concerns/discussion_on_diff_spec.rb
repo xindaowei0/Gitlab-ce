@@ -26,7 +26,7 @@ RSpec.describe DiscussionOnDiff do
           let(:diff_limit) { DiffDiscussion::NUMBER_OF_TRUNCATED_DIFF_LINES + 1 }
 
           it 'returns fewer lines than the default' do
-            expect(subject.diff_lines.count).to be >= diff_limit
+            expect(subject.diff_lines.count).to be > diff_limit
 
             expect(truncated_lines.count).to be <= DiffDiscussion::NUMBER_OF_TRUNCATED_DIFF_LINES
           end
@@ -53,18 +53,6 @@ RSpec.describe DiscussionOnDiff do
 
     context "when the diff line does not exist on a legacy diff note" do
       subject { create(:legacy_diff_note_on_merge_request).to_discussion }
-
-      it "returns an empty array" do
-        expect(truncated_lines).to eq([])
-      end
-    end
-
-    context 'when the highlighted diff lines do not exist' do
-      subject { create(:diff_note_on_merge_request, line_number: 18).to_discussion }
-
-      before do
-        allow(subject).to receive(:highlighted_diff_lines) { [] }
-      end
 
       it "returns an empty array" do
         expect(truncated_lines).to eq([])

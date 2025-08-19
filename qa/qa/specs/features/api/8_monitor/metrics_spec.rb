@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'GitLab Metrics', :aggregate_failures, :orchestrated, :metrics, feature_category: :observability do
+  RSpec.describe 'GitLab Metrics', :aggregate_failures, :orchestrated, :metrics, product_group: :observability do
     let(:web_uri) { URI.parse(Runtime::Scenario.gitlab_address) }
     let(:endpoint) do
       "#{web_uri.scheme}://#{web_uri.host}:#{port}#{path}"
@@ -26,7 +26,7 @@ module QA
         let(:port) { '8083' }
         let(:path) { '/metrics' }
 
-        it 'returns 200 OK and serves metrics',
+        it 'returns 200 OK and serves metrics', :blocking,
           testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/362912' do
           expect(response.code).to be(200)
           expect(response.body).to match(/^puma_/)
@@ -39,7 +39,7 @@ module QA
         let(:port) { '8082' }
         let(:path) { '/metrics' }
 
-        it 'returns 200 OK and serves metrics',
+        it 'returns 200 OK and serves metrics', :blocking,
           testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/362913' do
           expect(response.code).to be(200)
           expect(response.body).to match(/^sidekiq_/)

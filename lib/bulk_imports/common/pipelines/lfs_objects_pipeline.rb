@@ -43,14 +43,14 @@ module BulkImports
         # rubocop: enable CodeReuse/ActiveRecord
 
         def after_run(_)
-          FileUtils.rm_rf(tmpdir)
+          FileUtils.remove_entry(tmpdir) if Dir.exist?(tmpdir)
         end
 
         private
 
         def download_service
           BulkImports::FileDownloadService.new(
-            context: context,
+            configuration: context.configuration,
             relative_url: context.entity.relation_download_url_path(relation, context.extra[:batch_number]),
             tmpdir: tmpdir,
             filename: targz_filename
@@ -58,7 +58,7 @@ module BulkImports
         end
 
         def decompression_service
-          BulkImports::FileDecompressionService.new(tmpdir: tmpdir, filename: targz_filename, context: context)
+          BulkImports::FileDecompressionService.new(tmpdir: tmpdir, filename: targz_filename)
         end
 
         def extraction_service

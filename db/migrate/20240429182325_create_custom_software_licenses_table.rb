@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class CreateCustomSoftwareLicensesTable < Gitlab::Database::Migration[2.2]
+  enable_lock_retries!
   milestone '17.0'
 
   def up

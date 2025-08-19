@@ -11,6 +11,7 @@ import {
   SNIPPET_MEASURE_BLOBS_CONTENT,
 } from '~/performance/constants';
 import { performanceMarkAndMeasure } from '~/performance/utils';
+import FormFooterActions from '~/vue_shared/components/form/form_footer_actions.vue';
 
 import { SNIPPET_CREATE_MUTATION_ERROR, SNIPPET_UPDATE_MUTATION_ERROR } from '../constants';
 import { getSnippetMixin } from '../mixins/snippets';
@@ -19,7 +20,6 @@ import UpdateSnippetMutation from '../mutations/update_snippet.mutation.graphql'
 import { markBlobPerformance } from '../utils/blob';
 import { getErrorMessage } from '../utils/error';
 
-import FormFooterActions from './form_footer_actions.vue';
 import SnippetBlobActionsEdit from './snippet_blob_actions_edit.vue';
 import SnippetDescriptionEdit from './snippet_description_edit.vue';
 import SnippetVisibilityEdit from './snippet_visibility_edit.vue';
@@ -220,7 +220,7 @@ export default {
       v-if="isLoading"
       :label="__('Loading snippet')"
       size="lg"
-      class="loading-animation gl-mb-6 gl-mt-5"
+      class="loading-animation prepend-top-20 gl-mb-6"
     />
     <template v-else>
       <gl-form-group
@@ -266,7 +266,7 @@ export default {
           >
         </template>
         <template #append>
-          <gl-button data-testid="snippet-cancel-btn" :href="cancelButtonHref">
+          <gl-button type="cancel" data-testid="snippet-cancel-btn" :href="cancelButtonHref">
             {{ __('Cancel') }}
           </gl-button>
         </template>

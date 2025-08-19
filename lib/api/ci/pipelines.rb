@@ -3,7 +3,6 @@
 module API
   module Ci
     class Pipelines < ::API::Base
-      include ::API::Concerns::McpAccess
       include PaginationParams
       include APIGuard
 
@@ -12,7 +11,6 @@ module API
 
       before { authenticate_non_get! }
 
-      allow_mcp_access_read
       allow_access_with_scope :ai_workflows, if: ->(request) { request.get? || request.head? }
 
       params do
@@ -49,10 +47,6 @@ module API
             documentation: { example: '2015-12-24T15:51:21.880Z' }
           optional :updated_after, type: DateTime, desc: 'Return pipelines updated after the specified datetime. Format: ISO 8601 YYYY-MM-DDTHH:MM:SSZ',
             documentation: { example: '2015-12-24T15:51:21.880Z' }
-          optional :created_before, type: DateTime, desc: 'Return pipelines created before the specified datetime. Format: ISO 8601 YYYY-MM-DDTHH:MM:SSZ',
-            documentation: { example: '2015-12-24T15:51:21.880Z' }
-          optional :created_after, type: DateTime, desc: 'Return pipelines created after the specified datetime. Format: ISO 8601 YYYY-MM-DDTHH:MM:SSZ',
-            documentation: { example: '2015-12-24T15:51:21.880Z' }
           optional :order_by, type: String, values: ::Ci::PipelinesFinder::ALLOWED_INDEXED_COLUMNS, default: 'id',
             desc: 'Order pipelines',
             documentation: { example: 'status' }
@@ -64,10 +58,6 @@ module API
           optional :name,     types: String, desc: 'Filter pipelines by name',
             documentation: { example: 'Build pipeline' }
         end
-
-        route_setting :authentication, job_token_allowed: true
-        route_setting :authorization, job_token_policies: :read_pipelines,
-          allow_public_access_for_enabled_project_features: [:repository, :builds]
         get ':id/pipelines', urgency: :low, feature_category: :continuous_integration do
           authorize! :read_pipeline, user_project
           authorize! :read_build, user_project
@@ -98,10 +88,10 @@ module API
 
           pipeline_params = declared_params(include_missing: false)
             .merge(variables_attributes: params[:variables])
-            .except(:variables, :inputs)
+            .except(:variables)
 
           response = ::Ci::CreatePipelineService.new(user_project, current_user, pipeline_params)
-            .execute(:api, ignore_skip_ci: true, save_on_errors: false, inputs: params[:inputs])
+            .execute(:api, ignore_skip_ci: true, save_on_errors: false)
           new_pipeline = response.payload
 
           if response.success?
@@ -142,10 +132,6 @@ module API
         params do
           requires :pipeline_id, type: Integer, desc: 'The pipeline ID', documentation: { example: 18 }
         end
-
-        route_setting :authentication, job_token_allowed: true
-        route_setting :authorization, job_token_policies: :read_pipelines,
-          allow_public_access_for_enabled_project_features: [:repository, :builds]
         get ':id/pipelines/:pipeline_id', urgency: :low, feature_category: :continuous_integration do
           authorize! :read_pipeline, pipeline
 
@@ -168,9 +154,6 @@ module API
           use :pagination
         end
 
-        route_setting :authentication, job_token_allowed: true
-        route_setting :authorization, job_token_policies: :read_jobs,
-          allow_public_access_for_enabled_project_features: [:repository, :builds]
         get ':id/pipelines/:pipeline_id/jobs', urgency: :low, feature_category: :continuous_integration do
           authorize!(:read_pipeline, user_project)
 
@@ -180,7 +163,7 @@ module API
             .new(current_user: current_user, pipeline: pipeline, params: params)
             .execute
 
-          builds = builds.with_preloads.preload(:metadata, :job_definition, :runner_manager, :ci_stage) # rubocop:disable CodeReuse/ActiveRecord -- preload job.archived?
+          builds = builds.with_preloads.preload(:metadata, :runner_manager) # rubocop:disable CodeReuse/ActiveRecord -- preload job.archived?
 
           present paginate(builds), with: Entities::Ci::Job
         end
@@ -200,9 +183,6 @@ module API
           use :pagination
         end
 
-        route_setting :authentication, job_token_allowed: true
-        route_setting :authorization, job_token_policies: :read_pipelines,
-          allow_public_access_for_enabled_project_features: [:repository, :builds]
         get ':id/pipelines/:pipeline_id/bridges', urgency: :low, feature_category: :pipeline_composition do
           authorize!(:read_build, user_project)
 
@@ -211,9 +191,7 @@ module API
           bridges = ::Ci::JobsFinder
             .new(current_user: current_user, pipeline: pipeline, params: params, type: ::Ci::Bridge)
             .execute
-          # rubocop:disable CodeReuse/ActiveRecord -- Preload is only related to this endpoint
-          bridges = bridges.with_preloads.preload(:ci_stage)
-          # rubocop:enable CodeReuse/ActiveRecord
+          bridges = bridges.with_preloads
 
           present paginate(bridges), with: Entities::Ci::Bridge
         end
@@ -231,7 +209,7 @@ module API
         params do
           requires :pipeline_id, type: Integer, desc: 'The pipeline ID', documentation: { example: 18 }
         end
-        get ':id/pipelines/:pipeline_id/variables', feature_category: :ci_variables, urgency: :low do
+        get ':id/pipelines/:pipeline_id/variables', feature_category: :secrets_management, urgency: :low do
           authorize! :read_pipeline_variable, pipeline
 
           present pipeline.variables, with: Entities::Ci::Variable
@@ -307,13 +285,10 @@ module API
           requires :name, type: String, desc: 'The name of the pipeline', documentation: { example: 'Deployment to production' }
         end
         route_setting :authentication, job_token_allowed: true
-        route_setting :authorization, job_token_policies: :admin_pipelines
         put ':id/pipelines/:pipeline_id/metadata', urgency: :low, feature_category: :continuous_integration do
           authorize! :update_pipeline, pipeline
 
-          response = ::Ci::Pipelines::UpdateMetadataService
-            .new(pipeline, current_user: current_user, params: params.slice(:name))
-            .execute
+          response = ::Ci::Pipelines::UpdateMetadataService.new(pipeline, params.slice(:name)).execute
 
           if response.success?
             present response.payload, with: Entities::Ci::PipelineWithMetadata
@@ -362,7 +337,6 @@ module API
           authorize! :cancel_pipeline, pipeline
 
           # TODO: inconsistent behavior: when pipeline is not cancelable we should return an error
-          # Set to be fixed on V5 to avoid breaking changes: https://gitlab.com/gitlab-org/gitlab/-/issues/519143
           ::Ci::CancelPipelineService.new(pipeline: pipeline, current_user: current_user).execute
 
           status 200

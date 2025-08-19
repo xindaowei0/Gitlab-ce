@@ -58,14 +58,6 @@ module API
               message = "400 Bad request - #{reason}"
               render_structured_api_error!({ message: message, error: reason }, 400)
             end
-
-            def tags_finder_options
-              if Feature.enabled?(:packages_tags_finder_use_packages_class, project)
-                { packages_class: ::Packages::Npm::Package }
-              else
-                { package_type: :npm }
-              end
-            end
           end
 
           params do
@@ -87,8 +79,6 @@ module API
             end
             route_setting :authentication, job_token_allowed: true, deploy_token_allowed: true,
               authenticate_non_public: true
-            route_setting :authorization, job_token_policies: :read_packages,
-              allow_public_access_for_enabled_project_features: :package_registry
             get 'dist-tags', format: false, requirements: ::API::Helpers::Packages::Npm::NPM_ENDPOINT_REQUIREMENTS do
               package_name = params[:package_name]
 
@@ -96,7 +86,7 @@ module API
 
               authorize_read_package!(project)
 
-              packages = ::Packages::Npm::PackageFinder.new(project: project, params: { package_name: package_name })
+              packages = ::Packages::Npm::PackageFinder.new(package_name, project: project)
                                                        .execute
 
               not_found!('Package') if packages.empty?
@@ -123,7 +113,6 @@ module API
                 tags %w[npm_packages]
               end
               route_setting :authentication, job_token_allowed: true, deploy_token_allowed: true
-              route_setting :authorization, job_token_policies: :admin_packages
               put format: false do
                 package_name = params[:package_name]
                 version = env['api.request.body']
@@ -135,14 +124,13 @@ module API
 
                 authorize_create_package!(project)
 
-                package = ::Packages::Npm::PackageFinder.new(
-                  project: project, params: { package_name: package_name, package_version: version }
-                ).last
+                package = ::Packages::Npm::PackageFinder.new(package_name, project: project)
+                                                        .find_by_version(version)
                 not_found!('Package') unless package
 
                 track_package_event(:create_tag, :npm, project: project, namespace: project.namespace)
 
-                enqueue_sync_npm_metadata_cache_worker(project, package_name)
+                enqueue_sync_metadata_cache_worker(project, package_name)
 
                 ::Packages::Npm::CreateTagService.new(package, tag).execute
 
@@ -161,7 +149,6 @@ module API
                 tags %w[npm_packages]
               end
               route_setting :authentication, job_token_allowed: true, deploy_token_allowed: true
-              route_setting :authorization, job_token_policies: :admin_packages
               delete format: false do
                 package_name = params[:package_name]
                 tag = params[:tag]
@@ -172,14 +159,14 @@ module API
                 authorize_destroy_package!(project)
 
                 package_tag = ::Packages::TagsFinder
-                  .new(project, package_name, tags_finder_options)
+                  .new(project, package_name, package_type: :npm)
                   .find_by_name(tag)
 
                 not_found!('Package tag') unless package_tag
 
                 track_package_event(:delete_tag, :npm, project: project, namespace: project.namespace)
 
-                enqueue_sync_npm_metadata_cache_worker(project, package_name)
+                enqueue_sync_metadata_cache_worker(project, package_name)
 
                 ::Packages::RemoveTagService.new(package_tag).execute
 
@@ -203,8 +190,6 @@ module API
             tags %w[npm_packages]
           end
           route_setting :authentication, job_token_allowed: true, deploy_token_allowed: true
-          route_setting :authorization, job_token_policies: :read_packages,
-            allow_public_access_for_enabled_project_features: :package_registry
           post '-/npm/v1/security/advisories/bulk' do
             redirect_or_present_audit_report
           end
@@ -224,8 +209,6 @@ module API
             tags %w[npm_packages]
           end
           route_setting :authentication, job_token_allowed: true, deploy_token_allowed: true
-          route_setting :authorization, job_token_policies: :read_packages,
-            allow_public_access_for_enabled_project_features: :package_registry
           post '-/npm/v1/security/audits/quick' do
             redirect_or_present_audit_report
           end

@@ -1,6 +1,7 @@
 <script>
 import { GlEmptyState } from '@gitlab/ui';
 import { createAlert } from '~/alert';
+import { n__ } from '~/locale';
 import { fetchPolicies } from '~/lib/graphql';
 import { joinPaths } from '~/lib/utils/url_utility';
 import Tracking from '~/tracking';
@@ -10,11 +11,6 @@ import PersistedSearch from '~/packages_and_registries/shared/components/persist
 import TagsLoader from '~/packages_and_registries/shared/components/tags_loader.vue';
 import { FILTERED_SEARCH_TERM } from '~/vue_shared/components/filtered_search_bar/constants';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import {
-  getPageParams,
-  getNextPageParams,
-  getPreviousPageParams,
-} from '~/packages_and_registries/shared/utils';
 import {
   ALERT_SUCCESS_TAG,
   ALERT_DANGER_TAG,
@@ -35,6 +31,7 @@ import {
 import getContainerRepositoryTagsQuery from '../../graphql/queries/get_container_repository_tags.query.graphql';
 import deleteContainerRepositoryTagsMutation from '../../graphql/mutations/delete_container_repository_tags.mutation.graphql';
 import DeleteModal from '../delete_modal.vue';
+import { getPageParams, getNextPageParams, getPreviousPageParams } from '../../utils';
 import TagsListRow from './tags_list_row.vue';
 
 export default {
@@ -108,16 +105,14 @@ export default {
       const fields = this.config.isMetadataDatabaseEnabled ? [PUBLISHED_SORT_FIELD] : [];
       return fields.concat(NAME_SORT_FIELD);
     },
+    listTitle() {
+      return n__('%d tag', '%d tags', this.tags.length);
+    },
     tags() {
       return this.containerRepository?.tags?.nodes || [];
     },
     hideBulkDelete() {
-      return this.hasNoTags || this.tags.length === this.unSelectableItemIds.length;
-    },
-    unSelectableItemIds() {
-      return this.tags
-        .filter((tag) => !tag.userPermissions.destroyContainerRepositoryTag)
-        .map((tag) => tag.name);
+      return !this.containerRepository?.userPermissions.destroyContainerRepository;
     },
     tagsPageInfo() {
       return this.containerRepository?.tags?.pageInfo;
@@ -255,20 +250,18 @@ export default {
       <template v-else>
         <registry-list
           :hidden-delete="hideBulkDelete"
+          :title="listTitle"
           :items="tags"
-          :un-selectable-item-ids="unSelectableItemIds"
           id-property="name"
           @delete="deleteTags"
         >
-          <template #default="{ selectItem, isSelected, isSelectable, item, first }">
+          <template #default="{ selectItem, isSelected, item, first }">
             <tags-list-row
               :tag="item"
               :first="first"
-              :disabled="disabled"
               :selected="isSelected(item)"
-              :selectable="isSelectable(item)"
               :is-mobile="isMobile"
-              :can-delete="!hideBulkDelete"
+              :disabled="disabled"
               @select="selectItem(item)"
               @delete="deleteTags([item])"
             />

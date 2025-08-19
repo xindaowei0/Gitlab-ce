@@ -281,25 +281,27 @@ RSpec.describe ApplicationHelper do
     end
   end
 
-  describe '#github_url?' do
-    using RSpec::Parameterized::TableSyntax
+  unless Gitlab.jh?
+    describe '#promo_host' do
+      subject { helper.promo_host }
 
-    let(:user) { build_stubbed(:user) }
+      it 'returns the url' do
+        is_expected.to eq('about.gitlab.com')
+      end
+    end
+  end
 
-    subject { helper.github_url(user) }
+  describe '#promo_url' do
+    subject { helper.promo_url }
 
-    before do
-      user.github = github_name
+    it 'returns the url' do
+      is_expected.to eq("https://#{helper.promo_host}")
     end
 
-    where(:github_name, :github_url) do
-      nil      | ''
-      ''       | ''
-      'dosire' | 'https://github.com/dosire'
-    end
+    it 'changes if promo_host changes' do
+      allow(described_class).to receive(:promo_host).and_return('foobar.baz')
 
-    with_them do
-      it { is_expected.to eq(github_url) }
+      is_expected.to eq('https://foobar.baz')
     end
   end
 
@@ -324,7 +326,7 @@ RSpec.describe ApplicationHelper do
 
     context 'when alternate support url is not specified' do
       it 'builds the support url from the promo_url' do
-        expect(helper.support_url).to eq(promo_url(path: '/get-help/'))
+        expect(helper.support_url).to eq(helper.promo_url + '/get-help/')
       end
     end
   end
@@ -431,61 +433,28 @@ RSpec.describe ApplicationHelper do
   end
 
   describe '#autocomplete_data_sources' do
-    let_it_be(:project) { create(:project) }
-    let_it_be(:group) { create(:group) }
-    let_it_be(:noteable_type) { Issue }
-    let_it_be(:group_sources) { [:members, :issues, :mergeRequests, :labels, :milestones, :commands] }
-    let_it_be(:project_sources) { [:members, :issues, :mergeRequests, :labels, :milestones, :commands, :snippets, :contacts, :wikis] }
-    let_it_be(:extensible_filter_sources) { [:issuesAlternative, :workItems] }
+    context 'group' do
+      let(:group) { create(:group) }
+      let(:noteable_type) { Issue }
 
-    def expect_autocomplete_data_sources_to_be(object, noteable_type, source_keys)
-      sources = helper.autocomplete_data_sources(object, noteable_type)
-      expect(sources.keys).to match_array(source_keys)
-      sources.keys.each do |key|
-        expect(sources[key]).not_to be_nil
-      end
-    end
-
-    def expect_autocomplete_data_sources_to_contain(object, noteable_type, source_keys)
-      sources = helper.autocomplete_data_sources(object, noteable_type)
-      expect(sources.keys).to include(*source_keys)
-      sources.keys.each do |key|
-        expect(sources[key]).not_to be_nil
-      end
-    end
-
-    context 'when feature flag extensible_reference_filters is enabled' do
-      before do
-        stub_feature_flags(extensible_reference_filters: true)
-      end
-
-      context 'group' do
-        it 'returns paths for autocomplete_sources_controller' do
-          expect_autocomplete_data_sources_to_contain(group, noteable_type, group_sources + extensible_filter_sources)
-        end
-      end
-
-      context 'project' do
-        it 'returns paths for autocomplete_sources_controller' do
-          expect_autocomplete_data_sources_to_be(project, noteable_type, project_sources + extensible_filter_sources)
+      it 'returns paths for autocomplete_sources_controller' do
+        sources = helper.autocomplete_data_sources(group, noteable_type)
+        expect(sources.keys).to include(:members, :issues, :mergeRequests, :labels, :milestones, :commands)
+        sources.keys.each do |key|
+          expect(sources[key]).not_to be_nil
         end
       end
     end
 
-    context 'when feature flag extensible_reference_filters is disabled' do
-      before do
-        stub_feature_flags(extensible_reference_filters: false)
-      end
+    context 'project' do
+      let(:project) { create(:project) }
+      let(:noteable_type) { Issue }
 
-      context 'group' do
-        it 'returns paths for autocomplete_sources_controller' do
-          expect_autocomplete_data_sources_to_contain(group, noteable_type, group_sources)
-        end
-      end
-
-      context 'project' do
-        it 'returns paths for autocomplete_sources_controller' do
-          expect_autocomplete_data_sources_to_be(project, noteable_type, project_sources)
+      it 'returns paths for autocomplete_sources_controller' do
+        sources = helper.autocomplete_data_sources(project, noteable_type)
+        expect(sources.keys).to match_array([:members, :issues, :mergeRequests, :labels, :milestones, :commands, :snippets, :contacts, :wikis])
+        sources.keys.each do |key|
+          expect(sources[key]).not_to be_nil
         end
       end
     end
@@ -544,6 +513,7 @@ RSpec.describe ApplicationHelper do
           {
             page: 'application',
             page_type_id: nil,
+            find_file: nil,
             group: nil,
             group_full_path: nil
           }
@@ -560,6 +530,7 @@ RSpec.describe ApplicationHelper do
             {
               page: 'application',
               page_type_id: nil,
+              find_file: nil,
               group: group.path,
               group_full_path: group.full_path
             }
@@ -578,10 +549,12 @@ RSpec.describe ApplicationHelper do
       end
 
       it 'includes all possible body data elements and associates the project elements with project' do
+        expect(helper).to receive(:can?).with(nil, :read_code, project)
         expect(helper.body_data).to eq(
           {
             page: 'application',
             page_type_id: nil,
+            find_file: nil,
             group: nil,
             group_full_path: nil,
             project_id: project.id,
@@ -596,10 +569,12 @@ RSpec.describe ApplicationHelper do
         let_it_be(:project) { create(:project, :repository, group: create(:group)) }
 
         it 'includes all possible body data elements and associates the project elements with project' do
+          expect(helper).to receive(:can?).with(nil, :read_code, project)
           expect(helper.body_data).to eq(
             {
               page: 'application',
               page_type_id: nil,
+              find_file: nil,
               group: project.group.name,
               group_full_path: project.group.full_path,
               project_id: project.id,
@@ -622,10 +597,12 @@ RSpec.describe ApplicationHelper do
             stub_controller_method(:action_name, 'show')
             stub_controller_method(:params, { id: issue.id })
 
+            expect(helper).to receive(:can?).with(nil, :read_code, project).and_return(false)
             expect(helper.body_data).to eq(
               {
                 page: 'projects:issues:show',
                 page_type_id: issue.id,
+                find_file: nil,
                 group: nil,
                 group_full_path: nil,
                 project_id: issue.project.id,
@@ -634,6 +611,37 @@ RSpec.describe ApplicationHelper do
                 namespace_id: issue.project.namespace.id
               }
             )
+          end
+        end
+      end
+
+      describe 'find_file attribute' do
+        subject { helper.body_data[:find_file] }
+
+        before do
+          allow(helper).to receive(:current_user).and_return(user)
+        end
+
+        context 'when the project has no repository' do
+          before do
+            allow(project).to receive(:empty_repo?).and_return(true)
+          end
+
+          it { is_expected.to be_nil }
+        end
+
+        context 'when user cannot read_code for the project' do
+          before do
+            allow(helper).to receive(:can?).with(user, :read_code, project).and_return(false)
+          end
+
+          it { is_expected.to be_nil }
+        end
+
+        context 'when current_user has read_code permission' do
+          it 'returns find_file with the default branch' do
+            expect(helper).to receive(:can?).with(user, :read_code, project).and_return(true)
+            expect(subject).to end_with(project.default_branch)
           end
         end
       end
@@ -706,26 +714,6 @@ RSpec.describe ApplicationHelper do
         end
       end
     end
-
-    describe '#orcid_url' do
-      let(:user) { build(:user) }
-
-      subject(:orcid) { orcid_url(user) }
-
-      context 'without ORCID ID' do
-        it 'returns an empty string' do
-          expect(orcid).to eq('')
-        end
-      end
-
-      context 'with ORCID ID' do
-        it 'returns orcid url' do
-          user.orcid = '1234-1234-1234-1234'
-
-          expect(orcid).to eq(external_redirect_path(url: 'https://orcid.org/1234-1234-1234-1234'))
-        end
-      end
-    end
   end
 
   describe '#gitlab_ui_form_for' do
@@ -786,14 +774,6 @@ RSpec.describe ApplicationHelper do
           end
 
           it { is_expected.not_to include('with-header') }
-
-          context 'when `global_topbar` feature is enabled' do
-            before do
-              stub_feature_flags(global_topbar: true)
-            end
-
-            it { is_expected.to include('with-header') }
-          end
         end
 
         context 'when no current_user' do
@@ -816,19 +796,6 @@ RSpec.describe ApplicationHelper do
 
     describe 'with-top-bar' do
       it { is_expected.to include('with-top-bar') }
-    end
-  end
-
-  describe '#disable_fixed_body_scroll' do
-    it 'disables body scroll' do
-      helper.disable_fixed_body_scroll
-      expect(helper.body_scroll_classes).to eq('')
-    end
-  end
-
-  describe '#body_scroll_classes' do
-    it 'fixes body scroll by default' do
-      expect(helper.body_scroll_classes).to eq('body-fixed-scrollbar')
     end
   end
 
@@ -987,7 +954,7 @@ RSpec.describe ApplicationHelper do
 
     shared_examples 'returns icon with tooltip' do
       before do
-        allow(helper).to receive(:sprite_icon).with('spam', css_class: 'gl-align-text-bottom', variant: nil).and_return(mock_svg)
+        allow(helper).to receive(:sprite_icon).with('spam', css_class: 'gl-align-text-bottom').and_return(mock_svg)
       end
 
       it 'returns icon with tooltip' do
@@ -1010,22 +977,20 @@ RSpec.describe ApplicationHelper do
       it_behaves_like 'returns icon with tooltip'
     end
 
+    context 'when resource is a project' do
+      let_it_be(:resource) { build(:project) }
+      let(:expected_title) { 'This project is hidden because its creator has been banned' }
+
+      it_behaves_like 'returns icon with tooltip'
+    end
+
     context 'when css_class is provided' do
       let_it_be(:resource) { build(:issue) }
 
       it 'passes the value to sprite_icon' do
-        expect(helper).to receive(:sprite_icon).with('spam', css_class: 'gl-align-text-bottom extra-class', variant: nil).and_return(mock_svg)
+        expect(helper).to receive(:sprite_icon).with('spam', css_class: 'gl-align-text-bottom extra-class').and_return(mock_svg)
 
         helper.hidden_resource_icon(resource, css_class: 'extra-class')
-      end
-    end
-
-    context 'when variant is provided' do
-      let_it_be(:resource) { build(:issue) }
-
-      it 'passes the value to sprite_icon' do
-        expect(helper).to receive(:sprite_icon).with('spam', css_class: 'gl-align-text-bottom', variant: 'subtle').and_return(mock_svg)
-        helper.hidden_resource_icon(resource, variant: 'subtle')
       end
     end
   end

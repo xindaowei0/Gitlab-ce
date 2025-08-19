@@ -21,7 +21,7 @@ type diffParams struct {
 
 var SendDiff = &diff{"git-diff:"}
 
-func (d *diff) Inject(w http.ResponseWriter, r *http.Request, sendData string) {
+func (d *diff) Inject(w http.ResponseWriter, r *http.Request, sendData string, api *api.API) {
 	var params diffParams
 	if err := d.Unpack(&params, sendData); err != nil {
 		fail.Request(w, r, fmt.Errorf("SendDiff: unpack sendData: %v", err))

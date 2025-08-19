@@ -73,25 +73,30 @@ export const PODS_TABLE_FIELDS = [
   {
     key: 'name',
     label: s__('KubernetesDashboard|Name'),
-    tdClass: 'lg:gl-w-1/4 gl-break-anywhere',
+    tdClass: 'md:gl-w-1/4 gl-break-anywhere',
   },
   {
     key: 'status',
     label: s__('KubernetesDashboard|Status'),
-    tdClass: 'lg:gl-w-1/6',
+    tdClass: 'md:gl-w-1/6',
   },
   {
     key: 'namespace',
     label: s__('KubernetesDashboard|Namespace'),
-    tdClass: 'lg:gl-w-1/4 gl-break-anywhere',
+    tdClass: 'md:gl-w-1/4 gl-break-anywhere',
   },
   {
     key: 'age',
     label: s__('KubernetesDashboard|Age'),
   },
   {
+    key: 'logs',
+    label: s__('KubernetesDashboard|Logs'),
+    sortable: false,
+  },
+  {
     key: 'actions',
-    label: s__('KubernetesDashboard|Actions'),
+    label: '',
     sortable: false,
   },
 ];
@@ -129,7 +134,3 @@ export const SERVICES_TABLE_FIELDS = [
     label: s__('Environment|Age'),
   },
 ];
-
-export const WORKLOAD_DETAILS_SECTIONS = {
-  STATUS: 'status',
-};

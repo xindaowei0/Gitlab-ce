@@ -267,13 +267,33 @@ RSpec.describe API::ProjectExport, :aggregate_failures, :clean_gitlab_redis_cach
           end
 
           it 'prevents requesting project export' do
-            expect(Gitlab::ApplicationRateLimiter).to receive(:throttled?)
-              .with(:project_download_export, scope: [user, project]).and_call_original
-
             request
 
             expect(response).to have_gitlab_http_status(:too_many_requests)
             expect(json_response['message']['error']).to eq('This endpoint has been requested too many times. Try again later.')
+          end
+        end
+
+        context 'applies correct scope when throttling' do
+          before do
+            stub_application_setting(project_download_export_limit: 1)
+          end
+
+          it 'throttles downloads within same namespaces', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/413230' do
+            # simulate prior request to the same namespace, which increments the rate limit counter for that scope
+            Gitlab::ApplicationRateLimiter.throttled?(:project_download_export, scope: [user, project_finished.namespace])
+
+            get api(download_path_finished, user, admin_mode: true)
+            expect(response).to have_gitlab_http_status(:too_many_requests)
+          end
+
+          it 'allows downloads from different namespaces' do
+            # simulate prior request to a different namespace, which increments the rate limit counter for that scope
+            Gitlab::ApplicationRateLimiter.throttled?(:project_download_export,
+              scope: [user, create(:project, :with_export, export_user: user).namespace])
+
+            get api(download_path_finished, user, admin_mode: true)
+            expect(response).to have_gitlab_http_status(:ok)
           end
         end
       end
@@ -367,7 +387,7 @@ RSpec.describe API::ProjectExport, :aggregate_failures, :clean_gitlab_redis_cach
         end
 
         it 'starts' do
-          allow_any_instance_of(Import::AfterExportStrategies::WebUploadStrategy).to receive(:send_file)
+          allow_any_instance_of(Gitlab::ImportExport::AfterExportStrategies::WebUploadStrategy).to receive(:send_file)
 
           request do
             let(:params) { { 'upload[url]' => 'http://gitlab.com' } }
@@ -389,7 +409,7 @@ RSpec.describe API::ProjectExport, :aggregate_failures, :clean_gitlab_redis_cach
         end
 
         it 'starts' do
-          expect_any_instance_of(Import::AfterExportStrategies::WebUploadStrategy).not_to receive(:send_file)
+          expect_any_instance_of(Gitlab::ImportExport::AfterExportStrategies::WebUploadStrategy).not_to receive(:send_file)
 
           request
 
@@ -534,36 +554,15 @@ RSpec.describe API::ProjectExport, :aggregate_failures, :clean_gitlab_redis_cach
           expect(response).to have_gitlab_http_status(:accepted)
         end
 
-        it 'creates new audit event' do
-          expect(::Import::BulkImports::Audit::Auditor)
-            .to receive(:new)
-            .with(
-              event_name: ::Import::BulkImports::Audit::Events::EXPORT_INITIATED,
-              event_message: 'Direct Transfer relations export initiated',
-              current_user: user,
-              scope: project
-            )
-
-          post api(path, user)
-        end
-
         context 'when response is not success' do
-          before do
+          it 'returns api error' do
             allow_next_instance_of(BulkImports::ExportService) do |service|
               allow(service).to receive(:execute).and_return(ServiceResponse.error(message: 'error', http_status: :error))
             end
-          end
 
-          it 'returns api error' do
             post api(path, user)
 
             expect(response).to have_gitlab_http_status(:error)
-          end
-
-          it 'does not create audit event' do
-            expect(::Import::BulkImports::Audit::Auditor).not_to receive(:new)
-
-            post api(path, user)
           end
         end
 
@@ -594,21 +593,6 @@ RSpec.describe API::ProjectExport, :aggregate_failures, :clean_gitlab_redis_cach
 
               expect(response).to have_gitlab_http_status(:ok)
               expect(response.header['Content-Disposition']).to eq("attachment; filename=\"labels.ndjson.gz\"; filename*=UTF-8''labels.ndjson.gz")
-            end
-
-            it 'creates new audit event' do
-              upload.update!(export_file: fixture_file_upload('spec/fixtures/bulk_imports/gz/labels.ndjson.gz'))
-
-              expect(::Import::BulkImports::Audit::Auditor)
-                .to receive(:new)
-                .with(
-                  event_name: ::Import::BulkImports::Audit::Events::EXPORT_DOWNLOADED,
-                  event_message: 'Direct Transfer relation export downloaded',
-                  current_user: user,
-                  scope: project
-                )
-
-              get api(download_path, user)
             end
           end
 
@@ -658,21 +642,6 @@ RSpec.describe API::ProjectExport, :aggregate_failures, :clean_gitlab_redis_cach
 
             expect(response).to have_gitlab_http_status(:ok)
             expect(response.header['Content-Disposition']).to eq("attachment; filename=\"labels.ndjson.gz\"; filename*=UTF-8''labels.ndjson.gz")
-          end
-
-          it 'creates new audit event' do
-            upload.update!(export_file: fixture_file_upload('spec/fixtures/bulk_imports/gz/labels.ndjson.gz'))
-
-            expect(::Import::BulkImports::Audit::Auditor)
-              .to receive(:new)
-              .with(
-                event_name: ::Import::BulkImports::Audit::Events::EXPORT_BATCH_DOWNLOADED,
-                event_message: 'Direct Transfer relation export batch downloaded',
-                current_user: user,
-                scope: project
-              )
-
-            get api(download_path, user), params: { batched: true, batch_number: batch.batch_number }
           end
 
           context 'when request is to download not batched export' do

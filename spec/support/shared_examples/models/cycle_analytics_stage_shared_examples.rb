@@ -1,9 +1,8 @@
 # frozen_string_literal: true
 
 RSpec.shared_examples 'value stream analytics stage' do
-  let_it_be(:group) { create(:group) }
-  let_it_be(:other_organization) { create(:organization) }
-  let_it_be(:other_group) { create(:group, organization: other_organization) }
+  let_it_be(:group) { create(:group, :with_organization) }
+  let_it_be(:other_group) { create(:group, :with_organization) }
 
   let(:valid_params) do
     {
@@ -157,6 +156,7 @@ RSpec.shared_examples 'value stream analytics stage' do
     end
   end
 
+  # rubocop: disable Rails/SaveBang
   describe '#event_hash' do
     it 'associates the same stage event hash record' do
       first = create(factory, namespace: group)
@@ -224,6 +224,7 @@ RSpec.shared_examples 'value stream analytics stage' do
       end
     end
   end
+  # rubocop: enable Rails/SaveBang
 end
 
 RSpec.shared_examples 'value stream analytics label based stage' do

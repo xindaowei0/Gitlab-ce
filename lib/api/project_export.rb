@@ -4,7 +4,6 @@ module API
   class ProjectExport < ::API::Base
     feature_category :importers
     urgency :low
-    helpers Helpers::BulkImports::AuditHelpers
 
     params do
       requires :id, types: [String, Integer], desc: 'The ID or URL-encoded path of the project'
@@ -45,7 +44,7 @@ module API
           produces %w[application/octet-stream application/json]
         end
         get ':id/export/download' do
-          check_rate_limit! :project_download_export, scope: [current_user, user_project]
+          check_rate_limit! :project_download_export, scope: [current_user, user_project.namespace]
 
           if user_project.export_file_exists?(current_user)
             if user_project.export_archive_exists?(current_user)
@@ -90,7 +89,7 @@ module API
           export_strategy = if after_export_params[:url].present?
                               params = after_export_params.slice(:url, :http_method).symbolize_keys
 
-                              Import::AfterExportStrategies::WebUploadStrategy.new(**params)
+                              Gitlab::ImportExport::AfterExportStrategies::WebUploadStrategy.new(**params)
                             end
 
           if export_strategy&.invalid?
@@ -138,13 +137,6 @@ module API
             .execute
 
           if response.success?
-            log_direct_transfer_audit_event(
-              ::Import::BulkImports::Audit::Events::EXPORT_INITIATED,
-              'Direct Transfer relations export initiated',
-              current_user,
-              user_project
-            )
-
             accepted!
           else
             render_api_error!('Project relations export could not be started.', 500)
@@ -185,26 +177,12 @@ module API
             break render_api_error!('Batch not found', 404) unless batch
             break render_api_error!('Batch file not found', 404) unless batch_file
 
-            log_direct_transfer_audit_event(
-              ::Import::BulkImports::Audit::Events::EXPORT_BATCH_DOWNLOADED,
-              'Direct Transfer relation export batch downloaded',
-              current_user,
-              user_project
-            )
-
             present_carrierwave_file!(batch_file)
           else
             file = export&.upload&.export_file
 
             break render_api_error!('Export is batched', 400) if export.batched?
             break render_api_error!('Export file not found', 404) unless file
-
-            log_direct_transfer_audit_event(
-              ::Import::BulkImports::Audit::Events::EXPORT_DOWNLOADED,
-              'Direct Transfer relation export downloaded',
-              current_user,
-              user_project
-            )
 
             present_carrierwave_file!(file)
           end

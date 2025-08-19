@@ -6,38 +6,26 @@ module AntiAbuse
 
     def validate(record)
       return if record.errors.include?(:email)
-      return unless ::Gitlab::CurrentSettings.enforce_email_subaddress_restrictions
 
       email = record.email
 
-      if prevent_banned_user_email_reuse?(email)
-        reason = 'Detumbled email is associated with a banned user'
-      elsif limit_normalized_email_reuse?(email)
-        reason = 'Detumbled email has reached the reuse limit'
-      else
-        return
-      end
+      return unless prevent_banned_user_email_reuse?(email) || limit_normalized_email_reuse?(email)
 
-      log_failed_validation(record, reason)
       record.errors.add(:email, _('is not allowed. Please enter a different email address and try again.'))
     end
 
     private
 
     def prevent_banned_user_email_reuse?(email)
+      return false unless ::Feature.enabled?(:block_banned_user_normalized_email_reuse, ::Feature.current_request)
+
       ::Users::BannedUser.by_detumbled_email(email).exists?
     end
 
     def limit_normalized_email_reuse?(email)
-      Email.users_by_detumbled_email_count(email) >= NORMALIZED_EMAIL_ACCOUNT_LIMIT
-    end
+      return false unless ::Feature.enabled?(:limit_normalized_email_reuse, ::Feature.current_request)
 
-    def log_failed_validation(record, reason)
-      ::Gitlab::AppLogger.info(
-        message: 'Email failed validation check',
-        reason: reason,
-        username: record.username
-      )
+      Email.users_by_detumbled_email_count(email) >= NORMALIZED_EMAIL_ACCOUNT_LIMIT
     end
   end
 end

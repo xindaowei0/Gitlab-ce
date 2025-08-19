@@ -123,6 +123,9 @@ export default {
       const fileName = this.requests[0].displayName;
       return `${fileName}_perf_bar_${Date.now()}.json`;
     },
+    showZoekt() {
+      return document.body.dataset.page === 'search:show';
+    },
     showFlamegraphButtons() {
       return this.isGetRequest(this.currentRequestId);
     },
@@ -135,18 +138,13 @@ export default {
         this.store.findRequest(this.currentRequestId).fullUrl,
       );
     },
-    backgroundClass() {
-      if (this.env === 'production') {
-        return 'gl-bg-neutral-950';
-      }
-      if (this.env === 'staging') {
-        return 'gl-bg-purple-950 dark:gl-bg-purple-50';
-      }
-      if (this.env === 'development') {
-        return 'gl-bg-red-900 dark:gl-bg-red-50';
-      }
-      return 'gl-bg-neutral-1000';
-    },
+  },
+  created() {
+    if (!this.showZoekt) {
+      this.$options.detailedMetrics = this.$options.detailedMetrics.filter(
+        (item) => item.metric !== 'zkt',
+      );
+    }
   },
   mounted() {
     this.currentRequest = this.requestId;
@@ -169,7 +167,7 @@ export default {
 };
 </script>
 <template>
-  <div id="js-peek" :class="[env, backgroundClass]">
+  <div id="js-peek" :class="env">
     <div
       v-if="currentRequest"
       class="container-fluid gl-flex gl-overflow-x-auto"
@@ -191,16 +189,14 @@ export default {
           id="peek-view-trace"
           class="view"
         >
-          <gl-link
-            class="!gl-text-neutral-0 gl-underline"
-            :href="currentRequest.details.tracing.tracing_url"
-            >{{ s__('PerformanceBar|Trace') }}</gl-link
-          >
+          <gl-link class="gl-underline" :href="currentRequest.details.tracing.tracing_url">{{
+            s__('PerformanceBar|Trace')
+          }}</gl-link>
         </div>
         <div v-if="showFlamegraphButtons" id="peek-flamegraph" class="view">
           <gl-link
             v-gl-tooltip.viewport
-            class="gl-text-sm !gl-text-neutral-0"
+            class="gl-text-sm"
             :href="flamegraphPath('wall', currentRequestId)"
             :title="s__('PerformanceBar|Wall flamegraph')"
             >{{ s__('PerformanceBar|Wall') }}</gl-link
@@ -208,7 +204,7 @@ export default {
           /
           <gl-link
             v-gl-tooltip.viewport
-            class="gl-text-sm !gl-text-neutral-0"
+            class="gl-text-sm"
             :href="flamegraphPath('cpu', currentRequestId)"
             :title="s__('PerformanceBar|CPU flamegraph')"
             >{{ s__('PerformanceBar|CPU') }}</gl-link
@@ -216,7 +212,7 @@ export default {
           /
           <gl-link
             v-gl-tooltip.viewport
-            class="gl-text-sm !gl-text-neutral-0"
+            class="gl-text-sm"
             :href="flamegraphPath('object', currentRequestId)"
             :title="s__('PerformanceBar|Object flamegraph')"
             >{{ s__('PerformanceBar|Object') }}</gl-link
@@ -230,7 +226,7 @@ export default {
             v-if="currentRequest.details"
             id="peek-download"
             v-gl-tooltip.viewport
-            class="view gl-text-sm !gl-text-neutral-0"
+            class="view gl-text-sm"
             is-unsafe-link
             :download="downloadName"
             :href="downloadPath"
@@ -241,7 +237,7 @@ export default {
             v-if="showMemoryReportButton"
             id="peek-memory-report"
             v-gl-tooltip.viewport
-            class="view gl-text-sm !gl-text-neutral-0"
+            class="view gl-text-sm"
             :href="memoryReportPath"
             :title="s__('PerformanceBar|Download memory report')"
             >{{ s__('PerformanceBar|Memory report') }}</gl-link
@@ -249,7 +245,7 @@ export default {
           <gl-link
             v-if="statsUrl"
             v-gl-tooltip.viewport
-            class="view gl-text-sm !gl-text-neutral-0"
+            class="view gl-text-sm"
             :href="statsUrl"
             :title="s__('PerformanceBar|Show stats')"
             >{{ s__('PerformanceBar|Stats') }}</gl-link

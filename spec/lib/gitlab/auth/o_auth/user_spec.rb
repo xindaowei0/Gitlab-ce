@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::Auth::OAuth::User, :aggregate_failures, feature_category: :system_access do
+RSpec.describe Gitlab::Auth::OAuth::User, aggregate_failures: true, feature_category: :system_access do
   include LdapHelpers
 
   let_it_be(:organization) { create(:organization) }
@@ -24,9 +24,7 @@ RSpec.describe Gitlab::Auth::OAuth::User, :aggregate_failures, feature_category:
       address: {
         locality: 'locality',
         country: 'country'
-      },
-      organization: 'GitLab',
-      job_title: 'Software Engineer'
+      }
     }
   end
 
@@ -1148,33 +1146,12 @@ RSpec.describe Gitlab::Auth::OAuth::User, :aggregate_failures, feature_category:
       it "sets my-provider as the attributes provider" do
         expect(gl_user.user_synced_attributes_metadata.provider).to eql('my-provider')
       end
-
-      it "updates the user organization and job title" do
-        expect(gl_user.user_detail_organization).to eq(info_hash[:organization])
-        expect(gl_user.job_title).to eq(info_hash[:job_title])
-        expect(gl_user.user_synced_attributes_metadata.organization_synced).to be(true)
-        expect(gl_user.user_synced_attributes_metadata.job_title_synced).to be(true)
-      end
-
-      context "when there is a mismatch with what attributes can be synced" do
-        before do
-          allow(UserSyncedAttributesMetadata).to receive(:syncable_attributes).and_return([:random_key])
-          info_hash[:random_key] = "random value"
-          allow_next_instance_of(Gitlab::Auth::OAuth::AuthHash) do |instance|
-            allow(instance).to receive(:random_key).and_return(info_hash[:random_key])
-          end
-        end
-
-        it "raises an error" do
-          expect { oauth_user }.to raise_error Gitlab::Auth::OAuth::User::UnknownAttributeMappingError
-        end
-      end
     end
 
     context "update only requested info" do
       before do
         stub_omniauth_setting(sync_profile_from_provider: ['my-provider'])
-        stub_omniauth_setting(sync_profile_attributes: %w[name location organization job_title])
+        stub_omniauth_setting(sync_profile_attributes: %w[name location])
       end
 
       it "updates the user name" do
@@ -1190,13 +1167,6 @@ RSpec.describe Gitlab::Auth::OAuth::User, :aggregate_failures, feature_category:
       it "does not update the user email" do
         expect(gl_user.user_synced_attributes_metadata.email_synced).to be(false)
       end
-
-      it "updates the user organization and job title" do
-        expect(gl_user.user_detail_organization).to eq(info_hash[:organization])
-        expect(gl_user.job_title).to eq(info_hash[:job_title])
-        expect(gl_user.user_synced_attributes_metadata.organization_synced).to be(true)
-        expect(gl_user.user_synced_attributes_metadata.job_title_synced).to be(true)
-      end
     end
 
     context "update default_scope" do
@@ -1211,6 +1181,10 @@ RSpec.describe Gitlab::Auth::OAuth::User, :aggregate_failures, feature_category:
     end
 
     context "update no info when profile sync is nil" do
+      it "does not have sync_attribute" do
+        expect(gl_user.user_synced_attributes_metadata).to be(nil)
+      end
+
       it "does not update the user email" do
         expect(gl_user.email).not_to eq(info_hash[:email])
       end

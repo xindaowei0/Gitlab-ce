@@ -4,7 +4,7 @@ import { getTimeago, localeDateFormat, newDate } from '~/lib/utils/datetime_util
 import { truncateSha } from '~/lib/utils/text_utility';
 import { __, sprintf } from '~/locale';
 import ClipboardButton from '~/vue_shared/components/clipboard_button.vue';
-import ExpandButton from './expand_button.vue';
+import ExpandButton from '~/vue_shared/components/expand_button.vue';
 
 export default {
   name: 'EvidenceBlock',
@@ -76,7 +76,7 @@ export default {
 
         <expand-button class="gl-ml-4 gl-flex gl-items-center gl-gap-2">
           <template #short>
-            <span class="js-short gl-text-subtle gl-font-monospace">{{ shortSha(index) }}</span>
+            <span class="js-short gl-text-secondary gl-font-monospace">{{ shortSha(index) }}</span>
           </template>
           <template #expanded>
             <span class="js-expanded gl-pl-2 gl-font-monospace">{{ sha(index) }}</span>
@@ -85,7 +85,7 @@ export default {
         <clipboard-button :title="__('Copy evidence SHA')" :text="sha(index)" category="tertiary" />
       </div>
 
-      <div class="gl-flex gl-items-center gl-text-subtle">
+      <div class="gl-flex gl-items-center gl-text-secondary">
         <gl-icon
           v-gl-tooltip
           name="clock"

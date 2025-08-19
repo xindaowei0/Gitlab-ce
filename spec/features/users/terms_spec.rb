@@ -56,9 +56,8 @@ RSpec.describe 'Users > Terms', :js, feature_category: :user_profile do
     end
   end
 
-  context 'when signed in', :with_organization_url_helpers do
+  context 'when signed in' do
     let(:user) { create(:user) }
-    let(:current_organization) { user.organization }
 
     before do
       sign_in(user)
@@ -117,14 +116,14 @@ RSpec.describe 'Users > Terms', :js, feature_category: :user_profile do
         # Application settings are cached for a minute
         travel_to 2.minutes.from_now do
           within('.contextual-nav') do
-            click_link 'Work items'
+            click_link 'Issues'
           end
 
           expect_to_be_on_terms_page
 
           click_button('Accept terms')
 
-          expect(page).to have_current_path(project_work_items_path(project), ignore_query: true)
+          expect(page).to have_current_path(project_issues_path(project), ignore_query: true)
         end
       end
 

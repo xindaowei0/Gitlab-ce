@@ -88,9 +88,9 @@ export default {
   },
   data() {
     return {
+      boardHeight: null,
       highlightedLists: [],
       columnsThatCannotFindActiveItem: 0,
-      draggedType: null,
     };
   },
   computed: {
@@ -256,12 +256,6 @@ export default {
         });
       }
     },
-    handleDragStart({ itemType }) {
-      this.draggedType = itemType;
-    },
-    handleDragStop() {
-      this.draggedType = null;
-    },
   },
 };
 </script>
@@ -294,9 +288,6 @@ export default {
         :list-query-variables="listQueryVariables"
         :lists="boardListsById"
         :can-admin-list="canAdminList"
-        :dragged-type="draggedType"
-        @dragStart="handleDragStart"
-        @dragStop="handleDragStop"
         @highlight-list="highlightList"
         @setActiveList="$emit('setActiveList', $event)"
         @setFilters="$emit('setFilters', $event)"
@@ -380,18 +371,11 @@ export default {
           :active-item="activeIssuable"
           :issuable-type="issuableType"
           click-outside-exclude-selector=".board-card"
-          is-board
-          @close="
-            onDrawerClosed();
-            $emit('drawer-closed');
-          "
+          @close="onDrawerClosed"
           @work-item-updated="updateBoardCard($event, activeIssuable)"
           @workItemDeleted="onIssuableDeleted(activeIssuable)"
           @attributesUpdated="onAttributeUpdated"
           @workItemStateUpdated="onStateUpdated"
-          @workItemTypeChanged="updateBoardCard($event, activeIssuable)"
-          @opened="$emit('drawer-opened')"
-          @clicked-outside="$emit('drawer-closed')"
         />
       </template>
     </board-drawer-wrapper>

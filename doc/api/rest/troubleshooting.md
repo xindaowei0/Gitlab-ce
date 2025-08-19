@@ -1,17 +1,15 @@
 ---
-stage: Developer Experience
-group: API
+stage: Foundations
+group: Import and Integrate
+description: Programmatic interaction with GitLab.
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: "Troubleshooting the GitLab REST API. Includes status codes, error responses, spam detection, and reverse proxy issues."
-title: Troubleshooting the REST API
 ---
 
-{{< details >}}
+# REST API troubleshooting
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 When working with the REST API, you might encounter an issue.
 
@@ -42,11 +40,11 @@ The following table shows the possible return codes for API requests.
 | `301 Moved Permanently`   | The resource has been definitively moved to the URL given by the `Location` headers. |
 | `304 Not Modified`        | The resource hasn't been modified since the last request. |
 | `400 Bad Request`         | A required attribute of the API request is missing. For example, the title of an issue is not given. |
-| `401 Unauthorized`        | The user isn't authenticated. A valid [user token](authentication.md) is necessary. |
+| `401 Unauthorized`        | The user isn't authenticated. A valid [user token](index.md#authentication) is necessary. |
 | `403 Forbidden`           | The request isn't allowed. For example, the user isn't allowed to delete a project. |
 | `404 Not Found`           | A resource couldn't be accessed. For example, an ID for a resource couldn't be found, or the user isn't authorized to access the resource. |
 | `405 Method Not Allowed`  | The request isn't supported. |
-| `409 Conflict`            | A conflicting resource already exists. |
+| `409 Conflict`            | A conflicting resource already exists. For example, creating a project with a name that already exists. |
 | `412 Precondition Failed` | The request was denied. This can happen if the `If-Unmodified-Since` header is provided when trying to delete a resource, which was modified in between. |
 | `422 Unprocessable`       | The entity couldn't be processed. |
 | `429 Too Many Requests`   | The user exceeded the [application rate limits](../../administration/instance_limits.md#rate-limits). |
@@ -119,9 +117,7 @@ The HTTP response headers can provide extra information when troubleshooting.
 To include HTTP response headers in the response, use the `--include` option:
 
 ```shell
-curl --request GET \
-  --include \
-  --url "https://gitlab.example.com/api/v4/projects"
+curl --include "https://gitlab.example.com/api/v4/projects"
 HTTP/2 200
 ...
 ```
@@ -133,9 +129,7 @@ The HTTP exit code in the API response can provide extra information when troubl
 To include the HTTP exit code, include the `--fail` option:
 
 ```shell
-curl --request GET \
-  --fail \
-  --url "https://gitlab.example.com/api/v4/does-not-exist"
+curl --fail "https://gitlab.example.com/api/v4/does-not-exist"
 curl: (22) The requested URL returned error: 404
 ```
 
@@ -166,18 +160,16 @@ REST API requests can be detected as spam. If a request is detected as spam and:
     ```shell
     export CAPTCHA_RESPONSE="<CAPTCHA response obtained from CAPTCHA service>"
     export SPAM_LOG_ID="<spam_log_id obtained from initial REST response>"
-
-    curl --request POST \
-      --header "PRIVATE-TOKEN: $PRIVATE_TOKEN" \
-      --header "X-GitLab-Captcha-Response: $CAPTCHA_RESPONSE" \
-      --header "X-GitLab-Spam-Log-Id: $SPAM_LOG_ID" \
-      --url "https://gitlab.example.com/api/v4/snippets?title=Title&file_name=FileName&content=Content&visibility=public"
+    curl --request POST --header "PRIVATE-TOKEN: $PRIVATE_TOKEN" --header "X-GitLab-Captcha-
+    Response: $CAPTCHA_RESPONSE" --header "X-GitLab-Spam-Log-Id: $SPAM_LOG_ID"
+    "https://gitlab.example.com/api/v4/snippets?
+    title=Title&file_name=FileName&content=Content&visibility=public"
     ```
 
 ## Error: `404 Not Found` when using a reverse proxy
 
 If your GitLab instance uses a reverse proxy, you might see `404 Not Found` errors when
-using a GitLab [editor extension](../../editor_extensions/_index.md), the GitLab CLI, or
+using a GitLab [editor extension](../../editor_extensions/index.md), the GitLab CLI, or
 API calls with URL-encoded parameters.
 
 This problem occurs when your reverse proxy decodes characters like `/`, `?`, and `@`
@@ -190,9 +182,9 @@ To resolve this problem, edit the configuration for your reverse proxy:
 
 For example:
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Apache configuration" >}}
+:::TabTitle Apache configuration
 
 ```plaintext
 <VirtualHost *:443>
@@ -216,9 +208,7 @@ For example:
 </VirtualHost>
 ```
 
-{{< /tab >}}
-
-{{< tab title="NGINX configuration" >}}
+:::TabTitle NGINX configuration
 
 ```plaintext
 server {
@@ -236,8 +226,6 @@ server {
 }
 ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 For more information, see [issue 18775](https://gitlab.com/gitlab-org/gitlab/-/issues/18775).

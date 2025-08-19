@@ -30,10 +30,10 @@ RSpec.describe Import::PendingReassignmentAlertPresenter, :aggregate_failures, f
     it do
       is_expected.to eq(
         safe_format(
-          s_('UserMapping|Placeholder users were created in ' \
-            '%{group_names}. These users were assigned group memberships and ' \
+          s_('UserMapping|As part of the import, placeholder users were created on ' \
+            '%{group_names} and these users were assigned group membership and ' \
             'contributions from %{source_hostname}. To reassign contributions from ' \
-            'placeholder users to GitLab users, go to the "Members" page of %{group_links}.'),
+            'placeholder users to GitLab users, visit the Members page of %{group_links}.'),
           group_names: '',
           source_hostname: 'gitlab.example',
           group_links: ''
@@ -61,6 +61,16 @@ RSpec.describe Import::PendingReassignmentAlertPresenter, :aggregate_failures, f
       expect(presenter.groups_awaiting_placeholder_assignment).to match_array(namespaces)
       expect(presenter.group_names).to eq('blink')
       expect(presenter.source_hostname).to eq('gitlab.example')
+    end
+
+    context 'when importer_user_mapping feature flag is disabled' do
+      before do
+        stub_feature_flags(importer_user_mapping: false)
+      end
+
+      it 'does not present the import values' do
+        expect(presenter.show_alert?).to eq(false)
+      end
     end
 
     context 'when bulk_import_importer_user_mapping feature flag is disabled' do

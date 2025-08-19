@@ -9,14 +9,8 @@
       - stuck_or_timeout_failure
       - unknown_failure
     exit_codes:
-      # https://docs.gitlab.com/ee/development/pipelines/internals.html#custom-exit-codes
-      - 110  # network connection error
-      - 111  # low free disk space
-      - 160  # failed to upload/download job artifact
-      - 162  # gitaly spawn failed
-      - 164  # Redis cluster error
-      - 165  # segmentation fault
-      - 166  # EEXIST: file already exists
+      - 111 # low free disk space https://gitlab.com/gitlab-org/gitlab/-/issues/498142
+
 
 .default-utils-before_script:
   before_script:
@@ -25,7 +19,7 @@
     - export GOPATH=$CI_PROJECT_DIR/.go
     - mkdir -p $GOPATH
     - source scripts/utils.sh
-    - log_disk_usage "true"  # https://gitlab.com/gitlab-org/gitlab/-/issues/478880
+    - log_disk_usage "true" # https://gitlab.com/gitlab-org/gitlab/-/issues/478880
 
 .default-before_script:
   before_script:
@@ -39,7 +33,7 @@
     # If the job extending this also defines `needs`, make sure to update
     # its `needs` to include `clone-gitlab-repo` because it'll be overridden.
     - job: clone-gitlab-repo
-      optional: true  # Optional so easier to switch in between
+      optional: true # Optional so easier to switch in between
 
 .production:
   variables:
@@ -47,97 +41,95 @@
     NODE_ENV: "production"
     GITLAB_ALLOW_SEPARATE_CI_DATABASE: "true"
 
-.cache-analytics:
-  after_script:
-    - |
-      source scripts/utils.sh
-      section_start "cache-analytics" "Uploading cache metrics"
-      bundle exec ruby scripts/cache_metrics || true
-      section_end "cache-analytics"
-
-.ruby-gems-cache:
-  # This key is dynamically overridden in case of rails-next pipelines in order to calculate key checksum
-  # based on Gemfile.next.lock instead due to 'files' key not supporting environment variables so variable
-  # BUNDLE_GEMFILE can't be used
-  #
-  # In order to properly merge final CI configuration, !reference has to be used as it is evaluated very last unlike
-  # native yaml anchors
-  key:
-    files:
-      - Gemfile.lock
-      - Gemfile.checksum
-    prefix: "ruby-gems-${BUILD_OS}-${OS_VERSION}-ruby-${RUBY_VERSION}-gemfile-${BUNDLE_GEMFILE}"
+.ruby-gems-cache: &ruby-gems-cache
+  key: "ruby-gems-${BUILD_OS}-${OS_VERSION}-ruby-${RUBY_VERSION}-gemfile-${BUNDLE_GEMFILE}"
   paths:
     - vendor/ruby/
   policy: pull
+
+.ruby-gems-cache-push: &ruby-gems-cache-push
+  <<: *ruby-gems-cache
+  policy: push  # We want to rebuild the cache from scratch to ensure stale dependencies are cleaned up.
+
+.ruby-coverage-gems-cache: &ruby-coverage-gems-cache
+  key: "ruby-coverage-gems-${BUILD_OS}-${OS_VERSION}-ruby-${RUBY_VERSION}-gemfile-${BUNDLE_GEMFILE}"
+  paths:
+    - vendor/ruby/
+  policy: pull
+
+.ruby-coverage-gems-cache-push: &ruby-coverage-gems-cache-push
+  <<: *ruby-coverage-gems-cache
+  policy: push  # We want to rebuild the cache from scratch to ensure stale dependencies are cleaned up.
 
 .gitaly-binaries-cache: &gitaly-binaries-cache
   key:
     files:
       - GITALY_SERVER_VERSION
       - lib/gitlab/setup_helper.rb
-    prefix: "gitaly-${BUILD_OS}-${OS_VERSION}"
+    prefix: "gitaly-binaries-${BUILD_OS}-${OS_VERSION}"
   paths:
-    - ${GLCI_CACHED_SERVICES_FOLDER}/gitaly/_build/bin/
-    - ${GLCI_CACHED_SERVICES_FOLDER}/gitaly/config.toml
-    - ${GLCI_CACHED_SERVICES_FOLDER}/gitaly/config.toml.transactions
-    - ${GLCI_CACHED_SERVICES_FOLDER}/gitaly/gitaly2.config.toml
-    - ${GLCI_CACHED_SERVICES_FOLDER}/gitaly/gitaly2.config.toml.transactions
-    - ${GLCI_CACHED_SERVICES_FOLDER}/gitaly/internal/
-    - ${GLCI_CACHED_SERVICES_FOLDER}/gitaly/Makefile
-    - ${GLCI_CACHED_SERVICES_FOLDER}/gitaly/praefect.config.toml
-    - ${GLCI_CACHED_SERVICES_FOLDER}/gitaly/praefect-db.config.toml
-  policy: pull-push
+    - ${TMP_TEST_FOLDER}/gitaly/_build/bin/
+    - ${TMP_TEST_FOLDER}/gitaly/_build/deps/git/install/
+    - ${TMP_TEST_FOLDER}/gitaly/config.toml
+    - ${TMP_TEST_FOLDER}/gitaly/config.toml.transactions
+    - ${TMP_TEST_FOLDER}/gitaly/gitaly2.config.toml
+    - ${TMP_TEST_FOLDER}/gitaly/gitaly2.config.toml.transactions
+    - ${TMP_TEST_FOLDER}/gitaly/internal/
+    - ${TMP_TEST_FOLDER}/gitaly/run/
+    - ${TMP_TEST_FOLDER}/gitaly/run2/
+    - ${TMP_TEST_FOLDER}/gitaly/Makefile
+    - ${TMP_TEST_FOLDER}/gitaly/praefect.config.toml
+    - ${TMP_TEST_FOLDER}/gitaly/praefect-db.config.toml
+  policy: pull
+
+.go-pkg-cache: &go-pkg-cache
+  key: "go-pkg-${BUILD_OS}-${OS_VERSION}"
+  paths:
+    - .go/pkg/mod/
+  policy: pull
+
+.go-pkg-cache-push: &go-pkg-cache-push
+  <<: *go-pkg-cache
+  policy: push  # We want to rebuild the cache from scratch to ensure stale dependencies are cleaned up.
 
 .node-modules-cache: &node-modules-cache
-  key:
-    files:
-      - yarn.lock
-      - scripts/frontend/postinstall.js
-    prefix: node-modules-${BUILD_OS}-${OS_VERSION}-${NODE_ENV}-node-${NODE_VERSION}
+  key: "node-modules-${BUILD_OS}-${OS_VERSION}-${NODE_ENV}"
   paths:
     - node_modules/
+    - tmp/cache/webpack-dlls/
   policy: pull
 
-.assets-cache: &assets-cache
-  key: "assets-${NODE_ENV}-${BUILD_OS}-${OS_VERSION}-ruby-${RUBY_VERSION}-node-${NODE_VERSION}-gemfile-${BUNDLE_GEMFILE}-${GLCI_GITLAB_ASSETS_HASH}"
-  paths:
-    - app/assets/javascripts/locale/**/app.js
-    - public/assets/
-    - ${GLCI_GITLAB_ASSETS_HASH_FILE}
-  policy: pull-push
+.node-modules-cache-push: &node-modules-cache-push
+  <<: *node-modules-cache
+  policy: push  # We want to rebuild the cache from scratch to ensure stale dependencies are cleaned up.
 
 .assets-tmp-cache: &assets-tmp-cache
-  key: "partial-assets-cache-${NODE_ENV}-${OS_VERSION}-node-${NODE_VERSION}"
+  key: "assets-tmp-${BUILD_OS}-${OS_VERSION}-ruby-${RUBY_VERSION}-gemfile-${BUNDLE_GEMFILE}-node-${NODE_ENV}-v1"
   paths:
-    - tmp/cache
+    - tmp/cache/assets/sprockets/
+    - tmp/cache/babel-loader/
+    - tmp/cache/vue-loader/
   policy: pull
-  unprotect: true # push this cache from master pipelines to reuse as partial cache in mr pipelines
 
-# used in jobs like gdk:compile-test-assets which is just a copy of compile-test-assets
-.assets-cache-pull: &assets-cache-pull
-  <<: *assets-cache
-  policy: pull
+.assets-tmp-cache-push: &assets-tmp-cache-push
+  <<: *assets-tmp-cache
+  policy: push  # We want to rebuild the cache from scratch to ensure we don't pile up outdated cache files.
 
 .storybook-node-modules-cache: &storybook-node-modules-cache
-  key:
-    prefix: "storybook-node-modules-${BUILD_OS}-${OS_VERSION}-${NODE_ENV}"
-    files:
-      - storybook/yarn.lock
+  key: "storybook-node-modules-${BUILD_OS}-${OS_VERSION}-${NODE_ENV}"
   paths:
     - storybook/node_modules/
   policy: pull
 
-.storybook-node-modules-cache-pull-push: &storybook-node-modules-cache-pull-push
+.storybook-node-modules-cache-push: &storybook-node-modules-cache-push
   <<: *storybook-node-modules-cache
-  policy: pull-push
+  policy: push  # We want to rebuild the cache from scratch to ensure stale dependencies are cleaned up.
 
 .rubocop-cache: &rubocop-cache
   key: "rubocop-${BUILD_OS}-${OS_VERSION}-ruby-${RUBY_VERSION}-gemfile-${BUNDLE_GEMFILE}"
   paths:
     - tmp/rubocop_cache/
   policy: pull
-  unprotect: true # push this cache from master pipelines to reuse as partial cache in mr pipelines
 
 .rubocop-cache-push: &rubocop-cache-push
   <<: *rubocop-cache
@@ -145,172 +137,130 @@
   # for keeping only the N latest cache files, so we take advantage of it with `pull-push`.
   policy: push
 
-.workhorse-cache: &workhorse-cache
-  key: "workhorse-${BUILD_OS}-${OS_VERSION}-${GLCI_WORKHORSE_HASH}"
-  paths:
-    # match only files, otherwise gitlab-workhorse folder changes metadata when recreated on cache restore
-    - ${GLCI_CACHED_SERVICES_FOLDER}/gitlab-workhorse/*
-  policy: pull-push
-
-.zoekt-elasticsearch-indexer-cache: &zoekt-elasticsearch-indexer-cache
-  key:
-    prefix: zoekt-elasticsearch-indexer-${BUILD_OS}-${OS_VERSION}
-    files:
-      - GITLAB_ZOEKT_VERSION
-      - GITLAB_ELASTICSEARCH_INDEXER_VERSION
-  paths:
-    - ${GLCI_CACHED_SERVICES_FOLDER}/gitlab-zoekt/bin
-    - ${GLCI_CACHED_SERVICES_FOLDER}/gitlab-elasticsearch-indexer/bin
-  policy: pull-push
-
-.ruby-cache:
-  cache: !reference [.ruby-gems-cache]
-
-.ruby-cache-pull-push:
-  extends: .cache-analytics
-  cache:
-    key: !reference [.ruby-gems-cache, key]
-    paths: !reference [.ruby-gems-cache, paths]
-    policy: pull-push
-
-.setup-test-env-cache:
-  extends: .cache-analytics
-  cache:
-    - !reference [.ruby-gems-cache]
-    - *gitaly-binaries-cache
-    - *workhorse-cache
-    - *zoekt-elasticsearch-indexer-cache # gitlab-ci has a limit of max 4 caches, so these binaries are cached together
-
-.static-analysis-cache:
-  extends: .cache-analytics
-  cache:
-    - !reference [.ruby-gems-cache]
-    - *node-modules-cache
-    - *rubocop-cache
-
-.rubocop-job-cache:
-  cache:
-    - !reference [.ruby-gems-cache]
-    - *rubocop-cache
-
-.rubocop-job-cache-push:
-  cache:
-    - !reference [.ruby-gems-cache]  # We don't push this cache as it's pushed by `cache:ruby-gems` job
-    - *rubocop-cache-push
-
-.ruby-node-cache:
-  cache:
-    - !reference [.ruby-gems-cache]
-    - *node-modules-cache
-
-# E2E related gem caching
-.qa-bundler-variables: &qa-bundler-variables
-  BUNDLE_SUPPRESS_INSTALL_USING_MESSAGES: "true"
-  BUNDLE_SILENCE_ROOT_WARNING: "true"
-  BUNDLE_PATH: vendor
-  BUNDLE_WITHOUT: development
-
 .qa-ruby-gems-cache: &qa-ruby-gems-cache
   key:
-    prefix: "qa-ruby-gems-${BUILD_OS}-${OS_VERSION}-ruby-${RUBY_VERSION}"
+    prefix: "qa-ruby-gems-${BUILD_OS}-${OS_VERSION}-ruby-${RUBY_VERSION}-gemfile-${BUNDLE_GEMFILE}"
     files:
       - qa/Gemfile.lock
   paths:
     - qa/vendor/ruby
   policy: pull
 
-.qa-ruby-orchestrator-gems-cache: &qa-ruby-orchestrator-gems-cache
-  key:
-    prefix: "qa-orchestrator-ruby-gems-${BUILD_OS}-${OS_VERSION}-ruby-${RUBY_VERSION}"
-    files:
-      - qa/gems/gitlab-orchestrator/Gemfile.lock
-  paths:
-    - qa/gems/gitlab-orchestrator/vendor/ruby
-  policy: pull
+.qa-ruby-gems-cache-push: &qa-ruby-gems-cache-push
+  <<: *qa-ruby-gems-cache
+  policy: pull-push
 
-.cng-helm-cache: &cng-helm-cache
-  key: cng-helm-cache-${GITLAB_HELM_CHART_REF}
-  paths:
-    - $CNG_HELM_REPOSITORY_CACHE
-  policy: pull
+.setup-test-env-cache:
+  cache:
+    - *ruby-gems-cache
+    - *gitaly-binaries-cache
+    - *go-pkg-cache
+
+.setup-test-env-cache-push:
+  cache:
+    - *ruby-gems-cache-push
+    - *go-pkg-cache-push
+
+.gitaly-binaries-cache-push:
+  cache:
+    - <<: *gitaly-binaries-cache
+      policy: push  # We want to rebuild the cache from scratch to ensure stale dependencies are cleaned up.
+
+.ruby-cache:
+  cache:
+    - *ruby-gems-cache
+
+.static-analysis-cache:
+  cache:
+    - *ruby-gems-cache
+    - *node-modules-cache
+    - *rubocop-cache
+
+.rubocop-job-cache:
+  cache:
+    - *ruby-gems-cache
+    - *rubocop-cache
+
+.rubocop-job-cache-push:
+  cache:
+    - *ruby-gems-cache  # We don't push this cache as it's already rebuilt by `update-setup-test-env-cache`
+    - *rubocop-cache-push
+
+.ruby-gems-coverage-cache:
+  cache:
+    - *ruby-coverage-gems-cache
+
+.ruby-gems-coverage-cache-push:
+  cache:
+    - *ruby-coverage-gems-cache-push
+
+.ruby-node-cache:
+  cache:
+    - *ruby-gems-cache
+    - *node-modules-cache
+
+.qa-bundler-variables: &qa-bundler-variables
+  variables:
+    BUNDLE_SUPPRESS_INSTALL_USING_MESSAGES: "true"
+    BUNDLE_SILENCE_ROOT_WARNING: "true"
+    BUNDLE_PATH: vendor
+    BUNDLE_WITHOUT: development
 
 .qa-cache:
-  variables: *qa-bundler-variables
+  <<: *qa-bundler-variables
   cache:
     - *qa-ruby-gems-cache
 
-.qa-cache-pull-push:
-  variables: *qa-bundler-variables
+.qa-cache-push:
+  <<: *qa-bundler-variables
   cache:
-    - <<: *qa-ruby-gems-cache
-      policy: pull-push
-
-.cng-qa-cache:
-  variables:
-    CNG_HELM_REPOSITORY_CACHE: $CI_PROJECT_DIR/qa/tmp/helm-cng
-    <<: *qa-bundler-variables
-  cache:
-    - *qa-ruby-gems-cache
-    - *cng-helm-cache
-
-.cng-qa-cache-push:
-  variables:
-    CNG_HELM_REPOSITORY_CACHE: $CI_PROJECT_DIR/qa/tmp/helm-cng
-    <<: *qa-bundler-variables
-  cache:
-    - *qa-ruby-gems-cache
-    - <<: *cng-helm-cache
-      policy: push
-
-.qa-orchestrator-cache:
-  variables: *qa-bundler-variables
-  cache:
-    - <<: *qa-ruby-orchestrator-gems-cache
-
-.qa-orchestrator-cache-pull-push:
-  variables: *qa-bundler-variables
-  cache:
-    - <<: *qa-ruby-orchestrator-gems-cache
-      policy: pull-push
+    - *qa-ruby-gems-cache-push
 
 .yarn-cache:
   cache:
     - *node-modules-cache
 
-.yarn-cache-pull-push:
-  cache:
-    <<: *node-modules-cache
-    policy: pull-push
-
 .assets-compile-cache:
-  extends: .cache-analytics
   cache:
-    - !reference [.ruby-gems-cache]
-    - !reference [.assets-tmp-cache] # use reference to be able to override via overrides/assets-tmp-cache.yml
+    - *ruby-gems-cache
     - *node-modules-cache
-    - *assets-cache
-
-.assets-compile-cache-pull: # this cache is used only for gdk:compile-test-assets which should only pull, never push
-  extends: .cache-analytics
-  cache:
-    - !reference [.ruby-gems-cache]
-    - *node-modules-cache
-    - *assets-cache-pull
     - *assets-tmp-cache
+
+.assets-compile-cache-push:
+  cache:
+    - *ruby-gems-cache  # We don't push this cache as it's already rebuilt by `update-setup-test-env-cache`
+    - *node-modules-cache-push
+    - *assets-tmp-cache-push
 
 .storybook-yarn-cache:
   cache:
     - *node-modules-cache
     - *storybook-node-modules-cache
 
-.storybook-yarn-cache-pull-push:
+.storybook-yarn-cache-push:
   cache:
-    - *node-modules-cache
-    - *storybook-node-modules-cache-pull-push
+    - *node-modules-cache  # We don't push this cache as it's already rebuilt by `update-assets-compile-*-cache`
+    - *storybook-node-modules-cache-push
+
+.code-quality-cache: &code-quality-cache
+  paths:
+    - gl-code-quality-report.json
+
+.code-quality-cache-push:
+  cache:
+    - key: $CI_COMMIT_BRANCH-code-quality-cache
+      <<: *code-quality-cache
+      policy: push
+
+.code-quality-cache-master-pull:
+  cache:
+    - key: master-code-quality-cache
+      <<: *code-quality-cache
+      policy: pull  # Docs pipelines can save time by pulling a copy of the code quality report from the latest master pipeline.
 
 .redis-services:
   services:
-    - name: ${REGISTRY_HOST}/${REGISTRY_GROUP}/gitlab-build-images:redis-cluster-${REDIS_CLUSTER_VERSION}
+    - name: ${REGISTRY_HOST}/${REGISTRY_GROUP}/gitlab-build-images:redis-cluster-6.2.12
       alias: rediscluster  # configure connections in config/redis.yml
     - name: redis:${REDIS_VERSION}-alpine
 
@@ -353,6 +303,63 @@
       alias: postgres
     - !reference [.redis-services, services]
 
+.zoekt-variables:
+  variables:
+    ZOEKT_INDEX_BASE_URL: http://zoekt-ci-image:6060
+    ZOEKT_SEARCH_BASE_URL: http://zoekt-ci-image:6070
+
+.zoekt-services:
+  services:
+    - name: ${REGISTRY_HOST}/${REGISTRY_GROUP}/gitlab-build-images:zoekt-ci-image-1.8
+      alias: zoekt-ci-image
+
+.ai-gateway-variables:
+  variables:
+    AIGW_AUTH__BYPASS_EXTERNAL: true
+    AIGW_GOOGLE_CLOUD_PLATFORM__PROJECT: $VERTEX_AI_PROJECT
+    AIGW_GOOGLE_CLOUD_PLATFORM__SERVICE_ACCOUNT_JSON_KEY: $VERTEX_AI_CREDENTIALS
+    AIGW_FASTAPI__DOCS_URL: "/docs"
+    AIGW_FASTAPI__OPENAPI_URL: "/openapi.json"
+    AIGW_FASTAPI__API_PORT: 5052
+    ANTHROPIC_API_KEY: $ANTHROPIC_API_KEY_FOR_SERVICE
+    # CI_DEBUG_SERVICES: "true" # Enable this variable when you debug ai-gateway boot failure.
+
+.ai-gateway-services:
+  services:
+    - name: registry.gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/model-gateway:v1.18.0
+      alias: ai-gateway
+
+.litellm-proxy-variables:
+  variables:
+    LITELLM_CONFIG_CONTENT: |
+      model_list:
+        - model_name: codestral
+          litellm_params:
+            model: ollama/codestral
+            mock_response: "Mock response from codestral"
+        - model_name: mistral
+          litellm_params:
+            model: ollama/mistral
+            mock_response: "Mock response from mistral"
+
+.litellm-proxy-services:
+  services:
+    - name: ghcr.io/berriai/litellm:main-latest
+      alias: litellm-proxy
+      entrypoint: ["/bin/sh", "-c"]
+      command:
+        - |
+          mkdir -p /tmp && echo "${LITELLM_CONFIG_CONTENT}" > /tmp/config.yaml && litellm --config /tmp/config.yaml
+
+.use-pg13:
+  extends:
+    - .pg-base-variables
+  services:
+    - !reference [.db-services, services]
+  variables:
+    PG_VERSION: "13"
+    REDIS_VERSION: "6.2"
+
 .use-pg14:
   extends:
     - .pg-base-variables
@@ -360,8 +367,7 @@
     - !reference [.db-services-with-auto-explain, services]
   variables:
     PG_VERSION: "14"
-    REDIS_VERSION: "6.0"
-    REDIS_CLUSTER_VERSION: "6.0"
+    REDIS_VERSION: "6.2"
 
 .use-pg15:
   extends:
@@ -371,7 +377,6 @@
   variables:
     PG_VERSION: "15"
     REDIS_VERSION: "7.0"
-    REDIS_CLUSTER_VERSION: "7.0.11"
 
 .use-pg16:
   extends:
@@ -381,33 +386,29 @@
   variables:
     PG_VERSION: "16"
     REDIS_VERSION: "7.0"
-    REDIS_CLUSTER_VERSION: "7.0.11"
-
-.use-pg17:
-  extends:
-    - .pg-base-variables
-  services:
-    - !reference [.db-services-with-auto-explain, services]
-  variables:
-    PG_VERSION: "17"
-    REDIS_VERSION: "7.0"
-    REDIS_CLUSTER_VERSION: "7.0.11"
 
 .es7-services:
   services:
+    - !reference [.zoekt-services, services]
     - name: elasticsearch:7.17.6
       command: ["elasticsearch", "-E", "discovery.type=single-node", "-E", "xpack.security.enabled=false", "-E", "cluster.routing.allocation.disk.threshold_enabled=false"]
 
 .use-pg14-es7-ee:
   extends:
     - .use-pg14
+    - .zoekt-variables
+    - .ai-gateway-variables
+    - .litellm-proxy-variables
   services:
     - !reference [.db-services-with-auto-explain, services]
     - !reference [.es7-services, services]
+    - !reference [.ai-gateway-services, services]
+    - !reference [.litellm-proxy-services, services]
 
 .use-pg15-es7-ee:
   extends:
     - .use-pg15
+    - .zoekt-variables
   services:
     - !reference [.db-services-with-auto-explain, services]
     - !reference [.es7-services, services]
@@ -415,20 +416,15 @@
 .use-pg16-es7-ee:
   extends:
     - .use-pg16
-  services:
-    - !reference [.db-services-with-auto-explain, services]
-    - !reference [.es7-services, services]
-
-.use-pg17-es7-ee:
-  extends:
-    - .use-pg17
+    - .zoekt-variables
   services:
     - !reference [.db-services-with-auto-explain, services]
     - !reference [.es7-services, services]
 
 .es8-services:
   services:
-    - name: elasticsearch:8.17.4
+    - !reference [.zoekt-services, services]
+    - name: elasticsearch:8.11.4
 
 .es8-variables:
   variables:
@@ -436,9 +432,11 @@
     ES_SETTING_XPACK_SECURITY_ENABLED: "false"
     ES_SETTING_CLUSTER_ROUTING_ALLOCATION_DISK_THRESHOLD__ENABLED: "false"
 
+
 .use-pg14-es8-ee:
   extends:
     - .use-pg14
+    - .zoekt-variables
     - .es8-variables
   services:
     - !reference [.db-services-with-auto-explain, services]
@@ -447,6 +445,7 @@
 .use-pg15-es8-ee:
   extends:
     - .use-pg15
+    - .zoekt-variables
     - .es8-variables
   services:
     - !reference [.db-services-with-auto-explain, services]
@@ -455,52 +454,15 @@
 .use-pg16-es8-ee:
   extends:
     - .use-pg16
+    - .zoekt-variables
     - .es8-variables
   services:
     - !reference [.db-services-with-auto-explain, services]
     - !reference [.es8-services, services]
-
-.use-pg17-es8-ee:
-  extends:
-    - .use-pg17
-    - .es8-variables
-  services:
-    - !reference [.db-services-with-auto-explain, services]
-    - !reference [.es8-services, services]
-
-.es9-services:
-  services:
-    - name: elasticsearch:9.0.1
-
-.es9-variables:
-  variables:
-    ES_SETTING_DISCOVERY_TYPE: "single-node"
-    ES_SETTING_XPACK_SECURITY_ENABLED: "false"
-    ES_SETTING_CLUSTER_ROUTING_ALLOCATION_DISK_THRESHOLD__ENABLED: "false"
-
-.use-pg16-es9-ee:
-  extends:
-    - .use-pg16
-    - .es9-variables
-  services:
-    - !reference [.db-services-with-auto-explain, services]
-    - !reference [.es9-services, services]
-
-.opensearch-latest-services:
-  services:
-    - name: opensearchproject/opensearch:latest
-      alias: elasticsearch
-      command: ["bin/opensearch", "-E", "discovery.type=single-node", "-E", "plugins.security.disabled=true", "-E", "cluster.routing.allocation.disk.threshold_enabled=false"]
-
-.use-pg16-opensearch-latest-ee:
-  extends:
-    - .use-pg16
-  services:
-    - !reference [.db-services-with-auto-explain, services]
-    - !reference [.opensearch-latest-services, services]
 
 .os1-services:
   services:
+    - !reference [.zoekt-services, services]
     - name: opensearchproject/opensearch:1.3.18
       alias: elasticsearch
       command: ["bin/opensearch", "-E", "discovery.type=single-node", "-E", "plugins.security.disabled=true", "-E", "cluster.routing.allocation.disk.threshold_enabled=false"]
@@ -508,6 +470,7 @@
 .use-pg14-opensearch1-ee:
   extends:
     - .use-pg14
+    - .zoekt-variables
   services:
     - !reference [.db-services-with-auto-explain, services]
     - !reference [.os1-services, services]
@@ -515,6 +478,7 @@
 .use-pg15-opensearch1-ee:
   extends:
     - .use-pg15
+    - .zoekt-variables
   services:
     - !reference [.db-services-with-auto-explain, services]
     - !reference [.os1-services, services]
@@ -522,19 +486,14 @@
 .use-pg16-opensearch1-ee:
   extends:
     - .use-pg16
-  services:
-    - !reference [.db-services-with-auto-explain, services]
-    - !reference [.os1-services, services]
-
-.use-pg17-opensearch1-ee:
-  extends:
-    - .use-pg17
+    - .zoekt-variables
   services:
     - !reference [.db-services-with-auto-explain, services]
     - !reference [.os1-services, services]
 
 .os2-services:
   services:
+    - !reference [.zoekt-services, services]
     - name: opensearchproject/opensearch:2.15.0
       alias: elasticsearch
       command: ["bin/opensearch", "-E", "discovery.type=single-node", "-E", "plugins.security.disabled=true", "-E", "cluster.routing.allocation.disk.threshold_enabled=false"]
@@ -542,6 +501,7 @@
 .use-pg14-opensearch2-ee:
   extends:
     - .use-pg14
+    - .zoekt-variables
   services:
     - !reference [.db-services-with-auto-explain, services]
     - !reference [.os2-services, services]
@@ -549,6 +509,7 @@
 .use-pg15-opensearch2-ee:
   extends:
     - .use-pg15
+    - .zoekt-variables
   services:
     - !reference [.db-services-with-auto-explain, services]
     - !reference [.os2-services, services]
@@ -556,49 +517,31 @@
 .use-pg16-opensearch2-ee:
   extends:
     - .use-pg16
+    - .zoekt-variables
   services:
     - !reference [.db-services-with-auto-explain, services]
     - !reference [.os2-services, services]
 
-.use-pg17-opensearch2-ee:
-  extends:
-    - .use-pg17
-  services:
-    - !reference [.db-services-with-auto-explain, services]
-    - !reference [.os2-services, services]
-
-.use-pg16-clickhouse23:
-  extends: .use-pg16
+.use-pg14-clickhouse23:
+  extends: .use-pg14
   services:
     - !reference [.db-services-with-auto-explain, services]
     - name: clickhouse/clickhouse-server:23.11.3.23-alpine
       alias: clickhouse
   variables:
-    CLICKHOUSE_USER: default
+    CLICKHOUSE_USER: clickhouse
+    CLICKHOUSE_PASSWORD: clickhouse
     CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
     CLICKHOUSE_DB: gitlab_clickhouse_test
 
-.use-pg16-clickhouse24:
-  extends: .use-pg16
-  services:
-    - !reference [.db-services-with-auto-explain, services]
-    - name: clickhouse/clickhouse-server:24.9.1.3278-alpine
-      alias: clickhouse
-  variables:
-    CLICKHOUSE_USER: default
-    CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
-    CLICKHOUSE_DB: gitlab_clickhouse_test
-
-.use-pg16-clickhouse25:
-  extends: .use-pg16
-  services:
-    - !reference [.db-services-with-auto-explain, services]
-    - name: clickhouse/clickhouse-server:25.4-alpine
-      alias: clickhouse
-  variables:
-    CLICKHOUSE_USER: default
-    CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
-    CLICKHOUSE_DB: gitlab_clickhouse_test
+.use-kaniko:
+  image:
+    name: ${REGISTRY_HOST}/${REGISTRY_GROUP}/gitlab-build-images:kaniko
+    entrypoint: [""]
+  before_script:
+    - source scripts/utils.sh
+    - mkdir -p /kaniko/.docker
+    - echo "{\"auths\":{\"$CI_REGISTRY\":{\"username\":\"$CI_REGISTRY_USER\",\"password\":\"$CI_REGISTRY_PASSWORD\"}}}" > /kaniko/.docker/config.json
 
 .as-if-foss:
   variables:
@@ -607,42 +550,30 @@
 .use-docker-in-docker:
   image: ${GITLAB_DEPENDENCY_PROXY_ADDRESS}docker:${DOCKER_VERSION}
   services:
-    - name: "$GL_DOCKER_REGISTRY_MIRROR/docker:${DOCKER_VERSION}-dind"
-      alias: docker
-      entrypoint: ["sh", "-c", "dockerd-entrypoint.sh $GL_DOCKER_DIND_OPTIONS"]
+    - docker:${DOCKER_VERSION}-dind
   variables:
     DOCKER_HOST: tcp://docker:2375
     DOCKER_TLS_CERTDIR: ""
-    GL_DOCKER_REGISTRY_MIRROR: mirror.gcr.io
-    GL_DOCKER_REGISTRY_MIRROR_ENDPOINT: https://${GL_DOCKER_REGISTRY_MIRROR}
-    GL_DOCKER_DIND_OPTIONS: "--registry-mirror=$GL_DOCKER_REGISTRY_MIRROR_ENDPOINT"
   tags:
     # See https://gitlab.com/gitlab-com/www-gitlab-com/-/issues/7019 for tag descriptions
     - gitlab-org-docker
 
-.buildx-setup:
-  before_script:
-    - |
-      if [ -n "$CI_REGISTRY" ]; then
-        echo "$CI_REGISTRY_PASSWORD" | docker login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin
-      fi
-    - |
-      if [[ "${ARCH}" =~ arm64 ]]; then
-        echo -e "section_start:`date +%s`:emulator_install[collapsed=true]\r\e[0KInstalling latest qemu emulators"
-        export QEMU_IMAGE=${QEMU_IMAGE:-tonistiigi/binfmt:qemu-v9.2.2}
-        docker pull -q ${QEMU_IMAGE};
-        docker run --rm --privileged ${QEMU_IMAGE} --uninstall qemu-*;
-        docker run --rm --privileged ${QEMU_IMAGE} --install all;
-        echo -e "section_end:`date +%s`:emulator_install\r\e[0K"
-      fi
-    - docker buildx create --use  # creates and set's to active buildkit builder
-
 .use-buildx:
   extends: .use-docker-in-docker
   image: ${REGISTRY_HOST}/${REGISTRY_GROUP}/gitlab-build-images/${BUILD_OS}-${OS_VERSION}-slim:docker-${DOCKER_VERSION}
+  variables:
+    QEMU_IMAGE: tonistiigi/binfmt:qemu-v7.0.0
   before_script:
     - !reference [.default-utils-before_script, before_script]
-    - !reference [.buildx-setup, before_script]
+    - echo "$CI_REGISTRY_PASSWORD" | docker login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin
+    - |
+      if [[ "${ARCH}" =~ arm64 ]]; then
+        echo -e "\033[1;33mInstalling latest qemu emulators\033[0m"
+        docker pull -q ${QEMU_IMAGE};
+        docker run --rm --privileged ${QEMU_IMAGE} --uninstall qemu-*;
+        docker run --rm --privileged ${QEMU_IMAGE} --install all;
+      fi
+    - docker buildx create --use  # creates and set's to active buildkit builder
 
 .use-kube-context:
   before_script:
@@ -658,7 +589,7 @@
       url="${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/repository/files/scripts%2Futils.sh/raw?ref=${CI_COMMIT_SHA}"
       curl -f --header "Private-Token: ${PROJECT_TOKEN_FOR_CI_SCRIPTS_API_USAGE}" "${url}" --create-dirs --output scripts/utils.sh
     - source scripts/utils.sh
-    - download_files ${FILES_TO_DOWNLOAD}
+    - run_timed_command "download_files ${FILES_TO_DOWNLOAD}"
 
 .with_secret:
   id_tokens:

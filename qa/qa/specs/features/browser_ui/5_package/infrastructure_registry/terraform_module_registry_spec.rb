@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Package', :requires_admin, feature_category: :package_registry do
+  RSpec.describe 'Package', :requires_admin, product_group: :package_registry do
     describe 'Terraform Module Registry',
       quarantine: {
         only: { job: 'airgapped' },
@@ -21,11 +21,12 @@ module QA
       end
 
       let(:runner) do
-        create(:project_runner,
-          name: "qa-runner-#{SecureRandom.hex(6)}",
-          tags: ["runner-for-#{imported_project.name}"],
-          executor: :docker,
-          project: imported_project)
+        Resource::ProjectRunner.fabricate! do |runner|
+          runner.name = "qa-runner-#{SecureRandom.hex(6)}"
+          runner.tags = ["runner-for-#{imported_project.name}"]
+          runner.executor = :docker
+          runner.project = imported_project
+        end
       end
 
       before do
@@ -41,7 +42,7 @@ module QA
         runner.remove_via_api!
       end
 
-      it 'publishes a module',
+      it 'publishes a module', :blocking,
         testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/371583' do
         terraform_module_yaml = ERB.new(
           read_fixture('package_managers/terraform', 'module_upload.yaml.erb')

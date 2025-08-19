@@ -22,7 +22,7 @@ RSpec.describe Ci::RunnerManager, feature_category: :fleet_visibility, type: :mo
     it { is_expected.to validate_presence_of(:system_xid) }
     it { is_expected.to validate_length_of(:system_xid).is_at_most(64) }
     it { is_expected.to validate_presence_of(:runner_type).on(:create) }
-    it { is_expected.to validate_presence_of(:organization_id).on([:create, :update]) }
+    it { is_expected.to validate_presence_of(:sharding_key_id).on(:create) }
     it { is_expected.to validate_length_of(:version).is_at_most(2048) }
     it { is_expected.to validate_length_of(:revision).is_at_most(255) }
     it { is_expected.to validate_length_of(:platform).is_at_most(255) }
@@ -34,15 +34,15 @@ RSpec.describe Ci::RunnerManager, feature_category: :fleet_visibility, type: :mo
 
       it { expect(runner_manager).to be_valid }
 
-      context 'when organization_id is present' do
+      context 'when sharding_key_id is present' do
         let(:runner_manager) do
-          build(:ci_runner_machine, runner: build(:ci_runner, organization_id: non_existing_record_id))
+          build(:ci_runner_machine, runner: build(:ci_runner, sharding_key_id: non_existing_record_id))
         end
 
         it 'is invalid' do
           expect(runner_manager).to be_invalid
           expect(runner_manager.errors.full_messages).to contain_exactly(
-            'Runner manager cannot have organization_id assigned')
+            'Runner manager cannot have sharding_key_id assigned')
         end
       end
     end
@@ -63,19 +63,57 @@ RSpec.describe Ci::RunnerManager, feature_category: :fleet_visibility, type: :mo
       end
     end
 
-    context 'when runner has runtime features' do
-      it 'is valid' do
-        runner_manager = build(:ci_runner_machine, runtime_features: { cancelable: true })
+    describe 'shading_key_id validations' do
+      let(:runner_manager) { build(:ci_runner_machine, runner: runner) }
 
-        expect(runner_manager).to be_valid
+      context 'with instance runner' do
+        let(:runner) { build(:ci_runner, :instance) }
+
+        it { expect(runner).to be_valid }
+
+        context 'when sharding_key_id is not present' do
+          before do
+            runner.sharding_key_id = nil
+            runner_manager.sharding_key_id = nil
+          end
+
+          it { expect(runner_manager).to be_valid }
+        end
       end
-    end
 
-    context 'when runner has an runtime features' do
-      it 'is invalid' do
-        runner_manager = build(:ci_runner_machine, runtime_features: { cancelable: 1 })
+      context 'with group runner' do
+        let(:runner) { build(:ci_runner, :group, groups: [group]) }
 
-        expect(runner_manager).not_to be_valid
+        it { expect(runner_manager).to be_valid }
+
+        context 'when sharding_key_id is not present' do
+          before do
+            runner.sharding_key_id = nil
+            runner_manager.sharding_key_id = nil
+          end
+
+          it 'adds error to model', :aggregate_failures do
+            expect(runner_manager).not_to be_valid
+            expect(runner_manager.errors[:sharding_key_id]).to contain_exactly("can't be blank")
+          end
+        end
+      end
+
+      context 'with project runner' do
+        let(:runner) { build(:ci_runner, :project, projects: [project]) }
+
+        it { expect(runner).to be_valid }
+
+        context 'when sharding_key_id is not present' do
+          before do
+            runner.sharding_key_id = nil
+          end
+
+          it 'adds error to model', :aggregate_failures do
+            expect(runner_manager).not_to be_valid
+            expect(runner_manager.errors[:sharding_key_id]).to contain_exactly("can't be blank")
+          end
+        end
       end
     end
   end
@@ -147,27 +185,6 @@ RSpec.describe Ci::RunnerManager, feature_category: :fleet_visibility, type: :mo
     include_examples 'runner with status scope'
   end
 
-  describe '.ip_address_exists?' do
-    let(:existing_ip_address) { '127.0.0.1' }
-    let(:ip_address_to_find) { existing_ip_address }
-
-    subject { described_class.ip_address_exists?(ip_address_to_find) }
-
-    before do
-      create(:ci_runner_machine, ip_address: existing_ip_address)
-    end
-
-    context 'when the ip address exists' do
-      it { is_expected.to be(true) }
-    end
-
-    context 'when the ip address does not exist' do
-      let(:ip_address_to_find) { '10.0.0.1' }
-
-      it { is_expected.to be(false) }
-    end
-  end
-
   describe '.available_statuses' do
     subject { described_class.available_statuses }
 
@@ -195,12 +212,6 @@ RSpec.describe Ci::RunnerManager, feature_category: :fleet_visibility, type: :mo
 
     context 'with single runner' do
       let(:runner_arg) { runner_a }
-
-      it { is_expected.to contain_exactly(runner_manager_a1, runner_manager_a2) }
-    end
-
-    context 'with numeric id for single runner' do
-      let(:runner_arg) { runner_a.id }
 
       it { is_expected.to contain_exactly(runner_manager_a1, runner_manager_a2) }
     end
@@ -424,60 +435,41 @@ RSpec.describe Ci::RunnerManager, feature_category: :fleet_visibility, type: :mo
     end
   end
 
-  describe '#status', :freeze_time, :clean_gitlab_redis_cache do
-    let(:runner_manager) { build(:ci_runner_machine, *Array.wrap(traits)) }
+  describe '#status', :freeze_time do
+    subject { runner_manager.status }
 
-    subject(:status) { runner_manager.status }
+    context 'if never connected' do
+      let(:runner_manager) { build(:ci_runner_machine, :unregistered, :stale) }
 
-    context 'if unregistered' do
-      let(:traits) { :unregistered }
-
-      it { is_expected.to eq(:never_contacted) }
-
-      context 'if stale' do
-        let(:traits) { %i[unregistered stale] }
-
-        it { is_expected.to eq(:stale) }
-      end
+      it { is_expected.to eq(:stale) }
 
       context 'if created recently' do
-        let(:traits) { %i[unregistered online] }
+        let(:runner_manager) { build(:ci_runner_machine, :unregistered, :created_within_stale_deadline) }
 
-        it { is_expected.to eq(:offline) }
-
-        context "when cache contains 'finished' creation_state" do
-          before do
-            Gitlab::Redis::Cache.with do |redis|
-              cache_key = runner_manager.send(:cache_attribute_key)
-              redis.set(cache_key, Gitlab::Json.dump(creation_state: :finished))
-            end
-          end
-
-          it { is_expected.to eq(:online) }
-        end
+        it { is_expected.to eq(:never_contacted) }
       end
     end
 
     context 'if contacted just now' do
-      let(:traits) { :online }
+      let(:runner_manager) { build(:ci_runner_machine, :online) }
 
       it { is_expected.to eq(:online) }
     end
 
     context 'if almost offline' do
-      let(:traits) { :almost_offline }
+      let(:runner_manager) { build(:ci_runner_machine, :almost_offline) }
 
       it { is_expected.to eq(:online) }
     end
 
     context 'if contacted recently' do
-      let(:traits) { :offline }
+      let(:runner_manager) { build(:ci_runner_machine, :offline) }
 
       it { is_expected.to eq(:offline) }
     end
 
-    context 'if stale' do
-      let(:traits) { :stale }
+    context 'if contacted long time ago' do
+      let(:runner_manager) { build(:ci_runner_machine, :stale) }
 
       it { is_expected.to eq(:stale) }
     end
@@ -491,7 +483,6 @@ RSpec.describe Ci::RunnerManager, feature_category: :fleet_visibility, type: :mo
         ip_address: '8.8.8.8',
         architecture: '18-bit',
         config: { gpus: "all" },
-        runtime_features: { cancelable: true },
         executor: executor,
         version: version
       }
@@ -501,7 +492,7 @@ RSpec.describe Ci::RunnerManager, feature_category: :fleet_visibility, type: :mo
       runner_manager.heartbeat(values)
     end
 
-    context 'when database was updated recently', :clean_gitlab_redis_cache do
+    context 'when database was updated recently' do
       before do
         runner_manager.contacted_at = Time.current
       end
@@ -655,7 +646,6 @@ RSpec.describe Ci::RunnerManager, feature_category: :fleet_visibility, type: :mo
                           .and change { runner_manager.reload.read_attribute(:architecture) }
                           .and change { runner_manager.reload.read_attribute(:config) }
                           .and change { runner_manager.reload.read_attribute(:executor_type) }
-                          .and change { runner_manager.reload.read_attribute(:runtime_features) }
     end
   end
 
@@ -676,17 +666,43 @@ RSpec.describe Ci::RunnerManager, feature_category: :fleet_visibility, type: :mo
     end
   end
 
-  describe '#supports_after_script_on_cancel?' do
-    let(:runner_manager) { build_stubbed(:ci_runner_machine) }
+  describe '#copy_runner_fields' do
+    let(:runner_manager) { build(:ci_runner_machine, runner: runner) }
 
-    subject { runner_manager.supports_after_script_on_cancel? }
+    before do
+      runner_manager.runner_type = nil
+      runner_manager.sharding_key_id = nil
+    end
 
-    it { is_expected.to be false }
+    shared_examples 'when sharding_key_id is not present' do
+      before do
+        runner_manager.save!
+      end
 
-    context 'when the feature is available' do
-      let(:runner_manager) { build_stubbed(:ci_runner_machine, :cancel_gracefully_feature) }
+      it 'sets runner_type and sharding_key_id from runner', :aggregate_failures do
+        expect(runner_manager.runner_type).to eq(runner.runner_type)
+        expect(runner_manager.sharding_key_id).to eq(runner.sharding_key_id)
+      end
+    end
 
-      it { is_expected.to be true }
+    context 'with instance runner' do
+      let(:runner) { build(:ci_runner, :instance) }
+
+      it { expect(runner).to be_valid }
+
+      it_behaves_like 'when sharding_key_id is not present'
+    end
+
+    context 'with group runner' do
+      let(:runner) { build(:ci_runner, :group, groups: [group]) }
+
+      it_behaves_like 'when sharding_key_id is not present'
+    end
+
+    context 'with project runner' do
+      let(:runner) { build(:ci_runner, :project, projects: [project]) }
+
+      it_behaves_like 'when sharding_key_id is not present'
     end
   end
 end

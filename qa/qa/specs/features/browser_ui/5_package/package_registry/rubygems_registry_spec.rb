@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Package', :object_storage, :external_api_calls, feature_category: :subscription_management,
+  RSpec.describe 'Package', :object_storage, :external_api_calls,
     feature_flag: { name: 'rubygem_packages', scope: :project } do
-    describe 'RubyGems Repository' do
+    describe 'RubyGems Repository', product_group: :package_registry do
       include Runtime::Fixtures
 
       let(:project) { create(:project, :private, name: 'rubygems-package-project') }
@@ -30,7 +30,7 @@ module QA
         Runtime::Feature.disable(:rubygem_packages, project: project)
       end
 
-      it 'publishes a Ruby gem', testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347649',
+      it 'publishes a Ruby gem', :blocking, testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347649',
         quarantine: {
           issue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/366099',
           type: :flaky

@@ -95,7 +95,4 @@ export const COMMANDS = {
   UNASSIGN: '/unassign',
   UNASSIGN_REVIEWER: '/unassign_reviewer',
   UNLABEL: '/unlabel',
-  ITERATION: '/iteration',
-  UNLINK: '/unlink',
-  STATUS: '/status',
 };

@@ -3,14 +3,15 @@ data_category: optional
 key_path: usage_activity_by_stage.plan.projects_jira_dvcs_cloud_active
 description: Distinct count of creator_id from projects with an active Jira Cloud
   DVCS integration.
-product_group: import
-product_categories:
-- integrations
+product_group: import_and_integrate
 value_type: number
 status: removed
 time_frame: all
 data_source: database
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate

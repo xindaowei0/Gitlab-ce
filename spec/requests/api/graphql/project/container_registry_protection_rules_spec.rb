@@ -12,11 +12,11 @@ RSpec.describe 'getting the containers protection rules linked to a project', :a
     graphql_query_for(
       :project,
       { full_path: project.full_path },
-      query_nodes(:containerProtectionRepositoryRules, of: 'ContainerProtectionRepositoryRule')
+      query_nodes(:containerRegistryProtectionRules, of: 'ContainerRegistryProtectionRule')
     )
   end
 
-  let(:protection_rules) { graphql_data_at(:project, :containerProtectionRepositoryRules, :nodes) }
+  let(:protection_rules) { graphql_data_at(:project, :containerRegistryProtectionRules, :nodes) }
 
   subject(:send_graqhql_query) { post_graphql(query, current_user: user) }
 
@@ -58,6 +58,22 @@ RSpec.describe 'getting the containers protection rules linked to a project', :a
     let_it_be(:user) { create(:user, developer_of: project) }
 
     before do
+      send_graqhql_query
+    end
+
+    it_behaves_like 'a working graphql query'
+
+    it 'returns no container protection rules' do
+      expect(protection_rules).to be_empty
+    end
+  end
+
+  context "when feature flag ':containers_protected_containers' disabled" do
+    let_it_be(:container_protection_rule) { create(:container_registry_protection_rule, project: project) }
+
+    before do
+      stub_feature_flags(container_registry_protected_containers: false)
+
       send_graqhql_query
     end
 

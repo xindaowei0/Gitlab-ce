@@ -28,9 +28,7 @@ class IssuableSidebarBasicEntity < Grape::Entity
     end
 
     expose :can_edit do |issuable|
-      subject = issuable.try(:incident_type_issue?) ? issuable : issuable.project
-
-      can?(current_user, :"admin_#{issuable.to_ability_name}", subject)
+      can?(current_user, :"admin_#{issuable.to_ability_name}", issuable.project)
     end
 
     expose :can_move do |issuable|

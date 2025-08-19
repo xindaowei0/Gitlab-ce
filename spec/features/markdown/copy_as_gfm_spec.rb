@@ -17,7 +17,6 @@ RSpec.describe 'Copy as GFM', :js, feature_category: :markdown do
       user = create(:user)
       @project.add_maintainer(user)
       sign_in(user)
-      allow(Gitlab::QueryLimiting::Transaction).to receive(:threshold).and_return(101)
       visit project_issue_path(@project, @feat.issue)
     end
 
@@ -834,11 +833,11 @@ RSpec.describe 'Copy as GFM', :js, feature_category: :markdown do
       context 'selecting multiple lines of text' do
         it 'copies as a code block with the correct language' do
           verify(
-            '.line[id="LC27"], .line[id="LC29"]',
+            '.line[id="LC27"], .line[id="LC28"]',
             <<~GFM
               ```json
                   "bio": null,
-                  "linkedin": "",
+                  "skype": "",
               ```
             GFM
           )

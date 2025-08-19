@@ -1,8 +1,14 @@
 # -- DON'T MANUALLY EDIT --
 # Contains the list of integer IDs which were converted to bigint for new installations in
 # https://gitlab.com/gitlab-org/gitlab/-/issues/438124, but they are still integers for existing instances.
-# On cleanup_conversion_of_integer_to_bigint those integer IDs will be removed automatically from here.
+# On initialize_conversion_of_integer_to_bigint those integer IDs will be removed automatically from here.
 ---
+abuse_reports:
+- assignee_id
+- id
+- reporter_id
+- resolved_by_id
+- user_id
 alert_management_alert_user_mentions:
 - mentioned_groups_ids
 - mentioned_projects_ids
@@ -141,6 +147,10 @@ ci_sources_pipelines:
 - id
 - project_id
 - source_project_id
+ci_trigger_requests:
+- commit_id
+- id
+- trigger_id
 ci_triggers:
 - id
 - owner_id
@@ -403,6 +413,9 @@ merge_request_diff_commits:
 - merge_request_diff_id
 merge_request_diff_files:
 - merge_request_diff_id
+merge_request_diffs:
+- id
+- merge_request_id
 merge_request_metrics:
 - latest_closed_by_id
 - merge_request_id
@@ -413,6 +426,17 @@ merge_request_user_mentions:
 - mentioned_projects_ids
 - mentioned_users_ids
 - merge_request_id
+merge_requests:
+- assignee_id
+- author_id
+- id
+- last_edited_by_id
+- latest_merge_request_diff_id
+- merge_user_id
+- milestone_id
+- source_project_id
+- target_project_id
+- updated_by_id
 merge_requests_closing_issues:
 - id
 - issue_id

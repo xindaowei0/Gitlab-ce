@@ -11,7 +11,7 @@ module Resolvers
       required: false,
       default_value: false,
       description: 'Include also projects from parent group.',
-      experiment: { milestone: '17.2' }
+      alpha: { milestone: '17.2' }
 
     argument :include_archived, GraphQL::Types::Boolean,
       required: false,
@@ -45,14 +45,6 @@ module Resolvers
     argument :with_merge_requests_enabled, GraphQL::Types::Boolean,
       required: false,
       description: "Return only projects with merge requests enabled."
-
-    argument :with_namespace_domain_pages, GraphQL::Types::Boolean,
-      required: false,
-      description: "Return only projects that use the namespace domain for pages projects."
-
-    argument :archived_only, GraphQL::Types::Boolean,
-      required: false,
-      description: "Return only archived projects."
 
     type Types::ProjectType, null: true
 
@@ -91,9 +83,7 @@ module Resolvers
         search: args[:search],
         ids: parse_gids(args[:ids]),
         with_issues_enabled: args[:with_issues_enabled],
-        with_merge_requests_enabled: args[:with_merge_requests_enabled],
-        with_namespace_domain_pages: args[:with_namespace_domain_pages],
-        archived_only: args[:archived_only]
+        with_merge_requests_enabled: args[:with_merge_requests_enabled]
       }
     end
 

@@ -17,11 +17,7 @@ module Projects
                          .from_and_to_forks(@project)
 
       merge_requests.find_each do |mr|
-        ::MergeRequests::CloseService.new(
-          project: @project,
-          current_user: @current_user,
-          params: { skip_authorization: true }
-        ).execute(mr)
+        ::MergeRequests::CloseService.new(project: @project, current_user: @current_user).execute(mr)
         log_info(message: "UnlinkForkService: Closed merge request", merge_request_id: mr.id)
       end
 
@@ -50,7 +46,7 @@ module Projects
       end
       # rubocop: enable Cop/InBatches
 
-      ProjectCacheWorker.perform_async(project.id, [], %w[repository_size]) if refresh_statistics
+      ProjectCacheWorker.perform_async(project.id, [], [:repository_size]) if refresh_statistics
 
       # When the project getting out of the network is a node with parent
       # and children, both the parent and the node needs a cache refresh.

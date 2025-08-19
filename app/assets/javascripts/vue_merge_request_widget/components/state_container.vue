@@ -1,5 +1,5 @@
 <script>
-import { GlButton, GlTooltipDirective, GlAnimatedChevronLgDownUpIcon } from '@gitlab/ui';
+import { GlButton, GlTooltipDirective } from '@gitlab/ui';
 import { __ } from '~/locale';
 import { STATUS_CLOSED, STATUS_MERGED } from '~/issues/constants';
 import StatusIcon from './mr_widget_status_icon.vue';
@@ -8,7 +8,6 @@ import Actions from './action_buttons.vue';
 export default {
   components: {
     GlButton,
-    GlAnimatedChevronLgDownUpIcon,
     StatusIcon,
     Actions,
   },
@@ -30,6 +29,11 @@ export default {
       type: Boolean,
       required: false,
       default: false,
+    },
+    mr: {
+      type: Object,
+      required: false,
+      default: null,
     },
     isLoading: {
       type: Boolean,
@@ -59,8 +63,8 @@ export default {
   },
   computed: {
     wrapperClasses() {
-      if (this.status === STATUS_MERGED) return 'gl-bg-feedback-info widget-merge-status';
-      if (this.status === STATUS_CLOSED) return 'gl-bg-feedback-danger widget-merge-status';
+      if (this.status === STATUS_MERGED) return 'gl-bg-blue-50';
+      if (this.status === STATUS_CLOSED) return 'gl-bg-red-50';
       return null;
     },
     hasActionsSlot() {
@@ -114,21 +118,19 @@ export default {
         <div
           v-if="isCollapsible"
           :class="{ 'md:gl-hidden': !collapseOnDesktop }"
-          class="gl-border-l gl-ml-3 gl-h-6 gl-border-l-section gl-pl-3"
+          class="gl-ml-3 gl-h-6 gl-border-l-1 gl-border-gray-100 gl-pl-3 gl-border-l-solid"
         >
           <gl-button
             v-gl-tooltip
             :title="collapsed ? expandDetailsTooltip : collapseDetailsTooltip"
             :aria-label="collapsed ? expandDetailsTooltip : collapseDetailsTooltip"
-            :aria-expanded="collapsed ? 'false' : 'true'"
+            :icon="collapsed ? 'chevron-down' : 'chevron-up'"
             category="tertiary"
             size="small"
-            class="btn-icon"
+            class="gl-align-top"
             data-testid="widget-toggle"
             @click="() => $emit('toggle')"
-          >
-            <gl-animated-chevron-lg-down-up-icon :is-on="!collapsed" />
-          </gl-button>
+          />
         </div>
       </div>
     </template>

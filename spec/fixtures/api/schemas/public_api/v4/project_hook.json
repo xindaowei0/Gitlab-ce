@@ -117,16 +117,10 @@
     "releases_events": {
       "type": "boolean"
     },
-    "milestone_events": {
-      "type": "boolean"
-    },
     "emoji_events": {
       "type": "boolean"
     },
     "resource_access_token_events": {
-      "type": "boolean"
-    },
-    "vulnerability_events": {
       "type": "boolean"
     },
     "alert_status": {

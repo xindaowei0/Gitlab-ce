@@ -1,13 +1,13 @@
 .gitlab-tabs {
-  @apply gl-bg-subtle;
-  @apply gl-border;
+  background: $gray-10;
+  border: 1px solid $border-color;
   flex-wrap: nowrap;
 
   li {
     width: 50%;
 
     &:not(:last-child) {
-      @apply gl-border-r;
+      border-right: 1px solid $border-color;
     }
 
     &.active {
@@ -22,7 +22,7 @@
 }
 
 .gitlab-tab-content {
-  @apply gl-border;
+  border: 1px solid $border-color;
   border-top: 0;
   margin-bottom: $gl-padding;
 

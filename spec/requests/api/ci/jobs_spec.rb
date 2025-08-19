@@ -9,23 +9,20 @@ RSpec.describe API::Ci::Jobs, feature_category: :continuous_integration do
   using RSpec::Parameterized::TableSyntax
   include HttpIOHelpers
 
-  let_it_be(:namespace) { create(:namespace) }
-
   let_it_be(:project, reload: true) do
-    create(:project, :repository, namespace: namespace, public_builds: false)
+    create(:project, :repository, public_builds: false)
   end
 
   let_it_be(:pipeline, reload: true) do
     create(:ci_pipeline, project: project, sha: project.commit.id, ref: project.default_branch)
   end
 
-  let_it_be(:user) { create(:user) }
+  let(:user) { create(:user) }
   let(:api_user) { user }
-  let(:maintainer) { create(:project_member, :maintainer, project: project).user }
   let(:reporter) { create(:project_member, :reporter, project: project).user }
   let(:guest) { create(:project_member, :guest, project: project).user }
 
-  let_it_be(:running_job) do
+  let(:running_job) do
     create(
       :ci_build,
       :running,
@@ -36,18 +33,7 @@ RSpec.describe API::Ci::Jobs, feature_category: :continuous_integration do
     )
   end
 
-  let_it_be(:canceling_job) do
-    create(
-      :ci_build,
-      :canceling,
-      project: project,
-      user: user,
-      pipeline: pipeline,
-      artifacts_expire_at: 1.day.since
-    )
-  end
-
-  let_it_be_with_reload(:job) do
+  let!(:job) do
     create(:ci_build, :success, :tags, pipeline: pipeline, artifacts_expire_at: 1.day.since)
   end
 
@@ -155,20 +141,6 @@ RSpec.describe API::Ci::Jobs, feature_category: :continuous_integration do
         expect { perform_request }.not_to exceed_query_limit(control)
       end
 
-      context 'authentication via primary', :skip_before_request do
-        it 'targets the primary' do
-          expect(Gitlab::Database::LoadBalancing::SessionMap)
-            .to receive(:with_sessions).with([::ApplicationRecord, ::Ci::ApplicationRecord]).and_call_original
-
-          expect_next_instance_of(Gitlab::Database::LoadBalancing::ScopedSessions) do |session|
-            expect(session).to receive(:use_primary).and_call_original
-          end
-
-          perform_request
-          expect(response).to be_successful
-        end
-      end
-
       it_behaves_like 'returns common pipeline data' do
         let(:jobx) { running_job }
       end
@@ -269,27 +241,21 @@ RSpec.describe API::Ci::Jobs, feature_category: :continuous_integration do
       ]
     end
 
+    before_all do
+      project.update!(group: group)
+    end
+
     let(:headers) { { API::Ci::Helpers::Runner::JOB_TOKEN_HEADER => job.token } }
     let(:job) { create(:ci_build, :artifacts, pipeline: pipeline, user: api_user, status: job_status) }
     let(:job_status) { 'running' }
     let(:params) { {} }
 
-    before_all do
-      project.update!(group: group)
-    end
-
     subject do
       get api('/job/allowed_agents'), headers: headers, params: params
     end
 
-    before do |example|
-      allow(::Feature::Kas).to receive(:server_feature_flags_for_http_response).and_return(
-        { 'feature_flag_a' => 'true', 'feature_flag_b' => 'false' }
-      )
-
-      unless example.metadata[:skip_before_request]
-        subject
-      end
+    before do
+      subject
     end
 
     context 'when token is valid and user is authorized' do
@@ -303,7 +269,7 @@ RSpec.describe API::Ci::Jobs, feature_category: :continuous_integration do
           expect(json_response.dig('project', 'groups')).to match_array([{ 'id' => group.id }])
           expect(json_response.dig('user', 'id')).to eq(api_user.id)
           expect(json_response.dig('user', 'username')).to eq(api_user.username)
-          expect(json_response.dig('user', 'roles_in_project')).to match_array %w[guest planner reporter developer]
+          expect(json_response.dig('user', 'roles_in_project')).to match_array %w[guest reporter developer]
           expect(json_response).not_to include('environment')
         end
 
@@ -317,10 +283,6 @@ RSpec.describe API::Ci::Jobs, feature_category: :continuous_integration do
           end
 
           expect(json_response['allowed_agents']).to match_array expected_allowed_agents
-        end
-
-        it 'returns feature flags in response header' do
-          expect(response.headers.to_h).to include({ 'Gitlab-Feature-Flag' => 'feature_flag_a=true, feature_flag_b=false' })
         end
       end
 
@@ -339,27 +301,9 @@ RSpec.describe API::Ci::Jobs, feature_category: :continuous_integration do
 
           expect(json_response['allowed_agents']).to match_array(expected_allowed_agents)
         end
-
-        it 'returns feature flags in response header' do
-          expect(response.headers.to_h).to include({ 'Gitlab-Feature-Flag' => 'feature_flag_a=true, feature_flag_b=false' })
-        end
       end
 
       it_behaves_like 'valid allowed_agents request'
-
-      context 'authentication via primary', :skip_before_request do
-        it 'targets the primary' do
-          expect(Gitlab::Database::LoadBalancing::SessionMap)
-            .to receive(:with_sessions).with([::ApplicationRecord, ::Ci::ApplicationRecord]).and_call_original
-
-          expect_next_instance_of(Gitlab::Database::LoadBalancing::ScopedSessions) do |session|
-            expect(session).to receive(:use_primary).and_call_original
-          end
-
-          subject
-          expect(response).to be_successful
-        end
-      end
 
       context 'when deployment' do
         let(:job) { create(:ci_build, :artifacts, :with_deployment, environment: 'production', pipeline: pipeline, user: api_user, status: job_status) }
@@ -447,7 +391,7 @@ RSpec.describe API::Ci::Jobs, feature_category: :continuous_integration do
       it 'returns project jobs' do
         expect(response).to have_gitlab_http_status(:ok)
         expect(response).to include_limited_pagination_headers
-        expect(json_response.pluck("id")).to match_array([running_job.id, job.id, canceling_job.id])
+        expect(json_response).to be_an Array
       end
 
       it 'returns correct values' do
@@ -506,7 +450,7 @@ RSpec.describe API::Ci::Jobs, feature_category: :continuous_integration do
 
         it do
           expect(response).to have_gitlab_http_status(:ok)
-          expect(json_response).to be_empty
+          expect(json_response).to be_an Array
         end
       end
 
@@ -515,7 +459,7 @@ RSpec.describe API::Ci::Jobs, feature_category: :continuous_integration do
 
         it do
           expect(response).to have_gitlab_http_status(:ok)
-          expect(json_response.pluck("id")).to match_array([running_job.id])
+          expect(json_response).to be_an Array
         end
       end
 
@@ -526,8 +470,10 @@ RSpec.describe API::Ci::Jobs, feature_category: :continuous_integration do
       end
 
       it_behaves_like 'an endpoint with keyset pagination' do
-        let(:first_record) { job }
-        let(:second_record) { canceling_job }
+        let_it_be(:another_build) { create(:ci_build, :success, :tags, project: project, pipeline: pipeline) }
+
+        let(:first_record) { project.builds.last }
+        let(:second_record) { project.builds.first }
         let(:api_call) { api("/projects/#{project.id}/jobs", user) }
       end
     end
@@ -553,21 +499,19 @@ RSpec.describe API::Ci::Jobs, feature_category: :continuous_integration do
     def go
       get api("/projects/#{project.id}/jobs", api_user), params: query
     end
-
-    it_behaves_like 'enforcing job token policies', :read_jobs do
-      let(:request) do
-        get api("/projects/#{project.id}/jobs"), params: { job_token: target_job.token }
-      end
-    end
   end
 
   describe 'GET /projects/:id/jobs offset pagination' do
+    before do
+      running_job
+    end
+
     it 'returns one record for the first page' do
       get api("/projects/#{project.id}/jobs", api_user), params: { per_page: 1 }
 
       expect(response).to have_gitlab_http_status(:ok)
       expect(json_response.size).to eq(1)
-      expect(json_response.first['id']).to eq(job.id)
+      expect(json_response.first['id']).to eq(running_job.id)
     end
 
     it 'returns second record when passed in offset and per_page params' do
@@ -575,17 +519,21 @@ RSpec.describe API::Ci::Jobs, feature_category: :continuous_integration do
 
       expect(response).to have_gitlab_http_status(:ok)
       expect(json_response.size).to eq(1)
-      expect(json_response.first['id']).to eq(canceling_job.id)
+      expect(json_response.first['id']).to eq(job.id)
     end
   end
 
   describe 'GET /projects/:id/jobs keyset pagination' do
+    before do
+      running_job
+    end
+
     it 'returns first page with cursor to next page' do
-      get api("/projects/#{project.id}/jobs", api_user), params: { pagination: 'keyset', per_page: 2 }
+      get api("/projects/#{project.id}/jobs", api_user), params: { pagination: 'keyset', per_page: 1 }
 
       expect(response).to have_gitlab_http_status(:ok)
-      expect(json_response.size).to eq(2)
-      expect(json_response.first['id']).to eq(job.id)
+      expect(json_response.size).to eq(1)
+      expect(json_response.first['id']).to eq(running_job.id)
       expect(response.headers["Link"]).to include("cursor")
       next_cursor = response.headers["Link"].match("(?<cursor_data>cursor=.*?)&")["cursor_data"]
 
@@ -594,7 +542,7 @@ RSpec.describe API::Ci::Jobs, feature_category: :continuous_integration do
       expect(response).to have_gitlab_http_status(:ok)
       json_response = Gitlab::Json.parse(response.body)
       expect(json_response.size).to eq(1)
-      expect(json_response.first['id']).to eq(running_job.id)
+      expect(json_response.first['id']).to eq(job.id)
       expect(response.headers).not_to include("Link")
     end
 
@@ -854,15 +802,14 @@ RSpec.describe API::Ci::Jobs, feature_category: :continuous_integration do
 
   describe 'POST /projects/:id/jobs/:job_id/cancel' do
     before do
-      post api("/projects/#{project.id}/jobs/#{running_job.id}/cancel", api_user)
+      post api("/projects/#{project.id}/jobs/#{job.id}/cancel", api_user)
     end
 
     context 'authorized user' do
       context 'user with :cancel_build permission' do
-        it 'cancels running job' do
+        it 'cancels running or pending job' do
           expect(response).to have_gitlab_http_status(:created)
-          json_response = Gitlab::Json.parse(response.body)
-          expect(json_response['status']).to eq('canceled')
+          expect(project.builds.first.status).to eq('success')
         end
       end
 
@@ -884,35 +831,11 @@ RSpec.describe API::Ci::Jobs, feature_category: :continuous_integration do
     end
   end
 
-  describe "POST /projects/:id/jobs/:job_id/cancel?force" do
-    where(:test_job, :test_user, :force, :expected_job_status, :expected_http_status) do
-      ref(:job)           | ref(:user)       | false | 'success'   | :created
-      ref(:running_job)   | ref(:user)       | false | 'canceled'  | :created
-      ref(:canceling_job) | ref(:user)       | false | 'canceling' | :created
-      ref(:job)           | ref(:user)       | true  | 'success'   | :forbidden
-      ref(:running_job)   | ref(:user)       | true  | 'running'   | :forbidden
-      ref(:running_job)   | ref(:maintainer) | true  | 'running'   | :created # Force cancel does not default to regular cancel
-      ref(:canceling_job) | ref(:user)       | true  | 'canceling' | :forbidden
-      ref(:canceling_job) | ref(:maintainer) | true  | 'canceled'  | :created
-    end
-
-    with_them do
-      before do
-        post api("/projects/#{project.id}/jobs/#{test_job.id}/cancel?force=#{force}", test_user)
-      end
-
-      it "responds as expected" do
-        expect(response).to have_gitlab_http_status(expected_http_status)
-
-        if expected_http_status == :created
-          json_response = Gitlab::Json.parse(response.body)
-          expect(json_response['status']).to eq(expected_job_status)
-        end
-      end
-    end
-  end
-
   describe 'POST /projects/:id/jobs/:job_id/retry' do
+    let_it_be(:namespace) { create(:namespace) }
+    let_it_be(:project) { create(:project, :repository, namespace: namespace, public_builds: false) }
+    let_it_be(:pipeline) { create(:ci_pipeline, project: project, sha: project.commit.id, ref: project.default_branch) }
+
     let!(:job) { create(:ci_build, :canceled, pipeline: pipeline) }
 
     def call_retry_job
@@ -929,7 +852,7 @@ RSpec.describe API::Ci::Jobs, feature_category: :continuous_integration do
         context 'when the job is a build' do
           it 'retries non-running job' do
             expect(response).to have_gitlab_http_status(:created)
-            expect(job.reload.status).to eq('canceled')
+            expect(project.builds.first.status).to eq('canceled')
             expect(json_response['status']).to eq('pending')
           end
         end
@@ -965,7 +888,7 @@ RSpec.describe API::Ci::Jobs, feature_category: :continuous_integration do
         context 'user with :update_build permission' do
           it 'retries non-running job' do
             expect(response).to have_gitlab_http_status(:created)
-            expect(job.reload.status).to eq('canceled')
+            expect(project.builds.first.status).to eq('canceled')
             expect(json_response['status']).to eq('pending')
           end
         end
@@ -1023,7 +946,7 @@ RSpec.describe API::Ci::Jobs, feature_category: :continuous_integration do
             call_retry_job
 
             expect(response).to have_gitlab_http_status(:forbidden)
-            expect(job.reload.status).to eq('canceled')
+            expect(project.builds.first.status).to eq('canceled')
             expect(json_response['status']).to be_nil
           end
         end
@@ -1118,7 +1041,6 @@ RSpec.describe API::Ci::Jobs, feature_category: :continuous_integration do
     let(:params) { {} }
 
     before do
-      project.update!(ci_pipeline_variables_minimum_override_role: :developer)
       post api("/projects/#{project.id}/jobs/#{job.id}/play", api_user), params: params
     end
 

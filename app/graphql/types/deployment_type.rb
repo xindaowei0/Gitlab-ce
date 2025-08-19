@@ -52,13 +52,12 @@ module Types
       description: 'Status of the deployment.'
 
     field :commit,
-      Types::Repositories::CommitType,
+      Types::CommitType,
       description: 'Commit details of the deployment.',
       calls_gitaly: true
 
     field :job,
       Types::Ci::JobType,
-      authorize: :read_build,
       description: 'Pipeline job of the deployment.'
 
     field :triggerer,

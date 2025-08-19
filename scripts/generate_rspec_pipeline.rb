@@ -10,7 +10,7 @@ require_relative '../tooling/quality/test_level'
 
 # Class to generate RSpec test child pipeline with dynamically parallelized jobs.
 class GenerateRspecPipeline
-  SKIP_PIPELINE_YML_FILE = ".gitlab/ci/overrides/skip.yml"
+  SKIP_PIPELINE_YML_FILE = ".gitlab/ci/_skip.yml"
   TEST_LEVELS = %i[migration background_migration unit integration system].freeze
   MAX_NODES_COUNT = 50 # Maximum parallelization allowed by GitLab
 
@@ -104,7 +104,7 @@ class GenerateRspecPipeline
   def rspec_files_per_test_level
     @rspec_files_per_test_level ||= begin
       all_remaining_rspec_files = all_rspec_files.dup
-      TEST_LEVELS.each_with_object(Hash.new { |h, k| h[k] = {} }) do |test_level, memo|
+      TEST_LEVELS.each_with_object(Hash.new { |h, k| h[k] = {} }) do |test_level, memo| # rubocop:disable Rails/IndexWith
         memo[test_level][:files] = all_remaining_rspec_files
           .grep(test_level_service.regexp(test_level, true))
           .tap { |files| files.each { |file| all_remaining_rspec_files.delete(file) } }

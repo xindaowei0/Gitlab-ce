@@ -19,10 +19,9 @@ export function isExpanded(sectionArg) {
 export function expandSection(sectionArg) {
   const $section = $(sectionArg);
   const title = $section.find('.js-settings-toggle-trigger-only').text();
-  const chevron = $section.find('.js-settings-icon');
 
   $section
-    .find('.js-settings-toggle:not(.js-settings-toggle-trigger-only) .gl-sr-only')
+    .find('.js-settings-toggle:not(.js-settings-toggle-trigger-only) .gl-button-text')
     .text(__('Collapse'));
   $section
     .find('.js-settings-toggle:not(.js-settings-toggle-trigger-only)')
@@ -33,20 +32,18 @@ export function expandSection(sectionArg) {
       .addClass('animating')
       .one('animationend.animateSection', () => $section.removeClass('animating'));
   }
-  chevron.addClass('gl-animated-icon-on').removeClass('gl-animated-icon-off');
 
   InternalEvents.trackEvent('click_expand_panel_on_settings', {
-    label: $section.find('[data-settings-block-title]').text(),
+    label: $section.find('.settings-title').text(),
   });
 }
 
 export function closeSection(sectionArg) {
   const $section = $(sectionArg);
   const title = $section.find('.js-settings-toggle-trigger-only').text();
-  const chevron = $section.find('.js-settings-icon');
 
   $section
-    .find('.js-settings-toggle:not(.js-settings-toggle-trigger-only) .gl-sr-only')
+    .find('.js-settings-toggle:not(.js-settings-toggle-trigger-only) .gl-button-text')
     .text(__('Expand'));
   $section
     .find('.js-settings-toggle:not(.js-settings-toggle-trigger-only)')
@@ -58,27 +55,14 @@ export function closeSection(sectionArg) {
       .addClass('animating')
       .one('animationend.animateSection', () => $section.removeClass('animating'));
   }
-  chevron.addClass('gl-animated-icon-off').removeClass('gl-animated-icon-on');
 }
 
 export function toggleSection($section) {
   $section.removeClass('no-animate');
   if (isExpanded($section)) {
     closeSection($section);
-
-    // If ID set, remove URL
-    if ($section.attr('id')) {
-      // eslint-disable-next-line no-restricted-globals
-      history.pushState('', document.title, window.location.pathname + window.location.search);
-    }
   } else {
     expandSection($section);
-
-    // If ID set, add to URL
-    if ($section.attr('id')) {
-      // eslint-disable-next-line no-restricted-globals
-      location.hash = $section.attr('id');
-    }
   }
 }
 

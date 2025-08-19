@@ -1,15 +1,14 @@
 import { shallowMount } from '@vue/test-utils';
 import Vue, { nextTick } from 'vue';
-import { PiniaVuePlugin } from 'pinia';
-import { createTestingPinia } from '@pinia/testing';
+// eslint-disable-next-line no-restricted-imports
+import Vuex from 'vuex';
 import { setHTMLFixture, resetHTMLFixture } from 'helpers/fixtures';
 import createEventHub from '~/helpers/event_hub_factory';
 import * as utils from '~/lib/utils/common_utils';
 import discussionNavigation from '~/notes/mixins/discussion_navigation';
-import { globalAccessorPlugin } from '~/pinia/plugins';
-import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
-import { useNotes } from '~/notes/store/legacy_notes';
+import notesModule from '~/notes/stores/modules';
 
+let scrollToFile;
 const discussion = (id, index) => ({
   id,
   resolvable: index % 2 === 0, // discussions 'b' and 'd' are not resolvable
@@ -28,11 +27,12 @@ const createComponent = () => ({
   },
 });
 
-Vue.use(PiniaVuePlugin);
-
 describe('Discussion navigation mixin', () => {
+  Vue.use(Vuex);
+
   let wrapper;
-  let pinia;
+  let store;
+  let expandDiscussion;
 
   const findDiscussionEl = (id) => document.querySelector(`div[data-discussion-id="${id}"]`);
 
@@ -53,11 +53,25 @@ describe('Discussion navigation mixin', () => {
       </div>`,
     );
 
-    pinia = createTestingPinia({ plugins: [globalAccessorPlugin] });
-    useLegacyDiffs();
-    useNotes().discussions = createDiscussions();
-    useNotes().setCurrentDiscussionId.mockReturnValue();
-    wrapper = shallowMount(createComponent(), { pinia });
+    expandDiscussion = jest.fn();
+    scrollToFile = jest.fn();
+    const { actions, ...notesRest } = notesModule();
+    store = new Vuex.Store({
+      modules: {
+        notes: {
+          ...notesRest,
+          actions: { ...actions, expandDiscussion },
+        },
+        diffs: {
+          namespaced: true,
+          actions: { scrollToFile, disableVirtualScroller: () => {} },
+          state: { diffFiles: [] },
+        },
+      },
+    });
+    store.state.notes.discussions = createDiscussions();
+
+    wrapper = shallowMount(createComponent(), { store });
   });
 
   afterEach(() => {
@@ -72,16 +86,19 @@ describe('Discussion navigation mixin', () => {
 
       ({ vm } = wrapper);
 
+      jest.spyOn(store, 'dispatch');
       jest.spyOn(vm, 'jumpToNextDiscussion');
     });
 
     it('triggers the setCurrentDiscussionId action with null as the value', () => {
       vm.jumpToFirstUnresolvedDiscussion();
 
-      expect(useNotes().setCurrentDiscussionId).toHaveBeenCalledWith(null);
+      expect(store.dispatch).toHaveBeenCalledWith('setCurrentDiscussionId', null);
     });
 
     it('triggers the jumpToNextDiscussion action when the previous store action succeeds', async () => {
+      store.dispatch.mockResolvedValue();
+
       vm.jumpToFirstUnresolvedDiscussion();
 
       await nextTick();
@@ -134,7 +151,7 @@ describe('Discussion navigation mixin', () => {
           });
 
           it('expands discussion', () => {
-            expect(useNotes().expandDiscussion).toHaveBeenCalledWith({
+            expect(expandDiscussion).toHaveBeenCalledWith(expect.any(Object), {
               discussionId: expectedId,
             });
           });

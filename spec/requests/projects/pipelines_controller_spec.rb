@@ -30,13 +30,11 @@ RSpec.describe Projects::PipelinesController, feature_category: :continuous_inte
       end
 
       create_pipelines
-      manual_pipeline = create(:ci_pipeline, project: project, status: :success)
-      manual_stage = create(:ci_stage, name: 'manual', status: 'skipped', pipeline: manual_pipeline)
-      create(:ci_build, :manual, stage: manual_stage)
 
-      expect { get_pipelines_index }.to issue_same_number_of_queries_as(control)
+      # There appears to be one extra query for Pipelines#has_warnings? for some reason
+      expect { get_pipelines_index }.not_to exceed_all_query_limit(control).with_threshold(1)
       expect(response).to have_gitlab_http_status(:ok)
-      expect(json_response['pipelines'].count).to eq(12)
+      expect(json_response['pipelines'].count).to eq(11)
     end
 
     def create_pipelines
@@ -77,14 +75,57 @@ RSpec.describe Projects::PipelinesController, feature_category: :continuous_inte
       expect(response).to have_gitlab_http_status(:ok)
     end
 
-    it 'does not set Last-Modified' do
-      create(:ci_build, :retried, :failed, pipeline: pipeline, stage: 'build')
+    context 'when pipeline_stage_set_last_modified is disabled' do
+      before do
+        stub_feature_flags(pipeline_stage_set_last_modified: false)
+      end
 
-      request_build_stage
+      it 'does not set Last-Modified' do
+        create(:ci_build, :retried, :failed, pipeline: pipeline, stage: 'build')
 
-      expect(response).to have_gitlab_http_status(:ok)
-      expect(response.headers['Last-Modified']).to be_nil
-      expect(response.headers['Cache-Control']).to eq('max-age=0, private, must-revalidate')
+        request_build_stage
+
+        expect(response).to have_gitlab_http_status(:ok)
+        expect(response.headers['Last-Modified']).to be_nil
+        expect(response.headers['Cache-Control']).to eq('max-age=0, private, must-revalidate')
+      end
+    end
+
+    context 'when pipeline_stage_set_last_modified is enabled' do
+      before do
+        stub_feature_flags(pipeline_stage_set_last_modified: true)
+        stage.statuses.update_all(updated_at: status_timestamp)
+      end
+
+      let(:last_modified) { DateTime.parse(response.headers['Last-Modified']).utc }
+      let(:cache_control) { response.headers['Cache-Control'] }
+      let(:expected_cache_control) { 'max-age=0, private, must-revalidate' }
+
+      context 'when status.updated_at is before stage.updated' do
+        let(:stage) { pipeline.stage('build') }
+        let(:status_timestamp) { stage.updated_at - 10.minutes }
+
+        it 'sets correct Last-Modified of stage.updated_at' do
+          request_build_stage
+
+          expect(response).to have_gitlab_http_status(:ok)
+          expect(last_modified).to be_within(1.second).of stage.updated_at
+          expect(cache_control).to eq(expected_cache_control)
+        end
+      end
+
+      context 'when status.updated_at is after stage.updated' do
+        let(:stage) { pipeline.stage('build') }
+        let(:status_timestamp) { stage.updated_at + 10.minutes }
+
+        it 'sets correct Last-Modified of max(status.updated_at)' do
+          request_build_stage
+
+          expect(response).to have_gitlab_http_status(:ok)
+          expect(last_modified).to be_within(1.second).of status_timestamp
+          expect(cache_control).to eq(expected_cache_control)
+        end
+      end
     end
 
     context 'with retried builds' do

@@ -82,10 +82,6 @@ module Integrations
       release.to_hook_data('create')
     end
 
-    def milestone_events_data
-      Gitlab::DataBuilder::Milestone.build_sample(project)
-    end
-
     def emoji_events_data
       no_data_error(s_('TestHooks|Ensure the project has notes.')) unless project.notes.any?
 
@@ -111,25 +107,13 @@ module Integrations
         expires_at: 2.days.from_now
       )
 
-      Gitlab::DataBuilder::ResourceAccessTokenPayload.build(resource_access_token, :expiring, project)
-    end
-
-    def vulnerability_events_data
-      vulnerability = project.vulnerabilities.limit(1).last
-
-      no_data_error(s_('TestHooks|Ensure the project has vulnerabilities.')) unless vulnerability.present?
-
-      Gitlab::DataBuilder::Vulnerability.build(vulnerability)
+      Gitlab::DataBuilder::ResourceAccessToken.build(resource_access_token, :expiring, project)
     end
 
     def current_user_events_data
       {
         current_user: current_user
       }
-    end
-
-    def project_events_data
-      Gitlab::HookData::ProjectBuilder.new(project).build(:create)
     end
   end
 end

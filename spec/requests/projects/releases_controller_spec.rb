@@ -8,7 +8,7 @@ RSpec.describe 'Projects::ReleasesController', feature_category: :release_orches
 
   # Added as a request spec because of https://gitlab.com/gitlab-org/gitlab/-/issues/232386
   describe 'GET #downloads' do
-    let_it_be(:release) { create(:release, project: project, tag: 'v11.9.0-rc2') }
+    let_it_be(:release) { create(:release, project: project, tag: 'v11.9.0-rc2' ) }
     let(:internal_redirect_url) { "https://#{Gitlab.config.gitlab.host}:#{Gitlab.config.gitlab.port}/abcd" }
     let!(:link) do
       create(:release_link, release: release, name: 'internal gitlab url', filepath: filepath,
@@ -107,7 +107,7 @@ RSpec.describe 'Projects::ReleasesController', feature_category: :release_orches
     context 'when private project' do
       let_it_be(:private_project) { create(:project, :repository, :private) }
 
-      it_behaves_like 'authenticates sessionless user for the request spec', 'index atom', public_resource: false, ignore_metrics: true do
+      it_behaves_like 'authenticates sessionless user for the request spec', 'index atom', public_resource: false, ignore_metrics: true do # rubocop:disable Layout/LineLength -- We prefer to keep it on a single line, for simplicity sake
         let(:url) { project_releases_url(private_project, format: :atom) }
 
         before do
@@ -117,7 +117,7 @@ RSpec.describe 'Projects::ReleasesController', feature_category: :release_orches
     end
 
     context 'when user has permissions to read code' do
-      let_it_be(:release) { create(:release, project: project, tag: 'v11.9.0-rc2') }
+      let_it_be(:release) { create(:release, project: project, tag: 'v11.9.0-rc2' ) }
 
       before do
         login_as(user)
@@ -131,7 +131,7 @@ RSpec.describe 'Projects::ReleasesController', feature_category: :release_orches
     end
 
     context 'when user doesn\'t have permissions to read code' do
-      let_it_be(:release) { create(:release, project: project, tag: 'v11.9.0-rc2') }
+      let_it_be(:release) { create(:release, project: project, tag: 'v11.9.0-rc2' ) }
       let_it_be(:new_user) { create(:user, guest_of: project) }
 
       before do
@@ -153,7 +153,7 @@ RSpec.describe 'Projects::ReleasesController', feature_category: :release_orches
         create(:project, :repository, :public, repository_access_level: ProjectFeature::PRIVATE)
       end
 
-      let_it_be(:release) { create(:release, project: public_project, tag: 'v11.9.0-rc2') }
+      let_it_be(:release) { create(:release, project: public_project, tag: 'v11.9.0-rc2' ) }
 
       it 'dosn\'t show commit details in the atom feed' do
         get(project_releases_url(public_project, format: :atom))

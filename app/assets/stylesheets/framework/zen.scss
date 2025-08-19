@@ -25,26 +25,15 @@
       margin: 0 auto 10px;
     }
 
-    .div-dropzone {
-      textarea.note-textarea {
-        resize: none !important;
-      }
-    }
-
     .zen-control-leave {
       display: block;
     }
   }
 }
 
-// Avoid background scrolling when zen is in fullscreen
-body:has(.zen-backdrop.fullscreen) {
-  overflow-y: clip;
-}
-
 .zen-control {
   padding: 0;
-  @apply gl-text-subtle;
+  color: $gray-700;
   background: none;
   border: 0;
 }

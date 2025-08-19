@@ -8,6 +8,8 @@ RSpec.describe WorkItems::Type, feature_category: :team_planning do
   end
 
   describe 'associations' do
+    it { is_expected.to have_many(:work_items).with_foreign_key('work_item_type_id') }
+
     it 'has many `widget_definitions`' do
       is_expected.to have_many(:widget_definitions)
         .class_name('::WorkItems::WidgetDefinition')
@@ -134,13 +136,9 @@ RSpec.describe WorkItems::Type, feature_category: :team_planning do
 
   describe 'validation' do
     describe 'name uniqueness' do
-      it 'validates uniqueness with a custom validator' do
-        create(:work_item_type, :non_default, name: 'Test Type')
+      subject { create(:work_item_type) }
 
-        new_type = build(:work_item_type, :non_default, name: ' TesT Type ')
-        expect(new_type).to be_invalid
-        expect(new_type.errors.full_messages).to include('Name has already been taken')
-      end
+      it { is_expected.to validate_uniqueness_of(:name).case_insensitive }
     end
 
     it { is_expected.not_to allow_value('s' * 256).for(:icon_name) }
@@ -156,6 +154,8 @@ RSpec.describe WorkItems::Type, feature_category: :team_planning do
       expect(Gitlab::DatabaseImporters::WorkItems::BaseTypeImporter).not_to receive(:upsert_types).and_call_original
       expect(Gitlab::DatabaseImporters::WorkItems::BaseTypeImporter).not_to receive(:upsert_widgets)
       expect(Gitlab::DatabaseImporters::WorkItems::HierarchyRestrictionsImporter).not_to receive(:upsert_restrictions)
+      expect(Gitlab::DatabaseImporters::WorkItems::RelatedLinksRestrictionsImporter)
+        .not_to receive(:upsert_restrictions)
 
       expect(subject).to eq(default_issue_type)
     end
@@ -373,67 +373,6 @@ RSpec.describe WorkItems::Type, feature_category: :team_planning do
       end
 
       it { is_expected.to be_empty }
-    end
-  end
-
-  describe '#supported_conversion_types' do
-    let_it_be(:developer_user) { create(:user) }
-    let_it_be(:resource_parent) { create(:project) }
-    let_it_be(:issue_type) { create(:work_item_type, :issue) }
-    let_it_be(:incident_type) { create(:work_item_type, :incident) }
-    let_it_be(:task_type) { create(:work_item_type, :task) }
-    let_it_be(:ticket_type) { create(:work_item_type, :ticket) }
-
-    before_all do
-      resource_parent.add_developer(developer_user)
-    end
-
-    subject { work_item_type.supported_conversion_types(resource_parent, developer_user) }
-
-    context 'when work item type is issue' do
-      let(:work_item_type) { issue_type }
-
-      it 'returns all supported types except itself' do
-        expect(subject).to include(incident_type, task_type, ticket_type)
-        expect(subject).not_to include(issue_type)
-      end
-    end
-
-    context 'when work item type is incident' do
-      let(:work_item_type) { incident_type }
-
-      it 'returns all supported types except itself' do
-        expect(subject).to include(issue_type, task_type, ticket_type)
-        expect(subject).not_to include(incident_type)
-      end
-    end
-
-    context 'when work item type is epic' do
-      let(:work_item_type) { create(:work_item_type, :epic) }
-
-      it 'does not include epic as it is excluded from supported conversion types' do
-        expect(subject).not_to include(work_item_type)
-      end
-    end
-
-    context 'when work item type is objective' do
-      let(:work_item_type) { create(:work_item_type, :objective) }
-
-      it 'returns empty array as objective is excluded from supported conversion types' do
-        expect(subject).not_to include(work_item_type)
-      end
-    end
-
-    context 'when resource_parent is provided' do
-      let(:work_item_type) { issue_type }
-
-      it 'passes resource_parent to supported_conversion_base_types' do
-        expect(work_item_type).to receive(:supported_conversion_base_types)
-          .with(resource_parent, developer_user)
-          .and_call_original
-
-        subject
-      end
     end
   end
 end

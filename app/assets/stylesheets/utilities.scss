@@ -1,0 +1,79 @@
+/**
+  Please note: These are deprecated in favor of the Gitlab UI utility classes.
+  Check https://unpkg.com/browse/@gitlab/ui/src/scss/utilities.scss
+  to see the available utility classes. If you cannot find the class you need,
+  consider adding it to Gitlab UI before adding it here.
+**/
+
+$type-scale: (
+  1: 12px,
+  2: 14px,
+  4: 20px,
+);
+
+@each $index, $size in $type-scale {
+  #{'.text-#{$index}'} {
+    font-size: $size;
+  }
+}
+
+/*
+ * Why another sizing scale???
+ * Great question, friend!
+ * This size scale is a "backport" of the equivalent set of "named" sizes
+ * (e.g. `xl` versus `70`) that came from the following design document as of 2019-10-23:
+ *
+ * https://gitlab-org.gitlab.io/gitlab-design/hosted/design-gitlab-specs/forms-spec-previews/
+ *
+ * (See `input-` items at the bottom)
+ *
+ * The presumption here is that these sizes will be standardized in GitLab UI and thus will be
+ * broadly useful here in the GitLab product when not using the GitLab UI components.
+ */
+ $size-scale: (
+  's': #{20 * $grid-size},
+);
+
+@each $index, $size in $size-scale {
+  #{'.mw-#{$index}'} {
+    max-width: $size;
+  }
+}
+
+@for $i from 1 through 12 {
+  #{'.tab-width-#{$i}'} {
+    /* stylelint-disable-next-line property-no-vendor-prefix */
+    -moz-tab-size: $i;
+    tab-size: $i;
+  }
+}
+
+.border-radius-default { border-radius: $gl-border-radius-base; }
+.box-shadow-default { box-shadow: 0 2px 4px 0 $t-gray-a-24; }
+
+// stylelint-disable-next-line gitlab/no-gl-class
+.gl-top-app-header {
+  top: $calc-application-header-height;
+}
+
+// Migrate this to Gitlab UI when FF is removed
+// https://gitlab.com/groups/gitlab-org/-/epics/2882
+// stylelint-disable-next-line gitlab/no-gl-class
+.gl-h-200\! { height: px-to-rem($grid-size * 25) !important; }
+
+// This utility is used to force the z-index to match that of dropdown menu's
+// stylelint-disable-next-line gitlab/no-gl-class
+.gl-z-dropdown-menu\! {
+  z-index: $zindex-dropdown-menu !important;
+}
+
+// Will be moved to @gitlab/ui by https://gitlab.com/gitlab-org/gitlab-ui/-/issues/1465
+// stylelint-disable-next-line gitlab/no-gl-class
+.gl-focus-ring-border-1-gray-900\! {
+  @include gl-focus($gl-border-size-1, $gray-900, true);
+}
+
+// stylelint-disable-next-line gitlab/no-gl-class
+.gl-last-of-type-border-b-0:last-of-type {
+  border-bottom-width: 0;
+}

@@ -1,10 +1,8 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Create', feature_category: :source_code_management do
-    describe 'Push mirror a repository over HTTP' do
-      let(:user) { Runtime::User::Store.test_user }
-
+  RSpec.describe 'Create' do
+    describe 'Push mirror a repository over HTTP', :blocking, product_group: :source_code do
       it('configures and syncs a (push) mirrored repository',
         testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347741',
         quarantine: {
@@ -13,11 +11,12 @@ module QA
           type: :investigating
         }
       ) do
-        Flow::Login.sign_in
+        Runtime::Browser.visit(:gitlab, Page::Main::Login)
+        Page::Main::Login.perform(&:sign_in_using_credentials)
 
         target_project = create(:project, name: 'push-mirror-target-project')
         target_project_uri = target_project.repository_http_location.uri
-        target_project_uri.user = user.username
+        target_project_uri.user = Runtime::User.username
 
         source_project_push = Resource::Repository::ProjectPush.fabricate! do |push|
           push.file_name = 'README.md'
@@ -33,8 +32,8 @@ module QA
             mirror_settings.repository_url = target_project_uri
             mirror_settings.mirror_direction = 'Push'
             mirror_settings.authentication_method = 'Password'
-            mirror_settings.username = user.username
-            mirror_settings.password = user.password
+            mirror_settings.username = Runtime::User.username
+            mirror_settings.password = Runtime::User.password
             mirror_settings.mirror_repository
             mirror_settings.update_uri(target_project_uri)
             mirror_settings.verify_update(target_project_uri)

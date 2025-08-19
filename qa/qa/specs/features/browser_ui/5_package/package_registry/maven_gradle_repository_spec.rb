@@ -1,18 +1,17 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Package', :object_storage, :external_api_calls, feature_category: :package_registry,
+  RSpec.describe 'Package', :object_storage, :external_api_calls,
     quarantine: {
       only: { condition: -> { QA::Support::FIPS.enabled? } },
       issue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/417600',
       type: :investigating
-    } do
+    }, product_group: :package_registry do
     describe 'Maven Repository with Gradle' do
       using RSpec::Parameterized::TableSyntax
       include Runtime::Fixtures
       include Support::Helpers::MaskToken
 
-      let(:personal_access_token) { Runtime::User::Store.default_api_client.personal_access_token }
       let(:group_id) { 'com.gitlab.qa' }
       let(:artifact_id) { "maven_gradle-#{SecureRandom.hex(8)}" }
       let(:package_name) { "#{group_id}/#{artifact_id}".tr('.', '/') }
@@ -63,7 +62,7 @@ module QA
         let(:token) do
           case authentication_token_type
           when :personal_access_token
-            use_ci_variable(name: 'PERSONAL_ACCESS_TOKEN', value: personal_access_token, project: project)
+            use_ci_variable(name: 'PERSONAL_ACCESS_TOKEN', value: Runtime::Env.personal_access_token, project: project)
           when :ci_job_token
             project_inbound_job_token_disabled
             '${CI_JOB_TOKEN}'
@@ -72,7 +71,7 @@ module QA
           end
         end
 
-        it 'pushes and pulls a maven package via gradle', testcase: params[:testcase] do
+        it 'pushes and pulls a maven package via gradle', :blocking, testcase: params[:testcase] do
           gradle_publish_install_yaml = ERB.new(read_fixture('package_managers/maven/gradle',
             'gradle_upload_install_package.yaml.erb')).result(binding)
           build_gradle = ERB.new(read_fixture('package_managers/maven/gradle', 'build.gradle.erb')).result(binding)
@@ -103,7 +102,7 @@ module QA
           end
 
           Page::Project::Packages::Show.perform do |show|
-            expect(show).to have_package_info(name: nil, version: package_version)
+            expect(show).to have_package_info(package_name, package_version)
           end
         end
       end

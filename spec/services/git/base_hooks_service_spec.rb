@@ -29,6 +29,8 @@ RSpec.describe Git::BaseHooksService, feature_category: :source_code_management 
     end
   end
 
+  subject { test_service.new(project, user, params) }
+
   let(:params) do
     {
       change: {
@@ -38,8 +40,6 @@ RSpec.describe Git::BaseHooksService, feature_category: :source_code_management 
       }
     }
   end
-
-  subject { test_service.new(project, user, params) }
 
   describe 'push event' do
     it 'creates push event' do
@@ -152,164 +152,37 @@ RSpec.describe Git::BaseHooksService, feature_category: :source_code_management 
     end
   end
 
-  describe 'Pipeline push options' do
-    context 'when push options contain inputs' do
-      let(:pipeline_params) do
-        {
-          after: newrev,
-          before: oldrev,
-          checkout_sha: checkout_sha,
-          push_options: an_instance_of(Ci::PipelineCreation::PushOptions),
-          gitaly_context: {},
-          ref: ref,
-          variables_attributes: []
-        }
-      end
-
-      let(:push_options) do
-        {
-          ci: {
-            input: {
-              'deploy_strategy=blue-green': 1,
-              'job_stage=test': 1,
-              'allow_failure=true': 1,
-              'parallel_jobs=3': 1,
-              'test_script=["echo 1", "echo 2"]': 1,
-              'test_rules=[{"if": "$CI_MERGE_REQUEST_ID"}, {"if": "$CI_COMMIT_BRANCH == $CI_COMMIT_BRANCH"}]': 1
-            }
-          }
-        }
-      end
-
-      before_all do
-        project.add_maintainer(user)
-      end
-
-      before do
-        stub_ci_pipeline_yaml_file(
-          File.read(Rails.root.join('spec/lib/gitlab/ci/config/yaml/fixtures/complex-included-ci.yml'))
-        )
-
-        params[:push_options] = push_options
-      end
-
-      it 'triggers an async pipeline creation', :sidekiq_inline do
-        allow(Ci::CreatePipelineService).to receive(:new).and_call_original
-        expect(Ci::CreatePipelineService)
-          .to receive(:new)
-          .with(project, user, pipeline_params.merge(push_options: push_options.deep_stringify_keys))
-          .and_call_original
-
-        expect { subject.execute }.to change { Ci::Pipeline.count }.by(1)
-
-        pipeline = Ci::Pipeline.last
-
-        my_job_test = pipeline.builds.find { |build| build.name == 'my-job-test' }
-        expect(my_job_test.allow_failure).to be(true)
-
-        expect(pipeline.builds.count { |build| build.name.starts_with?('my-job-build') }).to eq(3)
-
-        my_job_test2 = pipeline.builds.find { |build| build.name == 'my-job-test-2' }
-        expect(my_job_test2.options[:script]).to eq(["echo 1", "echo 2"])
-
-        my_job_deploy = pipeline.builds.find { |build| build.name == 'my-job-deploy' }
-        expect(my_job_deploy.options[:script]).to eq(['echo "Deploying to staging using blue-green strategy"'])
-      end
-
-      context 'when feature flag "async_pipeline_creation_on_push" is disabled' do
-        before do
-          stub_feature_flags(async_pipeline_creation_on_push: false)
-        end
-
-        it 'calls the create pipeline service' do
-          expect(Ci::PipelineCreation::PushOptions).to receive(:new).with(push_options).and_call_original
-
-          expect(Ci::CreatePipelineService)
-            .to receive(:new)
-                  .with(project, user, pipeline_params)
-                  .and_call_original
-
-          expect { subject.execute }.to change { Ci::Pipeline.count }.by(1)
-
-          pipeline = Ci::Pipeline.last
-
-          my_job_test = pipeline.builds.find { |build| build.name == 'my-job-test' }
-          expect(my_job_test.allow_failure).to be(true)
-
-          expect(pipeline.builds.count { |build| build.name.starts_with?('my-job-build') }).to eq(3)
-
-          my_job_test2 = pipeline.builds.find { |build| build.name == 'my-job-test-2' }
-          expect(my_job_test2.options[:script]).to eq(["echo 1", "echo 2"])
-
-          my_job_deploy = pipeline.builds.find { |build| build.name == 'my-job-deploy' }
-          expect(my_job_deploy.options[:script]).to eq(['echo "Deploying to staging using blue-green strategy"'])
-        end
-      end
-    end
-  end
-
   describe 'Generating CI variables from push options' do
     let(:pipeline_params) do
       {
         after: newrev,
         before: oldrev,
         checkout_sha: checkout_sha,
-        push_options: an_instance_of(Ci::PipelineCreation::PushOptions), # defined in each context
-        gitaly_context: {},
+        push_options: push_options, # defined in each context
         ref: ref,
         variables_attributes: variables_attributes # defined in each context
       }
     end
 
     shared_examples 'creates pipeline with params and expected variables' do
-      let(:pipeline_service) { double(execute_async: service_response) }
-      let(:service_response) { double(error?: false) }
+      let(:pipeline_service) { double(execute: service_response) }
+      let(:service_response) { double(error?: false, payload: pipeline, message: "Error") }
+      let(:pipeline) { double(persisted?: true) }
 
-      it 'triggers an async pipeline creation' do
+      it 'calls the create pipeline service' do
         expect(Ci::CreatePipelineService)
           .to receive(:new)
-                .with(project, user, pipeline_params.merge(push_options: push_options&.deep_stringify_keys))
-                .and_return(pipeline_service)
+          .with(project, user, pipeline_params)
+          .and_return(pipeline_service)
         expect(subject).not_to receive(:log_pipeline_errors)
 
         subject.execute
       end
-
-      context 'when feature flag "async_pipeline_creation_on_push" is disabled' do
-        let(:pipeline_service) { double(execute: service_response) }
-        let(:service_response) { double(error?: false, payload: pipeline, message: "Error") }
-        let(:pipeline) { double(persisted?: true) }
-
-        before do
-          stub_feature_flags(async_pipeline_creation_on_push: false)
-        end
-
-        it 'calls the create pipeline service' do
-          expect(Ci::CreatePipelineService)
-            .to receive(:new)
-                  .with(project, user, pipeline_params)
-                  .and_return(pipeline_service)
-          expect(subject).not_to receive(:log_pipeline_errors)
-
-          subject.execute
-        end
-      end
-    end
-
-    context 'without providing push options' do
-      let(:push_options) { nil }
-      let(:variables_attributes) { [] }
-
-      it_behaves_like 'creates pipeline with params and expected variables'
     end
 
     context 'with empty push options' do
       let(:push_options) { {} }
       let(:variables_attributes) { [] }
-
-      before do
-        params[:push_options] = push_options
-      end
 
       it_behaves_like 'creates pipeline with params and expected variables'
     end
@@ -393,20 +266,15 @@ RSpec.describe Git::BaseHooksService, feature_category: :source_code_management 
         after: newrev,
         before: oldrev,
         checkout_sha: checkout_sha,
-        push_options: an_instance_of(Ci::PipelineCreation::PushOptions),
-        gitaly_context: {},
+        push_options: push_options,
         ref: ref,
         variables_attributes: variables_attributes
       }
     end
 
-    let(:pipeline_service) { double(execute: service_response, execute_async: double(error?: false)) }
+    let(:pipeline_service) { double(execute: service_response) }
     let(:push_options) { {} }
     let(:variables_attributes) { [] }
-
-    before do
-      stub_feature_flags(async_pipeline_creation_on_push: false)
-    end
 
     context "when the pipeline is persisted" do
       let(:pipeline) { double(persisted?: true) }
@@ -421,17 +289,6 @@ RSpec.describe Git::BaseHooksService, feature_category: :source_code_management 
             .and_return(pipeline_service)
 
           expect(subject.execute[:status]).to eq(:success)
-        end
-
-        context 'when the newrev is blank' do
-          let(:newrev) { Gitlab::Git::SHA1_BLANK_SHA }
-
-          it 'does not create a pipeline and returns success' do
-            expect(Ci::CreatePipelineService)
-              .not_to receive(:new)
-
-            expect(subject.execute[:status]).to eq(:success)
-          end
         end
       end
 

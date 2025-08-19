@@ -30,7 +30,7 @@ class Projects::BranchesController < Projects::ApplicationController
         fetch_merge_requests_for_branches
 
         @refs_pipelines = @project.ci_pipelines.latest_successful_for_refs(@branches.map(&:name))
-        @merged_branch_names = repository.merged_branch_names(@branches.map(&:name), include_identical: true)
+        @merged_branch_names = repository.merged_branch_names(@branches.map(&:name))
         @branch_pipeline_statuses = Ci::CommitStatusesFinder.new(@project, repository, current_user, @branches).execute
 
         # https://gitlab.com/gitlab-org/gitlab/-/issues/22851
@@ -129,8 +129,7 @@ class Projects::BranchesController < Projects::ApplicationController
     ::Branches::DeleteMergedService.new(@project, current_user).async_execute
 
     redirect_to project_branches_path(@project),
-      notice: _('Merged branches are being deleted. This can take some time depending on the number of branches. ' \
-        'Please refresh the page to see changes.')
+      notice: _('Merged branches are being deleted. This can take some time depending on the number of branches. Please refresh the page to see changes.')
   end
 
   private
@@ -192,11 +191,8 @@ class Projects::BranchesController < Projects::ApplicationController
 
   def redirect_for_legacy_index_sort_or_search
     # Normalize a legacy URL with redirect
-    if request.format != :json && !branches_params[:state].presence && [:sort, :search, :page].any? do |key|
-      branches_params[key].presence
-    end
-      redirect_to project_branches_filtered_path(@project, state: 'all'),
-        notice: _('Update your bookmarked URLs as filtered/sorted branches URL has been changed.')
+    if request.format != :json && !branches_params[:state].presence && [:sort, :search, :page].any? { |key| branches_params[key].presence }
+      redirect_to project_branches_filtered_path(@project, state: 'all'), notice: _('Update your bookmarked URLs as filtered/sorted branches URL has been changed.')
     end
   end
 

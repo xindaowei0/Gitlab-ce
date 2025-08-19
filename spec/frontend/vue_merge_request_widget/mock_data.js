@@ -209,7 +209,6 @@ export default {
       stages: [
         {
           name: 'build',
-          id: 1,
           title: 'build: failed',
           status: {
             icon: 'status_failed',
@@ -225,7 +224,6 @@ export default {
         },
         {
           name: 'review',
-          id: 2,
           title: 'review: skipped',
           status: {
             icon: 'status_skipped',
@@ -402,7 +400,7 @@ export const mockStore = {
       },
     },
     flags: {},
-    ref: { branch: '1' },
+    ref: {},
   },
   mergePipeline: {
     id: 1,
@@ -422,7 +420,7 @@ export const mockStore = {
       },
     },
     flags: {},
-    ref: { branch: '1' },
+    ref: {},
   },
   pipelineEtag: '/etag',
   pipelineIid: '12',
@@ -592,6 +590,8 @@ export const mockPostMergeDeployments = [
     name: 'review/diplo',
     url: '/root/acets-review-apps/environments/15',
     stop_url: '/root/acets-review-apps/environments/15/stop',
+    metrics_url: '/root/acets-review-apps/environments/15/deployments/1/metrics',
+    metrics_monitoring_url: '/root/acets-review-apps/environments/15/metrics',
     external_url: 'http://diplo.',
     external_url_formatted: 'diplo.',
     deployed_at: '2017-03-22T22:44:42.258Z',
@@ -619,6 +619,8 @@ export const mockDeployment = {
   name: 'review/diplo',
   url: '/root/acets-review-apps/environments/15',
   stop_url: '/root/acets-review-apps/environments/15/stop',
+  metrics_url: '/root/acets-review-apps/environments/15/deployments/1/metrics',
+  metrics_monitoring_url: '/root/acets-review-apps/environments/15/metrics',
   external_url: 'http://diplo.',
   external_url_formatted: 'diplo.',
   deployed_at: '2017-03-22T22:44:42.258Z',

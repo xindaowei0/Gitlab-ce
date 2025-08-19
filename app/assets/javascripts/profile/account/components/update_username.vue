@@ -87,13 +87,10 @@ Please update your Git repository remotes as soon as possible.`),
           this.isRequestPending = false;
         })
         .catch((error) => {
-          const errorMessage =
-            error?.response?.data?.message ||
-            s__('Profiles|An error occurred while updating your username, please try again.');
-
           createAlert({
-            message: errorMessage,
-            renderMessageHTML: true,
+            message:
+              error?.response?.data?.message ||
+              s__('Profiles|An error occurred while updating your username, please try again.'),
           });
           this.isRequestPending = false;
           throw error;
@@ -122,7 +119,7 @@ Please update your Git repository remotes as soon as possible.`),
           required="required"
         />
       </div>
-      <p class="form-text gl-text-subtle">{{ path }}</p>
+      <p class="form-text text-muted">{{ path }}</p>
     </div>
     <gl-button
       v-gl-modal-directive="$options.modalId"

@@ -25,19 +25,11 @@
   }
 }
 
-.internal-note-bg {
-  background-color: var(--timeline-entry-internal-note-background-color) !important;
-}
-
-.note-footer:has(.internal-note) .reply-placeholder-input-field {
-  @apply gl-mt-4;
-}
-
 .timeline-entry {
   @apply gl-text-default;
 
   &:not(.note-form).internal-note .timeline-content {
-    background-color: var(--timeline-entry-internal-note-background-color) !important;
+    @apply gl-bg-orange-50 #{!important};
   }
 
   .timeline-entry-inner {
@@ -47,7 +39,7 @@
   &:target,
   &.target {
     .timeline-content {
-      background-color: var(--timeline-entry-target-background-color) !important;
+      @apply gl-bg-blue-50 #{!important};
     }
 
     + .discussion-reply-holder {
@@ -55,7 +47,7 @@
     }
 
     &.system-note .note-body .note-text.system-note-commit-list::after {
-      background: linear-gradient(rgba(var(--timeline-entry-target-background-color), 0.1) -100px, var(--timeline-entry-target-background-color) 100%);
+      background: linear-gradient(rgba(var(--blue-50), 0.1) -100px, var(--blue-50) 100%);
     }
   }
 
@@ -68,7 +60,7 @@
 .discussion .timeline-entry {
   margin: 0;
   border-right: 0;
-  @apply gl-rounded-t-lg gl-rounded-r-lg gl-rounded-l-none gl-rounded-b-none;
+  border-radius: $gl-border-radius-base $gl-border-radius-base 0 0;
 }
 
 .issuable-discussion:not(.incident-timeline-events),
@@ -85,7 +77,7 @@
   .timeline-entry:not(.draft-note):last-child::before {
     @apply gl-bg-default;
 
-    .modal-body, .work-item-drawer & {
+    .modal-body & {
       @apply gl-bg-overlap;
     }
   }

@@ -2,11 +2,10 @@
 
 module Pages
   class VirtualDomain
-    def initialize(projects:, trim_prefix: nil, domain: nil, namespace: nil)
+    def initialize(projects:, trim_prefix: nil, domain: nil)
       @projects = projects
       @trim_prefix = trim_prefix
       @domain = domain
-      @namespace = namespace
     end
 
     def certificate
@@ -18,31 +17,19 @@ module Pages
     end
 
     def lookup_paths
-      root_namespace_id = @namespace&.root_ancestor&.id
-      projects.flat_map { |project| lookup_paths_for(project, root_namespace_id) }
+      projects.flat_map { |project| lookup_paths_for(project) }
     end
 
     private
 
     attr_reader :projects, :trim_prefix, :domain
 
-    def access_control_for(project)
-      return false unless Gitlab.config.pages.access_control
-      return true if ::Gitlab::Pages.access_control_is_forced?
-      return true if project.project_feature&.private_pages?
-
-      @namespace&.pages_access_control_trie&.covered?(project.namespace.traversal_ids)
-    end
-
-    def lookup_paths_for(project, root_namespace_id)
+    def lookup_paths_for(project)
       deployments_for(project).map do |deployment|
         Pages::LookupPath.new(
           deployment: deployment,
-          root_namespace_id: root_namespace_id,
           trim_prefix: trim_prefix,
-          domain: domain,
-          access_control: access_control_for(project)
-        )
+          domain: domain)
       end
     end
 

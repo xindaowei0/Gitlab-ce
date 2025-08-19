@@ -1,16 +1,14 @@
 ---
-stage: Data access
-group: Durability
+stage: Systems
+group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Troubleshooting Sidekiq
 ---
 
-{{< details >}}
+# Troubleshooting Sidekiq
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
 Sidekiq is the background job processor GitLab uses to asynchronously run
 tasks. When things go wrong it can be difficult to troubleshoot. These
@@ -45,7 +43,7 @@ Example log output:
 {"severity":"INFO","time":"2020-06-08T14:39:50.648Z","class":"NewIssueWorker","args":["455","1"],"retry":3,"queue":"new_issue","backtrace":true,"jid":"a24af71f96fd129ec47f5d1e","created_at":"2020-06-08T14:39:50.643Z","meta.user":"root","meta.project":"h5bp/html5-boilerplate","meta.root_namespace":"h5bp","meta.caller_id":"Projects::IssuesController#create","correlation_id":"f9UCZHqhuP7","uber-trace-id":"28f65730f99f55a3:a5d2b62dec38dffc:48ddd092707fa1b7:1","enqueued_at":"2020-06-08T14:39:50.646Z","pid":65011,"message":"NewIssueWorker JID-a24af71f96fd129ec47f5d1e: start","job_status":"start","scheduling_latency_s":0.001144}
 ```
 
-When using [Sidekiq JSON logging](../logs/_index.md#sidekiqlog),
+When using [Sidekiq JSON logging](../logs/index.md#sidekiqlog),
 arguments logs are limited to a maximum size of 10 kilobytes of text;
 any arguments after this limit are discarded and replaced with a
 single argument containing the string `"..."`.
@@ -232,11 +230,11 @@ function in Rugged. In the stack, we can see `rev_parse` is being called by the 
 
 `rbspy` requires additional [capabilities](https://man7.org/linux/man-pages/man7/capabilities.7.html)
 in [containerized environments](https://rbspy.github.io/using-rbspy/index.html#containers).
-It requires at least the `SYS_PTRACE` capability, otherwise it terminates with a `permission denied` error.
+It requires at least the `SYS_PTRACE` capabiltiy, otherwise it terminates with a `permission denied` error.
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Kubernetes" >}}
+::: TabTitle Kubernetes
 
 ```yaml
 securityContext:
@@ -245,29 +243,23 @@ securityContext:
       - SYS_PTRACE
 ```
 
-{{< /tab >}}
-
-{{< tab title="Docker" >}}
+:::TabTitle Docker
 
 ```shell
 docker run --cap-add SYS_PTRACE [...]
 ```
 
-{{< /tab >}}
-
-{{< tab title="Docker Compose" >}}
+:::TabTitle Docker Compose
 
 ```yaml
 services:
   ruby_container_name:
-    # ...
+    ...
     cap_add:
       - SYS_PTRACE
 ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ## Process profiling with `perf`
 
@@ -307,7 +299,7 @@ Samples: 348K of event 'cycles', Event count (approx.): 280908431073
   0.10%            ruby  libc-2.12.so        [.] _int_free
 ```
 
-The sample output from the `perf` report shows that 97% of the CPU is
+Above you see sample output from a `perf` report. It shows that 97% of the CPU is
 being spent inside Nokogiri and `xmlXPathNodeSetMergeAndClear`. For something
 this obvious you should then go investigate what job in GitLab would use
 Nokogiri and XPath. Combine with `TTIN` or `gdb` output to show the
@@ -347,7 +339,7 @@ from /opt/gitlab/embedded/service/gem/ruby/2.1.0/gems/nokogiri-1.6.7.2/lib/nokog
 ...
 ```
 
-If you see a suspicious thread, like the Nokogiri one in the example, you may want
+If you see a suspicious thread, like the Nokogiri one above, you may want
 to get more information:
 
 ```plaintext
@@ -383,7 +375,7 @@ exit
 
 ## Sidekiq kill signals
 
-TTIN was described previously as the signal to print backtraces for logging, however
+TTIN was described above as the signal to print backtraces for logging, however
 Sidekiq responds to other signals as well. For example, TSTP and TERM can be used
 to gracefully shut Sidekiq down, see
 [the Sidekiq Signals docs](https://github.com/mperham/sidekiq/wiki/Signals#ttin).
@@ -391,7 +383,7 @@ to gracefully shut Sidekiq down, see
 ## Check for blocking queries
 
 Sometimes the speed at which Sidekiq processes jobs can be so fast that it can
-cause database contention. Check for blocking queries when backtraces documented previously
+cause database contention. Check for blocking queries when backtraces above
 show that many threads are stuck in the database adapter.
 
 The PostgreSQL wiki has details on the query you can run to see blocking
@@ -478,7 +470,7 @@ queue.each { |job| job.delete if <condition>}
 
 Have a look at the section below for cancelling running jobs.
 
-In the method documented previously, `<queue-name>` is the name of the queue that contains the jobs you want to delete and `<condition>` decides which jobs get deleted.
+In the method above, `<queue-name>` is the name of the queue that contains the jobs you want to delete and `<condition>` decides which jobs get deleted.
 
 Commonly, `<condition>` references the job arguments, which depend on the type of job in question. To find the arguments for a specific queue, you can have a look at the `perform` function of the related worker file, commonly found at `/app/workers/<queue-name>_worker.rb`.
 
@@ -514,20 +506,6 @@ queue.each do |job|
 end
 ```
 
-### Remove Sidekiq jobs for a specific worker (destructive)
-
-```ruby
-queue = Sidekiq::Queue.new("default")
-
-queue.each do |job|
-  if job.klass == "TodosDestroyer::PrivateFeaturesWorker"
-    # Uncomment the line below to actually delete jobs
-    #job.delete
-    puts "Deleted job ID #{job.jid}"
-  end
-end
-```
-
 ## Canceling running jobs (destructive)
 
 This is highly risky operation and use it as last resort.
@@ -539,11 +517,21 @@ that proper rollback of transactions is implemented.
 Gitlab::SidekiqDaemon::Monitor.cancel_job('job-id')
 ```
 
-This requires the Sidekiq to be run with `SIDEKIQ_MONITOR_WORKER=1`
-environment variable.
+> This requires the Sidekiq to be run with `SIDEKIQ_MONITOR_WORKER=1`
+> environment variable.
 
 To perform of the interrupt we use `Thread.raise` which
-has number of drawbacks, as mentioned in [Why Ruby's Timeout is dangerous (and `Thread.raise` is terrifying)](https://jvns.ca/blog/2015/11/27/why-rubys-timeout-is-dangerous-and-thread-dot-raise-is-terrifying/#timeout-how-it-works-and-why-thread-raise-is-terrifying).
+has number of drawbacks, as mentioned in [Why Ruby's Timeout is dangerous (and Thread.raise is terrifying)](https://jvns.ca/blog/2015/11/27/why-rubys-timeout-is-dangerous-and-thread-dot-raise-is-terrifying/):
+
+> This is where the implications get interesting, and terrifying. This means that an exception can get raised:
+>
+> - during a network request (ok, as long as the surrounding code is prepared to catch Timeout::Error)
+> - during the cleanup for the network request
+> - during a rescue block
+> - while creating an object to save to the database afterwards
+> - in any of your code, regardless of whether it could have possibly raised an exception before
+>
+> Nobody writes code to defend against an exception being raised on literally any line. That's not even possible. So Thread.raise is basically like a sneak attack on your code that could result in almost anything. It would probably be okay if it were pure-functional code that did not modify any state. But this is Ruby, so that's unlikely :)
 
 ## Manually trigger a cron job
 
@@ -645,4 +633,4 @@ This error means that the processes are unable to decrypt encrypted data that is
 
 ## Related topics
 
-- [Elasticsearch workers overload Sidekiq](../../integration/elasticsearch/troubleshooting/migrations.md#elasticsearch-workers-overload-sidekiq).
+- [Elasticsearch workers overload Sidekiq](../../integration/advanced_search/elasticsearch_troubleshooting.md#elasticsearch-workers-overload-sidekiq).

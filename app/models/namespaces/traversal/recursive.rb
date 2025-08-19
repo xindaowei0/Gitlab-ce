@@ -9,7 +9,7 @@ module Namespaces
       def root_ancestor
         if persisted? && !parent_id.nil?
           strong_memoize(:root_ancestor) do
-            recursive_ancestors.without_order.find_top_level
+            recursive_ancestors.reorder(nil).find_by(parent_id: nil)
           end
         elsif parent.nil?
           self
@@ -25,12 +25,6 @@ module Namespaces
       end
       alias_method :recursive_all_project_ids, :all_project_ids
 
-      def all_unarchived_project_ids
-        namespace = user_namespace? ? self : recursive_self_and_descendant_ids
-        Project.self_and_ancestors_non_archived.where(namespace: namespace).select(:id)
-      end
-      alias_method :recursive_all_unarchived_project_ids, :all_unarchived_project_ids
-
       # Returns all ancestors, self, and descendants of the current namespace.
       def self_and_hierarchy
         object_hierarchy(self.class.where(id: id))
@@ -39,10 +33,10 @@ module Namespaces
       alias_method :recursive_self_and_hierarchy, :self_and_hierarchy
 
       # Returns all the ancestors of the current namespaces.
-      def ancestors(hierarchy_order: nil, skope: self.class)
-        return skope.none unless parent_id
+      def ancestors(hierarchy_order: nil)
+        return self.class.none unless parent_id
 
-        object_hierarchy(skope.where(id: parent_id))
+        object_hierarchy(self.class.where(id: parent_id))
           .base_and_ancestors(hierarchy_order: hierarchy_order)
       end
       alias_method :recursive_ancestors, :ancestors
@@ -60,10 +54,10 @@ module Namespaces
       end
       alias_method :recursive_ancestors_upto, :ancestors_upto
 
-      def self_and_ancestors(hierarchy_order: nil, skope: self.class)
-        return skope.where(id: id) unless parent_id
+      def self_and_ancestors(hierarchy_order: nil)
+        return self.class.where(id: id) unless parent_id
 
-        object_hierarchy(skope.where(id: id))
+        object_hierarchy(self.class.where(id: id))
           .base_and_ancestors(hierarchy_order: hierarchy_order)
       end
       alias_method :recursive_self_and_ancestors, :self_and_ancestors
@@ -79,13 +73,13 @@ module Namespaces
       end
       alias_method :recursive_descendants, :descendants
 
-      def self_and_descendants(skope: self.class)
-        object_hierarchy(skope.where(id: id)).base_and_descendants
+      def self_and_descendants
+        object_hierarchy(self.class.where(id: id)).base_and_descendants
       end
       alias_method :recursive_self_and_descendants, :self_and_descendants
 
-      def self_and_descendant_ids(skope: self.class)
-        object_hierarchy(skope.where(id: id)).base_and_descendant_ids
+      def self_and_descendant_ids
+        object_hierarchy(self.class.where(id: id)).base_and_descendant_ids
       end
       alias_method :recursive_self_and_descendant_ids, :self_and_descendant_ids
 

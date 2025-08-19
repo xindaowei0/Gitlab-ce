@@ -8,9 +8,6 @@ class Admin::GroupsController < Admin::ApplicationController
   feature_category :groups_and_projects, [:create, :destroy, :edit, :index, :members_update, :new, :show, :update]
 
   def index
-    # Groups are loaded via GraphQL query on frontend
-    return if Feature.enabled?(:admin_groups_vue, current_user)
-
     @groups = groups.sort_by_attribute(@sort = pagination_params[:sort])
     @groups = @groups.search(safe_params[:name]) if safe_params[:name].present?
     @groups = @groups.page(pagination_params[:page])
@@ -42,7 +39,7 @@ class Admin::GroupsController < Admin::ApplicationController
 
   def create
     response = ::Groups::CreateService.new(current_user,
-      group_params.with_defaults(organization_id: Current.organization.id)).execute
+      group_params.with_defaults(organization_id: Current.organization_id)).execute
     @group = response[:group]
 
     if response.success?
@@ -56,7 +53,7 @@ class Admin::GroupsController < Admin::ApplicationController
   def update
     @group.build_admin_note unless @group.admin_note
 
-    if Groups::UpdateService.new(@group, current_user, group_params).execute
+    if @group.update(group_params)
       unless Gitlab::Utils.to_boolean(group_params['runner_registration_enabled'])
         Ci::Runners::ResetRegistrationTokenService.new(@group, current_user).execute
       end
@@ -78,7 +75,7 @@ class Admin::GroupsController < Admin::ApplicationController
   private
 
   def groups
-    Group.with_statistics.with_namespace_details.with_route
+    Group.with_statistics.with_route
   end
 
   def group

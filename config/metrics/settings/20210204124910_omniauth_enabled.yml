@@ -8,7 +8,10 @@ status: active
 time_frame: none
 data_source: system
 instrumentation_class: OmniauthEnabledMetric
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate

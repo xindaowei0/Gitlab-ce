@@ -1,5 +1,6 @@
 import { fetchCommitMergeRequests } from '~/commit_merge_requests';
-import initCommitPipelineSummary from './init_commit_pipeline_summary';
+import { initCommitPipelineMiniGraph } from './init_commit_pipeline_mini_graph';
+import initCommitPipelineStatus from './init_commit_pipeline_status';
 import initCommitReferences from './init_commit_references';
 
 export const initCommitBoxInfo = () => {
@@ -7,7 +8,10 @@ export const initCommitBoxInfo = () => {
   // Related merge requests to this commit
   fetchCommitMergeRequests();
 
-  initCommitPipelineSummary();
+  // Display pipeline mini graph for this commit
+  initCommitPipelineMiniGraph();
+
+  initCommitPipelineStatus();
 
   initCommitReferences();
 };

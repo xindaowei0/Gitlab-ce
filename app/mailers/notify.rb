@@ -15,7 +15,6 @@ class Notify < ApplicationMailer
   include Emails::PagesDomains
   include Emails::Projects
   include Emails::Profile
-  include Emails::PipelineSchedules
   include Emails::Pipelines
   include Emails::Members
   include Emails::AutoDevops
@@ -121,7 +120,7 @@ class Notify < ApplicationMailer
     subject << @namespace.name if @namespace && !@project
     subject.concat(extra) if extra.present?
 
-    subject_with_prefix_and_suffix(subject)
+    subject_with_suffix(subject)
   end
 
   # Return a string suitable for inclusion in the 'Message-Id' mail header.
@@ -203,7 +202,7 @@ class Notify < ApplicationMailer
   end
 
   def reply_key
-    @sent_notification&.partitioned_reply_key
+    @reply_key ||= SentNotification.reply_key
   end
 
   # This method applies threading headers to the email to identify

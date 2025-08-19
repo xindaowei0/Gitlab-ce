@@ -33,8 +33,7 @@ module Namespaces
     def suffix
       return if count.nil?
       return randomized_suffix if count > MAX_TRIES
-
-      count if count > 0
+      return count if count > 0
     end
   end
 end

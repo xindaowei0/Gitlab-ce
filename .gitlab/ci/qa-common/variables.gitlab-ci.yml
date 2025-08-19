@@ -1,25 +1,21 @@
 # Default variables for e2e test pipelines
 
 variables:
-  GIT_DEPTH: "20"
-  GIT_STRATEGY: "clone" # 'GIT_STRATEGY: clone' optimizes the pack-objects cache hit ratio
-  GIT_SUBMODULE_STRATEGY: "none"
   FF_TIMESTAMPS: "true"
   REGISTRY_HOST: "registry.gitlab.com"
   REGISTRY_GROUP: "gitlab-org"
   ALLURE_JOB_NAME: $CI_PROJECT_NAME
   COLORIZED_LOGS: "true"
+  FEATURE_FLAGS: ""
   QA_LOG_LEVEL: "info"
+  QA_TESTS: ""
+  # run all tests by default when test-on-omnibus is included natively in other projects
+  # this will be overridden when selective test execution is used in gitlab canonical project
+  QA_RUN_ALL_TESTS: "true"
   # Used by gitlab-qa to set up a volume for `${CI_PROJECT_DIR}/qa/rspec:/home/gitlab/qa/rspec/`
   QA_RSPEC_REPORT_PATH: "${CI_PROJECT_DIR}/qa/rspec"
   QA_OMNIBUS_MR_TESTS: "only-smoke"
   # Retry failed specs in separate process
   QA_RETRY_FAILED_SPECS: "true"
-  # Helm chart ref used by test-on-cng pipeline
-  GITLAB_HELM_CHART_REF: "823b2568cb6f47863b84edabfa17acef577c9453"
-  # Specific ref for cng-mirror project to trigger builds for
-  GITLAB_CNG_MIRROR_REF: "95d812e17f94ef29db700b0b3601a600148a4b6b"
-  # Makes sure some of the common scripts from pipeline-common use bundler to execute commands
-  RUN_WITH_BUNDLE: "true"
-  # Makes sure reporting script defined in .gitlab-qa-report from pipeline-common is executed from correct folder
-  QA_PATH: "qa"
+  # helm chart ref used by test-on-cng pipeline
+  GITLAB_HELM_CHART_REF: "38b68934edec88e8f8a816338d815cc2abdc8e03"

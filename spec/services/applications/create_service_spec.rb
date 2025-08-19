@@ -2,27 +2,23 @@
 
 require "spec_helper"
 
-RSpec.describe ::Applications::CreateService, feature_category: :system_access do
+RSpec.describe ::Applications::CreateService do
   include TestRequestHelpers
 
   let(:user) { create(:user) }
 
-  subject(:service) { described_class.new(user, params) }
+  subject { described_class.new(user, params) }
 
   context 'when scopes are present' do
     let(:params) { attributes_for(:application, scopes: ['read_user']) }
 
-    it { expect { subject.execute(test_request) }.to change { Authn::OauthApplication.count }.by(1) }
-
-    it 'leaves ROPC enabled' do
-      expect(service.execute(test_request).ropc_enabled?).to be_truthy
-    end
+    it { expect { subject.execute(test_request) }.to change { Doorkeeper::Application.count }.by(1) }
   end
 
   context 'when scopes are missing' do
     let(:params) { attributes_for(:application) }
 
-    it { expect { subject.execute(test_request) }.not_to change { Authn::OauthApplication.count } }
+    it { expect { subject.execute(test_request) }.not_to change { Doorkeeper::Application.count } }
 
     it 'includes blank scopes error message' do
       application = subject.execute(test_request)

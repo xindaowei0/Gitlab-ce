@@ -280,22 +280,6 @@ export const getDatesInRange = (d1, d2, formatter = (x) => x) => {
 export const secondsToMilliseconds = (seconds) => seconds * 1000;
 
 /**
- * Converts the supplied number of milliseconds to seconds.
- *
- * @param {Number} milliseconds
- * @return {Number} number of seconds
- */
-export const millisecondsToSeconds = (milliseconds) => milliseconds / 1000;
-
-/**
- * Converts the supplied number of seconds to minutes.
- *
- * @param {Number} seconds
- * @return {Number} number of minutes
- */
-export const secondsToMinutes = (seconds) => seconds / 60;
-
-/**
  * Converts the supplied number of seconds to days.
  *
  * @param {Number} seconds
@@ -321,21 +305,6 @@ export const nSecondsAfter = (date, numberOfSeconds) =>
  * @return {Date} A `Date` object `n` seconds before the provided `Date`
  */
 export const nSecondsBefore = (date, numberOfSeconds) => nSecondsAfter(date, -numberOfSeconds);
-
-/**
- * Returns the date `n` hours after the date provided
- *
- * @param {Date} date the initial date
- * @param {Number} numberOfHours number of hours after
- * @return {Date} A `Date` object `n` hours after the provided `Date`
- */
-export const nHoursAfter = (date, numberOfHours) => {
-  const clone = cloneDate(date);
-
-  clone.setHours(date.getHours() + numberOfHours);
-
-  return clone;
-};
 
 /**
  * Returns the date `n` days after the date provided
@@ -848,12 +817,3 @@ export const isValidDateString = (dateString) => {
   }
   return !Number.isNaN(Date.parse(isoFormatted));
 };
-
-/**
- * Converts the given number of days to seconds.
- *
- * @param {number} days Number of days to convert
- *
- * @returns {number} The equivalent number of seconds
- */
-export const daysToSeconds = (days) => SECONDS_IN_DAY * days;

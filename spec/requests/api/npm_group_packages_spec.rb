@@ -15,7 +15,9 @@ RSpec.describe API::NpmGroupPackages, feature_category: :package_registry do
       subject { get(url) }
     end
 
-    it_behaves_like 'handling get metadata requests for packages in multiple projects'
+    context 'when qurantined shared example', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/496617' do
+      it_behaves_like 'handling get metadata requests for packages in multiple projects'
+    end
 
     context 'with mixed group and project visibilities' do
       subject { get(url, headers: headers) }
@@ -30,10 +32,10 @@ RSpec.describe API::NpmGroupPackages, feature_category: :package_registry do
 
         :oauth                 | :public   | :public   | :guest     | :ok
         :oauth                 | :public   | :internal | :guest     | :ok
-        :oauth                 | :public   | :private  | :guest     | :ok
+        :oauth                 | :public   | :private  | :guest     | :forbidden
         :oauth                 | :internal | :internal | :guest     | :ok
-        :oauth                 | :internal | :private  | :guest     | :ok
-        :oauth                 | :private  | :private  | :guest     | :ok
+        :oauth                 | :internal | :private  | :guest     | :forbidden
+        :oauth                 | :private  | :private  | :guest     | :forbidden
         :oauth                 | :public   | :public   | :reporter  | :ok
         :oauth                 | :public   | :internal | :reporter  | :ok
         :oauth                 | :public   | :private  | :reporter  | :ok
@@ -43,10 +45,10 @@ RSpec.describe API::NpmGroupPackages, feature_category: :package_registry do
 
         :personal_access_token | :public   | :public   | :guest     | :ok
         :personal_access_token | :public   | :internal | :guest     | :ok
-        :personal_access_token | :public   | :private  | :guest     | :ok
+        :personal_access_token | :public   | :private  | :guest     | :forbidden
         :personal_access_token | :internal | :internal | :guest     | :ok
-        :personal_access_token | :internal | :private  | :guest     | :ok
-        :personal_access_token | :private  | :private  | :guest     | :ok
+        :personal_access_token | :internal | :private  | :guest     | :forbidden
+        :personal_access_token | :private  | :private  | :guest     | :forbidden
         :personal_access_token | :public   | :public   | :reporter  | :ok
         :personal_access_token | :public   | :internal | :reporter  | :ok
         :personal_access_token | :public   | :private  | :reporter  | :ok
@@ -129,10 +131,6 @@ RSpec.describe API::NpmGroupPackages, feature_category: :package_registry do
 
       it_behaves_like 'generates metadata response "on-the-fly"'
     end
-
-    it_behaves_like 'updating personal access token last used' do
-      subject { get(url, headers: build_token_auth_header(personal_access_token.token)) }
-    end
   end
 
   describe 'GET /api/v4/groups/:id/-/packages/npm/-/package/*package_name/dist-tags' do
@@ -146,20 +144,13 @@ RSpec.describe API::NpmGroupPackages, feature_category: :package_registry do
       let(:url) { api("/groups/#{group.id}/-/packages/npm/-/package/#{package_name}/dist-tags/#{tag_name}") }
     end
 
-    it_behaves_like 'enqueue a worker to sync a npm metadata cache' do
+    it_behaves_like 'enqueue a worker to sync a metadata cache' do
       let(:tag_name) { 'test' }
       let(:url) { api("/groups/#{group.id}/-/packages/npm/-/package/#{package_name}/dist-tags/#{tag_name}") }
       let(:env) { { 'api.request.body': package.version } }
       let(:headers) { build_token_auth_header(personal_access_token.token) }
 
       subject { put(url, env: env, headers: headers) }
-    end
-
-    it_behaves_like 'updating personal access token last used' do
-      let(:tag_name) { 'test' }
-      let(:url) { api("/groups/#{group.id}/-/packages/npm/-/package/#{package_name}/dist-tags/#{tag_name}") }
-
-      subject { put(url, headers: build_token_auth_header(personal_access_token.token)) }
     end
   end
 
@@ -168,18 +159,9 @@ RSpec.describe API::NpmGroupPackages, feature_category: :package_registry do
       let(:url) { api("/groups/#{group.id}/-/packages/npm/-/package/#{package_name}/dist-tags/#{tag_name}") }
     end
 
-    it_behaves_like 'enqueue a worker to sync a npm metadata cache' do
+    it_behaves_like 'enqueue a worker to sync a metadata cache' do
       let_it_be(:package_tag) { create(:packages_tag, package: package) }
 
-      let(:tag_name) { package_tag.name }
-      let(:url) { api("/groups/#{group.id}/-/packages/npm/-/package/#{package_name}/dist-tags/#{tag_name}") }
-      let(:headers) { build_token_auth_header(personal_access_token.token) }
-
-      subject { delete(url, headers: headers) }
-    end
-
-    it_behaves_like 'updating personal access token last used' do
-      let_it_be(:package_tag) { create(:packages_tag, package: package) }
       let(:tag_name) { package_tag.name }
       let(:url) { api("/groups/#{group.id}/-/packages/npm/-/package/#{package_name}/dist-tags/#{tag_name}") }
       let(:headers) { build_token_auth_header(personal_access_token.token) }

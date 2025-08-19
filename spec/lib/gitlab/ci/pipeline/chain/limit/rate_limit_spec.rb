@@ -8,6 +8,7 @@ RSpec.describe ::Gitlab::Ci::Pipeline::Chain::Limit::RateLimit, :freeze_time, :c
   let_it_be(:project, reload: true) { create(:project, namespace: namespace) }
 
   let(:save_incompleted) { false }
+  let(:execution_policy_dry_run) { nil }
   let(:throttle_message) do
     'Too many pipelines created in the last minute. Try again later.'
   end
@@ -17,7 +18,7 @@ RSpec.describe ::Gitlab::Ci::Pipeline::Chain::Limit::RateLimit, :freeze_time, :c
       project: project,
       current_user: user,
       save_incompleted: save_incompleted,
-      origin_ref: project.default_branch_or_main
+      execution_policy_dry_run: execution_policy_dry_run
     )
   end
 
@@ -89,11 +90,8 @@ RSpec.describe ::Gitlab::Ci::Pipeline::Chain::Limit::RateLimit, :freeze_time, :c
       it_behaves_like 'excluded from rate limits'
     end
 
-    context 'with creating_policy_pipeline? is true', feature_category: :security_policy_management do
-      before do
-        allow(command).to receive_message_chain(:pipeline_policy_context, :pipeline_execution_context,
-          :creating_policy_pipeline?).and_return(true)
-      end
+    context 'with pipeline execution policy dry run', feature_category: :security_policy_management do
+      let(:execution_policy_dry_run) { true }
 
       it_behaves_like 'excluded from rate limits'
     end

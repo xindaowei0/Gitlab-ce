@@ -228,7 +228,7 @@ export default {
       v-if="isLoading"
       :label="s__('Pipelines|Loading pipelines')"
       size="lg"
-      class="gl-mt-5"
+      class="prepend-top-20"
     />
 
     <gl-empty-state
@@ -300,6 +300,7 @@ export default {
         :is-creating-pipeline="state.isRunningMergeRequestPipeline"
         :pipeline-id-type="$options.pipelineIdKey"
         :pipelines="state.pipelines"
+        :update-graph-dropdown="updateGraphDropdown"
         :view-type="viewType"
         @cancel-pipeline="onCancelPipeline"
         @refresh-pipelines-table="onRefreshPipelinesTable"

@@ -7,9 +7,13 @@ class Projects::PipelinesController < Projects::ApplicationController
 
   urgency :low, [
     :index, :new, :builds, :show, :failures, :create,
-    :stage, :retry, :cancel, :test_report,
+    :stage, :retry, :dag, :cancel, :test_report,
     :charts, :destroy, :status, :manual_variables
   ]
+
+  before_action only: [:charts] do
+    push_frontend_feature_flag(:ci_improved_project_pipeline_analytics, project)
+  end
 
   before_action :disable_query_limiting, only: [:create, :retry]
   before_action :pipeline, except: [:index, :new, :create, :charts]
@@ -23,6 +27,9 @@ class Projects::PipelinesController < Projects::ApplicationController
   before_action :authorize_cancel_pipeline!, only: [:cancel]
   before_action :ensure_pipeline, only: [:show, :downloadable_artifacts]
   before_action :reject_if_build_artifacts_size_refreshing!, only: [:destroy]
+  before_action only: [:show, :dag, :builds, :failures, :test_report, :manual_variables] do
+    push_frontend_feature_flag(:ci_show_manual_variables_in_pipeline, project)
+  end
 
   # Will be removed with https://gitlab.com/gitlab-org/gitlab/-/issues/225596
   before_action :redirect_for_legacy_scope_filter, only: [:index], if: -> { request.format.html? }
@@ -47,7 +54,7 @@ class Projects::PipelinesController < Projects::ApplicationController
 
   feature_category :continuous_integration, [
     :charts, :show, :stage, :cancel, :retry,
-    :builds, :failures, :status,
+    :builds, :dag, :failures, :status,
     :index, :new, :destroy, :manual_variables
   ]
   feature_category :pipeline_composition, [:create]
@@ -84,7 +91,7 @@ class Projects::PipelinesController < Projects::ApplicationController
   def create
     service_response = Ci::CreatePipelineService
       .new(project, current_user, create_params)
-      .execute(:web, ignore_skip_ci: true, save_on_errors: false, **create_execute_params)
+      .execute(:web, ignore_skip_ci: true, save_on_errors: false)
 
     @pipeline = service_response.payload
 
@@ -137,6 +144,19 @@ class Projects::PipelinesController < Projects::ApplicationController
     render_show
   end
 
+  def dag
+    respond_to do |format|
+      format.html do
+        render_show
+      end
+      format.json do
+        render json: Ci::DagPipelineSerializer
+          .new(project: @project, current_user: @current_user)
+          .represent(@pipeline)
+      end
+    end
+  end
+
   def failures
     if @pipeline.failed_builds.present?
       render_show
@@ -154,6 +174,8 @@ class Projects::PipelinesController < Projects::ApplicationController
   def stage
     @stage = pipeline.stage(params[:stage])
     return not_found unless @stage
+
+    return unless stage_stale?
 
     render json: StageSerializer
       .new(project: @project, current_user: @current_user)
@@ -204,7 +226,7 @@ class Projects::PipelinesController < Projects::ApplicationController
   end
 
   def manual_variables
-    return render_404 unless can?(current_user, :update_pipeline, pipeline)
+    return render_404 unless ::Feature.enabled?(:ci_show_manual_variables_in_pipeline, project)
 
     render_show
   end
@@ -227,7 +249,6 @@ class Projects::PipelinesController < Projects::ApplicationController
         disable_coverage: true,
         disable_failed_builds: true,
         disable_manual_and_scheduled_actions: true,
-        disable_stage_actions: true,
         preload: true,
         preload_statuses: false,
         preload_downstream_statuses: false
@@ -252,10 +273,6 @@ class Projects::PipelinesController < Projects::ApplicationController
     params.require(:pipeline).permit(:ref, variables_attributes: %i[key variable_type secret_value])
   end
 
-  def create_execute_params
-    params.require(:pipeline).permit(inputs: {}).to_h.symbolize_keys
-  end
-
   def ensure_pipeline
     render_404 unless pipeline
   end
@@ -264,6 +281,14 @@ class Projects::PipelinesController < Projects::ApplicationController
     return unless %w[running pending].include?(params[:scope])
 
     redirect_to url_for(safe_params.except(:scope).merge(status: safe_params[:scope])), status: :moved_permanently
+  end
+
+  def stage_stale?
+    return true if Feature.disabled?(:pipeline_stage_set_last_modified, @current_user)
+
+    last_modified = [@stage.updated_at.utc, @stage.statuses.maximum(:updated_at)].max
+
+    stale?(last_modified: last_modified, etag: @stage)
   end
 
   # rubocop: disable CodeReuse/ActiveRecord

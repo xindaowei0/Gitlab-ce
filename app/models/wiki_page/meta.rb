@@ -5,11 +5,10 @@ class WikiPage
     include Gitlab::Utils::StrongMemoize
     include Mentionable
     include Noteable
-    include Subscribable
-    include Todoable
 
     self.table_name = 'wiki_page_meta'
 
+    CanonicalSlugConflictError = Class.new(ActiveRecord::RecordInvalid)
     WikiPageInvalid = Class.new(ArgumentError)
 
     belongs_to :project, optional: true
@@ -18,7 +17,6 @@ class WikiPage
     has_many :events, as: :target, dependent: :delete_all # rubocop:disable Cop/ActiveRecordDependent -- Technical debt
     has_many :slugs, class_name: 'WikiPage::Slug', foreign_key: 'wiki_page_meta_id', inverse_of: :wiki_page_meta
     has_many :notes, as: :noteable
-    has_many :todos, as: :target
     has_many :user_mentions, class_name: 'Wikis::UserMention', foreign_key: 'wiki_page_meta_id',
       inverse_of: :wiki_page_meta
 
@@ -26,16 +24,13 @@ class WikiPage
     validate :no_two_metarecords_in_same_container_can_have_same_canonical_slug
     validate :project_or_namespace_present?
 
+    alias_method :resource_parent, :project
+
     scope :with_canonical_slug, ->(slug) do
       slug_table_name = klass.reflect_on_association(:slugs).table_name
 
       joins(:slugs).where(slug_table_name => { canonical: true, slug: slug })
     end
-    scope :for_project, ->(project) do
-      where(project: project)
-    end
-
-    delegate :wiki, to: :container
 
     class << self
       # Return the (updated) WikiPage::Meta record for a given wiki page
@@ -70,34 +65,16 @@ class WikiPage
       end
 
       def find_by_canonical_slug(canonical_slug, container)
-        return unless canonical_slug.present? && container.present?
-
         meta, conflict = with_canonical_slug(canonical_slug)
           .where(container_attrs(container))
           .limit(2)
 
         if conflict.present?
-          # Ensure the conflict record will be the orphaned record when doing a page update
-          if canonical_slug.size > 1
-            old_slug, _new_slug = canonical_slug
-
-            meta, conflict = conflict, meta if conflict.canonical_slug == old_slug
-          end
-
-          transaction(requires_new: false) do
-            conflict.todos.each_batch do |batch|
-              batch.update_all(target_id: meta.id)
-            end
-
-            conflict.destroy
-          end
+          meta.errors.add(:canonical_slug, 'Duplicate value found')
+          raise CanonicalSlugConflictError, meta
         end
 
         meta
-      end
-
-      def declarative_policy_class
-        'WikiPagePolicy'
       end
 
       private
@@ -115,12 +92,8 @@ class WikiPage
       def container_attrs(container)
         return { project_id: container.id } if container.is_a?(Project)
 
-        { namespace_id: container.id } if container.is_a?(Namespace)
+        { namespace_id: container.id } if container.is_a?(Group)
       end
-    end
-
-    def wiki_page
-      wiki.find_page(canonical_slug, load_content: true)
     end
 
     def container
@@ -130,10 +103,6 @@ class WikiPage
     def container=(value)
       self.project = value if value.is_a?(Project)
       self.namespace = value if value.is_a?(Namespace)
-    end
-
-    def resource_parent
-      container
     end
 
     def for_group_wiki?
@@ -149,6 +118,7 @@ class WikiPage
     end
     strong_memoize_attr :canonical_slug
 
+    # rubocop:disable Gitlab/ModuleWithInstanceVariables -- Technical debt
     def canonical_slug=(slug)
       return if @canonical_slug == slug
 
@@ -164,34 +134,12 @@ class WikiPage
 
       @canonical_slug = slug
     end
+    # rubocop:enable Gitlab/ModuleWithInstanceVariables
 
     def update_state(created, known_slugs, wiki_page, updates)
       update_wiki_page_attributes(updates)
       insert_slugs(known_slugs, created, wiki_page.slug)
       self.canonical_slug = wiki_page.slug
-    end
-
-    def gfm_reference(from = nil)
-      "#{container.class.name.downcase} wiki page #{to_reference(from)}"
-    end
-
-    def to_reference(_from = nil)
-      return "[[#{canonical_slug}]]" unless for_group_wiki?
-
-      canonical_slug
-    end
-
-    def reference_link_text
-      canonical_slug
-    end
-
-    # Used by app/policies/todo_policy.rb
-    def readable_by?(user)
-      Ability.allowed?(user, :read_wiki, self)
-    end
-
-    def to_ability_name
-      'wiki_page'
     end
 
     private
@@ -219,7 +167,7 @@ class WikiPage
       end
       slugs.insert_all(slug_attrs) unless !is_new && slug_attrs.size == 1
 
-      @canonical_slug = canonical_slug if is_new || strings.size == 1
+      @canonical_slug = canonical_slug if is_new || strings.size == 1 # rubocop:disable Gitlab/ModuleWithInstanceVariables -- Technical debt
     end
 
     def slug_attributes(slug, canonical_slug, is_new, creation)
@@ -241,7 +189,7 @@ class WikiPage
       return unless container_id.present? && canonical_slug.present?
 
       offending = self.class.with_canonical_slug(canonical_slug).where(container_key => container_id)
-      offending = offending.id_not_in(id) if persisted?
+      offending = offending.where.not(id: id) if persisted?
 
       return unless offending.exists?
 

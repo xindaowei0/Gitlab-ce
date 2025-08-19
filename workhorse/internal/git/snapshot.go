@@ -27,7 +27,7 @@ var (
 	SendSnapshot = &snapshot{"git-snapshot:"}
 )
 
-func (s *snapshot) Inject(w http.ResponseWriter, r *http.Request, sendData string) {
+func (s *snapshot) Inject(w http.ResponseWriter, r *http.Request, sendData string, api *api.API) {
 	var params snapshotParams
 
 	if err := s.Unpack(&params, sendData); err != nil {

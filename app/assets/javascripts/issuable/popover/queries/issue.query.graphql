@@ -1,45 +1,20 @@
-#import "~/graphql_shared/fragments/user.fragment.graphql"
-
-query workItemPopover($fullPath: ID!, $iid: String!) {
-  namespace(fullPath: $fullPath) {
+query issue($projectPath: ID!, $iid: String!) {
+  project(fullPath: $projectPath) {
     id
-    workItem(iid: $iid) {
+    issue(iid: $iid) {
       id
-      iid
-      confidential
-      createdAt
-      fullReference: reference(full: true)
-      state
       title
-      workItemType {
+      createdAt
+      state
+      confidential
+      dueDate
+      milestone {
         id
-        name
-        iconName
+        title
+        startDate
+        dueDate
       }
-      widgets {
-        ... on WorkItemWidgetAssignees {
-          type
-          assignees {
-            nodes {
-              ...User
-            }
-          }
-        }
-        ... on WorkItemWidgetMilestone {
-          type
-          milestone {
-            id
-            dueDate
-            startDate
-            title
-          }
-        }
-        ... on WorkItemWidgetStartAndDueDate {
-          type
-          dueDate
-          startDate
-        }
-      }
+      type
     }
   }
 }

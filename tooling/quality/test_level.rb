@@ -26,9 +26,7 @@ module Quality
         elastic
         elastic_integration
         experiments
-        facades
         factories
-        factories_specs
         finders
         frontend
         graphql
@@ -78,7 +76,7 @@ module Quality
     end
 
     def pattern(level)
-      @patterns[level] ||= "#{prefixes_for_pattern}spec/#{folders_pattern(level)}{,/**/}*#{suffix(level)}".freeze
+      @patterns[level] ||= "#{prefixes_for_pattern}spec/#{folders_pattern(level)}{,/**/}*#{suffix(level)}".freeze # rubocop:disable Style/RedundantFreeze
     end
 
     def regexp(level, start_with = false)

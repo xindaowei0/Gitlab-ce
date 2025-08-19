@@ -12,10 +12,7 @@ module Pages
       project = Project.find_by_id(event.data['project_id'])
       return unless project
 
-      user = project.owner
-      return unless user
-
-      ::Pages::DeleteService.new(project, user).execute
+      ::Pages::DeleteService.new(project).execute
     end
   end
 end

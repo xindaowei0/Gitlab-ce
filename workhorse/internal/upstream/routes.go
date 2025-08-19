@@ -1,8 +1,6 @@
 package upstream
 
 import (
-	"context"
-	"fmt"
 	"net/http"
 	"net/url"
 	"regexp"
@@ -13,25 +11,23 @@ import (
 	"gitlab.com/gitlab-org/labkit/log"
 	"gitlab.com/gitlab-org/labkit/tracing"
 
-	"gitlab.com/gitlab-org/gitlab/workhorse/internal/ai_assist/duoworkflow"
+	"gitlab.com/gitlab-org/gitlab/workhorse/internal/api"
 	apipkg "gitlab.com/gitlab-org/gitlab/workhorse/internal/api"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/artifacts"
-	"gitlab.com/gitlab-org/gitlab/workhorse/internal/bodylimit"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/builds"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/channel"
-	"gitlab.com/gitlab-org/gitlab/workhorse/internal/circuitbreaker"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/config"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/dependencyproxy"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/git"
 	gobpkg "gitlab.com/gitlab-org/gitlab/workhorse/internal/gob"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/helper"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/imageresizer"
-	"gitlab.com/gitlab-org/gitlab/workhorse/internal/metrics"
 	proxypkg "gitlab.com/gitlab-org/gitlab/workhorse/internal/proxy"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/queueing"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/secret"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/senddata"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/sendfile"
+	"gitlab.com/gitlab-org/gitlab/workhorse/internal/sendsse"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/sendurl"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/staticpages"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/upload"
@@ -59,16 +55,13 @@ type routeOptions struct {
 	isGeoProxyRoute bool
 	matchers        []matcherFunc
 	allowOrigins    *regexp.Regexp
-	bodyLimit       int64
-	bodyLimitMode   bodylimit.Mode
 }
 
 const (
 	apiPattern           = `^/api/`
 	gitProjectPattern    = `^/.+\.git/`
-	geoGitProjectPattern = `^/[^-].+\.git/` // Prevent matching routes like /-/from_secondary
+	geoGitProjectPattern = `^/[^-].+\.git/` // Prevent matching routes like /-/push_from_secondary
 	projectPattern       = `^/([^/]+/){1,}[^/]+/`
-	groupPattern         = `^/groups/([^/]+/){0,}[^/]+/`
 	apiProjectPattern    = apiPattern + `v4/projects/[^/]+` // API: Projects can be encoded via group%2Fsubgroup%2Fproject
 	apiGroupPattern      = apiPattern + `v4/groups/[^/]+`
 	apiTopicPattern      = apiPattern + `v4/topics`
@@ -126,38 +119,16 @@ func withAllowOrigins(pattern string) func(*routeOptions) {
 	}
 }
 
-func withBodyLimit(bodyLimit int64) func(*routeOptions) {
-	return func(options *routeOptions) {
-		options.bodyLimit = bodyLimit
-	}
-}
-
-func withBodyLimitMode(bodyLimitMode bodylimit.Mode) func(*routeOptions) {
-	return func(options *routeOptions) {
-		if bodyLimitMode < bodylimit.ModeDisabled || bodyLimitMode > bodylimit.ModeEnforced {
-			panic(fmt.Sprintf("invalid body limit mode: %d", bodyLimitMode))
-		}
-		options.bodyLimitMode = bodyLimitMode
-	}
-}
-
 func (u *upstream) observabilityMiddlewares(handler http.Handler, method string, metadata routeMetadata, opts *routeOptions) http.Handler {
 	handler = log.AccessLogger(
 		handler,
 		log.WithAccessLogger(u.accessLogger),
-		log.WithTrustedProxies(u.TrustedCIDRsForXForwardedFor),
 		log.WithExtraFields(func(_ *http.Request) log.Fields {
-			fields := log.Fields{
+			return log.Fields{
 				"route":      metadata.regexpStr, // This field matches the `route` label in Prometheus metrics
 				"route_id":   metadata.routeID,
 				"backend_id": metadata.backendID,
 			}
-
-			if opts != nil {
-				fields["body_limit"] = opts.bodyLimit
-			}
-
-			return fields
 		}),
 	)
 
@@ -167,25 +138,13 @@ func (u *upstream) observabilityMiddlewares(handler http.Handler, method string,
 		handler = instrumentGeoProxyRoute(handler, method, metadata) // Add Geo prometheus metrics
 	}
 
-	originalHandler := handler
-
-	// Wrap with metrics tracking (add the tracker to the context)
-	handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		tracker := metrics.NewRequestTracker()
-		ctx := metrics.NewContext(r.Context(), tracker)
-		r = r.WithContext(ctx)
-		originalHandler.ServeHTTP(w, r)
-	})
-
 	return handler
 }
 
 func (u *upstream) route(method string, metadata routeMetadata, handler http.Handler, opts ...func(*routeOptions)) routeEntry {
 	// Instantiate a route with the defaults
 	options := routeOptions{
-		tracing:       true,
-		bodyLimit:     100 * 1024 * 1024,       // 100MB
-		bodyLimitMode: bodylimit.ModeUseGlobal, // use global mode without redefining
+		tracing: true,
 	}
 
 	for _, f := range opts {
@@ -200,10 +159,6 @@ func (u *upstream) route(method string, metadata routeMetadata, handler http.Han
 	}
 	if options.allowOrigins != nil {
 		handler = corsMiddleware(handler, options.allowOrigins)
-	}
-
-	if options.bodyLimit > 0 {
-		handler = withBodyLimitContext(options.bodyLimit, options.bodyLimitMode, handler)
 	}
 
 	return routeEntry{
@@ -253,11 +208,12 @@ func (ro *routeEntry) isMatch(cleanedPath string, req *http.Request) bool {
 	return ok
 }
 
-func buildProxy(backend *url.URL, version string, rt http.RoundTripper, cfg config.Config, dependencyProxyInjector *dependencyproxy.Injector) http.Handler {
+func buildProxy(backend *url.URL, version string, rt http.RoundTripper, cfg config.Config, dependencyProxyInjector *dependencyproxy.Injector, api *api.API) http.Handler {
 	proxier := proxypkg.NewProxy(backend, version, rt)
 
 	return senddata.SendData(
 		sendfile.SendFile(apipkg.Block(proxier)),
+		api,
 		git.SendArchive,
 		git.SendBlob,
 		git.SendDiff,
@@ -265,6 +221,7 @@ func buildProxy(backend *url.URL, version string, rt http.RoundTripper, cfg conf
 		git.SendSnapshot,
 		artifacts.SendEntry,
 		sendurl.SendURL,
+		sendsse.SendURLAIGW,
 		imageresizer.NewResizer(cfg),
 		dependencyProxyInjector,
 	)
@@ -278,7 +235,7 @@ func configureRoutes(u *upstream) {
 	api := u.APIClient
 	static := &staticpages.Static{DocumentRoot: u.DocumentRoot, Exclude: staticExclude}
 	dependencyProxyInjector := dependencyproxy.NewInjector()
-	proxy := buildProxy(u.Backend, u.Version, u.RoundTripper, u.Config, dependencyProxyInjector)
+	proxy := buildProxy(u.Backend, u.Version, u.RoundTripper, u.Config, dependencyProxyInjector, api)
 	cableProxy := proxypkg.NewProxy(u.CableBackend, u.Version, u.CableRoundTripper)
 
 	assetsNotFoundHandler := NotFoundUnless(u.DevelopmentMode, proxy)
@@ -292,7 +249,7 @@ func configureRoutes(u *upstream) {
 	}
 
 	signingTripper := secret.NewRoundTripper(u.RoundTripper, u.Version)
-	signingProxy := buildProxy(u.Backend, u.Version, signingTripper, u.Config, dependencyProxyInjector)
+	signingProxy := buildProxy(u.Backend, u.Version, signingTripper, u.Config, dependencyProxyInjector, api)
 
 	preparer := upload.NewObjectStoragePreparer(u.Config)
 	requestBodyUploader := upload.RequestBody(api, signingProxy, preparer)
@@ -356,11 +313,6 @@ func configureRoutes(u *upstream) {
 		u.wsRoute(
 			newRoute(projectPattern+`-/jobs/[0-9]+/proxy.ws\z`, "project_jobs_proxy_ws", railsBackend),
 			channel.Handler(api)),
-
-		// Duo Workflow websocket
-		u.wsRoute(
-			newRoute(apiPattern+`v4/ai/duo_workflows/ws\z`, "duo_workflow_ws", railsBackend),
-			duoworkflow.Handler(api)),
 
 		// Long poll and limit capacity given to jobs/request and builds/register.json
 		u.route("",
@@ -431,10 +383,7 @@ func configureRoutes(u *upstream) {
 		u.route("POST",
 			newRoute(apiGroupPattern+`/wikis/attachments\z`, "api_groups_wikis_attachments", railsBackend), tempfileMultipartProxy),
 		u.route("POST",
-			newRoute(apiPattern+`graphql\z`, "api_graphql", railsBackend), tempfileMultipartProxy, withBodyLimit(20*1024*1024)), // 20 Mb
-		// See https://gitlab.com/gitlab-org/gitlab/-/issues/535366
-		u.route("POST",
-			newRoute(apiProjectPattern+`/remote_mirrors\z`, "api_projects_remote_mirrors", railsBackend), proxy, withBodyLimit(100*1024), withBodyLimitMode(bodylimit.ModeEnforced)), // 100 Kb
+			newRoute(apiPattern+`graphql\z`, "api_graphql", railsBackend), tempfileMultipartProxy),
 		u.route("POST",
 			newRoute(apiTopicPattern, "api_topics", railsBackend), tempfileMultipartProxy),
 		u.route("PUT",
@@ -445,10 +394,7 @@ func configureRoutes(u *upstream) {
 			newRoute(apiPattern+`v4/projects/import`, "api_projects_import", railsBackend), mimeMultipartUploader),
 		u.route("POST",
 			newRoute(apiPattern+`v4/projects/import-relation`, "api_projects_import_relation", railsBackend), mimeMultipartUploader),
-		u.route("POST",
-			newRoute(apiGroupPattern+`/placeholder_reassignments`, "api_group_placeholder_assignment", railsBackend), mimeMultipartUploader),
-		u.route("POST",
-			newRoute(groupPattern+`-/group_members/bulk_reassignment_file`, "group_placeholder_assignment", railsBackend), mimeMultipartUploader),
+
 		// Project Import via UI upload acceleration
 		u.route("POST",
 			newRoute(importPattern+`gitlab_project`, "import_gitlab_project", railsBackend), mimeMultipartUploader),
@@ -515,8 +461,6 @@ func configureRoutes(u *upstream) {
 		u.route("GET", newRoute(apiProjectPattern+`/observability/v1/services`, "api_observability_services", railsBackend), gob.WithProjectAuth("/read/services")),
 
 		// Explicitly proxy API requests
-		u.route("POST", newRoute(apiPattern+`v4/internal/allowed`, "api_internal_allowed", railsBackend), allowedProxy(proxy, dependencyProxyInjector, u)),
-
 		u.route("",
 			newRoute(apiPattern, "api", railsBackend), proxy),
 
@@ -653,32 +597,6 @@ func corsMiddleware(next http.Handler, allowOriginRegex *regexp.Regexp) http.Han
 			w.Header().Set("Vary", "Origin")
 		}
 
-		next.ServeHTTP(w, r)
-	})
-}
-
-func allowedProxy(proxy http.Handler, dependencyProxyInjector *dependencyproxy.Injector, u *upstream) http.Handler {
-	if u.Config.CircuitBreakerConfig.Enabled {
-		roundTripperCircuitBreaker := circuitbreaker.NewRoundTripper(u.RoundTripper, &u.CircuitBreakerConfig, u.rdb)
-
-		return buildProxy(u.Backend, u.Version, roundTripperCircuitBreaker, u.Config, dependencyProxyInjector)
-	}
-
-	return proxy
-}
-
-// Define a context key with a body limit value for route
-func withBodyLimitContext(bodyLimit int64, bodyLimitMode bodylimit.Mode, next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		ctx := r.Context()
-		ctx = context.WithValue(ctx, bodylimit.BodyLimitKey, bodyLimit)
-
-		// if mode is redefined for the route
-		if bodyLimitMode != bodylimit.ModeUseGlobal {
-			ctx = context.WithValue(ctx, bodylimit.BodyLimitMode, bodyLimitMode)
-		}
-
-		r = r.WithContext(ctx)
 		next.ServeHTTP(w, r)
 	})
 }

@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::GithubImport::SingleEndpointNotesImporting, feature_category: :importers do
+RSpec.describe Gitlab::GithubImport::SingleEndpointNotesImporting do
   let(:importer_class) do
     Class.new do
       def self.name
@@ -23,7 +23,7 @@ RSpec.describe Gitlab::GithubImport::SingleEndpointNotesImporting, feature_categ
     it { expect { importer_instance.parent_imported_cache_key }.to raise_error(NotImplementedError) }
   end
 
-  describe '#page_keyset_id' do
-    it { expect { importer_instance.page_keyset_id(build(:merge_request)) }.to raise_error(NotImplementedError) }
+  describe '#page_counter_id' do
+    it { expect { importer_instance.page_counter_id(build(:merge_request)) }.to raise_error(NotImplementedError) }
   end
 end

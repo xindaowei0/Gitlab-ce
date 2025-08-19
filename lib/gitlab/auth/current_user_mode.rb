@@ -9,7 +9,6 @@ module Gitlab
     # e.g. on web access require re-authentication
     class CurrentUserMode
       include Gitlab::Utils::StrongMemoize
-
       NotRequestedError = Class.new(StandardError)
       NonSidekiqEnvironmentError = Class.new(StandardError)
 
@@ -87,12 +86,12 @@ module Gitlab
           Gitlab::SafeRequestStore[CURRENT_REQUEST_ADMIN_MODE_USER_RS_KEY]
         end
 
-        # Execute the given block with admin privileges if the user is an admin and admin mode is enabled.
-        # Otherwise, execute the block with regular user permissions.
         def optionally_run_in_admin_mode(user)
           raise NonSidekiqEnvironmentError unless Gitlab::Runtime.sidekiq?
 
-          return yield unless Gitlab::CurrentSettings.admin_mode && user.can_access_admin_area?
+          unless Gitlab::CurrentSettings.admin_mode && user.admin? # rubocop:disable Cop/UserAdmin -- policy checks should be enforced further down the stack
+            return yield
+          end
 
           bypass_session!(user.id) do
             with_current_admin(user) do
@@ -111,7 +110,7 @@ module Gitlab
         return false unless user
 
         Gitlab::SafeRequestStore.fetch(admin_mode_rs_key) do
-          user.can_access_admin_area? && (privileged_runtime? || session_with_admin_mode?)
+          user.admin? && (privileged_runtime? || session_with_admin_mode?)
         end
       end
 
@@ -119,12 +118,12 @@ module Gitlab
         return false unless user
 
         Gitlab::SafeRequestStore.fetch(admin_mode_requested_rs_key) do
-          user.can_access_admin_area? && admin_mode_requested_in_grace_period?
+          user.admin? && admin_mode_requested_in_grace_period?
         end
       end
 
       def enable_admin_mode!(password: nil, skip_password_validation: false)
-        return false unless user&.can_access_admin_area?
+        return false unless user&.admin?
         return false unless skip_password_validation || user&.valid_password?(password)
 
         raise NotRequestedError unless admin_mode_requested?
@@ -140,7 +139,7 @@ module Gitlab
       end
 
       def disable_admin_mode!
-        return unless user&.can_access_admin_area?
+        return unless user&.admin?
 
         reset_request_store_cache_entries
 
@@ -149,7 +148,7 @@ module Gitlab
       end
 
       def request_admin_mode!
-        return unless user&.can_access_admin_area?
+        return unless user&.admin?
 
         reset_request_store_cache_entries
 

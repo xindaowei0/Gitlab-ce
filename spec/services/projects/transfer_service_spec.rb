@@ -13,10 +13,6 @@ RSpec.describe Projects::TransferService, feature_category: :groups_and_projects
 
   subject(:execute_transfer) { described_class.new(project, executor).execute(target).tap { project.reload } }
 
-  before do
-    allow(project).to receive(:has_container_registry_tags?).and_return(false)
-  end
-
   context 'with npm packages' do
     before do
       group.add_owner(user)
@@ -26,16 +22,10 @@ RSpec.describe Projects::TransferService, feature_category: :groups_and_projects
 
     let!(:package) { create(:npm_package, project: project, name: "@testscope/test") }
 
-    shared_examples 'allow the transfer' do
-      it 'allows the transfer' do
-        expect(transfer_service.execute(namespace)).to be true
-        expect(project.errors[:new_namespace]).to be_empty
-      end
-    end
-
     context 'with a root namespace change' do
-      it_behaves_like 'allow the transfer' do
-        let(:namespace) { group }
+      it 'allow the transfer' do
+        expect(transfer_service.execute(group)).to be true
+        expect(project.errors[:new_namespace]).to be_empty
       end
     end
 
@@ -44,8 +34,9 @@ RSpec.describe Projects::TransferService, feature_category: :groups_and_projects
         package.pending_destruction!
       end
 
-      it_behaves_like 'allow the transfer' do
-        let(:namespace) { group }
+      it 'allow the transfer' do
+        expect(transfer_service.execute(group)).to be true
+        expect(project.errors[:new_namespace]).to be_empty
       end
     end
 
@@ -68,8 +59,9 @@ RSpec.describe Projects::TransferService, feature_category: :groups_and_projects
         other_group.add_owner(user)
       end
 
-      it_behaves_like 'allow the transfer' do
-        let(:namespace) { other_group }
+      it 'allow the transfer' do
+        expect(transfer_service.execute(other_group)).to be true
+        expect(project.errors[:new_namespace]).to be_empty
       end
     end
   end
@@ -272,7 +264,7 @@ RSpec.describe Projects::TransferService, feature_category: :groups_and_projects
 
         it 'replaces inherited integrations', :aggregate_failures do
           expect { execute_transfer }
-            .to not_change(Integration, :count)
+            .to change(Integration, :count).by(0)
             .and change { project.slack_integration.webhook }.to eq(group_integration.webhook)
         end
       end
@@ -433,70 +425,17 @@ RSpec.describe Projects::TransferService, feature_category: :groups_and_projects
     end
   end
 
-  context 'when the project has registry tags' do
-    let_it_be_with_reload(:project) { create(:project, :repository, :legacy_storage, namespace: group) }
-    let(:target) { create(:group, parent: group) }
+  context 'disallow transferring of project with tags' do
+    let(:container_repository) { create(:container_repository) }
 
     before do
-      group.add_owner(user)
-      allow(project).to receive(:has_container_registry_tags?).and_return(true)
+      stub_container_registry_config(enabled: true)
+      stub_container_registry_tags(repository: :any, tags: ['tag'])
+      project.container_repositories << container_repository
     end
 
-    shared_examples 'project transfer failed with a message' do |message|
-      it 'fails with an error message' do
-        expect(execute_transfer).to eq false
-        expect(project.errors[:new_namespace]).to include(message)
-      end
-    end
-
-    context 'when the GitLab API is supported' do
-      let(:dry_run_result) { :accepted }
-
-      before do
-        allow(ContainerRegistry::GitlabApiClient).to receive_messages(supports_gitlab_api?: true, move_repository_to_namespace: dry_run_result)
-      end
-
-      context 'when transferring within the same top level namespace' do
-        context 'when the dry run in the registry succeeds' do
-          it 'allows the transfer to continue' do
-            expect(ContainerRegistry::GitlabApiClient).to receive(:move_repository_to_namespace).with(
-              project.full_path, namespace: target.full_path, project: project, dry_run: true)
-
-            expect(execute_transfer).to eq true
-          end
-        end
-
-        context 'when the dry run in the registry fails' do
-          let(:dry_run_result) { :bad_request }
-
-          before do
-            expect(ContainerRegistry::GitlabApiClient)
-              .to receive(:move_repository_to_namespace)
-              .with(project.full_path, namespace: target.full_path, project: project, dry_run: true)
-              .and_return(dry_run_result)
-          end
-
-          it_behaves_like 'project transfer failed with a message', 'Project cannot be transferred because of a container registry error: Bad Request'
-        end
-      end
-
-      context 'when transferring to a different top level namespace' do
-        let(:target) { create(:group) }
-
-        before do
-          target.add_owner(user)
-        end
-
-        it_behaves_like 'project transfer failed with a message', 'Project cannot be transferred to a different top-level namespace, because image tags are present in its container registry'
-      end
-    end
-
-    context 'when the GitLab API is not supported' do
-      before do
-        allow(ContainerRegistry::GitlabApiClient).to receive(:supports_gitlab_api?).and_return(false)
-      end
-
-      it_behaves_like 'project transfer failed with a message', 'Project cannot be transferred, because image tags are present in its container registry'
+    it 'does not allow the project transfer' do
+      expect(execute_transfer).to eq false
     end
   end
 
@@ -583,7 +522,7 @@ RSpec.describe Projects::TransferService, feature_category: :groups_and_projects
   end
 
   context 'when user can create projects in the target namespace' do
-    let(:group) { create(:group, project_creation_level: ::Gitlab::Access::DEVELOPER_PROJECT_ACCESS) }
+    let(:group) { create(:group, project_creation_level: ::Gitlab::Access::DEVELOPER_MAINTAINER_PROJECT_ACCESS) }
 
     context 'but has only developer permissions in the target namespace' do
       before do
@@ -726,8 +665,6 @@ RSpec.describe Projects::TransferService, feature_category: :groups_and_projects
     let(:group) { create(:group) }
     let(:member_of_new_group) { create(:user) }
 
-    let(:user_ids) { [user.id, member_of_old_group.id, member_of_new_group.id] }
-
     before do
       old_group.add_developer(member_of_old_group)
       group.add_maintainer(member_of_new_group)
@@ -745,25 +682,20 @@ RSpec.describe Projects::TransferService, feature_category: :groups_and_projects
       execute_transfer
     end
 
-    it 'enqueues a EnqueueUsersRefreshAuthorizedProjectsWorker job' do
-      expect(AuthorizedProjectUpdate::EnqueueUsersRefreshAuthorizedProjectsWorker)
-        .to receive(:perform_async).with(user_ids)
+    it 'calls AuthorizedProjectUpdate::UserRefreshFromReplicaWorker with a delay to update project authorizations' do
+      stub_feature_flags(do_not_run_safety_net_auth_refresh_jobs: false)
 
-      execute_transfer
-    end
+      user_ids = [user.id, member_of_old_group.id, member_of_new_group.id].map { |id| [id] }
 
-    context 'when project_authorizations_update_in_background_in_transfer_service feature flag is disabled' do
-      before do
-        stub_feature_flags(project_authorizations_update_in_background_in_transfer_service: false)
-      end
+      expect(AuthorizedProjectUpdate::UserRefreshFromReplicaWorker).to(
+        receive(:bulk_perform_in).with(
+          1.hour,
+          user_ids,
+          batch_delay: 30.seconds, batch_size: 100
+        )
+      )
 
-      it 'calls UserProjectAccessChangedService with user_ids to update project authorizations' do
-        expect_next_instance_of(UserProjectAccessChangedService, user_ids) do |instance|
-          expect(instance).to receive(:execute).with(priority: UserProjectAccessChangedService::LOW_PRIORITY)
-        end
-
-        execute_transfer
-      end
+      subject
     end
 
     it 'refreshes the permissions of the members of the old and new namespace', :sidekiq_inline do

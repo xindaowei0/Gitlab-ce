@@ -22,15 +22,6 @@ RSpec.describe AbuseReport, feature_category: :insider_threat do
     it { is_expected.to have_many(:admin_abuse_report_assignees).class_name('Admin::AbuseReportAssignee') }
     it { is_expected.to have_many(:assignees).class_name('User').through(:admin_abuse_report_assignees) }
 
-    it do
-      is_expected.to have_many(:label_links).inverse_of(:abuse_report).class_name('AntiAbuse::Reports::LabelLink')
-    end
-
-    it do
-      is_expected.to have_many(:labels).through(:label_links).source(:abuse_report_label)
-        .class_name('AntiAbuse::Reports::Label')
-    end
-
     it "aliases reporter to author" do
       expect(subject.author).to be(subject.reporter)
     end
@@ -437,11 +428,5 @@ RSpec.describe AbuseReport, feature_category: :insider_threat do
     end
 
     it { is_expected.to define_enum_for(:category).with_values(**categories) }
-  end
-
-  describe '#uploads_sharding_key' do
-    it 'returns empty hash' do
-      expect(report.uploads_sharding_key).to eq({})
-    end
   end
 end

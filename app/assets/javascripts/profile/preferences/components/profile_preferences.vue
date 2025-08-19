@@ -1,8 +1,6 @@
 <script>
-import { isEqual } from 'lodash';
 import { GlButton } from '@gitlab/ui';
 import { createAlert, VARIANT_DANGER } from '~/alert';
-import SettingsSection from '~/vue_shared/components/settings/settings_section.vue';
 import { INTEGRATION_VIEW_CONFIGS, i18n, INTEGRATION_EXTENSIONS_MARKETPLACE } from '../constants';
 import IntegrationView from './integration_view.vue';
 import ExtensionsMarketplaceWarning from './extensions_marketplace_warning.vue';
@@ -28,7 +26,6 @@ export default {
     IntegrationView,
     GlButton,
     ExtensionsMarketplaceWarning,
-    SettingsSection,
   },
   inject: {
     integrationViews: {
@@ -63,7 +60,6 @@ export default {
       isSubmitEnabled: true,
       colorModeOnCreate: null,
       schemeOnCreate: null,
-      darkSchemeOnCreate: null,
       integrationValues,
     };
   },
@@ -78,7 +74,6 @@ export default {
     this.formEl.addEventListener('ajax:error', this.handleError);
     this.colorModeOnCreate = this.getSelectedColorMode();
     this.schemeOnCreate = this.getSelectedScheme();
-    this.darkSchemeOnCreate = this.getSelectedDarkScheme();
   },
   beforeDestroy() {
     this.formEl.removeEventListener('ajax:beforeSend', this.handleLoading);
@@ -99,9 +94,6 @@ export default {
     getSelectedScheme() {
       return new FormData(this.formEl).get('user[color_scheme_id]');
     },
-    getSelectedDarkScheme() {
-      return new FormData(this.formEl).get('user[dark_color_scheme_id]');
-    },
     handleLoading() {
       this.isSubmitEnabled = false;
     },
@@ -109,9 +101,8 @@ export default {
       // Reload the page if the theme has changed from light to dark mode or vice versa
       // or if color scheme has changed to correctly load all required styles.
       if (
-        !isEqual(this.colorModeOnCreate, this.getSelectedColorMode()) ||
-        !isEqual(this.schemeOnCreate, this.getSelectedScheme()) ||
-        !isEqual(this.darkSchemeOnCreate, this.getSelectedDarkScheme())
+        this.colorModeOnCreate !== this.getSelectedColorMode() ||
+        this.schemeOnCreate !== this.getSelectedScheme()
       ) {
         window.location.reload();
         return;
@@ -132,16 +123,25 @@ export default {
 </script>
 
 <template>
-  <div class="settings-section">
-    <settings-section v-if="integrationViews.length" id="integrations" class="js-preferences-form">
-      <template #heading>
-        {{ $options.i18n.integrations }}
-      </template>
-
-      <template #description>
+  <div class="js-preferences-form gl-contents">
+    <div
+      v-if="integrationViews.length"
+      class="settings-section js-search-settings-section gl-border-t !gl-pt-6"
+    >
+      <div class="settings-sticky-header">
+        <div class="settings-sticky-header-inner">
+          <h4
+            id="integrations"
+            class="gl-my-0"
+            data-testid="profile-preferences-integrations-heading"
+          >
+            {{ $options.i18n.integrations }}
+          </h4>
+        </div>
+      </div>
+      <p class="gl-text-secondary">
         {{ $options.i18n.integrationsDescription }}
-      </template>
-
+      </p>
       <div>
         <integration-view
           v-for="view in integrationViews"
@@ -151,11 +151,9 @@ export default {
           :message="view.message"
           :message-url="view.message_url"
           :config="$options.integrationViewConfigs[view.name]"
-          :title="view.title"
         />
       </div>
-    </settings-section>
-
+    </div>
     <div class="settings-sticky-footer js-hide-when-nothing-matches-search">
       <gl-button
         category="primary"

@@ -275,7 +275,7 @@ RSpec.describe Gitlab::Git::Commit, feature_category: :source_code_management do
           limit: 10
         )
 
-        commits.map(&:id)
+        commits.map { |c| c.id }
       end
 
       it 'has 10 elements' do
@@ -294,7 +294,7 @@ RSpec.describe Gitlab::Git::Commit, feature_category: :source_code_management do
           limit: 10
         )
 
-        commits.map(&:id)
+        commits.map { |c| c.id }
       end
 
       it 'has 10 elements' do
@@ -314,7 +314,7 @@ RSpec.describe Gitlab::Git::Commit, feature_category: :source_code_management do
           offset: 1
         )
 
-        commits.map(&:id)
+        commits.map { |c| c.id }
       end
 
       it 'has 3 elements' do
@@ -335,7 +335,7 @@ RSpec.describe Gitlab::Git::Commit, feature_category: :source_code_management do
           offset: 1
         )
 
-        commits.map(&:id)
+        commits.map { |c| c.id }
       end
 
       it 'has 3 elements' do
@@ -407,7 +407,7 @@ RSpec.describe Gitlab::Git::Commit, feature_category: :source_code_management do
       it 'returns a collection of commits' do
         commits = described_class.find_all(repository)
 
-        expect(commits).to all(be_a_kind_of(described_class))
+        expect(commits).to all( be_a_kind_of(described_class) )
       end
 
       context 'max_count' do
@@ -504,7 +504,7 @@ RSpec.describe Gitlab::Git::Commit, feature_category: :source_code_management do
           commits = described_class.batch_by_oid(repository, oids)
 
           expect(commits.count).to eq(2)
-          expect(commits).to all(be_a(described_class))
+          expect(commits).to all( be_a(described_class) )
           expect(commits.first.sha).to eq(SeedRepo::Commit::ID)
           expect(commits.second.sha).to eq(SeedRepo::FirstCommit::ID)
         end
@@ -683,18 +683,18 @@ RSpec.describe Gitlab::Git::Commit, feature_category: :source_code_management do
 
   describe '#gitaly_commit?' do
     context 'when the commit data comes from gitaly' do
-      it { expect(commit.gitaly_commit?).to be(true) }
+      it { expect(commit.gitaly_commit?).to eq(true) }
     end
 
     context 'when the commit data comes from a Hash' do
       let(:commit) { described_class.new(repository, sample_commit_hash) }
 
-      it { expect(commit.gitaly_commit?).to be(false) }
+      it { expect(commit.gitaly_commit?).to eq(false) }
     end
   end
 
   describe '#has_zero_stats?' do
-    it { expect(commit.has_zero_stats?).to be(false) }
+    it { expect(commit.has_zero_stats?).to eq(false) }
   end
 
   describe '#to_hash' do

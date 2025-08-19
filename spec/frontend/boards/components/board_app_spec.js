@@ -29,7 +29,6 @@ describe('BoardApp', () => {
     issue = rawIssue,
     handler = boardListQueryHandler,
     workItemDrawerEnabled = true,
-    isIssueBoard = true,
   } = {}) => {
     mockApollo = createMockApollo([[boardListsQuery, handler]]);
     mockApollo.clients.defaultClient.cache.writeQuery({
@@ -45,17 +44,14 @@ describe('BoardApp', () => {
         fullPath: 'gitlab-org',
         initialBoardId: 'gid://gitlab/Board/1',
         initialFilterParams: {},
-        issuableType: isIssueBoard ? 'issue' : 'epic',
-        boardType: isIssueBoard ? 'project' : 'group',
-        isIssueBoard,
+        issuableType: 'issue',
+        boardType: 'project',
+        isIssueBoard: true,
         isGroupBoard: false,
         glFeatures: {
           issuesListDrawer: workItemDrawerEnabled,
-          epicsListDrawer: !workItemDrawerEnabled,
         },
-        hasCustomFieldsFeature: false,
       },
-      stubs: ['router-view'],
     });
   };
 
@@ -70,9 +66,7 @@ describe('BoardApp', () => {
     expect(boardListQueryHandler).toHaveBeenCalled();
   });
 
-  it('should have dynamic width classes when a card is selected', async () => {
-    findBoardContent().vm.$emit('drawer-opened');
-    await nextTick();
+  it('should have dynamic width classes when a card is selected', () => {
     const classes = findBoardContent().classes();
     expect(classes).toContain('lg:gl-w-[calc(100%-480px)]');
     expect(classes).toContain('xl:gl-w-[calc(100%-768px)]');
@@ -103,27 +97,5 @@ describe('BoardApp', () => {
     await waitForPromises();
 
     expect(cacheUpdates.setError).toHaveBeenCalled();
-  });
-
-  describe('when on issue board', () => {
-    describe('when `issuesListDrawer` feature is disabled', () => {
-      beforeEach(() => {
-        createComponent({ workItemDrawerEnabled: false });
-      });
-
-      it('passes `useWorkItemDrawer` as false', () => {
-        expect(findBoardContent().props('useWorkItemDrawer')).toBe(false);
-      });
-    });
-
-    describe('when `issuesListDrawer` feature is enabled', () => {
-      beforeEach(() => {
-        createComponent({ workItemDrawerEnabled: true });
-      });
-
-      it('passes `useWorkItemDrawer` as true', () => {
-        expect(findBoardContent().props('useWorkItemDrawer')).toBe(true);
-      });
-    });
   });
 });

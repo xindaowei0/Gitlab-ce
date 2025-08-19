@@ -175,6 +175,9 @@ export default {
         },
       });
     },
+    toggleDrawer() {
+      this.isDrawerOpen = !this.isDrawerOpen;
+    },
   },
   i18n: {
     errorCreate: s__('Integrations|Failed to add the exclusion. Try adding it again.'),
@@ -194,9 +197,11 @@ export default {
   <div>
     <exclusions-tabs />
 
-    <div class="gl-border-b gl-flex gl-items-center gl-justify-between gl-bg-subtle gl-p-4 gl-py-5">
+    <div
+      class="gl-border-b gl-flex gl-items-center gl-justify-between gl-bg-gray-10 gl-p-4 gl-py-5"
+    >
       <span>{{ $options.i18n.helpText }}</span>
-      <gl-button variant="confirm" data-testid="add-exclusions-btn" @click="isDrawerOpen = true">{{
+      <gl-button variant="confirm" @click="isDrawerOpen = true">{{
         $options.i18n.addExclusions
       }}</gl-button>
     </div>

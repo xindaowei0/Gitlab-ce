@@ -1,37 +1,35 @@
 ---
 stage: Create
 group: Code Review
-info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Instance administrators can configure a custom issue closing pattern for their GitLab instance.
-title: Issue closing pattern
+info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
+description: "Instance administrators can configure a custom issue closing pattern for their GitLab instance."
 ---
 
-{{< details >}}
+# Issue closing pattern
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
-{{< /details >}}
-
-{{< alert type="note" >}}
-
-For user documentation about issue closing patterns, see
+NOTE:
+This page explains how an administrator can configure issue closing patterns.
+For user documentation about the feature, see
 [Closing issues automatically](../user/project/issues/managing_issues.md#closing-issues-automatically).
 
-{{< /alert >}}
-
-When a commit or merge request resolves one or more issues, GitLab can close those issues when the
-commit or merge request lands in the project's default branch. The
-[default issue closing pattern](../user/project/issues/managing_issues.md#default-closing-pattern)
-covers a wide range of words, and administrators can configure the word list as needed.
+When a commit or merge request resolves one or more issues, it is possible to
+automatically close these issues when the commit or merge request lands
+in the project's default branch.
 
 ## Change the issue closing pattern
 
-To change the default issue closing pattern to suit your needs:
+The [default issue closing pattern](../user/project/issues/managing_issues.md#default-closing-pattern)
+covers a wide range of words. You can change the pattern to suit your needs.
 
-{{< tabs >}}
+To change the default issue closing pattern:
 
-{{< tab title="Linux package (Omnibus)" >}}
+::Tabs
+
+:::TabTitle Linux package (Omnibus)
 
 1. Edit `/etc/gitlab/gitlab.rb` and change the `gitlab_rails['gitlab_issue_closing_pattern']`
    value:
@@ -46,9 +44,7 @@ To change the default issue closing pattern to suit your needs:
    sudo gitlab-ctl reconfigure
    ```
 
-{{< /tab >}}
-
-{{< tab title="Helm chart (Kubernetes)" >}}
+:::TabTitle Helm chart (Kubernetes)
 
 1. Export the Helm values:
 
@@ -70,9 +66,7 @@ To change the default issue closing pattern to suit your needs:
    helm upgrade -f gitlab_values.yaml gitlab gitlab/gitlab
    ```
 
-{{< /tab >}}
-
-{{< tab title="Docker" >}}
+:::TabTitle Docker
 
 1. Edit `docker-compose.yml` and change the `gitlab_rails['gitlab_issue_closing_pattern']`
    value:
@@ -92,9 +86,7 @@ To change the default issue closing pattern to suit your needs:
    docker compose up -d
    ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 1. Edit `/home/git/gitlab/config/gitlab.yml` and change the `issue_closing_pattern` value:
 
@@ -114,10 +106,8 @@ To change the default issue closing pattern to suit your needs:
    sudo service gitlab restart
    ```
 
-{{< /tab >}}
+::EndTabs
 
-{{< /tabs >}}
-
-To test the issue closing pattern, use [Rubular](https://rubular.com).
-Rubular does not understand `%{issue_ref}`. When you test your patterns,
+To test the issue closing pattern, use <https://rubular.com>.
+However, Rubular doesn't understand `%{issue_ref}`. When testing your patterns,
 replace this string with `#\d+`, which matches only local issue references like `#123`.

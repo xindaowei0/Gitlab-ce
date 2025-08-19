@@ -8,10 +8,7 @@ module Gitlab
           include Gitlab::Utils::StrongMemoize
           include StageQueryHelpers
 
-          # Increased from 30 to 40 as part of gradual optimization to reduce API requests
-          # See https://gitlab.com/gitlab-org/gitlab/-/issues/550236 for context
-          # Value wll increase to 50 in %18.4 milestone. See https://gitlab.com/gitlab-org/gitlab/-/issues/550237
-          MAX_RECORDS = 40
+          MAX_RECORDS = 20
 
           MAPPINGS = {
             Issue => {
@@ -113,6 +110,7 @@ module Gitlab
             MAPPINGS.fetch(subject_class).fetch(:serializer_class).new
           end
 
+          # rubocop: disable CodeReuse/ActiveRecord
           def preload_associations(records)
             ActiveRecord::Associations::Preloader.new(
               records: records,
@@ -121,6 +119,7 @@ module Gitlab
 
             records
           end
+          # rubocop: enable CodeReuse/ActiveRecord
         end
       end
     end

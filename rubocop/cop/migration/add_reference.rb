@@ -41,7 +41,7 @@ module RuboCop
         private
 
         def existing_table?(new_tables, table)
-          !new_tables.include?(table)
+          !new_tables.include?(table) # rubocop:disable Rails/NegateInclude
         end
 
         def create_table?(node)
@@ -59,7 +59,7 @@ module RuboCop
         def index_missing?(node)
           opts = node.children.last
 
-          return true if opts && opts.hash_type?
+          return true if opts && opts.type == :hash
 
           index_present = false
 

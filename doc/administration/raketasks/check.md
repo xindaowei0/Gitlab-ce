@@ -1,16 +1,14 @@
 ---
-stage: GitLab Delivery
-group: Operate
+stage: Systems
+group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Integrity check Rake task
 ---
 
-{{< details >}}
+# Integrity check Rake task
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
 GitLab provides Rake tasks to check the integrity of various components.
 See also the [check GitLab configuration Rake task](maintenance.md#check-gitlab-configuration).
@@ -42,66 +40,23 @@ exactly which repositories are causing the trouble.
 - Receiving an error when trying to push code - `remote: error: cannot lock ref`
 - A 500 error when viewing the GitLab dashboard or when accessing a specific project.
 
-### Check all project code repositories
+### Check project code repositories
 
 This task loops through the project code repositories and runs the integrity check
 described previously. If a project uses a pool repository, that is also checked.
 Other types of Git repositories [are not checked](https://gitlab.com/gitlab-org/gitaly/-/issues/3643).
 
-To check project code repositories:
+- Linux package installations:
 
-{{< tabs >}}
+  ```shell
+  sudo gitlab-rake gitlab:git:fsck
+  ```
 
-{{< tab title="Linux package (Omnibus)" >}}
+- Self-compiled installations:
 
-```shell
-sudo gitlab-rake gitlab:git:fsck
-```
-
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
-
-```shell
-sudo -u git -H bundle exec rake gitlab:git:fsck RAILS_ENV=production
-```
-
-{{< /tab >}}
-
-{{< /tabs >}}
-
-### Check specific project code repositories
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/197990) in GitLab 18.3.
-
-{{< /history >}}
-
-Limit the check to the repositories of projects with specific project IDs by setting the `PROJECT_IDS` environment
-variable to a comma-separated list of project IDs.
-
-For example, to check the repositories of projects with project IDs `1` and `3`:
-
-{{< tabs >}}
-
-{{< tab title="Linux package (Omnibus)" >}}
-
-```shell
-sudo PROJECT_IDS="1,3" gitlab-rake gitlab:git:fsck
-```
-
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
-
-```shell
-sudo -u git -H PROJECT_IDS="1,3" bundle exec rake gitlab:git:fsck RAILS_ENV=production
-```
-
-{{< /tab >}}
-
-{{< /tabs >}}
+  ```shell
+  sudo -u git -H bundle exec rake gitlab:git:fsck RAILS_ENV=production
+  ```
 
 ## Checksum of repository refs
 
@@ -122,27 +77,17 @@ checksums in the format `<PROJECT ID>,<CHECKSUM>`.
 - If a repository exists but is empty, the output checksum is `0000000000000000000000000000000000000000`.
 - Projects which don't exist are skipped.
 
-To check all GitLab repositories:
+- Linux package installations:
 
-{{< tabs >}}
+  ```shell
+  sudo gitlab-rake gitlab:git:checksum_projects
+  ```
 
-{{< tab title="Linux package (Omnibus)" >}}
+- Self-compiled installations:
 
-```shell
-sudo gitlab-rake gitlab:git:checksum_projects
-```
-
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
-
-```shell
-sudo -u git -H bundle exec rake gitlab:git:checksum_projects RAILS_ENV=production
-```
-
-{{< /tab >}}
-
-{{< /tabs >}}
+  ```shell
+  sudo -u git -H bundle exec rake gitlab:git:checksum_projects RAILS_ENV=production
+  ```
 
 For example, if:
 
@@ -183,33 +128,23 @@ Integrity checks are supported for the following types of file:
 - Project-level Secure Files (introduced in GitLab 16.1.0)
 - User uploads
 
-To check the integrity of uploaded files:
+- Linux package installations:
 
-{{< tabs >}}
+  ```shell
+  sudo gitlab-rake gitlab:artifacts:check
+  sudo gitlab-rake gitlab:ci_secure_files:check
+  sudo gitlab-rake gitlab:lfs:check
+  sudo gitlab-rake gitlab:uploads:check
+  ```
 
-{{< tab title="Linux package (Omnibus)" >}}
+- Self-compiled installations:
 
-```shell
-sudo gitlab-rake gitlab:artifacts:check
-sudo gitlab-rake gitlab:ci_secure_files:check
-sudo gitlab-rake gitlab:lfs:check
-sudo gitlab-rake gitlab:uploads:check
-```
-
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
-
-```shell
-sudo -u git -H bundle exec rake gitlab:artifacts:check RAILS_ENV=production
-sudo -u git -H bundle exec rake gitlab:ci_secure_files:check RAILS_ENV=production
-sudo -u git -H bundle exec rake gitlab:lfs:check RAILS_ENV=production
-sudo -u git -H bundle exec rake gitlab:uploads:check RAILS_ENV=production
-```
-
-{{< /tab >}}
-
-{{< /tabs >}}
+  ```shell
+  sudo -u git -H bundle exec rake gitlab:artifacts:check RAILS_ENV=production
+  sudo -u git -H bundle exec rake gitlab:ci_secure_files:check RAILS_ENV=production
+  sudo -u git -H bundle exec rake gitlab:lfs:check RAILS_ENV=production
+  sudo -u git -H bundle exec rake gitlab:uploads:check RAILS_ENV=production
+  ```
 
 These tasks also accept some environment variables which you can use to override
 certain values:
@@ -282,32 +217,22 @@ secrets file (`gitlab-secrets.json`).
 
 Automatic resolution is not yet implemented. If you have values that
 cannot be decrypted, you can follow steps to reset them, see our
-documentation on what to do [when the secrets file is lost](../backup_restore/troubleshooting_backup_gitlab.md#when-the-secrets-file-is-lost).
+documentation on what to do [when the secrets file is lost](../../administration/backup_restore/troubleshooting_backup_gitlab.md#when-the-secrets-file-is-lost).
 
 This can take a very long time, depending on the size of your
 database, as it checks all rows in all tables.
 
-To verify database values can be decrypted using the current secrets:
+- Linux package installations:
 
-{{< tabs >}}
+  ```shell
+  sudo gitlab-rake gitlab:doctor:secrets
+  ```
 
-{{< tab title="Linux package (Omnibus)" >}}
+- Self-compiled installations:
 
-```shell
-sudo gitlab-rake gitlab:doctor:secrets
-```
-
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
-
-```shell
-bundle exec rake gitlab:doctor:secrets RAILS_ENV=production
-```
-
-{{< /tab >}}
-
-{{< /tabs >}}
+  ```shell
+  bundle exec rake gitlab:doctor:secrets RAILS_ENV=production
+  ```
 
 **Example output**
 
@@ -326,29 +251,19 @@ I, [2020-06-11T17:18:15.575711 #27148]  INFO -- : Done!
 ### Verbose mode
 
 To get more detailed information about which rows and columns can't be
-decrypted, you can pass a `VERBOSE` environment variable.
+decrypted, you can pass a `VERBOSE` environment variable:
 
-To verify database values can be decrypted using the current secrets with detailed information:
+- Linux package installations:
 
-{{< tabs >}}
+  ```shell
+  sudo gitlab-rake gitlab:doctor:secrets VERBOSE=1
+  ```
 
-{{< tab title="Linux package (Omnibus)" >}}
+- Self-compiled installations:
 
-```shell
-sudo gitlab-rake gitlab:doctor:secrets VERBOSE=1
-```
-
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
-
-```shell
-bundle exec rake gitlab:doctor:secrets RAILS_ENV=production VERBOSE=1
-```
-
-{{< /tab >}}
-
-{{< /tabs >}}
+  ```shell
+  bundle exec rake gitlab:doctor:secrets RAILS_ENV=production VERBOSE=1
+  ```
 
 **Example verbose output**
 
@@ -372,18 +287,11 @@ I, [2020-06-11T17:18:15.575711 #27148]  INFO -- : Done!
 
 ## Reset encrypted tokens when they can't be recovered
 
-{{< history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/131893) in GitLab 16.6.
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/131893) in GitLab 16.6.
-
-{{< /history >}}
-
-{{< alert type="warning" >}}
-
+WARNING:
 This operation is dangerous and can result in data-loss. Proceed with extreme caution.
 You must have knowledge about GitLab internals before you perform this operation.
-
-{{< /alert >}}
 
 In some cases, encrypted tokens can no longer be recovered and cause issues.
 Most often, runner registration tokens for groups and projects might be broken on very large instances.
@@ -394,25 +302,9 @@ To reset broken tokens:
 1. Identify the broken tokens. For example `runners_token`.
 1. To reset broken tokens, run `gitlab:doctor:reset_encrypted_tokens` with `VERBOSE=true MODEL_NAMES=Model1,Model2 TOKEN_NAMES=broken_token1,broken_token2`. For example:
 
-   {{< tabs >}}
-
-   {{< tab title="Linux package (Omnibus)" >}}
-
    ```shell
-   VERBOSE=true MODEL_NAMES=Project,Group TOKEN_NAMES=runners_token gitlab-rake gitlab:doctor:reset_encrypted_tokens
+   VERBOSE=true MODEL_NAMES=Project,Group TOKEN_NAMES=runners_token bundle exec rake gitlab:doctor:reset_encrypted_tokens
    ```
-
-   {{< /tab >}}
-
-   {{< tab title="Self-compiled (source)" >}}
-
-   ```shell
-   bundle exec rake gitlab:doctor:reset_encrypted_tokens RAILS_ENV=production VERBOSE=true MODEL_NAMES=Project,Group TOKEN_NAMES=runners_token
-   ```
-
-   {{< /tab >}}
-
-   {{< /tabs >}}
 
    You will see every action this task would try to perform:
 
@@ -437,36 +329,14 @@ To reset broken tokens:
 
 1. If you are confident that this operation resets the correct tokens, disable dry-run mode and run the operation again:
 
-   {{< tabs >}}
-
-   {{< tab title="Linux package (Omnibus)" >}}
-
    ```shell
-   DRY_RUN=false VERBOSE=true MODEL_NAMES=Project,Group TOKEN_NAMES=runners_token gitlab-rake gitlab:doctor:reset_encrypted_tokens
+   DRY_RUN=false VERBOSE=true MODEL_NAMES=Project,Group TOKEN_NAMES=runners_token bundle exec rake gitlab:doctor:reset_encrypted_tokens
    ```
-
-   {{< /tab >}}
-
-   {{< tab title="Self-compiled (source)" >}}
-
-   ```shell
-   bundle exec rake gitlab:doctor:reset_encrypted_tokens RAILS_ENV=production DRY_RUN=false VERBOSE=true MODEL_NAMES=Project,Group TOKEN_NAMES=runners_token
-   ```
-
-   {{< /tab >}}
-
-   {{< /tabs >}}
-
-The `gitlab:doctor:reset_encrypted_tokens` task has the following limitations:
-
-- Non-token attributes, for example `ApplicationSetting:ci_jwt_signing_key` are not reset.
-- The presence of more than one undecryptable attribute in a single model record causes the task
-  to fail with a `TypeError: no implicit conversion of nil into String ... block in aes256_gcm_decrypt` error.
 
 ## Troubleshooting
 
-The following are solutions to problems you might discover using the Rake tasks
-documented previously.
+The following are solutions to problems you might discover using the Rake tasks documented
+above.
 
 ### Dangling objects
 
@@ -563,7 +433,7 @@ To delete these references to missing local and/or remote artifacts (`job.log` f
 ### Delete references to missing LFS objects
 
 If `gitlab-rake gitlab:lfs:check VERBOSE=1` detects LFS objects that exist in the database
-but not on disk, [follow the procedure in the LFS documentation](../lfs/_index.md#missing-lfs-objects)
+but not on disk, [follow the procedure in the LFS documentation](../lfs/index.md#missing-lfs-objects)
 to remove the database entries.
 
 ### Update dangling object storage references
@@ -579,7 +449,7 @@ W, [2022-11-28T13:14:09.296911 #10025]  WARN -- : Failed to transfer Ci::JobArti
 
 Attempting to [delete references to missing artifacts](check.md#delete-references-to-missing-artifacts) after you have disabled object storage, results in the following error:
 
-```plaintext
+```shell
 RuntimeError (Object Storage is not enabled for JobArtifactUploader)
 ```
 

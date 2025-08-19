@@ -9,8 +9,6 @@ query getEnvironmentDetails(
   $last: Int
   $after: String
   $before: String
-  $orderBy: DeploymentsOrderByInput
-  $statuses: [DeploymentStatus!]
 ) {
   project(fullPath: $projectFullPath) {
     id
@@ -28,8 +26,7 @@ query getEnvironmentDetails(
         }
       }
       deployments(
-        statuses: $statuses
-        orderBy: $orderBy
+        orderBy: { createdAt: DESC }
         first: $first
         last: $last
         after: $after
@@ -50,22 +47,14 @@ query getEnvironmentDetails(
           webPath
           job {
             ...DeploymentJob
-            retryPath @gl_introduced(version: "18.3.0")
             deploymentPipeline: pipeline {
               id
-              path
-              ... on Pipeline {
-                jobs(whenExecuted: ["manual"], retried: false) {
-                  nodes {
-                    ...DeploymentJob
-                    scheduledAt
-                  }
+              jobs(whenExecuted: ["manual"], retried: false) {
+                nodes {
+                  ...DeploymentJob
+                  scheduledAt
                 }
               }
-            }
-            downstreamPipeline {
-              id
-              path
             }
           }
           commit {

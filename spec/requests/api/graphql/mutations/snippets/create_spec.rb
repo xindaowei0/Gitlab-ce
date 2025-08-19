@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe 'Creating a Snippet', :with_current_organization, feature_category: :source_code_management do
+RSpec.describe 'Creating a Snippet', feature_category: :source_code_management do
   include GraphqlHelpers
 
   let_it_be(:user) { create(:user) }
@@ -111,11 +111,11 @@ RSpec.describe 'Creating a Snippet', :with_current_organization, feature_categor
         let(:project) { nil }
       end
 
-      context 'when Current organization is present' do
+      context 'when Current organization is present', :with_current_organization do
         it 'adds an organization_id' do
           expect do
             subject
-          end.to change { Snippet.where(organization_id: current_organization.id).count }.by(1)
+          end.to change { Snippet.where(organization_id: Current.organization_id).count }.by(1)
         end
       end
     end
@@ -129,11 +129,11 @@ RSpec.describe 'Creating a Snippet', :with_current_organization, feature_categor
 
       it_behaves_like 'creates snippet'
 
-      context 'when Current organization is present' do
+      context 'when Current organization is present', :with_current_organization do
         it 'does not add an organization_id' do
           expect do
             subject
-          end.not_to change { Snippet.where(organization_id: current_organization.id).count }
+          end.not_to change { Snippet.where(organization_id: Current.organization_id).count }
         end
       end
 
@@ -166,11 +166,7 @@ RSpec.describe 'Creating a Snippet', :with_current_organization, feature_categor
     context 'when there non ActiveRecord errors' do
       let(:file_1) { { filePath: 'invalid://file/path', content: 'foobar' } }
 
-      it_behaves_like(
-        'a mutation that returns errors in the response',
-        errors: ['Repository Error creating the snippet - Invalid file name']
-      )
-
+      it_behaves_like 'a mutation that returns errors in the response', errors: ['Repository Error creating the snippet - Invalid file name']
       it_behaves_like 'does not create snippet'
     end
 

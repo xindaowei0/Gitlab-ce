@@ -1,10 +1,8 @@
 ---
 data_category: optional
 key_path: redis_hll_counters.deploy_token_packages.i_package_terraform_module_deploy_token_weekly
-description: A weekly count of distinct deploy tokens used for Terraform module interactions with the package registry
+description: Number of distinct users authorized via deploy token creating Terraform Module packages in recent 7 days
 product_group: environments
-product_categories:
-- infrastructure_as_code
 value_type: number
 status: active
 milestone: '13.11'
@@ -15,7 +13,10 @@ instrumentation_class: RedisHLLMetric
 options:
   events:
     - i_package_terraform_module_deploy_token
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate

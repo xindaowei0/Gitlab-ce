@@ -176,6 +176,18 @@ RSpec.describe GraphqlTriggers, feature_category: :shared do
   describe '.issuable_todo_updated' do
     let_it_be(:user) { create(:user) }
 
+    context 'when realtime_issuable_todo feature flag is disabled' do
+      before do
+        stub_feature_flags(realtime_issuable_todo: false)
+      end
+
+      it 'does not trigger the issuable_todo_updated subscription' do
+        expect(GitlabSchema.subscriptions).not_to receive(:trigger)
+
+        described_class.issuable_todo_updated(issuable, user)
+      end
+    end
+
     it 'triggers the issuable_todo_updated subscription' do
       expect(GitlabSchema.subscriptions).to receive(:trigger).with(
         :issuable_todo_updated,
@@ -183,71 +195,7 @@ RSpec.describe GraphqlTriggers, feature_category: :shared do
         issuable
       ).and_call_original
 
-      described_class.issuable_todo_updated(issuable)
-    end
-  end
-
-  describe '.user_merge_request_updated' do
-    let_it_be(:user) { create(:user) }
-    let_it_be(:merge_request) { create(:merge_request) }
-
-    before do
-      stub_feature_flags(merge_request_dashboard: true)
-    end
-
-    it 'triggers the user_merge_request_updated subscription' do
-      expect(GitlabSchema.subscriptions).to receive(:trigger).with(
-        :user_merge_request_updated,
-        { user_id: user.to_gid },
-        merge_request
-      ).and_call_original
-
-      described_class.user_merge_request_updated(user, merge_request)
-    end
-
-    describe 'when merge_request_dashboard is disabled' do
-      before do
-        stub_feature_flags(merge_request_dashboard: false)
-      end
-
-      it 'does not trigger the user_merge_request_updated subscription' do
-        expect(GitlabSchema.subscriptions).not_to receive(:trigger).with(
-          :user_merge_request_updated,
-          { user_id: user.id },
-          merge_request
-        ).and_call_original
-
-        described_class.user_merge_request_updated(user, merge_request)
-      end
-    end
-  end
-
-  describe '.ci_pipeline_status_updated' do
-    let_it_be(:pipeline) { create(:ci_pipeline) }
-    let_it_be(:user) { pipeline.project.owners.first }
-
-    it 'triggers the ci_pipeline_status_updated subscription' do
-      expect(GitlabSchema.subscriptions).to receive(:trigger).with(
-        :ci_pipeline_status_updated,
-        { pipeline_id: pipeline.to_gid },
-        pipeline
-      ).and_call_original
-
-      described_class.ci_pipeline_status_updated(pipeline)
-    end
-  end
-
-  describe '.ci_pipeline_job_updated' do
-    let_it_be(:job) { create(:ci_build) }
-
-    it 'triggers the ci_job_status_updated subscription' do
-      expect(GitlabSchema.subscriptions).to receive(:trigger).with(
-        :ci_job_status_updated,
-        { job_id: job.to_gid },
-        job
-      )
-
-      described_class.ci_job_status_updated(job)
+      described_class.issuable_todo_updated(issuable, user)
     end
   end
 end

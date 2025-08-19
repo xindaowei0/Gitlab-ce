@@ -4,38 +4,34 @@ class ProjectSetting < ApplicationRecord
   include ::Gitlab::Utils::StrongMemoize
   include EachBatch
   include CascadingProjectSettingAttribute
-  include Projects::SquashOption
-  include Gitlab::EncryptedAttribute
-  include AfterCommitQueue
-  include SafelyChangeColumnDefault
-
-  columns_changing_default :auto_duo_code_review_enabled
 
   ALLOWED_TARGET_PLATFORMS = %w[ios osx tvos watchos android].freeze
 
   belongs_to :project, inverse_of: :project_setting
 
-  ignore_column :pages_multiple_versions_enabled, remove_with: '17.9', remove_after: '2025-02-20'
-  ignore_column :pages_default_domain_redirect, remove_with: '17.9', remove_after: '2025-02-20'
-
   scope :for_projects, ->(projects) { where(project_id: projects) }
   scope :with_namespace, -> { joins(project: :namespace) }
 
-  cascading_attr :web_based_commit_signing_enabled
-
   attr_encrypted :cube_api_key,
     mode: :per_attribute_iv,
-    key: :db_key_base_32,
+    key: Settings.attr_encrypted_db_key_base_32,
     algorithm: 'aes-256-gcm',
     encode: false,
     encode_iv: false
 
   attr_encrypted :product_analytics_configurator_connection_string,
     mode: :per_attribute_iv,
-    key: :db_key_base_32,
+    key: Settings.attr_encrypted_db_key_base_32,
     algorithm: 'aes-256-gcm',
     encode: false,
     encode_iv: false
+
+  enum squash_option: {
+    never: 0,
+    always: 1,
+    default_on: 2,
+    default_off: 3
+  }, _prefix: 'squash'
 
   self.primary_key = :project_id
 
@@ -44,23 +40,15 @@ class ProjectSetting < ApplicationRecord
   validates :issue_branch_template, length: { maximum: Issue::MAX_BRANCH_TEMPLATE }
   validates :target_platforms, inclusion: { in: ALLOWED_TARGET_PLATFORMS }
   validates :suggested_reviewers_enabled, inclusion: { in: [true, false] }
-  validates :merge_request_title_regex_description, length: { maximum:
-                                                              Project::MAX_MERGE_REQUEST_TITLE_REGEX_DESCRIPTION }
-  validates :merge_request_title_regex, untrusted_regexp: true,
-    length: { maximum: Project::MAX_MERGE_REQUEST_TITLE_REGEX }
+  ignore_column :code_suggestions, remove_with: '17.0', remove_after: '2024-03-21'
 
   validates :pages_unique_domain,
     uniqueness: { if: -> { pages_unique_domain.present? } },
     presence: { if: :require_unique_domain? }
 
   validate :validates_mr_default_target_self
-  validate :presence_of_merge_request_title_regex_settings,
-    if: -> { Feature.enabled?(:merge_request_title_regex, project) }
 
   validate :pages_unique_domain_availability, if: :pages_unique_domain_changed?
-
-  after_update :enqueue_auto_merge_workers,
-    if: -> { Feature.enabled?(:merge_request_title_regex, project) && saved_change_to_merge_request_title_regex }
 
   attribute :legacy_open_source_license_available, default: -> do
     Feature.enabled?(:legacy_open_source_license_available, type: :ops)
@@ -71,8 +59,25 @@ class ProjectSetting < ApplicationRecord
     where(pages_unique_domain: domain).exists?
   end
 
+  def squash_enabled_by_default?
+    %w[always default_on].include?(squash_option)
+  end
+
+  def squash_readonly?
+    %w[always never].include?(squash_option)
+  end
+
   def target_platforms=(val)
     super(val&.map(&:to_s)&.sort)
+  end
+
+  def human_squash_option
+    case squash_option
+    when 'never' then 'Do not allow'
+    when 'always' then 'Require'
+    when 'default_on' then 'Encourage'
+    when 'default_off' then 'Allow'
+    end
   end
 
   def show_diff_preview_in_email?
@@ -93,33 +98,11 @@ class ProjectSetting < ApplicationRecord
   end
   strong_memoize_attr :emails_enabled?
 
-  def pages_primary_domain=(value)
-    super(value.presence) # Call the default setter to set the value
-  end
-
-  def branch_rule
-    ::Projects::AllBranchesRule.new(project)
-  end
-
   private
-
-  def presence_of_merge_request_title_regex_settings
-    # Either both are present, or neither
-    if merge_request_title_regex.present? != merge_request_title_regex_description.present?
-      errors.add :merge_request_title_regex, _('and regex description must be either both set, or neither.')
-      errors.add :merge_request_title_regex_description, _('and regex must be either both set, or neither.')
-    end
-  end
 
   def validates_mr_default_target_self
     if mr_default_target_self_changed? && !project.forked?
       errors.add :mr_default_target_self, _('This setting is allowed for forked projects only')
-    end
-  end
-
-  def enqueue_auto_merge_workers
-    run_after_commit do
-      AutoMergeProcessWorker.perform_async({ 'project_id' => project.id })
     end
   end
 

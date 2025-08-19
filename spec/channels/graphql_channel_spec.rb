@@ -110,52 +110,5 @@ RSpec.describe GraphqlChannel, feature_category: :api do
         end
       end
     end
-
-    describe 'metrics' do
-      before do
-        stub_action_cable_connection current_user: create(:user)
-      end
-
-      it 'does not track unauthorized subscriptions as errors' do
-        expect(Gitlab::Metrics::RailsSlis.graphql_query_apdex).not_to receive(:increment)
-
-        expect(Gitlab::Metrics::RailsSlis.graphql_query_error_rate).to receive(:increment).with({
-          labels: anything,
-          error: false
-        })
-
-        subscribe(subscribe_params)
-
-        expect(transmissions.first['result']).to match(a_hash_including(
-          'errors' => [
-            a_hash_including(
-              'message' => 'Unauthorized subscription'
-            )
-          ]
-        ))
-      end
-    end
-
-    describe 'context' do
-      let_it_be(:organization) { create(:organization) }
-      let(:graphql_result) do
-        instance_double(GraphQL::Query::Result, to_h: {}, subscription?: false, context: {})
-      end
-
-      before do
-        stub_action_cable_connection current_organization: organization
-      end
-
-      it 'includes current_organization context' do
-        expect(GitlabSchema).to receive(:execute).with(
-          anything,
-          hash_including(
-            context: hash_including(current_organization: organization)
-          )
-        ).and_return(graphql_result)
-
-        subscribe(subscribe_params)
-      end
-    end
   end
 end

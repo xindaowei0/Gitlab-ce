@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Clusters::ClusterPresenter, feature_category: :deployment_management do
+RSpec.describe Clusters::ClusterPresenter do
   include Gitlab::Routing.url_helpers
 
   let(:cluster) { create(:cluster, :provided_by_gcp, :project) }
@@ -107,32 +107,40 @@ RSpec.describe Clusters::ClusterPresenter, feature_category: :deployment_managem
     end
   end
 
-  describe '#agent_migration_for_display' do
-    shared_examples 'cluster agent migration' do |cluster_type|
-      let(:cluster) { create(:cluster, cluster_type) }
-      let(:presenter) { described_class.new(cluster, current_user: user) }
+  describe '#health_data' do
+    shared_examples 'cluster health data' do
+      let(:user) { create(:user) }
+      let(:cluster_presenter) { cluster.present(current_user: user) }
 
-      context 'when migration exists' do
-        let!(:migration) { create(:cluster_agent_migration, cluster: cluster) }
-
-        it 'returns existing migration' do
-          expect(presenter.agent_migration_for_display).to eq(migration)
-        end
+      let(:clusterable_presenter) do
+        ClusterablePresenter.fabricate(clusterable, current_user: user)
       end
 
-      context 'when migration does not exist' do
-        it 'returns new migration instance' do
-          migration = presenter.agent_migration_for_display
+      subject { cluster_presenter.health_data(clusterable_presenter) }
 
-          expect(migration).to be_a(Clusters::AgentMigration)
-          expect(migration).to be_new_record
-          expect(migration.cluster).to eq(cluster)
-        end
+      it do
+        is_expected.to include(
+          'clusters-path': clusterable_presenter.index_path,
+          'documentation-path': help_page_path('user/infrastructure/clusters/manage/clusters_health.md'),
+          'settings-path': '',
+          'project-path': '',
+          'tags-path': ''
+        )
       end
     end
 
-    it_behaves_like 'cluster agent migration', :project
-    it_behaves_like 'cluster agent migration', :group
-    it_behaves_like 'cluster agent migration', :instance
+    context 'with project cluster' do
+      let(:cluster) { create(:cluster, :project, :provided_by_gcp) }
+      let(:clusterable) { cluster.project }
+
+      it_behaves_like 'cluster health data'
+    end
+
+    context 'with group cluster' do
+      let(:cluster) { create(:cluster, :group, :provided_by_gcp) }
+      let(:clusterable) { cluster.group }
+
+      it_behaves_like 'cluster health data'
+    end
   end
 end

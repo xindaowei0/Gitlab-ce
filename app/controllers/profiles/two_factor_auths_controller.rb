@@ -3,16 +3,12 @@
 class Profiles::TwoFactorAuthsController < Profiles::ApplicationController
   skip_before_action :check_two_factor_requirement
   before_action :ensure_verified_primary_email, only: [:show, :create]
-  before_action :validate_current_password,
-    only: [:create, :codes, :destroy, :destroy_otp, :destroy_webauthn, :create_webauthn],
-    if: :current_password_required?
+  before_action :validate_current_password, only: [:create, :codes, :destroy, :destroy_otp, :destroy_webauthn, :create_webauthn], if: :current_password_required?
   before_action :update_current_user_otp!, only: [:show]
 
   helper_method :current_password_required?
 
   feature_category :system_access
-
-  include SafeFormatHelper
 
   def show
     setup_show_page
@@ -38,7 +34,7 @@ class Profiles::TwoFactorAuthsController < Profiles::ApplicationController
 
       render 'create'
     else
-      @otp_error = { message: _('Invalid pin code.') }
+      @error = { message: _('Invalid pin code.') }
       @account_string = account_string
 
       setup_show_page
@@ -48,11 +44,7 @@ class Profiles::TwoFactorAuthsController < Profiles::ApplicationController
   end
 
   def create_webauthn
-    @webauthn_registration = Webauthn::RegisterService.new(
-      current_user,
-      device_registration_params,
-      session[:challenge]
-    ).execute
+    @webauthn_registration = Webauthn::RegisterService.new(current_user, device_registration_params, session[:challenge]).execute
 
     notice = _("Your WebAuthn device was registered!")
     if @webauthn_registration.persisted?
@@ -90,9 +82,7 @@ class Profiles::TwoFactorAuthsController < Profiles::ApplicationController
     result = TwoFactor::DestroyService.new(current_user, user: current_user).execute
 
     if result[:status] == :success
-      redirect_to profile_account_path,
-        status: :found,
-        notice: _('Two-factor authentication has been disabled successfully!')
+      redirect_to profile_account_path, status: :found, notice: _('Two-factor authentication has been disabled successfully!')
     else
       redirect_to profile_account_path, status: :found, alert: result[:message]
     end
@@ -102,9 +92,7 @@ class Profiles::TwoFactorAuthsController < Profiles::ApplicationController
     result = TwoFactor::DestroyOtpService.new(current_user, user: current_user).execute
 
     if result[:status] == :success
-      redirect_to profile_two_factor_auth_path,
-        status: :found,
-        notice: _('One-time password authenticator has been deleted!')
+      redirect_to profile_two_factor_auth_path, status: :found, notice: _('One-time password authenticator has been deleted!')
     else
       redirect_to profile_two_factor_auth_path, status: :found, alert: result[:message]
     end
@@ -118,10 +106,10 @@ class Profiles::TwoFactorAuthsController < Profiles::ApplicationController
 
   def skip
     if two_factor_grace_period_expired?
-      redirect_to profile_two_factor_auth_url, alert: _('Cannot skip two factor authentication setup')
+      redirect_to new_profile_two_factor_auth_path, alert: _('Cannot skip two factor authentication setup')
     else
       session[:skip_two_factor] = current_user.otp_grace_period_started_at + two_factor_grace_period.hours
-      redirect_to root_url
+      redirect_to root_path
     end
   end
 
@@ -162,18 +150,10 @@ class Profiles::TwoFactorAuthsController < Profiles::ApplicationController
 
   def build_qr_code
     uri = current_user.otp_provisioning_uri(account_string, issuer: issuer_host)
-    svg = RQRCode::QRCode.new(uri, level: :m).as_svg(
+    RQRCode::QRCode.new(uri, level: :m).as_svg(
       shape_rendering: "crispEdges",
       module_size: 3
     )
-
-    doc = Nokogiri::XML(svg)
-    svg_node = doc.at('svg')
-    title = Nokogiri::XML::Node.new('title', doc)
-    title.content = _('Generated QR Code')
-    svg_node.children.before(title)
-
-    doc.to_xml
   end
 
   def account_string
@@ -197,7 +177,7 @@ class Profiles::TwoFactorAuthsController < Profiles::ApplicationController
     options = webauthn_options
     session[:challenge] = options.challenge
 
-    gon.push(webauthn: { options: options })
+    gon.push(webauthn: { options: options, app_id: u2f_app_id })
   end
 
   def webauthn_registrations
@@ -221,22 +201,15 @@ class Profiles::TwoFactorAuthsController < Profiles::ApplicationController
 
   def groups_notification(groups)
     group_links = groups.map { |group| view_context.link_to group.full_name, group_path(group) }.to_sentence
-    leave_group_links = groups.map do |group|
-      view_context.link_to safe_format(s_("leave %{group_name}"), group_name: group.full_name),
-        leave_group_members_path(group),
-        remote: false, method: :delete
-    end.to_sentence
+    leave_group_links = groups.map { |group| view_context.link_to (s_("leave %{group_name}") % { group_name: group.full_name }), leave_group_members_path(group), remote: false, method: :delete }.to_sentence
 
-    safe_format(s_(
-      'The group settings for %{group_links} require you to enable Two-Factor Authentication for your account. ' \
-        'You can %{leave_group_links}.'
-    ), group_links: group_links.html_safe, leave_group_links: leave_group_links.html_safe)
+    s_(%(The group settings for %{group_links} require you to enable Two-Factor Authentication for your account. You can %{leave_group_links}.))
+        .html_safe % { group_links: group_links.html_safe, leave_group_links: leave_group_links.html_safe }
   end
 
   def ensure_verified_primary_email
     unless current_user.two_factor_enabled? || current_user.primary_email_verified?
-      redirect_to profile_emails_path,
-        notice: s_('You need to verify your primary email first before enabling Two-Factor Authentication.')
+      redirect_to profile_emails_path, notice: s_('You need to verify your primary email first before enabling Two-Factor Authentication.')
     end
   end
 
@@ -244,29 +217,27 @@ class Profiles::TwoFactorAuthsController < Profiles::ApplicationController
     if two_factor_authentication_required? && !current_user.two_factor_enabled?
       two_factor_auth_actions = {
         global: ->(_) do
-          _('The global settings require you to enable Two-Factor Authentication for your account.')
+          flash.now[:alert] =
+            _('The global settings require you to enable Two-Factor Authentication for your account.')
         end,
         admin_2fa: ->(_) do
-          _('Administrator users are required to enable Two-Factor Authentication for their account.')
+          flash.now[:alert] = _('Administrator users are required to enable Two-Factor Authentication for their account.')
         end,
         group: ->(groups) do
-          groups_notification(groups)
+          flash.now[:alert] = groups_notification(groups)
         end
       }
-      message = execute_action_for_2fa_reason(two_factor_auth_actions)
-      message = append_configure_2fa_later(message) unless two_factor_grace_period_expired?
-      flash.now[:alert] = message
+      execute_action_for_2fa_reason(two_factor_auth_actions)
+
+      unless two_factor_grace_period_expired?
+        grace_period_deadline = current_user.otp_grace_period_started_at + two_factor_grace_period.hours
+        flash.now[:alert] = flash.now[:alert] + (_(" You need to do this before %{grace_period_deadline}.") % { grace_period_deadline: l(grace_period_deadline) })
+      end
     end
 
     @qr_code = build_qr_code
     @account_string = account_string
 
     setup_webauthn_registration
-  end
-
-  def append_configure_2fa_later(message)
-    grace_period_deadline = current_user.otp_grace_period_started_at + two_factor_grace_period.hours
-    render_to_string partial: 'configure_later_button',
-      locals: { message: message, grace_period_deadline: grace_period_deadline }
   end
 end

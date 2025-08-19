@@ -21,7 +21,7 @@ type patchParams struct {
 
 var SendPatch = &patch{"git-format-patch:"}
 
-func (p *patch) Inject(w http.ResponseWriter, r *http.Request, sendData string) {
+func (p *patch) Inject(w http.ResponseWriter, r *http.Request, sendData string, api *api.API) {
 	var params patchParams
 	if err := p.Unpack(&params, sendData); err != nil {
 		fail.Request(w, r, fmt.Errorf("SendPatch: unpack sendData: %v", err))

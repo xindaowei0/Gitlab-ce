@@ -25,11 +25,6 @@ export default {
       required: false,
       default: () => [],
     },
-    participantCount: {
-      type: Number,
-      required: false,
-      default: undefined,
-    },
     numberOfLessParticipants: {
       type: Number,
       required: false,
@@ -59,25 +54,28 @@ export default {
       return this.isShowingMoreParticipants ? this.participants : this.lessParticipants;
     },
     hasMoreParticipants() {
-      return this.participantCountCalculated > this.numberOfLessParticipants;
+      return this.participants.length > this.numberOfLessParticipants;
     },
-    moreParticipantCount() {
-      return this.participantCountCalculated - this.numberOfLessParticipants;
-    },
-    moreParticipantsLabel() {
-      return this.isShowingMoreParticipants
-        ? __('- show less')
-        : sprintf(__('+ %{moreCount} more'), { moreCount: this.moreParticipantCount });
-    },
+    toggleLabel() {
+      let label = '';
+      if (this.isShowingMoreParticipants) {
+        label = __('- show less');
+      } else {
+        label = sprintf(__('+ %{moreCount} more'), {
+          moreCount: this.participants.length - this.numberOfLessParticipants,
+        });
+      }
 
+      return label;
+    },
     participantLabel() {
       return sprintf(
-        n__('%{count} Participant', '%{count} Participants', this.participantCountCalculated),
-        { count: this.loading ? '' : this.participantCountCalculated },
+        n__('%{count} Participant', '%{count} Participants', this.participants.length),
+        { count: this.loading ? '' : this.participantCount },
       );
     },
-    participantCountCalculated() {
-      return Math.max(this.participants.length, this.participantCount || 0);
+    participantCount() {
+      return this.participants.length;
     },
   },
   methods: {
@@ -95,7 +93,7 @@ export default {
   <div>
     <div
       v-if="showParticipantLabel"
-      class="gl-mb-2 gl-flex gl-items-center gl-gap-2 gl-font-bold gl-leading-24 gl-text-default"
+      class="gl-mb-2 gl-flex gl-items-center gl-gap-2 gl-font-bold gl-leading-24 gl-text-gray-900"
     >
       {{ participantLabel }}
       <gl-loading-icon v-if="loading" inline />
@@ -126,7 +124,7 @@ export default {
       size="small"
       @click="toggleMoreParticipants"
     >
-      {{ moreParticipantsLabel }}
+      {{ toggleLabel }}
     </gl-button>
   </div>
 </template>

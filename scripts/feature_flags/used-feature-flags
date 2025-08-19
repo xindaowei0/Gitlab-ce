@@ -1,6 +1,7 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
+require 'set' # rubocop:disable Lint/RedundantRequireStatement -- Ruby 3.1 and earlier needs this. Drop this line after Ruby 3.2+ is only supported.
 require 'fileutils'
 require_relative '../../lib/gitlab_edition'
 
@@ -68,12 +69,6 @@ Dir.glob(flag_definition_paths).each do |flag_definition_path|
   # TODO: we need a better way of tracking use of Gitaly FF across Gitaly and GitLab
   if feature_flag_name.start_with?('gitaly_')
     puts "Skipping the #{feature_flag_name} feature flag since it starts with 'gitaly_'."
-    next
-  end
-  #
-  # TODO: we need a better way of tracking use of KAS FF across KAS and GitLab
-  if feature_flag_name.start_with?('kas_')
-    puts "Skipping the #{feature_flag_name} feature flag since it starts with 'kas_'."
     next
   end
 

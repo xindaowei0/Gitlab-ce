@@ -6,7 +6,6 @@ FactoryBot.define do
   factory :organization, class: 'Organizations::Organization' do
     sequence(:name) { |n| "Organization ##{n}" }
     path { name.parameterize }
-    visibility_level { Organizations::Organization::PUBLIC }
 
     # The default organization ID is for specs that specifically target the default organization.
     # Most specs should just create a normal organization.
@@ -27,24 +26,6 @@ FactoryBot.define do
 
     trait :public do
       visibility_level { Organizations::Organization::PUBLIC }
-    end
-
-    trait :private do
-      visibility_level { Organizations::Organization::PRIVATE }
-    end
-  end
-end
-
-FactoryBot.define do
-  factory :common_organization, class: 'Organizations::Organization' do
-    skip_create
-
-    initialize_with do
-      Organizations::Organization.find_or_create_by!(path: 'common-org') do |org|
-        org.name = 'Common Organization'
-        # This should be PRIVATE: https://gitlab.com/gitlab-org/gitlab/-/issues/556368
-        org.visibility_level = Organizations::Organization::PUBLIC
-      end
     end
   end
 end

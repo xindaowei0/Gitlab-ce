@@ -16,65 +16,65 @@ describe('AwardsHandler', () => {
   const emojiData = [
     {
       n: '8ball',
-      c: 'Activities',
+      c: 'activity',
       e: '🎱',
-      d: 'pool 8 ball',
+      d: 'billiards',
       u: '6.0',
     },
     {
       n: 'grinning',
-      c: 'Smileys & Emotion',
+      c: 'people',
       e: '😀',
       d: 'grinning face',
       u: '6.1',
     },
     {
       n: 'angel',
-      c: 'Smileys & Emotion',
+      c: 'people',
       e: '👼',
       d: 'baby angel',
       u: '6.0',
     },
     {
       n: 'anger',
-      c: 'Smileys & Emotion',
+      c: 'symbols',
       e: '💢',
       d: 'anger symbol',
       u: '6.0',
     },
     {
       n: 'alien',
-      c: 'Smileys & Emotion',
+      c: 'people',
       e: '👽',
-      d: 'alien',
+      d: 'extraterrestrial alien',
       u: '6.0',
     },
     {
       n: 'sunglasses',
-      c: 'Smileys & Emotion',
+      c: 'people',
       e: '😎',
       d: 'smiling face with sunglasses',
       u: '6.0',
     },
     {
       n: 'grey_question',
-      c: 'Symbols',
+      c: 'symbols',
       e: '❔',
-      d: 'white question mark',
+      d: 'white question mark ornament',
       u: '6.0',
     },
     {
       n: EMOJI_THUMBS_UP,
-      c: 'People & Body',
+      c: 'people',
       e: '👍',
-      d: 'thumbs up',
+      d: 'thumbs up sign',
       u: '6.0',
     },
     {
       n: EMOJI_THUMBS_DOWN,
-      c: 'People & Body',
+      c: 'people',
       e: '👎',
-      d: 'thumbs down',
+      d: 'thumbs down sign',
       u: '6.0',
     },
   ];
@@ -120,10 +120,10 @@ describe('AwardsHandler', () => {
 
       const $emojiMenu = $('.emoji-menu');
 
-      expect($emojiMenu).toHaveLength(1);
+      expect($emojiMenu.length).toBe(1);
       expect($emojiMenu.hasClass('is-visible')).toBe(true);
-      expect($emojiMenu.find('.js-emoji-menu-search')).toHaveLength(1);
-      expect($('.js-awards-block.current')).toHaveLength(1);
+      expect($emojiMenu.find('.js-emoji-menu-search').length).toBe(1);
+      expect($('.js-awards-block.current').length).toBe(1);
     });
 
     it('should also show emoji menu for the smiley icon in notes', async () => {
@@ -131,7 +131,7 @@ describe('AwardsHandler', () => {
 
       const $emojiMenu = $('.emoji-menu');
 
-      expect($emojiMenu).toHaveLength(1);
+      expect($emojiMenu.length).toBe(1);
     });
 
     it('should remove emoji menu when body is clicked', async () => {
@@ -140,9 +140,9 @@ describe('AwardsHandler', () => {
       const $emojiMenu = $('.emoji-menu');
       $('body').click();
 
-      expect($emojiMenu).toHaveLength(1);
+      expect($emojiMenu.length).toBe(1);
       expect($emojiMenu.hasClass('is-visible')).toBe(false);
-      expect($('.js-awards-block.current')).toHaveLength(0);
+      expect($('.js-awards-block.current').length).toBe(0);
     });
 
     it('should not remove emoji menu when search is clicked', async () => {
@@ -151,40 +151,40 @@ describe('AwardsHandler', () => {
       const $emojiMenu = $('.emoji-menu');
       $('.emoji-search').click();
 
-      expect($emojiMenu).toHaveLength(1);
+      expect($emojiMenu.length).toBe(1);
       expect($emojiMenu.hasClass('is-visible')).toBe(true);
-      expect($('.js-awards-block.current')).toHaveLength(1);
+      expect($('.js-awards-block.current').length).toBe(1);
     });
   });
 
   describe('::addAwardToEmojiBar', () => {
     it('should add emoji to votes block', () => {
       const $votesBlock = $('.js-awards-block').eq(0);
-      awardsHandler.addAwardToEmojiBar($votesBlock, 'heart');
+      awardsHandler.addAwardToEmojiBar($votesBlock, 'heart', false);
       const $emojiButton = $votesBlock.find('[data-name=heart]');
 
-      expect($emojiButton).toHaveLength(1);
+      expect($emojiButton.length).toBe(1);
       expect($emojiButton.next('.js-counter').text()).toBe('1');
       expect($votesBlock.hasClass('hidden')).toBe(false);
     });
 
     it('should remove the emoji when we click again', () => {
       const $votesBlock = $('.js-awards-block').eq(0);
-      awardsHandler.addAwardToEmojiBar($votesBlock, 'heart');
-      awardsHandler.addAwardToEmojiBar($votesBlock, 'heart');
+      awardsHandler.addAwardToEmojiBar($votesBlock, 'heart', false);
+      awardsHandler.addAwardToEmojiBar($votesBlock, 'heart', false);
       const $emojiButton = $votesBlock.find('[data-name=heart]');
 
-      expect($emojiButton).toHaveLength(0);
+      expect($emojiButton.length).toBe(0);
     });
 
     it('should decrement the emoji counter', () => {
       const $votesBlock = $('.js-awards-block').eq(0);
-      awardsHandler.addAwardToEmojiBar($votesBlock, 'heart');
+      awardsHandler.addAwardToEmojiBar($votesBlock, 'heart', false);
       const $emojiButton = $votesBlock.find('[data-name=heart]');
       $emojiButton.next('.js-counter').text(5);
-      awardsHandler.addAwardToEmojiBar($votesBlock, 'heart');
+      awardsHandler.addAwardToEmojiBar($votesBlock, 'heart', false);
 
-      expect($emojiButton).toHaveLength(1);
+      expect($emojiButton.length).toBe(1);
       expect($emojiButton.next('.js-counter').text()).toBe('4');
     });
   });
@@ -205,13 +205,13 @@ describe('AwardsHandler', () => {
       const $thumbsDownEmoji = $votesBlock
         .find(`[data-name=${EMOJI_THUMBS_DOWN}]`)
         .closest('button');
-      awardsHandler.addAward($votesBlock, awardUrl, EMOJI_THUMBS_UP);
+      awardsHandler.addAward($votesBlock, awardUrl, EMOJI_THUMBS_UP, false);
 
       expect($thumbsUpEmoji.hasClass('active')).toBe(true);
       expect($thumbsDownEmoji.hasClass('active')).toBe(false);
-      awardsHandler.addAward($votesBlock, awardUrl, EMOJI_THUMBS_DOWN);
+      awardsHandler.addAward($votesBlock, awardUrl, EMOJI_THUMBS_DOWN, true);
 
-      expect($thumbsUpEmoji.hasClass('active')).toBe(true);
+      expect($thumbsUpEmoji.hasClass('active')).toBe(false);
       expect($thumbsDownEmoji.hasClass('active')).toBe(true);
     });
   });
@@ -220,12 +220,12 @@ describe('AwardsHandler', () => {
     it('should remove emoji', () => {
       const awardUrl = awardsHandler.getAwardUrl();
       const $votesBlock = $('.js-awards-block').eq(0);
-      awardsHandler.addAward($votesBlock, awardUrl, 'fire');
+      awardsHandler.addAward($votesBlock, awardUrl, 'fire', false);
 
-      expect($votesBlock.find('[data-name=fire]')).toHaveLength(1);
+      expect($votesBlock.find('[data-name=fire]').length).toBe(1);
       awardsHandler.removeEmoji($votesBlock.find('[data-name=fire]').closest('button'));
 
-      expect($votesBlock.find('[data-name=fire]')).toHaveLength(0);
+      expect($votesBlock.find('[data-name=fire]').length).toBe(0);
     });
   });
 
@@ -235,7 +235,7 @@ describe('AwardsHandler', () => {
       const $votesBlock = $('.js-awards-block').eq(0);
       const $thumbsUpEmoji = $votesBlock.find(`[data-name=${EMOJI_THUMBS_UP}]`).closest('button');
       $thumbsUpEmoji.attr('data-title', 'sam, jerry, max, and andy');
-      awardsHandler.addAward($votesBlock, awardUrl, EMOJI_THUMBS_UP);
+      awardsHandler.addAward($votesBlock, awardUrl, EMOJI_THUMBS_UP, false);
 
       expect($thumbsUpEmoji.attr('title')).toBe('You, sam, jerry, max, and andy');
     });
@@ -245,7 +245,7 @@ describe('AwardsHandler', () => {
       const $votesBlock = $('.js-awards-block').eq(0);
       const $thumbsUpEmoji = $votesBlock.find(`[data-name=${EMOJI_THUMBS_UP}]`).closest('button');
       $thumbsUpEmoji.attr('data-title', 'sam');
-      awardsHandler.addAward($votesBlock, awardUrl, EMOJI_THUMBS_UP);
+      awardsHandler.addAward($votesBlock, awardUrl, EMOJI_THUMBS_UP, false);
 
       expect($thumbsUpEmoji.attr('title')).toBe('You and sam');
     });
@@ -258,7 +258,7 @@ describe('AwardsHandler', () => {
       const $thumbsUpEmoji = $votesBlock.find(`[data-name=${EMOJI_THUMBS_UP}]`).closest('button');
       $thumbsUpEmoji.attr('data-title', 'You, sam, jerry, max, and andy');
       $thumbsUpEmoji.addClass('active');
-      awardsHandler.addAward($votesBlock, awardUrl, EMOJI_THUMBS_UP);
+      awardsHandler.addAward($votesBlock, awardUrl, EMOJI_THUMBS_UP, false);
 
       expect($thumbsUpEmoji.attr('title')).toBe('sam, jerry, max, and andy');
     });
@@ -269,7 +269,7 @@ describe('AwardsHandler', () => {
       const $thumbsUpEmoji = $votesBlock.find(`[data-name=${EMOJI_THUMBS_UP}]`).closest('button');
       $thumbsUpEmoji.attr('data-title', 'You and sam');
       $thumbsUpEmoji.addClass('active');
-      awardsHandler.addAward($votesBlock, awardUrl, EMOJI_THUMBS_UP);
+      awardsHandler.addAward($votesBlock, awardUrl, EMOJI_THUMBS_UP, false);
 
       expect($thumbsUpEmoji.attr('title')).toBe('sam');
     });
@@ -346,12 +346,12 @@ describe('AwardsHandler', () => {
         const $block = $('.js-awards-block');
         const $emoji = $menu.find(`.emoji-menu-list:not(.frequent-emojis) ${emojiSelector}`);
 
-        expect($emoji).toHaveLength(1);
-        expect($block.find(emojiSelector)).toHaveLength(0);
+        expect($emoji.length).toBe(1);
+        expect($block.find(emojiSelector).length).toBe(0);
         $emoji.click();
 
         expect($menu.hasClass('.is-visible')).toBe(false);
-        expect($block.find(emojiSelector)).toHaveLength(1);
+        expect($block.find(emojiSelector).length).toBe(1);
       });
     };
 
@@ -369,7 +369,7 @@ describe('AwardsHandler', () => {
       );
       $emoji.click();
 
-      expect($block.find(emojiSelector)).toHaveLength(0);
+      expect($block.find(emojiSelector).length).toBe(0);
     });
   });
 

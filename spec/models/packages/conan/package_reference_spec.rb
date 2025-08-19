@@ -3,28 +3,21 @@
 require 'spec_helper'
 
 RSpec.describe Packages::Conan::PackageReference, type: :model, feature_category: :package_registry do
-  it { is_expected.to be_a(Packages::Conan::PackageFileable) }
-
   describe 'associations' do
-    it 'belongs to package' do
+    it do
       is_expected.to belong_to(:package).class_name('Packages::Conan::Package').inverse_of(:conan_package_references)
     end
 
-    it 'belongs to recipe_revision' do
+    it do
       is_expected.to belong_to(:recipe_revision).class_name('Packages::Conan::RecipeRevision')
         .inverse_of(:conan_package_references)
     end
 
     it { is_expected.to belong_to(:project) }
 
-    it 'has many package_revisions' do
+    it do
       is_expected.to have_many(:package_revisions).inverse_of(:package_reference)
         .class_name('Packages::Conan::PackageRevision')
-    end
-
-    it 'has many file_metadata' do
-      is_expected.to have_many(:file_metadata).inverse_of(:package_reference)
-        .class_name('Packages::Conan::FileMetadatum')
     end
   end
 
@@ -35,48 +28,10 @@ RSpec.describe Packages::Conan::PackageReference, type: :model, feature_category
     it { is_expected.to validate_presence_of(:project) }
     it { is_expected.to validate_presence_of(:reference) }
 
-    describe 'uniqueness of reference' do
-      let_it_be(:conan_package) { create(:conan_package, without_package_files: true) }
-      let_it_be(:existing_reference) { conan_package.conan_package_references.first }
-
-      context 'when recipe_revision_id is not nil' do
-        it 'validates uniqueness scoped to package_id and recipe_revision_id', :aggregate_failures do
-          duplicate_reference = build(:conan_package_reference, package_id: existing_reference.package_id,
-            recipe_revision_id: existing_reference.recipe_revision_id, reference: existing_reference.reference)
-
-          expect(duplicate_reference).not_to be_valid
-          expect(duplicate_reference.errors[:reference]).to include('has already been taken')
-        end
-
-        it 'is valid if the reference is unique' do
-          new_reference = build(:conan_package_reference, package_id: existing_reference.package_id,
-            recipe_revision_id: existing_reference.recipe_revision_id,
-            reference: Digest::SHA1.hexdigest('new_unique_reference')) # rubocop:disable Fips/SHA1 -- The conan registry is not FIPS compliant
-
-          expect(new_reference).to be_valid
-        end
-      end
-
-      context 'when recipe_revision_id is nil' do
-        let_it_be(:existing_nil_revision_reference) do
-          create(:conan_package_reference, package: conan_package, recipe_revision_id: nil)
-        end
-
-        it 'validates uniqueness scoped to package_id when both have nil recipe_revision_id', :aggregate_failures do
-          duplicate_reference = build(:conan_package_reference, package_id: existing_nil_revision_reference.package_id,
-            recipe_revision_id: nil, reference: existing_nil_revision_reference.reference)
-
-          expect(duplicate_reference).not_to be_valid
-          expect(duplicate_reference.errors[:reference]).to include('has already been taken')
-        end
-
-        it 'is valid if existing reference has a non-nil recipe_revision_id' do
-          duplicate_reference = build(:conan_package_reference, package_id: existing_reference.package_id,
-            recipe_revision_id: nil, reference: existing_reference.reference)
-
-          expect(duplicate_reference).to be_valid
-        end
-      end
+    it do
+      # ignore case, same revision string with different case are converted to same hexa binary
+      is_expected.to validate_uniqueness_of(:reference).scoped_to([:package_id,
+        :recipe_revision_id]).case_insensitive
     end
 
     context 'on reference' do
@@ -99,9 +54,6 @@ RSpec.describe Packages::Conan::PackageReference, type: :model, feature_category
           expect(package_reference).to be_valid
         end
       end
-
-      it { is_expected.to allow_value('abc123').for(:reference) }
-      it { is_expected.not_to allow_value('abc-123').for(:reference) }
     end
 
     context 'on info' do
@@ -120,12 +72,12 @@ RSpec.describe Packages::Conan::PackageReference, type: :model, feature_category
       end
 
       context 'with invalid conan info' do
-        let(:info) { { settings: 'incorrect_value' } }
+        let(:info) { { invalid_field: 'some_value' } }
 
         it 'is invalid', :aggregate_failures do
           expect(package_reference).not_to be_valid
           expect(package_reference.errors[:info]).to include(
-            'value at `/settings` is not an object')
+            'object at root is missing required properties: settings, requires, options')
         end
       end
 
@@ -150,38 +102,6 @@ RSpec.describe Packages::Conan::PackageReference, type: :model, feature_category
           )
         end
       end
-    end
-  end
-
-  describe '.for_package_id_and_reference' do
-    let_it_be(:package_reference) { create(:conan_package_reference) }
-
-    let(:reference) { package_reference.reference }
-
-    subject { described_class.for_package_id_and_reference(package_reference.package_id, reference) }
-
-    it { is_expected.to contain_exactly(package_reference) }
-
-    context 'when no match is found' do
-      let(:reference) { 'non_existent_reference' }
-
-      it { is_expected.to be_empty }
-    end
-  end
-
-  describe '.pluck_reference_and_info' do
-    let_it_be(:package_references) { create_list(:conan_package_reference, 2) }
-
-    subject { described_class.id_in(package_references.map(&:id)).pluck_reference_and_info }
-
-    it { is_expected.to match_array(package_references.map { |pr| [pr.reference, pr.info] }) }
-
-    context 'when there are more records than MAX_PLUCK' do
-      before do
-        stub_const('ApplicationRecord::MAX_PLUCK', 1)
-      end
-
-      it { is_expected.to have_attributes(size: 1) }
     end
   end
 end

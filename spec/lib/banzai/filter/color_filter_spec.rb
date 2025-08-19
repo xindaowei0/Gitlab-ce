@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Banzai::Filter::ColorFilter, :lib, feature_category: :markdown do
+RSpec.describe Banzai::Filter::ColorFilter, feature_category: :markdown, lib: true do
   include FilterSpecHelper
 
   let(:color) { '#F00' }
@@ -19,18 +19,6 @@ RSpec.describe Banzai::Filter::ColorFilter, :lib, feature_category: :markdown do
       expect(color_chip.content).to be_empty
       expect(color_chip.parent[:class]).to eq 'gfm-color_chip'
       expect(color_chip[:style]).to eq "background-color: #{color};"
-    end
-  end
-
-  ['\#123', '\#1234', '\#123456', '\#12345678',
-   '\rgb(0,0,0)', '\RGB(0, 0, 0)', '\rgba(0,0,0,1)', '\RGBA(0,0,0,0.7)',
-   '\hsl(270,30%,50%)', '\HSLA(270, 30%, 50%, .7)'].each do |escaped_color|
-    it "does not insert color chip and unescapes escaped color #{escaped_color}" do
-      content = code_tag(escaped_color)
-      doc = filter(content)
-      unescaped = escaped_color.delete_prefix('\\')
-      expect(doc.css(color_chip_selector).size).to be_zero
-      expect(doc.at_css('code').content).to eq(unescaped)
     end
   end
 

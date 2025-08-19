@@ -12,9 +12,7 @@ RSpec.describe Gitlab::Ci::Pipeline::Chain::Skip, feature_category: :pipeline_co
       project: project,
       current_user: user,
       ignore_skip_ci: false,
-      save_incompleted: true,
-      origin_ref: project.default_branch_or_main
-    )
+      save_incompleted: true)
   end
 
   let(:step) { described_class.new(pipeline, command) }
@@ -42,25 +40,6 @@ RSpec.describe Gitlab::Ci::Pipeline::Chain::Skip, feature_category: :pipeline_co
 
       step.perform!
     end
-
-    context 'when pipeline is readonly' do
-      before do
-        pipeline.readonly!
-      end
-
-      it 'breaks the chain' do
-        step.perform!
-
-        expect(step.break?).to be true
-
-        expect(pipeline).not_to receive(:skip)
-        expect(pipeline).not_to receive(:ensure_project_iid!)
-      end
-
-      it 'does not raise error' do
-        expect { step.perform! }.not_to raise_error
-      end
-    end
   end
 
   context 'when pipeline has not been skipped' do
@@ -79,7 +58,7 @@ RSpec.describe Gitlab::Ci::Pipeline::Chain::Skip, feature_category: :pipeline_co
 
   context 'when [ci skip] should be ignored' do
     let(:command) do
-      double('command', project: project, current_user: user, ignore_skip_ci: true, pipeline_policy_context: nil)
+      double('command', project: project, current_user: user, ignore_skip_ci: true, execution_policy_pipelines: nil)
     end
 
     it 'does not break the chain' do
@@ -92,7 +71,7 @@ RSpec.describe Gitlab::Ci::Pipeline::Chain::Skip, feature_category: :pipeline_co
   context 'when pipeline should be skipped but not persisted' do
     let(:command) do
       double('command', project: project, current_user: user, ignore_skip_ci: false, save_incompleted: false,
-        pipeline_policy_context: nil)
+        execution_policy_pipelines: nil)
     end
 
     before do

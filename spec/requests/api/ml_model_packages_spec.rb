@@ -13,10 +13,8 @@ RSpec.describe ::API::MlModelPackages, feature_category: :mlops do
   let_it_be(:project, reload: true) { create(:project) }
   let_it_be(:personal_access_token) { create(:personal_access_token) }
   let_it_be(:job) { create(:ci_build, :running, user: personal_access_token.user, project: project) }
-  let_it_be(:deploy_token) do
-    create(:deploy_token, read_package_registry: true, write_package_registry: true, projects: [project])
-  end
-
+  let_it_be(:deploy_token) { create(:deploy_token, read_package_registry: true, write_package_registry: true) }
+  let_it_be(:project_deploy_token) { create(:project_deploy_token, deploy_token: deploy_token, project: project) }
   let_it_be(:another_project, reload: true) { create(:project) }
   let_it_be(:model) { create(:ml_models, user: project.owner, project: project) }
   let_it_be(:model_version) { create(:ml_model_versions, :with_package, model: model, version: '0.1.0') }
@@ -24,7 +22,7 @@ RSpec.describe ::API::MlModelPackages, feature_category: :mlops do
     { user: user, project: project, namespace: project.namespace, property: 'i_package_ml_model_user' }
   end
 
-  let(:tokens) do
+  let_it_be(:tokens) do
     {
       personal_access_token: personal_access_token.token,
       deploy_token: deploy_token.token,
@@ -43,52 +41,92 @@ RSpec.describe ::API::MlModelPackages, feature_category: :mlops do
     # rubocop:disable Metrics/AbcSize
     # :valid_token, :user_role, :visibility, :member, :token_type, :expected_status
     def authorize_permissions_table
+      false | :developer  | :private | false | :job_token             | :unauthorized
+      false | :developer  | :private | false | :personal_access_token | :unauthorized
       false | :developer  | :private | true  | :job_token             | :unauthorized
       false | :developer  | :private | true  | :personal_access_token | :unauthorized
+      false | :developer  | :public  | false | :job_token             | :unauthorized
+      false | :developer  | :public  | false | :personal_access_token | :unauthorized
       false | :developer  | :public  | true  | :job_token             | :unauthorized
       false | :developer  | :public  | true  | :personal_access_token | :unauthorized
+      false | :guest      | :private | false | :job_token             | :unauthorized
+      false | :guest      | :private | false | :personal_access_token | :unauthorized
       false | :guest      | :private | true  | :job_token             | :unauthorized
       false | :guest      | :private | true  | :personal_access_token | :unauthorized
+      false | :guest      | :public  | false | :job_token             | :unauthorized
+      false | :guest      | :public  | false | :personal_access_token | :unauthorized
       false | :guest      | :public  | true  | :job_token             | :unauthorized
       false | :guest      | :public  | true  | :personal_access_token | :unauthorized
       true  | :anonymous  | :private | false | :personal_access_token | :unauthorized
       true  | :anonymous  | :public  | false | :personal_access_token | :unauthorized
+      true  | :developer  | :private | false | :job_token             | :forbidden
+      true  | :developer  | :private | false | :personal_access_token | :not_found
       true  | :developer  | :private | true  | :job_token             | :success
       true  | :developer  | :private | true  | :personal_access_token | :success
+      true  | :developer  | :public  | false | :job_token             | :forbidden
+      true  | :developer  | :public  | false | :personal_access_token | :forbidden
       true  | :developer  | :public  | true  | :job_token             | :success
       true  | :developer  | :public  | true  | :personal_access_token | :success
+      true  | :guest      | :private | false | :job_token             | :forbidden
+      true  | :guest      | :private | false | :personal_access_token | :not_found
       true  | :guest      | :private | true  | :job_token             | :forbidden
       true  | :guest      | :private | true  | :personal_access_token | :forbidden
+      true  | :guest      | :public  | false | :job_token             | :forbidden
+      true  | :guest      | :public  | false | :personal_access_token | :forbidden
       true  | :guest      | :public  | true  | :job_token             | :forbidden
       true  | :guest      | :public  | true  | :personal_access_token | :forbidden
+      true  | :reporter   | :private | false | :job_token             | :forbidden
+      true  | :reporter   | :private | false | :personal_access_token | :not_found
       true  | :reporter   | :private | true  | :job_token             | :forbidden
       true  | :reporter   | :private | true  | :personal_access_token | :forbidden
+      true  | :reporter   | :public  | false | :job_token             | :forbidden
+      true  | :reporter   | :public  | false | :personal_access_token | :forbidden
       true  | :reporter   | :public  | true  | :job_token             | :forbidden
       true  | :reporter   | :public  | true  | :personal_access_token | :forbidden
     end
 
     # ::valid_token, :user_role, visibility, :member, :token_type, :expected_status
     def download_permissions_tables
+      false |  :developer  | :private | false | :job_token             | :unauthorized
+      false |  :developer  | :private | false | :personal_access_token | :unauthorized
       false |  :developer  | :private | true  | :job_token             | :unauthorized
       false |  :developer  | :private | true  | :personal_access_token | :unauthorized
+      false |  :developer  | :public  | false | :job_token             | :unauthorized
+      false |  :developer  | :public  | false | :personal_access_token | :unauthorized
       false |  :developer  | :public  | true  | :job_token             | :unauthorized
       false |  :developer  | :public  | true  | :personal_access_token | :unauthorized
+      false |  :guest      | :private | false | :job_token             | :unauthorized
+      false |  :guest      | :private | false | :personal_access_token | :unauthorized
       false |  :guest      | :private | true  | :job_token             | :unauthorized
       false |  :guest      | :private | true  | :personal_access_token | :unauthorized
+      false |  :guest      | :public  | false | :job_token             | :unauthorized
+      false |  :guest      | :public  | false | :personal_access_token | :unauthorized
       false |  :guest      | :public  | true  | :job_token             | :unauthorized
       false |  :guest      | :public  | true  | :personal_access_token | :unauthorized
       true  |  :anonymous  | :private | false | :personal_access_token | :not_found
       true  |  :anonymous  | :public  | false | :personal_access_token | :success
+      true  |  :developer  | :private | false | :job_token             | :forbidden
+      true  |  :developer  | :private | false | :personal_access_token | :not_found
       true  |  :developer  | :private | true  | :job_token             | :success
       true  |  :developer  | :private | true  | :personal_access_token | :success
+      true  |  :developer  | :public  | false | :job_token             | :success
+      true  |  :developer  | :public  | false | :personal_access_token | :success
       true  |  :developer  | :public  | true  | :job_token             | :success
       true  |  :developer  | :public  | true  | :personal_access_token | :success
-      true  |  :guest      | :private | true  | :job_token             | :success
-      true  |  :guest      | :private | true  | :personal_access_token | :success
+      true  |  :guest      | :private | false | :job_token             | :forbidden
+      true  |  :guest      | :private | false | :personal_access_token | :not_found
+      true  |  :guest      | :private | true  | :job_token             | :forbidden
+      true  |  :guest      | :private | true  | :personal_access_token | :forbidden
+      true  |  :guest      | :public  | false | :job_token             | :success
+      true  |  :guest      | :public  | false | :personal_access_token | :success
       true  |  :guest      | :public  | true  | :job_token             | :success
       true  |  :guest      | :public  | true  | :personal_access_token | :success
+      true  |  :reporter   | :private | false | :job_token             | :forbidden
+      true  |  :reporter   | :private | false | :personal_access_token | :not_found
       true  |  :reporter   | :private | true  | :job_token             | :success
       true  |  :reporter   | :private | true  | :personal_access_token | :success
+      true  |  :reporter   | :public  | false | :job_token             | :success
+      true  |  :reporter   | :public  | false | :personal_access_token | :success
       true  |  :reporter   | :public  | true  | :job_token             | :success
       true  |  :reporter   | :public  | true  | :personal_access_token | :success
     end
@@ -127,8 +165,6 @@ RSpec.describe ::API::MlModelPackages, feature_category: :mlops do
 
       it { is_expected.to have_gitlab_http_status(:success) }
     end
-
-    it_behaves_like 'updating personal access token last used'
 
     describe 'user access' do
       where(:valid_token, :user_role, :visibility, :member, :token_type, :expected_status) do
@@ -229,7 +265,7 @@ RSpec.describe ::API::MlModelPackages, feature_category: :mlops do
 
           expect(api_response).to have_gitlab_http_status(:created)
 
-          package_file = ::Packages::MlModel::Package.for_projects(project).last.package_files.reload.last
+          package_file = project.packages.last.package_files.reload.last
           expect(package_file.file_name).to eq(saved_file_name)
           expect(package_file.package.name).to eq(model.name)
           expect(package_file.package.version).to eq("candidate_#{candidate.iid}")
@@ -243,8 +279,6 @@ RSpec.describe ::API::MlModelPackages, feature_category: :mlops do
       end
 
       it_behaves_like 'Not found when model version does not exist'
-
-      it_behaves_like 'updating personal access token last used'
     end
 
     describe 'user access' do
@@ -324,8 +358,6 @@ RSpec.describe ::API::MlModelPackages, feature_category: :mlops do
 
       it_behaves_like 'Endpoint not found if read_model_registry not available'
     end
-
-    it_behaves_like 'updating personal access token last used'
   end
   # rubocop:enable RSpec/MultipleMemoizedHelpers
 end

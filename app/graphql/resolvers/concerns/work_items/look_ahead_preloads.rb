@@ -13,9 +13,7 @@ module WorkItems
     def preloads
       {
         work_item_type: :work_item_type,
-        web_url: { namespace: :route, project: [:project_namespace, {
-          namespace: [:route, :namespace_settings_with_ancestors_inherited_settings]
-        }] },
+        web_url: { namespace: :route, project: [:project_namespace, { namespace: :route }] },
         widgets: { work_item_type: :enabled_widget_definitions },
         archived: :project
       }
@@ -36,11 +34,11 @@ module WorkItems
     def widget_preloads
       {
         last_edited_by: :last_edited_by,
-        assignees: :assignees_by_name_and_id,
+        assignees: :assignees,
         participants: WorkItem.participant_includes,
         parent: :work_item_parent,
-        has_parent: :work_item_parent,
         children: { work_item_children_by_relative_position: [:author, { project: :project_feature }] },
+        labels: :labels,
         milestone: { milestone: [:project, :group] },
         subscribed: [:assignees, :award_emoji, { notes: [:author, :award_emoji] }],
         award_emoji: { award_emoji: :awardable },

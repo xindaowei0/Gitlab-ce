@@ -23,10 +23,11 @@ import ErrorDetails from '~/error_tracking/components/error_details.vue';
 import Stacktrace from '~/error_tracking/components/stacktrace.vue';
 import ErrorDetailsInfo from '~/error_tracking/components/error_details_info.vue';
 import { createAlert, VARIANT_WARNING } from '~/alert';
-import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
+import Tracking from '~/tracking';
 import TimelineChart from '~/error_tracking/components/timeline_chart.vue';
 
 jest.mock('~/alert');
+jest.mock('~/tracking');
 
 Vue.use(Vuex);
 Vue.use(VueApollo);
@@ -86,9 +87,10 @@ describe('ErrorDetails', () => {
   };
 
   const findInput = (name) => {
-    return wrapper
+    const inputs = wrapper
       .findAllComponents(GlFormInput)
-      .wrappers.find((c) => c.attributes('name') === name);
+      .filter((c) => c.attributes('name') === name);
+    return inputs.length ? inputs.at(0) : inputs;
   };
 
   const findUpdateIgnoreStatusButton = () =>
@@ -212,8 +214,8 @@ describe('ErrorDetails', () => {
       });
 
       it('should not convert interpolated text to html entities', () => {
-        expect(findReportedText().findAll('script')).toHaveLength(0);
-        expect(findReportedText().findAll('strong')).toHaveLength(1);
+        expect(findReportedText().findAll('script').length).toEqual(0);
+        expect(findReportedText().findAll('strong').length).toEqual(1);
       });
 
       it('should render text instead of converting to html entities', () => {
@@ -225,13 +227,13 @@ describe('ErrorDetails', () => {
       it('should show language and error level badges', async () => {
         const detailedError = { tags: { level: 'error', logger: 'ruby' } };
         await createComponent({ detailedError });
-        expect(wrapper.findAllComponents(GlBadge)).toHaveLength(2);
+        expect(wrapper.findAllComponents(GlBadge).length).toBe(2);
       });
 
       it('should NOT show the badge if the tag is not present', async () => {
         const detailedError = { tags: { level: 'error', logger: null } };
         await createComponent({ detailedError });
-        expect(wrapper.findAllComponents(GlBadge)).toHaveLength(1);
+        expect(wrapper.findAllComponents(GlBadge).length).toBe(1);
       });
 
       it.each(Object.keys(severityLevel))(
@@ -482,8 +484,6 @@ describe('ErrorDetails', () => {
   });
 
   describe('Snowplow tracking', () => {
-    const { bindInternalEventDocument } = useMockInternalEventsTracking();
-
     describe.each`
       integrated | variant
       ${true}    | ${'integrated'}
@@ -499,54 +499,30 @@ describe('ErrorDetails', () => {
       });
 
       it('should track detail page views', () => {
-        const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
-
-        expect(trackEventSpy).toHaveBeenCalledWith(
-          'view_error_details',
-          {
-            variant,
-          },
-          category,
-        );
+        expect(Tracking.event).toHaveBeenCalledWith(category, 'view_error_details', {
+          extra: { variant },
+        });
       });
 
       it('should track IGNORE status update', async () => {
-        const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
         await findUpdateIgnoreStatusButton().trigger('click');
-
-        expect(trackEventSpy).toHaveBeenCalledWith(
-          'update_ignored_status',
-          {
-            variant,
-          },
-          category,
-        );
+        expect(Tracking.event).toHaveBeenCalledWith(category, 'update_ignored_status', {
+          extra: { variant },
+        });
       });
 
       it('should track RESOLVE status update', async () => {
-        const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
-
         await findUpdateResolveStatusButton().trigger('click');
-        expect(trackEventSpy).toHaveBeenCalledWith(
-          'update_resolved_status',
-          {
-            variant,
-          },
-          category,
-        );
+        expect(Tracking.event).toHaveBeenCalledWith(category, 'update_resolved_status', {
+          extra: { variant },
+        });
       });
 
       it('should track create issue button click', async () => {
-        const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
-
         await wrapper.find('[data-testid="create-issue-button"]').vm.$emit('click');
-        expect(trackEventSpy).toHaveBeenCalledWith(
-          'click_create_issue_from_error',
-          {
-            variant,
-          },
-          category,
-        );
+        expect(Tracking.event).toHaveBeenCalledWith(category, 'click_create_issue_from_error', {
+          extra: { variant },
+        });
       });
     });
   });

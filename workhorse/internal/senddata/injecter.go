@@ -6,12 +6,14 @@ import (
 	"encoding/json"
 	"net/http"
 	"strings"
+
+	"gitlab.com/gitlab-org/gitlab/workhorse/internal/api"
 )
 
 // Injecter defines the interface for data injection
 type Injecter interface {
 	Match(string) bool
-	Inject(http.ResponseWriter, *http.Request, string)
+	Inject(http.ResponseWriter, *http.Request, string, *api.API)
 	Name() string
 }
 

@@ -3,15 +3,16 @@ data_category: optional
 key_path: counts.wiki_pages_update
 description: Count of all Wiki page updates
 product_group: knowledge
-product_categories:
-- wiki
 value_type: number
 status: active
 time_frame: all
 data_source: internal_events
 events:
   - name: update_wiki_page
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate

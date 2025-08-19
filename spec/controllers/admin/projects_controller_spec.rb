@@ -10,11 +10,6 @@ RSpec.describe Admin::ProjectsController, feature_category: :groups_and_projects
   end
 
   describe 'GET /projects' do
-    before do
-      # This endpoint will become a no-op once the `admin_projects_vue` flag has been rolled out.
-      stub_feature_flags(admin_projects_vue: false)
-    end
-
     render_views
 
     it 'retrieves the project for the given visibility level' do
@@ -52,8 +47,6 @@ RSpec.describe Admin::ProjectsController, feature_category: :groups_and_projects
     end
 
     it 'does not have N+1 queries', :use_clean_rails_memory_store_caching, :request_store do
-      pending('https://gitlab.com/gitlab-org/gitlab/-/issues/538822')
-
       get :index
 
       control = ActiveRecord::QueryRecorder.new { get :index }
@@ -68,9 +61,6 @@ RSpec.describe Admin::ProjectsController, feature_category: :groups_and_projects
     render_views
 
     before do
-      # This endpoint will become a no-op once the `admin_projects_vue` flag has been rolled out.
-      stub_feature_flags(admin_projects_vue: false)
-
       get :index, format: :json
     end
 

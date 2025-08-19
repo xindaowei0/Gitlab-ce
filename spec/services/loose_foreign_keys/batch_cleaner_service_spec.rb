@@ -23,11 +23,6 @@ RSpec.describe LooseForeignKeys::BatchCleanerService, feature_category: :databas
       t.integer :status, limit: 2
     end
 
-    migration.create_table :_test_loose_fk_child_table_4 do |t|
-      t.bigint :parent_id
-      t.string :association_type
-    end
-
     migration.track_record_deletions(:_test_loose_fk_parent_table)
   end
 
@@ -39,8 +34,7 @@ RSpec.describe LooseForeignKeys::BatchCleanerService, feature_category: :databas
         {
           column: 'parent_id',
           on_delete: :async_delete,
-          gitlab_schema: :gitlab_main,
-          conditions: nil
+          gitlab_schema: :gitlab_main
         }
       ),
       ActiveRecord::ConnectionAdapters::ForeignKeyDefinition.new(
@@ -49,8 +43,7 @@ RSpec.describe LooseForeignKeys::BatchCleanerService, feature_category: :databas
         {
           column: 'parent_id_with_different_column',
           on_delete: :async_nullify,
-          gitlab_schema: :gitlab_main,
-          conditions: nil
+          gitlab_schema: :gitlab_main
         }
       ),
       ActiveRecord::ConnectionAdapters::ForeignKeyDefinition.new(
@@ -61,23 +54,7 @@ RSpec.describe LooseForeignKeys::BatchCleanerService, feature_category: :databas
           on_delete: :update_column_to,
           gitlab_schema: :gitlab_main,
           target_column: 'status',
-          target_value: 4,
-          conditions: nil
-        }
-      ),
-      ActiveRecord::ConnectionAdapters::ForeignKeyDefinition.new(
-        '_test_loose_fk_child_table_4',
-        '_test_loose_fk_parent_table',
-        {
-          column: 'parent_id',
-          on_delete: :async_delete,
-          gitlab_schema: :gitlab_main,
-          conditions: [
-            {
-              column: 'association_type',
-              value: 'association_type_x'
-            }
-          ]
+          target_value: 4
         }
       )
     ]
@@ -87,7 +64,6 @@ RSpec.describe LooseForeignKeys::BatchCleanerService, feature_category: :databas
   let(:loose_fk_child_table_1) { table(:_test_loose_fk_child_table_1) }
   let(:loose_fk_child_table_2) { table(:_test_loose_fk_child_table_2) }
   let(:loose_fk_child_table_3) { table(:_test_loose_fk_child_table_3) }
-  let(:loose_fk_child_table_4) { table(:_test_loose_fk_child_table_4) }
   let(:parent_record_1) { loose_fk_parent_table.create! }
   let(:other_parent_record) { loose_fk_parent_table.create! }
 
@@ -118,14 +94,6 @@ RSpec.describe LooseForeignKeys::BatchCleanerService, feature_category: :databas
     # these will not be updated
     loose_fk_child_table_3.create!(parent_id: other_parent_record.id, status: 1)
     loose_fk_child_table_3.create!(parent_id: other_parent_record.id, status: 1)
-
-    # these will be deleted
-    loose_fk_child_table_4.create!(parent_id: parent_record_1.id, association_type: 'association_type_x')
-    loose_fk_child_table_4.create!(parent_id: parent_record_1.id, association_type: 'association_type_x')
-
-    # these will not be deleted
-    loose_fk_child_table_4.create!(parent_id: parent_record_1.id, association_type: 'association_type_y')
-    loose_fk_child_table_4.create!(parent_id: parent_record_1.id, association_type: 'association_type_y')
   end
 
   after(:all) do
@@ -134,18 +102,16 @@ RSpec.describe LooseForeignKeys::BatchCleanerService, feature_category: :databas
     migration.drop_table :_test_loose_fk_child_table_1
     migration.drop_table :_test_loose_fk_child_table_2
     migration.drop_table :_test_loose_fk_child_table_3
-    migration.drop_table :_test_loose_fk_child_table_4
   end
 
   context 'when parent records are deleted' do
-    let(:deleted_records_counter) { Gitlab::Metrics.client.get(:loose_foreign_key_processed_deleted_records) }
+    let(:deleted_records_counter) { Gitlab::Metrics.registry.get(:loose_foreign_key_processed_deleted_records) }
 
     before do
       parent_record_1.delete
 
       expect(loose_fk_child_table_1.count).to eq(4)
       expect(loose_fk_child_table_2.count).to eq(4)
-      expect(loose_fk_child_table_4.count).to eq(4)
 
       described_class.new(
         parent_table: '_test_loose_fk_parent_table',
@@ -158,7 +124,6 @@ RSpec.describe LooseForeignKeys::BatchCleanerService, feature_category: :databas
     it 'cleans up the child records' do
       expect(loose_fk_child_table_1.where(parent_id: parent_record_1.id)).to be_empty
       expect(loose_fk_child_table_2.where(parent_id_with_different_column: nil).count).to eq(2)
-      expect(loose_fk_child_table_4.where(parent_id: parent_record_1.id, association_type: 'association_type_x')).to be_empty
     end
 
     it 'updates the child records' do
@@ -171,7 +136,7 @@ RSpec.describe LooseForeignKeys::BatchCleanerService, feature_category: :databas
     end
 
     it 'records the DeletedRecord status updates', :prometheus do
-      counter = Gitlab::Metrics.client.get(:loose_foreign_key_processed_deleted_records)
+      counter = Gitlab::Metrics.registry.get(:loose_foreign_key_processed_deleted_records)
 
       expect(counter.get(table: loose_fk_parent_table.table_name, db_config_name: 'main')).to eq(1)
     end
@@ -179,7 +144,6 @@ RSpec.describe LooseForeignKeys::BatchCleanerService, feature_category: :databas
     it 'does not delete unrelated records' do
       expect(loose_fk_child_table_1.where(parent_id: other_parent_record.id).count).to eq(2)
       expect(loose_fk_child_table_2.where(parent_id_with_different_column: other_parent_record.id).count).to eq(2)
-      expect(loose_fk_child_table_4.where(parent_id: parent_record_1.id, association_type: 'association_type_y').count).to eq(2)
     end
 
     it 'does not update unrelated records' do
@@ -257,8 +221,8 @@ RSpec.describe LooseForeignKeys::BatchCleanerService, feature_category: :databas
       let(:modification_tracker) { instance_double(LooseForeignKeys::ModificationTracker) }
       let(:over_limit_return_values) { [true] }
       let(:deleted_record) { LooseForeignKeys::DeletedRecord.load_batch_for_table('public._test_loose_fk_parent_table', 1).first }
-      let(:deleted_records_rescheduled_counter) { Gitlab::Metrics.client.get(:loose_foreign_key_rescheduled_deleted_records) }
-      let(:deleted_records_incremented_counter) { Gitlab::Metrics.client.get(:loose_foreign_key_incremented_deleted_records) }
+      let(:deleted_records_rescheduled_counter) { Gitlab::Metrics.registry.get(:loose_foreign_key_rescheduled_deleted_records) }
+      let(:deleted_records_incremented_counter) { Gitlab::Metrics.registry.get(:loose_foreign_key_incremented_deleted_records) }
 
       let(:cleaner) do
         described_class.new(

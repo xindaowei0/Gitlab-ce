@@ -38,7 +38,6 @@ import createMockApollo from 'helpers/mock_apollo_helper';
 import issueReferenceQuery from '~/sidebar/queries/issue_reference.query.graphql';
 import updateIssueMutation from '~/issues/show/queries/update_issue.mutation.graphql';
 import toast from '~/vue_shared/plugins/global_toast';
-import HeaderActionsConfidentialityToggle from '~/issues/show/components/header_actions_confidentiality_toggle.vue';
 
 jest.mock('~/alert');
 jest.mock('~/issues/show/event_hub', () => ({ $emit: jest.fn() }));
@@ -139,7 +138,6 @@ describe('HeaderActions component', () => {
   const findCopyRefenceDropdownItem = () => wrapper.findByTestId('copy-reference');
   const findCopyEmailItem = () => wrapper.findByTestId('copy-email');
   const findPromoteToEpicButton = () => wrapper.findByTestId('promote-button');
-  const findLockIssueToggle = () => wrapper.findByTestId('lock-issue-toggle');
 
   const findModal = () => wrapper.findComponent(GlModal);
 
@@ -301,12 +299,14 @@ describe('HeaderActions component', () => {
 
           it(`${isItemVisible ? 'shows' : 'hides'} "${itemText}" item`, () => {
             expect(
-              findDropdownItems().filter((item) => {
-                return item.props('item')
-                  ? item.props('item').text === itemText
-                  : item.text() === itemText;
-              }),
-            ).toHaveLength(isItemVisible ? 1 : 0);
+              findDropdownItems()
+                .filter((item) => {
+                  return item.props('item')
+                    ? item.props('item').text === itemText
+                    : item.text() === itemText;
+                })
+                .exists(),
+            ).toBe(isItemVisible);
           });
         },
       );
@@ -340,26 +340,6 @@ describe('HeaderActions component', () => {
         await findEditButton().vm.$emit('click');
         expect(issuesEventHub.$emit).toHaveBeenCalledWith('open.form');
       });
-    });
-  });
-
-  describe('Locking discussion', () => {
-    it.each`
-      description                                                                                    | canUpdateIssue | issueType        | isLoggedIn | isExpected
-      ${'shows lock issue toggle when type is issue, user is signed in, and canUpdateIssue is true'} | ${true}        | ${TYPE_ISSUE}    | ${true}    | ${true}
-      ${'does not show lock issue toggle if canUpdateIssue is false'}                                | ${false}       | ${TYPE_ISSUE}    | ${true}    | ${false}
-      ${'does not show lock issue toggle if type is not issue'}                                      | ${true}        | ${TYPE_INCIDENT} | ${true}    | ${false}
-      ${'does not show lock issue toggle if user is not signed in'}                                  | ${true}        | ${TYPE_ISSUE}    | ${false}   | ${false}
-    `('$description', ({ canUpdateIssue, issueType, isLoggedIn, isExpected }) => {
-      wrapper = mountComponent({
-        isLoggedIn,
-        props: {
-          canUpdateIssue,
-          issueType,
-        },
-      });
-
-      expect(findLockIssueToggle().exists()).toBe(isExpected);
     });
   });
 
@@ -433,7 +413,7 @@ describe('HeaderActions component', () => {
 
       it('shows a success message and tells the user they are being redirected', () => {
         expect(createAlert).toHaveBeenCalledWith({
-          message: 'The issue was successfully promoted to an epic. Redirecting to epic…',
+          message: 'The issue was successfully promoted to an epic. Redirecting to epic...',
           variant: VARIANT_SUCCESS,
         });
       });
@@ -620,29 +600,6 @@ describe('HeaderActions component', () => {
         expect(toast).toHaveBeenCalledWith('Email address copied');
       });
     });
-  });
-
-  describe('toggle confidentiality option', () => {
-    it.each`
-      issueType            | canUpdateIssue | isVisible | showHide
-      ${TYPE_ISSUE}        | ${true}        | ${true}   | ${'shows'}
-      ${TYPE_INCIDENT}     | ${true}        | ${true}   | ${'shows'}
-      ${TYPE_ISSUE}        | ${false}       | ${false}  | ${'hides'}
-      ${TYPE_INCIDENT}     | ${false}       | ${false}  | ${'hides'}
-      ${'some_other_type'} | ${true}        | ${false}  | ${'hides'}
-    `(
-      '$showHide toggle confidentiality option for issueType $issueType and canUpdateIssue $canUpdateIssue',
-      ({ issueType, canUpdateIssue, isVisible }) => {
-        wrapper = mountComponent({
-          props: {
-            issueType,
-            canUpdateIssue,
-          },
-        });
-
-        expect(wrapper.findComponent(HeaderActionsConfidentialityToggle).exists()).toBe(isVisible);
-      },
-    );
   });
 
   describe('issue type text', () => {

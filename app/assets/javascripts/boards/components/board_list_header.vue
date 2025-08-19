@@ -8,7 +8,6 @@ import {
   GlIcon,
   GlSprintf,
   GlTooltipDirective,
-  GlAnimatedChevronLgRightDownIcon,
 } from '@gitlab/ui';
 import { isListDraggable } from '~/boards/boards_util';
 import { isScopedLabel, parseBoolean } from '~/lib/utils/common_utils';
@@ -17,6 +16,7 @@ import { BV_HIDE_TOOLTIP } from '~/lib/utils/constants';
 import { n__, s__ } from '~/locale';
 import Tracking from '~/tracking';
 import { TYPE_ISSUE } from '~/issues/constants';
+import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import setActiveBoardItemMutation from 'ee_else_ce/boards/graphql/client/set_active_board_item.mutation.graphql';
 import AccessorUtilities from '~/lib/utils/accessor';
 import {
@@ -47,13 +47,12 @@ export default {
     GlTooltip,
     GlIcon,
     GlSprintf,
-    GlAnimatedChevronLgRightDownIcon,
     ItemCount,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
   },
-  mixins: [Tracking.mixin()],
+  mixins: [Tracking.mixin(), glFeatureFlagMixin()],
   inject: {
     weightFeatureAvailable: {
       default: false,
@@ -119,20 +118,20 @@ export default {
     listTitle() {
       return this.list?.label?.description || this.list?.assignee?.name || this.list.title || '';
     },
-    listStatus() {
-      return this.list?.status || {};
-    },
-    listStatusColor() {
-      return this.listStatus?.color;
-    },
-    listStatusIconName() {
-      return this.listStatus?.iconName;
+    isIterationList() {
+      return this.listType === ListType.iteration;
     },
     showListHeaderButton() {
       return !this.disabled && this.listType !== ListType.closed;
     },
+    showMilestoneListDetails() {
+      return this.listType === ListType.milestone && this.list.milestone && this.showListDetails;
+    },
     showAssigneeListDetails() {
       return this.listType === ListType.assignee && this.showListDetails;
+    },
+    showIterationListDetails() {
+      return this.isIterationList && this.showListDetails;
     },
     showListDetails() {
       return !this.list.collapsed || !this.isSwimlanesHeader;
@@ -154,6 +153,9 @@ export default {
     },
     chevronTooltip() {
       return this.list.collapsed ? this.$options.i18n.expand : this.$options.i18n.collapse;
+    },
+    chevronIcon() {
+      return this.list.collapsed ? 'chevron-lg-right' : 'chevron-lg-down';
     },
     isNewIssueShown() {
       return (this.listType === ListType.backlog || this.showListHeaderButton) && !this.isEpicBoard;
@@ -193,7 +195,7 @@ export default {
       );
     },
     totalIssueWeight() {
-      return parseInt(this.boardList?.totalIssueWeight, 10);
+      return this.boardList?.totalIssueWeight;
     },
     canShowTotalWeight() {
       return this.weightFeatureAvailable && !this.isLoading;
@@ -203,9 +205,6 @@ export default {
         id: this.list.id,
         filters: this.filterParams,
       };
-    },
-    showStatusIcon() {
-      return this.listType === 'status' && (!this.isSwimlanesHeader || !this.list.collapsed);
     },
   },
   apollo: {
@@ -322,7 +321,7 @@ export default {
   <header
     :class="{
       'gl-h-full': list.collapsed,
-      'gl-bg-strong': isSwimlanesHeader,
+      'gl-bg-gray-50': isSwimlanesHeader,
       'gl-rounded-tl-base gl-rounded-tr-base gl-border-4 gl-border-t-solid': isLabelList,
       'gl-rounded-tl-base gl-rounded-tr-base gl-bg-red-50': boardItemsSizeExceedsMax,
     }"
@@ -330,7 +329,7 @@ export default {
     class="board-header gl-relative"
     data-testid="board-list-header"
   >
-    <div
+    <h3
       :class="{
         'gl-cursor-grab': userCanDrag,
         'gl-h-full gl-py-3': list.collapsed && !isSwimlanesHeader,
@@ -343,10 +342,11 @@ export default {
       class="board-title gl-m-0 gl-flex gl-h-9 gl-items-center gl-px-3 gl-text-base"
     >
       <gl-button
-        v-gl-tooltip
+        v-gl-tooltip.hover
         :aria-label="chevronTooltip"
         :title="chevronTooltip"
-        class="board-title-caret no-drag btn-icon gl-cursor-pointer hover:gl-bg-strong"
+        :icon="chevronIcon"
+        class="board-title-caret no-drag gl-cursor-pointer hover:gl-bg-gray-50"
         :class="{
           '-gl-mt-1': list.collapsed && isLabelList,
           'gl-mb-2': list.collapsed && isLabelList && !isSwimlanesHeader,
@@ -357,9 +357,7 @@ export default {
         size="small"
         data-testid="board-title-caret"
         @click="toggleExpanded"
-      >
-        <gl-animated-chevron-lg-right-down-icon :is-on="!list.collapsed" />
-      </gl-button>
+      />
       <!-- EE start -->
 
       <a
@@ -371,7 +369,7 @@ export default {
         }"
       >
         <gl-avatar
-          v-gl-tooltip.bottom
+          v-gl-tooltip.hover.bottom
           :title="listAssignee"
           :alt="list.assignee.name"
           :src="list.assignee.avatarUrl"
@@ -380,21 +378,9 @@ export default {
           class="gl-mr-3"
         />
       </a>
-      <gl-icon
-        v-if="showStatusIcon"
-        data-testid="status-icon"
-        :name="listStatusIconName"
-        :size="12"
-        :class="{
-          'gl-mt-2': list.collapsed,
-          'gl-mx-2': !list.collapsed,
-          'gl-shrink-0': true,
-        }"
-        :style="{ color: listStatusColor }"
-      />
       <!-- EE end -->
-      <h2
-        class="gl-text-bold board-title-text gl-text-base"
+      <div
+        class="board-title-text"
         :class="{
           'gl-hidden': list.collapsed && isSwimlanesHeader,
           'gl-mx-0 gl-my-3 gl-flex-grow-0 gl-rotate-90 gl-py-0': list.collapsed,
@@ -402,13 +388,12 @@ export default {
         }"
       >
         <!-- EE start -->
-
         <span
           v-if="listType !== 'label'"
-          v-gl-tooltip
+          v-gl-tooltip.hover
           :class="{
             '!gl-ml-2': list.collapsed && !showAssigneeListDetails,
-            'gl-text-subtle': list.collapsed,
+            'gl-text-gray-500': list.collapsed,
             'gl-block': list.collapsed || listType === 'milestone',
           }"
           :title="listTitle"
@@ -419,29 +404,29 @@ export default {
         <span
           v-if="listType === 'assignee'"
           v-show="!list.collapsed"
-          class="gl-ml-2 gl-font-normal gl-text-subtle"
+          class="gl-ml-2 gl-font-normal gl-text-secondary"
         >
           @{{ listAssignee }}
         </span>
         <!-- EE end -->
         <gl-label
           v-if="listType === 'label'"
-          v-gl-tooltip.bottom
+          v-gl-tooltip.hover.bottom
           :background-color="list.label.color"
           :description="list.label.description"
           :scoped="showScopedLabels(list.label)"
           :title="list.label.title"
         />
-      </h2>
+      </div>
 
       <!-- EE start -->
       <span
         v-if="isSwimlanesHeader && list.collapsed"
         ref="collapsedInfo"
         aria-hidden="true"
-        class="board-header-collapsed-info-icon gl-cursor-pointer"
+        class="board-header-collapsed-info-icon gl-cursor-pointer gl-text-secondary hover:gl-text-gray-900"
       >
-        <gl-icon name="information" variant="subtle" />
+        <gl-icon name="information" />
       </span>
       <gl-tooltip v-if="isSwimlanesHeader && list.collapsed" :target="() => $refs.collapsedInfo">
         <div class="gl-pb-2 gl-font-bold">{{ collapsedTooltipTitle }}</div>
@@ -463,7 +448,7 @@ export default {
       <!-- EE end -->
 
       <div
-        class="issue-count-badge no-drag gl-inline-flex gl-pr-2"
+        class="issue-count-badge no-drag gl-inline-flex gl-pr-2 gl-text-sm gl-text-secondary"
         data-testid="issue-count-badge"
         :class="{
           '!gl-hidden': list.collapsed && isSwimlanesHeader,
@@ -471,42 +456,22 @@ export default {
         }"
       >
         <span class="gl-inline-flex" :class="{ 'gl-rotate-90': list.collapsed }">
-          <gl-button
-            ref="itemCount"
-            v-gl-tooltip
-            :title="itemsTooltipLabel"
-            class="!gl-bg-transparent !gl-p-0"
-            data-testid="item-count"
-            category="tertiary"
-            size="small"
-            button-text-classes="gl-flex gl-text-subtle gl-text-sm gl-font-bold"
-          >
+          <gl-tooltip :target="() => $refs.itemCount" :title="itemsTooltipLabel" />
+          <span ref="itemCount" class="gl-inline-flex gl-items-center" data-testid="item-count">
             <gl-icon class="gl-mr-2" :name="countIcon" :size="14" />
             <item-count
               v-if="!isLoading"
-              :current-count="itemsCount"
-              :max-count="list.maxIssueCount"
+              :items-size="itemsCount"
+              :max-issue-count="list.maxIssueCount"
             />
-          </gl-button>
+          </span>
           <!-- EE start -->
           <template v-if="canShowTotalWeight">
-            <gl-button
-              ref="weightTooltip"
-              v-gl-tooltip
-              :title="weightCountToolTip"
-              class="gl-ml-3 !gl-bg-transparent !gl-p-0"
-              data-testid="weight"
-              category="tertiary"
-              size="small"
-              button-text-classes="gl-flex gl-text-subtle gl-text-sm gl-font-bold"
-            >
+            <gl-tooltip :target="() => $refs.weightTooltip" :title="weightCountToolTip" />
+            <span ref="weightTooltip" class="gl-ml-3 gl-inline-flex" data-testid="weight">
               <gl-icon class="gl-mr-2" name="weight" :size="14" />
-              <item-count
-                v-if="!isLoading"
-                :current-count="totalIssueWeight"
-                :max-count="list.maxIssueWeight"
-              />
-            </gl-button>
+              {{ totalIssueWeight }}
+            </span>
           </template>
           <!-- EE end -->
         </span>
@@ -515,7 +480,7 @@ export default {
         <gl-button
           v-if="isNewIssueShown"
           ref="newIssueBtn"
-          v-gl-tooltip
+          v-gl-tooltip.hover
           :aria-label="$options.i18n.newIssue"
           :title="$options.i18n.newIssue"
           size="small"
@@ -526,7 +491,7 @@ export default {
 
         <gl-button
           v-if="isNewEpicShown"
-          v-gl-tooltip
+          v-gl-tooltip.hover
           :aria-label="$options.i18n.newEpic"
           :title="$options.i18n.newEpic"
           size="small"
@@ -538,7 +503,7 @@ export default {
         <gl-button
           v-if="isSettingsShown"
           ref="settingsBtn"
-          v-gl-tooltip
+          v-gl-tooltip.hover
           :aria-label="$options.i18n.listSettings"
           size="small"
           :title="$options.i18n.listSettings"
@@ -547,6 +512,6 @@ export default {
           @click="openSidebarSettings"
         />
       </gl-button-group>
-    </div>
+    </h3>
   </header>
 </template>

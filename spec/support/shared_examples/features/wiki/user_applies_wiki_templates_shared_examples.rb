@@ -7,10 +7,6 @@ RSpec.shared_examples 'user applies wiki templates' do
 
     find_by_testid('wiki-more-dropdown').click
     click_link "New page"
-
-    # Capybara workaround: Fill in title to prevent blur validation from interfering with dropdown
-    # In real browser usage, clicking the template dropdown doesn't trigger this timing issue
-    fill_in :wiki_title, with: "Test Page"
   end
 
   it 'shows the templates in the dropdown' do
@@ -18,13 +14,6 @@ RSpec.shared_examples 'user applies wiki templates' do
 
     expect(page).to have_css("li", text: "Template title 1")
     expect(page).to have_css("li", text: "Template title 2")
-  end
-
-  it 'shows a link to the templates page' do
-    click_on "Choose a template"
-
-    expect(find_by_testid('manage-templates-link')).to be_present
-    expect(find_by_testid('manage-templates-link')[:href]).to end_with(wiki_page_path(wiki, Wiki::TEMPLATES_DIR))
   end
 
   it 'applies the template on select' do

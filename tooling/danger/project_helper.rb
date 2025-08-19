@@ -23,12 +23,11 @@ module Tooling
 
         [%r{usage_data\.rb}, %r{^(\+|-).*\s+(count|distinct_count|estimate_batch_distinct_count)\(.*\)(.*)$}] => [:database, :backend, :analytics_instrumentation],
 
-        %r{\A((ee|jh)/)?config/feature_flags/.*(\.(yml|yaml))\z} => :feature_flag,
+        %r{\A((ee|jh)/)?config/feature_flags/} => :feature_flag,
 
         %r{doc/api/usage_data.md} => [:analytics_instrumentation],
 
         %r{\Adoc/.*(\.(md|png|gif|jpg|yml))\z} => :docs,
-        %r{\Adoc-locale/.*(\.md)\z} => :docs,
         %r{\A(CONTRIBUTING|LICENSE|MAINTENANCE|PHILOSOPHY|PROCESS|README)(\.md)?\z} => :docs,
         %r{\Adata/whats_new/} => :docs,
         %r{\Adata/deprecations/} => :none,
@@ -76,6 +75,7 @@ module Tooling
           \.babelrc |
           \.browserslistrc |
           \.eslintignore |
+          \.eslintrc(\.yml)? |
           \.nvmrc |
           \.prettierignore |
           \.prettierrc |
@@ -83,7 +83,6 @@ module Tooling
           \.haml-lint.yml |
           \.haml-lint_todo.yml |
           babel\.config\.js |
-          eslint\.config\.mjs |
           jest\.config\.js |
           package\.json |
           yarn\.lock |
@@ -94,7 +93,6 @@ module Tooling
           \.gitlab/ci/frontend\.gitlab-ci\.yml
         )\z}x => %i[frontend tooling],
 
-        %r{\Aee/db/seeds/data_seeder/} => [:backend],
         %r{\A((ee|jh)/)?db/(geo/)?(?!click_house|fixtures)[^/]+} => [:database],
         %r{\A((ee|jh)/)?db/[^/]+\z} => [:database], # db/ root files
         %r{\Adb/docs/.+\.yml\z} => [:database],
@@ -118,8 +116,9 @@ module Tooling
         %r{\A((ee|jh)/)?config/(events|metrics)/((.*\.yml)|(schema\.json))\z} => [:analytics_instrumentation],
         %r{\A((ee|jh)/)?lib/gitlab/usage_data(_counters)?(/|\.rb)} => [:backend, :analytics_instrumentation],
         %r{\A((ee|jh)/)?(spec/)?lib/gitlab/usage(/|\.rb)} => [:backend, :analytics_instrumentation],
-        %r{\A(((ee|jh)/)?(
-          (spec/)?lib/((ee|jh)/)?gitlab/tracking.*\.rb |
+        %r{\A(
+          lib/gitlab/tracking\.rb |
+          spec/lib/gitlab/tracking_spec\.rb |
           app/helpers/tracking_helper\.rb |
           spec/helpers/tracking_helper_spec\.rb |
           (spec/)?lib/generators/gitlab/usage_metric_\S+ |
@@ -128,8 +127,7 @@ module Tooling
           spec/lib/generators/usage_metric_definition_generator_spec\.rb |
           spec/support/matchers/internal_events_matchers\.rb |
           spec/support_specs/matchers/internal_events_matchers_spec\.rb |
-          (spec/)?scripts/internal_events/\S+\.rb |
-          generator_templates/usage_metric_definition/metric_definition\.yml))\z}x => [:backend, :analytics_instrumentation],
+          generator_templates/usage_metric_definition/metric_definition\.yml)\z}x => [:backend, :analytics_instrumentation],
         %r{gitlab/usage_data(_spec)?\.rb} => [:analytics_instrumentation],
         [%r{\.haml\z}, %r{data: \{ track}] => [:analytics_instrumentation],
         [%r{\.(rb|haml)\z}, %r{Gitlab::Tracking\.(event|enabled\?|options)}] => [:analytics_instrumentation],
@@ -145,7 +143,7 @@ module Tooling
         %r{\A((ee|jh)/)?vendor/} => :backend,
         %r{\A(Gemfile.*|Rakefile)\z} => :backend,
         %r{\A[A-Z_]+_VERSION\z} => :backend,
-        %r{\A\.rubocop\.yml\z} => :backend,
+        %r{\A\.rubocop(_todo)?\.yml\z} => :backend,
         %r{\Agems/.*/\.rubocop\.yml\z} => :backend,
         %r{\A\.rubocop_todo/.*\.yml\z} => :backend,
         %r{\Afile_hooks/} => :backend,

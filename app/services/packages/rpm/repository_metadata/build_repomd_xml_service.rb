@@ -1,5 +1,4 @@
 # frozen_string_literal: true
-
 module Packages
   module Rpm
     module RepositoryMetadata

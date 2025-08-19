@@ -27,7 +27,7 @@ module Ci
           has_length: false,
           maximum_size: max_size(artifact_type),
           use_final_store_path: true,
-          final_store_path_config: { root_hash: project.id }
+          final_store_path_root_id: project.id
         )
 
         if lsif?(artifact_type)
@@ -108,36 +108,17 @@ module Ci
       end
 
       def build_metadata_artifact(job_artifact, metadata_file)
-        if Feature.enabled?(:ci_use_job_artifacts_table_for_exposed_artifacts, project)
-          exposed_as = job.options.dig(:artifacts, :expose_as)
-          exposed_paths = job.options.dig(:artifacts, :paths) if exposed_as
-
-          Ci::JobArtifact.new(
-            job: job,
-            project: project,
-            expire_at: job_artifact.expire_at,
-            locked: job_artifact.locked,
-            file: metadata_file,
-            file_type: :metadata,
-            file_format: :gzip,
-            file_sha256: metadata_file.sha256,
-            accessibility: job_artifact.accessibility,
-            exposed_as: exposed_as,
-            exposed_paths: exposed_paths
-          )
-        else
-          Ci::JobArtifact.new(
-            job: job_artifact.job,
-            project: job_artifact.project,
-            expire_at: job_artifact.expire_at,
-            locked: job_artifact.locked,
-            file: metadata_file,
-            file_type: :metadata,
-            file_format: :gzip,
-            file_sha256: metadata_file.sha256,
-            accessibility: job_artifact.accessibility
-          )
-        end
+        Ci::JobArtifact.new(
+          job: job_artifact.job,
+          project: job_artifact.project,
+          expire_at: job_artifact.expire_at,
+          locked: job_artifact.locked,
+          file: metadata_file,
+          file_type: :metadata,
+          file_format: :gzip,
+          file_sha256: metadata_file.sha256,
+          accessibility: job_artifact.accessibility
+        )
       end
 
       def expire_in(params)

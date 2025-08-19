@@ -2,8 +2,8 @@
 
 require 'spec_helper'
 
-RSpec.describe 'Group', :with_current_organization, feature_category: :groups_and_projects do
-  let_it_be(:user) { create(:user, organizations: [current_organization]) }
+RSpec.describe 'Group', feature_category: :groups_and_projects do
+  let_it_be(:user) { create(:user) }
 
   before do
     sign_in(user)
@@ -165,6 +165,32 @@ RSpec.describe 'Group', :with_current_organization, feature_category: :groups_an
       end
     end
 
+    describe 'showing recaptcha on group creation when it is enabled' do
+      before do
+        stub_application_setting(recaptcha_enabled: true)
+        allow(Gitlab::Recaptcha).to receive(:load_configurations!)
+        visit new_group_path
+        click_link 'Create group'
+      end
+
+      it 'renders recaptcha' do
+        expect(page).to have_css('.recaptcha')
+      end
+    end
+
+    describe 'not showing recaptcha on group creation when it is disabled' do
+      before do
+        stub_feature_flags(recaptcha_on_top_level_group_creation: false)
+        stub_application_setting(recaptcha_enabled: true)
+        visit new_group_path
+        click_link 'Create group'
+      end
+
+      it 'does not render recaptcha' do
+        expect(page).not_to have_css('.recaptcha')
+      end
+    end
+
     describe 'showing personalization questions on group creation when it is enabled' do
       before do
         stub_application_setting(hide_third_party_offers: false)
@@ -189,40 +215,13 @@ RSpec.describe 'Group', :with_current_organization, feature_category: :groups_an
         expect(page).not_to have_content('Now, personalize your GitLab experience')
       end
     end
-
-    context 'with default active instance integration' do
-      it 'creates a new group with default integration' do
-        integration = create(:jira_integration, :instance, active: true)
-
-        expect(integration.active?).to be(true)
-        expect(integration.instance?).to be(true)
-
-        fill_in 'Group name', with: 'with-default-active-integration'
-        find("input[name='group[visibility_level]'][value='#{Gitlab::VisibilityLevel::PUBLIC}']").click
-        click_button 'Create group'
-
-        group = Group.find_by(name: 'with-default-active-integration')
-
-        expect(page).to have_content("Group with-default-active-integration was successfully created.")
-
-        visit(group_settings_integrations_path(group))
-
-        within_testid('active-integrations-table') do
-          expect(page).to have_content("Jira issues")
-          expect(page).to have_content("Use Jira as this project's issue tracker.")
-        end
-
-        expect(group.jira_integration).to be_present
-        expect(group.jira_integration.inherit_from_id).to eq(integration.id)
-      end
-    end
   end
 
   describe 'create a nested group', :js do
-    let_it_be(:group) { create(:group, path: 'foo', organization: current_organization) }
+    let_it_be(:group) { create(:group, path: 'foo') }
 
     context 'as admin' do
-      let(:user) { create(:admin, organizations: [current_organization]) }
+      let(:user) { create(:admin) }
 
       before do
         visit new_group_path(parent_id: group.id, anchor: 'create-group-pane')
@@ -247,7 +246,7 @@ RSpec.describe 'Group', :with_current_organization, feature_category: :groups_an
 
     context 'as group owner' do
       it 'creates a nested group' do
-        user = create(:user, organizations: [current_organization])
+        user = create(:user)
 
         group.add_owner(user)
         sign_out(:user)
@@ -260,6 +259,23 @@ RSpec.describe 'Group', :with_current_organization, feature_category: :groups_an
 
         expect(page).to have_current_path(group_path('foo/bar'), ignore_query: true)
         expect(page).to have_selector 'h1', text: 'bar'
+      end
+    end
+
+    context 'when recaptcha is enabled' do
+      before do
+        stub_application_setting(recaptcha_enabled: true)
+        allow(Gitlab::Recaptcha).to receive(:load_configurations!)
+      end
+
+      context 'when creating subgroup' do
+        let(:path) { new_group_path(parent_id: group.id, anchor: 'create-group-pane') }
+
+        it 'does not render recaptcha' do
+          visit path
+
+          expect(page).not_to have_css('.recaptcha')
+        end
       end
     end
 
@@ -337,6 +353,17 @@ RSpec.describe 'Group', :with_current_organization, feature_category: :groups_an
       visit path
     end
 
+    it_behaves_like 'dirty submit form', [
+      { form: '.js-general-settings-form', input: 'input[name="group[name]"]', submit: 'button[type="submit"]' },
+      { form: '.js-general-settings-form', input: '#group_visibility_level_0', submit: 'button[type="submit"]' },
+      { form: '.js-general-permissions-form', input: '#group_request_access_enabled', submit: 'button[type="submit"]' },
+      {
+        form: '.js-general-permissions-form',
+        input: 'input[name="group[two_factor_grace_period]"]',
+        submit: 'button[type="submit"]'
+      }
+    ]
+
     it 'saves new settings' do
       within_testid('general-settings') do
         # Have to reset it to '' so it overwrites rather than appends
@@ -359,11 +386,10 @@ RSpec.describe 'Group', :with_current_organization, feature_category: :groups_an
       expect(page).to have_selector '#confirm_name_input:focus'
     end
 
-    it 'marks the group for deletion' do
-      expect { remove_with_confirm('Delete group', group.path) }.to change {
-        group.reload.self_deletion_scheduled?
-      }.from(false).to(true)
-      expect(page).to have_content "pending deletion"
+    it 'removes group', :sidekiq_might_not_need_inline do
+      expect { remove_with_confirm('Delete group', group.path) }.to change { Group.count }.by(-1)
+      expect(group.members.all.count).to be_zero
+      expect(page).to have_content "is being deleted"
     end
   end
 

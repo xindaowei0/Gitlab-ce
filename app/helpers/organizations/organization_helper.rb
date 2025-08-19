@@ -37,13 +37,19 @@ module Organizations
     end
 
     def organization_index_app_data
-      shared_organization_index_app_data.to_json
+      shared_organization_index_app_data
     end
 
     def organization_user_app_data(organization)
       {
         organization_gid: organization.to_global_id,
         paths: organizations_users_paths
+      }.to_json
+    end
+
+    def home_organization_setting_app_data
+      {
+        initial_selection: current_user.home_organization_id
       }.to_json
     end
 
@@ -85,6 +91,7 @@ module Organizations
       {
         organization_gid: organization.to_global_id,
         new_group_path: new_groups_organization_path(organization),
+        groups_path: groups_organization_path(organization),
         new_project_path: new_project_path,
         can_create_group: can?(current_user, :create_group, organization),
         can_create_project: current_user&.can_create_project?,
@@ -97,16 +104,14 @@ module Organizations
     def shared_new_settings_general_app_data
       {
         preview_markdown_path: preview_markdown_organizations_path,
-        organizations_path: organizations_scope_path,
+        organizations_path: organizations_path,
         root_url: root_url
       }
     end
 
     def shared_organization_index_app_data
       {
-        new_organization_url: new_organization_path,
-        can_create_organization: Feature.enabled?(:organization_switching, current_user) &&
-          can?(current_user, :create_organization)
+        new_organization_url: new_organization_path
       }
     end
 
@@ -116,16 +121,11 @@ module Organizations
         groups_and_projects_organization_path:
           groups_and_projects_organization_path(organization, { display: 'groups' }),
         groups_organization_path: groups_organization_path(organization),
-        available_visibility_levels: available_visibility_levels_for_group(organization),
+        available_visibility_levels: available_visibility_levels(Group),
         restricted_visibility_levels: restricted_visibility_levels,
         path_maxlength: ::Namespace::URL_MAX_LENGTH,
         path_pattern: Gitlab::PathRegex::NAMESPACE_FORMAT_REGEX_JS
       }
-    end
-
-    def available_visibility_levels_for_group(organization)
-      group = Group.new(organization: organization)
-      available_visibility_levels(group)
     end
 
     # See UsersHelper#admin_users_paths for inspiration to this method
@@ -146,27 +146,27 @@ module Organizations
     def organization_activity_event_types
       [
         {
-          title: _('Comment'),
+          title: _('Comments'),
           value: EventFilter::COMMENTS
         },
         {
-          title: _('Design'),
+          title: _('Designs'),
           value: EventFilter::DESIGNS
         },
         {
-          title: _('Issue'),
+          title: _('Issue events'),
           value: EventFilter::ISSUE
         },
         {
-          title: _('Merge'),
+          title: _('Merge events'),
           value: EventFilter::MERGED
         },
         {
-          title: _('Repository'),
+          title: _('Push events'),
           value: EventFilter::PUSH
         },
         {
-          title: _('Membership'),
+          title: _('Team'),
           value: EventFilter::TEAM
         },
         {

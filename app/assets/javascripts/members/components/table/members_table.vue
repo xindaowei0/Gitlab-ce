@@ -284,21 +284,17 @@ export default {
       </template>
 
       <template #cell(maxRole)="{ item: member }">
-        <members-table-cell #default="{ permissions }" :member="member">
+        <members-table-cell #default="{ permissions }" :member="member" data-testid="max-role">
           <div v-if="glFeatures.showRoleDetailsInDrawer">
             <gl-button
               variant="link"
               :disabled="isRoleDrawerBusy"
-              button-text-classes="!gl-whitespace-normal gl-text-right lg:gl-text-left gl-line-clamp-2"
+              class="gl-block"
               @click="selectedMember = member"
             >
               {{ member.accessLevel.stringValue }}
             </gl-button>
-            <role-badges
-              :member="member"
-              :role="member.accessLevel"
-              class="gl-mt-3 gl-justify-end lg:gl-justify-start"
-            />
+            <role-badges :member="member" :role="member.accessLevel" class="gl-mt-3" />
           </div>
           <max-role v-else :permissions="permissions" :member="member" />
         </members-table-cell>

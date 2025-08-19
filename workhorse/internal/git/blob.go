@@ -20,7 +20,7 @@ type blobParams struct {
 
 var SendBlob = &blob{"git-blob:"}
 
-func (b *blob) Inject(w http.ResponseWriter, r *http.Request, sendData string) {
+func (b *blob) Inject(w http.ResponseWriter, r *http.Request, sendData string, api *api.API) {
 	var params blobParams
 	if err := b.Unpack(&params, sendData); err != nil {
 		fail.Request(w, r, fmt.Errorf("SendBlob: unpack sendData: %v", err))

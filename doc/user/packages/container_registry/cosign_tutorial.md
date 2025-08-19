@@ -2,8 +2,9 @@
 stage: Package
 group: Container Registry
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: 'Tutorial: Annotate container images with build provenance data'
 ---
+
+# Tutorial: Annotate container images with build provenance data
 
 Annotations provide valuable metadata about the build process. This information is used for auditing and traceability. In a security incident, having detailed provenance data can significantly speed up the investigation and remediation process.
 
@@ -27,7 +28,7 @@ When you put it all together, your `.gitlab-ci.yml` should look similar to the [
 You must have:
 
 - Cosign v2.0 or later installed.
-- For GitLab Self-Managed, the GitLab container registry [configured with a metadata database](../../../administration/packages/container_registry_metadata_database.md)
+- For self-managed GitLab instances, the GitLab container registry [configured with a metadata database](../../../administration/packages/container_registry_metadata_database.md)
   to display signatures.
 
 ## Set image and service image
@@ -94,10 +95,9 @@ In the `script` section of the `.gitlab-ci.yml` file, enter the following comman
 - IMAGE_DIGEST=$(docker inspect --format='{{index .RepoDigests 0}}' "$IMAGE_URI")
 - |
   cosign sign "$IMAGE_DIGEST" \
-    --registry-referrers-mode oci-1-1 \
     --annotations "com.gitlab.ci.user.name=$GITLAB_USER_NAME" \
     --annotations "com.gitlab.ci.pipeline.id=$CI_PIPELINE_ID" \
-    # Additional annotations removed for readability
+    # ... (other annotations) ...
     --annotations "tag=$IMAGE_TAG"
 ```
 
@@ -136,7 +136,7 @@ and matches what you expect based on your build process.
 
 ## Example `.gitlab-ci.yml` configuration
 
-When you follow all the previous steps, the `.gitlab-ci.yml` file should look like this:
+When you follow all the steps mentioned above, your `.gitlab-ci.yml` should look similar to this:
 
 ```yaml
 stages:
@@ -170,7 +170,6 @@ build_and_sign:
     # the tag->digest mapping (https://github.com/sigstore/cosign?tab=readme-ov-file#tag-signing)
     - |
       cosign sign "$IMAGE_DIGEST" \
-        --registry-referrers-mode oci-1-1 \
         --annotations "com.gitlab.ci.user.name=$GITLAB_USER_NAME" \
         --annotations "com.gitlab.ci.pipeline.id=$CI_PIPELINE_ID" \
         --annotations "com.gitlab.ci.pipeline.url=$CI_PIPELINE_URL" \

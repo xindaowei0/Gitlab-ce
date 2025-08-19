@@ -4,15 +4,17 @@ import { GlBreakpointInstance as bp } from '@gitlab/ui/dist/utils';
 import { throttle, isEmpty } from 'lodash';
 // eslint-disable-next-line no-restricted-imports
 import { mapGetters, mapState, mapActions } from 'vuex';
-import JobLogTopBar from '~/ci/job_details/components/job_log_top_bar.vue';
+import JobLogTopBar from 'ee_else_ce/ci/job_details/components/job_log_top_bar.vue';
 import RootCauseAnalysisButton from 'ee_else_ce/ci/job_details/components/root_cause_analysis_button.vue';
 import SafeHtml from '~/vue_shared/directives/safe_html';
+import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import glAbilitiesMixin from '~/vue_shared/mixins/gl_abilities_mixin';
 import { isScrolledToBottom } from '~/lib/utils/scroll_utils';
 import { __, sprintf } from '~/locale';
 import delayedJobMixin from '~/ci/mixins/delayed_job_mixin';
 import Log from '~/ci/job_details/components/log/log.vue';
 import { MANUAL_STATUS } from '~/ci/constants';
+import { reportToSentry } from '~/ci/utils';
 import EmptyState from './components/empty_state.vue';
 import EnvironmentsBlock from './components/environments_block.vue';
 import ErasedBlock from './components/erased_block.vue';
@@ -42,7 +44,7 @@ export default {
   directives: {
     SafeHtml,
   },
-  mixins: [delayedJobMixin, glAbilitiesMixin()],
+  mixins: [delayedJobMixin, glAbilitiesMixin(), glFeatureFlagMixin()],
   props: {
     artifactHelpUrl: {
       type: String,
@@ -92,8 +94,10 @@ export default {
       'fullScreenEnabled',
     ]),
     ...mapGetters([
+      'headerTime',
       'hasUnmetPrerequisitesFailure',
       'shouldRenderCalloutMessage',
+      'shouldRenderTriggeredLabel',
       'hasEnvironment',
       'shouldRenderSharedRunnerLimitWarning',
       'hasJobLog',
@@ -134,12 +138,11 @@ export default {
       return this.job.status?.action?.confirmation_message;
     },
     jobFailed() {
+      const { status } = this.job;
+
       const failedGroups = ['failed', 'failed-with-warnings'];
 
-      return failedGroups.includes(this.job.status.group);
-    },
-    displayStickyFooter() {
-      return this.jobFailed && this.glAbilities.troubleshootJobWithAi;
+      return failedGroups.includes(status.group);
     },
   },
   watch: {
@@ -177,6 +180,9 @@ export default {
     this.stopPolling();
     window.removeEventListener('resize', this.onResize);
     window.removeEventListener('scroll', this.updateScroll);
+  },
+  errorCaptured(err, _vm, info) {
+    reportToSentry(this.$options.name, `error: ${err}, info: ${info}`);
   },
   methods: {
     ...mapActions([
@@ -235,7 +241,16 @@ export default {
       <div class="build-page" data-testid="job-content">
         <!-- Header Section -->
         <header>
-          <job-header :job-id="job.id" :user="job.user" @clickedSidebarButton="toggleSidebar" />
+          <div class="build-header gl-flex">
+            <job-header
+              :status="job.status"
+              :time="headerTime"
+              :user="job.user"
+              :should-render-triggered-label="shouldRenderTriggeredLabel"
+              :name="jobName"
+              @clickedSidebarButton="toggleSidebar"
+            />
+          </div>
           <gl-alert
             v-if="shouldRenderHeaderCallout"
             variant="danger"
@@ -313,25 +328,8 @@ export default {
             @enterFullscreen="enterFullscreen"
             @exitFullscreen="exitFullscreen"
           />
-
-          <log :search-results="searchResults" @toggleCollapsibleLine="updateScroll" />
-
-          <nav
-            v-if="displayStickyFooter"
-            :class="[
-              'rca-bar-component gl-fixed gl-px-5 gl-py-2 xl:gl-px-6',
-              { 'rca-bar-component-fullscreen': fullScreenEnabled },
-            ]"
-            data-testid="rca-bar-component"
-          >
-            <div class="gl-flex gl-w-full">
-              <root-cause-analysis-button
-                :job-id="job.id"
-                :job-status-group="job.status.group"
-                :can-troubleshoot-job="glAbilities.troubleshootJobWithAi"
-              />
-            </div>
-          </nav>
+          <log :search-results="searchResults" />
+          <root-cause-analysis-button :job-failed="jobFailed" />
         </div>
         <!-- EO job log -->
 
@@ -339,6 +337,7 @@ export default {
         <empty-state
           v-if="!hasJobLog || showUpdateVariablesState"
           :illustration-path="emptyStateIllustration.image"
+          :illustration-size-class="emptyStateIllustration.size"
           :is-retryable="isJobRetryable"
           :job-id="job.id"
           :job-name="jobName"
@@ -358,7 +357,6 @@ export default {
           :class="{
             'right-sidebar-expanded': isSidebarOpen,
             'right-sidebar-collapsed': !isSidebarOpen,
-            '!gl-bottom-8': displayStickyFooter,
           }"
           :artifact-help-url="artifactHelpUrl"
           data-testid="job-sidebar"

@@ -21,7 +21,7 @@
     testid: 'autodevops-settings-content',
     expanded: expanded) do |c|
     - c.with_description do
-      - auto_devops_url = help_page_path('topics/autodevops/_index.md')
+      - auto_devops_url = help_page_path('topics/autodevops/index.md')
       - quickstart_url = help_page_path('topics/autodevops/cloud_deployments/auto_devops_with_gke.md')
       - auto_devops_link = link_to('', auto_devops_url, target: '_blank', rel: 'noopener noreferrer')
       - quickstart_link = link_to('', quickstart_url, target: '_blank', rel: 'noopener noreferrer')
@@ -29,10 +29,9 @@
     - c.with_body do
       = render 'autodevops_form', auto_devops_enabled: @project.auto_devops_enabled?
 
-- if can?(current_user, :admin_protected_environments, @project)
   = render_if_exists 'projects/settings/ci_cd/protected_environments', expanded: expanded
 
-- if can?(current_user, :admin_runners, @project)
+- if can?(current_user, :admin_runner, @project)
   - expand_runners = expanded || params[:expand_runners]
   = render ::Layouts::SettingsBlockComponent.new(_('Runners'),
     id: 'js-runners-settings',
@@ -70,7 +69,7 @@
     expanded: expanded) do |c|
     - c.with_description do
       = _("Trigger a pipeline for a branch or tag by generating a trigger token and using it with an API call. The token impersonates a user's project access and permissions.")
-      = link_to _('Learn more.'), help_page_path('ci/triggers/_index.md'), target: '_blank', rel: 'noopener noreferrer'
+      = link_to _('Learn more.'), help_page_path('ci/triggers/index.md'), target: '_blank', rel: 'noopener noreferrer'
     - c.with_body do
       = render 'projects/triggers/index'
 
@@ -81,7 +80,7 @@
       id: 'js-deploy-freeze-settings',
       expanded: expanded) do |c|
       - c.with_description do
-        - freeze_period_docs = help_page_path('user/project/releases/_index.md', anchor: 'prevent-unintentional-releases-by-setting-a-deploy-freeze')
+        - freeze_period_docs = help_page_path('user/project/releases/index.md', anchor: 'prevent-unintentional-releases-by-setting-a-deploy-freeze')
         - freeze_period_link_start = '<a href="%{url}" target="_blank" rel="noopener noreferrer">'.html_safe % { url: freeze_period_docs }
         = html_escape(s_('DeployFreeze|Add a freeze period to prevent unintended releases during a period of time for a given environment. You must update the deployment jobs in %{filename} according to the deploy freezes added here. %{freeze_period_link_start}Learn more.%{freeze_period_link_end}')) % { freeze_period_link_start: freeze_period_link_start, freeze_period_link_end: '</a>'.html_safe, filename: tag.code('.gitlab-ci.yml') }
 
@@ -94,10 +93,8 @@
   = render ::Layouts::SettingsBlockComponent.new(_('Job token permissions'),
     id: 'js-token-access',
     expanded: expanded) do |c|
-    - zones_link_url = help_page_path('ci/jobs/ci_job_token.md', anchor: 'gitlab-cicd-job-token-security')
-    - zones_link = link_to('', zones_link_url, target: '_blank', rel: 'noopener noreferrer')
     - c.with_description do
-      = safe_format(_("Control which groups and projects can use CI/CD job tokens to authenticate with this project. Learn more about %{link_start}job token security%{link_end}."), tag_pair(zones_link, :link_start, :link_end))
+      = _("Control which projects can use CI/CD job tokens to authenticate with this project.")
     - c.with_body do
       = render 'ci/token_access/index'
 
@@ -107,6 +104,6 @@
       expanded: expanded) do |c|
       - c.with_description do
         = _("Use secure files to store files used by your pipelines such as Android keystores, or Apple provisioning profiles and signing certificates.")
-        = link_to _('Learn more'), help_page_path('ci/secure_files/_index.md'), target: '_blank', rel: 'noopener noreferrer'
+        = link_to _('Learn more'), help_page_path('ci/secure_files/index.md'), target: '_blank', rel: 'noopener noreferrer'
       - c.with_body do
         #js-ci-secure-files{ data: { project_id: @project.id, admin: can?(current_user, :admin_secure_files, @project).to_s, file_size_limit: Ci::SecureFile::FILE_SIZE_LIMIT.to_mb } }

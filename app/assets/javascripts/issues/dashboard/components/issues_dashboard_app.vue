@@ -42,7 +42,6 @@ import {
   TOKEN_TITLE_TYPE,
   TOKEN_TITLE_CREATED,
   TOKEN_TITLE_CLOSED,
-  TOKEN_TITLE_SUBSCRIBED,
   TOKEN_TYPE_ASSIGNEE,
   TOKEN_TYPE_AUTHOR,
   TOKEN_TYPE_CONFIDENTIAL,
@@ -53,7 +52,6 @@ import {
   TOKEN_TYPE_TYPE,
   TOKEN_TYPE_CREATED,
   TOKEN_TYPE_CLOSED,
-  TOKEN_TYPE_SUBSCRIBED,
 } from '~/vue_shared/components/filtered_search_bar/constants';
 import IssuableList from '~/vue_shared/issuable/list/components/issuable_list_root.vue';
 import { DEFAULT_PAGE_SIZE, issuableListTabs } from '~/vue_shared/issuable/list/constants';
@@ -78,8 +76,6 @@ export default {
     IssuableList,
     IssueCardStatistics,
     IssueCardTimeInfo,
-    WorkItemStatusBadge: () =>
-      import('ee_component/work_items/components/shared/work_item_status_badge.vue'),
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -103,7 +99,6 @@ export default {
     'isPublicVisibilityRestricted',
     'isSignedIn',
     'rssPath',
-    'isStatusFeatureEnabledOnInstance',
   ],
   data() {
     const state = getParameterByName(PARAM_STATE);
@@ -299,26 +294,6 @@ export default {
           token: GlFilteredSearchToken,
           options: this.typeTokenOptions,
         },
-        {
-          type: TOKEN_TYPE_SUBSCRIBED,
-          title: TOKEN_TITLE_SUBSCRIBED,
-          icon: 'notifications',
-          token: GlFilteredSearchToken,
-          unique: true,
-          operators: OPERATORS_IS,
-          options: [
-            {
-              icon: 'notifications',
-              value: 'EXPLICITLY_SUBSCRIBED',
-              title: __('Explicitly subscribed'),
-            },
-            {
-              icon: 'notifications-off',
-              value: 'EXPLICITLY_UNSUBSCRIBED',
-              title: __('Explicitly unsubscribed'),
-            },
-          ],
-        },
       ];
 
       if (this.isSignedIn) {
@@ -504,9 +479,6 @@ export default {
           Sentry.captureException(error);
         });
     },
-    showStatusBadge(issuable) {
-      return issuable?.status && this.isStatusFeatureEnabledOnInstance;
-    },
   },
 };
 </script>
@@ -562,12 +534,6 @@ export default {
 
     <template #statistics="{ issuable = {} }">
       <issue-card-statistics :issue="issuable" />
-    </template>
-
-    <template #custom-status="{ issuable = {} }">
-      <div v-if="showStatusBadge(issuable)" class="gl-max-w-20">
-        <work-item-status-badge :item="issuable.status" />
-      </div>
     </template>
 
     <template #empty-state>

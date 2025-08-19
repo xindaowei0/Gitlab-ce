@@ -19,11 +19,11 @@ RSpec.describe SessionsController, feature_category: :system_access do
       end
 
       context 'and no auto_sign_in param is passed' do
-        it 'redirects to :omniauth_authorize_path through an intermediate template' do
+        it 'redirects to :omniauth_authorize_path' do
           get(:new)
 
-          expect(response).to render_template('devise/sessions/redirect_to_provider', layout: false)
-          expect(response).to have_gitlab_http_status(:ok)
+          expect(response).to have_gitlab_http_status(:found)
+          expect(response).to redirect_to('/saml')
         end
       end
 
@@ -114,42 +114,6 @@ RSpec.describe SessionsController, feature_category: :system_access do
             post(:create, params: { user: { login: user.username, password: ['aaaaaa', user.password] } })
           end.to raise_error(NoMethodError)
           expect(@request.env['warden']).not_to be_authenticated
-        end
-
-        context 'when parameter sanitization is applied' do
-          let(:password) { User.random_password }
-          let(:reset_password_token) { user.send_reset_password_instructions }
-
-          let(:malicious_user_hash) do
-            {
-              user: {
-                login: user.username,
-                password: password,
-                remember_me: '1',
-                reset_password_token: user.send_reset_password_instructions,
-                admin: true,
-                require_two_factor_authentication: false
-              }
-            }
-          end
-
-          let(:sanitized_params) { controller.send(:user_params) }
-
-          it 'returns a hash of only permitted scalar keys', :aggregate_failures do
-            put :create, params: malicious_user_hash
-
-            expect(sanitized_params.to_h).to include({
-              login: user.username,
-              password: password,
-              remember_me: '1'
-            })
-
-            expect(sanitized_params.to_h).not_to include({
-              reset_password_token: user.send_reset_password_instructions,
-              admin: true,
-              require_two_factor_authentication: false
-            })
-          end
         end
       end
 
@@ -245,33 +209,9 @@ RSpec.describe SessionsController, feature_category: :system_access do
           end
         end
 
-        context 'when password authentication is disabled for SSO users' do
-          let_it_be(:user) { create(:omniauth_user, password_automatically_set: false) }
-
-          before do
-            stub_application_setting(disable_password_authentication_for_users_with_sso_identities: true)
-          end
-
-          it 'does not authenticate the user' do
-            post(:create, params: { user: user_params })
-
-            expect(response).to have_gitlab_http_status(:ok)
-            expect(@request.env['warden']).not_to be_authenticated
-            expect(flash[:alert]).to include(I18n.t('devise.failure.invalid'))
-          end
-        end
-
-        it 'creates audit event records' do
+        it 'creates an audit log record' do
           expect { post(:create, params: { user: user_params }) }.to change { AuditEvent.count }.by(1)
-          .and change { AuditEvents::UserAuditEvent.count }.by(1)
-
-          audit_event = AuditEvent.last
-          expect(audit_event.details[:with]).to eq('standard')
-          expect(audit_event.details[:event_name]).to eq('authenticated_with_password')
-
-          user_audit_event = AuditEvents::UserAuditEvent.last
-          expect(user_audit_event.event_name).to eq('authenticated_with_password')
-          expect(user_audit_event.details[:with]).to eq('standard')
+          expect(AuditEvent.last.details[:with]).to eq('standard')
         end
 
         it 'creates an authentication event record' do
@@ -613,17 +553,9 @@ RSpec.describe SessionsController, feature_category: :system_access do
         end
       end
 
-      it 'creates audit event records' do
+      it "creates an audit log record" do
         expect { authenticate_2fa(login: user.username, otp_attempt: user.current_otp) }.to change { AuditEvent.count }.by(1)
-        .and change { AuditEvents::UserAuditEvent.count }.by(1)
-
-        audit_event = AuditEvent.last
-        expect(audit_event.details[:with]).to eq('two-factor')
-        expect(audit_event.details[:event_name]).to eq('authenticated_with_two_factor')
-
-        user_audit_event = AuditEvents::UserAuditEvent.last
-        expect(user_audit_event.event_name).to eq('authenticated_with_two_factor')
-        expect(user_audit_event.details[:with]).to eq('two-factor')
+        expect(AuditEvent.last.details[:with]).to eq("two-factor")
       end
 
       it "creates an authentication event record" do
@@ -677,19 +609,12 @@ RSpec.describe SessionsController, feature_category: :system_access do
         end
       end
 
-      it 'creates audit event records' do
+      it "creates an audit log record" do
         allow_any_instance_of(Webauthn::AuthenticateService).to receive(:execute).and_return(true)
 
-        expect { authenticate_2fa(login: user.username, device_response: "{}") }.to change { AuditEvent.count }.by(1)
-        .and change { AuditEvents::UserAuditEvent.count }.by(1)
-
-        audit_event = AuditEvent.last
-        expect(audit_event.details[:with]).to eq('two-factor-via-webauthn-device')
-        expect(audit_event.details[:event_name]).to eq('authenticated_with_webauthn')
-
-        user_audit_event = AuditEvents::UserAuditEvent.last
-        expect(user_audit_event.event_name).to eq('authenticated_with_webauthn')
-        expect(user_audit_event.details[:with]).to eq('two-factor-via-webauthn-device')
+        expect { authenticate_2fa(login: user.username, device_response: "{}") }.to(
+          change { AuditEvent.count }.by(1))
+        expect(AuditEvent.last.details[:with]).to eq("two-factor-via-webauthn-device")
       end
 
       it "creates an authentication event record" do
@@ -742,30 +667,6 @@ RSpec.describe SessionsController, feature_category: :system_access do
     end
   end
 
-  describe '#audit_event_name_for_authentication_method' do
-    let(:controller) { described_class.new }
-
-    it 'returns correct event name for standard authentication' do
-      expect(controller.send(:audit_event_name_for_authentication_method, AuthenticationEvent::STANDARD))
-        .to eq('authenticated_with_password')
-    end
-
-    it 'returns correct event name for two-factor authentication' do
-      expect(controller.send(:audit_event_name_for_authentication_method, AuthenticationEvent::TWO_FACTOR))
-        .to eq('authenticated_with_two_factor')
-    end
-
-    it 'returns correct event name for WebAuthn authentication' do
-      expect(controller.send(:audit_event_name_for_authentication_method, AuthenticationEvent::TWO_FACTOR_WEBAUTHN))
-        .to eq('authenticated_with_webauthn')
-    end
-
-    it 'returns correct event name for unknown authentication method' do
-      expect(controller.send(:audit_event_name_for_authentication_method, 'unknown'))
-        .to eq('authenticated_with_password')
-    end
-  end
-
   context 'when login fails' do
     before do
       @request.env["warden.options"] = { action:  'unauthenticated' }
@@ -801,20 +702,14 @@ RSpec.describe SessionsController, feature_category: :system_access do
         cookies[:test_cookie] = 'test-value'
         cookies.encrypted[:test_encrypted_cookie] = 'test-value'
         cookies.signed[:test_signed_cookie] = 'test-value'
-        cookies[:current_signin_tab] = 'preserved'
-        cookies[:preferred_language] = 'preserved'
       end
 
-      it 'preserve some cookies and clear the rest of cookies known by Rails' do
+      it 'clears all cookies known by Rails' do
         delete :destroy
 
         %w[test_cookie test_encrypted_cookie test_signed_cookie].each do |key|
           expect(response.cookies).to have_key(key)
           expect(response.cookies[key]).to be_nil
-        end
-
-        %w[current_signin_tab preferred_language].each do |key|
-          expect(response.cookies).not_to have_key(key)
         end
       end
 

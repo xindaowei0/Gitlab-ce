@@ -6,8 +6,6 @@ module QA
     module Project
       module WebIDE
         class VSCode < Page::Base
-          COMMIT_SUCCESS_MESSAGE = 'Your changes have been committed successfully.'
-
           view 'app/views/shared/_broadcast_message.html.haml' do
             element 'broadcast-notification-container'
             element 'close-button'
@@ -58,22 +56,6 @@ module QA
             find_element('input[type="file"]', visible: false).send_keys(file)
           end
 
-          def search_command_palette(text)
-            mod = page.driver.browser.capabilities.platform_name.include?("mac") ? :command : :control
-            send_keys([mod, :shift, 'p'])
-            within_vscode_editor do
-              enter_text_for_input(text)
-            end
-          end
-
-          def has_opened_file?(file_name)
-            within_vscode_editor do
-              within_element('.monaco-scrollable-element > .tabs-container') do
-                has_element?("div[data-resource-name='#{file_name}'][aria-selected='true']")
-              end
-            end
-          end
-
           def has_commit_pending_tab?(wait: Capybara.default_max_wait_time)
             has_element?('.scm-viewlet-label', wait: wait)
           end
@@ -102,7 +84,7 @@ module QA
           end
 
           def click_commit_button
-            click_element('div[aria-label^="Commit and push to"]')
+            click_element('div[aria-label="Commit and push to \'main\'"]')
           end
 
           def has_notification_box?
@@ -121,9 +103,9 @@ module QA
             has_element?('input[aria-label="input"]')
           end
 
-          def commit_shows_message?(expected_message)
+          def has_committed_successfully?
             within_vscode_editor do
-              has_text?(expected_message)
+              has_text?('Success! Your changes have been committed.')
             end
           end
 
@@ -169,7 +151,7 @@ module QA
             end
           end
 
-          # Used for stability
+          # Used for stability, due to feature_caching of vscode_web_ide
           # @param file_name [string] wait for file to be loaded (optional)
           def wait_for_ide_to_load(file_name = nil)
             page.driver.browser.switch_to.window(page.driver.browser.window_handles.last)
@@ -203,9 +185,9 @@ module QA
             Support::Waiter.wait_until { !has_text?("Loading GitLab Web IDE...", wait: 1) }
           end
 
-          def commit_and_push_to_existing_branch(file_name, message: COMMIT_SUCCESS_MESSAGE)
+          def commit_and_push_to_existing_branch(file_name)
             commit_toggle(file_name)
-            push_to_existing_branch(message: message)
+            push_to_existing_branch
             Support::Waiter.wait_until { !has_text?("Loading GitLab Web IDE...", wait: 1) }
           end
 
@@ -225,16 +207,11 @@ module QA
             end
           end
 
-          def commit_blocked_by_secret_detection(file_name)
-            commit_and_push_to_existing_branch(file_name,
-              message: 'The secret detection scan encountered one or more findings.')
-          end
-
-          def push_to_existing_branch(message: COMMIT_SUCCESS_MESSAGE)
+          def push_to_existing_branch
             within_vscode_editor do
               click_continue_with_existing_branch
             end
-            raise "failed to push_to_existing_branch" unless commit_shows_message?(message)
+            raise "failed to push_to_existing_branch" unless has_committed_successfully?
           end
 
           def push_to_new_branch
@@ -244,15 +221,12 @@ module QA
               # Typing enter to 'New branch name' popup to take the default branch name
               send_keys(:enter)
             end
-
-            return if commit_shows_message?(COMMIT_SUCCESS_MESSAGE)
-
-            raise "failed to push_to_new_branch"
+            raise "failed to push_to_new_branch" unless has_committed_successfully?
           end
 
           def create_merge_request
             within_vscode_editor do
-              within_element('.notification-toast-container:last-of-type') do
+              within_element('.notification-toast-container') do
                 click_monaco_button('Create MR')
               end
             end
@@ -262,48 +236,28 @@ module QA
             within_vscode_editor do
               # VSCode eagerly removes the input[type='file'] from click on Upload.
               # We need to execute a script on the iframe to stub out the iframes body.removeChild to add it back in.
-              page.execute_script(
-                <<~JAVASCRIPT
-                window.__gl_old_remove = HTMLInputElement.prototype.remove;
-                HTMLInputElement.prototype.remove = function(){};
-                JAVASCRIPT
-              )
+              page.execute_script("document.body.removeChild = function(){};")
 
-              begin
-                # under some conditions the page may not be fully loaded and the right click
-                # context menu can get closed prior to hitting 'upload' leading to failures
-                Support::Retrier.retry_until(retry_on_exception: true, message: "Uploading a file in vscode") do
-                  right_click_file_explorer
-                  click_upload_menu_item
-                  enter_file_input(file_path)
-                end
-              ensure
-                page.execute_script(
-                  <<~JAVASCRIPT
-                  HTMLInputElement.prototype.remove = window.__gl_old_remove;
-                  JAVASCRIPT
-                )
+              # under some conditions the page may not be fully loaded and the right click
+              # context menu can get closed prior to hitting 'upload' leading to failures
+              Support::Retrier.retry_until(retry_on_exception: true, message: "Uploading a file in vscode") do
+                right_click_file_explorer
+                click_upload_menu_item
+                enter_file_input(file_path)
               end
             end
           end
 
           def add_prompt_into_a_file(file_name, prompt_data, wait_for_code_suggestions: true)
-            add_text_to_a_file(file_name, prompt_data) do
-              wait_until_code_suggestions_enabled if wait_for_code_suggestions
-            end
-          end
-
-          def add_text_to_a_file(file_name, file_text)
             within_vscode_editor do
               open_file_from_explorer(file_name)
               click_inside_editor_frame
               within_file_editor do
-                yield if block_given?
-
+                wait_until_code_suggestions_enabled if wait_for_code_suggestions
                 send_keys(:enter, :enter)
 
-                # Send keys one at a time to simulate typing
-                file_text.each_char { |c| send_keys(c) }
+                # Send keys one at a time to allow suggestions request to be triggered
+                prompt_data.each_char { |c| send_keys(c) }
               end
             end
           end

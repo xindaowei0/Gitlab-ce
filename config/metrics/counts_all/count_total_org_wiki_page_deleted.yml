@@ -13,7 +13,10 @@ events:
   - name: delete_wiki_page
     filter:
       property: org
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate

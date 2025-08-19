@@ -15,8 +15,6 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
 
   specify { expect(described_class.interfaces).to include(Types::TodoableInterface) }
 
-  specify { expect(described_class.interfaces).to include(::Types::Projects::ProjectInterface) }
-
   it 'has the expected fields' do
     expected_fields = %w[
       user_permissions id full_path path name_with_namespace
@@ -38,19 +36,16 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
       incident_management_timeline_event incident_management_timeline_events
       container_expiration_policy service_desk_enabled service_desk_address
       issue_status_counts terraform_states alert_management_integrations
-      container_protection_repository_rules container_repositories container_repositories_count max_access_level
+      container_repositories container_repositories_count max_access_level
       pipeline_analytics squash_read_only sast_ci_configuration
       cluster_agent cluster_agents agent_configurations ci_access_authorized_agents user_access_authorized_agents
       ci_template timelogs merge_commit_template squash_commit_template work_item_types
       recent_issue_boards ci_config_path_or_default packages_cleanup_policy ci_variables
-      timelog_categories fork_targets forked_from branch_rules ci_config_variables pipeline_schedules languages
+      timelog_categories fork_targets branch_rules ci_config_variables pipeline_schedules languages
       incident_management_timeline_event_tags visible_forks inherited_ci_variables autocomplete_users
       ci_cd_settings detailed_import_status value_streams ml_models
       allows_multiple_merge_request_assignees allows_multiple_merge_request_reviewers is_forked
-      protectable_branches available_deploy_keys explore_catalog_path
-      container_protection_tag_rules pages_force_https pages_use_unique_domain ci_pipeline_creation_request
-      ci_pipeline_creation_inputs marked_for_deletion_on permanent_deletion_date
-      merge_request_title_regex merge_request_title_regex_description
+      protectable_branches available_deploy_keys ci_pipeline_creation
     ]
 
     expect(described_class).to include_graphql_fields(*expected_fields)
@@ -76,54 +71,11 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
 
     subject { GitlabSchema.execute(query, context: { current_user: user }).as_json }
 
-    before do
-      ::Current.organization = user.namespace.organization
-    end
-
     it 'returns valid projects count' do
       create(:project, namespace: user.namespace)
       create(:project, namespace: user.namespace)
 
       expect(subject.dig('data', 'projects', 'count')).to eq(2)
-    end
-  end
-
-  describe 'archived' do
-    let_it_be_with_reload(:parent_group) { create(:group) }
-    let_it_be_with_reload(:project) { create(:project, :public, namespace: parent_group) }
-
-    let(:project_full_path) { project.full_path }
-    let(:query) do
-      %(
-        query {
-          project(fullPath: "#{project_full_path}") {
-            archived
-          }
-        }
-      )
-    end
-
-    subject(:project_archived_result) do
-      result = GitlabSchema.execute(query).as_json
-      result.dig('data', 'project', 'archived')
-    end
-
-    where(:project_archived, :parent_archived, :expected_result) do
-      false | false | false
-      false | true  | true
-      true  | false | true
-      true  | true  | true
-    end
-
-    with_them do
-      before do
-        parent_group.update!(archived: parent_archived)
-        project.update!(archived: project_archived)
-      end
-
-      it 'returns expected archived result' do
-        expect(project_archived_result).to eq(expected_result)
-      end
     end
   end
 
@@ -346,12 +298,10 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
       let_it_be(:project) { create(:project_empty_repo) }
 
       it 'raises an error' do
-        expect(subject['errors'][0]['message']).to eq(
-          'You must <a target="_blank" rel="noopener noreferrer" ' \
-            'href="http://localhost/help/user/project/repository/_index.md#' \
-            'add-files-to-a-repository">add at least one file to the ' \
-            'repository</a> before using Security features.'
-        )
+        expect(subject['errors'][0]['message']).to eq('You must <a target="_blank" rel="noopener noreferrer" ' \
+                                                      'href="http://localhost/help/user/project/repository/index.md#' \
+                                                      'add-files-to-a-repository">add at least one file to the ' \
+                                                      'repository</a> before using Security features.')
       end
     end
   end
@@ -391,6 +341,7 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
         :target_branches,
         :state,
         :draft,
+        :approved,
         :labels,
         :label_name,
         :before,
@@ -513,13 +464,6 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
     it { is_expected.to have_graphql_type(Types::ContainerExpirationPolicyType) }
   end
 
-  describe 'container protection repository rules' do
-    subject { described_class.fields['containerProtectionRepositoryRules'] }
-
-    it { is_expected.to have_graphql_type(Types::ContainerRegistry::Protection::RuleType.connection_type) }
-    it { is_expected.to have_graphql_resolver(Resolvers::ProjectContainerRegistryProtectionRulesResolver) }
-  end
-
   describe 'packages cleanup policy field' do
     subject { described_class.fields['packagesCleanupPolicy'] }
 
@@ -550,7 +494,7 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
   end
 
   it_behaves_like 'a GraphQL type with labels' do
-    let(:labels_resolver_arguments) { [:search_term, :includeAncestorGroups, :searchIn, :title, :archived] }
+    let(:labels_resolver_arguments) { [:search_term, :includeAncestorGroups, :searchIn, :title] }
   end
 
   describe 'jira_imports' do
@@ -583,18 +527,14 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
     subject { described_class.fields['pipelineAnalytics'] }
 
     it { is_expected.to have_graphql_type(Types::Ci::AnalyticsType) }
-    it { is_expected.to have_graphql_resolver(Resolvers::Ci::PipelineAnalyticsResolver) }
+    it { is_expected.to have_graphql_resolver(Resolvers::Ci::ProjectPipelineAnalyticsResolver) }
   end
 
   describe 'jobs field' do
     subject { described_class.fields['jobs'] }
 
     it { is_expected.to have_graphql_type(Types::Ci::JobType.connection_type) }
-
-    it do
-      is_expected.to have_graphql_arguments(:statuses, :with_artifacts, :name, :sources,
-        :after, :before, :first, :last, :kind)
-    end
+    it { is_expected.to have_graphql_arguments(:statuses, :with_artifacts, :name, :after, :before, :first, :last) }
   end
 
   describe 'ci_template field' do
@@ -940,9 +880,8 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
       end
 
       it 'is present and correct' do
-        expect(branch_rules_data.count).to eq(2)
-        expect(branch_rules_data.first['name']).to eq('All branches')
-        expect(branch_rules_data.last['name']).to eq(name)
+        expect(branch_rules_data.count).to eq(1)
+        expect(branch_rules_data.first['name']).to eq(name)
       end
     end
 
@@ -1296,26 +1235,6 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
           expect(protectable_branches).to match_array(branch_names)
         end
       end
-
-      context 'without read_code permissions' do
-        before do
-          project.add_guest(current_user)
-        end
-
-        it 'returns an empty array' do
-          expect(protectable_branches).to be_nil
-        end
-      end
-
-      context 'with read_code permissions' do
-        before do
-          project.add_member(current_user, Gitlab::Access::REPORTER)
-        end
-
-        it 'returns all the branch names' do
-          expect(protectable_branches).to match_array(branch_names)
-        end
-      end
     end
   end
 
@@ -1398,294 +1317,6 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
         expect(organization_edit_path).to eq(
           "/-/organizations/#{organization.path}/projects/#{project.path_with_namespace}/edit"
         )
-      end
-    end
-  end
-
-  describe 'explore_catalog_path' do
-    let_it_be(:user) { create(:user) }
-    let(:query) do
-      %(
-        query {
-          project(fullPath: "#{project.full_path}") {
-            exploreCatalogPath
-          }
-        }
-      )
-    end
-
-    let(:response) { GitlabSchema.execute(query, context: { current_user: user }).as_json }
-
-    subject(:explore_catalog_path) { response.dig('data', 'project', 'exploreCatalogPath') }
-
-    context 'when project is not a catalog resource' do
-      let_it_be(:project) { create(:project, :public) }
-
-      it 'returns nil for explore_catalog_path' do
-        expect(explore_catalog_path).to be_nil
-      end
-    end
-
-    context 'when project is a catalog resource' do
-      let_it_be(:project) { create(:project, :public, :catalog_resource_with_components, create_tag: '1.0.0') }
-      let_it_be(:catalog_resource) { create(:ci_catalog_resource, project: project) }
-
-      it 'returns correct path for explore_catalog_path' do
-        expect(explore_catalog_path).to eq("/explore/catalog/#{project.path_with_namespace}")
-      end
-    end
-  end
-
-  describe 'pages_force_https' do
-    let_it_be(:current_user) { create(:user) }
-    let_it_be(:project) { create(:project, :repository) }
-    let(:query) do
-      %(
-        query {
-          project(fullPath: "#{project.full_path}") {
-            pagesForceHttps
-          }
-        }
-      )
-    end
-
-    let(:response) { GitlabSchema.execute(query, context: { current_user: current_user }).as_json }
-
-    subject(:result) { response.dig('data', 'project', 'pagesForceHttps') }
-
-    before do
-      project.add_maintainer(current_user)
-    end
-
-    context 'when the redirect from unsecured connections to HTTPS is disabled' do
-      it 'returns "false"' do
-        expect(result).to be false
-      end
-    end
-
-    context 'when the redirect from unsecured connections to HTTPS is enabled' do
-      it 'returns "true"' do
-        allow(Gitlab.config.pages).to receive(:external_https).and_return(true)
-
-        expect(result).to be true
-      end
-    end
-  end
-
-  describe 'pages_use_unique_domain' do
-    let_it_be(:current_user) { create(:user) }
-    let(:project) { create(:project, :repository, project_setting: project_settings) }
-    let(:query) do
-      %(
-        query {
-          project(fullPath: "#{project.full_path}") {
-            pagesUseUniqueDomain
-          }
-        }
-      )
-    end
-
-    let(:response) { GitlabSchema.execute(query, context: { current_user: current_user }).as_json }
-
-    subject(:result) { response.dig('data', 'project', 'pagesUseUniqueDomain') }
-
-    before do
-      project.add_maintainer(current_user)
-    end
-
-    context 'when the project pages site uses a unique subdomain' do
-      let(:project_settings) do
-        create(:project_setting, pages_unique_domain_enabled: true, pages_unique_domain: "test-unique-domain")
-      end
-
-      it 'returns "true"' do
-        expect(result).to be true
-      end
-    end
-
-    context 'when the project pages site does not use a unique subdomain' do
-      let(:project_settings) { create(:project_setting, pages_unique_domain_enabled: false) }
-
-      it 'returns "false"' do
-        expect(result).to be false
-      end
-    end
-  end
-
-  describe 'project adjourned deletion fields', time_travel_to: '2025-06-01', feature_category: :groups_and_projects do
-    let_it_be(:user) { create(:user) }
-    let_it_be(:project) { create(:project) }
-    let_it_be(:marked_for_deletion_at) { Time.new(2025, 5, 25) }
-    let_it_be(:pending_delete_group) do
-      create(:group_with_deletion_schedule, marked_for_deletion_on: marked_for_deletion_at, developers: user)
-    end
-
-    let_it_be(:project_being_deleted) do
-      create(:project, pending_delete: true, developers: user)
-    end
-
-    let_it_be(:pending_delete_project) { create(:project, marked_for_deletion_at: marked_for_deletion_at) }
-    let_it_be(:parent_pending_delete_project) { create(:project, group: pending_delete_group) }
-
-    let(:project_full_path) { pending_delete_project.full_path }
-
-    let(:query) do
-      %(
-        query {
-          project(fullPath: "#{project_full_path}") {
-            markedForDeletion
-            markedForDeletionOn
-            permanentDeletionDate
-            isSelfDeletionInProgress
-            isSelfDeletionScheduled
-          }
-        }
-      )
-    end
-
-    before do
-      pending_delete_project.add_developer(user)
-      project.add_developer(user)
-      stub_application_setting(deletion_adjourned_period: 7)
-    end
-
-    subject(:project_data) do
-      result = GitlabSchema.execute(query, context: { current_user: user }).as_json
-      {
-        marked_for_deletion: result.dig('data', 'project', 'markedForDeletion'),
-        marked_for_deletion_on: result.dig('data', 'project', 'markedForDeletionOn'),
-        permanent_deletion_date: result.dig('data', 'project', 'permanentDeletionDate'),
-        is_self_deletion_in_progress: result.dig('data', 'project', 'isSelfDeletionInProgress'),
-        is_self_deletion_scheduled: result.dig('data', 'project', 'isSelfDeletionScheduled')
-      }
-    end
-
-    it 'marked_for_deletion returns true' do
-      expect(project_data[:marked_for_deletion]).to be true
-    end
-
-    it 'marked_for_deletion_on returns correct date' do
-      marked_for_deletion_on_time = Time.zone.parse(project_data[:marked_for_deletion_on])
-
-      expect(marked_for_deletion_on_time).to eq(pending_delete_project.marked_for_deletion_at.iso8601)
-    end
-
-    it 'returns false for is_self_deletion_in_progress' do
-      expect(project_data[:is_self_deletion_in_progress]).to be false
-    end
-
-    context 'when project is scheduled for deletion' do
-      it 'returns date project will be permanently deleted for permanent_deletion_date' do
-        expect(project_data[:permanent_deletion_date])
-          .to eq(
-            ::Gitlab::CurrentSettings.deletion_adjourned_period.days.since(marked_for_deletion_at).strftime('%F')
-          )
-      end
-
-      it 'returns true for is_self_deletion_scheduled' do
-        expect(project_data[:is_self_deletion_scheduled]).to be true
-      end
-    end
-
-    context 'when parent is scheduled for deletion' do
-      let(:project_full_path) { parent_pending_delete_project.full_path }
-
-      it 'marked_for_deletion returns true' do
-        expect(project_data[:marked_for_deletion]).to be true
-      end
-
-      it 'returns false for is_self_deletion_scheduled' do
-        expect(project_data[:is_self_deletion_scheduled]).to be false
-      end
-    end
-
-    context 'when project is not scheduled for deletion' do
-      let(:project_full_path) { project.full_path }
-
-      it 'marked_for_deletion returns false' do
-        expect(project_data[:marked_for_deletion]).to be false
-      end
-
-      it 'returns false for is_self_deletion_scheduled' do
-        expect(project_data[:is_self_deletion_scheduled]).to be false
-      end
-
-      it 'returns theoretical date project will be permanently deleted for permanent_deletion_date' do
-        expect(project_data[:permanent_deletion_date])
-          .to eq(::Gitlab::CurrentSettings.deletion_adjourned_period.days.since(Date.current).strftime('%F'))
-      end
-    end
-
-    context 'when project is being deleted' do
-      let(:project_full_path) { project_being_deleted.full_path }
-
-      it 'returns true for is_self_deletion_in_progress' do
-        expect(project_data[:is_self_deletion_in_progress]).to be true
-      end
-    end
-  end
-
-  describe 'container_protection_tag_rules', unless: Gitlab.ee? do
-    let_it_be(:project) { create(:project) }
-    let_it_be(:user) { create(:user) }
-
-    let(:query) do
-      %(
-        query {
-          project(fullPath: "#{project.full_path}") {
-            containerProtectionTagRules {
-              nodes {
-                id
-                tagNamePattern
-                minimumAccessLevelForPush
-                minimumAccessLevelForDelete
-              }
-            }
-          }
-        }
-      )
-    end
-
-    before_all do
-      create(:container_registry_protection_tag_rule,
-        project: project,
-        minimum_access_level_for_push: Gitlab::Access::MAINTAINER,
-        minimum_access_level_for_delete: Gitlab::Access::OWNER,
-        tag_name_pattern: 'mutable'
-      )
-    end
-
-    subject do
-      GitlabSchema.execute(query, context: { current_user: user })
-        .as_json.dig('data', 'project', 'containerProtectionTagRules', 'nodes')
-    end
-
-    before do
-      project.add_maintainer(user)
-    end
-
-    it do
-      is_expected.to have_attributes(size: 1).and contain_exactly(
-        a_hash_including(
-          'tagNamePattern' => 'mutable',
-          'minimumAccessLevelForPush' => 'MAINTAINER',
-          'minimumAccessLevelForDelete' => 'OWNER'
-        )
-      )
-    end
-  end
-
-  describe '.authorization_scopes' do
-    it 'includes :ai_workflows' do
-      expect(described_class.authorization_scopes).to include(:ai_workflows)
-    end
-  end
-
-  describe 'fields with :ai_workflows scope' do
-    %w[id fullPath workItems languages statisticsDetailsPaths].each do |field_name|
-      it "includes :ai_workflows scope for the #{field_name} field" do
-        field = described_class.fields[field_name]
-        expect(field.instance_variable_get(:@scopes)).to include(:ai_workflows)
       end
     end
   end

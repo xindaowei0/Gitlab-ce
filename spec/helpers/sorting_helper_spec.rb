@@ -65,42 +65,13 @@ RSpec.describe SortingHelper, feature_category: :shared do
   end
 
   describe '#admin_users_sort_options' do
-    it 'returns hrefs with expected querystring values' do
-      options = admin_users_sort_options(filter: 'admins', admin_role_id: '123', search_query: 'search', invalid: 'parameter')
+    it 'returns correct link attributes in array' do
+      options = admin_users_sort_options(filter: 'filter', search_query: 'search')
 
+      expect(options[0][:href]).to include('filter')
+      expect(options[0][:href]).to include('search')
       options.each do |option|
-        href = option[:href]
-
-        expect(href).to include('filter=admins')
-        expect(href).to include('admin_role_id=123')
-        expect(href).to include('search_query=search')
-        expect(href).to include("sort=#{option[:value]}")
-        expect(href).not_to include('invalid')
-      end
-    end
-
-    context 'when querystring params only has filter' do
-      it 'returns hrefs with filter and sort' do
-        options = admin_users_sort_options(filter: 'admins')
-
-        options.each do |option|
-          href = option[:href]
-
-          expect(href).to include('filter=admins')
-          expect(href).to include("sort=#{option[:value]}")
-          expect(href).not_to include('admin_role_id')
-          expect(href).not_to include('search_query')
-        end
-      end
-    end
-
-    context 'when querystring params is empty' do
-      it 'returns hrefs with only sort querystring' do
-        options = admin_users_sort_options({})
-
-        options.each do |option|
-          expect(option[:href]).to end_with("?sort=#{option[:value]}")
-        end
+        expect(option[:href]).to include(option[:value])
       end
     end
   end
@@ -168,6 +139,23 @@ RSpec.describe SortingHelper, feature_category: :shared do
 
         expect(projects_sort_options_hash).to eq(admin_options)
       end
+    end
+  end
+
+  describe '#groups_sort_options_hash' do
+    let(:expected_options) do
+      {
+        sort_value_name => sort_title_name,
+        sort_value_name_desc => sort_title_name_desc,
+        sort_value_recently_created => sort_title_recently_created,
+        sort_value_oldest_created => sort_title_oldest_created,
+        sort_value_latest_activity => sort_title_recently_updated,
+        sort_value_oldest_activity => sort_title_oldest_updated
+      }
+    end
+
+    it 'returns a hash of available sorting options for the groups' do
+      expect(groups_sort_options_hash).to eq(expected_options)
     end
   end
 

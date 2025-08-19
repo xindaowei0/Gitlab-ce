@@ -43,6 +43,10 @@ export default {
       type: String,
       required: true,
     },
+    boardId: {
+      type: String,
+      required: true,
+    },
     list: {
       type: Object,
       required: false,
@@ -170,8 +174,6 @@ export default {
         <board-settings-sidebar-wip-limit
           v-if="isWipLimitsOn"
           :max-issue-count="activeList.maxIssueCount"
-          :max-issue-weight="activeList.maxIssueWeight"
-          :current-limit-metric="list.limitMetric"
           :active-list-id="activeListId"
         />
       </template>

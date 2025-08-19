@@ -6,7 +6,6 @@ module Gitlab
       module PullRequests
         class ReviewImporter
           include ::Gitlab::Import::MergeRequestHelpers
-          include ::Import::PlaceholderReferences::Pusher
 
           # review - An instance of `Gitlab::GithubImport::Representation::PullRequestReview`
           # project - An instance of `Project`
@@ -16,7 +15,6 @@ module Gitlab
             @project = project
             @client = client
             @merge_request = project.merge_requests.find_by_iid(review.merge_request_iid)
-            @user_finder = GithubImport::UserFinder.new(project, client)
           end
 
           def execute(options = {})
@@ -31,15 +29,13 @@ module Gitlab
               add_approval!(gitlab_user_id)
               add_reviewer!(gitlab_user_id) if options[:add_reviewer]
             else
-              # TODO this method and this if/else can be removed when `github_user_mapping` flag is removed
-              # because there will always be a gitlab_user_id when using placeholder users.
               add_complementary_review_note!(project.creator_id)
             end
           end
 
           private
 
-          attr_reader :review, :merge_request, :project, :client, :user_finder
+          attr_reader :review, :merge_request, :project, :client
 
           def add_review_note!(author_id)
             return if review.note.empty?
@@ -52,9 +48,7 @@ module Gitlab
 
             note_body = MarkdownText.format(
               review_note_content,
-              review.author,
-              project: project,
-              client: client
+              review.author
             )
 
             add_note!(author_id, note_body)
@@ -74,8 +68,6 @@ module Gitlab
             note = Note.new(note_attributes(author_id, note))
 
             note.save!
-
-            push_reference(project, note, :author_id, review.author&.id)
           end
 
           def note_attributes(author_id, note, extra = {})
@@ -96,20 +88,11 @@ module Gitlab
           def add_approval!(user_id)
             return unless review.review_type == 'APPROVED'
 
-            approval, approval_system_note = create_approval!(project.id, merge_request.id, user_id, submitted_at)
-
-            return unless approval
-
-            push_reference(project, approval, :user_id, review.author&.id)
-            push_reference(project, approval_system_note, :author_id, review.author&.id)
+            create_approval!(project.id, merge_request.id, user_id, submitted_at)
           end
 
           def add_reviewer!(user_id)
-            reviewer = create_reviewer!(merge_request.id, user_id, submitted_at)
-
-            return unless reviewer
-
-            push_reference(project, reviewer, :user_id, review.author&.id)
+            create_reviewer!(merge_request.id, user_id, submitted_at)
           end
 
           def submitted_at

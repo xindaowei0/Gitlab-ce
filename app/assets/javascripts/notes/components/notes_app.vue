@@ -1,17 +1,17 @@
 <script>
-import { mapState, mapActions } from 'pinia';
+// eslint-disable-next-line no-restricted-imports
+import { mapGetters, mapActions } from 'vuex';
 import { v4 as uuidv4 } from 'uuid';
-import DuoCodeReviewSystemNote from 'ee_component/vue_shared/components/notes/duo_code_review_system_note.vue';
 import { InternalEvents } from '~/tracking';
-import { convertToGraphQLId, getIdFromGraphQLId } from '~/graphql_shared/utils';
-import { TYPENAME_NOTE } from '~/graphql_shared/constants';
-import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { getDraft, getAutoSaveKeyFromDiscussion } from '~/lib/utils/autosave';
 import highlightCurrentUser from '~/behaviors/markdown/highlight_current_user';
 import { scrollToTargetOnResize } from '~/lib/utils/resize_observer';
 import TimelineEntryItem from '~/vue_shared/components/notes/timeline_entry_item.vue';
+import OrderedLayout from '~/vue_shared/components/ordered_layout.vue';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import DraftNote from '~/batch_comments/components/draft_note.vue';
 import { getLocationHash } from '~/lib/utils/url_utility';
+import NotePreview from '~/notes/components/note_preview.vue';
 import PlaceholderNote from '~/vue_shared/components/notes/placeholder_note.vue';
 import PlaceholderSystemNote from '~/vue_shared/components/notes/placeholder_system_note.vue';
 import SkeletonLoadingContainer from '~/vue_shared/components/notes/skeleton_note.vue';
@@ -19,21 +19,19 @@ import SystemNote from '~/vue_shared/components/notes/system_note.vue';
 import { Mousetrap } from '~/lib/mousetrap';
 import { ISSUABLE_COMMENT_OR_REPLY, keysFor } from '~/behaviors/shortcuts/keybindings';
 import { CopyAsGFM } from '~/behaviors/markdown/copy_as_gfm';
-import { useNotes } from '~/notes/store/legacy_notes';
 import * as constants from '../constants';
 import eventHub from '../event_hub';
-import noteQuery from '../graphql/note.query.graphql';
 import CommentForm from './comment_form.vue';
 import DiscussionFilterNote from './discussion_filter_note.vue';
 import NoteableDiscussion from './noteable_discussion.vue';
 import NoteableNote from './noteable_note.vue';
-import OrderedLayout from './ordered_layout.vue';
 import SidebarSubscription from './sidebar_subscription.vue';
 import NotesActivityHeader from './notes_activity_header.vue';
 
 export default {
   name: 'NotesApp',
   components: {
+    NotePreview,
     NotesActivityHeader,
     NoteableNote,
     NoteableDiscussion,
@@ -48,9 +46,8 @@ export default {
     DraftNote,
     TimelineEntryItem,
     AiSummary: () => import('ee_component/notes/components/ai_summary.vue'),
-    DuoCodeReviewSystemNote,
   },
-  mixins: [InternalEvents.mixin()],
+  mixins: [glFeatureFlagsMixin(), InternalEvents.mixin()],
   provide() {
     return {
       summarizeClientSubscriptionId: uuidv4(),
@@ -91,62 +88,12 @@ export default {
       renderSkeleton: !this.shouldShow,
       aiLoading: null,
       isInitialEventTriggered: false,
-      previewNote: null,
     };
   },
-  apollo: {
-    previewNote: {
-      skip() {
-        const notCommentId = Boolean(this.previewNoteId?.match(/([a-f0-9]{40})/));
-        return !this.previewNoteId || notCommentId;
-      },
-      query: noteQuery,
-      variables() {
-        return {
-          id: convertToGraphQLId(TYPENAME_NOTE, this.previewNoteId),
-        };
-      },
-      update(data) {
-        if (!data?.note?.discussion) return null;
-        return {
-          id: `${getIdFromGraphQLId(data.note.discussion.id)}`,
-          expanded: true,
-          notes: data.note.discussion.notes.nodes.map((note) => ({
-            ...note,
-            id: `${getIdFromGraphQLId(note.id)}`,
-            author: {
-              ...note.author,
-              id: getIdFromGraphQLId(note.author.id),
-            },
-            award_emoji: note.award_emoji.nodes.map((emoji) => ({
-              ...emoji,
-              id: getIdFromGraphQLId(emoji.id),
-              user: {
-                ...emoji.user,
-                id: getIdFromGraphQLId(emoji.user.id),
-              },
-            })),
-            current_user: {
-              can_award_emoji: note.userPermissions.awardEmoji,
-              can_edit: note.userPermissions.adminNote,
-              can_resolve_discussions: data.note.discussion.userPermissions.resolveNote,
-            },
-            last_edited_by: {
-              ...note.last_edited_by,
-              id: getIdFromGraphQLId(note.last_edited_by?.id),
-            },
-            toggle_award_path: '',
-          })),
-        };
-      },
-      error(error) {
-        Sentry.captureException(error);
-      },
-    },
-  },
   computed: {
-    ...mapState(useNotes, [
+    ...mapGetters([
       'isNotesFetched',
+      'discussions',
       'convertedDisscussionIds',
       'getNotesDataByProp',
       'isLoading',
@@ -158,21 +105,14 @@ export default {
       'timelineEnabled',
       'targetNoteHash',
     ]),
-    ...mapState(useNotes, { discussions: 'filteredDiscussions' }),
     sortDirDesc() {
       return this.sortDirection === constants.DESC;
     },
     noteableType() {
-      if (this.noteableData.type?.toUpperCase() === constants.INCIDENT_NOTEABLE_TYPE) {
-        return (
-          this.noteableData.type.charAt(0).toUpperCase() +
-          this.noteableData.type.slice(1).toLowerCase()
-        );
-      }
       return this.noteableData.noteableType;
     },
     previewNoteId() {
-      if (!this.isLoading || !this.targetNoteHash?.startsWith('note_')) return null;
+      if (!this.isLoading || !this.targetNoteHash) return null;
       return this.targetNoteHash.replace('note_', '');
     },
     allDiscussions() {
@@ -186,12 +126,17 @@ export default {
         });
 
         if (
-          this.previewNote &&
+          this.previewNoteId &&
           !this.discussions.find((d) => d.notes[0].id === this.previewNoteId)
         ) {
-          skeletonNotes.splice(prerenderedNotesCount / 2, 0, this.previewNote);
+          const previewNote = {
+            id: this.previewNoteId,
+            isPreviewNote: true,
+          };
+          skeletonNotes.splice(prerenderedNotesCount / 2, 0, previewNote);
         }
       }
+
       if (this.sortDirDesc) {
         return skeletonNotes.concat(this.discussions);
       }
@@ -230,7 +175,6 @@ export default {
         if (!isReady) return;
         this.$nextTick(() => {
           window.mrTabs?.eventHub.$emit('NotesAppReady');
-          this.cleanup?.();
         });
       },
       immediate: true,
@@ -239,7 +183,10 @@ export default {
   mounted() {
     const { parentElement } = this.$el;
     if (parentElement && parentElement.classList.contains('js-vue-notes-event')) {
-      parentElement.addEventListener('toggleAward', this.handleAward);
+      parentElement.addEventListener('toggleAward', (event) => {
+        const { awardName, noteId } = event.detail;
+        this.toggleAward({ awardName, noteId });
+      });
     }
 
     eventHub.$on('noteFormAddToReview', this.handleReviewTracking);
@@ -248,11 +195,11 @@ export default {
     window.addEventListener('hashchange', this.handleHashChanged);
 
     if (this.targetNoteHash && this.targetNoteHash.startsWith('note_')) {
-      this.cleanup = scrollToTargetOnResize();
+      scrollToTargetOnResize();
     }
 
     eventHub.$on('notesApp.updateIssuableConfidentiality', this.setConfidentiality);
-    Mousetrap.bind(keysFor(ISSUABLE_COMMENT_OR_REPLY), (e) => this.quoteReply(e));
+    Mousetrap.bind(keysFor(ISSUABLE_COMMENT_OR_REPLY), this.quoteReply);
   },
   updated() {
     this.$nextTick(() => {
@@ -265,13 +212,9 @@ export default {
     eventHub.$off('noteFormStartReview', this.handleReviewTracking);
     eventHub.$off('noteFormAddToReview', this.handleReviewTracking);
     Mousetrap.unbind(keysFor(ISSUABLE_COMMENT_OR_REPLY), this.quoteReply);
-    const { parentElement } = this.$el;
-    if (parentElement && parentElement.classList.contains('js-vue-notes-event')) {
-      parentElement.removeEventListener('toggleAward', this.handleAward);
-    }
   },
   methods: {
-    ...mapActions(useNotes, [
+    ...mapActions([
       'toggleAward',
       'setLastFetchedAt',
       'setTargetNoteHash',
@@ -282,10 +225,6 @@ export default {
       'setConfidentiality',
       'fetchNotes',
     ]),
-    handleAward(event) {
-      const { awardName, noteId } = event.detail;
-      this.toggleAward({ awardName, noteId });
-    },
     getDiscussionInSelection() {
       const selection = window.getSelection();
       if (selection.rangeCount <= 0) return null;
@@ -294,15 +233,9 @@ export default {
       const node = el.nodeType === Node.TEXT_NODE ? el.parentNode : el;
       return node.closest('.js-noteable-discussion');
     },
-    async quoteReply(e) {
+    async quoteReply() {
       const discussionEl = this.getDiscussionInSelection();
       const text = await CopyAsGFM.selectionToGfm();
-
-      // Prevent 'r' being written.
-      if (e && typeof e.preventDefault === 'function') {
-        e.preventDefault();
-      }
-
       if (!discussionEl) {
         this.replyInMainEditor(text);
       } else {
@@ -335,7 +268,7 @@ export default {
       const noteId = (hash && hash.startsWith('note_') && hash.replace(/^note_/, '')) ?? null;
 
       if (noteId) {
-        const discussion = this.discussions.find((d) => d.notes?.some(({ id }) => id === noteId));
+        const discussion = this.discussions.find((d) => d.notes.some(({ id }) => id === noteId));
 
         if (discussion) {
           this.expandDiscussion({ discussionId: discussion.id });
@@ -344,10 +277,10 @@ export default {
 
       return noteId;
     },
-    async startReplying(discussionId) {
-      this.convertToDiscussion(discussionId);
-      await this.$nextTick();
-      eventHub.$emit('startReplying', discussionId);
+    startReplying(discussionId) {
+      return this.convertToDiscussion(discussionId)
+        .then(this.$nextTick)
+        .then(() => eventHub.$emit('startReplying', discussionId));
     },
     setAiLoading(loading) {
       this.aiLoading = loading;
@@ -366,9 +299,6 @@ export default {
       const autoSaveKey = getAutoSaveKeyFromDiscussion(discussion);
       return Boolean(getDraft(autoSaveKey));
     },
-    isDuoCodeReviewBotAuthor(discussion) {
-      return discussion.notes[0].author?.user_type === 'duo_code_review_bot';
-    },
   },
   systemNote: constants.SYSTEM_NOTE,
 };
@@ -381,7 +311,6 @@ export default {
       :notes-filters="notesFilters"
       :notes-filter-value="notesFilterValue"
       :ai-loading="aiLoading"
-      :noteable-type="noteableType"
       @set-ai-loading="setAiLoading"
     />
     <ai-summary v-if="aiLoading !== null" :ai-loading="aiLoading" @set-ai-loading="setAiLoading" />
@@ -402,6 +331,13 @@ export default {
               :key="discussion.id"
               class="note-skeleton"
             />
+            <timeline-entry-item
+              v-else-if="discussion.isPreviewNote"
+              :key="discussion.id"
+              class="target note note-wrapper note-comment"
+            >
+              <note-preview :note-id="previewNoteId" />
+            </timeline-entry-item>
             <timeline-entry-item v-else-if="discussion.isDraft" :key="discussion.id">
               <draft-note :draft="discussion" />
             </timeline-entry-item>
@@ -414,14 +350,11 @@ export default {
               <placeholder-note v-else :key="discussion.id" :note="discussion.notes[0]" />
             </template>
             <template v-else-if="discussionIsIndividualNoteAndNotConverted(discussion)">
-              <template v-if="discussion.notes[0].system">
-                <duo-code-review-system-note
-                  v-if="isDuoCodeReviewBotAuthor(discussion)"
-                  :key="discussion.id"
-                  :note="discussion.notes[0]"
-                />
-                <system-note v-else :key="discussion.id" :note="discussion.notes[0]" />
-              </template>
+              <system-note
+                v-if="discussion.notes[0].system"
+                :key="discussion.id"
+                :note="discussion.notes[0]"
+              />
               <noteable-note
                 v-else
                 :key="discussion.id"

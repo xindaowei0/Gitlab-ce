@@ -44,18 +44,13 @@ class PreMergeChecks
   def execute
     check_required_ids!
 
-    # Find the first non merge-train pipeline in project with id `project_id`
+    # Find the first non merge-train pipeline
     latest_pipeline_id = api_client.merge_request_pipelines(project_id, merge_request_iid).auto_paginate do |pipeline|
       next if pipeline.ref.match?(MERGE_TRAIN_REF_REGEX)
-      # We ensure we are comparing strings (not integers and strings)
-      next if pipeline.project_id.to_s != project_id.to_s
 
       break pipeline.id
     end
-
-    unless latest_pipeline_id
-      fail_check!("Expected to have a latest pipeline that ran in project ##{project_id} but got none!")
-    end
+    fail_check!("Expected to have a latest pipeline but got none!") unless latest_pipeline_id
 
     latest_pipeline = api_client.pipeline(project_id, latest_pipeline_id)
 
@@ -128,21 +123,19 @@ class PreMergeChecks
   end
 
   def check_pipeline_identifier!(pipeline)
-    if pipeline.name.match?(TIER_IDENTIFIER_REGEX) && !pipeline.name.include?(REQUIRED_TIER_IDENTIFIER) # rubocop:disable Rails/NegateInclude -- Not executed in Rails context
-      fail_check! <<~MSG
+    if pipeline.name.match?(TIER_IDENTIFIER_REGEX)
+      fail_check! <<~MSG unless pipeline.name.include?(REQUIRED_TIER_IDENTIFIER)
         Expected latest pipeline (#{pipeline.web_url}) to be a tier-3 pipeline! Pipeline name was "#{pipeline.name}".
 
         Please ensure the MR has all the required approvals, start a new pipeline and put the MR back on the Merge Train.
       MSG
+    elsif pipeline.name.include?(PREDICTIVE_PIPELINE_IDENTIFIER)
+      fail_check! <<~MSG
+        Expected latest pipeline (#{pipeline.web_url}) not to be a predictive pipeline! Pipeline name was "#{pipeline.name}".
+
+        Please ensure the MR has all the required approvals, start a new pipeline and put the MR back on the Merge Train.
+      MSG
     end
-
-    return unless pipeline.name.include?(PREDICTIVE_PIPELINE_IDENTIFIER)
-
-    fail_check! <<~MSG
-      Expected latest pipeline (#{pipeline.web_url}) not to be a predictive pipeline! Pipeline name was "#{pipeline.name}".
-
-      Please ensure the MR has all the required approvals, start a new pipeline and put the MR back on the Merge Train.
-    MSG
   end
 
   def target_branch_is_stable_branch?

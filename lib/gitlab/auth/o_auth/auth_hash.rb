@@ -47,22 +47,9 @@ module Gitlab
           end
         end
 
-        def organization
-          get_info(:organization)
-        end
-
-        def job_title
-          get_info(:job_title)
-        end
-
         def has_attribute?(attribute)
-          case attribute
-          when :location
+          if attribute == :location
             get_info(:address).present?
-          when :organization
-            get_info(:organization).present?
-          when :job_title
-            get_info(:job_title).present?
           else
             get_info(attribute).present?
           end
@@ -152,6 +139,7 @@ module Gitlab
         # 254 characters. Do not allow longer emails to be passed in
         # because unicode normalization can be intensive.
         def valid_email_username_length?(email_or_username)
+          return true unless Feature.enabled?(:omniauth_validate_email_length, :instance)
           return true if email_or_username.length <= 254
 
           errors[:identity_provider_email] = _("must be 254 characters or less.")

@@ -9,8 +9,7 @@ module Gitlab
         include ::Gitlab::Database::MigrationHelpers::LooseForeignKeyHelpers
 
         ALLOWED_TABLES = %w[group_audit_events project_audit_events instance_audit_events user_audit_events
-          audit_events web_hook_logs merge_request_diff_files merge_request_diff_commits
-          ci_runners ci_runner_machines uploads sent_notifications].freeze
+          audit_events web_hook_logs merge_request_diff_files merge_request_diff_commits].freeze
 
         ERROR_SCOPE = 'table partitioning'
 
@@ -154,8 +153,7 @@ module Gitlab
         #
         def partition_table_by_list(
           table_name, column_name,
-          primary_key:, partition_mappings: nil, partition_name_format: nil,
-          create_partitioned_table_fn: nil, sync_trigger: true
+          primary_key:, partition_mappings: nil, partition_name_format: nil, create_partitioned_table_fn: nil
         )
           Gitlab::Database::QueryAnalyzers::RestrictAllowedSchemas.require_ddl_mode!
 
@@ -192,7 +190,7 @@ module Gitlab
             create_list_partitioned_copy(
               table_name, partitioned_table_name, partition_column, primary_key_objects, create_partitioned_table_fn)
             create_list_partitions(partitioned_table_name, partition_mappings, partition_name_format)
-            create_trigger_to_sync_tables(table_name, partitioned_table_name, current_primary_key) if sync_trigger
+            create_trigger_to_sync_tables(table_name, partitioned_table_name, current_primary_key)
           end
         end
 
@@ -222,7 +220,7 @@ module Gitlab
         #
         #   enqueue_partitioning_data_migration :audit_events
         #
-        def enqueue_partitioning_data_migration(table_name, migration = MIGRATION)
+        def enqueue_partitioning_data_migration(table_name)
           assert_table_is_allowed(table_name)
 
           assert_not_in_transaction_block(scope: ERROR_SCOPE)
@@ -231,7 +229,7 @@ module Gitlab
           primary_key = connection.primary_key(table_name)
 
           queue_batched_background_migration(
-            migration,
+            MIGRATION,
             table_name,
             primary_key,
             partitioned_table_name,
@@ -250,13 +248,13 @@ module Gitlab
         #
         #   cleanup_partitioning_data_migration :audit_events
         #
-        def cleanup_partitioning_data_migration(table_name, migration = MIGRATION)
+        def cleanup_partitioning_data_migration(table_name)
           assert_table_is_allowed(table_name)
 
           partitioned_table_name = make_partitioned_table_name(table_name)
           primary_key = connection.primary_key(table_name)
 
-          delete_batched_background_migration(migration, table_name, primary_key, [partitioned_table_name])
+          delete_batched_background_migration(MIGRATION, table_name, primary_key, [partitioned_table_name])
         end
 
         def create_hash_partitions(table_name, number_of_partitions)
@@ -378,10 +376,6 @@ module Gitlab
           create_comment('FUNCTION', function_name, "Partitioning migration: table sync for #{source_table_name} table")
 
           create_sync_trigger(source_table_name, trigger_name, function_name)
-        end
-
-        def drop_trigger_to_sync_tables(source_table_name)
-          drop_sync_trigger(source_table_name)
         end
 
         def prepare_constraint_for_list_partitioning(table_name:, partitioning_column:, parent_table_name:, initial_partitioning_value:, async: false)
@@ -521,7 +515,7 @@ module Gitlab
               CREATE TABLE #{partitioned_table_name} (
                 LIKE #{source_table_name} INCLUDING ALL EXCLUDING INDEXES,
                 #{tmp_column_name} #{partition_column.sql_type} NOT NULL,
-                PRIMARY KEY (#{[primary_key, tmp_column_name].join(', ')})
+                PRIMARY KEY (#{[primary_key, tmp_column_name].join(", ")})
               ) PARTITION BY RANGE (#{tmp_column_name})
             SQL
 

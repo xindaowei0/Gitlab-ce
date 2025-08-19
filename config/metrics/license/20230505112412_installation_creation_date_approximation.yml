@@ -11,7 +11,10 @@ data_source: database
 data_category: operational
 instrumentation_class: InstallationCreationDateApproximationMetric
 performance_indicator_type: []
-tiers:
-- free
-- premium
-- ultimate
+distribution:
+  - ce
+  - ee
+tier:
+  - free
+  - premium
+  - ultimate

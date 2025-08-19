@@ -1,7 +1,6 @@
 import Vue from 'vue';
 import { GlToast } from '@gitlab/ui';
 import { apolloProvider } from '~/graphql_shared/issuable_client';
-import { parseBoolean } from '~/lib/utils/common_utils';
 import WorkItemLinks from './work_item_links.vue';
 
 Vue.use(GlToast);
@@ -25,8 +24,6 @@ export default function initWorkItemLinks() {
     wiIssuesListPath,
     wiLabelsManagePath,
     wiReportAbusePath,
-    wiNewTrialPath,
-    hasLinkedItemsEpicsFeature,
   } = workItemLinksRoot.dataset;
 
   return new Vue({
@@ -46,8 +43,6 @@ export default function initWorkItemLinks() {
       issuesListPath: wiIssuesListPath,
       labelsManagePath: wiLabelsManagePath,
       reportAbusePath: wiReportAbusePath,
-      planTrialPath: wiNewTrialPath,
-      hasLinkedItemsEpicsFeature: parseBoolean(hasLinkedItemsEpicsFeature),
     },
     render: (createElement) =>
       createElement(WorkItemLinks, {

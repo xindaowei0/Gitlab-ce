@@ -2,11 +2,13 @@ import getStateKey from 'ee_else_ce/vue_merge_request_widget/stores/get_state_ke
 import { STATUS_CLOSED, STATUS_MERGED, STATUS_OPEN } from '~/issues/constants';
 import { formatDate, getTimeago, newDate, timeagoLanguageCode } from '~/lib/utils/datetime_utility';
 import { machine } from '~/lib/utils/finite_state_machine';
+import { badgeState } from '~/merge_requests/components/merge_request_header.vue';
 import { cleanLeadingSeparator } from '~/lib/utils/url_utility';
-import { badgeState } from '~/merge_requests/badge_state';
 import {
+  MTWPS_MERGE_STRATEGY,
   MT_MERGE_STRATEGY,
   MWCP_MERGE_STRATEGY,
+  MWPS_MERGE_STRATEGY,
   MTWCP_MERGE_STRATEGY,
   STATE_MACHINE,
   stateToTransitionMap,
@@ -204,7 +206,6 @@ export default class MergeRequestStore {
     this.hasMergeableDiscussionsState = mergeRequest.mergeableDiscussionsState === false;
     this.mergeError = mergeRequest.mergeError;
     this.mergeStatus = mergeRequest.mergeStatus;
-    this.mergeAfter = mergeRequest.mergeAfter;
     this.isPipelineFailed = this.ciStatus === 'failed' || this.ciStatus === 'canceled';
     this.isSHAMismatch = this.sha !== mergeRequest.diffHeadSha;
     this.shouldBeRebased = mergeRequest.shouldBeRebased;
@@ -288,11 +289,10 @@ export default class MergeRequestStore {
     this.sourceProjectDefaultUrl = data.source_project_default_url;
     this.userCalloutsPath = data.user_callouts_path;
     this.suggestPipelineFeatureId = data.suggest_pipeline_feature_id;
-    this.migrateJenkinsFeatureId = data.migrate_jenkins_feature_id;
     this.isDismissedSuggestPipeline = data.is_dismissed_suggest_pipeline;
-    this.isDismissedJenkinsMigration = data.is_dismissed_jenkins_migration;
     this.securityReportsDocsPath = data.security_reports_docs_path;
     this.securityConfigurationPath = data.security_configuration_path;
+    this.isIntegrationJenkinsDismissed = false;
 
     // code quality
     const blobPath = data.blob_path || {};
@@ -355,11 +355,17 @@ export default class MergeRequestStore {
   static getPreferredAutoMergeStrategy(availableAutoMergeStrategies) {
     if (availableAutoMergeStrategies === undefined) return undefined;
 
+    if (availableAutoMergeStrategies.includes(MTWPS_MERGE_STRATEGY)) {
+      return MTWPS_MERGE_STRATEGY;
+    }
     if (availableAutoMergeStrategies.includes(MT_MERGE_STRATEGY)) {
       return MT_MERGE_STRATEGY;
     }
     if (availableAutoMergeStrategies.includes(MWCP_MERGE_STRATEGY)) {
       return MWCP_MERGE_STRATEGY;
+    }
+    if (availableAutoMergeStrategies.includes(MWPS_MERGE_STRATEGY)) {
+      return MWPS_MERGE_STRATEGY;
     }
     if (availableAutoMergeStrategies.includes(MTWCP_MERGE_STRATEGY)) {
       return MTWCP_MERGE_STRATEGY;

@@ -171,7 +171,7 @@ RSpec.describe 'Updating a Snippet', feature_category: :source_code_management d
 
     context 'when the author is a member of the project', :snowplow do
       before do
-        project.add_developer(snippet.author)
+        project.add_developer(current_user)
       end
 
       it_behaves_like 'graphql update actions'
@@ -196,15 +196,17 @@ RSpec.describe 'Updating a Snippet', feature_category: :source_code_management d
       end
 
       context 'when not sessionless', :clean_gitlab_redis_sessions do
-        let(:current_user) { nil }
-
         before do
-          sign_in(snippet.author)
+          stub_session(
+            session_data: {
+              'warden.user.user.key' => [[current_user.id], current_user.authenticatable_salt]
+            }
+          )
         end
 
         it_behaves_like 'internal event tracking' do
           let(:event) { 'g_edit_by_snippet_ide' }
-          let(:user) { snippet.author }
+          let(:user) { current_user }
         end
       end
     end

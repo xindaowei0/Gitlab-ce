@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Repositories
-  class GitHttpClientController < ::Repositories::ApplicationController
+  class GitHttpClientController < Repositories::ApplicationController
     include ActionController::HttpAuthentication::Basic
     include KerberosHelper
     include Gitlab::Utils::StrongMemoize
@@ -16,12 +16,6 @@ module Repositories
     skip_before_action :verify_authenticity_token
 
     prepend_before_action :authenticate_user, :parse_repo_path
-
-    # Make sure IP address is set before #authenticate_user evaluates policies
-    # (evaluated policies are cached, and IP enforcement in EE would never be
-    # correctly evaluated otherwise). PAT last_used_ips is also updated during
-    # authentication, which is another reason to track the client IP beforehand.
-    prepend_around_action :set_current_ip_address
 
     skip_around_action :sessionless_bypass_admin_mode!
     around_action :bypass_admin_mode!, if: :authenticated_user
@@ -159,4 +153,4 @@ module Repositories
   end
 end
 
-::Repositories::GitHttpClientController.prepend_mod_with('Repositories::GitHttpClientController')
+Repositories::GitHttpClientController.prepend_mod_with('Repositories::GitHttpClientController')

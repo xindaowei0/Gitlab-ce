@@ -1,29 +1,23 @@
 import { __, s__ } from '~/locale';
 
 export const i18n = {
-  ERROR_TARGET_NAMESPACE_REQUIRED: s__('BulkImport|Select a parent group.'),
+  ERROR_TARGET_NAMESPACE_REQUIRED: s__('BulkImport|Please select a parent group.'),
   ERROR_INVALID_FORMAT: s__(
     'GroupSettings|Please choose a group URL with no special characters or spaces.',
   ),
-  ERROR_NAME_ALREADY_EXISTS: s__('BulkImport|This name already exists.'),
+  ERROR_NAME_ALREADY_EXISTS: s__('BulkImport|Name already exists.'),
   ERROR_REQUIRED: __('This field is required.'),
   ERROR_NAME_ALREADY_USED_IN_SUGGESTION: s__(
-    'BulkImport|This name is already used for another group.',
+    'BulkImport|Name already used as a target for another group.',
   ),
   ERROR_IMPORT: s__('BulkImport|Importing the group failed.'),
-  ERROR_IMPORT_COMPLETED: s__('BulkImport|Enter another name to re-import.'),
+  ERROR_IMPORT_COMPLETED: s__('BulkImport|Import is finished. Pick another name for re-import'),
   ERROR_TOO_MANY_REQUESTS: s__(
-    'BulkImport|More than six imports were attempted in one minute. Try again after a minute.',
+    'Bulkmport|Over six imports in one minute were attempted. Wait at least one minute and try again.',
   ),
 
-  SOMETHING_WENT_WRONG_TITLE: s__('BulkImport|Something went wrong'),
-  SOMETHING_WENT_WRONG_DESCRIPTION: s__(
-    'BulkImport|Please re-enter your credentials to reconnect.',
-  ),
-  SOMETHING_WENT_WRONG_BUTTON: s__('BulkImport|Reconnect to instance'),
   NO_GROUPS_FOUND: s__('BulkImport|No groups found'),
   OWNER: __('Owner'),
-  LEARN_MORE: __('Learn more.'),
 
   features: {
     projectMigration: __('projects'),
@@ -53,9 +47,6 @@ export const PLACEHOLDER_USER_STATUS = {
   ],
   REASSIGNED: [PLACEHOLDER_STATUS_COMPLETED, PLACEHOLDER_STATUS_KEPT_AS_PLACEHOLDER],
 };
-
-export const PLACEHOLDER_TAB_REASSIGNED = 'reassigned';
-export const PLACEHOLDER_TAB_AWAITING = 'awaiting';
 
 export const PLACEHOLDER_USER_UNASSIGNED_STATUS_OPTIONS = [
   {
@@ -95,7 +86,7 @@ export const placeholderUserBadges = {
   [PLACEHOLDER_STATUS_PENDING_REASSIGNMENT]: {
     text: __('Not started'),
     variant: 'muted',
-    tooltip: s__('UserMapping|Reassignment not started.'),
+    tooltip: s__('UserMapping|Reassignment has not started.'),
   },
   [PLACEHOLDER_STATUS_AWAITING_APPROVAL]: {
     text: s__('UserMapping|Pending approval'),
@@ -105,7 +96,7 @@ export const placeholderUserBadges = {
   [PLACEHOLDER_STATUS_REJECTED]: {
     text: s__('UserMapping|Rejected'),
     variant: 'danger',
-    tooltip: s__('UserMapping|Reassignment rejected by user.'),
+    tooltip: s__('UserMapping|Reassignment was rejected by user.'),
   },
   [PLACEHOLDER_STATUS_REASSIGNING]: {
     text: s__('UserMapping|Reassigning'),
@@ -120,7 +111,7 @@ export const placeholderUserBadges = {
   [PLACEHOLDER_STATUS_KEPT_AS_PLACEHOLDER]: {
     text: s__('UserMapping|Kept as placeholder'),
     variant: 'success',
-    tooltip: s__('UserMapping|Placeholder user made permanent.'),
+    tooltip: s__('UserMapping|Placeholder user was made permanent.'),
   },
   [PLACEHOLDER_STATUS_COMPLETED]: {
     text: __('Success'),
@@ -129,20 +120,7 @@ export const placeholderUserBadges = {
   },
 };
 
-export const PLACEHOLDER_SORT_ID_ASC = 'ID_ASC';
-export const PLACEHOLDER_SORT_ID_DESC = 'ID_DESC';
-export const PLACEHOLDER_SORT_CREATED_AT_ASC = 'CREATED_AT_ASC';
-export const PLACEHOLDER_SORT_CREATED_AT_DESC = 'CREATED_AT_DESC';
-
 export const PLACEHOLDER_SORT_STATUS_DESC = 'STATUS_DESC';
 export const PLACEHOLDER_SORT_STATUS_ASC = 'STATUS_ASC';
 export const PLACEHOLDER_SORT_SOURCE_NAME_ASC = 'SOURCE_NAME_ASC';
 export const PLACEHOLDER_SORT_SOURCE_NAME_DESC = 'SOURCE_NAME_DESC';
-export const PLACEHOLDER_SORT_VALUES = [
-  PLACEHOLDER_SORT_CREATED_AT_ASC,
-  PLACEHOLDER_SORT_CREATED_AT_DESC,
-  PLACEHOLDER_SORT_STATUS_DESC,
-  PLACEHOLDER_SORT_STATUS_ASC,
-  PLACEHOLDER_SORT_SOURCE_NAME_ASC,
-  PLACEHOLDER_SORT_SOURCE_NAME_DESC,
-];

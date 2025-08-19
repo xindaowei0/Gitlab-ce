@@ -22,7 +22,7 @@ describe QA::Support::Formatters::TestMetricsFormatter do
   let(:metrics_gcs_creds) { 'metrics-gcs-creds' }
   let(:metrics_gcs_bucket_name) { 'metrics-gcs-bucket' }
   let(:gcs_client_options) { { force: true, content_type: 'application/json' } }
-  let(:gcs_client) { double("Fog::Google::StorageJSON::Real", put_object: nil) } # rubocop:disable RSpec/VerifiedDoubles -- instance_double complains put_object is not implemented but it is
+  let(:gcs_client) { double("Fog::Storage::GoogleJSON::Real", put_object: nil) } # rubocop:disable RSpec/VerifiedDoubles -- instance_double complains put_object is not implemented but it is
   let(:ci_timestamp) { '2021-02-23T20:58:41Z' }
   let(:ci_job_name) { 'test-job 1/5' }
   let(:ci_job_url) { 'job-url' }
@@ -32,6 +32,7 @@ describe QA::Support::Formatters::TestMetricsFormatter do
   let(:branch) { 'master' }
   let(:run_type) { 'staging-full' }
   let(:smoke) { 'false' }
+  let(:blocking) { 'false' }
   let(:quarantined) { 'false' }
   let(:failure_issue) { '' }
   let(:influx_client) { instance_double('InfluxDB2::Client', create_write_api: influx_write_api) }
@@ -65,6 +66,7 @@ describe QA::Support::Formatters::TestMetricsFormatter do
         file_path: file_path.gsub('./qa/specs/features', ''),
         status: status,
         smoke: smoke,
+        blocking: blocking,
         quarantined: quarantined,
         job_name: 'test-job',
         merge_request: 'false',
@@ -114,7 +116,7 @@ describe QA::Support::Formatters::TestMetricsFormatter do
   before do
     allow(::Gitlab::QA::Runtime::Env).to receive(:retry_failed_specs?).and_return(retry_failed_specs)
     allow(InfluxDB2::Client).to receive(:new).with(url, token, **influx_client_args) { influx_client }
-    allow(Fog::Google::Storage).to receive(:new)
+    allow(Fog::Storage::Google).to receive(:new)
                                      .with(google_project: metrics_gcs_project_id,
                                        google_json_key_string: metrics_gcs_creds)
                                      .and_return(gcs_client)
@@ -193,12 +195,24 @@ describe QA::Support::Formatters::TestMetricsFormatter do
       stub_env('QA_INFLUXDB_TIMEOUT', "10")
     end
 
-    context 'with feature category tag' do
-      let(:expected_data) { data.tap { |d| d[:tags][:feature_category] = :system_access } }
+    context 'with blocking spec' do
+      let(:blocking) { 'true' }
 
-      it 'exports data with correct feature category tag' do
+      it 'exports data with correct blocking tag', :aggregate_failures do
         run_spec do
-          it('spec', feature_category: :system_access, testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/1234') {}
+          it('spec', :blocking, testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/1234') {}
+        end
+
+        expect(influx_write_api).to have_received(:write).with(data: [data])
+      end
+    end
+
+    context 'with product group tag' do
+      let(:expected_data) { data.tap { |d| d[:tags][:product_group] = :import } }
+
+      it 'exports data with correct product group tag' do
+        run_spec do
+          it('spec', product_group: :import, testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/1234') {}
         end
 
         expect(influx_write_api).to have_received(:write).with(data: [expected_data])
@@ -208,7 +222,7 @@ describe QA::Support::Formatters::TestMetricsFormatter do
     context 'with smoke spec' do
       let(:smoke) { 'true' }
 
-      it 'exports data with correct smoke tag', :aggregate_failures do
+      it 'exports data with correct blocking tag', :aggregate_failures do
         run_spec do
           it('spec', :smoke, testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/1234') {}
         end

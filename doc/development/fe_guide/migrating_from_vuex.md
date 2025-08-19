@@ -1,15 +1,16 @@
 ---
 stage: none
 group: unassigned
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
-title: Migrating from Vuex
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 ---
+
+# Migrating from Vuex
 
 [Vuex is deprecated in GitLab](vuex.md#deprecated), if you have an existing Vuex store you should strongly consider migrating.
 
 ## Why?
 
-We have defined the [GraphQL API](../../api/graphql/_index.md) as the primary choice for all user-facing features.
+We have defined the [GraphQL API](../../api/graphql/index.md) as the primary choice for all user-facing features.
 We can safely assume that whenever GraphQL is present, so will the Apollo Client.
 We [do not want to use Vuex with Apollo](graphql.md#using-with-vuex), so the VueX stores count
 will naturally decline over time as we move from the REST API to GraphQL.
@@ -21,7 +22,7 @@ pure Vue and Apollo, or how to rely less on VueX.
 
 [Pick your preferred state manager solution](state_management.md) before proceeding with the migration.
 
-- If you plan to use Pinia [follow this guide](pinia.md#migrating-from-vuex).
+- If you plan to use Pinia (in pilot phase), [follow this guide](pinia.md#migrating-from-vuex).
 - If you plan to use Apollo Client for all state management, then [follow the guide below](#migrate-to-vue-managed-state-and-apollo-client).
 
 ### Migrate to Vue-managed state and Apollo Client
@@ -39,7 +40,7 @@ At a high level, we could map each category with an equivalent non-VueX code pat
 
 - Static properties: Provide/Inject from Vue API.
 - Reactive mutable properties: Vue events and props, Apollo Client.
-- Getters: utility functions, Apollo `update` hook, computed properties.
+- Getters: Utils functions, Apollo `update` hook, computed properties.
 - API data: Apollo Client.
 
 Let's go through an example. In each section we refer to this state and slowly go through migrating it fully:

@@ -1,18 +1,15 @@
 <script>
-import { GlBadge, GlLink } from '@gitlab/ui';
+import { GlBadge } from '@gitlab/ui';
 import { numberToHumanSize } from '~/lib/utils/number_utils';
 import ClipboardButton from '~/vue_shared/components/clipboard_button.vue';
 import FileIcon from '~/vue_shared/components/file_icon.vue';
-import featureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 
 export default {
   components: {
     FileIcon,
     ClipboardButton,
     GlBadge,
-    GlLink,
   },
-  mixins: [featureFlagMixin()],
   props: {
     blob: {
       type: Object,
@@ -22,11 +19,6 @@ export default {
       type: Boolean,
       required: false,
       default: true,
-    },
-    showAsLink: {
-      type: Boolean,
-      required: false,
-      default: false,
     },
     showBlobSize: {
       type: Boolean,
@@ -51,9 +43,6 @@ export default {
 
       return this.blob.name;
     },
-    linkHref() {
-      return this.showAsLink ? { href: this.blob?.webPath } : {};
-    },
   },
 };
 </script>
@@ -63,27 +52,22 @@ export default {
 
     <template v-if="fileName">
       <file-icon :file-name="fileName" :size="16" aria-hidden="true" css-classes="gl-mr-3" />
-      <component
-        :is="showAsLink ? 'gl-link' : 'strong'"
-        v-bind="linkHref"
-        class="file-title-name js-blob-header-filepath gl-break-all gl-font-bold gl-text-strong"
-        :class="{ '!gl-text-blue-700 hover:gl-cursor-pointer': showAsLink }"
+      <strong
+        class="file-title-name mr-1 js-blob-header-filepath gl-break-all !gl-no-underline"
         data-testid="file-title-content"
-        >{{ fileName }}</component
+        >{{ fileName }}</strong
       >
     </template>
 
     <clipboard-button
-      v-if="!glFeatures.directoryCodeDropdownUpdates"
       :text="blob.path"
       :gfm="gfmCopyText"
       :title="__('Copy file path')"
-      size="small"
       category="tertiary"
-      css-class="gl-ml-3"
+      css-class="gl-mr-2"
     />
 
-    <small v-if="showBlobSize" class="gl-mx-3 gl-text-subtle">{{ blobSize }}</small>
+    <small v-if="showBlobSize" class="gl-mr-3">{{ blobSize }}</small>
 
     <gl-badge v-if="showLfsBadge">{{ __('LFS') }}</gl-badge>
   </div>

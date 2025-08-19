@@ -72,14 +72,9 @@ RSpec.shared_examples 'issuable record that supports quick actions' do |with_wid
 
   let(:new_descr) { "some updated description" }
   let(:base_params) { { title: 'My issuable title' } }
-  let(:params) { with_widgets ? base_params : base_params.merge(example_params) }
+  let(:params) { base_params.merge(with_widgets ? { label_ids: example_params.delete(:label_ids) } : example_params) }
   let(:widget_params) do
-    next {} unless with_widgets
-
-    {
-      description_widget: { description: example_params.delete(:description) },
-      labels_widget: { label_ids: example_params.delete(:label_ids) }
-    }
+    with_widgets ? { description_widget: { description: example_params.delete(:description) } } : {}
   end
 
   before do
@@ -123,7 +118,9 @@ RSpec.shared_examples 'issuable record that supports quick actions' do |with_wid
     it 'assigns and sets milestone to issuable' do
       expect(issuable.assignees).to eq([assignee])
       expect(issuable.description).to eq new_descr
-      expect(issuable.milestone).to eq(milestone)
+      # WorkItem milestone widget does not support quick the action yet
+      expect(issuable.milestone).to eq(milestone) unless issuable.is_a?(WorkItem)
+      expect(issuable.milestone).to be_nil if issuable.is_a?(WorkItem)
     end
   end
 end

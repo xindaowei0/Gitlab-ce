@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Ci::PipelinesForMergeRequestFinder, feature_category: :continuous_integration do
+RSpec.describe Ci::PipelinesForMergeRequestFinder do
   describe '#execute' do
     include ProjectForksHelper
 

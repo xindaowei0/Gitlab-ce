@@ -142,10 +142,7 @@ RSpec.describe 'Issue board filters', :js, feature_category: :team_planning do
         expect(dropdown_nodes[4]).to have_content(milestone_2.title)
         expect(dropdown_nodes.last).to have_content(milestone_1.title)
 
-        within('.gl-filtered-search-suggestion-list') do
-          click_on milestone_1.title
-        end
-
+        click_on milestone_1.title
         filter_submit.click
 
         expect(find('[data-testid="board-list"]:nth-child(1)')).to have_selector('.board-card', count: 1)
@@ -154,7 +151,7 @@ RSpec.describe 'Issue board filters', :js, feature_category: :team_planning do
 
     describe 'filters by reaction emoji' do
       before do
-        set_filter('reaction')
+        set_filter('my-reaction')
       end
 
       it 'loads all the emojis when opened and submit one as filter', :aggregate_failures do
@@ -182,10 +179,7 @@ RSpec.describe 'Issue board filters', :js, feature_category: :team_planning do
 
         expect_filtered_search_dropdown_results(filter_dropdown, 3)
 
-        within_testid('filtered-search-input') do
-          click_on 'Incident'
-        end
-
+        click_on 'Incident'
         filter_submit.click
 
         expect(find('[data-testid="board-list"]:nth-child(1)')).to have_selector('.board-card', count: 1)

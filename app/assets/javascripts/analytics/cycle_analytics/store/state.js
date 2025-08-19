@@ -5,10 +5,11 @@ import {
 
 export default () => ({
   id: null,
+  features: {},
   groupPath: {},
   namespace: {
     name: null,
-    restApiRequestPath: null,
+    fullPath: null,
   },
   createdAfter: null,
   createdBefore: null,

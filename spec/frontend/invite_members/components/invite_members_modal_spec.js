@@ -23,7 +23,7 @@ import {
   INVALID_FEEDBACK_MESSAGE_DEFAULT,
 } from '~/invite_members/constants';
 import eventHub from '~/invite_members/event_hub';
-import ContentTransition from '~/invite_members/components/content_transition.vue';
+import ContentTransition from '~/vue_shared/components/content_transition.vue';
 import axios from '~/lib/utils/axios_utils';
 import {
   HTTP_STATUS_BAD_REQUEST,
@@ -32,7 +32,7 @@ import {
 } from '~/lib/utils/http_status';
 import {
   displaySuccessfulInvitationAlert,
-  reloadOnMemberInvitationSuccess,
+  reloadOnInvitationSuccess,
 } from '~/invite_members/utils/trigger_successful_invite_alert';
 import { captureException } from '~/ci/runner/sentry_utils';
 import { helpPagePath } from '~/helpers/help_page_helper';
@@ -189,7 +189,7 @@ describe('InviteMembersModal', () => {
         createInviteMembersToProjectWrapper();
 
         expect(findBase().props('accessExpirationHelpLink')).toBe(
-          helpPagePath('user/project/members/_index', { anchor: 'add-users-to-a-project' }),
+          helpPagePath('user/project/members/index', { anchor: 'add-users-to-a-project' }),
         );
       });
     });
@@ -199,16 +199,8 @@ describe('InviteMembersModal', () => {
         createInviteMembersToGroupWrapper();
 
         expect(findBase().props('accessExpirationHelpLink')).toBe(
-          helpPagePath('user/group/_index', { anchor: 'add-users-to-a-group' }),
+          helpPagePath('user/group/index', { anchor: 'add-users-to-a-group' }),
         );
-      });
-    });
-
-    describe('hasErrorDuringInvite prop', () => {
-      it('does not pass hasErrorDuringInvite prop when function returns null', () => {
-        createInviteMembersToProjectWrapper();
-
-        expect(findBase().props('hasErrorDuringInvite')).toBeUndefined();
       });
     });
   });
@@ -402,8 +394,8 @@ describe('InviteMembersModal', () => {
           expect(displaySuccessfulInvitationAlert).toHaveBeenCalled();
         });
 
-        it('calls reloadOnMemberInvitationSuccess', () => {
-          expect(reloadOnMemberInvitationSuccess).toHaveBeenCalled();
+        it('calls reloadOnInvitationSuccess', () => {
+          expect(reloadOnInvitationSuccess).toHaveBeenCalled();
         });
 
         it('does not show the toast message', () => {
@@ -429,15 +421,15 @@ describe('InviteMembersModal', () => {
           });
 
           it('displays the successful toastMessage', () => {
-            expect(showToast).toHaveBeenCalledWith('Members were successfully added.');
+            expect(showToast).toHaveBeenCalledWith('Members were successfully added');
           });
 
           it('does not call displaySuccessfulInvitationAlert on mount', () => {
             expect(displaySuccessfulInvitationAlert).not.toHaveBeenCalled();
           });
 
-          it('does not call reloadOnMemberInvitationSuccess', () => {
-            expect(reloadOnMemberInvitationSuccess).not.toHaveBeenCalled();
+          it('does not call reloadOnInvitationSuccess', () => {
+            expect(reloadOnInvitationSuccess).not.toHaveBeenCalled();
           });
         });
       });
@@ -585,15 +577,15 @@ describe('InviteMembersModal', () => {
           });
 
           it('displays the successful toastMessage', () => {
-            expect(showToast).toHaveBeenCalledWith('Members were successfully added.');
+            expect(showToast).toHaveBeenCalledWith('Members were successfully added');
           });
 
           it('does not call displaySuccessfulInvitationAlert on mount', () => {
             expect(displaySuccessfulInvitationAlert).not.toHaveBeenCalled();
           });
 
-          it('does not call reloadOnMemberInvitationSuccess', () => {
-            expect(reloadOnMemberInvitationSuccess).not.toHaveBeenCalled();
+          it('does not call reloadOnInvitationSuccess', () => {
+            expect(reloadOnInvitationSuccess).not.toHaveBeenCalled();
           });
         });
       });
@@ -711,8 +703,8 @@ describe('InviteMembersModal', () => {
             expect(displaySuccessfulInvitationAlert).not.toHaveBeenCalled();
           });
 
-          it('does not call reloadOnMemberInvitationSuccess', () => {
-            expect(reloadOnMemberInvitationSuccess).not.toHaveBeenCalled();
+          it('does not call reloadOnInvitationSuccess', () => {
+            expect(reloadOnInvitationSuccess).not.toHaveBeenCalled();
           });
         });
       });
@@ -835,15 +827,15 @@ describe('InviteMembersModal', () => {
           });
 
           it('displays the successful toastMessage', () => {
-            expect(showToast).toHaveBeenCalledWith('Members were successfully added.');
+            expect(showToast).toHaveBeenCalledWith('Members were successfully added');
           });
 
           it('does not call displaySuccessfulInvitationAlert on mount', () => {
             expect(displaySuccessfulInvitationAlert).not.toHaveBeenCalled();
           });
 
-          it('does not call reloadOnMemberInvitationSuccess', () => {
-            expect(reloadOnMemberInvitationSuccess).not.toHaveBeenCalled();
+          it('does not call reloadOnInvitationSuccess', () => {
+            expect(reloadOnInvitationSuccess).not.toHaveBeenCalled();
           });
 
           it('tracks successful invite when source is known', () => {
@@ -882,27 +874,6 @@ describe('InviteMembersModal', () => {
         await waitForPromises();
 
         expect(findSeatOveragesAlert().exists()).toBe(false);
-      });
-
-      describe('when hasBsoEnabled is true', () => {
-        beforeEach(() => {
-          createInviteMembersToGroupWrapper(
-            {},
-            {},
-            {},
-            { addSeatsHref: 'url_to_add_seats', hasBsoEnabled: true },
-          );
-        });
-
-        it('shows the seat limit reached label for the primary button', async () => {
-          await triggerMembersTokenSelect([user1]);
-          mockInvitationsApi(HTTP_STATUS_CREATED, invitationsApiResponse.ERROR_SEAT_LIMIT_REACHED);
-          clickInviteButton();
-          await waitForPromises();
-
-          expect(findSeatOveragesAlert().exists()).toBe(true);
-          expect(findSeatOveragesAlert().props('primaryButtonText')).toBe('Learn how to add seats');
-        });
       });
     });
   });

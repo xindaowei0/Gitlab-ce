@@ -4,8 +4,8 @@ require 'spec_helper'
 
 RSpec.describe Auth::DependencyProxyAuthenticationService, feature_category: :virtual_registry do
   let_it_be(:user) { create(:user) }
+  let_it_be(:params) { {} }
 
-  let(:params) { {} }
   let(:authentication_abilities) { [] }
   let(:service) { described_class.new(nil, user, params) }
 
@@ -14,15 +14,6 @@ RSpec.describe Auth::DependencyProxyAuthenticationService, feature_category: :vi
   end
 
   describe '#execute' do
-    let(:expected_log) do
-      {
-        message: described_class::MISSING_ABILITIES_MESSAGE,
-        username: user.username,
-        user_id: user.id,
-        authentication_abilities: authentication_abilities
-      }
-    end
-
     subject { service.execute(authentication_abilities: authentication_abilities) }
 
     shared_examples 'returning' do |status:, message:|
@@ -42,18 +33,6 @@ RSpec.describe Auth::DependencyProxyAuthenticationService, feature_category: :vi
       end
     end
 
-    shared_examples 'a token with sufficient authentication abilities' do |token_type:|
-      [described_class::REQUIRED_CI_ABILITIES,
-        described_class::REQUIRED_USER_ABILITIES,
-        described_class::REQUIRED_USER_VR_ABILITIES].each do |abilities|
-        context "with #{abilities}" do
-          let(:authentication_abilities) { abilities }
-
-          it_behaves_like 'returning a token with an encoded field', token_type
-        end
-      end
-    end
-
     context 'dependency proxy is not enabled' do
       before do
         stub_config(dependency_proxy: { enabled: false })
@@ -68,34 +47,20 @@ RSpec.describe Auth::DependencyProxyAuthenticationService, feature_category: :vi
       it_behaves_like 'returning', status: 403, message: 'access forbidden'
     end
 
-    context 'with a project deploy token' do
-      let_it_be(:project_deploy_token) { create(:deploy_token, :project, :dependency_proxy_scopes) }
-
-      let(:params) { { deploy_token: project_deploy_token } }
+    context 'with a deploy token' do
       let(:user) { nil }
+      let_it_be(:deploy_token) { create(:deploy_token, :group, :dependency_proxy_scopes) }
+      let_it_be(:params) { { deploy_token: deploy_token } }
 
-      it_behaves_like 'returning', status: 403, message: 'access forbidden'
+      it_behaves_like 'returning a token with an encoded field', 'deploy_token'
 
-      [described_class::REQUIRED_CI_ABILITIES,
-        described_class::REQUIRED_USER_ABILITIES,
-        described_class::REQUIRED_USER_VR_ABILITIES].each do |abilities|
-        context "with #{abilities}" do
-          let(:authentication_abilities) { abilities }
-
-          it_behaves_like 'returning', status: 403, message: 'access forbidden'
+      context 'with packages_dependency_proxy_containers_scope_check disabled' do
+        before do
+          stub_feature_flags(packages_dependency_proxy_containers_scope_check: false)
         end
+
+        it_behaves_like 'returning a token with an encoded field', 'deploy_token'
       end
-    end
-
-    context 'with a group deploy token' do
-      let_it_be(:group_deploy_token) { create(:deploy_token, :group, :dependency_proxy_scopes) }
-
-      let(:params) { { deploy_token: group_deploy_token } }
-      let(:user) { nil }
-
-      it_behaves_like 'returning', status: 403, message: 'access forbidden'
-
-      it_behaves_like 'a token with sufficient authentication abilities', token_type: 'deploy_token'
 
       context 'when the the deploy token is restricted with external_authorization' do
         before do
@@ -107,42 +72,29 @@ RSpec.describe Auth::DependencyProxyAuthenticationService, feature_category: :vi
     end
 
     context 'with a human user' do
-      context 'without the required abilities' do
-        it_behaves_like 'returning', status: 403, message: 'access forbidden'
-      end
+      it_behaves_like 'returning a token with an encoded field', 'user_id'
 
-      context 'with the required abilities' do
-        let(:authentication_abilities) { described_class::REQUIRED_USER_ABILITIES }
+      context "when the deploy token is restricted with external_authorization" do
+        before do
+          allow(Gitlab::ExternalAuthorization).to receive(:allow_deploy_tokens_and_deploy_keys?).and_return(false)
+        end
 
         it_behaves_like 'returning a token with an encoded field', 'user_id'
-
-        context "when the deploy token is restricted with external_authorization" do
-          before do
-            allow(Gitlab::ExternalAuthorization).to receive(:allow_deploy_tokens_and_deploy_keys?).and_return(false)
-          end
-
-          it_behaves_like 'returning a token with an encoded field', 'user_id'
-        end
       end
     end
 
     context 'with a personal access token user' do
       let_it_be_with_reload(:token) { create(:personal_access_token, user: user) }
-      let(:params) { { raw_token: token.token } }
+      let_it_be(:params) { { raw_token: token.token } }
 
-      context 'with insufficient authentication abilities' do
-        it_behaves_like 'returning', status: 403, message: 'access forbidden'
-      end
-
-      it_behaves_like 'a token with sufficient authentication abilities', token_type: 'personal_access_token'
+      it_behaves_like 'returning a token with an encoded field', 'personal_access_token'
     end
 
     context 'with a group access token' do
       let_it_be(:user) { create(:user, :project_bot) }
       let_it_be(:group) { create(:group) }
       let_it_be_with_reload(:token) { create(:personal_access_token, user: user) }
-
-      let(:params) { { raw_token: token.token } }
+      let_it_be(:params) { { raw_token: token.token } }
 
       before_all do
         group.add_guest(user)
@@ -150,23 +102,50 @@ RSpec.describe Auth::DependencyProxyAuthenticationService, feature_category: :vi
 
       context 'with insufficient authentication abilities' do
         it_behaves_like 'returning', status: 403, message: 'access forbidden'
+
+        context 'packages_dependency_proxy_containers_scope_check disabled' do
+          before do
+            stub_feature_flags(packages_dependency_proxy_containers_scope_check: false)
+          end
+
+          it_behaves_like 'returning a token with an encoded field', 'group_access_token'
+        end
       end
 
-      it_behaves_like 'a token with sufficient authentication abilities', token_type: 'group_access_token'
+      context 'with sufficient authentication abilities' do
+        let_it_be(:authentication_abilities) { Auth::DependencyProxyAuthenticationService::REQUIRED_ABILITIES }
+        let_it_be(:params) { { raw_token: token.token } }
+
+        subject { service.execute(authentication_abilities: authentication_abilities) }
+
+        it_behaves_like 'returning a token with an encoded field', 'group_access_token'
+
+        context 'revoked' do
+          before do
+            token.revoke!
+          end
+
+          it_behaves_like 'returning', status: 403, message: 'access forbidden'
+        end
+
+        context 'expired' do
+          before do
+            token.update_column(:expires_at, 1.day.ago)
+          end
+
+          it_behaves_like 'returning', status: 403, message: 'access forbidden'
+        end
+      end
     end
 
     context 'all other user types' do
       User::USER_TYPES.except(:human, :project_bot).each_value do |user_type|
         context "with user_type #{user_type}" do
-          let_it_be_with_reload(:token) { create(:personal_access_token, user: user) }
-
           before do
             user.update!(user_type: user_type)
           end
 
-          it_behaves_like 'returning', status: 403, message: 'access forbidden'
-
-          it_behaves_like 'a token with sufficient authentication abilities', token_type: 'user_id'
+          it_behaves_like 'returning a token with an encoded field', 'user_id'
         end
       end
     end

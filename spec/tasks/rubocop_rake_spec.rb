@@ -12,10 +12,11 @@ require_relative '../../rubocop/formatter/todo_formatter'
 require_relative '../../rubocop/todo_dir'
 require_relative '../../rubocop/check_graceful_task'
 
-RSpec.describe 'rubocop rake tasks', :silence_stdout, feature_category: :tooling do
+RSpec.describe 'rubocop rake tasks', :silence_stdout do
   include NextInstanceOf
 
   before do
+    stub_const('Rails', double(:rails_env))
     allow(Rails).to receive(:env).and_return(double(production?: false))
 
     stub_const('ENV', ENV.to_hash.dup)
@@ -80,13 +81,14 @@ RSpec.describe 'rubocop rake tasks', :silence_stdout, feature_category: :tooling
 
       RUBY
 
-      # Mimicking GitLab's .rubocop_todo/**/*.yml avoids relying on RuboCop's
+      # Mimicking GitLab's .rubocop_todo.yml avoids relying on RuboCop's
       # default.yml configuration.
       File.write('.rubocop.yml', <<~YAML)
         <% unless ENV['REVEAL_RUBOCOP_TODO'] == '1' %>
           <% Dir.glob('.rubocop_todo/**/*.yml').each do |rubocop_todo_yaml| %>
         - '<%= rubocop_todo_yaml %>'
           <% end %>
+        - '.rubocop_todo.yml'
         <% end %>
 
         AllCops:
@@ -103,6 +105,16 @@ RSpec.describe 'rubocop rake tasks', :silence_stdout, feature_category: :tooling
 
         Style/FrozenStringLiteralComment:
           Enabled: true
+      YAML
+
+      # Required to verify that we are revealing all TODOs via
+      # ENV['REVEAL_RUBOCOP_TODO'] = '1'.
+      # This file can be removed from specs after we've moved all offenses from
+      # .rubocop_todo.yml to .rubocop_todo/**/*.yml.
+      File.write('.rubocop_todo.yml', <<~YAML)
+        # Too many offenses
+        Layout/SpaceAroundOperators:
+          Enabled: false
       YAML
 
       # Previous offense now fixed.
@@ -186,31 +198,6 @@ RSpec.describe 'rubocop rake tasks', :silence_stdout, feature_category: :tooling
       yield
     ensure
       ActiveSupport::Inflector::Inflections.instance_variable_set(:@__instance__, en: original)
-    end
-  end
-
-  describe 'docs' do
-    subject(:run_task) { run_rake_task('rubocop:docs') }
-
-    before do
-      FileUtils.rm_rf('rubocop/docs-hugo/content/doc/')
-    end
-
-    it 'generates markdown files for the GitLab cops and not upstream cops' do
-      rspec_cops_file = 'rubocop/docs-hugo/content/doc/cops_rspec.md'
-      expect { run_task }.to change { File.exist?(rspec_cops_file) }.from(false).to(true)
-      rspec_cops_data = File.read(rspec_cops_file)
-
-      expect(rspec_cops_data).to include("---\ntitle: RSpec RuboCop docs\n---")
-
-      # Cop defined in GitLab repo
-      expect(rspec_cops_data).to include('## RSpec/AnyInstanceOf')
-
-      # Cop defined in gitlab-styles
-      expect(rspec_cops_data).to include('## RSpec/SingleLineHook')
-
-      # Exists upstream, so shouldn't be included
-      expect(rspec_cops_data).not_to include('## RSpec/AlignLeftLetBrace')
     end
   end
 end

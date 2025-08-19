@@ -5,32 +5,28 @@
 # Used to filter Todos by set of params
 #
 # Arguments:
-#   users: which user or users, provided as a list, to use.
-#   action_id: integer
-#   author_id: integer
-#   project_id; integer
-#   target_id; integer
-#   state: 'pending' (default) or 'done'
-#   is_snoozed: boolean
-#   type: 'Issue' or 'MergeRequest' or ['Issue', 'MergeRequest']
+#   current_user - which user use
+#   params:
+#     action_id: integer
+#     author_id: integer
+#     project_id; integer
+#     target_id; integer
+#     state: 'pending' (default) or 'done'
+#     type: 'Issue' or 'MergeRequest' or ['Issue', 'MergeRequest']
 #
 
 class TodosFinder
   prepend FinderWithCrossProjectAccess
   include FinderMethods
   include Gitlab::Utils::StrongMemoize
-  include SafeFormatHelper
 
   requires_cross_project_access unless: -> { project? }
 
   NONE = '0'
 
-  TODO_TYPES = Set.new(
-    %w[Commit Issue WorkItem MergeRequest DesignManagement::Design AlertManagement::Alert Namespace Project Key
-      WikiPage::Meta]
-  ).freeze
+  TODO_TYPES = Set.new(%w[Commit Issue WorkItem MergeRequest DesignManagement::Design AlertManagement::Alert Namespace Project Key]).freeze
 
-  attr_accessor :params
+  attr_accessor :current_user, :params
 
   class << self
     def todo_types
@@ -38,23 +34,21 @@ class TodosFinder
     end
   end
 
-  def initialize(users:, **params)
-    @users = users
+  def initialize(current_user, params = {})
+    @current_user = current_user
     @params = params
-    self.should_skip_cross_project_check = true if skip_cross_project_check?
   end
 
   def execute
-    return Todo.none if users.blank?
+    return Todo.none if current_user.nil?
     raise ArgumentError, invalid_type_message unless valid_types?
 
-    items = Todo.for_user(users)
+    items = current_user.todos
     items = without_hidden(items)
     items = by_action_id(items)
     items = by_action(items)
     items = by_author(items)
     items = by_state(items)
-    items = by_snoozed_status(items)
     items = by_target_id(items)
     items = by_types(items)
     items = by_group(items)
@@ -65,30 +59,18 @@ class TodosFinder
     sort(items)
   end
 
+  # Returns `true` if the current user has any todos for the given target with the optional given state.
+  #
+  # target - The value of the `target_type` column, such as `Issue`.
+  # state - The value of the `state` column, such as `pending` or `done`.
+  def any_for_target?(target, state = nil)
+    current_user.todos.any_for_target?(target, state)
+  end
+
   private
 
-  attr_reader :users
-
-  def skip_cross_project_check?
-    users.blank? || users_list.size > 1
-  end
-
-  def current_user
-    # This is needed by the FinderMethods module and by the FinderWithCrossProjectAccess module
-    # when they do permission checks for a user.
-    # When there are multiple users, we should find another way to check permissions if needed
-    # outside this layer.
-    raise NoMethodError, 'This method is not available when executing with multiple users' if skip_cross_project_check?
-
-    users_list.first
-  end
-
-  def users_list
-    Array.wrap(users)
-  end
-
   def action_id?
-    action_id.present? && Todo.action_names.key?(action_id.to_i)
+    action_id.present? && Todo::ACTION_NAMES.key?(action_id.to_i)
   end
 
   def action_id
@@ -100,14 +82,14 @@ class TodosFinder
   end
 
   def map_actions_to_ids
-    params[:action].map { |item| Todo.action_names.key(item.to_sym) }
+    params[:action].map { |item| Todo::ACTION_NAMES.key(item.to_sym) }
   end
 
   def to_action_id
     if action_array_provided?
       map_actions_to_ids
     else
-      Todo.action_names.key(action.to_sym)
+      Todo::ACTION_NAMES.key(action.to_sym)
     end
   end
 
@@ -117,10 +99,6 @@ class TodosFinder
 
   def action
     params[:action]
-  end
-
-  def snoozed?
-    params[:is_snoozed]
   end
 
   def author?
@@ -156,31 +134,15 @@ class TodosFinder
   end
 
   def invalid_type_message
-    safe_format(_("Unsupported todo type passed. Supported todo types are: %{todo_types}"),
-      todo_types: self.class.todo_types.to_a.join(', '))
+    _("Unsupported todo type passed. Supported todo types are: %{todo_types}") % { todo_types: self.class.todo_types.to_a.join(', ') }
   end
 
   def sort(items)
-    sort_by = case params[:sort]
-              # If no sort order is provided, we default to sorting by ID to bypass the custom sort
-              # by snoozed_until and created_at which could break some SQL queries.
-              when nil
-                :id_desc
-              when :created_desc
-                use_snooze_custom_sort? ? :snoozed_and_creation_dates_desc : :id_desc
-              when :created_asc
-                use_snooze_custom_sort? ? :snoozed_and_creation_dates_asc : :id_asc
-              else
-                params[:sort]
-              end
-
-    items.sort_by_attribute(sort_by)
-  end
-
-  # We only need to surface snoozed to-dos when querying pending items. The special sort order is
-  # unnecessary in the `Done` and `All` tabs where we can simply sort by ID (= creation date).
-  def use_snooze_custom_sort?
-    filter_pending_only?
+    if params[:sort]
+      items.sort_by_attribute(params[:sort])
+    else
+      items.order_id_desc
+    end
   end
 
   def by_action(items)
@@ -238,13 +200,6 @@ class TodosFinder
     items
   end
 
-  def by_snoozed_status(items)
-    return items.snoozed if snoozed?
-    return items.not_snoozed if filter_pending_only?
-
-    items
-  end
-
   def by_target_id(items)
     return items if params[:target_id].blank?
 
@@ -261,13 +216,9 @@ class TodosFinder
 
   def without_hidden(items)
     return items.pending_without_hidden if filter_pending_only?
-    return items if filter_done_only? || filter_all?
+    return items if filter_done_only?
 
     items.all_without_hidden
-  end
-
-  def filter_all?
-    Array.wrap(params[:state]).map(&:to_sym) == [:all]
   end
 
   def filter_pending_only?

@@ -1,13 +1,13 @@
 # frozen_string_literal: true
 
-OUTPUT_FILE = 'doc/update/breaking_windows.md'
+OUTPUT_FILE = 'doc/update/breaking_window.md'
 DEPRECATIONS_PATH = 'data/deprecations'
 TARGET_MILESTONE = '18.0'
 
 WINDOWS = {
-  1 => { date: 'April 21 - 23, 2025', time: '09:00 UTC to 22:00 UTC' },
-  2 => { date: 'April 28 - 30, 2025', time: '09:00 UTC to 22:00 UTC' },
-  3 => { date: 'May 5 - 7, 2025', time: '09:00 UTC to 22:00 UTC' }
+  '1' => { date: 'April 21 - 23, 2025', time: '09:00 UTC to 22:00 UTC' },
+  '2' => { date: 'April 28 - 30, 2025', time: '09:00 UTC to 22:00 UTC' },
+  '3' => { date: 'May 5 - 7, 2025', time: '09:00 UTC to 22:00 UTC' }
 }.transform_values { |v| v.merge(changes: []) }
 
 def process_deprecations
@@ -18,7 +18,7 @@ def process_deprecations
     deprecations.each do |deprecation|
       next unless deprecation[:removal_milestone] == TARGET_MILESTONE && deprecation[:breaking_change] == true
 
-      window = deprecation[:window].to_i
+      window = deprecation[:window]
       WINDOWS[window][:changes] << deprecation if WINDOWS.key?(window)
     end
   end
@@ -37,9 +37,10 @@ def write_metadata(file)
     stage: none
     group: none
     info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-    noindex: true
-    title: Breaking change deployments on GitLab.com
+    noindex: false
     ---
+
+    # Breaking change deployments on GitLab.com
 
     Changes are deployed continuously to GitLab.com. However, breaking changes
     can require more time to prepare for.
@@ -63,15 +64,13 @@ def write_windows_content(file)
 
       This window takes place on #{data[:date]} from #{data[:time]}.
 
-      | Deprecation | Impact | Stage | Scope | Check potential impact |
-      |-------------|--------|-------|-------|------------------------|
+      | Deprecation | Impact | Stage | Scope |
+      |-------------|--------|-------|-------|
     WINDOW
 
     data[:changes].each do |deprecation|
-      deprecation_anchor = Gitlab::Help::HugoTransformer.new.hugo_anchor(deprecation[:title])
-      file.puts "| [#{deprecation[:title]}](deprecations.md##{deprecation_anchor}) | " \
-        "#{deprecation[:impact]&.capitalize} | #{deprecation[:stage]&.capitalize} | " \
-        "#{deprecation[:scope]&.capitalize} | #{deprecation[:check_impact]} |"
+      file.puts "| [#{deprecation[:title]}](#{deprecation[:issue_url]}) | #{deprecation[:impact]&.capitalize} | " \
+        "#{deprecation[:stage]&.capitalize} | #{deprecation[:scope]&.capitalize} |"
     end
 
     file.puts unless index == WINDOWS.size - 1
@@ -85,7 +84,6 @@ namespace :gitlab do
       require 'yaml'
       require 'date'
       require 'stringio'
-      require_relative '../../../../lib/gitlab/help/hugo_transformer'
 
       process_deprecations
       generate_markdown_file
@@ -95,8 +93,6 @@ namespace :gitlab do
 
     desc "Check that the breaking windows documentation is up to date"
     task :check_windows do
-      require_relative '../../../../lib/gitlab/help/hugo_transformer'
-
       old_content = File.read(OUTPUT_FILE)
       process_deprecations
       new_content = StringIO.new

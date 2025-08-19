@@ -2,12 +2,25 @@ import Vue from 'vue';
 import VueApollo from 'vue-apollo';
 import VueRouter from 'vue-router';
 import IssuesListApp from 'ee_else_ce/issues/list/components/issues_list_app.vue';
-import { getApolloProvider } from '~/issues/list/issue_client';
+import { resolvers, config } from '~/graphql_shared/issuable_client';
+import createDefaultClient, { createApolloClientWithCaching } from '~/lib/graphql';
+import { addShortcutsExtension } from '~/behaviors/shortcuts';
+import ShortcutsWorkItems from '~/behaviors/shortcuts/shortcuts_work_items';
 import { parseBoolean } from '~/lib/utils/common_utils';
 import DesignDetail from '~/work_items/components/design_management/design_preview/design_details.vue';
 import { ROUTES } from '~/work_items/constants';
 import JiraIssuesImportStatusApp from './components/jira_issues_import_status_app.vue';
 import { gqlClient } from './graphql';
+
+let issuesClient;
+
+export async function issuesListClient() {
+  if (issuesClient) return issuesClient;
+  issuesClient = gon.features?.frontendCaching
+    ? await createApolloClientWithCaching(resolvers, { localCacheKey: 'issues_list', ...config })
+    : createDefaultClient(resolvers, config);
+  return issuesClient;
+}
 
 export async function mountJiraIssuesListApp() {
   const el = document.querySelector('.js-jira-issues-import-status-root');
@@ -35,6 +48,8 @@ export async function mountJiraIssuesListApp() {
     render(createComponent) {
       return createComponent(JiraIssuesImportStatusApp, {
         props: {
+          canEdit,
+          isJiraConfigured,
           issuesPath,
           projectPath,
         },
@@ -50,6 +65,8 @@ export async function mountIssuesListApp() {
     return null;
   }
 
+  addShortcutsExtension(ShortcutsWorkItems);
+
   Vue.use(VueApollo);
   Vue.use(VueRouter);
 
@@ -63,7 +80,6 @@ export async function mountIssuesListApp() {
     canImportIssues,
     canReadCrmContact,
     canReadCrmOrganization,
-    duoRemoteFlowsEnabled,
     email,
     emailsHelpPagePath,
     exportCsvPath,
@@ -73,7 +89,6 @@ export async function mountIssuesListApp() {
     hasAnyIssues,
     hasAnyProjects,
     hasBlockedIssuesFeature,
-    hasCustomFieldsFeature,
     hasIssuableHealthStatusFeature,
     hasIssueDateFilterFeature,
     hasIssueWeightsFeature,
@@ -97,24 +112,20 @@ export async function mountIssuesListApp() {
     releasesPath,
     resetPath,
     rssPath,
-    projectNamespaceFullPath,
     showNewIssueLink,
     signInPath,
     wiCanAdminLabel,
     wiIssuesListPath,
     wiLabelsManagePath,
     wiReportAbusePath,
-    wiNewTrialPath,
-    hasLinkedItemsEpicsFeature,
-    timeTrackingLimitToHours,
-    hasSubepicsFeature,
-    hasStatusFeature,
   } = el.dataset;
 
   return new Vue({
     el,
     name: 'IssuesListRoot',
-    apolloProvider: await getApolloProvider(),
+    apolloProvider: new VueApollo({
+      defaultClient: await issuesListClient(),
+    }),
     router: new VueRouter({
       base: window.location.pathname,
       mode: 'history',
@@ -144,14 +155,12 @@ export async function mountIssuesListApp() {
       canCreateProjects: parseBoolean(canCreateProjects),
       canReadCrmContact: parseBoolean(canReadCrmContact),
       canReadCrmOrganization: parseBoolean(canReadCrmOrganization),
-      duoRemoteFlowsEnabled: parseBoolean(duoRemoteFlowsEnabled),
       fullPath,
       groupId,
       groupPath,
       hasAnyIssues: parseBoolean(hasAnyIssues),
       hasAnyProjects: parseBoolean(hasAnyProjects),
       hasBlockedIssuesFeature: parseBoolean(hasBlockedIssuesFeature),
-      hasCustomFieldsFeature: parseBoolean(hasCustomFieldsFeature),
       hasIssuableHealthStatusFeature: parseBoolean(hasIssuableHealthStatusFeature),
       hasIssueDateFilterFeature: parseBoolean(hasIssueDateFilterFeature),
       hasIssueWeightsFeature: parseBoolean(hasIssueWeightsFeature),
@@ -169,10 +178,8 @@ export async function mountIssuesListApp() {
       newProjectPath,
       releasesPath,
       rssPath,
-      projectNamespaceFullPath,
       showNewIssueLink: parseBoolean(showNewIssueLink),
       signInPath,
-      newTrialPath: wiNewTrialPath,
       // For CsvImportExportButtons component
       canEdit: parseBoolean(canEdit),
       email,
@@ -194,10 +201,7 @@ export async function mountIssuesListApp() {
       issuesListPath: wiIssuesListPath,
       labelsManagePath: wiLabelsManagePath,
       reportAbusePath: wiReportAbusePath,
-      hasSubepicsFeature: parseBoolean(hasSubepicsFeature),
-      hasLinkedItemsEpicsFeature: parseBoolean(hasLinkedItemsEpicsFeature),
-      timeTrackingLimitToHours: parseBoolean(timeTrackingLimitToHours),
-      hasStatusFeature: parseBoolean(hasStatusFeature),
+      hasSubepicsFeature: false,
     },
     render: (createComponent) => createComponent(IssuesListApp),
   });

@@ -1,125 +1,104 @@
 ---
-stage: Fulfillment
-group: Provision
+stage: Govern
+group: Authentication
+description: Passwords, user moderation, broadcast messages.
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Create user accounts in GitLab.
-title: Create users
 ---
 
-{{< details >}}
+# Creating users
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed, GitLab Dedicated
 
-{{< /details >}}
+You can create users:
 
-User accounts form the foundation of GitLab collaboration. Every person who needs access to your GitLab
-projects requires an account. User accounts control access permissions, track contributions, and maintain
-security across your instance.
+- [Manually through the sign-in page](#create-users-on-sign-in-page).
+- [Manually in the **Admin** area](#create-users-in-admin-area).
+- [Manually using the API](../../../api/users.md).
+- [Automatically through user authentication integrations](#create-users-through-authentication-integrations).
 
-You can create user accounts in GitLab in different ways:
+## Create users on sign-in page
 
-- Self-registration for teams who value autonomy
-- Admin-driven creation for controlled onboarding
-- Authentication integration for enterprise environments
-- Console access for automation and bulk operations
+Prerequisites:
 
-You can also use the [users API endpoint](../../../api/users.md#create-a-user) to automatically create users.
-
-Choose the right method based on your organization's size, security requirements, and workflows.
-
-## Create a user on the sign-in page
-
-By default, any user visiting your GitLab instance can register for an account.
-If you have previously [disabled this setting](../../../administration/settings/sign_up_restrictions.md#disable-new-sign-ups), you must turn it back on.
+- [Sign-up must be enabled](../../../administration/settings/sign_up_restrictions.md).
 
 Users can create their own accounts by either:
 
 - Selecting the **Register now** link on the sign-in page.
-- Navigating to your GitLab instance's sign-up link (for example: `https://gitlab.example.com/users/sign_up`).
+- Navigating to your GitLab instance's sign-up link. For example: `https://gitlab.example.com/users/sign_up`.
 
-## Create a user in the Admin area
+## Create users in Admin area
 
 Prerequisites:
 
-- You must be an administrator for the instance.
+- You must have administrator access to the instance.
 
-To create a user:
+To create a user manually:
 
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Overview > Users**.
 1. Select **New user**.
-1. In the **Account** section, enter the required account information.
-1. Optional. In the **Access** section, configure any project limits or user type settings.
+1. Complete the required fields, such as name, username, and email.
 1. Select **Create user**.
 
-GitLab sends an email to the user with a sign-in link, and the user must create a password when
-they first sign in. You can also directly [set a password](../../../security/reset_user_password.md#use-the-ui)
-for the user.
+A reset link is sent to the user's email and they are forced to set their
+password on first sign in.
 
-## Create a user with an authentication integration
+To set a user's password without relying on the email confirmation, after you
+create a user following the previous steps:
 
-GitLab can automatically create user accounts through authentication integrations.
-Users are created when they:
+1. Select the user.
+1. Select **Edit**.
+1. Complete the password and password confirmation fields.
+1. Select **Save changes**.
 
-- Are provisioned through [SCIM](../../group/saml_sso/scim_setup.md) in the identity provider.
-- Sign in for the first time with:
-  - [LDAP](../../../administration/auth/ldap/_index.md)
-  - [Group SAML](../../group/saml_sso/_index.md)
-  - An [OmniAuth provider](../../../integration/omniauth.md) that has the setting `allow_single_sign_on` turned on
+The user can now sign in with the new username and password, and they are asked
+to change the password you set up for them.
 
-## Create a user through the Rails console
+NOTE:
+If you wanted to create a test user, you could follow the previous steps
+by providing a fake email and using the same password in the final confirmation.
 
-{{< alert type="warning" >}}
+## Create users through authentication integrations
 
-Commands that change data can cause damage if not run correctly or under the right conditions.
-Always run commands in a test environment first and have a backup instance ready to restore.
+Users are:
 
-{{< /alert >}}
+- Automatically created upon first sign in with the [LDAP integration](../../../administration/auth/ldap/index.md).
+- Created when first signing in using an [OmniAuth provider](../../../integration/omniauth.md) if
+  the `allow_single_sign_on` setting is present.
+- Created when first signing with [Group SAML](../../group/saml_sso/index.md).
+- Automatically created by [SCIM](../../group/saml_sso/scim_setup.md) when the user is created in
+  the identity provider.
+
+## Create users through the Rails console
+
+WARNING:
+Commands that change data can cause damage if not run correctly or under the right conditions. Always run commands in a test environment first and have a backup instance ready to restore.
+You can create a user through the Rails console.
+
+If you want to automate user creation, you should use [the users API endpoint](../../../api/users.md#create-a-user) instead. This is because GitLab source code is subject to change at any time.
 
 To create a user through the Rails console:
 
-1. Start a [Rails console session](../../../administration/operations/rails_console.md#starting-a-rails-console-session).
-1. Run the command according to your GitLab version:
+1. [Start a Rails console session](../../../administration/operations/rails_console.md#starting-a-rails-console-session).
+1. The command you run to create a user differs depending on your version of GitLab.
 
-  {{< tabs >}}
+   For GitLab 16.10 and earlier, run:
 
-  {{< tab title="16.10 and earlier" >}}
+   ```ruby
+   u = User.new(username: 'test_user', email: 'test@example.com', name: 'Test User', password: 'password', password_confirmation: 'password')
+   # u.assign_personal_namespace
+   u.skip_confirmation! # Use only if you want the user to be automatically confirmed. If you do not use this, the user receives a confirmation email.
+   u.save!
+   ```
 
-  ```ruby
-  u = User.new(username: 'test_user', email: 'test@example.com', name: 'Test User', password: 'password', password_confirmation: 'password')
-  # u.assign_personal_namespace
-  u.skip_confirmation! # Use only if you want the user to be automatically confirmed. If you do not use this, the user receives a confirmation email.
-  u.save!
-  ```
+   For GitLab 16.11 and later, run:
 
-  {{< /tab >}}
-
-  {{< tab title="16.11 through 17.6" >}}
-
-  ```ruby
-  u = User.new(username: 'test_user', email: 'test@example.com', name: 'Test User', password: 'password', password_confirmation: 'password')
-  u.assign_personal_namespace(Organizations::Organization.default_organization)
-  u.skip_confirmation! # Use only if you want the user to be automatically confirmed. If you do not use this, the user receives a confirmation email.
-  u.save!
-  ```
-
-  {{< /tab >}}
-
-  {{< tab title="17.7 and later" >}}
-
-  ```ruby
-  u = Users::CreateService.new(nil,
-    username: 'test_user',
-    email: 'test@example.com',
-    name: 'Test User',
-    password: '123password',
-    password_confirmation: '123password',
-    organization_id: Organizations::Organization.first.id,
-    skip_confirmation: true
-  ).execute
-  ```
-
-  {{< /tab >}}
-
-  {{< /tabs >}}
+   ```ruby
+   u = User.new(username: 'test_user', email: 'test@example.com', name: 'Test User', password: 'password', password_confirmation: 'password')
+   u.assign_personal_namespace(Organizations::Organization.default_organization)
+   u.skip_confirmation! # Use only if you want the user to be automatically confirmed. If you do not use this, the user receives a confirmation email.
+   u.save!
+   ```

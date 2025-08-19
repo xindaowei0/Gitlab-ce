@@ -48,7 +48,7 @@ RSpec.shared_examples 'WikiPages::UpdateService#execute' do |container_type|
     end
 
     it 'doesn not create a WikiPage::Meta record' do
-      expect { service.execute(page) }.to not_change { WikiPage::Meta.count }
+      expect { service.execute(page) }.to change { WikiPage::Meta.count }.by 0
     end
   end
 
@@ -64,13 +64,8 @@ RSpec.shared_examples 'WikiPages::UpdateService#execute' do |container_type|
 
     subject(:track_event) { service.execute(page) }
 
-    it "triggers an internal event" do
-      expect { track_event }.to trigger_internal_events('update_wiki_page').with(
-        category: 'InternalEventTracking',
-        user: user,
-        project: project,
-        namespace: namespace
-      )
+    it_behaves_like 'internal event tracking' do
+      let(:event) { 'update_wiki_page' }
     end
 
     context 'with group container', if: container_type == :group do
@@ -84,24 +79,27 @@ RSpec.shared_examples 'WikiPages::UpdateService#execute' do |container_type|
         let(:event) { 'update_group_wiki_page' }
       end
     end
+  end
 
-    context 'when the updated page is a template' do
-      let(:page) { create(:wiki_page, title: "#{Wiki::TEMPLATES_DIR}/foobar") }
+  context 'when the updated page is a template' do
+    let(:page) { create(:wiki_page, title: "#{Wiki::TEMPLATES_DIR}/foobar") }
 
-      it "triggers an internal event" do
-        expect { track_event }.to trigger_internal_events('update_wiki_page').with(
-          category: 'InternalEventTracking',
-          user: user,
-          project: project,
-          namespace: namespace,
-          additional_properties: { label: 'template', property: 'markdown' }
-        )
-      end
+    it_behaves_like 'internal event tracking' do
+      let(:event) { 'update_wiki_page' }
+      let(:project) { container if container.is_a?(Project) }
+      let(:namespace) { container.is_a?(Group) ? container : container.namespace }
+      let(:label) { 'template' }
+      let(:property) { 'markdown' }
+
+      subject(:track_event) { service.execute(page) }
     end
   end
 
   shared_examples 'adds activity event' do
     it 'adds a new wiki page activity event' do
+      # TODO: https://gitlab.com/gitlab-org/gitlab/-/issues/216904
+      pending('group wiki support') if container_type == :group
+
       expect { service.execute(page) }.to change { Event.count }.by 1
 
       expect(Event.recent.first).to have_attributes(

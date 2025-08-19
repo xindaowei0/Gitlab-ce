@@ -180,24 +180,6 @@ RSpec.describe Emails::Projects do
     end
   end
 
-  describe '#repository_push_email' do
-    let(:recipient) { user }
-
-    subject { Notify.repository_push_email(project.id, { author_id: user.id, ref: 'main', action: :create }) }
-
-    it_behaves_like 'it should not have Gmail Actions links'
-    it_behaves_like 'a user cannot unsubscribe through footer link'
-    it_behaves_like 'appearance header and footer enabled'
-    it_behaves_like 'appearance header and footer not enabled'
-    it_behaves_like 'an email with suffix'
-
-    it 'has the correct subject and body' do
-      is_expected.to have_subject("[Git][#{project.full_path}] Pushed new branch main")
-      is_expected.to have_body_text(project.full_path)
-      is_expected.to have_body_text("#{user.name} pushed new branch main at")
-    end
-  end
-
   describe '.inactive_project_deletion_warning_email' do
     let(:recipient) { user }
     let(:deletion_date) { "2022-01-10" }
@@ -281,65 +263,6 @@ RSpec.describe Emails::Projects do
     it 'has the correct subject and body' do
       is_expected.to have_subject("#{project.name} | Project export error")
       is_expected.to have_body_text("#{project.name} | Project export error")
-    end
-  end
-
-  describe '#project_scheduled_for_deletion' do
-    let_it_be(:user) { create(:user) }
-    let_it_be(:frozen_time) { Time.new(2023, 10, 15, 12, 0, 0) }
-    let_it_be(:project) { create(:project, marked_for_deletion_on: frozen_time) }
-
-    let(:deletion_adjourned_period) { 7 }
-    let(:deletion_date) { (frozen_time.to_date + deletion_adjourned_period.days).strftime('%B %-d, %Y') }
-
-    before do
-      stub_application_setting(deletion_adjourned_period: deletion_adjourned_period)
-      allow_next_instance_of(Project) do |instance|
-        allow(instance).to receive(:marked_for_deletion_on).and_return(frozen_time)
-      end
-    end
-
-    subject { Notify.project_scheduled_for_deletion(user.id, project.id) }
-
-    it 'has expected content', :aggregate_failures do
-      is_expected.to have_subject("#{project.name} | Project scheduled for deletion")
-      is_expected.to have_body_text(project.full_name)
-      is_expected.to have_body_text(deletion_adjourned_period.to_s)
-      is_expected.to have_body_text(deletion_date)
-    end
-  end
-
-  describe '#pipeline_variables_migration_complete_email' do
-    let(:updated_count) { 5 }
-    let(:skipped_count) { 2 }
-
-    let(:mail) do
-      Notify.pipeline_variables_migration_complete_email(
-        recipient,
-        group,
-        { updated_count: updated_count, skipped_count: skipped_count }
-      )
-    end
-
-    subject { mail }
-
-    it_behaves_like 'an email sent to a user'
-    it_behaves_like 'an email sent from GitLab'
-    it_behaves_like 'it should not have Gmail Actions links'
-    it_behaves_like 'a user cannot unsubscribe through footer link'
-    it_behaves_like 'appearance header and footer enabled'
-    it_behaves_like 'appearance header and footer not enabled'
-
-    it 'has the correct subject and body' do
-      is_expected.to have_subject("#{group.name} | Pipeline variables settings migration complete")
-      is_expected.to have_body_text('All projects in the')
-      is_expected.to have_body_text(group.name)
-      is_expected.to have_body_text('group were checked for pipeline variables usage')
-      is_expected.to have_body_text("#{updated_count} projects were not using pipeline variables")
-      is_expected.to have_body_text('CI/CD settings were updated to prevent future pipeline variable usage')
-      is_expected.to have_body_text("#{skipped_count} have used pipeline variables in the past")
-      is_expected.to have_body_text('These projects\' CI/CD settings were not updated as there is a risk')
-      is_expected.to have_body_text('Projects that could not be updated need manual review')
     end
   end
 end

@@ -3,8 +3,6 @@
 module WorkItems
   class RelatedWorkItemLink < ApplicationRecord
     include LinkableItem
-    include CreatedAtFilterable
-    include UpdatedAtFilterable
 
     self.table_name = 'issue_links'
 
@@ -56,10 +54,10 @@ module WorkItems
     end
 
     def find_restriction(source_type_id, target_type_id)
-      ::WorkItems::SystemDefined::RelatedLinkRestriction.find_by(
-        source_type_id: source_type_id,
-        target_type_id: target_type_id,
-        link_type: link_type
+      ::WorkItems::RelatedLinkRestriction.find_by_source_type_id_and_target_type_id_and_link_type(
+        source_type_id,
+        target_type_id,
+        link_type
       )
     end
   end

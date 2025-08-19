@@ -34,7 +34,7 @@ RSpec.describe Gitlab::Email::Receiver, feature_category: :shared do
 
       metadata = receiver.mail_metadata
 
-      expect(metadata.keys).to match_array(%i[mail_uid from_address to_address mail_key references delivered_to envelope_to x_envelope_to meta received_recipients cc_address x_original_to x_forwarded_to x_delivered_to])
+      expect(metadata.keys).to match_array(%i[mail_uid from_address to_address mail_key references delivered_to envelope_to x_envelope_to meta received_recipients cc_address x_original_to x_forwarded_to])
       expect(metadata[:meta]).to include(client_id: client_id, project: project.full_path)
       expect(metadata[meta_key]).to eq(meta_value)
     end
@@ -168,30 +168,13 @@ RSpec.describe Gitlab::Email::Receiver, feature_category: :shared do
       it_behaves_like 'successful receive'
     end
 
-    context 'when in a X-Delivered-To header' do
-      let(:email_raw) do
-        <<~EMAIL
-        From: jake@example.com
-        To: to@example.com
-        X-Delivered-To: #{incoming_email}
-        Subject: Issue titile
-
-        Issue description
-        EMAIL
-      end
-
-      let(:meta_key) { :x_delivered_to }
-
-      it_behaves_like 'successful receive'
-    end
-
     context 'for Service Desk custom email' do
       let_it_be_with_refind(:setting) { create(:service_desk_setting, project: project, add_external_participants_from_cc: true) }
 
       let!(:credential) { create(:service_desk_custom_email_credential, project: project) }
       let!(:verification) { create(:service_desk_custom_email_verification, :finished, project: project) }
 
-      let(:incoming_email) { ::ServiceDesk::Emails.new(project).send(:incoming_address) }
+      let(:incoming_email) { project.service_desk_incoming_address }
       let(:mail_key) { "5de1a83a6fc3c9fe34d756c7f484159e" }
       let(:email) { "support+#{mail_key}@example.com" }
       let(:meta_key) { :to_address }
@@ -262,7 +245,7 @@ RSpec.describe Gitlab::Email::Receiver, feature_category: :shared do
       end
 
       context 'for verification email' do
-        let(:mail_key) { ::ServiceDesk::Emails.new(project).default_subaddress_part }
+        let(:mail_key) { project.default_service_desk_subaddress_part }
         let(:email) { "support+verify@example.com" }
 
         it_behaves_like 'successful receive from Delivered-To header'
@@ -270,7 +253,7 @@ RSpec.describe Gitlab::Email::Receiver, feature_category: :shared do
       end
 
       context 'for email to custom email address' do
-        let(:mail_key) { ::ServiceDesk::Emails.new(project).default_subaddress_part }
+        let(:mail_key) { project.default_service_desk_subaddress_part }
         let(:email) { "support@example.com" }
 
         it_behaves_like 'successful receive from Delivered-To header'

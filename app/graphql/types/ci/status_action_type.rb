@@ -1,5 +1,4 @@
 # frozen_string_literal: true
-
 module Types
   module Ci
     # rubocop: disable Graphql/AuthorizeTypes
@@ -10,7 +9,7 @@ module Types
         description: 'Title for the button, for example: Retry the job.'
       field :confirmation_message, GraphQL::Types::String, null: true,
         description: 'Custom confirmation message for a manual job.',
-        experiment: { milestone: '17.0' }
+        alpha: { milestone: '17.0' }
       field :icon, GraphQL::Types::String, null: true,
         description: 'Icon used in the action button.'
       field :id, GraphQL::Types::String, null: false,

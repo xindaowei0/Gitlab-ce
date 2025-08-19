@@ -1,7 +1,8 @@
 <script>
 import { GlSprintf, GlAvatarLink, GlAvatar } from '@gitlab/ui';
 import { escape } from 'lodash';
-import { mapState, mapActions } from 'pinia';
+// eslint-disable-next-line no-restricted-imports
+import { mapGetters, mapActions } from 'vuex';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import { confirmAction } from '~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal';
@@ -14,8 +15,6 @@ import TimelineEntryItem from '~/vue_shared/components/notes/timeline_entry_item
 import { __, s__, sprintf } from '~/locale';
 import { renderGFM } from '~/behaviors/markdown/render_gfm';
 import { detectAndConfirmSensitiveTokens } from '~/lib/utils/secret_detection';
-import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
-import { useNotes } from '~/notes/store/legacy_notes';
 import eventHub from '../event_hub';
 import noteable from '../mixins/noteable';
 import resolvable from '../mixins/resolvable';
@@ -100,25 +99,20 @@ export default {
       required: false,
       default: false,
     },
+    shouldScrollToNote: {
+      type: Boolean,
+      required: false,
+      default: true,
+    },
     discussion: {
       type: Object,
       required: false,
       default: null,
     },
-    autosaveKey: {
-      type: String,
-      required: false,
-      default: '',
-    },
-    restoreFromAutosave: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     return {
-      isEditingLocal: false,
+      isEditing: false,
       isDeleting: false,
       isRequesting: false,
       isResolving: false,
@@ -127,21 +121,8 @@ export default {
     };
   },
   computed: {
-    ...mapState(useLegacyDiffs, ['getDiffFileByHash']),
-    ...mapState(useNotes, ['targetNoteHash', 'getNoteableData', 'getUserData', 'commentsDisabled']),
-    isEditing: {
-      get() {
-        return this.note.isEditing ?? this.isEditingLocal;
-      },
-      set(value) {
-        this.isEditingLocal = value;
-        if (value) {
-          this.$emit('handleEdit');
-        } else {
-          this.$emit('cancelForm');
-        }
-      },
-    },
+    ...mapGetters('diffs', ['getDiffFileByHash']),
+    ...mapGetters(['targetNoteHash', 'getNoteableData', 'getUserData', 'commentsDisabled']),
     author() {
       return this.note.author;
     },
@@ -247,9 +228,6 @@ export default {
       const isFileComment = this.note.position?.position_type === 'file';
       return !this.isOverviewTab && (this.line || isFileComment);
     },
-    isAmazonQCodeReview() {
-      return this.author.username === 'amazon-q';
-    },
   },
   created() {
     const line = this.note.position?.line_range?.start || this.line;
@@ -272,8 +250,14 @@ export default {
     });
   },
 
+  mounted() {
+    if (this.isTarget && this.shouldScrollToNote) {
+      this.$el.scrollIntoView({ duration: 0 });
+    }
+  },
+
   methods: {
-    ...mapActions(useNotes, [
+    ...mapActions([
       'deleteNote',
       'removeNote',
       'updateNote',
@@ -284,6 +268,7 @@ export default {
     editHandler() {
       this.isEditing = true;
       this.setSelectedCommentPositionHover();
+      this.$emit('handleEdit');
     },
     async deleteHandler() {
       let { commentType } = this;
@@ -320,7 +305,7 @@ export default {
       }
     },
     updateSuccess() {
-      this.isEditingLocal = false;
+      this.isEditing = false;
       this.isRequesting = false;
       this.oldContent = null;
       renderGFM(this.$refs.noteBody.$el);
@@ -406,6 +391,7 @@ export default {
       }
       this.recoverNoteContent();
       this.isEditing = false;
+      this.$emit('cancelForm');
     }),
     recoverNoteContent() {
       if (this.oldContent) {
@@ -435,7 +421,7 @@ export default {
     <div
       v-if="showMultiLineComment"
       data-testid="multiline-comment"
-      class="gl-border-b gl-border-section gl-px-5 gl-py-3 gl-text-subtle"
+      class="gl-border-b-1 gl-border-gray-100 gl-px-5 gl-py-3 gl-text-gray-500 gl-border-b-solid"
     >
       <gl-sprintf :message="__('Comment on lines %{startLine} to %{endLine}')">
         <template #startLine>
@@ -498,6 +484,7 @@ export default {
             <slot name="note-header-info"></slot>
           </template>
           <span v-if="commit" v-safe-html="actionText"></span>
+          <span v-else-if="note.created_at" class="gl-hidden sm:gl-inline">&middot;</span>
         </note-header>
         <note-actions
           :author="author"
@@ -519,7 +506,6 @@ export default {
           :is-resolved="note.resolved || note.resolve_discussion"
           :is-resolving="isResolving"
           :resolved-by="note.resolved_by"
-          :is-amazon-q-code-review="isAmazonQCodeReview"
           :is-draft="note.isDraft"
           :resolve-discussion="note.isDraft && note.resolve_discussion"
           :discussion-id="discussionId"
@@ -541,8 +527,6 @@ export default {
             :line="line"
             :file="diffFile"
             :is-editing="isEditing"
-            :autosave-key="autosaveKey"
-            :restore-from-autosave="restoreFromAutosave"
             :help-page-path="helpPagePath"
             @handleFormUpdate="formUpdateHandler"
             @cancelForm="formCancelHandler"

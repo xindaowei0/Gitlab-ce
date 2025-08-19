@@ -26,7 +26,6 @@ describe('Sidebar Todo Widget', () => {
     todosQueryHandler = jest.fn().mockResolvedValue(noTodosResponse),
     provide = {},
     propsData = {},
-    stubs = {},
     apolloProvider = createMockApollo([[epicTodoQuery, todosQueryHandler]]),
   } = {}) => {
     wrapper = shallowMount(SidebarTodoWidget, {
@@ -43,7 +42,6 @@ describe('Sidebar Todo Widget', () => {
         issuableType: 'epic',
         ...propsData,
       },
-      stubs,
     });
   };
 
@@ -94,24 +92,23 @@ describe('Sidebar Todo Widget', () => {
     beforeEach(() => {
       createComponent({
         todosQueryHandler: jest.fn().mockResolvedValue(noTodosResponse),
-        stubs: { GlAnimatedTodoIcon },
       });
       return waitForPromises();
     });
 
     it('shows add todo icon', () => {
       expect(wrapper.findComponent(GlAnimatedTodoIcon).exists()).toBe(true);
+
       expect(wrapper.findComponent(GlAnimatedTodoIcon).props('isOn')).toBe(false);
     });
 
     it('sets default tooltip title', () => {
-      expect(wrapper.findComponent(GlButton).attributes('title')).toBe('Add a to-do item');
+      expect(wrapper.findComponent(GlButton).attributes('title')).toBe('Add a to do');
     });
 
-    it('when user has a to-do item', async () => {
+    it('when user has a to do', async () => {
       createComponent({
         todosQueryHandler: jest.fn().mockResolvedValue(todosResponse),
-        stubs: { GlAnimatedTodoIcon },
       });
 
       await waitForPromises();
@@ -162,32 +159,59 @@ describe('Sidebar Todo Widget', () => {
         mergeRequestTodoSubscription,
         subscriptionHandler,
       );
-
-      createComponent({
-        propsData: { issuableType: 'merge_request' },
-        apolloProvider,
-      });
-
-      return nextTick();
     });
 
-    it('updates todo button to have a new todo when subscription receives data', async () => {
-      mockSubscription.next({
-        data: {
-          issuableTodoUpdated: {
-            __typename: 'MergeRequest',
-            id: 'gid://gitlab/MergeRequest/1',
-            currentUserTodos: {
-              nodes: [{ id: 1 }],
-            },
+    describe('realtimeIssuableTodo feature flag is enabled', () => {
+      beforeEach(() => {
+        createComponent({
+          provide: {
+            glFeatures: { realtimeIssuableTodo: true },
           },
-        },
+          propsData: { issuableType: 'merge_request' },
+          apolloProvider,
+        });
+
+        return nextTick();
       });
 
-      await waitForPromises();
+      it('updates todo button to have a new todo when subscription receives data', async () => {
+        mockSubscription.next({
+          data: {
+            issuableTodoUpdated: {
+              __typename: 'MergeRequest',
+              id: 'gid://gitlab/MergeRequest/1',
+              currentUserTodos: {
+                nodes: [{ id: 1 }],
+              },
+            },
+          },
+        });
 
-      expect(subscriptionHandler).toHaveBeenCalled();
-      expect(findTodoButton().props('isTodo')).toBe(true);
+        await nextTick();
+
+        expect(subscriptionHandler).toHaveBeenCalled();
+        expect(findTodoButton().props('isTodo')).toBe(true);
+      });
+    });
+
+    describe('realtimeIssuableTodo feature flag is disabled', () => {
+      beforeEach(() => {
+        createComponent({
+          provide: {
+            glFeatures: { realtimeIssuableTodo: false },
+          },
+          propsData: { issuableType: 'merge_request' },
+          apolloProvider,
+        });
+
+        return nextTick();
+      });
+
+      it('does not subscribe to more', async () => {
+        await nextTick();
+
+        expect(subscriptionHandler).not.toHaveBeenCalled();
+      });
     });
   });
 });

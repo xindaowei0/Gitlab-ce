@@ -119,40 +119,6 @@ RSpec.describe 'getting group information', :with_license, feature_category: :gr
           names = graphql_data['group']['descendantGroups']['nodes'].map { |n| n['name'] }
           expect(names).to match_array(descendants.map(&:name))
         end
-
-        context 'when filtering group\'s descendant groups by ids' do
-          let(:fields) { %w[nodes { name }] }
-
-          let(:query) do
-            graphql_query_for(
-              'group',
-              { 'fullPath' => public_group.full_path },
-              query_graphql_field('descendantGroups', { ids: subgroup1.to_global_id.to_s }, fields)
-            )
-          end
-
-          it 'returns all descendant groups user has access to' do
-            post_graphql(query, current_user: admin)
-
-            names = graphql_data['group']['descendantGroups']['nodes'].map { |n| n['name'] }
-            expect(names).to match_array([subgroup1.name])
-          end
-        end
-      end
-    end
-
-    context 'when marked_for_deletion_on filter is applied' do
-      let(:marked_for_deletion_on) { Date.parse('2024-01-01') }
-      let(:group) do
-        create(:group_with_deletion_schedule, marked_for_deletion_on: marked_for_deletion_on, owners: user2)
-      end
-
-      it 'returns groups with marked_for_deletion_on' do
-        post_graphql(group_query(group), current_user: user2)
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(graphql_data['group']['id']).to eq(group.to_global_id.to_s)
-        expect(graphql_data['group']['markedForDeletionOn']).to eq(marked_for_deletion_on.iso8601)
       end
     end
 
@@ -277,24 +243,6 @@ RSpec.describe 'getting group information', :with_license, feature_category: :gr
         let(:current_user) { nil }
 
         it_behaves_like 'public group in which the user has no membership'
-      end
-    end
-
-    describe 'project statistics' do
-      it 'returns nil for each statistic because they are not supported in this query' do
-        post_graphql(group_query(private_group), current_user: admin)
-
-        expect(graphql_data_at(:group, :project_statistics)).to include({
-          "buildArtifactsSize" => nil,
-          "lfsObjectsSize" => nil,
-          "packagesSize" => nil,
-          "pipelineArtifactsSize" => nil,
-          "repositorySize" => nil,
-          "snippetsSize" => nil,
-          "storageSize" => nil,
-          "uploadsSize" => nil,
-          "wikiSize" => nil
-        })
       end
     end
   end

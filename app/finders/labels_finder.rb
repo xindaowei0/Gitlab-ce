@@ -25,7 +25,6 @@ class LabelsFinder < UnionFinder
     items = by_subscription(items)
     items = by_search(items)
     items = by_locked_labels(items)
-    items = by_archived(items) if Feature.enabled?(:labels_archive, :instance)
 
     items = items.with_preloaded_container if @preload_parent_association
     sort(items)
@@ -94,20 +93,6 @@ class LabelsFinder < UnionFinder
     labels.optionally_subscribed_by(subscriber_id)
   end
 
-  def by_archived(labels)
-    return labels unless filter_by_archived?
-
-    # When called from GraphQL, :archived will be boolean.
-    # When called from LabelsController, :archived will be a string ('true' / 'false')
-    archived = Gitlab::Utils.to_boolean(params[:archived])
-
-    labels.archived(archived)
-  end
-
-  def filter_by_archived?
-    params.has_key?(:archived) && [nil, ''].exclude?(params[:archived])
-  end
-
   def by_locked_labels(items)
     return items unless params[:locked_labels]
 
@@ -155,6 +140,7 @@ class LabelsFinder < UnionFinder
     @project
   end
 
+  # rubocop: disable CodeReuse/ActiveRecord
   def projects
     return @projects if defined?(@projects)
 
@@ -172,11 +158,12 @@ class LabelsFinder < UnionFinder
                   end
     end
 
-    @projects = @projects.id_in(params[:project_ids]) if projects?
-    @projects = @projects.without_order
+    @projects = @projects.where(id: params[:project_ids]) if projects?
+    @projects = @projects.reorder(nil)
 
     @projects
   end
+  # rubocop: enable CodeReuse/ActiveRecord
 
   def read_permission
     :read_label

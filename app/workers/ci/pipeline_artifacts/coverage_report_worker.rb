@@ -5,7 +5,7 @@ module Ci
     class CoverageReportWorker
       include ApplicationWorker
 
-      data_consistency :sticky
+      data_consistency :always
 
       sidekiq_options retry: 3
       include PipelineBackgroundQueue
@@ -21,7 +21,7 @@ module Ci
         return unless pipeline
 
         pipeline.root_ancestor.try do |root_ancestor_pipeline|
-          next if root_ancestor_pipeline.self_and_project_descendants.alive.any?
+          next unless root_ancestor_pipeline.self_and_project_descendants_complete?
 
           Ci::PipelineArtifacts::CoverageReportService.new(root_ancestor_pipeline).execute
         end

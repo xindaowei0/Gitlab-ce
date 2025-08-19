@@ -166,36 +166,6 @@ RSpec.describe API::Branches, feature_category: :source_code_management do
       end
     end
 
-    context 'when regex parameter is passed' do
-      context 'with branch exists' do
-        it 'returns correct branches' do
-          get api(route, user), params: { per_page: 100, regex: branch_name }
-
-          searched_branch_names = json_response.map { |branch| branch['name'] }
-          project_branch_names = project.repository.branch_names.grep(/#{branch_name}/)
-
-          expect(searched_branch_names).to match_array(project_branch_names)
-        end
-      end
-
-      context 'when branch does not exist' do
-        it 'returns an empty array' do
-          get api(route, user), params: { per_page: 100, regex: 'unknown_branch' }
-
-          expect(json_response).to eq []
-        end
-      end
-
-      context 'when regex is invalid' do
-        it 'returns 400 error' do
-          get api(route, user), params: { per_page: 100, regex: "(invalid" }
-
-          expect(response).to have_gitlab_http_status(:bad_request)
-          expect(json_response['message']).to eq('Regex is invalid')
-        end
-      end
-    end
-
     context 'when search parameter is passed' do
       context 'and branch exists' do
         it 'returns correct branches' do
@@ -242,7 +212,7 @@ RSpec.describe API::Branches, feature_category: :source_code_management do
 
       it_behaves_like 'repository branches'
 
-      describe 'caching' do
+      context 'caching' do
         it 'caches the query' do
           get api(route), params: { per_page: 1 }
 
@@ -273,32 +243,22 @@ RSpec.describe API::Branches, feature_category: :source_code_management do
           end
         end
 
-        context 'when the default_branch changes' do
-          it 'requests for new value after 30 seconds' do
-            get api(route), params: { per_page: 1 }
-
-            default_branch = project.default_branch
-            another_branch = project.repository.branch_names.reject { |name| name == default_branch }.first
-
-            project.repository.change_head(another_branch)
-
-            travel_to 31.seconds.from_now do
-              expect(API::Entities::Branch).to receive(:represent)
-
+        context 'requests for new value if cache context changes' do
+          context 'with changes in default_branch' do
+            it 'requests for new value after 30 seconds' do
               get api(route), params: { per_page: 1 }
+
+              default_branch = project.default_branch
+              another_branch = project.repository.branch_names.reject { |name| name == default_branch }.first
+
+              project.repository.change_head(another_branch)
+
+              travel_to 31.seconds.from_now do
+                expect(API::Entities::Branch).to receive(:represent)
+
+                get api(route), params: { per_page: 1 }
+              end
             end
-          end
-        end
-
-        context "when the project's protected branches change" do
-          it 'request for new value instantly' do
-            get api(route), params: { per_page: 1 }
-
-            ProtectedBranches::CreateService.new(project, user, { name: '*' }).execute(skip_authorization: true)
-
-            expect(API::Entities::Branch).to receive(:represent)
-
-            get api(route), params: { per_page: 1 }
           end
         end
       end

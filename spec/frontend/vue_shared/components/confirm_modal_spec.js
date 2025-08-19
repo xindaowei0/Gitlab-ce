@@ -1,5 +1,4 @@
 import { shallowMount } from '@vue/test-utils';
-import { GlAlert } from '@gitlab/ui';
 import { merge } from 'lodash';
 import { TEST_HOST } from 'helpers/test_constants';
 import eventHub, { EVENT_OPEN_CONFIRM_MODAL } from '~/vue_shared/components/confirm_modal_eventhub';
@@ -53,7 +52,7 @@ describe('vue_shared/components/confirm_modal', () => {
   const findFormData = () =>
     findForm()
       .findAll('input')
-      .wrappers.map((x) => ({ name: x.attributes('name'), value: x.element.value }));
+      .wrappers.map((x) => ({ name: x.attributes('name'), value: x.attributes('value') }));
   const findDomElementListener = () => wrapper.findComponent(DomElementListener);
   const triggerOpenWithEventHub = (modalData) => {
     eventHub.$emit(EVENT_OPEN_CONFIRM_MODAL, modalData);
@@ -83,7 +82,7 @@ describe('vue_shared/components/confirm_modal', () => {
     it('renders form missing values', () => {
       expect(findForm().attributes('action')).toBe('');
       expect(findFormData()).toEqual([
-        { name: '_method', value: '' },
+        { name: '_method', value: undefined },
         { name: 'authenticity_token', value: 'test-csrf-token' },
       ]);
     });
@@ -134,25 +133,6 @@ describe('vue_shared/components/confirm_modal', () => {
       it('renders message', () => {
         expect(findForm().element.innerHTML).toContain(expectation);
       });
-    });
-  });
-
-  describe('when the modal has errorAlertMessage property', () => {
-    beforeEach(() => {
-      createComponent();
-      const modalData = merge(
-        { ...MOCK_MODAL_DATA },
-        { modalAttributes: { errorAlertMessage: 'the alert message' } },
-      );
-
-      triggerOpenWithEventHub(modalData);
-    });
-
-    it('displays an alert component with the errorAlertMessage as the content', () => {
-      const alert = wrapper.findComponent(GlAlert);
-
-      expect(alert.props('variant')).toBe('danger');
-      expect(alert.text()).toBe('the alert message');
     });
   });
 

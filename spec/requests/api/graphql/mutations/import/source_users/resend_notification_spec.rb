@@ -41,7 +41,7 @@ RSpec.describe 'Resend notification to the reassigned user of an import source u
 
   context 'when user is authorized' do
     it 'resends notification and does not change status', :aggregate_failures do
-      expect(Notify).to receive_message_chain(:import_source_user_reassign, :deliver_later)
+      expect(Notify).to receive_message_chain(:import_source_user_reassign, :deliver_now)
 
       post_graphql_mutation(mutation, current_user: current_user)
 
@@ -66,6 +66,22 @@ RSpec.describe 'Resend notification to the reassigned user of an import source u
       expect(graphql_errors).to contain_exactly(
         hash_including(
           'message' => 'This endpoint has been requested too many times. Try again later.'
+        )
+      )
+    end
+  end
+
+  context 'when feature flag `importer_user_mapping`` disabled' do
+    before do
+      stub_feature_flags(importer_user_mapping: false)
+    end
+
+    it 'returns a resource not available error' do
+      post_graphql_mutation(mutation, current_user: current_user)
+
+      expect(graphql_errors).to contain_exactly(
+        hash_including(
+          'message' => '`importer_user_mapping` feature flag is disabled.'
         )
       )
     end

@@ -22,7 +22,7 @@ export default {
     return { id: 'release-tag-name', newTagName: '', show: false, isInputDirty: false };
   },
   computed: {
-    ...mapState('editNew', ['release']),
+    ...mapState('editNew', ['release', 'showCreateFrom']),
     ...mapGetters('editNew', ['validationErrors', 'isSearching', 'isCreating']),
     title() {
       return this.isCreating ? this.$options.i18n.createTitle : this.$options.i18n.selectTitle;
@@ -35,6 +35,12 @@ export default {
     },
     buttonText() {
       return this.release?.tagName || s__('Release|Search or create tag name');
+    },
+    buttonVariant() {
+      return this.showTagNameValidationError ? 'danger' : 'default';
+    },
+    createText() {
+      return this.newTagName ? this.$options.i18n.createTag : this.$options.i18n.typeNew;
     },
   },
   mounted() {
@@ -122,7 +128,7 @@ export default {
         @close-button-clicked="hidePopover"
         @hide.once="markInputAsDirty"
       >
-        <div class="gl-border-t-1 gl-border-strong gl-border-t-solid" @keyup="onPopoverKeyUp">
+        <div class="gl-border-t-1 gl-border-gray-200 gl-border-t-solid" @keyup="onPopoverKeyUp">
           <tag-create
             v-if="isCreating"
             v-model="newTagName"

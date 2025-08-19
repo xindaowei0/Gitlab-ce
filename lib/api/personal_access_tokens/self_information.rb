@@ -16,11 +16,6 @@ module API
       allow_access_with_scope(Gitlab::Auth.all_available_scopes)
 
       before { authenticate! }
-      before do
-        unless ::Current.token_info[:token_type] == 'PersonalAccessToken'
-          bad_request!("This endpoint requires token type to be a personal access token")
-        end
-      end
 
       helpers do
         def load_groups
@@ -39,7 +34,7 @@ module API
       resource :personal_access_tokens do
         desc "Get single personal access token" do
           detail 'Get the details of a personal access token by passing it to the API in a header'
-          success code: 200, model: Entities::PersonalAccessTokenWithLastUsedIps
+          success code: 200, model: Entities::PersonalAccessToken
           failure [
             { code: 401, message: 'Unauthorized' },
             { code: 404, message: 'Not found' }
@@ -47,7 +42,7 @@ module API
           tags %w[personal_access_tokens]
         end
         get 'self' do
-          present access_token, with: Entities::PersonalAccessTokenWithLastUsedIps
+          present access_token, with: Entities::PersonalAccessToken
         end
 
         desc "Return personal access token associations" do

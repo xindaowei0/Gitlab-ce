@@ -9,6 +9,8 @@ class GlobalPolicy < BasePolicy
   with_options scope: :user, score: 0
   condition(:access_locked) { @user&.access_locked? }
 
+  condition(:can_create_fork, scope: :user) { @user && @user.forkable_namespaces.any? { |namespace| @user.can?(:create_projects, namespace) } }
+
   condition(:required_terms_not_accepted, scope: :user, score: 0) do
     @user&.required_terms_not_accepted?
   end
@@ -35,16 +37,6 @@ class GlobalPolicy < BasePolicy
       @user.support_bot? ||
       @user.admin_bot? ||
       @user.service_account?
-  end
-
-  condition(:service_account_generated_email) do
-    @user&.service_account? &&
-      @user.email.start_with?(User::SERVICE_ACCOUNT_PREFIX) &&
-      @user.email.end_with?(User::NOREPLY_EMAIL_DOMAIN)
-  end
-
-  condition(:unconfirmed_email) do
-    @user.unconfirmed_email.present? && !@user.unconfirmed_email.end_with?(User::NOREPLY_EMAIL_DOMAIN)
   end
 
   rule { bot & ~bot_with_quick_actions_permitted }.policy do
@@ -92,14 +84,7 @@ class GlobalPolicy < BasePolicy
 
   rule { project_bot | service_account }.policy do
     prevent :log_in
-  end
-
-  rule { project_bot | service_account_generated_email }.policy do
     prevent :receive_notifications
-  end
-
-  rule { unconfirmed_email & ~(blocked | internal | anonymous | deactivated | project_bot) }.policy do
-    enable :receive_confirmation_instructions
   end
 
   rule { deactivated }.policy do
@@ -134,6 +119,10 @@ class GlobalPolicy < BasePolicy
     enable :create_group_with_default_branch_protection
   end
 
+  rule { can_create_fork }.policy do
+    enable :create_fork
+  end
+
   rule { access_locked }.policy do
     prevent :log_in
     prevent :use_slash_commands
@@ -149,31 +138,14 @@ class GlobalPolicy < BasePolicy
   end
 
   rule { admin }.policy do
-    enable :access_admin_area
     enable :read_custom_attribute
     enable :update_custom_attribute
     enable :approve_user
     enable :reject_user
     enable :read_usage_trends_measurement
-    enable :create_instance_runners
-    enable :admin_runners
+    enable :create_instance_runner
     enable :read_web_hook
     enable :admin_web_hook
-
-    # Admin pages
-    enable :read_admin_audit_log
-    enable :read_admin_background_jobs
-    enable :read_admin_background_migrations
-    enable :read_admin_cicd
-    enable :read_admin_gitaly_servers
-    enable :read_admin_health_check
-    enable :read_admin_database_diagnostics
-    enable :read_admin_metrics_dashboard
-    enable :read_admin_system_information
-    enable :read_admin_users
-    enable :read_admin_groups
-    enable :read_admin_projects
-    enable :read_application_statistics
   end
 
   # We can't use `read_statistics` because the user may have different permissions for different projects

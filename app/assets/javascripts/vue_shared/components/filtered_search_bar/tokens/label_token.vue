@@ -79,8 +79,7 @@ export default {
       return label.name || label.title;
     },
     updateListOfAllLabels() {
-      const dedupedLabels = this.dedupeLabels(this.labels);
-      dedupedLabels.forEach((label) => {
+      this.labels.forEach((label) => {
         if (!this.findLabelById(label.id)) {
           this.allLabels.push(label);
         }
@@ -94,8 +93,7 @@ export default {
           // We'd want to avoid doing this check but
           // labels.json and /groups/:id/labels & /projects/:id/labels
           // return response differently.
-          const rawLabels = Array.isArray(res) ? res : res.data;
-          this.labels = this.dedupeLabels(rawLabels);
+          this.labels = Array.isArray(res) ? res : res.data;
           this.updateListOfAllLabels();
 
           if (this.config.fetchLatestLabels) {
@@ -118,8 +116,7 @@ export default {
           // We'd want to avoid doing this check but
           // labels.json and /groups/:id/labels & /projects/:id/labels
           // return response differently.
-          const rawLabels = Array.isArray(res) ? res : res.data;
-          this.labels = this.dedupeLabels(rawLabels);
+          this.labels = Array.isArray(res) ? res : res.data;
           this.updateListOfAllLabels();
         })
         .catch(() =>
@@ -127,17 +124,6 @@ export default {
             message: __('There was a problem fetching latest labels.'),
           }),
         );
-    },
-    dedupeLabels(labels) {
-      const seen = new Set();
-      return labels.filter((label) => {
-        const labelName = this.getLabelName(label);
-        if (seen.has(labelName)) {
-          return false;
-        }
-        seen.add(labelName);
-        return true;
-      });
     },
   },
 };
@@ -191,8 +177,7 @@ export default {
           <gl-icon
             v-if="selections.includes(label.title)"
             name="check"
-            class="gl-mr-3 gl-shrink-0"
-            variant="subtle"
+            class="gl-mr-3 gl-shrink-0 gl-text-secondary"
           />
           <span
             :style="{ backgroundColor: label.color }"

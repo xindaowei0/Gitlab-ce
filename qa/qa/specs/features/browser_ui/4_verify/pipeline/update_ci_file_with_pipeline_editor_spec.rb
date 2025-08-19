@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Verify', feature_category: :pipeline_composition do
-    describe 'Update CI file with pipeline editor' do
+  RSpec.describe 'Verify' do
+    describe 'Update CI file with pipeline editor', product_group: :pipeline_authoring do
       let(:new_branch_name) { SecureRandom.hex(10) }
       let(:project) { create(:project, name: 'pipeline-editor-project') }
 
@@ -32,7 +32,7 @@ module QA
         edit_ci_file_content_and_create_merge_request
       end
 
-      it 'creates new pipelines, target branch, and merge request',
+      it 'creates new pipelines, target branch, and merge request', :blocking,
         testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/349005' do
         # Verify a new MR is created from the update
         Page::MergeRequest::Show.perform do |show|

@@ -58,30 +58,24 @@ module Gitlab
 
     def highlight_text(text, continue: true, plain: false, used_on: :blob)
       @gitlab_highlight_usage_counter.increment(used_on: used_on)
-      fix_attributes = used_on == :diff
 
       if plain
-        highlight_plain(text, fix_attributes:)
+        highlight_plain(text)
       else
-        highlight_rich(text, continue:, fix_attributes:)
+        highlight_rich(text, continue: continue)
       end
     end
 
-    def highlight_plain(text, fix_attributes: false)
-      @formatter.format(Rouge::Lexers::PlainText.lex(text), **context, fix_attributes:).html_safe
+    def highlight_plain(text)
+      @formatter.format(Rouge::Lexers::PlainText.lex(text), **context).html_safe
     end
 
-    def highlight_rich(text, continue: true, fix_attributes: false)
+    def highlight_rich(text, continue: true)
       tag = lexer.tag
       tokens = lexer.lex(text, continue: continue)
-      Gitlab::RenderTimeout.timeout { @formatter.format(tokens, **context, tag:, fix_attributes:).html_safe }
+      Gitlab::RenderTimeout.timeout { @formatter.format(tokens, **context, tag: tag).html_safe }
     rescue Timeout::Error => e
-      ErrorTracking.log_exception(
-        e,
-        message: 'Syntax highlighting timeout.',
-        lexer_tag: tag,
-        text_length: text.length
-      )
+      Gitlab::ErrorTracking.track_and_raise_for_dev_exception(e)
       highlight_plain(text)
     rescue StandardError
       highlight_plain(text)

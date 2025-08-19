@@ -2,7 +2,6 @@ import { GlKeysetPagination, GlEmptyState, GlSkeletonLoader } from '@gitlab/ui';
 import { shallowMount } from '@vue/test-utils';
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
-import { helpPagePath } from '~/helpers/help_page_helper';
 
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
@@ -18,6 +17,7 @@ import {
   UNFINISHED_STATUS,
   DELETE_SCHEDULED,
   ALERT_DANGER_IMAGE,
+  MISSING_OR_DELETED_IMAGE_BREADCRUMB,
   MISSING_OR_DELETED_IMAGE_TITLE,
   MISSING_OR_DELETED_IMAGE_MESSAGE,
 } from '~/packages_and_registries/container_registry/explorer/constants';
@@ -235,6 +235,7 @@ describe('Details Page', () => {
   describe('Delete Alert', () => {
     const config = {
       isAdmin: true,
+      garbageCollectionHelpPagePath: 'baz',
     };
     const deleteAlertType = 'success_tag';
 
@@ -257,18 +258,14 @@ describe('Details Page', () => {
 
       await waitForApolloRequestRender();
 
-      expect(findDeleteAlert().props()).toEqual({
-        ...config,
-        deleteAlertType,
-        garbageCollectionHelpPagePath: helpPagePath('administration/packages/container_registry', {
-          anchor: 'container-registry-garbage-collection',
-        }),
-      });
+      expect(findDeleteAlert().props()).toEqual({ ...config, deleteAlertType });
     });
   });
 
   describe('Partial Cleanup Alert', () => {
     const config = {
+      runCleanupPoliciesHelpPagePath: 'foo',
+      expirationPolicyHelpPagePath: 'bar',
       userCalloutsPath: 'call_out_path',
       userCalloutId: 'call_out_id',
       showUnfinishedTagCleanupCallout: true,
@@ -299,18 +296,8 @@ describe('Details Page', () => {
         await waitForApolloRequestRender();
 
         expect(findPartialCleanupAlert().props()).toEqual({
-          cleanupPoliciesHelpPagePath: helpPagePath(
-            'user/packages/container_registry/reduce_container_registry_storage',
-            {
-              anchor: 'cleanup-policy',
-            },
-          ),
-          runCleanupPoliciesHelpPagePath: helpPagePath(
-            'administration/packages/container_registry',
-            {
-              anchor: 'run-the-cleanup-policy',
-            },
-          ),
+          runCleanupPoliciesHelpPagePath: config.runCleanupPoliciesHelpPagePath,
+          cleanupPoliciesHelpPagePath: config.expirationPolicyHelpPagePath,
         });
       });
 
@@ -353,6 +340,36 @@ describe('Details Page', () => {
     });
   });
 
+  describe('Breadcrumb connection', () => {
+    it('when the details are fetched updates the name', async () => {
+      mountComponent();
+
+      await waitForApolloRequestRender();
+
+      expect(breadCrumbState.updateName).toHaveBeenCalledWith(containerRepositoryMock.name);
+    });
+
+    it(`when the image is missing set the breadcrumb to ${MISSING_OR_DELETED_IMAGE_BREADCRUMB}`, async () => {
+      mountComponent({ resolver: jest.fn().mockResolvedValue(graphQLEmptyImageDetailsMock) });
+
+      await waitForApolloRequestRender();
+
+      expect(breadCrumbState.updateName).toHaveBeenCalledWith(MISSING_OR_DELETED_IMAGE_BREADCRUMB);
+    });
+
+    it(`when the image has no name set the breadcrumb to project name`, async () => {
+      mountComponent({
+        resolver: jest
+          .fn()
+          .mockResolvedValue(graphQLImageDetailsMock({ ...containerRepositoryMock, name: null })),
+      });
+
+      await waitForApolloRequestRender();
+
+      expect(breadCrumbState.updateName).toHaveBeenCalledWith('gitlab-test');
+    });
+  });
+
   describe('when the image has a status different from null', () => {
     const resolver = jest
       .fn()
@@ -363,6 +380,7 @@ describe('Details Page', () => {
       await waitForApolloRequestRender();
 
       expect(findDetailsHeader().props('disabled')).toBe(true);
+      expect(findTagsList().props('disabled')).toBe(true);
     });
 
     it('shows a status alert', async () => {

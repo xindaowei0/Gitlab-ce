@@ -7,15 +7,12 @@ class Key < ApplicationRecord
   include Expirable
   include FromUnion
   include Todoable
-  include CreatedAtFilterable
 
   sha256_attribute :fingerprint_sha256
 
   belongs_to :user
 
   has_many :ssh_signatures, class_name: 'CommitSignatures::SshSignature'
-
-  has_many :todos, as: :target, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent -- Polymorphic association
 
   before_validation :generate_fingerprint
 
@@ -38,8 +35,7 @@ class Key < ApplicationRecord
 
   delegate :name, :email, to: :user, prefix: true
 
-  attribute :usage_type, :integer, limit: 2
-  enum :usage_type, {
+  enum usage_type: {
     auth_and_signing: 0,
     auth: 1,
     signing: 2
@@ -64,9 +60,6 @@ class Key < ApplicationRecord
   # Date is set specifically in this scope to improve query time.
   scope :expired_today_and_not_notified, -> { where(["date(expires_at AT TIME ZONE 'UTC') = CURRENT_DATE AND expiry_notification_delivered_at IS NULL"]) }
   scope :expiring_soon_and_not_notified, -> { where(["date(expires_at AT TIME ZONE 'UTC') > CURRENT_DATE AND date(expires_at AT TIME ZONE 'UTC') < ? AND before_expiry_notification_delivered_at IS NULL", DAYS_TO_EXPIRE.days.from_now.to_date]) }
-
-  scope :expires_before, ->(date) { where(arel_table[:expires_at].lteq(date)) }
-  scope :expires_after, ->(date) { where(arel_table[:expires_at].gteq(date)) }
 
   def self.regular_keys
     where(type: ['Key', nil])

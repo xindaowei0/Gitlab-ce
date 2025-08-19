@@ -30,9 +30,7 @@ module Gitlab
               imported_from: imported_from
             }.merge(resource_event_belongs_to(issue_event))
 
-            created_event = ResourceMilestoneEvent.create!(attrs)
-
-            push_reference(project, created_event, :user_id, issue_event[:actor]&.id)
+            ResourceMilestoneEvent.create!(attrs)
           end
 
           def action(event_type)

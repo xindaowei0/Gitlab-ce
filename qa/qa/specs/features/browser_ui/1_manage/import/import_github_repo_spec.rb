@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Manage', :github, :requires_admin, feature_category: :importers do
+  RSpec.describe 'Manage', :github, :requires_admin, product_group: :import_and_integrate do
     describe 'GitHub import',
       quarantine: {
         type: :investigating,
@@ -16,7 +16,7 @@ module QA
             project.group = group
             project.github_personal_access_token = Runtime::Env.github_access_token
             project.github_repository_path = github_repo
-            project.api_client = admin_api_client
+            project.api_client = api_client
           end
         end
 
@@ -24,7 +24,7 @@ module QA
           build(:issue,
             project: imported_project,
             iid: imported_project.issues.first[:iid],
-            api_client: admin_api_client).reload!
+            api_client: api_client).reload!
         end
 
         let(:imported_issue_events) do

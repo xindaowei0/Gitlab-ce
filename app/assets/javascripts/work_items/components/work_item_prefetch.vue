@@ -9,7 +9,6 @@ export default {
       default: '',
     },
   },
-  inheritAttrs: false,
   props: {
     workItemIid: {
       type: String,
@@ -42,7 +41,7 @@ export default {
         return !this.fullPath || this.skipQuery;
       },
       update(data) {
-        return data.workspace?.workItem ?? {};
+        return data.workspace.workItem ?? {};
       },
     },
   },

@@ -2,9 +2,8 @@
 key_path: database.mode
 description: What PostgreSQL database mode is used. Possible values are
   "single-database", "single-database-ci-connection", or "multiple-databases"
-product_group: database_frameworks
-product_categories:
-- database
+product_group: database
+product_category: database
 value_type: string
 status: active
 milestone: "15.11"
@@ -13,7 +12,10 @@ time_frame: none
 instrumentation_class: DatabaseMode
 data_source: system
 data_category: optional
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate

@@ -7,6 +7,7 @@ import (
 
 func parseAuthBackend(authBackend string) (*url.URL, error) {
 	backendURL, err := url.Parse(authBackend)
+	fmt.Printf("nikilesh backendURL: %+v\n", backendURL)
 	if err != nil {
 		return nil, err
 	}

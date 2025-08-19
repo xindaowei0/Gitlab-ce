@@ -36,6 +36,7 @@ export default {
   },
   data() {
     return {
+      isLoading: false,
       count: this.starCount,
       isStarred: this.starred,
     };
@@ -101,7 +102,7 @@ export default {
 </script>
 
 <template>
-  <gl-button-group>
+  <gl-button-group :vertical="false">
     <gl-button
       v-gl-tooltip
       class="star-btn"

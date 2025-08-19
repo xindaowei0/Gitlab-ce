@@ -1,11 +1,10 @@
 <!-- eslint-disable vue/multi-word-component-names -->
 <script>
-import { joinPaths } from '~/lib/utils/url_utility';
+import { getDocument, GlobalWorkerOptions } from 'pdfjs-dist/legacy/build/pdf';
+
 import Page from './page/index.vue';
 
-let pdfjs;
-let getDocument;
-let GlobalWorkerOptions;
+GlobalWorkerOptions.workerSrc = '/assets/webpack/pdfjs/pdf.worker.min.js';
 
 export default {
   components: { Page },
@@ -36,23 +35,13 @@ export default {
     if (this.hasPDF) this.load();
   },
   methods: {
-    async loadPDFJS() {
-      // eslint-disable-next-line import/extensions
-      pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
-      ({ getDocument, GlobalWorkerOptions } = pdfjs);
-      GlobalWorkerOptions.workerSrc = joinPaths(
-        gon.relative_url_root,
-        process.env.PDF_JS_WORKER_PUBLIC_PATH,
-      );
-    },
-    async load() {
-      await this.loadPDFJS();
+    load() {
       this.pages = [];
       return getDocument({
         url: this.document,
-        cMapUrl: joinPaths(gon.relative_url_root, process.env.PDF_JS_CMAPS_PUBLIC_PATH),
+        cMapUrl: '/assets/webpack/pdfjs/cmaps/',
         cMapPacked: true,
-        isEvalSupported: true,
+        isEvalSupported: false,
       })
         .promise.then(this.renderPages)
         .then((pages) => {

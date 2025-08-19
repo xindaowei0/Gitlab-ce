@@ -1,17 +1,16 @@
 import Vue, { nextTick } from 'vue';
 import { GlTokenSelector, GlAlert } from '@gitlab/ui';
-import { escape } from 'lodash';
 import VueApollo from 'vue-apollo';
-import { shallowMountExtended, mountExtended } from 'helpers/vue_test_utils_helper';
+import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import WorkItemTokenInput from '~/work_items/components/shared/work_item_token_input.vue';
-import { WORK_ITEM_TYPE_ENUM_TASK, WORK_ITEM_TYPE_NAME_TASK } from '~/work_items/constants';
+import { WORK_ITEM_TYPE_ENUM_TASK } from '~/work_items/constants';
 import groupWorkItemsQuery from '~/work_items/graphql/group_work_items.query.graphql';
 import projectWorkItemsQuery from '~/work_items/graphql/project_work_items.query.graphql';
 import workItemsByReferencesQuery from '~/work_items/graphql/work_items_by_references.query.graphql';
 import workItemAncestorsQuery from '~/work_items/graphql/work_item_ancestors.query.graphql';
-import { searchWorkItemsResponse, mockWorkItemReferenceQueryResponse } from '../../mock_data';
+import { searchWorkItemsResponse, mockworkItemReferenceQueryResponse } from '../../mock_data';
 
 Vue.use(VueApollo);
 
@@ -48,17 +47,6 @@ describe('WorkItemTokenInput', () => {
           iid: '2',
           title: 'Task 1',
           confidential: false,
-          namespace: {
-            id: 'gid://gitlab/Group/1',
-            fullPath: 'test-project-path',
-            __typename: 'Namespace',
-          },
-          workItemType: {
-            id: 'gid://gitlab/WorkItems::Type/5',
-            name: 'Task',
-            iconName: 'issue-type-task',
-            __typename: 'WorkItemType',
-          },
           __typename: 'WorkItem',
         },
         {
@@ -66,17 +54,6 @@ describe('WorkItemTokenInput', () => {
           iid: '3',
           title: 'Task 2',
           confidential: false,
-          namespace: {
-            id: 'gid://gitlab/Group/1',
-            fullPath: 'test-project-path',
-            __typename: 'Namespace',
-          },
-          workItemType: {
-            id: 'gid://gitlab/WorkItems::Type/5',
-            name: 'Task',
-            iconName: 'issue-type-task',
-            __typename: 'WorkItemType',
-          },
           __typename: 'WorkItem',
         },
         {
@@ -84,17 +61,6 @@ describe('WorkItemTokenInput', () => {
           iid: '4',
           title: 'Task 3',
           confidential: false,
-          namespace: {
-            id: 'gid://gitlab/Group/1',
-            fullPath: 'test-project-path',
-            __typename: 'Namespace',
-          },
-          workItemType: {
-            id: 'gid://gitlab/WorkItems::Type/5',
-            name: 'Task',
-            iconName: 'issue-type-task',
-            __typename: 'WorkItemType',
-          },
           __typename: 'WorkItem',
         },
       ],
@@ -190,39 +156,8 @@ describe('WorkItemTokenInput', () => {
     iid: '3',
     title: 'Task 2',
     confidential: false,
-    namespace: {
-      id: 'gid://gitlab/Group/1',
-      fullPath: 'test-project-path',
-      __typename: 'Namespace',
-    },
-    workItemType: {
-      id: 'gid://gitlab/WorkItems::Type/5',
-      name: 'Task',
-      iconName: 'issue-type-task',
-      __typename: 'WorkItemType',
-    },
     __typename: 'WorkItem',
   };
-
-  const mockWorkItemWithHTMLInput = {
-    id: 'gid://gitlab/WorkItem/459',
-    iid: 'Task 2 <svg><use href=#/></svg>',
-    title: 'Task 2 <svg><use href=#/></svg>',
-    confidential: false,
-    namespace: {
-      id: 'gid://gitlab/Group/1',
-      fullPath: 'test-project-path',
-      __typename: 'Namespace',
-    },
-    workItemType: {
-      id: 'gid://gitlab/WorkItems::Type/5',
-      name: 'Task',
-      iconName: 'issue-type-task',
-      __typename: 'WorkItemType',
-    },
-    __typename: 'WorkItem',
-  };
-
   const groupSearchedWorkItemResolver = jest.fn().mockResolvedValue(
     searchWorkItemsResponse({
       workItems: [mockWorkItem],
@@ -236,22 +171,21 @@ describe('WorkItemTokenInput', () => {
 
   const workItemReferencesQueryResolver = jest
     .fn()
-    .mockResolvedValue(mockWorkItemReferenceQueryResponse);
+    .mockResolvedValue(mockworkItemReferenceQueryResponse);
 
   const workItemAncestorsQueryHandler = jest.fn().mockResolvedValue(workItemAncestorsQueryResponse);
 
   const createComponent = async ({
-    mountFn = shallowMountExtended,
     workItemsToAdd = [],
     parentConfidential = false,
     parentWorkItemId = WORK_ITEM_ID,
     childrenIds = [],
-    childrenType = WORK_ITEM_TYPE_NAME_TASK,
+    childrenType = WORK_ITEM_TYPE_ENUM_TASK,
     areWorkItemsToAddValid = true,
     workItemsResolver = searchWorkItemTextResolver,
     isGroup = false,
   } = {}) => {
-    wrapper = mountFn(WorkItemTokenInput, {
+    wrapper = shallowMountExtended(WorkItemTokenInput, {
       apolloProvider: createMockApollo([
         [projectWorkItemsQuery, workItemsResolver],
         [groupWorkItemsQuery, groupSearchedWorkItemResolver],
@@ -324,24 +258,6 @@ describe('WorkItemTokenInput', () => {
     expect(findTokenSelector().props('containerClass')).toBe('!gl-shadow-inner-1-red-500');
   });
 
-  it('renders the escaped dropdown items', async () => {
-    createComponent({
-      mountFn: mountExtended,
-      workItemsResolver: jest.fn().mockResolvedValue(
-        searchWorkItemsResponse({
-          workItems: [mockWorkItemWithHTMLInput],
-        }),
-      ),
-    });
-    findTokenSelector().vm.$emit('focus');
-    await waitForPromises();
-
-    const renderedContent = findTokenSelector().html();
-
-    expect(renderedContent).toContain(escape(mockWorkItemWithHTMLInput.title));
-    expect(renderedContent).toContain(escape(mockWorkItemWithHTMLInput.id));
-  });
-
   describe('when input data is provided', () => {
     const fillWorkItemInput = (input) => {
       findTokenSelector().vm.$emit('focus');
@@ -353,17 +269,6 @@ describe('WorkItemTokenInput', () => {
       iid: '101',
       title: 'Task 3',
       confidential: false,
-      namespace: {
-        id: 'gid://gitlab/Group/1',
-        fullPath: 'test-project-path',
-        __typename: 'Namespace',
-      },
-      workItemType: {
-        id: 'gid://gitlab/WorkItems::Type/5',
-        name: 'Task',
-        iconName: 'issue-type-task',
-        __typename: 'WorkItemType',
-      },
       __typename: 'WorkItem',
     };
     const mockWorkItemResponseItem2 = {
@@ -371,17 +276,6 @@ describe('WorkItemTokenInput', () => {
       iid: '3',
       title: 'Task 123',
       confidential: false,
-      namespace: {
-        id: 'gid://gitlab/Group/1',
-        fullPath: 'test-project-path',
-        __typename: 'Namespace',
-      },
-      workItemType: {
-        id: 'gid://gitlab/WorkItems::Type/5',
-        name: 'Task',
-        iconName: 'issue-type-task',
-        __typename: 'WorkItemType',
-      },
       __typename: 'WorkItem',
     };
     const mockWorkItemResponseItem3 = {
@@ -389,17 +283,6 @@ describe('WorkItemTokenInput', () => {
       iid: '123',
       title: 'Task 2',
       confidential: false,
-      namespace: {
-        id: 'gid://gitlab/Group/1',
-        fullPath: 'test-project-path',
-        __typename: 'Namespace',
-      },
-      workItemType: {
-        id: 'gid://gitlab/WorkItems::Type/5',
-        name: 'Task',
-        iconName: 'issue-type-task',
-        __typename: 'WorkItemType',
-      },
       __typename: 'WorkItem',
     };
 
