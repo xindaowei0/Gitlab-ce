@@ -28,6 +28,7 @@
 - cell
 - ci_scaling
 - ci_variables
+- cloud_connector
 - cloud_native_installation
 - code_quality
 - code_review_workflow
@@ -59,7 +60,6 @@
 - duo_chat
 - duo_setting
 - duo_workflow
-- durability_metrics
 - dynamic_application_security_testing
 - editor_extensions
 - environment_management
@@ -72,13 +72,13 @@
 - git
 - gitaly
 - gitlab_cli
-- gitlab_docs
 - global_search
 - groups_and_projects
 - helm_chart_registry
 - hosted_runners
 - importers
 - incident_management
+- infra_cost_data
 - infrastructure_as_code
 - insider_threat
 - instance_resiliency
@@ -87,7 +87,6 @@
 - job_artifacts
 - knowledge_graph
 - markdown
-- mcp_server
 - merge_trains
 - mlops
 - mobile_devops
@@ -102,7 +101,6 @@
 - organization
 - package_registry
 - pages
-- performance_tooling
 - permissions
 - pipeline_composition
 - pipeline_reports
@@ -148,5 +146,4 @@
 - web_ide
 - webhooks
 - wiki
-- workflow_catalog
 - workspaces

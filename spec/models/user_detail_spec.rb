@@ -294,6 +294,10 @@ RSpec.describe UserDetail, feature_category: :system_access do
       it { is_expected.to validate_length_of(:twitter).is_at_most(500) }
     end
 
+    describe '#skype' do
+      it { is_expected.to validate_length_of(:skype).is_at_most(500) }
+    end
+
     describe '#discord' do
       it { is_expected.to validate_length_of(:discord).is_at_most(500) }
 
@@ -465,10 +469,6 @@ RSpec.describe UserDetail, feature_category: :system_access do
         expect(user_detail.errors.full_messages).to match_array(["Website url is not a valid URL"])
       end
     end
-
-    it { is_expected.to validate_length_of(:email_otp).is_equal_to(64).allow_nil }
-
-    it { is_expected.to validate_length_of(:email_otp_last_sent_to).is_at_most(511) }
   end
 
   describe '#save' do
@@ -481,7 +481,8 @@ RSpec.describe UserDetail, feature_category: :system_access do
         bluesky: 'did:plc:ewvi7nxzyoun6zhxrhs64oiz',
         orcid: '1234-1234-1234-1234',
         mastodon: '@robin@example.com',
-        user_detail_organization: 'organization',
+        organization: 'organization',
+        skype: 'skype',
         twitter: 'twitter',
         website_url: 'https://example.com'
       }
@@ -506,6 +507,7 @@ RSpec.describe UserDetail, feature_category: :system_access do
     it_behaves_like 'prevents `nil` value', :orcid
     it_behaves_like 'prevents `nil` value', :mastodon
     it_behaves_like 'prevents `nil` value', :organization
+    it_behaves_like 'prevents `nil` value', :skype
     it_behaves_like 'prevents `nil` value', :twitter
     it_behaves_like 'prevents `nil` value', :website_url
   end
@@ -528,7 +530,7 @@ RSpec.describe UserDetail, feature_category: :system_access do
       end
     end
 
-    %i[linkedin twitter website_url].each do |attr|
+    %i[linkedin skype twitter website_url].each do |attr|
       it_behaves_like 'sanitizes html', attr
 
       it 'encodes HTML entities' do
@@ -555,28 +557,6 @@ RSpec.describe UserDetail, feature_category: :system_access do
         .and_call_original
 
       details.valid?
-    end
-  end
-
-  describe '#email_otp' do
-    let(:user_detail) { build(:user_detail) }
-    let(:hashed_value) { Devise.token_generator.digest(User, generate(:email), '123456') }
-
-    it 'can be set to a hashed value' do
-      expect { user_detail.email_otp = hashed_value }
-        .to change { user_detail.email_otp }.to(hashed_value)
-    end
-  end
-
-  describe '#as_json' do
-    let(:user_detail) { build(:user_detail, email_otp: Digest::SHA2.hexdigest('')) }
-
-    it 'includes attributes' do
-      expect(user_detail.as_json.keys).not_to be_empty
-    end
-
-    it 'does not include email_otp' do
-      expect(user_detail.as_json).not_to have_key('email_otp')
     end
   end
 end

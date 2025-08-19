@@ -20,7 +20,6 @@ RSpec.describe Ci::Workloads::RunWorkloadService, feature_category: :continuous_
   end
 
   let(:create_branch) { false }
-  let(:source_branch) { nil }
 
   describe '#execute' do
     subject(:execute) do
@@ -30,9 +29,7 @@ RSpec.describe Ci::Workloads::RunWorkloadService, feature_category: :continuous_
           current_user: user,
           source: source,
           workload_definition: workload_definition,
-          create_branch: create_branch,
-          source_branch: source_branch,
-          ci_variables_included: %w[A_PROJECT_VARIABLE A_GROUP_VARIABLE A_INSTANCE_VARIABLE]
+          create_branch: create_branch
         ).execute
     end
 
@@ -40,10 +37,7 @@ RSpec.describe Ci::Workloads::RunWorkloadService, feature_category: :continuous_
       before do
         create(:ci_variable, key: 'A_PROJECT_VARIABLE', project: project)
         create(:ci_group_variable, key: 'A_GROUP_VARIABLE', group: group)
-        create(:ci_variable, key: 'A_PROJECT_VARIABLE_NOT_INCLUDED', project: project)
-        create(:ci_group_variable, key: 'A_GROUP_VARIABLE_NOT_INCLUDED', group: group)
         create(:ci_instance_variable, key: 'A_INSTANCE_VARIABLE')
-        create(:ci_instance_variable, key: 'A_INSTANCE_VARIABLE_NOT_INCLUDED')
       end
 
       it 'starts a pipeline to execute workload' do
@@ -60,23 +54,15 @@ RSpec.describe Ci::Workloads::RunWorkloadService, feature_category: :continuous_
         expect(workload.pipeline).to be_present
       end
 
-      it 'only includes explicitly included project/group/instance variables' do
+      it 'does not include project/group/instance variables' do
         result = execute
         expect(result).to be_success
 
         pipeline = result.payload.pipeline
         build = pipeline.builds.first
-
-        # Refind it because it remembers CI variables initialized when it was created.
-        # Workload variables are only added when we recalculate the variables
-        build = Ci::Build.find(build.id)
-
-        expect(build.variables.map(&:key)).to include('A_PROJECT_VARIABLE')
-        expect(build.variables.map(&:key)).to include('A_GROUP_VARIABLE')
-        expect(build.variables.map(&:key)).to include('A_INSTANCE_VARIABLE')
-        expect(build.variables.map(&:key)).not_to include('A_PROJECT_VARIABLE_NOT_INCLUDED')
-        expect(build.variables.map(&:key)).not_to include('A_GROUP_VARIABLE_NOT_INCLUDED')
-        expect(build.variables.map(&:key)).not_to include('A_INSTANCE_VARIABLE_NOT_INCLUDED')
+        expect(build.variables.map(&:key)).not_to include('A_PROJECT_VARIABLE')
+        expect(build.variables.map(&:key)).not_to include('A_GROUP_VARIABLE')
+        expect(build.variables.map(&:key)).not_to include('A_INSTANCE_VARIABLE')
       end
 
       it 'adds the CI_WORKLOAD_REF variable' do
@@ -104,56 +90,6 @@ RSpec.describe Ci::Workloads::RunWorkloadService, feature_category: :continuous_
 
           workload = result.payload
           expect(workload.branch_name).to match(%r{workloads/\w+})
-        end
-
-        context 'when source_branch exists' do
-          let(:source_branch) { 'feature-branch' }
-
-          before do
-            project.repository.create_branch(source_branch, project.default_branch)
-          end
-
-          it 'creates a new branch from the specified source_branch' do
-            result = execute
-
-            expect(result).to be_success
-
-            workload = result.payload
-            expect(workload.branch_name).to match(%r{workloads/\w+})
-
-            new_branch = project.repository.find_branch(workload.branch_name)
-            source_commit = project.repository.find_branch(source_branch).dereferenced_target.sha
-
-            expect(new_branch.dereferenced_target.sha).to eq(source_commit)
-          end
-        end
-
-        context 'when source_branch does not exist' do
-          let(:source_branch) { 'non-existent-branch' }
-
-          it 'creates a new branch from the default branch' do
-            expect(project.repository).to receive(:add_branch)
-                                            .with(user, match(%r{^workloads/\w+}),
-                                              project.default_branch_or_main, skip_ci: true)
-                                            .and_call_original
-
-            result = execute
-            expect(result).to be_success
-
-            workload = result.payload
-            expect(workload.branch_name).to match(%r{workloads/\w+})
-          end
-        end
-
-        context 'when source_branch is nil' do
-          it 'creates a new branch from the default branch' do
-            expect(project.repository).to receive(:add_branch)
-              .with(user, match(%r{^workloads/\w+}), project.default_branch_or_main, skip_ci: true)
-              .and_call_original
-
-            result = execute
-            expect(result).to be_success
-          end
         end
       end
     end

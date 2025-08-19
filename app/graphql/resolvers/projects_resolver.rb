@@ -55,10 +55,6 @@ module Resolvers
       required: false,
       description: "Filters by projects that are not archived and not marked for deletion."
 
-    argument :visibility_level, ::Types::VisibilityLevelsEnum,
-      required: false,
-      description: 'Filter projects by visibility level.'
-
     before_connection_authorization do |projects, current_user|
       ::Preloaders::UserMaxAccessLevelInProjectsPreloader.new(projects, current_user).execute
     end
@@ -82,16 +78,7 @@ module Resolvers
     end
 
     def unconditional_includes
-      [
-        :creator,
-        :group,
-        :invited_groups,
-        :project_setting,
-        :project_namespace,
-        {
-          namespace: [:namespace_settings_with_ancestors_inherited_settings]
-        }
-      ]
+      [:creator, :group, :invited_groups, :project_setting]
     end
 
     def finder_params(args)
@@ -107,9 +94,8 @@ module Resolvers
         aimed_for_deletion: args[:aimed_for_deletion],
         not_aimed_for_deletion: args[:not_aimed_for_deletion],
         marked_for_deletion_on: args[:marked_for_deletion_on],
-        visibility_level: args[:visibility_level],
         active: args[:active],
-        organization: ::Current.organization
+        current_organization: ::Current.organization
       }
     end
 

@@ -1,15 +1,3 @@
-export const MOCK_PROJECT = {
-  __typename: 'Project',
-  nameWithNamespace: 'GitLab Org / GitLab Test',
-  webUrl: 'https://gitlab.com/gitlab-org/gitlab-test',
-};
-
-export const MOCK_GROUP = {
-  __typename: 'Group',
-  fullName: 'GitLab Org',
-  webUrl: 'https://gitlab.com/gitlab-org',
-};
-
 export const MOCK_ISSUE = {
   __typename: 'Issue',
   webUrl: 'https://gitlab.com/gitlab-org/gitlab-test/-/issues/1',
@@ -55,40 +43,13 @@ export const MOCK_MILESTONE = {
 };
 
 export const MOCK_ITERATION = {
-  id: 'gid://gitlab/Iteration/1',
-  iid: '1',
-  startDate: '2024-10-01',
-  dueDate: '2024-10-14',
-  title: null,
-  webUrl: 'https://gitlab.com/groups/gitlab-org/-/iterations/1',
-  iterationCadence: {
-    id: 'gid://gitlab/Iterations::Cadence/7001',
-    title: 'testt',
-    __typename: 'IterationCadence',
-  },
   __typename: 'Iteration',
-};
-
-export const MOCK_WORK_ITEM_TYPE = {
-  __typename: 'WorkItemType',
-  iconName: 'issue-type-issue',
-  name: 'Issue',
-};
-
-export const MOCK_STATUS = {
-  __typename: 'WorkItemStatus',
-  category: 'to_do',
-  color: '#737278',
-  description: null,
-  iconName: 'status-waiting',
-  name: 'To do',
 };
 
 export const MOCK_ISSUES = {
   nodes: [
     {
       __typename: 'Issue',
-      id: 'gid://gitlab/Issue/1',
       iid: '1',
       title: 'Issue 1',
       reference: '#1',
@@ -99,7 +60,6 @@ export const MOCK_ISSUES = {
     },
     {
       __typename: 'Issue',
-      id: 'gid://gitlab/Issue/2',
       iid: '2',
       title: 'Issue 2',
       reference: '#2',
@@ -115,13 +75,11 @@ export const MOCK_LABELS = {
   nodes: [
     {
       __typename: 'Label',
-      id: 'gid://gitlab/Label/1',
       title: 'Label 1',
       color: '#FFAABB',
     },
     {
       __typename: 'Label',
-      id: 'gid://gitlab/Label/2',
       title: 'Label 2',
       color: '#FFBBAA',
     },
@@ -170,10 +128,3 @@ export const MOCK_FIELDS = [
   { key: 'state', label: 'State', name: 'state' },
   { key: 'description', label: 'Description', name: 'description' },
 ];
-
-export const MOCK_DIMENSION = {
-  title: 'From 2025-01-01 to 2025-01-31',
-  __typename: 'GlqlDimension',
-};
-
-export const MOCK_LINK = { title: 'title', webUrl: 'url' };

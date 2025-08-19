@@ -42,6 +42,7 @@ module Gitlab
       DEPLOY_TOKEN_HEADER = 'HTTP_DEPLOY_TOKEN'
       RUNNER_TOKEN_PARAM = :token
       RUNNER_JOB_TOKEN_PARAM = :token
+      PATH_DEPENDENT_FEED_TOKEN_REGEX = /\A#{User::FEED_TOKEN_PREFIX}(\h{64})-(\d+)\z/
 
       PARAM_TOKEN_KEYS = [
         PRIVATE_TOKEN_PARAM,
@@ -170,7 +171,15 @@ module Gitlab
       def cluster_agent_token_from_authorization_token
         return unless route_authentication_setting[:cluster_agent_token_allowed]
 
-        self.current_token = current_request.headers[Gitlab::Kas::INTERNAL_API_AGENT_REQUEST_HEADER]
+        # We are migrating from the `Authorization` header to one specific to cluster
+        # agents, `Gitlab-Agentk-Api-Request`. Both must be supported until KAS has
+        # been updated to use the new header, and then this first lookup can be removed.
+        # See https://gitlab.com/gitlab-org/gitlab/-/issues/406582.
+        self.current_token, _ = if current_request.authorization.present?
+                                  token_and_options(current_request)
+                                else
+                                  current_request.headers[Gitlab::Kas::INTERNAL_API_AGENTK_REQUEST_HEADER]
+                                end
 
         return unless current_token.present?
 
@@ -225,10 +234,6 @@ module Gitlab
         PARAM_TOKEN_KEYS.intersection(current_request.params.keys).any? ||
           HEADER_TOKEN_KEYS.intersection(current_request.env.keys).any? ||
           parsed_oauth_token.present?
-      end
-
-      def self.path_dependent_feed_token_regex
-        /\A(#{User::FEED_TOKEN_PREFIX}|#{User.prefix_for_feed_token})(\h{64})-(\d+)\z/
       end
 
       private
@@ -346,13 +351,13 @@ module Gitlab
       end
 
       def find_user_from_path_feed_token(token)
-        glft = token.match(AuthFinders.path_dependent_feed_token_regex)
+        glft = token.match(PATH_DEPENDENT_FEED_TOKEN_REGEX)
 
         return unless glft
 
         # make sure that user id uses decimal notation
-        user_id = glft[3].to_i(10)
-        digest = glft[2]
+        user_id = glft[2].to_i(10)
+        digest = glft[1]
 
         user = User.find_by_id(user_id)
         return unless user

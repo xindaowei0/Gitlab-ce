@@ -12,7 +12,6 @@ import createMockApollo from 'helpers/mock_apollo_helper';
 import setWindowLocation from 'helpers/set_window_location_helper';
 import CreateWorkItemCancelConfirmationModal from '~/work_items/components/create_work_item_cancel_confirmation_modal.vue';
 import {
-  CREATION_CONTEXT_NEW_ROUTE,
   WORK_ITEM_TYPE_ENUM_EPIC,
   WORK_ITEM_TYPE_ENUM_INCIDENT,
   WORK_ITEM_TYPE_ENUM_ISSUE,
@@ -58,7 +57,6 @@ describe('Create work item page component', () => {
     wrapper = shallowMount(CreateWorkItemPage, {
       propsData: {
         workItemTypeEnum: WORK_ITEM_TYPE_ENUM_ISSUE,
-        rootPageFullPath: 'gitlab-org',
         ...props,
       },
       apolloProvider: createMockApollo([[workItemRelatedItemQuery, relatedItemQueryHandler]]),
@@ -81,12 +79,11 @@ describe('Create work item page component', () => {
   const findCancelConfirmationModal = () =>
     wrapper.findComponent(CreateWorkItemCancelConfirmationModal);
 
-  it('renders CreateWorkItem component with expected props', () => {
+  it('passes the isGroup prop to the CreateWorkItem component', () => {
     const pushMock = jest.fn();
     createComponent({ $router: { push: pushMock } });
 
     expect(findCreateWorkItem().props()).toMatchObject({
-      creationContext: CREATION_CONTEXT_NEW_ROUTE,
       isGroup: false,
       preselectedWorkItemType: WORK_ITEM_TYPE_NAME_ISSUE,
     });
@@ -318,7 +315,7 @@ describe('Create work item page component', () => {
       expect(visitUrl).toHaveBeenCalledWith('/gitlab-org/gitlab-test/-/issues');
     });
 
-    it('confirmation modal closes when user clicks "Discard changes" and redirects to issues list page when on group `work_items/new` route', async () => {
+    it('confirmation modal closes when user clicks "Discard changes" and redirects to list page when on group `work_items/new` route', async () => {
       const historyMock = {
         base: '/groups/gitlab-org/-',
         current: {
@@ -344,7 +341,7 @@ describe('Create work item page component', () => {
       await nextTick();
 
       expect(findCancelConfirmationModal().props('isVisible')).toBe(false);
-      expect(visitUrl).toHaveBeenCalledWith('/groups/gitlab-org/-/issues');
+      expect(visitUrl).toHaveBeenCalledWith('/groups/gitlab-org/-/work_items');
     });
 
     it('confirmation modal closes when user clicks "Discard changes" and redirects to list page when on group `epics/new` route', async () => {

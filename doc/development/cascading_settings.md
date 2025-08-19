@@ -1,6 +1,6 @@
 ---
-stage: Growth
-group: Engagement
+stage: Foundations
+group: Personal Productivity
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
 title: Cascading Settings
 ---
@@ -69,13 +69,13 @@ Settings are not cascading by default. To define a cascading setting, take the f
 By defining an attribute using the `cascading_attr` method, a number of convenience
 methods are automatically defined.
 
-**Definition**:
+**Definition:**
 
 ```ruby
 cascading_attr :delayed_project_removal
 ```
 
-**Convenience Methods Available**:
+**Convenience Methods Available:**
 
 - `delayed_project_removal`
 - `delayed_project_removal=`

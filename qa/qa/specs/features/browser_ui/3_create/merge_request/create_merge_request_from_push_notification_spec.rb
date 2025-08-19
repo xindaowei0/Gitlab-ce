@@ -1,8 +1,9 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Create', feature_category: :code_review_workflow do
-    describe 'new merge request from the event notification' do
+  RSpec.describe 'Create' do
+    describe 'new merge request from the event notification',
+      product_group: :code_review do
       let(:branch_name) { "merge-request-test-#{SecureRandom.hex(8)}" }
       let(:title) { "Merge from push event notification test #{SecureRandom.hex(8)}" }
       let(:project) { create(:project, :with_readme) }

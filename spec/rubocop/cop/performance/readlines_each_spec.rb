@@ -13,10 +13,10 @@ RSpec.describe RuboCop::Cop::Performance::ReadlinesEach do
         padding = " " * leading_readline.length
         node = "#{leading_readline}each { |line| puts line }"
 
-        expect_offense(<<~RUBY, node: node)
+        expect_offense(<<~CODE, node: node)
           %{node}
           #{padding}^^^^ Avoid `IO.readlines.each`, since it reads contents into memory in full. [...]
-        RUBY
+        CODE
       end
     end
 
@@ -34,41 +34,41 @@ RSpec.describe RuboCop::Cop::Performance::ReadlinesEach do
 
     context 'and it is called as an instance method on a return value' do
       it 'flags it as an offense' do
-        expect_offense <<~RUBY
+        expect_offense <<~SOURCE
           get_file.readlines.each { |line| puts line }
                              ^^^^ #{message}
-        RUBY
+        SOURCE
       end
     end
 
     context 'and it is called as an instance method on an assigned variable' do
       it 'flags it as an offense' do
-        expect_offense <<~RUBY
+        expect_offense <<~SOURCE
           file = File.new(path)
           file.readlines.each { |line| puts line }
                          ^^^^ #{message}
-        RUBY
+        SOURCE
       end
     end
 
     context 'and it is called as an instance method on a new object' do
       it 'flags it as an offense' do
-        expect_offense <<~RUBY
+        expect_offense <<~SOURCE
           File.new(path).readlines.each { |line| puts line }
                                    ^^^^ #{message}
-        RUBY
+        SOURCE
       end
     end
 
     it 'autocorrects `readlines.each` to `each_line`' do
-      expect_offense(<<~RUBY)
+      expect_offense(<<~CODE)
         obj.readlines.each { |line| line }
                       ^^^^ Avoid `IO.readlines.each`, since it reads contents into memory in full. [...]
-      RUBY
+      CODE
 
-      expect_correction(<<~RUBY)
+      expect_correction(<<~CODE)
         obj.each_line { |line| line }
-      RUBY
+      CODE
     end
   end
 

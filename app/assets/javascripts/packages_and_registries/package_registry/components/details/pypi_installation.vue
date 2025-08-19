@@ -36,7 +36,7 @@ export default {
     pypiSetupCommand() {
       return `[gitlab]
 repository = ${this.packageEntity.pypiSetupUrl}
-username = gitlab-ci-token
+username = __token__
 password = <your personal access token>`;
     },
   },

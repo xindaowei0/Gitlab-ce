@@ -690,7 +690,8 @@ module Integrations
           project,
           entity_type.to_sym
         ],
-        entity_url_options(entity_type, entity_id)
+        id: entity_id,
+        host: Settings.gitlab.base_url
       )
     end
 
@@ -811,18 +812,6 @@ module Integrations
           basic: s_('JiraService|Basic')
         )
       )
-    end
-
-    def entity_url_options(entity_type, entity_id)
-      options = { host: Settings.gitlab.base_url }
-
-      if entity_type == 'work_item'
-        options[:iid] = entity_id
-      else
-        options[:id] = entity_id
-      end
-
-      options
     end
   end
 end
