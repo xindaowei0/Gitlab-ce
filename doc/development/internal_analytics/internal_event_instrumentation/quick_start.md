@@ -1,5 +1,5 @@
 ---
-stage: Analytics
+stage: Monitor
 group: Analytics Instrumentation
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
 title: Quick start for Internal Event Tracking
@@ -235,12 +235,9 @@ expect { subject }
   .and change { mr.notes.count }.by(1)
 ```
 
-{{< alert type="note" >}}
-
-Debugging tip: If your new tests are failing due to metrics not being incremented when you expect them to be,
-you may need to apply the `:clean_gitlab_redis_shared_state` trait to clear the Redis cache between examples.
-
-{{< /alert >}}
+> [!tip] Debugging tip
+> If your new tests are failing due to metrics not being incremented when you expect them to be, 
+> you may need to apply the `:clean_gitlab_redis_shared_state` trait to clear the Redis cache between examples.
 
 To test that an event was not triggered, you can use the `not_trigger_internal_events` matcher. It does not accept message chains.
 

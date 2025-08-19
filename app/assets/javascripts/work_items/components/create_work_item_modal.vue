@@ -3,7 +3,7 @@ import { GlButton, GlModal, GlDisclosureDropdownItem, GlTooltipDirective } from 
 import { visitUrl } from '~/lib/utils/url_utility';
 import { __, s__ } from '~/locale';
 import { isMetaClick } from '~/lib/utils/common_utils';
-import { newWorkItemPath, canRouterNav, getDraftWorkItemType } from '~/work_items/utils';
+import { newWorkItemPath, canRouterNav } from '~/work_items/utils';
 import {
   NAME_TO_TEXT_LOWERCASE_MAP,
   sprintfWorkItem,
@@ -36,10 +36,6 @@ export default {
       type: Boolean,
       required: false,
       default: false,
-    },
-    creationContext: {
-      type: String,
-      required: true,
     },
     description: {
       type: String,
@@ -103,16 +99,10 @@ export default {
     },
   },
   data() {
-    const draftWorkItemType = getDraftWorkItemType({
-      fullPath: this.fullPath,
-      context: this.creationContext,
-      relatedItemId: this.relatedItem?.id,
-    })?.name;
-
     return {
       isCreateModalVisible: false,
       isConfirmationModalVisible: false,
-      selectedWorkItemTypeName: draftWorkItemType || this.preselectedWorkItemType,
+      selectedWorkItemTypeName: this.preselectedWorkItemType,
       shouldDiscardDraft: false,
     };
   },
@@ -181,13 +171,12 @@ export default {
     hideCreateModal() {
       this.$emit('hideModal');
       this.isCreateModalVisible = false;
+      this.resetSelectedWorkItemType();
+    },
+    resetSelectedWorkItemType() {
+      this.selectedWorkItemTypeName = this.preselectedWorkItemType;
     },
     showCreateModal(event) {
-      if (!gon?.current_user_id) {
-        // If user is signed out, don't show modal, but allow them to click on the button to sign in
-        return;
-      }
-
       if (Boolean(event) && isMetaClick(event)) {
         // opening in a new tab
         return;
@@ -218,6 +207,8 @@ export default {
       this.hideConfirmationModal();
     },
     handleDiscardDraft(modal) {
+      this.resetSelectedWorkItemType();
+
       if (modal === 'createModal') {
         // This is triggered on the create modal when the user didn't update the form,
         // so we just hide the create modal as there's no draft to discard
@@ -316,12 +307,10 @@ export default {
       @hide="hideCreateModal"
     >
       <template #modal-header>
-        <div
-          class="gl-text gl-flex gl-w-full gl-items-center gl-justify-between gl-gap-x-2 gl-pr-3"
-        >
+        <div class="gl-text gl-flex gl-w-full gl-items-center gl-gap-x-2">
           <h2 class="modal-title">{{ newWorkItemText }}</h2>
           <gl-button
-            v-gl-tooltip.top
+            v-gl-tooltip.right
             data-testid="new-work-item-modal-link"
             :href="newWorkItemPath"
             :title="__('Open in full page')"
@@ -336,11 +325,10 @@ export default {
       <create-work-item
         :allowed-work-item-types="allowedWorkItemTypes"
         :always-show-work-item-type-select="alwaysShowWorkItemTypeSelect"
-        :creation-context="creationContext"
         :description="description"
         :full-path="fullPath"
         hide-form-title
-        modal-button-alignment
+        sticky-form-submit
         :is-group="isGroup"
         :parent-id="parentId"
         :show-project-selector="showProjectSelector"

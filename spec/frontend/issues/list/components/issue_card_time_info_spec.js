@@ -68,9 +68,9 @@ describe('CE IssueCardTimeInfo component', () => {
   const findWorkItemAttribute = () => wrapper.findComponent(WorkItemAttribute);
   const findDueDateIcon = () => wrapper.findByTestId('issuable-due-date').findComponent(GlIcon);
 
-  const mountComponent = ({ issue = issueObject(), hiddenMetadataKeys = [] } = {}) =>
+  const mountComponent = ({ issue = issueObject() } = {}) =>
     shallowMountExtended(IssueCardTimeInfo, {
-      propsData: { issue, hiddenMetadataKeys },
+      propsData: { issue },
       stubs: {
         WorkItemAttribute,
       },
@@ -89,44 +89,25 @@ describe('CE IssueCardTimeInfo component', () => {
 
         expect(milestone.exists()).toBe(true);
       });
-
-      it('hides milestone when included in hiddenMetadataKeys', () => {
-        wrapper = mountComponent({
-          issue: object(),
-          hiddenMetadataKeys: ['milestone'],
-        });
-
-        expect(findMilestone().exists()).toBe(false);
-      });
     });
 
     describe('due date', () => {
       describe('when upcoming', () => {
-        it('renders with "No start date" prefix when no start date is present', () => {
+        it('renders', () => {
           wrapper = mountComponent({ issue: object({ dueDate: '2020-12-12' }) });
-          expect(findWorkItemAttribute().props('title')).toBe('No start date – Dec 12, 2020');
+          expect(findWorkItemAttribute().props('title')).toBe('Dec 12, 2020');
           expect(findWorkItemAttribute().props('tooltipText')).toBe('Dates');
           expect(findDueDateIcon().props()).toMatchObject({
             variant: 'current',
             name: 'calendar',
           });
         });
-
-        it('hides dates when included in hiddenMetadataKeys', () => {
-          wrapper = mountComponent({
-            issue: object({ dueDate: '2020-12-12' }),
-            hiddenMetadataKeys: ['dates'],
-          });
-
-          expect(findWorkItemAttribute().exists()).toBe(false);
-        });
       });
 
       describe('when in the past', () => {
         describe('when issue is open', () => {
-          it('renders in red with overdue icon and "No start date" prefix', () => {
+          it('renders in red with overdue icon', () => {
             wrapper = mountComponent({ issue: object({ dueDate: '2020-01-01' }) });
-            expect(findWorkItemAttribute().props('title')).toBe('No start date – Jan 1, 2020');
             expect(findDueDateIcon().props()).toMatchObject({
               variant: 'danger',
               name: 'calendar-overdue',
@@ -135,12 +116,11 @@ describe('CE IssueCardTimeInfo component', () => {
         });
 
         describe('when issue is closed', () => {
-          it('does not render in red with overdue icon but shows "No start date" prefix', () => {
+          it('does not render in red with overdue icon', () => {
             wrapper = mountComponent({
               issue: object({ dueDate: '2020-01-01', state: STATUS_CLOSED }),
             });
 
-            expect(findWorkItemAttribute().props('title')).toBe('No start date – Jan 1, 2020');
             expect(findDueDateIcon().props()).toMatchObject({
               variant: 'current',
               name: 'calendar',
@@ -181,28 +161,6 @@ describe('CE IssueCardTimeInfo component', () => {
         expect(findWorkItemAttribute().props('tooltipText')).toBe('Estimate');
         expect(timeEstimate.findComponent(GlIcon).props('name')).toBe('timer');
       });
-    });
-  });
-
-  describe('hiddenMetadataKeys', () => {
-    it('hides multiple metadata fields', () => {
-      wrapper = mountComponent({
-        issue: issueObject({ dueDate: '2020-12-12' }),
-        hiddenMetadataKeys: ['milestone', 'dates'],
-      });
-
-      expect(findMilestone().exists()).toBe(false);
-      expect(findWorkItemAttribute().exists()).toBe(false);
-    });
-
-    it('handles undefined hiddenMetadataKeys', () => {
-      wrapper = mountComponent({
-        issue: issueObject({ dueDate: '2020-12-12' }),
-        hiddenMetadataKeys: undefined,
-      });
-
-      expect(findMilestone().exists()).toBe(true);
-      expect(findWorkItemAttribute().exists()).toBe(true);
     });
   });
 });

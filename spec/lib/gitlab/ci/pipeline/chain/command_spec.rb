@@ -18,7 +18,7 @@ RSpec.describe Gitlab::Ci::Pipeline::Chain::Command, feature_category: :pipeline
   describe '#dry_run?' do
     subject { command.dry_run? }
 
-    let(:command) { described_class.new(dry_run: dry_run, origin_ref: project.default_branch_or_main) }
+    let(:command) { described_class.new(dry_run: dry_run) }
     let(:dry_run) { false }
 
     it { is_expected.to eq(false) }
@@ -50,9 +50,7 @@ RSpec.describe Gitlab::Ci::Pipeline::Chain::Command, feature_category: :pipeline
 
     subject { command.readonly? }
 
-    let(:command) do
-      described_class.new(dry_run: dry_run, linting: linting, origin_ref: project.default_branch_or_main)
-    end
+    let(:command) { described_class.new(dry_run: dry_run, linting: linting) }
 
     where(:dry_run, :linting, :result) do
       false | false | false
@@ -144,6 +142,18 @@ RSpec.describe Gitlab::Ci::Pipeline::Chain::Command, feature_category: :pipeline
         expect(command).to receive(:check_merge_request_ref).twice
 
         2.times { command.merge_request_ref_exists? }
+      end
+
+      context 'when pull_ref_directly_from_gitaly feature flag is disabled' do
+        before do
+          stub_feature_flags(pull_ref_directly_from_gitaly: false)
+        end
+
+        it 'memoizes the result' do
+          expect(command).to receive(:check_merge_request_ref).once
+
+          2.times { command.merge_request_ref_exists? }
+        end
       end
     end
 

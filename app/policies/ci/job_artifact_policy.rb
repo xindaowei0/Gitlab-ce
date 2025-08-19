@@ -5,11 +5,11 @@ module Ci
     delegate { @subject.job.project }
 
     condition(:public_access, scope: :subject) do
-      @subject.public_access? # public:true | access:all
+      @subject.public_access?
     end
 
     condition(:none_access, scope: :subject) do
-      @subject.none_access? # access:none
+      @subject.none_access?
     end
 
     condition(:can_read_project_build) do

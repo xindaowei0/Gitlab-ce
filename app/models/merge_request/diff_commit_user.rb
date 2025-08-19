@@ -48,13 +48,9 @@ class MergeRequest::DiffCommitUser < ApplicationRecord
     rows = []
 
     input.each do |item|
-      if with_organization
-        name, email, organization_id = item
-        conditions = { name: name, email: email, organization_id: organization_id }
-      else
-        name, email = item
-        conditions = { name: name, email: email }
-      end
+      name, email, organization_id = item
+      conditions = { name: name, email: email }
+      conditions[:organization_id] = organization_id if with_organization
 
       queries[conditions.values] = where(conditions).to_sql
     end
