@@ -27870,9 +27870,6 @@ msgstr ""
 msgid "File tree"
 msgstr ""
 
-msgid "File tree browser"
-msgstr ""
-
 msgid "File upload error."
 msgstr ""
 
@@ -32426,6 +32423,9 @@ msgid "Hide file browser"
 msgstr ""
 
 msgid "Hide file contents"
+msgstr ""
+
+msgid "Hide file tree browser"
 msgstr ""
 
 msgid "Hide group projects"
@@ -60732,6 +60732,9 @@ msgstr ""
 msgid "Show file contents"
 msgstr ""
 
+msgid "Show file tree browser"
+msgstr ""
+
 msgid "Show full blame"
 msgstr ""
 
@@ -67699,9 +67702,6 @@ msgid "Unarchive project"
 msgstr ""
 
 msgid "Unarchiving the project restores its members' ability to make commits, and create issues, comments, and other entities. %{strong_start}After you unarchive the project, it displays in the search and on the dashboard.%{strong_end} %{link_start}Learn more.%{link_end}"
-msgstr ""
-
-msgid "Unassign"
 msgstr ""
 
 msgid "Unassign all"
