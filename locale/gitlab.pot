@@ -2611,16 +2611,16 @@ msgstr ""
 msgid "AICatalog|Test run agents to see how they respond."
 msgstr ""
 
-msgid "AICatalog|The agent could not be added. Try again."
+msgid "AICatalog|The agent could not be added. Please try again."
 msgstr ""
 
-msgid "AICatalog|The agent could not be updated. Try again."
+msgid "AICatalog|The agent could not be updated. Please try again."
 msgstr ""
 
-msgid "AICatalog|The flow could not be added. Try again."
+msgid "AICatalog|The flow could not be added. Please try again."
 msgstr ""
 
-msgid "AICatalog|The flow could not be updated. Try again."
+msgid "AICatalog|The flow could not be updated. Please try again."
 msgstr ""
 
 msgid "AICatalog|This agent can be made private if it is not used."
@@ -67701,6 +67701,9 @@ msgstr ""
 msgid "Unarchiving the project restores its members' ability to make commits, and create issues, comments, and other entities. %{strong_start}After you unarchive the project, it displays in the search and on the dashboard.%{strong_end} %{link_start}Learn more.%{link_end}"
 msgstr ""
 
+msgid "Unassign"
+msgstr ""
+
 msgid "Unassign all"
 msgstr ""
 
@@ -72578,6 +72581,9 @@ msgstr ""
 msgid "WorkItem|Lavender"
 msgstr ""
 
+msgid "WorkItem|Lifecycle created."
+msgstr ""
+
 msgid "WorkItem|Lifecycles"
 msgstr ""
 
@@ -72779,6 +72785,9 @@ msgid "WorkItem|Participants"
 msgstr ""
 
 msgid "WorkItem|Pink"
+msgstr ""
+
+msgid "WorkItem|Please provide a name for the lifecycle."
 msgstr ""
 
 msgid "WorkItem|Please review the %{linkStart}contribution guidelines%{linkEnd} for this project."
