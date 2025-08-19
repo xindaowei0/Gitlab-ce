@@ -2,8 +2,15 @@
 import { GlLoadingIcon, GlPagination, GlSprintf, GlAlert } from '@gitlab/ui';
 import { GlBreakpointInstance as bp } from '@gitlab/ui/dist/utils';
 import { debounce, throttle } from 'lodash';
+// eslint-disable-next-line no-restricted-imports
+import {
+  mapState as mapVuexState,
+  mapGetters as mapVuexGetters,
+  mapActions as mapVuexActions,
+} from 'vuex';
 import { mapState, mapActions } from 'pinia';
 import FindingsDrawer from 'ee_component/diffs/components/shared/findings_drawer.vue';
+import { convertToGraphQLId } from '~/graphql_shared/utils';
 import {
   keysFor,
   MR_PREVIOUS_FILE_IN_DIFF,
@@ -26,7 +33,6 @@ import getMRCodequalityAndSecurityReports from 'ee_else_ce/diffs/components/grap
 import { useFileBrowser } from '~/diffs/stores/file_browser';
 import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
 import { useNotes } from '~/notes/store/legacy_notes';
-import { useFindingsDrawer } from '~/mr_notes/store/findings_drawer';
 import { sortFindingsByFile } from '../utils/sort_findings_by_file';
 import {
   ALERT_OVERFLOW_HIDDEN,
@@ -119,6 +125,11 @@ export default {
       required: false,
       default: false,
     },
+    endpointCodequality: {
+      type: String,
+      required: false,
+      default: '',
+    },
     shouldShow: {
       type: Boolean,
       required: false,
@@ -162,9 +173,6 @@ export default {
   apollo: {
     // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties
     getMRCodequalityAndSecurityReports: {
-      context: {
-        featureCategory: 'code_quality',
-      },
       query: getMRCodequalityAndSecurityReports,
       pollInterval: FINDINGS_POLL_INTERVAL,
       variables() {
@@ -230,14 +238,19 @@ export default {
       'latestDiff',
       'currentDiffFileId',
       'isTreeLoaded',
+      'conflictResolutionPath',
+      'canMerge',
       'hasConflicts',
       'viewDiffsFileByFile',
       'mrReviews',
       'renderTreeList',
       'showWhitespace',
+      'targetBranchName',
+      'branchName',
       'addedLines',
       'removedLines',
       'whichCollapsedTypes',
+      'isParallelView',
       'currentDiffIndex',
       'isVirtualScrollingEnabled',
       'isBatchLoading',
@@ -245,9 +258,10 @@ export default {
       'flatBlobsList',
       'diffFiles',
     ]),
-    ...mapState(useNotes, ['discussions', 'isNotesFetched', 'getNoteableData']),
+    ...mapState(useNotes, ['isNotesFetched', 'getNoteableData']),
     ...mapState(useFileBrowser, ['fileBrowserVisible']),
-    ...mapState(useFindingsDrawer, ['activeDrawer']),
+    ...mapVuexState('findingsDrawer', ['activeDrawer']),
+    ...mapVuexGetters('findingsDrawer', ['activeDrawer']),
     diffs() {
       if (!this.viewDiffsFileByFile) {
         return this.diffFiles;
@@ -256,9 +270,6 @@ export default {
       return this.diffFiles.filter((file, i) => {
         return file.file_hash === this.currentDiffFileId || (i === 0 && !this.currentDiffFileId);
       });
-    },
-    discussionsCount() {
-      return this.discussions.length;
     },
     canCurrentUserFork() {
       return this.currentUser.can_fork === true && this.currentUser.can_create_merge_request;
@@ -303,6 +314,9 @@ export default {
     },
     fileReviews() {
       return reviewStatuses(this.diffFiles, this.mrReviews);
+    },
+    resourceId() {
+      return convertToGraphQLId('MergeRequest', this.getNoteableData.id);
     },
     renderFileTree() {
       return this.renderDiffFiles && this.fileBrowserVisible;
@@ -409,7 +423,7 @@ export default {
       this.autoScrolled = true;
     }, DEFAULT_DEBOUNCE_AND_THROTTLE_MS);
     this.$watch(
-      () => this.discussionsCount,
+      () => this.$store.state.notes.discussions.length,
       (newVal, prevVal) => {
         if (newVal > prevVal) {
           this.setDiscussions();
@@ -439,6 +453,7 @@ export default {
       'setFileForcedOpen',
       'fetchCoverageFiles',
       'rereadNoteHash',
+      'startRenderDiffsQueue',
       'assignDiscussionsToDiff',
       'setCurrentFileHash',
       'setHighlightedRow',
@@ -457,7 +472,7 @@ export default {
       'toggleTreeOpen',
     ]),
     ...mapActions(useFileBrowser, ['setFileBrowserVisibility']),
-    ...mapActions(useFindingsDrawer, ['setDrawer']),
+    ...mapVuexActions('findingsDrawer', ['setDrawer']),
     closeDrawer() {
       this.setDrawer({});
     },
@@ -708,7 +723,7 @@ export default {
 
       if (id.startsWith('#note_')) {
         const noteId = id.replace('#note_', '');
-        const discussion = this.discussions.find(
+        const discussion = this.$store.state.notes.discussions.find(
           (d) => d.diff_file && d.notes.find((n) => n.id === noteId),
         );
 

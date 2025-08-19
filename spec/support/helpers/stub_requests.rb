@@ -24,7 +24,7 @@ module StubRequests
 
     # See Gitlab::HTTP_V2::UrlBlocker
     allow(Addrinfo).to receive(:getaddrinfo)
-                         .with(url.hostname, url.port, anything, :STREAM, any_args)
+                         .with(url.hostname, url.port, nil, :STREAM)
                          .and_return([addr])
   end
 
@@ -37,7 +37,7 @@ module StubRequests
     # See Gitlab::HTTP_V2::UrlBlocker
     allow(Addrinfo).to receive(:getaddrinfo).and_call_original
     allow(Addrinfo).to receive(:getaddrinfo)
-      .with(url.hostname, anything, anything, :STREAM, any_args)
+      .with(url.hostname, anything, nil, :STREAM)
       .and_return([addr])
   end
 
