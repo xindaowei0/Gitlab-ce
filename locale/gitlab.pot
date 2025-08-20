@@ -8352,7 +8352,7 @@ msgstr ""
 msgid "Apply this approval rule to all branches or a specific protected branch."
 msgstr ""
 
-msgid "Apply to all"
+msgid "Apply to all button"
 msgstr ""
 
 msgid "Applying"
@@ -27870,6 +27870,9 @@ msgstr ""
 msgid "File tree"
 msgstr ""
 
+msgid "File tree browser"
+msgstr ""
+
 msgid "File upload error."
 msgstr ""
 
@@ -28565,11 +28568,6 @@ msgstr ""
 msgid "Geo sites"
 msgstr ""
 
-msgid "Geo|%d Registry"
-msgid_plural "Geo|%d Registries"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "Geo|%d group selected"
 msgid_plural "Geo|%d groups selected"
 msgstr[0] ""
@@ -28608,9 +28606,6 @@ msgid "Geo|%{titlePlural} synced"
 msgstr ""
 
 msgid "Geo|%{titlePlural} verified"
-msgstr ""
-
-msgid "Geo|1000+ Registries"
 msgstr ""
 
 msgid "Geo|Add New Site"
@@ -32431,9 +32426,6 @@ msgid "Hide file browser"
 msgstr ""
 
 msgid "Hide file contents"
-msgstr ""
-
-msgid "Hide file tree browser"
 msgstr ""
 
 msgid "Hide group projects"
@@ -49489,13 +49481,7 @@ msgstr ""
 msgid "Project & Group can not be assigned at the same time"
 msgstr ""
 
-msgid "Project '%{project_name}' has been successfully archived."
-msgstr ""
-
 msgid "Project '%{project_name}' has been successfully restored."
-msgstr ""
-
-msgid "Project '%{project_name}' has been successfully unarchived."
 msgstr ""
 
 msgid "Project '%{project_name}' is being deleted."
@@ -51132,16 +51118,10 @@ msgstr ""
 msgid "ProjectsNew|my-awesome-project"
 msgstr ""
 
-msgid "Projects|An error occurred archiving the project. Please refresh the page to try again."
-msgstr ""
-
 msgid "Projects|An error occurred deleting the project. Please refresh the page to try again."
 msgstr ""
 
 msgid "Projects|An error occurred restoring the project. Please refresh the page to try again."
-msgstr ""
-
-msgid "Projects|An error occurred unarchiving the project. Please refresh the page to try again."
 msgstr ""
 
 msgid "Projects|Delete %{nameWithNamespace}"
@@ -60755,9 +60735,6 @@ msgstr ""
 msgid "Show file contents"
 msgstr ""
 
-msgid "Show file tree browser"
-msgstr ""
-
 msgid "Show full blame"
 msgstr ""
 
@@ -67721,9 +67698,6 @@ msgstr ""
 msgid "Unapproved the current merge request."
 msgstr ""
 
-msgid "Unarchive"
-msgstr ""
-
 msgid "Unarchive project"
 msgstr ""
 
@@ -70187,12 +70161,6 @@ msgstr ""
 msgid "VirtualRegistry|Caching period"
 msgstr ""
 
-msgid "VirtualRegistry|Clear all caches"
-msgstr ""
-
-msgid "VirtualRegistry|Clear all caches?"
-msgstr ""
-
 msgid "VirtualRegistry|Clear cache"
 msgstr ""
 
@@ -70235,10 +70203,7 @@ msgstr ""
 msgid "VirtualRegistry|Enter password"
 msgstr ""
 
-msgid "VirtualRegistry|Failed to clear registry cache. Try again."
-msgstr ""
-
-msgid "VirtualRegistry|Failed to clear upstream cache. Try again."
+msgid "VirtualRegistry|Failed to clear upstream cache. Please try again."
 msgstr ""
 
 msgid "VirtualRegistry|Failed to delete cache entry."
@@ -70253,7 +70218,7 @@ msgstr ""
 msgid "VirtualRegistry|Failed to search cache entries."
 msgstr ""
 
-msgid "VirtualRegistry|Failed to update position of the upstream. Try again."
+msgid "VirtualRegistry|Failed to update position of the upstream. Please try again."
 msgstr ""
 
 msgid "VirtualRegistry|Get started with virtual registries"
@@ -70307,16 +70272,13 @@ msgstr ""
 msgid "VirtualRegistry|Please provide a valid URL."
 msgstr ""
 
-msgid "VirtualRegistry|Position of the upstream has been updated successfully."
-msgstr ""
-
-msgid "VirtualRegistry|Registry cache cleared successfully."
+msgid "VirtualRegistry|Position of the upstream has been updated successfully"
 msgstr ""
 
 msgid "VirtualRegistry|Registry types"
 msgstr ""
 
-msgid "VirtualRegistry|Something went wrong while creating the upstream. Try again."
+msgid "VirtualRegistry|Something went wrong while creating the upstream. Please try again."
 msgstr ""
 
 msgid "VirtualRegistry|Test upstream"
@@ -70328,10 +70290,7 @@ msgstr ""
 msgid "VirtualRegistry|There is a problem with this cached upstream"
 msgstr ""
 
-msgid "VirtualRegistry|This will delete all cached packages for exclusive upstream registries in this virtual registry. If any upstream is unavailable or misconfigured after clearing, jobs that rely on those packages might fail. Are you sure you want to continue?"
-msgstr ""
-
-msgid "VirtualRegistry|This will delete all cached packages for this upstream and re-fetch them from the source. If the upstream is unavailable or misconfigured, jobs might fail. Are you sure you want to continue?"
+msgid "VirtualRegistry|This will delete all cached packages for this upstream and re-fetch them from the source. If the upstream is unavailable or misconfigured, jobs may fail. Are you sure you want to continue?"
 msgstr ""
 
 msgid "VirtualRegistry|Time in hours"
@@ -70343,10 +70302,10 @@ msgstr ""
 msgid "VirtualRegistry|Upstream URL"
 msgstr ""
 
-msgid "VirtualRegistry|Upstream cache cleared successfully."
+msgid "VirtualRegistry|Upstream cache cleared successfully"
 msgstr ""
 
-msgid "VirtualRegistry|Upstream created successfully."
+msgid "VirtualRegistry|Upstream created successfully"
 msgstr ""
 
 msgid "VirtualRegistry|Upstreams"
@@ -72129,9 +72088,6 @@ msgstr ""
 msgid "WorkItemStatus|%{status_name} is not a valid status for this item."
 msgstr ""
 
-msgid "WorkItemStatus|Name"
-msgstr ""
-
 msgid "WorkItemStatus|Options could not be loaded for field: %{dropdownLabel}. Please try again."
 msgstr ""
 
@@ -73120,6 +73076,9 @@ msgid "WorkItem|Ticket"
 msgstr ""
 
 msgid "WorkItem|Time tracking"
+msgstr ""
+
+msgid "WorkItem|Title"
 msgstr ""
 
 msgid "WorkItem|To do"
