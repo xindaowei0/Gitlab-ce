@@ -753,7 +753,7 @@ RSpec/FactoriesInMigrationSpecs:
 RSpec/FeatureCategory:
   Enabled: true
   Exclude:
-    - 'qa/spec/**/*.rb'
+    - 'qa/**/*.rb'
     - 'gems/**/*.rb'
 
 RSpec/FactoryBot/AvoidCreate:

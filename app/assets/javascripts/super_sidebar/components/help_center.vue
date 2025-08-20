@@ -166,11 +166,13 @@ export default {
   },
   methods: {
     shouldShowWhatsNewNotification() {
-      if (!localStorage || !this.sidebarData.display_whats_new) {
+      if (
+        !this.sidebarData.display_whats_new ||
+        localStorage.getItem(STORAGE_KEY) === this.sidebarData.whats_new_version_digest
+      ) {
         return false;
       }
-
-      return localStorage.getItem(STORAGE_KEY) !== this.sidebarData.whats_new_version_digest;
+      return true;
     },
 
     async showWhatsNew() {
