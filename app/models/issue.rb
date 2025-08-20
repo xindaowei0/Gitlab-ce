@@ -208,8 +208,6 @@ class Issue < ApplicationRecord
   scope :preload_awardable, -> { preload(:award_emoji) }
   scope :preload_namespace, -> { preload(:namespace) }
   scope :preload_routables, -> { preload(project: [:route, { namespace: :route }]) }
-  scope :preload_namespace_routables, -> { preload(namespace: [:route, { parent: :route }]) }
-  scope :preload_for_rss, -> { preload(:author, :assignees, :labels, :milestone, :work_item_type, :project, { project: :namespace }) }
 
   scope :with_alert_management_alerts, -> { joins(:alert_management_alert) }
   scope :with_api_entity_associations, -> {
@@ -287,7 +285,7 @@ class Issue < ApplicationRecord
     joins(:work_item_type)
   }
 
-  before_validation :ensure_namespace_id, :ensure_work_item_type, :ensure_namespace_traversal_ids
+  before_validation :ensure_namespace_id, :ensure_work_item_type
 
   after_save :ensure_metrics!, unless: :skip_metrics?
   after_commit :expire_etag_cache, unless: :importing?
@@ -902,10 +900,6 @@ class Issue < ApplicationRecord
     return if work_item_type.present? || work_item_type_id.present? || work_item_type_id_change&.last.present?
 
     self.work_item_type = WorkItems::Type.default_by_type(DEFAULT_ISSUE_TYPE)
-  end
-
-  def ensure_namespace_traversal_ids
-    self.namespace_traversal_ids = self.namespace&.traversal_ids
   end
 
   def allowed_work_item_type_change

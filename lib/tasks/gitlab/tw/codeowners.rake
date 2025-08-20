@@ -24,7 +24,6 @@ namespace :tw do
     CODE_OWNER_RULES = [
       # CodeOwnerRule.new('Activation', ''),
       # CodeOwnerRule.new('Acquisition', ''),
-      CodeOwnerRule.new('Agent Foundations', '@sselhorn'),
       CodeOwnerRule.new('AI Framework', '@sselhorn'),
       # CodeOwnerRule.new('Analytics Instrumentation', ''),
       CodeOwnerRule.new('Authentication', '@idurham'),
@@ -44,6 +43,7 @@ namespace :tw do
       # CodeOwnerRule.new('Delivery', ''),
       CodeOwnerRule.new('Durability', '@axil'),
       CodeOwnerRule.new('Duo Chat', '@jglassman1'),
+      CodeOwnerRule.new('Duo Workflow', '@sselhorn'),
       CodeOwnerRule.new('Dynamic Analysis', '@phillipwells'),
       CodeOwnerRule.new('Editor Extensions', '@scawood'),
       CodeOwnerRule.new('Engagement', '@kpaizee'),
@@ -60,7 +60,7 @@ namespace :tw do
       # CodeOwnerRule.new('MLOps', ''),
       # CodeOwnerRule.new('Mobile Devops', ''),
       CodeOwnerRule.new('Optimize', '@lciutacu'),
-      CodeOwnerRule.new('Organizations', '@z_painter'),
+      CodeOwnerRule.new('Organizations', '@phillipwells'),
       CodeOwnerRule.new('Organization', '@lciutacu'),
       CodeOwnerRule.new('Package Registry', '@z_painter'),
       CodeOwnerRule.new('Pipeline Authoring', '@marcel.amirault'),
@@ -80,7 +80,7 @@ namespace :tw do
       CodeOwnerRule.new('Security Policies', '@rlehmann1'),
       CodeOwnerRule.new('Secret Detection', '@phillipwells'),
       CodeOwnerRule.new('Security Insights', '@rlehmann1'),
-      CodeOwnerRule.new('Operate', '@axil @eread'),
+      CodeOwnerRule.new('Self Managed', '@axil @eread'),
       CodeOwnerRule.new('Solutions Architecture', '@jfullam @Darwinjs @sbrightwell'),
       CodeOwnerRule.new('Source Code', '@brendan777'),
       CodeOwnerRule.new('Static Analysis', '@rdickenson'),
@@ -120,7 +120,7 @@ namespace :tw do
       CodeOwnerRule.new('Pipeline Execution', '@gitlab-org/maintainers/cicd-verify'),
       CodeOwnerRule.new('Platform Insights', '@gitlab-org/analytics-section/product-analytics/engineers/frontend'),
       CodeOwnerRule.new('Organizations', '@abdwdd @alexpooley'),
-      CodeOwnerRule.new('Operate', '@gitlab-org/distribution'),
+      CodeOwnerRule.new('Self Managed', '@gitlab-org/distribution'),
       CodeOwnerRule.new('Threat Insights', '@gitlab-org/govern/threat-insights-frontend-team')
     ].freeze
 

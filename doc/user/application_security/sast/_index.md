@@ -292,7 +292,7 @@ For more information about our plans for language support in SAST, see the [cate
 
 **Footnotes**:
 
-1. <a id="spotbugs-footnote"></a>The SpotBugs-based analyzer supports Gradle, Maven, and SBT. It can also be used with variants like the Gradle wrapper, Grails, and the Maven wrapper. However, SpotBugs has [limitations](https://gitlab.com/gitlab-org/gitlab/-/issues/350801) when used against Ant-based projects. You should use the GitLab Advanced SAST or Semgrep-based analyzer for Ant-based Java or Scala projects.
+1. <a id="spotbugs-footnote"></a>The SpotBugs-based analyzer supports [Gradle](https://gradle.org/), [Maven](https://maven.apache.org/), and [SBT](https://www.scala-sbt.org/). It can also be used with variants like the [Gradle wrapper](https://docs.gradle.org/current/userguide/gradle_wrapper.html), [Grails](https://grails.org/), and the [Maven wrapper](https://github.com/takari/maven-wrapper). However, SpotBugs has [limitations](https://gitlab.com/gitlab-org/gitlab/-/issues/350801) when used against [Ant](https://ant.apache.org/)-based projects. You should use the GitLab Advanced SAST or Semgrep-based analyzer for Ant-based Java or Scala projects.
 1. <a id="yaml-footnote"></a>`YAML` support is restricted to the following file patterns:
 
    - `application*.yml`
@@ -323,19 +323,17 @@ vulnerability management is harder because the same vulnerability could be repor
 GitLab SAST uses an advanced vulnerability tracking algorithm to more accurately identify when the
 same vulnerability has moved in the same file due to refactoring or unrelated changes.
 
-Support for advanced vulnerability tracking is dependent on the language and analyzers used.
+Advanced vulnerability tracking is available in a subset of the [supported languages](#supported-languages-and-frameworks) and [analyzers](analyzers.md):
 
-| Language   | GitLab Advanced SAST analyzer               | Semgrep-based analyzers |
-|------------|---------------------------------------------|-------------------------|
-| C          | {{< icon name="dash-circle" >}} No          | {{< icon name="check-circle-filled" >}} Yes |
-| C++        | {{< icon name="dash-circle" >}} No          | {{< icon name="check-circle-filled" >}} Yes |
-| C#         | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes |
-| Go         | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes |
-| Java       | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes |
-| JavaScript | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes |
-| PHP        | {{< icon name="dash-circle" >}} No          | {{< icon name="check-circle-filled" >}} Yes |
-| Python     | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="check-circle-filled" >}} Yes |
-| Ruby       | {{< icon name="dash-circle" >}} No          | {{< icon name="check-circle-filled" >}} Yes |
+- C, in the Semgrep-based only
+- C++, in the Semgrep-based only
+- C#, in the GitLab Advanced SAST and Semgrep-based analyzers
+- Go, in the GitLab Advanced SAST and Semgrep-based analyzers
+- Java, in the GitLab Advanced SAST and Semgrep-based analyzers
+- JavaScript, in the GitLab Advanced SAST and Semgrep-based analyzers
+- PHP, in the Semgrep-based analyzer only
+- Python, in the GitLab Advanced SAST and Semgrep-based analyzers
+- Ruby, in the Semgrep-based analyzer only
 
 Support for more languages and analyzers is tracked in [epic 5144](https://gitlab.com/groups/gitlab-org/-/epics/5144).
 
@@ -418,7 +416,7 @@ You can enable SAST across many projects by [enforcing scan execution](../detect
 
 To configure GitLab Advanced SAST (available in GitLab Ultimate only), see [GitLab Advanced SAST](gitlab_advanced_sast.md#configuration).
 
-You can [change configuration variables](#available-cicd-variables) or [customize detection rules](customize_rulesets.md) if needed, but GitLab SAST is designed to be used in its default configuration.
+You can [change configuration variables](_index.md#available-cicd-variables) or [customize detection rules](customize_rulesets.md) if needed, but GitLab SAST is designed to be used in its default configuration.
 
 ### Configure SAST in your CI/CD YAML
 
@@ -477,8 +475,8 @@ The method you can use depends on your GitLab license tier.
 {{< alert type="note" >}}
 
 The configuration tool works best with no existing `.gitlab-ci.yml` file, or with a minimal
-configuration file. If you have a complex GitLab configuration file it might not be parsed
-successfully, and an error might occur.
+configuration file. If you have a complex GitLab configuration file it may not be parsed
+successfully, and an error may occur.
 
 {{< /alert >}}
 
@@ -503,8 +501,8 @@ Pipelines now include a SAST job.
 {{< alert type="note" >}}
 
 The configuration tool works best with no existing `.gitlab-ci.yml` file, or with a minimal
-configuration file. If you have a complex GitLab configuration file it might not be parsed
-successfully, and an error might occur.
+configuration file. If you have a complex GitLab configuration file it may not be parsed
+successfully, and an error may occur.
 
 {{< /alert >}}
 
@@ -541,7 +539,7 @@ In some cases, you may need to use a specific version.
 For example, you might need to avoid a regression in a later release.
 
 To override the automatic update behavior, set the `SAST_ANALYZER_IMAGE_TAG` CI/CD variable
-in your CI/CD configuration file after you include the `SAST.gitlab-ci.yml` template.
+in your CI/CD configuration file after you include the [`SAST.gitlab-ci.yml` template](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Jobs/SAST.gitlab-ci.yml).
 
 Only set this variable within a specific job.
 If you set it [at the top level](../../../ci/variables/_index.md#define-a-cicd-variable-in-the-gitlab-ciyml-file), the version you set is used for other SAST analyzers.
@@ -847,7 +845,7 @@ The following are Docker image-related CI/CD variables.
         <code>SEARCH_MAX_DEPTH</code>
       </td>
       <td rowspan="3">
-        The number of directory levels the analyzer descends into when searching for matching files to scan.<sup><b><a href="#search-max-depth-description">5</a></b></sup>
+        The number of directory levels the analyzer will descend into when searching for matching files to scan.<sup><b><a href="#search-max-depth-description">5</a></b></sup>
       </td>
       <td rowspan="2">
         <code>

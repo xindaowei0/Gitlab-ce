@@ -16,7 +16,7 @@ update-static-analysis-cache:
   extends:
     - .static-analysis-base
     - .rubocop-job-cache-push
-    - .caching:rules:update-master-based-caches
+    - .shared:rules:update-cache
   stage: prepare
   script:
     # Silence cop offenses for rules with "grace period".
