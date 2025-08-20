@@ -1040,15 +1040,6 @@ RSpec.describe Member, feature_category: :groups_and_projects do
         expect(group.members.excluding_users(active_group_member.user_id)).not_to include active_group_member
       end
     end
-
-    describe '.by_user_types' do
-      it 'returns users with matching types', :aggregate_failures do
-        service_account = create(:user, :service_account, developer_of: project)
-        bot = create(:user, :project_bot, developer_of: project)
-
-        expect(described_class.by_user_types([:service_account, :project_bot]).map(&:user)).to contain_exactly(service_account, bot)
-      end
-    end
   end
 
   describe 'Delegate methods' do
@@ -1955,22 +1946,6 @@ RSpec.describe Member, feature_category: :groups_and_projects do
       expect(group_member.user).to receive(:update_two_factor_requirement)
 
       group_member.destroy!
-    end
-  end
-
-  context 'when after_commit :log_previous_state_on_update' do
-    let_it_be(:member) { create(:group_member) }
-
-    it 'logs a message on member update' do
-      expect(Gitlab::AppLogger)
-        .to receive(:info)
-        .with({
-          message: 'Refresh member authorized projects on update',
-          user_id: member.user.id,
-          previous_changes: %w[access_level updated_at]
-        })
-
-      member.update!(access_level: Gitlab::Access::GUEST)
     end
   end
 
