@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Verify', feature_category: :pipeline_composition, feature_flag: {
+  RSpec.describe 'Verify', product_group: :pipeline_authoring, feature_flag: {
     name: :ci_release_cli_catalog_publish_option
   } do
     describe 'CI catalog release with glab', :skip_live_env do
@@ -20,6 +20,7 @@ module QA
 
       before do
         Runtime::Feature.enable(:ci_release_cli_catalog_publish_option)
+        Runtime::Feature.enable(:ci_glab_for_release)
 
         Flow::Login.sign_in
         Flow::Project.enable_catalog_resource_feature(project)

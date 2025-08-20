@@ -25,7 +25,6 @@ title: GitLab Duo Chat (Agentic)
 - JetBrains IDEs [introduced](https://gitlab.com/gitlab-org/editor-extensions/gitlab-jetbrains-plugin/-/issues/1077) in GitLab 18.2.
 - GitLab Duo Chat (Agentic) changed to beta in GitLab 18.2.
 - Visual Studio for Windows [introduced](https://gitlab.com/gitlab-org/editor-extensions/gitlab-visual-studio-extension/-/issues/245) in GitLab 18.3.
-- Feature flags `duo_workflow_workhorse` and `duo_workflow_web_chat_mutation_tools` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/198487) in GitLab 18.4.
 
 {{< /history >}}
 
@@ -254,8 +253,6 @@ Conversations that existed before you created any custom rules do not follow tho
 1. To have GitLab Duo Chat follow the new custom rules, start a new conversation, or `/clear` the existing conversation.
 
    You must do this every time you change the custom rules.
-
-For more information, see the [Custom rules in GitLab Duo Agentic Chat blog](https://about.gitlab.com/blog/custom-rules-duo-agentic-chat-deep-dive/).
 
 ## GitLab Duo Chat capabilities
 
