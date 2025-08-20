@@ -1,4 +1,3 @@
-@use "sass:map";
 @import './page_bundles/notes/diff_comments';
 @import './page_bundles/notes/image_comments';
 
@@ -25,7 +24,7 @@ $diff-file-header: 41px;
    z-index: $zindex-dropdown-menu;
   }
 
-    @media (max-width: map.get($grid-breakpoints, sm)-1) {
+    @media (max-width: map-get($grid-breakpoints, sm)-1) {
       .file-header-content {
         width: 0;
         flex: 1;
@@ -36,7 +35,7 @@ $diff-file-header: 41px;
       }
     }
 
-    @media (min-width: map.get($grid-breakpoints, md)) {
+    @media (min-width: map-get($grid-breakpoints, md)) {
       position: sticky;
       top: calc(#{$calc-application-header-height} + #{$mr-sticky-header-height} - #{$gl-border-size-1});
       z-index: 120;
@@ -63,7 +62,7 @@ $diff-file-header: 41px;
     }
   }
 
-  @media (min-width: map.get($grid-breakpoints, md)) {
+  @media (min-width: map-get($grid-breakpoints, md)) {
     &.conflict .file-title,
     &.conflict .file-title-flex-parent {
       top: $calc-application-header-height;
@@ -470,24 +469,19 @@ table.code {
         }
       }
 
-      &:not(.js-unfold-bottom) a {
-        position: relative;
-
-        &::before {
-          // do not position this element absolutely, otherwise empty lines will collapse
-          content: attr(data-linenumber);
-        }
-
-        &::after {
-          content: "";
-          position: absolute;
-          top: 0;
-          bottom: 0;
-          left: -5px;
-          right: -10px;
-        }
+      &:not(.js-unfold-bottom) a::before {
+        content: attr(data-linenumber);
+        height: 24px;
+        min-width: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: end;
+        position: absolute;
+        top: 50%;
+        right: 0;
+        padding-inline: 10px;
+        transform: translateY(-50%);
       }
-
     }
 
     &.line_content {
@@ -832,7 +826,7 @@ table.code {
   }
 }
 
-@media (max-width: map.get($grid-breakpoints, lg)-1) {
+@media (max-width: map-get($grid-breakpoints, lg)-1) {
   .diffs .files {
     flex-direction: column;
   }

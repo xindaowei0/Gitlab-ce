@@ -101,15 +101,9 @@ module Gitlab
 
         case signature_type
         when :PGP
-          return unless Feature.enabled?(:render_gpg_signed_tags_verification_status, @repository.container)
-
-          Gpg::Tag.new(@repository, self).signature
+          nil # not implemented, see https://gitlab.com/gitlab-org/gitlab/issues/19260
         when :X509
           X509::Tag.new(@repository, self).signature
-        when :SSH
-          return unless Feature.enabled?(:render_ssh_signed_tags_verification_status, @repository.container)
-
-          Ssh::Tag.new(@repository, self).signature
         end
       end
 

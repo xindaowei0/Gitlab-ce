@@ -47,9 +47,7 @@ module Gitlab
         project = Project.find_by_id(project_id)
         import_settings = Gitlab::GithubImport::Settings.new(project)
 
-        if import_settings.user_mapping_enabled? && !import_settings.map_to_personal_namespace_owner?
-          load_references(project)
-        end
+        load_references(project) if import_settings.user_mapping_enabled?
 
         super
       end
@@ -61,8 +59,8 @@ module Gitlab
       def load_references(project)
         ::Import::LoadPlaceholderReferencesWorker.perform_async(
           ::Import::SOURCE_GITHUB,
-          project.import_state.id
-        )
+          project.import_state.id,
+          { 'current_user_id' => project.creator_id })
       end
     end
   end

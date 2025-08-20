@@ -688,7 +688,7 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
 
       it "returns one of user1's groups", :aggregate_failures do
         # TODO remove this in https://gitlab.com/gitlab-org/gitlab/-/issues/545723.
-        allow(Gitlab::QueryLimiting::Transaction).to receive(:threshold).and_return(108)
+        allow(Gitlab::QueryLimiting::Transaction).to receive(:threshold).and_return(107)
 
         project = create(:project, namespace: group2, path: 'Foo')
         project2 = create(:project, namespace: group2, path: 'Foo2')
@@ -713,7 +713,6 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
         expect(json_response['auto_devops_enabled']).to eq(group1.auto_devops_enabled)
         expect(json_response['emails_disabled']).to eq(group1.emails_disabled?)
         expect(json_response['emails_enabled']).to eq(group1.emails_enabled?)
-        expect(json_response['show_diff_preview_in_email']).to eq(group1.show_diff_preview_in_email?)
         expect(json_response['mentions_disabled']).to eq(group1.mentions_disabled)
         expect(json_response['project_creation_level']).to eq('maintainer')
         expect(json_response['subgroup_creation_level']).to eq('maintainer')
@@ -828,16 +827,6 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
         expect do
           get api("/groups/#{group1.id}", user1)
         end.not_to exceed_query_limit(control)
-      end
-
-      context 'with oauth token that has ai_workflows scope' do
-        let(:token) { create(:oauth_access_token, user: user1, scopes: [:ai_workflows]) }
-
-        it "allows access" do
-          get api("/groups/#{group1.id}", oauth_access_token: token)
-
-          expect(response).to have_gitlab_http_status(:ok)
-        end
       end
     end
 
@@ -1135,7 +1124,6 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
         expect(json_response['auto_devops_enabled']).to eq(nil)
         expect(json_response['emails_disabled']).to eq(false)
         expect(json_response['emails_enabled']).to eq(true)
-        expect(json_response['show_diff_preview_in_email']).to eq(true)
         expect(json_response['mentions_disabled']).to eq(nil)
         expect(json_response['project_creation_level']).to eq("noone")
         expect(json_response['subgroup_creation_level']).to eq("maintainer")
@@ -1180,14 +1168,6 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
             expect(json_response['emails_enabled']).to eq(false)
           end
         end
-      end
-
-      it 'updates show_diff_preview_in_email?' do
-        put api("/groups/#{group1.id}", user1), params: { show_diff_preview_in_email: false }
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(json_response['show_diff_preview_in_email']).to eq(false)
-        expect(group1.reload.show_diff_preview_in_email).to eq(false)
       end
 
       context 'when default_branch_protection_defaults set to No one' do
@@ -3384,7 +3364,7 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
       context 'when using a group path in URL' do
         context 'with a valid group path' do
           it "transfers project to group" do
-            post api("/groups/#{group1.reload.path}/projects/#{project_path}", admin, admin_mode: true)
+            post api("/groups/#{group1.path}/projects/#{project_path}", admin, admin_mode: true)
 
             expect(response).to have_gitlab_http_status(:created)
           end

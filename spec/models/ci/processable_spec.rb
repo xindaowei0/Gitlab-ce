@@ -6,15 +6,8 @@ RSpec.describe Ci::Processable, feature_category: :continuous_integration do
   let_it_be(:project) { create(:project) }
   let_it_be_with_refind(:pipeline) { create(:ci_pipeline, project: project) }
 
-  before do
-    stub_feature_flags(ci_validate_config_options: false)
-  end
-
   describe 'associations' do
     it { is_expected.to have_one(:trigger).through(:pipeline) }
-    it { is_expected.to have_one(:job_environment).class_name('Environments::Job').inverse_of(:job) }
-    it { is_expected.to have_one(:job_definition_instance) }
-    it { is_expected.to have_one(:job_definition).through(:job_definition_instance) }
   end
 
   describe 'delegations' do
@@ -60,12 +53,7 @@ RSpec.describe Ci::Processable, feature_category: :continuous_integration do
           :allowed_to_fail, :on_tag, :triggered, :teardown_environment, :resource_group,
           description: 'my-job', stage_id: stage.id,
           pipeline: pipeline, auto_canceled_by: another_pipeline,
-          scheduled_at: 10.seconds.since,
-          scoped_user_id: 1,
-          timeout: 3600,
-          timeout_source: 2,
-          exit_code: 127, # command not found
-          debug_trace_enabled: false
+          scheduled_at: 10.seconds.since
         )
       end
 
@@ -74,7 +62,6 @@ RSpec.describe Ci::Processable, feature_category: :continuous_integration do
       let(:clone_accessors) do
         %i[pipeline project ref tag options name allow_failure stage_idx yaml_variables
            when environment coverage_regex description tag_list protected needs_attributes job_variables_attributes
-           timeout timeout_source debug_trace_enabled
            resource_group scheduling_type ci_stage partition_id id_tokens interruptible]
       end
 
@@ -95,13 +82,12 @@ RSpec.describe Ci::Processable, feature_category: :continuous_integration do
            job_artifacts_requirements job_artifacts_coverage_fuzzing
            job_artifacts_requirements_v2 job_artifacts_repository_xray
            job_artifacts_api_fuzzing terraform_state_versions job_artifacts_cyclonedx
-           scoped_user_id exit_code job_annotations job_artifacts_annotations
-           job_artifacts_jacoco].freeze
+           job_annotations job_artifacts_annotations job_artifacts_jacoco].freeze
       end
 
       let(:ignore_accessors) do
         %i[type namespace lock_version target_url base_tags trace_sections
-           commit_id deployment job_environment erased_by_id project_id project_mirror
+           commit_id deployment erased_by_id project_id project_mirror
            runner_id taggings tags trigger trigger_id
            user_id auto_canceled_by_id retried failure_reason
            sourced_pipelines sourced_pipeline artifacts_file_store artifacts_metadata_store
@@ -113,7 +99,7 @@ RSpec.describe Ci::Processable, feature_category: :continuous_integration do
            queuing_entry runtime_metadata trace_metadata
            dast_site_profile dast_scanner_profile stage_id dast_site_profiles_build
            dast_scanner_profiles_build auto_canceled_by_partition_id execution_config_id execution_config
-           build_source id_value inputs job_definition job_definition_instance].freeze
+           build_source id_value].freeze
       end
 
       before_all do
@@ -162,27 +148,6 @@ RSpec.describe Ci::Processable, feature_category: :continuous_integration do
 
           expect(new_processable.needs_attributes).to match(processable.needs_attributes)
           expect(new_processable.needs).not_to match(processable.needs)
-        end
-
-        context 'when processable has a job definition' do
-          let_it_be(:job_definition) { create(:ci_job_definition, project: pipeline.project) }
-
-          let_it_be(:job_definition_instance) do
-            create(:ci_job_definition_instance,
-              job: processable,
-              job_definition: job_definition,
-              project: pipeline.project)
-          end
-
-          it 'creates a new job definition instance for the new processable' do
-            expect(new_processable.job_definition)
-              .to be_present
-              .and eq(processable.job_definition)
-
-            expect(new_processable.job_definition_instance).to be_present
-            expect(new_processable.job_definition_instance)
-              .not_to eq(processable.job_definition_instance)
-          end
         end
 
         context 'when the processable has protected: nil' do
