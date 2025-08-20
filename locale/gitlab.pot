@@ -8352,7 +8352,7 @@ msgstr ""
 msgid "Apply this approval rule to all branches or a specific protected branch."
 msgstr ""
 
-msgid "Apply to all"
+msgid "Apply to all button"
 msgstr ""
 
 msgid "Applying"
@@ -10264,10 +10264,40 @@ msgstr ""
 msgid "BillingPlan|Upgrade"
 msgstr ""
 
+msgid "Billings|$29 per user/month"
+msgstr ""
+
+msgid "Billings|10,000 compute minutes per month"
+msgstr ""
+
+msgid "Billings|400 compute minutes per month"
+msgstr ""
+
+msgid "Billings|5 licensed users"
+msgstr ""
+
+msgid "Billings|AI Chat in the IDE"
+msgstr ""
+
+msgid "Billings|AI Code Suggestions in the IDE"
+msgstr ""
+
+msgid "Billings|At the end of the trial, your subscription changes to Free. Upgrade to Premium to keep using advanced features."
+msgstr ""
+
+msgid "Billings|Billing"
+msgstr ""
+
 msgid "Billings|Credit card has exceeded the daily verification limit. Use a different card or try again later."
 msgstr ""
 
 msgid "Billings|Error validating card details"
+msgstr ""
+
+msgid "Billings|Everything from Free, plus:"
+msgstr ""
+
+msgid "Billings|Features included:"
 msgstr ""
 
 msgid "Billings|Free groups are limited to %{number} seats."
@@ -10279,6 +10309,9 @@ msgstr ""
 msgid "Billings|Free tier and trial groups can invite a maximum of 20 members per day."
 msgstr ""
 
+msgid "Billings|Group"
+msgstr ""
+
 msgid "Billings|Groups in the Free tier are limited to %d seat"
 msgid_plural "Billings|Groups in the Free tier are limited to %d seats"
 msgstr[0] ""
@@ -10287,7 +10320,19 @@ msgstr[1] ""
 msgid "Billings|In a seat"
 msgstr ""
 
+msgid "Billings|Manage billing"
+msgstr ""
+
 msgid "Billings|Open source Plan Seats used"
+msgstr ""
+
+msgid "Billings|Premium"
+msgstr ""
+
+msgid "Billings|Priority Support"
+msgstr ""
+
+msgid "Billings|Release Controls"
 msgstr ""
 
 msgid "Billings|Seats in use / Seats available"
@@ -10296,7 +10341,40 @@ msgstr ""
 msgid "Billings|Seats in use / Seats in subscription"
 msgstr ""
 
+msgid "Billings|See all features and compare plans"
+msgstr ""
+
+msgid "Billings|Select group"
+msgstr ""
+
+msgid "Billings|Source Code Management & CI/CD"
+msgstr ""
+
+msgid "Billings|Team Project Management"
+msgstr ""
+
+msgid "Billings|Unlimited licensed users"
+msgstr ""
+
+msgid "Billings|Upgrade to Premium"
+msgstr ""
+
+msgid "Billings|Upgrade to Premium to improve your experience and access new advanced AI features."
+msgstr ""
+
+msgid "Billings|View subscription details and manage billing for your %{linkStart}groups%{linkEnd}."
+msgstr ""
+
 msgid "Billings|You have unlimited seat count."
+msgstr ""
+
+msgid "Billings|Your group is on a trial of Ultimate + GitLab Duo Enterprise"
+msgstr ""
+
+msgid "Billings|Your group is on the Free plan"
+msgstr ""
+
+msgid "Billings|Your trial includes all the benefits of Ultimate, plus access to advanced AI features."
 msgstr ""
 
 msgid "Billing|%d user has been successfully assigned a seat."
@@ -27870,6 +27948,9 @@ msgstr ""
 msgid "File tree"
 msgstr ""
 
+msgid "File tree browser"
+msgstr ""
+
 msgid "File upload error."
 msgstr ""
 
@@ -28565,11 +28646,6 @@ msgstr ""
 msgid "Geo sites"
 msgstr ""
 
-msgid "Geo|%d Registry"
-msgid_plural "Geo|%d Registries"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "Geo|%d group selected"
 msgid_plural "Geo|%d groups selected"
 msgstr[0] ""
@@ -28608,9 +28684,6 @@ msgid "Geo|%{titlePlural} synced"
 msgstr ""
 
 msgid "Geo|%{titlePlural} verified"
-msgstr ""
-
-msgid "Geo|1000+ Registries"
 msgstr ""
 
 msgid "Geo|Add New Site"
@@ -32431,9 +32504,6 @@ msgid "Hide file browser"
 msgstr ""
 
 msgid "Hide file contents"
-msgstr ""
-
-msgid "Hide file tree browser"
 msgstr ""
 
 msgid "Hide group projects"
@@ -49489,13 +49559,7 @@ msgstr ""
 msgid "Project & Group can not be assigned at the same time"
 msgstr ""
 
-msgid "Project '%{project_name}' has been successfully archived."
-msgstr ""
-
 msgid "Project '%{project_name}' has been successfully restored."
-msgstr ""
-
-msgid "Project '%{project_name}' has been successfully unarchived."
 msgstr ""
 
 msgid "Project '%{project_name}' is being deleted."
@@ -51132,16 +51196,10 @@ msgstr ""
 msgid "ProjectsNew|my-awesome-project"
 msgstr ""
 
-msgid "Projects|An error occurred archiving the project. Please refresh the page to try again."
-msgstr ""
-
 msgid "Projects|An error occurred deleting the project. Please refresh the page to try again."
 msgstr ""
 
 msgid "Projects|An error occurred restoring the project. Please refresh the page to try again."
-msgstr ""
-
-msgid "Projects|An error occurred unarchiving the project. Please refresh the page to try again."
 msgstr ""
 
 msgid "Projects|Delete %{nameWithNamespace}"
@@ -60755,9 +60813,6 @@ msgstr ""
 msgid "Show file contents"
 msgstr ""
 
-msgid "Show file tree browser"
-msgstr ""
-
 msgid "Show full blame"
 msgstr ""
 
@@ -67721,9 +67776,6 @@ msgstr ""
 msgid "Unapproved the current merge request."
 msgstr ""
 
-msgid "Unarchive"
-msgstr ""
-
 msgid "Unarchive project"
 msgstr ""
 
@@ -70187,12 +70239,6 @@ msgstr ""
 msgid "VirtualRegistry|Caching period"
 msgstr ""
 
-msgid "VirtualRegistry|Clear all caches"
-msgstr ""
-
-msgid "VirtualRegistry|Clear all caches?"
-msgstr ""
-
 msgid "VirtualRegistry|Clear cache"
 msgstr ""
 
@@ -70235,10 +70281,7 @@ msgstr ""
 msgid "VirtualRegistry|Enter password"
 msgstr ""
 
-msgid "VirtualRegistry|Failed to clear registry cache. Try again."
-msgstr ""
-
-msgid "VirtualRegistry|Failed to clear upstream cache. Try again."
+msgid "VirtualRegistry|Failed to clear upstream cache. Please try again."
 msgstr ""
 
 msgid "VirtualRegistry|Failed to delete cache entry."
@@ -70253,7 +70296,7 @@ msgstr ""
 msgid "VirtualRegistry|Failed to search cache entries."
 msgstr ""
 
-msgid "VirtualRegistry|Failed to update position of the upstream. Try again."
+msgid "VirtualRegistry|Failed to update position of the upstream. Please try again."
 msgstr ""
 
 msgid "VirtualRegistry|Get started with virtual registries"
@@ -70307,16 +70350,13 @@ msgstr ""
 msgid "VirtualRegistry|Please provide a valid URL."
 msgstr ""
 
-msgid "VirtualRegistry|Position of the upstream has been updated successfully."
-msgstr ""
-
-msgid "VirtualRegistry|Registry cache cleared successfully."
+msgid "VirtualRegistry|Position of the upstream has been updated successfully"
 msgstr ""
 
 msgid "VirtualRegistry|Registry types"
 msgstr ""
 
-msgid "VirtualRegistry|Something went wrong while creating the upstream. Try again."
+msgid "VirtualRegistry|Something went wrong while creating the upstream. Please try again."
 msgstr ""
 
 msgid "VirtualRegistry|Test upstream"
@@ -70328,10 +70368,7 @@ msgstr ""
 msgid "VirtualRegistry|There is a problem with this cached upstream"
 msgstr ""
 
-msgid "VirtualRegistry|This will delete all cached packages for exclusive upstream registries in this virtual registry. If any upstream is unavailable or misconfigured after clearing, jobs that rely on those packages might fail. Are you sure you want to continue?"
-msgstr ""
-
-msgid "VirtualRegistry|This will delete all cached packages for this upstream and re-fetch them from the source. If the upstream is unavailable or misconfigured, jobs might fail. Are you sure you want to continue?"
+msgid "VirtualRegistry|This will delete all cached packages for this upstream and re-fetch them from the source. If the upstream is unavailable or misconfigured, jobs may fail. Are you sure you want to continue?"
 msgstr ""
 
 msgid "VirtualRegistry|Time in hours"
@@ -70343,10 +70380,10 @@ msgstr ""
 msgid "VirtualRegistry|Upstream URL"
 msgstr ""
 
-msgid "VirtualRegistry|Upstream cache cleared successfully."
+msgid "VirtualRegistry|Upstream cache cleared successfully"
 msgstr ""
 
-msgid "VirtualRegistry|Upstream created successfully."
+msgid "VirtualRegistry|Upstream created successfully"
 msgstr ""
 
 msgid "VirtualRegistry|Upstreams"
@@ -72129,9 +72166,6 @@ msgstr ""
 msgid "WorkItemStatus|%{status_name} is not a valid status for this item."
 msgstr ""
 
-msgid "WorkItemStatus|Name"
-msgstr ""
-
 msgid "WorkItemStatus|Options could not be loaded for field: %{dropdownLabel}. Please try again."
 msgstr ""
 
@@ -73120,6 +73154,9 @@ msgid "WorkItem|Ticket"
 msgstr ""
 
 msgid "WorkItem|Time tracking"
+msgstr ""
+
+msgid "WorkItem|Title"
 msgstr ""
 
 msgid "WorkItem|To do"
