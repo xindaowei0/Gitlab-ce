@@ -15,6 +15,7 @@ RSpec.describe Ci::Processable, feature_category: :continuous_integration do
     it { is_expected.to have_one(:job_environment).class_name('Environments::Job').inverse_of(:job) }
     it { is_expected.to have_one(:job_definition_instance) }
     it { is_expected.to have_one(:job_definition).through(:job_definition_instance) }
+    it { is_expected.to have_many(:job_messages).class_name('Ci::JobMessage').inverse_of(:job) }
   end
 
   describe 'delegations' do
@@ -108,12 +109,12 @@ RSpec.describe Ci::Processable, feature_category: :continuous_integration do
            metadata runner_manager_build runner_manager runner_session trace_chunks
            upstream_pipeline_id upstream_pipeline_partition_id
            artifacts_file artifacts_metadata artifacts_size commands
-           resource resource_group_id processed security_scans author
+           resource resource_group_id processed security_scans security_report_artifacts author
            pipeline_id report_results pending_state pages_deployments
            queuing_entry runtime_metadata trace_metadata
            dast_site_profile dast_scanner_profile stage_id dast_site_profiles_build
            dast_scanner_profiles_build auto_canceled_by_partition_id execution_config_id execution_config
-           build_source id_value inputs job_definition job_definition_instance].freeze
+           build_source id_value inputs job_definition job_definition_instance job_messages].freeze
       end
 
       before_all do
