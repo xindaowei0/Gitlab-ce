@@ -56,8 +56,8 @@ const UTILS_REPLACEMENTS = [
   },
   (content) => {
     return content.replace(
-      /(?<prefix>[^@])(?<breakpoint>sm|md|lg|xl):gl-/g,
-      '$<prefix>@$<breakpoint>/panel:gl-',
+      /(?<prefix>[^@])(?<breakpoint>sm|md|lg|xl):gl-(?<util>[a-z\d/_[\]()%.,-]+)/g,
+      '$<prefix>@$<breakpoint>/panel:gl-$<util> $<breakpoint>:gl-$<util>',
     );
   },
 ];

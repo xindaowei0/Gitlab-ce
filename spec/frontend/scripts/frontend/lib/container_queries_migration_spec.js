@@ -27,16 +27,26 @@ describe('migrateCSSUtils', () => {
     expect(migrateCSSUtils(input)).toBe(output);
   });
 
-  it('replaces Bootstrap utils with their Tailwind equivalent', () => {
+  it('replaces Bootstrap utils with their Tailwind MQ and CQ equivalents', () => {
     const input = 'visible flex-xl-nowrap';
-    const output = 'visible @xl/panel:!gl-flex-nowrap';
+    const output = 'visible xl:!gl-flex-nowrap @xl/panel:!gl-flex-nowrap';
 
     expect(migrateCSSUtils(input)).toBe(output);
   });
 
-  it('replaces Tailwind media query utils with their container query equivalent', () => {
+  it('adds Tailwind CQ utils to MQ utils', () => {
     const input = '<div class="sm:gl-max-w-6/12 lg:gl-hidden">';
-    const output = '<div class="@sm/panel:gl-max-w-6/12 @lg/panel:gl-hidden">';
+    const output =
+      '<div class="@sm/panel:gl-max-w-6/12 sm:gl-max-w-6/12 @lg/panel:gl-hidden lg:gl-hidden">';
+
+    expect(migrateCSSUtils(input)).toBe(output);
+  });
+
+  it('handles arbitrary values in Tailwind utils', () => {
+    const input =
+      '<div class="lg:gl-w-[calc(100%-480px)] sm:gl-min-w-[5.2rem] md:gl-grid-cols-[repeat(2,1fr),200px,150px]">';
+    const output =
+      '<div class="@lg/panel:gl-w-[calc(100%-480px)] lg:gl-w-[calc(100%-480px)] @sm/panel:gl-min-w-[5.2rem] sm:gl-min-w-[5.2rem] @md/panel:gl-grid-cols-[repeat(2,1fr),200px,150px] md:gl-grid-cols-[repeat(2,1fr),200px,150px]">';
 
     expect(migrateCSSUtils(input)).toBe(output);
   });
