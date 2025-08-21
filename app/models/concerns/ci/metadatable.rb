@@ -81,6 +81,7 @@ module Ci
         self.update!(options: nil, yaml_variables: nil)
         self.needs.all.delete_all
         self.metadata&.destroy
+        self.job_definition_instance&.destroy
         yield if block_given?
       end
     end
@@ -156,6 +157,8 @@ module Ci
     end
 
     def write_metadata_attribute(legacy_key, metadata_key, value)
+      return unless can_write_metadata?
+
       ensure_metadata.write_attribute(metadata_key, value)
       write_attribute(legacy_key, nil)
     end
@@ -164,6 +167,11 @@ module Ci
       Feature.enabled?(:read_from_new_ci_destinations, project)
     end
     strong_memoize_attr :read_from_new_destination?
+
+    def can_write_metadata?
+      Feature.disabled?(:stop_writing_builds_metadata, project)
+    end
+    strong_memoize_attr :can_write_metadata?
   end
 end
 

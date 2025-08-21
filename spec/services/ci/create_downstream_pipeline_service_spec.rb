@@ -26,13 +26,16 @@ RSpec.describe Ci::CreateDownstreamPipelineService, '#execute', feature_category
     }
   end
 
+  let(:yaml_variables) { nil }
+
   let(:bridge) do
     create(
       :ci_bridge,
       status: :pending,
       user: user,
       options: trigger,
-      pipeline: upstream_pipeline
+      pipeline: upstream_pipeline,
+      yaml_variables: yaml_variables
     )
   end
 
@@ -532,9 +535,9 @@ RSpec.describe Ci::CreateDownstreamPipelineService, '#execute', feature_category
         end
 
         context 'when downstream project does not allow user-defined variables for child pipelines' do
-          before do
-            bridge.yaml_variables = [{ key: 'BRIDGE', value: '$PIPELINE_VARIABLE-var', public: true }]
+          let(:yaml_variables) { [{ key: 'BRIDGE', value: '$PIPELINE_VARIABLE-var', public: true }] }
 
+          before do
             upstream_pipeline.project.update!(ci_pipeline_variables_minimum_override_role: :maintainer)
           end
 
@@ -728,8 +731,9 @@ RSpec.describe Ci::CreateDownstreamPipelineService, '#execute', feature_category
     end
 
     context 'when bridge job has YAML variables defined' do
+      let(:yaml_variables) { [{ key: 'BRIDGE', value: 'var', public: true }] }
+
       before do
-        bridge.yaml_variables = [{ key: 'BRIDGE', value: 'var', public: true }]
         downstream_project.update!(ci_pipeline_variables_minimum_override_role: :developer)
       end
 
@@ -751,8 +755,9 @@ RSpec.describe Ci::CreateDownstreamPipelineService, '#execute', feature_category
       end
 
       context 'when using YAML variables interpolation' do
+        let(:yaml_variables) { [{ key: 'BRIDGE', value: '$PIPELINE_VARIABLE-var', public: true }] }
+
         before do
-          bridge.yaml_variables = [{ key: 'BRIDGE', value: '$PIPELINE_VARIABLE-var', public: true }]
           downstream_project.update!(ci_pipeline_variables_minimum_override_role: :developer)
         end
 
@@ -765,6 +770,10 @@ RSpec.describe Ci::CreateDownstreamPipelineService, '#execute', feature_category
         context 'when downstream project does not allow user-defined variables for multi-project pipelines' do
           before do
             downstream_project.update!(ci_pipeline_variables_minimum_override_role: :maintainer)
+            # These stubs are required to allow writing/reading from `metadata.config_options[:downstream_errors]`.
+            # The write/read destinations will change in https://gitlab.com/gitlab-org/gitlab/-/issues/562953.
+            stub_feature_flags(stop_writing_builds_metadata: false)
+            stub_feature_flags(read_from_new_ci_destinations: false)
           end
 
           it 'does not create a new pipeline' do
@@ -798,6 +807,10 @@ RSpec.describe Ci::CreateDownstreamPipelineService, '#execute', feature_category
       before do
         stub_ci_pipeline_yaml_file(config)
         downstream_project.add_maintainer(upstream_project.first_owner)
+        # These stubs are required to allow writing/reading from `metadata.config_options[:downstream_errors]`.
+        # The write/read destinations will change in https://gitlab.com/gitlab-org/gitlab/-/issues/562953.
+        stub_feature_flags(stop_writing_builds_metadata: false)
+        stub_feature_flags(read_from_new_ci_destinations: false)
       end
 
       let(:config) do
@@ -847,6 +860,13 @@ RSpec.describe Ci::CreateDownstreamPipelineService, '#execute', feature_category
     end
 
     context 'when there is no such branch in downstream project' do
+      before do
+        # These stubs are required to allow writing/reading from `metadata.config_options[:downstream_errors]`.
+        # The write/read destinations will change in https://gitlab.com/gitlab-org/gitlab/-/issues/562953.
+        stub_feature_flags(stop_writing_builds_metadata: false)
+        stub_feature_flags(read_from_new_ci_destinations: false)
+      end
+
       let(:trigger) do
         {
           trigger: {
@@ -870,6 +890,10 @@ RSpec.describe Ci::CreateDownstreamPipelineService, '#execute', feature_category
     context 'when downstream pipeline has a branch rule and does not satisfy' do
       before do
         stub_ci_pipeline_yaml_file(config)
+        # These stubs are required to allow writing/reading from `metadata.config_options[:downstream_errors]`.
+        # The write/read destinations will change in https://gitlab.com/gitlab-org/gitlab/-/issues/562953.
+        stub_feature_flags(stop_writing_builds_metadata: false)
+        stub_feature_flags(read_from_new_ci_destinations: false)
       end
 
       let(:config) do
@@ -896,6 +920,10 @@ RSpec.describe Ci::CreateDownstreamPipelineService, '#execute', feature_category
     context 'when downstream pipeline has invalid YAML' do
       before do
         stub_ci_pipeline_yaml_file(config)
+        # These stubs are required to allow writing/reading from `metadata.config_options[:downstream_errors]`.
+        # The write/read destinations will change in https://gitlab.com/gitlab-org/gitlab/-/issues/562953.
+        stub_feature_flags(stop_writing_builds_metadata: false)
+        stub_feature_flags(read_from_new_ci_destinations: false)
       end
 
       let(:config) do
@@ -939,8 +967,13 @@ RSpec.describe Ci::CreateDownstreamPipelineService, '#execute', feature_category
       end
 
       context 'when passing the required variable' do
+        let(:yaml_variables) { [{ key: 'my_var', value: 'var', public: true }] }
+
         before do
-          bridge.yaml_variables = [{ key: 'my_var', value: 'var', public: true }]
+          # These stubs are required to allow writing/reading from `metadata.config_options[:downstream_errors]`.
+          # The write/read destinations will change in https://gitlab.com/gitlab-org/gitlab/-/issues/562953.
+          stub_feature_flags(stop_writing_builds_metadata: false)
+          stub_feature_flags(read_from_new_ci_destinations: false)
         end
 
         it 'creates the pipeline' do
