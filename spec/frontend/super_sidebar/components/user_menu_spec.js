@@ -565,6 +565,30 @@ describe('UserMenu component', () => {
     });
   });
 
+  describe('Admin item', () => {
+    const findAdminLinkItem = () => wrapper.findByTestId('admin-link');
+
+    describe('when user is not admin', () => {
+      it('should not render when isAdmin is false', () => {
+        createWrapper({
+          admin_mode: {
+            user_is_admin: false,
+          },
+        });
+        expect(findAdminLinkItem().exists()).toBe(false);
+      });
+
+      it('should render when isAdmin is true', () => {
+        createWrapper({
+          admin_mode: {
+            user_is_admin: true,
+          },
+        });
+        expect(findAdminLinkItem().exists()).toBe(true);
+      });
+    });
+  });
+
   describe('Admin Mode items', () => {
     const findEnterAdminModeItem = () => wrapper.findByTestId('enter-admin-mode-item');
     const findLeaveAdminModeItem = () => wrapper.findByTestId('leave-admin-mode-item');
