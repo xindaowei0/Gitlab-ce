@@ -15,51 +15,28 @@ class RunPipelineScheduleWorker
 
   def perform(schedule_id, user_id, options = {})
     schedule = Ci::PipelineSchedule.find_by_id(schedule_id)
-    user = User.find_by_id(user_id)
 
-    return unless schedule_valid?(schedule, schedule_id, user, options)
-
-    update_next_run_at_for(schedule) if options['scheduling']
-
-    response = run_pipeline_schedule(schedule, user)
-    log_error(schedule.id, response.message) if response&.error?
-
-    response
-  end
-
-  def schedule_valid?(schedule, schedule_id, user, options)
-    unless schedule
-      log_error(schedule_id, "Schedule not found")
-      return false
-    end
-
-    unless schedule.project
-      log_error(schedule_id, "Project not found for schedule")
-      return false
-    end
-
-    if schedule.project.self_or_ancestors_archived?
-      log_error(schedule_id, "Project or ancestors are archived")
-      return false
-    end
+    return unless schedule&.project
+    return if schedule.project.self_or_ancestors_archived?
 
     if Feature.enabled?(:notify_pipeline_schedule_owner_unavailable,
       schedule.project) && !schedule_owner_still_available?(schedule)
-      log_error(schedule_id, "Pipeline schedule owner is no longer available to schedule the pipeline")
-      return false
+      return
     end
 
-    unless user
-      log_error(schedule_id, "User not found")
-      return false
+    user = User.find_by_id(user_id)
+
+    return unless user
+
+    options.symbolize_keys!
+
+    if options[:scheduling]
+      return if schedule.next_run_at.future?
+
+      update_next_run_at_for(schedule)
     end
 
-    if options['scheduling'] && schedule.next_run_at.future?
-      log_error(schedule_id, "Schedule next run time is in future")
-      return false
-    end
-
-    true
+    run_pipeline_schedule(schedule, user)
   end
 
   def run_pipeline_schedule(schedule, user)
@@ -95,13 +72,13 @@ class RunPipelineScheduleWorker
 
   def error(schedule, error)
     failed_creation_counter.increment
-    log_error(schedule.id, error.message)
+    log_error(schedule, error)
     track_error(schedule, error)
   end
 
-  def log_error(schedule_id, message)
+  def log_error(schedule, error)
     Gitlab::AppLogger.error "Failed to create a scheduled pipeline. " \
-                              "schedule_id: #{schedule_id} message: #{message}"
+                       "schedule_id: #{schedule.id} message: #{error.message}"
   end
 
   def track_error(schedule, error)
