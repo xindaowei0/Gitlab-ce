@@ -1435,10 +1435,13 @@
   resolved "https://registry.yarnpkg.com/@gitlab/noop/-/noop-1.0.1.tgz#71a831146ee02732b4a61d2d3c11204564753454"
   integrity sha512-s++4wjMYeDvBp9IO59DBrWjy8SE/gFkjTDO5ck2W0S6Vv7OlqgErwL7pHngAnrSmTJAzyUG8wHGqo0ViS4jn5Q==
 
-"@gitlab/query-language-rust@0.19.4":
-  version "0.19.4"
-  resolved "https://registry.yarnpkg.com/@gitlab/query-language-rust/-/query-language-rust-0.19.4.tgz#8ad218b51fe3f69f7646be07122c104bee5044c4"
-  integrity sha512-solquAVm6wyCwqnYOmb/xWpNxsCZGxPSxxn7IB8Uv6AULyvc1ca5boG+qQ9J3ACISjmB0fRjbShiKcoVqfXJjg==
+"@gitlab/query-language-rust@0.20.0":
+  version "0.20.0"
+  resolved "https://registry.yarnpkg.com/@gitlab/query-language-rust/-/query-language-rust-0.20.0.tgz#958728fbd4250bb353e4fd7a6b1ab591c63b0914"
+  integrity sha512-+VA2i5epx1cHU2/vAIjYVQbNzf+DxnaKdurZdJ/uG9LBrbHb4a37uqfrcwlwwH+iyWOgg7uvHPqRqDlbKDJmeg==
+  dependencies:
+    format-graphql "^1.5.0"
+    parsimmon "^1.18.1"
 
 "@gitlab/stylelint-config@6.2.2":
   version "6.2.2"
@@ -1454,14 +1457,14 @@
   resolved "https://registry.yarnpkg.com/@gitlab/svgs/-/svgs-3.144.0.tgz#d2d559602679783f86107930505561f1f7f345f3"
   integrity sha512-FmXRifh62epT36a+4XPSKBbzl0N7IEWxcSMu1RPuzXw9DXsmyQWgSz3J5ESNE7NlgBdN7rvA/V1a1sNrPYhy7Q==
 
-"@gitlab/ui@118.1.2":
-  version "118.1.2"
-  resolved "https://registry.yarnpkg.com/@gitlab/ui/-/ui-118.1.2.tgz#28741236a08401df244f4e8c80bb6006dd904d54"
-  integrity sha512-wmYvYimSjtV0y6gsiR1/X8NouJrZyeUBGVi4ManBgWqitQfDi7quMXklmfSVoGPbP3B4H71TAGMLCIf1E9lhJQ==
+"@gitlab/ui@116.0.0":
+  version "116.0.0"
+  resolved "https://registry.yarnpkg.com/@gitlab/ui/-/ui-116.0.0.tgz#51d6d305d4b4eed409fab2963ffabdc9b7f301cb"
+  integrity sha512-QZU4NrQTb+jzHIdiYUwz03C+J4pSKwxEImWV3ThRmLI5Iq0a43E5AdsP2r0ESXwgQ5M+Wzkm0TR0ecR3GJQSEA==
   dependencies:
     "@floating-ui/dom" "1.7.3"
     echarts "^5.6.0"
-    gridstack "^12.3.3"
+    gridstack "^12.2.2"
     iframe-resizer "^4.4.5"
     lodash "^4.17.21"
     popper.js "^1.16.1"
@@ -1483,10 +1486,10 @@
   dependencies:
     "@vue/devtools-api" "^6.0.0-beta.11"
 
-"@gitlab/web-ide@^0.0.1-dev-20250818141247":
-  version "0.0.1-dev-20250818141247"
-  resolved "https://registry.yarnpkg.com/@gitlab/web-ide/-/web-ide-0.0.1-dev-20250818141247.tgz#fb848e94d1fb5090f0f3d90d1e314168c1440f07"
-  integrity sha512-zeaE86e7aRKYc2vho8PdM91c57wqo+CnNfrNbwMYVxeJifTr4JUqCvMWwqTz799WWoxh0zoybrxtEqKDCd9MEg==
+"@gitlab/web-ide@^0.0.1-dev-20250806100257":
+  version "0.0.1-dev-20250806100257"
+  resolved "https://registry.yarnpkg.com/@gitlab/web-ide/-/web-ide-0.0.1-dev-20250806100257.tgz#2ba9c41bfb2f5b7d8049a855a5321d6a6e713e51"
+  integrity sha512-pw7ocQRTwI6stRt3NY5Pk0YcR/KbbPcpiJXY2PZyu5VE9uFRbLCqRlrkkruwsniC05sMKqr2nafQQwRvyGUcwg==
 
 "@gleam-lang/highlight.js-gleam@^1.5.0":
   version "1.5.0"
@@ -8038,6 +8041,14 @@ form-data@^4.0.0:
     combined-stream "^1.0.8"
     mime-types "^2.1.12"
 
+format-graphql@^1.5.0:
+  version "1.5.0"
+  resolved "https://registry.yarnpkg.com/format-graphql/-/format-graphql-1.5.0.tgz#4dc5b7af908ae052d3cf5ea8b70cdb29c83cf880"
+  integrity sha512-ZZWcjwJ1IMdnW9l3CeYccC/J7skqOB18tY3autO5OUQuGVZpQu6Es3SThRm25SfiMeZO1+UbzIqnGbjAURu/UA==
+  dependencies:
+    graphql "^15.1.0"
+    yargs "^15.3.1"
+
 format@^0.2.0:
   version "0.2.2"
   resolved "https://registry.yarnpkg.com/format/-/format-0.2.2.tgz#d6170107e9efdc4ed30c9dc39016df942b5cb58b"
@@ -8495,10 +8506,15 @@ graphql@16.11.0:
   resolved "https://registry.yarnpkg.com/graphql/-/graphql-16.11.0.tgz#96d17f66370678027fdf59b2d4c20b4efaa8a633"
   integrity sha512-mS1lbMsxgQj6hge1XZ6p7GPhbrtFwUFYi3wRzXAC/FmYnyXMTvvI3td3rjmQ2u8ewXueaSvRPWaEcgVVOT9Jnw==
 
-gridstack@^12.2.1, gridstack@^12.3.3:
-  version "12.3.3"
-  resolved "https://registry.yarnpkg.com/gridstack/-/gridstack-12.3.3.tgz#0c4fc3cdf6e1c16e6095bc79ff7240a590d2c200"
-  integrity sha512-Bboi4gj7HXGnx1VFXQNde4Nwi5srdUSuCCnOSszKhFjBs8EtMEWhsKX02BjIKkErq/FjQUkNUbXUYeQaVMQ0jQ==
+graphql@^15.1.0:
+  version "15.10.1"
+  resolved "https://registry.yarnpkg.com/graphql/-/graphql-15.10.1.tgz#e9ff3bb928749275477f748b14aa5c30dcad6f2f"
+  integrity sha512-BL/Xd/T9baO6NFzoMpiMD7YUZ62R6viR5tp/MULVEnbYJXZA//kRNW7J0j1w/wXArgL0sCxhDfK5dczSKn3+cg==
+
+gridstack@^12.2.1, gridstack@^12.2.2:
+  version "12.2.2"
+  resolved "https://registry.yarnpkg.com/gridstack/-/gridstack-12.2.2.tgz#a9ec300cefc93516bcb8dd966510a728027be358"
+  integrity sha512-eK9XAbBWQp+QniqL6ipvofWSrCelm46j5USag73LNq8tOWSL2DeeGBWU9mTibLI6i66n0r7xYS+1/g2qqTqKcw==
 
 gzip-size@^6.0.0:
   version "6.0.0"
@@ -11926,6 +11942,11 @@ parseurl@~1.3.2, parseurl@~1.3.3:
   version "1.3.3"
   resolved "https://registry.yarnpkg.com/parseurl/-/parseurl-1.3.3.tgz#9da19e7bee8d12dff0513ed5b76957793bc2e8d4"
   integrity sha512-CiyeOxFT/JZyN5m0z9PfXw4SCBJ6Sygz1Dpl0wqjlhDEGGBP1GnsUVEL0p63hoG1fcj3fHynXi9NYO4nWOL+qQ==
+
+parsimmon@^1.18.1:
+  version "1.18.1"
+  resolved "https://registry.yarnpkg.com/parsimmon/-/parsimmon-1.18.1.tgz#d8dd9c28745647d02fc6566f217690897eed7709"
+  integrity sha512-u7p959wLfGAhJpSDJVYXoyMCXWYwHia78HhRBWqk7AIbxdmlrfdp5wX0l3xv/iTSH5HvhN9K7o26hwwpgS5Nmw==
 
 pascalcase@^0.1.1:
   version "0.1.1"
@@ -16025,7 +16046,7 @@ yargs-parser@^21.0.0:
   resolved "https://registry.yarnpkg.com/yargs-parser/-/yargs-parser-21.1.1.tgz#9096bceebf990d21bb31fa9516e0ede294a77d35"
   integrity sha512-tVpsJW7DdjecAiFpbIB1e3qxIQsE6NoPc5/eTdrbbIC4h0LVsWhnoa3g+m2HclBIujHzsxZ4VJVA+GUuc2/LBw==
 
-yargs@^15.4.1:
+yargs@^15.3.1, yargs@^15.4.1:
   version "15.4.1"
   resolved "https://registry.yarnpkg.com/yargs/-/yargs-15.4.1.tgz#0d87a16de01aee9d8bec2bfbf74f67851730f4f8"
   integrity sha512-aePbxDmcYW++PaqBsJ+HYUFwCdv4LVvdnhBy78E57PIor8/OVvhMrADFFEDh8DHDFRv/O9i3lPhsENjO7QX0+A==

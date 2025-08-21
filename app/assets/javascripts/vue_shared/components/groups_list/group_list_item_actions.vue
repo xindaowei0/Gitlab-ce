@@ -4,23 +4,22 @@ import { __ } from '~/locale';
 import { createAlert } from '~/alert';
 import ListActions from '~/vue_shared/components/list_actions/list_actions.vue';
 import {
-  ACTION_ARCHIVE,
+  ACTION_EDIT,
+  ACTION_RESTORE,
   ACTION_DELETE,
   ACTION_DELETE_IMMEDIATELY,
-  ACTION_EDIT,
   ACTION_LEAVE,
-  ACTION_RESTORE,
-  ACTION_UNARCHIVE,
 } from '~/vue_shared/components/list_actions/constants';
-import { archiveGroup, restoreGroup, unarchiveGroup } from '~/api/groups_api';
-import {
-  renderArchiveSuccessToast,
-  renderRestoreSuccessToast,
-  renderUnarchiveSuccessToast,
-} from './utils';
+import { restoreGroup } from '~/api/groups_api';
+import { renderRestoreSuccessToast } from './utils';
 
 export default {
   name: 'GroupListItemActions',
+  i18n: {
+    restoreErrorMessage: __(
+      'An error occurred restoring this group. Please refresh the page to try again.',
+    ),
+  },
   components: {
     GlLoadingIcon,
     ListActions,
@@ -45,32 +44,8 @@ export default {
         [ACTION_EDIT]: {
           href: this.group.editPath,
         },
-        [ACTION_ARCHIVE]: {
-          action: () =>
-            this.onActionWithLoading({
-              action: this.archive,
-              errorMessage: __(
-                'An error occurred archiving this group. Please refresh the page to try again.',
-              ),
-            }),
-        },
-        [ACTION_UNARCHIVE]: {
-          action: () =>
-            this.onActionWithLoading({
-              action: this.unarchive,
-              errorMessage: __(
-                'An error occurred unarchiving this group. Please refresh the page to try again.',
-              ),
-            }),
-        },
         [ACTION_RESTORE]: {
-          action: () =>
-            this.onActionWithLoading({
-              action: this.restore,
-              errorMessage: __(
-                'An error occurred restoring this group. Please refresh the page to try again.',
-              ),
-            }),
+          action: this.onActionRestore,
         },
         [ACTION_DELETE]: {
           action: this.onActionDelete,
@@ -85,28 +60,15 @@ export default {
     },
   },
   methods: {
-    async archive() {
-      await archiveGroup(this.group.id);
-      this.$emit('refetch');
-      renderArchiveSuccessToast(this.group);
-    },
-    async unarchive() {
-      await unarchiveGroup(this.group.id);
-      this.$emit('refetch');
-      renderUnarchiveSuccessToast(this.group);
-    },
-    async restore() {
-      await restoreGroup(this.group.id);
-      this.$emit('refetch');
-      renderRestoreSuccessToast(this.group);
-    },
-    async onActionWithLoading({ action, errorMessage }) {
+    async onActionRestore() {
       this.actionsLoading = true;
 
       try {
-        await action();
+        await restoreGroup(this.group.id);
+        this.$emit('refetch');
+        renderRestoreSuccessToast(this.group);
       } catch (error) {
-        createAlert({ message: errorMessage, error, captureError: true });
+        createAlert({ message: this.$options.i18n.restoreErrorMessage, error, captureError: true });
       } finally {
         this.actionsLoading = false;
       }

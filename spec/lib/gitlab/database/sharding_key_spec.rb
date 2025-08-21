@@ -102,7 +102,9 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       # nor being NULL by the definition of a sharding key.
       'packages_nuget_symbols.project_id',
       'packages_package_files.project_id',
-      'merge_request_commits_metadata.project_id'
+      'merge_request_commits_metadata.project_id',
+      # The FK is being created
+      'approval_merge_request_rules_users.project_id' # https://gitlab.com/gitlab-org/gitlab/-/issues/560322
     ]
   end
 
@@ -429,7 +431,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       Tables: #{tables_with_sharding_keys_not_in_sharding_key_required_schema.join(',')}
       have a sharding key defined, but does not have a sharding-key-required schema assigned.
       Tables with sharding keys should have a schema where `require_sharding_key` is enabled
-      like `gitlab_main_org` or `gitlab_ci`.
+      like `gitlab_main_cell` or `gitlab_ci`.
       Please change the `gitlab_schema` of these tables accordingly.
     ERROR
   end

@@ -2,21 +2,20 @@
 
 module Applications
   class CreateService
-    attr_reader :current_user, :request, :params
+    attr_reader :current_user, :params
 
     ## Overridden in EE
     def self.disable_ropc_available?
       false
     end
 
-    # EE would override and use `request` arg
-    def initialize(current_user, request, params)
+    def initialize(current_user, params)
       @current_user = current_user
-      @request = request
       @params = params.except(:ip_address)
     end
 
-    def execute
+    # EE would override and use `request` arg
+    def execute(request)
       @application = Authn::OauthApplication.new(params)
 
       unless params[:scopes].present?

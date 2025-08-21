@@ -230,7 +230,7 @@ module Users
       user_organization = if @organization && organization_users_internal_enabled?
                             @organization
                           else
-                            first_organization
+                            Organizations::Organization.first
                           end
 
       user.assign_personal_namespace(user_organization)

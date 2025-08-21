@@ -2416,6 +2416,9 @@ msgstr ""
 msgid "AICatalog| Draft node"
 msgstr ""
 
+msgid "AICatalog| Flow nodes (Coming soon)"
+msgstr ""
+
 msgid "AICatalog|A public agent can be made private only if it is not used."
 msgstr ""
 
@@ -2521,9 +2524,6 @@ msgstr ""
 msgid "AICatalog|Flow deleted successfully."
 msgstr ""
 
-msgid "AICatalog|Flow nodes"
-msgstr ""
-
 msgid "AICatalog|Flow not found."
 msgstr ""
 
@@ -2554,9 +2554,6 @@ msgstr ""
 msgid "AICatalog|New flow"
 msgstr ""
 
-msgid "AICatalog|Nodes run sequentially."
-msgstr ""
-
 msgid "AICatalog|Only developers, maintainers and owners of this project can view and use the agent. Only maintainers and owners of this project can edit or delete the agent."
 msgstr ""
 
@@ -2566,10 +2563,10 @@ msgstr ""
 msgid "AICatalog|Please consider my background in... When explaining concepts, use... My preferred format for responses is... Always include..."
 msgstr ""
 
-msgid "AICatalog|Project"
+msgid "AICatalog|Project ID"
 msgstr ""
 
-msgid "AICatalog|Project is required."
+msgid "AICatalog|Project ID is required."
 msgstr ""
 
 msgid "AICatalog|Provide default instructions or context that will be included with every user interaction."
@@ -3486,7 +3483,7 @@ msgstr ""
 msgid "AccessTokens|No access tokens"
 msgstr ""
 
-msgid "AccessTokens|Not eligible to rotate tokens with permissions not held by the user"
+msgid "AccessTokens|Not eligible to rotate token with access level higher than the user"
 msgstr ""
 
 msgid "AccessTokens|Personal access tokens"
@@ -3555,6 +3552,9 @@ msgstr ""
 msgid "AccessTokens|The token was revoked successfully."
 msgstr ""
 
+msgid "AccessTokens|They are the only accepted password when you have Two-Factor Authentication (2FA) enabled."
+msgstr ""
+
 msgid "AccessTokens|Token already revoked"
 msgstr ""
 
@@ -3583,6 +3583,12 @@ msgid "AccessTokens|Use Demonstrating Proof of Possession (DPoP)"
 msgstr ""
 
 msgid "AccessTokens|View token usage information"
+msgstr ""
+
+msgid "AccessTokens|You can also use personal access tokens to authenticate against Git over HTTP."
+msgstr ""
+
+msgid "AccessTokens|You can generate a personal access token for each application you use that needs access to the GitLab API."
 msgstr ""
 
 msgid "AccessTokens|You can generate a personal access token for each application you use that needs access to the GitLab API. You can also use personal access tokens to authenticate against Git over HTTP. They are the only accepted password when you have Two-Factor Authentication (2FA) enabled."
@@ -3742,6 +3748,9 @@ msgid "Active"
 msgstr ""
 
 msgid "Active group access tokens"
+msgstr ""
+
+msgid "Active personal access tokens"
 msgstr ""
 
 msgid "Active pipeline trigger tokens"
@@ -4607,12 +4616,6 @@ msgid "AdminLabels|Labels created here will be automatically added to new projec
 msgstr ""
 
 msgid "AdminLabels|They can be used to categorize issues and merge requests."
-msgstr ""
-
-msgid "AdminMode|Learn more about authentication requirements: "
-msgstr ""
-
-msgid "AdminMode|Step-up authentication failed."
 msgstr ""
 
 msgid "AdminProjects| You’re about to permanently delete the project %{projectName}, its repository, and all related resources, including issues and merge requests. After you confirm and press %{strong_start}Delete project%{strong_end}, it cannot be undone or recovered."
@@ -7370,9 +7373,6 @@ msgstr ""
 msgid "An error occured while parsing comment temperature. Please try again."
 msgstr ""
 
-msgid "An error occurred archiving this group. Please refresh the page to try again."
-msgstr ""
-
 msgid "An error occurred creating the blob"
 msgstr ""
 
@@ -7410,9 +7410,6 @@ msgid "An error occurred previewing the blob"
 msgstr ""
 
 msgid "An error occurred restoring this group. Please refresh the page to try again."
-msgstr ""
-
-msgid "An error occurred unarchiving this group. Please refresh the page to try again."
 msgstr ""
 
 msgid "An error occurred when trying to display this embedded view:"
@@ -24351,12 +24348,6 @@ msgstr ""
 msgid "DuoCodeReview|Can't access the merge request. When SAML single sign-on is enabled on a group or its parent, Duo Code Reviews can't be requested from the API. Request a review from the GitLab UI instead."
 msgstr ""
 
-msgid "DuoCodeReview|Control whether GitLab Duo automatically reviews merge requests. This setting cascades to subgroups and projects but can be overridden."
-msgstr ""
-
-msgid "DuoCodeReview|Enable automatic reviews by GitLab Duo"
-msgstr ""
-
 msgid "DuoCodeReview|GitLab Duo Code Review"
 msgstr ""
 
@@ -24367,9 +24358,6 @@ msgid "DuoCodeReview|I finished my review and found nothing to comment on. Nice 
 msgstr ""
 
 msgid "DuoCodeReview|I have encountered some problems while I was reviewing. Please try again later."
-msgstr ""
-
-msgid "DuoCodeReview|When enabled, GitLab Duo will automatically review new merge requests. Draft merge requests and merge requests without changes are skipped."
 msgstr ""
 
 msgid "DuoCodeReview|Your account doesn't have GitLab Duo access. Please contact your system administrator for access."
@@ -31016,13 +31004,7 @@ msgstr ""
 msgid "Group '%{group_name}' could not be updated."
 msgstr ""
 
-msgid "Group '%{group_name}' has been successfully archived."
-msgstr ""
-
 msgid "Group '%{group_name}' has been successfully restored."
-msgstr ""
-
-msgid "Group '%{group_name}' has been successfully unarchived."
 msgstr ""
 
 msgid "Group '%{group_name}' is being deleted."
@@ -31598,13 +31580,7 @@ msgstr ""
 msgid "GroupSettings|Choose the merge request checks for projects in this group. This setting overrides the same settings configured on each project in this group."
 msgstr ""
 
-msgid "GroupSettings|Configure automatic reviews by GitLab Duo for merge requests in this group. This setting cascades to subgroups and projects but can be overridden."
-msgstr ""
-
 msgid "GroupSettings|Configure limits on the number of repositories users can download, clone, or fork in a given time."
-msgstr ""
-
-msgid "GroupSettings|Configure merge request checks and automatic reviews by GitLab Duo for projects in this group. These settings cascade to subgroups and projects."
 msgstr ""
 
 msgid "GroupSettings|Contact source"
@@ -37327,9 +37303,6 @@ msgid "Language type"
 msgstr ""
 
 msgid "Large File Storage"
-msgstr ""
-
-msgid "Large table corruption checks skipped. Manual checking recommended."
 msgstr ""
 
 msgid "Last %d day"
@@ -43774,9 +43747,6 @@ msgstr ""
 msgid "Observability|Authentication failed"
 msgstr ""
 
-msgid "Observability|Authentication failed. Please refresh the page."
-msgstr ""
-
 msgid "Observability|Beta Release"
 msgstr ""
 
@@ -43936,9 +43906,6 @@ msgstr ""
 msgid "Observability|Length must be a positive integer"
 msgstr ""
 
-msgid "Observability|Loading metrics..."
-msgstr ""
-
 msgid "Observability|Message validation failed"
 msgstr ""
 
@@ -43955,6 +43922,9 @@ msgid "Observability|O11y Service Settings"
 msgstr ""
 
 msgid "Observability|Observability Access Requested"
+msgstr ""
+
+msgid "Observability|Observability Dashboard"
 msgstr ""
 
 msgid "Observability|Observability Service Configuration"
@@ -50633,9 +50603,6 @@ msgid "ProjectSettings|The host of your data collector instance."
 msgstr ""
 
 msgid "ProjectSettings|These checks must pass before merge requests can be merged."
-msgstr ""
-
-msgid "ProjectSettings|These checks must pass before merge requests can be merged. Subgroups and projects cannot override these settings."
 msgstr ""
 
 msgid "ProjectSettings|This feature is an experiment. When you enable this, you accept the %{link}."
@@ -59142,9 +59109,6 @@ msgstr ""
 msgid "SecurityReports|Create issue"
 msgstr ""
 
-msgid "SecurityReports|Critical risk"
-msgstr ""
-
 msgid "SecurityReports|Detected in external sources such as running containers and URLs. These vulnerabilities are not necessarily associated with your GitLab project."
 msgstr ""
 
@@ -59247,9 +59211,6 @@ msgstr ""
 msgid "SecurityReports|Has merge request"
 msgstr ""
 
-msgid "SecurityReports|High risk"
-msgstr ""
-
 msgid "SecurityReports|Historical view of open vulnerabilities in the default branch. Excludes vulnerabilities that were resolved or dismissed. %{linkStart}Learn more.%{linkEnd}"
 msgstr ""
 
@@ -59283,9 +59244,6 @@ msgstr ""
 msgid "SecurityReports|Learn more about setting up your dashboard"
 msgstr ""
 
-msgid "SecurityReports|Low risk"
-msgstr ""
-
 msgid "SecurityReports|Manage and track vulnerabilities identified in projects within your group. Vulnerabilities in projects are shown here when security testing is configured and a pipeline has been run on the default branch."
 msgstr ""
 
@@ -59296,9 +59254,6 @@ msgid "SecurityReports|Manage and track vulnerabilities identified in your selec
 msgstr ""
 
 msgid "SecurityReports|Maximum selected projects limit reached"
-msgstr ""
-
-msgid "SecurityReports|Medium risk"
 msgstr ""
 
 msgid "SecurityReports|Merge Request"
@@ -61077,9 +61032,6 @@ msgstr ""
 msgid "Size Limits"
 msgstr ""
 
-msgid "Size limit"
-msgstr ""
-
 msgid "Size limit per repository (MiB)"
 msgstr ""
 
@@ -61093,9 +61045,6 @@ msgid "Skipped"
 msgstr ""
 
 msgid "Skipped deployment to"
-msgstr ""
-
-msgid "Skipped indexes"
 msgstr ""
 
 msgid "Slack logo"
@@ -62222,6 +62171,9 @@ msgstr ""
 msgid "Status checks must pass."
 msgstr ""
 
+msgid "Status feature not available"
+msgstr ""
+
 msgid "Status list requires either a system defined status or custom status"
 msgstr ""
 
@@ -62448,6 +62400,9 @@ msgid "Step 3."
 msgstr ""
 
 msgid "Step 4."
+msgstr ""
+
+msgid "Step-up auth not successful"
 msgstr ""
 
 msgid "Still loading…"
@@ -63255,9 +63210,6 @@ msgid "Table"
 msgstr ""
 
 msgid "Table of contents"
-msgstr ""
-
-msgid "Table size"
 msgstr ""
 
 msgid "Tables containing block elements (like multiple paragraphs, lists or blockquotes) are not supported in Markdown and will be converted to HTML."
@@ -66885,9 +66837,6 @@ msgstr ""
 msgid "Token"
 msgstr ""
 
-msgid "Token '%{name}' expires today"
-msgstr ""
-
 msgid "Token name"
 msgstr ""
 
@@ -70220,6 +70169,9 @@ msgid_plural "VirtualRegistry|%{hours} hours cache"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "VirtualRegistry|%{size} storage used"
+msgstr ""
+
 msgid "VirtualRegistry|Add upstream"
 msgstr ""
 
@@ -72865,9 +72817,6 @@ msgid "WorkItem|Open default"
 msgstr ""
 
 msgid "WorkItem|Options:"
-msgstr ""
-
-msgid "WorkItem|Parent"
 msgstr ""
 
 msgid "WorkItem|Parent item type %{parentWorkItemType} is not supported on %{workItemType}. Remove the parent item to change type."
@@ -77082,6 +77031,9 @@ msgid "per user/month"
 msgstr ""
 
 msgid "personal access token"
+msgstr ""
+
+msgid "personal access tokens"
 msgstr ""
 
 msgid "pipelineEditorWalkthrough|Let's do this!"
