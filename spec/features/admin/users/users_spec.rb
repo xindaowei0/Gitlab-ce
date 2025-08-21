@@ -550,6 +550,19 @@ RSpec.describe 'Admin::Users', :with_current_organization, feature_category: :us
       end
     end
 
+    context "when user has minimal access role in a group" do
+      let_it_be(:group2) { create(:group) }
+      let_it_be(:minimal_access) { create(:group_member, :minimal_access, user: user, group: group2) }
+
+      it 'lists minimal access groups' do
+        within(:css, '.gl-mb-3 + .gl-card') do
+          expect(page).to have_content('Groups')
+          expect(page).to have_content 'Minimal Access'
+          expect(page).to have_link group2.name, href: admin_group_path(group2)
+        end
+      end
+    end
+
     it 'allows navigation to the group details' do
       within(:css, '.gl-mb-3 + .gl-card') do
         click_link group.name
