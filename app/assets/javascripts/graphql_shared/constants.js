@@ -2,6 +2,7 @@ export const MINIMUM_SEARCH_LENGTH = 3;
 
 export const TYPENAME_ADMIN_MEMBER_ROLE = 'AdminMemberRole';
 export const TYPENAME_AI_DUO_WORKFLOW = 'Ai::DuoWorkflows::Workflow';
+export const TYPENAME_AI_FLOW_TRIGGER = 'Ai::FlowTrigger';
 export const TYPENAME_BOARD = 'Board';
 export const TYPENAME_CI_BUILD = 'Ci::Build';
 export const TYPENAME_CI_JOB_TOKEN_ACCESSIBLE_GROUP = 'CiJobTokenAccessibleGroup';
@@ -37,8 +38,6 @@ export const TYPENAME_SCANNER_PROFILE = 'DastScannerProfile';
 export const TYPENAME_SITE_PROFILE = 'DastSiteProfile';
 export const TYPENAME_TODO = 'Todo';
 export const TYPENAME_USER = 'User';
-export const TYPENAME_VALUE_STREAM = 'Analytics::CycleAnalytics::ValueStream';
-export const TYPENAME_VALUE_STREAM_STAGE = 'Analytics::CycleAnalytics::Stage';
 export const TYPENAME_VULNERABILITY = 'Vulnerability';
 export const TYPENAME_WORK_ITEM = 'WorkItem';
 export const TYPENAME_WORK_ITEM_RELATED_BRANCH = 'WorkItemRelatedBranch';

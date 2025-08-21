@@ -58,8 +58,7 @@ module Mcp
               default: false
             }
           },
-          required: %w[id title],
-          additionalProperties: false
+          required: %w[id title]
         }
       end
 

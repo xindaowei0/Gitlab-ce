@@ -127,7 +127,7 @@ class Group < Namespace
   has_many :group_deploy_keys, through: :group_deploy_keys_groups
   has_many :group_deploy_tokens
   has_many :deploy_tokens, through: :group_deploy_tokens
-  has_many :oauth_applications, class_name: 'Authn::OauthApplication', as: :owner, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
+  has_many :oauth_applications, class_name: 'Doorkeeper::Application', as: :owner, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
 
   has_one :dependency_proxy_setting, class_name: 'DependencyProxy::GroupSetting'
   has_one :dependency_proxy_image_ttl_policy, class_name: 'DependencyProxy::ImageTtlGroupPolicy'
@@ -172,38 +172,15 @@ class Group < Namespace
 
   has_one :group_feature, inverse_of: :group, class_name: 'Groups::FeatureSetting'
 
-  delegate(
-    :default_branch_name,
-    :jobs_to_be_done,
-    :new_user_signups_cap,
-    :prevent_sharing_groups_outside_hierarchy,
-    :require_dpop_for_manage_api_endpoints,
-    :require_dpop_for_manage_api_endpoints?,
-    :require_dpop_for_manage_api_endpoints=,
-    :seat_control,
-    :setup_for_company,
-    to: :namespace_settings
-  )
+  delegate :prevent_sharing_groups_outside_hierarchy, :new_user_signups_cap, :setup_for_company, :jobs_to_be_done, :seat_control, to: :namespace_settings
+  delegate :runner_token_expiration_interval, :runner_token_expiration_interval=, :runner_token_expiration_interval_human_readable, :runner_token_expiration_interval_human_readable=, to: :namespace_settings, allow_nil: true
+  delegate :subgroup_runner_token_expiration_interval, :subgroup_runner_token_expiration_interval=, :subgroup_runner_token_expiration_interval_human_readable, :subgroup_runner_token_expiration_interval_human_readable=, to: :namespace_settings, allow_nil: true
+  delegate :project_runner_token_expiration_interval, :project_runner_token_expiration_interval=, :project_runner_token_expiration_interval_human_readable, :project_runner_token_expiration_interval_human_readable=, to: :namespace_settings, allow_nil: true
+  delegate :force_pages_access_control, :force_pages_access_control=, to: :namespace_settings, allow_nil: true
+  delegate :model_prompt_cache_enabled, :model_prompt_cache_enabled=, to: :namespace_settings, allow_nil: true
 
-  delegate(
-    :force_pages_access_control,
-    :force_pages_access_control=,
-    :model_prompt_cache_enabled,
-    :model_prompt_cache_enabled=,
-    :project_runner_token_expiration_interval_human_readable,
-    :project_runner_token_expiration_interval_human_readable=,
-    :project_runner_token_expiration_interval,
-    :project_runner_token_expiration_interval=,
-    :runner_token_expiration_interval_human_readable,
-    :runner_token_expiration_interval_human_readable=,
-    :runner_token_expiration_interval,
-    :runner_token_expiration_interval=,
-    :subgroup_runner_token_expiration_interval_human_readable,
-    :subgroup_runner_token_expiration_interval_human_readable=,
-    :subgroup_runner_token_expiration_interval,
-    :subgroup_runner_token_expiration_interval=,
-    to: :namespace_settings, allow_nil: true
-  )
+  delegate :require_dpop_for_manage_api_endpoints, :require_dpop_for_manage_api_endpoints=, to: :namespace_settings
+  delegate :require_dpop_for_manage_api_endpoints?, to: :namespace_settings
 
   accepts_nested_attributes_for :variables, allow_destroy: true
   accepts_nested_attributes_for :group_feature, update_only: true
@@ -1138,10 +1115,6 @@ class Group < Namespace
       licensed_feature_available?(:work_item_status)
   end
 
-  def work_items_list_parent_filter_feature_flag_enabled?
-    feature_flag_enabled_for_self_or_ancestor?(:work_items_list_parent_filter, type: :beta)
-  end
-
   def markdown_placeholders_feature_flag_enabled?
     feature_flag_enabled_for_self_or_ancestor?(:markdown_placeholders, type: :gitlab_com_derisk)
   end
@@ -1250,10 +1223,6 @@ class Group < Namespace
     crm_targets.present?
   end
   strong_memoize_attr :crm_group?
-
-  def duo_remote_flows_enabled
-    false
-  end
 
   def has_issues_with_contacts?
     CustomerRelations::IssueContact.joins(:issue).where(issue: { project_id: Project.where(namespace_id: self_and_descendant_ids) }).exists?

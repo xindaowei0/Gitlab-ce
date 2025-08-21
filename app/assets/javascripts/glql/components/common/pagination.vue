@@ -57,7 +57,7 @@ export default {
       variant="default"
       :aria-label="loadMoreLabel"
       :loading="Boolean(loading)"
-      @click="$emit('loadMore', actualPageSize)"
+      @click="$emit('loadMore', count)"
     >
       {{ loadMoreLabel }}
     </gl-button>

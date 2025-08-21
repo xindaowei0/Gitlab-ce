@@ -39,8 +39,6 @@ class MergeRequest < ApplicationRecord
     updated_by_id_convert_to_bigint
   ], remove_with: '18.3', remove_after: '2025-07-17'
 
-  ignore_column :sprint_id, remove_with: '18.5', remove_after: '2025-09-18'
-
   extend ::Gitlab::Utils::Override
 
   sha_attribute :squash_commit_sha
@@ -2153,7 +2151,7 @@ class MergeRequest < ApplicationRecord
   end
 
   def has_sast_reports?
-    if Feature.enabled?(:show_child_security_reports_in_mr_widget, project)
+    if Feature.enabled?(:show_child_reports_in_mr_page, project)
       !!diff_head_pipeline&.complete_or_manual? &&
         pipeline_has_report_in_self_or_descendants?(:sast)
     else
@@ -2162,7 +2160,7 @@ class MergeRequest < ApplicationRecord
   end
 
   def has_secret_detection_reports?
-    if Feature.enabled?(:show_child_security_reports_in_mr_widget, project)
+    if Feature.enabled?(:show_child_reports_in_mr_page, project)
       !!diff_head_pipeline&.complete_or_manual? &&
         pipeline_has_report_in_self_or_descendants?(:secret_detection)
     else
@@ -2638,13 +2636,6 @@ class MergeRequest < ApplicationRecord
     total_commits_count >= DIFF_COMMITS_LIMIT
   end
 
-  def diffs_batch_cache_key
-    return unless diffs_batch_cache_with_max_age?
-    return latest_merge_request_diff&.patch_id_sha if cannot_be_merged?
-
-    merge_head_diff&.patch_id_sha
-  end
-
   private
 
   def target_branch_pipelines_for(sha:)
@@ -2708,7 +2699,7 @@ class MergeRequest < ApplicationRecord
 
     if report_type == :license_scanning
       ::Gitlab::LicenseScanning.scanner_for_pipeline(project, diff_head_pipeline).has_data?
-    elsif supported_report_types_for_child_pipelines.include?(report_type) && Feature.enabled?(:show_child_security_reports_in_mr_widget, project)
+    elsif supported_report_types_for_child_pipelines.include?(report_type) && Feature.enabled?(:show_child_reports_in_mr_page, project)
       pipeline_has_report_in_self_or_descendants?(report_type)
     else
       !!diff_head_pipeline&.batch_lookup_report_artifact_for_file_type(report_type)

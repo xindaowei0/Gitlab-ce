@@ -1,6 +1,6 @@
 ---
 stage: AI-powered
-group: Agent Foundations
+group: Duo Workflow
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Flows
 ---
@@ -17,24 +17,16 @@ title: Flows
 
 {{< history >}}
 
-- Introduced as [a beta](../../../policy/development_stages_support.md) in GitLab 18.3 [with a flag](../../../administration/feature_flags/_index.md) named `duo_workflow`. Enabled by default.
-- Additional flags are required for individual flows.
+- Introduced as [a beta](../../../policy/development_stages_support.md) in GitLab 18.3.
 
 {{< /history >}}
-
-{{< alert type="flag" >}}
-
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
-
-{{< /alert >}}
 
 A flow is a combination of one or more agents working together to solve a complex problem.
 
 Flows are available in IDEs and the GitLab UI.
 
 - In the UI, they run directly in GitLab CI/CD,
-  helping you automate common development tasks without the need to leave your browser.
+  helping you automate common development tasks without the need to leave your browser. 
 - In IDEs, flows are available in VS Code and JetBrains.
 
 ## Available flows
@@ -49,16 +41,6 @@ The following flows are available:
 
 For more focused pieces of work, like understanding selected code,
 use [GitLab Duo Agentic Chat](../../gitlab_duo_chat/agentic_chat.md).
-
-## Turn on flows for your project
-
-In the GitLab UI, you must give flows the ability to run in your project.
-
-1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings** > **General**.
-1. Expand the **GitLab Duo** section.
-1. Turn on the **Allow flow execution** toggle.
-1. Select **Save changes**.
 
 ## Monitor running flows in the GitLab UI
 
@@ -96,7 +78,3 @@ Flows use each user's permissions and respect all project access controls and se
 Agents flows are part of GitLab AI-powered development platform. Your feedback helps us improve these workflows.
 To report issues or suggest improvements for flows,
 [complete this survey](https://gitlab.fra1.qualtrics.com/jfe/form/SV_9GmCPTV7oH9KNuu).
-
-## Related topics
-
-- [Configure where flows run](execution.md)

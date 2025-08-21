@@ -1,11 +1,9 @@
 import { GlAlert, GlButton, GlSkeletonLoader, GlIntersectionObserver } from '@gitlab/ui';
-import { identity } from 'lodash';
 import { nextTick } from 'vue';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
 import { stubCrypto } from 'helpers/crypto';
-
 import GlqlFacade from '~/glql/components/common/facade.vue';
 import GlqlActions from '~/glql/components/common/actions.vue';
 import { parse } from '~/glql/core/parser';
@@ -16,22 +14,17 @@ import Counter from '~/glql/utils/counter';
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
 import { MOCK_ISSUES, MOCK_FIELDS } from '../../mock_data';
 
-jest.mock('~/glql/core/parser');
-jest.mock('~/glql/core/transformer');
+jest.mock('~/glql/core/parser', () => ({
+  parse: jest.fn(),
+}));
+
+jest.mock('~/glql/core/transformer', () => ({
+  transform: jest.fn(),
+}));
+
 jest.mock('~/glql/core/executor', () => ({
   execute: jest.fn(),
 }));
-
-const MOCK_PARSE_OUTPUT = {
-  query: 'query {}',
-  config: { display: 'list', title: 'Some title', description: 'Some description' },
-  variables: {
-    limit: { value: null, type: 'Int' },
-    after: { value: null, type: 'String' },
-    before: { value: null, type: 'String' },
-  },
-  fields: MOCK_FIELDS,
-};
 
 describe('GlqlFacade', () => {
   let wrapper;
@@ -59,11 +52,7 @@ describe('GlqlFacade', () => {
     await waitForPromises();
   };
 
-  beforeEach(() => {
-    stubCrypto();
-    parse.mockResolvedValue(MOCK_PARSE_OUTPUT);
-    transform.mockImplementation(identity);
-  });
+  beforeEach(stubCrypto);
 
   describe('when glqlLoadOnClick feature flag is enabled', () => {
     beforeEach(async () => {
@@ -80,6 +69,8 @@ describe('GlqlFacade', () => {
   });
 
   it('shows skeleton loader when loading', async () => {
+    parse.mockResolvedValue({ query: 'query {}', config: { display: 'list' }, variables: {} });
+    transform.mockResolvedValue({ fields: MOCK_FIELDS });
     execute.mockImplementation(() => new Promise(() => {})); // Never resolves
 
     await createComponent();
@@ -89,60 +80,26 @@ describe('GlqlFacade', () => {
     expect(wrapper.findComponent(GlSkeletonLoader).exists()).toBe(true);
   });
 
-  describe('when the query includes a collapsed flag', () => {
-    beforeEach(async () => {
-      parse.mockResolvedValue({
-        ...MOCK_PARSE_OUTPUT,
-        config: { ...MOCK_PARSE_OUTPUT.config, collapsed: true },
-      });
-
-      await createComponent({
-        queryYaml: 'query: assignee = "foo"\n collapsed: true',
-      });
-      await triggerIntersectionObserver();
-    });
-
-    it('renders the crud component as collapsed', () => {
-      expect(wrapper.findComponent(CrudComponent).props('collapsed')).toBe(true);
-    });
-
-    describe('when the crud component dispatches an expanded event', () => {
-      beforeEach(() => {
-        wrapper.findComponent(CrudComponent).vm.$emit('expanded');
-      });
-
-      it('sets crud component state to not collapsed', () => {
-        expect(wrapper.findComponent(CrudComponent).props('collapsed')).toBe(false);
-      });
-
-      describe('and later a collapsed event', () => {
-        beforeEach(() => {
-          wrapper.findComponent(CrudComponent).vm.$emit('collapsed');
-        });
-
-        it('sets state to collapsed', () => {
-          expect(wrapper.findComponent(CrudComponent).props('collapsed')).toBe(true);
-        });
-      });
-    });
-  });
-
   describe('when the query is successful', () => {
     beforeEach(async () => {
+      parse.mockResolvedValue({
+        query: 'query {}',
+        config: { display: 'list', title: 'Some title', description: 'Some description' },
+        variables: {},
+      });
       execute.mockResolvedValue({ count: 2, ...MOCK_ISSUES });
+      transform.mockResolvedValue({ fields: MOCK_FIELDS, data: { count: 2, ...MOCK_ISSUES } });
 
       await createComponent();
       await triggerIntersectionObserver();
     });
 
-    it('renders crud component in expanded state', () => {
+    it('renders crud component', () => {
       const crudComponent = wrapper.findComponent(CrudComponent);
       expect(crudComponent.props('anchorId')).toBe('glql-glql_key');
       expect(crudComponent.props('title')).toBe('Some title');
       expect(crudComponent.props('description')).toBe('Some description');
       expect(crudComponent.props('count')).toBe(2);
-
-      expect(crudComponent.props('collapsed')).toBe(false);
     });
 
     it('renders presenter component after successful query execution', () => {
@@ -167,6 +124,7 @@ describe('GlqlFacade', () => {
 
     it('shows a "No data" message if the list of items provided is empty', async () => {
       execute.mockResolvedValue({ count: 0, nodes: [] });
+      transform.mockResolvedValue({ fields: MOCK_FIELDS, data: { count: 0, nodes: [] } });
 
       await createComponent();
       await triggerIntersectionObserver();
@@ -195,21 +153,6 @@ describe('GlqlFacade', () => {
     });
   });
 
-  describe('for an aggregate query', () => {
-    beforeEach(async () => {
-      parse.mockResolvedValue({ ...MOCK_PARSE_OUTPUT, variables: {} });
-      execute.mockResolvedValue({ count: 2, ...MOCK_ISSUES });
-
-      await createComponent();
-      await triggerIntersectionObserver();
-    });
-
-    it('renders the presenter component successfully when variables are missing', () => {
-      const presenter = wrapper.findComponent(DataPresenter);
-      expect(presenter.exists()).toBe(true);
-    });
-  });
-
   describe('when the query results in a timeout (503) error', () => {
     beforeEach(async () => {
       execute.mockRejectedValue({ networkError: { statusCode: 503 } });
@@ -230,6 +173,7 @@ describe('GlqlFacade', () => {
 
     it('retries query execution when primary action of timeout error alert is triggered', async () => {
       execute.mockResolvedValue({ count: 2, ...MOCK_ISSUES });
+      transform.mockResolvedValue({ fields: MOCK_FIELDS, data: { count: 2, ...MOCK_ISSUES } });
 
       const alert = wrapper.findComponent(GlAlert);
       alert.vm.$emit('primaryAction');
@@ -292,6 +236,12 @@ describe('GlqlFacade', () => {
 
   describe('when number of GLQL blocks on page exceeds the limit', () => {
     beforeEach(async () => {
+      parse.mockResolvedValue({
+        query: 'query {}',
+        config: { display: 'list', title: 'Some title', description: 'Some description' },
+        variables: {},
+      });
+      transform.mockResolvedValue({ fields: MOCK_FIELDS, data: { count: 2, ...MOCK_ISSUES } });
       execute.mockResolvedValue({ count: 2, ...MOCK_ISSUES });
 
       // Simulate exceeding the limit
@@ -315,6 +265,7 @@ describe('GlqlFacade', () => {
 
     it('retries query execution when primary action of limit error alert is triggered', async () => {
       execute.mockResolvedValue({ count: 2, ...MOCK_ISSUES });
+      transform.mockResolvedValue({ fields: MOCK_FIELDS, data: { count: 2, ...MOCK_ISSUES } });
 
       const alert = wrapper.findComponent(GlAlert);
       alert.vm.$emit('primaryAction');

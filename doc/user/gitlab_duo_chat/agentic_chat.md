@@ -2,7 +2,7 @@
 stage: AI-powered
 group: Duo Chat
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: GitLab Duo Chat (Agentic)
+title: GitLab Duo Agentic Chat
 ---
 
 {{< details >}}
@@ -23,10 +23,8 @@ title: GitLab Duo Chat (Agentic)
 - GitLab UI [introduced on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/546140) in GitLab 18.2 [with flags](../../administration/feature_flags/_index.md) named `duo_workflow_workhorse` and `duo_workflow_web_chat_mutation_tools`. Both flags are enabled by default.
 - Feature flag `duo_agentic_chat` enabled by default in GitLab 18.2.
 - JetBrains IDEs [introduced](https://gitlab.com/gitlab-org/editor-extensions/gitlab-jetbrains-plugin/-/issues/1077) in GitLab 18.2.
-- Changed to beta in GitLab 18.2.
+- GitLab Duo Agentic Chat changed to beta in GitLab 18.2.
 - Visual Studio for Windows [introduced](https://gitlab.com/gitlab-org/editor-extensions/gitlab-visual-studio-extension/-/issues/245) in GitLab 18.3.
-- Feature flags `duo_workflow_workhorse` and `duo_workflow_web_chat_mutation_tools` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/198487) in GitLab 18.4.
-- [Added](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/201721) to GitLab Duo Core in GitLab 18.3.
 
 {{< /history >}}
 
@@ -37,15 +35,15 @@ For more information, see the history.
 
 {{< /alert >}}
 
-GitLab Duo Chat (Agentic) is an enhanced version of GitLab Duo Chat (Classic). This new Chat can autonomously
-perform actions on your behalf, to help you answer complex questions more comprehensively.
+GitLab Duo Agentic Chat is an enhanced version of GitLab Duo Chat that can autonomously
+perform actions on your behalf to answer complex questions more comprehensively.
 
-While the classic Chat answers questions based on a single context, the agentic Chat searches,
+While Chat answers questions based on a single context, Agentic Chat searches,
 retrieves, and combines information from multiple sources across your GitLab projects
-to provide more thorough and relevant answers. The agentic Chat can also create and edit
+to provide more thorough and relevant answers. Agentic Chat can also create and edit
 files for you.
 
-"Agentic" means that Chat:
+"Agentic" means that Agentic Chat:
 
 - Autonomously uses a large language model to determine what information is needed.
 - Executes a sequence of operations to gather that information.
@@ -56,14 +54,14 @@ For larger problems, like understanding a codebase or generating an implementati
 plan, use the [software development flow of the GitLab Duo Agent Platform](../duo_agent_platform/_index.md).
 
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
-For an overview, see [GitLab Duo Chat (Agentic)](https://youtu.be/uG9-QLAJrrg?si=c25SR7DoRAep7jvQ).
+For an overview, see [GitLab Duo Agentic Chat](https://youtu.be/uG9-QLAJrrg?si=c25SR7DoRAep7jvQ).
 <!-- Video published on 2025-06-02 -->
 
-## Use GitLab Duo Chat
+## Use Agentic Chat
 
-You can use GitLab Duo Chat in:
+You can use Agentic Chat in:
 
-- If you have GitLab Duo Pro or Enterprise, the GitLab UI.
+- The GitLab UI.
 - VS Code.
 - A JetBrains IDE.
 - Visual Studio for Windows.
@@ -75,15 +73,9 @@ Prerequisites:
 - You have an assigned seat for or access to GitLab Duo Chat.
 - You have [turned on beta and experimental features](../gitlab_duo/turn_on_off.md#turn-on-beta-and-experimental-features) for your GitLab instance or group.
 
-### Use GitLab Duo Chat in the GitLab UI
+### Use Agentic Chat in the GitLab UI
 
-{{< details >}}
-
-- Add-on: GitLab Duo Pro or Enterprise
-
-{{< /details >}}
-
-To use Chat in the GitLab UI:
+To use Agentic Chat in the GitLab UI:
 
 1. Go to a project in a group that meets the prerequisites.
 1. In the upper-right corner, select **GitLab Duo Chat**. A drawer opens on the right side of your screen.
@@ -91,18 +83,18 @@ To use Chat in the GitLab UI:
 1. Enter your question in the chat text box and press <kbd>Enter</kbd> or select **Send**. It may take a few seconds for the interactive AI chat to produce an answer.
 1. Optional. Ask a follow-up question.
 
-### Use GitLab Duo Chat in VS Code
+### Use Agentic Chat in VS Code
 
 Prerequisites:
 
 - You have [installed and configured the GitLab Workflow extension for VS Code](../../editor_extensions/visual_studio_code/setup.md) version 6.15.1 or later.
 
-You can only use GitLab Duo Chat in a project:
+You can only use Agentic Chat in a project:
 
 - Hosted on a GitLab instance.
 - That is part of a group that meets the prerequisites.
 
-To use GitLab Duo Chat:
+To use Agentic Chat:
 <!-- markdownlint-disable MD044 -->
 1. In VS Code, go to **Settings > Settings**.
 1. Search for `agent platform`.
@@ -114,18 +106,18 @@ To use GitLab Duo Chat:
 1. In the message box, enter your question and press <kbd>Enter</kbd> or select **Send**.
 <!-- markdownlint-enable MD044 -->
 
-### Use GitLab Duo Chat in JetBrains IDEs
+### Use Agentic Chat in JetBrains IDEs
 
 Prerequisites:
 
 - You have [installed and configured the GitLab plugin for JetBrains](../../editor_extensions/jetbrains_ide/setup.md) version 3.11.1 or later.
 
-To use GitLab Duo Chat in a project, it must be:
+To use Agentic Chat in a project, it must be:
 
 - Hosted on a GitLab instance.
 - Part of a group that meets the prerequisites.
 
-To use GitLab Duo Chat:
+To use Agentic Chat:
 <!-- markdownlint-disable MD044 -->
 1. In your JetBrains IDE, go to **Settings > Tools > GitLab Duo**.
 1. Under **GitLab Duo Agent Platform (Beta)**, select the **Enable GitLab Duo Agent Platform** checkbox.
@@ -135,18 +127,18 @@ To use GitLab Duo Chat:
 1. In the message box, enter your question and press <kbd>Enter</kbd> or select **Send**.
 <!-- markdownlint-enable MD044 -->
 
-### Use GitLab Duo Chat in Visual Studio
+### Use Agentic Chat in Visual Studio
 
 Prerequisites:
 
 - You have [installed and configured the GitLab extension for Visual Studio](../../editor_extensions/visual_studio/setup.md) version 0.60.0 or later.
 
-To use GitLab Duo Chat in a project, it must be:
+To use Agentic Chat in a project, it must be:
 
 - Hosted on a GitLab instance.
 - Part of a group that meets the prerequisites.
 
-To use GitLab Duo Chat:
+To use Agentic Chat:
 <!-- markdownlint-disable MD044 -->
 1. In Visual Studio, go to **Tools > Options > GitLab**.
 1. Under **GitLab**, select **General**.
@@ -183,11 +175,11 @@ In your IDE, the last 20 conversations are visible. [Issue 1308](https://gitlab.
 
 {{< /history >}}
 
-You can have an unlimited number of simultaneous conversations with GitLab Duo Chat.
+You can have an unlimited number of simultaneous conversations with Agentic Chat.
 
-Your conversations synchronize across GitLab Duo Chat in the GitLab UI and your IDE.
+Your conversations synchronize across Agentic Chat in the GitLab UI and your IDE.
 
-1. Open GitLab Duo Chat in the GitLab UI or your IDE.
+1. Open Agentic Chat in the GitLab UI or your IDE.
 1. Enter your question and press <kbd>Enter</kbd> or select **Send**.
 1. Create a new conversation:
 
@@ -228,7 +220,7 @@ Individual conversations expire and are automatically deleted after 30 days of i
 {{< /history >}}
 
 In your IDE, if you have specific instructions that you want
-GitLab Duo Chat to follow in every conversation, you can create custom rules.
+Agentic Chat to follow in every conversation, you can create custom rules.
 
 Prerequisites:
 
@@ -252,15 +244,13 @@ Conversations that existed before you created any custom rules do not follow tho
    ```
 
 1. Save the file.
-1. To have GitLab Duo Chat follow the new custom rules, start a new conversation, or `/clear` the existing conversation.
+1. To have Agentic Chat follow the new custom rules, start a new conversation, or `/clear` the existing conversation.
 
    You must do this every time you change the custom rules.
 
-For more information, see the [Custom rules in GitLab Duo Agentic Chat blog](https://about.gitlab.com/blog/custom-rules-duo-agentic-chat-deep-dive/).
+## Agentic Chat capabilities
 
-## GitLab Duo Chat capabilities
-
-GitLab Duo Chat (Agentic) extends GitLab Duo Chat (Classic) capabilities with the following features:
+Agentic Chat extends Chat capabilities with the following features:
 
 - **Project search**: Can search through your projects to find relevant
   issues, merge requests, and other artifacts using keyword-based search. Agentic
@@ -272,17 +262,17 @@ GitLab Duo Chat (Agentic) extends GitLab Duo Chat (Classic) capabilities with th
 - **Resource retrieval**: Can automatically retrieve detailed information about
   issues, merge requests, and pipeline logs of your current project.
 - **Multi-source analysis**: Can combine information from multiple sources to
-  provide more complete answers to complex questions. You can use [Model Context Protocol](../gitlab_duo/model_context_protocol/_index.md) to connect GitLab Duo Chat (Agentic) to
+  provide more complete answers to complex questions. You can use [Model Context Protocol](../gitlab_duo/model_context_protocol/_index.md) to connect Agentic Chat to
   external data sources and tools.
 - **Custom rules**: Conversations can follow any customised rules that you specify.
-- GitLab Duo Chat (Agentic) in the GitLab UI only - **Commit creation**: Can create and push commits.
+- Agentic Chat in the GitLab UI only - **Commit creation**: Can create and push commits.
 
 ### Chat feature comparison
 
-| Capability                                              | GitLab Duo Chat (Classic) |                                                         GitLab Duo Chat (Agentic)                                                                                                          |
+| Capability                                              | Chat |                                                         Agentic Chat                                                                                                          |
 | ------------                                            |------|                                                         -------------                                                                                                          |
 | Ask general programming questions |                       Yes  |                                                          Yes                                                                                                                   |
-| Get answers about an open file in the editor |     Yes  |                                                          Yes. Provide the path of the file in your question.                                                                   |
+| Get answers about currently open file in the editor |     Yes  |                                                          Yes. Provide the path of the file in your question.                                                                   |
 | Provide context about specified files |                   Yes. Use `/include` to add a file to the conversation. |        Yes. Provide the path of the file in your question.                                                                   |
 | Autonomously search project contents |                    No |                                                            Yes                                                                                                                   |
 | Autonomously create files and change files |              No |                                                            Yes. Ask it to change files. Note, it may overwrite changes that you have made manually and have not committed, yet.  |
@@ -292,14 +282,13 @@ GitLab Duo Chat (Agentic) extends GitLab Duo Chat (Classic) capabilities with th
 | Restart a conversation |                                  Yes. Use `/reset`. |                                            Yes. Use `/reset`.                                                                                                    |
 | Delete a conversation |                                   Yes. Use `/clear`.|                                             Yes, in the chat history                                                                                                            |
 | Create issues and MRs |                                   No |                                                            Yes                                                                                                                   |
-| Use Git read-only commands |                                                 No |                                                            Yes                                                  |
-| Use Git write commands |                                                 No |                                                            Yes, UI only                                                  |
+| Use Git |                                                 No |                                                            Yes, IDEs only                                                                                                        |
 | Run Shell commands |                                      No |                                                            Yes, IDEs only                                                                                                        |
 | Run MCP tools |                                      No |                                                            Yes, IDEs only                                                                                                          |
 
 ## Use cases
 
-You might find GitLab Duo Chat particularly helpful when you:
+You might find Agentic Chat particularly helpful when you:
 
 - Need answers that require information from multiple files or GitLab resources.
 - Want to ask questions about your codebase without having to specify exact file paths.
@@ -308,7 +297,7 @@ You might find GitLab Duo Chat particularly helpful when you:
 
 ### Example prompts
 
-GitLab Duo Chat works best with natural language questions. Here are some examples:
+Agentic Chat works best with natural language questions. Here are some examples:
 
 - `Read the project structure and explain it to me`, or `Explain the project`.
 - `Find the API endpoints that handle user authentication in this codebase`.
@@ -321,21 +310,21 @@ GitLab Duo Chat works best with natural language questions. Here are some exampl
 
 ## Troubleshooting
 
-When working with GitLab Duo Chat, you might encounter the following issues.
+When working with Agentic Chat, you might encounter the following issues.
 
 ### Network connectivity problems
 
-Because GitLab Duo Chat (Agentic) requires network access to retrieve resources, network restrictions
+Because Agentic Chat requires network access to retrieve resources, network restrictions
 might impact its functionality.
 
-To help resolve GitLab Duo Chat networking issues, see the
+To help resolve Agentic Chat networking issues, see the
 [GitLab Duo Agent Platform network issue troubleshooting documentation](../duo_agent_platform/troubleshooting.md#network-issues).
 
-### GitLab Duo Chat does not show up in the IDE
+### Agentic Chat does not show up in the IDE
 
-You might find that GitLab Duo Chat (Agentic) is not visible in your IDE. To resolve this, make sure that:
+You might find that Agentic Chat is not visible in your IDE. To resolve this, make sure that:
 
-1. You have enabled GitLab Duo Chat (Agentic) in the [VS Code](#use-gitlab-duo-chat-in-vs-code) or [JetBrains IDE](#use-gitlab-duo-chat-in-jetbrains-ides) settings.
+1. You have enabled Agentic Chat in the [VS Code](#use-agentic-chat-in-vs-code) or [JetBrains IDE](#use-agentic-chat-in-jetbrains-ides) settings.
 1. You have one project open in your IDE workspace, and that [project is connected to a GitLab project](../duo_agent_platform/troubleshooting.md#view-the-project-in-the-gitlab-workflow-extension).
 1. The [GitLab project is in a group namespace](../duo_agent_platform/troubleshooting.md#project-not-in-a-group-namespace).
 1. You have a Premium or Ultimate subscription.
@@ -344,20 +333,20 @@ You might find that GitLab Duo Chat (Agentic) is not visible in your IDE. To res
 
 ### Slow response times
 
-Chat has significant latency when processing requests.
+Agentic Chat has significant latency when processing requests.
 
-This issue occurs because Chat makes multiple API calls to gather information,
+This issue occurs because Agentic Chat makes multiple API calls to gather information,
 so responses often take much longer compared to Chat.
 
 ### Limited permissions
 
-Chat can access the same resources that your GitLab user has permission to
-access.
+Agentic Chat can only access resources that your GitLab user has permission to
+access, which is the same as Chat.
 
 ### Search limitations
 
-Chat uses keyword-based search instead of semantic search. This means that
-Chat might miss relevant content that does not contain the exact keywords
+Agentic Chat uses keyword-based search instead of semantic search. This means that
+Agentic Chat might miss relevant content that does not contain the exact keywords
 used in the search.
 
 ## Feedback
