@@ -1183,6 +1183,9 @@ msgstr ""
 msgid "%{name} checked"
 msgstr ""
 
+msgid "%{name} feature flag status"
+msgstr ""
+
 msgid "%{name} is already being used for another emoji"
 msgstr ""
 
@@ -77142,9 +77145,6 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "parent already has maximum number of children."
-msgstr ""
-
-msgid "parent must be in the same project or group as child."
 msgstr ""
 
 msgid "password"
