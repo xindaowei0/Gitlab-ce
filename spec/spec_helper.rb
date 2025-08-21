@@ -90,6 +90,50 @@ RSpec.configure do |config|
     config.full_backtrace = true
   end
 
+  @queries = []
+  @subscriber = nil
+
+  config.before do |example|
+    @queries = []
+
+    @subscriber = ActiveSupport::Notifications.subscribe('sql.active_record') do |*args|
+      event = ActiveSupport::Notifications::Event.new(*args)
+      unless event.payload[:name].in?(%w[SCHEMA TRANSACTION]) ||
+          event.payload[:sql]&.match?(/^\s*(BEGIN|COMMIT|ROLLBACK)/i)
+
+        sql, backtrace = event.payload[:sql].split("/*")
+
+        @queries << {
+          sql: sql,
+          backtrace: backtrace,
+          example: example.full_description
+        }
+      end
+    end
+  end
+
+  config.after do |example|
+    ActiveSupport::Notifications.unsubscribe(@subscriber)
+
+    @queries.each do |query|
+      parsed_query = PgQuery.parse(query[:sql])
+
+      next unless parsed_query.tables.include?("issues")
+      next unless parsed_query.filter_columns.any? { |table, column| column == "project_id" }
+
+      raise <<~ERROR
+      Still using project_id in the issues query:
+
+      Query:
+        #{query[:sql]}
+
+      Backtrace:
+
+        #{query[:backtrace]}
+      ERROR
+    end
+  end
+
   # Attempt to troubleshoot  https://gitlab.com/gitlab-org/gitlab/-/issues/351531
   config.after do |example|
     if example.exception.is_a?(Gitlab::Database::QueryAnalyzers::PreventCrossDatabaseModification::CrossDatabaseModificationAcrossUnsupportedTablesError)
