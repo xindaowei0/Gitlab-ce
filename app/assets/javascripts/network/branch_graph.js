@@ -35,9 +35,22 @@ export default class BranchGraph {
       .then(({ data }) => {
         $('.loading', this.element).hide();
         this.prepareData(data.days, data.commits);
+        this.prepareLongDesc();
         this.buildGraph();
       })
       .catch(() => __('Error fetching network graph.'));
+  }
+
+  /* eslint-disable class-methods-use-this */
+  prepareLongDesc() {
+    const longDescTarget = document.querySelector('[data-type="figure-branch-graph"]');
+    const longDescriptionText = __(
+      'This graph represents code changes, branches, and merges in reverse chronological order.',
+    );
+
+    if (longDescTarget) {
+      longDescTarget.setAttribute('aria-label', longDescriptionText);
+    }
   }
 
   prepareData(days, commits) {
@@ -267,9 +280,12 @@ export default class BranchGraph {
       stroke: this.colors[commit.space],
       'stroke-width': 2,
     });
-    r.image(commit.author.icon, avatarBoxX, avatarBoxY, 20, 20);
+    r.image(commit.author.icon, avatarBoxX, avatarBoxY, 20, 20).node.setAttribute(
+      'alt',
+      `Authored by ${commit.author.name}`,
+    );
     return r
-      .text(this.offsetX + this.unitSpace * this.mspace + 35, y, commit.message.split('\n')[0])
+      .text(this.offsetX + this.unitSpace * this.mspace + 40, y, commit.message.split('\n')[0])
       .attr({
         fill: 'currentColor',
         class: 'gl-text-default',
