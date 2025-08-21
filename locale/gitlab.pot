@@ -2566,10 +2566,10 @@ msgstr ""
 msgid "AICatalog|Please consider my background in... When explaining concepts, use... My preferred format for responses is... Always include..."
 msgstr ""
 
-msgid "AICatalog|Project"
+msgid "AICatalog|Project ID"
 msgstr ""
 
-msgid "AICatalog|Project is required."
+msgid "AICatalog|Project ID is required."
 msgstr ""
 
 msgid "AICatalog|Provide default instructions or context that will be included with every user interaction."
@@ -3486,7 +3486,7 @@ msgstr ""
 msgid "AccessTokens|No access tokens"
 msgstr ""
 
-msgid "AccessTokens|Not eligible to rotate tokens with permissions not held by the user"
+msgid "AccessTokens|Not eligible to rotate token with access level higher than the user"
 msgstr ""
 
 msgid "AccessTokens|Personal access tokens"
@@ -3555,6 +3555,9 @@ msgstr ""
 msgid "AccessTokens|The token was revoked successfully."
 msgstr ""
 
+msgid "AccessTokens|They are the only accepted password when you have Two-Factor Authentication (2FA) enabled."
+msgstr ""
+
 msgid "AccessTokens|Token already revoked"
 msgstr ""
 
@@ -3583,6 +3586,12 @@ msgid "AccessTokens|Use Demonstrating Proof of Possession (DPoP)"
 msgstr ""
 
 msgid "AccessTokens|View token usage information"
+msgstr ""
+
+msgid "AccessTokens|You can also use personal access tokens to authenticate against Git over HTTP."
+msgstr ""
+
+msgid "AccessTokens|You can generate a personal access token for each application you use that needs access to the GitLab API."
 msgstr ""
 
 msgid "AccessTokens|You can generate a personal access token for each application you use that needs access to the GitLab API. You can also use personal access tokens to authenticate against Git over HTTP. They are the only accepted password when you have Two-Factor Authentication (2FA) enabled."
@@ -3742,6 +3751,9 @@ msgid "Active"
 msgstr ""
 
 msgid "Active group access tokens"
+msgstr ""
+
+msgid "Active personal access tokens"
 msgstr ""
 
 msgid "Active pipeline trigger tokens"
@@ -7370,9 +7382,6 @@ msgstr ""
 msgid "An error occured while parsing comment temperature. Please try again."
 msgstr ""
 
-msgid "An error occurred archiving this group. Please refresh the page to try again."
-msgstr ""
-
 msgid "An error occurred creating the blob"
 msgstr ""
 
@@ -7410,9 +7419,6 @@ msgid "An error occurred previewing the blob"
 msgstr ""
 
 msgid "An error occurred restoring this group. Please refresh the page to try again."
-msgstr ""
-
-msgid "An error occurred unarchiving this group. Please refresh the page to try again."
 msgstr ""
 
 msgid "An error occurred when trying to display this embedded view:"
@@ -28841,7 +28847,13 @@ msgstr ""
 msgid "Geo|Last event ID processed"
 msgstr ""
 
+msgid "Geo|Last synced at"
+msgstr ""
+
 msgid "Geo|Last synced: %{timeAgo}"
+msgstr ""
+
+msgid "Geo|Last verified at"
 msgstr ""
 
 msgid "Geo|Last verified: %{timeAgo}"
@@ -28959,6 +28971,9 @@ msgid "Geo|Queued"
 msgstr ""
 
 msgid "Geo|Re-verification interval"
+msgstr ""
+
+msgid "Geo|Registry ID"
 msgstr ""
 
 msgid "Geo|Registry ID: %{id}"
@@ -31016,13 +31031,7 @@ msgstr ""
 msgid "Group '%{group_name}' could not be updated."
 msgstr ""
 
-msgid "Group '%{group_name}' has been successfully archived."
-msgstr ""
-
 msgid "Group '%{group_name}' has been successfully restored."
-msgstr ""
-
-msgid "Group '%{group_name}' has been successfully unarchived."
 msgstr ""
 
 msgid "Group '%{group_name}' is being deleted."
@@ -37327,9 +37336,6 @@ msgid "Language type"
 msgstr ""
 
 msgid "Large File Storage"
-msgstr ""
-
-msgid "Large table corruption checks skipped. Manual checking recommended."
 msgstr ""
 
 msgid "Last %d day"
@@ -43774,9 +43780,6 @@ msgstr ""
 msgid "Observability|Authentication failed"
 msgstr ""
 
-msgid "Observability|Authentication failed. Please refresh the page."
-msgstr ""
-
 msgid "Observability|Beta Release"
 msgstr ""
 
@@ -43936,9 +43939,6 @@ msgstr ""
 msgid "Observability|Length must be a positive integer"
 msgstr ""
 
-msgid "Observability|Loading metrics..."
-msgstr ""
-
 msgid "Observability|Message validation failed"
 msgstr ""
 
@@ -43955,6 +43955,9 @@ msgid "Observability|O11y Service Settings"
 msgstr ""
 
 msgid "Observability|Observability Access Requested"
+msgstr ""
+
+msgid "Observability|Observability Dashboard"
 msgstr ""
 
 msgid "Observability|Observability Service Configuration"
@@ -46776,7 +46779,16 @@ msgstr ""
 msgid "PipelineEditor|Editor accessibility guide"
 msgstr ""
 
+msgid "PipelineEditor|Git push event to the default branch"
+msgstr ""
+
 msgid "PipelineEditor|Lint CI/CD sample"
+msgstr ""
+
+msgid "PipelineEditor|Other pipeline sources are not available yet."
+msgstr ""
+
+msgid "PipelineEditor|Pipeline Source"
 msgstr ""
 
 msgid "PipelineEditor|Pipeline behavior will be simulated including the %{codeStart}rules%{codeEnd} %{codeStart}only%{codeEnd} %{codeStart}except%{codeEnd} and %{codeStart}needs%{codeEnd} job dependencies."
@@ -46785,13 +46797,7 @@ msgstr ""
 msgid "PipelineEditor|Pipeline behavior will be simulated including the %{codeStart}rules%{codeEnd} %{codeStart}only%{codeEnd} %{codeStart}except%{codeEnd} and %{codeStart}needs%{codeEnd} job dependencies. %{linkStart}Learn more%{linkEnd}"
 msgstr ""
 
-msgid "PipelineEditor|Pipeline run source"
-msgstr ""
-
 msgid "PipelineEditor|Pipeline simulation completed with errors"
-msgstr ""
-
-msgid "PipelineEditor|Select branch"
 msgstr ""
 
 msgid "PipelineEditor|Simulated a %{codeStart}git push%{codeEnd} event for a default branch. %{codeStart}Rules%{codeEnd}, %{codeStart}only%{codeEnd}, %{codeStart}except%{codeEnd}, and %{codeStart}needs%{codeEnd} job dependencies logic have been evaluated. %{linkStart}Learn more%{linkEnd}"
@@ -59139,9 +59145,6 @@ msgstr ""
 msgid "SecurityReports|Create issue"
 msgstr ""
 
-msgid "SecurityReports|Critical risk"
-msgstr ""
-
 msgid "SecurityReports|Detected in external sources such as running containers and URLs. These vulnerabilities are not necessarily associated with your GitLab project."
 msgstr ""
 
@@ -59244,9 +59247,6 @@ msgstr ""
 msgid "SecurityReports|Has merge request"
 msgstr ""
 
-msgid "SecurityReports|High risk"
-msgstr ""
-
 msgid "SecurityReports|Historical view of open vulnerabilities in the default branch. Excludes vulnerabilities that were resolved or dismissed. %{linkStart}Learn more.%{linkEnd}"
 msgstr ""
 
@@ -59280,9 +59280,6 @@ msgstr ""
 msgid "SecurityReports|Learn more about setting up your dashboard"
 msgstr ""
 
-msgid "SecurityReports|Low risk"
-msgstr ""
-
 msgid "SecurityReports|Manage and track vulnerabilities identified in projects within your group. Vulnerabilities in projects are shown here when security testing is configured and a pipeline has been run on the default branch."
 msgstr ""
 
@@ -59293,9 +59290,6 @@ msgid "SecurityReports|Manage and track vulnerabilities identified in your selec
 msgstr ""
 
 msgid "SecurityReports|Maximum selected projects limit reached"
-msgstr ""
-
-msgid "SecurityReports|Medium risk"
 msgstr ""
 
 msgid "SecurityReports|Merge Request"
@@ -61074,9 +61068,6 @@ msgstr ""
 msgid "Size Limits"
 msgstr ""
 
-msgid "Size limit"
-msgstr ""
-
 msgid "Size limit per repository (MiB)"
 msgstr ""
 
@@ -61090,9 +61081,6 @@ msgid "Skipped"
 msgstr ""
 
 msgid "Skipped deployment to"
-msgstr ""
-
-msgid "Skipped indexes"
 msgstr ""
 
 msgid "Slack logo"
@@ -62219,6 +62207,9 @@ msgstr ""
 msgid "Status checks must pass."
 msgstr ""
 
+msgid "Status feature not available"
+msgstr ""
+
 msgid "Status list requires either a system defined status or custom status"
 msgstr ""
 
@@ -63252,9 +63243,6 @@ msgid "Table"
 msgstr ""
 
 msgid "Table of contents"
-msgstr ""
-
-msgid "Table size"
 msgstr ""
 
 msgid "Tables containing block elements (like multiple paragraphs, lists or blockquotes) are not supported in Markdown and will be converted to HTML."
@@ -64473,12 +64461,6 @@ msgstr ""
 msgid "The parent epic is confidential and can only contain confidential epics and issues"
 msgstr ""
 
-msgid "The parent group is archived. This group and its data are %{strong_open}read-only%{strong_close}."
-msgstr ""
-
-msgid "The parent group is archived. This project and its data are %{strong_open}read-only%{strong_close}."
-msgstr ""
-
 msgid "The password for your GitLab account on %{gitlab_url} has successfully been changed."
 msgstr ""
 
@@ -65340,9 +65322,6 @@ msgstr ""
 msgid "This group has no inactive access tokens."
 msgstr ""
 
-msgid "This group is archived. Its subgroups, projects, and data are %{strong_open}read-only%{strong_close}."
-msgstr ""
-
 msgid "This group is linked to a subscription"
 msgstr ""
 
@@ -65392,6 +65371,9 @@ msgid "This is a private email address %{helpIcon} generated just for you. Anyon
 msgstr ""
 
 msgid "This is a security log of authentication events involving your account."
+msgstr ""
+
+msgid "This is an archived project. Repository and other project resources are read-only."
 msgstr ""
 
 msgid "This is an experimental feature developed by GitLab Incubation Engineering."
@@ -65673,9 +65655,6 @@ msgid "This project is archived and cannot be commented on."
 msgstr ""
 
 msgid "This project is archived and read-only. To resume pull mirroring, unarchive the project."
-msgstr ""
-
-msgid "This project is archived. Its data is %{strong_open}read-only%{strong_close}."
 msgstr ""
 
 msgid "This project is being deleted. Repository and other project resources are read-only."
@@ -66889,9 +66868,6 @@ msgid "Toggles :%{name}: emoji reaction."
 msgstr ""
 
 msgid "Token"
-msgstr ""
-
-msgid "Token '%{name}' expires today"
 msgstr ""
 
 msgid "Token name"
@@ -70226,6 +70202,9 @@ msgid_plural "VirtualRegistry|%{hours} hours cache"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "VirtualRegistry|%{size} storage used"
+msgstr ""
+
 msgid "VirtualRegistry|Add upstream"
 msgstr ""
 
@@ -72961,9 +72940,6 @@ msgid "WorkItem|Select destination"
 msgstr ""
 
 msgid "WorkItem|Select parent"
-msgstr ""
-
-msgid "WorkItem|Select project"
 msgstr ""
 
 msgid "WorkItem|Select template"
@@ -77091,6 +77067,9 @@ msgid "per user/month"
 msgstr ""
 
 msgid "personal access token"
+msgstr ""
+
+msgid "personal access tokens"
 msgstr ""
 
 msgid "pipelineEditorWalkthrough|Let's do this!"
