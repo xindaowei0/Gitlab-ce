@@ -1,6 +1,6 @@
 <script>
 import { GlLink, GlSkeletonLoader } from '@gitlab/ui';
-import { GlSingleStat } from '@gitlab/ui/src/charts';
+import { GlSingleStat } from '@gitlab/ui/dist/charts';
 import { s__ } from '~/locale';
 import {
   formatPipelineCount,
