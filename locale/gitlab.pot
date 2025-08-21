@@ -34049,6 +34049,9 @@ msgstr ""
 msgid "Increase"
 msgstr ""
 
+msgid "Increase your account's security by enabling two-factor authentication (2FA)."
+msgstr ""
+
 msgid "Increment suggestion line end"
 msgstr ""
 
@@ -52537,12 +52540,6 @@ msgstr ""
 msgid "Register / Sign In"
 msgstr ""
 
-msgid "Register a WebAuthn device"
-msgstr ""
-
-msgid "Register a one-time password authenticator"
-msgstr ""
-
 msgid "Register a one-time password authenticator or a WebAuthn device first."
 msgstr ""
 
@@ -62211,9 +62208,6 @@ msgid "Status checks"
 msgstr ""
 
 msgid "Status checks must pass."
-msgstr ""
-
-msgid "Status feature not available"
 msgstr ""
 
 msgid "Status list requires either a system defined status or custom status"

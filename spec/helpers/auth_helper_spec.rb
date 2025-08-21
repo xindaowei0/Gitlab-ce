@@ -645,8 +645,7 @@ RSpec.describe AuthHelper, feature_category: :system_access do
           message: _('Are you sure you want to invalidate your one-time password authenticator and WebAuthn devices? ' \
             'Enter your password to continue. This action cannot be undone.'),
           path: profile_two_factor_auth_path,
-          password_required: 'true',
-          size: 'small'
+          password_required: 'true'
         }))
       end
     end
