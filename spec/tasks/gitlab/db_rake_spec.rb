@@ -633,29 +633,63 @@ RSpec.describe 'gitlab:db namespace rake task', :silence_stdout, feature_categor
   end
 
   describe 'collation_checker' do
+    let(:logger_double) { instance_double(Logger, level: nil, info: nil, warn: nil, error: nil) }
+
+    before do
+      allow(Logger).to receive(:new).with($stdout).and_return(logger_double)
+    end
+
     context 'with a single database' do
       before do
         skip_if_multiple_databases_are_setup
       end
 
       it 'calls Gitlab::Database::CollationChecker with correct arguments' do
-        logger_double = instance_double(Logger, level: nil, info: nil, warn: nil, error: nil)
-        allow(Logger).to receive(:new).with($stdout).and_return(logger_double)
-
         expect(Gitlab::Database::CollationChecker).to receive(:run)
           .with(logger: logger_double)
 
         run_rake_task('gitlab:db:collation_checker')
       end
+
+      context 'when backup connection is requested' do
+        let(:backup_connection) { instance_double(Backup::DatabaseConnection) }
+        let(:connection_double) { double(:connection) }
+
+        before do
+          allow(ENV).to receive(:keys).and_return(['GITLAB_BACKUP_PGUSER'])
+          allow(Backup::DatabaseConnection).to receive(:new).and_return(backup_connection)
+          allow(backup_connection).to receive(:connection).and_return(connection_double)
+        end
+
+        it 'uses backup connection with default increased table size limit' do
+          expect(Gitlab::Database::CollationChecker).to receive(:new).with(
+            connection_double,
+            'main',
+            logger_double,
+            10.gigabytes
+          ).and_return(double(run: {}))
+
+          run_rake_task('gitlab:db:collation_checker')
+        end
+
+        it 'uses custom table size limit when MAX_TABLE_SIZE is set' do
+          stub_env('MAX_TABLE_SIZE', 20.gigabytes.to_s)
+
+          expect(Gitlab::Database::CollationChecker).to receive(:new).with(
+            connection_double,
+            'main',
+            logger_double,
+            20.gigabytes
+          ).and_return(double(run: {}))
+
+          run_rake_task('gitlab:db:collation_checker')
+        end
+      end
     end
 
     context 'with multiple databases' do
-      let(:logger_double) { instance_double(Logger, level: nil, info: nil, warn: nil, error: nil) }
-
       before do
         skip_if_multiple_databases_not_setup(:ci)
-
-        allow(Logger).to receive(:new).with($stdout).and_return(logger_double)
       end
 
       it 'calls Gitlab::Database::CollationChecker with correct arguments' do
@@ -666,10 +700,6 @@ RSpec.describe 'gitlab:db namespace rake task', :silence_stdout, feature_categor
       end
 
       context 'when the single database task is used' do
-        before do
-          skip_if_shared_database(:ci)
-        end
-
         it 'calls Gitlab::Database::CollationChecker with the main database' do
           expect(Gitlab::Database::CollationChecker).to receive(:run)
             .with(database_name: 'main', logger: logger_double)
@@ -682,6 +712,83 @@ RSpec.describe 'gitlab:db namespace rake task', :silence_stdout, feature_categor
             .with(database_name: 'ci', logger: logger_double)
 
           run_rake_task('gitlab:db:collation_checker:ci')
+        end
+      end
+
+      context 'when backup connection is requested' do
+        let(:backup_connection) { instance_double(Backup::DatabaseConnection) }
+        let(:connection_double) { double(:connection) }
+
+        before do
+          allow(ENV).to receive(:keys).and_return(['GITLAB_BACKUP_PGHOST'])
+          allow(Backup::DatabaseConnection).to receive(:new).and_return(backup_connection)
+          allow(backup_connection).to receive(:connection).and_return(connection_double)
+        end
+
+        it 'uses backup connection for all databases with increased table size limit' do
+          expect(Gitlab::Database::CollationChecker).to receive(:new).at_least(:twice)
+            .with(
+              connection_double,
+              anything, # database name varies
+              logger_double,
+              10.gigabytes
+            ).and_return(double(run: {}))
+
+          run_rake_task('gitlab:db:collation_checker')
+        end
+
+        it 'respects custom MAX_TABLE_SIZE for all databases' do
+          stub_env('MAX_TABLE_SIZE', 15.gigabytes.to_s)
+
+          expect(Gitlab::Database::CollationChecker).to receive(:new).at_least(:twice)
+            .with(
+              connection_double,
+              anything, # database name varies
+              logger_double,
+              15.gigabytes
+            ).and_return(double(run: {}))
+
+          run_rake_task('gitlab:db:collation_checker')
+        end
+
+        context 'when the single database task is used' do
+          it 'uses backup connection for main database only' do
+            expect(Backup::DatabaseConnection).to receive(:new).with('main').and_return(backup_connection)
+            expect(Gitlab::Database::CollationChecker).to receive(:new).with(
+              connection_double,
+              'main',
+              logger_double,
+              10.gigabytes
+            ).and_return(double(run: {}))
+
+            run_rake_task('gitlab:db:collation_checker:main')
+          end
+
+          it 'uses backup connection for ci database only' do
+            expect(Backup::DatabaseConnection).to receive(:new).with('ci').and_return(backup_connection)
+            expect(Gitlab::Database::CollationChecker).to receive(:new).with(
+              connection_double,
+              'ci',
+              logger_double,
+              10.gigabytes
+            ).and_return(double(run: {}))
+
+            run_rake_task('gitlab:db:collation_checker:ci')
+          end
+
+          it 'respects custom table size for individual database tasks' do
+            stub_env('MAX_TABLE_SIZE', 25.gigabytes.to_s)
+
+            expect(Backup::DatabaseConnection).to receive(:new).with('main').and_return(backup_connection)
+            expect(Gitlab::Database::CollationChecker).to receive(:new).with(
+              connection_double,
+              'main',
+              logger_double,
+              25.gigabytes
+            ).and_return(double(run: {}))
+
+            run_rake_task('gitlab:db:collation_checker:main')
+          end
         end
       end
 

@@ -609,14 +609,44 @@ namespace :gitlab do
 
     desc 'GitLab | DB | Check for PostgreSQL collation mismatches and list affected indexes'
     task collation_checker: :environment do
-      Gitlab::Database::CollationChecker.run(logger: Logger.new($stdout))
+      if backup_connection_requested?
+        # Use larger table size limit since backup connections bypass PGBouncer
+        # and can properly disable statement timeouts for large table operations
+        max_table_size = ENV.fetch('MAX_TABLE_SIZE', 10.gigabytes).to_i
+        each_database(databases) do |database_name|
+          run_with_backup_connection(database_name) do |connection|
+            Gitlab::Database::CollationChecker.new(
+              connection,
+              database_name,
+              Logger.new($stdout),
+              max_table_size
+            ).run
+          end
+        end
+      else
+        Gitlab::Database::CollationChecker.run(logger: Logger.new($stdout))
+      end
     end
 
     namespace :collation_checker do
       each_database(databases) do |database_name|
         desc "GitLab | DB | Check for PostgreSQL collation mismatches on the #{database_name} database"
         task database_name => :environment do
-          Gitlab::Database::CollationChecker.run(database_name: database_name, logger: Logger.new($stdout))
+          if backup_connection_requested?
+            # Use larger table size limit since backup connections bypass PGBouncer
+            # and can properly disable statement timeouts for large table operations
+            max_table_size = ENV.fetch('MAX_TABLE_SIZE', 10.gigabytes).to_i
+            run_with_backup_connection(database_name) do |connection|
+              Gitlab::Database::CollationChecker.new(
+                connection,
+                database_name,
+                Logger.new($stdout),
+                max_table_size
+              ).run
+            end
+          else
+            Gitlab::Database::CollationChecker.run(database_name: database_name, logger: Logger.new($stdout))
+          end
         end
       end
     end
@@ -736,6 +766,17 @@ namespace :gitlab do
       Rake::Task['db:migrate'].enhance do
         Rake::Task['gitlab:db:dictionary:generate'].invoke if Rails.env.development?
       end
+    end
+
+    def backup_connection_requested?
+      # Check if bypassing PgBouncer is requested
+      # https://docs.gitlab.com/administration/backup_restore/backup_gitlab/#bypassing-pgbouncer
+      ENV.keys.any? { |key| key.match(/\AGITLAB_BACKUP_(?:[A-Z]+_)?PG[A-Z]+\z/) }
+    end
+
+    def run_with_backup_connection(database_name)
+      backup_connection = Backup::DatabaseConnection.new(database_name)
+      yield backup_connection.connection
     end
   end
 end
