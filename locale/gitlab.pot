@@ -62207,13 +62207,13 @@ msgstr ""
 msgid "Status (optional)"
 msgstr ""
 
+msgid "Status alert"
+msgstr ""
+
 msgid "Status checks"
 msgstr ""
 
 msgid "Status checks must pass."
-msgstr ""
-
-msgid "Status feature not available"
 msgstr ""
 
 msgid "Status list requires either a system defined status or custom status"
@@ -70207,9 +70207,6 @@ msgid "VirtualRegistry|%{hours} hour cache"
 msgid_plural "VirtualRegistry|%{hours} hours cache"
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "VirtualRegistry|%{size} storage used"
-msgstr ""
 
 msgid "VirtualRegistry|Add upstream"
 msgstr ""
