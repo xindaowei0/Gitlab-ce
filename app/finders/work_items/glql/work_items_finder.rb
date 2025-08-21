@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-module Search
-  module AdvancedFinders
+module WorkItems
+  module Glql
     class WorkItemsFinder
       def initialize(current_user, context, resource_parent, params = {})
         @current_user = current_user
@@ -10,7 +10,7 @@ module Search
         @params = params
       end
 
-      # Overwritten in ee/lib/ee/search/advanced_finders/work_items_finder.rb
+      # Overwritten in ee/app/finders/ee/work_items/glql/work_items_finder.rb
       def use_elasticsearch_finder?
         false
       end
@@ -18,4 +18,4 @@ module Search
   end
 end
 
-Search::AdvancedFinders::WorkItemsFinder.prepend_mod
+WorkItems::Glql::WorkItemsFinder.prepend_mod
