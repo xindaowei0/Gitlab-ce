@@ -316,4 +316,49 @@ RSpec.describe NotesHelper, feature_category: :team_planning do
       expect(notes_data[:groupId]).to be_nil
     end
   end
+
+  describe '#can_resolve_discussion?' do
+    let_it_be(:project_2) { create(:project, namespace: group) }
+    let_it_be(:merge_request) { create(:merge_request, source_project: project_2, target_project: project_2) }
+    let_it_be(:discussion) { create(:discussion_note_on_merge_request, noteable: merge_request, project: project_2, note: 'hello') }
+
+    context 'when current_user can resolve the note' do
+      before do
+        allow(Ability).to receive(:allowed?).and_return(true)
+      end
+
+      it 'returns true' do
+        expect(helper.can_resolve_discussion?(merge_request, maintainer)).to be_truthy
+      end
+
+      context 'when merge_request has no discussions' do
+        let_it_be(:project_3) { create(:project, namespace: group) }
+        let_it_be(:merge_request_no_discussions) { create(:merge_request, source_project: project_3, target_project: project_3) }
+
+        it 'returns false' do
+          expect(helper.can_resolve_discussion?(merge_request_no_discussions, maintainer)).to be_falsey
+        end
+      end
+
+      context 'when merge_request has empty discussions' do
+        let_it_be(:project_4) { create(:project, namespace: group) }
+        let_it_be(:merge_request_empty_discussions) { create(:merge_request, source_project: project_4, target_project: project_4) }
+        let_it_be(:discussion) { create(:discussion_note_on_merge_request, noteable: merge_request_empty_discussions, project: project_4, note: nil) }
+
+        it 'returns false' do
+          expect(helper.can_resolve_discussion?(merge_request_empty_discussions, maintainer)).to be_falsey
+        end
+      end
+    end
+
+    context 'when current_user cannot resolve the note' do
+      before do
+        allow(Ability).to receive(:allowed?).and_return(false)
+      end
+
+      it 'returns false' do
+        expect(helper.can_resolve_discussion?(merge_request, guest)).to be_falsey
+      end
+    end
+  end
 end

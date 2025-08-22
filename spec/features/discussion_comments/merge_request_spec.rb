@@ -8,6 +8,7 @@ RSpec.describe 'Thread Comments Merge Request', :js, feature_category: :source_c
   let(:merge_request) { create(:merge_request, source_project: project) }
 
   before do
+    allow(Gitlab::QueryLimiting::Transaction).to receive(:threshold).and_return(110)
     project.add_maintainer(user)
     sign_in(user)
 

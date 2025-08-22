@@ -200,6 +200,15 @@ module NotesHelper
   def rendered_for_merge_request?
     params[:from_merge_request].present?
   end
+
+  def can_resolve_discussion?(merge_request, current_user)
+    return false unless current_user && merge_request&.discussions&.any?
+
+    note = merge_request.discussions.first&.notes&.first
+    return false unless note
+
+    Ability.allowed?(current_user, :resolve_note, note)
+  end
 end
 
 NotesHelper.prepend_mod_with('NotesHelper')

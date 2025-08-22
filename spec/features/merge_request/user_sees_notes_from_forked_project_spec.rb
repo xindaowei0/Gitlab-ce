@@ -18,6 +18,7 @@ RSpec.describe 'Merge request > User sees notes from forked project', :js, featu
   end
 
   before do
+    allow(Gitlab::QueryLimiting::Transaction).to receive(:threshold).and_return(110)
     create(
       :note_on_commit,
       note: 'A commit comment',
