@@ -114,6 +114,9 @@
 .if-merge-request-labels-run-all-jest: &if-merge-request-labels-run-all-jest
   if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_MERGE_REQUEST_LABELS =~ /pipeline:run-all-jest/'
 
+.if-merge-request-labels-run-rspec-vue3: &if-merge-request-labels-run-rspec-vue3
+  if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_MERGE_REQUEST_LABELS =~ /pipeline:run-rspec-vue3/'
+
 .if-merge-request-labels-run-all-e2e: &if-merge-request-labels-run-all-e2e
   if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_MERGE_REQUEST_LABELS =~ /pipeline:run-all-e2e/'
 
@@ -1221,7 +1224,7 @@
       when: manual
       allow_failure: true
 
-# rules for updating unprotected caches via maintenance schedule pipelines, like rubocop cache
+# rules for updating unprotected caches via maintenance schedule pipelines
 .caching:rules:update-master-based-caches:
   rules:
     - <<: *if-schedule-maintenance
@@ -1229,19 +1232,29 @@
     - <<: *if-foss-schedule
     - <<: *if-merge-request-labels-update-caches
 
-# This rule is used by pull-push cache jobs to ensure pipeline always has cache populated
-.caching:rules:update-cache:
+.caching:rules:rubocop-cache-update:
   rules:
-    - <<: *if-merge-train
-      when: never
-    - when: always
+    - !reference [.caching:rules:update-master-based-caches, rules]
+    - <<: *if-default-branch-push
+      changes:
+        - '**/*.rb'
+        - '**/*.rake'
+        - '.rubocop_todo/**/*.yml'
+        - '.rubocop.yml'
+
+# This rule is used by pull-push cache jobs to ensure pipeline always has cache populated
+# All caches are generally related to app code, so limit cache jobs to code-backstage-patterns
+.caching:rules:update-cache-on-code-changes:
+  rules:
+    - <<: *if-default-refs
+      changes: *code-backstage-patterns
 
 # e2e runners are only available in .com and in gitlab-org grouped projects
 .caching:rules:e2e-gem-cache-e2e-runners:
   rules:
     - <<: *if-not-dot-com-gitlab-org-and-not-jihulab
       when: never
-    - !reference [.caching:rules:update-cache, rules]
+    - !reference [.caching:rules:update-cache-on-code-changes, rules]
 
 .caching:rules:update-frontend-fixtures:
   rules:
@@ -2397,6 +2410,10 @@
     - !reference [".rails:rules:ee-and-foss-default-rules", rules]
     - <<: *if-default-refs
       changes: *backend-patterns
+
+.rails:rules:ee-and-foss-system vue3:
+  rules:
+    - <<: *if-merge-request-labels-run-rspec-vue3
 
 .rails:rules:ee-and-foss-system:
   rules:

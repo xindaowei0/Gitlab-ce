@@ -3,7 +3,7 @@
   stage: sync
   extends:
     - .default-retry
-    - .caching:rules:update-cache
+    - .caching:rules:update-cache-on-code-changes
   variables:
     GIT_DEPTH: 1
     GIT_STRATEGY: fetch
