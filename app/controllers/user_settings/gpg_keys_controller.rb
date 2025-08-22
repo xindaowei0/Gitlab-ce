@@ -8,7 +8,7 @@ module UserSettings
 
     def index
       @gpg_keys = current_user.gpg_keys.with_subkeys
-      @gpg_key = GpgKey.new
+      @gpg_key = GpgKey.new(user: current_user)
     end
 
     def create
