@@ -32517,6 +32517,9 @@ msgstr ""
 msgid "Hi %{username},"
 msgstr ""
 
+msgid "Hi, %{name}"
+msgstr ""
+
 msgid "Hidden"
 msgstr ""
 
@@ -71750,9 +71753,6 @@ msgstr ""
 msgid "Weight conflict warning"
 msgstr ""
 
-msgid "Welcome %{name},"
-msgstr ""
-
 msgid "Welcome back! Your account had been deactivated due to inactivity but is now reactivated."
 msgstr ""
 
@@ -72423,6 +72423,9 @@ msgid "WorkItem|An error occurred while removing the status."
 msgstr ""
 
 msgid "WorkItem|An error occurred while reordering statuses."
+msgstr ""
+
+msgid "WorkItem|An error occurred while reordering work items."
 msgstr ""
 
 msgid "WorkItem|An error occurred while saving the custom field."
