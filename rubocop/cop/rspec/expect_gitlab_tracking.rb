@@ -5,7 +5,7 @@ require 'rubocop-rspec'
 module RuboCop
   module Cop
     module RSpec
-      # Checks for `expect(Gitlab::Tracking).to receive(:event)` usage in specs.
+      # This cop checks for `expect(Gitlab::Tracking).to receive(:event)` usage in specs.
       # See /spec/support/helpers/snowplow_helpers.rb for details on the replacement.
       #
       # @example
@@ -34,7 +34,6 @@ module RuboCop
               '`expect_snowplow_event` instead. ' \
               'See https://docs.gitlab.com/ee/development/testing_guide/best_practices.html#test-snowplow-events'
 
-        # @!method expect_gitlab_tracking?(node)
         def_node_matcher :expect_gitlab_tracking?, <<~PATTERN
           (send
             (send nil? {:expect :allow}

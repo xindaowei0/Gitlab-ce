@@ -17,7 +17,6 @@ import CreateWorkItemModal from '~/work_items/components/create_work_item_modal.
 import WorkItemChangeTypeModal from 'ee_else_ce/work_items/components/work_item_change_type_modal.vue';
 import MoveWorkItemModal from '~/work_items/components/move_work_item_modal.vue';
 import {
-  CREATION_CONTEXT_RELATED_ITEM,
   STATE_OPEN,
   WORK_ITEM_TYPE_NAME_INCIDENT,
   WORK_ITEM_TYPE_NAME_ISSUE,
@@ -28,7 +27,6 @@ import {
 import updateWorkItemMutation from '~/work_items/graphql/update_work_item.mutation.graphql';
 import updateWorkItemNotificationsMutation from '~/work_items/graphql/update_work_item_notifications.mutation.graphql';
 import namespaceWorkItemTypesQuery from '~/work_items/graphql/namespace_work_item_types.query.graphql';
-import getWorkItemNotificationsByIdQuery from '~/work_items/graphql/get_work_item_notifications_by_id.query.graphql';
 import convertWorkItemMutation from '~/work_items/graphql/work_item_convert.mutation.graphql';
 
 import {
@@ -37,7 +35,6 @@ import {
   namespaceWorkItemTypesQueryResponse,
   updateWorkItemMutationResponse,
   updateWorkItemNotificationsMutationResponse,
-  workItemNotificationsResponse,
 } from 'ee_else_ce_jest/work_items/mock_data';
 
 jest.mock('~/lib/utils/common_utils');
@@ -91,8 +88,7 @@ describe('WorkItemActions component', () => {
         text: x.text(),
       };
     });
-  const findNotificationsToggleForm = () => wrapper.findByTestId('notifications-toggle-form');
-  const findNotificationsToggle = () => wrapper.findByTestId('notifications-toggle');
+  const findNotificationsToggle = () => wrapper.findByTestId('notifications-toggle-form');
   const findMoveButton = () => wrapper.findByTestId('move-action');
   const findMoveModal = () => wrapper.findComponent(MoveWorkItemModal);
   const findLoadingIcon = () => wrapper.findComponent(GlLoadingIcon);
@@ -104,12 +100,6 @@ describe('WorkItemActions component', () => {
   };
 
   const typesQuerySuccessHandler = jest.fn().mockResolvedValue(namespaceWorkItemTypesQueryResponse);
-  const notificationOffQueryHandler = jest
-    .fn()
-    .mockResolvedValue(workItemNotificationsResponse(false));
-  const notificationOnQueryHandler = jest
-    .fn()
-    .mockResolvedValue(workItemNotificationsResponse(true));
   const convertWorkItemMutationSuccessHandler = jest
     .fn()
     .mockResolvedValue(convertWorkItemMutationResponse);
@@ -141,6 +131,7 @@ describe('WorkItemActions component', () => {
     isGroup = false,
     isParentConfidential = false,
     okrsMvc = false,
+    subscribedToNotifications = false,
     convertWorkItemMutationHandler = convertWorkItemMutationSuccessHandler,
     notificationsMutationHandler,
     lockDiscussionMutationHandler = lockDiscussionMutationResolver,
@@ -150,17 +141,16 @@ describe('WorkItemActions component', () => {
     hideSubscribe = undefined,
     hasChildren = false,
     canCreateRelatedItem = true,
+    workItemsBeta = true,
     parentId = null,
     projectId = 'gid://gitlab/Project/1',
     namespaceFullName = 'GitLab.org / GitLab Test',
     updateInProgress = false,
-    notificationsQueryHandler = notificationOnQueryHandler,
   } = {}) => {
     wrapper = shallowMountExtended(WorkItemActions, {
       isLoggedIn: isLoggedIn(),
       apolloProvider: createMockApollo([
         [namespaceWorkItemTypesQuery, typesQuerySuccessHandler],
-        [getWorkItemNotificationsByIdQuery, notificationsQueryHandler],
         [convertWorkItemMutation, convertWorkItemMutationHandler],
         [updateWorkItemNotificationsMutation, notificationsMutationHandler],
         [updateWorkItemMutation, lockDiscussionMutationHandler],
@@ -182,6 +172,7 @@ describe('WorkItemActions component', () => {
         canMove,
         isConfidential,
         isDiscussionLocked,
+        subscribedToNotifications,
         isParentConfidential,
         workItemType,
         workItemReference,
@@ -202,6 +193,7 @@ describe('WorkItemActions component', () => {
       provide: {
         glFeatures: {
           okrsMvc,
+          workItemsBeta,
         },
         hasOkrsFeature,
       },
@@ -393,12 +385,15 @@ describe('WorkItemActions component', () => {
       },
     );
 
-    it('emits `toggleWorkItemConfidentiality` event when clicked', () => {
+    it('emits `toggleWorkItemConfidentiality` event when clicked', async () => {
       createComponent();
 
       findConfidentialityToggleButton().vm.$emit('action');
 
       expect(wrapper.emitted('toggleWorkItemConfidentiality')[0]).toEqual([true]);
+
+      await nextTick();
+      expect(toast).toHaveBeenCalledWith('Confidentiality turned on.');
     });
 
     it('does not render when canUpdateMetadata is false', () => {
@@ -470,28 +465,24 @@ describe('WorkItemActions component', () => {
       ${'shows notification subscription'}         | ${undefined}
     `('$scenario when hideSubscribe is set to $hideSubscribe', ({ hideSubscribe }) => {
       createComponent({ hideSubscribe });
-      expect(findNotificationsToggleForm().exists()).toBe(!hideSubscribe);
+      expect(findNotificationsToggle().exists()).toBe(!hideSubscribe);
     });
 
     it.each`
-      scenario        | subscribedToNotification | notificationsQueryHandler      | notificationsMutationHandler     | subscribed | toastMessage
-      ${'turned off'} | ${true}                  | ${notificationOnQueryHandler}  | ${toggleNotificationsOffHandler} | ${false}   | ${'Notifications turned off.'}
-      ${'turned on'}  | ${false}                 | ${notificationOffQueryHandler} | ${toggleNotificationsOnHandler}  | ${true}    | ${'Notifications turned on.'}
+      scenario        | subscribedToNotifications | notificationsMutationHandler     | subscribed | toastMessage
+      ${'turned off'} | ${true}                   | ${toggleNotificationsOffHandler} | ${false}   | ${'Notifications turned off.'}
+      ${'turned on'}  | ${false}                  | ${toggleNotificationsOnHandler}  | ${true}    | ${'Notifications turned on.'}
     `(
       'calls mutation and displays toast when notification toggle is $scenario',
       async ({
-        subscribedToNotification,
+        subscribedToNotifications,
         notificationsMutationHandler,
         subscribed,
         toastMessage,
-        notificationsQueryHandler,
       }) => {
-        createComponent({ notificationsMutationHandler, notificationsQueryHandler });
-        await waitForPromises();
+        createComponent({ notificationsMutationHandler, subscribedToNotifications });
 
-        expect(findNotificationsToggle().props().value).toBe(subscribedToNotification);
-
-        findNotificationsToggleForm().vm.$emit('action', subscribed);
+        findNotificationsToggle().vm.$emit('action', !subscribedToNotifications);
         await waitForPromises();
 
         expect(notificationsMutationHandler).toHaveBeenCalledWith({
@@ -506,9 +497,8 @@ describe('WorkItemActions component', () => {
 
     it('emits error when the update notification mutation fails', async () => {
       createComponent({ notificationsMutationHandler: toggleNotificationsFailureHandler });
-      await waitForPromises();
 
-      findNotificationsToggleForm().vm.$emit('action', false);
+      findNotificationsToggle().vm.$emit('action', false);
       await waitForPromises();
 
       expect(wrapper.emitted('error')).toEqual([['Failed to subscribe']]);
@@ -689,15 +679,12 @@ describe('WorkItemActions component', () => {
     it('passes related item data to create work item modal', () => {
       createComponent();
 
-      expect(findCreateWorkItemModal().props()).toMatchObject({
-        creationContext: CREATION_CONTEXT_RELATED_ITEM,
-        namespaceFullName: 'GitLab.org / GitLab Test',
-        relatedItem: {
-          id: 'gid://gitlab/WorkItem/1',
-          reference: 'gitlab-org/gitlab-test#1',
-          type: 'Task',
-          webUrl: 'gitlab-org/gitlab-test/-/work_items/1',
-        },
+      expect(findCreateWorkItemModal().props('namespaceFullName')).toBe('GitLab.org / GitLab Test');
+      expect(findCreateWorkItemModal().props('relatedItem')).toEqual({
+        id: 'gid://gitlab/WorkItem/1',
+        reference: 'gitlab-org/gitlab-test#1',
+        type: 'Task',
+        webUrl: 'gitlab-org/gitlab-test/-/work_items/1',
       });
     });
 

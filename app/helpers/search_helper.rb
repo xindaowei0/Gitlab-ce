@@ -11,6 +11,7 @@ module SearchHelper
     :snippets,
     :sort,
     :force_search_results,
+    :project_ids,
     :type
   ].freeze
 
@@ -304,9 +305,8 @@ module SearchHelper
       { category: "Help", label: _("Markdown Help"),                url: help_page_path("user/markdown.md") },
       { category: "Help", label: _("Permissions Help"),             url: help_page_path("user/permissions.md") },
       { category: "Help", label: _("Public Access Help"),           url: help_page_path("user/public_access.md") },
-      { category: "Help", label: _("Rake Tasks Help"),
-        url: help_page_path("administration/raketasks/_index.md") },
-      { category: "Help", label: _("SSH Keys Help"), url: help_page_path("user/ssh.md") },
+      { category: "Help", label: _("Rake Tasks Help"),              url: help_page_path("raketasks/_index.md") },
+      { category: "Help", label: _("SSH Keys Help"),                url: help_page_path("user/ssh.md") },
       {
         category: "Help",
         label: s_("Webhooks|System hooks help"),
@@ -568,7 +568,7 @@ module SearchHelper
   end
 
   def simple_search_highlight_and_truncate(text, phrase, options = {})
-    highlight(search_sanitize(search_truncate(text)), phrase.split, options) if text.is_a?(String) && !text.empty?
+    highlight(search_sanitize(search_truncate(text)), phrase.split, options)
   end
 
   # Sanitize a HTML field for search display. Most tags are stripped out and the
@@ -590,6 +590,8 @@ module SearchHelper
 
   # _search_highlight is used in EE override
   def highlight_and_truncate_issuable(issuable, search_term, _search_highlight)
+    return unless issuable.description.present?
+
     simple_search_highlight_and_truncate(issuable.description, search_term)
   end
 

@@ -31,10 +31,6 @@ RSpec.describe API::HelmPackages, feature_category: :package_registry do
     let(:channel) { 'stable' }
     let(:url) { "/projects/#{project_id}/packages/helm/#{channel}/index.yaml" }
 
-    it_behaves_like 'enqueue a worker to sync a helm metadata cache' do
-      subject(:execute) { get api(url) }
-    end
-
     context 'with a project id' do
       it_behaves_like 'handling helm chart index requests'
     end
@@ -55,116 +51,6 @@ RSpec.describe API::HelmPackages, feature_category: :package_registry do
       end
 
       it_behaves_like 'returning response status', :success
-    end
-
-    context 'when helm metadata has appVersion' do
-      subject(:api_request) { get api(url) }
-
-      where(:app_version, :expected_app_version) do
-        '4852e000'  | "\"4852e000\""
-        '1.0.0'     | "\"1.0.0\""
-        'v1.0.0'    | "\"v1.0.0\""
-        'master'    | "\"master\""
-      end
-
-      with_them do
-        before do
-          Packages::Helm::FileMetadatum.where(project_id: project_id).update_all(
-            metadata: {
-              'name' => 'Package Name',
-              'version' => '1.0.0',
-              'apiVersion' => 'v2',
-              'appVersion' => app_version
-            }
-          )
-        end
-
-        it 'returns yaml content with quoted appVersion' do
-          api_request
-
-          expect(response.body).to include("appVersion: #{expected_app_version}")
-        end
-      end
-    end
-
-    context 'when metadata cache exists' do
-      subject(:api_request) { get api(url) }
-
-      let_it_be(:channel) { 'stable' }
-      let_it_be(:metadata_cache) { create(:helm_metadata_cache, project: project, channel: channel) }
-
-      it 'returns response from metadata cache' do
-        expect(metadata_cache).to receive(:file).and_call_original
-
-        api_request
-
-        expect(response.body).to eq(metadata_cache.file.read)
-      end
-
-      it 'updates last_downloaded_at' do
-        freeze_time do
-          api_request
-
-          metadata_cache.reload
-          expect(metadata_cache.last_downloaded_at).to eq(Time.zone.now.utc.strftime('%Y-%m-%dT%H:%M:%S.%NZ'))
-        end
-      end
-
-      context 'when feature flag is disabled' do
-        before do
-          stub_feature_flags(packages_helm_metadata_cache: false)
-        end
-
-        it 'does not take response from metadata cache' do
-          expect(metadata_cache).not_to receive(:file)
-
-          api_request
-        end
-      end
-
-      context 'when file is stored in object storage' do
-        let(:channel) { 'test' }
-        let(:metadata_cache) { create(:helm_metadata_cache, :object_storage, project: project, channel: channel) }
-
-        context 'when direct download enabled' do
-          before do
-            stub_object_storage_uploader(
-              config: Gitlab.config.packages.object_store,
-              uploader: Packages::Helm::MetadataCacheUploader,
-              proxy_download: false
-            )
-          end
-
-          it 'returns redirect to object storage URL' do
-            expect(metadata_cache.file.file_storage?).to be_falsey
-            expect(metadata_cache.file.direct_download_enabled?).to be_truthy
-
-            api_request
-
-            expect(response).to have_gitlab_http_status(:redirect)
-            expect(response.headers).to include('Location')
-          end
-        end
-
-        context 'when direct download disabled' do
-          before do
-            stub_object_storage_uploader(
-              config: Gitlab.config.packages.object_store,
-              uploader: Packages::Helm::MetadataCacheUploader,
-              proxy_download: true
-            )
-          end
-
-          it 'returns with Workhorse-Send-Data header' do
-            expect(metadata_cache.file.file_storage?).to be_falsey
-
-            api_request
-
-            expect(response).to have_gitlab_http_status(:ok)
-            expect(response.headers).to include('Gitlab-Workhorse-Send-Data')
-          end
-        end
-      end
     end
   end
 
@@ -220,10 +106,6 @@ RSpec.describe API::HelmPackages, feature_category: :package_registry do
 
       it_behaves_like 'rejects helm packages access', :maintainer, :not_found, '{"message":"404 Format prov Not Found"}'
     end
-
-    it_behaves_like 'updating personal access token last used' do
-      let(:headers) { basic_auth_header(user.username, personal_access_token.token) }
-    end
   end
 
   describe 'POST /api/v4/projects/:id/packages/helm/api/:channel/charts/authorize' do
@@ -273,10 +155,6 @@ RSpec.describe API::HelmPackages, feature_category: :package_registry do
     end
 
     it_behaves_like 'rejects helm access with unknown project id'
-
-    it_behaves_like 'updating personal access token last used' do
-      let(:headers) { basic_auth_header(user.username, personal_access_token.token) }
-    end
   end
 
   describe 'POST /api/v4/projects/:id/packages/helm/api/:channel/charts' do
@@ -366,10 +244,6 @@ RSpec.describe API::HelmPackages, feature_category: :package_registry do
       end
 
       it_behaves_like 'returning response status', :bad_request
-    end
-
-    it_behaves_like 'updating personal access token last used' do
-      let(:headers) { basic_auth_header(user.username, personal_access_token.token) }
     end
   end
 end

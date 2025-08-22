@@ -24,7 +24,6 @@ class Milestone < ApplicationRecord
 
   has_many :milestone_releases
   has_many :releases, through: :milestone_releases
-  has_many :merge_requests
 
   has_internal_id :iid, scope: :project, track_if: -> { !importing? }
   has_internal_id :iid, scope: :group, track_if: -> { !importing? }
@@ -98,10 +97,6 @@ class Milestone < ApplicationRecord
     state :closed
 
     state :active
-  end
-
-  def hook_attrs
-    Gitlab::HookData::MilestoneBuilder.new(self).build
   end
 
   # Searches for timeboxes with a matching title.

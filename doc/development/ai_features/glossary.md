@@ -15,10 +15,6 @@ to AI that you think could benefit from being in this list, add it!
 
 A variation on Fine Tuning. Instead of opening the model and adjusting the layer weights, new trained layers are added onto the model or hosted in an upstream standalone model. Also known as Adapter-based Models. By selectively fine-tuning these specific modules rather than the entire model, Adapters facilitate the customisation of pre-trained models for distinct tasks, requiring only a minimal increase in parameters. This method enables precise, task-specific adjustments of the model without altering its foundational structure.
 
-### AI catalog
-
-The [Workflow Catalog Group](https://handbook.gitlab.com/handbook/engineering/ai/workflow-catalog/) is focused on developing Workflow Catalog, a catalog of Agents, tools, and flows that can be created, curated, and shared across organizations, groups, and projects.
-
 ### AI gateway
 
 Standalone service used to give access to AI features to non-SaaS GitLab users. This logic will be moved to Cloud Connector when that service is ready. Eventually, the AI gateway will be used to host endpoints that proxy requests to AI providers, removing the need for the GitLab Rails monolith to integrate and communicate directly with third-party Large Language Models (LLMs). [Design document](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/ai_gateway/).
@@ -81,7 +77,7 @@ A LLM which cannot be fine-tuned (also Frozen LLM).
 
 ### GitLab Duo
 
-AI-assisted features across the GitLab DevSecOps platform. These features aim to help increase velocity and solve key pain points across the software development lifecycle. See also the [GitLab Duo](../../user/gitlab_duo/_index.md) features page.
+AI-assisted features across the GitLab DevSecOps platform. These features aim to help increase velocity and solve key pain points across the software development lifecycle. See also the [GitLab Duo](../../user/ai_features.md) features page.
 
 ### GitLab Managed Model
 
@@ -101,7 +97,11 @@ A LLM running on a user's workstation. [More information](https://gitlab.com/gro
 
 ### LLM
 
-A Large Language Model, or LLM, is a very large-scale neural network trained to understand and generate human-like text. For [GitLab Duo features](../../user/gitlab_duo/_index.md), GitLab is currently working with frozen models hosted at [Google and Anthropic](https://gitlab.com/gitlab-com/gl-infra/scalability/-/issues/2864#note_1787040242)
+A Large Language Model, or LLM, is a very large-scale neural network trained to understand and generate human-like text. For [GitLab Duo features](../../user/ai_features.md), GitLab is currently working with frozen models hosted at [Google and Anthropic](https://gitlab.com/gitlab-com/gl-infra/scalability/-/issues/2864#note_1787040242)
+
+### Model Validation
+
+Group within the AI-powered Stage working on the Prompt Library, supporting AI Validation of GitLab Duo features, and researching AI/ML models to support other use-cases for AI at GitLab. [Team handbook section](https://handbook.gitlab.com/handbook/product/categories/features/index.html#ai-powered-ai-model-validation-group)
 
 ### Offline Model
 
@@ -111,9 +111,9 @@ A model that runs without internet or intranet connection (for example, you are 
 
 Models that are published with their source code and weights and are available for modifications and re-distribution. Examples: Llama / Llama 2, BLOOM, Falcon, Mistral, Gemma.
 
-### Centralized Evaluation Framework
+### Prompt library
 
-The ["Centralized Evaluation Framework"](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/prompt-library) is a Python library that provides a CLI for evaluating GitLab AI features. It enables data-driven improvements to LLM applications by facilitating hypothesis testing. [Code](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/prompt-library).
+The ["Prompt Library"](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/prompt-library) is a Python library that provides a CLI for testing different prompting techniques with LLMs. It enables data-driven improvements to LLM applications by facilitating hypothesis testing. Key features include the ability to manage and run dataflow pipelines using Apache Beam, and the execution of multiple evaluation experiments in a single pipeline run on prompts with various third-party AI Services. [Code](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/prompt-library).
 
 ### Prompt Registry
 
@@ -166,85 +166,47 @@ sufficient or if an additional tool must be used to answer the question.
 
 [Zero-shot agent in action](https://gitlab.com/gitlab-org/gitlab/-/issues/427979).
 
-## GitLab Duo Agent Platform terminology
-
-## Core Layer Concepts (GitLab-specific)
-
-### Flow
-
-A **goal-oriented, structured graph** that orchestrates agents and tools to deliver a single, economically-valuable outcome (e.g., *create a code-review MR*, *triage issues*).
-
-- **Structure** - Explicit phases: planning → execution → completion
-- **Nodes** - Each node is an *Agent* (decision-maker) or *Deterministic step*: CRUD, Boolean decision
-- **Trigger & Terminator** - Every flow has one or many defined start trigger(s) and a defined end state
-- **Input** - Each Flow must have an input. Inputs set the context for the Flow session and will differentiate different flows in outcomes. Inputs can be: Free text, Entities (GitLab or from 3rd party)
-- **Session** - One execution of an flow; sessions carry user-specific goals and data
-
-{{< alert type="note" >}}
-
-**Analogy:** *competency / job description* - the "what & when" of getting work done.
-
-{{< /alert >}}
+## GitLab Duo Workflow terminology
 
 ### Agent
 
-A **specialized, LLM-powered decision-maker** that owns a single node inside an flow. Can be defined independently and reused across multiple flows as a reusable component.
+A general term for a software entity that performs tasks. Agents can range from simple, rule-based systems to complex AI-driven entities that learn and adapt over time. For our purposes, we typically use "Agent" to refer to an AI-driven entity.
 
-- **Prompt (System)** - Sets the overall behavior, guardrails and persona for the agents
-- **Prompt (Goal)** - Receives the session-specific objective from the flow
-- **Tools** - May call only the tools granted by the flow node definition and the user/company definition of available tools
-- **Agents / Flows** - Agents can invoke other agents or Flows to achieve their goal if these were made available
-- **Reasoning** - Uses an LLM to decompose its goal into dynamic subtasks
-- **Context awareness** - Gains project / repo / issue data through tool calls
+### Autonomous Agents
 
-GitLab agents are **specialists**, not generalists, to maximize reliability and UX.
+Agents that operate independently without direct input or supervision from humans. They make decisions and perform actions based on their programming and the data they perceive from their environment. These often receive instructions from a Supervisor Agent.
+
+### Frameworks
+
+These are platforms or environments that support the development and operation of multi-agent systems. Frameworks provide the necessary infrastructure, tools, and libraries that developers can use to build, deploy, and manage agents. Langchain, for example, is a framework that facilitates building language-based agents integrated with different AI technologies.
+
+### General Agent or Generic Agent
+
+An agent capable of performing a variety of tasks, not limited to a specific domain or set of actions. This type of agent usually has broader capabilities and can adapt to a wide range of scenarios.
+
+### Hand-crafted Agents
+
+These are agents specifically designed by developers with tailored rules and behaviors to perform specific tasks. They are usually fine-tuned to operate within well-defined scenarios.
+
+### Multi-agent Workflows
+
+A system or process where multiple agents interact or collaborate to complete tasks or solve problems. Each agent in the workflow might have a specific role or expertise, contributing to a collective outcome.
+
+### Specialized Agents
+
+Agents designed to perform specific, often complex tasks where specialized knowledge or skills are required. These agents are usually highly effective within their domain of expertise but may not perform well outside of it.
+
+### Subagent
+
+A term used to describe an agent that operates under the supervision of another agent. Subagents typically handle specific tasks or components of a larger process within a multi-agent system.
+
+### Supervisor Agent
+
+An agent tasked with overseeing and coordinating the actions of other agents within a workflow. This type of agent ensures that tasks are assigned appropriately, and that the workflow progresses smoothly and efficiently.
 
 ### Tool
 
-A **discrete, deterministic capability** an agent (or flow step) invokes to perform read/write actions. Tools can be used to perform these in GitLab or in 3rd party applications via MCP or other protocols.
-
-*Examples:* read GitLab issues, clone a repository, commit & push changes, call a REST API.
-Tools expose data or side-effects; they themselves perform **no reasoning**.
-
-## Flow types
-
-### Current implementation
-
-- **Sequence** - The Flow is executing agents that handover their output to the next agent in a pre set manner
-
-### Future implementations
-
-- **Single Agent** - A single agent is executing the entire flow to completion, suitable for small defined tasks with latency considerations
-- **Multi Agent** - A pool of agents are working to complete a task in a manner where each agent is getting a chance to solve it, and/or a supervisor chooses the final solution. Can support different graph topologies
-
-## Supporting Terminology
-
-| Term | Definition |
-| ---- | ---------- |
-| **Node (Flow node)** | A single step in the flow graph. GitLab currently supports *Agent*, *Tool Executor*, *Agent Handover*, *Supervisor*, and *Terminator* nodes. |
-| **Run** | One instantiation of an flow with concrete user input and data context. |
-| **Task** | A formal object representing a unit of work inside a run. At present only the *Executor* agent persists tasks, but the concept is extensible. |
-| **Trigger** | An event that starts an flow run (e.g., slash command, schedule, issue label). |
-| **Agent Handover** | Node type that packages context from one agent and passes it to another. |
-| **Supervisor Agent** | An agent node that monitors other agents' progress and enforces run-level constraints (timeout, max tokens, etc.). |
-| **Subagent** | Shorthand for an agent that operates under a Supervisor within the same run. |
-| **Autonomous Agent** | Historical term for an agent that can loop without human approval. In GitLab, autonomy level is governed by flow design, not by a separate agent type. |
-| **Framework** | A platform for building multi-agent systems. GitLab Duo Agent Platform uses **LangGraph**, an extension to LangChain that natively models agent graphs. |
-
-## Execution
-
-Flows are executed in the following ways:
-
-- **Local** - The Flow is executed in relation to a project or a folder (future)
-- **Remote** - The Flow is executed in CI Runners in relation to a project, Group (future), Namespace (future)
-
-## Quick Reference Matrix
-
-| Layer | Human Analogy | Key Question Answered |
-| ----- | ------------- | --------------------- |
-| **Tool** | Capability | "What concrete action can I perform?" |
-| **Agent** | Skill / Specialist | "How do I use my tools to reach my goal?" |
-| **Flow** | Competency / Job | "When and in what order should skills be applied to deliver value?" |
+In the context of multi-agent workflows, a tool is a utility or application that agents can use to perform tasks. Tools are used to communicate with the outside world, and are an interface to something other than an LLM, like reading GitLab issues, cloning a repository, or reading documentation.
 
 ## AI Context Terminology
 

@@ -336,7 +336,6 @@ RSpec.shared_examples 'a deployable job' do
 
     context 'when options does not include url' do
       before do
-        stub_feature_flags(ci_validate_config_options: false)
         job.update!(options: { environment: { url: nil } })
         job.persisted_environment.update!(external_url: 'http://prd.example.com/$CI_JOB_NAME')
       end
@@ -375,10 +374,6 @@ RSpec.shared_examples 'a deployable job' do
   end
 
   describe 'environment' do
-    before do
-      stub_feature_flags(ci_validate_config_options: false)
-    end
-
     describe '#has_environment_keyword?' do
       subject { job.has_environment_keyword? }
 
@@ -516,21 +511,6 @@ RSpec.shared_examples 'a deployable job' do
             it { is_expected.to eq 'deploy-master' }
           end
         end
-      end
-    end
-
-    describe '#environment_auto_stop_in' do
-      subject { job.environment_auto_stop_in }
-
-      let(:job) { described_class.new(options: options) }
-      let(:options) { { environment: { auto_stop_in: '1 week' } } }
-
-      it { is_expected.to eq('1 week') }
-
-      context 'when options does not include auto_stop_in' do
-        let(:options) { { environment: { name: 'production' } } }
-
-        it { is_expected.to be_nil }
       end
     end
 
@@ -746,7 +726,7 @@ RSpec.shared_examples 'a deployable job' do
   end
 
   def factory_type
-    ::Gitlab::Utils.param_key(described_class)
+    described_class.name.underscore.tr('/', '_')
   end
 end
 # rubocop:enable Layout/LineLength

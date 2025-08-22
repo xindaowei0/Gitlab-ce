@@ -16,7 +16,7 @@ title: Set up GitLab Duo with Amazon Q
 
 {{< history >}}
 
-- Introduced as an [experiment](../../policy/development_stages_support.md#experiment) in GitLab 17.7 [with a flag](../../administration/feature_flags/_index.md) named `amazon_q_integration`. Disabled by default.
+- Introduced as an [experiment](../../policy/development_stages_support.md#experiment) in GitLab 17.7 [with a flag](../../administration/feature_flags.md) named `amazon_q_integration`. Disabled by default.
 - Feature flag `amazon_q_integration` removed in GitLab 17.8.
 - Generally available in GitLab 17.11.
 
@@ -28,11 +28,10 @@ GitLab Duo with Amazon Q cannot be combined with other GitLab Duo add-ons.
 
 {{< /alert >}}
 
-To get a subscription for GitLab Duo with Amazon Q, contact your Account Executive.
+To use GitLab Duo with Amazon Q, you can [request access to a lab environment](https://about.gitlab.com/partners/technology-partners/aws/#interest).
 
-To request a trial, [fill out this form](https://about.gitlab.com/partners/technology-partners/aws/#form).
-
-To set up GitLab Duo with Amazon Q on GitLab Self-Managed, complete the following steps.
+If you'd prefer to set up GitLab Duo with Amazon Q on GitLab Self-Managed,
+complete the following steps.
 
 ## Set up GitLab Duo with Amazon Q
 
@@ -49,13 +48,13 @@ To set up GitLab Duo with Amazon Q, you must:
 ### Prerequisites
 
 - You must have GitLab Self-Managed:
-  - On GitLab 17.11 or later.
-  - Amazon Q uses the GitLab instance's REST APIs to read and write data when performing requested actions and must be able to access your HTTPS URL ([the SSL certificate must not be self-signed](https://docs.gitlab.com/omnibus/settings/ssl/)). 
-  - The instance must allow inbound network access from Amazon Q services that originate from the following IP addresses, by using TCP/TLS on 
-    the port your instance is configured to use. This is [port 443 by default](../../administration/package_information/defaults.md#ports).
+  - On GitLab 17.8 or later.
+  - On an instance in AWS. The instance must allow incoming network access to Amazon Q services originating from these IP addresses:
     - `34.228.181.128`
     - `44.219.176.187`
     - `54.226.244.221`
+  - With an HTTPS URL that can be accessed by Amazon Q (the SSL certificate must not be self-signed).
+    For more details about SSL, see [Configure SSL for a Linux package installation](https://docs.gitlab.com/omnibus/settings/ssl/).
   - With an Ultimate subscription that is synchronized with GitLab, and
     the GitLab Duo with Amazon Q add-on.
 
@@ -271,11 +270,8 @@ With the condition key, you can limit who can use CMK for encrypting or decrypti
             "AWS": "arn:aws:iam::<awsAccountId>:role/<rolename>"
          },
          "Action": [
-            "kms:Decrypt",
-            "kms:DescribeKey",
-            "kms:Encrypt",
-            "kms:GenerateDataKey",
             "kms:GenerateDataKeyWithoutPlaintext",
+            "kms:Decrypt",
             "kms:ReEncryptFrom",
             "kms:ReEncryptTo"
          ],

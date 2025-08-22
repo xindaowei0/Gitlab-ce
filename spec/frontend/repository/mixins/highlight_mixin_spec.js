@@ -76,7 +76,7 @@ describe('HighlightMixin', () => {
     });
 
     it('calls postMessage on the worker', () => {
-      expect(workerMock.postMessage.mock.calls).toHaveLength(2);
+      expect(workerMock.postMessage.mock.calls.length).toBe(2);
 
       // first call instructs worker to highlight the first 70 lines
       expect(workerMock.postMessage.mock.calls[0][0]).toMatchObject({
@@ -209,18 +209,6 @@ describe('HighlightMixin', () => {
 
       expect(workerMock.postMessage.mock.calls[0][0]).toMatchObject({
         language: 'glimmer-javascript',
-      });
-    });
-  });
-
-  describe('Veryl language handling', () => {
-    beforeEach(() => workerMock.postMessage.mockClear());
-
-    it('sets language to veryl for .veryl files regardless of passed language', () => {
-      createComponent({ language: 'plaintext', name: 'test.veryl' });
-
-      expect(workerMock.postMessage.mock.calls[0][0]).toMatchObject({
-        language: 'veryl',
       });
     });
   });

@@ -6,7 +6,7 @@ import {
   GlTooltipDirective,
   GlResizeObserverDirective,
 } from '@gitlab/ui';
-import { GlBreakpointInstance } from '@gitlab/ui/src/utils';
+import { GlBreakpointInstance } from '@gitlab/ui/dist/utils';
 import JobDropdownItem from '~/ci/common/private/job_dropdown_item.vue';
 import { FAILED_STATUS } from '~/ci/constants';
 import { JOB_DROPDOWN } from '../constants';
@@ -72,7 +72,7 @@ export default {
       // We change the placement of the dropdown based on the breakpoint.
       // This is not an ideal solution, but rather a temporary solution
       // until we find a better solution in
-      // https://gitlab.com/gitlab-org/gitlab-services/design.gitlab.com/-/issues/2400
+      // https://gitlab.com/gitlab-org/gitlab-ui/-/issues/2615
       return this.isMobile ? 'bottom-start' : 'right-start';
     },
     isFailed() {

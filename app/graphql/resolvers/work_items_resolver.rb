@@ -22,11 +22,6 @@ module Resolvers
     def resolve_with_lookahead(**args)
       return WorkItem.none if resource_parent.nil?
 
-      # Adding skip_type_authorization in the resolver while it is conditionally enabled.
-      # It can be moved to the field definition once the feature flag is removed
-      # Issue: https://gitlab.com/gitlab-org/gitlab/-/issues/548096
-      context.scoped_set!(:skip_type_authorization, [:read_work_item]) if skip_field_authorization?
-
       finder = choose_finder(args)
 
       items = Gitlab::Graphql::Loaders::IssuableLoader
@@ -45,18 +40,17 @@ module Resolvers
     private
 
     def choose_finder(args)
-      if ::Feature.enabled?(:glql_es_integration, current_user) ||
-          ::Feature.enabled?(:work_items_list_es_integration, current_user)
-        advanced_finder = advanced_finder(args)
+      if ::Feature.enabled?(:glql_es_integration, current_user)
+        glql_finder = glql_finder(args)
 
-        return advanced_finder if advanced_finder.use_elasticsearch_finder?
+        return glql_finder if glql_finder.use_elasticsearch_finder?
       end
 
       finder(prepare_finder_params(args))
     end
 
-    def advanced_finder(args)
-      ::Search::AdvancedFinders::WorkItemsFinder.new(current_user, context, resource_parent, args)
+    def glql_finder(args)
+      ::WorkItems::Glql::WorkItemsFinder.new(current_user, context, resource_parent, args)
     end
 
     # When we search on a group level, this finder is being overwritten in
@@ -80,10 +74,6 @@ module Resolvers
         obj = object.is_a?(::Namespaces::ProjectNamespace) ? object.project : object
         obj.respond_to?(:sync) ? obj.sync : obj
       end
-    end
-
-    def skip_field_authorization?
-      Feature.enabled?(:authorize_issue_types_in_finder, resource_parent.root_ancestor, type: :gitlab_com_derisk)
     end
   end
 end
