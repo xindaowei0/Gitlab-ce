@@ -273,6 +273,12 @@ module Types
       description: 'Check if a feature flag is enabled',
       resolver: Resolvers::FeatureFlagResolver
 
+    field :security_policies_sync_status, Types::GitlabSubscriptions::Security::PoliciesSyncUpdated,
+      null: true,
+      resolver: Resolvers::SecurityOrchestration::PoliciesSyncStatusResolver,
+      description: 'Get the current security policy synchronization status.',
+      experiment: { milestone: '18.4' }
+
     def design_management
       DesignManagementObject.new(nil)
     end
