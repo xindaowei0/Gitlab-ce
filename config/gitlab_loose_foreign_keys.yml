@@ -828,6 +828,10 @@ vulnerability_feedback:
   - table: projects
     column: project_id
     on_delete: async_delete
+vulnerability_finding_links:
+  - table: projects
+    column: project_id
+    on_delete: async_delete
 vulnerability_finding_evidences:
   - table: projects
     column: project_id
