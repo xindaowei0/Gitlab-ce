@@ -2416,6 +2416,9 @@ msgstr ""
 msgid "AICatalog| Draft node"
 msgstr ""
 
+msgid "AICatalog| Flow nodes (Coming soon)"
+msgstr ""
+
 msgid "AICatalog|A public agent can be made private only if it is not used."
 msgstr ""
 
@@ -2521,9 +2524,6 @@ msgstr ""
 msgid "AICatalog|Flow deleted successfully."
 msgstr ""
 
-msgid "AICatalog|Flow nodes"
-msgstr ""
-
 msgid "AICatalog|Flow not found."
 msgstr ""
 
@@ -2554,9 +2554,6 @@ msgstr ""
 msgid "AICatalog|New flow"
 msgstr ""
 
-msgid "AICatalog|Nodes run sequentially."
-msgstr ""
-
 msgid "AICatalog|Only developers, maintainers and owners of this project can view and use the agent. Only maintainers and owners of this project can edit or delete the agent."
 msgstr ""
 
@@ -2566,10 +2563,10 @@ msgstr ""
 msgid "AICatalog|Please consider my background in... When explaining concepts, use... My preferred format for responses is... Always include..."
 msgstr ""
 
-msgid "AICatalog|Project"
+msgid "AICatalog|Project ID"
 msgstr ""
 
-msgid "AICatalog|Project is required."
+msgid "AICatalog|Project ID is required."
 msgstr ""
 
 msgid "AICatalog|Provide default instructions or context that will be included with every user interaction."
@@ -2614,16 +2611,16 @@ msgstr ""
 msgid "AICatalog|Test run agents to see how they respond."
 msgstr ""
 
-msgid "AICatalog|The agent could not be added. Try again."
+msgid "AICatalog|The agent could not be added. Please try again."
 msgstr ""
 
-msgid "AICatalog|The agent could not be updated. Try again."
+msgid "AICatalog|The agent could not be updated. Please try again."
 msgstr ""
 
-msgid "AICatalog|The flow could not be added. Try again."
+msgid "AICatalog|The flow could not be added. Please try again."
 msgstr ""
 
-msgid "AICatalog|The flow could not be updated. Try again."
+msgid "AICatalog|The flow could not be updated. Please try again."
 msgstr ""
 
 msgid "AICatalog|This agent can be made private if it is not used."
@@ -3486,7 +3483,7 @@ msgstr ""
 msgid "AccessTokens|No access tokens"
 msgstr ""
 
-msgid "AccessTokens|Not eligible to rotate tokens with permissions not held by the user"
+msgid "AccessTokens|Not eligible to rotate token with access level higher than the user"
 msgstr ""
 
 msgid "AccessTokens|Personal access tokens"
@@ -3555,6 +3552,9 @@ msgstr ""
 msgid "AccessTokens|The token was revoked successfully."
 msgstr ""
 
+msgid "AccessTokens|They are the only accepted password when you have Two-Factor Authentication (2FA) enabled."
+msgstr ""
+
 msgid "AccessTokens|Token already revoked"
 msgstr ""
 
@@ -3583,6 +3583,12 @@ msgid "AccessTokens|Use Demonstrating Proof of Possession (DPoP)"
 msgstr ""
 
 msgid "AccessTokens|View token usage information"
+msgstr ""
+
+msgid "AccessTokens|You can also use personal access tokens to authenticate against Git over HTTP."
+msgstr ""
+
+msgid "AccessTokens|You can generate a personal access token for each application you use that needs access to the GitLab API."
 msgstr ""
 
 msgid "AccessTokens|You can generate a personal access token for each application you use that needs access to the GitLab API. You can also use personal access tokens to authenticate against Git over HTTP. They are the only accepted password when you have Two-Factor Authentication (2FA) enabled."
@@ -3742,6 +3748,9 @@ msgid "Active"
 msgstr ""
 
 msgid "Active group access tokens"
+msgstr ""
+
+msgid "Active personal access tokens"
 msgstr ""
 
 msgid "Active pipeline trigger tokens"
@@ -4607,12 +4616,6 @@ msgid "AdminLabels|Labels created here will be automatically added to new projec
 msgstr ""
 
 msgid "AdminLabels|They can be used to categorize issues and merge requests."
-msgstr ""
-
-msgid "AdminMode|Learn more about authentication requirements: "
-msgstr ""
-
-msgid "AdminMode|Step-up authentication failed."
 msgstr ""
 
 msgid "AdminProjects| You’re about to permanently delete the project %{projectName}, its repository, and all related resources, including issues and merge requests. After you confirm and press %{strong_start}Delete project%{strong_end}, it cannot be undone or recovered."
@@ -7370,9 +7373,6 @@ msgstr ""
 msgid "An error occured while parsing comment temperature. Please try again."
 msgstr ""
 
-msgid "An error occurred archiving this group. Please refresh the page to try again."
-msgstr ""
-
 msgid "An error occurred creating the blob"
 msgstr ""
 
@@ -7410,9 +7410,6 @@ msgid "An error occurred previewing the blob"
 msgstr ""
 
 msgid "An error occurred restoring this group. Please refresh the page to try again."
-msgstr ""
-
-msgid "An error occurred unarchiving this group. Please refresh the page to try again."
 msgstr ""
 
 msgid "An error occurred when trying to display this embedded view:"
@@ -8355,7 +8352,7 @@ msgstr ""
 msgid "Apply this approval rule to all branches or a specific protected branch."
 msgstr ""
 
-msgid "Apply to all"
+msgid "Apply to all button"
 msgstr ""
 
 msgid "Applying"
@@ -24060,16 +24057,7 @@ msgstr ""
 msgid "DuoAgentPlatform|%{linkStart}What are flows%{linkEnd}?"
 msgstr ""
 
-msgid "DuoAgentPlatform|Action"
-msgstr ""
-
 msgid "DuoAgentPlatform|Activity"
-msgstr ""
-
-msgid "DuoAgentPlatform|Agent reasoning"
-msgstr ""
-
-msgid "DuoAgentPlatform|Agent required human input"
 msgstr ""
 
 msgid "DuoAgentPlatform|Allow GitLab Duo agents to execute flows in this project."
@@ -24102,16 +24090,7 @@ msgstr ""
 msgid "DuoAgentPlatform|Session ID"
 msgstr ""
 
-msgid "DuoAgentPlatform|Session triggered"
-msgstr ""
-
-msgid "DuoAgentPlatform|User messaged agent"
-msgstr ""
-
 msgid "DuoAgenticChat|GitLab Duo Agentic Chat"
-msgstr ""
-
-msgid "DuoAgentsPlatform|Action"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Actions"
@@ -24132,9 +24111,6 @@ msgstr ""
 msgid "DuoAgentsPlatform|Automate"
 msgstr ""
 
-msgid "DuoAgentsPlatform|Concise"
-msgstr ""
-
 msgid "DuoAgentsPlatform|Config Path"
 msgstr ""
 
@@ -24150,19 +24126,10 @@ msgstr ""
 msgid "DuoAgentsPlatform|Create a new flow trigger."
 msgstr ""
 
-msgid "DuoAgentsPlatform|Create commit"
-msgstr ""
-
-msgid "DuoAgentsPlatform|Create file"
-msgstr ""
-
 msgid "DuoAgentsPlatform|Create flow trigger"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Create flow triggers to automatically run pipelines when specified events occur in your project."
-msgstr ""
-
-msgid "DuoAgentsPlatform|Create merge request"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Default"
@@ -24177,13 +24144,7 @@ msgstr ""
 msgid "DuoAgentsPlatform|Description"
 msgstr ""
 
-msgid "DuoAgentsPlatform|Detail level"
-msgstr ""
-
 msgid "DuoAgentsPlatform|Do not assign the service account a role in your project with higher permissions than the users of that service account."
-msgstr ""
-
-msgid "DuoAgentsPlatform|Edit file"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Edit flow trigger"
@@ -24234,22 +24195,7 @@ msgstr ""
 msgid "DuoAgentsPlatform|Flow triggers"
 msgstr ""
 
-msgid "DuoAgentsPlatform|Full"
-msgstr ""
-
-msgid "DuoAgentsPlatform|Get issue"
-msgstr ""
-
 msgid "DuoAgentsPlatform|ID"
-msgstr ""
-
-msgid "DuoAgentsPlatform|List comments"
-msgstr ""
-
-msgid "DuoAgentsPlatform|List directory"
-msgstr ""
-
-msgid "DuoAgentsPlatform|List files"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Manage automated flows within your project."
@@ -24279,6 +24225,9 @@ msgstr ""
 msgid "DuoAgentsPlatform|No logs available yet."
 msgstr ""
 
+msgid "DuoAgentsPlatform|Output"
+msgstr ""
+
 msgid "DuoAgentsPlatform|Owner"
 msgstr ""
 
@@ -24291,19 +24240,7 @@ msgstr ""
 msgid "DuoAgentsPlatform|Prompt"
 msgstr ""
 
-msgid "DuoAgentsPlatform|Read file"
-msgstr ""
-
 msgid "DuoAgentsPlatform|Save changes"
-msgstr ""
-
-msgid "DuoAgentsPlatform|Search"
-msgstr ""
-
-msgid "DuoAgentsPlatform|Search files"
-msgstr ""
-
-msgid "DuoAgentsPlatform|Search issues"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Select a flow"
@@ -24343,9 +24280,6 @@ msgid "DuoAgentsPlatform|Unknown"
 msgstr ""
 
 msgid "DuoAgentsPlatform|Updated"
-msgstr ""
-
-msgid "DuoAgentsPlatform|Write file"
 msgstr ""
 
 msgid "DuoAgentsPlatform|⚠️ Create a unique service account for each project."
@@ -24414,12 +24348,6 @@ msgstr ""
 msgid "DuoCodeReview|Can't access the merge request. When SAML single sign-on is enabled on a group or its parent, Duo Code Reviews can't be requested from the API. Request a review from the GitLab UI instead."
 msgstr ""
 
-msgid "DuoCodeReview|Control whether GitLab Duo automatically reviews merge requests. This setting cascades to subgroups and projects but can be overridden."
-msgstr ""
-
-msgid "DuoCodeReview|Enable automatic reviews by GitLab Duo"
-msgstr ""
-
 msgid "DuoCodeReview|GitLab Duo Code Review"
 msgstr ""
 
@@ -24430,9 +24358,6 @@ msgid "DuoCodeReview|I finished my review and found nothing to comment on. Nice 
 msgstr ""
 
 msgid "DuoCodeReview|I have encountered some problems while I was reviewing. Please try again later."
-msgstr ""
-
-msgid "DuoCodeReview|When enabled, GitLab Duo will automatically review new merge requests. Draft merge requests and merge requests without changes are skipped."
 msgstr ""
 
 msgid "DuoCodeReview|Your account doesn't have GitLab Duo access. Please contact your system administrator for access."
@@ -25700,9 +25625,6 @@ msgstr ""
 msgid "Environment"
 msgstr ""
 
-msgid "Environment %{environment_name}"
-msgstr ""
-
 msgid "Environment scope"
 msgstr ""
 
@@ -25950,9 +25872,6 @@ msgid "Environments|Stop %{environmentName}"
 msgstr ""
 
 msgid "Environments|Stop environment"
-msgstr ""
-
-msgid "Environments|Stop environment %{environmentName}"
 msgstr ""
 
 msgid "Environments|Stop environments that have not been updated since the specified date:"
@@ -27951,6 +27870,9 @@ msgstr ""
 msgid "File tree"
 msgstr ""
 
+msgid "File tree browser"
+msgstr ""
+
 msgid "File upload error."
 msgstr ""
 
@@ -28646,11 +28568,6 @@ msgstr ""
 msgid "Geo sites"
 msgstr ""
 
-msgid "Geo|%d Registry"
-msgid_plural "Geo|%d Registries"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "Geo|%d group selected"
 msgid_plural "Geo|%d groups selected"
 msgstr[0] ""
@@ -28689,9 +28606,6 @@ msgid "Geo|%{titlePlural} synced"
 msgstr ""
 
 msgid "Geo|%{titlePlural} verified"
-msgstr ""
-
-msgid "Geo|1000+ Registries"
 msgstr ""
 
 msgid "Geo|Add New Site"
@@ -31085,13 +30999,7 @@ msgstr ""
 msgid "Group '%{group_name}' could not be updated."
 msgstr ""
 
-msgid "Group '%{group_name}' has been successfully archived."
-msgstr ""
-
 msgid "Group '%{group_name}' has been successfully restored."
-msgstr ""
-
-msgid "Group '%{group_name}' has been successfully unarchived."
 msgstr ""
 
 msgid "Group '%{group_name}' is being deleted."
@@ -31667,13 +31575,7 @@ msgstr ""
 msgid "GroupSettings|Choose the merge request checks for projects in this group. This setting overrides the same settings configured on each project in this group."
 msgstr ""
 
-msgid "GroupSettings|Configure automatic reviews by GitLab Duo for merge requests in this group. This setting cascades to subgroups and projects but can be overridden."
-msgstr ""
-
 msgid "GroupSettings|Configure limits on the number of repositories users can download, clone, or fork in a given time."
-msgstr ""
-
-msgid "GroupSettings|Configure merge request checks and automatic reviews by GitLab Duo for projects in this group. These settings cascade to subgroups and projects."
 msgstr ""
 
 msgid "GroupSettings|Contact source"
@@ -32526,9 +32428,6 @@ msgstr ""
 msgid "Hide file contents"
 msgstr ""
 
-msgid "Hide file tree browser"
-msgstr ""
-
 msgid "Hide group projects"
 msgstr ""
 
@@ -32949,9 +32848,6 @@ msgid "IdentityVerification|Country or region"
 msgstr ""
 
 msgid "IdentityVerification|Email Verification"
-msgstr ""
-
-msgid "IdentityVerification|Email Verification has been disabled and resending a code is not required. Log in again."
 msgstr ""
 
 msgid "IdentityVerification|Enter a code."
@@ -37396,9 +37292,6 @@ msgid "Language type"
 msgstr ""
 
 msgid "Large File Storage"
-msgstr ""
-
-msgid "Large table corruption checks skipped. Manual checking recommended."
 msgstr ""
 
 msgid "Last %d day"
@@ -43843,9 +43736,6 @@ msgstr ""
 msgid "Observability|Authentication failed"
 msgstr ""
 
-msgid "Observability|Authentication failed. Please refresh the page."
-msgstr ""
-
 msgid "Observability|Beta Release"
 msgstr ""
 
@@ -44005,9 +43895,6 @@ msgstr ""
 msgid "Observability|Length must be a positive integer"
 msgstr ""
 
-msgid "Observability|Loading metrics..."
-msgstr ""
-
 msgid "Observability|Message validation failed"
 msgstr ""
 
@@ -44024,6 +43911,9 @@ msgid "Observability|O11y Service Settings"
 msgstr ""
 
 msgid "Observability|Observability Access Requested"
+msgstr ""
+
+msgid "Observability|Observability Dashboard"
 msgstr ""
 
 msgid "Observability|Observability Service Configuration"
@@ -46845,7 +46735,16 @@ msgstr ""
 msgid "PipelineEditor|Editor accessibility guide"
 msgstr ""
 
+msgid "PipelineEditor|Git push event to the default branch"
+msgstr ""
+
 msgid "PipelineEditor|Lint CI/CD sample"
+msgstr ""
+
+msgid "PipelineEditor|Other pipeline sources are not available yet."
+msgstr ""
+
+msgid "PipelineEditor|Pipeline Source"
 msgstr ""
 
 msgid "PipelineEditor|Pipeline behavior will be simulated including the %{codeStart}rules%{codeEnd} %{codeStart}only%{codeEnd} %{codeStart}except%{codeEnd} and %{codeStart}needs%{codeEnd} job dependencies."
@@ -46854,13 +46753,7 @@ msgstr ""
 msgid "PipelineEditor|Pipeline behavior will be simulated including the %{codeStart}rules%{codeEnd} %{codeStart}only%{codeEnd} %{codeStart}except%{codeEnd} and %{codeStart}needs%{codeEnd} job dependencies. %{linkStart}Learn more%{linkEnd}"
 msgstr ""
 
-msgid "PipelineEditor|Pipeline run source"
-msgstr ""
-
 msgid "PipelineEditor|Pipeline simulation completed with errors"
-msgstr ""
-
-msgid "PipelineEditor|Select branch"
 msgstr ""
 
 msgid "PipelineEditor|Simulated a %{codeStart}git push%{codeEnd} event for a default branch. %{codeStart}Rules%{codeEnd}, %{codeStart}only%{codeEnd}, %{codeStart}except%{codeEnd}, and %{codeStart}needs%{codeEnd} job dependencies logic have been evaluated. %{linkStart}Learn more%{linkEnd}"
@@ -47055,13 +46948,10 @@ msgstr ""
 msgid "PipelineSchedules|Target"
 msgstr ""
 
-msgid "PipelineSchedules|The owner of the pipeline schedule \"%{schedule_description}\" no longer has permission. The schedule is deactivated and cannot run. Take ownership and reactivate the schedule to resume pipeline runs."
+msgid "PipelineSchedules|The owner of the pipeline schedule \"%{schedule_description}\" no longer has permission. Without an owner, the pipeline will not run. Take ownership so the pipeline runs on schedule."
 msgstr ""
 
 msgid "PipelineSchedules|The owner of the pipeline schedule %{schedule_link} no longer has permission."
-msgstr ""
-
-msgid "PipelineSchedules|The schedule is deactivated and cannot run. Take ownership and reactivate the schedule to resume pipeline runs."
 msgstr ""
 
 msgid "PipelineSchedules|There was a problem deleting the pipeline schedule."
@@ -47077,6 +46967,9 @@ msgid "PipelineSchedules|There was a problem taking ownership of the pipeline sc
 msgstr ""
 
 msgid "PipelineSchedules|View pipeline schedule"
+msgstr ""
+
+msgid "PipelineSchedules|Without an owner, the pipeline will not run. Take ownership so the pipeline runs on schedule."
 msgstr ""
 
 msgid "PipelineSchedules|You have exceeded the maximum number of pipeline schedules for your plan. To create a new schedule, either increase your plan limit or delete an existing schedule."
@@ -49585,13 +49478,7 @@ msgstr ""
 msgid "Project & Group can not be assigned at the same time"
 msgstr ""
 
-msgid "Project '%{project_name}' has been successfully archived."
-msgstr ""
-
 msgid "Project '%{project_name}' has been successfully restored."
-msgstr ""
-
-msgid "Project '%{project_name}' has been successfully unarchived."
 msgstr ""
 
 msgid "Project '%{project_name}' is being deleted."
@@ -50701,9 +50588,6 @@ msgstr ""
 msgid "ProjectSettings|These checks must pass before merge requests can be merged."
 msgstr ""
 
-msgid "ProjectSettings|These checks must pass before merge requests can be merged. Subgroups and projects cannot override these settings."
-msgstr ""
-
 msgid "ProjectSettings|This feature is an experiment. When you enable this, you accept the %{link}."
 msgstr ""
 
@@ -51231,16 +51115,10 @@ msgstr ""
 msgid "ProjectsNew|my-awesome-project"
 msgstr ""
 
-msgid "Projects|An error occurred archiving the project. Please refresh the page to try again."
-msgstr ""
-
 msgid "Projects|An error occurred deleting the project. Please refresh the page to try again."
 msgstr ""
 
 msgid "Projects|An error occurred restoring the project. Please refresh the page to try again."
-msgstr ""
-
-msgid "Projects|An error occurred unarchiving the project. Please refresh the page to try again."
 msgstr ""
 
 msgid "Projects|Delete %{nameWithNamespace}"
@@ -59208,9 +59086,6 @@ msgstr ""
 msgid "SecurityReports|Create issue"
 msgstr ""
 
-msgid "SecurityReports|Critical risk"
-msgstr ""
-
 msgid "SecurityReports|Detected in external sources such as running containers and URLs. These vulnerabilities are not necessarily associated with your GitLab project."
 msgstr ""
 
@@ -59313,9 +59188,6 @@ msgstr ""
 msgid "SecurityReports|Has merge request"
 msgstr ""
 
-msgid "SecurityReports|High risk"
-msgstr ""
-
 msgid "SecurityReports|Historical view of open vulnerabilities in the default branch. Excludes vulnerabilities that were resolved or dismissed. %{linkStart}Learn more.%{linkEnd}"
 msgstr ""
 
@@ -59349,9 +59221,6 @@ msgstr ""
 msgid "SecurityReports|Learn more about setting up your dashboard"
 msgstr ""
 
-msgid "SecurityReports|Low risk"
-msgstr ""
-
 msgid "SecurityReports|Manage and track vulnerabilities identified in projects within your group. Vulnerabilities in projects are shown here when security testing is configured and a pipeline has been run on the default branch."
 msgstr ""
 
@@ -59362,9 +59231,6 @@ msgid "SecurityReports|Manage and track vulnerabilities identified in your selec
 msgstr ""
 
 msgid "SecurityReports|Maximum selected projects limit reached"
-msgstr ""
-
-msgid "SecurityReports|Medium risk"
 msgstr ""
 
 msgid "SecurityReports|Merge Request"
@@ -60866,9 +60732,6 @@ msgstr ""
 msgid "Show file contents"
 msgstr ""
 
-msgid "Show file tree browser"
-msgstr ""
-
 msgid "Show full blame"
 msgstr ""
 
@@ -61143,9 +61006,6 @@ msgstr ""
 msgid "Size Limits"
 msgstr ""
 
-msgid "Size limit"
-msgstr ""
-
 msgid "Size limit per repository (MiB)"
 msgstr ""
 
@@ -61159,9 +61019,6 @@ msgid "Skipped"
 msgstr ""
 
 msgid "Skipped deployment to"
-msgstr ""
-
-msgid "Skipped indexes"
 msgstr ""
 
 msgid "Slack logo"
@@ -62288,6 +62145,9 @@ msgstr ""
 msgid "Status checks must pass."
 msgstr ""
 
+msgid "Status feature not available"
+msgstr ""
+
 msgid "Status list requires either a system defined status or custom status"
 msgstr ""
 
@@ -62514,6 +62374,9 @@ msgid "Step 3."
 msgstr ""
 
 msgid "Step 4."
+msgstr ""
+
+msgid "Step-up auth not successful"
 msgstr ""
 
 msgid "Still loading…"
@@ -63321,9 +63184,6 @@ msgid "Table"
 msgstr ""
 
 msgid "Table of contents"
-msgstr ""
-
-msgid "Table size"
 msgstr ""
 
 msgid "Tables containing block elements (like multiple paragraphs, lists or blockquotes) are not supported in Markdown and will be converted to HTML."
@@ -64542,12 +64402,6 @@ msgstr ""
 msgid "The parent epic is confidential and can only contain confidential epics and issues"
 msgstr ""
 
-msgid "The parent group is archived. This group and its data are %{strong_open}read-only%{strong_close}."
-msgstr ""
-
-msgid "The parent group is archived. This project and its data are %{strong_open}read-only%{strong_close}."
-msgstr ""
-
 msgid "The password for your GitLab account on %{gitlab_url} has successfully been changed."
 msgstr ""
 
@@ -65409,9 +65263,6 @@ msgstr ""
 msgid "This group has no inactive access tokens."
 msgstr ""
 
-msgid "This group is archived. Its subgroups, projects, and data are %{strong_open}read-only%{strong_close}."
-msgstr ""
-
 msgid "This group is linked to a subscription"
 msgstr ""
 
@@ -65461,6 +65312,9 @@ msgid "This is a private email address %{helpIcon} generated just for you. Anyon
 msgstr ""
 
 msgid "This is a security log of authentication events involving your account."
+msgstr ""
+
+msgid "This is an archived project. Repository and other project resources are read-only."
 msgstr ""
 
 msgid "This is an experimental feature developed by GitLab Incubation Engineering."
@@ -65742,9 +65596,6 @@ msgid "This project is archived and cannot be commented on."
 msgstr ""
 
 msgid "This project is archived and read-only. To resume pull mirroring, unarchive the project."
-msgstr ""
-
-msgid "This project is archived. Its data is %{strong_open}read-only%{strong_close}."
 msgstr ""
 
 msgid "This project is being deleted. Repository and other project resources are read-only."
@@ -66960,9 +66811,6 @@ msgstr ""
 msgid "Token"
 msgstr ""
 
-msgid "Token '%{name}' expires today"
-msgstr ""
-
 msgid "Token name"
 msgstr ""
 
@@ -67847,13 +67695,13 @@ msgstr ""
 msgid "Unapproved the current merge request."
 msgstr ""
 
-msgid "Unarchive"
-msgstr ""
-
 msgid "Unarchive project"
 msgstr ""
 
 msgid "Unarchiving the project restores its members' ability to make commits, and create issues, comments, and other entities. %{strong_start}After you unarchive the project, it displays in the search and on the dashboard.%{strong_end} %{link_start}Learn more.%{link_end}"
+msgstr ""
+
+msgid "Unassign"
 msgstr ""
 
 msgid "Unassign all"
@@ -70295,6 +70143,9 @@ msgid_plural "VirtualRegistry|%{hours} hours cache"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "VirtualRegistry|%{size} storage used"
+msgstr ""
+
 msgid "VirtualRegistry|Add upstream"
 msgstr ""
 
@@ -70308,12 +70159,6 @@ msgid "VirtualRegistry|Cache: %{size}"
 msgstr ""
 
 msgid "VirtualRegistry|Caching period"
-msgstr ""
-
-msgid "VirtualRegistry|Clear all caches"
-msgstr ""
-
-msgid "VirtualRegistry|Clear all caches?"
 msgstr ""
 
 msgid "VirtualRegistry|Clear cache"
@@ -70358,10 +70203,7 @@ msgstr ""
 msgid "VirtualRegistry|Enter password"
 msgstr ""
 
-msgid "VirtualRegistry|Failed to clear registry cache. Try again."
-msgstr ""
-
-msgid "VirtualRegistry|Failed to clear upstream cache. Try again."
+msgid "VirtualRegistry|Failed to clear upstream cache. Please try again."
 msgstr ""
 
 msgid "VirtualRegistry|Failed to delete cache entry."
@@ -70376,7 +70218,7 @@ msgstr ""
 msgid "VirtualRegistry|Failed to search cache entries."
 msgstr ""
 
-msgid "VirtualRegistry|Failed to update position of the upstream. Try again."
+msgid "VirtualRegistry|Failed to update position of the upstream. Please try again."
 msgstr ""
 
 msgid "VirtualRegistry|Get started with virtual registries"
@@ -70430,16 +70272,13 @@ msgstr ""
 msgid "VirtualRegistry|Please provide a valid URL."
 msgstr ""
 
-msgid "VirtualRegistry|Position of the upstream has been updated successfully."
-msgstr ""
-
-msgid "VirtualRegistry|Registry cache cleared successfully."
+msgid "VirtualRegistry|Position of the upstream has been updated successfully"
 msgstr ""
 
 msgid "VirtualRegistry|Registry types"
 msgstr ""
 
-msgid "VirtualRegistry|Something went wrong while creating the upstream. Try again."
+msgid "VirtualRegistry|Something went wrong while creating the upstream. Please try again."
 msgstr ""
 
 msgid "VirtualRegistry|Test upstream"
@@ -70451,10 +70290,7 @@ msgstr ""
 msgid "VirtualRegistry|There is a problem with this cached upstream"
 msgstr ""
 
-msgid "VirtualRegistry|This will delete all cached packages for exclusive upstream registries in this virtual registry. If any upstream is unavailable or misconfigured after clearing, jobs that rely on those packages might fail. Are you sure you want to continue?"
-msgstr ""
-
-msgid "VirtualRegistry|This will delete all cached packages for this upstream and re-fetch them from the source. If the upstream is unavailable or misconfigured, jobs might fail. Are you sure you want to continue?"
+msgid "VirtualRegistry|This will delete all cached packages for this upstream and re-fetch them from the source. If the upstream is unavailable or misconfigured, jobs may fail. Are you sure you want to continue?"
 msgstr ""
 
 msgid "VirtualRegistry|Time in hours"
@@ -70466,10 +70302,10 @@ msgstr ""
 msgid "VirtualRegistry|Upstream URL"
 msgstr ""
 
-msgid "VirtualRegistry|Upstream cache cleared successfully."
+msgid "VirtualRegistry|Upstream cache cleared successfully"
 msgstr ""
 
-msgid "VirtualRegistry|Upstream created successfully."
+msgid "VirtualRegistry|Upstream created successfully"
 msgstr ""
 
 msgid "VirtualRegistry|Upstreams"
@@ -72252,9 +72088,6 @@ msgstr ""
 msgid "WorkItemStatus|%{status_name} is not a valid status for this item."
 msgstr ""
 
-msgid "WorkItemStatus|Name"
-msgstr ""
-
 msgid "WorkItemStatus|Options could not be loaded for field: %{dropdownLabel}. Please try again."
 msgstr ""
 
@@ -72942,9 +72775,6 @@ msgstr ""
 msgid "WorkItem|Options:"
 msgstr ""
 
-msgid "WorkItem|Parent"
-msgstr ""
-
 msgid "WorkItem|Parent item type %{parentWorkItemType} is not supported on %{workItemType}. Remove the parent item to change type."
 msgstr ""
 
@@ -73030,9 +72860,6 @@ msgid "WorkItem|Select destination"
 msgstr ""
 
 msgid "WorkItem|Select parent"
-msgstr ""
-
-msgid "WorkItem|Select project"
 msgstr ""
 
 msgid "WorkItem|Select template"
@@ -73249,6 +73076,9 @@ msgid "WorkItem|Ticket"
 msgstr ""
 
 msgid "WorkItem|Time tracking"
+msgstr ""
+
+msgid "WorkItem|Title"
 msgstr ""
 
 msgid "WorkItem|To do"
@@ -77160,6 +76990,9 @@ msgid "per user/month"
 msgstr ""
 
 msgid "personal access token"
+msgstr ""
+
+msgid "personal access tokens"
 msgstr ""
 
 msgid "pipelineEditorWalkthrough|Let's do this!"
