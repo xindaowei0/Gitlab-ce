@@ -54,41 +54,114 @@ if [[ "${CI_SERVER_HOST}" = "jihulab.com" ]]; then
   export GITLAB_EDITION="jh"
 fi
 
-function setup_test_env() {
-  mkdir -p ${GLCI_CACHED_SERVICES_FOLDER} ${TMP_TEST_FOLDER}
-
-  # move binaries from cache location to tmp test folder
-  echo "Moving cached binaries to '${TMP_TEST_FOLDER}'"
-  mv ${GLCI_CACHED_SERVICES_FOLDER}/* ${TMP_TEST_FOLDER}/ && echo "done!" || true
-
-  section_start "setup-test-env" "Setting up testing environment"; scripts/setup-test-env; section_end "setup-test-env";
-  section_start "gitaly-test-build" "Compiling Gitaly binaries"; scripts/gitaly-test-build; section_end "gitaly-test-build";  # Do not use 'bundle exec' here
-
-  # restore binaries cache folder before stripping binaries to avoid cache re-upload
-  echo "Restoring binaries cache folder"
-  mv ${TMP_TEST_FOLDER}/* ${GLCI_CACHED_SERVICES_FOLDER}/
-  # remove workhorse config_path file which is recreated on every run and taints cache
-  rm -f ${GLCI_CACHED_SERVICES_FOLDER}/gitlab-workhorse/config_path
-  # remove testdata folder which taints cache and causes re-upload
-  rm -rf ${GLCI_CACHED_SERVICES_FOLDER}/gitaly/internal/testhelper/testdata
-  # copy all files to be saved as artifacts
-  cp -r ${GLCI_CACHED_SERVICES_FOLDER}/* ${TMP_TEST_FOLDER}/
-  echo "done!"
-
-  strip_executable_binaries "${TMP_TEST_FOLDER}"
-}
+# Fixtures constants
+export FIXTURES_PATH="tmp/tests/frontend/**/*"
+export REUSE_FRONTEND_FIXTURES_ENABLED="${REUSE_FRONTEND_FIXTURES_ENABLED:-"true"}"
 
 function strip_executable_binaries() {
   local path="$1"
 
-  echo "Stripping executable binaries for size reduction"
   find "$path" -executable -type f ! -size 0 -print0 | xargs -0 grep -IL . | xargs strip || true
-  echo "done!"
+}
+
+# Fixtures functions
+function check_fixtures_download() {
+  if [[ "${REUSE_FRONTEND_FIXTURES_ENABLED}" != "true" ]]; then
+    echoinfo "INFO: Reusing frontend fixtures is disabled due to REUSE_FRONTEND_FIXTURES_ENABLED=${REUSE_FRONTEND_FIXTURES_ENABLED}."
+    return 1
+  fi
+
+  if [[ "${CI_PROJECT_NAME}" != "gitlab" ]] || [[ "${CI_JOB_NAME}" =~ "foss" ]]; then
+    echoinfo "INFO: Reusing frontend fixtures is only supported in EE."
+    return 1
+  fi
+
+  if [[ -z "${CI_MERGE_REQUEST_IID:-}" ]]; then
+    return 1
+  else
+    if tooling/bin/find_only_allowed_files_changes && ! fixtures_archive_doesnt_exist; then
+      return 0
+    else
+      return 1
+    fi
+  fi
+}
+
+function check_fixtures_reuse() {
+  if [[ "${REUSE_FRONTEND_FIXTURES_ENABLED}" != "true" ]]; then
+    echoinfo "INFO: Reusing frontend fixtures is disabled due to REUSE_FRONTEND_FIXTURES_ENABLED=${REUSE_FRONTEND_FIXTURES_ENABLED}."
+    rm -rf "tmp/tests/frontend";
+    return 1
+  fi
+
+  if [[ "${CI_PROJECT_NAME}" != "gitlab" ]] || [[ "${CI_JOB_NAME}" =~ "foss" ]]; then
+    echoinfo "INFO: Reusing frontend fixtures is only supported in EE."
+    rm -rf "tmp/tests/frontend";
+    return 1
+  fi
+
+  if [[ -d "tmp/tests/frontend" ]]; then
+    # Remove tmp/tests/frontend/ except on the first parallelized job so that depending
+    # jobs don't download the exact same artifact multiple times.
+    if [[ -n "${CI_NODE_INDEX:-}" ]] && [[ "${CI_NODE_INDEX:-}" -ne 1 ]]; then
+      echoinfo "INFO: Removing 'tmp/tests/frontend' as we're on node ${CI_NODE_INDEX:-}. Dependent jobs will use the artifacts from the first parallelized job.";
+      rm -rf "tmp/tests/frontend";
+    fi
+    return 0
+  else
+    echoinfo "INFO: 'tmp/tests/frontend' does not exist.";
+    return 1
+  fi
+}
+
+function create_fixtures_package() {
+  create_package "${FIXTURES_PACKAGE}" "${FIXTURES_PATH}"
 }
 
 function create_and_upload_graphql_schema_package() {
   create_package "${GRAPHQL_SCHEMA_PACKAGE}" "${GRAPHQL_SCHEMA_PATH}"
   upload_package "${GRAPHQL_SCHEMA_PACKAGE}" "${GRAPHQL_SCHEMA_PACKAGE_URL}"
+}
+
+function download_and_extract_fixtures() {
+  read_curl_package "${FIXTURES_PACKAGE_URL}" | extract_package
+}
+
+function export_fixtures_package_variables() {
+  export FIXTURES_PACKAGE="fixtures-${FIXTURES_SHA}.tar.gz"
+  export FIXTURES_PACKAGE_URL="${API_PACKAGES_BASE_URL}/fixtures/${FIXTURES_SHA}/${FIXTURES_PACKAGE}"
+}
+
+function export_fixtures_sha_for_download() {
+  export FIXTURES_SHA="${CI_MERGE_REQUEST_TARGET_BRANCH_SHA:-${CI_MERGE_REQUEST_DIFF_BASE_SHA:-$CI_COMMIT_SHA}}"
+  export_fixtures_package_variables
+}
+
+function export_fixtures_sha_for_upload() {
+  export FIXTURES_SHA="${CI_MERGE_REQUEST_SOURCE_BRANCH_SHA:-$CI_COMMIT_SHA}"
+  export_fixtures_package_variables
+}
+
+function fixtures_archive_doesnt_exist() {
+  echoinfo "Checking if the package is available at ${FIXTURES_PACKAGE_URL} ..."
+
+  archive_doesnt_exist "${FIXTURES_PACKAGE_URL}"
+}
+
+function fixtures_directory_exists() {
+  local fixtures_directory="tmp/tests/frontend/"
+
+  if [[ -d "${fixtures_directory}" ]]; then
+    echo "${fixtures_directory} directory exists"
+    return 0
+  else
+    echo "${fixtures_directory} directory does not exist"
+    return 1
+  fi
+}
+
+function upload_fixtures_package() {
+  upload_package "${FIXTURES_PACKAGE}" "${FIXTURES_PACKAGE_URL}"
 }
 
 # Dump auto-explain logs fingerprints

@@ -220,8 +220,6 @@ export const initSuperTopbar = async ({
   commandPaletteLinks,
   contextSwitcherLinks,
   isImpersonating,
-  isGroup,
-  isSaas,
 }) => {
   const el = document.querySelector('.js-super-topbar');
   if (!el) return false;
@@ -232,6 +230,7 @@ export const initSuperTopbar = async ({
     provide: {
       rootPath,
       isImpersonating,
+
       commandPaletteCommands,
       commandPaletteLinks,
       contextSwitcherLinks,
@@ -243,13 +242,6 @@ export const initSuperTopbar = async ({
       projectsPath,
       groupsPath,
       groupPath: groupsPath,
-      fullPath: sidebarData.work_items?.full_path,
-      canAdminLabel: parseBoolean(sidebarData.work_items?.can_admin_label),
-      workItemPlanningViewEnabled: parseBoolean(
-        sidebarData.work_items?.work_item_planning_view_enabled,
-      ),
-      isGroup,
-      isSaas: parseBoolean(isSaas),
     },
     store: createStore({
       searchPath,

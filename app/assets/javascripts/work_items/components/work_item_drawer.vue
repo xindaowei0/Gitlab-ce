@@ -298,9 +298,7 @@ export default {
     @opened="$emit('opened')"
   >
     <template #title>
-      <div
-        class="work-item-drawer-header gl-text gl-flex gl-w-full gl-items-start gl-gap-x-2 xl:gl-px-4"
-      >
+      <div class="gl-text gl-flex gl-w-full gl-items-start gl-gap-x-2 xl:gl-px-4">
         <div class="gl-flex gl-grow gl-items-center gl-gap-2">
           <gl-link
             ref="workItemUrl"
@@ -353,10 +351,8 @@ export default {
     </template>
   </gl-drawer>
   <mounting-portal v-else-if="open" mount-to="#contextual-panel-portal" append>
-    <div data-testid="work-item-panel" class="work-item-drawer gl-pt-4 gl-leading-reset">
-      <div
-        class="work-item-drawer-header gl-text gl-flex gl-w-full gl-items-start gl-gap-x-2 xl:gl-px-6"
-      >
+    <div data-testid="work-item-panel" class="work-item-drawer gl-pt-10 gl-leading-reset">
+      <div class="gl-text gl-flex gl-w-full gl-items-start gl-gap-x-2 xl:gl-px-4">
         <div class="gl-flex gl-grow gl-items-center gl-gap-2">
           <gl-link
             ref="workItemUrl"

@@ -27,7 +27,6 @@ describe('UserMenu component', () => {
   const findDropdown = () => wrapper.findComponent(GlDisclosureDropdown);
   const findSetStatusModal = () => wrapper.findComponent(SetStatusModal);
   const showDropdown = () => findDropdown().vm.$emit('shown');
-  const findStopImpersonationButton = () => wrapper.findByTestId('stop-impersonation-btn');
 
   const closeDropdownSpy = jest.fn();
 
@@ -46,7 +45,6 @@ describe('UserMenu component', () => {
         ...stubs,
       },
       provide: {
-        glFeatures: { globalTopbar: false },
         isImpersonating: false,
         ...provide,
       },
@@ -97,22 +95,6 @@ describe('UserMenu component', () => {
 
     it('renders screen reader text', () => {
       expect(toggle.find('.gl-sr-only').text()).toBe(`${userMenuMockData.name} user’s menu`);
-    });
-  });
-
-  describe('Impersonate', () => {
-    describe('when not impersonating another user', () => {
-      it('does not render the "Stop impersonation" button', () => {
-        createWrapper({}, {}, { isImpersonating: false, glFeatures: { globalTopbar: true } });
-        expect(findStopImpersonationButton().exists()).toBe(false);
-      });
-    });
-
-    describe('when impersonating another user', () => {
-      it('renders the "Stop impersonation" button', () => {
-        createWrapper({}, {}, { isImpersonating: true, glFeatures: { globalTopbar: true } });
-        expect(findStopImpersonationButton().exists()).toBe(true);
-      });
     });
   });
 
@@ -563,32 +545,6 @@ describe('UserMenu component', () => {
         expect(item.exists()).toBe(false);
       });
     });
-  });
-
-  describe('Admin item', () => {
-    const findAdminLinkItem = () => wrapper.findByTestId('admin-link');
-
-    it.each`
-      globalTopbar | isAdmin  | isRendered
-      ${false}     | ${false} | ${false}
-      ${false}     | ${true}  | ${false}
-      ${true}      | ${false} | ${false}
-      ${true}      | ${true}  | ${true}
-    `(
-      'admin link item rendered is $isRendered when global top bar feature flag is $globalTopbar and isAdmin is $isAdmin',
-      ({ globalTopbar, isAdmin, isRendered }) => {
-        createWrapper(
-          {
-            admin_mode: {
-              user_is_admin: isAdmin,
-            },
-          },
-          {},
-          { glFeatures: { globalTopbar } },
-        );
-        expect(findAdminLinkItem().exists()).toBe(isRendered);
-      },
-    );
   });
 
   describe('Admin Mode items', () => {

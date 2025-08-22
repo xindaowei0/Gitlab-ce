@@ -218,7 +218,7 @@ variables:
   GITLAB_DEPENDENCY_PROXY_ADDRESS: "${GITLAB_DEPENDENCY_PROXY}"
   RAILS_ENV: "test"
   NODE_ENV: "test"
-  BUNDLE_WITHOUT: "development"
+  BUNDLE_WITHOUT: "production:development"
   BUNDLE_INSTALL_FLAGS: "--jobs=$(nproc) --retry=3"
   BUNDLE_FROZEN: "true"
   BUNDLE_GEMFILE: Gemfile
@@ -249,6 +249,7 @@ variables:
   FLAKY_RSPEC_SUITE_REPORT_PATH: rspec/flaky/report-suite.json
   JEST_MATCHING_TEST_FILES_PATH: jest/matching_test_files.txt
   GITLAB_WORKHORSE_FOLDER: "gitlab-workhorse"
+  JOB_METRICS_FILE_PATH: "${CI_PROJECT_DIR}/tmp/job-metrics.json"
   KNAPSACK_RSPEC_SUITE_REPORT_PATH: knapsack/report-master.json
   RSPEC_FAIL_FAST_THRESHOLD: 20
   RSPEC_FAST_QUARANTINE_PATH: rspec/fast_quarantine-gitlab.txt
@@ -257,8 +258,8 @@ variables:
   RSPEC_PROFILING_FOLDER_PATH: rspec/profiling
   RSPEC_AUTO_EXPLAIN_LOG_PATH: auto_explain/auto_explain.ndjson.gz
   RUBYOPT: "--yjit"
-  TMP_TEST_FOLDER: ${CI_PROJECT_DIR}/tmp/tests
-  GLCI_CACHED_SERVICES_FOLDER: ${CI_PROJECT_DIR}/tmp/services
+  TMP_TEST_FOLDER: "${CI_PROJECT_DIR}/tmp/tests"
+  TMP_TEST_GITLAB_WORKHORSE_PATH: "${TMP_TEST_FOLDER}/${GITLAB_WORKHORSE_FOLDER}"
   GLCI_GITLAB_ASSETS_HASH_FILE: cached-assets-hash.txt
 
   ES_JAVA_OPTS: "-Xms256m -Xmx256m"
