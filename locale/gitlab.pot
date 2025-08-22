@@ -41883,6 +41883,9 @@ msgstr ""
 msgid "NavigationTheme|Blue"
 msgstr ""
 
+msgid "NavigationTheme|Default"
+msgstr ""
+
 msgid "NavigationTheme|Gray"
 msgstr ""
 
@@ -41890,21 +41893,6 @@ msgid "NavigationTheme|Green"
 msgstr ""
 
 msgid "NavigationTheme|Indigo"
-msgstr ""
-
-msgid "NavigationTheme|Light Blue"
-msgstr ""
-
-msgid "NavigationTheme|Light Green"
-msgstr ""
-
-msgid "NavigationTheme|Light Indigo"
-msgstr ""
-
-msgid "NavigationTheme|Light Red"
-msgstr ""
-
-msgid "NavigationTheme|Neutral"
 msgstr ""
 
 msgid "NavigationTheme|Red"
@@ -72423,6 +72411,9 @@ msgid "WorkItem|An error occurred while removing the status."
 msgstr ""
 
 msgid "WorkItem|An error occurred while reordering statuses."
+msgstr ""
+
+msgid "WorkItem|An error occurred while reordering work items."
 msgstr ""
 
 msgid "WorkItem|An error occurred while saving the custom field."
