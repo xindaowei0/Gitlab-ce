@@ -103,6 +103,7 @@ export default {
     'isPublicVisibilityRestricted',
     'isSignedIn',
     'rssPath',
+    'isStatusFeatureEnabledOnInstance',
   ],
   data() {
     const state = getParameterByName(PARAM_STATE);
@@ -504,7 +505,7 @@ export default {
         });
     },
     showStatusBadge(issuable) {
-      return issuable?.status;
+      return issuable?.status && this.isStatusFeatureEnabledOnInstance;
     },
   },
 };

@@ -127,7 +127,7 @@ class Group < Namespace
   has_many :group_deploy_keys, through: :group_deploy_keys_groups
   has_many :group_deploy_tokens
   has_many :deploy_tokens, through: :group_deploy_tokens
-  has_many :oauth_applications, class_name: 'Authn::OauthApplication', as: :owner, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
+  has_many :oauth_applications, class_name: 'Doorkeeper::Application', as: :owner, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
 
   has_one :dependency_proxy_setting, class_name: 'DependencyProxy::GroupSetting'
   has_one :dependency_proxy_image_ttl_policy, class_name: 'DependencyProxy::ImageTtlGroupPolicy'
@@ -1133,8 +1133,9 @@ class Group < Namespace
     feature_flag_enabled_for_self_or_ancestor?(:work_items_project_issues_list, type: :beta)
   end
 
-  def work_items_list_parent_filter_feature_flag_enabled?
-    feature_flag_enabled_for_self_or_ancestor?(:work_items_list_parent_filter, type: :beta)
+  def work_item_status_feature_available?
+    feature_flag_enabled_for_self_or_ancestor?(:work_item_status_feature_flag, type: :beta) &&
+      licensed_feature_available?(:work_item_status)
   end
 
   def markdown_placeholders_feature_flag_enabled?
@@ -1245,10 +1246,6 @@ class Group < Namespace
     crm_targets.present?
   end
   strong_memoize_attr :crm_group?
-
-  def duo_remote_flows_enabled
-    false
-  end
 
   def has_issues_with_contacts?
     CustomerRelations::IssueContact.joins(:issue).where(issue: { project_id: Project.where(namespace_id: self_and_descendant_ids) }).exists?
