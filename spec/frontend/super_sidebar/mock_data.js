@@ -14,7 +14,7 @@ export const createNewMenuGroups = [
       },
       {
         text: 'New work item',
-        component: 'create_new_work_item_modal',
+        component: 'create_new_group_work_item_modal',
       },
       {
         text: 'Invite members',
@@ -47,7 +47,6 @@ export const createNewMenuProjects = [
     items: [
       {
         text: 'New work item',
-        href: 'issues/new',
         component: 'create_new_work_item_modal',
       },
       {
@@ -204,10 +203,6 @@ export const sidebarData = {
     },
   ],
   track_visits_path: '/-/track_visits',
-  sign_in_visible: true,
-  sign_in_path: '/sign_in',
-  allow_signup: true,
-  new_user_registration_path: '/sign_up',
 };
 
 export const loggedOutSidebarData = {

@@ -42,7 +42,7 @@ module SidebarsHelper
     super_sidebar_logged_in_context(user, group: group, project: project, panel: panel, panel_type: panel_type)
   end
 
-  def super_sidebar_shared_context(panel:, panel_type:)
+  def super_sidebar_logged_out_context(panel:, panel_type:)
     super_sidebar_instance_version_data.merge(super_sidebar_whats_new_data).merge({
       is_logged_in: false,
       compare_plans_url: compare_plans_url,
@@ -60,21 +60,8 @@ module SidebarsHelper
     })
   end
 
-  def super_sidebar_logged_out_context(panel:, panel_type:)
-    sidebar_context = super_sidebar_shared_context(panel: panel, panel_type: panel_type)
-
-    return sidebar_context unless ::Feature.enabled?(:global_topbar, current_user)
-
-    sidebar_context.merge({
-      sign_in_visible: header_link?(:sign_in).to_s,
-      allow_signup: allow_signup?.to_s,
-      new_user_registration_path: new_user_registration_path,
-      sign_in_path: new_session_path(:user, redirect_to_referer: 'yes')
-    })
-  end
-
   def super_sidebar_logged_in_context(user, group:, project:, panel:, panel_type:)
-    super_sidebar_shared_context(panel: panel, panel_type: panel_type).merge({
+    super_sidebar_logged_out_context(panel: panel, panel_type: panel_type).merge({
       is_logged_in: true,
       is_admin: user.can_admin_all_resources?,
       name: user.name,
@@ -99,8 +86,8 @@ module SidebarsHelper
       },
       user_counts: {
         assigned_issues: user.assigned_open_issues_count,
-        assigned_merge_requests: user.assigned_open_merge_requests_count(cached_only: true),
-        review_requested_merge_requests: user.review_requested_open_merge_requests_count(cached_only: true),
+        assigned_merge_requests: user.assigned_open_merge_requests_count,
+        review_requested_merge_requests: user.review_requested_open_merge_requests_count,
         todos: user.todos_pending_count,
         last_update: time_in_milliseconds
       },
@@ -215,7 +202,20 @@ module SidebarsHelper
     # We only return the panel if any menu item is rendered, otherwise fallback
     return panel if panel&.render?
 
-    fallback_sidebar_panel(nav, context_adds, user)
+    # Fallback menu "Your work" for logged-in users, "Explore" for logged-out
+    if user
+      context = your_work_sidebar_context(user, **context_adds)
+      Sidebars::YourWork::Panel.new(context)
+    else
+      Sidebars::Explore::Panel.new(
+        Sidebars::Context.new(
+          current_user: nil,
+          container: nil,
+          current_organization: Current.organization,
+          **context_adds
+        )
+      )
+    end
   end
 
   def command_palette_data(project: nil, current_ref: nil)
@@ -233,25 +233,6 @@ module SidebarsHelper
   end
 
   private
-
-  def fallback_sidebar_panel(nav, context_adds, user = nil)
-    # Fallback when panels fail to render:
-    # - UserProfile panel failures (no accessible content) -> Explore navigation for private/blocked users
-    # - Other panel failures -> Your Work (logged-in) or Explore (anonymous)
-    if nav != 'user_profile' && user
-      context = your_work_sidebar_context(user, **context_adds)
-      return Sidebars::YourWork::Panel.new(context)
-    end
-
-    Sidebars::Explore::Panel.new(
-      Sidebars::Context.new(
-        current_user: user,
-        container: nil,
-        current_organization: Current.organization,
-        **context_adds
-      )
-    )
-  end
 
   def search_data
     {
@@ -311,7 +292,7 @@ module SidebarsHelper
           {
             text: _('Assigned'),
             href: merge_requests_dashboard_path(assignee_username: user.username),
-            count: user.assigned_open_merge_requests_count(cached_only: true),
+            count: user.assigned_open_merge_requests_count,
             userCount: 'assigned_merge_requests',
             extraAttrs: {
               'data-track-action': 'click_link',
@@ -323,7 +304,7 @@ module SidebarsHelper
           {
             text: _('Review requests'),
             href: merge_requests_dashboard_path(reviewer_username: user.username),
-            count: user.review_requested_open_merge_requests_count(cached_only: true),
+            count: user.review_requested_open_merge_requests_count,
             userCount: 'review_requested_merge_requests',
             extraAttrs: {
               'data-track-action': 'click_link',

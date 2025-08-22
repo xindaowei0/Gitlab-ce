@@ -107,7 +107,6 @@ RSpec.describe Ci::CreateDownstreamPipelineService, '#execute', feature_category
     let(:stub_config) { true }
 
     before do
-      stub_feature_flags(ci_validate_config_options: false)
       downstream_project.add_developer(user)
       stub_ci_pipeline_yaml_file(YAML.dump(rspec: { script: 'rspec' })) if stub_config
     end
@@ -344,14 +343,6 @@ RSpec.describe Ci::CreateDownstreamPipelineService, '#execute', feature_category
             echo: { script: 'echo' })
         end
 
-        let(:stub_config) { false }
-
-        let(:trigger) do
-          {
-            trigger: { include: 'child-pipeline.yml' }
-          }
-        end
-
         shared_examples 'creates a child pipeline' do
           it 'creates only one new pipeline' do
             expect { subject }
@@ -390,6 +381,14 @@ RSpec.describe Ci::CreateDownstreamPipelineService, '#execute', feature_category
             user, 'child-pipeline.yml', file_content, message: 'message', branch_name: 'master')
 
           upstream_pipeline.update!(sha: upstream_project.commit.id)
+        end
+
+        let(:stub_config) { false }
+
+        let(:trigger) do
+          {
+            trigger: { include: 'child-pipeline.yml' }
+          }
         end
 
         it_behaves_like 'creates a child pipeline'
