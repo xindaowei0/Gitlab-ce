@@ -7,7 +7,7 @@ RSpec.describe Gitlab::Ci::JobDefinitions::FindOrCreate, feature_category: :pipe
 
   let_it_be(:project) { create(:project) }
   let(:partition_id) { ci_testing_partition_id }
-  let(:bulk_insert) { described_class.new(project, partition_id, checksum_to_config) }
+  let(:bulk_insert) { described_class.new(project.id, partition_id, checksum_to_config) }
 
   before do
     stub_current_partition_id(partition_id)

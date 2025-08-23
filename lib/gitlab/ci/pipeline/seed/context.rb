@@ -12,6 +12,7 @@ module Gitlab
             @root_variables = root_variables
             @logger = logger || build_logger
             @execution_configs = {}
+            @job_definitions = {}
           end
 
           def find_or_build_execution_config(attributes)
@@ -21,6 +22,10 @@ module Gitlab
                 pipeline: @pipeline
               )
             )
+          end
+
+          def find_or_build_job_definition_attrs(config)
+            @job_definitions[config] ||= ::Ci::JobDefinition.sanitize_and_checksum(config)
           end
 
           private

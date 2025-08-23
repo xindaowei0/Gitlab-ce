@@ -6,8 +6,8 @@ module Gitlab
       class FindOrCreate
         BATCH_SIZE = 50
 
-        def initialize(project, partition_id, checksum_to_config)
-          @project = project
+        def initialize(project_id, partition_id, checksum_to_config)
+          @project_id = project_id
           @partition_id = partition_id
           @checksum_to_config = checksum_to_config
         end
@@ -32,13 +32,13 @@ module Gitlab
 
         private
 
-        attr_reader :project, :partition_id, :checksum_to_config
+        attr_reader :project_id, :partition_id, :checksum_to_config
 
         def fetch_records_by(checksums)
           ::Ci::JobDefinition
             .select(:id, :checksum)
             .in_partition(partition_id)
-            .for_project(project.id)
+            .for_project(project_id)
             .for_checksum(checksums)
             .to_a # Explicitly convert to array for further processing
         end
@@ -59,7 +59,7 @@ module Gitlab
 
           checksums.map do |checksum|
             {
-              project_id: project.id,
+              project_id: project_id,
               partition_id: partition_id,
               checksum: checksum,
               config: checksum_to_config[checksum],

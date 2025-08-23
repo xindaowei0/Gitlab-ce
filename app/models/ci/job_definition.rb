@@ -10,6 +10,16 @@ module Ci
     self.table_name = :p_ci_job_definitions
     self.primary_key = :id
 
+    # IMPORTANT: append new attributes at the end of this list. Do not change the order!
+    # Order is important for the checksum calculation.
+    CONFIG_ATTRIBUTES = [
+      :options,
+      :yaml_variables,
+      :id_tokens,
+      :secrets,
+      :interruptible
+    ].freeze
+
     query_constraints :id, :partition_id
     partitionable scope: ->(_) { Ci::Pipeline.current_partition_value }, partitioned: true
 
@@ -33,5 +43,15 @@ module Ci
 
     scope :for_project, ->(project_id) { where(project_id: project_id) }
     scope :for_checksum, ->(checksum) { where(checksum: checksum) }
+
+    def self.sanitize_and_checksum(config)
+      sanitized_config = config.symbolize_keys.slice(*CONFIG_ATTRIBUTES)
+
+      checksum = sanitized_config
+        .then { |data| Gitlab::Json.dump(data) }
+        .then { |data| Digest::SHA256.hexdigest(data) }
+
+      { config: sanitized_config, checksum: checksum }
+    end
   end
 end
