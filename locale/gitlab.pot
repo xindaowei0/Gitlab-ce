@@ -2069,6 +2069,11 @@ msgid_plural "%d weeks remaining"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "1 work item selected"
+msgid_plural "%d work items selected"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "1 year remaining"
 msgid_plural "%d years remaining"
 msgstr[0] ""
@@ -2428,6 +2433,12 @@ msgstr ""
 msgid "AICatalog|AI agents complete specialized tasks. They become active when included in a Flow."
 msgstr ""
 
+msgid "AICatalog|Add this flow to a project or a group"
+msgstr ""
+
+msgid "AICatalog|Add to project or group"
+msgstr ""
+
 msgid "AICatalog|Agent created successfully."
 msgstr ""
 
@@ -2515,6 +2526,9 @@ msgstr ""
 msgid "AICatalog|Edit flow"
 msgstr ""
 
+msgid "AICatalog|Failed to add flow to target. Flow not found."
+msgstr ""
+
 msgid "AICatalog|Failed to delete agent. %{error}"
 msgstr ""
 
@@ -2522,6 +2536,12 @@ msgid "AICatalog|Failed to delete flow. %{error}"
 msgstr ""
 
 msgid "AICatalog|Failed to execute agent."
+msgstr ""
+
+msgid "AICatalog|Flow added successfully to %{name}."
+msgstr ""
+
+msgid "AICatalog|Flow could not be added: %{flowName}"
 msgstr ""
 
 msgid "AICatalog|Flow created successfully."
@@ -2581,6 +2601,9 @@ msgstr ""
 msgid "AICatalog|Project is required."
 msgstr ""
 
+msgid "AICatalog|Project or Group ID"
+msgstr ""
+
 msgid "AICatalog|Provide default instructions or context that will be included with every user interaction."
 msgstr ""
 
@@ -2605,10 +2628,16 @@ msgstr ""
 msgid "AICatalog|Select a project for your AI flow to be associated with."
 msgstr ""
 
+msgid "AICatalog|Select a project or group for which you want to enable this flow."
+msgstr ""
+
 msgid "AICatalog|Select agent"
 msgstr ""
 
 msgid "AICatalog|Select tools that this agent will have access to."
+msgstr ""
+
+msgid "AICatalog|Selected flow"
 msgstr ""
 
 msgid "AICatalog|System prompt"
@@ -2630,6 +2659,9 @@ msgid "AICatalog|The agent could not be updated. Try again."
 msgstr ""
 
 msgid "AICatalog|The flow could not be added. Try again."
+msgstr ""
+
+msgid "AICatalog|The flow could not be enabled. Try again. %{error}"
 msgstr ""
 
 msgid "AICatalog|The flow could not be updated. Try again."
@@ -72506,6 +72538,12 @@ msgstr ""
 msgid "WorkItem|All activity"
 msgstr ""
 
+msgid "WorkItem|An error occurred while exporting issues."
+msgstr ""
+
+msgid "WorkItem|An error occurred while exporting work items."
+msgstr ""
+
 msgid "WorkItem|An error occurred while getting work item counts."
 msgstr ""
 
@@ -72791,6 +72829,15 @@ msgstr ""
 msgid "WorkItem|Existing task"
 msgstr ""
 
+msgid "WorkItem|Export as CSV"
+msgstr ""
+
+msgid "WorkItem|Export issues"
+msgstr ""
+
+msgid "WorkItem|Export work items"
+msgstr ""
+
 msgid "WorkItem|Failed to archive custom field %{fieldName}."
 msgstr ""
 
@@ -72840,6 +72887,9 @@ msgid "WorkItem|History only"
 msgstr ""
 
 msgid "WorkItem|How do I use custom fields?"
+msgstr ""
+
+msgid "WorkItem|Import from Jira"
 msgstr ""
 
 msgid "WorkItem|In progress"
@@ -73357,6 +73407,9 @@ msgid "WorkItem|Text"
 msgstr ""
 
 msgid "WorkItem|The %{workItemType} was closed automatically when a branch was merged."
+msgstr ""
+
+msgid "WorkItem|The CSV export will be created in the background. Once finished, it will be sent to %{email} in an attachment."
 msgstr ""
 
 msgid "WorkItem|The current key result"
@@ -75784,6 +75837,9 @@ msgid "ciReport|Download the patch to apply it manually"
 msgstr ""
 
 msgid "ciReport|Dynamic Application Security Testing (DAST)"
+msgstr ""
+
+msgid "ciReport|Error while fetching enabled scans. Please try again later."
 msgstr ""
 
 msgid "ciReport|Explain vulnerability"
