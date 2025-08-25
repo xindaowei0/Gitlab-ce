@@ -1,7 +1,6 @@
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
 import VueRouter from 'vue-router';
-import { GlKeysetPagination } from '@gitlab/ui';
 import adminProjectsGraphQlResponse from 'test_fixtures/graphql/admin/projects.query.graphql.json';
 import { shallowMountExtended, mountExtended } from 'helpers/vue_test_utils_helper';
 import TabsWithList from '~/groups_projects/components/tabs_with_list.vue';
@@ -13,7 +12,15 @@ import {
   FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL,
   FILTERED_SEARCH_TOKEN_VISIBILITY_LEVEL,
   FILTERED_SEARCH_TOKEN_NAMESPACE,
+  PAGINATION_TYPE_KEYSET,
 } from '~/groups_projects/constants';
+import {
+  SORT_OPTIONS,
+  SORT_OPTION_UPDATED,
+  SORT_OPTION_CREATED,
+  FILTERED_SEARCH_TERM_KEY,
+  FILTERED_SEARCH_NAMESPACE,
+} from '~/projects/filtered_search_and_sort/constants';
 import { RECENT_SEARCHES_STORAGE_KEY_PROJECTS } from '~/filtered_search/recent_searches_storage_keys';
 import {
   TIMESTAMP_TYPE_CREATED_AT,
@@ -22,12 +29,7 @@ import {
 import projectCountsQuery from '~/admin/projects/index/graphql/queries/project_counts.query.graphql';
 import {
   ADMIN_PROJECTS_TABS,
-  SORT_OPTIONS,
-  SORT_OPTION_UPDATED,
-  SORT_OPTION_CREATED,
   FIRST_TAB_ROUTE_NAMES,
-  FILTERED_SEARCH_TERM_KEY,
-  FILTERED_SEARCH_NAMESPACE,
   ADMIN_PROJECTS_ROUTE_NAME,
 } from '~/admin/projects/index/constants';
 import adminProjectsQuery from '~/admin/projects/index/graphql/queries/projects.query.graphql';
@@ -95,6 +97,7 @@ describe('AdminProjectsApp', () => {
       programmingLanguages: defaultPropsData.programmingLanguages,
       tabCountsQuery: projectCountsQuery,
       tabCountsQueryErrorMessage: 'An error occurred loading the project counts.',
+      paginationType: PAGINATION_TYPE_KEYSET,
     });
   });
 
@@ -118,32 +121,5 @@ describe('AdminProjectsApp', () => {
     expect(
       wrapper.findByRole('link', { name: expectedProject.nameWithNamespace }).attributes('href'),
     ).toBe(`/gitlab/admin/projects/${expectedProject.fullPath}`);
-  });
-
-  it('uses keyset pagination', async () => {
-    await createComponent({
-      mountFn: mountExtended,
-      handlers: [
-        [
-          adminProjectsQuery,
-          jest.fn().mockResolvedValue({
-            data: {
-              projects: {
-                ...adminProjectsGraphQlResponse.data.projects,
-                nodes: adminProjectsGraphQlResponse.data.projects.nodes,
-                pageInfo: {
-                  ...adminProjectsGraphQlResponse.data.projects.pageInfo,
-                  hasNextPage: true,
-                },
-              },
-            },
-          }),
-        ],
-      ],
-    });
-
-    await waitForPromises();
-
-    expect(wrapper.findComponent(GlKeysetPagination).exists()).toBe(true);
   });
 });

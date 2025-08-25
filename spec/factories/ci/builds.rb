@@ -387,7 +387,6 @@ FactoryBot.define do
     trait :report_results do
       after(:build) do |build|
         build.report_results << build(:ci_build_report_result)
-        build.job_artifacts << build(:ci_job_artifact, :junit, job: build)
       end
     end
 
@@ -473,7 +472,7 @@ FactoryBot.define do
       artifacts_expire_at { 1.minute.ago }
     end
 
-    trait :with_archive_artifact do
+    trait :with_artifacts_paths do
       options do
         {
           artifacts: {
@@ -484,10 +483,6 @@ FactoryBot.define do
             expire_in: '7d'
           }
         }
-      end
-
-      after(:build) do |build|
-        build.job_artifacts << build(:ci_job_artifact, :archive, job: build)
       end
     end
 
@@ -599,14 +594,6 @@ FactoryBot.define do
       options do
         {
           artifacts: { reports: { dependency_scanning: 'gl-dependency-scanning-report.json' } }
-        }
-      end
-    end
-
-    trait :sbom_dependency_scanning do
-      options do
-        {
-          artifacts: { reports: { cyclonedx: 'gl-sbom-report.cdx.json' } }
         }
       end
     end

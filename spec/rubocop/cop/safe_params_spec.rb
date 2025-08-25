@@ -5,29 +5,29 @@ require_relative '../../../rubocop/cop/safe_params'
 
 RSpec.describe RuboCop::Cop::SafeParams do
   it 'flags the params as an argument of url_for' do
-    expect_offense(<<~RUBY)
+    expect_offense(<<~SOURCE)
       url_for(params)
       ^^^^^^^^^^^^^^^ Use `safe_params` instead of `params` in url_for.
-    RUBY
+    SOURCE
   end
 
   it 'flags the merged params as an argument of url_for' do
-    expect_offense(<<~RUBY)
+    expect_offense(<<~SOURCE)
       url_for(params.merge(additional_params))
       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Use `safe_params` instead of `params` in url_for.
-    RUBY
+    SOURCE
   end
 
   it 'flags the merged params arg as an argument of url_for' do
-    expect_offense(<<~RUBY)
+    expect_offense(<<~SOURCE)
       url_for(something.merge(additional).merge(params))
       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Use `safe_params` instead of `params` in url_for.
-    RUBY
+    SOURCE
   end
 
   it 'does not flag other argument of url_for' do
-    expect_no_offenses(<<~RUBY)
+    expect_no_offenses(<<~SOURCE)
       url_for(something)
-    RUBY
+    SOURCE
   end
 end

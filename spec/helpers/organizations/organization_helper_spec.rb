@@ -70,9 +70,9 @@ RSpec.describe Organizations::OrganizationHelper, feature_category: :organizatio
       end
     end
 
-    context 'when organization_switching feature flag is disabled' do
+    context 'when allow_organization_creation feature flag is disabled' do
       before do
-        stub_feature_flags(organization_switching: false)
+        stub_feature_flags(allow_organization_creation: false)
       end
 
       it 'returns false for can_create_organization' do
@@ -221,9 +221,22 @@ RSpec.describe Organizations::OrganizationHelper, feature_category: :organizatio
     it 'returns expected json' do
       expect(Gitlab::Json.parse(helper.organization_new_app_data)).to eq(
         {
-          'organizations_path' => '/o',
+          'organizations_path' => '/-/organizations',
           'root_url' => 'http://test.host/',
           'preview_markdown_path' => '/-/organizations/preview_markdown'
+        }
+      )
+    end
+  end
+
+  describe '#home_organization_setting_app_data' do
+    it 'returns expected json' do
+      current_user = build_stubbed(:user)
+      allow(helper).to receive(:current_user).and_return(current_user)
+
+      expect(Gitlab::Json.parse(helper.home_organization_setting_app_data)).to eq(
+        {
+          'initial_selection' => current_user.user_preference.home_organization_id
         }
       )
     end
@@ -242,7 +255,7 @@ RSpec.describe Organizations::OrganizationHelper, feature_category: :organizatio
             'avatar' => 'avatar.jpg',
             'visibility_level' => organization.visibility_level
           },
-          'organizations_path' => '/o',
+          'organizations_path' => '/-/organizations',
           'root_url' => 'http://test.host/',
           'preview_markdown_path' => '/-/organizations/preview_markdown'
         }

@@ -2,7 +2,7 @@
 
 module Gitlab
   module Ssh
-    class Commit < Gitlab::Repositories::BaseSignedCommit
+    class Commit < Gitlab::SignedCommit
       private
 
       def signature_class

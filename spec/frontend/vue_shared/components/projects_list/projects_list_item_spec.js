@@ -1,18 +1,20 @@
 import { nextTick } from 'vue';
 import { GlAvatarLabeled, GlIcon, GlTooltip } from '@gitlab/ui';
+import projects from 'test_fixtures/api/users/projects/get.json';
 import { stubComponent } from 'helpers/stub_component';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
-import ListItemDescription from '~/vue_shared/components/resource_lists/list_item_description.vue';
+import ProjectListItemDescription from '~/vue_shared/components/projects_list/project_list_item_description.vue';
 import ProjectListItemActions from '~/vue_shared/components/projects_list/project_list_item_actions.vue';
-import ListItemInactiveBadge from '~/vue_shared/components/resource_lists/list_item_inactive_badge.vue';
+import ProjectListItemInactiveBadge from '~/vue_shared/components/projects_list/project_list_item_inactive_badge.vue';
 import ProjectsListItem from '~/vue_shared/components/projects_list/projects_list_item.vue';
 import ProjectListItemDelayedDeletionModalFooter from '~/vue_shared/components/projects_list/project_list_item_delayed_deletion_modal_footer.vue';
-import { ACTION_DELETE, ACTION_EDIT } from '~/vue_shared/components/list_actions/constants';
+import { ACTION_EDIT, ACTION_DELETE } from '~/vue_shared/components/list_actions/constants';
+import { convertObjectPropsToCamelCase } from '~/lib/utils/common_utils';
 import waitForPromises from 'helpers/wait_for_promises';
 import {
-  PROJECT_VISIBILITY_TYPE,
-  VISIBILITY_LEVEL_PRIVATE_STRING,
   VISIBILITY_TYPE_ICON,
+  VISIBILITY_LEVEL_PRIVATE_STRING,
+  PROJECT_VISIBILITY_TYPE,
 } from '~/visibility_level/constants';
 import { ACCESS_LEVEL_LABELS, ACCESS_LEVEL_NO_ACCESS_INTEGER } from '~/access_level/constants';
 import { FEATURABLE_DISABLED, FEATURABLE_ENABLED } from '~/featurable/constants';
@@ -24,14 +26,13 @@ import {
   TIMESTAMP_TYPE_UPDATED_AT,
 } from '~/vue_shared/components/resource_lists/constants';
 import {
-  deleteParams,
   renderDeleteSuccessToast,
+  deleteParams,
 } from '~/vue_shared/components/projects_list/utils';
 import { deleteProject } from '~/api/projects_api';
 import { createAlert } from '~/alert';
 import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
 import ListItem from '~/vue_shared/components/resource_lists/list_item.vue';
-import { projects } from './mock_data';
 
 const MOCK_DELETE_PARAMS = {
   testParam: true,
@@ -48,7 +49,18 @@ jest.mock('~/api/projects_api');
 describe('ProjectsListItem', () => {
   let wrapper;
 
-  const [project] = projects;
+  const [{ permissions, ...mockProject }] = convertObjectPropsToCamelCase(projects, { deep: true });
+
+  const project = {
+    ...mockProject,
+    accessLevel: {
+      integerValue: permissions.projectAccess.accessLevel,
+    },
+    avatarUrl: 'avatar.jpg',
+    avatarLabel: mockProject.nameWithNamespace,
+    isForked: false,
+    relativeWebUrl: `/${mockProject.fullPath}`,
+  };
 
   const defaultPropsData = {
     project,
@@ -69,10 +81,9 @@ describe('ProjectsListItem', () => {
   const findVisibilityIcon = () => findAvatarLabeled().findComponent(GlIcon);
   const findListActions = () => wrapper.findComponent(ProjectListItemActions);
   const findAccessLevelBadge = () => wrapper.findByTestId('user-access-role');
-  const findStorageSizeBadge = () => wrapper.findByTestId('storage-size');
   const findCiCatalogBadge = () => wrapper.findByTestId('ci-catalog-badge');
-  const findProjectDescription = () => wrapper.findComponent(ListItemDescription);
-  const findInactiveBadge = () => wrapper.findComponent(ListItemInactiveBadge);
+  const findProjectDescription = () => wrapper.findComponent(ProjectListItemDescription);
+  const findInactiveBadge = () => wrapper.findComponent(ProjectListItemInactiveBadge);
   const findTimeAgoTooltip = () => wrapper.findComponent(TimeAgoTooltip);
   const findTopicBadges = () => wrapper.findComponent(TopicBadges);
   const findDeleteModal = () => wrapper.findComponent(DeleteModal);
@@ -111,7 +122,7 @@ describe('ProjectsListItem', () => {
     expect(avatarLabeled.attributes()).toMatchObject({
       'entity-id': project.id.toString(),
       'entity-name': project.nameWithNamespace,
-      src: project.avatarUrl,
+      src: defaultPropsData.project.avatarUrl,
       shape: 'rect',
     });
   });
@@ -179,46 +190,6 @@ describe('ProjectsListItem', () => {
 
     it('does not render access level badge', () => {
       expect(findAccessLevelBadge().exists()).toBe(false);
-    });
-  });
-
-  describe('when project does not have statistics key', () => {
-    beforeEach(createComponent);
-
-    it('does not render storage size badge', () => {
-      expect(findStorageSizeBadge().exists()).toBe(false);
-    });
-  });
-
-  describe('when project has statistics key', () => {
-    it('renders storage size in human size', () => {
-      createComponent({
-        propsData: { project: { ...project, statistics: { storageSize: 3072 } } },
-      });
-
-      expect(findStorageSizeBadge().text()).toBe('3.0 KiB');
-    });
-
-    describe('when storage size is null', () => {
-      beforeEach(() => {
-        createComponent({
-          propsData: { project: { ...project, statistics: { storageSize: null } } },
-        });
-      });
-
-      it('renders 0 B', () => {
-        expect(findStorageSizeBadge().text()).toBe('0 B');
-      });
-    });
-
-    describe('when statistics is null', () => {
-      it('renders Unknown', () => {
-        createComponent({
-          propsData: { project: { ...project, statistics: null } },
-        });
-
-        expect(findStorageSizeBadge().text()).toBe('Unknown');
-      });
     });
   });
 
@@ -446,20 +417,15 @@ describe('ProjectsListItem', () => {
   });
 
   describe('project with topics', () => {
-    beforeEach(() => {
-      createComponent({
-        propsData: {
-          project: { ...project, topics: ['javascript'] },
-        },
-      });
-    });
-
     it('renders topic badges component', () => {
+      createComponent();
+
       expect(findTopicBadges().exists()).toBe(true);
     });
 
     describe('when topic badges component emits click event', () => {
       beforeEach(() => {
+        createComponent();
         findTopicBadges().vm.$emit('click');
       });
 
