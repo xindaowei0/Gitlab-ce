@@ -405,8 +405,43 @@ RSpec.describe BlobHelper, feature_category: :source_code_management do
       allow(helper).to receive_messages(selected_branch: ref, current_user: user)
     end
 
+    context 'when there is no ignore revs file' do
+      let(:repo_double) { instance_double(Repository, ignore_revs_file_blob: nil) }
+
+      before do
+        allow(project).to receive(:repository).and_return(repo_double)
+      end
+
+      it 'includes has_revs_file as false' do
+        assign(:ref, ref)
+
+        expect(helper.vue_blob_app_data(project, blob, ref)).to include(
+          has_revs_file: 'false'
+        )
+      end
+    end
+
+    context 'when there is an ignore revs file' do
+      let(:ignore_revs_blob) { fake_blob(path: '.git-blame-ignore-revs') }
+      let(:repo_double) { instance_double(Repository, ignore_revs_file_blob: ignore_revs_blob) }
+
+      before do
+        allow(project).to receive(:repository).and_return(repo_double)
+      end
+
+      it 'includes has_revs_file as true' do
+        assign(:ref, ref)
+
+        expect(helper.vue_blob_app_data(project, blob, ref)).to include(
+          has_revs_file: 'true'
+        )
+      end
+    end
+
     it 'returns data related to blob app' do
       assign(:ref, ref)
+      repo_double = instance_double(Repository, ignore_revs_file_blob: nil)
+      allow(project).to receive(:repository).and_return(repo_double)
 
       expect(helper.vue_blob_app_data(project, blob, ref)).to include({
         blob_path: blob.path,
@@ -417,16 +452,19 @@ RSpec.describe BlobHelper, feature_category: :source_code_management do
         original_branch: ref,
         escaped_ref: ActionDispatch::Journey::Router::Utils.escape_path(ref),
         can_download_code: 'false',
-        full_name: project.name_with_namespace
+        full_name: project.name_with_namespace,
+        has_revs_file: 'false'
       })
     end
 
     context 'when a user can download code' do
       let_it_be(:user) { build_stubbed(:user) }
+      let(:repo_double) { instance_double(Repository, ignore_revs_file_blob: nil) }
 
       before do
         allow(Ability).to receive(:allowed?).and_call_original
         allow(Ability).to receive(:allowed?).with(user, :download_code, project).and_return(true)
+        allow(project).to receive(:repository).and_return(repo_double)
       end
 
       it 'returns true for `can_download_code` value' do
