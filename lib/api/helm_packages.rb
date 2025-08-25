@@ -21,9 +21,6 @@ module API
     content_type :yaml, 'text/yaml'
 
     formatter :yaml, ->(object, _) do
-      # Handle cases where present_carrierwave_file! returns a string as the response body
-      return object if object.is_a?(String)
-
       yaml_content = object.serializable_hash.stringify_keys.to_yaml
 
       yaml_content.gsub(Gitlab::Regex.helm_index_app_version_quote_regex, '\1"\2"')
@@ -155,7 +152,7 @@ module API
 
           package = ::Packages::CreateTemporaryPackageService.new(
             authorized_user_project, current_user, declared_params.merge(build: current_authenticated_job)
-          ).execute(:helm, ::Packages::Helm::Package, name: ::Packages::Helm::TEMPORARY_PACKAGE_NAME)
+          ).execute(:helm, name: ::Packages::Helm::TEMPORARY_PACKAGE_NAME)
 
           chart_params = {
             file: params[:chart],

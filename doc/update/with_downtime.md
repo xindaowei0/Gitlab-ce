@@ -1,6 +1,6 @@
 ---
 stage: GitLab Delivery
-group: Operate
+group: Self Managed
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Upgrade a multi-node instance with downtime
 ---
@@ -12,7 +12,7 @@ title: Upgrade a multi-node instance with downtime
 
 {{< /details >}}
 
-The process to upgrade a multi-node instance with downtime is:
+At a high level, the process is:
 
 1. Shut down the GitLab application.
 1. Upgrade your Consul servers.
@@ -21,8 +21,6 @@ The process to upgrade a multi-node instance with downtime is:
    - If you use PostgreSQL or Redis from your cloud platform and upgrades are required,
      substitute the instructions for the Linux package with your cloud provider's instructions.
 1. Upgrade the GitLab application (Sidekiq, Puma) and start the application up.
-
-Before you begin an upgrade with downtime, [consider your downtime options](downtime_options.md).
 
 ## Stop writes to the database
 

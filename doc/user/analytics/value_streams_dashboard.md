@@ -410,7 +410,7 @@ panels:
       filters:
         projectTopics:
           - ruby
-          - javascript
+          - javasript
     gridAttributes:
       yPos: 26
       xPos: 1
