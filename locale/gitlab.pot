@@ -21825,6 +21825,9 @@ msgstr ""
 msgid "Default role"
 msgstr ""
 
+msgid "Default statuses"
+msgstr ""
+
 msgid "Default timeout"
 msgstr ""
 
@@ -38161,6 +38164,9 @@ msgstr[1] ""
 msgid "Lifecycle can only have a maximum of %{limit} statuses."
 msgstr ""
 
+msgid "Lifecycle name"
+msgstr ""
+
 msgid "Limit display of time tracking units to hours."
 msgstr ""
 
@@ -53110,6 +53116,9 @@ msgid "Remove labels"
 msgstr ""
 
 msgid "Remove license"
+msgstr ""
+
+msgid "Remove lifecycle"
 msgstr ""
 
 msgid "Remove limit"
