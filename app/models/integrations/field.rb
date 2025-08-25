@@ -55,11 +55,11 @@ module Integrations
     end
 
     BOOLEAN_ATTRIBUTES.each do |name|
-      define_method("#{name}?") { !!self[name] }
+      define_method(:"#{name}?") { !!self[name] }
     end
 
     TYPES.each do |type|
-      define_method("#{type}?") { self[:type] == type }
+      define_method(:"#{type}?") { self[:type] == type }
     end
 
     def api_type

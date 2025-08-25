@@ -12,7 +12,7 @@ module FileStoreMounter
 
       mount_uploader(file_field, uploader)
 
-      define_method("update_#{file_field}_store") do
+      define_method(:"update_#{file_field}_store") do
         # The file.object_store is set during `uploader.store!` and `uploader.migrate!`
         file_field_object_store = public_send(file_field).object_store # rubocop:disable GitlabSecurity/PublicSend
         return if self["#{file_field}_store"] == file_field_object_store # update only if necessary
@@ -20,9 +20,9 @@ module FileStoreMounter
         update_column("#{file_field}_store", file_field_object_store)
       end
 
-      define_method("store_#{file_field}_now!") do
-        public_send("store_#{file_field}!") # rubocop:disable GitlabSecurity/PublicSend
-        public_send("update_#{file_field}_store") # rubocop:disable GitlabSecurity/PublicSend
+      define_method(:"store_#{file_field}_now!") do
+        public_send(:"store_#{file_field}!") # rubocop:disable GitlabSecurity/PublicSend
+        public_send(:"update_#{file_field}_store") # rubocop:disable GitlabSecurity/PublicSend
       end
 
       if skip_store_file

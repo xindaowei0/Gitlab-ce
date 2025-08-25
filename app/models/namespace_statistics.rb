@@ -21,7 +21,7 @@ class NamespaceStatistics < ApplicationRecord # rubocop:disable Gitlab/Namespace
 
     self.class.columns_to_refresh.each do |column|
       if only.empty? || only.include?(column)
-        public_send("update_#{column}") # rubocop:disable GitlabSecurity/PublicSend
+        public_send(:"update_#{column}") # rubocop:disable GitlabSecurity/PublicSend
       end
     end
 

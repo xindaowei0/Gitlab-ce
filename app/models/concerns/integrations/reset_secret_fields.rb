@@ -19,15 +19,15 @@ module Integrations
 
     def reset_secret_fields?
       exposing_secrets_fields.any? do |field|
-        public_send("#{field}_changed?") # rubocop:disable GitlabSecurity/PublicSend
+        public_send(:"#{field}_changed?") # rubocop:disable GitlabSecurity/PublicSend
       end
     end
 
     def reset_secret_fields!
       secret_fields.each do |field|
-        next if public_send("#{field}_touched?") # rubocop:disable GitlabSecurity/PublicSend
+        next if public_send(:"#{field}_touched?") # rubocop:disable GitlabSecurity/PublicSend
 
-        public_send("#{field}=", nil) # rubocop:disable GitlabSecurity/PublicSend
+        public_send(:"#{field}=", nil) # rubocop:disable GitlabSecurity/PublicSend
 
         # NOTE: Some of our specs also write to properties in addition to data fields,
         # in order to test backwards compatibility. So in those cases we also need to

@@ -35,7 +35,7 @@ module Sanitizable
           attrs.each do |attr|
             input = public_send(attr) # rubocop: disable GitlabSecurity/PublicSend
 
-            public_send("#{attr}=", self.class.sanitize(input)) # rubocop: disable GitlabSecurity/PublicSend
+            public_send(:"#{attr}=", self.class.sanitize(input)) # rubocop: disable GitlabSecurity/PublicSend
           end
         end
 

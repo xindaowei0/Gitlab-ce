@@ -8,6 +8,6 @@ module SignatureType
   end
 
   TYPES.each do |type|
-    define_method("#{type}?") { self.type == type }
+    define_method(:"#{type}?") { self.type == type }
   end
 end
