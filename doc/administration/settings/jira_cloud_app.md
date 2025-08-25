@@ -1,6 +1,6 @@
 ---
-stage: Plan
-group: Project Management
+stage: Foundations
+group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: GitLab for Jira Cloud app administration
 ---
@@ -389,7 +389,7 @@ that cannot be accessed directly from the internet, keep the following in mind:
 
 This server block is an example of how to configure a reverse proxy for GitLab that works with Jira Cloud:
 
-```nginx
+```json
 server {
   listen *:80;
   server_name gitlab.mycompany.com;

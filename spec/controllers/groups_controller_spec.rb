@@ -112,7 +112,7 @@ RSpec.describe GroupsController, :with_current_organization, factory_default: :k
 
       let_it_be(:subgroup) { create(:group, :private, parent: group) }
       let(:ancestor_notice_regex) do
-        /This group will be deleted on .* because its parent group is scheduled for deletion\./
+        /The parent group of this group is pending deletion, so this group will also be deleted on .*./
       end
 
       subject(:get_show) { get :show, params: { id: subgroup.to_param } }
@@ -565,7 +565,7 @@ RSpec.describe GroupsController, :with_current_organization, factory_default: :k
 
       context 'success' do
         it 'marks the group for delayed deletion' do
-          expect { subject }.to change { group.reload.self_deletion_scheduled? }.from(false).to(true)
+          expect { subject }.to change { group.reload.marked_for_deletion? }.from(false).to(true)
         end
 
         it 'does not immediately delete the group' do
@@ -578,7 +578,7 @@ RSpec.describe GroupsController, :with_current_organization, factory_default: :k
           it 'redirects to group path' do
             subject
 
-            expect(response).to redirect_to(group_path(group.reload))
+            expect(response).to redirect_to(group_path(group))
           end
         end
 
@@ -590,7 +590,7 @@ RSpec.describe GroupsController, :with_current_organization, factory_default: :k
 
             expect(json_response['message'])
             .to eq(
-              "'#{group.reload.name}' has been scheduled for deletion and will be deleted on " \
+              "'#{group.name}' has been scheduled for deletion and will be deleted on " \
                 "#{permanent_deletion_date_formatted(group)}.")
           end
         end
@@ -598,11 +598,11 @@ RSpec.describe GroupsController, :with_current_organization, factory_default: :k
 
       context 'failure' do
         before do
-          allow(::Groups::MarkForDeletionService).to receive_message_chain(:new, :execute).and_return(ServiceResponse.error(message: 'error'))
+          allow(::Groups::MarkForDeletionService).to receive_message_chain(:new, :execute).and_return({ status: :error, message: 'error' })
         end
 
         it 'does not mark the group for deletion' do
-          expect { subject }.not_to change { group.reload.self_deletion_scheduled? }.from(false)
+          expect { subject }.not_to change { group.reload.marked_for_deletion? }.from(false)
         end
 
         context 'for a html request' do
@@ -656,21 +656,26 @@ RSpec.describe GroupsController, :with_current_organization, factory_default: :k
             end
           end
         end
-      end
 
-      context 'when group ancestor is marked for deletion' do
-        let(:nested_group) { create(:group, :nested, parent: group) }
+        context 'when permanently_remove param is not set' do
+          context 'for a html request' do
+            it 'redirects to edit path with error' do
+              subject
 
-        before do
-          create(:group_deletion_schedule, group: group, marked_for_deletion_on: Date.current)
-        end
+              expect(response).to redirect_to(edit_group_path(group))
+              expect(flash[:alert]).to include "Group has been already marked for deletion"
+            end
+          end
 
-        subject { delete :destroy, format: format, params: { id: nested_group.to_param, **params } }
+          context 'for a json request' do
+            let(:format) { :json }
 
-        it 'returns 404' do
-          subject
+            it 'returns json with message' do
+              subject
 
-          expect(response).to have_gitlab_http_status(:not_found)
+              expect(json_response['message']).to eq("Group has been already marked for deletion")
+            end
+          end
         end
       end
     end
@@ -705,7 +710,7 @@ RSpec.describe GroupsController, :with_current_organization, factory_default: :k
 
       context 'when the restore succeeds' do
         it 'restores the group' do
-          expect { subject }.to change { group.reload.self_deletion_scheduled? }.from(true).to(false)
+          expect { subject }.to change { group.reload.marked_for_deletion? }.from(true).to(false)
         end
 
         it 'renders success notice upon restoring' do
@@ -718,11 +723,11 @@ RSpec.describe GroupsController, :with_current_organization, factory_default: :k
 
       context 'when the restore fails' do
         before do
-          allow(::Groups::RestoreService).to receive_message_chain(:new, :execute).and_return(ServiceResponse.error(message: 'error'))
+          allow(::Groups::RestoreService).to receive_message_chain(:new, :execute).and_return({ status: :error, message: 'error' })
         end
 
         it 'does not restore the group' do
-          expect { subject }.not_to change { group.reload.self_deletion_scheduled? }.from(true)
+          expect { subject }.not_to change { group.reload.marked_for_deletion? }.from(true)
         end
 
         it 'redirects to group edit page' do

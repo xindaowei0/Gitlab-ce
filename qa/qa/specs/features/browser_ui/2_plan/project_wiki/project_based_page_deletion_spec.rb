@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Plan', feature_category: :wiki do
-    describe 'Testing project wiki' do
+  RSpec.describe 'Plan' do
+    describe 'Testing project wiki', product_group: :knowledge do
       let(:initial_wiki) { create(:project_wiki_page) }
       let(:new_wiki_page_with_spaces_in_the_path) { "a wiki page with spaces in the path" }
       let(:new_wiki_page_with_spaces_in_the_path_content) { "content for the wiki page with spaces in the path" }
@@ -12,9 +12,7 @@ module QA
         Flow::Login.sign_in
       end
 
-      it(
-        'can delete a page',
-        testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347815') do
+      it 'can delete a page', testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347815' do
         initial_wiki.visit!
 
         Page::Project::Wiki::Show.perform(&:click_edit)
@@ -25,9 +23,8 @@ module QA
         end
       end
 
-      it(
-        'can delete a page with spaces in the path',
-        testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/442389') do
+      it 'can delete a page with spaces in the path',
+        testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/442389' do
         Resource::Repository::WikiPush.fabricate! do |push|
           push.file_name = "#{new_wiki_page_with_spaces_in_the_path}.md"
           push.file_content = new_wiki_page_with_spaces_in_the_path_content

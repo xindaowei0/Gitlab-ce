@@ -35,11 +35,6 @@ RSpec.describe WorkItem, feature_category: :portfolio_management do
         .class_name('::WorkItems::ParentLink')
         .with_foreign_key('work_item_parent_id')
     end
-
-    it 'has one `work_item_transition`' do
-      is_expected.to have_one(:work_item_transition)
-        .class_name('::WorkItems::Transition')
-    end
   end
 
   describe '.work_item_children_by_relative_position' do
@@ -249,7 +244,6 @@ RSpec.describe WorkItem, feature_category: :portfolio_management do
         instance_of(WorkItems::Widgets::Hierarchy),
         instance_of(WorkItems::Widgets::Labels),
         instance_of(WorkItems::Widgets::LinkedItems),
-        instance_of(WorkItems::Widgets::LinkedResources),
         instance_of(WorkItems::Widgets::Milestone),
         instance_of(WorkItems::Widgets::Notes),
         instance_of(WorkItems::Widgets::Notifications),
@@ -299,7 +293,6 @@ RSpec.describe WorkItem, feature_category: :portfolio_management do
             instance_of(WorkItems::Widgets::Hierarchy),
             instance_of(WorkItems::Widgets::Labels),
             instance_of(WorkItems::Widgets::LinkedItems),
-            instance_of(WorkItems::Widgets::LinkedResources),
             instance_of(WorkItems::Widgets::Notes),
             instance_of(WorkItems::Widgets::Notifications),
             instance_of(WorkItems::Widgets::Participants),

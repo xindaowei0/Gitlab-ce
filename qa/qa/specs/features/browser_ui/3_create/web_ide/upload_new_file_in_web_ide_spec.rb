@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Create', feature_category: :web_ide do
+  RSpec.describe 'Create', product_group: :remote_development, feature_category: :web_ide do
     describe 'Upload a file in Web IDE' do
       include_context "Web IDE test prep"
       let(:file_path) { File.absolute_path(File.join('qa', 'fixtures', 'web_ide', file_name)) }
@@ -32,7 +32,7 @@ module QA
             Support::Waiter.wait_until { ide.has_pending_changes? }
             ide.commit_and_push_to_new_branch(file_name)
 
-            expect(ide).to have_message(Page::Project::WebIDE::VSCode::COMMIT_SUCCESS_MESSAGE)
+            expect(ide).to have_message('Success! Your changes have been committed.')
 
             ide.create_merge_request
           end

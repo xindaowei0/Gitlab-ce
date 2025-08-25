@@ -26,13 +26,11 @@ export default {
     },
     plainDiffPath: {
       type: String,
-      default: undefined,
-      required: false,
+      required: true,
     },
     emailPatchPath: {
       type: String,
-      default: undefined,
-      required: false,
+      required: true,
     },
   },
   computed: {
@@ -55,10 +53,10 @@ export default {
       </template>
     </gl-sprintf>
     <template #actions>
-      <gl-button v-if="plainDiffPath" :href="plainDiffPath" class="gl-alert-action gl-mr-3">
+      <gl-button :href="plainDiffPath" class="gl-alert-action gl-mr-3">
         {{ $options.i18n.plainDiff }}
       </gl-button>
-      <gl-button v-if="emailPatchPath" :href="emailPatchPath" class="gl-alert-action">
+      <gl-button :href="emailPatchPath" class="gl-alert-action">
         {{ $options.i18n.emailPatch }}
       </gl-button>
     </template>

@@ -4,6 +4,8 @@ module Ci
   # The purpose of this class is to store Build related data that can be disposed.
   # Data that should be persisted forever, should be stored with Ci::Build model.
   class BuildMetadata < Ci::ApplicationRecord
+    BuildTimeout = Struct.new(:value, :source)
+
     include Ci::Partitionable
     include Presentable
     include ChronicDurationAttribute
@@ -11,6 +13,8 @@ module Ci
 
     self.table_name = 'p_ci_builds_metadata'
     self.primary_key = 'id'
+
+    ignore_column :runtime_runner_features, remove_with: '18.1', remove_after: '2025-05-22'
 
     query_constraints :id, :partition_id
     partitionable scope: :build, partitioned: true
@@ -27,7 +31,6 @@ module Ci
     validates :build, presence: true
     validates :id_tokens, json_schema: { filename: 'build_metadata_id_tokens' }
     validates :secrets, json_schema: { filename: 'build_metadata_secrets' }
-    validate :validate_config_options_schema
 
     attribute :config_options, ::Gitlab::Database::Type::SymbolizedJsonb.new
     attribute :config_variables, ::Gitlab::Database::Type::SymbolizedJsonb.new
@@ -40,6 +43,7 @@ module Ci
     end
 
     scope :with_interruptible, -> { where(interruptible: true) }
+    scope :with_exposed_artifacts, -> { where(has_exposed_artifacts: true) }
 
     enum :timeout_source, {
       unknown_timeout_source: 1,
@@ -49,7 +53,8 @@ module Ci
     }
 
     def update_timeout_state
-      timeout = ::Ci::Builds::TimeoutCalculator.new(build).applicable_timeout
+      timeout = timeout_with_highest_precedence
+
       return unless timeout
 
       update(timeout: timeout.value, timeout_source: timeout.source)
@@ -67,31 +72,36 @@ module Ci
       self.project_id ||= build.project_id
     end
 
-    def ci_validate_config_options_enabled?
-      Feature.enabled?(:ci_validate_config_options, project)
+    def timeout_with_highest_precedence
+      [(job_timeout || project_timeout), runner_timeout].compact.min_by(&:value)
     end
 
-    def validate_config_options_schema
-      return unless ci_validate_config_options_enabled?
+    def project_timeout
+      strong_memoize(:project_timeout) do
+        BuildTimeout.new(project&.build_timeout, :project_timeout_source)
+      end
+    end
 
-      validator = JsonSchemaValidator.new({
-        filename: 'build_metadata_config_options',
-        attributes: [:config_options],
-        detail_errors: true
-      })
+    def job_timeout
+      return unless build.options
 
-      validator.validate(self)
-      return if errors[:config_options].empty?
+      strong_memoize(:job_timeout) do
+        if timeout_from_options = build.options[:job_timeout]
+          BuildTimeout.new(timeout_from_options, :job_timeout_source)
+        end
+      end
+    end
 
-      Gitlab::AppJsonLogger.warn(
-        class: self.class.name,
-        message: 'Invalid config_options schema detected',
-        build_metadata_id: id,
-        project_id: project_id,
-        schema_errors: errors[:config_options]
-      )
+    def runner_timeout
+      return unless runner_timeout_set?
 
-      errors.delete(:config_options) if Rails.env.production?
+      strong_memoize(:runner_timeout) do
+        BuildTimeout.new(build.runner.maximum_timeout, :runner_timeout_source)
+      end
+    end
+
+    def runner_timeout_set?
+      build.runner&.maximum_timeout.to_i > 0
     end
   end
 end

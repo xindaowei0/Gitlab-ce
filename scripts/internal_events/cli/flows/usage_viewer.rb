@@ -12,9 +12,9 @@ module InternalEventsCli
       PROPERTY_EXAMPLES = {
         'label' => "'string'",
         'property' => "'string'",
-        'value' => '72'
+        'value' => '72',
+        'custom_key' => 'custom_value'
       }.freeze
-      DEFAULT_PROPERTY_VALUE = "'custom_value'"
 
       attr_reader :cli, :event
 
@@ -133,9 +133,14 @@ module InternalEventsCli
       def rspec_examples
         cli.say format_warning <<~TEXT
           #{divider}
-          #{format_help('# RSPEC')}
+          #{format_help('# RSPEC -- COMPOSABLE MATCHERS (recommended)')}
 
           #{format_warning(rspec_composable_matchers)}
+
+          #{divider}
+          #{format_help('# RSPEC -- SHARED EXAMPLE GROUP')}
+
+          #{format_warning(rspec_tests_example_group)}
 
           #{divider}
         TEXT
@@ -291,7 +296,7 @@ module InternalEventsCli
 
       def format_additional_properties
         additional_properties.map do |property, details|
-          example_value = PROPERTY_EXAMPLES.fetch(property, DEFAULT_PROPERTY_VALUE)
+          example_value = PROPERTY_EXAMPLES[property]
           description = details['description'] || 'TODO'
 
           yield(property, example_value, description)
@@ -301,7 +306,7 @@ module InternalEventsCli
       def rspec_composable_matchers
         identifier_args = identifiers.map do |identifier|
           "    #{identifier}: #{identifier}"
-        end
+        end.join(",\n")
 
         property_args = format_additional_properties do |property, value|
           "  #{property}: #{value}"
@@ -315,10 +320,7 @@ module InternalEventsCli
           TEXT
         end
 
-        args = []
-        args += [*identifier_args] unless identifier_args.empty?
-        args += [*property_args] unless property_args.empty?
-        args = args.join(",\n")
+        args = [*identifier_args, *property_args].compact.join(",\n")
 
         unless args.empty?
           args = <<~TEXT.chomp
@@ -328,27 +330,15 @@ module InternalEventsCli
           TEXT
         end
 
-        non_sum_metrics_list = []
-        sum_metrics_list = []
-        related_metrics.map do |metric|
-          target_array = metric.operator == 'sum(value)' ? sum_metrics_list : non_sum_metrics_list
-          target_array << "    '#{metric.key_path}'"
-        end
+        metrics_list = related_metrics.map do |metric|
+          "    '#{metric.key_path}'"
+        end.join(",\n")
 
-        metrics_list = ""
-        unless non_sum_metrics_list.empty?
-          metrics_list += <<~TEXT.chomp
+        unless metrics_list.empty?
+          metrics_list = <<~TEXT.chomp
             .and increment_usage_metrics(
-            #{non_sum_metrics_list.join(",\n")}
+            #{metrics_list}
               )
-          TEXT
-        end
-
-        unless sum_metrics_list.empty?
-          metrics_list += <<~TEXT.chomp
-            .and increment_usage_metrics(
-            #{sum_metrics_list.join(",\n")}
-              ).by(#{PROPERTY_EXAMPLES.fetch('value')})
           TEXT
         end
 
@@ -356,6 +346,35 @@ module InternalEventsCli
           it "triggers an internal event" do
             expect { subject }.to trigger_internal_events('#{action}')#{args}#{metrics_list}
           end
+        TEXT
+      end
+
+      def rspec_tests_example_group
+        identifier_args = identifiers.map do |identifier|
+          "  let(:#{identifier}) { create(:#{identifier}) }\n"
+        end.join('')
+
+        property_args = format_additional_properties do |property, value|
+          "    #{property}: #{value}"
+        end
+
+        if property_args.any?
+          property_arg = format_prefix '  ', <<~TEXT
+            let(:additional_properties) do
+              {
+            #{property_args.join(",\n")}
+              }
+            end
+          TEXT
+        end
+
+        args = [*identifier_args, *property_arg].join('')
+
+        <<~TEXT.chomp
+          it_behaves_like 'internal event tracking' do
+            let(:event) { '#{action}' }
+            let(:category) { described_class.name }
+          #{args}end
         TEXT
       end
 

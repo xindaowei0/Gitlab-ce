@@ -9,7 +9,12 @@ RSpec.shared_examples 'issuable invite members' do
       visit issuable_path
 
       open_assignees_dropdown
-      click_link 'Invite members'
+
+      page.within '.dropdown-menu-user' do
+        expect(page).to have_link('Invite members')
+
+        click_link 'Invite members'
+      end
 
       page.within invite_modal_selector do
         expect(page).to have_content("You're inviting members to the #{project.name} project")
@@ -24,7 +29,9 @@ RSpec.shared_examples 'issuable invite members' do
 
       open_assignees_dropdown
 
-      expect(page).not_to have_link('Invite members')
+      page.within '.dropdown-menu-user' do
+        expect(page).not_to have_link('Invite members')
+      end
     end
   end
 end

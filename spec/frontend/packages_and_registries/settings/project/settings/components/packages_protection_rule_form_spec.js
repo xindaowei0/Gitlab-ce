@@ -23,7 +23,12 @@ describe('Packages Protection Rule Form', () => {
 
   const defaultProvidedValues = {
     projectPath: 'path',
-    glFeatures: { packagesProtectedPackagesDelete: true },
+    glFeatures: {
+      packagesProtectedPackagesNuget: true,
+      packagesProtectedPackagesDelete: true,
+      packagesProtectedPackagesHelm: true,
+      packagesProtectedPackagesGeneric: true,
+    },
   };
 
   const findPackageNamePatternInput = () =>
@@ -100,6 +105,78 @@ describe('Packages Protection Rule Form', () => {
           'NUGET',
           'PYPI',
         ]);
+      });
+
+      describe('when feature flag packagesProtectedPackagesNuget is disabled', () => {
+        it('contains available options without option "NUGET"', () => {
+          mountComponent({
+            provide: {
+              ...defaultProvidedValues,
+              glFeatures: {
+                ...defaultProvidedValues.glFeatures,
+                packagesProtectedPackagesNuget: false,
+              },
+            },
+          });
+
+          expect(findPackageTypeSelect().exists()).toBe(true);
+          expect(packageTypeSelectOptions()).toEqual([
+            'CONAN',
+            'GENERIC',
+            'HELM',
+            'MAVEN',
+            'NPM',
+            'PYPI',
+          ]);
+        });
+      });
+
+      describe('when feature flag packagesProtectedPackagesHelm is disabled', () => {
+        it('contains available options without option "HELM"', () => {
+          mountComponent({
+            provide: {
+              ...defaultProvidedValues,
+              glFeatures: {
+                ...defaultProvidedValues.glFeatures,
+                packagesProtectedPackagesHelm: false,
+              },
+            },
+          });
+
+          expect(findPackageTypeSelect().exists()).toBe(true);
+          expect(packageTypeSelectOptions()).toEqual([
+            'CONAN',
+            'GENERIC',
+            'MAVEN',
+            'NPM',
+            'NUGET',
+            'PYPI',
+          ]);
+        });
+      });
+
+      describe('when feature flag packagesProtectedPackagesGeneric is disabled', () => {
+        it('contains available options without option "Generic"', () => {
+          mountComponent({
+            provide: {
+              ...defaultProvidedValues,
+              glFeatures: {
+                ...defaultProvidedValues.glFeatures,
+                packagesProtectedPackagesGeneric: false,
+              },
+            },
+          });
+
+          expect(findPackageTypeSelect().exists()).toBe(true);
+          expect(packageTypeSelectOptions()).toEqual([
+            'CONAN',
+            'HELM',
+            'MAVEN',
+            'NPM',
+            'NUGET',
+            'PYPI',
+          ]);
+        });
       });
     });
 

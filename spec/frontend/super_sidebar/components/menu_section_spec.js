@@ -40,7 +40,7 @@ describe('MenuSection component', () => {
         { title: 'Item2', href: '/item2' },
       ],
     });
-    expect(findNavItems()).toHaveLength(2);
+    expect(findNavItems().length).toBe(2);
   });
 
   it('associates button with list with aria-controls', () => {
@@ -152,6 +152,22 @@ describe('MenuSection component', () => {
           expect(findCollapse().props('visible')).toBe(false);
           expect(findFlyout().isVisible()).toBe(true);
         });
+      });
+    });
+  });
+
+  describe('`separated` prop', () => {
+    describe('by default (false)', () => {
+      it('does not render a separator', () => {
+        createWrapper({ title: 'Asdf' });
+        expect(wrapper.find('hr').exists()).toBe(false);
+      });
+    });
+
+    describe('when set to true', () => {
+      it('does render a separator', () => {
+        createWrapper({ title: 'Asdf' }, { separated: true });
+        expect(wrapper.find('hr').exists()).toBe(true);
       });
     });
   });

@@ -2,7 +2,7 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Use push rules to control the content and format of Git commits your repository accepts. Set standards for commit messages, and block secrets or credentials from being added accidentally.
+description: Use push rules to control the content and format of Git commits your repository will accept. Set standards for commit messages, and block secrets or credentials from being added accidentally.
 title: Group push rules API
 ---
 
@@ -30,8 +30,6 @@ Supported attributes:
 | --------- | ---- | -------- | ----------- |
 | `id` | integer/string | yes | The ID of the group or [URL-encoded path of the group](rest/_index.md#namespaced-paths). |
 
-If push rules were never configured for the group, this endpoint returns `404 Not Found` with the message `{"message":"404 Not Found"}`.
-
 Example request:
 
 ```shell
@@ -40,33 +38,27 @@ curl \
   --url "https://gitlab.example.com/api/v4/groups/2/push_rule"
 ```
 
-Example response when push rules are configured with all settings disabled:
+Example response:
 
 ```json
 {
   "id": 1,
   "created_at": "2020-08-17T19:09:19.580Z",
+  "commit_committer_check": true,
+  "commit_committer_name_check": true,
+  "reject_unsigned_commits": false,
+  "reject_non_dco_commits": false,
   "commit_message_regex": "[a-zA-Z]",
   "commit_message_negative_regex": "[x+]",
   "branch_name_regex": "[a-z]",
+  "deny_delete_tag": true,
+  "member_check": true,
+  "prevent_secrets": true,
   "author_email_regex": "^[A-Za-z0-9.]+@gitlab.com$",
   "file_name_regex": "(exe)$",
-  "deny_delete_tag": false,
-  "member_check": false,
-  "prevent_secrets": false,
-  "max_file_size": 0,
-  "commit_committer_check": null,
-  "commit_committer_name_check": false,
-  "reject_unsigned_commits": null,
-  "reject_non_dco_commits": null
+  "max_file_size": 100
 }
 ```
-
-When disabled, some boolean attributes return `null` instead of `false`. For example:
-
-- `commit_committer_check`
-- `reject_unsigned_commits`
-- `reject_non_dco_commits`
 
 ## Add push rules to a group
 

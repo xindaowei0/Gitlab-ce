@@ -76,14 +76,13 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
           'developer_can_initial_push' => false
         },
         default_ci_config_path: nil,
-        default_dark_syntax_highlighting_theme: 2,
         default_group_visibility: Settings.gitlab.default_projects_features['visibility_level'],
         default_project_creation: Settings.gitlab['default_project_creation'],
         default_project_visibility: Settings.gitlab.default_projects_features['visibility_level'],
         default_projects_limit: Settings.gitlab['default_projects_limit'],
         default_snippet_visibility: Settings.gitlab.default_projects_features['visibility_level'],
         default_syntax_highlighting_theme: 1,
-        deletion_adjourned_period: 30,
+        deletion_adjourned_period: 7,
         deny_all_requests_except_allowed: false,
         dependency_proxy_ttl_group_policy_worker_capacity: 2,
         diagramsnet_enabled: true,
@@ -149,7 +148,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
         housekeeping_gc_period: 200,
         housekeeping_incremental_repack_period: 10,
         import_sources: Settings.gitlab['import_sources'],
-        inactive_resource_access_tokens_delete_after_days: 30,
         include_optional_metrics_in_service_ping: Settings.gitlab['usage_ping_enabled'],
         instance_token_prefix: '',
         invitation_flow_enforcement: false,
@@ -192,7 +190,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
         package_registry_cleanup_policies_worker_capacity: 2,
         packages_cleanup_package_file_worker_capacity: 2,
         pages_extra_deployments_default_expiry_seconds: 86400,
-        pages_unique_domain_default_enabled: true,
         password_authentication_enabled_for_git: true,
         password_authentication_enabled_for_web: Settings.gitlab['signin_enabled'],
         personal_access_token_prefix: 'glpat-',
@@ -216,14 +213,12 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
         recaptcha_enabled: false,
         reindexing_minimum_index_size: 1.gigabyte,
         reindexing_minimum_relative_bloat_size: 0.2,
-        relation_export_batch_size: 50,
         remember_me_enabled: true,
         repository_checks_enabled: true,
         repository_storages_weighted: { 'default' => 100 },
         require_admin_approval_after_user_signup: true,
         require_admin_two_factor_authentication: false,
         require_email_verification_on_account_locked: false,
-        delay_user_account_self_deletion: false,
         require_personal_access_token_expiry: true,
         require_two_factor_authentication: false,
         resource_access_token_notify_inherited: false,
@@ -307,6 +302,12 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
     subject { described_class::USERS_UNCONFIRMED_SECONDARY_EMAILS_DELETE_AFTER_DAYS }
 
     it { is_expected.to eq(3) }
+  end
+
+  describe 'INACTIVE_RESOURCE_ACCESS_TOKENS_DELETE_AFTER_DAYS' do
+    subject { described_class::INACTIVE_RESOURCE_ACCESS_TOKENS_DELETE_AFTER_DAYS }
+
+    it { is_expected.to eq(30) }
   end
 
   describe 'validations' do
@@ -493,9 +494,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
     it { is_expected.not_to allow_value(nil).for(:pypi_package_requests_forwarding) }
     it { is_expected.not_to allow_value(nil).for(:lock_pypi_package_requests_forwarding) }
 
-    it { is_expected.to allow_values([true, false]).for(:pages_unique_domain_default_enabled) }
-    it { is_expected.not_to allow_value(nil).for(:pages_unique_domain_default_enabled) }
-
     context 'for validating the group_settings jsonb_column`s atrributes' do
       it { is_expected.to allow_values([true, false]).for(:top_level_group_creation_enabled) }
     end
@@ -599,7 +597,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
           max_yaml_size_bytes
           namespace_aggregation_schedule_lease_duration_in_seconds
           project_jobs_api_rate_limit
-          relation_export_batch_size
           session_expire_delay
           snippet_size_limit
           throttle_authenticated_api_period_in_seconds
@@ -922,14 +919,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
         it { is_expected.to allow_value('token').for(:slack_app_verification_token) }
         it { is_expected.not_to allow_value(nil).for(:slack_app_verification_token) }
       end
-    end
-
-    describe 'import_sources' do
-      let(:invalid_import_sources) { ['gitlab_built_in_project_template'] }
-      let(:valid_import_sources) { Gitlab::ImportSources.values - invalid_import_sources }
-
-      it { is_expected.to allow_value(valid_import_sources).for(:import_sources) }
-      it { is_expected.not_to allow_value(invalid_import_sources).for(:import_sources) }
     end
 
     describe 'default_artifacts_expire_in' do
@@ -1616,15 +1605,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
       end
     end
 
-    context 'for default_dark_syntax_highlighting_theme' do
-      it { is_expected.to allow_value(*Gitlab::ColorSchemes.valid_ids).for(:default_dark_syntax_highlighting_theme) }
-
-      it 'rejects invalid values for default dark syntax highlighting theme' do
-        is_expected.not_to allow_value(nil, 0,
-          Gitlab::ColorSchemes.available_schemes.size + 1).for(:default_dark_syntax_highlighting_theme)
-      end
-    end
-
     context 'for default_branch_protections_defaults validations' do
       let(:charset) { [*'a'..'z'] + [*0..9] }
       let(:value) { Array.new(byte_size) { charset.sample }.join }
@@ -1704,45 +1684,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
 
           it { is_expected.not_to allow_value(true).for(:ci_job_live_trace_enabled) }
         end
-      end
-    end
-
-    context 'for resource_access_tokens_settings' do
-      it 'allows inactive_resource_access_tokens_delete_after_days with nil' do
-        is_expected.to allow_value({ inactive_resource_access_tokens_delete_after_days: nil })
-          .for(:resource_access_tokens_settings)
-      end
-
-      it 'does not allow inactive_resource_access_tokens_delete_after_days with string' do
-        is_expected.not_to allow_value({ inactive_resource_access_tokens_delete_after_days: 'abc' })
-          .for(:resource_access_tokens_settings)
-      end
-
-      it 'does not allow inactive_resource_access_tokens_delete_after_days with negative integer' do
-        is_expected.not_to allow_value({ inactive_resource_access_tokens_delete_after_days: -1 })
-          .for(:resource_access_tokens_settings)
-      end
-
-      it 'does not allow inactive_resource_access_tokens_delete_after_days with 0' do
-        is_expected.not_to allow_value({ inactive_resource_access_tokens_delete_after_days: 0 })
-          .for(:resource_access_tokens_settings)
-      end
-
-      it 'allows inactive_resource_access_tokens_delete_after_days with integer greater than 0' do
-        is_expected.to allow_value({ inactive_resource_access_tokens_delete_after_days: 1 })
-          .for(:resource_access_tokens_settings)
-      end
-
-      it 'allows inactive_resource_access_tokens_delete_after_days with maximum integer value' do
-        is_expected.to allow_value(
-          { inactive_resource_access_tokens_delete_after_days: Gitlab::Database::MAX_INT_VALUE }
-        ).for(:resource_access_tokens_settings)
-      end
-
-      it 'does not allow inactive_resource_access_tokens_delete_after_days with greater than maximum integer value' do
-        is_expected.not_to allow_value(
-          { inactive_resource_access_tokens_delete_after_days: Gitlab::Database::MAX_INT_VALUE + 1 }
-        ).for(:resource_access_tokens_settings)
       end
     end
   end
@@ -2415,6 +2356,32 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
   describe '.personal_access_tokens_disabled?' do
     it 'is false' do
       expect(setting.personal_access_tokens_disabled?).to be(false)
+    end
+  end
+
+  describe '#session_expire_from_init_enabled?' do
+    subject(:session_expire_from_init_enabled) { setting.session_expire_from_init_enabled? }
+
+    before do
+      setting.session_expire_from_init = true
+    end
+
+    it { is_expected.to be true }
+
+    context 'when session_expire_from_init is set to false' do
+      before do
+        setting.session_expire_from_init = false
+      end
+
+      it { is_expected.to be false }
+    end
+
+    context 'when session_expire_from_init FF is disabled' do
+      before do
+        stub_feature_flags(session_expire_from_init: false)
+      end
+
+      it { is_expected.to be false }
     end
   end
 

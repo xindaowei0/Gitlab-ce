@@ -13,7 +13,8 @@ import IssueCardTimeInfo from 'ee_else_ce/issues/list/components/issue_card_time
 import createMockApollo from 'helpers/mock_apollo_helper';
 import setWindowLocation from 'helpers/set_window_location_helper';
 import { TEST_HOST } from 'helpers/test_constants';
-import { mountExtended } from 'helpers/vue_test_utils_helper';
+import { mountExtended, shallowMountExtended } from 'helpers/vue_test_utils_helper';
+import { stubComponent } from 'helpers/stub_component';
 import waitForPromises from 'helpers/wait_for_promises';
 import {
   filteredTokens,
@@ -37,8 +38,8 @@ import { issuableListTabs } from '~/vue_shared/issuable/list/constants';
 import EmptyStateWithAnyIssues from '~/issues/list/components/empty_state_with_any_issues.vue';
 import EmptyStateWithoutAnyIssues from '~/issues/list/components/empty_state_without_any_issues.vue';
 import IssuesListApp from '~/issues/list/components/issues_list_app.vue';
+import LocalStorageSync from '~/vue_shared/components/local_storage_sync.vue';
 import NewResourceDropdown from '~/vue_shared/components/new_resource_dropdown/new_resource_dropdown.vue';
-import CreateWorkItemModal from '~/work_items/components/create_work_item_modal.vue';
 import WorkItemDrawer from '~/work_items/components/work_item_drawer.vue';
 import {
   CREATED_DESC,
@@ -60,7 +61,6 @@ import {
   removeParams,
 } from '~/lib/utils/url_utility';
 import {
-  CREATION_CONTEXT_LIST_ROUTE,
   WORK_ITEM_TYPE_ENUM_INCIDENT,
   WORK_ITEM_TYPE_ENUM_ISSUE,
   WORK_ITEM_TYPE_ENUM_TASK,
@@ -143,8 +143,8 @@ describe('CE IssuesListApp component', () => {
     showNewIssueLink: true,
     signInPath: 'sign/in/path',
     groupId: '',
+    commentTemplatePaths: [],
     timeTrackingLimitToHours: false,
-    hasStatusFeature: true,
   };
 
   let defaultQueryResponse = getIssuesQueryResponse;
@@ -163,7 +163,6 @@ describe('CE IssuesListApp component', () => {
       iconName: 'status-cancelled',
       id: 'gid://gitlab/WorkItems::Statuses::SystemDefined::Status/4',
       name: "Won't do",
-      description: '',
       position: 0,
       __typename: 'WorkItemStatus',
     };
@@ -172,13 +171,15 @@ describe('CE IssuesListApp component', () => {
   const mockIssuesQueryResponse = jest.fn().mockResolvedValue(defaultQueryResponse);
   const mockIssuesCountsQueryResponse = jest.fn().mockResolvedValue(getIssuesCountsQueryResponse);
 
-  const findCreateWorkItemModal = () => wrapper.findComponent(CreateWorkItemModal);
   const findCsvImportExportButtons = () => wrapper.findComponent(CsvImportExportButtons);
   const findDropdown = () => wrapper.findComponent(GlDisclosureDropdown);
   const findIssuableByEmail = () => wrapper.findComponent(IssuableByEmail);
   const findGlButton = () => wrapper.findComponent(GlButton);
   const findGlButtons = () => wrapper.findAllComponents(GlButton);
   const findIssuableList = () => wrapper.findComponent(IssuableList);
+  const findListViewTypeBtn = () => wrapper.findByTestId('list-view-type');
+  const findGridtViewTypeBtn = () => wrapper.findByTestId('grid-view-type');
+  const findViewTypeLocalStorageSync = () => wrapper.findAllComponents(LocalStorageSync).at(0);
   const findNewResourceDropdown = () => wrapper.findComponent(NewResourceDropdown);
   const findCalendarButton = () => wrapper.findByTestId('subscribe-calendar');
   const findRssButton = () => wrapper.findByTestId('subscribe-rss');
@@ -283,6 +284,7 @@ describe('CE IssuesListApp component', () => {
         hasPreviousPage: getIssuesQueryResponse.data.project.issues.pageInfo.hasPreviousPage,
         hasNextPage: getIssuesQueryResponse.data.project.issues.pageInfo.hasNextPage,
       });
+      expect(findIssuableList().props('isGridView')).toBe(false);
     });
   });
 
@@ -374,25 +376,6 @@ describe('CE IssuesListApp component', () => {
       });
     });
 
-    describe('create modal', () => {
-      it.each([true, false])(
-        'renders depending on whether issuesListCreateModal=%s',
-        (issuesListCreateModal) => {
-          wrapper = mountComponent({ provide: { glFeatures: { issuesListCreateModal } } });
-
-          expect(findCreateWorkItemModal().exists()).toBe(issuesListCreateModal);
-        },
-      );
-
-      it('renders in "list route" creation context', () => {
-        wrapper = mountComponent({ provide: { glFeatures: { issuesListCreateModal: true } } });
-
-        expect(findCreateWorkItemModal().props('creationContext')).toBe(
-          CREATION_CONTEXT_LIST_ROUTE,
-        );
-      });
-    });
-
     describe('new issue button', () => {
       it('renders when user has permissions', () => {
         wrapper = mountComponent({ provide: { showNewIssueLink: true }, mountFn: mount });
@@ -403,12 +386,6 @@ describe('CE IssuesListApp component', () => {
 
       it('does not render when user does not have permissions', () => {
         wrapper = mountComponent({ provide: { showNewIssueLink: false }, mountFn: mount });
-
-        expect(findGlButtons().filter((button) => button.text() === 'New issue')).toHaveLength(0);
-      });
-
-      it('does not render when `issuesListCreateModal` is enabled', () => {
-        wrapper = mountComponent({ provide: { glFeatures: { issuesListCreateModal: true } } });
 
         expect(findGlButtons().filter((button) => button.text() === 'New issue')).toHaveLength(0);
       });
@@ -426,14 +403,37 @@ describe('CE IssuesListApp component', () => {
 
         expect(findNewResourceDropdown().exists()).toBe(true);
       });
+    });
+  });
 
-      it('does not render when `issuesListCreateModal` is enabled', () => {
-        wrapper = mountComponent({
-          provide: { isProject: false, glFeatures: { issuesListCreateModal: true } },
-        });
-
-        expect(findNewResourceDropdown().exists()).toBe(false);
+  describe('header action buttons with the grid view enabled', () => {
+    beforeEach(() => {
+      wrapper = mountComponent({
+        mountFn: shallowMountExtended,
+        provide: {
+          glFeatures: {
+            issuesGridView: true,
+          },
+        },
+        stubs: {
+          IssuableList: stubComponent(IssuableList, {
+            template: `<div><slot name="nav-actions" /></div>`,
+          }),
+        },
       });
+    });
+
+    it('switch between list and grid', async () => {
+      findGridtViewTypeBtn().vm.$emit('click');
+      await nextTick();
+
+      expect(findIssuableList().props('isGridView')).toBe(true);
+      expect(findViewTypeLocalStorageSync().props('value')).toBe('Grid');
+
+      findListViewTypeBtn().vm.$emit('click');
+      await nextTick();
+      expect(findIssuableList().props('isGridView')).toBe(false);
+      expect(findViewTypeLocalStorageSync().props('value')).toBe('List');
     });
   });
 
@@ -1108,10 +1108,28 @@ describe('CE IssuesListApp component', () => {
   });
 
   describe('when providing token for labels', () => {
-    it('passes function to fetchLatestLabels property', () => {
-      wrapper = mountComponent();
+    it('passes function to fetchLatestLabels property if frontend caching is enabled', () => {
+      wrapper = mountComponent({
+        provide: {
+          glFeatures: {
+            frontendCaching: true,
+          },
+        },
+      });
 
       expect(typeof findLabelsToken().fetchLatestLabels).toBe('function');
+    });
+
+    it('passes null to fetchLatestLabels property if frontend caching is disabled', () => {
+      wrapper = mountComponent({
+        provide: {
+          glFeatures: {
+            frontendCaching: false,
+          },
+        },
+      });
+
+      expect(findLabelsToken().fetchLatestLabels).toBe(null);
     });
   });
 

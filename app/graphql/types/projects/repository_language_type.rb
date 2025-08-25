@@ -6,17 +6,11 @@ module Types
     class RepositoryLanguageType < BaseObject
       graphql_name 'RepositoryLanguage'
 
-      def self.authorization_scopes
-        super + [:ai_workflows]
-      end
-
       field :name, GraphQL::Types::String, null: false,
-        description: 'Name of the repository language.',
-        scopes: [:api, :read_api, :ai_workflows]
+        description: 'Name of the repository language.'
 
       field :share, GraphQL::Types::Float, null: true,
-        description: "Percentage of the repository's languages.",
-        scopes: [:api, :read_api, :ai_workflows]
+        description: "Percentage of the repository's languages."
 
       field :color, Types::ColorType, null: true,
         description: 'Color to visualize the repository language.'

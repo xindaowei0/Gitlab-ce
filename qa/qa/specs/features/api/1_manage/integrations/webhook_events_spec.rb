@@ -1,12 +1,13 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Manage', feature_category: :importers do
+  RSpec.describe 'Manage' do
     describe(
       'WebHooks integration',
       :requires_admin,
       :integrations,
       :orchestrated,
+      product_group: :import_and_integrate,
       feature_flag: { name: :auto_disabling_web_hooks }
     ) do
       before(:context) do
