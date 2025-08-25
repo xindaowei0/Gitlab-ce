@@ -4408,6 +4408,9 @@ msgstr ""
 msgid "AdminAIPoweredFeatures|Select a self-hosted model"
 msgstr ""
 
+msgid "AdminAIPoweredFeatures|Select a specific model version to maintain full control and ensure your configuration stays unchanged. Or select GitLab Default to let GitLab manage the selection."
+msgstr ""
+
 msgid "AdminAIPoweredFeatures|Select the model for the feature"
 msgstr ""
 
