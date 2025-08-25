@@ -151,7 +151,9 @@ export default {
       return findStatusWidget(this.childItem)?.status?.name;
     },
     showState() {
-      return !this.workItemStatus || !this.isChildItemOpen;
+      return this.glFeatures.workItemStatusFeatureFlag
+        ? !this.workItemStatus || !this.isChildItemOpen
+        : true;
     },
     displayReference() {
       return getDisplayReference(this.workItemFullPath, this.childItem.reference);

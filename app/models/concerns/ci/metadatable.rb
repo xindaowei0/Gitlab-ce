@@ -33,7 +33,8 @@ module Ci
       def self.any_with_exposed_artifacts?
         found_exposed_artifacts = false
 
-        includes(:job_definition).each_batch do |batch|
+        # TODO: Remove :project preload when FF `ci_use_job_artifacts_table_for_exposed_artifacts` is removed
+        includes(:project, :job_definition).each_batch do |batch|
           # We only load what we need for `has_exposed_artifacts?`
           records = batch.select(:id, :partition_id, :project_id, :options).to_a
 
@@ -116,8 +117,9 @@ module Ci
       ensure_metadata.id_tokens = value
     end
 
+    # TODO: Update this logic when column `p_ci_builds.debug_trace_enabled` is added.
+    # See https://gitlab.com/gitlab-org/gitlab/-/merge_requests/194954#note_2574776849.
     def debug_trace_enabled?
-      return debug_trace_enabled unless debug_trace_enabled.nil?
       return true if degenerated?
 
       metadata&.debug_trace_enabled?
@@ -130,19 +132,20 @@ module Ci
     end
 
     def artifacts_exposed_as
-      job_artifacts_metadata&.exposed_as || options.dig(:artifacts, :expose_as)
+      if Feature.enabled?(:ci_use_job_artifacts_table_for_exposed_artifacts, project)
+        job_artifacts_metadata&.exposed_as || options.dig(:artifacts, :expose_as)
+      else
+        options.dig(:artifacts, :expose_as)
+      end
     end
 
     def artifacts_exposed_paths
-      job_artifacts_metadata&.exposed_paths || options.dig(:artifacts, :paths)
+      if Feature.enabled?(:ci_use_job_artifacts_table_for_exposed_artifacts, project)
+        job_artifacts_metadata&.exposed_paths || options.dig(:artifacts, :paths)
+      else
+        options.dig(:artifacts, :paths)
+      end
     end
-
-    def downstream_errors
-      return options[:downstream_errors] if ::Feature.disabled?(:ci_new_downstream_errors_location, project)
-
-      error_job_messages.map(&:content).presence || options[:downstream_errors]
-    end
-    strong_memoize_attr :downstream_errors
 
     private
 

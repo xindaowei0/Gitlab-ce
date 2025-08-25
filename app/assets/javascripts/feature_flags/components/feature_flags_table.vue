@@ -19,8 +19,7 @@ export default {
     deleteLabel: __('Delete'),
     editLabel: __('Edit'),
     editAriaLabel: (name) => sprintf(__('Edit %{name}'), { name }),
-    statusAriaLabel: (name) => sprintf(__('%{name} feature flag status'), { name }),
-    deleteAriaLabel: (name) => sprintf(__('Delete %{name}'), { name }),
+    toggleLabel: __('Feature flag status'),
   },
   components: {
     GlBadge,
@@ -144,7 +143,7 @@ export default {
         <gl-toggle
           v-if="item.update_path"
           :value="item.active"
-          :label="$options.i18n.statusAriaLabel(item.name)"
+          :label="$options.i18n.toggleLabel"
           label-position="hidden"
           data-testid="feature-flag-status-toggle"
           data-track-action="click_button"
@@ -214,7 +213,7 @@ export default {
               variant="danger"
               icon="remove"
               :disabled="!canDeleteFlag(item)"
-              :aria-label="$options.i18n.deleteAriaLabel(item.name)"
+              :aria-label="$options.i18n.deleteLabel"
               @click="setDeleteModalData(item)"
             />
           </template>
@@ -242,7 +241,7 @@ export default {
               variant="danger"
               icon="remove"
               :disabled="!canDeleteFlag(item)"
-              :aria-label="$options.i18n.deleteAriaLabel(item.name)"
+              :aria-label="$options.i18n.deleteLabel"
               @click="setDeleteModalData(item)"
             />
           </template>
