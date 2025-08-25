@@ -32,7 +32,7 @@ export const defaultVariableState = {
   description: null,
   environmentScope: '*',
   key: '',
-  masked: true,
+  masked: false,
   hidden: false,
   protected: false,
   raw: false,

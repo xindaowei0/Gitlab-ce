@@ -47,6 +47,12 @@ module Organizations
       }.to_json
     end
 
+    def home_organization_setting_app_data
+      {
+        initial_selection: current_user.home_organization_id
+      }.to_json
+    end
+
     def organization_groups_new_app_data(organization)
       {
         default_visibility_level: default_group_visibility
@@ -97,7 +103,7 @@ module Organizations
     def shared_new_settings_general_app_data
       {
         preview_markdown_path: preview_markdown_organizations_path,
-        organizations_path: organizations_scope_path,
+        organizations_path: organizations_path,
         root_url: root_url
       }
     end
@@ -105,7 +111,7 @@ module Organizations
     def shared_organization_index_app_data
       {
         new_organization_url: new_organization_path,
-        can_create_organization: Feature.enabled?(:organization_switching, current_user) &&
+        can_create_organization: Feature.enabled?(:allow_organization_creation, current_user) &&
           can?(current_user, :create_organization)
       }
     end

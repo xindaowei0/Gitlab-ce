@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Create', feature_category: :code_review_workflow do
+  RSpec.describe 'Create' do
     # admin required to check if feature flag is enabled
-    describe 'Batch comments in merge request', :smoke do
+    describe 'Batch comments in merge request', :smoke, product_group: :code_review do
       let(:project) { create(:project, name: 'project-with-merge-request') }
       let(:merge_request) do
         create(:merge_request, title: 'This is a merge request', description: 'Great feature', project: project)
@@ -22,7 +22,7 @@ module QA
 
           expect(show).to have_comment('new comment to start review')
           expect(show).to have_comment('comment added to review')
-          expect(show).to have_content("2 open threads")
+          expect(show).to have_content("2 unresolved threads")
         end
       end
 

@@ -269,7 +269,7 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         let(:projects) { user_projects }
       end
 
-      it_behaves_like 'projects response without N + 1 queries', 2 do
+      it_behaves_like 'projects response without N + 1 queries', 0 do
         let(:current_user) { user }
       end
 
@@ -1512,7 +1512,7 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
 
       project = Project.find(json_response['id'])
       expect(project).to be_saved
-      expect(project.import_type).to eq('gitlab_built_in_project_template')
+      expect(project.import_type).to eq('gitlab_project')
     end
 
     it 'returns 400 for an invalid template' do
@@ -2777,7 +2777,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         expect(json_response['warn_about_potentially_unwanted_characters']).to be_present
         expect(json_response).to have_key('emails_disabled')
         expect(json_response).to have_key('emails_enabled')
-        expect(json_response).to have_key('show_diff_preview_in_email')
       end
 
       it 'exposes all necessary attributes' do
@@ -4469,16 +4468,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         expect(json_response['emails_enabled']).to eq(false)
       end
 
-      it 'updates show_diff_preview_in_email?' do
-        project_param = { show_diff_preview_in_email: false }
-
-        put api("/projects/#{project3.id}", user), params: project_param
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(json_response['show_diff_preview_in_email']).to eq(false)
-        expect(project3.reload.show_diff_preview_in_email?).to eq(false)
-      end
-
       it 'updates build_git_strategy' do
         project_param = { build_git_strategy: 'clone' }
 
@@ -4834,19 +4823,18 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         expect(json_response['topics']).to eq(%w[topic2])
       end
 
-      it 'updates the merge_request_title_regex and description' do
+      it 'updates the merge_request_title_regex' do
         project3.update!(merge_request_title_regex: nil)
 
-        project_param = { merge_request_title_regex: '/aaa/', merge_request_title_regex_description: 'Description of regex' }
+        project_param = { merge_request_title_regex: '/aaa/' }
 
         expect { put api("/projects/#{project3.id}", user), params: project_param }
-          .to change { [project3.reload.merge_request_title_regex, project3.merge_request_title_regex_description] }
-          .from([nil, nil])
-          .to([/aaa/, "Description of regex"])
+          .to change { project3.reload.merge_request_title_regex }
+          .from(nil)
+          .to(/aaa/)
 
         expect(response).to have_gitlab_http_status(:ok)
         expect(json_response['merge_request_title_regex']).to eq("/aaa/")
-        expect(json_response['merge_request_title_regex_description']).to eq("Description of regex")
       end
 
       it 'updates enforce_auth_checks_on_uploads' do
@@ -5215,7 +5203,7 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
 
     context 'on an archived project' do
       before do
-        project.update!(archived: true)
+        ::Projects::UpdateService.new(project, user, archived: true).execute
       end
 
       it 'remains archived' do
@@ -5260,19 +5248,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         end
       end
     end
-
-    context 'when archive service returns an error' do
-      it 'returns the error message' do
-        allow_next_instance_of(::Projects::ArchiveService) do |instance|
-          allow(instance).to receive(:execute).and_return(Projects::ArchiveService::ArchivingFailedError)
-        end
-
-        post api(path, user)
-
-        expect(response).to have_gitlab_http_status(:bad_request)
-        expect(json_response['message']).to eq('Failed to archive project.')
-      end
-    end
   end
 
   describe 'POST /projects/:id/unarchive' do
@@ -5289,7 +5264,7 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
 
     context 'on an archived project' do
       before do
-        project.update!(archived: true)
+        ::Projects::UpdateService.new(project, user, archived: true).execute
       end
 
       it 'unarchives the project' do
@@ -5309,19 +5284,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         post api(path, user3)
 
         expect(response).to have_gitlab_http_status(:forbidden)
-      end
-    end
-
-    context 'when unarchive service returns an error' do
-      it 'returns the error message' do
-        allow_next_instance_of(::Projects::UnarchiveService) do |instance|
-          allow(instance).to receive(:execute).and_return(Projects::UnarchiveService::UnarchivingFailedError)
-        end
-
-        post api(path, user)
-
-        expect(response).to have_gitlab_http_status(:bad_request)
-        expect(json_response['message']).to eq('Failed to unarchive project.')
       end
     end
   end
@@ -5584,7 +5546,7 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         delete api(path, user), params: params
 
         expect(response).to have_gitlab_http_status(:accepted)
-        expect(project.reload.self_deletion_scheduled?).to be_truthy
+        expect(project.reload.marked_for_deletion?).to be_truthy
       end
 
       it 'returns error if project cannot be marked for deletion' do

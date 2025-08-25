@@ -377,26 +377,6 @@ RSpec.shared_examples 'a container registry auth service' do
     it_behaves_like 'returning tag name patterns when tag rules exist'
   end
 
-  describe '.statistics_token' do
-    let(:token) { described_class.statistics_token }
-
-    let(:access) do
-      [
-        {
-          'type' => 'registry',
-          'name' => 'statistics',
-          'actions' => ['*']
-        }
-      ]
-    end
-
-    subject { { token: token } }
-
-    it_behaves_like 'having the correct scope'
-    it_behaves_like 'a valid token'
-    it_behaves_like 'not a container repository factory'
-  end
-
   context 'user authorization' do
     let_it_be(:current_user) { create(:user) }
 
@@ -1590,7 +1570,11 @@ RSpec.shared_examples 'a container registry auth service' do
           project: current_project,
           tag_name_pattern: 'admin-only',
           minimum_access_level_for_push: :admin,
-          minimum_access_level_for_delete: :owner)
+          minimum_access_level_for_delete: :owner),
+        create(:container_registry_protection_tag_rule,
+          :immutable,
+          project: current_project,
+          tag_name_pattern: 'immutable-pattern-not-included')
       ]
     end
 

@@ -1,10 +1,9 @@
 ---
-stage: Create
-group: Import
+stage: Foundations
+group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 gitlab_dedicated: yes
 title: System hooks
-description: "Use system hooks to trigger HTTP POST requests from GitLab events. Includes JSON payload examples."
 ---
 
 {{< details >}}
@@ -100,14 +99,6 @@ To create a system hook:
 1. Optional. Clear the **Enable SSL verification** checkbox
    to disable [SSL verification](../user/project/integrations/_index.md#ssl-verification).
 1. Select **Add system hook**.
-
-## System hook limits
-
-System hooks are subject to the same push event limits as project webhooks. By default, system hooks are not triggered when a single push includes more than 3 branches or tags.
-
-This limit is controlled by the `push_event_hooks_limit` setting
-(default: `3`). For GitLab Self-Managed instances, administrators can modify this limit using the
-[Application Settings API](../api/settings.md#available-settings).
 
 ## Hooks request example
 

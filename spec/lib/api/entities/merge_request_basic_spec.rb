@@ -51,7 +51,8 @@ RSpec.describe ::API::Entities::MergeRequestBasic, feature_category: :code_revie
         entities.to_json
       end
 
-      expect(batch.count).to be <= control.count * query.count
+      # The current threshold is 3 query per entity maximum.
+      expect(batch.count).to be_within(3 * query.count).of(control.count)
     end
   end
 

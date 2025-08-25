@@ -95,7 +95,6 @@ module Users
       # Allow invalid parameters for the validation errors to bubble up to the User.
       return if organization_params.blank?
 
-      @user.organization_id = organization_params[:organization_id]
       @user.organization_users << Organizations::OrganizationUser.new(
         organization_id: organization_params[:organization_id],
         access_level: organization_access_level
@@ -110,17 +109,12 @@ module Users
     def assign_common_user_params
       @user_params[:created_by_id] = current_user&.id
       @user_params[:external] = user_external? if set_external_param?
-      @user_params[:email_otp_required_after] = Time.current if enrol_new_users_in_email_otp?
 
       @user_params.delete(:user_type) unless allowed_user_type?
     end
 
     def set_external_param?
       user_default_internal_regex_enabled? && !user_params.key?(:external)
-    end
-
-    def enrol_new_users_in_email_otp?
-      Feature.enabled?(:enrol_new_users_in_email_otp, :instance)
     end
 
     def user_external?
@@ -201,7 +195,7 @@ module Users
         :location,
         :name,
         :note,
-        :user_detail_organization,
+        :organization,
         :password,
         :password_automatically_set,
         :password_expires_at,
@@ -210,6 +204,7 @@ module Users
         :public_email,
         :remember_me,
         :skip_confirmation,
+        :skype,
         :theme_id,
         :twitter,
         :user_type,

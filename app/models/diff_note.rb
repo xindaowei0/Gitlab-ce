@@ -78,7 +78,7 @@ class DiffNote < Note
     end
 
     creation_params = diff_file.diff.to_hash
-      .except(:too_large, :generated, :encoded_file_path, :binary)
+      .except(:too_large, :generated, :encoded_file_path)
       .merge(diff: diff_file.diff_hunk(diff_line))
 
     create_note_diff_file(creation_params)
@@ -141,6 +141,20 @@ class DiffNote < Note
 
   def multiline?
     position&.multiline?
+  end
+
+  def shas
+    [
+      self.original_position.base_sha,
+      self.original_position.start_sha,
+      self.original_position.head_sha
+    ].tap do |a|
+      if self.position != self.original_position
+        a << self.position.base_sha
+        a << self.position.start_sha
+        a << self.position.head_sha
+      end
+    end
   end
 
   def latest_diff_file_path
@@ -209,5 +223,13 @@ class DiffNote < Note
     return if self.original_position.complete? && self.position.complete?
 
     errors.add(:position, "is incomplete")
+  end
+
+  def keep_around_commits
+    repository.keep_around(*shas, source: "#{noteable_type}/#{self.class.name}")
+  end
+
+  def repository
+    noteable.respond_to?(:repository) ? noteable.repository : project.repository
   end
 end

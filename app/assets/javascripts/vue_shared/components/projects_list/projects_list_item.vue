@@ -5,13 +5,14 @@ import {
   renderDeleteSuccessToast,
   deleteParams,
 } from '~/vue_shared/components/projects_list/utils';
+import ProjectListItemDescription from '~/vue_shared/components/projects_list/project_list_item_description.vue';
 import ProjectListItemActions from '~/vue_shared/components/projects_list/project_list_item_actions.vue';
-import ListItemInactiveBadge from '~/vue_shared/components/resource_lists/list_item_inactive_badge.vue';
+import ProjectListItemInactiveBadge from '~/vue_shared/components/projects_list/project_list_item_inactive_badge.vue';
 import { VISIBILITY_TYPE_ICON, PROJECT_VISIBILITY_TYPE } from '~/visibility_level/constants';
 import { ACCESS_LEVEL_LABELS, ACCESS_LEVEL_NO_ACCESS_INTEGER } from '~/access_level/constants';
 import { FEATURABLE_ENABLED } from '~/featurable/constants';
 import { __, s__, n__, sprintf } from '~/locale';
-import { numberToHumanSize, numberToMetricPrefix } from '~/lib/utils/number_utils';
+import { numberToMetricPrefix } from '~/lib/utils/number_utils';
 import { ACTION_DELETE } from '~/vue_shared/components/list_actions/constants';
 import DeleteModal from '~/projects/components/shared/delete_modal.vue';
 import ProjectListItemDelayedDeletionModalFooter from '~/vue_shared/components/projects_list/project_list_item_delayed_deletion_modal_footer.vue';
@@ -24,7 +25,6 @@ import { createAlert } from '~/alert';
 import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
 import ListItem from '~/vue_shared/components/resource_lists/list_item.vue';
 import ListItemStat from '~/vue_shared/components/resource_lists/list_item_stat.vue';
-import ListItemDescription from '~/vue_shared/components/resource_lists/list_item_description.vue';
 import TopicBadges from '~/vue_shared/components/topic_badges.vue';
 
 export default {
@@ -49,14 +49,39 @@ export default {
     ListItem,
     ListItemStat,
     DeleteModal,
-    ListItemDescription,
+    ProjectListItemDescription,
     ProjectListItemActions,
-    ListItemInactiveBadge,
+    ProjectListItemInactiveBadge,
     CiIcon,
     TopicBadges,
     ProjectListItemDelayedDeletionModalFooter,
   },
   props: {
+    /**
+     * Expected format:
+     *
+     * {
+     *   id: number | string;
+     *   name: string;
+     *   webUrl: string;
+     *   topics: string[];
+     *   forksCount?: number;
+     *   avatarUrl: string | null;
+     *   starCount: number;
+     *   visibility: string;
+     *   issuesAccessLevel: string;
+     *   forkingAccessLevel: string;
+     *   openIssuesCount: number;
+     *   maxAccessLevel: {
+     *     integerValue: number;
+     *   };
+     *   descriptionHtml: string;
+     *   updatedAt: string;
+     *   isForked: boolean;
+     *   actions?: ('edit' | 'delete')[];
+     *   editPath?: string;
+     * }
+     */
     project: {
       type: Object,
       required: true,
@@ -108,26 +133,17 @@ export default {
     shouldShowAccessLevel() {
       return this.accessLevel !== undefined && this.accessLevel !== ACCESS_LEVEL_NO_ACCESS_INTEGER;
     },
-    storageSize() {
-      if (!this.hasStatistics) return null;
-      if (!this.project.statistics) return s__('StorageSize|Unknown');
-
-      return numberToHumanSize(this.project.statistics.storageSize || 0, 1);
-    },
-    hasStatistics() {
-      return Object.hasOwn(this.project, 'statistics');
-    },
     starsHref() {
-      return `${this.project.relativeWebUrl}/-/starrers`;
+      return `${this.project.webUrl}/-/starrers`;
     },
     mergeRequestsHref() {
-      return `${this.project.relativeWebUrl}/-/merge_requests`;
+      return `${this.project.webUrl}/-/merge_requests`;
     },
     forksHref() {
-      return `${this.project.relativeWebUrl}/-/forks`;
+      return `${this.project.webUrl}/-/forks`;
     },
     issuesHref() {
-      return `${this.project.relativeWebUrl}/-/issues`;
+      return `${this.project.webUrl}/-/issues`;
     },
     isMergeRequestsEnabled() {
       return (
@@ -286,7 +302,7 @@ export default {
     </template>
 
     <template #avatar-default>
-      <list-item-description :resource="project" />
+      <project-list-item-description :project="project" />
       <topic-badges
         v-if="hasTopics"
         :topics="project.topics"
@@ -298,8 +314,7 @@ export default {
 
     <template #stats>
       <ci-icon v-if="pipelineStatus" :status="pipelineStatus" />
-      <list-item-inactive-badge :resource="project" />
-      <gl-badge v-if="hasStatistics" data-testid="storage-size">{{ storageSize }}</gl-badge>
+      <project-list-item-inactive-badge :project="project" />
       <list-item-stat
         :href="starsHref"
         :tooltip-text="$options.i18n.stars"
