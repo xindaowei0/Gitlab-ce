@@ -102,9 +102,7 @@
 }
 
 .right-sidebar {
-  &:where(.right-sidebar-expanded) {
-    @apply gl-border-l;
-  }
+  @apply gl-border-l;
 
   &.right-sidebar-merge-requests {
     @include media-breakpoint-up(lg) {
@@ -725,6 +723,11 @@
     }
 
   }
+}
+
+.paneled-view .right-sidebar {
+  position: absolute;
+  top: 0;
 }
 
 .issuable-show-labels {
