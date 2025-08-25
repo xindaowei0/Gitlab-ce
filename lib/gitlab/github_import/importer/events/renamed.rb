@@ -8,7 +8,9 @@ module Gitlab
           def execute(issue_event)
             created_note = Note.create!(note_params(issue_event))
 
-            push_reference(project, created_note, :author_id, issue_event[:actor]&.id)
+            return unless mapper.user_mapping_enabled?
+
+            push_with_record(created_note, :author_id, issue_event[:actor]&.id, mapper.user_mapper)
           end
 
           private

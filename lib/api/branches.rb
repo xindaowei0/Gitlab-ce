@@ -73,8 +73,6 @@ module API
             }
           )
         end
-      rescue RegexpError
-        render_api_error!('Regex is invalid', 400)
       end
 
       resource ':id/repository/branches/:branch', requirements: BRANCH_ENDPOINT_REQUIREMENTS do

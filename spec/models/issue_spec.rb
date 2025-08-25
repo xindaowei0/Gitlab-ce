@@ -304,21 +304,6 @@ RSpec.describe Issue, feature_category: :team_planning do
       end
     end
 
-    describe '#ensure_namespace_traversal_ids' do
-      let_it_be(:group) { create(:group) }
-      let_it_be(:project) { create(:project, group: group) }
-
-      let(:issue) { build(:issue, project: project) }
-
-      it 'set the namespace_traversal_ids for a project issue' do
-        expect(issue.namespace_traversal_ids).to eq([])
-
-        issue.save!
-
-        expect(issue.namespace_traversal_ids).to eq([group.id, project.project_namespace.id])
-      end
-    end
-
     describe '#record_create_action' do
       it 'records the creation action after saving' do
         expect(Gitlab::UsageDataCounters::IssueActivityUniqueCounter).to receive(:track_issue_created_action)
@@ -1989,30 +1974,6 @@ RSpec.describe Issue, feature_category: :team_planning do
       let_it_be(:group_work_item) { create(:work_item, :group_level, namespace: group) }
       let_it_be(:project_work_item) { create(:work_item, :task, project: reusable_project) }
       let(:field) { :description }
-    end
-  end
-
-  describe ".invalidate_project_counter_caches" do
-    let(:count_service) { instance_double(Projects::OpenIssuesCountService) }
-
-    context "when the project exists" do
-      it "calls Projects::OpenIssuesCountService" do
-        allow(Projects::OpenIssuesCountService).to receive(:new).with(reusable_project).and_return(count_service)
-        expect(count_service).to receive(:delete_cache)
-
-        subject.invalidate_project_counter_caches
-      end
-    end
-
-    context "when the project does not exist" do
-      let_it_be(:group) { create(:group) }
-      let_it_be(:group_work_item) { create(:work_item, :group_level, namespace: group) }
-
-      it "does not call Projects::OpenIssuesCountService" do
-        expect(Projects::OpenIssuesCountService).not_to receive(:new).with(reusable_project)
-
-        group_work_item.invalidate_project_counter_caches
-      end
     end
   end
 end

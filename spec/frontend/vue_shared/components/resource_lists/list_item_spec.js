@@ -145,10 +145,33 @@ describe('ListItem', () => {
   });
 
   describe('when avatar-default slot is not provided', () => {
-    it('renders description', () => {
-      createComponent();
+    describe('when resource has a description', () => {
+      beforeEach(() => {
+        createComponent();
+      });
 
-      expect(findDescription().exists()).toBe(true);
+      it('renders description', () => {
+        expect(findDescription().props('descriptionHtml')).toBe(
+          defaultPropsData.resource.descriptionHtml,
+        );
+      });
+    });
+
+    describe('when resource does not have a description', () => {
+      beforeEach(() => {
+        createComponent({
+          propsData: {
+            resource: {
+              ...group,
+              descriptionHtml: null,
+            },
+          },
+        });
+      });
+
+      it('does not render description', () => {
+        expect(findDescription().exists()).toBe(false);
+      });
     });
   });
 

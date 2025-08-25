@@ -1,5 +1,5 @@
 ---
-stage: Analytics
+stage: Monitor
 group: Platform Insights
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Manage incidents
@@ -271,7 +271,7 @@ You are then credited with the alert's status change.
 ### Automatically close incidents via recovery alerts
 
 Turn on closing an incident automatically when GitLab receives a recovery alert
-from an HTTP or Prometheus webhook.
+from a HTTP or Prometheus webhook.
 
 Prerequisites:
 

@@ -108,9 +108,4 @@ export const FILE_EXTENSION_MAPPING_HLJS = {
   '.glimmer': 'glimmer',
   '.gjs': 'glimmer-javascript',
   '.gts': 'glimmer-javascript',
-  '.veryl': 'veryl',
-  '.tf': 'hcl',
-  '.tfvars': 'hcl',
 };
-
-export const FILE_TREE_BROWSER_VISIBILITY = 'file_tree_browser_visibility';
