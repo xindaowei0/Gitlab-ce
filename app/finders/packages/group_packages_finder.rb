@@ -35,7 +35,9 @@ module Packages
       packages = packages.preload_pipelines if preload_pipelines
 
       packages = filter_with_version(packages)
-      packages = filter_by_package_type(packages)
+      # Only filter by package_type when using the base Packages::Package class
+      # Format-specific classes like Packages::TerraformModule::Package don't need this filter
+      packages = filter_by_package_type(packages) if packages_class == ::Packages::Package
       packages = (params[:exact_name] ? filter_by_exact_package_name(packages) : filter_by_package_name(packages))
       packages = filter_by_package_version(packages)
       installable_only ? packages.installable : filter_by_status(packages)
