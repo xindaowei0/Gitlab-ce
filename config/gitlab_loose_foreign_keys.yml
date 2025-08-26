@@ -411,11 +411,6 @@ members:
   - table: users
     column: user_id
     on_delete: async_delete
-merge_request_diff_commits:
-  - table: merge_request_diffs
-    column: merge_request_diff_id
-    on_delete: async_delete
-    worker_class: 'LooseForeignKeys::MergeRequestDiffCommitCleanupWorker'
 merge_request_metrics:
   - table: p_ci_pipelines
     column: pipeline_id
@@ -725,10 +720,6 @@ security_scans:
 security_trainings:
   - table: projects
     column: project_id
-    on_delete: async_delete
-slsa_attestations:
-  - table: p_ci_builds
-    column: build_id
     on_delete: async_delete
 snippets:
   - table: organizations

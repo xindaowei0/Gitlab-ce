@@ -298,8 +298,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :organizatio
       "issue_tracker_data" => "https://gitlab.com/gitlab-org/gitlab/-/issues/549030",
       "jira_tracker_data" => "https://gitlab.com/gitlab-org/gitlab/-/issues/549032",
       "zentao_tracker_data" => "https://gitlab.com/gitlab-org/gitlab/-/issues/549043",
-      "abuse_reports" => "https://gitlab.com/gitlab-org/gitlab/-/issues/553435",
-      "abuse_report_events" => "https://gitlab.com/gitlab-org/gitlab/-/issues/553429"
+      "abuse_reports" => "https://gitlab.com/gitlab-org/gitlab/-/issues/553435"
     }
     has_lfk = ->(lfks) { lfks.any? { |k| k.options[:column] == 'organization_id' && k.to_table == 'organizations' } }
 

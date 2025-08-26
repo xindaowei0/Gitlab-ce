@@ -49,14 +49,18 @@ Before using a GitLab Duo feature with MCP, you must:
 - Set up the [GitLab Workflow extension for VS Code](https://marketplace.visualstudio.com/items?itemName=GitLab.gitlab-workflow#setup).
   - MCP support requires version 6.28.2 and later.
   - Workspace and user configuration features require version 6.35.6 and later.
-- Meet [the prerequisites for the GitLab Duo Agent Platform](../../duo_agent_platform/_index.md#prerequisites).
+
+- Meet the prerequisites required for:
+
+  - [GitLab Duo Chat (Agentic)](../../../user/gitlab_duo_chat/agentic_chat.md#use-gitlab-duo-chat-in-vs-code).
+  - [Software development flow](../../../user/duo_agent_platform/flows/software_development.md#prerequisites).
 
 ## Turn on MCP for your group
 
 To turn MCP on or off for your group:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings** > **GitLab Duo**.
+1. Select **Settings > GitLab Duo**.
 1. Select **Change configuration**.
 1. Under **Model Context Protocol**, select or clear the
    **Turn on Model Context Protocol (MCP) support** checkbox.

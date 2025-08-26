@@ -1137,10 +1137,6 @@ class Group < Namespace
     feature_flag_enabled_for_self_or_ancestor?(:work_items_list_parent_filter, type: :beta)
   end
 
-  def work_item_status_mvc2_feature_flag_enabled?
-    feature_flag_enabled_for_self_or_ancestor?(:work_item_status_mvc2, type: :wip)
-  end
-
   def markdown_placeholders_feature_flag_enabled?
     feature_flag_enabled_for_self_or_ancestor?(:markdown_placeholders, type: :gitlab_com_derisk)
   end
@@ -1366,7 +1362,7 @@ class Group < Namespace
   # Overriding of Namespaces::AdjournedDeletable method
   override :all_scheduled_for_deletion_in_hierarchy_chain
   def all_scheduled_for_deletion_in_hierarchy_chain
-    ancestors(hierarchy_order: :asc).joins(:deletion_schedule)
+    self_and_ancestors(hierarchy_order: :asc).joins(:deletion_schedule)
   end
 end
 

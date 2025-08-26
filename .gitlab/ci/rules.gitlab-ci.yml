@@ -57,9 +57,6 @@
 .if-sync-changes-on-stable-branches: &if-sync-changes-on-stable-branches
   if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_REF_NAME =~ /^[\d-]+-stable(-ee)?$/'
 
-.if-stable-branch: &if-stable-branch
-  if: '$CI_COMMIT_REF_NAME =~ /^[\d-]+-stable(-ee)?$/'
-
 .if-auto-deploy-branches: &if-auto-deploy-branches
   if: '$CI_COMMIT_BRANCH =~ /^\d+-\d+-auto-deploy-\d+$/'
 
@@ -499,6 +496,8 @@
 # DB patterns + .ci-patterns
 .db-patterns: &db-patterns
   - "{,ee/,jh/}{,spec/}{db,migrations}/**/*"
+  - "{,ee/,jh/}{,spec/}lib/{,ee/,jh/}gitlab/background_migration{,_spec}.rb"
+  - "{,ee/,jh/}{,spec/}lib/{,ee/,jh/}gitlab/background_migration/**/*"
   - "{,ee/,jh/}{,spec/}lib/{,ee/,jh/}gitlab/database{,_spec}.rb"
   - "{,ee/,jh/}{,spec/}lib/{,ee/,jh/}gitlab/database/**/*"
   - "{,ee/,jh/}spec/support/db_cleaner.rb"
@@ -1244,6 +1243,13 @@
       when: never
     - !reference [.caching:rules:update-cache, rules]
 
+.caching:rules:update-frontend-fixtures:
+  rules:
+    - <<: *if-default-branch-schedule-weekly
+      when: never
+    - <<: *if-dot-com-gitlab-org-default-branch
+      changes: *code-backstage-patterns
+
 ######################
 # CI Templates Rules #
 ######################
@@ -1557,28 +1563,6 @@
       changes:
         - '{,ee/}app/**/*.vue'
         - '{,ee/}app/**/*.stories.js'
-
-.frontend:rules:upload-frontend-fixtures:
-  rules:
-    # The new strategy to upload fixtures as generic packages is experimental and can be disabled by removing the `REUSE_FRONTEND_FIXTURES_ENABLED` variable
-    - if: '$REUSE_FRONTEND_FIXTURES_ENABLED != "true"'
-      when: never
-    - <<: *if-not-ee
-      when: never
-    - <<: *if-merge-request-labels-pipeline-expedite
-      when: never
-    - <<: *if-default-branch-schedule-weekly
-      when: never
-    - <<: *if-dot-com-gitlab-org-default-branch
-      changes: *code-backstage-patterns
-    - <<: *if-merge-request-not-approved
-      when: never
-    - <<: *if-dot-com-gitlab-org-merge-request
-      changes:
-        - ".gitlab/ci/frontend.gitlab-ci.yml"
-        - "scripts/gitlab_component_helpers.sh"
-      when: manual
-      allow_failure: true
 
 .frontend:rules:jest:
   rules:
@@ -3201,8 +3185,6 @@
 #############
 .gdk:rules:gdk-update:
   rules:
-    - <<: *if-stable-branch
-      when: never
     - <<: *if-not-canonical-namespace
       when: never
     - <<: *if-merge-request-labels-pipeline-expedite
