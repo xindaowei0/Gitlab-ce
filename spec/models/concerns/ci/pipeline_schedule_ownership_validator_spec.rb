@@ -105,4 +105,26 @@ RSpec.describe Ci::PipelineScheduleOwnershipValidator, feature_category: :contin
       end
     end
   end
+
+  describe '#notify_and_disable_all_pipeline_schedules_for_user' do
+    let(:user) { create(:user) }
+    let(:notification_service) { instance_double(NotificationService) }
+
+    before do
+      allow(NotificationService).to receive(:new).and_return(notification_service)
+      allow(notification_service).to receive(:pipeline_schedule_owner_unavailable)
+    end
+
+    context 'when schedules exist' do
+      let!(:active_schedule) { create(:ci_pipeline_schedule, :nightly, owner: user) }
+
+      it 'notifies and deactivates schedules' do
+        user.notify_and_disable_all_pipeline_schedules_for_user(user.id)
+
+        expect(notification_service).to have_received(:pipeline_schedule_owner_unavailable)
+          .with(active_schedule)
+        expect(active_schedule.reload).not_to be_active
+      end
+    end
+  end
 end
