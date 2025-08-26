@@ -16,15 +16,13 @@ module Gitlab
         end
 
         def execute
-          # **/* allows to match any level of nesting
-          pattern = [prefix, "**/*", search, "*"].compact.join
+          pattern = [prefix, search, "*"].compact.join
 
-          raw_refs = repository.list_refs(
+          repository.list_refs(
             [pattern],
             sort_by: sort_by,
             pagination_params: pagination_params
           )
-          raw_refs.map { |ref| Ref.new(repository, ref.name, ref.target, nil) }
         rescue ArgumentError => e
           raise Gitlab::Git::InvalidPageToken, "Invalid page token: #{page_token}" if e.message.include?('page token')
 
@@ -36,8 +34,6 @@ module Gitlab
         attr_reader :repository, :search, :ref_type, :sort_by, :page_token
 
         def pagination_params
-          return unless @per_page
-
           { limit: per_page, page_token: page_token }.compact
         end
 

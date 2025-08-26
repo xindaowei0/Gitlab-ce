@@ -227,12 +227,6 @@ FactoryBot.define do
       import_type { :bitbucket_server }
     end
 
-    trait :github_import do
-      import_started
-      import_url { 'https://github.com' }
-      import_type { :github }
-    end
-
     trait :jira_dvcs_server do
       before(:create) do |project|
         create(:project_feature_usage, :dvcs_server, project: project)
@@ -513,6 +507,12 @@ FactoryBot.define do
       after(:build) do |project|
         stub_method(project, :empty_repo?) { false }
         stub_method(project.repository, :empty?) { false }
+      end
+    end
+
+    trait :stubbed_commit_count do
+      after(:build) do |project|
+        stub_method(project.repository, :commit_count) { 2 }
       end
     end
 

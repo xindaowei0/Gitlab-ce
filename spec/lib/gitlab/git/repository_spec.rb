@@ -1115,19 +1115,6 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
       end
     end
 
-    context 'offset' do
-      where(:offset) do
-        [-1, nil, 0]
-      end
-
-      with_them do
-        it 'returns commits with the given offset' do
-          commits = repository.log(offset: offset)
-          expect(commits).to be_an(Array)
-        end
-      end
-    end
-
     context 'limit validation' do
       where(:limit) do
         [0, nil, '', 'foo']
@@ -1742,15 +1729,16 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
 
   describe '#diff_blobs_with_raw_info' do
     let(:gitaly_diff_client) { double('Gitlab::GitalyClient::DiffService') }
-    let(:changed_paths) do
+
+    # SHAs used are from https://gitlab.com/gitlab-org/gitlab-test.
+    let(:left_blob) { '1e292f8fedd741b75372e19097c76d327140c312' }
+    let(:right_blob) { 'ddd0f15ae83993f5cb66a927a28673882e99100b' }
+
+    let(:blob_pairs) do
       [
-        Gitaly::ChangedPaths.new(
-          path: '/README',
-          status: :ADDED,
-          old_mode: 0,
-          new_mode: 33188,
-          old_blob_id: "0000000000000000000000000000000000000000",
-          new_blob_id: "ec4cf24cd106b6483345b92f2195491b6d852890"
+        Gitaly::DiffBlobsRequest::BlobPair.new(
+          left_blob: left_blob,
+          right_blob: right_blob
         )
       ]
     end
@@ -1759,13 +1747,13 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
       allow(repository).to receive(:gitaly_diff_client).and_return(gitaly_diff_client)
       allow(gitaly_diff_client).to receive(:diff_blobs_with_raw_info)
 
-      repository.diff_blobs_with_raw_info(changed_paths)
+      repository.diff_blobs_with_raw_info(blob_pairs)
     end
 
     it 'passes the values to the diff client' do
       expect(gitaly_diff_client)
         .to have_received(:diff_blobs_with_raw_info)
-        .with(changed_paths)
+        .with(blob_pairs)
     end
   end
 
@@ -1919,7 +1907,7 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
         it 'returns default values' do
           expect(gitaly_commit_client)
             .to have_received(:find_changed_paths)
-            .with(['sha'], merge_commit_diff_mode: nil, find_renames: false, diff_filters: nil)
+            .with(['sha'], merge_commit_diff_mode: nil, find_renames: false)
         end
       end
 
@@ -1933,7 +1921,7 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
         it 'passes the value on to the commit client' do
           expect(gitaly_commit_client)
             .to have_received(:find_changed_paths)
-            .with(['sha'], merge_commit_diff_mode: merge_commit_diff_mode, find_renames: false, diff_filters: nil)
+            .with(['sha'], merge_commit_diff_mode: merge_commit_diff_mode, find_renames: false)
         end
       end
 
@@ -1947,7 +1935,7 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
         it 'passes the value on to the commit client' do
           expect(gitaly_commit_client)
             .to have_received(:find_changed_paths)
-            .with(['sha'], merge_commit_diff_mode: nil, find_renames: find_renames, diff_filters: nil)
+            .with(['sha'], merge_commit_diff_mode: nil, find_renames: find_renames)
         end
       end
     end

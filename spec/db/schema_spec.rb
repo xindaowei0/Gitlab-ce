@@ -153,7 +153,7 @@ RSpec.describe 'Database schema',
       packages_nuget_symbols: %w[project_id],
       packages_package_files: %w[project_id],
       p_ci_builds: %w[erased_by_id partition_id auto_canceled_by_partition_id execution_config_id
-        upstream_pipeline_partition_id scoped_user_id],
+        upstream_pipeline_partition_id],
       p_ci_builds_metadata: %w[project_id build_id partition_id],
       p_ci_build_trace_metadata: %w[project_id],
       p_batched_git_ref_updates_deletions: %w[project_id partition_id],
@@ -180,7 +180,7 @@ RSpec.describe 'Database schema',
       routes: %w[source_id],
       security_findings: %w[project_id],
       sent_notifications: %w[project_id noteable_id recipient_id commit_id in_reply_to_discussion_id namespace_id], # namespace_id FK will be added to partitioned table
-      p_sent_notifications: %w[project_id noteable_id recipient_id commit_id in_reply_to_discussion_id],
+      sent_notifications_7abbf02cb6: %w[project_id noteable_id recipient_id commit_id in_reply_to_discussion_id],
       slack_integrations: %w[team_id user_id bot_user_id], # these are external Slack IDs
       snippets: %w[author_id],
       spam_logs: %w[user_id target_id],
@@ -253,7 +253,6 @@ RSpec.describe 'Database schema',
       group_scim_identities: %w[temp_source_id], # temporary column that is not a foreign key
       group_scim_auth_access_tokens: %w[temp_source_id], # temporary column that is not a foreign key
       secret_detection_token_statuses: %w[project_id],
-      security_finding_token_statuses: %w[security_finding_id project_id],
       system_access_group_microsoft_graph_access_tokens: %w[temp_source_id], # temporary column that is not a foreign key
       system_access_group_microsoft_applications: %w[temp_source_id], # temporary column that is not a foreign key
       subscription_user_add_on_assignment_versions: %w[item_id user_id purchase_id], # Managed by paper_trail gem, no need for FK on the historical data
@@ -261,9 +260,7 @@ RSpec.describe 'Database schema',
       # system_defined_status_id reference to fixed items model which is stored in code
       work_item_current_statuses: %w[system_defined_status_id],
       # we can't use a foreign key reference because we want to preserve namespace_id  for asynchronous deletion
-      p_knowledge_graph_replicas: %w[namespace_id],
-      # temp entry, removing FK on source_type_id and target_type_id until table is dropped in follow up MR
-      work_item_related_link_restrictions: %w[source_type_id target_type_id]
+      p_knowledge_graph_replicas: %w[namespace_id]
     }.with_indifferent_access.freeze
   end
 
@@ -276,15 +273,15 @@ RSpec.describe 'Database schema',
       events: 16,
       group_type_ci_runners: 18,
       instance_type_ci_runners: 18,
-      issues: 32,
-      members: 22, # Decrement by 1 after the removal of a temporary index https://gitlab.com/gitlab-org/gitlab/-/merge_requests/200163
-      merge_requests: 30,
+      issues: 35,
+      members: 21,
+      merge_requests: 32,
       namespaces: 26,
       notes: 16,
       p_ci_builds: 26,
       p_ci_pipelines: 24,
       packages_package_files: 16,
-      packages_packages: 27,
+      packages_packages: 28,
       project_type_ci_runners: 18,
       projects: 55,
       sbom_occurrences: 25,

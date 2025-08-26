@@ -23,12 +23,7 @@ import {
 import setWindowLocation from 'helpers/set_window_location_helper';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { STATUS_CLOSED, STATUS_OPEN } from '~/issues/constants';
-import {
-  CREATED_DESC,
-  UPDATED_DESC,
-  urlSortParams,
-  RELATIVE_POSITION_ASC,
-} from '~/issues/list/constants';
+import { CREATED_DESC, UPDATED_DESC, urlSortParams } from '~/issues/list/constants';
 import setSortPreferenceMutation from '~/issues/list/queries/set_sort_preference.mutation.graphql';
 import getUserWorkItemsDisplaySettingsPreferences from '~/work_items/graphql/get_user_preferences.query.graphql';
 import { scrollUp } from '~/lib/utils/scroll_utils';
@@ -55,7 +50,6 @@ import {
   TOKEN_TYPE_ORGANIZATION,
   TOKEN_TYPE_CONTACT,
   TOKEN_TYPE_RELEASE,
-  TOKEN_TYPE_PARENT,
 } from '~/vue_shared/components/filtered_search_bar/constants';
 import IssuableList from '~/vue_shared/issuable/list/components/issuable_list_root.vue';
 import CreateWorkItemModal from '~/work_items/components/create_work_item_modal.vue';
@@ -66,7 +60,6 @@ import getWorkItemsFullQuery from 'ee_else_ce/work_items/graphql/list/get_work_i
 import getWorkItemsSlimQuery from 'ee_else_ce/work_items/graphql/list/get_work_items_slim.query.graphql';
 import WorkItemDrawer from '~/work_items/components/work_item_drawer.vue';
 import {
-  CREATION_CONTEXT_LIST_ROUTE,
   DETAIL_VIEW_QUERY_PARAM_NAME,
   STATE_CLOSED,
   WORK_ITEM_TYPE_ENUM_EPIC,
@@ -78,7 +71,6 @@ import {
   WORK_ITEM_TYPE_NAME_TASK,
 } from '~/work_items/constants';
 import { createRouter } from '~/work_items/router';
-import workItemsReorderMutation from '~/work_items/graphql/work_items_reorder.mutation.graphql';
 import {
   workItemsQueryResponseCombined,
   workItemsQueryResponseNoLabels,
@@ -145,7 +137,6 @@ describeSkipVue3(skipReason, () => {
     additionalHandlers = [],
     canReadCrmOrganization = true,
     canReadCrmContact = true,
-    workItemsListParentFilter = false,
   } = {}) => {
     window.gon = {
       ...window.gon,
@@ -168,7 +159,6 @@ describeSkipVue3(skipReason, () => {
         glFeatures: {
           okrsMvc: true,
           workItemPlanningView,
-          workItemsListParentFilter,
         },
         canReadCrmOrganization,
         canReadCrmContact,
@@ -191,10 +181,6 @@ describeSkipVue3(skipReason, () => {
         workItemType: null,
         hasStatusFeature: true,
         releasesPath: RELEASES_ENDPOINT,
-        metadataLoading: false,
-        email: '',
-        hasAnyWorkItems: false,
-        projectImportJiraPath: '/project/import/jira',
         ...provide,
       },
       propsData: {
@@ -340,7 +326,6 @@ describeSkipVue3(skipReason, () => {
           expect.objectContaining({ title: 'Due date' }),
           expect.objectContaining({ title: 'Popularity' }),
           expect.objectContaining({ title: 'Label priority' }),
-          expect.objectContaining({ title: 'Manual' }),
           expect.objectContaining({ title: 'Title' }),
           expect.objectContaining({ title: 'Start date' }),
           expect.objectContaining({ title: 'Health' }),
@@ -370,7 +355,6 @@ describeSkipVue3(skipReason, () => {
           expect.objectContaining({ title: 'Due date' }),
           expect.objectContaining({ title: 'Popularity' }),
           expect.objectContaining({ title: 'Label priority' }),
-          expect.objectContaining({ title: 'Manual' }),
           expect.objectContaining({ title: 'Title' }),
           expect.objectContaining({ title: 'Start date' }),
         ]);
@@ -378,7 +362,7 @@ describeSkipVue3(skipReason, () => {
     });
 
     describe('when epics list', () => {
-      it('does not render "Priority", "Label priority", "Manual" and "Weight" sort options', async () => {
+      it('does not render "Priority", "Label priority", and "Weight" sort options', async () => {
         mountComponent({
           provide: {
             hasBlockedIssuesFeature: true,
@@ -693,52 +677,6 @@ describeSkipVue3(skipReason, () => {
             expect.arrayContaining([
               expect.objectContaining({
                 type: TOKEN_TYPE_CONTACT,
-              }),
-            ]),
-          );
-        });
-      });
-    });
-
-    describe('Parent filter token', () => {
-      describe('when workItemsListParentFilter is true', () => {
-        beforeEach(async () => {
-          mountComponent({ workItemsListParentFilter: true, provide: { isGroup: false } });
-          await waitForPromises();
-        });
-
-        it('configures parent token with correct properties', () => {
-          const parentToken = findIssuableList()
-            .props('searchTokens')
-            .find((token) => token.type === TOKEN_TYPE_PARENT);
-
-          expect(parentToken).toMatchObject({
-            fullPath: 'full/path',
-            isProject: true,
-            recentSuggestionsStorageKey: 'full/path-issues-recent-tokens-parent',
-            operators: [
-              { description: 'is', value: '=' },
-              { description: 'is not one of', value: '!=' },
-            ],
-          });
-        });
-      });
-
-      describe('when workItemsListParentFilter is false', () => {
-        beforeEach(async () => {
-          mountComponent({ workItemsListParentFilter: false, provide: { isGroup: false } });
-          await waitForPromises();
-        });
-
-        it('does not include parent token in available tokens', () => {
-          const tokens = findIssuableList()
-            .props('searchTokens')
-            .map((token) => token.type);
-
-          expect(tokens).not.toEqual(
-            expect.arrayContaining([
-              expect.objectContaining({
-                type: TOKEN_TYPE_PARENT,
               }),
             ]),
           );
@@ -1445,13 +1383,6 @@ describeSkipVue3(skipReason, () => {
       expect(findCreateWorkItemModal().exists()).toBe(showNewWorkItem);
     });
 
-    it('renders with "list route" creation context', async () => {
-      mountComponent();
-      await waitForPromises();
-
-      expect(findCreateWorkItemModal().props('creationContext')).toBe(CREATION_CONTEXT_LIST_ROUTE);
-    });
-
     describe('allowedWorkItemTypes', () => {
       it('returns empty array when group', async () => {
         mountComponent({ provide: { isGroup: true } });
@@ -1603,65 +1534,6 @@ describeSkipVue3(skipReason, () => {
       await waitForPromises();
 
       expect(findWorkItemListHeading().exists()).toBe(true);
-    });
-
-    it('skips the work item queries when metadata is loading', async () => {
-      mountComponent({ provide: { metadataLoading: true } });
-      await waitForPromises();
-
-      expect(defaultQueryHandler).not.toHaveBeenCalled();
-      expect(defaultSlimQueryHandler).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('when "reorder" event is emitted by IssuableList', () => {
-    beforeEach(async () => {
-      mountComponent({
-        provide: { initialSort: RELATIVE_POSITION_ASC },
-      });
-      await waitForPromises();
-    });
-
-    describe('when successful', () => {
-      describe.each`
-        description                        | oldIndex | newIndex | expectedMoveBeforeId                                                   | expectedMoveAfterId
-        ${'first item to second position'} | ${0}     | ${1}     | ${workItemsQueryResponseCombined.data.namespace.workItems.nodes[1].id} | ${null}
-        ${'second item to first position'} | ${1}     | ${0}     | ${null}                                                                | ${workItemsQueryResponseCombined.data.namespace.workItems.nodes[0].id}
-      `(
-        'when moving $description',
-        ({ oldIndex, newIndex, expectedMoveBeforeId, expectedMoveAfterId }) => {
-          it('calls workItemsReorder mutation with correct parameters', async () => {
-            const reorderMutationSpy = jest.fn().mockResolvedValue({
-              data: {
-                workItemsReorder: {
-                  workItem: workItemsQueryResponseCombined.data.namespace.workItems.nodes[oldIndex],
-                  errors: [],
-                },
-              },
-            });
-
-            mountComponent({
-              provide: { initialSort: RELATIVE_POSITION_ASC },
-              additionalHandlers: [[workItemsReorderMutation, reorderMutationSpy]],
-            });
-            await waitForPromises();
-
-            findIssuableList().vm.$emit('reorder', { oldIndex, newIndex });
-            await waitForPromises();
-
-            const expectedInput = {
-              id: workItemsQueryResponseCombined.data.namespace.workItems.nodes[oldIndex].id,
-            };
-
-            if (expectedMoveBeforeId) expectedInput.moveBeforeId = expectedMoveBeforeId;
-            if (expectedMoveAfterId) expectedInput.moveAfterId = expectedMoveAfterId;
-
-            expect(reorderMutationSpy).toHaveBeenCalledWith({
-              input: expectedInput,
-            });
-          });
-        },
-      );
     });
   });
 });

@@ -1,6 +1,6 @@
 <script>
 import { GlResizeObserverDirective, GlEmptyState, GlSkeletonLoader } from '@gitlab/ui';
-import { GlBreakpointInstance } from '@gitlab/ui/src/utils';
+import { GlBreakpointInstance } from '@gitlab/ui/dist/utils';
 import { createAlert } from '~/alert';
 import axios from '~/lib/utils/axios_utils';
 import { joinPaths } from '~/lib/utils/url_utility';
@@ -18,6 +18,7 @@ import {
   ALERT_DANGER_IMAGE,
   FETCH_IMAGES_LIST_ERROR_MESSAGE,
   UNFINISHED_STATUS,
+  MISSING_OR_DELETED_IMAGE_BREADCRUMB,
   MISSING_OR_DELETED_IMAGE_TITLE,
   MISSING_OR_DELETED_IMAGE_MESSAGE,
 } from '../constants/index';
@@ -40,7 +41,7 @@ export default {
     GlResizeObserver: GlResizeObserverDirective,
   },
   mixins: [Tracking.mixin()],
-  inject: ['config'],
+  inject: ['breadCrumbState', 'config'],
   i18n: {
     MISSING_OR_DELETED_IMAGE_TITLE,
     MISSING_OR_DELETED_IMAGE_MESSAGE,
@@ -62,6 +63,9 @@ export default {
       query: getContainerRepositoryDetailsQuery,
       variables() {
         return this.queryVariables;
+      },
+      result() {
+        this.updateBreadcrumb();
       },
       error() {
         createAlert({ message: FETCH_IMAGES_LIST_ERROR_MESSAGE });
@@ -104,6 +108,12 @@ export default {
     },
   },
   methods: {
+    updateBreadcrumb() {
+      const name = this.containerRepository?.id
+        ? this.containerRepository?.name || this.containerRepository?.project?.path
+        : MISSING_OR_DELETED_IMAGE_BREADCRUMB;
+      this.breadCrumbState.updateName(name);
+    },
     confirmDelete() {
       this.$refs.deleteImage.doDelete();
     },

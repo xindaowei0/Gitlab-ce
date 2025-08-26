@@ -25,7 +25,7 @@ module QA
     let(:gitlab_version) { "18.0.0" }
     let(:ruby_version) { "3.2.5" }
 
-    let(:skip_pipeline) { File.read(File.join(project_root, ".gitlab/ci/overrides/skip.yml")) }
+    let(:skip_pipeline) { File.read(File.join(project_root, ".gitlab/ci/_skip.yml")) }
     let(:noop_reason) { "no-op run, nothing will be executed!" }
     let(:noop_pipeline) do
       <<~YML
@@ -44,23 +44,9 @@ module QA
       let(:scenario_examples) { {} }
       let(:noop_reason) { "no-op run, pipeline:skip-e2e label detected" }
 
-      let(:omnibus_noop_pipeline) do
-        <<~YML
-          spec:
-            inputs:
-              pipeline-type:
-                type: string
-                default: external
-          ---
-          #{noop_pipeline}
-        YML
-      end
-
       before do
         allow(File).to receive(:write)
-          .with(/(test|performance)-on-(gdk|cng|omnibus-nightly)-pipeline.yml/, noop_pipeline)
-        allow(File).to receive(:write)
-          .with(/test-on-omnibus-pipeline.yml/, omnibus_noop_pipeline)
+          .with(/(test|performance)-on-(gdk|cng|omnibus|omnibus-nightly)-pipeline.yml/, noop_pipeline)
       end
 
       it "creates a noop pipeline with skip message" do

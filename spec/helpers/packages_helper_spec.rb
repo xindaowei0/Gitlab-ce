@@ -562,18 +562,4 @@ RSpec.describe PackagesHelper, feature_category: :package_registry do
       end
     end
   end
-
-  describe '#terraform_module_presenter' do
-    let_it_be(:package) { create(:terraform_module_package) }
-
-    subject(:presenter) { helper.terraform_module_presenter(package) }
-
-    it 'uses terraform module presenter' do
-      expect_next_instance_of(::Packages::TerraformModule::PackagePresenter) do |presenter|
-        expect(presenter).to receive(:to_json)
-      end
-
-      presenter
-    end
-  end
 end

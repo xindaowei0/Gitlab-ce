@@ -44,7 +44,7 @@ RSpec.shared_context 'GroupPolicy context' do
   let(:planner_permissions) do
     guest_permissions + %i[
       admin_label admin_milestone admin_issue_board admin_issue_board_list
-      admin_issue admin_work_item update_issue read_confidential_issues read_internal_note
+      admin_issue admin_work_item update_issue destroy_issue read_confidential_issues read_internal_note
       read_crm_contact read_crm_organization
     ]
   end
@@ -70,9 +70,6 @@ RSpec.shared_context 'GroupPolicy context' do
     %i[
       create_custom_emoji
       create_package
-      create_observability_access_request
-      update_o11y_settings
-      delete_o11y_settings
       read_cluster
       read_observability_portal
     ]

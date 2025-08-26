@@ -191,7 +191,7 @@ module Ci
     validates :yaml_errors, bytesize: { maximum: -> { YAML_ERRORS_MAX_LENGTH } }, if: :yaml_errors_changed?
 
     after_create :keep_around_commits, unless: :importing?
-    after_commit :trigger_status_change_subscriptions, if: :saved_change_to_status?
+    after_commit :trigger_pipeline_status_change_subscription, if: :saved_change_to_status?
     after_commit :track_ci_pipeline_created_event, on: :create, if: :internal_pipeline?
     after_find :observe_age_in_minutes, unless: :importing?
 
@@ -636,12 +636,8 @@ module Ci
       :ci_pipelines
     end
 
-    def trigger_status_change_subscriptions
+    def trigger_pipeline_status_change_subscription
       GraphqlTriggers.ci_pipeline_status_updated(self)
-
-      return unless self.pipeline_schedule_id.present?
-
-      GraphqlTriggers.ci_pipeline_schedule_status_updated(self.pipeline_schedule)
     end
 
     def uses_needs?
@@ -1053,13 +1049,7 @@ module Ci
     end
 
     def builds_in_self_and_project_descendants
-      latest_pipelines = self_and_project_descendants.preload(:source_bridge)
-
-      if Feature.enabled?(:show_child_reports_in_mr_page, project)
-        latest_pipelines = latest_pipelines.reject { |pipeline| pipeline&.source_bridge&.retried? }
-      end
-
-      Ci::Build.in_partition(self).latest.where(pipeline: latest_pipelines)
+      Ci::Build.in_partition(self).latest.where(pipeline: self_and_project_descendants)
     end
 
     def bridges_in_self_and_project_descendants
@@ -1179,12 +1169,8 @@ module Ci
       builds.latest.with_artifacts(reports_scope)
     end
 
-    def latest_test_report_builds_in_self_and_project_descendants
-      latest_report_builds_in_self_and_project_descendants(Ci::JobArtifact.of_report_type(:test)).preload(:project, :metadata, :job_definition, job_artifacts: :artifact_report)
-    end
-
     def latest_test_report_builds
-      latest_report_builds(Ci::JobArtifact.of_report_type(:test)).preload(:project, :metadata, :job_definition, job_artifacts: :artifact_report)
+      latest_report_builds(Ci::JobArtifact.of_report_type(:test)).preload(:project, :metadata, job_artifacts: :artifact_report)
     end
 
     def latest_report_builds_in_self_and_project_descendants(reports_scope = ::Ci::JobArtifact.all_reports)
@@ -1252,26 +1238,14 @@ module Ci
 
     def test_report_summary
       strong_memoize(:test_report_summary) do
-        if Feature.enabled?(:show_child_reports_in_mr_page, project)
-          Gitlab::Ci::Reports::TestReportSummary.new(latest_builds_report_results_in_self_and_descendants)
-        else
-          Gitlab::Ci::Reports::TestReportSummary.new(latest_builds_report_results)
-        end
+        Gitlab::Ci::Reports::TestReportSummary.new(latest_builds_report_results)
       end
     end
 
     def test_reports
-      if Feature.enabled?(:show_child_reports_in_mr_page, project)
-        Gitlab::Ci::Reports::TestReport.new.tap do |test_reports|
-          latest_test_report_builds_in_self_and_project_descendants.find_each do |build|
-            build.collect_test_reports!(test_reports)
-          end
-        end
-      else
-        Gitlab::Ci::Reports::TestReport.new.tap do |test_reports|
-          latest_test_report_builds.find_each do |build|
-            build.collect_test_reports!(test_reports)
-          end
+      Gitlab::Ci::Reports::TestReport.new.tap do |test_reports|
+        latest_test_report_builds.find_each do |build|
+          build.collect_test_reports!(test_reports)
         end
       end
     end
@@ -1375,10 +1349,6 @@ module Ci
 
     def merge_request?
       merge_request_id.present? && merge_request.present?
-    end
-
-    def merge_request_from_forked_project?
-      merge_request? && merge_request.for_fork?
     end
 
     def external_pull_request?
@@ -1523,11 +1493,7 @@ module Ci
 
     def has_test_reports?
       strong_memoize(:has_test_reports) do
-        if Feature.enabled?(:show_child_reports_in_mr_page, project)
-          latest_report_builds_in_self_and_project_descendants(::Ci::JobArtifact.of_report_type(:test)).exists?
-        else
-          has_reports?(::Ci::JobArtifact.of_report_type(:test))
-        end
+        has_reports?(::Ci::JobArtifact.of_report_type(:test))
       end
     end
 
@@ -1618,10 +1584,6 @@ module Ci
       ::Gitlab::Ci::Pipeline::Metrics
         .pipeline_age_histogram
         .observe({}, age_in_minutes)
-    end
-
-    def latest_builds_report_results_in_self_and_descendants
-      Ci::BuildReportResult.where(build_id: latest_test_report_builds_in_self_and_project_descendants.ids)
     end
 
     def age_metric_enabled?

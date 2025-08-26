@@ -753,7 +753,7 @@ RSpec/FactoriesInMigrationSpecs:
 RSpec/FeatureCategory:
   Enabled: true
   Exclude:
-    - 'qa/spec/**/*.rb'
+    - 'qa/**/*.rb'
     - 'gems/**/*.rb'
 
 RSpec/FactoryBot/AvoidCreate:
@@ -1032,11 +1032,6 @@ Cop/PutGroupRoutesUnderScope:
   Include:
     - 'config/routes/group.rb'
     - 'ee/config/routes/group.rb'
-
-Mcp/UseApiService:
-  Enabled: true
-  Include:
-    - 'app/services/mcp/tools/*'
 
 Migration/ComplexIndexesRequireName:
   Exclude:

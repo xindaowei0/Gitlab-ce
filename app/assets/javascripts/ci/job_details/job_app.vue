@@ -1,6 +1,6 @@
 <script>
 import { GlLoadingIcon, GlIcon, GlAlert } from '@gitlab/ui';
-import { GlBreakpointInstance as bp } from '@gitlab/ui/src/utils';
+import { GlBreakpointInstance as bp } from '@gitlab/ui/dist/utils';
 import { throttle, isEmpty } from 'lodash';
 // eslint-disable-next-line no-restricted-imports
 import { mapGetters, mapState, mapActions } from 'vuex';
@@ -314,7 +314,7 @@ export default {
             @exitFullscreen="exitFullscreen"
           />
 
-          <log :search-results="searchResults" @toggleCollapsibleLine="updateScroll" />
+          <log :search-results="searchResults" />
 
           <nav
             v-if="displayStickyFooter"

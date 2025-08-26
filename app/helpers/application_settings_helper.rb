@@ -637,10 +637,10 @@ module ApplicationSettingsHelper
       :reindexing_minimum_relative_bloat_size,
       :anonymous_searches_allowed,
       :git_push_pipeline_limit,
-      :delay_user_account_self_deletion,
-      :resource_usage_limits
+      :delay_user_account_self_deletion
     ].tap do |settings|
       unless Gitlab.com?
+        settings << :resource_usage_limits
         settings << :deactivate_dormant_users
         settings << :deactivate_dormant_users_period
         settings << :nuget_skip_metadata_url_validation
@@ -759,11 +759,6 @@ module ApplicationSettingsHelper
     {
       deletion_adjourned_period: @application_setting[:deletion_adjourned_period]
     }
-  end
-
-  # Overridden in EE
-  def custom_admin_roles_available?
-    false
   end
 end
 

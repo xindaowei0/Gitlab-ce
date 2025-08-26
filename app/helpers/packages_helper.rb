@@ -23,9 +23,10 @@ module PackagesHelper
     expose_url(package_registry_project_path)
   end
 
-  def terraform_module_presenter(package)
-    presenter = ::Packages::TerraformModule::PackagePresenter.new(package)
-    presenter.to_json
+  def package_from_presenter(package)
+    presenter = ::Packages::Detail::PackagePresenter.new(package)
+
+    presenter.detail_view.to_json
   end
 
   def pypi_registry_url(project)

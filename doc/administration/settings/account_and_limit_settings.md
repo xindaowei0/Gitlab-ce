@@ -392,7 +392,6 @@ Custom token prefixes apply only to the following tokens:
 - [Feature flags client tokens](../../operations/feature_flags.md#get-access-credentials)
 - [Incoming email tokens](../../security/tokens/_index.md#incoming-email-token)
 - [OAuth application secrets](../../integration/oauth_provider.md)
-- [Pipeline trigger tokens](../../ci/triggers/_index.md#create-a-pipeline-trigger-token)
 
 Prerequisites:
 
@@ -661,13 +660,6 @@ By default, new users can create top-level groups. GitLab administrators can pre
 1. Select **Settings** > **General**.
 1. Expand **Account and limit**.
 1. Clear the **Allow new users to create top-level groups** checkbox.
-
-{{< alert type="note" >}}
-
-This setting applies only to users added after you turn off the setting. Existing users
-can still create top-level groups.
-
-{{< /alert >}}
 
 ## Prevent non-members from creating projects and groups
 

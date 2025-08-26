@@ -411,19 +411,6 @@ export const PROJECT_FILES_GO_TO_COMPARE = {
   defaultKeys: ['shift+c'],
 };
 
-export const FOCUS_FILE_TREE_BROWSER_FILTER_BAR = {
-  id: 'projectFiles.focusFTBFilterBar',
-  description: __('Focus file tree browser filter bar'),
-  defaultKeys: ['f'],
-  overrideGlobalHotkey: true,
-};
-
-export const TOGGLE_FILE_TREE_BROWSER_VISIBILITY = {
-  id: 'projectFiles.toggleFTBVisibility',
-  description: __('Toggle file tree browser visibility'),
-  defaultKeys: ['shift+f'],
-};
-
 export const ISSUABLE_COMMENT_OR_REPLY = {
   id: 'issuables.commentReply',
   description: __('Comment/Reply (quoting selected text)'),

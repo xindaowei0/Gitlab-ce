@@ -6,12 +6,11 @@ RSpec.describe Projects::CreateService, '#execute', feature_category: :groups_an
   include ExternalAuthorizationServiceHelpers
 
   let_it_be(:user) { create(:user) }
-  let_it_be(:namespace) { user.namespace }
   let(:project_name) { 'GitLab' }
   let(:opts) do
     {
       name: project_name,
-      namespace_id: namespace.id
+      namespace_id: user.namespace.id
     }
   end
 
@@ -19,28 +18,24 @@ RSpec.describe Projects::CreateService, '#execute', feature_category: :groups_an
     subject(:project) { create_project(user, opts) }
 
     before_all do
-      create(:admin_label, title: 'bug', organization: namespace.organization)
-      create(:admin_label)
+      Label.create!(title: 'bug', template: true)
     end
 
-    it 'creates labels on project creation. Only those that belong to the project organization' do
-      expect(project.reload.labels).to contain_exactly(
-        have_attributes(
-          type: 'ProjectLabel',
-          project_id: project.id,
-          title: 'bug'
-        )
+    it 'creates labels on project creation' do
+      expect(project.labels).to include have_attributes(
+        type: eq('ProjectLabel'),
+        project_id: eq(project.id),
+        title: eq('bug')
       )
     end
 
     context 'using gitlab project import' do
       before do
-        stub_application_setting(import_sources: %w[gitlab_project])
         opts[:import_type] = 'gitlab_project'
       end
 
       it 'does not creates labels on project creation' do
-        expect(project.reload.labels).to be_empty
+        expect(project.labels.size).to eq(0)
       end
     end
   end

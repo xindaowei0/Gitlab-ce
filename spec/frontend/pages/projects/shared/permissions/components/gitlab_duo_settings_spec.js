@@ -12,29 +12,25 @@ const defaultProps = {
   amazonQAutoReviewEnabled: false,
   duoFeaturesLocked: false,
   licensedAiFeaturesAvailable: true,
-  experimentFeaturesEnabled: true,
-  paidDuoTier: true,
   duoContextExclusionSettings: {
-    exclusionRules: ['*.log', 'node_modules/'],
+    exclusion_rules: ['*.log', 'node_modules/'],
   },
-  initialDuoFlowEnabled: false,
 };
 
 describe('GitlabDuoSettings', () => {
   let wrapper;
 
-  const createWrapper = (props = {}, provide = {}) => {
+  const mountComponent = (props = {}, provide = {}, mountFn = mountExtended) => {
     const propsData = {
       ...defaultProps,
       ...props,
     };
 
-    return mountExtended(GitlabDuoSettings, {
+    return mountFn(GitlabDuoSettings, {
       propsData,
       provide: {
         glFeatures: {
           useDuoContextExclusion: true,
-          duoWorkflowInCi: false,
           ...provide,
         },
       },
@@ -50,11 +46,16 @@ describe('GitlabDuoSettings', () => {
     wrapper.findAll(
       'input[name="project[project_setting_attributes][duo_context_exclusion_settings][exclusion_rules][]"]',
     );
-  const findDuoRemoteFlowsToggle = () => wrapper.findByTestId('duo-remote-flows-enabled');
-  const findAutoReviewToggle = () => wrapper.findByTestId('amazon-q-auto-review-enabled');
 
   beforeEach(() => {
-    wrapper = createWrapper();
+    wrapper = mountComponent();
+  });
+
+  afterEach(() => {
+    if (wrapper) {
+      wrapper.destroy();
+      wrapper = null;
+    }
   });
 
   it('renders the component correctly', () => {
@@ -75,7 +76,7 @@ describe('GitlabDuoSettings', () => {
 
   describe('Duo', () => {
     it('shows duo toggle', () => {
-      wrapper = createWrapper({});
+      wrapper = mountComponent({});
 
       expect(findDuoSettings().exists()).toBe(true);
       expect(findDuoSettings().props()).toEqual({
@@ -89,50 +90,54 @@ describe('GitlabDuoSettings', () => {
 
     describe('Auto review settings', () => {
       it('hides auto review toggle within Duo settings when Amazon Q is not available', () => {
-        wrapper = createWrapper({ amazonQAvailable: false });
+        wrapper = mountComponent({ amazonQAvailable: false });
 
-        expect(findAutoReviewToggle().exists()).toBe(false);
+        const autoReviewToggle = wrapper.findByTestId('amazon_q_auto_review_enabled');
+        expect(autoReviewToggle.exists()).toBe(false);
       });
 
       it('shows auto review toggle within Duo settings', () => {
-        wrapper = createWrapper({ amazonQAvailable: true });
+        wrapper = mountComponent({ amazonQAvailable: true });
 
-        expect(findAutoReviewToggle().exists()).toBe(true);
+        const autoReviewToggle = wrapper.findByTestId('amazon_q_auto_review_enabled');
+        expect(autoReviewToggle.exists()).toBe(true);
       });
 
       it('disables auto review toggle when Duo features are locked', () => {
-        wrapper = createWrapper({
+        wrapper = mountComponent({
           amazonQAvailable: true,
           duoFeaturesLocked: true,
         });
 
-        expect(findAutoReviewToggle().props('disabled')).toBe(true);
+        const autoReviewToggle = wrapper.findByTestId('amazon_q_auto_review_enabled');
+        expect(autoReviewToggle.props('disabled')).toBe(true);
       });
 
       it('disables auto review toggle when Duo features are not enabled', () => {
-        wrapper = createWrapper({
+        wrapper = mountComponent({
           amazonQAvailable: true,
           duoFeaturesEnabled: false,
         });
 
-        expect(findAutoReviewToggle().props('disabled')).toBe(true);
+        const autoReviewToggle = wrapper.findByTestId('amazon_q_auto_review_enabled');
+        expect(autoReviewToggle.props('disabled')).toBe(true);
       });
 
       it('enables auto review toggle when Amazon Q and Duo features are enabled', () => {
-        wrapper = createWrapper({
+        wrapper = mountComponent({
           amazonQAvailable: true,
           duoFeaturesEnabled: true,
         });
 
-        expect(findAutoReviewToggle().props('disabled')).toBe(false);
+        const autoReviewToggle = wrapper.findByTestId('amazon_q_auto_review_enabled');
+        expect(autoReviewToggle.props('disabled')).toBe(false);
       });
 
       it('updates the hidden input value when toggled', async () => {
-        wrapper = createWrapper({
+        wrapper = mountComponent({
           amazonQAvailable: true,
           amazonQAutoReviewEnabled: true,
           duoFeaturesEnabled: true,
-          initialDuoFlowEnabled: false,
         });
 
         const findHiddenInput = () =>
@@ -140,7 +145,8 @@ describe('GitlabDuoSettings', () => {
 
         expect(parseBoolean(findHiddenInput().attributes('value'))).toBe(true);
 
-        await findAutoReviewToggle().vm.$emit('change', false);
+        const autoReviewToggle = wrapper.findByTestId('amazon_q_auto_review_enabled');
+        await autoReviewToggle.vm.$emit('change', false);
 
         // Vue 3 returns an empty string, while Vue 2 returns 'false'
         // That's why we parse a boolean to verify the value both for Vue 2 and Vue 3
@@ -148,60 +154,16 @@ describe('GitlabDuoSettings', () => {
       });
     });
 
-    describe('Duo Flow settings', () => {
-      describe.each`
-        duoWorkflowInCi | amazonQAvailable | duoFeaturesEnabled | shouldRender | scenario
-        ${false}        | ${false}         | ${true}            | ${false}     | ${'duoWorkflowInCi flag is disabled'}
-        ${true}         | ${true}          | ${true}            | ${false}     | ${'Amazon Q is enabled'}
-        ${true}         | ${false}         | ${false}           | ${false}     | ${'Duo features are not enabled'}
-        ${true}         | ${false}         | ${true}            | ${true}      | ${'all conditions are met'}
-      `(
-        'when $scenario',
-        ({ duoWorkflowInCi, amazonQAvailable, duoFeaturesEnabled, shouldRender }) => {
-          beforeEach(() => {
-            wrapper = createWrapper({ amazonQAvailable, duoFeaturesEnabled }, { duoWorkflowInCi });
-          });
-
-          it(`${shouldRender ? 'renders' : 'does not render'} the Duo remote flows toggle`, () => {
-            expect(findDuoRemoteFlowsToggle().exists()).toBe(shouldRender);
-          });
-        },
-      );
-
-      describe('when Duo remote flows toggle is rendered', () => {
-        beforeEach(() => {
-          wrapper = createWrapper(
-            { duoFeaturesEnabled: true, amazonQAvailable: false },
-            { duoWorkflowInCi: true },
-          );
-        });
-
-        it('clicking on the checkbox and submitting passes along the data to the rest call', async () => {
-          const duoRemoteFlowsToggle = findDuoRemoteFlowsToggle();
-          const hiddenInput = wrapper.find(
-            'input[name="project[project_setting_attributes][duo_remote_flows_enabled]"]',
-          );
-
-          expect(duoRemoteFlowsToggle.exists()).toBe(true);
-          expect(parseBoolean(hiddenInput.attributes('value'))).toBe(false);
-
-          await duoRemoteFlowsToggle.vm.$emit('change', true);
-
-          expect(parseBoolean(hiddenInput.attributes('value'))).toBe(true);
-        });
-      });
-    });
-
     describe('when areDuoSettingsLocked is false', () => {
       it('does not show CascadingLockIcon', () => {
-        wrapper = createWrapper({ duoFeaturesLocked: false });
+        wrapper = mountComponent({ duoFeaturesLocked: false });
         expect(findDuoCascadingLockIcon().exists()).toBe(false);
       });
     });
 
     describe('when areDuoSettingsLocked is true', () => {
       it('shows CascadingLockIcon when cascadingSettingsData is provided', () => {
-        wrapper = createWrapper({
+        wrapper = mountComponent({
           cascadingSettingsData: {
             lockedByAncestor: false,
             lockedByApplicationSetting: false,
@@ -213,7 +175,7 @@ describe('GitlabDuoSettings', () => {
       });
 
       it('passes correct props to CascadingLockIcon', () => {
-        wrapper = createWrapper({
+        wrapper = mountComponent({
           cascadingSettingsData: {
             lockedByAncestor: false,
             lockedByApplicationSetting: false,
@@ -229,7 +191,7 @@ describe('GitlabDuoSettings', () => {
       });
 
       it('does not show CascadingLockIcon when cascadingSettingsData is empty', () => {
-        wrapper = createWrapper({
+        wrapper = mountComponent({
           cascadingSettingsData: {},
           duoFeaturesLocked: true,
         });
@@ -237,7 +199,7 @@ describe('GitlabDuoSettings', () => {
       });
 
       it('does not show CascadingLockIcon when cascadingSettingsData is null', () => {
-        wrapper = createWrapper({
+        wrapper = mountComponent({
           cascadingSettingsData: null,
           duoFeaturesLocked: true,
         });
@@ -248,7 +210,7 @@ describe('GitlabDuoSettings', () => {
 
   describe('Amazon Q', () => {
     it('shows Amazon Q text for duo field when Amazon Q is enabled', () => {
-      wrapper = createWrapper({ amazonQAvailable: true });
+      wrapper = mountComponent({ amazonQAvailable: true });
 
       expect(findDuoSettings().exists()).toBe(true);
       expect(findDuoSettings().props()).toEqual({
@@ -263,7 +225,7 @@ describe('GitlabDuoSettings', () => {
 
   describe('ExclusionSettings', () => {
     it('renders ExclusionSettings component when duo features are available', () => {
-      wrapper = createWrapper(
+      wrapper = mountComponent(
         { licensedAiFeaturesAvailable: true },
         { useDuoContextExclusion: true },
       );
@@ -273,7 +235,7 @@ describe('GitlabDuoSettings', () => {
     });
 
     it('does not render ExclusionSettings when duo features are not available', () => {
-      wrapper = createWrapper(
+      wrapper = mountComponent(
         { licensedAiFeaturesAvailable: false },
         { useDuoContextExclusion: true },
       );
@@ -282,7 +244,7 @@ describe('GitlabDuoSettings', () => {
     });
 
     it('does not render ExclusionSettings when feature flag is disabled', () => {
-      wrapper = createWrapper(
+      wrapper = mountComponent(
         { licensedAiFeaturesAvailable: true },
         { useDuoContextExclusion: false },
       );
@@ -290,43 +252,8 @@ describe('GitlabDuoSettings', () => {
       expect(findExclusionSettings().exists()).toBe(false);
     });
 
-    it('does not render ExclusionSettings when experiment features are disabled', () => {
-      wrapper = createWrapper(
-        { licensedAiFeaturesAvailable: true, experimentFeaturesEnabled: false },
-        { useDuoContextExclusion: true },
-      );
-
-      expect(findExclusionSettings().exists()).toBe(false);
-    });
-
-    it('does not render ExclusionSettings when paidDuoTier is false', () => {
-      wrapper = createWrapper(
-        {
-          licensedAiFeaturesAvailable: true,
-          experimentFeaturesEnabled: true,
-          paidDuoTier: false,
-        },
-        { useDuoContextExclusion: true },
-      );
-
-      expect(findExclusionSettings().exists()).toBe(false);
-    });
-
-    it('renders ExclusionSettings when paidDuoTier is true', () => {
-      wrapper = createWrapper(
-        {
-          licensedAiFeaturesAvailable: true,
-          experimentFeaturesEnabled: true,
-          paidDuoTier: true,
-        },
-        { useDuoContextExclusion: true },
-      );
-
-      expect(findExclusionSettings().exists()).toBe(true);
-    });
-
     it('updates exclusion rules when ExclusionSettings emits update', async () => {
-      wrapper = createWrapper(
+      wrapper = mountComponent(
         { licensedAiFeaturesAvailable: true },
         { useDuoContextExclusion: true },
       );
@@ -341,7 +268,7 @@ describe('GitlabDuoSettings', () => {
     });
 
     it('renders hidden inputs for exclusion rules form submission', () => {
-      wrapper = createWrapper(
+      wrapper = mountComponent(
         { licensedAiFeaturesAvailable: true },
         { useDuoContextExclusion: true },
       );
@@ -353,7 +280,7 @@ describe('GitlabDuoSettings', () => {
     });
 
     it('updates hidden inputs when exclusion rules change', async () => {
-      wrapper = createWrapper(
+      wrapper = mountComponent(
         { licensedAiFeaturesAvailable: true },
         { useDuoContextExclusion: true },
       );
@@ -374,11 +301,10 @@ describe('GitlabDuoSettings', () => {
     });
 
     it('handles empty exclusion rules', () => {
-      wrapper = createWrapper(
+      wrapper = mountComponent(
         {
           licensedAiFeaturesAvailable: true,
-          experimentFeaturesEnabled: true,
-          duoContextExclusionSettings: { exclusionRules: [] },
+          duoContextExclusionSettings: { exclusion_rules: [] },
         },
         { useDuoContextExclusion: true },
       );
@@ -393,10 +319,9 @@ describe('GitlabDuoSettings', () => {
     });
 
     it('handles missing duo context exclusion settings', () => {
-      wrapper = createWrapper(
+      wrapper = mountComponent(
         {
           licensedAiFeaturesAvailable: true,
-          experimentFeaturesEnabled: true,
           duoContextExclusionSettings: {},
         },
         { useDuoContextExclusion: true },
@@ -415,7 +340,7 @@ describe('GitlabDuoSettings', () => {
       // Mock the closest method to return our mock form
       const mockClosest = jest.fn().mockReturnValue(mockForm);
 
-      wrapper = createWrapper(
+      wrapper = mountComponent(
         { licensedAiFeaturesAvailable: true },
         { useDuoContextExclusion: true },
       );

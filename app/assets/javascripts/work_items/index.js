@@ -59,7 +59,6 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
     groupIssuesPath,
     labelsFetchPath,
     hasLinkedItemsEpicsFeature,
-    duoRemoteFlowsEnabled,
     canCreateProjects,
     newProjectPath,
     projectNamespaceFullPath,
@@ -70,9 +69,6 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
     canReadCrmOrganization,
     canReadCrmContact,
     releasesPath,
-    projectImportJiraPath,
-    rssPath,
-    calendarPath,
   } = el.dataset;
 
   const isGroup = workspaceType === WORKSPACE_GROUP;
@@ -109,7 +105,6 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
     provide: {
       canAdminLabel: parseBoolean(canAdminLabel),
       canBulkUpdate: parseBoolean(canBulkUpdate),
-      duoRemoteFlowsEnabled: parseBoolean(duoRemoteFlowsEnabled),
       fullPath,
       isGroup,
       isProject: !isGroup,
@@ -153,9 +148,6 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
       canReadCrmOrganization: parseBoolean(canReadCrmOrganization),
       canReadCrmContact: parseBoolean(canReadCrmContact),
       releasesPath,
-      projectImportJiraPath,
-      rssPath,
-      calendarPath,
     },
     mounted() {
       performanceMarkAndMeasure({

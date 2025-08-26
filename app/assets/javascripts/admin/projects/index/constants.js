@@ -6,14 +6,12 @@ import ResourceListsEmptyState, {
   TYPES,
 } from '~/vue_shared/components/resource_lists/empty_state.vue';
 import { formatGraphQLProjects } from '~/vue_shared/components/projects_list/formatter';
-import { joinPaths } from '~/lib/utils/url_utility';
 import {
   SORT_LABEL_CREATED,
   SORT_LABEL_NAME,
   SORT_LABEL_STARS,
   SORT_LABEL_STORAGE_SIZE,
   SORT_LABEL_UPDATED,
-  PAGINATION_TYPE_KEYSET,
 } from '~/groups_projects/constants';
 import projectsQuery from './graphql/queries/projects.query.graphql';
 
@@ -31,15 +29,13 @@ const baseTab = {
     type: TYPES.filter,
   },
   queryPath: 'projects',
-  paginationType: PAGINATION_TYPE_KEYSET,
   formatter: (projects) =>
     formatGraphQLProjects(projects, (project) => {
-      const adminPath = joinPaths('/', gon.relative_url_root, '/admin/projects', project.fullPath);
       const canAdminAllResources = get(project.userPermissions, 'adminAllResources', true);
 
       return {
-        editPath: `${adminPath}/edit`,
-        avatarLabelLink: adminPath,
+        editPath: `/admin/projects/${project.fullPath}/edit`,
+        avatarLabelLink: `/admin/projects/${project.fullPath}`,
         availableActions: canAdminAllResources ? project.availableActions : [],
       };
     }),

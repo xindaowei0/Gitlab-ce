@@ -318,7 +318,7 @@ the migration that was used to enqueue it. Pay careful attention to:
 - The job arguments: Needs to exactly match or it will not find the queued migration
 - The `gitlab_schema`: Needs to exactly match or it will not find the queued
   migration. Even if the `gitlab_schema` of the table has changed from
-  `gitlab_main` to `gitlab_main_org` in the meantime you must finalize it
+  `gitlab_main` to `gitlab_main_cell` in the meantime you must finalize it
   with `gitlab_main` if that's what was used when queueing the batched
   background migration.
 
@@ -409,7 +409,7 @@ end
 class RequeueResolveVulnerabilitiesForRemovedAnalyzers < Gitlab::Database::Migration[2.2]
   milestone '17.4'
 
-  restrict_gitlab_migration gitlab_schema: :gitlab_main_org
+  restrict_gitlab_migration gitlab_schema: :gitlab_main
 
   MIGRATION = "ResolveVulnerabilitiesForRemovedAnalyzers"
   BATCH_SIZE = 10_000
@@ -477,7 +477,7 @@ end
 class CleanupBackfillNamespaceType < Gitlab::Database::Migration[2.1]
   MIGRATION = "MyMigrationClass"
 
-  restrict_gitlab_migration gitlab_schema: :gitlab_main_org
+  restrict_gitlab_migration gitlab_schema: :gitlab_main
 
   def up
     delete_batched_background_migration(MIGRATION, :vulnerabilities, :id, [])
@@ -609,7 +609,7 @@ as the batching strategy.
    class BackfillNamespaceType < Gitlab::Database::Migration[2.1]
      MIGRATION = 'BackfillNamespaceType'
 
-     restrict_gitlab_migration gitlab_schema: :gitlab_main_org
+     restrict_gitlab_migration gitlab_schema: :gitlab_main
 
      def up
        queue_batched_background_migration(
@@ -691,7 +691,7 @@ class ProjectsWithIssuesMigration < Gitlab::Database::Migration[2.1]
   MIGRATION = 'BatchProjectsWithIssues'
   BATCH_SIZE = 5000
   SUB_BATCH_SIZE = 500
-  restrict_gitlab_migration gitlab_schema: :gitlab_main_org
+  restrict_gitlab_migration gitlab_schema: :gitlab_main
 
   disable_ddl_transaction!
   def up
@@ -849,7 +849,7 @@ end
 
 #### Apply a workaround for our migration helpers (optional)
 
-If your batched background migration touches tables from a schema other than the one you specified by using `restrict_gitlab_migration` helper (example: the scheduling migration has `restrict_gitlab_migration gitlab_schema: :gitlab_main_org` but the background job uses tables from the `:gitlab_ci` schema) then the migration will fail. To prevent that from happening you must to monkey patch database helpers so they don't fail the testing pipeline job:
+If your batched background migration touches tables from a schema other than the one you specified by using `restrict_gitlab_migration` helper (example: the scheduling migration has `restrict_gitlab_migration gitlab_schema: :gitlab_main` but the background job uses tables from the `:gitlab_ci` schema) then the migration will fail. To prevent that from happening you must to monkey patch database helpers so they don't fail the testing pipeline job:
 
 1. Add the schema names to [`RestrictGitlabSchema`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/database/migration_helpers/restrict_gitlab_schema.rb#L57)
 
@@ -914,7 +914,7 @@ Example:
 class QueueBackfillRoutesNamespaceId < Gitlab::Database::Migration[2.1]
   MIGRATION = 'BackfillRouteNamespaceId'
 
-  restrict_gitlab_migration gitlab_schema: :gitlab_main_org
+  restrict_gitlab_migration gitlab_schema: :gitlab_main
   ...
   ...
 
@@ -1075,17 +1075,19 @@ You can resume only `active` batched background migrations
 
 ### Enable or disable background migrations
 
-In extremely limited circumstances, a GitLab administrator can disable the [feature flag](../../administration/feature_flags/_index.md):
+In extremely limited circumstances, a GitLab administrator can disable either or
+both of these [feature flags](../../administration/feature_flags/_index.md):
 
+- `execute_background_migrations`
 - `execute_batched_migrations_on_schedule`
 
-This flags is enabled by default. Disable it only as a last resort
+These flags are enabled by default. Disable them only as a last resort
 to limit database operations in special circumstances, like database host maintenance.
 
 {{< alert type="warning" >}}
 
-Do not disable this flags unless you fully understand the ramifications. If you disable
-the `execute_batched_migrations_on_schedule` feature flag,
+Do not disable either of these flags unless you fully understand the ramifications. If you disable
+the `execute_background_migrations` or `execute_batched_migrations_on_schedule` feature flag,
 GitLab upgrades might fail and data loss might occur.
 
 {{< /alert >}}
@@ -1432,7 +1434,7 @@ background migration.
      BATCH_SIZE = 1000
      SUB_BATCH_SIZE = 100
 
-     restrict_gitlab_migration gitlab_schema: :gitlab_main_org
+     restrict_gitlab_migration gitlab_schema: :gitlab_main
 
      def up
        queue_batched_background_migration(
@@ -1467,7 +1469,7 @@ background migration.
    When queuing a batched background migration, you need to restrict
    the schema to the database where you make the actual changes.
    In this case, we are updating `routes` records, so we set
-   `restrict_gitlab_migration gitlab_schema: :gitlab_main_org`. If, however,
+   `restrict_gitlab_migration gitlab_schema: :gitlab_main`. If, however,
    you need to perform a CI data migration, you would set
    `restrict_gitlab_migration gitlab_schema: :gitlab_ci`.
 
@@ -1484,7 +1486,7 @@ background migration.
    class FinalizeBackfillRouteNamespaceId < Gitlab::Database::Migration[2.1]
      disable_ddl_transaction!
 
-     restrict_gitlab_migration gitlab_schema: :gitlab_main_org
+     restrict_gitlab_migration gitlab_schema: :gitlab_main
 
      def up
        ensure_batched_background_migration_is_finished(

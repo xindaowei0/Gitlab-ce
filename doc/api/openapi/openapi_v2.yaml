@@ -2418,6 +2418,68 @@ paths:
       tags:
       - groups
       operationId: getApiV4GroupsIdProvisionedUsers
+  "/api/v4/groups/{id}/users":
+    get:
+      description: Get a list of users for the group
+      produces:
+      - application/json
+      parameters:
+      - in: query
+        name: search
+        description: Search users by name, email or username
+        type: string
+        required: false
+      - in: query
+        name: active
+        description: Filters only active users
+        type: boolean
+        default: false
+        required: false
+      - in: query
+        name: include_saml_users
+        description: Return users with a SAML identity in this group
+        type: boolean
+        required: false
+      - in: query
+        name: include_service_accounts
+        description: Return service accounts owned by this group
+        type: boolean
+        required: false
+      - in: query
+        name: page
+        description: Current page number
+        type: integer
+        format: int32
+        default: 1
+        required: false
+        example: 1
+      - in: query
+        name: per_page
+        description: Number of items per page
+        type: integer
+        format: int32
+        default: 20
+        required: false
+        example: 20
+      - in: path
+        name: id
+        type: integer
+        format: int32
+        required: true
+      responses:
+        '200':
+          description: Get a list of users for the group
+          schema:
+            "$ref": "#/definitions/API_Entities_UserPublic"
+        '400':
+          description: Bad request
+        '403':
+          description: Forbidden
+        '404':
+          description: 404 Not Found
+      tags:
+      - groups
+      operationId: getApiV4GroupsIdUsers
   "/api/v4/groups/{id}/ssh_certificates":
     get:
       summary: Get a list of Groups::SshCertificate for a Group.
@@ -29815,11 +29877,6 @@ paths:
         type: boolean
         required: false
       - in: formData
-        name: override_params[duo_remote_flows_enabled]
-        description: Enable GitLab Duo remote flows for this project
-        type: boolean
-        required: false
-      - in: formData
         name: override_params[spp_repository_pipeline_access]
         description: Grant read-only access to security policy configurations for
           enforcement in linked CI/CD projects
@@ -30483,11 +30540,6 @@ paths:
       - in: formData
         name: override_params[auto_duo_code_review_enabled]
         description: Enable automatic reviews by GitLab Duo on merge requests
-        type: boolean
-        required: false
-      - in: formData
-        name: override_params[duo_remote_flows_enabled]
-        description: Enable GitLab Duo remote flows for this project
         type: boolean
         required: false
       - in: formData
@@ -31233,11 +31285,6 @@ paths:
       - in: formData
         name: override_params[auto_duo_code_review_enabled]
         description: Enable automatic reviews by GitLab Duo on merge requests
-        type: boolean
-        required: false
-      - in: formData
-        name: override_params[duo_remote_flows_enabled]
-        description: Enable GitLab Duo remote flows for this project
         type: boolean
         required: false
       - in: formData
@@ -36098,7 +36145,7 @@ paths:
         required: false
       - in: query
         name: page_token
-        description: Name of tag to start the pagination from
+        description: Name of tag to start the paginaition from
         type: string
         required: false
       - in: query
@@ -42137,8 +42184,7 @@ paths:
       description: |-
         This feature was introduced in GitLab 17.5. \
                             This feature is currently in an experimental state. \
-                            This feature is behind the `allow_organization_creation` feature flag. \
-                            In GitLab 18.3, feature flag changed to `organization_switching`.
+                            This feature is behind the `allow_organization_creation` feature flag.
       produces:
       - application/json
       consumes:
@@ -44415,8 +44461,6 @@ definitions:
         type: boolean
       emails_enabled:
         type: boolean
-      show_diff_preview_in_email:
-        type: boolean
       mentions_disabled:
         type: string
       lfs_enabled:
@@ -44500,8 +44544,6 @@ definitions:
       duo_features_enabled:
         type: string
       lock_duo_features_enabled:
-        type: string
-      auto_duo_code_review_enabled:
         type: string
       web_based_commit_signing_enabled:
         type: string
@@ -44795,7 +44837,7 @@ definitions:
         properties:
           duo_workflow_mcp_enabled:
             type: boolean
-            description: Enable MCP support for Duo Agent Platform
+            description: Enable MCP support for Duo Workflow
     required:
     - name
     - path
@@ -44992,7 +45034,7 @@ definitions:
         properties:
           duo_workflow_mcp_enabled:
             type: boolean
-            description: Enable MCP support for Duo Agent Platform
+            description: Enable MCP support for Duo Workflow
       prevent_sharing_groups_outside_hierarchy:
         type: boolean
         description: Prevent sharing groups within this namespace with any groups
@@ -45061,9 +45103,6 @@ definitions:
         type: boolean
         description: Indicates if the GitLab Duo features enabled setting is enforced
           for all subgroups
-      auto_duo_code_review_enabled:
-        type: boolean
-        description: Enable automatic reviews by GitLab Duo on merge requests
       web_based_commit_signing_enabled:
         type: boolean
         description: Enable web based commit signing for this group
@@ -45098,8 +45137,6 @@ definitions:
       emails_disabled:
         type: boolean
       emails_enabled:
-        type: boolean
-      show_diff_preview_in_email:
         type: boolean
       mentions_disabled:
         type: string
@@ -45184,8 +45221,6 @@ definitions:
       duo_features_enabled:
         type: string
       lock_duo_features_enabled:
-        type: string
-      auto_duo_code_review_enabled:
         type: string
       web_based_commit_signing_enabled:
         type: string
@@ -45435,8 +45470,6 @@ definitions:
         type: boolean
       emails_enabled:
         type: boolean
-      show_diff_preview_in_email:
-        type: boolean
       shared_runners_enabled:
         type: boolean
       lfs_enabled:
@@ -45624,8 +45657,6 @@ definitions:
       prevent_merge_without_jira_issue:
         type: string
       auto_duo_code_review_enabled:
-        type: string
-      duo_remote_flows_enabled:
         type: string
       web_based_commit_signing_enabled:
         type: string
@@ -51154,15 +51185,9 @@ definitions:
     type: object
     properties:
       total:
-        type: object
-        example:
-          time: 0.42
-          count: 2
-          success: 2
-          failed: 0
-          skipped: 0
-          error: 0
-          suite_error:
+        type: integer
+        format: int32
+        example: 3363
       test_suites:
         "$ref": "#/definitions/TestSuiteSummaryEntity"
     description: TestReportSummaryEntity model
@@ -60596,9 +60621,6 @@ definitions:
       auto_duo_code_review_enabled:
         type: boolean
         description: Enable automatic reviews by GitLab Duo on merge requests
-      duo_remote_flows_enabled:
-        type: boolean
-        description: Enable GitLab Duo remote flows for this project
       spp_repository_pipeline_access:
         type: boolean
         description: Grant read-only access to security policy configurations for
@@ -61015,9 +61037,6 @@ definitions:
       auto_duo_code_review_enabled:
         type: boolean
         description: Enable automatic reviews by GitLab Duo on merge requests
-      duo_remote_flows_enabled:
-        type: boolean
-        description: Enable GitLab Duo remote flows for this project
       spp_repository_pipeline_access:
         type: boolean
         description: Grant read-only access to security policy configurations for
@@ -61265,8 +61284,6 @@ definitions:
         type: boolean
       emails_enabled:
         type: boolean
-      show_diff_preview_in_email:
-        type: boolean
       shared_runners_enabled:
         type: boolean
       lfs_enabled:
@@ -61454,8 +61471,6 @@ definitions:
       prevent_merge_without_jira_issue:
         type: string
       auto_duo_code_review_enabled:
-        type: string
-      duo_remote_flows_enabled:
         type: string
       web_based_commit_signing_enabled:
         type: string
@@ -61909,9 +61924,6 @@ definitions:
       auto_duo_code_review_enabled:
         type: boolean
         description: Enable automatic reviews by GitLab Duo on merge requests
-      duo_remote_flows_enabled:
-        type: boolean
-        description: Enable GitLab Duo remote flows for this project
       spp_repository_pipeline_access:
         type: boolean
         description: Grant read-only access to security policy configurations for

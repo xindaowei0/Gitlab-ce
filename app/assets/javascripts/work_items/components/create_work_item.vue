@@ -154,10 +154,6 @@ export default {
       required: false,
       default: false,
     },
-    creationContext: {
-      type: String,
-      required: true,
-    },
     description: {
       type: String,
       required: false,
@@ -294,7 +290,6 @@ export default {
         for await (const workItemType of this.workItemTypes) {
           await setNewWorkItemCache({
             fullPath: this.selectedProjectFullPath,
-            context: this.creationContext,
             widgetDefinitions: workItemType?.widgetDefinitions,
             workItemType: workItemType.name,
             workItemTypeId: workItemType.id,
@@ -311,7 +306,6 @@ export default {
         if (selectedWorkItemType) {
           updateDraftWorkItemType({
             fullPath: this.selectedProjectFullPath,
-            context: this.creationContext,
             relatedItemId: this.relatedItemId,
             workItemType: {
               id: selectedWorkItemType.id,
@@ -357,9 +351,6 @@ export default {
       return (
         this.initialLoadingWorkItemTypes || (this.initialLoadingWorkItem && !this.skipWorkItemQuery)
       );
-    },
-    isWorkItemTypesLoading() {
-      return this.$apollo.queries.namespace.loading;
     },
     skipWorkItemQuery() {
       return !this.selectedProjectFullPath || !this.selectedWorkItemTypeName;
@@ -607,6 +598,9 @@ export default {
     workItemCustomFields() {
       return findWidget(WIDGET_TYPE_CUSTOM_FIELDS, this.workItem)?.customFieldValues ?? null;
     },
+    showWorkItemStatus() {
+      return this.workItemStatus && this.glFeatures.workItemStatusFeatureFlag;
+    },
     inputNamespacePath() {
       if (this.workItemPlanningViewEnabled) {
         return this.selectedNamespacePath;
@@ -706,18 +700,16 @@ export default {
           this.discussionToResolve && this.mergeRequestToResolveDiscussionsOf ? '1' : 'all';
       }
     },
-    clearAutosaveDraft() {
+    clearAutosaveDraft({ fullPath, workItemType }) {
       const fullDraftAutosaveKey = getNewWorkItemAutoSaveKey({
-        fullPath: this.selectedProjectFullPath,
-        context: this.creationContext,
-        workItemType: this.selectedWorkItemTypeName,
+        fullPath,
+        workItemType,
         relatedItemId: this.relatedItemId,
       });
       clearDraft(fullDraftAutosaveKey);
 
       const widgetsAutosaveKey = getNewWorkItemWidgetsAutoSaveKey({
-        fullPath: this.selectedProjectFullPath,
-        context: this.creationContext,
+        fullPath,
         relatedItemId: this.relatedItemId,
       });
       clearDraft(widgetsAutosaveKey);
@@ -725,7 +717,6 @@ export default {
     handleChangeType() {
       setNewWorkItemCache({
         fullPath: this.selectedProjectFullPath,
-        context: this.creationContext,
         widgetDefinitions: this.selectedWorkItemType?.widgetDefinitions || [],
         workItemType: this.selectedWorkItemTypeName,
         workItemTypeId: this.selectedWorkItemTypeId,
@@ -735,7 +726,6 @@ export default {
 
       updateDraftWorkItemType({
         fullPath: this.selectedProjectFullPath,
-        context: this.creationContext,
         relatedItemId: this.relatedItemId,
         workItemType: {
           id: this.selectedWorkItemTypeId,
@@ -752,7 +742,22 @@ export default {
         this.validate();
       }
 
-      await this.handleUpdateWidgetDraft({ [type]: value });
+      try {
+        this.$apollo.mutate({
+          mutation: updateNewWorkItemMutation,
+          variables: {
+            input: {
+              fullPath: this.selectedProjectFullPath,
+              workItemType: this.selectedWorkItemTypeName,
+              relatedItemId: this.relatedItemId,
+              [type]: value,
+            },
+          },
+        });
+      } catch {
+        this.error = this.createErrorText;
+        Sentry.captureException(this.error);
+      }
     },
     async createWorkItem() {
       this.validate();
@@ -934,7 +939,10 @@ export default {
           numberOfDiscussionsResolved: this.numberOfDiscussionsResolved,
         });
 
-        this.clearAutosaveDraft();
+        this.clearAutosaveDraft({
+          fullPath: this.selectedProjectFullPath,
+          workItemType: this.selectedWorkItemTypeName,
+        });
       } catch {
         this.error = this.createErrorText;
         this.loading = false;
@@ -946,11 +954,8 @@ export default {
           mutation: updateNewWorkItemMutation,
           variables: {
             input: {
-              fullPath: this.selectedProjectFullPath,
-              context: this.creationContext,
-              workItemType: this.selectedWorkItemTypeName,
-              relatedItemId: this.relatedItemId,
               ...input,
+              relatedItemId: this.relatedItemId,
             },
           },
         });
@@ -972,13 +977,15 @@ export default {
       }
     },
     handleDiscardDraft() {
-      this.clearAutosaveDraft();
+      this.clearAutosaveDraft({
+        fullPath: this.selectedProjectFullPath,
+        workItemType: this.selectedWorkItemTypeName,
+      });
 
       const selectedWorkItemWidgets = this.selectedWorkItemType?.widgetDefinitions || [];
 
       setNewWorkItemCache({
         fullPath: this.selectedProjectFullPath,
-        context: this.creationContext,
         widgetDefinitions: selectedWorkItemWidgets,
         workItemType: this.selectedWorkItemTypeName,
         workItemTypeId: this.selectedWorkItemTypeId,
@@ -1034,23 +1041,16 @@ export default {
             </gl-form-group>
           </template>
 
+          <gl-loading-icon v-if="$apollo.queries.namespace.loading" size="lg" />
           <gl-form-group
-            v-if="showItemTypeSelect"
+            v-else-if="showItemTypeSelect"
             class="gl-max-w-26 gl-flex-grow"
-            label-class="!gl-pb-0"
+            :label="__('Type')"
+            label-for="work-item-type"
           >
-            <slot name="label">
-              <div class="gl-mb-3 gl-flex gl-items-center gl-gap-2">
-                <label class="gl-m-0 gl-block gl-leading-normal" for="work-item-type">
-                  {{ __('Type') }}
-                </label>
-                <gl-loading-icon v-if="isWorkItemTypesLoading" />
-              </div>
-            </slot>
             <gl-form-select
               id="work-item-type"
               v-model="selectedWorkItemTypeId"
-              :disabled="isWorkItemTypesLoading"
               data-testid="work-item-types-select"
               :options="formOptions"
               @change="handleChangeType"
@@ -1141,7 +1141,7 @@ export default {
             >
               <template v-if="canSetNewWorkItemMetadata">
                 <work-item-status
-                  v-if="workItemStatus"
+                  v-if="showWorkItemStatus"
                   class="work-item-attributes-item"
                   :can-update="canUpdate"
                   :full-path="selectedProjectFullPath"
@@ -1198,6 +1198,7 @@ export default {
                   v-if="workItemWeight"
                   class="work-item-attributes-item"
                   :can-update="canUpdate"
+                  :full-path="selectedProjectFullPath"
                   :widget="workItemWeight"
                   :work-item-id="workItemId"
                   :work-item-iid="workItemIid"
@@ -1236,6 +1237,7 @@ export default {
                   v-if="workItemStartAndDueDate"
                   class="work-item-attributes-item"
                   :can-update="canUpdate"
+                  :full-path="selectedProjectFullPath"
                   :start-date="workItemStartAndDueDate.startDate"
                   :due-date="workItemStartAndDueDate.dueDate"
                   :is-fixed="workItemStartAndDueDate.isFixed"
@@ -1260,6 +1262,7 @@ export default {
                   v-if="workItemColor"
                   class="work-item-attributes-item"
                   :work-item="workItem"
+                  :full-path="selectedProjectFullPath"
                   :can-update="canUpdate"
                   @updateWidgetDraft="handleUpdateWidgetDraft"
                   @error="$emit('error', $event)"
@@ -1269,6 +1272,7 @@ export default {
                   :work-item-id="workItemId"
                   :work-item-type="selectedWorkItemTypeName"
                   :custom-fields="workItemCustomFields"
+                  :full-path="selectedProjectFullPath"
                   :can-update="canUpdate"
                   @updateWidgetDraft="handleUpdateWidgetDraft"
                   @error="$emit('error', $event)"

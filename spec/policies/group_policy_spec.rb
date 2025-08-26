@@ -144,7 +144,7 @@ RSpec.describe GroupPolicy, feature_category: :system_access do
       expect_disallowed(*(reporter_permissions - planner_permissions))
       expect_disallowed(*developer_permissions)
       expect_disallowed(*maintainer_permissions)
-      expect_disallowed(*owner_permissions)
+      expect_disallowed(*(owner_permissions - [:destroy_issue]))
     end
 
     it_behaves_like 'deploy token does not get confused with user' do
@@ -158,7 +158,7 @@ RSpec.describe GroupPolicy, feature_category: :system_access do
     specify do
       expect_allowed(*public_permissions)
       expect_allowed(*guest_permissions)
-      expect_allowed(*planner_permissions)
+      expect_allowed(*(planner_permissions - [:destroy_issue]))
       expect_allowed(*reporter_permissions)
       expect_disallowed(*developer_permissions)
       expect_disallowed(*maintainer_permissions)
@@ -176,7 +176,7 @@ RSpec.describe GroupPolicy, feature_category: :system_access do
     specify do
       expect_allowed(*public_permissions)
       expect_allowed(*guest_permissions)
-      expect_allowed(*planner_permissions)
+      expect_allowed(*(planner_permissions - [:destroy_issue]))
       expect_allowed(*reporter_permissions)
       expect_allowed(*developer_permissions)
       expect_disallowed(*maintainer_permissions)
@@ -199,7 +199,7 @@ RSpec.describe GroupPolicy, feature_category: :system_access do
       it 'allows permissions from lower roles' do
         expect_allowed(*public_permissions)
         expect_allowed(*guest_permissions)
-        expect_allowed(*planner_permissions)
+        expect_allowed(*(planner_permissions - [:destroy_issue]))
         expect_allowed(*reporter_permissions)
         expect_allowed(*developer_permissions)
       end
@@ -214,7 +214,7 @@ RSpec.describe GroupPolicy, feature_category: :system_access do
       it 'allows every maintainer permission' do
         expect_allowed(*public_permissions)
         expect_allowed(*guest_permissions)
-        expect_allowed(*planner_permissions)
+        expect_allowed(*planner_permissions - [:destroy_issue])
         expect_allowed(*reporter_permissions)
         expect_allowed(*developer_permissions)
         expect_allowed(*maintainer_permissions)
@@ -397,7 +397,7 @@ RSpec.describe GroupPolicy, feature_category: :system_access do
         expect_disallowed(*(reporter_permissions - planner_permissions))
         expect_disallowed(*developer_permissions)
         expect_disallowed(*maintainer_permissions)
-        expect_disallowed(*owner_permissions)
+        expect_disallowed(*(owner_permissions - [:destroy_issue]))
       end
     end
 
@@ -407,7 +407,7 @@ RSpec.describe GroupPolicy, feature_category: :system_access do
       specify do
         expect_allowed(*public_permissions)
         expect_allowed(*guest_permissions)
-        expect_allowed(*planner_permissions)
+        expect_allowed(*(planner_permissions - [:destroy_issue]))
         expect_allowed(*reporter_permissions)
         expect_disallowed(*developer_permissions)
         expect_disallowed(*maintainer_permissions)
@@ -421,7 +421,7 @@ RSpec.describe GroupPolicy, feature_category: :system_access do
       specify do
         expect_allowed(*public_permissions)
         expect_allowed(*guest_permissions)
-        expect_allowed(*planner_permissions)
+        expect_allowed(*(planner_permissions - [:destroy_issue]))
         expect_allowed(*reporter_permissions)
         expect_allowed(*developer_permissions)
         expect_disallowed(*maintainer_permissions)
@@ -435,7 +435,7 @@ RSpec.describe GroupPolicy, feature_category: :system_access do
       specify do
         expect_allowed(*public_permissions)
         expect_allowed(*guest_permissions)
-        expect_allowed(*planner_permissions)
+        expect_allowed(*(planner_permissions - [:destroy_issue]))
         expect_allowed(*reporter_permissions)
         expect_allowed(*developer_permissions)
       end
@@ -698,53 +698,6 @@ RSpec.describe GroupPolicy, feature_category: :system_access do
       end
 
       it_behaves_like 'archived and marked for deletion'
-    end
-  end
-
-  describe 'remove_group' do
-    let(:policy) { described_class.new(current_user, group) }
-
-    context 'anonymous user' do
-      let(:current_user) { anonymous }
-
-      it { is_expected.to be_disallowed(:remove_group) }
-    end
-
-    context 'group member' do
-      %w[guest planner reporter developer maintainer].each do |role|
-        context role do
-          let(:current_user) { send(role) }
-
-          it { is_expected.to be_disallowed(:remove_group) }
-        end
-      end
-
-      context 'owner' do
-        let(:current_user) { owner }
-
-        context 'when group is marked for deletion' do
-          before do
-            group.namespace_details.update!(deleted_at: Time.current)
-          end
-
-          it 'allows remove_group action' do
-            expect(policy).to be_allowed(:remove_group)
-          end
-        end
-
-        context 'when group ancestor is marked for deletion' do
-          let_it_be(:ancestor) { create(:group_with_deletion_schedule, organization: group.organization) }
-
-          before do
-            group.parent = ancestor
-            group.save!
-          end
-
-          it 'prevents remove_group action' do
-            expect(policy).not_to be_allowed(:remove_group)
-          end
-        end
-      end
     end
   end
 
@@ -2172,54 +2125,6 @@ RSpec.describe GroupPolicy, feature_category: :system_access do
 
       it 'disallows setting metadata for new issues and work items' do
         expect_disallowed :set_new_issue_metadata, :set_new_work_item_metadata
-      end
-    end
-  end
-
-  describe 'view_edit_page permission' do
-    subject(:policy) { described_class.new(current_user, group) }
-
-    context 'when user has remove_group permission' do
-      let(:current_user) { owner }
-
-      it { is_expected.to be_allowed(:view_edit_page) }
-    end
-
-    context 'when user has archive_group permission' do
-      let(:current_user) { owner }
-
-      it { is_expected.to be_allowed(:view_edit_page) }
-
-      context 'when archive_group feature flag is disabled' do
-        before do
-          stub_feature_flags(archive_group: false)
-        end
-
-        it { is_expected.to be_allowed(:view_edit_page) }
-      end
-    end
-
-    context 'when user does not have archive_group permissions' do
-      let(:current_user) { maintainer }
-
-      it { is_expected.to be_disallowed(:view_edit_page) }
-    end
-
-    context 'with archived group' do
-      before do
-        group.namespace_settings.update!(archived: true)
-      end
-
-      context 'when user is owner' do
-        let(:current_user) { owner }
-
-        it { is_expected.to be_allowed(:view_edit_page) }
-      end
-
-      context 'when user is maintainer' do
-        let(:current_user) { maintainer }
-
-        it { is_expected.to be_disallowed(:view_edit_page) }
       end
     end
   end

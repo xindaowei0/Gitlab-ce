@@ -155,8 +155,6 @@ label:
 - priorities
 - epic_board_labels
 - epic_lists
-- group
-- organization
 milestone:
 - group
 - project
@@ -290,7 +288,6 @@ merge_requests:
 - failed_scan_result_policy_violations
 - approval_metrics
 - approval_policy_merge_request_bypass_events
-- generated_ref_commits
 external_pull_requests:
 - project
 merge_request_diff:
@@ -304,10 +301,6 @@ merge_request_diff_commits:
 - commit_author
 - committer
 - merge_request_commits_metadata
-merge_request_commits_metadata:
-- commit_author
-- committer
-- merge_request_diff_commits
 merge_request_diff_detail:
 - merge_request_diff
 merge_request_diff_files:
@@ -478,8 +471,6 @@ builds:
 - job_artifacts_repository_xray
 - job_definition
 - job_definition_instance
-- job_messages
-- error_job_messages
 - runner_manager
 - runner_manager_build
 - runner_session
@@ -492,7 +483,6 @@ builds:
 - tags
 - simple_tags
 - security_scans
-- security_report_artifacts
 - dast_site_profiles_build
 - dast_site_profile
 - dast_scanner_profiles_build
@@ -513,8 +503,6 @@ bridges:
 - sourced_pipeline
 - deployment
 - job_environment
-- job_messages
-- error_job_messages
 - resource_group
 - metadata
 - trigger
