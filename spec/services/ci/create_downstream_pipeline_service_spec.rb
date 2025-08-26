@@ -107,7 +107,6 @@ RSpec.describe Ci::CreateDownstreamPipelineService, '#execute', feature_category
     let(:stub_config) { true }
 
     before do
-      stub_feature_flags(ci_validate_config_options: false)
       downstream_project.add_developer(user)
       stub_ci_pipeline_yaml_file(YAML.dump(rspec: { script: 'rspec' })) if stub_config
     end
@@ -785,7 +784,7 @@ RSpec.describe Ci::CreateDownstreamPipelineService, '#execute', feature_category
 
             expect(bridge.reload).to be_failed
             expect(bridge.failure_reason).to eq('downstream_pipeline_creation_failed')
-            expect(bridge.downstream_errors).to eq(['Insufficient permissions to set pipeline variables'])
+            expect(bridge.options[:downstream_errors]).to eq(['Insufficient permissions to set pipeline variables'])
           end
         end
       end
@@ -859,27 +858,11 @@ RSpec.describe Ci::CreateDownstreamPipelineService, '#execute', feature_category
       it 'does not create a pipeline and drops the bridge' do
         expect { subject }.not_to change(downstream_project.ci_pipelines, :count)
         expect(subject).to be_error
-        expect(subject.message).to match_array(['Reference not found'])
+        expect(subject.message).to match_array(["Reference not found"])
 
         expect(bridge.reload).to be_failed
         expect(bridge.failure_reason).to eq('downstream_pipeline_creation_failed')
-        expect(bridge.downstream_errors).to eq(['Reference not found'])
-      end
-
-      context 'when the FF is disabled' do
-        before do
-          stub_feature_flags(ci_new_downstream_errors_location: false)
-        end
-
-        it 'does not create a pipeline and drops the bridge' do
-          expect { subject }.not_to change(downstream_project.ci_pipelines, :count)
-          expect(subject).to be_error
-          expect(subject.message).to match_array(['Reference not found'])
-
-          expect(bridge.reload).to be_failed
-          expect(bridge.failure_reason).to eq('downstream_pipeline_creation_failed')
-          expect(bridge.downstream_errors).to eq(['Reference not found'])
-        end
+        expect(bridge.options[:downstream_errors]).to eq(['Reference not found'])
       end
     end
 
@@ -904,7 +887,7 @@ RSpec.describe Ci::CreateDownstreamPipelineService, '#execute', feature_category
 
         expect(bridge.reload).to be_failed
         expect(bridge.failure_reason).to eq('downstream_pipeline_creation_failed')
-        expect(bridge.downstream_errors).to match_array(
+        expect(bridge.options[:downstream_errors]).to match_array(
           [sanitize_message(Ci::Pipeline.rules_failure_message)])
       end
     end
@@ -931,7 +914,7 @@ RSpec.describe Ci::CreateDownstreamPipelineService, '#execute', feature_category
 
         expect(bridge.reload).to be_failed
         expect(bridge.failure_reason).to eq('downstream_pipeline_creation_failed')
-        expect(bridge.downstream_errors).to eq(
+        expect(bridge.options[:downstream_errors]).to eq(
           ['test job: chosen stage testx does not exist; available stages are .pre, build, test, deploy, .post']
         )
       end

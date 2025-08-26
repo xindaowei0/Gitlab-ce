@@ -130,7 +130,9 @@ export default {
       ].includes(true);
     },
     showStatusDropdown() {
-      return this.hasStatusFeature && !this.isEpicsList;
+      return (
+        this.hasStatusFeature && !this.isEpicsList && this.glFeatures.workItemStatusFeatureFlag
+      );
     },
     workItemTypeIds() {
       return [...new Set(this.checkedItems.map((item) => item.workItemType.id))];
