@@ -19,15 +19,46 @@ Vue.use(VueApollo);
 describe('MRWidget approvals summary', () => {
   let wrapper;
 
-  const createComponent = (data = approvedByCurrentUser) => {
+  const createComponent = ({
+    data = approvedByCurrentUser,
+    optional = false,
+    disableCommittersApproval = false,
+  } = {}) => {
     wrapper = mount(ApprovalsSummary, {
       propsData: {
+        optional,
+        canApprove: true,
         approvalState: data.data.project.mergeRequest,
+        disableCommittersApproval,
       },
     });
   };
 
   const findAvatars = () => wrapper.findComponent(UserAvatarList);
+
+  afterEach(() => {
+    window.gon.current_user_id = null;
+  });
+
+  describe('when approval is optional', () => {
+    it('renders approval optioanl text', () => {
+      createComponent({ optional: true });
+
+      expect(wrapper.text()).toContain('Approval is optional');
+    });
+
+    it("renders why popover when can't approve", () => {
+      window.gon.current_user_id = 1;
+
+      const approvalData = JSON.parse(JSON.stringify(approvedByCurrentUser));
+
+      approvalData.data.project.mergeRequest.committers.nodes.push({ id: 'gid://gitlab/Users/1' });
+
+      createComponent({ data: approvalData, optional: true, disableCommittersApproval: true });
+
+      expect(wrapper.find('[data-testid="commit-cant-approve"]').exists()).toBe(true);
+    });
+  });
 
   describe('when approved', () => {
     beforeEach(async () => {
@@ -71,7 +102,7 @@ describe('MRWidget approvals summary', () => {
         gon.current_user_id = getIdFromGraphQLId(
           approvedByMultipleUsers.data.project.mergeRequest.approvedBy.nodes[0].id,
         );
-        createComponent(approvedByMultipleUsers);
+        createComponent({ data: approvedByMultipleUsers });
 
         await waitForPromises();
       });
@@ -83,7 +114,7 @@ describe('MRWidget approvals summary', () => {
 
     describe('by other users than the current user', () => {
       beforeEach(async () => {
-        createComponent(approvedByMultipleUsers);
+        createComponent({ data: approvedByMultipleUsers });
 
         await waitForPromises();
       });
@@ -96,7 +127,7 @@ describe('MRWidget approvals summary', () => {
 
   describe('when no approvers', () => {
     beforeEach(async () => {
-      createComponent(noApprovalsResponse);
+      createComponent({ data: noApprovalsResponse });
 
       await waitForPromises();
     });
