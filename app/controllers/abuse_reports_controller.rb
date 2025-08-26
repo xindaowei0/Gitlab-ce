@@ -23,19 +23,10 @@ class AbuseReportsController < ApplicationController
   end
 
   def create
-    @abuse_report = AbuseReport.new(report_params)
-    @abuse_report.reporter = current_user
+    abuse_report_service = AntiAbuse::AbuseReport::CreateService.new(report_params.merge(reporter: current_user))
+    response = abuse_report_service.execute(track_snowplow_event: true)
 
-    if @abuse_report.save
-      @abuse_report.notify
-
-      Gitlab::Tracking.event(
-        'ReportAbuse',
-        'submit_form',
-        property: @abuse_report.category,
-        user: @abuse_report.user
-      )
-
+    if response.success?
       message = _("Thank you for your report. A GitLab administrator will look into it shortly.")
       redirect_to root_path, notice: message
     elsif report_params[:user_id].present?
