@@ -57,9 +57,6 @@
 .if-sync-changes-on-stable-branches: &if-sync-changes-on-stable-branches
   if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_REF_NAME =~ /^[\d-]+-stable(-ee)?$/'
 
-.if-stable-branch: &if-stable-branch
-  if: '$CI_COMMIT_REF_NAME =~ /^[\d-]+-stable(-ee)?$/'
-
 .if-auto-deploy-branches: &if-auto-deploy-branches
   if: '$CI_COMMIT_BRANCH =~ /^\d+-\d+-auto-deploy-\d+$/'
 
@@ -499,6 +496,8 @@
 # DB patterns + .ci-patterns
 .db-patterns: &db-patterns
   - "{,ee/,jh/}{,spec/}{db,migrations}/**/*"
+  - "{,ee/,jh/}{,spec/}lib/{,ee/,jh/}gitlab/background_migration{,_spec}.rb"
+  - "{,ee/,jh/}{,spec/}lib/{,ee/,jh/}gitlab/background_migration/**/*"
   - "{,ee/,jh/}{,spec/}lib/{,ee/,jh/}gitlab/database{,_spec}.rb"
   - "{,ee/,jh/}{,spec/}lib/{,ee/,jh/}gitlab/database/**/*"
   - "{,ee/,jh/}spec/support/db_cleaner.rb"
@@ -1071,6 +1070,23 @@
       changes: *db-patterns
       when: always
 
+################
+# Shared rules #
+################
+.shared:rules:update-cache:
+  rules:
+    - <<: *if-schedule-maintenance
+    - <<: *if-security-schedule
+    - <<: *if-foss-schedule
+    - <<: *if-merge-request-labels-update-caches
+
+# This rule is used by new cache implementation which updates cache automatically when cache is invalidated by changes
+.shared:rules:update-cache-v2:
+  rules:
+    - <<: *if-merge-train
+      when: never
+    - when: always
+
 ######################
 # Build images rules #
 ######################
@@ -1222,27 +1238,27 @@
       when: manual
       allow_failure: true
 
-# rules for updating unprotected caches via maintenance schedule pipelines, like rubocop cache
-.caching:rules:update-master-based-caches:
+# rules for gem cache population
+.caching:rules:gem-cache:
   rules:
-    - <<: *if-schedule-maintenance
-    - <<: *if-security-schedule
-    - <<: *if-foss-schedule
-    - <<: *if-merge-request-labels-update-caches
-
-# This rule is used by pull-push cache jobs to ensure pipeline always has cache populated
-.caching:rules:update-cache:
-  rules:
+    # populate cache in merge-train pipeline to ensure cache for non protected branches will exist in case 2 separate
+    # merge requests updating gems are being merged at the same time
     - <<: *if-merge-train
-      when: never
-    - when: always
+      changes: *gem-change-patterns
+    - <<: *if-merge-request
+      changes: *gem-change-patterns
+    - <<: *if-sync-changes-on-stable-branches
+      changes: *gem-change-patterns
+    - <<: *if-default-branch-push
+      changes: *gem-change-patterns
+    - *if-merge-request-labels-update-caches
 
 # e2e runners are only available in .com and in gitlab-org grouped projects
 .caching:rules:e2e-gem-cache-e2e-runners:
   rules:
     - <<: *if-not-dot-com-gitlab-org-and-not-jihulab
       when: never
-    - !reference [.caching:rules:update-cache, rules]
+    - !reference [.shared:rules:update-cache-v2, rules]
 
 ######################
 # CI Templates Rules #
@@ -1471,7 +1487,6 @@
     - if: '$ENABLE_GENERATE_APOLLO_GRAPHQL_SCHEMA == "true"'
     - <<: *if-merge-request-labels-run-all-rspec
     - <<: *if-merge-request-labels-frontend-and-feature-flag
-      changes: *setup-test-env-patterns
     - <<: *if-default-refs
       changes: *code-backstage-patterns
 
@@ -1505,7 +1520,6 @@
       changes: *code-backstage-patterns
     - <<: *if-merge-request-labels-run-all-jest
     - <<: *if-merge-request-labels-frontend-and-feature-flag
-      changes: *setup-test-env-patterns
     - <<: *if-merge-request
       changes: *frontend-dependency-patterns
     - <<: *if-merge-request
@@ -1531,7 +1545,6 @@
     - if: '$ENABLE_COMPILE_STORYBOOK == "true"'
     - <<: *if-merge-request-labels-run-all-rspec
     - <<: *if-merge-request-labels-frontend-and-feature-flag
-      changes: *setup-test-env-patterns
     # If the MR isn't approved, only run when jest predictive jobs would
     - <<: *if-merge-request-not-approved
       changes: *frontend-predictive-patterns
@@ -1547,7 +1560,6 @@
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
     - <<: *if-merge-request-labels-frontend-and-feature-flag
-      changes: *setup-test-env-patterns
     # If the MR isn't approved, only run when jest predictive jobs would
     - <<: *if-merge-request-not-approved
       changes:
@@ -1593,7 +1605,6 @@
       changes: *code-backstage-patterns
     - <<: *if-merge-request-labels-run-all-jest
     - <<: *if-merge-request-labels-frontend-and-feature-flag
-      changes: *setup-test-env-patterns
     - <<: *if-merge-request
       changes: *frontend-dependency-patterns
     - <<: *if-merge-request
@@ -1629,7 +1640,6 @@
     - if: '$ENABLE_JEST_INTEGRATION == "true"'
     - <<: *if-merge-request-labels-run-all-rspec
     - <<: *if-merge-request-labels-frontend-and-feature-flag
-      changes: *setup-test-env-patterns
     # If the MR isn't approved, only run when jest predictive jobs would
     - <<: *if-merge-request-not-approved
       changes: *frontend-predictive-patterns
@@ -1677,7 +1687,6 @@
       when: manual
       allow_failure: true
     - <<: *if-merge-request-labels-frontend-and-feature-flag
-      changes: *setup-test-env-patterns
       when: manual
       allow_failure: true
     - <<: *if-merge-request
@@ -3156,7 +3165,6 @@
       changes: *setup-test-env-patterns
     - <<: *if-merge-request-labels-run-all-rspec
     - <<: *if-merge-request-labels-frontend-and-feature-flag
-      changes: *setup-test-env-patterns
     - <<: *if-merge-request
       changes: *backend-patterns
     - <<: *if-default-branch-schedule-weekly
@@ -3201,8 +3209,6 @@
 #############
 .gdk:rules:gdk-update:
   rules:
-    - <<: *if-stable-branch
-      when: never
     - <<: *if-not-canonical-namespace
       when: never
     - <<: *if-merge-request-labels-pipeline-expedite
@@ -3282,7 +3288,6 @@
     - <<: *if-security-merge-request
       changes: *db-patterns
     - <<: *if-merge-request-labels-frontend-and-feature-flag
-      changes: *setup-test-env-patterns
     - <<: *if-merge-request
       changes: *code-backstage-qa-patterns
     - <<: *if-merge-request

@@ -6,17 +6,11 @@ RSpec.describe Ci::Processable, feature_category: :continuous_integration do
   let_it_be(:project) { create(:project) }
   let_it_be_with_refind(:pipeline) { create(:ci_pipeline, project: project) }
 
-  before do
-    stub_feature_flags(ci_validate_config_options: false)
-  end
-
   describe 'associations' do
     it { is_expected.to have_one(:trigger).through(:pipeline) }
     it { is_expected.to have_one(:job_environment).class_name('Environments::Job').inverse_of(:job) }
     it { is_expected.to have_one(:job_definition_instance) }
     it { is_expected.to have_one(:job_definition).through(:job_definition_instance) }
-    it { is_expected.to have_many(:job_messages).class_name('Ci::JobMessage').inverse_of(:job) }
-    it { is_expected.to have_many(:error_job_messages).class_name('Ci::JobMessage').inverse_of(:job) }
   end
 
   describe 'delegations' do
@@ -62,12 +56,7 @@ RSpec.describe Ci::Processable, feature_category: :continuous_integration do
           :allowed_to_fail, :on_tag, :triggered, :teardown_environment, :resource_group,
           description: 'my-job', stage_id: stage.id,
           pipeline: pipeline, auto_canceled_by: another_pipeline,
-          scheduled_at: 10.seconds.since,
-          scoped_user_id: 1,
-          timeout: 3600,
-          timeout_source: 2,
-          exit_code: 127, # command not found
-          debug_trace_enabled: false
+          scheduled_at: 10.seconds.since
         )
       end
 
@@ -76,7 +65,6 @@ RSpec.describe Ci::Processable, feature_category: :continuous_integration do
       let(:clone_accessors) do
         %i[pipeline project ref tag options name allow_failure stage_idx yaml_variables
            when environment coverage_regex description tag_list protected needs_attributes job_variables_attributes
-           timeout timeout_source debug_trace_enabled
            resource_group scheduling_type ci_stage partition_id id_tokens interruptible]
       end
 
@@ -97,8 +85,7 @@ RSpec.describe Ci::Processable, feature_category: :continuous_integration do
            job_artifacts_requirements job_artifacts_coverage_fuzzing
            job_artifacts_requirements_v2 job_artifacts_repository_xray
            job_artifacts_api_fuzzing terraform_state_versions job_artifacts_cyclonedx
-           scoped_user_id exit_code job_annotations job_artifacts_annotations
-           job_artifacts_jacoco].freeze
+           job_annotations job_artifacts_annotations job_artifacts_jacoco].freeze
       end
 
       let(:ignore_accessors) do
@@ -110,12 +97,12 @@ RSpec.describe Ci::Processable, feature_category: :continuous_integration do
            metadata runner_manager_build runner_manager runner_session trace_chunks
            upstream_pipeline_id upstream_pipeline_partition_id
            artifacts_file artifacts_metadata artifacts_size commands
-           resource resource_group_id processed security_scans security_report_artifacts author
+           resource resource_group_id processed security_scans author
            pipeline_id report_results pending_state pages_deployments
            queuing_entry runtime_metadata trace_metadata
            dast_site_profile dast_scanner_profile stage_id dast_site_profiles_build
            dast_scanner_profiles_build auto_canceled_by_partition_id execution_config_id execution_config
-           build_source id_value inputs job_definition job_definition_instance job_messages error_job_messages].freeze
+           build_source id_value inputs job_definition job_definition_instance].freeze
       end
 
       before_all do

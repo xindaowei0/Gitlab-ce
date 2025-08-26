@@ -6,20 +6,18 @@ module WorkItemsCollections
   include SortingHelper
   include SortingPreference
   include Gitlab::Utils::StrongMemoize
-  include PaginatedCollection
 
   private
 
   def work_items_for_rss
-    base_collection = finder
+    finder
       .execute
       .preload_namespace_routables
       .preload_routables
       .preload_for_rss
-
-    pagination_result = paginate_for_collection(base_collection, row_count: finder.row_count)
-
-    pagination_result[:collection]
+      # TODO: Remove this limit and support pagination
+      # (see: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/201483#note_2689522423)
+      .limit(100)
   end
 
   def work_items_for_calendar
