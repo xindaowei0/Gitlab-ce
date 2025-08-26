@@ -72,10 +72,13 @@ export default {
 </script>
 
 <template>
-  <visibility-change-detector @visible="reload">
-    <h2 class="gl-heading-4 gl-mb-4 gl-mt-0">{{ __('Recently viewed') }}</h2>
+  <visibility-change-detector
+    class="gl-border gl-rounded-pill gl-px-5 gl-pb-3 gl-pt-5"
+    @visible="reload"
+  >
+    <h2 class="gl-heading-4 gl-mb-3">{{ __('Recently viewed') }}</h2>
 
-    <p v-if="error">
+    <p v-if="error" class="gl-mb-0">
       {{
         s__(
           'HomePageRecentlyViewedWidget|Your recently viewed items are not available. Please refresh the page to try again.',
@@ -92,11 +95,11 @@ export default {
     <p v-else-if="!items.length">
       {{ __('Issues and merge requests you visit will appear here.') }}
     </p>
-    <ul v-else class="gl-m-0 gl-flex gl-list-none gl-flex-col gl-gap-1 gl-p-0">
+    <ul v-else class="gl-m-0 gl-list-none gl-p-0">
       <li v-for="item in items" :key="item.id">
         <a
           :href="item.webUrl"
-          class="gl-flex gl-items-center gl-gap-2 gl-rounded-small gl-p-1 gl-text-default hover:gl-bg-subtle hover:gl-text-default hover:gl-no-underline"
+          class="-gl-mx-3 gl-flex gl-items-center gl-gap-2 gl-rounded-base gl-p-3 gl-text-default hover:gl-bg-subtle hover:gl-text-default hover:gl-no-underline"
           @click="handleItemClick(item)"
         >
           <gl-icon :name="item.icon" class="gl-shrink-0" />

@@ -89,8 +89,8 @@ export default {
 </script>
 
 <template>
-  <visibility-change-detector class="gl-border gl-rounded-lg gl-px-4 gl-py-1" @visible="reload">
-    <h2 class="gl-heading-4 gl-my-4 gl-flex gl-items-center gl-gap-2">
+  <visibility-change-detector class="gl-border gl-rounded-pill gl-px-5 gl-py-1" @visible="reload">
+    <h2 class="gl-heading-4 gl-mb-4 gl-mt-5 gl-flex gl-items-center gl-gap-2">
       <gl-icon name="issues" :size="16" />{{ __('Issues') }}
     </h2>
     <p v-if="hasError" data-testid="error-message">
