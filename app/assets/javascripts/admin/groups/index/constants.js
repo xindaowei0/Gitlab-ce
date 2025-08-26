@@ -82,7 +82,7 @@ export const SORT_OPTION_UPDATED = {
 };
 
 export const SORT_OPTION_STORAGE_SIZE = {
-  value: 'storage_size_keyset',
+  value: 'storage_size',
   text: SORT_LABEL_STORAGE_SIZE,
 };
 

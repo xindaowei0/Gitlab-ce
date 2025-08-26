@@ -2,7 +2,7 @@
 stage: GitLab Dedicated
 group: Switchboard
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Discover available features and benefits of a single-tenant SaaS solution.
+description: Available features and benefits.
 title: GitLab Dedicated
 ---
 

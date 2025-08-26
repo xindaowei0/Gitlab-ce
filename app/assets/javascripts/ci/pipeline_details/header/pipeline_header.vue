@@ -10,12 +10,13 @@ import ClipboardButton from '~/vue_shared/components/clipboard_button.vue';
 import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 import SafeHtml from '~/vue_shared/directives/safe_html';
+import pipelineCiStatusUpdatedSubscription from '~/graphql_shared/subscriptions/pipeline_ci_status_updated.subscription.graphql';
 import { LOAD_FAILURE, POST_FAILURE, DELETE_FAILURE, DEFAULT } from '../constants';
 import cancelPipelineMutation from '../graphql/mutations/cancel_pipeline.mutation.graphql';
 import deletePipelineMutation from '../graphql/mutations/delete_pipeline.mutation.graphql';
 import retryPipelineMutation from '../graphql/mutations/retry_pipeline.mutation.graphql';
 import { getQueryHeaders } from '../graph/utils';
-import pipelineHeaderStatusUpdatedSubscription from './graphql/subscriptions/pipeline_header_status_updated.subscription.graphql';
+import { POLL_INTERVAL } from '../graph/constants';
 import { MERGE_TRAIN_EVENT_TYPE } from './constants';
 import HeaderActions from './components/header_actions.vue';
 import HeaderBadges from './components/header_badges.vue';
@@ -87,7 +88,7 @@ export default {
           this.isSubscribed = true;
 
           this.$apollo.queries.pipeline.subscribeToMore({
-            document: pipelineHeaderStatusUpdatedSubscription,
+            document: pipelineCiStatusUpdatedSubscription,
             variables: {
               pipelineId: data.project.pipeline.id,
             },
@@ -105,7 +106,7 @@ export default {
                     ...previousData.project,
                     pipeline: {
                       ...previousData.project.pipeline,
-                      ...ciPipelineStatusUpdated,
+                      detailedStatus: ciPipelineStatusUpdated.detailedStatus,
                     },
                   },
                 };
@@ -120,6 +121,7 @@ export default {
         this.reportFailure(LOAD_FAILURE);
         reportToSentry(this.$options.name, error);
       },
+      pollInterval: POLL_INTERVAL,
       watchLoading(isLoading) {
         if (!isLoading) {
           // To ensure apollo has updated the cache,
@@ -275,6 +277,9 @@ export default {
           this.reportFailure(POST_FAILURE, errors);
         } else {
           await this.$apollo.queries.pipeline.refetch();
+          if (!this.isFinished) {
+            this.$apollo.queries.pipeline.startPolling(POLL_INTERVAL);
+          }
         }
       } catch (error) {
         this.isRetrying = false;
@@ -293,6 +298,7 @@ export default {
     },
     async deletePipeline(id) {
       this.isDeleting = true;
+      this.$apollo.queries.pipeline.stopPolling();
 
       try {
         const {
@@ -313,6 +319,8 @@ export default {
           visitUrl(setUrlFragment(this.paths.pipelinesPath, 'delete_success'));
         }
       } catch (error) {
+        this.$apollo.queries.pipeline.startPolling(POLL_INTERVAL);
+
         this.isDeleting = false;
 
         this.reportFailure(DELETE_FAILURE);
