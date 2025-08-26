@@ -1,4 +1,3 @@
-@use "sass:map";
 @import 'mixins_and_variables_and_functions';
 
 .diff-comment-avatar-holders {
@@ -166,15 +165,6 @@
     grid-template-columns: 1fr 1fr;
   }
 
-  .diff-grid-comments.diff-grid-comments-full-width {
-    grid-template-columns: 1fr;
-
-    .diff-td {
-      border-right: 0;
-      border-bottom: 0;
-    }
-  }
-
   .diff-grid-drafts {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -330,7 +320,7 @@ $diff-file-header-top: 11px;
   height: var(--file-row-height);
 }
 
-@media (max-width: map.get($grid-breakpoints, lg)-1) {
+@media (max-width: map-get($grid-breakpoints, lg)-1) {
   .diffs .files {
     .diff-tree-list {
       --tree-list-max-height: calc(var(--file-row-height) * 8);
@@ -889,15 +879,34 @@ $diff-file-header-top: 11px;
   @apply gl-bg-default gl-border;
 }
 
-.pending-review-item:not(:last-child)::before {
-  @include vertical-line(20px, 10px);
-  height: 100%;
-  @apply gl-bg-strong;
+.review-preview-item-header {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  margin-bottom: 4px;
+
+  > .bold {
+    display: flex;
+    min-width: 0;
+    line-height: 16px;
+  }
 }
 
-.review-comment-icon {
-  min-width: 22px;
-  height: 22px;
+.review-preview-item-footer {
+  display: flex;
+  align-items: center;
+  margin-top: 4px;
+}
+
+.review-preview-item-content {
+  p {
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    margin-bottom: 0;
+  }
 }
 
 .commits ol:not(:last-of-type) {

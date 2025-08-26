@@ -83,7 +83,7 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
         default_projects_limit: Settings.gitlab['default_projects_limit'],
         default_snippet_visibility: Settings.gitlab.default_projects_features['visibility_level'],
         default_syntax_highlighting_theme: 1,
-        deletion_adjourned_period: 30,
+        deletion_adjourned_period: 7,
         deny_all_requests_except_allowed: false,
         dependency_proxy_ttl_group_policy_worker_capacity: 2,
         diagramsnet_enabled: true,
@@ -149,7 +149,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
         housekeeping_gc_period: 200,
         housekeeping_incremental_repack_period: 10,
         import_sources: Settings.gitlab['import_sources'],
-        inactive_resource_access_tokens_delete_after_days: 30,
         include_optional_metrics_in_service_ping: Settings.gitlab['usage_ping_enabled'],
         instance_token_prefix: '',
         invitation_flow_enforcement: false,
@@ -298,7 +297,7 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
         vscode_extension_marketplace_enabled?: false,
         whats_new_variant: 'all_tiers', # changed from 0 to "all_tiers" due to enum conversion
         wiki_asciidoc_allow_uri_includes: false,
-        wiki_page_max_content_bytes: 5.megabytes
+        wiki_page_max_content_bytes: 50.megabytes
       )
     end
   end
@@ -307,6 +306,12 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
     subject { described_class::USERS_UNCONFIRMED_SECONDARY_EMAILS_DELETE_AFTER_DAYS }
 
     it { is_expected.to eq(3) }
+  end
+
+  describe 'INACTIVE_RESOURCE_ACCESS_TOKENS_DELETE_AFTER_DAYS' do
+    subject { described_class::INACTIVE_RESOURCE_ACCESS_TOKENS_DELETE_AFTER_DAYS }
+
+    it { is_expected.to eq(30) }
   end
 
   describe 'validations' do
@@ -1706,45 +1711,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
         end
       end
     end
-
-    context 'for resource_access_tokens_settings' do
-      it 'allows inactive_resource_access_tokens_delete_after_days with nil' do
-        is_expected.to allow_value({ inactive_resource_access_tokens_delete_after_days: nil })
-          .for(:resource_access_tokens_settings)
-      end
-
-      it 'does not allow inactive_resource_access_tokens_delete_after_days with string' do
-        is_expected.not_to allow_value({ inactive_resource_access_tokens_delete_after_days: 'abc' })
-          .for(:resource_access_tokens_settings)
-      end
-
-      it 'does not allow inactive_resource_access_tokens_delete_after_days with negative integer' do
-        is_expected.not_to allow_value({ inactive_resource_access_tokens_delete_after_days: -1 })
-          .for(:resource_access_tokens_settings)
-      end
-
-      it 'does not allow inactive_resource_access_tokens_delete_after_days with 0' do
-        is_expected.not_to allow_value({ inactive_resource_access_tokens_delete_after_days: 0 })
-          .for(:resource_access_tokens_settings)
-      end
-
-      it 'allows inactive_resource_access_tokens_delete_after_days with integer greater than 0' do
-        is_expected.to allow_value({ inactive_resource_access_tokens_delete_after_days: 1 })
-          .for(:resource_access_tokens_settings)
-      end
-
-      it 'allows inactive_resource_access_tokens_delete_after_days with maximum integer value' do
-        is_expected.to allow_value(
-          { inactive_resource_access_tokens_delete_after_days: Gitlab::Database::MAX_INT_VALUE }
-        ).for(:resource_access_tokens_settings)
-      end
-
-      it 'does not allow inactive_resource_access_tokens_delete_after_days with greater than maximum integer value' do
-        is_expected.not_to allow_value(
-          { inactive_resource_access_tokens_delete_after_days: Gitlab::Database::MAX_INT_VALUE + 1 }
-        ).for(:resource_access_tokens_settings)
-      end
-    end
   end
 
   describe 'callbacks' do
@@ -2415,6 +2381,32 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
   describe '.personal_access_tokens_disabled?' do
     it 'is false' do
       expect(setting.personal_access_tokens_disabled?).to be(false)
+    end
+  end
+
+  describe '#session_expire_from_init_enabled?' do
+    subject(:session_expire_from_init_enabled) { setting.session_expire_from_init_enabled? }
+
+    before do
+      setting.session_expire_from_init = true
+    end
+
+    it { is_expected.to be true }
+
+    context 'when session_expire_from_init is set to false' do
+      before do
+        setting.session_expire_from_init = false
+      end
+
+      it { is_expected.to be false }
+    end
+
+    context 'when session_expire_from_init FF is disabled' do
+      before do
+        stub_feature_flags(session_expire_from_init: false)
+      end
+
+      it { is_expected.to be false }
     end
   end
 

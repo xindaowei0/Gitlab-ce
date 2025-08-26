@@ -1,12 +1,12 @@
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
 import VueRouter from 'vue-router';
-import { GlEmptyState, GlKeysetPagination } from '@gitlab/ui';
-import adminGroupsGraphQlResponse from 'test_fixtures/graphql/admin/groups.query.graphql.json';
+import { GlEmptyState } from '@gitlab/ui';
 import { shallowMountExtended, mountExtended } from 'helpers/vue_test_utils_helper';
 import AdminGroupsApp from '~/admin/groups/index/components/app.vue';
 import { createRouter } from '~/admin/groups/index/index';
 import TabsWithList from '~/groups_projects/components/tabs_with_list.vue';
+import { PAGINATION_TYPE_KEYSET } from '~/groups_projects/constants';
 import { RECENT_SEARCHES_STORAGE_KEY_GROUPS } from '~/filtered_search/recent_searches_storage_keys';
 import {
   SORT_OPTIONS,
@@ -41,17 +41,19 @@ const defaultRoute = {
 
 describe('AdminGroupsApp', () => {
   let wrapper;
+  let mockApollo;
 
   const createComponent = async ({
     mountFn = shallowMountExtended,
-    handlers = [],
+    adminGroupsQueryHandler = jest.fn(),
     route = defaultRoute,
+    stubs = {},
   } = {}) => {
-    const apolloProvider = createMockApollo(handlers);
+    mockApollo = createMockApollo([[adminGroupsQuery, adminGroupsQueryHandler]]);
     const router = createRouter();
     await router.push(route);
 
-    wrapper = mountFn(AdminGroupsApp, { apolloProvider, router });
+    wrapper = mountFn(AdminGroupsApp, { stubs, apolloProvider: mockApollo, router });
   };
 
   const findTabByName = (name) =>
@@ -59,7 +61,7 @@ describe('AdminGroupsApp', () => {
   const findEmptyState = () => wrapper.findComponent(GlEmptyState);
 
   afterEach(() => {
-    window.gon = {};
+    mockApollo = null;
   });
 
   it('renders TabsWithList component and passes correct props', async () => {
@@ -79,68 +81,20 @@ describe('AdminGroupsApp', () => {
       },
       initialSort: '',
       shouldUpdateActiveTabCountFromTabQuery: true,
+      paginationType: PAGINATION_TYPE_KEYSET,
       tabCountsQuery: adminGroupCountsQuery,
       tabCountsQueryErrorMessage: 'An error occurred loading the group counts.',
       firstTabRouteNames: FIRST_TAB_ROUTE_NAMES,
     });
   });
 
-  it('renders relative URL that supports relative_url_root', async () => {
-    window.gon = { relative_url_root: '/gitlab' };
-
-    await createComponent({
-      mountFn: mountExtended,
-      handlers: [[adminGroupsQuery, jest.fn().mockResolvedValue(adminGroupsGraphQlResponse)]],
-    });
-    await waitForPromises();
-
-    const {
-      data: {
-        groups: {
-          nodes: [expectedGroup],
-        },
-      },
-    } = adminGroupsGraphQlResponse;
-
-    expect(wrapper.findByRole('link', { name: expectedGroup.fullName }).attributes('href')).toBe(
-      `/gitlab/admin/groups/${expectedGroup.fullPath}`,
-    );
-  });
-
-  it('uses keyset pagination', async () => {
-    await createComponent({
-      mountFn: mountExtended,
-      handlers: [
-        [
-          adminGroupsQuery,
-          jest.fn().mockResolvedValue({
-            data: {
-              groups: {
-                ...adminGroupsGraphQlResponse.data.groups,
-                nodes: adminGroupsGraphQlResponse.data.groups.nodes,
-                pageInfo: { ...adminGroupsGraphQlResponse.data.groups.pageInfo, hasNextPage: true },
-              },
-            },
-          }),
-        ],
-      ],
-    });
-
-    await waitForPromises();
-
-    expect(wrapper.findComponent(GlKeysetPagination).exists()).toBe(true);
-  });
-
   describe('when there are no groups', () => {
     beforeEach(async () => {
       await createComponent({
         mountFn: mountExtended,
-        handlers: [
-          [
-            adminGroupsQuery,
-            jest.fn().mockResolvedValue({ data: { groups: { nodes: [], pageInfo: {} } } }),
-          ],
-        ],
+        adminGroupsQueryHandler: jest
+          .fn()
+          .mockResolvedValue({ data: { groups: { nodes: [], pageInfo: {} } } }),
       });
 
       await waitForPromises();

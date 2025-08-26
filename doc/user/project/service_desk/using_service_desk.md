@@ -30,9 +30,8 @@ To create a Service Desk issue, an end user does not need to know anything about
 the GitLab instance. They just send an email to the address they are given, and
 receive an email back from GitLab Support Bot, confirming receipt:
 
-```plaintext
-Thank you for your support request! We are tracking your request as ticket `#%{issue_iid}`, and will respond as soon as we can.
-```
+> Thank you for your support request! We are tracking your request as ticket `#%{issue_iid}`,
+> and will respond as soon as we can.
 
 This email also gives the end user an option to unsubscribe.
 
@@ -214,7 +213,7 @@ Anyone in your project can use the Service Desk email address to create an issue
 of their role** in the project.
 
 The unique internal email address is visible to project members at least
-the Planner role in your GitLab instance.
+the Reporter role in your GitLab instance.
 An external user (issue creator) cannot see the internal email address
 displayed in the information note.
 

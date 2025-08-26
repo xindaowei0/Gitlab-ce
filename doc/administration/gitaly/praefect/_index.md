@@ -61,7 +61,7 @@ The availability objectives for Gitaly Cluster (Praefect) assuming a single node
 - Recovery Point Objective (RPO): Less than 1 minute.
 
   Writes are replicated asynchronously. Any writes that have not been replicated
-  to the newly promoted primary are lost. Any read operations that were in progress on the failed node are terminated.
+  to the newly promoted primary are lost.
 
   [Strong consistency](#strong-consistency) prevents loss in some circumstances.
 
@@ -273,7 +273,7 @@ Gitaly Cluster (Praefect) consists of multiple components:
 Praefect is a router and transaction manager for Gitaly, and a required
 component for running Gitaly Cluster (Praefect).
 
-![Praefect distributing incoming connections to Gitaly Cluster (Praefect) nodes](img/praefect_architecture_v12_10.png)
+![Praefect distributing incoming connections to Gitaly cluster nodes](img/praefect_architecture_v12_10.png)
 
 For more information, see [Gitaly High Availability (HA) Design](https://gitlab.com/gitlab-org/gitaly/-/blob/master/doc/design_ha.md).
 
@@ -454,7 +454,7 @@ the current status of these issues, refer to the referenced issues and epics.
 
 Gitaly Cluster (Praefect) does not support snapshot backups. Snapshot backups can cause issues where the Praefect database becomes
 out of sync with the disk storage. Because of how Praefect rebuilds the replication metadata of Gitaly disk information
-during a restore, you should use the [official backup and restore Rake tasks](../../backup_restore/_index.md).
+during a restore, you should use the [official backup and restore Rake tasks](../backup_restore/../_index.md).
 
 The [incremental backup method](../../backup_restore/backup_gitlab.md#incremental-repository-backups)
 can be used to speed up Gitaly Cluster (Praefect) backups.

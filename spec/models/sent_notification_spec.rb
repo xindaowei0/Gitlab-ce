@@ -3,8 +3,6 @@
 require 'spec_helper'
 
 RSpec.describe SentNotification, :request_store, feature_category: :shared do
-  include SentNotificationHelpers
-
   let_it_be(:user) { create(:user) }
   let_it_be(:group) { create(:group) }
   let_it_be(:project) { create(:project, :repository, group: group) }
@@ -122,50 +120,6 @@ RSpec.describe SentNotification, :request_store, feature_category: :shared do
     end
   end
 
-  describe '.for' do
-    let_it_be(:sent_notification) { create(:sent_notification, project: project) }
-
-    subject { described_class.for(reply_key) }
-
-    context 'when reply_key is not a string' do
-      let(:reply_key) { nil }
-
-      it { is_expected.to be_nil }
-    end
-
-    context 'when reply key uses old format' do
-      let_it_be(:sent_notification) { create(:sent_notification, :legacy_reply_key, project: project) }
-      let(:reply_key) { sent_notification.reply_key }
-
-      it { is_expected.to eq(sent_notification) }
-
-      context 'when sent_notifications_partitioned_reply_key FF is disabled' do
-        before do
-          stub_feature_flags(sent_notifications_partitioned_reply_key: false)
-        end
-
-        it { is_expected.to eq(sent_notification) }
-      end
-    end
-
-    context 'when reply key uses partitioned table format' do
-      let_it_be(:sent_notification) { create_sent_notification(project: project) }
-      let_it_be(:reply_key) do
-        sent_notification.partitioned_reply_key
-      end
-
-      it { is_expected.to eq(sent_notification) }
-
-      context 'when sent_notifications_partitioned_reply_key FF is disabled' do
-        before do
-          stub_feature_flags(sent_notifications_partitioned_reply_key: false)
-        end
-
-        it { is_expected.to eq(sent_notification) }
-      end
-    end
-  end
-
   describe '.record' do
     let_it_be(:issue) { create(:issue) }
 
@@ -178,7 +132,7 @@ RSpec.describe SentNotification, :request_store, feature_category: :shared do
       let!(:issue_email_participant) { create(:issue_email_participant, issue: issue) }
 
       subject(:sent_notification) do
-        described_class.record(issue, user.id, {
+        described_class.record(issue, user.id, described_class.reply_key, {
           issue_email_participant: issue_email_participant
         })
       end
@@ -213,14 +167,6 @@ RSpec.describe SentNotification, :request_store, feature_category: :shared do
         expect(subject.in_reply_to_discussion_id).to eq(note.discussion_id)
       end
     end
-  end
-
-  describe '#partitioned_reply_key' do
-    let_it_be(:sent_notification) { create(:sent_notification, project: project) }
-
-    subject { sent_notification.partitioned_reply_key }
-
-    it { is_expected.to eq(sent_notification.reply_key) }
   end
 
   describe '#unsubscribable?' do
@@ -456,19 +402,6 @@ RSpec.describe SentNotification, :request_store, feature_category: :shared do
         new_note = subject.create_reply('Test')
         expect(new_note.in_reply_to?(note)).to be_truthy
         expect(new_note.discussion_id).to eq(note.discussion_id)
-      end
-    end
-  end
-
-  describe '#noteable' do
-    context 'when finding a commit fails' do
-      let!(:commit) { project.commit }
-      let!(:sent_notification) { described_class.record(commit, user) }
-
-      it 'returns nil' do
-        allow(project).to receive(:commit).and_raise(StandardError)
-
-        expect(sent_notification.noteable).to be_nil
       end
     end
   end

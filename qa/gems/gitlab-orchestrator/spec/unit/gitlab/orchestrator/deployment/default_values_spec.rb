@@ -81,8 +81,8 @@ RSpec.describe Gitlab::Orchestrator::Deployment::DefaultValues do
       },
       redis: { metrics: { enabled: false } },
       prometheus: { install: false },
-      "gitlab-runner": { install: false },
-      installCertmanager: false
+      certmanager: { install: false },
+      "gitlab-runner": { install: false }
     })
   end
 

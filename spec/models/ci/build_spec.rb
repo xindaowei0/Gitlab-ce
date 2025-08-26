@@ -28,7 +28,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
   before do
     stub_application_setting(allow_runner_registration_token: allow_runner_registration_token)
-    stub_feature_flags(ci_validate_config_options: false)
   end
 
   it { is_expected.to belong_to(:runner) }
@@ -2545,7 +2544,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
           { key: 'CI_PROJECT_NAME', value: project.path, public: true, masked: false },
           { key: 'CI_PROJECT_TITLE', value: project.title, public: true, masked: false },
           { key: 'CI_PROJECT_DESCRIPTION', value: project.description, public: true, masked: false },
-          { key: 'CI_PROJECT_TOPICS', value: project.topic_list.first(20).join(',').downcase, public: true, masked: false },
           { key: 'CI_PROJECT_PATH', value: project.full_path, public: true, masked: false },
           { key: 'CI_PROJECT_PATH_SLUG', value: project.full_path_slug, public: true, masked: false },
           { key: 'CI_PROJECT_NAMESPACE', value: project.namespace.full_path, public: true, masked: false },
@@ -2670,7 +2668,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
           end
 
           before do
-            environment = create(:environment, project: build.project, name: 'staging')
+            create(:environment, project: build.project, name: 'staging')
 
             build.yaml_variables = [{ key: 'YAML_VARIABLE', value: 'var', public: true }]
             build.environment = 'staging'
@@ -2687,7 +2685,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
             insert_expected_predefined_variables(
               [
                 { key: 'YAML_VARIABLE', value: 'staging', public: true, masked: false },
-                { key: 'CI_ENVIRONMENT_ID', value: environment.id, public: true, masked: false },
                 { key: 'CI_ENVIRONMENT_SLUG', value: 'start', public: true, masked: false },
                 { key: 'CI_ENVIRONMENT_URL', value: 'https://gitlab.com', public: true, masked: false }
               ],
@@ -2802,7 +2799,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
     context 'when build has an environment' do
       let(:expected_environment_variables) do
         [
-          { key: 'CI_ENVIRONMENT_ID', value: build.persisted_environment.id.to_s, public: true, masked: false },
           { key: 'CI_ENVIRONMENT_NAME', value: 'production', public: true, masked: false },
           { key: 'CI_ENVIRONMENT_ACTION', value: 'start', public: true, masked: false },
           { key: 'CI_ENVIRONMENT_TIER', value: 'production', public: true, masked: false },
@@ -4945,43 +4941,20 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
   describe '#read_metadata_attribute' do
     let(:build) { create(:ci_build, :degenerated, pipeline: pipeline) }
-    let(:build_options) { { key: 'build' } }
-    let(:job_definition_options) { { key: 'definition' } }
-    let(:metadata_options) { { key: 'metadata' } }
-    let(:default_options) { { key: 'default' } }
+    let(:build_options) { { key: "build" } }
+    let(:metadata_options) { { key: "metadata" } }
+    let(:default_options) { { key: "default" } }
 
-    subject { build.send(:read_metadata_attribute, :options, :config_options, :options, default_options) }
+    subject { build.send(:read_metadata_attribute, :options, :config_options, default_options) }
 
-    context 'when all destination options are set' do
+    context 'when build and metadata options is set' do
       before do
         build.write_attribute(:options, build_options)
         build.ensure_metadata.write_attribute(:config_options, metadata_options)
-        build.build_job_definition.write_attribute(:config, { options: job_definition_options })
       end
 
       it 'prefers build options' do
         is_expected.to eq(build_options)
-      end
-    end
-
-    context 'when only job definition and metadata options are set' do
-      before do
-        build.ensure_metadata.write_attribute(:config_options, metadata_options)
-        build.build_job_definition.write_attribute(:config, { options: job_definition_options })
-      end
-
-      it 'returns job definition options' do
-        is_expected.to eq(job_definition_options)
-      end
-
-      context 'when FF `read_from_new_ci_destinations` is disabled' do
-        before do
-          stub_feature_flags(read_from_new_ci_destinations: false)
-        end
-
-        it 'returns metadata options' do
-          is_expected.to eq(metadata_options)
-        end
       end
     end
 
@@ -5161,24 +5134,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
   describe '#debug_mode?' do
     subject { build.debug_mode? }
 
-    shared_examples 'when p_ci_builds.debug_trace_enabled is not nil' do
-      context 'when p_ci_builds.debug_trace_enabled is true' do
-        before do
-          build.update!(debug_trace_enabled: true)
-        end
-
-        it { is_expected.to eq(true) }
-      end
-
-      context 'when p_ci_builds.debug_trace_enabled is false' do
-        before do
-          build.update!(debug_trace_enabled: false)
-        end
-
-        it { is_expected.to eq(false) }
-      end
-    end
-
     context 'when CI_DEBUG_TRACE=true is in variables' do
       ['true', 1, 'y'].each do |value|
         it 'reflects instance variables' do
@@ -5273,8 +5228,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       end
 
       it { is_expected.to eq true }
-
-      it_behaves_like 'when p_ci_builds.debug_trace_enabled is not nil'
     end
 
     context 'when metadata has debug_trace_enabled false' do
@@ -5283,8 +5236,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       end
 
       it { is_expected.to eq false }
-
-      it_behaves_like 'when p_ci_builds.debug_trace_enabled is not nil'
     end
 
     context 'when metadata does not exist but job is not degenerated' do
@@ -5296,8 +5247,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       end
 
       it { is_expected.to eq false }
-
-      it_behaves_like 'when p_ci_builds.debug_trace_enabled is not nil'
     end
 
     context 'when job is degenerated' do
@@ -5306,8 +5255,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       end
 
       it { is_expected.to eq true }
-
-      it_behaves_like 'when p_ci_builds.debug_trace_enabled is not nil'
     end
   end
 
@@ -5814,21 +5761,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
         new_build.save!
 
         expect(new_build.execution_config_id).to eq(build_execution_config.id)
-      end
-    end
-
-    context 'when the build has inputs' do
-      it 'clones job inputs' do
-        build = create(:ci_build, pipeline: pipeline)
-        create(:ci_job_input, job: build, name: 'test_input', value: { 'key' => 'value' }, project: project)
-
-        new_build = build.clone(current_user: user)
-
-        new_build.save!
-
-        expect(new_build.inputs.count).to eq(build.inputs.count)
-        expect(new_build.inputs.first.name).to eq('test_input')
-        expect(new_build.inputs.first.value).to eq({ 'key' => 'value' })
       end
     end
 

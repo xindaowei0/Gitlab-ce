@@ -11,8 +11,9 @@ title: Code Suggestions
 - Tier: Premium, Ultimate
 - Add-on: GitLab Duo Core, Pro, or Enterprise, GitLab Duo with Amazon Q
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-- LLMs: **Code completion**: [Fireworks Codestral](https://console.cloud.google.com/vertex-ai/publishers/mistralai/model-garden/codestral-2501) (default), [Vertex AI-hosted Codestral](https://console.cloud.google.com/vertex-ai/publishers/mistralai/model-garden/codestral-2501) | **Code generation**: [Claude Sonnet 4](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4) | **Amazon Q**: Amazon Q Developer
-- Available on [GitLab Duo with self-hosted models](../../../../administration/gitlab_duo_self_hosted/_index.md): Yes
+- LLMs for code completion: Fireworks AI-hosted [`Codestral`](https://mistral.ai/news/codestral-2501) (default) and Vertex AI-hosted [`Codestral`](https://console.cloud.google.com/vertex-ai/publishers/mistralai/model-garden/codestral-2501).
+- LLMs for code generation: Anthropic [Claude Sonnet 4](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-sonnet-4).
+- LLM For Amazon Q: Amazon Q Developer
 
 {{< /details >}}
 
@@ -149,7 +150,7 @@ you might write something like:
 AI is non-deterministic, so you may not get the same suggestion every time with the same input.
 To generate quality code, write clear, descriptive, specific tasks.
 
-For use cases and best practices, follow the [GitLab Duo examples documentation](../../../gitlab_duo/use_cases.md).
+For use cases and best practices, follow the [GitLab Duo examples documentation](../../../gitlab_duo_examples.md).
 
 ## Truncation of file content
 
@@ -193,8 +194,8 @@ Different language models can be the source for Code Suggestions.
 - On GitLab Self-Managed, two options exist:
   - GitLab can [host the models and connects to them through the cloud-based AI gateway](set_up.md).
   - Your organization can [use GitLab Duo Self-Hosted](../../../../administration/gitlab_duo_self_hosted/_index.md),
-    which means you host the AI gateway and language models. You can use GitLab AI vendor models,
-    other supported language models, or to bring your own compatible model.
+    which means you host the AI gateway and language models. You can use GitLab AI vendor models
+    or the other supported language models.
 
 ## How the prompt is built
 
@@ -224,7 +225,7 @@ You can disable prompt caching for top-level groups in the GitLab Duo settings.
 On GitLab.com:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings** > **GitLab Duo**.
+1. Select **Settings > GitLab Duo**.
 1. Select **Change configuration**.
 1. Disable the **Prompt caching** toggle.
 1. Select **Save changes**.
@@ -232,7 +233,7 @@ On GitLab.com:
 On GitLab Self-Managed:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **GitLab Duo features**.
 1. Disable the **Prompt caching** toggle.
 1. Select **Save changes**.
@@ -280,7 +281,7 @@ Prerequisites:
 {{< tab title="In 17.4 and later" >}}
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **GitLab Duo features**.
 1. Under **Connection method**, choose an option:
    - To minimize latency for code completion requests, select **Direct connections**.
@@ -292,7 +293,7 @@ Prerequisites:
 {{< tab title="In 17.3 and earlier" >}}
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings** > **General**.
+1. Select **Settings > General**.
 1. Expand **AI-native features**.
 1. Choose an option:
    - To enable direct connections and minimize latency for code completion requests, clear the **Disable direct connections for code suggestions** checkbox.

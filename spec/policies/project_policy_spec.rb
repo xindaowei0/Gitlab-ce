@@ -579,8 +579,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
           :create_build, :read_build, :update_build, :cancel_build, :admin_build, :destroy_build,
           :create_pipeline_schedule, :read_pipeline_schedule_variables, :update_pipeline_schedule, :admin_pipeline_schedule, :destroy_pipeline_schedule,
           :create_environment, :read_environment, :update_environment, :admin_environment, :destroy_environment,
-          :create_deployment, :read_deployment, :update_deployment, :admin_deployment, :destroy_deployment,
-          :read_resource_group, :update_resource_group
+          :create_deployment, :read_deployment, :update_deployment, :admin_deployment, :destroy_deployment
         ]
 
         expect_disallowed(*builds_permissions)
@@ -594,10 +593,10 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         project.project_feature.update!(builds_access_level: ProjectFeature::PRIVATE)
       end
 
-      it 'disallows pipeline, commit_status, and build permissions' do
+      it 'disallows pipeline and commit_status permissions' do
         builds_permissions = [
           :create_pipeline, :update_pipeline, :cancel_pipeline, :admin_pipeline, :destroy_pipeline,
-          :create_commit_status, :update_build, :admin_build, :destroy_commit_status
+          :create_commit_status, :update_commit_status, :admin_commit_status, :destroy_commit_status
         ]
 
         expect_disallowed(*builds_permissions)
@@ -614,8 +613,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         :create_environment, :read_environment, :update_environment, :admin_environment, :destroy_environment,
         :create_cluster, :read_cluster, :update_cluster, :admin_cluster,
         :create_deployment, :read_deployment, :update_deployment, :admin_deployment, :destroy_deployment,
-        :download_code, :build_download_code, :read_code,
-        :read_resource_group, :update_resource_group
+        :download_code, :build_download_code, :read_code
       ]
     end
 
@@ -1003,43 +1001,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
           let(:current_user) { send(role) }
 
           it { is_expected.to be_allowed(:fork_project) }
-        end
-      end
-    end
-  end
-
-  describe 'remove_project' do
-    context 'anonymous user' do
-      let(:current_user) { anonymous }
-
-      it { is_expected.to be_disallowed(:remove_project) }
-    end
-
-    context 'project member' do
-      %w[guest planner reporter developer maintainer].each do |role|
-        context role do
-          let(:current_user) { send(role) }
-
-          it { is_expected.to be_disallowed(:remove_project) }
-        end
-      end
-
-      context 'owner' do
-        let(:current_user) { owner }
-
-        it { is_expected.to be_allowed(:remove_project) }
-
-        context 'when project is marked for deletion' do
-          let_it_be(:project) { create(:project, :aimed_for_deletion, namespace: owner.namespace) }
-
-          it { is_expected.to be_allowed(:remove_project) }
-        end
-
-        context 'when project ancestor is marked for deletion' do
-          let_it_be(:ancestor) { create(:group_with_deletion_schedule) }
-          let_it_be(:project) { create(:project, group: ancestor) }
-
-          it { is_expected.to be_disallowed(:remove_project) }
         end
       end
     end
@@ -4208,22 +4169,27 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
 
     let(:policy) { :build_push_code }
 
-    where(:user_role, :project_visibility, :push_repository_for_job_token_allowed, :self_referential_project, :allowed) do
-      :maintainer | :public   | true  | true  | true
-      :owner      | :public   | true  | true  | true
-      :maintainer | :private  | true  | true  | true
-      :developer  | :public   | true  | true  | true
-      :reporter   | :public   | true  | true  | false
-      :planner    | :public   | true  | true  | false
-      :planner    | :private  | true  | true  | false
-      :planner    | :internal | true  | true  | false
-      :guest      | :public   | true  | true  | false
-      :guest      | :private  | true  | true  | false
-      :guest      | :internal | true  | true  | false
-      :anonymous  | :public   | true  | true  | false
-      :maintainer | :public   | false | true  | false
-      :maintainer | :public   | true  | false | false
-      :maintainer | :public   | false | false | false
+    where(:user_role, :project_visibility, :push_repository_for_job_token_allowed, :self_referential_project, :allowed, :ff_disabled) do
+      :maintainer | :public   | true  | true  | true  | false
+      :owner      | :public   | true  | true  | true  | false
+      :maintainer | :private  | true  | true  | true  | false
+      :developer  | :public   | true  | true  | true  | false
+      :reporter   | :public   | true  | true  | false | false
+      :planner    | :public   | true  | true  | false | false
+      :planner    | :private  | true  | true  | false | false
+      :planner    | :internal | true  | true  | false | false
+      :guest      | :public   | true  | true  | false | false
+      :guest      | :private  | true  | true  | false | false
+      :guest      | :internal | true  | true  | false | false
+      :anonymous  | :public   | true  | true  | false | false
+      :maintainer | :public   | false | true  | false | false
+      :maintainer | :public   | true  | false | false | false
+      :maintainer | :public   | false | false | false | false
+      :maintainer | :public   | true  | true  | false | true
+      :owner      | :public   | true  | true  | false | true
+      :maintainer | :private  | true  | true  | false | true
+      :developer  | :public   | true  | true  | false | true
+      :reporter   | :public   | true  | true  | false | true
     end
 
     with_them do
@@ -4237,6 +4203,8 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       let(:scope_project) { private_project }
 
       before do
+        stub_feature_flags(allow_push_repository_for_job_token: false) if ff_disabled
+
         project.add_guest(guest)
         project.add_planner(planner)
         project.add_reporter(reporter)

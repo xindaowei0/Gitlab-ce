@@ -28,6 +28,7 @@
 - cell
 - ci_scaling
 - ci_variables
+- cloud_connector
 - cloud_native_installation
 - code_quality
 - code_review_workflow
@@ -72,7 +73,6 @@
 - git
 - gitaly
 - gitlab_cli
-- gitlab_docs
 - global_search
 - groups_and_projects
 - helm_chart_registry
@@ -102,7 +102,6 @@
 - organization
 - package_registry
 - pages
-- performance_tooling
 - permissions
 - pipeline_composition
 - pipeline_reports

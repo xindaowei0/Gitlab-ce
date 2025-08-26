@@ -31,11 +31,12 @@ For more information, see:
 - [GitLab Duo features by add-on](../gitlab_duo/feature_summary.md).
 - [How to purchase an add-on](../../subscriptions/subscription-add-ons.md).
 - [GitLab Duo Self-Hosted](../../administration/gitlab_duo_self_hosted/_index.md).
-- [Health check details](../../administration/gitlab_duo/setup.md#run-a-health-check-for-gitlab-duo).
+- [Health check details](../gitlab_duo/setup.md#run-a-health-check-for-gitlab-duo).
 
 ## Step 2: Try GitLab Duo Chat in the UI
 
-Now, try using Chat in the GitLab UI.
+If your organization has either the GitLab Duo Pro or Enterprise add-on,
+you can try using Chat in the GitLab UI.
 
 Go to a project and in the upper-right corner, a button named **GitLab Duo Chat** should be displayed.
 If this button is available, it means everything is configured properly.

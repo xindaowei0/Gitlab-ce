@@ -48,6 +48,7 @@ class Projects::IssuesController < Projects::ApplicationController
 
   before_action do
     push_frontend_feature_flag(:preserve_markdown, project)
+    push_frontend_feature_flag(:issues_grid_view)
     push_frontend_feature_flag(:service_desk_ticket)
     push_frontend_feature_flag(:issues_list_create_modal, project)
     push_frontend_feature_flag(:issues_list_drawer, project)
@@ -57,9 +58,9 @@ class Projects::IssuesController < Projects::ApplicationController
     push_force_frontend_feature_flag(:work_items_beta, !!project&.work_items_beta_feature_flag_enabled?)
     push_force_frontend_feature_flag(:work_items_alpha, !!project&.work_items_alpha_feature_flag_enabled?)
     push_frontend_feature_flag(:work_item_view_for_issues, project&.group)
+    push_frontend_feature_flag(:work_item_status_feature_flag, project&.root_ancestor)
+    push_force_frontend_feature_flag(:work_items_bulk_edit, project&.work_items_bulk_edit_feature_flag_enabled?)
     push_frontend_feature_flag(:hide_incident_management_features, project)
-    push_force_frontend_feature_flag(:work_items_list_parent_filter,
-      project&.work_items_list_parent_filter_feature_flag_enabled?)
   end
 
   before_action only: [:index, :show] do
@@ -386,10 +387,6 @@ class Projects::IssuesController < Projects::ApplicationController
       current_user: current_user,
       params: issue_params,
       perform_spam_check: true)
-  end
-
-  def destroy_service
-    Issues::DestroyService.new(container: project, current_user: current_user)
   end
 
   def finder_type

@@ -4,8 +4,6 @@ import { GlCollapsibleListbox, GlTooltipDirective, GlSkeletonLoader } from '@git
 import emptyTodosAllDoneSvg from '@gitlab/svgs/dist/illustrations/status/status-success-sm.svg';
 import emptyTodosFilteredSvg from '@gitlab/svgs/dist/illustrations/search-sm.svg';
 import { s__ } from '~/locale';
-import { InternalEvents } from '~/tracking';
-import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import {
   TABS_INDICES,
   TODO_ACTION_TYPE_BUILD_FAILED,
@@ -17,11 +15,7 @@ import {
 } from '~/todos/constants';
 import TodoItem from '~/todos/components/todo_item.vue';
 import getTodosQuery from '~/todos/components/queries/get_todos.query.graphql';
-import {
-  EVENT_USER_FOLLOWS_LINK_ON_HOMEPAGE,
-  TRACKING_LABEL_TODO_ITEMS,
-  TRACKING_PROPERTY_ALL_TODOS,
-} from '../tracking_constants';
+import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import VisibilityChangeDetector from './visibility_change_detector.vue';
 
 const N_TODOS = 5;
@@ -58,7 +52,6 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
-  mixins: [InternalEvents.mixin()],
   provide() {
     return {
       currentTab: TABS_INDICES.pending,
@@ -72,13 +65,7 @@ export default {
       filter: null,
       todos: [],
       showLoading: true,
-      hasError: false,
     };
-  },
-  computed: {
-    todoTrackingContext() {
-      return { source: 'personal_homepage' };
-    },
   },
   apollo: {
     todos: {
@@ -99,21 +86,13 @@ export default {
       error(error) {
         Sentry.captureException(error);
         this.showLoading = false;
-        this.hasError = true;
       },
     },
   },
   methods: {
     reload() {
       this.showLoading = true;
-      this.hasError = false;
       this.$apollo.queries.todos.refetch();
-    },
-    handleViewAllClick() {
-      this.trackEvent(EVENT_USER_FOLLOWS_LINK_ON_HOMEPAGE, {
-        label: TRACKING_LABEL_TODO_ITEMS,
-        property: TRACKING_PROPERTY_ALL_TODOS,
-      });
     },
   },
 
@@ -126,19 +105,12 @@ export default {
 <template>
   <visibility-change-detector @visible="reload">
     <div class="gl-flex gl-items-center gl-justify-between gl-gap-2">
-      <h2 class="gl-heading-4 gl-my-4 gl-grow">{{ __('To-do items') }}</h2>
+      <h4 class="gl-heading-4 gl-my-4 gl-grow">{{ __('To-do items') }}</h4>
 
-      <gl-collapsible-listbox v-if="!hasError" v-model="filter" :items="$options.FILTER_OPTIONS" />
+      <gl-collapsible-listbox v-model="filter" :items="$options.FILTER_OPTIONS" />
     </div>
 
-    <p v-if="hasError">
-      {{
-        s__(
-          'HomePageTodosWidget|Your to-do items are not available. Please refresh the page to try again.',
-        )
-      }}
-    </p>
-    <div v-else class="gl-rounded-lg gl-bg-subtle">
+    <div class="gl-rounded-lg gl-bg-subtle">
       <div v-if="showLoading && $apollo.queries.todos.loading" class="gl-p-4">
         <gl-skeleton-loader v-for="i in 5" :key="i" :width="200" :height="10">
           <rect x="0" y="0" width="16" height="8" rx="2" ry="2" />
@@ -149,7 +121,7 @@ export default {
 
       <div
         v-else-if="!$apollo.queries.todos.loading && !todos.length && !filter"
-        class="gl-flex gl-items-center gl-gap-5 gl-rounded-lg gl-bg-subtle gl-p-4"
+        class="gl-flex gl-items-center gl-gap-5 gl-bg-subtle gl-p-4"
       >
         <img class="gl-h-11" aria-hidden="true" :src="$options.emptyTodosAllDoneSvg" />
         <span>
@@ -159,7 +131,7 @@ export default {
       </div>
       <div
         v-else-if="!$apollo.queries.todos.loading && !todos.length && filter"
-        class="gl-flex gl-items-center gl-gap-5 gl-rounded-lg gl-bg-subtle gl-p-4"
+        class="gl-flex gl-items-center gl-gap-5 gl-bg-subtle gl-p-4"
       >
         <img class="gl-h-11" aria-hidden="true" :src="$options.emptyTodosFilteredSvg" />
         <span>{{ __('Sorry, your filter produced no results') }}</span>
@@ -170,13 +142,12 @@ export default {
           :key="todo.id"
           class="first:gl-rounded-t-lg hover:!gl-bg-strong"
           :todo="todo"
-          :tracking-additional="todoTrackingContext"
           @change="$apollo.queries.todos.refetch()"
         />
       </ol>
 
       <div class="gl-px-5 gl-py-3">
-        <a href="/dashboard/todos" @click="handleViewAllClick">{{ __('All to-do items') }}</a>
+        <a href="/dashboard/todos">{{ __('All to-do items') }}</a>
       </div>
     </div>
   </visibility-change-detector>

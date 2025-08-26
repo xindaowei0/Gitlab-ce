@@ -263,19 +263,13 @@ namespace :gitlab do
     end
 
     # Inform Rake that custom tasks should be run every time rake db:schema:dump is run
-    Rake::Task['db:schema:dump'].enhance(['gitlab:db:create_dynamic_partitions']) do
+    Rake::Task['db:schema:dump'].enhance do
       Rake::Task['gitlab:db:clean_structure_sql'].invoke
     end
 
     ActiveRecord::Tasks::DatabaseTasks.for_each(databases) do |name|
       # Inform Rake that custom tasks should be run every time rake db:schema:dump is run
-      prerequisites = if name == 'geo'
-                        []
-                      else
-                        ['gitlab:db:create_dynamic_partitions']
-                      end
-
-      Rake::Task["db:schema:dump:#{name}"].enhance(prerequisites) do
+      Rake::Task["db:schema:dump:#{name}"].enhance do
         Rake::Task['gitlab:db:clean_structure_sql'].invoke
       end
     end
@@ -515,6 +509,13 @@ namespace :gitlab do
             Gitlab::Database::Migrations::Runner.down(database: db).run
           end
         end
+      end
+
+      desc 'Sample traditional background migrations with instrumentation'
+      task :sample_background_migrations, [:duration_s] => [:environment] do |_t, args|
+        duration = args[:duration_s]&.to_i&.seconds || 30.minutes # Default of 30 minutes
+
+        Gitlab::Database::Migrations::Runner.background_migrations.run_jobs(for_duration: duration)
       end
 
       namespace :sample_batched_background_migrations do

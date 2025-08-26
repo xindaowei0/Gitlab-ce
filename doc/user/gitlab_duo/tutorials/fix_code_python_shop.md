@@ -71,7 +71,7 @@ Depending on your subscription add-on, you can use Chat in the GitLab UI, the We
 
 1. Open the Web IDE:
    1. In the GitLab UI, on the left sidebar, select **Search or go to** and find your project.
-   1. Select a file. Then in the upper right, select **Edit** > **Open in Web IDE**.
+   1. Select a file. Then in the upper right, select **Edit > Open in Web IDE**.
 1. Open Chat by using one of these methods:
    - On the left sidebar, select **GitLab Duo Chat**.
    - In the file that you have open in the editor, select some code.
@@ -112,7 +112,7 @@ For more information, see [Use GitLab Duo Chat in VS Code](../../gitlab_duo_chat
 1. Open a project in a JetBrains IDE that supports Python, such as
    [PyCharm](https://www.jetbrains.com/pycharm/), or [IntelliJ IDEA](https://www.jetbrains.com/idea/).
 1. Open GitLab Duo Chat in either a [chat window](../../gitlab_duo_chat/_index.md#in-a-chat-window)
-   or an [editor window](../../gitlab_duo_chat/_index.md#use-chat-while-working-in-the-editor-window).
+   or an [editor window](../../gitlab_duo_chat/_index.md#in-the-editor-window).
 
 For more information, see [Use GitLab Duo Chat in JetBrains IDEs](../../gitlab_duo_chat/_index.md#use-gitlab-duo-chat-in-jetbrains-ides).
 

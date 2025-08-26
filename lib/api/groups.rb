@@ -4,14 +4,11 @@ module API
   class Groups < ::API::Base
     include PaginationParams
     include Helpers::CustomAttributes
-    include APIGuard
 
     before do
       authenticate_non_get!
       set_current_organization
     end
-
-    allow_access_with_scope :ai_workflows, if: ->(request) { request.get? || request.head? }
 
     helpers Helpers::GroupsHelpers
 
@@ -173,9 +170,7 @@ module API
       end
 
       def immediately_delete_subgroup_error(group)
-        if Feature.enabled?(:disallow_immediate_deletion, current_user)
-          '`permanently_remove` option is not available anymore (behind the :disallow_immediate_deletion feature flag).'
-        elsif !group.subgroup?
+        if !group.subgroup?
           '`permanently_remove` option is only available for subgroups.'
         elsif !group.self_deletion_scheduled?
           'Group must be marked for deletion first.'

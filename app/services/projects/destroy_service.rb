@@ -149,8 +149,8 @@ module Projects
       # hook failed and caused us to end up here. A destroyed model will be a frozen hash,
       # which cannot be altered.
       unless project.destroyed?
-        # Restrict project visibility if the parent namespace visibility was made more restrictive while the project was scheduled for deletion.
-        visibility_level = project.visibility_level_allowed_by_namespace? ? project.visibility_level : project.namespace.visibility_level
+        # Restrict project visibility if the parent group visibility was made more restrictive while the project was scheduled for deletion.
+        visibility_level = project.visibility_level_allowed_by_group? ? project.visibility_level : project.group.visibility_level
         project.update(delete_error: message, pending_delete: false, visibility_level: visibility_level)
       end
 
@@ -228,22 +228,6 @@ module Projects
 
             break if deleted_rows == 0
           end
-        end
-      end
-
-      if Feature.enabled?(:merge_request_diff_commits_dedup, project)
-        loop do
-          inner_query = MergeRequest::CommitsMetadata
-            .select(:id)
-            .where(project_id: project.id)
-            .limit(delete_batch_size)
-
-          deleted_rows = MergeRequest::CommitsMetadata
-            .where(project_id: project.id)
-            .where(id: inner_query)
-            .delete_all
-
-          break if deleted_rows == 0
         end
       end
     end

@@ -62,7 +62,7 @@ InitializerConnections.raise_if_new_database_connection do
     scope path: '/users/sign_up', module: :registrations, as: :users_sign_up do
       Gitlab.ee do
         resource :welcome, only: [:show, :update], controller: 'welcome'
-        resource :trial_welcome, only: [:new, :create], controller: 'trial_welcome'
+        resource :trial_welcome, only: [:new], controller: 'trial_welcome'
         resource :company, only: [:new, :create], controller: 'company'
         resources :groups, only: [:new, :create]
       end
@@ -88,8 +88,6 @@ InitializerConnections.raise_if_new_database_connection do
 
     # Terraform service discovery
     get '.well-known/terraform.json' => 'terraform/services#index', as: :terraform_services
-
-    draw :organizations
 
     # Begin of the /-/ scope.
     # Use this scope for all new global routes.
@@ -175,6 +173,7 @@ InitializerConnections.raise_if_new_database_connection do
 
       draw :operations
       draw :jira_connect
+      draw :organizations
 
       Gitlab.ee do
         draw 'remote_development/resources'
@@ -215,7 +214,7 @@ InitializerConnections.raise_if_new_database_connection do
         end
       end
 
-      resources :sent_notifications, only: [], constraints: { id: /[A-Za-z0-9\-_]{1,32}/ } do
+      resources :sent_notifications, only: [], constraints: { id: /\h{32}/ } do
         member do
           match :unsubscribe, via: [:get, :post]
         end
@@ -272,9 +271,11 @@ InitializerConnections.raise_if_new_database_connection do
 
         member do
           Gitlab.ee do
+            get :metrics, format: :json
             get :environments, format: :json
           end
 
+          get :metrics_dashboard
           get :cluster_status, format: :json
           delete :clear_cache
           post :migrate

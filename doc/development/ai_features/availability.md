@@ -135,7 +135,7 @@ This setting allows group owners to control Duo Core availability:
 | Feature | Duo Core | Duo Pro | Duo Enterprise |
 |---------|----------|---------|----------------|
 | Chat | Limited to IDE | Full functionality | Full functionality |
-| Code Suggestions | Available in IDE and Web IDE | Available in IDE and Web IDE | Available in IDE and Web IDE |
+| Code Suggestions | Availble in IDE and Web IDE | Available in IDE and Web IDE | Available in IDE and Web IDE |
 | Additional AI features | Not available | Some Available | All Available |
 
 This flow diagram shows how GitLab Duo feature availability works on GitLab.com with
@@ -284,7 +284,7 @@ The following settings pages are available for configuring GitLab Duo on self-ma
   - Enable beta AI models for self-hosted deployments
   - Configure AI logging settings
   - Set AI Gateway URL for self-hosted deployments
-- `/admin/gitlab_duo/self_hosted`
+- `/admin/ai/duo_self_hosted`
   - Configure self-hosted AI model integrations
   - Select specific self-hosted models for different GitLab Duo features
 

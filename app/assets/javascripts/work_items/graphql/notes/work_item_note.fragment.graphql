@@ -30,6 +30,7 @@ fragment WorkItemNote on Note {
   userPermissions {
     adminNote
     awardEmoji
+    resolveNote
   }
   systemNoteMetadata {
     id
