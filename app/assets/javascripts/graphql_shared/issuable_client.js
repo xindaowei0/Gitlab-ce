@@ -128,6 +128,15 @@ export const config = {
           },
         },
       },
+      WorkItemStatus: {
+        fields: {
+          id: {
+            read() {
+              return '1';
+            },
+          },
+        },
+      },
       WorkItemWidgetHierarchy: {
         fields: {
           // If we add any key args, the children field becomes children({"first":10}) and
