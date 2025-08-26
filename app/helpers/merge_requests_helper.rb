@@ -472,7 +472,7 @@ module MergeRequestsHelper
             [
               {
                 id: 'reviews',
-                title: _('Reviewer (Active)'),
+                title: _('Merge requests waiting for your review'),
                 helpContent: _('Merge requests awaiting your review.'),
                 query: 'reviewRequestedMergeRequests',
                 variables: {
@@ -493,7 +493,7 @@ module MergeRequestsHelper
               },
               {
                 id: 'assigned',
-                title: _('Your merge requests (Active)'),
+                title: _('Merge requests assigned to you'),
                 helpContent: _(
                   "Your merge requests that need reviewers assigned, " \
                     "or has feedback to address."
@@ -585,7 +585,7 @@ module MergeRequestsHelper
               },
               {
                 id: 'reviews_requested',
-                title: _('Review requested'),
+                title: _('Merge requests waiting for your review'),
                 helpContent: _('These merge requests need a review from you.'),
                 query: 'reviewRequestedMergeRequests',
                 variables: {
@@ -594,7 +594,7 @@ module MergeRequestsHelper
               },
               {
                 id: 'assigned_to_you',
-                title: _('Your merge requests'),
+                title: _('Merge requests assigned to you'),
                 helpContent: _("Merge requests you authored or are assigned to, without reviewers."),
                 query: 'authorOrAssigneeMergeRequests',
                 variables: {

@@ -7237,6 +7237,9 @@ msgstr ""
 msgid "AmazonQ|GitLab Duo with Amazon Q"
 msgstr ""
 
+msgid "AmazonQ|GitLab Duo with Amazon Q - Subscription ends on %{formatted_date}"
+msgstr ""
+
 msgid "AmazonQ|GitLab Duo with Amazon Q has been successfully disconnected"
 msgstr ""
 
@@ -7358,6 +7361,9 @@ msgid "AmazonQ|Within your AWS account, create an IAM role for Amazon Q and the 
 msgstr ""
 
 msgid "AmazonQ|Your Amazon Q connection is missing or has been deleted. You'll need to reconnect to use this feature. Please see [Set up GitLab Duo with Amazon Q](https://docs.gitlab.com/user/duo_amazon_q/setup/#setup) for how to reconnect your Amazon Q developer plugin."
+msgstr ""
+
+msgid "AmazonQ|Your GitLab Duo with Amazon Q subscription has ended"
 msgstr ""
 
 msgid "AmazonQ|dev"
@@ -26431,6 +26437,9 @@ msgstr ""
 msgid "Error loading burndown chart data"
 msgstr ""
 
+msgid "Error loading data"
+msgstr ""
+
 msgid "Error loading file viewer."
 msgstr ""
 
@@ -32780,7 +32789,7 @@ msgstr ""
 msgid "Home page URL"
 msgstr ""
 
-msgid "HomePageMergeRequestsWidget|The number of merge requests is not available. Please refresh the page to try again, or visit the %{linkStart}dashboard%{linkEnd}."
+msgid "HomePageMergeRequestsWidget|Error loading data"
 msgstr ""
 
 msgid "HomePageRecentlyViewedWidget|Your recently viewed items are not available. Please refresh the page to try again."
@@ -32789,13 +32798,10 @@ msgstr ""
 msgid "HomePageTodosWidget|Your to-do items are not available. Please refresh the page to try again."
 msgstr ""
 
-msgid "HomePageWorkItemsWidget|Assigned to you"
+msgid "HomePageWorkItemsWidget|Issues assigned to you"
 msgstr ""
 
-msgid "HomePageWorkItemsWidget|Authored by you"
-msgstr ""
-
-msgid "HomePageWorkItemsWidget|The number of issues is not available. Please refresh the page to try again, or visit the %{linkStart}issue list%{linkEnd}."
+msgid "HomePageWorkItemsWidget|Issues authored by you"
 msgstr ""
 
 msgid "Homepage"
@@ -40144,10 +40150,16 @@ msgstr ""
 msgid "Merge requests"
 msgstr ""
 
+msgid "Merge requests assigned to you"
+msgstr ""
+
 msgid "Merge requests awaiting your review."
 msgstr ""
 
 msgid "Merge requests can't be merged if the status checks did not succeed or are still running."
+msgstr ""
+
+msgid "Merge requests waiting for your review"
 msgstr ""
 
 msgid "Merge requests you authored or are assigned to, without reviewers."
@@ -54183,9 +54195,6 @@ msgstr ""
 msgid "Review discarded"
 msgstr ""
 
-msgid "Review requested"
-msgstr ""
-
 msgid "Review requested from %{reviewerName}"
 msgstr ""
 
@@ -54214,9 +54223,6 @@ msgid "Reviewer"
 msgid_plural "%d Reviewers"
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "Reviewer (Active)"
-msgstr ""
 
 msgid "Reviewer (Inactive)"
 msgstr ""
@@ -75153,12 +75159,6 @@ msgid "Your membership in %{project_or_group} %{project_or_group_name} will expi
 msgstr ""
 
 msgid "Your membership will expire in %{days_to_expire} days"
-msgstr ""
-
-msgid "Your merge requests"
-msgstr ""
-
-msgid "Your merge requests (Active)"
 msgstr ""
 
 msgid "Your merge requests (Inactive)"

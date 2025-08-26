@@ -5,6 +5,7 @@ import {
   numberToHumanSizeSplit,
   numberToHumanSize,
   numberToMetricPrefix,
+  formatNumberWithScale,
   sum,
   isOdd,
   median,
@@ -260,6 +261,76 @@ describe('Number Utils', () => {
       ${'1024.1293'} | ${4}
     `('when called with $value it returns $digits', ({ value, digits }) => {
       expect(countFloatingPointDigits(value)).toBe(digits);
+    });
+  });
+
+  describe('formatNumberWithScale', () => {
+    it('returns numbers less than 10,000 as strings', () => {
+      expect(formatNumberWithScale(0)).toBe('0');
+      expect(formatNumberWithScale(5)).toBe('5');
+      expect(formatNumberWithScale(99)).toBe('99');
+      expect(formatNumberWithScale(999)).toBe('999');
+      expect(formatNumberWithScale(9999)).toBe('9999');
+    });
+
+    it('formats thousands with K suffix', () => {
+      expect(formatNumberWithScale(10000)).toBe('10K');
+      expect(formatNumberWithScale(15000)).toBe('15K');
+      expect(formatNumberWithScale(99000)).toBe('99K');
+      expect(formatNumberWithScale(100000)).toBe('100K');
+      expect(formatNumberWithScale(999000)).toBe('999K');
+    });
+
+    it('adds + suffix for non-exact thousands', () => {
+      expect(formatNumberWithScale(10001)).toBe('10K+');
+      expect(formatNumberWithScale(15500)).toBe('15K+');
+      expect(formatNumberWithScale(99999)).toBe('99K+');
+      expect(formatNumberWithScale(100001)).toBe('100K+');
+      expect(formatNumberWithScale(999999)).toBe('999K+');
+    });
+
+    it('formats millions with M suffix', () => {
+      expect(formatNumberWithScale(1000000)).toBe('1M');
+      expect(formatNumberWithScale(5000000)).toBe('5M');
+      expect(formatNumberWithScale(99000000)).toBe('99M');
+      expect(formatNumberWithScale(100000000)).toBe('100M');
+      expect(formatNumberWithScale(999000000)).toBe('999M');
+    });
+
+    it('adds + suffix for non-exact millions', () => {
+      expect(formatNumberWithScale(1000001)).toBe('1M+');
+      expect(formatNumberWithScale(5500000)).toBe('5M+');
+      expect(formatNumberWithScale(99999999)).toBe('99M+');
+      expect(formatNumberWithScale(100000001)).toBe('100M+');
+      expect(formatNumberWithScale(999999999)).toBe('999M+');
+    });
+
+    it('formats billions with B suffix', () => {
+      expect(formatNumberWithScale(1000000000)).toBe('1B');
+      expect(formatNumberWithScale(5000000000)).toBe('5B');
+      expect(formatNumberWithScale(99000000000)).toBe('99B');
+    });
+
+    it('adds + suffix for non-exact billions', () => {
+      expect(formatNumberWithScale(1000000001)).toBe('1B+');
+      expect(formatNumberWithScale(5500000000)).toBe('5B+');
+      expect(formatNumberWithScale(99999999999)).toBe('99B+');
+    });
+
+    it('caps at 99B+ for 100 billion and above', () => {
+      expect(formatNumberWithScale(100000000000)).toBe('99B+'); // 100B
+      expect(formatNumberWithScale(100000000001)).toBe('99B+'); // 100B+
+      expect(formatNumberWithScale(999000000000)).toBe('99B+'); // 999B
+      expect(formatNumberWithScale(1000000000000)).toBe('99B+'); // 1T
+      expect(formatNumberWithScale(5000000000000)).toBe('99B+'); // 5T
+      expect(formatNumberWithScale(999000000000000)).toBe('99B+'); // 999T
+      expect(formatNumberWithScale(1000000000000000)).toBe('99B+'); // 1P
+      expect(formatNumberWithScale(1e18)).toBe('99B+'); // 1Q
+      expect(formatNumberWithScale(9007199254740991)).toBe('99B+'); // MAX_SAFE_INTEGER
+    });
+
+    it('handles edge cases', () => {
+      expect(formatNumberWithScale(2147483647)).toBe('2B+'); // Max 32-bit integer
     });
   });
 });

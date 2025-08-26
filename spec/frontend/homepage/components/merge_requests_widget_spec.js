@@ -1,6 +1,6 @@
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
-import { GlLink, GlSprintf } from '@gitlab/ui';
+import { GlSprintf, GlLink } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import createMockApollo from 'helpers/mock_apollo_helper';
@@ -37,17 +37,15 @@ describe('MergeRequestsWidget', () => {
 
   let wrapper;
 
-  const findLinksList = () => wrapper.findByTestId('links-list');
-  const findErrorMessage = () => wrapper.findByTestId('error-message');
-  const findGlLinks = () => wrapper.findAllComponents(GlLink);
-  const findReviewRequestedLink = () => findGlLinks().at(0);
-  const findAssignedToYouLink = () => findGlLinks().at(1);
+  const findReviewRequestedCard = () => wrapper.findAllComponents(GlLink).at(0);
+  const findAssignedToYouCard = () => wrapper.findAllComponents(GlLink).at(1);
   const findReviewRequestedCount = () => wrapper.findByTestId('review-requested-count');
   const findReviewRequestedLastUpdatedAt = () =>
     wrapper.findByTestId('review-requested-last-updated-at');
   const findAssignedCount = () => wrapper.findByTestId('assigned-count');
   const findAssignedLastUpdatedAt = () => wrapper.findByTestId('assigned-last-updated-at');
   const findDetector = () => wrapper.findComponent(VisibilityChangeDetector);
+  const findErrorMessages = () => wrapper.findAll('.gl-text-red-500');
 
   function createWrapper({
     mergeRequestsWidgetMetadataQueryHandler = mergeRequestsWidgetMetadataQuerySuccessHandler(
@@ -74,17 +72,23 @@ describe('MergeRequestsWidget', () => {
     });
   }
 
-  describe('links', () => {
+  describe('cards', () => {
     beforeEach(() => {
       createWrapper();
     });
 
-    it('renders the "Review requested" link', () => {
-      expect(findGlLinks().at(0).props('href')).toBe(MOCK_REVIEW_REQUESTED_PATH);
+    it('renders the "Review requested" card', () => {
+      const card = findReviewRequestedCard();
+
+      expect(card.exists()).toBe(true);
+      expect(card.text()).toMatch('Review requested');
     });
 
-    it('renders the "Assigned to you" link', () => {
-      expect(findGlLinks().at(1).props('href')).toBe(MOCK_ASSIGNED_TO_YOU_PATH);
+    it('renders the "Assigned to you" card', () => {
+      const card = findAssignedToYouCard();
+
+      expect(card.exists()).toBe(true);
+      expect(card.text()).toMatch('Your merge requests');
     });
   });
 
@@ -123,20 +127,21 @@ describe('MergeRequestsWidget', () => {
       expect(findAssignedCount().text()).toBe('0');
     });
 
-    it('shows an error message if the query errors out', async () => {
+    it('shows error messages in both cards if the query errors out', async () => {
       createWrapper({
         mergeRequestsWidgetMetadataQueryHandler: () => jest.fn().mockRejectedValue(),
       });
       await waitForPromises();
 
-      expect(findErrorMessage().text()).toBe(
-        'The number of merge requests is not available. Please refresh the page to try again, or visit the dashboard.',
-      );
-      expect(findErrorMessage().findComponent(GlLink).props('href')).toBe(
-        MOCK_ASSIGNED_TO_YOU_PATH,
-      );
+      const errorMessages = findErrorMessages();
+      expect(errorMessages).toHaveLength(2);
+      expect(errorMessages.at(0).text()).toBe('Error loading data');
+      expect(errorMessages.at(1).text()).toBe('Error loading data');
       expect(Sentry.captureException).toHaveBeenCalled();
-      expect(findLinksList().exists()).toBe(false);
+
+      // Cards should still show titles even with errors
+      expect(findReviewRequestedCard().text()).toMatch('Review requested');
+      expect(findAssignedToYouCard().text()).toMatch('Your merge requests');
     });
   });
 
@@ -158,6 +163,50 @@ describe('MergeRequestsWidget', () => {
     });
   });
 
+  describe('number formatting', () => {
+    it('formats large counts using formatNumberWithScale', async () => {
+      const mockData = {
+        data: {
+          currentUser: {
+            id: 'gid://gitlab/User/1',
+            reviewRequestedMergeRequests: {
+              count: 25000,
+              nodes: [
+                {
+                  id: 'gid://gitlab/MergeRequest/1',
+                  updatedAt: '2025-06-11T18:13:25Z',
+                  __typename: 'MergeRequest',
+                },
+              ],
+              __typename: 'MergeRequestConnection',
+            },
+            assignedMergeRequests: {
+              count: 750000,
+              nodes: [
+                {
+                  id: 'gid://gitlab/MergeRequest/2',
+                  updatedAt: '2025-06-10T18:13:25Z',
+                  __typename: 'MergeRequest',
+                },
+              ],
+              __typename: 'MergeRequestConnection',
+            },
+            __typename: 'CurrentUser',
+          },
+        },
+      };
+
+      createWrapper({
+        mergeRequestsWidgetMetadataQueryHandler:
+          mergeRequestsWidgetMetadataQuerySuccessHandler(mockData),
+      });
+      await waitForPromises();
+
+      expect(findReviewRequestedCount().text()).toBe('25K');
+      expect(findAssignedCount().text()).toBe('750K');
+    });
+  });
+
   describe('tracking', () => {
     const { bindInternalEventDocument } = useMockInternalEventsTracking();
 
@@ -166,11 +215,11 @@ describe('MergeRequestsWidget', () => {
       await waitForPromises();
     });
 
-    it('tracks click on "Review requested" link', () => {
+    it('tracks click on "Review requested" card', () => {
       const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
-      const reviewRequestedLink = findReviewRequestedLink();
+      const reviewRequestedCard = findReviewRequestedCard();
 
-      reviewRequestedLink.vm.$emit('click');
+      reviewRequestedCard.vm.$emit('click');
 
       expect(trackEventSpy).toHaveBeenCalledWith(
         EVENT_USER_FOLLOWS_LINK_ON_HOMEPAGE,
@@ -182,11 +231,11 @@ describe('MergeRequestsWidget', () => {
       );
     });
 
-    it('tracks click on "Assigned to you" link', () => {
+    it('tracks click on "Assigned to you" card', () => {
       const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
-      const assignedLink = findAssignedToYouLink();
+      const assignedCard = findAssignedToYouCard();
 
-      assignedLink.vm.$emit('click');
+      assignedCard.vm.$emit('click');
 
       expect(trackEventSpy).toHaveBeenCalledWith(
         EVENT_USER_FOLLOWS_LINK_ON_HOMEPAGE,

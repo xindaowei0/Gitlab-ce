@@ -85,6 +85,52 @@ export function numberToHumanSize(size, digits = 2, locale) {
 }
 
 /**
+ * Formats a number using scale suffixes (K, M, B) for thousands and above.
+ * - For numbers less than 10,000, returns the number as a string.
+ * - For 10,000 and above, returns a scaled value with a suffix:
+ *   - 'K' for thousands (10,000+), 'M' for millions, 'B' for billions.
+ *   - Caps at 99B+ for any number that would result in 100B or higher.
+ *   - Appends '+' if the number is not an exact multiple of the scale.
+ *
+ * @param {number} inputNumber - The number to format.
+ * @returns {string} The formatted number with appropriate scale suffix.
+ */
+export function formatNumberWithScale(inputNumber) {
+  const BILLION = 1000000000;
+  const TEN_THOUSAND = 10000;
+
+  // Less than 10K - show actual number
+  if (inputNumber < TEN_THOUSAND) {
+    return inputNumber.toString();
+  }
+
+  // Cap at 99B+ for anything that would be 100B or higher
+  if (inputNumber >= 100 * BILLION) {
+    return '99B+';
+  }
+
+  // Define number scales in descending order (largest first)
+  const numberScales = [
+    { threshold: BILLION, divisor: BILLION, suffix: 'B' }, // Billion
+    { threshold: MILLION, divisor: MILLION, suffix: 'M' }, // Million
+    { threshold: TEN_THOUSAND, divisor: THOUSAND, suffix: 'K' }, // Special case: show K at 10K+ but divide by 1K
+  ];
+
+  // Find the appropriate scale for the input number
+  for (const scale of numberScales) {
+    if (inputNumber >= scale.threshold) {
+      const scaledValue = Math.floor(inputNumber / scale.divisor);
+      const hasRemainder = inputNumber % scale.divisor !== 0;
+
+      return scaledValue + scale.suffix + (hasRemainder ? '+' : '');
+    }
+  }
+
+  // Fallback (should never reach here with current logic)
+  return inputNumber.toString();
+}
+
+/**
  * Converts a number to kilos or megas.
  *
  * For example:
