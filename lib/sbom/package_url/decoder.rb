@@ -35,6 +35,12 @@ module Sbom
       def decode!
         raise ArgumentError, "expected String but given #{@string.class}" unless @string.is_a?(::String)
 
+        if @string.blank?
+          return PackageUrl.new(
+            type: "not_provided"
+          )
+        end
+
         decode_subpath!
         decode_qualifiers!
         decode_scheme!

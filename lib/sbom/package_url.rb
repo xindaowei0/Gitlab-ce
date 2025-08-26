@@ -52,7 +52,12 @@ module Sbom
     end
 
     # The package type or protocol, such as `"gem"`, `"npm"`, and `"github"`.
-    attr_reader :type
+    def type
+      return "not_provided" if @type.blank?
+      return "unknown" unless ::Enums::Sbom.purl_types.include?(@type.to_sym)
+
+      @type
+    end
 
     # A name prefix, specific to the type of package.
     # For example, an npm scope, a Docker image owner, or a GitHub user.

@@ -16,7 +16,6 @@ module Sbom
       end
 
       def validate!
-        validate_type
         validate_name
         validate_qualifiers
         validate_by_type
@@ -34,10 +33,6 @@ module Sbom
 
       def formatted_errors
         errors.join(', ')
-      end
-
-      def validate_type
-        errors.push('Type is required') if type.blank?
       end
 
       def validate_name

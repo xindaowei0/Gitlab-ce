@@ -62,6 +62,24 @@ RSpec.describe Gitlab::Ci::Reports::Sbom::Component, feature_category: :dependen
     subject { component.purl_type }
 
     it { is_expected.to eq(purl_type) }
+
+    context 'when PURL was null in SBoM report' do
+      let(:purl_type) { nil }
+
+      it { is_expected.to eq("not_provided") }
+    end
+
+    context 'when PURL in SBoM report is unknown/unsupported' do
+      let(:purl_type) { "something we dont support" }
+
+      it { is_expected.to eq("unknown") }
+    end
+
+    context 'when PURL was blank in SBoM report' do
+      let(:purl_type) { "" }
+
+      it { is_expected.to eq("not_provided") }
+    end
   end
 
   describe '#type' do

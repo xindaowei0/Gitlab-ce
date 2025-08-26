@@ -31,8 +31,6 @@ module Gitlab
           attr_reader :data
 
           def purl
-            return unless data['purl']
-
             ::Sbom::PackageUrl.parse(data['purl'])
           end
           strong_memoize_attr :purl
