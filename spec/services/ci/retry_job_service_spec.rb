@@ -374,6 +374,25 @@ RSpec.describe Ci::RetryJobService, :clean_gitlab_redis_shared_state, feature_ca
           expect { new_job }.not_to raise_error
         end
       end
+
+      context "when the retried bridge job has a resource group" do
+        let(:resource_group) { create(:ci_resource_group, project: project) }
+        let(:original_job) do
+          create(
+            :ci_bridge, :retryable,
+            :allowed_to_fail, description: 'bridge-job',
+            pipeline: pipeline,
+            resource_group: resource_group
+          )
+        end
+
+        it "passes the resource group to the newly created job via bridge job retry" do
+          service_response = service.execute(original_job)
+
+          expect { service_response }.not_to raise_error
+          expect(original_job.resource_group_id).to eq(service_response[:job].resource_group_id)
+        end
+      end
     end
 
     context 'when the job to be retried is a build' do
