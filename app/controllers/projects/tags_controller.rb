@@ -98,7 +98,7 @@ class Projects::TagsController < Projects::ApplicationController
     flash_type = result[:status] == :error ? :alert : :notice
     flash[flash_type] = result[:message]
 
-    redirect_to project_tags_path(@project), status: :see_other
+    redirect_back_or_default(default: project_tags_path(@project), options: { status: :see_other })
   end
 
   private
