@@ -6,10 +6,10 @@ class TrackMergeRequestDiffDeletions < Gitlab::Database::Migration[2.3]
   milestone '18.4'
 
   def up
-    # NOOP - This migration is no longer needed
+    track_record_deletions(:merge_request_diffs)
   end
 
   def down
-    # NOOP - This migration is no longer needed
+    untrack_record_deletions(:merge_request_diffs)
   end
 end

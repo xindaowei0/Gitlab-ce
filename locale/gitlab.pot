@@ -181,11 +181,6 @@ msgid_plural "%d artifacts"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "%d assigned issue"
-msgid_plural "%d assigned issues"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "%d author"
 msgid_plural "%d authors"
 msgstr[0] ""
@@ -528,11 +523,6 @@ msgstr[1] ""
 
 msgid "%d template found"
 msgid_plural "%d templates found"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "%d to-do item"
-msgid_plural "%d to-do items"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -6313,7 +6303,7 @@ msgstr ""
 msgid "AiPowered|Enroll in the Early Access Program"
 msgstr ""
 
-msgid "AiPowered|Enter the URL for your Duo Agent Platform service. This endpoint is used for GitLab Duo Agent Platform requests. %{br} The URL must not include the \"http://\" or \"https://\" protocol. For example \"example.com:50052\"."
+msgid "AiPowered|Enter the URL for your Duo Agent Platform service. This endpoint is used for GitLab Duo Agent Platform requests. %{br} The URL must be a complete URL, including either the \"http://\" or \"https://\" protocol. For example \"http://EXAMPLE-URL\"."
 msgstr ""
 
 msgid "AiPowered|Enter the URL for your local AI Gateway. This endpoint is used for GitLab Duo Self-Hosted requests.%{br}The URL must be a complete URL, including either the \"http://\" or \"https://\" protocol. For example \"http://EXAMPLE-URL\".%{br}For more information, see how to %{linkStart}install the GitLab AI Gateway.%{linkEnd}"
@@ -23779,9 +23769,6 @@ msgstr ""
 msgid "Disable"
 msgstr ""
 
-msgid "Disable 2FA"
-msgstr ""
-
 msgid "Disable SSL verification for requests to GitLab Observability Backend"
 msgstr ""
 
@@ -23807,6 +23794,9 @@ msgid "Disable inviting new members to group or project by group/project owners 
 msgstr ""
 
 msgid "Disable password authentication for users with an SSO identity"
+msgstr ""
+
+msgid "Disable two-factor authentication"
 msgstr ""
 
 msgid "Disabled"
@@ -34307,9 +34297,6 @@ msgstr ""
 msgid "Increase"
 msgstr ""
 
-msgid "Increase your account's security by enabling two-factor authentication (2FA)."
-msgstr ""
-
 msgid "Increment suggestion line end"
 msgstr ""
 
@@ -44059,9 +44046,6 @@ msgstr ""
 msgid "Observability|ClickHouse Performance"
 msgstr ""
 
-msgid "Observability|Configure your o11y service connection settings."
-msgstr ""
-
 msgid "Observability|Configure your observability service connection settings."
 msgstr ""
 
@@ -44092,7 +44076,7 @@ msgstr ""
 msgid "Observability|Email Notification"
 msgstr ""
 
-msgid "Observability|Email address for authentication with the o11y service."
+msgid "Observability|Email address for authentication with the observability service."
 msgstr ""
 
 msgid "Observability|Enable Observability"
@@ -44107,7 +44091,7 @@ msgstr ""
 msgid "Observability|Enable tracing, metrics, or logs on your project."
 msgstr ""
 
-msgid "Observability|Encryption key"
+msgid "Observability|Encryption Key"
 msgstr ""
 
 msgid "Observability|Enterprise Ready"
@@ -44126,9 +44110,6 @@ msgid "Observability|Experience the power of GitLab Observability with real-time
 msgstr ""
 
 msgid "Observability|Experimental functionality"
-msgstr ""
-
-msgid "Observability|Failed to create O11y service settings"
 msgstr ""
 
 msgid "Observability|Failed to delete observability service settings."
@@ -44155,13 +44136,7 @@ msgstr ""
 msgid "Observability|GitLab Observability is an open source, OpenTelemetry-native observability platform that unifies logs, metrics, and traces in a single application. Monitor application performance with APM dashboards, visualize distributed traces across microservices, manage centralized logs with powerful querying, and set up intelligent alerts."
 msgstr ""
 
-msgid "Observability|Group ID"
-msgstr ""
-
 msgid "Observability|Group is required"
-msgstr ""
-
-msgid "Observability|Group not found"
 msgstr ""
 
 msgid "Observability|Iframe not ready for communication"
@@ -44230,15 +44205,6 @@ msgstr ""
 msgid "Observability|O11y Service Settings"
 msgstr ""
 
-msgid "Observability|O11y service configuration"
-msgstr ""
-
-msgid "Observability|O11y service settings"
-msgstr ""
-
-msgid "Observability|O11y service settings already exist"
-msgstr ""
-
 msgid "Observability|Observability Access Requested"
 msgstr ""
 
@@ -44254,13 +44220,10 @@ msgstr ""
 msgid "Observability|Observability service settings updated successfully."
 msgstr ""
 
-msgid "Observability|Observability settings for group ID %{group_id} created successfully."
-msgstr ""
-
 msgid "Observability|OpenTelemetry Native"
 msgstr ""
 
-msgid "Observability|Password for authentication with the o11y service."
+msgid "Observability|Password for authentication with the observability service."
 msgstr ""
 
 msgid "Observability|Performance Overview"
@@ -44296,7 +44259,7 @@ msgstr ""
 msgid "Observability|See It In Action"
 msgstr ""
 
-msgid "Observability|Service name"
+msgid "Observability|Service Name"
 msgstr ""
 
 msgid "Observability|Single pane of glass for logs, metrics, and traces within GitLab"
@@ -44320,10 +44283,7 @@ msgstr ""
 msgid "Observability|Thank You for Your Request!"
 msgstr ""
 
-msgid "Observability|The ID of the group for this o11y service configuration."
-msgstr ""
-
-msgid "Observability|The Name of your o11y service instance."
+msgid "Observability|The Name of your observability service instance."
 msgstr ""
 
 msgid "Observability|To widen your search, change or remove filters above"
@@ -44344,7 +44304,7 @@ msgstr ""
 msgid "Observability|Usage by day"
 msgstr ""
 
-msgid "Observability|User email"
+msgid "Observability|User Email"
 msgstr ""
 
 msgid "Observability|User is required"
@@ -52828,6 +52788,12 @@ msgstr ""
 msgid "Register / Sign In"
 msgstr ""
 
+msgid "Register a WebAuthn device"
+msgstr ""
+
+msgid "Register a one-time password authenticator"
+msgstr ""
+
 msgid "Register a one-time password authenticator or a WebAuthn device first."
 msgstr ""
 
@@ -54268,13 +54234,16 @@ msgstr ""
 msgid "Review time is the amount of time since the first comment in a merge request."
 msgstr ""
 
-msgid "Reviewed"
-msgstr ""
-
 msgid "Reviewer"
 msgid_plural "%d Reviewers"
 msgstr[0] ""
 msgstr[1] ""
+
+msgid "Reviewer (Active)"
+msgstr ""
+
+msgid "Reviewer (Inactive)"
+msgstr ""
 
 msgid "Reviewer commented"
 msgstr ""
@@ -70322,9 +70291,6 @@ msgstr ""
 msgid "Versions"
 msgstr ""
 
-msgid "View"
-msgstr ""
-
 msgid "View %d registry"
 msgid_plural "View %d registries"
 msgstr[0] ""
@@ -73072,9 +73038,6 @@ msgstr ""
 msgid "WorkItem|Lavender"
 msgstr ""
 
-msgid "WorkItem|Lifecycle created."
-msgstr ""
-
 msgid "WorkItem|Lifecycle name"
 msgstr ""
 
@@ -73288,9 +73251,6 @@ msgid "WorkItem|Participants"
 msgstr ""
 
 msgid "WorkItem|Pink"
-msgstr ""
-
-msgid "WorkItem|Please provide a name for the lifecycle."
 msgstr ""
 
 msgid "WorkItem|Please review the %{linkStart}contribution guidelines%{linkEnd} for this project."
@@ -75261,6 +75221,15 @@ msgstr ""
 msgid "Your merge requests"
 msgstr ""
 
+msgid "Your merge requests (Active)"
+msgstr ""
+
+msgid "Your merge requests (Inactive)"
+msgstr ""
+
+msgid "Your merge requests awaiting approvals, or has been approved by all assigned reviewers."
+msgstr ""
+
 msgid "Your merge requests have a new homepage!"
 msgstr ""
 
@@ -75268,6 +75237,9 @@ msgid "Your merge requests that are waiting for approvals."
 msgstr ""
 
 msgid "Your merge requests that have been merged."
+msgstr ""
+
+msgid "Your merge requests that need reviewers assigned, or has feedback to address."
 msgstr ""
 
 msgid "Your merge requests with approvals by all assigned reviewers."

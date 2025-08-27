@@ -263,8 +263,7 @@ RSpec.describe 'Database schema',
       # we can't use a foreign key reference because we want to preserve namespace_id  for asynchronous deletion
       p_knowledge_graph_replicas: %w[namespace_id],
       # temp entry, removing FK on source_type_id and target_type_id until table is dropped in follow up MR
-      work_item_related_link_restrictions: %w[source_type_id target_type_id],
-      sbom_vulnerability_scans: %w[project_id build_id] # referenced records are in different DB and no LFK as the table contains references to object storage
+      work_item_related_link_restrictions: %w[source_type_id target_type_id]
     }.with_indifferent_access.freeze
   end
 
@@ -279,7 +278,7 @@ RSpec.describe 'Database schema',
       instance_type_ci_runners: 18,
       issues: 32,
       members: 22, # Decrement by 1 after the removal of a temporary index https://gitlab.com/gitlab-org/gitlab/-/merge_requests/200163
-      merge_requests: 29,
+      merge_requests: 30,
       namespaces: 26,
       notes: 16,
       p_ci_builds: 26,

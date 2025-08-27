@@ -1,12 +1,12 @@
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
-import BaseWidget from '~/homepage/components/base_widget.vue';
+import VisibilityChangeDetector from '~/homepage/components/visibility_change_detector.vue';
 import waitForPromises from 'helpers/wait_for_promises';
 
-describe('BaseWidget', () => {
+describe('VisibilityChangeDetector', () => {
   let wrapper;
 
   const createComponent = () => {
-    wrapper = shallowMountExtended(BaseWidget, {
+    wrapper = shallowMountExtended(VisibilityChangeDetector, {
       slots: {
         default: '<div class="test-content">Test Content</div>',
       },
