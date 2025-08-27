@@ -181,6 +181,11 @@ msgid_plural "%d artifacts"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "%d assigned issue"
+msgid_plural "%d assigned issues"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "%d author"
 msgid_plural "%d authors"
 msgstr[0] ""
@@ -526,6 +531,11 @@ msgid_plural "%d templates found"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "%d to-do item"
+msgid_plural "%d to-do items"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "%d vulnerability"
 msgid_plural "%d vulnerabilities"
 msgstr[0] ""
@@ -634,6 +644,21 @@ msgid "%{author} commented %{time}"
 msgstr ""
 
 msgid "%{author} has created a merge request that you can approve."
+msgstr ""
+
+msgid "%{bStart}Customers are not affected:%{bEnd} we never log customer usage of Duo Chat (unless specifically requested by the customer)"
+msgstr ""
+
+msgid "%{bStart}Privacy safeguards:%{bEnd} Your name and user ID are not logged as structured fields"
+msgstr ""
+
+msgid "%{bStart}Purpose:%{bEnd} This data helps us improve Duo Chat and will never be used for performance evaluation. Note: The in-app feedback form states 'GitLab team members cannot see the AI content.' This does not apply for team members' interactions with the chat."
+msgstr ""
+
+msgid "%{bStart}What's logged:%{bEnd} Your questions, contexts (files, issues, MRs, etc.), and Duo's responses"
+msgstr ""
+
+msgid "%{bStart}Which interfaces are affected:%{bEnd} usage of Duo Chat in Web and IDEs as well as Duo Agentic Chat in Web and IDEs"
 msgstr ""
 
 msgid "%{board_target} not found"
@@ -29783,6 +29808,9 @@ msgid "GitLab Support Bot"
 msgstr ""
 
 msgid "GitLab Team"
+msgstr ""
+
+msgid "GitLab Team Member Notice: Chat Logging Active"
 msgstr ""
 
 msgid "GitLab University"
