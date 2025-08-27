@@ -109,6 +109,55 @@ RSpec.describe Projects::IssuesController, :request_store, feature_category: :te
         it_behaves_like 'set sort order from user preference' do
           let(:sorting_param) { 'updated_asc' }
         end
+
+        context 'with epic params' do
+          let_it_be(:group) { create(:group) }
+          let_it_be(:project_with_group_parent) { create(:project, group: group) }
+          let_it_be(:epic) { create(:epic, :with_synced_work_item, group: group) }
+
+          before do
+            sign_in user
+            project_with_group_parent.add_developer(user)
+          end
+
+          context 'when work_items_project_issues_list is enabled' do
+            before do
+              stub_feature_flags(work_items_project_issues_list: true)
+            end
+
+            it 'rewrites the epic_id param' do
+              get :index, params: { namespace_id: project_with_group_parent.namespace, project_id: project_with_group_parent, epic_id: epic.id }
+              expect(response).to redirect_to project_issues_path(project_with_group_parent, params: { parent_id: epic.work_item.id })
+
+              get :index, params: { namespace_id: project_with_group_parent.namespace, project_id: project_with_group_parent, epic_id: 'NONE' }
+              expect(response).to redirect_to project_issues_path(project_with_group_parent, params: { parent_wildcard_id: 'NONE' })
+            end
+
+            it 'rewrites the not epic_id param' do
+              get :index, params: { namespace_id: project_with_group_parent.namespace, project_id: project_with_group_parent, not: { epic_id: epic.id } }
+              expect(response).to redirect_to project_issues_path(project_with_group_parent, params: { not: { parent_id: epic.work_item.id } })
+            end
+
+            it 'rewrites the epic_wildcard_id param' do
+              get :index, params: { namespace_id: project_with_group_parent.namespace, project_id: project_with_group_parent, epic_wildcard_id: 'ANY' }
+              expect(response).to redirect_to project_issues_path(project_with_group_parent, params: { parent_wildcard_id: 'ANY' })
+            end
+          end
+
+          context 'when work_items_project_issues_list is disabled' do
+            let_it_be(:epic_params) { { epic_id: epic.id, epic_wildcard_id: 'ANY', not: { epic_id: epic.id } } }
+
+            before do
+              stub_feature_flags(work_items_project_issues_list: false)
+            end
+
+            it 'does not rewrite the epic_id params' do
+              get :index, params: { namespace_id: project_with_group_parent.namespace, project_id: project_with_group_parent, **epic_params }
+
+              expect(response).to have_gitlab_http_status(:ok)
+            end
+          end
+        end
       end
 
       it "returns 301 if request path doesn't match project path" do

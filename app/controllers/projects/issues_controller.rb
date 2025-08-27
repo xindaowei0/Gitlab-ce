@@ -98,6 +98,11 @@ class Projects::IssuesController < Projects::ApplicationController
   attr_accessor :vulnerability_id
 
   def index
+    # To handle legacy urls with epic filters, translate these to the parent filter equivalents and redirect
+    if project&.work_items_project_issues_list_feature_flag_enabled? && has_epic_filter?
+      redirect_to project_issues_path(project, params: convert_epic_params)
+    end
+
     if index_html_request?
       set_sort_order
     else
@@ -496,6 +501,41 @@ class Projects::IssuesController < Projects::ApplicationController
     # Redirect instead of 404 to gracefully handle
     # issue type changes
     redirect_to project_issue_path(project, issue)
+  end
+
+  def convert_epic_params
+    rewritten_params = params.to_unsafe_h.except(:controller, :action, :namespace_id, :project_id)
+
+    # Translate epic_wildcard_id -> parent_wildcard_id
+    rewritten_params[:parent_wildcard_id] = rewritten_params.delete(:epic_wildcard_id) if params[:epic_wildcard_id]
+
+    # Translate not: epic_id -> not: parent_id
+    if params.dig(:not, :epic_id)
+      work_item_id = work_item_id_from_epic_id(params[:not][:epic_id])
+      rewritten_params[:not][:parent_id] = work_item_id if work_item_id
+      rewritten_params[:not].delete(:epic_id)
+    end
+
+    # Translate epic_id -> parent_id or parent_wildcard_id
+    if params[:epic_id]
+      if params[:epic_id].to_s.downcase.in?([::IssuableFinder::Params::FILTER_NONE, ::IssuableFinder::Params::FILTER_ANY])
+        rewritten_params[:parent_wildcard_id] = rewritten_params.delete(:epic_id)
+      else
+        work_item_id = work_item_id_from_epic_id(params[:epic_id])
+        rewritten_params[:parent_id] = work_item_id if work_item_id
+        rewritten_params.delete(:epic_id)
+      end
+    end
+
+    rewritten_params
+  end
+
+  def has_epic_filter?
+    params[:epic_id] || params[:epic_wildcard_id] || params.dig(:not, :epic_id)
+  end
+
+  def work_item_id_from_epic_id(epic_id)
+    ::Epic.find_by_id(epic_id&.to_i)&.work_item&.id
   end
 end
 
