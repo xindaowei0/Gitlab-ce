@@ -307,9 +307,7 @@ module ApplicationHelper
     class_names << 'issue-boards-page gl-overflow-auto' if current_controller?(:boards)
     class_names << 'epic-boards-page gl-overflow-auto' if current_controller?(:epic_boards)
     class_names << 'with-performance-bar' if performance_bar_enabled?
-    class_names << 'with-header' if @with_header || !current_user || Feature.enabled?(:global_topbar, current_user)
-    class_names << 'application-chrome' if Feature.enabled?(:global_topbar, current_user)
-    class_names << 'page-with-panels' if Feature.enabled?(:paneled_view, current_user)
+    class_names << 'with-header' if @with_header || !current_user
     class_names << system_message_class
 
     class_names
@@ -464,25 +462,19 @@ module ApplicationHelper
   def autocomplete_data_sources(object, noteable_type)
     return {} unless object && noteable_type
 
-    extensible_reference_filters_enabled = Feature.enabled?(:extensible_reference_filters, Feature.current_request)
-
     if object.is_a?(Group)
       {
         members: members_group_autocomplete_sources_path(object, type: noteable_type, type_id: params[:id]),
         issues: issues_group_autocomplete_sources_path(object),
-        issuesAlternative: extensible_reference_filters_enabled ? issues_group_autocomplete_sources_path(object) : nil,
-        workItems: extensible_reference_filters_enabled ? issues_group_autocomplete_sources_path(object) : nil,
         mergeRequests: merge_requests_group_autocomplete_sources_path(object),
         labels: labels_group_autocomplete_sources_path(object, type: noteable_type, type_id: params[:id]),
         milestones: milestones_group_autocomplete_sources_path(object),
         commands: commands_group_autocomplete_sources_path(object, type: noteable_type, type_id: params[:id])
-      }.compact
+      }
     else
       {
         members: members_project_autocomplete_sources_path(object, type: noteable_type, type_id: params[:id]),
         issues: issues_project_autocomplete_sources_path(object),
-        issuesAlternative: extensible_reference_filters_enabled ? issues_project_autocomplete_sources_path(object) : nil,
-        workItems: extensible_reference_filters_enabled ? issues_project_autocomplete_sources_path(object) : nil,
         mergeRequests: merge_requests_project_autocomplete_sources_path(object),
         labels: labels_project_autocomplete_sources_path(object, type: noteable_type, type_id: params[:id]),
         milestones: milestones_project_autocomplete_sources_path(object),
@@ -490,7 +482,7 @@ module ApplicationHelper
         snippets: snippets_project_autocomplete_sources_path(object),
         contacts: contacts_project_autocomplete_sources_path(object, type: noteable_type, type_id: params[:id]),
         wikis: object.feature_available?(:wiki, current_user) ? wikis_project_autocomplete_sources_path(object) : nil
-      }.compact
+      }
     end
   end
 

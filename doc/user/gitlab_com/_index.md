@@ -167,13 +167,6 @@ operations, like `git clone`. When these limits are exceeded, a
 `fatal: remote error: GitLab is currently unable to handle this request due to load` message is
 returned to the client.
 
-A fetch or clone operation is concurrent when the operation starts before a previous operation finishes.
-
-| Operation               | GitLab.com limit         |
-|:------------------------|:-------------------------|
-| HTTP fetches and clones | 60 concurrent operations |
-| SSH fetches and clones  | 30 concurrent operations |
-
 For administrator documentation, see
 [limit RPC concurrency](../../administration/gitaly/concurrency_limiting.md#limit-rpc-concurrency).
 
@@ -307,6 +300,29 @@ repository mirroring come from these IP addresses. You should allow these connec
 To configure an IP-based firewall, you must allow both [AWS IP address ranges](https://docs.aws.amazon.com/vpc/latest/userguide/aws-ip-ranges.html) and [Google Cloud IP address ranges](https://cloud.google.com/compute/docs/faq#find_ip_range).
 
 See how to look up [IP address ranges or CIDR blocks for GCP](https://cloud.google.com/compute/docs/faq#find_ip_range).
+
+## Logs on GitLab.com
+
+[Fluentd](https://gitlab.com/gitlab-com/runbooks/tree/master/logging/doc#fluentd)
+parses our logs, then sends them to:
+
+- [Stackdriver Logging](https://gitlab.com/gitlab-com/runbooks/tree/master/logging/doc#stackdriver),
+  which stores logs long-term in Google Cold Storage (GCS).
+- [Cloud Pub/Sub](https://gitlab.com/gitlab-com/runbooks/tree/master/logging/doc#cloud-pubsub),
+  which forwards logs to an [Elastic cluster](https://gitlab.com/gitlab-com/runbooks/tree/master/logging/doc#elastic) using [`pubsubbeat`](https://gitlab.com/gitlab-com/runbooks/tree/master/logging/doc#pubsubbeat-vms).
+
+For more information, see our runbooks:
+
+- A [detailed list of what we're logging](https://gitlab.com/gitlab-com/runbooks/-/tree/master/docs/logging#what-are-we-logging)
+- Our [current log retention policies](https://gitlab.com/gitlab-com/runbooks/-/tree/master/docs/logging#retention)
+- A [diagram of our logging infrastructure](https://gitlab.com/gitlab-com/runbooks/-/tree/master/docs/logging#logging-infrastructure-overview)
+
+### Job logs
+
+By default, GitLab does not expire job logs. Job logs are retained indefinitely,
+and can't be configured on GitLab.com to expire. You can erase job logs
+[manually with the Jobs API](../../api/jobs.md#erase-a-job) or by
+[deleting a pipeline](../../ci/pipelines/_index.md#delete-a-pipeline)
 
 ## Maximum number of reviewers and assignees
 

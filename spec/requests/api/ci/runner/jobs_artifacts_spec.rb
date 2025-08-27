@@ -1048,7 +1048,7 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
             {
               cross_dependencies: [
                 {
-                  pipeline: pipeline.id.to_s,
+                  pipeline: pipeline.id,
                   job: job.name,
                   artifacts: true
                 }
@@ -1097,12 +1097,6 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
 
         context 'when using an invalid token' do
           let(:token) { 'invalid-token' }
-
-          it_behaves_like 'unauthorized request'
-        end
-
-        context 'when token is missing' do
-          let(:token) { nil }
 
           it_behaves_like 'unauthorized request'
         end

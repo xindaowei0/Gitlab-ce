@@ -43,47 +43,40 @@ In an embedded view, the `query` parameter can be used to include one or more ex
 format `<field> <operator> <value>`. Multiple expressions are joined with `and`,
 for example, `group = "gitlab-org" and author = currentUser()`.
 
-Prerequisites:
-
-- Querying epics is available in the Premium and Ultimate tier.
-
 The table below provides an overview of all available query fields and their specifications:
 
 | Field                                   | Name (and alias)                             | Operators                 | Supported for |
 | --------------------------------------- | -------------------------------------------- | ------------------------- | ------------- |
 | [Approved by user](#approved-by-user)   | `approver`, `approvedBy`, `approvers`        | `=`, `!=`                 | Merge requests |
-| [Assignees](#assignees)                 | `assignee`, `assignees`                      | `=`, `in`, `!=`           | Issues, epics, merge requests |
-| [Author](#author)                       | `author`                                     | `=`, `in`, `!=`           | Issues, epics, merge requests |
-| [Cadence](#cadence)                     | `cadence`                                    | `=`, `in`                 | Issues |
-| [Closed at](#closed-at)                 | `closed`, `closedAt`                         | `=`, `>`, `<`, `>=`, `<=` | Issues, epics |
+| [Assignees](#assignees)                 | `assignee`, `assignees`                      | `=`, `in`, `!=`           | Issues, merge requests |
+| [Author](#author)                       | `author`                                     | `=`, `!=`                 | Issues, epics, merge requests |
+| [Cadence](#cadence)                     | `cadence`                                    | `=`, `in`                 | Issues        |
+| [Closed at](#closed-at)                 | `closed`, `closedAt`                         | `=`, `>`, `<`, `>=`, `<=` | Issues        |
 | [Confidential](#confidential)           | `confidential`                               | `=`, `!=`                 | Issues, epics |
 | [Created at](#created-at)               | `created`, `createdAt`, `opened`, `openedAt` | `=`, `>`, `<`, `>=`, `<=` | Issues, epics, merge requests |
-| [Custom field](#custom-field)           | `customField("Field name")`                  | `=`                       | Issues, epics |
 | [Deployed at](#deployed-at)             | `deployed`, `deployedAt`                     | `=`, `>`, `<`, `>=`, `<=` | Merge requests |
 | [Draft](#draft)                         | `draft`                                      | `=`, `!=`                 | Merge requests |
-| [Due date](#due-date)                   | `due`, `dueDate`                             | `=`, `>`, `<`, `>=`, `<=` | Issues, epics |
+| [Due date](#due-date)                   | `due`, `dueDate`                             | `=`, `>`, `<`, `>=`, `<=` | Issues        |
 | [Environment](#environment)             | `environment`                                | `=`                       | Merge requests |
-| [Epic](#epic)                           | `epic`                                       | `=`, `!=`                 | Issues |
+| [Epic](#epic)                           | `epic`                                       | `=`, `!=`                 | Issues        |
 | [Group](#group)                         | `group`                                      | `=`                       | Issues, epics, merge requests |
-| [Health status](#health-status)         | `health`, `healthStatus`                     | `=`, `!=`                 | Issues, epics |
+| [Health status](#health-status)         | `health`, `healthStatus`                     | `=`, `!=`                 | Issues        |
 | [ID](#id)                               | `id`                                         | `=`, `in`                 | Issues, epics, merge requests |
 | [Include subgroups](#include-subgroups) | `includeSubgroups`                           | `=`, `!=`                 | Issues, epics, merge requests |
-| [Iteration](#iteration)                 | `iteration`                                  | `=`, `in`, `!=`           | Issues |
+| [Iteration](#iteration)                 | `iteration`                                  | `=`, `in`, `!=`           | Issues        |
 | [Labels](#labels)                       | `label`, `labels`                            | `=`, `in`, `!=`           | Issues, epics, merge requests |
 | [Merged at](#merged-at)                 | `merged`, `mergedAt`                         | `=`, `>`, `<`, `>=`, `<=` | Merge requests |
 | [Merged by user](#merged-by-user)       | `merger`, `mergedBy`                         | `=`                       | Merge requests |
 | [Milestone](#milestone)                 | `milestone`                                  | `=`, `in`, `!=`           | Issues, epics, merge requests |
-| [My reaction emoji](#my-reaction-emoji) | `myReaction`, `myReactionEmoji`              | `=`, `!=`                 | Issues, epics, merge requests |
 | [Project](#project)                     | `project`                                    | `=`                       | Issues, merge requests |
 | [Reviewers](#reviewers)                 | `reviewer`, `reviewers`, `reviewedBy`        | `=`, `!=`                 | Merge requests |
 | [Source branch](#source-branch)         | `sourceBranch`                               | `=`, `in`, `!=`           | Merge requests |
 | [State](#state)                         | `state`                                      | `=`                       | Issues, epics, merge requests |
 | [Status](#status)                       | `status`                                     | `=`                       | Issues |
-| [Subscribed](#subscribed)               | `subscribed`                                 | `=`, `!=`                 | Issues, epics, merge requests |
 | [Target branch](#target-branch)         | `targetBranch`                               | `=`, `in`, `!=`           | Merge requests |
 | [Type](#type)                           | `type`                                       | `=`, `in`                 | Issues, epics, merge requests |
 | [Updated at](#updated-at)               | `updated`, `updatedAt`                       | `=`, `>`, `<`, `>=`, `<=` | Issues, epics, merge requests |
-| [Weight](#weight)                       | `weight`                                     | `=`, `!=`                 | Issues |
+| [Weight](#weight)                       | `weight`                                     | `=`, `!=`                 | Issues        |
 
 ### Approved by user
 
@@ -91,7 +84,6 @@ The table below provides an overview of all available query fields and their spe
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/491246) in GitLab 17.8.
 - Aliases `approvedBy` and `approvers` [introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/merge_requests/137) in GitLab 18.0.
-- Support for `Nullable` values [introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/merge_requests/221) in GitLab 18.3.
 
 {{< /history >}}
 
@@ -102,7 +94,6 @@ The table below provides an overview of all available query fields and their spe
 - `String`
 - `User` (for example, `@username`)
 - `List` (containing `String` or `User` values)
-- `Nullable` (either of `null`, `none`, or `any`)
 
 **Examples**:
 
@@ -112,22 +103,15 @@ The table below provides an overview of all available query fields and their spe
   type = MergeRequest and approver = (currentUser(), @johndoe)
   ```
 
-- List all merge requests that are not yet approved
-
-  ```plaintext
-  type = MergeRequest and approver = none
-  ```
-
 ### Assignees
 
 {{< history >}}
 
 - Alias `assignees` [introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/merge_requests/137) in GitLab 18.0.
-- Support for querying epics by assignees [introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/merge_requests/222) in GitLab 18.3.
 
 {{< /history >}}
 
-**Description**: Query issues, epics, or merge requests by one or more users who are assigned to them.
+**Description**: Query issues or merge requests by one or more users who are assigned to the issue or merge request.
 
 **Allowed value types**:
 
@@ -177,7 +161,6 @@ The table below provides an overview of all available query fields and their spe
 {{< history >}}
 
 - Support for querying epics by author [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/192680) in GitLab 18.1.
-- Support for `in` operator [introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/merge_requests/221) in GitLab 18.3.
 
 {{< /history >}}
 
@@ -187,11 +170,6 @@ The table below provides an overview of all available query fields and their spe
 
 - `String`
 - `User` (for example, `@username`)
-- `List` (containing `String` or `User` values)
-
-**Additional details:**
-
-- The `in` operator is not supported for `MergeRequest` types.
 
 **Examples**:
 
@@ -199,12 +177,6 @@ The table below provides an overview of all available query fields and their spe
 
   ```plaintext
   author = @johndoe
-  ```
-
-- List all epics where author is either `@johndoe` or `@janedoe`:
-
-  ```plaintext
-  type = Epic and author in (@johndoe, @janedoe)
   ```
 
 - List all merge requests where author is `@johndoe`:
@@ -253,11 +225,10 @@ The table below provides an overview of all available query fields and their spe
 
 - Alias `closedAt` [introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/merge_requests/137) in GitLab 18.0.
 - Operators `>=` and `<=` [introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/work_items/58) in GitLab 18.0.
-- Support for querying epics by closed date [introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/merge_requests/222) in GitLab 18.3.
 
 {{< /history >}}
 
-**Description**: Query issues or epics by the date when they were closed.
+**Description**: Query issues by the date when they were closed.
 
 **Allowed value types**:
 
@@ -365,58 +336,6 @@ The table below provides an overview of all available query fields and their spe
   created > 2025-01-01 and created < 2025-01-31 and state = opened
   ```
 
-### Custom field
-
-{{< details >}}
-
-- Tier: Premium, Ultimate
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/merge_requests/233) in GitLab 18.3.
-
-{{< /history >}}
-
-**Description**: Query issues or epics by [custom fields](../work_items/custom_fields.md).
-
-**Allowed value types**:
-
-- `String` (for single-select custom fields)
-- `List` (of `String`, for multi-select custom fields)
-
-**Additional details**:
-
-- Custom field names and values are not case-sensitive.
-
-**Examples**
-
-- List all issues where the single-select "Subscription" custom field is set to "Free":
-
-  ```plaintext
-  customField("Subscription") = "Free"
-  ```
-
-- List all issues where the single-select "Subscription" and "Team" custom fields are set to
-  "Free" and "Engineering" respectively:
-
-  ```plaintext
-  customField("Subscription") = "Free" and customField("Team") = "Engineering"
-  ```
-
-- List all issues where the multi-select "Category" custom field is set to "Markdown" and "Text Editors":
-
-  ```plaintext
-  customField("Category") = ("Markdown", "Text Editors")
-  ```
-
-  Alternatively:
-
-  ```plaintext
-  customField("Category") = "Markdown" and customField("Category") = "Text Editors"
-  ```
-
 ### Deployed at
 
 {{< history >}}
@@ -488,11 +407,10 @@ The table below provides an overview of all available query fields and their spe
 
 - Alias `dueDate` [introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/merge_requests/137) in GitLab 18.0.
 - Operators `>=` and `<=` [introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/work_items/58) in GitLab 18.0.
-- Support for querying epics by due date [introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/merge_requests/222) in GitLab 18.3.
 
 {{< /history >}}
 
-**Description**: Query issues or epics by the date when they are due.
+**Description**: Query issues by the date when they are due.
 
 **Allowed value types**:
 
@@ -628,11 +546,10 @@ The table below provides an overview of all available query fields and their spe
 {{< history >}}
 
 - Alias `healthStatus` [introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/merge_requests/137) in GitLab 18.0.
-- Support for querying epics by health status [introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/merge_requests/222) in GitLab 18.3.
 
 {{< /history >}}
 
-**Description**: Query issues or epics by their health status.
+**Description**: Query issues by their health status.
 
 **Allowed value types**:
 
@@ -971,32 +888,6 @@ The table below provides an overview of all available query fields and their spe
   milestone != (%17.7, %17.8)
   ```
 
-### My reaction emoji
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/merge_requests/223) in GitLab 18.3.
-
-{{< /history >}}
-
-**Description**: Query issues, epics, or merge requests by the current user's [emoji reaction](../emoji_reactions.md) on it.
-
-**Allowed value types**: `String`
-
-**Examples**:
-
-- List all issues where the current user reacted with the thumbs-up emoji:
-
-  ```plaintext
-  myReaction = "thumbsup"
-  ```
-
-- List all merge requests where the current user did not react with the thumbs-down emoji:
-
-  ```plaintext
-  type = MergeRequest and myReaction != "thumbsdown"
-  ```
-
 ### Project
 
 **Description**: Query issues or merge requests within a particular project.
@@ -1150,34 +1041,6 @@ The table below provides an overview of all available query fields and their spe
   status = "To do"
   ```
 
-### Subscribed
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/merge_requests/223) in GitLab 18.3.
-
-{{< /history >}}
-
-**Description**: Query issues, epics, or merge requests by whether the current user has
-[set notifications](../profile/notifications.md)
-on or off.
-
-**Allowed value types**: `Boolean`
-
-**Examples**:
-
-- List all open issues where the current user has set notifications on:
-
-  ```plaintext
-  state = opened and subscribed = true
-  ```
-
-- List all merge requests where the current user has set notifications off:
-
-  ```plaintext
-  type = MergeRequest and subscribed = false
-  ```
-
 ### Target branch
 
 {{< history >}}
@@ -1244,8 +1107,6 @@ on or off.
 
 - If omitted when used inside an embedded view, the default `type` is `Issue`.
 - `type = Epic` queries can only be used together with the [group](#group) field.
-- The `in` operator cannot be used to combine `Epic` and `MergeRequest` types with other types
-  in the same query.
 
 **Examples**:
 
@@ -1358,8 +1219,6 @@ on or off.
 - Field `lastComment` [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/512154) in GitLab 17.11.
 - Support for epics [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/192680) in GitLab 18.1.
 - Fields `status`, `sourceBranch`, `targetBranch`, `sourceProject`, and `targetProject` [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/197407) in GitLab 18.2.
-- Fields `health`, and `type` in epics [introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/merge_requests/222) in GitLab 18.3.
-- Field `subscribed` [introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/merge_requests/223) in GitLab 18.3.
 
 {{< /history >}}
 
@@ -1380,7 +1239,7 @@ for example, `fields: title, state, health, epic, milestone, weight, updated`.
 | Draft            | `draft`                               | Merge requests                | Display `Yes` or `No` indicating whether the merge request is in draft state |
 | Due date         | `due`, `dueDate`                      | Issues, epics                 | Display time until the object is due |
 | Epic             | `epic`                                | Issues                        | Display a link to the epic for the issue. Available in the Premium and Ultimate tier |
-| Health status    | `health`, `healthStatus`              | Issues, epics                 | Display a badge indicating the health status of the object. Available in the Ultimate tier |
+| Health status    | `health`, `healthStatus`              | Issues                        | Display a badge indicating the health status of the object. Available in the Ultimate tier |
 | ID               | `id`                                  | Issues, epics, merge requests | Display the ID of the object |
 | Iteration        | `iteration`                           | Issues                        | Display the iteration associated with the object. Available in the Premium and Ultimate tier |
 | Labels           | `label`, `labels`                     | Issues, epics, merge requests | Display labels associated with the object. Can accept parameters to filter specific labels, for example `labels("workflow::*", "backend")` |
@@ -1393,11 +1252,10 @@ for example, `fields: title, state, health, epic, milestone, weight, updated`.
 | Start date       | `start`, `startDate`                  | Epics                         | Display the start date of the epic |
 | State            | `state`                               | Issues, epics, merge requests | Display a badge indicating the state of the object. For issues and epics, values are `Open` or `Closed`. For merge requests, values are `Open`, `Closed`, or `Merged` |
 | Status           | `status`                              | Issues                        | Display a badge indicating the status of the issue. For example, "To do" or "Complete". Available in the Premium and Ultimate tiers. |
-| Subscribed       | `subscribed`                          | Issues, epics, merge requests | Display `Yes` or `No` indicating whether the current user is subscribed to the object or not |
 | Target branch    | `targetBranch`                        | Merge requests                | Display the target branch of the merge request |
 | Target project   | `targetProject`                       | Merge requests                | Display the target project of the merge request |
 | Title            | `title`                               | Issues, epics, merge requests | Display the title of the object |
-| Type             | `type`                                | Issues, epics                 | Display the work item type, for example `Issue`, `Task`, or `Objective` |
+| Type             | `type`                                | Issues                        | Display the work item type, for example `Issue`, `Task`, or `Objective` |
 | Updated at       | `updated`, `updatedAt`                | Issues, epics, merge requests | Display time since the object was last updated |
 | Weight           | `weight`                              | Issues                        | Display the weight of the object. Available in the Premium and Ultimate tiers. |
 
@@ -1406,7 +1264,6 @@ for example, `fields: title, state, health, epic, milestone, weight, updated`.
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/merge_requests/178) in GitLab 18.2.
-- Support for sorting epics by health status [introduced](https://gitlab.com/gitlab-org/gitlab-query-language/glql-rust/-/merge_requests/222) in GitLab 18.3.
 
 {{< /history >}}
 
@@ -1419,7 +1276,7 @@ field and order.
 | Closed at     | `closed`, `closedAt`     | Issues, epics, merge requests | Sort by closed date                             |
 | Created       | `created`, `createdAt`   | Issues, epics, merge requests | Sort by created date                            |
 | Due date      | `due`, `dueDate`         | Issues, epics                 | Sort by due date                                |
-| Health status | `health`, `healthStatus` | Issues, epics                 | Sort by health status                           |
+| Health status | `health`, `healthStatus` | Issues                        | Sort by health status                           |
 | Merged at     | `merged`, `mergedAt`     | Merge requests                | Sort by merge date                              |
 | Milestone     | `milestone`              | Issues, merge requests        | Sort by milestone due date                      |
 | Popularity    | `popularity`             | Issues, epics, merge requests | Sort by the number of thumbs up emoji reactions |

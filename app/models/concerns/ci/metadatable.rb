@@ -7,7 +7,6 @@ module Ci
   #
   module Metadatable
     extend ActiveSupport::Concern
-    include Gitlab::Utils::StrongMemoize
 
     included do
       has_one :metadata,
@@ -27,21 +26,15 @@ module Ci
       before_validation :ensure_metadata, on: :create
 
       scope :with_project_and_metadata, -> do
-        joins(:metadata).includes(:metadata).preload(:project, :job_definition)
+        joins(:metadata).includes(:metadata).preload(:project)
       end
 
       def self.any_with_exposed_artifacts?
         found_exposed_artifacts = false
 
-        includes(:job_definition).each_batch do |batch|
+        each_batch do |batch|
           # We only load what we need for `has_exposed_artifacts?`
-          records = batch.select(:id, :partition_id, :project_id, :options).to_a
-
-          ActiveRecord::Associations::Preloader.new(
-            records: records,
-            associations: :job_artifacts_metadata,
-            scope: Ci::JobArtifact.select(:job_id, :partition_id, :exposed_as)
-          ).call
+          records = batch.select(:id, :partition_id, :options).to_a
 
           ActiveRecord::Associations::Preloader.new(
             records: records,
@@ -59,12 +52,12 @@ module Ci
       end
 
       def self.select_with_exposed_artifacts
-        includes(:metadata, :job_definition, :job_artifacts_metadata, :project).select(&:has_exposed_artifacts?)
+        includes(:metadata, :job_artifacts_metadata, :project).select(&:has_exposed_artifacts?)
       end
     end
 
     def has_exposed_artifacts?
-      artifacts_exposed_as.present?
+      options.dig(:artifacts, :expose_as).present?
     end
 
     def ensure_metadata
@@ -85,11 +78,11 @@ module Ci
     end
 
     def options
-      read_metadata_attribute(:options, :config_options, :options, {})
+      read_metadata_attribute(:options, :config_options, {})
     end
 
     def yaml_variables
-      read_metadata_attribute(:yaml_variables, :config_variables, :yaml_variables, [])
+      read_metadata_attribute(:yaml_variables, :config_variables, [])
     end
 
     def options=(value)
@@ -116,8 +109,9 @@ module Ci
       ensure_metadata.id_tokens = value
     end
 
+    # TODO: Update this logic when column `p_ci_builds.debug_trace_enabled` is added.
+    # See https://gitlab.com/gitlab-org/gitlab/-/merge_requests/194954#note_2574776849.
     def debug_trace_enabled?
-      return debug_trace_enabled unless debug_trace_enabled.nil?
       return true if degenerated?
 
       metadata&.debug_trace_enabled?
@@ -129,39 +123,16 @@ module Ci
       try(:timeout) || metadata&.timeout
     end
 
-    def artifacts_exposed_as
-      job_artifacts_metadata&.exposed_as || options.dig(:artifacts, :expose_as)
-    end
-
-    def artifacts_exposed_paths
-      job_artifacts_metadata&.exposed_paths || options.dig(:artifacts, :paths)
-    end
-
-    def downstream_errors
-      return options[:downstream_errors] if ::Feature.disabled?(:ci_new_downstream_errors_location, project)
-
-      error_job_messages.map(&:content).presence || options[:downstream_errors]
-    end
-    strong_memoize_attr :downstream_errors
-
     private
 
-    def read_metadata_attribute(legacy_key, metadata_key, job_definition_key, default_value = nil)
-      (legacy_key && read_attribute(legacy_key)) ||
-        (read_from_new_destination? && job_definition && job_definition.config[job_definition_key]) ||
-        metadata&.read_attribute(metadata_key) ||
-        default_value
+    def read_metadata_attribute(legacy_key, metadata_key, default_value = nil)
+      read_attribute(legacy_key) || metadata&.read_attribute(metadata_key) || default_value
     end
 
     def write_metadata_attribute(legacy_key, metadata_key, value)
       ensure_metadata.write_attribute(metadata_key, value)
       write_attribute(legacy_key, nil)
     end
-
-    def read_from_new_destination?
-      Feature.enabled?(:read_from_new_ci_destinations, project)
-    end
-    strong_memoize_attr :read_from_new_destination?
   end
 end
 

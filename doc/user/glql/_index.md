@@ -82,12 +82,6 @@ attributes that describe how to display the GLQL query results, along with the q
 
 ### Supported areas
 
-{{< history >}}
-
-- Embedded views in repository Markdown files [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/197950) in GitLab 18.3.
-
-{{< /history >}}
-
 Embedded views can be displayed in the following areas:
 
 - Group and project wikis
@@ -96,7 +90,6 @@ Embedded views can be displayed in the following areas:
   - Issues
   - Merge requests
   - Work items (tasks, OKRs, or epics)
-- Repository Markdown files
 
 ### Syntax
 
@@ -110,8 +103,8 @@ A view is defined in Markdown as a code block, similar to other code blocks like
 
 For example:
 
-- Display a table of first 5 open issues assigned to the authenticated user in `gitlab-org/gitlab`.
-- Display columns `title`, `state`, `health`, `description`, `epic`, `milestone`, `weight`, and `updated`.
+> Display a table of first 5 open issues assigned to the authenticated user in `gitlab-org/gitlab`.
+> Display columns `title`, `state`, `health`, `description`, `epic`, `milestone`, `weight`, and `updated`.
 
 ````yaml
 ```glql

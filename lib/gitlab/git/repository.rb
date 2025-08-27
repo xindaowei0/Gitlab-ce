@@ -17,18 +17,6 @@ module Gitlab
       GITALY_INTERNAL_URL = 'ssh://gitaly/internal.git'
       GITLAB_PROJECTS_TIMEOUT = Gitlab.config.gitlab_shell.git_timeout
       EMPTY_REPOSITORY_CHECKSUM = '0000000000000000000000000000000000000000'
-      DEFAULT_LOG_OPTIONS = {
-        limit: 10,
-        offset: 0,
-        path: nil,
-        author: nil,
-        follow: false,
-        skip_merges: false,
-        after: nil,
-        before: nil,
-        all: false,
-        message_regex: nil
-      }.freeze
 
       NoRepository = Class.new(::Gitlab::Git::BaseError)
       CommitNotFound = Class.new(::Gitlab::Git::BaseError)
@@ -372,13 +360,23 @@ module Gitlab
       #     path: 'app/models',
       #     limit: 10,
       #     offset: 5,
-      #     after: Time.new(2016, 4, 21, 14, 32, 10),
-      #     message_regex: 'project'
+      #     after: Time.new(2016, 4, 21, 14, 32, 10)
       #   )
       def log(options)
-        raise ArgumentError, 'Invalid message_regex pattern' unless valid_message_regex?(options[:message_regex])
+        default_options = {
+          limit: 10,
+          offset: 0,
+          path: nil,
+          author: nil,
+          follow: false,
+          skip_merges: false,
+          after: nil,
+          before: nil,
+          all: false
+        }
 
-        options = DEFAULT_LOG_OPTIONS.merge(options)
+        options = default_options.merge(options)
+        options[:offset] ||= 0
 
         limit = options[:limit]
         if limit == 0 || !limit.is_a?(Integer)
@@ -513,15 +511,6 @@ module Gitlab
         end
       end
 
-      # Returns an array of DiffBlob objects that represent diffs between
-      # pairs of blobs in a repository using raw changed path information.
-      # More efficient for large batches of files compared to diff_blobs.
-      def diff_blobs_with_raw_info(...)
-        wrapped_gitaly_errors do
-          gitaly_diff_client.diff_blobs_with_raw_info(...)
-        end
-      end
-
       # Return an array of Diff objects that represent the diff
       # between +from+ and +to+.  See Diff::filter_diff_options for the allowed
       # diff options.  The +options+ hash can also include :break_rewrites to
@@ -546,13 +535,13 @@ module Gitlab
         empty_diff_stats
       end
 
-      def find_changed_paths(treeish_objects, merge_commit_diff_mode: nil, find_renames: false, diff_filters: nil)
+      def find_changed_paths(treeish_objects, merge_commit_diff_mode: nil, find_renames: false)
         processed_objects = treeish_objects.compact
 
         return [] if processed_objects.empty?
 
         wrapped_gitaly_errors do
-          gitaly_commit_client.find_changed_paths(processed_objects, merge_commit_diff_mode: merge_commit_diff_mode, find_renames: find_renames, diff_filters: diff_filters)
+          gitaly_commit_client.find_changed_paths(processed_objects, merge_commit_diff_mode: merge_commit_diff_mode, find_renames: find_renames)
         end
       rescue CommandError, TypeError, NoRepository
         []
@@ -1136,31 +1125,27 @@ module Gitlab
 
       def find_commits_by_message(query, ref, path, limit, offset)
         wrapped_gitaly_errors do
-          gitaly_commit_client.commits_by_message(query, revision: ref, path: path, limit: limit, offset: offset)
+          gitaly_commit_client
+            .commits_by_message(query, revision: ref, path: path, limit: limit, offset: offset)
+            .map { |c| commit(c) }
         end
       end
 
-      def list_commits(
-        ref:,
-        query: nil,
-        author: nil,
-        committed_before: nil,
-        committed_after: nil,
-        pagination_params: { page_token: nil, limit: 1000 }
-      )
-        pagination_params[:limit] ||= 1000
+      def list_commits_by(query, ref, author: nil, before: nil, after: nil, limit: 1000)
+        params = {
+          author: author,
+          ignore_case: true,
+          commit_message_patterns: query,
+          before: before,
+          after: after,
+          reverse: false,
+          pagination_params: { limit: limit }
+        }
 
         wrapped_gitaly_errors do
-          gitaly_commit_client.list_commits(
-            [ref],
-            author: author,
-            ignore_case: true,
-            commit_message_patterns: query,
-            before: committed_before,
-            after: committed_after,
-            reverse: false,
-            pagination_params: pagination_params
-          )
+          gitaly_commit_client
+            .list_commits([ref], params)
+            .map { |c| commit(c) }
         end
       end
 
@@ -1274,14 +1259,6 @@ module Gitlab
       # rubocop: enable CodeReuse/ActiveRecord
 
       private
-
-      def valid_message_regex?(pattern)
-        return true unless pattern
-
-        !!Gitlab::UntrustedRegexp.new(pattern)
-      rescue RegexpError
-        false
-      end
 
       def check_blobs_generated(base, head, changed_paths)
         wrapped_gitaly_errors do

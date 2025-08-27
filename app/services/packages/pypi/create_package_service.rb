@@ -47,7 +47,7 @@ module Packages
       end
 
       def created_package
-        find_or_create_package!(:pypi, ::Packages::Pypi::Package)
+        find_or_create_package!(:pypi)
       end
       strong_memoize_attr :created_package
 

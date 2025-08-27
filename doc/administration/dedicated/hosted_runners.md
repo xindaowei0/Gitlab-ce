@@ -108,8 +108,6 @@ To create hosted runners:
 
 You will receive an email notification when your hosted runner is ready to use.
 
-[Outbound private links](#outbound-private-link) configured for existing runners don't apply to new runners. A separate request is required for each new runner.
-
 #### View hosted runners in Switchboard
 
 To view hosted runners:
@@ -139,7 +137,7 @@ Compute usage visualizations are not available, but an [epic](https://gitlab.com
 To view hosted runners in GitLab:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **CI/CD** > **Runners**.
+1. Select **CI/CD > Runners**.
 1. Optional. Select **Fleet dashboard**.
 
 #### Configure hosted runners in GitLab

@@ -86,9 +86,7 @@ module API
       end
 
       def immediately_delete_project_error(project)
-        if Feature.enabled?(:disallow_immediate_deletion, current_user)
-          '`permanently_remove` option is not available anymore (behind the :disallow_immediate_deletion feature flag).'
-        elsif !project.self_deletion_scheduled?
+        if !project.marked_for_deletion_at?
           'Project must be marked for deletion first.'
         elsif project.full_path != params[:full_path]
           '`full_path` is incorrect. You must enter the complete path for the project.'
@@ -1060,7 +1058,6 @@ module API
         args = declared_params(include_missing: false)
         args[:permission_scope] = :transfer_projects
         args[:exact_matches_first] = true
-        args[:organization] = Current.organization
 
         groups = ::Groups::UserGroupsFinder.new(current_user, current_user, args).execute
         groups = groups.excluding_groups(user_project.group).with_route

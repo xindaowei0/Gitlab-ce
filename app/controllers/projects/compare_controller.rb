@@ -52,11 +52,11 @@ class Projects::CompareController < Projects::ApplicationController
       end
 
       format.patch do
-        compare ? send_git_patch(source_project.repository, compare.diff_refs) : render_404
+        send_git_patch source_project.repository, compare.diff_refs
       end
 
       format.diff do
-        compare ? send_git_diff(source_project.repository, compare.diff_refs) : render_404
+        send_git_diff source_project.repository, compare.diff_refs
       end
     end
   end
@@ -222,7 +222,7 @@ class Projects::CompareController < Projects::ApplicationController
   end
 
   def rapid_diffs_enabled?
-    ::Feature.enabled?(:rapid_diffs_on_compare_show, current_user, type: :beta) &&
+    ::Feature.enabled?(:rapid_diffs_on_compare_show, current_user, type: :wip) &&
       !rapid_diffs_force_disabled? &&
       params.permit(:format)[:format].blank?
   end

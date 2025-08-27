@@ -1,6 +1,6 @@
 ---
 stage: GitLab Delivery
-group: Operate
+group: Self Managed
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Maintenance Rake tasks
 ---
@@ -166,7 +166,7 @@ To run `gitlab:check`, run:
   false negatives for connectivity verification to `gitlab-shell`, Sidekiq, and `systemd`-related files.
   These reported failures are expected and do not indicate actual issues, disregard them when reviewing diagnostic results.
   {{< /alert >}}
-
+  
 Use `SANITIZE=true` for `gitlab:check` if you want to omit project names from the output.
 
 Example output:

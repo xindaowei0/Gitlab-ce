@@ -1,5 +1,4 @@
 <script>
-import { GlLink } from '@gitlab/ui';
 import GreetingHeader from './greeting_header.vue';
 import MergeRequestsWidget from './merge_requests_widget.vue';
 import WorkItemsWidget from './work_items_widget.vue';
@@ -9,7 +8,6 @@ import TodosWidget from './todos_widget.vue';
 
 export default {
   components: {
-    GlLink,
     GreetingHeader,
     MergeRequestsWidget,
     WorkItemsWidget,
@@ -34,10 +32,6 @@ export default {
       type: String,
       required: true,
     },
-    activityPath: {
-      type: String,
-      required: true,
-    },
   },
 };
 </script>
@@ -45,9 +39,9 @@ export default {
 <template>
   <div>
     <greeting-header />
-    <div class="gl-grid gl-grid-cols-1 gl-gap-6 @md/panel:gl-grid-cols-3">
-      <div class="gl-flex gl-flex-col gl-gap-6 @md/panel:gl-col-span-2">
-        <div class="gl-grid gl-grid-cols-1 gl-gap-5 @lg/panel:gl-grid-cols-2">
+    <div class="gl-grid gl-grid-cols-1 gl-gap-6 md:gl-grid-cols-3">
+      <div class="gl-flex gl-flex-col gl-gap-6 md:gl-col-span-2">
+        <div class="gl-grid gl-grid-cols-1 gl-gap-5 lg:gl-grid-cols-2">
           <merge-requests-widget
             :review-requested-path="reviewRequestedPath"
             :assigned-to-you-path="assignedMergeRequestsPath"
@@ -58,16 +52,11 @@ export default {
           />
         </div>
         <todos-widget />
-        <activity-widget :activity-path="activityPath" />
+        <activity-widget />
       </div>
       <div>
         <recently-viewed-widget />
       </div>
-    </div>
-    <div class="gl-mt-5 gl-text-center">
-      <gl-link href="https://gitlab.com/gitlab-org/gitlab/-/issues/553938" target="_blank">{{
-        __('Leave feedback')
-      }}</gl-link>
     </div>
   </div>
 </template>

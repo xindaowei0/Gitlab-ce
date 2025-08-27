@@ -3,7 +3,6 @@ stage: Tenant Scale
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Geo
-description: Geographically distribute GitLab.
 ---
 
 {{< details >}}
@@ -118,10 +117,10 @@ Geo replicates corruption on the primary site to all secondary sites. To protect
 
 Geo is designed to be an active-passive, high-availability solution. It operates an eventually consistent synchronization model which means that secondary sites are not tightly synchronized with the primary site. Secondary sites follow the primary with a small delay, which can result in a small amount of data loss after a disaster. Failover to a secondary site in the event of a disaster requires human intervention. However, large parts of the process of promoting a secondary site to become a primary is automated by the [GitLab Environment Toolkit (GET)](https://gitlab.com/gitlab-org/gitlab-environment-toolkit), provided you deploy all your sites using GET.
 
-## Gitaly Cluster (Praefect)
+## Gitaly Cluster
 
-Geo should not be confused with [Gitaly Cluster (Praefect)](../gitaly/praefect/_index.md). For more information about
-the difference between Geo and Gitaly Cluster (Praefect), see [Comparison to Geo](../gitaly/praefect/_index.md#comparison-to-geo).
+Geo should not be confused with [Gitaly Cluster](../gitaly/praefect/_index.md). For more information about
+the difference between Geo and Gitaly Cluster, see [Comparison to Geo](../gitaly/praefect/_index.md#comparison-to-geo).
 
 ## How Geo works
 
@@ -220,16 +219,8 @@ The following table lists basic ports that must be open between the **primary** 
 | Secondary   | Any         | Primary          | 80               | TCP (HTTP)  |
 | Secondary   | Any         | Primary          | 443              | TCP (HTTPS) |
 | Secondary   | Any         | Primary          | 5432             | TCP         |
-| Secondary   | Any         | Primary          | 5000             | TCP (HTTPS) |
 
 See the full list of ports used by GitLab in [Package defaults](../package_information/defaults.md)
-
-{{< alert type="warning" >}}
-
-For PostgreSQL replication between Geo sites, you must use private network connections, such as internal VPC peering.
-Never expose PostgreSQL ports to the internet. Exposing PostgreSQL ports to the internet can result in unauthorized access with full write permissions to your GitLab database, potentially compromising your entire GitLab instance and all associated data.
-
-{{< /alert >}}
 
 {{< alert type="note" >}}
 

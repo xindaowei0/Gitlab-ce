@@ -1115,19 +1115,6 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
       end
     end
 
-    context 'offset' do
-      where(:offset) do
-        [-1, nil, 0]
-      end
-
-      with_them do
-        it 'returns commits with the given offset' do
-          commits = repository.log(offset: offset)
-          expect(commits).to be_an(Array)
-        end
-      end
-    end
-
     context 'limit validation' do
       where(:limit) do
         [0, nil, '', 'foo']
@@ -1143,33 +1130,6 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
         commits = repository.log({ all: true, limit: 50 })
 
         expect(commits.size).to eq(50)
-      end
-    end
-
-    context 'with message_regex' do
-      context 'which is valid' do
-        it 'returns a filtered list of commits' do
-          commits = repository.log(message_regex: 'changelog$')
-
-          expect(commits.size).to eq(2)
-          expect(commits.first).to eq(commit_with_new_name)
-          expect(commits.last).to eq(commit_with_old_name)
-        end
-      end
-
-      context 'which is invalid' do
-        it 'raises an argument error' do
-          expect { repository.log(message_regex: '[') }
-            .to raise_error(ArgumentError, 'Invalid message_regex pattern')
-        end
-      end
-
-      context 'which does not match any commits' do
-        it 'does not raise an error and returns an empty list' do
-          commits = repository.log(message_regex: 'fizz buzz fizzbuzz')
-
-          expect(commits.size).to eq(0)
-        end
       end
     end
   end
@@ -1740,35 +1700,6 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
     end
   end
 
-  describe '#diff_blobs_with_raw_info' do
-    let(:gitaly_diff_client) { double('Gitlab::GitalyClient::DiffService') }
-    let(:changed_paths) do
-      [
-        Gitaly::ChangedPaths.new(
-          path: '/README',
-          status: :ADDED,
-          old_mode: 0,
-          new_mode: 33188,
-          old_blob_id: "0000000000000000000000000000000000000000",
-          new_blob_id: "ec4cf24cd106b6483345b92f2195491b6d852890"
-        )
-      ]
-    end
-
-    before do
-      allow(repository).to receive(:gitaly_diff_client).and_return(gitaly_diff_client)
-      allow(gitaly_diff_client).to receive(:diff_blobs_with_raw_info)
-
-      repository.diff_blobs_with_raw_info(changed_paths)
-    end
-
-    it 'passes the values to the diff client' do
-      expect(gitaly_diff_client)
-        .to have_received(:diff_blobs_with_raw_info)
-        .with(changed_paths)
-    end
-  end
-
   describe '#diff_stats' do
     let(:left_commit_id) { 'feature' }
     let(:right_commit_id) { 'master' }
@@ -1919,7 +1850,7 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
         it 'returns default values' do
           expect(gitaly_commit_client)
             .to have_received(:find_changed_paths)
-            .with(['sha'], merge_commit_diff_mode: nil, find_renames: false, diff_filters: nil)
+            .with(['sha'], merge_commit_diff_mode: nil, find_renames: false)
         end
       end
 
@@ -1933,7 +1864,7 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
         it 'passes the value on to the commit client' do
           expect(gitaly_commit_client)
             .to have_received(:find_changed_paths)
-            .with(['sha'], merge_commit_diff_mode: merge_commit_diff_mode, find_renames: false, diff_filters: nil)
+            .with(['sha'], merge_commit_diff_mode: merge_commit_diff_mode, find_renames: false)
         end
       end
 
@@ -1947,7 +1878,7 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
         it 'passes the value on to the commit client' do
           expect(gitaly_commit_client)
             .to have_received(:find_changed_paths)
-            .with(['sha'], merge_commit_diff_mode: nil, find_renames: find_renames, diff_filters: nil)
+            .with(['sha'], merge_commit_diff_mode: nil, find_renames: find_renames)
         end
       end
     end
@@ -3182,109 +3113,6 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
 
       it 'raises an error' do
         expect { cherry_pick }.to raise_error(Gitlab::Git::CommandError)
-      end
-    end
-  end
-
-  describe '#list_commits' do
-    it 'returns commits when no query is passed' do
-      commit_ids = repository.list_commits(ref: 'master', pagination_params: { limit: 2 }).map(&:id)
-
-      expect(commit_ids).to eq(%w[b83d6e391c22777fca1ed3012fce84f633d7fed0 498214de67004b1da3d820901307bed2a68a8ef6])
-    end
-
-    it 'returns commits with messages containing a given string' do
-      commit_ids = repository.list_commits(query: 'test text', ref: 'master').map(&:id)
-
-      expect(commit_ids).to eq(%w[b83d6e391c22777fca1ed3012fce84f633d7fed0 498214de67004b1da3d820901307bed2a68a8ef6])
-    end
-
-    it 'is case insensitive' do
-      commit_ids = repository.list_commits(query: 'TEST TEXT', ref: 'master').map(&:id)
-
-      expect(commit_ids).to eq(%w[b83d6e391c22777fca1ed3012fce84f633d7fed0 498214de67004b1da3d820901307bed2a68a8ef6])
-    end
-
-    it 'returns commits based in before filter' do
-      commit_ids = repository.list_commits(query: 'test text', ref: 'master', committed_before: 1474828200).map(&:id)
-
-      expect(commit_ids).to eq(%w[498214de67004b1da3d820901307bed2a68a8ef6])
-    end
-
-    it 'returns commits based in after filter' do
-      commit_ids = repository.list_commits(query: 'test text', ref: 'master', committed_after: 1474828200).map(&:id)
-
-      expect(commit_ids).to eq(%w[b83d6e391c22777fca1ed3012fce84f633d7fed0])
-    end
-
-    it 'returns commits based in author filter' do
-      commit_ids = repository.list_commits(query: 'test text', ref: 'master', author: 'Job van der Voort').map(&:id)
-
-      expect(commit_ids).to eq(%w[b83d6e391c22777fca1ed3012fce84f633d7fed0])
-    end
-
-    it 'returns the correct page' do
-      commit_ids = repository.list_commits(
-        ref: 'master', pagination_params: { limit: 1, page_token: 'b83d6e391c22777fca1ed3012fce84f633d7fed0' }
-      ).map(&:id)
-
-      expect(commit_ids).to eq(%w[498214de67004b1da3d820901307bed2a68a8ef6])
-    end
-
-    describe 'pagination_params' do
-      let(:gitaly_commit_client) { repository.gitaly_commit_client }
-
-      before do
-        allow(gitaly_commit_client).to receive(:list_commits).and_call_original
-      end
-
-      context 'when a limit is supplied' do
-        it 'does not modify the limit' do
-          repository.list_commits(ref: 'master', pagination_params: { limit: 10 })
-          expect(gitaly_commit_client)
-            .to have_received(:list_commits)
-            .with(['master'], a_hash_including(pagination_params: { limit: 10 }))
-        end
-
-        context 'as nil' do
-          it 'sets the limit to 1000' do
-            repository.list_commits(ref: 'master', pagination_params: { limit: nil })
-            expect(gitaly_commit_client)
-              .to have_received(:list_commits)
-              .with(['master'], a_hash_including(pagination_params: { limit: 1000 }))
-          end
-        end
-      end
-
-      context 'when no limit is supplied' do
-        it 'sets the limit to 1000' do
-          repository.list_commits(ref: 'master')
-          expect(gitaly_commit_client)
-            .to have_received(:list_commits)
-            .with(['master'], a_hash_including(pagination_params: { page_token: nil, limit: 1000 }))
-        end
-      end
-
-      context 'when a page_token is passed' do
-        it 'does not modify it' do
-          repository.list_commits(ref: 'master', pagination_params: { page_token: 'page_token' })
-          expect(gitaly_commit_client)
-            .to have_received(:list_commits)
-            .with(['master'], a_hash_including(pagination_params: { page_token: 'page_token', limit: 1000 }))
-        end
-      end
-    end
-
-    describe 'when storage is broken', :broken_storage do
-      let(:broken_repository) { create(:project, :broken_storage).repository }
-
-      it 'raises a storage error' do
-        expect { broken_repository.list_commits(ref: 'master') }.to raise_error do |exception|
-          storage_exceptions = [Gitlab::Git::CommandError, GRPC::Unavailable]
-          known_exception = storage_exceptions.select { |e| exception.is_a?(e) }
-
-          expect(known_exception).not_to be_nil
-        end
       end
     end
   end

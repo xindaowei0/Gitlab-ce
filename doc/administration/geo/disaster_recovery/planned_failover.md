@@ -37,8 +37,7 @@ and minimize the risk of data loss or extended downtime.
 
 ### Resolve sync and verification failures
 
-If there are **Failed** or **Queued** items during [preflight checks](#preflight-checks) (either manual validation
-or when running `gitlab-ctl promotion-preflight-checks`), the failover is blocked until these are either:
+If there are Failed or Queued items during [preflight checks](#preflight-checks), the failover is blocked until these are either:
 
 - **Resolved**: Successfully synced (by hand-copying to secondary if necessary) and verified.
 - **Documented as acceptable**: With clear justification such as:
@@ -222,22 +221,13 @@ To recover data for advanced search on the newly promoted primary site:
 
 ## Preflight checks
 
-Before scheduling your planned failover, verify the following preflight checks manually to ensure the
-process goes smoothly. Each step is described in more detail below.
-
-During the actual failover process, after the primary is down, run this command to perform
-final validation checks before promoting the secondary:
+Run this command to list out all preflight checks and automatically check if replication and verification are complete before scheduling a planned failover to ensure the process goes smoothly:
 
 ```shell
 gitlab-ctl promotion-preflight-checks
 ```
 
-The `gitlab-ctl promotion-preflight-checks` command is part of the failover process and requires the
-primary site to be down. It cannot be used as a pre-maintenance validation tool while the primary is
-still running. When you run this command, a prompt asks you if the primary site is down. If you answer
-`No`, this error is shown: `ERROR: primary node must be down`.
-
-For pre-maintenance validation while the primary is still operational, use the manual checks below.
+Each step is described in more detail below.
 
 ### DNS TTL
 
@@ -304,7 +294,7 @@ ensure these processes are close to 100% as possible during active use.
 On the **secondary** site:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Geo** > **Sites**.
+1. Select **Geo > Sites**.
    Replicated objects (shown in green) should be close to 100%,
    and there should be no failures (shown in red). If a large proportion of
    objects aren't yet replicated (shown in gray), consider giving the site more
@@ -354,7 +344,7 @@ be disabled on the **primary** site:
 
 1. Enable [maintenance mode](../../maintenance_mode/_index.md) on the **primary** site.
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Monitoring** > **Background jobs**.
+1. Select **Monitoring > Background jobs**.
 1. On the Sidekiq dashboard, select **Cron**.
 1. Select `Disable All` to disable non-Geo periodic background jobs.
 1. Select `Enable` for the following cronjobs:

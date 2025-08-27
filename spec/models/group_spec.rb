@@ -301,7 +301,7 @@ RSpec.describe Group, feature_category: :groups_and_projects do
 
         it 'does not allow a subgroup to have the same name as an existing subgroup' do
           sub_group1 = create(:group, parent: group, name: "SG", path: 'api')
-          sub_group2 = described_class.new(parent: group, name: "SG", path: 'api2', organization: sub_group1.organization)
+          sub_group2 = described_class.new(parent: group, name: "SG", path: 'api2', organization: organization)
 
           expect(sub_group1).to be_valid
           expect(sub_group2).not_to be_valid
@@ -1075,32 +1075,16 @@ RSpec.describe Group, feature_category: :groups_and_projects do
   end
 
   describe '.sort_by_attribute' do
-    let_it_be(:group_1) { create(:group, id: 10, name: 'Y group') }
-    let_it_be(:group_2) { create(:group, id: 11, name: 'J group', created_at: 2.days.ago, updated_at: 1.day.ago) }
-    let_it_be(:group_3) { create(:group, id: 12, name: 'A group') }
-    let_it_be(:group_4) { create(:group, id: 13, name: 'F group', created_at: 1.day.ago, updated_at: 1.day.ago) }
-
-    let_it_be(:project_1) do
-      create(:project, namespace: group_1, statistics: create(:project_statistics, storage_size: 1278370))
-    end
-
-    let_it_be(:project_2) do
-      create(:project, namespace: group_2, statistics: create(:project_statistics, storage_size: 3178370))
-    end
-
-    let_it_be(:project_3) do
-      create(:project, namespace: group_3, statistics: create(:project_statistics, storage_size: 1178370))
-    end
-
-    let_it_be(:project_4) do
-      create(:project, namespace: group_4, statistics: create(:project_statistics, storage_size: 2278370))
-    end
-
-    subject { described_class.with_statistics.with_route.sort_by_attribute(sort) }
-
     before do
       group.destroy!
     end
+
+    let!(:group_1) { create(:group, id: 10, name: 'Y group') }
+    let!(:group_2) { create(:group, id: 11, name: 'J group', created_at: 2.days.ago, updated_at: 1.day.ago) }
+    let!(:group_3) { create(:group, id: 12, name: 'A group') }
+    let!(:group_4) { create(:group, id: 13, name: 'F group', created_at: 1.day.ago, updated_at: 1.day.ago) }
+
+    subject { described_class.with_statistics.with_route.sort_by_attribute(sort) }
 
     context 'when sort by is not provided' do
       let(:sort) { nil }
@@ -1146,19 +1130,83 @@ RSpec.describe Group, feature_category: :groups_and_projects do
       it { is_expected.to eq([group_2, group_4, group_1, group_3]) }
     end
 
-    context 'when sort by storage_size_keyset_asc' do
-      let(:sort) { 'storage_size_keyset_asc' }
-
-      it { is_expected.to match_array([group_3, group_1, group_4, group_2]) }
-    end
-
-    context 'when sort by storage_size_keyset_desc' do
-      let(:sort) { 'storage_size_keyset_desc' }
-
-      it { is_expected.to match_array([group_2, group_4, group_1, group_3]) }
-    end
-
     context 'when sort by storage_size_desc' do
+      let!(:project_1) do
+        create(:project,
+          namespace: group_1,
+          statistics: build(
+            :project_statistics,
+            namespace: group_1,
+            repository_size: 2178370,
+            storage_size: 1278370,
+            wiki_size: 505,
+            lfs_objects_size: 202,
+            build_artifacts_size: 303,
+            pipeline_artifacts_size: 707,
+            packages_size: 404,
+            snippets_size: 605,
+            uploads_size: 808
+          )
+        )
+      end
+
+      let!(:project_2) do
+        create(:project,
+          namespace: group_2,
+          statistics: build(
+            :project_statistics,
+            namespace: group_2,
+            repository_size: 3178370,
+            storage_size: 3178370,
+            wiki_size: 505,
+            lfs_objects_size: 202,
+            build_artifacts_size: 303,
+            pipeline_artifacts_size: 707,
+            packages_size: 404,
+            snippets_size: 605,
+            uploads_size: 808
+          )
+        )
+      end
+
+      let!(:project_3) do
+        create(:project,
+          namespace: group_3,
+          statistics: build(
+            :project_statistics,
+            namespace: group_3,
+            repository_size: 1278370,
+            storage_size: 1178370,
+            wiki_size: 505,
+            lfs_objects_size: 202,
+            build_artifacts_size: 303,
+            pipeline_artifacts_size: 707,
+            packages_size: 404,
+            snippets_size: 605,
+            uploads_size: 808
+          )
+        )
+      end
+
+      let!(:project_4) do
+        create(:project,
+          namespace: group_4,
+          statistics: build(
+            :project_statistics,
+            namespace: group_4,
+            repository_size: 2178370,
+            storage_size: 2278370,
+            wiki_size: 505,
+            lfs_objects_size: 202,
+            build_artifacts_size: 303,
+            pipeline_artifacts_size: 707,
+            packages_size: 404,
+            snippets_size: 605,
+            uploads_size: 808
+          )
+        )
+      end
+
       let(:sort) { 'storage_size_desc' }
 
       it { is_expected.to eq([group_2, group_4, group_1, group_3]) }
@@ -1732,20 +1780,6 @@ RSpec.describe Group, feature_category: :groups_and_projects do
 
       it { is_expected.to include(inactive_group, inactive_subgroup) }
       it { is_expected.not_to include(active_group) }
-    end
-
-    describe '.with_integrations' do
-      let_it_be(:group_with_integration) { create(:group) }
-      let_it_be(:group_without_integration) { create(:group) }
-
-      before do
-        create(:integrations_slack, :group, group: group_with_integration, group_mention_events: true, group_confidential_mention_events: true)
-      end
-
-      subject { described_class.with_integrations }
-
-      it { is_expected.to include(group_with_integration) }
-      it { is_expected.not_to include(group_without_integration) }
     end
   end
 
@@ -2468,7 +2502,9 @@ RSpec.describe Group, feature_category: :groups_and_projects do
 
     context 'when organization owner' do
       let_it_be(:group) { create(:group) }
-      let_it_be(:org_owner) { create(:user, owner_of: group.organization) }
+      let_it_be(:org_owner) do
+        create(:organization_owner, organization: organization).user
+      end
 
       it 'returns OWNER by default' do
         expect(group.max_member_access_for_user(org_owner)).to eq(Gitlab::Access::OWNER)
@@ -4305,18 +4341,10 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     end
   end
 
-  describe '#work_items_project_issues_list_feature_flag_enabled?' do
-    it_behaves_like 'checks self and root ancestor feature flag' do
-      let(:feature_flag) { :work_items_project_issues_list }
-      let(:feature_flag_method) { :work_items_project_issues_list_feature_flag_enabled? }
-    end
-  end
+  describe '#work_item_status_feature_available?' do
+    subject { group.work_item_status_feature_available? }
 
-  describe '#work_items_list_parent_filter_feature_flag_enabled?' do
-    it_behaves_like 'checks self and root ancestor feature flag' do
-      let(:feature_flag) { :work_items_list_parent_filter }
-      let(:feature_flag_method) { :work_items_list_parent_filter_feature_flag_enabled? }
-    end
+    it { is_expected.to be false }
   end
 
   describe '#supports_group_work_items?' do
@@ -4324,27 +4352,20 @@ RSpec.describe Group, feature_category: :groups_and_projects do
 
     subject { group.supports_group_work_items? }
 
-    it 'returns false' do
-      expect(subject).to be false
-    end
-  end
-
-  describe '#has_active_hooks?' do
-    let(:group) { build(:group) }
-
-    subject { group.has_active_hooks? }
-
-    # Would work in plain CE-version since it's implementation always returns false.
-    # Would work in EE-version since licensed features are disabled for specs in specs/ by deafult.
-    it 'returns false' do
-      expect(subject).to be false
-    end
+    it { is_expected.to be false }
   end
 
   describe '#glql_load_on_click_feature_flag_enabled?' do
     it_behaves_like 'checks self and root ancestor feature flag' do
       let(:feature_flag) { :glql_load_on_click }
       let(:feature_flag_method) { :glql_load_on_click_feature_flag_enabled? }
+    end
+  end
+
+  describe '#work_items_bulk_edit_feature_flag_enabled?' do
+    it_behaves_like 'checks self and root ancestor feature flag' do
+      let(:feature_flag) { :work_items_bulk_edit }
+      let(:feature_flag_method) { :work_items_bulk_edit_feature_flag_enabled? }
     end
   end
 

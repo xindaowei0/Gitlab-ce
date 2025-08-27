@@ -4,6 +4,8 @@ class ProjectCiCdSetting < ApplicationRecord
   include ChronicDurationAttribute
   include EachBatch
 
+  ignore_column :restrict_user_defined_variables, remove_with: '18.3', remove_after: '2025-08-14'
+
   belongs_to :project, inverse_of: :ci_cd_settings
 
   DEFAULT_GIT_DEPTH = 20
@@ -49,7 +51,6 @@ class ProjectCiCdSetting < ApplicationRecord
       }
     }
 
-  attribute :display_pipeline_variables, default: false
   attribute :forward_deployment_enabled, default: true
   attribute :separated_caches, default: true
   validates :merge_trains_skip_train_allowed, inclusion: { in: [true, false] }

@@ -163,10 +163,8 @@ module QA
         gitlab_host.include?('.com')
       end
 
-      # This method can be removed after decommissioning `release` instance
-      # https://gitlab.com/groups/gitlab-com/gl-infra/-/epics/1571
       def running_on_release?
-        gitlab_host == 'release.gitlab.net'
+        gitlab_host.include?('release.gitlab.net')
       end
 
       def running_on_dev?
@@ -184,14 +182,6 @@ module QA
 
       def qa_cookies
         ENV['QA_COOKIES'] && ENV['QA_COOKIES'].split(';')
-      end
-
-      def running_against_cell?
-        return false unless qa_cookies
-
-        qa_cookies.any? do |cookie|
-          cookie.start_with?("_gitlab_session=cell-")
-        end
       end
 
       def signup_disabled?

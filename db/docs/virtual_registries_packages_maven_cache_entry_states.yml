@@ -1,0 +1,11 @@
+---
+table_name: virtual_registries_packages_maven_cache_entry_states
+description: Separate table for virtual registries maven cache entry verification
+  states
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/XXXXX
+milestone: '18.3'
+feature_categories:
+- geo_replication
+classes:
+- Geo::Dummy
+gitlab_schema: gitlab_main_cell_local

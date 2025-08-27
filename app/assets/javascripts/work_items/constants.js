@@ -1,13 +1,7 @@
 import { __, s__, sprintf } from '~/locale';
 import { capitalizeFirstCharacter } from '~/lib/utils/text_utility';
 
-export const BULK_EDIT_NO_VALUE = 'no-value';
-
-export const CREATION_CONTEXT_DESCRIPTION_CHECKLIST = 'description-checklist';
-export const CREATION_CONTEXT_LIST_ROUTE = 'list-route';
-export const CREATION_CONTEXT_NEW_ROUTE = 'new-route';
-export const CREATION_CONTEXT_RELATED_ITEM = 'related-item';
-export const CREATION_CONTEXT_SUPER_SIDEBAR = 'super-sidebar';
+export const BULK_UPDATE_UNASSIGNED = 'unassigned';
 
 export const STATE_OPEN = 'OPEN';
 export const STATE_CLOSED = 'CLOSED';
@@ -36,7 +30,6 @@ export const WIDGET_TYPE_STATUS = 'STATUS';
 export const WIDGET_TYPE_NOTES = 'NOTES';
 export const WIDGET_TYPE_HEALTH_STATUS = 'HEALTH_STATUS';
 export const WIDGET_TYPE_LINKED_ITEMS = 'LINKED_ITEMS';
-export const WIDGET_TYPE_LINKED_RESOURCES = 'LINKED_RESOURCES';
 export const WIDGET_TYPE_COLOR = 'COLOR';
 export const WIDGET_TYPE_DESIGNS = 'DESIGNS';
 export const WIDGET_TYPE_DEVELOPMENT = 'DEVELOPMENT';
@@ -379,7 +372,6 @@ export const newWorkItemOptimisticUserPermissions = {
 };
 
 export const METADATA_KEYS = {
-  STATUS: 'status',
   ASSIGNEE: 'assignee',
   LABELS: 'labels',
   WEIGHT: 'weight',
@@ -393,12 +385,6 @@ export const METADATA_KEYS = {
 };
 
 export const WORK_ITEM_LIST_PREFERENCES_METADATA_FIELDS = [
-  {
-    key: 'status',
-    label: __('Status'),
-    icon: 'status',
-    isPresentInGroup: true,
-  },
   {
     key: 'assignee',
     label: __('Assignee'),

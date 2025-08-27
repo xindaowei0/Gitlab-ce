@@ -61,7 +61,7 @@ The availability objectives for Gitaly Cluster (Praefect) assuming a single node
 - Recovery Point Objective (RPO): Less than 1 minute.
 
   Writes are replicated asynchronously. Any writes that have not been replicated
-  to the newly promoted primary are lost. Any read operations that were in progress on the failed node are terminated.
+  to the newly promoted primary are lost.
 
   [Strong consistency](#strong-consistency) prevents loss in some circumstances.
 
@@ -162,7 +162,7 @@ These atomicity issues have caused multiple problems in the past with:
 - Backup restoration.
 - Repository moves between repository storages.
 
-Gitaly Cluster (Praefect) provides atomicity for these operations by storing repositories on the disk in a special layout that prevents
+Gitaly Cluster provides atomicity for these operations by storing repositories on the disk in a special layout that prevents
 conflicts that could occur due to partially applied operations.
 
 ### Client-generated replica paths
@@ -172,6 +172,15 @@ identified by them not beginning with the `@cluster` prefix. The relative paths
 follow the [hashed storage](../../repository_storage_paths.md#hashed-storage) schema.
 
 ### Praefect-generated replica paths
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitaly/-/issues/4218) in GitLab 15.0 [with a flag](../../feature_flags/_index.md) named `gitaly_praefect_generated_replica_paths`. Disabled by default.
+- [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitaly/-/issues/4218) in GitLab 15.2.
+- [Enabled on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitaly/-/merge_requests/4809) in GitLab 15.3.
+- [Generally available](https://gitlab.com/gitlab-org/gitaly/-/merge_requests/4941) in GitLab 15.6. Feature flag `gitaly_praefect_generated_replica_paths` removed.
+
+{{< /history >}}
 
 When Gitaly Cluster (Praefect) creates a repository, it assigns the repository a unique and permanent ID called the _repository ID_. The repository ID is
 internal to Gitaly Cluster (Praefect) and doesn't relate to any IDs elsewhere in GitLab. If a repository is removed from Gitaly Cluster (Praefect) and later moved
@@ -273,7 +282,7 @@ Gitaly Cluster (Praefect) consists of multiple components:
 Praefect is a router and transaction manager for Gitaly, and a required
 component for running Gitaly Cluster (Praefect).
 
-![Praefect distributing incoming connections to Gitaly Cluster (Praefect) nodes](img/praefect_architecture_v12_10.png)
+![Praefect distributing incoming connections to Gitaly cluster nodes](img/praefect_architecture_v12_10.png)
 
 For more information, see [Gitaly High Availability (HA) Design](https://gitlab.com/gitlab-org/gitaly/-/blob/master/doc/design_ha.md).
 
@@ -323,8 +332,8 @@ Strong consistency is the primary replication method. A subset of operations sti
 (eventual consistency) instead of strong consistency. Refer to the
 [strong consistency epic](https://gitlab.com/groups/gitlab-org/-/epics/1189) for more information.
 
-If strong consistency is unavailable, Gitaly Cluster (Praefect) guarantees eventual consistency. In this case,
-Gitaly Cluster (Praefect) replicates all writes to secondary Gitaly nodes after the write to the primary Gitaly node has occurred.
+If strong consistency is unavailable, Gitaly Cluster (Praefect) guarantees eventual consistency. In this case. Gitaly Cluster
+(Praefect) replicates all writes to secondary Gitaly nodes after the write to the primary Gitaly node has occurred.
 
 For more information on monitoring strong consistency, see
 [Monitoring Gitaly Cluster (Praefect)](monitoring.md).
@@ -344,7 +353,7 @@ For configuration information, see [Configure replication factor](configure.md#c
 
 ## Upgrade Gitaly Cluster (Praefect)
 
-To upgrade a Gitaly Cluster (Praefect), follow the documentation for
+To upgrade a Gitaly Cluster, follow the documentation for
 [zero-downtime upgrades](../../../update/zero_downtime.md).
 
 ## Downgrade Gitaly Cluster (Praefect) to a previous version
@@ -440,7 +449,7 @@ Contact your Customer Success Manager or customer support if you have any questi
 
 ### Known issues
 
-The following table outlines current known issues impacting the use of Gitaly Cluster (Praefect). For
+The following table outlines current known issues impacting the use of Gitaly Cluster. For
 the current status of these issues, refer to the referenced issues and epics.
 
 | Issue                                                                                                 | Summary                                                                                                                                                                                                                                    | How to avoid                                                                                                                                                                                                                                                                                                                                                                                                               |
@@ -454,7 +463,7 @@ the current status of these issues, refer to the referenced issues and epics.
 
 Gitaly Cluster (Praefect) does not support snapshot backups. Snapshot backups can cause issues where the Praefect database becomes
 out of sync with the disk storage. Because of how Praefect rebuilds the replication metadata of Gitaly disk information
-during a restore, you should use the [official backup and restore Rake tasks](../../backup_restore/_index.md).
+during a restore, you should use the [official backup and restore Rake tasks](../backup_restore/../_index.md).
 
 The [incremental backup method](../../backup_restore/backup_gitlab.md#incremental-repository-backups)
 can be used to speed up Gitaly Cluster (Praefect) backups.

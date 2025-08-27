@@ -25,7 +25,7 @@
 
     > code {
       font-weight: inherit;
-      @apply gl-break-words gl-whitespace-break-spaces;
+      @apply gl-break-all gl-whitespace-break-spaces;
     }
   }
 
@@ -122,11 +122,11 @@
 
   // Fixed headings are default for markdown
   h1 {
-    @apply gl-heading-1-fixed gl-mt-7;
+    @apply gl-heading-1-fixed gl-mt-7 gl-pb-2 gl-border-b;
   }
 
   h2:not(:where(.crud-header) h2) {
-    @apply gl-heading-2-fixed gl-mt-6;
+    @apply gl-heading-2-fixed gl-mt-6 gl-pb-2 gl-border-b;
   }
 
   h3 {
@@ -789,12 +789,6 @@
 
   .text-justify {
     text-align: justify !important;
-  }
-
-  /* AsciiDoc(tor) table of contents */
-
-  .toc > div {
-    @apply gl-font-bold;
   }
 
   @include email-code-block;
