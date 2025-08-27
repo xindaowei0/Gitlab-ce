@@ -186,6 +186,7 @@ module MergeRequests
       end
 
       filter_reviewer(merge_request)
+      filter_suggested_reviewers
     end
 
     def filter_reviewer(merge_request)
@@ -214,6 +215,10 @@ module MergeRequests
       end
     end
 
+    def filter_suggested_reviewers
+      # Implemented in EE
+    end
+
     def set_reviewers_approved(merge_request, new_reviewers)
       approval_users = merge_request.approvals_for_user_ids(new_reviewers.map(&:id))
 
@@ -236,7 +241,7 @@ module MergeRequests
     end
 
     def create_pipeline_for(merge_request, user, async: false, allow_duplicate: false)
-      create_pipeline_params = params.slice(:push_options, :gitaly_context).merge(allow_duplicate: allow_duplicate)
+      create_pipeline_params = params.slice(:push_options).merge(allow_duplicate: allow_duplicate)
       service = MergeRequests::CreatePipelineService.new(
         project: project, current_user: user, params: create_pipeline_params
       )

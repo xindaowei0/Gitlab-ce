@@ -30,7 +30,6 @@ fragment Project on Project {
     stringValue
   }
   userPermissions {
-    archiveProject
     removeProject
     viewEditPage
   }
@@ -45,8 +44,6 @@ fragment Project on Project {
       ...CiIcon
     }
   }
-  markedForDeletion
-  isSelfDeletionInProgress
-  isSelfDeletionScheduled
+  markedForDeletionOn
   permanentDeletionDate
 }
