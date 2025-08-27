@@ -1694,7 +1694,6 @@ You cannot use [`artifacts:public`](#artifactspublic) and `artifacts:access` in 
 - `all` (default): Artifacts in a job in public pipelines are available for download by anyone,
   including anonymous, guest, and reporter users.
 - `developer`: Artifacts in the job are only available for download by users with the Developer role or higher.
-- `maintainer`: Artifacts in the job are only available for download by users with the Maintainer role or higher.
 - `none`: Artifacts in the job are not available for download by anyone.
 
 **Example of `artifacts:access`**:
@@ -2016,9 +2015,11 @@ use the new cache, instead of rebuilding the dependencies.
 
 **Additional details**:
 
-- The cache `key` is computed as a SHA from the most recent commit that changed each listed file. If no commit changed any listed files, the fallback key is `default`.
-- Wildcard patterns like `**/package.json` can be used. Increasing the number of allowed paths is proposed in [issue 301161](https://gitlab.com/gitlab-org/gitlab/-/issues/301161).
-- Cache keys use Git commit history, not file contents. Identical files in different branches may have different cache keys and cannot share caches.
+- The cache `key` is a SHA computed from the most recent commits
+  that changed each listed file.
+  If neither file is changed in any commits, the fallback key is `default`.
+- Wildcard patterns like `**/package.json` can be used. An [issue](https://gitlab.com/gitlab-org/gitlab/-/issues/301161)
+  exists to increase the number of paths or patterns allowed for a cache key.
 
 ---
 
@@ -4195,14 +4196,14 @@ deploystacks: [vultr, processing]
 
 Use `release` to create a [release](../../user/project/releases/_index.md).
 
-The release job must have access to the [`glab` CLI](https://gitlab.com/gitlab-org/cli),
+The release job must have access to the [`release-cli`](https://gitlab.com/gitlab-org/release-cli/-/tree/master/docs),
 which must be in the `$PATH`.
 
 If you use the [Docker executor](https://docs.gitlab.com/runner/executors/docker.html),
-you can use this image from the GitLab container registry: `registry.gitlab.com/gitlab-org/cli:latest`
+you can use this image from the GitLab container registry: `registry.gitlab.com/gitlab-org/release-cli:latest`
 
 If you use the [Shell executor](https://docs.gitlab.com/runner/executors/shell.html) or similar,
-[install `glab` CLI](https://gitlab.com/gitlab-org/cli#installation) on the server where the runner is registered.
+[install `release-cli`](../../user/project/releases/release_cli.md) on the server where the runner is registered.
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
@@ -4222,7 +4223,7 @@ If you use the [Shell executor](https://docs.gitlab.com/runner/executors/shell.h
 ```yaml
 release_job:
   stage: release
-  image: registry.gitlab.com/gitlab-org/cli:latest
+  image: registry.gitlab.com/gitlab-org/release-cli:latest
   rules:
     - if: $CI_COMMIT_TAG                  # Run this job when a tag is created manually
   script:
@@ -4230,7 +4231,7 @@ release_job:
   release:
     tag_name: $CI_COMMIT_TAG
     name: 'Release $CI_COMMIT_TAG'
-    description: 'Release created using the CLI.'
+    description: 'Release created using the release-cli.'
 ```
 
 This example creates a release:
@@ -4311,6 +4312,12 @@ job:
 
 #### `release:tag_message`
 
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/363024) in GitLab 15.3. Supported by `release-cli` v0.12.0 or later.
+
+{{< /history >}}
+
 If the tag does not exist, the newly created tag is annotated with the message specified by `tag_message`.
 If omitted, a lightweight tag is created.
 
@@ -4379,7 +4386,7 @@ job:
 
 **Additional details**:
 
-- The `description` is evaluated by the shell that runs `glab`.
+- The `description` is evaluated by the shell that runs `release-cli`.
   You can use CI/CD variables to define the description, but some shells
   [use different syntax](../variables/job_scripts.md)
   to reference variables. Similarly, some shells might require special characters
@@ -4428,6 +4435,8 @@ released_at: '2021-03-15T08:00:00Z'
 #### `release:assets:links`
 
 Use `release:assets:links` to include [asset links](../../user/project/releases/release_fields.md#release-assets) in the release.
+
+Requires `release-cli` version v0.4.0 or later.
 
 **Example of `release:assets:links`**:
 
