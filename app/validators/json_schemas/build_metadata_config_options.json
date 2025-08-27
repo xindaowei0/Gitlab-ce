@@ -114,8 +114,7 @@
       "enum": [
         "all",
         "developer",
-        "none",
-        "maintainer"
+        "none"
       ]
     },
     "allowFailureCriteria": {

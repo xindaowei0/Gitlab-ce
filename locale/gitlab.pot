@@ -2069,11 +2069,6 @@ msgid_plural "%d weeks remaining"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "1 work item selected"
-msgid_plural "%d work items selected"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "1 year remaining"
 msgid_plural "%d years remaining"
 msgstr[0] ""
@@ -2427,9 +2422,6 @@ msgstr ""
 msgid "AICatalog|A public agent can be made private only if it is not used."
 msgstr ""
 
-msgid "AICatalog|A public flow can be made private only if it is not used."
-msgstr ""
-
 msgid "AICatalog|AI Catalog"
 msgstr ""
 
@@ -2488,9 +2480,6 @@ msgid "AICatalog|Choose a memorable name for your AI flow."
 msgstr ""
 
 msgid "AICatalog|Choose who can view and interact with this agent after it is published to the public AI catalog."
-msgstr ""
-
-msgid "AICatalog|Choose who can view and interact with this flow after it is published to the public AI catalog."
 msgstr ""
 
 msgid "AICatalog|Connect AI agents to automate complicated tasks."
@@ -2554,9 +2543,6 @@ msgid "AICatalog|Flow created successfully."
 msgstr ""
 
 msgid "AICatalog|Flow deleted successfully."
-msgstr ""
-
-msgid "AICatalog|Flow node"
 msgstr ""
 
 msgid "AICatalog|Flow nodes"
@@ -2649,9 +2635,6 @@ msgstr ""
 msgid "AICatalog|Selected flow"
 msgstr ""
 
-msgid "AICatalog|Steps"
-msgstr ""
-
 msgid "AICatalog|System prompt"
 msgstr ""
 
@@ -2683,9 +2666,6 @@ msgid "AICatalog|This agent can be made private if it is not used."
 msgstr ""
 
 msgid "AICatalog|This agent specializes in... It can help you with... Best suited for..."
-msgstr ""
-
-msgid "AICatalog|This flow can be made private if it is not used."
 msgstr ""
 
 msgid "AICatalog|This flow specializes in... It can help you with... Best suited for..."
@@ -4435,9 +4415,6 @@ msgid "AdminAIPoweredFeatures|Model"
 msgstr ""
 
 msgid "AdminAIPoweredFeatures|Other GitLab Duo features"
-msgstr ""
-
-msgid "AdminAIPoweredFeatures|Select a model version for full control of your configuration, or GitLab Default for GitLab to manage the selection."
 msgstr ""
 
 msgid "AdminAIPoweredFeatures|Select a self-hosted model"
@@ -7246,9 +7223,6 @@ msgstr ""
 msgid "AmazonQ|GitLab Duo with Amazon Q"
 msgstr ""
 
-msgid "AmazonQ|GitLab Duo with Amazon Q - Subscription ends on %{formatted_date}"
-msgstr ""
-
 msgid "AmazonQ|GitLab Duo with Amazon Q has been successfully disconnected"
 msgstr ""
 
@@ -7370,9 +7344,6 @@ msgid "AmazonQ|Within your AWS account, create an IAM role for Amazon Q and the 
 msgstr ""
 
 msgid "AmazonQ|Your Amazon Q connection is missing or has been deleted. You'll need to reconnect to use this feature. Please see [Set up GitLab Duo with Amazon Q](https://docs.gitlab.com/user/duo_amazon_q/setup/#setup) for how to reconnect your Amazon Q developer plugin."
-msgstr ""
-
-msgid "AmazonQ|Your GitLab Duo with Amazon Q subscription has ended"
 msgstr ""
 
 msgid "AmazonQ|dev"
@@ -8018,9 +7989,6 @@ msgstr ""
 msgid "Analytics|View metrics only for users who have consented to activity tracking."
 msgstr ""
 
-msgid "Analytics|You have insufficient %{linkStart}permissions%{linkEnd} to view this panel."
-msgstr ""
-
 msgid "Analyze your dependencies for known vulnerabilities."
 msgstr ""
 
@@ -8604,7 +8572,7 @@ msgstr ""
 msgid "ApprovalSettings|Merge request approval settings have been updated."
 msgstr ""
 
-msgid "ApprovalSettings|Prevent approval by author"
+msgid "ApprovalSettings|Prevent approval by merge request creator"
 msgstr ""
 
 msgid "ApprovalSettings|Prevent approvals by users who add commits"
@@ -9176,6 +9144,9 @@ msgstr ""
 msgid "At risk"
 msgstr ""
 
+msgid "At this moment, it is only possible to move work items to projects."
+msgstr ""
+
 msgid "Attach a file or image"
 msgstr ""
 
@@ -9544,9 +9515,6 @@ msgid "Authored %{timeago}"
 msgstr ""
 
 msgid "Authored %{timeago} by %{author}"
-msgstr ""
-
-msgid "Authored by %{authorName}"
 msgstr ""
 
 msgid "Authorization code:"
@@ -12672,9 +12640,6 @@ msgid "Cannot delete the default framework"
 msgstr ""
 
 msgid "Cannot delete the default organization"
-msgstr ""
-
-msgid "Cannot find target namespace."
 msgstr ""
 
 msgid "Cannot have more than %{maximum_path_exclusions} path exclusions for secret push protection per project"
@@ -49542,9 +49507,6 @@ msgstr ""
 msgid "Profiles|SSH Key: %{title}"
 msgstr ""
 
-msgid "Profiles|Scheduled pipelines you own"
-msgstr ""
-
 msgid "Profiles|Select a service to sign in with."
 msgstr ""
 
@@ -49650,9 +49612,6 @@ msgstr ""
 msgid "Profiles|Using emoji in names seems fun, but please try to set a status message instead"
 msgstr ""
 
-msgid "Profiles|View, edit, or transfer ownership of your active scheduled pipelines."
-msgstr ""
-
 msgid "Profiles|Warning! Insecure key. %{message}"
 msgstr ""
 
@@ -49672,9 +49631,6 @@ msgid "Profiles|You can upload your avatar here"
 msgstr ""
 
 msgid "Profiles|You can upload your avatar here or change it at %{gravatar_link}"
-msgstr ""
-
-msgid "Profiles|You do not own any active scheduled pipelines."
 msgstr ""
 
 msgid "Profiles|You don't have access to delete this user."
@@ -56597,9 +56553,6 @@ msgstr ""
 msgid "Scheduled a rebase of branch %{branch}."
 msgstr ""
 
-msgid "Scheduled pipelines"
-msgstr ""
-
 msgid "Scheduled pipelines cannot run more frequently than once per %{limit} minutes. A pipeline configured to run more frequently only starts after %{limit} minutes have elapsed since the last time it ran."
 msgstr ""
 
@@ -59809,9 +59762,6 @@ msgstr ""
 msgid "SecurityReports|Undo dismiss"
 msgstr ""
 
-msgid "SecurityReports|Validity Check"
-msgstr ""
-
 msgid "SecurityReports|Validity check"
 msgstr ""
 
@@ -62503,9 +62453,6 @@ msgstr ""
 msgid "Status (optional)"
 msgstr ""
 
-msgid "Status alert"
-msgstr ""
-
 msgid "Status checks"
 msgstr ""
 
@@ -65180,9 +65127,6 @@ msgstr ""
 msgid "There was a problem fetching the latest minimum override role."
 msgstr ""
 
-msgid "There was a problem fetching the parent items."
-msgstr ""
-
 msgid "There was a problem fetching the pipeline summary."
 msgstr ""
 
@@ -65595,9 +65539,6 @@ msgid "This file was modified for readability, and can't accept suggestions. Edi
 msgstr ""
 
 msgid "This form is disabled in preview"
-msgstr ""
-
-msgid "This graph shows commit history with branches and merges arranged from newest to oldest. Each dot represents a commit, with lines showing how code changes flow between different branches."
 msgstr ""
 
 msgid "This group"
@@ -67160,9 +67101,6 @@ msgstr ""
 msgid "Toggle file browser"
 msgstr ""
 
-msgid "Toggle file tree browser visibility"
-msgstr ""
-
 msgid "Toggle focus mode"
 msgstr ""
 
@@ -68087,9 +68025,6 @@ msgid "Unarchive project"
 msgstr ""
 
 msgid "Unarchiving the project restores its members' ability to make commits, and create issues, comments, and other entities. %{strong_start}After you unarchive the project, it displays in the search and on the dashboard.%{strong_end} %{link_start}Learn more.%{link_end}"
-msgstr ""
-
-msgid "Unassign"
 msgstr ""
 
 msgid "Unassign all"
@@ -70561,13 +70496,7 @@ msgstr ""
 msgid "VirtualRegistry|Clear cache for %{upstreamName}?"
 msgstr ""
 
-msgid "VirtualRegistry|Connection successful."
-msgstr ""
-
 msgid "VirtualRegistry|Create Maven registry"
-msgstr ""
-
-msgid "VirtualRegistry|Create new upstream"
 msgstr ""
 
 msgid "VirtualRegistry|Create registry"
@@ -70609,12 +70538,6 @@ msgstr ""
 msgid "VirtualRegistry|Failed to clear upstream cache. Try again."
 msgstr ""
 
-msgid "VirtualRegistry|Failed to connect %{msg}"
-msgstr ""
-
-msgid "VirtualRegistry|Failed to connect."
-msgstr ""
-
 msgid "VirtualRegistry|Failed to delete cache entry."
 msgstr ""
 
@@ -70631,9 +70554,6 @@ msgid "VirtualRegistry|Failed to update position of the upstream. Try again."
 msgstr ""
 
 msgid "VirtualRegistry|Get started with virtual registries"
-msgstr ""
-
-msgid "VirtualRegistry|Link existing upstream"
 msgstr ""
 
 msgid "VirtualRegistry|Manage packages across multiple sources and streamline development workflows. %{learn_more_link}"
@@ -72631,12 +72551,6 @@ msgstr ""
 msgid "WorkItem|All activity"
 msgstr ""
 
-msgid "WorkItem|An error occurred while exporting issues."
-msgstr ""
-
-msgid "WorkItem|An error occurred while exporting work items."
-msgstr ""
-
 msgid "WorkItem|An error occurred while getting work item counts."
 msgstr ""
 
@@ -72832,9 +72746,6 @@ msgstr ""
 msgid "WorkItem|Create lifecycle"
 msgstr ""
 
-msgid "WorkItem|Create new work item by email"
-msgstr ""
-
 msgid "WorkItem|Created %{timeago}"
 msgstr ""
 
@@ -72904,19 +72815,10 @@ msgstr ""
 msgid "WorkItem|Edit work item"
 msgstr ""
 
-msgid "WorkItem|Email a new work item to this project"
-msgstr ""
-
 msgid "WorkItem|Email participants"
 msgstr ""
 
 msgid "WorkItem|Emoji reactions"
-msgstr ""
-
-msgid "WorkItem|Enter the work item description"
-msgstr ""
-
-msgid "WorkItem|Enter the work item title"
 msgstr ""
 
 msgid "WorkItem|Epic"
@@ -72932,15 +72834,6 @@ msgid "WorkItem|Existing %{workItemName}"
 msgstr ""
 
 msgid "WorkItem|Existing task"
-msgstr ""
-
-msgid "WorkItem|Export as CSV"
-msgstr ""
-
-msgid "WorkItem|Export issues"
-msgstr ""
-
-msgid "WorkItem|Export work items"
 msgstr ""
 
 msgid "WorkItem|Failed to archive custom field %{fieldName}."
@@ -72992,9 +72885,6 @@ msgid "WorkItem|History only"
 msgstr ""
 
 msgid "WorkItem|How do I use custom fields?"
-msgstr ""
-
-msgid "WorkItem|Import from Jira"
 msgstr ""
 
 msgid "WorkItem|In progress"
@@ -73352,9 +73242,6 @@ msgstr ""
 msgid "WorkItem|Select which type you would like to change this item to."
 msgstr ""
 
-msgid "WorkItem|Send email"
-msgstr ""
-
 msgid "WorkItem|Show all ancestors"
 msgstr ""
 
@@ -73517,9 +73404,6 @@ msgstr ""
 msgid "WorkItem|The %{workItemType} was closed automatically when a branch was merged."
 msgstr ""
 
-msgid "WorkItem|The CSV export will be created in the background. Once finished, it will be sent to %{email} in an attachment."
-msgstr ""
-
 msgid "WorkItem|The current key result"
 msgstr ""
 
@@ -73527,12 +73411,6 @@ msgid "WorkItem|The current objective"
 msgstr ""
 
 msgid "WorkItem|The current task"
-msgstr ""
-
-msgid "WorkItem|The subject is used as the title of the new work item, and the message is the description. %{quickActionsLinkStart}Quick actions%{quickActionsLinkEnd} and styling with %{markdownLinkStart}Markdown%{markdownLinkEnd} are supported."
-msgstr ""
-
-msgid "WorkItem|There was an error when resetting email token."
 msgstr ""
 
 msgid "WorkItem|These existing items have a similar title and may represent potential duplicates."
@@ -73554,9 +73432,6 @@ msgid "WorkItem|This action cannot be undone."
 msgstr ""
 
 msgid "WorkItem|This group has no active custom fields. Create a custom field to track data that matters to your team."
-msgstr ""
-
-msgid "WorkItem|This is a %{emailsHelpLinkStart}private email address%{emailsHelpLinkEnd} generated just for you. Anyone who has it can create work items as if they were you. If that happens, %{resetLinkStart}reset this token%{resetLinkEnd}."
 msgstr ""
 
 msgid "WorkItem|This item is hidden because its author has been banned."
@@ -73656,9 +73531,6 @@ msgid "WorkItem|Work items"
 msgstr ""
 
 msgid "WorkItem|Yes, close %{workItemType}"
-msgstr ""
-
-msgid "WorkItem|You can create a new work item inside this project by sending an email to the following email address:"
 msgstr ""
 
 msgid "WorkItem|You cannot add another child %{workItemType}. You’ve reached the maximum number of nested levels."
