@@ -1,5 +1,6 @@
-import { GlIcon, GlBadge, GlButton } from '@gitlab/ui';
-import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
+import { GlIcon, GlBadge, GlButton, GlTable } from '@gitlab/ui';
+import { nextTick } from 'vue';
+import { mountExtended, shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import SchemaIssuesSection from '~/admin/database_diagnostics/components/schema_issues_section.vue';
 import { schemaIssuesResults, noSchemaIssuesResults } from '../mock_data';
 
@@ -19,6 +20,11 @@ describe('SchemaIssuesSection component', () => {
   const findTablesToggle = () => wrapper.findByTestId('tables-toggle');
   const findForeignKeysToggle = () => wrapper.findByTestId('foreignKeys-toggle');
   const findSequencesToggle = () => wrapper.findByTestId('sequences-toggle');
+
+  const findMissingSequencesCount = () => wrapper.findByTestId('missingSequences-count');
+  const findSequenceOwnershipCount = () => wrapper.findByTestId('sequenceOwnership-count');
+  const findSequenceOwnershipTable = () => wrapper.findByTestId('sequenceOwnership-table');
+  const findSequencesIssues = () => wrapper.findByTestId('sequences-issues');
 
   const createComponent = ({ props = {} } = {}) => {
     wrapper = shallowMountExtended(SchemaIssuesSection, {
@@ -100,7 +106,7 @@ describe('SchemaIssuesSection component', () => {
       expect(findForeignKeysCount().text()).toBe('1');
       expect(findForeignKeysCount().props('variant')).toBe('warning');
 
-      expect(findSequencesCount().text()).toBe('1');
+      expect(findSequencesCount().text()).toBe('2'); // 1 missing + 1 ownership = 2
       expect(findSequencesCount().props('variant')).toBe('warning');
     });
 
@@ -173,49 +179,171 @@ describe('SchemaIssuesSection component', () => {
       expect(wrapper.text()).toContain('Foreign keys');
       expect(wrapper.text()).toContain('Sequences');
     });
-  });
 
-  describe('component behavior with different data', () => {
-    it('handles string-type issues', () => {
-      const databaseResultsWithStrings = {
-        missing_indexes: ['simple_index_name', 'another_index'],
-        missing_tables: [],
-        missing_foreign_keys: [],
-        missing_sequences: [],
-      };
+    describe('hierarchical sequences section functionality', () => {
+      describe('when both sequence issues exist', () => {
+        beforeEach(() => {
+          wrapper = mountExtended(SchemaIssuesSection, {
+            propsData: {
+              databaseResults: schemaIssuesResults.schema_check_results.main,
+            },
+          });
+        });
 
-      createComponent({ props: { databaseResults: databaseResultsWithStrings } });
+        it('displays correct combined count for main sequences section', () => {
+          // schemaIssuesResults has 1 missing sequence + 1 wrong owner = 2 total
+          expect(findSequencesCount().text()).toBe('2');
+          expect(findSequencesCount().props('variant')).toBe('warning');
+        });
 
-      expect(findIndexesCount().text()).toBe('2');
-      expect(findTablesCount().exists()).toBe(false);
-      expect(findForeignKeysCount().exists()).toBe(false);
-      expect(findSequencesCount().exists()).toBe(false);
+        it('shows toggle button for main sequences section', () => {
+          expect(findSequencesToggle().exists()).toBe(true);
+          expect(findSequencesToggle().text()).toContain('Details');
+        });
+
+        it('renders subsections when main sequences section is expanded', async () => {
+          await findSequencesToggle().vm.$emit('click');
+          await nextTick();
+
+          const sequencesSection = findSequencesIssues();
+          expect(sequencesSection.exists()).toBe(true);
+
+          expect(findMissingSequencesCount().text()).toBe('1');
+          expect(findSequenceOwnershipCount().text()).toBe('1');
+        });
+
+        it('renders table in sequence ownership subsection', async () => {
+          await findSequencesToggle().vm.$emit('click');
+          await nextTick();
+
+          const table = findSequenceOwnershipTable();
+          expect(table.exists()).toBe(true);
+        });
+
+        it('displays sequence ownership data in table format', async () => {
+          await findSequencesToggle().vm.$emit('click');
+          await nextTick();
+
+          const sequencesSection = findSequencesIssues();
+          expect(sequencesSection.exists()).toBe(true);
+
+          const sectionText = sequencesSection.text();
+
+          // Check that both subsections are visible
+          expect(sectionText).toContain('Missing sequences');
+          expect(sectionText).toContain('Incorrect ownership');
+
+          // Check subsection counts are displayed
+          expect(findMissingSequencesCount().text()).toBe('1');
+          expect(findSequenceOwnershipCount().text()).toBe('1');
+
+          // Check table headers are present (proves table rendered)
+          expect(sectionText).toContain('Sequence Name');
+          expect(sectionText).toContain('Current Owner');
+          expect(sectionText).toContain('Expected Owner');
+
+          // Check the actual ownership data appears
+          expect(sectionText).toContain('public.abuse_events_id_seq');
+          expect(sectionText).toContain('public.achievements.id');
+          expect(sectionText).toContain('public.abuse_events.id');
+
+          // Check missing sequence data appears (list format)
+          expect(sectionText).toContain('users_id_seq');
+
+          // Verify table component exists in DOM
+          const tableElement = sequencesSection.find('table, [role="table"]');
+          expect(tableElement.exists()).toBe(true);
+
+          // Verify list elements exist (dash icons for missing sequences)
+          const dashIcons = sequencesSection
+            .findAllComponents(GlIcon)
+            .wrappers.filter((icon) => icon.props('name') === 'dash');
+          expect(dashIcons.length).toBeGreaterThan(0);
+        });
+
+        it('renders list format for missing sequences subsection', async () => {
+          await findSequencesToggle().vm.$emit('click');
+          await nextTick();
+
+          const sequencesSection = findSequencesIssues();
+
+          // Should find list items for missing sequences (not in ownership table)
+          const listItems = sequencesSection.findAll('[data-testid="missingSequences-list-item"]');
+          expect(listItems.length).toBeGreaterThan(0);
+
+          // Should have dash icons for list items
+          const dashIcons = sequencesSection
+            .findAllComponents(GlIcon)
+            .wrappers.filter((icon) => icon.props('name') === 'dash');
+          expect(dashIcons.length).toBeGreaterThan(0);
+        });
+
+        it('both list and table elements exist', async () => {
+          await findSequencesToggle().vm.$emit('click');
+          await nextTick();
+
+          const sequencesSection = findSequencesIssues();
+
+          // Check for list elements (missing sequences)
+          const listItems = sequencesSection.findAll('[data-testid="missingSequences-list-item"]');
+          expect(listItems.length).toBeGreaterThan(0);
+
+          // Check for table elements (ownership)
+          const hasTable =
+            sequencesSection.findComponent(GlTable).exists() ||
+            sequencesSection.find('table').exists();
+          expect(hasTable).toBe(true);
+
+          // Check both types of content appear
+          const text = sequencesSection.text();
+          expect(text).toContain('users_id_seq'); // from missing sequences list
+          expect(text).toContain('public.abuse_events_id_seq'); // from ownership table
+        });
+      });
     });
 
-    it('handles object-type issues with structured data', () => {
-      createComponent();
+    describe('component behavior with different data', () => {
+      it('handles string-type issues', () => {
+        const databaseResultsWithStrings = {
+          missing_indexes: ['simple_index_name', 'another_index'],
+          missing_tables: [],
+          missing_foreign_keys: [],
+          missing_sequences: [],
+        };
 
-      // Verify that component displays the expected counts
-      expect(findIndexesCount().text()).toBe('2');
-      expect(findTablesCount().text()).toBe('1');
-      expect(findForeignKeysCount().text()).toBe('1');
-      expect(findSequencesCount().text()).toBe('1');
-    });
+        createComponent({ props: { databaseResults: databaseResultsWithStrings } });
 
-    it('handles mixed data with some sections having issues', () => {
-      const mixedResults = {
-        missing_indexes: [{ table_name: 'users', column_name: 'email' }],
-        missing_tables: [],
-        missing_foreign_keys: [],
-        missing_sequences: [{ sequence_name: 'test_seq' }],
-      };
+        expect(findIndexesCount().text()).toBe('2');
+        expect(findTablesCount().exists()).toBe(false);
+        expect(findForeignKeysCount().exists()).toBe(false);
+        expect(findSequencesCount().exists()).toBe(false);
+      });
 
-      createComponent({ props: { databaseResults: mixedResults } });
+      it('handles object-type issues with structured data', () => {
+        createComponent();
 
-      expect(findIndexesCount().text()).toBe('1');
-      expect(findTablesCount().exists()).toBe(false);
-      expect(findForeignKeysCount().exists()).toBe(false);
-      expect(findSequencesCount().text()).toBe('1');
+        // Verify that component displays the expected counts
+        expect(findIndexesCount().text()).toBe('2');
+        expect(findTablesCount().text()).toBe('1');
+        expect(findForeignKeysCount().text()).toBe('1');
+        expect(findSequencesCount().text()).toBe('2');
+      });
+
+      it('handles mixed data with some sections having issues', () => {
+        const mixedResults = {
+          missing_indexes: [{ table_name: 'users', column_name: 'email' }],
+          missing_tables: [],
+          missing_foreign_keys: [],
+          missing_sequences: [{ sequence_name: 'test_seq' }],
+        };
+
+        createComponent({ props: { databaseResults: mixedResults } });
+
+        expect(findIndexesCount().text()).toBe('1');
+        expect(findTablesCount().exists()).toBe(false);
+        expect(findForeignKeysCount().exists()).toBe(false);
+        expect(findSequencesCount().text()).toBe('1');
+      });
     });
   });
 
@@ -364,7 +492,7 @@ describe('SchemaIssuesSection component', () => {
       expect(findIndexesCount().text()).toBe('2');
       expect(findTablesCount().text()).toBe('1');
       expect(findForeignKeysCount().text()).toBe('1');
-      expect(findSequencesCount().text()).toBe('1');
+      expect(findSequencesCount().text()).toBe('2');
     });
 
     it('handles arrays of different types', () => {
