@@ -1,6 +1,6 @@
 <script>
 export default {
-  name: 'BaseWidget',
+  name: 'VisibilityChangeDetector',
   mounted() {
     document.addEventListener('visibilitychange', this.handleVisibilityChanged);
   },
@@ -18,7 +18,7 @@ export default {
 </script>
 
 <template>
-  <div class="gl-border gl-rounded-pill gl-p-5">
+  <div>
     <slot></slot>
   </div>
 </template>
