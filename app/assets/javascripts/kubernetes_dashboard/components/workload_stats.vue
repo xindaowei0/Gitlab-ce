@@ -1,5 +1,5 @@
 <script>
-import { GlSingleStat } from '@gitlab/ui/src/charts';
+import { GlSingleStat } from '@gitlab/ui/dist/charts';
 
 export default {
   components: {

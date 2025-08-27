@@ -5,7 +5,7 @@ import axios from '~/lib/utils/axios_utils';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import { localTimeAgo } from '~/lib/utils/datetime_utility';
 import { s__ } from '~/locale';
-import BaseWidget from './base_widget.vue';
+import VisibilityChangeDetector from './visibility_change_detector.vue';
 
 const MAX_EVENTS = 5;
 const FILTER_OPTIONS = [
@@ -27,7 +27,7 @@ export default {
   components: {
     GlSkeletonLoader,
     GlCollapsibleListbox,
-    BaseWidget,
+    VisibilityChangeDetector,
   },
   directives: {
     SafeHtml,
@@ -118,9 +118,9 @@ export default {
 </script>
 
 <template>
-  <base-widget @visible="reload">
+  <visibility-change-detector @visible="reload">
     <div class="gl-flex gl-items-center gl-justify-between gl-gap-2">
-      <h2 class="gl-heading-4 gl-m-0">{{ __('Activity') }}</h2>
+      <h2 class="gl-heading-4 gl-mb-0 gl-mt-4">{{ __('Activity') }}</h2>
 
       <gl-collapsible-listbox v-model="filter" :items="$options.FILTER_OPTIONS" />
     </div>
@@ -137,7 +137,7 @@ export default {
       <rect width="160" height="3" rx="1" x="8" y="16" />
       <rect width="20" height="3" rx="1" x="180" y="16" />
     </gl-skeleton-loader>
-    <p v-else-if="hasError" class="gl-mb-0 gl-pt-3">
+    <p v-else-if="hasError">
       {{
         s__(
           'HomepageActivityWidget|Your activity feed is not available. Please refresh the page to try again.',
@@ -156,46 +156,13 @@ export default {
       v-safe-html="activityFeedHtml"
       data-testid="events-list"
       class="gl-list-none gl-p-0"
-      :class="{ 'user-activity-feed': filter === null }"
     ></ul>
     <a :href="activityPath">{{ __('All activity') }}</a>
-  </base-widget>
+  </visibility-change-detector>
 </template>
 
 <style scoped>
-::v-deep .user-activity-feed .system-note-image {
-  width: 22px;
-  height: 22px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  background-color: var(--gl-background-color-strong);
-}
-
-::v-deep .user-activity-feed .system-note-image svg {
-  width: 14px;
-  height: 14px;
-}
-
-::v-deep .user-activity-feed .user-profile-activity:not(:last-child)::before {
-  content: '';
-  position: absolute;
-  width: 2px;
-  left: 10px;
-  top: 20px;
-  height: calc(100% - 32px);
-  background-color: var(--gl-background-color-strong);
-  height: 100%;
-}
-
-::v-deep .user-activity-feed .user-profile-activity:last-child::before {
-  content: '';
-  position: absolute;
-  width: 2px;
-  left: 10px;
-  top: 10px;
-  background-color: var(--gl-background-color-strong);
-  bottom: 9px;
+::v-deep .event-item {
+  padding-bottom: 0;
 }
 </style>

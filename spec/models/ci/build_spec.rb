@@ -28,7 +28,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
   before do
     stub_application_setting(allow_runner_registration_token: allow_runner_registration_token)
-    stub_feature_flags(ci_validate_config_options: false)
   end
 
   it { is_expected.to belong_to(:runner) }
@@ -1144,12 +1143,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       let(:build) { create(:ci_build, :with_developer_access_artifacts, pipeline: pipeline) }
 
       it { is_expected.to eq(:private) }
-    end
-
-    context 'artifacts with maintainer access level' do
-      let(:build) { create(:ci_build, :with_maintainer_access_artifacts, pipeline: pipeline) }
-
-      it { is_expected.to eq(:maintainer) }
     end
 
     context 'non public artifacts via access as none' do
@@ -5167,16 +5160,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
   describe '#debug_mode?' do
     subject { build.debug_mode? }
 
-    it { is_expected.to eq(false) }
-
-    context 'when debug_trace_enabled? is true' do
-      before do
-        allow(build).to receive(:debug_trace_enabled?).and_return(true)
-      end
-
-      it { is_expected.to eq(true) }
-    end
-
     context 'when CI_DEBUG_TRACE=true is in variables' do
       ['true', 1, 'y'].each do |value|
         it 'reflects instance variables' do
@@ -5217,6 +5200,10 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       end
     end
 
+    context 'when CI_DEBUG_TRACE is not in variables' do
+      it { is_expected.to eq false }
+    end
+
     context 'when CI_DEBUG_SERVICES=true is in variables' do
       ['true', 1, 'y'].each do |value|
         it 'reflects instance variables' do
@@ -5255,6 +5242,45 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
           is_expected.to eq true
         end
       end
+    end
+
+    context 'when CI_DEBUG_SERVICES is not in variables' do
+      it { is_expected.to eq false }
+    end
+
+    context 'when metadata has debug_trace_enabled true' do
+      before do
+        build.metadata.update!(debug_trace_enabled: true)
+      end
+
+      it { is_expected.to eq true }
+    end
+
+    context 'when metadata has debug_trace_enabled false' do
+      before do
+        build.metadata.update!(debug_trace_enabled: false)
+      end
+
+      it { is_expected.to eq false }
+    end
+
+    context 'when metadata does not exist but job is not degenerated' do
+      before do
+        # Very old jobs populated this column instead of metadata
+        build.update_column(:options, { my_config: 'value' })
+        build.metadata.delete
+        build.reload
+      end
+
+      it { is_expected.to eq false }
+    end
+
+    context 'when job is degenerated' do
+      before do
+        build.degenerate!
+      end
+
+      it { is_expected.to eq true }
     end
   end
 
@@ -5761,21 +5787,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
         new_build.save!
 
         expect(new_build.execution_config_id).to eq(build_execution_config.id)
-      end
-    end
-
-    context 'when the build has inputs' do
-      it 'clones job inputs' do
-        build = create(:ci_build, pipeline: pipeline)
-        create(:ci_job_input, job: build, name: 'test_input', value: { 'key' => 'value' }, project: project)
-
-        new_build = build.clone(current_user: user)
-
-        new_build.save!
-
-        expect(new_build.inputs.count).to eq(build.inputs.count)
-        expect(new_build.inputs.first.name).to eq('test_input')
-        expect(new_build.inputs.first.value).to eq({ 'key' => 'value' })
       end
     end
 

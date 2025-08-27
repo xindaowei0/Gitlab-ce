@@ -16,7 +16,6 @@ import { InternalEvents } from '~/tracking';
 import { getParameterByName, updateHistory, removeParams } from '~/lib/utils/url_utility';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import LocalStorageSync from '~/vue_shared/components/local_storage_sync.vue';
-import toast from '~/vue_shared/plugins/global_toast';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { TYPENAME_GROUP } from '~/graphql_shared/constants';
 import { isLoggedIn } from '~/lib/utils/common_utils';
@@ -492,7 +491,7 @@ export default {
     },
     modalCloseButtonClass() {
       return {
-        '@sm/panel:gl-hidden': !this.error,
+        'sm:gl-hidden': !this.error,
         'gl-flex': true,
       };
     },
@@ -556,7 +555,7 @@ export default {
         canReportSpam: this.canReportSpam,
         canUpdate: this.canUpdate,
         canUpdateMetadata: this.canUpdateMetadata,
-        canMove: this.canMove && !this.workItem.movedToWorkItemUrl,
+        canMove: this.canMove,
         isConfidential: this.workItem.confidential,
         isDiscussionLocked: this.isDiscussionLocked,
         isParentConfidential: this.parentWorkItemConfidentiality,
@@ -602,11 +601,6 @@ export default {
     },
     agentInvokePath() {
       return buildApiUrl(`/api/:version/ai/duo_workflows/workflows`);
-    },
-    confidentialityToggledText() {
-      return this.workItem.confidential
-        ? s__('WorkItem|Confidentiality turned on.')
-        : s__('WorkItem|Confidentiality turned off.');
     },
   },
   watch: {
@@ -678,7 +672,6 @@ export default {
             this.$emit('workItemUpdated', {
               confidential: workItem?.confidential,
             });
-            toast(this.confidentialityToggledText);
           },
         )
         .catch((error) => {
@@ -1131,7 +1124,7 @@ export default {
                 />
                 <div
                   v-if="!showSidebar"
-                  class="work-item-container-xs-hidden gl-hidden @md/panel:gl-block"
+                  class="work-item-container-xs-hidden gl-hidden md:gl-block"
                 >
                   <gl-button
                     size="small"
@@ -1227,7 +1220,7 @@ export default {
               <section
                 data-testid="work-item-overview-right-sidebar"
                 class="work-item-overview-right-sidebar"
-                :class="{ 'is-modal': isModal, '@md/panel:gl-hidden': !showSidebar }"
+                :class="{ 'is-modal': isModal, 'md:gl-hidden': !showSidebar }"
               >
                 <h2 class="gl-sr-only">{{ s__('WorkItem|Attributes') }}</h2>
                 <work-item-attributes-wrapper
