@@ -27607,6 +27607,7 @@ A software dependency used by a project.
 | Name | Type | Description |
 | ---- | ---- | ----------- |
 | <a id="dependencycomponentversion"></a>`componentVersion` | [`ComponentVersion`](#componentversion) | Version of the dependency. |
+| <a id="dependencyhasdependencypaths"></a>`hasDependencyPaths` | [`Boolean!`](#boolean) | Indicates whether the dependency has any dependency paths. |
 | <a id="dependencyid"></a>`id` | [`GlobalID!`](#globalid) | ID of the dependency. |
 | <a id="dependencylicenses"></a>`licenses` | [`[License!]`](#license) | Licenses associated to the dependency. |
 | <a id="dependencylocation"></a>`location` | [`Location`](#location) | Information about where the dependency is located. |
@@ -27648,6 +27649,7 @@ A software dependency aggregation used by a group.
 | Name | Type | Description |
 | ---- | ---- | ----------- |
 | <a id="dependencyaggregationcomponentversion"></a>`componentVersion` | [`ComponentVersion`](#componentversion) | Version of the dependency. |
+| <a id="dependencyaggregationhasdependencypaths"></a>`hasDependencyPaths` | [`Boolean!`](#boolean) | Indicates whether the dependency has any dependency paths. |
 | <a id="dependencyaggregationid"></a>`id` | [`GlobalID!`](#globalid) | ID of the dependency. |
 | <a id="dependencyaggregationlicenses"></a>`licenses` | [`[License!]`](#license) | Licenses associated to the dependency. |
 | <a id="dependencyaggregationlocation"></a>`location` | [`Location`](#location) | Information about where the dependency is located. |
@@ -51870,6 +51872,7 @@ Implementations:
 | Name | Type | Description |
 | ---- | ---- | ----------- |
 | <a id="dependencyinterfacecomponentversion"></a>`componentVersion` | [`ComponentVersion`](#componentversion) | Version of the dependency. |
+| <a id="dependencyinterfacehasdependencypaths"></a>`hasDependencyPaths` | [`Boolean!`](#boolean) | Indicates whether the dependency has any dependency paths. |
 | <a id="dependencyinterfaceid"></a>`id` | [`GlobalID!`](#globalid) | ID of the dependency. |
 | <a id="dependencyinterfacelicenses"></a>`licenses` | [`[License!]`](#license) | Licenses associated to the dependency. |
 | <a id="dependencyinterfacelocation"></a>`location` | [`Location`](#location) | Information about where the dependency is located. |
