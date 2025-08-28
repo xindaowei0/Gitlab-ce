@@ -81,6 +81,10 @@ RSpec.describe 'Merge request > User sees merge widget', :js, feature_category: 
       wait_for_requests
       click_button 'Merge'
 
+      expect { merge_request.reload }.to eventually(have_attributes(state: 'merged'))
+        .within(10.seconds)
+        .with_interval(0.5.seconds)
+
       expect(page).to have_content("Merged by #{user.name}")
     end
 
