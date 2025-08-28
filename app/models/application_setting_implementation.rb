@@ -264,6 +264,7 @@ module ApplicationSettingImplementation
         unique_ips_limit_per_user: 10,
         unique_ips_limit_time_window: 3600,
         usage_ping_enabled: Settings.gitlab['usage_ping_enabled'],
+        usage_ping_generation_enabled: true,
         usage_ping_features_enabled: false,
         usage_stats_set_by_user_id: nil,
         user_default_external: false,
@@ -599,6 +600,14 @@ module ApplicationSettingImplementation
 
   def usage_ping_enabled
     usage_ping_can_be_configured? && super
+  end
+
+  def usage_ping_generation_enabled?
+    # usage_ping_enabled? can return false, true, or 0 (for disabled)
+    # We consider 0 as disabled, so check for truthiness properly
+    return false unless usage_ping_enabled? && usage_ping_enabled? != 0
+
+    usage_ping_generation_enabled
   end
 
   alias_method :usage_ping_enabled?, :usage_ping_enabled

@@ -219,6 +219,8 @@ Settings = GitlabSettings.load(file, Rails.env) do
   # these pings. The sidekiq job handles temporary http failures.
   def cron_for_service_ping
     # Set a default UUID for the case when the UUID hasn't been initialized.
+    return unless ::Gitlab::CurrentSettings.usage_ping_generation_enabled?
+
     uuid = Gitlab::CurrentSettings.uuid || GITLAB_INSTANCE_UUID_NOT_SET
 
     minute = Digest::SHA256.hexdigest(uuid + 'minute').to_i(16) % 60

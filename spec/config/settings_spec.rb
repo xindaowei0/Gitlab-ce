@@ -178,23 +178,39 @@ RSpec.describe Settings, feature_category: :system_access do
   end
 
   describe '.cron_for_service_ping' do
-    it 'returns correct crontab for some manually calculated example' do
-      allow(Gitlab::CurrentSettings)
-        .to receive(:uuid) { 'd9e2f4e8-db1f-4e51-b03d-f427e1965c4a' }
+    context 'when usage_ping_generation_enabled is false' do
+      before do
+        allow(Gitlab::CurrentSettings).to receive(:usage_ping_generation_enabled?).and_return(false)
+      end
 
-      expect(described_class.send(:cron_for_service_ping)).to eq('44 10 * * 4')
+      it 'returns nil' do
+        expect(described_class.send(:cron_for_service_ping)).to be_nil
+      end
     end
 
-    it 'returns min, hour, day in the valid range' do
-      allow(Gitlab::CurrentSettings)
-        .to receive(:uuid) { SecureRandom.uuid }
+    context 'when usage_ping_generation_enabled is true' do
+      before do
+        allow(Gitlab::CurrentSettings).to receive(:usage_ping_generation_enabled?).and_return(true)
+      end
 
-      10.times do
-        cron = described_class.send(:cron_for_service_ping).split(/\s/)
+      it 'returns correct crontab for some manually calculated example' do
+        allow(Gitlab::CurrentSettings)
+          .to receive(:uuid) { 'd9e2f4e8-db1f-4e51-b03d-f427e1965c4a' }
 
-        expect(cron[0].to_i).to be_between(0, 59)
-        expect(cron[1].to_i).to be_between(0, 23)
-        expect(cron[4].to_i).to be_between(0, 6)
+        expect(described_class.send(:cron_for_service_ping)).to eq('44 10 * * 4')
+      end
+
+      it 'returns min, hour, day in the valid range' do
+        allow(Gitlab::CurrentSettings)
+          .to receive(:uuid) { SecureRandom.uuid }
+
+        10.times do
+          cron = described_class.send(:cron_for_service_ping).split(/\s/)
+
+          expect(cron[0].to_i).to be_between(0, 59)
+          expect(cron[1].to_i).to be_between(0, 23)
+          expect(cron[4].to_i).to be_between(0, 6)
+        end
       end
     end
   end

@@ -274,6 +274,7 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
         unique_ips_limit_per_user: 10,
         unique_ips_limit_time_window: 3600,
         usage_ping_enabled: Settings.gitlab['usage_ping_enabled'],
+        usage_ping_generation_enabled: true,
         usage_ping_features_enabled: false,
         use_clickhouse_for_analytics: false,
         user_contributed_projects_api_limit: 100,
@@ -1066,6 +1067,89 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
         end
 
         it_behaves_like 'usage ping enabled'
+      end
+    end
+
+    describe 'usage_ping_generation_enabled setting' do
+      it 'defaults to true' do
+        expect(setting.usage_ping_generation_enabled).to be(true)
+      end
+
+      describe '#usage_ping_generation_enabled?' do
+        context 'when usage_ping_enabled is false' do
+          before do
+            allow(setting).to receive(:usage_ping_enabled?).and_return(false)
+          end
+
+          it 'returns false regardless of usage_ping_generation_enabled value', :aggregate_failures do
+            setting.update!(usage_ping_generation_enabled: true)
+            expect(setting.usage_ping_generation_enabled?).to be(false)
+
+            setting.update!(usage_ping_generation_enabled: false)
+            expect(setting.usage_ping_generation_enabled?).to be(false)
+          end
+        end
+
+        context 'when usage_ping_enabled is true' do
+          before do
+            allow(setting).to receive(:usage_ping_enabled?).and_return(true)
+          end
+
+          it 'returns false when usage_ping_generation_enabled is false' do
+            setting.update!(usage_ping_generation_enabled: false)
+            expect(setting.usage_ping_generation_enabled?).to be(false)
+          end
+
+          it 'returns true when usage_ping_generation_enabled is true' do
+            setting.update!(usage_ping_generation_enabled: true)
+            expect(setting.usage_ping_generation_enabled?).to be(true)
+          end
+        end
+
+        context 'with usage_ping_enabled settings not being stubbed' do
+          context 'when usage ping is configured and enabled' do
+            before do
+              allow(Settings.gitlab).to receive(:usage_ping_enabled).and_return(true)
+              setting.update!(usage_ping_enabled: true)
+            end
+
+            it 'returns true when generation is enabled' do
+              setting.update!(usage_ping_generation_enabled: true)
+              expect(setting.usage_ping_generation_enabled?).to be(true)
+            end
+
+            it 'returns false when generation is disabled' do
+              setting.update!(usage_ping_generation_enabled: false)
+              expect(setting.usage_ping_generation_enabled?).to be(false)
+            end
+          end
+
+          context 'when usage ping is disabled in settings' do
+            before do
+              allow(Settings.gitlab).to receive(:usage_ping_enabled).and_return(false)
+            end
+
+            it 'returns false even when generation is enabled' do
+              setting.update!(usage_ping_generation_enabled: true)
+              expect(setting.usage_ping_generation_enabled?).to be(false)
+            end
+          end
+
+          context 'when usage ping is disabled in database' do
+            before do
+              allow(Settings.gitlab).to receive(:usage_ping_enabled).and_return(true)
+              setting.update!(usage_ping_enabled: false)
+            end
+
+            it 'returns false even when generation is enabled' do
+              setting.update!(usage_ping_generation_enabled: true)
+              # First verify that usage_ping_enabled? returns a falsy value (could be false or 0)
+              expect(setting.usage_ping_enabled?).to be_in([false, 0])
+              # Then verify that generation_enabled? also returns false
+              expect(setting.usage_ping_generation_enabled?).to be_falsy
+            end
+          end
+        end
       end
     end
 
