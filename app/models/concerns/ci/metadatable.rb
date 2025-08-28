@@ -33,7 +33,8 @@ module Ci
       def self.any_with_exposed_artifacts?
         found_exposed_artifacts = false
 
-        includes(:job_definition).each_batch do |batch|
+        # TODO: Remove :project preload when FF `ci_use_job_artifacts_table_for_exposed_artifacts` is removed
+        includes(:project, :job_definition).each_batch do |batch|
           # We only load what we need for `has_exposed_artifacts?`
           records = batch.select(:id, :partition_id, :project_id, :options).to_a
 
@@ -80,7 +81,6 @@ module Ci
         self.update!(options: nil, yaml_variables: nil)
         self.needs.all.delete_all
         self.metadata&.destroy
-        self.job_definition_instance&.destroy
         yield if block_given?
       end
     end
@@ -117,16 +117,12 @@ module Ci
       ensure_metadata.id_tokens = value
     end
 
+    # TODO: Update this logic when column `p_ci_builds.debug_trace_enabled` is added.
+    # See https://gitlab.com/gitlab-org/gitlab/-/merge_requests/194954#note_2574776849.
     def debug_trace_enabled?
-      return debug_trace_enabled if read_from_new_destination? && !debug_trace_enabled.nil?
       return true if degenerated?
 
-      !!metadata&.debug_trace_enabled?
-    end
-
-    def enable_debug_trace!
-      update!(debug_trace_enabled: true)
-      ensure_metadata.enable_debug_trace! if can_write_metadata?
+      metadata&.debug_trace_enabled?
     end
 
     def timeout_value
@@ -136,19 +132,20 @@ module Ci
     end
 
     def artifacts_exposed_as
-      job_artifacts_metadata&.exposed_as || options.dig(:artifacts, :expose_as)
+      if Feature.enabled?(:ci_use_job_artifacts_table_for_exposed_artifacts, project)
+        job_artifacts_metadata&.exposed_as || options.dig(:artifacts, :expose_as)
+      else
+        options.dig(:artifacts, :expose_as)
+      end
     end
 
     def artifacts_exposed_paths
-      job_artifacts_metadata&.exposed_paths || options.dig(:artifacts, :paths)
+      if Feature.enabled?(:ci_use_job_artifacts_table_for_exposed_artifacts, project)
+        job_artifacts_metadata&.exposed_paths || options.dig(:artifacts, :paths)
+      else
+        options.dig(:artifacts, :paths)
+      end
     end
-
-    def downstream_errors
-      return options[:downstream_errors] if ::Feature.disabled?(:ci_new_downstream_errors_location, project)
-
-      error_job_messages.map(&:content).presence || options[:downstream_errors]
-    end
-    strong_memoize_attr :downstream_errors
 
     private
 
@@ -168,11 +165,6 @@ module Ci
       Feature.enabled?(:read_from_new_ci_destinations, project)
     end
     strong_memoize_attr :read_from_new_destination?
-
-    def can_write_metadata?
-      Feature.disabled?(:stop_writing_builds_metadata, project)
-    end
-    strong_memoize_attr :can_write_metadata?
   end
 end
 

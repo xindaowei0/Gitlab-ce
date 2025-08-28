@@ -1,6 +1,6 @@
 ---
-stage: AI-powered
-group: AI Framework
+stage: Developer Experience
+group: API
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Connect AI tools to your GitLab instance with the official GitLab MCP server.
 title: GitLab MCP server
@@ -8,7 +8,7 @@ title: GitLab MCP server
 
 {{< details >}}
 
-- Tier: Premium, Ultimate
+- Tier: Free, Premium, Ultimate
 - Offering: GitLab.com, GitLab Self-Managed
 - Status: Experiment
 
@@ -192,21 +192,6 @@ Retrieves the jobs for a specific CI/CD pipeline.
 
 ```plaintext
 Show me all jobs in pipeline 12345 for project gitlab-org/gitlab
-```
-
-### `get_merge_request_pipelines_service`
-
-Retrieves the pipelines for a specific merge request.
-
-**Parameters**:
-
-- `project_id` (required): The ID or URL-encoded path of the project
-- `merge_request_iid` (required): The internal ID of the merge request
-
-**Example usage in AI tool**:
-
-```plaintext
-Show me all pipelines for merge request 42 in project gitlab-org/gitlab
 ```
 
 ## Feedback

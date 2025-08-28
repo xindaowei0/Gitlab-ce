@@ -10,7 +10,7 @@ import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
 import ClipboardButton from '~/vue_shared/components/clipboard_button.vue';
 import SignatureBadge from '~/commit/components/signature_badge.vue';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import pipelineStatusUpdatedSubscription from '../subscriptions/pipeline_status_updated.subscription.graphql';
+import pipelineCiStatusUpdatedSubscription from '~/graphql_shared/subscriptions/pipeline_ci_status_updated.subscription.graphql';
 import getRefMixin from '../mixins/get_ref';
 import { getRefType } from '../utils/ref_type';
 import projectPathQuery from '../queries/project_path.query.graphql';
@@ -62,24 +62,13 @@ export default {
         };
       },
       result() {
-        // Pipeline ID has possiblity of changing every 30 seconds
-        const currentPipelineId = this.commit?.pipeline?.id;
-
-        // if current pipeline ID has changed due to polling we need to resubscribe
-        if (this.subscribedPipelineId && this.subscribedPipelineId !== currentPipelineId) {
-          this.isSubscribed = false;
-        }
-
         // we use a manual subscribeToMore call due to issues with
         // the skip hook not working correctly for the subscription
-        if (currentPipelineId && !this.isSubscribed) {
-          this.isSubscribed = true;
-          this.subscribedPipelineId = currentPipelineId;
-
+        if (this.commit?.pipeline?.id) {
           this.$apollo.queries.commit.subscribeToMore({
-            document: pipelineStatusUpdatedSubscription,
+            document: pipelineCiStatusUpdatedSubscription,
             variables: {
-              pipelineId: currentPipelineId,
+              pipelineId: this.commit.pipeline.id,
             },
             updateQuery(
               previousData,
@@ -135,8 +124,6 @@ export default {
     return {
       projectPath: '',
       commit: null,
-      isSubscribed: false,
-      subscribedPipelineId: null,
     };
   },
   computed: {
