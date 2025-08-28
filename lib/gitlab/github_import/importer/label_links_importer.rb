@@ -27,22 +27,26 @@ module Gitlab
 
           return if target_id.blank?
 
+          skip_invalid_records = Feature.enabled?(:validate_label_link_parent_presence_on_import, :instance)
+
           issue.label_names.each do |label_name|
             # Although unlikely it's technically possible for an issue to be
             # given a label that was created and assigned after we imported all
             # the project's labels.
             next unless (label_id = label_finder.id_for(label_name))
 
-            items << LabelLink.new(
+            label_link = LabelLink.new(
               label_id: label_id,
               target_id: target_id,
               target_type: issue.issuable_type,
               created_at: time,
               updated_at: time
             )
+
+            items << label_link if !skip_invalid_records || label_link.valid?
           end
 
-          LabelLink.bulk_insert!(items)
+          LabelLink.bulk_insert!(items, validate: !skip_invalid_records)
         end
 
         def find_target_id
