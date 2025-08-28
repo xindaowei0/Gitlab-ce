@@ -877,7 +877,9 @@ Example response:
     "content_type": "application/xml",
     "upstream_etag": "\"686897696a7c876b7e\"",
     "created_at": "2024-05-30T12:28:27.855Z",
-    "updated_at": "2024-05-30T12:28:27.855Z"
+    "updated_at": "2024-05-30T12:28:27.855Z",
+    "downloads_count": 6,
+    "downloaded_at": "2024-06-05T14:58:32.855Z"
   }
 ]
 ```
