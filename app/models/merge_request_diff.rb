@@ -592,7 +592,7 @@ class MergeRequestDiff < ApplicationRecord
       end
     else
       strong_memoize(:modified_paths) do
-        merge_request_diff_files.pluck(:new_path, :old_path).flatten.uniq
+        merge_request_diff_files.pluck(:new_path, :old_path).flatten.compact.uniq
       end
     end
   end
