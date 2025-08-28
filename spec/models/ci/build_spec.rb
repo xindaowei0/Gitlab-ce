@@ -21,14 +21,13 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
     )
   end
 
-  let_it_be(:build, refind: true) { create(:ci_build, pipeline: pipeline, yaml_variables: []) }
+  let_it_be(:build, refind: true) { create(:ci_build, pipeline: pipeline) }
 
   let(:allow_runner_registration_token) { false }
   let_it_be(:public_project) { create(:project, :public) }
 
   before do
     stub_application_setting(allow_runner_registration_token: allow_runner_registration_token)
-    stub_feature_flags(ci_validate_config_options: false)
   end
 
   it { is_expected.to belong_to(:runner) }
@@ -43,7 +42,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       .inverse_of(:build)
   end
 
-  it { is_expected.to have_many(:inputs).with_foreign_key(:job_id) }
   it { is_expected.to have_many(:job_variables).with_foreign_key(:job_id) }
   it { is_expected.to have_many(:report_results).with_foreign_key(:build_id) }
   it { is_expected.to have_many(:pages_deployments).with_foreign_key(:ci_build_id) }
@@ -80,13 +78,11 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
   describe 'partition query' do
     subject { build.reload }
 
-    it_behaves_like 'including partition key for relation', :inputs
     it_behaves_like 'including partition key for relation', :trace_chunks
     it_behaves_like 'including partition key for relation', :build_source
     it_behaves_like 'including partition key for relation', :job_artifacts
     it_behaves_like 'including partition key for relation', :job_annotations
     it_behaves_like 'including partition key for relation', :runner_manager_build
-
     Ci::JobArtifact.file_types.each_key do |key|
       it_behaves_like 'including partition key for relation', :"job_artifacts_#{key}"
     end
@@ -402,6 +398,36 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
     context 'when build is still running' do
       let!(:build) { create(:ci_build, :running, pipeline: pipeline) }
+
+      it 'returns an empty array' do
+        is_expected.to be_empty
+      end
+    end
+  end
+
+  describe '.with_exposed_artifacts' do
+    subject { described_class.with_exposed_artifacts }
+
+    let_it_be(:job1) { create(:ci_build, pipeline: pipeline) }
+    let_it_be(:job3) { create(:ci_build, pipeline: pipeline) }
+
+    let!(:job2) { create(:ci_build, options: options, pipeline: pipeline) }
+
+    context 'when some jobs have exposed artifacts and some not' do
+      let(:options) { { artifacts: { expose_as: 'test', paths: ['test'] } } }
+
+      before_all do
+        job1.ensure_metadata.update!(has_exposed_artifacts: nil)
+        job3.ensure_metadata.update!(has_exposed_artifacts: false)
+      end
+
+      it 'selects only the jobs with exposed artifacts' do
+        is_expected.to eq([job2])
+      end
+    end
+
+    context 'when job does not expose artifacts' do
+      let(:options) { nil }
 
       it 'returns an empty array' do
         is_expected.to be_empty
@@ -1144,12 +1170,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       let(:build) { create(:ci_build, :with_developer_access_artifacts, pipeline: pipeline) }
 
       it { is_expected.to eq(:private) }
-    end
-
-    context 'artifacts with maintainer access level' do
-      let(:build) { create(:ci_build, :with_maintainer_access_artifacts, pipeline: pipeline) }
-
-      it { is_expected.to eq(:maintainer) }
     end
 
     context 'non public artifacts via access as none' do
@@ -2209,6 +2229,14 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
     it 'does not persist data in build' do
       expect(build.read_attribute(:options)).to be_nil
     end
+
+    context 'when options include artifacts:expose_as' do
+      let(:build) { create(:ci_build, options: { artifacts: { expose_as: 'test' } }, pipeline: pipeline) }
+
+      it 'saves the presence of expose_as into build metadata' do
+        expect(build.metadata).to have_exposed_artifacts
+      end
+    end
   end
 
   describe '#other_scheduled_actions' do
@@ -2551,7 +2579,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
           { key: 'CI_PROJECT_NAME', value: project.path, public: true, masked: false },
           { key: 'CI_PROJECT_TITLE', value: project.title, public: true, masked: false },
           { key: 'CI_PROJECT_DESCRIPTION', value: project.description, public: true, masked: false },
-          { key: 'CI_PROJECT_TOPICS', value: project.topic_list.first(20).join(',').downcase, public: true, masked: false },
           { key: 'CI_PROJECT_PATH', value: project.full_path, public: true, masked: false },
           { key: 'CI_PROJECT_PATH_SLUG', value: project.full_path_slug, public: true, masked: false },
           { key: 'CI_PROJECT_NAMESPACE', value: project.namespace.full_path, public: true, masked: false },
@@ -2603,6 +2630,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
         allow(Gitlab::Ci::Jwt).to receive(:for_build).and_return('ci.job.jwt')
         allow(Gitlab::Ci::JwtV2).to receive(:for_build).and_return('ci.job.jwtv2')
         allow(build).to receive(:token).and_return('my-token')
+        build.yaml_variables = []
       end
 
       it { is_expected.to be_instance_of(Gitlab::Ci::Variables::Collection) }
@@ -2675,9 +2703,9 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
           end
 
           before do
-            environment = create(:environment, project: build.project, name: 'staging')
+            create(:environment, project: build.project, name: 'staging')
 
-            allow(build).to receive(:yaml_variables) { [{ key: 'YAML_VARIABLE', value: 'var', public: true }] }
+            build.yaml_variables = [{ key: 'YAML_VARIABLE', value: 'var', public: true }]
             build.environment = 'staging'
 
             insert_expected_predefined_variables(
@@ -2692,7 +2720,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
             insert_expected_predefined_variables(
               [
                 { key: 'YAML_VARIABLE', value: 'staging', public: true, masked: false },
-                { key: 'CI_ENVIRONMENT_ID', value: environment.id, public: true, masked: false },
                 { key: 'CI_ENVIRONMENT_SLUG', value: 'start', public: true, masked: false },
                 { key: 'CI_ENVIRONMENT_URL', value: 'https://gitlab.com', public: true, masked: false }
               ],
@@ -2718,11 +2745,17 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
             context 'when options is set' do
               before do
-                allow(build).to receive(:options).and_return(options)
+                build.update!(options: options)
               end
 
               context 'when options is empty' do
                 let(:options) { {} }
+
+                it_behaves_like 'defaults value'
+              end
+
+              context 'when options is nil' do
+                let(:options) { nil }
 
                 it_behaves_like 'defaults value'
               end
@@ -2801,7 +2834,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
     context 'when build has an environment' do
       let(:expected_environment_variables) do
         [
-          { key: 'CI_ENVIRONMENT_ID', value: build.persisted_environment.id.to_s, public: true, masked: false },
           { key: 'CI_ENVIRONMENT_NAME', value: 'production', public: true, masked: false },
           { key: 'CI_ENVIRONMENT_ACTION', value: 'start', public: true, masked: false },
           { key: 'CI_ENVIRONMENT_TIER', value: 'production', public: true, masked: false },
@@ -2809,19 +2841,15 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
         ]
       end
 
-      let(:build) do
-        build_attrs = { ref: pipeline.ref, pipeline: pipeline, options: try(:options) }.compact
-        create(:ci_build, :with_deployment, :deploy_to_production, **build_attrs)
-      end
+      let(:build) { create(:ci_build, :with_deployment, :deploy_to_production, ref: pipeline.ref, pipeline: pipeline) }
 
       shared_examples 'containing environment variables' do
         it { is_expected.to include(*expected_environment_variables) }
       end
 
       context 'when no URL was set' do
-        let(:options) { { environment: { url: nil } } }
-
         before do
+          build.update!(options: { environment: { url: nil } })
           build.persisted_environment.update!(external_url: nil)
           expected_environment_variables.delete_if { |var| var[:key] == 'CI_ENVIRONMENT_URL' }
         end
@@ -2836,10 +2864,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       end
 
       context 'when environment is created dynamically' do
-        let(:build) do
-          build_attrs = { ref: pipeline.ref, pipeline: pipeline, options: try(:options) }.compact
-          create(:ci_build, :with_deployment, :start_review_app, **build_attrs)
-        end
+        let(:build) { create(:ci_build, :with_deployment, :start_review_app, ref: pipeline.ref, pipeline: pipeline) }
 
         let(:expected_environment_variables) do
           [
@@ -2861,7 +2886,9 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
         end
 
         context 'when the URL was set from the job' do
-          let(:options) { { environment: { url: url } } }
+          before do
+            build.update!(options: { environment: { url: url } })
+          end
 
           it_behaves_like 'containing environment variables'
 
@@ -2879,9 +2906,8 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
         end
 
         context 'when the URL was not set from the job, but environment' do
-          let(:options) { { environment: { url: nil } } }
-
           before do
+            build.update!(options: { environment: { url: nil } })
             build.persisted_environment.update!(external_url: url)
           end
 
@@ -2890,7 +2916,9 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       end
 
       context 'when environment_tier is updated in options' do
-        let(:options) { { environment: { name: 'production', deployment_tier: 'development' } } }
+        before do
+          build.update!(options: { environment: { name: 'production', deployment_tier: 'development' } })
+        end
 
         it 'uses tier from options' do
           is_expected.to include({ key: 'CI_ENVIRONMENT_TIER', value: 'development', public: true, masked: false })
@@ -4360,8 +4388,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
     with_them do
       before do
         stub_pages_setting(enabled: enabled)
-        build.update!(name: name)
-        allow(build).to receive(:options).and_return({ pages: pages_config })
+        build.update!(name: name, options: { pages: pages_config })
         stub_feature_flags(customizable_pages_job_name: true)
       end
 
@@ -4911,7 +4938,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       let(:options) { { allow_failure_criteria: { exit_codes: [1] } } }
 
       before do
-        allow(build).to receive(:options).and_return(options)
+        build.update!(options: options)
       end
 
       context 'when runner provides given feature' do
@@ -4949,43 +4976,20 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
   describe '#read_metadata_attribute' do
     let(:build) { create(:ci_build, :degenerated, pipeline: pipeline) }
-    let(:build_options) { { key: 'build' } }
-    let(:job_definition_options) { { key: 'definition' } }
-    let(:metadata_options) { { key: 'metadata' } }
-    let(:default_options) { { key: 'default' } }
+    let(:build_options) { { key: "build" } }
+    let(:metadata_options) { { key: "metadata" } }
+    let(:default_options) { { key: "default" } }
 
-    subject { build.send(:read_metadata_attribute, :options, :config_options, :options, default_options) }
+    subject { build.send(:read_metadata_attribute, :options, :config_options, default_options) }
 
-    context 'when all destination options are set' do
+    context 'when build and metadata options is set' do
       before do
         build.write_attribute(:options, build_options)
         build.ensure_metadata.write_attribute(:config_options, metadata_options)
-        build.build_job_definition.write_attribute(:config, { options: job_definition_options })
       end
 
       it 'prefers build options' do
         is_expected.to eq(build_options)
-      end
-    end
-
-    context 'when only job definition and metadata options are set' do
-      before do
-        build.ensure_metadata.write_attribute(:config_options, metadata_options)
-        build.build_job_definition.write_attribute(:config, { options: job_definition_options })
-      end
-
-      it 'returns job definition options' do
-        is_expected.to eq(job_definition_options)
-      end
-
-      context 'when FF `read_from_new_ci_destinations` is disabled' do
-        before do
-          stub_feature_flags(read_from_new_ci_destinations: false)
-        end
-
-        it 'returns metadata options' do
-          is_expected.to eq(metadata_options)
-        end
       end
     end
 
@@ -5008,13 +5012,16 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
   end
 
   describe '#write_metadata_attribute' do
+    let(:build) { create(:ci_build, :degenerated, pipeline: pipeline) }
     let(:options) { { key: "new options" } }
     let(:existing_options) { { key: "existing options" } }
 
     subject { build.send(:write_metadata_attribute, :options, :config_options, options) }
 
     context 'when data in build is already set' do
-      let(:build) { create(:ci_build, pipeline: pipeline, options: existing_options) }
+      before do
+        build.write_attribute(:options, existing_options)
+      end
 
       it 'does set metadata options' do
         subject
@@ -5117,11 +5124,11 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
     context 'when threshold variable is defined' do
       before do
-        allow(build).to receive(:yaml_variables).and_return([
+        build.yaml_variables = [
           { key: 'SOME_VAR_1', value: 'SOME_VAL_1' },
           { key: 'DEGRADATION_THRESHOLD', value: '5' },
           { key: 'SOME_VAR_2', value: 'SOME_VAL_2' }
-        ])
+        ]
       end
 
       it { is_expected.to eq(5) }
@@ -5129,10 +5136,10 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
     context 'when threshold variable is not defined' do
       before do
-        allow(build).to receive(:yaml_variables).and_return([
+        build.yaml_variables = [
           { key: 'SOME_VAR_1', value: 'SOME_VAL_1' },
           { key: 'SOME_VAR_2', value: 'SOME_VAL_2' }
-        ])
+        ]
       end
 
       it { is_expected.to be_nil }
@@ -5161,16 +5168,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
   describe '#debug_mode?' do
     subject { build.debug_mode? }
-
-    it { is_expected.to eq(false) }
-
-    context 'when debug_trace_enabled? is true' do
-      before do
-        allow(build).to receive(:debug_trace_enabled?).and_return(true)
-      end
-
-      it { is_expected.to eq(true) }
-    end
 
     context 'when CI_DEBUG_TRACE=true is in variables' do
       ['true', 1, 'y'].each do |value|
@@ -5205,11 +5202,15 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
         end
 
         it 'when in yaml variables' do
-          allow(build).to receive(:yaml_variables).and_return([{ key: 'CI_DEBUG_TRACE', value: value.to_s }])
+          build.update!(yaml_variables: [{ key: :CI_DEBUG_TRACE, value: value.to_s }])
 
           is_expected.to eq true
         end
       end
+    end
+
+    context 'when CI_DEBUG_TRACE is not in variables' do
+      it { is_expected.to eq false }
     end
 
     context 'when CI_DEBUG_SERVICES=true is in variables' do
@@ -5245,18 +5246,61 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
         end
 
         it 'when in yaml variables' do
-          allow(build).to receive(:yaml_variables).and_return([{ key: 'CI_DEBUG_SERVICES', value: value.to_s }])
+          build.update!(yaml_variables: [{ key: :CI_DEBUG_SERVICES, value: value.to_s }])
 
           is_expected.to eq true
         end
       end
+    end
+
+    context 'when CI_DEBUG_SERVICES is not in variables' do
+      it { is_expected.to eq false }
+    end
+
+    context 'when metadata has debug_trace_enabled true' do
+      before do
+        build.metadata.update!(debug_trace_enabled: true)
+      end
+
+      it { is_expected.to eq true }
+    end
+
+    context 'when metadata has debug_trace_enabled false' do
+      before do
+        build.metadata.update!(debug_trace_enabled: false)
+      end
+
+      it { is_expected.to eq false }
+    end
+
+    context 'when metadata does not exist but job is not degenerated' do
+      before do
+        # Very old jobs populated this column instead of metadata
+        build.update_column(:options, { my_config: 'value' })
+        build.metadata.delete
+        build.reload
+      end
+
+      it { is_expected.to eq false }
+    end
+
+    context 'when job is degenerated' do
+      before do
+        build.degenerate!
+      end
+
+      it { is_expected.to eq true }
     end
   end
 
   describe '#drop_with_exit_code!' do
     let(:exit_code) { 1 }
     let(:options) { {} }
-    let(:build) { create(:ci_build, pipeline: pipeline, options: options) }
+
+    before do
+      build.options.merge!(options)
+      build.save!
+    end
 
     subject(:drop_with_exit_code) do
       build.drop_with_exit_code!(:unknown_failure, exit_code)
@@ -5369,7 +5413,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
     let(:options) { {} }
 
     before do
-      allow(build).to receive(:options).and_return(options)
+      build.options.merge!(options)
     end
 
     subject(:exit_codes_defined) do
@@ -5752,21 +5796,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
         new_build.save!
 
         expect(new_build.execution_config_id).to eq(build_execution_config.id)
-      end
-    end
-
-    context 'when the build has inputs' do
-      it 'clones job inputs' do
-        build = create(:ci_build, pipeline: pipeline)
-        create(:ci_job_input, job: build, name: 'test_input', value: { 'key' => 'value' }, project: project)
-
-        new_build = build.clone(current_user: user)
-
-        new_build.save!
-
-        expect(new_build.inputs.count).to eq(build.inputs.count)
-        expect(new_build.inputs.first.name).to eq('test_input')
-        expect(new_build.inputs.first.value).to eq({ 'key' => 'value' })
       end
     end
 

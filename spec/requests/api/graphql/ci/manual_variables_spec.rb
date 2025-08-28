@@ -96,15 +96,14 @@ RSpec.describe 'Query.project(fullPath).pipelines.jobs.manualVariables', feature
     expect(variables_data).to be_empty
   end
 
-  it 'does not fetch job variables for generic commit statuses or bridges' do
-    create(:generic_commit_status, pipeline: pipeline)
+  it 'does not fetch job variables for bridges' do
     create(:ci_bridge, :manual, pipeline: pipeline)
 
     post_graphql(query, current_user: user)
 
     variables_data = graphql_data.dig('project', 'pipelines', 'nodes').first
       .dig('jobs', 'nodes').flat_map { |job| job.dig('manualVariables', 'nodes') }
-    expect(variables_data).to eq([nil, nil])
+    expect(variables_data).to eq([nil])
   end
 
   it 'does not produce N+1 queries' do

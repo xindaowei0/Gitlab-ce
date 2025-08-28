@@ -26,10 +26,10 @@ Documentation is not typically required when a **backend feature** is added or c
 
 ## Pipelines and branch naming
 
-The CI/CD pipelines for the `gitlab` and `gitlab-runner` projects are configured to
+The [CI/CD pipelines for the `gitlab` and `gitlab-runner` projects](../pipelines/_index.md) are configured to
 run shorter, faster pipelines on merge requests that contain only documentation changes.
 
-If you submit documentation-only changes to `omnibus-gitlab`, `charts/gitlab`, or `gitlab-operator`,
+If you submit documentation-only changes to Omnibus, Charts, or Operator,
 to make the shorter pipeline run, you must follow these guidelines when naming your branch:
 
 | Branch name           | Valid example                |
@@ -38,25 +38,16 @@ to make the shorter pipeline run, you must follow these guidelines when naming y
 | Starting with `docs-` | `docs-update-api-issues`     |
 | Ending in `-docs`     | `123-update-api-issues-docs` |
 
-Changes to these files in the `gitlab` project automatically trigger a long pipeline
+Additionally, changes to these files in the `gitlab` project automatically trigger a long pipeline
 because some code tests use these files as examples:
 
 - `doc/_index.md`
 - `doc/api/settings.md`
 
 When you edit these pages, the long pipeline appears the same as in a code MR,
-but you do not need any additional approvals. For more information on long pipelines,
-see [pipelines for the GitLab project](../pipelines/_index.md).
-
-If the `pre-merge-checks` job fails with messages about `tier-3` pipelines or predictive pipelines,
-follow these steps:
-
-1. Add the `~"pipeline::tier-3"` and `~"pipeline:mr-approved"` labels to the MR.
-1. Run a new pipeline.
-1. Set the MR to auto-merge while the pipeline is running.
-
-To avoid running long pipelines while working on an MR, you can push a commit without triggering a pipeline. For more information, see
-[skip a pipeline](../../ci/pipelines/_index.md#skip-a-pipeline).
+but you do not need any additional approvals. If the `pre-merge-checks` job fails on merge with a
+`Expected latest pipeline (link) to be a tier-3 pipeline!` message, add the `~"pipeline::tier-3"`
+label to the MR and run a new pipeline.
 
 ## Moving content
 

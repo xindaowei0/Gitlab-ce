@@ -6,7 +6,6 @@ import { logError } from '~/lib/logger';
 import { captureException } from '~/sentry/sentry_browser_wrapper';
 import BlobContent from '~/blob/components/blob_content.vue';
 import BlobHeader from 'ee_else_ce/blob/components/blob_header.vue';
-import BlameHeader from '~/blob/components/blame_header.vue';
 import { SIMPLE_BLOB_VIEWER, RICH_BLOB_VIEWER } from '~/blob/components/constants';
 import { createAlert } from '~/alert';
 import axios from '~/lib/utils/axios_utils';
@@ -38,7 +37,6 @@ const trackingMixin = InternalEvents.mixin();
 export default {
   components: {
     BlobHeader,
-    BlameHeader,
     BlobContent,
     GlLoadingIcon,
     GlButton,
@@ -265,9 +263,6 @@ export default {
         this.blobInfo.simpleViewer?.fileType === EMPTY_FILE
       );
     },
-    showBlameHeader() {
-      return this.glFeatures.inlineBlame && !this.isBinaryFileType && this.showBlame;
-    },
   },
   watch: {
     // Watch the URL 'plain' query value to know if the viewer needs changing.
@@ -277,11 +272,6 @@ export default {
         const useSimpleViewer = plainValue === '1' || !this.hasRichViewer;
         this.switchViewer(useSimpleViewer ? SIMPLE_BLOB_VIEWER : RICH_BLOB_VIEWER);
       },
-    },
-    $route({ query }) {
-      if (!this.glFeatures.inlineBlame) return;
-      if (query?.blame === '1') this.setShowBlame(true);
-      else this.setShowBlame(false); // Always hide blame panel by default
     },
   },
   methods: {
@@ -344,7 +334,6 @@ export default {
       }
     },
     handleViewerChanged(newViewer) {
-      this.setShowBlame(false);
       this.switchViewer(newViewer);
       const plain = newViewer === SIMPLE_BLOB_VIEWER ? '1' : '0';
       if (this.$route?.query?.plain === plain) return;
@@ -381,16 +370,13 @@ export default {
       if (this.$route?.query?.plain === '0') {
         // If the user is not viewing plain code and clicks the blame button, we always want to show blame info
         // For instance, when viewing the rendered version of a Markdown file
-        this.setShowBlame(true);
+        this.showBlame = true;
       } else {
-        this.setShowBlame(!this.showBlame);
+        this.showBlame = !this.showBlame;
       }
-    },
-    setShowBlame(showBlame) {
-      this.showBlame = showBlame;
-      const blame = showBlame === true ? '1' : '0';
-      const routerBlameState = this.$route?.query?.blame;
-      if (routerBlameState === blame || (!showBlame && !routerBlameState)) return; // If blame state is the same as requested, ignore
+
+      const blame = this.showBlame === true ? '1' : '0';
+      if (this.$route?.query?.blame === blame) return;
       this.$router.push({ path: this.$route.path, query: { ...this.$route.query, blame } });
     },
   },
@@ -423,7 +409,6 @@ export default {
         @error="displayError"
         @blame="handleToggleBlame"
       />
-      <blame-header v-if="showBlameHeader" />
       <blob-content
         v-if="!blobViewer"
         class="js-syntax-highlight"

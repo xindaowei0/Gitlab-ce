@@ -52,10 +52,6 @@ module Ci
       @subject.artifacts_no_access?
     end
 
-    condition(:artifacts_maintainer_only, scope: :subject) do
-      @subject.needs_maintainer_role_for_artifact_access?
-    end
-
     condition(:terminal, scope: :subject) do
       @subject.has_terminal?
     end
@@ -83,10 +79,6 @@ module Ci
     rule { public_project & project_developer }.enable :read_manual_variables
     rule { ~public_project & guest }.enable :read_manual_variables
 
-    condition(:project_maintainer) do
-      can?(:maintainer_access, @subject.project)
-    end
-
     # Use admin_ci_minutes for detailed quota and usage reporting
     # this is limited to total usage and total quota for a builds namespace
     rule { can_read_project_build }.policy do
@@ -99,20 +91,27 @@ module Ci
     # Authorizing the user to access to protected entities.
     # There is a "jailbreak" mode to exceptionally bypass the authorization,
     # however, you should NEVER allow it, rather suspect it's a wrong feature/product design.
+    rule { ~can?(:jailbreak) & (archived | (protected_ref & ~admin)) }.policy do
+      prevent :update_commit_status
+    end
+
     rule { ~can?(:jailbreak) & (archived | protected_ref) }.policy do
-      ProjectPolicy::UPDATE_JOB_PERMISSIONS.each { |perm| prevent(perm) }
-      ProjectPolicy::CLEANUP_JOB_PERMISSIONS.each { |perm| prevent(perm) }
+      prevent :cancel_build
+      prevent :update_build
+      prevent :erase_build
     end
 
     rule { can?(:admin_build) | (can?(:update_build) & owner_of_job & unprotected_ref) }.enable :erase_build
 
     rule { can?(:public_access) & branch_allows_collaboration }.policy do
       enable :cancel_build
-
-      ProjectPolicy::UPDATE_JOB_PERMISSIONS.each { |perm| enable(perm) }
+      enable :update_build
+      enable :update_commit_status
     end
 
     rule { can?(:update_build) & terminal & owner_of_job }.enable :create_build_terminal
+
+    rule { can?(:update_build) }.enable :play_job
 
     rule { is_web_ide_terminal & can?(:create_web_ide_terminal) & (admin | owner_of_job) }.policy do
       enable :read_web_ide_terminal
@@ -134,7 +133,6 @@ module Ci
 
     rule { can_read_project_build & ~artifacts_none }.enable :read_job_artifacts
     rule { ~artifacts_public & ~project_developer }.prevent :read_job_artifacts
-    rule { artifacts_maintainer_only & ~project_maintainer }.prevent :read_job_artifacts
   end
 end
 
