@@ -197,7 +197,7 @@ export default {
 </script>
 
 <template>
-  <div>
+  <div class="super-sidebar-wrapper gl-w-0 xl:gl-w-auto">
     <div ref="overlay" class="super-sidebar-overlay" @click="collapseSidebar"></div>
     <gl-button
       v-if="sidebarData.is_logged_in"
