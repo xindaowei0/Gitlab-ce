@@ -2,25 +2,22 @@
 import { GlLoadingIcon } from '@gitlab/ui';
 import { __, s__ } from '~/locale';
 import { createAlert } from '~/alert';
-import { archiveProject, restoreProject, unarchiveProject } from '~/rest_api';
+import { restoreProject } from '~/rest_api';
 import ListActions from '~/vue_shared/components/list_actions/list_actions.vue';
 import {
-  ACTION_ARCHIVE,
-  ACTION_DELETE,
   ACTION_EDIT,
   ACTION_RESTORE,
-  ACTION_UNARCHIVE,
+  ACTION_DELETE,
 } from '~/vue_shared/components/list_actions/constants';
-import {
-  renderArchiveSuccessToast,
-  renderRestoreSuccessToast,
-  renderUnarchiveSuccessToast,
-} from './utils';
+import { renderRestoreSuccessToast } from './utils';
 
 export default {
   name: 'ProjectListItemActions',
   i18n: {
     project: __('Project'),
+    restoreErrorMessage: s__(
+      'Projects|An error occurred restoring the project. Please refresh the page to try again.',
+    ),
   },
   components: {
     GlLoadingIcon,
@@ -43,32 +40,8 @@ export default {
         [ACTION_EDIT]: {
           href: this.project.editPath,
         },
-        [ACTION_ARCHIVE]: {
-          action: () =>
-            this.onActionWithLoading({
-              action: this.archive,
-              errorMessage: s__(
-                'Projects|An error occurred archiving the project. Please refresh the page to try again.',
-              ),
-            }),
-        },
-        [ACTION_UNARCHIVE]: {
-          action: () =>
-            this.onActionWithLoading({
-              action: this.unarchive,
-              errorMessage: s__(
-                'Projects|An error occurred unarchiving the project. Please refresh the page to try again.',
-              ),
-            }),
-        },
         [ACTION_RESTORE]: {
-          action: () =>
-            this.onActionWithLoading({
-              action: this.restore,
-              errorMessage: s__(
-                'Projects|An error occurred restoring the project. Please refresh the page to try again.',
-              ),
-            }),
+          action: this.onActionRestore,
         },
         [ACTION_DELETE]: {
           action: this.onActionDelete,
@@ -77,28 +50,15 @@ export default {
     },
   },
   methods: {
-    async archive() {
-      await archiveProject(this.project.id);
-      this.$emit('refetch');
-      renderArchiveSuccessToast(this.project);
-    },
-    async unarchive() {
-      await unarchiveProject(this.project.id);
-      this.$emit('refetch');
-      renderUnarchiveSuccessToast(this.project);
-    },
-    async restore() {
-      await restoreProject(this.project.id);
-      this.$emit('refetch');
-      renderRestoreSuccessToast(this.project);
-    },
-    async onActionWithLoading({ action, errorMessage }) {
+    async onActionRestore() {
       this.actionsLoading = true;
 
       try {
-        await action();
+        await restoreProject(this.project.id);
+        this.$emit('refetch');
+        renderRestoreSuccessToast(this.project, this.$options.i18n.project);
       } catch (error) {
-        createAlert({ message: errorMessage, error, captureError: true });
+        createAlert({ message: this.$options.i18n.restoreErrorMessage, error, captureError: true });
       } finally {
         this.actionsLoading = false;
       }
@@ -112,10 +72,5 @@ export default {
 
 <template>
   <gl-loading-icon v-if="actionsLoading" size="sm" class="gl-px-3" />
-  <list-actions
-    v-else
-    data-testid="groups-projects-more-actions-dropdown"
-    :actions="actions"
-    :available-actions="project.availableActions"
-  />
+  <list-actions v-else :actions="actions" :available-actions="project.availableActions" />
 </template>

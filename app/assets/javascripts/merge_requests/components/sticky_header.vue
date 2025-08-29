@@ -7,6 +7,8 @@ import {
   GlIcon,
   GlTooltipDirective,
 } from '@gitlab/ui';
+// eslint-disable-next-line no-restricted-imports
+import { mapGetters as mapVuexGetters, mapState as mapVuexState } from 'vuex';
 import { mapState } from 'pinia';
 import { __ } from '~/locale';
 import SafeHtml from '~/vue_shared/directives/safe_html';
@@ -26,7 +28,6 @@ import ClipboardButton from '~/vue_shared/components/clipboard_button.vue';
 import SubmitReviewButton from '~/batch_comments/components/submit_review_button.vue';
 import { badgeState } from '~/merge_requests/badge_state';
 import { useMrNotes } from '~/mr_notes/store/legacy_mr_notes';
-import { useNotes } from '~/notes/store/legacy_notes';
 import titleSubscription from '../queries/title.subscription.graphql';
 
 export default {
@@ -105,11 +106,10 @@ export default {
     };
   },
   computed: {
-    ...mapState(useNotes, [
-      'getNoteableData',
-      'discussionTabCounter',
-      'doneFetchingBatchDiscussions',
-    ]),
+    ...mapVuexGetters(['getNoteableData', 'discussionTabCounter']),
+    ...mapVuexState({
+      doneFetchingBatchDiscussions: (state) => state.notes.doneFetchingBatchDiscussions,
+    }),
     ...mapState(useMrNotes, ['activeTab']),
     badgeState() {
       return badgeState;
@@ -169,7 +169,7 @@ export default {
 
 <template>
   <gl-intersection-observer
-    class="merge-request-sticky-header-wrapper gl-relative -gl-top-5"
+    class="gl-relative -gl-top-5"
     @appear="setStickyHeaderVisible(false)"
     @disappear="setStickyHeaderVisible(true)"
   >
@@ -257,7 +257,7 @@ export default {
             >
               <gl-link :href="tab[2]" :data-action="tab[0]" class="!gl-py-4" @click="visitTab">
                 {{ tab[1] }}
-                <gl-badge variant="neutral">
+                <gl-badge variant="muted">
                   <template v-if="index === 0 && discussionCounter !== 0">
                     {{ discussionCounter }}
                   </template>

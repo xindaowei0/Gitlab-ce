@@ -17,7 +17,8 @@ module Resolvers
         return Snippet.none if project.nil?
 
         unless project.feature_available?(:snippets, current_user)
-          raise_resource_not_available_error! 'Snippets are not enabled for this Project'
+          raise Gitlab::Graphql::Errors::ResourceNotAvailable,
+            'Snippets are not enabled for this Project'
         end
 
         super

@@ -155,7 +155,7 @@ module Emails
         issue_email_participant = @issue.issue_email_participants.find_by_email(@issue.external_author)
       end
 
-      @sent_notification = SentNotification.record(@issue, @support_bot.id, {
+      @sent_notification = SentNotification.record(@issue, @support_bot.id, reply_key, {
         issue_email_participant: issue_email_participant
       })
     end
@@ -190,6 +190,8 @@ module Emails
     end
 
     def inject_service_desk_custom_email_reply_address
+      return unless Feature.enabled?(:service_desk_custom_email_reply, @project)
+
       reply_address = Gitlab::Email::ServiceDesk::CustomEmail.reply_address(@issue, reply_key)
       headers['Reply-To'] = Mail::Address.new(reply_address).tap do |address|
         address.display_name = reply_display_name(@issue)
