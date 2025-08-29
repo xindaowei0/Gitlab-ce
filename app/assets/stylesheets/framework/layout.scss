@@ -35,15 +35,6 @@ html {
   padding-top: 0;
 }
 
-/* Hide all .paneled-view elements when the last .paneled-view contains .fullscreen */
-.panels-container:has(~ .paneled-view .fullscreen) {
-  display: none;
-}
-
-.paneled-view:has(.fullscreen) {
-  flex-grow: 1;
-}
-
 .container {
   padding-top: 0;
   z-index: 5;
@@ -160,16 +151,6 @@ html {
     padding-left: 0;
     padding-right: 0;
   }
-}
-
-.paneled-view.contextual-panel {
-  position: absolute !important;
-  overflow-y: auto;
-  @apply gl-flex-1 gl-rounded-lg gl-bg-default empty:gl-hidden;
-  @apply gl-@container/panel @xl/content-panels:gl-w-1/2 gl-z-[252] gl-shadow-lg @xl/content-panels:gl-shadow-none gl-w-8/10 gl-right-0;
-  @apply @xl/content-panels:gl-relative #{!important};
-  height: calc(100vh - calc(var(--header-height) + calc(var(--system-header-height) + var(--performance-bar-height) + 0.5rem)));
-  clip-path: inset(0 0 0 -15px round 1rem);
 }
 
 

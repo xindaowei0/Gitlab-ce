@@ -4,6 +4,10 @@ module SidebarsHelper
   include MergeRequestsHelper
   include Nav::NewDropdownHelper
 
+  def sidebar_tracking_attributes_by_object(object)
+    sidebar_attributes_for_object(object).fetch(:tracking_attrs, {})
+  end
+
   def scope_avatar_classes(object)
     %w[avatar-container rect-avatar s32].tap do |klasses|
       klass = sidebar_attributes_for_object(object).fetch(:scope_avatar_class, nil)
@@ -38,7 +42,7 @@ module SidebarsHelper
     super_sidebar_logged_in_context(user, group: group, project: project, panel: panel, panel_type: panel_type)
   end
 
-  def super_sidebar_shared_context(panel:, panel_type:)
+  def super_sidebar_logged_out_context(panel:, panel_type:)
     super_sidebar_instance_version_data.merge(super_sidebar_whats_new_data).merge({
       is_logged_in: false,
       compare_plans_url: compare_plans_url,
@@ -56,21 +60,8 @@ module SidebarsHelper
     })
   end
 
-  def super_sidebar_logged_out_context(panel:, panel_type:)
-    sidebar_context = super_sidebar_shared_context(panel: panel, panel_type: panel_type)
-
-    return sidebar_context unless Users::ProjectStudio.new(current_user).enabled?
-
-    sidebar_context.merge({
-      sign_in_visible: header_link?(:sign_in).to_s,
-      allow_signup: allow_signup?.to_s,
-      new_user_registration_path: new_user_registration_path,
-      sign_in_path: new_session_path(:user, redirect_to_referer: 'yes')
-    })
-  end
-
   def super_sidebar_logged_in_context(user, group:, project:, panel:, panel_type:)
-    super_sidebar_shared_context(panel: panel, panel_type: panel_type).merge({
+    super_sidebar_logged_out_context(panel: panel, panel_type: panel_type).merge({
       is_logged_in: true,
       is_admin: user.can_admin_all_resources?,
       name: user.name,

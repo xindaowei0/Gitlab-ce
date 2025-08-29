@@ -566,7 +566,6 @@ class Project < ApplicationRecord
     delegate :restrict_user_defined_variables, :restrict_user_defined_variables=
     delegate :runner_token_expiration_interval, :runner_token_expiration_interval=, :runner_token_expiration_interval_human_readable, :runner_token_expiration_interval_human_readable=
     delegate :job_token_scope_enabled, :job_token_scope_enabled=, prefix: :ci_outbound
-    delegate :resource_group_default_process_mode, :resource_group_default_process_mode=
 
     with_options prefix: :ci do
       delegate :pipeline_variables_minimum_override_role, :pipeline_variables_minimum_override_role=
@@ -2050,12 +2049,7 @@ class Project < ApplicationRecord
 
   # rubocop: disable CodeReuse/ServiceClass
   def create_labels
-    label_scope = Label.templates
-    if Feature.enabled?(:template_labels_scoped_by_org, :instance)
-      label_scope = label_scope.for_organization(organization)
-    end
-
-    label_scope.each do |label|
+    Label.templates.each do |label|
       # slice on column_names to ensure an added DB column will not break a mixed deployment
       params = label.attributes
                     .slice(*Label.column_names)
@@ -3484,6 +3478,11 @@ class Project < ApplicationRecord
 
   def work_items_project_issues_list_feature_flag_enabled?
     group&.work_items_project_issues_list_feature_flag_enabled? || Feature.enabled?(:work_items_project_issues_list, type: :beta)
+  end
+
+  def work_item_status_feature_available?
+    (group&.work_item_status_feature_available? || Feature.enabled?(:work_item_status_feature_flag)) &&
+      licensed_feature_available?(:work_item_status)
   end
 
   def glql_load_on_click_feature_flag_enabled?

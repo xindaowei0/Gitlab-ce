@@ -15,8 +15,6 @@ import Code from './code';
 const CODE_NODE_TYPES = [CodeBlockHighlight.name, Diagram.name, Frontmatter.name, Code.name];
 
 function expandRangeToIncludeText(range, text, tiptapEditor) {
-  if (!text) return range;
-
   const { state } = tiptapEditor;
   const { from, to: originalTo } = range;
   const maxTo = Math.min(from + text.length, state.doc.content.size);
@@ -196,7 +194,6 @@ export default Node.create({
       createPlugin('$', 'reference', REFERENCE_TYPES.SNIPPET),
       createPlugin('~', 'referenceLabel', REFERENCE_TYPES.LABEL, { limit: 100 }),
       createPlugin('&', 'reference', REFERENCE_TYPES.EPIC),
-      createPlugin('[epic:', 'reference', REFERENCE_TYPES.EPIC_ALTERNATIVE),
       createPlugin('!', 'reference', REFERENCE_TYPES.MERGE_REQUEST),
       createPlugin('[vulnerability:', 'reference', REFERENCE_TYPES.VULNERABILITY, {
         filterOnBackend: true,
