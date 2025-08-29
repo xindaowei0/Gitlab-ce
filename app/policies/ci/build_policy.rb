@@ -99,9 +99,20 @@ module Ci
     # Authorizing the user to access to protected entities.
     # There is a "jailbreak" mode to exceptionally bypass the authorization,
     # however, you should NEVER allow it, rather suspect it's a wrong feature/product design.
-    rule { ~can?(:jailbreak) & (archived | protected_ref) }.policy do
+    rule { ~can?(:jailbreak) & protected_ref }.policy do
       prevent(*ProjectPolicy::UPDATE_JOB_PERMISSIONS)
       prevent(*ProjectPolicy::CLEANUP_JOB_PERMISSIONS)
+    end
+
+    # TODO: extract this into Ci::ProcessablePolicy module
+    rule { ~can?(:jailbreak) & archived }.policy do
+      # We exclude `update_build` because it's used an internal abstraction that is used to
+      # influence `erase_build` and `create_build_terminal`. Since `erase_build` should not be
+      # prevented on archival, we only explicitly prevent `create_build_terminal`.
+      # Preventing `update_build` would cause `erase_build` to be prevented.
+      user_facing_update_permissions = ::ProjectPolicy::UPDATE_JOB_PERMISSIONS - [:update_build]
+      prevent(*user_facing_update_permissions)
+      prevent :create_build_terminal
     end
 
     rule { can?(:admin_build) | (can?(:update_build) & owner_of_job & unprotected_ref) }.enable :erase_build
