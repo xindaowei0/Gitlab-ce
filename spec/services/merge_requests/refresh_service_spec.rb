@@ -9,9 +9,12 @@ RSpec.describe MergeRequests::RefreshService, feature_category: :code_review_wor
   let(:project) { create(:project, :repository) }
   let(:user) { create(:user) }
   let(:service) { described_class }
+  let(:notification_ff) { false }
 
   describe '#execute' do
     before do
+      stub_feature_flags(split_refresh_worker_notification: notification_ff)
+
       @user = create(:user)
       group = create(:group)
       group.add_owner(@user)
@@ -119,6 +122,53 @@ RSpec.describe MergeRequests::RefreshService, feature_category: :code_review_wor
         expect(@fork_build_failed_todo).to be_done
       end
 
+      context 'when push is a branch removal' do
+        before do
+          # If @newrev is a blank SHA, it means the ref has been removed
+          @newrev = Gitlab::Git::SHA1_BLANK_SHA
+        end
+
+        it 'calls change branch system note service' do
+          expect(SystemNoteService).to receive(:change_branch_presence).at_least(:once)
+
+          refresh_service.execute(@oldrev, @newrev, 'refs/heads/master')
+        end
+
+        context 'when ff is on' do
+          let(:notification_ff) { true }
+
+          it 'does not call change branch system note service' do
+            expect(SystemNoteService).not_to receive(:change_branch_presence)
+
+            refresh_service.execute(@oldrev, @newrev, 'refs/heads/master')
+          end
+        end
+      end
+
+      context 'when ff is on' do
+        let(:notification_ff) { true }
+
+        it 'does not mark the todos as done' do
+          refresh_service.execute(@oldrev, @newrev, 'refs/heads/master')
+
+          expect(@build_failed_todo).to be_pending
+          expect(@fork_build_failed_todo).to be_pending
+        end
+
+        it 'calls the notification worker' do
+          expect(MergeRequests::Refresh::NotificationWorker).to receive(:perform_async)
+            .with(
+              @project.id,
+              @user.id,
+              @oldrev,
+              @newrev,
+              'refs/heads/master'
+            )
+
+          refresh_service.execute(@oldrev, @newrev, 'refs/heads/master')
+        end
+      end
+
       it 'triggers mergeRequestMergeStatusUpdated GraphQL subscription conditionally' do
         expect(GraphqlTriggers).to receive(:merge_request_merge_status_updated).twice.with(@merge_request)
         expect(GraphqlTriggers).to receive(:merge_request_merge_status_updated).twice.with(@another_merge_request)
@@ -169,6 +219,16 @@ RSpec.describe MergeRequests::RefreshService, feature_category: :code_review_wor
         refresh_service.execute(@oldrev, @newrev, 'refs/heads/master')
       end
 
+      context 'when FF is on' do
+        let(:notification_ff) { true }
+
+        it 'does not outdate MR suggestions' do
+          expect(Suggestions::OutdateService).not_to receive(:new)
+
+          refresh_service.execute(@oldrev, @newrev, 'refs/heads/master')
+        end
+      end
+
       context 'when source branch ref does not exists' do
         before do
           ::Branches::DeleteService.new(@project, @user).execute(@merge_request.source_branch)
@@ -199,6 +259,17 @@ RSpec.describe MergeRequests::RefreshService, feature_category: :code_review_wor
           .with(user: @another_merge_request.author, merge_request: @another_merge_request)
 
         refresh_service.execute(@oldrev, @newrev, 'refs/heads/master')
+      end
+
+      context 'when ff is on' do
+        let(:notification_ff) { true }
+
+        it 'does not track the activity counter' do
+          expect(Gitlab::UsageDataCounters::MergeRequestActivityUniqueCounter)
+            .not_to receive(:track_mr_including_ci_config)
+
+          refresh_service.execute(@oldrev, @newrev, 'refs/heads/master')
+        end
       end
     end
 
@@ -255,6 +326,12 @@ RSpec.describe MergeRequests::RefreshService, feature_category: :code_review_wor
           it 'does not create detached merge request pipeline' do
             expect { subject }
               .not_to change { @merge_request.pipelines_for_merge_request.count }
+          end
+
+          it 'calls change branch system note service' do
+            expect(SystemNoteService).to receive(:change_branch_presence).at_least(:once)
+
+            subject
           end
         end
 
