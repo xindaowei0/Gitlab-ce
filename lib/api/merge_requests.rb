@@ -2,7 +2,6 @@
 
 module API
   class MergeRequests < ::API::Base
-    include ::API::Concerns::McpAccess
     include APIGuard
     include PaginationParams
     include Helpers::Unidiff
@@ -13,7 +12,6 @@ module API
 
     before { authenticate_non_get! }
 
-    allow_mcp_access_read
     allow_access_with_scope :ai_workflows, if: ->(request) do
       request.get? || request.head? || mr_update?(request) || mr_create?(request)
     end
@@ -398,7 +396,6 @@ module API
         ]
         tags %w[merge_requests]
       end
-      route_setting :mcp, tool_name: :get_merge_request, params: [:id, :merge_request_iid]
       get ':id/merge_requests/:merge_request_iid', feature_category: :code_review_workflow, urgency: :low do
         merge_request = find_merge_request_with_access(params[:merge_request_iid])
 

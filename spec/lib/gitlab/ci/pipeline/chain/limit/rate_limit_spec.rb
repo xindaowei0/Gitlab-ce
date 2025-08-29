@@ -16,8 +16,7 @@ RSpec.describe ::Gitlab::Ci::Pipeline::Chain::Limit::RateLimit, :freeze_time, :c
     Gitlab::Ci::Pipeline::Chain::Command.new(
       project: project,
       current_user: user,
-      save_incompleted: save_incompleted,
-      origin_ref: project.default_branch_or_main
+      save_incompleted: save_incompleted
     )
   end
 
@@ -91,8 +90,7 @@ RSpec.describe ::Gitlab::Ci::Pipeline::Chain::Limit::RateLimit, :freeze_time, :c
 
     context 'with creating_policy_pipeline? is true', feature_category: :security_policy_management do
       before do
-        allow(command).to receive_message_chain(:pipeline_policy_context, :pipeline_execution_context,
-          :creating_policy_pipeline?).and_return(true)
+        allow(command).to receive_message_chain(:pipeline_policy_context, :creating_policy_pipeline?).and_return(true)
       end
 
       it_behaves_like 'excluded from rate limits'
@@ -112,6 +110,39 @@ RSpec.describe ::Gitlab::Ci::Pipeline::Chain::Limit::RateLimit, :freeze_time, :c
         perform
 
         expect(step.break?).to be_truthy
+      end
+    end
+
+    context 'when ci_enforce_throttle_pipelines_creation is disabled' do
+      before do
+        stub_feature_flags(ci_enforce_throttle_pipelines_creation: false)
+      end
+
+      it 'does not break the chain' do
+        perform
+
+        expect(step.break?).to be_falsey
+      end
+
+      it 'does not invalidate the pipeline' do
+        perform
+
+        expect(pipeline.errors).to be_empty
+      end
+
+      it 'creates a log entry' do
+        expect(Gitlab::AppJsonLogger).to receive(:info).with(
+          a_hash_including(
+            class: described_class.name,
+            project_id: project.id,
+            subscription_plan: project.actual_plan_name,
+            commit_sha: command.sha,
+            throttled: false,
+            throttle_override: false
+          )
+        )
+
+        perform
       end
     end
 

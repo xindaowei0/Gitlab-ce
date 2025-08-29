@@ -11,18 +11,18 @@ RSpec.describe RuboCop::Cop::Scalability::IdempotentWorker do
   end
 
   it 'adds an offense when not defining idempotent method' do
-    expect_offense(<<~RUBY)
+    expect_offense(<<~CODE)
       class SomeWorker
       ^^^^^^^^^^^^^^^^ Avoid adding not idempotent workers.[...]
       end
-    RUBY
+    CODE
   end
 
   it 'does not register an offense when not defining idempotent method' do
-    expect_no_offenses(<<~RUBY)
+    expect_no_offenses(<<~CODE)
       class SomeWorker
         idempotent!
       end
-    RUBY
+    CODE
   end
 end

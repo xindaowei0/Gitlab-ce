@@ -229,7 +229,7 @@ To enable additional triggers for these webhooks:
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings > General**.
 1. Expand the **Permissions and group features** section.
-1. Select the **Add additional webhook triggers for group access token expiration** checkbox.
+1. Select the **Extended Group Access Tokens Expiry Webhook execution** checkbox.
 1. Select **Save changes**.
 
 ## Disable group mentions
@@ -347,7 +347,7 @@ To turn on restricted access:
 When you turn on restricted access, the following known issues might occur and result in overages:
 
 - The number of seats can still be exceeded if:
-  - You use SAML, SCIM, or LDAP to add new members, and have exceeded the number of seats in the subscription.
+  - You use SAML or SCIM to add new members, and have exceeded the number of seats in the subscription.
   - Multiple users with the Owner role add members simultaneously.
   - New billable members delay accepting an invitation.
   - You change from using the user cap to restricted access, and have members pending approval
@@ -385,12 +385,6 @@ When the number of billable members reaches the user cap, the group Owner must a
 
 Groups with the user cap feature enabled have [group sharing](../project/members/sharing_projects_groups.md#invite-a-group-to-a-group)
 disabled for the group and its subgroups.
-
-{{< alert type="warning" >}}
-
-When you specify a user cap, any members added through group sharing lose access to the group.
-
-{{< /alert >}}
 
 ### Specify a user cap for a group
 
@@ -444,7 +438,7 @@ Prerequisites:
 To approve members that are pending because they've exceeded the user cap:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings > Usage quotas**.
+1. Select **Settings > Usage Quotas**.
 1. On the **Seats** tab, under the alert, select **View pending approvals**.
 1. For each member you want to approve, select **Approve**.
 

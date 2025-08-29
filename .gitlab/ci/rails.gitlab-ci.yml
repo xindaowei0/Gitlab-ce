@@ -16,14 +16,23 @@ setup-test-env:
     - .rails:rules:setup-test-env
   stage: prepare
   needs:
-    - job: cache:workhorse-hash
     - job: cache:ruby-gems
       optional: true
   variables:
     SETUP_DB: "false"
   script:
-    - source scripts/gitlab_component_helpers.sh
-    - setup_test_env
+    - |
+      function setup_test_env() {
+        echo $CI_MERGE_REQUEST_APPROVED
+        source scripts/gitlab_component_helpers.sh
+        download_and_extract_gitlab_workhorse_package || true
+        section_start "setup-test-env" "Setting up testing environment"; scripts/setup-test-env; section_end "setup-test-env";
+        select_gitlab_workhorse_essentials
+        section_start "gitaly-test-build" "Compiling Gitaly binaries"; scripts/gitaly-test-build; section_end "gitaly-test-build";  # Do not use 'bundle exec' here
+        strip_executable_binaries "${TMP_TEST_FOLDER}"
+      }
+
+      run_with_custom_exit_code setup_test_env
   artifacts:
     expire_in: 7d
     paths:
@@ -45,7 +54,7 @@ setup-test-env:
       - ${TMP_TEST_FOLDER}/gitlab-test.bundle
       - ${TMP_TEST_FOLDER}/repositories/
       - ${TMP_TEST_FOLDER}/second_storage/
-      - ${TMP_TEST_FOLDER}/gitlab-workhorse
+      - ${TMP_TEST_GITLAB_WORKHORSE_PATH}/
       - ${TMP_TEST_FOLDER}/openbao/bin/
       - log/*.log
     when: always
@@ -59,6 +68,34 @@ setup-test-env-fips:
     BUILD_OS: "ubi"
     OS_VERSION: ${UBI_VERSION}
 
+update-setup-test-env-cache:
+  extends:
+    - setup-test-env
+    - .setup-test-env-cache-push
+    - .shared:rules:update-cache
+  artifacts:
+    paths: []  # This job's purpose is only to update the cache.
+
+update-setup-test-env-cache-fips:
+  extends:
+    - setup-test-env-fips
+    - .setup-test-env-cache-push
+    - .shared:rules:update-cache
+
+update-gitaly-binaries-cache:
+  extends:
+    - setup-test-env
+    - .gitaly-binaries-cache-push
+    - .shared:rules:update-gitaly-binaries-cache
+  artifacts:
+    paths: []  # This job's purpose is only to update the cache.
+
+update-gitaly-binaries-cache-fips:
+  extends:
+    - setup-test-env-fips
+    - .gitaly-binaries-cache-push
+    - .shared:rules:update-gitaly-binaries-cache
+
 # Used in:
 #   - rspec:coverage
 #   - rspec:undercoverage
@@ -69,6 +106,7 @@ setup-test-env-fips:
     - .with-ruby-slim-image
   variables:
     BUNDLE_WITHOUT: ""  # This is to override the variable defined in .gitlab-ci.yml
+    BUNDLE_ONLY: "coverage"
   before_script:
     - source scripts/utils.sh
     - bundle_install_script
@@ -218,22 +256,6 @@ rspec system pg16:
     - .rails:rules:ee-and-foss-system
   variables:
     DEBUG_GITLAB_TRANSACTION_STACK: "true"
-
-rspec system pg16 vue3:
-  extends:
-    - rspec system pg16
-    - .rails:rules:ee-and-foss-system-vue3
-  needs:
-    # Same as needs of "rspec system pg16" with
-    # "compile-test-assets vue3" instead of "compile-test-assets"
-    - !reference [.repo-from-artifacts, needs]
-    - job: "setup-test-env"
-    - job: "retrieve-tests-metadata"
-    - job: "compile-test-assets vue3"
-    - job: "detect-tests"
-      optional: true
-    - job: "db:setup pg16"
-      optional: true
 
 rspec system pg16 single-redis:
   extends:
@@ -557,11 +579,11 @@ rspec:artifact-collector ee remainder:
     - job: rspec-ee fail-fast # 1 job
       optional: true
   rules:
-    - !reference ['.rails:rules:rspec fail-fast', rules]
     - !reference ['.rails:rules:ee-only-migration', rules]
     - !reference ['.rails:rules:ee-only-background-migration', rules]
     - !reference ['.rails:rules:ee-only-integration', rules]
     - !reference ['.rails:rules:ee-only-system', rules]
+    - !reference ['.rails:rules:rspec fail-fast', rules]
 
 rspec:coverage:
   extends:
@@ -597,18 +619,7 @@ rspec:coverage:
     - job: rspec:artifact-collector ee remainder
       optional: true
   script:
-    - bundle exec scripts/merge-simplecov
-    - |
-      if [ -e coverage/coverage.xml ]; then
-        echo "coverage.xml size before stripping whitespace: $(cat coverage/coverage.xml | wc -c | numfmt --to=si --padding=1)"
-        sed -i -E 's/^ +//' coverage/coverage.xml
-        echo "coverage.xml size after stripping whitespace: $(cat coverage/coverage.xml | wc -c | numfmt --to=si --padding=1)"
-
-        # Split into many coverage files, or copy the main coverage file as a fallback.
-        bundle exec ruby scripts/cobertura_splitter.rb coverage/coverage.xml || cp coverage/coverage.xml coverage/coverage-0.xml
-      else
-        echo "Warning: coverage/coverage.xml not found, skipping whitespace stripping"
-      fi
+    - run_with_custom_exit_code bundle exec scripts/merge-simplecov
   coverage: '/LOC \((\d+\.\d+%)\) covered.$/'
   artifacts:
     name: coverage
@@ -620,7 +631,7 @@ rspec:coverage:
     reports:
       coverage_report:
         coverage_format: cobertura
-        path: coverage/coverage-*.xml
+        path: coverage/coverage.xml
 
 rspec:undercoverage:
   extends:
@@ -672,9 +683,9 @@ rspec:schedule-weekly-report-failures:
   when: on_failure
   script:
     - if [ "$CI_COMMIT_BRANCH" == "$CI_DEFAULT_BRANCH" ]; then
-        (scripts/slack g_global_search_alerts "☠️ \`${CI_JOB_NAME}\` weekly testing pipeline failed! ☠️ See ${CI_JOB_URL}" ci_failing "GitLab Bot" && exit 1);
+      (scripts/slack g_global_search_alerts "☠️ \`${CI_JOB_NAME}\` weekly testing pipeline failed! ☠️ See ${CI_JOB_URL}" ci_failing "GitLab Bot" && exit 1);
       else
-        (echo "☠️ \`${CI_JOB_NAME}\` weekly testing pipeline failed! ☠️ See ${CI_JOB_URL}");
+      echo "☠️ \`${CI_JOB_NAME}\` weekly testing pipeline failed! ☠️ See ${CI_JOB_URL}"
       fi
 
 rspec:flaky-tests-report:
@@ -730,29 +741,29 @@ rspec-predictive:pipeline-generate:
   script:
     - |
       scripts/generate_rspec_pipeline.rb \
-        -t "${GLCI_PREDICTIVE_RSPEC_PIPELINE_TEMPLATE_YML}" \
+        -t "${RSPEC_PREDICTIVE_PIPELINE_TEMPLATE_YML}" \
         -k "${KNAPSACK_RSPEC_SUITE_REPORT_PATH}" \
-        -f "${GLCI_PREDICTIVE_RSPEC_MATCHING_TESTS_FOSS_PATH}" \
+        -f "${RSPEC_MATCHING_TESTS_FOSS_PATH}" \
         -j "${DEFAULT_RSPEC_PREDICTIVE_JOB_TAGS}" \
-        -o "${GLCI_PREDICTIVE_RSPEC_PIPELINE_TEMPLATE_YML}.yml"
+        -o "${RSPEC_PREDICTIVE_PIPELINE_TEMPLATE_YML}.yml"
     - |
       scripts/generate_rspec_pipeline.rb \
-        -t "${GLCI_PREDICTIVE_RSPEC_PIPELINE_TEMPLATE_YML}" \
+        -t "${RSPEC_PREDICTIVE_PIPELINE_TEMPLATE_YML}" \
         -k "${KNAPSACK_RSPEC_SUITE_REPORT_PATH}" \
-        -f "${GLCI_PREDICTIVE_RSPEC_MATCHING_TESTS_EE_PATH}" \
+        -f "${RSPEC_MATCHING_TESTS_EE_PATH}" \
         -j "${DEFAULT_RSPEC_PREDICTIVE_JOB_TAGS}" \
-        -o "${GLCI_PREDICTIVE_RSPEC_PIPELINE_TEMPLATE_YML}-ee.yml" \
+        -o "${RSPEC_PREDICTIVE_PIPELINE_TEMPLATE_YML}-ee.yml" \
         -p "ee/"
-    - echo "Content of ${GLCI_PREDICTIVE_RSPEC_PIPELINE_TEMPLATE_YML}.yml:"
-    - cat "${GLCI_PREDICTIVE_RSPEC_PIPELINE_TEMPLATE_YML}.yml"
+    - echo "Content of ${RSPEC_PREDICTIVE_PIPELINE_TEMPLATE_YML}.yml:"
+    - cat "${RSPEC_PREDICTIVE_PIPELINE_TEMPLATE_YML}.yml"
     - echo "\n================================================\n"
-    - echo "Content of ${GLCI_PREDICTIVE_RSPEC_PIPELINE_TEMPLATE_YML}-ee.yml:"
-    - cat "${GLCI_PREDICTIVE_RSPEC_PIPELINE_TEMPLATE_YML}-ee.yml"
+    - echo "Content of ${RSPEC_PREDICTIVE_PIPELINE_TEMPLATE_YML}-ee.yml:"
+    - cat "${RSPEC_PREDICTIVE_PIPELINE_TEMPLATE_YML}-ee.yml"
   artifacts:
     expire_in: 1 day
     paths:
-      - "${GLCI_PREDICTIVE_RSPEC_PIPELINE_TEMPLATE_YML}.yml"
-      - "${GLCI_PREDICTIVE_RSPEC_PIPELINE_TEMPLATE_YML}-ee.yml"
+      - "${RSPEC_PREDICTIVE_PIPELINE_TEMPLATE_YML}.yml"
+      - "${RSPEC_PREDICTIVE_PIPELINE_TEMPLATE_YML}-ee.yml"
 
 rspec:predictive:trigger:
   extends:
@@ -777,7 +788,7 @@ rspec:predictive:trigger:
       yaml_variables: true
       pipeline_variables: true
     include:
-      - artifact: "${GLCI_PREDICTIVE_RSPEC_PIPELINE_TEMPLATE_YML}.yml"
+      - artifact: "${RSPEC_PREDICTIVE_PIPELINE_TEMPLATE_YML}.yml"
         job: rspec-predictive:pipeline-generate
 
 rspec:predictive:trigger single-db:
@@ -800,7 +811,7 @@ rspec-ee:predictive:trigger:
   extends: rspec:predictive:trigger
   trigger:
     include:
-      - artifact: "${GLCI_PREDICTIVE_RSPEC_PIPELINE_TEMPLATE_YML}-ee.yml"
+      - artifact: "${RSPEC_PREDICTIVE_PIPELINE_TEMPLATE_YML}-ee.yml"
         job: rspec-predictive:pipeline-generate
   variables:
     PIPELINE_NAME: 'rspec-ee:predictive'
@@ -809,7 +820,7 @@ rspec-ee:predictive:trigger single-db:
   extends: rspec:predictive:trigger single-db
   trigger:
     include:
-      - artifact: "${GLCI_PREDICTIVE_RSPEC_PIPELINE_TEMPLATE_YML}-ee.yml"
+      - artifact: "${RSPEC_PREDICTIVE_PIPELINE_TEMPLATE_YML}-ee.yml"
         job: rspec-predictive:pipeline-generate
   variables:
     PIPELINE_NAME: 'rspec-ee:predictive single-db'
@@ -818,7 +829,7 @@ rspec-ee:predictive:trigger single-db-ci-connection:
   extends: rspec:predictive:trigger single-db-ci-connection
   trigger:
     include:
-      - artifact: "${GLCI_PREDICTIVE_RSPEC_PIPELINE_TEMPLATE_YML}-ee.yml"
+      - artifact: "${RSPEC_PREDICTIVE_PIPELINE_TEMPLATE_YML}-ee.yml"
         job: rspec-predictive:pipeline-generate
   variables:
     PIPELINE_NAME: 'rspec-ee:predictive single-db-ci-connection'
@@ -1335,14 +1346,14 @@ rspec fail-fast:
     - .rspec-base-pg16
     - .rspec-fail-fast  # extends from .rspec-fail-fast last to override script from .rspec-base-pg16
   variables:
-    MATCHING_TESTS_PATH: "${GLCI_PREDICTIVE_RSPEC_MATCHING_TESTS_FOSS_PATH}"
+    MATCHING_TESTS_PATH: "${RSPEC_MATCHING_TESTS_FOSS_PATH}"
 
 rspec-ee fail-fast:
   extends:
     - .rspec-ee-base-pg16
     - .rspec-fail-fast  # extends from .rspec-fail-fast last to override script from .rspec-ee-base-pg16
   variables:
-    MATCHING_TESTS_PATH: "${GLCI_PREDICTIVE_RSPEC_MATCHING_TESTS_EE_PATH}"
+    MATCHING_TESTS_PATH: "${RSPEC_MATCHING_TESTS_EE_PATH}"
 
 fail-pipeline-early:
   extends:

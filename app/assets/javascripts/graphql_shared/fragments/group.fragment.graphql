@@ -16,7 +16,6 @@ fragment Group on Group {
   createdAt
   updatedAt
   userPermissions {
-    archiveGroup
     canLeave
     removeGroup
     viewEditPage
@@ -25,7 +24,6 @@ fragment Group on Group {
     integerValue
   }
   isLinkedToSubscription
-  archived
   markedForDeletion
   isSelfDeletionInProgress
   isSelfDeletionScheduled

@@ -241,20 +241,10 @@ module Types
       complexity: 5,
       resolver: Resolvers::NestedGroupsResolver
 
-    field :shared_groups, Types::GroupType.connection_type,
-      null: true,
-      description: 'List of shared groups this group was invited to.',
-      resolver: Resolvers::Namespaces::SharedGroupsResolver
-
     field :descendant_groups_count,
       GraphQL::Types::Int,
       null: false,
       description: 'Count of direct descendant groups of the group.'
-
-    field :shared_projects, Types::ProjectType.connection_type,
-      null: true,
-      description: 'List of shared projects this group was invited to.',
-      resolver: Resolvers::Projects::SharedProjectsResolver
 
     field :group_members_count,
       GraphQL::Types::Int,
@@ -367,11 +357,6 @@ module Types
       null: true,
       description: 'Cluster agents associated with projects in the group and its subgroups.',
       resolver: ::Resolvers::Clusters::AgentsResolver
-
-    field :archived, GraphQL::Types::Boolean,
-      description: 'Indicates the archived status of the group.',
-      experiment: { milestone: '18.3' },
-      method: :self_or_ancestors_archived?
 
     field :marked_for_deletion, GraphQL::Types::Boolean,
       null: false,

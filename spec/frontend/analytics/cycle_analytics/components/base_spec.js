@@ -64,16 +64,10 @@ function createStore({ initialState = {}, initialGetters = {} }) {
   });
 }
 
-function createComponent({ initialState, initialGetters, glLicensedFeatures = {} } = {}) {
+function createComponent({ initialState, initialGetters } = {}) {
   return extendedWrapper(
     shallowMount(BaseComponent, {
       store: createStore({ initialState, initialGetters }),
-      provide: {
-        glLicensedFeatures: {
-          groupLevelAnalyticsDashboard: false,
-          ...glLicensedFeatures,
-        },
-      },
       propsData: {
         noDataSvgPath,
       },
@@ -182,8 +176,8 @@ describe('Value stream analytics component', () => {
   describe('with `groupLevelAnalyticsDashboard=true` license', () => {
     beforeEach(() => {
       wrapper = createComponent({
-        glLicensedFeatures: {
-          groupLevelAnalyticsDashboard: true,
+        initialState: {
+          features: { groupLevelAnalyticsDashboard: true },
         },
       });
     });
